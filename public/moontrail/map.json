@@ -1,0 +1,363 @@
+{
+  "id": "moontrail",
+  "name": {
+    "ru": "Заповедник «Лунный след»",
+    "en": "Moontrail Preserve",
+    "es": "Reserva Sendero Lunar",
+    "tr": "Ay İzi Koruma Alanı"
+  },
+  "tagline": {
+    "ru": "Живой заказник для отлова: озеро, ущелье, луга и туманный хребет.",
+    "en": "A living catch sanctuary: lake, gorge, meadows and a mist pine ridge.",
+    "es": "Santuario vivo de captura: lago, garganta, praderas y cresta de pinos.",
+    "tr": "Canlı yakalama koruma alanı: göl, kanyon, çayırlar ve sisli çam sırtı."
+  },
+  "unlockNeed": 0,
+  "fictional": true,
+  "theme": "live_capture",
+  "world": {
+    "halfMeters": 800,
+    "tower": [0, 0],
+    "eyeBoost": 5.2,
+    "amp": 1.35,
+    "realMap": "/maps/moontrail-ground.jpg"
+  },
+  "wildTrailMapEntry": {
+    "id": "moontrail",
+    "name": "Moontrail Preserve",
+    "need": 0,
+    "desc": "A living catch sanctuary — Mirror Lake, Mistpine Ridge, Amber Meadows, Wolfcut Gorge.",
+    "sky": 6856554,
+    "fog": [100, 580],
+    "hemi": [15921903, 4539960, 0.96],
+    "sun": [16768688, 0.82],
+    "ground": [5805902, 6981958, 4357934],
+    "amp": 1.35,
+    "trees": 360,
+    "tree": "mixed",
+    "crown": [0.32, 0.05, 0.34, 0.14, 0.22, 0.07],
+    "bush": [0.26, 0.07, 0.4, 0.28],
+    "rock": 8026746,
+    "animals": { "deer": 0.34, "boar": 0.28, "wolf": 0.22, "moose": 0.16 },
+    "spawn": [75, 230],
+    "rival": 0,
+    "coin": 1.15,
+    "alert": 52,
+    "grass": [0.28, 0.45, 0.34, 0.32, 0.28],
+    "realMap": "/maps/moontrail-ground.jpg"
+  },
+  "weatherPool": {
+    "clear": 0.35,
+    "fog": 0.28,
+    "rain": 0.2,
+    "storm": 0.1,
+    "frost": 0.07
+  },
+  "zones": [
+    {
+      "id": "lodge",
+      "name": { "ru": "Утёс Ложи", "en": "Lodge Cliff" },
+      "center": [0, 0],
+      "radius": 55,
+      "role": "hub",
+      "mood": "safe_home",
+      "props": ["capture_tower", "ranger_cabin", "supply_crates", "flag_moontrail", "training_posts"]
+    },
+    {
+      "id": "lake",
+      "name": { "ru": "Зеркальное озеро", "en": "Mirror Lake" },
+      "center": [0, 90],
+      "radius": 85,
+      "role": "scenic_water",
+      "mood": "calm_reflect",
+      "faunaBias": { "deer": 0.55, "moose": 0.35, "boar": 0.1 },
+      "props": ["reed_beds", "dock_ruin", "heron_roost"]
+    },
+    {
+      "id": "mistpine",
+      "name": { "ru": "Хребет Туманных сосен", "en": "Mistpine Ridge" },
+      "center": [0, -320],
+      "radius": 220,
+      "role": "dense_forest",
+      "mood": "mystery_fog",
+      "faunaBias": { "deer": 0.4, "moose": 0.35, "wolf": 0.25 },
+      "props": ["pine_cathedral", "fog_basins", "stone_cairns", "moon_shrine"]
+    },
+    {
+      "id": "meadow",
+      "name": { "ru": "Янтарные луга", "en": "Amber Meadows" },
+      "center": [320, 50],
+      "radius": 200,
+      "role": "open_field",
+      "mood": "golden_longshot",
+      "faunaBias": { "boar": 0.5, "deer": 0.4, "wolf": 0.1 },
+      "props": ["wildflower_fields", "hay_stacks", "scout_tent", "windmill_ruin"]
+    },
+    {
+      "id": "gorge",
+      "name": { "ru": "Ущелье Волчьего реза", "en": "Wolfcut Gorge" },
+      "center": [-340, 20],
+      "radius": 160,
+      "role": "predator_den",
+      "mood": "tension_echo",
+      "faunaBias": { "wolf": 0.55, "boar": 0.25, "deer": 0.2 },
+      "props": ["cliff_ledges", "bone_markers", "rope_bridge", "echo_cave"]
+    },
+    {
+      "id": "marsh",
+      "name": { "ru": "Серебряный марш", "en": "Silverfen Marsh" },
+      "center": [300, 300],
+      "radius": 170,
+      "role": "rare_spawn",
+      "mood": "wet_rare",
+      "faunaBias": { "moose": 0.4, "deer": 0.3, "boar": 0.2, "wolf": 0.1 },
+      "props": ["boardwalk", "capture_blind", "willows", "fireflies_dusk"]
+    },
+    {
+      "id": "stagcrown",
+      "name": { "ru": "Руины Короны Оленя", "en": "Stag Crown Ruins" },
+      "center": [280, -210],
+      "radius": 70,
+      "role": "landmark_quest",
+      "mood": "ancient_quiet",
+      "faunaBias": { "deer": 0.7, "moose": 0.3 },
+      "props": ["broken_arch", "antler_totem", "mosaic_floor"]
+    }
+  ],
+  "paths": [
+    {
+      "id": "watchroad",
+      "name": { "ru": "Старый дозорный тракт", "en": "Old Watchroad" },
+      "kind": "ring",
+      "radius": 210,
+      "connects": ["lodge", "lake", "meadow", "marsh", "mistpine", "gorge"]
+    },
+    {
+      "id": "moonriver",
+      "name": { "ru": "Лунная река", "en": "Moonriver" },
+      "kind": "river",
+      "from": "mistpine",
+      "to": "lake",
+      "points": [[-40, -360], [-55, -200], [-20, -40], [0, 70]]
+    }
+  ],
+  "pois": [
+    {
+      "id": "tower",
+      "zone": "lodge",
+      "pos": [0, 0],
+      "icon": "tower",
+      "label": { "ru": "Вышка отлова", "en": "Capture Tower" }
+    },
+    {
+      "id": "ranger_hall",
+      "zone": "lodge",
+      "pos": [18, -12],
+      "icon": "building",
+      "label": { "ru": "Зал егерей", "en": "Ranger Hall" },
+      "npc": "captain_mira"
+    },
+    {
+      "id": "lake_overlook",
+      "zone": "lake",
+      "pos": [8, 55],
+      "icon": "vista",
+      "label": { "ru": "Обзор озера", "en": "Lake Overlook" }
+    },
+    {
+      "id": "pine_shrine",
+      "zone": "mistpine",
+      "pos": [-20, -340],
+      "icon": "shrine",
+      "label": { "ru": "Лунный камень", "en": "Moonstone Shrine" }
+    },
+    {
+      "id": "meadow_camp",
+      "zone": "meadow",
+      "pos": [340, 50],
+      "icon": "camp",
+      "label": { "ru": "Лагерь следопытов", "en": "Tracker Camp" },
+      "npc": "tracker_jon"
+    },
+    {
+      "id": "gorge_bridge",
+      "zone": "gorge",
+      "pos": [-300, 15],
+      "icon": "bridge",
+      "label": { "ru": "Верёвочный мост", "en": "Rope Bridge" }
+    },
+    {
+      "id": "marsh_blind",
+      "zone": "marsh",
+      "pos": [300, 300],
+      "icon": "blind",
+      "label": { "ru": "Скрадок отлова", "en": "Capture Blind" }
+    },
+    {
+      "id": "stag_arch",
+      "zone": "stagcrown",
+      "pos": [280, -210],
+      "icon": "ruins",
+      "label": { "ru": "Арка Короны", "en": "Crown Arch" }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "captain_mira",
+      "name": { "ru": "Капитан Мира", "en": "Captain Mira" },
+      "role": "ranger_captain",
+      "route": "hub_patrol",
+      "home": [18, -12],
+      "line": {
+        "ru": "Лицензия на отлов действует до заката. Чистое попадание — живой зверь.",
+        "en": "Your capture license holds until sundown. Clean hit — animal stays alive."
+      },
+      "style": { "shirt": 2500934, "pants": 2236962, "hat": 3556170, "scale": 1 }
+    },
+    {
+      "id": "tracker_jon",
+      "name": { "ru": "Следопыт Джон", "en": "Tracker Jon" },
+      "role": "quest_giver",
+      "route": "meadow_loop",
+      "home": [340, 50],
+      "line": {
+        "ru": "На Янтарных лугах кабан выходит к тракту после полудня.",
+        "en": "On Amber Meadows, boar push to the road after noon."
+      },
+      "style": { "shirt": 12864058, "pants": 3815992, "hat": 9127186, "scale": 1 }
+    },
+    {
+      "id": "fen_lya",
+      "name": { "ru": "Ля из марша", "en": "Lya of the Fen" },
+      "role": "rare_tips",
+      "route": "marsh_boardwalk",
+      "home": [300, 300],
+      "line": {
+        "ru": "В сумерках на Серебряном марше лоси пьют у ив. Не шумите.",
+        "en": "At dusk on Silverfen, moose drink by the willows. Stay quiet."
+      },
+      "style": { "shirt": 5949580, "pants": 3815226, "hair": 2894892, "scale": 0.94 }
+    },
+    {
+      "id": "gorge_rex",
+      "name": { "ru": "Рекс у ущелья", "en": "Rex at the Gorge" },
+      "role": "warning",
+      "route": "gorge_ledge",
+      "home": [-300, 15],
+      "line": {
+        "ru": "Волки идут по эху. Один промах — и стая уже знает.",
+        "en": "Wolves hunt by echo. One miss, and the pack already knows."
+      },
+      "style": { "shirt": 8533284, "pants": 2894892, "hat": 4539936, "scale": 1.02 }
+    },
+    {
+      "id": "post_aria",
+      "name": { "ru": "Почтальон Ария", "en": "Courier Aria" },
+      "role": "ambient",
+      "route": "watchroad",
+      "home": [0, -210],
+      "line": {
+        "ru": "Посылки на вышку. Не путайте дротики с письмами.",
+        "en": "Parcels for the tower. Don't mix darts with mail."
+      },
+      "style": { "shirt": 3833509, "pants": 2894892, "hat": 1977966, "scale": 1 }
+    },
+    {
+      "id": "kid_tomo",
+      "name": { "ru": "Томо", "en": "Tomo" },
+      "role": "family_flavor",
+      "route": "lodge_yard",
+      "home": [-15, 10],
+      "line": {
+        "ru": "Я видел оленя у озера! Он пил, как в сказке.",
+        "en": "I saw a deer at the lake! It drank like a storybook."
+      },
+      "style": { "shirt": 14708812, "pants": 3815992, "hair": 4337684, "scale": 0.72 }
+    }
+  ],
+  "spawnRules": {
+    "defaultRing": [75, 230],
+    "byZone": {
+      "lake": { "minR": 70, "maxR": 140, " Prefer": ["deer", "moose"] },
+      "mistpine": { "minR": 200, "maxR": 420, " Prefer": ["deer", "moose", "wolf"] },
+      "meadow": { "minR": 180, "maxR": 480, " Prefer": ["boar", "deer"] },
+      "gorge": { "minR": 220, "maxR": 420, " Prefer": ["wolf", "boar"] },
+      "marsh": { "minR": 250, "maxR": 520, " Prefer": ["moose", "deer"] },
+      "stagcrown": { "minR": 240, "maxR": 380, " Prefer": ["deer", "moose"] }
+    },
+    "avoid": [
+      { "pos": [0, 0], "radius": 40, "reason": "lodge_safe" },
+      { "pos": [0, 90], "radius": 55, "reason": "deep_water" }
+    ]
+  },
+  "livingSystems": {
+    "birds": { "count": [12, 22], "preferZones": ["lake", "marsh", "mistpine"] },
+    "fireflies": { "zones": ["marsh", "lake"], "times": ["dusk", "dawn"] },
+    "herds": [
+      { "species": "deer", "zone": "lake", "size": [3, 6], "schedule": "morning_drink" },
+      { "species": "boar", "zone": "meadow", "size": [2, 5], "schedule": "afternoon_graze" },
+      { "species": "wolf", "zone": "gorge", "size": [2, 4], "schedule": "dusk_patrol" },
+      { "species": "moose", "zone": "marsh", "size": [1, 2], "schedule": "dusk_drink" }
+    ],
+    "ambientEvents": [
+      { "id": "eagle_pass", "chance": 0.08, "zone": "mistpine" },
+      { "id": "fog_bank", "chance": 0.2, "zone": "mistpine" },
+      { "id": "lake_ripple_school", "chance": 0.12, "zone": "lake" },
+      { "id": "gorge_howl", "chance": 0.1, "zone": "gorge" }
+    ]
+  },
+  "minimap": {
+    "fogOfWar": false,
+    "showPois": true,
+    "showWatchroad": true,
+    "zoneTints": {
+      "lodge": "#6a8a4a",
+      "lake": "#3a7a92",
+      "mistpine": "#2f5a3a",
+      "meadow": "#9aaa48",
+      "gorge": "#5a4a3a",
+      "marsh": "#3a5a48",
+      "stagcrown": "#7a6a4a"
+    }
+  },
+  "questsHooks": [
+    {
+      "id": "first_moontrail",
+      "title": { "ru": "Первый след", "en": "First Trail" },
+      "desc": {
+        "ru": "Отловите 1 оленя у Зеркального озера",
+        "en": "Catch 1 deer at Mirror Lake"
+      },
+      "need": { "deerNearLake": 1 },
+      "reward": { "coins": 80, "cups": 10 }
+    },
+    {
+      "id": "gorge_warning",
+      "title": { "ru": "Эхо ущелья", "en": "Gorge Echo" },
+      "desc": {
+        "ru": "Отловите 2 волков в Ущелье Волчьего реза",
+        "en": "Catch 2 wolves in Wolfcut Gorge"
+      },
+      "need": { "wolfGorge": 2 },
+      "reward": { "coins": 120, "cups": 16 }
+    },
+    {
+      "id": "fen_rare",
+      "title": { "ru": "Серебряный час", "en": "Silver Hour" },
+      "desc": {
+        "ru": "Отловите лося на Серебряном марше в сумерках",
+        "en": "Catch a moose on Silverfen at dusk"
+      },
+      "need": { "mooseMarshDusk": 1 },
+      "reward": { "coins": 150, "cups": 20 }
+    }
+  ],
+  "integrationPriority": [
+    "Add wildTrailMapEntry into MAPS[]",
+    "Ship public/maps/moontrail-ground.jpg",
+    "Override Hraw when M.id==='moontrail' using height.js",
+    "Call buildMoontrailLife() after yard/NPC section",
+    "Register POOLS.moontrail weather + i18n map.moontrail",
+    "Optional: zone-aware animal spawn from spawnRules"
+  ]
+}

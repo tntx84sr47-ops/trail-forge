@@ -1,0 +1,9 @@
+{
+  "id": "moontrail",
+  "name": "Moontrail Preserve",
+  "sizePx": 2560,
+  "halfMeters": 800,
+  "uv": "u=(x+800)/1600, v=(-z+800)/1600",
+  "file": "/maps/moontrail-ground.jpg",
+  "fictional": true
+}
