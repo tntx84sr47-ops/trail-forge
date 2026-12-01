@@ -40,6 +40,10 @@ Open the local URL Vite prints (port **3847**).
 - UI motion (menu fade-in, Hunt button pulse, topo drift, atmosphere overlays)
 - Local-friendly GamePix SDK stub so the game runs offline
 
+## Home map
+
+The default location is **Dania Beach** centered on **1464 W Dixie Highway, Dania Beach, FL 33004**. The ground uses real satellite imagery blended with OpenStreetMap streets (±800 m around the address). The hunting tower sits on the home pin.
+
 ## Locations & animals
 
 Pine Forest, Autumn Taiga, African Savanna, Winter Pass — with deer, elk, boar, wolf, bear, zebra, lion, and more.
