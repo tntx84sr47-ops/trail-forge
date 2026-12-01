@@ -69,15 +69,27 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
   });
   const mesh = new THREE.InstancedMesh(blade, mat, count);
   const dummy = new THREE.Object3D();
+  const camp = game.state.camp;
+  const lake = game.state.lake;
   let placed = 0;
   let guard = 0;
-  while (placed < count && guard < count * 8) {
+  while (placed < count && guard < count * 10) {
     guard++;
-    const x = (Math.random() - 0.5) * 900;
-    const z = (Math.random() - 0.5) * 900;
+    // Bias ~55% of blades into the play ring so the meadow looks thick
+    let x: number;
+    let z: number;
+    if (Math.random() < 0.55) {
+      const ang = Math.random() * Math.PI * 2;
+      const r = 8 + Math.random() * 120;
+      x = camp.x + Math.cos(ang) * r;
+      z = camp.z + Math.sin(ang) * r;
+    } else {
+      x = (Math.random() - 0.5) * 900;
+      z = (Math.random() - 0.5) * 900;
+    }
     const y = game.heightAt(x, z);
     if (y < 5 || y > 16) continue;
-    if (Math.hypot(x - game.state.lake.x, z - game.state.lake.z) < 95) continue;
+    if (Math.hypot(x - lake.x, z - lake.z) < 95) continue;
     dummy.position.set(x, y, z);
     dummy.rotation.y = Math.random() * Math.PI;
     const s = 0.7 + Math.random() * 0.8;
@@ -86,51 +98,140 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
     mesh.setMatrixAt(placed++, dummy.matrix);
   }
   mesh.count = placed;
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  mesh.frustumCulled = false;
   mesh.name = 'grass';
   return mesh;
 }
 
 export function createTrees(game: Game, count: number): THREE.Group {
   const group = new THREE.Group();
+  const florida = game.state.mapId === 'florida';
+  const camp = game.state.camp;
+  const lake = game.state.lake;
+
+  // Two crown styles so forests read denser / more varied
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 2.4, 6);
-  const crownGeo =
-    game.state.mapId === 'florida'
-      ? new THREE.SphereGeometry(1.3, 8, 6)
-      : new THREE.ConeGeometry(1.4, 3.2, 7);
+  const crownA = florida ? new THREE.SphereGeometry(1.35, 8, 6) : new THREE.ConeGeometry(1.4, 3.2, 7);
+  const crownB = florida ? new THREE.SphereGeometry(1.05, 7, 5) : new THREE.SphereGeometry(1.55, 8, 6);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
-  const crownMat = new THREE.MeshStandardMaterial({
-    color: game.state.mapId === 'florida' ? 0x2f7a3a : 0x2f5a34,
-    roughness: 0.9,
-  });
+  const crownMatA = new THREE.MeshStandardMaterial({ color: florida ? 0x2f7a3a : 0x2f5a34, roughness: 0.9 });
+  const crownMatB = new THREE.MeshStandardMaterial({ color: florida ? 0x3a8a42 : 0x3f6a38, roughness: 0.92 });
+
   const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
-  const crownMesh = new THREE.InstancedMesh(crownGeo, crownMat, count);
+  const crownMeshA = new THREE.InstancedMesh(crownA, crownMatA, count);
+  const crownMeshB = new THREE.InstancedMesh(crownB, crownMatB, count);
   const dummy = new THREE.Object3D();
   let n = 0;
-  let guard = 0;
-  while (n < count && guard < count * 20) {
-    guard++;
-    const x = (Math.random() - 0.5) * 1100;
-    const z = (Math.random() - 0.5) * 1100;
-    if (Math.hypot(x, z) < 28) continue;
+  let nA = 0;
+  let nB = 0;
+
+  const tryPlace = (x: number, z: number, scaleBias = 1) => {
+    if (n >= count) return false;
+    const distCamp = Math.hypot(x - camp.x, z - camp.z);
+    if (distCamp < 10) return false;
     const y = game.heightAt(x, z);
-    if (y < 6 || y > 20) continue;
-    if (Math.hypot(x - game.state.lake.x, z - game.state.lake.z) < 105) continue;
-    const s = 0.8 + Math.random() * 1.1;
+    if (y < 5.5 || y > 22) return false;
+    if (Math.hypot(x - lake.x, z - lake.z) < 98) return false;
+    const s = (1.15 + Math.random() * 1.35) * scaleBias;
     dummy.position.set(x, y + 1.2 * s, z);
     dummy.scale.set(s, s, s);
     dummy.rotation.y = Math.random() * Math.PI;
     dummy.updateMatrix();
     trunkMesh.setMatrixAt(n, dummy.matrix);
-    dummy.position.y = y + (game.state.mapId === 'florida' ? 2.8 : 3.6) * s;
-    dummy.updateMatrix();
-    crownMesh.setMatrixAt(n, dummy.matrix);
+    const bush = Math.random() < 0.38;
+    dummy.position.y = y + (florida ? (bush ? 2.2 : 2.9) : bush ? 2.4 : 3.7) * s;
+    if (bush) {
+      const sb = s * (bush ? 1.15 : 1);
+      dummy.scale.set(sb, sb * 0.85, sb);
+      dummy.updateMatrix();
+      crownMeshB.setMatrixAt(nB++, dummy.matrix);
+    } else {
+      dummy.updateMatrix();
+      crownMeshA.setMatrixAt(nA++, dummy.matrix);
+    }
     n++;
+    return true;
+  };
+
+  // Guaranteed grove rings + view-cone thicket toward the lake
+  const face = Math.atan2(lake.x - camp.x, lake.z - camp.z);
+  const rings = [
+    { r: 14, n: Math.min(32, count) },
+    { r: 24, n: Math.min(40, Math.max(0, count - 32)) },
+    { r: 38, n: Math.min(44, Math.max(0, count - 72)) },
+    { r: 56, n: Math.min(48, Math.max(0, count - 116)) },
+    { r: 78, n: Math.min(52, Math.max(0, count - 164)) },
+  ];
+  for (const ring of rings) {
+    for (let i = 0; i < ring.n && n < count; i++) {
+      const ang = (i / ring.n) * Math.PI * 2;
+      const jitter = ((i * 17) % 7) - 3;
+      tryPlace(
+        camp.x + Math.sin(ang) * (ring.r + jitter),
+        camp.z + Math.cos(ang) * (ring.r + jitter * 0.7),
+        1.05 + (i % 5) * 0.1,
+      );
+    }
   }
+  // Extra thicket in the camera-forward cone
+  for (let i = 0; i < 40 && n < count; i++) {
+    const ang = face + (Math.random() - 0.5) * 1.4;
+    const r = 18 + Math.random() * 55;
+    tryPlace(camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r, 1.15 + Math.random() * 0.4);
+  }
+  // Extra fill random near camp
+  const nearFill = Math.min(Math.floor(count * 0.2), Math.max(0, count - n));
+  let placedNear = 0;
+  let guard = 0;
+  while (placedNear < nearFill && guard < nearFill * 40 && n < count) {
+    guard++;
+    const ang = Math.random() * Math.PI * 2;
+    const r = 12 + Math.random() * 100;
+    if (tryPlace(camp.x + Math.cos(ang) * r, camp.z + Math.sin(ang) * r, 0.9 + Math.random() * 0.45)) {
+      placedNear++;
+    }
+  }
+
+  // Second belt toward the lake meadow
+  const midCount = Math.min(Math.floor(count * 0.25), count - n);
+  guard = 0;
+  let placedMid = 0;
+  while (placedMid < midCount && guard < midCount * 25) {
+    guard++;
+    const t = Math.random();
+    const x = camp.x + (lake.x - camp.x) * t + (Math.random() - 0.5) * 80;
+    const z = camp.z + (lake.z - camp.z) * t + (Math.random() - 0.5) * 80;
+    if (tryPlace(x, z)) placedMid++;
+  }
+
+  // Far forest fill
+  guard = 0;
+  while (n < count && guard < count * 25) {
+    guard++;
+    const x = (Math.random() - 0.5) * 1200;
+    const z = (Math.random() - 0.5) * 1200;
+    tryPlace(x, z, 0.9 + Math.random() * 0.5);
+  }
+
   trunkMesh.count = n;
-  crownMesh.count = n;
+  crownMeshA.count = nA;
+  crownMeshB.count = nB;
   trunkMesh.castShadow = true;
-  crownMesh.castShadow = true;
-  group.add(trunkMesh, crownMesh);
+  crownMeshA.castShadow = true;
+  crownMeshB.castShadow = true;
+  trunkMesh.instanceMatrix.needsUpdate = true;
+  crownMeshA.instanceMatrix.needsUpdate = true;
+  crownMeshB.instanceMatrix.needsUpdate = true;
+  // Without this, most instances get frustum-culled (empty forest look)
+  trunkMesh.computeBoundingSphere();
+  crownMeshA.computeBoundingSphere();
+  crownMeshB.computeBoundingSphere();
+  trunkMesh.frustumCulled = false;
+  crownMeshA.frustumCulled = false;
+  crownMeshB.frustumCulled = false;
+  group.add(trunkMesh, crownMeshA, crownMeshB);
   group.name = 'trees';
   return group;
 }

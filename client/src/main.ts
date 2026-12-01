@@ -54,14 +54,26 @@ scene.add(weather.rain);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game);
-let grass = createGrass(game, isSoftware ? 6000 : game.state.quality === 'high' ? 50000 : 20000);
-let trees = createTrees(game, isSoftware ? 70 : game.state.quality === 'high' ? 260 : 140);
+let grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
+let trees = createTrees(game, isSoftware ? 260 : game.state.quality === 'high' ? 620 : 420);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, camp);
 
 const fauna = new FaunaView();
 const builds = new BuildView();
 scene.add(fauna.group, builds.group);
+// Debug counts for density checks (dev / soft-GL QA)
+(window as unknown as { __tf?: unknown }).__tf = {
+  counts: () => ({
+    animals: game.state.animals.length,
+    birds: game.state.animals.filter((a) =>
+      ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
+    ).length,
+    natives: game.state.npcs.length,
+    horses: game.state.horses.length,
+    trees: (trees.children[0] as THREE.InstancedMesh | undefined)?.count ?? 0,
+  }),
+};
 
 const camRig = new CameraRig();
 let heroTextures: HeroTextures | undefined;
@@ -93,14 +105,26 @@ function rebuildWorld() {
   terrain.geometry.dispose();
   terrain = createTerrain(game, game.state.quality);
   water = createWater(game);
-  grass = createGrass(game, isSoftware ? 6000 : game.state.quality === 'high' ? 50000 : 20000);
-  trees = createTrees(game, isSoftware ? 70 : 200);
+  grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
+  trees = createTrees(game, isSoftware ? 260 : game.state.quality === 'high' ? 620 : 420);
   camp = createCampProps(game);
   scene.add(terrain, water, grass, trees, camp);
   colliders = [terrain, trees];
   mapEpoch = `${game.state.mapId}-${game.state.quality}`;
   applyQuality();
   if (isSoftware) sky.sun.castShadow = false;
+  const tf = (window as unknown as { __tf?: { counts: () => unknown } }).__tf;
+  if (tf) {
+    tf.counts = () => ({
+      animals: game.state.animals.length,
+      birds: game.state.animals.filter((a) =>
+        ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
+      ).length,
+      natives: game.state.npcs.length,
+      horses: game.state.horses.length,
+      trees: (trees.children[0] as THREE.InstancedMesh | undefined)?.count ?? 0,
+    });
+  }
 }
 
 function rebuildHero() {

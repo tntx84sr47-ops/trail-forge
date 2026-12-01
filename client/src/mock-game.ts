@@ -270,50 +270,82 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     'fish',
   ];
 
+  const isBirdKind = (k: string) =>
+    ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(k);
+  const isWaterKind = (k: string) => k === 'fish' || k === 'manatee';
+
   function spawnFauna(mid: MapId): AnimalState[] {
     const kinds = mid === 'florida' ? kindsFla : kindsMoon;
+    const landKinds = kinds.filter((k) => !isBirdKind(k) && !isWaterKind(k));
+    const birdKinds = kinds.filter((k) => isBirdKind(k));
     const out: AnimalState[] = [];
-    // Dense ring near camp so fields never feel empty
-    const count = 28;
-    for (let i = 0; i < count; i++) {
-      const ang = (i / count) * Math.PI * 2;
-      const r = 12 + (i % 7) * 9 + (i % 3) * 3;
-      const x = Math.cos(ang) * r + ((i * 17) % 11) - 5;
-      const z = Math.sin(ang) * r + ((i * 13) % 9) - 4;
-      const kind = kinds[i % kinds.length];
-      let y = heightAt(x, z);
-      if (kind === 'fish' || kind === 'manatee') {
-        const lx = lake.x + Math.cos(ang) * (30 + (i % 5) * 8);
-        const lz = lake.z + Math.sin(ang) * (30 + (i % 5) * 8);
-        out.push({
-          id: `a${i}`,
-          kind,
-          x: lx,
-          y: heightAt(lx, lz) - 0.5,
-          z: lz,
-          yaw: ang,
-          anim: 'swim',
-          fear: 0,
-        });
-        continue;
-      }
-      if (kind === 'bird' || kind === 'ibis' || kind === 'heron' || kind === 'pelican' || kind === 'flamingo' || kind === 'peacock') {
-        y += 3;
-      }
-      out.push({ id: `a${i}`, kind, x, y, z, yaw: ang, anim: 'walk', fear: 0 });
-    }
-    // Extra flock over meadow
-    for (let i = 0; i < 10; i++) {
-      const x = -30 + i * 7;
-      const z = -25 - (i % 4) * 6;
+    let id = 0;
+    const push = (kind: string, x: number, z: number, yOff = 0, anim = 'walk') => {
       out.push({
-        id: `b${i}`,
-        kind: mid === 'florida' ? 'ibis' : 'bird',
+        id: `a${id++}`,
+        kind,
         x,
-        y: heightAt(x, z) + 5,
+        y: heightAt(x, z) + yOff,
         z,
-        yaw: i * 0.4,
-        anim: 'fly',
+        yaw: Math.random() * Math.PI * 2,
+        anim,
+        fear: 0,
+      });
+    };
+
+    // Dense land fauna around camp (packs / herds the player sees immediately)
+    const landCount = 72;
+    const faceLake = Math.atan2(lake.x - camp.x, lake.z - camp.z);
+    for (let i = 0; i < landCount; i++) {
+      // Bias ~65% into the lake-facing cone (what the spawn camera sees)
+      const ang =
+        i % 3 !== 0
+          ? faceLake + (Math.random() - 0.5) * 1.6
+          : (i / landCount) * Math.PI * 2 + (i % 5) * 0.17;
+      const r = 7 + (i % 10) * 5.5 + (i % 4) * 2;
+      const x = camp.x + Math.sin(ang) * r + ((i * 19) % 9) - 4;
+      const z = camp.z + Math.cos(ang) * r + ((i * 23) % 7) - 3;
+      push(landKinds[i % landKinds.length], x, z);
+    }
+
+    // Outer meadow herds
+    for (let i = 0; i < 36; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const r = 90 + Math.random() * 110;
+      push(landKinds[i % landKinds.length], camp.x + Math.cos(ang) * r, camp.z + Math.sin(ang) * r);
+    }
+
+    // Bird flocks — low altitude so they read against the sky in third-person
+    const flockCenters = [
+      { x: camp.x + Math.sin(faceLake) * 22, z: camp.z + Math.cos(faceLake) * 22, n: 22 },
+      { x: camp.x + Math.sin(faceLake + 0.8) * 30, z: camp.z + Math.cos(faceLake + 0.8) * 30, n: 18 },
+      { x: camp.x + Math.sin(faceLake - 0.7) * 26, z: camp.z + Math.cos(faceLake - 0.7) * 26, n: 18 },
+      { x: lake.x - 50, z: lake.z + 15, n: 20 },
+    ];
+    for (const flock of flockCenters) {
+      for (let i = 0; i < flock.n; i++) {
+        const ang = (i / flock.n) * Math.PI * 2;
+        const r = 3 + (i % 6) * 1.8;
+        const kind = birdKinds.length ? birdKinds[i % birdKinds.length] : mid === 'florida' ? 'ibis' : 'bird';
+        push(kind, flock.x + Math.cos(ang) * r, flock.z + Math.sin(ang) * r, 2.2 + (i % 4) * 0.7, 'fly');
+      }
+    }
+
+    // Lake fish / manatee school
+    for (let i = 0; i < 22; i++) {
+      const ang = (i / 22) * Math.PI * 2;
+      const r = 22 + (i % 7) * 8;
+      const lx = lake.x + Math.cos(ang) * r;
+      const lz = lake.z + Math.sin(ang) * r;
+      const kind = mid === 'florida' && i % 5 === 0 ? 'manatee' : 'fish';
+      out.push({
+        id: `a${id++}`,
+        kind,
+        x: lx,
+        y: heightAt(lx, lz) - 0.5,
+        z: lz,
+        yaw: ang,
+        anim: 'swim',
         fear: 0,
       });
     }
@@ -321,26 +353,36 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   }
 
   function spawnNatives(): NpcState[] {
-    const roles: NpcState['role'][] = ['trader', 'rancher', 'hunter', 'elder', 'child', 'migrant', 'hunter', 'trader'];
-    const moods: NpcState['mood'][] = ['trade', 'hire', 'idle', 'care', 'care', 'trade', 'raid', 'hire'];
+    const roles: NpcState['role'][] = ['trader', 'rancher', 'hunter', 'elder', 'child', 'migrant', 'hunter', 'trader', 'rancher', 'elder'];
+    const moods: NpcState['mood'][] = ['trade', 'hire', 'idle', 'care', 'care', 'trade', 'raid', 'hire', 'idle', 'trade'];
     const out: NpcState[] = [];
-    for (let i = 0; i < 8; i++) {
-      const ang = (i / 8) * Math.PI * 2;
-      const r = 8 + (i % 3) * 5;
-      const x = Math.cos(ang) * r - 2;
-      const z = Math.sin(ang) * r + 4;
-      out.push({
-        id: `n${i}`,
-        role: roles[i],
-        mood: moods[i],
-        gender: i % 2 === 0 ? 'f' : 'm',
-        palette: i % 4,
-        x,
-        y: heightAt(x, z),
-        z,
-        yaw: ang + Math.PI,
-      });
-    }
+    let i = 0;
+    const addCluster = (cx: number, cz: number, count: number, radius: number) => {
+      for (let k = 0; k < count; k++) {
+        const ang = (k / count) * Math.PI * 2 + k * 0.15;
+        const r = radius * (0.35 + (k % 4) * 0.2);
+        const x = cx + Math.cos(ang) * r;
+        const z = cz + Math.sin(ang) * r;
+        out.push({
+          id: `n${i}`,
+          role: roles[i % roles.length],
+          mood: moods[i % moods.length],
+          gender: i % 2 === 0 ? 'f' : 'm',
+          palette: i % 4,
+          x,
+          y: heightAt(x, z),
+          z,
+          yaw: ang + Math.PI,
+        });
+        i++;
+      }
+    };
+    // Camp circle — always visible from start
+    addCluster(camp.x - 2, camp.z + 4, 12, 14);
+    // Lakeside village
+    addCluster(lake.x - 75, lake.z + 8, 10, 16);
+    // Meadow hunters
+    addCluster(camp.x + 42, camp.z - 28, 8, 12);
     return out;
   }
 
@@ -398,24 +440,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     ],
     animals: spawnFauna(mapId),
     horses: [
-      {
-        id: 'h1',
-        x: 12,
-        y: heightAt(12, 8),
-        z: 8,
-        yaw: 0.5,
-        mounted: false,
-        tamed: true,
-      },
-      {
-        id: 'h2',
-        x: -14,
-        y: heightAt(-14, 16),
-        z: 16,
-        yaw: -0.7,
-        mounted: false,
-        tamed: false,
-      },
+      { id: 'h1', x: camp.x + 12, y: heightAt(camp.x + 12, camp.z + 8), z: camp.z + 8, yaw: 0.5, mounted: false, tamed: true },
+      { id: 'h2', x: camp.x - 14, y: heightAt(camp.x - 14, camp.z + 16), z: camp.z + 16, yaw: -0.7, mounted: false, tamed: false },
+      { id: 'h3', x: camp.x + 22, y: heightAt(camp.x + 22, camp.z - 6), z: camp.z - 6, yaw: 1.1, mounted: false, tamed: false },
+      { id: 'h4', x: camp.x - 8, y: heightAt(camp.x - 8, camp.z - 18), z: camp.z - 18, yaw: -0.2, mounted: false, tamed: false },
+      { id: 'h5', x: camp.x + 5, y: heightAt(camp.x + 5, camp.z + 28), z: camp.z + 28, yaw: 2.2, mounted: false, tamed: false },
     ],
     npcs: spawnNatives(),
     builds: [],
@@ -806,9 +835,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // fauna wander
       for (const a of state.animals) {
         a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt * 1.5;
-        const bird = ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind);
-        const water = a.kind === 'fish' || a.kind === 'manatee';
-        const spd = (bird ? 2.2 : water ? 1.1 : 0.7) + a.fear;
+        const bird = isBirdKind(a.kind);
+        const water = isWaterKind(a.kind);
+        const spd = (bird ? 3.4 : water ? 1.1 : 0.85) + a.fear;
         a.x += Math.sin(a.yaw) * spd * dt;
         a.z += Math.cos(a.yaw) * spd * dt;
         if (water) {
@@ -816,6 +845,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const dz = a.z - lake.z;
           if (Math.hypot(dx, dz) > 88) a.yaw += Math.PI * 0.5;
           a.y = heightAt(lake.x + 40, lake.z) - 0.6;
+        } else if (bird) {
+          // keep altitude low enough to sit in the third-person frame
+          a.y = heightAt(a.x, a.z) + 3.2 + Math.sin(state.timeOfDay * 40 + a.id.length) * 0.8;
+          const dx = a.x - camp.x;
+          const dz = a.z - camp.z;
+          if (Math.hypot(dx, dz) > 120) a.yaw = Math.atan2(-(a.x - (camp.x + Math.sin(Math.atan2(lake.x, lake.z)) * 25)), -(a.z - (camp.z + Math.cos(Math.atan2(lake.x, lake.z)) * 25)));
         } else {
           a.y = heightAt(a.x, a.z);
         }
@@ -827,7 +862,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // natives idle drift + proximity
       let near: string | null = null;
       for (const n of state.npcs) {
-        n.yaw += Math.sin(state.timeOfDay * 8 + n.palette) * dt * 0.2;
+        n.yaw += Math.sin(state.timeOfDay * 8 + n.palette) * dt * 0.35;
+        // slow wander so villages feel alive
+        n.x += Math.sin(n.yaw) * dt * 0.35;
+        n.z += Math.cos(n.yaw) * dt * 0.35;
         n.y = heightAt(n.x, n.z);
         const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
         if (d < 4.5) near = n.id;

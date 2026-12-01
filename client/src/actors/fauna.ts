@@ -6,8 +6,9 @@ function M(c: number | string, rough = 0.85) {
 }
 
 function addShadow(m: THREE.Mesh) {
-  m.castShadow = true;
-  m.receiveShadow = true;
+  // Fauna skips shadows — dense world stays readable on soft-GL
+  m.castShadow = false;
+  m.receiveShadow = false;
   return m;
 }
 
@@ -15,6 +16,8 @@ function addShadow(m: THREE.Mesh) {
 export function createAnimalMesh(kind: string): THREE.Group {
   const g = new THREE.Group();
   g.userData.kind = kind;
+  // Slightly oversized so herds read from third-person distance
+  g.scale.setScalar(1.35);
 
   const quad = (bodyC: number, scale = 1, legs = 4) => {
     const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 0.7 * scale, 5, 10), M(bodyC)));
@@ -68,17 +71,22 @@ export function createAnimalMesh(kind: string): THREE.Group {
       flamingo: 0xf0a0b0,
       peacock: 0x2a6a8a,
     };
-    const body = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), M(colors[kind] ?? 0x445566)));
+    const c = colors[kind] ?? 0x445566;
+    const body = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), M(c)));
     body.position.y = 0.85;
-    const wing = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.22), M(colors[kind] ?? 0x445566)));
-    wing.position.set(0, 0.85, 0);
-    const beak = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 5), M(kind === 'flamingo' ? 0xe08040 : 0xd4a040)));
+    const wingL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.28), M(c)));
+    const wingR = wingL.clone();
+    wingL.position.set(0, 0.88, 0.22);
+    wingR.position.set(0, 0.88, -0.22);
+    const beak = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 5), M(kind === 'flamingo' ? 0xe08040 : 0xd4a040)));
     beak.rotation.z = -Math.PI / 2;
-    beak.position.set(0.22, 0.88, 0);
-    const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.55, 5), M(0xe8a060)));
+    beak.position.set(0.28, 0.9, 0);
+    const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 5), M(0xe8a060)));
     leg.position.set(0, 0.35, 0);
-    g.add(body, wing, beak, leg);
+    g.add(body, wingL, wingR, beak, leg);
     g.userData.fly = true;
+    g.userData.wingL = wingL;
+    g.userData.wingR = wingR;
   } else if (kind === 'fish' || kind === 'manatee') {
     const body = addShadow(
       new THREE.Mesh(
@@ -195,14 +203,20 @@ export class FaunaView {
         this.group.add(m);
       }
       const dist = Math.hypot(a.x - fx, a.z - fz);
-      m.visible = dist < 95;
-      if (!m.visible) continue;
       const fly = !!m.userData.fly;
+      // Birds stay visible farther — flocks are the sky life
+      m.visible = dist < (fly ? 130 : 88);
+      if (!m.visible) continue;
       const swim = !!m.userData.swim;
-      const y = fly ? a.y + 4 + Math.sin(this.t * 2 + a.x) * 0.6 : swim ? a.y + 0.4 : a.y;
+      const y = fly ? a.y + Math.sin(this.t * 2.4 + a.x) * 0.55 : swim ? a.y + 0.4 : a.y;
       m.position.set(a.x, y, a.z);
       m.rotation.y = a.yaw;
-      if (fly) m.rotation.z = Math.sin(this.t * 8 + a.z) * 0.25;
+      if (fly) {
+        const flap = Math.sin(this.t * 14 + a.z) * 0.55;
+        m.rotation.z = flap * 0.2;
+        if (m.userData.wingL) m.userData.wingL.rotation.x = flap;
+        if (m.userData.wingR) m.userData.wingR.rotation.x = -flap;
+      }
     }
     for (const h of horses) {
       let m = this.horses.get(h.id);
@@ -213,7 +227,7 @@ export class FaunaView {
       }
       m.position.set(h.x, h.y, h.z);
       m.rotation.y = h.yaw;
-      m.visible = !h.mounted;
+      m.visible = !h.mounted && Math.hypot(h.x - fx, h.z - fz) < 100;
     }
     for (const n of npcs) {
       let m = this.npcs.get(n.id);
@@ -224,6 +238,7 @@ export class FaunaView {
       }
       m.position.set(n.x, n.y, n.z);
       m.rotation.y = n.yaw;
+      m.visible = Math.hypot(n.x - fx, n.z - fz) < 110;
     }
   }
 }
