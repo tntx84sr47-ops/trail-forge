@@ -58,13 +58,13 @@ function makeStone(): THREE.Group {
   const n = 2 + Math.floor(Math.random() * 3);
   for (let i = 0; i < n; i++) {
     const r = 0.28 + Math.random() * 0.42;
-    const geo = new THREE.IcosahedronGeometry(r, 1);
-    warpRock(geo, 0.28 + Math.random() * 0.22, seed + i * 3.1);
+    // Smooth sphere base → warped into a worn boulder (not crystal / pyramid facets)
+    const geo = new THREE.SphereGeometry(r, 14, 10);
+    warpRock(geo, 0.22 + Math.random() * 0.2, seed + i * 3.1);
     const mesh = new THREE.Mesh(geo, M(colors[i % colors.length], 0.96));
-    // Flat, ground-hugging boulder silhouette
-    mesh.scale.set(0.95 + Math.random() * 0.55, 0.38 + Math.random() * 0.32, 0.9 + Math.random() * 0.5);
-    mesh.position.set((Math.random() - 0.5) * 0.95, mesh.scale.y * r * 0.55, (Math.random() - 0.5) * 0.95);
-    mesh.rotation.set(Math.random() * 0.5, Math.random() * Math.PI * 2, Math.random() * 0.35);
+    mesh.scale.set(1.05 + Math.random() * 0.55, 0.36 + Math.random() * 0.28, 0.95 + Math.random() * 0.45);
+    mesh.position.set((Math.random() - 0.5) * 0.9, mesh.scale.y * r * 0.5, (Math.random() - 0.5) * 0.9);
+    mesh.rotation.set(Math.random() * 0.45, Math.random() * Math.PI * 2, Math.random() * 0.3);
     mesh.castShadow = true;
     g.add(mesh);
   }

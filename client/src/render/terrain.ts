@@ -328,19 +328,53 @@ export function createReeds(game: Game, count: number): THREE.Group {
 
 export function createCampProps(game: Game): THREE.Group {
   const g = new THREE.Group();
-  const tent = new THREE.Mesh(
-    new THREE.ConeGeometry(1.6, 2.2, 4),
-    new THREE.MeshStandardMaterial({ color: 0x8b5a3c, roughness: 0.9 }),
-  );
   const y = game.heightAt(game.state.camp.x, game.state.camp.z);
-  tent.position.set(game.state.camp.x, y + 1.1, game.state.camp.z);
-  tent.castShadow = true;
+  const cx = game.state.camp.x;
+  const cz = game.state.camp.z;
+  const canvas = new THREE.MeshStandardMaterial({ color: 0x9a6a42, roughness: 0.88, side: THREE.DoubleSide });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.9 });
+
+  // Classic A-frame ridge tent (not a 4-sided pyramid)
+  const tent = new THREE.Group();
+  const makeWall = (xSign: number) => {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.05, 6, 4), canvas);
+    wall.position.set(xSign * 0.95, 1.0, 0);
+    wall.rotation.z = xSign * -0.72;
+    wall.castShadow = true;
+    return wall;
+  };
+  const endGeo = new THREE.BufferGeometry();
+  endGeo.setAttribute(
+    'position',
+    new THREE.BufferAttribute(new Float32Array([
+      -1.05, 0, 0,
+      1.05, 0, 0,
+      0, 1.95, 0,
+    ]), 3),
+  );
+  endGeo.computeVertexNormals();
+  const front = new THREE.Mesh(endGeo, canvas);
+  front.position.set(0, 0.05, 1.55);
+  const back = front.clone();
+  back.position.z = -1.55;
+  back.rotation.y = Math.PI;
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.3, 8), poleMat);
+  ridge.rotation.z = Math.PI / 2;
+  ridge.position.set(0, 1.95, 0);
+  const poleL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.05, 8), poleMat);
+  const poleR = poleL.clone();
+  poleL.position.set(-1.05, 1.0, 1.5);
+  poleR.position.set(1.05, 1.0, 1.5);
+  tent.add(makeWall(-1), makeWall(1), front, back, ridge, poleL, poleR);
+  tent.position.set(cx, y, cz);
+  tent.rotation.y = 0.35;
+
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(2.2, 2.4, 32),
     new THREE.MeshBasicMaterial({ color: 0xc4a15a, side: THREE.DoubleSide }),
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.set(game.state.camp.x, y + 0.05, game.state.camp.z);
+  ring.position.set(cx, y + 0.05, cz);
   const pier = new THREE.Mesh(
     new THREE.BoxGeometry(2, 0.2, 10),
     new THREE.MeshStandardMaterial({ color: 0x6a4a30 }),
