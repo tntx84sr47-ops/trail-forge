@@ -1,0 +1,49 @@
+# Wild Trail
+
+A 90-second hunting duel: climb the tower, track animals through the scope, and outscore your rival. Wind, bullet drop, breath control, and licensed targets all matter.
+
+This build keeps the original Three.js game and upgrades graphics, animation, and atmosphere.
+
+## Play
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL Vite prints (port **3847**).
+
+## Controls
+
+**Desktop**
+- Mouse — look / aim
+- Right mouse / `E` / `Q` — scope
+- Left mouse / `Space` — fire
+- Wheel / `+` `-` — zoom
+- `Shift` — hold breath
+- `R` — reload
+- `P` — pause
+
+**Mobile**
+- Swipe — look
+- Hold — aim through the scope, release to shoot
+- On-screen zoom and fire buttons
+
+## What was improved
+
+- Richer sky (layered clouds, horizon bloom, stronger sun glow)
+- Directional wind on grass and foliage
+- Ambient pollen / dust motes by weather
+- Soft sprite impact puffs that drift with wind
+- Camera breathing bob and wind-affected sway
+- Filmic tone mapping and sharper shadows on high graphics
+- UI motion (menu fade-in, Hunt button pulse, topo drift, atmosphere overlays)
+- Local-friendly GamePix SDK stub so the game runs offline
+
+## Locations & animals
+
+Pine Forest, Autumn Taiga, African Savanna, Winter Pass — with deer, elk, boar, wolf, bear, zebra, lion, and more.
+
+## Notes
+
+Settings include graphics quality (High / Low), blood FX, sound, and language. Progress (cups, coins, arsenal) is stored in `localStorage`.
