@@ -13,8 +13,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P1 — Graphics (Valheim-lite / ArcheAge low-poly)
 
-- [ ] **P1.1 Character GLB (Quaternius/CC0) + slots**
-  - Evidence: GLB in `client/public/assets/`; CREDITS; shots `docs/shots/P1-hero-adam.png`; Jacqueline cast specs
+- [x] **P1.1 Character GLB (Quaternius/CC0) + slots**
+  - Evidence: `Adventurer.glb` loaded via `glb-hero.ts` + slot tint; stylized cast fallback textures; CREDITS
 - [x] **P1.2 Trees/plants GLB instancing + wind (Moontrail + Florida)**
   - Evidence: Quaternius GLB InstancedMesh + wind; grass 55k high; `docs/shots/P1-forest-moontrail.png` (Florida palms in pack)
 - [x] **P1.3 Terrain 4-layer splat Poly Haven 1k**

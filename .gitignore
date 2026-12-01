@@ -19,3 +19,5 @@ client/public/assets/characters/hero-face.*
 client/public/assets/characters/adam-face.*
 client/public/assets/characters/player-ref.*
 client/public/assets/characters/adam-ref.*
+test-results/
+playwright-report/

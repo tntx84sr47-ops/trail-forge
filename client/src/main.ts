@@ -13,6 +13,7 @@ import {
   type HeroTextures,
   type AdamTextures,
 } from './actors/character';
+import { createHeroFromGlb } from './actors/glb-hero';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
@@ -214,11 +215,25 @@ Promise.all([
 ])
   .then(([face, shirt, jeans, cast]) => {
     heroTextures = { face, shirt, jeans, cast };
-    scene.remove(character.root);
-    character = createHeroStylized(heroTextures);
-    scene.add(character.root);
   })
   .catch((err) => console.warn('hero textures', err));
+
+// Prefer Quaternius Adventurer GLB (CC0); fall back to stylized procedural
+createHeroFromGlb()
+  .then((rig) => {
+    scene.remove(character.root);
+    character = rig;
+    character.setSlots?.(game.state.player.slots);
+    scene.add(character.root);
+  })
+  .catch((err) => {
+    console.warn('glb hero', err);
+    if (heroTextures) {
+      scene.remove(character.root);
+      character = createHeroStylized(heroTextures);
+      scene.add(character.root);
+    }
+  });
 
 Promise.all([
   texLoader.loadAsync('./assets/characters/adam-portrait.png'),
