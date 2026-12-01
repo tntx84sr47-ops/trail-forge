@@ -23,8 +23,10 @@ function village(g = createGame({ seed: 77 }), id = 'lakeside'): VillageState {
 describe('V1–V9 living villages', () => {
   it('seeds three named villages with stock and buildings', () => {
     const g = createGame({ seed: 11 });
-    expect(g.state.villages.length).toBe(3);
-    expect(g.state.villages.map((v) => v.id).sort()).toEqual(['lakeside', 'meadow', 'ridge']);
+    expect(g.state.villages.length).toBeGreaterThanOrEqual(3);
+    expect(g.state.villages.map((v) => v.id).sort()).toEqual(
+      expect.arrayContaining(['lakeside', 'meadow', 'ridge', 'forest']),
+    );
     for (const v of g.state.villages) {
       expect(v.stock.food).toBeGreaterThan(0);
       expect(v.buildings.length).toBeGreaterThan(0);

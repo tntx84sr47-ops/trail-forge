@@ -19,6 +19,16 @@
     "bandage": { "id": "bandage", "icon": "🩹", "stack": 10 },
     "water_skin": { "id": "water_skin", "icon": "💧", "stack": 5 },
     "trade_pack": { "id": "trade_pack", "icon": "📦", "stack": 1 },
-    "feed": { "id": "feed", "icon": "🥣", "stack": 30 }
+    "feed": { "id": "feed", "icon": "🥣", "stack": 30 },
+    "plank": { "id": "plank", "icon": "🪵", "stack": 40 },
+    "rope": { "id": "rope", "icon": "🪢", "stack": 30 },
+    "leather": { "id": "leather", "icon": "🧴", "stack": 20 },
+    "charcoal": { "id": "charcoal", "icon": "⬛", "stack": 40 },
+    "ingot": { "id": "ingot", "icon": "🔩", "stack": 30 },
+    "cloth": { "id": "cloth", "icon": "🧵", "stack": 30 },
+    "flour": { "id": "flour", "icon": "🌾", "stack": 30 },
+    "bread": { "id": "bread", "icon": "🍞", "stack": 20 },
+    "jerky": { "id": "jerky", "icon": "🥓", "stack": 20 },
+    "brick": { "id": "brick", "icon": "🧱", "stack": 40 }
   }
 }

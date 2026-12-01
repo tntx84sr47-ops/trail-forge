@@ -24,8 +24,19 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 | **Z** Page zoom lock (dbl-tap / pinch) | `tests/e2e/zoom-lock.spec.ts` | `docs/shots/Z-zoom-lock-land.png` |
 | **G** Graphics art pass (ACES / splat / flora / water / camera) | `tests/e2e/g-graphics.spec.ts` | `docs/shots/G-*-land.png` + `G-style-ref-land.png` |
 | **J1–J3** Jacqueline companion → first child login | `tests/jacqueline-j1.test.ts` + `tests/e2e/jacqueline.spec.ts` | `docs/shots/J-follow-land.png`, `J-firstlogin-land.png` |
+| **E0** Native Talk sticky (no per-frame button rebuild) | `tests/e-dialog-economy.test.ts` (sticky) + e2e dialog | — |
+| **E1** RPG dialog (Talk / tabs / elder) | `tests/e-dialog-economy.test.ts` | `docs/shots/E-talk-land.png` |
+| **E2** Barter trade + reserves | `tests/e-dialog-economy.test.ts` | `docs/shots/E-trade-land.png` |
+| **E3** Hire for shortage goods | `tests/e-dialog-economy.test.ts` | `docs/shots/E-hire-land.png` |
+| **E4** Peace / alliance / war | `tests/e-dialog-economy.test.ts` | `docs/shots/E-peace-land.png`, `E-war-land.png` |
+| **E5** Village specialization ×2.5/×0.5 | `tests/e-dialog-economy.test.ts` | `docs/shots/E-village-info-land.png` |
+| **E6** Economy 30-day + craft-loop ≤15% | `tests/e-dialog-economy.test.ts` | — |
+| **E7** Craft intermediates + queue + durability | `tests/e-dialog-economy.test.ts` | — |
+| **E8** Interactive craft map | `tests/e2e/e-dialog-craftmap.spec.ts` | `docs/shots/E-craftmap-land.png`, `E-craftnode-land.png` |
 
-Checklist: Controls/UX closed; **V1–V9 living villages closed**; **Z + G closed**; **J1–J3 Jacqueline closed**; A2–A8 pending owner text.
+Checklist: Controls/UX closed; **V1–V9 living villages closed**; **Z + G closed**; **J1–J3 Jacqueline closed**; **E0–E8 natives/dialog/economy/craftmap closed**; A2–A8 pending owner text.
+
+**E0–E8** — RPG Talk (sticky ≤6 m, no per-frame nativeBar); trade/hire/gift/quests; elder peace/ally/war; village specs ×2.5/×0.5; economy clamp + craft-loop ≤15%; craft intermediates + queue; interactive craft map (pan/pinch/goal).
 
 **J1–J3** — Jacqueline AI companion beside hero (cast/limp/🤝); Come/Stay HUD; soft TP >30 m; claim → `controller:'player'` once forever; offline sleep + invulnerable; child Hardcore blocked.
 

@@ -25,6 +25,7 @@ describe('A1 hintsFor craft clouds', () => {
     g.state.inventory = [
       { id: 'wood', qty: 10 },
       { id: 'stone', qty: 5 },
+      { id: 'plank', qty: 4 },
       { id: 'fiber', qty: 2 },
     ];
     const h = hintsFor(g.state, LOCAL_PLAYER_ID);
@@ -36,9 +37,11 @@ describe('A1 hintsFor craft clouds', () => {
     const g = createGame({ seed: 1 });
     g.state.builds = [];
     g.state.inventory = [
-      { id: 'fiber', qty: 10 },
+      { id: 'cloth', qty: 10 },
       { id: 'hide', qty: 2 },
       { id: 'wood', qty: 20 },
+      { id: 'rope', qty: 4 },
+      { id: 'leather', qty: 2 },
       { id: 'scrap', qty: 4 },
     ];
     const h = hintsFor(g.state, LOCAL_PLAYER_ID);
@@ -51,7 +54,7 @@ describe('A1 hintsFor craft clouds', () => {
     const p = g.state.player.position;
     g.state.builds = [{ uid: 'wb', id: 'workbench', mat: 'wood', x: p.x + 2, y: p.y, z: p.z + 1, rot: 0 }];
     g.state.inventory = [
-      { id: 'fiber', qty: 10 },
+      { id: 'cloth', qty: 10 },
       { id: 'hide', qty: 2 },
     ];
     expect(nearStation(g.state, 'workbench')).toBe(true);
@@ -64,24 +67,24 @@ describe('A1 hintsFor craft clouds', () => {
     g.state.builds = [];
     g.state.craftGoalId = 'tent';
     g.state.inventory = [
-      { id: 'wood', qty: 5 },
-      { id: 'fiber', qty: 0 },
+      { id: 'plank', qty: 2 },
+      { id: 'cloth', qty: 0 },
     ];
     const h = hintsFor(g.state, LOCAL_PLAYER_ID);
     expect(h.goal?.id).toBe('tent');
-    expect(h.goal?.need.wood).toBe(12);
-    expect(h.goal?.need.fiber).toBe(16);
-    expect(h.goal?.have.wood).toBe(5);
-    expect(h.goal?.have.fiber).toBe(0);
-    expect(h.goal?.missing.wood).toBe(7);
-    expect(h.goal?.missing.fiber).toBe(16);
+    expect(h.goal?.need.plank).toBe(6);
+    expect(h.goal?.need.cloth).toBe(4);
+    expect(h.goal?.have.plank).toBe(2);
+    expect(h.goal?.have.cloth).toBe(0);
+    expect(h.goal?.missing.plank).toBe(4);
+    expect(h.goal?.missing.cloth).toBe(4);
     const line = formatGoalLine(h.goal!);
     expect(line).toContain('🛖');
-    expect(line).toContain('🪵5/12');
-    expect(line).toContain('🌿0/16');
+    expect(line).toContain('🪵2/6');
+    expect(line).toContain('🧵0/4');
     expect(line).toContain('ещё');
-    expect(line).toContain('🪵7');
-    expect(line).toContain('🌿16');
+    expect(line).toContain('🪵4');
+    expect(line).toContain('🧵4');
   });
 
   it('6. after campfire crafted, auto goal advances to tent', () => {

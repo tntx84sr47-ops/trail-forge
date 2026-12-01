@@ -1,5 +1,6 @@
 import type { Rng } from '../rng.ts';
 import type { GameEvent, GameState, NpcState, ResourceNode } from '../types.ts';
+import { productionMul } from '../economy.ts';
 import {
   BUILDING_META,
   BUILD_STAGES,
@@ -388,7 +389,8 @@ function tickNpcNear(
           : node.kind === 'stone'
             ? gatherYield('stone')
             : gatherYield('fiber');
-      n.cargo = { resource: gy.key, amount: gy.amount };
+      const amt = Math.max(1, Math.round(gy.amount * productionMul(v.id, gy.key)));
+      n.cargo = { resource: gy.key, amount: amt };
       n.taskKind = 'carry_stock';
       n.taskTargetId = null;
       n.tx = v.center.x;
@@ -413,7 +415,7 @@ function tickNpcNear(
     n.anim = 'work';
     if (ctx.rng.next() < dt * 0.4) {
       const gy = gatherYield('farm');
-      addStock(v, gy.key, gy.amount);
+      addStock(v, gy.key, Math.max(1, Math.round(gy.amount * productionMul(v.id, gy.key))));
     }
     return;
   }
@@ -435,7 +437,7 @@ function foodTick(v: VillageState, dt: number) {
   const pop = Math.max(1, v.population.length);
   const consume = (pop * 0.35 * dt) / DAY_SEC;
   const fields = v.buildings.filter((b) => b.type === 'field' && b.stage === 'done').length;
-  const produce = (fields * 2.2 * dt) / DAY_SEC;
+  const produce = (fields * 2.2 * productionMul(v.id, 'food') * dt) / DAY_SEC;
   v.stock.food = Math.max(0, v.stock.food + produce - consume);
   recomputeCaps(v);
 }

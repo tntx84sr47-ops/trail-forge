@@ -68,6 +68,9 @@ describe('first-15-min shared scenario', () => {
     };
     gatherMore('fiber', 16, 'fiber', 2);
     gatherMore('tree', 12, 'wood', 0);
+    // Intermediates: wood→plank, fiber→cloth, then tent
+    for (let i = 0; i < 8; i++) game.command({ type: 'craft', recipeId: 'craft_plank' });
+    for (let i = 0; i < 4; i++) game.command({ type: 'craft', recipeId: 'craft_cloth' });
     game.command({ type: 'craft', recipeId: 'craft_tent' });
     expect(game.state.builds.some((b) => b.id === 'tent')).toBe(true);
 

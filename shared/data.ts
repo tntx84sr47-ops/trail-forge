@@ -32,6 +32,9 @@ export interface Recipe {
     station?: CraftStation;
     /** Progression goal key for craft-hint clouds (A1). */
     goalId?: string;
+    time?: number;
+    tier?: 'raw' | 'mid' | 'goods' | 'build';
+    unlock?: string;
   };
 }
 

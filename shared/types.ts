@@ -34,7 +34,22 @@ export type GameCommand =
   | { type: 'exportSave' }
   | { type: 'importSave'; code: string }
   | { type: 'toggleWard' }
-  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' }
+  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' | 'talk' }
+  | { type: 'dialogOpen'; npcId: string }
+  | { type: 'dialogClose' }
+  | { type: 'dialogTab'; tab: import('./dialog.ts').DialogTab }
+  | { type: 'dialogGift'; itemId: string }
+  | { type: 'dialogTradeSet'; side: 'give' | 'take'; itemId: string; qty: number }
+  | { type: 'dialogTradeConfirm' }
+  | { type: 'dialogHireConfirm' }
+  | { type: 'dialogPeace' }
+  | { type: 'dialogAlly' }
+  | { type: 'dialogWar' }
+  | { type: 'dialogQuestAccept' }
+  | { type: 'dialogQuestTurnIn' }
+  | { type: 'craftQueue'; recipeId: string; qty?: number }
+  | { type: 'craftCancel'; index: number }
+  | { type: 'setCraftMapGoal'; recipeId: string }
   | { type: 'toggleCarryAdam' }
   | { type: 'jacquelineOrder'; mode: 'follow' | 'wait' }
   | { type: 'claimJacqueline' }
@@ -92,7 +107,9 @@ export type PanelId =
   | 'photo'
   | 'science'
   | 'controls'
-  | 'village';
+  | 'village'
+  | 'craftmap'
+  | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
 
 export type GameEvent =
@@ -319,7 +336,13 @@ export interface GameState {
   saveCode: string;
   captureScore: number;
   nearNativeId: string | null;
+  /** Sticky talk target — survives brief distance flicker while dialog open. */
+  focusNativeId: string | null;
   nearResourceId: string | null;
+  dialog: import('./dialog.ts').DialogState | null;
+  craftQueue: { recipeId: string; qty: number; progress: number; duration: number }[];
+  toolDurability: Partial<Record<ItemId, number>>;
+  unlockedRecipes: string[];
   resources: ResourceNode[];
   vitals: {
     hp: number;

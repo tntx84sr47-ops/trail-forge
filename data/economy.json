@@ -1,0 +1,34 @@
+{
+  "baseValue": {
+    "wood": 1,
+    "stone": 1.2,
+    "fiber": 0.9,
+    "food": 1.5,
+    "hide": 2,
+    "tools": 6,
+    "goods": 4,
+    "coins": 1,
+    "scrap": 1.4,
+    "meat": 1.6,
+    "plank": 0.55,
+    "rope": 0.85,
+    "leather": 1.1,
+    "ingot": 1.6,
+    "cloth": 0.95,
+    "charcoal": 0.7,
+    "flour": 0.7,
+    "bread": 1.2,
+    "jerky": 1.1,
+    "brick": 0.9
+  },
+  "tiers": {
+    "raw": ["wood", "stone", "fiber", "food", "hide", "scrap", "meat"],
+    "mid": ["plank", "rope", "leather", "ingot", "cloth", "charcoal", "flour"],
+    "goods": ["tools", "goods", "bread", "jerky", "brick", "bandage", "sling", "lasso", "hammer"]
+  },
+  "priceClamp": { "min": 0.3, "max": 3 },
+  "relationMarkup": 0.2,
+  "foodPerCapitaDay": 1.0,
+  "toolWearDay": 0.15,
+  "buildingUpkeepDay": 0.4
+}

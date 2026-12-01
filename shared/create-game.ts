@@ -42,6 +42,20 @@ import {
   parkJacquelineOffline,
   reactCaptureJoy,
 } from './jacqueline.ts';
+import {
+  openDialog,
+  relationOf,
+  setRelation,
+  isElder,
+  hireCostFor,
+  applyGift,
+  applyPeace,
+  applyAlliance,
+  declareWar,
+  acceptQuest,
+  turnInQuest,
+} from './dialog.ts';
+import { applyTrade, executeTrade } from './economy.ts';
 import type {
   MapId,
   Game,
@@ -446,7 +460,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     saveCode: '',
     captureScore: 0,
     nearNativeId: null,
+    focusNativeId: null,
     nearResourceId: null,
+    dialog: null,
+    craftQueue: [],
+    toolDurability: { axe: 100, pick: 100, sickle: 100, hammer: 100 },
+    unlockedRecipes: RECIPES.filter((r) => (r.meta?.unlock ?? 'start') === 'start').map((r) => r.id),
     vitals: {
       hp: 100,
       maxHp: 100,
@@ -671,6 +690,41 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           );
           const helpBonus =
             (state.companion.helping || !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
+          // Talk to nearby native (≤2.5m, roughly facing) before gather/fight
+          {
+            const talkId = state.focusNativeId ?? state.nearNativeId;
+            const talkN = talkId ? state.npcs.find((x) => x.id === talkId) : null;
+            if (talkN && !talkN.hostile && !state.dialog) {
+              const d = Math.hypot(talkN.x - p.x, talkN.z - p.z);
+              if (d <= 2.5) {
+                const dx = talkN.x - p.x;
+                const dz = talkN.z - p.z;
+                const ang = Math.atan2(dx, dz);
+                let diff = Math.abs(((ang - state.player.yaw + Math.PI) % (Math.PI * 2)) - Math.PI);
+                if (diff < 1.15) {
+                  // inline dialogOpen (avoid recursive api.command)
+                  state.focusNativeId = talkN.id;
+                  state.nearNativeId = talkN.id;
+                  state.dialog = openDialog(state, talkN);
+                  state.panel = 'dialog';
+                  talkN.tx = talkN.x;
+                  talkN.tz = talkN.z;
+                  talkN.yaw = Math.atan2(p.x - talkN.x, p.z - talkN.z);
+                  talkN.anim = 'idle';
+                  talkN.jobT = Math.max(talkN.jobT, 999);
+                  if (talkN.role === 'child' || talkN.profession === 'child') {
+                    pending.push({ type: 'toast', key: 'toast.dialog_child' });
+                    state.dialog = null;
+                    state.panel = null;
+                    talkN.tx = talkN.homeX + (Math.random() - 0.5) * 8;
+                    talkN.tz = talkN.homeZ + (Math.random() - 0.5) * 8;
+                    talkN.anim = 'walk';
+                  }
+                  break;
+                }
+              }
+            }
+          }
           // Melee a nearby hostile (or any native if already fighting)
           {
             let bestN: NpcState | null = null;
@@ -747,6 +801,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             const drop = DROP_FOR[best.kind];
             const qty = drop.base + helpBonus;
             addItem(state.inventory, drop.id, qty);
+            if (tool && tool in state.toolDurability) {
+              const left = (state.toolDurability[tool] ?? 100) - 1;
+              state.toolDurability[tool] = Math.max(0, left);
+              if (left <= 0) pending.push({ type: 'toast', key: 'toast.tool_broke' });
+            }
             gainXp(best.kind === 'tree' ? 4 : best.kind === 'stone' ? 5 : 3);
             state.vitals.stamina = Math.max(0, state.vitals.stamina - 4);
             const toastKey = helpBonus ? `${TOAST_FOR[best.kind]}_adam` : TOAST_FOR[best.kind];
@@ -917,11 +976,65 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'cycleCraftGoal':
           state.craftGoalId = nextPinnedGoal(state);
           break;
+        case 'setCraftMapGoal': {
+          state.craftGoalId = cmd.recipeId;
+          pending.push({ type: 'toast', key: 'toast.goal_set' });
+          break;
+        }
+        case 'craftQueue': {
+          const r = RECIPES.find((x) => x.id === cmd.recipeId);
+          if (!r) break;
+          if (!state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start') {
+            pending.push({ type: 'toast', key: 'toast.craft_locked' });
+            break;
+          }
+          if (state.craftQueue.length >= 5) {
+            pending.push({ type: 'toast', key: 'toast.craft_queue_full' });
+            break;
+          }
+          const qty = Math.max(1, Math.min(20, cmd.qty ?? 1));
+          const laborCost = (r.meta?.labor ?? 0) * qty;
+          if (laborCost > 0 && state.labor.points < laborCost) {
+            pending.push({ type: 'toast', key: 'toast.labor_low' });
+            break;
+          }
+          for (const [k, v] of Object.entries(r.cost)) {
+            if (itemQty(state.inventory, k as ItemId) < (v ?? 0) * qty) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              return;
+            }
+          }
+          for (const [k, v] of Object.entries(r.cost)) {
+            takeItem(state.inventory, k as ItemId, (v ?? 0) * qty);
+          }
+          if (laborCost > 0) state.labor.points = Math.max(0, state.labor.points - laborCost);
+          const duration = (Number(r.meta?.time) || 2) * qty;
+          state.craftQueue.push({ recipeId: r.id, qty, progress: 0, duration });
+          pending.push({ type: 'toast', key: 'toast.craft_queued' });
+          break;
+        }
+        case 'craftCancel': {
+          const job = state.craftQueue[cmd.index];
+          if (!job) break;
+          const r = RECIPES.find((x) => x.id === job.recipeId);
+          if (r) {
+            for (const [k, v] of Object.entries(r.cost)) {
+              addItem(state.inventory, k as ItemId, (v ?? 0) * job.qty);
+            }
+          }
+          state.craftQueue.splice(cmd.index, 1);
+          break;
+        }
         case 'craft': {
+          // Immediate craft (placeables / legacy). Timed batch jobs use craftQueue.
           const r = RECIPES.find((x) => x.id === cmd.recipeId);
           if (!r) break;
           if (!nearStation(state, r.meta?.station ?? 'none')) {
             pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          if (!state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start') {
+            pending.push({ type: 'toast', key: 'toast.craft_locked' });
             break;
           }
           const laborCost = r.meta?.labor ?? 0;
@@ -937,11 +1050,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           if (laborCost > 0) state.labor.points = Math.max(0, state.labor.points - laborCost);
           if (r.meta?.farm) {
-            const p = state.player.position;
-            const fx = Math.round(p.x / 2) * 2;
-            const fz = Math.round(p.z / 2) * 2;
+            const pp = state.player.position;
+            const fx = Math.round(pp.x / 2) * 2;
+            const fz = Math.round(pp.z / 2) * 2;
             if (!state.farms.some((f) => Math.hypot(f.x - fx, f.z - fz) < 2)) {
-              state.farms.push({ id: `f${state.farms.length}`, x: fx, z: fz, growT: FARM_CFG.growSeconds, ready: false });
+              state.farms.push({
+                id: `f${state.farms.length}`,
+                x: fx,
+                z: fz,
+                growT: FARM_CFG.growSeconds,
+                ready: false,
+              });
               pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
             }
           } else if (r.meta?.place) {
@@ -958,6 +1077,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               z: pz,
               rot: state.player.yaw,
             });
+            if (placeId === 'workbench') state.workbenchTier = Math.max(state.workbenchTier, 1) as 1 | 2 | 3;
+            if (placeId === 'workbench_2') state.workbenchTier = Math.max(state.workbenchTier, 2) as 1 | 2 | 3;
+            if (placeId === 'workbench_3') state.workbenchTier = 3;
             pending.push({ type: 'build', id: placeId }, { type: 'toast', key: 'toast.crafted' });
           } else if (r.qty > 0) {
             addItem(state.inventory, r.output, r.qty);
@@ -1030,6 +1152,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'openPanel':
+          if (state.dialog && cmd.panel !== 'dialog') {
+            const dn = state.npcs.find((x) => x.id === state.dialog!.npcId);
+            if (dn) {
+              dn.jobT = 0;
+              dn.taskKind = 'idle';
+            }
+            state.dialog = null;
+            state.focusNativeId = null;
+          }
           state.panel = cmd.panel;
           break;
         case 'setQuality':
@@ -1489,9 +1620,212 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.ward.on = false;
           }
           break;
-        case 'nativeAct': {
-          const n = state.npcs.find((x) => x.id === state.nearNativeId);
+        case 'dialogOpen': {
+          const n = state.npcs.find((x) => x.id === cmd.npcId);
           if (!n) break;
+          state.focusNativeId = n.id;
+          state.nearNativeId = n.id;
+          state.dialog = openDialog(state, n);
+          state.panel = 'dialog';
+          // Face player and pause job
+          n.tx = n.x;
+          n.tz = n.z;
+          n.yaw = Math.atan2(state.player.position.x - n.x, state.player.position.z - n.z);
+          n.anim = 'idle';
+          n.jobT = Math.max(n.jobT, 999);
+          if (n.role === 'child' || n.profession === 'child') {
+            pending.push({ type: 'toast', key: 'toast.dialog_child' });
+            state.dialog = null;
+            state.panel = null;
+            // Child waves and flees
+            n.tx = n.homeX + (Math.random() - 0.5) * 8;
+            n.tz = n.homeZ + (Math.random() - 0.5) * 8;
+            n.anim = 'walk';
+          }
+          break;
+        }
+        case 'dialogClose':
+          if (state.dialog) {
+            const n = state.npcs.find((x) => x.id === state.dialog!.npcId);
+            if (n) {
+              n.jobT = 0;
+              n.taskKind = 'idle';
+            }
+          }
+          state.dialog = null;
+          if (state.panel === 'dialog') state.panel = null;
+          break;
+        case 'dialogTab': {
+          if (!state.dialog) break;
+          const n = state.npcs.find((x) => x.id === state.dialog!.npcId);
+          if (!n) break;
+          if ((cmd.tab === 'peace' || cmd.tab === 'war') && !isElder(n)) {
+            state.dialog.tab = 'root';
+            state.dialog.lineKey = 'elderOnly';
+            pending.push({ type: 'toast', key: 'toast.dialog_elder' });
+            break;
+          }
+          if (cmd.tab === 'closed') {
+            const dn = state.npcs.find((x) => x.id === state.dialog!.npcId);
+            if (dn) {
+              dn.jobT = 0;
+              dn.taskKind = 'idle';
+            }
+            state.dialog = null;
+            state.focusNativeId = null;
+            if (state.panel === 'dialog') state.panel = null;
+            break;
+          }
+          state.dialog.tab = cmd.tab;
+          if (cmd.tab === 'trade') state.dialog.lineKey = 'trade';
+          else if (cmd.tab === 'hire') state.dialog.lineKey = 'hire';
+          else if (cmd.tab === 'war') state.dialog.lineKey = 'war';
+          else if (cmd.tab === 'peace') state.dialog.lineKey = 'peace';
+          else if (cmd.tab === 'info') state.dialog.lineKey = 'greet';
+          else if (cmd.tab === 'gift') state.dialog.lineKey = 'greet';
+          else if (cmd.tab === 'quests') state.dialog.lineKey = 'greet';
+          else state.dialog.lineKey = 'greet';
+          break;
+        }
+        case 'dialogGift': {
+          if (!state.dialog) break;
+          const n = state.npcs.find((x) => x.id === state.dialog!.npcId);
+          if (!n) break;
+          const res = applyGift(state, n, cmd.itemId);
+          pending.push({
+            type: 'toast',
+            key: res.ok ? 'toast.native_gift' : 'toast.need',
+            args: res.ok ? { delta: res.delta } : undefined,
+          });
+          break;
+        }
+        case 'dialogTradeSet': {
+          if (!state.dialog) break;
+          const bag = state.dialog.offer[cmd.side === 'give' ? 'give' : 'take'];
+          if (cmd.qty <= 0) delete bag[cmd.itemId];
+          else bag[cmd.itemId] = cmd.qty;
+          break;
+        }
+        case 'dialogTradeConfirm': {
+          if (!state.dialog) break;
+          const v = state.villages.find((x) => x.id === state.dialog!.villageId);
+          if (!v) break;
+          const rel = relationOf(state, v.id);
+          if (v.atWar) {
+            pending.push({ type: 'toast', key: 'toast.dialog_war_block' });
+            break;
+          }
+          const check = applyTrade(v, state.inventory, state.dialog.offer, rel);
+          if (!check.ok) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          executeTrade(
+            v,
+            (id, q) => takeItem(state.inventory, id as ItemId, q),
+            (id, q) => addItem(state.inventory, id as ItemId, q),
+            state.dialog.offer,
+          );
+          setRelation(state, v.id, rel + 2);
+          state.dialog.offer = { give: {}, take: {} };
+          pending.push({ type: 'toast', key: 'toast.native_trade' });
+          break;
+        }
+        case 'dialogHireConfirm': {
+          if (!state.dialog) break;
+          const n = state.npcs.find((x) => x.id === state.dialog!.npcId);
+          const v = state.villages.find((x) => x.id === state.dialog!.villageId);
+          if (!n || !v) break;
+          if (n.role === 'child' || n.role === 'elder' || n.profession === 'child' || n.profession === 'elder') {
+            pending.push({ type: 'toast', key: 'toast.native_no_hire' });
+            break;
+          }
+          const cost = hireCostFor(v);
+          const payId = cost.key === 'food' ? 'meat' : cost.key === 'tools' ? 'scrap' : cost.key;
+          if (!takeItem(state.inventory, payId as ItemId, cost.amount)) {
+            // try stock key directly
+            if (!takeItem(state.inventory, cost.key as ItemId, cost.amount)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
+          }
+          if (cost.key in v.stock) v.stock[cost.key] += cost.amount;
+          else v.stock.goods += Math.ceil(cost.amount / 2);
+          n.hiredT = cost.days * 120; // game-day seconds
+          n.mood = 'hire';
+          n.hostile = false;
+          n.job = 'social';
+          setRelation(state, v.id, relationOf(state, v.id) + 8);
+          pending.push({ type: 'toast', key: 'toast.native_hire' });
+          break;
+        }
+        case 'dialogPeace': {
+          if (!state.dialog) break;
+          const n = state.npcs.find((x) => x.id === state.dialog!.npcId);
+          if (!n || !isElder(n)) {
+            pending.push({ type: 'toast', key: 'toast.dialog_elder' });
+            break;
+          }
+          const res = applyPeace(state, state.dialog.villageId);
+          pending.push({ type: 'toast', key: res.ok ? 'toast.dialog_peace' : 'toast.dialog_peace_fail' });
+          break;
+        }
+        case 'dialogAlly': {
+          if (!state.dialog) break;
+          const n = state.npcs.find((x) => x.id === state.dialog!.npcId);
+          if (!n || !isElder(n)) {
+            pending.push({ type: 'toast', key: 'toast.dialog_elder' });
+            break;
+          }
+          const res = applyAlliance(state, state.dialog.villageId);
+          pending.push({ type: 'toast', key: res.ok ? 'toast.dialog_ally' : 'toast.dialog_ally_fail' });
+          break;
+        }
+        case 'dialogWar': {
+          if (!state.dialog) break;
+          const n = state.npcs.find((x) => x.id === state.dialog!.npcId);
+          if (!n || !isElder(n)) {
+            pending.push({ type: 'toast', key: 'toast.dialog_elder' });
+            break;
+          }
+          declareWar(state, state.dialog.villageId);
+          pending.push({ type: 'toast', key: 'toast.dialog_war' });
+          break;
+        }
+        case 'dialogQuestAccept': {
+          if (!state.dialog) break;
+          const q = acceptQuest(state, state.dialog.villageId);
+          pending.push({ type: 'toast', key: q.ok ? 'toast.dialog_quest' : 'toast.dialog_no_quest' });
+          break;
+        }
+        case 'dialogQuestTurnIn': {
+          const ok = turnInQuest(state).ok;
+          pending.push({ type: 'toast', key: ok ? 'toast.dialog_quest_done' : 'toast.need' });
+          break;
+        }
+        case 'nativeAct': {
+          const n = state.npcs.find((x) => x.id === state.nearNativeId || x.id === state.focusNativeId);
+          if (!n) break;
+          if (cmd.act === 'talk') {
+            state.focusNativeId = n.id;
+            state.nearNativeId = n.id;
+            state.dialog = openDialog(state, n);
+            state.panel = 'dialog';
+            n.tx = n.x;
+            n.tz = n.z;
+            n.yaw = Math.atan2(state.player.position.x - n.x, state.player.position.z - n.z);
+            n.anim = 'idle';
+            n.jobT = Math.max(n.jobT, 999);
+            if (n.role === 'child' || n.profession === 'child') {
+              pending.push({ type: 'toast', key: 'toast.dialog_child' });
+              state.dialog = null;
+              state.panel = null;
+              n.tx = n.homeX + (Math.random() - 0.5) * 8;
+              n.tz = n.homeZ + (Math.random() - 0.5) * 8;
+              n.anim = 'walk';
+            }
+            break;
+          }
           if (cmd.act === 'fight') {
             hitNative(n, playerMeleeDamage());
             break;
@@ -1894,10 +2228,72 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (b.native) b.y = heightAt(b.x, b.z);
       }
 
+      // Craft queue progress (max 5 jobs)
+      if (state.craftQueue.length) {
+        const job = state.craftQueue[0]!;
+        job.progress += dt;
+        if (job.progress >= job.duration) {
+          const r = RECIPES.find((x) => x.id === job.recipeId);
+          if (r) {
+            if (r.meta?.farm) {
+              const pp = state.player.position;
+              const fx = Math.round(pp.x / 2) * 2;
+              const fz = Math.round(pp.z / 2) * 2;
+              if (!state.farms.some((f) => Math.hypot(f.x - fx, f.z - fz) < 2)) {
+                state.farms.push({
+                  id: `f${state.farms.length}`,
+                  x: fx,
+                  z: fz,
+                  growT: FARM_CFG.growSeconds,
+                  ready: false,
+                });
+              }
+              pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
+            } else if (r.meta?.place) {
+              const placeId = r.meta.place;
+              const pos = state.player.position;
+              const px = Math.round(pos.x);
+              const pz = Math.round(pos.z);
+              state.builds.push({
+                uid: `b${uid++}`,
+                id: placeId,
+                mat: placeId === 'campfire' ? 'stone' : 'wood',
+                x: px,
+                y: heightAt(px, pz),
+                z: pz,
+                rot: state.player.yaw,
+              });
+              pending.push({ type: 'build', id: placeId }, { type: 'toast', key: 'toast.craft_done', args: { id: r.id } });
+            } else if (r.qty > 0) {
+              addItem(state.inventory, r.output as ItemId, r.qty * job.qty);
+              pending.push({ type: 'toast', key: 'toast.craft_done', args: { id: r.output } });
+            }
+            // labor already spent when the job was queued
+          }
+          state.craftQueue.shift();
+        }
+      }
+
       // Hired helpers + hostile chase (player interaction layer)
-      let near: string | null = null;
+      let nearCand: string | null = null;
+      let nearCandD = Infinity;
       for (const n of state.npcs) {
         n.cool = Math.max(0, n.cool - dt);
+        const inDialog = !!state.dialog && state.dialog.npcId === n.id;
+        if (inDialog) {
+          // Freeze: face player, pause job
+          n.tx = n.x;
+          n.tz = n.z;
+          n.yaw = Math.atan2(p.position.x - n.x, p.position.z - n.z);
+          n.anim = 'idle';
+          n.y = heightAt(n.x, n.z);
+          const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
+          if (d < nearCandD) {
+            nearCandD = d;
+            nearCand = n.id;
+          }
+          continue;
+        }
         if (n.hiredT > 0) {
           n.hiredT = Math.max(0, n.hiredT - dt);
           if (n.hiredT <= 0) {
@@ -1926,6 +2322,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                 node.hp = Math.max(0, node.hp - 1);
                 n.anim = 'work';
                 if (node.hp <= 0) node.respawn = 28 + rng.next() * 20;
+                // Deposit gathered into nearest player crate
+                const crate = state.builds.find(
+                  (b) => !b.native && b.id === 'crate' && Math.hypot(b.x - n.x, b.z - n.z) < 40,
+                );
+                if (crate && node.hp <= 0) {
+                  const drop = DROP_FOR[node.kind];
+                  addItem(state.inventory, drop.id, drop.base);
+                }
               }
             }
           }
@@ -1963,9 +2367,39 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
         n.y = heightAt(n.x, n.z);
         const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
-        if (d < 4.5) near = n.id;
+        if (d < nearCandD) {
+          nearCandD = d;
+          nearCand = n.id;
+        }
       }
-      state.nearNativeId = near;
+      // Sticky nearNativeId: latch within 4.5m, hold until >6m (E0)
+      if (state.dialog) {
+        const focus = state.npcs.find((x) => x.id === state.dialog!.npcId);
+        const fd = focus ? Math.hypot(focus.x - p.position.x, focus.z - p.position.z) : Infinity;
+        if (!focus || fd > 6) {
+          if (focus) {
+            focus.jobT = 0;
+            focus.taskKind = 'idle';
+          }
+          state.dialog = null;
+          state.focusNativeId = null;
+          if (state.panel === 'dialog') state.panel = null;
+          state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
+        } else {
+          state.focusNativeId = focus.id;
+          state.nearNativeId = focus.id;
+        }
+      } else if (state.nearNativeId) {
+        const prev = state.npcs.find((x) => x.id === state.nearNativeId);
+        const pd = prev ? Math.hypot(prev.x - p.position.x, prev.z - p.position.z) : Infinity;
+        if (pd <= 6) {
+          state.nearNativeId = prev!.id;
+        } else {
+          state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
+        }
+      } else {
+        state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
+      }
 
       // Auto-select nearest village for panel
       let bestV: string | null = state.selectedVillageId;

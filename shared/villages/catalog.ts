@@ -103,22 +103,44 @@ export function priceFor(stock: VillageStock, key: keyof MarketPrices): number {
   return Math.max(1, Math.round(base * Math.min(3, Math.max(0.35, ratio))));
 }
 
-export function gatherYield(kind: 'tree' | 'stone' | 'fiber' | 'hunt' | 'fish' | 'farm'): {
+export function gatherYield(
+  kind: 'tree' | 'stone' | 'fiber' | 'hunt' | 'fish' | 'farm',
+  villageId?: string,
+): {
   key: StockKey;
   amount: number;
 } {
+  let key: StockKey = 'wood';
+  let amount = 2;
   switch (kind) {
     case 'tree':
-      return { key: 'wood', amount: 3 };
+      key = 'wood';
+      amount = 3;
+      break;
     case 'stone':
-      return { key: 'stone', amount: 2 };
+      key = 'stone';
+      amount = 2;
+      break;
     case 'fiber':
-      return { key: 'fiber', amount: 2 };
+      key = 'fiber';
+      amount = 2;
+      break;
     case 'hunt':
-      return { key: 'food', amount: 4 };
+      key = 'food';
+      amount = 4;
+      break;
     case 'fish':
-      return { key: 'food', amount: 3 };
+      key = 'food';
+      amount = 3;
+      break;
     case 'farm':
-      return { key: 'food', amount: 2 };
+      key = 'food';
+      amount = 2;
+      break;
   }
+  if (villageId) {
+    // Lazy import avoided — mul applied in sim via productionMul
+    void villageId;
+  }
+  return { key, amount };
 }

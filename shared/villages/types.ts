@@ -99,6 +99,9 @@ export interface VillageState {
   events: VillageEvent[];
   councilT: number;
   aggregateT: number;
+  /** Player diplomacy flags (E4). */
+  atWar?: boolean;
+  allied?: boolean;
 }
 
 export interface CaravanState {

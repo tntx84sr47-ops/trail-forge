@@ -464,3 +464,54 @@ html, body, #app, #hud, #game-canvas {
   .minimap-wrap { width: 128px; height: 128px; top: calc(44px + env(safe-area-inset-top)); }
   .minimap-wrap canvas { width: 128px; height: 128px; }
 }
+
+/* E-block: dialog + craft map */
+.orb-cap {
+  position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; white-space: nowrap; pointer-events: none; color: #f2e6c8;
+  text-shadow: 0 1px 2px #000;
+}
+.dialog-sheet { font-size: 13px; }
+.dialog-sheet .dlg-line { margin: 8px 0; font-style: italic; color: var(--muted); }
+.dialog-sheet .dlg-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.dialog-sheet .rel-bar {
+  height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; margin: 6px 0 10px;
+}
+.dialog-sheet .rel-fill {
+  display: block; height: 100%; background: linear-gradient(90deg, #d4543a, #c4a15a, #6aaa48); font-style: normal;
+}
+.trade-grid {
+  display: grid; grid-template-columns: 1fr minmax(110px, 28%) 1fr; gap: 8px; align-items: start;
+}
+.trade-mid { text-align: center; font-size: 12px; }
+.trade-mid .ok { color: #7dba6a; font-weight: 700; }
+.trade-mid .bad { color: #d4543a; font-weight: 700; }
+.craft-queue { margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.cq-row {
+  display: grid; grid-template-columns: 1fr 80px 28px; gap: 6px; align-items: center; font-size: 12px;
+}
+.cq-row i {
+  display: block; height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, #6aaa48, #c4a15a); font-style: normal;
+}
+.recipe.locked { opacity: .4; }
+.craftmap-sheet { touch-action: none; }
+.cmap-view {
+  touch-action: none; overflow: hidden; border: 1px solid rgba(196,161,90,.3);
+  border-radius: 12px; background: rgba(0,0,0,.25); height: min(240px, 42vh); margin-top: 8px;
+}
+.cm-node rect { fill: rgba(30,36,28,.92); stroke: rgba(196,161,90,.45); }
+.cm-node.cm-ready rect { stroke: #6aaa48; fill: rgba(40,60,36,.95); }
+.cm-node.cm-need rect { stroke: #c4a15a; fill: rgba(50,42,28,.95); }
+.cm-node.cm-locked rect { stroke: #666; fill: rgba(20,20,20,.9); }
+.cm-node text { fill: #f2e6c8; font-family: inherit; }
+.cmap-card {
+  margin-top: 8px; padding: 10px; border-radius: 12px;
+  background: rgba(12,18,14,.9); border: 1px solid rgba(196,161,90,.35); font-size: 12px;
+}
+.cmap-card ul { margin: 6px 0; padding-left: 16px; }
+@media (orientation: landscape) and (max-height: 430px) {
+  .trade-grid { grid-template-columns: 1fr; }
+  .panel { max-height: 72vh; top: 8%; }
+  .cmap-view { height: min(180px, 38vh); }
+}

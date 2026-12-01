@@ -9,6 +9,16 @@ import {
   listNicknames,
   hintsFor,
   LOCAL_PLAYER_ID,
+  pickLine,
+  relationOf,
+  stanceOf,
+  isElder,
+  hireCostFor,
+  villageInfoText,
+  unitPrice,
+  sellableAmount,
+  applyTrade,
+  VILLAGE_SPECS,
   type Game,
 } from '@shared/index.ts';
 import changelog from '../../../data/changelog.json';
@@ -135,6 +145,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
       <button type="button" class="orb attack" data-btn="action" data-i18n="btn.action">
         <span class="orb-ico" id="actionIco">✊</span>
+        <span class="orb-cap" id="actionCap" hidden></span>
         <svg class="orb-ring" viewBox="0 0 84 84" aria-hidden="true"><circle id="actionRing" cx="42" cy="42" r="36" /></svg>
       </button>
       <button type="button" class="orb carry" data-btn="carry" data-i18n="btn.carry"></button>
@@ -267,6 +278,32 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const speechLayer = root.querySelector('#speechLayer') as HTMLElement;
   const presenceLayer = root.querySelector('#presenceLayer') as HTMLElement;
   let focusRecipeId: string | null = null;
+  let nativePromptKey = '';
+  let dialogPanelKey = '';
+  let craftMapKey = '';
+  let craftMapPan = { x: 0, y: 0, scale: 1 };
+  let craftMapFilter = { station: 'all', cat: 'all', q: '' };
+
+  function facingNpc(g: Game, nx: number, nz: number): boolean {
+    const p = g.state.player;
+    const dx = nx - p.position.x;
+    const dz = nz - p.position.z;
+    const ang = Math.atan2(dx, dz);
+    const diff = Math.abs(((ang - p.yaw + Math.PI) % (Math.PI * 2)) - Math.PI);
+    return diff < 1.15;
+  }
+
+  function talkableNative(g: Game) {
+    if (g.state.dialog) return null;
+    const id = g.state.focusNativeId ?? g.state.nearNativeId;
+    if (!id) return null;
+    const n = g.state.npcs.find((x) => x.id === id);
+    if (!n || n.hostile) return null;
+    const d = Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z);
+    if (d > 2.5) return null;
+    if (!facingNpc(g, n.x, n.z)) return null;
+    return n;
+  }
 
   function worldToHud(x: number, y: number, z: number, g: Game) {
     const p = g.state.player;
@@ -771,6 +808,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="science">${t('menu.science')}</button>
                <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
                <button data-m="craft">${t('btn.craft')}</button>
+               <button data-m="craftmap">${t('menu.craftmap')}</button>
                <button data-m="build">${t('btn.build')}</button>
                <button data-m="view">${t('btn.view')}</button>
                <button data-m="mount">${t('btn.mount')}</button>
@@ -848,6 +886,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
         if (m === 'controls') game.command({ type: 'openPanel', panel: 'controls' });
         if (m === 'craft') game.command({ type: 'openPanel', panel: 'craft' });
+        if (m === 'craftmap') game.command({ type: 'openPanel', panel: 'craftmap' });
         if (m === 'build') {
           game.command({ type: 'openPanel', panel: 'build' });
           game.command({ type: 'buildSelect', id: 'foundation' });
@@ -871,10 +910,448 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     });
   }
 
+  function renderDialogPanel() {
+    const d = game.state.dialog;
+    if (!d) {
+      panelEl.innerHTML = `<h3>${t('dialog.title')}</h3><p>${t('dialog.gone')}</p><button type="button" data-x="1">✕</button>`;
+      panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'dialogClose' }));
+      return;
+    }
+    const n = game.state.npcs.find((x) => x.id === d.npcId);
+    const v = game.state.villages.find((x) => x.id === d.villageId);
+    const loc = getLocale() === 'en' ? 'en' : 'ru';
+    const rel = v ? relationOf(game.state, v.id) : 0;
+    const stance = v ? stanceOf(game.state, v.id) : 'neutral';
+    const line = pickLine((d.lineKey as 'greet') || 'greet', (n?.id.length ?? 1) + rel, loc);
+    const name = n ? t('native.' + n.role) : '?';
+    const prof = n?.profession ?? n?.role ?? '';
+    const vName = v ? (loc === 'en' ? v.name.en : v.name.ru) : '';
+    const mood = n ? t('native.mood.' + (n.hostile ? 'hostile' : n.mood)) : '';
+    const key = `${d.npcId}|${d.tab}|${rel}|${JSON.stringify(d.offer)}|${d.questId}|${n?.mood ?? ''}`;
+    if (key === dialogPanelKey && panelEl.dataset.dlg === '1') {
+      // update relation bar only
+      const fill = panelEl.querySelector('.rel-fill') as HTMLElement | null;
+      if (fill) fill.style.width = `${Math.max(0, Math.min(100, (rel + 100) / 2))}%`;
+      return;
+    }
+    dialogPanelKey = key;
+    panelEl.dataset.dlg = '1';
+
+    let body = '';
+    if (d.tab === 'root') {
+      body = `<div class="dlg-opts">
+        <button type="button" data-dt="trade">${t('dialog.trade')}</button>
+        <button type="button" data-dt="hire">${t('dialog.hire')}</button>
+        <button type="button" data-dt="peace">${t('dialog.peace')}</button>
+        <button type="button" data-dt="war">${t('dialog.war')}</button>
+        <button type="button" data-dt="gift">${t('dialog.gift')}</button>
+        <button type="button" data-dt="info">${t('dialog.info')}</button>
+        <button type="button" data-dt="quests">${t('dialog.quests')}</button>
+        <button type="button" data-dt="closed">${t('dialog.bye')}</button>
+      </div>`;
+    } else if (d.tab === 'trade' && v) {
+      const inv = game.state.inventory
+        .map(
+          (s) =>
+            `<button type="button" class="cell" data-tg="${s.id}">${ITEMS[s.id]?.icon ?? '?'}×${s.qty}<small>${unitPrice(v, s.id, rel, 'sell').toFixed(1)}</small></button>`,
+        )
+        .join('');
+      const stockKeys = ['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods'] as const;
+      const stock = stockKeys
+        .map((k) => {
+          const sell = sellableAmount(v, k);
+          return `<button type="button" class="cell" data-tt="${k}" ${sell <= 0 ? 'disabled' : ''}>${k}×${Math.floor(v.stock[k])}<small>${unitPrice(v, k, rel, 'buy').toFixed(1)} · ${sell}</small></button>`;
+        })
+        .join('');
+      const offer = applyTrade(v, game.state.inventory, d.offer, rel);
+      const fair = offer.ok && offer.valueGive >= offer.valueTake * 0.8;
+      body = `<div class="trade-grid">
+        <div><h4>${t('dialog.bag')}</h4><div class="grid">${inv || '—'}</div></div>
+        <div class="trade-mid">
+          <div>${t('dialog.offer')}</div>
+          <div class="muted">give ${JSON.stringify(d.offer.give)}</div>
+          <div class="muted">take ${JSON.stringify(d.offer.take)}</div>
+          <div class="${fair ? 'ok' : 'bad'}">${offer.valueGive.toFixed(1)} ↔ ${offer.valueTake.toFixed(1)}</div>
+          <button type="button" data-tc="1" ${offer.ok ? '' : 'disabled'}>${t('dialog.exchange')}</button>
+          <button type="button" data-dt="root">${t('dialog.back')}</button>
+        </div>
+        <div><h4>${t('dialog.stock')}</h4><div class="grid">${stock}</div></div>
+      </div>`;
+    } else if (d.tab === 'hire' && v && n) {
+      const cost = hireCostFor(v);
+      const elderBlock = isElder(n) || n.role === 'child' || n.profession === 'child';
+      body = `<p>${line}</p>
+        <p>${fmt('dialog.hire_offer', { days: cost.days, amount: cost.amount, key: cost.key })}</p>
+        ${elderBlock ? `<p class="bad">${t('toast.native_no_hire')}</p>` : `<button type="button" data-hc="1">${t('dialog.hire_confirm')}</button>`}
+        <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+    } else if (d.tab === 'peace') {
+      if (n && !isElder(n)) {
+        body = `<p>${pickLine('elderOnly', n.id.length, loc)}</p>
+          <p class="muted">${t('dialog.find_elder')}</p>
+          <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+      } else {
+        body = `<p>${line}</p>
+          <p>${t('dialog.peace_hint')} (≥ −20) · ${t('dialog.ally_hint')} (≥ 60)</p>
+          <p>${t('dialog.relation')}: ${Math.round(rel)} · ${stance}</p>
+          <button type="button" data-dp="1">${t('dialog.peace_do')}</button>
+          <button type="button" data-da="1">${t('dialog.ally_do')}</button>
+          <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+      }
+    } else if (d.tab === 'war') {
+      if (n && !isElder(n)) {
+        body = `<p>${pickLine('elderOnly', n.id.length, loc)}</p>
+          <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+      } else {
+        body = `<p>${line}</p>
+          <p class="bad">${t('dialog.war_warn')}</p>
+          <button type="button" data-dw="1">${t('dialog.war_confirm')}</button>
+          <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+      }
+    } else if (d.tab === 'gift') {
+      const gifts = game.state.inventory
+        .map(
+          (s) =>
+            `<button type="button" data-gf="${s.id}">${ITEMS[s.id]?.icon ?? '?'} ${s.id} ×${s.qty}</button>`,
+        )
+        .join('');
+      body = `<p>${t('dialog.gift_pick')}</p><div class="row">${gifts || '—'}</div>
+        <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+    } else if (d.tab === 'info') {
+      body = `<p>${villageInfoText(game.state, d.villageId, loc)}</p>
+        <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+    } else if (d.tab === 'quests') {
+      const need = v?.project?.need
+        ? Object.entries(v.project.need)
+            .map(([k, needN]) => `${k}:${needN}`)
+            .join(', ')
+        : '—';
+      body = `<p>${t('dialog.quest_need')}: ${need}</p>
+        <button type="button" data-qa="1">${t('dialog.quest_accept')}</button>
+        <button type="button" data-qt="1">${t('dialog.quest_turnin')}</button>
+        <button type="button" data-dt="root">${t('dialog.back')}</button>`;
+    }
+
+    panelEl.innerHTML = `<div class="dialog-sheet">
+      <h3>${name} · ${prof}</h3>
+      <p class="muted">${vName} · ${mood} · ${stance}</p>
+      <div class="rel-bar"><i class="rel-fill" style="width:${Math.max(0, Math.min(100, (rel + 100) / 2))}%"></i></div>
+      <p class="dlg-line">${line}</p>
+      ${body}
+    </div>`;
+
+    // Delegated handlers once per rebuild
+    panelEl.onclick = (ev) => {
+      const el = (ev.target as HTMLElement).closest('[data-dt],[data-tg],[data-tt],[data-tc],[data-hc],[data-dp],[data-da],[data-dw],[data-gf],[data-qa],[data-qt]') as HTMLElement | null;
+      if (!el) return;
+      if (el.dataset.dt) {
+        dialogPanelKey = '';
+        game.command({ type: 'dialogTab', tab: el.dataset.dt as never });
+        renderPanel();
+        return;
+      }
+      if (el.dataset.tg) {
+        const id = el.dataset.tg;
+        const cur = game.state.dialog?.offer.give[id] ?? 0;
+        game.command({ type: 'dialogTradeSet', side: 'give', itemId: id, qty: cur + 1 });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.tt) {
+        const id = el.dataset.tt;
+        const cur = game.state.dialog?.offer.take[id] ?? 0;
+        game.command({ type: 'dialogTradeSet', side: 'take', itemId: id, qty: cur + 1 });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.tc) {
+        game.command({ type: 'dialogTradeConfirm' });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.hc) {
+        game.command({ type: 'dialogHireConfirm' });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.dp) {
+        game.command({ type: 'dialogPeace' });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.da) {
+        game.command({ type: 'dialogAlly' });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.dw) {
+        game.command({ type: 'dialogWar' });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.gf) {
+        game.command({ type: 'dialogGift', itemId: el.dataset.gf });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.qa) {
+        game.command({ type: 'dialogQuestAccept' });
+        dialogPanelKey = '';
+        renderPanel();
+        return;
+      }
+      if (el.dataset.qt) {
+        game.command({ type: 'dialogQuestTurnIn' });
+        dialogPanelKey = '';
+        renderPanel();
+      }
+    };
+  }
+
+  function renderCraftMapPanel(force: boolean) {
+    const loc = getLocale();
+    const filterKey = `${craftMapFilter.station}|${craftMapFilter.cat}|${craftMapFilter.q}|${game.state.craftGoalId}|${game.state.inventory.map((s) => s.id + s.qty).join(',')}|${game.state.unlockedRecipes.join(',')}`;
+    if (!force && filterKey === craftMapKey && panelEl.dataset.cmap === '1') return;
+    craftMapKey = filterKey;
+    panelEl.dataset.cmap = '1';
+    panelEl.dataset.dlg = '';
+
+    const nodes = RECIPES.filter((r) => {
+      if (craftMapFilter.station !== 'all' && (r.meta?.station ?? 'none') !== craftMapFilter.station)
+        return false;
+      const tier = String(r.meta?.tier ?? (r.meta?.place ? 'build' : 'goods'));
+      if (craftMapFilter.cat !== 'all') {
+        const cat = craftMapFilter.cat;
+        if (cat === 'tools' && !['hammer', 'sling', 'lasso'].some((x) => r.id.includes(x) || r.output === x))
+          return false;
+        if (cat === 'food' && !['bread', 'jerky', 'flour', 'feed'].some((x) => r.output === x || r.id.includes(x)))
+          return false;
+        if (cat === 'build' && !r.meta?.place && !r.meta?.farm) return false;
+        if (cat === 'trade' && r.output !== 'trade_pack') return false;
+        if (cat === 'capture' && !['lasso', 'sling', 'net'].some((x) => r.id.includes(x))) return false;
+        if (cat === 'mid' && tier !== 'mid') return false;
+      }
+      if (craftMapFilter.q) {
+        const q = craftMapFilter.q.toLowerCase();
+        if (!r.id.includes(q) && !r.output.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const cols = 4;
+    const layout = nodes.map((r, i) => ({
+      r,
+      x: 40 + (i % cols) * 140,
+      y: 40 + Math.floor(i / cols) * 100,
+    }));
+
+    const edges: string[] = [];
+    for (const a of layout) {
+      for (const [costId] of Object.entries(a.r.cost)) {
+        const src = layout.find((n) => n.r.output === costId);
+        if (src) {
+          edges.push(
+            `<line x1="${src.x + 40}" y1="${src.y + 28}" x2="${a.x + 40}" y2="${a.y + 28}" stroke="rgba(196,161,90,.35)" stroke-width="2"/>`,
+          );
+        }
+      }
+    }
+
+    const nodeHtml = layout
+      .map(({ r, x, y }) => {
+        const locked =
+          !game.state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
+        const miss = Object.entries(r.cost).filter(
+          ([id, qty]) => (game.state.inventory.find((i) => i.id === id)?.qty ?? 0) < (qty ?? 0),
+        );
+        const can = !locked && miss.length === 0;
+        const cls = locked ? 'cm-locked' : can ? 'cm-ready' : 'cm-need';
+        const icon = ITEMS[r.output]?.icon ?? (locked ? '🔒' : '✨');
+        return `<g class="cm-node ${cls}" data-cm="${r.id}" transform="translate(${x},${y})">
+          <rect width="80" height="56" rx="10" />
+          <text x="40" y="24" text-anchor="middle" font-size="18">${icon}</text>
+          <text x="40" y="44" text-anchor="middle" font-size="10">${r.id.replace(/^craft_/, '').slice(0, 10)}</text>
+        </g>`;
+      })
+      .join('');
+
+    panelEl.innerHTML = `<div class="craftmap-sheet">
+      <h3>${t('menu.craftmap')}</h3>
+      <div class="row cmap-filters">
+        <select id="cmStation">
+          <option value="all">${t('craftmap.all_stations')}</option>
+          ${['none', 'campfire', 'workbench', 'furnace'].map((s) => `<option value="${s}" ${craftMapFilter.station === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        <select id="cmCat">
+          <option value="all">${t('craftmap.all_cats')}</option>
+          ${['tools', 'build', 'food', 'capture', 'trade', 'mid'].map((c) => `<option value="${c}" ${craftMapFilter.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+        <input id="cmQ" placeholder="${t('craftmap.search')}" value="${craftMapFilter.q}"/>
+        <button type="button" id="cmCenter">${t('craftmap.center')}</button>
+        <button type="button" data-x="1">✕</button>
+      </div>
+      <div class="cmap-view" id="cmView">
+        <svg id="cmSvg" width="100%" height="240" viewBox="0 0 600 320" style="touch-action:none">
+          <g id="cmWorld" transform="translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})">
+            ${edges.join('')}
+            ${nodeHtml}
+          </g>
+        </svg>
+      </div>
+      <div id="cmCard" class="cmap-card" hidden></div>
+    </div>`;
+
+    panelEl.querySelector('[data-x]')?.addEventListener('click', () =>
+      game.command({ type: 'openPanel', panel: null }),
+    );
+    panelEl.querySelector('#cmStation')?.addEventListener('change', (e) => {
+      craftMapFilter.station = (e.target as HTMLSelectElement).value;
+      craftMapKey = '';
+      renderCraftMapPanel(true);
+    });
+    panelEl.querySelector('#cmCat')?.addEventListener('change', (e) => {
+      craftMapFilter.cat = (e.target as HTMLSelectElement).value;
+      craftMapKey = '';
+      renderCraftMapPanel(true);
+    });
+    panelEl.querySelector('#cmQ')?.addEventListener('input', (e) => {
+      craftMapFilter.q = (e.target as HTMLInputElement).value;
+      craftMapKey = '';
+      renderCraftMapPanel(true);
+    });
+    panelEl.querySelector('#cmCenter')?.addEventListener('click', () => {
+      craftMapPan = { x: 0, y: 0, scale: 1 };
+      craftMapKey = '';
+      renderCraftMapPanel(true);
+    });
+
+    const view = panelEl.querySelector('#cmView') as HTMLElement;
+    const world = panelEl.querySelector('#cmWorld') as SVGGElement;
+    let dragging = false;
+    let last = { x: 0, y: 0 };
+    let pinch0 = 0;
+    view.addEventListener(
+      'pointerdown',
+      (e) => {
+        const t = e.target as Element;
+        const node = t.closest?.('[data-cm]') as HTMLElement | null;
+        if (node?.dataset.cm) {
+          showCraftNodeCard(node.dataset.cm, loc);
+          return;
+        }
+        dragging = true;
+        last = { x: e.clientX, y: e.clientY };
+        view.setPointerCapture(e.pointerId);
+      },
+      { passive: true },
+    );
+    view.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      craftMapPan.x += e.clientX - last.x;
+      craftMapPan.y += e.clientY - last.y;
+      last = { x: e.clientX, y: e.clientY };
+      world.setAttribute(
+        'transform',
+        `translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})`,
+      );
+    });
+    view.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+    view.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        craftMapPan.scale = Math.max(0.5, Math.min(2.2, craftMapPan.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
+        world.setAttribute(
+          'transform',
+          `translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})`,
+        );
+      },
+      { passive: false },
+    );
+    view.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 2) {
+          const a = e.touches[0]!;
+          const b = e.touches[1]!;
+          pinch0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        }
+      },
+      { passive: true },
+    );
+    view.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 2 && pinch0 > 0) {
+          e.preventDefault();
+          const a = e.touches[0]!;
+          const b = e.touches[1]!;
+          const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          craftMapPan.scale = Math.max(0.5, Math.min(2.2, craftMapPan.scale * (d / pinch0)));
+          pinch0 = d;
+          world.setAttribute(
+            'transform',
+            `translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})`,
+          );
+        }
+      },
+      { passive: false },
+    );
+
+    function showCraftNodeCard(recipeId: string, locale: string) {
+      const r = RECIPES.find((x) => x.id === recipeId);
+      const card = panelEl.querySelector('#cmCard') as HTMLElement;
+      if (!r || !card) return;
+      const locked =
+        !game.state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
+      const costs = Object.entries(r.cost)
+        .map(([id, qty]) => {
+          const have = game.state.inventory.find((i) => i.id === id)?.qty ?? 0;
+          const spec = VILLAGE_SPECS.find((v) => (v.profile as string[]).includes(id));
+          const where = spec
+            ? locale === 'en'
+              ? spec.name.en
+              : spec.name.ru
+            : locale === 'en'
+              ? 'gather'
+              : 'добыча';
+          return `<li>${ITEMS[id]?.icon ?? id} ${id}: ${have}/${qty} · ${where}</li>`;
+        })
+        .join('');
+      card.hidden = false;
+      card.innerHTML = `<b>${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}</b>
+        <p>${t('craftmap.station')}: ${r.meta?.station ?? 'none'} · ${t('craftmap.time')}: ${r.meta?.time ?? 2}s</p>
+        <ul>${costs}</ul>
+        ${locked ? `<p class="bad">🔒 ${t('craftmap.unlock')}: ${r.meta?.unlock}</p>` : ''}
+        <div class="row">
+          <button type="button" data-cm-make="${r.id}" ${locked ? 'disabled' : ''}>${t('craftmap.make')}</button>
+          <button type="button" data-cm-goal="${r.id}">📌 ${t('craftmap.goal')}</button>
+        </div>`;
+      card.querySelector('[data-cm-make]')?.addEventListener('click', () => {
+        game.command({ type: 'craftQueue', recipeId: r.id, qty: 1 });
+      });
+      card.querySelector('[data-cm-goal]')?.addEventListener('click', () => {
+        game.command({ type: 'setCraftMapGoal', recipeId: r.meta?.goalId ? String(r.meta.goalId) : r.id.replace(/^craft_/, '') });
+      });
+    }
+  }
+
   function renderPanel() {
     const p = game.state.panel;
     if (!p || p === 'menu' || p === 'pause') {
       panelEl.hidden = true;
+      panelEl.dataset.dlg = '';
+      panelEl.dataset.cmap = '';
+      dialogPanelKey = '';
       return;
     }
     panelEl.hidden = false;
@@ -1066,17 +1543,47 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           renderPanel();
         });
       }
+    } else if (p === 'dialog') {
+      renderDialogPanel();
+    } else if (p === 'craftmap') {
+      renderCraftMapPanel(false);
     } else if (p === 'craft' || p === 'blueprints') {
-      panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>${RECIPES.map((r) => {
-        const miss = Object.entries(r.cost).filter(([id, q]) => (game.state.inventory.find((i) => i.id === id)?.qty ?? 0) < (q ?? 0));
-        const focus = focusRecipeId === r.id ? 'focus' : '';
-        return `<button class="recipe ${miss.length ? 'miss' : ''} ${focus}" data-r="${r.id}">${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}</button>`;
-      }).join('')}<button data-x="1">✕</button>`;
+      const q = game.state.craftQueue;
+      const queueHtml = q.length
+        ? `<div class="craft-queue">${q
+            .map(
+              (j, i) =>
+                `<div class="cq-row"><span>${j.recipeId.replace(/^craft_/, '')} ×${j.qty}</span><i style="width:${Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100)}%"></i><button type="button" data-cqx="${i}">✕</button></div>`,
+            )
+            .join('')}</div>`
+        : '';
+      panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>
+        <div class="row"><button type="button" data-cmap="1">${t('menu.craftmap')}</button></div>
+        ${queueHtml}
+        ${RECIPES.map((r) => {
+          const miss = Object.entries(r.cost).filter(
+            ([id, qty]) => (game.state.inventory.find((i) => i.id === id)?.qty ?? 0) < (qty ?? 0),
+          );
+          const locked =
+            !game.state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
+          const focus = focusRecipeId === r.id ? 'focus' : '';
+          return `<button class="recipe ${miss.length ? 'miss' : ''} ${locked ? 'locked' : ''} ${focus}" data-r="${r.id}" ${locked ? 'disabled' : ''}>${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}${locked ? ' 🔒' : ''}</button>`;
+        }).join('')}<button data-x="1">✕</button>`;
+      panelEl.querySelector('[data-cmap]')?.addEventListener('click', () => {
+        game.command({ type: 'openPanel', panel: 'craftmap' });
+      });
+      panelEl.querySelectorAll('[data-cqx]').forEach((b) =>
+        b.addEventListener('click', () => {
+          game.command({ type: 'craftCancel', index: Number((b as HTMLElement).dataset.cqx) });
+          renderPanel();
+        }),
+      );
       panelEl.querySelectorAll('[data-r]').forEach((b) =>
         b.addEventListener('click', () => {
           const id = (b as HTMLElement).dataset.r!;
           focusRecipeId = id;
-          game.command({ type: 'craft', recipeId: id });
+          game.command({ type: 'craftQueue', recipeId: id, qty: 1 });
+          renderPanel();
         }),
       );
       if (focusRecipeId) {
@@ -1364,49 +1871,47 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   }
 
   function renderNative() {
-    // P0.3: no trader/native card during the first 30s tutorial window
+    // E0: no popup menu — only world "Talk" prompt; DOM built once per key
     if (performance.now() - tutorialStarted < TUTORIAL_MS) {
       nativeBar.hidden = true;
+      if (nativePromptKey) {
+        nativePromptKey = '';
+        worldPrompt.hidden = true;
+      }
       return;
     }
-    const id = game.state.nearNativeId;
-    if (!id) {
+    if (game.state.dialog || game.state.panel === 'dialog') {
       nativeBar.hidden = true;
       return;
     }
-    const n = game.state.npcs.find((x) => x.id === id);
+    const n = talkableNative(game);
+    const key = n ? `talk:${n.id}` : '';
+    if (key === nativePromptKey) {
+      if (n) {
+        const pos = worldToHud(n.x, n.y + 2.05, n.z, game);
+        if (pos.onScreen) {
+          worldPrompt.hidden = false;
+          worldPrompt.style.left = `${pos.left}px`;
+          worldPrompt.style.top = `${pos.top}px`;
+        } else worldPrompt.hidden = true;
+      }
+      return;
+    }
+    nativePromptKey = key;
+    nativeBar.hidden = true;
     if (!n) {
-      nativeBar.hidden = true;
+      if (!game.state.nearResourceId) worldPrompt.hidden = true;
       return;
     }
-    nativeBar.hidden = false;
-    const hpPct = Math.max(0, Math.min(100, (n.hp / n.maxHp) * 100));
-    const canHire = !n.hostile && n.hiredT <= 0 && n.role !== 'child' && n.role !== 'elder';
-    const stance = n.hostile
-      ? t('native.mood.hostile')
-      : n.hiredT > 0
-        ? t('native.mood.hired')
-        : t('native.mood.' + n.mood);
-    nativeBar.innerHTML = `
-      <div class="native-card ${n.hostile ? 'hostile' : n.hiredT > 0 ? 'hired' : ''}">
-        <b>${t('native.' + n.role)}</b> · ${stance}
-        <div class="native-hp"><i style="width:${hpPct}%"></i></div>
-        <div class="row">
-          <button data-na="trade" ${n.hostile ? 'disabled' : ''}>${t('native.trade')}</button>
-          <button data-na="hire" title="${t('toast.native_no_hire')}" ${canHire ? '' : 'disabled'}>${t('native.hire')}</button>
-          <button data-na="fight">${t('native.fight')}</button>
-          <button data-na="raid">${t('native.raid')}</button>
-          <button data-na="gift" ${n.hostile ? 'disabled' : ''}>${t('native.gift')}</button>
-        </div>
-      </div>`;
-    nativeBar.querySelectorAll('[data-na]').forEach((b) =>
-      b.addEventListener('click', () =>
-        game.command({
-          type: 'nativeAct',
-          act: (b as HTMLElement).dataset.na as 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid',
-        }),
-      ),
-    );
+    const pos = worldToHud(n.x, n.y + 2.05, n.z, game);
+    if (pos.onScreen) {
+      worldPrompt.hidden = false;
+      worldPrompt.style.left = `${pos.left}px`;
+      worldPrompt.style.top = `${pos.top}px`;
+      worldPrompt.innerHTML = `<span class="wp-ico">💬</span><span class="wp-hold">${t('dialog.talk')}</span>`;
+    } else {
+      worldPrompt.hidden = true;
+    }
   }
 
   function renderGather() {
@@ -1636,6 +2141,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   }
 
   let lastPanel: string | null = null;
+  let lastDialogSig = '';
   renderMenu();
 
   function applyA11y(g: Game) {
@@ -1670,18 +2176,33 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     applyA11y,
     refreshText: applyI18n,
     render(g) {
+      const dlgSig = g.state.dialog
+        ? `${g.state.dialog.npcId}:${g.state.dialog.tab}:${JSON.stringify(g.state.dialog.offer)}`
+        : '';
       if (g.state.panel !== lastPanel) {
         lastPanel = g.state.panel;
+        lastDialogSig = dlgSig;
         invPick = null;
+        dialogPanelKey = '';
+        craftMapKey = '';
         renderMenu();
+        renderPanel();
+      } else if (g.state.panel === 'dialog' && dlgSig !== lastDialogSig) {
+        lastDialogSig = dlgSig;
+        dialogPanelKey = '';
         renderPanel();
       } else if (g.state.panel === 'build') {
         // build ghost updates; keep panel interactive without wiping inventory/craft each frame
         renderPanel();
+      } else if (g.state.panel === 'craft' && g.state.craftQueue.length) {
+        g.state.craftQueue.forEach((j, i) => {
+          const bar = panelEl.querySelector(`.cq-row:nth-child(${i + 1}) i`) as HTMLElement | null;
+          if (bar) bar.style.width = `${Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100)}%`;
+        });
       }
       renderHotbar();
-      renderNative();
       renderGather();
+      renderNative(); // after gather so Talk prompt wins over harvest ring
       applyControlChrome();
       const jacBtn = root.querySelector('[data-btn="jac"]') as HTMLButtonElement | null;
       if (jacBtn) {
@@ -1700,20 +2221,28 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       if (aimEl) aimEl.hidden = !ranged;
       if (fireEl) fireEl.hidden = !(ranged && g.state.player.aiming);
+      const talkN = talkableNative(g);
       const ico = root.querySelector('#actionIco');
+      const cap = root.querySelector('#actionCap') as HTMLElement | null;
       if (ico) {
-        ico.textContent =
-          g.state.nearResourceId
+        if (talkN) {
+          ico.textContent = '💬';
+          if (cap) {
+            cap.hidden = false;
+            cap.textContent = t('dialog.talk');
+          }
+        } else {
+          if (cap) cap.hidden = true;
+          ico.textContent = g.state.nearResourceId
             ? tool === 'pick'
               ? '⛏️'
               : tool === 'axe'
                 ? '🪓'
                 : '✊'
-            : g.state.nearNativeId
-              ? '🤝'
-              : g.state.player.mounted
-                ? '🐴'
-                : '✊';
+            : g.state.player.mounted
+              ? '🐴'
+              : '✊';
+        }
       }
       const ring = root.querySelector('#actionRing') as SVGCircleElement | null;
       if (ring) {

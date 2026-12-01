@@ -1,0 +1,42 @@
+{
+  "villages": [
+    {
+      "id": "lakeside",
+      "name": { "ru": "Озёрная", "en": "Lakeside" },
+      "profile": ["food", "fiber"],
+      "weak": ["stone"],
+      "notes": { "ru": "Рыба и камыш → верёвки, лодки", "en": "Fish & reeds → rope, boats" }
+    },
+    {
+      "id": "ridge",
+      "name": { "ru": "Хребет", "en": "Ridge" },
+      "profile": ["stone", "tools"],
+      "weak": ["food"],
+      "notes": { "ru": "Камень и руда → металл, инструменты", "en": "Stone & ore → metal, tools" }
+    },
+    {
+      "id": "meadow",
+      "name": { "ru": "Луговая", "en": "Meadow" },
+      "profile": ["food", "hide"],
+      "weak": ["wood", "tools"],
+      "notes": { "ru": "Зерно и скот → кожа, лошади", "en": "Grain & cattle → hide, horses" }
+    },
+    {
+      "id": "forest",
+      "name": { "ru": "Лесная", "en": "Forest Edge" },
+      "profile": ["wood", "goods"],
+      "weak": ["food"],
+      "notes": { "ru": "Дерево и смола → доски, мебель, луки", "en": "Wood & resin → planks, furniture, bows" }
+    },
+    {
+      "id": "florida-coast",
+      "name": { "ru": "Побережье", "en": "Coast" },
+      "profile": ["food", "goods"],
+      "weak": ["tools"],
+      "notes": { "ru": "Соль, ракушки, вяленая рыба", "en": "Salt, shells, dried fish" },
+      "mapId": "florida"
+    }
+  ],
+  "profileMul": 2.5,
+  "weakMul": 0.5
+}

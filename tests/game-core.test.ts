@@ -156,14 +156,14 @@ describe('gathering', () => {
 });
 
 describe('craft', () => {
-  it('craft bandage spends fiber', () => {
+  it('craft bandage spends cloth', () => {
     const g = fresh();
     const p = g.state.player.position;
     g.state.builds.push({ uid: 'wb1', id: 'workbench', mat: 'wood', x: p.x + 1, y: p.y, z: p.z, rot: 0 });
-    g.state.inventory = [{ id: 'fiber', qty: 10 }];
+    g.state.inventory = [{ id: 'cloth', qty: 3 }];
     g.command({ type: 'craft', recipeId: 'craft_bandage' });
     expect(itemQty(g.state.inventory, 'bandage')).toBe(2);
-    expect(itemQty(g.state.inventory, 'fiber')).toBe(7);
+    expect(itemQty(g.state.inventory, 'cloth')).toBe(2);
   });
   it('craft fails without mats', () => {
     const g = fresh();
@@ -175,7 +175,7 @@ describe('craft', () => {
   it('craft hammer', () => {
     const g = fresh();
     g.state.inventory = [
-      { id: 'wood', qty: 10 },
+      { id: 'plank', qty: 10 },
       { id: 'stone', qty: 10 },
     ];
     g.command({ type: 'craft', recipeId: 'craft_hammer' });

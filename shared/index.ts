@@ -74,6 +74,38 @@ export {
 } from './jacqueline.ts';
 export type { JacquelineState, JacController, JacMode } from './jacqueline.ts';
 export {
+  VILLAGE_SPECS,
+  PROFILE_MUL,
+  WEAK_MUL,
+  productionMul,
+  unitPrice,
+  sellableAmount,
+  applyTrade,
+  executeTrade,
+  simulateVillageDays,
+  craftLoopProfit,
+  demandFor,
+  specFor,
+} from './economy.ts';
+export type { VillageSpec, EconKey } from './economy.ts';
+export {
+  openDialog,
+  pickLine,
+  relationOf,
+  setRelation,
+  stanceOf,
+  isElder,
+  hireCostFor,
+  applyGift,
+  applyPeace,
+  applyAlliance,
+  declareWar,
+  villageInfoText,
+  acceptQuest,
+  turnInQuest,
+} from './dialog.ts';
+export type { DialogState, DialogTab, DialogOffer } from './dialog.ts';
+export {
   ITEMS,
   HOTBAR_TOOLS,
   RECIPES,

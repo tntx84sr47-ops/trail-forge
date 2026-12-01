@@ -59,7 +59,7 @@ describe('P4 labor / thirst / trade packs / husbandry', () => {
 
   it('farm craft creates plot and harvests when ready', () => {
     const g = createGame({ seed: 3 });
-    for (const id of ['wood', 'fiber'] as const) {
+    for (const id of ['wood', 'fiber', 'plank'] as const) {
       const row = g.state.inventory.find((i) => i.id === id);
       if (row) row.qty = 20;
       else g.state.inventory.push({ id, qty: 20 });

@@ -62,6 +62,21 @@ export function villageBlueprints(camp: { x: number; z: number }, lake: { x: num
         { type: 'palisade', stage: 'foundation' },
       ],
     },
+    {
+      id: 'forest',
+      name: { ru: 'Лесная', en: 'Forest Edge' },
+      cx: camp.x + 70,
+      cz: camp.z + 55,
+      radius: 24,
+      pop: 8,
+      stock: { wood: 40, stone: 6, fiber: 12, food: 14, hide: 3, tools: 1, goods: 4, coins: 10 },
+      seedBuildings: [
+        { type: 'hearth', stage: 'done' },
+        { type: 'house', stage: 'done' },
+        { type: 'workshop', stage: 'frame' },
+        { type: 'warehouse', stage: 'foundation' },
+      ],
+    },
   ];
 }
 
