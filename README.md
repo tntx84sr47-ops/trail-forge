@@ -45,7 +45,8 @@ See `maps/moontrail/GEAR_COMBAT.md`, `HORSES.md`, `FRONTIER.md`.
 
 ## Handoff for another AI
 
-See `maps/moontrail/HANDOFF.md` + `SCIENCE_CRAFT.md` + `science.js`.
+Self-contained pack: folder **`handoff/`** (start with `handoff/00-START-HERE.md`).
+Also `maps/moontrail/HANDOFF.md`.
 
 ## Tests
 

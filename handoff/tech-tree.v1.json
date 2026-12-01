@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "currencies": ["trace_shard", "trace_page", "trace_tome", "scrap"],
+  "researchScrapByRarity": { "common": 20, "uncommon": 40, "rare": 100, "very_rare": 300 },
+  "upgrade": { "shardsPerPage": 10, "pagesPerTome": null },
+  "workbenches": [
+    { "id": "wb1", "tier": 1, "cost": { "wood": 80, "stone": 40, "scrap": 50 }, "needsHomestead": "tent" },
+    { "id": "wb2", "tier": 2, "cost": { "scrap": 500, "hide": 20, "trace_page": 5 }, "needs": "wb1" },
+    { "id": "wb3", "tier": 3, "cost": { "scrap": 1250, "resin": 40, "trace_tome": 5 }, "needs": "wb2" }
+  ],
+  "nodes": [
+    { "id": "primitive_dart", "branch": "capture", "tier": 1, "requires": [], "cost": { "trace_shard": 1 }, "recipe": "primitive_dart", "rarity": "common" },
+    { "id": "tracker_tag", "branch": "capture", "tier": 1, "requires": ["primitive_dart"], "cost": { "trace_shard": 1 }, "recipe": "tracker_tag", "rarity": "common" },
+    { "id": "tranq_1", "branch": "capture", "tier": 1, "requires": ["tracker_tag"], "cost": { "trace_shard": 1 }, "recipe": "tranq_1", "rarity": "uncommon" },
+    { "id": "bait_bag", "branch": "capture", "tier": 1, "requires": ["primitive_dart"], "cost": { "trace_shard": 1 }, "recipe": "bait_bag", "rarity": "common" },
+    { "id": "tranq_2", "branch": "capture", "tier": 2, "requires": ["tranq_1"], "cost": { "trace_page": 1 }, "recipe": "tranq_2", "rarity": "rare" },
+    { "id": "boar_net", "branch": "capture", "tier": 2, "requires": ["tranq_1"], "cost": { "trace_page": 1 }, "recipe": "boar_net", "rarity": "rare" },
+    { "id": "wolf_pheromone", "branch": "capture", "tier": 2, "requires": ["bait_bag"], "cost": { "trace_page": 1 }, "recipe": "wolf_pheromone", "rarity": "rare", "discoveryGate": "disc_gorge_echo" },
+    { "id": "license_kit", "branch": "capture", "tier": 3, "requires": ["tranq_2", "wolf_pheromone"], "cost": { "trace_tome": 1 }, "recipe": "license_kit", "rarity": "very_rare" },
+
+    { "id": "crate", "branch": "camp", "tier": 1, "requires": [], "cost": { "trace_shard": 1 }, "recipe": "crate", "rarity": "common" },
+    { "id": "fence", "branch": "camp", "tier": 1, "requires": ["crate"], "cost": { "trace_shard": 1 }, "recipe": "fence", "rarity": "common" },
+    { "id": "tent_bp", "branch": "camp", "tier": 1, "requires": [], "cost": { "trace_shard": 1 }, "recipe": "tent", "rarity": "common" },
+    { "id": "cabin_bp", "branch": "camp", "tier": 2, "requires": ["tent_bp", "fence"], "cost": { "trace_page": 1 }, "recipe": "cabin", "rarity": "rare" },
+    { "id": "stash_2", "branch": "camp", "tier": 2, "requires": ["cabin_bp"], "cost": { "trace_page": 1 }, "recipe": "stash_2", "rarity": "uncommon" },
+    { "id": "lookout", "branch": "camp", "tier": 3, "requires": ["stash_2"], "cost": { "trace_tome": 1 }, "recipe": "lookout", "rarity": "rare" },
+
+    { "id": "collar", "branch": "pets", "tier": 1, "requires": [], "cost": { "trace_shard": 1 }, "recipe": "collar", "rarity": "common" },
+    { "id": "treat_1", "branch": "pets", "tier": 1, "requires": ["collar"], "cost": { "trace_shard": 1 }, "recipe": "treat", "rarity": "common" },
+    { "id": "treat_2", "branch": "pets", "tier": 2, "requires": ["treat_1"], "cost": { "trace_page": 1 }, "recipe": "treat_2", "rarity": "uncommon" },
+    { "id": "kennel_bp", "branch": "pets", "tier": 2, "requires": ["treat_2"], "cost": { "trace_page": 1 }, "recipe": "kennel", "rarity": "rare" },
+    { "id": "pet_medkit", "branch": "pets", "tier": 3, "requires": ["kennel_bp"], "cost": { "trace_tome": 1 }, "recipe": "pet_medkit", "rarity": "rare" },
+
+    { "id": "field_journal", "branch": "field", "tier": 1, "requires": [], "cost": { "trace_shard": 1 }, "recipe": "field_journal", "rarity": "common" },
+    { "id": "zone_map", "branch": "field", "tier": 1, "requires": ["field_journal"], "cost": { "trace_shard": 1 }, "recipe": "zone_map", "rarity": "uncommon" },
+    { "id": "hide_analysis", "branch": "field", "tier": 2, "requires": ["field_journal"], "cost": { "trace_page": 1 }, "recipe": "hide_analysis", "rarity": "uncommon" },
+    { "id": "research_table", "branch": "field", "tier": 2, "requires": ["zone_map", "hide_analysis"], "cost": { "trace_page": 1 }, "recipe": "research_table", "rarity": "rare" },
+    { "id": "bp_press", "branch": "field", "tier": 3, "requires": ["research_table"], "cost": { "trace_tome": 1 }, "recipe": "bp_press", "rarity": "very_rare" }
+  ],
+  "discoveries": [
+    { "id": "disc_first_claim", "reward": { "trace_shard": 3 } },
+    { "id": "disc_lake_herd", "need": { "deerNearLake": 3 }, "reward": { "buff": "water_gather_10" } },
+    { "id": "disc_gorge_echo", "need": { "wolfGorge": 1, "howlEvent": 1 }, "unlocksNode": "wolf_pheromone" },
+    { "id": "disc_marsh_silver", "need": { "mooseMarshDusk": 1 }, "reward": { "tomeChance": 0.05 } },
+    { "id": "disc_stag_mosaic", "need": { "visitRuins": 1, "field_journal": 1 }, "reward": { "hiddenCache": true } },
+    { "id": "disc_family_bond", "need": { "bothPlay": 1 }, "reward": { "scienceXpMul": 1.1, "hours": 24 } }
+  ]
+}
