@@ -48,3 +48,23 @@ Protocol: closed only with in-repo evidence (test name, `docs/shots/<id>-*.png`,
 
 ## Final delivery (after P8–P12)
 - [x] Live game link + 5×1-min owner phone QA script — `docs/OWNER_QA.md`
+
+## Acceptance rework (Claude stage reject) — R1–R7
+
+Protocol: task → code → test → browser 844×390 + 390×844 → `docs/shots/<id>-*.png` (open & confirm non-black) → commit → push → check → next. No owner questions.
+
+- [ ] **R1 Non-black 3D frame** — headless Chromium + SwiftShader must show a non-black world canvas from world entry. Evidence: `tests/e2e/nonblack.spec.ts` (6 scenes); shots `docs/shots/R1-*.png`
+- [ ] **R2 Readable world graphics** — A-frame tent (not cone), tree crowns visible above trunks, terrain splat not flat mono. Evidence: shots `docs/shots/R2-*.png` + visual assert in nonblack/graphics check
+- [ ] **R3 Thought bubbles** — NPC/companion bubbles in DOM with non-empty phrase text. Evidence: test + `docs/shots/R3-*.png`
+- [ ] **R4 Presence triangles** — on-screen presence markers for Adam + nearby ally/NPC. Evidence: test + `docs/shots/R4-*.png`
+- [ ] **R5 Hotbar active slot** — `window.__tf.state.activeSlot` (and hotbarIndex) readable; tap/equip switch confirmed by test. Evidence: `tests/e2e/hotbar-slot.spec.ts` or vitest + shot `docs/shots/R5-*.png`
+- [ ] **R6 STATUS P0–P6 concrete** — replace «prior shots» with named files/tests per row. Evidence: `docs/STATUS.md`
+- [ ] **R7 OWNER_QA core loop** — script covers move/strafe, gather, hotbar swap, tent/crowns visible, non-black world — not only PIN/chat/photo. Evidence: `docs/OWNER_QA.md`
+
+## Quality gates — Q1–Q5
+
+- [ ] **Q1 Dual viewport shots** — every R that needs a shot has both `*-land.png` (844×390) and `*-port.png` (390×844) non-black
+- [ ] **Q2 Vitest green** — `npm test` passes on the branch tip
+- [ ] **Q3 __tf probe fields** — `activeSlot`, `hotbar`, `hotbarIndex`, `sceneInfo()` documented in DECISIONS / used by e2e
+- [ ] **Q4 Draw budget note** — soft-GL may exceed 150 drawCalls for readability; record current `sceneInfo` in `docs/perf.json`
+- [ ] **Q5 REVIEW_REQUEST** — blockers (true iPhone FPS proof unavailable in this VM) listed in `docs/REVIEW_REQUEST.md`
