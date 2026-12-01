@@ -47,7 +47,9 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 | **A7** First 15 min UX pass | `tests/first-15-min.test.ts` | `docs/shots/G-*` / play shots |
 | **A8** Owner QA 5 min + iPhone `?perf=1` | `docs/OWNER_QA.md` | — |
 
-Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** in this table — **green Pages deploy # pending after push**.
+Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** closed.
+
+**Green Pages deploy:** GitHub Actions run `46754584814` (commit `2da8a43`) — pause menu `#buildSha` = short SHA of that commit.
 
 **E0–E8** — RPG Talk (sticky ≤6 m, no per-frame nativeBar); trade/hire/gift/quests; elder peace/ally/war; village specs ×2.5/×0.5; economy clamp + craft-loop ≤15%; craft intermediates + queue; interactive craft map (pan/pinch/goal).
 
