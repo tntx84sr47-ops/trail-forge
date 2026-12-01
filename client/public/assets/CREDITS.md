@@ -8,6 +8,7 @@
 | Adventurer / Casual character GLB | Quaternius Modular Women | CC0 1.0 | `client/public/assets/characters/glb/` |
 | Ground splat maps (grass/dirt/rock/sand) 1k | Poly Haven (`forest_ground_04`, `brown_mud_03`, rock, sand) | CC0 1.0 | `client/public/assets/ground/` |
 | Procedural water, sky, weather, grass blades | Original code | CC0 via project | |
+| Ambience WAV (wind/birds/rain/ui-click) | Original procedural synthesis | CC0 via project | `client/public/assets/audio/` |
 | UI fonts Outfit + Source Serif 4 | Google Fonts | OFL | |
 
 Upstream Quaternius pages historically CC0; do not add packs under Quaternius Asset License (QAL).

@@ -2,13 +2,17 @@
 
 ## New client (Trail Frontier)
 
-Free-world third-person client under **`client/`** (Vite + three.js r187). Stage **G1** sandbox: terrain, Jacqueline/Adam, touch controls. Does **not** replace the legacy tower game.
+Free-world third-person client under **`client/`** (Vite + three.js). Shared rules in `shared/` + `data/*.json`. Live Pages build: **https://tntx84sr47-ops.github.io/trail-forge/game/**
 
 ```bash
 cd client && npm install && npm run dev   # :4851
+npm test                                  # vitest shared (≥60)
+npx playwright test                       # phone + first-15-min (needs :4851)
 ```
 
-Legacy capture-tower build stays at the repo root (`npm run dev` → :3847). Claude owns `shared/`, `data/`, `tests/`, `.github/`, and `legacy/` migration.
+Checklist + evidence: `docs/TASKS.md`, shots in `docs/shots/`, perf in `docs/perf.json`.
+
+Legacy capture-tower build stays at the repo root (`npm run dev` → :3847).
 
 ---
 

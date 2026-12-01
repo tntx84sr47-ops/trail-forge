@@ -126,5 +126,19 @@
   "toast.fatigue": "Ты вымотан — отдохни, пока не упал",
   "toast.fatigue_rest": "Ты отдышался. Вещи при тебе.",
   "toast.save_invalid": "Не удалось прочитать код сохранения",
-  "toast.save_loaded": "Сохранение загружено"
+  "toast.save_loaded": "Сохранение загружено",
+  "hud.thirst": "Жажда",
+  "hud.hunger": "Голод",
+  "hud.labor": "ТО",
+  "toast.labor_low": "Не хватает трудовых очков",
+  "toast.pack_ready": "Груз упакован — отвезите торговцу",
+  "toast.pack_already": "У вас уже есть торговый груз",
+  "toast.pack_none": "Нет груза для продажи",
+  "toast.pack_far": "Подойдите ближе к торговцу",
+  "toast.pack_sold": "Продано за {value} очков",
+  "toast.drink": "Вы пьёте",
+  "toast.eat": "Вы едите",
+  "toast.farm_harvest": "Собрано ×{qty}",
+  "toast.husbandry_tame": "Животное принято корм — приручено",
+  "toast.husbandry_feed": "Животных покормили у вольера"
 }

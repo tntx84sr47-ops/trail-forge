@@ -22,8 +22,16 @@ import { createControlState, DesktopInput } from './input/controls';
 import { mountHud } from './ui/hud';
 import { setLocale, getLocale } from './i18n';
 import { startAutosave } from './save/idb';
+import { Ambience } from './audio/ambience';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 setLocale(getLocale());
+const ambience = new Ambience();
+window.addEventListener('pointerdown', () => void ambience.ensure(), { once: true });
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui-root')!;
@@ -45,12 +53,20 @@ const isSoftware =
   /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER) || '')) ||
   navigator.userAgent.includes('HeadlessChrome');
 
+let composer: EffectComposer | null = null;
+let ssaoPass: SSAOPass | null = null;
+let bloomPass: UnrealBloomPass | null = null;
+
 function applyQuality() {
   const q = game.state.quality;
   const soft = isSoftware || q === 'low';
   renderer.shadowMap.enabled = !soft && q === 'high';
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
+  const useFx = !soft && q === 'high' && composer && ssaoPass && bloomPass;
+  if (ssaoPass) ssaoPass.enabled = !!useFx;
+  if (bloomPass) bloomPass.enabled = !!useFx;
+  ambience.setEnabled(q !== 'low');
 }
 
 const scene = new THREE.Scene();
@@ -60,9 +76,9 @@ scene.add(weather.rain);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game);
-let grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
-let trees = createTrees(game, isSoftware ? 80 : 120); // procedural placeholder until Quaternius GLB loads
-let reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
+let grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 40000 : 16000);
+let trees = createTrees(game, isSoftware ? 40 : 80); // procedural placeholder until Quaternius GLB loads
+let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, camp);
 
@@ -72,7 +88,7 @@ function treeColliderRoot(): THREE.Object3D {
 
 async function upgradeForest() {
   try {
-    const next = await createGlbForest(game, isSoftware ? 90 : game.state.quality === 'high' ? 280 : 180);
+    const next = await createGlbForest(game, isSoftware ? 48 : game.state.quality === 'high' ? 160 : 110);
     scene.remove(trees);
     trees = next;
     scene.add(trees);
@@ -198,6 +214,29 @@ function refreshTfApi() {
 refreshTfApi();
 
 const camRig = new CameraRig();
+composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camRig.camera));
+ssaoPass = new SSAOPass(scene, camRig.camera, window.innerWidth, window.innerHeight);
+ssaoPass.kernelRadius = 8;
+ssaoPass.minDistance = 0.001;
+ssaoPass.maxDistance = 0.1;
+ssaoPass.enabled = false;
+composer.addPass(ssaoPass);
+bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.4, 0.85);
+bloomPass.enabled = false;
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+applyQuality();
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  composer?.setSize(w, h);
+  ssaoPass?.setSize(w, h);
+  bloomPass?.resolution.set(w, h);
+});
+
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
 let character: CharacterRig = createHeroStylized();
@@ -218,17 +257,21 @@ Promise.all([
   })
   .catch((err) => console.warn('hero textures', err));
 
-// Prefer Quaternius Adventurer GLB (CC0); fall back to stylized procedural
+let heroEpoch = 0;
+// Prefer Quaternius Adventurer GLB (CC0) only while playing as hero
 createHeroFromGlb()
   .then((rig) => {
+    if (game.state.player.id !== 'hero') return;
+    const ep = ++heroEpoch;
     scene.remove(character.root);
     character = rig;
     character.setSlots?.(game.state.player.slots);
     scene.add(character.root);
+    if (ep !== heroEpoch) scene.remove(rig.root);
   })
   .catch((err) => {
     console.warn('glb hero', err);
-    if (heroTextures) {
+    if (heroTextures && game.state.player.id === 'hero') {
       scene.remove(character.root);
       character = createHeroStylized(heroTextures);
       scene.add(character.root);
@@ -257,9 +300,9 @@ function rebuildWorld() {
   terrain.geometry.dispose();
   terrain = createTerrain(game, game.state.quality);
   water = createWater(game);
-  grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
-  trees = createTrees(game, isSoftware ? 80 : 120);
-  reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
+  grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 40000 : 16000);
+  trees = createTrees(game, isSoftware ? 40 : 80);
+  reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
   camp = createCampProps(game);
   scene.add(terrain, water, grass, trees, reeds, camp);
   colliders = [terrain, treeColliderRoot(), builds.group, camp];
@@ -270,11 +313,24 @@ function rebuildWorld() {
 }
 
 function rebuildHero() {
+  heroEpoch++;
   scene.remove(character.root);
-  character =
-    game.state.player.id === 'hero'
-      ? createHeroStylized(heroTextures)
-      : createCharacter('jacqueline', heroTextures);
+  if (game.state.player.id === 'hero') {
+    character = createHeroStylized(heroTextures);
+    // Upgrade to GLB when available
+    const ep = heroEpoch;
+    createHeroFromGlb()
+      .then((rig) => {
+        if (ep !== heroEpoch || game.state.player.id !== 'hero') return;
+        scene.remove(character.root);
+        character = rig;
+        character.setSlots?.(game.state.player.slots);
+        scene.add(character.root);
+      })
+      .catch(() => undefined);
+  } else {
+    character = createCharacter('jacqueline', heroTextures);
+  }
   character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
 }
@@ -379,8 +435,7 @@ function frame(now: number) {
   }
 
   const p = game.state.player;
-  if (character.id !== p.id && character.id !== 'hero') rebuildHero();
-  if (p.id === 'hero' && character.id !== 'hero') rebuildHero();
+  if (character.id !== p.id) rebuildHero();
 
   character.root.position.set(p.position.x, p.position.y - (p.crouching ? 0.7 : 1.0), p.position.z);
   character.root.rotation.y = p.yaw;
@@ -431,7 +486,10 @@ function frame(now: number) {
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 55, 0.1);
   camRig.camera.updateProjectionMatrix();
 
-  renderer.render(scene, camRig.camera);
+  const useComposer = !!(composer && game.state.quality === 'high' && !isSoftware && ssaoPass?.enabled);
+  if (useComposer && composer) composer.render();
+  else renderer.render(scene, camRig.camera);
+  void ambience.sync(game.state.weather, game.state.timeOfDay);
   hud.render(game);
 
   frames++;

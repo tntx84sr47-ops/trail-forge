@@ -54,6 +54,8 @@ export function serializeState(state: GameState): string {
       album: state.album,
       captureScore: state.captureScore,
       ward: state.ward,
+      labor: state.labor,
+      tradePack: state.tradePack,
       player: {
         id: state.player.id,
         position: state.player.position,
@@ -90,6 +92,17 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.journal) state.journal = [...partial.journal];
   if (partial.album) state.album = [...partial.album];
   if (partial.ward) state.ward = { ...state.ward, ...partial.ward };
+  if (partial.labor) {
+    const now = Date.now();
+    const last = partial.labor.lastWallMs ?? now;
+    const offlineSec = Math.max(0, (now - last) / 1000);
+    state.labor = {
+      points: Math.min(partial.labor.max ?? state.labor.max, (partial.labor.points ?? 0) + offlineSec / 12),
+      max: partial.labor.max ?? state.labor.max,
+      lastWallMs: now,
+    };
+  }
+  if (partial.tradePack !== undefined) state.tradePack = partial.tradePack ? { ...partial.tradePack } : null;
   if (partial.player) {
     state.player.id = partial.player.id;
     state.player.position = { ...partial.player.position };
