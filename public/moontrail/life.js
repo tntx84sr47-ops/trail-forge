@@ -122,6 +122,25 @@
     return g;
   }
 
+  
+  function buildCrates(x,z,SH){
+    const g=new THREE.Group();
+    const mat=woodMat(0x6a5238);
+    for(let i=0;i<3;i++){
+      const c=new THREE.Mesh(new THREE.BoxGeometry(.7,.55,.7),mat);
+      c.position.set((i-1)*.75,.28,i%2?0.2:-0.15);c.rotation.y=i*.4;c.castShadow=!!SH;g.add(c);
+    }
+    placeY(g,x,z,0);if(typeof noRayMesh==='function')noRayMesh(g);return g;
+  }
+  function buildTotem(x,z,SH){
+    const g=new THREE.Group();
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,3.2,8),woodMat(0x5a4030));
+    pole.position.y=1.6;pole.castShadow=!!SH;g.add(pole);
+    const ant=new THREE.Mesh(new THREE.TorusGeometry(.55,.06,6,16,Math.PI),stoneMat(0xc8b090));
+    ant.position.y=3.1;ant.rotation.x=Math.PI/2;g.add(ant);
+    placeY(g,x,z,0);if(typeof noRayMesh==='function')noRayMesh(g);return g;
+  }
+
   function buildFlag(x, z, SH) {
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 5, 6), woodMat(0x5a4a32));
@@ -152,6 +171,8 @@
       buildBridge(-300, 15, 0.2, SH),
       buildShrine(-20, -340, SH),
       buildFlag(8, 6, SH),
+      buildCrates(-10, 8, SH),
+      buildTotem(280, -200, SH),
     ];
     // Dock ruin at lake
     (function () {

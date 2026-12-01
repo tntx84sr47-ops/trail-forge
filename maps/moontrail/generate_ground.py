@@ -55,8 +55,10 @@ def soft_ellipse(x, z, cx, cz, rx, rz):
 
 def main() -> None:
     x, z = world_grid()
-    n = fbm(x, z, 6, 0.2)
-    n2 = fbm(x * 1.3, z * 0.9, 4, 2.7)
+    wx = x + 55 * np.sin(z * 0.011) + 28 * np.cos(x * 0.007)
+    wz = z + 48 * np.cos(x * 0.01) + 22 * np.sin(z * 0.008)
+    n = fbm(wx, wz, 6, 0.2)
+    n2 = fbm(wx * 1.3, wz * 0.9, 4, 2.7)
 
     # Soft zone weights (organic, overlapping)
     w_lake = soft_disk(x, z, 0, 95, 88)
