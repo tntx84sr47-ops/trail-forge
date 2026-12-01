@@ -15,6 +15,8 @@
   let eventTimer = 0;
   let migrantTimer = 0;
   let hireJobs = [];
+  let fishSchools = [];
+  let critters = [];
   let nativeSeq = 1;
 
   const EVENT_DEFS = [
@@ -168,6 +170,8 @@
     lonerCamps = [];
     eventState = null;
     hireJobs = [];
+    fishSchools = [];
+    critters = [];
   }
 
   // —— visuals (water / aqua) ——
@@ -226,53 +230,226 @@
     return nr(g);
   }
 
+
+  const LOOK = {
+    loner: { cloth: 0x4a4038, wrap: 0x3a342c, hair: 0x1a1410, accent: 0x6a5a40, prop: 'none' },
+    social: { cloth: 0x7a5a38, wrap: 0xc48a4a, hair: 0x3b2a1c, accent: 0xe8c56a, prop: 'bead' },
+    trader: { cloth: 0x8a6a2a, wrap: 0xd4a050, hair: 0x5a3a18, accent: 0xffd080, prop: 'pouch' },
+    warrior: { cloth: 0x5a3a28, wrap: 0x3a2a20, hair: 0x1c1410, accent: 0xa04020, prop: 'spear' },
+    gatherer: { cloth: 0x6a7a40, wrap: 0x8a9a50, hair: 0x4a3020, accent: 0xa8c060, prop: 'basket' },
+    builder: { cloth: 0x6a5238, wrap: 0x8a6a48, hair: 0x2a1c14, accent: 0xc9a050, prop: 'mallet' },
+    caretaker: { cloth: 0x6a5a8a, wrap: 0x9a8ab0, hair: 0x5a3a22, accent: 0xe0d0ff, prop: 'bundle' },
+    hunter: { cloth: 0x3d5a40, wrap: 0x2a4030, hair: 0x1a1814, accent: 0x7ab06a, prop: 'bow' },
+  };
+  const SKINS = [0xd4a070, 0xe0b080, 0xc99a6e, 0xe8c4a0, 0xb8895a, 0xd8b090];
+
   function makeNativeMesh(opts) {
-    const sc = (opts.scale || 1) * (opts.stage === 'infant' ? 0.45 : opts.stage === 'child' ? 0.65 : opts.stage === 'teen' ? 0.85 : 1);
+    const persona = opts.persona || 'social';
+    const look = LOOK[persona] || LOOK.social;
+    const stageMul = opts.stage === 'infant' ? 0.42 : opts.stage === 'child' ? 0.62 : opts.stage === 'teen' ? 0.84 : 1;
+    const bodyVar = 0.9 + (opts.seed || Math.random()) * 0.22;
+    const sc = (opts.scale || 1) * stageMul * bodyVar;
     const g = new THREE.Group();
-    const skinC = opts.gender === 'f' ? 0xe0b080 : 0xd4a070;
+    const skinC = SKINS[((opts.seed * 17) | 0) % SKINS.length] || (opts.gender === 'f' ? 0xe0b080 : 0xd4a070);
     const skin = new THREE.MeshLambertMaterial({ color: skinC });
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.16 * sc, 0.48 * sc, 8), skin);
-    torso.position.y = 1.05 * sc;
+    const clothM = new THREE.MeshLambertMaterial({ color: look.cloth });
+    const wrapM = new THREE.MeshLambertMaterial({ color: look.wrap });
+    const hairM = new THREE.MeshLambertMaterial({ color: look.hair });
+    const accentM = new THREE.MeshLambertMaterial({ color: look.accent, emissive: look.accent, emissiveIntensity: 0.08 });
+
+    // torso with slight gender shape
+    const chestR = opts.gender === 'f' ? 0.15 : 0.14;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(chestR * sc, 0.16 * sc, 0.5 * sc, 10), skin);
+    torso.position.y = 1.08 * sc;
+    if (opts.gender === 'f') torso.scale.x = 1.08;
     g.add(torso);
-    const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * sc, 0.14 * sc, 0.22 * sc, 8), skin);
-    hips.position.y = 0.7 * sc;
+    const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * sc, 0.14 * sc, 0.24 * sc, 10), skin);
+    hips.position.y = 0.72 * sc;
+    if (opts.gender === 'f') hips.scale.set(1.15, 1, 1.1);
     g.add(hips);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16 * sc, 10, 8), skin);
-    head.position.y = 1.45 * sc;
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * sc, 0.06 * sc, 0.1 * sc, 6), skin);
+    neck.position.y = 1.38 * sc;
+    g.add(neck);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.165 * sc, 12, 10), skin);
+    head.position.y = 1.52 * sc;
+    head.userData.nvHead = true;
     g.add(head);
-    if (opts.gender === 'f') {
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.17 * sc, 8, 6), new THREE.MeshLambertMaterial({ color: 0x3a2a1c }));
-      hair.position.y = 1.52 * sc;
-      hair.scale.set(1, 0.7, 1.1);
-      g.add(hair);
+    // face
+    const eyeM = new THREE.MeshLambertMaterial({ color: 0x1a1512 });
+    for (const s of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025 * sc, 6, 5), eyeM);
+      eye.position.set(0.08 * sc, 1.55 * sc, s * 0.09 * sc);
+      g.add(eye);
     }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03 * sc, 6, 5), skin);
+    nose.position.set(0.14 * sc, 1.5 * sc, 0);
+    nose.scale.set(1, 0.8, 0.7);
+    g.add(nose);
+
+    // hair styles
+    const hairStyle = opts.gender === 'f' ? (((opts.seed * 3) | 0) % 3) : (((opts.seed * 5) | 0) % 3);
+    if (opts.stage !== 'infant') {
+      if (opts.gender === 'f') {
+        if (hairStyle === 0) {
+          const hair = new THREE.Mesh(new THREE.SphereGeometry(0.18 * sc, 10, 8), hairM);
+          hair.position.y = 1.58 * sc;
+          hair.scale.set(1.05, 0.75, 1.15);
+          g.add(hair);
+          for (const s of [-1, 1]) {
+            const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * sc, 0.025 * sc, 0.45 * sc, 5), hairM);
+            braid.position.set(-0.02 * sc, 1.35 * sc, s * 0.14 * sc);
+            braid.rotation.x = s * 0.25;
+            g.add(braid);
+          }
+        } else if (hairStyle === 1) {
+          const bun = new THREE.Mesh(new THREE.SphereGeometry(0.1 * sc, 8, 6), hairM);
+          bun.position.set(-0.05 * sc, 1.68 * sc, 0);
+          g.add(bun);
+          const top = new THREE.Mesh(new THREE.SphereGeometry(0.17 * sc, 8, 6), hairM);
+          top.position.y = 1.58 * sc;
+          top.scale.set(1, 0.55, 1);
+          g.add(top);
+        } else {
+          const long = new THREE.Mesh(new THREE.SphereGeometry(0.2 * sc, 10, 8), hairM);
+          long.position.set(-0.04 * sc, 1.45 * sc, 0);
+          long.scale.set(0.9, 1.3, 1.1);
+          g.add(long);
+        }
+      } else {
+        if (hairStyle === 0) {
+          const crop = new THREE.Mesh(new THREE.SphereGeometry(0.17 * sc, 8, 6), hairM);
+          crop.position.y = 1.58 * sc;
+          crop.scale.set(1, 0.45, 1);
+          g.add(crop);
+        } else if (hairStyle === 1) {
+          const moh = new THREE.Mesh(new THREE.BoxGeometry(0.06 * sc, 0.16 * sc, 0.22 * sc), hairM);
+          moh.position.set(0, 1.68 * sc, 0);
+          g.add(moh);
+        } else {
+          const band = new THREE.Mesh(new THREE.TorusGeometry(0.14 * sc, 0.02 * sc, 6, 12), accentM);
+          band.rotation.x = Math.PI / 2;
+          band.position.y = 1.58 * sc;
+          g.add(band);
+        }
+      }
+    }
+
+    // limbs with pivots for nicer gait
     const arms = [];
     const legs = [];
     for (const s of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * sc, 0.045 * sc, 0.45 * sc, 6), skin);
-      arm.position.set(s * 0.22 * sc, 1.05 * sc, 0);
-      g.add(arm);
-      arms.push(arm);
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * sc, 0.045 * sc, 0.55 * sc, 6), skin);
-      leg.position.set(s * 0.08 * sc, 0.35 * sc, 0);
-      g.add(leg);
-      legs.push(leg);
+      const shoulder = new THREE.Group();
+      shoulder.position.set(s * 0.22 * sc, 1.22 * sc, 0);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * sc, 0.045 * sc, 0.48 * sc, 6), skin);
+      arm.position.y = -0.24 * sc;
+      shoulder.add(arm);
+      g.add(shoulder);
+      arms.push(shoulder);
+      const hip = new THREE.Group();
+      hip.position.set(s * 0.09 * sc, 0.62 * sc, 0);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * sc, 0.045 * sc, 0.58 * sc, 6), skin);
+      leg.position.y = -0.29 * sc;
+      hip.add(leg);
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.05 * sc, 6, 5), skin);
+      foot.position.set(0.02 * sc, -0.58 * sc, 0);
+      foot.scale.set(1.4, 0.5, 1);
+      hip.add(foot);
+      g.add(hip);
+      legs.push(hip);
     }
-    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.28 * sc, 0.18 * sc, 0.12 * sc), new THREE.MeshLambertMaterial({ color: 0x6a4a2a }));
+
+    // loincloth always on (even "naked" start) so bodies aren't identical cylinders
+    const cloth = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * sc, 0.18 * sc, 0.22 * sc, 10), clothM);
     cloth.position.y = 0.72 * sc;
-    cloth.visible = false;
+    cloth.visible = opts.stage !== 'infant';
     g.add(cloth);
-    const wrap = new THREE.Mesh(new THREE.BoxGeometry(0.34 * sc, 0.28 * sc, 0.22 * sc), new THREE.MeshLambertMaterial({ color: opts.gender === 'f' ? 0x6a5a8a : 0x5a6a40 }));
-    wrap.position.y = 1.05 * sc;
+    const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * sc, 0.17 * sc, 0.36 * sc, 10), wrapM);
+    wrap.position.y = 1.08 * sc;
     wrap.visible = false;
     g.add(wrap);
-    return { g: nr(g), arms: arms, legs: legs, cloth: cloth, wrap: wrap, sc: sc };
+    // persona sash — always-on identity color so roles read at a glance
+    const sash = new THREE.Mesh(new THREE.TorusGeometry(0.17 * sc, 0.018 * sc, 6, 14), accentM);
+    sash.rotation.x = Math.PI / 2;
+    sash.position.y = 0.95 * sc;
+    sash.visible = opts.stage === 'adult' || opts.stage === 'teen';
+    sash.userData.nvSash = true;
+    g.add(sash);
+    // cheek paint / clan mark
+    const paint = new THREE.Mesh(new THREE.SphereGeometry(0.035 * sc, 6, 5), accentM);
+    paint.position.set(0.12 * sc, 1.52 * sc, 0.12 * sc);
+    paint.visible = opts.stage !== 'infant';
+    paint.userData.nvPaint = true;
+    g.add(paint);
+
+    // persona prop
+    let prop = null;
+    if (look.prop === 'spear') {
+      prop = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015 * sc, 0.015 * sc, 1.2 * sc, 5), new THREE.MeshLambertMaterial({ color: 0x6a5238 }));
+      shaft.position.y = 0.4 * sc;
+      prop.add(shaft);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.04 * sc, 0.14 * sc, 5), new THREE.MeshLambertMaterial({ color: 0xaab0b8 }));
+      tip.position.y = 1.05 * sc;
+      prop.add(tip);
+      prop.position.set(0.28 * sc, 0.7 * sc, 0);
+      prop.rotation.z = -0.25;
+    } else if (look.prop === 'basket') {
+      prop = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * sc, 0.1 * sc, 0.18 * sc, 8), new THREE.MeshLambertMaterial({ color: 0xb8895a }));
+      prop.position.set(-0.28 * sc, 0.85 * sc, 0.05 * sc);
+    } else if (look.prop === 'pouch') {
+      prop = new THREE.Mesh(new THREE.SphereGeometry(0.08 * sc, 8, 6), accentM);
+      prop.position.set(0.22 * sc, 0.78 * sc, 0.08 * sc);
+      prop.scale.set(1, 1.2, 0.8);
+    } else if (look.prop === 'mallet') {
+      prop = new THREE.Group();
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.02 * sc, 0.02 * sc, 0.55 * sc, 5), new THREE.MeshLambertMaterial({ color: 0x6a5238 }));
+      prop.add(h);
+      const headP = new THREE.Mesh(new THREE.BoxGeometry(0.12 * sc, 0.1 * sc, 0.1 * sc), new THREE.MeshLambertMaterial({ color: 0x8a6a48 }));
+      headP.position.y = 0.28 * sc;
+      prop.add(headP);
+      prop.position.set(0.3 * sc, 0.9 * sc, 0);
+      prop.rotation.z = 0.4;
+    } else if (look.prop === 'bow') {
+      prop = new THREE.Mesh(new THREE.TorusGeometry(0.28 * sc, 0.015 * sc, 6, 12, Math.PI), new THREE.MeshLambertMaterial({ color: 0x5a4030 }));
+      prop.position.set(-0.25 * sc, 1.0 * sc, 0);
+      prop.rotation.y = Math.PI / 2;
+    } else if (look.prop === 'bundle') {
+      prop = new THREE.Mesh(new THREE.SphereGeometry(0.1 * sc, 8, 6), new THREE.MeshLambertMaterial({ color: 0x7ab06a }));
+      prop.position.set(-0.24 * sc, 0.9 * sc, 0);
+    } else if (look.prop === 'bead') {
+      prop = new THREE.Mesh(new THREE.TorusGeometry(0.12 * sc, 0.02 * sc, 6, 10), accentM);
+      prop.position.set(0, 1.35 * sc, 0.12 * sc);
+      prop.rotation.x = 0.4;
+    }
+    if (prop) {
+      // props read persona even before full dress unlock
+      prop.visible = opts.stage === 'adult';
+      prop.userData.nvProp = true;
+      g.add(prop);
+    }
+
+    return {
+      g: nr(g),
+      arms: arms,
+      legs: legs,
+      cloth: cloth,
+      wrap: wrap,
+      sash: sash,
+      prop: prop,
+      head: head,
+      sc: sc,
+      look: look,
+    };
   }
 
   function dressNative(n, tier) {
     if (!n.cloth) return;
-    n.cloth.visible = tier >= 1 && n.stage !== 'infant';
+    // loincloth + persona sash/prop stay visible; wrap is the "dressed" unlock
+    n.cloth.visible = n.stage !== 'infant';
     if (n.wrap) n.wrap.visible = tier >= 2 && (n.stage === 'adult' || n.stage === 'teen');
+    if (n.sash) n.sash.visible = n.stage === 'adult' || n.stage === 'teen';
+    if (n.prop) n.prop.visible = n.stage === 'adult';
   }
 
   function buildHut(vx, vz, tier) {
@@ -355,7 +532,8 @@
     const stage = opts.stage || 'adult';
     const persona = opts.persona || pickPersona(opts.loner);
     const rolled = rollStats(persona, opts.inheritStats);
-    const parts = makeNativeMesh({ gender: gender, stage: stage, scale: 0.92 + Math.random() * 0.12 });
+    const seed = Math.random();
+    const parts = makeNativeMesh({ gender: gender, stage: stage, persona: persona.id, seed: seed, scale: 0.92 + Math.random() * 0.12 });
     const id = 'n' + nativeSeq++;
     const n = {
       id: id,
@@ -380,6 +558,10 @@
       legs: parts.legs,
       cloth: parts.cloth,
       wrap: parts.wrap,
+      sash: parts.sash,
+      prop: parts.prop,
+      head: parts.head,
+      seed: seed,
       sc: parts.sc,
       state: stage === 'adult' ? (k.nativesStartNaked && !opts.clothed ? 'naked' : 'gatherer') : 'child',
       xp: opts.xp || 0,
@@ -649,12 +831,15 @@
 
   function refreshMesh(n) {
     if (n.g && n.g.parent) n.g.parent.remove(n.g);
-    const parts = makeNativeMesh({ gender: n.gender, stage: n.stage });
+    const parts = makeNativeMesh({ gender: n.gender, stage: n.stage, persona: n.persona, seed: n.seed || Math.random() });
     n.g = parts.g;
     n.arms = parts.arms;
     n.legs = parts.legs;
     n.cloth = parts.cloth;
     n.wrap = parts.wrap;
+    n.sash = parts.sash;
+    n.prop = parts.prop;
+    n.head = parts.head;
     n.sc = parts.sc;
     if (group) group.add(n.g);
     n.g.position.set(n.homeX, Hgt(n.homeX, n.homeZ), n.homeZ);
@@ -1001,6 +1186,20 @@
     return { ok: false, reason: 'mode' };
   }
 
+  function animNativeGait(n, dt, spdMul) {
+    const spd = (spdMul || 1) * (n.spd || 0.6);
+    n.phase = (n.phase || 0) + dt * spd * 3.4;
+    const swing = Math.sin(n.phase) * (0.42 + (n.stats && n.stats.stamina ? n.stats.stamina * 0.02 : 0));
+    const bob = Math.abs(Math.sin(n.phase)) * 0.04 * (n.sc || 1);
+    if (n.legs && n.legs[0]) n.legs[0].rotation.x = swing;
+    if (n.legs && n.legs[1]) n.legs[1].rotation.x = -swing;
+    if (n.arms && n.arms[0]) n.arms[0].rotation.x = -swing * (n.persona === 'warrior' ? 0.35 : 0.75);
+    if (n.arms && n.arms[1]) n.arms[1].rotation.x = swing * (n.persona === 'warrior' ? 0.35 : 0.75);
+    if (n.head) n.head.rotation.y = Math.sin(n.phase * 0.5) * 0.12;
+    if (n.g) n.g.position.y = Hgt(n.g.position.x, n.g.position.z) + bob;
+    if (n.prop && n.prop.visible && n.persona === 'builder') n.prop.rotation.z = 0.4 + Math.sin(n.phase) * 0.15;
+  }
+
   function updNatives(dt) {
     const now = performance.now();
     const k = keeperEnsure();
@@ -1028,11 +1227,8 @@
           n.g.position.z += (dz / dist) * step;
           n.g.position.y = Hgt(n.g.position.x, n.g.position.z);
           n.g.rotation.y = Math.atan2(dx, dz);
+          animNativeGait(n, dt, 1.3);
         }
-        n.phase += dt * 4;
-        const swing = Math.sin(n.phase) * 0.5;
-        if (n.legs[0]) n.legs[0].rotation.x = swing;
-        if (n.legs[1]) n.legs[1].rotation.x = -swing;
         return;
       }
 
@@ -1082,10 +1278,7 @@
         const z = Math.sin(n.ang) * r;
         n.g.position.set(x, Hgt(x, z), z);
         n.g.rotation.y = n.ang + Math.PI / 2;
-        n.phase += dt * 4;
-        const swing = Math.sin(n.phase) * 0.5;
-        if (n.legs[0]) n.legs[0].rotation.x = swing;
-        if (n.legs[1]) n.legs[1].rotation.x = -swing;
+        animNativeGait(n, dt, 1.2);
         n._acc = (n._acc || 0) + dt;
         if (n._acc > 2.2) {
           n._acc = 0;
@@ -1123,12 +1316,7 @@
       const z = n.homeZ + Math.sin(n.ang) * n.rad;
       n.g.position.set(x, Hgt(x, z), z);
       n.g.rotation.y = n.ang + Math.PI / 2;
-      n.phase += dt * spd * 3;
-      const swing = Math.sin(n.phase) * 0.45;
-      if (n.legs[0]) n.legs[0].rotation.x = swing;
-      if (n.legs[1]) n.legs[1].rotation.x = -swing;
-      if (n.arms[0]) n.arms[0].rotation.x = -swing * 0.6;
-      if (n.arms[1]) n.arms[1].rotation.x = swing * 0.6;
+      animNativeGait(n, dt, spd);
 
       n._g = (n._g || 0) + dt * (0.7 + n.stats.gather * 0.08);
       if (n._g > 4 && n.state !== 'hostile' && v) {
@@ -1145,6 +1333,124 @@
         n.xp += 1;
         progressNative(n, null);
       }
+    });
+  }
+
+
+  function spawnFishSchools() {
+    fishSchools = [];
+    function school(cx, cz, count, color) {
+      const members = [];
+      for (let i = 0; i < count; i++) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 8, 6),
+          new THREE.MeshLambertMaterial({ color: color, emissive: color, emissiveIntensity: 0.12 })
+        );
+        body.scale.set(1.8, 0.7, 0.9);
+        g.add(body);
+        const tail = new THREE.Mesh(
+          new THREE.ConeGeometry(0.1, 0.2, 4),
+          new THREE.MeshLambertMaterial({ color: color })
+        );
+        tail.rotation.z = Math.PI / 2;
+        tail.position.x = -0.28;
+        g.add(tail);
+        const fin = new THREE.Mesh(
+          new THREE.ConeGeometry(0.06, 0.12, 4),
+          new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })
+        );
+        fin.position.y = 0.1;
+        g.add(fin);
+        nr(g);
+        group.add(g);
+        members.push({
+          g: g,
+          phase: Math.random() * 6,
+          orbit: 8 + Math.random() * 22,
+          ang: Math.random() * 6,
+          spd: 0.55 + Math.random() * 0.55,
+          depth: 0.35 + Math.random() * 0.45,
+        });
+      }
+      fishSchools.push({ cx: cx, cz: cz, members: members });
+    }
+    school(0, 90, save && save.gfx === 'low' ? 6 : 12, 0x5aa8c8);
+    school(12, 70, save && save.gfx === 'low' ? 4 : 8, 0x3a8aaa);
+    school(300, 300, save && save.gfx === 'low' ? 5 : 10, 0x4a9a78);
+  }
+
+  function spawnCritters() {
+    critters = [];
+    const kinds = [
+      { name: 'rabbit', color: 0xcfc0a8, scale: 0.55 },
+      { name: 'fox', color: 0xc46a2a, scale: 0.7 },
+      { name: 'squirrel', color: 0x8a5a32, scale: 0.4 },
+    ];
+    const n = save && save.gfx === 'low' ? 4 : 9;
+    for (let i = 0; i < n; i++) {
+      const kind = kinds[i % kinds.length];
+      const g = new THREE.Group();
+      const fur = new THREE.MeshLambertMaterial({ color: kind.color });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), fur);
+      body.scale.set(1.3, 0.9, 1);
+      body.position.y = 0.28;
+      g.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), fur);
+      head.position.set(0.22, 0.38, 0);
+      g.add(head);
+      for (const s of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 5), fur);
+        ear.position.set(0.18, 0.52, s * 0.07);
+        ear.userData.nvEar = true;
+        g.add(ear);
+      }
+      const tail = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), fur);
+      tail.position.set(-0.28, 0.32, 0);
+      tail.scale.set(0.8, 0.8, 1.4);
+      tail.userData.nvTail = true;
+      g.add(tail);
+      nr(g);
+      const ang = Math.random() * 6;
+      const rad = 40 + Math.random() * 160;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * rad;
+      g.position.set(x, Hgt(x, z), z);
+      g.scale.setScalar(kind.scale);
+      group.add(g);
+      critters.push({ g: g, kind: kind.name, ang: ang, rad: rad, spd: 0.25 + Math.random() * 0.35, phase: Math.random() * 6, homeX: x, homeZ: z });
+    }
+  }
+
+  function updFishAndCritters(dt) {
+    const t = performance.now() * 0.001;
+    fishSchools.forEach(function (sch) {
+      sch.members.forEach(function (f) {
+        f.ang += dt * f.spd * 0.35;
+        f.phase += dt * 6;
+        const x = sch.cx + Math.cos(f.ang) * f.orbit + Math.sin(f.phase) * 0.4;
+        const z = sch.cz + Math.sin(f.ang) * f.orbit * 0.75 + Math.cos(f.phase * 0.7) * 0.3;
+        const y = Hgt(x, z) + f.depth + Math.sin(f.phase) * 0.08;
+        f.g.position.set(x, y, z);
+        f.g.rotation.y = f.ang + Math.PI / 2;
+        f.g.rotation.z = Math.sin(f.phase) * 0.25;
+        f.g.scale.y = 0.85 + Math.sin(f.phase * 2) * 0.08;
+      });
+    });
+    critters.forEach(function (c) {
+      c.ang += dt * c.spd * 0.15;
+      c.phase += dt * (c.kind === 'squirrel' ? 7 : 5);
+      const hopR = c.kind === 'rabbit' ? 6 : c.kind === 'fox' ? 12 : 8;
+      const x = c.homeX + Math.cos(c.ang) * hopR;
+      const z = c.homeZ + Math.sin(c.ang) * hopR;
+      c.g.position.set(x, Hgt(x, z), z);
+      c.g.rotation.y = c.ang + Math.PI / 2;
+      const hop = Math.max(0, Math.sin(c.phase)) * (c.kind === 'rabbit' ? 0.18 : 0.08);
+      c.g.position.y += hop;
+      c.g.traverse(function (o) {
+        if (o.userData.nvEar) o.rotation.z = Math.sin(c.phase * 1.3) * 0.2;
+        if (o.userData.nvTail) o.rotation.y = Math.sin(c.phase * 2) * 0.5;
+      });
     });
   }
 
@@ -1174,6 +1480,10 @@
       group.add(makeAquaNode(i % 2 ? 'clay' : 'reed', 280 + Math.random() * 40, 280 + Math.random() * 40));
     }
 
+    // swimming fish schools (lake + marsh)
+    spawnFishSchools();
+    spawnCritters();
+
     if (keeper.nativesEnabled) {
       spawnNatives(keeper);
       scheduleMigrant(true);
@@ -1181,7 +1491,7 @@
     scheduleNextEvent(true);
     world.add(group);
     try {
-      window.__moontrailLiving = { water: waterMeshes.length, aqua: aquaNodes.length, natives: natives.length, villages: villages.length };
+      window.__moontrailLiving = { water: waterMeshes.length, aqua: aquaNodes.length, natives: natives.length, villages: villages.length, fish: fishSchools.reduce(function(s,x){return s+x.members.length;},0), critters: critters.length };
     } catch (e) {}
   }
 
@@ -1230,6 +1540,7 @@
         scheduleMigrant(false);
       }
     }
+    updFishAndCritters(dt);
     if (k.nativesEnabled) updNatives(dt);
     villages.forEach(function (v) {
       if (!v.visual) return;
