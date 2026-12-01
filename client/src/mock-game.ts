@@ -34,7 +34,8 @@ export type GameCommand =
   | { type: 'setFamily'; on: boolean }
   | { type: 'newGame'; mapId: MapId; character: CharId }
   | { type: 'exportSave' }
-  | { type: 'toggleWard' };
+  | { type: 'toggleWard' }
+  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' };
 
 export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
 export type Quality = 'low' | 'medium' | 'high';
@@ -84,7 +85,10 @@ export interface HorseState {
 
 export interface NpcState {
   id: string;
-  role: 'trader' | 'rancher' | 'child';
+  role: 'trader' | 'rancher' | 'child' | 'hunter' | 'elder' | 'migrant';
+  mood: 'trade' | 'raid' | 'hire' | 'care' | 'idle';
+  gender: 'f' | 'm';
+  palette: number;
   x: number;
   y: number;
   z: number;
@@ -151,6 +155,7 @@ export interface GameState {
   album: string[];
   saveCode: string;
   captureScore: number;
+  nearNativeId: string | null;
 }
 
 export interface Game {
@@ -238,26 +243,91 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   lake.y = heightAt(lake.x, lake.z) + 0.2;
   const waterLevel = heightAt(lake.x + 70, lake.z) - 1.5;
 
-  const kindsMoon = ['deer', 'boar', 'wolf', 'elk', 'fox', 'rabbit', 'bird', 'fish'];
-  const kindsFla = ['anolis', 'iguana', 'gecko', 'alligator', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock', 'manatee'];
+  const kindsMoon = ['deer', 'boar', 'wolf', 'elk', 'fox', 'rabbit', 'bird', 'fish', 'deer', 'fox', 'bird', 'rabbit'];
+  const kindsFla = [
+    'anolis',
+    'iguana',
+    'gecko',
+    'alligator',
+    'ibis',
+    'heron',
+    'pelican',
+    'flamingo',
+    'peacock',
+    'manatee',
+    'bird',
+    'fish',
+  ];
 
   function spawnFauna(mid: MapId): AnimalState[] {
     const kinds = mid === 'florida' ? kindsFla : kindsMoon;
     const out: AnimalState[] = [];
-    for (let i = 0; i < 18; i++) {
-      const ang = (i / 18) * Math.PI * 2;
-      const r = 40 + (i % 5) * 25;
-      const x = Math.cos(ang) * r + (i % 3) * 8;
-      const z = Math.sin(ang) * r - 20;
+    // Dense ring near camp so fields never feel empty
+    const count = 28;
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2;
+      const r = 12 + (i % 7) * 9 + (i % 3) * 3;
+      const x = Math.cos(ang) * r + ((i * 17) % 11) - 5;
+      const z = Math.sin(ang) * r + ((i * 13) % 9) - 4;
+      const kind = kinds[i % kinds.length];
+      let y = heightAt(x, z);
+      if (kind === 'fish' || kind === 'manatee') {
+        const lx = lake.x + Math.cos(ang) * (30 + (i % 5) * 8);
+        const lz = lake.z + Math.sin(ang) * (30 + (i % 5) * 8);
+        out.push({
+          id: `a${i}`,
+          kind,
+          x: lx,
+          y: heightAt(lx, lz) - 0.5,
+          z: lz,
+          yaw: ang,
+          anim: 'swim',
+          fear: 0,
+        });
+        continue;
+      }
+      if (kind === 'bird' || kind === 'ibis' || kind === 'heron' || kind === 'pelican' || kind === 'flamingo' || kind === 'peacock') {
+        y += 3;
+      }
+      out.push({ id: `a${i}`, kind, x, y, z, yaw: ang, anim: 'walk', fear: 0 });
+    }
+    // Extra flock over meadow
+    for (let i = 0; i < 10; i++) {
+      const x = -30 + i * 7;
+      const z = -25 - (i % 4) * 6;
       out.push({
-        id: `a${i}`,
-        kind: kinds[i % kinds.length],
+        id: `b${i}`,
+        kind: mid === 'florida' ? 'ibis' : 'bird',
+        x,
+        y: heightAt(x, z) + 5,
+        z,
+        yaw: i * 0.4,
+        anim: 'fly',
+        fear: 0,
+      });
+    }
+    return out;
+  }
+
+  function spawnNatives(): NpcState[] {
+    const roles: NpcState['role'][] = ['trader', 'rancher', 'hunter', 'elder', 'child', 'migrant', 'hunter', 'trader'];
+    const moods: NpcState['mood'][] = ['trade', 'hire', 'idle', 'care', 'care', 'trade', 'raid', 'hire'];
+    const out: NpcState[] = [];
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const r = 8 + (i % 3) * 5;
+      const x = Math.cos(ang) * r - 2;
+      const z = Math.sin(ang) * r + 4;
+      out.push({
+        id: `n${i}`,
+        role: roles[i],
+        mood: moods[i],
+        gender: i % 2 === 0 ? 'f' : 'm',
+        palette: i % 4,
         x,
         y: heightAt(x, z),
         z,
-        yaw: ang,
-        anim: 'idle',
-        fear: 0,
+        yaw: ang + Math.PI,
       });
     }
     return out;
@@ -316,12 +386,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         mounted: false,
         tamed: true,
       },
+      {
+        id: 'h2',
+        x: -14,
+        y: heightAt(-14, 16),
+        z: 16,
+        yaw: -0.7,
+        mounted: false,
+        tamed: false,
+      },
     ],
-    npcs: [
-      { id: 'n1', role: 'trader', x: -8, y: heightAt(-8, 6), z: 6, yaw: 1 },
-      { id: 'n2', role: 'rancher', x: 18, y: heightAt(18, 10), z: 10, yaw: -0.4 },
-      { id: 'n3', role: 'child', x: -3, y: heightAt(-3, 10), z: 10, yaw: 0.2 },
-    ],
+    npcs: spawnNatives(),
     builds: [],
     build: {
       selected: null,
@@ -338,6 +413,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     album: [],
     saveCode: '',
     captureScore: 0,
+    nearNativeId: null,
   };
 
   let moveX = 0;
@@ -557,6 +633,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.player.id = cmd.character;
           state.panel = null;
           state.animals = spawnFauna(mapId);
+          state.npcs = spawnNatives();
           state.journal = ['journal.start'];
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;
@@ -576,6 +653,29 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.ward.on = false;
           }
           break;
+        case 'nativeAct': {
+          const n = state.npcs.find((x) => x.id === state.nearNativeId);
+          if (!n) break;
+          if (cmd.act === 'trade') {
+            addItem(state.inventory, 'fiber', 2);
+            addItem(state.inventory, 'hide', 1);
+            takeItem(state.inventory, 'wood', 1);
+            n.mood = 'trade';
+            pending.push({ type: 'toast', key: 'toast.native_trade' });
+          } else if (cmd.act === 'hire') {
+            takeItem(state.inventory, 'scrap', 1);
+            n.mood = 'hire';
+            pending.push({ type: 'toast', key: 'toast.native_hire' });
+          } else if (cmd.act === 'gift') {
+            takeItem(state.inventory, 'meat', 1);
+            n.mood = 'care';
+            pending.push({ type: 'toast', key: 'toast.native_gift' });
+          } else {
+            n.mood = 'care';
+            pending.push({ type: 'toast', key: 'toast.native_care' });
+          }
+          break;
+        }
       }
     },
     tick(dt) {
@@ -658,15 +758,34 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       // fauna wander
       for (const a of state.animals) {
-        a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt;
-        const spd = 0.6 + a.fear;
+        a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt * 1.5;
+        const bird = ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind);
+        const water = a.kind === 'fish' || a.kind === 'manatee';
+        const spd = (bird ? 2.2 : water ? 1.1 : 0.7) + a.fear;
         a.x += Math.sin(a.yaw) * spd * dt;
         a.z += Math.cos(a.yaw) * spd * dt;
-        a.y = heightAt(a.x, a.z);
+        if (water) {
+          const dx = a.x - lake.x;
+          const dz = a.z - lake.z;
+          if (Math.hypot(dx, dz) > 88) a.yaw += Math.PI * 0.5;
+          a.y = heightAt(lake.x + 40, lake.z) - 0.6;
+        } else {
+          a.y = heightAt(a.x, a.z);
+        }
         const d = Math.hypot(a.x - p.position.x, a.z - p.position.z);
-        a.fear = d < 14 ? 2.5 : Math.max(0, a.fear - dt);
-        a.anim = a.fear > 0.2 ? 'run' : 'walk';
+        a.fear = !bird && !water && d < 14 ? 2.5 : Math.max(0, a.fear - dt);
+        a.anim = bird ? 'fly' : water ? 'swim' : a.fear > 0.2 ? 'run' : 'walk';
       }
+
+      // natives idle drift + proximity
+      let near: string | null = null;
+      for (const n of state.npcs) {
+        n.yaw += Math.sin(state.timeOfDay * 8 + n.palette) * dt * 0.2;
+        n.y = heightAt(n.x, n.z);
+        const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
+        if (d < 4.5) near = n.id;
+      }
+      state.nearNativeId = near;
 
       const horiz = Math.hypot(p.velocity.x, p.velocity.z);
       if (p.mounted) p.anim = horiz > 0.4 ? 'ride_horse' : 'ride_horse';

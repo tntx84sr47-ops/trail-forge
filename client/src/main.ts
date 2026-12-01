@@ -199,7 +199,15 @@ function frame(now: number) {
   character.update(dt);
   character.setVisibleBody(game.state.cameraMode !== 'first');
 
-  fauna.sync(game.state.animals, game.state.horses, game.state.npcs);
+  // Keep character mesh in sync if menu swapped hero
+  if (character.id !== p.id) {
+    scene.remove(character.root);
+    character = createCharacter(p.id);
+    character.setSlots(p.slots);
+    scene.add(character.root);
+  }
+
+  fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
   builds.setGhost(
     game.state.build.selected,
     game.state.build.ghostX,
@@ -242,7 +250,5 @@ function frame(now: number) {
 
 hud.setMode(game.state.cameraMode);
 hud.setCharacter(game.state.player.id);
+(window as unknown as { __TF: { game: typeof game } }).__TF = { game };
 requestAnimationFrame(frame);
-
-// silence unused
-void game;
