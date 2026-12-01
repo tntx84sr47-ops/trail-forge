@@ -17,6 +17,24 @@ npm run dev
 
 Open the local URL Vite prints (port **3847**).
 
+
+## Trailstead & Trail Science
+
+On **Moontrail**, open **Усадьба / Homestead** from the menu:
+
+1. Claim a plot, gather (`G` in-world or the Gather button), craft tent / cabin.
+2. **Наука / Science** tab — ranger workbench I–III, four tech branches (Capture / Camp / Pets / Field), currencies: shards · pages · tomes.
+3. **Чертежи / Blueprints** — research capture samples at the research table for scrap.
+4. **Открытия / Discoveries** — field journal stamps that gate some tech nodes.
+
+Wipe resets the homestead and science season.
+
+## Tests
+
+```bash
+npm test
+```
+
 ## Controls
 
 **Desktop**

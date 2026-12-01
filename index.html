@@ -102,6 +102,58 @@ h1,h2{overflow-wrap:anywhere}
 #hsToast{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:8;background:rgba(8,14,12,.88);border:1px solid rgba(232,197,106,.45);color:#f3efe4;padding:10px 16px;border-radius:10px;font:600 14px Rubik,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .3s}
 #hsToast.show{opacity:1}
 
+/* === Trail Science UX === */
+#homestead .hs-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+#homestead .hs-tab{appearance:none;border:1px solid rgba(232,197,106,.28);background:rgba(0,0,0,.28);color:#dce5cb;padding:8px 14px;border-radius:10px;font:700 13px Rubik,system-ui,sans-serif;cursor:pointer;letter-spacing:.02em}
+#homestead .hs-tab.on{background:linear-gradient(180deg,#e8c56a,#c98a3a);color:#1a1208;border-color:transparent}
+#homestead .hs-pane[hidden]{display:none}
+#homestead .sci-cur{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+#homestead .sci-chip{border:1px solid rgba(232,197,106,.35);border-radius:12px;padding:10px 12px;background:linear-gradient(160deg,rgba(40,28,12,.75),rgba(10,18,14,.9));display:flex;flex-direction:column;gap:2px}
+#homestead .sci-chip b{font:700 20px Oswald,Impact,sans-serif;color:#f3e6c0}
+#homestead .sci-chip span{font:600 11px Rubik,system-ui,sans-serif;color:#9fb08e;text-transform:uppercase;letter-spacing:.06em}
+#homestead .sci-wb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:12px;border-radius:12px;border:1px solid rgba(220,229,203,.2);background:rgba(0,0,0,.22)}
+#homestead .sci-wb .wb-pips{display:flex;gap:6px}
+#homestead .sci-wb .wb-pip{width:28px;height:28px;border-radius:8px;border:1px solid rgba(232,197,106,.4);display:grid;place-items:center;font:700 12px Oswald,sans-serif;color:#8a7a55;background:rgba(0,0,0,.35)}
+#homestead .sci-wb .wb-pip.on{background:linear-gradient(180deg,#e8c56a,#b8782a);color:#1a1208;border-color:transparent;box-shadow:0 0 12px rgba(232,197,106,.35)}
+#homestead .sci-branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){#homestead .sci-branches{grid-template-columns:1fr 1fr}#homestead .sci-cur{grid-template-columns:1fr}}
+@media(max-width:520px){#homestead .sci-branches{grid-template-columns:1fr}}
+#homestead .sci-branch{border-radius:14px;border:1px solid rgba(220,229,203,.18);background:rgba(0,0,0,.28);padding:10px;min-height:120px}
+#homestead .sci-branch h4{margin:0 0 10px;font:700 14px Oswald,Impact,sans-serif;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+#homestead .sci-branch h4 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#homestead .sci-node{position:relative;margin:0 0 8px;padding:10px 10px 10px 12px;border-radius:10px;border:1px solid rgba(220,229,203,.16);background:rgba(12,18,14,.75);cursor:default;transition:border-color .2s,transform .15s}
+#homestead .sci-node:hover{transform:translateY(-1px)}
+#homestead .sci-node.learned{border-color:rgba(80,180,100,.55);background:linear-gradient(135deg,rgba(30,60,40,.55),rgba(12,18,14,.8))}
+#homestead .sci-node.available{border-color:rgba(232,197,106,.65);box-shadow:0 0 0 1px rgba(232,197,106,.25),0 0 18px rgba(232,197,106,.18);cursor:pointer;animation:sciPulse 2.4s ease-in-out infinite}
+#homestead .sci-node.locked{opacity:.55}
+@keyframes sciPulse{0%,100%{box-shadow:0 0 0 1px rgba(232,197,106,.25),0 0 10px rgba(232,197,106,.1)}50%{box-shadow:0 0 0 1px rgba(232,197,106,.45),0 0 22px rgba(232,197,106,.28)}}
+#homestead .sci-chip{animation:sciFade .5s ease both}
+#homestead .sci-chip:nth-child(2){animation-delay:.06s}
+#homestead .sci-chip:nth-child(3){animation-delay:.12s}
+@keyframes sciFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#homestead .sci-node::before{content:'';position:absolute;left:50%;top:-9px;width:2px;height:8px;background:rgba(232,197,106,.25);transform:translateX(-50%)}
+#homestead .sci-branch .sci-node:first-of-type::before{display:none}
+#homestead .sci-branch{background:linear-gradient(180deg,rgba(20,28,22,.9),rgba(0,0,0,.35));box-shadow:inset 0 1px 0 rgba(232,197,106,.08)}
+#homestead .sci-node .n-title{font:700 13px Rubik,system-ui,sans-serif;color:#f0ebe0;margin:0 0 4px}
+#homestead .sci-node .n-meta{font:500 11px Rubik,system-ui,sans-serif;color:#9fb08e}
+#homestead .sci-node .n-cost{margin-top:6px;font:600 11px Rubik,system-ui,sans-serif;color:#e8c56a}
+#homestead .sci-node .n-rare{position:absolute;top:8px;right:8px;font:700 9px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08)}
+#homestead .sci-node .n-rare.common{color:#c8d0c0}
+#homestead .sci-node .n-rare.uncommon{color:#7ab06a}
+#homestead .sci-node .n-rare.rare{color:#6aa0e8}
+#homestead .sci-node .n-rare.very_rare{color:#c9a6ff}
+#homestead .sci-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#homestead .disc-list{display:flex;flex-direction:column;gap:8px}
+#homestead .disc{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px;border-radius:12px;border:1px solid rgba(220,229,203,.18);background:rgba(0,0,0,.25)}
+#homestead .disc.done{border-color:rgba(232,197,106,.45);background:linear-gradient(135deg,rgba(40,28,12,.5),rgba(12,22,18,.7))}
+#homestead .disc .stamp{width:42px;height:42px;border-radius:50%;border:2px dashed rgba(232,197,106,.5);display:grid;place-items:center;font:700 16px Oswald,sans-serif;color:#e8c56a}
+#homestead .disc.done .stamp{background:rgba(232,197,106,.2);border-style:solid}
+#homestead .disc h4{margin:0 0 4px;font:700 15px Oswald,Impact,sans-serif;color:#f3e6c0}
+#homestead .disc p{margin:0;font:500 13px Rubik,system-ui,sans-serif;color:#c8d0c0}
+#homestead .bp-list .craft{border-left:3px solid #c9a6ff}
+#homestead .sci-intro{font:500 13px Rubik,system-ui,sans-serif;color:#c8d0c0;margin:0 0 12px;line-height:1.45}
+
+
 /* === Moontrail map UX === */
 .mapr.featured{position:relative;border:1px solid rgba(232,197,106,.45);border-radius:14px;padding:14px;margin:12px 0;background:
   linear-gradient(135deg,rgba(20,36,28,.92),rgba(12,22,30,.88)),
@@ -870,19 +922,43 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
   <div class="panel">
     <h2 id="hsTitle">Усадьба</h2>
     <div class="hs-banner" id="hsBanner"></div>
-    <div class="hs-grid">
-      <div id="hsClaimBlock"></div>
-      <div id="hsSkills" class="hs-stats"></div>
-      <h3 id="hsInvTitle">Ресурсы</h3>
-      <div id="hsInv" class="hs-inv"></div>
-      <h3 id="hsCraftTitle">Крафт</h3>
-      <div id="hsCraft" class="craft-list"></div>
-      <div class="nrow" style="gap:8px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn" id="hsGather" type="button">Собрать у участка</button>
-        <button class="btn" id="hsStashIn" type="button">В склад</button>
-        <button class="btn" id="hsStashOut" type="button">Со склада</button>
-        <button class="btn" id="hsWipe" type="button">С нуля</button>
+    <div class="hs-tabs" id="hsTabs" role="tablist">
+      <button type="button" class="hs-tab on" data-hs-tab="camp">Усадьба</button>
+      <button type="button" class="hs-tab" data-hs-tab="science">Наука</button>
+      <button type="button" class="hs-tab" data-hs-tab="blueprints">Чертежи</button>
+      <button type="button" class="hs-tab" data-hs-tab="discoveries">Открытия</button>
+    </div>
+    <div class="hs-pane" id="hsPaneCamp">
+      <div class="hs-grid">
+        <div id="hsClaimBlock"></div>
+        <div id="hsSkills" class="hs-stats"></div>
+        <h3 id="hsInvTitle">Ресурсы</h3>
+        <div id="hsInv" class="hs-inv"></div>
+        <h3 id="hsCraftTitle">Крафт</h3>
+        <div id="hsCraft" class="craft-list"></div>
+        <div class="nrow" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn" id="hsGather" type="button">Собрать у участка</button>
+          <button class="btn" id="hsStashIn" type="button">В склад</button>
+          <button class="btn" id="hsStashOut" type="button">Со склада</button>
+          <button class="btn" id="hsWipe" type="button">С нуля</button>
+        </div>
       </div>
+    </div>
+    <div class="hs-pane" id="hsPaneScience" hidden>
+      <p class="sci-intro" id="sciIntro"></p>
+      <div class="sci-cur" id="sciCur"></div>
+      <div class="sci-wb" id="sciWb"></div>
+      <div class="sci-actions" id="sciActions"></div>
+      <div class="sci-branches" id="sciTree"></div>
+    </div>
+    <div class="hs-pane" id="hsPaneBlueprints" hidden>
+      <p class="sci-intro" id="bpIntro"></p>
+      <div id="bpSamples" class="craft-list bp-list"></div>
+      <div id="bpItems" class="craft-list bp-list"></div>
+    </div>
+    <div class="hs-pane" id="hsPaneDiscoveries" hidden>
+      <p class="sci-intro" id="discIntro"></p>
+      <div class="disc-list" id="discList"></div>
     </div>
     <button class="btn back" data-go="menu" data-i18n="back">Назад</button>
   </div>
@@ -2368,6 +2444,42 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
       }
     }
 
+    // Ranger workbench + research table (Trail Science)
+    const sci = h.science || {};
+    const wbTier = sci.workbench | 0;
+    if (wbTier >= 1) {
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.85, 0.9), wood);
+      bench.position.set(-2.4, 0.45, 1.4);
+      g.add(bench);
+      const top = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, 0.08, 1.0),
+        new THREE.MeshLambertMaterial({ color: wbTier >= 3 ? 0xc9a050 : wbTier >= 2 ? 0x8a9aaa : 0x5a6a58 })
+      );
+      top.position.set(-2.4, 0.92, 1.4);
+      g.add(top);
+      if (wbTier >= 2) {
+        const lamp = new THREE.Mesh(
+          new THREE.SphereGeometry(0.12, 8, 8),
+          new THREE.MeshLambertMaterial({ color: 0xffd080, emissive: 0xaa6622 })
+        );
+        lamp.position.set(-1.7, 1.15, 1.4);
+        lamp.userData.hsFlame = true;
+        g.add(lamp);
+      }
+    }
+    if (sci.researchUnlocked || (sci.learned && sci.learned.indexOf('research_table') >= 0)) {
+      const table = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.7, 8), stone);
+      table.position.set(0.4, 0.4, 2.4);
+      g.add(table);
+      const scroll = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.04, 0.35),
+        new THREE.MeshLambertMaterial({ color: 0xe8d6a0, emissive: 0x332210 })
+      );
+      scroll.position.set(0.4, 0.78, 2.4);
+      scroll.rotation.y = 0.3;
+      g.add(scroll);
+    }
+
     // flag
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 3.2, 6), wood);
     pole.position.set(3.2, 1.6, 0.2);
@@ -2508,6 +2620,351 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- end Trailstead ---- */
+/* ---- Trail Science ---- */
+/**
+ * Trail Science — blueprints, workbench tech trees, research, discoveries.
+ * Depends on Trailstead / save.homestead
+ */
+(function (root) {
+  const TREE = [
+    { id: 'primitive_dart', branch: 'capture', tier: 1, requires: [], cost: { trace_shard: 1 }, recipe: 'primitive_dart', rarity: 'common', ru: 'Примитивный дротик', en: 'Primitive dart' },
+    { id: 'tracker_tag', branch: 'capture', tier: 1, requires: ['primitive_dart'], cost: { trace_shard: 1 }, recipe: 'tracker_tag', rarity: 'common', ru: 'Метка-трекер', en: 'Tracker tag' },
+    { id: 'tranq_1', branch: 'capture', tier: 1, requires: ['tracker_tag'], cost: { trace_shard: 1 }, recipe: 'tranq_1', rarity: 'uncommon', ru: 'Транквилизатор I', en: 'Tranq I' },
+    { id: 'bait_bag', branch: 'capture', tier: 1, requires: ['primitive_dart'], cost: { trace_shard: 1 }, recipe: 'bait_bag', rarity: 'common', ru: 'Мешок приманки', en: 'Bait bag' },
+    { id: 'tranq_2', branch: 'capture', tier: 2, requires: ['tranq_1'], cost: { trace_page: 1 }, recipe: 'tranq_2', rarity: 'rare', ru: 'Транквилизатор II', en: 'Tranq II' },
+    { id: 'boar_net', branch: 'capture', tier: 2, requires: ['tranq_1'], cost: { trace_page: 1 }, recipe: 'boar_net', rarity: 'rare', ru: 'Сеть на кабана', en: 'Boar net' },
+    { id: 'wolf_pheromone', branch: 'capture', tier: 2, requires: ['bait_bag'], cost: { trace_page: 1 }, recipe: 'wolf_pheromone', rarity: 'rare', ru: 'Феромон волка', en: 'Wolf pheromone', discoveryGate: 'disc_gorge_echo' },
+    { id: 'license_kit', branch: 'capture', tier: 3, requires: ['tranq_2', 'wolf_pheromone'], cost: { trace_tome: 1 }, recipe: 'license_kit', rarity: 'very_rare', ru: 'Лицензионный набор', en: 'License kit' },
+
+    { id: 'crate_node', branch: 'camp', tier: 1, requires: [], cost: { trace_shard: 1 }, recipe: 'crate', rarity: 'common', ru: 'Ящик запаса', en: 'Stash crate', syncBuild: 'crate' },
+    { id: 'fence_node', branch: 'camp', tier: 1, requires: ['crate_node'], cost: { trace_shard: 1 }, recipe: 'fence', rarity: 'common', ru: 'Ограда', en: 'Fence', syncBuild: 'fence' },
+    { id: 'tent_node', branch: 'camp', tier: 1, requires: [], cost: { trace_shard: 1 }, recipe: 'tent', rarity: 'common', ru: 'Палатка', en: 'Tent', syncBuild: 'tent' },
+    { id: 'cabin_node', branch: 'camp', tier: 2, requires: ['tent_node', 'fence_node'], cost: { trace_page: 1 }, recipe: 'cabin', rarity: 'rare', ru: 'Изба', en: 'Cabin', syncBuild: 'cabin' },
+    { id: 'stash_2', branch: 'camp', tier: 2, requires: ['cabin_node'], cost: { trace_page: 1 }, recipe: 'stash_2', rarity: 'uncommon', ru: 'Склад II', en: 'Stash II' },
+    { id: 'lookout', branch: 'camp', tier: 3, requires: ['stash_2'], cost: { trace_tome: 1 }, recipe: 'lookout', rarity: 'rare', ru: 'Смотровая', en: 'Lookout' },
+
+    { id: 'collar', branch: 'pets', tier: 1, requires: [], cost: { trace_shard: 1 }, recipe: 'collar', rarity: 'common', ru: 'Ошейник', en: 'Collar' },
+    { id: 'treat_1', branch: 'pets', tier: 1, requires: ['collar'], cost: { trace_shard: 1 }, recipe: 'treat', rarity: 'common', ru: 'Лакомство I', en: 'Treat I' },
+    { id: 'treat_2', branch: 'pets', tier: 2, requires: ['treat_1'], cost: { trace_page: 1 }, recipe: 'treat_2', rarity: 'uncommon', ru: 'Лакомство II', en: 'Treat II' },
+    { id: 'kennel_node', branch: 'pets', tier: 2, requires: ['treat_2'], cost: { trace_page: 1 }, recipe: 'kennel', rarity: 'rare', ru: 'Вольер', en: 'Kennel', syncBuild: 'kennel' },
+    { id: 'pet_medkit', branch: 'pets', tier: 3, requires: ['kennel_node'], cost: { trace_tome: 1 }, recipe: 'pet_medkit', rarity: 'rare', ru: 'Аптечка пса', en: 'Pet medkit' },
+
+    { id: 'field_journal', branch: 'field', tier: 1, requires: [], cost: { trace_shard: 1 }, recipe: 'field_journal', rarity: 'common', ru: 'Журнал следопыта', en: 'Field journal' },
+    { id: 'zone_map', branch: 'field', tier: 1, requires: ['field_journal'], cost: { trace_shard: 1 }, recipe: 'zone_map', rarity: 'uncommon', ru: 'Карта зон', en: 'Zone map' },
+    { id: 'hide_analysis', branch: 'field', tier: 2, requires: ['field_journal'], cost: { trace_page: 1 }, recipe: 'hide_analysis', rarity: 'uncommon', ru: 'Анализ шкуры', en: 'Hide analysis' },
+    { id: 'research_table', branch: 'field', tier: 2, requires: ['zone_map', 'hide_analysis'], cost: { trace_page: 1 }, recipe: 'research_table', rarity: 'rare', ru: 'Стол исследования', en: 'Research table' },
+    { id: 'bp_press', branch: 'field', tier: 3, requires: ['research_table'], cost: { trace_tome: 1 }, recipe: 'bp_press', rarity: 'very_rare', ru: 'Печать чертежей', en: 'Blueprint press' },
+  ];
+
+  const BRANCHES = [
+    { id: 'capture', ru: 'Отлов', en: 'Capture', color: '#e8a04a' },
+    { id: 'camp', ru: 'Лагерь', en: 'Camp', color: '#7ab06a' },
+    { id: 'pets', ru: 'Питомцы', en: 'Pets', color: '#6aa0e8' },
+    { id: 'field', ru: 'Наука', en: 'Field', color: '#c9a6ff' },
+  ];
+
+  const DISCOVERIES = [
+    { id: 'disc_first_claim', ru: 'Первый участок', en: 'First claim', desc: { ru: 'Заявите усадьбу на Лунном следе', en: 'Claim a plot on Moontrail' }, reward: { trace_shard: 3 } },
+    { id: 'disc_lake_herd', ru: 'Стадо у озера', en: 'Lake herd', desc: { ru: '3 оленя у Зеркального озера', en: '3 deer at Mirror Lake' }, need: 'deerLake' },
+    { id: 'disc_gorge_echo', ru: 'Эхо ущелья', en: 'Gorge echo', desc: { ru: 'Отловите волка в ущелье', en: 'Catch a wolf in the gorge' }, need: 'wolfGorge', unlocksNode: 'wolf_pheromone' },
+    { id: 'disc_marsh_silver', ru: 'Серебряный час', en: 'Silver hour', desc: { ru: 'Лось на марше', en: 'Moose on the marsh' }, need: 'mooseMarsh', reward: { tomeChance: 0.08 } },
+    { id: 'disc_family_bond', ru: 'Семейная связь', en: 'Family bond', desc: { ru: 'Оба профиля сыграли раунд', en: 'Both family profiles played' }, need: 'bothPlay' },
+  ];
+
+  const RESEARCH_SCRAP = { common: 20, uncommon: 40, rare: 100, very_rare: 300 };
+
+  const RESEARCHABLE = [
+    { id: 'sample_tranq_1', recipe: 'tranq_1', rarity: 'uncommon', ru: 'Образец транка I', en: 'Tranq I sample', node: 'tranq_1' },
+    { id: 'sample_boar_net', recipe: 'boar_net', rarity: 'rare', ru: 'Образец сети', en: 'Net sample', node: 'boar_net' },
+    { id: 'sample_treat_2', recipe: 'treat_2', rarity: 'uncommon', ru: 'Редкий корм', en: 'Rare treat', node: 'treat_2' },
+    { id: 'sample_license', recipe: 'license_kit', rarity: 'very_rare', ru: 'Обломок лицензии', en: 'License fragment', node: 'license_kit' },
+  ];
+
+  function ru() {
+    return typeof LANG !== 'undefined' && LANG === 'ru';
+  }
+  function L(a, b) {
+    return ru() ? a : b;
+  }
+
+  function ensure() {
+    if (!window.Trailstead) return null;
+    const h = Trailstead.ensure();
+    if (!h.science || typeof h.science !== 'object') {
+      h.science = blankScience();
+    }
+    const s = h.science;
+    if (!s.learned) s.learned = ['campfire_basic'];
+    if (!s.discoveries) s.discoveries = {};
+    if (!s.currencies) s.currencies = { trace_shard: 0, trace_page: 0, trace_tome: 0 };
+    ['trace_shard', 'trace_page', 'trace_tome'].forEach(function (k) {
+      if (typeof s.currencies[k] !== 'number') s.currencies[k] = 0;
+    });
+    if (!Array.isArray(s.blueprints)) s.blueprints = [];
+    if (!Array.isArray(s.samples)) s.samples = [];
+    if (typeof s.workbench !== 'number') s.workbench = 0;
+    if (typeof s.season !== 'number') s.season = 1;
+    // starter shards so UI is playable
+    return s;
+  }
+
+  function blankScience() {
+    return {
+      season: 1,
+      learned: ['campfire_basic'],
+      discoveries: {},
+      currencies: { trace_shard: 2, trace_page: 0, trace_tome: 0 },
+      blueprints: [],
+      samples: [],
+      workbench: 0,
+      researchUnlocked: false,
+    };
+  }
+
+  function nodeById(id) {
+    return TREE.find(function (n) {
+      return n.id === id;
+    });
+  }
+
+  function isLearned(id) {
+    const s = ensure();
+    return s && s.learned.indexOf(id) >= 0;
+  }
+
+  function hasDiscovery(id) {
+    const s = ensure();
+    return s && s.discoveries[id];
+  }
+
+  function canUnlock(node) {
+    const s = ensure();
+    if (!s || isLearned(node.id)) return { ok: false, reason: 'done' };
+    if ((s.workbench || 0) < node.tier) return { ok: false, reason: 'wb' };
+    for (let i = 0; i < node.requires.length; i++) {
+      if (!isLearned(node.requires[i])) return { ok: false, reason: 'prereq' };
+    }
+    if (node.discoveryGate && !hasDiscovery(node.discoveryGate)) return { ok: false, reason: 'discovery' };
+    const cur = s.currencies;
+    const c = node.cost || {};
+    if (c.trace_shard && cur.trace_shard < c.trace_shard) return { ok: false, reason: 'shard' };
+    if (c.trace_page && cur.trace_page < c.trace_page) return { ok: false, reason: 'page' };
+    if (c.trace_tome && cur.trace_tome < c.trace_tome) return { ok: false, reason: 'tome' };
+    return { ok: true };
+  }
+
+  function unlock(nodeId) {
+    const node = nodeById(nodeId);
+    if (!node) return { ok: false, reason: 'missing' };
+    const check = canUnlock(node);
+    if (!check.ok) return check;
+    const s = ensure();
+    const c = node.cost || {};
+    if (c.trace_shard) s.currencies.trace_shard -= c.trace_shard;
+    if (c.trace_page) s.currencies.trace_page -= c.trace_page;
+    if (c.trace_tome) s.currencies.trace_tome -= c.trace_tome;
+    s.learned.push(node.id);
+    if (node.syncBuild && window.Trailstead) {
+      const h = Trailstead.ensure();
+      if (h.built.indexOf(node.syncBuild) < 0) h.built.push(node.syncBuild);
+      if (node.syncBuild === 'tent') h.tier = Math.max(h.tier, 1);
+      if (node.syncBuild === 'cabin') h.tier = Math.max(h.tier, 2);
+      if (node.syncBuild === 'kennel') h.petBoost = 1.35;
+      try {
+        Trailstead.rebuildCamp();
+      } catch (e) {}
+    }
+    if (node.id === 'research_table') s.researchUnlocked = true;
+    if (typeof persist === 'function') persist();
+    return { ok: true, node: node };
+  }
+
+  function craftWorkbench(tier) {
+    const s = ensure();
+    const h = Trailstead.ensure();
+    if (tier === 1) {
+      if ((h.inv.wood || 0) < 80 || (h.inv.stone || 0) < 40 || (h.inv.scrap || 0) < 50) return { ok: false, reason: 'need' };
+      if ((h.tier || 0) < 1 && h.built.indexOf('tent') < 0) return { ok: false, reason: 'tent' };
+      h.inv.wood -= 80;
+      h.inv.stone -= 40;
+      h.inv.scrap -= 50;
+      s.workbench = Math.max(s.workbench, 1);
+    } else if (tier === 2) {
+      if (s.workbench < 1) return { ok: false, reason: 'wb' };
+      if ((h.inv.scrap || 0) < 500 || (h.inv.hide || 0) < 20 || s.currencies.trace_page < 5) return { ok: false, reason: 'need' };
+      h.inv.scrap -= 500;
+      h.inv.hide -= 20;
+      s.currencies.trace_page -= 5;
+      s.workbench = Math.max(s.workbench, 2);
+    } else if (tier === 3) {
+      if (s.workbench < 2) return { ok: false, reason: 'wb' };
+      if ((h.inv.scrap || 0) < 1250 || (h.inv.resin || 0) < 40 || s.currencies.trace_tome < 5) return { ok: false, reason: 'need' };
+      h.inv.scrap -= 1250;
+      h.inv.resin -= 40;
+      s.currencies.trace_tome -= 5;
+      s.workbench = Math.max(s.workbench, 3);
+    } else return { ok: false };
+    try {
+      if (window.Trailstead && Trailstead.rebuildCamp) Trailstead.rebuildCamp();
+    } catch (e) {}
+    if (typeof persist === 'function') persist();
+    return { ok: true, workbench: s.workbench };
+  }
+
+  function convertShards() {
+    const s = ensure();
+    if (s.currencies.trace_shard < 10) return { ok: false };
+    s.currencies.trace_shard -= 10;
+    s.currencies.trace_page += 1;
+    if (typeof persist === 'function') persist();
+    return { ok: true };
+  }
+
+  function grantDiscovery(id) {
+    const s = ensure();
+    if (!s || s.discoveries[id]) return false;
+    const d = DISCOVERIES.find(function (x) {
+      return x.id === id;
+    });
+    if (!d) return false;
+    s.discoveries[id] = { at: Date.now() };
+    if (d.reward && d.reward.trace_shard) s.currencies.trace_shard += d.reward.trace_shard;
+    if (d.reward && d.reward.tomeChance && Math.random() < d.reward.tomeChance) s.currencies.trace_tome += 1;
+    if (typeof persist === 'function') persist();
+    return true;
+  }
+
+  function onClaimed() {
+    grantDiscovery('disc_first_claim');
+  }
+
+  function onCapture(type, zone) {
+    const s = ensure();
+    if (!s) return;
+    // loot chances
+    if (Math.random() < 0.1) s.currencies.trace_shard += 1;
+    if (type === 'wolf') {
+      if (Math.random() < 0.14) s.currencies.trace_shard += 1;
+      if (Math.random() < 0.04) s.currencies.trace_page += 1;
+      if (zone === 'gorge' || !zone) grantDiscovery('disc_gorge_echo');
+    }
+    if (type === 'moose') {
+      if (Math.random() < 0.08) s.currencies.trace_page += 1;
+      if (Math.random() < 0.03) s.currencies.trace_tome += 1;
+      grantDiscovery('disc_marsh_silver');
+    }
+    if (type === 'deer') {
+      s._deerLake = (s._deerLake || 0) + 1;
+      if (s._deerLake >= 3) grantDiscovery('disc_lake_herd');
+    }
+    // sample drops rare
+    if (Math.random() < 0.06) {
+      const pool = RESEARCHABLE.filter(function (r) {
+        return !isLearned(r.node);
+      });
+      if (pool.length) {
+        const sample = pool[(Math.random() * pool.length) | 0];
+        s.samples.push(sample.id);
+      }
+    }
+    if (typeof persist === 'function') persist();
+  }
+
+  function onGather() {
+    const s = ensure();
+    if (!s) return;
+    if (Math.random() < 0.08) s.currencies.trace_shard += 1;
+    if (typeof persist === 'function') persist();
+  }
+
+  function research(sampleId) {
+    const s = ensure();
+    if (!s.researchUnlocked && s.learned.indexOf('research_table') < 0) return { ok: false, reason: 'table' };
+    const sample = RESEARCHABLE.find(function (r) {
+      return r.id === sampleId;
+    });
+    if (!sample) return { ok: false, reason: 'missing' };
+    const idx = s.samples.indexOf(sampleId);
+    if (idx < 0) return { ok: false, reason: 'nosample' };
+    if (isLearned(sample.node)) return { ok: false, reason: 'done' };
+    const cost = RESEARCH_SCRAP[sample.rarity] || 40;
+    const h = Trailstead.ensure();
+    if ((h.inv.scrap || 0) < cost) return { ok: false, reason: 'scrap' };
+    h.inv.scrap -= cost;
+    s.samples.splice(idx, 1);
+    if (!isLearned(sample.node)) s.learned.push(sample.node);
+    s.blueprints.push('bp_' + sample.node);
+    if (typeof persist === 'function') persist();
+    return { ok: true, sample: sample, cost: cost };
+  }
+
+  function learnBlueprint(bpId) {
+    const s = ensure();
+    const i = s.blueprints.indexOf(bpId);
+    if (i < 0) return { ok: false };
+    const nodeId = bpId.replace(/^bp_/, '');
+    if (!isLearned(nodeId)) s.learned.push(nodeId);
+    s.blueprints.splice(i, 1);
+    if (typeof persist === 'function') persist();
+    return { ok: true, nodeId: nodeId };
+  }
+
+  function hardWipeScience() {
+    const h = Trailstead.ensure();
+    h.science = blankScience();
+    if (typeof persist === 'function') persist();
+  }
+
+  function summary() {
+    const s = ensure();
+    if (!s) return null;
+    return {
+      workbench: s.workbench,
+      currencies: s.currencies,
+      learned: s.learned.slice(),
+      discoveries: Object.keys(s.discoveries),
+      blueprints: s.blueprints.slice(),
+      samples: s.samples.slice(),
+      researchUnlocked: s.researchUnlocked || isLearned('research_table'),
+      season: s.season,
+    };
+  }
+
+  // Hook Trailstead.claim
+  const prevClaim = root.Trailstead && root.Trailstead.claim;
+  if (prevClaim) {
+    root.Trailstead.claim = function (plotId) {
+      const ok = prevClaim(plotId);
+      if (ok) onClaimed();
+      return ok;
+    };
+  }
+
+  root.TrailScience = {
+    TREE: TREE,
+    BRANCHES: BRANCHES,
+    DISCOVERIES: DISCOVERIES,
+    RESEARCHABLE: RESEARCHABLE,
+    RESEARCH_SCRAP: RESEARCH_SCRAP,
+    ensure: ensure,
+    unlock: unlock,
+    canUnlock: canUnlock,
+    craftWorkbench: craftWorkbench,
+    convertShards: convertShards,
+    research: research,
+    learnBlueprint: learnBlueprint,
+    onCapture: onCapture,
+    onGather: onGather,
+    grantDiscovery: grantDiscovery,
+    hardWipeScience: hardWipeScience,
+    summary: summary,
+    isLearned: isLearned,
+    nodeById: nodeById,
+    L: L,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- end Trail Science ---- */
 /* Trailstead wired */
 const MAPS=[
   {id:'dania',name:'Dania Beach',need:0,desc:'1464 W Dixie Highway — real streets and satellite ground around your home.',
@@ -4931,7 +5388,7 @@ function hitAnimal(a,mesh,point,dist){
     if(wasCharging)bon.push([t('b.stop'),120]);
     const tr=makeTrophy(a,dist);addTrophy(tr);if(tr.tier)bon.push([t('b.'+tr.tier),TIER_BONUS[tr.tier]]);
     const sum=bon.reduce((s,b)=>s+b[1],0),pts=base+sum;
-    G.score+=pts;G.bonus+=sum;G.kills++;G.lastKill=G.time;if(zone==='head')G.heads++;G.roundDeer=(G.roundDeer||0)+(a.type==='deer'?1:0);G.roundBoar=(G.roundBoar||0)+(a.type==='boar'?1:0);try{unlockAlbum('animals',a.type,anName(a.type));}catch(e){}try{if(window.Trailstead)Trailstead.onCaptureSuccess(a.type);}catch(e){}if(zone==='head'||zone==='heart')G.beauty++;
+    G.score+=pts;G.bonus+=sum;G.kills++;G.lastKill=G.time;if(zone==='head')G.heads++;G.roundDeer=(G.roundDeer||0)+(a.type==='deer'?1:0);G.roundBoar=(G.roundBoar||0)+(a.type==='boar'?1:0);try{unlockAlbum('animals',a.type,anName(a.type));}catch(e){}try{if(window.Trailstead)Trailstead.onCaptureSuccess(a.type);}catch(e){}try{if(window.TrailScience)TrailScience.onCapture(a.type,(typeof zoneName==='function'?zoneName():'')||'');}catch(e){}if(zone==='head'||zone==='heart')G.beauty++;
     if((zone==='heart'||zone==='lungs')&&Math.random()<.65){a.dying=a.dyingT=1+Math.random()*1.8;a.kickT=zone==='heart'?.42:0;a.state='flee';a.startle=0;a.fleeT=99;a.fleeDir=Math.atan2(-a.z,a.x)+(Math.random()-.5)*.8;a.hp=0;}
     else startDeath(a,zone==='head'||zone==='neck'?'drop':'stumble');
     pop('+'+pts);
@@ -6845,24 +7302,153 @@ $('#bResArs').addEventListener('click',()=>showScreen('arsenal'));
 $('#bHelp').addEventListener('click',()=>showScreen('help'));
 
 
-/* ---------- Trailstead UI (Rust-like family homestead) ---------- */
 function hsToast(msg){
   const el=$('#hsToast');if(!el)return;
-  el.textContent=msg;el.hidden=false;el.classList.add('show');
-  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true;},300);},2200);
+  el.hidden=false;el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('show');},2200);
+}
+/* ---------- Trailstead UI (Rust-like family homestead) ---------- */
+let hsTab='camp';
+function setHsTab(tab){
+  hsTab=tab||'camp';
+  document.querySelectorAll('#hsTabs .hs-tab').forEach(b=>b.classList.toggle('on',b.dataset.hsTab===hsTab));
+  const map={camp:'hsPaneCamp',science:'hsPaneScience',blueprints:'hsPaneBlueprints',discoveries:'hsPaneDiscoveries'};
+  Object.keys(map).forEach(k=>{const el=$('#'+map[k]);if(el)el.hidden=k!==hsTab;});
+  const ru=LANG==='ru';
+  const tabs=$('#hsTabs');
+  if(tabs){
+    const labels=ru?{camp:'Усадьба',science:'Наука',blueprints:'Чертежи',discoveries:'Открытия'}:{camp:'Homestead',science:'Science',blueprints:'Blueprints',discoveries:'Discoveries'};
+    tabs.querySelectorAll('.hs-tab').forEach(b=>{b.textContent=labels[b.dataset.hsTab]||b.dataset.hsTab;});
+  }
+}
+function renderSciencePane(){
+  if(!window.TrailScience)return;
+  const ru=LANG==='ru';
+  TrailScience.ensure();
+  const sum=TrailScience.summary();
+  $('#sciIntro').textContent=ru
+    ?'Следовая наука: осколки открывают узлы дерева у верстака. Альтернатива — стол исследования и образцы с отлова.'
+    :'Trail Science: shards unlock tech-tree nodes at the workbench. Or research field samples at the research table.';
+  const cur=sum.currencies||{};
+  $('#sciCur').innerHTML=
+    '<div class="sci-chip"><b>'+(cur.trace_shard|0)+'</b><span>'+(ru?'Осколки':'Shards')+'</span></div>'+
+    '<div class="sci-chip"><b>'+(cur.trace_page|0)+'</b><span>'+(ru?'Страницы':'Pages')+'</span></div>'+
+    '<div class="sci-chip"><b>'+(cur.trace_tome|0)+'</b><span>'+(ru?'Тома':'Tomes')+'</span></div>';
+  const wb=sum.workbench|0;
+  let pips='';
+  for(let i=1;i<=3;i++)pips+='<div class="wb-pip'+(wb>=i?' on':'')+'">'+i+'</div>';
+  $('#sciWb').innerHTML='<div><b style="font:700 15px Oswald,sans-serif;color:#f3e6c0">'+(ru?'Верстак егеря':'Ranger workbench')+'</b><div style="font:500 12px Rubik,sans-serif;color:#9fb08e">'+(ru?'Тир ':'Tier ')+wb+'/3</div></div><div class="wb-pips">'+pips+'</div>';
+  const acts=$('#sciActions');
+  const next=wb<3?wb+1:0;
+  let ab='';
+  if(next){
+    const costs=next===1?(ru?'80 дер. · 40 кам. · 50 лома · палатка':'80 wood · 40 stone · 50 scrap · tent')
+      :next===2?(ru?'500 лома · 20 шкур · 5 страниц':'500 scrap · 20 hide · 5 pages')
+      :(ru?'1250 лома · 40 смолы · 5 томов':'1250 scrap · 40 resin · 5 tomes');
+    ab+='<button class="btn" id="sciBuildWb" type="button">'+(ru?'Собрать верстак ':'Build workbench ')+next+'</button><span style="font:500 12px Rubik,sans-serif;color:#9fb08e">'+costs+'</span>';
+  }
+  ab+='<button class="btn" id="sciConvert" type="button">'+(ru?'10 осколков → 1 страница':'10 shards → 1 page')+'</button>';
+  acts.innerHTML=ab;
+  const bWb=$('#sciBuildWb');
+  if(bWb)bWb.addEventListener('click',()=>{
+    const r=TrailScience.craftWorkbench(next);
+    if(!r.ok){hsToast(ru?'Не хватает ресурсов или построек':'Need resources / buildings');return;}
+    hsToast(ru?'Верстак '+r.workbench+' готов':'Workbench '+r.workbench+' ready');
+    renderHomestead();
+  });
+  const bCv=$('#sciConvert');
+  if(bCv)bCv.addEventListener('click',()=>{
+    if(!TrailScience.convertShards().ok){hsToast(ru?'Нужно 10 осколков':'Need 10 shards');return;}
+    hsToast(ru?'Страница получена':'Page crafted');renderHomestead();
+  });
+  const tree=$('#sciTree');
+  tree.innerHTML=TrailScience.BRANCHES.map(br=>{
+    const nodes=TrailScience.TREE.filter(n=>n.branch===br.id);
+    const body=nodes.map(n=>{
+      const learned=TrailScience.isLearned(n.id);
+      const check=TrailScience.canUnlock(n);
+      const cls=learned?'learned':(check.ok?'available':'locked');
+      const cost=n.cost||{};
+      const costTxt=[cost.trace_shard&&((ru?'осколк. ':'shards ')+cost.trace_shard),cost.trace_page&&((ru?'стр. ':'pages ')+cost.trace_page),cost.trace_tome&&((ru?'том ':'tomes ')+cost.trace_tome)].filter(Boolean).join(' · ')||'—';
+      const tip=learned?(ru?'Изучено':'Learned'):(check.ok?(ru?'Открыть':'Unlock'):(check.reason==='wb'?(ru?'Нужен верстак '+n.tier:'Needs WB '+n.tier):(check.reason==='discovery'?(ru?'Нужно открытие':'Needs discovery'):(check.reason==='prereq'?(ru?'Сначала предки':'Prerequisites'):(ru?'Мало валюты':'Not enough currency')))));
+      return '<div class="sci-node '+cls+'" data-node="'+n.id+'"><span class="n-rare '+n.rarity+'">'+n.rarity.replace('_',' ')+'</span><div class="n-title">'+(ru?n.ru:n.en)+'</div><div class="n-meta">T'+n.tier+' · '+tip+'</div>'+(learned?'':'<div class="n-cost">'+costTxt+'</div>')+'</div>';
+    }).join('');
+    return '<div class="sci-branch"><h4><i style="background:'+br.color+'"></i>'+(ru?br.ru:br.en)+'</h4>'+body+'</div>';
+  }).join('');
+  tree.querySelectorAll('.sci-node.available').forEach(el=>el.addEventListener('click',()=>{
+    const r=TrailScience.unlock(el.dataset.node);
+    if(!r.ok){hsToast(ru?'Нельзя открыть':'Cannot unlock');return;}
+    hsToast((ru?'Изучено: ':'Learned: ')+(ru?r.node.ru:r.node.en));
+    renderHomestead();
+  }));
+}
+function renderBlueprintsPane(){
+  if(!window.TrailScience)return;
+  const ru=LANG==='ru';
+  const sum=TrailScience.summary();
+  $('#bpIntro').textContent=ru
+    ?'Образцы с отлова исследуются за лом у стола исследования. Чертежи можно выучить в семейный архив.'
+    :'Capture samples research for scrap at the research table. Blueprints go into the family archive.';
+  const samples=$('#bpSamples');
+  const sampleRows=TrailScience.RESEARCHABLE.filter(s=>sum.samples.indexOf(s.id)>=0);
+  if(!sampleRows.length)samples.innerHTML='<p class="sci-intro">'+(ru?'Пока нет образцов — ловите волков и лосей.':'No samples yet — catch wolves and moose.')+'</p>';
+  else samples.innerHTML='<h3 style="margin:0 0 8px;font:700 16px Oswald,sans-serif;color:#f3e6c0">'+(ru?'Образцы':'Samples')+'</h3>'+sampleRows.map(s=>{
+    const cost=TrailScience.RESEARCH_SCRAP[s.rarity]||40;
+    const locked=!sum.researchUnlocked;
+    return '<div class="craft"><div><b>'+(ru?s.ru:s.en)+'</b><p>'+(ru?'лом ':'scrap ')+cost+(locked?(ru?' · нужен стол исследования':' · needs research table'):'')+'</p></div><button class="btn" data-research="'+s.id+'" '+(locked?'disabled':'')+'>'+(ru?'Исследовать':'Research')+'</button></div>';
+  }).join('');
+  samples.querySelectorAll('[data-research]').forEach(b=>b.addEventListener('click',()=>{
+    const r=TrailScience.research(b.dataset.research);
+    if(!r.ok){hsToast(ru?(r.reason==='scrap'?'Мало лома':'Нельзя'):(r.reason==='scrap'?'Need scrap':'Cannot'));return;}
+    hsToast((ru?'Исследовано: ':'Researched: ')+(ru?r.sample.ru:r.sample.en));
+    renderHomestead();
+  }));
+  const bps=$('#bpItems');
+  if(!sum.blueprints.length)bps.innerHTML='<p class="sci-intro" style="margin-top:12px">'+(ru?'Чертежей нет — исследуйте образцы.':'No blueprints — research samples.')+'</p>';
+  else bps.innerHTML='<h3 style="margin:12px 0 8px;font:700 16px Oswald,sans-serif;color:#f3e6c0">'+(ru?'Чертежи семьи':'Family blueprints')+'</h3>'+sum.blueprints.map(id=>{
+    const nid=id.replace(/^bp_/,'');
+    const node=TrailScience.nodeById(nid);
+    const title=node?(ru?node.ru:node.en):nid;
+    return '<div class="craft"><div><b>'+title+'</b><p>'+(ru?'Физический чертёж — выучить в архив':'Physical BP — learn into archive')+'</p></div><button class="btn" data-learnbp="'+id+'">'+(ru?'Выучить':'Learn')+'</button></div>';
+  }).join('');
+  bps.querySelectorAll('[data-learnbp]').forEach(b=>b.addEventListener('click',()=>{
+    const r=TrailScience.learnBlueprint(b.dataset.learnbp);
+    if(!r.ok)return;
+    hsToast(ru?'Чертёж в архиве':'Blueprint archived');
+    renderHomestead();
+  }));
+}
+function renderDiscoveriesPane(){
+  if(!window.TrailScience)return;
+  const ru=LANG==='ru';
+  const sum=TrailScience.summary();
+  $('#discIntro').textContent=ru
+    ?'Полевые открытия заповедника. Некоторые узлы дерева требуют штамп в журнале.'
+    :'Field discoveries of the preserve. Some tech nodes need a journal stamp.';
+  $('#discList').innerHTML=TrailScience.DISCOVERIES.map(d=>{
+    const done=!!sum.discoveries && sum.discoveries.indexOf(d.id)>=0;
+    return '<div class="disc'+(done?' done':'')+'"><div class="stamp">'+(done?'✓':'·')+'</div><div><h4>'+(ru?d.ru:d.en)+'</h4><p>'+(ru?d.desc.ru:d.desc.en)+'</p></div></div>';
+  }).join('');
 }
 function renderHomestead(){
   if(!window.Trailstead)return;
   Trailstead.ensure();
+  if(window.TrailScience)TrailScience.ensure();
   const ru=LANG==='ru';
   const s=Trailstead.summary();
   $('#hsTitle').textContent=ru?'Усадьба следа':'Trailstead';
+  setHsTab(hsTab);
   const ban=$('#hsBanner');
   if(!s.claimed){
     ban.innerHTML='<h3>'+(ru?'Начни с нуля':'Start from nothing')+'</h3><p>'+(ru?'Как в Rust: выбери участок на Лунном следе, добывай ресурсы, строй лагерь, качай себя и питомцев. Семья делит склад.':'Like Rust: claim a Moontrail plot, gather, build, level yourself and pets. Family shares a stash.')+'</p>';
   }else{
     const pn=s.plot?(ru?s.plot.ru:s.plot.en):'—';
-    ban.innerHTML='<h3>'+pn+'</h3><p>'+(ru?'Уровень усадьбы':'Homestead tier')+': <b>'+s.tier+'</b> · '+(ru?'День':'Day')+' '+s.day+' · '+(ru?'Постройки':'Built')+': '+(s.built.join(', ')||'—')+'</p>';
+    let sciLine='';
+    if(window.TrailScience){
+      const sc=TrailScience.summary();
+      sciLine=' · '+(ru?'наука':'science')+' WB'+(sc.workbench|0)+' · ✦'+(sc.currencies.trace_shard|0)+' / ▤'+(sc.currencies.trace_page|0)+' / ◎'+(sc.currencies.trace_tome|0);
+    }
+    ban.innerHTML='<h3>'+pn+'</h3><p>'+(ru?'Уровень усадьбы':'Homestead tier')+': <b>'+s.tier+'</b> · '+(ru?'День':'Day')+' '+s.day+' · '+(ru?'Постройки':'Built')+': '+(s.built.join(', ')||'—')+sciLine+'</p>';
   }
   const claim=$('#hsClaimBlock');
   if(!s.claimed){
@@ -6898,22 +7484,33 @@ function renderHomestead(){
   $('#hsStashIn').textContent=ru?'В семейный склад':'To family stash';
   $('#hsStashOut').textContent=ru?'Со склада':'From stash';
   $('#hsWipe').textContent=ru?'Начать с нуля':'Wipe · start over';
+  if(window.TrailScience){
+    renderSciencePane();
+    renderBlueprintsPane();
+    renderDiscoveriesPane();
+  }
 }
 document.addEventListener('DOMContentLoaded',()=>{});
 (function bindHomesteadBtns(){
   const ready=()=>{
+    const tabs=$('#hsTabs');
+    if(tabs&&!tabs._hs){
+      tabs._hs=1;
+      tabs.querySelectorAll('.hs-tab').forEach(b=>b.addEventListener('click',()=>{setHsTab(b.dataset.hsTab);renderHomestead();}));
+    }
     const g=$('#hsGather'), a=$('#hsStashIn'), b=$('#hsStashOut'), w=$('#hsWipe');
     if(!g||g._hs)return; g._hs=1;
     g.addEventListener('click',()=>{
       if(!window.Trailstead)return; const h=Trailstead.ensure();
       if(!h.claimed){hsToast(LANG==='ru'?'Сначала выбери участок':'Claim a plot first');return;}
       const p=Trailstead.PLOTS.find(x=>x.id===h.plotId); const out=Trailstead.gatherAt(p?p.zone:'woodland',1.2);
+      try{if(window.TrailScience)TrailScience.onGather();}catch(e){}
       const parts=Object.keys(out||{}).map(k=>k+'+'+out[k]).join(' ');
       hsToast((LANG==='ru'?'Добыча: ':'Gathered: ')+parts); renderHomestead();
     });
     a.addEventListener('click',()=>{if(Trailstead.depositStash()){hsToast(LANG==='ru'?'Сложено в склад':'Stored in stash');renderHomestead();}else hsToast(LANG==='ru'?'Скрафти ящик запаса':'Craft a stash crate');});
     b.addEventListener('click',()=>{Trailstead.withdrawStash();hsToast(LANG==='ru'?'Забрано со склада':'Withdrew stash');renderHomestead();});
-    w.addEventListener('click',()=>{if(!confirm(LANG==='ru'?'Сбросить усадьбу и начать с нуля?':'Wipe homestead and start from zero?'))return;Trailstead.wipe();renderHomestead();hsToast(LANG==='ru'?'Снова с нуля':'Back to zero');});
+    w.addEventListener('click',()=>{if(!confirm(LANG==='ru'?'Сбросить усадьбу и начать с нуля?':'Wipe homestead and start from zero?'))return;Trailstead.wipe();if(window.TrailScience)TrailScience.hardWipeScience();renderHomestead();hsToast(LANG==='ru'?'Снова с нуля':'Back to zero');});
   };
   setTimeout(ready,0); setTimeout(ready,500);
 })();
