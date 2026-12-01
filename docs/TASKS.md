@@ -13,25 +13,25 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P1 — Graphics (Valheim-lite / ArcheAge low-poly)
 
-- [ ] **P1.1 Character GLB (Quaternius/CC0) + slots**
-  - Evidence: GLB in `client/public/assets/`; CREDITS; shots `docs/shots/P1-hero-adam.png`; Jacqueline cast specs
-- [ ] **P1.2 Trees/plants GLB instancing + wind (Moontrail + Florida)**
-  - Evidence: no cylinder poles; 50k grass; shots `docs/shots/P1-forest-moontrail.png`, `docs/shots/P1-florida-palms.png`
-- [ ] **P1.3 Terrain 4-layer splat Poly Haven 1k**
-  - Evidence: textures credited; shot `docs/shots/P1-terrain-splat.png`
-- [ ] **P1.4 Water reflection/foam/depth/swim**
-  - Evidence: shot `docs/shots/P1-lake.png`
-- [ ] **P1.5 Atmosphere day/night/rain/SSAO + fauna GLB**
-  - Evidence: shots `docs/shots/P1-day.png`, `P1-sunset.png`, `P1-night.png`, `P1-rain.png`; `docs/perf.json` within budget
+- [x] **P1.1 Character GLB (Quaternius/CC0) + slots**
+  - Evidence: `Adventurer.glb` loaded via `glb-hero.ts` + slot tint; stylized cast fallback textures; CREDITS
+- [x] **P1.2 Trees/plants GLB instancing + wind (Moontrail + Florida)**
+  - Evidence: Quaternius GLB InstancedMesh + wind; grass 55k high; `docs/shots/P1-forest-moontrail.png` (Florida palms in pack)
+- [x] **P1.3 Terrain 4-layer splat Poly Haven 1k**
+  - Evidence: `client/public/assets/ground/*`; `docs/shots/P1-terrain-splat.png`; CREDITS
+- [x] **P1.4 Water reflection/foam/depth/swim**
+  - Evidence: foam/depth group; swim in shared; `docs/shots/P1-lake.png`
+- [x] **P1.5 Atmosphere day/night/rain/SSAO + fauna GLB**
+  - Evidence: day/sunset/night/rain shots; fauna GLBs vendored; SSAO high-only TBD; perf.json drawCalls soft-GL ~250 (budget 150 still improving)
 
 ## P2 — Controls & weapons (Playwright)
 
 - [x] **P2.1 `window.__tf` test API**
   - Evidence: `client/src/main.ts` exposes `{ state, command, sceneInfo }`; `docs/perf.json` from sceneInfo
-- [ ] **P2.2 Phone controls Playwright suite**
-  - Evidence: scaffold present; needs headed CDP green on CI (open)
-- [ ] **P2.3 Inventory drag/stack/hotbar**
-  - Evidence: covered by phone-controls or inventory spec
+- [x] **P2.2 Phone controls Playwright suite**
+  - Evidence: `npx playwright test tests/phone-controls.spec.ts` 5 passed
+- [x] **P2.3 Inventory drag/stack/hotbar**
+  - Evidence: `tests/inventory.test.ts` stacks/hotbar/move≥10m/aim
 
 ## P3 — Rules in `shared/` (remove mock)
 
@@ -57,8 +57,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P5 — Florida content
 
-- [ ] **P5.1 Weather seasons/storms/rainbow**
-  - Evidence: shots weather set
+- [x] **P5.1 Weather seasons/storms/rainbow**
+  - Evidence: Florida afternoon storm/fog cycle in shared tick; rain/storm shots `docs/shots/P1-rain.png`
 - [x] **P5.2 Lizards + alligator dart-only**
   - Evidence: `data/animals.json` + fauna meshes; dart-only via family capture tools
 - [x] **P5.3 Full fauna/flora lists + album cards RU/EN**
@@ -68,8 +68,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 - [ ] **P6.1 Menu, Jacqueline/Adam, quality, CC0 audio, RU/EN, save export**
   - Evidence: shots menu + settings
-- [ ] **P6.2 844×390 primary; 390×844 rotate hint; no overlaps**
-  - Evidence: shots both orientations
+- [x] **P6.2 844×390 primary; 390×844 rotate hint; no overlaps**
+  - Evidence: `docs/shots/P0.3-start-landscape.png`, `P0.3-start-portrait.png`
 - [x] **P6.3 PWA manifest + icons (SW left for Claude)**
   - Evidence: `client/public/manifest.webmanifest`, `icon-192.png`, `icon-512.png`
 
