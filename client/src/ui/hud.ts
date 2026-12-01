@@ -4,6 +4,17 @@ import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
 import { ALBUM_CARDS } from '@shared/data.ts';
 import {
+  SKIN_TONES,
+  HAIR_COLORS,
+  CLOTH_COLORS,
+  SHOE_COLORS,
+  HAIR_STYLES,
+  BEARD_STYLES,
+  TOP_STYLES,
+  BOTTOM_STYLES,
+  SHOE_STYLES,
+} from '@shared/hero-look.ts';
+import {
   listPhrases,
   listEmoji,
   listNicknames,
@@ -881,6 +892,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
                <button data-m="craft">${t('btn.craft')}</button>
                <button data-m="craftmap">${t('menu.craftmap')}</button>
+               <button data-m="hero">${t('menu.hero')}</button>
                <button data-m="build">${t('btn.build')}</button>
                <button data-m="view">${t('btn.view')}</button>
                <button data-m="mount">${t('btn.mount')}</button>
@@ -890,6 +902,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="legacy">${t('menu.legacy')}</button>
                <button data-m="pets-legacy">${t('menu.pets_legacy')}</button>`
             : `
+          <button data-m="hero">${t('menu.hero')}</button>
           <button data-m="play-hero-moon">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.moontrail')}</button>
           <button data-m="play-hero-fl">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.florida')}</button>`
         }
@@ -934,8 +947,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       b.addEventListener('click', () => {
         const m = (b as HTMLElement).dataset.m!;
         if (m === 'resume') game.command({ type: 'openPanel', panel: null });
-        if (m === 'play-hero-moon') game.command({ type: 'newGame', mapId: 'moontrail', character: 'hero' });
-        if (m === 'play-hero-fl') game.command({ type: 'newGame', mapId: 'florida', character: 'hero' });
+        if (m === 'play-hero-moon' || m === 'play-hero-fl') {
+          game.command({ type: 'newGame', mapId: m === 'play-hero-moon' ? 'moontrail' : 'florida', character: 'hero' });
+          let seen = true;
+          try {
+            seen = !!localStorage.getItem('tf.heroLook.v1');
+          } catch {
+            /* storage unavailable */
+          }
+          if (!seen) game.command({ type: 'openPanel', panel: 'hero' });
+        }
+        if (m === 'hero') {
+          if (game.state.cameraMode === 'first') game.command({ type: 'setCameraMode', mode: 'third' });
+          game.command({ type: 'openPanel', panel: 'hero' });
+        }
         if (m === 'carry') {
           game.command({ type: 'toggleCarryAdam' });
           game.command({ type: 'openPanel', panel: null });
@@ -1189,6 +1214,62 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         dialogPanelKey = '';
         renderPanel();
       }
+    };
+  }
+
+  function renderHeroPanel() {
+    const look = game.state.heroLook;
+    const chips = (key: string, list: readonly string[], cur: string) =>
+      `<div class="hp-chips">${list
+        .map((v) => `<button type="button" class="hp-chip${v === cur ? ' on' : ''}" data-hk="${key}" data-hv="${v}">${t(`hero.${key}.${v}`)}</button>`)
+        .join('')}</div>`;
+    const swatches = (key: string, list: readonly string[], cur: string | number) =>
+      `<div class="hp-sw">${list
+        .map((c, i) => {
+          const val = key === 'skin' ? String(i) : c;
+          const on = String(cur) === val;
+          return `<button type="button" class="hp-swb${on ? ' on' : ''}" data-hk="${key}" data-hv="${val}" style="background:${c}" aria-label="${c}"></button>`;
+        })
+        .join('')}</div>`;
+    const slider = (key: string, v: number) =>
+      `<input type="range" class="hp-range" data-hs="${key}" min="0" max="100" value="${Math.round(v * 100)}" />`;
+    const female = look.gender === 'female';
+    panelEl.innerHTML = `<div class="hero-sheet">
+      <div class="hp-head"><h3>${t('hero.title')}</h3></div>
+      <div class="hp-body">
+        <div class="hp-row"><label>${t('hero.gender')}</label>${chips('gender', ['male', 'female'], look.gender)}</div>
+        <div class="hp-row"><label>${t('hero.height')}</label>${slider('height', look.height)}</div>
+        <div class="hp-row"><label>${t('hero.build')}</label>${slider('build', look.build)}</div>
+        <div class="hp-row"><label>${t('hero.skin')}</label>${swatches('skin', SKIN_TONES, look.skin)}</div>
+        <div class="hp-row"><label>${t('hero.hairStyle')}</label>${chips('hairStyle', HAIR_STYLES, look.hairStyle)}</div>
+        <div class="hp-row"><label>${t('hero.hairColor')}</label>${swatches('hairColor', HAIR_COLORS, look.hairColor)}</div>
+        ${female ? '' : `<div class="hp-row"><label>${t('hero.beard')}</label>${chips('beard', BEARD_STYLES, look.beard)}</div>`}
+        <div class="hp-row"><label>${t('hero.top')}</label>${chips('top', TOP_STYLES, look.top)}${swatches('topColor', CLOTH_COLORS, look.topColor)}</div>
+        <div class="hp-row"><label>${t('hero.bottom')}</label>${chips('bottom', BOTTOM_STYLES, look.bottom)}${swatches('bottomColor', CLOTH_COLORS, look.bottomColor)}</div>
+        <div class="hp-row"><label>${t('hero.shoes')}</label>${chips('shoes', SHOE_STYLES, look.shoes)}${swatches('shoeColor', SHOE_COLORS, look.shoeColor)}</div>
+      </div>
+      <div class="hp-foot"><button type="button" class="tr-go" data-hdone="1">${t('hero.done')}</button></div>
+    </div>`;
+    panelEl.querySelectorAll('[data-hs]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const input = el as HTMLInputElement;
+        game.command({ type: 'setHeroLook', look: { [input.dataset.hs!]: Number(input.value) / 100 } });
+      });
+    });
+    panelEl.onclick = (ev) => {
+      const el = (ev.target as HTMLElement).closest('[data-hk],[data-hdone]') as HTMLElement | null;
+      if (!el) return;
+      if (el.dataset.hdone) {
+        game.command({ type: 'openPanel', panel: null });
+        return;
+      }
+      const key = el.dataset.hk!;
+      const raw = el.dataset.hv!;
+      game.command({ type: 'setHeroLook', look: { [key]: key === 'skin' ? Number(raw) : raw } });
+      const keep = panelEl.querySelector('.hp-body')?.scrollTop ?? 0;
+      renderHeroPanel();
+      const body = panelEl.querySelector('.hp-body');
+      if (body) body.scrollTop = keep;
     };
   }
 
@@ -1460,7 +1541,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   function renderPanel() {
     const p = game.state.panel;
     root.classList.toggle('cmap-open', p === 'craftmap');
-    root.classList.toggle('dlg-open', p === 'dialog');
+    root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
+    panelEl.dataset.hero = p === 'hero' ? '1' : '';
     if (!p || p === 'menu' || p === 'pause') {
       panelEl.hidden = true;
       panelEl.dataset.dlg = '';
@@ -1661,6 +1743,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderDialogPanel();
     } else if (p === 'craftmap') {
       renderCraftMapPanel(false);
+    } else if (p === 'hero') {
+      renderHeroPanel();
     } else if (p === 'craft' || p === 'blueprints') {
       const q = game.state.craftQueue;
       const queueHtml = q.length

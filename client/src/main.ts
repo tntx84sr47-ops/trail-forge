@@ -24,6 +24,7 @@ import {
   type HeroTextures,
   type AdamTextures,
 } from './actors/character';
+import { createHeroAdult, disposeRig } from './actors/hero-adult';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
@@ -54,7 +55,16 @@ window.addEventListener(
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui-root')!;
-let game = createGame({ seed: 42, mapId: 'moontrail' });
+const HERO_LOOK_KEY = 'tf.heroLook.v1';
+function storedHeroLook(): Record<string, unknown> | undefined {
+  try {
+    const raw = localStorage.getItem(HERO_LOOK_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, unknown>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+let game = createGame({ seed: 42, mapId: 'moontrail', heroLook: storedHeroLook() });
 startAutosave(() => game.state, 15_000);
 const hud = mountHud(uiRoot, game);
 /** P8 — global error → tappable report toast */
@@ -105,9 +115,11 @@ renderer.toneMappingExposure = 1.18; // warm, juicy Valheim-lite grade
 renderer.setClearColor(0xc8daf0, 1);
 
 const gl = renderer.getContext();
+const forceGpuPath = new URLSearchParams(location.search).has('gpu');
 const isSoftware =
-  /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER) || '')) ||
-  navigator.userAgent.includes('HeadlessChrome');
+  !forceGpuPath &&
+  (/swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER) || '')) ||
+    navigator.userAgent.includes('HeadlessChrome'));
 
 let composer: EffectComposer | null = null;
 let ssaoPass: SSAOPass | null = null;
@@ -192,6 +204,32 @@ function refreshTfApi() {
     },
     tick(dt = 1 / 30) {
       game.tick(dt);
+    },
+    turnHeroAround(on: boolean) {
+      flipHero = on;
+      showcaseShot = on;
+      camRig.showcase = on ? { dist: 4.0, shift: 0 } : null;
+    },
+    rigInfo() {
+      const describe = (root: THREE.Object3D) => {
+        const names: string[] = [];
+        const colors = new Set<string>();
+        const maps: string[] = [];
+        let meshes = 0;
+        root.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          if (o.name) names.push(o.name);
+          if (!mesh.isMesh) return;
+          meshes++;
+          for (const mm of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+            const std = mm as THREE.MeshStandardMaterial;
+            if (std.color) colors.add(std.color.getHexString());
+            if (std.map) maps.push(mesh.name || 'map');
+          }
+        });
+        return { meshes, names, colors: [...colors].sort(), maps };
+      };
+      return { hero: describe(character.root), jacqueline: describe(jacq.root), heroId: character.id };
     },
     sceneInfo() {
       const info = renderer.info;
@@ -384,7 +422,10 @@ window.addEventListener('resize', () => {
 
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
-const makeHero = (tex?: HeroTextures) => (isSoftware ? createHeroCompact(tex) : createHeroStylized(tex));
+const makeHero = () => createHeroAdult(game.state.heroLook);
+let flipHero = false;
+let showcaseShot = false;
+let heroLookKey = JSON.stringify(game.state.heroLook);
 const makeAdam = (tex?: AdamTextures) => (isSoftware ? createAdamCompact(tex) : createAdamCompanion(tex));
 let character: CharacterRig = makeHero();
 character.setSlots?.(game.state.player.slots);
@@ -411,11 +452,6 @@ Promise.all([
     jacq = isSoftware ? createHeroCompact(heroTextures) : createHeroStylized(heroTextures);
     jacq.root.name = 'char-jacqueline-ai';
     scene.add(jacq.root);
-    if (game.state.player.id !== 'hero') return;
-    scene.remove(character.root);
-    character = makeHero(heroTextures);
-    character.setSlots?.(game.state.player.slots);
-    scene.add(character.root);
   })
   .catch((err) => console.warn('hero textures', err));
 
@@ -460,11 +496,14 @@ function rebuildWorld() {
 function rebuildHero() {
   heroEpoch++;
   scene.remove(character.root);
+  disposeRig(character);
   if (game.state.player.id === 'hero') {
-    character = makeHero(heroTextures);
+    character = makeHero();
+    heroLookKey = JSON.stringify(game.state.heroLook);
   } else {
-    character = isSoftware ? makeHero(heroTextures) : createCharacter('jacqueline', heroTextures);
+    character = isSoftware ? createHeroCompact(heroTextures) : createCharacter('jacqueline', heroTextures);
   }
+  character.id = game.state.player.id;
   character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
 }
@@ -699,7 +738,17 @@ function frame(now: number) {
   }
 
   const p = game.state.player;
+  camRig.showcase =
+    game.state.panel === 'hero' ? { dist: 3.1, shift: -1.0 } : showcaseShot ? { dist: 4.0, shift: 0 } : null;
   if (character.id !== p.id) rebuildHero();
+  else if (p.id === 'hero' && JSON.stringify(game.state.heroLook) !== heroLookKey) {
+    rebuildHero();
+    try {
+      localStorage.setItem(HERO_LOOK_KEY, heroLookKey);
+    } catch {
+      /* storage unavailable */
+    }
+  }
 
   // Player.position.y is eye/hip height (ground + 1). Plant feet on terrain.
   const foot = p.crouching ? 0.7 : 1.0;
@@ -709,7 +758,7 @@ function frame(now: number) {
     character.root.scale.set(1, 1, 1);
   }
   character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
-  character.root.rotation.y = p.yaw + (character.facingOffset ?? 0);
+  character.root.rotation.y = p.yaw + (character.facingOffset ?? 0) + (flipHero || game.state.panel === 'hero' ? Math.PI : 0);
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   character.setAnim(p.anim);
   character.setSlots?.(p.slots);

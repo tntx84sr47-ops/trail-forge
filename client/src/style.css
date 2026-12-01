@@ -650,3 +650,23 @@ html, body, #app, #hud, #game-canvas {
 .panel:has(.dialog-sheet.tradeing) { top: 3%; max-height: 94vh; }
 .trade-cols { max-height: calc(100vh - 190px); }
 .panel > .dialog-sheet.tradeing { max-height: none; overflow: visible; }
+
+/* H9: character editor — right-hand sheet, hero stays visible on the left */
+.panel[data-hero="1"] {
+  left: auto; right: 6px; top: 6px; transform: none; width: min(380px, 56vw); max-height: calc(100vh - 12px); padding: 8px 10px;
+  align-items: stretch !important; display: block;
+}
+.panel[data-hero="1"] > .hero-sheet { display: flex; flex-direction: column; max-height: calc(100vh - 28px); margin: 0; overflow: visible; }
+.hero-sheet h3 { margin: 0 0 4px; font-size: 15px; }
+.hp-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-right: 2px; }
+.hp-row { margin-bottom: 8px; }
+.hp-row > label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.hp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.hp-chip { min-height: 40px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+.hp-chip.on { border-color: #c4a15a; background: rgba(196,161,90,.25); font-weight: 800; }
+.hp-sw { display: flex; flex-wrap: wrap; gap: 8px; }
+.hp-swb { width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); }
+.hp-swb.on { border-color: #fff; box-shadow: 0 0 0 2px #c4a15a; }
+.hp-range { width: 100%; height: 36px; touch-action: pan-x; }
+.hp-foot { padding-top: 6px; border-top: 1px solid rgba(196,161,90,.35); }
+.hp-foot button { width: 100%; min-height: 44px; font-weight: 800; background: #3d6b2a; border-color: #6aaa48; }

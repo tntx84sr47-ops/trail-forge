@@ -70,6 +70,8 @@ import type {
   ResourceNode,
 } from './types.ts';
 
+import { defaultHeroLook, sanitizeHeroLook } from './hero-look.ts';
+
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 
 const HIRE_WORK_PERIOD = 6;
@@ -502,6 +504,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     speechBubble: null,
     season: mapId === 'florida' ? 'wet' : 'dry',
     rainbowT: 0,
+    heroLook: opts.heroLook ? sanitizeHeroLook(opts.heroLook) : defaultHeroLook(),
     parental: { ...defaultParental(), pinOkUntil: 0 },
     nickname: 'Trailhand',
     chatLog: [],
@@ -1185,6 +1188,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.focusNativeId = null;
           }
           state.panel = cmd.panel;
+          break;
+        case 'setHeroLook':
+          state.heroLook = sanitizeHeroLook(cmd.look, state.heroLook);
           break;
         case 'setQuality':
           state.quality = cmd.q;

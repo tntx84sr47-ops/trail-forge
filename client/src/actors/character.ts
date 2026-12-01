@@ -297,6 +297,7 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   hairBack.position.set(0, 1.72, -0.1);
   hairBack.scale.set(1.15, 0.7, 0.75);
   const ponytail = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.28, 14, 24), mats.hair);
+  ponytail.name = 'ponytail';
   ponytail.position.set(0.02, 1.55, -0.18);
   ponytail.rotation.x = 0.55;
   const ponyTie = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 12, 24), M('#d4789c'));
@@ -323,6 +324,7 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   kneeR.position.set(0.105, 0.42, 0.02);
   // Left leg in plaster cast + blue wrap; right jeans
   const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 21, 38), mats.cast);
+  legL.name = 'cast';
   const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.28, 21, 38), mats.jeans);
   legL.position.set(-0.105, 0.22, 0);
   legR.position.set(0.105, 0.22, 0);

@@ -29,6 +29,7 @@ export type GameCommand =
   | { type: 'dismount' }
   | { type: 'openPanel'; panel: PanelId | null }
   | { type: 'setQuality'; q: Quality }
+  | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
   | { type: 'setFamily'; on: boolean }
   | { type: 'newGame'; mapId: MapId; character: CharId }
   | { type: 'exportSave' }
@@ -111,6 +112,7 @@ export type PanelId =
   | 'controls'
   | 'village'
   | 'craftmap'
+  | 'hero'
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -392,6 +394,8 @@ export interface GameState {
   speechBubble: { text: string; from: string; until: number } | null;
   season: 'wet' | 'dry';
   rainbowT: number;
+  /** Player-authored appearance of the adult hero (character editor). */
+  heroLook: import('./hero-look.ts').HeroLook;
   parental: {
     profile: 'child' | 'adult';
     pinHash: string;
@@ -464,6 +468,7 @@ export interface CreateGameOpts {
   seed?: number;
   mapId?: MapId;
   save?: unknown;
+  heroLook?: Partial<import('./hero-look.ts').HeroLook>;
 }
 
 export interface SaveBlob {

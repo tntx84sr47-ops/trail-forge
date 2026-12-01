@@ -12,6 +12,8 @@ export class CameraRig {
   private readonly ray = new THREE.Raycaster();
   private readonly boomTarget = new THREE.Vector3();
   private distance = 5.5;
+  /** Close-up boom for the character editor / showcase shots (null = normal gameplay distance). */
+  showcase: { dist: number; shift: number } | null = null;
   private readonly minDist = 1.85;
   private liveDist = 5.5;
 
@@ -68,9 +70,10 @@ export class CameraRig {
 
     // Raycast camera boom vs trunks / terrain / buildings — soft pull-out
     this.ray.set(head, back);
-    this.ray.far = this.distance + 0.35;
+    const boom = this.showcase?.dist ?? this.distance;
+    this.ray.far = boom + 0.35;
     const hits = this.ray.intersectObjects(colliders, true);
-    let want = this.distance;
+    let want = boom;
     if (hits.length) {
       want = Math.max(this.minDist, hits[0].distance - 0.4);
     }
@@ -95,6 +98,11 @@ export class CameraRig {
     this.camera.position.copy(this.current);
     // Slight look-down so the hero sits in the lower third without cropping crowns
     this.look.set(head.x, head.y - 0.12, head.z);
+    if (this.showcase) {
+      this.look.x += Math.cos(yaw) * this.showcase.shift;
+      this.look.z -= Math.sin(yaw) * this.showcase.shift;
+      this.look.y -= 0.35;
+    }
     this.camera.lookAt(this.look);
   }
 }

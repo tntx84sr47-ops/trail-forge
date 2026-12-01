@@ -1,4 +1,5 @@
 import type { GameState, SaveBlob } from './types.ts';
+import { sanitizeHeroLook } from './hero-look.ts';
 
 const SAVE_VERSION = 3;
 
@@ -67,6 +68,7 @@ export function serializeState(state: GameState): string {
       companion: state.companion,
       companions: state.companions,
       parental: state.parental,
+      heroLook: state.heroLook,
       player: {
         id: state.player.id,
         position: state.player.position,
@@ -129,6 +131,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
       ...clone(partial.companions.jacqueline),
     };
   }
+  if (partial.heroLook) state.heroLook = sanitizeHeroLook(partial.heroLook, state.heroLook);
   if (partial.parental) state.parental = { ...state.parental, ...clone(partial.parental) };
   if (partial.player) {
     state.player.id = partial.player.id;

@@ -125,3 +125,4 @@ export {
   ALBUM_CARDS,
 } from './data.ts';
 export type { ItemId, ItemDef, Recipe, BuildId, BuildMat, Buildable, ResourceKind } from './data.ts';
+export * from './hero-look.ts';
