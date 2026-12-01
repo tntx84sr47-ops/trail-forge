@@ -65,6 +65,15 @@ export {
 } from './parental.ts';
 export type { ParentalState, ProfileKind } from './parental.ts';
 export {
+  defaultJacqueline,
+  tickJacquelineAi,
+  claimJacqueline,
+  playAsJacqueline,
+  parkJacquelineOffline,
+  reactCaptureJoy,
+} from './jacqueline.ts';
+export type { JacquelineState, JacController, JacMode } from './jacqueline.ts';
+export {
   ITEMS,
   HOTBAR_TOOLS,
   RECIPES,

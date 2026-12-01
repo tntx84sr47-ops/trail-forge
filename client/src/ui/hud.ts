@@ -138,6 +138,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <svg class="orb-ring" viewBox="0 0 84 84" aria-hidden="true"><circle id="actionRing" cx="42" cy="42" r="36" /></svg>
       </button>
       <button type="button" class="orb carry" data-btn="carry" data-i18n="btn.carry"></button>
+      <button type="button" class="orb jac" data-btn="jac" data-i18n="btn.jacqueline">Jacqueline</button>
     </div>
 
     <div class="hotbar" id="hotbar"></div>
@@ -341,7 +342,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       `<div class="thought-cloud" data-who="hero" data-a1="craft" style="left:${left}px;top:${top}px">${line1}${line2}${line3}</div>`,
     );
 
-    // Others: Adam / NPC — goal icon only (no counts)
+    // Others: Adam / Jacqueline AI / NPC — emotion or goal icon only (no craft counts)
     const c = g.state.companion;
     if (!c.carried) {
       const pos = worldToHud(c.x, c.y + 1.6, c.z, g);
@@ -349,6 +350,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const other = hintsFor(g.state, 'adam');
         bits.push(
           `<div class="thought-cloud other" data-who="adam" style="left:${pos.left}px;top:${pos.top}px"><span class="goal-only">${other.goal?.icon ?? '🎯'}</span></div>`,
+        );
+      }
+    }
+    const jac = g.state.companions.jacqueline;
+    if (jac.controller === 'ai' || (jac.controller === 'player' && !jac.online)) {
+      const pos = worldToHud(jac.x, jac.y + 1.7, jac.z, g);
+      if (pos.onScreen) {
+        const emo = jac.emotion || (jac.lantern ? '🔦' : '🤝');
+        bits.push(
+          `<div class="thought-cloud other" data-who="jacqueline" style="left:${pos.left}px;top:${pos.top}px"><span class="goal-only">${emo}</span></div>`,
         );
       }
     }
@@ -386,6 +397,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const top = pos.onScreen ? pos.top - 22 : window.innerHeight * 0.28;
       marks.push(`<div class="presence-tri adam" data-who="adam" style="left:${left}px;top:${top}px"></div>`);
     }
+    const jac = g.state.companions.jacqueline;
+    {
+      const pos = worldToHud(jac.x, jac.y + 2.15, jac.z, g);
+      const left = pos.onScreen ? pos.left : window.innerWidth * 0.48;
+      const top = pos.onScreen ? pos.top - 22 : window.innerHeight * 0.3;
+      if (jac.controller === 'ai') {
+        // AI companion: companion badge, never green ▲
+        marks.push(`<div class="presence-badge" data-who="jacqueline" style="left:${left}px;top:${top}px">🤝</div>`);
+      } else if (jac.online && g.state.player.id !== 'jacqueline') {
+        marks.push(`<div class="presence-tri jac online" data-who="jacqueline" style="left:${left}px;top:${top}px"></div>`);
+      } else if (!jac.online) {
+        marks.push(`<div class="presence-tri jac offline" data-who="jacqueline" style="left:${left}px;top:${top}px"></div>`);
+      }
+    }
     for (const n of g.state.npcs) {
       const d = Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z);
       if (d > 22) continue;
@@ -393,7 +418,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       if (!pos.onScreen) continue;
       marks.push(`<div class="presence-tri npc" data-who="npc" style="left:${pos.left}px;top:${pos.top - 22}px"></div>`);
     }
-    presenceLayer.innerHTML = marks.slice(0, 4).join('');
+    presenceLayer.innerHTML = marks.slice(0, 5).join('');
   }
   const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
   const minimapCtx = minimap.getContext('2d')!;
@@ -693,6 +718,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         controls.actionHold = true;
       }
       if (kind === 'carry') game.command({ type: 'toggleCarryAdam' });
+      if (kind === 'jac') {
+        const jac = game.state.companions.jacqueline;
+        if (jac.controller === 'ai') {
+          game.command({ type: 'jacquelineOrder', mode: jac.mode === 'follow' ? 'wait' : 'follow' });
+        } else {
+          game.command({ type: 'setCharacter', id: 'jacqueline' });
+        }
+      }
       if (kind === 'crouch') {
         crouchOn = !crouchOn;
         controls.crouch = crouchOn;
@@ -1564,6 +1597,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       ctx.lineWidth = 1;
       ctx.stroke();
     }
+    // Jacqueline companion / offline marker
+    {
+      const jac = g.state.companions.jacqueline;
+      if (!(jac.controller === 'player' && jac.online && g.state.player.id === 'jacqueline')) {
+        const m = toMap(jac.x, jac.z);
+        ctx.fillStyle = jac.controller === 'ai' ? '#e8b8d0' : jac.online ? '#3dcf7a' : '#8a9488';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
 
     // player arrow (always center, facing up)
     ctx.fillStyle = '#eef3ea';
@@ -1636,6 +1683,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderNative();
       renderGather();
       applyControlChrome();
+      const jacBtn = root.querySelector('[data-btn="jac"]') as HTMLButtonElement | null;
+      if (jacBtn) {
+        const jac = g.state.companions.jacqueline;
+        if (jac.controller === 'ai') {
+          jacBtn.textContent = jac.mode === 'follow' ? t('btn.jac_wait') : t('btn.jac_come');
+        } else {
+          jacBtn.textContent = t('char.jacqueline');
+        }
+        jacBtn.hidden = g.state.player.id === 'jacqueline' && jac.online;
+      }
       // Contextual Action icon + Aim/Fire visibility
       const tool = g.state.hotbar[g.state.hotbarIndex];
       const aimEl = root.querySelector('[data-btn="aim"]') as HTMLElement | null;

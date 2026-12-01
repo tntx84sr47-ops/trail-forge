@@ -145,7 +145,8 @@ let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
 const heroBlob = createBlobShadow();
 const adamBlob = createBlobShadow();
-scene.add(heroBlob, adamBlob);
+const jacBlob = createBlobShadow();
+scene.add(heroBlob, adamBlob, jacBlob);
 
 function treeColliderRoot(): THREE.Object3D {
   return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
@@ -292,6 +293,14 @@ function refreshTfApi() {
     game.state.companion.z = c.z + 2.4;
     game.state.companion.y = game.heightAt(game.state.companion.x, game.state.companion.z);
     game.state.companion.yaw = game.state.player.yaw;
+    const jac = game.state.companions.jacqueline;
+    if (jac.controller === 'ai') {
+      jac.x = c.x + 2.2;
+      jac.z = c.z + 4.6;
+      jac.y = game.heightAt(jac.x, jac.z);
+      jac.yaw = game.state.player.yaw;
+      jac.mode = 'follow';
+    }
     return true;
   },
   /** Stand in camp facing the showcase grove so green crowns sit above trunks. */
@@ -352,6 +361,10 @@ character.setSlots?.(game.state.player.slots);
 scene.add(character.root);
 let adam: CharacterRig = makeAdam();
 scene.add(adam.root);
+/** Jacqueline AI companion mesh (same stylized cast look as player Jacqueline). */
+let jacq: CharacterRig = isSoftware ? createHeroCompact(heroTextures) : createHeroStylized(heroTextures);
+jacq.root.name = 'char-jacqueline-ai';
+scene.add(jacq.root);
 
 const texLoader = new THREE.TextureLoader();
 let heroEpoch = 0;
@@ -364,6 +377,10 @@ Promise.all([
 ])
   .then(([face, shirt, jeans, cast]) => {
     heroTextures = { face, shirt, jeans, cast };
+    scene.remove(jacq.root);
+    jacq = isSoftware ? createHeroCompact(heroTextures) : createHeroStylized(heroTextures);
+    jacq.root.name = 'char-jacqueline-ai';
+    scene.add(jacq.root);
     if (game.state.player.id !== 'hero') return;
     scene.remove(character.root);
     character = makeHero(heroTextures);
@@ -420,6 +437,30 @@ function rebuildHero() {
   }
   character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
+}
+
+/** Soft-fade a companion when they sit between the camera and the hero. */
+function fadeIfOccluding(root: THREE.Object3D, cam: THREE.Vector3, hero: THREE.Vector3) {
+  const toHero = new THREE.Vector3().subVectors(hero, cam);
+  const len = toHero.length();
+  if (len < 0.2) return;
+  toHero.multiplyScalar(1 / len);
+  const toComp = new THREE.Vector3().subVectors(root.position, cam);
+  const along = toComp.dot(toHero);
+  const closest = new THREE.Vector3().copy(cam).addScaledVector(toHero, Math.max(0, Math.min(len, along)));
+  const lat = closest.distanceTo(root.position);
+  const occludes = along > 0.6 && along < len - 0.4 && lat < 0.85;
+  const opacity = occludes ? 0.28 : 1;
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const mat = m.material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
+    if (!mat) return;
+    if (Array.isArray(mat)) return;
+    mat.transparent = opacity < 0.99;
+    mat.opacity = opacity;
+    mat.depthWrite = opacity > 0.9;
+  });
 }
 
 function resize() {
@@ -635,6 +676,30 @@ function frame(now: number) {
   adam.update(dt, camRig.camera);
   adam.setVisibleBody(true);
   adam.root.updateMatrixWorld(true);
+
+  // Jacqueline: AI companion until first login; then hidden while she is the player body
+  const jac = game.state.companions.jacqueline;
+  const jacIsAi = jac.controller === 'ai';
+  const jacSleeping = jac.controller === 'player' && !jac.online;
+  jacq.root.visible = jacIsAi || jacSleeping;
+  if (jacq.root.visible) {
+    const js = jacq.root.scale;
+    if (![js.x, js.y, js.z].every((v) => Number.isFinite(v) && v > 0)) jacq.root.scale.set(1, 1, 1);
+    jacq.root.position.set(jac.x, jac.y, jac.z);
+    jacq.root.rotation.y = jac.yaw + (jacq.facingOffset ?? 0);
+    jacq.setAnim(jacSleeping ? 'idle' : jac.anim);
+    jacq.update(dt, camRig.camera);
+    jacq.setVisibleBody(true);
+    jacq.root.updateMatrixWorld(true);
+    jacBlob.visible = true;
+    jacBlob.position.set(jac.x, jac.y + 0.03, jac.z);
+  } else {
+    jacBlob.visible = false;
+  }
+
+  // Fade companions that occlude the hero (between camera and player)
+  fadeIfOccluding(adam.root, camRig.camera.position, character.root.position);
+  if (jacq.root.visible) fadeIfOccluding(jacq.root, camRig.camera.position, character.root.position);
 
   fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
   resources.sync(game.state.resources, dt, p.position, game.state.nearResourceId);

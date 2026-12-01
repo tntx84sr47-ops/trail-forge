@@ -36,6 +36,8 @@ export type GameCommand =
   | { type: 'toggleWard' }
   | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' }
   | { type: 'toggleCarryAdam' }
+  | { type: 'jacquelineOrder'; mode: 'follow' | 'wait' }
+  | { type: 'claimJacqueline' }
   | { type: 'plantFarm' }
   | { type: 'packTrade' }
   | { type: 'sellTrade' }
@@ -410,6 +412,10 @@ export interface GameState {
     carried: boolean;
     anim: string;
     helping: boolean;
+  };
+  /** J1–J3: Jacqueline AI companion until first child login, then player body. */
+  companions: {
+    jacqueline: import('./jacqueline.ts').JacquelineState;
   };
 }
 

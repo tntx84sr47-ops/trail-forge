@@ -64,6 +64,9 @@ export function serializeState(state: GameState): string {
       coins: state.coins,
       selectedVillageId: state.selectedVillageId,
       familyMode: state.familyMode,
+      companion: state.companion,
+      companions: state.companions,
+      parental: state.parental,
       player: {
         id: state.player.id,
         position: state.player.position,
@@ -119,6 +122,14 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (typeof partial.coins === 'number') state.coins = partial.coins;
   if (partial.selectedVillageId !== undefined) state.selectedVillageId = partial.selectedVillageId;
   if (typeof partial.familyMode === 'boolean') state.familyMode = partial.familyMode;
+  if (partial.companion) state.companion = { ...state.companion, ...clone(partial.companion) };
+  if (partial.companions?.jacqueline) {
+    state.companions.jacqueline = {
+      ...state.companions.jacqueline,
+      ...clone(partial.companions.jacqueline),
+    };
+  }
+  if (partial.parental) state.parental = { ...state.parental, ...clone(partial.parental) };
   if (partial.player) {
     state.player.id = partial.player.id;
     state.player.position = { ...partial.player.position };

@@ -23,8 +23,11 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 | **V9** Panel / minimap / `__tf.fastForward` | `tests/villages-v1.test.ts` (≥29) + HUD village panel | `docs/shots/V-panel-land.png` |
 | **Z** Page zoom lock (dbl-tap / pinch) | `tests/e2e/zoom-lock.spec.ts` | `docs/shots/Z-zoom-lock-land.png` |
 | **G** Graphics art pass (ACES / splat / flora / water / camera) | `tests/e2e/g-graphics.spec.ts` | `docs/shots/G-*-land.png` + `G-style-ref-land.png` |
+| **J1–J3** Jacqueline companion → first child login | `tests/jacqueline-j1.test.ts` + `tests/e2e/jacqueline.spec.ts` | `docs/shots/J-follow-land.png`, `J-firstlogin-land.png` |
 
-Checklist: Controls/UX closed; **V1–V9 living villages closed**; **Z + G closed**; A2–A8 pending owner text.
+Checklist: Controls/UX closed; **V1–V9 living villages closed**; **Z + G closed**; **J1–J3 Jacqueline closed**; A2–A8 pending owner text.
+
+**J1–J3** — Jacqueline AI companion beside hero (cast/limp/🤝); Come/Stay HUD; soft TP >30 m; claim → `controller:'player'` once forever; offline sleep + invulnerable; child Hardcore blocked.
 
 **Z** — viewport `maximum-scale=1,user-scalable=no`; CSS `touch-action`; JS blocks `gesture*` / `dblclick` / rapid double-`touchend`; `#zoomReset` if `visualViewport.scale ≠ 1`.
 

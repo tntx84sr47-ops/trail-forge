@@ -185,6 +185,12 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 }
 .presence-tri.adam { border-bottom-color: #5ec8ff; }
 .presence-tri.npc { border-bottom-color: #f0c14a; }
+.presence-tri.jac.online { border-bottom-color: #3dcf7a; }
+.presence-tri.jac.offline { border-bottom-color: #8a9488; opacity: .75; }
+.presence-badge {
+  position: absolute; transform: translate(-50%, -100%);
+  font-size: 14px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.55));
+}
 
 html, body, #app, #hud, #game-canvas {
   -webkit-user-select: none; user-select: none;
@@ -238,6 +244,7 @@ html, body, #app, #hud, #game-canvas {
 .orb.fire { width: 64px; height: 64px; right: 40px; bottom: 150px; border-color: rgba(217,84,77,.6); }
 .orb.crouch { width: 56px; height: 56px; right: 160px; bottom: 52px; font-size: 11px; }
 .orb.carry { width: 56px; height: 56px; right: 12px; bottom: 0; font-size: 11px; }
+.orb.jac { width: 58px; height: 58px; right: 12px; bottom: 64px; font-size: 10px; }
 .orb.on { border-color: var(--ok); filter: brightness(1.08); }
 .orb.latched { border-color: var(--accent); }
 .orb-ico { font-size: 22px; line-height: 1; }

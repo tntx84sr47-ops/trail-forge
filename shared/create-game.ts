@@ -34,6 +34,14 @@ import {
   type StockKey,
   type VillageSeqs,
 } from './villages/index.ts';
+import {
+  defaultJacqueline,
+  tickJacquelineAi,
+  claimJacqueline,
+  playAsJacqueline,
+  parkJacquelineOffline,
+  reactCaptureJoy,
+} from './jacqueline.ts';
 import type {
   MapId,
   Game,
@@ -386,6 +394,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       carried: false,
       anim: 'idle',
       helping: false,
+    },
+    companions: {
+      jacqueline: defaultJacqueline(camp),
     },
     cameraMode: 'third',
     camp: { ...camp },
@@ -764,12 +775,41 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'setCharacter':
-          state.player.id = cmd.id === 'jacqueline' ? 'jacqueline' : 'hero';
-          state.player.slots =
-            state.player.id === 'hero'
-              ? { shirt: '#9eb6d4', pants: '#7aa0c8', hair: '#1c1410', accent: '#e8b8c8' }
-              : { shirt: '#3a3f45', pants: '#2c3340', hair: '#d8c48a', accent: '#d98aa8' };
+          if (cmd.id === 'jacqueline') {
+            const jac = state.companions.jacqueline;
+            if (jac.firstLoginAt == null) {
+              if (claimJacqueline(state, heightAt)) {
+                pending.push({ type: 'toast', key: 'toast.jac_firstlogin' });
+              }
+            } else {
+              playAsJacqueline(state, heightAt);
+              pending.push({ type: 'toast', key: 'toast.jac_play' });
+            }
+          } else {
+            // Leave Jacqueline body → offline sleep if already claimed
+            parkJacquelineOffline(state);
+            state.player.id = 'hero';
+            state.player.slots = { shirt: '#9eb6d4', pants: '#7aa0c8', hair: '#1c1410', accent: '#e8b8c8' };
+          }
           break;
+        case 'claimJacqueline': {
+          if (claimJacqueline(state, heightAt)) {
+            pending.push({ type: 'toast', key: 'toast.jac_firstlogin' });
+          } else {
+            pending.push({ type: 'toast', key: 'toast.jac_already' });
+          }
+          break;
+        }
+        case 'jacquelineOrder': {
+          const jac = state.companions.jacqueline;
+          if (jac.controller !== 'ai') break;
+          jac.mode = cmd.mode;
+          pending.push({
+            type: 'toast',
+            key: cmd.mode === 'follow' ? 'toast.jac_follow' : 'toast.jac_wait',
+          });
+          break;
+        }
         case 'toggleCarryAdam': {
           const c = state.companion;
           const d = Math.hypot(c.x - state.player.position.x, c.z - state.player.position.z);
@@ -1068,6 +1108,24 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.companion.z = state.player.position.z + 1.2;
           state.companion.y = heightAt(state.companion.x, state.companion.z);
           state.companion.anim = 'idle';
+          // Fresh world: Jacqueline AI companion beside hero (until first child login)
+          if (cmd.character === 'jacqueline') {
+            // Starting as Jacqueline = first claim in this new game
+            state.companions.jacqueline = defaultJacqueline(camp);
+            claimJacqueline(state, heightAt);
+          } else {
+            state.companions.jacqueline = defaultJacqueline({
+              x: state.player.position.x,
+              y: heightAt(state.player.position.x, state.player.position.z),
+              z: state.player.position.z,
+            });
+            state.companions.jacqueline.x = state.player.position.x - 1.4;
+            state.companions.jacqueline.z = state.player.position.z + 2.8;
+            state.companions.jacqueline.y = heightAt(
+              state.companions.jacqueline.x,
+              state.companions.jacqueline.z,
+            );
+          }
           state.journal = ['journal.start'];
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;
@@ -1213,7 +1271,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           state.parental.pinOkUntil = Date.now() + 5 * 60_000;
-          if (cmd.action === 'hardcore') state.parental.hardcoreUnlocked = true;
+          if (cmd.action === 'hardcore') {
+            // Child / Jacqueline profile: Hardcore permanently unavailable
+            if (state.parental.profile === 'child' || state.player.id === 'jacqueline') {
+              pending.push({ type: 'toast', key: 'toast.jac_no_hardcore' });
+              break;
+            }
+            state.parental.hardcoreUnlocked = true;
+          }
           pending.push({ type: 'toast', key: 'toast.pin_ok' });
           break;
         }
@@ -1605,6 +1670,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               score,
             });
             pending.push({ type: 'toast', key: 'toast.capture', args: { score, kind: a.kind } });
+            reactCaptureJoy(state);
             a.x += 80;
             a.z += 80;
             a.y = heightAt(a.x, a.z);
@@ -1960,6 +2026,21 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (farm.growT <= 0) {
           farm.ready = true;
           pending.push({ type: 'toast', key: FARM_CFG.toastGrow });
+        }
+      }
+
+      // Jacqueline AI companion (J1–J2) — until first child login
+      {
+        const hardcore = !!state.parental.hardcoreUnlocked && !state.familyMode;
+        tickJacquelineAi(state, dt, heightAt, hardcore);
+        // Sync claimed online body pose into companions.jacqueline while she plays
+        const jac = state.companions.jacqueline;
+        if (jac.controller === 'player' && jac.online && state.player.id === 'jacqueline') {
+          jac.x = state.player.position.x;
+          jac.z = state.player.position.z;
+          jac.y = heightAt(jac.x, jac.z);
+          jac.yaw = state.player.yaw;
+          jac.anim = state.player.anim;
         }
       }
 
