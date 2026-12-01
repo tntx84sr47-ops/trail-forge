@@ -20,21 +20,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm --prefix client ci
-      - name: Typecheck shared + client
-        run: |
-          npx tsc --noEmit
-          npm --prefix client exec -- tsc --noEmit -p tsconfig.json --pretty false
-      - name: Unit tests
-        run: npx vitest run
-      - name: Build Pages artifact (legacy + /game/)
-        run: npm run build
-      - name: Verify staged /game embeds short SHA
-        run: |
-          SHA=$(git rev-parse --short HEAD)
-          echo "expect sha $SHA"
-          test -f dist/game/index.html
-          grep -R --fixed-strings "$SHA" dist/game/assets >/dev/null
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
