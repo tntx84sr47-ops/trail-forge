@@ -297,6 +297,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   const isBirdKind = (k: string) =>
     ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(k);
   const isWaterKind = (k: string) => k === 'fish' || k === 'manatee';
+  const isCrocKind = (k: string) => k === 'crocodile' || k === 'alligator';
 
   function spawnFauna(mid: MapId): AnimalState[] {
     const kinds = mid === 'florida' ? kindsFla : kindsMoon;
@@ -372,6 +373,32 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         anim: 'swim',
         fear: 0,
       });
+    }
+
+    // Crocodiles lounging in a few reed-side shore pockets
+    const crocBeds = [
+      { ang: 0.35, n: 4 },
+      { ang: 1.9, n: 3 },
+      { ang: 3.4, n: 5 },
+      { ang: 4.85, n: 3 },
+    ];
+    for (const bed of crocBeds) {
+      for (let i = 0; i < bed.n; i++) {
+        const ang = bed.ang + (i - bed.n / 2) * 0.12;
+        const r = 90 + (i % 3) * 2.5;
+        const x = lake.x + Math.cos(ang) * r;
+        const z = lake.z + Math.sin(ang) * r;
+        out.push({
+          id: `a${id++}`,
+          kind: mid === 'florida' && i % 2 === 0 ? 'alligator' : 'crocodile',
+          x,
+          y: heightAt(x, z),
+          z,
+          yaw: ang + Math.PI,
+          anim: 'idle',
+          fear: 0,
+        });
+      }
     }
     return out;
   }
@@ -1032,7 +1059,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt * 1.5;
         const bird = isBirdKind(a.kind);
         const water = isWaterKind(a.kind);
-        const spd = (bird ? 3.4 : water ? 1.1 : 0.85) + a.fear;
+        const croc = isCrocKind(a.kind);
+        const spd = (bird ? 3.4 : water ? 1.1 : croc ? 0.55 : 0.85) + a.fear;
         a.x += Math.sin(a.yaw) * spd * dt;
         a.z += Math.cos(a.yaw) * spd * dt;
         if (water) {
@@ -1040,6 +1068,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const dz = a.z - lake.z;
           if (Math.hypot(dx, dz) > 88) a.yaw += Math.PI * 0.5;
           a.y = heightAt(lake.x + 40, lake.z) - 0.6;
+        } else if (croc) {
+          // Stay on the wet shore fringe near reed beds
+          const dx = a.x - lake.x;
+          const dz = a.z - lake.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 88 || dist > 102) {
+            const ang = Math.atan2(dz, dx);
+            a.x = lake.x + Math.cos(ang) * 94;
+            a.z = lake.z + Math.sin(ang) * 94;
+            a.yaw = ang + Math.PI;
+          }
+          a.y = heightAt(a.x, a.z);
         } else if (bird) {
           // keep altitude low enough to sit in the third-person frame
           a.y = heightAt(a.x, a.z) + 3.2 + Math.sin(state.timeOfDay * 40 + a.id.length) * 0.8;
@@ -1050,8 +1090,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           a.y = heightAt(a.x, a.z);
         }
         const d = Math.hypot(a.x - p.position.x, a.z - p.position.z);
-        a.fear = !bird && !water && d < 14 ? 2.5 : Math.max(0, a.fear - dt);
-        a.anim = bird ? 'fly' : water ? 'swim' : a.fear > 0.2 ? 'run' : 'walk';
+        a.fear = !bird && !water && !croc && d < 14 ? 2.5 : Math.max(0, a.fear - dt);
+        a.anim = bird ? 'fly' : water ? 'swim' : croc ? (d < 10 ? 'walk' : 'idle') : a.fear > 0.2 ? 'run' : 'walk';
       }
 
       // natives idle drift + proximity

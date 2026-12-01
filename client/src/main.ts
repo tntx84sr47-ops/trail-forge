@@ -1,7 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import { createGame } from './mock-game';
-import { createTerrain, createWater, createGrass, createTrees, createCampProps } from './render/terrain';
+import { createTerrain, createWater, createGrass, createTrees, createReeds, createCampProps } from './render/terrain';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
 import {
@@ -57,8 +57,9 @@ let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game);
 let grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
 let trees = createTrees(game, isSoftware ? 260 : game.state.quality === 'high' ? 620 : 420);
+let reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
 let camp = createCampProps(game);
-scene.add(terrain, water, grass, trees, camp);
+scene.add(terrain, water, grass, trees, reeds, camp);
 
 const fauna = new FaunaView();
 const builds = new BuildView();
@@ -92,6 +93,15 @@ scene.add(fauna.group, builds.group, resources.group);
     game.state.player.yaw = Math.atan2(n.x - game.state.player.position.x, n.z - game.state.player.position.z);
     return n.id;
   },
+  goLake() {
+    const a = game.state.animals.find((x) => x.kind === 'crocodile' || x.kind === 'alligator');
+    if (!a) return null;
+    game.state.player.position.x = a.x - 6;
+    game.state.player.position.z = a.z - 4;
+    game.state.player.position.y = game.heightAt(a.x, a.z) + 1;
+    game.state.player.yaw = Math.atan2(a.x - game.state.player.position.x, a.z - game.state.player.position.z);
+    return a.id;
+  },
 };
 
 const camRig = new CameraRig();
@@ -120,14 +130,15 @@ let colliders: THREE.Object3D[] = [terrain, trees];
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
 
 function rebuildWorld() {
-  scene.remove(terrain, water, grass, trees, camp);
+  scene.remove(terrain, water, grass, trees, reeds, camp);
   terrain.geometry.dispose();
   terrain = createTerrain(game, game.state.quality);
   water = createWater(game);
   grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
   trees = createTrees(game, isSoftware ? 260 : game.state.quality === 'high' ? 620 : 420);
+  reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
   camp = createCampProps(game);
-  scene.add(terrain, water, grass, trees, camp);
+  scene.add(terrain, water, grass, trees, reeds, camp);
   colliders = [terrain, trees];
   mapEpoch = `${game.state.mapId}-${game.state.quality}`;
   applyQuality();

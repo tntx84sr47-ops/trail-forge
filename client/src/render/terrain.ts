@@ -236,6 +236,82 @@ export function createTrees(game: Game, count: number): THREE.Group {
   return group;
 }
 
+/** Cattail / reed beds in patches along the lake shore. */
+export function createReeds(game: Game, count: number): THREE.Group {
+  const group = new THREE.Group();
+  const lake = game.state.lake;
+  const stemGeo = new THREE.CylinderGeometry(0.035, 0.05, 1.4, 5);
+  const tipGeo = new THREE.CapsuleGeometry(0.07, 0.28, 3, 6);
+  const leafGeo = new THREE.PlaneGeometry(0.18, 1.1);
+  leafGeo.translate(0, 0.55, 0);
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x5a7a38, roughness: 0.95 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({
+    color: 0x6a9a42,
+    side: THREE.DoubleSide,
+    roughness: 1,
+  });
+  const stems = new THREE.InstancedMesh(stemGeo, stemMat, count);
+  const tips = new THREE.InstancedMesh(tipGeo, tipMat, count);
+  const leaves = new THREE.InstancedMesh(leafGeo, leafMat, count * 2);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  let leafN = 0;
+
+  // A few dense beds around the shore (not full ring — "in some places")
+  const beds = [
+    { ang: 0.35, spread: 0.55, r: 93 },
+    { ang: 1.9, spread: 0.45, r: 95 },
+    { ang: 3.4, spread: 0.7, r: 92 },
+    { ang: 4.8, spread: 0.5, r: 96 },
+    { ang: 5.6, spread: 0.4, r: 91 },
+  ];
+  const perBed = Math.floor(count / beds.length);
+
+  for (const bed of beds) {
+    for (let i = 0; i < perBed && n < count; i++) {
+      const ang = bed.ang + (Math.random() - 0.5) * bed.spread;
+      const r = bed.r + (Math.random() - 0.5) * 8;
+      const x = lake.x + Math.cos(ang) * r;
+      const z = lake.z + Math.sin(ang) * r;
+      const y = game.heightAt(x, z);
+      // Keep reeds in the wet fringe
+      if (Math.hypot(x - lake.x, z - lake.z) < 86 || Math.hypot(x - lake.x, z - lake.z) > 102) continue;
+      const s = 0.75 + Math.random() * 0.7;
+      dummy.position.set(x, y + 0.7 * s, z);
+      dummy.scale.set(s, s, s);
+      dummy.rotation.set(0, Math.random() * Math.PI, (Math.random() - 0.5) * 0.15);
+      dummy.updateMatrix();
+      stems.setMatrixAt(n, dummy.matrix);
+      dummy.position.y = y + 1.35 * s;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      tips.setMatrixAt(n, dummy.matrix);
+      for (let L = 0; L < 2 && leafN < count * 2; L++) {
+        dummy.position.set(x, y + 0.15 * s, z);
+        dummy.rotation.set(0.15, ang + L * 1.2 + Math.random(), 0.35 * (L ? 1 : -1));
+        dummy.scale.set(s, s * (0.9 + Math.random() * 0.4), s);
+        dummy.updateMatrix();
+        leaves.setMatrixAt(leafN++, dummy.matrix);
+      }
+      n++;
+    }
+  }
+
+  stems.count = n;
+  tips.count = n;
+  leaves.count = leafN;
+  for (const m of [stems, tips, leaves]) {
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+    m.frustumCulled = false;
+    m.castShadow = false;
+  }
+  group.add(stems, tips, leaves);
+  group.name = 'reeds';
+  return group;
+}
+
 export function createCampProps(game: Game): THREE.Group {
   const g = new THREE.Group();
   const tent = new THREE.Mesh(

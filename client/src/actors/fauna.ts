@@ -100,12 +100,34 @@ export function createAnimalMesh(kind: string): THREE.Group {
     fin.position.set(-0.35, 0.25, 0);
     g.add(body, fin);
     g.userData.swim = true;
-  } else if (kind === 'alligator') {
-    const body = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.28, 0.45), M(0x3f5a32)));
-    body.position.y = 0.25;
-    const snout = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.28), M(0x4a6a38)));
-    snout.position.set(0.85, 0.22, 0);
-    g.add(body, snout);
+  } else if (kind === 'alligator' || kind === 'crocodile') {
+    const green = kind === 'crocodile' ? 0x3a5a28 : 0x3f5a32;
+    const body = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.32, 0.5), M(green)));
+    body.position.y = 0.28;
+    const snout = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.3), M(0x4a6a38)));
+    snout.position.set(0.95, 0.24, 0);
+    const jaw = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.26), M(0x2a3a20)));
+    jaw.position.set(0.9, 0.14, 0);
+    const tail = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.1, 6), M(green)));
+    tail.rotation.z = Math.PI / 2;
+    tail.position.set(-1.15, 0.28, 0);
+    const ridge = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.12), M(0x2a4018)));
+    ridge.position.set(0.05, 0.46, 0);
+    for (const lz of [-0.22, 0.22]) {
+      for (const lx of [-0.35, 0.45]) {
+        const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.28, 5), M(0x2a3a18)));
+        leg.position.set(lx, 0.12, lz);
+        leg.rotation.z = lz > 0 ? 0.35 : -0.35;
+        g.add(leg);
+      }
+    }
+    const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), M(0xd4c840)));
+    const eyeR = eyeL.clone();
+    eyeL.position.set(0.72, 0.38, 0.14);
+    eyeR.position.set(0.72, 0.38, -0.14);
+    g.add(body, snout, jaw, tail, ridge, eyeL, eyeR);
+    g.userData.shore = true;
+    g.scale.setScalar(1.15);
   } else if (kind === 'iguana' || kind === 'anolis' || kind === 'gecko') {
     const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 4, 8), M(kind === 'iguana' ? 0x4a8a3a : 0x6aaa4a)));
     body.rotation.z = Math.PI / 2;
