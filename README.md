@@ -29,6 +29,10 @@ On **Moontrail**, open **Усадьба / Homestead** from the menu:
 
 Wipe resets the homestead and science season.
 
+## Living Moontrail
+
+Animated water, aquatic gather, timed **Keeper**-configurable events, and natives (trade / raid / hire). See `maps/moontrail/LIVING_WORLD.md`.
+
 ## Handoff for another AI
 
 See `maps/moontrail/HANDOFF.md` + `SCIENCE_CRAFT.md` + `science.js`.

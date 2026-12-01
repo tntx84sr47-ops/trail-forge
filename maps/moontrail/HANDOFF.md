@@ -132,3 +132,16 @@ npm test
 ---
 
 *Передавайте этот файл + `SCIENCE_CRAFT.md` + `science.js` другому ИИ как входной пакет.*
+
+
+---
+
+## Living World (вода / события / туземцы)
+
+Файлы: `living-world.js`, `LIVING_WORLD.md`
+
+- `MoontrailLiving.build(world)` после MoontrailLife
+- `MoontrailLiving.upd(dt)` в loop
+- KeyG: событие → вода → ноды усадьбы
+- Настройки: `save.moontrailKeeper` (Хранитель в Settings)
+- Туземцы: trade / raid / hire через `#nativeBar`
