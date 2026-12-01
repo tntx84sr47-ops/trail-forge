@@ -45,8 +45,22 @@ export class BuildView {
     void mat;
   }
 
-  sync(builds: PlacedBuild[], wardOn: boolean, camp: { x: number; y: number; z: number }, radius: number) {
-    for (const b of builds) {
+  sync(
+    builds: PlacedBuild[],
+    wardOn: boolean,
+    camp: { x: number; y: number; z: number },
+    radius: number,
+    focus?: { x: number; z: number },
+  ) {
+    const fx = focus?.x ?? camp.x;
+    const fz = focus?.z ?? camp.z;
+    const near = builds
+      .map((b) => ({ b, d: Math.hypot(b.x - fx, b.z - fz) }))
+      .filter((x) => x.d < 55)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 16);
+    const keep = new Set(near.map((x) => x.b.uid));
+    for (const { b } of near) {
       let m = this.meshes.get(b.uid);
       if (!m) {
         const def = BUILDABLES.find((x) => x.id === b.id)!;
@@ -54,7 +68,7 @@ export class BuildView {
           new THREE.BoxGeometry(...def.size),
           new THREE.MeshStandardMaterial({ color: MATS[b.mat], roughness: 0.85 }),
         );
-        mesh.castShadow = true;
+        mesh.castShadow = false;
         mesh.receiveShadow = true;
         m = mesh;
         this.meshes.set(b.uid, m);
@@ -64,6 +78,13 @@ export class BuildView {
       m.position.set(b.x, b.y + def.size[1] / 2, b.z);
       m.rotation.y = b.rot;
       if (b.id === 'door' && b.open) m.rotation.y = b.rot + Math.PI / 2;
+      m.visible = true;
+    }
+    for (const [id, m] of this.meshes) {
+      if (!keep.has(id)) {
+        this.group.remove(m);
+        this.meshes.delete(id);
+      }
     }
     this.wardRing.visible = wardOn;
     this.wardRing.position.set(camp.x, camp.y + 0.08, camp.z);
