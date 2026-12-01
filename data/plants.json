@@ -11,5 +11,14 @@
     "yieldQty": 4,
     "toastGrow": "toast.farm_ready",
     "toastPlant": "toast.farm_plant"
-  }
+  },
+  "floridaFlora": [
+    "royal_palm",
+    "sabal",
+    "mangrove",
+    "live_oak",
+    "bougainvillea",
+    "hibiscus"
+  ],
+  "moontrailFlora": ["pine", "birch", "fern", "boulder"]
 }

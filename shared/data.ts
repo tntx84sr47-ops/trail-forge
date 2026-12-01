@@ -3,6 +3,7 @@ import recipesJson from '../data/recipes.json';
 import buildablesJson from '../data/buildables.json';
 import animalsJson from '../data/animals.json';
 import plantsJson from '../data/plants.json';
+import albumJson from '../data/album.json';
 
 export type ItemId = keyof typeof itemsJson.items & string;
 
@@ -75,3 +76,5 @@ export const ANIM_FOR = Object.fromEntries(
 ) as Record<ResourceKind, string>;
 
 export const FARM_CFG = plantsJson.farm;
+
+export const ALBUM_CARDS = albumJson.cards;
