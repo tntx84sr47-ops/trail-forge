@@ -1646,6 +1646,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       const sin = Math.sin(p.yaw);
       const cos = Math.cos(p.yaw);
+      // Camera-relative wish: +ix = character/screen right, +iz = forward
       const wishX = ix * cos + iz * sin;
       const wishZ = -ix * sin + iz * cos;
       p.velocity.x = wishX * speed * Math.min(1, inputLen);

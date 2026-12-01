@@ -102,11 +102,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <button type="button" id="errorToast" class="toast error-toast" hidden></button>
     <div id="childHint" class="child-hint" hidden></div>
     <div id="tutorial" class="tutorial" hidden>
-      <ol>
-        <li data-i18n="tutorial.1"></li>
-        <li data-i18n="tutorial.2"></li>
-        <li data-i18n="tutorial.3"></li>
-      </ol>
+      <span data-i18n="tutorial.1"></span>
     </div>
     <div id="reticle" class="reticle" hidden></div>
     <svg id="aimPath" class="aim-path" hidden></svg>
@@ -173,7 +169,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   };
   const tutorialEl = root.querySelector('#tutorial') as HTMLElement;
   const tutorialStarted = performance.now();
-  const TUTORIAL_MS = 30_000;
+  const TUTORIAL_MS = 12_000;
+  const tutKeys = ['tutorial.1', 'tutorial.2', 'tutorial.3'] as const;
+  let tutIdx = 0;
+  let tutDismissed = false;
+  const tutSpan = tutorialEl.querySelector('[data-i18n]') as HTMLElement;
+  window.setInterval(() => {
+    if (tutDismissed) return;
+    tutIdx = (tutIdx + 1) % tutKeys.length;
+    tutSpan.setAttribute('data-i18n', tutKeys[tutIdx]!);
+    tutSpan.textContent = t(tutKeys[tutIdx]!);
+  }, 3500);
   const menuEl = root.querySelector('#menu') as HTMLElement;
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
@@ -1037,7 +1043,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
       root.classList.toggle('family', g.state.familyMode);
       root.classList.toggle('playing', g.state.panel !== 'menu');
-      const tutOn = performance.now() - tutorialStarted < TUTORIAL_MS && g.state.panel === null;
+      if (!tutDismissed && (Math.hypot(controls.stickX, controls.stickZ) > 0.35 || g.state.captureScore > 0)) {
+        tutDismissed = true;
+      }
+      const tutOn =
+        !tutDismissed && performance.now() - tutorialStarted < TUTORIAL_MS && g.state.panel === null;
       tutorialEl.hidden = !tutOn;
       const hint = g.state.coop.helperInbox[g.state.coop.helperInbox.length - 1];
       if (g.state.coop.seat === 'child' && hint) {
