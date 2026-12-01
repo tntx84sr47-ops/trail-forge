@@ -11,9 +11,15 @@ function bytesToUtf8(b: Uint8Array): string {
 }
 
 /** Base64 encode (Node + browser, no DOM atob/btoa required). */
+function hasNodeBuffer(): boolean {
+  return typeof globalThis !== 'undefined' && 'Buffer' in globalThis;
+}
+
 export function encodeSaveCode(json: string): string {
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(json, 'utf8').toString('base64');
+  if (hasNodeBuffer()) {
+    const Buf = (globalThis as unknown as { Buffer: { from(s: string, enc: string): { toString(enc: string): string } } })
+      .Buffer;
+    return Buf.from(json, 'utf8').toString('base64');
   }
   const bytes = utf8ToBytes(json);
   let binary = '';
@@ -22,8 +28,10 @@ export function encodeSaveCode(json: string): string {
 }
 
 export function decodeSaveCode(code: string): string {
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(code, 'base64').toString('utf8');
+  if (hasNodeBuffer()) {
+    const Buf = (globalThis as unknown as { Buffer: { from(s: string, enc: string): { toString(enc: string): string } } })
+      .Buffer;
+    return Buf.from(code, 'base64').toString('utf8');
   }
   const binary = atob(code);
   const bytes = new Uint8Array(binary.length);
@@ -74,10 +82,11 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (typeof blob.score === 'number') state.captureScore = blob.score;
   const partial = blob.state;
   if (!partial) return;
-  if (partial.inventory) state.inventory = structuredClone(partial.inventory);
+  const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+  if (partial.inventory) state.inventory = clone(partial.inventory);
   if (partial.vitals) Object.assign(state.vitals, partial.vitals);
-  if (partial.builds) state.builds = structuredClone(partial.builds);
-  if (partial.farms) state.farms = structuredClone(partial.farms);
+  if (partial.builds) state.builds = clone(partial.builds);
+  if (partial.farms) state.farms = clone(partial.farms);
   if (partial.journal) state.journal = [...partial.journal];
   if (partial.album) state.album = [...partial.album];
   if (partial.ward) state.ward = { ...state.ward, ...partial.ward };

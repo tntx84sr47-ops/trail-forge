@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { AnimalState, HorseState, NpcState } from '../mock-game';
+import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 
 function M(c: number | string, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
@@ -334,22 +334,30 @@ export class FaunaView {
     this.t += dt;
     const fx = focus?.x ?? 0;
     const fz = focus?.z ?? 0;
-    for (const a of animals) {
+    const animalKeep = new Set<string>();
+    const rankedAnimals = animals
+      .map((a) => ({
+        a,
+        d: Math.hypot(a.x - fx, a.z - fz),
+        fly: ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
+      }))
+      .filter((x) => x.d < (x.fly ? 55 : 32))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 14);
+    for (const { a } of rankedAnimals) {
+      animalKeep.add(a.id);
       let m = this.animals.get(a.id);
       if (!m) {
         m = createAnimalMesh(a.kind);
         this.animals.set(a.id, m);
         this.group.add(m);
       }
-      const dist = Math.hypot(a.x - fx, a.z - fz);
       const fly = !!m.userData.fly;
-      // Birds stay visible farther — flocks are the sky life
-      m.visible = dist < (fly ? 70 : 42);
-      if (!m.visible) continue;
       const swim = !!m.userData.swim;
       const y = fly ? a.y + Math.sin(this.t * 2.4 + a.x) * 0.55 : swim ? a.y + 0.4 : a.y;
       m.position.set(a.x, y, a.z);
       m.rotation.y = a.yaw;
+      m.visible = true;
       if (fly) {
         const flap = Math.sin(this.t * 14 + a.z) * 0.55;
         m.rotation.z = flap * 0.2;
@@ -357,7 +365,22 @@ export class FaunaView {
         if (m.userData.wingR) m.userData.wingR.rotation.x = -flap;
       }
     }
+    for (const [id, m] of this.animals) {
+      if (!animalKeep.has(id)) {
+        this.group.remove(m);
+        this.animals.delete(id);
+      }
+    }
     for (const h of horses) {
+      const near = !h.mounted && Math.hypot(h.x - fx, h.z - fz) < 40;
+      if (!near) {
+        const old = this.horses.get(h.id);
+        if (old) {
+          this.group.remove(old);
+          this.horses.delete(h.id);
+        }
+        continue;
+      }
       let m = this.horses.get(h.id);
       if (!m) {
         m = createHorseMesh();
@@ -366,7 +389,7 @@ export class FaunaView {
       }
       m.position.set(h.x, h.y, h.z);
       m.rotation.y = h.yaw;
-      m.visible = !h.mounted && Math.hypot(h.x - fx, h.z - fz) < 48;
+      m.visible = true;
     }
     const alive = new Set(npcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {
@@ -375,7 +398,20 @@ export class FaunaView {
         this.npcs.delete(id);
       }
     }
-    for (const n of npcs) {
+    const nearNpcs = npcs
+      .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
+      .filter((x) => x.d < 40)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 8)
+      .map((x) => x.n);
+    const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
+    for (const [id, m] of this.npcs) {
+      if (!nearNpcIds.has(id)) {
+        this.group.remove(m);
+        this.npcs.delete(id);
+      }
+    }
+    for (const n of nearNpcs) {
       let m = this.npcs.get(n.id);
       if (!m) {
         m = createNpcMesh(n);
@@ -389,7 +425,7 @@ export class FaunaView {
       }
       m.position.set(n.x, n.y, n.z);
       m.rotation.y = n.yaw;
-      m.visible = Math.hypot(n.x - fx, n.z - fz) < 55;
+      m.visible = true;
 
       // Hostile / hired read on cloth color
       if (m.userData.torsoMat) {

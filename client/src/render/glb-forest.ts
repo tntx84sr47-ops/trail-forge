@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { Game } from '../mock-game';
+import type { Game } from '@shared/index.ts';
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();

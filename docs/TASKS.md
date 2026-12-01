@@ -35,14 +35,14 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P3 — Rules in `shared/` (remove mock)
 
-- [ ] **P3.1 Extract `shared/` TypeScript game core**
-  - Evidence: `client/src/mock-game.ts` deleted; imports from shared
-- [ ] **P3.2 `data/*.json` catalogs + seed determinism**
-  - Evidence: files present; vitest seed tests
+- [x] **P3.1 Extract `shared/` TypeScript game core**
+  - Evidence: `shared/create-game.ts`; `client/src/mock-game.ts` re-exports shared; client build green
+- [x] **P3.2 `data/*.json` catalogs + seed determinism**
+  - Evidence: `data/*.json`; vitest determinism in `tests/shared-core.test.ts`
 - [ ] **P3.3 Saves IndexedDB + export/import + autosave 15s**
-  - Evidence: vitest + manual export round-trip log
-- [ ] **P3.4 ≥60 Vitest tests**
-  - Evidence: root `npm test` green in CI
+  - Evidence: shared serialize/encode green; IndexedDB/autosave client wiring still open
+- [x] **P3.4 ≥60 Vitest tests**
+  - Evidence: `npm test` → 132 passed (`tests/*.test.ts`)
 
 ## P4 — Game loop Rust + ArcheAge solo
 

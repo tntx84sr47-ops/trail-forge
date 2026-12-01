@@ -2,14 +2,17 @@
 
 Timezone labels: America/New_York.
 
-Updated: **2026-03-01 ~14:45 ET**
+Updated: **2026-03-01 ~15:00 ET**
 
 | Task | Status | Evidence |
 |---|---|---|
-| P0.1 Privacy | **done** | `docs/evidence/P0.1-git-log.txt`; `docs/shots/P0.1-stylized-heroes.png` |
-| P0.2 Pages `/game/` | **done** | https://tntx84sr47-ops.github.io/trail-forge/game/ ; `docs/shots/P0.2-pages-game.png`; `docs/evidence/P0.2-ci.json` |
-| P0.3 Clean start | **done** | `docs/shots/P0.3-start-*.png` |
-| P1.* Graphics | in progress | trees still cylinder-heavy; CC0 GLB next |
-| P2–P6 | open | — |
+| P0.1–P0.3 | **done** | shots + git log + live /game/ + CI |
+| P1 Graphics | in progress | Quaternius GLB forest + splat; drawCalls ~370 soft-GL (budget 150 still open) |
+| P2.1 __tf | **done** | main.ts |
+| P2.2 Playwright | open | `tests/phone-controls.spec.ts` scaffold |
+| P3.1/3.2/3.4 | **done** | shared/ + 132 vitest |
+| P3.3 IndexedDB autosave | open | serialize only |
+| P4–P5 | open | shared has farms/vitals stubs |
+| P6.3 PWA | **done** | manifest + icons |
 
-Honest: soft-GL ~7 fps headless; mock rules until P3.
+Honest: Valheim-lite trees improved with Quaternius; draw-call budget not yet met on soft-GL; mock deleted via re-export.

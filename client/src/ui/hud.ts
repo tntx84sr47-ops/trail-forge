@@ -2,7 +2,7 @@ import { t, getLocale, setLocale, type Locale } from '../i18n';
 import { ITEMS } from '../data/items';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
-import type { Game } from '../mock-game';
+import type { Game } from '@shared/index.ts';
 
 /**
  * Control scheme inspired by current top open-world mobile games

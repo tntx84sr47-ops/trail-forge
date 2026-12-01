@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Game } from '../mock-game';
+import type { Game } from '@shared/index.ts';
 
 export class CameraRig {
   readonly camera: THREE.PerspectiveCamera;
