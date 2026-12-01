@@ -343,7 +343,7 @@ export class FaunaView {
       }))
       .filter((x) => x.d < (x.fly ? 55 : 32))
       .sort((a, b) => a.d - b.d)
-      .slice(0, 14);
+      .slice(0, 8);
     for (const { a } of rankedAnimals) {
       animalKeep.add(a.id);
       let m = this.animals.get(a.id);
@@ -402,7 +402,7 @@ export class FaunaView {
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
       .filter((x) => x.d < 40)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 8)
+      .slice(0, 4)
       .map((x) => x.n);
     const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {

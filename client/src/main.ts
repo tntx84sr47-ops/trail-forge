@@ -395,7 +395,7 @@ function frame(now: number) {
     game.state.build.canPlace,
     game.state.build.mat,
   );
-  builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius);
+  builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position);
 
   sky.update(game.state.timeOfDay, character.root.position);
   weather.update(dt, game.state.weather, character.root.position, game.state.wind);

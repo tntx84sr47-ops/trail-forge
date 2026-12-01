@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Game } from '@shared/index.ts';
 
 const loader = new GLTFLoader();
@@ -34,7 +35,7 @@ async function loadParts(url: string): Promise<MeshPart[]> {
   });
   if (!geos.length || !mat) throw new Error('no mesh in ' + url);
   // One draw call per tree species: merge trunk+foliage
-  const merged = geos.length === 1 ? geos[0] : (await import('three/examples/jsm/utils/BufferGeometryUtils.js')).mergeGeometries(geos, false);
+  const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
   if (!merged) throw new Error('merge failed ' + url);
   for (const g of geos) if (g !== merged) g.dispose();
   const parts = [{ geo: merged, mat }];

@@ -16,3 +16,5 @@ Defaults chosen when the brief was ambiguous. No owner questions.
 | 2026-03-01 | Vitals in shared: hunger/warmth/fatigue tick (family mode routes lethal melee/hostile to fatigue) | P3/P4 bridge |
 
 | 2026-03-01 | Root `npm run build` stages client into `dist/game/`; Pages workflow file unchanged (GitHub OAuth lacks `workflow` scope). PR preview YAML kept as `docs/proposed-pr-preview.yml` until a token with workflow scope can add it. | P0.2 blocker workaround |
+
+| 2026-03-01 | Draw-call budget ≤150 not yet met on soft-GL headless (~250 after LOD caps). Continue merging character meshes / GPU frustum. | P1 perf |
