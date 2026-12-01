@@ -20,12 +20,14 @@ import { CameraRig } from './camera/rig';
 import { createControlState, DesktopInput } from './input/controls';
 import { mountHud } from './ui/hud';
 import { setLocale, getLocale } from './i18n';
+import { startAutosave } from './save/idb';
 
 setLocale(getLocale());
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui-root')!;
 let game = createGame({ seed: 42, mapId: 'moontrail' });
+startAutosave(() => game.state, 15_000);
 const hud = mountHud(uiRoot, game);
 const deskState = createControlState();
 const desktop = new DesktopInput(canvas, deskState);

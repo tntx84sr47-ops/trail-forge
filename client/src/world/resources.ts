@@ -53,36 +53,23 @@ function warpRock(geo: THREE.BufferGeometry, amount: number, seed: number) {
 
 function makeStone(): THREE.Group {
   const g = new THREE.Group();
-  const colors = [0x8a8a86, 0x6e726e, 0x9a9690, 0x757870, 0xa09c96];
-  const seed = Math.random() * 40;
-  const n = 2 + Math.floor(Math.random() * 3);
-  for (let i = 0; i < n; i++) {
-    const r = 0.28 + Math.random() * 0.42;
-    // Smooth sphere base → warped into a worn boulder (not crystal / pyramid facets)
-    const geo = new THREE.SphereGeometry(r, 14, 10);
-    warpRock(geo, 0.22 + Math.random() * 0.2, seed + i * 3.1);
-    const mesh = new THREE.Mesh(geo, M(colors[i % colors.length], 0.96));
-    mesh.scale.set(1.05 + Math.random() * 0.55, 0.36 + Math.random() * 0.28, 0.95 + Math.random() * 0.45);
-    mesh.position.set((Math.random() - 0.5) * 0.9, mesh.scale.y * r * 0.5, (Math.random() - 0.5) * 0.9);
-    mesh.rotation.set(Math.random() * 0.45, Math.random() * Math.PI * 2, Math.random() * 0.3);
-    mesh.castShadow = true;
-    g.add(mesh);
-  }
+  const r = 0.45;
+  const geo = new THREE.SphereGeometry(r, 10, 8);
+  warpRock(geo, 0.28, Math.random() * 40);
+  const mesh = new THREE.Mesh(geo, M(0x8a8a86, 0.96));
+  mesh.scale.set(1.2, 0.45, 1.1);
+  mesh.position.y = mesh.scale.y * r * 0.5;
+  mesh.castShadow = true;
+  g.add(mesh);
   g.userData.kind = 'stone';
   return g;
 }
 
 function makeFiber(): THREE.Group {
   const g = new THREE.Group();
-  for (let i = 0; i < 5; i++) {
-    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.9 + (i % 3) * 0.15, 5), M(0x5aaa42));
-    blade.position.set((i - 2) * 0.18, 0.45, (i % 2) * 0.12);
-    blade.rotation.z = (i - 2) * 0.12;
-    g.add(blade);
-  }
-  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), M(0x7aba48));
-  tuft.position.y = 0.55;
-  tuft.scale.set(1.2, 0.7, 1.2);
+  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), M(0x5aaa42));
+  tuft.position.y = 0.35;
+  tuft.scale.set(1.1, 1.4, 1.1);
   g.add(tuft);
   g.userData.kind = 'fiber';
   return g;
@@ -92,13 +79,7 @@ function makeScrap(): THREE.Group {
   const g = new THREE.Group();
   const crate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.55), M(0x6a4a30));
   crate.position.y = 0.22;
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.4), M(0x8a9098, 0.45));
-  plate.position.set(0.15, 0.48, 0.05);
-  plate.rotation.z = 0.2;
-  const gear = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 10), M(0x7a8088, 0.35));
-  gear.rotation.x = Math.PI / 2;
-  gear.position.set(-0.25, 0.35, 0.2);
-  g.add(crate, plate, gear);
+  g.add(crate);
   g.userData.kind = 'scrap';
   return g;
 }
