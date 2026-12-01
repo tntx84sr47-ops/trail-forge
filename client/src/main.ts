@@ -10,6 +10,7 @@ import {
   createCharacter,
   type CharacterRig,
   type HeroTextures,
+  type AdamTextures,
 } from './actors/character';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
@@ -102,14 +103,29 @@ scene.add(fauna.group, builds.group, resources.group);
     game.state.player.yaw = Math.atan2(a.x - game.state.player.position.x, a.z - game.state.player.position.z);
     return a.id;
   },
+  goCamp() {
+    const c = game.state.camp;
+    // Stay inside the clear camp pad (harvest trees start ~5.5m out)
+    game.state.player.position.x = c.x - 0.4;
+    game.state.player.position.z = c.z + 1.2;
+    game.state.player.position.y = game.heightAt(c.x, c.z) + 1;
+    game.state.player.yaw = 0.35;
+    game.state.companion.carried = false;
+    game.state.companion.x = c.x + 1.1;
+    game.state.companion.z = c.z + 2.0;
+    game.state.companion.y = game.heightAt(c.x + 1.1, c.z + 2.0);
+    game.state.companion.yaw = -0.4;
+    return true;
+  },
 };
 
 const camRig = new CameraRig();
 let heroTextures: HeroTextures | undefined;
+let adamTextures: AdamTextures | undefined;
 let character: CharacterRig = createHeroFromPhoto();
 character.setSlots?.(game.state.player.slots);
 scene.add(character.root);
-const adam = createAdamCompanion();
+let adam: CharacterRig = createAdamCompanion();
 scene.add(adam.root);
 
 const texLoader = new THREE.TextureLoader();
@@ -125,6 +141,19 @@ Promise.all([
     scene.add(character.root);
   })
   .catch((err) => console.warn('hero textures', err));
+
+Promise.all([
+  texLoader.loadAsync('./assets/characters/adam-face.png'),
+  texLoader.loadAsync('./assets/characters/adam-shirt.jpg'),
+  texLoader.loadAsync('./assets/characters/adam-pants.jpg'),
+])
+  .then(([face, shirt, pants]) => {
+    adamTextures = { face, shirt, pants };
+    scene.remove(adam.root);
+    adam = createAdamCompanion(adamTextures);
+    scene.add(adam.root);
+  })
+  .catch((err) => console.warn('adam textures', err));
 
 let colliders: THREE.Object3D[] = [terrain, trees];
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
@@ -282,7 +311,7 @@ function frame(now: number) {
     adam.root.position.set(c.x, c.y, c.z);
     adam.root.rotation.y = c.yaw;
   }
-  adam.update(dt);
+  adam.update(dt, camRig.camera);
   adam.setVisibleBody(true);
 
   fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
