@@ -55,28 +55,42 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     colors[i * 3 + 1] = dirt;
     colors[i * 3 + 2] = rock;
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  // Custom splat weights — NOT vertexColors (Three would multiply albedo by weights and crush brightness).
+  geo.setAttribute('splat', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
 
-  const grassMap = loadRepeat('./assets/ground/grass_diff.jpg', florida ? 56 : 42);
-  const dirtMap = loadRepeat('./assets/ground/dirt_diff.jpg', 40);
-  const rockMap = loadRepeat('./assets/ground/rock_diff.jpg', 36);
-  const sandMap = loadRepeat('./assets/ground/sand_diff.jpg', 50);
-  const grassNor = loadNor('./assets/ground/grass_nor.jpg', florida ? 56 : 42);
-  const dirtNor = loadNor('./assets/ground/dirt_nor.jpg', 40);
+  const grassMap = loadRepeat('./assets/ground/grass_diff.jpg', florida ? 72 : 58);
+  const dirtMap = loadRepeat('./assets/ground/dirt_diff.jpg', 52);
+  const rockMap = loadRepeat('./assets/ground/rock_diff.jpg', 48);
+  const sandMap = loadRepeat('./assets/ground/sand_diff.jpg', 64);
+  const grassNor = loadNor('./assets/ground/grass_nor.jpg', florida ? 72 : 58);
+  const dirtNor = loadNor('./assets/ground/dirt_nor.jpg', 52);
 
   const mat = new THREE.MeshStandardMaterial({
     map: grassMap,
     normalMap: grassNor,
-    roughness: 0.92,
+    color: new THREE.Color(0xb8c98a),
+    roughness: 0.88,
     metalness: 0.02,
-    vertexColors: true,
+    vertexColors: false,
   });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uDirt = { value: dirtMap };
     shader.uniforms.uRock = { value: rockMap };
     shader.uniforms.uSand = { value: sandMap };
     shader.uniforms.uDirtNor = { value: dirtNor };
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        attribute vec3 splat;
+        varying vec3 vSplat;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vSplat = splat;`,
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -84,7 +98,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         uniform sampler2D uDirt;
         uniform sampler2D uRock;
         uniform sampler2D uSand;
-        uniform sampler2D uDirtNor;`,
+        uniform sampler2D uDirtNor;
+        varying vec3 vSplat;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -93,12 +108,15 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         vec4 dirtSample = texture2D(uDirt, vMapUv);
         vec4 rockSample = texture2D(uRock, vMapUv);
         vec4 sandSample = texture2D(uSand, vMapUv);
-        float gW = vColor.r;
-        float dW = vColor.g;
-        float rW = vColor.b;
+        float gW = vSplat.r;
+        float dW = vSplat.g;
+        float rW = vSplat.b;
         float sW = clamp(1.0 - (gW + dW + rW), 0.0, 1.0);
-        vec4 splat = diffuseColor * gW + dirtSample * dW + rockSample * rW + sandSample * sW;
-        diffuseColor = vec4(splat.rgb, diffuseColor.a);
+        vec4 splatCol = diffuseColor * gW + dirtSample * dW + rockSample * rW + sandSample * sW;
+        // Soft-GL / unloaded maps: keep a readable green floor instead of black
+        float lum = dot(splatCol.rgb, vec3(0.2126, 0.7152, 0.0722));
+        if (lum < 0.04) splatCol.rgb = vec3(0.42, 0.55, 0.28);
+        diffuseColor = vec4(splatCol.rgb, diffuseColor.a);
         `,
       );
     (mat as THREE.MeshStandardMaterial & { userData: { shader?: unknown } }).userData.shader = shader;
@@ -206,19 +224,17 @@ export function createTrees(game: Game, count: number): THREE.Group {
   const lake = game.state.lake;
 
   // Trunks + opaque crowns (ghost crowns read as "stumps only" on phone)
-  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.22, 6.4, 6);
-  const crownA = florida ? new THREE.SphereGeometry(1.35, 10, 8) : new THREE.ConeGeometry(1.35, 3.4, 8);
-  const crownB = florida ? new THREE.SphereGeometry(1.1, 9, 7) : new THREE.SphereGeometry(1.25, 10, 8);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
-  const crownMatA = new THREE.MeshStandardMaterial({
-    color: florida ? 0x4ea85a : 0x3f8f4a,
-    roughness: 0.92,
-    metalness: 0.02,
+  // Short trunks: landscape 844×390 third-person boom crops tall canopies off the top edge.
+  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.24, 3.6, 6);
+  const crownA = florida ? new THREE.SphereGeometry(1.55, 10, 8) : new THREE.ConeGeometry(1.55, 2.8, 8);
+  const crownB = florida ? new THREE.SphereGeometry(1.3, 9, 7) : new THREE.SphereGeometry(1.4, 10, 8);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.95 });
+  // Unlit crowns — soft-GL/SwiftShader crushed MeshStandard greens into near-black poles
+  const crownMatA = new THREE.MeshBasicMaterial({
+    color: florida ? 0x52c862 : 0x45c858,
   });
-  const crownMatB = new THREE.MeshStandardMaterial({
-    color: florida ? 0x5cbc68 : 0x4aa055,
-    roughness: 0.9,
-    metalness: 0.02,
+  const crownMatB = new THREE.MeshBasicMaterial({
+    color: florida ? 0x68d870 : 0x58d068,
   });
 
   const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
@@ -229,25 +245,25 @@ export function createTrees(game: Game, count: number): THREE.Group {
   let nA = 0;
   let nB = 0;
 
-  const tryPlace = (x: number, z: number, scaleBias = 1) => {
+  const tryPlace = (x: number, z: number, scaleBias = 1, minCamp = 10) => {
     if (n >= count) return false;
     const distCamp = Math.hypot(x - camp.x, z - camp.z);
-    if (distCamp < 10) return false;
+    if (distCamp < minCamp) return false;
     const y = game.heightAt(x, z);
     if (y < 5.5 || y > 22) return false;
     if (Math.hypot(x - lake.x, z - lake.z) < 98) return false;
     const s = (1.05 + Math.random() * 1.15) * scaleBias;
-    dummy.position.set(x, y + 3.2 * s, z);
+    dummy.position.set(x, y + 1.7 * s, z);
     dummy.scale.set(s, s, s);
     dummy.rotation.y = Math.random() * Math.PI;
     dummy.updateMatrix();
     trunkMesh.setMatrixAt(n, dummy.matrix);
     const bush = Math.random() < 0.22;
-    // Crown sits on the trunk top (visible from third-person boom, not only as "poles")
-    dummy.position.y = y + (florida ? (bush ? 5.2 : 6.2) : bush ? 5.4 : 6.5) * s;
+    // Crown just above short trunk — stays inside phone landscape FOV
+    dummy.position.y = y + (bush ? 3.1 : 3.4) * s;
     if (bush) {
-      const sb = s * 0.95;
-      dummy.scale.set(sb, sb * 0.8, sb);
+      const sb = s * 1.05;
+      dummy.scale.set(sb, sb * 0.9, sb);
       dummy.updateMatrix();
       crownMeshB.setMatrixAt(nB++, dummy.matrix);
     } else {
@@ -277,6 +293,11 @@ export function createTrees(game: Game, count: number): THREE.Group {
         1.05 + (i % 5) * 0.1,
       );
     }
+  }
+  // Showcase grove just outside tent pad — crowns readable in camp/lookTrees shots
+  for (let i = 0; i < 8 && n < count; i++) {
+    const ang = face - 0.9 + (i / 7) * 1.8;
+    tryPlace(camp.x + Math.sin(ang) * (8.5 + (i % 3)), camp.z + Math.cos(ang) * (8.5 + (i % 3)), 1.35, 7.5);
   }
   // Extra thicket in the camera-forward cone
   for (let i = 0; i < 20 && n < count; i++) {

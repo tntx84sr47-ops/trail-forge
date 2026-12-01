@@ -113,6 +113,27 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 }
 #hud.portrait-blocked > :not(#rotateGate) { visibility: hidden !important; }
 
+.thought-layer, .presence-layer {
+  pointer-events: none; position: absolute; inset: 0; z-index: 4; overflow: hidden;
+}
+.thought-bubble {
+  position: absolute; transform: translate(-50%, -100%);
+  max-width: 160px; padding: 6px 10px; border-radius: 12px 12px 12px 4px;
+  background: rgba(255,252,245,.92); color: #1a2218; font-size: 12px; font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.thought-bubble::after {
+  content: ''; position: absolute; left: 14px; bottom: -6px;
+  border: 6px solid transparent; border-top-color: rgba(255,252,245,.92); border-bottom: 0;
+}
+.presence-tri {
+  position: absolute; width: 0; height: 0; transform: translate(-50%, -100%);
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-bottom: 12px solid #3dcf7a; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5));
+}
+.presence-tri.adam { border-bottom-color: #5ec8ff; }
+.presence-tri.npc { border-bottom-color: #f0c14a; }
+
 .stick {
   pointer-events: auto; position: absolute; left: max(16px, env(safe-area-inset-left));
   bottom: max(22px, env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 999px;

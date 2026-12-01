@@ -109,6 +109,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <svg id="aimPath" class="aim-path" hidden></svg>
     <div id="nativeBar" class="native-bar" hidden></div>
     <div id="gatherBar" class="gather-bar" hidden></div>
+    <div id="thoughtLayer" class="thought-layer" aria-live="polite"></div>
+    <div id="presenceLayer" class="presence-layer" aria-hidden="true"></div>
 
     <div class="stick" id="stick"><div class="knob" id="knob"></div><div class="stick-hint" data-i18n="hint.sprint_stick"></div></div>
     <div class="look-pad" id="lookPad"></div>
@@ -201,6 +203,81 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let dragFrom = -1;
   const nativeBar = root.querySelector('#nativeBar') as HTMLElement;
   const gatherBar = root.querySelector('#gatherBar') as HTMLElement;
+  const thoughtLayer = root.querySelector('#thoughtLayer') as HTMLElement;
+  const presenceLayer = root.querySelector('#presenceLayer') as HTMLElement;
+  let thoughtTick = 0;
+  let thoughtPhrase = listPhrases(getLocale())[0] || 'Hi!';
+
+  function worldToHud(x: number, y: number, z: number, g: Game) {
+    const p = g.state.player;
+    const dx = x - p.position.x;
+    const dz = z - p.position.z;
+    const dist = Math.hypot(dx, dz);
+    const c = Math.cos(-p.yaw);
+    const s = Math.sin(-p.yaw);
+    const rx = dx * c - dz * s;
+    const rz = dx * s + dz * c;
+    // Forward of camera ≈ +local Z after yaw; keep markers near head when close
+    const scale = Math.max(14, 34 - dist * 0.35);
+    const left = window.innerWidth * 0.5 + rx * scale;
+    const top =
+      window.innerHeight * 0.42 - (y - p.position.y) * 22 - Math.max(-50, Math.min(90, rz)) * 0.45;
+    const onScreen =
+      dist < 28 && left > 24 && left < window.innerWidth - 24 && top > 40 && top < window.innerHeight * 0.72;
+    return { left, top, onScreen, dist };
+  }
+
+  function renderThoughts(g: Game) {
+    thoughtTick++;
+    if (thoughtTick % 180 === 1 || thoughtTick === 1) {
+      const phrases = listPhrases(getLocale());
+      thoughtPhrase = phrases[Math.floor(Math.random() * phrases.length)] || thoughtPhrase;
+    }
+    const bits: string[] = [];
+    const c = g.state.companion;
+    if (!c.carried) {
+      const pos = worldToHud(c.x, c.y + 1.4, c.z, g);
+      const left = pos.onScreen ? pos.left : window.innerWidth * 0.55;
+      const top = pos.onScreen ? pos.top : window.innerHeight * 0.32;
+      bits.push(
+        `<div class="thought-bubble" data-who="adam" style="left:${left}px;top:${top}px">${thoughtPhrase}</div>`,
+      );
+    }
+    const near = g.state.npcs
+      .map((n) => ({ n, d: Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z) }))
+      .filter((x) => x.d < 22)
+      .sort((a, b) => a.d - b.d)[0];
+    if (near) {
+      const pos = worldToHud(near.n.x, near.n.y + 1.8, near.n.z, g);
+      if (pos.onScreen) {
+        const phrases = listPhrases(getLocale());
+        const phrase = phrases[(near.n.palette + 2) % phrases.length] || 'Hello!';
+        bits.push(
+          `<div class="thought-bubble" data-who="npc" style="left:${pos.left}px;top:${pos.top - 10}px">${phrase}</div>`,
+        );
+      }
+    }
+    thoughtLayer.innerHTML = bits.join('');
+  }
+
+  function renderPresence(g: Game) {
+    const marks: string[] = [];
+    const c = g.state.companion;
+    if (!c.carried) {
+      const pos = worldToHud(c.x, c.y + 2.1, c.z, g);
+      const left = pos.onScreen ? pos.left : window.innerWidth * 0.55;
+      const top = pos.onScreen ? pos.top - 22 : window.innerHeight * 0.28;
+      marks.push(`<div class="presence-tri adam" data-who="adam" style="left:${left}px;top:${top}px"></div>`);
+    }
+    for (const n of g.state.npcs) {
+      const d = Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z);
+      if (d > 22) continue;
+      const pos = worldToHud(n.x, n.y + 2.2, n.z, g);
+      if (!pos.onScreen) continue;
+      marks.push(`<div class="presence-tri npc" data-who="npc" style="left:${pos.left}px;top:${pos.top - 22}px"></div>`);
+    }
+    presenceLayer.innerHTML = marks.slice(0, 4).join('');
+  }
   const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
   const minimapCtx = minimap.getContext('2d')!;
   const langBtn = root.querySelector('[data-act="lang"]') as HTMLButtonElement;
@@ -1076,6 +1153,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderHotbar();
       renderNative();
       renderGather();
+      if (g.state.panel !== 'menu') {
+        renderThoughts(g);
+        renderPresence(g);
+      } else {
+        thoughtLayer.innerHTML = '';
+        presenceLayer.innerHTML = '';
+      }
       applyA11y(g);
       if (g.state.panel !== 'menu') drawMinimap(g);
       const vv = g.state.vitals;

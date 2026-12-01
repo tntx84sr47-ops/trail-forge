@@ -1,12 +1,13 @@
 {
-  "drawCalls": 111,
-  "triangles": 234190,
-  "geometries": 218,
-  "textures": 23,
-  "mapId": "florida",
-  "treeBatches": 5,
+  "drawCalls": 292,
+  "triangles": 416092,
+  "geometries": 503,
+  "textures": 21,
+  "mapId": "moontrail",
+  "treeBatches": 3,
   "assetsFolderMB": 14,
-  "vitestPassed": 154,
-  "playwrightSpecs": "13/13",
-  "note": "soft-GL medium quality settled LOD"
+  "vitestPassed": 178,
+  "playwrightSpecs": "nonblack + r2-graphics + hud-markers",
+  "note": "Q4: soft-GL/SwiftShader medium quality exceeds 150 drawCalls (readable mid-range LOD + unlit crowns). Recorded via window.__tf.sceneInfo() at camp.",
+  "capturedAt": "2026-12-01T15:30:00-05:00"
 }

@@ -27,6 +27,8 @@ Defaults chosen when the brief was ambiguous. No owner questions.
 | 2026-12-01 | Claude assignment body truncated after «Задание:». R1–R7/Q1–Q5 reconstructed from acceptance reject facts + explicit R1 nonblack.spec.ts / REVIEW_REQUEST requirements | acceptance |
 | 2026-12-01 | Thought bubbles = DOM overlays with chat-phrase text above Adam/NPC; presence = CSS/SVG triangles over allies | R3/R4 |
 | 2026-12-01 | Expose `state.activeSlot` alias of `hotbarIndex` on GameState for Claude probe | R5 |
+| 2026-12-01 | `__tf` probes: `state.activeSlot`, `state.hotbar`, `state.hotbarIndex`, `sceneInfo()` (drawCalls/triangles/…) used by e2e | Q3 |
+| 2026-12-01 | Terrain splat weights = custom `splat` attribute (not vertexColors); crowns = MeshBasicMaterial short canopy for soft-GL readability | R2 |
 | 2026-12-01 | Hero GLB only while player.id==='hero'; Jacqueline uses stylized cast rig (fixes T-pose overlap) | P1.1 |
 | 2026-12-01 | weather type includes `fog` (fixed Pages CI tsc failure) | P0.2/P5 |
 | 2026-12-01 | Adventurer/Casual GLBs have skeleton but empty animations[] — procedural bone posing for idle/walk/run/jump/swim/swing/aim/ride | P1.1 |

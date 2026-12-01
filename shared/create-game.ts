@@ -523,6 +523,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     lake: { ...lake },
     hotbar: [...HOTBAR_TOOLS],
     hotbarIndex: 0,
+    activeSlot: 0,
     inventory: [
       { id: 'wood', qty: 24 },
       { id: 'stone', qty: 12 },
@@ -865,12 +866,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'hotbar':
           state.hotbarIndex = ((cmd.slot % 6) + 6) % 6;
+          state.activeSlot = state.hotbarIndex;
           break;
         case 'setHotbarItem': {
           const slot = ((cmd.slot % 6) + 6) % 6;
           if (cmd.itemId === null || ITEMS[cmd.itemId]) {
             state.hotbar[slot] = cmd.itemId;
             state.hotbarIndex = slot;
+            state.activeSlot = slot;
           }
           break;
         }
@@ -1454,6 +1457,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
     },
     tick(dt) {
+      state.activeSlot = state.hotbarIndex;
       const p = state.player;
       weatherT += dt;
       if (weatherT > 45) {

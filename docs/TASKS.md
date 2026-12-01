@@ -55,17 +55,26 @@ Protocol: task → code → test → browser 844×390 + 390×844 → `docs/shots
 
 - [x] **R1 Non-black 3D frame** — headless Chromium + SwiftShader must show a non-black world canvas from world entry. Evidence: `tests/e2e/nonblack.spec.ts` (6 scenes); shots `docs/shots/R1-*.png`
   - Evidence: `tests/e2e/nonblack.spec.ts` passed; 12 shots `docs/shots/R1-{camp,trees,lake,village,walk,lowq}-{land,port}.png`
-- [ ] **R2 Readable world graphics** — A-frame tent (not cone), tree crowns visible above trunks, terrain splat not flat mono. Evidence: shots `docs/shots/R2-*.png` + visual assert in nonblack/graphics check
-- [ ] **R3 Thought bubbles** — NPC/companion bubbles in DOM with non-empty phrase text. Evidence: test + `docs/shots/R3-*.png`
-- [ ] **R4 Presence triangles** — on-screen presence markers for Adam + nearby ally/NPC. Evidence: test + `docs/shots/R4-*.png`
-- [ ] **R5 Hotbar active slot** — `window.__tf.state.activeSlot` (and hotbarIndex) readable; tap/equip switch confirmed by test. Evidence: `tests/e2e/hotbar-slot.spec.ts` or vitest + shot `docs/shots/R5-*.png`
-- [ ] **R6 STATUS P0–P6 concrete** — replace «prior shots» with named files/tests per row. Evidence: `docs/STATUS.md`
-- [ ] **R7 OWNER_QA core loop** — script covers move/strafe, gather, hotbar swap, tent/crowns visible, non-black world — not only PIN/chat/photo. Evidence: `docs/OWNER_QA.md`
+- [x] **R2 Readable world graphics** — A-frame tent (not cone), tree crowns visible above trunks, terrain splat not flat mono. Evidence: shots `docs/shots/R2-*.png` + visual assert in nonblack/graphics check
+  - Evidence: `tests/e2e/r2-graphics.spec.ts`; `docs/shots/R2-{tent,crowns,terrain}-{land,port}.png`; tent group `camp-tent` ≥5 children; unlit crowns + splat attribute (not vertexColors)
+- [x] **R3 Thought bubbles** — NPC/companion bubbles in DOM with non-empty phrase text. Evidence: test + `docs/shots/R3-*.png`
+  - Evidence: `tests/e2e/hud-markers.spec.ts`; `docs/shots/R3-thoughts-{land,port}.png`
+- [x] **R4 Presence triangles** — on-screen presence markers for Adam + nearby ally/NPC. Evidence: test + `docs/shots/R4-*.png`
+  - Evidence: `tests/e2e/hud-markers.spec.ts`; `docs/shots/R4-presence-{land,port}.png`
+- [x] **R5 Hotbar active slot** — `window.__tf.state.activeSlot` (and hotbarIndex) readable; tap/equip switch confirmed by test. Evidence: `tests/e2e/hotbar-slot.spec.ts` or vitest + shot `docs/shots/R5-*.png`
+  - Evidence: `tests/active-slot.test.ts` + `tests/e2e/hud-markers.spec.ts` (command + pointerdown slot 4); `docs/shots/R5-hotbar-{land,port}.png`
+- [x] **R6 STATUS P0–P6 concrete** — replace «prior shots» with named files/tests per row. Evidence: `docs/STATUS.md`
+- [x] **R7 OWNER_QA core loop** — script covers move/strafe, gather, hotbar swap, tent/crowns visible, non-black world — not only PIN/chat/photo. Evidence: `docs/OWNER_QA.md`
 
 ## Quality gates — Q1–Q5
 
-- [ ] **Q1 Dual viewport shots** — every R that needs a shot has both `*-land.png` (844×390) and `*-port.png` (390×844) non-black
-- [ ] **Q2 Vitest green** — `npm test` passes on the branch tip
-- [ ] **Q3 __tf probe fields** — `activeSlot`, `hotbar`, `hotbarIndex`, `sceneInfo()` documented in DECISIONS / used by e2e
-- [ ] **Q4 Draw budget note** — soft-GL may exceed 150 drawCalls for readability; record current `sceneInfo` in `docs/perf.json`
-- [ ] **Q5 REVIEW_REQUEST** — blockers (true iPhone FPS proof unavailable in this VM) listed in `docs/REVIEW_REQUEST.md`
+- [x] **Q1 Dual viewport shots** — every R that needs a shot has both `*-land.png` (844×390) and `*-port.png` (390×844) non-black
+  - Evidence: `docs/shots/R1-*.png`, `R2-*.png`, `R3-*.png`, `R4-*.png`, `R5-*.png`
+- [x] **Q2 Vitest green** — `npm test` passes on the branch tip
+  - Evidence: 178 tests passed (includes `tests/active-slot.test.ts`)
+- [x] **Q3 __tf probe fields** — `activeSlot`, `hotbar`, `hotbarIndex`, `sceneInfo()` documented in DECISIONS / used by e2e
+  - Evidence: `docs/DECISIONS.md` R5 row; e2e hud-markers + nonblack/sceneInfo
+- [x] **Q4 Draw budget note** — soft-GL may exceed 150 drawCalls for readability; record current `sceneInfo` in `docs/perf.json`
+  - Evidence: `docs/perf.json` drawCalls 292 @ medium camp soft-GL
+- [x] **Q5 REVIEW_REQUEST** — blockers (true iPhone FPS proof unavailable in this VM) listed in `docs/REVIEW_REQUEST.md`
+  - Evidence: `docs/REVIEW_REQUEST.md`

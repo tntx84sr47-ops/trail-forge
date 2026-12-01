@@ -236,16 +236,15 @@ function refreshTfApi() {
     game.state.companion.yaw = game.state.player.yaw;
     return true;
   },
-  /** Stand clear of trunks, look into the harvest ring + forest. */
+  /** Stand in camp facing the showcase grove so green crowns sit above trunks. */
   lookTrees() {
     const c = game.state.camp;
     const ang = 1.05;
-    const r = 3.2;
-    game.state.player.position.x = c.x + Math.sin(ang) * r;
-    game.state.player.position.z = c.z + Math.cos(ang) * r;
+    game.state.player.position.x = c.x + Math.sin(ang) * 3.6;
+    game.state.player.position.z = c.z + Math.cos(ang) * 3.6;
     game.state.player.position.y = game.heightAt(game.state.player.position.x, game.state.player.position.z) + 1;
     game.state.player.yaw = ang;
-    game.state.player.pitch = -0.18;
+    game.state.player.pitch = -0.05; // slight down; short bright crowns fill mid-frame
     return true;
   },
     goVillage(id = 'lakeside') {

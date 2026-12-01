@@ -230,6 +230,8 @@ export interface GameState {
   lake: Vec3;
   hotbar: (ItemId | null)[];
   hotbarIndex: number;
+  /** Alias of hotbarIndex for probes / Claude acceptance (R5). */
+  activeSlot: number;
   inventory: InvStack[];
   animals: AnimalState[];
   horses: HorseState[];

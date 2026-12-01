@@ -1,11 +1,22 @@
-# Owner phone QA — 5 × 1 minute
+# Owner phone QA — core loop + safety (≈ 8 minutes)
 
-Live game (after publish / Pages): open **Trail Frontier** at `/game/` on the phone.
+Live game: open **Trail Frontier** at `/game/` on the phone (or Cursor publish preview).
 
-1. **Pause → Сообщить о проблеме** — tap Copy report code, then Save screenshot. Paste the code somewhere and confirm it starts with `TFREPORT1.` (~6KB, no personal data).
-2. **Что нового** — open from pause; confirm version **1.4.0** and today’s bullets.
-3. **Семья и PIN** — set PIN `1234`, switch profile child, try changing break minutes (should ask for PIN), unlock, set break to 30.
-4. **Чат** — only tap phrases/emoji; free typing is not available. Send «Hi!» / «Привет!».
-5. **Фоторежим + Луна** — open Photo, pick frame/sticker, Snap (stays on device). From pause feed Luna; open Legacy for «Вышка отлова» / «Питомцы/Адам».
+## Core loop (required)
 
-Reply with anything that feels wrong in those five minutes.
+1. **Non-black world** — after Play, you see grass/sky/trees (not a black canvas). FPS chip may be low on old phones; world must still be readable.
+2. **Move / strafe** — left stick: forward, then left, then right. Character should move the same way on screen (right stick/look is separate).
+3. **Tree crowns** — look toward the forest: green crowns above brown trunks (not poles only).
+4. **Tent** — camp A-frame tent with two walls + floor (not a single brown cone).
+5. **Hotbar swap** — tap slots 2→4→1; selected gold border moves; gather prompt may change with tool.
+6. **Gather** — face a tree with axe selected, hold Action; HP bar on the tree prompt drops.
+7. **Thought bubble** — near Adam or a villager, a small phrase bubble with real text (not empty).
+8. **Presence triangle** — green/blue/gold triangle marker above Adam or a nearby NPC.
+
+## Safety extras (1–2 min)
+
+9. **Pause → Сообщить о проблеме** — Copy report code starts with `TFREPORT1.`
+10. **Семья / PIN** — set PIN, switch child, gated setting asks for PIN.
+11. **Чат** — phrases/emoji only; no free typing.
+
+Reply with anything that feels wrong.
