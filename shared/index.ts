@@ -3,6 +3,7 @@ export { serializeState, deserializeSave, applySaveBlob, encodeSaveCode, decodeS
 export { createHeightContext, hash, fbm, noise2 } from './terrain.ts';
 export { createRng } from './rng.ts';
 export { addItem, takeItem, itemQty } from './inventory.ts';
+export { forwardOf, rightOf, wishFromInput, offsetAlong } from './math.ts';
 export {
   hintsFor,
   formatGoalLine,

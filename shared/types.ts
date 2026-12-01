@@ -57,7 +57,17 @@ export type GameCommand =
   | { type: 'setA11y'; key: 'textScale' | 'contrast' | 'oneHand' | 'colorblind' | 'vibrate'; value: number | boolean }
   | { type: 'setAudio'; master: number; muted: boolean }
   | { type: 'setBatterySaver'; on: boolean }
-  | { type: 'scienceUnlock'; nodeId: string };
+  | { type: 'scienceUnlock'; nodeId: string }
+  | {
+      type: 'setControls';
+      lookSense?: number;
+      invertY?: boolean;
+      btnScale?: number;
+      opacity?: number;
+      leftHand?: boolean;
+      autoCam?: boolean;
+      resetLayout?: boolean;
+    };
 
 export type PanelId =
   | 'inventory'
@@ -73,7 +83,8 @@ export type PanelId =
   | 'chat'
   | 'parental'
   | 'photo'
-  | 'science';
+  | 'science'
+  | 'controls';
 export type Quality = 'low' | 'medium' | 'high';
 
 export type GameEvent =
@@ -287,6 +298,15 @@ export interface GameState {
   /** Local guild stub (single-player placeholder). */
   guild: { id: string; name: string; members: string[] };
   workbenchTier: 1 | 2 | 3;
+  /** Mobile look / layout prefs (persisted by HUD). */
+  controls: {
+    lookSense: number;
+    invertY: boolean;
+    btnScale: number;
+    opacity: number;
+    leftHand: boolean;
+    autoCam: boolean;
+  };
   /** Pinned craft-hint goal (A1); null = auto next in progression. */
   craftGoalId: string | null;
   /** Ephemeral speech bubble from chat (separate from craft thought cloud). */

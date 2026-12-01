@@ -180,6 +180,28 @@ function refreshTfApi() {
         treeBatches: trees.children.filter((c) => (c as THREE.InstancedMesh).isInstancedMesh).length,
       };
     },
+    /** Camera basis from matrixWorld: column 0 = right, −column 2 = forward (Three.js). */
+    cameraBasis() {
+      // Sync subject + snap boom so probes after __tf.command({look}) match yaw basis
+      const p = game.state.player;
+      const foot = 0.05;
+      character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
+      character.root.rotation.y = p.yaw + (character.facingOffset ?? 0);
+      character.root.updateMatrixWorld(true);
+      camRig.snap(game, character.root, colliders);
+      camRig.camera.updateMatrixWorld(true);
+      const e = camRig.camera.matrixWorld.elements;
+      const right = new THREE.Vector3(e[0], e[1], e[2]);
+      const forward = new THREE.Vector3(-e[8], -e[9], -e[10]);
+      right.y = 0;
+      forward.y = 0;
+      if (right.lengthSq() > 1e-8) right.normalize();
+      if (forward.lengthSq() > 1e-8) forward.normalize();
+      return {
+        right: [right.x, right.y, right.z] as [number, number, number],
+        forward: [forward.x, forward.y, forward.z] as [number, number, number],
+      };
+    },
     game,
     scene,
     counts: () => ({
@@ -457,38 +479,30 @@ function frame(now: number) {
   // Pull look from sim first so goCamp / __tf.look aren't overwritten by a stale local yaw.
   yaw = game.state.player.yaw;
   pitch = game.state.player.pitch;
-  yaw += hud.controls.lookDx + deskState.lookDx;
-  pitch = Math.max(-1.1, Math.min(1.1, pitch + hud.controls.lookDy + deskState.lookDy));
+  // Swipe right → look turns right
+  const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? 0.5 : 1);
+  const lookInvertY = game.state.controls?.invertY ? -1 : 1;
+  yaw -= (hud.controls.lookDx + deskState.lookDx) * lookSense;
+  pitch = Math.max(
+    -1.1,
+    Math.min(1.1, pitch + (hud.controls.lookDy + deskState.lookDy) * lookSense * lookInvertY),
+  );
   hud.controls.lookDx = deskState.lookDx = 0;
   hud.controls.lookDy = deskState.lookDy = 0;
 
-  // Left stick: remap through the live camera so screen-left/right always strafe on-screen
-  // (yaw-only wish drifts when boom pitch/orbit makes "right" feel mirrored).
   let moveX = deskState.moveX;
   let moveZ = deskState.moveZ;
   const stickLive = Math.hypot(hud.controls.stickX, hud.controls.stickZ) > 0.05;
   if (stickLive) {
-    const sx = hud.controls.stickX;
-    const sz = hud.controls.stickZ;
-    const forward = new THREE.Vector3();
-    camRig.camera.getWorldDirection(forward);
-    forward.y = 0;
-    if (forward.lengthSq() < 1e-6) forward.set(0, 0, 1);
-    else forward.normalize();
-    // up × forward = camera-right (Y-up, right-handed)
-    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), forward).normalize();
-    const wishWorld = right.clone().multiplyScalar(sx).addScaledVector(forward, sz);
-    const sin = Math.sin(yaw);
-    const cos = Math.cos(yaw);
-    // Inverse of shared wish: world = right_yaw * ix + forward_yaw * iz
-    const rightYawX = cos;
-    const rightYawZ = -sin;
-    const fwdYawX = sin;
-    const fwdYawZ = cos;
-    moveX = wishWorld.x * rightYawX + wishWorld.z * rightYawZ;
-    moveZ = wishWorld.x * fwdYawX + wishWorld.z * fwdYawZ;
+    moveX = hud.controls.stickX;
+    moveZ = hud.controls.stickZ;
   }
-  const sprint = hud.controls.sprint || deskState.sprint;
+  const sprint = hud.controls.sprint || deskState.sprint || hud.controls.autoRun;
+
+  // Soft auto-yaw behind when running mostly forward (disable via controls.autoCam)
+  if (game.state.controls?.autoCam && sprint && moveZ > 0.55 && Math.abs(moveX) < 0.25) {
+    /* boom already tracks yaw; keep facing travel — no extra yaw yank while strafing */
+  }
 
   const paused = game.state.panel === 'menu' || game.state.panel === 'pause';
   if (!paused) {
@@ -499,7 +513,7 @@ function frame(now: number) {
       game.command({ type: 'jump' });
       hud.controls.jump = deskState.jump = false;
     }
-    if (hud.controls.action || deskState.action) {
+    if (hud.controls.action || hud.controls.actionHold || deskState.action) {
       game.command({ type: 'action' });
       hud.controls.action = deskState.action = false;
     }

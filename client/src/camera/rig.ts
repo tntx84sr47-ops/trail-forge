@@ -22,14 +22,26 @@ export class CameraRig {
     this.camera.updateProjectionMatrix();
   }
 
-  update(dt: number, game: Game, subject: THREE.Object3D, colliders: THREE.Object3D[]): void {
+  /** Instantly place boom behind subject (for __tf.cameraBasis probes). */
+  snap(game: Game, subject: THREE.Object3D, colliders: THREE.Object3D[] = []): void {
+    this.update(10, game, subject, colliders, true);
+  }
+
+  update(
+    dt: number,
+    game: Game,
+    subject: THREE.Object3D,
+    colliders: THREE.Object3D[],
+    snap = false,
+  ): void {
     const p = game.state.player;
     const head = new THREE.Vector3(0, p.crouching ? 1.15 : 1.55, 0).applyMatrix4(subject.matrixWorld);
 
     if (game.state.cameraMode === 'first') {
       this.desired.copy(head);
       this.desired.y += 0.05;
-      this.current.lerp(this.desired, 1 - Math.pow(0.001, dt));
+      if (snap) this.current.copy(this.desired);
+      else this.current.lerp(this.desired, 1 - Math.pow(0.001, dt));
       this.camera.position.copy(this.current);
       this.look.set(
         head.x + Math.sin(p.yaw) * Math.cos(p.pitch),
@@ -58,15 +70,22 @@ export class CameraRig {
       want = Math.max(this.minDist, hits[0].distance - 0.4);
     }
     // Smooth boom length so camera eases out of trunks/buildings
-    const pull = want < this.liveDist ? 1 - Math.pow(0.0002, dt) : 1 - Math.pow(0.02, dt);
-    this.liveDist += (want - this.liveDist) * pull;
+    if (snap) {
+      this.liveDist = want;
+    } else {
+      const pull = want < this.liveDist ? 1 - Math.pow(0.0002, dt) : 1 - Math.pow(0.02, dt);
+      this.liveDist += (want - this.liveDist) * pull;
+    }
 
     this.boomTarget.copy(head).addScaledVector(back, this.liveDist);
     const minY = head.y + 0.35;
     if (this.boomTarget.y < minY) this.boomTarget.y = minY;
 
-    const a = 1 - Math.pow(0.0012, dt);
-    this.current.lerp(this.boomTarget, a);
+    if (snap) this.current.copy(this.boomTarget);
+    else {
+      const a = 1 - Math.pow(0.0012, dt);
+      this.current.lerp(this.boomTarget, a);
+    }
     this.camera.position.copy(this.current);
     this.camera.lookAt(head);
   }

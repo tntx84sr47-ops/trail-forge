@@ -35,7 +35,9 @@ export interface HudControls {
   jump: boolean;
   crouch: boolean;
   sprint: boolean;
+  autoRun: boolean;
   action: boolean;
+  actionHold: boolean;
   toggleView: boolean;
   swapChar: boolean;
   aim: boolean;
@@ -106,7 +108,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="tutorial" class="tutorial" hidden aria-live="polite">
       <span class="tut-arrow" id="tutArrow" aria-hidden="true">↙</span>
       <span class="tut-text" data-i18n="tutorial.1"></span>
+      <button type="button" id="tutSkip" class="tut-skip">Пропустить</button>
     </div>
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <div id="worldPrompt" class="world-prompt" hidden></div>
     <div id="reticle" class="reticle" hidden></div>
     <svg id="aimPath" class="aim-path" hidden></svg>
     <div id="nativeBar" class="native-bar" hidden></div>
@@ -115,13 +120,23 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="speechLayer" class="speech-layer" aria-live="polite"></div>
     <div id="presenceLayer" class="presence-layer" aria-hidden="true"></div>
 
-    <div class="stick" id="stick"><div class="knob" id="knob"></div><div class="stick-hint" data-i18n="hint.sprint_stick"></div></div>
+    <div class="stick-zone" id="stickZone" aria-hidden="true">
+      <div class="stick" id="stick" hidden>
+        <div class="stick-ring"></div>
+        <div class="knob" id="knob"></div>
+      </div>
+    </div>
     <div class="look-pad" id="lookPad"></div>
 
-    <div class="combat">
+    <div class="combat" id="combat">
+      <button type="button" class="orb crouch" data-btn="crouch" data-i18n="btn.crouch">Crouch</button>
       <button type="button" class="orb jump" data-btn="jump" data-i18n="btn.jump"></button>
       <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim"></button>
-      <button type="button" class="orb attack" data-btn="action" data-i18n="btn.action"></button>
+      <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
+      <button type="button" class="orb attack" data-btn="action" data-i18n="btn.action">
+        <span class="orb-ico" id="actionIco">✊</span>
+        <svg class="orb-ring" viewBox="0 0 84 84" aria-hidden="true"><circle id="actionRing" cx="42" cy="42" r="36" /></svg>
+      </button>
       <button type="button" class="orb carry" data-btn="carry" data-i18n="btn.carry"></button>
     </div>
 
@@ -135,7 +150,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     jump: false,
     crouch: false,
     sprint: false,
+    autoRun: false,
     action: false,
+    actionHold: false,
     toggleView: false,
     swapChar: false,
     aim: false,
@@ -186,6 +203,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let tutIdx = 0;
   let tutDismissed = false;
   const tutSpan = tutorialEl.querySelector('.tut-text') as HTMLElement;
+  const tutSkip = root.querySelector('#tutSkip') as HTMLButtonElement;
+  tutSkip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    tutDismissed = true;
+    tutorialEl.hidden = true;
+  });
   function applyTutStep() {
     const step = tutSteps[tutIdx]!;
     tutSpan.setAttribute('data-i18n', step.key);
@@ -199,6 +223,32 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     tutIdx = (tutIdx + 1) % tutSteps.length;
     applyTutStep();
   }, 4000);
+  const toastStack = root.querySelector('#toastStack') as HTMLElement;
+  const worldPrompt = root.querySelector('#worldPrompt') as HTMLElement;
+  const toastQueue: { el: HTMLElement; until: number }[] = [];
+  function pushToast(text: string, ms = 3000) {
+    while (toastQueue.length >= 2) {
+      const old = toastQueue.shift();
+      old?.el.remove();
+    }
+    const el = document.createElement('div');
+    el.className = 'toast-item';
+    el.textContent = text;
+    toastStack.appendChild(el);
+    const until = performance.now() + ms;
+    toastQueue.push({ el, until });
+    window.setTimeout(() => {
+      const i = toastQueue.findIndex((x) => x.el === el);
+      if (i >= 0) toastQueue.splice(i, 1);
+      el.remove();
+    }, ms);
+  }
+  const minimapWrap = root.querySelector('#minimapWrap') as HTMLElement;
+  minimapWrap.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    minimapWrap.classList.toggle('collapsed');
+  });
   const menuEl = root.querySelector('#menu') as HTMLElement;
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
@@ -353,6 +403,124 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   }
   applyI18n();
 
+  let layoutEdit = false;
+  let orbLayout: Record<string, { x: number; y: number }> = {};
+  function applyOrbLayout() {
+    const combat = root.querySelector('#combat') as HTMLElement | null;
+    if (!combat) return;
+    const rect = combat.getBoundingClientRect();
+    for (const [btn, pos] of Object.entries(orbLayout)) {
+      const el = combat.querySelector(`[data-btn="${btn}"]`) as HTMLElement | null;
+      if (!el) continue;
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y}px`;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+    }
+    void rect;
+  }
+  function applyControlChrome() {
+    const c = game.state.controls;
+    root.classList.toggle('left-hand', !!c.leftHand);
+    root.style.setProperty('--btn-scale', String(c.btnScale));
+    const combat = root.querySelector('#combat') as HTMLElement | null;
+    if (combat) combat.style.setProperty('--btn-scale', String(c.btnScale));
+    root.querySelectorAll('.orb, .stick-ring, .hotbar').forEach((el) => {
+      (el as HTMLElement).style.opacity = String(c.opacity);
+    });
+    applyOrbLayout();
+  }
+  try {
+    const raw = localStorage.getItem('tf-controls');
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<typeof game.state.controls> & {
+        layout?: Record<string, { x: number; y: number }>;
+      };
+      game.command({
+        type: 'setControls',
+        lookSense: parsed.lookSense,
+        invertY: parsed.invertY,
+        btnScale: parsed.btnScale,
+        opacity: parsed.opacity,
+        leftHand: parsed.leftHand,
+        autoCam: parsed.autoCam,
+      });
+      if (parsed.layout) orbLayout = parsed.layout;
+    }
+  } catch {
+    /* ignore */
+  }
+  applyControlChrome();
+
+  // Layout editor: drag combat orbs when enabled
+  root.querySelectorAll('.orb[data-btn]').forEach((btn) => {
+    const el = btn as HTMLElement;
+    let dragId: number | null = null;
+    let ox = 0;
+    let oy = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (!layoutEdit) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dragId = e.pointerId;
+      el.setPointerCapture(e.pointerId);
+      const combat = root.querySelector('#combat') as HTMLElement;
+      const cr = combat.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      ox = e.clientX - er.left;
+      oy = e.clientY - er.top;
+      el.style.left = `${er.left - cr.left}px`;
+      el.style.top = `${er.top - cr.top}px`;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!layoutEdit || e.pointerId !== dragId) return;
+      const combat = root.querySelector('#combat') as HTMLElement;
+      const cr = combat.getBoundingClientRect();
+      const x = Math.max(0, Math.min(cr.width - 40, e.clientX - cr.left - ox));
+      const y = Math.max(0, Math.min(cr.height - 40, e.clientY - cr.top - oy));
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      const key = el.dataset.btn!;
+      orbLayout[key] = { x, y };
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== dragId) return;
+      dragId = null;
+      try {
+        localStorage.setItem(
+          'tf-controls',
+          JSON.stringify({ ...game.state.controls, layout: orbLayout }),
+        );
+      } catch {
+        /* ignore */
+      }
+    });
+  });
+
+  // Bottom-sheet panels: swipe down to close
+  let panelSwipeY0 = 0;
+  let panelSwiping = false;
+  panelEl.addEventListener('pointerdown', (e) => {
+    if (panelEl.hidden) return;
+    panelSwipeY0 = e.clientY;
+    panelSwiping = true;
+  });
+  panelEl.addEventListener('pointermove', (e) => {
+    if (!panelSwiping) return;
+    if (e.clientY - panelSwipeY0 > 90) {
+      panelSwiping = false;
+      game.command({ type: 'openPanel', panel: null });
+    }
+  });
+  panelEl.addEventListener('pointerup', () => {
+    panelSwiping = false;
+  });
+  panelEl.addEventListener('pointercancel', () => {
+    panelSwiping = false;
+  });
+
   function syncOrientation() {
     const portrait = window.innerHeight > window.innerWidth * 1.05;
     rotateGate.hidden = !portrait;
@@ -383,88 +551,163 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
   });
 
-  // stick — sprint when pushed to edge (Genshin-like)
+  // Floating left stick — appears on touch in left 40%; deadzone 12%; radius 60px; quadratic response
+  const stickZone = root.querySelector('#stickZone') as HTMLElement;
   const stick = root.querySelector('#stick') as HTMLElement;
   const knob = root.querySelector('#knob') as HTMLElement;
   let stickId: number | null = null;
   const stickCenter = { x: 0, y: 0 };
-  const setStick = (dx: number, dy: number) => {
-    const max = 52;
+  let sprintHoldMs = 0;
+  let lastStickTs = performance.now();
+  const STICK_R = 60;
+  const DEAD = 0.12;
+  const setStick = (dx: number, dy: number, dtMs = 16) => {
     const len = Math.hypot(dx, dy);
-    const clamp = len > max ? max / len : 1;
+    const clamp = len > STICK_R ? STICK_R / Math.max(len, 1e-6) : 1;
     const x = dx * clamp;
     const y = dy * clamp;
     knob.style.transform = `translate(${x}px, ${y}px)`;
-    // +X = screen/stick right, +Z = stick forward (up). main.ts remaps via camera basis.
-    controls.stickX = x / max;
-    controls.stickZ = -y / max;
-    controls.sprint = len / max > 0.82;
+    let nx = x / STICK_R;
+    let ny = -y / STICK_R; // up = forward +
+    const mag = Math.hypot(nx, ny);
+    if (mag < DEAD) {
+      controls.stickX = 0;
+      controls.stickZ = 0;
+      controls.sprint = false;
+      sprintHoldMs = 0;
+      return;
+    }
+    const rem = (mag - DEAD) / (1 - DEAD);
+    const curved = rem * rem; // quadratic response
+    const scale = curved / mag;
+    controls.stickX = nx * scale;
+    controls.stickZ = ny * scale;
+    const beyond = mag > 0.92 && ny > 0.55;
+    controls.sprint = beyond || controls.autoRun;
+    if (beyond) {
+      sprintHoldMs += dtMs;
+      if (sprintHoldMs > 1000) controls.autoRun = true;
+    } else if (mag > 0.05) {
+      sprintHoldMs = 0;
+    }
   };
-  stick.addEventListener('pointerdown', (e) => {
+  const showStickAt = (cx: number, cy: number) => {
+    stick.hidden = false;
+    stick.style.left = `${cx - STICK_R}px`;
+    stick.style.top = `${cy - STICK_R}px`;
+    stickCenter.x = cx;
+    stickCenter.y = cy;
+  };
+  const hideStick = () => {
+    stick.hidden = true;
+    setStick(0, 0);
+    // touching stick again clears auto-run (assignment)
+  };
+  stickZone.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (stickId != null) return;
+    // left 40% only (mirrored when leftHand)
+    const leftHand = game.state.controls?.leftHand;
+    const frac = e.clientX / window.innerWidth;
+    const inMoveZone = leftHand ? frac > 0.6 : frac < 0.4;
+    if (!inMoveZone) return;
     stickId = e.pointerId;
-    stick.setPointerCapture(e.pointerId);
-    const r = stick.getBoundingClientRect();
-    stickCenter.x = r.left + r.width / 2;
-    stickCenter.y = r.top + r.height / 2;
-    setStick(e.clientX - stickCenter.x, e.clientY - stickCenter.y);
+    stickZone.setPointerCapture(e.pointerId);
+    controls.autoRun = false;
+    sprintHoldMs = 0;
+    showStickAt(e.clientX, e.clientY);
+    lastStickTs = performance.now();
+    setStick(0, 0);
   });
-  stick.addEventListener('pointermove', (e) => {
+  stickZone.addEventListener('pointermove', (e) => {
     if (e.pointerId !== stickId) return;
-    setStick(e.clientX - stickCenter.x, e.clientY - stickCenter.y);
+    const now = performance.now();
+    const dt = Math.min(50, now - lastStickTs);
+    lastStickTs = now;
+    setStick(e.clientX - stickCenter.x, e.clientY - stickCenter.y, dt);
   });
   const endStick = (e: PointerEvent) => {
     if (e.pointerId !== stickId) return;
     stickId = null;
-    setStick(0, 0);
+    hideStick();
   };
-  stick.addEventListener('pointerup', endStick);
-  stick.addEventListener('pointercancel', endStick);
+  stickZone.addEventListener('pointerup', endStick);
+  stickZone.addEventListener('pointercancel', endStick);
 
+  // Right half = look (except buttons — combat has higher z-index + pointer-events)
   const lookPad = root.querySelector('#lookPad') as HTMLElement;
   let lookId: number | null = null;
   let lastLX = 0;
   let lastLY = 0;
+  let lookSmoothX = 0;
+  let lookSmoothY = 0;
   lookPad.addEventListener('pointerdown', (e) => {
+    const leftHand = game.state.controls?.leftHand;
+    const frac = e.clientX / window.innerWidth;
+    const inLook = leftHand ? frac < 0.55 : frac > 0.4;
+    if (!inLook) return;
+    if (lookId != null) return;
     lookId = e.pointerId;
     lookPad.setPointerCapture(e.pointerId);
     lastLX = e.clientX;
     lastLY = e.clientY;
+    lookSmoothX = lookSmoothY = 0;
   });
   lookPad.addEventListener('pointermove', (e) => {
     if (e.pointerId !== lookId) return;
-    controls.lookDx += (e.clientX - lastLX) * 0.0055;
-    controls.lookDy += (e.clientY - lastLY) * 0.0055;
+    const rawX = (e.clientX - lastLX) * 0.0055;
+    const rawY = (e.clientY - lastLY) * 0.0055;
     lastLX = e.clientX;
     lastLY = e.clientY;
+    // light smoothing, no inertia
+    lookSmoothX = lookSmoothX * 0.35 + rawX * 0.65;
+    lookSmoothY = lookSmoothY * 0.35 + rawY * 0.65;
+    controls.lookDx += lookSmoothX;
+    controls.lookDy += lookSmoothY;
   });
-  lookPad.addEventListener('pointerup', (e) => {
+  const endLook = (e: PointerEvent) => {
     if (e.pointerId === lookId) lookId = null;
-  });
+  };
+  lookPad.addEventListener('pointerup', endLook);
+  lookPad.addEventListener('pointercancel', endLook);
 
   let aimingHeld = false;
+  let crouchOn = false;
   root.querySelectorAll('[data-btn]').forEach((btn) => {
     const el = btn as HTMLButtonElement;
     const kind = el.dataset.btn!;
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       el.setPointerCapture(e.pointerId);
       el.classList.add('on');
       if (kind === 'jump') controls.jump = true;
-      if (kind === 'action') controls.action = true;
+      if (kind === 'action') {
+        controls.action = true;
+        controls.actionHold = true;
+      }
       if (kind === 'carry') game.command({ type: 'toggleCarryAdam' });
+      if (kind === 'crouch') {
+        crouchOn = !crouchOn;
+        controls.crouch = crouchOn;
+        el.classList.toggle('latched', crouchOn);
+      }
       if (kind === 'aim') {
         aimingHeld = true;
         controls.aim = true;
       }
+      if (kind === 'fire') game.command({ type: 'fire' });
     });
-    el.addEventListener('pointerup', () => {
+    const endBtn = () => {
       el.classList.remove('on');
       if (kind === 'aim') {
         aimingHeld = false;
         controls.aim = false;
-        game.command({ type: 'fire' });
       }
-    });
+      if (kind === 'action') controls.actionHold = false;
+    };
+    el.addEventListener('pointerup', endBtn);
+    el.addEventListener('pointercancel', endBtn);
   });
 
   function renderMenu() {
@@ -487,6 +730,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="parental">${t('menu.parental')}</button>
                <button data-m="photo">${t('menu.photo')}</button>
                <button data-m="science">${t('menu.science')}</button>
+               <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
                <button data-m="craft">${t('btn.craft')}</button>
                <button data-m="build">${t('btn.build')}</button>
                <button data-m="view">${t('btn.view')}</button>
@@ -563,6 +807,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'parental') game.command({ type: 'openPanel', panel: 'parental' });
         if (m === 'photo') game.command({ type: 'openPanel', panel: 'photo' });
         if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
+        if (m === 'controls') game.command({ type: 'openPanel', panel: 'controls' });
         if (m === 'craft') game.command({ type: 'openPanel', panel: 'craft' });
         if (m === 'build') {
           game.command({ type: 'openPanel', panel: 'build' });
@@ -660,6 +905,71 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           renderPanel();
           renderHotbar(true);
         });
+      });
+    } else if (p === 'controls') {
+      const c = game.state.controls;
+      panelEl.innerHTML = `<h3 data-i18n="menu.controls">Controls</h3>
+        <label class="row">Look sense <input id="cSense" type="range" min="35" max="220" value="${Math.round(c.lookSense * 100)}"/></label>
+        <label class="row"><input id="cInvert" type="checkbox" ${c.invertY ? 'checked' : ''}/> Invert look Y</label>
+        <label class="row">Button size <input id="cScale" type="range" min="80" max="130" value="${Math.round(c.btnScale * 100)}"/></label>
+        <label class="row">Opacity <input id="cOp" type="range" min="35" max="100" value="${Math.round(c.opacity * 100)}"/></label>
+        <label class="row"><input id="cLeft" type="checkbox" ${c.leftHand ? 'checked' : ''}/> Left-hand layout</label>
+        <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
+        <label class="row"><input id="cEdit" type="checkbox" ${layoutEdit ? 'checked' : ''}/> Layout editor (drag buttons)</label>
+        <button type="button" id="cReset">Reset defaults</button>
+        <button type="button" data-x="1">✕</button>`;
+      const persist = () => {
+        try {
+          localStorage.setItem(
+            'tf-controls',
+            JSON.stringify({ ...game.state.controls, layout: orbLayout }),
+          );
+        } catch {
+          /* ignore */
+        }
+        applyControlChrome();
+      };
+      panelEl.querySelector('#cSense')?.addEventListener('input', (e) => {
+        game.command({ type: 'setControls', lookSense: Number((e.target as HTMLInputElement).value) / 100 });
+        persist();
+      });
+      panelEl.querySelector('#cInvert')?.addEventListener('change', (e) => {
+        game.command({ type: 'setControls', invertY: (e.target as HTMLInputElement).checked });
+        persist();
+      });
+      panelEl.querySelector('#cScale')?.addEventListener('input', (e) => {
+        game.command({ type: 'setControls', btnScale: Number((e.target as HTMLInputElement).value) / 100 });
+        persist();
+      });
+      panelEl.querySelector('#cOp')?.addEventListener('input', (e) => {
+        game.command({ type: 'setControls', opacity: Number((e.target as HTMLInputElement).value) / 100 });
+        persist();
+      });
+      panelEl.querySelector('#cLeft')?.addEventListener('change', (e) => {
+        game.command({ type: 'setControls', leftHand: (e.target as HTMLInputElement).checked });
+        persist();
+      });
+      panelEl.querySelector('#cAuto')?.addEventListener('change', (e) => {
+        game.command({ type: 'setControls', autoCam: (e.target as HTMLInputElement).checked });
+        persist();
+      });
+      panelEl.querySelector('#cEdit')?.addEventListener('change', (e) => {
+        layoutEdit = (e.target as HTMLInputElement).checked;
+        root.classList.toggle('layout-edit', layoutEdit);
+      });
+      panelEl.querySelector('#cReset')?.addEventListener('click', () => {
+        game.command({ type: 'setControls', resetLayout: true });
+        orbLayout = {};
+        layoutEdit = false;
+        root.classList.remove('layout-edit');
+        root.querySelectorAll('.orb').forEach((el) => {
+          (el as HTMLElement).style.left = '';
+          (el as HTMLElement).style.top = '';
+          (el as HTMLElement).style.right = '';
+          (el as HTMLElement).style.bottom = '';
+        });
+        persist();
+        renderPanel();
       });
     } else if (p === 'craft' || p === 'blueprints') {
       panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>${RECIPES.map((r) => {
@@ -1009,20 +1319,39 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     // Prefer gather prompt when a matching tool is out (natives stay in nativeBar)
     if (!id) {
       gatherBar.hidden = true;
+      worldPrompt.hidden = true;
       return;
     }
     const n = game.state.resources.find((x) => x.id === id);
     if (!n || n.hp <= 0) {
       gatherBar.hidden = true;
+      worldPrompt.hidden = true;
       return;
     }
     gatherBar.hidden = false;
-    const pct = Math.round((n.hp / n.maxHp) * 100);
+    const done = 1 - n.hp / n.maxHp;
+    const pct = Math.round(done * 100);
+    const tool = game.state.hotbar[game.state.hotbarIndex];
+    const ico = tool === 'pick' ? '⛏️' : tool === 'axe' ? '🪓' : '✊';
     gatherBar.innerHTML = `
       <div class="gather-card">
-        <b>${t('gather.' + n.kind)}</b>
+        <b>${ico} ${t('gather.' + n.kind)}</b>
         <div class="gather-hp"><i style="width:${pct}%"></i></div>
+        <em class="gather-hold">удерживай</em>
       </div>`;
+    // World prompt above target
+    const pos = worldToHud(n.x, n.y + 1.4, n.z, game);
+    if (pos.onScreen) {
+      worldPrompt.hidden = false;
+      worldPrompt.style.left = `${pos.left}px`;
+      worldPrompt.style.top = `${pos.top}px`;
+      const circ = 2 * Math.PI * 18;
+      const off = circ * (1 - done);
+      worldPrompt.innerHTML = `<span class="wp-ico">${ico}</span><span class="wp-hold">удерживай</span>
+        <svg class="wp-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" style="stroke-dasharray:${circ};stroke-dashoffset:${off}"/></svg>`;
+    } else {
+      worldPrompt.hidden = true;
+    }
   }
 
   function drawMinimap(g: Game) {
@@ -1198,11 +1527,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       scoreEl.textContent = String(n);
     },
     toast(key, args) {
-      toastEl.hidden = false;
-      toastEl.textContent = fmt(key, args);
-      window.setTimeout(() => {
-        toastEl.hidden = true;
-      }, 2200);
+      toastEl.hidden = true;
+      pushToast(fmt(key, args), 3000);
     },
     showErrorReportToast() {
       errorToastEl.hidden = false;
@@ -1223,6 +1549,49 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderHotbar();
       renderNative();
       renderGather();
+      applyControlChrome();
+      // Contextual Action icon + Aim/Fire visibility
+      const tool = g.state.hotbar[g.state.hotbarIndex];
+      const aimEl = root.querySelector('[data-btn="aim"]') as HTMLElement | null;
+      const fireEl = root.querySelector('[data-btn="fire"]') as HTMLElement | null;
+      const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
+      if (aimEl) aimEl.hidden = !ranged;
+      if (fireEl) fireEl.hidden = !(ranged && g.state.player.aiming);
+      const ico = root.querySelector('#actionIco');
+      if (ico) {
+        ico.textContent =
+          g.state.nearResourceId
+            ? tool === 'pick'
+              ? '⛏️'
+              : tool === 'axe'
+                ? '🪓'
+                : '✊'
+            : g.state.nearNativeId
+              ? '🤝'
+              : g.state.player.mounted
+                ? '🐴'
+                : '✊';
+      }
+      const ring = root.querySelector('#actionRing') as SVGCircleElement | null;
+      if (ring) {
+        const node = g.state.nearResourceId
+          ? g.state.resources.find((r) => r.id === g.state.nearResourceId)
+          : null;
+        if (node && controls.actionHold) {
+          const done = 1 - node.hp / Math.max(1, node.maxHp);
+          ring.style.strokeDashoffset = String(226 * (1 - done));
+        } else {
+          ring.style.strokeDashoffset = '226';
+        }
+      }
+      // Hide full vitals clutter
+      const vitals = root.querySelector('#vitals');
+      vitals?.classList.toggle(
+        'hide-full',
+        g.state.vitals.hp >= g.state.vitals.maxHp - 0.5 &&
+          g.state.vitals.stamina >= g.state.vitals.maxStamina - 0.5 &&
+          g.state.vitals.thirst >= 99,
+      );
       if (g.state.panel !== 'menu') {
         renderThoughts(g);
         renderPresence(g);
@@ -1251,8 +1620,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       thiText.textContent = `${Math.round(vv.thirst)}`;
       labText.textContent = `${Math.round(g.state.labor.points)}`;
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
-      const tool = g.state.hotbar[g.state.hotbarIndex];
-      const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       aimBtn.style.display = ranged ? 'grid' : 'none';
       reticle.hidden = !g.state.player.aiming;
       if (g.state.player.aiming && g.state.aimPath.length > 2) {

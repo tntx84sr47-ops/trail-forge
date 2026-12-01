@@ -163,44 +163,100 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 .presence-tri.adam { border-bottom-color: #5ec8ff; }
 .presence-tri.npc { border-bottom-color: #f0c14a; }
 
+html, body, #app, #hud, #game-canvas {
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+.stick-zone {
+  pointer-events: auto; position: absolute; inset: 0; z-index: 3;
+}
 .stick {
-  pointer-events: auto; position: absolute; left: max(16px, env(safe-area-inset-left));
-  bottom: max(22px, env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 999px;
-  background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.14), rgba(0,0,0,.32));
-  border: 1px solid rgba(255,255,255,.16);
+  pointer-events: none; position: absolute; width: 120px; height: 120px; border-radius: 999px;
   z-index: 8;
 }
+.stick-ring {
+  position: absolute; inset: 0; border-radius: 999px;
+  border: 2px solid rgba(255,255,255,.28);
+  background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.12), rgba(0,0,0,.28));
+}
 .knob {
-  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
-  border-radius: 50%; background: rgba(238,243,234,.9); box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  border-radius: 50%; background: rgba(238,243,234,.92); box-shadow: 0 4px 16px rgba(0,0,0,.35);
 }
-.stick-hint {
-  position: absolute; left: 0; right: 0; bottom: -18px; text-align: center;
-  font-size: 10px; color: rgba(255,255,255,.55); text-shadow: 0 1px 2px #000;
-}
-/* Keep clear of hotbar + action orbs so taps reach inventory slots */
 .look-pad {
-  pointer-events: auto; position: absolute; top: 12%; right: 0; width: 48%; height: 48%;
-  z-index: 2;
+  pointer-events: auto; position: absolute; inset: 0; z-index: 2;
 }
 
-/* Genshin-like action cluster */
+/* Thumb-arc combat cluster (safe-area aware) */
 .combat {
-  pointer-events: auto; position: absolute; right: max(14px, env(safe-area-inset-right));
-  bottom: max(28px, env(safe-area-inset-bottom)); width: 168px; height: 168px;
-  z-index: 6;
+  pointer-events: auto; position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(34px, env(safe-area-inset-bottom));
+  width: 200px; height: 200px; z-index: 6;
+  --btn-scale: 1;
 }
+#hud.left-hand .combat {
+  right: auto; left: max(16px, env(safe-area-inset-left));
+}
+#hud.left-hand .stick-zone { /* move zone still handled in JS */ }
 .orb {
   position: absolute; border: 2px solid rgba(255,255,255,.22); border-radius: 999px;
   background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), rgba(12,20,16,.82));
   color: var(--ink); font: 700 12px Outfit, sans-serif; display: grid; place-items: center;
   box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  transform: scale(var(--btn-scale, 1));
+  transform-origin: center;
 }
-.orb.attack { width: 84px; height: 84px; right: 8px; bottom: 52px; border-color: rgba(196,161,90,.55); font-size: 13px; }
-.orb.jump { width: 60px; height: 60px; right: 108px; bottom: 8px; }
-.orb.skill { width: 60px; height: 60px; right: 108px; bottom: 84px; }
-.orb.carry { width: 52px; height: 52px; right: 8px; bottom: 0; font-size: 11px; }
-.orb.on { border-color: var(--ok); transform: scale(0.96); }
+.orb.attack { width: 84px; height: 84px; right: 10px; bottom: 64px; border-color: rgba(196,161,90,.55); font-size: 13px; }
+.orb.jump { width: 64px; height: 64px; right: 108px; bottom: 12px; }
+.orb.skill { width: 64px; height: 64px; right: 112px; bottom: 92px; }
+.orb.fire { width: 64px; height: 64px; right: 40px; bottom: 150px; border-color: rgba(217,84,77,.6); }
+.orb.crouch { width: 56px; height: 56px; right: 160px; bottom: 52px; font-size: 11px; }
+.orb.carry { width: 56px; height: 56px; right: 12px; bottom: 0; font-size: 11px; }
+.orb.on { border-color: var(--ok); filter: brightness(1.08); }
+.orb.latched { border-color: var(--accent); }
+.orb-ico { font-size: 22px; line-height: 1; }
+.orb-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.orb-ring circle {
+  fill: none; stroke: rgba(196,161,90,.85); stroke-width: 4;
+  stroke-dasharray: 226; stroke-dashoffset: 226; transform: rotate(-90deg); transform-origin: 50% 50%;
+}
+.panel {
+  /* bottom sheet for thumbs */
+  align-items: end !important;
+}
+.panel > * { margin-bottom: max(12px, env(safe-area-inset-bottom)); max-height: 72vh; overflow: auto; }
+.toast-stack {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 9; display: flex; flex-direction: column; gap: 6px; pointer-events: none; align-items: center;
+}
+.toast-item {
+  background: rgba(0,0,0,.74); color: var(--ink); padding: 8px 14px; border-radius: 12px;
+  border: 1px solid rgba(196,161,90,.35); font: 600 13px Outfit, sans-serif; max-width: min(420px, 86vw);
+  animation: toast-in .18s ease-out;
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.vitals.hide-full .bar:not(.warn) { opacity: 0; height: 0; margin: 0; overflow: hidden; transition: opacity .2s; }
+.minimap-wrap { cursor: pointer; transition: transform .2s, opacity .2s; }
+.minimap-wrap.collapsed { transform: scale(0.55); transform-origin: top right; opacity: .7; }
+.tut-skip {
+  margin-left: 10px; border: 1px solid rgba(255,255,255,.28); background: rgba(0,0,0,.35);
+  color: var(--ink); border-radius: 999px; padding: 4px 10px; font: 600 12px Outfit, sans-serif;
+}
+.world-prompt {
+  pointer-events: none; position: absolute; z-index: 5; transform: translate(-50%, -110%);
+  display: grid; justify-items: center; gap: 2px; color: var(--ink); font: 700 12px Outfit, sans-serif;
+  text-shadow: 0 1px 3px rgba(0,0,0,.65);
+}
+.wp-ico { font-size: 18px; }
+.wp-hold { opacity: .85; }
+.wp-ring { width: 44px; height: 44px; }
+.wp-ring circle { fill: none; stroke: rgba(196,161,90,.9); stroke-width: 3; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.gather-hold { display: block; font-size: 11px; opacity: .75; margin-top: 4px; }
+#hud.layout-edit .orb { outline: 1px dashed rgba(196,161,90,.7); cursor: grab; }
+#hud.layout-edit .orb:active { cursor: grabbing; }
 
 .hotbar {
   pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%);
@@ -324,9 +380,13 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 }
 .tutorial .tut-text { opacity: 0.9; }
 .tutorial[data-place="stick"] { left: max(16px, env(safe-area-inset-left)); bottom: max(160px, env(safe-area-inset-bottom)); }
-.tutorial[data-place="look"] { right: max(16px, env(safe-area-inset-right)); top: 28%; }
+.tutorial[data-place="look"] { right: max(180px, env(safe-area-inset-right)); top: 42%; }
 .tutorial[data-place="action"] { right: max(16px, env(safe-area-inset-right)); bottom: max(200px, env(safe-area-inset-bottom)); }
 .tutorial[data-place="bag"] { right: max(56px, env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
+.tutorial {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  max-width: min(320px, 48vw); z-index: 12;
+}
 @keyframes tut-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tut-pulse { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
 

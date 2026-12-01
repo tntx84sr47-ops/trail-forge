@@ -85,4 +85,6 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 
 - [x] **A1 Craft-hint thought clouds** — hero cloud ≤3 lines: «Можно сделать сейчас» (affordable + station) + «Цель» have/need/missing; tap icon opens craft; tap cloud pins/cycles goal; others show goal icon only; chat = separate speech bubble 4s. Logic: `shared/hintsFor` vitest ≥12. Evidence: `tests/hints-a1.test.ts`; `tests/e2e/a1-craft-hints.spec.ts`; `docs/shots/A1-craft-hints-{land,port}.png`
   - Evidence: `tests/hints-a1.test.ts` (14 cases); e2e passed; shots opened — land shows «Можно» icons + «Цель: 🛖 Палатка» + «Hi!» speech; port shows same cloud
-- [ ] **A2–A8** — remaining body not present in Claude №3 message (only A1 text arrived); will run immediately when pasted
+- [x] **Controls/UX (priority over A2–A8)** — L/R wish fix (`forwardOf`/`rightOf`); floating stick; look swipe; mobile HUD/settings/lefthand. Evidence: `tests/controls-direction.test.ts`; `tests/e2e/stick-direction.spec.ts` (8×4 + swipe + multitouch); `docs/shots/C-{stick,hud,aim,settings,lefthand}-land.png`
+  - влево/вправо исправлено, тест stick-direction зелёный на 8 направлениях × 4 угла камеры
+- [ ] **A2–A8** — remaining body not present in Claude №3 message (only A1 + Controls/UX arrived); will run immediately when pasted

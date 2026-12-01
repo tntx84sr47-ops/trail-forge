@@ -18,6 +18,7 @@ import { addItem, takeItem, itemQty } from './inventory.ts';
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
+import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
@@ -582,6 +583,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     cart: null,
     guild: { id: 'local', name: 'Trailstead', members: ['hero'] },
     workbenchTier: 1,
+    controls: {
+      lookSense: 1,
+      invertY: false,
+      btnScale: 1,
+      opacity: 0.78,
+      leftHand: false,
+      autoCam: true,
+    },
     craftGoalId: null,
     speechBubble: null,
     season: mapId === 'florida' ? 'wet' : 'dry',
@@ -911,18 +920,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           // Ballistic dart/net with gravity + wind (not hitscan)
           const speed = tool === 'net_gun' ? 18 : 26;
-          const sin = Math.sin(p.yaw);
-          const cos = Math.cos(p.yaw);
+          const fwd = forwardOf(p.yaw);
           const pitch = p.pitch;
-          const vx = sin * Math.cos(pitch) * speed + state.wind * 1.8;
+          const vx = fwd.x * Math.cos(pitch) * speed + state.wind * 1.8;
           const vy = Math.sin(-pitch) * speed + 2.5;
-          const vz = cos * Math.cos(pitch) * speed;
+          const vz = fwd.z * Math.cos(pitch) * speed;
           state.projectiles.push({
             id: `prj${uid++}`,
             kind: tool === 'net_gun' ? 'net' : 'dart',
-            x: p.position.x + sin * 0.8,
+            x: p.position.x + fwd.x * 0.8,
             y: p.position.y + 1.2,
-            z: p.position.z + cos * 0.8,
+            z: p.position.z + fwd.z * 0.8,
             vx,
             vy,
             vz,
@@ -933,6 +941,26 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.player.aiming = false;
           state.aimPath = [];
           pending.push({ type: 'fx', name: 'throw', x: p.position.x, y: p.position.y + 1, z: p.position.z });
+          break;
+        }
+        case 'setControls': {
+          if (cmd.resetLayout) {
+            state.controls = {
+              lookSense: 1,
+              invertY: false,
+              btnScale: 1,
+              opacity: 0.78,
+              leftHand: false,
+              autoCam: true,
+            };
+            break;
+          }
+          if (cmd.lookSense != null) state.controls.lookSense = Math.max(0.35, Math.min(2.2, cmd.lookSense));
+          if (cmd.invertY != null) state.controls.invertY = !!cmd.invertY;
+          if (cmd.btnScale != null) state.controls.btnScale = Math.max(0.8, Math.min(1.3, cmd.btnScale));
+          if (cmd.opacity != null) state.controls.opacity = Math.max(0.35, Math.min(1, cmd.opacity));
+          if (cmd.leftHand != null) state.controls.leftHand = !!cmd.leftHand;
+          if (cmd.autoCam != null) state.controls.autoCam = !!cmd.autoCam;
           break;
         }
         case 'setCraftGoal':
@@ -1449,8 +1477,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             n.hiredT = 75;
             n.job = 'social';
             n.jobT = 75;
-            n.tx = state.player.position.x + Math.sin(state.player.yaw) * 2.2;
-            n.tz = state.player.position.z + Math.cos(state.player.yaw) * 2.2;
+            {
+              const f = forwardOf(state.player.yaw);
+              n.tx = state.player.position.x + f.x * 2.2;
+              n.tz = state.player.position.z + f.z * 2.2;
+            }
             pending.push({ type: 'toast', key: 'toast.native_hire' });
           } else if (cmd.act === 'gift') {
             if (!takeItem(state.inventory, 'meat', 1) && !takeItem(state.inventory, 'fiber', 2)) {
@@ -1505,14 +1536,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const p = state.player;
         const tool = equipped();
         const speed = tool === 'net_gun' ? 18 : 26;
-        const sin = Math.sin(p.yaw);
-        const cos = Math.cos(p.yaw);
-        let x = p.position.x + sin * 0.8;
+        const fwd = forwardOf(p.yaw);
+        let x = p.position.x + fwd.x * 0.8;
         let y = p.position.y + 1.2;
-        let z = p.position.z + cos * 0.8;
-        let vx = sin * Math.cos(p.pitch) * speed + state.wind * 1.8;
+        let z = p.position.z + fwd.z * 0.8;
+        let vx = fwd.x * Math.cos(p.pitch) * speed + state.wind * 1.8;
         let vy = Math.sin(-p.pitch) * speed + 2.5;
-        let vz = cos * Math.cos(p.pitch) * speed;
+        let vz = fwd.z * Math.cos(p.pitch) * speed;
         const path: { x: number; y: number; z: number }[] = [];
         const step = 0.05;
         for (let t = 0; t < 1.6; t += step) {
@@ -1608,8 +1638,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (state.cart?.hitchedHorseId) {
         const h = state.horses.find((x) => x.id === state.cart!.hitchedHorseId);
         if (h) {
-          state.cart.x = h.x - Math.sin(h.yaw) * 2.2;
-          state.cart.z = h.z - Math.cos(h.yaw) * 2.2;
+          {
+            const f = forwardOf(h.yaw);
+            state.cart.x = h.x - f.x * 2.2;
+            state.cart.z = h.z - f.z * 2.2;
+          }
           state.cart.y = heightAt(state.cart.x, state.cart.z);
           state.cart.yaw = h.yaw;
         }
@@ -1618,8 +1651,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // ghost build
       if (state.build.selected) {
         const dist = 3.5;
-        const gx = p.position.x + Math.sin(p.yaw) * dist;
-        const gz = p.position.z + Math.cos(p.yaw) * dist;
+        const fGhost = forwardOf(p.yaw);
+        const gx = p.position.x + fGhost.x * dist;
+        const gz = p.position.z + fGhost.z * dist;
         const snap = BUILDABLES.find((b) => b.id === state.build.selected)?.snap ?? 2;
         state.build.ghostX = Math.round(gx / snap) * snap;
         state.build.ghostZ = Math.round(gz / snap) * snap;
@@ -1675,13 +1709,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         ix = moveX / inputLen;
         iz = moveZ / inputLen;
       }
-      const sin = Math.sin(p.yaw);
-      const cos = Math.cos(p.yaw);
-      // Camera-relative wish: +ix = character/screen right, +iz = forward
-      const wishX = ix * cos + iz * sin;
-      const wishZ = -ix * sin + iz * cos;
-      p.velocity.x = wishX * speed * Math.min(1, inputLen);
-      p.velocity.z = wishZ * speed * Math.min(1, inputLen);
+      // forward = (sin yaw, cos yaw); screen-right = forward × up = (−cos yaw, sin yaw)
+      const wish = wishFromInput(p.yaw, ix, iz);
+      p.velocity.x = wish.x * speed * Math.min(1, inputLen);
+      p.velocity.z = wish.z * speed * Math.min(1, inputLen);
 
       if (wantJump && p.grounded && !p.crouching && !p.mounted) {
         p.velocity.y = 6.2;
@@ -1834,8 +1865,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.native_hire_end' });
           } else {
             const side = (n.palette % 2 === 0 ? 1 : -1) * 2.1;
-            n.tx = p.position.x + Math.cos(p.yaw) * side - Math.sin(p.yaw) * 2.4;
-            n.tz = p.position.z - Math.sin(p.yaw) * side - Math.cos(p.yaw) * 2.4;
+            const f = forwardOf(p.yaw);
+            const r = rightOf(p.yaw);
+            n.tx = p.position.x + r.x * side - f.x * 2.4;
+            n.tz = p.position.z + r.z * side - f.z * 2.4;
             n.job = 'social';
             n.jobT = Math.max(n.jobT, 2);
             // Help chip away at the player's gather target
@@ -2012,8 +2045,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             c.anim = 'help';
             c.yaw = p.yaw;
             // stand beside player
-            c.x = p.position.x + Math.cos(p.yaw) * 0.9;
-            c.z = p.position.z - Math.sin(p.yaw) * 0.9;
+            {
+              const r = rightOf(p.yaw);
+              c.x = p.position.x + r.x * 0.9;
+              c.z = p.position.z + r.z * 0.9;
+            }
             c.y = heightAt(c.x, c.z);
           } else {
             c.helping = false;
