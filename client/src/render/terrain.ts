@@ -111,13 +111,24 @@ export function createTrees(game: Game, count: number): THREE.Group {
   const camp = game.state.camp;
   const lake = game.state.lake;
 
-  // Two crown styles so forests read denser / more varied
-  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 2.4, 6);
-  const crownA = florida ? new THREE.SphereGeometry(1.35, 8, 6) : new THREE.ConeGeometry(1.4, 3.2, 7);
-  const crownB = florida ? new THREE.SphereGeometry(1.05, 7, 5) : new THREE.SphereGeometry(1.55, 8, 6);
+  // Tall clear trunks; light translucent crowns sit above eye line so paths stay readable
+  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.22, 6.4, 6);
+  const crownA = florida ? new THREE.SphereGeometry(1.2, 8, 6) : new THREE.ConeGeometry(1.05, 3.0, 7);
+  const crownB = florida ? new THREE.SphereGeometry(0.95, 7, 5) : new THREE.SphereGeometry(1.1, 8, 6);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
-  const crownMatA = new THREE.MeshStandardMaterial({ color: florida ? 0x2f7a3a : 0x2f5a34, roughness: 0.9 });
-  const crownMatB = new THREE.MeshStandardMaterial({ color: florida ? 0x3a8a42 : 0x3f6a38, roughness: 0.92 });
+  // MeshBasic keeps soft-GL alpha readable; low opacity avoids opaque stacking
+  const crownMatA = new THREE.MeshBasicMaterial({
+    color: florida ? 0x6ec878 : 0x62b86a,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+  });
+  const crownMatB = new THREE.MeshBasicMaterial({
+    color: florida ? 0x7ad484 : 0x70c478,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+  });
 
   const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
   const crownMeshA = new THREE.InstancedMesh(crownA, crownMatA, count);
@@ -134,17 +145,18 @@ export function createTrees(game: Game, count: number): THREE.Group {
     const y = game.heightAt(x, z);
     if (y < 5.5 || y > 22) return false;
     if (Math.hypot(x - lake.x, z - lake.z) < 98) return false;
-    const s = (1.15 + Math.random() * 1.35) * scaleBias;
-    dummy.position.set(x, y + 1.2 * s, z);
+    const s = (1.05 + Math.random() * 1.15) * scaleBias;
+    dummy.position.set(x, y + 3.2 * s, z);
     dummy.scale.set(s, s, s);
     dummy.rotation.y = Math.random() * Math.PI;
     dummy.updateMatrix();
     trunkMesh.setMatrixAt(n, dummy.matrix);
-    const bush = Math.random() < 0.38;
-    dummy.position.y = y + (florida ? (bush ? 2.2 : 2.9) : bush ? 2.4 : 3.7) * s;
+    const bush = Math.random() < 0.22;
+    // Canopy high enough that forward look reads under the foliage
+    dummy.position.y = y + (florida ? (bush ? 6.8 : 8.4) : bush ? 7.2 : 8.8) * s;
     if (bush) {
-      const sb = s * (bush ? 1.15 : 1);
-      dummy.scale.set(sb, sb * 0.85, sb);
+      const sb = s * 0.95;
+      dummy.scale.set(sb, sb * 0.8, sb);
       dummy.updateMatrix();
       crownMeshB.setMatrixAt(nB++, dummy.matrix);
     } else {
@@ -219,8 +231,10 @@ export function createTrees(game: Game, count: number): THREE.Group {
   crownMeshA.count = nA;
   crownMeshB.count = nB;
   trunkMesh.castShadow = true;
-  crownMeshA.castShadow = true;
-  crownMeshB.castShadow = true;
+  crownMeshA.castShadow = false;
+  crownMeshB.castShadow = false;
+  crownMeshA.renderOrder = 2;
+  crownMeshB.renderOrder = 2;
   trunkMesh.instanceMatrix.needsUpdate = true;
   crownMeshA.instanceMatrix.needsUpdate = true;
   crownMeshB.instanceMatrix.needsUpdate = true;

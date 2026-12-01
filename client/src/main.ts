@@ -68,6 +68,8 @@ const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
 // Debug counts for density checks (dev / soft-GL QA)
 (window as unknown as { __tf?: Record<string, unknown> }).__tf = {
+  game,
+  scene,
   counts: () => ({
     animals: game.state.animals.length,
     birds: game.state.animals.filter((a) =>
@@ -117,6 +119,18 @@ scene.add(fauna.group, builds.group, resources.group);
     game.state.companion.yaw = -0.4;
     return true;
   },
+  /** Stand clear of trunks, look into the harvest ring + forest. */
+  lookTrees() {
+    const c = game.state.camp;
+    const ang = 1.05;
+    const r = 3.2;
+    game.state.player.position.x = c.x + Math.sin(ang) * r;
+    game.state.player.position.z = c.z + Math.cos(ang) * r;
+    game.state.player.position.y = game.heightAt(game.state.player.position.x, game.state.player.position.z) + 1;
+    game.state.player.yaw = ang;
+    game.state.player.pitch = -0.18;
+    return true;
+  },
 };
 
 const camRig = new CameraRig();
@@ -155,7 +169,8 @@ Promise.all([
   })
   .catch((err) => console.warn('adam textures', err));
 
-let colliders: THREE.Object3D[] = [terrain, trees];
+// Collide camera with trunks only — translucent crowns must not eat the boom
+let colliders: THREE.Object3D[] = [terrain, trees.children[0]];
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
 
 function rebuildWorld() {
@@ -168,7 +183,7 @@ function rebuildWorld() {
   reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
   camp = createCampProps(game);
   scene.add(terrain, water, grass, trees, reeds, camp);
-  colliders = [terrain, trees];
+  colliders = [terrain, trees.children[0]];
   mapEpoch = `${game.state.mapId}-${game.state.quality}`;
   applyQuality();
   if (isSoftware) sky.sun.castShadow = false;
