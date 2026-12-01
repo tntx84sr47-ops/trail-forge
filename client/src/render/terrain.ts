@@ -2,15 +2,35 @@ import * as THREE from 'three';
 import type { Game } from '../mock-game';
 
 const SIZE = 1600;
+const texLoader = new THREE.TextureLoader();
 
+function loadRepeat(url: string, rep = 48): THREE.Texture {
+  const t = texLoader.load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rep, rep);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+function loadNor(url: string, rep = 48): THREE.Texture {
+  const t = texLoader.load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rep, rep);
+  t.anisotropy = 4;
+  return t;
+}
+
+/** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */
 export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): THREE.Mesh {
   const seg = quality === 'high' ? 180 : quality === 'medium' ? 120 : 80;
   const geo = new THREE.PlaneGeometry(SIZE, SIZE, seg, seg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
+  // splat weights packed in vertex color: r=grass g=dirt b=rock, sand = 1-rgb sum clamped
   const colors = new Float32Array(pos.count * 3);
-  const color = new THREE.Color();
   const florida = game.state.mapId === 'florida';
+  const camp = game.state.camp;
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -18,45 +38,119 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     const y = game.heightAt(x, z);
     pos.setY(i, y);
     const n = game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z);
-    const slope = Math.min(1, Math.abs(n) * 0.15);
-    if (y < 4.8) color.set(florida ? '#c2b280' : '#6f7a4e');
-    else if (y < 10) color.set(florida ? '#5f8a45' : '#3e6a34');
-    else if (y < 18) color.set(florida ? '#8a7a55' : '#5a5344');
-    else color.set('#9a9a94');
-    color.offsetHSL(0, 0, -slope * 0.08);
-    colors[i * 3] = color.r;
-    colors[i * 3 + 1] = color.g;
-    colors[i * 3 + 2] = color.b;
+    const slope = Math.min(1, Math.abs(n) * 0.18);
+    let grass = y > 5.2 && y < 14 ? 0.75 : 0.15;
+    let dirt = y >= 10 && y < 18 ? 0.55 : 0.2;
+    let rock = slope > 0.35 || y > 16 ? 0.7 : 0.05;
+    let sand = y < 5.2 ? 0.85 : florida && y < 7 ? 0.35 : 0.05;
+    // trail near camp / toward lake
+    const trail = Math.exp(-Math.hypot(x - camp.x, z - camp.z) * 0.012) * 0.35;
+    dirt += trail;
+    grass -= trail * 0.5;
+    const sum = grass + dirt + rock + sand || 1;
+    grass /= sum;
+    dirt /= sum;
+    rock /= sum;
+    colors[i * 3] = grass;
+    colors[i * 3 + 1] = dirt;
+    colors[i * 3 + 2] = rock;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
 
+  const grassMap = loadRepeat('./assets/ground/grass_diff.jpg', florida ? 56 : 42);
+  const dirtMap = loadRepeat('./assets/ground/dirt_diff.jpg', 40);
+  const rockMap = loadRepeat('./assets/ground/rock_diff.jpg', 36);
+  const sandMap = loadRepeat('./assets/ground/sand_diff.jpg', 50);
+  const grassNor = loadNor('./assets/ground/grass_nor.jpg', florida ? 56 : 42);
+  const dirtNor = loadNor('./assets/ground/dirt_nor.jpg', 40);
+
   const mat = new THREE.MeshStandardMaterial({
-    vertexColors: true,
+    map: grassMap,
+    normalMap: grassNor,
     roughness: 0.92,
     metalness: 0.02,
+    vertexColors: true,
   });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uDirt = { value: dirtMap };
+    shader.uniforms.uRock = { value: rockMap };
+    shader.uniforms.uSand = { value: sandMap };
+    shader.uniforms.uDirtNor = { value: dirtNor };
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform sampler2D uDirt;
+        uniform sampler2D uRock;
+        uniform sampler2D uSand;
+        uniform sampler2D uDirtNor;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `
+        #include <map_fragment>
+        vec4 dirtSample = texture2D(uDirt, vMapUv);
+        vec4 rockSample = texture2D(uRock, vMapUv);
+        vec4 sandSample = texture2D(uSand, vMapUv);
+        float gW = vColor.r;
+        float dW = vColor.g;
+        float rW = vColor.b;
+        float sW = clamp(1.0 - (gW + dW + rW), 0.0, 1.0);
+        vec4 splat = diffuseColor * gW + dirtSample * dW + rockSample * rW + sandSample * sW;
+        diffuseColor = vec4(splat.rgb, diffuseColor.a);
+        `,
+      );
+    (mat as THREE.MeshStandardMaterial & { userData: { shader?: unknown } }).userData.shader = shader;
+  };
+
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';
   return mesh;
 }
 
-export function createWater(game: Game): THREE.Mesh {
+export function createWater(game: Game): THREE.Group {
   const lake = game.state.lake;
-  const geo = new THREE.CircleGeometry(92, 64);
+  const group = new THREE.Group();
+  group.name = 'lake';
+  const y = game.heightAt(lake.x + 60, lake.z) - 0.75;
+  const geo = new THREE.CircleGeometry(92, 72);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshStandardMaterial({
     color: game.state.mapId === 'florida' ? 0x2a8aaa : 0x2a6a78,
-    roughness: 0.12,
-    metalness: 0.15,
+    roughness: 0.08,
+    metalness: 0.35,
     transparent: true,
-    opacity: 0.84,
+    opacity: 0.78,
+    envMapIntensity: 1.2,
   });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(lake.x, game.heightAt(lake.x + 60, lake.z) - 0.8, lake.z);
-  mesh.name = 'lake';
-  return mesh;
+  mesh.position.set(lake.x, y, lake.z);
+  // Shore foam ring
+  const foamGeo = new THREE.RingGeometry(88, 93.5, 72);
+  foamGeo.rotateX(-Math.PI / 2);
+  const foam = new THREE.Mesh(
+    foamGeo,
+    new THREE.MeshBasicMaterial({
+      color: 0xd8eef2,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  foam.position.set(lake.x, y + 0.04, lake.z);
+  foam.renderOrder = 1;
+  // Depth tint disc under water
+  const deep = new THREE.Mesh(
+    new THREE.CircleGeometry(70, 48),
+    new THREE.MeshBasicMaterial({ color: 0x0a3040, transparent: true, opacity: 0.35, depthWrite: false }),
+  );
+  deep.rotation.x = -Math.PI / 2;
+  deep.position.set(lake.x, y - 0.15, lake.z);
+  group.add(deep, mesh, foam);
+  return group;
 }
 
 export function createGrass(game: Game, count: number): THREE.InstancedMesh {

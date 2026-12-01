@@ -1,0 +1,25 @@
+/** Mulberry32 — deterministic PRNG from seed (no DOM). */
+export interface Rng {
+  next(): number;
+  range(min: number, max: number): number;
+  pick<T>(arr: readonly T[]): T;
+}
+
+export function createRng(seed: number): Rng {
+  let t = seed >>> 0;
+  const next = () => {
+    t += 0x6d2b79f5;
+    let x = Math.imul(t ^ (t >>> 15), t | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    range(min, max) {
+      return min + next() * (max - min);
+    },
+    pick(arr) {
+      return arr[Math.floor(next() * arr.length)]!;
+    },
+  };
+}

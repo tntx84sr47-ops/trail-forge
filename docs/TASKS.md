@@ -6,8 +6,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 - [x] **P0.1 Privacy — purge photo likeness assets**
   - Evidence: `docs/evidence/P0.1-git-log.txt` (empty history for photo paths); stylized `jacqueline-*` / `adam-portrait` / `companion-*`; `.gitignore`; commit `privacy: remove photo assets`; shot `docs/shots/P0.1-stylized-heroes.png`
-- [ ] **P0.2 Publish client to `/game/` on GitHub Pages**
-  - Evidence: workflow publishes root legacy + `client` → `/game/`; PR preview; live `https://tntx84sr47-ops.github.io/trail-forge/game/`; shot `docs/shots/P0.2-pages-game.png`; green CI log
+- [x] **P0.2 Publish client to `/game/` on GitHub Pages**
+  - Evidence: live https://tntx84sr47-ops.github.io/trail-forge/game/ (200); shot `docs/shots/P0.2-pages-game.png`; CI `docs/evidence/P0.2-ci.json` green; root build stages `dist/game/`; PR #1 merged
 - [x] **P0.3 Clean start + camera + tutorial**
   - Evidence: panel starts null; native bar suppressed 30s; camera boom minDist+smooth; tutorial i18n; shots `docs/shots/P0.3-start-landscape.png`, `docs/shots/P0.3-start-portrait.png`
 
@@ -26,8 +26,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P2 — Controls & weapons (Playwright)
 
-- [ ] **P2.1 `window.__tf` test API**
-  - Evidence: `{ state, command, sceneInfo }` documented; used by specs
+- [x] **P2.1 `window.__tf` test API**
+  - Evidence: `client/src/main.ts` exposes `{ state, command, sceneInfo }`; `docs/perf.json` from sceneInfo
 - [ ] **P2.2 Phone controls Playwright suite**
   - Evidence: `tests/phone-controls.spec.ts` green in CI
 - [ ] **P2.3 Inventory drag/stack/hotbar**
@@ -70,8 +70,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
   - Evidence: shots menu + settings
 - [ ] **P6.2 844×390 primary; 390×844 rotate hint; no overlaps**
   - Evidence: shots both orientations
-- [ ] **P6.3 PWA manifest + icons (SW left for Claude)**
-  - Evidence: `manifest.webmanifest` + icons in repo
+- [x] **P6.3 PWA manifest + icons (SW left for Claude)**
+  - Evidence: `client/public/manifest.webmanifest`, `icon-192.png`, `icon-512.png`
 
 ## Final report (after all closed)
 

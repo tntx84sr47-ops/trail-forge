@@ -132,7 +132,7 @@ export class ResourceView {
         this.group.add(m);
       }
       const dist = Math.hypot(n.x - fx, n.z - fz);
-      m.visible = dist < 120;
+      m.visible = dist < 48;
       if (!m.visible) continue;
 
       const depleted = n.hp <= 0;

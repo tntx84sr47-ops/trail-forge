@@ -1,0 +1,17 @@
+{
+  "moontrail": {
+    "land": ["deer", "boar", "wolf", "elk", "fox", "rabbit"],
+    "bird": ["bird"],
+    "water": ["fish"],
+    "shore": ["crocodile"]
+  },
+  "florida": {
+    "land": ["anolis", "iguana", "gecko", "alligator"],
+    "bird": ["ibis", "heron", "pelican", "flamingo", "peacock", "bird"],
+    "water": ["fish", "manatee"],
+    "shore": ["alligator", "crocodile"]
+  },
+  "birdKinds": ["bird", "ibis", "heron", "pelican", "flamingo", "peacock"],
+  "waterKinds": ["fish", "manatee"],
+  "crocKinds": ["crocodile", "alligator"]
+}
