@@ -47,17 +47,17 @@ def main() -> None:
     if "map:'dania'" not in text.split("let save=")[1][:400]:
         text = must_replace(text, "map:'forest'", "map:'dania'", "save_default_map")
 
-    migrate = (
-        "try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);save=Object.assign(save,p);"
-        "save.up=Object.assign({optic:0,stab:0,mag:0},p.up||{});}}catch(e){}"
-    )
-    migrate_new = (
-        migrate
-        + "if(!MAPS.some(m=>m.id===save.map))save.map='dania';"
-        + "if(save.map==='forest'&&(save.maxTr||0)<80)save.map='dania';"
-    )
-    if "if(save.map==='forest'&&(save.maxTr||0)<80)" not in text:
-        text = must_replace(text, migrate, migrate_new, "migrate_map")
+    # Migration must run AFTER const MAPS=... (TDZ otherwise)
+    if "if(save.map==='forest'&&(save.maxTr||0)<80)save.map='dania';" not in text:
+        text = must_replace(
+            text,
+            "const mapById=id=>MAPS.find(m=>m.id===id)||MAPS[0];",
+            "const mapById=id=>MAPS.find(m=>m.id===id)||MAPS[0];\n"
+            "// Migrate saves onto the Dania Beach home map once MAPS exists\n"
+            "if(!MAPS.some(m=>m.id===save.map))save.map='dania';"
+            "if(save.map==='forest'&&(save.maxTr||0)<80)save.map='dania';",
+            "migrate_map",
+        )
 
     i18n = [
         (

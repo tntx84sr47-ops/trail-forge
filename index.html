@@ -648,7 +648,7 @@ window.addEventListener('error',ev=>reportErr('Ошибка',ev.error||ev.messag
 /* ---------- save ---------- */
 const KEY='dikiy-sled-v1';
 let save={coins:0,best:0,wins:0,games:0,trophies:0,maxTr:0,map:'dania',weapons:['lesnik'],weapon:'lesnik',blood:false,bloodV:1,room:[],kills:{},skins:['classic'],skin:'classic',name:'',lang:'',mute:false,week:null,pending:null,gfx:(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)?'low':'high',hands:'anim',handsV:2,up:{optic:0,stab:0,mag:0}};
-try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);save=Object.assign(save,p);save.up=Object.assign({optic:0,stab:0,mag:0},p.up||{});}}catch(e){}if(!MAPS.some(m=>m.id===save.map))save.map='dania';if(save.map==='forest'&&(save.maxTr||0)<80)save.map='dania';
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);save=Object.assign(save,p);save.up=Object.assign({optic:0,stab:0,mag:0},p.up||{});}}catch(e){}
 if(!Array.isArray(save.weapons))save.weapons=['lesnik'];if(!save.weapons.includes('lesnik'))save.weapons.push('lesnik');if(!save.weapons.includes(save.weapon))save.weapon='lesnik';
 /* ---------- languages ---------- */
 const I18N={
@@ -1060,6 +1060,8 @@ const MAPS=[
    animals:{moose:.25,wolf:.3,deer:.25,bear:.2},spawn:[80,200],rival:3,coin:2,alert:80,snow:true}
 ];
 const mapById=id=>MAPS.find(m=>m.id===id)||MAPS[0];
+// Migrate saves onto the Dania Beach home map once MAPS exists
+if(!MAPS.some(m=>m.id===save.map))save.map='dania';if(save.map==='forest'&&(save.maxTr||0)<80)save.map='dania';
 let M=MAPS[0];
 const TG=1600/220;
 function H(x,z){ // ground height exactly as drawn: interpolate the terrain grid triangles (diagonal b-d, like PlaneGeometry)
