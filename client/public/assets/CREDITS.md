@@ -3,7 +3,7 @@
 | Asset | Source | License | Notes |
 |---|---|---|---|
 | Procedural terrain, water, sky, weather | Original code | CC0 via project | Vertex-color splat stand-in for 4-layer textures |
-| Player hero likeness | User-provided photo `characters/player-ref.jpg` | Personal likeness, used by permission of owner | Gingham shirt / jeans / sneakers stand-in mesh |
+| Player hero likeness | User-provided photo `characters/player-ref.jpg` (+ `hero-face.png`, `hero-shirt.jpg`, `hero-jeans.jpg`) | Personal likeness, used by permission of owner | Oval face card + gingham/jeans textures; billboard in 3rd person |
 | Companion Adam | Original procedural child | CC0 via project | Follows / carried / helps with tools |
 | Procedural fauna / horse / NPC | Original low-poly | CC0 via project | Replace with Kenney / Quaternius nature & animals |
 | Instanced grass / trees | Original | CC0 via project | Florida uses palm-like spheres; Moontrail cones |

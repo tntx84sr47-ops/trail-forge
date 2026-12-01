@@ -4,7 +4,13 @@ import { createGame } from './mock-game';
 import { createTerrain, createWater, createGrass, createTrees, createCampProps } from './render/terrain';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
-import { createHeroFromPhoto, createAdamCompanion, createCharacter, type CharacterRig } from './actors/character';
+import {
+  createHeroFromPhoto,
+  createAdamCompanion,
+  createCharacter,
+  type CharacterRig,
+  type HeroTextures,
+} from './actors/character';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { CameraRig } from './camera/rig';
@@ -58,11 +64,26 @@ const builds = new BuildView();
 scene.add(fauna.group, builds.group);
 
 const camRig = new CameraRig();
+let heroTextures: HeroTextures | undefined;
 let character: CharacterRig = createHeroFromPhoto();
 character.setSlots?.(game.state.player.slots);
 scene.add(character.root);
 const adam = createAdamCompanion();
 scene.add(adam.root);
+
+const texLoader = new THREE.TextureLoader();
+Promise.all([
+  texLoader.loadAsync('./assets/characters/hero-face.png'),
+  texLoader.loadAsync('./assets/characters/hero-shirt.jpg'),
+  texLoader.loadAsync('./assets/characters/hero-jeans.jpg'),
+])
+  .then(([face, shirt, jeans]) => {
+    heroTextures = { face, shirt, jeans };
+    scene.remove(character.root);
+    character = createHeroFromPhoto(heroTextures);
+    scene.add(character.root);
+  })
+  .catch((err) => console.warn('hero textures', err));
 
 let colliders: THREE.Object3D[] = [terrain, trees];
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
@@ -84,7 +105,10 @@ function rebuildWorld() {
 
 function rebuildHero() {
   scene.remove(character.root);
-  character = game.state.player.id === 'hero' ? createHeroFromPhoto() : createCharacter('jacqueline');
+  character =
+    game.state.player.id === 'hero'
+      ? createHeroFromPhoto(heroTextures)
+      : createCharacter('jacqueline', heroTextures);
   character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
 }
@@ -202,7 +226,7 @@ function frame(now: number) {
     character.holdTool(tool);
     adam.holdTool(game.state.companion.helping ? tool : null);
   }
-  character.update(dt);
+  character.update(dt, camRig.camera);
   character.setVisibleBody(game.state.cameraMode !== 'first');
 
   // Adam: follow or ride on shoulders

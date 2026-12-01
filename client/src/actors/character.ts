@@ -3,11 +3,17 @@ import * as THREE from 'three';
 export type HeroId = 'hero' | 'jacqueline';
 export type CompanionId = 'adam';
 
+export interface HeroTextures {
+  face: THREE.Texture;
+  shirt: THREE.Texture;
+  jeans: THREE.Texture;
+}
+
 export interface CharacterRig {
   root: THREE.Group;
   id: string;
   setAnim(name: string): void;
-  update(dt: number): void;
+  update(dt: number, camera?: THREE.Camera): void;
   setVisibleBody(visible: boolean): void;
   holdTool(kind: string | null): void;
   setCarried?(on: boolean): void;
@@ -15,119 +21,175 @@ export interface CharacterRig {
 }
 
 function M(color: string | number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.06, ...opts });
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.05, ...opts });
 }
 
-/** Player likeness from user photo: dark styled hair, gingham shirt, light jeans, sneakers. */
-export function createHeroFromPhoto(): CharacterRig {
+function prep(tex: THREE.Texture) {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Player likeness: photo face card + shirt/jeans textures from user reference. */
+export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
   const root = new THREE.Group();
   root.name = 'char-hero';
+
+  if (textures) {
+    prep(textures.face);
+    prep(textures.shirt);
+    prep(textures.jeans);
+    textures.shirt.wrapS = textures.shirt.wrapT = THREE.RepeatWrapping;
+    textures.shirt.repeat.set(2.2, 2.8);
+    textures.jeans.wrapS = textures.jeans.wrapT = THREE.RepeatWrapping;
+    textures.jeans.repeat.set(1.6, 2.2);
+  }
+
   const mats = {
     skin: M('#e8c4a8'),
-    hair: M('#1c1410'),
-    shirtA: M('#9eb6d4'),
-    shirtB: M('#e8b8c8'),
-    jeans: M('#7aa0c8'),
-    belt: M('#1a1a1a'),
-    buckle: M('#c0c4c8', { metalness: 0.7, roughness: 0.35 }),
-    shoe: M('#1e3a6e'),
-    sole: M('#e8e8e0'),
-    eye: M('#2a2218'),
+    hair: M('#1a120e'),
+    shirt: textures
+      ? new THREE.MeshStandardMaterial({ map: textures.shirt, roughness: 0.75, metalness: 0.02 })
+      : M('#9eb6d4'),
+    jeans: textures
+      ? new THREE.MeshStandardMaterial({ map: textures.jeans, roughness: 0.85, metalness: 0.02 })
+      : M('#7aa0c8'),
+    belt: M('#141414'),
+    buckle: M('#c8ccd0', { metalness: 0.75, roughness: 0.32 }),
+    shoe: M('#111111'),
+    sole: M('#f5f5f2'),
+    lace: M('#ffffff'),
   };
 
   const hips = new THREE.Group();
 
-  // Checkered shirt via alternating boxes on torso
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.23, 0.5, 6, 12), mats.shirtA);
-  torso.position.y = 1.2;
+  // Lean athletic torso
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.52, 8, 14), mats.shirt);
+  torso.position.y = 1.22;
   torso.castShadow = true;
-  for (let row = 0; row < 5; row++) {
-    for (let col = 0; col < 4; col++) {
-      if ((row + col) % 2) continue;
-      const tile = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.02), mats.shirtB);
-      tile.position.set(-0.15 + col * 0.1, 1.0 + row * 0.1, 0.22);
-      hips.add(tile);
-    }
-  }
-  // rolled sleeves look
-  const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.2, 10), mats.shirtA);
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), mats.shirt);
+  chest.position.set(0, 1.36, 0.02);
+  chest.scale.set(1.12, 0.65, 0.82);
+
+  // rolled sleeves
+  const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.22, 12), mats.shirt);
   const sleeveR = sleeveL.clone();
-  sleeveL.position.set(-0.32, 1.15, 0);
-  sleeveR.position.set(0.32, 1.15, 0);
+  sleeveL.position.set(-0.33, 1.18, 0);
+  sleeveR.position.set(0.33, 1.18, 0);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.12, 10), mats.skin);
-  neck.position.y = 1.5;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), mats.skin);
-  head.position.y = 1.64;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.12, 12), mats.skin);
+  neck.position.y = 1.52;
+
+  // Head base + photo face card for likeness
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 18, 14), mats.skin);
+  head.position.y = 1.66;
   head.castShadow = true;
-  // short sides + volume on top, swept aside
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.185, 14, 12), mats.hair);
-  hairCap.position.set(0.02, 1.72, -0.01);
-  hairCap.scale.set(1.05, 0.78, 1.08);
-  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), mats.hair);
-  hairTop.position.set(0.04, 1.8, 0.02);
-  hairTop.scale.set(1.1, 0.7, 0.9);
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), mats.eye);
-  const eyeR = eyeL.clone();
-  eyeL.position.set(-0.055, 1.66, 0.16);
-  eyeR.position.set(0.055, 1.66, 0.16);
 
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.03, 8, 18), mats.belt);
+  let faceBillboard: THREE.Mesh | null = null;
+  if (textures?.face) {
+    const faceMat = new THREE.MeshStandardMaterial({
+      map: textures.face,
+      roughness: 0.48,
+      metalness: 0.0,
+      transparent: true,
+      alphaTest: 0.12,
+      depthWrite: false,
+    });
+    // Front face card (correct anatomy)
+    const faceFront = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.34), faceMat);
+    faceFront.position.set(0, 1.66, 0.17);
+    hips.add(faceFront);
+    // Billboard copy so third-person camera always reads likeness
+    const billMat = faceMat.clone();
+    billMat.side = THREE.DoubleSide;
+    faceBillboard = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.4), billMat);
+    faceBillboard.position.set(0, 1.74, 0);
+    faceBillboard.renderOrder = 2;
+    root.add(faceBillboard);
+  } else {
+    const eye = M('#2a2218');
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), eye);
+    const eyeR = eyeL.clone();
+    eyeL.position.set(-0.05, 1.68, 0.155);
+    eyeR.position.set(0.05, 1.68, 0.155);
+    hips.add(eyeL, eyeR);
+  }
+
+  // Hair: short sides + volume swept up/aside (photo)
+  const hairSide = new THREE.Mesh(new THREE.SphereGeometry(0.178, 14, 12), mats.hair);
+  hairSide.position.set(0, 1.68, -0.01);
+  hairSide.scale.set(1.06, 0.72, 1.05);
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mats.hair);
+  hairTop.position.set(0.05, 1.82, 0.02);
+  hairTop.scale.set(1.15, 0.85, 0.95);
+  const hairFringe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mats.hair);
+  hairFringe.position.set(0.02, 1.78, 0.1);
+  hairFringe.scale.set(1.3, 0.55, 0.7);
+
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.028, 8, 20), mats.belt);
   belt.rotation.x = Math.PI / 2;
-  belt.position.y = 0.95;
-  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.04), mats.buckle);
-  buckle.position.set(0, 0.95, 0.23);
+  belt.position.y = 0.96;
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.055, 0.04), mats.buckle);
+  buckle.position.set(0, 0.96, 0.225);
 
-  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), mats.jeans);
-  pelvis.position.y = 0.88;
-  pelvis.scale.set(1.1, 0.5, 0.85);
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.195, 12, 10), mats.jeans);
+  pelvis.position.y = 0.9;
+  pelvis.scale.set(1.12, 0.48, 0.85);
 
-  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.55, 5, 10), mats.jeans);
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.58, 6, 12), mats.jeans);
   const legR = legL.clone();
-  legL.position.set(-0.11, 0.45, 0);
-  legR.position.set(0.11, 0.45, 0);
+  legL.position.set(-0.105, 0.46, 0);
+  legR.position.set(0.105, 0.46, 0);
   legL.castShadow = true;
   legR.castShadow = true;
 
-  const shoe = (x: number) => {
+  const makeShoe = (x: number) => {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.28), mats.shoe);
-    body.position.set(0, 0.06, 0.04);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.04, 0.3), mats.sole);
-    sole.position.set(0, 0.02, 0.04);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.3), mats.shoe);
+    body.position.set(0, 0.07, 0.05);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.32), mats.sole);
+    sole.position.set(0, 0.02, 0.05);
+    const lace = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 0.12), mats.lace);
+    lace.position.set(0, 0.12, 0.08);
     g.position.set(x, 0, 0);
-    g.add(body, sole);
+    g.add(body, sole, lace);
     return g;
   };
 
-  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.28, 5, 10), mats.skin);
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.3, 6, 10), mats.skin);
   const armR = armL.clone();
   armL.position.set(-0.34, 1.05, 0);
   armR.position.set(0.34, 1.05, 0);
-  // crossed-arms idle bias handled in anim
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), mats.skin);
+  const handR = handL.clone();
+  handL.position.set(-0.34, 0.86, 0.02);
+  handR.position.set(0.34, 0.86, 0.02);
 
   const tool = new THREE.Group();
-  tool.position.set(0.36, 0.95, 0.18);
+  tool.position.set(0.36, 0.92, 0.18);
 
   hips.add(
     torso,
+    chest,
     sleeveL,
     sleeveR,
     neck,
     head,
-    hairCap,
+    hairSide,
     hairTop,
-    eyeL,
-    eyeR,
+    hairFringe,
     belt,
     buckle,
     pelvis,
     legL,
     legR,
-    shoe(-0.11),
-    shoe(0.11),
+    makeShoe(-0.105),
+    makeShoe(0.105),
     armL,
     armR,
+    handL,
+    handR,
     tool,
   );
   root.add(hips);
@@ -151,9 +213,7 @@ export function createHeroFromPhoto(): CharacterRig {
   return {
     root,
     id: 'hero',
-    setSlots() {
-      /* photo outfit is fixed */
-    },
+    setSlots() {},
     setAnim(name) {
       if (name !== anim) {
         anim = name;
@@ -163,10 +223,22 @@ export function createHeroFromPhoto(): CharacterRig {
     holdTool: makeToolMesh,
     setVisibleBody(v) {
       hips.visible = v;
+      if (faceBillboard) faceBillboard.visible = v;
     },
-    update(dt) {
+    update(dt, camera) {
       animTimer = Math.max(0, animTimer - dt);
-      const rate = anim === 'sprint' ? 11 : anim === 'run' ? 8.5 : anim === 'walk' ? 5.5 : anim.startsWith('swing') || anim === 'use_tool' ? 7 : 2;
+      if (faceBillboard && camera && faceBillboard.visible) {
+        // Sit just in front of the hair, always facing the camera
+        const camLocal = camera.position.clone();
+        root.worldToLocal(camLocal);
+        const toward = camLocal.clone().sub(new THREE.Vector3(0, 1.7, 0));
+        if (toward.lengthSq() > 1e-6) toward.normalize();
+        else toward.set(0, 0, 1);
+        faceBillboard.position.set(toward.x * 0.28, 1.7 + toward.y * 0.05, toward.z * 0.28);
+        faceBillboard.lookAt(camLocal);
+      }
+      const rate =
+        anim === 'sprint' ? 11 : anim === 'run' ? 8.5 : anim === 'walk' ? 5.5 : anim.startsWith('swing') || anim === 'use_tool' ? 7 : 2;
       phase += dt * rate;
       const s = Math.sin(phase);
       hips.position.y = 0;
@@ -175,15 +247,18 @@ export function createHeroFromPhoto(): CharacterRig {
       armR.rotation.set(0, 0, 0);
       legL.rotation.set(0, 0, 0);
       legR.rotation.set(0, 0, 0);
+      handL.position.set(-0.34, 0.86 + armL.rotation.x * -0.2, 0.02);
+      handR.position.set(0.34, 0.86 + armR.rotation.x * -0.2, 0.02);
 
       if (anim === 'idle') {
-        // subtle crossed-arms vibe from photo
-        armL.rotation.x = -0.85;
-        armL.rotation.z = 0.35;
-        armR.rotation.x = -0.95;
-        armR.rotation.z = -0.45;
-        armR.rotation.y = -0.35;
-        torso.position.y = 1.2 + Math.sin(phase) * 0.01;
+        // photo pose: arms crossed, hand near chin
+        armL.rotation.x = -0.95;
+        armL.rotation.z = 0.45;
+        armR.rotation.x = -1.15;
+        armR.rotation.z = -0.55;
+        armR.rotation.y = -0.55;
+        handR.position.set(0.08, 1.45, 0.18);
+        torso.position.y = 1.22 + Math.sin(phase) * 0.01;
       } else if (anim === 'jump' || anim === 'fall') {
         legL.rotation.x = anim === 'jump' ? -0.45 : 0.5;
         legR.rotation.x = anim === 'jump' ? -0.4 : 0.45;
@@ -230,7 +305,6 @@ export function createAdamCompanion(): CharacterRig {
     hair: M('#3b2a1c'),
     shirt: M('#4a6a8a'),
     pants: M('#3d4a3a'),
-    shoe: M('#2a2218'),
   };
   const hips = new THREE.Group();
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.38, 5, 10), mats.shirt);
@@ -270,8 +344,7 @@ export function createAdamCompanion(): CharacterRig {
     holdTool(kind) {
       while (tool.children.length) tool.remove(tool.children[0]);
       if (!kind) return;
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.08), M(0x6a4a2a));
-      tool.add(mesh);
+      tool.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.08), M(0x6a4a2a)));
     },
     setVisibleBody(v) {
       hips.visible = v;
@@ -293,8 +366,6 @@ export function createAdamCompanion(): CharacterRig {
       } else if (anim.startsWith('swing') || anim === 'use_tool' || anim === 'help') {
         armR.rotation.x = -1.0 + s * 0.9;
         armL.rotation.x = 0.3;
-        legL.rotation.x = s * 0.2;
-        legR.rotation.x = -s * 0.2;
       } else {
         legL.rotation.x = s * 0.55;
         legR.rotation.x = -s * 0.55;
@@ -305,8 +376,7 @@ export function createAdamCompanion(): CharacterRig {
   };
 }
 
-/** @deprecated kept for menu legacy option */
-export function createCharacter(id: HeroId | CompanionId): CharacterRig {
+export function createCharacter(id: HeroId | CompanionId, textures?: HeroTextures): CharacterRig {
   if (id === 'adam') return createAdamCompanion();
-  return createHeroFromPhoto();
+  return createHeroFromPhoto(textures);
 }
