@@ -144,4 +144,5 @@ npm test
 - `MoontrailLiving.upd(dt)` в loop
 - KeyG: событие → вода → ноды усадьбы
 - Настройки: `save.moontrailKeeper` (Хранитель в Settings)
-- Туземцы: trade / raid / hire через `#nativeBar`
+- Туземцы: trade / raid / hire / bond / care через `#nativeBar`
+- Мигранты + персоны/статы + дети (infant→adult) — см. `LIVING_WORLD.md`

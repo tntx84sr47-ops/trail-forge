@@ -1,6 +1,6 @@
 /**
- * Moontrail Living World — animated water, aquatic gather, timed events,
- * naked-start natives who form villages (trade / raid / hire).
+ * Moontrail Living World — water, events, and a native society:
+ * migrants, personalities, strengths/weaknesses, gender, children → adults.
  */
 (function (root) {
   let waterMeshes = [];
@@ -9,10 +9,13 @@
   let eventMarker = null;
   let natives = [];
   let villages = [];
+  let lonerCamps = [];
   let group = null;
   let eventState = null;
   let eventTimer = 0;
+  let migrantTimer = 0;
   let hireJobs = [];
+  let nativeSeq = 1;
 
   const EVENT_DEFS = [
     { id: 'fish_run', zone: 'lake', ru: 'Ход рыбы', en: 'Fish run', rating: 1, loot: { fish: [3, 7], bait: [2, 5], shell: [0, 2] } },
@@ -38,6 +41,24 @@
     { id: 'marsh_clan', x: 250, z: 320, zone: 'marsh', ru: 'Камышовый род', en: 'Marsh clan' },
   ];
 
+  const PERSONAS = [
+    { id: 'loner', ru: 'Одиночка', en: 'Loner', socialBias: 0.15, join: false, manner: { ru: 'молчит, держит дистанцию', en: 'quiet, keeps distance' } },
+    { id: 'social', ru: 'Общинный', en: 'Communal', socialBias: 0.9, join: true, manner: { ru: 'приветлив, зовёт к костру', en: 'warm, invites to the fire' } },
+    { id: 'trader', ru: 'Меновщик', en: 'Trader', socialBias: 0.75, join: true, manner: { ru: 'торгуется жестами', en: 'bargains with gestures' } },
+    { id: 'warrior', ru: 'Страж', en: 'Guardian', socialBias: 0.45, join: true, manner: { ru: 'жёсткий взгляд, охраняет вход', en: 'hard stare, guards the gate' } },
+    { id: 'gatherer', ru: 'Собиратель', en: 'Forager', socialBias: 0.55, join: true, manner: { ru: 'вечно с корзиной', en: 'always with a basket' } },
+    { id: 'builder', ru: 'Строитель', en: 'Builder', socialBias: 0.5, join: true, manner: { ru: 'стук дерева и смолы', en: 'wood and resin rhythm' } },
+    { id: 'caretaker', ru: 'Хранитель очага', en: 'Caretaker', socialBias: 0.85, join: true, manner: { ru: 'мягкий голос, кормит слабых', en: 'soft voice, feeds the weak' } },
+    { id: 'hunter', ru: 'Следопыт', en: 'Tracker', socialBias: 0.35, join: false, manner: { ru: 'ходит по кромке леса', en: 'walks the treeline' } },
+  ];
+
+  const STAT_KEYS = ['gather', 'combat', 'social', 'craft', 'care', 'stamina'];
+  const STAT_RU = { gather: 'добыча', combat: 'бой', social: 'общение', craft: 'ремесло', care: 'уход', stamina: 'выносливость' };
+  const STAT_EN = { gather: 'gather', combat: 'combat', social: 'social', craft: 'craft', care: 'care', stamina: 'stamina' };
+
+  const NAME_M = { ru: ['Тар', 'Орн', 'Кеш', 'Вол', 'Рун', 'Мир', 'Дан', 'Йор'], en: ['Tar', 'Orn', 'Kesh', 'Vol', 'Run', 'Mir', 'Dan', 'Yor'] };
+  const NAME_F = { ru: ['Сира', 'Лея', 'Нара', 'Ива', 'Мера', 'Аша', 'Тира', 'Юна'], en: ['Sira', 'Lea', 'Nara', 'Iva', 'Mera', 'Asha', 'Tira', 'Yuna'] };
+
   function ru() {
     return typeof LANG !== 'undefined' && LANG === 'ru';
   }
@@ -55,6 +76,12 @@
     if (typeof hsToast === 'function') hsToast(msg);
     else if (typeof mmoLog === 'function') mmoLog(msg, 'loot');
   }
+  function rnd(a, b) {
+    return a + Math.random() * (b - a);
+  }
+  function pick(arr) {
+    return arr[(Math.random() * arr.length) | 0];
+  }
 
   function defaultKeeper() {
     return {
@@ -67,6 +94,16 @@
       hireDurationSec: 50,
       nativesStartNaked: true,
       villageGrowth: true,
+      migrantsEnabled: true,
+      migrantIntervalSec: 110,
+      migrantJitter: 50,
+      migrantBatch: 2,
+      maxNatives: 36,
+      fertilityEnabled: true,
+      bondNeed: 40,
+      childCareSec: 18,
+      childGrowSec: 120,
+      careCost: { fish: 1, bait: 1, fiber: 1 },
       enabledEvents: {
         fish_run: true,
         reed_bloom: true,
@@ -87,9 +124,12 @@
     });
     if (!k.enabledEvents) k.enabledEvents = d.enabledEvents;
     Object.keys(d.enabledEvents).forEach(function (e) {
-      if (k.enabledEvents[e] === undefined) k.enabledEvents[e] = d.enabledEvents[e];
+      if (k.enabledEvents[e] === undefined) k.enabledEvents[e] = true;
     });
+    if (!k.careCost) k.careCost = d.careCost;
     k.dropRating = Math.max(1, Math.min(5, k.dropRating | 0 || 2));
+    k.migrantBatch = Math.max(1, Math.min(4, k.migrantBatch | 0 || 2));
+    k.maxNatives = Math.max(8, Math.min(60, k.maxNatives | 0 || 36));
     return k;
   }
 
@@ -99,28 +139,21 @@
       const h = Trailstead.ensure();
       if (!h.inv) h.inv = {};
       h.inv[res] = (h.inv[res] || 0) + n;
-    } else if (typeof save !== 'undefined') {
-      if (!save.pocket) save.pocket = {};
-      save.pocket[res] = (save.pocket[res] || 0) + n;
     }
   }
-
   function takeInv(res, n) {
-    if (window.Trailstead) {
-      const h = Trailstead.ensure();
-      if ((h.inv[res] || 0) < n) return false;
-      h.inv[res] -= n;
-      return true;
-    }
-    return false;
-  }
-
-  function hasInv(need) {
     if (!window.Trailstead) return false;
     const h = Trailstead.ensure();
-    return Object.keys(need).every(function (k) {
-      return (h.inv[k] || 0) >= need[k];
-    });
+    if ((h.inv[res] || 0) < n) return false;
+    h.inv[res] -= n;
+    return true;
+  }
+  function payNeed(need) {
+    const keys = Object.keys(need || {});
+    for (let i = 0; i < keys.length; i++) {
+      if (takeInv(keys[i], need[keys[i]])) return keys[i];
+    }
+    return null;
   }
 
   function clear() {
@@ -132,10 +165,12 @@
     eventMarker = null;
     natives = [];
     villages = [];
+    lonerCamps = [];
     eventState = null;
     hireJobs = [];
   }
 
+  // —— visuals (water / aqua) ——
   function makeWater(cx, cz, rx, rz, color, opacity) {
     const geo = new THREE.CircleGeometry(1, 48);
     geo.rotateX(-Math.PI / 2);
@@ -149,13 +184,11 @@
     m.scale.set(rx, 1, rz);
     const y = Hgt(cx, cz) + 0.35;
     m.position.set(cx, y, cz);
-    m.userData.water = true;
     m.userData.baseY = y;
     m.userData.phase = Math.random() * 6;
     waterMeshes.push(m);
     return nr(m);
   }
-
   function makeFoam(cx, cz, r) {
     const geo = new THREE.RingGeometry(r * 0.92, r, 32);
     geo.rotateX(-Math.PI / 2);
@@ -168,51 +201,35 @@
     });
     const m = new THREE.Mesh(geo, mat);
     m.position.set(cx, Hgt(cx, cz) + 0.42, cz);
-    m.userData.foam = true;
     m.userData.phase = Math.random() * 6;
     foamRings.push(m);
     return nr(m);
   }
-
   function makeAquaNode(kind, x, z) {
     const g = new THREE.Group();
     let mesh;
     if (kind === 'fish') {
-      mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.25, 8, 6),
-        new THREE.MeshLambertMaterial({ color: 0x6ab0c8, emissive: 0x123040 })
-      );
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), new THREE.MeshLambertMaterial({ color: 0x6ab0c8, emissive: 0x123040 }));
       mesh.scale.set(1.6, 0.6, 0.9);
     } else if (kind === 'reed') {
-      mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.04, 0.06, 1.4, 5),
-        new THREE.MeshLambertMaterial({ color: 0x6a8a40 })
-      );
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.4, 5), new THREE.MeshLambertMaterial({ color: 0x6a8a40 }));
       mesh.position.y = 0.5;
     } else if (kind === 'clay') {
-      mesh = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.35),
-        new THREE.MeshLambertMaterial({ color: 0xa87848 })
-      );
+      mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35), new THREE.MeshLambertMaterial({ color: 0xa87848 }));
     } else {
-      mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.18, 8, 6),
-        new THREE.MeshLambertMaterial({ color: 0xe8d8c0, emissive: 0x332210 })
-      );
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshLambertMaterial({ color: 0xe8d8c0, emissive: 0x332210 }));
     }
     g.add(mesh);
-    const y = Hgt(x, z) + (kind === 'reed' ? 0.1 : 0.55);
-    g.position.set(x, y, z);
-    g.userData.aqua = kind;
+    g.position.set(x, Hgt(x, z) + (kind === 'reed' ? 0.1 : 0.55), z);
     g.userData.phase = Math.random() * 6;
     aquaNodes.push({ g: g, kind: kind, x: x, z: z, left: 2 + ((Math.random() * 2) | 0) });
     return nr(g);
   }
 
-  function makeNakedNative(scale) {
-    const sc = scale || 1;
+  function makeNativeMesh(opts) {
+    const sc = (opts.scale || 1) * (opts.stage === 'infant' ? 0.45 : opts.stage === 'child' ? 0.65 : opts.stage === 'teen' ? 0.85 : 1);
     const g = new THREE.Group();
-    const skinC = 0xd4a070;
+    const skinC = opts.gender === 'f' ? 0xe0b080 : 0xd4a070;
     const skin = new THREE.MeshLambertMaterial({ color: skinC });
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.16 * sc, 0.48 * sc, 8), skin);
     torso.position.y = 1.05 * sc;
@@ -223,6 +240,12 @@
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.16 * sc, 10, 8), skin);
     head.position.y = 1.45 * sc;
     g.add(head);
+    if (opts.gender === 'f') {
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.17 * sc, 8, 6), new THREE.MeshLambertMaterial({ color: 0x3a2a1c }));
+      hair.position.y = 1.52 * sc;
+      hair.scale.set(1, 0.7, 1.1);
+      g.add(hair);
+    }
     const arms = [];
     const legs = [];
     for (const s of [-1, 1]) {
@@ -235,18 +258,11 @@
       g.add(leg);
       legs.push(leg);
     }
-    // loincloth appears when clothed
-    const cloth = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28 * sc, 0.18 * sc, 0.12 * sc),
-      new THREE.MeshLambertMaterial({ color: 0x6a4a2a })
-    );
+    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.28 * sc, 0.18 * sc, 0.12 * sc), new THREE.MeshLambertMaterial({ color: 0x6a4a2a }));
     cloth.position.y = 0.72 * sc;
     cloth.visible = false;
     g.add(cloth);
-    const wrap = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34 * sc, 0.28 * sc, 0.22 * sc),
-      new THREE.MeshLambertMaterial({ color: 0x5a6a40 })
-    );
+    const wrap = new THREE.Mesh(new THREE.BoxGeometry(0.34 * sc, 0.28 * sc, 0.22 * sc), new THREE.MeshLambertMaterial({ color: opts.gender === 'f' ? 0x6a5a8a : 0x5a6a40 }));
     wrap.position.y = 1.05 * sc;
     wrap.visible = false;
     g.add(wrap);
@@ -255,24 +271,18 @@
 
   function dressNative(n, tier) {
     if (!n.cloth) return;
-    n.cloth.visible = tier >= 1;
-    if (n.wrap) n.wrap.visible = tier >= 2;
+    n.cloth.visible = tier >= 1 && n.stage !== 'infant';
+    if (n.wrap) n.wrap.visible = tier >= 2 && (n.stage === 'adult' || n.stage === 'teen');
   }
 
   function buildHut(vx, vz, tier) {
     const g = new THREE.Group();
     const wood = new THREE.MeshLambertMaterial({ color: 0x6a5238 });
     if (tier >= 1) {
-      const fire = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.45, 0.55, 0.2, 8),
-        new THREE.MeshLambertMaterial({ color: 0x5a5850 })
-      );
+      const fire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.2, 8), new THREE.MeshLambertMaterial({ color: 0x5a5850 }));
       fire.position.set(1.5, 0.1, 0.8);
       g.add(fire);
-      const flame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.25, 0.6, 5),
-        new THREE.MeshLambertMaterial({ color: 0xff8a2a, emissive: 0xaa3300 })
-      );
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.6, 5), new THREE.MeshLambertMaterial({ color: 0xff8a2a, emissive: 0xaa3300 }));
       flame.position.set(1.5, 0.55, 0.8);
       flame.userData.nvFlame = true;
       g.add(flame);
@@ -300,8 +310,119 @@
     if (group) group.add(v.visual);
   }
 
+  function rollStats(persona, inherit) {
+    const stats = {};
+    STAT_KEYS.forEach(function (k) {
+      let base = 3 + Math.random() * 4;
+      if (inherit && inherit[k] != null) base = inherit[k] * 0.55 + base * 0.45;
+      if (persona.id === 'loner' && k === 'social') base *= 0.45;
+      if (persona.id === 'social' && k === 'social') base *= 1.35;
+      if (persona.id === 'warrior' && k === 'combat') base *= 1.4;
+      if (persona.id === 'gatherer' && k === 'gather') base *= 1.4;
+      if (persona.id === 'builder' && k === 'craft') base *= 1.4;
+      if (persona.id === 'caretaker' && k === 'care') base *= 1.45;
+      if (persona.id === 'hunter' && k === 'gather') base *= 1.2;
+      if (persona.id === 'hunter' && k === 'combat') base *= 1.15;
+      if (persona.id === 'trader' && k === 'social') base *= 1.25;
+      stats[k] = Math.max(1, Math.min(10, Math.round(base * 10) / 10));
+    });
+    const sorted = STAT_KEYS.slice().sort(function (a, b) {
+      return stats[b] - stats[a];
+    });
+    return {
+      stats: stats,
+      strengths: sorted.slice(0, 2),
+      weaknesses: sorted.slice(-2),
+    };
+  }
+
+  function pickPersona(forceLoner) {
+    if (forceLoner) return PERSONAS.find(function (p) {
+      return p.id === 'loner';
+    }) || PERSONAS[0];
+    return pick(PERSONAS);
+  }
+
+  function makeName(gender) {
+    const pack = gender === 'f' ? NAME_F : NAME_M;
+    return pick(ru() ? pack.ru : pack.en);
+  }
+
+  function createNative(opts) {
+    opts = opts || {};
+    const k = keeperEnsure();
+    const gender = opts.gender || (Math.random() < 0.5 ? 'm' : 'f');
+    const stage = opts.stage || 'adult';
+    const persona = opts.persona || pickPersona(opts.loner);
+    const rolled = rollStats(persona, opts.inheritStats);
+    const parts = makeNativeMesh({ gender: gender, stage: stage, scale: 0.92 + Math.random() * 0.12 });
+    const id = 'n' + nativeSeq++;
+    const n = {
+      id: id,
+      name: opts.name || makeName(gender),
+      gender: gender,
+      persona: persona.id,
+      personaRef: persona,
+      manner: persona.manner,
+      stats: rolled.stats,
+      strengths: rolled.strengths,
+      weaknesses: rolled.weaknesses,
+      stage: stage,
+      ageSec: opts.ageSec || (stage === 'adult' ? 200 : 0),
+      health: 100,
+      parents: opts.parents || null,
+      partnerId: null,
+      bond: 0,
+      villageId: opts.villageId || null,
+      loner: !opts.villageId && (persona.join === false || opts.loner),
+      g: parts.g,
+      arms: parts.arms,
+      legs: parts.legs,
+      cloth: parts.cloth,
+      wrap: parts.wrap,
+      sc: parts.sc,
+      state: stage === 'adult' ? (k.nativesStartNaked && !opts.clothed ? 'naked' : 'gatherer') : 'child',
+      xp: opts.xp || 0,
+      ang: Math.random() * Math.PI * 2,
+      rad: opts.rad != null ? opts.rad : 2.5 + Math.random() * 3.5,
+      spd: 0.45 + (rolled.stats.stamina / 10) * 0.5,
+      phase: Math.random() * 6,
+      homeX: opts.x || 0,
+      homeZ: opts.z || 0,
+      hiredUntil: 0,
+      careDue: 0,
+      migrant: !!opts.migrant,
+      role: null,
+    };
+    if (n.state !== 'naked' && n.stage === 'adult') dressNative(n, 1);
+    if (n.stage === 'infant' || n.stage === 'child') dressNative(n, 0);
+    if (group) group.add(n.g);
+    n.g.position.set(n.homeX, Hgt(n.homeX, n.homeZ), n.homeZ);
+    natives.push(n);
+    return n;
+  }
+
+  function villageById(id) {
+    return villages.find(function (v) {
+      return v.id === id;
+    });
+  }
+  function nativeById(id) {
+    return natives.find(function (n) {
+      return n.id === id;
+    });
+  }
+
+  function assignRole(n) {
+    const top = n.strengths[0];
+    const map = { gather: 'forager', combat: 'guard', social: 'speaker', craft: 'crafter', care: 'nurse', stamina: 'runner' };
+    n.role = map[top] || 'helper';
+    if (n.persona === 'loner' || n.persona === 'hunter') n.loner = true;
+  }
+
   function spawnNatives(keeper) {
     natives = [];
+    lonerCamps = [];
     villages = VILLAGE_SEEDS.map(function (s) {
       return {
         id: s.id,
@@ -322,95 +443,286 @@
       rebuildVillageVisual(v);
       const count = 3 + ((Math.random() * 2) | 0);
       for (let i = 0; i < count; i++) {
-        const parts = makeNakedNative(0.92 + Math.random() * 0.12);
-        const ang = Math.random() * Math.PI * 2;
-        const rad = 2.5 + Math.random() * 3.5;
-        const n = {
-          id: v.id + '_' + i,
+        const gender = i % 2 === 0 ? 'm' : 'f';
+        const persona = pickPersona(false);
+        const preferJoin = persona.join;
+        const n = createNative({
+          gender: gender,
+          persona: preferJoin ? persona : pick(PERSONAS.filter(function (p) {
+            return p.join;
+          })),
           villageId: v.id,
-          g: parts.g,
-          arms: parts.arms,
-          legs: parts.legs,
-          cloth: parts.cloth,
-          wrap: parts.wrap,
-          sc: parts.sc,
-          state: keeper.nativesStartNaked ? 'naked' : 'gatherer',
-          xp: 0,
-          ang: ang,
-          rad: rad,
-          spd: 0.55 + Math.random() * 0.35,
-          phase: Math.random() * 6,
-          homeX: v.x,
-          homeZ: v.z,
-          bag: {},
-          hiredUntil: 0,
-          hireTarget: null,
-        };
+          x: v.x,
+          z: v.z,
+          clothed: !keeper.nativesStartNaked,
+        });
         if (!keeper.nativesStartNaked) {
           n.state = 'gatherer';
           dressNative(n, 1);
         }
-        group.add(n.g);
-        natives.push(n);
         v.members.push(n.id);
       }
     });
+    // a couple of starting loners
+    for (let i = 0; i < 2; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const x = Math.cos(ang) * (120 + Math.random() * 80);
+      const z = Math.sin(ang) * (120 + Math.random() * 80);
+      const n = createNative({ loner: true, persona: pickPersona(true), x: x, z: z, rad: 4 });
+      lonerCamps.push({ x: x, z: z, owner: n.id });
+    }
   }
 
-  function build(world) {
-    clear();
-    const keeper = keeperEnsure();
-    if (!keeper.enabled) return;
-    if (typeof M === 'undefined' || !M || M.id !== 'moontrail') return;
-    group = new THREE.Group();
-    group.name = 'moontrailLiving';
-
-    // Mirror Lake water + foam
-    group.add(makeWater(0, 90, 78, 68, 0x2f6f9a, 0.7));
-    group.add(makeFoam(0, 90, 80));
-    // river ribbon samples
-    for (let i = 0; i < 6; i++) {
-      const t = i / 5;
-      const x = -30 + t * 40;
-      const z = -200 + t * 260;
-      group.add(makeWater(x, z, 10 + t * 6, 7, 0x3a7aaa, 0.55));
-    }
-    // marsh pools
-    group.add(makeWater(300, 300, 55, 48, 0x4a7a68, 0.55));
-    group.add(makeFoam(300, 300, 56));
-
-    // aquatic nodes
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      const r = 40 + Math.random() * 30;
-      group.add(makeAquaNode(i % 3 === 0 ? 'fish' : i % 3 === 1 ? 'shell' : 'reed', Math.cos(a) * r, 90 + Math.sin(a) * r * 0.65));
-    }
-    for (let i = 0; i < 8; i++) {
-      group.add(makeAquaNode(i % 2 ? 'clay' : 'reed', 280 + Math.random() * 40, 280 + Math.random() * 40));
-    }
-
-    if (keeper.nativesEnabled) spawnNatives(keeper);
-
-    world.add(group);
-    scheduleNextEvent(true);
-    try {
-      window.__moontrailLiving = { water: waterMeshes.length, aqua: aquaNodes.length, natives: natives.length, villages: villages.length };
-    } catch (e) {}
+  function scheduleMigrant(immediate) {
+    const k = keeperEnsure();
+    migrantTimer = immediate ? 8 : (k.migrantIntervalSec || 110) + Math.random() * (k.migrantJitter || 50);
   }
 
+  function spawnMigrants() {
+    const k = keeperEnsure();
+    if (!k.migrantsEnabled || !k.nativesEnabled) return;
+    if (natives.length >= k.maxNatives) return;
+    const batch = Math.min(k.migrantBatch || 2, k.maxNatives - natives.length);
+    for (let i = 0; i < batch; i++) {
+      const edge = pick([
+        [rnd(-380, 380), -380],
+        [rnd(-380, 380), 380],
+        [-380, rnd(-380, 380)],
+        [380, rnd(-380, 380)],
+      ]);
+      const lonerChance = Math.random() < 0.35;
+      const persona = pickPersona(lonerChance);
+      const n = createNative({
+        migrant: true,
+        loner: !persona.join || lonerChance,
+        persona: persona,
+        gender: Math.random() < 0.5 ? 'm' : 'f',
+        x: edge[0],
+        z: edge[1],
+        rad: 5,
+        clothed: false,
+      });
+      // walk toward a target: village if social, else stay near edge camp
+      if (!n.loner) {
+        const v = pick(villages);
+        n.targetVillage = v.id;
+        n.homeX = edge[0];
+        n.homeZ = edge[1];
+        n.migrating = true;
+        n.destX = v.x + rnd(-6, 6);
+        n.destZ = v.z + rnd(-6, 6);
+      } else {
+        lonerCamps.push({ x: edge[0], z: edge[1], owner: n.id });
+        n.homeX = edge[0];
+        n.homeZ = edge[1];
+      }
+      toast((ru() ? 'Пришелец: ' : 'Migrant: ') + n.name + ' · ' + (ru() ? n.personaRef.ru : n.personaRef.en));
+    }
+  }
+
+  function tryConceive(a, b) {
+    const k = keeperEnsure();
+    if (!k.fertilityEnabled) return null;
+    if (a.stage !== 'adult' || b.stage !== 'adult') return null;
+    if (a.gender === b.gender) return null;
+    if (a.villageId && b.villageId && a.villageId !== b.villageId) return null;
+    if (a.loner && b.loner && Math.hypot(a.homeX - b.homeX, a.homeZ - b.homeZ) > 20) return null;
+    if ((a.stats.social + b.stats.social) / 2 < 3.5 && (a.persona === 'loner' || b.persona === 'loner')) return null;
+    a.partnerId = b.id;
+    b.partnerId = a.id;
+    a.bond = (a.bond || 0) + 1;
+    b.bond = (b.bond || 0) + 1;
+    if (a.bond < (k.bondNeed || 40) && b.bond < (k.bondNeed || 40)) return { ok: false, reason: 'bonding', bond: Math.max(a.bond, b.bond) };
+    if (natives.length >= k.maxNatives) return { ok: false, reason: 'cap' };
+    // birth cost from village stock or player if near — use village
+    const v = villageById(a.villageId || b.villageId);
+    const cost = { fish: 2, fiber: 2, bait: 1 };
+    let paid = false;
+    if (v) {
+      paid = Object.keys(cost).every(function (key) {
+        return (v.stock[key] || 0) >= cost[key];
+      });
+      if (paid) {
+        Object.keys(cost).forEach(function (key) {
+          v.stock[key] -= cost[key];
+        });
+      }
+    }
+    if (!paid) {
+      // player can sponsor if they have resources
+      paid = Object.keys(cost).every(function (key) {
+        return takeInv(key, cost[key]);
+      });
+      if (!paid) {
+        // refund partial — skip for simplicity
+        return { ok: false, reason: 'need', cost: cost };
+      }
+    }
+    a.bond = 0;
+    b.bond = 0;
+    const inherit = {};
+    STAT_KEYS.forEach(function (key) {
+      inherit[key] = (a.stats[key] + b.stats[key]) / 2 + rnd(-1, 1);
+    });
+    const childPersona = Math.random() < 0.5 ? a.personaRef : b.personaRef;
+    const child = createNative({
+      stage: 'infant',
+      gender: Math.random() < 0.5 ? 'm' : 'f',
+      persona: childPersona,
+      parents: [a.id, b.id],
+      inheritStats: inherit,
+      villageId: a.villageId || b.villageId,
+      x: (a.homeX + b.homeX) / 2,
+      z: (a.homeZ + b.homeZ) / 2,
+      rad: 1.2,
+      ageSec: 0,
+    });
+    child.state = 'child';
+    child.careDue = k.childCareSec || 18;
+    if (child.villageId) {
+      const vv = villageById(child.villageId);
+      if (vv) vv.members.push(child.id);
+    }
+    toast((ru() ? 'Родился ребёнок: ' : 'Child born: ') + child.name);
+    if (typeof persist === 'function') persist();
+    return { ok: true, child: child };
+  }
+
+  function careChild(n) {
+    if (!n || (n.stage !== 'infant' && n.stage !== 'child' && n.stage !== 'teen')) return { ok: false, reason: 'notchild' };
+    const k = keeperEnsure();
+    const cost = k.careCost || { fish: 1, bait: 1, fiber: 1 };
+    const keys = Object.keys(cost);
+    let paidAll = keys.every(function (key) {
+      return window.Trailstead && (Trailstead.ensure().inv[key] || 0) >= cost[key];
+    });
+    if (paidAll) {
+      keys.forEach(function (key) {
+        takeInv(key, cost[key]);
+      });
+    } else {
+      // try village stock
+      const v = villageById(n.villageId);
+      if (v) {
+        let ok = keys.every(function (key) {
+          return (v.stock[key] || 0) >= cost[key];
+        });
+        if (ok) {
+          keys.forEach(function (key) {
+            v.stock[key] -= cost[key];
+          });
+        } else return { ok: false, reason: 'need', cost: cost };
+      } else return { ok: false, reason: 'need', cost: cost };
+    }
+    n.health = Math.min(100, n.health + 20);
+    n.careDue = k.childCareSec || 18;
+    n.ageSec += (k.childGrowSec || 120) * 0.12;
+    growCheck(n);
+    if (typeof persist === 'function') persist();
+    return { ok: true, stage: n.stage, health: n.health };
+  }
+
+  function growCheck(n) {
+    const k = keeperEnsure();
+    const grow = k.childGrowSec || 120;
+    if (n.stage === 'infant' && n.ageSec >= grow * 0.2) {
+      n.stage = 'child';
+      // rebuild mesh scale roughly by recreating — keep id
+      refreshMesh(n);
+      toast(n.name + (ru() ? ' уже ходит' : ' is toddling'));
+    } else if (n.stage === 'child' && n.ageSec >= grow * 0.5) {
+      n.stage = 'teen';
+      refreshMesh(n);
+      dressNative(n, 1);
+      toast(n.name + (ru() ? ' подросток' : ' is a teen'));
+    } else if ((n.stage === 'teen' || n.stage === 'child') && n.ageSec >= grow) {
+      n.stage = 'adult';
+      n.state = 'gatherer';
+      assignRole(n);
+      refreshMesh(n);
+      dressNative(n, 2);
+      // place on map by role
+      placeAdult(n);
+      toast(n.name + (ru() ? ' вырос(а) · ' : ' grew up · ') + (n.role || ''));
+    }
+  }
+
+  function refreshMesh(n) {
+    if (n.g && n.g.parent) n.g.parent.remove(n.g);
+    const parts = makeNativeMesh({ gender: n.gender, stage: n.stage });
+    n.g = parts.g;
+    n.arms = parts.arms;
+    n.legs = parts.legs;
+    n.cloth = parts.cloth;
+    n.wrap = parts.wrap;
+    n.sc = parts.sc;
+    if (group) group.add(n.g);
+    n.g.position.set(n.homeX, Hgt(n.homeX, n.homeZ), n.homeZ);
+  }
+
+  function placeAdult(n) {
+    if (n.loner || n.persona === 'loner' || n.persona === 'hunter' || n.role === 'runner') {
+      n.loner = true;
+      n.villageId = null;
+      const ang = Math.random() * Math.PI * 2;
+      n.homeX = Math.cos(ang) * (90 + Math.random() * 140);
+      n.homeZ = Math.sin(ang) * (90 + Math.random() * 140);
+      lonerCamps.push({ x: n.homeX, z: n.homeZ, owner: n.id });
+    } else if (n.villageId) {
+      const v = villageById(n.villageId);
+      if (v) {
+        n.homeX = v.x;
+        n.homeZ = v.z;
+        if (n.role === 'guard') v.tier = Math.max(v.tier, 1);
+        if (n.role === 'crafter') v.tier = Math.max(v.tier, Math.min(3, v.tier + 1));
+        rebuildVillageVisual(v);
+      }
+    } else {
+      const v = pick(villages);
+      n.villageId = v.id;
+      v.members.push(n.id);
+      n.homeX = v.x;
+      n.homeZ = v.z;
+      n.loner = false;
+    }
+  }
+
+  function progressNative(n, v) {
+    if (n.stage !== 'adult') return;
+    n.xp = (n.xp || 0) + 1 + (n.stats.craft || 0) * 0.05;
+    if (n.state === 'naked' && n.xp >= 3) {
+      n.state = 'gatherer';
+      dressNative(n, 1);
+    } else if (n.state === 'gatherer' && n.xp >= 10) {
+      n.state = 'builder';
+      dressNative(n, 2);
+      if (v && v.tier < 1) {
+        v.tier = 1;
+        rebuildVillageVisual(v);
+      }
+    } else if ((n.state === 'builder' || n.state === 'villager') && n.xp >= 22) {
+      n.state = 'villager';
+      dressNative(n, 2);
+      assignRole(n);
+      if (v && keeperEnsure().villageGrowth && v.tier < 3 && n.stats.craft >= 6) {
+        v.tier = Math.min(3, v.tier + 1);
+        rebuildVillageVisual(v);
+      }
+    }
+  }
+
+  // —— events (same as before) ——
   function scheduleNextEvent(immediate) {
     const k = keeperEnsure();
     const base = (k.eventIntervalSec || 75) + Math.random() * (k.eventJitter || 35);
     eventTimer = immediate ? Math.min(12, base * 0.15) : base;
   }
-
   function rollRange(arr, rating) {
     const a = arr[0] | 0;
     const b = arr[1] | 0;
     const base = a + ((Math.random() * (b - a + 1)) | 0);
     return Math.max(1, Math.round(base * (0.65 + rating * 0.35)));
   }
-
   function spawnEvent() {
     const k = keeperEnsure();
     if (!k.eventsEnabled) return;
@@ -420,22 +732,15 @@
     if (!pool.length) return;
     const def = pool[(Math.random() * pool.length) | 0];
     const pos = ZONE_POS[def.zone] || [0, 80];
-    const jitter = 18;
-    const x = pos[0] + (Math.random() - 0.5) * jitter;
-    const z = pos[1] + (Math.random() - 0.5) * jitter;
+    const x = pos[0] + (Math.random() - 0.5) * 18;
+    const z = pos[1] + (Math.random() - 0.5) * 18;
     if (eventMarker && eventMarker.parent) eventMarker.parent.remove(eventMarker);
     const g = new THREE.Group();
-    const beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.15, 0.5, 6, 8),
-      new THREE.MeshLambertMaterial({ color: 0xe8c56a, emissive: 0xaa7722, transparent: true, opacity: 0.75 })
-    );
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.5, 6, 8), new THREE.MeshLambertMaterial({ color: 0xe8c56a, emissive: 0xaa7722, transparent: true, opacity: 0.75 }));
     beam.position.y = 3;
     beam.userData.evtBeam = true;
     g.add(beam);
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.4, 0.08, 8, 24),
-      new THREE.MeshLambertMaterial({ color: 0xffe0a0, emissive: 0x886622 })
-    );
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.08, 8, 24), new THREE.MeshLambertMaterial({ color: 0xffe0a0, emissive: 0x886622 }));
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.3;
     ring.userData.evtRing = true;
@@ -443,22 +748,11 @@
     g.position.set(x, Hgt(x, z), z);
     if (group) group.add(nr(g));
     eventMarker = g;
-    eventState = {
-      def: def,
-      x: x,
-      z: z,
-      rating: Math.max(def.rating, k.dropRating | 0),
-      until: performance.now() + 45000,
-      claimed: false,
-    };
+    eventState = { def: def, x: x, z: z, rating: Math.max(def.rating, k.dropRating | 0), until: performance.now() + 45000, claimed: false };
     toast((ru() ? 'Событие: ' : 'Event: ') + (ru() ? def.ru : def.en));
-    if (typeof mmoLog === 'function') mmoLog((ru() ? def.ru : def.en), 'loot');
   }
-
   function claimEvent() {
     if (!eventState || eventState.claimed) return null;
-    const dist = Math.hypot(eventState.x, eventState.z);
-    // player is at origin looking out — approximate with look dir if available
     let px = 0,
       pz = 0;
     if (typeof yaw !== 'undefined') {
@@ -467,17 +761,15 @@
     }
     const dLook = Math.hypot(eventState.x - px, eventState.z - pz);
     const dTower = Math.hypot(eventState.x, eventState.z);
-    if (dLook > 36 && dTower > 42) {
-      return { ok: false, reason: 'far' };
-    }
+    if (dLook > 36 && dTower > 42) return { ok: false, reason: 'far' };
     const def = eventState.def;
     const rating = eventState.rating;
     const got = {};
-    Object.keys(def.loot).forEach(function (k) {
-      const n = rollRange(def.loot[k], rating);
+    Object.keys(def.loot).forEach(function (key) {
+      const n = rollRange(def.loot[key], rating);
       if (n > 0) {
-        got[k] = n;
-        addInv(k, n);
+        got[key] = n;
+        addInv(key, n);
       }
     });
     if (def.science && window.TrailScience) {
@@ -485,7 +777,6 @@
       if (def.science.shard && Math.random() < def.science.shard * (rating / 3)) s.currencies.trace_shard += 1 + ((rating / 2) | 0);
       if (def.science.page && Math.random() < def.science.page * (rating / 3)) s.currencies.trace_page += 1;
       if (def.science.tome && Math.random() < def.science.tome * (rating / 4)) s.currencies.trace_tome += 1;
-      if (typeof persist === 'function') persist();
     }
     eventState.claimed = true;
     if (eventMarker && eventMarker.parent) eventMarker.parent.remove(eventMarker);
@@ -494,6 +785,23 @@
     scheduleNextEvent(false);
     if (typeof persist === 'function') persist();
     return { ok: true, got: got, name: ru() ? def.ru : def.en };
+  }
+  function forceEvent(id, nearPlayer) {
+    const def = EVENT_DEFS.find(function (e) {
+      return e.id === id;
+    }) || EVENT_DEFS[0];
+    eventTimer = 0;
+    spawnEvent();
+    if (eventState) {
+      eventState.def = def;
+      eventState.rating = Math.max(def.rating, keeperEnsure().dropRating | 0);
+      if (nearPlayer) {
+        eventState.x = 6;
+        eventState.z = 10;
+        if (eventMarker) eventMarker.position.set(6, Hgt(6, 10), 10);
+      }
+    }
+    return summary().event;
   }
 
   function tryGatherAqua() {
@@ -539,121 +847,234 @@
     return best;
   }
 
-  function villageById(id) {
-    return villages.find(function (v) {
-      return v.id === id;
-    });
-  }
-
   function tradeWith(n) {
+    if (n.stage !== 'adult') return { ok: false, reason: 'child' };
     const v = villageById(n.villageId);
-    if (!v) return { ok: false };
-    if (performance.now() < v.hostileUntil) return { ok: false, reason: 'hostile' };
-    // player pays 2 scrap OR 3 bait OR 2 fish → gets mixed goods
+    if (v && performance.now() < v.hostileUntil) return { ok: false, reason: 'hostile' };
+    if (n.stats.social < 3 && n.persona === 'loner') return { ok: false, reason: 'unsocial' };
     let paid = null;
     if (takeInv('scrap', 2)) paid = 'scrap';
     else if (takeInv('fish', 2)) paid = 'fish';
     else if (takeInv('bait', 3)) paid = 'bait';
     else return { ok: false, reason: 'need' };
-    const give = [
-      ['wood', 3 + ((Math.random() * 3) | 0)],
-      ['fiber', 2 + ((Math.random() * 3) | 0)],
-      ['hide', Math.random() < 0.5 ? 1 : 0],
-    ];
-    const got = {};
-    give.forEach(function (p) {
-      if (p[1] > 0) {
-        addInv(p[0], p[1]);
-        got[p[0]] = p[1];
-        v.stock[p[0]] = Math.max(0, (v.stock[p[0]] || 0) - Math.min(1, p[1]));
-      }
+    const mul = 1 + (n.stats.social - 5) * 0.08 + (n.persona === 'trader' ? 0.25 : 0);
+    const got = { wood: Math.max(1, Math.round((3 + ((Math.random() * 3) | 0)) * mul)), fiber: Math.max(1, Math.round((2 + ((Math.random() * 2) | 0)) * mul)) };
+    if (Math.random() < 0.45) got.hide = 1;
+    Object.keys(got).forEach(function (key) {
+      addInv(key, got[key]);
+      if (v) v.stock[key] = Math.max(0, (v.stock[key] || 0) - 1);
     });
-    v.stock[paid] = (v.stock[paid] || 0) + (paid === 'bait' ? 3 : 2);
+    if (v) v.stock[paid] = (v.stock[paid] || 0) + 2;
     n.xp += 4;
     progressNative(n, v);
     if (typeof persist === 'function') persist();
-    return { ok: true, paid: paid, got: got };
+    return { ok: true, paid: paid, got: got, who: describeNative(n) };
   }
 
   function raidVillage(n) {
     const v = villageById(n.villageId);
-    if (!v) return { ok: false };
+    if (!v) {
+      // raid loner bag — small
+      addInv('fiber', 1);
+      n.state = 'hostile';
+      return { ok: true, loot: { fiber: 1 } };
+    }
     const loot = {};
-    Object.keys(v.stock).forEach(function (k) {
-      const take = Math.ceil((v.stock[k] || 0) * 0.45);
+    Object.keys(v.stock).forEach(function (key) {
+      const take = Math.ceil((v.stock[key] || 0) * 0.45);
       if (take > 0) {
-        v.stock[k] -= take;
-        addInv(k, take);
-        loot[k] = take;
+        v.stock[key] -= take;
+        addInv(key, take);
+        loot[key] = take;
       }
     });
     v.hostileUntil = performance.now() + 90000;
-    natives
-      .filter(function (x) {
-        return x.villageId === v.id;
-      })
-      .forEach(function (x) {
-        x.state = 'hostile';
-      });
+    natives.forEach(function (x) {
+      if (x.villageId === v.id && x.stage === 'adult') x.state = 'hostile';
+    });
     if (typeof persist === 'function') persist();
     return { ok: true, loot: loot };
   }
 
   function hireNative(n) {
+    if (n.stage !== 'adult') return { ok: false, reason: 'child' };
     const v = villageById(n.villageId);
-    if (!v) return { ok: false };
-    if (performance.now() < v.hostileUntil) return { ok: false, reason: 'hostile' };
+    if (v && performance.now() < v.hostileUntil) return { ok: false, reason: 'hostile' };
     const k = keeperEnsure();
-    const need = v.need || { scrap: 3, bait: 4 };
-    // pay first available need key
-    let paid = null;
-    const keys = Object.keys(need);
-    for (let i = 0; i < keys.length; i++) {
-      const key = keys[i];
-      if (takeInv(key, need[key])) {
-        paid = key;
-        v.stock[key] = (v.stock[key] || 0) + need[key];
-        break;
-      }
+    const need = v ? v.need : { bait: 3, fish: 2 };
+    const paid = payNeed(need);
+    if (!paid && v) {
+      return { ok: false, reason: 'need', need: need };
     }
-    if (!paid) return { ok: false, reason: 'need', need: need };
+    if (!paid && !v) {
+      if (!takeInv('bait', 3)) return { ok: false, reason: 'need', need: { bait: 3 } };
+    }
+    if (v && paid) v.stock[paid] = (v.stock[paid] || 0) + (need[paid] || 1);
     n.state = 'hired';
-    n.hiredUntil = performance.now() + (k.hireDurationSec || 50) * 1000;
-    n.hireTarget = { wood: true, fiber: true, fish: true, clay: true };
-    hireJobs.push(n);
-    dressNative(n, Math.max(1, v.tier));
+    const dur = (k.hireDurationSec || 50) * (0.8 + n.stats.stamina * 0.04);
+    n.hiredUntil = performance.now() + dur * 1000;
+    dressNative(n, Math.max(1, v ? v.tier : 1));
     if (typeof persist === 'function') persist();
-    return { ok: true, paid: paid, until: n.hiredUntil, sec: k.hireDurationSec || 50 };
+    return { ok: true, paid: paid || 'bait', until: n.hiredUntil, sec: Math.round(dur), who: describeNative(n) };
   }
 
-  function progressNative(n, v) {
-    n.xp = (n.xp || 0) + 1;
-    if (n.state === 'naked' && n.xp >= 3) {
-      n.state = 'gatherer';
-      dressNative(n, 1);
-    } else if (n.state === 'gatherer' && n.xp >= 10) {
-      n.state = 'builder';
-      dressNative(n, 2);
-      if (v && v.tier < 1) {
-        v.tier = 1;
-        rebuildVillageVisual(v);
-      }
-    } else if ((n.state === 'builder' || n.state === 'villager') && n.xp >= 22) {
-      n.state = 'villager';
-      dressNative(n, 2);
-      if (v && keeperEnsure().villageGrowth && v.tier < 3) {
-        v.tier = Math.min(3, v.tier + 1);
-        rebuildVillageVisual(v);
-      }
+  function encourageBond() {
+    const near = natives
+      .filter(function (n) {
+        return n.g && Math.hypot(n.g.position.x, n.g.position.z) < 22 && n.stage === 'adult';
+      })
+      .slice(0, 8);
+    let male = near.find(function (n) {
+      return n.gender === 'm';
+    });
+    let female = near.find(function (n) {
+      return n.gender === 'f';
+    });
+    if (!male || !female) {
+      // also try same village members
+      const n0 = nearestNative();
+      if (!n0 || !n0.villageId) return { ok: false, reason: 'pair' };
+      const mem = natives.filter(function (n) {
+        return n.villageId === n0.villageId && n.stage === 'adult';
+      });
+      male = mem.find(function (n) {
+        return n.gender === 'm';
+      });
+      female = mem.find(function (n) {
+        return n.gender === 'f';
+      });
     }
+    if (!male || !female) return { ok: false, reason: 'pair' };
+    male.bond = (male.bond || 0) + 12 + male.stats.social;
+    female.bond = (female.bond || 0) + 12 + female.stats.social;
+    const r = tryConceive(male, female);
+    return r || { ok: false, reason: 'bonding', bond: Math.max(male.bond, female.bond), pair: [male.name, female.name] };
+  }
+
+  function describeNative(n) {
+    const st = ru() ? STAT_RU : STAT_EN;
+    return {
+      id: n.id,
+      name: n.name,
+      gender: n.gender,
+      stage: n.stage,
+      persona: ru() ? n.personaRef.ru : n.personaRef.en,
+      manner: ru() ? n.manner.ru : n.manner.en,
+      strengths: n.strengths.map(function (s) {
+        return st[s];
+      }),
+      weaknesses: n.weaknesses.map(function (s) {
+        return st[s];
+      }),
+      role: n.role,
+      loner: !!n.loner,
+      migrant: !!n.migrant,
+      stats: n.stats,
+      bond: n.bond || 0,
+      health: n.health,
+    };
+  }
+
+  function interactPrompt() {
+    const n = nearestNative();
+    if (!n) return null;
+    const v = villageById(n.villageId);
+    return Object.assign(describeNative(n), {
+      village: v ? (ru() ? v.ru : v.en) : n.loner ? L('Одинокий стан', 'Loner camp') : '',
+      hostile: v ? performance.now() < v.hostileUntil : n.state === 'hostile',
+      need: v ? v.need : { bait: 3 },
+      stock: v ? v.stock : null,
+      tier: v ? v.tier : 0,
+      canCare: n.stage === 'infant' || n.stage === 'child' || n.stage === 'teen',
+      canBond: n.stage === 'adult',
+    });
+  }
+
+  function tryInteract(mode) {
+    if (mode === 'bond') return encourageBond();
+    const n = nearestNative();
+    if (!n) return { ok: false, reason: 'none' };
+    if (mode === 'care') return careChild(n);
+    if (mode === 'trade') return tradeWith(n);
+    if (mode === 'raid') return raidVillage(n);
+    if (mode === 'hire') return hireNative(n);
+    return { ok: false, reason: 'mode' };
   }
 
   function updNatives(dt) {
     const now = performance.now();
+    const k = keeperEnsure();
     natives.forEach(function (n) {
       if (!n.g) return;
-      const v = villageById(n.villageId);
-      // hired: orbit near player (origin) and drip resources
+
+      // migration walk
+      if (n.migrating && n.destX != null) {
+        const dx = n.destX - n.g.position.x;
+        const dz = n.destZ - n.g.position.z;
+        const dist = Math.hypot(dx, dz) || 1;
+        const step = dt * (1.2 + n.stats.stamina * 0.08);
+        if (dist < 2) {
+          n.migrating = false;
+          n.homeX = n.destX;
+          n.homeZ = n.destZ;
+          if (n.targetVillage && !n.loner) {
+            n.villageId = n.targetVillage;
+            const v = villageById(n.villageId);
+            if (v && v.members.indexOf(n.id) < 0) v.members.push(n.id);
+            toast(n.name + (ru() ? ' вступил(а) в род' : ' joined a clan'));
+          }
+        } else {
+          n.g.position.x += (dx / dist) * step;
+          n.g.position.z += (dz / dist) * step;
+          n.g.position.y = Hgt(n.g.position.x, n.g.position.z);
+          n.g.rotation.y = Math.atan2(dx, dz);
+        }
+        n.phase += dt * 4;
+        const swing = Math.sin(n.phase) * 0.5;
+        if (n.legs[0]) n.legs[0].rotation.x = swing;
+        if (n.legs[1]) n.legs[1].rotation.x = -swing;
+        return;
+      }
+
+      // children aging / care decay
+      if (n.stage !== 'adult') {
+        n.ageSec += dt;
+        n.careDue -= dt;
+        if (n.careDue <= 0) {
+          n.health -= dt * 2;
+          if (n.health < 30 && Math.random() < 0.01) {
+            // village caretaker auto-helps
+            const carers = natives.filter(function (x) {
+              return x.villageId === n.villageId && x.stage === 'adult' && (x.persona === 'caretaker' || x.strengths[0] === 'care');
+            });
+            if (carers.length) {
+              const v = villageById(n.villageId);
+              if (v && (v.stock.fish || 0) > 0) {
+                v.stock.fish -= 1;
+                n.health = Math.min(100, n.health + 25);
+                n.careDue = k.childCareSec || 18;
+              }
+            }
+          }
+          if (n.health <= 0) {
+            // remove neglected child
+            if (n.g.parent) n.g.parent.remove(n.g);
+            natives = natives.filter(function (x) {
+              return x.id !== n.id;
+            });
+            toast((ru() ? 'Ребёнок потерян без ухода: ' : 'Child lost without care: ') + n.name);
+            return;
+          }
+        }
+        growCheck(n);
+        // toddlers stay near home
+        n.ang += dt * 0.4;
+        const x = n.homeX + Math.cos(n.ang) * Math.min(2, n.rad);
+        const z = n.homeZ + Math.sin(n.ang) * Math.min(2, n.rad);
+        n.g.position.set(x, Hgt(x, z), z);
+        return;
+      }
+
       if (n.state === 'hired' && n.hiredUntil > now) {
         n.ang += dt * 0.9;
         const r = 6 + Math.sin(n.phase) * 1.5;
@@ -665,24 +1086,37 @@
         const swing = Math.sin(n.phase) * 0.5;
         if (n.legs[0]) n.legs[0].rotation.x = swing;
         if (n.legs[1]) n.legs[1].rotation.x = -swing;
-        // drip loot every ~2.5s
         n._acc = (n._acc || 0) + dt;
-        if (n._acc > 2.5) {
+        if (n._acc > 2.2) {
           n._acc = 0;
-          const picks = ['wood', 'fiber', 'fish', 'clay', 'bait'];
+          const picks = n.strengths[0] === 'gather' ? ['wood', 'fiber', 'fish', 'clay'] : ['wood', 'fiber', 'bait', 'fish', 'clay'];
           const res = picks[(Math.random() * picks.length) | 0];
-          addInv(res, 1);
-          toast((ru() ? 'Найм: ' : 'Hire: ') + res + '+1');
+          const amt = 1 + (n.stats.gather >= 7 ? 1 : 0);
+          addInv(res, amt);
+          toast((ru() ? 'Найм: ' : 'Hire: ') + res + '+' + amt);
         }
         return;
       }
       if (n.state === 'hired' && n.hiredUntil <= now) {
         n.state = 'villager';
-        toast(ru() ? 'Найм окончен' : 'Hire ended');
+        toast((ru() ? 'Найм окончен: ' : 'Hire ended: ') + n.name);
       }
+
+      const v = villageById(n.villageId);
       if (n.state === 'hostile' && v && now > v.hostileUntil) n.state = 'villager';
 
-      // roam around village
+      // natural bonding tick for village pairs
+      if (k.fertilityEnabled && v && Math.random() < 0.002 * (n.stats.social / 10)) {
+        const mate = natives.find(function (o) {
+          return o.villageId === n.villageId && o.stage === 'adult' && o.gender !== n.gender && o.id !== n.id;
+        });
+        if (mate) {
+          n.bond = (n.bond || 0) + 0.5 * n.stats.social;
+          mate.bond = (mate.bond || 0) + 0.5 * mate.stats.social;
+          if (n.bond >= (k.bondNeed || 40) && mate.bond >= (k.bondNeed || 40) * 0.8) tryConceive(n, mate);
+        }
+      }
+
       const spd = n.state === 'hostile' ? 1.4 : n.spd;
       n.ang += dt * (spd / Math.max(3, n.rad)) * (n.state === 'hostile' ? -1 : 1);
       const x = n.homeX + Math.cos(n.ang) * n.rad;
@@ -696,17 +1130,59 @@
       if (n.arms[0]) n.arms[0].rotation.x = -swing * 0.6;
       if (n.arms[1]) n.arms[1].rotation.x = swing * 0.6;
 
-      // passive gather into village stock
-      n._g = (n._g || 0) + dt;
+      n._g = (n._g || 0) + dt * (0.7 + n.stats.gather * 0.08);
       if (n._g > 4 && n.state !== 'hostile' && v) {
         n._g = 0;
         const table = v.zone === 'marsh' ? ['fiber', 'clay', 'bait'] : v.zone === 'shore' ? ['fish', 'bait', 'shell'] : ['wood', 'fiber', 'bait'];
         const res = table[(Math.random() * table.length) | 0];
-        v.stock[res] = (v.stock[res] || 0) + 1;
+        const amt = 1 + (n.stats.gather >= 8 ? 1 : 0);
+        v.stock[res] = (v.stock[res] || 0) + amt;
         n.xp += 1;
         progressNative(n, v);
+      } else if (n._g > 4 && n.loner) {
+        n._g = 0;
+        // loners stash invisible — drip tiny world flavor only
+        n.xp += 1;
+        progressNative(n, null);
       }
     });
+  }
+
+  function build(world) {
+    clear();
+    const keeper = keeperEnsure();
+    if (!keeper.enabled) return;
+    if (typeof M === 'undefined' || !M || M.id !== 'moontrail') return;
+    group = new THREE.Group();
+    group.name = 'moontrailLiving';
+
+    group.add(makeWater(0, 90, 78, 68, 0x2f6f9a, 0.7));
+    group.add(makeFoam(0, 90, 80));
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5;
+      group.add(makeWater(-30 + t * 40, -200 + t * 260, 10 + t * 6, 7, 0x3a7aaa, 0.55));
+    }
+    group.add(makeWater(300, 300, 55, 48, 0x4a7a68, 0.55));
+    group.add(makeFoam(300, 300, 56));
+
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const r = 40 + Math.random() * 30;
+      group.add(makeAquaNode(i % 3 === 0 ? 'fish' : i % 3 === 1 ? 'shell' : 'reed', Math.cos(a) * r, 90 + Math.sin(a) * r * 0.65));
+    }
+    for (let i = 0; i < 8; i++) {
+      group.add(makeAquaNode(i % 2 ? 'clay' : 'reed', 280 + Math.random() * 40, 280 + Math.random() * 40));
+    }
+
+    if (keeper.nativesEnabled) {
+      spawnNatives(keeper);
+      scheduleMigrant(true);
+    }
+    scheduleNextEvent(true);
+    world.add(group);
+    try {
+      window.__moontrailLiving = { water: waterMeshes.length, aqua: aquaNodes.length, natives: natives.length, villages: villages.length };
+    } catch (e) {}
   }
 
   function upd(dt) {
@@ -715,7 +1191,6 @@
     const t = performance.now() * 0.001;
     waterMeshes.forEach(function (m) {
       m.position.y = m.userData.baseY + Math.sin(t * 1.2 + m.userData.phase) * 0.06;
-      m.rotation.z = Math.sin(t * 0.4 + m.userData.phase) * 0.01;
       if (m.material) m.material.opacity = 0.62 + Math.sin(t * 0.9 + m.userData.phase) * 0.08;
     });
     foamRings.forEach(function (m) {
@@ -727,9 +1202,7 @@
       if (n.kind === 'fish') {
         n.g.position.y = Hgt(n.x, n.z) + 0.45 + Math.sin(t * 2 + n.g.userData.phase) * 0.12;
         n.g.rotation.y += dt * 1.2;
-      } else if (n.kind === 'reed') {
-        n.g.rotation.z = Math.sin(t * 1.5 + n.g.userData.phase) * 0.08;
-      }
+      } else if (n.kind === 'reed') n.g.rotation.z = Math.sin(t * 1.5 + n.g.userData.phase) * 0.08;
     });
     if (eventMarker) {
       eventMarker.children.forEach(function (c) {
@@ -750,8 +1223,14 @@
         scheduleNextEvent(false);
       }
     }
+    if (k.nativesEnabled && k.migrantsEnabled) {
+      migrantTimer -= dt;
+      if (migrantTimer <= 0) {
+        spawnMigrants();
+        scheduleMigrant(false);
+      }
+    }
     if (k.nativesEnabled) updNatives(dt);
-    // flame flicker on village
     villages.forEach(function (v) {
       if (!v.visual) return;
       v.visual.traverse(function (c) {
@@ -763,30 +1242,6 @@
     });
   }
 
-  function tryInteract(mode) {
-    const n = nearestNative();
-    if (!n) return { ok: false, reason: 'none' };
-    if (mode === 'trade') return tradeWith(n);
-    if (mode === 'raid') return raidVillage(n);
-    if (mode === 'hire') return hireNative(n);
-    return { ok: false, reason: 'mode' };
-  }
-
-  function interactPrompt() {
-    const n = nearestNative();
-    if (!n) return null;
-    const v = villageById(n.villageId);
-    return {
-      native: n.id,
-      state: n.state,
-      village: v ? (ru() ? v.ru : v.en) : '',
-      hostile: v ? performance.now() < v.hostileUntil : false,
-      need: v ? v.need : null,
-      stock: v ? v.stock : null,
-      tier: v ? v.tier : 0,
-    };
-  }
-
   function summary() {
     const k = keeperEnsure();
     return {
@@ -796,6 +1251,18 @@
         return n.left > 0;
       }).length,
       natives: natives.length,
+      adults: natives.filter(function (n) {
+        return n.stage === 'adult';
+      }).length,
+      children: natives.filter(function (n) {
+        return n.stage !== 'adult';
+      }).length,
+      migrants: natives.filter(function (n) {
+        return n.migrant;
+      }).length,
+      loners: natives.filter(function (n) {
+        return n.loner;
+      }).length,
       villages: villages.map(function (v) {
         return { id: v.id, tier: v.tier, stock: v.stock, members: v.members.length, hostile: performance.now() < v.hostileUntil };
       }),
@@ -803,49 +1270,50 @@
         ? { id: eventState.def.id, name: ru() ? eventState.def.ru : eventState.def.en, rating: eventState.rating, x: eventState.x, z: eventState.z }
         : null,
       nextEventIn: Math.max(0, eventTimer),
+      nextMigrantIn: Math.max(0, migrantTimer),
       prompt: interactPrompt(),
+      roster: natives.slice(0, 24).map(describeNative),
     };
   }
 
-  // Force event for tests / keeper
-  function forceEvent(id, nearPlayer) {
-    const k = keeperEnsure();
-    const def = EVENT_DEFS.find(function (e) {
-      return e.id === id;
-    }) || EVENT_DEFS[0];
-    eventTimer = 0;
-    spawnEvent();
-    if (eventState) {
-      eventState.def = def;
-      eventState.rating = Math.max(def.rating, k.dropRating | 0);
-      if (nearPlayer) {
-        eventState.x = 6;
-        eventState.z = 10;
-        if (eventMarker) {
-          eventMarker.position.set(6, Hgt(6, 10), 10);
-        }
-      } else {
-        const pos = ZONE_POS[def.zone] || [8, 70];
-        eventState.x = pos[0];
-        eventState.z = pos[1];
-        if (eventMarker) eventMarker.position.set(pos[0], Hgt(pos[0], pos[1]), pos[1]);
-      }
-    }
-    return summary().event;
-  }
-
   function debugPullNative() {
-    const n = natives[0];
+    const n = natives.find(function (x) {
+      return x.stage === 'adult';
+    }) || natives[0];
     if (!n || !n.g) return false;
     n.homeX = 8;
     n.homeZ = 8;
     n.rad = 3;
+    n.migrating = false;
     n.g.position.set(8, Hgt(8, 8), 8);
+    return true;
+  }
+
+  function debugPullPair() {
+    const m = natives.find(function (x) {
+      return x.stage === 'adult' && x.gender === 'm';
+    });
+    const f = natives.find(function (x) {
+      return x.stage === 'adult' && x.gender === 'f';
+    });
+    if (!m || !f) return false;
+    [m, f].forEach(function (n, i) {
+      n.homeX = 6 + i * 3;
+      n.homeZ = 8;
+      n.rad = 2;
+      n.migrating = false;
+      n.villageId = n.villageId || villages[0].id;
+      if (villages[0].members.indexOf(n.id) < 0) villages[0].members.push(n.id);
+      n.loner = false;
+      n.g.position.set(n.homeX, Hgt(n.homeX, n.homeZ), n.homeZ);
+      n.bond = (keeperEnsure().bondNeed || 40) - 5;
+    });
     return true;
   }
 
   root.MoontrailLiving = {
     EVENT_DEFS: EVENT_DEFS,
+    PERSONAS: PERSONAS,
     build: build,
     clear: clear,
     upd: upd,
@@ -855,8 +1323,13 @@
     tryInteract: tryInteract,
     interactPrompt: interactPrompt,
     forceEvent: forceEvent,
-    debugPullNative: debugPullNative,
+    spawnMigrants: spawnMigrants,
+    careChild: careChild,
+    encourageBond: encourageBond,
     summary: summary,
     spawnEvent: spawnEvent,
+    debugPullNative: debugPullNative,
+    debugPullPair: debugPullPair,
+    describeNative: describeNative,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
