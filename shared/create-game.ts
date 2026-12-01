@@ -72,6 +72,8 @@ import type {
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 
+const HIRE_WORK_PERIOD = 6;
+
 export function createGame(opts: CreateGameOpts = {}): Game {
   const seed = opts.seed ?? 42;
   let mapId: MapId = opts.mapId ?? 'moontrail';
@@ -2337,20 +2339,26 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               n.x += Math.sin(n.yaw) * 1.6 * dt;
               n.z += Math.cos(n.yaw) * 1.6 * dt;
             }
-            if (state.nearResourceId && rng.next() < dt * 0.55) {
-              const node = state.resources.find((r) => r.id === state.nearResourceId && r.hp > 0);
-              if (node && Math.hypot(node.x - n.x, node.z - n.z) < 8) {
+            n.hireWorkT = (n.hireWorkT ?? 0) + dt;
+            if (n.hireWorkT >= HIRE_WORK_PERIOD) {
+              n.hireWorkT = 0;
+              let node: (typeof state.resources)[number] | null = null;
+              let bd = 30;
+              for (const r of state.resources) {
+                if (r.hp <= 0) continue;
+                const d = Math.hypot(r.x - n.x, r.z - n.z);
+                if (d < bd) {
+                  bd = d;
+                  node = r;
+                }
+              }
+              if (node) {
                 node.hp = Math.max(0, node.hp - 1);
                 n.anim = 'work';
+                const drop = DROP_FOR[node.kind];
+                addItem(state.inventory, drop.id, Math.max(1, drop.base));
+                pending.push({ type: 'toast', key: 'toast.hire_brought', args: { item: drop.id, qty: Math.max(1, drop.base) } });
                 if (node.hp <= 0) node.respawn = 28 + rng.next() * 20;
-                // Deposit gathered into nearest player crate
-                const crate = state.builds.find(
-                  (b) => !b.native && b.id === 'crate' && Math.hypot(b.x - n.x, b.z - n.z) < 40,
-                );
-                if (crate && node.hp <= 0) {
-                  const drop = DROP_FOR[node.kind];
-                  addItem(state.inventory, drop.id, drop.base);
-                }
               }
             }
           }

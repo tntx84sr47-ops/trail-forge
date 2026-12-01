@@ -210,6 +210,8 @@ export interface NpcState {
   maxHp: number;
   hostile: boolean;
   hiredT: number;
+  /** Seconds since the hired helper last brought a resource. */
+  hireWorkT?: number;
   /** Living-village profession (V2). */
   profession: VillageProfession;
   cargo: { resource: import('./villages/types.ts').StockKey; amount: number } | null;
