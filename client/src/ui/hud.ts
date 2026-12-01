@@ -218,37 +218,43 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   };
   const tutorialEl = root.querySelector('#tutorial') as HTMLElement;
   const tutArrowEl = root.querySelector('#tutArrow') as HTMLElement;
-  const tutorialStarted = performance.now();
-  const TUTORIAL_MS = 18_000;
   const tutSteps = [
     { key: 'tutorial.1', arrow: '↙', place: 'stick' },
     { key: 'tutorial.2', arrow: '↗', place: 'look' },
     { key: 'tutorial.3', arrow: '↘', place: 'action' },
-    { key: 'tutorial.4', arrow: '↑', place: 'bag' },
+    { key: 'tutorial.4', arrow: '↗', place: 'bag' },
   ] as const;
   let tutIdx = 0;
   let tutDismissed = false;
+  let tutVisible = false;
+  let tutLookAcc = 0;
   const tutSpan = tutorialEl.querySelector('.tut-text') as HTMLElement;
   const tutSkip = root.querySelector('#tutSkip') as HTMLButtonElement;
-  tutSkip.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  function dismissTutorial() {
     tutDismissed = true;
+    tutVisible = false;
     tutorialEl.hidden = true;
-  });
+  }
   function applyTutStep() {
-    const step = tutSteps[tutIdx]!;
+    const step = tutSteps[Math.min(tutIdx, tutSteps.length - 1)]!;
     tutSpan.setAttribute('data-i18n', step.key);
     tutSpan.textContent = t(step.key);
     tutArrowEl.textContent = step.arrow;
     tutorialEl.dataset.place = step.place;
   }
+  function advanceTutorial(from: number) {
+    if (tutDismissed || tutIdx !== from) return;
+    tutIdx++;
+    if (tutIdx >= tutSteps.length) dismissTutorial();
+    else applyTutStep();
+  }
+  tutSkip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dismissTutorial();
+  });
+  tutSkip.addEventListener('click', dismissTutorial);
   applyTutStep();
-  window.setInterval(() => {
-    if (tutDismissed) return;
-    tutIdx = (tutIdx + 1) % tutSteps.length;
-    applyTutStep();
-  }, 4000);
   const toastStack = root.querySelector('#toastStack') as HTMLElement;
   const worldPrompt = root.querySelector('#worldPrompt') as HTMLElement;
   const toastQueue: { el: HTMLElement; until: number }[] = [];
@@ -352,10 +358,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const bits: string[] = [];
     const loc = getLocale() === 'en' ? 'en' : 'ru';
     const local = hintsFor(g.state, LOCAL_PLAYER_ID, loc);
-    const p = g.state.player.position;
-    const heroPos = worldToHud(p.x, p.y + 1.85, p.z, g);
-    const left = heroPos.onScreen ? heroPos.left : window.innerWidth * 0.5;
-    const top = heroPos.onScreen ? Math.max(64, heroPos.top - 8) : window.innerHeight * 0.22;
 
     const craftIcons = local.craftable
       .slice(0, 4)
@@ -386,7 +388,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             .join(' ')}</div>`
         : '';
     bits.push(
-      `<div class="thought-cloud" data-who="hero" data-a1="craft" style="left:${left}px;top:${top}px">${line1}${line2}${line3}</div>`,
+      `<div class="thought-cloud" data-who="hero" data-a1="craft">${line1}${line2}${line3}</div>`,
     );
 
     // Others: Adam / Jacqueline AI / NPC — emotion or goal icon only (no craft counts)
@@ -739,6 +741,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     lookSmoothY = lookSmoothY * 0.25 + rawY * 0.75;
     controls.lookDx += lookSmoothX;
     controls.lookDy += lookSmoothY;
+    tutLookAcc += Math.abs(lookSmoothX) + Math.abs(lookSmoothY);
   }
   lookPad.addEventListener('pointerdown', (e) => {
     if (!inLookZone(e.clientX)) return;
@@ -808,6 +811,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       el.classList.add('on');
       if (kind === 'jump') controls.jump = true;
       if (kind === 'action') {
+        advanceTutorial(2);
         controls.action = true;
         controls.actionHold = true;
       }
@@ -1951,7 +1955,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
   function renderNative() {
     // E0: no popup menu — only world "Talk" prompt; DOM built once per key
-    if (performance.now() - tutorialStarted < TUTORIAL_MS) {
+    if (tutVisible) {
       nativeBar.hidden = true;
       if (nativePromptKey) {
         nativePromptKey = '';
@@ -2273,6 +2277,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     },
     applyA11y,
     refreshText: applyI18n,
+    setTutorialStep(n: number) {
+      tutDismissed = false;
+      tutIdx = Math.max(0, Math.min(tutSteps.length - 1, n));
+      applyTutStep();
+    },
     render(g) {
       const dlgSig = g.state.dialog
         ? `${g.state.dialog.npcId}:${g.state.dialog.tab}:${JSON.stringify(g.state.dialog.offer)}`
@@ -2411,12 +2420,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
       root.classList.toggle('family', g.state.familyMode);
       root.classList.toggle('playing', g.state.panel !== 'menu');
-      if (!tutDismissed && (Math.hypot(controls.stickX, controls.stickZ) > 0.35 || g.state.captureScore > 0)) {
-        tutDismissed = true;
+      if (!tutDismissed) {
+        if (g.state.captureScore > 0) dismissTutorial();
+        else if (tutIdx === 0 && Math.hypot(controls.stickX, controls.stickZ) > 0.35) advanceTutorial(0);
+        else if (tutIdx === 1 && tutLookAcc > 0.5) advanceTutorial(1);
+        else if (tutIdx === 3 && g.state.panel === 'inventory') advanceTutorial(3);
       }
-      const tutOn =
-        !tutDismissed && performance.now() - tutorialStarted < TUTORIAL_MS && g.state.panel === null;
-      tutorialEl.hidden = !tutOn;
+      tutVisible = !tutDismissed && g.state.panel === null;
+      tutorialEl.hidden = !tutVisible;
+      thoughtLayer.classList.toggle('tut-on', tutVisible);
       const hint = g.state.coop.helperInbox[g.state.coop.helperInbox.length - 1];
       if (g.state.coop.seat === 'child' && hint) {
         childHintEl.hidden = false;

@@ -561,3 +561,35 @@ html, body, #app, #hud, #game-canvas {
   .cmap-card { max-height: 52%; font-size: 11px; padding: 6px 8px; }
   .cmap-costs { max-height: 2.8em; }
 }
+
+#hud [hidden] { display: none !important; }
+
+/* H3 layout: one hint slot (top centre) shared by tutorial and craft cloud; orbs on a collision-free grid */
+.thought-cloud:not(.other) {
+  left: 50%; top: calc(8px + env(safe-area-inset-top)); transform: translateX(-50%);
+  max-width: min(330px, 40vw); font-size: 12px;
+}
+.thought-cloud:not(.other)::after { display: none; }
+.thought-layer.tut-on .thought-cloud:not(.other) { display: none; }
+.tutorial {
+  left: 50%; top: calc(8px + env(safe-area-inset-top)); right: auto; bottom: auto;
+  transform: translateX(-50%); max-width: min(330px, 40vw); z-index: 12;
+  padding: 6px 10px; border-radius: 14px; background: rgba(8,14,12,.82);
+  border: 1px solid rgba(196,161,90,.45); font-size: 13px; color: var(--ink);
+}
+.tutorial[data-place] { left: 50%; right: auto; bottom: auto; top: calc(8px + env(safe-area-inset-top)); transform: translateX(-50%); }
+.tutorial .tut-skip { pointer-events: auto; min-height: 32px; margin-left: auto; }
+.toast-stack { top: auto; bottom: 64px; }
+.native-bar { top: 84px; }
+.minimap-wrap { top: calc(60px + env(safe-area-inset-top)); }
+.combat { width: 210px; height: 200px; }
+.orb.attack { width: 76px; height: 76px; right: 0; bottom: 52px; }
+.orb.party { width: 46px; height: 46px; right: 0; bottom: 0; }
+.orb.jump { width: 56px; height: 56px; right: 84px; bottom: 0; }
+.orb.crouch { width: 46px; height: 46px; right: 92px; bottom: 64px; }
+.orb.skill { width: 52px; height: 52px; right: 152px; bottom: 30px; }
+.orb.fire { width: 52px; height: 52px; right: 152px; bottom: 90px; }
+.topbar.slim { pointer-events: none; position: relative; z-index: 6; }
+.topbar.slim .top-actions { pointer-events: auto; }
+.combat { pointer-events: none; }
+.combat .orb, .combat .party-menu { pointer-events: auto; }

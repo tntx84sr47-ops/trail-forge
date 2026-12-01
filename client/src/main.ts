@@ -258,6 +258,9 @@ function refreshTfApi() {
       hud.controls.lookDx += dxPx * 0.0075;
       hud.controls.lookDy += dyPx * 0.0075;
     },
+    tutorialStep(n: number) {
+      hud.setTutorialStep(n);
+    },
     buildSha() {
       return typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev';
     },
