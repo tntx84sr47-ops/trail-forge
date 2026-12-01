@@ -12,3 +12,5 @@ Defaults chosen when the brief was ambiguous. No owner questions.
 | 2026-03-01 | Until Quaternius GLB lands, improve procedural meshes (no cube people / pole trees) but mark P1 open until CC0 GLB + shots + perf.json | Mock ≠ done for P1 |
 | 2026-03-01 | PR preview via `peaceiris/actions-gh-pages` destination `preview/<pr>` when secrets allow; otherwise document workflow file as evidence | P0.2 |
 | 2026-03-01 | Root monorepo scripts: `npm test` → Vitest shared; client stays Vite under `client/` | P3 layout |
+
+| 2026-03-01 | Root `npm run build` stages client into `dist/game/`; Pages workflow file unchanged (GitHub OAuth lacks `workflow` scope). PR preview YAML kept as `docs/proposed-pr-preview.yml` until a token with workflow scope can add it. | P0.2 blocker workaround |
