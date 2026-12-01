@@ -32,17 +32,54 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 setLocale(getLocale());
 const ambience = new Ambience();
-window.addEventListener('pointerdown', () => void ambience.ensure(), { once: true });
+window.addEventListener(
+  'pointerdown',
+  () => {
+    void ambience.ensure();
+    void ambience.startMusic(0);
+  },
+  { once: true },
+);
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui-root')!;
 let game = createGame({ seed: 42, mapId: 'moontrail' });
 startAutosave(() => game.state, 15_000);
 const hud = mountHud(uiRoot, game);
+/** P8 — global error → tappable report toast */
+window.onerror = () => {
+  hud.showErrorReportToast();
+  return false;
+};
+window.addEventListener('unhandledrejection', () => hud.showErrorReportToast());
 const deskState = createControlState();
 const desktop = new DesktopInput(canvas, deskState);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+/** Expose early so headless evidence shots can open panels even if GL init retries. */
+(window as unknown as { __tf: { state: typeof game.state; command: typeof game.command; tick: typeof game.tick } }).__tf = {
+  get state() {
+    return game.state;
+  },
+  command(cmd) {
+    game.command(cmd as Parameters<typeof game.command>[0]);
+  },
+  tick(dt = 1 / 30) {
+    game.tick(dt);
+  },
+};
+
+let renderer: THREE.WebGLRenderer;
+try {
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: false,
+  });
+} catch (err) {
+  console.warn('WebGL init failed, retrying soft', err);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -60,14 +97,15 @@ let bloomPass: UnrealBloomPass | null = null;
 
 function applyQuality() {
   const q = game.state.quality;
-  const soft = isSoftware || q === 'low';
+  const soft = isSoftware || q === 'low' || game.state.batterySaver;
   renderer.shadowMap.enabled = !soft && q === 'high';
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
   const useFx = !soft && q === 'high' && composer && ssaoPass && bloomPass;
   if (ssaoPass) ssaoPass.enabled = !!useFx;
   if (bloomPass) bloomPass.enabled = !!useFx;
-  ambience.setEnabled(q !== 'low');
+  ambience.setEnabled(!game.state.audio.muted && q !== 'low');
+  ambience.setMaster(game.state.audio.master);
 }
 
 const scene = new THREE.Scene();
@@ -390,10 +428,56 @@ let frames = 0;
 let fpsWall = performance.now();
 let last = performance.now();
 let toolPulse = '';
+/** P12 auto-quality: average FPS over first ~10s of play, then step high→med→low. */
+let autoQStarted = performance.now();
+let autoQFrames = 0;
+let autoQDone = false;
+let lastAudioMuted = game.state.audio.muted;
+let lastAudioMaster = game.state.audio.master;
+let lastFrameAt = 0;
+const TARGET_SAVER_MS = 1000 / 30;
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) game.command({ type: 'setBatterySaver', on: true });
+});
+
+if ('getBattery' in navigator) {
+  void (navigator as Navigator & { getBattery?: () => Promise<{ level: number; addEventListener: Function }> })
+    .getBattery?.()
+    .then((bat) => {
+      const check = () => {
+        if (bat.level < 0.2) game.command({ type: 'setBatterySaver', on: true });
+      };
+      check();
+      bat.addEventListener('levelchange', check);
+    })
+    .catch(() => undefined);
+}
 
 function frame(now: number) {
+  if (game.state.batterySaver && now - lastFrameAt < TARGET_SAVER_MS) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  lastFrameAt = now;
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+
+  if (!autoQDone && game.state.panel !== 'menu') {
+    autoQFrames++;
+    if (now - autoQStarted >= 10_000) {
+      const fps = autoQFrames / ((now - autoQStarted) / 1000);
+      autoQDone = true;
+      if (fps < 28 && game.state.quality === 'high') game.command({ type: 'setQuality', q: 'medium' });
+      else if (fps < 22 && game.state.quality !== 'low') game.command({ type: 'setQuality', q: 'low' });
+      applyQuality();
+    }
+  }
+  if (game.state.audio.muted !== lastAudioMuted || game.state.audio.master !== lastAudioMaster) {
+    lastAudioMuted = game.state.audio.muted;
+    lastAudioMaster = game.state.audio.master;
+    applyQuality();
+  }
 
   if (`${game.state.mapId}-${game.state.quality}` !== mapEpoch) rebuildWorld();
 

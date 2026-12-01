@@ -39,9 +39,38 @@ export type GameCommand =
   | { type: 'drink' }
   | { type: 'eat' }
   | { type: 'hitchCart' }
-  | { type: 'invMove'; from: number; to: number };
+  | { type: 'invMove'; from: number; to: number }
+  | { type: 'setProfile'; profile: 'child' | 'adult' }
+  | { type: 'setPin'; pin: string }
+  | { type: 'unlockPin'; pin: string; action: 'hardcore' | 'settings' | 'purchase' | 'external' }
+  | { type: 'setBreakMinutes'; minutes: number }
+  | { type: 'setQuietHours'; start: number; end: number }
+  | { type: 'ackBreak' }
+  | { type: 'chatSend'; text: string }
+  | { type: 'setNickname'; name: string }
+  | { type: 'petCommand'; act: 'follow' | 'fetch' | 'find' | 'help' | 'feed' | 'walk' }
+  | { type: 'helperSend'; kind: 'goal' | 'gift'; payload: string }
+  | { type: 'coopSeat'; seat: 'parent' | 'child' }
+  | { type: 'setA11y'; key: 'textScale' | 'contrast' | 'oneHand' | 'colorblind' | 'vibrate'; value: number | boolean }
+  | { type: 'setAudio'; master: number; muted: boolean }
+  | { type: 'setBatterySaver'; on: boolean }
+  | { type: 'scienceUnlock'; nodeId: string };
 
-export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
+export type PanelId =
+  | 'inventory'
+  | 'craft'
+  | 'blueprints'
+  | 'build'
+  | 'journal'
+  | 'album'
+  | 'pause'
+  | 'menu'
+  | 'report'
+  | 'whatsnew'
+  | 'chat'
+  | 'parental'
+  | 'photo'
+  | 'science';
 export type Quality = 'low' | 'medium' | 'high';
 
 export type GameEvent =
@@ -255,6 +284,44 @@ export interface GameState {
   workbenchTier: 1 | 2 | 3;
   season: 'wet' | 'dry';
   rainbowT: number;
+  parental: {
+    profile: 'child' | 'adult';
+    pinHash: string;
+    breakMinutes: number;
+    quietStartHour: number;
+    quietEndHour: number;
+    playStartedAt: number;
+    lastBreakRemindAt: number;
+    hardcoreUnlocked: boolean;
+    pinOkUntil: number;
+  };
+  nickname: string;
+  chatLog: { from: string; text: string; t: number }[];
+  pet: {
+    id: 'luna' | 'bagel';
+    x: number;
+    y: number;
+    z: number;
+    yaw: number;
+    hunger: number;
+    mood: number;
+    task: 'idle' | 'follow' | 'fetch' | 'find' | 'help' | 'walk';
+  };
+  coop: {
+    seat: 'parent' | 'child';
+    sharedStorage: { id: string; qty: number }[];
+    helperInbox: { kind: 'goal' | 'gift'; payload: string; t: number }[];
+  };
+  a11y: {
+    textScale: number;
+    contrast: boolean;
+    oneHand: boolean;
+    colorblind: boolean;
+    vibrate: boolean;
+  };
+  audio: { master: number; muted: boolean };
+  batterySaver: boolean;
+  scienceUnlocked: string[];
   companion: {
     id: 'adam';
     x: number;

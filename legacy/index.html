@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Trail Frontier — Legacy</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #102018;
+        --ink: #eef3ea;
+        --accent: #c4a15a;
+        --panel: #1a2e24;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center;
+        background: radial-gradient(ellipse at 30% 20%, #1d3a2c, #0b1210 70%);
+        color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+        padding: 24px;
+      }
+      main { width: min(440px, 100%); text-align: center; }
+      h1 { font-size: clamp(28px, 8vw, 42px); margin: 0 0 8px; letter-spacing: -0.02em; }
+      p { opacity: 0.85; margin: 0 0 22px; font-family: system-ui, sans-serif; font-size: 15px; }
+      a.btn {
+        display: block; width: 100%; margin: 0 0 12px; padding: 18px 16px;
+        border-radius: 16px; text-decoration: none; color: #1a1208; font-weight: 700;
+        font-family: system-ui, sans-serif; font-size: 17px;
+        background: linear-gradient(135deg, #e8d09a, var(--accent));
+      }
+      a.btn.secondary {
+        background: transparent; color: var(--ink);
+        border: 1px solid rgba(196,161,90,0.55);
+      }
+      a.back { display: inline-block; margin-top: 18px; color: var(--accent); font-family: system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Legacy</h1>
+      <p>Старые режимы Wild Trail сохранены здесь. Новая игра — Trail Frontier.</p>
+      <a class="btn" id="tower" href="../">Вышка отлова</a>
+      <a class="btn secondary" id="pets" href="../#pets">Питомцы / Адам</a>
+      <a class="back" href="../game/">← Trail Frontier</a>
+    </main>
+    <script>
+      // Prefer hash deep-link when opened as /legacy/#pets
+      if (location.hash === '#pets') {
+        location.replace('../#pets');
+      }
+    </script>
+  </body>
+</html>

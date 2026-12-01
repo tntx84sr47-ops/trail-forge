@@ -1,0 +1,9 @@
+{
+  "breeds": [
+    { "id": "trail", "ru": "Тропинка", "en": "Trail pony", "speed": 1.0, "stamina": 1.0 },
+    { "id": "marsh", "ru": "Болотник", "en": "Marsh horse", "speed": 0.9, "stamina": 1.2 },
+    { "id": "ridge", "ru": "Хребет", "en": "Ridge runner", "speed": 1.15, "stamina": 0.9 }
+  ],
+  "care": ["brush", "feed", "water"],
+  "tack": ["halter", "saddle", "bags"]
+}

@@ -14,6 +14,8 @@ import {
   type ResourceKind,
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
+import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
+import { validateChatMessage, validateNickname } from './chat.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
@@ -578,6 +580,24 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     workbenchTier: 1,
     season: mapId === 'florida' ? 'wet' : 'dry',
     rainbowT: 0,
+    parental: { ...defaultParental(), pinOkUntil: 0 },
+    nickname: 'Trailhand',
+    chatLog: [],
+    pet: {
+      id: 'luna',
+      x: camp.x + 2.5,
+      y: camp.y,
+      z: camp.z + 3,
+      yaw: 0,
+      hunger: 80,
+      mood: 80,
+      task: 'follow',
+    },
+    coop: { seat: 'parent', sharedStorage: [], helperInbox: [] },
+    a11y: { textScale: 1, contrast: false, oneHand: false, colorblind: false, vibrate: true },
+    audio: { master: 0.7, muted: false },
+    batterySaver: false,
+    scienceUnlocked: [],
   };
 
   function gainXp(amount: number) {
@@ -1191,6 +1211,129 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.inventory[to] = tmp;
           break;
         }
+        case 'setProfile':
+          state.parental.profile = cmd.profile;
+          break;
+        case 'setPin': {
+          if (!/^\d{4,6}$/.test(cmd.pin)) {
+            pending.push({ type: 'toast', key: 'toast.pin_bad' });
+            break;
+          }
+          state.parental.pinHash = hashPin(cmd.pin);
+          pending.push({ type: 'toast', key: 'toast.pin_set' });
+          break;
+        }
+        case 'unlockPin': {
+          if (!verifyPin(state.parental, cmd.pin)) {
+            pending.push({ type: 'toast', key: 'toast.pin_wrong' });
+            break;
+          }
+          state.parental.pinOkUntil = Date.now() + 5 * 60_000;
+          if (cmd.action === 'hardcore') state.parental.hardcoreUnlocked = true;
+          pending.push({ type: 'toast', key: 'toast.pin_ok' });
+          break;
+        }
+        case 'setBreakMinutes':
+          if (needsPinFor(state.parental, 'settings') && Date.now() > state.parental.pinOkUntil) {
+            pending.push({ type: 'toast', key: 'toast.pin_need' });
+            break;
+          }
+          state.parental.breakMinutes = Math.max(15, Math.min(120, cmd.minutes));
+          break;
+        case 'setQuietHours':
+          if (needsPinFor(state.parental, 'settings') && Date.now() > state.parental.pinOkUntil) {
+            pending.push({ type: 'toast', key: 'toast.pin_need' });
+            break;
+          }
+          state.parental.quietStartHour = ((cmd.start % 24) + 24) % 24;
+          state.parental.quietEndHour = ((cmd.end % 24) + 24) % 24;
+          break;
+        case 'ackBreak':
+          state.parental.lastBreakRemindAt = Date.now();
+          state.parental.playStartedAt = Date.now();
+          break;
+        case 'chatSend': {
+          const vEn = validateChatMessage(cmd.text, 'en');
+          const vRu = validateChatMessage(cmd.text, 'ru');
+          if (vEn.ok) {
+            state.chatLog.push({ from: state.nickname, text: vEn.text, t: Date.now() });
+          } else if (vRu.ok) {
+            state.chatLog.push({ from: state.nickname, text: vRu.text, t: Date.now() });
+          } else {
+            pending.push({ type: 'toast', key: 'toast.chat_blocked' });
+            break;
+          }
+          if (state.chatLog.length > 40) state.chatLog.shift();
+          break;
+        }
+        case 'setNickname': {
+          if (!validateNickname(cmd.name, 'en') && !validateNickname(cmd.name, 'ru')) {
+            pending.push({ type: 'toast', key: 'toast.nick_bad' });
+            break;
+          }
+          state.nickname = cmd.name;
+          break;
+        }
+        case 'petCommand': {
+          state.pet.task = cmd.act === 'feed' || cmd.act === 'walk' ? (cmd.act === 'walk' ? 'walk' : state.pet.task) : cmd.act === 'help' ? 'help' : cmd.act;
+          if (cmd.act === 'feed') {
+            if (!takeItem(state.inventory, 'meat', 1) && !takeItem(state.inventory, 'feed', 1)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
+            state.pet.hunger = Math.min(100, state.pet.hunger + 35);
+            state.pet.mood = Math.min(100, state.pet.mood + 10);
+            pending.push({ type: 'toast', key: 'toast.pet_feed' });
+          } else if (cmd.act === 'walk') {
+            state.pet.mood = Math.min(100, state.pet.mood + 15);
+            pending.push({ type: 'toast', key: 'toast.pet_walk' });
+          } else if (cmd.act === 'find') {
+            const near = state.resources.find((r) => r.hp > 0 && Math.hypot(r.x - state.player.position.x, r.z - state.player.position.z) < 40);
+            if (near) {
+              state.pet.x = near.x;
+              state.pet.z = near.z;
+              state.nearResourceId = near.id;
+              pending.push({ type: 'toast', key: 'toast.pet_find' });
+            }
+          } else if (cmd.act === 'help') {
+            state.companion.helping = true;
+            pending.push({ type: 'toast', key: 'toast.pet_help' });
+          }
+          break;
+        }
+        case 'helperSend':
+          state.coop.helperInbox.push({ kind: cmd.kind, payload: cmd.payload.slice(0, 80), t: Date.now() });
+          if (cmd.kind === 'gift') {
+            const row = state.coop.sharedStorage.find((i) => i.id === 'fiber');
+            if (row) row.qty += 2;
+            else state.coop.sharedStorage.push({ id: 'fiber', qty: 2 });
+          }
+          pending.push({ type: 'toast', key: 'toast.helper_sent' });
+          break;
+        case 'coopSeat':
+          state.coop.seat = cmd.seat;
+          if (cmd.seat === 'child') state.parental.profile = 'child';
+          break;
+        case 'setA11y': {
+          if (cmd.key === 'textScale' && typeof cmd.value === 'number')
+            state.a11y.textScale = Math.max(0.85, Math.min(1.4, cmd.value));
+          else if (cmd.key !== 'textScale' && typeof cmd.value === 'boolean') state.a11y[cmd.key] = cmd.value;
+          break;
+        }
+        case 'setAudio':
+          state.audio.master = Math.max(0, Math.min(1, cmd.master));
+          state.audio.muted = cmd.muted;
+          break;
+        case 'setBatterySaver':
+          state.batterySaver = cmd.on;
+          if (cmd.on && state.quality === 'high') state.quality = 'medium';
+          break;
+        case 'scienceUnlock': {
+          if (state.scienceUnlocked.includes(cmd.nodeId)) break;
+          state.scienceUnlocked.push(cmd.nodeId);
+          pending.push({ type: 'toast', key: 'toast.science' });
+          break;
+        }
         case 'toggleWard':
           if (!state.ward.on) {
             if (!takeItem(state.inventory, 'scrap', 2)) {
@@ -1391,6 +1534,42 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (hit || pr.life <= 0 || pr.y < groundY) {
           if (!hit && pr.life <= 0) pending.push({ type: 'toast', key: 'toast.miss' });
           state.projectiles.splice(i, 1);
+        }
+      }
+
+      // Break reminder + quiet hours
+      if (shouldRemindBreak(state.parental)) {
+        state.parental.lastBreakRemindAt = Date.now();
+        pending.push({ type: 'toast', key: 'toast.break_time' });
+      }
+      if (inQuietHours(state.parental) && state.audio.master > 0.25) {
+        state.audio.master = 0.25;
+      }
+
+      // Luna pet AI
+      {
+        const pet = state.pet;
+        pet.hunger = Math.max(0, pet.hunger - dt * 0.05);
+        const px = state.player.position.x;
+        const pz = state.player.position.z;
+        if (pet.task === 'follow' || pet.task === 'walk' || pet.task === 'help') {
+          const dx = px - pet.x;
+          const dz = pz - pet.z;
+          const d = Math.hypot(dx, dz);
+          if (d > 2.2) {
+            pet.x += (dx / d) * Math.min(4.2, d) * dt;
+            pet.z += (dz / d) * Math.min(4.2, d) * dt;
+            pet.yaw = Math.atan2(dx, dz);
+          }
+          pet.y = heightAt(pet.x, pet.z);
+        }
+        if (pet.task === 'fetch' && state.nearResourceId) {
+          const r = state.resources.find((n) => n.id === state.nearResourceId);
+          if (r) {
+            pet.x += (r.x - pet.x) * dt;
+            pet.z += (r.z - pet.z) * dt;
+            pet.y = heightAt(pet.x, pet.z);
+          }
         }
       }
 

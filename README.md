@@ -11,8 +11,8 @@ npx playwright test                       # phone + first-15-min (needs :4851)
 ```
 
 Checklist + evidence: `docs/TASKS.md`, shots in `docs/shots/`, perf in `docs/perf.json`.
-
-Legacy capture-tower build stays at the repo root (`npm run dev` → :3847).
+Owner phone pass (5×1 min): `docs/OWNER_QA.md`. Porting table: `docs/PORTING.md`.
+Legacy hub: `/legacy/` («Вышка отлова», «Питомцы/Адам»). Root build (`npm run dev` → :3847) remains the old tower.
 
 ---
 

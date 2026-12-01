@@ -1,0 +1,8 @@
+{
+  "roles": ["elder", "trader", "hunter", "child", "guard"],
+  "villages": [
+    { "id": "lakeside", "ru": "Озёрная", "en": "Lakeside" },
+    { "id": "ridge", "ru": "Хребтовая", "en": "Ridge" }
+  ],
+  "moods": ["calm", "wary", "friendly", "raid", "hired"]
+}

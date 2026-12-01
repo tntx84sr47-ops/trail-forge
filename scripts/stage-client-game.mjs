@@ -27,4 +27,12 @@ if (!existsSync(join(out, 'index.html'))) {
   console.error('dist/game/index.html missing after client build');
   process.exit(1);
 }
+const legacySrc = join(root, 'legacy');
+const legacyOut = join(root, 'dist', 'legacy');
+if (existsSync(legacySrc)) {
+  rmSync(legacyOut, { recursive: true, force: true });
+  mkdirSync(legacyOut, { recursive: true });
+  cpSync(legacySrc, legacyOut, { recursive: true });
+  console.log('Staged legacy → dist/legacy/');
+}
 console.log('Staged client → dist/game/ (Pages path /game/)');

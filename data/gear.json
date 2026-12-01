@@ -1,0 +1,9 @@
+{
+  "slots": ["head", "chest", "legs", "hands", "feet", "bag"],
+  "items": [
+    { "id": "cloth_hat", "slot": "head", "tier": 1, "cost": { "fiber": 4 }, "warmth": 2, "ru": "Тканевая шапка", "en": "Cloth hat" },
+    { "id": "hide_vest", "slot": "chest", "tier": 1, "cost": { "hide": 3, "fiber": 2 }, "warmth": 4, "ru": "Жилет из шкуры", "en": "Hide vest" },
+    { "id": "trail_boots", "slot": "feet", "tier": 1, "cost": { "hide": 2, "scrap": 1 }, "mobility": 1, "ru": "Сапоги следопыта", "en": "Trail boots" },
+    { "id": "ranger_bag", "slot": "bag", "tier": 2, "cost": { "hide": 4, "fiber": 6 }, "bagSlots": 4, "ru": "Сумка рейнджера", "en": "Ranger bag" }
+  ]
+}

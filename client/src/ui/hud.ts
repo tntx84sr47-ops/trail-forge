@@ -3,7 +3,26 @@ import { ITEMS } from '../data/items';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
 import { ALBUM_CARDS } from '@shared/data.ts';
-import type { Game } from '@shared/index.ts';
+import {
+  listPhrases,
+  listEmoji,
+  listNicknames,
+  type Game,
+} from '@shared/index.ts';
+import changelog from '../../../data/changelog.json';
+import scienceJson from '../../../data/science.json';
+import {
+  buildReportCode,
+  captureCanvasShot,
+  copyText,
+  downloadBlob,
+  getErrorLogText,
+  installConsoleCapture,
+} from '../bug-report';
+import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/photo-album';
+
+declare const __TF_BUILD_SHA__: string;
+declare const __TF_VERSION__: string;
 
 /**
  * Control scheme inspired by current top open-world mobile games
@@ -35,6 +54,8 @@ export interface HudHandles {
   setScore(n: number): void;
   render(game: Game): void;
   toast(key: string, args?: Record<string, string | number>): void;
+  showErrorReportToast(): void;
+  applyA11y(game: Game): void;
   refreshText(): void;
 }
 
@@ -78,6 +99,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="minimap-tag" data-i18n="hud.minimap"></div>
     </div>
     <div id="toast" class="toast" hidden></div>
+    <button type="button" id="errorToast" class="toast error-toast" hidden></button>
+    <div id="childHint" class="child-hint" hidden></div>
     <div id="tutorial" class="tutorial" hidden>
       <ol>
         <li data-i18n="tutorial.1"></li>
@@ -136,7 +159,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const xpText = root.querySelector('#xpText') as HTMLElement;
   const rotateGate = root.querySelector('#rotateGate') as HTMLElement;
   const toastEl = root.querySelector('#toast') as HTMLElement;
+  const errorToastEl = root.querySelector('#errorToast') as HTMLButtonElement;
+  const childHintEl = root.querySelector('#childHint') as HTMLElement;
   const panelEl = root.querySelector('#panel') as HTMLElement;
+  installConsoleCapture();
+  let lastReportCode = '';
+  let photoFrame: (typeof PHOTO_FRAMES)[number] = 'oak';
+  let photoStickers: string[] = [];
+
+  errorToastEl.onclick = () => {
+    errorToastEl.hidden = true;
+    game.command({ type: 'openPanel', panel: 'report' });
+  };
   const tutorialEl = root.querySelector('#tutorial') as HTMLElement;
   const tutorialStarted = performance.now();
   const TUTORIAL_MS = 30_000;
@@ -277,21 +311,31 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     menuEl.hidden = game.state.panel !== 'menu' && game.state.panel !== 'pause';
     if (menuEl.hidden) return;
     const paused = game.state.panel === 'pause';
+    const ver = typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0';
     menuEl.className = `menu ${game.state.familyMode ? 'family' : ''}`;
     menuEl.innerHTML = `
       <div class="menu-card">
         <h1>${t('app.title')}</h1>
         <p>${t('app.subtitle')}</p>
+        <p class="ver-line">${t('menu.version')} ${ver}</p>
         ${
           paused
             ? `<button data-m="resume">${t('menu.resume')}</button>
+               <button data-m="report">${t('menu.report')}</button>
+               <button data-m="whatsnew">${t('menu.whatsnew')}</button>
+               <button data-m="chat">${t('menu.chat')}</button>
+               <button data-m="parental">${t('menu.parental')}</button>
+               <button data-m="photo">${t('menu.photo')}</button>
+               <button data-m="science">${t('menu.science')}</button>
                <button data-m="craft">${t('btn.craft')}</button>
                <button data-m="build">${t('btn.build')}</button>
                <button data-m="view">${t('btn.view')}</button>
                <button data-m="mount">${t('btn.mount')}</button>
                <button data-m="crouch">${t('btn.crouch')}</button>
                <button data-m="carry">${t('btn.carry')}</button>
-               <button data-m="legacy">${t('menu.legacy')}</button>`
+               <button data-m="pet-feed">🐾 ${t('toast.pet_feed')}</button>
+               <button data-m="legacy">${t('menu.legacy')}</button>
+               <button data-m="pets-legacy">${t('menu.pets_legacy')}</button>`
             : `
           <button data-m="play-hero-moon">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.moontrail')}</button>
           <button data-m="play-hero-fl">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.florida')}</button>`
@@ -303,6 +347,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             <option value="medium">${t('menu.quality.medium')}</option>
             <option value="high">${t('menu.quality.high')}</option>
           </select>
+        </label>
+        <label class="row">${t('menu.sound') || 'Sound'}
+          <input type="range" id="vol" min="0" max="100" value="${Math.round(game.state.audio.master * 100)}" />
+          <input type="checkbox" id="mute" ${game.state.audio.muted ? 'checked' : ''}/> mute
         </label>
         <button data-m="journal">${t('menu.journal')}</button>
         <button data-m="album">${t('menu.album')}</button>
@@ -318,6 +366,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     menuEl.querySelector('#qual')!.addEventListener('change', (e) => {
       game.command({ type: 'setQuality', q: (e.target as HTMLSelectElement).value as 'low' | 'medium' | 'high' });
     });
+    menuEl.querySelector('#vol')?.addEventListener('input', (e) => {
+      const v = Number((e.target as HTMLInputElement).value) / 100;
+      game.command({ type: 'setAudio', master: v, muted: game.state.audio.muted });
+    });
+    menuEl.querySelector('#mute')?.addEventListener('change', (e) => {
+      game.command({
+        type: 'setAudio',
+        master: game.state.audio.master,
+        muted: (e.target as HTMLInputElement).checked,
+      });
+    });
     menuEl.querySelectorAll('[data-m]').forEach((b) => {
       b.addEventListener('click', () => {
         const m = (b as HTMLElement).dataset.m!;
@@ -328,6 +387,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           game.command({ type: 'toggleCarryAdam' });
           game.command({ type: 'openPanel', panel: null });
         }
+        if (m === 'pet-feed') game.command({ type: 'petCommand', act: 'feed' });
         if (m === 'help') (menuEl.querySelector('#helpBox') as HTMLElement).hidden = false;
         if (m === 'save') {
           game.command({ type: 'exportSave' });
@@ -337,6 +397,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }
         if (m === 'journal') game.command({ type: 'openPanel', panel: 'journal' });
         if (m === 'album') game.command({ type: 'openPanel', panel: 'album' });
+        if (m === 'report') game.command({ type: 'openPanel', panel: 'report' });
+        if (m === 'whatsnew') game.command({ type: 'openPanel', panel: 'whatsnew' });
+        if (m === 'chat') game.command({ type: 'openPanel', panel: 'chat' });
+        if (m === 'parental') game.command({ type: 'openPanel', panel: 'parental' });
+        if (m === 'photo') game.command({ type: 'openPanel', panel: 'photo' });
+        if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
         if (m === 'craft') game.command({ type: 'openPanel', panel: 'craft' });
         if (m === 'build') {
           game.command({ type: 'openPanel', panel: 'build' });
@@ -355,7 +421,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           game.command({ type: 'crouch', on: !game.state.player.crouching });
           game.command({ type: 'openPanel', panel: null });
         }
-        if (m === 'legacy') window.location.href = '../';
+        if (m === 'legacy') window.location.href = '../legacy/';
+        if (m === 'pets-legacy') window.location.href = '../legacy/#pets';
       });
     });
   }
@@ -434,8 +501,221 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const name = loc === 'ru' ? c.ru : c.en;
         return `<div class="cell ${open ? 'on' : 'locked'}">${open ? name : '?' }<small>${c.tag}</small></div>`;
       }).join('')}</div><button data-x="1">✕</button>`;
+    } else if (p === 'report') {
+      const canvas = document.querySelector('#game-canvas') as HTMLCanvasElement | null;
+      const built = buildReportCode({
+        buildSha: typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev',
+        version: typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0',
+        quality: game.state.quality,
+        screen: { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 },
+        state: game.state,
+      });
+      lastReportCode = built.code;
+      panelEl.innerHTML = `<h3>${t('report.title')}</h3>
+        <p class="hint">${t('report.hint')}</p>
+        <div class="row">
+          <button data-r="copy">${t('report.copy')}</button>
+          <button data-r="log">${t('report.copy_log')}</button>
+          <button data-r="shot">${t('report.save_shot')}</button>
+          <button data-x="1">✕</button>
+        </div>
+        <textarea class="report-code" readonly rows="4">${built.code}</textarea>
+        <p class="meta">${built.bytes} B · ${typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev'}</p>`;
+      panelEl.querySelector('[data-r="copy"]')!.addEventListener('click', async () => {
+        const ok = await copyText(lastReportCode);
+        toastEl.hidden = false;
+        toastEl.textContent = ok ? t('report.copied') : lastReportCode.slice(0, 40);
+        window.setTimeout(() => {
+          toastEl.hidden = true;
+        }, 1600);
+      });
+      panelEl.querySelector('[data-r="log"]')!.addEventListener('click', async () => {
+        await copyText(getErrorLogText() || '(empty)');
+        toastEl.hidden = false;
+        toastEl.textContent = t('report.copied');
+        window.setTimeout(() => {
+          toastEl.hidden = true;
+        }, 1600);
+      });
+      panelEl.querySelector('[data-r="shot"]')!.addEventListener('click', async () => {
+        if (!canvas) return;
+        const shot = await captureCanvasShot(canvas);
+        if (shot) downloadBlob(shot.blob, `trail-frontier-${Date.now()}.jpg`);
+      });
+    } else if (p === 'whatsnew') {
+      const loc = getLocale();
+      const entries = (changelog as { entries: { v: string; date: string; ru: string[]; en: string[] }[] }).entries;
+      panelEl.innerHTML = `<h3>${t('menu.whatsnew')} · ${typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0'}</h3>
+        ${entries
+          .map((e) => {
+            const lines = loc === 'ru' ? e.ru : e.en;
+            return `<div class="wn"><b>${e.v}</b> <small>${e.date}</small><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+          })
+          .join('')}<button data-x="1">✕</button>`;
+    } else if (p === 'chat') {
+      const loc = getLocale();
+      const phrases = listPhrases(loc);
+      const emoji = listEmoji();
+      const nicks = listNicknames(loc);
+      panelEl.innerHTML = `<h3>${t('menu.chat')}</h3>
+        <label>${t('menu.nick') || 'Nick'}
+          <select id="nick">${nicks.map((n) => `<option ${n === game.state.nickname ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        </label>
+        <div class="chat-log">${game.state.chatLog
+          .slice(-12)
+          .map((m) => `<div><b>${m.from}</b>: ${m.text}</div>`)
+          .join('')}</div>
+        <div class="row phrases">${phrases.map((ph) => `<button data-ph="${ph}">${ph}</button>`).join('')}</div>
+        <div class="row emoji">${emoji.map((em) => `<button data-ph="${em}">${em}</button>`).join('')}</div>
+        <button data-x="1">✕</button>`;
+      panelEl.querySelector('#nick')!.addEventListener('change', (e) => {
+        game.command({ type: 'setNickname', name: (e.target as HTMLSelectElement).value });
+      });
+      panelEl.querySelectorAll('[data-ph]').forEach((b) =>
+        b.addEventListener('click', () => {
+          game.command({ type: 'chatSend', text: (b as HTMLElement).dataset.ph! });
+          renderPanel();
+        }),
+      );
+    } else if (p === 'parental') {
+      const par = game.state.parental;
+      panelEl.innerHTML = `<h3>${t('menu.parental')}</h3>
+        <label class="row">${t('menu.profile') || 'Profile'}
+          <select id="prof"><option value="child">child</option><option value="adult">adult</option></select>
+        </label>
+        <label class="row">PIN <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="****"/></label>
+        <div class="row">
+          <button data-p="setpin">Set PIN</button>
+          <button data-p="unlock">Unlock</button>
+        </div>
+        <label class="row">Break min <input id="brk" type="number" min="15" max="120" value="${par.breakMinutes}"/></label>
+        <label class="row">Quiet <input id="q0" type="number" min="0" max="23" value="${par.quietStartHour}"/>–
+          <input id="q1" type="number" min="0" max="23" value="${par.quietEndHour}"/></label>
+        <label class="row">Co-op seat
+          <select id="seat"><option value="parent">parent</option><option value="child">child</option></select>
+        </label>
+        <div class="row">
+          <button data-p="goal">Helper: goal</button>
+          <button data-p="gift">Helper: gift</button>
+          <button data-p="ack">Ack break</button>
+        </div>
+        <div class="a11y-block">
+          <label><input type="checkbox" id="a-contrast" ${game.state.a11y.contrast ? 'checked' : ''}/> contrast</label>
+          <label><input type="checkbox" id="a-onehand" ${game.state.a11y.oneHand ? 'checked' : ''}/> one-hand</label>
+          <label><input type="checkbox" id="a-cb" ${game.state.a11y.colorblind ? 'checked' : ''}/> colorblind</label>
+          <label><input type="checkbox" id="a-vib" ${game.state.a11y.vibrate ? 'checked' : ''}/> vibrate</label>
+          <label>text <input id="a-scale" type="range" min="85" max="140" value="${Math.round(game.state.a11y.textScale * 100)}"/></label>
+        </div>
+        <p class="hint">Inbox: ${game.state.coop.helperInbox.map((h) => h.kind + ':' + h.payload).join(', ') || '—'}</p>
+        <button data-x="1">✕</button>`;
+      (panelEl.querySelector('#prof') as HTMLSelectElement).value = par.profile;
+      (panelEl.querySelector('#seat') as HTMLSelectElement).value = game.state.coop.seat;
+      panelEl.querySelector('#prof')!.addEventListener('change', (e) => {
+        game.command({ type: 'setProfile', profile: (e.target as HTMLSelectElement).value as 'child' | 'adult' });
+      });
+      panelEl.querySelector('#seat')!.addEventListener('change', (e) => {
+        game.command({ type: 'coopSeat', seat: (e.target as HTMLSelectElement).value as 'parent' | 'child' });
+      });
+      panelEl.querySelector('[data-p="setpin"]')!.addEventListener('click', () => {
+        game.command({ type: 'setPin', pin: (panelEl.querySelector('#pin') as HTMLInputElement).value });
+      });
+      panelEl.querySelector('[data-p="unlock"]')!.addEventListener('click', () => {
+        game.command({
+          type: 'unlockPin',
+          pin: (panelEl.querySelector('#pin') as HTMLInputElement).value,
+          action: 'settings',
+        });
+      });
+      panelEl.querySelector('#brk')!.addEventListener('change', (e) => {
+        game.command({ type: 'setBreakMinutes', minutes: Number((e.target as HTMLInputElement).value) });
+      });
+      const applyQuiet = () => {
+        game.command({
+          type: 'setQuietHours',
+          start: Number((panelEl.querySelector('#q0') as HTMLInputElement).value),
+          end: Number((panelEl.querySelector('#q1') as HTMLInputElement).value),
+        });
+      };
+      panelEl.querySelector('#q0')!.addEventListener('change', applyQuiet);
+      panelEl.querySelector('#q1')!.addEventListener('change', applyQuiet);
+      panelEl.querySelector('[data-p="goal"]')!.addEventListener('click', () => {
+        game.command({ type: 'helperSend', kind: 'goal', payload: locHint('gather wood') });
+      });
+      panelEl.querySelector('[data-p="gift"]')!.addEventListener('click', () => {
+        game.command({ type: 'helperSend', kind: 'gift', payload: 'fiber' });
+      });
+      panelEl.querySelector('[data-p="ack"]')!.addEventListener('click', () => game.command({ type: 'ackBreak' }));
+      panelEl.querySelector('#a-contrast')!.addEventListener('change', (e) => {
+        game.command({ type: 'setA11y', key: 'contrast', value: (e.target as HTMLInputElement).checked });
+      });
+      panelEl.querySelector('#a-onehand')!.addEventListener('change', (e) => {
+        game.command({ type: 'setA11y', key: 'oneHand', value: (e.target as HTMLInputElement).checked });
+      });
+      panelEl.querySelector('#a-cb')!.addEventListener('change', (e) => {
+        game.command({ type: 'setA11y', key: 'colorblind', value: (e.target as HTMLInputElement).checked });
+      });
+      panelEl.querySelector('#a-vib')!.addEventListener('change', (e) => {
+        game.command({ type: 'setA11y', key: 'vibrate', value: (e.target as HTMLInputElement).checked });
+      });
+      panelEl.querySelector('#a-scale')!.addEventListener('input', (e) => {
+        game.command({ type: 'setA11y', key: 'textScale', value: Number((e.target as HTMLInputElement).value) / 100 });
+      });
+    } else if (p === 'photo') {
+      void (async () => {
+        const photos = await listPhotos();
+        panelEl.innerHTML = `<h3>${t('menu.photo')}</h3>
+          <div class="row">${PHOTO_FRAMES.map((f) => `<button data-fr="${f}" class="${f === photoFrame ? 'on' : ''}">${f}</button>`).join('')}</div>
+          <div class="row">${PHOTO_STICKERS.map((s) => `<button data-st="${s}">${s}</button>`).join('')}</div>
+          <p class="hint">Stickers: ${photoStickers.join(' ') || '—'}</p>
+          <div class="row"><button data-ph="snap">📷 Snap</button><button data-x="1">✕</button></div>
+          <div class="grid photo-grid">${photos
+            .slice(-8)
+            .map((ph) => `<div class="cell"><img alt="" src="${ph.dataUrl}"/><small>${ph.frame}</small></div>`)
+            .join('')}</div>`;
+        panelEl.querySelectorAll('[data-fr]').forEach((b) =>
+          b.addEventListener('click', () => {
+            photoFrame = (b as HTMLElement).dataset.fr as (typeof PHOTO_FRAMES)[number];
+            renderPanel();
+          }),
+        );
+        panelEl.querySelectorAll('[data-st]').forEach((b) =>
+          b.addEventListener('click', () => {
+            const s = (b as HTMLElement).dataset.st!;
+            if (!photoStickers.includes(s)) photoStickers = [...photoStickers, s].slice(-4);
+            renderPanel();
+          }),
+        );
+        panelEl.querySelector('[data-ph="snap"]')!.addEventListener('click', async () => {
+          const canvas = document.querySelector('#game-canvas') as HTMLCanvasElement | null;
+          if (!canvas) return;
+          const shot = await captureCanvasShot(canvas, 640);
+          if (!shot) return;
+          await addPhoto({ frame: photoFrame, stickers: photoStickers, dataUrl: shot.dataUrl });
+          if (game.state.a11y.vibrate && navigator.vibrate) navigator.vibrate(12);
+          renderPanel();
+        });
+        panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
+      })();
+      return;
+    } else if (p === 'science') {
+      const loc = getLocale();
+      const nodes = (scienceJson as { nodes: { id: string; ru: string; en: string }[] }).nodes;
+      panelEl.innerHTML = `<h3>${t('menu.science')}</h3>
+        ${nodes
+          .map((n) => {
+            const on = game.state.scienceUnlocked.includes(n.id);
+            return `<button data-sci="${n.id}" class="${on ? 'on' : ''}">${loc === 'ru' ? n.ru : n.en}${on ? ' ✓' : ''}</button>`;
+          })
+          .join('')}<button data-x="1">✕</button>`;
+      panelEl.querySelectorAll('[data-sci]').forEach((b) =>
+        b.addEventListener('click', () => game.command({ type: 'scienceUnlock', nodeId: (b as HTMLElement).dataset.sci! })),
+      );
     }
     panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
+  }
+
+  function locHint(en: string) {
+    return getLocale() === 'ru' ? 'Собери дерево' : en;
   }
 
   function renderHotbar() {
@@ -668,6 +948,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let lastPanel: string | null = null;
   renderMenu();
 
+  function applyA11y(g: Game) {
+    const a = g.state.a11y;
+    document.documentElement.style.setProperty('--text-scale', String(a.textScale));
+    document.documentElement.classList.toggle('a11y-contrast', a.contrast);
+    document.documentElement.classList.toggle('a11y-onehand', a.oneHand);
+    document.documentElement.classList.toggle('a11y-colorblind', a.colorblind);
+    root.classList.toggle('child-seat', g.state.coop.seat === 'child');
+  }
+
   return {
     root,
     controls,
@@ -687,6 +976,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         toastEl.hidden = true;
       }, 2200);
     },
+    showErrorReportToast() {
+      errorToastEl.hidden = false;
+      errorToastEl.textContent = t('toast.error_report');
+    },
+    applyA11y,
     refreshText: applyI18n,
     render(g) {
       if (g.state.panel !== lastPanel) {
@@ -699,6 +993,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderHotbar();
       renderNative();
       renderGather();
+      applyA11y(g);
       if (g.state.panel !== 'menu') drawMinimap(g);
       const vv = g.state.vitals;
       lvlEl.textContent = String(vv.level);
@@ -722,17 +1017,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       aimBtn.style.display = ranged ? 'grid' : 'none';
       reticle.hidden = !g.state.player.aiming;
-      // Aim trajectory polyline (screen-space approximation along path length)
       if (g.state.player.aiming && g.state.aimPath.length > 2) {
         aimPathEl.style.display = 'block';
         const w = window.innerWidth;
         const h = window.innerHeight;
         aimPathEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
         const pts = g.state.aimPath
-          .map((p, i) => {
-            const t = i / Math.max(1, g.state.aimPath.length - 1);
-            const x = w * 0.5 + (p.x - g.state.player.position.x) * 6;
-            const y = h * 0.42 - (p.y - g.state.player.position.y) * 10 - t * 20;
+          .map((pt, i) => {
+            const tt = i / Math.max(1, g.state.aimPath.length - 1);
+            const x = w * 0.5 + (pt.x - g.state.player.position.x) * 6;
+            const y = h * 0.42 - (pt.y - g.state.player.position.y) * 10 - tt * 20;
             return `${x.toFixed(1)},${y.toFixed(1)}`;
           })
           .join(' ');
@@ -745,6 +1039,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       root.classList.toggle('playing', g.state.panel !== 'menu');
       const tutOn = performance.now() - tutorialStarted < TUTORIAL_MS && g.state.panel === null;
       tutorialEl.hidden = !tutOn;
+      const hint = g.state.coop.helperInbox[g.state.coop.helperInbox.length - 1];
+      if (g.state.coop.seat === 'child' && hint) {
+        childHintEl.hidden = false;
+        childHintEl.textContent = `${hint.kind}: ${hint.payload}`;
+      } else {
+        childHintEl.hidden = true;
+      }
       if (aimingHeld) g.command({ type: 'aim', on: true });
     },
   };
