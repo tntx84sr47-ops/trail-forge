@@ -194,6 +194,9 @@ describe('V1–V9 living villages', () => {
     v.morale = 20;
     // Strip fields so passive food cannot refill during the famine probe
     v.buildings = v.buildings.filter((b) => b.type !== 'field');
+    // Isolated famine: neighbours refuse to send food caravans
+    g.state.caravans = [];
+    for (const o of g.state.villages) if (o.id !== v.id) o.relations[v.id] = -100;
     for (const n of g.state.npcs) {
       if (n.villageId === v.id && (n.profession === 'farmer' || n.profession === 'hunter' || n.profession === 'fisher')) {
         n.profession = 'guard';
@@ -201,8 +204,12 @@ describe('V1–V9 living villages', () => {
     }
     g.state.player.position.x = v.center.x;
     g.state.player.position.z = v.center.z;
-    g.fastForward(5);
-    expect(v.population.length).toBeLessThanOrEqual(pop0);
+    let lowest = pop0;
+    for (let d = 0; d < 5; d++) {
+      g.fastForward(1);
+      lowest = Math.min(lowest, v.population.length);
+    }
+    expect(lowest).toBeLessThan(pop0);
   });
 
   it('evaluateTier respects requirements', () => {

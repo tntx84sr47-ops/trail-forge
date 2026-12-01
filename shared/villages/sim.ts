@@ -38,6 +38,7 @@ const NEAR_M = 150;
 const COUNCIL_EVERY = 8;
 const AGG_EVERY = 60;
 const DAY_SEC = 120; // game day length for foodDays math
+const BUILD_REST_SEC = DAY_SEC * 2.5;
 
 function pushEvent(v: VillageState, t: number, kind: string, textRu: string, textEn: string) {
   v.events.push({ t, kind, textRu, textEn });
@@ -46,8 +47,7 @@ function pushEvent(v: VillageState, t: number, kind: string, textRu: string, tex
 
 function addStock(v: VillageState, key: StockKey, amount: number): number {
   if (amount <= 0) return 0;
-  const used = stockSum(v.stock);
-  const free = Math.max(0, v.stockCap - used);
+  const free = Math.max(0, v.stockCap - (v.stock[key] ?? 0));
   const add = Math.min(amount, free);
   if (add <= 0) return 0;
   v.stock[key] += add;
@@ -133,20 +133,67 @@ function findSite(
   return null;
 }
 
+function overfull(v: VillageState): boolean {
+  return (['wood', 'stone', 'fiber', 'food'] as StockKey[]).some((k) => (v.stock[k] ?? 0) > v.stockCap * 0.85);
+}
+
 function desiredBuild(v: VillageState): VillageBuildingType | null {
-  if (!v.buildings.some((b) => b.type === 'field' && b.stage === 'done') || v.foodDays < 3.5) return 'field';
-  if (v.population.length >= v.housingCap) return 'house';
-  if (stockSum(v.stock) > v.stockCap * 0.85) return 'warehouse';
-  if (v.threat > 45 && !v.buildings.some((b) => b.type === 'palisade' && b.stage === 'done')) return 'palisade';
-  if (v.threat > 60 && !v.buildings.some((b) => b.type === 'tower' && b.stage === 'done')) return 'tower';
-  if (v.tier === 'camp' || v.tier === 'hamlet') {
-    if (!v.buildings.some((b) => b.type === 'warehouse' && b.stage === 'done')) return 'warehouse';
-    // Need a finished hall — stage must be 'done' (not a tautology that broke tsc narrowing)
-    if (!v.buildings.some((b) => b.type === 'hall' && b.stage === 'done')) return 'hall';
-  }
-  if (!v.buildings.some((b) => b.type === 'market')) return 'market';
-  if (!v.buildings.some((b) => b.type === 'workshop')) return 'workshop';
+  const done = (t: VillageBuildingType) => v.buildings.filter((b) => b.type === t && b.stage === 'done').length;
+  const pop = v.population.length;
+  if (done('field') < 1) return 'field';
+  if (v.foodDays < 3 && done('field') < 2 + Math.floor(pop / 12)) return 'field';
+  if (!done('warehouse') || (overfull(v) && done('warehouse') < 3)) return 'warehouse';
+  if (pop >= v.housingCap - 1) return 'house';
+  if (v.threat > 45 && !done('palisade')) return 'palisade';
+  if (v.threat > 60 && !done('tower')) return 'tower';
+  if (!done('hall')) return 'hall';
+  if (!done('market')) return 'market';
+  if (!done('workshop')) return 'workshop';
+  if (done('house') < TIER_REQ.town.houses && pop >= 8) return 'house';
+  if (!done('forge')) return 'forge';
+  if (!done('tower')) return 'tower';
   return 'house';
+}
+
+/** Adopt an orphaned half-built building (seed blueprints leave some) before planning a new one. */
+function resumeProject(v: VillageState): boolean {
+  const open = v.buildings.find((b) => b.stage !== 'done');
+  if (!open) return false;
+  const need: Partial<VillageStock> = {};
+  let on = false;
+  for (const st of ['plan', 'foundation', 'frame', 'walls', 'roof'] as const) {
+    if (st === open.stage) on = true;
+    if (!on) continue;
+    for (const k of STOCK_KEYS) {
+      const c = costForStage(st)[k] ?? 0;
+      if (c) need[k] = (need[k] ?? 0) + c;
+    }
+  }
+  v.project = { type: open.type, buildingId: open.id, need, delivered: emptyStock() };
+  return true;
+}
+
+/** Keys the current build stage is waiting for (stock + already delivered is not enough). */
+export function projectShortage(v: VillageState): Partial<Record<StockKey, number>> {
+  const out: Partial<Record<StockKey, number>> = {};
+  if (!v.project) return out;
+  const b = v.buildings.find((x) => x.id === v.project!.buildingId);
+  if (!b || b.stage === 'done') return out;
+  const cost = costForStage(b.stage);
+  for (const k of STOCK_KEYS) {
+    const need = cost[k] ?? 0;
+    if (!need) continue;
+    const have = (v.project.delivered[k] ?? 0) + Math.max(0, (v.stock[k] ?? 0) - BUILD_FLOOR[k]);
+    if (have < need) out[k] = Math.ceil(need - have);
+  }
+  return out;
+}
+
+function openProject(v: VillageState, ctx: VillageTickCtx, idSeq: { n: number }) {
+  if (v.project || v.foodDays < 1.5 || (v.buildRestT ?? 0) > 0) return;
+  if (resumeProject(v)) return;
+  const want = desiredBuild(v);
+  if (want) startProject(v, want, ctx, idSeq);
 }
 
 function startProject(v: VillageState, type: VillageBuildingType, ctx: VillageTickCtx, idSeq: { n: number }) {
@@ -193,7 +240,7 @@ function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, d
     const have = v.project.delivered[k] ?? 0;
     if (have < need) {
       const miss = need - have;
-      const floor = SOFT_STOCK[k] * 0.3;
+      const floor = BUILD_FLOOR[k];
       const take = Math.min(miss, Math.max(0, v.stock[k] - floor));
       if (take > 0) {
         v.stock[k] -= take;
@@ -227,6 +274,7 @@ function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, d
       pushEvent(v, ctx.simTime, 'built', `${v.name.ru} достроила ${b.type}`, `${v.name.en} finished ${b.type}`);
       ctx.toast('toast.village_built', { name: v.name.ru, type: b.type });
       v.project = null;
+      v.buildRestT = BUILD_REST_SEC;
       recomputeCaps(v);
       const tier = evaluateTier(v);
       if (tier !== v.tier) {
@@ -254,6 +302,18 @@ const SOFT_STOCK: Record<StockKey, number> = {
   coins: 10,
 };
 
+/** Stock the builders leave alone so a project never zeroes the warehouse. */
+const BUILD_FLOOR: Record<StockKey, number> = {
+  wood: 4,
+  stone: 2,
+  fiber: 2,
+  food: 999,
+  hide: 4,
+  tools: 1,
+  goods: 2,
+  coins: 5,
+};
+
 function stockDeficit(v: VillageState, key: StockKey): number {
   return Math.max(0, SOFT_STOCK[key] - (v.stock[key] ?? 0));
 }
@@ -263,50 +323,61 @@ function rebalanceProfessions(v: VillageState, members: NpcState[], rng: Rng) {
     (n) => n.profession !== 'child' && n.profession !== 'elder' && n.hiredT <= 0 && !n.cargo,
   );
   if (!flexible.length) return;
+  const nFlex = flexible.length;
 
   const ranked = (['wood', 'food', 'stone', 'fiber', 'hide'] as StockKey[])
     .map((k) => ({ k, d: stockDeficit(v, k) }))
     .sort((a, b) => b.d - a.d);
+  const short = projectShortage(v);
 
   const want: VillageProfession[] = [];
   const pushMany = (p: VillageProfession, n: number) => {
     for (let i = 0; i < n; i++) want.push(p);
   };
-  // At least one builder while a project is open
-  if (v.project) pushMany('builder', 1);
-  // Always keep food workers — never starve the village to chase wood
-  pushMany('farmer', Math.max(1, Math.ceil(flexible.length * 0.25)));
-  if (stockDeficit(v, 'food') > 6 || v.foodDays < 4.5) {
-    pushMany('farmer', Math.max(1, Math.ceil(flexible.length * 0.2)));
-    pushMany('hunter', 1);
-  }
+  if (v.project) pushMany('builder', nFlex >= 7 ? 2 : 1);
+  // Food first: farmers scale with population and drop as the larder fills
+  const foodLow = v.foodDays < 5 || stockDeficit(v, 'food') > 10;
+  pushMany('farmer', Math.max(1, Math.ceil(nFlex * (foodLow ? 0.35 : 0.2))));
+  if (v.foodDays < 3) pushMany('hunter', 1);
+  // Whatever the current build stage is missing gets dedicated hands — specialisation must not starve a project
+  const share = Math.max(1, Math.ceil(nFlex * 0.25));
+  if (short.wood) pushMany('lumberjack', share);
+  if (short.stone) pushMany('mason', share);
+  if (short.fiber) pushMany('forager', share);
+  if (short.hide) pushMany('hunter', 1);
   for (const { k, d } of ranked) {
     if (d < 4) continue;
-    if (k === 'wood') pushMany('lumberjack', Math.max(1, Math.ceil(flexible.length * 0.3)));
-    else if (k === 'stone') pushMany('mason', Math.max(1, Math.ceil(flexible.length * 0.15)));
+    if (k === 'wood') pushMany('lumberjack', Math.max(1, Math.ceil(nFlex * 0.25)));
+    else if (k === 'stone') pushMany('mason', 1);
     else if (k === 'fiber') pushMany('forager', 1);
     else if (k === 'food') pushMany('farmer', 1);
     else if (k === 'hide') pushMany('hunter', 1);
   }
-  // Keep one trader / porter for caravans when stock is healthy enough
-  if (stockSum(v.stock) > v.stockCap * 0.4) {
+  if (stockSum(v.stock) > 70) {
     pushMany('trader', 1);
     pushMany('porter', 1);
   }
   if (v.threat > 50) pushMany('guard', 1);
-  while (want.length < flexible.length) {
+  while (want.length < nFlex) {
     const top = ranked[0]?.k ?? 'wood';
     want.push(top === 'food' ? 'farmer' : top === 'stone' ? 'mason' : top === 'fiber' ? 'forager' : 'lumberjack');
   }
-  // Shuffle lightly with seeded rng then assign
   for (let i = want.length - 1; i > 0; i--) {
     const j = Math.floor(rng.next() * (i + 1));
     const tmp = want[i]!;
     want[i] = want[j]!;
     want[j] = tmp;
   }
-  flexible.forEach((n, i) => {
-    n.profession = want[i % want.length]!;
+  // Keep existing assignments where the role is still wanted (no daily job churn)
+  const pool = [...want];
+  const unassigned: NpcState[] = [];
+  for (const n of flexible) {
+    const idx = pool.indexOf(n.profession);
+    if (idx >= 0) pool.splice(idx, 1);
+    else unassigned.push(n);
+  }
+  unassigned.forEach((n, i) => {
+    n.profession = pool[i % Math.max(1, pool.length)] ?? 'lumberjack';
   });
 }
 
@@ -326,7 +397,7 @@ function passiveProduce(v: VillageState, npcs: NpcState[], dt: number) {
   addStock(
     v,
     'food',
-    (fields * 3.5 + count('farmer') * 2.8) * productionMul(v.id, 'food') * dayFrac,
+    (fields * 3.5 + Math.min(count('farmer'), fields * 3) * 2.8) * productionMul(v.id, 'food') * dayFrac,
   );
 }
 
@@ -337,11 +408,7 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
 
   rebalanceProfessions(v, members, ctx.rng);
 
-  // Only start builds when wood/stone floors are covered (avoid starving stock to 0)
-  if (!v.project && stockDeficit(v, 'wood') < 12 && stockDeficit(v, 'food') < 16) {
-    const want = desiredBuild(v);
-    if (want) startProject(v, want, ctx, idSeq);
-  }
+  openProject(v, ctx, idSeq);
 
   for (const n of members) {
     if (n.profession === 'child') {
@@ -542,7 +609,7 @@ function growthTick(v: VillageState, npcs: NpcState[], ctx: VillageTickCtx, idSe
     v.foodDays >= 3 &&
     v.population.length < v.housingCap + 2 &&
     v.morale >= 40 &&
-    ctx.rng.next() < dt * 0.045
+    ctx.rng.next() < dt * 0.009
   ) {
     const id = `n${idSeq.n++}`;
     const isChild = ctx.rng.next() < 0.55;
@@ -648,25 +715,31 @@ function tickCaravans(state: GameState, ctx: VillageTickCtx, dt: number) {
 
 function maybeLaunchCaravan(state: GameState, ctx: VillageTickCtx, idSeq: { n: number }) {
   if (state.caravans.length >= 4) return;
-  // Prefer closing a neighbor's biggest deficit from whoever has surplus of that key
-  type Need = { to: VillageState; key: StockKey; deficit: number };
+  // A stalled project's missing input outranks general soft-stock deficits; famine outranks both
+  type Need = { to: VillageState; key: StockKey; deficit: number; urgent: boolean };
   const needs: Need[] = [];
+  const inbound = (to: VillageState, key: StockKey) =>
+    state.caravans.reduce((n, c) => n + (c.toId === to.id ? (c.cargo[key] ?? 0) : 0), 0);
   for (const to of state.villages) {
+    const short = projectShortage(to);
     for (const key of ['wood', 'food', 'stone', 'fiber', 'hide'] as StockKey[]) {
-      const deficit = stockDeficit(to, key);
-      if (deficit >= 8) needs.push({ to, key, deficit });
+      const famine = key === 'food' && to.foodDays < 3;
+      const stall = short[key] ?? 0;
+      const deficit = Math.max(stockDeficit(to, key), stall ? stall + 10 : 0, famine ? 30 : 0);
+      if (deficit >= 8 && deficit > inbound(to, key)) needs.push({ to, key, deficit: deficit + (famine ? 40 : 0) + (stall ? 15 : 0), urgent: famine || stall > 0 });
     }
   }
   needs.sort((a, b) => b.deficit - a.deficit);
   for (const need of needs) {
+    const keep = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.75;
     const from = state.villages
-      .filter((v) => v.id !== need.to.id && (v.relations[need.to.id] ?? 0) > -40)
-      .filter((v) => v.stock[need.key] > SOFT_STOCK[need.key] * 0.75 + 6)
+      .filter((v) => v.id !== need.to.id && (v.relations[need.to.id] ?? 0) > -40 && !v.atWar)
+      .filter((v) => v.stock[need.key] > keep + 6)
       .sort((a, b) => b.stock[need.key] - a.stock[need.key])[0];
     if (!from) continue;
-    if (ctx.rng.next() > 0.55) continue;
-    const floor = SOFT_STOCK[need.key] * 0.55;
-    const amt = Math.min(14, Math.floor(from.stock[need.key] - floor), Math.ceil(need.deficit * 0.6));
+    if (!need.urgent && ctx.rng.next() > 0.55) continue;
+    const floor = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.55;
+    const amt = Math.min(need.urgent ? 20 : 14, Math.floor(from.stock[need.key] - floor), Math.ceil(need.deficit * 0.7));
     if (amt < 3) continue;
     from.stock[need.key] -= amt;
     const trader = state.npcs.find((n) => n.villageId === from.id && n.profession === 'trader');
@@ -818,29 +891,20 @@ function aggregateVillage(v: VillageState, state: GameState, ctx: VillageTickCtx
     state.npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0),
     ctx.rng,
   );
+  openProject(v, ctx, idSeq);
   if (v.project) {
     const b = v.buildings.find((x) => x.id === v.project!.buildingId);
     if (b && b.stage !== 'done') {
-      const dummy = {
-        x: b.x,
-        z: b.z,
-        anim: 'build',
-        taskKind: 'build',
-        tx: b.x,
-        tz: b.z,
-      } as NpcState;
-      for (const k of STOCK_KEYS) {
-        const floor = SOFT_STOCK[k] * 0.4;
-        if (v.stock[k] > floor + 1) {
-          v.stock[k] -= 1;
-          v.project.delivered[k] = (v.project.delivered[k] ?? 0) + 1;
-        }
+      const builders = state.npcs.filter((n) => n.villageId === v.id && n.profession === 'builder' && n.knockedOutT <= 0).length;
+      const dummy = { x: b.x, z: b.z, anim: 'build', taskKind: 'build', tx: b.x, tz: b.z } as NpcState;
+      // Offscreen labour: each builder contributes ~35% of the elapsed time; one stage per 5 s of labour
+      const swings = Math.min(6, Math.floor((dt * 0.35 * Math.max(1, builders)) / 5));
+      for (let i = 0; i < swings && v.project; i++) {
+        const before = `${b.stage}:${b.progress}`;
+        advanceBuild(v, dummy, ctx, 5);
+        if (v.project && `${b.stage}:${b.progress}` === before) break;
       }
-      advanceBuild(v, dummy, ctx, dt * 0.35);
     }
-  } else if (ctx.rng.next() < dt * 0.015 && stockDeficit(v, 'wood') < 10 && stockDeficit(v, 'food') < 14) {
-    const want = desiredBuild(v);
-    if (want) startProject(v, want, ctx, idSeq);
   }
   growthTick(v, state.npcs, ctx, idSeq, dt * 0.65);
   const tier = evaluateTier(v);
@@ -900,6 +964,7 @@ export function tickVillages(state: GameState, dt: number, ctx: VillageTickCtx, 
     v.aggregateT -= dt;
 
     foodTick(v, dt);
+    if ((v.buildRestT ?? 0) > 0) v.buildRestT = Math.max(0, (v.buildRestT ?? 0) - dt);
     repairTick(v, dt);
     // Always accrue profession yields so near/far stay above consumption
     passiveProduce(v, state.npcs, dt);
