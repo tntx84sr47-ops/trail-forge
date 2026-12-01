@@ -8,5 +8,7 @@
   "inst": 11,
   "meshVis": 305,
   "assetsFolderMB": 14,
-  "vitestPassed": 132
+  "vitestPassed": 148,
+  "playwrightPhoneControls": "5/5",
+  "note": "soft-GL headless Chrome; device GPU expected lower drawCalls via frustum"
 }
