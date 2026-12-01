@@ -450,10 +450,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       homeZ,
       villageId,
       job: 'wander',
-      jobT: 2 + Math.random() * 6,
-      tx: x,
-      tz: z,
-      anim: 'idle',
+      jobT: 0.4 + Math.random() * 1.8,
+      tx: x + Math.sin(Math.random() * 6.28) * (4 + Math.random() * 8),
+      tz: z + Math.cos(Math.random() * 6.28) * (4 + Math.random() * 8),
+      anim: 'walk',
       age,
       cool: 8 + Math.random() * 20,
     };
@@ -1344,7 +1344,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
         if (n.jobT <= 0) {
           n.job = pickNativeJob(n);
-          n.jobT = 4 + Math.random() * 10;
+          n.jobT = 2.5 + Math.random() * 6;
           const t = nativeJobTarget(n, n.job, state.resources, state.npcs);
           n.tx = t.x;
           n.tz = t.z;
