@@ -73,16 +73,23 @@ try {
     antialias: true,
     powerPreference: 'high-performance',
     failIfMajorPerformanceCaveat: false,
+    preserveDrawingBuffer: true,
   });
 } catch (err) {
   console.warn('WebGL init failed, retrying soft', err);
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: false,
+    powerPreference: 'low-power',
+    preserveDrawingBuffer: true,
+  });
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
+renderer.setClearColor(0xb7c9d8, 1);
 
 const gl = renderer.getContext();
 const isSoftware =

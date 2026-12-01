@@ -53,7 +53,8 @@ Protocol: closed only with in-repo evidence (test name, `docs/shots/<id>-*.png`,
 
 Protocol: task → code → test → browser 844×390 + 390×844 → `docs/shots/<id>-*.png` (open & confirm non-black) → commit → push → check → next. No owner questions.
 
-- [ ] **R1 Non-black 3D frame** — headless Chromium + SwiftShader must show a non-black world canvas from world entry. Evidence: `tests/e2e/nonblack.spec.ts` (6 scenes); shots `docs/shots/R1-*.png`
+- [x] **R1 Non-black 3D frame** — headless Chromium + SwiftShader must show a non-black world canvas from world entry. Evidence: `tests/e2e/nonblack.spec.ts` (6 scenes); shots `docs/shots/R1-*.png`
+  - Evidence: `tests/e2e/nonblack.spec.ts` passed; 12 shots `docs/shots/R1-{camp,trees,lake,village,walk,lowq}-{land,port}.png`
 - [ ] **R2 Readable world graphics** — A-frame tent (not cone), tree crowns visible above trunks, terrain splat not flat mono. Evidence: shots `docs/shots/R2-*.png` + visual assert in nonblack/graphics check
 - [ ] **R3 Thought bubbles** — NPC/companion bubbles in DOM with non-empty phrase text. Evidence: test + `docs/shots/R3-*.png`
 - [ ] **R4 Presence triangles** — on-screen presence markers for Adam + nearby ally/NPC. Evidence: test + `docs/shots/R4-*.png`
