@@ -8,3 +8,14 @@ node_modules
 server/data
 test.html
 .vite
+
+# Privacy: never commit photo likeness / face crops
+*-ref.*
+*face*.png
+*face*.jpg
+*face*.jpeg
+client/public/assets/characters/*-ref.*
+client/public/assets/characters/hero-face.*
+client/public/assets/characters/adam-face.*
+client/public/assets/characters/player-ref.*
+client/public/assets/characters/adam-ref.*

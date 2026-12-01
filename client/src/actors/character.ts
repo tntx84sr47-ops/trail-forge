@@ -7,6 +7,7 @@ export interface HeroTextures {
   face: THREE.Texture;
   shirt: THREE.Texture;
   jeans: THREE.Texture;
+  cast?: THREE.Texture;
 }
 
 export interface AdamTextures {
@@ -37,8 +38,8 @@ function prep(tex: THREE.Texture) {
   return tex;
 }
 
-/** Player likeness: photo face card + shirt/jeans textures from user reference. */
-export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
+/** Jacqueline: stylized painted portrait + dark-grey/pink tee, jeans, left-leg cast. */
+export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   const root = new THREE.Group();
   root.name = 'char-hero';
 
@@ -46,6 +47,7 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
     prep(textures.face);
     prep(textures.shirt);
     prep(textures.jeans);
+    if (textures.cast) prep(textures.cast);
     textures.shirt.wrapS = textures.shirt.wrapT = THREE.RepeatWrapping;
     textures.shirt.repeat.set(2.2, 2.8);
     textures.jeans.wrapS = textures.jeans.wrapT = THREE.RepeatWrapping;
@@ -54,13 +56,17 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
 
   const mats = {
     skin: M('#e8c4a8'),
-    hair: M('#1a120e'),
+    hair: M('#ebd29a'), // light blonde
     shirt: textures
       ? new THREE.MeshStandardMaterial({ map: textures.shirt, roughness: 0.75, metalness: 0.02 })
-      : M('#9eb6d4'),
+      : M('#3a3d42'),
     jeans: textures
       ? new THREE.MeshStandardMaterial({ map: textures.jeans, roughness: 0.85, metalness: 0.02 })
       : M('#7aa0c8'),
+    cast: textures?.cast
+      ? new THREE.MeshStandardMaterial({ map: textures.cast, roughness: 0.92, metalness: 0.0 })
+      : M('#e6e8ec'),
+    castWrap: M('#2860b4'),
     belt: M('#141414'),
     buckle: M('#c8ccd0', { metalness: 0.75, roughness: 0.32 }),
     shoe: M('#111111'),
@@ -138,11 +144,12 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
     hips.add(eyeL, eyeR, browL, browR);
   }
 
+  // Center-parted light hair + ponytail
   const hairSide = new THREE.Mesh(new THREE.SphereGeometry(0.178, 48, 38), mats.hair);
   hairSide.position.set(0, 1.68, -0.01);
   hairSide.scale.set(1.06, 0.72, 1.05);
   const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 42, 31), mats.hair);
-  hairTop.position.set(0.05, 1.82, 0.02);
+  hairTop.position.set(0, 1.82, 0.02);
   hairTop.scale.set(1.15, 0.85, 0.95);
   const hairFringe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 35, 28), mats.hair);
   hairFringe.position.set(0.02, 1.78, 0.1);
@@ -150,6 +157,12 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
   const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.11, 35, 28), mats.hair);
   hairBack.position.set(0, 1.72, -0.1);
   hairBack.scale.set(1.15, 0.7, 0.75);
+  const ponytail = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.28, 14, 24), mats.hair);
+  ponytail.position.set(0.02, 1.55, -0.18);
+  ponytail.rotation.x = 0.55;
+  const ponyTie = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 12, 24), M('#d4789c'));
+  ponyTie.position.set(0.02, 1.72, -0.14);
+  ponyTie.rotation.x = Math.PI / 2;
 
   const belt = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.028, 24, 62), mats.belt);
   belt.rotation.x = Math.PI / 2;
@@ -169,28 +182,43 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
   const kneeR = kneeL.clone();
   kneeL.position.set(-0.105, 0.42, 0.02);
   kneeR.position.set(0.105, 0.42, 0.02);
-  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.28, 21, 38), mats.jeans);
-  const legR = legL.clone();
+  // Left leg in plaster cast + blue wrap; right jeans
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 21, 38), mats.cast);
+  const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.28, 21, 38), mats.jeans);
   legL.position.set(-0.105, 0.22, 0);
   legR.position.set(0.105, 0.22, 0);
+  const wrapBand = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 12, 28), mats.castWrap);
+  wrapBand.rotation.x = Math.PI / 2;
+  wrapBand.position.set(-0.105, 0.32, 0);
+  const wrapBand2 = wrapBand.clone();
+  wrapBand2.position.set(-0.105, 0.18, 0);
   thighL.castShadow = true;
   thighR.castShadow = true;
   legL.castShadow = true;
   legR.castShadow = true;
 
-  const makeShoe = (x: number) => {
+  const makeShoe = (x: number, casted = false) => {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.12, 17, 31), mats.shoe);
-    body.rotation.x = Math.PI / 2;
-    body.position.set(0, 0.07, 0.06);
-    const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.14, 17, 31), mats.sole);
-    sole.rotation.x = Math.PI / 2;
-    sole.position.set(0, 0.02, 0.05);
-    const lace = new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.08, 10, 21), mats.lace);
-    lace.rotation.x = Math.PI / 2;
-    lace.position.set(0, 0.12, 0.08);
+    if (casted) {
+      const boot = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.16, 17, 31), mats.cast);
+      boot.rotation.x = Math.PI / 2;
+      boot.position.set(0, 0.08, 0.05);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 18), mats.castWrap);
+      tip.position.set(0, 0.06, 0.14);
+      g.add(boot, tip);
+    } else {
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.12, 17, 31), mats.shoe);
+      body.rotation.x = Math.PI / 2;
+      body.position.set(0, 0.07, 0.06);
+      const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.14, 17, 31), mats.sole);
+      sole.rotation.x = Math.PI / 2;
+      sole.position.set(0, 0.02, 0.05);
+      const lace = new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.08, 10, 21), mats.lace);
+      lace.rotation.x = Math.PI / 2;
+      lace.position.set(0, 0.12, 0.08);
+      g.add(body, sole, lace);
+    }
     g.position.set(x, 0, 0);
-    g.add(body, sole, lace);
     return g;
   };
 
@@ -237,6 +265,8 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
     hairTop,
     hairFringe,
     hairBack,
+    ponytail,
+    ponyTie,
     belt,
     buckle,
     pelvis,
@@ -246,8 +276,10 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
     kneeR,
     legL,
     legR,
-    makeShoe(-0.105),
-    makeShoe(0.105),
+    wrapBand,
+    wrapBand2,
+    makeShoe(-0.105, true),
+    makeShoe(0.105, false),
     upperArmL,
     upperArmR,
     armL,
@@ -319,7 +351,7 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
       handR.position.set(0.34, 0.86 + armR.rotation.x * -0.2, 0.02);
 
       if (anim === 'idle') {
-        // photo pose: arms crossed, hand near chin
+        // relaxed idle: arms crossed, hand near chin
         armL.rotation.x = -0.95;
         armL.rotation.z = 0.45;
         armR.rotation.x = -1.15;
@@ -377,7 +409,7 @@ export function createHeroFromPhoto(textures?: HeroTextures): CharacterRig {
   };
 }
 
-/** Toddler companion Adam — photo likeness (ginger hair, flag tee, mint pants). */
+/** Toddler companion Adam — stylized painted portrait (ginger hair, striped tee). */
 export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   const root = new THREE.Group();
   root.name = 'char-adam';
@@ -598,7 +630,10 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   };
 }
 
+/** @deprecated use createHeroStylized */
+export const createHeroFromPhoto = createHeroStylized;
+
 export function createCharacter(id: HeroId | CompanionId, textures?: HeroTextures, adamTextures?: AdamTextures): CharacterRig {
   if (id === 'adam') return createAdamCompanion(adamTextures);
-  return createHeroFromPhoto(textures);
+  return createHeroStylized(textures);
 }

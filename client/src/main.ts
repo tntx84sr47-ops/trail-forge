@@ -5,7 +5,7 @@ import { createTerrain, createWater, createGrass, createTrees, createReeds, crea
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
 import {
-  createHeroFromPhoto,
+  createHeroStylized,
   createAdamCompanion,
   createCharacter,
   type CharacterRig,
@@ -146,7 +146,7 @@ scene.add(fauna.group, builds.group, resources.group);
 const camRig = new CameraRig();
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
-let character: CharacterRig = createHeroFromPhoto();
+let character: CharacterRig = createHeroStylized();
 character.setSlots?.(game.state.player.slots);
 scene.add(character.root);
 let adam: CharacterRig = createAdamCompanion();
@@ -154,22 +154,23 @@ scene.add(adam.root);
 
 const texLoader = new THREE.TextureLoader();
 Promise.all([
-  texLoader.loadAsync('./assets/characters/hero-face.png'),
-  texLoader.loadAsync('./assets/characters/hero-shirt.jpg'),
-  texLoader.loadAsync('./assets/characters/hero-jeans.jpg'),
+  texLoader.loadAsync('./assets/characters/jacqueline-portrait.png'),
+  texLoader.loadAsync('./assets/characters/jacqueline-shirt.jpg'),
+  texLoader.loadAsync('./assets/characters/jacqueline-jeans.jpg'),
+  texLoader.loadAsync('./assets/characters/jacqueline-cast.jpg'),
 ])
-  .then(([face, shirt, jeans]) => {
-    heroTextures = { face, shirt, jeans };
+  .then(([face, shirt, jeans, cast]) => {
+    heroTextures = { face, shirt, jeans, cast };
     scene.remove(character.root);
-    character = createHeroFromPhoto(heroTextures);
+    character = createHeroStylized(heroTextures);
     scene.add(character.root);
   })
   .catch((err) => console.warn('hero textures', err));
 
 Promise.all([
-  texLoader.loadAsync('./assets/characters/adam-face.png'),
-  texLoader.loadAsync('./assets/characters/adam-shirt.jpg'),
-  texLoader.loadAsync('./assets/characters/adam-pants.jpg'),
+  texLoader.loadAsync('./assets/characters/adam-portrait.png'),
+  texLoader.loadAsync('./assets/characters/companion-tee.jpg'),
+  texLoader.loadAsync('./assets/characters/companion-trousers.jpg'),
 ])
   .then(([face, shirt, pants]) => {
     adamTextures = { face, shirt, pants };
@@ -203,7 +204,7 @@ function rebuildHero() {
   scene.remove(character.root);
   character =
     game.state.player.id === 'hero'
-      ? createHeroFromPhoto(heroTextures)
+      ? createHeroStylized(heroTextures)
       : createCharacter('jacqueline', heroTextures);
   character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
