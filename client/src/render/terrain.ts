@@ -422,6 +422,7 @@ export function createReeds(game: Game, count: number): THREE.Group {
 
 export function createCampProps(game: Game): THREE.Group {
   const g = new THREE.Group();
+  g.name = 'camp-props';
   const y = game.heightAt(game.state.camp.x, game.state.camp.z);
   const cx = game.state.camp.x;
   const cz = game.state.camp.z;
@@ -430,8 +431,10 @@ export function createCampProps(game: Game): THREE.Group {
 
   // Classic A-frame ridge tent (not a 4-sided pyramid)
   const tent = new THREE.Group();
+  tent.name = 'camp-tent';
   const makeWall = (xSign: number) => {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.05, 6, 4), canvas);
+    wall.name = xSign < 0 ? 'tent-wall-l' : 'tent-wall-r';
     wall.position.set(xSign * 0.95, 1.0, 0);
     wall.rotation.z = xSign * -0.72;
     wall.castShadow = true;

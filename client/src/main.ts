@@ -13,8 +13,6 @@ import {
   type HeroTextures,
   type AdamTextures,
 } from './actors/character';
-import { createHeroFromGlb } from './actors/glb-hero';
-import { createAdamFromGlb } from './actors/glb-adam';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
@@ -214,16 +212,18 @@ function refreshTfApi() {
   },
   goCamp() {
     const c = game.state.camp;
-    // Stay inside the clear camp pad (harvest trees start ~5.5m out)
-    game.state.player.position.x = c.x - 0.4;
-    game.state.player.position.z = c.z + 1.2;
-    game.state.player.position.y = game.heightAt(c.x, c.z) + 1;
-    game.state.player.yaw = 0.35;
+    // Stand just outside the A-frame tent (tent is ~2m deep on pad) so canvas walls
+    // don't fill the third-person camera and look like "exploded" brown shards.
+    game.state.player.position.x = c.x + 3.4;
+    game.state.player.position.z = c.z + 3.2;
+    game.state.player.position.y = game.heightAt(game.state.player.position.x, game.state.player.position.z) + 1;
+    game.state.player.yaw = Math.atan2(c.x - game.state.player.position.x, c.z - game.state.player.position.z);
+    game.state.player.pitch = -0.12;
     game.state.companion.carried = false;
-    game.state.companion.x = c.x + 1.1;
-    game.state.companion.z = c.z + 2.0;
-    game.state.companion.y = game.heightAt(c.x + 1.1, c.z + 2.0);
-    game.state.companion.yaw = -0.4;
+    game.state.companion.x = c.x + 4.2;
+    game.state.companion.z = c.z + 2.4;
+    game.state.companion.y = game.heightAt(game.state.companion.x, game.state.companion.z);
+    game.state.companion.yaw = game.state.player.yaw;
     return true;
   },
   /** Stand clear of trunks, look into the harvest ring + forest. */
@@ -285,6 +285,8 @@ let adam: CharacterRig = createAdamCompanion();
 scene.add(adam.root);
 
 const texLoader = new THREE.TextureLoader();
+let heroEpoch = 0;
+// Stylized procedural rigs (Quaternius GLB skins fragment with armature×100 — keep loaders in actors/ for later).
 Promise.all([
   texLoader.loadAsync('./assets/characters/jacqueline-portrait.png'),
   texLoader.loadAsync('./assets/characters/jacqueline-shirt.jpg'),
@@ -293,29 +295,13 @@ Promise.all([
 ])
   .then(([face, shirt, jeans, cast]) => {
     heroTextures = { face, shirt, jeans, cast };
-  })
-  .catch((err) => console.warn('hero textures', err));
-
-let heroEpoch = 0;
-// Prefer Quaternius Adventurer GLB (CC0) only while playing as hero
-createHeroFromGlb()
-  .then((rig) => {
     if (game.state.player.id !== 'hero') return;
-    const ep = ++heroEpoch;
     scene.remove(character.root);
-    character = rig;
+    character = createHeroStylized(heroTextures);
     character.setSlots?.(game.state.player.slots);
     scene.add(character.root);
-    if (ep !== heroEpoch) scene.remove(rig.root);
   })
-  .catch((err) => {
-    console.warn('glb hero', err);
-    if (heroTextures && game.state.player.id === 'hero') {
-      scene.remove(character.root);
-      character = createHeroStylized(heroTextures);
-      scene.add(character.root);
-    }
-  });
+  .catch((err) => console.warn('hero textures', err));
 
 Promise.all([
   texLoader.loadAsync('./assets/characters/adam-portrait.png'),
@@ -324,23 +310,11 @@ Promise.all([
 ])
   .then(([face, shirt, pants]) => {
     adamTextures = { face, shirt, pants };
-  })
-  .catch((err) => console.warn('adam textures', err));
-
-createAdamFromGlb()
-  .then((rig) => {
     scene.remove(adam.root);
-    adam = rig;
+    adam = createAdamCompanion(adamTextures);
     scene.add(adam.root);
   })
-  .catch((err) => {
-    console.warn('glb adam', err);
-    if (adamTextures) {
-      scene.remove(adam.root);
-      adam = createAdamCompanion(adamTextures);
-      scene.add(adam.root);
-    }
-  });
+  .catch((err) => console.warn('adam textures', err));
 
 // Collide camera with trunks / terrain / buildings — crowns stay translucent & non-blocking
 let colliders: THREE.Object3D[] = [terrain, treeColliderRoot(), builds.group, camp];
@@ -368,17 +342,6 @@ function rebuildHero() {
   scene.remove(character.root);
   if (game.state.player.id === 'hero') {
     character = createHeroStylized(heroTextures);
-    // Upgrade to GLB when available
-    const ep = heroEpoch;
-    createHeroFromGlb()
-      .then((rig) => {
-        if (ep !== heroEpoch || game.state.player.id !== 'hero') return;
-        scene.remove(character.root);
-        character = rig;
-        character.setSlots?.(game.state.player.slots);
-        scene.add(character.root);
-      })
-      .catch(() => undefined);
   } else {
     character = createCharacter('jacqueline', heroTextures);
   }
@@ -536,6 +499,11 @@ function frame(now: number) {
 
   // Player.position.y is eye/hip height (ground + 1). Plant feet on terrain.
   const foot = p.crouching ? 0.7 : 1.0;
+  // Guard against NaN scales (broken GLB bounds) which black-screen the whole renderer
+  const hs = character.root.scale;
+  if (![hs.x, hs.y, hs.z].every((v) => Number.isFinite(v) && v > 0)) {
+    character.root.scale.set(1, 1, 1);
+  }
   character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
   character.root.rotation.y = p.yaw + (character.facingOffset ?? 0);
   character.setAnim(p.anim);
@@ -548,11 +516,16 @@ function frame(now: number) {
   }
   character.update(dt, camRig.camera);
   character.setVisibleBody(game.state.cameraMode !== 'first');
+  character.root.updateMatrixWorld(true);
 
   // Adam: follow or ride on shoulders
   const c = game.state.companion;
   adam.setCarried?.(c.carried);
   adam.setAnim(c.anim);
+  const as = adam.root.scale;
+  if (![as.x, as.y, as.z].every((v) => Number.isFinite(v) && v > 0)) {
+    adam.root.scale.set(1, 1, 1);
+  }
   if (c.carried) {
     adam.root.position.set(p.position.x, p.position.y + 0.35, p.position.z);
     adam.root.rotation.y = p.yaw + (adam.facingOffset ?? 0);
@@ -563,6 +536,7 @@ function frame(now: number) {
   }
   adam.update(dt, camRig.camera);
   adam.setVisibleBody(true);
+  adam.root.updateMatrixWorld(true);
 
   fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
   resources.sync(game.state.resources, dt, p.position, game.state.nearResourceId);
@@ -591,7 +565,15 @@ function frame(now: number) {
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 55, 0.1);
   camRig.camera.updateProjectionMatrix();
 
-  const useComposer = !!(composer && game.state.quality === 'high' && !isSoftware && ssaoPass?.enabled);
+  // SSAO/bloom can paint a black frame on many mobile GPUs — only use on desktop high
+  const useComposer = !!(
+    composer &&
+    game.state.quality === 'high' &&
+    !isSoftware &&
+    !game.state.batterySaver &&
+    ssaoPass?.enabled &&
+    !/mobile|android|iphone|ipad/i.test(navigator.userAgent)
+  );
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
   void ambience.sync(game.state.weather, game.state.timeOfDay);

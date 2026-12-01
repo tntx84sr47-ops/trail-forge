@@ -489,7 +489,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     localeReady: true,
     player: {
       id: 'hero',
-      position: { x: camp.x, y: camp.y + 1, z: camp.z + 4 },
+      // Outside A-frame tent footprint so third-person cam isn't filled by canvas walls
+      position: { x: camp.x + 3.2, y: camp.y + 1, z: camp.z + 3.6 },
       velocity: { x: 0, y: 0, z: 0 },
       yaw: Math.atan2(lake.x, lake.z - 4),
       pitch: 0.12,
