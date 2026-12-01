@@ -117,9 +117,9 @@
   "toast.ward_on": "Ward raised",
   "journal.start": "Claim a camp, gather, and never raise a blade to kill.",
   "help.body": "Capture with darts, nets, lasso. Build a cabin. Ride the horse. Family mode softens colors and hides danger cues.",
-  "tutorial.1": "Left stick moves · push out to sprint.",
-  "tutorial.2": "Swipe right side to look.",
-  "tutorial.3": "Action gathers / uses tools.",
+  "tutorial.1": "↙ Move with stick",
+  "tutorial.2": "↗ Swipe to look",
+  "tutorial.3": "↘ Action — chop / gather",
   "toast.family_safe": "Family mode: capture tools only — no lethal strikes.",
   "toast.farm_plant": "Seeded a farm plot",
   "toast.farm_ready": "Crop ready to harvest",
@@ -175,5 +175,7 @@
   "toast.quiet": "Quiet hours — volume lowered",
   "menu.sound": "Sound",
   "menu.nick": "Nickname",
-  "menu.profile": "Profile"
+  "menu.profile": "Profile",
+  "tutorial.4": "↑ Bag — inventory",
+  "inventory.hint": "Tap an item, then hotbar 1–6 to equip. Tap two items to swap."
 }
