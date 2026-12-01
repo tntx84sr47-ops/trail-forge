@@ -106,7 +106,7 @@ body.hot #heat{opacity:.55}
         "   'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}',\n"
         "   'float fbm(vec2 p){float a=.5,s=0.;for(int k=0;k<6;k++){s+=vn(p)*a;p=p*2.07+vec2(1.7,9.2);a*=.5;}return s;}',\n"
         "   'void main(){vec3 d=normalize(vD);float h=clamp(d.y,0.,1.);vec3 c=mix(hor,top,pow(h,.62));',\n"
-        "   ' c=mix(c,mix(hor,sunCol,.35),pow(1.-h,3.2)*.28*sunI;',\n"
+        "   ' c=mix(c,mix(hor,sunCol,.35),pow(1.-h,3.2)*.28*sunI);',\n"
         "   'vec3 sd=normalize(sunDir);float s=max(dot(d,sd),0.);',\n"
         "   'if(d.y>0.){vec2 p=d.xz/(d.y+.07)*1.05+vec2(uTime*.008,-uTime*.0035);float n=fbm(p),n2=fbm(p*2.15+vec2(5.1,-3.4)),n3=fbm(p*4.2+17.);',\n"
         "   ' float cov=smoothstep(1.-uCloud,1.-uCloud+.38,n*.62+n2*.28+n3*.18);float edge=smoothstep(.0,.22,d.y);',\n"
