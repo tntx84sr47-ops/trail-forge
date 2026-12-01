@@ -1,0 +1,992 @@
+import type { Rng } from '../rng.ts';
+import type { GameEvent, GameState, NpcState, ResourceNode } from '../types.ts';
+import {
+  BUILDING_META,
+  BUILD_STAGES,
+  TIER_ORDER,
+  TIER_REQ,
+  costForStage,
+  gatherYield,
+  nextStage,
+  priceFor,
+} from './catalog.ts';
+import type {
+  BuildStage,
+  CaravanState,
+  RaidState,
+  StockKey,
+  VillageBuilding,
+  VillageBuildingType,
+  VillageProfession,
+  VillageState,
+  VillageStock,
+  VillageTier,
+} from './types.ts';
+import { STOCK_KEYS, emptyStock, stockSum } from './types.ts';
+
+export interface VillageTickCtx {
+  heightAt: (x: number, z: number) => number;
+  rng: Rng;
+  familyMode: boolean;
+  hardcore: boolean;
+  playerPos: { x: number; z: number };
+  simTime: number;
+  toast: (key: string, args?: Record<string, string | number>) => void;
+}
+
+const VISIBLE_NPC_CAP = 40;
+const NEAR_M = 150;
+const COUNCIL_EVERY = 8;
+const AGG_EVERY = 60;
+const DAY_SEC = 120; // game day length for foodDays math
+
+function pushEvent(v: VillageState, t: number, kind: string, textRu: string, textEn: string) {
+  v.events.push({ t, kind, textRu, textEn });
+  if (v.events.length > 30) v.events.splice(0, v.events.length - 30);
+}
+
+function addStock(v: VillageState, key: StockKey, amount: number): number {
+  if (amount <= 0) return 0;
+  const used = stockSum(v.stock);
+  const free = Math.max(0, v.stockCap - used);
+  const add = Math.min(amount, free);
+  if (add <= 0) return 0;
+  v.stock[key] += add;
+  return add;
+}
+
+function takeStock(v: VillageState, need: Partial<VillageStock>): boolean {
+  for (const k of STOCK_KEYS) {
+    if ((need[k] ?? 0) > v.stock[k]) return false;
+  }
+  for (const k of STOCK_KEYS) {
+    const n = need[k] ?? 0;
+    if (n) v.stock[k] -= n;
+  }
+  return true;
+}
+
+function recomputeCaps(v: VillageState) {
+  let housing = 2;
+  let stockCap = 40;
+  let guards = 0;
+  let moraleBonus = 0;
+  let foodProd = 0;
+  for (const b of v.buildings) {
+    if (b.stage !== 'done') continue;
+    const m = BUILDING_META[b.type];
+    housing += m.housing * b.level;
+    stockCap += m.stockCap * b.level;
+    guards += m.guards * b.level;
+    moraleBonus += m.morale;
+    foodProd += m.foodPerDay * b.level;
+  }
+  v.housingCap = housing;
+  v.stockCap = stockCap;
+  v.guards = guards;
+  const pop = v.population.length;
+  const consume = Math.max(1, pop * 0.35);
+  v.foodDays = (v.stock.food + foodProd * 2) / consume;
+  v.morale = Math.max(0, Math.min(100, 40 + moraleBonus + Math.min(20, v.foodDays * 2) - v.threat * 0.25));
+}
+
+function countHouses(v: VillageState) {
+  return v.buildings.filter((b) => b.type === 'house' && b.stage === 'done').length;
+}
+
+export function evaluateTier(v: VillageState): VillageTier {
+  let best: VillageTier = 'camp';
+  for (const tier of TIER_ORDER) {
+    const req = TIER_REQ[tier];
+    if (v.population.length < req.pop) break;
+    if (countHouses(v) < req.houses) break;
+    if (v.stockCap < req.stockCap) break;
+    if (req.need && !req.need.every((t) => v.buildings.some((b) => b.type === t && b.stage === 'done'))) break;
+    best = tier;
+  }
+  return best;
+}
+
+function findSite(
+  v: VillageState,
+  type: VillageBuildingType,
+  heightAt: (x: number, z: number) => number,
+  rng: Rng,
+): { x: number; z: number; rot: number } | null {
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const ang = rng.next() * Math.PI * 2;
+    const r = 5 + rng.next() * Math.max(6, v.radius * 0.55);
+    const x = v.center.x + Math.cos(ang) * r;
+    const z = v.center.z + Math.sin(ang) * r;
+    const y = heightAt(x, z);
+    if (y < 0.6) continue; // water-ish
+    let overlap = false;
+    for (const b of v.buildings) {
+      if (Math.hypot(b.x - x, b.z - z) < 3.2) {
+        overlap = true;
+        break;
+      }
+    }
+    if (overlap) continue;
+    return { x, z, rot: Math.floor(rng.next() * 4) * (Math.PI / 2) };
+  }
+  return null;
+}
+
+function desiredBuild(v: VillageState): VillageBuildingType | null {
+  if (v.foodDays < 3) return 'field';
+  if (v.population.length >= v.housingCap) return 'house';
+  if (stockSum(v.stock) > v.stockCap * 0.85) return 'warehouse';
+  if (v.threat > 45 && !v.buildings.some((b) => b.type === 'palisade' && b.stage === 'done')) return 'palisade';
+  if (v.threat > 60 && !v.buildings.some((b) => b.type === 'tower' && b.stage === 'done')) return 'tower';
+  if (v.tier === 'camp' || v.tier === 'hamlet') {
+    if (!v.buildings.some((b) => b.type === 'warehouse' && b.stage === 'done')) return 'warehouse';
+    if (!v.buildings.some((b) => b.type === 'hall' && (b.stage === 'done' || b.stage !== 'done'))) return 'hall';
+  }
+  if (!v.buildings.some((b) => b.type === 'market')) return 'market';
+  if (!v.buildings.some((b) => b.type === 'workshop')) return 'workshop';
+  return 'house';
+}
+
+function startProject(v: VillageState, type: VillageBuildingType, ctx: VillageTickCtx, idSeq: { n: number }) {
+  const site = findSite(v, type, ctx.heightAt, ctx.rng);
+  if (!site) return;
+  const id = `vb${idSeq.n++}`;
+  const b: VillageBuilding = {
+    id,
+    type,
+    level: 1,
+    x: site.x,
+    z: site.z,
+    rot: site.rot,
+    hp: 25,
+    maxHp: 100,
+    stage: 'plan',
+    progress: 0,
+  };
+  v.buildings.push(b);
+  const need = { ...costForStage('plan'), ...costForStage('foundation'), ...costForStage('frame') };
+  v.project = { type, buildingId: id, need, delivered: emptyStock() };
+  pushEvent(v, ctx.simTime, 'project', `${v.name.ru} планирует ${type}`, `${v.name.en} plans ${type}`);
+}
+
+function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, dt: number) {
+  if (!v.project) return;
+  const b = v.buildings.find((x) => x.id === v.project!.buildingId);
+  if (!b || b.stage === 'done') {
+    v.project = null;
+    return;
+  }
+  const dist = Math.hypot(builder.x - b.x, builder.z - b.z);
+  if (dist > 2.2) {
+    builder.tx = b.x;
+    builder.tz = b.z;
+    builder.taskKind = 'build';
+    builder.anim = 'walk';
+    return;
+  }
+  const stageCost = costForStage(b.stage);
+  // Ensure delivered covers this stage (consume from stock into delivered if needed)
+  for (const k of STOCK_KEYS) {
+    const need = stageCost[k] ?? 0;
+    const have = v.project.delivered[k] ?? 0;
+    if (have < need) {
+      const miss = need - have;
+      const take = Math.min(miss, v.stock[k]);
+      if (take > 0) {
+        v.stock[k] -= take;
+        v.project.delivered[k] = have + take;
+      }
+    }
+  }
+  let ready = true;
+  for (const k of STOCK_KEYS) {
+    if ((v.project.delivered[k] ?? 0) < (stageCost[k] ?? 0)) ready = false;
+  }
+  if (!ready) {
+    builder.anim = 'idle';
+    builder.taskKind = 'idle';
+    return;
+  }
+  builder.anim = 'build';
+  builder.taskKind = 'build';
+  b.progress = Math.min(1, b.progress + dt * 0.22);
+  if (b.progress >= 1) {
+    // spend stage materials from delivered
+    for (const k of STOCK_KEYS) {
+      const c = stageCost[k] ?? 0;
+      v.project.delivered[k] = Math.max(0, (v.project.delivered[k] ?? 0) - c);
+    }
+    const ns = nextStage(b.stage);
+    if (!ns || ns === 'done') {
+      b.stage = 'done';
+      b.progress = 1;
+      b.hp = b.maxHp;
+      pushEvent(v, ctx.simTime, 'built', `${v.name.ru} достроила ${b.type}`, `${v.name.en} finished ${b.type}`);
+      ctx.toast('toast.village_built', { name: v.name.ru, type: b.type });
+      v.project = null;
+      recomputeCaps(v);
+      const tier = evaluateTier(v);
+      if (tier !== v.tier) {
+        v.tier = tier;
+        pushEvent(v, ctx.simTime, 'tier', `${v.name.ru} → ${tier}`, `${v.name.en} → ${tier}`);
+        ctx.toast('toast.village_tier', { name: v.name.ru, tier });
+      }
+    } else {
+      b.stage = ns;
+      b.progress = 0;
+      b.hp = Math.min(b.maxHp, b.hp + 15);
+    }
+  }
+}
+
+function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }) {
+  recomputeCaps(v);
+  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0);
+  if (!members.length) return;
+
+  // Start project if none
+  if (!v.project) {
+    const want = desiredBuild(v);
+    if (want) startProject(v, want, ctx, idSeq);
+  }
+
+  for (const n of members) {
+    if (n.profession === 'child') {
+      n.taskKind = 'child_play';
+      n.tx = v.center.x + (ctx.rng.next() - 0.5) * 8;
+      n.tz = v.center.z + (ctx.rng.next() - 0.5) * 8;
+      continue;
+    }
+    if (n.profession === 'elder') {
+      n.taskKind = 'care';
+      const child = members.find((c) => c.profession === 'child');
+      if (child) {
+        n.tx = child.x;
+        n.tz = child.z;
+      }
+      continue;
+    }
+    if (n.cargo) {
+      n.taskKind = 'carry_stock';
+      n.tx = v.center.x;
+      n.tz = v.center.z;
+      continue;
+    }
+    if (n.profession === 'builder' && v.project) {
+      const b = v.buildings.find((x) => x.id === v.project!.buildingId);
+      if (b) {
+        n.taskKind = 'build';
+        n.tx = b.x;
+        n.tz = b.z;
+        continue;
+      }
+    }
+    if (n.profession === 'guard' || v.threat > 55) {
+      if (n.profession === 'guard' || ctx.rng.next() < 0.25) {
+        n.taskKind = 'guard';
+        n.tx = v.center.x + (ctx.rng.next() - 0.5) * v.radius;
+        n.tz = v.center.z + (ctx.rng.next() - 0.5) * v.radius;
+        continue;
+      }
+    }
+    if (v.foodDays < 3.5 && (n.profession === 'farmer' || n.profession === 'hunter' || n.profession === 'fisher')) {
+      const field = v.buildings.find((b) => b.type === 'field' && b.stage === 'done');
+      if (field && n.profession === 'farmer') {
+        n.taskKind = 'farm';
+        n.tx = field.x;
+        n.tz = field.z;
+        continue;
+      }
+      n.taskKind = 'goto_resource';
+      n.tx = v.center.x + (ctx.rng.next() - 0.5) * 40;
+      n.tz = v.center.z + (ctx.rng.next() - 0.5) * 40;
+      continue;
+    }
+    // Gatherers pick nearest matching resource
+    const kindPref =
+      n.profession === 'lumberjack'
+        ? 'tree'
+        : n.profession === 'mason'
+          ? 'stone'
+          : n.profession === 'forager'
+            ? 'fiber'
+            : null;
+    if (kindPref || n.profession === 'porter' || n.profession === 'builder') {
+      const want = kindPref ?? (ctx.rng.next() < 0.5 ? 'tree' : 'stone');
+      const node = resources
+        .filter((r) => r.hp > 0 && r.kind === want && Math.hypot(r.x - v.center.x, r.z - v.center.z) < 90)
+        .sort((a, b) => Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z))[0];
+      if (node) {
+        n.taskKind = 'goto_resource';
+        n.taskTargetId = node.id;
+        n.tx = node.x;
+        n.tz = node.z;
+        continue;
+      }
+    }
+    if (n.profession === 'trader') {
+      n.taskKind = 'trade';
+      const market = v.buildings.find((b) => b.type === 'market');
+      n.tx = market ? market.x : v.center.x;
+      n.tz = market ? market.z : v.center.z;
+      continue;
+    }
+    n.taskKind = 'idle';
+    n.tx = v.center.x + (ctx.rng.next() - 0.5) * 10;
+    n.tz = v.center.z + (ctx.rng.next() - 0.5) * 10;
+  }
+}
+
+function tickNpcNear(
+  n: NpcState,
+  v: VillageState | undefined,
+  state: GameState,
+  ctx: VillageTickCtx,
+  dt: number,
+) {
+  if (n.knockedOutT > 0) {
+    n.knockedOutT = Math.max(0, n.knockedOutT - dt);
+    n.anim = 'idle';
+    return;
+  }
+  if (n.hiredT > 0) return; // handled by host game for player helpers
+
+  const dx = n.tx - n.x;
+  const dz = n.tz - n.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist > 0.6) {
+    const spd = n.profession === 'child' ? 1.3 : n.profession === 'elder' ? 0.85 : n.cargo ? 1.05 : 1.35;
+    n.yaw = Math.atan2(dx, dz);
+    n.x += Math.sin(n.yaw) * spd * dt;
+    n.z += Math.cos(n.yaw) * spd * dt;
+    n.anim = 'walk';
+    n.y = ctx.heightAt(n.x, n.z);
+    return;
+  }
+
+  if (!v) {
+    n.anim = 'idle';
+    return;
+  }
+
+  if (n.taskKind === 'goto_resource' || n.taskKind === 'harvest') {
+    const node = state.resources.find((r) => r.id === n.taskTargetId && r.hp > 0);
+    if (!node) {
+      n.taskKind = 'idle';
+      n.taskTargetId = null;
+      return;
+    }
+    n.anim = 'work';
+    n.taskKind = 'harvest';
+    node.hp = Math.max(0, node.hp - dt * 2.2);
+    if (node.hp <= 0) {
+      node.respawn = 28 + ctx.rng.next() * 36;
+      const gy =
+        node.kind === 'tree'
+          ? gatherYield('tree')
+          : node.kind === 'stone'
+            ? gatherYield('stone')
+            : gatherYield('fiber');
+      n.cargo = { resource: gy.key, amount: gy.amount };
+      n.taskKind = 'carry_stock';
+      n.taskTargetId = null;
+      n.tx = v.center.x;
+      n.tz = v.center.z;
+    }
+    return;
+  }
+
+  if (n.taskKind === 'carry_stock' && n.cargo) {
+    const added = addStock(v, n.cargo.resource, n.cargo.amount);
+    if (v.project && added > 0) {
+      const k = n.cargo.resource;
+      v.project.delivered[k] = (v.project.delivered[k] ?? 0) + Math.min(added, n.cargo.amount);
+    }
+    n.cargo = null;
+    n.taskKind = 'idle';
+    n.anim = 'idle';
+    return;
+  }
+
+  if (n.taskKind === 'farm') {
+    n.anim = 'work';
+    if (ctx.rng.next() < dt * 0.4) {
+      const gy = gatherYield('farm');
+      addStock(v, gy.key, gy.amount);
+    }
+    return;
+  }
+
+  if (n.taskKind === 'build') {
+    advanceBuild(v, n, ctx, dt);
+    return;
+  }
+
+  if (n.taskKind === 'guard' || n.taskKind === 'trade' || n.taskKind === 'care' || n.taskKind === 'child_play') {
+    n.anim = n.taskKind === 'guard' ? 'idle' : 'idle';
+    return;
+  }
+
+  n.anim = 'idle';
+}
+
+function foodTick(v: VillageState, dt: number) {
+  const pop = Math.max(1, v.population.length);
+  const consume = (pop * 0.35 * dt) / DAY_SEC;
+  const fields = v.buildings.filter((b) => b.type === 'field' && b.stage === 'done').length;
+  const produce = (fields * 2.2 * dt) / DAY_SEC;
+  v.stock.food = Math.max(0, v.stock.food + produce - consume);
+  recomputeCaps(v);
+}
+
+function growthTick(v: VillageState, npcs: NpcState[], ctx: VillageTickCtx, idSeq: { n: number }, dt: number) {
+  // Birth / migration
+  if (
+    v.foodDays >= 4 &&
+    v.population.length < v.housingCap &&
+    v.morale >= 50 &&
+    ctx.rng.next() < dt * 0.015
+  ) {
+    const id = `n${idSeq.n++}`;
+    const isChild = ctx.rng.next() < 0.55;
+    const prof: VillageProfession = isChild
+      ? 'child'
+      : (['farmer', 'lumberjack', 'porter', 'builder'] as VillageProfession[])[Math.floor(ctx.rng.next() * 4)]!;
+    const ang = ctx.rng.next() * Math.PI * 2;
+    const x = v.center.x + Math.cos(ang) * 4;
+    const z = v.center.z + Math.sin(ang) * 4;
+    npcs.push({
+      id,
+      role: isChild ? 'child' : 'migrant',
+      mood: 'idle',
+      gender: ctx.rng.next() < 0.5 ? 'f' : 'm',
+      palette: Math.floor(ctx.rng.next() * 4),
+      x,
+      y: ctx.heightAt(x, z),
+      z,
+      yaw: ang,
+      homeX: v.center.x,
+      homeZ: v.center.z,
+      villageId: v.id,
+      job: 'wander',
+      jobT: 2,
+      tx: x,
+      tz: z,
+      anim: 'idle',
+      age: isChild ? 0 : 70,
+      cool: 20,
+      hp: isChild ? 28 : 55,
+      maxHp: isChild ? 28 : 55,
+      hostile: false,
+      hiredT: 0,
+      profession: prof,
+      cargo: null,
+      taskKind: 'idle',
+      taskTargetId: null,
+      knockedOutT: 0,
+    });
+    v.population.push(id);
+    pushEvent(v, ctx.simTime, 'birth', `${v.name.ru}: +1 житель`, `${v.name.en}: +1 resident`);
+  }
+
+  // Emigration on hunger
+  if (v.foodDays < 1.2 && v.population.length > 3 && ctx.rng.next() < dt * 0.02) {
+    const leavers = npcs.filter((n) => n.villageId === v.id && n.profession !== 'child' && n.hiredT <= 0);
+    const leave = leavers[Math.floor(ctx.rng.next() * leavers.length)];
+    if (leave) {
+      const idx = npcs.indexOf(leave);
+      if (idx >= 0) npcs.splice(idx, 1);
+      v.population = v.population.filter((id) => id !== leave.id);
+      pushEvent(v, ctx.simTime, 'leave', `${v.name.ru}: житель ушёл от голода`, `${v.name.en}: resident left (hunger)`);
+      v.morale = Math.max(0, v.morale - 6);
+    }
+  }
+
+  // Children grow
+  for (const n of npcs) {
+    if (n.villageId !== v.id) continue;
+    n.age += dt;
+    if (n.profession === 'child' && n.age > 90) {
+      n.profession = (['farmer', 'lumberjack', 'builder', 'porter'] as VillageProfession[])[
+        Math.floor(ctx.rng.next() * 4)
+      ]!;
+      n.role = 'migrant';
+    }
+  }
+}
+
+function tickCaravans(state: GameState, ctx: VillageTickCtx, dt: number) {
+  for (const c of state.caravans) {
+    const to = state.villages.find((v) => v.id === c.toId);
+    const from = state.villages.find((v) => v.id === c.fromId);
+    if (!to || !from) {
+      c.progress = 1;
+      continue;
+    }
+    const dx = to.center.x - c.x;
+    const dz = to.center.z - c.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 3) {
+      // deliver
+      for (const k of STOCK_KEYS) {
+        const amt = c.cargo[k] ?? 0;
+        if (amt) addStock(to, k, amt);
+      }
+      to.relations[from.id] = Math.min(100, (to.relations[from.id] ?? 0) + 8);
+      from.relations[to.id] = Math.min(100, (from.relations[to.id] ?? 0) + 8);
+      pushEvent(to, ctx.simTime, 'caravan', `Караван из ${from.name.ru} прибыл`, `Caravan from ${from.name.en} arrived`);
+      ctx.toast('toast.village_caravan', { from: from.name.ru, to: to.name.ru });
+      c.progress = 1;
+    } else {
+      c.yaw = Math.atan2(dx, dz);
+      const spd = c.horse ? 3.2 : 2.2;
+      c.x += Math.sin(c.yaw) * spd * dt;
+      c.z += Math.cos(c.yaw) * spd * dt;
+      c.progress = Math.min(0.99, c.progress + dt * 0.01);
+    }
+  }
+  state.caravans = state.caravans.filter((c) => c.progress < 1);
+}
+
+function maybeLaunchCaravan(state: GameState, ctx: VillageTickCtx, idSeq: { n: number }) {
+  if (state.caravans.length >= 3) return;
+  for (const from of state.villages) {
+    if (stockSum(from.stock) < from.stockCap * 0.55) continue;
+    if (!from.buildings.some((b) => b.type === 'market' && b.stage === 'done') && from.tier === 'camp') continue;
+    const surplusKey = (['wood', 'stone', 'food', 'fiber', 'hide'] as StockKey[])
+      .map((k) => ({ k, n: from.stock[k] }))
+      .sort((a, b) => b.n - a.n)[0];
+    if (!surplusKey || surplusKey.n < 12) continue;
+    const dest = state.villages
+      .filter((v) => v.id !== from.id)
+      .sort((a, b) => a.stock[surplusKey.k] - b.stock[surplusKey.k])[0];
+    if (!dest) continue;
+    if ((from.relations[dest.id] ?? 0) < -40) continue;
+    if (ctx.rng.next() > 0.35) continue;
+    const amt = Math.min(10, Math.floor(surplusKey.n * 0.25));
+    from.stock[surplusKey.k] -= amt;
+    const trader = state.npcs.find((n) => n.villageId === from.id && n.profession === 'trader');
+    state.caravans.push({
+      id: `cv${idSeq.n++}`,
+      fromId: from.id,
+      toId: dest.id,
+      x: from.center.x,
+      z: from.center.z,
+      yaw: Math.atan2(dest.center.x - from.center.x, dest.center.z - from.center.z),
+      cargo: { [surplusKey.k]: amt },
+      progress: 0,
+      members: trader ? [trader.id] : [],
+      horse: from.tier !== 'camp',
+    });
+    pushEvent(from, ctx.simTime, 'caravan_out', `${from.name.ru} отправила караван`, `${from.name.en} sent a caravan`);
+    break;
+  }
+}
+
+function tickRaids(state: GameState, ctx: VillageTickCtx, dt: number) {
+  for (const r of state.raids) {
+    if (r.phase === 'done') continue;
+    const target = state.villages.find((v) => v.id === r.toId);
+    const from = state.villages.find((v) => v.id === r.fromId);
+    if (!target || !from) {
+      r.phase = 'done';
+      continue;
+    }
+    if (r.phase === 'march') {
+      const dx = target.center.x - r.x;
+      const dz = target.center.z - r.z;
+      const dist = Math.hypot(dx, dz);
+      r.yaw = Math.atan2(dx, dz);
+      if (dist < 4) r.phase = 'fight';
+      else {
+        r.x += Math.sin(r.yaw) * 2.6 * dt;
+        r.z += Math.cos(r.yaw) * 2.6 * dt;
+      }
+    } else if (r.phase === 'fight') {
+      const def = Math.max(1, target.guards + 1);
+      const atk = Math.max(1, r.strength);
+      r.strength -= def * 0.35 * dt;
+      // defenders suffer morale/threat
+      target.threat = Math.min(100, target.threat + dt * 4);
+      if (r.strength <= r.maxStrength * 0.5) {
+        r.phase = 'retreat';
+        pushEvent(target, ctx.simTime, 'raid_repel', `${target.name.ru} отбила набег`, `${target.name.en} repelled a raid`);
+        ctx.toast('toast.village_raid_repel', { name: target.name.ru });
+      } else if (r.strength > 0 && ctx.rng.next() < dt * 0.2) {
+        // attacker winning check
+        if (atk > def * 1.2) r.phase = 'loot';
+      }
+      // knockouts / deaths
+      for (const id of r.members) {
+        const n = state.npcs.find((x) => x.id === id);
+        if (!n) continue;
+        if (ctx.rng.next() < dt * 0.05) {
+          if (ctx.familyMode || !ctx.hardcore) {
+            n.knockedOutT = 25;
+            n.anim = 'idle';
+          } else {
+            n.hp = 0;
+          }
+        }
+      }
+    } else if (r.phase === 'loot') {
+      const lootKeys: StockKey[] = ['wood', 'food', 'stone', 'coins', 'goods'];
+      for (const k of lootKeys) {
+        const take = Math.min(target.stock[k], Math.floor(4 + ctx.rng.next() * 6));
+        target.stock[k] -= take;
+        from.stock[k] += take;
+      }
+      // damage a building (no fire in family)
+      const b = target.buildings.find((x) => x.stage === 'done');
+      if (b) {
+        b.hp = Math.max(10, b.hp - (ctx.familyMode ? 15 : 35));
+        if (!ctx.familyMode && ctx.hardcore && ctx.rng.next() < 0.3) {
+          b.stage = 'walls';
+          b.progress = 0.4;
+        }
+      }
+      target.morale = Math.max(0, target.morale - 12);
+      from.morale = Math.min(100, from.morale + 6);
+      target.relations[from.id] = Math.max(-100, (target.relations[from.id] ?? 0) - 25);
+      from.relations[target.id] = Math.max(-100, (from.relations[target.id] ?? 0) - 10);
+      pushEvent(target, ctx.simTime, 'raid', `${from.name.ru} напал на ${target.name.ru}`, `${from.name.en} raided ${target.name.en}`);
+      ctx.toast('toast.village_raid', { from: from.name.ru, to: target.name.ru });
+      r.phase = 'retreat';
+      r.truceUntil = ctx.simTime + DAY_SEC * 2;
+    } else if (r.phase === 'retreat') {
+      const dx = from.center.x - r.x;
+      const dz = from.center.z - r.z;
+      const dist = Math.hypot(dx, dz);
+      r.yaw = Math.atan2(dx, dz);
+      if (dist < 3) r.phase = 'done';
+      else {
+        r.x += Math.sin(r.yaw) * 2.8 * dt;
+        r.z += Math.cos(r.yaw) * 2.8 * dt;
+      }
+    }
+  }
+  // cleanup dead NPCs in hardcore
+  if (!ctx.familyMode && ctx.hardcore) {
+    state.npcs = state.npcs.filter((n) => n.hp > 0);
+    for (const v of state.villages) {
+      v.population = v.population.filter((id) => state.npcs.some((n) => n.id === id));
+    }
+  }
+  state.raids = state.raids.filter((r) => r.phase !== 'done');
+}
+
+function maybeLaunchRaid(state: GameState, ctx: VillageTickCtx, idSeq: { n: number }) {
+  if (state.raids.length >= 2) return;
+  for (const from of state.villages) {
+    if (from.foodDays >= 2.5) continue;
+    for (const to of state.villages) {
+      if (to.id === from.id) continue;
+      const rel = from.relations[to.id] ?? 0;
+      if (rel > -35) continue;
+      if (ctx.simTime < (state.raids.find((r) => r.fromId === from.id)?.truceUntil ?? 0)) continue;
+      if (ctx.rng.next() > 0.2) continue;
+      const guards = state.npcs.filter((n) => n.villageId === from.id && (n.profession === 'guard' || n.profession === 'hunter')).slice(0, 5);
+      const strength = 4 + guards.length * 2 + from.guards;
+      state.raids.push({
+        id: `rd${idSeq.n++}`,
+        fromId: from.id,
+        toId: to.id,
+        x: from.center.x,
+        z: from.center.z,
+        yaw: 0,
+        strength,
+        maxStrength: strength,
+        phase: 'march',
+        members: guards.map((g) => g.id),
+        truceUntil: 0,
+      });
+      pushEvent(from, ctx.simTime, 'raid_out', `${from.name.ru} идёт войной на ${to.name.ru}`, `${from.name.en} marches on ${to.name.en}`);
+      ctx.toast('toast.village_war', { from: from.name.ru, to: to.name.ru });
+      return;
+    }
+  }
+}
+
+function aggregateVillage(v: VillageState, state: GameState, ctx: VillageTickCtx, dt: number, idSeq: { n: number }) {
+  // Fast abstract tick for far villages
+  foodTick(v, dt);
+  // gather abstraction
+  const workers = Math.max(1, Math.floor(v.population.length * 0.45));
+  addStock(v, 'wood', workers * 0.02 * dt);
+  addStock(v, 'stone', workers * 0.012 * dt);
+  addStock(v, 'fiber', workers * 0.01 * dt);
+  if (v.project) {
+    // auto deliver a trickle into project
+    const b = v.buildings.find((x) => x.id === v.project!.buildingId);
+    if (b && b.stage !== 'done') {
+      const dummy = {
+        x: b.x,
+        z: b.z,
+        anim: 'build',
+        taskKind: 'build',
+        tx: b.x,
+        tz: b.z,
+      } as NpcState;
+      // pull stock into delivered
+      for (const k of STOCK_KEYS) {
+        const need = 1;
+        if (v.stock[k] > 2) {
+          v.stock[k] -= need;
+          v.project.delivered[k] = (v.project.delivered[k] ?? 0) + need;
+        }
+      }
+      advanceBuild(v, dummy, ctx, dt * 0.35);
+    }
+  } else if (ctx.rng.next() < dt * 0.02) {
+    const want = desiredBuild(v);
+    if (want) startProject(v, want, ctx, idSeq);
+  }
+  growthTick(v, state.npcs, ctx, idSeq, dt * 0.5);
+  const tier = evaluateTier(v);
+  if (tier !== v.tier) {
+    v.tier = tier;
+    pushEvent(v, ctx.simTime, 'tier', `${v.name.ru} → ${tier}`, `${v.name.en} → ${tier}`);
+  }
+  recomputeCaps(v);
+}
+
+/** Repair damaged buildings from stock. */
+function repairTick(v: VillageState, dt: number) {
+  for (const b of v.buildings) {
+    if (b.hp >= b.maxHp) continue;
+    if (v.stock.wood < 1 && v.stock.stone < 1) continue;
+    if (v.stock.wood > 0) {
+      v.stock.wood -= 0.05 * dt;
+      b.hp = Math.min(b.maxHp, b.hp + 2 * dt);
+    }
+  }
+}
+
+export interface VillageSeqs {
+  build: number;
+  npc: number;
+  caravan: number;
+  raid: number;
+}
+
+export function makeVillageSeqs(npcCount: number, buildingCount: number): VillageSeqs {
+  return {
+    npc: Math.max(500, npcCount + 10),
+    build: Math.max(1000, buildingCount + 10),
+    caravan: 1,
+    raid: 1,
+  };
+}
+
+export function tickVillages(state: GameState, dt: number, ctx: VillageTickCtx, seqs: VillageSeqs) {
+  if (!state.villages?.length) return;
+  const buildIdSeq = { n: seqs.build };
+  const npcIdSeq = { n: seqs.npc };
+  const caravanIdSeq = { n: seqs.caravan };
+  const raidIdSeq = { n: seqs.raid };
+
+  // Limit visible agent simulation
+  const nearIds = new Set<string>();
+  for (const v of state.villages) {
+    const d = Math.hypot(v.center.x - ctx.playerPos.x, v.center.z - ctx.playerPos.z);
+    if (d < NEAR_M) nearIds.add(v.id);
+  }
+
+  let visible = 0;
+  for (const v of state.villages) {
+    const near = nearIds.has(v.id);
+    v.councilT -= dt;
+    v.aggregateT -= dt;
+
+    foodTick(v, dt);
+    repairTick(v, dt);
+
+    if (near) {
+      if (v.councilT <= 0) {
+        v.councilT = COUNCIL_EVERY;
+        assignCouncil(v, state.npcs, state.resources, ctx, buildIdSeq);
+      }
+      const members = state.npcs.filter((n) => n.villageId === v.id);
+      for (const n of members) {
+        if (visible >= VISIBLE_NPC_CAP) break;
+        visible++;
+        tickNpcNear(n, v, state, ctx, dt);
+      }
+      growthTick(v, state.npcs, ctx, npcIdSeq, dt);
+    } else if (v.aggregateT <= 0) {
+      v.aggregateT = AGG_EVERY;
+      aggregateVillage(v, state, ctx, AGG_EVERY, buildIdSeq);
+    }
+
+    const tier = evaluateTier(v);
+    if (tier !== v.tier) {
+      v.tier = tier;
+      pushEvent(v, ctx.simTime, 'tier', `${v.name.ru} → ${tier}`, `${v.name.en} → ${tier}`);
+      ctx.toast('toast.village_tier', { name: v.name.ru, tier });
+    }
+    // rivalry from resource pressure
+    if (v.foodDays < 2) {
+      for (const o of state.villages) {
+        if (o.id === v.id) continue;
+        v.relations[o.id] = Math.max(-100, (v.relations[o.id] ?? 0) - dt * 0.15);
+      }
+      v.threat = Math.min(100, v.threat + dt * 0.2);
+    } else {
+      v.threat = Math.max(0, v.threat - dt * 0.05);
+    }
+  }
+
+  maybeLaunchCaravan(state, ctx, caravanIdSeq);
+  tickCaravans(state, ctx, dt);
+  maybeLaunchRaid(state, ctx, raidIdSeq);
+  tickRaids(state, ctx, dt);
+
+  seqs.build = buildIdSeq.n;
+  seqs.npc = npcIdSeq.n;
+  seqs.caravan = caravanIdSeq.n;
+  seqs.raid = raidIdSeq.n;
+
+  // Sync legacy builds list stages for world view (native buildings)
+  syncNativeBuilds(state);
+}
+
+function syncNativeBuilds(state: GameState) {
+  const keepPlayer = state.builds.filter((b) => !b.native);
+  const native: typeof state.builds = [];
+  for (const v of state.villages) {
+    for (const b of v.buildings) {
+      const idMap: Record<string, string> = {
+        house: 'wall',
+        warehouse: 'crate',
+        field: 'pen',
+        workshop: 'workbench',
+        forge: 'furnace',
+        hall: 'roof',
+        market: 'crate',
+        palisade: 'wall',
+        gate: 'gate',
+        tower: 'wall',
+        hearth: 'foundation',
+        shrine: 'foundation',
+        well: 'foundation',
+        pier: 'foundation',
+      };
+      native.push({
+        uid: b.id,
+        id: (idMap[b.type] ?? 'foundation') as (typeof state.builds)[0]['id'],
+        mat: b.type === 'forge' || b.type === 'tower' ? 'stone' : 'wood',
+        x: b.x,
+        y: 0,
+        z: b.z,
+        rot: b.rot,
+        native: true,
+        stage: b.stage,
+        villageBuildingType: b.type,
+      });
+    }
+  }
+  // height fill later by host if needed
+  state.builds = [...keepPlayer, ...native];
+}
+
+export function marketQuote(v: VillageState, key: StockKey): number {
+  if (key === 'coins') return 1;
+  return priceFor(v.stock, key as 'wood' | 'stone' | 'fiber' | 'food' | 'hide' | 'tools' | 'goods');
+}
+
+export function deliverToProject(v: VillageState, delivered: Partial<VillageStock>): boolean {
+  if (!v.project) return false;
+  for (const k of STOCK_KEYS) {
+    const n = delivered[k] ?? 0;
+    if (n <= 0) continue;
+    v.project.delivered[k] = (v.project.delivered[k] ?? 0) + n;
+  }
+  return true;
+}
+
+export function playerTrade(
+  v: VillageState,
+  side: 'buy' | 'sell',
+  key: StockKey,
+  amount: number,
+  playerCoins: { coins: number },
+  playerInvAdd: (key: StockKey, n: number) => void,
+  playerInvTake: (key: StockKey, n: number) => boolean,
+): boolean {
+  if (key === 'coins' || amount <= 0) return false;
+  const unit = priceFor(v.stock, key as 'wood');
+  if (side === 'buy') {
+    const cost = unit * amount;
+    if (playerCoins.coins < cost || v.stock[key] < amount) return false;
+    playerCoins.coins -= cost;
+    v.stock[key] -= amount;
+    v.stock.coins += cost;
+    playerInvAdd(key, amount);
+    v.relations.player = Math.min(100, (v.relations.player ?? 0) + 1);
+    return true;
+  }
+  if (!playerInvTake(key, amount)) return false;
+  const gain = Math.round(unit * amount * 1.15);
+  addStock(v, key, amount);
+  v.stock.coins = Math.max(0, v.stock.coins - gain);
+  playerCoins.coins += gain;
+  v.relations.player = Math.min(100, (v.relations.player ?? 0) + 2);
+  return true;
+}
+
+/** Catch-up sim after offline (cap 3 game days). */
+export function catchUpVillages(state: GameState, offlineSec: number, ctx: VillageTickCtx, seqs: VillageSeqs) {
+  const cap = DAY_SEC * 3;
+  const sim = Math.min(cap, Math.max(0, offlineSec));
+  const step = 2;
+  for (let t = 0; t < sim; t += step) {
+    tickVillages(state, step, { ...ctx, simTime: ctx.simTime + t }, seqs);
+  }
+}
+
+export function hashVillages(state: GameState): string {
+  const payload = {
+    villages: state.villages.map((v) => ({
+      id: v.id,
+      tier: v.tier,
+      stock: v.stock,
+      pop: v.population.length,
+      buildings: v.buildings.map((b) => ({ id: b.id, type: b.type, stage: b.stage, progress: +b.progress.toFixed(3) })),
+      project: v.project,
+      morale: +v.morale.toFixed(2),
+      foodDays: +v.foodDays.toFixed(3),
+    })),
+    caravans: state.caravans.map((c) => ({ id: c.id, from: c.fromId, to: c.toId, cargo: c.cargo })),
+    raids: state.raids.map((r) => ({ id: r.id, from: r.fromId, to: r.toId, phase: r.phase, s: +r.strength.toFixed(2) })),
+    npcs: state.npcs
+      .map((n) => ({
+        id: n.id,
+        v: n.villageId,
+        p: n.profession,
+        cargo: n.cargo,
+        task: n.taskKind,
+      }))
+      .sort((a, b) => (a.id < b.id ? -1 : 1)),
+  };
+  const s = JSON.stringify(payload);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
+export function fastForwardDays(state: GameState, days: number, ctx: VillageTickCtx, seqs: VillageSeqs) {
+  const total = Math.max(0, days) * DAY_SEC;
+  const step = 1;
+  for (let t = 0; t < total; t += step) {
+    state.simTime += step;
+    ctx.simTime = state.simTime;
+    tickVillages(state, step, ctx, seqs);
+  }
+}
+
+export { DAY_SEC, BUILD_STAGES };
+export type { BuildStage };

@@ -67,7 +67,12 @@ export type GameCommand =
       leftHand?: boolean;
       autoCam?: boolean;
       resetLayout?: boolean;
-    };
+    }
+  | { type: 'villageSelect'; id: string | null }
+  | { type: 'villageTrade'; villageId: string; side: 'buy' | 'sell'; key: string; amount: number }
+  | { type: 'villageDeliver'; villageId: string; key: string; amount: number }
+  | { type: 'villageGift'; villageId: string; key: string; amount: number }
+  | { type: 'villageHelpRaid'; raidId: string; side: 'defend' | 'attack' | 'peace' };
 
 export type PanelId =
   | 'inventory'
@@ -84,7 +89,8 @@ export type PanelId =
   | 'parental'
   | 'photo'
   | 'science'
-  | 'controls';
+  | 'controls'
+  | 'village';
 export type Quality = 'low' | 'medium' | 'high';
 
 export type GameEvent =
@@ -132,6 +138,33 @@ export interface HorseState {
 
 export type NpcJob = 'wander' | 'gather' | 'build' | 'social' | 'rest' | 'hunt' | 'care' | 'home';
 
+export type VillageProfession =
+  | 'lumberjack'
+  | 'mason'
+  | 'forager'
+  | 'hunter'
+  | 'fisher'
+  | 'farmer'
+  | 'porter'
+  | 'builder'
+  | 'trader'
+  | 'guard'
+  | 'child'
+  | 'elder';
+
+export type NpcTaskKind =
+  | 'idle'
+  | 'goto_resource'
+  | 'harvest'
+  | 'carry_stock'
+  | 'build'
+  | 'farm'
+  | 'guard'
+  | 'trade'
+  | 'raid'
+  | 'care'
+  | 'child_play';
+
 export interface NpcState {
   id: string;
   role: 'trader' | 'rancher' | 'child' | 'hunter' | 'elder' | 'migrant';
@@ -156,6 +189,12 @@ export interface NpcState {
   maxHp: number;
   hostile: boolean;
   hiredT: number;
+  /** Living-village profession (V2). */
+  profession: VillageProfession;
+  cargo: { resource: import('./villages/types.ts').StockKey; amount: number } | null;
+  taskKind: NpcTaskKind;
+  taskTargetId: string | null;
+  knockedOutT: number;
 }
 
 export interface PlacedBuild {
@@ -168,6 +207,9 @@ export interface PlacedBuild {
   rot: number;
   open?: boolean;
   native?: boolean;
+  /** Staged village construction (V3). */
+  stage?: import('./villages/types.ts').BuildStage;
+  villageBuildingType?: import('./villages/types.ts').VillageBuildingType;
 }
 
 import type { ResourceKind } from './data.ts';
@@ -249,6 +291,14 @@ export interface GameState {
   animals: AnimalState[];
   horses: HorseState[];
   npcs: NpcState[];
+  villages: import('./villages/types.ts').VillageState[];
+  caravans: import('./villages/types.ts').CaravanState[];
+  raids: import('./villages/types.ts').RaidState[];
+  selectedVillageId: string | null;
+  /** Elapsed sim seconds (deterministic clock). */
+  simTime: number;
+  /** Soft currency for village market trades. */
+  coins: number;
   builds: PlacedBuild[];
   farms: FarmPlot[];
   build: {
@@ -371,6 +421,10 @@ export interface Game {
   command(cmd: GameCommand): void;
   tick(dt: number): void;
   drainEvents(): GameEvent[];
+  /** Test-only: advance village sim by N game days. */
+  fastForward(days: number): void;
+  villageHash(): string;
+  catchUp(offlineSec: number): void;
 }
 
 export interface CreateGameOpts {

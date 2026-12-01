@@ -5,6 +5,34 @@ export { createRng } from './rng.ts';
 export { addItem, takeItem, itemQty } from './inventory.ts';
 export { forwardOf, rightOf, wishFromInput, offsetAlong } from './math.ts';
 export {
+  seedVillages,
+  tickVillages,
+  catchUpVillages,
+  hashVillages,
+  fastForwardDays,
+  evaluateTier,
+  deliverToProject,
+  playerTrade,
+  marketQuote,
+  costForStage,
+  totalCostToDone,
+  DAY_SEC,
+  STAGE_COST,
+  TIER_REQ,
+  BUILDING_META,
+} from './villages/index.ts';
+export type {
+  VillageState,
+  VillageStock,
+  VillageBuilding,
+  VillageTier,
+  StockKey,
+  CaravanState,
+  RaidState,
+  BuildStage,
+  VillageBuildingType,
+} from './villages/index.ts';
+export {
   hintsFor,
   formatGoalLine,
   PROGRESSION_GOALS,

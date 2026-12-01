@@ -247,6 +247,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   minimapWrap.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    // Tap opens nearest village panel if close; else collapse
+    const v = game.state.villages.find((x) => x.id === game.state.selectedVillageId);
+    if (v && Math.hypot(v.center.x - game.state.player.position.x, v.center.z - game.state.player.position.z) < 40) {
+      game.command({ type: 'villageSelect', id: v.id });
+      return;
+    }
     minimapWrap.classList.toggle('collapsed');
   });
   const menuEl = root.querySelector('#menu') as HTMLElement;
@@ -971,6 +977,62 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         persist();
         renderPanel();
       });
+    } else if (p === 'village') {
+      const v = game.state.villages.find((x) => x.id === game.state.selectedVillageId) ?? game.state.villages[0];
+      if (!v) {
+        panelEl.innerHTML = `<h3>Village</h3><p>Нет деревни рядом</p><button type="button" data-x="1">✕</button>`;
+      } else {
+        const locale = getLocale();
+        const name = locale === 'ru' ? v.name.ru : v.name.en;
+        const stockBars = (['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods', 'coins'] as const)
+          .map((k) => {
+            const pct = Math.round((v.stock[k] / Math.max(1, v.stockCap)) * 100);
+            return `<div class="v-stock"><span>${k}</span><i style="width:${Math.min(100, pct)}%"></i><b>${Math.round(v.stock[k])}</b></div>`;
+          })
+          .join('');
+        const proj = v.project
+          ? (() => {
+              const b = v.buildings.find((x) => x.id === v.project!.buildingId);
+              const miss = Object.entries(v.project!.need)
+                .map(([k, need]) => {
+                  const have = v.project!.delivered[k as keyof typeof v.project.delivered] ?? 0;
+                  const n = (need as number) - have;
+                  return n > 0 ? `${k}:${n}` : null;
+                })
+                .filter(Boolean)
+                .join(' ');
+              return `<div class="v-proj"><b>${v.project.type}</b> · ${b?.stage ?? '?'} (${Math.round((b?.progress ?? 0) * 100)}%)<div class="muted">нужно: ${miss || '—'}</div></div>`;
+            })()
+          : `<div class="muted">нет стройки</div>`;
+        const rel = Object.entries(v.relations)
+          .slice(0, 6)
+          .map(([id, n]) => `${id}:${Math.round(n)}`)
+          .join(' · ');
+        const log = v.events
+          .slice(-6)
+          .reverse()
+          .map((e) => `<li>${locale === 'ru' ? e.textRu : e.textEn}</li>`)
+          .join('');
+        panelEl.innerHTML = `<h3>${name} · ${v.tier}</h3>
+          <p>население ${v.population.length}/${v.housingCap} · мораль ${Math.round(v.morale)} · еда ${v.foodDays.toFixed(1)}д · угроза ${Math.round(v.threat)}</p>
+          <div class="v-stocks">${stockBars}</div>
+          <h4>Стройка</h4>${proj}
+          <h4>Отношения</h4><p class="muted">${rel}</p>
+          <h4>Журнал</h4><ul class="v-log">${log}</ul>
+          <div class="row">
+            <button type="button" data-vd="wood">+доставить дерево</button>
+            <button type="button" data-vg="food">подарок еды</button>
+          </div>
+          <button type="button" data-x="1">✕</button>`;
+        panelEl.querySelector('[data-vd]')?.addEventListener('click', () => {
+          game.command({ type: 'villageDeliver', villageId: v.id, key: 'wood', amount: 5 });
+          renderPanel();
+        });
+        panelEl.querySelector('[data-vg]')?.addEventListener('click', () => {
+          game.command({ type: 'villageGift', villageId: v.id, key: 'food', amount: 2 });
+          renderPanel();
+        });
+      }
     } else if (p === 'craft' || p === 'blueprints') {
       panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>${RECIPES.map((r) => {
         const miss = Object.entries(r.cost).filter(([id, q]) => (game.state.inventory.find((i) => i.id === id)?.qty ?? 0) < (q ?? 0));
@@ -1408,6 +1470,30 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     ctx.beginPath();
     ctx.arc(lake.x, lake.y, lakeR, 0, Math.PI * 2);
     ctx.fill();
+
+    // villages / caravans / raids
+    for (const v of g.state.villages ?? []) {
+      const p = toMap(v.center.x, v.center.z);
+      ctx.fillStyle = v.id === g.state.selectedVillageId ? '#e8c56a' : '#9ad0a0';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const c of g.state.caravans ?? []) {
+      const p = toMap(c.x, c.z);
+      ctx.fillStyle = '#c4a15a';
+      ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+    }
+    for (const r of g.state.raids ?? []) {
+      const p = toMap(r.x, r.z);
+      ctx.fillStyle = '#d9544d';
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - 4);
+      ctx.lineTo(p.x + 3.5, p.y + 3);
+      ctx.lineTo(p.x - 3.5, p.y + 3);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     // camp ward ring
     const camp = toMap(g.state.camp.x, g.state.camp.z);

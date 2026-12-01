@@ -1,6 +1,6 @@
 import type { GameState, SaveBlob } from './types.ts';
 
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 function utf8ToBytes(s: string): Uint8Array {
   return new TextEncoder().encode(s);
@@ -56,6 +56,14 @@ export function serializeState(state: GameState): string {
       ward: state.ward,
       labor: state.labor,
       tradePack: state.tradePack,
+      villages: state.villages,
+      caravans: state.caravans,
+      raids: state.raids,
+      npcs: state.npcs,
+      simTime: state.simTime,
+      coins: state.coins,
+      selectedVillageId: state.selectedVillageId,
+      familyMode: state.familyMode,
       player: {
         id: state.player.id,
         position: state.player.position,
@@ -103,6 +111,14 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
     };
   }
   if (partial.tradePack !== undefined) state.tradePack = partial.tradePack ? { ...partial.tradePack } : null;
+  if (partial.villages) state.villages = clone(partial.villages);
+  if (partial.caravans) state.caravans = clone(partial.caravans);
+  if (partial.raids) state.raids = clone(partial.raids);
+  if (partial.npcs) state.npcs = clone(partial.npcs);
+  if (typeof partial.simTime === 'number') state.simTime = partial.simTime;
+  if (typeof partial.coins === 'number') state.coins = partial.coins;
+  if (partial.selectedVillageId !== undefined) state.selectedVillageId = partial.selectedVillageId;
+  if (typeof partial.familyMode === 'boolean') state.familyMode = partial.familyMode;
   if (partial.player) {
     state.player.id = partial.player.id;
     state.player.position = { ...partial.player.position };

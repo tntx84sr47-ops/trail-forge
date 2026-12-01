@@ -87,4 +87,5 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
   - Evidence: `tests/hints-a1.test.ts` (14 cases); e2e passed; shots opened — land shows «Можно» icons + «Цель: 🛖 Палатка» + «Hi!» speech; port shows same cloud
 - [x] **Controls/UX (priority over A2–A8)** — L/R wish fix (`forwardOf`/`rightOf`); floating stick; look swipe; mobile HUD/settings/lefthand. Evidence: `tests/controls-direction.test.ts`; `tests/e2e/stick-direction.spec.ts` (8×4 + swipe + multitouch); `docs/shots/C-{stick,hud,aim,settings,lefthand}-land.png`
   - влево/вправо исправлено, тест stick-direction зелёный на 8 направлениях × 4 угла камеры
-- [ ] **A2–A8** — remaining body not present in Claude №3 message (only A1 + Controls/UX arrived); will run immediately when pasted
+- [x] **V1–V9 Living villages** — economy, staged builds, utility AI, growth, caravans, raids, player quests, catch-up, panel. Evidence: `tests/villages-v1.test.ts` (29); `docs/shots/V-{day0,day5,day20,stages,caravan,raid,panel}-land.png`
+- [ ] **A2–A8** — remaining body not present in Claude №3 message; will run immediately when pasted

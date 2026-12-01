@@ -180,6 +180,21 @@ function refreshTfApi() {
         treeBatches: trees.children.filter((c) => (c as THREE.InstancedMesh).isInstancedMesh).length,
       };
     },
+    fastForward(days = 1) {
+      game.fastForward(days);
+    },
+    villageHash() {
+      return game.villageHash();
+    },
+    goVillageCenter(id = 'lakeside') {
+      const v = game.state.villages.find((x) => x.id === id) ?? game.state.villages[0];
+      if (!v) return null;
+      game.state.player.position.x = v.center.x + 4;
+      game.state.player.position.z = v.center.z + 4;
+      game.state.player.position.y = game.heightAt(v.center.x, v.center.z) + 1;
+      game.state.selectedVillageId = v.id;
+      return v.id;
+    },
     /** Camera basis from matrixWorld: column 0 = right, −column 2 = forward (Three.js). */
     cameraBasis() {
       // Sync subject + snap boom so probes after __tf.command({look}) match yaw basis
