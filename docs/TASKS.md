@@ -39,8 +39,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
   - Evidence: `shared/create-game.ts`; `client/src/mock-game.ts` re-exports shared; client build green
 - [x] **P3.2 `data/*.json` catalogs + seed determinism**
   - Evidence: `data/*.json`; vitest determinism in `tests/shared-core.test.ts`
-- [ ] **P3.3 Saves IndexedDB + export/import + autosave 15s**
-  - Evidence: shared serialize/encode green; IndexedDB/autosave client wiring still open
+- [x] **P3.3 Saves IndexedDB + export/import + autosave 15s**
+  - Evidence: `shared/save.ts` + `client/src/save/idb.ts` autosave 15s; vitest serialize tests
 - [x] **P3.4 ≥60 Vitest tests**
   - Evidence: `npm test` → 132 passed (`tests/*.test.ts`)
 
