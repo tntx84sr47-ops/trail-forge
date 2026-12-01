@@ -47,18 +47,29 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const root = document.createElement('div');
   root.id = 'hud';
   root.innerHTML = `
+    <div id="rotateGate" class="rotate-gate" hidden>
+      <div class="rotate-card">
+        <div class="rotate-phone" aria-hidden="true"></div>
+        <p data-i18n="orient.landscape"></p>
+      </div>
+    </div>
     <header class="topbar slim">
-      <div class="brand" data-i18n="app.title"></div>
+      <div class="brand-block">
+        <div class="brand" data-i18n="app.title"></div>
+        <div class="vitals" id="vitals">
+          <div class="lvl-row"><span data-i18n="hud.level"></span> <b id="lvl">1</b> · <span data-i18n="hud.score"></span> <i id="score">0</i></div>
+          <div class="bar hp" title="HP"><span class="bar-label" data-i18n="hud.hp"></span><i id="hpFill"></i><em id="hpText">100/100</em></div>
+          <div class="bar sta" title="Stamina"><span class="bar-label" data-i18n="hud.stamina"></span><i id="staFill"></i><em id="staText">100/100</em></div>
+          <div class="bar xp" title="XP"><span class="bar-label" data-i18n="hud.xp"></span><i id="xpFill"></i><em id="xpText">0/40</em></div>
+        </div>
+      </div>
       <div class="top-actions">
+        <span class="fps-chip"><i id="fps">0</i> FPS</span>
         <button type="button" class="icon-btn" data-act="bag" title="bag">🎒</button>
         <button type="button" class="icon-btn" data-act="menu" title="menu">☰</button>
         <button type="button" class="chip tiny" data-act="lang">EN</button>
       </div>
     </header>
-    <div class="stats slim">
-      <span><i id="fps">0</i> FPS</span>
-      <span id="scoreWrap"><b data-i18n="hud.score"></b> <i id="score">0</i></span>
-    </div>
     <div id="toast" class="toast" hidden></div>
     <div id="reticle" class="reticle" hidden></div>
     <div id="nativeBar" class="native-bar" hidden></div>
@@ -97,6 +108,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
   const fpsEl = root.querySelector('#fps') as HTMLElement;
   const scoreEl = root.querySelector('#score') as HTMLElement;
+  const lvlEl = root.querySelector('#lvl') as HTMLElement;
+  const hpFill = root.querySelector('#hpFill') as HTMLElement;
+  const staFill = root.querySelector('#staFill') as HTMLElement;
+  const xpFill = root.querySelector('#xpFill') as HTMLElement;
+  const hpText = root.querySelector('#hpText') as HTMLElement;
+  const staText = root.querySelector('#staText') as HTMLElement;
+  const xpText = root.querySelector('#xpText') as HTMLElement;
+  const rotateGate = root.querySelector('#rotateGate') as HTMLElement;
   const toastEl = root.querySelector('#toast') as HTMLElement;
   const panelEl = root.querySelector('#panel') as HTMLElement;
   const menuEl = root.querySelector('#menu') as HTMLElement;
@@ -115,6 +134,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     langBtn.textContent = getLocale().toUpperCase();
   }
   applyI18n();
+
+  function syncOrientation() {
+    const portrait = window.innerHeight > window.innerWidth * 1.05;
+    rotateGate.hidden = !portrait;
+    root.classList.toggle('portrait-blocked', portrait);
+    // Best-effort lock on supported mobile browsers
+    const orient = (screen as Screen & { orientation?: { lock?: (o: string) => Promise<void> } }).orientation;
+    if (!portrait && orient?.lock) {
+      orient.lock('landscape').catch(() => {});
+    }
+  }
+  syncOrientation();
+  window.addEventListener('orientationchange', syncOrientation);
+  window.addEventListener('resize', syncOrientation);
 
   langBtn.onclick = () => {
     const next: Locale = getLocale() === 'ru' ? 'en' : 'ru';
@@ -451,6 +484,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderHotbar();
       renderNative();
       renderGather();
+      const vv = g.state.vitals;
+      lvlEl.textContent = String(vv.level);
+      scoreEl.textContent = String(g.state.captureScore);
+      const hpPct = Math.max(0, Math.min(100, (vv.hp / vv.maxHp) * 100));
+      const staPct = Math.max(0, Math.min(100, (vv.stamina / vv.maxStamina) * 100));
+      const xpPct = Math.max(0, Math.min(100, (vv.xp / vv.xpToNext) * 100));
+      hpFill.style.width = `${hpPct}%`;
+      staFill.style.width = `${staPct}%`;
+      xpFill.style.width = `${xpPct}%`;
+      hpText.textContent = `${Math.round(vv.hp)}/${vv.maxHp}`;
+      staText.textContent = `${Math.round(vv.stamina)}/${vv.maxStamina}`;
+      xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       const tool = g.state.hotbar[g.state.hotbarIndex];
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       aimBtn.style.display = ranged ? 'grid' : 'none';

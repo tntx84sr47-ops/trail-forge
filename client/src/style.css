@@ -16,13 +16,41 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 
 .topbar.slim {
   pointer-events: auto; display: flex; justify-content: space-between; align-items: flex-start;
-  padding: calc(8px + env(safe-area-inset-top)) 12px 0;
+  padding: calc(6px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  gap: 12px;
 }
+.brand-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .brand {
-  font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(18px, 4.5vw, 26px);
+  font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(16px, 2.8vw, 24px);
   font-weight: 600; color: var(--ink); text-shadow: 0 2px 10px rgba(0,0,0,.6);
 }
-.top-actions { display: flex; gap: 8px; }
+.vitals {
+  width: min(280px, 42vw); display: flex; flex-direction: column; gap: 4px;
+  text-shadow: 0 1px 3px #000;
+}
+.lvl-row { font-size: 12px; color: rgba(238,243,234,.88); }
+.lvl-row b { color: var(--accent); font-size: 14px; }
+.bar {
+  position: relative; height: 14px; border-radius: 999px; overflow: hidden;
+  background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.14);
+}
+.bar i { display: block; height: 100%; width: 100%; font-style: normal; transition: width .12s linear; }
+.bar.hp i { background: linear-gradient(90deg, #8b1e1e, #d9544d 55%, #f0a090); }
+.bar.sta i { background: linear-gradient(90deg, #1e5a8b, #4aa0d9 55%, #a8d8f0); }
+.bar.xp i { background: linear-gradient(90deg, #6a4a12, #c4a15a 55%, #e8d090); }
+.bar-label {
+  position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+  font-size: 9px; font-weight: 700; letter-spacing: .04em; color: #fff; z-index: 1; opacity: .9;
+}
+.bar em {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; font-style: normal; color: #fff; z-index: 1; text-shadow: 0 1px 2px #000;
+}
+.top-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.fps-chip {
+  font-size: 11px; color: rgba(238,243,234,.7); padding: 4px 8px; border-radius: 999px;
+  background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1);
+}
 .icon-btn, .chip, .menu-card button, .panel button, .recipe, .native-card button {
   pointer-events: auto; border: 1px solid rgba(196,161,90,.35); background: var(--panel);
   color: var(--ink); border-radius: 12px; min-height: 44px; min-width: 44px;
@@ -30,11 +58,31 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 }
 .icon-btn { width: 48px; font-size: 20px; }
 .chip.tiny { padding: 0 10px; min-width: 44px; }
-.stats.slim {
-  margin: 4px 12px; color: rgba(238,243,234,.75); font-size: 11px; text-shadow: 0 1px 3px #000;
-  display: flex; gap: 12px;
+
+/* Portrait phones: force landscape play */
+.rotate-gate {
+  pointer-events: auto; position: absolute; inset: 0; z-index: 40;
+  display: grid; place-items: center;
+  background: radial-gradient(800px 500px at 50% 40%, #1a281c, #070a08 70%);
 }
-.stats b { color: var(--accent); }
+.rotate-gate[hidden] { display: none !important; }
+.rotate-card {
+  text-align: center; color: var(--ink); padding: 24px; max-width: 280px;
+}
+.rotate-card p { margin: 16px 0 0; font-size: 16px; line-height: 1.4; color: var(--muted); }
+.rotate-phone {
+  width: 54px; height: 92px; margin: 0 auto; border: 3px solid var(--accent); border-radius: 10px;
+  position: relative; animation: tip-phone 1.4s ease-in-out infinite;
+}
+.rotate-phone::after {
+  content: ''; position: absolute; left: 50%; bottom: 8px; width: 12px; height: 12px;
+  margin-left: -6px; border-radius: 50%; background: var(--accent);
+}
+@keyframes tip-phone {
+  0%, 100% { transform: rotate(0deg); }
+  40%, 60% { transform: rotate(90deg); }
+}
+#hud.portrait-blocked > :not(#rotateGate) { visibility: hidden !important; }
 
 .stick {
   pointer-events: auto; position: absolute; left: max(16px, env(safe-area-inset-left));
@@ -135,7 +183,16 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 .menu.family, #hud.family .orb { filter: saturate(0.85) brightness(1.05); }
 #hud:not(.playing) .stick, #hud:not(.playing) .combat, #hud:not(.playing) .hotbar, #hud:not(.playing) .look-pad { opacity: .12; pointer-events: none; }
 
+@media (orientation: landscape) {
+  .vitals { width: min(300px, 38vw); }
+  .hotbar { bottom: max(12px, env(safe-area-inset-bottom)); }
+}
 @media (orientation: landscape) and (max-height: 430px) {
-  .combat { transform: scale(0.9); transform-origin: bottom right; }
-  .stick { width: 110px; height: 110px; }
+  .combat { transform: scale(0.88); transform-origin: bottom right; }
+  .stick { width: 108px; height: 108px; }
+  .vitals { width: min(240px, 36vw); }
+  .bar { height: 12px; }
+  .brand { font-size: 16px; }
+  .hotbar { bottom: max(8px, env(safe-area-inset-bottom)); }
+  .hb { width: 42px; height: 42px; }
 }

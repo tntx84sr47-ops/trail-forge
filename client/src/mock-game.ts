@@ -172,6 +172,15 @@ export interface GameState {
   nearNativeId: string | null;
   nearResourceId: string | null;
   resources: ResourceNode[];
+  vitals: {
+    hp: number;
+    maxHp: number;
+    stamina: number;
+    maxStamina: number;
+    xp: number;
+    xpToNext: number;
+    level: number;
+  };
   companion: {
     id: 'adam';
     x: number;
@@ -577,7 +586,31 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     captureScore: 0,
     nearNativeId: null,
     nearResourceId: null,
+    vitals: {
+      hp: 100,
+      maxHp: 100,
+      stamina: 100,
+      maxStamina: 100,
+      xp: 0,
+      xpToNext: 40,
+      level: 1,
+    },
   };
+
+  function gainXp(amount: number) {
+    const v = state.vitals;
+    v.xp += amount;
+    while (v.xp >= v.xpToNext) {
+      v.xp -= v.xpToNext;
+      v.level += 1;
+      v.xpToNext = Math.floor(36 + v.level * 18);
+      v.maxHp = 100 + (v.level - 1) * 8;
+      v.maxStamina = 100 + (v.level - 1) * 5;
+      v.hp = v.maxHp;
+      v.stamina = v.maxStamina;
+      pending.push({ type: 'toast', key: 'toast.level_up', args: { level: v.level } });
+    }
+  }
 
   let moveX = 0;
   let moveZ = 0;
@@ -659,6 +692,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             const drop = DROP_FOR[best.kind];
             const qty = drop.base + helpBonus;
             addItem(state.inventory, drop.id, qty);
+            gainXp(best.kind === 'tree' ? 4 : best.kind === 'stone' ? 5 : 3);
+            state.vitals.stamina = Math.max(0, state.vitals.stamina - 4);
             const toastKey = helpBonus ? `${TOAST_FOR[best.kind]}_adam` : TOAST_FOR[best.kind];
             pending.push(
               { type: 'toast', key: toastKey, args: { qty } },
@@ -740,6 +775,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.album.push(best.kind);
             addItem(state.inventory, 'meat', 1);
             addItem(state.inventory, 'hide', 1);
+            gainXp(12 + Math.floor(score / 4));
             pending.push({
               type: 'capture',
               animalId: best.id,
@@ -842,6 +878,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.npcs = spawnNatives();
           state.resources = spawnResources();
           state.nearResourceId = null;
+          state.vitals = {
+            hp: 100,
+            maxHp: 100,
+            stamina: 100,
+            maxStamina: 100,
+            xp: 0,
+            xpToNext: 40,
+            level: 1,
+          };
           state.companion.carried = false;
           state.companion.x = state.player.position.x + 1.2;
           state.companion.z = state.player.position.z + 1.2;
@@ -919,9 +964,22 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         ).ok;
       }
 
+      // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
+      const v = state.vitals;
+      const moving = Math.hypot(moveX, moveZ) > 0.15;
+      if (p.sprinting && moving && !p.mounted) {
+        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - 18 * dt);
+        else p.sprinting = false;
+      } else {
+        v.stamina = Math.min(v.maxStamina, v.stamina + (moving ? 8 : 16) * dt);
+      }
+      if (p.inWater) v.stamina = Math.max(0, v.stamina - 4 * dt);
+      v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? 2.5 : 0.6) * dt);
+
       const speedMul = p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1;
+      const canSprint = p.sprinting && v.stamina > 1;
       const speed =
-        (p.crouching ? 1.6 : p.sprinting ? 6.4 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
+        (p.crouching ? 1.6 : canSprint ? 6.4 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
 
       const inputLen = Math.hypot(moveX, moveZ);
       let ix = 0;
