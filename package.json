@@ -9,8 +9,9 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3847",
     "enhance": "python3 scripts/enhance-wild-trail.py",
-    "test": "node scripts/test-moontrail.mjs",
-    "test:moontrail": "node scripts/test-moontrail.mjs"
+    "test": "node scripts/test-moontrail.mjs && node scripts/test-homestead.mjs",
+    "test:moontrail": "node scripts/test-moontrail.mjs",
+    "test:homestead": "node scripts/test-homestead.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^24.43.1",

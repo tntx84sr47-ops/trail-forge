@@ -93,6 +93,15 @@ Pet training runs **in the Dania Beach yard from the capture tower**, not as men
 
 XP per age lane stays in local save.
 
+## Trailstead (family “Rust” loop)
+
+On **Moontrail**, open **Homestead / Усадьба**:
+1. Claim a plot (start nearly empty).
+2. Gather resources (button or **G** in-round).
+3. Craft campfire → tent → cabin, stash, pet treats.
+4. Capture animals for hide/bait; level skills; feed pets.
+5. **Start over** wipes the homestead.
+
 ## Tests
 
 ```bash

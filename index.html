@@ -77,6 +77,31 @@ h1,h2{overflow-wrap:anywhere}
 
 
 
+
+/* === Trailstead UX === */
+#homestead .hs-grid{display:grid;gap:12px;max-width:560px}
+#homestead .hs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#homestead .hs-stat{background:rgba(0,0,0,.28);border:1px solid rgba(232,197,106,.28);border-radius:10px;padding:8px;text-align:center}
+#homestead .hs-stat b{display:block;font:700 18px Oswald,Impact,sans-serif;color:#e8c56a}
+#homestead .hs-stat span{font-size:11px;color:#c8d0c0}
+#homestead .hs-inv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#homestead .hs-res{background:rgba(255,255,255,.05);border-radius:8px;padding:8px;font-size:13px}
+#homestead .hs-res em{float:right;font-style:normal;color:#e8c56a;font-weight:700}
+#homestead .plots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#homestead .plot{border:1px solid rgba(220,229,203,.22);border-radius:12px;padding:12px;background:rgba(0,0,0,.22);text-align:left;cursor:pointer;color:inherit;font:inherit}
+#homestead .plot:hover{border-color:#e8c56a}
+#homestead .plot.on{border-color:#ff8a3a;box-shadow:0 0 0 1px #ff8a3a}
+#homestead .plot small{display:block;color:#9fb08e;margin-top:4px}
+#homestead .craft-list{display:flex;flex-direction:column;gap:8px}
+#homestead .craft{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(220,229,203,.15)}
+#homestead .craft p{margin:0;font-size:13px;color:#c8d0c0}
+#homestead .hs-banner{border:1px solid rgba(232,197,106,.4);border-radius:14px;padding:14px;background:linear-gradient(135deg,rgba(40,28,12,.7),rgba(12,22,18,.85));margin-bottom:12px}
+#homestead .hs-banner h3{margin:0 0 6px;font:700 22px Oswald,Impact,sans-serif;color:#f3e6c0}
+.family-actions{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:520px){.family-actions{grid-template-columns:1fr}#homestead .hs-stats,#homestead .hs-inv,#homestead .plots{grid-template-columns:1fr 1fr}}
+#hsToast{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:8;background:rgba(8,14,12,.88);border:1px solid rgba(232,197,106,.45);color:#f3efe4;padding:10px 16px;border-radius:10px;font:600 14px Rubik,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .3s}
+#hsToast.show{opacity:1}
+
 /* === Moontrail map UX === */
 .mapr.featured{position:relative;border:1px solid rgba(232,197,106,.45);border-radius:14px;padding:14px;margin:12px 0;background:
   linear-gradient(135deg,rgba(20,36,28,.92),rgba(12,22,30,.88)),
@@ -740,6 +765,7 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
 <div id="cineT"></div><div id="cineB"></div>
 
 <div id="zoneToast" hidden></div>
+<div id="hsToast" hidden></div>
 <div id="mtCompass" hidden><div class="mtz" id="mtZone"></div><div class="mtp" id="mtPoi"></div></div>
 <div id="floatFx"></div>
 <div id="partyFrames" hidden></div>
@@ -797,6 +823,7 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
     <button class="btn primary" id="bPlay" data-i18n="menu.play"></button>
     <div class="family-actions" role="group" aria-label="Family">
       <button class="btn fam-btn adam" id="bAdam" type="button"><span data-i18n="menu.adam.full">Адам · 1 годик</span><small data-i18n="menu.adam.hint">Тапы и пузыри</small></button>
+      <button class="btn fam-btn" id="bHomestead" type="button"><span data-i18n="menu.homestead">Усадьба</span><small data-i18n="menu.homestead.hint">Как в Rust · с нуля</small></button>
       <button class="btn fam-btn pets" id="bPets" type="button"><span data-i18n="menu.pets">Питомцы</span><small data-i18n="menu.pets.hint">Тренировки по возрастам</small></button>
     </div>
     <nav class="menu-nav" aria-label="Menu">
@@ -835,6 +862,29 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
     <p class="wallet" id="lgLeft"></p>
     <div class="lglist" id="lgList"></div>
     <button class="btn back" data-go="menu" data-i18n="back"></button>
+  </div>
+</section>
+
+
+<section class="screen" id="homestead" hidden>
+  <div class="panel">
+    <h2 id="hsTitle">Усадьба</h2>
+    <div class="hs-banner" id="hsBanner"></div>
+    <div class="hs-grid">
+      <div id="hsClaimBlock"></div>
+      <div id="hsSkills" class="hs-stats"></div>
+      <h3 id="hsInvTitle">Ресурсы</h3>
+      <div id="hsInv" class="hs-inv"></div>
+      <h3 id="hsCraftTitle">Крафт</h3>
+      <div id="hsCraft" class="craft-list"></div>
+      <div class="nrow" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn" id="hsGather" type="button">Собрать у участка</button>
+        <button class="btn" id="hsStashIn" type="button">В склад</button>
+        <button class="btn" id="hsStashOut" type="button">Со склада</button>
+        <button class="btn" id="hsWipe" type="button">С нуля</button>
+      </div>
+    </div>
+    <button class="btn back" data-go="menu" data-i18n="back">Назад</button>
   </div>
 </section>
 
@@ -1147,7 +1197,7 @@ function reportErr(where,e){try{console.warn(where,e);let b=document.getElementB
 window.addEventListener('error',ev=>reportErr('Ошибка',ev.error||ev.message));
 /* ---------- save ---------- */
 const KEY='dikiy-sled-v1';
-let save={coins:0,best:0,wins:0,games:0,trophies:0,maxTr:0,map:'dania',mode:'classic',familyId:'p1',family:null,quests:null,album:null,pets:{couple:{xp:0,best:{}},jackie:{xp:0,best:{}},teens:{xp:0,best:{}},tots:{xp:0,best:{}}},weapons:['lesnik'],weapon:'lesnik',blood:false,bloodV:1,room:[],kills:{},skins:['classic'],skin:'classic',name:'',lang:'',mute:false,week:null,pending:null,gfx:(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)?'low':'high',hands:'anim',handsV:2,up:{optic:0,stab:0,mag:0}};
+let save={coins:0,best:0,wins:0,games:0,trophies:0,maxTr:0,map:'dania',mode:'classic',familyId:'p1',family:null,quests:null,album:null,homestead:null,pets:{couple:{xp:0,best:{}},jackie:{xp:0,best:{}},teens:{xp:0,best:{}},tots:{xp:0,best:{}}},weapons:['lesnik'],weapon:'lesnik',blood:false,bloodV:1,room:[],kills:{},skins:['classic'],skin:'classic',name:'',lang:'',mute:false,week:null,pending:null,gfx:(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)?'low':'high',hands:'anim',handsV:2,up:{optic:0,stab:0,mag:0}};
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);save=Object.assign(save,p);save.up=Object.assign({optic:0,stab:0,mag:0},p.up||{});}}catch(e){}
 if(!Array.isArray(save.weapons))save.weapons=['lesnik'];if(!save.weapons.includes('lesnik'))save.weapons.push('lesnik');if(!save.weapons.includes(save.weapon))save.weapon='lesnik';
 /* ---------- languages ---------- */
@@ -1155,7 +1205,7 @@ const I18N={
 ru:{
  'u.m':'м','u.ms':'м/с','u.kg':'кг','back':'Назад','title':'Дикий след',
  'lede':'Отлов на 90 секунд. Выследите зверя, зафиксируйте в прицеле и наберите больше очков, чем соперник.',
- 'mode.lbl':'Режим','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'Без крови: семейный фотоотлов, мягкий соперник, общий счёт.','mode.classic.h':'Классический отлов: метка/транквилизатор, дуэль на очки.','mode.hardcore.h':'Смешной хардкор отлова: ветер злится, прицел шалит, соперник язвит.','menu.adam':'Адам','menu.adam.full':'Адам · 1 годик','menu.adam.hint':'Тапы и пузыри','menu.pets':'Питомцы','menu.pets.hint':'Во дворе на карте','fam.sel':'Семейный профиль','fam.name':'Имя','fam.ok':'OK','menu.quests':'Квесты','menu.album':'Альбом','quests.title':'Квесты','quests.lede':'Миссии для семьи у дома и на отлове.','album.title':'Альбом','album.lede':'Открытки двора, животные и сезоны.','hud.mission.photo':'Семейный кадр: сфотографируйте <b>{a}</b> (×2)','back':'Назад','menu.play':'Отлов','menu.maps':'Локации','menu.ars':'Арсенал','menu.help':'Как играть','menu.hall':'Зал славы','menu.league':'Рейтинг','menu.settings':'Настройки',
+ 'mode.lbl':'Режим','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'Без крови: семейный фотоотлов, мягкий соперник, общий счёт.','mode.classic.h':'Классический отлов: метка/транквилизатор, дуэль на очки.','mode.hardcore.h':'Смешной хардкор отлова: ветер злится, прицел шалит, соперник язвит.','menu.adam':'Адам','menu.adam.full':'Адам · 1 годик','menu.adam.hint':'Тапы и пузыри','menu.homestead':'Усадьба','menu.homestead.hint':'С нуля · участок · крафт','menu.pets':'Питомцы','menu.pets.hint':'Во дворе на карте','fam.sel':'Семейный профиль','fam.name':'Имя','fam.ok':'OK','menu.quests':'Квесты','menu.album':'Альбом','quests.title':'Квесты','quests.lede':'Миссии для семьи у дома и на отлове.','album.title':'Альбом','album.lede':'Открытки двора, животные и сезоны.','hud.mission.photo':'Семейный кадр: сфотографируйте <b>{a}</b> (×2)','back':'Назад','menu.play':'Отлов','menu.maps':'Локации','menu.ars':'Арсенал','menu.help':'Как играть','menu.hall':'Зал славы','menu.league':'Рейтинг','menu.settings':'Настройки',
  'st.cups':'Кубки','st.coins':'Монеты','st.best':'Рекорд','menu.loc':'Локация: {n}','menu.next':'До «{n}»: {a} из {b} кубков','menu.allopen':'Все локации открыты',
  'hud.you':'Вы','hud.rival':'Соперник','hud.mission':'Цель отлова: <b>{a}</b>, очки ×2','hud.breath':'Дыхание','hud.reload':'Зарядить','hud.scope':'Прицел','hud.unscope':'Убрать','hud.fire':'Отловить','hud.reloading':'Перезарядка…',
  'hud.lock':'Кликните по экрану, чтобы целиться мышью. Левая кнопка — прицел и выстрел, правая — убрать прицел, Esc — пауза',
@@ -1237,7 +1287,7 @@ ru:{
 en:{
  'u.m':'m','u.ms':'m/s','u.kg':'kg','back':'Back','title':'Wild Trail',
  'lede':'A 90-second live-capture duel. Track the animal, lock it in your scope and outscore your rival.',
- 'mode.lbl':'Mode','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'No blood: family photo-capture, gentler rival, shared score.','mode.classic.h':'Classic live capture: tag/tranquilize for points.','mode.hardcore.h':'Funny capture hardcore: angry wind, sneaky scope, cheeky rival.','menu.adam':'Adam','menu.adam.full':'Adam · toddler','menu.adam.hint':'Taps & bubbles','menu.pets':'Pets','menu.pets.hint':'On the yard map','fam.sel':'Family profile','fam.name':'Name','fam.ok':'OK','menu.quests':'Quests','menu.album':'Album','quests.title':'Quests','quests.lede':'Family missions at home and on capture runs.','album.title':'Album','album.lede':'Yard postcards, animals and seasons.','hud.mission.photo':'Family snap: photograph <b>{a}</b> (×2)','back':'Back','menu.play':'Catch','menu.maps':'Locations','menu.ars':'Arsenal','menu.help':'How to play','menu.hall':'Hall of Fame','menu.league':'Leaderboard','menu.settings':'Settings',
+ 'mode.lbl':'Mode','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'No blood: family photo-capture, gentler rival, shared score.','mode.classic.h':'Classic live capture: tag/tranquilize for points.','mode.hardcore.h':'Funny capture hardcore: angry wind, sneaky scope, cheeky rival.','menu.adam':'Adam','menu.adam.full':'Adam · toddler','menu.adam.hint':'Taps & bubbles','menu.homestead':'Homestead','menu.homestead.hint':'From zero · claim · craft','menu.pets':'Pets','menu.pets.hint':'On the yard map','fam.sel':'Family profile','fam.name':'Name','fam.ok':'OK','menu.quests':'Quests','menu.album':'Album','quests.title':'Quests','quests.lede':'Family missions at home and on capture runs.','album.title':'Album','album.lede':'Yard postcards, animals and seasons.','hud.mission.photo':'Family snap: photograph <b>{a}</b> (×2)','back':'Back','menu.play':'Catch','menu.maps':'Locations','menu.ars':'Arsenal','menu.help':'How to play','menu.hall':'Hall of Fame','menu.league':'Leaderboard','menu.settings':'Settings',
  'st.cups':'Cups','st.coins':'Coins','st.best':'Best','menu.loc':'Location: {n}','menu.next':'To “{n}”: {a} of {b} cups','menu.allopen':'All locations unlocked',
  'hud.you':'You','hud.rival':'Rival','hud.mission':'Capture target: <b>{a}</b>, points ×2','hud.breath':'Breath','hud.reload':'Reload','hud.scope':'Scope','hud.unscope':'Lower','hud.fire':'Capture','hud.reloading':'Reloading…',
  'hud.lock':'Click the screen to aim with the mouse. Left button raises the scope and fires, right button lowers it, Esc pauses',
@@ -1482,7 +1532,8 @@ const mapName=m=>t('map.'+m.id),anName=k=>t('an.'+k),anLow=k=>t('an.'+k+'.l'),an
 const wpName=id=>t('wp.'+id);
 
 if(save.handsV!==2){save.hands='anim';save.handsV=2;}
-function persist(){save.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}if(typeof ygCloudSave==='function')ygCloudSave();}
+function ensureTrailsteadSave(){if(window.Trailstead)Trailstead.ensure();}
+function persist(){ensureTrailsteadSave();save.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}if(typeof ygCloudSave==='function')ygCloudSave();}
 
 if(!Array.isArray(save.room))save.room=[];if(!Array.isArray(save.skins))save.skins=['classic'];if(!save.skin)save.skin='classic';if(!save.kills||typeof save.kills!=='object')save.kills={};
 LANG=save.lang||(()=>{const l=(navigator.language||'ru').slice(0,2).toLowerCase();return ['ru','uk','be','kk','uz'].includes(l)?'ru':(I18N[l]?l:'en');})();
@@ -2005,6 +2056,459 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* ---- end Moontrail modules ---- */
+/* ---- Trailstead homestead ---- */
+/**
+ * Trailstead — Rust-like family homestead on Moontrail Preserve.
+ * Start from zero → claim a plot → gather → craft → level self & pets.
+ */
+(function (root) {
+  const PLOTS = [
+    { id: 'ridge', x: -30, z: -280, zone: 'mistpine', ru: 'Хребет · сосны', en: 'Ridge · pines', risk: 2 },
+    { id: 'meadow', x: 300, z: 40, zone: 'meadow', ru: 'Луга · открыто', en: 'Meadows · open', risk: 1 },
+    { id: 'gorge', x: -280, z: 30, zone: 'gorge', ru: 'Ущелье · риск', en: 'Gorge · risky', risk: 3 },
+    { id: 'marsh', x: 280, z: 280, zone: 'marsh', ru: 'Марш · редко', en: 'Marsh · rare', risk: 2 },
+    { id: 'ruins', x: 260, z: -190, zone: 'stagcrown', ru: 'Руины · тихо', en: 'Ruins · quiet', risk: 1 },
+    { id: 'lakeside', x: 55, z: 40, zone: 'shore', ru: 'Озеро · вода', en: 'Lakeside · water', risk: 1 },
+  ];
+
+  const RES = ['wood', 'stone', 'fiber', 'resin', 'scrap', 'bait', 'water', 'hide'];
+
+  const RECIPES = [
+    { id: 'campfire', ru: 'Костёр', en: 'Campfire', need: { wood: 8, stone: 4 }, unlockTier: 0, build: 'campfire', tip: { ru: 'Тепло и крафт у огня', en: 'Warmth & crafting at the fire' } },
+    { id: 'tent', ru: 'Палатка', en: 'Tent', need: { wood: 12, fiber: 16 }, unlockTier: 0, build: 'tent', tier: 1, tip: { ru: 'Первый кров семьи', en: 'First family roof' } },
+    { id: 'crate', ru: 'Ящик запаса', en: 'Stash crate', need: { wood: 10, scrap: 4 }, unlockTier: 0, build: 'crate', tip: { ru: 'Общий семейный склад', en: 'Shared family stash' } },
+    { id: 'treat', ru: 'Лакомство псу', en: 'Pet treat', need: { bait: 3, fiber: 2 }, unlockTier: 0, item: 'treat', tip: { ru: '+XP питомцу', en: '+pet XP' } },
+    { id: 'dart_tip', ru: 'Наконечник дротика', en: 'Dart tip', need: { scrap: 6, resin: 3 }, unlockTier: 1, item: 'dart_tip', tip: { ru: 'Бонус к отлову', en: 'Capture bonus' } },
+    { id: 'fence', ru: 'Ограда участка', en: 'Plot fence', need: { wood: 20, stone: 8 }, unlockTier: 1, build: 'fence', tip: { ru: 'Граница усадьбы', en: 'Homestead border' } },
+    { id: 'cabin', ru: 'Изба егерей', en: 'Ranger cabin', need: { wood: 40, stone: 20, hide: 8, resin: 10 }, unlockTier: 1, build: 'cabin', tier: 2, tip: { ru: 'Настоящий дом семьи', en: 'Real family home' } },
+    { id: 'kennel', ru: 'Вольер', en: 'Pet kennel', need: { wood: 24, fiber: 12, hide: 4 }, unlockTier: 2, build: 'kennel', tip: { ru: 'Питомцы растут быстрее', en: 'Pets level faster' } },
+  ];
+
+  const ZONE_GATHER = {
+    mistpine: { wood: 3, resin: 2, fiber: 1 },
+    meadow: { fiber: 3, bait: 2, wood: 1 },
+    gorge: { stone: 3, scrap: 2, hide: 1 },
+    marsh: { fiber: 2, water: 3, bait: 2 },
+    stagcrown: { stone: 2, scrap: 2, resin: 1 },
+    shore: { water: 4, fiber: 1, bait: 1 },
+    lodge: { scrap: 1, wood: 1 },
+    lake: { water: 5 },
+    woodland: { wood: 2, fiber: 1, stone: 1 },
+  };
+
+  let campGroup = null;
+  let nodes = [];
+
+  function lang() {
+    return typeof LANG !== 'undefined' ? LANG : 'en';
+  }
+  function L(ru, en) {
+    return lang() === 'ru' ? ru : en;
+  }
+
+  function ensure() {
+    if (!save.homestead || typeof save.homestead !== 'object') {
+      save.homestead = blank();
+    }
+    const h = save.homestead;
+    if (!h.inv) h.inv = blank().inv;
+    RES.forEach(function (k) {
+      if (typeof h.inv[k] !== 'number') h.inv[k] = 0;
+    });
+    if (!h.stash) h.stash = {};
+    if (!h.skills) h.skills = { capture: 0, gather: 0, craft: 0, petcare: 0 };
+    if (!Array.isArray(h.built)) h.built = [];
+    if (!Array.isArray(h.items)) h.items = [];
+    if (typeof h.tier !== 'number') h.tier = 0;
+    if (typeof h.day !== 'number') h.day = 1;
+    return h;
+  }
+
+  function blank() {
+    return {
+      claimed: false,
+      plotId: null,
+      tier: 0,
+      inv: { wood: 0, stone: 0, fiber: 0, resin: 0, scrap: 0, bait: 0, water: 0, hide: 0 },
+      stash: {},
+      skills: { capture: 0, gather: 0, craft: 0, petcare: 0 },
+      built: [],
+      items: [],
+      day: 1,
+      firstRun: true,
+      captureBonus: 0,
+      petBoost: 1,
+    };
+  }
+
+  function skillLevel(xp) {
+    return Math.max(1, Math.floor(Math.sqrt((xp || 0) / 12)) + 1);
+  }
+
+  function addInv(k, n) {
+    const h = ensure();
+    h.inv[k] = Math.max(0, (h.inv[k] || 0) + n);
+  }
+
+  function hasNeed(need) {
+    const h = ensure();
+    return Object.keys(need).every(function (k) {
+      return (h.inv[k] || 0) >= need[k];
+    });
+  }
+
+  function payNeed(need) {
+    Object.keys(need).forEach(function (k) {
+      addInv(k, -need[k]);
+    });
+  }
+
+  function addSkill(key, amt) {
+    const h = ensure();
+    h.skills[key] = (h.skills[key] || 0) + amt;
+  }
+
+  function plotById(id) {
+    return PLOTS.find(function (p) {
+      return p.id === id;
+    });
+  }
+
+  function claim(plotId) {
+    const h = ensure();
+    const p = plotById(plotId);
+    if (!p) return false;
+    h.claimed = true;
+    h.plotId = plotId;
+    h.firstRun = false;
+    // starter scraps — almost nothing, Rust-like
+    h.inv.wood = Math.max(h.inv.wood, 3);
+    h.inv.fiber = Math.max(h.inv.fiber, 2);
+    h.inv.stone = Math.max(h.inv.stone, 1);
+    if (typeof persist === 'function') persist();
+    rebuildCamp();
+    return true;
+  }
+
+  function wipe() {
+    save.homestead = blank();
+    if (typeof persist === 'function') persist();
+    clearCamp();
+  }
+
+  function gatherAt(zone, mul) {
+    const h = ensure();
+    if (!h.claimed) return null;
+    const table = ZONE_GATHER[zone] || ZONE_GATHER.woodland;
+    const lv = skillLevel(h.skills.gather);
+    const out = {};
+    Object.keys(table).forEach(function (k) {
+      const n = Math.max(1, Math.round(table[k] * (mul || 1) * (0.7 + lv * 0.08)));
+      addInv(k, n);
+      out[k] = n;
+    });
+    addSkill('gather', 4 + lv);
+    h.day += 0; // gather doesn't advance day alone
+    if (typeof persist === 'function') persist();
+    return out;
+  }
+
+  function gatherNearLook() {
+    if (!window.MoontrailHeight || typeof yaw === 'undefined') {
+      return gatherAt('woodland', 1);
+    }
+    const dist = 35;
+    const x = Math.sin(yaw) * dist;
+    const z = Math.cos(yaw) * dist;
+    const zone = MoontrailHeight.moontrailZone(x, z);
+    return gatherAt(zone, 1);
+  }
+
+  function onCaptureSuccess(animalType) {
+    const h = ensure();
+    if (!h.claimed) return;
+    addInv('hide', 1 + (animalType === 'moose' || animalType === 'bear' ? 1 : 0));
+    addInv('bait', 1);
+    if (animalType === 'wolf') addInv('scrap', 1);
+    addSkill('capture', 6 + (h.captureBonus || 0));
+    if (typeof persist === 'function') persist();
+  }
+
+  function craft(recipeId) {
+    const h = ensure();
+    const r = RECIPES.find(function (x) {
+      return x.id === recipeId;
+    });
+    if (!r) return { ok: false, err: 'missing' };
+    if (h.tier < (r.unlockTier || 0)) return { ok: false, err: 'tier' };
+    if (!hasNeed(r.need)) return { ok: false, err: 'need' };
+    payNeed(r.need);
+    addSkill('craft', 8);
+    if (r.build) {
+      if (h.built.indexOf(r.build) < 0) h.built.push(r.build);
+      if (typeof r.tier === 'number') h.tier = Math.max(h.tier, r.tier);
+      if (r.build === 'kennel') h.petBoost = 1.35;
+      rebuildCamp();
+    }
+    if (r.item) {
+      h.items.push(r.item);
+      if (r.item === 'dart_tip') h.captureBonus = Math.min(5, (h.captureBonus || 0) + 1);
+      if (r.item === 'treat') feedPetTreat();
+    }
+    if (typeof persist === 'function') persist();
+    return { ok: true, recipe: r };
+  }
+
+  function feedPetTreat() {
+    const h = ensure();
+    addSkill('petcare', 10);
+    if (!save.pets) return;
+    const boost = Math.round(12 * (h.petBoost || 1));
+    ['couple', 'jackie', 'teens', 'tots'].forEach(function (k) {
+      if (save.pets[k]) save.pets[k].xp = (save.pets[k].xp || 0) + boost;
+    });
+  }
+
+  function depositStash() {
+    const h = ensure();
+    if (h.built.indexOf('crate') < 0) return false;
+    RES.forEach(function (k) {
+      const n = h.inv[k] || 0;
+      if (n > 0) {
+        h.stash[k] = (h.stash[k] || 0) + n;
+        h.inv[k] = 0;
+      }
+    });
+    if (typeof persist === 'function') persist();
+    return true;
+  }
+
+  function withdrawStash() {
+    const h = ensure();
+    Object.keys(h.stash || {}).forEach(function (k) {
+      const n = h.stash[k] || 0;
+      if (n > 0) {
+        addInv(k, n);
+        h.stash[k] = 0;
+      }
+    });
+    if (typeof persist === 'function') persist();
+    return true;
+  }
+
+  function clearCamp() {
+    if (campGroup && campGroup.parent) campGroup.parent.remove(campGroup);
+    campGroup = null;
+    nodes.forEach(function (n) {
+      if (n.g && n.g.parent) n.g.parent.remove(n.g);
+    });
+    nodes = [];
+  }
+
+  function rebuildCamp() {
+    clearCamp();
+    if (typeof world === 'undefined' || !world) return;
+    if (typeof M === 'undefined' || !M || M.id !== 'moontrail') return;
+    const h = ensure();
+    if (!h.claimed) return;
+    const p = plotById(h.plotId);
+    if (!p) return;
+    const g = new THREE.Group();
+    const wood = new THREE.MeshLambertMaterial({ color: 0x6a5238 });
+    const stone = new THREE.MeshLambertMaterial({ color: 0x7a7870 });
+
+    // ground ring
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.8, 0.15, 16), new THREE.MeshLambertMaterial({ color: 0x5a6a40 }));
+    pad.position.y = 0.05;
+    g.add(pad);
+
+    if (h.built.indexOf('campfire') >= 0 || h.tier === 0) {
+      const pit = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.25, 8), stone);
+      pit.position.set(1.2, 0.15, 0.8);
+      g.add(pit);
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.35, 0.8, 6),
+        new THREE.MeshLambertMaterial({ color: 0xff8a2a, emissive: 0xaa3300 })
+      );
+      flame.position.set(1.2, 0.7, 0.8);
+      flame.userData.hsFlame = true;
+      g.add(flame);
+    }
+    if (h.built.indexOf('tent') >= 0 || h.tier >= 1) {
+      const tent = new THREE.Mesh(new THREE.ConeGeometry(1.8, 2.2, 4), new THREE.MeshLambertMaterial({ color: 0x8a6a40 }));
+      tent.position.set(-1.5, 1.1, -0.5);
+      tent.rotation.y = 0.4;
+      g.add(tent);
+    }
+    if (h.built.indexOf('cabin') >= 0 || h.tier >= 2) {
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 2.8), wood);
+      cabin.position.set(-0.2, 1.2, -1.8);
+      g.add(cabin);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.1, 4), new THREE.MeshLambertMaterial({ color: 0x3a2a1a }));
+      roof.position.set(-0.2, 2.7, -1.8);
+      roof.rotation.y = Math.PI / 4;
+      g.add(roof);
+    }
+    if (h.built.indexOf('crate') >= 0) {
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), wood);
+      crate.position.set(2.2, 0.4, -1.2);
+      g.add(crate);
+    }
+    if (h.built.indexOf('kennel') >= 0) {
+      const ken = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.4), wood);
+      ken.position.set(2.0, 0.55, 1.6);
+      g.add(ken);
+    }
+    if (h.built.indexOf('fence') >= 0) {
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12), wood);
+        post.position.set(Math.cos(a) * 5.2, 0.55, Math.sin(a) * 5.2);
+        g.add(post);
+      }
+    }
+
+    // flag
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 3.2, 6), wood);
+    pole.position.set(3.2, 1.6, 0.2);
+    g.add(pole);
+    const flag = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.1, 0.65),
+      new THREE.MeshLambertMaterial({ color: 0xc45d20, side: THREE.DoubleSide })
+    );
+    flag.position.set(3.75, 2.8, 0.2);
+    flag.userData.hsFlag = true;
+    g.add(flag);
+
+    const y = typeof H === 'function' ? H(p.x, p.z) : 0;
+    g.position.set(p.x, y, p.z);
+    if (typeof noRayMesh === 'function') noRayMesh(g);
+    world.add(g);
+    campGroup = g;
+
+    // resource nodes near plot
+    spawnNodes(p);
+  }
+
+  function spawnNodes(plot) {
+    nodes.forEach(function (n) {
+      if (n.g && n.g.parent) n.g.parent.remove(n.g);
+    });
+    nodes = [];
+    if (typeof world === 'undefined') return;
+    const matW = new THREE.MeshLambertMaterial({ color: 0x4a7a3a });
+    const matS = new THREE.MeshLambertMaterial({ color: 0x8a8880 });
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 8 + Math.random() * 18;
+      const x = plot.x + Math.cos(a) * r;
+      const z = plot.z + Math.sin(a) * r;
+      const kind = i % 2 === 0 ? 'wood' : 'stone';
+      const mesh = new THREE.Mesh(
+        kind === 'wood' ? new THREE.ConeGeometry(0.5, 1.4, 5) : new THREE.DodecahedronGeometry(0.45),
+        kind === 'wood' ? matW : matS
+      );
+      const y = typeof H === 'function' ? H(x, z) : 0;
+      mesh.position.set(x, y + 0.5, z);
+      if (typeof noRayMesh === 'function') noRayMesh(mesh);
+      world.add(mesh);
+      nodes.push({ g: mesh, kind: kind, x: x, z: z, left: 3 });
+    }
+  }
+
+  function tryHarvestNode() {
+    if (typeof yaw === 'undefined') return null;
+    const lx = Math.sin(yaw) * 18;
+    const lz = Math.cos(yaw) * 18;
+    let best = null;
+    let bd = 12;
+    nodes.forEach(function (n) {
+      const d = Math.hypot(n.x - lx, n.z - lz);
+      // also relative to player at 0,0 — nodes are world coords; player looks from origin
+      const d2 = Math.hypot(n.x, n.z);
+      const ang = Math.atan2(n.x, n.z);
+      let diff = ang - yaw;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) < 0.45 && d2 < 55 && d2 < bd && n.left > 0) {
+        bd = d2;
+        best = n;
+      }
+    });
+    if (!best) return gatherNearLook();
+    best.left--;
+    addInv(best.kind, 2);
+    if (best.kind === 'wood') addInv('fiber', 1);
+    if (best.kind === 'stone') addInv('scrap', 1);
+    addSkill('gather', 3);
+    if (best.left <= 0 && best.g && best.g.parent) best.g.parent.remove(best.g);
+    if (typeof persist === 'function') persist();
+    return { node: best.kind, left: best.left };
+  }
+
+  function upd(dt) {
+    if (!campGroup) return;
+    const t = performance.now() * 0.001;
+    campGroup.children.forEach(function (c) {
+      if (c.userData.hsFlame) {
+        c.scale.y = 0.85 + Math.sin(t * 8) * 0.2;
+        c.rotation.y += dt * 2;
+      }
+      if (c.userData.hsFlag) {
+        c.rotation.y = Math.sin(t * 2) * 0.3;
+      }
+    });
+  }
+
+  function summary() {
+    const h = ensure();
+    const p = plotById(h.plotId);
+    return {
+      claimed: h.claimed,
+      plot: p,
+      tier: h.tier,
+      inv: h.inv,
+      stash: h.stash,
+      skills: {
+        capture: skillLevel(h.skills.capture),
+        gather: skillLevel(h.skills.gather),
+        craft: skillLevel(h.skills.craft),
+        petcare: skillLevel(h.skills.petcare),
+      },
+      xp: h.skills,
+      built: h.built,
+      items: h.items,
+      day: h.day,
+      firstRun: h.firstRun,
+    };
+  }
+
+  root.Trailstead = {
+    PLOTS: PLOTS,
+    RES: RES,
+    RECIPES: RECIPES,
+    ensure: ensure,
+    blank: blank,
+    claim: claim,
+    wipe: wipe,
+    gatherAt: gatherAt,
+    gatherNearLook: gatherNearLook,
+    tryHarvestNode: tryHarvestNode,
+    onCaptureSuccess: onCaptureSuccess,
+    craft: craft,
+    depositStash: depositStash,
+    withdrawStash: withdrawStash,
+    rebuildCamp: rebuildCamp,
+    clearCamp: clearCamp,
+    upd: upd,
+    summary: summary,
+    skillLevel: skillLevel,
+    L: L,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- end Trailstead ---- */
+/* Trailstead wired */
 const MAPS=[
   {id:'dania',name:'Dania Beach',need:0,desc:'1464 W Dixie Highway — real streets and satellite ground around your home.',
    sky:0xb8d4ea,fog:[130,650],hemi:[0xf4f0e4,0x4a5a48,.98],sun:[0xffe8c4,.78],ground:[0x6a8a4a,0x8a9a5a,0x4a6a3a],amp:.08,
@@ -2284,6 +2788,8 @@ function clearMapLife(){
   mapNpcs.forEach(n=>{if(n.g&&n.g.parent)n.g.parent.remove(n.g);});mapNpcs=[];
   mapBirds.forEach(b=>{if(b.g&&b.g.parent)b.g.parent.remove(b.g);});mapBirds=[];
   mapDecor=null;
+  if(window.MoontrailLife)try{MoontrailLife.clearMoontrailLife();}catch(e){}
+  if(window.Trailstead)try{Trailstead.clearCamp();}catch(e){}
 }
 function noRayMesh(m){m.raycast=function(){};m.traverse(o=>{o.raycast=function(){};});return m;}
 function makeNpcFigure(style){
@@ -2740,6 +3246,7 @@ function buildWorld(map){
     }else{
       // sanctuary: ranger landmarks instead of Florida yard
       try{if(window.MoontrailLife)MoontrailLife.buildMoontrailLife(world,rng,SH);}catch(e){reportErr('Moontrail',e);}
+      try{if(window.Trailstead){Trailstead.ensure();Trailstead.rebuildCamp();}}catch(e){reportErr('Усадьба',e);}
       try{buildMapNpcs(world,rng,SH);}catch(e){reportErr('NPC',e);}
     }
     try{buildMapBirds(world,rng);}catch(e){reportErr('Птицы',e);}
@@ -4424,7 +4931,7 @@ function hitAnimal(a,mesh,point,dist){
     if(wasCharging)bon.push([t('b.stop'),120]);
     const tr=makeTrophy(a,dist);addTrophy(tr);if(tr.tier)bon.push([t('b.'+tr.tier),TIER_BONUS[tr.tier]]);
     const sum=bon.reduce((s,b)=>s+b[1],0),pts=base+sum;
-    G.score+=pts;G.bonus+=sum;G.kills++;G.lastKill=G.time;if(zone==='head')G.heads++;G.roundDeer=(G.roundDeer||0)+(a.type==='deer'?1:0);G.roundBoar=(G.roundBoar||0)+(a.type==='boar'?1:0);try{unlockAlbum('animals',a.type,anName(a.type));}catch(e){}if(zone==='head'||zone==='heart')G.beauty++;
+    G.score+=pts;G.bonus+=sum;G.kills++;G.lastKill=G.time;if(zone==='head')G.heads++;G.roundDeer=(G.roundDeer||0)+(a.type==='deer'?1:0);G.roundBoar=(G.roundBoar||0)+(a.type==='boar'?1:0);try{unlockAlbum('animals',a.type,anName(a.type));}catch(e){}try{if(window.Trailstead)Trailstead.onCaptureSuccess(a.type);}catch(e){}if(zone==='head'||zone==='heart')G.beauty++;
     if((zone==='heart'||zone==='lungs')&&Math.random()<.65){a.dying=a.dyingT=1+Math.random()*1.8;a.kickT=zone==='heart'?.42:0;a.state='flee';a.startle=0;a.fleeT=99;a.fleeDir=Math.atan2(-a.z,a.x)+(Math.random()-.5)*.8;a.hp=0;}
     else startDeath(a,zone==='head'||zone==='neck'?'drop':'stumble');
     pop('+'+pts);
@@ -4954,6 +5461,7 @@ function mmoTick(){
   mmoRenderParty();mmoRenderQuest();mmoUpdateTarget();mmoUpdatePlates();mmoDrawMini();
   if(frame%20===0)moontrailZoneTick();
   if(window.MoontrailLife)try{MoontrailLife.updMoontrailLife(1/60);}catch(e){}
+  if(window.Trailstead)try{Trailstead.upd(1/60);}catch(e){}
   if(frame%45===0)mmoRenderXp();
 }
 
@@ -6043,6 +6551,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!G.scoped&&!locked()){pauseGame();return;}
   if(e.code==='Space'){e.preventDefault();if(!e.repeat){if(!G.scoped)setScope(true);else if(adsOn)shoot();}}
   else if(e.code==='KeyE'||e.code==='KeyQ'){if(!e.repeat)setScope(!G.scoped);}
+  else if(e.code==='KeyG'&&G.running&&M&&M.id==='moontrail'&&window.Trailstead){const r=Trailstead.tryHarvestNode();if(r){hsToast((LANG==='ru'?'Добыча':'Gather')+'');mmoLog((LANG==='ru'?'Добыча ресурсов':'Resource gather'),'loot');}}
   else if(e.code==='KeyR'){reload();}
   else if(e.code==='KeyH'){document.documentElement.classList.toggle('clean');} // capture mode: clean frame for screenshots and video
   else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){G.holding=true;$('#bBreath').classList.add('on');}
@@ -6268,7 +6777,7 @@ function renderDiff(){const seg=$('#diffSeg');if(!seg)return;seg.innerHTML='';
   Object.keys(DIFF).forEach(k=>{const b=document.createElement('button');b.textContent=t('diff.'+k);b.className=(save.diff||'normal')===k?'on':'';
     b.addEventListener('click',()=>{save.diff=k;persist();renderDiff();});seg.appendChild(b);});
   $('#diffHint').textContent=t('diff.hint',{m:num(diffK().r)});}
-const screens=['menu','maps','arsenal','help','results','pause','hall','league','settings','reward','quests','album','adam','adamTap','adamBubbles','adamPaint','pets','petsCouple','petsJackie','petsTeens','petsTots','petGame'];
+const screens=['menu','maps','arsenal','help','results','pause','hall','league','settings','reward','quests','album','homestead','adam','adamTap','adamBubbles','adamPaint','pets','petsCouple','petsJackie','petsTeens','petsTots','petGame'];
 function showScreen(id){
   screens.forEach(s=>{const el=$('#'+s);const on=s===id;if(el.hidden===on){/* force replay */}el.hidden=!on;if(on){el.style.animation='none';void el.offsetWidth;el.style.animation='';}});
   if(id==='menu'){ensureWeek();if(save.pending){showScreen('reward');return;}}
@@ -6280,6 +6789,7 @@ function showScreen(id){
     if(M.id!==save.map){buildWorld(cm);clearAnimals();}
   }
   if(id==='maps')renderMaps();
+  if(id==='homestead')renderHomestead();
   if(id==='hall')renderHall();
   if(id==='league')renderLeague();
   if(id==='settings')renderSettings();
@@ -6291,7 +6801,8 @@ function showScreen(id){
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.go)));
 $('#bPlay').addEventListener('click',startGame);
-$('#bPets')&&$('#bPets').addEventListener('click',()=>petsOpen());
+$('#bHomestead')&&$('#bHomestead').addEventListener('click',()=>{if(save.map!=='moontrail'){save.map='moontrail';persist();}showScreen('homestead');});
+$('#bPets').addEventListener('click',()=>petsOpen());
 $('#bPetsCouple')&&$('#bPetsCouple').addEventListener('click',()=>petsOpenLane('couple'));
 $('#bPetsJackie')&&$('#bPetsJackie').addEventListener('click',()=>petsOpenLane('jackie'));
 $('#bPetsTeens')&&$('#bPetsTeens').addEventListener('click',()=>petsOpenLane('teens'));
@@ -6332,6 +6843,80 @@ $('#bPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropaga
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();});
 $('#bResArs').addEventListener('click',()=>showScreen('arsenal'));
 $('#bHelp').addEventListener('click',()=>showScreen('help'));
+
+
+/* ---------- Trailstead UI (Rust-like family homestead) ---------- */
+function hsToast(msg){
+  const el=$('#hsToast');if(!el)return;
+  el.textContent=msg;el.hidden=false;el.classList.add('show');
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true;},300);},2200);
+}
+function renderHomestead(){
+  if(!window.Trailstead)return;
+  Trailstead.ensure();
+  const ru=LANG==='ru';
+  const s=Trailstead.summary();
+  $('#hsTitle').textContent=ru?'Усадьба следа':'Trailstead';
+  const ban=$('#hsBanner');
+  if(!s.claimed){
+    ban.innerHTML='<h3>'+(ru?'Начни с нуля':'Start from nothing')+'</h3><p>'+(ru?'Как в Rust: выбери участок на Лунном следе, добывай ресурсы, строй лагерь, качай себя и питомцев. Семья делит склад.':'Like Rust: claim a Moontrail plot, gather, build, level yourself and pets. Family shares a stash.')+'</p>';
+  }else{
+    const pn=s.plot?(ru?s.plot.ru:s.plot.en):'—';
+    ban.innerHTML='<h3>'+pn+'</h3><p>'+(ru?'Уровень усадьбы':'Homestead tier')+': <b>'+s.tier+'</b> · '+(ru?'День':'Day')+' '+s.day+' · '+(ru?'Постройки':'Built')+': '+(s.built.join(', ')||'—')+'</p>';
+  }
+  const claim=$('#hsClaimBlock');
+  if(!s.claimed){
+    claim.innerHTML='<h3>'+(ru?'Выбери место':'Choose a plot')+'</h3><div class="plots">'+Trailstead.PLOTS.map(p=>'<button class="plot" data-plot="'+p.id+'"><b>'+(ru?p.ru:p.en)+'</b><small>'+(ru?'риск ':'risk ')+p.risk+'/3</small></button>').join('')+'</div>';
+    claim.querySelectorAll('.plot').forEach(btn=>btn.addEventListener('click',()=>{
+      Trailstead.claim(btn.dataset.plot);
+      if(typeof buildWorld==='function'){try{buildWorld(mapById('moontrail'));}catch(e){}}
+      hsToast(ru?'Участок занят. Добывай и строй.':'Plot claimed. Gather and build.');
+      renderHomestead();
+    }));
+  }else claim.innerHTML='';
+  const sk=$('#hsSkills');
+  const labels=ru?{capture:'Отлов',gather:'Добыча',craft:'Крафт',petcare:'Питомцы'}:{capture:'Capture',gather:'Gather',craft:'Craft',petcare:'Pets'};
+  sk.innerHTML=Object.keys(labels).map(k=>'<div class="hs-stat"><b>'+s.skills[k]+'</b><span>'+labels[k]+'</span></div>').join('');
+  const resLab=ru?{wood:'Дерево',stone:'Камень',fiber:'Волокно',resin:'Смола',scrap:'Металл',bait:'Приманка',water:'Вода',hide:'Шкура'}:{wood:'Wood',stone:'Stone',fiber:'Fiber',resin:'Resin',scrap:'Scrap',bait:'Bait',water:'Water',hide:'Hide'};
+  $('#hsInvTitle').textContent=ru?'Карманы':'Pockets';
+  $('#hsInv').innerHTML=Trailstead.RES.map(k=>'<div class="hs-res">'+resLab[k]+'<em>'+(s.inv[k]|0)+'</em></div>').join('');
+  $('#hsCraftTitle').textContent=ru?'Верстак':'Crafting';
+  const craft=$('#hsCraft');
+  craft.innerHTML=Trailstead.RECIPES.map(r=>{
+    const locked=s.tier<(r.unlockTier||0);
+    const need=Object.keys(r.need).map(k=>resLab[k]+' '+r.need[k]).join(', ');
+    const title=ru?r.ru:r.en; const tip=ru?r.tip.ru:r.tip.en;
+    return '<div class="craft"><div><b>'+title+'</b><p>'+tip+' · '+need+(locked?(ru?' · нужен тир ':' · needs tier ')+r.unlockTier:'')+'</p></div><button class="btn" data-craft="'+r.id+'" '+(locked?'disabled':'')+'>'+(ru?'Скрафтить':'Craft')+'</button></div>';
+  }).join('');
+  craft.querySelectorAll('[data-craft]').forEach(b=>b.addEventListener('click',()=>{
+    const res=Trailstead.craft(b.dataset.craft);
+    if(!res.ok){hsToast(ru?(res.err==='need'?'Не хватает ресурсов':'Пока недоступно'):(res.err==='need'?'Need more resources':'Locked'));return;}
+    hsToast((ru?'Готово: ':'Crafted: ')+(ru?res.recipe.ru:res.recipe.en));
+    renderHomestead();
+  }));
+  $('#hsGather').textContent=ru?'Собрать у участка':'Gather at plot';
+  $('#hsStashIn').textContent=ru?'В семейный склад':'To family stash';
+  $('#hsStashOut').textContent=ru?'Со склада':'From stash';
+  $('#hsWipe').textContent=ru?'Начать с нуля':'Wipe · start over';
+}
+document.addEventListener('DOMContentLoaded',()=>{});
+(function bindHomesteadBtns(){
+  const ready=()=>{
+    const g=$('#hsGather'), a=$('#hsStashIn'), b=$('#hsStashOut'), w=$('#hsWipe');
+    if(!g||g._hs)return; g._hs=1;
+    g.addEventListener('click',()=>{
+      if(!window.Trailstead)return; const h=Trailstead.ensure();
+      if(!h.claimed){hsToast(LANG==='ru'?'Сначала выбери участок':'Claim a plot first');return;}
+      const p=Trailstead.PLOTS.find(x=>x.id===h.plotId); const out=Trailstead.gatherAt(p?p.zone:'woodland',1.2);
+      const parts=Object.keys(out||{}).map(k=>k+'+'+out[k]).join(' ');
+      hsToast((LANG==='ru'?'Добыча: ':'Gathered: ')+parts); renderHomestead();
+    });
+    a.addEventListener('click',()=>{if(Trailstead.depositStash()){hsToast(LANG==='ru'?'Сложено в склад':'Stored in stash');renderHomestead();}else hsToast(LANG==='ru'?'Скрафти ящик запаса':'Craft a stash crate');});
+    b.addEventListener('click',()=>{Trailstead.withdrawStash();hsToast(LANG==='ru'?'Забрано со склада':'Withdrew stash');renderHomestead();});
+    w.addEventListener('click',()=>{if(!confirm(LANG==='ru'?'Сбросить усадьбу и начать с нуля?':'Wipe homestead and start from zero?'))return;Trailstead.wipe();renderHomestead();hsToast(LANG==='ru'?'Снова с нуля':'Back to zero');});
+  };
+  setTimeout(ready,0); setTimeout(ready,500);
+})();
 
 function renderMaps(){
   $('#trWallet').textContent=t('maps.have',{n:save.trophies});
