@@ -1,0 +1,388 @@
+import './style.css';
+import * as THREE from 'three';
+import { createGame } from './mock-game';
+import { createTerrain, createWater, createGrass, createTrees, createReeds, createCampProps } from './render/terrain';
+import { createSky } from './render/sky';
+import { WeatherFx } from './render/weather';
+import {
+  createHeroStylized,
+  createAdamCompanion,
+  createCharacter,
+  type CharacterRig,
+  type HeroTextures,
+  type AdamTextures,
+} from './actors/character';
+import { FaunaView } from './actors/fauna';
+import { BuildView } from './world/builds';
+import { ResourceView } from './world/resources';
+import { CameraRig } from './camera/rig';
+import { createControlState, DesktopInput } from './input/controls';
+import { mountHud } from './ui/hud';
+import { setLocale, getLocale } from './i18n';
+
+setLocale(getLocale());
+
+const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
+const uiRoot = document.querySelector<HTMLElement>('#ui-root')!;
+let game = createGame({ seed: 42, mapId: 'moontrail' });
+const hud = mountHud(uiRoot, game);
+const deskState = createControlState();
+const desktop = new DesktopInput(canvas, deskState);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const gl = renderer.getContext();
+const isSoftware =
+  /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER) || '')) ||
+  navigator.userAgent.includes('HeadlessChrome');
+
+function applyQuality() {
+  const q = game.state.quality;
+  const soft = isSoftware || q === 'low';
+  renderer.shadowMap.enabled = !soft && q === 'high';
+  if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
+}
+
+const scene = new THREE.Scene();
+const sky = createSky(scene);
+const weather = new WeatherFx(isSoftware ? 400 : 1400);
+scene.add(weather.rain);
+
+let terrain = createTerrain(game, game.state.quality);
+let water = createWater(game);
+let grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
+let trees = createTrees(game, isSoftware ? 130 : game.state.quality === 'high' ? 310 : 210);
+let reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
+let camp = createCampProps(game);
+scene.add(terrain, water, grass, trees, reeds, camp);
+
+const fauna = new FaunaView();
+const builds = new BuildView();
+const resources = new ResourceView();
+scene.add(fauna.group, builds.group, resources.group);
+// Debug counts for density checks (dev / soft-GL QA)
+(window as unknown as { __tf?: Record<string, unknown> }).__tf = {
+  game,
+  scene,
+  counts: () => ({
+    animals: game.state.animals.length,
+    birds: game.state.animals.filter((a) =>
+      ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
+    ).length,
+    natives: game.state.npcs.length,
+    horses: game.state.horses.length,
+    trees: (trees.children[0] as THREE.InstancedMesh | undefined)?.count ?? 0,
+    resources: game.state.resources.length,
+    byKind: game.state.resources.reduce(
+      (acc, n) => {
+        acc[n.kind] = (acc[n.kind] ?? 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    ),
+  }),
+  goNear(kind?: string) {
+    const n = game.state.resources.find((r) => r.hp > 0 && (!kind || r.kind === kind));
+    if (!n) return null;
+    game.state.player.position.x = n.x + 1.2;
+    game.state.player.position.z = n.z + 1.2;
+    game.state.player.position.y = game.heightAt(n.x, n.z) + 1;
+    game.state.player.yaw = Math.atan2(n.x - game.state.player.position.x, n.z - game.state.player.position.z);
+    return n.id;
+  },
+  goLake() {
+    const a = game.state.animals.find((x) => x.kind === 'crocodile' || x.kind === 'alligator');
+    if (!a) return null;
+    game.state.player.position.x = a.x - 6;
+    game.state.player.position.z = a.z - 4;
+    game.state.player.position.y = game.heightAt(a.x, a.z) + 1;
+    game.state.player.yaw = Math.atan2(a.x - game.state.player.position.x, a.z - game.state.player.position.z);
+    return a.id;
+  },
+  goCamp() {
+    const c = game.state.camp;
+    // Stay inside the clear camp pad (harvest trees start ~5.5m out)
+    game.state.player.position.x = c.x - 0.4;
+    game.state.player.position.z = c.z + 1.2;
+    game.state.player.position.y = game.heightAt(c.x, c.z) + 1;
+    game.state.player.yaw = 0.35;
+    game.state.companion.carried = false;
+    game.state.companion.x = c.x + 1.1;
+    game.state.companion.z = c.z + 2.0;
+    game.state.companion.y = game.heightAt(c.x + 1.1, c.z + 2.0);
+    game.state.companion.yaw = -0.4;
+    return true;
+  },
+  /** Stand clear of trunks, look into the harvest ring + forest. */
+  lookTrees() {
+    const c = game.state.camp;
+    const ang = 1.05;
+    const r = 3.2;
+    game.state.player.position.x = c.x + Math.sin(ang) * r;
+    game.state.player.position.z = c.z + Math.cos(ang) * r;
+    game.state.player.position.y = game.heightAt(game.state.player.position.x, game.state.player.position.z) + 1;
+    game.state.player.yaw = ang;
+    game.state.player.pitch = -0.18;
+    return true;
+  },
+  goVillage(id = 'lakeside') {
+    const n = game.state.npcs.find((x) => x.villageId === id) ?? game.state.npcs[0];
+    if (!n) return null;
+    game.state.player.position.x = n.homeX + 6;
+    game.state.player.position.z = n.homeZ + 4;
+    game.state.player.position.y = game.heightAt(n.homeX, n.homeZ) + 1;
+    game.state.player.yaw = Math.atan2(n.homeX - game.state.player.position.x, n.homeZ - game.state.player.position.z);
+    game.state.player.pitch = -0.1;
+    return n.villageId;
+  },
+};
+
+const camRig = new CameraRig();
+let heroTextures: HeroTextures | undefined;
+let adamTextures: AdamTextures | undefined;
+let character: CharacterRig = createHeroStylized();
+character.setSlots?.(game.state.player.slots);
+scene.add(character.root);
+let adam: CharacterRig = createAdamCompanion();
+scene.add(adam.root);
+
+const texLoader = new THREE.TextureLoader();
+Promise.all([
+  texLoader.loadAsync('./assets/characters/jacqueline-portrait.png'),
+  texLoader.loadAsync('./assets/characters/jacqueline-shirt.jpg'),
+  texLoader.loadAsync('./assets/characters/jacqueline-jeans.jpg'),
+  texLoader.loadAsync('./assets/characters/jacqueline-cast.jpg'),
+])
+  .then(([face, shirt, jeans, cast]) => {
+    heroTextures = { face, shirt, jeans, cast };
+    scene.remove(character.root);
+    character = createHeroStylized(heroTextures);
+    scene.add(character.root);
+  })
+  .catch((err) => console.warn('hero textures', err));
+
+Promise.all([
+  texLoader.loadAsync('./assets/characters/adam-portrait.png'),
+  texLoader.loadAsync('./assets/characters/companion-tee.jpg'),
+  texLoader.loadAsync('./assets/characters/companion-trousers.jpg'),
+])
+  .then(([face, shirt, pants]) => {
+    adamTextures = { face, shirt, pants };
+    scene.remove(adam.root);
+    adam = createAdamCompanion(adamTextures);
+    scene.add(adam.root);
+  })
+  .catch((err) => console.warn('adam textures', err));
+
+// Collide camera with trunks / terrain / buildings — crowns stay translucent & non-blocking
+let colliders: THREE.Object3D[] = [terrain, trees.children[0], builds.group, camp];
+let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+
+function rebuildWorld() {
+  scene.remove(terrain, water, grass, trees, reeds, camp);
+  terrain.geometry.dispose();
+  terrain = createTerrain(game, game.state.quality);
+  water = createWater(game);
+  grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
+  trees = createTrees(game, isSoftware ? 130 : game.state.quality === 'high' ? 310 : 210);
+  reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
+  camp = createCampProps(game);
+  scene.add(terrain, water, grass, trees, reeds, camp);
+  colliders = [terrain, trees.children[0], builds.group, camp];
+  mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+  applyQuality();
+  if (isSoftware) sky.sun.castShadow = false;
+}
+
+function rebuildHero() {
+  scene.remove(character.root);
+  character =
+    game.state.player.id === 'hero'
+      ? createHeroStylized(heroTextures)
+      : createCharacter('jacqueline', heroTextures);
+  character.setSlots?.(game.state.player.slots);
+  scene.add(character.root);
+}
+
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  camRig.resize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', resize);
+resize();
+applyQuality();
+
+window.addEventListener('keydown', (e) => {
+  if (e.code.startsWith('Digit')) {
+    const n = Number(e.code.replace('Digit', ''));
+    if (n >= 1 && n <= 6) game.command({ type: 'hotbar', slot: n - 1 });
+  }
+  if (e.code === 'Tab') {
+    e.preventDefault();
+    game.command({ type: 'openPanel', panel: game.state.panel === 'inventory' ? null : 'inventory' });
+  }
+  if (e.code === 'KeyB') {
+    game.command({ type: 'openPanel', panel: 'build' });
+    game.command({ type: 'buildSelect', id: 'foundation' });
+  }
+  if (e.code === 'KeyF') game.command({ type: 'aim', on: true });
+  if (e.code === 'KeyR') {
+    if (game.state.player.mounted) game.command({ type: 'dismount' });
+    else game.command({ type: 'mount' });
+  }
+  if (e.code === 'KeyG') game.command({ type: 'toggleCarryAdam' });
+  if (e.code === 'Escape') game.command({ type: 'openPanel', panel: game.state.panel ? null : 'pause' });
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyF') {
+    game.command({ type: 'aim', on: false });
+    game.command({ type: 'fire' });
+  }
+});
+
+let yaw = game.state.player.yaw;
+let pitch = game.state.player.pitch;
+let frames = 0;
+let fpsWall = performance.now();
+let last = performance.now();
+let toolPulse = '';
+
+function frame(now: number) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+
+  if (`${game.state.mapId}-${game.state.quality}` !== mapEpoch) rebuildWorld();
+
+  desktop.sample();
+  const moveX = Math.abs(hud.controls.stickX) > 0.05 ? hud.controls.stickX : deskState.moveX;
+  const moveZ = Math.abs(hud.controls.stickZ) > 0.05 ? hud.controls.stickZ : deskState.moveZ;
+  const sprint = hud.controls.sprint || deskState.sprint;
+  yaw += hud.controls.lookDx + deskState.lookDx;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch + hud.controls.lookDy + deskState.lookDy));
+  hud.controls.lookDx = deskState.lookDx = 0;
+  hud.controls.lookDy = deskState.lookDy = 0;
+
+  const paused = game.state.panel === 'menu' || game.state.panel === 'pause';
+  if (!paused) {
+    game.command({ type: 'look', yaw, pitch });
+    game.command({ type: 'move', x: moveX, z: moveZ, sprint });
+    game.command({ type: 'crouch', on: hud.controls.crouch || deskState.crouch });
+    if (hud.controls.jump || deskState.jump) {
+      game.command({ type: 'jump' });
+      hud.controls.jump = deskState.jump = false;
+    }
+    if (hud.controls.action || deskState.action) {
+      game.command({ type: 'action' });
+      hud.controls.action = deskState.action = false;
+    }
+    if (hud.controls.toggleView || deskState.toggleView) {
+      const mode = game.state.cameraMode === 'third' ? 'first' : 'third';
+      game.command({ type: 'setCameraMode', mode });
+      hud.setMode(mode);
+      hud.controls.toggleView = deskState.toggleView = false;
+    }
+    if (hud.controls.swapChar || deskState.swapChar) {
+      // Q / swap now toggles carrying Adam
+      game.command({ type: 'toggleCarryAdam' });
+      hud.controls.swapChar = deskState.swapChar = false;
+    }
+    if (hud.controls.mount) {
+      if (game.state.player.mounted) game.command({ type: 'dismount' });
+      else game.command({ type: 'mount' });
+      hud.controls.mount = false;
+    }
+    if (hud.controls.aim) game.command({ type: 'aim', on: true });
+    game.tick(dt);
+  }
+
+  deskState.moveX = deskState.moveZ = 0;
+  deskState.sprint = deskState.crouch = false;
+
+  for (const ev of game.drainEvents()) {
+    if (ev.type === 'toast') hud.toast(ev.key, ev.args);
+    if (ev.type === 'capture') hud.setScore(game.state.captureScore);
+  }
+
+  const p = game.state.player;
+  if (character.id !== p.id && character.id !== 'hero') rebuildHero();
+  if (p.id === 'hero' && character.id !== 'hero') rebuildHero();
+
+  character.root.position.set(p.position.x, p.position.y - (p.crouching ? 0.7 : 1.0), p.position.z);
+  character.root.rotation.y = p.yaw;
+  character.setAnim(p.anim);
+  character.setSlots?.(p.slots);
+  const tool = game.state.hotbar[game.state.hotbarIndex];
+  if (tool !== toolPulse) {
+    toolPulse = tool || '';
+    character.holdTool(tool);
+    adam.holdTool(game.state.companion.helping ? tool : null);
+  }
+  character.update(dt, camRig.camera);
+  character.setVisibleBody(game.state.cameraMode !== 'first');
+
+  // Adam: follow or ride on shoulders
+  const c = game.state.companion;
+  adam.setCarried?.(c.carried);
+  adam.setAnim(c.anim);
+  if (c.carried) {
+    adam.root.position.set(p.position.x, p.position.y + 0.35, p.position.z);
+    adam.root.rotation.y = p.yaw;
+  } else {
+    adam.root.position.set(c.x, c.y, c.z);
+    adam.root.rotation.y = c.yaw;
+  }
+  adam.update(dt, camRig.camera);
+  adam.setVisibleBody(true);
+
+  fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
+  resources.sync(game.state.resources, dt, p.position, game.state.nearResourceId);
+  builds.setGhost(
+    game.state.build.selected,
+    game.state.build.ghostX,
+    game.state.build.ghostY,
+    game.state.build.ghostZ,
+    game.state.build.rot,
+    game.state.build.canPlace,
+    game.state.build.mat,
+  );
+  builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius);
+
+  sky.update(game.state.timeOfDay, character.root.position);
+  weather.update(dt, game.state.weather, character.root.position, game.state.wind);
+  grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
+  camRig.update(dt, game, character.root, colliders);
+  if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
+  else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 55, 0.1);
+  camRig.camera.updateProjectionMatrix();
+
+  renderer.render(scene, camRig.camera);
+  hud.render(game);
+
+  frames++;
+  if (now - fpsWall >= 500) {
+    hud.setFps(Math.round((frames * 1000) / (now - fpsWall)));
+    frames = 0;
+    fpsWall = now;
+  }
+  hud.setPos(p.position.x, p.position.z);
+  hud.setMode(game.state.cameraMode);
+  hud.setCharacter(p.id);
+  hud.setScore(game.state.captureScore);
+
+  // hot-reload game reference after newGame keeps same object — map rebuild via epoch
+  yaw = p.yaw;
+  pitch = p.pitch;
+
+  requestAnimationFrame(frame);
+}
+
+hud.setMode(game.state.cameraMode);
+hud.setCharacter(game.state.player.id);
+(window as unknown as { __TF: { game: typeof game } }).__TF = { game };
+requestAnimationFrame(frame);

@@ -1,0 +1,385 @@
+import * as THREE from 'three';
+import type { Game } from '../mock-game';
+
+const SIZE = 1600;
+
+export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): THREE.Mesh {
+  const seg = quality === 'high' ? 180 : quality === 'medium' ? 120 : 80;
+  const geo = new THREE.PlaneGeometry(SIZE, SIZE, seg, seg);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const colors = new Float32Array(pos.count * 3);
+  const color = new THREE.Color();
+  const florida = game.state.mapId === 'florida';
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const y = game.heightAt(x, z);
+    pos.setY(i, y);
+    const n = game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z);
+    const slope = Math.min(1, Math.abs(n) * 0.15);
+    if (y < 4.8) color.set(florida ? '#c2b280' : '#6f7a4e');
+    else if (y < 10) color.set(florida ? '#5f8a45' : '#3e6a34');
+    else if (y < 18) color.set(florida ? '#8a7a55' : '#5a5344');
+    else color.set('#9a9a94');
+    color.offsetHSL(0, 0, -slope * 0.08);
+    colors[i * 3] = color.r;
+    colors[i * 3 + 1] = color.g;
+    colors[i * 3 + 2] = color.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.92,
+    metalness: 0.02,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  mesh.name = 'terrain';
+  return mesh;
+}
+
+export function createWater(game: Game): THREE.Mesh {
+  const lake = game.state.lake;
+  const geo = new THREE.CircleGeometry(92, 64);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshStandardMaterial({
+    color: game.state.mapId === 'florida' ? 0x2a8aaa : 0x2a6a78,
+    roughness: 0.12,
+    metalness: 0.15,
+    transparent: true,
+    opacity: 0.84,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(lake.x, game.heightAt(lake.x + 60, lake.z) - 0.8, lake.z);
+  mesh.name = 'lake';
+  return mesh;
+}
+
+export function createGrass(game: Game, count: number): THREE.InstancedMesh {
+  const blade = new THREE.PlaneGeometry(0.12, 0.55, 1, 2);
+  blade.translate(0, 0.275, 0);
+  const mat = new THREE.MeshStandardMaterial({
+    color: game.state.mapId === 'florida' ? 0x6aaa48 : 0x4a7a38,
+    side: THREE.DoubleSide,
+    roughness: 1,
+  });
+  const mesh = new THREE.InstancedMesh(blade, mat, count);
+  const dummy = new THREE.Object3D();
+  const camp = game.state.camp;
+  const lake = game.state.lake;
+  let placed = 0;
+  let guard = 0;
+  while (placed < count && guard < count * 10) {
+    guard++;
+    // Bias ~55% of blades into the play ring so the meadow looks thick
+    let x: number;
+    let z: number;
+    if (Math.random() < 0.55) {
+      const ang = Math.random() * Math.PI * 2;
+      const r = 8 + Math.random() * 120;
+      x = camp.x + Math.cos(ang) * r;
+      z = camp.z + Math.sin(ang) * r;
+    } else {
+      x = (Math.random() - 0.5) * 900;
+      z = (Math.random() - 0.5) * 900;
+    }
+    const y = game.heightAt(x, z);
+    if (y < 5 || y > 16) continue;
+    if (Math.hypot(x - lake.x, z - lake.z) < 95) continue;
+    dummy.position.set(x, y, z);
+    dummy.rotation.y = Math.random() * Math.PI;
+    const s = 0.7 + Math.random() * 0.8;
+    dummy.scale.set(s, s * (0.8 + Math.random() * 0.6), s);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(placed++, dummy.matrix);
+  }
+  mesh.count = placed;
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  mesh.frustumCulled = false;
+  mesh.name = 'grass';
+  return mesh;
+}
+
+export function createTrees(game: Game, count: number): THREE.Group {
+  const group = new THREE.Group();
+  const florida = game.state.mapId === 'florida';
+  const camp = game.state.camp;
+  const lake = game.state.lake;
+
+  // Tall clear trunks; light translucent crowns sit above eye line so paths stay readable
+  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.22, 6.4, 6);
+  const crownA = florida ? new THREE.SphereGeometry(1.2, 8, 6) : new THREE.ConeGeometry(1.05, 3.0, 7);
+  const crownB = florida ? new THREE.SphereGeometry(0.95, 7, 5) : new THREE.SphereGeometry(1.1, 8, 6);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
+  // MeshBasic keeps soft-GL alpha readable; low opacity avoids opaque stacking
+  const crownMatA = new THREE.MeshBasicMaterial({
+    color: florida ? 0x6ec878 : 0x62b86a,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+  });
+  const crownMatB = new THREE.MeshBasicMaterial({
+    color: florida ? 0x7ad484 : 0x70c478,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+  });
+
+  const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
+  const crownMeshA = new THREE.InstancedMesh(crownA, crownMatA, count);
+  const crownMeshB = new THREE.InstancedMesh(crownB, crownMatB, count);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  let nA = 0;
+  let nB = 0;
+
+  const tryPlace = (x: number, z: number, scaleBias = 1) => {
+    if (n >= count) return false;
+    const distCamp = Math.hypot(x - camp.x, z - camp.z);
+    if (distCamp < 10) return false;
+    const y = game.heightAt(x, z);
+    if (y < 5.5 || y > 22) return false;
+    if (Math.hypot(x - lake.x, z - lake.z) < 98) return false;
+    const s = (1.05 + Math.random() * 1.15) * scaleBias;
+    dummy.position.set(x, y + 3.2 * s, z);
+    dummy.scale.set(s, s, s);
+    dummy.rotation.y = Math.random() * Math.PI;
+    dummy.updateMatrix();
+    trunkMesh.setMatrixAt(n, dummy.matrix);
+    const bush = Math.random() < 0.22;
+    // Canopy high enough that forward look reads under the foliage
+    dummy.position.y = y + (florida ? (bush ? 6.8 : 8.4) : bush ? 7.2 : 8.8) * s;
+    if (bush) {
+      const sb = s * 0.95;
+      dummy.scale.set(sb, sb * 0.8, sb);
+      dummy.updateMatrix();
+      crownMeshB.setMatrixAt(nB++, dummy.matrix);
+    } else {
+      dummy.updateMatrix();
+      crownMeshA.setMatrixAt(nA++, dummy.matrix);
+    }
+    n++;
+    return true;
+  };
+
+  // Guaranteed grove rings + view-cone thicket toward the lake
+  const face = Math.atan2(lake.x - camp.x, lake.z - camp.z);
+  const rings = [
+    { r: 14, n: Math.min(16, count) },
+    { r: 24, n: Math.min(20, Math.max(0, count - 16)) },
+    { r: 38, n: Math.min(22, Math.max(0, count - 36)) },
+    { r: 56, n: Math.min(24, Math.max(0, count - 58)) },
+    { r: 78, n: Math.min(26, Math.max(0, count - 82)) },
+  ];
+  for (const ring of rings) {
+    for (let i = 0; i < ring.n && n < count; i++) {
+      const ang = (i / ring.n) * Math.PI * 2;
+      const jitter = ((i * 17) % 7) - 3;
+      tryPlace(
+        camp.x + Math.sin(ang) * (ring.r + jitter),
+        camp.z + Math.cos(ang) * (ring.r + jitter * 0.7),
+        1.05 + (i % 5) * 0.1,
+      );
+    }
+  }
+  // Extra thicket in the camera-forward cone
+  for (let i = 0; i < 20 && n < count; i++) {
+    const ang = face + (Math.random() - 0.5) * 1.4;
+    const r = 18 + Math.random() * 55;
+    tryPlace(camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r, 1.15 + Math.random() * 0.4);
+  }
+  // Extra fill random near camp
+  const nearFill = Math.min(Math.floor(count * 0.2), Math.max(0, count - n));
+  let placedNear = 0;
+  let guard = 0;
+  while (placedNear < nearFill && guard < nearFill * 40 && n < count) {
+    guard++;
+    const ang = Math.random() * Math.PI * 2;
+    const r = 12 + Math.random() * 100;
+    if (tryPlace(camp.x + Math.cos(ang) * r, camp.z + Math.sin(ang) * r, 0.9 + Math.random() * 0.45)) {
+      placedNear++;
+    }
+  }
+
+  // Second belt toward the lake meadow
+  const midCount = Math.min(Math.floor(count * 0.25), count - n);
+  guard = 0;
+  let placedMid = 0;
+  while (placedMid < midCount && guard < midCount * 25) {
+    guard++;
+    const t = Math.random();
+    const x = camp.x + (lake.x - camp.x) * t + (Math.random() - 0.5) * 80;
+    const z = camp.z + (lake.z - camp.z) * t + (Math.random() - 0.5) * 80;
+    if (tryPlace(x, z)) placedMid++;
+  }
+
+  // Far forest fill
+  guard = 0;
+  while (n < count && guard < count * 25) {
+    guard++;
+    const x = (Math.random() - 0.5) * 1200;
+    const z = (Math.random() - 0.5) * 1200;
+    tryPlace(x, z, 0.9 + Math.random() * 0.5);
+  }
+
+  trunkMesh.count = n;
+  crownMeshA.count = nA;
+  crownMeshB.count = nB;
+  trunkMesh.castShadow = true;
+  crownMeshA.castShadow = false;
+  crownMeshB.castShadow = false;
+  crownMeshA.renderOrder = 2;
+  crownMeshB.renderOrder = 2;
+  trunkMesh.instanceMatrix.needsUpdate = true;
+  crownMeshA.instanceMatrix.needsUpdate = true;
+  crownMeshB.instanceMatrix.needsUpdate = true;
+  // Without this, most instances get frustum-culled (empty forest look)
+  trunkMesh.computeBoundingSphere();
+  crownMeshA.computeBoundingSphere();
+  crownMeshB.computeBoundingSphere();
+  trunkMesh.frustumCulled = false;
+  crownMeshA.frustumCulled = false;
+  crownMeshB.frustumCulled = false;
+  group.add(trunkMesh, crownMeshA, crownMeshB);
+  group.name = 'trees';
+  return group;
+}
+
+/** Cattail / reed beds in patches along the lake shore. */
+export function createReeds(game: Game, count: number): THREE.Group {
+  const group = new THREE.Group();
+  const lake = game.state.lake;
+  const stemGeo = new THREE.CylinderGeometry(0.035, 0.05, 1.4, 5);
+  const tipGeo = new THREE.CapsuleGeometry(0.07, 0.28, 3, 6);
+  const leafGeo = new THREE.PlaneGeometry(0.18, 1.1);
+  leafGeo.translate(0, 0.55, 0);
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x5a7a38, roughness: 0.95 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({
+    color: 0x6a9a42,
+    side: THREE.DoubleSide,
+    roughness: 1,
+  });
+  const stems = new THREE.InstancedMesh(stemGeo, stemMat, count);
+  const tips = new THREE.InstancedMesh(tipGeo, tipMat, count);
+  const leaves = new THREE.InstancedMesh(leafGeo, leafMat, count * 2);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  let leafN = 0;
+
+  // A few dense beds around the shore (not full ring — "in some places")
+  const beds = [
+    { ang: 0.35, spread: 0.55, r: 93 },
+    { ang: 1.9, spread: 0.45, r: 95 },
+    { ang: 3.4, spread: 0.7, r: 92 },
+    { ang: 4.8, spread: 0.5, r: 96 },
+    { ang: 5.6, spread: 0.4, r: 91 },
+  ];
+  const perBed = Math.floor(count / beds.length);
+
+  for (const bed of beds) {
+    for (let i = 0; i < perBed && n < count; i++) {
+      const ang = bed.ang + (Math.random() - 0.5) * bed.spread;
+      const r = bed.r + (Math.random() - 0.5) * 8;
+      const x = lake.x + Math.cos(ang) * r;
+      const z = lake.z + Math.sin(ang) * r;
+      const y = game.heightAt(x, z);
+      // Keep reeds in the wet fringe
+      if (Math.hypot(x - lake.x, z - lake.z) < 86 || Math.hypot(x - lake.x, z - lake.z) > 102) continue;
+      const s = 0.75 + Math.random() * 0.7;
+      dummy.position.set(x, y + 0.7 * s, z);
+      dummy.scale.set(s, s, s);
+      dummy.rotation.set(0, Math.random() * Math.PI, (Math.random() - 0.5) * 0.15);
+      dummy.updateMatrix();
+      stems.setMatrixAt(n, dummy.matrix);
+      dummy.position.y = y + 1.35 * s;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      tips.setMatrixAt(n, dummy.matrix);
+      for (let L = 0; L < 2 && leafN < count * 2; L++) {
+        dummy.position.set(x, y + 0.15 * s, z);
+        dummy.rotation.set(0.15, ang + L * 1.2 + Math.random(), 0.35 * (L ? 1 : -1));
+        dummy.scale.set(s, s * (0.9 + Math.random() * 0.4), s);
+        dummy.updateMatrix();
+        leaves.setMatrixAt(leafN++, dummy.matrix);
+      }
+      n++;
+    }
+  }
+
+  stems.count = n;
+  tips.count = n;
+  leaves.count = leafN;
+  for (const m of [stems, tips, leaves]) {
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+    m.frustumCulled = false;
+    m.castShadow = false;
+  }
+  group.add(stems, tips, leaves);
+  group.name = 'reeds';
+  return group;
+}
+
+export function createCampProps(game: Game): THREE.Group {
+  const g = new THREE.Group();
+  const y = game.heightAt(game.state.camp.x, game.state.camp.z);
+  const cx = game.state.camp.x;
+  const cz = game.state.camp.z;
+  const canvas = new THREE.MeshStandardMaterial({ color: 0x9a6a42, roughness: 0.88, side: THREE.DoubleSide });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.9 });
+
+  // Classic A-frame ridge tent (not a 4-sided pyramid)
+  const tent = new THREE.Group();
+  const makeWall = (xSign: number) => {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.05, 6, 4), canvas);
+    wall.position.set(xSign * 0.95, 1.0, 0);
+    wall.rotation.z = xSign * -0.72;
+    wall.castShadow = true;
+    return wall;
+  };
+  const endGeo = new THREE.BufferGeometry();
+  endGeo.setAttribute(
+    'position',
+    new THREE.BufferAttribute(new Float32Array([
+      -1.05, 0, 0,
+      1.05, 0, 0,
+      0, 1.95, 0,
+    ]), 3),
+  );
+  endGeo.computeVertexNormals();
+  const front = new THREE.Mesh(endGeo, canvas);
+  front.position.set(0, 0.05, 1.55);
+  const back = front.clone();
+  back.position.z = -1.55;
+  back.rotation.y = Math.PI;
+  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.3, 8), poleMat);
+  ridge.rotation.z = Math.PI / 2;
+  ridge.position.set(0, 1.95, 0);
+  const poleL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.05, 8), poleMat);
+  const poleR = poleL.clone();
+  poleL.position.set(-1.05, 1.0, 1.5);
+  poleR.position.set(1.05, 1.0, 1.5);
+  tent.add(makeWall(-1), makeWall(1), front, back, ridge, poleL, poleR);
+  tent.position.set(cx, y, cz);
+  tent.rotation.y = 0.35;
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(2.2, 2.4, 32),
+    new THREE.MeshBasicMaterial({ color: 0xc4a15a, side: THREE.DoubleSide }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(cx, y + 0.05, cz);
+  const pier = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 0.2, 10),
+    new THREE.MeshStandardMaterial({ color: 0x6a4a30 }),
+  );
+  pier.position.set(game.state.lake.x - 70, game.heightAt(game.state.lake.x - 70, game.state.lake.z) + 0.3, game.state.lake.z);
+  g.add(tent, ring, pier);
+  return g;
+}

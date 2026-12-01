@@ -1,0 +1,16 @@
+# P0.1 privacy evidence 2026-12-01T18:41:20Z
+
+## git log --all -- photo paths (must be empty)
+(empty OK)
+
+## working tree characters
+total 188
+drwxr-xr-x 2 ubuntu ubuntu  4096 Dec  1 18:38 .
+drwxr-xr-x 6 ubuntu ubuntu  4096 Dec  1 18:38 ..
+-rw-r--r-- 1 ubuntu ubuntu 17992 Dec  1 18:37 adam-portrait.png
+-rw-r--r-- 1 ubuntu ubuntu 31708 Dec  1 18:37 companion-tee.jpg
+-rw-r--r-- 1 ubuntu ubuntu 24439 Dec  1 18:37 companion-trousers.jpg
+-rw-r--r-- 1 ubuntu ubuntu 11558 Dec  1 18:37 jacqueline-cast.jpg
+-rw-r--r-- 1 ubuntu ubuntu 24213 Dec  1 18:37 jacqueline-jeans.jpg
+-rw-r--r-- 1 ubuntu ubuntu 24872 Dec  1 18:37 jacqueline-portrait.png
+-rw-r--r-- 1 ubuntu ubuntu 37852 Dec  1 18:37 jacqueline-shirt.jpg

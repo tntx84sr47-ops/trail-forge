@@ -1,0 +1,16 @@
+# Trail Frontier — decisions log
+
+Defaults chosen when the brief was ambiguous. No owner questions.
+
+| Date (America/New_York) | Decision | Why |
+|---|---|---|
+| 2026-03-01 | Dual remotes: Origin + GitHub `tntx84sr47-ops/trail-forge`; force-push privacy rewrite only on feature branch | Owner named GitHub repo; Origin may lag |
+| 2026-03-01 | Stylized painted textures (procedural PNG/JPG) replace all photo likeness; keep `*-face.png` / shirt / jeans / pants paths so loader stays stable | Privacy purge + Jacqueline cast still readable |
+| 2026-03-01 | Jacqueline = playable hero; Adam = companion toddler; colors match brief (light hair/ponytail, freckles, grey-blue eyes, dark-grey tee + pink pattern, left cast blue wrap) | P0.1 cast notes |
+| 2026-03-01 | Pages: keep legacy tower HTML at site root; Vite client `base: './'` published under `/game/` | P0.2 |
+| 2026-03-01 | Family mode: dart/net/lasso/stun only; fatigue instead of death | Owner rules |
+| 2026-03-01 | Until Quaternius GLB lands, improve procedural meshes (no cube people / pole trees) but mark P1 open until CC0 GLB + shots + perf.json | Mock ≠ done for P1 |
+| 2026-03-01 | PR preview via `peaceiris/actions-gh-pages` destination `preview/<pr>` when secrets allow; otherwise document workflow file as evidence | P0.2 |
+| 2026-03-01 | Root monorepo scripts: `npm test` → Vitest shared; client stays Vite under `client/` | P3 layout |
+
+| 2026-03-01 | Root `npm run build` stages client into `dist/game/`; Pages workflow file unchanged (GitHub OAuth lacks `workflow` scope). PR preview YAML kept as `docs/proposed-pr-preview.yml` until a token with workflow scope can add it. | P0.2 blocker workaround |
