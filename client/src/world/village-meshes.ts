@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { BuildStage, VillageBuildingType } from '@shared/villages/types.ts';
 import type { BuildMat } from '../data/buildables';
 
@@ -23,11 +24,9 @@ function uidHash(uid: string): number {
 function stageFlags(stage?: BuildStage) {
   const s = stage ?? 'done';
   return {
-    foundation: s === 'plan' || s === 'foundation' || s === 'frame' || s === 'walls' || s === 'roof' || s === 'done',
-    frame: s === 'frame' || s === 'walls' || s === 'roof' || s === 'done',
     walls: s === 'walls' || s === 'roof' || s === 'done',
     roof: s === 'roof' || s === 'done',
-    scaffold: s === 'plan' || s === 'foundation' || s === 'frame',
+    frame: s === 'frame',
   };
 }
 
@@ -47,82 +46,70 @@ function gableRoof(w: number, d: number, rise: number): THREE.Mesh {
   return m;
 }
 
-function addWindow(g: THREE.Group, x: number, y: number, z: number, ry: number, lit: boolean) {
-  const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.62), lit ? WIN_LIT : WIN);
-  pane.position.set(x, y, z);
-  pane.rotation.y = ry;
-  g.add(pane);
-}
-
-function addDoor(g: THREE.Group, z: number) {
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.55, 0.08), DOOR);
-  door.position.set(0, 0.78, z);
-  g.add(door);
+function facadeMesh(frontZ: number, lit: boolean): THREE.Mesh {
+  const winMat = lit ? WIN_LIT : WIN;
+  const door = new THREE.BoxGeometry(0.85, 1.55, 0.08);
+  const win = new THREE.PlaneGeometry(0.55, 0.62);
+  const doorM = new THREE.Mesh(door);
+  doorM.position.set(0, 0.78, frontZ);
+  const wl = new THREE.Mesh(win);
+  wl.position.set(-1.25, 1.55, frontZ);
+  const wr = new THREE.Mesh(win);
+  wr.position.set(1.25, 1.55, frontZ);
+  for (const m of [doorM, wl, wr]) m.updateMatrix();
+  const gDoor = door.clone();
+  gDoor.applyMatrix4(doorM.matrix);
+  const gWl = win.clone();
+  gWl.applyMatrix4(wl.matrix);
+  const gWr = win.clone();
+  gWr.applyMatrix4(wr.matrix);
+  const merged = mergeGeometries([gDoor, gWl, gWr], true)!;
+  const doorCount = door.attributes.position.count;
+  const winCount = win.attributes.position.count;
+  merged.groups = [
+    { start: 0, count: doorCount, materialIndex: 0 },
+    { start: doorCount, count: winCount, materialIndex: 1 },
+    { start: doorCount + winCount, count: winCount, materialIndex: 1 },
+  ];
+  const mesh = new THREE.Mesh(merged, [DOOR, winMat]);
+  mesh.castShadow = false;
+  return mesh;
 }
 
 function cottage(uid: string, lit: boolean, st?: BuildStage): THREE.Group {
   const g = new THREE.Group();
   g.name = 'village-house';
-  const { foundation, walls, roof, scaffold } = stageFlags(st);
+  const { walls, roof, frame } = stageFlags(st);
   const wallMat = WALL_PALETTE[uidHash(uid) % WALL_PALETTE.length]!;
 
-  if (foundation) {
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.22, 3.6), STONE);
-    slab.position.y = 0.11;
-    slab.receiveShadow = true;
-    g.add(slab);
-  }
-  if (scaffold && !walls) {
-    for (const sx of [-1.6, 1.6]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.4, 0.12), TIMBER);
-      post.position.set(sx, 1.2, 1.5);
-      g.add(post);
-      const post2 = post.clone();
-      post2.position.z = -1.5;
-      g.add(post2);
-    }
+  if (frame) {
+    const frameBox = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.1, 3.0), TIMBER);
+    frameBox.position.y = 1.15;
+    g.add(frameBox);
   }
   if (walls) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.35, 3.2), wallMat);
-    body.position.y = 1.3;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.5, 3.2), wallMat);
+    body.position.y = 1.25;
     body.castShadow = true;
     body.receiveShadow = true;
-    g.add(body);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(3.82, 0.18, 3.22), TIMBER);
-    band.position.y = 2.52;
-    g.add(band);
-    addDoor(g, 1.64);
-    addWindow(g, -1.25, 1.55, 1.62, 0, lit);
-    addWindow(g, 1.25, 1.55, 1.62, 0, lit && uidHash(uid) % 3 === 0);
-    addWindow(g, 0, 1.55, -1.62, Math.PI, false);
+    g.add(body, facadeMesh(1.64, lit));
   }
   if (roof) {
     const r = gableRoof(4.4, 3.5, 1.55);
     r.position.y = 2.42;
     g.add(r);
-    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.1, 0.35), STONE);
-    chimney.position.set(1.1, 3.35, -0.6);
-    g.add(chimney);
   }
   return g;
 }
 
 function barn(st?: BuildStage): THREE.Group {
   const g = new THREE.Group();
-  g.name = 'village-warehouse';
   const { walls, roof } = stageFlags(st);
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.2, 4.4), STONE);
-  slab.position.y = 0.1;
-  g.add(slab);
   if (walls) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 4.0), WALL_PALETTE[2]!);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.7, 4.0), WALL_PALETTE[2]!);
     body.position.y = 1.4;
     body.castShadow = true;
-    g.add(body);
-    addDoor(g, 2.06);
-    const loft = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.9, 0.1), TIMBER);
-    loft.position.set(0, 2.15, 2.06);
-    g.add(loft);
+    g.add(body, facadeMesh(2.06, false));
   }
   if (roof) {
     const r = gableRoof(5.4, 4.5, 1.35);
@@ -134,19 +121,12 @@ function barn(st?: BuildStage): THREE.Group {
 
 function hallBuilding(st?: BuildStage): THREE.Group {
   const g = new THREE.Group();
-  g.name = 'village-hall';
   const { walls, roof } = stageFlags(st);
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.22, 5.2), STONE);
-  slab.position.y = 0.11;
-  g.add(slab);
   if (walls) {
     const body = new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.0, 4.8), WALL_PALETTE[4]!);
     body.position.y = 1.55;
     body.castShadow = true;
-    g.add(body);
-    addDoor(g, 2.46);
-    addWindow(g, -2, 1.85, 2.46, 0, true);
-    addWindow(g, 2, 1.85, 2.46, 0, true);
+    g.add(body, facadeMesh(2.46, true));
   }
   if (roof) {
     const r = gableRoof(6.5, 5.2, 2.0);
@@ -162,11 +142,7 @@ function workshop(st?: BuildStage): THREE.Group {
   if (walls) {
     const body = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.2, 3.4), WALL_PALETTE[1]!);
     body.position.y = 1.15;
-    g.add(body);
-    addDoor(g, 1.74);
-    const bench = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.75, 0.85), TIMBER);
-    bench.position.set(-0.8, 0.38, 0.4);
-    g.add(bench);
+    g.add(body, facadeMesh(1.74, true));
   }
   if (roof) {
     const r = gableRoof(4.3, 3.6, 1.1);
@@ -176,43 +152,33 @@ function workshop(st?: BuildStage): THREE.Group {
   return g;
 }
 
-function hearth(st?: BuildStage): THREE.Group {
+function hearth(): THREE.Group {
   const g = new THREE.Group();
-  const { walls, roof } = stageFlags(st);
-  if (walls) {
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.35, 8), STONE);
-    ring.position.y = 0.18;
-    g.add(ring);
-    const fire = new THREE.Mesh(
-      new THREE.ConeGeometry(0.35, 0.55, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: 0.9 }),
-    );
-    fire.position.y = 0.45;
-    g.add(fire);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.6, 6), TIMBER);
-    post.position.set(0, 1.3, -1.1);
-    g.add(post);
-    const lean = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 2.2), THATCH);
-    lean.position.set(0, 2.55, -0.4);
-    lean.rotation.x = -0.35;
-    g.add(lean);
-  }
-  if (roof) void roof;
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.35, 8), STONE);
+  ring.position.y = 0.18;
+  const fire = new THREE.Mesh(
+    new THREE.ConeGeometry(0.35, 0.55, 6),
+    new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: 0.9 }),
+  );
+  fire.position.y = 0.45;
+  const lean = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 2.2), THATCH);
+  lean.position.set(0, 2.55, -0.4);
+  lean.rotation.x = -0.35;
+  g.add(ring, fire, lean);
   return g;
 }
 
 function tower(st?: BuildStage): THREE.Group {
   const g = new THREE.Group();
   const { walls, roof } = stageFlags(st);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.8, 0.4, 8), STONE);
-  base.position.y = 0.2;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.45, 8), STONE);
+  base.position.y = 0.22;
   g.add(base);
   if (walls) {
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 4.5, 8), STONE);
     shaft.position.y = 2.45;
     shaft.castShadow = true;
     g.add(shaft);
-    addWindow(g, 1.36, 2.8, 0, Math.PI / 2, false);
   }
   if (roof) {
     const cap = new THREE.Mesh(new THREE.ConeGeometry(1.55, 1.4, 8), ROOF);
@@ -230,12 +196,18 @@ function penField(): THREE.Group {
   );
   plot.position.y = 0.04;
   g.add(plot);
+  const postGeo = new THREE.CylinderGeometry(0.06, 0.07, 1.1, 5);
+  const posts: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 4; i++) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.1, 5), TIMBER);
     const a = (i / 4) * Math.PI * 2;
-    post.position.set(Math.cos(a) * 2, 0.55, Math.sin(a) * 2);
-    g.add(post);
+    const p = new THREE.Mesh(postGeo);
+    p.position.set(Math.cos(a) * 2, 0.55, Math.sin(a) * 2);
+    p.updateMatrix();
+    const pg = postGeo.clone();
+    pg.applyMatrix4(p.matrix);
+    posts.push(pg);
   }
+  g.add(new THREE.Mesh(mergeGeometries(posts, true)!, TIMBER));
   return g;
 }
 
@@ -248,47 +220,37 @@ export function createNativeBuildingMesh(
 ): THREE.Object3D {
   const lit = uidHash(uid) % 4 !== 1;
   const t = villageType ?? 'house';
-  let g: THREE.Group;
   switch (t) {
     case 'house':
-      g = cottage(uid, lit, stage);
-      break;
+      return cottage(uid, lit, stage);
     case 'warehouse':
     case 'market':
-      g = barn(stage);
-      break;
+      return barn(stage);
     case 'hall':
-      g = hallBuilding(stage);
-      break;
+      return hallBuilding(stage);
     case 'workshop':
     case 'forge':
-      g = workshop(stage);
-      break;
+      return workshop(stage);
     case 'hearth':
-      g = hearth(stage);
-      break;
+      return hearth();
     case 'tower':
-      g = tower(stage);
-      break;
+      return tower(stage);
     case 'field':
-    case 'pen':
-      g = penField();
-      break;
-  default: {
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 2, 2.2),
-      mat === 'stone' ? STONE : WALL_PALETTE[uidHash(uid) % WALL_PALETTE.length]!,
-    );
-    body.position.y = 1;
-    g = new THREE.Group();
-    g.add(body);
-    if (stageFlags(stage).roof) {
-      const r = gableRoof(2.5, 2.5, 0.85);
-      r.position.y = 2.05;
-      g.add(r);
+      return penField();
+    default: {
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 2, 2.2),
+        mat === 'stone' ? STONE : WALL_PALETTE[uidHash(uid) % WALL_PALETTE.length]!,
+      );
+      body.position.y = 1;
+      const g = new THREE.Group();
+      g.add(body);
+      if (stageFlags(stage).roof) {
+        const r = gableRoof(2.5, 2.5, 0.85);
+        r.position.y = 2.05;
+        g.add(r);
+      }
+      return g;
     }
-    break;
   }
-  }
-  return g;
 }
