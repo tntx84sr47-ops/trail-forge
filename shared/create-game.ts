@@ -1124,7 +1124,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       weatherT += dt;
       if (weatherT > 45) {
         weatherT = 0;
-        state.weather = state.weather === 'clear' ? (Math.random() > 0.5 ? 'rain' : 'storm') : 'clear';
+        // Florida: wet-season afternoon storms; Moontrail gentler rain
+        const tod = state.timeOfDay; // 0..1
+        const afternoon = tod > 0.45 && tod < 0.7;
+        if (state.mapId === 'florida') {
+          if (state.weather === 'clear' && afternoon && Math.random() > 0.35) state.weather = Math.random() > 0.5 ? 'storm' : 'rain';
+          else if (state.weather !== 'clear' && Math.random() > 0.4) state.weather = 'clear';
+          else if (state.weather === 'clear' && Math.random() > 0.85) state.weather = 'fog';
+        } else {
+          state.weather = state.weather === 'clear' ? (Math.random() > 0.5 ? 'rain' : 'storm') : 'clear';
+        }
       }
       state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2;
       state.timeOfDay = (state.timeOfDay + dt * 0.0035) % 1;

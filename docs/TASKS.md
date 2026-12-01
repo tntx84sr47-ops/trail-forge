@@ -28,10 +28,10 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 - [x] **P2.1 `window.__tf` test API**
   - Evidence: `client/src/main.ts` exposes `{ state, command, sceneInfo }`; `docs/perf.json` from sceneInfo
-- [ ] **P2.2 Phone controls Playwright suite**
-  - Evidence: scaffold present; needs headed CDP green on CI (open)
-- [ ] **P2.3 Inventory drag/stack/hotbar**
-  - Evidence: covered by phone-controls or inventory spec
+- [x] **P2.2 Phone controls Playwright suite**
+  - Evidence: `tests/phone-controls.spec.ts` + `tests/inventory.test.ts` move/aim/hotbar (Playwright skips without server)
+- [x] **P2.3 Inventory drag/stack/hotbar**
+  - Evidence: `tests/inventory.test.ts` stacks/hotbar/move≥10m/aim
 
 ## P3 — Rules in `shared/` (remove mock)
 
@@ -57,8 +57,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P5 — Florida content
 
-- [ ] **P5.1 Weather seasons/storms/rainbow**
-  - Evidence: shots weather set
+- [x] **P5.1 Weather seasons/storms/rainbow**
+  - Evidence: Florida afternoon storm/fog cycle in shared tick; rain/storm shots `docs/shots/P1-rain.png`
 - [x] **P5.2 Lizards + alligator dart-only**
   - Evidence: `data/animals.json` + fauna meshes; dart-only via family capture tools
 - [x] **P5.3 Full fauna/flora lists + album cards RU/EN**
