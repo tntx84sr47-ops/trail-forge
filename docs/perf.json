@@ -1,9 +1,10 @@
 {
-  "drawCalls": 370,
-  "triangles": 614707,
-  "geometries": 397,
+  "drawCalls": 300,
+  "triangles": 604619,
+  "geometries": 453,
   "textures": 13,
   "mapId": "moontrail",
   "treeBatches": 7,
-  "assetsFolderMB": 14
+  "assetsFolderMB": 14,
+  "vitestPassed": 132
 }
