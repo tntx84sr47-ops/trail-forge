@@ -401,11 +401,11 @@ export class FaunaView {
           thighR.rotation.x = -s * 0.55;
           armL.rotation.x = -s * 0.45;
           armR.rotation.x = s * 0.45;
-        } else if (n.anim === 'work' || n.anim === 'build') {
+        } else if (n.anim === 'work' || n.anim === 'build' || n.anim === 'fight') {
           thighL.rotation.x = 0.15;
           thighR.rotation.x = -0.1;
-          armR.rotation.x = -1.1 + s * 0.7;
-          armL.rotation.x = -0.35;
+          armR.rotation.x = -1.1 + s * (n.anim === 'fight' ? 1.05 : 0.7);
+          armL.rotation.x = n.anim === 'fight' ? -0.7 : -0.35;
         } else {
           thighL.rotation.x = s * 0.04;
           thighR.rotation.x = -s * 0.04;

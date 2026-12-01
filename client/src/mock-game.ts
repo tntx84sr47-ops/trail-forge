@@ -35,7 +35,7 @@ export type GameCommand =
   | { type: 'newGame'; mapId: MapId; character: CharId }
   | { type: 'exportSave' }
   | { type: 'toggleWard' }
-  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' }
+  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' }
   | { type: 'toggleCarryAdam' };
 
 export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
@@ -104,9 +104,12 @@ export interface NpcState {
   jobT: number;
   tx: number;
   tz: number;
-  anim: 'idle' | 'walk' | 'work' | 'build';
+  anim: 'idle' | 'walk' | 'work' | 'build' | 'fight';
   age: number; // seconds lived; children mature over time
   cool: number; // reproduction / build cooldown
+  hp: number;
+  maxHp: number;
+  hostile: boolean;
 }
 
 export interface PlacedBuild {
@@ -436,6 +439,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     age = 120,
   ): NpcState {
     const id = `n${npcSeq++}`;
+    const maxHp = role === 'child' ? 28 : role === 'hunter' ? 70 : role === 'elder' ? 45 : 55;
     return {
       id,
       role,
@@ -456,6 +460,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       anim: 'walk',
       age,
       cool: 8 + Math.random() * 20,
+      hp: maxHp,
+      maxHp,
+      hostile: false,
     };
   }
 
@@ -877,6 +884,67 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
   const equipped = () => state.hotbar[state.hotbarIndex];
 
+  function angerVillage(villageId: string, exceptId?: string) {
+    for (const n of state.npcs) {
+      if (n.villageId !== villageId) continue;
+      n.mood = 'raid';
+      if (n.id !== exceptId && n.role !== 'child' && Math.random() < 0.65) n.hostile = true;
+    }
+  }
+
+  function playerMeleeDamage(): number {
+    const tool = equipped();
+    if (tool === 'axe' || tool === 'pick') return 18;
+    if (tool === 'hammer') return 14;
+    if (tool === 'sickle') return 10;
+    if (tool === 'lasso' || tool === 'sling') return 8;
+    return 6;
+  }
+
+  function lootNative(n: NpcState) {
+    if (n.role === 'trader') {
+      addItem(state.inventory, 'scrap', 2);
+      addItem(state.inventory, 'fiber', 3);
+      addItem(state.inventory, 'hide', 1);
+    } else if (n.role === 'hunter') {
+      addItem(state.inventory, 'meat', 2);
+      addItem(state.inventory, 'hide', 2);
+      addItem(state.inventory, 'wood', 1);
+    } else if (n.role === 'rancher') {
+      addItem(state.inventory, 'fiber', 2);
+      addItem(state.inventory, 'meat', 1);
+      addItem(state.inventory, 'wood', 2);
+    } else {
+      addItem(state.inventory, 'fiber', 2);
+      addItem(state.inventory, 'stone', 1);
+    }
+  }
+
+  function defeatNative(n: NpcState) {
+    lootNative(n);
+    gainXp(12);
+    state.captureScore += 5;
+    const idx = state.npcs.findIndex((x) => x.id === n.id);
+    if (idx >= 0) state.npcs.splice(idx, 1);
+    if (state.nearNativeId === n.id) state.nearNativeId = null;
+    pending.push({ type: 'toast', key: 'toast.native_defeat', args: { role: n.role } });
+    pending.push({ type: 'fx', name: 'gather', x: n.x, y: n.y + 1, z: n.z });
+  }
+
+  function hitNative(n: NpcState, dmg: number) {
+    n.hostile = true;
+    n.mood = 'raid';
+    n.anim = 'fight';
+    n.job = 'hunt';
+    n.jobT = 8;
+    n.hp = Math.max(0, n.hp - dmg);
+    angerVillage(n.villageId, n.id);
+    state.player.anim = 'swing_axe';
+    state.vitals.stamina = Math.max(0, state.vitals.stamina - 5);
+    if (n.hp <= 0) defeatNative(n);
+    else pending.push({ type: 'toast', key: 'toast.native_hit', args: { hp: Math.ceil(n.hp) } });
+  }
+
   const canPlace = (id: BuildId, x: number, _y: number, z: number, _rot: number) => {
     const def = BUILDABLES.find((b) => b.id === id);
     if (!def) return { ok: false, reason: 'unknown' };
@@ -925,6 +993,22 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const tool = equipped();
           const p = state.player.position;
           const helpBonus = state.companion.helping || !state.companion.carried ? 1 : 0;
+          // Melee a nearby hostile (or any native if already fighting)
+          {
+            let bestN: NpcState | null = null;
+            let bestD = 3.6;
+            for (const n of state.npcs) {
+              const d = Math.hypot(n.x - p.x, n.z - p.z);
+              if (d < bestD && (n.hostile || state.nearNativeId === n.id)) {
+                bestD = d;
+                bestN = n;
+              }
+            }
+            if (bestN && bestN.hostile) {
+              hitNative(bestN, playerMeleeDamage());
+              break;
+            }
+          }
           // Gather from nearest matching resource node in front/around player
           const gatherKinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => TOOL_FOR[k] === tool);
           if (gatherKinds.length) {
@@ -1175,19 +1259,85 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'nativeAct': {
           const n = state.npcs.find((x) => x.id === state.nearNativeId);
           if (!n) break;
+          if (cmd.act === 'fight') {
+            hitNative(n, playerMeleeDamage());
+            break;
+          }
+          if (cmd.act === 'raid') {
+            // Smash-and-grab: steal goods, enrage the village
+            n.hostile = true;
+            n.mood = 'raid';
+            angerVillage(n.villageId);
+            lootNative(n);
+            gainXp(6);
+            state.vitals.stamina = Math.max(0, state.vitals.stamina - 8);
+            // Chance the target fights back immediately
+            if (n.role !== 'child') {
+              state.vitals.hp = Math.max(1, state.vitals.hp - (8 + Math.floor(Math.random() * 10)));
+              n.anim = 'fight';
+              n.tx = state.player.position.x;
+              n.tz = state.player.position.z;
+            }
+            // Loot a nearby native crate/build if any
+            const crate = state.builds.find(
+              (b) => b.native && (b.id === 'crate' || b.id === 'workbench') && Math.hypot(b.x - n.x, b.z - n.z) < 10,
+            );
+            if (crate) {
+              addItem(state.inventory, 'scrap', 1);
+              addItem(state.inventory, 'wood', 2);
+              const bi = state.builds.indexOf(crate);
+              if (bi >= 0) state.builds.splice(bi, 1);
+            }
+            pending.push({ type: 'toast', key: 'toast.native_raid' });
+            state.player.anim = 'swing_axe';
+            break;
+          }
+          if (n.hostile) {
+            pending.push({ type: 'toast', key: 'toast.native_hostile' });
+            break;
+          }
           if (cmd.act === 'trade') {
-            addItem(state.inventory, 'fiber', 2);
-            addItem(state.inventory, 'hide', 1);
-            takeItem(state.inventory, 'wood', 1);
+            // Wood/scrap for hides & fiber — traders give better deals
+            const payWood = n.role === 'trader' ? 1 : 2;
+            const payScrap = n.role === 'trader' ? 0 : 0;
+            if (!takeItem(state.inventory, 'wood', payWood)) {
+              pending.push({ type: 'toast', key: 'toast.native_need_wood' });
+              break;
+            }
+            if (payScrap && !takeItem(state.inventory, 'scrap', payScrap)) {
+              addItem(state.inventory, 'wood', payWood); // refund
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
+            addItem(state.inventory, 'fiber', n.role === 'trader' ? 4 : 2);
+            addItem(state.inventory, 'hide', n.role === 'hunter' ? 2 : 1);
+            if (n.role === 'trader') addItem(state.inventory, 'meat', 1);
+            if (n.role === 'rancher') addItem(state.inventory, 'seed_fiber', 2);
             n.mood = 'trade';
+            n.cool = Math.max(n.cool, 3);
             pending.push({ type: 'toast', key: 'toast.native_trade' });
           } else if (cmd.act === 'hire') {
-            takeItem(state.inventory, 'scrap', 1);
+            if (!takeItem(state.inventory, 'scrap', 1) && !takeItem(state.inventory, 'meat', 1)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
             n.mood = 'hire';
+            n.job = 'social';
+            n.tx = state.player.position.x + Math.sin(state.player.yaw) * 2;
+            n.tz = state.player.position.z + Math.cos(state.player.yaw) * 2;
+            n.jobT = 20;
             pending.push({ type: 'toast', key: 'toast.native_hire' });
           } else if (cmd.act === 'gift') {
-            takeItem(state.inventory, 'meat', 1);
+            if (!takeItem(state.inventory, 'meat', 1) && !takeItem(state.inventory, 'fiber', 2)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
             n.mood = 'care';
+            n.hostile = false;
+            // Gifts can calm a wary village a bit
+            for (const o of state.npcs) {
+              if (o.villageId === n.villageId && o.mood === 'raid' && Math.random() < 0.4) o.mood = 'idle';
+            }
             pending.push({ type: 'toast', key: 'toast.native_gift' });
           } else {
             n.mood = 'care';
@@ -1396,13 +1546,34 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
         }
 
-        // Stay loosely bound to their village (don't follow the player)
-        const homeDist = Math.hypot(n.x - n.homeX, n.z - n.homeZ);
-        if (homeDist > 48) {
-          n.job = 'home';
-          n.jobT = 6;
-          n.tx = n.homeX;
-          n.tz = n.homeZ;
+        // Hostile natives chase and strike the player
+        if (n.hostile && n.role !== 'child') {
+          n.tx = p.position.x;
+          n.tz = p.position.z;
+          n.job = 'hunt';
+          n.jobT = Math.max(n.jobT, 3);
+          const pd = Math.hypot(n.x - p.position.x, n.z - p.position.z);
+          if (pd < 2.1) {
+            n.anim = 'fight';
+            state.vitals.hp = Math.max(0, state.vitals.hp - 11 * dt);
+            if (state.vitals.hp <= 0) {
+              state.vitals.hp = 1;
+              // Soft fail: knock player home instead of permadeath
+              p.position.x = state.camp.x;
+              p.position.z = state.camp.z + 4;
+              p.position.y = heightAt(p.position.x, p.position.z) + 1;
+              pending.push({ type: 'toast', key: 'toast.native_routed' });
+            }
+          }
+        } else {
+          // Stay loosely bound to their village (don't follow the player)
+          const homeDist = Math.hypot(n.x - n.homeX, n.z - n.homeZ);
+          if (homeDist > 48) {
+            n.job = 'home';
+            n.jobT = 6;
+            n.tx = n.homeX;
+            n.tz = n.homeZ;
+          }
         }
 
         n.y = heightAt(n.x, n.z);

@@ -418,19 +418,25 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       return;
     }
     nativeBar.hidden = false;
+    const hpPct = Math.max(0, Math.min(100, (n.hp / n.maxHp) * 100));
+    const stance = n.hostile ? t('native.mood.hostile') : t('native.mood.' + n.mood);
     nativeBar.innerHTML = `
       <div class="native-card">
-        <b>${t('native.' + n.role)}</b> · ${t('native.mood.' + n.mood)}
+        <b>${t('native.' + n.role)}</b> · ${stance}
+        <div class="native-hp"><i style="width:${hpPct}%"></i></div>
         <div class="row">
-          <button data-na="trade">${t('native.trade')}</button>
-          <button data-na="hire">${t('native.hire')}</button>
-          <button data-na="gift">${t('native.gift')}</button>
-          <button data-na="care">${t('native.care')}</button>
+          <button data-na="trade" ${n.hostile ? 'disabled' : ''}>${t('native.trade')}</button>
+          <button data-na="fight">${t('native.fight')}</button>
+          <button data-na="raid">${t('native.raid')}</button>
+          <button data-na="gift" ${n.hostile ? 'disabled' : ''}>${t('native.gift')}</button>
         </div>
       </div>`;
     nativeBar.querySelectorAll('[data-na]').forEach((b) =>
       b.addEventListener('click', () =>
-        game.command({ type: 'nativeAct', act: (b as HTMLElement).dataset.na as 'trade' | 'hire' | 'gift' | 'care' }),
+        game.command({
+          type: 'nativeAct',
+          act: (b as HTMLElement).dataset.na as 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid',
+        }),
       ),
     );
   }
@@ -553,7 +559,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     for (const n of g.state.npcs) {
       if (Math.hypot(n.x - px, n.z - pz) > range) continue;
       const m = toMap(n.x, n.z);
-      ctx.fillStyle = '#d4a060';
+      ctx.fillStyle = n.hostile ? '#d4543a' : '#d4a060';
       ctx.fillRect(m.x - 1.6, m.y - 1.6, 3.2, 3.2);
     }
 
