@@ -2,12 +2,18 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Game } from '@shared/index.ts';
+import { mapSeed, seededRng } from './rocks.ts';
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
 
 type MeshPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
 
+const FOLIAGE_LIFT = 1.9;
+
+const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+
+/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
 async function loadParts(url: string): Promise<MeshPart[]> {
   const hit = partsCache.get(url);
   if (hit) return hit;
@@ -15,32 +21,47 @@ async function loadParts(url: string): Promise<MeshPart[]> {
   const scene = gltf.scene;
   scene.updateMatrixWorld(true);
   const geos: THREE.BufferGeometry[] = [];
-  let mat: THREE.Material | null = null;
   scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     const geo = mesh.geometry.clone();
     geo.applyMatrix4(mesh.matrixWorld);
-    geos.push(geo);
-    if (!mat) {
-      const src = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-      mat = src.clone();
-      if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
-        const m = mat as THREE.MeshStandardMaterial;
-        m.roughness = Math.max(0.55, m.roughness ?? 0.8);
-        m.metalness = Math.min(0.05, m.metalness ?? 0);
-        m.side = THREE.DoubleSide;
-      }
+    const src = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
+    const base = src.color ?? new THREE.Color(0.4, 0.4, 0.4);
+    const foliage = /green|leaf|foliage|bush|grass/i.test(src.name) || base.g > base.r * 1.3;
+    const lift = foliage ? FOLIAGE_LIFT : 1.15;
+    const n = geo.attributes.position.count;
+    const colors = new Float32Array(n * 3);
+    const pos = geo.attributes.position;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < n; i++) {
+      minY = Math.min(minY, pos.getY(i));
+      maxY = Math.max(maxY, pos.getY(i));
     }
+    for (let i = 0; i < n; i++) {
+      // Darker toward the crown's underside, lighter at the tips: reads as volume even under flat light
+      const k = foliage ? 0.72 + 0.5 * ((pos.getY(i) - minY) / Math.max(0.001, maxY - minY)) : 1;
+      colors[i * 3] = base.r * lift * k * (foliage ? 0.9 : 1);
+      colors[i * 3 + 1] = base.g * lift * k * (foliage ? 1.15 : 1);
+      colors[i * 3 + 2] = base.b * lift * k * (foliage ? 0.8 : 1);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    if (geo.attributes.uv) geo.deleteAttribute('uv');
+    geos.push(geo);
   });
-  if (!geos.length || !mat) throw new Error('no mesh in ' + url);
-  // One draw call per tree species: merge trunk+foliage
-  const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+  if (!geos.length) throw new Error('no mesh in ' + url);
+  const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
   if (!merged) throw new Error('merge failed ' + url);
   for (const g of geos) if (g !== merged) g.dispose();
-  const parts = [{ geo: merged, mat }];
+  const parts = [{ geo: merged, mat: treeMat }];
   partsCache.set(url, parts);
   return parts;
+}
+
+export async function loadTreeTemplate(file: string): Promise<{ geo: THREE.BufferGeometry; mat: THREE.Material }> {
+  const parts = await loadParts(`./assets/nature/${file}`);
+  return parts[0]!;
 }
 
 type Spec = { url: string; weight: number; scale: [number, number] };
@@ -104,7 +125,7 @@ export async function createGlbForest(game: Game, count: number): Promise<THREE.
 
   const dummy = new THREE.Object3D();
   let n = 0;
-  const rnd = () => Math.random();
+  const rnd = seededRng(mapSeed(game, 31));
 
   const tryPlace = (x: number, z: number) => {
     if (n >= count) return false;
@@ -134,14 +155,14 @@ export async function createGlbForest(game: Game, count: number): Promise<THREE.
     }
   }
   for (let i = 0; i < 28 && n < count; i++) {
-    const ang = face + (Math.random() - 0.5) * 1.4;
-    const r = 18 + Math.random() * 55;
+    const ang = face + (rnd() - 0.5) * 1.4;
+    const r = 18 + rnd() * 55;
     tryPlace(camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r);
   }
   let guard = 0;
   while (n < count && guard < count * 30) {
     guard++;
-    tryPlace((Math.random() - 0.5) * 1100, (Math.random() - 0.5) * 1100);
+    tryPlace((rnd() - 0.5) * 1100, (rnd() - 0.5) * 1100);
   }
 
   const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 6, 5);
@@ -181,40 +202,6 @@ export async function createGlbForest(game: Game, count: number): Promise<THREE.
   colliders.computeBoundingSphere();
   colliders.name = 'tree-colliders';
   group.add(colliders);
-
-  // One rock batch
-  const rockUrl = './assets/nature/Rock_Moss_1.glb';
-  try {
-    if (!templates.has(rockUrl)) templates.set(rockUrl, await loadParts(rockUrl));
-    const parts = templates.get(rockUrl);
-    if (parts) {
-      const mats: THREE.Matrix4[] = [];
-      for (let i = 0; i < 60; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const r = 12 + Math.random() * 95;
-        const x = camp.x + Math.cos(ang) * r;
-        const z = camp.z + Math.sin(ang) * r;
-        const y = game.heightAt(x, z);
-        if (y < 5.2 || Math.hypot(x - lake.x, z - lake.z) < 96) continue;
-        dummy.position.set(x, y, z);
-        dummy.rotation.set(Math.random() * 0.4, Math.random() * Math.PI, Math.random() * 0.3);
-        dummy.scale.setScalar(0.9 + Math.random() * 1.8);
-        dummy.updateMatrix();
-        mats.push(dummy.matrix.clone());
-      }
-      if (mats.length) {
-        const mesh = new THREE.InstancedMesh(parts[0].geo, parts[0].mat, mats.length);
-        mats.forEach((m, i) => mesh.setMatrixAt(i, m));
-        mesh.instanceMatrix.needsUpdate = true;
-        mesh.castShadow = true;
-        mesh.frustumCulled = false;
-        mesh.computeBoundingSphere();
-        group.add(mesh);
-      }
-    }
-  } catch {
-    /* optional */
-  }
 
   return group;
 }

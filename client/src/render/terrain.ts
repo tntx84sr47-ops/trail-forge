@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
+import { attachGlbRocks } from './rocks.ts';
 
 const SIZE = 1600;
 const texLoader = new THREE.TextureLoader();
@@ -54,7 +55,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     if (florida && lakeD > 120 && y < 6.5) sand = Math.max(sand, 0.22);
     grass = Math.max(0.05, grass - sand * 0.82);
     // Soft footpaths near camp → lake (worn grass → dirt), not whole meadow dirt
-    const trail = Math.exp(-Math.hypot(x - camp.x, z - camp.z) * 0.014) * 0.28;
+    const trail = Math.exp(-Math.hypot(x - camp.x, z - camp.z) * 0.014) * 0.12;
     dirt += trail;
     grass -= trail * 0.35;
     // Micro color noise so splat transitions feel organic
@@ -74,17 +75,17 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   geo.setAttribute('splat', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
 
-  const grassMap = loadRepeat('./assets/ground/grass_diff.jpg', florida ? 72 : 58);
+  const grassMap = loadRepeat('./assets/ground/grass_meadow.jpg', florida ? 150 : 130);
   const dirtMap = loadRepeat('./assets/ground/dirt_diff.jpg', 52);
   const rockMap = loadRepeat('./assets/ground/rock_diff.jpg', 48);
   const sandMap = loadRepeat('./assets/ground/sand_diff.jpg', 64);
-  const grassNor = loadNor('./assets/ground/grass_nor.jpg', florida ? 72 : 58);
+  const grassNor = loadNor('./assets/ground/grass_meadow_nor.jpg', florida ? 150 : 130);
   const dirtNor = loadNor('./assets/ground/dirt_nor.jpg', 52);
 
   const mat = new THREE.MeshStandardMaterial({
     map: grassMap,
     normalMap: grassNor,
-    color: new THREE.Color(0xc4d898), // warm meadow lift — never grey/brown
+    color: new THREE.Color(0xf2ffe0), // meadow lift — never grey/brown
     roughness: 0.86,
     metalness: 0.02,
     vertexColors: false,
@@ -99,12 +100,14 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         '#include <common>',
         `#include <common>
         attribute vec3 splat;
-        varying vec3 vSplat;`,
+        varying vec3 vSplat;
+        varying vec2 vWorldXZ;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        vSplat = splat;`,
+        vSplat = splat;
+        vWorldXZ = position.xz;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -114,7 +117,14 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         uniform sampler2D uRock;
         uniform sampler2D uSand;
         uniform sampler2D uDirtNor;
-        varying vec3 vSplat;`,
+        varying vec3 vSplat;
+        varying vec2 vWorldXZ;
+        float tfHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float tfNoise(vec2 p) {
+          vec2 i = floor(p); vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(tfHash(i), tfHash(i + vec2(1.0, 0.0)), f.x), mix(tfHash(i + vec2(0.0, 1.0)), tfHash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }`,
       )
       .replace(
         '#include <map_fragment>',
@@ -127,7 +137,16 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         float dW = vSplat.g;
         float rW = vSplat.b;
         float sW = clamp(1.0 - (gW + dW + rW), 0.0, 1.0);
-        vec4 splatCol = diffuseColor * gW + dirtSample * dW + rockSample * rW + sandSample * sW;
+        // Break tiling: second grass sample at an irrational scale + large patches of lush / dry / shaded meadow
+        vec4 grassFar = texture2D(map, vMapUv * 0.137 + vec2(0.37, 0.11));
+        float meadowPatch = tfNoise(vWorldXZ * 0.018) * 0.65 + tfNoise(vWorldXZ * 0.07) * 0.35;
+        float fleck = tfNoise(vWorldXZ * 0.9);
+        vec3 lush = vec3(0.78, 1.08, 0.72);
+        vec3 dry = vec3(1.18, 1.04, 0.62);
+        vec3 meadowTint = mix(lush, dry, smoothstep(0.25, 0.8, meadowPatch));
+        meadowTint *= 0.9 + 0.22 * fleck;
+        vec4 grassCol = vec4(mix(diffuseColor.rgb, grassFar.rgb * 1.15 * vec3(0.95, 1.0, 0.9), 0.38) * meadowTint, 1.0);
+        vec4 splatCol = grassCol * gW + dirtSample * dW + rockSample * rW + sandSample * sW;
         // Soft-GL / unloaded maps: keep a readable green floor instead of black
         float lum = dot(splatCol.rgb, vec3(0.2126, 0.7152, 0.0722));
         if (lum < 0.04) splatCol.rgb = vec3(0.42, 0.55, 0.28);
@@ -414,7 +433,7 @@ export function createTrees(game: Game, count: number): THREE.Group {
   trunkMesh.instanceMatrix.needsUpdate = true;
   trunkMesh.computeBoundingSphere();
   trunkMesh.frustumCulled = false;
-  group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
+  group.add(trunkMesh);
   group.name = 'trees';
   return group;
 }
@@ -513,9 +532,6 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const flowerGeo = new THREE.SphereGeometry(0.08, 5, 4);
   const flowerMat = new THREE.MeshBasicMaterial({ color: 0xe8a040 });
   const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerN);
-  const rockGeo = new THREE.DodecahedronGeometry(0.35, 0);
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x7a7870, roughness: 0.92 });
-  const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockN);
   const logGeo = new THREE.CylinderGeometry(0.18, 0.22, 1.8, 7);
   logGeo.rotateZ(Math.PI / 2);
   const logMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
@@ -552,13 +568,12 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
 
   placeAround(bushes, bushN, 10, 160, 0.35);
   placeAround(flowers, flowerN, 8, 120, 0.12);
-  placeAround(rocks, rockN, 12, 200, 0.15);
   placeAround(logs, logN, 18, 140, 0.2);
   if (fernN > 0) placeAround(ferns, fernN, 8, 130, 0.2);
   bushes.castShadow = true;
-  rocks.castShadow = true;
   if (fernN > 0) ferns.castShadow = false;
-  group.add(bushes, flowers, rocks, logs, ...(fernN > 0 ? [ferns] : []));
+  group.add(bushes, flowers, logs, ...(fernN > 0 ? [ferns] : []));
+  void attachGlbRocks(group, game, rockN * 2);
   return group;
 }
 

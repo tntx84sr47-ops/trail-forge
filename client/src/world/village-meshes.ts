@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { BuildStage, VillageBuildingType } from '@shared/villages/types.ts';
 import type { BuildMat } from '../data/buildables';
+import { buildingModel, modelKitReady, type BuildingModel } from '../render/models.ts';
 
 const ROOF = new THREE.MeshStandardMaterial({ color: 0x6b3a28, roughness: 0.9, metalness: 0.02 });
 const STONE = new THREE.MeshStandardMaterial({ color: 0x8a8882, roughness: 0.92 });
@@ -11,6 +12,7 @@ const WIN_LIT = new THREE.MeshBasicMaterial({ color: 0xffe4a8 });
 const TIMBER = new THREE.MeshStandardMaterial({ color: 0x5c4030, roughness: 0.9 });
 const THATCH = new THREE.MeshStandardMaterial({ color: 0x9a7a48, roughness: 0.95 });
 
+const WALL_HEX = [0xe2cfa8, 0xd8b98a, 0xe8d8b8, 0xc9a273, 0xdcc49c, 0xcdb48c];
 const WALL_PALETTE = [0xc8a882, 0xb89068, 0xd4b896, 0xa07850, 0xccb090, 0xbea078].map(
   (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.86, metalness: 0.01 }),
 );
@@ -212,7 +214,42 @@ function penField(): THREE.Group {
 }
 
 /** Kenney-style cottage kit — pitched roofs, doors, emissive windows (no flat brown slabs). */
+function glbForType(t: VillageBuildingType, uid: string): BuildingModel | null {
+  switch (t) {
+    case 'house':
+      return (['house_a', 'house_b', 'house_c'] as const)[uidHash(uid) % 3]!;
+    case 'warehouse':
+    case 'market':
+      return 'barn';
+    case 'hall':
+      return 'hall';
+    case 'workshop':
+    case 'forge':
+      return 'workshop';
+    case 'tower':
+      return 'tower';
+    default:
+      return null;
+  }
+}
+
 export function createNativeBuildingMesh(
+  villageType: VillageBuildingType | undefined,
+  uid: string,
+  stage: BuildStage | undefined,
+  mat: BuildMat,
+): THREE.Object3D {
+  const kind = glbForType(villageType ?? 'house', uid);
+  if (kind && stageFlags(stage).roof && modelKitReady()) {
+    const g = buildingModel(kind, WALL_HEX[uidHash(uid) % WALL_HEX.length]!);
+    if (g) return g;
+  }
+  const out = createProceduralBuilding(villageType, uid, stage, mat);
+  out.userData.fallback = kind !== null && stageFlags(stage).roof;
+  return out;
+}
+
+function createProceduralBuilding(
   villageType: VillageBuildingType | undefined,
   uid: string,
   stage: BuildStage | undefined,

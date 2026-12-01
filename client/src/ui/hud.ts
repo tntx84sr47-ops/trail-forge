@@ -63,6 +63,7 @@ export interface HudHandles {
   root: HTMLElement;
   controls: HudControls;
   setFps(n: number): void;
+  setTutorialStep(n: number): void;
   setPerf(stats: {
     fps: number;
     drawCalls: number;
@@ -430,7 +431,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     // Chat speech bubble — different shape, 4s (state.speechBubble)
     const sp = g.state.speechBubble;
     if (sp && Date.now() <= sp.until) {
-      const spos = worldToHud(p.x, p.y + 2.15, p.z, g);
+      const hp = g.state.player.position;
+      const spos = worldToHud(hp.x, hp.y + 2.15, hp.z, g);
       speechLayer.innerHTML = `<div class="speech-bubble" data-who="chat" style="left:${spos.left}px;top:${spos.top}px">${sp.text}</div>`;
     } else {
       speechLayer.innerHTML = '';

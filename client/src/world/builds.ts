@@ -4,6 +4,7 @@ import type { BuildId, BuildMat } from '../data/buildables';
 import { BUILDABLES } from '../data/buildables';
 import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
 import { createNativeBuildingMesh } from './village-meshes.ts';
+import { loadModelKit, modelKitReady } from '../render/models.ts';
 
 const MATS: Record<BuildMat, number> = {
   wood: 0x8b5a3c,
@@ -21,6 +22,7 @@ export class BuildView {
   private wardRing: THREE.Mesh;
 
   constructor() {
+    void loadModelKit();
     this.ghost.visible = false;
     this.group.add(this.ghost);
     this.wardRing = new THREE.Mesh(
@@ -47,6 +49,17 @@ export class BuildView {
     void mat;
   }
 
+  private drop(id: string, m: THREE.Object3D) {
+    this.group.remove(m);
+    if (!m.userData.sharedGeometry) {
+      m.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh) mesh.geometry?.dispose();
+      });
+    }
+    this.meshes.delete(id);
+  }
+
   sync(
     builds: PlacedBuild[],
     wardOn: boolean,
@@ -64,6 +77,10 @@ export class BuildView {
     const keep = new Set(near.map((x) => x.b.uid));
     for (const { b } of near) {
       let m = this.meshes.get(b.uid);
+      if (m && (m.userData.stage !== b.stage || (m.userData.fallback && modelKitReady()))) {
+        this.drop(b.uid, m);
+        m = undefined;
+      }
       if (!m) {
         const def = BUILDABLES.find((x) => x.id === b.id)!;
         if (b.native && b.villageBuildingType) {
@@ -77,6 +94,7 @@ export class BuildView {
           mesh.receiveShadow = true;
           m = mesh;
         }
+        m.userData.stage = b.stage;
         m.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (mesh.isMesh) {
@@ -95,14 +113,7 @@ export class BuildView {
       m.visible = true;
     }
     for (const [id, m] of this.meshes) {
-      if (!keep.has(id)) {
-        this.group.remove(m);
-        m.traverse((o) => {
-          const mesh = o as THREE.Mesh;
-          if (mesh.isMesh) mesh.geometry?.dispose();
-        });
-        this.meshes.delete(id);
-      }
+      if (!keep.has(id)) this.drop(id, m);
     }
     this.wardRing.visible = wardOn;
     this.wardRing.position.set(camp.x, camp.y + 0.08, camp.z);

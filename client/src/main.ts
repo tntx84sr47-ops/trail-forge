@@ -154,11 +154,10 @@ function treeColliderRoot(): THREE.Object3D {
 }
 
 async function upgradeForest() {
-  // Opaque procedural crowns stay on low/medium so the forest isn't "trunks only" on phone.
-  // Quaternius GLB forest is a high-quality upgrade only.
-  if (isSoftware || game.state.quality !== 'high') return;
+  // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
+  const count = isSoftware ? 70 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
   try {
-    const next = await createGlbForest(game, 160);
+    const next = await createGlbForest(game, count);
     scene.remove(trees);
     trees = next;
     scene.add(trees);

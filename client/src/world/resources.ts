@@ -1,54 +1,50 @@
 import * as THREE from 'three';
 import type { ResourceNode } from '@shared/index.ts';
+import { loadTreeTemplate } from '../render/glb-forest.ts';
+import { loadModelKit, modelKitReady, rockGeometry, rockMaterial } from '../render/models.ts';
 import { RESOURCE_DRAW_DIST, RESOURCE_DRAW_MAX } from './lod.ts';
 
 function M(c: number | string, rough = 0.9) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.04 });
 }
 
+const TREE_FILES = ['PineTree_1.glb', 'CommonTree_2.glb', 'BirchTree_1.glb', 'PineTree_3.glb'];
+const treeTemplates: { geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];
+
 function makeTree(): THREE.Group {
   const g = new THREE.Group();
-  // One trunk + one opaque crown (2 draw calls) — harvest marker, not forest fill
+  g.userData.kind = 'tree';
+  if (treeTemplates.length) {
+    const t = treeTemplates[Math.floor(Math.random() * treeTemplates.length)]!;
+    const mesh = new THREE.Mesh(t.geo, t.mat);
+    mesh.castShadow = true;
+    mesh.scale.setScalar(1.0);
+    g.add(mesh);
+    return g;
+  }
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 4.2, 6), M(0x5a4030));
   trunk.position.y = 2.1;
-  const crown = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.6, 7), new THREE.MeshBasicMaterial({ color: 0x45c858 }));
-  crown.position.y = 4.8;
-  crown.castShadow = false;
-  g.add(trunk, crown);
-  g.userData.kind = 'tree';
+  g.add(trunk);
+  g.userData.fallback = true;
   return g;
-}
-
-/** Soft irregular boulder — not a pyramid / crystalline faceted pile. */
-function warpRock(geo: THREE.BufferGeometry, amount: number, seed: number) {
-  const pos = geo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const z = pos.getZ(i);
-    const w =
-      1 +
-      amount *
-        (0.55 * Math.sin(x * 9.1 + seed) +
-          0.35 * Math.cos(z * 7.3 + seed * 1.7) +
-          0.25 * Math.sin((x + z) * 4.2 + y * 6 + seed));
-    pos.setXYZ(i, x * w, y * (0.62 + amount * 0.55), z * w);
-  }
-  pos.needsUpdate = true;
-  geo.computeVertexNormals();
 }
 
 function makeStone(): THREE.Group {
   const g = new THREE.Group();
-  const r = 0.45;
-  const geo = new THREE.SphereGeometry(r, 10, 8);
-  warpRock(geo, 0.28, Math.random() * 40);
-  const mesh = new THREE.Mesh(geo, M(0x8a8a86, 0.96));
-  mesh.scale.set(1.2, 0.45, 1.1);
-  mesh.position.y = mesh.scale.y * r * 0.5;
+  g.userData.kind = 'stone';
+  const geo = rockGeometry(Math.floor(Math.random() * 3));
+  if (!geo || !modelKitReady()) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), M(0x8a8a86, 0.96));
+    m.scale.set(1.2, 0.5, 1.1);
+    m.position.y = 0.15;
+    g.add(m);
+    g.userData.fallback = true;
+    return g;
+  }
+  const mesh = new THREE.Mesh(geo, rockMaterial());
+  mesh.scale.setScalar(0.7);
   mesh.castShadow = true;
   g.add(mesh);
-  g.userData.kind = 'stone';
   return g;
 }
 
@@ -83,6 +79,20 @@ export class ResourceView {
   readonly group = new THREE.Group();
   private meshes = new Map<string, THREE.Group>();
   private pulse = 0;
+
+  constructor() {
+    void Promise.all([
+      loadModelKit(),
+      ...TREE_FILES.map((f) => loadTreeTemplate(f).then((t) => treeTemplates.push(t)).catch(() => undefined)),
+    ]).then(() => {
+      for (const [id, m] of this.meshes) {
+        if (m.userData.fallback) {
+          this.group.remove(m);
+          this.meshes.delete(id);
+        }
+      }
+    });
+  }
 
   sync(nodes: ResourceNode[], dt = 0, focus?: { x: number; z: number }, nearId: string | null = null) {
     this.pulse += dt;
