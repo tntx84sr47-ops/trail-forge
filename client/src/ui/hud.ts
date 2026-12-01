@@ -2,6 +2,7 @@ import { t, getLocale, setLocale, type Locale } from '../i18n';
 import { ITEMS } from '../data/items';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
+import { ALBUM_CARDS } from '@shared/data.ts';
 import type { Game } from '@shared/index.ts';
 
 /**
@@ -85,6 +86,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </ol>
     </div>
     <div id="reticle" class="reticle" hidden></div>
+    <svg id="aimPath" class="aim-path" hidden></svg>
     <div id="nativeBar" class="native-bar" hidden></div>
     <div id="gatherBar" class="gather-bar" hidden></div>
 
@@ -141,6 +143,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const menuEl = root.querySelector('#menu') as HTMLElement;
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
+  const aimPathEl = root.querySelector('#aimPath') as SVGElement;
+  let dragFrom = -1;
   const nativeBar = root.querySelector('#nativeBar') as HTMLElement;
   const gatherBar = root.querySelector('#gatherBar') as HTMLElement;
   const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
@@ -365,8 +369,26 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     panelEl.hidden = false;
     if (p === 'inventory') {
       panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3><div class="grid">${game.state.inventory
-        .map((s) => `<div class="cell">${ITEMS[s.id].icon}<b>${s.qty}</b></div>`)
+        .map(
+          (s, i) =>
+            `<div class="cell" draggable="true" data-inv="${i}">${ITEMS[s.id].icon}<b>${s.qty}</b></div>`,
+        )
         .join('')}</div><button data-x="1">✕</button>`;
+      panelEl.querySelectorAll('[data-inv]').forEach((el) => {
+        el.addEventListener('dragstart', (e) => {
+          dragFrom = Number((el as HTMLElement).dataset.inv);
+          (e as DragEvent).dataTransfer?.setData('text/plain', String(dragFrom));
+        });
+        el.addEventListener('dragover', (e) => e.preventDefault());
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const to = Number((el as HTMLElement).dataset.inv);
+          const from = dragFrom >= 0 ? dragFrom : Number((e as DragEvent).dataTransfer?.getData('text/plain'));
+          if (from >= 0 && to >= 0 && from !== to) game.command({ type: 'invMove', from, to });
+          dragFrom = -1;
+          renderPanel();
+        });
+      });
     } else if (p === 'craft' || p === 'blueprints') {
       panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>${RECIPES.map((r) => {
         const miss = Object.entries(r.cost).filter(([id, q]) => (game.state.inventory.find((i) => i.id === id)?.qty ?? 0) < (q ?? 0));
@@ -405,7 +427,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     } else if (p === 'journal') {
       panelEl.innerHTML = `<h3>${t('menu.journal')}</h3><ul>${game.state.journal.map((k) => `<li>${t(k)}</li>`).join('')}</ul><button data-x="1">✕</button>`;
     } else if (p === 'album') {
-      panelEl.innerHTML = `<h3>${t('menu.album')}</h3><div class="grid">${game.state.album.map((k) => `<div class="cell">${k}</div>`).join('') || '—'}</div><button data-x="1">✕</button>`;
+      const loc = getLocale();
+      const unlocked = new Set(game.state.album);
+      panelEl.innerHTML = `<h3>${t('menu.album')}</h3><div class="grid">${ALBUM_CARDS.map((c) => {
+        const open = unlocked.has(c.id);
+        const name = loc === 'ru' ? c.ru : c.en;
+        return `<div class="cell ${open ? 'on' : 'locked'}">${open ? name : '?' }<small>${c.tag}</small></div>`;
+      }).join('')}</div><button data-x="1">✕</button>`;
     }
     panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
   }
@@ -694,6 +722,25 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       aimBtn.style.display = ranged ? 'grid' : 'none';
       reticle.hidden = !g.state.player.aiming;
+      // Aim trajectory polyline (screen-space approximation along path length)
+      if (g.state.player.aiming && g.state.aimPath.length > 2) {
+        aimPathEl.style.display = 'block';
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        aimPathEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        const pts = g.state.aimPath
+          .map((p, i) => {
+            const t = i / Math.max(1, g.state.aimPath.length - 1);
+            const x = w * 0.5 + (p.x - g.state.player.position.x) * 6;
+            const y = h * 0.42 - (p.y - g.state.player.position.y) * 10 - t * 20;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(' ');
+        aimPathEl.innerHTML = `<polyline points="${pts}" fill="none" stroke="rgba(255,230,160,0.85)" stroke-width="2" stroke-dasharray="4 3"/>`;
+      } else {
+        aimPathEl.style.display = 'none';
+        aimPathEl.innerHTML = '';
+      }
       root.classList.toggle('family', g.state.familyMode);
       root.classList.toggle('playing', g.state.panel !== 'menu');
       const tutOn = performance.now() - tutorialStarted < TUTORIAL_MS && g.state.panel === null;

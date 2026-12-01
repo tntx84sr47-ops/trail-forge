@@ -64,11 +64,11 @@ export class Ambience {
   }
 
   /** Sync beds to weather / time of day. */
-  async sync(weather: 'clear' | 'rain' | 'storm', timeOfDay: number) {
+  async sync(weather: 'clear' | 'rain' | 'storm' | 'fog', timeOfDay: number) {
     if (!this.enabled) return;
     const day = timeOfDay > 0.22 && timeOfDay < 0.78;
-    await this.startBed('wind', weather === 'storm' ? 0.55 : 0.28);
-    if (day && weather === 'clear') await this.startBed('birds', 0.22);
+    await this.startBed('wind', weather === 'storm' ? 0.55 : weather === 'fog' ? 0.2 : 0.28);
+    if (day && (weather === 'clear' || weather === 'fog')) await this.startBed('birds', weather === 'fog' ? 0.1 : 0.22);
     else this.stopBed('birds');
     if (weather === 'rain' || weather === 'storm') await this.startBed('rain', weather === 'storm' ? 0.5 : 0.32);
     else this.stopBed('rain');

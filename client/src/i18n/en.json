@@ -140,5 +140,7 @@
   "toast.eat": "You eat",
   "toast.farm_harvest": "Harvested ×{qty}",
   "toast.husbandry_tame": "Animal accepts the feed — tamed",
-  "toast.husbandry_feed": "Fed livestock at the pen"
+  "toast.husbandry_feed": "Fed livestock at the pen",
+  "toast.cart_need_horse": "Bring a tamed horse to hitch the cart",
+  "toast.cart_hitched": "Cart hitched to horse"
 }

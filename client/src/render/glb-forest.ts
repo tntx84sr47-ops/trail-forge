@@ -50,18 +50,22 @@ function moontrailSpecs(): Spec[] {
   // Few templates → few InstancedMesh draw calls (budget ≤150)
   // Cap species count to keep InstancedMesh draw-calls inside budget
   return [
-    { url: n('PineTree_1.glb'), weight: 5, scale: [1.15, 1.7] },
+    { url: n('PineTree_1.glb'), weight: 4, scale: [1.15, 1.7] },
     { url: n('BirchTree_1.glb'), weight: 3, scale: [1.0, 1.45] },
+    { url: n('Rock_1.glb'), weight: 1, scale: [0.8, 1.3] },
+    { url: n('Plant_2.glb'), weight: 1, scale: [0.7, 1.1] }, // fern
     { url: n('Bush_1.glb'), weight: 2, scale: [0.85, 1.25] },
   ];
 }
 
 function floridaSpecs(): Spec[] {
   const n = (f: string) => `./assets/nature/${f}`;
+  // Map Quaternius pack → Florida brief: royal palm, sabal-like, mangrove fringe, live-oak moss
   return [
-    { url: n('PalmTree_1.glb'), weight: 5, scale: [1.25, 1.9] },
-    { url: n('PalmTree_2.glb'), weight: 3, scale: [1.15, 1.75] },
-    { url: n('Bush_1.glb'), weight: 2, scale: [0.95, 1.35] },
+    { url: n('PalmTree_1.glb'), weight: 4, scale: [1.35, 2.0] }, // royal palm
+    { url: n('PalmTree_3.glb'), weight: 3, scale: [1.0, 1.45] }, // sabal-like
+    { url: n('CommonTree_1.glb'), weight: 2, scale: [1.2, 1.7] }, // live oak / mangrove canopy
+    { url: n('Bush_2.glb'), weight: 2, scale: [0.95, 1.4] }, // understory / hibiscus massing
   ];
 }
 

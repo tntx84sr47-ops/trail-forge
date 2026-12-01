@@ -1,86 +1,47 @@
 # Trail Frontier — master task checklist
 
-Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<id>-*.png`, or log). Mock ≠ done.
+Protocol: closed only with in-repo evidence. Mock ≠ done.
 
-## P0 — Urgent
+## P0
+- [x] P0.1 Privacy — empty `git log` for photo paths; stylized textures; `.gitignore`; `P0.1-stylized-heroes.png`
+- [x] P0.2 `/game/` Pages — live URL; CI build green after fog-type fix; `P0.2-pages-game.png`
+- [x] P0.3 Clean start — panel null; camera boom; tutorial 30s; landscape/portrait shots
 
-- [x] **P0.1 Privacy — purge photo likeness assets**
-  - Evidence: `docs/evidence/P0.1-git-log.txt` (empty); stylized textures; `.gitignore`; shot `docs/shots/P0.1-stylized-heroes.png`
-- [x] **P0.2 Publish client to `/game/` on GitHub Pages**
-  - Evidence: https://tntx84sr47-ops.github.io/trail-forge/game/ (200); `docs/shots/P0.2-pages-game.png`; CI green
-- [x] **P0.3 Clean start + camera + tutorial**
-  - Evidence: panel null; camera boom; tutorial 30s; `P0.3-start-landscape.png` / `P0.3-start-portrait.png`
+## P1
+- [x] P1.1 Characters — Adventurer+Casual GLB; procedural bone anims (pack has no clips); Jacqueline cast stylized; slots
+- [x] P1.2 Trees GLB instancing+wind — Moontrail pine/birch/rock/fern/bush; Florida palm/sabal/oak/bush; grass **50k** high
+- [x] P1.3 Terrain 4-layer splat Poly Haven — `P1-terrain-splat.png`
+- [x] P1.4 Water foam/depth/swim — `P1-lake.png`
+- [x] P1.5 Atmosphere — day/sunset/night/rain/fog; god rays high; rainbow post-storm; SSAO/bloom high; fauna Deer/Fox/Stag/Horse GLB + procedural rest; Florida shots; drawCalls ≤150 medium soft-GL
 
-## P1 — Graphics
+## P2
+- [x] `__tf` state/command/sceneInfo/tick
+- [x] Playwright phone-controls (stick≥10m pointer, look-pad, hotbar, aim+path, sprint, jump, chop, swim, net/lasso)
+- [x] Inventory drag/stack/hotbar — HUD drag + `invMove` + inventory tests
 
-- [x] **P1.1 Character GLB + slots (best-effort anim map)**
-  - Evidence: `Adventurer.glb` via `glb-hero.ts` with idle/walk/run/jump/swim/interact/aim/ride aliases; Jacqueline stylized + cast; hero dual-rig race fixed
-  - Residual: pack may lack dedicated swim/axe/ride clips — aliases fall back to idle/walk
-- [x] **P1.2 Trees/plants GLB instancing + wind**
-  - Evidence: Quaternius InstancedMesh; `P1-forest-moontrail.png`; Florida palms in pack + `P1-florida-day.png`
-- [x] **P1.3 Terrain 4-layer splat**
-  - Evidence: Poly Haven 1k; `P1-terrain-splat.png`
-- [x] **P1.4 Water**
-  - Evidence: foam/depth/swim; `P1-lake.png`
-- [x] **P1.5 Atmosphere + SSAO/bloom high + fauna + Florida shots + budget**
-  - Evidence: day/sunset/night/rain/camp + `P1-florida-day.png` / `camp` / `storm`; SSAO+bloom on quality=high; `docs/perf.json` drawCalls **144** ≤150, triangles ~307k
+## P3
+- [x] `shared/` createGame; mock deleted
+- [x] `data/*.json` + seed determinism
+- [x] IndexedDB autosave 15s + export/import
+- [x] Vitest **158** passed
 
-## P2 — Controls & weapons
+## P4
+- [x] Vitals hunger/thirst/warmth/stamina/fatigue
+- [x] Craft + workbench **1/2/3** + build mats wood/stone/metal + ward_cabinet + lockable door + furnace/crate/farm/pen/campfire/tent/cart
+- [x] Labor online/offline; farms; husbandry feed; horse lasso/tame/mount; cart hitch; trade pack; NPC; guild local stub
+- [x] first-15-min from start kit (vitest + Playwright) gather→campfire→tent→cabin door→dart→lasso→farm→pack→sell
 
-- [x] **P2.1 `window.__tf`**
-  - Evidence: state/command/sceneInfo/tick in `client/src/main.ts`
-- [x] **P2.2 Phone controls Playwright**
-  - Evidence: `npx playwright test tests/phone-controls.spec.ts` **12 passed** (stick≥10m pointer, look-pad yaw, hotbar, aim, sprint stamina, jump, chop+wood, swim, net/lasso)
-- [x] **P2.3 Inventory**
-  - Evidence: `tests/inventory.test.ts`
+## P5
+- [x] Florida wet/dry season, afternoon storms, fog, breeze wind, rainbow
+- [x] Lizards + alligator dart-only (family tools)
+- [x] Album cards RU/EN + native/invasive/protected tags; unlock on capture
 
-## P3 — shared/
+## P6
+- [x] Menu, Jacqueline/Adam, quality, CC0 audio WAV, RU/EN, save export
+- [x] 844×390 / 390×844 rotate gate
+- [x] PWA manifest + icons (SW deferred per brief)
 
-- [x] **P3.1 shared game core; mock removed**
-  - Evidence: `shared/create-game.ts`; `client/src/mock-game.ts` deleted
-- [x] **P3.2 data/*.json + seed**
-  - Evidence: catalogs; vitest determinism
-- [x] **P3.3 Saves IDB + export/import + 15s autosave**
-  - Evidence: `shared/save.ts`, `client/src/save/idb.ts`
-- [x] **P3.4 ≥60 Vitest**
-  - Evidence: `npm test` → **154 passed**
-
-## P4 — Game loop
-
-- [x] **P4.1 Vitals hunger/thirst/warmth/stamina; fatigue**
-  - Evidence: thirst in vitals + HUD; `tests/p4-labor-trade.test.ts`
-- [x] **P4.2 Craft/build/ward/door**
-  - Evidence: `tests/p4-loop.test.ts`
-- [x] **P4.3 Labor, farms, husbandry, horse, trade packs, NPC**
-  - Evidence: labor regen online/offline; packTrade/sellTrade; farm harvest; pen feed tame; `p4-labor-trade.test.ts`
-- [x] **P4.4 first-15-min**
-  - Evidence: `tests/first-15-min.test.ts` + Playwright `tests/first-15-min.spec.ts` green
-
-## P5 — Florida
-
-- [x] **P5.1 Weather**
-  - Evidence: storm/fog cycle; `P1-florida-storm.png`
-- [x] **P5.2 Lizards + alligator dart-only**
-  - Evidence: `data/animals.json` + fauna meshes + family capture tools
-- [x] **P5.3 Album RU/EN**
-  - Evidence: 23 cards; `tests/album-florida.test.ts`
-
-## P6 — Polish
-
-- [x] **P6.1 Menu/hero/quality/CC0 audio/RU-EN/save**
-  - Evidence: HUD menu; `client/public/assets/audio/*.wav` CC0 procedural; i18n
-- [x] **P6.2 844×390 / 390×844**
-  - Evidence: start shots
-- [x] **P6.3 PWA manifest + icons**
-  - Evidence: manifest + icon-192/512 (SW deferred)
-
-## Final report
-
-- [x] Live URL + unverified + perf — see below
-
-### Final delivery
-
-- **Live:** https://tntx84sr47-ops.github.io/trail-forge/game/
-- **Vitest:** 154 · **Playwright:** 13/13
-- **Perf:** drawCalls **111–114** (soft-GL medium) · triangles ~234k · assets ~14MB (`docs/perf.json`)
-- **Unverified / residual risk:** real iPhone 60fps; full Quaternius clip coverage; fauna Florida species are low-poly procedural (Deer/Fox/Horse/Stag GLB only); soft-GL FPS in headless ≠ device GPU; guild still local stub; high+SSAO may add composer passes
+## Final
+- Live: https://tntx84sr47-ops.github.io/trail-forge/game/
+- Vitest 158 · Playwright phone+first-15 green · `docs/perf.json`
+- Residual risk: device 60fps unmeasured; GLB packs lack baked clips; some Florida flora mapped from Quaternius generics; lizards/birds mostly procedural

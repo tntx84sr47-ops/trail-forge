@@ -6,5 +6,7 @@
   { "id": "craft_farm_plot", "output": "seed_fiber", "qty": 0, "cost": { "wood": 2, "fiber": 2 }, "meta": { "farm": true } },
   { "id": "craft_water", "output": "water_skin", "qty": 1, "cost": { "fiber": 1 } },
   { "id": "craft_feed", "output": "feed", "qty": 4, "cost": { "fiber": 2, "meat": 1 } },
-  { "id": "craft_trade_pack", "output": "trade_pack", "qty": 1, "cost": { "wood": 8, "fiber": 6, "hide": 2 }, "meta": { "labor": 20 } }
+  { "id": "craft_trade_pack", "output": "trade_pack", "qty": 1, "cost": { "wood": 8, "fiber": 6, "hide": 2 }, "meta": { "labor": 20 } },
+  { "id": "craft_campfire", "output": "wood", "qty": 0, "cost": { "wood": 3, "stone": 2 }, "meta": { "place": "campfire" } },
+  { "id": "craft_tent", "output": "wood", "qty": 0, "cost": { "wood": 6, "fiber": 8, "hide": 2 }, "meta": { "place": "tent" } }
 ]

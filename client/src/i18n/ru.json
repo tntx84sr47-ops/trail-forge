@@ -140,5 +140,7 @@
   "toast.eat": "Вы едите",
   "toast.farm_harvest": "Собрано ×{qty}",
   "toast.husbandry_tame": "Животное принято корм — приручено",
-  "toast.husbandry_feed": "Животных покормили у вольера"
+  "toast.husbandry_feed": "Животных покормили у вольера",
+  "toast.cart_need_horse": "Подведите прирученную лошадь к телеге",
+  "toast.cart_hitched": "Телега запряжена"
 }

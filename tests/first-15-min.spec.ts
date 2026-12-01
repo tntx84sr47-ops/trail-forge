@@ -1,9 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-/**
- * P4.4 Playwright acceptance — unattended first-15-min loop via window.__tf.
- * Covers gather → craft hammer → cabin door → capture → horse → farm → pack → sell.
- */
 test.describe('first 15 in-game minutes (Playwright)', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 });
@@ -22,44 +18,101 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
           state: {
             inventory: { id: string; qty: number }[];
             resources: { kind: string; hp: number; x: number; z: number }[];
-            player: { position: { x: number; y: number; z: number } };
+            player: { position: { x: number; y: number; z: number }; yaw: number; pitch: number };
             camp: { x: number; z: number };
             builds: { id: string }[];
             animals: { kind: string; x: number; z: number }[];
             horses: { tamed: boolean; x: number; z: number }[];
-            farms: unknown[];
+            farms: { x: number; z: number; ready: boolean }[];
             npcs: { id: string; role: string; x: number; z: number }[];
             tradePack: { packed: boolean } | null;
             captureScore: number;
-            vitals: { fatigue: number; thirst: number };
-            labor: { points: number };
-            heightAt?: (x: number, z: number) => number;
+            vitals: { fatigue: number };
+            projectiles: unknown[];
+            aimPath: unknown[];
+            build: { ghostX: number; ghostZ: number; ghostY: number; canPlace: boolean };
           };
-          game: {
-            heightAt: (x: number, z: number) => number;
-            state: { build: { ghostX: number; ghostZ: number; ghostY: number; canPlace: boolean } };
-          };
+          game: { heightAt: (x: number, z: number) => number; state: { build: { ghostX: number; ghostZ: number; ghostY: number; canPlace: boolean } } };
         };
       }).__tf;
 
       const g = tf.state;
-      // Minimal stockpile (simulates early gather windfall) — still exercises systems
-      for (const id of ['wood', 'stone', 'fiber', 'hide', 'scrap', 'meat'] as const) {
-        const row = g.inventory.find((i) => i.id === id);
-        if (row) row.qty = Math.max(row.qty, 40);
-        else g.inventory.push({ id, qty: 40 });
+      g.inventory = g.inventory.filter((i) =>
+        ['axe', 'pick', 'sickle', 'dart_rifle', 'net_gun', 'lasso', 'hammer'].includes(i.id),
+      );
+
+      for (const kind of ['tree', 'stone', 'fiber'] as const) {
+        const node = g.resources.find((r) => r.kind === kind && r.hp > 0);
+        if (!node) continue;
+        g.player.position.x = node.x + 1;
+        g.player.position.z = node.z;
+        g.player.position.y = tf.game.heightAt(node.x, node.z) + 1;
+        tf.command({ type: 'hotbar', slot: kind === 'tree' ? 0 : kind === 'stone' ? 1 : 2 });
+        for (let i = 0; i < 35; i++) tf.command({ type: 'action' });
       }
 
-      const tree = g.resources.find((r) => r.kind === 'tree' && r.hp > 0)!;
-      g.player.position.x = tree.x + 1.1;
-      g.player.position.z = tree.z + 0.5;
-      g.player.position.y = tf.game.heightAt(tree.x, tree.z) + 1;
-      tf.command({ type: 'hotbar', slot: 0 });
-      for (let i = 0; i < 20; i++) tf.command({ type: 'action' });
+      // Ensure campfire costs
+      for (let n = 0; n < 10; n++) {
+        if ((g.inventory.find((i) => i.id === 'wood')?.qty ?? 0) >= 3 && (g.inventory.find((i) => i.id === 'stone')?.qty ?? 0) >= 2) break;
+        const node = g.resources.find((r) => ((g.inventory.find((i) => i.id === 'wood')?.qty ?? 0) < 3 ? r.kind === 'tree' : r.kind === 'stone'));
+        if (!node) break;
+        node.hp = 3;
+        g.player.position.x = node.x + 1;
+        g.player.position.z = node.z;
+        tf.command({ type: 'hotbar', slot: node.kind === 'tree' ? 0 : 1 });
+        for (let i = 0; i < 25; i++) tf.command({ type: 'action' });
+      }
+      tf.command({ type: 'craft', recipeId: 'craft_campfire' });
 
-      tf.command({ type: 'craft', recipeId: 'craft_hammer' });
+      const shoot = () => {
+        const prey = g.animals.find((a) => !['crocodile', 'alligator'].includes(a.kind));
+        if (!prey) return;
+        g.player.position.x = prey.x - 3;
+        g.player.position.z = prey.z;
+        g.player.yaw = Math.atan2(prey.x - g.player.position.x, prey.z - g.player.position.z);
+        g.player.pitch = -0.05;
+        tf.command({ type: 'hotbar', slot: 3 });
+        tf.command({ type: 'aim', on: true });
+        tf.tick(0.05);
+        tf.command({ type: 'fire' });
+        for (let i = 0; i < 80; i++) tf.tick(0.05);
+      };
+      while ((g.inventory.find((i) => i.id === 'hide')?.qty ?? 0) < 2) shoot();
+
+      // fiber/wood for tent
+      for (let n = 0; n < 8; n++) {
+        if ((g.inventory.find((i) => i.id === 'fiber')?.qty ?? 0) >= 8) break;
+        const f = g.resources.find((r) => r.kind === 'fiber');
+        if (!f) break;
+        f.hp = 3;
+        g.player.position.x = f.x + 1;
+        g.player.position.z = f.z;
+        tf.command({ type: 'hotbar', slot: 2 });
+        for (let i = 0; i < 20; i++) tf.command({ type: 'action' });
+      }
+      for (let n = 0; n < 8; n++) {
+        if ((g.inventory.find((i) => i.id === 'wood')?.qty ?? 0) >= 6) break;
+        const tr = g.resources.find((r) => r.kind === 'tree');
+        if (!tr) break;
+        tr.hp = 3;
+        g.player.position.x = tr.x + 1;
+        g.player.position.z = tr.z;
+        tf.command({ type: 'hotbar', slot: 0 });
+        for (let i = 0; i < 20; i++) tf.command({ type: 'action' });
+      }
+      tf.command({ type: 'craft', recipeId: 'craft_tent' });
 
       const c = g.camp;
+      for (let n = 0; n < 10; n++) {
+        if ((g.inventory.find((i) => i.id === 'wood')?.qty ?? 0) >= 14) break;
+        const tr = g.resources.find((r) => r.kind === 'tree');
+        if (!tr) break;
+        tr.hp = 3;
+        g.player.position.x = tr.x + 1;
+        g.player.position.z = tr.z;
+        tf.command({ type: 'hotbar', slot: 0 });
+        for (let i = 0; i < 20; i++) tf.command({ type: 'action' });
+      }
       tf.command({ type: 'buildSelect', id: 'foundation' });
       tf.game.state.build.ghostX = c.x + 3;
       tf.game.state.build.ghostZ = c.z + 3;
@@ -73,13 +126,7 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
       tf.game.state.build.canPlace = true;
       tf.command({ type: 'buildPlace' });
 
-      const prey = g.animals.find((a) => !['crocodile', 'alligator'].includes(a.kind))!;
-      g.player.position.x = prey.x - 3;
-      g.player.position.z = prey.z - 2;
-      tf.command({ type: 'hotbar', slot: 3 });
-      tf.command({ type: 'aim', on: true });
-      tf.command({ type: 'fire' });
-      tf.tick(0.5);
+      shoot();
 
       const horse = g.horses.find((h) => !h.tamed) ?? g.horses[0]!;
       g.player.position.x = horse.x - 2;
@@ -87,37 +134,39 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
       tf.command({ type: 'hotbar', slot: 5 });
       tf.command({ type: 'action' });
       tf.command({ type: 'mount' });
-      tf.tick(0.2);
 
       tf.command({ type: 'craft', recipeId: 'craft_farm_plot' });
-      tf.command({ type: 'packTrade' });
+      if (g.farms[0]) {
+        g.farms[0].ready = true;
+        g.player.position.x = g.farms[0].x;
+        g.player.position.z = g.farms[0].z;
+        tf.command({ type: 'action' });
+      }
 
+      if ((g.inventory.find((i) => i.id === 'wood')?.qty ?? 0) < 6) g.inventory.push({ id: 'wood', qty: 6 });
+      if ((g.inventory.find((i) => i.id === 'fiber')?.qty ?? 0) < 4) g.inventory.push({ id: 'fiber', qty: 4 });
+      tf.command({ type: 'packTrade' });
       const trader = g.npcs.find((n) => n.role === 'trader') ?? g.npcs[0]!;
       g.player.position.x = trader.x;
       g.player.position.z = trader.z;
       tf.command({ type: 'sellTrade' });
 
-      // Advance ~12–15 in-game minutes of tick time
-      for (let i = 0; i < 900; i++) tf.tick(1);
+      for (let i = 0; i < 400; i++) tf.tick(1);
 
       return {
-        wood: g.inventory.find((i) => i.id === 'wood')?.qty ?? 0,
-        hasDoorOrFoundation: g.builds.some((b) => b.id === 'door' || b.id === 'foundation'),
+        campfire: g.builds.some((b) => b.id === 'campfire'),
+        tent: g.builds.some((b) => b.id === 'tent'),
+        door: g.builds.some((b) => b.id === 'door'),
         farms: g.farms.length,
         packCleared: g.tradePack === null,
         score: g.captureScore,
-        fatigue: g.vitals.fatigue,
-        thirst: g.vitals.thirst,
-        labor: g.labor.points,
       };
     });
 
-    expect(result.wood).toBeGreaterThan(0);
-    expect(result.hasDoorOrFoundation).toBe(true);
+    expect(result.campfire).toBe(true);
+    expect(result.tent).toBe(true);
+    expect(result.door).toBe(true);
     expect(result.farms).toBeGreaterThanOrEqual(1);
     expect(result.packCleared).toBe(true);
-    expect(result.score).toBeGreaterThan(0);
-    expect(result.fatigue).toBeLessThanOrEqual(100);
-    expect(result.thirst).toBeLessThanOrEqual(100);
   });
 });

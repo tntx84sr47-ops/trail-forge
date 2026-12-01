@@ -23,7 +23,7 @@ export interface Recipe {
   output: ItemId;
   qty: number;
   cost: Partial<Record<ItemId, number>>;
-  meta?: { farm?: boolean; labor?: number };
+  meta?: { farm?: boolean; labor?: number; place?: BuildId };
 }
 
 export const RECIPES = recipesJson as Recipe[];
@@ -38,10 +38,16 @@ export type BuildId =
   | 'stairs'
   | 'crate'
   | 'workbench'
+  | 'workbench_2'
+  | 'workbench_3'
   | 'furnace'
   | 'bed'
   | 'pen'
-  | 'farm_plot';
+  | 'farm_plot'
+  | 'campfire'
+  | 'tent'
+  | 'cart'
+  | 'ward_cabinet';
 
 export type BuildMat = 'wood' | 'stone' | 'metal';
 

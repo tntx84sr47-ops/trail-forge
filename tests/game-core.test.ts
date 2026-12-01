@@ -263,11 +263,16 @@ describe('capture', () => {
   it('dart capture adds score', () => {
     const g = fresh();
     const a = g.state.animals[0]!;
-    g.state.player.position.x = a.x + 2;
+    g.state.player.position.x = a.x - 3;
     g.state.player.position.z = a.z;
+    g.state.player.position.y = g.heightAt(a.x, a.z) + 1;
+    g.state.player.yaw = Math.atan2(a.x - g.state.player.position.x, a.z - g.state.player.position.z);
+    g.state.player.pitch = -0.05;
     g.command({ type: 'hotbar', slot: 3 });
     g.command({ type: 'aim', on: true });
+    g.tick(0.02);
     g.command({ type: 'fire' });
+    for (let i = 0; i < 80; i++) g.tick(0.05);
     expect(g.state.captureScore).toBeGreaterThan(0);
   });
   it('lasso tames horse', () => {
