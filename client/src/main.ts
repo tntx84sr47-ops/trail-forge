@@ -93,7 +93,17 @@ function refreshTfApi() {
       return game.state;
     },
     command(cmd: unknown) {
+      const c = cmd as { type: string; x?: number; z?: number; sprint?: boolean };
+      // Sticky test moves — main loop otherwise overwrites stick=0 each frame
+      if (c.type === 'move') {
+        deskState.moveX = c.x ?? 0;
+        deskState.moveZ = c.z ?? 0;
+        deskState.sprint = !!c.sprint;
+      }
       game.command(cmd as Parameters<typeof game.command>[0]);
+    },
+    tick(dt = 1 / 30) {
+      game.tick(dt);
     },
     sceneInfo() {
       const info = renderer.info;

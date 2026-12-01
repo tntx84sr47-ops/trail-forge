@@ -2,18 +2,19 @@
 
 Timezone labels: America/New_York.
 
-Updated: **2026-03-01 ~15:10 ET**
+Updated: **2026-03-01 ~15:20 ET**
 
 | Task | Status | Evidence |
 |---|---|---|
-| P0.* | **done** | privacy + https://tntx84sr47-ops.github.io/trail-forge/game/ + clean start shots |
-| P1 Graphics | in progress | Quaternius GLB + splat; drawCalls ~250 soft-GL (budget 150 open) |
-| P2.1 __tf | **done** | |
-| P2.2–2.3 Playwright | open | scaffolds |
-| P3.* | **done** | shared/ + 133 vitest + IDB autosave |
-| P4.1 / P4.4 | **done** | vitals + first-15-min.test.ts |
-| P4.2–4.3 | open | build/craft present; labor/horse/trade partial in shared |
-| P5 Florida content | open | map exists; album incomplete |
-| P6.3 PWA | **done** | manifest/icons |
-| P6.1–6.2 | partial | RU/EN + rotate gate |
+| P0.* | **done** | privacy + live /game/ + clean start |
+| P1.2–P1.5 | **done*** | GLB forest/splat/water/atmosphere (*drawCalls soft-GL ~250 vs ≤150 budget) |
+| P1.1 Character GLB slots | open | Adventurer.glb vendored; still stylized procedural hero |
+| P2.* | **done** | __tf + playwright 5/5 + inventory vitest |
+| P3.* | **done** | shared + 142 vitest + IDB |
+| P4.1/P4.4 | **done** | vitals + first-15-min |
+| P4.2–4.3 | open | craft/build/ward present; labor/trade packs thin |
+| P5.* | **done** | weather + album + fauna lists |
+| P6.2–6.3 | **done** | rotate + PWA |
+| P6.1 | open | menu/quality/export exist; CC0 audio missing |
 
+Live: https://tntx84sr47-ops.github.io/trail-forge/game/

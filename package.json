@@ -3,7 +3,7 @@
   "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "Wild Trail — live-capture game (RU/EN) with Moontrail Preserve, Trailstead homestead and a multiplayer Shared World",
+  "description": "Wild Trail \u2014 live-capture game (RU/EN) with Moontrail Preserve, Trailstead homestead and a multiplayer Shared World",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/stage-client-game.mjs",
@@ -21,7 +21,8 @@
     "test:homestead": "node scripts/test-homestead.mjs",
     "host": "node server/standalone.js",
     "build:legacy": "vite build",
-    "build:client": "npm --prefix client run build"
+    "build:client": "npm --prefix client run build",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
