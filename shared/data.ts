@@ -18,12 +18,21 @@ export interface ItemDef {
 export const ITEMS = itemsJson.items as Record<ItemId, ItemDef>;
 export const HOTBAR_TOOLS = itemsJson.hotbarTools as ItemId[];
 
+export type CraftStation = 'none' | 'campfire' | 'workbench' | 'workbench_2' | 'furnace';
+
 export interface Recipe {
   id: string;
   output: ItemId;
   qty: number;
   cost: Partial<Record<ItemId, number>>;
-  meta?: { farm?: boolean; labor?: number; place?: BuildId };
+  meta?: {
+    farm?: boolean;
+    labor?: number;
+    place?: BuildId;
+    station?: CraftStation;
+    /** Progression goal key for craft-hint clouds (A1). */
+    goalId?: string;
+  };
 }
 
 export const RECIPES = recipesJson as Recipe[];
@@ -46,6 +55,7 @@ export type BuildId =
   | 'farm_plot'
   | 'campfire'
   | 'tent'
+  | 'cabin'
   | 'cart'
   | 'ward_cabinet';
 

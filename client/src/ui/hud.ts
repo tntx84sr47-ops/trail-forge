@@ -7,6 +7,8 @@ import {
   listPhrases,
   listEmoji,
   listNicknames,
+  hintsFor,
+  LOCAL_PLAYER_ID,
   type Game,
 } from '@shared/index.ts';
 import changelog from '../../../data/changelog.json';
@@ -110,6 +112,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="nativeBar" class="native-bar" hidden></div>
     <div id="gatherBar" class="gather-bar" hidden></div>
     <div id="thoughtLayer" class="thought-layer" aria-live="polite"></div>
+    <div id="speechLayer" class="speech-layer" aria-live="polite"></div>
     <div id="presenceLayer" class="presence-layer" aria-hidden="true"></div>
 
     <div class="stick" id="stick"><div class="knob" id="knob"></div><div class="stick-hint" data-i18n="hint.sprint_stick"></div></div>
@@ -204,9 +207,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const nativeBar = root.querySelector('#nativeBar') as HTMLElement;
   const gatherBar = root.querySelector('#gatherBar') as HTMLElement;
   const thoughtLayer = root.querySelector('#thoughtLayer') as HTMLElement;
+  const speechLayer = root.querySelector('#speechLayer') as HTMLElement;
   const presenceLayer = root.querySelector('#presenceLayer') as HTMLElement;
-  let thoughtTick = 0;
-  let thoughtPhrase = listPhrases(getLocale())[0] || 'Hi!';
+  let focusRecipeId: string | null = null;
 
   function worldToHud(x: number, y: number, z: number, g: Game) {
     const p = g.state.player;
@@ -217,7 +220,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const s = Math.sin(-p.yaw);
     const rx = dx * c - dz * s;
     const rz = dx * s + dz * c;
-    // Forward of camera ≈ +local Z after yaw; keep markers near head when close
     const scale = Math.max(14, 34 - dist * 0.35);
     const left = window.innerWidth * 0.5 + rx * scale;
     const top =
@@ -227,37 +229,96 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     return { left, top, onScreen, dist };
   }
 
+  function bindCraftCloudClicks(g: Game) {
+    thoughtLayer.querySelectorAll('[data-craft-recipe]').forEach((el) => {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = (el as HTMLElement).dataset.craftRecipe!;
+        focusRecipeId = id;
+        g.command({ type: 'openPanel', panel: 'craft' });
+        // Re-render craft panel with focus via panel change
+      });
+    });
+    thoughtLayer.querySelectorAll('[data-cycle-goal]').forEach((el) => {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        g.command({ type: 'cycleCraftGoal' });
+      });
+    });
+  }
+
+  /** A1: craft-hint thought cloud over hero; goal icon only over others. */
   function renderThoughts(g: Game) {
-    thoughtTick++;
-    if (thoughtTick % 180 === 1 || thoughtTick === 1) {
-      const phrases = listPhrases(getLocale());
-      thoughtPhrase = phrases[Math.floor(Math.random() * phrases.length)] || thoughtPhrase;
-    }
     const bits: string[] = [];
+    const local = hintsFor(g.state, LOCAL_PLAYER_ID);
+    const p = g.state.player.position;
+    const heroPos = worldToHud(p.x, p.y + 1.85, p.z, g);
+    const left = heroPos.onScreen ? heroPos.left : window.innerWidth * 0.5;
+    const top = heroPos.onScreen ? Math.max(64, heroPos.top - 8) : window.innerHeight * 0.28;
+
+    const craftIcons = local.craftable
+      .slice(0, 4)
+      .map(
+        (c) =>
+          `<button type="button" class="hint-craft" data-craft-recipe="${c.recipeId}" title="${c.label}">${c.icon}</button>`,
+      )
+      .join('');
+    const line1 = `<div class="hint-line hint-now"><span class="hint-k">Можно:</span>${craftIcons || '<span class="hint-empty">—</span>'}</div>`;
+    const goal = local.goal;
+    const haveNeed = goal
+      ? `${goal.icon} ${goal.label}: ${Object.keys(goal.need)
+          .map((id) => `${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${goal.have[id as keyof typeof goal.have] ?? 0}/${goal.need[id as keyof typeof goal.need] ?? 0}`)
+          .join(' ')}`
+      : '';
+    const line2 = goal
+      ? `<div class="hint-line hint-goal" data-cycle-goal="1"><span class="hint-k">Цель:</span> ${haveNeed}</div>`
+      : '';
+    const line3 =
+      goal && Object.keys(goal.missing).length
+        ? `<div class="hint-line hint-miss">→ ещё ${Object.entries(goal.missing)
+            .map(([id, n]) => `${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${n}`)
+            .join(' ')}</div>`
+        : `<div class="hint-line hint-miss hint-ok">→ хватает</div>`;
+    bits.push(
+      `<div class="thought-cloud" data-who="hero" data-a1="craft" style="left:${left}px;top:${top}px">${line1}${line2}${line3}</div>`,
+    );
+
+    // Others: Adam / NPC — goal icon only (no counts)
     const c = g.state.companion;
     if (!c.carried) {
-      const pos = worldToHud(c.x, c.y + 1.4, c.z, g);
-      const left = pos.onScreen ? pos.left : window.innerWidth * 0.55;
-      const top = pos.onScreen ? pos.top : window.innerHeight * 0.32;
-      bits.push(
-        `<div class="thought-bubble" data-who="adam" style="left:${left}px;top:${top}px">${thoughtPhrase}</div>`,
-      );
-    }
-    const near = g.state.npcs
-      .map((n) => ({ n, d: Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z) }))
-      .filter((x) => x.d < 22)
-      .sort((a, b) => a.d - b.d)[0];
-    if (near) {
-      const pos = worldToHud(near.n.x, near.n.y + 1.8, near.n.z, g);
+      const pos = worldToHud(c.x, c.y + 1.6, c.z, g);
       if (pos.onScreen) {
-        const phrases = listPhrases(getLocale());
-        const phrase = phrases[(near.n.palette + 2) % phrases.length] || 'Hello!';
+        const other = hintsFor(g.state, 'adam');
         bits.push(
-          `<div class="thought-bubble" data-who="npc" style="left:${pos.left}px;top:${pos.top - 10}px">${phrase}</div>`,
+          `<div class="thought-cloud other" data-who="adam" style="left:${pos.left}px;top:${pos.top}px"><span class="goal-only">${other.goal?.icon ?? '🎯'}</span></div>`,
         );
       }
     }
+    for (const n of g.state.npcs) {
+      const d = Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z);
+      if (d > 18) continue;
+      const pos = worldToHud(n.x, n.y + 1.9, n.z, g);
+      if (!pos.onScreen) continue;
+      const other = hintsFor(g.state, n.id);
+      bits.push(
+        `<div class="thought-cloud other" data-who="npc" style="left:${pos.left}px;top:${pos.top}px"><span class="goal-only">${other.goal?.icon ?? '🎯'}</span></div>`,
+      );
+      break;
+    }
+
     thoughtLayer.innerHTML = bits.join('');
+    bindCraftCloudClicks(g);
+
+    // Chat speech bubble — different shape, 4s (state.speechBubble)
+    const sp = g.state.speechBubble;
+    if (sp && Date.now() <= sp.until) {
+      const spos = worldToHud(p.x, p.y + 2.15, p.z, g);
+      speechLayer.innerHTML = `<div class="speech-bubble" data-who="chat" style="left:${spos.left}px;top:${spos.top}px">${sp.text}</div>`;
+    } else {
+      speechLayer.innerHTML = '';
+    }
   }
 
   function renderPresence(g: Game) {
@@ -603,11 +664,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     } else if (p === 'craft' || p === 'blueprints') {
       panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>${RECIPES.map((r) => {
         const miss = Object.entries(r.cost).filter(([id, q]) => (game.state.inventory.find((i) => i.id === id)?.qty ?? 0) < (q ?? 0));
-        return `<button class="recipe ${miss.length ? 'miss' : ''}" data-r="${r.id}">${ITEMS[r.output].icon} ${r.output}</button>`;
+        const focus = focusRecipeId === r.id ? 'focus' : '';
+        return `<button class="recipe ${miss.length ? 'miss' : ''} ${focus}" data-r="${r.id}">${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}</button>`;
       }).join('')}<button data-x="1">✕</button>`;
       panelEl.querySelectorAll('[data-r]').forEach((b) =>
-        b.addEventListener('click', () => game.command({ type: 'craft', recipeId: (b as HTMLElement).dataset.r! })),
+        b.addEventListener('click', () => {
+          const id = (b as HTMLElement).dataset.r!;
+          focusRecipeId = id;
+          game.command({ type: 'craft', recipeId: id });
+        }),
       );
+      if (focusRecipeId) {
+        const focused = panelEl.querySelector(`[data-r="${focusRecipeId}"]`) as HTMLElement | null;
+        focused?.scrollIntoView({ block: 'nearest' });
+      }
     } else if (p === 'build') {
       panelEl.innerHTML = `<h3>${t('panel.build')}</h3>
         <div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}">${b.id}</button>`).join('')}</div>
@@ -1158,6 +1228,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         renderPresence(g);
       } else {
         thoughtLayer.innerHTML = '';
+        speechLayer.innerHTML = '';
         presenceLayer.innerHTML = '';
       }
       applyA11y(g);

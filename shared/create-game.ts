@@ -17,6 +17,7 @@ import {
 import { addItem, takeItem, itemQty } from './inventory.ts';
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
+import { nearStation, nextPinnedGoal } from './hints.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
@@ -581,6 +582,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     cart: null,
     guild: { id: 'local', name: 'Trailstead', members: ['hero'] },
     workbenchTier: 1,
+    craftGoalId: null,
+    speechBubble: null,
     season: mapId === 'florida' ? 'wet' : 'dry',
     rainbowT: 0,
     parental: { ...defaultParental(), pinOkUntil: 0 },
@@ -932,9 +935,19 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           pending.push({ type: 'fx', name: 'throw', x: p.position.x, y: p.position.y + 1, z: p.position.z });
           break;
         }
+        case 'setCraftGoal':
+          state.craftGoalId = cmd.goalId;
+          break;
+        case 'cycleCraftGoal':
+          state.craftGoalId = nextPinnedGoal(state);
+          break;
         case 'craft': {
           const r = RECIPES.find((x) => x.id === cmd.recipeId);
           if (!r) break;
+          if (!nearStation(state, r.meta?.station ?? 'none')) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
           const laborCost = r.meta?.labor ?? 0;
           if (laborCost > 0 && state.labor.points < laborCost) {
             pending.push({ type: 'toast', key: 'toast.labor_low' });
@@ -1088,6 +1101,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.aimPath = [];
           state.cart = null;
           state.workbenchTier = 1;
+          state.craftGoalId = null;
+          state.speechBubble = null;
           state.season = mapId === 'florida' ? (Math.random() > 0.5 ? 'wet' : 'dry') : 'dry';
           state.rainbowT = 0;
           state.guild = { id: 'local', name: 'Trailstead', members: [state.player.id] };
@@ -1268,14 +1283,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'chatSend': {
           const vEn = validateChatMessage(cmd.text, 'en');
           const vRu = validateChatMessage(cmd.text, 'ru');
-          if (vEn.ok) {
-            state.chatLog.push({ from: state.nickname, text: vEn.text, t: Date.now() });
-          } else if (vRu.ok) {
-            state.chatLog.push({ from: state.nickname, text: vRu.text, t: Date.now() });
-          } else {
+          let text: string | null = null;
+          if (vEn.ok) text = vEn.text;
+          else if (vRu.ok) text = vRu.text;
+          else {
             pending.push({ type: 'toast', key: 'toast.chat_blocked' });
             break;
           }
+          state.chatLog.push({ from: state.nickname, text, t: Date.now() });
+          state.speechBubble = { text, from: state.nickname, until: Date.now() + 4000 };
           if (state.chatLog.length > 40) state.chatLog.shift();
           break;
         }
@@ -1458,6 +1474,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     },
     tick(dt) {
       state.activeSlot = state.hotbarIndex;
+      if (state.speechBubble && Date.now() > state.speechBubble.until) state.speechBubble = null;
       const p = state.player;
       weatherT += dt;
       if (weatherT > 45) {

@@ -113,19 +113,48 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 }
 #hud.portrait-blocked > :not(#rotateGate) { visibility: hidden !important; }
 
-.thought-layer, .presence-layer {
+.thought-layer, .speech-layer, .presence-layer {
   pointer-events: none; position: absolute; inset: 0; z-index: 4; overflow: hidden;
 }
-.thought-bubble {
+/* A1 craft-hint thought cloud (max ~3 lines) */
+.thought-cloud {
+  pointer-events: auto; position: absolute; transform: translate(-50%, -100%);
+  max-width: min(260px, 72vw); padding: 7px 10px 8px; border-radius: 14px;
+  background: rgba(250, 247, 236, 0.94); color: #1a2218;
+  font-size: 11px; font-weight: 600; line-height: 1.25;
+  box-shadow: 0 2px 10px rgba(0,0,0,.28); border: 1px solid rgba(40,50,30,.12);
+}
+.thought-cloud::after {
+  content: ''; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+  border: 7px solid transparent; border-top-color: rgba(250, 247, 236, 0.94); border-bottom: 0;
+}
+.thought-cloud.other {
+  padding: 4px 8px; max-width: none; font-size: 16px; pointer-events: none;
+}
+.hint-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hint-line + .hint-line { margin-top: 3px; }
+.hint-k { opacity: .72; margin-right: 4px; font-weight: 700; }
+.hint-craft {
+  pointer-events: auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; margin: 0 2px; padding: 0; border: 1px solid rgba(0,0,0,.15);
+  border-radius: 8px; background: rgba(255,255,255,.75); font-size: 14px; cursor: pointer;
+}
+.hint-empty { opacity: .45; }
+.hint-miss { opacity: .85; font-size: 10px; }
+.hint-ok { color: #2a7a3a; }
+.goal-only { font-size: 18px; line-height: 1; }
+/* Chat speech — different shape from craft cloud; fades via state.until */
+.speech-bubble {
   position: absolute; transform: translate(-50%, -100%);
-  max-width: 160px; padding: 6px 10px; border-radius: 12px 12px 12px 4px;
-  background: rgba(255,252,245,.92); color: #1a2218; font-size: 12px; font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 180px; padding: 8px 12px; border-radius: 18px 18px 18px 4px;
+  background: #1e2a22; color: #eef3ea; font-size: 13px; font-weight: 600;
+  box-shadow: 0 3px 12px rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12);
 }
-.thought-bubble::after {
-  content: ''; position: absolute; left: 14px; bottom: -6px;
-  border: 6px solid transparent; border-top-color: rgba(255,252,245,.92); border-bottom: 0;
+.speech-bubble::after {
+  content: ''; position: absolute; left: 16px; bottom: -8px;
+  border: 8px solid transparent; border-top-color: #1e2a22; border-bottom: 0;
 }
+.recipe.focus { outline: 2px solid var(--accent); }
 .presence-tri {
   position: absolute; width: 0; height: 0; transform: translate(-50%, -100%);
   border-left: 7px solid transparent; border-right: 7px solid transparent;

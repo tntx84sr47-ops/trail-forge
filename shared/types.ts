@@ -18,6 +18,8 @@ export type GameCommand =
   | { type: 'aim'; on: boolean }
   | { type: 'fire' }
   | { type: 'craft'; recipeId: string }
+  | { type: 'setCraftGoal'; goalId: string | null }
+  | { type: 'cycleCraftGoal' }
   | { type: 'buildSelect'; id: BuildId | null }
   | { type: 'buildRotate' }
   | { type: 'buildPlace' }
@@ -285,6 +287,10 @@ export interface GameState {
   /** Local guild stub (single-player placeholder). */
   guild: { id: string; name: string; members: string[] };
   workbenchTier: 1 | 2 | 3;
+  /** Pinned craft-hint goal (A1); null = auto next in progression. */
+  craftGoalId: string | null;
+  /** Ephemeral speech bubble from chat (separate from craft thought cloud). */
+  speechBubble: { text: string; from: string; until: number } | null;
   season: 'wet' | 'dry';
   rainbowT: number;
   parental: {

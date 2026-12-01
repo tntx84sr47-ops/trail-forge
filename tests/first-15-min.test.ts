@@ -66,8 +66,8 @@ describe('first-15-min shared scenario', () => {
         for (let i = 0; i < 25; i++) game.command({ type: 'action' });
       }
     };
-    gatherMore('fiber', 8, 'fiber', 2);
-    gatherMore('tree', 6, 'wood', 0);
+    gatherMore('fiber', 16, 'fiber', 2);
+    gatherMore('tree', 12, 'wood', 0);
     game.command({ type: 'craft', recipeId: 'craft_tent' });
     expect(game.state.builds.some((b) => b.id === 'tent')).toBe(true);
 

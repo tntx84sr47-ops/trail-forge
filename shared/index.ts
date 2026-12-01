@@ -3,6 +3,21 @@ export { serializeState, deserializeSave, applySaveBlob, encodeSaveCode, decodeS
 export { createHeightContext, hash, fbm, noise2 } from './terrain.ts';
 export { createRng } from './rng.ts';
 export { addItem, takeItem, itemQty } from './inventory.ts';
+export {
+  hintsFor,
+  formatGoalLine,
+  PROGRESSION_GOALS,
+  GOAL_META,
+  LOCAL_PLAYER_ID,
+  defaultGoalId,
+  resolveGoalId,
+  goalSatisfied,
+  nearStation,
+  canAfford,
+  recipeForGoal,
+  nextPinnedGoal,
+} from './hints.ts';
+export type { CraftableHint, GoalHint, HintsResult, ProgressionGoalId } from './hints.ts';
 export * from './types.ts';
 export {
   validateChatMessage,

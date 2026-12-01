@@ -158,6 +158,8 @@ describe('gathering', () => {
 describe('craft', () => {
   it('craft bandage spends fiber', () => {
     const g = fresh();
+    const p = g.state.player.position;
+    g.state.builds.push({ uid: 'wb1', id: 'workbench', mat: 'wood', x: p.x + 1, y: p.y, z: p.z, rot: 0 });
     g.state.inventory = [{ id: 'fiber', qty: 10 }];
     g.command({ type: 'craft', recipeId: 'craft_bandage' });
     expect(itemQty(g.state.inventory, 'bandage')).toBe(2);

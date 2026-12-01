@@ -15,7 +15,8 @@
   { "id": "pen", "size": [4, 1.4, 4], "snap": 2, "cost": { "wood": 12 } },
   { "id": "farm_plot", "size": [2, 0.1, 2], "snap": 2, "cost": { "wood": 2, "fiber": 2, "seed_fiber": 1 } },
   { "id": "campfire", "size": [1.0, 0.4, 1.0], "snap": 1, "cost": { "wood": 3, "stone": 2 } },
-  { "id": "tent", "size": [2.4, 1.8, 2.4], "snap": 2, "cost": { "wood": 6, "fiber": 8, "hide": 2 } },
+  { "id": "tent", "size": [2.4, 1.8, 2.4], "snap": 2, "cost": { "wood": 12, "fiber": 16 } },
+  { "id": "cabin", "size": [4.0, 2.6, 4.0], "snap": 2, "cost": { "wood": 40, "stone": 20, "hide": 8 } },
   { "id": "cart", "size": [2.2, 1.2, 1.4], "snap": 1, "cost": { "wood": 10, "scrap": 2, "fiber": 4 } },
   { "id": "ward_cabinet", "size": [1.0, 1.6, 0.6], "snap": 1, "cost": { "wood": 8, "scrap": 3 } }
 ]

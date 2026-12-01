@@ -19,8 +19,9 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png` + 390×84
 | **Q3** `__tf` probes `activeSlot` / hotbar / `sceneInfo()` | hud-markers + DECISIONS | — |
 | **Q4** Soft-GL drawCalls note | `docs/perf.json` (`sceneInfo`) | — |
 | **Core** move / camp / hotbar smoke | `tests/e2e/core.spec.ts` | reuses R1-camp + R5-hotbar shots |
+| **A1** Craft-hint thought clouds | `tests/hints-a1.test.ts` (≥12) + `tests/e2e/a1-craft-hints.spec.ts` | `docs/shots/A1-craft-hints-{land,port}.png` |
 
-Checklist master: `docs/TASKS.md` (R1–R7 / Q1–Q5 marked closed with evidence).
+Checklist master: `docs/TASKS.md` (R1–R7 / Q1–Q5 closed; A1 closed; A2–A8 pending owner text).
 
 ## Hard blockers (cannot close in this Cloud VM)
 
