@@ -12,39 +12,111 @@ function findBone(root: THREE.Object3D, names: string[]) {
   return null;
 }
 
-/** Quaternius Casual — toddler Adam; same T-pose fix + walk cycle. */
+function pickDefaultMeshes(root: THREE.Object3D) {
+  const groups = new Map<string, THREE.Object3D[]>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh && !(mesh as THREE.SkinnedMesh).isSkinnedMesh) return;
+    const m = /^(?:Casual|Adventurer)_([A-Za-z]+)_(\d+)$/.exec(mesh.name);
+    if (!m) return;
+    const key = m[1];
+    const list = groups.get(key) || [];
+    list.push(mesh);
+    groups.set(key, list);
+  });
+  for (const [, list] of groups) {
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    list.forEach((mesh, i) => {
+      mesh.visible = i === 0;
+    });
+  }
+}
+
+function plantAndScale(root: THREE.Object3D, fallbackScale: number) {
+  root.scale.set(1, 1, 1);
+  root.position.set(0, 0, 0);
+  root.updateMatrixWorld(true);
+  try {
+    const box = new THREE.Box3().setFromObject(root);
+    const h = box.max.y - box.min.y;
+    if (Number.isFinite(h) && h > 0.2 && Number.isFinite(box.min.y)) {
+      const s = 0.95 / h;
+      if (Number.isFinite(s) && s > 0.05 && s < 20) {
+        root.scale.setScalar(s);
+        root.position.y = -box.min.y * s;
+        root.updateMatrixWorld(true);
+        return s;
+      }
+    }
+  } catch {
+    /* fall through */
+  }
+  root.scale.setScalar(fallbackScale);
+  root.position.y = 0;
+  return fallbackScale;
+}
+
+type BoneBind = { bone: THREE.Object3D; rx: number; ry: number; rz: number; py: number };
+
+function capture(bone: THREE.Object3D | null): BoneBind | null {
+  if (!bone) return null;
+  return {
+    bone,
+    rx: bone.rotation.x,
+    ry: bone.rotation.y,
+    rz: bone.rotation.z,
+    py: bone.position.y,
+  };
+}
+
+function apply(b: BoneBind | null, dx = 0, dy = 0, dz = 0, dpy = 0) {
+  if (!b) return;
+  b.bone.rotation.set(b.rx + dx, b.ry + dy, b.rz + dz);
+  b.bone.position.y = b.py + dpy;
+}
+
+/** Quaternius Casual — toddler Adam; bind-relative walk/idle. */
 export async function createAdamFromGlb(
   url = './assets/characters/glb/Casual.glb',
 ): Promise<CharacterRig> {
   const gltf = await loader.loadAsync(url);
   const root = gltf.scene;
   root.name = 'char-adam-glb';
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
-  const h = Math.max(0.01, box.max.y - box.min.y);
-  const baseScale = 0.95 / h;
+  pickDefaultMeshes(root);
+  let baseScale = plantAndScale(root, 0.72);
+  if (!Number.isFinite(baseScale) || baseScale <= 0) baseScale = 1;
   let scaleMul = 1;
-  root.scale.setScalar(baseScale);
-  root.position.y = -box.min.y * baseScale;
-  root.updateMatrixWorld(true);
+
+  const skinned: THREE.SkinnedMesh[] = [];
+  root.traverse((o) => {
+    const sm = o as THREE.SkinnedMesh;
+    if (sm.isSkinnedMesh) {
+      sm.frustumCulled = false;
+      skinned.push(sm);
+    }
+  });
 
   let anim = 'idle';
   let t = 0;
-  const ARM_DOWN = 1.3;
+  const ARM_DOWN = 1.1;
 
-  const hips = findBone(root, ['Hips', 'hips']);
+  const hips = capture(findBone(root, ['Hips', 'hips']));
   const bones = {
-    thighL: findBone(root, ['UpperLeg.L', 'Thigh.L']),
-    thighR: findBone(root, ['UpperLeg.R', 'Thigh.R']),
-    calfL: findBone(root, ['LowerLeg.L']),
-    calfR: findBone(root, ['LowerLeg.R']),
-    armL: findBone(root, ['UpperArm.L']),
-    armR: findBone(root, ['UpperArm.R']),
-    foreL: findBone(root, ['LowerArm.L']),
-    foreR: findBone(root, ['LowerArm.R']),
+    thighL: capture(findBone(root, ['UpperLegL', 'UpperLeg.L', 'Thigh.L'])),
+    thighR: capture(findBone(root, ['UpperLegR', 'UpperLeg.R', 'Thigh.R'])),
+    calfL: capture(findBone(root, ['LowerLegL', 'LowerLeg.L'])),
+    calfR: capture(findBone(root, ['LowerLegR', 'LowerLeg.R'])),
+    armL: capture(findBone(root, ['UpperArmL', 'UpperArm.L'])),
+    armR: capture(findBone(root, ['UpperArmR', 'UpperArm.R'])),
+    foreL: capture(findBone(root, ['LowerArmL', 'LowerArm.L'])),
+    foreR: capture(findBone(root, ['LowerArmR', 'LowerArm.R'])),
   };
 
-  return {
+  function flush() {
+    for (const sm of skinned) sm.skeleton?.update();
+  }
+
+  const rig: CharacterRig = {
     root,
     id: 'adam',
     facingOffset: Math.PI,
@@ -69,7 +141,8 @@ export async function createAdamFromGlb(
     },
     setCarried(on) {
       scaleMul = on ? 0.78 : 1;
-      root.scale.setScalar(baseScale * scaleMul);
+      const s = baseScale * scaleMul;
+      root.scale.setScalar(Number.isFinite(s) && s > 0 ? s : 1);
     },
     update(dt) {
       t += dt;
@@ -77,26 +150,29 @@ export async function createAdamFromGlb(
       const breath = Math.sin(t * 2.4) * 0.02;
       if (walk) {
         const s = Math.sin(t * 10);
-        if (bones.thighL) bones.thighL.rotation.set(s * 0.55, 0, 0.02);
-        if (bones.thighR) bones.thighR.rotation.set(-s * 0.55, 0, -0.02);
-        if (bones.calfL) bones.calfL.rotation.set(Math.max(0, -s) * 0.8 + 0.08, 0, 0);
-        if (bones.calfR) bones.calfR.rotation.set(Math.max(0, s) * 0.8 + 0.08, 0, 0);
-        if (bones.armL) bones.armL.rotation.set(-s * 0.4, 0.05, ARM_DOWN);
-        if (bones.armR) bones.armR.rotation.set(s * 0.4, -0.05, -ARM_DOWN);
-        if (bones.foreL) bones.foreL.rotation.set(0.3, 0, 0);
-        if (bones.foreR) bones.foreR.rotation.set(0.3, 0, 0);
-        if (hips) hips.position.y = Math.abs(s) * 0.02;
+        apply(bones.thighL, s * 0.5, 0, 0.02);
+        apply(bones.thighR, -s * 0.5, 0, -0.02);
+        apply(bones.calfL, Math.max(0, -s) * 0.7 + 0.06, 0, 0);
+        apply(bones.calfR, Math.max(0, s) * 0.7 + 0.06, 0, 0);
+        apply(bones.armL, -s * 0.35, 0, ARM_DOWN);
+        apply(bones.armR, s * 0.35, 0, -ARM_DOWN);
+        apply(bones.foreL, 0.25, 0, 0);
+        apply(bones.foreR, 0.25, 0, 0);
+        apply(hips, 0, 0, 0, Math.abs(s) * 0.015);
       } else {
-        if (bones.thighL) bones.thighL.rotation.set(0.05, 0, 0.03);
-        if (bones.thighR) bones.thighR.rotation.set(0.05, 0, -0.03);
-        if (bones.calfL) bones.calfL.rotation.set(0.08, 0, 0);
-        if (bones.calfR) bones.calfR.rotation.set(0.08, 0, 0);
-        if (bones.armL) bones.armL.rotation.set(0.05 + breath, 0.05, ARM_DOWN);
-        if (bones.armR) bones.armR.rotation.set(0.05 + breath, -0.05, -ARM_DOWN);
-        if (bones.foreL) bones.foreL.rotation.set(0.12, 0, 0);
-        if (bones.foreR) bones.foreR.rotation.set(0.12, 0, 0);
-        if (hips) hips.position.y = breath;
+        apply(bones.thighL, 0.04, 0, 0.02);
+        apply(bones.thighR, 0.04, 0, -0.02);
+        apply(bones.calfL, 0.06, 0, 0);
+        apply(bones.calfR, 0.06, 0, 0);
+        apply(bones.armL, breath, 0, ARM_DOWN);
+        apply(bones.armR, breath, 0, -ARM_DOWN);
+        apply(bones.foreL, 0.1, 0, 0);
+        apply(bones.foreR, 0.1, 0, 0);
+        apply(hips, 0, 0, 0, breath);
       }
+      flush();
     },
   };
+  rig.update(0);
+  return rig;
 }

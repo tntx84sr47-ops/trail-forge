@@ -12,10 +12,73 @@ function findBone(root: THREE.Object3D, names: string[]) {
   return null;
 }
 
+/** Quaternius packs ship every outfit/head/leg variant visible — keep one of each slot. */
+function pickDefaultMeshes(root: THREE.Object3D) {
+  const groups = new Map<string, THREE.Object3D[]>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh && !(mesh as THREE.SkinnedMesh).isSkinnedMesh) return;
+    const m = /^Adventurer_([A-Za-z]+)_(\d+)$/.exec(mesh.name);
+    if (!m) return;
+    const key = m[1];
+    const list = groups.get(key) || [];
+    list.push(mesh);
+    groups.set(key, list);
+  });
+  for (const [, list] of groups) {
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    list.forEach((mesh, i) => {
+      mesh.visible = i === 0;
+    });
+  }
+}
+
+function plantAndScale(root: THREE.Object3D, fallbackScale: number) {
+  root.scale.set(1, 1, 1);
+  root.position.set(0, 0, 0);
+  root.updateMatrixWorld(true);
+  try {
+    const box = new THREE.Box3().setFromObject(root);
+    const h = box.max.y - box.min.y;
+    if (Number.isFinite(h) && h > 0.2 && Number.isFinite(box.min.y)) {
+      const s = 1.7 / h;
+      if (Number.isFinite(s) && s > 0.05 && s < 20) {
+        root.scale.setScalar(s);
+        root.position.y = -box.min.y * s;
+        root.updateMatrixWorld(true);
+        return;
+      }
+    }
+  } catch {
+    /* fall through */
+  }
+  root.scale.setScalar(fallbackScale);
+  root.position.y = 0;
+}
+
+type BoneBind = { bone: THREE.Object3D; rx: number; ry: number; rz: number; py: number };
+
+function capture(bone: THREE.Object3D | null): BoneBind | null {
+  if (!bone) return null;
+  return {
+    bone,
+    rx: bone.rotation.x,
+    ry: bone.rotation.y,
+    rz: bone.rotation.z,
+    py: bone.position.y,
+  };
+}
+
+function apply(b: BoneBind | null, dx = 0, dy = 0, dz = 0, dpy = 0) {
+  if (!b) return;
+  b.bone.rotation.set(b.rx + dx, b.ry + dy, b.rz + dz);
+  if (dpy) b.bone.position.y = b.py + dpy;
+  else b.bone.position.y = b.py;
+}
+
 /**
- * Quaternius Adventurer — bind pose is T-pose (arms out).
- * Procedural walk/idle brings arms down and drives a real gait.
- * Model faces −Z in this pack → +π yaw offset so stick forward matches facing.
+ * Quaternius Adventurer — bind pose is T-pose with non-zero local eulers.
+ * Always animate as deltas on top of captured bind, never absolute zeros.
  */
 export async function createHeroFromGlb(
   url = './assets/characters/glb/Adventurer.glb',
@@ -23,87 +86,94 @@ export async function createHeroFromGlb(
   const gltf = await loader.loadAsync(url);
   const root = gltf.scene;
   root.name = 'char-hero-glb';
-  // Fit feet to world origin; Quaternius humanoids are ~1.7–1.9 units tall
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
-  const h = Math.max(0.01, box.max.y - box.min.y);
-  const scale = 1.7 / h;
-  root.scale.setScalar(scale);
-  root.position.y = -box.min.y * scale; // plant feet on y=0
-  root.updateMatrixWorld(true);
+  pickDefaultMeshes(root);
+  plantAndScale(root, 1.15);
+
+  const skinned: THREE.SkinnedMesh[] = [];
+  root.traverse((o) => {
+    const sm = o as THREE.SkinnedMesh;
+    if (sm.isSkinnedMesh) {
+      sm.frustumCulled = false;
+      skinned.push(sm);
+    }
+  });
 
   let anim = 'idle';
   let t = 0;
 
-  const hips = findBone(root, ['Hips', 'hips']);
+  const hips = capture(findBone(root, ['Hips', 'hips']));
   const thighs = {
-    L: findBone(root, ['UpperLeg.L', 'Thigh.L', 'LeftUpLeg']),
-    R: findBone(root, ['UpperLeg.R', 'Thigh.R', 'RightUpLeg']),
+    L: capture(findBone(root, ['UpperLegL', 'UpperLeg.L', 'Thigh.L', 'LeftUpLeg'])),
+    R: capture(findBone(root, ['UpperLegR', 'UpperLeg.R', 'Thigh.R', 'RightUpLeg'])),
   };
   const calves = {
-    L: findBone(root, ['LowerLeg.L', 'LeftLeg', 'Calf.L']),
-    R: findBone(root, ['LowerLeg.R', 'RightLeg', 'Calf.R']),
+    L: capture(findBone(root, ['LowerLegL', 'LowerLeg.L', 'LeftLeg', 'Calf.L'])),
+    R: capture(findBone(root, ['LowerLegR', 'LowerLeg.R', 'RightLeg', 'Calf.R'])),
   };
   const feet = {
-    L: findBone(root, ['Foot.L', 'LeftFoot']),
-    R: findBone(root, ['Foot.R', 'RightFoot']),
+    L: capture(findBone(root, ['FootL', 'Foot.L', 'LeftFoot'])),
+    R: capture(findBone(root, ['FootR', 'Foot.R', 'RightFoot'])),
   };
   const shoulders = {
-    L: findBone(root, ['Shoulder.L', 'LeftShoulder']),
-    R: findBone(root, ['Shoulder.R', 'RightShoulder']),
+    L: capture(findBone(root, ['ShoulderL', 'Shoulder.L', 'LeftShoulder'])),
+    R: capture(findBone(root, ['ShoulderR', 'Shoulder.R', 'RightShoulder'])),
   };
   const arms = {
-    L: findBone(root, ['UpperArm.L', 'LeftArm']),
-    R: findBone(root, ['UpperArm.R', 'RightArm']),
+    L: capture(findBone(root, ['UpperArmL', 'UpperArm.L', 'LeftArm'])),
+    R: capture(findBone(root, ['UpperArmR', 'UpperArm.R', 'RightArm'])),
   };
   const fore = {
-    L: findBone(root, ['LowerArm.L', 'LeftForeArm']),
-    R: findBone(root, ['LowerArm.R', 'RightForeArm']),
+    L: capture(findBone(root, ['LowerArmL', 'LowerArm.L', 'LeftForeArm'])),
+    R: capture(findBone(root, ['LowerArmR', 'LowerArm.R', 'RightForeArm'])),
   };
-  const spine = findBone(root, ['Torso', 'Spine', 'Chest', 'Abdomen']);
+  const spine = capture(findBone(root, ['Torso', 'Spine', 'Chest', 'Abdomen']));
 
-  // Quaternius: hang arms from T-pose via Z (L +, R −)
-  const ARM_DOWN = 1.35;
+  // Drop arms from T-pose as bind-relative Z delta (never absolute eulers).
+  const ARM_DOWN = 1.15;
+
+  function flushSkeleton() {
+    for (const sm of skinned) sm.skeleton?.update();
+  }
 
   function poseIdle(breath: number) {
-    if (shoulders.L) shoulders.L.rotation.set(0, 0, 0.08);
-    if (shoulders.R) shoulders.R.rotation.set(0, 0, -0.08);
-    if (arms.L) arms.L.rotation.set(0.05 + breath * 0.02, 0.05, ARM_DOWN);
-    if (arms.R) arms.R.rotation.set(0.05 + breath * 0.02, -0.05, -ARM_DOWN);
-    if (fore.L) fore.L.rotation.set(0.15, 0, 0);
-    if (fore.R) fore.R.rotation.set(0.15, 0, 0);
-    if (thighs.L) thighs.L.rotation.set(0.04, 0, 0.03);
-    if (thighs.R) thighs.R.rotation.set(0.04, 0, -0.03);
-    if (calves.L) calves.L.rotation.set(0.06, 0, 0);
-    if (calves.R) calves.R.rotation.set(0.06, 0, 0);
-    if (feet.L) feet.L.rotation.set(-0.08, 0, 0);
-    if (feet.R) feet.R.rotation.set(-0.08, 0, 0);
-    if (spine) spine.rotation.set(breath * 0.03, 0, 0);
-    if (hips) hips.position.y = breath * 0.012;
+    apply(shoulders.L, 0, 0, 0.04);
+    apply(shoulders.R, 0, 0, -0.04);
+    apply(arms.L, breath * 0.02, 0, ARM_DOWN);
+    apply(arms.R, breath * 0.02, 0, -ARM_DOWN);
+    apply(fore.L, 0.1, 0, 0);
+    apply(fore.R, 0.1, 0, 0);
+    apply(thighs.L, 0.03, 0, 0.02);
+    apply(thighs.R, 0.03, 0, -0.02);
+    apply(calves.L, 0.04, 0, 0);
+    apply(calves.R, 0.04, 0, 0);
+    apply(feet.L, -0.04, 0, 0);
+    apply(feet.R, -0.04, 0, 0);
+    apply(spine, breath * 0.015, 0, 0);
+    apply(hips, 0, 0, 0, breath * 0.008);
+    flushSkeleton();
   }
 
   function poseWalk(s: number, run: boolean) {
-    const amp = run ? 0.72 : 0.55;
-    const armAmp = run ? 0.55 : 0.4;
-    if (thighs.L) thighs.L.rotation.set(s * amp, 0, 0.02);
-    if (thighs.R) thighs.R.rotation.set(-s * amp, 0, -0.02);
-    // Knee bends on the trailing / lifted leg
-    if (calves.L) calves.L.rotation.set(Math.max(0, -s) * (run ? 1.1 : 0.85) + 0.1, 0, 0);
-    if (calves.R) calves.R.rotation.set(Math.max(0, s) * (run ? 1.1 : 0.85) + 0.1, 0, 0);
-    if (feet.L) feet.L.rotation.set(-0.12 + s * 0.15, 0, 0);
-    if (feet.R) feet.R.rotation.set(-0.12 - s * 0.15, 0, 0);
-    if (arms.L) arms.L.rotation.set(-s * armAmp, 0.05, ARM_DOWN - 0.08);
-    if (arms.R) arms.R.rotation.set(s * armAmp, -0.05, -(ARM_DOWN - 0.08));
-    if (fore.L) fore.L.rotation.set(0.35 + Math.max(0, s) * 0.25, 0, 0);
-    if (fore.R) fore.R.rotation.set(0.35 + Math.max(0, -s) * 0.25, 0, 0);
-    if (spine) spine.rotation.set(run ? 0.12 : 0.04, s * 0.06, 0);
-    if (hips) hips.position.y = Math.abs(s) * (run ? 0.035 : 0.022);
+    const amp = run ? 0.55 : 0.4;
+    const armAmp = run ? 0.35 : 0.25;
+    apply(thighs.L, s * amp, 0, 0.02);
+    apply(thighs.R, -s * amp, 0, -0.02);
+    apply(calves.L, Math.max(0, -s) * (run ? 0.8 : 0.55) + 0.05, 0, 0);
+    apply(calves.R, Math.max(0, s) * (run ? 0.8 : 0.55) + 0.05, 0, 0);
+    apply(feet.L, -0.06 + s * 0.1, 0, 0);
+    apply(feet.R, -0.06 - s * 0.1, 0, 0);
+    apply(arms.L, -s * armAmp, 0, ARM_DOWN - 0.05);
+    apply(arms.R, s * armAmp, 0, -(ARM_DOWN - 0.05));
+    apply(fore.L, 0.2 + Math.max(0, s) * 0.15, 0, 0);
+    apply(fore.R, 0.2 + Math.max(0, -s) * 0.15, 0, 0);
+    apply(spine, run ? 0.08 : 0.02, s * 0.04, 0);
+    apply(hips, 0, 0, 0, Math.abs(s) * (run ? 0.025 : 0.015));
+    flushSkeleton();
   }
 
   const rig: CharacterRig = {
     root,
     id: 'hero',
-    /** Visual yaw offset: Quaternius faces −Z. */
     facingOffset: Math.PI,
     setSlots(slots) {
       root.traverse((o) => {
@@ -138,8 +208,7 @@ export async function createHeroFromGlb(
       const breath = Math.sin(t * 2.2);
 
       if (walk) {
-        const rate = run ? 11 : 8;
-        poseWalk(Math.sin(t * rate), run);
+        poseWalk(Math.sin(t * (run ? 11 : 8)), run);
         return;
       }
 
@@ -147,38 +216,43 @@ export async function createHeroFromGlb(
 
       if (swim) {
         const s = Math.sin(t * 7);
-        if (thighs.L) thighs.L.rotation.x = s * 0.55;
-        if (thighs.R) thighs.R.rotation.x = -s * 0.55;
-        if (arms.L) arms.L.rotation.set(s * 0.7, 0, ARM_DOWN * 0.7);
-        if (arms.R) arms.R.rotation.set(-s * 0.7, 0, -ARM_DOWN * 0.7);
-        if (spine) spine.rotation.x = 0.4;
+        apply(thighs.L, s * 0.5, 0, 0);
+        apply(thighs.R, -s * 0.5, 0, 0);
+        apply(arms.L, s * 0.6, 0, ARM_DOWN * 0.7);
+        apply(arms.R, -s * 0.6, 0, -ARM_DOWN * 0.7);
+        apply(spine, 0.35, 0, 0);
+        flushSkeleton();
       } else if (jump) {
-        if (thighs.L) thighs.L.rotation.x = n.includes('fall') ? 0.45 : -0.35;
-        if (thighs.R) thighs.R.rotation.x = n.includes('fall') ? 0.4 : -0.3;
-        if (calves.L) calves.L.rotation.x = 0.5;
-        if (calves.R) calves.R.rotation.x = 0.5;
-        if (arms.L) arms.L.rotation.set(-0.6, 0, ARM_DOWN * 0.85);
-        if (arms.R) arms.R.rotation.set(-0.5, 0, -ARM_DOWN * 0.85);
+        const fall = n.includes('fall');
+        apply(thighs.L, fall ? 0.4 : -0.3, 0, 0);
+        apply(thighs.R, fall ? 0.35 : -0.25, 0, 0);
+        apply(calves.L, 0.45, 0, 0);
+        apply(calves.R, 0.45, 0, 0);
+        apply(arms.L, -0.5, 0, ARM_DOWN * 0.85);
+        apply(arms.R, -0.4, 0, -ARM_DOWN * 0.85);
+        flushSkeleton();
       } else if (swing) {
         const s = Math.sin(t * 9);
-        if (arms.R) arms.R.rotation.set(-1.0 + s * 0.9, -0.2, -0.5);
-        if (fore.R) fore.R.rotation.set(0.4, 0, 0);
-        if (arms.L) arms.L.rotation.set(0.2, 0.1, ARM_DOWN);
-        if (spine) spine.rotation.y = s * 0.2;
+        apply(arms.R, -0.9 + s * 0.85, -0.15, -0.45);
+        apply(fore.R, 0.35, 0, 0);
+        apply(arms.L, 0.15, 0.08, ARM_DOWN);
+        apply(spine, 0, s * 0.18, 0);
+        flushSkeleton();
       } else if (aim) {
-        if (arms.R) arms.R.rotation.set(-1.15, -0.15, -0.35);
-        if (arms.L) arms.L.rotation.set(-0.85, 0.2, 0.45);
-        if (fore.L) fore.L.rotation.set(0.5, 0, 0);
-        if (spine) spine.rotation.x = -0.08;
+        apply(arms.R, -1.05, -0.12, -0.3);
+        apply(arms.L, -0.75, 0.15, 0.4);
+        apply(fore.L, 0.45, 0, 0);
+        apply(spine, -0.06, 0, 0);
+        flushSkeleton();
       } else if (ride) {
-        if (thighs.L) thighs.L.rotation.set(0.85, 0.15, 0.2);
-        if (thighs.R) thighs.R.rotation.set(0.85, -0.15, -0.2);
-        if (arms.L) arms.L.rotation.set(-0.4, 0, ARM_DOWN * 0.6);
-        if (arms.R) arms.R.rotation.set(-0.4, 0, -ARM_DOWN * 0.6);
+        apply(thighs.L, 0.75, 0.12, 0.15);
+        apply(thighs.R, 0.75, -0.12, -0.15);
+        apply(arms.L, -0.35, 0, ARM_DOWN * 0.55);
+        apply(arms.R, -0.35, 0, -ARM_DOWN * 0.55);
+        flushSkeleton();
       }
     },
   };
-  // Break T-pose immediately so first frame isn't "flying"
   rig.update(0);
   return rig;
 }
