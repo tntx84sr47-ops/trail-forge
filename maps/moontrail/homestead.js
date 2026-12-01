@@ -1,4 +1,9 @@
 /**
+ * NOTE: Runtime canonical copy is inlined in index.html.
+ * Pair with maps/moontrail/science.js (Trail Science).
+ * See HANDOFF.md for merge instructions.
+ */
+/**
  * Trailstead — Rust-like family homestead on Moontrail Preserve.
  * Start from zero → claim a plot → gather → craft → level self & pets.
  */

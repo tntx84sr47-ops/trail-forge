@@ -24,6 +24,12 @@ async function staticChecks() {
     ['trace_shard', 'currency'],
     ['research_table', 'research-node'],
     ['hardWipeScience', 'wipe'],
+    ['softWipe', 'soft-wipe'],
+    ['enqueueCraft', 'craft-queue'],
+    ['SCIENCE_RECIPES', 'science-recipes'],
+    ['rollPoiLoot', 'poi-loot'],
+    ['onZone', 'zone-hook'],
+    ['onProfilePlayed', 'profile-hook'],
   ]) {
     if (html.includes(needle)) pass('static:' + label);
     else fail('static:' + label, needle);
@@ -163,6 +169,42 @@ async function browser() {
   });
   if (loot.gorge && loot.after >= loot.before) pass('browser:capture-loot', JSON.stringify(loot));
   else fail('browser:capture-loot', JSON.stringify(loot));
+
+
+  // craft queue + soft/hard wipe
+  const queue = await page.evaluate(() => {
+    TrailScience.ensure().currencies.trace_shard = 20;
+    TrailScience.ensure().workbench = 1;
+    if (!TrailScience.isLearned('primitive_dart')) TrailScience.unlock('primitive_dart');
+    const h = Trailstead.ensure();
+    h.inv.scrap = 40; h.inv.resin = 20; h.inv.fiber = 40; h.inv.bait = 20;
+    const enq = TrailScience.enqueueCraft('primitive_dart');
+    TrailScience.tick(10);
+    const sum = TrailScience.summary();
+    return { enq, queue: sum.craftQueue, items: Trailstead.ensure().items };
+  });
+  if (queue.enq?.ok && (queue.items.includes('primitive_dart') || queue.queue.length === 0))
+    pass('browser:craft-queue', JSON.stringify(queue));
+  else fail('browser:craft-queue', JSON.stringify(queue));
+
+  const soft = await page.evaluate(() => {
+    TrailScience.ensure().learned.push('tranq_1');
+    TrailScience.grantDiscovery('disc_lake_herd');
+    const r = TrailScience.softWipe();
+    const s = TrailScience.summary();
+    return { r, learned: s.learned.includes('tranq_1'), disc: s.discoveries.includes('disc_lake_herd'), wb: s.workbench };
+  });
+  if (soft.r?.ok && soft.learned && soft.disc && soft.wb === 0) pass('browser:soft-wipe', JSON.stringify(soft));
+  else fail('browser:soft-wipe', JSON.stringify(soft));
+
+  const hard = await page.evaluate(() => {
+    TrailScience.ensure().blueprints.push('bp_tranq_1');
+    const r = TrailScience.hardWipeScience({ newSeason: true });
+    const s = TrailScience.summary();
+    return { r, season: s.season, learned: s.learned.length, scrap: Trailstead.ensure().inv.scrap };
+  });
+  if (hard.r?.ok && hard.season >= 2 && hard.learned <= 2) pass('browser:hard-wipe', JSON.stringify(hard));
+  else fail('browser:hard-wipe', JSON.stringify(hard));
 
   await browser.close();
 }

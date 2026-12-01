@@ -298,13 +298,15 @@ save.homestead.science = {
 
 ## 14. Порядок внедрения (для агента)
 
-1. `science` в save + валюты + UI вкладка.  
-2. Верстак I + ветка Отлов (10 узлов).  
-3. Research table + BP items.  
-4. Discoveries hooks на зоны Moontrail.  
-5. WB II/III + pages/tomes loot.  
-6. Craft queue + archive building.  
-7. Сезонный hard wipe + тесты.
+1. ~~`science` в save + валюты + UI вкладка.~~ ✅  
+2. ~~Верстак I + ветка Отлов.~~ ✅  
+3. ~~Research table + BP items.~~ ✅ (+ copy/archive)  
+4. ~~Discoveries hooks на зоны Moontrail.~~ ✅  
+5. ~~WB II/III + pages/tomes loot.~~ ✅  
+6. ~~Craft queue + archive building.~~ ✅  
+7. ~~Сезонный hard wipe + тесты.~~ ✅  
+
+См. `HANDOFF.md` для merge в другую сборку.
 
 ---
 

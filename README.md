@@ -29,6 +29,10 @@ On **Moontrail**, open **Усадьба / Homestead** from the menu:
 
 Wipe resets the homestead and science season.
 
+## Handoff for another AI
+
+See `maps/moontrail/HANDOFF.md` + `SCIENCE_CRAFT.md` + `science.js`.
+
 ## Tests
 
 ```bash
