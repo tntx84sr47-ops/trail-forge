@@ -32,16 +32,42 @@ function makeTree(): THREE.Group {
   return g;
 }
 
+/** Soft irregular boulder — not a pyramid / crystalline faceted pile. */
+function warpRock(geo: THREE.BufferGeometry, amount: number, seed: number) {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const w =
+      1 +
+      amount *
+        (0.55 * Math.sin(x * 9.1 + seed) +
+          0.35 * Math.cos(z * 7.3 + seed * 1.7) +
+          0.25 * Math.sin((x + z) * 4.2 + y * 6 + seed));
+    pos.setXYZ(i, x * w, y * (0.62 + amount * 0.55), z * w);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
 function makeStone(): THREE.Group {
   const g = new THREE.Group();
-  const a = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7, 0), M(0x8a8a88, 0.95));
-  a.position.y = 0.45;
-  a.scale.set(1.2, 0.85, 1);
-  const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), M(0x6e6e6c));
-  b.position.set(0.45, 0.28, 0.15);
-  const c = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35, 0), M(0x9a9a96));
-  c.position.set(-0.35, 0.22, -0.2);
-  g.add(a, b, c);
+  const colors = [0x8a8a86, 0x6e726e, 0x9a9690, 0x757870, 0xa09c96];
+  const seed = Math.random() * 40;
+  const n = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++) {
+    const r = 0.28 + Math.random() * 0.42;
+    const geo = new THREE.IcosahedronGeometry(r, 1);
+    warpRock(geo, 0.28 + Math.random() * 0.22, seed + i * 3.1);
+    const mesh = new THREE.Mesh(geo, M(colors[i % colors.length], 0.96));
+    // Flat, ground-hugging boulder silhouette
+    mesh.scale.set(0.95 + Math.random() * 0.55, 0.38 + Math.random() * 0.32, 0.9 + Math.random() * 0.5);
+    mesh.position.set((Math.random() - 0.5) * 0.95, mesh.scale.y * r * 0.55, (Math.random() - 0.5) * 0.95);
+    mesh.rotation.set(Math.random() * 0.5, Math.random() * Math.PI * 2, Math.random() * 0.35);
+    mesh.castShadow = true;
+    g.add(mesh);
+  }
   g.userData.kind = 'stone';
   return g;
 }

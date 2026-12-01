@@ -440,6 +440,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   function spawnResources(): ResourceNode[] {
     const out: ResourceNode[] = [];
     let id = 0;
+    const padR = 14; // keep spawn pad clear of stone / fiber / scrap piles
+    const lakeR = 98;
     const add = (kind: ResourceKind, x: number, z: number, maxHp: number) => {
       out.push({
         id: `r${id++}`,
@@ -452,59 +454,152 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         respawn: 0,
       });
     };
-
-    // Immediate ring at camp — spawn is camp+(0,4), so trees must be arm's reach
-    for (let i = 0; i < 16; i++) {
-      const ang = (i / 16) * Math.PI * 2;
-      add('tree', camp.x + Math.sin(ang) * 5.5, camp.z + Math.cos(ang) * 5.5, 3);
-    }
-    // Harvestable trees in dense rings around camp (axe targets)
-    for (let ring = 0; ring < 5; ring++) {
-      const r = 10 + ring * 7;
-      const n = 10 + ring * 3;
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * Math.PI * 2 + ring * 0.2;
-        const jitter = ((i * 13) % 5) - 2;
-        add('tree', camp.x + Math.sin(ang) * (r + jitter), camp.z + Math.cos(ang) * (r + jitter), 3);
+    const okGround = (x: number, z: number, allowNearCamp = false) => {
+      if (Math.hypot(x - lake.x, z - lake.z) < lakeR) return false;
+      if (!allowNearCamp && Math.hypot(x - camp.x, z - camp.z) < padR) return false;
+      const y = heightAt(x, z);
+      return y > 5.2 && y < 22;
+    };
+    /** Small scatter patch — like usual survival resource nodes, not one mountain. */
+    const patch = (
+      kind: ResourceKind,
+      cx: number,
+      cz: number,
+      count: number,
+      spread: number,
+      maxHp: number,
+      allowNearCamp = false,
+    ) => {
+      for (let i = 0; i < count; i++) {
+        const a = (i / Math.max(1, count)) * Math.PI * 2 + i * 0.37;
+        const d = (i % 3) * (spread * 0.35) + (i * 17) % 10 * 0.08;
+        const x = cx + Math.cos(a) * d + (((i * 13) % 7) - 3) * 0.15;
+        const z = cz + Math.sin(a) * d + (((i * 19) % 7) - 3) * 0.15;
+        if (okGround(x, z, allowNearCamp)) add(kind, x, z, maxHp);
       }
-    }
-    // Extra grove toward the lake (camera-forward)
+    };
+
     const face = Math.atan2(lake.x - camp.x, lake.z - camp.z);
-    for (let i = 0; i < 28; i++) {
-      const ang = face + (Math.random() - 0.5) * 1.5;
-      const r = 12 + Math.random() * 40;
-      add('tree', camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r, 3);
-    }
 
-    // Stone outcrops — rocky patches near camp + ridge
-    for (let i = 0; i < 36; i++) {
-      const ang = (i / 36) * Math.PI * 2;
-      const r = 11 + (i % 6) * 8;
-      add('stone', camp.x + Math.cos(ang) * r + ((i * 7) % 5), camp.z + Math.sin(ang) * r, 3);
-    }
-    for (let i = 0; i < 18; i++) {
-      const ang = face + 0.9 + (i / 18) * 0.8;
-      const r = 20 + i * 2.2;
-      add('stone', camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r, 4);
-    }
-
-    // Fiber bushes in meadow clumps
-    for (let c = 0; c < 6; c++) {
-      const cx = camp.x + Math.sin(face + c * 0.9) * (14 + c * 6);
-      const cz = camp.z + Math.cos(face + c * 0.9) * (14 + c * 6);
-      for (let i = 0; i < 7; i++) {
-        add('fiber', cx + ((i * 3) % 5) - 2, cz + ((i * 5) % 5) - 2, 2);
-      }
-    }
-
-    // Scrap piles a bit farther out so stone outcrops win near camp with the pick
+    // Trees stay near camp for early axe loop (spawn pad ok for wood)
     for (let i = 0; i < 14; i++) {
       const ang = (i / 14) * Math.PI * 2;
-      add('scrap', camp.x + Math.cos(ang) * (18 + (i % 4) * 2), camp.z + Math.sin(ang) * (18 + (i % 4) * 2), 2);
+      const x = camp.x + Math.sin(ang) * 6.2;
+      const z = camp.z + Math.cos(ang) * 6.2;
+      if (okGround(x, z, true)) add('tree', x, z, 3);
     }
+    for (let ring = 0; ring < 5; ring++) {
+      const r = 12 + ring * 8;
+      const n = 9 + ring * 3;
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + ring * 0.17;
+        const jitter = ((i * 13) % 5) - 2;
+        const x = camp.x + Math.sin(ang) * (r + jitter);
+        const z = camp.z + Math.cos(ang) * (r + jitter);
+        if (okGround(x, z, true)) add('tree', x, z, 3);
+      }
+    }
+    for (let i = 0; i < 24; i++) {
+      const ang = face + (Math.random() - 0.5) * 1.5;
+      const r = 16 + Math.random() * 42;
+      const x = camp.x + Math.sin(ang) * r;
+      const z = camp.z + Math.cos(ang) * r;
+      if (okGround(x, z, true)) add('tree', x, z, 3);
+    }
+
+    // Stone: many small boulder fields away from spawn (typical game layout)
+    const stoneCenters: { x: number; z: number; n: number }[] = [];
+    for (let ring = 0; ring < 5; ring++) {
+      const r = 18 + ring * 14;
+      const patches = 5 + ring;
+      for (let i = 0; i < patches; i++) {
+        const ang = (i / patches) * Math.PI * 2 + ring * 0.35;
+        stoneCenters.push({
+          x: camp.x + Math.cos(ang) * r + (((i * 11) % 5) - 2),
+          z: camp.z + Math.sin(ang) * r + (((i * 7) % 5) - 2),
+          n: 3 + (i % 3),
+        });
+      }
+    }
+    // Extra fields toward lake ridge + flanks + far wild
     for (let i = 0; i < 8; i++) {
-      add('scrap', camp.x + Math.sin(face) * (28 + i * 3), camp.z + Math.cos(face) * (28 + i * 3), 2);
+      const ang = face + (i - 3.5) * 0.22;
+      stoneCenters.push({
+        x: camp.x + Math.sin(ang) * (32 + i * 5),
+        z: camp.z + Math.cos(ang) * (32 + i * 5),
+        n: 4 + (i % 2),
+      });
     }
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2 + 0.4;
+      stoneCenters.push({
+        x: camp.x + Math.cos(ang) * (70 + (i % 4) * 8),
+        z: camp.z + Math.sin(ang) * (70 + (i % 4) * 8),
+        n: 4,
+      });
+    }
+    for (const c of stoneCenters) patch('stone', c.x, c.z, c.n, 2.4, 3);
+
+    // Fiber meadows — scattered clumps (not on spawn pad)
+    for (let c = 0; c < 14; c++) {
+      const ang = face + c * 0.55 + (c % 3) * 0.2;
+      const r = 16 + (c % 5) * 11 + (c > 8 ? 18 : 0);
+      patch(
+        'fiber',
+        camp.x + Math.sin(ang) * r,
+        camp.z + Math.cos(ang) * r,
+        5 + (c % 3),
+        2.8,
+        2,
+      );
+    }
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      patch(
+        'fiber',
+        lake.x + Math.cos(ang) * 110,
+        lake.z + Math.sin(ang) * 110,
+        6,
+        3.2,
+        2,
+      );
+    }
+
+    // Scrap wreck sites farther out — mixed loot points, not camp clutter
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2 + 0.15;
+      const r = 28 + (i % 5) * 9;
+      patch(
+        'scrap',
+        camp.x + Math.cos(ang) * r,
+        camp.z + Math.sin(ang) * r,
+        2 + (i % 3),
+        2.0,
+        2,
+      );
+    }
+    for (let i = 0; i < 6; i++) {
+      patch(
+        'scrap',
+        camp.x + Math.sin(face + (i - 2.5) * 0.25) * (45 + i * 6),
+        camp.z + Math.cos(face + (i - 2.5) * 0.25) * (45 + i * 6),
+        3,
+        2.2,
+        2,
+      );
+    }
+
+    // Mixed far nodes so the map has enough gather loops of every kind
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2 + 1.1;
+      const r = 55 + (i % 6) * 10;
+      const cx = camp.x + Math.cos(ang) * r;
+      const cz = camp.z + Math.sin(ang) * r;
+      const kinds: ResourceKind[] = ['stone', 'fiber', 'scrap', 'tree'];
+      const kind = kinds[i % kinds.length];
+      patch(kind, cx, cz, kind === 'tree' ? 5 : 4, kind === 'stone' ? 2.6 : 3.0, kind === 'stone' ? 4 : 3, true);
+    }
+
     return out;
   }
 
