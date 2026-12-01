@@ -205,23 +205,20 @@ export function createTrees(game: Game, count: number): THREE.Group {
   const camp = game.state.camp;
   const lake = game.state.lake;
 
-  // Tall clear trunks; light translucent crowns sit above eye line so paths stay readable
+  // Trunks + opaque crowns (ghost crowns read as "stumps only" on phone)
   const trunkGeo = new THREE.CylinderGeometry(0.13, 0.22, 6.4, 6);
-  const crownA = florida ? new THREE.SphereGeometry(1.2, 8, 6) : new THREE.ConeGeometry(1.05, 3.0, 7);
-  const crownB = florida ? new THREE.SphereGeometry(0.95, 7, 5) : new THREE.SphereGeometry(1.1, 8, 6);
+  const crownA = florida ? new THREE.SphereGeometry(1.35, 10, 8) : new THREE.ConeGeometry(1.35, 3.4, 8);
+  const crownB = florida ? new THREE.SphereGeometry(1.1, 9, 7) : new THREE.SphereGeometry(1.25, 10, 8);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
-  // MeshBasic keeps soft-GL alpha readable; low opacity avoids opaque stacking
-  const crownMatA = new THREE.MeshBasicMaterial({
-    color: florida ? 0x6ec878 : 0x62b86a,
-    transparent: true,
-    opacity: 0.22,
-    depthWrite: false,
+  const crownMatA = new THREE.MeshStandardMaterial({
+    color: florida ? 0x4ea85a : 0x3f8f4a,
+    roughness: 0.92,
+    metalness: 0.02,
   });
-  const crownMatB = new THREE.MeshBasicMaterial({
-    color: florida ? 0x7ad484 : 0x70c478,
-    transparent: true,
-    opacity: 0.18,
-    depthWrite: false,
+  const crownMatB = new THREE.MeshStandardMaterial({
+    color: florida ? 0x5cbc68 : 0x4aa055,
+    roughness: 0.9,
+    metalness: 0.02,
   });
 
   const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
@@ -246,8 +243,8 @@ export function createTrees(game: Game, count: number): THREE.Group {
     dummy.updateMatrix();
     trunkMesh.setMatrixAt(n, dummy.matrix);
     const bush = Math.random() < 0.22;
-    // Canopy high enough that forward look reads under the foliage
-    dummy.position.y = y + (florida ? (bush ? 6.8 : 8.4) : bush ? 7.2 : 8.8) * s;
+    // Crown sits on the trunk top (visible from third-person boom, not only as "poles")
+    dummy.position.y = y + (florida ? (bush ? 5.2 : 6.2) : bush ? 5.4 : 6.5) * s;
     if (bush) {
       const sb = s * 0.95;
       dummy.scale.set(sb, sb * 0.8, sb);
@@ -426,20 +423,33 @@ export function createCampProps(game: Game): THREE.Group {
   const y = game.heightAt(game.state.camp.x, game.state.camp.z);
   const cx = game.state.camp.x;
   const cz = game.state.camp.z;
-  const canvas = new THREE.MeshStandardMaterial({ color: 0x9a6a42, roughness: 0.88, side: THREE.DoubleSide });
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.9 });
+  const canvas = new THREE.MeshStandardMaterial({
+    color: 0xb88955,
+    roughness: 0.88,
+    metalness: 0.02,
+    side: THREE.DoubleSide,
+  });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x4a3428, roughness: 0.9 });
 
-  // Classic A-frame ridge tent (not a 4-sided pyramid)
+  // A-frame tent with floor + slightly thicker walls (not a flat brown cone)
   const tent = new THREE.Group();
   tent.name = 'camp-tent';
   const makeWall = (xSign: number) => {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.05, 6, 4), canvas);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.2, 8, 5), canvas);
     wall.name = xSign < 0 ? 'tent-wall-l' : 'tent-wall-r';
-    wall.position.set(xSign * 0.95, 1.0, 0);
-    wall.rotation.z = xSign * -0.72;
+    wall.position.set(xSign * 1.05, 1.05, 0);
+    wall.rotation.z = xSign * -0.68;
     wall.castShadow = true;
+    wall.receiveShadow = true;
     return wall;
   };
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 3.1),
+    new THREE.MeshStandardMaterial({ color: 0x6e5340, roughness: 0.95 }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0.04, 0);
+  floor.name = 'tent-floor';
   const endGeo = new THREE.BufferGeometry();
   endGeo.setAttribute(
     'position',
@@ -462,7 +472,7 @@ export function createCampProps(game: Game): THREE.Group {
   const poleR = poleL.clone();
   poleL.position.set(-1.05, 1.0, 1.5);
   poleR.position.set(1.05, 1.0, 1.5);
-  tent.add(makeWall(-1), makeWall(1), front, back, ridge, poleL, poleR);
+  tent.add(makeWall(-1), makeWall(1), front, back, ridge, poleL, poleR, floor);
   tent.position.set(cx, y, cz);
   tent.rotation.y = 0.35;
 

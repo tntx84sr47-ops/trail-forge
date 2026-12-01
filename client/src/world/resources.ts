@@ -101,12 +101,12 @@ export class ResourceView {
     this.pulse += dt;
     const fx = focus?.x ?? 0;
     const fz = focus?.z ?? 0;
-    // Only nearest nodes get meshes — hard budget for draw calls
+    // Near+mid ring so harvestables don't pop in only at feet (owner: map draws too late)
     const ranked = nodes
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
-      .filter((x) => x.d < 36)
+      .filter((x) => x.d < 95)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 4);
+      .slice(0, 28);
     const keep = new Set(ranked.map((x) => x.n.id));
     if (nearId) keep.add(nearId);
 

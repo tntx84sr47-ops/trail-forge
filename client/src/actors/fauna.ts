@@ -400,9 +400,9 @@ export class FaunaView {
         d: Math.hypot(a.x - fx, a.z - fz),
         fly: ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
       }))
-      .filter((x) => x.d < (x.fly ? 55 : 32))
+      .filter((x) => x.d < (x.fly ? 110 : 85))
       .sort((a, b) => a.d - b.d)
-      .slice(0, 2);
+      .slice(0, 12);
     for (const { a } of rankedAnimals) {
       animalKeep.add(a.id);
       let m = this.animals.get(a.id);
@@ -445,9 +445,9 @@ export class FaunaView {
     const nearHorses = horses
       .filter((h) => !h.mounted)
       .map((h) => ({ h, d: Math.hypot(h.x - fx, h.z - fz) }))
-      .filter((x) => x.d < 28)
+      .filter((x) => x.d < 90)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 1);
+      .slice(0, 5);
     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
     for (const [id, m] of this.horses) {
       if (!horseKeep.has(id)) {
@@ -475,9 +475,9 @@ export class FaunaView {
     }
     const nearNpcs = npcs
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
-      .filter((x) => x.d < 40)
+      .filter((x) => x.d < 100)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 1)
+      .slice(0, 8)
       .map((x) => x.n);
     const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {

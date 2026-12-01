@@ -8,13 +8,13 @@ export class CameraRig {
   private readonly look = new THREE.Vector3();
   private readonly ray = new THREE.Raycaster();
   private readonly boomTarget = new THREE.Vector3();
-  private distance = 5.6;
+  private distance = 6.4;
   private readonly minDist = 1.85;
-  private liveDist = 5.6;
+  private liveDist = 6.4;
 
   constructor() {
-    this.camera = new THREE.PerspectiveCamera(55, 1, 0.08, 1200);
-    this.current.set(0, 3.2, 6.2);
+    this.camera = new THREE.PerspectiveCamera(55, 1, 0.08, 1600);
+    this.current.set(0, 3.8, 7.0);
   }
 
   resize(w: number, h: number): void {
@@ -44,7 +44,8 @@ export class CameraRig {
     const pitch = p.pitch;
     const back = new THREE.Vector3(
       -Math.sin(yaw) * Math.cos(pitch),
-      Math.sin(pitch) + 0.35,
+      // Keep boom high enough to see crowns instead of trunk-only horizon
+      Math.sin(pitch) + 0.55,
       -Math.cos(yaw) * Math.cos(pitch),
     ).normalize();
 

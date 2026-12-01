@@ -257,6 +257,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const x = dx * clamp;
     const y = dy * clamp;
     knob.style.transform = `translate(${x}px, ${y}px)`;
+    // +X = screen/stick right, +Z = stick forward (up). main.ts remaps via camera basis.
     controls.stickX = x / max;
     controls.stickZ = -y / max;
     controls.sprint = len / max > 0.82;
@@ -883,7 +884,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const h = minimap.height;
     const cx = w / 2;
     const cy = h / 2;
-    const range = 110; // world metres shown
+    const range = 180; // world metres shown — farther so map isn't "only near feet"
     const scale = (w * 0.46) / range;
     const px = g.state.player.position.x;
     const pz = g.state.player.position.z;
@@ -944,9 +945,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     ctx.arc(camp.x, camp.y, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // resources (sampled for perf)
+    // resources (denser sample so mid-range grove shows up)
     const res = g.state.resources;
-    const step = Math.max(1, Math.floor(res.length / 80));
+    const step = Math.max(1, Math.floor(res.length / 160));
     for (let i = 0; i < res.length; i += step) {
       const n = res[i];
       if (n.hp <= 0) continue;

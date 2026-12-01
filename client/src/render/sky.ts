@@ -96,7 +96,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     group.add(shaft);
   }
 
-  scene.fog = new THREE.FogExp2(0xc7d6e4, 0.00135);
+  scene.fog = new THREE.FogExp2(0xc7d6e4, 0.00085);
   scene.add(group);
 
   return {

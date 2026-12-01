@@ -124,8 +124,11 @@ function treeColliderRoot(): THREE.Object3D {
 }
 
 async function upgradeForest() {
+  // Opaque procedural crowns stay on low/medium so the forest isn't "trunks only" on phone.
+  // Quaternius GLB forest is a high-quality upgrade only.
+  if (isSoftware || game.state.quality !== 'high') return;
   try {
-    const next = await createGlbForest(game, isSoftware ? 48 : game.state.quality === 'high' ? 160 : 110);
+    const next = await createGlbForest(game, 160);
     scene.remove(trees);
     trees = next;
     scene.add(trees);
@@ -445,13 +448,41 @@ function frame(now: number) {
   if (`${game.state.mapId}-${game.state.quality}` !== mapEpoch) rebuildWorld();
 
   desktop.sample();
-  const moveX = Math.abs(hud.controls.stickX) > 0.05 ? hud.controls.stickX : deskState.moveX;
-  const moveZ = Math.abs(hud.controls.stickZ) > 0.05 ? hud.controls.stickZ : deskState.moveZ;
-  const sprint = hud.controls.sprint || deskState.sprint;
+  // Pull look from sim first so goCamp / __tf.look aren't overwritten by a stale local yaw.
+  yaw = game.state.player.yaw;
+  pitch = game.state.player.pitch;
   yaw += hud.controls.lookDx + deskState.lookDx;
   pitch = Math.max(-1.1, Math.min(1.1, pitch + hud.controls.lookDy + deskState.lookDy));
   hud.controls.lookDx = deskState.lookDx = 0;
   hud.controls.lookDy = deskState.lookDy = 0;
+
+  // Left stick: remap through the live camera so screen-left/right always strafe on-screen
+  // (yaw-only wish drifts when boom pitch/orbit makes "right" feel mirrored).
+  let moveX = deskState.moveX;
+  let moveZ = deskState.moveZ;
+  const stickLive = Math.hypot(hud.controls.stickX, hud.controls.stickZ) > 0.05;
+  if (stickLive) {
+    const sx = hud.controls.stickX;
+    const sz = hud.controls.stickZ;
+    const forward = new THREE.Vector3();
+    camRig.camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() < 1e-6) forward.set(0, 0, 1);
+    else forward.normalize();
+    // up × forward = camera-right (Y-up, right-handed)
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), forward).normalize();
+    const wishWorld = right.clone().multiplyScalar(sx).addScaledVector(forward, sz);
+    const sin = Math.sin(yaw);
+    const cos = Math.cos(yaw);
+    // Inverse of shared wish: world = right_yaw * ix + forward_yaw * iz
+    const rightYawX = cos;
+    const rightYawZ = -sin;
+    const fwdYawX = sin;
+    const fwdYawZ = cos;
+    moveX = wishWorld.x * rightYawX + wishWorld.z * rightYawZ;
+    moveZ = wishWorld.x * fwdYawX + wishWorld.z * fwdYawZ;
+  }
+  const sprint = hud.controls.sprint || deskState.sprint;
 
   const paused = game.state.panel === 'menu' || game.state.panel === 'pause';
   if (!paused) {
@@ -556,7 +587,8 @@ function frame(now: number) {
   // Fog density by weather
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
     const f = scene.fog as THREE.FogExp2;
-    f.density = game.state.weather === 'fog' ? 0.0045 : game.state.weather === 'storm' ? 0.0022 : 0.00135;
+    // Lighter fog so mid/far forest isn't clipped to black mush on phone
+    f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0016 : 0.00085;
   }
   grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
   updateForestWind(trees, now * 0.001);

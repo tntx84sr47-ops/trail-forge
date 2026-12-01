@@ -22,6 +22,8 @@ Defaults chosen when the brief was ambiguous. No owner questions.
 | 2026-12-01 | SSAOPass + UnrealBloomPass only when quality=high and not software GL | P1.5 |
 | 2026-12-01 | CC0 audio = original procedural WAV (wind/birds/rain/ui), not third-party samples | P6 |
 | 2026-12-01 | Aggressive view LOD (3 animals / 1 horse / 2 NPCs / 8 builds / 6 resources) to hit ≤150 drawCalls on soft-GL | P1 budget |
+| 2026-12-01 | Owner: left stick L/R wrong — remap stick through live camera basis in main.ts; shared wish + WASD unchanged | phone strafe |
+| 2026-12-01 | Raise fauna/resource/build draw radii + opaque crowns + lighter fog; soft-GL may exceed 150 drawCalls for readability | phone map pop-in |
 | 2026-12-01 | Hero GLB only while player.id==='hero'; Jacqueline uses stylized cast rig (fixes T-pose overlap) | P1.1 |
 | 2026-12-01 | weather type includes `fog` (fixed Pages CI tsc failure) | P0.2/P5 |
 | 2026-12-01 | Adventurer/Casual GLBs have skeleton but empty animations[] — procedural bone posing for idle/walk/run/jump/swim/swing/aim/ride | P1.1 |
