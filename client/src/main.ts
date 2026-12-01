@@ -534,8 +534,10 @@ function frame(now: number) {
   const p = game.state.player;
   if (character.id !== p.id) rebuildHero();
 
-  character.root.position.set(p.position.x, p.position.y - (p.crouching ? 0.7 : 1.0), p.position.z);
-  character.root.rotation.y = p.yaw;
+  // Player.position.y is eye/hip height (ground + 1). Plant feet on terrain.
+  const foot = p.crouching ? 0.7 : 1.0;
+  character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
+  character.root.rotation.y = p.yaw + (character.facingOffset ?? 0);
   character.setAnim(p.anim);
   character.setSlots?.(p.slots);
   const tool = game.state.hotbar[game.state.hotbarIndex];
@@ -553,10 +555,11 @@ function frame(now: number) {
   adam.setAnim(c.anim);
   if (c.carried) {
     adam.root.position.set(p.position.x, p.position.y + 0.35, p.position.z);
-    adam.root.rotation.y = p.yaw;
+    adam.root.rotation.y = p.yaw + (adam.facingOffset ?? 0);
   } else {
+    // Companion y is already ground height from sim
     adam.root.position.set(c.x, c.y, c.z);
-    adam.root.rotation.y = c.yaw;
+    adam.root.rotation.y = c.yaw + (adam.facingOffset ?? 0);
   }
   adam.update(dt, camRig.camera);
   adam.setVisibleBody(true);

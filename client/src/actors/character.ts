@@ -17,8 +17,10 @@ export interface AdamTextures {
 }
 
 export interface CharacterRig {
-  root: THREE.Group;
+  root: THREE.Object3D;
   id: string;
+  /** Extra yaw so GLB forward matches game facing (Quaternius often needs π). */
+  facingOffset?: number;
   setAnim(name: string): void;
   update(dt: number, camera?: THREE.Camera): void;
   setVisibleBody(visible: boolean): void;
