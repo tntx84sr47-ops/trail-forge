@@ -38,6 +38,7 @@ import {
   defaultJacqueline,
   tickJacquelineAi,
   claimJacqueline,
+  repairAccidentalJacquelineClaim,
   playAsJacqueline,
   parkJacquelineOffline,
   reactCaptureJoy,
@@ -839,9 +840,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (cmd.id === 'jacqueline') {
             const jac = state.companions.jacqueline;
             if (jac.firstLoginAt == null) {
-              if (claimJacqueline(state, heightAt)) {
-                pending.push({ type: 'toast', key: 'toast.jac_firstlogin' });
-              }
+              // Never claim from a quick switch: only a real child first login may claim (claimJacqueline cmd).
+              pending.push({ type: 'toast', key: 'toast.jac_already' });
             } else {
               playAsJacqueline(state, heightAt);
               pending.push({ type: 'toast', key: 'toast.jac_play' });
@@ -2594,6 +2594,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       applySaveBlob(state, opts.save as Parameters<typeof applySaveBlob>[1]);
     }
   }
+  repairAccidentalJacquelineClaim(state, heightAt);
 
   return api;
 }

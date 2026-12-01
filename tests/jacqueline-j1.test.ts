@@ -87,7 +87,8 @@ describe('J1–J3 Jacqueline companion', () => {
 
   it('Family mode stays on after claim; AI never returns', () => {
     const g = createGame({ seed: 31 });
-    g.command({ type: 'setCharacter', id: 'jacqueline' });
+    // Real first login of the child profile (the old Team-menu quick switch no longer claims)
+    g.command({ type: 'claimJacqueline' });
     expect(g.state.companions.jacqueline.controller).toBe('player');
     expect(g.state.familyMode).toBe(true);
     // Even newGame as hero keeps prior claim only if save — fresh newGame resets

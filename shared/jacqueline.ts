@@ -7,6 +7,8 @@ export type JacController = 'ai' | 'player';
 export type JacMode = 'follow' | 'wait';
 
 export interface JacquelineState {
+  /** Set only by a real first login of the child profile (local child login or server claim). */
+  claimedBy?: 'child-login' | 'server';
   controller: JacController;
   firstLoginAt: number | null;
   x: number;
@@ -258,6 +260,7 @@ export function claimJacqueline(state: GameState, heightAt: (x: number, z: numbe
   if (j.firstLoginAt != null) return false;
   j.controller = 'player';
   j.firstLoginAt = Date.now();
+  j.claimedBy = 'child-login';
   j.online = true;
   j.invulnerable = false;
   j.hp = state.vitals.hp;
@@ -334,4 +337,28 @@ export function reactCaptureJoy(state: GameState): void {
   j.emotion = '🎉';
   j.emotionUntil = Date.now() + 3500;
   j.progress.joyCaptures += 1;
+}
+
+/**
+ * One-time repair (Claude): older builds had a "Jacqueline" button in the Team menu that switched the
+ * owner into Jacqueline's body and permanently "claimed" her (also forcing the child profile and family
+ * mode). A real first login is marked with claimedBy; any claim without it is accidental → restore the
+ * hero (adult profile) and the AI companion that follows him.
+ */
+export function repairAccidentalJacquelineClaim(
+  state: GameState,
+  heightAt: (x: number, z: number) => number,
+): boolean {
+  const j = state.companions.jacqueline;
+  if (j.controller !== 'player' || j.claimedBy) return false;
+  const p = state.player;
+  const fresh = defaultJacqueline({ x: p.position.x + 1.4, y: heightAt(p.position.x, p.position.z), z: p.position.z - 3.6 });
+  fresh.progress = j.progress ?? fresh.progress;
+  state.companions.jacqueline = fresh;
+  if (p.id === 'jacqueline') {
+    p.id = 'hero';
+    p.slots = { shirt: '#9eb6d4', pants: '#7aa0c8', hair: '#1c1410', accent: '#e8b8c8' };
+  }
+  state.parental.profile = 'adult';
+  return true;
 }

@@ -160,7 +160,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </button>
       <button type="button" class="orb party" data-btn="party" data-i18n="btn.party">Team</button>
       <div id="partyMenu" class="party-menu" hidden>
-        <button type="button" data-party="jac-toggle" data-i18n="btn.jacqueline">Jacqueline</button>
         <button type="button" data-party="adam" data-i18n="btn.carry">Adam</button>
         <button type="button" data-party="jac-order" data-i18n="btn.jac_come">Come</button>
       </div>
@@ -849,7 +848,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (!t) return;
     const act = t.dataset.party;
     if (act === 'adam') game.command({ type: 'toggleCarryAdam' });
-    if (act === 'jac-toggle') game.command({ type: 'setCharacter', id: 'jacqueline' });
     if (act === 'jac-order') {
       const jac = game.state.companions.jacqueline;
       game.command({ type: 'jacquelineOrder', mode: jac.mode === 'follow' ? 'wait' : 'follow' });
