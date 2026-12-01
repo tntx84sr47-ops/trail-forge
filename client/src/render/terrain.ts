@@ -272,9 +272,6 @@ export function createTrees(game: Game, count: number): THREE.Group {
   const crownMid = florida
     ? new THREE.SphereGeometry(1.5, 9, 7)
     : new THREE.SphereGeometry(1.55, 10, 8);
-  const crownTop = florida
-    ? new THREE.SphereGeometry(1.15, 8, 6)
-    : new THREE.ConeGeometry(1.2, 2.0, 7);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.95 });
   // Unlit crowns — soft-GL/SwiftShader crushed MeshStandard greens into near-black poles
   const crownMatA = new THREE.MeshBasicMaterial({
@@ -286,21 +283,15 @@ export function createTrees(game: Game, count: number): THREE.Group {
   const crownMatMid = new THREE.MeshBasicMaterial({
     color: florida ? 0x5cc868 : 0x48d058,
   });
-  const crownMatTop = new THREE.MeshBasicMaterial({
-    color: florida ? 0x7ae878 : 0x62ea72,
-  });
-
   const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
   const crownMeshA = new THREE.InstancedMesh(crownA, crownMatA, count);
   const crownMeshB = new THREE.InstancedMesh(crownB, crownMatB, count);
   const crownMeshMid = new THREE.InstancedMesh(crownMid, crownMatMid, count);
-  const crownMeshTop = new THREE.InstancedMesh(crownTop, crownMatTop, count);
   const dummy = new THREE.Object3D();
   let n = 0;
   let nA = 0;
   let nB = 0;
   let nMid = 0;
-  let nTop = 0;
 
   const tryPlace = (x: number, z: number, scaleBias = 1, minCamp = 10) => {
     if (n >= count) return false;
@@ -334,14 +325,10 @@ export function createTrees(game: Game, count: number): THREE.Group {
       dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       crownMeshA.setMatrixAt(nA++, dummy.matrix);
-      dummy.position.y = baseY + 0.65 * s;
-      dummy.scale.set(s * 0.88, s * 0.85, s * 0.88);
+      dummy.position.y = baseY + 0.72 * s;
+      dummy.scale.set(s * 0.9, s * 0.88, s * 0.9);
       dummy.updateMatrix();
       crownMeshMid.setMatrixAt(nMid++, dummy.matrix);
-      dummy.position.y = baseY + 1.35 * s;
-      dummy.scale.set(s * 0.62, s * 0.7, s * 0.62);
-      dummy.updateMatrix();
-      crownMeshTop.setMatrixAt(nTop++, dummy.matrix);
     }
     n++;
     return true;
@@ -416,9 +403,8 @@ export function createTrees(game: Game, count: number): THREE.Group {
   crownMeshA.count = nA;
   crownMeshB.count = nB;
   crownMeshMid.count = nMid;
-  crownMeshTop.count = nTop;
   trunkMesh.castShadow = true;
-  for (const c of [crownMeshA, crownMeshB, crownMeshMid, crownMeshTop]) {
+  for (const c of [crownMeshA, crownMeshB, crownMeshMid]) {
     c.castShadow = false;
     c.renderOrder = 2;
     c.instanceMatrix.needsUpdate = true;
@@ -428,7 +414,7 @@ export function createTrees(game: Game, count: number): THREE.Group {
   trunkMesh.instanceMatrix.needsUpdate = true;
   trunkMesh.computeBoundingSphere();
   trunkMesh.frustumCulled = false;
-  group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid, crownMeshTop);
+  group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
   group.name = 'trees';
   return group;
 }
@@ -519,7 +505,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const flowerN = quality === 'high' ? 1050 : quality === 'medium' ? 380 : 96;
   const rockN = quality === 'high' ? 185 : quality === 'medium' ? 92 : 34;
   const logN = quality === 'high' ? 58 : quality === 'medium' ? 26 : 10;
-  const fernN = quality === 'high' ? 280 : quality === 'medium' ? 110 : 28;
+  const fernN = quality === 'high' ? 220 : quality === 'medium' ? 90 : 0;
 
   const bushGeo = new THREE.SphereGeometry(0.55, 7, 5);
   const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d7a38, roughness: 0.95 });
@@ -537,9 +523,6 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const fernGeo = new THREE.ConeGeometry(0.35, 0.95, 5);
   const fernMat = new THREE.MeshStandardMaterial({ color: 0x3a7038, roughness: 1, flatShading: true });
   const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernN);
-  const clumpGeo = new THREE.SphereGeometry(0.28, 6, 5);
-  const clumpMat = new THREE.MeshStandardMaterial({ color: 0x4a8a42, roughness: 0.98 });
-  const clumps = new THREE.InstancedMesh(clumpGeo, clumpMat, Math.floor(fernN * 1.4));
   const dummy = new THREE.Object3D();
 
   const placeAround = (mesh: THREE.InstancedMesh, count: number, rMin: number, rMax: number, yLift: number) => {
@@ -571,12 +554,11 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   placeAround(flowers, flowerN, 8, 120, 0.12);
   placeAround(rocks, rockN, 12, 200, 0.15);
   placeAround(logs, logN, 18, 140, 0.2);
-  placeAround(ferns, fernN, 8, 130, 0.2);
-  placeAround(clumps, Math.floor(fernN * 1.4), 6, 110, 0.1);
+  if (fernN > 0) placeAround(ferns, fernN, 8, 130, 0.2);
   bushes.castShadow = true;
   rocks.castShadow = true;
-  ferns.castShadow = false;
-  group.add(bushes, flowers, rocks, logs, ferns, clumps);
+  if (fernN > 0) ferns.castShadow = false;
+  group.add(bushes, flowers, rocks, logs, ...(fernN > 0 ? [ferns] : []));
   return group;
 }
 

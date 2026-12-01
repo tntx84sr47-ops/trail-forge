@@ -97,6 +97,10 @@ export class BuildView {
     for (const [id, m] of this.meshes) {
       if (!keep.has(id)) {
         this.group.remove(m);
+        m.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          if (mesh.isMesh) mesh.geometry?.dispose();
+        });
         this.meshes.delete(id);
       }
     }

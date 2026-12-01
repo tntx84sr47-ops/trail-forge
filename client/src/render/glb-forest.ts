@@ -52,12 +52,9 @@ function moontrailSpecs(): Spec[] {
   return [
     { url: n('PineTree_1.glb'), weight: 4, scale: [1.15, 1.7] },
     { url: n('BirchTree_1.glb'), weight: 3, scale: [1.0, 1.45] },
-    { url: n('CommonTree_2.glb'), weight: 2, scale: [1.05, 1.5] },
     { url: n('Rock_1.glb'), weight: 1, scale: [0.8, 1.3] },
     { url: n('Plant_2.glb'), weight: 2, scale: [0.7, 1.15] },
     { url: n('Bush_1.glb'), weight: 2, scale: [0.85, 1.25] },
-    { url: n('BushBerries_1.glb'), weight: 1, scale: [0.8, 1.15] },
-    { url: n('Grass_Short.glb'), weight: 1, scale: [0.65, 1.0] },
   ];
 }
 
