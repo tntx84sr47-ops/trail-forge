@@ -79,6 +79,24 @@ h1,h2{overflow-wrap:anywhere}
 
 
 
+
+/* === Trail Horses UX === */
+#horseLassoUI{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:35;width:min(420px,90vw);padding:14px 16px;border-radius:14px;background:rgba(8,14,12,.88);border:1px solid rgba(232,197,106,.45);display:none;pointer-events:none}
+#horseLassoUI.show{display:block;animation:sciFade .25s ease both}
+#horseLassoUI .hl-title{font:700 16px Oswald,Impact,sans-serif;color:#f3e6c0;margin:0 0 10px;text-align:center}
+#horseLassoUI .hl-bar{position:relative;height:22px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(220,229,203,.25);overflow:hidden}
+#horseLassoUI .hl-green{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,rgba(90,180,90,.55),rgba(60,140,70,.35));border-left:1px solid rgba(180,255,180,.4);border-right:1px solid rgba(180,255,180,.4)}
+#horseLassoUI .hl-mark{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#f3e6c0;box-shadow:0 0 8px #e8c56a}
+#horseLassoUI .hl-meta,#horseLassoUI .hl-hint{font:600 12px Rubik,system-ui,sans-serif;color:#c8d0c0;text-align:center;margin-top:8px}
+#horseLassoUI .hl-hint{color:#9fb08e;font-weight:500}
+#horseRideHUD{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);transform:translateX(-50%);z-index:6;min-width:220px;padding:10px 14px;border-radius:12px;background:rgba(8,14,12,.82);border:1px solid rgba(232,197,106,.35);color:#dce5cb;font:600 12px Rubik,system-ui,sans-serif;display:none;text-align:center;pointer-events:none}
+#horseRideHUD.show{display:block}
+#horseRideHUD b{font:700 15px Oswald,sans-serif;color:#f3e6c0}
+#horseRideHUD .hr-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin:6px 0;overflow:hidden}
+#horseRideHUD .hr-bar>i{display:block;height:100%;background:linear-gradient(90deg,#7ab06a,#e8c56a)}
+body.horse-riding #ammo,body.horse-riding #breath,body.horse-riding #bFire,body.horse-riding #bScope,body.horse-riding #bReload,body.horse-riding #bBreath,body.horse-riding #gearHotbar{opacity:.35;pointer-events:none}
+.horse-card p{margin:4px 0 0}
+
 /* === Trail Gear UX === */
 #gearHud{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:6;width:min(180px,42vw);display:flex;flex-direction:column;gap:4px;pointer-events:none;font:600 10px Rubik,system-ui,sans-serif;color:#dce5cb;text-shadow:0 1px 2px #000}
 #gearHud .gv{position:relative;height:12px;background:rgba(0,0,0,.45);border:1px solid rgba(220,229,203,.2);border-radius:4px;overflow:hidden}
@@ -991,6 +1009,7 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
       <button type="button" class="hs-tab" data-hs-tab="blueprints">Чертежи</button>
       <button type="button" class="hs-tab" data-hs-tab="discoveries">Открытия</button>
       <button type="button" class="hs-tab" data-hs-tab="gear">Снаряжение</button>
+      <button type="button" class="hs-tab" data-hs-tab="horses">Лошади</button>
     </div>
     <div class="hs-pane" id="hsPaneCamp">
       <div class="hs-grid">
@@ -1029,6 +1048,7 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
       <div class="disc-list" id="discList"></div>
     </div>
     <div class="hs-pane" id="hsPaneGear" hidden></div>
+    <div class="hs-pane" id="hsPaneHorses" hidden></div>
     <button class="btn back" data-go="menu" data-i18n="back">Назад</button>
   </div>
 </section>
@@ -4791,6 +4811,832 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* ---- end TrailGear ---- */
+/* ---- TrailHorses ---- */
+/**
+ * TrailHorses — ArcheAge-like wild horse lasso, riding, homestead labor, butcher.
+ * Source of truth for merge; runtime inlined in index.html. See HORSES.md.
+ */
+(function (root) {
+  const GRADES = [
+    { id: 'common', ru: 'Обычная', en: 'Common', speed: 1, stamina: 1, labor: 1, color: '#8a6a40', weight: 55 },
+    { id: 'fine', ru: 'Отличная', en: 'Fine', speed: 1.12, stamina: 1.15, labor: 1.2, color: '#c9a050', weight: 28 },
+    { id: 'rare', ru: 'Редкая', en: 'Rare', speed: 1.25, stamina: 1.3, labor: 1.45, color: '#6aa0e8', weight: 12 },
+    { id: 'majestic', ru: 'Величественная', en: 'Majestic', speed: 1.4, stamina: 1.5, labor: 1.8, color: '#c9a6ff', weight: 5 },
+  ];
+
+  const COAT = [
+    { ru: 'гнедая', en: 'bay', color: 0x6a4020 },
+    { ru: 'вороная', en: 'black', color: 0x1a1512 },
+    { ru: 'серая', en: 'grey', color: 0xa8a098 },
+    { ru: 'рыжая', en: 'chestnut', color: 0xa05028 },
+    { ru: 'пегая', en: 'pinto', color: 0xc8b090 },
+  ];
+
+  const NAME_M = { ru: ['Буран', 'Ветер', 'Утёс', 'Ковыль', 'Гром'], en: ['Storm', 'Wind', 'Ridge', 'Feather', 'Thunder'] };
+  const NAME_F = { ru: ['Зорька', 'Луна', 'Искра', 'Травка', 'Мгла'], en: ['Dawn', 'Moon', 'Spark', 'Meadow', 'Mist'] };
+
+  let seq = 1;
+  let struggle = null; // active lasso session
+  let ride = null; // { horseId, mountMesh, keys }
+  let laborTimer = 0;
+  const keys = { w: false, a: false, s: false, d: false };
+
+  function ru() {
+    return typeof LANG !== 'undefined' && LANG === 'ru';
+  }
+  function L(a, b) {
+    return ru() ? a : b;
+  }
+  function toast(msg, kind) {
+    if (typeof hsToast === 'function') hsToast(msg);
+    else if (typeof feed === 'function') feed(msg, kind || 'good');
+  }
+  function persistSafe() {
+    if (typeof persist === 'function') persist();
+  }
+  function pick(arr) {
+    return arr[(Math.random() * arr.length) | 0];
+  }
+  function skillLevel(xp) {
+    return Math.max(1, Math.floor(Math.sqrt((xp || 0) / 20)) + 1);
+  }
+
+  function blank() {
+    return {
+      skills: { husbandry: 0, riding: 0 },
+      stable: [],
+      mountedId: null,
+      laborId: null,
+      lassoOwned: true,
+      stats: { caught: 0, riddenKm: 0, butchered: 0, laborLoads: 0 },
+    };
+  }
+
+  function ensure() {
+    if (!save.horses || typeof save.horses !== 'object') save.horses = blank();
+    const h = save.horses;
+    if (!h.skills) h.skills = { husbandry: 0, riding: 0 };
+    if (typeof h.skills.husbandry !== 'number') h.skills.husbandry = 0;
+    if (typeof h.skills.riding !== 'number') h.skills.riding = 0;
+    if (!Array.isArray(h.stable)) h.stable = [];
+    if (!h.stats) h.stats = { caught: 0, riddenKm: 0, butchered: 0, laborLoads: 0 };
+    if (h.lassoOwned == null) h.lassoOwned = true;
+    return h;
+  }
+
+  function addSkill(key, amt) {
+    const h = ensure();
+    h.skills[key] = (h.skills[key] || 0) + amt;
+  }
+
+  function rollGrade() {
+    const hus = skillLevel(ensure().skills.husbandry);
+    const boost = Math.min(0.2, (hus - 1) * 0.02);
+    let r = Math.random() - boost;
+    let acc = 0;
+    for (let i = 0; i < GRADES.length; i++) {
+      acc += GRADES[i].weight / 100;
+      if (r <= acc) return GRADES[i];
+    }
+    return GRADES[0];
+  }
+
+  function makeHorseRecord(fromWild) {
+    const grade = rollGrade();
+    const coat = pick(COAT);
+    const gender = Math.random() < 0.5 ? 'm' : 'f';
+    const names = gender === 'f' ? NAME_F : NAME_M;
+    const id = 'h' + seq++;
+    return {
+      id: id,
+      name: pick(ru() ? names.ru : names.en),
+      gender: gender,
+      grade: grade.id,
+      coat: coat,
+      color: coat.color,
+      speed: +(3.8 * grade.speed + Math.random() * 0.4).toFixed(2),
+      stamina: Math.round(70 * grade.stamina + Math.random() * 20),
+      labor: +(1.0 * grade.labor + Math.random() * 0.3).toFixed(2),
+      bond: 10,
+      energy: 100,
+      xp: 0,
+      role: 'stable', // stable | mount | labor
+      caughtAt: Date.now(),
+      fromWild: !!fromWild,
+    };
+  }
+
+  function gradeOf(id) {
+    return GRADES.find(function (g) {
+      return g.id === id;
+    }) || GRADES[0];
+  }
+
+  function horseById(id) {
+    return ensure().stable.find(function (h) {
+      return h.id === id;
+    });
+  }
+
+  function nearestWildHorse() {
+    if (typeof animals === 'undefined' || !animals) return null;
+    let best = null;
+    let bestD = 1e9;
+    animals.forEach(function (a) {
+      if (!a || a.removed || a.state === 'dead' || a.type !== 'horse') return;
+      if (a._tamed) return;
+      const d = Math.hypot(a.x || 0, a.z || 0);
+      if (d < bestD) {
+        bestD = d;
+        best = a;
+      }
+    });
+    return best ? { animal: best, dist: bestD } : null;
+  }
+
+  function greenWindow() {
+    const lvl = skillLevel(ensure().skills.husbandry);
+    // ArcheAge-like: higher husbandry → wider green zone
+    return Math.min(0.42, 0.16 + lvl * 0.025);
+  }
+
+  function throwsNeeded() {
+    const lvl = skillLevel(ensure().skills.husbandry);
+    return Math.max(3, 6 - Math.floor((lvl - 1) / 3));
+  }
+
+  function throwLasso() {
+    const h = ensure();
+    if (!h.lassoOwned) {
+      toast(L('Нужно лассо', 'Need a lasso'), 'bad');
+      return { ok: false, reason: 'no_lasso' };
+    }
+    if (struggle && struggle.active) {
+      toast(L('Уже ловите!', 'Already taming!'), 'bad');
+      return { ok: false, reason: 'busy' };
+    }
+    if (ride) {
+      toast(L('Сначала спешитесь', 'Dismount first'), 'bad');
+      return { ok: false, reason: 'mounted' };
+    }
+    const near = nearestWildHorse();
+    if (!near) {
+      toast(L('Дикой лошади рядом нет', 'No wild horse nearby'), 'bad');
+      return { ok: false, reason: 'none' };
+    }
+    const maxRange = 48 + skillLevel(h.skills.husbandry) * 2;
+    if (near.dist > maxRange) {
+      toast(L('Слишком далеко для лассо', 'Too far to lasso'), 'bad');
+      return { ok: false, reason: 'far' };
+    }
+    const a = near.animal;
+    a.state = 'flee';
+    a.alert = 1;
+    a._lassoed = true;
+    const need = throwsNeeded();
+    struggle = {
+      active: true,
+      animalId: a.id,
+      animal: a,
+      progress: 0,
+      need: need,
+      phase: 0,
+      marker: 0.5,
+      dir: 1,
+      green: greenWindow(),
+      greenCenter: 0.5,
+      tension: 0.4,
+      fail: 0,
+      nextFlee: 1.2,
+      time: 0,
+    };
+    showStruggleUI(true);
+    toast(L('Лассо! Держите напряжение — рывок в зелёной зоне', 'Lasso! Keep tension — tug in the green zone'), 'good');
+    if (typeof tone === 'function') try { tone(220, 0.08, 0.1, 'sine'); } catch (e) {}
+    addSkill('husbandry', 2);
+    persistSafe();
+    return { ok: true, need: need, dist: near.dist };
+  }
+
+  function tug() {
+    if (!struggle || !struggle.active) return { ok: false, reason: 'idle' };
+    const s = struggle;
+    const half = s.green / 2;
+    const inGreen = Math.abs(s.marker - s.greenCenter) <= half;
+    if (inGreen) {
+      s.progress += 1;
+      s.tension = Math.min(1, s.tension + 0.12);
+      s.greenCenter = 0.25 + Math.random() * 0.5;
+      addSkill('husbandry', 4 + skillLevel(ensure().skills.husbandry));
+      toast(L('Рывок! ', 'Tug! ') + s.progress + '/' + s.need, 'good');
+      if (typeof tone === 'function') try { tone(440, 0.06, 0.08, 'triangle'); } catch (e) {}
+      if (s.progress >= s.need) return finishCapture(true);
+    } else {
+      s.fail += 1;
+      s.tension = Math.max(0.05, s.tension - 0.18);
+      toast(L('Сорвалось!', 'Slipped!'), 'bad');
+      if (s.animal) {
+        s.animal.state = 'flee';
+        s.animal.spd = (s.animal.spd || 4) + 1.5;
+      }
+      if (s.fail >= 3 || s.tension < 0.08) return finishCapture(false);
+    }
+    updateStruggleUI();
+    return { ok: true, progress: s.progress, need: s.need, inGreen: inGreen };
+  }
+
+  function finishCapture(ok) {
+    const s = struggle;
+    struggle = null;
+    showStruggleUI(false);
+    if (!s) return { ok: false };
+    if (s.animal) {
+      s.animal._lassoed = false;
+      s.animal._tamed = !!ok;
+    }
+    if (!ok) {
+      toast(L('Лошадь сорвалась с лассо', 'Horse broke free'), 'bad');
+      if (s.animal) {
+        s.animal.state = 'flee';
+      }
+      return { ok: false, reason: 'broke' };
+    }
+    // remove wild from world
+    if (s.animal && typeof animals !== 'undefined') {
+      s.animal.state = 'dead';
+      s.animal.removed = true;
+      s.animal._tamed = true;
+      if (s.animal.g && s.animal.g.parent) s.animal.g.parent.remove(s.animal.g);
+      animals = animals.filter(function (x) {
+        return x !== s.animal;
+      });
+    }
+    const rec = makeHorseRecord(true);
+    ensure().stable.push(rec);
+    ensure().stats.caught = (ensure().stats.caught || 0) + 1;
+    addSkill('husbandry', 18);
+    toast(L('Поймали: ', 'Caught: ') + rec.name + ' · ' + (ru() ? gradeOf(rec.grade).ru : gradeOf(rec.grade).en), 'good');
+    persistSafe();
+    renderPane();
+    return { ok: true, horse: rec };
+  }
+
+  function showStruggleUI(on) {
+    let el = document.getElementById('horseLassoUI');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'horseLassoUI';
+      el.innerHTML =
+        '<div class="hl-title"></div>' +
+        '<div class="hl-bar"><i class="hl-green"></i><b class="hl-mark"></b></div>' +
+        '<div class="hl-meta"></div>' +
+        '<div class="hl-hint"></div>';
+      document.body.appendChild(el);
+    }
+    el.classList.toggle('show', !!on);
+    if (on) updateStruggleUI();
+  }
+
+  function updateStruggleUI() {
+    const el = document.getElementById('horseLassoUI');
+    if (!el || !struggle) return;
+    const s = struggle;
+    el.querySelector('.hl-title').textContent = L('Ловля лошади', 'Horse lasso');
+    const green = el.querySelector('.hl-green');
+    const mark = el.querySelector('.hl-mark');
+    const half = s.green / 2;
+    green.style.left = (s.greenCenter - half) * 100 + '%';
+    green.style.width = s.green * 100 + '%';
+    mark.style.left = s.marker * 100 + '%';
+    el.querySelector('.hl-meta').textContent =
+      L('Рывки ', 'Tugs ') + s.progress + '/' + s.need + ' · ' + L('навык ', 'skill ') + skillLevel(ensure().skills.husbandry);
+    el.querySelector('.hl-hint').textContent = L('Space / F — рывок в зелёной зоне', 'Space / F — tug in the green zone');
+  }
+
+  function tickStruggle(dt) {
+    if (!struggle || !struggle.active) return;
+    const s = struggle;
+    s.time += dt;
+    // marker oscillates faster when tension high / horse fighting
+    const spd = 0.55 + s.tension * 1.1 + s.fail * 0.15;
+    s.marker += s.dir * dt * spd;
+    if (s.marker > 1) {
+      s.marker = 1;
+      s.dir = -1;
+    }
+    if (s.marker < 0) {
+      s.marker = 0;
+      s.dir = 1;
+    }
+    // horse pulls away slowly
+    s.nextFlee -= dt;
+    if (s.nextFlee <= 0 && s.animal) {
+      s.nextFlee = 0.8 + Math.random();
+      s.animal.state = 'flee';
+      s.tension = Math.max(0.05, s.tension - 0.04);
+      if (s.tension < 0.1) finishCapture(false);
+    }
+    // auto-fail if animal too far / dead
+    if (!s.animal || s.animal.removed || s.animal.state === 'dead') {
+      finishCapture(false);
+      return;
+    }
+    const d = Math.hypot(s.animal.x || 0, s.animal.z || 0);
+    if (d > 70) finishCapture(false);
+    updateStruggleUI();
+  }
+
+  function mount(horseId) {
+    const h = ensure();
+    const horse = horseById(horseId || h.mountedId);
+    if (!horse) return { ok: false, reason: 'missing' };
+    if (horse.role === 'labor') return { ok: false, reason: 'at_work' };
+    if (struggle && struggle.active) return { ok: false, reason: 'lassoing' };
+    // clear previous mount role
+    h.stable.forEach(function (x) {
+      if (x.role === 'mount') x.role = 'stable';
+    });
+    horse.role = 'mount';
+    h.mountedId = horse.id;
+    if (h.laborId === horse.id) h.laborId = null;
+    enterRideMode(horse);
+    toast(L('Вы оседлали ', 'Mounted ') + horse.name, 'good');
+    persistSafe();
+    renderPane();
+    return { ok: true, horse: horse };
+  }
+
+  function dismount() {
+    const h = ensure();
+    exitRideMode();
+    const horse = horseById(h.mountedId);
+    if (horse && horse.role === 'mount') horse.role = 'stable';
+    h.mountedId = null;
+    toast(L('Спешились', 'Dismounted'), 'good');
+    persistSafe();
+    renderPane();
+    return { ok: true };
+  }
+
+  function enterRideMode(horse) {
+    exitRideMode();
+    // enable free camera follow
+    const g = makeMountMesh(horse);
+    if (typeof scene !== 'undefined' && scene) scene.add(g);
+    // start near player tower
+    g.position.set(6, typeof H === 'function' ? H(6, 8) : 0, 8);
+    ride = {
+      horseId: horse.id,
+      g: g,
+      yaw: typeof yaw !== 'undefined' ? yaw : 0,
+      stamina: horse.stamina,
+      bob: 0,
+    };
+    document.body.classList.add('horse-riding');
+    const tip = document.getElementById('horseRideHUD');
+    if (tip) tip.classList.add('show');
+    updateRideHUD();
+  }
+
+  function exitRideMode() {
+    if (ride && ride.g && ride.g.parent) ride.g.parent.remove(ride.g);
+    ride = null;
+    document.body.classList.remove('horse-riding');
+    const tip = document.getElementById('horseRideHUD');
+    if (tip) tip.classList.remove('show');
+    // restore tower camera if available
+    try {
+      if (typeof camera !== 'undefined' && camera && typeof EYE === 'number') {
+        camera.position.set(0, EYE, 0);
+        camera.rotation.set(0, 0, 0);
+        if (typeof pitch !== 'undefined') camera.rotation.x = pitch;
+      }
+    } catch (e) {}
+  }
+
+  function makeMountMesh(horse) {
+    const g = new THREE.Group();
+    const col = horse.color || 0x6a4020;
+    const fur = new THREE.MeshLambertMaterial({ color: col });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x1a1512 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), fur);
+    body.scale.set(1.7, 1.0, 0.95);
+    body.position.y = 1.15;
+    g.add(body);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.7, 8), fur);
+    neck.position.set(0.55, 1.55, 0);
+    neck.rotation.z = -0.6;
+    g.add(neck);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), fur);
+    head.scale.set(1.3, 0.85, 0.75);
+    head.position.set(0.95, 1.85, 0);
+    g.add(head);
+    const mane = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.45, 0.35), dark);
+    mane.position.set(0.45, 1.75, 0);
+    mane.rotation.z = -0.5;
+    g.add(mane);
+    for (const s of [-1, 1]) {
+      for (const f of [0.35, -0.45]) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.95, 6), fur);
+        leg.position.set(f, 0.55, s * 0.28);
+        leg.userData.nvLeg = true;
+        g.add(leg);
+      }
+    }
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.7, 6), dark);
+    tail.position.set(-0.95, 1.2, 0);
+    tail.rotation.z = 1.1;
+    g.add(tail);
+    // saddle
+    const sad = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.45), new THREE.MeshLambertMaterial({ color: 0x4a3020 }));
+    sad.position.set(0.05, 1.45, 0);
+    g.add(sad);
+    if (typeof noRayMesh === 'function') noRayMesh(g);
+    return g;
+  }
+
+  function tickRide(dt) {
+    if (!ride) return;
+    const horse = horseById(ride.horseId);
+    if (!horse) {
+      exitRideMode();
+      return;
+    }
+    const lvl = skillLevel(ensure().skills.riding);
+    const spd = horse.speed * (0.85 + lvl * 0.04);
+    let mx = 0;
+    let mz = 0;
+    if (keys.w) {
+      mx += Math.sin(ride.yaw);
+      mz += Math.cos(ride.yaw);
+    }
+    if (keys.s) {
+      mx -= Math.sin(ride.yaw) * 0.55;
+      mz -= Math.cos(ride.yaw) * 0.55;
+    }
+    if (keys.a) ride.yaw += dt * 1.6;
+    if (keys.d) ride.yaw -= dt * 1.6;
+    // also follow look yaw gently
+    try {
+      if (typeof yaw !== 'undefined') ride.yaw += (yaw - ride.yaw) * Math.min(1, dt * 1.5);
+    } catch (e) {}
+
+    const moving = Math.hypot(mx, mz) > 0.01;
+    if (moving) {
+      const len = Math.hypot(mx, mz) || 1;
+      const step = spd * dt;
+      ride.g.position.x += (mx / len) * step;
+      ride.g.position.z += (mz / len) * step;
+      const y = typeof H === 'function' ? H(ride.g.position.x, ride.g.position.z) : 0;
+      ride.bob += dt * 10;
+      ride.g.position.y = y + Math.abs(Math.sin(ride.bob)) * 0.06;
+      ride.g.rotation.y = ride.yaw;
+      // leg trot
+      let li = 0;
+      ride.g.traverse(function (o) {
+        if (o.userData.nvLeg) {
+          o.rotation.x = Math.sin(ride.bob + li) * 0.55;
+          li += 1.7;
+        }
+      });
+      addSkill('riding', dt * 1.8);
+      ensure().stats.riddenKm = (ensure().stats.riddenKm || 0) + step * 0.001;
+      horse.energy = Math.max(0, (horse.energy || 100) - dt * 1.2);
+      if (horse.energy < 5) {
+        toast(L('Лошадь устала — спешитесь', 'Horse exhausted — dismount'), 'bad');
+      }
+    } else {
+      horse.energy = Math.min(100, (horse.energy || 100) + dt * 4);
+    }
+
+    // camera follow
+    try {
+      if (typeof camera !== 'undefined' && camera) {
+        const dist = 6.5;
+        const height = 3.2;
+        const cx = ride.g.position.x - Math.sin(ride.yaw) * dist;
+        const cz = ride.g.position.z - Math.cos(ride.yaw) * dist;
+        const cy = ride.g.position.y + height;
+        camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 4));
+        camera.lookAt(ride.g.position.x, ride.g.position.y + 1.4, ride.g.position.z);
+      }
+    } catch (e) {}
+    updateRideHUD();
+  }
+
+  function updateRideHUD() {
+    const el = document.getElementById('horseRideHUD');
+    if (!el || !ride) return;
+    const horse = horseById(ride.horseId);
+    if (!horse) return;
+    el.innerHTML =
+      '<b>' +
+      horse.name +
+      '</b> · ' +
+      (ru() ? gradeOf(horse.grade).ru : gradeOf(horse.grade).en) +
+      '<div class="hr-bar"><i style="width:' +
+      Math.round(horse.energy || 0) +
+      '%"></i></div>' +
+      '<span>' +
+      L('Катание ур.', 'Riding lv.') +
+      ' ' +
+      skillLevel(ensure().skills.riding) +
+      ' · WASD · X ' +
+      L('спешиться', 'dismount') +
+      '</span>';
+  }
+
+  function assignLabor(horseId) {
+    const h = ensure();
+    const horse = horseById(horseId);
+    if (!horse) return { ok: false, reason: 'missing' };
+    if (h.mountedId === horse.id) dismount();
+    h.stable.forEach(function (x) {
+      if (x.role === 'labor') x.role = 'stable';
+    });
+    horse.role = 'labor';
+    h.laborId = horse.id;
+    toast(L('В хозяйство: ', 'Assigned to homestead: ') + horse.name + L(' — тягловые работы', ' — heavy labor'), 'good');
+    addSkill('husbandry', 6);
+    persistSafe();
+    renderPane();
+    return { ok: true };
+  }
+
+  function unassignLabor() {
+    const h = ensure();
+    const horse = horseById(h.laborId);
+    if (horse) horse.role = 'stable';
+    h.laborId = null;
+    persistSafe();
+    renderPane();
+    return { ok: true };
+  }
+
+  function butcher(horseId) {
+    const h = ensure();
+    const horse = horseById(horseId);
+    if (!horse) return { ok: false, reason: 'missing' };
+    if (h.mountedId === horse.id) dismount();
+    if (h.laborId === horse.id) h.laborId = null;
+    // meat yield by grade
+    const g = gradeOf(horse.grade);
+    const meat = Math.round(4 * g.labor + Math.random() * 3);
+    const hide = Math.round(2 + g.labor);
+    const bone = Math.round(2 + g.labor);
+    const bait = Math.round(1 + g.labor);
+    const inv = window.Trailstead && Trailstead.ensure ? Trailstead.ensure().inv : save.homestead && save.homestead.inv;
+    if (inv) {
+      inv.hide = (inv.hide || 0) + hide;
+      inv.bone = (inv.bone || 0) + bone;
+      inv.bait = (inv.bait || 0) + bait;
+      // meat as bait-adjacent + cloth-ish "meat" tracked as bait+fiber flavor; use hide bucket note
+      inv.fiber = (inv.fiber || 0) + Math.max(1, meat - 2); // sinew
+      // store meat count on horses stats / homestead items
+      if (!Array.isArray(save.homestead.items)) save.homestead.items = [];
+      for (let i = 0; i < meat; i++) save.homestead.items.push('horse_meat');
+    }
+    h.stable = h.stable.filter(function (x) {
+      return x.id !== horse.id;
+    });
+    h.stats.butchered = (h.stats.butchered || 0) + 1;
+    toast(
+      L('На мясо: ', 'Butchered: ') + horse.name + ' → ' + L('мясо', 'meat') + ' ' + meat + ', ' + L('шкура', 'hide') + ' ' + hide + ', ' + L('кость', 'bone') + ' ' + bone,
+      'good'
+    );
+    addSkill('husbandry', 3);
+    persistSafe();
+    renderPane();
+    if (typeof renderHomestead === 'function') renderHomestead();
+    return { ok: true, meat: meat, hide: hide, bone: bone, bait: bait };
+  }
+
+  function tickLabor(dt) {
+    const h = ensure();
+    if (!h.laborId) return;
+    const horse = horseById(h.laborId);
+    if (!horse) {
+      h.laborId = null;
+      return;
+    }
+    laborTimer += dt;
+    // every ~25s deliver a haul
+    if (laborTimer < 25) return;
+    laborTimer = 0;
+    if (!(window.Trailstead && Trailstead.ensure && Trailstead.ensure().claimed)) return;
+    const inv = Trailstead.ensure().inv;
+    const haul = Math.max(1, Math.round(horse.labor + skillLevel(h.skills.husbandry) * 0.15));
+    // heavy tasks: wood, stone, scrap haul
+    const pool = [
+      { k: 'wood', n: haul + 1 },
+      { k: 'stone', n: haul },
+      { k: 'scrap', n: Math.max(1, (haul / 2) | 0) },
+    ];
+    const pickR = pick(pool);
+    inv[pickR.k] = (inv[pickR.k] || 0) + pickR.n;
+    horse.energy = Math.max(10, (horse.energy || 100) - 8);
+    horse.bond = Math.min(100, (horse.bond || 0) + 1);
+    h.stats.laborLoads = (h.stats.laborLoads || 0) + 1;
+    addSkill('husbandry', 5);
+    toast(L('Лошадь привезла ', 'Horse hauled ') + pickR.n + ' ' + pickR.k, 'good');
+    persistSafe();
+  }
+
+  function tick(dt, ctx) {
+    ctx = ctx || {};
+    tickStruggle(dt);
+    tickRide(dt);
+    tickLabor(dt);
+  }
+
+  function summary() {
+    const h = ensure();
+    return {
+      skills: {
+        husbandry: { xp: h.skills.husbandry, level: skillLevel(h.skills.husbandry) },
+        riding: { xp: h.skills.riding, level: skillLevel(h.skills.riding) },
+      },
+      stable: h.stable.map(function (x) {
+        return Object.assign({}, x, { gradeRu: gradeOf(x.grade).ru, gradeEn: gradeOf(x.grade).en });
+      }),
+      mountedId: h.mountedId,
+      laborId: h.laborId,
+      stats: h.stats,
+      struggling: !!(struggle && struggle.active),
+      riding: !!ride,
+      greenWindow: greenWindow(),
+      throwsNeeded: throwsNeeded(),
+    };
+  }
+
+  function renderPane() {
+    const pane = document.getElementById('hsPaneHorses');
+    if (!pane) return;
+    const s = summary();
+    let html = '<p class="sci-intro">' + L(
+      'Дикие лошади Moontrail. Ловите лассо (L) как в ArcheAge: рывки в зелёной зоне. Потом — верховая езда, тягло в усадьбе или мясо. Качаются животноводство и катание.',
+      'Wild Moontrail horses. Lasso (L) like ArcheAge: tug in the green zone. Then ride, assign to homestead labor, or butcher. Husbandry & riding skills level up.'
+    ) + '</p>';
+    html += '<div class="gear-vitals-row">' +
+      '<div class="sci-chip"><b>' + s.skills.husbandry.level + '</b><span>' + L('Животноводство', 'Husbandry') + '</span></div>' +
+      '<div class="sci-chip"><b>' + s.skills.riding.level + '</b><span>' + L('Катание', 'Riding') + '</span></div>' +
+      '<div class="sci-chip"><b>' + s.stats.caught + '</b><span>' + L('Поймано', 'Caught') + '</span></div>' +
+      '<div class="sci-chip"><b>' + s.stable.length + '</b><span>' + L('В конюшне', 'Stable') + '</span></div>' +
+      '<div class="sci-chip"><b>' + s.stats.laborLoads + '</b><span>' + L('Рейсы', 'Hauls') + '</span></div>' +
+      '<div class="sci-chip"><b>' + Math.round(s.stats.riddenKm || 0) + '</b><span>km</span></div>' +
+      '</div>';
+
+    html += '<div class="horse-actions nrow" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+      '<button class="btn" type="button" id="hsLassoHint">' + L('Как ловить (L)', 'How to lasso (L)') + '</button>' +
+      (s.riding ? '<button class="btn" type="button" id="hsDismount">' + L('Спешиться', 'Dismount') + '</button>' : '') +
+      '</div>';
+
+    if (!s.stable.length) {
+      html += '<p class="gear-empty">' + L('Конюшня пуста — найдите дикую лошадь на лугах и бросьте лассо (L).', 'Stable empty — find a wild horse in the meadows and throw a lasso (L).') + '</p>';
+    } else {
+      html += '<div class="craft-list">';
+      s.stable.forEach(function (horse) {
+        const grade = ru() ? horse.gradeRu : horse.gradeEn;
+        const role =
+          horse.role === 'mount'
+            ? L('верховая', 'mount')
+            : horse.role === 'labor'
+              ? L('в хозяйстве', 'at labor')
+              : L('в стойле', 'stabled');
+        html +=
+          '<div class="craft horse-card" style="border-left:3px solid ' +
+          (gradeOf(horse.grade).color || '#888') +
+          '"><div><b>' +
+          horse.name +
+          '</b> · ' +
+          grade +
+          ' · ' +
+          (horse.gender === 'f' ? '♀' : '♂') +
+          '<p>' +
+          L('Скорость', 'Speed') +
+          ' ' +
+          horse.speed +
+          ' · ' +
+          L('Труд', 'Labor') +
+          ' ×' +
+          horse.labor +
+          ' · ' +
+          L('Энергия', 'Energy') +
+          ' ' +
+          Math.round(horse.energy || 0) +
+          '% · ' +
+          role +
+          '</p></div><div style="display:flex;flex-direction:column;gap:6px">' +
+          '<button class="btn" type="button" data-hmount="' +
+          horse.id +
+          '">' +
+          L('Оседлать', 'Mount') +
+          '</button>' +
+          '<button class="btn" type="button" data-hlabor="' +
+          horse.id +
+          '">' +
+          L('В хозяйство', 'To labor') +
+          '</button>' +
+          '<button class="btn" type="button" data-hbutcher="' +
+          horse.id +
+          '">' +
+          L('На мясо', 'Butcher') +
+          '</button></div></div>';
+      });
+      html += '</div>';
+    }
+    pane.innerHTML = html;
+
+    const hint = document.getElementById('hsLassoHint');
+    if (hint)
+      hint.onclick = function () {
+        toast(
+          L(
+            'На лугах ищите лошадь → L бросок → Space/F в зелёной зоне несколько раз. Навык животноводства расширяет зону.',
+            'Find a horse in meadows → L to throw → Space/F in the green zone. Husbandry widens the zone.'
+          ),
+          'good'
+        );
+      };
+    const dm = document.getElementById('hsDismount');
+    if (dm) dm.onclick = function () {
+      dismount();
+    };
+    pane.querySelectorAll('[data-hmount]').forEach(function (b) {
+      b.onclick = function () {
+        const r = mount(b.getAttribute('data-hmount'));
+        if (!r.ok) toast(L('Нельзя оседлать: ', 'Cannot mount: ') + r.reason, 'bad');
+      };
+    });
+    pane.querySelectorAll('[data-hlabor]').forEach(function (b) {
+      b.onclick = function () {
+        assignLabor(b.getAttribute('data-hlabor'));
+      };
+    });
+    pane.querySelectorAll('[data-hbutcher]').forEach(function (b) {
+      b.onclick = function () {
+        if (!confirm(L('Пустить лошадь на мясо?', 'Butcher this horse?'))) return;
+        butcher(b.getAttribute('data-hbutcher'));
+      };
+    });
+  }
+
+  function debugSpawnWild() {
+    if (typeof spawn !== 'function') return null;
+    const a = spawn('horse');
+    if (a) {
+      a.x = 18;
+      a.z = 22;
+      if (a.g) a.g.position.set(a.x, typeof H === 'function' ? H(a.x, a.z) : 0, a.z);
+    }
+    return a;
+  }
+
+  function debugForceCatch() {
+    const a = debugSpawnWild() || (nearestWildHorse() && nearestWildHorse().animal);
+    if (!a) return { ok: false };
+    a._tamed = true;
+    const rec = makeHorseRecord(true);
+    ensure().stable.push(rec);
+    ensure().stats.caught++;
+    addSkill('husbandry', 12);
+    if (a.g && a.g.parent) a.g.parent.remove(a.g);
+    if (typeof animals !== 'undefined') {
+      animals = animals.filter(function (x) {
+        return x !== a;
+      });
+    }
+    persistSafe();
+    return { ok: true, horse: rec };
+  }
+
+  root.TrailHorses = {
+    GRADES: GRADES,
+    ensure: ensure,
+    summary: summary,
+    throwLasso: throwLasso,
+    tug: tug,
+    mount: mount,
+    dismount: dismount,
+    assignLabor: assignLabor,
+    unassignLabor: unassignLabor,
+    butcher: butcher,
+    tick: tick,
+    renderPane: renderPane,
+    nearestWildHorse: nearestWildHorse,
+    debugSpawnWild: debugSpawnWild,
+    debugForceCatch: debugForceCatch,
+    isRiding: function () {
+      return !!ride;
+    },
+    isStruggling: function () {
+      return !!(struggle && struggle.active);
+    },
+    _keys: keys,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- end TrailHorses ---- */
 /* ---- end Moontrail modules ---- */
 /* ---- Trailstead homestead ---- */
 /**
@@ -5992,7 +6838,7 @@ const MAPS=[
   {id:'moontrail',name:'Moontrail Preserve',need:0,desc:'Living catch sanctuary — Mirror Lake, Mistpine Ridge, Amber Meadows, Wolfcut Gorge.',
    sky:0x7aa8c8,fog:[95,560],hemi:[0xf2f0e6,0x3f5344,.98],sun:[0xffe2b0,.88],ground:[0x4a7a48,0x6a8a52,0x3a5a34],amp:1.0,
    trees:520,tree:'mixed',crown:[.32,.05,.34,.14,.22,.07],bush:[.26,.07,.42,.3],rock:0x7a7870,
-   animals:{deer:.34,boar:.28,wolf:.22,moose:.16},spawn:[80,240],rival:0,coin:1.2,alert:52,grass:[.3,.5,.38,.36,.32],realMap:'/maps/moontrail-ground.jpg',keepFoliage:true,featured:true,sanctuary:true},
+   animals:{deer:.28,boar:.22,wolf:.18,moose:.12,horse:.20},spawn:[80,240],rival:0,coin:1.2,alert:52,grass:[.3,.5,.38,.36,.32],realMap:'/maps/moontrail-ground.jpg',keepFoliage:true,featured:true,sanctuary:true},
   {id:'forest',name:'Сосновый бор',need:80,desc:'Спокойный хвойный лес. Хорошее место, чтобы пристреляться.',
    sky:0xbfd4c4,fog:[90,540],hemi:[0xeef2dc,0x3b4a2b,.9],sun:[0xfff0d0,.7],ground:[0x63803c,0x96934f,0x48632f],amp:1,
    trees:430,tree:'pine',crown:[.3,.06,.3,.15,.2,.08],bush:[.24,.08,.35,.26],rock:0x8a8a80,
@@ -7380,6 +8226,7 @@ const TYPES={
   moose:{name:'Лось',low:'лось',acc:'лося',color:0x3a2a1e,belly:0x2c2018,muzzle:0x2a1e16,legc:0x8c7a62,len:2.2,bh:1,bw:.68,legH:1.28,neck:.55,neckA:.75,head:[.78,.32,.26],ears:1.3,walk:1.55,run:6.4,pts:140,moose:true,hump:true,tail:'stub',hoof:true},
   impala:{name:'Антилопа',low:'антилопа',acc:'антилопу',f:true,color:0xa5633a,belly:0xf0e6d6,muzzle:0x8a4f2c,legc:0x9c6038,len:1.3,bh:.58,bw:.38,legH:.88,neck:.62,neckA:.42,head:[.38,.19,.16],ears:1.2,walk:1.1,run:7.2,pts:115,lyre:true,tail:'short',hoof:true},
   zebra:{name:'Зебра',low:'зебра',acc:'зебру',f:true,color:0xf2efe6,belly:0xf2efe6,muzzle:0x222222,legc:0xf2efe6,len:1.9,bh:.88,bw:.56,legH:1,neck:.62,neckA:.5,head:[.62,.28,.24],ears:1.2,walk:1.05,run:6.7,pts:120,stripes:true,tail:'tuft',hoof:true,mane:'zebra'},
+  horse:{name:'Лошадь',low:'лошадь',acc:'лошадь',f:true,color:0x6a4020,belly:0xc4a078,muzzle:0x3a2818,legc:0x5a3820,len:1.95,bh:.9,bw:.58,legH:1.05,neck:.7,neckA:.45,head:[.58,.26,.22],ears:1.15,walk:1.08,run:7.4,pts:150,tail:'tuft',hoof:true,mane:'horse',wildMount:true},
   buffalo:{name:'Буйвол',low:'буйвол',acc:'буйвола',color:0x2b2522,belly:0x2b2522,muzzle:0x1d1917,legc:0x221d1a,len:2.3,bh:1.12,bw:.98,legH:.8,neck:.22,neckA:1.05,head:[.62,.46,.42],ears:1,walk:.8,run:5.2,pts:170,tough:true,buffalo:true,hump:true,tail:'tuft',hoof:true},
   lion:{name:'Лев',low:'лев',acc:'льва',color:0xc49a5c,belly:0xe2c89c,muzzle:0xe6d4b4,legc:0xb88f55,len:1.8,bh:.78,bw:.52,legH:.76,neck:.3,neckA:.8,head:[.52,.38,.36],ears:.8,round:true,walk:1.4,run:6.7,pts:200,tough:true,mane:'lion',tail:'tuft',paw:true}
 };
@@ -7946,6 +8793,7 @@ function makeAnimal(type){
   if(T.mane==='lion'){const mm=new THREE.MeshLambertMaterial({color:0x6e4626});
     [[-.18,0,0,.8,.95,.95],[-.32,-.2,0,.7,.8,.85],[-.12,.18,0,.6,.5,.85],[-.45,-.4,0,.55,.6,.7]].forEach(o=>{const m=new THREE.Mesh(smoothSphere,mm);m.scale.set(o[3],o[4],o[5]);m.position.set(hx+o[0],hy+o[1],o[2]);m.userData.zone='neck';np.add(m);});}
   if(T.mane==='zebra'){const mm=new THREE.MeshLambertMaterial({color:0x1d1b19});const base=[Math.sin(a0)*.05,Math.cos(a0)*.05+nr*.5,0];chain(np,[[base[0]-.02,base[1]+.05,0],[Math.sin(a0)*h*.55,Math.cos(a0)*h*.55+nr*.45,0],[hx-H0[0]*.2,hy+H0[1]*.55,0]],.035,.03,mm);}
+  if(T.mane==='horse'){const mm=new THREE.MeshLambertMaterial({color:0x1a1210});const base=[Math.sin(a0)*.04,Math.cos(a0)*.04+nr*.55,0];chain(np,[[base[0],base[1],0],[Math.sin(a0)*h*.5,Math.cos(a0)*h*.5+nr*.5,0],[hx-H0[0]*.15,hy+H0[1]*.6,0]],.04,.028,mm);for(let i=0;i<5;i++){const tu=noRay(new THREE.Mesh(smoothSphere,mm));tu.scale.set(.04,.08,.03);tu.position.set(base[0]-.02+i*.02,base[1]+.08+i*.04, (i-2)*.02);np.add(tu);}}
   // legs: hip -> knee -> hoof/paw
   const legs=[];const hipY=T.legH+bh*.22,upL=hipY*.53,loL=hipY*.47-(T.hoof?.06:.04);
   [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([fx,fz])=>{
@@ -7979,7 +8827,7 @@ function pickTarget(a){
   for(let k=0;k<6&&insideObst(tx,tz,1.2);k++){const a2=Math.random()*6.28;tx=hx+Math.cos(a2)*r;tz=hz+Math.sin(a2)*r;}
   const rr=Math.hypot(tx,tz)||1,cl=Math.max(M.spawn[0]-25,Math.min(M.spawn[1]+20,rr));tx*=cl/rr;tz*=cl/rr;a.tx=tx;a.tz=tz;
 }
-const HERD={deer:.22,impala:.3,zebra:.3,buffalo:.22,boar:.12,wolf:.22,moose:0,bear:0,lion:.08};
+const HERD={deer:.22,impala:.3,zebra:.3,horse:.35,buffalo:.22,boar:.12,wolf:.22,moose:0,bear:0,lion:.08};
 const POP=6;
 function spawn(type,mode){
   let x=0,z=0,hx,hz;
@@ -8405,7 +9253,7 @@ const feedEl=$('#feed'),popEl=$('#pop');
 function feed(text,kind){const d=document.createElement('div');d.className='msg '+(kind||'good');d.textContent=text;feedEl.appendChild(d);while(feedEl.children.length>3)feedEl.firstChild.remove();setTimeout(()=>d.remove(),2400);}
 function pop(text){popEl.textContent=text;popEl.classList.remove('go');void popEl.offsetWidth;popEl.classList.add('go');}
 
-const HP={deer:100,boar:120,wolf:90,bear:280,moose:230,impala:80,zebra:140,buffalo:320,lion:240};
+const HP={deer:100,boar:120,wolf:90,bear:280,moose:230,impala:80,zebra:140,horse:160,buffalo:320,lion:240};
 const ZONES={
   head:{m:5,t:'В мозг',bonus:120,label:'мозг'},
   heart:{m:4,t:'В сердце',bonus:90,label:'сердце'},
@@ -10077,7 +10925,7 @@ window.addEventListener('keyup',e=>{if((e.code==='ShiftLeft'||e.code==='ShiftRig
 
 /* ---------- trophies ---------- */
 const TROPHY={deer:{w:[90,220],m:'antler',r:[110,230]},boar:{w:[60,220],m:'tusk',r:[12,28]},wolf:{w:[30,75],m:'skull',r:[22,29]},bear:{w:[150,450],m:'skull',r:[30,46]},
-  moose:{w:[350,700],m:'antler',r:[130,240]},impala:{w:[40,75],m:'horn',r:[45,92]},zebra:{w:[200,380]},buffalo:{w:[450,900],m:'horn',r:[85,140]},lion:{w:[150,250],m:'skull',r:[32,41]}};
+  moose:{w:[350,700],m:'antler',r:[130,240]},impala:{w:[40,75],m:'horn',r:[45,92]},zebra:{w:[200,380]},horse:{w:[280,480]},buffalo:{w:[450,900],m:'horn',r:[85,140]},lion:{w:[150,250],m:'skull',r:[32,41]}};
 const TIER_BONUS={gold:150,silver:80,bronze:40};
 function rollQ(){if(Math.random()<.04)return .9+Math.random()*.1;return Math.min(1,(Math.random()+Math.random()+Math.random())/3*1.08);}
 const tierOf=q=>q>=.88?'gold':q>=.72?'silver':q>=.55?'bronze':null;
@@ -10442,13 +11290,14 @@ let hsTab='camp';
 function setHsTab(tab){
   hsTab=tab||'camp';
   document.querySelectorAll('#hsTabs .hs-tab').forEach(b=>b.classList.toggle('on',b.dataset.hsTab===hsTab));
-  const map={camp:'hsPaneCamp',science:'hsPaneScience',blueprints:'hsPaneBlueprints',discoveries:'hsPaneDiscoveries',gear:'hsPaneGear'};
+  const map={camp:'hsPaneCamp',science:'hsPaneScience',blueprints:'hsPaneBlueprints',discoveries:'hsPaneDiscoveries',gear:'hsPaneGear',horses:'hsPaneHorses'};
   Object.keys(map).forEach(k=>{const el=$('#'+map[k]);if(el)el.hidden=k!==hsTab;});
   try{if(hsTab==='gear'&&window.TrailGear)TrailGear.renderPane();}catch(e){}
+  try{if(hsTab==='horses'&&window.TrailHorses)TrailHorses.renderPane();}catch(e){}
   const ru=LANG==='ru';
   const tabs=$('#hsTabs');
   if(tabs){
-    const labels=ru?{camp:'Усадьба',science:'Наука',blueprints:'Чертежи',discoveries:'Открытия',gear:'Снаряжение'}:{camp:'Homestead',science:'Science',blueprints:'Blueprints',discoveries:'Discoveries',gear:'Gear'};
+    const labels=ru?{camp:'Усадьба',science:'Наука',blueprints:'Чертежи',discoveries:'Открытия',gear:'Снаряжение',horses:'Лошади'}:{camp:'Homestead',science:'Science',blueprints:'Blueprints',discoveries:'Discoveries',gear:'Gear',horses:'Horses'};
     tabs.querySelectorAll('.hs-tab').forEach(b=>{b.textContent=labels[b.dataset.hsTab]||b.dataset.hsTab;});
   }
 }
@@ -10650,6 +11499,7 @@ function renderDiscoveriesPane(){
 }
 function renderHomestead(){
   try{if(window.TrailGear){TrailGear.ensure();if(hsTab==='gear')TrailGear.renderPane();TrailGear.renderHud();}}catch(e){}
+  try{if(window.TrailHorses){TrailHorses.ensure();if(hsTab==='horses')TrailHorses.renderPane();}}catch(e){}
 
   if(!window.Trailstead)return;
   Trailstead.ensure();
@@ -10918,12 +11768,49 @@ function loop(now){
 })();
 /* ---- end TrailGear controls ---- */
 
+/* ---- TrailHorses controls ---- */
+(function(){
+  function horseKeyDown(e){
+    if(!window.TrailHorses)return;
+    const tag=(e.target&&e.target.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='textarea')return;
+    const k=TrailHorses._keys;
+    if(e.code==='KeyW')k.w=true;
+    if(e.code==='KeyA')k.a=true;
+    if(e.code==='KeyS')k.s=true;
+    if(e.code==='KeyD')k.d=true;
+    if(e.code==='KeyL'){e.preventDefault();TrailHorses.throwLasso();return;}
+    if(e.code==='KeyX'){if(TrailHorses.isRiding()){e.preventDefault();TrailHorses.dismount();}return;}
+    if((e.code==='Space'||e.code==='KeyF')&&TrailHorses.isStruggling()){e.preventDefault();TrailHorses.tug();return;}
+  }
+  function horseKeyUp(e){
+    if(!window.TrailHorses)return;
+    const k=TrailHorses._keys;
+    if(e.code==='KeyW')k.w=false;
+    if(e.code==='KeyA')k.a=false;
+    if(e.code==='KeyS')k.s=false;
+    if(e.code==='KeyD')k.d=false;
+  }
+  window.addEventListener('keydown',horseKeyDown);
+  window.addEventListener('keyup',horseKeyUp);
+  if(!window.__horseTickHooked){
+    window.__horseTickHooked=true;
+    setInterval(function(){
+      try{if(window.TrailHorses)TrailHorses.tick(0.2,{running:!!(typeof G!=='undefined'&&G&&G.running)});}catch(err){}
+    },200);
+    try{TrailHorses.ensure();}catch(e){}
+  }
+})();
+/* ---- end TrailHorses controls ---- */
+
+
 applyLang();ensureWeek();try{window.__WT={get save(){return save;},buildWorld,mapById,showScreen,get M(){return M;},get world(){return world;}};}catch(e){}loadModels();loadWeaponModels();loadArms();loadViewModel();loadViewModel2();
 showScreen('menu');ygInit();
 requestAnimationFrame(loop);
 })();
 </script>
 
+<div id="horseRideHUD" aria-hidden="true"></div>
 <div id="gearHud" aria-hidden="true"></div>
 <div id="gearHotbar" aria-label="hotbar"></div>
 <div id="gearOverlay" aria-hidden="true">
