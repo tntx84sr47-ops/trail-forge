@@ -9,6 +9,7 @@ const coop = () => ({
 });
 
 export default defineConfig({
+  base: './', // relative paths: works from any sub-path (GitHub Pages)
   plugins: [coop()],
   server: { host: '0.0.0.0', port: 3847, strictPort: true },
   preview: { host: '0.0.0.0', port: 3847, strictPort: true },
