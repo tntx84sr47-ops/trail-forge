@@ -148,11 +148,31 @@ test('E dialog options + craft map goal', async () => {
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(OUT, 'E-craftmap-land.png'), type: 'png' });
 
-  // Tap a node via DOM
-  await page.evaluate(() => {
+  // Tap a node via DOM — Make/Pin must sit inside the 844×390 viewport
+  const nodeUi = await page.evaluate(() => {
     const node = document.querySelector('[data-cm]') as HTMLElement | null;
     node?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const make = document.querySelector('[data-cm-make]') as HTMLElement | null;
+    const goal = document.querySelector('[data-cm-goal]') as HTMLElement | null;
+    const vh = window.innerHeight;
+    const inView = (el: HTMLElement | null) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= vh + 1 && r.height > 0;
+    };
+    return {
+      hasMake: !!make,
+      hasGoal: !!goal,
+      makeInView: inView(make),
+      goalInView: inView(goal),
+      makeTop: make?.getBoundingClientRect().top ?? -1,
+      vh,
+    };
   });
+  expect(nodeUi.hasMake).toBe(true);
+  expect(nodeUi.hasGoal).toBe(true);
+  expect(nodeUi.makeInView).toBe(true);
+  expect(nodeUi.goalInView).toBe(true);
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(OUT, 'E-craftnode-land.png'), type: 'png' });
 

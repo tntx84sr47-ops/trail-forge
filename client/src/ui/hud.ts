@@ -1197,15 +1197,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" id="cmCenter">${t('craftmap.center')}</button>
         <button type="button" data-x="1">✕</button>
       </div>
-      <div class="cmap-view" id="cmView">
-        <svg id="cmSvg" width="100%" height="240" viewBox="0 0 600 320" style="touch-action:none">
-          <g id="cmWorld" transform="translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})">
-            ${edges.join('')}
-            ${nodeHtml}
-          </g>
-        </svg>
+      <div class="cmap-stage" id="cmStage">
+        <div class="cmap-view" id="cmView">
+          <svg id="cmSvg" width="100%" height="100%" viewBox="0 0 600 320" style="touch-action:none">
+            <g id="cmWorld" transform="translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})">
+              ${edges.join('')}
+              ${nodeHtml}
+            </g>
+          </svg>
+        </div>
+        <div id="cmCard" class="cmap-card" hidden></div>
       </div>
-      <div id="cmCard" class="cmap-card" hidden></div>
     </div>`;
 
     panelEl.querySelector('[data-x]')?.addEventListener('click', () =>
@@ -1310,6 +1312,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     function showCraftNodeCard(recipeId: string, locale: string) {
       const r = RECIPES.find((x) => x.id === recipeId);
       const card = panelEl.querySelector('#cmCard') as HTMLElement;
+      const sheet = panelEl.querySelector('.craftmap-sheet') as HTMLElement | null;
       if (!r || !card) return;
       const locked =
         !game.state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
@@ -1327,12 +1330,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           return `<li>${ITEMS[id]?.icon ?? id} ${id}: ${have}/${qty} · ${where}</li>`;
         })
         .join('');
+      sheet?.classList.add('has-card');
       card.hidden = false;
-      card.innerHTML = `<b>${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}</b>
-        <p>${t('craftmap.station')}: ${r.meta?.station ?? 'none'} · ${t('craftmap.time')}: ${r.meta?.time ?? 2}s</p>
-        <ul>${costs}</ul>
+      card.innerHTML = `<div class="cmap-card-top">
+          <b>${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}</b>
+          <span class="muted">${t('craftmap.station')}: ${r.meta?.station ?? 'none'} · ${r.meta?.time ?? 2}s</span>
+        </div>
+        <ul class="cmap-costs">${costs}</ul>
         ${locked ? `<p class="bad">🔒 ${t('craftmap.unlock')}: ${r.meta?.unlock}</p>` : ''}
-        <div class="row">
+        <div class="row cmap-actions">
           <button type="button" data-cm-make="${r.id}" ${locked ? 'disabled' : ''}>${t('craftmap.make')}</button>
           <button type="button" data-cm-goal="${r.id}">📌 ${t('craftmap.goal')}</button>
         </div>`;
@@ -1340,7 +1346,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         game.command({ type: 'craftQueue', recipeId: r.id, qty: 1 });
       });
       card.querySelector('[data-cm-goal]')?.addEventListener('click', () => {
-        game.command({ type: 'setCraftMapGoal', recipeId: r.meta?.goalId ? String(r.meta.goalId) : r.id.replace(/^craft_/, '') });
+        game.command({
+          type: 'setCraftMapGoal',
+          recipeId: r.meta?.goalId ? String(r.meta.goalId) : r.id.replace(/^craft_/, ''),
+        });
+      });
+      // Keep Make / Pin on-screen in 844×390
+      requestAnimationFrame(() => {
+        const actions = card.querySelector('.cmap-actions') as HTMLElement | null;
+        actions?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       });
     }
   }
