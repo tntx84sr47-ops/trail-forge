@@ -589,7 +589,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let panelSwipeY0 = 0;
   let panelSwiping = false;
   panelEl.addEventListener('pointerdown', (e) => {
-    if (panelEl.hidden) return;
+    if (panelEl.hidden || panelEl.dataset.cmap === '1') return;
     panelSwipeY0 = e.clientY;
     panelSwiping = true;
   });
@@ -1217,11 +1217,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       return true;
     });
 
-    const cols = 4;
+    const NODE_W = 140;
+    const NODE_H = 92;
+    const GAP_X = 28;
+    const GAP_Y = 26;
+    const vw = Math.max(320, window.innerWidth);
+    const cols = Math.max(2, Math.floor((vw - 24) / (NODE_W + GAP_X)));
     const layout = nodes.map((r, i) => ({
       r,
-      x: 40 + (i % cols) * 140,
-      y: 40 + Math.floor(i / cols) * 100,
+      x: 16 + (i % cols) * (NODE_W + GAP_X),
+      y: 12 + Math.floor(i / cols) * (NODE_H + GAP_Y),
     }));
 
     const edges: string[] = [];
@@ -1230,11 +1235,25 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const src = layout.find((n) => n.r.output === costId);
         if (src) {
           edges.push(
-            `<line x1="${src.x + 40}" y1="${src.y + 28}" x2="${a.x + 40}" y2="${a.y + 28}" stroke="rgba(196,161,90,.35)" stroke-width="2"/>`,
+            `<line x1="${src.x + NODE_W / 2}" y1="${src.y + NODE_H / 2}" x2="${a.x + NODE_W / 2}" y2="${a.y + NODE_H / 2}" stroke="rgba(196,161,90,.35)" stroke-width="2"/>`,
           );
         }
       }
     }
+
+    const labelOf = (id: string): string[] => {
+      const words = id.replace(/^craft_/, '').split('_');
+      const lines: string[] = [];
+      let cur = '';
+      for (const w of words) {
+        if ((cur + ' ' + w).trim().length > 11 && cur) {
+          lines.push(cur);
+          cur = w;
+        } else cur = (cur + ' ' + w).trim();
+      }
+      if (cur) lines.push(cur);
+      return lines.slice(0, 2);
+    };
 
     const nodeHtml = layout
       .map(({ r, x, y }) => {
@@ -1246,17 +1265,19 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const can = !locked && miss.length === 0;
         const cls = locked ? 'cm-locked' : can ? 'cm-ready' : 'cm-need';
         const icon = ITEMS[r.output]?.icon ?? (locked ? '🔒' : '✨');
+        const goal = game.state.craftGoalId && r.id.replace(/^craft_/, '') === game.state.craftGoalId ? '📌' : '';
+        const lines = labelOf(r.id);
         return `<g class="cm-node ${cls}" data-cm="${r.id}" transform="translate(${x},${y})">
-          <rect width="80" height="56" rx="10" />
-          <text x="40" y="24" text-anchor="middle" font-size="18">${icon}</text>
-          <text x="40" y="44" text-anchor="middle" font-size="10">${r.id.replace(/^craft_/, '').slice(0, 10)}</text>
+          <rect width="${NODE_W}" height="${NODE_H}" rx="14" />
+          <text class="cm-ico" x="${NODE_W / 2}" y="32" text-anchor="middle" font-size="26">${icon}${goal}</text>
+          ${lines.map((ln, i) => `<text class="cm-lbl" x="${NODE_W / 2}" y="${56 + i * 19}" text-anchor="middle" font-size="16">${ln}</text>`).join('')}
         </g>`;
       })
       .join('');
 
     panelEl.innerHTML = `<div class="craftmap-sheet">
-      <h3>${t('menu.craftmap')}</h3>
       <div class="row cmap-filters">
+        <h3>${t('menu.craftmap')}</h3>
         <select id="cmStation">
           <option value="all">${t('craftmap.all_stations')}</option>
           ${['none', 'campfire', 'workbench', 'furnace'].map((s) => `<option value="${s}" ${craftMapFilter.station === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -1267,11 +1288,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         </select>
         <input id="cmQ" placeholder="${t('craftmap.search')}" value="${craftMapFilter.q}"/>
         <button type="button" id="cmCenter">${t('craftmap.center')}</button>
-        <button type="button" data-x="1">✕</button>
+        <button type="button" class="cm-close" data-x="1" aria-label="close">✕</button>
       </div>
       <div class="cmap-stage" id="cmStage">
         <div class="cmap-view" id="cmView">
-          <svg id="cmSvg" width="100%" height="100%" viewBox="0 0 600 320" style="touch-action:none">
+          <svg id="cmSvg" width="100%" height="100%" style="touch-action:none">
             <g id="cmWorld" transform="translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})">
               ${edges.join('')}
               ${nodeHtml}
@@ -1285,98 +1306,100 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     panelEl.querySelector('[data-x]')?.addEventListener('click', () =>
       game.command({ type: 'openPanel', panel: null }),
     );
-    panelEl.querySelector('#cmStation')?.addEventListener('change', (e) => {
-      craftMapFilter.station = (e.target as HTMLSelectElement).value;
+    const refilter = (fn: () => void) => {
+      fn();
       craftMapKey = '';
       renderCraftMapPanel(true);
-    });
-    panelEl.querySelector('#cmCat')?.addEventListener('change', (e) => {
-      craftMapFilter.cat = (e.target as HTMLSelectElement).value;
-      craftMapKey = '';
-      renderCraftMapPanel(true);
-    });
-    panelEl.querySelector('#cmQ')?.addEventListener('input', (e) => {
-      craftMapFilter.q = (e.target as HTMLInputElement).value;
-      craftMapKey = '';
-      renderCraftMapPanel(true);
-    });
-    panelEl.querySelector('#cmCenter')?.addEventListener('click', () => {
-      craftMapPan = { x: 0, y: 0, scale: 1 };
-      craftMapKey = '';
-      renderCraftMapPanel(true);
-    });
+    };
+    panelEl.querySelector('#cmStation')?.addEventListener('change', (e) =>
+      refilter(() => (craftMapFilter.station = (e.target as HTMLSelectElement).value)),
+    );
+    panelEl.querySelector('#cmCat')?.addEventListener('change', (e) =>
+      refilter(() => (craftMapFilter.cat = (e.target as HTMLSelectElement).value)),
+    );
+    panelEl.querySelector('#cmQ')?.addEventListener('input', (e) =>
+      refilter(() => (craftMapFilter.q = (e.target as HTMLInputElement).value)),
+    );
+    panelEl.querySelector('#cmCenter')?.addEventListener('click', () =>
+      refilter(() => (craftMapPan = { x: 0, y: 0, scale: 1 })),
+    );
 
     const view = panelEl.querySelector('#cmView') as HTMLElement;
     const world = panelEl.querySelector('#cmWorld') as SVGGElement;
-    let dragging = false;
-    let last = { x: 0, y: 0 };
-    let pinch0 = 0;
-    view.addEventListener(
-      'pointerdown',
-      (e) => {
-        const t = e.target as Element;
-        const node = t.closest?.('[data-cm]') as HTMLElement | null;
-        if (node?.dataset.cm) {
-          showCraftNodeCard(node.dataset.cm, loc);
-          return;
-        }
-        dragging = true;
-        last = { x: e.clientX, y: e.clientY };
+    const applyPan = () =>
+      world.setAttribute('transform', `translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})`);
+    // Pointer-based drag + two-finger pinch (works for mouse, pen and real touches); a press that barely
+    // moves is a tap on a node.
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchDist = 0;
+    let tapNode: string | null = null;
+    let moved = 0;
+    view.addEventListener('pointerdown', (e) => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try {
         view.setPointerCapture(e.pointerId);
-      },
-      { passive: true },
-    );
+      } catch {
+        /* synthetic events */
+      }
+      if (pointers.size === 1) {
+        moved = 0;
+        tapNode = (e.target as Element).closest?.('[data-cm]')?.getAttribute('data-cm') ?? null;
+      } else {
+        tapNode = null;
+        const [a, b] = [...pointers.values()];
+        pinchDist = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+      }
+    });
     view.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      craftMapPan.x += e.clientX - last.x;
-      craftMapPan.y += e.clientY - last.y;
-      last = { x: e.clientX, y: e.clientY };
-      world.setAttribute(
-        'transform',
-        `translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})`,
-      );
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const cur = { x: e.clientX, y: e.clientY };
+      pointers.set(e.pointerId, cur);
+      if (pointers.size >= 2) {
+        const [a, b] = [...pointers.values()];
+        const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+        if (pinchDist > 0) {
+          const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+          const rect = view.getBoundingClientRect();
+          const next = Math.max(0.6, Math.min(3, craftMapPan.scale * (d / pinchDist)));
+          const k = next / craftMapPan.scale;
+          const mx = mid.x - rect.left;
+          const my = mid.y - rect.top;
+          craftMapPan.x = mx - (mx - craftMapPan.x) * k;
+          craftMapPan.y = my - (my - craftMapPan.y) * k;
+          craftMapPan.scale = next;
+          applyPan();
+        }
+        pinchDist = d;
+        return;
+      }
+      const dx = cur.x - prev.x;
+      const dy = cur.y - prev.y;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 10) tapNode = null;
+      if (moved > 10) {
+        craftMapPan.x += dx;
+        craftMapPan.y += dy;
+        applyPan();
+      }
     });
-    view.addEventListener('pointerup', () => {
-      dragging = false;
-    });
+    const endPointer = (e: PointerEvent) => {
+      const had = pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinchDist = 0;
+      if (had && e.type === 'pointerup' && pointers.size === 0 && tapNode) {
+        const id = tapNode;
+        tapNode = null;
+        showCraftNodeCard(id, loc);
+      }
+    };
+    view.addEventListener('pointerup', endPointer);
+    view.addEventListener('pointercancel', endPointer);
     view.addEventListener(
       'wheel',
       (e) => {
         e.preventDefault();
-        craftMapPan.scale = Math.max(0.5, Math.min(2.2, craftMapPan.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
-        world.setAttribute(
-          'transform',
-          `translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})`,
-        );
-      },
-      { passive: false },
-    );
-    view.addEventListener(
-      'touchstart',
-      (e) => {
-        if (e.touches.length === 2) {
-          const a = e.touches[0]!;
-          const b = e.touches[1]!;
-          pinch0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-        }
-      },
-      { passive: true },
-    );
-    view.addEventListener(
-      'touchmove',
-      (e) => {
-        if (e.touches.length === 2 && pinch0 > 0) {
-          e.preventDefault();
-          const a = e.touches[0]!;
-          const b = e.touches[1]!;
-          const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-          craftMapPan.scale = Math.max(0.5, Math.min(2.2, craftMapPan.scale * (d / pinch0)));
-          pinch0 = d;
-          world.setAttribute(
-            'transform',
-            `translate(${craftMapPan.x},${craftMapPan.y}) scale(${craftMapPan.scale})`,
-          );
-        }
+        craftMapPan.scale = Math.max(0.6, Math.min(3, craftMapPan.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
+        applyPan();
       },
       { passive: false },
     );
@@ -1411,6 +1434,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <div class="row cmap-actions">
           <button type="button" data-cm-make="${r.id}" ${locked ? 'disabled' : ''}>${t('craftmap.make')}</button>
           <button type="button" data-cm-goal="${r.id}">📌 ${t('craftmap.goal')}</button>
+          <button type="button" data-cm-close aria-label="close">✕</button>
         </div>`;
       card.querySelector('[data-cm-make]')?.addEventListener('click', () => {
         game.command({ type: 'craftQueue', recipeId: r.id, qty: 1 });
@@ -1421,17 +1445,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           recipeId: r.meta?.goalId ? String(r.meta.goalId) : r.id.replace(/^craft_/, ''),
         });
       });
-      // Keep Make / Pin on-screen in 844×390
-      requestAnimationFrame(() => {
-        const actions = card.querySelector('.cmap-actions') as HTMLElement | null;
-        actions?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      card.querySelector('[data-cm-close]')?.addEventListener('click', () => {
+        card.hidden = true;
+        sheet?.classList.remove('has-card');
       });
     }
   }
 
   function renderPanel() {
     const p = game.state.panel;
+    root.classList.toggle('cmap-open', p === 'craftmap');
     if (!p || p === 'menu' || p === 'pause') {
       panelEl.hidden = true;
       panelEl.dataset.dlg = '';

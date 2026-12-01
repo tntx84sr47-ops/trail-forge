@@ -151,7 +151,8 @@ test('E dialog options + craft map goal', async () => {
   // Tap a node via DOM — Make/Pin must sit inside the 844×390 viewport
   const nodeUi = await page.evaluate(() => {
     const node = document.querySelector('[data-cm]') as HTMLElement | null;
-    node?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    node?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 9 }));
+    node?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 9 }));
     const make = document.querySelector('[data-cm-make]') as HTMLElement | null;
     const goal = document.querySelector('[data-cm-goal]') as HTMLElement | null;
     const vh = window.innerHeight;

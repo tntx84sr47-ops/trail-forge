@@ -593,3 +593,33 @@ html, body, #app, #hud, #game-canvas {
 .topbar.slim .top-actions { pointer-events: auto; }
 .combat { pointer-events: none; }
 .combat .orb, .combat .party-menu { pointer-events: auto; }
+
+/* H7: craft map is a fullscreen screen; everything else in the HUD is hidden behind it */
+#hud.cmap-open > *:not(#panel):not(#rotateGate) { visibility: hidden !important; pointer-events: none !important; }
+.panel[data-cmap="1"] {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0; transform: none; width: 100vw; height: 100vh; height: 100dvh;
+  max-height: none; border-radius: 0; border: 0; padding: 0; z-index: 60; overflow: hidden;
+  background: #0b100c; align-items: stretch !important;
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+}
+.panel[data-cmap="1"] > * { margin-bottom: 0; max-height: none; }
+.panel[data-cmap="1"] .craftmap-sheet { height: 100%; max-height: none; gap: 0; }
+.panel[data-cmap="1"] .cmap-filters {
+  margin: 0; padding: 6px 10px; gap: 8px; flex-wrap: nowrap; align-items: center; background: rgba(8,12,10,.96);
+  border-bottom: 1px solid rgba(196,161,90,.3);
+}
+.panel[data-cmap="1"] .cmap-filters h3 { font-size: 16px; white-space: nowrap; margin: 0 4px 0 0; }
+.panel[data-cmap="1"] .cmap-filters select, .panel[data-cmap="1"] .cmap-filters input, .panel[data-cmap="1"] .cmap-filters button {
+  min-height: 40px; font-size: 14px; min-width: 0;
+}
+.panel[data-cmap="1"] .cmap-filters input { flex: 1 1 80px; width: 80px; }
+.panel[data-cmap="1"] .cm-close { min-width: 44px; margin-left: auto; font-size: 18px; }
+.panel[data-cmap="1"] .cmap-stage { border: 0; border-radius: 0; min-height: 0; flex: 1 1 auto; }
+.panel[data-cmap="1"] .cmap-view { min-height: 0; height: 100%; }
+.panel[data-cmap="1"] .cmap-card {
+  left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 60%; font-size: 14px; padding: 8px 12px;
+}
+.panel[data-cmap="1"] .cmap-costs { max-height: 4.4em; font-size: 13px; }
+.panel[data-cmap="1"] .cmap-actions { gap: 8px; }
+.panel[data-cmap="1"] .cmap-actions button { min-height: 44px; min-width: 96px; font-size: 15px; }
+.cm-node .cm-lbl { font-size: 16px; }
