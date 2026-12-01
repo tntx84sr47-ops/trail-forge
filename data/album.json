@@ -1,0 +1,27 @@
+{
+  "cards": [
+    { "id": "anolis_green", "tag": "native", "ru": "Зелёный анолис", "en": "Green anole" },
+    { "id": "anolis_brown", "tag": "invasive", "ru": "Коричневый анолис", "en": "Brown anole" },
+    { "id": "iguana", "tag": "invasive", "ru": "Игуана", "en": "Green iguana" },
+    { "id": "gecko", "tag": "native", "ru": "Геккон", "en": "Gecko" },
+    { "id": "skink", "tag": "native", "ru": "Сцинк", "en": "Skink" },
+    { "id": "gopher_tortoise", "tag": "protected", "ru": "Гоферовая черепаха", "en": "Gopher tortoise" },
+    { "id": "alligator", "tag": "native", "ru": "Аллигатор", "en": "American alligator" },
+    { "id": "raccoon", "tag": "native", "ru": "Енот", "en": "Raccoon" },
+    { "id": "opossum", "tag": "native", "ru": "Опоссум", "en": "Opossum" },
+    { "id": "armadillo", "tag": "native", "ru": "Броненосец", "en": "Armadillo" },
+    { "id": "deer", "tag": "native", "ru": "Олень", "en": "White-tailed deer" },
+    { "id": "otter", "tag": "native", "ru": "Выдра", "en": "River otter" },
+    { "id": "bobcat", "tag": "native", "ru": "Рысь", "en": "Bobcat" },
+    { "id": "ibis", "tag": "native", "ru": "Ибис", "en": "White ibis" },
+    { "id": "heron", "tag": "native", "ru": "Цапля", "en": "Great blue heron" },
+    { "id": "spoonbill", "tag": "protected", "ru": "Колпица", "en": "Roseate spoonbill" },
+    { "id": "crane", "tag": "native", "ru": "Журавль", "en": "Sandhill crane" },
+    { "id": "pelican", "tag": "native", "ru": "Пеликан", "en": "Brown pelican" },
+    { "id": "osprey", "tag": "protected", "ru": "Скопа", "en": "Osprey" },
+    { "id": "peacock", "tag": "invasive", "ru": "Павлин", "en": "Indian peafowl" },
+    { "id": "manatee", "tag": "protected", "ru": "Ламантин", "en": "West Indian manatee" },
+    { "id": "snook", "tag": "native", "ru": "Снук", "en": "Common snook" },
+    { "id": "tarpon", "tag": "native", "ru": "Тарпон", "en": "Atlantic tarpon" }
+  ]
+}

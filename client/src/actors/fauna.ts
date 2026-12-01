@@ -36,7 +36,35 @@ export function createAnimalMesh(kind: string): THREE.Group {
     return { body, head };
   };
 
-  if (kind === 'deer' || kind === 'elk') {
+  // Florida lizards / small critters — compact quads (not cubes)
+  if (
+    kind.startsWith('anolis') ||
+    kind === 'iguana' ||
+    kind === 'gecko' ||
+    kind === 'skink' ||
+    kind === 'gopher_tortoise' ||
+    kind === 'armadillo' ||
+    kind === 'raccoon' ||
+    kind === 'opossum' ||
+    kind === 'otter' ||
+    kind === 'bobcat'
+  ) {
+    const colors: Record<string, number> = {
+      anolis_green: 0x4aaa48,
+      anolis_brown: 0x8a6a40,
+      iguana: 0x3a8a4a,
+      gecko: 0xc8b070,
+      skink: 0x5a7a9a,
+      gopher_tortoise: 0x6a5a40,
+      armadillo: 0x9a8a70,
+      raccoon: 0x6a6a68,
+      opossum: 0xb0a898,
+      otter: 0x5a4030,
+      bobcat: 0xc4a060,
+    };
+    const scale = kind.includes('anolis') || kind === 'gecko' || kind === 'skink' ? 0.35 : kind === 'iguana' ? 0.7 : 0.85;
+    quad(colors[kind] ?? 0x6a7a50, scale, kind === 'gopher_tortoise' ? 4 : 4);
+  } else if (kind === 'deer' || kind === 'elk') {
     const s = kind === 'elk' ? 1.25 : 1;
     const { head } = quad(0x9a6b3f, s);
     const ant = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.55 * s, 9), M(0xd8c4a0)));
@@ -62,7 +90,7 @@ export function createAnimalMesh(kind: string): THREE.Group {
     const ear = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.22, 5, 10), M(0xd8c8b0)));
     ear.position.copy(head.position).add(new THREE.Vector3(0, 0.2, 0.05));
     g.add(ear, ear.clone().translateZ(-0.1));
-  } else if (kind === 'bird' || kind === 'ibis' || kind === 'heron' || kind === 'pelican' || kind === 'flamingo' || kind === 'peacock') {
+  } else if (kind === 'bird' || kind === 'ibis' || kind === 'heron' || kind === 'pelican' || kind === 'flamingo' || kind === 'peacock' || kind === 'spoonbill' || kind === 'crane' || kind === 'osprey') {
     const colors: Record<string, number> = {
       bird: 0x334455,
       ibis: 0xffffff,
@@ -87,7 +115,7 @@ export function createAnimalMesh(kind: string): THREE.Group {
     g.userData.fly = true;
     g.userData.wingL = wingL;
     g.userData.wingR = wingR;
-  } else if (kind === 'fish' || kind === 'manatee') {
+  } else if (kind === 'fish' || kind === 'manatee' || kind === 'snook' || kind === 'tarpon') {
     const body = addShadow(
       new THREE.Mesh(
         new THREE.SphereGeometry(kind === 'manatee' ? 0.45 : 0.18, 17, 14),

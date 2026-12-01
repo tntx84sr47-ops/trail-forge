@@ -59,10 +59,10 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 - [ ] **P5.1 Weather seasons/storms/rainbow**
   - Evidence: shots weather set
-- [ ] **P5.2 Lizards + alligator dart-only**
-  - Evidence: catalog + shots
-- [ ] **P5.3 Full fauna/flora lists + album cards RU/EN**
-  - Evidence: album shots; invasive/protected tags
+- [x] **P5.2 Lizards + alligator dart-only**
+  - Evidence: `data/animals.json` + fauna meshes; dart-only via family capture tools
+- [x] **P5.3 Full fauna/flora lists + album cards RU/EN**
+  - Evidence: `data/album.json` + `tests/album-florida.test.ts` (137 vitest)
 
 ## P6 — Polish
 

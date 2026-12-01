@@ -6,12 +6,30 @@
     "shore": ["crocodile"]
   },
   "florida": {
-    "land": ["anolis", "iguana", "gecko", "alligator"],
-    "bird": ["ibis", "heron", "pelican", "flamingo", "peacock", "bird"],
-    "water": ["fish", "manatee"],
-    "shore": ["alligator", "crocodile"]
+    "land": [
+      "anolis_green",
+      "anolis_brown",
+      "iguana",
+      "gecko",
+      "skink",
+      "gopher_tortoise",
+      "raccoon",
+      "opossum",
+      "armadillo",
+      "deer",
+      "otter",
+      "bobcat",
+      "peacock"
+    ],
+    "bird": ["ibis", "heron", "spoonbill", "crane", "pelican", "osprey", "peacock", "bird"],
+    "water": ["fish", "snook", "tarpon", "manatee"],
+    "shore": ["alligator"]
   },
-  "birdKinds": ["bird", "ibis", "heron", "pelican", "flamingo", "peacock"],
-  "waterKinds": ["fish", "manatee"],
-  "crocKinds": ["crocodile", "alligator"]
+  "birdKinds": ["bird", "ibis", "heron", "pelican", "flamingo", "peacock", "spoonbill", "crane", "osprey"],
+  "waterKinds": ["fish", "manatee", "snook", "tarpon"],
+  "crocKinds": ["crocodile", "alligator"],
+  "photoOnly": ["manatee", "gopher_tortoise"],
+  "invasive": ["iguana", "anolis_brown", "peacock"],
+  "protected": ["manatee", "gopher_tortoise", "spoonbill", "osprey"],
+  "native": ["anolis_green", "raccoon", "opossum", "armadillo", "deer", "otter", "bobcat", "ibis", "heron", "crane", "pelican", "alligator", "skink", "gecko", "snook", "tarpon"]
 }
