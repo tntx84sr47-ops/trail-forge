@@ -205,6 +205,17 @@ function refreshTfApi() {
         treeBatches: trees.children.filter((c) => (c as THREE.InstancedMesh).isInstancedMesh).length,
       };
     },
+    stats() {
+      const info = renderer.info;
+      return {
+        fps: lastFps,
+        drawCalls: info.render.calls,
+        triangles: info.render.triangles,
+        geometries: info.memory.geometries,
+        textures: info.memory.textures,
+        quality: game.state.quality,
+      };
+    },
     fastForward(days = 1) {
       game.fastForward(days);
     },
@@ -514,12 +525,12 @@ let yaw = game.state.player.yaw;
 let pitch = game.state.player.pitch;
 let frames = 0;
 let fpsWall = performance.now();
+let lastFps = 0;
 let last = performance.now();
 let toolPulse = '';
-/** P12 auto-quality: average FPS over first ~10s of play, then step high→med→low. */
+/** A5: rolling ~10s FPS window → step quality down when low, up when high. */
 let autoQStarted = performance.now();
 let autoQFrames = 0;
-let autoQDone = false;
 let lastAudioMuted = game.state.audio.muted;
 let lastAudioMaster = game.state.audio.master;
 let lastFrameAt = 0;
@@ -551,14 +562,22 @@ function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
 
-  if (!autoQDone && game.state.panel !== 'menu') {
+  if (game.state.panel !== 'menu') {
     autoQFrames++;
     if (now - autoQStarted >= 10_000) {
       const fps = autoQFrames / ((now - autoQStarted) / 1000);
-      autoQDone = true;
-      if (fps < 28 && game.state.quality === 'high') game.command({ type: 'setQuality', q: 'medium' });
-      else if (fps < 22 && game.state.quality !== 'low') game.command({ type: 'setQuality', q: 'low' });
-      applyQuality();
+      const q = game.state.quality;
+      let next: typeof q | null = null;
+      if (fps < 28 && q === 'high') next = 'medium';
+      else if (fps < 22 && q === 'medium') next = 'low';
+      else if (fps > 52 && q === 'low') next = 'medium';
+      else if (fps > 54 && q === 'medium') next = 'high';
+      if (next && next !== q) {
+        game.command({ type: 'setQuality', q: next });
+        applyQuality();
+      }
+      autoQStarted = now;
+      autoQFrames = 0;
     }
   }
   if (game.state.audio.muted !== lastAudioMuted || game.state.audio.master !== lastAudioMaster) {
@@ -778,6 +797,7 @@ function frame(now: number) {
   frames++;
   if (now - fpsWall >= 500) {
     const fps = Math.round((frames * 1000) / (now - fpsWall));
+    lastFps = fps;
     hud.setFps(fps);
     const info = renderer.info;
     hud.setPerf({

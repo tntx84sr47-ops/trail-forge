@@ -71,6 +71,11 @@ export {
   playAsJacqueline,
   parkJacquelineOffline,
   reactCaptureJoy,
+  jacquelineOfflineSleep,
+  jacquelinePresenceKind,
+  jacquelineBodyProtected,
+  applyJacquelineBodyDamage,
+  assaultOfflineJacquelineBody,
 } from './jacqueline.ts';
 export type { JacquelineState, JacController, JacMode } from './jacqueline.ts';
 export {

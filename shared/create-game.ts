@@ -41,6 +41,8 @@ import {
   playAsJacqueline,
   parkJacquelineOffline,
   reactCaptureJoy,
+  applyJacquelineBodyDamage,
+  assaultOfflineJacquelineBody,
 } from './jacqueline.ts';
 import {
   openDialog,
@@ -856,6 +858,29 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.jac_firstlogin' });
           } else {
             pending.push({ type: 'toast', key: 'toast.jac_already' });
+          }
+          break;
+        }
+        case 'damage': {
+          if (cmd.target !== 'jacqueline') break;
+          const jac = state.companions.jacqueline;
+          const before = jac.hp;
+          applyJacquelineBodyDamage(jac, cmd.amount);
+          if (before !== jac.hp) pending.push({ type: 'fx', name: 'gather', x: jac.x, y: jac.y + 1, z: jac.z });
+          break;
+        }
+        case 'attack': {
+          if (cmd.target !== 'jacqueline') break;
+          const jac = state.companions.jacqueline;
+          const woodBefore = state.inventory.find((i) => i.id === 'wood')?.qty ?? 0;
+          const wardBefore = state.ward.on;
+          const hpBefore = jac.hp;
+          assaultOfflineJacquelineBody(state, playerMeleeDamage());
+          if (hpBefore !== jac.hp || woodBefore !== (state.inventory.find((i) => i.id === 'wood')?.qty ?? 0)) {
+            pending.push({ type: 'fx', name: 'gather', x: jac.x, y: jac.y + 1, z: jac.z });
+          }
+          if (wardBefore && !state.ward.on) {
+            pending.push({ type: 'toast', key: 'toast.native_raid' });
           }
           break;
         }

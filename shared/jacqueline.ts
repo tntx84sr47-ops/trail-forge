@@ -1,7 +1,7 @@
-/** Jacqueline companion (AI → player claim) — J1–J3. */
-import { addItem } from './inventory.ts';
+/** Jacqueline companion (AI → player claim) — J1–J3 / A2 presence. */
+import { addItem, takeItem } from './inventory.ts';
 import { forwardOf, rightOf } from './math.ts';
-import type { GameState } from './types.ts';
+import type { CharId, GameState } from './types.ts';
 
 export type JacController = 'ai' | 'player';
 export type JacMode = 'follow' | 'wait';
@@ -21,11 +21,65 @@ export interface JacquelineState {
   online: boolean;
   /** Offline sleep: invulnerable (P4.6 / A2). */
   invulnerable: boolean;
+  /** Parked body HP (synced with vitals when switching bodies). */
+  hp: number;
+  maxHp: number;
   emotion: string | null;
   emotionUntil: number;
   lantern: boolean;
   /** Soft progress bag for future server sync. */
   progress: { helpedGather: number; joyCaptures: number };
+}
+
+export function jacquelineOfflineSleep(j: JacquelineState): boolean {
+  return j.controller === 'player' && !j.online;
+}
+
+/** HUD presence marker: badge (AI), green ▲ (online body), gray ▲ (offline sleep), hidden while you play her. */
+export function jacquelinePresenceKind(
+  j: JacquelineState,
+  activePlayerId: CharId,
+): 'badge' | 'online' | 'offline' | 'hidden' {
+  if (j.controller === 'ai') return 'badge';
+  if (j.online && activePlayerId !== 'jacqueline') return 'online';
+  if (!j.online && j.controller === 'player') return 'offline';
+  return 'hidden';
+}
+
+export function jacquelineBodyProtected(j: JacquelineState): boolean {
+  return jacquelineOfflineSleep(j) && j.invulnerable;
+}
+
+export function applyJacquelineBodyDamage(j: JacquelineState, amount: number): boolean {
+  if (!jacquelineOfflineSleep(j) || j.invulnerable) return false;
+  j.hp = Math.max(0, j.hp - amount);
+  return true;
+}
+
+/** Simulated hostile attack on sleeping body: damage, loot theft, base capture — blocked when invulnerable. */
+export function assaultOfflineJacquelineBody(
+  state: GameState,
+  amount: number,
+): { damaged: boolean; lootStolen: boolean; baseCaptured: boolean } {
+  const j = state.companions.jacqueline;
+  if (jacquelineBodyProtected(j)) {
+    return { damaged: false, lootStolen: false, baseCaptured: false };
+  }
+  if (!jacquelineOfflineSleep(j)) {
+    return { damaged: false, lootStolen: false, baseCaptured: false };
+  }
+  j.hp = Math.max(0, j.hp - amount);
+  let lootStolen = false;
+  if (takeItem(state.inventory, 'wood', 1)) lootStolen = true;
+  let baseCaptured = false;
+  if (
+    state.ward.on &&
+    Math.hypot(j.x - state.camp.x, j.z - state.camp.z) <= state.ward.radius + 6
+  ) {
+    state.ward.on = false;
+    baseCaptured = true;
+  }
+  return { damaged: true, lootStolen, baseCaptured };
 }
 
 export function defaultJacqueline(camp: { x: number; y: number; z: number }): JacquelineState {
@@ -42,6 +96,8 @@ export function defaultJacqueline(camp: { x: number; y: number; z: number }): Ja
     mountedBehind: false,
     online: false,
     invulnerable: false,
+    hp: 100,
+    maxHp: 100,
     emotion: null,
     emotionUntil: 0,
     lantern: false,
@@ -204,6 +260,8 @@ export function claimJacqueline(state: GameState, heightAt: (x: number, z: numbe
   j.firstLoginAt = Date.now();
   j.online = true;
   j.invulnerable = false;
+  j.hp = state.vitals.hp;
+  j.maxHp = state.vitals.maxHp;
   j.mode = 'follow';
   j.helping = false;
   j.mountedBehind = false;
@@ -242,6 +300,7 @@ export function playAsJacqueline(state: GameState, heightAt: (x: number, z: numb
     // Hero stays as companion-less; Jacqueline wakes
     j.online = true;
     j.invulnerable = false;
+    state.vitals.hp = j.hp;
     state.player.id = 'jacqueline';
     state.player.position.x = j.x;
     state.player.position.z = j.z;
@@ -262,6 +321,8 @@ export function parkJacquelineOffline(state: GameState): void {
     j.y = state.player.position.y - 1;
     j.yaw = state.player.yaw;
   }
+  j.hp = state.vitals.hp;
+  j.maxHp = state.vitals.maxHp;
   j.online = false;
   j.invulnerable = true;
   j.anim = 'sleep';

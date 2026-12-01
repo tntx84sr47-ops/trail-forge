@@ -89,7 +89,9 @@ export type GameCommand =
   | { type: 'villageTrade'; villageId: string; side: 'buy' | 'sell'; key: string; amount: number }
   | { type: 'villageDeliver'; villageId: string; key: string; amount: number }
   | { type: 'villageGift'; villageId: string; key: string; amount: number }
-  | { type: 'villageHelpRaid'; raidId: string; side: 'defend' | 'attack' | 'peace' };
+  | { type: 'villageHelpRaid'; raidId: string; side: 'defend' | 'attack' | 'peace' }
+  | { type: 'damage'; target: 'jacqueline'; amount: number }
+  | { type: 'attack'; target: 'jacqueline' };
 
 export type PanelId =
   | 'inventory'

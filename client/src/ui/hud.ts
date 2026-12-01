@@ -19,6 +19,7 @@ import {
   sellableAmount,
   applyTrade,
   VILLAGE_SPECS,
+  jacquelinePresenceKind,
   type Game,
 } from '@shared/index.ts';
 import changelog from '../../../data/changelog.json';
@@ -458,12 +459,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const pos = worldToHud(jac.x, jac.y + 2.15, jac.z, g);
       const left = pos.onScreen ? pos.left : window.innerWidth * 0.48;
       const top = pos.onScreen ? pos.top - 22 : window.innerHeight * 0.3;
-      if (jac.controller === 'ai') {
-        // AI companion: companion badge, never green ▲
+      const kind = jacquelinePresenceKind(jac, g.state.player.id);
+      if (kind === 'badge') {
         marks.push(`<div class="presence-badge" data-who="jacqueline" style="left:${left}px;top:${top}px">🤝</div>`);
-      } else if (jac.online && g.state.player.id !== 'jacqueline') {
+      } else if (kind === 'online') {
         marks.push(`<div class="presence-tri jac online" data-who="jacqueline" style="left:${left}px;top:${top}px"></div>`);
-      } else if (!jac.online) {
+      } else if (kind === 'offline') {
         marks.push(`<div class="presence-tri jac offline" data-who="jacqueline" style="left:${left}px;top:${top}px"></div>`);
       }
     }
