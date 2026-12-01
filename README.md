@@ -74,13 +74,13 @@ Dania Beach yard gets palms, fence, mailbox, street lamps, picnic table, lawn an
 
 The home menu groups Hunt, family shortcuts (Adam / Pets), and a compact nav grid. HUD mission text wraps on small screens; touch targets stay large. Language strings cover the new family buttons.
 
-## Pets training
+## Pets training (on the map)
 
-Family pet-training mini-games with separate lanes:
+Pet training runs **in the Dania Beach yard from the hunting tower**, not as menu toys.
 
-- **Couple** — whistle timing, agility gates, calm-evening choices
-- **Jacqueline (~9)** — feed, brush, fetch, memory tricks
-- **Teens (15–16)** — rhythm commands, care balance meters, park challenge
-- **Little kids** — pet the puppy, chase; link into Adam mode
+- **Couple** — Come / Sit / Fetch / Free from the tower; better score when the dog faces you and is in view; partner-turn handoff
+- **Jacqueline (~9)** — call Luna, feed at the picnic table, pet
+- **Teens** — command combos on the dog in the yard
+- **Little kids** — big Come / Pet buttons with the puppy in the yard
 
-Progress (XP per lane) is stored with the rest of local save data.
+XP per age lane stays in local save.
