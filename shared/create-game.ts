@@ -699,11 +699,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             if (talkN && !talkN.hostile && !state.dialog) {
               const d = Math.hypot(talkN.x - p.x, talkN.z - p.z);
               if (d <= 2.5) {
-                const dx = talkN.x - p.x;
-                const dz = talkN.z - p.z;
-                const ang = Math.atan2(dx, dz);
-                let diff = Math.abs(((ang - state.player.yaw + Math.PI) % (Math.PI * 2)) - Math.PI);
-                if (diff < 1.15) {
+                {
                   // inline dialogOpen (avoid recursive api.command)
                   state.focusNativeId = talkN.id;
                   state.nearNativeId = talkN.id;

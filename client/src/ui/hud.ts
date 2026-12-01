@@ -153,7 +153,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" class="orb jump" data-btn="jump" data-i18n="btn.jump"></button>
       <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim" hidden></button>
       <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
-      <button type="button" class="orb attack" data-btn="action" data-i18n="btn.action">
+      <button type="button" class="orb attack" data-btn="action" data-i18n-aria="btn.action" aria-label="Action">
         <span class="orb-ico" id="actionIco">✊</span>
         <span class="orb-cap" id="actionCap" hidden></span>
         <svg class="orb-ring" viewBox="0 0 84 84" aria-hidden="true"><circle id="actionRing" cx="42" cy="42" r="36" /></svg>
@@ -298,24 +298,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let craftMapPan = { x: 0, y: 0, scale: 1 };
   let craftMapFilter = { station: 'all', cat: 'all', q: '' };
 
-  function facingNpc(g: Game, nx: number, nz: number): boolean {
-    const p = g.state.player;
-    const dx = nx - p.position.x;
-    const dz = nz - p.position.z;
-    const ang = Math.atan2(dx, dz);
-    const diff = Math.abs(((ang - p.yaw + Math.PI) % (Math.PI * 2)) - Math.PI);
-    return diff < 1.15;
-  }
-
   function talkableNative(g: Game) {
     if (g.state.dialog) return null;
     const id = g.state.focusNativeId ?? g.state.nearNativeId;
     if (!id) return null;
     const n = g.state.npcs.find((x) => x.id === id);
-    if (!n || n.hostile) return null;
+    if (!n || n.hostile || n.role === 'child' || n.profession === 'child') return null;
     const d = Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z);
     if (d > 2.5) return null;
-    if (!facingNpc(g, n.x, n.z)) return null;
     return n;
   }
 
@@ -486,6 +476,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     root.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);
+    });
+    root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key) el.setAttribute('aria-label', t(key));
     });
     langBtn.textContent = getLocale().toUpperCase();
   }
