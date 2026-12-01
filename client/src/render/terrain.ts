@@ -110,21 +110,47 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   return mesh;
 }
 
-export function createWater(game: Game): THREE.Mesh {
+export function createWater(game: Game): THREE.Group {
   const lake = game.state.lake;
-  const geo = new THREE.CircleGeometry(92, 64);
+  const group = new THREE.Group();
+  group.name = 'lake';
+  const y = game.heightAt(lake.x + 60, lake.z) - 0.75;
+  const geo = new THREE.CircleGeometry(92, 72);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshStandardMaterial({
     color: game.state.mapId === 'florida' ? 0x2a8aaa : 0x2a6a78,
-    roughness: 0.12,
-    metalness: 0.15,
+    roughness: 0.08,
+    metalness: 0.35,
     transparent: true,
-    opacity: 0.84,
+    opacity: 0.78,
+    envMapIntensity: 1.2,
   });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(lake.x, game.heightAt(lake.x + 60, lake.z) - 0.8, lake.z);
-  mesh.name = 'lake';
-  return mesh;
+  mesh.position.set(lake.x, y, lake.z);
+  // Shore foam ring
+  const foamGeo = new THREE.RingGeometry(88, 93.5, 72);
+  foamGeo.rotateX(-Math.PI / 2);
+  const foam = new THREE.Mesh(
+    foamGeo,
+    new THREE.MeshBasicMaterial({
+      color: 0xd8eef2,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  foam.position.set(lake.x, y + 0.04, lake.z);
+  foam.renderOrder = 1;
+  // Depth tint disc under water
+  const deep = new THREE.Mesh(
+    new THREE.CircleGeometry(70, 48),
+    new THREE.MeshBasicMaterial({ color: 0x0a3040, transparent: true, opacity: 0.35, depthWrite: false }),
+  );
+  deep.rotation.x = -Math.PI / 2;
+  deep.position.set(lake.x, y - 0.15, lake.z);
+  group.add(deep, mesh, foam);
+  return group;
 }
 
 export function createGrass(game: Game, count: number): THREE.InstancedMesh {

@@ -344,7 +344,7 @@ export class FaunaView {
       const dist = Math.hypot(a.x - fx, a.z - fz);
       const fly = !!m.userData.fly;
       // Birds stay visible farther — flocks are the sky life
-      m.visible = dist < (fly ? 130 : 88);
+      m.visible = dist < (fly ? 70 : 42);
       if (!m.visible) continue;
       const swim = !!m.userData.swim;
       const y = fly ? a.y + Math.sin(this.t * 2.4 + a.x) * 0.55 : swim ? a.y + 0.4 : a.y;
@@ -366,7 +366,7 @@ export class FaunaView {
       }
       m.position.set(h.x, h.y, h.z);
       m.rotation.y = h.yaw;
-      m.visible = !h.mounted && Math.hypot(h.x - fx, h.z - fz) < 100;
+      m.visible = !h.mounted && Math.hypot(h.x - fx, h.z - fz) < 48;
     }
     const alive = new Set(npcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {
@@ -389,7 +389,7 @@ export class FaunaView {
       }
       m.position.set(n.x, n.y, n.z);
       m.rotation.y = n.yaw;
-      m.visible = Math.hypot(n.x - fx, n.z - fz) < 130;
+      m.visible = Math.hypot(n.x - fx, n.z - fz) < 55;
 
       // Hostile / hired read on cloth color
       if (m.userData.torsoMat) {

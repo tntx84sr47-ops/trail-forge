@@ -1,0 +1,244 @@
+import type { ItemId } from './data.ts';
+import type { BuildId, BuildMat } from './data.ts';
+
+export type MapId = 'moontrail' | 'florida';
+export type CameraMode = 'third' | 'first';
+export type CharId = 'hero' | 'jacqueline';
+
+export type GameCommand =
+  | { type: 'move'; x: number; z: number; sprint?: boolean }
+  | { type: 'look'; yaw: number; pitch: number }
+  | { type: 'jump' }
+  | { type: 'crouch'; on: boolean }
+  | { type: 'action' }
+  | { type: 'setCharacter'; id: CharId }
+  | { type: 'setCameraMode'; mode: CameraMode }
+  | { type: 'hotbar'; slot: number }
+  | { type: 'aim'; on: boolean }
+  | { type: 'fire' }
+  | { type: 'craft'; recipeId: string }
+  | { type: 'buildSelect'; id: BuildId | null }
+  | { type: 'buildRotate' }
+  | { type: 'buildPlace' }
+  | { type: 'buildCancel' }
+  | { type: 'setMat'; mat: BuildMat }
+  | { type: 'mount' }
+  | { type: 'dismount' }
+  | { type: 'openPanel'; panel: PanelId | null }
+  | { type: 'setQuality'; q: Quality }
+  | { type: 'setFamily'; on: boolean }
+  | { type: 'newGame'; mapId: MapId; character: CharId }
+  | { type: 'exportSave' }
+  | { type: 'importSave'; code: string }
+  | { type: 'toggleWard' }
+  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' }
+  | { type: 'toggleCarryAdam' }
+  | { type: 'plantFarm' };
+
+export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
+export type Quality = 'low' | 'medium' | 'high';
+
+export type GameEvent =
+  | { type: 'land'; soft: boolean }
+  | { type: 'splash' }
+  | { type: 'interact'; targetId: string }
+  | { type: 'toast'; key: string; args?: Record<string, string | number> }
+  | { type: 'capture'; animalId: string; zone: string; distance: number; score: number }
+  | { type: 'chop'; x: number; z: number }
+  | { type: 'build'; id: string }
+  | { type: 'fx'; name: string; x: number; y: number; z: number }
+  | { type: 'sound'; name: string };
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface InvStack {
+  id: ItemId;
+  qty: number;
+}
+
+export interface AnimalState {
+  id: string;
+  kind: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  anim: string;
+  fear: number;
+}
+
+export interface HorseState {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  mounted: boolean;
+  tamed: boolean;
+}
+
+export type NpcJob = 'wander' | 'gather' | 'build' | 'social' | 'rest' | 'hunt' | 'care' | 'home';
+
+export interface NpcState {
+  id: string;
+  role: 'trader' | 'rancher' | 'child' | 'hunter' | 'elder' | 'migrant';
+  mood: 'trade' | 'raid' | 'hire' | 'care' | 'idle';
+  gender: 'f' | 'm';
+  palette: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  homeX: number;
+  homeZ: number;
+  villageId: string;
+  job: NpcJob;
+  jobT: number;
+  tx: number;
+  tz: number;
+  anim: 'idle' | 'walk' | 'work' | 'build' | 'fight';
+  age: number;
+  cool: number;
+  hp: number;
+  maxHp: number;
+  hostile: boolean;
+  hiredT: number;
+}
+
+export interface PlacedBuild {
+  uid: string;
+  id: BuildId;
+  mat: BuildMat;
+  x: number;
+  y: number;
+  z: number;
+  rot: number;
+  open?: boolean;
+  native?: boolean;
+}
+
+export type ResourceKind = 'tree' | 'stone' | 'fiber' | 'scrap';
+
+export interface ResourceNode {
+  id: string;
+  kind: ResourceKind;
+  x: number;
+  y: number;
+  z: number;
+  hp: number;
+  maxHp: number;
+  respawn: number;
+}
+
+export interface FarmPlot {
+  id: string;
+  x: number;
+  z: number;
+  growT: number;
+  ready: boolean;
+}
+
+export interface GameState {
+  seed: number;
+  mapId: MapId;
+  timeOfDay: number;
+  weather: 'clear' | 'rain' | 'storm';
+  wind: number;
+  quality: Quality;
+  familyMode: boolean;
+  localeReady: true;
+  player: {
+    id: CharId;
+    position: Vec3;
+    velocity: Vec3;
+    yaw: number;
+    pitch: number;
+    grounded: boolean;
+    crouching: boolean;
+    sprinting: boolean;
+    inWater: boolean;
+    anim: string;
+    aiming: boolean;
+    mounted: boolean;
+    slots: { shirt: string; pants: string; hair: string; accent: string };
+  };
+  cameraMode: CameraMode;
+  camp: Vec3;
+  lake: Vec3;
+  hotbar: (ItemId | null)[];
+  hotbarIndex: number;
+  inventory: InvStack[];
+  animals: AnimalState[];
+  horses: HorseState[];
+  npcs: NpcState[];
+  builds: PlacedBuild[];
+  farms: FarmPlot[];
+  build: {
+    selected: BuildId | null;
+    rot: number;
+    mat: BuildMat;
+    ghostX: number;
+    ghostY: number;
+    ghostZ: number;
+    canPlace: boolean;
+  };
+  ward: { on: boolean; upkeepDays: number; radius: number };
+  panel: PanelId | null;
+  journal: string[];
+  album: string[];
+  saveCode: string;
+  captureScore: number;
+  nearNativeId: string | null;
+  nearResourceId: string | null;
+  resources: ResourceNode[];
+  vitals: {
+    hp: number;
+    maxHp: number;
+    stamina: number;
+    maxStamina: number;
+    hunger: number;
+    warmth: number;
+    fatigue: number;
+    xp: number;
+    xpToNext: number;
+    level: number;
+  };
+  companion: {
+    id: 'adam';
+    x: number;
+    y: number;
+    z: number;
+    yaw: number;
+    carried: boolean;
+    anim: string;
+    helping: boolean;
+  };
+}
+
+export interface Game {
+  readonly state: GameState;
+  readonly events: GameEvent[];
+  heightAt(x: number, z: number): number;
+  canPlace(id: BuildId, x: number, y: number, z: number, rot: number): { ok: boolean; reason?: string };
+  command(cmd: GameCommand): void;
+  tick(dt: number): void;
+  drainEvents(): GameEvent[];
+}
+
+export interface CreateGameOpts {
+  seed?: number;
+  mapId?: MapId;
+  save?: unknown;
+}
+
+export interface SaveBlob {
+  v: number;
+  seed: number;
+  mapId: MapId;
+  score: number;
+  state?: Partial<GameState>;
+}

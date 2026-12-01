@@ -26,8 +26,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P2 — Controls & weapons (Playwright)
 
-- [ ] **P2.1 `window.__tf` test API**
-  - Evidence: `{ state, command, sceneInfo }` documented; used by specs
+- [x] **P2.1 `window.__tf` test API**
+  - Evidence: `client/src/main.ts` exposes `{ state, command, sceneInfo }`; `docs/perf.json` from sceneInfo
 - [ ] **P2.2 Phone controls Playwright suite**
   - Evidence: `tests/phone-controls.spec.ts` green in CI
 - [ ] **P2.3 Inventory drag/stack/hotbar**
@@ -70,8 +70,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
   - Evidence: shots menu + settings
 - [ ] **P6.2 844×390 primary; 390×844 rotate hint; no overlaps**
   - Evidence: shots both orientations
-- [ ] **P6.3 PWA manifest + icons (SW left for Claude)**
-  - Evidence: `manifest.webmanifest` + icons in repo
+- [x] **P6.3 PWA manifest + icons (SW left for Claude)**
+  - Evidence: `client/public/manifest.webmanifest`, `icon-192.png`, `icon-512.png`
 
 ## Final report (after all closed)
 

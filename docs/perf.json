@@ -1,16 +1,16 @@
 {
-  "drawCalls": 1349,
-  "triangles": 1074620,
-  "geometries": 1578,
+  "drawCalls": 693,
+  "triangles": 684090,
+  "geometries": 776,
   "textures": 13,
   "mapId": "moontrail",
-  "treeBatches": 34,
+  "treeBatches": 7,
   "counts": {
     "animals": 74,
     "birds": 26,
     "natives": 32,
     "horses": 5,
-    "trees": 423,
+    "trees": 240,
     "resources": 483,
     "byKind": {
       "tree": 67,
@@ -19,6 +19,6 @@
       "scrap": 70
     }
   },
-  "transferSizeHintMB": null,
-  "assetsFolderMB": 14
+  "assetsFolderMB": 14,
+  "note": "soft-GL headless; drawCalls target ≤150"
 }

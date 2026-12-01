@@ -1,0 +1,77 @@
+import itemsJson from '../data/items.json';
+import recipesJson from '../data/recipes.json';
+import buildablesJson from '../data/buildables.json';
+import animalsJson from '../data/animals.json';
+import plantsJson from '../data/plants.json';
+
+export type ItemId = keyof typeof itemsJson.items & string;
+
+export interface ItemDef {
+  id: ItemId;
+  icon: string;
+  stack: number;
+  tool?: boolean;
+  anim?: string;
+}
+
+export const ITEMS = itemsJson.items as Record<ItemId, ItemDef>;
+export const HOTBAR_TOOLS = itemsJson.hotbarTools as ItemId[];
+
+export interface Recipe {
+  id: string;
+  output: ItemId;
+  qty: number;
+  cost: Partial<Record<ItemId, number>>;
+  meta?: { farm?: boolean };
+}
+
+export const RECIPES = recipesJson as Recipe[];
+
+export type BuildId =
+  | 'foundation'
+  | 'wall'
+  | 'door'
+  | 'window'
+  | 'roof'
+  | 'gate'
+  | 'stairs'
+  | 'crate'
+  | 'workbench'
+  | 'furnace'
+  | 'bed'
+  | 'pen'
+  | 'farm_plot';
+
+export type BuildMat = 'wood' | 'stone' | 'metal';
+
+export interface Buildable {
+  id: BuildId;
+  size: [number, number, number];
+  snap: number;
+  cost: Partial<Record<ItemId, number>>;
+}
+
+export const BUILDABLES = buildablesJson as Buildable[];
+
+export const ANIMALS = animalsJson;
+export const PLANTS = plantsJson;
+
+export type ResourceKind = keyof typeof plantsJson.resources;
+
+export const TOOL_FOR = Object.fromEntries(
+  Object.entries(plantsJson.resources).map(([k, v]) => [k, v.tool]),
+) as Record<ResourceKind, ItemId>;
+
+export const DROP_FOR = Object.fromEntries(
+  Object.entries(plantsJson.resources).map(([k, v]) => [k, v.drop]),
+) as Record<ResourceKind, { id: ItemId; base: number }>;
+
+export const TOAST_FOR = Object.fromEntries(
+  Object.entries(plantsJson.resources).map(([k, v]) => [k, v.toast]),
+) as Record<ResourceKind, string>;
+
+export const ANIM_FOR = Object.fromEntries(
+  Object.entries(plantsJson.resources).map(([k, v]) => [k, v.anim]),
+) as Record<ResourceKind, string>;
+
+export const FARM_CFG = plantsJson.farm;
