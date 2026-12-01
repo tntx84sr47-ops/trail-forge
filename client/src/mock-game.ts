@@ -497,13 +497,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
     }
 
-    // Scrap piles right by camp / pier path
+    // Scrap piles a bit farther out so stone outcrops win near camp with the pick
     for (let i = 0; i < 14; i++) {
       const ang = (i / 14) * Math.PI * 2;
-      add('scrap', camp.x + Math.cos(ang) * (6 + (i % 3)), camp.z + Math.sin(ang) * (6 + (i % 3)) + 1, 2);
+      add('scrap', camp.x + Math.cos(ang) * (18 + (i % 4) * 2), camp.z + Math.sin(ang) * (18 + (i % 4) * 2), 2);
     }
     for (let i = 0; i < 8; i++) {
-      add('scrap', camp.x + Math.sin(face) * (15 + i * 3), camp.z + Math.cos(face) * (15 + i * 3), 2);
+      add('scrap', camp.x + Math.sin(face) * (28 + i * 3), camp.z + Math.cos(face) * (28 + i * 3), 2);
     }
     return out;
   }
@@ -699,14 +699,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           // Gather from nearest matching resource node in front/around player
           const gatherKinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => TOOL_FOR[k] === tool);
           if (gatherKinds.length) {
+            // Pick prefers stone over scrap (camp scrap piles were stealing all hits)
+            const kindPriority = (k: ResourceKind) => (k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
             let best: ResourceNode | null = null;
-            let bestD = 6.5;
+            let bestScore = Infinity;
             for (const n of state.resources) {
               if (n.hp <= 0) continue;
               if (!gatherKinds.includes(n.kind)) continue;
               const d = Math.hypot(n.x - p.x, n.z - p.z);
-              if (d < bestD) {
-                bestD = d;
+              if (d > 6.5) continue;
+              const score = kindPriority(n.kind) * 100 + d;
+              if (score < bestScore) {
+                bestScore = score;
                 best = n;
               }
             }
@@ -1110,7 +1114,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // Resource respawn + proximity prompt for equipped tool
       let nearRes: string | null = null;
       const tool = equipped();
-      let nearResD = 7.5;
+      let nearScore = Infinity;
+      const kindPriority = (k: ResourceKind) => (k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
       for (const n of state.resources) {
         if (n.hp <= 0) {
           n.respawn -= dt;
@@ -1123,8 +1128,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         n.y = heightAt(n.x, n.z);
         if (TOOL_FOR[n.kind] !== tool) continue;
         const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
-        if (d < nearResD) {
-          nearResD = d;
+        if (d > 7.5) continue;
+        const score = kindPriority(n.kind) * 100 + d;
+        if (score < nearScore) {
+          nearScore = score;
           nearRes = n.id;
         }
       }
