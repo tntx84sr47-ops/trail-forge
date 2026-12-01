@@ -30,7 +30,7 @@ export interface HudHandles {
   setFps(n: number): void;
   setPos(x: number, z: number): void;
   setMode(mode: 'third' | 'first'): void;
-  setCharacter(id: 'jacqueline' | 'adam'): void;
+  setCharacter(id: string): void;
   setScore(n: number): void;
   render(game: Game): void;
   toast(key: string, args?: Record<string, string | number>): void;
@@ -70,6 +70,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" class="orb jump" data-btn="jump" data-i18n="btn.jump"></button>
       <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim"></button>
       <button type="button" class="orb attack" data-btn="action" data-i18n="btn.action"></button>
+      <button type="button" class="orb carry" data-btn="carry" data-i18n="btn.carry"></button>
     </div>
 
     <div class="hotbar" id="hotbar"></div>
@@ -195,6 +196,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       el.classList.add('on');
       if (kind === 'jump') controls.jump = true;
       if (kind === 'action') controls.action = true;
+      if (kind === 'carry') game.command({ type: 'toggleCarryAdam' });
       if (kind === 'aim') {
         aimingHeld = true;
         controls.aim = true;
@@ -227,12 +229,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="view">${t('btn.view')}</button>
                <button data-m="mount">${t('btn.mount')}</button>
                <button data-m="crouch">${t('btn.crouch')}</button>
-               <button data-m="swap">${t('btn.swap')}</button>
+               <button data-m="carry">${t('btn.carry')}</button>
                <button data-m="legacy">${t('menu.legacy')}</button>`
             : `
-          <button data-m="play-jac-moon">${t('menu.play')} — ${t('char.jacqueline')} / ${t('menu.map.moontrail')}</button>
-          <button data-m="play-adam-moon">${t('menu.play')} — ${t('char.adam')} / ${t('menu.map.moontrail')}</button>
-          <button data-m="play-jac-fl">${t('menu.play')} — ${t('char.jacqueline')} / ${t('menu.map.florida')}</button>`
+          <button data-m="play-hero-moon">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.moontrail')}</button>
+          <button data-m="play-hero-fl">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.florida')}</button>`
         }
         <label class="row"><input type="checkbox" id="fam" ${game.state.familyMode ? 'checked' : ''}/> ${t('menu.family')}</label>
         <label class="row">${t('menu.quality')}
@@ -260,9 +261,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       b.addEventListener('click', () => {
         const m = (b as HTMLElement).dataset.m!;
         if (m === 'resume') game.command({ type: 'openPanel', panel: null });
-        if (m === 'play-jac-moon') game.command({ type: 'newGame', mapId: 'moontrail', character: 'jacqueline' });
-        if (m === 'play-adam-moon') game.command({ type: 'newGame', mapId: 'moontrail', character: 'adam' });
-        if (m === 'play-jac-fl') game.command({ type: 'newGame', mapId: 'florida', character: 'jacqueline' });
+        if (m === 'play-hero-moon') game.command({ type: 'newGame', mapId: 'moontrail', character: 'hero' });
+        if (m === 'play-hero-fl') game.command({ type: 'newGame', mapId: 'florida', character: 'hero' });
+        if (m === 'carry') {
+          game.command({ type: 'toggleCarryAdam' });
+          game.command({ type: 'openPanel', panel: null });
+        }
         if (m === 'help') (menuEl.querySelector('#helpBox') as HTMLElement).hidden = false;
         if (m === 'save') {
           game.command({ type: 'exportSave' });
@@ -289,9 +293,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'crouch') {
           game.command({ type: 'crouch', on: !game.state.player.crouching });
           game.command({ type: 'openPanel', panel: null });
-        }
-        if (m === 'swap') {
-          game.command({ type: 'setCharacter', id: game.state.player.id === 'jacqueline' ? 'adam' : 'jacqueline' });
         }
         if (m === 'legacy') window.location.href = '../';
       });

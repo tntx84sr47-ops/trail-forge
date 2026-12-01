@@ -3,7 +3,8 @@
 | Asset | Source | License | Notes |
 |---|---|---|---|
 | Procedural terrain, water, sky, weather | Original code | CC0 via project | Vertex-color splat stand-in for 4-layer textures |
-| Procedural Jacqueline / Adam (slots) | Original stand-ins for Quaternius Universal Base Characters | CC0 via project | Drop-in GLB path reserved under `public/assets/characters/` |
+| Player hero likeness | User-provided photo `characters/player-ref.jpg` | Personal likeness, used by permission of owner | Gingham shirt / jeans / sneakers stand-in mesh |
+| Companion Adam | Original procedural child | CC0 via project | Follows / carried / helps with tools |
 | Procedural fauna / horse / NPC | Original low-poly | CC0 via project | Replace with Kenney / Quaternius nature & animals |
 | Instanced grass / trees | Original | CC0 via project | Florida uses palm-like spheres; Moontrail cones |
 | Build ghosts / modules | Original boxes | CC0 via project | Swap Kenney furniture later |

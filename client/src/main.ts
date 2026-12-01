@@ -4,7 +4,7 @@ import { createGame } from './mock-game';
 import { createTerrain, createWater, createGrass, createTrees, createCampProps } from './render/terrain';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
-import { createCharacter, type CharacterRig } from './actors/character';
+import { createHeroFromPhoto, createAdamCompanion, createCharacter, type CharacterRig } from './actors/character';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { CameraRig } from './camera/rig';
@@ -58,9 +58,11 @@ const builds = new BuildView();
 scene.add(fauna.group, builds.group);
 
 const camRig = new CameraRig();
-let character: CharacterRig = createCharacter(game.state.player.id);
-character.setSlots(game.state.player.slots);
+let character: CharacterRig = createHeroFromPhoto();
+character.setSlots?.(game.state.player.slots);
 scene.add(character.root);
+const adam = createAdamCompanion();
+scene.add(adam.root);
 
 let colliders: THREE.Object3D[] = [terrain, trees];
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
@@ -80,13 +82,11 @@ function rebuildWorld() {
   if (isSoftware) sky.sun.castShadow = false;
 }
 
-function swapCharacter(id: 'jacqueline' | 'adam') {
+function rebuildHero() {
   scene.remove(character.root);
-  game.command({ type: 'setCharacter', id });
-  character = createCharacter(id);
-  character.setSlots(game.state.player.slots);
+  character = game.state.player.id === 'hero' ? createHeroFromPhoto() : createCharacter('jacqueline');
+  character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
-  hud.setCharacter(id);
 }
 
 function resize() {
@@ -115,6 +115,7 @@ window.addEventListener('keydown', (e) => {
     if (game.state.player.mounted) game.command({ type: 'dismount' });
     else game.command({ type: 'mount' });
   }
+  if (e.code === 'KeyG') game.command({ type: 'toggleCarryAdam' });
   if (e.code === 'Escape') game.command({ type: 'openPanel', panel: game.state.panel ? null : 'pause' });
 });
 window.addEventListener('keyup', (e) => {
@@ -166,7 +167,8 @@ function frame(now: number) {
       hud.controls.toggleView = deskState.toggleView = false;
     }
     if (hud.controls.swapChar || deskState.swapChar) {
-      swapCharacter(game.state.player.id === 'jacqueline' ? 'adam' : 'jacqueline');
+      // Q / swap now toggles carrying Adam
+      game.command({ type: 'toggleCarryAdam' });
       hud.controls.swapChar = deskState.swapChar = false;
     }
     if (hud.controls.mount) {
@@ -187,25 +189,35 @@ function frame(now: number) {
   }
 
   const p = game.state.player;
+  if (character.id !== p.id && character.id !== 'hero') rebuildHero();
+  if (p.id === 'hero' && character.id !== 'hero') rebuildHero();
+
   character.root.position.set(p.position.x, p.position.y - (p.crouching ? 0.7 : 1.0), p.position.z);
   character.root.rotation.y = p.yaw;
   character.setAnim(p.anim);
-  character.setSlots(p.slots);
+  character.setSlots?.(p.slots);
   const tool = game.state.hotbar[game.state.hotbarIndex];
   if (tool !== toolPulse) {
     toolPulse = tool || '';
     character.holdTool(tool);
+    adam.holdTool(game.state.companion.helping ? tool : null);
   }
   character.update(dt);
   character.setVisibleBody(game.state.cameraMode !== 'first');
 
-  // Keep character mesh in sync if menu swapped hero
-  if (character.id !== p.id) {
-    scene.remove(character.root);
-    character = createCharacter(p.id);
-    character.setSlots(p.slots);
-    scene.add(character.root);
+  // Adam: follow or ride on shoulders
+  const c = game.state.companion;
+  adam.setCarried?.(c.carried);
+  adam.setAnim(c.anim);
+  if (c.carried) {
+    adam.root.position.set(p.position.x, p.position.y + 0.35, p.position.z);
+    adam.root.rotation.y = p.yaw;
+  } else {
+    adam.root.position.set(c.x, c.y, c.z);
+    adam.root.rotation.y = c.yaw;
   }
+  adam.update(dt);
+  adam.setVisibleBody(true);
 
   fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
   builds.setGhost(

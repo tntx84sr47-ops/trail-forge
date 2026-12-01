@@ -8,7 +8,7 @@ import { BUILDABLES, type BuildId, type BuildMat } from './data/buildables';
 
 export type MapId = 'moontrail' | 'florida';
 export type CameraMode = 'third' | 'first';
-export type CharId = 'jacqueline' | 'adam';
+export type CharId = 'hero' | 'jacqueline';
 
 export type GameCommand =
   | { type: 'move'; x: number; z: number; sprint?: boolean }
@@ -35,7 +35,8 @@ export type GameCommand =
   | { type: 'newGame'; mapId: MapId; character: CharId }
   | { type: 'exportSave' }
   | { type: 'toggleWard' }
-  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' };
+  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' }
+  | { type: 'toggleCarryAdam' };
 
 export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
 export type Quality = 'low' | 'medium' | 'high';
@@ -156,6 +157,16 @@ export interface GameState {
   saveCode: string;
   captureScore: number;
   nearNativeId: string | null;
+  companion: {
+    id: 'adam';
+    x: number;
+    y: number;
+    z: number;
+    yaw: number;
+    carried: boolean;
+    anim: string;
+    helping: boolean;
+  };
 }
 
 export interface Game {
@@ -343,7 +354,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     familyMode: false,
     localeReady: true,
     player: {
-      id: 'jacqueline',
+      id: 'hero',
       position: { x: camp.x, y: camp.y + 1, z: camp.z + 4 },
       velocity: { x: 0, y: 0, z: 0 },
       yaw: Math.atan2(lake.x, lake.z - 4),
@@ -356,11 +367,21 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       aiming: false,
       mounted: false,
       slots: {
-        shirt: '#3a3f45',
-        pants: '#2c3340',
-        hair: '#d8c48a',
-        accent: '#d98aa8',
+        shirt: '#9eb6d4',
+        pants: '#7aa0c8',
+        hair: '#1c1410',
+        accent: '#e8b8c8',
       },
+    },
+    companion: {
+      id: 'adam',
+      x: camp.x + 1.2,
+      y: camp.y,
+      z: camp.z + 5.2,
+      yaw: 0,
+      carried: false,
+      anim: 'idle',
+      helping: false,
     },
     cameraMode: 'third',
     camp: { ...camp },
@@ -472,18 +493,25 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'action': {
           const tool = equipped();
           const p = state.player.position;
+          const helpBonus = state.companion.helping || !state.companion.carried ? 1 : 0;
           if (tool === 'axe') {
-            addItem(state.inventory, 'wood', 3);
-            pending.push({ type: 'chop', x: p.x, z: p.z }, { type: 'toast', key: 'toast.wood' });
+            addItem(state.inventory, 'wood', 3 + helpBonus);
+            pending.push({ type: 'chop', x: p.x, z: p.z }, { type: 'toast', key: helpBonus ? 'toast.wood_adam' : 'toast.wood' });
             state.player.anim = 'swing_axe';
+            state.companion.anim = 'help';
+            state.companion.helping = true;
           } else if (tool === 'pick') {
-            addItem(state.inventory, 'stone', 2);
-            pending.push({ type: 'toast', key: 'toast.stone' });
+            addItem(state.inventory, 'stone', 2 + helpBonus);
+            pending.push({ type: 'toast', key: helpBonus ? 'toast.stone_adam' : 'toast.stone' });
             state.player.anim = 'swing_pick';
+            state.companion.anim = 'help';
+            state.companion.helping = true;
           } else if (tool === 'sickle') {
-            addItem(state.inventory, 'fiber', 2);
-            pending.push({ type: 'toast', key: 'toast.fiber' });
+            addItem(state.inventory, 'fiber', 2 + helpBonus);
+            pending.push({ type: 'toast', key: helpBonus ? 'toast.fiber_adam' : 'toast.fiber' });
             state.player.anim = 'use_tool';
+            state.companion.anim = 'help';
+            state.companion.helping = true;
           } else if (tool === 'hammer') {
             state.panel = 'build';
             state.build.selected = 'foundation';
@@ -493,13 +521,23 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'setCharacter':
-          state.player.id = cmd.id;
-          if (cmd.id === 'adam') {
-            state.player.slots = { shirt: '#4a6a8a', pants: '#3d4a3a', hair: '#3b2a1c', accent: '#6a90b8' };
-          } else {
-            state.player.slots = { shirt: '#3a3f45', pants: '#2c3340', hair: '#d8c48a', accent: '#d98aa8' };
-          }
+          state.player.id = cmd.id === 'jacqueline' ? 'jacqueline' : 'hero';
+          state.player.slots =
+            state.player.id === 'hero'
+              ? { shirt: '#9eb6d4', pants: '#7aa0c8', hair: '#1c1410', accent: '#e8b8c8' }
+              : { shirt: '#3a3f45', pants: '#2c3340', hair: '#d8c48a', accent: '#d98aa8' };
           break;
+        case 'toggleCarryAdam': {
+          const c = state.companion;
+          const d = Math.hypot(c.x - state.player.position.x, c.z - state.player.position.z);
+          if (!c.carried && d > 3.2) {
+            pending.push({ type: 'toast', key: 'toast.adam_far' });
+            break;
+          }
+          c.carried = !c.carried;
+          pending.push({ type: 'toast', key: c.carried ? 'toast.adam_carry' : 'toast.adam_down' });
+          break;
+        }
         case 'setCameraMode':
           state.cameraMode = cmd.mode;
           break;
@@ -630,10 +668,19 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'newGame':
           mapId = cmd.mapId;
           state.mapId = cmd.mapId;
-          state.player.id = cmd.character;
+          state.player.id = cmd.character === 'jacqueline' ? 'jacqueline' : 'hero';
+          state.player.slots =
+            state.player.id === 'hero'
+              ? { shirt: '#9eb6d4', pants: '#7aa0c8', hair: '#1c1410', accent: '#e8b8c8' }
+              : { shirt: '#3a3f45', pants: '#2c3340', hair: '#d8c48a', accent: '#d98aa8' };
           state.panel = null;
           state.animals = spawnFauna(mapId);
           state.npcs = spawnNatives();
+          state.companion.carried = false;
+          state.companion.x = state.player.position.x + 1.2;
+          state.companion.z = state.player.position.z + 1.2;
+          state.companion.y = heightAt(state.companion.x, state.companion.z);
+          state.companion.anim = 'idle';
           state.journal = ['journal.start'];
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;
@@ -706,7 +753,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         ).ok;
       }
 
-      const speedMul = p.mounted ? 1.85 : p.id === 'jacqueline' ? 0.92 : 0.85;
+      const speedMul = p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1;
       const speed =
         (p.crouching ? 1.6 : p.sprinting ? 6.4 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
 
@@ -801,6 +848,44 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         p.anim = p.crouching ? 'crouch' : 'idle';
 
       if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / 120);
+
+      // Adam companion: carry on shoulders OR follow + help with same work
+      const c = state.companion;
+      if (c.carried) {
+        c.x = p.position.x;
+        c.z = p.position.z;
+        c.y = p.position.y;
+        c.yaw = p.yaw;
+        c.anim = 'idle';
+        c.helping = false;
+      } else {
+        const dx = p.position.x - c.x;
+        const dz = p.position.z - c.z;
+        const dist = Math.hypot(dx, dz);
+        c.yaw = Math.atan2(dx, dz);
+        if (dist > 1.4) {
+          const spd = p.sprinting ? 5.8 : 3.6;
+          c.x += (dx / dist) * spd * dt;
+          c.z += (dz / dist) * spd * dt;
+          c.anim = p.sprinting ? 'sprint' : dist > 3 ? 'run' : 'walk';
+        } else if (!c.helping) {
+          c.anim = 'idle';
+        }
+        c.y = heightAt(c.x, c.z);
+        // stay helping briefly while player works
+        if (c.helping) {
+          if (['swing_axe', 'swing_pick', 'use_tool'].includes(p.anim)) {
+            c.anim = 'help';
+            c.yaw = p.yaw;
+            // stand beside player
+            c.x = p.position.x + Math.cos(p.yaw) * 0.9;
+            c.z = p.position.z - Math.sin(p.yaw) * 0.9;
+            c.y = heightAt(c.x, c.z);
+          } else {
+            c.helping = false;
+          }
+        }
+      }
     },
     drainEvents() {
       return pending.splice(0, pending.length);
