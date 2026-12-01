@@ -2,18 +2,14 @@
 
 Timezone labels: America/New_York.
 
-Updated: **2026-03-01 ~14:10 ET**
+Updated: **2026-03-01 ~14:45 ET**
 
 | Task | Status | Evidence |
 |---|---|---|
-| P0.1 Privacy | **done** | `docs/evidence/P0.1-git-log.txt`; `docs/shots/P0.1-stylized-heroes.png`; commit `privacy: remove photo assets` |
-| P0.2 Pages `/game/` | in progress | workflows `pages.yml` + `pr-preview.yml`; live URL pending merge to main + Pages deploy |
-| P0.3 Clean start | **done** | `docs/shots/P0.3-start-landscape.png`, `P0.3-start-portrait.png` |
-| P1.* Graphics | open | procedural; Valheim-lite not met yet |
-| P2.* Controls tests | open | — |
-| P3.* shared/ | open | `mock-game.ts` still present |
-| P4.* Loop | open | — |
-| P5.* Florida | open | partial procedural |
-| P6.* Polish | open | portrait rotate gate works |
+| P0.1 Privacy | **done** | `docs/evidence/P0.1-git-log.txt`; `docs/shots/P0.1-stylized-heroes.png` |
+| P0.2 Pages `/game/` | **done** | https://tntx84sr47-ops.github.io/trail-forge/game/ ; `docs/shots/P0.2-pages-game.png`; `docs/evidence/P0.2-ci.json` |
+| P0.3 Clean start | **done** | `docs/shots/P0.3-start-*.png` |
+| P1.* Graphics | in progress | trees still cylinder-heavy; CC0 GLB next |
+| P2–P6 | open | — |
 
-Honest: soft-GL ~1–7 fps in headless Chrome; playable prototype; mock rules remain until P3.
+Honest: soft-GL ~7 fps headless; mock rules until P3.

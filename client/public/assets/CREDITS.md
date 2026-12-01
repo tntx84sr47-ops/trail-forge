@@ -2,11 +2,12 @@
 
 | Asset | Source | License | Notes |
 |---|---|---|---|
-| Procedural terrain, water, sky, weather | Original code | CC0 via project | Vertex-color splat stand-in for 4-layer textures |
-| Jacqueline / Adam stylized portraits & clothes | Original painted textures (`jacqueline-*.png/jpg`, `adam-portrait + companion clothes`) | CC0 via project | No photo likeness; freckles, blonde ponytail, cast, striped tee |
-| Procedural fauna / horse / NPC | Original low-poly | CC0 via project | Replace with Kenney / Quaternius nature & animals |
-| Instanced grass / trees | Original | CC0 via project | Florida uses palm-like spheres; Moontrail cones |
-| Build ghosts / modules | Original boxes | CC0 via project | Swap Kenney furniture later |
+| Jacqueline / Adam stylized portraits & clothes | Original painted textures | CC0 via project | No photo likeness |
+| Trees, palms, bushes, rocks, plants, flowers, grass GLB | Quaternius Ultimate Nature Pack (via trebeljahr/quaternius-showcase mirror) | CC0 1.0 | `client/public/assets/nature/*.glb` |
+| Deer, Fox, Stag, Horse GLB | Quaternius Animals Pack (same mirror) | CC0 1.0 | `client/public/assets/fauna/` |
+| Adventurer / Casual character GLB | Quaternius Modular Women | CC0 1.0 | `client/public/assets/characters/glb/` |
+| Ground splat maps (grass/dirt/rock/sand) 1k | Poly Haven (`forest_ground_04`, `brown_mud_03`, rock, sand) | CC0 1.0 | `client/public/assets/ground/` |
+| Procedural water, sky, weather, grass blades | Original code | CC0 via project | |
 | UI fonts Outfit + Source Serif 4 | Google Fonts | OFL | |
 
-Planned external CC0 drops (not yet vendored): Quaternius characters/nature, Kenney Nature Kit, Poly Haven ground textures, Freesound CC0 ambience.
+Upstream Quaternius pages historically CC0; do not add packs under Quaternius Asset License (QAL).

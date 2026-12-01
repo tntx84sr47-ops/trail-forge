@@ -2,6 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { createGame } from './mock-game';
 import { createTerrain, createWater, createGrass, createTrees, createReeds, createCampProps } from './render/terrain';
+import { createGlbForest, updateForestWind } from './render/glb-forest';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
 import {
@@ -57,48 +58,86 @@ scene.add(weather.rain);
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game);
 let grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
-let trees = createTrees(game, isSoftware ? 130 : game.state.quality === 'high' ? 310 : 210);
+let trees = createTrees(game, isSoftware ? 80 : 120); // procedural placeholder until Quaternius GLB loads
 let reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, camp);
+
+function treeColliderRoot(): THREE.Object3D {
+  return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
+}
+
+async function upgradeForest() {
+  try {
+    const next = await createGlbForest(game, isSoftware ? 90 : game.state.quality === 'high' ? 280 : 180);
+    scene.remove(trees);
+    trees = next;
+    scene.add(trees);
+    colliders = [terrain, treeColliderRoot(), builds.group, camp];
+  } catch (e) {
+    console.warn('glb forest', e);
+  }
+}
+upgradeForest();
 
 const fauna = new FaunaView();
 const builds = new BuildView();
 const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
-// Debug counts for density checks (dev / soft-GL QA)
-(window as unknown as { __tf?: Record<string, unknown> }).__tf = {
-  game,
-  scene,
-  counts: () => ({
-    animals: game.state.animals.length,
-    birds: game.state.animals.filter((a) =>
-      ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
-    ).length,
-    natives: game.state.npcs.length,
-    horses: game.state.horses.length,
-    trees: (trees.children[0] as THREE.InstancedMesh | undefined)?.count ?? 0,
-    resources: game.state.resources.length,
-    byKind: game.state.resources.reduce(
-      (acc, n) => {
-        acc[n.kind] = (acc[n.kind] ?? 0) + 1;
-        return acc;
-      },
-      {} as Record<string, number>,
-    ),
-  }),
-  goNear(kind?: string) {
-    const n = game.state.resources.find((r) => r.hp > 0 && (!kind || r.kind === kind));
-    if (!n) return null;
-    game.state.player.position.x = n.x + 1.2;
-    game.state.player.position.z = n.z + 1.2;
-    game.state.player.position.y = game.heightAt(n.x, n.z) + 1;
-    game.state.player.yaw = Math.atan2(n.x - game.state.player.position.x, n.z - game.state.player.position.z);
-    return n.id;
-  },
-  goLake() {
-    const a = game.state.animals.find((x) => x.kind === 'crocodile' || x.kind === 'alligator');
-    if (!a) return null;
+/** Test API (P2): window.__tf — state / command / sceneInfo */
+function refreshTfApi() {
+  (window as unknown as { __tf: Record<string, unknown> }).__tf = {
+    get state() {
+      return game.state;
+    },
+    command(cmd: unknown) {
+      game.command(cmd as Parameters<typeof game.command>[0]);
+    },
+    sceneInfo() {
+      const info = renderer.info;
+      return {
+        drawCalls: info.render.calls,
+        triangles: info.render.triangles,
+        geometries: info.memory.geometries,
+        textures: info.memory.textures,
+        mapId: game.state.mapId,
+        treeBatches: trees.children.filter((c) => (c as THREE.InstancedMesh).isInstancedMesh).length,
+      };
+    },
+    game,
+    scene,
+    counts: () => ({
+      animals: game.state.animals.length,
+      birds: game.state.animals.filter((a) =>
+        ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
+      ).length,
+      natives: game.state.npcs.length,
+      horses: game.state.horses.length,
+      trees: trees.children.reduce(
+        (n, c) => n + ((c as THREE.InstancedMesh).isInstancedMesh ? (c as THREE.InstancedMesh).count : 0),
+        0,
+      ),
+      resources: game.state.resources.length,
+      byKind: game.state.resources.reduce(
+        (acc, n) => {
+          acc[n.kind] = (acc[n.kind] ?? 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>,
+      ),
+    }),
+    goNear(kind?: string) {
+      const n = game.state.resources.find((r) => r.hp > 0 && (!kind || r.kind === kind));
+      if (!n) return null;
+      game.state.player.position.x = n.x + 1.2;
+      game.state.player.position.z = n.z + 1.2;
+      game.state.player.position.y = game.heightAt(n.x, n.z) + 1;
+      game.state.player.yaw = Math.atan2(n.x - game.state.player.position.x, n.z - game.state.player.position.z);
+      return n.id;
+    },
+    goLake() {
+      const a = game.state.animals.find((x) => x.kind === 'crocodile' || x.kind === 'alligator');
+      if (!a) return null;
     game.state.player.position.x = a.x - 6;
     game.state.player.position.z = a.z - 4;
     game.state.player.position.y = game.heightAt(a.x, a.z) + 1;
@@ -131,17 +170,19 @@ scene.add(fauna.group, builds.group, resources.group);
     game.state.player.pitch = -0.18;
     return true;
   },
-  goVillage(id = 'lakeside') {
-    const n = game.state.npcs.find((x) => x.villageId === id) ?? game.state.npcs[0];
-    if (!n) return null;
-    game.state.player.position.x = n.homeX + 6;
-    game.state.player.position.z = n.homeZ + 4;
-    game.state.player.position.y = game.heightAt(n.homeX, n.homeZ) + 1;
-    game.state.player.yaw = Math.atan2(n.homeX - game.state.player.position.x, n.homeZ - game.state.player.position.z);
-    game.state.player.pitch = -0.1;
-    return n.villageId;
-  },
-};
+    goVillage(id = 'lakeside') {
+      const n = game.state.npcs.find((x) => x.villageId === id) ?? game.state.npcs[0];
+      if (!n) return null;
+      game.state.player.position.x = n.homeX + 6;
+      game.state.player.position.z = n.homeZ + 4;
+      game.state.player.position.y = game.heightAt(n.homeX, n.homeZ) + 1;
+      game.state.player.yaw = Math.atan2(n.homeX - game.state.player.position.x, n.homeZ - game.state.player.position.z);
+      game.state.player.pitch = -0.1;
+      return n.villageId;
+    },
+  };
+}
+refreshTfApi();
 
 const camRig = new CameraRig();
 let heroTextures: HeroTextures | undefined;
@@ -181,7 +222,7 @@ Promise.all([
   .catch((err) => console.warn('adam textures', err));
 
 // Collide camera with trunks / terrain / buildings — crowns stay translucent & non-blocking
-let colliders: THREE.Object3D[] = [terrain, trees.children[0], builds.group, camp];
+let colliders: THREE.Object3D[] = [terrain, treeColliderRoot(), builds.group, camp];
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
 
 function rebuildWorld() {
@@ -190,14 +231,15 @@ function rebuildWorld() {
   terrain = createTerrain(game, game.state.quality);
   water = createWater(game);
   grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
-  trees = createTrees(game, isSoftware ? 130 : game.state.quality === 'high' ? 310 : 210);
+  trees = createTrees(game, isSoftware ? 80 : 120);
   reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
   camp = createCampProps(game);
   scene.add(terrain, water, grass, trees, reeds, camp);
-  colliders = [terrain, trees.children[0], builds.group, camp];
+  colliders = [terrain, treeColliderRoot(), builds.group, camp];
   mapEpoch = `${game.state.mapId}-${game.state.quality}`;
   applyQuality();
   if (isSoftware) sky.sun.castShadow = false;
+  upgradeForest();
 }
 
 function rebuildHero() {
@@ -356,6 +398,7 @@ function frame(now: number) {
   sky.update(game.state.timeOfDay, character.root.position);
   weather.update(dt, game.state.weather, character.root.position, game.state.wind);
   grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
+  updateForestWind(trees, now * 0.001);
   camRig.update(dt, game, character.root, colliders);
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 55, 0.1);

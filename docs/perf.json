@@ -1,0 +1,24 @@
+{
+  "drawCalls": 1349,
+  "triangles": 1074620,
+  "geometries": 1578,
+  "textures": 13,
+  "mapId": "moontrail",
+  "treeBatches": 34,
+  "counts": {
+    "animals": 74,
+    "birds": 26,
+    "natives": 32,
+    "horses": 5,
+    "trees": 423,
+    "resources": 483,
+    "byKind": {
+      "tree": 67,
+      "stone": 229,
+      "fiber": 117,
+      "scrap": 70
+    }
+  },
+  "transferSizeHintMB": null,
+  "assetsFolderMB": 14
+}
