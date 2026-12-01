@@ -1,0 +1,608 @@
+# Wild Trail — player-facing strings extract for Claude review
+Theme: live capture / отлов (NOT hunting). Main play CTA should be Отлов/Catch/Capturar/Yakala.
+Full game is index.html (~15MB Three.js + inlined assets). Claude cannot clone Origin; user will upload zip when Cursor allows download.
+
+title: Дикий след
+lede: Отлов на 90 секунд. Выследите зверя, зафиксируйте в прицеле и наберите больше очков, чем соперник.
+mode.lbl: Режим
+mode.family: Family
+mode.classic: Classic
+mode.hardcore: Hardcore
+mode.family.h: Без крови: семейный фотоотлов, мягкий соперник, общий счёт.
+mode.classic.h: Классический отлов: метка/транквилизатор, дуэль на очки.
+mode.hardcore.h: Смешной хардкор отлова: ветер злится, прицел шалит, соперник язвит.
+menu.adam: Адам
+menu.adam.full: Адам · 1 годик
+menu.adam.hint: Тапы и пузыри
+menu.pets: Питомцы
+menu.pets.hint: Во дворе на карте
+menu.quests: Квесты
+menu.album: Альбом
+quests.title: Квесты
+quests.lede: Миссии для семьи у дома и на отлове.
+menu.play: Отлов
+menu.maps: Локации
+menu.ars: Арсенал
+menu.help: Как играть
+menu.hall: Зал славы
+menu.league: Рейтинг
+menu.settings: Настройки
+menu.loc: Локация: {n}
+menu.next: До «{n}»: {a} из {b} кубков
+menu.allopen: Все локации открыты
+intro.lic: {m}: лицензия на отлов
+intro.x2: Этот зверь приносит двойные очки
+f.miss: Промах
+f.noammo: Дротики кончились
+f.wound: {z} — зверь помечен, доведите отлов
+f.kill: {z}: отлов {a}, {d} м
+f.finishM: Отловлен
+f.finishF: Отловлена
+f.bonus: Бонус: {b}
+f.escM: Раненый {a} ушёл
+f.escF: Раненая {a} ушла
+f.rival: Соперник отловил {a}: +{p}
+f.mouse: Двигайте мышью для прицеливания, у края экрана камера поворачивается
+f.trophy: {t}: {a}, {w} кг{m}
+tier.gold: Золотой трофей
+tier.silver: Серебряный трофей
+tier.bronze: Бронзовый трофей
+z.head: Шея
+z.heart: Грудь
+z.lungs: Бок
+z.neck: Шея
+z.jaw: Голова
+z.body: Корпус
+z.leg: Нога
+b.head: Мозг
+b.heart: Сердце
+b.lungs: Лёгкие
+b.neck: Шея
+b.clean: одним дротиком
+b.long: дальний бросок
+b.moving: по бегущему
+b.double: дуплет
+b.streak: серия {n}
+b.silent: тихий отлов
+b.gold: золотой трофей
+b.silver: серебряный трофей
+b.bronze: бронзовый трофей
+r.win: Победа
+r.draw: Ничья
+r.lose: Соперник впереди
+r.winSub: Вы опередили соперника на {d} очков.
+r.record:  Это новый рекорд.
+r.drawSub: Одинаковый счёт.
+r.loseSub: Не хватило {d} очков. Улучшите оптику или стабилизатор в арсенале.
+r.unlock:  Открыта новая локация «{n}», следующий раунд пройдёт там.
+r.toNext:  До локации «{n}» осталось {c} кубков.
+r.you: Ваши очки
+r.riv: Соперник
+r.kills: Отловлено
+r.bonus: Бонусы
+r.acc: Точность
+r.cups: Кубки
+r.coins: Монеты
+r.week: Очки недели
+r.heads:  (точная метка: {n})
+r.again: Ещё отлов
+r.menu: В меню
+ars.wallet: {n} монет
+ars.weapons: Дротики
+ars.upg: Улучшения для любого дротика
+wp.lesnik: Карабин «Лесник»
+wp.lesnik.k: Болтовой карабин .308
+wp.lesnik.d: Надёжный универсал для леса и тайги.
+wp.vepr: Полуавтомат «Вепрь»
+wp.vepr.k: Самозарядный карабин
+wp.vepr.d: Быстрые выстрелы подряд, удобно добивать бегущих. Урон ниже.
+wp.bow: Блочный лук «Тень»
+wp.bow.k: Лук со стрелами
+wp.bow.d: Бесшумный: промах не пугает зверей. Стрела сильно падает на дистанции.
+wp.sokol: Снайперская «Сокол»
+wp.sokol.k: Магнум .338
+wp.sokol.d: Для дальних бросков: мощный дротик, слабый снос ветром, сильная оптика.
+wp.safari: Штуцер «Сафари»
+wp.safari.k: Двуствольный .470
+wp.safari.d: Мощный дротик для крупного зверя на близкой дистанции.
+set.title: Настройки
+set.name: Имя ловца
+set.nameHint: Это имя видно в рейтинге.
+set.save: Сохранить
+set.saved: Сохранено
+set.lang: Язык
+set.sound: Звук: {v}
+hall.title: Зал славы
+hall.sum: Золотых: {g}, серебряных: {s}, бронзовых: {b}. Всего добыто: {n}.
+hall.none: Ещё не добыт
+hall.best: Лучший: {w} кг{m}
+hall.count: Добыто: {n}
+hall.score: оценка {q}
+hall.tip: Чем крупнее зверь и выразительнее рога или клыки, тем выше оценка отлова. Ищите в прицеле самых крупных.
+rw.title: Итоги недели
+rw.place: Вы заняли {n} место!
+rw.open: Открыть
+rw.take: Забрать
+rw.coins: +{n} монет
+rw.cups: +{n} кубков
+rw.weapon: Новый дротик: {n}
+rw.upg: Улучшение: {n}
+rw.none: Наград нет, в следующий раз повезёт больше.
+ars.skins: Раскраски
+f.charge: {a} бросается в атаку!
+f.attack: {a} напал на вас: −150 очков
+b.stop: атака остановлена
+set.credits: Авторы
+set.blood: Эффекты попадания: {v}
+set.hands: Руки: {v}
+ars.chests: Ящики
+rw.bought: Открываем ящик
+rw.skin: Раскраска: {n}
+wp.rare: редкое
+r.rew: Посмотреть рекламу и получить {c} монет. Бонус за чистые попадания в этом раунде: {n}
+r.rewGot: Получено {c} монет за чистые попадания
+hint.touch: Проведите пальцем, чтобы осмотреться. Зажмите экран, чтобы прицелиться, и отпустите, чтобы выпустить дротик. Приближение кнопками слева.
+tut.skip: Пропустить
+tut.look: Двигайте мышью, чтобы осмотреться
+tut.look.t: Проведите пальцем, чтобы осмотреться
+tut.find: Оранжевые точки на компасе показывают, где звери
+tut.aim: Правая кнопка мыши открывает прицел. Колесо приближает
+tut.aim.t: Зажмите экран, чтобы открыть прицел. Приближение кнопками слева
+tut.shoot: Левая кнопка мыши выпускает дротик. Shift задерживает дыхание
+tut.shoot.t: Отпустите палец, чтобы выпустить дротик
+tut.goal: Зверь из лицензии даёт двойные очки. Чистое попадание в уязвимую зону даёт бонус
+r.rewNo: Реклама сейчас недоступна. Бонус не начислен
+help.1: Проведите пальцем по экрану или потяните мышью, чтобы осмотреться. Точки на компасе показывают зверей поблизости, оранжевая — зверь из вашей лицензии: он даёт двойные очки.
+help.2: Кнопка «Огонь» сначала поднимает прицел, следующее нажатие — выстрел. Зум меняется ползунком справа, щипком двумя пальцами или колёсиком мыши. Удерживайте «Дыхание», чтобы прицел почти не качался.
+help.3: Лучшие броски — в уязвимые зоны (шея и грудь за передней лапой); корпус или нога дают слабый эффект — зверь уходит дальше, и нужен повторный дротик.
+help.4: Пуля падает с расстоянием, а ветер сносит её в сторону. Оранжевое кольцо и пунктирная траектория в прицеле показывают, куда реально попадёт пуля.
+help.5: Бонусы: точная метка +120, корпус +90 / +50 / +30, а также с первого раза, дальний отлов, бегущая цель, дуплет, серия и тихий отлов.
+help.6: Каждый зверь имеет свой вес и размер рогов или клыков. Крупные экземпляры дают бронзовые, серебряные и золотые трофеи, лучшие попадают в Зал славы.
+help.7: За победу дают кубки, за них открываются новые локации. Очки раундов идут в рейтинг недели: лучшие получают золотой, серебряный и бронзовый ящики.
+help.8: У каждого дротика свои сила, дальность, магазин и прицел. Перезарядка — кнопкой «Зарядить» или клавишей <kbd>R</kbd>.
+help.9: На компьютере кликните по экрану, и прицел будет следовать за мышью. Левая кнопка или <kbd>Пробел</kbd> — прицел и выстрел, правая или <kbd>E</kbd> — убрать прицел, <kbd>Shift</kbd> — дыхание, <kbd>Esc</kbd> — пауза.
+title: Wild Trail
+lede: A 90-second live-capture duel. Track the animal, lock it in your scope and outscore your rival.
+mode.lbl: Mode
+mode.family.h: No blood: family photo-capture, gentler rival, shared score.
+mode.classic.h: Classic live capture: tag/tranquilize for points.
+mode.hardcore.h: Funny capture hardcore: angry wind, sneaky scope, cheeky rival.
+menu.adam: Adam
+menu.adam.full: Adam · toddler
+menu.adam.hint: Taps & bubbles
+menu.pets: Pets
+menu.pets.hint: On the yard map
+menu.quests: Quests
+menu.album: Album
+quests.title: Quests
+quests.lede: Family missions at home and on capture runs.
+menu.play: Catch
+menu.maps: Locations
+menu.ars: Arsenal
+menu.help: How to play
+menu.hall: Hall of Fame
+menu.league: Leaderboard
+menu.settings: Settings
+menu.loc: Location: {n}
+menu.next: To “{n}”: {a} of {b} cups
+menu.allopen: All locations unlocked
+intro.lic: {m}: capture license
+intro.x2: This animal gives double points
+f.miss: Miss
+f.noammo: Out of darts
+f.wound: {z}: tagged, finish the capture
+f.kill: {z}: caught {a}, {d} m
+f.finishM: Caught
+f.finishF: Caught
+f.bonus: Bonus: {b}
+f.escM: The wounded {a} got away
+f.escF: The wounded {a} got away
+f.rival: Rival captured: {a} +{p}
+f.mouse: Move the mouse to aim; the camera turns at the screen edge
+f.trophy: {t}: {a}, {w} kg{m}
+tier.gold: Gold trophy
+tier.silver: Silver trophy
+tier.bronze: Bronze trophy
+z.head: Neck zone
+z.heart: Chest zone
+z.lungs: Flank
+z.neck: Neck
+z.jaw: Head
+z.body: Body
+z.leg: Leg
+b.head: Brain
+b.heart: Heart
+b.lungs: Lungs
+b.neck: Neck
+b.clean: one dart
+b.long: long dart
+b.moving: moving target
+b.double: double
+b.streak: streak {n}
+b.silent: silent capture
+b.gold: gold trophy
+b.silver: silver trophy
+b.bronze: bronze trophy
+r.win: Victory
+r.draw: Draw
+r.lose: Rival wins
+r.winSub: You beat your rival by {d} points.
+r.record:  New personal best.
+r.drawSub: Same score.
+r.loseSub: You were {d} points short. Upgrade optics or the stabilizer in the arsenal.
+r.unlock:  New location unlocked: “{n}”. Your next round will be there.
+r.toNext:  {c} cups to go until “{n}”.
+r.you: Your score
+r.riv: Rival
+r.kills: Animals caught
+r.bonus: Bonuses
+r.acc: Accuracy
+r.cups: Cups
+r.coins: Coins
+r.week: Weekly points
+r.heads:  (precise tag: {n})
+r.again: Catch again
+r.menu: Menu
+ars.wallet: {n} coins
+ars.weapons: Darts
+ars.upg: Upgrades for every dart launcher
+wp.lesnik: “Forester” carbine
+wp.lesnik.k: Bolt-action .308
+wp.lesnik.d: A reliable all-rounder for forest and taiga.
+wp.vepr: “Boar” semi-auto
+wp.vepr.k: Semi-automatic carbine
+wp.vepr.d: Rapid follow-up shots, great for finishing runners. Lower damage.
+wp.bow: “Shadow” compound bow
+wp.bow.k: Bow and arrows
+wp.bow.d: Silent: a miss doesn’t scare animals. Arrows drop a lot at range.
+wp.sokol: “Falcon” sniper rifle
+wp.sokol.k: .338 Magnum
+wp.sokol.d: For long shots: powerful round, little wind drift, strong optics.
+wp.safari: “Safari” double rifle
+wp.safari.k: Double-barrel .470
+wp.safari.d: Puts big game down with one dart at close range.
+set.title: Settings
+set.name: Catcher name
+set.nameHint: Shown on the leaderboard.
+set.save: Save
+set.saved: Saved
+set.lang: Language
+set.sound: Sound: {v}
+hall.title: Hall of Fame
+hall.sum: Gold: {g}, silver: {s}, bronze: {b}. Total bagged: {n}.
+hall.none: Not bagged yet
+hall.best: Best: {w} kg{m}
+hall.count: Bagged: {n}
+hall.score: score {q}
+hall.tip: The bigger the animal and its antlers or tusks, the higher the capture score. Spot the biggest ones through your scope.
+rw.title: Week results
+rw.place: You finished #{n}!
+rw.open: Open
+rw.take: Collect
+rw.coins: +{n} coins
+rw.cups: +{n} cups
+rw.weapon: New dart: {n}
+rw.upg: Upgrade: {n}
+rw.none: No reward this time. Better luck next week.
+ars.skins: Skins
+f.charge: {a} is charging!
+f.attack: {a} attacked you: −150 points
+b.stop: charge stopped
+set.credits: Credits
+set.blood: Impact FX: {v}
+set.hands: Hands: {v}
+ars.chests: Chests
+rw.bought: Opening the chest
+rw.skin: Skin: {n}
+wp.rare: rare
+r.rew: Watch an ad to get {c} coins. Bonus for clean hits this round: {n}
+r.rewGot: Received {c} coins for clean hits
+hint.touch: Swipe to look around. Hold the screen to aim and release to fire a dart. Zoom with the buttons on the left.
+tut.skip: Skip
+tut.look: Move the mouse to look around
+tut.look.t: Swipe to look around
+tut.find: Orange dots on the compass show where animals are
+tut.aim: Right mouse button opens the scope. The wheel zooms
+tut.aim.t: Hold the screen to open the scope. Zoom with the buttons on the left
+tut.shoot: Left mouse button fires a dart. Shift holds your breath
+tut.shoot.t: Release your finger to fire a dart
+tut.goal: The licensed animal gives double points. Clean hits to a weak spot give a bonus
+r.rewNo: The ad is not available right now. No bonus was added
+help.1: Swipe the screen or drag the mouse to look around. Dots on the compass show nearby animals; the orange one is your license target and gives double points.
+help.2: The first press of “Fire” raises the scope, the next one fires a dart. Change zoom with the slider on the right, a two-finger pinch or the mouse wheel. Hold “Breath” to steady the scope.
+help.3: Best darts land on weak spots (neck and low chest behind the front leg). A body or leg hit is weaker — the animal keeps moving and you need a follow-up dart.
+help.4: Bullets drop with distance and wind pushes them sideways. The orange ring and dotted trajectory in the scope show where the bullet will really land.
+help.5: Bonuses: precise tag +120, body zones +90/+50/+30, plus first-try catches, long range, moving targets, doubles, streaks and quiet captures.
+help.6: Every animal has its own weight and antler or tusk size. Big ones give bronze, silver and gold trophies, and the best go to the Hall of Fame.
+help.7: Wins earn cups, which unlock new locations. Round points count toward the weekly leaderboard: top catchers get gold, silver and bronze chests.
+help.8: Each dart launcher has its own power, range, magazine and scope. Reload with the “Reload” button or the <kbd>R</kbd> key.
+help.9: On a computer, click the screen and the scope follows the mouse. Left button or <kbd>Space</kbd> aims and fires, right button or <kbd>E</kbd> lowers the scope, <kbd>Shift</kbd> holds breath, <kbd>Esc</kbd> pauses.
+title: Rastro Salvaje
+lede: Un duelo de captura en vivo de 90 segundos. Rastrea al animal, fíjalo en la mira y supera a tu rival.
+menu.play: Capturar
+menu.adam.full: Adam · bebé
+menu.adam.hint: Toques y burbujas
+menu.pets: Mascotas
+menu.pets.hint: Entrenamiento por edades
+menu.maps: Lugares
+menu.help: Cómo jugar
+menu.hall: Salón de la fama
+menu.league: Clasificación
+menu.settings: Ajustes
+menu.loc: Lugar: {n}
+menu.next: Hasta «{n}»: {a} de {b} copas
+menu.allopen: Todos los lugares desbloqueados
+intro.lic: {m}: licencia de caza
+intro.x2: Este animal da puntos dobles
+f.miss: Fallo
+f.noammo: Sin dardos
+f.wound: {z}: herido, remátalo
+f.kill: {z}: capturado {a}, {d} m
+f.finishM: Rematado
+f.finishF: Rematada
+f.escM: El {a} herido escapó
+f.escF: La {a} herida escapó
+f.rival: El rival cazó: {a} +{p}
+f.mouse: Mueve el ratón para apuntar; la cámara gira en el borde de la pantalla
+tier.gold: Trofeo de oro
+tier.silver: Trofeo de plata
+tier.bronze: Trofeo de bronce
+z.head: Zona del cuello
+z.heart: Zona del pecho
+z.lungs: Costado
+z.neck: Cuello
+z.jaw: Cabeza
+z.body: Cuerpo
+z.leg: Pata
+b.head: Cerebro
+b.heart: Corazón
+b.lungs: Pulmones
+b.neck: Cuello
+b.clean: de un disparo
+b.long: disparo lejano
+b.moving: en movimiento
+b.double: doblete
+b.streak: racha {n}
+b.silent: caza silenciosa
+b.gold: trofeo de oro
+b.silver: trofeo de plata
+b.bronze: trofeo de bronce
+r.win: Victoria
+r.draw: Empate
+r.lose: Gana el rival
+r.winSub: Superaste a tu rival por {d} puntos.
+r.record:  Nuevo récord.
+r.drawSub: Mismo marcador.
+r.loseSub: Te faltaron {d} puntos. Mejora la óptica o el estabilizador en el arsenal.
+r.unlock:  Nuevo lugar desbloqueado: «{n}». La próxima ronda será allí.
+r.toNext:  Faltan {c} copas para «{n}».
+r.you: Tus puntos
+r.kills: Animales capturados
+r.bonus: Bonus
+r.acc: Precisión
+r.cups: Copas
+r.coins: Monedas
+r.week: Puntos semanales
+r.heads:  (cerebro: {n})
+r.again: Otra ronda
+r.menu: Menú
+ars.wallet: {n} monedas
+ars.weapons: Dardos
+ars.upg: Mejoras para todas las armas
+wp.lesnik: Carabina «Guardabosques»
+wp.lesnik.k: Cerrojo .308
+wp.lesnik.d: Un arma fiable para bosque y taiga.
+wp.vepr: Semiautomático «Jabalí»
+wp.vepr.k: Carabina semiautomática
+wp.vepr.d: Disparos rápidos seguidos, ideal para rematar a los que huyen. Menos daño.
+wp.bow: Arco «Sombra»
+wp.bow.k: Arco compuesto
+wp.bow.d: Silencioso: un fallo no asusta a los animales. La flecha cae mucho a distancia.
+wp.sokol: Francotirador «Halcón»
+wp.sokol.d: Para disparos lejanos: munición potente, poca deriva por viento y gran óptica.
+wp.safari: Express «Safari»
+wp.safari.k: Doble cañón .470
+wp.safari.d: Dardo potente para caza mayor a corta distancia.
+set.title: Ajustes
+set.name: Nombre del cazador
+set.nameHint: Se muestra en la clasificación.
+set.save: Guardar
+set.saved: Guardado
+set.lang: Idioma
+set.sound: Sonido: {v}
+hall.title: Salón de la fama
+hall.sum: Oro: {g}, plata: {s}, bronce: {b}. Total cazado: {n}.
+hall.none: Aún no cazado
+hall.best: Mejor: {w} kg{m}
+hall.count: Cazados: {n}
+hall.score: puntuación {q}
+hall.tip: Cuanto más grande el animal y sus cuernas o colmillos, más alta la puntuación de captura. Busca los más grandes con la mira.
+rw.title: Resultados de la semana
+rw.place: ¡Quedaste en el puesto {n}!
+rw.open: Abrir
+rw.take: Recoger
+rw.coins: +{n} monedas
+rw.cups: +{n} copas
+rw.weapon: Nuevo dardo: {n}
+rw.upg: Mejora: {n}
+rw.none: Sin premio esta vez. Más suerte la próxima semana.
+ars.skins: Aspectos
+f.charge: ¡{a} carga contra ti!
+f.attack: {a} te atacó: −150 puntos
+b.stop: ataque detenido
+set.credits: Créditos
+set.blood: Efectos de impacto: {v}
+set.hands: Manos: {v}
+ars.chests: Cofres
+rw.bought: Abriendo el cofre
+rw.skin: Aspecto: {n}
+wp.rare: raro
+r.rew: Mira un anuncio y recibe {c} monedas. Bono por impactos limpios de esta ronda: {n}
+r.rewGot: Has recibido {c} monedas por impactos limpios
+hint.touch: Desliza para mirar alrededor. Mantén pulsada la pantalla para apuntar y suelta para lanzar el dardo. Zoom con los botones de la izquierda.
+tut.skip: Saltar
+tut.look: Mueve el ratón para mirar alrededor
+tut.look.t: Desliza para mirar alrededor
+tut.find: Los puntos naranjas de la brújula muestran dónde están los animales
+tut.aim: El botón derecho abre la mira. La rueda hace zoom
+tut.aim.t: Mantén pulsada la pantalla para abrir la mira. Zoom con los botones de la izquierda
+tut.shoot: El botón izquierdo lanza un dardo. Shift contiene la respiración
+tut.shoot.t: Suelta el dedo para lanzar el dardo
+tut.goal: El animal de la licencia da puntos dobles. Un impacto limpio en zona vulnerable da bonificación
+r.rewNo: El anuncio no está disponible ahora. No se ha añadido la bonificación
+help.1: Desliza la pantalla o arrastra el ratón para mirar alrededor. Los puntos de la brújula muestran animales cercanos; el naranja es el objetivo de tu licencia y da puntos dobles.
+help.2: La primera pulsación de «Fuego» sube la mira y la siguiente dispara. Cambia el zoom con el control de la derecha, pellizcando con dos dedos o con la rueda del ratón. Mantén «Aliento» para estabilizar la mira.
+help.3: Los mejores dardos van a zonas vulnerables (cuello y pecho bajo detrás de la pata delantera). Un impacto en el cuerpo o la pata es más débil: el animal sigue y hace falta otro dardo.
+help.4: La bala cae con la distancia y el viento la desvía. El anillo naranja y la trayectoria punteada en la mira muestran dónde impactará realmente.
+help.5: Bonus: cerebro +120, corazón +90, pulmones +50, cuello +30, además de disparos únicos, lejanos, a blancos en movimiento, dobletes, rachas y caza con arco.
+help.6: Cada animal tiene su propio peso y tamaño de cuernas o colmillos. Los grandes dan trofeos de bronce, plata y oro, y los mejores van al Salón de la fama.
+help.7: Las victorias dan copas, que desbloquean nuevos lugares. Los puntos de cada ronda cuentan para la clasificación semanal: los mejores reciben cofres de oro, plata y bronce.
+help.8: Cada arma tiene su daño, alcance, cargador y mira. Recarga con el botón «Recargar» o la tecla <kbd>R</kbd>.
+help.9: En el ordenador, haz clic en la pantalla y la mira seguirá al ratón. Botón izquierdo o <kbd>Espacio</kbd>: apuntar y disparar; derecho o <kbd>E</kbd>: bajar la mira; <kbd>Shift</kbd>: aliento; <kbd>Esc</kbd>: pausa.
+title: Vahşi İz
+lede: 90 saniyelik canlı yakalama düellosu. İzini sür, dürbüne al ve rakibini geç.
+menu.play: Yakala
+menu.adam.full: Adam · bebek
+menu.adam.hint: Dokunuş ve baloncuk
+menu.pets: Evcil
+menu.pets.hint: Yaşa göre antrenman
+menu.maps: Bölgeler
+menu.ars: Cephanelik
+menu.help: Nasıl oynanır
+menu.hall: Şöhret Salonu
+menu.league: Sıralama
+menu.settings: Ayarlar
+menu.loc: Bölge: {n}
+menu.next: “{n}” için: {a}/{b} kupa
+menu.allopen: Tüm bölgeler açık
+intro.lic: {m}: av lisansı
+intro.x2: Bu hayvan çift puan verir
+f.miss: Iska
+f.noammo: Mermi bitti
+f.wound: {z}: yaralandı, işini bitir
+f.kill: {z}: yakalandı {a}, {d} m
+f.finishM: İşi bitirildi
+f.finishF: İşi bitirildi
+f.escM: Yaralı {a} kaçtı
+f.escF: Yaralı {a} kaçtı
+f.rival: Rakip avladı: {a} +{p}
+f.mouse: Nişan için fareyi oynatın; ekran kenarında kamera döner
+tier.gold: Altın trofe
+tier.silver: Gümüş trofe
+tier.bronze: Bronz trofe
+z.head: Boyun bölgesi
+z.heart: Göğüs bölgesi
+z.lungs: Yan
+z.neck: Boyun
+z.jaw: Kafa
+z.body: Gövde
+z.leg: Bacak
+b.head: Beyin
+b.heart: Kalp
+b.lungs: Akciğer
+b.neck: Boyun
+b.clean: tek atış
+b.long: uzak atış
+b.moving: koşan hedef
+b.double: çifte
+b.streak: seri {n}
+b.silent: sessiz av
+b.gold: altın trofe
+b.silver: gümüş trofe
+b.bronze: bronz trofe
+r.win: Zafer
+r.draw: Berabere
+r.lose: Rakip kazandı
+r.winSub: Rakibini {d} puan farkla geçtin.
+r.record:  Yeni rekor.
+r.drawSub: Skor eşit.
+r.loseSub: {d} puan eksik kaldın. Cephanelikte optiği veya dengeleyiciyi geliştir.
+r.unlock:  Yeni bölge açıldı: “{n}”. Sonraki tur orada.
+r.toNext:  “{n}” için {c} kupa kaldı.
+r.you: Puanın
+r.riv: Rakip
+r.kills: Yakalanan hayvan
+r.bonus: Bonuslar
+r.acc: İsabet
+r.cups: Kupa
+r.coins: Altın
+r.week: Haftalık puan
+r.heads:  (beyin: {n})
+r.again: Tekrar avlan
+r.menu: Menü
+ars.wallet: {n} altın
+ars.weapons: Dartlar
+ars.upg: Tüm silahlar için geliştirmeler
+wp.lesnik: “Ormancı” karabina
+wp.lesnik.k: Sürgülü .308
+wp.lesnik.d: Orman ve tayga için güvenilir bir silah.
+wp.vepr: “Yaban” yarı otomatik
+wp.vepr.k: Yarı otomatik karabina
+wp.vepr.d: Peş peşe hızlı atış, kaçanları bitirmek için ideal. Hasarı düşük.
+wp.bow: “Gölge” makaralı yay
+wp.bow.k: Yay ve oklar
+wp.bow.d: Sessiz: ıska hayvanları korkutmaz. Ok uzakta çok düşer.
+wp.sokol: “Şahin” keskin nişancı
+wp.sokol.d: Uzak atışlar için: güçlü mermi, az rüzgâr sapması, güçlü optik.
+wp.safari: “Safari” çift namlu
+wp.safari.k: Çift namlulu .470
+wp.safari.d: Yakın mesafede iri hayvan için güçlü dart.
+set.title: Ayarlar
+set.name: Avcı adı
+set.nameHint: Sıralamada görünür.
+set.save: Kaydet
+set.saved: Kaydedildi
+set.lang: Dil
+set.sound: Ses: {v}
+hall.title: Şöhret Salonu
+hall.sum: Altın: {g}, gümüş: {s}, bronz: {b}. Toplam av: {n}.
+hall.none: Henüz avlanmadı
+hall.best: En iyi: {w} kg{m}
+hall.count: Avlanan: {n}
+hall.score: puan {q}
+hall.tip: Hayvan ve boynuzları ya da dişleri ne kadar büyükse yakalama puanı o kadar yüksek. Dürbünde en irilerini arayın.
+rw.title: Hafta sonuçları
+rw.place: {n}. oldun!
+rw.open: Aç
+rw.take: Al
+rw.coins: +{n} altın
+rw.cups: +{n} kupa
+rw.weapon: Yeni dart: {n}
+rw.upg: Geliştirme: {n}
+rw.none: Bu sefer ödül yok. Gelecek hafta bol şans.
+ars.skins: Kaplamalar
+f.charge: {a} saldırıya geçti!
+f.attack: {a} sana saldırdı: −150 puan
+b.stop: saldırı durduruldu
+set.credits: Emeği geçenler
+set.blood: İsabet efektleri: {v}
+set.hands: Eller: {v}
+ars.chests: Sandıklar
+rw.bought: Sandık açılıyor
+rw.skin: Kaplama: {n}
+wp.rare: nadir
+r.rew: Reklam izle ve {c} jeton al. Bu turdaki temiz isabetler için bonus: {n}
+r.rewGot: Temiz isabetler için {c} jeton alındı
+hint.touch: Etrafa bakmak için kaydırın. Nişan almak için ekrana basılı tutun, ateş etmek için bırakın. Yakınlaştırma soldaki düğmelerle.
+tut.skip: Geç
+tut.look: Etrafa bakmak için fareyi hareket ettirin
+tut.look.t: Etrafa bakmak için kaydırın
+tut.find: Pusuladaki turuncu noktalar hayvanların yerini gösterir
+tut.aim: Sağ fare tuşu dürbünü açar. Tekerlek yakınlaştırır
+tut.aim.t: Dürbünü açmak için ekrana basılı tutun. Yakınlaştırma soldaki düğmelerle
+tut.shoot: Sol fare tuşu dart atar. Shift nefesi tutar
+tut.shoot.t: Dart atmak için parmağınızı bırakın
+tut.goal: Lisanstaki hayvan çift puan verir. Zayıf noktaya temiz isabet bonus verir
+r.rewNo: Reklam şu anda kullanılamıyor. Bonus eklenmedi
+help.1: Etrafa bakmak için ekranı kaydırın veya fareyi sürükleyin. Pusuladaki noktalar yakındaki hayvanları gösterir; turuncu olan lisans hedefinizdir ve çift puan verir.
+help.2: “Ateş” tuşuna ilk basış dürbünü kaldırır, ikincisi ateş eder. Yakınlaştırmayı sağdaki kaydırıcıyla, iki parmakla veya fare tekerleğiyle değiştirin. Dürbünü sabitlemek için “Nefes”i basılı tutun.
+help.3: En iyi dartlar zayıf noktalara gider (boyun ve ön bacağın arkası). Gövde veya bacak zayıf etki verir — hayvan uzaklaşır, ikinci dart gerekir.
+help.4: Mermi mesafeyle düşer, rüzgâr da onu yana iter. Dürbündeki turuncu halka ve noktalı yörünge merminin gerçekten nereye gideceğini gösterir.
+help.5: Bonuslar: beyin +120, kalp +90, akciğer +50, boyun +30; ayrıca tek atış, uzak atış, koşan hedef, çifte, isabet serisi ve yayla av.
+help.6: Her hayvanın kendi ağırlığı ve boynuz ya da diş boyu vardır. İri olanlar bronz, gümüş ve altın trofe verir; en iyileri Şöhret Salonu’na girer.
+help.7: Galibiyetler kupa kazandırır, kupalar yeni bölgeler açar. Tur puanları haftalık sıralamaya eklenir: en iyiler altın, gümüş ve bronz sandık alır.
+help.8: Her silahın kendi hasarı, menzili, şarjörü ve dürbünü vardır. “Doldur” tuşu veya <kbd>R</kbd> ile doldurun.
+help.9: Bilgisayarda ekrana tıklayın, dürbün fareyi izler. Sol tuş veya <kbd>Boşluk</kbd> nişan ve atış, sağ tuş veya <kbd>E</kbd> dürbünü indirir, <kbd>Shift</kbd> nefes, <kbd>Esc</kbd> duraklatır.
+f.escF: f.escM
+f.finishF: f.finishM
+r.draw: r.lose
