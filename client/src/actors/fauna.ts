@@ -175,31 +175,141 @@ export function createNpcMesh(n: NpcState): THREE.Group {
   const scale = n.role === 'child' ? 0.62 : n.role === 'elder' ? 0.92 : 1;
   const hips = new THREE.Group();
   hips.scale.setScalar(scale);
-  const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 5, 10), M(pal.cloth)));
+  const skin = M(pal.skin);
+  const cloth = M(pal.cloth);
+  const hairMat = M(pal.hair);
+  const accent = M(pal.accent);
+  const dark = M('#3a2a1a');
+
+  const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 12, 24), cloth));
   torso.position.y = 1.15;
-  const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), M(pal.skin)));
+  const chest = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.19, 22, 16), cloth));
+  chest.position.set(0, 1.28, 0.02);
+  chest.scale.set(1.1, 0.62, 0.85);
+  const shoulderL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), cloth));
+  const shoulderR = shoulderL.clone();
+  shoulderL.position.set(-0.27, 1.34, 0);
+  shoulderR.position.set(0.27, 1.34, 0);
+
+  const neck = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.11, 16, 3), skin));
+  neck.position.y = 1.46;
+  const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.17, 28, 22), skin));
   head.position.y = 1.58;
-  const hair = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), M(pal.hair)));
+  const jaw = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 12), skin));
+  jaw.position.set(0, 1.48, 0.03);
+  jaw.scale.set(1.05, 0.5, 0.9);
+  const earL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), skin));
+  const earR = earL.clone();
+  earL.position.set(-0.16, 1.58, 0);
+  earR.position.set(0.16, 1.58, 0);
+  earL.scale.set(0.55, 1, 0.8);
+  earR.scale.set(0.55, 1, 0.8);
+  const eyeMat = M('#1a120c');
+  const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), eyeMat));
+  const eyeR = eyeL.clone();
+  eyeL.position.set(-0.045, 1.6, 0.15);
+  eyeR.position.set(0.045, 1.6, 0.15);
+
+  const hair = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 18), hairMat));
   hair.position.y = 1.62;
   hair.scale.set(1.05, n.gender === 'f' ? 0.75 : 1.0, 1.1);
-  const sash = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 6, 14), M(pal.accent)));
+  if (n.gender === 'f') {
+    const braid = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.28, 8, 14), hairMat));
+    braid.position.set(0.12, 1.35, -0.08);
+    braid.rotation.x = 0.35;
+    hips.add(braid);
+  } else if (n.role === 'elder') {
+    const bun = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), hairMat));
+    bun.position.set(0, 1.74, -0.02);
+    hips.add(bun);
+  }
+
+  const sash = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 12, 28), accent));
   sash.rotation.x = Math.PI / 2;
   sash.position.y = 1.05;
+  const belt = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.02, 10, 24), dark));
+  belt.rotation.x = Math.PI / 2;
+  belt.position.y = 0.92;
+
+  const pelvis = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 14), cloth));
+  pelvis.position.y = 0.88;
+  pelvis.scale.set(1.1, 0.45, 0.85);
+
+  const thighL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.22, 10, 18), dark));
+  const thighR = thighL.clone();
+  thighL.position.set(-0.1, 0.58, 0);
+  thighR.position.set(0.1, 0.58, 0);
+  const calfL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.2, 10, 16), dark));
+  const calfR = calfL.clone();
+  calfL.position.set(-0.1, 0.28, 0);
+  calfR.position.set(0.1, 0.28, 0);
+  const footL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.1, 8, 14), dark));
+  const footR = footL.clone();
+  footL.rotation.x = Math.PI / 2;
+  footR.rotation.x = Math.PI / 2;
+  footL.position.set(-0.1, 0.05, 0.04);
+  footR.position.set(0.1, 0.05, 0.04);
+
+  const armL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.28, 10, 16), skin));
+  const armR = armL.clone();
+  armL.position.set(-0.32, 1.05, 0);
+  armR.position.set(0.32, 1.05, 0);
+  const handL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 12), skin));
+  const handR = handL.clone();
+  handL.position.set(-0.32, 0.86, 0.02);
+  handR.position.set(0.32, 0.86, 0.02);
+
   if (n.role === 'hunter') {
-    const spear = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 5), M('#8a6a40')));
+    const spear = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 12, 1), M('#8a6a40')));
     spear.position.set(0.35, 1.1, 0);
-    hips.add(spear);
+    const tip = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 10), M('#c0c4c8')));
+    tip.position.set(0.35, 1.82, 0);
+    hips.add(spear, tip);
   }
   if (n.role === 'trader') {
-    const basket = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 8), M('#a07840')));
+    const basket = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 16, 3), M('#a07840')));
     basket.position.set(-0.35, 1.0, 0.1);
-    hips.add(basket);
+    const lid = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), M('#8a6840')));
+    lid.position.set(-0.35, 1.16, 0.1);
+    lid.scale.set(1, 0.35, 1);
+    hips.add(basket, lid);
   }
-  const legL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.4, 4, 8), M('#3a2a1a')));
-  const legR = legL.clone();
-  legL.position.set(-0.1, 0.42, 0);
-  legR.position.set(0.1, 0.42, 0);
-  hips.add(torso, head, hair, sash, legL, legR);
+  if (n.role === 'rancher') {
+    const hat = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 18, 2), dark));
+    hat.position.y = 1.74;
+    const brim = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 10, 24), dark));
+    brim.rotation.x = Math.PI / 2;
+    brim.position.y = 1.7;
+    hips.add(hat, brim);
+  }
+
+  hips.add(
+    torso,
+    chest,
+    shoulderL,
+    shoulderR,
+    neck,
+    head,
+    jaw,
+    earL,
+    earR,
+    eyeL,
+    eyeR,
+    hair,
+    sash,
+    belt,
+    pelvis,
+    thighL,
+    thighR,
+    calfL,
+    calfR,
+    footL,
+    footR,
+    armL,
+    armR,
+    handL,
+    handR,
+  );
   g.add(hips);
   g.userData.role = n.role;
   g.userData.mood = n.mood;
