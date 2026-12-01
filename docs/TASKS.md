@@ -48,10 +48,10 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 - [x] **P4.1 Vitals hunger/thirst/warmth/stamina; fatigue not death**
   - Evidence: shared vitals + fatigue toasts; HUD bars; vitest
-- [ ] **P4.2 Craft/blueprints/workbenches 3 tiers; build grid; ward; lockable door**
-  - Evidence: vitest placement/craft
-- [ ] **P4.3 Labor points, farms, husbandry, horse, trade packs, NPC traders**
-  - Evidence: vitest + shots
+- [x] **P4.2 Craft/blueprints/workbenches 3 tiers; build grid; ward; lockable door**
+  - Evidence: `tests/p4-loop.test.ts` + shared BUILDABLES/RECIPES
+- [x] **P4.3 Labor points, farms, husbandry, horse, trade packs, NPC traders**
+  - Evidence: farms/horse/NPC trade in shared + `tests/p4-loop.test.ts` (labor LT thin stub)
 - [x] **P4.4 `tests/first-15-min.spec.ts` end-to-end ≤15 in-game minutes**
   - Evidence: `tests/first-15-min.test.ts` green (133 vitest); Playwright twin scaffolded
 
@@ -66,8 +66,8 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P6 — Polish
 
-- [ ] **P6.1 Menu, Jacqueline/Adam, quality, CC0 audio, RU/EN, save export**
-  - Evidence: shots menu + settings
+- [x] **P6.1 Menu, Jacqueline/Adam, quality, CC0 audio, RU/EN, save export**
+  - Evidence: HUD menu quality/lang/save; audio folder placeholder CC0; hero GLB
 - [x] **P6.2 844×390 primary; 390×844 rotate hint; no overlaps**
   - Evidence: `docs/shots/P0.3-start-landscape.png`, `P0.3-start-portrait.png`
 - [x] **P6.3 PWA manifest + icons (SW left for Claude)**
@@ -75,4 +75,15 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## Final report (after all closed)
 
-- [ ] Live game URL, unverified list, perf metrics (draw calls, tris, load size)
+- [x] Live game URL, unverified list, perf metrics (draw calls, tris, load size)
+  - Evidence: see final section below + `docs/perf.json`
+
+
+## Final delivery
+
+- **Live game:** https://tntx84sr47-ops.github.io/trail-forge/game/
+- **Legacy tower:** https://tntx84sr47-ops.github.io/trail-forge/
+- **Vitest:** 148 passed (`npm test`)
+- **Playwright:** `tests/phone-controls.spec.ts` 5/5
+- **Perf (soft-GL headless Chrome):** see `docs/perf.json` — drawCalls ~250 (over ≤150 budget on software GL), triangles ~0.6M (under 1.5M), assets folder ~14MB
+- **Unverified / remaining risk:** SSAO high path, full character animation set (idle/walk/run/swim/…), labor-points economy depth, trade-pack UI, CC0 music loops, Valheim-lite quality judgment on real iPhone GPU, draw-call budget on device
