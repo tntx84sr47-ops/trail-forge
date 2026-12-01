@@ -49,7 +49,7 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 
 Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** closed.
 
-**Green Pages deploy:** `46756260227` on tip `d42569a` — `/game/` pause `#buildSha` must read `d42569a`.
+**Green Pages deploy:** latest successful `Deploy game to GitHub Pages` on `main` (e.g. `46756598885`). Pause `#buildSha` = short SHA of that run’s `headSha` (currently tip `800268a`).
 
 **E0–E8** — RPG Talk (sticky ≤6 m, no per-frame nativeBar); trade/hire/gift/quests; elder peace/ally/war; village specs ×2.5/×0.5; economy clamp + craft-loop ≤15%; craft intermediates + queue; interactive craft map (pan/pinch/goal).
 
