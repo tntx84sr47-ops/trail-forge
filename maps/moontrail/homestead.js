@@ -17,7 +17,7 @@
     { id: 'lakeside', x: 55, z: 40, zone: 'shore', ru: 'Озеро · вода', en: 'Lakeside · water', risk: 1 },
   ];
 
-  const RES = ['wood', 'stone', 'fiber', 'resin', 'scrap', 'bait', 'water', 'hide'];
+  const RES = ['wood', 'stone', 'fiber', 'resin', 'scrap', 'bait', 'water', 'hide', 'fish', 'clay', 'shell', 'bone', 'cloth'];
 
   const RECIPES = [
     { id: 'campfire', ru: 'Костёр', en: 'Campfire', need: { wood: 8, stone: 4 }, unlockTier: 0, build: 'campfire', tip: { ru: 'Тепло и крафт у огня', en: 'Warmth & crafting at the fire' } },
@@ -75,7 +75,7 @@
       claimed: false,
       plotId: null,
       tier: 0,
-      inv: { wood: 0, stone: 0, fiber: 0, resin: 0, scrap: 0, bait: 0, water: 0, hide: 0 },
+      inv: { wood: 0, stone: 0, fiber: 0, resin: 0, scrap: 0, bait: 0, water: 0, hide: 0, fish: 0, clay: 0, shell: 0, bone: 0, cloth: 0 },
       stash: {},
       skills: { capture: 0, gather: 0, craft: 0, petcare: 0 },
       built: [],

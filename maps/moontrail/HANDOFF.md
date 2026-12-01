@@ -146,3 +146,8 @@ npm test
 - Настройки: `save.moontrailKeeper` (Хранитель в Settings)
 - Туземцы: trade / raid / hire / bond / care через `#nativeBar`
 - Мигранты + персоны/статы + дети (infant→adult) — см. `LIVING_WORLD.md`
+
+
+## TrailGear (снаряжение / бой)
+
+Источник: `gear.js`, дизайн: `GEAR_COMBAT.md`. Вкладка Усадьба → Снаряжение. Tab в раунде. Хуки: charge → `applyChargeDamage`, vitals tick, hotbar 1–6.
