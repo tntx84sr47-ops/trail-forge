@@ -60,3 +60,8 @@ Settings include graphics quality (High / Low), blood FX, sound, and language. P
 - **Hardcore** — funny hardcore for two (wild wind, sneaky scope, cheeky rival)
 
 Quests, album collections, and seasonal menu atmosphere included.
+
+
+## Adam mode (toddler)
+
+For Adam (~20 months): big-touch mini-games — tap animals, pop bubbles, finger paint. Hold the corner **hold** button to exit back to parents.
