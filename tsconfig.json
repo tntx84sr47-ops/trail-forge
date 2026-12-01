@@ -10,5 +10,6 @@
     "noEmit": true,
     "types": ["vitest/globals"]
   },
-  "include": ["shared/**/*.ts", "tests/**/*.ts"]
+  "include": ["shared/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["tests/e2e/**"]
 }

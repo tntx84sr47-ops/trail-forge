@@ -169,6 +169,8 @@ async function upgradeForest() {
 }
 upgradeForest();
 
+declare const __TF_BUILD_SHA__: string;
+
 const fauna = new FaunaView();
 const builds = new BuildView();
 const resources = new ResourceView();
@@ -239,6 +241,14 @@ function refreshTfApi() {
         right: [right.x, right.y, right.z] as [number, number, number],
         forward: [forward.x, forward.y, forward.z] as [number, number, number],
       };
+    },
+    /** Inject look delta in screen pixels (swipe right = positive dx). */
+    injectLook(dxPx: number, dyPx = 0) {
+      hud.controls.lookDx += dxPx * 0.0075;
+      hud.controls.lookDy += dyPx * 0.0075;
+    },
+    buildSha() {
+      return typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev';
     },
     game,
     scene,
@@ -767,7 +777,17 @@ function frame(now: number) {
 
   frames++;
   if (now - fpsWall >= 500) {
-    hud.setFps(Math.round((frames * 1000) / (now - fpsWall)));
+    const fps = Math.round((frames * 1000) / (now - fpsWall));
+    hud.setFps(fps);
+    const info = renderer.info;
+    hud.setPerf({
+      fps,
+      drawCalls: info.render.calls,
+      triangles: info.render.triangles,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+      quality: game.state.quality,
+    });
     frames = 0;
     fpsWall = now;
   }

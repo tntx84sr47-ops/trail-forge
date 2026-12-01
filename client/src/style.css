@@ -216,6 +216,7 @@ html, body, #app, #hud, #game-canvas {
 }
 .look-pad {
   pointer-events: auto; position: absolute; inset: 0; z-index: 2;
+  touch-action: none;
 }
 
 /* Thumb-arc combat cluster (safe-area aware) */
@@ -238,13 +239,23 @@ html, body, #app, #hud, #game-canvas {
   transform: scale(var(--btn-scale, 1));
   transform-origin: center;
 }
-.orb.attack { width: 84px; height: 84px; right: 10px; bottom: 64px; border-color: rgba(196,161,90,.55); font-size: 13px; }
-.orb.jump { width: 64px; height: 64px; right: 108px; bottom: 12px; }
-.orb.skill { width: 64px; height: 64px; right: 112px; bottom: 92px; }
-.orb.fire { width: 64px; height: 64px; right: 40px; bottom: 150px; border-color: rgba(217,84,77,.6); }
-.orb.crouch { width: 56px; height: 56px; right: 160px; bottom: 52px; font-size: 11px; }
-.orb.carry { width: 56px; height: 56px; right: 12px; bottom: 0; font-size: 11px; }
-.orb.jac { width: 58px; height: 58px; right: 12px; bottom: 64px; font-size: 10px; }
+.orb.attack { width: 84px; height: 84px; right: 8px; bottom: 52px; border-color: rgba(196,161,90,.55); font-size: 13px; }
+.orb.jump { width: 64px; height: 64px; right: 100px; bottom: 8px; }
+.orb.skill { width: 60px; height: 60px; right: 104px; bottom: 84px; }
+.orb.fire { width: 60px; height: 60px; right: 36px; bottom: 140px; border-color: rgba(217,84,77,.6); }
+.orb.crouch { width: 52px; height: 52px; right: 148px; bottom: 48px; font-size: 11px; }
+.orb.party { width: 54px; height: 54px; right: 8px; bottom: 8px; font-size: 11px; }
+.party-menu {
+  position: absolute; right: 68px; bottom: 8px; z-index: 7;
+  display: flex; flex-direction: column; gap: 4px;
+  background: rgba(8,14,12,.92); border: 1px solid rgba(196,161,90,.4);
+  border-radius: 12px; padding: 6px; min-width: 120px;
+}
+.party-menu[hidden] { display: none !important; }
+.party-menu button {
+  pointer-events: auto; border: 0; border-radius: 8px; padding: 8px 10px;
+  background: rgba(255,255,255,.08); color: var(--ink); font: 600 12px Outfit, sans-serif; text-align: left;
+}
 .orb.on { border-color: var(--ok); filter: brightness(1.08); }
 .orb.latched { border-color: var(--accent); }
 .orb-ico { font-size: 22px; line-height: 1; }
@@ -275,6 +286,15 @@ html, body, #app, #hud, #game-canvas {
   margin-left: 10px; border: 1px solid rgba(255,255,255,.28); background: rgba(0,0,0,.35);
   color: var(--ink); border-radius: 999px; padding: 4px 10px; font: 600 12px Outfit, sans-serif;
 }
+.perf-hud {
+  position: absolute; left: max(8px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 12; pointer-events: none;
+  background: rgba(0,0,0,.72); color: #c8f0a8; border: 1px solid rgba(120,180,100,.45);
+  border-radius: 8px; padding: 6px 10px; font: 600 11px ui-monospace, Menlo, monospace;
+  max-width: min(420px, 70vw); line-height: 1.35;
+}
+.fps-chip.perf-on { outline: 1px solid rgba(120,180,100,.5); }
 .world-prompt {
   pointer-events: none; position: absolute; z-index: 5; transform: translate(-50%, -110%);
   display: grid; justify-items: center; gap: 2px; color: var(--ink); font: 700 12px Outfit, sans-serif;
@@ -369,9 +389,12 @@ html, body, #app, #hud, #game-canvas {
 }
 .native-card.hostile .native-hp i { background: linear-gradient(90deg, #8a1a10, #d4543a); }
 .gather-bar {
-  pointer-events: none; position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top));
-  transform: translateX(-50%);
-  width: min(220px, 48vw); z-index: 4;
+  /* Keep clear of thought-cloud (center) and combat orbs (bottom-right) */
+  pointer-events: none; position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(148px, env(safe-area-inset-bottom));
+  transform: none;
+  width: min(180px, 36vw); z-index: 4;
 }
 .gather-card {
   background: rgba(12,18,14,.72); border: 1px solid rgba(120,180,100,.4); border-radius: 10px;
@@ -415,9 +438,13 @@ html, body, #app, #hud, #game-canvas {
   text-shadow: 0 1px 4px #000; animation: tut-pulse 1.2s ease-in-out infinite;
 }
 .tutorial .tut-text { opacity: 0.9; }
-.tutorial[data-place="stick"] { left: max(16px, env(safe-area-inset-left)); bottom: max(160px, env(safe-area-inset-bottom)); }
-.tutorial[data-place="look"] { right: max(180px, env(safe-area-inset-right)); top: 42%; }
-.tutorial[data-place="action"] { right: max(16px, env(safe-area-inset-right)); bottom: max(200px, env(safe-area-inset-bottom)); }
+.tutorial[data-place="stick"] { left: max(16px, env(safe-area-inset-left)); bottom: max(168px, env(safe-area-inset-bottom)); }
+.tutorial[data-place="look"] { left: 50%; top: 18%; right: auto; transform: translateX(-50%); max-width: min(280px, 50vw); }
+.tutorial[data-place="action"] { left: 50%; right: auto; bottom: max(96px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(260px, 48vw); }
+.tutorial .tut-skip { pointer-events: auto; margin-left: 8px; }
+.need-miss { color: #e07060; font-weight: 700; }
+.need-ok { color: #9ccc7a; }
+.hint-craft.ready { outline: 1px solid #7dba6a; }
 .tutorial[data-place="bag"] { right: max(56px, env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
 .tutorial {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;

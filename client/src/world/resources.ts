@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { ResourceNode } from '@shared/index.ts';
+import { RESOURCE_DRAW_DIST, RESOURCE_DRAW_MAX } from './lod.ts';
 
 function M(c: number | string, rough = 0.9) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.04 });
@@ -90,9 +91,9 @@ export class ResourceView {
     // Near+mid ring so harvestables don't pop in only at feet (owner: map draws too late)
     const ranked = nodes
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
-      .filter((x) => x.d < 70)
+      .filter((x) => x.d < RESOURCE_DRAW_DIST)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 10);
+      .slice(0, RESOURCE_DRAW_MAX);
     const keep = new Set(ranked.map((x) => x.n.id));
     if (nearId) keep.add(nearId);
 

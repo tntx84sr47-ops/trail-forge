@@ -33,8 +33,21 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 | **E6** Economy 30-day + craft-loop ≤15% | `tests/e-dialog-economy.test.ts` | — |
 | **E7** Craft intermediates + queue + durability | `tests/e-dialog-economy.test.ts` | — |
 | **E8** Interactive craft map | `tests/e2e/e-dialog-craftmap.spec.ts` | `docs/shots/E-craftmap-land.png`, `E-craftnode-land.png` |
+| **F1** Pages CI + pause SHA = commit | `tsc` + `vitest` + Pages workflow SHA grep | pause menu `#buildSha` |
+| **F2** Camera swipe right → yaw right | `tests/e2e/f2-look-swipe.spec.ts` (`__tf.cameraBasis` / `injectLook`) | — |
+| **F3** HUD non-overlap (844×390 / 932×430) | `tests/e2e/f3-hud-overlap.spec.ts` | — |
+| **F4** EN mode has no Cyrillic | `tests/e2e/f4-en-no-cyrillic.spec.ts` | — |
+| **F5** Thought cloud affordable → Can✓ + next goal | `tests/hints-a1.test.ts` | `docs/shots/A1-*` |
+| **F6** Village 20-day economy (3 seeds) | `tests/f6-village-economy.test.ts` | `docs/shots/V-day20-land.png` |
+| **F7** GLB/cottage houses, grass, crowns | village-meshes + terrain/forest | `docs/shots/G-village-land.png`, `G-forest-land.png`, `G-camp-land.png` |
+| **F8** Seeded RNG only; 10‑min hash | `tests/determinism-f8.test.ts` | — |
+| **A2** Presence ▲ green/gray; offline sleep+invuln | `tests/jacqueline-j1.test.ts` | `docs/shots/J-*` |
+| **A5** `?perf=1` fps/draws/tris/mem/quality + 10s auto-Q | HUD `#perfHud` + main autoQ | — |
+| **A6** Core loop via `__tf.state` | `tests/a6-core-loop.test.ts` + `tests/first-15-min.test.ts` | — |
+| **A7** First 15 min UX pass | `tests/first-15-min.test.ts` | `docs/shots/G-*` / play shots |
+| **A8** Owner QA 5 min + iPhone `?perf=1` | `docs/OWNER_QA.md` | — |
 
-Checklist: Controls/UX closed; **V1–V9 living villages closed**; **Z + G closed**; **J1–J3 Jacqueline closed**; **E0–E8 natives/dialog/economy/craftmap closed**; A2–A8 pending owner text.
+Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** in this table — **green Pages deploy # pending after push**.
 
 **E0–E8** — RPG Talk (sticky ≤6 m, no per-frame nativeBar); trade/hire/gift/quests; elder peace/ally/war; village specs ×2.5/×0.5; economy clamp + craft-loop ≤15%; craft intermediates + queue; interactive craft map (pan/pinch/goal).
 

@@ -62,6 +62,14 @@ export interface HudHandles {
   root: HTMLElement;
   controls: HudControls;
   setFps(n: number): void;
+  setPerf(stats: {
+    fps: number;
+    drawCalls: number;
+    triangles: number;
+    geometries: number;
+    textures: number;
+    quality: string;
+  } | null): void;
   setPos(x: number, z: number): void;
   setMode(mode: 'third' | 'first'): void;
   setCharacter(id: string): void;
@@ -103,6 +111,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </div>
       <div class="top-actions">
         <span class="fps-chip"><i id="fps">0</i> FPS</span>
+        <div id="perfHud" class="perf-hud" hidden></div>
         <button type="button" class="icon-btn" data-act="bag" title="bag">🎒</button>
         <button type="button" class="icon-btn" data-act="menu" title="menu">☰</button>
         <button type="button" class="chip tiny" data-act="lang">EN</button>
@@ -118,7 +127,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="tutorial" class="tutorial" hidden aria-live="polite">
       <span class="tut-arrow" id="tutArrow" aria-hidden="true">↙</span>
       <span class="tut-text" data-i18n="tutorial.1"></span>
-      <button type="button" id="tutSkip" class="tut-skip">Пропустить</button>
+      <button type="button" id="tutSkip" class="tut-skip" data-i18n="tutorial.skip">Skip</button>
     </div>
     <div id="toastStack" class="toast-stack" aria-live="polite"></div>
     <div id="worldPrompt" class="world-prompt" hidden></div>
@@ -141,15 +150,19 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div class="combat" id="combat">
       <button type="button" class="orb crouch" data-btn="crouch" data-i18n="btn.crouch">Crouch</button>
       <button type="button" class="orb jump" data-btn="jump" data-i18n="btn.jump"></button>
-      <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim"></button>
+      <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim" hidden></button>
       <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
       <button type="button" class="orb attack" data-btn="action" data-i18n="btn.action">
         <span class="orb-ico" id="actionIco">✊</span>
         <span class="orb-cap" id="actionCap" hidden></span>
         <svg class="orb-ring" viewBox="0 0 84 84" aria-hidden="true"><circle id="actionRing" cx="42" cy="42" r="36" /></svg>
       </button>
-      <button type="button" class="orb carry" data-btn="carry" data-i18n="btn.carry"></button>
-      <button type="button" class="orb jac" data-btn="jac" data-i18n="btn.jacqueline">Jacqueline</button>
+      <button type="button" class="orb party" data-btn="party" data-i18n="btn.party">Team</button>
+      <div id="partyMenu" class="party-menu" hidden>
+        <button type="button" data-party="jac-toggle" data-i18n="btn.jacqueline">Jacqueline</button>
+        <button type="button" data-party="adam" data-i18n="btn.carry">Adam</button>
+        <button type="button" data-party="jac-order" data-i18n="btn.jac_come">Come</button>
+      </div>
     </div>
 
     <div class="hotbar" id="hotbar"></div>
@@ -346,35 +359,41 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   /** A1: craft-hint thought cloud over hero; goal icon only over others. */
   function renderThoughts(g: Game) {
     const bits: string[] = [];
-    const local = hintsFor(g.state, LOCAL_PLAYER_ID);
+    const loc = getLocale() === 'en' ? 'en' : 'ru';
+    const local = hintsFor(g.state, LOCAL_PLAYER_ID, loc);
     const p = g.state.player.position;
     const heroPos = worldToHud(p.x, p.y + 1.85, p.z, g);
     const left = heroPos.onScreen ? heroPos.left : window.innerWidth * 0.5;
-    const top = heroPos.onScreen ? Math.max(64, heroPos.top - 8) : window.innerHeight * 0.28;
+    const top = heroPos.onScreen ? Math.max(64, heroPos.top - 8) : window.innerHeight * 0.22;
 
     const craftIcons = local.craftable
       .slice(0, 4)
       .map(
         (c) =>
-          `<button type="button" class="hint-craft" data-craft-recipe="${c.recipeId}" title="${c.label}">${c.icon}</button>`,
+          `<button type="button" class="hint-craft ${c.ready ? 'ready' : ''}" data-craft-recipe="${c.recipeId}" title="${c.label}">${c.icon}${c.ready ? '✓' : ''}</button>`,
       )
       .join('');
-    const line1 = `<div class="hint-line hint-now"><span class="hint-k">Можно:</span>${craftIcons || '<span class="hint-empty">—</span>'}</div>`;
+    const line1 = `<div class="hint-line hint-now"><span class="hint-k">${t('hint.can')}:</span>${craftIcons || '<span class="hint-empty">—</span>'}</div>`;
     const goal = local.goal;
     const haveNeed = goal
       ? `${goal.icon} ${goal.label}: ${Object.keys(goal.need)
-          .map((id) => `${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${goal.have[id as keyof typeof goal.have] ?? 0}/${goal.need[id as keyof typeof goal.need] ?? 0}`)
+          .map((id) => {
+            const have = goal.have[id as keyof typeof goal.have] ?? 0;
+            const need = goal.need[id as keyof typeof goal.need] ?? 0;
+            const miss = have < need;
+            return `<span class="${miss ? 'need-miss' : 'need-ok'}">${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${have}/${need}</span>`;
+          })
           .join(' ')}`
       : '';
     const line2 = goal
-      ? `<div class="hint-line hint-goal" data-cycle-goal="1"><span class="hint-k">Цель:</span> ${haveNeed}</div>`
+      ? `<div class="hint-line hint-goal" data-cycle-goal="1"><span class="hint-k">${t('hint.goal')}:</span> ${haveNeed}</div>`
       : '';
     const line3 =
       goal && Object.keys(goal.missing).length
-        ? `<div class="hint-line hint-miss">→ ещё ${Object.entries(goal.missing)
-            .map(([id, n]) => `${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${n}`)
+        ? `<div class="hint-line hint-miss">${t('hint.still')} ${Object.entries(goal.missing)
+            .map(([id, n]) => `<span class="need-miss">${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${n}</span>`)
             .join(' ')}</div>`
-        : `<div class="hint-line hint-miss hint-ok">→ хватает</div>`;
+        : '';
     bits.push(
       `<div class="thought-cloud" data-who="hero" data-a1="craft" style="left:${left}px;top:${top}px">${line1}${line2}${line3}</div>`,
     );
@@ -704,16 +723,30 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
   // Right half = look (except buttons — combat has higher z-index + pointer-events)
   const lookPad = root.querySelector('#lookPad') as HTMLElement;
+  lookPad.style.touchAction = 'none';
   let lookId: number | null = null;
+  let lookTouchId: number | null = null;
   let lastLX = 0;
   let lastLY = 0;
   let lookSmoothX = 0;
   let lookSmoothY = 0;
-  lookPad.addEventListener('pointerdown', (e) => {
+  function inLookZone(clientX: number) {
     const leftHand = game.state.controls?.leftHand;
-    const frac = e.clientX / window.innerWidth;
-    const inLook = leftHand ? frac < 0.55 : frac > 0.4;
-    if (!inLook) return;
+    const frac = clientX / Math.max(1, window.innerWidth);
+    return leftHand ? frac < 0.55 : frac > 0.4;
+  }
+  function applyLookDelta(clientX: number, clientY: number) {
+    const rawX = (clientX - lastLX) * 0.0075;
+    const rawY = (clientY - lastLY) * 0.0075;
+    lastLX = clientX;
+    lastLY = clientY;
+    lookSmoothX = lookSmoothX * 0.25 + rawX * 0.75;
+    lookSmoothY = lookSmoothY * 0.25 + rawY * 0.75;
+    controls.lookDx += lookSmoothX;
+    controls.lookDy += lookSmoothY;
+  }
+  lookPad.addEventListener('pointerdown', (e) => {
+    if (!inLookZone(e.clientX)) return;
     if (lookId != null) return;
     lookId = e.pointerId;
     lookPad.setPointerCapture(e.pointerId);
@@ -723,24 +756,53 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   });
   lookPad.addEventListener('pointermove', (e) => {
     if (e.pointerId !== lookId) return;
-    const rawX = (e.clientX - lastLX) * 0.0055;
-    const rawY = (e.clientY - lastLY) * 0.0055;
-    lastLX = e.clientX;
-    lastLY = e.clientY;
-    // light smoothing, no inertia
-    lookSmoothX = lookSmoothX * 0.35 + rawX * 0.65;
-    lookSmoothY = lookSmoothY * 0.35 + rawY * 0.65;
-    controls.lookDx += lookSmoothX;
-    controls.lookDy += lookSmoothY;
+    applyLookDelta(e.clientX, e.clientY);
   });
   const endLook = (e: PointerEvent) => {
     if (e.pointerId === lookId) lookId = null;
   };
   lookPad.addEventListener('pointerup', endLook);
   lookPad.addEventListener('pointercancel', endLook);
+  // CDP / iOS touch path (PointerEvent may not fire from Input.dispatchTouchEvent)
+  lookPad.addEventListener(
+    'touchstart',
+    (e) => {
+      if (lookTouchId != null) return;
+      const t = e.changedTouches[0];
+      if (!t || !inLookZone(t.clientX)) return;
+      e.preventDefault();
+      lookTouchId = t.identifier;
+      lastLX = t.clientX;
+      lastLY = t.clientY;
+      lookSmoothX = lookSmoothY = 0;
+    },
+    { passive: false },
+  );
+  lookPad.addEventListener(
+    'touchmove',
+    (e) => {
+      if (lookTouchId == null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i]!;
+        if (t.identifier !== lookTouchId) continue;
+        e.preventDefault();
+        applyLookDelta(t.clientX, t.clientY);
+        break;
+      }
+    },
+    { passive: false },
+  );
+  const endTouchLook = (e: TouchEvent) => {
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i]!.identifier === lookTouchId) lookTouchId = null;
+    }
+  };
+  lookPad.addEventListener('touchend', endTouchLook);
+  lookPad.addEventListener('touchcancel', endTouchLook);
 
   let aimingHeld = false;
   let crouchOn = false;
+  const partyMenu = root.querySelector('#partyMenu') as HTMLElement;
   root.querySelectorAll('[data-btn]').forEach((btn) => {
     const el = btn as HTMLButtonElement;
     const kind = el.dataset.btn!;
@@ -754,14 +816,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         controls.action = true;
         controls.actionHold = true;
       }
-      if (kind === 'carry') game.command({ type: 'toggleCarryAdam' });
-      if (kind === 'jac') {
-        const jac = game.state.companions.jacqueline;
-        if (jac.controller === 'ai') {
-          game.command({ type: 'jacquelineOrder', mode: jac.mode === 'follow' ? 'wait' : 'follow' });
-        } else {
-          game.command({ type: 'setCharacter', id: 'jacqueline' });
-        }
+      if (kind === 'party') {
+        partyMenu.hidden = !partyMenu.hidden;
       }
       if (kind === 'crouch') {
         crouchOn = !crouchOn;
@@ -785,18 +841,33 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     el.addEventListener('pointerup', endBtn);
     el.addEventListener('pointercancel', endBtn);
   });
+  partyMenu.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const t = (e.target as HTMLElement).closest('[data-party]') as HTMLElement | null;
+    if (!t) return;
+    const act = t.dataset.party;
+    if (act === 'adam') game.command({ type: 'toggleCarryAdam' });
+    if (act === 'jac-toggle') game.command({ type: 'setCharacter', id: 'jacqueline' });
+    if (act === 'jac-order') {
+      const jac = game.state.companions.jacqueline;
+      game.command({ type: 'jacquelineOrder', mode: jac.mode === 'follow' ? 'wait' : 'follow' });
+    }
+    partyMenu.hidden = true;
+  });
 
   function renderMenu() {
     menuEl.hidden = game.state.panel !== 'menu' && game.state.panel !== 'pause';
     if (menuEl.hidden) return;
     const paused = game.state.panel === 'pause';
     const ver = typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0';
+    const sha = typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev';
     menuEl.className = `menu ${game.state.familyMode ? 'family' : ''}`;
     menuEl.innerHTML = `
       <div class="menu-card">
         <h1>${t('app.title')}</h1>
         <p>${t('app.subtitle')}</p>
-        <p class="ver-line">${t('menu.version')} ${ver}</p>
+        <p class="ver-line" data-build-sha="${sha}">${t('menu.version')} ${ver} · <code id="buildSha">${sha}</code></p>
         ${
           paused
             ? `<button data-m="resume">${t('menu.resume')}</button>
@@ -1324,9 +1395,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             ? locale === 'en'
               ? spec.name.en
               : spec.name.ru
-            : locale === 'en'
-              ? 'gather'
-              : 'добыча';
+            : t('craftmap.gather');
           return `<li>${ITEMS[id]?.icon ?? id} ${id}: ${have}/${qty} · ${where}</li>`;
         })
         .join('');
@@ -1505,7 +1574,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     } else if (p === 'village') {
       const v = game.state.villages.find((x) => x.id === game.state.selectedVillageId) ?? game.state.villages[0];
       if (!v) {
-        panelEl.innerHTML = `<h3>Village</h3><p>Нет деревни рядом</p><button type="button" data-x="1">✕</button>`;
+        panelEl.innerHTML = `<h3>${t('village.title')}</h3><p>${t('village.none')}</p><button type="button" data-x="1">✕</button>`;
       } else {
         const locale = getLocale();
         const name = locale === 'ru' ? v.name.ru : v.name.en;
@@ -1526,9 +1595,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                 })
                 .filter(Boolean)
                 .join(' ');
-              return `<div class="v-proj"><b>${v.project.type}</b> · ${b?.stage ?? '?'} (${Math.round((b?.progress ?? 0) * 100)}%)<div class="muted">нужно: ${miss || '—'}</div></div>`;
+              return `<div class="v-proj"><b>${v.project.type}</b> · ${b?.stage ?? '?'} (${Math.round((b?.progress ?? 0) * 100)}%)<div class="muted">${t('village.need')}: ${miss || '—'}</div></div>`;
             })()
-          : `<div class="muted">нет стройки</div>`;
+          : `<div class="muted">${t('village.no_project')}</div>`;
         const rel = Object.entries(v.relations)
           .slice(0, 6)
           .map(([id, n]) => `${id}:${Math.round(n)}`)
@@ -1539,14 +1608,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           .map((e) => `<li>${locale === 'ru' ? e.textRu : e.textEn}</li>`)
           .join('');
         panelEl.innerHTML = `<h3>${name} · ${v.tier}</h3>
-          <p>население ${v.population.length}/${v.housingCap} · мораль ${Math.round(v.morale)} · еда ${v.foodDays.toFixed(1)}д · угроза ${Math.round(v.threat)}</p>
+          <p>${t('village.pop')} ${v.population.length}/${v.housingCap} · ${t('village.morale')} ${Math.round(v.morale)} · ${t('village.food')} ${v.foodDays.toFixed(1)}d · ${t('village.threat')} ${Math.round(v.threat)}</p>
           <div class="v-stocks">${stockBars}</div>
-          <h4>Стройка</h4>${proj}
-          <h4>Отношения</h4><p class="muted">${rel}</p>
-          <h4>Журнал</h4><ul class="v-log">${log}</ul>
+          <h4>${t('village.build')}</h4>${proj}
+          <h4>${t('village.relations')}</h4><p class="muted">${rel}</p>
+          <h4>${t('village.log')}</h4><ul class="v-log">${log}</ul>
           <div class="row">
-            <button type="button" data-vd="wood">+доставить дерево</button>
-            <button type="button" data-vg="food">подарок еды</button>
+            <button type="button" data-vd="wood">${t('village.deliver_wood')}</button>
+            <button type="button" data-vg="food">${t('village.gift_food')}</button>
           </div>
           <button type="button" data-x="1">✕</button>`;
         panelEl.querySelector('[data-vd]')?.addEventListener('click', () => {
@@ -1856,7 +1925,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   }
 
   function locHint(en: string) {
-    return getLocale() === 'ru' ? 'Собери дерево' : en;
+    return getLocale() === 'ru' ? t('hint.gather_wood') : en;
   }
 
   let lastHotbarSig = '';
@@ -1948,13 +2017,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const pct = Math.round(done * 100);
     const tool = game.state.hotbar[game.state.hotbarIndex];
     const ico = tool === 'pick' ? '⛏️' : tool === 'axe' ? '🪓' : '✊';
+    // No hold-label here — it overlapped the thought cloud; ring+icon stay on the node
     gatherBar.innerHTML = `
       <div class="gather-card">
         <b>${ico} ${t('gather.' + n.kind)}</b>
         <div class="gather-hp"><i style="width:${pct}%"></i></div>
-        <em class="gather-hold">удерживай</em>
       </div>`;
-    // World prompt above target
+    // World prompt above target (hold text only when clear of combat cluster)
     const pos = worldToHud(n.x, n.y + 1.4, n.z, game);
     if (pos.onScreen) {
       worldPrompt.hidden = false;
@@ -1962,7 +2031,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       worldPrompt.style.top = `${pos.top}px`;
       const circ = 2 * Math.PI * 18;
       const off = circ * (1 - done);
-      worldPrompt.innerHTML = `<span class="wp-ico">${ico}</span><span class="wp-hold">удерживай</span>
+      const nearCombat = pos.left > window.innerWidth - 220 && pos.top > window.innerHeight - 220;
+      const hold = nearCombat ? '' : `<span class="wp-hold">${t('gather.hold')}</span>`;
+      worldPrompt.innerHTML = `<span class="wp-ico">${ico}</span>${hold}
         <svg class="wp-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" style="stroke-dasharray:${circ};stroke-dashoffset:${off}"/></svg>`;
     } else {
       worldPrompt.hidden = true;
@@ -2168,11 +2239,28 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     root.classList.toggle('child-seat', g.state.coop.seat === 'child');
   }
 
+  const perfHud = root.querySelector('#perfHud') as HTMLElement;
+  const perfEnabled =
+    typeof location !== 'undefined' &&
+    (new URLSearchParams(location.search).get('perf') === '1' || location.hash.includes('perf=1'));
+  if (perfEnabled) {
+    perfHud.hidden = false;
+    fpsEl.parentElement?.classList.add('perf-on');
+  }
+
   return {
     root,
     controls,
     setFps(n) {
       fpsEl.textContent = String(n);
+    },
+    setPerf(stats) {
+      if (!perfEnabled || !stats) {
+        perfHud.hidden = true;
+        return;
+      }
+      perfHud.hidden = false;
+      perfHud.textContent = `${stats.fps} fps · ${stats.drawCalls} draws · ${stats.triangles} tris · mem ${stats.geometries}g/${stats.textures}t · ${stats.quality}`;
     },
     setPos() {},
     setMode() {},
@@ -2219,15 +2307,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderGather();
       renderNative(); // after gather so Talk prompt wins over harvest ring
       applyControlChrome();
-      const jacBtn = root.querySelector('[data-btn="jac"]') as HTMLButtonElement | null;
-      if (jacBtn) {
+      {
         const jac = g.state.companions.jacqueline;
-        if (jac.controller === 'ai') {
-          jacBtn.textContent = jac.mode === 'follow' ? t('btn.jac_wait') : t('btn.jac_come');
-        } else {
-          jacBtn.textContent = t('char.jacqueline');
+        const orderBtn = partyMenu.querySelector('[data-party="jac-order"]') as HTMLButtonElement | null;
+        if (orderBtn && jac.controller === 'ai') {
+          orderBtn.textContent = jac.mode === 'follow' ? t('btn.jac_wait') : t('btn.jac_come');
         }
-        jacBtn.hidden = g.state.player.id === 'jacqueline' && jac.online;
+        const partyBtn = root.querySelector('[data-btn="party"]') as HTMLElement | null;
+        if (partyBtn) partyBtn.hidden = g.state.player.id === 'jacqueline' && jac.online;
       }
       // Contextual Action icon + Aim/Fire visibility
       const tool = g.state.hotbar[g.state.hotbarIndex];

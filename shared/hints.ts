@@ -39,6 +39,8 @@ export interface CraftableHint {
   id: string;
   icon: string;
   label: string;
+  /** Goal that is fully affordable — shown under «can craft» with ✓ */
+  ready?: boolean;
 }
 
 export interface GoalHint {
@@ -126,20 +128,22 @@ export function resolveGoalId(state: GameState): ProgressionGoalId {
   return defaultGoalId(state);
 }
 
-export function formatGoalLine(goal: GoalHint, locale: 'ru' | 'en' = 'ru'): string {
+export function formatGoalLine(goal: GoalHint, _locale: 'ru' | 'en' = 'ru'): string {
   const parts = Object.keys(goal.need).map((id) => {
     const icon = ITEMS[id as ItemId]?.icon ?? id;
     const h = goal.have[id as ItemId] ?? 0;
     const n = goal.need[id as ItemId] ?? 0;
-    return `${icon}${h}/${n}`;
+    const ok = h >= n;
+    return ok ? `${icon}${h}/${n}` : `${icon}${h}/${n}`;
   });
   const miss = Object.keys(goal.missing).map((id) => {
     const icon = ITEMS[id as ItemId]?.icon ?? id;
     return `${icon}${goal.missing[id as ItemId]}`;
   });
   const head = `${goal.icon} ${goal.label}: ${parts.join(' ')}`;
-  if (!miss.length) return head;
-  return `${head} → ещё ${miss.join(' ')}`;
+  if (!miss.length) return `${head} ✓`;
+  // missing amounts are marked for HUD (red via data-miss); keep text for tests
+  return `${head} → ${miss.join(' ')}`;
 }
 
 /** Local player id used by single-player / __tf. */
@@ -149,21 +153,20 @@ export const LOCAL_PLAYER_ID = 'local';
  * Craft-hint thought cloud data (A1).
  * For non-local playerId: craftable=[], goal has id/icon/label only (no resource numbers).
  */
-export function hintsFor(state: GameState, playerId: string): HintsResult {
+export function hintsFor(state: GameState, playerId: string, locale: 'ru' | 'en' = 'ru'): HintsResult {
   const isLocal = playerId === LOCAL_PLAYER_ID || playerId === state.player.id || playerId === 'hero';
-  const goalId = resolveGoalId(state);
-  const meta = GOAL_META[goalId];
-  const localeLabel = meta.labelRu;
-  const recipe = recipeForGoal(goalId);
-  const cost = recipe?.cost ?? {};
+  let goalId = resolveGoalId(state);
+  const labelOf = (id: ProgressionGoalId) =>
+    locale === 'en' ? GOAL_META[id].labelEn : GOAL_META[id].labelRu;
 
   if (!isLocal) {
+    const meta = GOAL_META[goalId];
     return {
       craftable: [],
       goal: {
         id: goalId,
         icon: meta.icon,
-        label: localeLabel,
+        label: labelOf(goalId),
         have: {},
         need: {},
         missing: {},
@@ -180,19 +183,59 @@ export function hintsFor(state: GameState, playerId: string): HintsResult {
     const icon = r.meta?.place
       ? GOAL_META[(r.meta.goalId as ProgressionGoalId) || 'campfire']?.icon ?? ITEMS[r.output]?.icon ?? '✨'
       : ITEMS[r.output]?.icon ?? '✨';
-    const label = r.meta?.goalId
-      ? GOAL_META[r.meta.goalId as ProgressionGoalId]?.labelRu ?? r.meta.goalId
-      : r.output;
+    const gid = r.meta?.goalId as ProgressionGoalId | undefined;
+    const label = gid ? labelOf(gid) : r.output;
     craftable.push({ recipeId: r.id, id: r.meta?.goalId ?? r.output, icon, label });
   }
 
+  // F5: if current goal is affordable, show it under «can» with ✓ and advance goal line
+  {
+    const curRecipe = recipeForGoal(goalId);
+    if (
+      curRecipe &&
+      !goalSatisfied(state, goalId) &&
+      canAfford(state, curRecipe.cost) &&
+      nearStation(state, curRecipe.meta?.station ?? 'none')
+    ) {
+      const meta = GOAL_META[goalId];
+      const existing = craftable.find((c) => c.id === goalId);
+      if (existing) {
+        existing.ready = true;
+        // Pull ready goal to front so slice(0,6) cannot drop it
+        craftable.splice(craftable.indexOf(existing), 1);
+        craftable.unshift(existing);
+      } else {
+        craftable.unshift({
+          recipeId: curRecipe.id,
+          id: goalId,
+          icon: meta.icon,
+          label: labelOf(goalId),
+          ready: true,
+        });
+      }
+      const idx = PROGRESSION_GOALS.indexOf(goalId);
+      for (let i = 1; i < PROGRESSION_GOALS.length; i++) {
+        const next = PROGRESSION_GOALS[(idx + i) % PROGRESSION_GOALS.length]!;
+        if (!goalSatisfied(state, next)) {
+          goalId = next;
+          break;
+        }
+      }
+    }
+  }
+
+  const recipe = recipeForGoal(goalId);
+  const cost = recipe?.cost ?? {};
   const { have, need, missing } = costBreakdown(state, cost);
+  const meta = GOAL_META[goalId];
+  // Prefer ready progression crafts at the front of the cloud
+  craftable.sort((a, b) => Number(!!b.ready) - Number(!!a.ready));
   return {
     craftable: craftable.slice(0, 6),
     goal: {
       id: goalId,
       icon: meta.icon,
-      label: localeLabel,
+      label: labelOf(goalId),
       have,
       need,
       missing,

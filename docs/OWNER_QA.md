@@ -1,22 +1,23 @@
-# Owner phone QA — core loop + safety (≈ 8 minutes)
+# Owner phone QA — core loop + `?perf=1` (≈ 5 minutes)
 
-Live game: open **Trail Frontier** at `/game/` on the phone (or Cursor publish preview).
+Live game: open **Trail Frontier** at `/game/` on the phone (GitHub Pages or Cursor publish). Confirm the **pause menu shows a short build SHA** matching the latest green deploy commit.
 
-## Core loop (required)
+## Core loop (3–4 min)
 
-1. **Non-black world** — after Play, you see grass/sky/trees (not a black canvas). FPS chip may be low on old phones; world must still be readable.
-2. **Move / strafe** — left stick: forward, then left, then right. Character should move the same way on screen (right stick/look is separate).
-3. **Tree crowns** — look toward the forest: green crowns above brown trunks (not poles only).
-4. **Tent** — camp A-frame tent with two walls + floor (not a single brown cone).
-5. **Hotbar swap** — tap slots 2→4→1; selected gold border moves; gather prompt may change with tool.
-6. **Gather** — face a tree with axe selected, hold Action; HP bar on the tree prompt drops.
-7. **Thought bubble** — near Adam or a villager, a small phrase bubble with real text (not empty).
-8. **Presence triangle** — green/blue/gold triangle marker above Adam or a nearby NPC.
+1. **Non-black world** — after Play, grass/sky/trees are readable (not a black canvas).
+2. **Move / look** — left stick walks; swipe the right half of the screen to turn the camera.
+3. **HUD** — Action / Jump / Crouch / Team only in the combat cluster; Aim/Fire appear with a ranged tool. No overlapping labels on 844×390.
+4. **Gather** — axe + Action on a tree; progress ring on the tree (hold text is i18n, not on the thought cloud).
+5. **Thought cloud** — «Can craft» / «Goal» with have/need (`icon have/need`); affordable goals show ✓ and the goal advances.
+6. **Presence** — ▲ green when Jacqueline is online, gray when offline/sleeping.
+7. **Language** — tap EN; no Cyrillic on HUD/menus.
 
-## Safety extras (1–2 min)
+## `?perf=1` on iPhone (1 min)
 
-9. **Pause → Сообщить о проблеме** — Copy report code starts with `TFREPORT1.`
-10. **Семья / PIN** — set PIN, switch child, gated setting asks for PIN.
-11. **Чат** — phrases/emoji only; no free typing.
+Open `/game/?perf=1` (same SHA build).
 
-Reply with anything that feels wrong.
+1. Bottom-left overlay shows **fps · draw calls · triangles · mem · quality**.
+2. Play ~10 s: auto-quality may step high→medium→low if FPS is low.
+3. World stays readable after any quality change.
+
+Reply with anything that feels wrong (attach a TFREPORT if pause → report is available).

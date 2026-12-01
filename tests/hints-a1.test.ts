@@ -13,11 +13,20 @@ import {
 } from '../shared/index.ts';
 
 describe('A1 hintsFor craft clouds', () => {
-  it('1. default goal is campfire when nothing built', () => {
+  it('1. default goal is campfire; F5 promotes affordable goal into Can+✓', () => {
     const g = createGame({ seed: 1 });
     g.state.builds = g.state.builds.filter((b) => b.native); // keep village only
     expect(defaultGoalId(g.state)).toBe('campfire');
-    expect(hintsFor(g.state, LOCAL_PLAYER_ID).goal?.id).toBe('campfire');
+    const h = hintsFor(g.state, LOCAL_PLAYER_ID);
+    // Start kit can already afford campfire → F5 moves it to craftable.ready and advances goal
+    const campRecipe = recipeForGoal('campfire');
+    if (campRecipe && canAfford(g.state, campRecipe.cost)) {
+      expect(h.craftable.some((c) => c.id === 'campfire' && c.ready)).toBe(true);
+      expect(h.goal?.id).not.toBe('campfire');
+      expect(h.goal?.id).toBe('tent');
+    } else {
+      expect(h.goal?.id).toBe('campfire');
+    }
   });
 
   it('2. craftable lists recipes affordable without station', () => {
@@ -82,7 +91,6 @@ describe('A1 hintsFor craft clouds', () => {
     expect(line).toContain('🛖');
     expect(line).toContain('🪵2/6');
     expect(line).toContain('🧵0/4');
-    expect(line).toContain('ещё');
     expect(line).toContain('🪵4');
     expect(line).toContain('🧵4');
   });
@@ -107,7 +115,7 @@ describe('A1 hintsFor craft clouds', () => {
     const first = g.state.craftGoalId;
     g.command({ type: 'cycleCraftGoal' });
     expect(g.state.craftGoalId).not.toBe(first);
-    expect(PROGRESSION_GOALS).toContain(g.state.craftGoalId as (typeof PROGRESSION_GOALS)[number]);
+    expect((PROGRESSION_GOALS as readonly string[]).includes(String(g.state.craftGoalId))).toBe(true);
   });
 
   it('8. setCraftGoal pins explicit id', () => {

@@ -31,6 +31,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   const colors = new Float32Array(pos.count * 3);
   const florida = game.state.mapId === 'florida';
   const camp = game.state.camp;
+  const lake = game.state.lake;
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -39,11 +40,19 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     pos.setY(i, y);
     const n = game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z);
     const slope = Math.min(1, Math.abs(n) * 0.18);
-    // Spec G2: grass is the base (not mud). Dirt only on trails / worn pads.
-    let grass = y > 5.0 && y < 16 ? 0.88 : 0.22;
-    let dirt = y >= 12 && y < 18 ? 0.28 : 0.08;
-    let rock = slope > 0.4 || y > 17 ? 0.75 : 0.04;
-    let sand = y < 5.0 ? 0.9 : florida && y < 6.8 ? 0.4 : 0.04;
+    const lakeD = Math.hypot(x - lake.x, z - lake.z);
+    // Grass-first meadow; sand only on lake shore / beach fringe (not whole map).
+    let grass = y > 5.0 && y < 16 ? 0.92 : y >= 16 ? 0.18 : 0.35;
+    let dirt = y >= 12 && y < 18 ? 0.26 : 0.07;
+    let rock = slope > 0.4 || y > 17 ? 0.72 : 0.03;
+    let sand = 0.02;
+    if (lakeD < 108 && y < 7.4) {
+      const shore = Math.exp(-Math.max(0, lakeD - 86) * 0.14);
+      sand = Math.max(sand, 0.92 * shore);
+    }
+    if (y < 5.05) sand = Math.max(sand, 0.55);
+    if (florida && lakeD > 120 && y < 6.5) sand = Math.max(sand, 0.22);
+    grass = Math.max(0.05, grass - sand * 0.82);
     // Soft footpaths near camp → lake (worn grass → dirt), not whole meadow dirt
     const trail = Math.exp(-Math.hypot(x - camp.x, z - camp.z) * 0.014) * 0.28;
     dirt += trail;
@@ -260,6 +269,12 @@ export function createTrees(game: Game, count: number): THREE.Group {
   // Large low crowns so Soft-GL landscape frames catch foliage (not trunk poles)
   const crownA = florida ? new THREE.SphereGeometry(2.1, 10, 8) : new THREE.ConeGeometry(2.0, 3.2, 8);
   const crownB = florida ? new THREE.SphereGeometry(1.7, 9, 7) : new THREE.SphereGeometry(1.85, 10, 8);
+  const crownMid = florida
+    ? new THREE.SphereGeometry(1.5, 9, 7)
+    : new THREE.SphereGeometry(1.55, 10, 8);
+  const crownTop = florida
+    ? new THREE.SphereGeometry(1.15, 8, 6)
+    : new THREE.ConeGeometry(1.2, 2.0, 7);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.95 });
   // Unlit crowns — soft-GL/SwiftShader crushed MeshStandard greens into near-black poles
   const crownMatA = new THREE.MeshBasicMaterial({
@@ -268,14 +283,24 @@ export function createTrees(game: Game, count: number): THREE.Group {
   const crownMatB = new THREE.MeshBasicMaterial({
     color: florida ? 0x68d870 : 0x55e068,
   });
+  const crownMatMid = new THREE.MeshBasicMaterial({
+    color: florida ? 0x5cc868 : 0x48d058,
+  });
+  const crownMatTop = new THREE.MeshBasicMaterial({
+    color: florida ? 0x7ae878 : 0x62ea72,
+  });
 
   const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
   const crownMeshA = new THREE.InstancedMesh(crownA, crownMatA, count);
   const crownMeshB = new THREE.InstancedMesh(crownB, crownMatB, count);
+  const crownMeshMid = new THREE.InstancedMesh(crownMid, crownMatMid, count);
+  const crownMeshTop = new THREE.InstancedMesh(crownTop, crownMatTop, count);
   const dummy = new THREE.Object3D();
   let n = 0;
   let nA = 0;
   let nB = 0;
+  let nMid = 0;
+  let nTop = 0;
 
   const tryPlace = (x: number, z: number, scaleBias = 1, minCamp = 10) => {
     if (n >= count) return false;
@@ -291,16 +316,32 @@ export function createTrees(game: Game, count: number): THREE.Group {
     dummy.updateMatrix();
     trunkMesh.setMatrixAt(n, dummy.matrix);
     const bush = Math.random() < 0.22;
-    // Crown just above short trunk — stays inside phone landscape FOV
-    dummy.position.y = y + (bush ? 2.6 : 2.9) * s;
+  // Volumetric crown stack (3 foliage layers) — sells depth without flat discs
+    const baseY = y + (bush ? 2.45 : 2.65) * s;
+    dummy.rotation.y = Math.random() * Math.PI;
     if (bush) {
       const sb = s * 1.05;
-      dummy.scale.set(sb, sb * 0.9, sb);
+      dummy.position.y = baseY;
+      dummy.scale.set(sb, sb * 0.95, sb);
       dummy.updateMatrix();
       crownMeshB.setMatrixAt(nB++, dummy.matrix);
+      dummy.position.y = baseY + 0.55 * s;
+      dummy.scale.set(sb * 0.85, sb * 0.8, sb * 0.85);
+      dummy.updateMatrix();
+      crownMeshMid.setMatrixAt(nMid++, dummy.matrix);
     } else {
+      dummy.position.y = baseY;
+      dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       crownMeshA.setMatrixAt(nA++, dummy.matrix);
+      dummy.position.y = baseY + 0.65 * s;
+      dummy.scale.set(s * 0.88, s * 0.85, s * 0.88);
+      dummy.updateMatrix();
+      crownMeshMid.setMatrixAt(nMid++, dummy.matrix);
+      dummy.position.y = baseY + 1.35 * s;
+      dummy.scale.set(s * 0.62, s * 0.7, s * 0.62);
+      dummy.updateMatrix();
+      crownMeshTop.setMatrixAt(nTop++, dummy.matrix);
     }
     n++;
     return true;
@@ -374,22 +415,20 @@ export function createTrees(game: Game, count: number): THREE.Group {
   trunkMesh.count = n;
   crownMeshA.count = nA;
   crownMeshB.count = nB;
+  crownMeshMid.count = nMid;
+  crownMeshTop.count = nTop;
   trunkMesh.castShadow = true;
-  crownMeshA.castShadow = false;
-  crownMeshB.castShadow = false;
-  crownMeshA.renderOrder = 2;
-  crownMeshB.renderOrder = 2;
+  for (const c of [crownMeshA, crownMeshB, crownMeshMid, crownMeshTop]) {
+    c.castShadow = false;
+    c.renderOrder = 2;
+    c.instanceMatrix.needsUpdate = true;
+    c.computeBoundingSphere();
+    c.frustumCulled = false;
+  }
   trunkMesh.instanceMatrix.needsUpdate = true;
-  crownMeshA.instanceMatrix.needsUpdate = true;
-  crownMeshB.instanceMatrix.needsUpdate = true;
-  // Without this, most instances get frustum-culled (empty forest look)
   trunkMesh.computeBoundingSphere();
-  crownMeshA.computeBoundingSphere();
-  crownMeshB.computeBoundingSphere();
   trunkMesh.frustumCulled = false;
-  crownMeshA.frustumCulled = false;
-  crownMeshB.frustumCulled = false;
-  group.add(trunkMesh, crownMeshA, crownMeshB);
+  group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid, crownMeshTop);
   group.name = 'trees';
   return group;
 }
@@ -476,10 +515,11 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   group.name = 'undergrowth';
   const camp = game.state.camp;
   const lake = game.state.lake;
-  const bushN = quality === 'high' ? 420 : quality === 'medium' ? 180 : 60;
-  const flowerN = quality === 'high' ? 900 : quality === 'medium' ? 320 : 80;
-  const rockN = quality === 'high' ? 160 : quality === 'medium' ? 80 : 30;
-  const logN = quality === 'high' ? 48 : quality === 'medium' ? 22 : 8;
+  const bushN = quality === 'high' ? 520 : quality === 'medium' ? 220 : 72;
+  const flowerN = quality === 'high' ? 1050 : quality === 'medium' ? 380 : 96;
+  const rockN = quality === 'high' ? 185 : quality === 'medium' ? 92 : 34;
+  const logN = quality === 'high' ? 58 : quality === 'medium' ? 26 : 10;
+  const fernN = quality === 'high' ? 280 : quality === 'medium' ? 110 : 28;
 
   const bushGeo = new THREE.SphereGeometry(0.55, 7, 5);
   const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d7a38, roughness: 0.95 });
@@ -494,6 +534,12 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   logGeo.rotateZ(Math.PI / 2);
   const logMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
   const logs = new THREE.InstancedMesh(logGeo, logMat, logN);
+  const fernGeo = new THREE.ConeGeometry(0.35, 0.95, 5);
+  const fernMat = new THREE.MeshStandardMaterial({ color: 0x3a7038, roughness: 1, flatShading: true });
+  const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernN);
+  const clumpGeo = new THREE.SphereGeometry(0.28, 6, 5);
+  const clumpMat = new THREE.MeshStandardMaterial({ color: 0x4a8a42, roughness: 0.98 });
+  const clumps = new THREE.InstancedMesh(clumpGeo, clumpMat, Math.floor(fernN * 1.4));
   const dummy = new THREE.Object3D();
 
   const placeAround = (mesh: THREE.InstancedMesh, count: number, rMin: number, rMax: number, yLift: number) => {
@@ -525,9 +571,12 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   placeAround(flowers, flowerN, 8, 120, 0.12);
   placeAround(rocks, rockN, 12, 200, 0.15);
   placeAround(logs, logN, 18, 140, 0.2);
+  placeAround(ferns, fernN, 8, 130, 0.2);
+  placeAround(clumps, Math.floor(fernN * 1.4), 6, 110, 0.1);
   bushes.castShadow = true;
   rocks.castShadow = true;
-  group.add(bushes, flowers, rocks, logs);
+  ferns.castShadow = false;
+  group.add(bushes, flowers, rocks, logs, ferns, clumps);
   return group;
 }
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
+import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX } from '../world/lod.ts';
 
 function M(c: number | string, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
@@ -282,10 +283,10 @@ export class FaunaView {
         d: Math.hypot(a.x - fx, a.z - fz),
         fly: ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
       }))
-      .filter((x) => x.d < (x.fly ? 90 : 70))
+      .filter((x) => x.d < (x.fly ? FAUNA_DRAW_DIST_FLY : FAUNA_DRAW_DIST_GROUND))
       .sort((a, b) => a.d - b.d)
       // Draw-call budget: few nearby animals; keep procedural (GLB multiplies submeshes)
-      .slice(0, 4);
+      .slice(0, FAUNA_DRAW_MAX);
     for (const { a } of rankedAnimals) {
       animalKeep.add(a.id);
       let m = this.animals.get(a.id);

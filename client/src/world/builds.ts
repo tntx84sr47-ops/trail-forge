@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { PlacedBuild } from '@shared/index.ts';
 import type { BuildId, BuildMat } from '../data/buildables';
 import { BUILDABLES } from '../data/buildables';
+import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
+import { createNativeBuildingMesh } from './village-meshes.ts';
 
 const MATS: Record<BuildMat, number> = {
   wood: 0x8b5a3c,
@@ -56,26 +58,38 @@ export class BuildView {
     const fz = focus?.z ?? camp.z;
     const near = builds
       .map((b) => ({ b, d: Math.hypot(b.x - fx, b.z - fz) }))
-      .filter((x) => x.d < 90)
+      .filter((x) => x.d < BUILD_DRAW_DIST)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 10);
+      .slice(0, BUILD_DRAW_MAX);
     const keep = new Set(near.map((x) => x.b.uid));
     for (const { b } of near) {
       let m = this.meshes.get(b.uid);
       if (!m) {
         const def = BUILDABLES.find((x) => x.id === b.id)!;
-        const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(...def.size),
-          new THREE.MeshStandardMaterial({ color: MATS[b.mat], roughness: 0.85 }),
-        );
-        mesh.castShadow = false;
-        mesh.receiveShadow = true;
-        m = mesh;
+        if (b.native && b.villageBuildingType) {
+          m = createNativeBuildingMesh(b.villageBuildingType, b.uid, b.stage, b.mat);
+        } else {
+          const mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(...def.size),
+            new THREE.MeshStandardMaterial({ color: MATS[b.mat], roughness: 0.85 }),
+          );
+          mesh.castShadow = false;
+          mesh.receiveShadow = true;
+          m = mesh;
+        }
+        m.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          if (mesh.isMesh) {
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+          }
+        });
         this.meshes.set(b.uid, m);
         this.group.add(m);
       }
       const def = BUILDABLES.find((x) => x.id === b.id)!;
-      m.position.set(b.x, b.y + def.size[1] / 2, b.z);
+      const lift = b.native && b.villageBuildingType ? 0 : def.size[1] / 2;
+      m.position.set(b.x, b.y + lift, b.z);
       m.rotation.y = b.rot;
       if (b.id === 'door' && b.open) m.rotation.y = b.rot + Math.PI / 2;
       m.visible = true;

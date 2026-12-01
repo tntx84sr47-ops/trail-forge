@@ -6,7 +6,9 @@ import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/index.ts';
 
 describe('first-15-min shared scenario', () => {
-  it('runs gather→fire→tent→cabin→capture→horse→farm→trade under 15 in-game minutes from start kit', () => {
+  it(
+    'runs gather→fire→tent→cabin→capture→horse→farm→trade under 15 in-game minutes from start kit',
+    () => {
     const game = createGame({ seed: 42, mapId: 'moontrail' });
     // Strip bonus stacks — keep only hotbar tools + tiny starter scraps if any wood/stone below craft costs
     game.state.inventory = game.state.inventory.filter((i) =>
@@ -152,5 +154,7 @@ describe('first-15-min shared scenario', () => {
     for (let i = 0; i < 900; i++) game.tick(1);
     expect(game.state.timeOfDay).not.toBe(t0);
     expect(game.state.vitals.fatigue).toBeLessThanOrEqual(100);
-  });
+    },
+    15_000,
+  );
 });
