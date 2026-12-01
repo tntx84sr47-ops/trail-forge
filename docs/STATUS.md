@@ -10,3 +10,5 @@ Updated: **2026-03-01 ~15:30 ET**
 | Draw-call budget ≤150 | **risk** | ~250 soft-GL headless; device GPU TBD |
 | Live | https://tntx84sr47-ops.github.io/trail-forge/game/ | Pages CI green historically |
 
+
+| i18n toast keys (shared follow-up) | Done | en/ru: family_safe, farm_*, fatigue*, save_* · PR #11 · 148 vitest green |
