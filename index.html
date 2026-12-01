@@ -79,6 +79,9 @@ h1,h2{overflow-wrap:anywhere}
 
 
 /* === Trailstead UX === */
+#homestead.screen{align-items:flex-start;justify-content:flex-start;padding:calc(env(safe-area-inset-top,0px) + 18px) 14px 24px;overflow:auto}
+#homestead .panel{max-width:min(960px,100%);width:100%;margin:0 auto;min-width:0}
+
 #homestead .hs-grid{display:grid;gap:12px;max-width:560px}
 #homestead .hs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #homestead .hs-stat{background:rgba(0,0,0,.28);border:1px solid rgba(232,197,106,.28);border-radius:10px;padding:8px;text-align:center}
@@ -115,13 +118,13 @@ h1,h2{overflow-wrap:anywhere}
 #homestead .sci-wb .wb-pips{display:flex;gap:6px}
 #homestead .sci-wb .wb-pip{width:28px;height:28px;border-radius:8px;border:1px solid rgba(232,197,106,.4);display:grid;place-items:center;font:700 12px Oswald,sans-serif;color:#8a7a55;background:rgba(0,0,0,.35)}
 #homestead .sci-wb .wb-pip.on{background:linear-gradient(180deg,#e8c56a,#b8782a);color:#1a1208;border-color:transparent;box-shadow:0 0 12px rgba(232,197,106,.35)}
-#homestead .sci-branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:900px){#homestead .sci-branches{grid-template-columns:1fr 1fr}#homestead .sci-cur{grid-template-columns:1fr}}
-@media(max-width:520px){#homestead .sci-branches{grid-template-columns:1fr}}
-#homestead .sci-branch{border-radius:14px;border:1px solid rgba(220,229,203,.18);background:rgba(0,0,0,.28);padding:10px;min-height:120px}
+#homestead .sci-branches{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+@media(max-width:900px){#homestead .sci-branches{grid-template-columns:repeat(2,minmax(180px,1fr))}#homestead .sci-cur{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){#homestead .sci-branches{grid-template-columns:minmax(220px,1fr);grid-auto-flow:column;grid-auto-columns:minmax(220px,80vw)}#homestead .sci-cur{grid-template-columns:1fr}}
+#homestead .sci-branch{border-radius:14px;border:1px solid rgba(220,229,203,.18);background:rgba(0,0,0,.28);padding:10px;min-height:120px;min-width:0;overflow:hidden}
 #homestead .sci-branch h4{margin:0 0 10px;font:700 14px Oswald,Impact,sans-serif;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
 #homestead .sci-branch h4 i{width:10px;height:10px;border-radius:50%;display:inline-block}
-#homestead .sci-node{position:relative;margin:0 0 8px;padding:10px 10px 10px 12px;border-radius:10px;border:1px solid rgba(220,229,203,.16);background:rgba(12,18,14,.75);cursor:default;transition:border-color .2s,transform .15s}
+#homestead .sci-node{position:relative;margin:0 0 8px;padding:10px 10px 10px 12px;border-radius:10px;border:1px solid rgba(220,229,203,.16);background:rgba(12,18,14,.75);cursor:default;transition:border-color .2s,transform .15s;overflow:hidden;min-width:0}
 #homestead .sci-node:hover{transform:translateY(-1px)}
 #homestead .sci-node.learned{border-color:rgba(80,180,100,.55);background:linear-gradient(135deg,rgba(30,60,40,.55),rgba(12,18,14,.8))}
 #homestead .sci-node.available{border-color:rgba(232,197,106,.65);box-shadow:0 0 0 1px rgba(232,197,106,.25),0 0 18px rgba(232,197,106,.18);cursor:pointer;animation:sciPulse 2.4s ease-in-out infinite}
@@ -136,10 +139,10 @@ h1,h2{overflow-wrap:anywhere}
 #homestead .sci-branch{background:linear-gradient(180deg,rgba(20,28,22,.9),rgba(0,0,0,.35));box-shadow:inset 0 1px 0 rgba(232,197,106,.08)}
 #homestead .sci-qbar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
 #homestead .sci-qbar>i{display:block;height:100%;background:linear-gradient(90deg,#e8c56a,#c98a3a);width:0%}
-#homestead .sci-node .n-title{font:700 13px Rubik,system-ui,sans-serif;color:#f0ebe0;margin:0 0 4px;padding-right:72px;line-height:1.25}
+#homestead .sci-node .n-title{font:700 12px Rubik,system-ui,sans-serif;color:#f0ebe0;margin:0 0 4px;padding-right:0;padding-top:18px;line-height:1.25;overflow-wrap:anywhere;word-break:break-word}
 #homestead .sci-node .n-meta{font:500 11px Rubik,system-ui,sans-serif;color:#9fb08e}
 #homestead .sci-node .n-cost{margin-top:6px;font:600 11px Rubik,system-ui,sans-serif;color:#e8c56a}
-#homestead .sci-node .n-rare{position:absolute;top:8px;right:8px;font:700 9px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:rgba(8,12,10,.85);border:1px solid rgba(255,255,255,.12);max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#homestead .sci-node .n-rare{position:absolute;top:6px;left:10px;right:auto;font:700 8px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:2px 5px;border-radius:5px;background:rgba(8,12,10,.9);border:1px solid rgba(255,255,255,.12);max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
 #homestead .sci-node .n-rare.common{color:#c8d0c0}
 #homestead .sci-node .n-rare.uncommon{color:#7ab06a}
 #homestead .sci-node .n-rare.rare{color:#6aa0e8}
@@ -7777,7 +7780,7 @@ function renderSciencePane(){
       const cost=n.cost||{};
       const costTxt=[cost.trace_shard&&((ru?'осколк. ':'shards ')+cost.trace_shard),cost.trace_page&&((ru?'стр. ':'pages ')+cost.trace_page),cost.trace_tome&&((ru?'том ':'tomes ')+cost.trace_tome)].filter(Boolean).join(' · ')||'—';
       const tip=learned?(ru?'Изучено':'Learned'):(check.ok?(ru?'Открыть':'Unlock'):(check.reason==='wb'?(ru?'Нужен верстак '+n.tier:'Needs WB '+n.tier):(check.reason==='discovery'?(ru?'Нужно открытие':'Needs discovery'):(check.reason==='prereq'?(ru?'Сначала предки':'Prerequisites'):(ru?'Мало валюты':'Not enough currency')))));
-      return '<div class="sci-node '+cls+'" data-node="'+n.id+'"><span class="n-rare '+n.rarity+'">'+n.rarity.replace('_',' ')+'</span><div class="n-title">'+(ru?n.ru:n.en)+'</div><div class="n-meta">T'+n.tier+' · '+tip+'</div>'+(learned?'':'<div class="n-cost">'+costTxt+'</div>')+'</div>';
+      const rareShort={common:'C',uncommon:'U',rare:'R',very_rare:'VR'};return '<div class="sci-node '+cls+'" data-node="'+n.id+'"><span class="n-rare '+n.rarity+'" title="'+n.rarity+'">'+(rareShort[n.rarity]||n.rarity)+'</span><div class="n-title">'+(ru?n.ru:n.en)+'</div><div class="n-meta">T'+n.tier+' · '+tip+'</div>'+(learned?'':'<div class="n-cost">'+costTxt+'</div>')+'</div>';
     }).join('');
     return '<div class="sci-branch"><h4><i style="background:'+br.color+'"></i>'+(ru?br.ru:br.en)+'</h4>'+body+'</div>';
   }).join('');
