@@ -1,6 +1,6 @@
 # Wild Trail
 
-A 90-second hunting duel: climb the tower, track animals through the scope, and outscore your rival. Wind, bullet drop, breath control, and licensed targets all matter.
+A 90-second live-capture duel: climb the tower, track animals through the scope, and outscore your rival. Wind, dart drop, breath control, and licensed catch targets all matter.
 
 This build keeps the original Three.js game and upgrades graphics, animation, and atmosphere.
 
@@ -18,7 +18,7 @@ Open the local URL Vite prints (port **3847**).
 **Desktop**
 - Mouse — look / aim
 - Right mouse / `E` / `Q` — scope
-- Left mouse / `Space` — fire
+- Left mouse / `Space` — fire dart
 - Wheel / `+` `-` — zoom
 - `Shift` — hold breath
 - `R` — reload
@@ -26,7 +26,7 @@ Open the local URL Vite prints (port **3847**).
 
 **Mobile**
 - Swipe — look
-- Hold — aim through the scope, release to shoot
+- Hold — aim through the scope, release to fire a dart
 - On-screen zoom and fire buttons
 
 ## What was improved
@@ -37,12 +37,12 @@ Open the local URL Vite prints (port **3847**).
 - Soft sprite impact puffs that drift with wind
 - Camera breathing bob and wind-affected sway
 - Filmic tone mapping and sharper shadows on high graphics
-- UI motion (menu fade-in, Hunt button pulse, topo drift, atmosphere overlays)
+- UI motion (menu fade-in, Catch button pulse, topo drift, atmosphere overlays)
 - Local-friendly GamePix SDK stub so the game runs offline
 
 ## Home map
 
-The default location is **Dania Beach** centered on **1464 W Dixie Highway, Dania Beach, FL 33004**. The ground uses real satellite imagery blended with OpenStreetMap streets (±800 m around the address). The hunting tower sits on the home pin.
+The default location is **Dania Beach** centered on **1464 W Dixie Highway, Dania Beach, FL 33004**. The ground uses real satellite imagery blended with OpenStreetMap streets (±800 m around the address). The capture tower sits on the home pin.
 
 ## Locations & animals
 
@@ -55,8 +55,8 @@ Settings include graphics quality (High / Low), blood FX, sound, and language. P
 
 ## Play modes
 
-- **Family** — photo hunt, no blood, soft rival, family profiles
-- **Classic** — original duel
+- **Family** — photo capture, no blood, soft rival, family profiles
+- **Classic** — live capture duel (tag / tranquilize framing)
 - **Hardcore** — funny hardcore for two (wild wind, sneaky scope, cheeky rival)
 
 Quests, album collections, and seasonal menu atmosphere included.
@@ -72,15 +72,15 @@ Dania Beach yard gets palms, fence, mailbox, street lamps, picnic table, lawn an
 
 ## MMORPG-style HUD
 
-During hunts and yard pet training the HUD adds party frames, a target frame, quest tracker, minimap, XP bar, nameplates and an ability-style hotbar (keys 1–5 in pet training).
+During capture runs and yard pet training the HUD adds party frames, a target frame, quest tracker, minimap, XP bar, nameplates and an ability-style hotbar (keys 1–5 in pet training).
 
 ## UX notes
 
-The home menu groups Hunt, family shortcuts (Adam / Pets), and a compact nav grid. HUD mission text wraps on small screens; touch targets stay large. Language strings cover the new family buttons.
+The home menu groups Catch, family shortcuts (Adam / Pets), and a compact nav grid. HUD mission text wraps on small screens; touch targets stay large. Language strings cover the new family buttons.
 
 ## Pets training (on the map)
 
-Pet training runs **in the Dania Beach yard from the hunting tower**, not as menu toys.
+Pet training runs **in the Dania Beach yard from the capture tower**, not as menu toys.
 
 - **Couple** — Come / Sit / Fetch / Free from the tower; better score when the dog faces you and is in view; partner-turn handoff
 - **Jacqueline (~9)** — call Luna, feed at the picnic table, pet

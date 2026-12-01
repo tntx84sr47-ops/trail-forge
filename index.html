@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>Wild Trail — hunting duel</title>
+<title>Wild Trail — live capture</title>
+<!-- capture-themed -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Rubik:wght@400;500&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
@@ -754,7 +755,7 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
 <button class="round md" id="bCancel" data-i18n-aria="aria.cancel" hidden>✕</button>
 <div id="rotate"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="8" width="24" height="44" rx="4"/><path d="M50 30a20 20 0 0 1-6 14M44 44h-6M44 44v-6"/></svg><b data-i18n="rotate"></b></div>
 <div id="tut" hidden><div class="tcard"><div class="ticon" id="tutIcon"></div><div class="ttext" id="tutText"></div></div><div class="tfoot"><div class="tdots" id="tutDots"></div><button class="tskip" id="tutSkip" data-i18n="tut.skip"></button></div></div>
-<div id="intro"><small id="introMap">Лицензия на добычу</small><strong id="introName">Кабан</strong><span data-i18n="intro.x2"></span><em id="introCond"></em></div>
+<div id="intro"><small id="introMap">Лицензия на отлов</small><strong id="introName">Кабан</strong><span data-i18n="intro.x2"></span><em id="introCond"></em></div>
 
 <section class="screen" id="menu">
   <svg class="topo" id="topo" aria-hidden="true"></svg>
@@ -888,7 +889,7 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
 
 <section class="screen" id="quests" hidden>
   <div class="panel wide"><h2 data-i18n="quests.title">Квесты</h2>
-  <p class="lede" data-i18n="quests.lede">Миссии для семьи у дома и на охоте.</p>
+  <p class="lede" data-i18n="quests.lede">Миссии для семьи у дома и на отлове.</p>
   <div class="qlist" id="questList"></div>
   <button class="btn" data-go="menu" data-i18n="back">Назад</button></div>
 </section>
@@ -1128,23 +1129,23 @@ if(!Array.isArray(save.weapons))save.weapons=['lesnik'];if(!save.weapons.include
 const I18N={
 ru:{
  'u.m':'м','u.ms':'м/с','u.kg':'кг','back':'Назад','title':'Дикий след',
- 'lede':'Охотничья дуэль на 90 секунд. Выследите зверя, поймайте его в прицел и наберите больше очков, чем соперник.',
- 'mode.lbl':'Режим','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'Без крови: фотоохота, мягкий соперник, семейный счёт.','mode.classic.h':'Обычная охотничья дуэль, как задумано.','mode.hardcore.h':'Смешной хардкор для двоих: ветер злится, прицел шалит, соперник язвит.','menu.adam':'Адам','menu.adam.full':'Адам · 1 годик','menu.adam.hint':'Тапы и пузыри','menu.pets':'Питомцы','menu.pets.hint':'Во дворе на карте','fam.sel':'Семейный профиль','fam.name':'Имя','fam.ok':'OK','menu.quests':'Квесты','menu.album':'Альбом','quests.title':'Квесты','quests.lede':'Миссии для семьи у дома и на охоте.','album.title':'Альбом','album.lede':'Открытки двора, животные и сезоны.','hud.mission.photo':'Семейный кадр: сфотографируйте <b>{a}</b> (×2)','back':'Назад','menu.play':'Охотиться','menu.maps':'Локации','menu.ars':'Арсенал','menu.help':'Как играть','menu.hall':'Зал славы','menu.league':'Рейтинг','menu.settings':'Настройки',
+ 'lede':'Отлов на 90 секунд. Выследите зверя, зафиксируйте в прицеле и наберите больше очков, чем соперник.',
+ 'mode.lbl':'Режим','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'Без крови: семейный фотоотлов, мягкий соперник, общий счёт.','mode.classic.h':'Классический отлов: метка/транквилизатор, дуэль на очки.','mode.hardcore.h':'Смешной хардкор отлова: ветер злится, прицел шалит, соперник язвит.','menu.adam':'Адам','menu.adam.full':'Адам · 1 годик','menu.adam.hint':'Тапы и пузыри','menu.pets':'Питомцы','menu.pets.hint':'Во дворе на карте','fam.sel':'Семейный профиль','fam.name':'Имя','fam.ok':'OK','menu.quests':'Квесты','menu.album':'Альбом','quests.title':'Квесты','quests.lede':'Миссии для семьи у дома и на отлове.','album.title':'Альбом','album.lede':'Открытки двора, животные и сезоны.','hud.mission.photo':'Семейный кадр: сфотографируйте <b>{a}</b> (×2)','back':'Назад','menu.play':'Отлов','menu.maps':'Локации','menu.ars':'Арсенал','menu.help':'Как играть','menu.hall':'Зал славы','menu.league':'Рейтинг','menu.settings':'Настройки',
  'st.cups':'Кубки','st.coins':'Монеты','st.best':'Рекорд','menu.loc':'Локация: {n}','menu.next':'До «{n}»: {a} из {b} кубков','menu.allopen':'Все локации открыты',
- 'hud.you':'Вы','hud.rival':'Соперник','hud.mission':'Цель по лицензии: <b>{a}</b>, очки ×2','hud.breath':'Дыхание','hud.reload':'Зарядить','hud.scope':'Прицел','hud.unscope':'Убрать','hud.fire':'Огонь','hud.reloading':'Перезарядка…',
+ 'hud.you':'Вы','hud.rival':'Соперник','hud.mission':'Цель отлова: <b>{a}</b>, очки ×2','hud.breath':'Дыхание','hud.reload':'Зарядить','hud.scope':'Прицел','hud.unscope':'Убрать','hud.fire':'Отловить','hud.reloading':'Перезарядка…',
  'hud.lock':'Кликните по экрану, чтобы целиться мышью. Левая кнопка — прицел и выстрел, правая — убрать прицел, Esc — пауза',
  'aria.pause':'Пауза и меню','aria.breath':'Задержать дыхание (удерживать)','aria.reload':'Перезарядить','aria.zin':'Приблизить','aria.zout':'Отдалить','aria.zoom':'Зум прицела','aria.compass':'Компас',
- 'intro.lic':'{m}: лицензия на добычу','intro.x2':'Этот зверь приносит двойные очки','cond':'{t}, {w}, ветер {v} м/с',
+ 'intro.lic':'{m}: лицензия на отлов','intro.x2':'Этот зверь приносит двойные очки','cond':'{t}, {w}, ветер {v} м/с',
  'corr':'Поправка: <b>{p}</b>','corr.l':'левее','corr.r':'правее','corr.u':'выше','corr.d':'ниже','corr.dots':'точ.',
- 'f.miss':'Промах','f.noammo':'Патроны кончились','f.wound':'{z} — зверь ранен, добейте','f.kill':'{z}: {a}, {d} м','f.finishM':'Добит','f.finishF':'Добита','f.bonus':'Бонус: {b}',
- 'f.escM':'Раненый {a} ушёл','f.escF':'Раненая {a} ушла','f.rival':'Соперник добыл {a}: +{p}','f.mouse':'Двигайте мышью для прицеливания, у края экрана камера поворачивается',
+ 'f.miss':'Промах','f.noammo':'Патроны кончились','f.wound':'{z} — зверь помечен, доведите отлов','f.kill':'{z}: отлов {a}, {d} м','f.finishM':'Отловлен','f.finishF':'Отловлена','f.bonus':'Бонус: {b}',
+ 'f.escM':'Раненый {a} ушёл','f.escF':'Раненая {a} ушла','f.rival':'Соперник отловил {a}: +{p}','f.mouse':'Двигайте мышью для прицеливания, у края экрана камера поворачивается',
  'f.trophy':'{t}: {a}, {w} кг{m}','tier.gold':'Золотой трофей','tier.silver':'Серебряный трофей','tier.bronze':'Бронзовый трофей',
- 'z.head':'В мозг','z.heart':'В сердце','z.lungs':'В лёгкие','z.neck':'В шею','z.jaw':'В челюсть','z.body':'В корпус','z.leg':'В ногу',
- 'b.head':'Мозг','b.heart':'Сердце','b.lungs':'Лёгкие','b.neck':'Шея','b.clean':'с одного выстрела','b.long':'дальний выстрел','b.moving':'по бегущему','b.double':'дуплет','b.streak':'серия {n}','b.silent':'тихая охота','b.gold':'золотой трофей','b.silver':'серебряный трофей','b.bronze':'бронзовый трофей',
+ 'z.head':'Шея','z.heart':'Грудь','z.lungs':'Бок','z.neck':'Шея','z.jaw':'Голова','z.body':'Корпус','z.leg':'Нога',
+ 'b.head':'Мозг','b.heart':'Сердце','b.lungs':'Лёгкие','b.neck':'Шея','b.clean':'одним дротиком','b.long':'дальний бросок','b.moving':'по бегущему','b.double':'дуплет','b.streak':'серия {n}','b.silent':'тихий отлов','b.gold':'золотой трофей','b.silver':'серебряный трофей','b.bronze':'бронзовый трофей',
  'p.title':'Пауза','p.resume':'Продолжить','p.restart':'Начать заново','p.quit':'Выйти в меню','p.note':'Если выйти или начать заново, раунд не засчитается: кубки и монеты не изменятся.','p.info':'{m}. Осталось {t}. {c}. Счёт: вы {a}, соперник {b}.',
  'r.win':'Победа','r.draw':'Ничья','r.lose':'Соперник впереди','r.winSub':'Вы опередили соперника на {d} очков.','r.record':' Это новый рекорд.','r.drawSub':'Одинаковый счёт.','r.loseSub':'Не хватило {d} очков. Улучшите оптику или стабилизатор в арсенале.',
  'r.unlock':' Открыта новая локация «{n}», следующий раунд пройдёт там.','r.toNext':' До локации «{n}» осталось {c} кубков.',
- 'r.you':'Ваши очки','r.riv':'Соперник','r.kills':'Добыто зверей','r.bonus':'Бонусы','r.acc':'Точность','r.cups':'Кубки','r.coins':'Монеты','r.week':'Очки недели','r.heads':' (в мозг: {n})','r.again':'Ещё раунд','r.menu':'В меню',
+ 'r.you':'Ваши очки','r.riv':'Соперник','r.kills':'Отловлено','r.bonus':'Бонусы','r.acc':'Точность','r.cups':'Кубки','r.coins':'Монеты','r.week':'Очки недели','r.heads':' (точная метка: {n})','r.again':'Ещё отлов','r.menu':'В меню',
  'maps.have':'У вас {n} кубков','maps.animals':'Звери: {a}. Монеты ×{c}.','maps.need':'Нужно {n} кубков','sel':'Выбрано','choose':'Выбрать',
  'ars.wallet':'{n} монет','ars.weapons':'Оружие','ars.upg':'Улучшения для любого оружия','ws.dmg':'Урон','ws.range':'Дальность','ws.mag':'Магазин','ws.rate':'Скорострельность','ws.zoom':'Оптика',
  'ws.line':'Магазин {m}, запас {r}, дальность {d} м, прицел до ×{z}.','take':'Взять','buy':'Купить за {c}','upg.now':'Сейчас: {a}','upg.next':', дальше: {a}','upg.max':'Максимум','upg.buy':'Улучшить за {c}',
@@ -1155,7 +1156,7 @@ ru:{
  'wp.vepr':'Полуавтомат «Вепрь»','wp.vepr.k':'Самозарядный карабин','wp.vepr.d':'Быстрые выстрелы подряд, удобно добивать бегущих. Урон ниже.',
  'wp.bow':'Блочный лук «Тень»','wp.bow.k':'Лук со стрелами','wp.bow.d':'Бесшумный: промах не пугает зверей. Стрела сильно падает на дистанции.',
  'wp.sokol':'Снайперская «Сокол»','wp.sokol.k':'Магнум .338','wp.sokol.d':'Для дальних выстрелов: мощный патрон, слабый снос ветром, сильная оптика.',
- 'wp.safari':'Штуцер «Сафари»','wp.safari.k':'Двуствольный .470','wp.safari.d':'Валит крупного зверя с одного выстрела на близкой дистанции.',
+ 'wp.safari':'Штуцер «Сафари»','wp.safari.k':'Двуствольный .470','wp.safari.d':'Мощный дротик для крупного зверя на близкой дистанции.',
  'map.dania':'Dania Beach','map.dania.d':'1464 W Dixie Highway — реальная карта улиц и спутник вокруг вашего дома.','map.forest':'Сосновый бор','map.forest.d':'Спокойный хвойный лес. Хорошее место, чтобы пристреляться.',
  'map.taiga':'Осенняя тайга','map.taiga.d':'Золотые берёзы, туман и крупный зверь: вапити и медведь.',
  'map.savanna':'Африканская саванна','map.savanna.d':'Открытые равнины, дальние выстрелы и опасные львы.',
@@ -1167,9 +1168,9 @@ ru:{
  'time.dawn':'Рассвет','time.day':'День','time.sunset':'Закат','time.dusk':'Сумерки',
  'w.clear':'ясно','w.frost':'мороз, ясно','w.fog':'туман','w.rain':'дождь','w.storm':'гроза','w.dust':'пыльная буря','w.snow':'снегопад','w.blizzard':'метель','cmp':'СВЮЗ',
  'gfx':'Графика: {v}','gfx.high':'высокая','gfx.low':'облегчённая',
- 'set.title':'Настройки','set.name':'Имя охотника','set.nameHint':'Это имя видно в рейтинге.','set.save':'Сохранить','set.saved':'Сохранено','set.lang':'Язык','set.sound':'Звук: {v}','on':'вкл','off':'выкл','defName':'Охотник',
+ 'set.title':'Настройки','set.name':'Имя ловца','set.nameHint':'Это имя видно в рейтинге.','set.save':'Сохранить','set.saved':'Сохранено','set.lang':'Язык','set.sound':'Звук: {v}','on':'вкл','off':'выкл','defName':'Ловец',
  'hall.title':'Зал славы','hall.sum':'Золотых: {g}, серебряных: {s}, бронзовых: {b}. Всего добыто: {n}.','hall.none':'Ещё не добыт','hall.best':'Лучший: {w} кг{m}','hall.count':'Добыто: {n}','hall.score':'оценка {q}',
- 'hall.tip':'Чем крупнее зверь и больше его рога или клыки, тем ценнее трофей. Ищите в прицеле самых крупных.',
+ 'hall.tip':'Чем крупнее зверь и выразительнее рога или клыки, тем выше оценка отлова. Ищите в прицеле самых крупных.',
  'ms.antler':', рога {v} очк.','ms.horn':', рога {v} см','ms.tusk':', клыки {v} см','ms.skull':', череп {v} см',
  'lg.title':'Рейтинг недели','lg.desc':'Очки всех ваших раундов за неделю складываются. В конце недели награды: 1 место — золотой ящик, 2 — серебряный, 3 — бронзовый, 4–8 места — монеты.','lg.left':'До конца недели: {d} д {h} ч','lg.you':'(вы)','lg.coins':'{n} монет',
  'chest.gold':'Золотой ящик','chest.silver':'Ценный ящик','chest.bronze':'Обычный ящик',
@@ -1178,7 +1179,7 @@ ru:{
  'f.charge':'{a} бросается в атаку!','f.attack':'{a} напал на вас: −150 очков','warn':'Атака: {a}, {d} м','b.stop':'атака остановлена',
  'hud.keys':'ЛКМ — прицел и выстрел, ПКМ — убрать, R — зарядить, Shift — дыхание, колесо — зум',
  'set.credits':'Авторы','cred.deer':'Модель оленя: «Realistic Deer 3D Model 2.0», автор WildMesh 3D (Sketchfab), лицензия CC BY 4.0. Модель облегчена для игры.',
- 'set.blood':'Кровь: {v}',
+ 'set.blood':'Эффекты попадания: {v}',
  'cred.wolf':'Модель волка: «Grey Wolf Rebuilt», автор kenchoo (Sketchfab), лицензия CC BY 4.0. Модель облегчена для игры.',
  'cred.moose':'Модель вапити: «Deer», автор KhmerTeach (Sketchfab), лицензия CC BY 4.0. Модель облегчена для игры.',
  'cred.bear':'Модель медведя: «Realistic Animated Bear 3D Model», автор WildMesh 3D (Sketchfab), лицензия CC BY 4.0. Модель облегчена для игры.',
@@ -1193,16 +1194,16 @@ ru:{
  'cred.boar':'Модель кабана: «Animated Realistic Boar – 3D Animal Model», автор AnimalMesh 3D (Sketchfab), лицензия CC BY 4.0. Модель облегчена для игры.',
  'cred.grass':'Трава: «Grass set for landscape», автор hari20017 (CGTrader). Отрисована в текстуру для игры.',
  'cred.patches':'Кусты травы: «Grass patches», автор DJMaesen (Sketchfab), лицензия CC BY 4.0.',
- 'r.rew':'Посмотреть рекламу и получить {c} монет. Это бонус за выстрелы в мозг и в сердце в этом раунде: {n}','r.rewGot':'Получено {c} монет за выстрелы в мозг и в сердце','chest.left':'Осталось: {n} из {m} за 12 часов','chest.wait':'Снова через {h} ч {m} мин',
- 'rotate':'Поверните телефон горизонтально','hint.touch':'Проведите пальцем, чтобы осмотреться. Зажмите экран, чтобы прицелиться, и отпустите для выстрела. Приближение кнопками слева.','aria.cancel':'Отменить выстрел',
- 'tut.skip':'Пропустить','tut.look':'Двигайте мышью, чтобы осмотреться','tut.look.t':'Проведите пальцем, чтобы осмотреться','tut.find':'Оранжевые точки на компасе показывают, где звери','tut.aim':'Правая кнопка мыши открывает прицел. Колесо приближает','tut.aim.t':'Зажмите экран, чтобы открыть прицел. Приближение кнопками слева','tut.shoot':'Левая кнопка мыши стреляет. Shift задерживает дыхание','tut.shoot.t':'Отпустите палец, чтобы выстрелить','tut.goal':'Зверь из лицензии даёт двойные очки. Выстрел в мозг или сердце даёт бонус',
+ 'r.rew':'Посмотреть рекламу и получить {c} монет. Бонус за чистые попадания в этом раунде: {n}','r.rewGot':'Получено {c} монет за чистые попадания','chest.left':'Осталось: {n} из {m} за 12 часов','chest.wait':'Снова через {h} ч {m} мин',
+ 'rotate':'Поверните телефон горизонтально','hint.touch':'Проведите пальцем, чтобы осмотреться. Зажмите экран, чтобы прицелиться, и отпустите, чтобы выпустить дротик. Приближение кнопками слева.','aria.cancel':'Отменить бросок',
+ 'tut.skip':'Пропустить','tut.look':'Двигайте мышью, чтобы осмотреться','tut.look.t':'Проведите пальцем, чтобы осмотреться','tut.find':'Оранжевые точки на компасе показывают, где звери','tut.aim':'Правая кнопка мыши открывает прицел. Колесо приближает','tut.aim.t':'Зажмите экран, чтобы открыть прицел. Приближение кнопками слева','tut.shoot':'Левая кнопка мыши выпускает дротик. Shift задерживает дыхание','tut.shoot.t':'Отпустите палец, чтобы выпустить дротик','tut.goal':'Зверь из лицензии даёт двойные очки. Чистое попадание в уязвимую зону даёт бонус',
  'diff.lbl':'Соперник','diff.easy':'Лёгкий','diff.normal':'Обычный','diff.hard':'Сложный','diff.master':'Мастер','diff.hint':'Награда ×{m}',
  'r.rewNo':'Реклама сейчас недоступна. Бонус не начислен',
  'help.1':'Проведите пальцем по экрану или потяните мышью, чтобы осмотреться. Точки на компасе показывают зверей поблизости, оранжевая — зверь из вашей лицензии: он даёт двойные очки.',
  'help.2':'Кнопка «Огонь» сначала поднимает прицел, следующее нажатие — выстрел. Зум меняется ползунком справа, щипком двумя пальцами или колёсиком мыши. Удерживайте «Дыхание», чтобы прицел почти не качался.',
- 'help.3':'Лучшие выстрелы — в мозг и сердце (низ груди за передней лапой), чуть хуже — в лёгкие. После попадания в корпус или ногу зверь убегает, и его нужно добить.',
+ 'help.3':'Лучшие броски — в уязвимые зоны (шея и грудь за передней лапой); корпус или нога дают слабый эффект — зверь уходит дальше, и нужен повторный дротик.',
  'help.4':'Пуля падает с расстоянием, а ветер сносит её в сторону. Оранжевое кольцо и пунктирная траектория в прицеле показывают, куда реально попадёт пуля.',
- 'help.5':'Бонусы: в мозг +120, в сердце +90, в лёгкие +50, в шею +30, а также за выстрел с одного раза, дальний выстрел, бегущую цель, дуплет, серию попаданий и добычу луком.',
+ 'help.5':'Бонусы: точная метка +120, корпус +90 / +50 / +30, а также с первого раза, дальний отлов, бегущая цель, дуплет, серия и тихий отлов.',
  'help.6':'Каждый зверь имеет свой вес и размер рогов или клыков. Крупные экземпляры дают бронзовые, серебряные и золотые трофеи, лучшие попадают в Зал славы.',
  'help.7':'За победу дают кубки, за них открываются новые локации. Очки раундов идут в рейтинг недели: лучшие получают золотой, серебряный и бронзовый ящики.',
  'help.8':'У каждого оружия свои урон, дальность, магазин и прицел. Перезарядка — кнопкой «Зарядить» или клавишей <kbd>R</kbd>.',
@@ -1210,23 +1211,23 @@ ru:{
 },
 en:{
  'u.m':'m','u.ms':'m/s','u.kg':'kg','back':'Back','title':'Wild Trail',
- 'lede':'A 90-second hunting duel. Track the animal, catch it in your scope and score more than your rival.',
- 'mode.lbl':'Mode','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'No blood: photo hunt, gentler rival, family score.','mode.classic.h':'The classic hunting duel.','mode.hardcore.h':'Funny hardcore for two: angry wind, sneaky scope, cheeky rival.','menu.adam':'Adam','menu.adam.full':'Adam · toddler','menu.adam.hint':'Taps & bubbles','menu.pets':'Pets','menu.pets.hint':'On the yard map','fam.sel':'Family profile','fam.name':'Name','fam.ok':'OK','menu.quests':'Quests','menu.album':'Album','quests.title':'Quests','quests.lede':'Family missions at home and in the field.','album.title':'Album','album.lede':'Yard postcards, animals and seasons.','hud.mission.photo':'Family snap: photograph <b>{a}</b> (×2)','back':'Back','menu.play':'Hunt','menu.maps':'Locations','menu.ars':'Arsenal','menu.help':'How to play','menu.hall':'Hall of Fame','menu.league':'Leaderboard','menu.settings':'Settings',
+ 'lede':'A 90-second live-capture duel. Track the animal, lock it in your scope and outscore your rival.',
+ 'mode.lbl':'Mode','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'No blood: family photo-capture, gentler rival, shared score.','mode.classic.h':'Classic live capture: tag/tranquilize for points.','mode.hardcore.h':'Funny capture hardcore: angry wind, sneaky scope, cheeky rival.','menu.adam':'Adam','menu.adam.full':'Adam · toddler','menu.adam.hint':'Taps & bubbles','menu.pets':'Pets','menu.pets.hint':'On the yard map','fam.sel':'Family profile','fam.name':'Name','fam.ok':'OK','menu.quests':'Quests','menu.album':'Album','quests.title':'Quests','quests.lede':'Family missions at home and on capture runs.','album.title':'Album','album.lede':'Yard postcards, animals and seasons.','hud.mission.photo':'Family snap: photograph <b>{a}</b> (×2)','back':'Back','menu.play':'Catch','menu.maps':'Locations','menu.ars':'Arsenal','menu.help':'How to play','menu.hall':'Hall of Fame','menu.league':'Leaderboard','menu.settings':'Settings',
  'st.cups':'Cups','st.coins':'Coins','st.best':'Best','menu.loc':'Location: {n}','menu.next':'To “{n}”: {a} of {b} cups','menu.allopen':'All locations unlocked',
- 'hud.you':'You','hud.rival':'Rival','hud.mission':'License target: <b>{a}</b>, points ×2','hud.breath':'Breath','hud.reload':'Reload','hud.scope':'Scope','hud.unscope':'Lower','hud.fire':'Fire','hud.reloading':'Reloading…',
+ 'hud.you':'You','hud.rival':'Rival','hud.mission':'Capture target: <b>{a}</b>, points ×2','hud.breath':'Breath','hud.reload':'Reload','hud.scope':'Scope','hud.unscope':'Lower','hud.fire':'Capture','hud.reloading':'Reloading…',
  'hud.lock':'Click the screen to aim with the mouse. Left button raises the scope and fires, right button lowers it, Esc pauses',
  'aria.pause':'Pause and menu','aria.breath':'Hold breath (press and hold)','aria.reload':'Reload','aria.zin':'Zoom in','aria.zout':'Zoom out','aria.zoom':'Scope zoom','aria.compass':'Compass',
- 'intro.lic':'{m}: hunting license','intro.x2':'This animal gives double points','cond':'{t}, {w}, wind {v} m/s',
+ 'intro.lic':'{m}: capture license','intro.x2':'This animal gives double points','cond':'{t}, {w}, wind {v} m/s',
  'corr':'Correction: <b>{p}</b>','corr.l':'left','corr.r':'right','corr.u':'higher','corr.d':'lower','corr.dots':'dots',
- 'f.miss':'Miss','f.noammo':'Out of ammo','f.wound':'{z}: wounded, finish it','f.kill':'{z}: {a}, {d} m','f.finishM':'Finished','f.finishF':'Finished','f.bonus':'Bonus: {b}',
- 'f.escM':'The wounded {a} got away','f.escF':'The wounded {a} got away','f.rival':'Rival bagged: {a} +{p}','f.mouse':'Move the mouse to aim; the camera turns at the screen edge',
+ 'f.miss':'Miss','f.noammo':'Out of ammo','f.wound':'{z}: tagged, finish the capture','f.kill':'{z}: caught {a}, {d} m','f.finishM':'Caught','f.finishF':'Caught','f.bonus':'Bonus: {b}',
+ 'f.escM':'The wounded {a} got away','f.escF':'The wounded {a} got away','f.rival':'Rival captured: {a} +{p}','f.mouse':'Move the mouse to aim; the camera turns at the screen edge',
  'f.trophy':'{t}: {a}, {w} kg{m}','tier.gold':'Gold trophy','tier.silver':'Silver trophy','tier.bronze':'Bronze trophy',
- 'z.head':'Brain shot','z.heart':'Heart shot','z.lungs':'Lung shot','z.neck':'Neck shot','z.jaw':'Jaw hit','z.body':'Body hit','z.leg':'Leg hit',
- 'b.head':'Brain','b.heart':'Heart','b.lungs':'Lungs','b.neck':'Neck','b.clean':'one shot','b.long':'long shot','b.moving':'moving target','b.double':'double','b.streak':'streak {n}','b.silent':'silent hunt','b.gold':'gold trophy','b.silver':'silver trophy','b.bronze':'bronze trophy',
+ 'z.head':'Neck zone','z.heart':'Chest zone','z.lungs':'Flank','z.neck':'Neck','z.jaw':'Head','z.body':'Body','z.leg':'Leg',
+ 'b.head':'Brain','b.heart':'Heart','b.lungs':'Lungs','b.neck':'Neck','b.clean':'one dart','b.long':'long dart','b.moving':'moving target','b.double':'double','b.streak':'streak {n}','b.silent':'silent capture','b.gold':'gold trophy','b.silver':'silver trophy','b.bronze':'bronze trophy',
  'p.title':'Paused','p.resume':'Resume','p.restart':'Restart','p.quit':'Main menu','p.note':'If you quit or restart, the round won’t count: cups and coins stay the same.','p.info':'{m}. Time left {t}. {c}. Score: you {a}, rival {b}.',
  'r.win':'Victory','r.draw':'Draw','r.lose':'Rival wins','r.winSub':'You beat your rival by {d} points.','r.record':' New personal best.','r.drawSub':'Same score.','r.loseSub':'You were {d} points short. Upgrade optics or the stabilizer in the arsenal.',
  'r.unlock':' New location unlocked: “{n}”. Your next round will be there.','r.toNext':' {c} cups to go until “{n}”.',
- 'r.you':'Your score','r.riv':'Rival','r.kills':'Animals bagged','r.bonus':'Bonuses','r.acc':'Accuracy','r.cups':'Cups','r.coins':'Coins','r.week':'Weekly points','r.heads':' (brain: {n})','r.again':'Hunt again','r.menu':'Menu',
+ 'r.you':'Your score','r.riv':'Rival','r.kills':'Animals caught','r.bonus':'Bonuses','r.acc':'Accuracy','r.cups':'Cups','r.coins':'Coins','r.week':'Weekly points','r.heads':' (precise tag: {n})','r.again':'Catch again','r.menu':'Menu',
  'maps.have':'You have {n} cups','maps.animals':'Animals: {a}. Coins ×{c}.','maps.need':'Needs {n} cups','sel':'Selected','choose':'Choose',
  'ars.wallet':'{n} coins','ars.weapons':'Weapons','ars.upg':'Upgrades for every weapon','ws.dmg':'Damage','ws.range':'Range','ws.mag':'Magazine','ws.rate':'Fire rate','ws.zoom':'Optics',
  'ws.line':'Magazine {m}, reserve {r}, range {d} m, scope up to ×{z}.','take':'Equip','buy':'Buy for {c}','upg.now':'Now: {a}','upg.next':', next: {a}','upg.max':'Maxed','upg.buy':'Upgrade for {c}',
@@ -1237,7 +1238,7 @@ en:{
  'wp.vepr':'“Boar” semi-auto','wp.vepr.k':'Semi-automatic carbine','wp.vepr.d':'Rapid follow-up shots, great for finishing runners. Lower damage.',
  'wp.bow':'“Shadow” compound bow','wp.bow.k':'Bow and arrows','wp.bow.d':'Silent: a miss doesn’t scare animals. Arrows drop a lot at range.',
  'wp.sokol':'“Falcon” sniper rifle','wp.sokol.k':'.338 Magnum','wp.sokol.d':'For long shots: powerful round, little wind drift, strong optics.',
- 'wp.safari':'“Safari” double rifle','wp.safari.k':'Double-barrel .470','wp.safari.d':'Drops big game with one shot at close range.',
+ 'wp.safari':'“Safari” double rifle','wp.safari.k':'Double-barrel .470','wp.safari.d':'Puts big game down with one dart at close range.',
  'map.dania':'Dania Beach','map.dania.d':'1464 W Dixie Highway — real streets and satellite ground around your home.','map.forest':'Pine Forest','map.forest.d':'A calm coniferous forest. A good place to sight in.',
  'map.taiga':'Autumn Taiga','map.taiga.d':'Golden birches, fog and big game: elk and bear.',
  'map.savanna':'African Savanna','map.savanna.d':'Open plains, long shots and dangerous lions.',
@@ -1247,9 +1248,9 @@ en:{
  'time.dawn':'Dawn','time.day':'Day','time.sunset':'Sunset','time.dusk':'Dusk',
  'w.clear':'clear','w.frost':'frost, clear','w.fog':'fog','w.rain':'rain','w.storm':'thunderstorm','w.dust':'dust storm','w.snow':'snowfall','w.blizzard':'blizzard','cmp':'NESW',
  'gfx':'Graphics: {v}','gfx.high':'high','gfx.low':'light',
- 'set.title':'Settings','set.name':'Hunter name','set.nameHint':'Shown on the leaderboard.','set.save':'Save','set.saved':'Saved','set.lang':'Language','set.sound':'Sound: {v}','on':'on','off':'off','defName':'Hunter',
+ 'set.title':'Settings','set.name':'Catcher name','set.nameHint':'Shown on the leaderboard.','set.save':'Save','set.saved':'Saved','set.lang':'Language','set.sound':'Sound: {v}','on':'on','off':'off','defName':'Catcher',
  'hall.title':'Hall of Fame','hall.sum':'Gold: {g}, silver: {s}, bronze: {b}. Total bagged: {n}.','hall.none':'Not bagged yet','hall.best':'Best: {w} kg{m}','hall.count':'Bagged: {n}','hall.score':'score {q}',
- 'hall.tip':'The bigger the animal and its antlers or tusks, the more valuable the trophy. Look for the biggest ones through your scope.',
+ 'hall.tip':'The bigger the animal and its antlers or tusks, the higher the capture score. Spot the biggest ones through your scope.',
  'ms.antler':', antlers {v} pts','ms.horn':', horns {v} cm','ms.tusk':', tusks {v} cm','ms.skull':', skull {v} cm',
  'lg.title':'Weekly leaderboard','lg.desc':'Points from all your rounds this week add up. Rewards at the end of the week: 1st place gets a gold chest, 2nd silver, 3rd bronze, places 4–8 get coins.','lg.left':'Week ends in: {d}d {h}h','lg.you':'(you)','lg.coins':'{n} coins',
  'chest.gold':'Gold chest','chest.silver':'Valuable chest','chest.bronze':'Common chest',
@@ -1258,7 +1259,7 @@ en:{
  'f.charge':'{a} is charging!','f.attack':'{a} attacked you: −150 points','warn':'Charging: {a}, {d} m','b.stop':'charge stopped',
  'hud.keys':'LMB aim and fire, RMB lower, R reload, Shift breath, wheel zoom',
  'set.credits':'Credits','cred.deer':'Deer model: “Realistic Deer 3D Model 2.0” by WildMesh 3D (Sketchfab), CC BY 4.0. Optimized for the game.',
- 'set.blood':'Blood: {v}',
+ 'set.blood':'Impact FX: {v}',
  'cred.wolf':'Wolf model: “Grey Wolf Rebuilt” by kenchoo (Sketchfab), CC BY 4.0. Optimized for the game.',
  'cred.moose':'Elk model: “Deer” by KhmerTeach (Sketchfab), CC BY 4.0. Optimized for the game.',
  'cred.bear':'Bear model: “Realistic Animated Bear 3D Model” by WildMesh 3D (Sketchfab), CC BY 4.0. Optimized for the game.',
@@ -1273,40 +1274,40 @@ en:{
  'cred.boar':'Boar model: “Animated Realistic Boar – 3D Animal Model” by AnimalMesh 3D (Sketchfab), CC BY 4.0. Optimized for the game.',
  'cred.grass':'Grass: “Grass set for landscape” by hari20017 (CGTrader). Rendered into a texture for the game.',
  'cred.patches':'Grass clumps: “Grass patches” by DJMaesen (Sketchfab), CC BY 4.0.',
- 'r.rew':'Watch an ad to get {c} coins. This is a bonus for brain and heart shots this round: {n}','r.rewGot':'Received {c} coins for brain and heart shots','chest.left':'Left: {n} of {m} per 12 hours','chest.wait':'Again in {h} h {m} min',
- 'rotate':'Turn your phone to landscape','hint.touch':'Swipe to look around. Hold the screen to aim and release to shoot. Zoom with the buttons on the left.','aria.cancel':'Cancel the shot',
- 'tut.skip':'Skip','tut.look':'Move the mouse to look around','tut.look.t':'Swipe to look around','tut.find':'Orange dots on the compass show where animals are','tut.aim':'Right mouse button opens the scope. The wheel zooms','tut.aim.t':'Hold the screen to open the scope. Zoom with the buttons on the left','tut.shoot':'Left mouse button shoots. Shift holds your breath','tut.shoot.t':'Release your finger to shoot','tut.goal':'The licensed animal gives double points. Brain or heart shots give a bonus',
+ 'r.rew':'Watch an ad to get {c} coins. Bonus for clean hits this round: {n}','r.rewGot':'Received {c} coins for clean hits','chest.left':'Left: {n} of {m} per 12 hours','chest.wait':'Again in {h} h {m} min',
+ 'rotate':'Turn your phone to landscape','hint.touch':'Swipe to look around. Hold the screen to aim and release to fire a dart. Zoom with the buttons on the left.','aria.cancel':'Cancel the dart',
+ 'tut.skip':'Skip','tut.look':'Move the mouse to look around','tut.look.t':'Swipe to look around','tut.find':'Orange dots on the compass show where animals are','tut.aim':'Right mouse button opens the scope. The wheel zooms','tut.aim.t':'Hold the screen to open the scope. Zoom with the buttons on the left','tut.shoot':'Left mouse button fires a dart. Shift holds your breath','tut.shoot.t':'Release your finger to fire a dart','tut.goal':'The licensed animal gives double points. Clean hits to a weak spot give a bonus',
  'diff.lbl':'Rival','diff.easy':'Easy','diff.normal':'Normal','diff.hard':'Hard','diff.master':'Master','diff.hint':'Rewards ×{m}',
  'r.rewNo':'The ad is not available right now. No bonus was added',
  'help.1':'Swipe the screen or drag the mouse to look around. Dots on the compass show nearby animals; the orange one is your license target and gives double points.',
  'help.2':'The first press of “Fire” raises the scope, the next one shoots. Change zoom with the slider on the right, a two-finger pinch or the mouse wheel. Hold “Breath” to steady the scope.',
- 'help.3':'The best shots are to the brain and heart (low chest behind the front leg), lungs are slightly worse. A body or leg hit makes the animal run, and you have to finish it.',
+ 'help.3':'Best darts land on weak spots (neck and low chest behind the front leg). A body or leg hit is weaker — the animal keeps moving and you need a follow-up dart.',
  'help.4':'Bullets drop with distance and wind pushes them sideways. The orange ring and dotted trajectory in the scope show where the bullet will really land.',
- 'help.5':'Bonuses: brain +120, heart +90, lungs +50, neck +30, plus one-shot kills, long shots, moving targets, doubles, hit streaks and bow kills.',
+ 'help.5':'Bonuses: precise tag +120, body zones +90/+50/+30, plus first-try catches, long range, moving targets, doubles, streaks and quiet captures.',
  'help.6':'Every animal has its own weight and antler or tusk size. Big ones give bronze, silver and gold trophies, and the best go to the Hall of Fame.',
- 'help.7':'Wins earn cups, which unlock new locations. Round points count toward the weekly leaderboard: the top hunters get gold, silver and bronze chests.',
+ 'help.7':'Wins earn cups, which unlock new locations. Round points count toward the weekly leaderboard: top catchers get gold, silver and bronze chests.',
  'help.8':'Each weapon has its own damage, range, magazine and scope. Reload with the “Reload” button or the <kbd>R</kbd> key.',
  'help.9':'On a computer, click the screen and the scope follows the mouse. Left button or <kbd>Space</kbd> aims and fires, right button or <kbd>E</kbd> lowers the scope, <kbd>Shift</kbd> holds breath, <kbd>Esc</kbd> pauses.'
 },
 es:{
  'u.m':'m','u.ms':'m/s','u.kg':'kg','back':'Atrás','title':'Rastro Salvaje',
- 'lede':'Un duelo de caza de 90 segundos. Rastrea al animal, atrápalo en la mira y consigue más puntos que tu rival.',
- 'menu.play':'Cazar','menu.adam.full':'Adam · bebé','menu.adam.hint':'Toques y burbujas','menu.pets':'Mascotas','menu.pets.hint':'Entrenamiento por edades','fam.sel':'Perfil familiar','fam.name':'Nombre','fam.ok':'OK','menu.maps':'Lugares','menu.ars':'Arsenal','menu.help':'Cómo jugar','menu.hall':'Salón de la fama','menu.league':'Clasificación','menu.settings':'Ajustes',
+ 'lede':'Un duelo de captura en vivo de 90 segundos. Rastrea al animal, fíjalo en la mira y supera a tu rival.',
+ 'menu.play':'Capturar','menu.adam.full':'Adam · bebé','menu.adam.hint':'Toques y burbujas','menu.pets':'Mascotas','menu.pets.hint':'Entrenamiento por edades','fam.sel':'Perfil familiar','fam.name':'Nombre','fam.ok':'OK','menu.maps':'Lugares','menu.ars':'Arsenal','menu.help':'Cómo jugar','menu.hall':'Salón de la fama','menu.league':'Clasificación','menu.settings':'Ajustes',
  'st.cups':'Copas','st.coins':'Monedas','st.best':'Récord','menu.loc':'Lugar: {n}','menu.next':'Hasta «{n}»: {a} de {b} copas','menu.allopen':'Todos los lugares desbloqueados',
- 'hud.you':'Tú','hud.rival':'Rival','hud.mission':'Objetivo de la licencia: <b>{a}</b>, puntos ×2','hud.breath':'Aliento','hud.reload':'Recargar','hud.scope':'Mira','hud.unscope':'Bajar','hud.fire':'Fuego','hud.reloading':'Recargando…',
+ 'hud.you':'Tú','hud.rival':'Rival','hud.mission':'Objetivo de la licencia: <b>{a}</b>, puntos ×2','hud.breath':'Aliento','hud.reload':'Recargar','hud.scope':'Mira','hud.unscope':'Bajar','hud.fire':'Capturar','hud.reloading':'Recargando…',
  'hud.lock':'Haz clic en la pantalla para apuntar con el ratón. Botón izquierdo: mira y disparo; derecho: bajar la mira; Esc: pausa',
  'aria.pause':'Pausa y menú','aria.breath':'Contener el aliento (mantener)','aria.reload':'Recargar','aria.zin':'Acercar','aria.zout':'Alejar','aria.zoom':'Zoom de la mira','aria.compass':'Brújula',
  'intro.lic':'{m}: licencia de caza','intro.x2':'Este animal da puntos dobles','cond':'{t}, {w}, viento {v} m/s',
  'corr':'Corrección: <b>{p}</b>','corr.l':'a la izquierda','corr.r':'a la derecha','corr.u':'más arriba','corr.d':'más abajo','corr.dots':'puntos',
- 'f.miss':'Fallo','f.noammo':'Sin munición','f.wound':'{z}: herido, remátalo','f.kill':'{z}: {a}, {d} m','f.finishM':'Rematado','f.finishF':'Rematada','f.bonus':'Bonus: {b}',
+ 'f.miss':'Fallo','f.noammo':'Sin munición','f.wound':'{z}: herido, remátalo','f.kill':'{z}: capturado {a}, {d} m','f.finishM':'Rematado','f.finishF':'Rematada','f.bonus':'Bonus: {b}',
  'f.escM':'El {a} herido escapó','f.escF':'La {a} herida escapó','f.rival':'El rival cazó: {a} +{p}','f.mouse':'Mueve el ratón para apuntar; la cámara gira en el borde de la pantalla',
  'f.trophy':'{t}: {a}, {w} kg{m}','tier.gold':'Trofeo de oro','tier.silver':'Trofeo de plata','tier.bronze':'Trofeo de bronce',
- 'z.head':'Al cerebro','z.heart':'Al corazón','z.lungs':'A los pulmones','z.neck':'Al cuello','z.jaw':'A la mandíbula','z.body':'Al cuerpo','z.leg':'A la pata',
+ 'z.head':'Zona del cuello','z.heart':'Zona del pecho','z.lungs':'Costado','z.neck':'Cuello','z.jaw':'Cabeza','z.body':'Cuerpo','z.leg':'Pata',
  'b.head':'Cerebro','b.heart':'Corazón','b.lungs':'Pulmones','b.neck':'Cuello','b.clean':'de un disparo','b.long':'disparo lejano','b.moving':'en movimiento','b.double':'doblete','b.streak':'racha {n}','b.silent':'caza silenciosa','b.gold':'trofeo de oro','b.silver':'trofeo de plata','b.bronze':'trofeo de bronce',
  'p.title':'Pausa','p.resume':'Continuar','p.restart':'Reiniciar','p.quit':'Menú principal','p.note':'Si sales o reinicias, la ronda no cuenta: las copas y monedas no cambian.','p.info':'{m}. Quedan {t}. {c}. Marcador: tú {a}, rival {b}.',
  'r.win':'Victoria','r.draw':'Empate','r.lose':'Gana el rival','r.winSub':'Superaste a tu rival por {d} puntos.','r.record':' Nuevo récord.','r.drawSub':'Mismo marcador.','r.loseSub':'Te faltaron {d} puntos. Mejora la óptica o el estabilizador en el arsenal.',
  'r.unlock':' Nuevo lugar desbloqueado: «{n}». La próxima ronda será allí.','r.toNext':' Faltan {c} copas para «{n}».',
- 'r.you':'Tus puntos','r.riv':'Rival','r.kills':'Animales cazados','r.bonus':'Bonus','r.acc':'Precisión','r.cups':'Copas','r.coins':'Monedas','r.week':'Puntos semanales','r.heads':' (cerebro: {n})','r.again':'Otra ronda','r.menu':'Menú',
+ 'r.you':'Tus puntos','r.riv':'Rival','r.kills':'Animales capturados','r.bonus':'Bonus','r.acc':'Precisión','r.cups':'Copas','r.coins':'Monedas','r.week':'Puntos semanales','r.heads':' (cerebro: {n})','r.again':'Otra ronda','r.menu':'Menú',
  'maps.have':'Tienes {n} copas','maps.animals':'Animales: {a}. Monedas ×{c}.','maps.need':'Necesitas {n} copas','sel':'Elegido','choose':'Elegir',
  'ars.wallet':'{n} monedas','ars.weapons':'Armas','ars.upg':'Mejoras para todas las armas','ws.dmg':'Daño','ws.range':'Alcance','ws.mag':'Cargador','ws.rate':'Cadencia','ws.zoom':'Óptica',
  'ws.line':'Cargador {m}, reserva {r}, alcance {d} m, mira hasta ×{z}.','take':'Equipar','buy':'Comprar por {c}','upg.now':'Ahora: {a}','upg.next':', siguiente: {a}','upg.max':'Máximo','upg.buy':'Mejorar por {c}',
@@ -1317,7 +1318,7 @@ es:{
  'wp.vepr':'Semiautomático «Jabalí»','wp.vepr.k':'Carabina semiautomática','wp.vepr.d':'Disparos rápidos seguidos, ideal para rematar a los que huyen. Menos daño.',
  'wp.bow':'Arco «Sombra»','wp.bow.k':'Arco compuesto','wp.bow.d':'Silencioso: un fallo no asusta a los animales. La flecha cae mucho a distancia.',
  'wp.sokol':'Francotirador «Halcón»','wp.sokol.k':'.338 Magnum','wp.sokol.d':'Para disparos lejanos: munición potente, poca deriva por viento y gran óptica.',
- 'wp.safari':'Express «Safari»','wp.safari.k':'Doble cañón .470','wp.safari.d':'Abate caza mayor de un disparo a corta distancia.',
+ 'wp.safari':'Express «Safari»','wp.safari.k':'Doble cañón .470','wp.safari.d':'Dardo potente para caza mayor a corta distancia.',
  'map.dania':'Dania Beach','map.dania.d':'1464 W Dixie Highway — calles reales y satélite alrededor de tu casa.','map.forest':'Pinar','map.forest.d':'Un tranquilo bosque de coníferas. Buen lugar para practicar.',
  'map.taiga':'Taiga otoñal','map.taiga.d':'Abedules dorados, niebla y caza mayor: wapití y oso.',
  'map.savanna':'Sabana africana','map.savanna.d':'Llanuras abiertas, disparos lejanos y leones peligrosos.',
@@ -1329,7 +1330,7 @@ es:{
  'gfx':'Gráficos: {v}','gfx.high':'altos','gfx.low':'ligeros',
  'set.title':'Ajustes','set.name':'Nombre del cazador','set.nameHint':'Se muestra en la clasificación.','set.save':'Guardar','set.saved':'Guardado','set.lang':'Idioma','set.sound':'Sonido: {v}','on':'sí','off':'no','defName':'Cazador',
  'hall.title':'Salón de la fama','hall.sum':'Oro: {g}, plata: {s}, bronce: {b}. Total cazado: {n}.','hall.none':'Aún no cazado','hall.best':'Mejor: {w} kg{m}','hall.count':'Cazados: {n}','hall.score':'puntuación {q}',
- 'hall.tip':'Cuanto más grande el animal y sus cuernas o colmillos, más valioso el trofeo. Busca los más grandes con la mira.',
+ 'hall.tip':'Cuanto más grande el animal y sus cuernas o colmillos, más alta la puntuación de captura. Busca los más grandes con la mira.',
  'ms.antler':', cuernas {v} pts','ms.horn':', cuernos {v} cm','ms.tusk':', colmillos {v} cm','ms.skull':', cráneo {v} cm',
  'lg.title':'Clasificación semanal','lg.desc':'Los puntos de todas tus rondas de la semana se suman. Premios al final de la semana: 1.º puesto, cofre de oro; 2.º, de plata; 3.º, de bronce; puestos 4–8, monedas.','lg.left':'Termina en: {d} d {h} h','lg.you':'(tú)','lg.coins':'{n} monedas',
  'chest.gold':'Cofre de oro','chest.silver':'Cofre valioso','chest.bronze':'Cofre común',
@@ -1338,7 +1339,7 @@ es:{
  'f.charge':'¡{a} carga contra ti!','f.attack':'{a} te atacó: −150 puntos','warn':'Ataque: {a}, {d} m','b.stop':'ataque detenido',
  'hud.keys':'Clic izq. apuntar y disparar, clic der. bajar, R recargar, Shift aliento, rueda zoom',
  'set.credits':'Créditos','cred.deer':'Modelo de ciervo: «Realistic Deer 3D Model 2.0» de WildMesh 3D (Sketchfab), CC BY 4.0. Optimizado para el juego.',
- 'set.blood':'Sangre: {v}',
+ 'set.blood':'Efectos de impacto: {v}',
  'cred.wolf':'Modelo de lobo: «Grey Wolf Rebuilt» de kenchoo (Sketchfab), CC BY 4.0. Optimizado para el juego.',
  'cred.moose':'Modelo de wapití: «Deer» de KhmerTeach (Sketchfab), CC BY 4.0. Optimizado para el juego.',
  'cred.bear':'Modelo de oso: «Realistic Animated Bear 3D Model» de WildMesh 3D (Sketchfab), CC BY 4.0. Optimizado para el juego.',
@@ -1353,14 +1354,14 @@ es:{
  'cred.boar':'Modelo de jabalí: «Animated Realistic Boar – 3D Animal Model» de AnimalMesh 3D (Sketchfab), CC BY 4.0. Optimizado para el juego.',
  'cred.grass':'Hierba: «Grass set for landscape» de hari20017 (CGTrader). Renderizada en una textura para el juego.',
  'cred.patches':'Matas de hierba: «Grass patches» de DJMaesen (Sketchfab), CC BY 4.0.',
- 'r.rew':'Mira un anuncio y recibe {c} monedas. Es un bono por los disparos al cerebro y al corazón de esta ronda: {n}','r.rewGot':'Has recibido {c} monedas por los disparos al cerebro y al corazón','chest.left':'Quedan: {n} de {m} cada 12 horas','chest.wait':'De nuevo en {h} h {m} min',
- 'rotate':'Gira el teléfono en horizontal','hint.touch':'Desliza para mirar alrededor. Mantén pulsada la pantalla para apuntar y suelta para disparar. Zoom con los botones de la izquierda.','aria.cancel':'Cancelar el disparo',
- 'tut.skip':'Saltar','tut.look':'Mueve el ratón para mirar alrededor','tut.look.t':'Desliza para mirar alrededor','tut.find':'Los puntos naranjas de la brújula muestran dónde están los animales','tut.aim':'El botón derecho abre la mira. La rueda hace zoom','tut.aim.t':'Mantén pulsada la pantalla para abrir la mira. Zoom con los botones de la izquierda','tut.shoot':'El botón izquierdo dispara. Shift contiene la respiración','tut.shoot.t':'Suelta el dedo para disparar','tut.goal':'El animal de la licencia da puntos dobles. Los disparos al cerebro o al corazón dan bonificación',
+ 'r.rew':'Mira un anuncio y recibe {c} monedas. Bono por impactos limpios de esta ronda: {n}','r.rewGot':'Has recibido {c} monedas por impactos limpios','chest.left':'Quedan: {n} de {m} cada 12 horas','chest.wait':'De nuevo en {h} h {m} min',
+ 'rotate':'Gira el teléfono en horizontal','hint.touch':'Desliza para mirar alrededor. Mantén pulsada la pantalla para apuntar y suelta para disparar. Zoom con los botones de la izquierda.','aria.cancel':'Cancelar el dardo',
+ 'tut.skip':'Saltar','tut.look':'Mueve el ratón para mirar alrededor','tut.look.t':'Desliza para mirar alrededor','tut.find':'Los puntos naranjas de la brújula muestran dónde están los animales','tut.aim':'El botón derecho abre la mira. La rueda hace zoom','tut.aim.t':'Mantén pulsada la pantalla para abrir la mira. Zoom con los botones de la izquierda','tut.shoot':'El botón izquierdo lanza un dardo. Shift contiene la respiración','tut.shoot.t':'Suelta el dedo para lanzar el dardo','tut.goal':'El animal de la licencia da puntos dobles. Un impacto limpio en zona vulnerable da bonificación',
  'diff.lbl':'Rival','diff.easy':'Fácil','diff.normal':'Normal','diff.hard':'Difícil','diff.master':'Maestro','diff.hint':'Recompensa ×{m}',
  'r.rewNo':'El anuncio no está disponible ahora. No se ha añadido la bonificación',
  'help.1':'Desliza la pantalla o arrastra el ratón para mirar alrededor. Los puntos de la brújula muestran animales cercanos; el naranja es el objetivo de tu licencia y da puntos dobles.',
  'help.2':'La primera pulsación de «Fuego» sube la mira y la siguiente dispara. Cambia el zoom con el control de la derecha, pellizcando con dos dedos o con la rueda del ratón. Mantén «Aliento» para estabilizar la mira.',
- 'help.3':'Los mejores disparos son al cerebro y al corazón (parte baja del pecho, detrás de la pata delantera); los pulmones, un poco peor. Un impacto en el cuerpo o la pata hace huir al animal y hay que rematarlo.',
+ 'help.3':'Los mejores dardos van a zonas vulnerables (cuello y pecho bajo detrás de la pata delantera). Un impacto en el cuerpo o la pata es más débil: el animal sigue y hace falta otro dardo.',
  'help.4':'La bala cae con la distancia y el viento la desvía. El anillo naranja y la trayectoria punteada en la mira muestran dónde impactará realmente.',
  'help.5':'Bonus: cerebro +120, corazón +90, pulmones +50, cuello +30, además de disparos únicos, lejanos, a blancos en movimiento, dobletes, rachas y caza con arco.',
  'help.6':'Cada animal tiene su propio peso y tamaño de cuernas o colmillos. Los grandes dan trofeos de bronce, plata y oro, y los mejores van al Salón de la fama.',
@@ -1370,23 +1371,23 @@ es:{
 },
 tr:{
  'u.m':'m','u.ms':'m/sn','u.kg':'kg','back':'Geri','title':'Vahşi İz',
- 'lede':'90 saniyelik bir av düellosu. Hayvanın izini sür, dürbüne al ve rakibinden fazla puan topla.',
- 'menu.play':'Avlan','menu.adam.full':'Adam · bebek','menu.adam.hint':'Dokunuş ve baloncuk','menu.pets':'Evcil','menu.pets.hint':'Yaşa göre antrenman','fam.sel':'Aile profili','fam.name':'Ad','fam.ok':'Tamam','menu.maps':'Bölgeler','menu.ars':'Cephanelik','menu.help':'Nasıl oynanır','menu.hall':'Şöhret Salonu','menu.league':'Sıralama','menu.settings':'Ayarlar',
+ 'lede':'90 saniyelik canlı yakalama düellosu. İzini sür, dürbüne al ve rakibini geç.',
+ 'menu.play':'Yakala','menu.adam.full':'Adam · bebek','menu.adam.hint':'Dokunuş ve baloncuk','menu.pets':'Evcil','menu.pets.hint':'Yaşa göre antrenman','fam.sel':'Aile profili','fam.name':'Ad','fam.ok':'Tamam','menu.maps':'Bölgeler','menu.ars':'Cephanelik','menu.help':'Nasıl oynanır','menu.hall':'Şöhret Salonu','menu.league':'Sıralama','menu.settings':'Ayarlar',
  'st.cups':'Kupa','st.coins':'Altın','st.best':'Rekor','menu.loc':'Bölge: {n}','menu.next':'“{n}” için: {a}/{b} kupa','menu.allopen':'Tüm bölgeler açık',
- 'hud.you':'Sen','hud.rival':'Rakip','hud.mission':'Lisans hedefi: <b>{a}</b>, puan ×2','hud.breath':'Nefes','hud.reload':'Doldur','hud.scope':'Dürbün','hud.unscope':'İndir','hud.fire':'Ateş','hud.reloading':'Dolduruluyor…',
+ 'hud.you':'Sen','hud.rival':'Rakip','hud.mission':'Lisans hedefi: <b>{a}</b>, puan ×2','hud.breath':'Nefes','hud.reload':'Doldur','hud.scope':'Dürbün','hud.unscope':'İndir','hud.fire':'Yakala','hud.reloading':'Dolduruluyor…',
  'hud.lock':'Fareyle nişan almak için ekrana tıklayın. Sol tuş dürbün ve atış, sağ tuş dürbünü indirir, Esc duraklatır',
  'aria.pause':'Duraklat ve menü','aria.breath':'Nefesi tut (basılı tut)','aria.reload':'Doldur','aria.zin':'Yakınlaştır','aria.zout':'Uzaklaştır','aria.zoom':'Dürbün yakınlaştırma','aria.compass':'Pusula',
  'intro.lic':'{m}: av lisansı','intro.x2':'Bu hayvan çift puan verir','cond':'{t}, {w}, rüzgâr {v} m/sn',
  'corr':'Düzeltme: <b>{p}</b>','corr.l':'sola','corr.r':'sağa','corr.u':'yukarı','corr.d':'aşağı','corr.dots':'nokta',
- 'f.miss':'Iska','f.noammo':'Mermi bitti','f.wound':'{z}: yaralandı, işini bitir','f.kill':'{z}: {a}, {d} m','f.finishM':'İşi bitirildi','f.finishF':'İşi bitirildi','f.bonus':'Bonus: {b}',
+ 'f.miss':'Iska','f.noammo':'Mermi bitti','f.wound':'{z}: yaralandı, işini bitir','f.kill':'{z}: yakalandı {a}, {d} m','f.finishM':'İşi bitirildi','f.finishF':'İşi bitirildi','f.bonus':'Bonus: {b}',
  'f.escM':'Yaralı {a} kaçtı','f.escF':'Yaralı {a} kaçtı','f.rival':'Rakip avladı: {a} +{p}','f.mouse':'Nişan için fareyi oynatın; ekran kenarında kamera döner',
  'f.trophy':'{t}: {a}, {w} kg{m}','tier.gold':'Altın trofe','tier.silver':'Gümüş trofe','tier.bronze':'Bronz trofe',
- 'z.head':'Beyne','z.heart':'Kalbe','z.lungs':'Akciğere','z.neck':'Boyna','z.jaw':'Çeneye','z.body':'Gövdeye','z.leg':'Bacağa',
+ 'z.head':'Boyun bölgesi','z.heart':'Göğüs bölgesi','z.lungs':'Yan','z.neck':'Boyun','z.jaw':'Kafa','z.body':'Gövde','z.leg':'Bacak',
  'b.head':'Beyin','b.heart':'Kalp','b.lungs':'Akciğer','b.neck':'Boyun','b.clean':'tek atış','b.long':'uzak atış','b.moving':'koşan hedef','b.double':'çifte','b.streak':'seri {n}','b.silent':'sessiz av','b.gold':'altın trofe','b.silver':'gümüş trofe','b.bronze':'bronz trofe',
  'p.title':'Duraklatıldı','p.resume':'Devam','p.restart':'Yeniden başla','p.quit':'Ana menü','p.note':'Çıkarsan veya yeniden başlarsan tur sayılmaz: kupa ve altın değişmez.','p.info':'{m}. Kalan süre {t}. {c}. Skor: sen {a}, rakip {b}.',
  'r.win':'Zafer','r.draw':'Berabere','r.lose':'Rakip kazandı','r.winSub':'Rakibini {d} puan farkla geçtin.','r.record':' Yeni rekor.','r.drawSub':'Skor eşit.','r.loseSub':'{d} puan eksik kaldın. Cephanelikte optiği veya dengeleyiciyi geliştir.',
  'r.unlock':' Yeni bölge açıldı: “{n}”. Sonraki tur orada.','r.toNext':' “{n}” için {c} kupa kaldı.',
- 'r.you':'Puanın','r.riv':'Rakip','r.kills':'Avlanan hayvan','r.bonus':'Bonuslar','r.acc':'İsabet','r.cups':'Kupa','r.coins':'Altın','r.week':'Haftalık puan','r.heads':' (beyin: {n})','r.again':'Tekrar avlan','r.menu':'Menü',
+ 'r.you':'Puanın','r.riv':'Rakip','r.kills':'Yakalanan hayvan','r.bonus':'Bonuslar','r.acc':'İsabet','r.cups':'Kupa','r.coins':'Altın','r.week':'Haftalık puan','r.heads':' (beyin: {n})','r.again':'Tekrar avlan','r.menu':'Menü',
  'maps.have':'{n} kupan var','maps.animals':'Hayvanlar: {a}. Altın ×{c}.','maps.need':'{n} kupa gerekli','sel':'Seçili','choose':'Seç',
  'ars.wallet':'{n} altın','ars.weapons':'Silahlar','ars.upg':'Tüm silahlar için geliştirmeler','ws.dmg':'Hasar','ws.range':'Menzil','ws.mag':'Şarjör','ws.rate':'Atış hızı','ws.zoom':'Optik',
  'ws.line':'Şarjör {m}, yedek {r}, menzil {d} m, dürbün ×{z}’e kadar.','take':'Kuşan','buy':'{c} altına al','upg.now':'Şimdi: {a}','upg.next':', sonraki: {a}','upg.max':'Maksimum','upg.buy':'{c} altına geliştir',
@@ -1397,7 +1398,7 @@ tr:{
  'wp.vepr':'“Yaban” yarı otomatik','wp.vepr.k':'Yarı otomatik karabina','wp.vepr.d':'Peş peşe hızlı atış, kaçanları bitirmek için ideal. Hasarı düşük.',
  'wp.bow':'“Gölge” makaralı yay','wp.bow.k':'Yay ve oklar','wp.bow.d':'Sessiz: ıska hayvanları korkutmaz. Ok uzakta çok düşer.',
  'wp.sokol':'“Şahin” keskin nişancı','wp.sokol.k':'.338 Magnum','wp.sokol.d':'Uzak atışlar için: güçlü mermi, az rüzgâr sapması, güçlü optik.',
- 'wp.safari':'“Safari” çift namlu','wp.safari.k':'Çift namlulu .470','wp.safari.d':'Yakın mesafede iri avı tek atışta indirir.',
+ 'wp.safari':'“Safari” çift namlu','wp.safari.k':'Çift namlulu .470','wp.safari.d':'Yakın mesafede iri hayvan için güçlü dart.',
  'map.dania':'Dania Beach','map.dania.d':'1464 W Dixie Highway — evinizin çevresinin gerçek haritası.','map.forest':'Çam Ormanı','map.forest.d':'Sakin bir iğne yapraklı orman. Atış ayarı için iyi bir yer.',
  'map.taiga':'Sonbahar Taygası','map.taiga.d':'Altın huşlar, sis ve iri av: vapiti ve ayı.',
  'map.savanna':'Afrika Savanı','map.savanna.d':'Açık ovalar, uzak atışlar ve tehlikeli aslanlar.',
@@ -1409,7 +1410,7 @@ tr:{
  'gfx':'Grafik: {v}','gfx.high':'yüksek','gfx.low':'düşük',
  'set.title':'Ayarlar','set.name':'Avcı adı','set.nameHint':'Sıralamada görünür.','set.save':'Kaydet','set.saved':'Kaydedildi','set.lang':'Dil','set.sound':'Ses: {v}','on':'açık','off':'kapalı','defName':'Avcı',
  'hall.title':'Şöhret Salonu','hall.sum':'Altın: {g}, gümüş: {s}, bronz: {b}. Toplam av: {n}.','hall.none':'Henüz avlanmadı','hall.best':'En iyi: {w} kg{m}','hall.count':'Avlanan: {n}','hall.score':'puan {q}',
- 'hall.tip':'Hayvan ve boynuzları ya da dişleri ne kadar büyükse trofe o kadar değerlidir. Dürbünde en irilerini arayın.',
+ 'hall.tip':'Hayvan ve boynuzları ya da dişleri ne kadar büyükse yakalama puanı o kadar yüksek. Dürbünde en irilerini arayın.',
  'ms.antler':', boynuz {v} puan','ms.horn':', boynuz {v} cm','ms.tusk':', diş {v} cm','ms.skull':', kafatası {v} cm',
  'lg.title':'Haftalık sıralama','lg.desc':'Haftadaki tüm turlarının puanları toplanır. Hafta sonunda ödüller: 1. altın sandık, 2. gümüş, 3. bronz, 4–8. sıralar altın.','lg.left':'Haftanın bitmesine: {d} g {h} sa','lg.you':'(sen)','lg.coins':'{n} altın',
  'chest.gold':'Altın sandık','chest.silver':'Değerli sandık','chest.bronze':'Sıradan sandık',
@@ -1418,7 +1419,7 @@ tr:{
  'f.charge':'{a} saldırıya geçti!','f.attack':'{a} sana saldırdı: −150 puan','warn':'Saldırı: {a}, {d} m','b.stop':'saldırı durduruldu',
  'hud.keys':'Sol tık nişan ve atış, sağ tık indir, R doldur, Shift nefes, tekerlek yakınlaştırma',
  'set.credits':'Emeği geçenler','cred.deer':'Geyik modeli: “Realistic Deer 3D Model 2.0”, WildMesh 3D (Sketchfab), CC BY 4.0. Oyun için optimize edildi.',
- 'set.blood':'Kan: {v}',
+ 'set.blood':'İsabet efektleri: {v}',
  'cred.wolf':'Kurt modeli: “Grey Wolf Rebuilt”, kenchoo (Sketchfab), CC BY 4.0. Oyun için optimize edildi.',
  'cred.moose':'Vapiti modeli: “Deer”, KhmerTeach (Sketchfab), CC BY 4.0. Oyun için optimize edildi.',
  'cred.bear':'Ayı modeli: “Realistic Animated Bear 3D Model”, WildMesh 3D (Sketchfab), CC BY 4.0. Oyun için optimize edildi.',
@@ -1433,14 +1434,14 @@ tr:{
  'cred.boar':'Yaban domuzu modeli: “Animated Realistic Boar – 3D Animal Model”, AnimalMesh 3D (Sketchfab), CC BY 4.0. Oyun için optimize edildi.',
  'cred.grass':'Çimen: “Grass set for landscape”, hari20017 (CGTrader). Oyun için dokuya dönüştürüldü.',
  'cred.patches':'Çimen öbekleri: “Grass patches”, DJMaesen (Sketchfab), CC BY 4.0.',
- 'r.rew':'Reklam izle ve {c} jeton al. Bu, bu turdaki beyin ve kalp atışları için bir bonustur: {n}','r.rewGot':'Beyin ve kalp atışları için {c} jeton alındı','chest.left':'Kalan: 12 saatte {m} üzerinden {n}','chest.wait':'{h} sa {m} dk sonra tekrar',
- 'rotate':'Telefonu yatay çevirin','hint.touch':'Etrafa bakmak için kaydırın. Nişan almak için ekrana basılı tutun, ateş etmek için bırakın. Yakınlaştırma soldaki düğmelerle.','aria.cancel':'Atışı iptal et',
- 'tut.skip':'Geç','tut.look':'Etrafa bakmak için fareyi hareket ettirin','tut.look.t':'Etrafa bakmak için kaydırın','tut.find':'Pusuladaki turuncu noktalar hayvanların yerini gösterir','tut.aim':'Sağ fare tuşu dürbünü açar. Tekerlek yakınlaştırır','tut.aim.t':'Dürbünü açmak için ekrana basılı tutun. Yakınlaştırma soldaki düğmelerle','tut.shoot':'Sol fare tuşu ateş eder. Shift nefesi tutar','tut.shoot.t':'Ateş etmek için parmağınızı bırakın','tut.goal':'Lisanstaki hayvan çift puan verir. Beyin veya kalp atışları bonus verir',
+ 'r.rew':'Reklam izle ve {c} jeton al. Bu turdaki temiz isabetler için bonus: {n}','r.rewGot':'Temiz isabetler için {c} jeton alındı','chest.left':'Kalan: 12 saatte {m} üzerinden {n}','chest.wait':'{h} sa {m} dk sonra tekrar',
+ 'rotate':'Telefonu yatay çevirin','hint.touch':'Etrafa bakmak için kaydırın. Nişan almak için ekrana basılı tutun, ateş etmek için bırakın. Yakınlaştırma soldaki düğmelerle.','aria.cancel':'Dartı iptal et',
+ 'tut.skip':'Geç','tut.look':'Etrafa bakmak için fareyi hareket ettirin','tut.look.t':'Etrafa bakmak için kaydırın','tut.find':'Pusuladaki turuncu noktalar hayvanların yerini gösterir','tut.aim':'Sağ fare tuşu dürbünü açar. Tekerlek yakınlaştırır','tut.aim.t':'Dürbünü açmak için ekrana basılı tutun. Yakınlaştırma soldaki düğmelerle','tut.shoot':'Sol fare tuşu dart atar. Shift nefesi tutar','tut.shoot.t':'Dart atmak için parmağınızı bırakın','tut.goal':'Lisanstaki hayvan çift puan verir. Zayıf noktaya temiz isabet bonus verir',
  'diff.lbl':'Rakip','diff.easy':'Kolay','diff.normal':'Normal','diff.hard':'Zor','diff.master':'Usta','diff.hint':'Ödül ×{m}',
  'r.rewNo':'Reklam şu anda kullanılamıyor. Bonus eklenmedi',
  'help.1':'Etrafa bakmak için ekranı kaydırın veya fareyi sürükleyin. Pusuladaki noktalar yakındaki hayvanları gösterir; turuncu olan lisans hedefinizdir ve çift puan verir.',
  'help.2':'“Ateş” tuşuna ilk basış dürbünü kaldırır, ikincisi ateş eder. Yakınlaştırmayı sağdaki kaydırıcıyla, iki parmakla veya fare tekerleğiyle değiştirin. Dürbünü sabitlemek için “Nefes”i basılı tutun.',
- 'help.3':'En iyi atışlar beyne ve kalbe (ön bacağın arkası, göğsün alt kısmı), akciğer biraz daha zayıf. Gövdeye veya bacağa isabet hayvanı kaçırır, işini bitirmeniz gerekir.',
+ 'help.3':'En iyi dartlar zayıf noktalara gider (boyun ve ön bacağın arkası). Gövde veya bacak zayıf etki verir — hayvan uzaklaşır, ikinci dart gerekir.',
  'help.4':'Mermi mesafeyle düşer, rüzgâr da onu yana iter. Dürbündeki turuncu halka ve noktalı yörünge merminin gerçekten nereye gideceğini gösterir.',
  'help.5':'Bonuslar: beyin +120, kalp +90, akciğer +50, boyun +30; ayrıca tek atış, uzak atış, koşan hedef, çifte, isabet serisi ve yayla av.',
  'help.6':'Her hayvanın kendi ağırlığı ve boynuz ya da diş boyu vardır. İri olanlar bronz, gümüş ve altın trofe verir; en iyileri Şöhret Salonu’na girer.',
@@ -2218,8 +2219,8 @@ function buildWorld(map){
         im.count=j;});}
   }
   });
-  // ---- hunting tower ----
-  sec('hunting tower',()=>{
+  // ---- capture tower ----
+  sec('capture tower',()=>{
   EYE=H(0,0)+4.6;
   {const wood=stdM(barkTex(),0xa07a58,.9);const plat=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),wood);plat.position.set(0,EYE-1.75,0);plat.castShadow=SH;world.add(plat);
    for(const sx of[-1,1])for(const sz of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,4.1,.22),wood);l.position.set(sx*1.35,EYE-3.85,sz*1.35);l.castShadow=SH;world.add(l);}
@@ -3489,9 +3490,9 @@ function spawn(type,mode){
 function removeAnimal(a){animalRoot.remove(a.g);a.g.traverse(o=>{if(o.material&&!o.material.userData.keep&&o.material.dispose)o.material.dispose();});a.removed=true;}
 function clearAnimals(){animals.forEach(removeAnimal);animals=[];if(typeof clearBlood==='function')clearBlood();}
 const PRED={wolf:1,bear:1,lion:1};
-function charge(a){if(a.state==='dead'||a.state==='charge'||a.dying!==undefined)return;if(isFamily()||!modeOf().charge){flee(a,8,true);if(G.running)feed(LANG==='ru'?'Зверь убежал — семейный режим':'Animal bolted — family mode','good');return;}a.state='charge';a.startle=.25;a.wounded=a.wounded||false;if(G.running){feed(t('f.charge',{a:anName(a.type)}),'bad');tone(70,.5,.25,'sawtooth');}}
+function charge(a){if(a.state==='dead'||a.state==='charge'||a.dying!==undefined)return;if(isFamily()||!modeOf().charge){flee(a,8,true);if(G.running)feed(LANG==='ru'?'Зверь ушёл — семейный отлов':'Animal slipped away — family capture','good');return;}a.state='charge';a.startle=.25;a.wounded=a.wounded||false;if(G.running){feed(t('f.charge',{a:anName(a.type)}),'bad');tone(70,.5,.25,'sawtooth');}}
 function attack(a){
-  if(isFamily()){flee(a,10,true);feed(LANG==='ru'?'Только испуг — без урона':'Just a scare — no damage','good');return;}
+  if(isFamily()){flee(a,10,true);feed(LANG==='ru'?'Только испуг — без вреда':'Just a scare — no harm','good');return;}
   if(isHardcore()){G.score=Math.max(0,G.score-80);feed(hcTaunt(),'riv');}else{G.score=Math.max(0,G.score-150);feed(t('f.attack',{a:anName(a.type)}),'bad');}G.kick+=.09;rifleKick=1.6;
   const h=$('#hurt');h.classList.remove('go');void h.offsetWidth;h.classList.add('go');tone(90,.35,.3,'sawtooth');tone(60,.5,.25,'square',.1);
   a.state='flee';a.startle=0;a.fleeDir=Math.atan2(-a.z,a.x);a.fleeT=10;
@@ -4259,7 +4260,7 @@ function mmoHide(){document.body.classList.remove('mmo-hud');
 function mmoZoneToast(){
   const el=$('#zoneToast');if(!el)return;
   const name=M&&M.realMap?(LANG==='ru'?'Данья-Бич · Двор':'Dania Beach · Yard'):(mapName(M)||'Wild Trail');
-  const sub=M&&M.address?M.address:(LANG==='ru'?'Открытая охотничья зона':'Open hunting grounds');
+  const sub=M&&M.address?M.address:(LANG==='ru'?'Зона отлова':'Capture grounds');
   el.innerHTML='<div class="zname">'+name+'</div><div class="zsub">'+sub+'</div>';
   el.hidden=false;el.classList.add('show');
   setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true;},600);},2800);
@@ -4270,7 +4271,7 @@ function mmoPlayerLevel(){
 }
 function mmoRenderParty(){
   const box=$('#partyFrames');if(!box)return;
-  const fam=save.family||{};const me=(save.name&&String(save.name).trim())||(LANG==='ru'?'Охотник':'Hunter');
+  const fam=save.family||{};const me=(save.name&&String(save.name).trim())||(LANG==='ru'?'Ловец':'Catcher');
   const partner=(fam.p2&&fam.p2.name)||(LANG==='ru'?'Партнёр':'Partner');
   const lv=mmoPlayerLevel();
   const hp=G.petTrain?Math.max(20,Math.min(100,(TRAIN.dog&&TRAIN.dog.loyal)||70)):Math.max(15,Math.min(100,(G.breath||1)*100));
@@ -4293,7 +4294,7 @@ function mmoRenderQuest(){
     try{const q=activeQuestText();if(q){title=q.title||title;body=q.body||'';prog=q.prog||'';}}catch(e){}
   }else{
     const chip=$('#questChip');
-    title=LANG==='ru'?'Лицензия':'License';
+    title=LANG==='ru'?'Лицензия на отлов':'Capture license';
     body=($('#mission')&&$('#mission').textContent)||'';
     prog=condText&&G.cond?condText(G.cond):'';
   }
@@ -4365,7 +4366,7 @@ function mmoUpdateTarget(){
       const v=new THREE.Vector3(a.x,H(a.x,a.z)+.5,a.z).project(camera);
       const d=Math.hypot(v.x,v.y);if(v.z<1&&d<.35&&d<bestD){best=a;bestD=d;}
     }
-    if(best){name=anName(best.type);lvl=(LANG==='ru'?'Дичь':'Wildlife');pct=best.hp?Math.min(100,best.hp):100;found=true;}
+    if(best){name=anName(best.type);lvl=(LANG==='ru'?'Цель отлова':'Capture target');pct=best.hp?Math.min(100,best.hp):100;found=true;}
   }
   tf.hidden=!found;if(!found)return;
   tf.classList.toggle('friendly',friend);
@@ -5163,7 +5164,7 @@ function startGame(){
   const intro=$('#intro');intro.classList.remove('go');void intro.offsetWidth;intro.classList.add('go');
   G.cond=rollConditions();applyConditions(G.cond);ambient(true);
   $('#introCond').textContent=condText(G.cond);$('#condTxt').textContent=t('time.'+G.cond.time)+', '+t('w.'+G.cond.weather);
-  feedEl.innerHTML='';renderAmmo();updLockHint();onModeRoundStart();mmoShow();mmoLog(LANG==='ru'?'Рейд начат':'Hunt started','sys');
+  feedEl.innerHTML='';renderAmmo();updLockHint();onModeRoundStart();mmoShow();mmoLog(LANG==='ru'?'Отлов начат':'Capture started','sys');
 }
 
 function stopRound(){
