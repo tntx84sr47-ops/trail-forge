@@ -1,0 +1,20 @@
+{
+  "pets": [
+    {
+      "id": "luna",
+      "ru": "Луна",
+      "en": "Luna",
+      "kind": "dog",
+      "skills": ["follow", "fetch", "find", "help_capture"],
+      "care": ["feed", "walk"]
+    },
+    {
+      "id": "bagel",
+      "ru": "Бублик",
+      "en": "Bagel",
+      "kind": "dog",
+      "skills": ["follow", "fetch"],
+      "care": ["feed", "walk"]
+    }
+  ]
+}

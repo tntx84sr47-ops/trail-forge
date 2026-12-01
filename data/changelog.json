@@ -1,0 +1,27 @@
+{
+  "version": "1.4.0",
+  "entries": [
+    {
+      "v": "1.4.0",
+      "date": "2026-12-01",
+      "ru": [
+        "Кнопка «Сообщить о проблеме» в паузе (код отчёта для телефона)",
+        "Семейный PIN, безопасный чат только фразами",
+        "Питомец Луна, фоторежим (только на устройстве)",
+        "Автокачество и доступность"
+      ],
+      "en": [
+        "Report-a-problem from pause (phone-friendly report code)",
+        "Family PIN and phrase-only safe chat",
+        "Luna pet and on-device photo mode",
+        "Auto quality and accessibility"
+      ]
+    },
+    {
+      "v": "1.3.0",
+      "date": "2026-12-01",
+      "ru": ["Moontrail + Florida, shared rules, first 15 minutes loop"],
+      "en": ["Moontrail + Florida, shared rules, first-15-min loop"]
+    }
+  ]
+}

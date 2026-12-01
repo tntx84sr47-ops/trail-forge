@@ -1,0 +1,10 @@
+{
+  "plots": [
+    { "id": "camp_pad", "ru": "Площадка лагеря", "en": "Camp pad" },
+    { "id": "garden", "ru": "Огород", "en": "Garden" },
+    { "id": "pen", "ru": "Загон", "en": "Pen" },
+    { "id": "dock", "ru": "Причал", "en": "Dock" }
+  ],
+  "buildings": ["tent", "campfire", "workbench", "crate", "farm_plot", "pen", "bed", "ward_cabinet"],
+  "labor": { "pack": 8, "plant": 4, "harvest": 3 }
+}

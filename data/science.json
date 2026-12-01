@@ -1,0 +1,16 @@
+{
+  "branches": [
+    { "id": "capture", "ru": "Отлов", "en": "Capture", "tiers": 3 },
+    { "id": "camp", "ru": "Лагерь", "en": "Camp", "tiers": 3 },
+    { "id": "pets", "ru": "Питомцы", "en": "Pets", "tiers": 3 },
+    { "id": "field", "ru": "Поле", "en": "Field", "tiers": 3 }
+  ],
+  "currencies": ["shards", "pages", "tomes"],
+  "nodes": [
+    { "id": "cap_1", "branch": "capture", "tier": 1, "cost": { "shards": 2 }, "ru": "Мягкий дротик", "en": "Soft dart" },
+    { "id": "cap_2", "branch": "capture", "tier": 2, "cost": { "shards": 4, "pages": 1 }, "ru": "Сеть II", "en": "Net II" },
+    { "id": "camp_1", "branch": "camp", "tier": 1, "cost": { "shards": 2 }, "ru": "Тёплый костёр", "en": "Warm fire" },
+    { "id": "pet_1", "branch": "pets", "tier": 1, "cost": { "shards": 3 }, "ru": "Свисток Луны", "en": "Luna whistle" },
+    { "id": "field_1", "branch": "field", "tier": 1, "cost": { "shards": 2 }, "ru": "Следопыт", "en": "Pathfinder" }
+  ]
+}

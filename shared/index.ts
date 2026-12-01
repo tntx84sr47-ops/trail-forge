@@ -5,6 +5,22 @@ export { createRng } from './rng.ts';
 export { addItem, takeItem, itemQty } from './inventory.ts';
 export * from './types.ts';
 export {
+  validateChatMessage,
+  validateNickname,
+  listPhrases,
+  listEmoji,
+  listNicknames,
+} from './chat.ts';
+export {
+  defaultParental,
+  hashPin,
+  verifyPin,
+  needsPinFor,
+  shouldRemindBreak,
+  inQuietHours,
+} from './parental.ts';
+export type { ParentalState, ProfileKind } from './parental.ts';
+export {
   ITEMS,
   HOTBAR_TOOLS,
   RECIPES,
@@ -16,5 +32,6 @@ export {
   TOAST_FOR,
   ANIM_FOR,
   FARM_CFG,
+  ALBUM_CARDS,
 } from './data.ts';
 export type { ItemId, ItemDef, Recipe, BuildId, BuildMat, Buildable, ResourceKind } from './data.ts';
