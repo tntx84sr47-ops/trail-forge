@@ -3,13 +3,15 @@
   "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "Wild Trail \u2014 live-capture game (RU/EN) with Moontrail Preserve, Trailstead homestead and a multiplayer Shared World",
+  "description": "Wild Trail — live-capture game (RU/EN) with Moontrail Preserve, Trailstead homestead and a multiplayer Shared World",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/stage-client-game.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 3847",
     "enhance": "python3 scripts/enhance-wild-trail.py",
-    "test": "node scripts/test-moontrail.mjs && node scripts/test-homestead.mjs && node scripts/test-science.mjs && node scripts/test-living.mjs && node scripts/test-gear.mjs && node scripts/test-horses.mjs && node scripts/test-frontier.mjs",
+    "test": "vitest run",
+    "test:legacy": "node scripts/test-moontrail.mjs && node scripts/test-homestead.mjs && node scripts/test-science.mjs && node scripts/test-living.mjs && node scripts/test-gear.mjs && node scripts/test-horses.mjs && node scripts/test-frontier.mjs",
+    "test:vitest": "vitest run",
     "test:science": "node scripts/test-science.mjs",
     "test:living": "node scripts/test-living.mjs",
     "test:gear": "node scripts/test-gear.mjs",
@@ -22,8 +24,11 @@
     "build:client": "npm --prefix client run build"
   },
   "devDependencies": {
+    "@playwright/test": "^1.52.0",
     "puppeteer-core": "^24.43.1",
-    "vite": "^8.4.0"
+    "typescript": "5.8",
+    "vite": "^8.4.0",
+    "vitest": "^3.2.7"
   },
   "dependencies": {
     "ws": "^8.23.1"

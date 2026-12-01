@@ -121,7 +121,7 @@ export interface PlacedBuild {
   native?: boolean;
 }
 
-export type ResourceKind = 'tree' | 'stone' | 'fiber' | 'scrap';
+import type { ResourceKind } from './data.ts';
 
 export interface ResourceNode {
   id: string;

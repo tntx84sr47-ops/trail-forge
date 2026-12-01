@@ -1,323 +1,51 @@
-/**
- * Stub shared/ API — same contract Claude will ship in shared/.
- * Extend only via docs/requests.md when shapes must change.
- */
-import { HOTBAR_TOOLS, type ItemId } from './data/items';
-import { RECIPES } from './data/recipes';
-import { BUILDABLES, type BuildId, type BuildMat } from './data/buildables';
+/** Shared game core — no DOM. */
+import {
+  HOTBAR_TOOLS,
+  RECIPES,
+  BUILDABLES,
+  ANIMALS,
+  FARM_CFG,
+  TOOL_FOR,
+  DROP_FOR,
+  TOAST_FOR,
+  ANIM_FOR,
+  type ItemId,
+  type BuildId,
+  type ResourceKind,
+} from './data.ts';
+import { addItem, takeItem } from './inventory.ts';
+import { createHeightContext, hash } from './terrain.ts';
+import { createRng } from './rng.ts';
+import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
+import type {
+  MapId,
+  Game,
+  GameState,
+  GameEvent,
+  CreateGameOpts,
+  AnimalState,
+  NpcState,
+  NpcJob,
+  PlacedBuild,
+  ResourceNode,
+} from './types.ts';
 
-export type MapId = 'moontrail' | 'florida';
-export type CameraMode = 'third' | 'first';
-export type CharId = 'hero' | 'jacqueline';
-
-export type GameCommand =
-  | { type: 'move'; x: number; z: number; sprint?: boolean }
-  | { type: 'look'; yaw: number; pitch: number }
-  | { type: 'jump' }
-  | { type: 'crouch'; on: boolean }
-  | { type: 'action' }
-  | { type: 'setCharacter'; id: CharId }
-  | { type: 'setCameraMode'; mode: CameraMode }
-  | { type: 'hotbar'; slot: number }
-  | { type: 'aim'; on: boolean }
-  | { type: 'fire' }
-  | { type: 'craft'; recipeId: string }
-  | { type: 'buildSelect'; id: BuildId | null }
-  | { type: 'buildRotate' }
-  | { type: 'buildPlace' }
-  | { type: 'buildCancel' }
-  | { type: 'setMat'; mat: BuildMat }
-  | { type: 'mount' }
-  | { type: 'dismount' }
-  | { type: 'openPanel'; panel: PanelId | null }
-  | { type: 'setQuality'; q: Quality }
-  | { type: 'setFamily'; on: boolean }
-  | { type: 'newGame'; mapId: MapId; character: CharId }
-  | { type: 'exportSave' }
-  | { type: 'toggleWard' }
-  | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' }
-  | { type: 'toggleCarryAdam' };
-
-export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
-export type Quality = 'low' | 'medium' | 'high';
-
-export type GameEvent =
-  | { type: 'land'; soft: boolean }
-  | { type: 'splash' }
-  | { type: 'interact'; targetId: string }
-  | { type: 'toast'; key: string; args?: Record<string, string | number> }
-  | { type: 'capture'; animalId: string; zone: string; distance: number; score: number }
-  | { type: 'chop'; x: number; z: number }
-  | { type: 'build'; id: string }
-  | { type: 'fx'; name: string; x: number; y: number; z: number }
-  | { type: 'sound'; name: string };
-
-export interface Vec3 {
-  x: number;
-  y: number;
-  z: number;
-}
-
-export interface InvStack {
-  id: ItemId;
-  qty: number;
-}
-
-export interface AnimalState {
-  id: string;
-  kind: string;
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  anim: string;
-  fear: number;
-}
-
-export interface HorseState {
-  id: string;
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  mounted: boolean;
-  tamed: boolean;
-}
-
-export type NpcJob = 'wander' | 'gather' | 'build' | 'social' | 'rest' | 'hunt' | 'care' | 'home';
-
-export interface NpcState {
-  id: string;
-  role: 'trader' | 'rancher' | 'child' | 'hunter' | 'elder' | 'migrant';
-  mood: 'trade' | 'raid' | 'hire' | 'care' | 'idle';
-  gender: 'f' | 'm';
-  palette: number;
-  x: number;
-  y: number;
-  z: number;
-  yaw: number;
-  /** Village home they belong to (not the player camp). */
-  homeX: number;
-  homeZ: number;
-  villageId: string;
-  job: NpcJob;
-  jobT: number;
-  tx: number;
-  tz: number;
-  anim: 'idle' | 'walk' | 'work' | 'build' | 'fight';
-  age: number; // seconds lived; children mature over time
-  cool: number; // reproduction / build cooldown
-  hp: number;
-  maxHp: number;
-  hostile: boolean;
-  /** Seconds left following the player as a hired helper. */
-  hiredT: number;
-}
-
-export interface PlacedBuild {
-  uid: string;
-  id: BuildId;
-  mat: BuildMat;
-  x: number;
-  y: number;
-  z: number;
-  rot: number;
-  open?: boolean;
-  /** Built by native village AI — not player-owned. */
-  native?: boolean;
-}
-
-export type ResourceKind = 'tree' | 'stone' | 'fiber' | 'scrap';
-
-export interface ResourceNode {
-  id: string;
-  kind: ResourceKind;
-  x: number;
-  y: number;
-  z: number;
-  hp: number;
-  maxHp: number;
-  respawn: number;
-}
-
-export interface GameState {
-  seed: number;
-  mapId: MapId;
-  timeOfDay: number;
-  weather: 'clear' | 'rain' | 'storm';
-  wind: number;
-  quality: Quality;
-  familyMode: boolean;
-  localeReady: true;
-  player: {
-    id: CharId;
-    position: Vec3;
-    velocity: Vec3;
-    yaw: number;
-    pitch: number;
-    grounded: boolean;
-    crouching: boolean;
-    sprinting: boolean;
-    inWater: boolean;
-    anim: string;
-    aiming: boolean;
-    mounted: boolean;
-    slots: { shirt: string; pants: string; hair: string; accent: string };
-  };
-  cameraMode: CameraMode;
-  camp: Vec3;
-  lake: Vec3;
-  hotbar: (ItemId | null)[];
-  hotbarIndex: number;
-  inventory: InvStack[];
-  animals: AnimalState[];
-  horses: HorseState[];
-  npcs: NpcState[];
-  builds: PlacedBuild[];
-  build: {
-    selected: BuildId | null;
-    rot: number;
-    mat: BuildMat;
-    ghostX: number;
-    ghostY: number;
-    ghostZ: number;
-    canPlace: boolean;
-  };
-  ward: { on: boolean; upkeepDays: number; radius: number };
-  panel: PanelId | null;
-  journal: string[];
-  album: string[];
-  saveCode: string;
-  captureScore: number;
-  nearNativeId: string | null;
-  nearResourceId: string | null;
-  resources: ResourceNode[];
-  vitals: {
-    hp: number;
-    maxHp: number;
-    stamina: number;
-    maxStamina: number;
-    xp: number;
-    xpToNext: number;
-    level: number;
-  };
-  companion: {
-    id: 'adam';
-    x: number;
-    y: number;
-    z: number;
-    yaw: number;
-    carried: boolean;
-    anim: string;
-    helping: boolean;
-  };
-}
-
-export interface Game {
-  readonly state: GameState;
-  readonly events: GameEvent[];
-  heightAt(x: number, z: number): number;
-  canPlace(id: BuildId, x: number, y: number, z: number, rot: number): { ok: boolean; reason?: string };
-  command(cmd: GameCommand): void;
-  tick(dt: number): void;
-  drainEvents(): GameEvent[];
-}
-
-export interface CreateGameOpts {
-  seed?: number;
-  mapId?: MapId;
-  save?: unknown;
-}
-
-function hash(n: number): number {
-  const x = Math.sin(n * 127.1) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-function noise2(x: number, z: number, seed: number): number {
-  const xi = Math.floor(x);
-  const zi = Math.floor(z);
-  const xf = x - xi;
-  const zf = z - zi;
-  const u = xf * xf * (3 - 2 * xf);
-  const v = zf * zf * (3 - 2 * zf);
-  const a = hash(xi * 374761 + zi * 668265 + seed);
-  const b = hash((xi + 1) * 374761 + zi * 668265 + seed);
-  const c = hash(xi * 374761 + (zi + 1) * 668265 + seed);
-  const d = hash((xi + 1) * 374761 + (zi + 1) * 668265 + seed);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-
-function fbm(x: number, z: number, seed: number): number {
-  let amp = 1;
-  let freq = 1;
-  let sum = 0;
-  let norm = 0;
-  for (let i = 0; i < 5; i++) {
-    sum += noise2(x * freq, z * freq, seed + i * 19) * amp;
-    norm += amp;
-    amp *= 0.5;
-    freq *= 2.03;
-  }
-  return sum / norm;
-}
-
-function addItem(inv: InvStack[], id: ItemId, qty: number) {
-  const row = inv.find((r) => r.id === id);
-  if (row) row.qty += qty;
-  else inv.push({ id, qty });
-}
-
-function takeItem(inv: InvStack[], id: ItemId, qty: number): boolean {
-  const row = inv.find((r) => r.id === id);
-  if (!row || row.qty < qty) return false;
-  row.qty -= qty;
-  if (row.qty <= 0) inv.splice(inv.indexOf(row), 1);
-  return true;
-}
+const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 
 export function createGame(opts: CreateGameOpts = {}): Game {
   const seed = opts.seed ?? 42;
   let mapId: MapId = opts.mapId ?? 'moontrail';
-  const camp = { x: 0, y: 0, z: 0 };
-  const lake = { x: 180, y: 0, z: -120 };
+  let rng = createRng(seed);
+  const terrainCtx = createHeightContext(seed, mapId);
+  let { heightAt, waterLevel, lake, camp } = terrainCtx;
 
-  const heightAt = (x: number, z: number): number => {
-    const dx = x - lake.x;
-    const dz = z - lake.z;
-    const lakeDist = Math.hypot(dx, dz);
-    const bowl = Math.max(0, 1 - lakeDist / 95);
-    const rolling = (fbm(x * 0.004, z * 0.004, seed) - 0.5) * 28;
-    const ridges = (fbm(x * 0.012 + 20, z * 0.012, seed + 3) - 0.5) * 10;
-    const florida = mapId === 'florida' ? Math.sin(x * 0.01) * 2 + 1 : 0;
-    const base = 8 + rolling + ridges + florida;
-    return base - bowl * bowl * 14;
-  };
+  const mapAnimals = ANIMALS[mapId];
+  const kindsMoon = [...mapAnimals.land, ...mapAnimals.bird, ...mapAnimals.water, ...mapAnimals.land];
+  const kindsFla = [...ANIMALS.florida.land, ...ANIMALS.florida.bird, ...ANIMALS.florida.water, ...ANIMALS.florida.land];
 
-  camp.y = heightAt(camp.x, camp.z);
-  lake.y = heightAt(lake.x, lake.z) + 0.2;
-  const waterLevel = heightAt(lake.x + 70, lake.z) - 1.5;
-
-  const kindsMoon = ['deer', 'boar', 'wolf', 'elk', 'fox', 'rabbit', 'bird', 'fish', 'deer', 'fox', 'bird', 'rabbit'];
-  const kindsFla = [
-    'anolis',
-    'iguana',
-    'gecko',
-    'alligator',
-    'ibis',
-    'heron',
-    'pelican',
-    'flamingo',
-    'peacock',
-    'manatee',
-    'bird',
-    'fish',
-  ];
-
-  const isBirdKind = (k: string) =>
-    ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(k);
-  const isWaterKind = (k: string) => k === 'fish' || k === 'manatee';
-  const isCrocKind = (k: string) => k === 'crocodile' || k === 'alligator';
+  const isBirdKind = (k: string) => (ANIMALS.birdKinds as string[]).includes(k);
+  const isWaterKind = (k: string) => (ANIMALS.waterKinds as string[]).includes(k);
+  const isCrocKind = (k: string) => (ANIMALS.crocKinds as string[]).includes(k);
 
   function spawnFauna(mid: MapId): AnimalState[] {
     const kinds = mid === 'florida' ? kindsFla : kindsMoon;
@@ -332,7 +60,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         x,
         y: heightAt(x, z) + yOff,
         z,
-        yaw: Math.random() * Math.PI * 2,
+        yaw: rng.next() * Math.PI * 2,
         anim,
         fear: 0,
       });
@@ -345,7 +73,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // Bias ~65% into the lake-facing cone (what the spawn camera sees)
       const ang =
         i % 3 !== 0
-          ? faceLake + (Math.random() - 0.5) * 1.6
+          ? faceLake + (rng.next() - 0.5) * 1.6
           : (i / landCount) * Math.PI * 2 + (i % 5) * 0.17;
       const r = 10 + (i % 8) * 7 + (i % 3) * 3;
       const x = camp.x + Math.sin(ang) * r + ((i * 19) % 9) - 4;
@@ -355,8 +83,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
     // Outer meadow herds
     for (let i = 0; i < 12; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const r = 90 + Math.random() * 110;
+      const ang = rng.next() * Math.PI * 2;
+      const r = 90 + rng.next() * 110;
       push(landKinds[i % landKinds.length], camp.x + Math.cos(ang) * r, camp.z + Math.sin(ang) * r);
     }
 
@@ -747,31 +475,6 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     return out;
   }
 
-  const TOOL_FOR: Record<ResourceKind, ItemId> = {
-    tree: 'axe',
-    stone: 'pick',
-    fiber: 'sickle',
-    scrap: 'pick', // scrap piles share pick with stone outcrops
-  };
-  const DROP_FOR: Record<ResourceKind, { id: ItemId; base: number }> = {
-    tree: { id: 'wood', base: 3 },
-    stone: { id: 'stone', base: 2 },
-    fiber: { id: 'fiber', base: 2 },
-    scrap: { id: 'scrap', base: 2 },
-  };
-  const TOAST_FOR: Record<ResourceKind, string> = {
-    tree: 'toast.wood',
-    stone: 'toast.stone',
-    fiber: 'toast.fiber',
-    scrap: 'toast.scrap',
-  };
-  const ANIM_FOR: Record<ResourceKind, string> = {
-    tree: 'swing_axe',
-    stone: 'swing_pick',
-    fiber: 'use_tool',
-    scrap: 'use_tool',
-  };
-
   const state: GameState = {
     seed,
     mapId,
@@ -835,6 +538,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     ],
     npcs: spawnNatives(),
     builds: seedVillageBuilds(),
+    farms: [],
     build: {
       selected: null,
       rot: 0,
@@ -857,6 +561,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       maxHp: 100,
       stamina: 100,
       maxStamina: 100,
+      hunger: 100,
+      warmth: 100,
+      fatigue: 0,
       xp: 0,
       xpToNext: 40,
       level: 1,
@@ -1012,6 +719,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               }
             }
             if (bestN && bestN.hostile) {
+              if (state.familyMode) {
+                bestN.anim = 'fight';
+                state.vitals.fatigue = Math.min(100, state.vitals.fatigue + 12);
+                pending.push({ type: 'toast', key: 'toast.fatigue' });
+                break;
+              }
               hitNative(bestN, playerMeleeDamage());
               break;
             }
@@ -1094,13 +807,21 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'hotbar':
           state.hotbarIndex = ((cmd.slot % 6) + 6) % 6;
           break;
-        case 'aim':
-          state.player.aiming = cmd.on && (equipped() === 'dart_rifle' || equipped() === 'net_gun');
-          if (state.player.aiming) state.player.anim = equipped() === 'dart_rifle' ? 'aim_dart' : 'throw_net';
-          break;
-        case 'fire': {
-          if (!state.player.aiming && equipped() !== 'lasso') break;
+        case 'aim': {
           const tool = equipped();
+          const okAim =
+            tool === 'dart_rifle' || tool === 'net_gun' || (!state.familyMode && tool === 'sling');
+          state.player.aiming = cmd.on && okAim;
+          if (state.player.aiming) state.player.anim = tool === 'dart_rifle' ? 'aim_dart' : 'throw_net';
+          break;
+        }
+        case 'fire': {
+          const tool = equipped();
+          if (state.familyMode && tool && !FAMILY_CAPTURE_TOOLS.includes(tool)) {
+            pending.push({ type: 'toast', key: 'toast.family_safe' });
+            break;
+          }
+          if (!state.player.aiming && tool !== 'lasso') break;
           const p = state.player;
           let best: AnimalState | null = null;
           let bestD = 40;
@@ -1219,6 +940,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'newGame':
           mapId = cmd.mapId;
           state.mapId = cmd.mapId;
+          rng = createRng(seed ^ (mapId === 'florida' ? 91 : 17));
+          const nextTerrain = createHeightContext(seed, mapId);
+          heightAt = nextTerrain.heightAt;
+          Object.assign(lake, nextTerrain.lake);
+          Object.assign(camp, nextTerrain.camp);
+          waterLevel = nextTerrain.waterLevel;
           state.player.id = cmd.character === 'jacqueline' ? 'jacqueline' : 'hero';
           state.player.slots =
             state.player.id === 'hero'
@@ -1235,10 +962,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             maxHp: 100,
             stamina: 100,
             maxStamina: 100,
+            hunger: 100,
+            warmth: 100,
+            fatigue: 0,
             xp: 0,
             xpToNext: 40,
             level: 1,
           };
+          state.farms = [];
           state.companion.carried = false;
           state.companion.x = state.player.position.x + 1.2;
           state.companion.z = state.player.position.z + 1.2;
@@ -1248,9 +979,37 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;
         case 'exportSave':
-          state.saveCode = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, score: state.captureScore, map: state.mapId }))));
+          state.saveCode = serializeState(state);
           pending.push({ type: 'toast', key: 'toast.saved' });
           break;
+        case 'importSave': {
+          const blob = deserializeSave(cmd.code);
+          if (!blob) {
+            pending.push({ type: 'toast', key: 'toast.save_invalid' });
+            break;
+          }
+          applySaveBlob(state, blob);
+          state.saveCode = cmd.code;
+          pending.push({ type: 'toast', key: 'toast.save_loaded' });
+          break;
+        }
+        case 'plantFarm': {
+          const p = state.player.position;
+          if (!takeItem(state.inventory, 'seed_fiber', 1)) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          const fx = Math.round(p.x / 2) * 2;
+          const fz = Math.round(p.z / 2) * 2;
+          if (state.farms.some((f) => Math.hypot(f.x - fx, f.z - fz) < 2)) {
+            addItem(state.inventory, 'seed_fiber', 1);
+            pending.push({ type: 'toast', key: 'toast.cant_place' });
+            break;
+          }
+          state.farms.push({ id: `f${state.farms.length}`, x: fx, z: fz, growT: FARM_CFG.growSeconds, ready: false });
+          pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
+          break;
+        }
         case 'toggleWard':
           if (!state.ward.on) {
             if (!takeItem(state.inventory, 'scrap', 2)) {
@@ -1399,6 +1158,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       if (p.inWater) v.stamina = Math.max(0, v.stamina - 4 * dt);
       v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? 2.5 : 0.6) * dt);
+      v.hunger = Math.max(0, v.hunger - dt * 0.22);
+      const coldPen = state.weather === 'storm' ? 0.45 : state.weather === 'rain' ? 0.25 : 0.08;
+      v.warmth = Math.max(0, v.warmth - coldPen * dt);
+      if (p.inWater) v.warmth = Math.max(0, v.warmth - 0.35 * dt);
+      if (v.hunger < 25) v.stamina = Math.max(0, v.stamina - 2 * dt);
+      if (v.warmth < 20) v.fatigue = Math.min(100, v.fatigue + 1.5 * dt);
+      else v.fatigue = Math.max(0, v.fatigue - 0.8 * dt);
 
       const speedMul = p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1;
       const canSprint = p.sprinting && v.stamina > 1;
@@ -1593,14 +1359,24 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const pd = Math.hypot(n.x - p.position.x, n.z - p.position.z);
           if (pd < 2.1) {
             n.anim = 'fight';
-            state.vitals.hp = Math.max(0, state.vitals.hp - 11 * dt);
-            if (state.vitals.hp <= 0) {
-              state.vitals.hp = 1;
-              // Soft fail: knock player home instead of permadeath
-              p.position.x = state.camp.x;
-              p.position.z = state.camp.z + 4;
-              p.position.y = heightAt(p.position.x, p.position.z) + 1;
-              pending.push({ type: 'toast', key: 'toast.native_routed' });
+            if (state.familyMode) {
+              state.vitals.fatigue = Math.min(100, state.vitals.fatigue + 8 * dt);
+              if (state.vitals.fatigue >= 100) {
+                state.vitals.fatigue = 80;
+                p.position.x = state.camp.x;
+                p.position.z = state.camp.z + 4;
+                p.position.y = heightAt(p.position.x, p.position.z) + 1;
+                pending.push({ type: 'toast', key: 'toast.fatigue_rest' });
+              }
+            } else {
+              state.vitals.hp = Math.max(0, state.vitals.hp - 11 * dt);
+              if (state.vitals.hp <= 0) {
+                state.vitals.hp = 1;
+                p.position.x = state.camp.x;
+                p.position.z = state.camp.z + 4;
+                p.position.y = heightAt(p.position.x, p.position.z) + 1;
+                pending.push({ type: 'toast', key: 'toast.native_routed' });
+              }
             }
           }
         } else {
@@ -1700,6 +1476,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / 120);
 
+      for (const farm of state.farms) {
+        if (farm.ready) continue;
+        farm.growT -= dt;
+        if (farm.growT <= 0) {
+          farm.ready = true;
+          pending.push({ type: 'toast', key: FARM_CFG.toastGrow });
+        }
+      }
+
       // Adam companion: carry on shoulders OR follow + help with same work
       const c = state.companion;
       if (c.carried) {
@@ -1744,5 +1529,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   };
 
   state.player.position.y = heightAt(state.player.position.x, state.player.position.z) + 1;
+
+  if (opts.save) {
+    if (typeof opts.save === 'string') {
+      const blob = deserializeSave(opts.save);
+      if (blob) applySaveBlob(state, blob);
+    } else if (typeof opts.save === 'object') {
+      applySaveBlob(state, opts.save as Parameters<typeof applySaveBlob>[1]);
+    }
+  }
+
   return api;
 }

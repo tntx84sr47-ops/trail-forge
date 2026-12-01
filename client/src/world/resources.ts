@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ResourceNode } from '../mock-game';
+import type { ResourceNode } from '@shared/index.ts';
 
 function M(c: number | string, rough = 0.9) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.04 });
@@ -120,10 +120,16 @@ export class ResourceView {
     this.pulse += dt;
     const fx = focus?.x ?? 0;
     const fz = focus?.z ?? 0;
-    const seen = new Set<string>();
+    // Only nearest nodes get meshes — hard budget for draw calls
+    const ranked = nodes
+      .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
+      .filter((x) => x.d < 36)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 28);
+    const keep = new Set(ranked.map((x) => x.n.id));
+    if (nearId) keep.add(nearId);
 
-    for (const n of nodes) {
-      seen.add(n.id);
+    for (const { n } of ranked) {
       let m = this.meshes.get(n.id);
       if (!m) {
         m = factory(n.kind);
@@ -131,25 +137,19 @@ export class ResourceView {
         this.meshes.set(n.id, m);
         this.group.add(m);
       }
-      const dist = Math.hypot(n.x - fx, n.z - fz);
-      m.visible = dist < 48;
-      if (!m.visible) continue;
-
       const depleted = n.hp <= 0;
       const targetScale = depleted ? 0.15 : 0.55 + (n.hp / n.maxHp) * 0.55;
       const s = THREE.MathUtils.lerp(m.scale.x || 1, targetScale, Math.min(1, dt * 6));
       m.scale.setScalar(Math.max(0.08, s));
       m.position.set(n.x, n.y, n.z);
       m.visible = !depleted || s > 0.12;
-
-      // Soft highlight when this is the gather target
       if (nearId === n.id && !depleted) {
         m.position.y = n.y + Math.sin(this.pulse * 6) * 0.04;
       }
     }
 
     for (const [id, m] of this.meshes) {
-      if (!seen.has(id)) {
+      if (!keep.has(id)) {
         this.group.remove(m);
         this.meshes.delete(id);
       }

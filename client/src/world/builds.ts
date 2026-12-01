@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { PlacedBuild } from '../mock-game';
+import type { PlacedBuild } from '@shared/index.ts';
 import type { BuildId, BuildMat } from '../data/buildables';
 import { BUILDABLES } from '../data/buildables';
 

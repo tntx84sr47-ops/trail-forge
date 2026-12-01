@@ -1,6 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
-import { createGame } from './mock-game';
+import { createGame } from '@shared/index.ts';
 import { createTerrain, createWater, createGrass, createTrees, createReeds, createCampProps } from './render/terrain';
 import { createGlbForest, updateForestWind } from './render/glb-forest';
 import { createSky } from './render/sky';
