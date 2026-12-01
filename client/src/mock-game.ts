@@ -845,7 +845,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       canPlace: false,
     },
     ward: { on: false, upkeepDays: 3, radius: 18 },
-    panel: 'menu',
+    panel: null, // P0.3: start in-world, no menu/trader overlay
     journal: ['journal.start'],
     album: [],
     saveCode: '',

@@ -7,11 +7,14 @@ export class CameraRig {
   private readonly current = new THREE.Vector3();
   private readonly look = new THREE.Vector3();
   private readonly ray = new THREE.Raycaster();
-  private distance = 5.2;
+  private readonly boomTarget = new THREE.Vector3();
+  private distance = 5.6;
+  private readonly minDist = 1.85;
+  private liveDist = 5.6;
 
   constructor() {
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.08, 1200);
-    this.current.set(0, 3, 6);
+    this.current.set(0, 3.2, 6.2);
   }
 
   resize(w: number, h: number): void {
@@ -45,24 +48,24 @@ export class CameraRig {
       -Math.cos(yaw) * Math.cos(pitch),
     ).normalize();
 
-    this.desired.copy(head).addScaledVector(back, this.distance);
-
-    // Camera collision: shorten boom if terrain/trees hit
+    // Raycast camera boom vs trunks / terrain / buildings — soft pull-out
     this.ray.set(head, back);
-    this.ray.far = this.distance;
+    this.ray.far = this.distance + 0.35;
     const hits = this.ray.intersectObjects(colliders, true);
-    let dist = this.distance;
+    let want = this.distance;
     if (hits.length) {
-      dist = Math.max(1.2, hits[0].distance - 0.25);
+      want = Math.max(this.minDist, hits[0].distance - 0.4);
     }
-    this.desired.copy(head).addScaledVector(back, dist);
+    // Smooth boom length so camera eases out of trunks/buildings
+    const pull = want < this.liveDist ? 1 - Math.pow(0.0002, dt) : 1 - Math.pow(0.02, dt);
+    this.liveDist += (want - this.liveDist) * pull;
 
-    // Keep above ground a bit
-    const minY = head.y - 0.2;
-    if (this.desired.y < minY) this.desired.y = minY;
+    this.boomTarget.copy(head).addScaledVector(back, this.liveDist);
+    const minY = head.y + 0.35;
+    if (this.boomTarget.y < minY) this.boomTarget.y = minY;
 
-    const a = 1 - Math.pow(0.0008, dt);
-    this.current.lerp(this.desired, a);
+    const a = 1 - Math.pow(0.0012, dt);
+    this.current.lerp(this.boomTarget, a);
     this.camera.position.copy(this.current);
     this.camera.lookAt(head);
   }

@@ -75,6 +75,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="minimap-tag" data-i18n="hud.minimap"></div>
     </div>
     <div id="toast" class="toast" hidden></div>
+    <div id="tutorial" class="tutorial" hidden>
+      <ol>
+        <li data-i18n="tutorial.1"></li>
+        <li data-i18n="tutorial.2"></li>
+        <li data-i18n="tutorial.3"></li>
+      </ol>
+    </div>
     <div id="reticle" class="reticle" hidden></div>
     <div id="nativeBar" class="native-bar" hidden></div>
     <div id="gatherBar" class="gather-bar" hidden></div>
@@ -91,7 +98,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
     <div class="hotbar" id="hotbar"></div>
     <div id="panel" class="panel" hidden></div>
-    <div id="menu" class="menu"></div>
+    <div id="menu" class="menu" hidden></div>
   `;
   parent.appendChild(root);
 
@@ -122,6 +129,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const rotateGate = root.querySelector('#rotateGate') as HTMLElement;
   const toastEl = root.querySelector('#toast') as HTMLElement;
   const panelEl = root.querySelector('#panel') as HTMLElement;
+  const tutorialEl = root.querySelector('#tutorial') as HTMLElement;
+  const tutorialStarted = performance.now();
+  const TUTORIAL_MS = 30_000;
   const menuEl = root.querySelector('#menu') as HTMLElement;
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
@@ -407,6 +417,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   }
 
   function renderNative() {
+    // P0.3: no trader/native card during the first 30s tutorial window
+    if (performance.now() - tutorialStarted < TUTORIAL_MS) {
+      nativeBar.hidden = true;
+      return;
+    }
     const id = game.state.nearNativeId;
     if (!id) {
       nativeBar.hidden = true;
@@ -669,6 +684,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       reticle.hidden = !g.state.player.aiming;
       root.classList.toggle('family', g.state.familyMode);
       root.classList.toggle('playing', g.state.panel !== 'menu');
+      const tutOn = performance.now() - tutorialStarted < TUTORIAL_MS && g.state.panel === null;
+      tutorialEl.hidden = !tutOn;
       if (aimingHeld) g.command({ type: 'aim', on: true });
     },
   };

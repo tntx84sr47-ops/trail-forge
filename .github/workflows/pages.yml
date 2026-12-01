@@ -1,15 +1,19 @@
 name: Deploy game to GitHub Pages
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,11 +23,24 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - run: npm run build
+      # Legacy tower stays at Pages root
+      - name: Install & build legacy root
+        run: npm ci && npm run build
+      # New client → /game/ (vite base './')
+      - name: Install & build client
+        working-directory: client
+        run: npm ci && npm run build
+      - name: Stage /game under dist
+        run: |
+          mkdir -p dist/game
+          cp -a client/dist/. dist/game/
+          test -f dist/index.html
+          test -f dist/game/index.html
+          ls -la dist dist/game | head -40
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
   deploy:
     needs: build
     runs-on: ubuntu-latest

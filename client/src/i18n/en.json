@@ -116,5 +116,8 @@
   "toast.saved": "Save code ready",
   "toast.ward_on": "Ward raised",
   "journal.start": "Claim a camp, gather, and never raise a blade to kill.",
-  "help.body": "Capture with darts, nets, lasso. Build a cabin. Ride the horse. Family mode softens colors and hides danger cues."
+  "help.body": "Capture with darts, nets, lasso. Build a cabin. Ride the horse. Family mode softens colors and hides danger cues.",
+  "tutorial.1": "Left stick moves you. Drag outward to sprint.",
+  "tutorial.2": "Right side of the screen looks around (camera).",
+  "tutorial.3": "Big Action orb gathers and uses tools. Aim holds the reticle."
 }

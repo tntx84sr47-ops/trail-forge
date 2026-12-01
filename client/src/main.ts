@@ -180,8 +180,8 @@ Promise.all([
   })
   .catch((err) => console.warn('adam textures', err));
 
-// Collide camera with trunks only — translucent crowns must not eat the boom
-let colliders: THREE.Object3D[] = [terrain, trees.children[0]];
+// Collide camera with trunks / terrain / buildings — crowns stay translucent & non-blocking
+let colliders: THREE.Object3D[] = [terrain, trees.children[0], builds.group, camp];
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
 
 function rebuildWorld() {
@@ -194,7 +194,7 @@ function rebuildWorld() {
   reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
   camp = createCampProps(game);
   scene.add(terrain, water, grass, trees, reeds, camp);
-  colliders = [terrain, trees.children[0]];
+  colliders = [terrain, trees.children[0], builds.group, camp];
   mapEpoch = `${game.state.mapId}-${game.state.quality}`;
   applyQuality();
   if (isSoftware) sky.sun.castShadow = false;
