@@ -11,6 +11,7 @@
   "hud.hp": "HP",
   "hud.stamina": "Вын.",
   "hud.xp": "Опыт",
+  "hud.minimap": "Карта",
   "orient.landscape": "Поверни телефон горизонтально — игра только в альбомной ориентации.",
   "toast.level_up": "Уровень {level}!",
   "char.hero": "Вы",

@@ -70,6 +70,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" class="chip tiny" data-act="lang">EN</button>
       </div>
     </header>
+    <div class="minimap-wrap" id="minimapWrap">
+      <canvas id="minimap" width="168" height="168" aria-label="minimap"></canvas>
+      <div class="minimap-tag" data-i18n="hud.minimap"></div>
+    </div>
     <div id="toast" class="toast" hidden></div>
     <div id="reticle" class="reticle" hidden></div>
     <div id="nativeBar" class="native-bar" hidden></div>
@@ -123,6 +127,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const reticle = root.querySelector('#reticle') as HTMLElement;
   const nativeBar = root.querySelector('#nativeBar') as HTMLElement;
   const gatherBar = root.querySelector('#gatherBar') as HTMLElement;
+  const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
+  const minimapCtx = minimap.getContext('2d')!;
   const langBtn = root.querySelector('[data-act="lang"]') as HTMLButtonElement;
   const aimBtn = root.querySelector('[data-btn="aim"]') as HTMLButtonElement;
 
@@ -450,6 +456,154 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </div>`;
   }
 
+  function drawMinimap(g: Game) {
+    const ctx = minimapCtx;
+    const w = minimap.width;
+    const h = minimap.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    const range = 110; // world metres shown
+    const scale = (w * 0.46) / range;
+    const px = g.state.player.position.x;
+    const pz = g.state.player.position.z;
+    const yaw = g.state.player.yaw;
+
+    const toMap = (x: number, z: number) => {
+      const dx = x - px;
+      const dz = z - pz;
+      // rotate so "up" on map = player facing
+      const c = Math.cos(-yaw);
+      const s = Math.sin(-yaw);
+      const rx = dx * c - dz * s;
+      const rz = dx * s + dz * c;
+      return { x: cx + rx * scale, y: cy - rz * scale };
+    };
+
+    ctx.clearRect(0, 0, w, h);
+    // disc background
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, w * 0.48, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = '#1a2a1c';
+    ctx.fillRect(0, 0, w, h);
+
+    // soft grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let i = -4; i <= 4; i++) {
+      const o = i * 22;
+      ctx.beginPath();
+      ctx.moveTo(0, cy + o);
+      ctx.lineTo(w, cy + o);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + o, 0);
+      ctx.lineTo(cx + o, h);
+      ctx.stroke();
+    }
+
+    // lake
+    const lake = toMap(g.state.lake.x, g.state.lake.z);
+    const lakeR = 92 * scale;
+    ctx.fillStyle = 'rgba(42, 120, 150, 0.75)';
+    ctx.beginPath();
+    ctx.arc(lake.x, lake.y, lakeR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // camp ward ring
+    const camp = toMap(g.state.camp.x, g.state.camp.z);
+    ctx.strokeStyle = 'rgba(196,161,90,0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(camp.x, camp.y, g.state.ward.radius * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#c4a15a';
+    ctx.beginPath();
+    ctx.arc(camp.x, camp.y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // resources (sampled for perf)
+    const res = g.state.resources;
+    const step = Math.max(1, Math.floor(res.length / 80));
+    for (let i = 0; i < res.length; i += step) {
+      const n = res[i];
+      if (n.hp <= 0) continue;
+      if (Math.hypot(n.x - px, n.z - pz) > range) continue;
+      const m = toMap(n.x, n.z);
+      ctx.fillStyle =
+        n.kind === 'tree' ? '#3a7a38' : n.kind === 'stone' ? '#9a9a96' : n.kind === 'fiber' ? '#6aaa48' : '#8a6a40';
+      ctx.fillRect(m.x - 1.2, m.y - 1.2, 2.4, 2.4);
+    }
+
+    // animals / birds / crocs
+    for (const a of g.state.animals) {
+      if (Math.hypot(a.x - px, a.z - pz) > range) continue;
+      const m = toMap(a.x, a.z);
+      const bird = ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind);
+      const croc = a.kind === 'crocodile' || a.kind === 'alligator';
+      const water = a.kind === 'fish' || a.kind === 'manatee';
+      ctx.fillStyle = bird ? '#e8e8f0' : croc ? '#2f5a28' : water ? '#3a9aaa' : '#a07840';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, bird ? 1.4 : croc ? 2.4 : 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // natives
+    for (const n of g.state.npcs) {
+      if (Math.hypot(n.x - px, n.z - pz) > range) continue;
+      const m = toMap(n.x, n.z);
+      ctx.fillStyle = '#d4a060';
+      ctx.fillRect(m.x - 1.6, m.y - 1.6, 3.2, 3.2);
+    }
+
+    // horses
+    for (const h of g.state.horses) {
+      if (h.mounted) continue;
+      if (Math.hypot(h.x - px, h.z - pz) > range) continue;
+      const m = toMap(h.x, h.z);
+      ctx.fillStyle = '#6b4a32';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Adam
+    const ad = g.state.companion;
+    if (!ad.carried) {
+      const m = toMap(ad.x, ad.z);
+      ctx.fillStyle = '#f0a050';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // player arrow (always center, facing up)
+    ctx.fillStyle = '#eef3ea';
+    ctx.strokeStyle = '#c4a15a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 7);
+    ctx.lineTo(cx + 5, cy + 5);
+    ctx.lineTo(cx, cy + 2);
+    ctx.lineTo(cx - 5, cy + 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+
+    // outer ring
+    ctx.strokeStyle = 'rgba(196,161,90,0.65)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, w * 0.48, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   let lastPanel: string | null = null;
   renderMenu();
 
@@ -484,6 +638,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderHotbar();
       renderNative();
       renderGather();
+      if (g.state.panel !== 'menu') drawMinimap(g);
       const vv = g.state.vitals;
       lvlEl.textContent = String(vv.level);
       scoreEl.textContent = String(g.state.captureScore);

@@ -11,6 +11,7 @@
   "hud.hp": "HP",
   "hud.stamina": "STA",
   "hud.xp": "XP",
+  "hud.minimap": "Map",
   "orient.landscape": "Rotate your phone sideways — Trail Frontier plays in landscape only.",
   "toast.level_up": "Level {level}!",
   "char.hero": "You",

@@ -160,6 +160,23 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
   display: block; height: 100%; background: linear-gradient(90deg, #6aaa48, #c4a15a); font-style: normal;
 }
 
+.minimap-wrap {
+  pointer-events: none; position: absolute;
+  top: calc(52px + env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 168px; height: 168px; z-index: 3;
+}
+.minimap-wrap canvas {
+  width: 168px; height: 168px; border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(196,161,90,.35);
+  background: #122018;
+}
+.minimap-tag {
+  position: absolute; left: 50%; bottom: -2px; transform: translate(-50%, 100%);
+  font-size: 10px; letter-spacing: .06em; color: rgba(238,243,234,.7);
+  text-shadow: 0 1px 2px #000; text-transform: uppercase;
+}
+
 .panel {
   pointer-events: auto; position: absolute; left: 50%; top: 16%; transform: translateX(-50%);
   width: min(420px, 92vw); max-height: 58vh; overflow: auto; background: var(--panel);
@@ -181,7 +198,7 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 .menu-card h1 { font-family: 'Source Serif 4', Georgia, serif; margin: 0; font-size: 32px; }
 .menu-card .row { display: flex; gap: 8px; align-items: center; color: var(--muted); }
 .menu.family, #hud.family .orb { filter: saturate(0.85) brightness(1.05); }
-#hud:not(.playing) .stick, #hud:not(.playing) .combat, #hud:not(.playing) .hotbar, #hud:not(.playing) .look-pad { opacity: .12; pointer-events: none; }
+#hud:not(.playing) .stick, #hud:not(.playing) .combat, #hud:not(.playing) .hotbar, #hud:not(.playing) .look-pad, #hud:not(.playing) .minimap-wrap { opacity: .12; pointer-events: none; }
 
 @media (orientation: landscape) {
   .vitals { width: min(300px, 38vw); }
@@ -195,4 +212,6 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
   .brand { font-size: 16px; }
   .hotbar { bottom: max(8px, env(safe-area-inset-bottom)); }
   .hb { width: 42px; height: 42px; }
+  .minimap-wrap { width: 128px; height: 128px; top: calc(44px + env(safe-area-inset-top)); }
+  .minimap-wrap canvas { width: 128px; height: 128px; }
 }
