@@ -65,3 +65,14 @@ Quests, album collections, and seasonal menu atmosphere included.
 ## Adam mode (toddler)
 
 For Adam (~20 months): big-touch mini-games — tap animals, pop bubbles, finger paint. Hold the corner **hold** button to exit back to parents.
+
+## Pets training
+
+Family pet-training mini-games with separate lanes:
+
+- **Couple** — whistle timing, agility gates, calm-evening choices
+- **Jacqueline (~9)** — feed, brush, fetch, memory tricks
+- **Teens (15–16)** — rhythm commands, care balance meters, park challenge
+- **Little kids** — pet the puppy, chase; link into Adam mode
+
+Progress (XP per lane) is stored with the rest of local save data.
