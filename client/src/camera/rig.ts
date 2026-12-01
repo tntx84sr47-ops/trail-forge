@@ -8,13 +8,14 @@ export class CameraRig {
   private readonly look = new THREE.Vector3();
   private readonly ray = new THREE.Raycaster();
   private readonly boomTarget = new THREE.Vector3();
-  private distance = 6.4;
+  private distance = 5.5;
   private readonly minDist = 1.85;
-  private liveDist = 6.4;
+  private liveDist = 5.5;
 
   constructor() {
-    this.camera = new THREE.PerspectiveCamera(55, 1, 0.08, 1600);
-    this.current.set(0, 3.8, 7.0);
+    // Spec G7: FOV 60, distance 5.5 — hero sits in lower third
+    this.camera = new THREE.PerspectiveCamera(60, 1, 0.08, 1600);
+    this.current.set(0, 3.2, 6.0);
   }
 
   resize(w: number, h: number): void {
@@ -56,8 +57,8 @@ export class CameraRig {
     const pitch = p.pitch;
     const back = new THREE.Vector3(
       -Math.sin(yaw) * Math.cos(pitch),
-      // Keep boom high enough to see crowns instead of trunk-only horizon
-      Math.sin(pitch) + 0.55,
+      // ~2.2 m eye height feel: boom lifts above shoulders; keep crowns in frame
+      Math.sin(pitch) + 0.58,
       -Math.cos(yaw) * Math.cos(pitch),
     ).normalize();
 
@@ -87,6 +88,8 @@ export class CameraRig {
       this.current.lerp(this.boomTarget, a);
     }
     this.camera.position.copy(this.current);
-    this.camera.lookAt(head);
+    // Slight look-down so the hero sits in the lower third without cropping crowns
+    this.look.set(head.x, head.y - 0.12, head.z);
+    this.camera.lookAt(this.look);
   }
 }

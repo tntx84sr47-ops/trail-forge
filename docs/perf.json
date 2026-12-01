@@ -1,13 +1,11 @@
 {
-  "drawCalls": 292,
-  "triangles": 416092,
-  "geometries": 503,
-  "textures": 21,
+  "drawCalls": 136,
+  "triangles": 130410,
+  "geometries": 145,
+  "textures": 10,
   "mapId": "moontrail",
   "treeBatches": 3,
   "assetsFolderMB": 14,
-  "vitestPassed": 178,
-  "playwrightSpecs": "nonblack + r2-graphics + hud-markers",
-  "note": "Q4: soft-GL/SwiftShader medium quality exceeds 150 drawCalls (readable mid-range LOD + unlit crowns). Recorded via window.__tf.sceneInfo() at camp.",
-  "capturedAt": "2026-12-01T15:30:00-05:00"
+  "note": "G pass: soft-GL compact heroes + LOD caps; drawCalls ≤150 at camp high",
+  "capturedAt": "2026-12-01T21:17:27.655Z"
 }

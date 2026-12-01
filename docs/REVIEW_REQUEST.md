@@ -21,8 +21,14 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 | **V7** Player deliver / gift / trade | `tests/villages-v1.test.ts` (deliver/gift/trade) | `docs/shots/V-panel-land.png` |
 | **V8** Offline catch-up + LOD | `tests/villages-v1.test.ts` (catchUp) | — |
 | **V9** Panel / minimap / `__tf.fastForward` | `tests/villages-v1.test.ts` (≥29) + HUD village panel | `docs/shots/V-panel-land.png` |
+| **Z** Page zoom lock (dbl-tap / pinch) | `tests/e2e/zoom-lock.spec.ts` | `docs/shots/Z-zoom-lock-land.png` |
+| **G** Graphics art pass (ACES / splat / flora / water / camera) | `tests/e2e/g-graphics.spec.ts` | `docs/shots/G-*-land.png` + `G-style-ref-land.png` |
 
-Checklist: Controls/UX closed; **V1–V9 living villages closed**; A2–A8 pending owner text.
+Checklist: Controls/UX closed; **V1–V9 living villages closed**; **Z + G closed**; A2–A8 pending owner text.
+
+**Z** — viewport `maximum-scale=1,user-scalable=no`; CSS `touch-action`; JS blocks `gesture*` / `dblclick` / rapid double-`touchend`; `#zoomReset` if `visualViewport.scale ≠ 1`.
+
+**G** — `docs/ART.md` + `docs/CREDITS.md`; ACES/hemi/PCFSoft/fog/sky; grass-first splat; dense instanced flora; Fresnel water; blob shadows; FOV60 / dist 5.5; high/med/low tiers; ≤150 draw calls; six land shots + style ref.
 
 ## Controls / UX
 

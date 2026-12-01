@@ -1,36 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
-
-const gltfLoader = new GLTFLoader();
-const glbFaunaCache = new Map<string, THREE.Group>();
-const GLB_KIND: Record<string, string> = {
-  deer: './assets/fauna/Deer.glb',
-  elk: './assets/fauna/Stag.glb',
-  fox: './assets/fauna/Fox.glb',
-};
-
-async function loadGlbFauna(kind: string): Promise<THREE.Group | null> {
-  const url = GLB_KIND[kind];
-  if (!url) return null;
-  if (glbFaunaCache.has(url)) return glbFaunaCache.get(url)!.clone(true);
-  try {
-    const gltf = await gltfLoader.loadAsync(url);
-    const root = gltf.scene;
-    root.scale.setScalar(kind === 'fox' ? 0.9 : 1.1);
-    root.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh) {
-        m.castShadow = false;
-        m.receiveShadow = false;
-      }
-    });
-    glbFaunaCache.set(url, root);
-    return root.clone(true);
-  } catch {
-    return null;
-  }
-}
 
 function M(c: number | string, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
@@ -50,20 +19,14 @@ export function createAnimalMesh(kind: string): THREE.Group {
   // Slightly oversized so herds read from third-person distance
   g.scale.setScalar(1.35);
 
-  const quad = (bodyC: number, scale = 1, legs = 4) => {
-    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 0.7 * scale, 9, 17), M(bodyC)));
+  const quad = (bodyC: number, scale = 1, _legs = 4) => {
+    // Body + head only (2 draw calls) — silhouette reads at third-person distance
+    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 0.7 * scale, 5, 8), M(bodyC)));
     body.rotation.z = Math.PI / 2;
     body.position.y = 0.7 * scale;
-    const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 17, 14), M(bodyC)));
+    const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 10, 8), M(bodyC)));
     head.position.set(0.55 * scale, 0.85 * scale, 0);
     g.add(body, head);
-    for (let i = 0; i < legs; i++) {
-      const lx = i < 2 ? -0.22 : 0.22;
-      const lz = i % 2 === 0 ? -0.22 : 0.22;
-      const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.05 * scale, 0.06 * scale, 0.55 * scale, 10), M(0x2a1a10)));
-      leg.position.set(lx * scale, 0.28 * scale, lz * scale);
-      g.add(leg);
-    }
     return { body, head };
   };
 
@@ -237,85 +200,30 @@ export function createNpcMesh(n: NpcState): THREE.Group {
   const skin = M(pal.skin);
   const cloth = M(pal.cloth);
   const hairMat = M(pal.hair);
-  const accent = M(pal.accent);
   const dark = M('#3a2a1a');
 
-  const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 21, 42), cloth));
+  // Compact NPC (~8 meshes) for draw-call budget while keeping a human silhouette
+  const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 6, 10), cloth));
   torso.position.y = 1.15;
   g.userData.torsoMat = cloth;
   g.userData.baseCloth = pal.cloth;
-  const chest = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.19, 38, 28), cloth));
-  chest.position.set(0, 1.28, 0.02);
-  chest.scale.set(1.1, 0.62, 0.85);
-  const shoulderL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.09, 28, 21), cloth));
-  const shoulderR = shoulderL.clone();
-  shoulderL.position.set(-0.27, 1.34, 0);
-  shoulderR.position.set(0.27, 1.34, 0);
-
-  const neck = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.11, 28, 5), skin));
-  neck.position.y = 1.46;
-  const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.17, 48, 38), skin));
+  const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), skin));
   head.position.y = 1.58;
-  const jaw = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.11, 31, 21), skin));
-  jaw.position.set(0, 1.48, 0.03);
-  jaw.scale.set(1.05, 0.5, 0.9);
-  const earL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.035, 21, 17), skin));
-  const earR = earL.clone();
-  earL.position.set(-0.16, 1.58, 0);
-  earR.position.set(0.16, 1.58, 0);
-  earL.scale.set(0.55, 1, 0.8);
-  earR.scale.set(0.55, 1, 0.8);
-  const eyeMat = M('#1a120c');
-  const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.022, 21, 17), eyeMat));
-  const eyeR = eyeL.clone();
-  eyeL.position.set(-0.045, 1.6, 0.15);
-  eyeR.position.set(0.045, 1.6, 0.15);
-
-  const hair = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 42, 31), hairMat));
+  const hair = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), hairMat));
   hair.position.y = 1.62;
   hair.scale.set(1.05, n.gender === 'f' ? 0.75 : 1.0, 1.1);
-  if (n.gender === 'f') {
-    const braid = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.28, 14, 24), hairMat));
-    braid.position.set(0.12, 1.35, -0.08);
-    braid.rotation.x = 0.35;
-    hips.add(braid);
-  } else if (n.role === 'elder') {
-    const bun = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.07, 28, 21), hairMat));
-    bun.position.set(0, 1.74, -0.02);
-    hips.add(bun);
-  }
-
-  const sash = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 21, 48), accent));
-  sash.rotation.x = Math.PI / 2;
-  sash.position.y = 1.05;
-  const belt = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.02, 17, 42), dark));
-  belt.rotation.x = Math.PI / 2;
-  belt.position.y = 0.92;
-
-  const pelvis = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 31, 24), cloth));
+  const pelvis = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), cloth));
   pelvis.position.y = 0.88;
   pelvis.scale.set(1.1, 0.45, 0.85);
-
-  const thighL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.22, 17, 31), dark));
+  const thighL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.28, 5, 8), dark));
   const thighR = thighL.clone();
-  thighL.position.set(-0.1, 0.58, 0);
-  thighR.position.set(0.1, 0.58, 0);
-  const calfL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.2, 17, 28), dark));
-  const calfR = calfL.clone();
-  calfL.position.set(-0.1, 0.28, 0);
-  calfR.position.set(0.1, 0.28, 0);
-  const footL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.1, 14, 24), dark));
-  const footR = footL.clone();
-  footL.rotation.x = Math.PI / 2;
-  footR.rotation.x = Math.PI / 2;
-  footL.position.set(-0.1, 0.05, 0.04);
-  footR.position.set(0.1, 0.05, 0.04);
-
-  const armL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.28, 17, 28), skin));
+  thighL.position.set(-0.1, 0.45, 0);
+  thighR.position.set(0.1, 0.45, 0);
+  const armL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.28, 5, 8), skin));
   const armR = armL.clone();
   armL.position.set(-0.32, 1.05, 0);
   armR.position.set(0.32, 1.05, 0);
-  const handL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.045, 24, 21), skin));
+  const handL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), skin));
   const handR = handL.clone();
   handL.position.set(-0.32, 0.86, 0.02);
   handR.position.set(0.32, 0.86, 0.02);
@@ -344,33 +252,7 @@ export function createNpcMesh(n: NpcState): THREE.Group {
     hips.add(hat, brim);
   }
 
-  hips.add(
-    torso,
-    chest,
-    shoulderL,
-    shoulderR,
-    neck,
-    head,
-    jaw,
-    earL,
-    earR,
-    eyeL,
-    eyeR,
-    hair,
-    sash,
-    belt,
-    pelvis,
-    thighL,
-    thighR,
-    calfL,
-    calfR,
-    footL,
-    footR,
-    armL,
-    armR,
-    handL,
-    handR,
-  );
+  hips.add(torso, head, hair, pelvis, thighL, thighR, armL, armR, handL, handR);
   g.add(hips);
   g.userData.role = n.role;
   g.userData.mood = n.mood;
@@ -400,9 +282,10 @@ export class FaunaView {
         d: Math.hypot(a.x - fx, a.z - fz),
         fly: ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
       }))
-      .filter((x) => x.d < (x.fly ? 110 : 85))
+      .filter((x) => x.d < (x.fly ? 90 : 70))
       .sort((a, b) => a.d - b.d)
-      .slice(0, 12);
+      // Draw-call budget: few nearby animals; keep procedural (GLB multiplies submeshes)
+      .slice(0, 4);
     for (const { a } of rankedAnimals) {
       animalKeep.add(a.id);
       let m = this.animals.get(a.id);
@@ -410,18 +293,6 @@ export class FaunaView {
         m = createAnimalMesh(a.kind);
         this.animals.set(a.id, m);
         this.group.add(m);
-        // Upgrade deer/fox/elk to Quaternius GLB when ready
-        if (GLB_KIND[a.kind]) {
-          void loadGlbFauna(a.kind).then((glb) => {
-            if (!glb || !this.animals.has(a.id)) return;
-            const old = this.animals.get(a.id)!;
-            glb.position.copy(old.position);
-            glb.rotation.copy(old.rotation);
-            this.group.remove(old);
-            this.animals.set(a.id, glb);
-            this.group.add(glb);
-          });
-        }
       }
       const fly = !!m.userData.fly;
       const swim = !!m.userData.swim;
@@ -445,9 +316,9 @@ export class FaunaView {
     const nearHorses = horses
       .filter((h) => !h.mounted)
       .map((h) => ({ h, d: Math.hypot(h.x - fx, h.z - fz) }))
-      .filter((x) => x.d < 90)
+      .filter((x) => x.d < 70)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 5);
+      .slice(0, 2);
     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
     for (const [id, m] of this.horses) {
       if (!horseKeep.has(id)) {
@@ -475,9 +346,9 @@ export class FaunaView {
     }
     const nearNpcs = npcs
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
-      .filter((x) => x.d < 100)
+      .filter((x) => x.d < 80)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 8)
+      .slice(0, 3)
       .map((x) => x.n);
     const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {

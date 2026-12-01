@@ -56,9 +56,9 @@ export class BuildView {
     const fz = focus?.z ?? camp.z;
     const near = builds
       .map((b) => ({ b, d: Math.hypot(b.x - fx, b.z - fz) }))
-      .filter((x) => x.d < 120)
+      .filter((x) => x.d < 90)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 24);
+      .slice(0, 10);
     const keep = new Set(near.map((x) => x.b.uid));
     for (const { b } of near) {
       let m = this.meshes.get(b.uid);

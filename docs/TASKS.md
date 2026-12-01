@@ -88,4 +88,6 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] **Controls/UX (priority over A2–A8)** — L/R wish fix (`forwardOf`/`rightOf`); floating stick; look swipe; mobile HUD/settings/lefthand. Evidence: `tests/controls-direction.test.ts`; `tests/e2e/stick-direction.spec.ts` (8×4 + swipe + multitouch); `docs/shots/C-{stick,hud,aim,settings,lefthand}-land.png`
   - влево/вправо исправлено, тест stick-direction зелёный на 8 направлениях × 4 угла камеры
 - [x] **V1–V9 Living villages** — economy, staged builds, utility AI, growth, caravans, raids, player quests, catch-up, panel. Evidence: `tests/villages-v1.test.ts` (29); `docs/shots/V-{day0,day5,day20,stages,caravan,raid,panel}-land.png`
+- [x] **Z Zoom lock** — viewport meta, CSS touch-action, gesture/dbltap preventDefault, zoom-reset banner. Evidence: `tests/e2e/zoom-lock.spec.ts`; `docs/shots/Z-zoom-lock-land.png`
+- [x] **G Graphics** — ART.md palette/light rules; ACES/hemi/PCFSoft/fog/sky; grass splat; flora/water/camera/quality tiers; ≤150 draw calls. Evidence: `tests/e2e/g-graphics.spec.ts`; `docs/shots/G-{camp,forest,lake,village,sunset,florida}-land.png` + `G-style-ref-land.png`; `docs/ART.md`; `docs/CREDITS.md`
 - [ ] **A2–A8** — remaining body not present in Claude №3 message; will run immediately when pasted

@@ -5,29 +5,15 @@ function M(c: number | string, rough = 0.9) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.04 });
 }
 
-function crownMat(c: number, opacity = 0.32) {
-  return new THREE.MeshBasicMaterial({
-    color: c,
-    transparent: true,
-    opacity,
-    depthWrite: false,
-  });
-}
-
 function makeTree(): THREE.Group {
   const g = new THREE.Group();
-  // Tall clear trunk so the canopy sits above eye/camera height
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 6.8, 7), M(0x5a4030));
-  trunk.position.y = 3.4;
-  const crown = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.1, 7), crownMat(0x62b86a, 0.24));
-  crown.position.y = 8.0;
+  // One trunk + one opaque crown (2 draw calls) — harvest marker, not forest fill
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 4.2, 6), M(0x5a4030));
+  trunk.position.y = 2.1;
+  const crown = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.6, 7), new THREE.MeshBasicMaterial({ color: 0x45c858 }));
+  crown.position.y = 4.8;
   crown.castShadow = false;
-  crown.renderOrder = 2;
-  const crown2 = new THREE.Mesh(new THREE.ConeGeometry(0.78, 2.1, 7), crownMat(0x70c478, 0.18));
-  crown2.position.y = 9.4;
-  crown2.castShadow = false;
-  crown2.renderOrder = 2;
-  g.add(trunk, crown, crown2);
+  g.add(trunk, crown);
   g.userData.kind = 'tree';
   return g;
 }
@@ -104,9 +90,9 @@ export class ResourceView {
     // Near+mid ring so harvestables don't pop in only at feet (owner: map draws too late)
     const ranked = nodes
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
-      .filter((x) => x.d < 95)
+      .filter((x) => x.d < 70)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 28);
+      .slice(0, 10);
     const keep = new Set(ranked.map((x) => x.n.id));
     if (nearId) keep.add(nearId);
 

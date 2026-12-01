@@ -40,6 +40,143 @@ function prep(tex: THREE.Texture) {
   return tex;
 }
 
+/** Soft-GL / budget path: ~10 meshes, still a readable silhouette (no boxes). */
+export function createHeroCompact(textures?: HeroTextures): CharacterRig {
+  const root = new THREE.Group();
+  root.name = 'char-hero';
+  const hips = new THREE.Group();
+  const shirt = textures?.shirt
+    ? new THREE.MeshStandardMaterial({ map: prep(textures.shirt), roughness: 0.75 })
+    : M('#3a3a42');
+  const jeans = textures?.jeans
+    ? new THREE.MeshStandardMaterial({ map: prep(textures.jeans), roughness: 0.85 })
+    : M('#3a5a88');
+  const skin = M('#e8c4a8');
+  const hair = M('#1a120c');
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.5, 6, 10), shirt);
+  torso.position.y = 1.15;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), skin);
+  head.position.y = 1.58;
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.175, 10, 8), hair);
+  hairCap.position.set(0, 1.64, -0.02);
+  hairCap.scale.set(1.05, 0.7, 1.1);
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), jeans);
+  pelvis.position.y = 0.88;
+  pelvis.scale.set(1.1, 0.5, 0.9);
+  const thighL = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.28, 5, 8), jeans);
+  const thighR = thighL.clone();
+  thighL.position.set(-0.1, 0.55, 0);
+  thighR.position.set(0.1, 0.55, 0);
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.28, 5, 8), skin);
+  const armR = armL.clone();
+  armL.position.set(-0.3, 1.05, 0);
+  armR.position.set(0.3, 1.05, 0);
+  const tool = new THREE.Group();
+  tool.position.set(0.32, 0.9, 0.1);
+  hips.add(torso, head, hairCap, pelvis, thighL, thighR, armL, armR, tool);
+  root.add(hips);
+  let anim = 'idle';
+  let phase = 0;
+  return {
+    root,
+    id: 'hero',
+    setSlots() {},
+    setAnim(name) {
+      anim = name;
+    },
+    holdTool(kind) {
+      while (tool.children.length) tool.remove(tool.children[0]!);
+      if (!kind) return;
+      tool.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.08), M(0x6a4a2a)));
+    },
+    setVisibleBody(v) {
+      hips.visible = v;
+    },
+    update(dt) {
+      phase += dt * (anim === 'sprint' || anim === 'run' ? 10 : anim === 'walk' ? 6 : 2);
+      const s = Math.sin(phase);
+      if (anim === 'idle') {
+        thighL.rotation.x = s * 0.04;
+        thighR.rotation.x = -s * 0.04;
+      } else {
+        thighL.rotation.x = s * 0.5;
+        thighR.rotation.x = -s * 0.5;
+        armL.rotation.x = -s * 0.45;
+        armR.rotation.x = s * 0.45;
+      }
+    },
+  };
+}
+
+export function createAdamCompact(textures?: AdamTextures): CharacterRig {
+  const root = new THREE.Group();
+  root.name = 'char-adam';
+  const hips = new THREE.Group();
+  const shirt = textures?.shirt
+    ? new THREE.MeshStandardMaterial({ map: prep(textures.shirt), roughness: 0.75 })
+    : M('#c45a48');
+  const pants = textures?.pants
+    ? new THREE.MeshStandardMaterial({ map: prep(textures.pants), roughness: 0.85 })
+    : M('#3a4a68');
+  const skin = M('#f0d0b0');
+  const hat = M('#c43028');
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.4, 6, 10), shirt);
+  torso.position.y = 0.95;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), skin);
+  head.position.y = 1.32;
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), hat);
+  cap.position.set(0, 1.4, 0);
+  cap.scale.set(1.05, 0.55, 1.05);
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), pants);
+  pelvis.position.y = 0.72;
+  const thighL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 5, 8), pants);
+  const thighR = thighL.clone();
+  thighL.position.set(-0.08, 0.45, 0);
+  thighR.position.set(0.08, 0.45, 0);
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.22, 5, 8), skin);
+  const armR = armL.clone();
+  armL.position.set(-0.24, 0.9, 0);
+  armR.position.set(0.24, 0.9, 0);
+  const tool = new THREE.Group();
+  hips.add(torso, head, cap, pelvis, thighL, thighR, armL, armR, tool);
+  root.add(hips);
+  let anim = 'idle';
+  let phase = 0;
+  let carried = false;
+  return {
+    root,
+    id: 'adam',
+    setSlots() {},
+    setAnim(name) {
+      anim = name;
+    },
+    setCarried(on) {
+      carried = on;
+    },
+    holdTool(kind) {
+      while (tool.children.length) tool.remove(tool.children[0]!);
+      if (!kind) return;
+      tool.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.06), M(0x6a4a2a)));
+    },
+    setVisibleBody(v) {
+      hips.visible = v;
+    },
+    update(dt) {
+      phase += dt * (anim === 'walk' || anim === 'run' ? 7 : 2);
+      const s = Math.sin(phase);
+      if (carried) {
+        thighL.rotation.x = 0.8;
+        thighR.rotation.x = 0.8;
+        return;
+      }
+      thighL.rotation.x = s * 0.45;
+      thighR.rotation.x = -s * 0.45;
+      armL.rotation.x = -s * 0.4;
+      armR.rotation.x = s * 0.4;
+    },
+  };
+}
+
 /** Jacqueline: stylized painted portrait + dark-grey/pink tee, jeans, left-leg cast. */
 export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   const root = new THREE.Group();

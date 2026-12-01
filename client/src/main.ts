@@ -1,13 +1,24 @@
 import './style.css';
 import * as THREE from 'three';
 import { createGame } from '@shared/index.ts';
-import { createTerrain, createWater, createGrass, createTrees, createReeds, createCampProps } from './render/terrain';
+import {
+  createTerrain,
+  createWater,
+  createGrass,
+  createTrees,
+  createReeds,
+  createCampProps,
+  createUndergrowth,
+  createBlobShadow,
+} from './render/terrain';
 import { createGlbForest, updateForestWind } from './render/glb-forest';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
 import {
   createHeroStylized,
+  createHeroCompact,
   createAdamCompanion,
+  createAdamCompact,
   createCharacter,
   type CharacterRig,
   type HeroTextures,
@@ -18,6 +29,7 @@ import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
 import { CameraRig } from './camera/rig';
 import { createControlState, DesktopInput } from './input/controls';
+import { installZoomLock } from './input/zoom-lock';
 import { mountHud } from './ui/hud';
 import { setLocale, getLocale } from './i18n';
 import { startAutosave } from './save/idb';
@@ -29,6 +41,7 @@ import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 setLocale(getLocale());
+installZoomLock(document.body);
 const ambience = new Ambience();
 window.addEventListener(
   'pointerdown',
@@ -88,8 +101,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
-renderer.setClearColor(0xb7c9d8, 1);
+renderer.toneMappingExposure = 1.18; // warm, juicy Valheim-lite grade
+renderer.setClearColor(0xc8daf0, 1);
 
 const gl = renderer.getContext();
 const isSoftware =
@@ -103,8 +116,9 @@ let bloomPass: UnrealBloomPass | null = null;
 function applyQuality() {
   const q = game.state.quality;
   const soft = isSoftware || q === 'low' || game.state.batterySaver;
-  renderer.shadowMap.enabled = !soft && q === 'high';
-  if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.enabled = !soft && (q === 'high' || q === 'medium');
+  if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMappingExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
   const useFx = !soft && q === 'high' && composer && ssaoPass && bloomPass;
   if (ssaoPass) ssaoPass.enabled = !!useFx;
@@ -120,11 +134,18 @@ scene.add(weather.group);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game);
-let grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 50000 : 16000);
+let grass = createGrass(
+  game,
+  isSoftware ? 5000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
+);
 let trees = createTrees(game, isSoftware ? 40 : 80); // procedural placeholder until Quaternius GLB loads
 let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
+let undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
 let camp = createCampProps(game);
-scene.add(terrain, water, grass, trees, reeds, camp);
+scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
+const heroBlob = createBlobShadow();
+const adamBlob = createBlobShadow();
+scene.add(heroBlob, adamBlob);
 
 function treeColliderRoot(): THREE.Object3D {
   return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
@@ -324,10 +345,12 @@ window.addEventListener('resize', () => {
 
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
-let character: CharacterRig = createHeroStylized();
+const makeHero = (tex?: HeroTextures) => (isSoftware ? createHeroCompact(tex) : createHeroStylized(tex));
+const makeAdam = (tex?: AdamTextures) => (isSoftware ? createAdamCompact(tex) : createAdamCompanion(tex));
+let character: CharacterRig = makeHero();
 character.setSlots?.(game.state.player.slots);
 scene.add(character.root);
-let adam: CharacterRig = createAdamCompanion();
+let adam: CharacterRig = makeAdam();
 scene.add(adam.root);
 
 const texLoader = new THREE.TextureLoader();
@@ -343,7 +366,7 @@ Promise.all([
     heroTextures = { face, shirt, jeans, cast };
     if (game.state.player.id !== 'hero') return;
     scene.remove(character.root);
-    character = createHeroStylized(heroTextures);
+    character = makeHero(heroTextures);
     character.setSlots?.(game.state.player.slots);
     scene.add(character.root);
   })
@@ -357,7 +380,7 @@ Promise.all([
   .then(([face, shirt, pants]) => {
     adamTextures = { face, shirt, pants };
     scene.remove(adam.root);
-    adam = createAdamCompanion(adamTextures);
+    adam = makeAdam(adamTextures);
     scene.add(adam.root);
   })
   .catch((err) => console.warn('adam textures', err));
@@ -367,15 +390,19 @@ let colliders: THREE.Object3D[] = [terrain, treeColliderRoot(), builds.group, ca
 let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
 
 function rebuildWorld() {
-  scene.remove(terrain, water, grass, trees, reeds, camp);
+  scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
   terrain.geometry.dispose();
   terrain = createTerrain(game, game.state.quality);
   water = createWater(game);
-  grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 50000 : 16000);
+  grass = createGrass(
+    game,
+    isSoftware ? 5000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
+  );
   trees = createTrees(game, isSoftware ? 40 : 80);
   reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
+  undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
   camp = createCampProps(game);
-  scene.add(terrain, water, grass, trees, reeds, camp);
+  scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
   colliders = [terrain, treeColliderRoot(), builds.group, camp];
   mapEpoch = `${game.state.mapId}-${game.state.quality}`;
   applyQuality();
@@ -387,9 +414,9 @@ function rebuildHero() {
   heroEpoch++;
   scene.remove(character.root);
   if (game.state.player.id === 'hero') {
-    character = createHeroStylized(heroTextures);
+    character = makeHero(heroTextures);
   } else {
-    character = createCharacter('jacqueline', heroTextures);
+    character = isSoftware ? makeHero(heroTextures) : createCharacter('jacqueline', heroTextures);
   }
   character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
@@ -572,6 +599,7 @@ function frame(now: number) {
   }
   character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
   character.root.rotation.y = p.yaw + (character.facingOffset ?? 0);
+  heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   character.setAnim(p.anim);
   character.setSlots?.(p.slots);
   const tool = game.state.hotbar[game.state.hotbarIndex];
@@ -595,10 +623,14 @@ function frame(now: number) {
   if (c.carried) {
     adam.root.position.set(p.position.x, p.position.y + 0.35, p.position.z);
     adam.root.rotation.y = p.yaw + (adam.facingOffset ?? 0);
+    adamBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
+    adamBlob.visible = false;
   } else {
     // Companion y is already ground height from sim
     adam.root.position.set(c.x, c.y, c.z);
     adam.root.rotation.y = c.yaw + (adam.facingOffset ?? 0);
+    adamBlob.visible = true;
+    adamBlob.position.set(c.x, c.y + 0.03, c.z);
   }
   adam.update(dt, camRig.camera);
   adam.setVisibleBody(true);
@@ -629,8 +661,29 @@ function frame(now: number) {
   updateForestWind(trees, now * 0.001);
   camRig.update(dt, game, character.root, colliders);
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
-  else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 55, 0.1);
+  else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);
   camRig.camera.updateProjectionMatrix();
+
+  // Campfire flicker + rising smoke
+  const fire = camp.getObjectByName('campfire');
+  if (fire) {
+    const flame = fire.getObjectByName('flame');
+    if (flame) {
+      const flick = 0.92 + Math.sin(now * 0.012) * 0.08 + Math.sin(now * 0.031) * 0.05;
+      flame.scale.set(flick, 0.85 + flick * 0.3, flick);
+      const light = fire.children.find((ch) => (ch as THREE.PointLight).isPointLight) as THREE.PointLight | undefined;
+      if (light) {
+        light.intensity = (game.state.timeOfDay < 0.22 || game.state.timeOfDay > 0.78 ? 2.4 : 1.35) * flick;
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const puff = fire.getObjectByName(`smoke-${i}`);
+      if (!puff) continue;
+      puff.position.y = 0.9 + i * 0.35 + ((now * 0.00035 + i * 0.2) % 1.2);
+      const sm = (puff as THREE.Mesh).material as THREE.MeshBasicMaterial;
+      sm.opacity = 0.18 * (1 - ((now * 0.00035 + i * 0.2) % 1.2) / 1.2);
+    }
+  }
 
   // SSAO/bloom can paint a black frame on many mobile GPUs — only use on desktop high
   const useComposer = !!(

@@ -39,14 +39,20 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     pos.setY(i, y);
     const n = game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z);
     const slope = Math.min(1, Math.abs(n) * 0.18);
-    let grass = y > 5.2 && y < 14 ? 0.75 : 0.15;
-    let dirt = y >= 10 && y < 18 ? 0.55 : 0.2;
-    let rock = slope > 0.35 || y > 16 ? 0.7 : 0.05;
-    let sand = y < 5.2 ? 0.85 : florida && y < 7 ? 0.35 : 0.05;
-    // trail near camp / toward lake
-    const trail = Math.exp(-Math.hypot(x - camp.x, z - camp.z) * 0.012) * 0.35;
+    // Spec G2: grass is the base (not mud). Dirt only on trails / worn pads.
+    let grass = y > 5.0 && y < 16 ? 0.88 : 0.22;
+    let dirt = y >= 12 && y < 18 ? 0.28 : 0.08;
+    let rock = slope > 0.4 || y > 17 ? 0.75 : 0.04;
+    let sand = y < 5.0 ? 0.9 : florida && y < 6.8 ? 0.4 : 0.04;
+    // Soft footpaths near camp → lake (worn grass → dirt), not whole meadow dirt
+    const trail = Math.exp(-Math.hypot(x - camp.x, z - camp.z) * 0.014) * 0.28;
     dirt += trail;
-    grass -= trail * 0.5;
+    grass -= trail * 0.35;
+    // Micro color noise so splat transitions feel organic
+    const nHash = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
+    const noise = (nHash - Math.floor(nHash)) * 0.08 - 0.04;
+    grass = Math.max(0, grass + noise);
+    dirt = Math.max(0, dirt - noise * 0.5);
     const sum = grass + dirt + rock + sand || 1;
     grass /= sum;
     dirt /= sum;
@@ -69,8 +75,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   const mat = new THREE.MeshStandardMaterial({
     map: grassMap,
     normalMap: grassNor,
-    color: new THREE.Color(0xb8c98a),
-    roughness: 0.88,
+    color: new THREE.Color(0xc4d898), // warm meadow lift — never grey/brown
+    roughness: 0.86,
     metalness: 0.02,
     vertexColors: false,
   });
@@ -133,15 +139,17 @@ export function createWater(game: Game): THREE.Group {
   const group = new THREE.Group();
   group.name = 'lake';
   const y = game.heightAt(lake.x + 60, lake.z) - 0.75;
+  const florida = game.state.mapId === 'florida';
   const geo = new THREE.CircleGeometry(92, 72);
   geo.rotateX(-Math.PI / 2);
+  // Fresnel-ish water read via high metalness + low roughness (soft-GL safe)
   const mat = new THREE.MeshStandardMaterial({
-    color: game.state.mapId === 'florida' ? 0x2a8aaa : 0x2a6a78,
-    roughness: 0.08,
-    metalness: 0.35,
+    color: florida ? 0x3ab0c8 : 0x2f88a0,
+    roughness: 0.1,
+    metalness: 0.42,
     transparent: true,
-    opacity: 0.78,
-    envMapIntensity: 1.2,
+    opacity: 0.8,
+    envMapIntensity: 1.35,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(lake.x, y, lake.z);
@@ -151,9 +159,9 @@ export function createWater(game: Game): THREE.Group {
   const foam = new THREE.Mesh(
     foamGeo,
     new THREE.MeshBasicMaterial({
-      color: 0xd8eef2,
+      color: 0xe8f6f8,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.42,
       depthWrite: false,
       side: THREE.DoubleSide,
     }),
@@ -163,11 +171,34 @@ export function createWater(game: Game): THREE.Group {
   // Depth tint disc under water
   const deep = new THREE.Mesh(
     new THREE.CircleGeometry(70, 48),
-    new THREE.MeshBasicMaterial({ color: 0x0a3040, transparent: true, opacity: 0.35, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: florida ? 0x0a4050 : 0x0a3040, transparent: true, opacity: 0.4, depthWrite: false }),
   );
   deep.rotation.x = -Math.PI / 2;
   deep.position.set(lake.x, y - 0.15, lake.z);
-  group.add(deep, mesh, foam);
+
+  // Lily pads near a sheltered shore
+  const lilyGeo = new THREE.CircleGeometry(0.55, 10);
+  lilyGeo.rotateX(-Math.PI / 2);
+  const lilyMat = new THREE.MeshStandardMaterial({ color: 0x3a8a48, roughness: 0.85, side: THREE.DoubleSide });
+  const lilies = new THREE.InstancedMesh(lilyGeo, lilyMat, 48);
+  const dummy = new THREE.Object3D();
+  let ln = 0;
+  for (let i = 0; i < 48; i++) {
+    const ang = 1.1 + (i / 48) * 1.4;
+    const r = 78 + (i % 7) * 1.8;
+    dummy.position.set(lake.x + Math.cos(ang) * r, y + 0.06, lake.z + Math.sin(ang) * r);
+    dummy.rotation.y = Math.random() * Math.PI;
+    const s = 0.6 + Math.random() * 0.7;
+    dummy.scale.set(s, 1, s);
+    dummy.updateMatrix();
+    lilies.setMatrixAt(ln++, dummy.matrix);
+  }
+  lilies.count = ln;
+  lilies.instanceMatrix.needsUpdate = true;
+  lilies.computeBoundingSphere();
+  lilies.frustumCulled = false;
+
+  group.add(deep, mesh, foam, lilies);
   return group;
 }
 
@@ -175,7 +206,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
   const blade = new THREE.PlaneGeometry(0.12, 0.55, 1, 2);
   blade.translate(0, 0.275, 0);
   const mat = new THREE.MeshStandardMaterial({
-    color: game.state.mapId === 'florida' ? 0x6aaa48 : 0x4a7a38,
+    color: game.state.mapId === 'florida' ? 0x72c050 : 0x58a040,
     side: THREE.DoubleSide,
     roughness: 1,
   });
@@ -187,12 +218,12 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
   let guard = 0;
   while (placed < count && guard < count * 10) {
     guard++;
-    // Bias ~55% of blades into the play ring so the meadow looks thick
+    // Bias ~65% of blades into the play ring so the meadow looks thick (high: 60–100k)
     let x: number;
     let z: number;
-    if (Math.random() < 0.55) {
+    if (Math.random() < 0.65) {
       const ang = Math.random() * Math.PI * 2;
-      const r = 8 + Math.random() * 120;
+      const r = 6 + Math.random() * 140;
       x = camp.x + Math.cos(ang) * r;
       z = camp.z + Math.sin(ang) * r;
     } else {
@@ -226,15 +257,16 @@ export function createTrees(game: Game, count: number): THREE.Group {
   // Trunks + opaque crowns (ghost crowns read as "stumps only" on phone)
   // Short trunks: landscape 844×390 third-person boom crops tall canopies off the top edge.
   const trunkGeo = new THREE.CylinderGeometry(0.16, 0.24, 3.6, 6);
-  const crownA = florida ? new THREE.SphereGeometry(1.55, 10, 8) : new THREE.ConeGeometry(1.55, 2.8, 8);
-  const crownB = florida ? new THREE.SphereGeometry(1.3, 9, 7) : new THREE.SphereGeometry(1.4, 10, 8);
+  // Large low crowns so Soft-GL landscape frames catch foliage (not trunk poles)
+  const crownA = florida ? new THREE.SphereGeometry(2.1, 10, 8) : new THREE.ConeGeometry(2.0, 3.2, 8);
+  const crownB = florida ? new THREE.SphereGeometry(1.7, 9, 7) : new THREE.SphereGeometry(1.85, 10, 8);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a34, roughness: 0.95 });
   // Unlit crowns — soft-GL/SwiftShader crushed MeshStandard greens into near-black poles
   const crownMatA = new THREE.MeshBasicMaterial({
-    color: florida ? 0x52c862 : 0x45c858,
+    color: florida ? 0x52c862 : 0x3fd84a,
   });
   const crownMatB = new THREE.MeshBasicMaterial({
-    color: florida ? 0x68d870 : 0x58d068,
+    color: florida ? 0x68d870 : 0x55e068,
   });
 
   const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
@@ -260,7 +292,7 @@ export function createTrees(game: Game, count: number): THREE.Group {
     trunkMesh.setMatrixAt(n, dummy.matrix);
     const bush = Math.random() < 0.22;
     // Crown just above short trunk — stays inside phone landscape FOV
-    dummy.position.y = y + (bush ? 3.1 : 3.4) * s;
+    dummy.position.y = y + (bush ? 2.6 : 2.9) * s;
     if (bush) {
       const sb = s * 1.05;
       dummy.scale.set(sb, sb * 0.9, sb);
@@ -438,6 +470,67 @@ export function createReeds(game: Game, count: number): THREE.Group {
   return group;
 }
 
+/** Bushes, flowers, rocks, fallen logs — undergrowth that sells the forest. */
+export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'undergrowth';
+  const camp = game.state.camp;
+  const lake = game.state.lake;
+  const bushN = quality === 'high' ? 420 : quality === 'medium' ? 180 : 60;
+  const flowerN = quality === 'high' ? 900 : quality === 'medium' ? 320 : 80;
+  const rockN = quality === 'high' ? 160 : quality === 'medium' ? 80 : 30;
+  const logN = quality === 'high' ? 48 : quality === 'medium' ? 22 : 8;
+
+  const bushGeo = new THREE.SphereGeometry(0.55, 7, 5);
+  const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d7a38, roughness: 0.95 });
+  const bushes = new THREE.InstancedMesh(bushGeo, bushMat, bushN);
+  const flowerGeo = new THREE.SphereGeometry(0.08, 5, 4);
+  const flowerMat = new THREE.MeshBasicMaterial({ color: 0xe8a040 });
+  const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerN);
+  const rockGeo = new THREE.DodecahedronGeometry(0.35, 0);
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x7a7870, roughness: 0.92 });
+  const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockN);
+  const logGeo = new THREE.CylinderGeometry(0.18, 0.22, 1.8, 7);
+  logGeo.rotateZ(Math.PI / 2);
+  const logMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
+  const logs = new THREE.InstancedMesh(logGeo, logMat, logN);
+  const dummy = new THREE.Object3D();
+
+  const placeAround = (mesh: THREE.InstancedMesh, count: number, rMin: number, rMax: number, yLift: number) => {
+    let n = 0;
+    let guard = 0;
+    while (n < count && guard < count * 20) {
+      guard++;
+      const ang = Math.random() * Math.PI * 2;
+      const r = rMin + Math.random() * (rMax - rMin);
+      const x = camp.x + Math.cos(ang) * r;
+      const z = camp.z + Math.sin(ang) * r;
+      const y = game.heightAt(x, z);
+      if (y < 5.2 || y > 16) continue;
+      if (Math.hypot(x - lake.x, z - lake.z) < 96) continue;
+      dummy.position.set(x, y + yLift, z);
+      dummy.rotation.set((Math.random() - 0.5) * 0.3, Math.random() * Math.PI, (Math.random() - 0.5) * 0.2);
+      const s = 0.7 + Math.random() * 0.9;
+      dummy.scale.set(s, s * (0.7 + Math.random() * 0.5), s);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(n++, dummy.matrix);
+    }
+    mesh.count = n;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    mesh.frustumCulled = false;
+  };
+
+  placeAround(bushes, bushN, 10, 160, 0.35);
+  placeAround(flowers, flowerN, 8, 120, 0.12);
+  placeAround(rocks, rockN, 12, 200, 0.15);
+  placeAround(logs, logN, 18, 140, 0.2);
+  bushes.castShadow = true;
+  rocks.castShadow = true;
+  group.add(bushes, flowers, rocks, logs);
+  return group;
+}
+
 export function createCampProps(game: Game): THREE.Group {
   const g = new THREE.Group();
   g.name = 'camp-props';
@@ -508,6 +601,60 @@ export function createCampProps(game: Game): THREE.Group {
     new THREE.MeshStandardMaterial({ color: 0x6a4a30 }),
   );
   pier.position.set(game.state.lake.x - 70, game.heightAt(game.state.lake.x - 70, game.state.lake.z) + 0.3, game.state.lake.z);
-  g.add(tent, ring, pier);
+
+  // Campfire: stones + flame billboards + warm point light + smoke puffs
+  const fire = new THREE.Group();
+  fire.name = 'campfire';
+  fire.position.set(cx + 2.6, y, cz - 1.4);
+  const stoneGeo = new THREE.DodecahedronGeometry(0.22, 0);
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6a6860, roughness: 0.95 });
+  for (let i = 0; i < 5; i++) {
+    const s = new THREE.Mesh(stoneGeo, stoneMat);
+    const a = (i / 5) * Math.PI * 2;
+    s.position.set(Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55);
+    s.scale.setScalar(0.7 + (i % 3) * 0.15);
+    fire.add(s);
+  }
+  const flame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.28, 0.7, 6),
+    new THREE.MeshBasicMaterial({ color: 0xffa028, transparent: true, opacity: 0.85 }),
+  );
+  flame.position.y = 0.45;
+  flame.name = 'flame';
+  const glow = new THREE.PointLight(0xff9030, 1.6, 14, 2);
+  glow.position.y = 0.6;
+  glow.castShadow = false;
+  // Soft smoke sprites
+  const smokeMat = new THREE.MeshBasicMaterial({
+    color: 0xc8c8c8,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+  });
+  for (let i = 0; i < 4; i++) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18 + i * 0.04, 6, 5), smokeMat.clone());
+    puff.position.set((i % 2) * 0.08, 0.9 + i * 0.35, 0);
+    puff.name = `smoke-${i}`;
+    fire.add(puff);
+  }
+  fire.add(flame, glow);
+
+  g.add(tent, ring, pier, fire);
   return g;
+}
+
+/** Soft contact blob under feet (characters / animals). */
+export function createBlobShadow(): THREE.Mesh {
+  const geo = new THREE.CircleGeometry(0.55, 20);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x1a2010,
+    transparent: true,
+    opacity: 0.32,
+    depthWrite: false,
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'blob-shadow';
+  m.renderOrder = 1;
+  return m;
 }

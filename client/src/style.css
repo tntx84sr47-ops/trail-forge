@@ -36,10 +36,33 @@ html.a11y-colorblind { filter: grayscale(0.15) contrast(1.05); }
 html.a11y-onehand #hud .combat { right: auto; left: 12px; }
 html.a11y-onehand #hud .stick { left: auto; right: 12px; }
 html { font-size: calc(16px * var(--text-scale)); }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: none; }
-html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1210; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #app {
+  margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1210;
+  touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+/* Game layer only: block pinch/pan; UI panels keep manipulation above */
+#game-canvas {
+  touch-action: none;
+}
+button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
+  touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
 #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #ui-root, #hud { position: absolute; inset: 0; pointer-events: none; }
+.zoom-reset {
+  pointer-events: auto; position: fixed; z-index: 9999; left: 50%; bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%); display: grid; gap: 2px; place-items: center;
+  padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(196,161,90,.55);
+  background: rgba(8,14,12,.92); color: #eef3ea; font: 700 14px Outfit, sans-serif;
+  box-shadow: 0 8px 28px rgba(0,0,0,.4);
+}
+.zoom-reset[hidden] { display: none !important; }
+.zoom-reset span { font-weight: 500; font-size: 12px; opacity: .8; }
 
 .topbar.slim {
   pointer-events: auto; display: flex; justify-content: space-between; align-items: flex-start;
@@ -164,11 +187,11 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 .presence-tri.npc { border-bottom-color: #f0c14a; }
 
 html, body, #app, #hud, #game-canvas {
-  touch-action: none;
   -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
   overscroll-behavior: none;
 }
+#hud, #game-canvas { touch-action: none; }
 .stick-zone {
   pointer-events: auto; position: absolute; inset: 0; z-index: 3;
 }
