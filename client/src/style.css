@@ -199,8 +199,9 @@ html, body, #app, #hud, #game-canvas {
 }
 #hud, #game-canvas { touch-action: none; }
 .stick-zone {
-  pointer-events: auto; position: absolute; inset: 0; z-index: 3;
+  pointer-events: auto; position: absolute; left: 0; top: 56px; bottom: 0; width: 40%; z-index: 3;
 }
+#hud.left-hand .stick-zone { left: auto; right: 0; }
 .stick {
   pointer-events: none; position: absolute; width: 120px; height: 120px; border-radius: 999px;
   z-index: 8;
@@ -215,7 +216,7 @@ html, body, #app, #hud, #game-canvas {
   border-radius: 50%; background: rgba(238,243,234,.92); box-shadow: 0 4px 16px rgba(0,0,0,.35);
 }
 .look-pad {
-  pointer-events: auto; position: absolute; inset: 0; z-index: 2;
+  pointer-events: auto; position: absolute; top: 0; bottom: 0; left: 40%; right: 0; z-index: 2;
   touch-action: none;
 }
 
@@ -230,7 +231,7 @@ html, body, #app, #hud, #game-canvas {
 #hud.left-hand .combat {
   right: auto; left: max(16px, env(safe-area-inset-left));
 }
-#hud.left-hand .stick-zone { /* move zone still handled in JS */ }
+#hud.left-hand .look-pad { left: 0; right: 40%; }
 .orb {
   position: absolute; border: 2px solid rgba(255,255,255,.22); border-radius: 999px;
   background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), rgba(12,20,16,.82));
