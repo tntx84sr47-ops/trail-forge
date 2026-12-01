@@ -318,8 +318,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       });
     };
 
-    // Dense land fauna around camp (packs / herds the player sees immediately)
-    const landCount = 72;
+    // Land fauna around camp — ~1/3 of the old dense herds
+    const landCount = 24;
     const faceLake = Math.atan2(lake.x - camp.x, lake.z - camp.z);
     for (let i = 0; i < landCount; i++) {
       // Bias ~65% into the lake-facing cone (what the spawn camera sees)
@@ -327,39 +327,39 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         i % 3 !== 0
           ? faceLake + (Math.random() - 0.5) * 1.6
           : (i / landCount) * Math.PI * 2 + (i % 5) * 0.17;
-      const r = 7 + (i % 10) * 5.5 + (i % 4) * 2;
+      const r = 10 + (i % 8) * 7 + (i % 3) * 3;
       const x = camp.x + Math.sin(ang) * r + ((i * 19) % 9) - 4;
       const z = camp.z + Math.cos(ang) * r + ((i * 23) % 7) - 3;
       push(landKinds[i % landKinds.length], x, z);
     }
 
     // Outer meadow herds
-    for (let i = 0; i < 36; i++) {
+    for (let i = 0; i < 12; i++) {
       const ang = Math.random() * Math.PI * 2;
       const r = 90 + Math.random() * 110;
       push(landKinds[i % landKinds.length], camp.x + Math.cos(ang) * r, camp.z + Math.sin(ang) * r);
     }
 
-    // Bird flocks — low altitude so they read against the sky in third-person
+    // Bird flocks — fewer birds, still readable against the sky
     const flockCenters = [
-      { x: camp.x + Math.sin(faceLake) * 22, z: camp.z + Math.cos(faceLake) * 22, n: 22 },
-      { x: camp.x + Math.sin(faceLake + 0.8) * 30, z: camp.z + Math.cos(faceLake + 0.8) * 30, n: 18 },
-      { x: camp.x + Math.sin(faceLake - 0.7) * 26, z: camp.z + Math.cos(faceLake - 0.7) * 26, n: 18 },
-      { x: lake.x - 50, z: lake.z + 15, n: 20 },
+      { x: camp.x + Math.sin(faceLake) * 22, z: camp.z + Math.cos(faceLake) * 22, n: 7 },
+      { x: camp.x + Math.sin(faceLake + 0.8) * 30, z: camp.z + Math.cos(faceLake + 0.8) * 30, n: 6 },
+      { x: camp.x + Math.sin(faceLake - 0.7) * 26, z: camp.z + Math.cos(faceLake - 0.7) * 26, n: 6 },
+      { x: lake.x - 50, z: lake.z + 15, n: 7 },
     ];
     for (const flock of flockCenters) {
       for (let i = 0; i < flock.n; i++) {
         const ang = (i / flock.n) * Math.PI * 2;
-        const r = 3 + (i % 6) * 1.8;
+        const r = 4 + (i % 5) * 2.2;
         const kind = birdKinds.length ? birdKinds[i % birdKinds.length] : mid === 'florida' ? 'ibis' : 'bird';
         push(kind, flock.x + Math.cos(ang) * r, flock.z + Math.sin(ang) * r, 2.2 + (i % 4) * 0.7, 'fly');
       }
     }
 
     // Lake fish / manatee school
-    for (let i = 0; i < 22; i++) {
-      const ang = (i / 22) * Math.PI * 2;
-      const r = 22 + (i % 7) * 8;
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI * 2;
+      const r = 22 + (i % 5) * 10;
       const lx = lake.x + Math.cos(ang) * r;
       const lz = lake.z + Math.sin(ang) * r;
       const kind = mid === 'florida' && i % 5 === 0 ? 'manatee' : 'fish';
@@ -377,10 +377,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
     // Crocodiles lounging in a few reed-side shore pockets
     const crocBeds = [
-      { ang: 0.35, n: 4 },
-      { ang: 1.9, n: 3 },
-      { ang: 3.4, n: 5 },
-      { ang: 4.85, n: 3 },
+      { ang: 0.35, n: 1 },
+      { ang: 1.9, n: 1 },
+      { ang: 3.4, n: 2 },
+      { ang: 4.85, n: 1 },
     ];
     for (const bed of crocBeds) {
       for (let i = 0; i < bed.n; i++) {
@@ -481,16 +481,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
     const face = Math.atan2(lake.x - camp.x, lake.z - camp.z);
 
-    // Trees stay near camp for early axe loop (spawn pad ok for wood)
-    for (let i = 0; i < 14; i++) {
-      const ang = (i / 14) * Math.PI * 2;
+    // Trees near camp for early axe loop — half the old density
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI * 2;
       const x = camp.x + Math.sin(ang) * 6.2;
       const z = camp.z + Math.cos(ang) * 6.2;
       if (okGround(x, z, true)) add('tree', x, z, 3);
     }
     for (let ring = 0; ring < 5; ring++) {
       const r = 12 + ring * 8;
-      const n = 9 + ring * 3;
+      const n = Math.max(4, Math.floor((9 + ring * 3) / 2));
       for (let i = 0; i < n; i++) {
         const ang = (i / n) * Math.PI * 2 + ring * 0.17;
         const jitter = ((i * 13) % 5) - 2;
@@ -499,7 +499,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (okGround(x, z, true)) add('tree', x, z, 3);
       }
     }
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 12; i++) {
       const ang = face + (Math.random() - 0.5) * 1.5;
       const r = 16 + Math.random() * 42;
       const x = camp.x + Math.sin(ang) * r;
@@ -597,7 +597,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const cz = camp.z + Math.sin(ang) * r;
       const kinds: ResourceKind[] = ['stone', 'fiber', 'scrap', 'tree'];
       const kind = kinds[i % kinds.length];
-      patch(kind, cx, cz, kind === 'tree' ? 5 : 4, kind === 'stone' ? 2.6 : 3.0, kind === 'stone' ? 4 : 3, true);
+      patch(kind, cx, cz, kind === 'tree' ? 3 : 4, kind === 'stone' ? 2.6 : 3.0, kind === 'stone' ? 4 : 3, true);
     }
 
     return out;

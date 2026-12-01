@@ -170,11 +170,11 @@ export function createTrees(game: Game, count: number): THREE.Group {
   // Guaranteed grove rings + view-cone thicket toward the lake
   const face = Math.atan2(lake.x - camp.x, lake.z - camp.z);
   const rings = [
-    { r: 14, n: Math.min(32, count) },
-    { r: 24, n: Math.min(40, Math.max(0, count - 32)) },
-    { r: 38, n: Math.min(44, Math.max(0, count - 72)) },
-    { r: 56, n: Math.min(48, Math.max(0, count - 116)) },
-    { r: 78, n: Math.min(52, Math.max(0, count - 164)) },
+    { r: 14, n: Math.min(16, count) },
+    { r: 24, n: Math.min(20, Math.max(0, count - 16)) },
+    { r: 38, n: Math.min(22, Math.max(0, count - 36)) },
+    { r: 56, n: Math.min(24, Math.max(0, count - 58)) },
+    { r: 78, n: Math.min(26, Math.max(0, count - 82)) },
   ];
   for (const ring of rings) {
     for (let i = 0; i < ring.n && n < count; i++) {
@@ -188,7 +188,7 @@ export function createTrees(game: Game, count: number): THREE.Group {
     }
   }
   // Extra thicket in the camera-forward cone
-  for (let i = 0; i < 40 && n < count; i++) {
+  for (let i = 0; i < 20 && n < count; i++) {
     const ang = face + (Math.random() - 0.5) * 1.4;
     const r = 18 + Math.random() * 55;
     tryPlace(camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r, 1.15 + Math.random() * 0.4);

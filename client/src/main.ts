@@ -57,7 +57,7 @@ scene.add(weather.rain);
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game);
 let grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
-let trees = createTrees(game, isSoftware ? 260 : game.state.quality === 'high' ? 620 : 420);
+let trees = createTrees(game, isSoftware ? 130 : game.state.quality === 'high' ? 310 : 210);
 let reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, camp);
@@ -179,7 +179,7 @@ function rebuildWorld() {
   terrain = createTerrain(game, game.state.quality);
   water = createWater(game);
   grass = createGrass(game, isSoftware ? 8000 : game.state.quality === 'high' ? 55000 : 24000);
-  trees = createTrees(game, isSoftware ? 260 : game.state.quality === 'high' ? 620 : 420);
+  trees = createTrees(game, isSoftware ? 130 : game.state.quality === 'high' ? 310 : 210);
   reeds = createReeds(game, isSoftware ? 420 : game.state.quality === 'high' ? 1400 : 900);
   camp = createCampProps(game);
   scene.add(terrain, water, grass, trees, reeds, camp);
