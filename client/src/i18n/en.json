@@ -1,0 +1,20 @@
+{
+  "app.title": "Trail Frontier",
+  "app.subtitle": "G1 sandbox — scene & movement",
+  "hud.fps": "FPS",
+  "hud.pos": "Pos",
+  "hud.mode.third": "3rd person",
+  "hud.mode.first": "1st person",
+  "hud.character": "Hero",
+  "char.jacqueline": "Jacqueline",
+  "char.adam": "Adam",
+  "btn.jump": "Jump",
+  "btn.crouch": "Crouch",
+  "btn.action": "Action",
+  "btn.view": "View",
+  "btn.sprint": "Sprint",
+  "btn.swap": "Swap",
+  "menu.legacy": "Capture tower",
+  "hint.move": "Stick to run · right thumb looks",
+  "hint.desktop": "WASD · mouse · Shift sprint · C crouch · V view · Space jump"
+}

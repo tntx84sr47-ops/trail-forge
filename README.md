@@ -1,4 +1,18 @@
-# Wild Trail
+# Wild Trail / Trail Frontier
+
+## New client (Trail Frontier)
+
+Free-world third-person client under **`client/`** (Vite + three.js r187). Stage **G1** sandbox: terrain, Jacqueline/Adam, touch controls. Does **not** replace the legacy tower game.
+
+```bash
+cd client && npm install && npm run dev   # :4851
+```
+
+Legacy capture-tower build stays at the repo root (`npm run dev` → :3847). Claude owns `shared/`, `data/`, `tests/`, `.github/`, and `legacy/` migration.
+
+---
+
+# Wild Trail (legacy)
 
 A 90-second live-capture duel: climb the tower, track animals through the scope, and outscore your rival. Wind, dart drop, breath control, and licensed catch targets all matter.
 

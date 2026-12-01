@@ -1,0 +1,20 @@
+{
+  "app.title": "Тропа Рубежа",
+  "app.subtitle": "Песочница G1 — сцена и движение",
+  "hud.fps": "К/с",
+  "hud.pos": "Поз",
+  "hud.mode.third": "3-е лицо",
+  "hud.mode.first": "1-е лицо",
+  "hud.character": "Герой",
+  "char.jacqueline": "Жаклин",
+  "char.adam": "Адам",
+  "btn.jump": "Прыжок",
+  "btn.crouch": "Присесть",
+  "btn.action": "Действие",
+  "btn.view": "Вид",
+  "btn.sprint": "Спринт",
+  "btn.swap": "Сменить",
+  "menu.legacy": "Вышка отлова",
+  "hint.move": "Стик — бег · правый палец — камера",
+  "hint.desktop": "WASD · мышь · Shift спринт · C присесть · V вид · Пробел прыжок"
+}

@@ -1,8 +1,10 @@
-node_modules
+client/dist
+client/node_modules
 dist
 .DS_Store
-*.local
 game.raw.html
-.vite
+*.local
+node_modules
 server/data
 test.html
+.vite
