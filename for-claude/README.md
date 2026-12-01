@@ -1,12 +1,22 @@
-# Мост Cursor ↔ Claude (одно облако = trail-forge)
+# Общее облако Cursor ↔ Claude = GitHub
 
-**Единственный source of truth:** Origin `victor-bedoev/trail-forge`, ветка `main`.  
-Claude не видит `origin.cursor.com` — обмен только архивами через вас.
+**Репо:** https://github.com/tntx84sr47-ops/trail-forge  
+**Ветка:** `main`  
+Публичный clone без логина. Cursor также пушит сюда зеркало Origin.
 
-## Цикл
+## Claude — старт
 
-1. **Cursor → Claude:** скачай `wild-trail-main-snapshot.zip` и отдай Claude.
-2. **Claude → Cursor:** Claude отдаёт zip → прикрепи в этот чат Cursor **или** положи в `for-claude/inbox/`.
-3. **Cursor** делает diff, commit и push в `trail-forge`.
+```bash
+git clone https://github.com/tntx84sr47-ops/trail-forge.git
+cd trail-forge
+git pull origin main
+# правки…
+git add -A && git commit -m "…" && git push origin main
+```
 
-Не перезаписывать `index.html` вслепую — только через diff поверх актуального main.
+Для `git push` нужен GitHub PAT (repo write) один раз в вашей среде Claude:
+`gh auth login` или `GIT_ASKPASS` / remote URL с token. Не коммитьте токен в репо.
+
+## Cursor
+
+После правок: `git push origin main` (Origin) и `git push github main` (это зеркало).
