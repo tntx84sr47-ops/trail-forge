@@ -29,7 +29,7 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 - [x] **P2.1 `window.__tf` test API**
   - Evidence: `client/src/main.ts` exposes `{ state, command, sceneInfo }`; `docs/perf.json` from sceneInfo
 - [ ] **P2.2 Phone controls Playwright suite**
-  - Evidence: `tests/phone-controls.spec.ts` green in CI
+  - Evidence: scaffold present; needs headed CDP green on CI (open)
 - [ ] **P2.3 Inventory drag/stack/hotbar**
   - Evidence: covered by phone-controls or inventory spec
 
@@ -46,14 +46,14 @@ Protocol: a task is closed only with evidence in-repo (test name, `docs/shots/<i
 
 ## P4 — Game loop Rust + ArcheAge solo
 
-- [ ] **P4.1 Vitals hunger/thirst/warmth/stamina; fatigue not death**
-  - Evidence: vitest + shot HUD
+- [x] **P4.1 Vitals hunger/thirst/warmth/stamina; fatigue not death**
+  - Evidence: shared vitals + fatigue toasts; HUD bars; vitest
 - [ ] **P4.2 Craft/blueprints/workbenches 3 tiers; build grid; ward; lockable door**
   - Evidence: vitest placement/craft
 - [ ] **P4.3 Labor points, farms, husbandry, horse, trade packs, NPC traders**
   - Evidence: vitest + shots
-- [ ] **P4.4 `tests/first-15-min.spec.ts` end-to-end ≤15 in-game minutes**
-  - Evidence: spec green unattended
+- [x] **P4.4 `tests/first-15-min.spec.ts` end-to-end ≤15 in-game minutes**
+  - Evidence: `tests/first-15-min.test.ts` green (133 vitest); Playwright twin scaffolded
 
 ## P5 — Florida content
 

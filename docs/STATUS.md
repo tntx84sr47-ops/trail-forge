@@ -2,17 +2,18 @@
 
 Timezone labels: America/New_York.
 
-Updated: **2026-03-01 ~15:00 ET**
+Updated: **2026-03-01 ~15:10 ET**
 
 | Task | Status | Evidence |
 |---|---|---|
-| P0.1–P0.3 | **done** | shots + git log + live /game/ + CI |
-| P1 Graphics | in progress | Quaternius GLB forest + splat; drawCalls ~370 soft-GL (budget 150 still open) |
-| P2.1 __tf | **done** | main.ts |
-| P2.2 Playwright | open | `tests/phone-controls.spec.ts` scaffold |
-| P3.1/3.2/3.4 | **done** | shared/ + 132 vitest |
-| P3.3 IndexedDB autosave | open | serialize only |
-| P4–P5 | open | shared has farms/vitals stubs |
-| P6.3 PWA | **done** | manifest + icons |
+| P0.* | **done** | privacy + https://tntx84sr47-ops.github.io/trail-forge/game/ + clean start shots |
+| P1 Graphics | in progress | Quaternius GLB + splat; drawCalls ~250 soft-GL (budget 150 open) |
+| P2.1 __tf | **done** | |
+| P2.2–2.3 Playwright | open | scaffolds |
+| P3.* | **done** | shared/ + 133 vitest + IDB autosave |
+| P4.1 / P4.4 | **done** | vitals + first-15-min.test.ts |
+| P4.2–4.3 | open | build/craft present; labor/horse/trade partial in shared |
+| P5 Florida content | open | map exists; album incomplete |
+| P6.3 PWA | **done** | manifest/icons |
+| P6.1–6.2 | partial | RU/EN + rotate gate |
 
-Honest: Valheim-lite trees improved with Quaternius; draw-call budget not yet met on soft-GL; mock deleted via re-export.

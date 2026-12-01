@@ -24,7 +24,7 @@
     "build:client": "npm --prefix client run build"
   },
   "devDependencies": {
-    "@playwright/test": "^1.52.0",
+    "@playwright/test": "^1.65.1",
     "puppeteer-core": "^24.43.1",
     "typescript": "5.8",
     "vite": "^8.4.0",
