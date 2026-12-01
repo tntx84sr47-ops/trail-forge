@@ -4,3 +4,5 @@ dist
 *.local
 game.raw.html
 .vite
+server/data
+test.html

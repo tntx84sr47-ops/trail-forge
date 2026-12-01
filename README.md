@@ -43,6 +43,26 @@ On Moontrail homestead tabs:
 
 See `maps/moontrail/GEAR_COMBAT.md`, `HORSES.md`, `FRONTIER.md`.
 
+## Map picker + Shared World (multiplayer)
+
+The home menu has a **map picker** (Dania Beach / Moontrail) and a **Game on this map** block: Catch, Homestead, Pets, Adam and **Shared World**.
+
+**Shared World** is an online build-from-zero mode (no weapons, no damage), separate from the single-player Homestead tabs (Рубеж/Frontier):
+gather wood/stone/fiber → 🧭 Survey picks the best spots → plant a Camp banner (claims territory) → build foundation/walls/door/roof/chest/workbench/campfire → upgrade the banner → clans (5-letter code), gifts, quick chat → banners can be captured while their owners are online.
+Each map has its own persistent world (`/coop-ws?map=dania|moontrail`). `npm run dev` starts the game and the world together; for phones on the same Wi-Fi open `http://<computer IP>:3847`. Production: `npm run build && npm run host`.
+
+Server env: `COOP_PVP=0` (peaceful), `COOP_CONTEST_SECONDS` (90), `COOP_SHIELD_SECONDS` (600), `COOP_RESPAWN` (90), `COOP_START_RES` (0), `COOP_SAVE` (world file, default `server/data/coop.json`; other maps get `-<map>` suffix).
+Files: `public/coop/shared.js` (rules; `COOPSHARED.EXCL` lists water/no-build zones per map — keep in sync with `maps/moontrail/living-world.js`), `public/coop/coop.js|css` (client), `server/coop.js`, `server/standalone.js`.
+
+## Languages
+Only **Russian and English**. Leftover Russian UI text outside the I18N tables is translated by a small RU→EN layer at the end of `index.html` (`window.__xlTranslate`).
+
+## Also in this build
+Jacqueline NPC/portrait (cast on the left leg), NPC faces now point where they walk, narrow-phone HUD layout, local three.js in `public/vendor/` (no CDN), friendly message when WebGL is missing.
+
+## Testing note
+`scripts/test-*.mjs` expect Chrome at `/usr/bin/google-chrome-stable` with `--disable-gpu`; on machines without a GPU use a wrapper that enables software WebGL.
+
 ## Handoff for another AI
 
 Self-contained pack: folder **`handoff/`** (start with `handoff/00-START-HERE.md`).
