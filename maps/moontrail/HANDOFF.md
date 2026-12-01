@@ -156,3 +156,8 @@ npm test
 ## TrailHorses
 
 `horses.js` + `HORSES.md` — дикие лошади, лассо (ArcheAge), навыки животноводство/катание, езда WASD, труд усадьбы, мясо.
+
+
+## TrailFrontier (ArcheAge × Rust)
+
+`frontier.js` + `FRONTIER.md` — LT / грядки / тюки / оберег. Вкладка **Рубеж**. Клавиша `T` — доставка.

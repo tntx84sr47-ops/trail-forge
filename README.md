@@ -33,6 +33,16 @@ Wipe resets the homestead and science season.
 
 Animated water, aquatic gather, timed **Keeper**-configurable events, and natives (trade / raid / hire). See `maps/moontrail/LIVING_WORLD.md`.
 
+## Gear · Horses · Frontier (ArcheAge × Rust)
+
+On Moontrail homestead tabs:
+
+1. **Снаряжение / Gear** — Rust-like armor slots, vitals, hotbar crafts, combat mitigation.
+2. **Лошади / Horses** — wild herds, lasso capture, husbandry / riding, mount WASD, homestead labor, meat.
+3. **Рубеж / Frontier** — labor points (LT), farm beds, trade packs to POIs (`T` to deliver), plot ward with upkeep.
+
+See `maps/moontrail/GEAR_COMBAT.md`, `HORSES.md`, `FRONTIER.md`.
+
 ## Handoff for another AI
 
 See `maps/moontrail/HANDOFF.md` + `SCIENCE_CRAFT.md` + `science.js`.
@@ -53,6 +63,9 @@ npm test
 - `Shift` — hold breath
 - `R` — reload
 - `P` — pause
+- `Tab` — inventory / gear
+- `T` — deliver trade pack (near POI, when carrying)
+- `WASD` — move / ride mounted horse
 
 **Mobile**
 - Swipe — look

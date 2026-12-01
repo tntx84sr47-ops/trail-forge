@@ -9,11 +9,12 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3847",
     "enhance": "python3 scripts/enhance-wild-trail.py",
-    "test": "node scripts/test-moontrail.mjs && node scripts/test-homestead.mjs && node scripts/test-science.mjs && node scripts/test-living.mjs && node scripts/test-gear.mjs && node scripts/test-horses.mjs",
+    "test": "node scripts/test-moontrail.mjs && node scripts/test-homestead.mjs && node scripts/test-science.mjs && node scripts/test-living.mjs && node scripts/test-gear.mjs && node scripts/test-horses.mjs && node scripts/test-frontier.mjs",
     "test:science": "node scripts/test-science.mjs",
     "test:living": "node scripts/test-living.mjs",
     "test:gear": "node scripts/test-gear.mjs",
     "test:horses": "node scripts/test-horses.mjs",
+    "test:frontier": "node scripts/test-frontier.mjs",
     "test:moontrail": "node scripts/test-moontrail.mjs",
     "test:homestead": "node scripts/test-homestead.mjs"
   },

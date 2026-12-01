@@ -621,6 +621,7 @@
     horse.bond = Math.min(100, (horse.bond || 0) + 1);
     h.stats.laborLoads = (h.stats.laborLoads || 0) + 1;
     addSkill('husbandry', 5);
+    try { if (root.TrailFrontier && TrailFrontier.spendLabor) TrailFrontier.spendLabor(3, 'horse_haul'); } catch (e) {}
     toast(L('Лошадь привезла ', 'Horse hauled ') + pickR.n + ' ' + pickR.k, 'good');
     persistSafe();
   }
