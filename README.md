@@ -70,6 +70,10 @@ For Adam (~20 months): big-touch mini-games — tap animals, pop bubbles, finger
 
 Dania Beach yard gets palms, fence, mailbox, street lamps, picnic table, lawn and flowers. Walking family/neighbor NPCs and birds animate around the tower; the satellite ground gets a warmer Florida grade.
 
+## UX notes
+
+The home menu groups Hunt, family shortcuts (Adam / Pets), and a compact nav grid. HUD mission text wraps on small screens; touch targets stay large. Language strings cover the new family buttons.
+
 ## Pets training
 
 Family pet-training mini-games with separate lanes:

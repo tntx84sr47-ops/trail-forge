@@ -72,6 +72,64 @@ h1,h2{overflow-wrap:anywhere}
 @keyframes wp{from{opacity:.75}to{opacity:1}}
 
 
+
+/* === UX polish: menu, HUD, touch === */
+.screen{overflow-x:hidden;overscroll-behavior:contain;width:100%;max-width:100vw}
+.panel{max-width:min(520px,100%);padding-right:2px;min-width:0}
+.topo{max-width:100%;overflow:hidden}
+#menu,#maps,#arsenal,#quests,#album,#pets,#settings,#hall,#league,#help,#pause,#results{overflow-x:hidden}
+body{max-width:100vw}
+#menu .panel{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+#menu h1{font-size:clamp(48px,12vw,108px);margin:0 0 12px}
+#menu .lede{font-size:clamp(15px,3.6vw,18px);margin:0 0 18px}
+.family-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:340px;margin:12px 0 14px}
+@media(max-width:420px){.family-actions{grid-template-columns:1fr}}
+.fam-btn{width:100%;max-width:none;min-height:56px;border-radius:14px;font:700 15px/1.15 Fredoka,Oswald,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:12px 14px;text-align:left}
+.fam-btn small{font:500 12px Rubik,system-ui,sans-serif;opacity:.9}
+.fam-btn.adam{background:linear-gradient(145deg,#ff8a4c,#ff5a7a);border-color:transparent}
+.fam-btn.pets{background:linear-gradient(145deg,#3d6b5a,#2a5a6a);border-color:transparent}
+.menu-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:420px;margin:0 0 18px}
+.menu-nav .btn{width:100%;margin:0;padding:13px 8px;font-size:14px;min-height:48px;border-radius:12px}
+@media(max-width:480px){.menu-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#menu .row{display:none} /* replaced by .menu-nav */
+#menu .stats{gap:clamp(16px,5vw,34px);flex-wrap:wrap;max-width:420px}
+.moderow,.famrow,.questchip,.diffrow,.loc,.famscore,.menu-nav,.family-actions{max-width:min(420px,100%);box-sizing:border-box}
+.mseg,.dseg{max-width:100%;min-width:0}
+.mseg button,.dseg button{min-width:0}
+.mseg button{min-height:46px}
+.famrow select,.famrow input{min-height:46px}
+.questchip{backdrop-filter:blur(6px)}
+.seasonbadge{letter-spacing:.04em}
+.mission{max-width:min(92vw,420px);white-space:normal;text-align:center;line-height:1.3;padding:6px 14px}
+.cond{max-width:min(92vw,360px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}
+#hud .sc{backdrop-filter:blur(8px)}
+#hud .clock,#hud .pbtn,#hud .compass{backdrop-filter:blur(8px)}
+.round{min-width:48px;min-height:48px}
+.round.lg{min-width:72px;min-height:72px}
+.lockhint{max-width:min(90vw,360px);text-align:center}
+.pets-btn:focus-visible,.fam-btn:focus-visible,.adam-card:focus-visible,.pets-lane:focus-visible,.pets-game:focus-visible{
+  outline:3px solid #f0d78c;outline-offset:3px}
+.pets-lane,.pets-game,.adam-card{min-height:52px}
+#petStage{min-height:min(52vh,420px)}
+@media(max-width:720px){
+  .screen{padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+  .panel{margin-left:0;margin-right:0}
+}
+@media(max-height:780px){
+  #menu h1{font-size:clamp(40px,11vw,72px);margin:0 0 8px}
+  #menu .lede{margin:0 0 10px;font-size:15px}
+  .moderow,.famrow,.questchip,.diffrow{margin-bottom:8px}
+  .questchip{padding:8px 10px}
+  .family-actions{margin:8px 0 10px}
+  .fam-btn{min-height:50px;padding:10px 12px}
+  .menu-nav{margin-bottom:12px;gap:6px}
+  .menu-nav .btn{min-height:44px;padding:10px 6px;font-size:13px}
+  .loc{margin:0 0 10px}
+  .seasonbadge{margin:0 0 6px}
+}
+/* hide horizontal scrollbar artifacts from wide rows */
+#menu,#maps,#arsenal,#quests,#album,#pets,#settings,#hall,#league{scrollbar-gutter:stable}
+
 /* === Pets training (age lanes) === */
 #pets.screen,#petsCouple.screen,#petsJackie.screen,#petsTeens.screen,#petsTots.screen,
 #petGame.screen{
@@ -601,17 +659,26 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
     <p class="lede" data-i18n="lede"></p>
     <div class="loc"><span class="locname" id="mMap">Dania Beach</span><span class="locaddr" id="mAddr">1464 W Dixie Highway, Dania Beach, FL 33004</span><div class="bar"><i id="mBar"></i></div><span class="locnext" id="mNext"></span></div>
     <div class="moderow"><span class="dlbl" data-i18n="mode.lbl">Режим</span><div class="mseg" id="modeSeg"></div><span class="mhint" id="modeHint"></span></div>
-<div class="famrow"><select id="famSel" aria-label="Family profile"></select><input id="famName" maxlength="16" placeholder="Name"/><button class="btn" id="bFamSave" type="button">OK</button></div>
+<div class="famrow"><select id="famSel" data-i18n-aria="fam.sel" aria-label="Семейный профиль"></select><input id="famName" maxlength="16" data-i18n-ph="fam.name" placeholder="Имя"/><button class="btn" id="bFamSave" type="button" data-i18n="fam.ok">OK</button></div>
 <p class="famscore" id="famScore"></p>
 <span class="seasonbadge" id="seasonBadge"></span>
 <div class="questchip" id="questChip"></div>
 <div class="diffrow"><span class="dlbl" data-i18n="diff.lbl"></span><div class="dseg" id="diffSeg"></div><span class="dhint" id="diffHint"></span></div>
     <button class="btn primary" id="bPlay" data-i18n="menu.play"></button>
-    <button class="btn" id="bAdam" style="width:100%;max-width:340px;margin:10px 0 6px;background:#ff8a4c;border-color:#ff8a4c;color:#fff;font:700 20px Fredoka,Oswald,sans-serif">Адам · 1 годик</button>
-    <button class="btn" id="bPets" style="width:100%;max-width:340px;margin:0 0 8px;background:#3d6b5a;border-color:#3d6b5a;color:#fff;font:700 18px Fredoka,Oswald,sans-serif">🐕 Питомцы · тренировки</button>
-    <div class="row r1"><button class="btn" id="bMaps" data-i18n="menu.maps"></button><button class="btn" id="bArs" data-i18n="menu.ars"></button><button class="btn" id="bHall" data-i18n="menu.hall"></button></div>
-    <div class="row"><button class="btn" id="bQuests" data-i18n="menu.quests">Квесты</button><button class="btn" id="bAlbum" data-i18n="menu.album">Альбом</button></div>
-<div class="row"><button class="btn" id="bLeague" data-i18n="menu.league"></button><button class="btn" id="bSet" data-i18n="menu.settings"></button><button class="btn" id="bHelp" data-i18n="menu.help"></button></div>
+    <div class="family-actions" role="group" aria-label="Family">
+      <button class="btn fam-btn adam" id="bAdam" type="button"><span data-i18n="menu.adam.full">Адам · 1 годик</span><small data-i18n="menu.adam.hint">Тапы и пузыри</small></button>
+      <button class="btn fam-btn pets" id="bPets" type="button"><span data-i18n="menu.pets">Питомцы</span><small data-i18n="menu.pets.hint">Тренировки по возрастам</small></button>
+    </div>
+    <nav class="menu-nav" aria-label="Menu">
+      <button class="btn" id="bMaps" data-i18n="menu.maps"></button>
+      <button class="btn" id="bArs" data-i18n="menu.ars"></button>
+      <button class="btn" id="bHall" data-i18n="menu.hall"></button>
+      <button class="btn" id="bQuests" data-i18n="menu.quests">Квесты</button>
+      <button class="btn" id="bAlbum" data-i18n="menu.album">Альбом</button>
+      <button class="btn" id="bLeague" data-i18n="menu.league"></button>
+      <button class="btn" id="bSet" data-i18n="menu.settings"></button>
+      <button class="btn" id="bHelp" data-i18n="menu.help"></button>
+    </nav>
     <dl class="stats">
       <div><dt data-i18n="st.cups"></dt><dd id="mTr">0</dd></div>
       <div><dt data-i18n="st.coins"></dt><dd id="mCoins">0</dd></div>
@@ -769,7 +836,7 @@ body.scoped #hud .mission,body.scoped #hud .cond{opacity:0;transition:opacity .2
       </button>
     </div>
     <div class="pets-backrow">
-      <button class="pets-btn" type="button" data-go="menu">← Меню</button>
+      <button class="pets-btn" type="button" data-go="menu" data-i18n="back">← Назад</button>
     </div>
   </div>
 </section>
@@ -958,7 +1025,7 @@ const I18N={
 ru:{
  'u.m':'м','u.ms':'м/с','u.kg':'кг','back':'Назад','title':'Дикий след',
  'lede':'Охотничья дуэль на 90 секунд. Выследите зверя, поймайте его в прицел и наберите больше очков, чем соперник.',
- 'mode.lbl':'Режим','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'Без крови: фотоохота, мягкий соперник, семейный счёт.','mode.classic.h':'Обычная охотничья дуэль, как задумано.','mode.hardcore.h':'Смешной хардкор для двоих: ветер злится, прицел шалит, соперник язвит.','menu.adam':'Адам','menu.quests':'Квесты','menu.album':'Альбом','quests.title':'Квесты','quests.lede':'Миссии для семьи у дома и на охоте.','album.title':'Альбом','album.lede':'Открытки двора, животные и сезоны.','hud.mission.photo':'Семейный кадр: сфотографируйте <b>{a}</b> (×2)','back':'Назад','menu.play':'Охотиться','menu.maps':'Локации','menu.ars':'Арсенал','menu.help':'Как играть','menu.hall':'Зал славы','menu.league':'Рейтинг','menu.settings':'Настройки',
+ 'mode.lbl':'Режим','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'Без крови: фотоохота, мягкий соперник, семейный счёт.','mode.classic.h':'Обычная охотничья дуэль, как задумано.','mode.hardcore.h':'Смешной хардкор для двоих: ветер злится, прицел шалит, соперник язвит.','menu.adam':'Адам','menu.adam.full':'Адам · 1 годик','menu.adam.hint':'Тапы и пузыри','menu.pets':'Питомцы','menu.pets.hint':'Тренировки по возрастам','fam.sel':'Семейный профиль','fam.name':'Имя','fam.ok':'OK','menu.quests':'Квесты','menu.album':'Альбом','quests.title':'Квесты','quests.lede':'Миссии для семьи у дома и на охоте.','album.title':'Альбом','album.lede':'Открытки двора, животные и сезоны.','hud.mission.photo':'Семейный кадр: сфотографируйте <b>{a}</b> (×2)','back':'Назад','menu.play':'Охотиться','menu.maps':'Локации','menu.ars':'Арсенал','menu.help':'Как играть','menu.hall':'Зал славы','menu.league':'Рейтинг','menu.settings':'Настройки',
  'st.cups':'Кубки','st.coins':'Монеты','st.best':'Рекорд','menu.loc':'Локация: {n}','menu.next':'До «{n}»: {a} из {b} кубков','menu.allopen':'Все локации открыты',
  'hud.you':'Вы','hud.rival':'Соперник','hud.mission':'Цель по лицензии: <b>{a}</b>, очки ×2','hud.breath':'Дыхание','hud.reload':'Зарядить','hud.scope':'Прицел','hud.unscope':'Убрать','hud.fire':'Огонь','hud.reloading':'Перезарядка…',
  'hud.lock':'Кликните по экрану, чтобы целиться мышью. Левая кнопка — прицел и выстрел, правая — убрать прицел, Esc — пауза',
@@ -1040,7 +1107,7 @@ ru:{
 en:{
  'u.m':'m','u.ms':'m/s','u.kg':'kg','back':'Back','title':'Wild Trail',
  'lede':'A 90-second hunting duel. Track the animal, catch it in your scope and score more than your rival.',
- 'mode.lbl':'Mode','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'No blood: photo hunt, gentler rival, family score.','mode.classic.h':'The classic hunting duel.','mode.hardcore.h':'Funny hardcore for two: angry wind, sneaky scope, cheeky rival.','menu.adam':'Adam','menu.quests':'Quests','menu.album':'Album','quests.title':'Quests','quests.lede':'Family missions at home and in the field.','album.title':'Album','album.lede':'Yard postcards, animals and seasons.','hud.mission.photo':'Family snap: photograph <b>{a}</b> (×2)','back':'Back','menu.play':'Hunt','menu.maps':'Locations','menu.ars':'Arsenal','menu.help':'How to play','menu.hall':'Hall of Fame','menu.league':'Leaderboard','menu.settings':'Settings',
+ 'mode.lbl':'Mode','mode.family':'Family','mode.classic':'Classic','mode.hardcore':'Hardcore','mode.family.h':'No blood: photo hunt, gentler rival, family score.','mode.classic.h':'The classic hunting duel.','mode.hardcore.h':'Funny hardcore for two: angry wind, sneaky scope, cheeky rival.','menu.adam':'Adam','menu.adam.full':'Adam · toddler','menu.adam.hint':'Taps & bubbles','menu.pets':'Pets','menu.pets.hint':'Age-tier training','fam.sel':'Family profile','fam.name':'Name','fam.ok':'OK','menu.quests':'Quests','menu.album':'Album','quests.title':'Quests','quests.lede':'Family missions at home and in the field.','album.title':'Album','album.lede':'Yard postcards, animals and seasons.','hud.mission.photo':'Family snap: photograph <b>{a}</b> (×2)','back':'Back','menu.play':'Hunt','menu.maps':'Locations','menu.ars':'Arsenal','menu.help':'How to play','menu.hall':'Hall of Fame','menu.league':'Leaderboard','menu.settings':'Settings',
  'st.cups':'Cups','st.coins':'Coins','st.best':'Best','menu.loc':'Location: {n}','menu.next':'To “{n}”: {a} of {b} cups','menu.allopen':'All locations unlocked',
  'hud.you':'You','hud.rival':'Rival','hud.mission':'License target: <b>{a}</b>, points ×2','hud.breath':'Breath','hud.reload':'Reload','hud.scope':'Scope','hud.unscope':'Lower','hud.fire':'Fire','hud.reloading':'Reloading…',
  'hud.lock':'Click the screen to aim with the mouse. Left button raises the scope and fires, right button lowers it, Esc pauses',
@@ -1120,7 +1187,7 @@ en:{
 es:{
  'u.m':'m','u.ms':'m/s','u.kg':'kg','back':'Atrás','title':'Rastro Salvaje',
  'lede':'Un duelo de caza de 90 segundos. Rastrea al animal, atrápalo en la mira y consigue más puntos que tu rival.',
- 'menu.play':'Cazar','menu.maps':'Lugares','menu.ars':'Arsenal','menu.help':'Cómo jugar','menu.hall':'Salón de la fama','menu.league':'Clasificación','menu.settings':'Ajustes',
+ 'menu.play':'Cazar','menu.adam.full':'Adam · bebé','menu.adam.hint':'Toques y burbujas','menu.pets':'Mascotas','menu.pets.hint':'Entrenamiento por edades','fam.sel':'Perfil familiar','fam.name':'Nombre','fam.ok':'OK','menu.maps':'Lugares','menu.ars':'Arsenal','menu.help':'Cómo jugar','menu.hall':'Salón de la fama','menu.league':'Clasificación','menu.settings':'Ajustes',
  'st.cups':'Copas','st.coins':'Monedas','st.best':'Récord','menu.loc':'Lugar: {n}','menu.next':'Hasta «{n}»: {a} de {b} copas','menu.allopen':'Todos los lugares desbloqueados',
  'hud.you':'Tú','hud.rival':'Rival','hud.mission':'Objetivo de la licencia: <b>{a}</b>, puntos ×2','hud.breath':'Aliento','hud.reload':'Recargar','hud.scope':'Mira','hud.unscope':'Bajar','hud.fire':'Fuego','hud.reloading':'Recargando…',
  'hud.lock':'Haz clic en la pantalla para apuntar con el ratón. Botón izquierdo: mira y disparo; derecho: bajar la mira; Esc: pausa',
@@ -1200,7 +1267,7 @@ es:{
 tr:{
  'u.m':'m','u.ms':'m/sn','u.kg':'kg','back':'Geri','title':'Vahşi İz',
  'lede':'90 saniyelik bir av düellosu. Hayvanın izini sür, dürbüne al ve rakibinden fazla puan topla.',
- 'menu.play':'Avlan','menu.maps':'Bölgeler','menu.ars':'Cephanelik','menu.help':'Nasıl oynanır','menu.hall':'Şöhret Salonu','menu.league':'Sıralama','menu.settings':'Ayarlar',
+ 'menu.play':'Avlan','menu.adam.full':'Adam · bebek','menu.adam.hint':'Dokunuş ve baloncuk','menu.pets':'Evcil','menu.pets.hint':'Yaşa göre antrenman','fam.sel':'Aile profili','fam.name':'Ad','fam.ok':'Tamam','menu.maps':'Bölgeler','menu.ars':'Cephanelik','menu.help':'Nasıl oynanır','menu.hall':'Şöhret Salonu','menu.league':'Sıralama','menu.settings':'Ayarlar',
  'st.cups':'Kupa','st.coins':'Altın','st.best':'Rekor','menu.loc':'Bölge: {n}','menu.next':'“{n}” için: {a}/{b} kupa','menu.allopen':'Tüm bölgeler açık',
  'hud.you':'Sen','hud.rival':'Rakip','hud.mission':'Lisans hedefi: <b>{a}</b>, puan ×2','hud.breath':'Nefes','hud.reload':'Doldur','hud.scope':'Dürbün','hud.unscope':'İndir','hud.fire':'Ateş','hud.reloading':'Dolduruluyor…',
  'hud.lock':'Fareyle nişan almak için ekrana tıklayın. Sol tuş dürbün ve atış, sağ tuş dürbünü indirir, Esc duraklatır',
@@ -5057,6 +5124,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n);});
   document.querySelectorAll('[data-i18n-html]').forEach(e=>{e.innerHTML=t(e.dataset.i18nHtml);});
   document.querySelectorAll('[data-i18n-aria]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.i18nAria));});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.setAttribute('placeholder',t(e.dataset.i18nPh));});
   const cm=t('cmp');cards.forEach((c,i)=>{c.el.textContent=cm[i];});
 }
 
