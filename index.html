@@ -1474,6 +1474,7 @@ const WEATHER={
   blizzard:{name:'метель',fog:.58,wind:[5,8],dark:.16,fx:'snow',heavy:true,tint:0xe9edf1}
 };
 const POOLS={
+  dania:{clear:.45,fog:.15,rain:.25,storm:.15},
   forest:{clear:.35,fog:.25,rain:.25,storm:.15},
   taiga:{clear:.25,fog:.35,rain:.3,storm:.1},
   savanna:{clear:.45,dust:.35,storm:.2},
@@ -1482,7 +1483,7 @@ const POOLS={
 const TIME_POOL={dawn:.25,day:.4,sunset:.2,dusk:.15};
 function pickW(o){let t=0;for(const k in o)t+=o[k];let r=Math.random()*t;for(const k in o){r-=o[k];if(r<=0)return k;}return Object.keys(o)[0];}
 function rollConditions(){
-  const weather=pickW(POOLS[M.id]),time=pickW(TIME_POOL),w=WEATHER[weather];
+  const weather=pickW(POOLS[M.id]||POOLS.forest),time=pickW(TIME_POOL),w=WEATHER[weather];
   const wind=Math.round((w.wind[0]+Math.random()*(w.wind[1]-w.wind[0]))*10)/10,dir=Math.random()*Math.PI*2;
   return{weather,time,wind,dir};
 }
