@@ -4,6 +4,10 @@ A 90-second live-capture duel: climb the tower, track animals through the scope,
 
 This build keeps the original Three.js game and upgrades graphics, animation, and atmosphere.
 
+## Maps
+
+**Moontrail Preserve** is the featured fictional sanctuary (not Dania Beach): Mirror Lake, Mistpine Ridge, Amber Meadows, Wolfcut Gorge, Silverfen Marsh, Stag Crown Ruins. Pick it under **Locations**.
+
 ## Play
 
 ```bash
@@ -88,3 +92,11 @@ Pet training runs **in the Dania Beach yard from the capture tower**, not as men
 - **Little kids** — big Come / Pet buttons with the puppy in the yard
 
 XP per age lane stays in local save.
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs static checks + Puppeteer smoke (map picker, height zones, landmarks, capture HUD). Dev server must be on port **3847**.

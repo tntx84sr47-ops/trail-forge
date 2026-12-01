@@ -3,14 +3,17 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Wild Trail — a 90-second hunting duel with upgraded graphics and animation",
+  "description": "Wild Trail — live-capture duel with Moontrail Preserve sanctuary map",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3847",
-    "enhance": "python3 scripts/enhance-wild-trail.py"
+    "enhance": "python3 scripts/enhance-wild-trail.py",
+    "test": "node scripts/test-moontrail.mjs",
+    "test:moontrail": "node scripts/test-moontrail.mjs"
   },
   "devDependencies": {
+    "puppeteer-core": "^24.43.1",
     "vite": "^8.4.0"
   }
 }

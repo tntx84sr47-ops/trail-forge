@@ -95,6 +95,7 @@
 
   // Zone helper for spawns / fog tint
   function moontrailZone(x, z) {
+    if (length2(x, z) < 55) return "lodge";
     if (length2(x, z - 90) < 70) return "lake";
     if (length2(x, z - 90) < 110) return "shore";
     if (x < -220 && Math.abs(z + 40) < 140 + Math.abs(x + 220) * 0.15) return "gorge";
@@ -102,7 +103,6 @@
     if (x > 180 && z > -120 && z < 280) return "meadow";
     if (x > 80 && z > 220) return "marsh";
     if (length2(x - 280, z + 210) < 70) return "stagcrown";
-    if (length2(x, z) < 55) return "lodge";
     return "woodland";
   }
 
