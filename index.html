@@ -1342,8 +1342,8 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 /* ---------- locations ---------- */
 const MAPS=[
   {id:'dania',name:'Dania Beach',need:0,desc:'1464 W Dixie Highway — real streets and satellite ground around your home.',
-   sky:0xb9d6e8,fog:[120,620],hemi:[0xf2f7ff,0x4a5a48,.95],sun:[0xfff2d2,.85],ground:[0x6a8a4a,0x8a9a5a,0x4a6a3a],amp:.08,
-   trees:35,tree:'acacia',crown:[.28,.05,.32,.14,.22,.07],bush:[.22,.06,.35,.28],rock:0x8a8578,
+   sky:0xb8d4ea,fog:[130,650],hemi:[0xf4f0e4,0x4a5a48,.98],sun:[0xffe8c4,.78],ground:[0x6a8a4a,0x8a9a5a,0x4a6a3a],amp:.08,
+   trees:48,tree:'acacia',crown:[.28,.05,.35,.14,.24,.07],bush:[.26,.06,.38,.3],rock:0x8a8578,
    animals:{deer:.4,boar:.4,wolf:.2},spawn:[70,200],rival:0,coin:1,alert:50,grass:null,realMap:'/maps/dania-game.jpg',address:'1464 W Dixie Highway, Dania Beach, FL 33004',lat:26.035054,lon:-80.150167},
   {id:'forest',name:'Сосновый бор',need:80,desc:'Спокойный хвойный лес. Хорошее место, чтобы пристреляться.',
    sky:0xbfd4c4,fog:[90,540],hemi:[0xeef2dc,0x3b4a2b,.9],sun:[0xfff0d0,.7],ground:[0x63803c,0x96934f,0x48632f],amp:1,
@@ -1608,7 +1608,306 @@ function addObst(x,z,r){const c=OBST.cell,x0=Math.floor((x-r)/c),x1=Math.floor((
   for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const k=i+','+j;let l=OBST.grid.get(k);if(!l)OBST.grid.set(k,l=[]);l.push(o);}}
 function obstNear(x,z,R){const c=OBST.cell,out=new Set();for(let i=Math.floor((x-R)/c);i<=Math.floor((x+R)/c);i++)for(let j=Math.floor((z-R)/c);j<=Math.floor((z+R)/c);j++){const l=OBST.grid.get(i+','+j);if(l)l.forEach(o=>out.add(o));}return out;}
 function insideObst(x,z,pad){for(const o of obstNear(x,z,pad+3))if(Math.hypot(o.x-x,o.z-z)<o.r+pad)return true;return false;}
+
+/* ---------- map beauty: NPCs, birds, yard props ---------- */
+let mapNpcs=[],mapBirds=[],mapDecor=null;
+function clearMapLife(){
+  mapNpcs.forEach(n=>{if(n.g&&n.g.parent)n.g.parent.remove(n.g);});mapNpcs=[];
+  mapBirds.forEach(b=>{if(b.g&&b.g.parent)b.g.parent.remove(b.g);});mapBirds=[];
+  mapDecor=null;
+}
+function noRayMesh(m){m.raycast=function(){};m.traverse(o=>{o.raycast=function(){};});return m;}
+function makeNpcFigure(style){
+  const g=new THREE.Group();
+  const sc=style.scale||1;
+  const skinC=style.skin||0xe8c4a0, shirtC=style.shirt||0x3a6ea5, pantsC=style.pants||0x2c3540;
+  const skin=new THREE.MeshLambertMaterial({color:skinC});
+  const cloth=new THREE.MeshLambertMaterial({color:shirtC});
+  const pants=new THREE.MeshLambertMaterial({color:pantsC});
+  const hairM=new THREE.MeshLambertMaterial({color:style.hair==='none'?skinC:(style.hair||0x2a1c14)});
+  const shoeM=new THREE.MeshLambertMaterial({color:style.shoes||0x1a1512});
+  // torso with slight chest taper
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.16*sc,.18*sc,.5*sc,8),cloth);torso.position.y=1.08*sc;g.add(torso);
+  const hips=new THREE.Mesh(new THREE.CylinderGeometry(.17*sc,.15*sc,.26*sc,8),pants);hips.position.y=.72*sc;g.add(hips);
+  // neck + head
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.05*sc,.06*sc,.08*sc,6),skin);neck.position.y=1.36*sc;g.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.17*sc,12,10),skin);head.position.y=1.5*sc;g.add(head);
+  // face: eyes + smile
+  const eyeM=new THREE.MeshLambertMaterial({color:0x1a1512});
+  const whiteM=new THREE.MeshLambertMaterial({color:0xf5f5f5});
+  for(const s of[-1,1]){
+    const eyeW=new THREE.Mesh(new THREE.SphereGeometry(.035*sc,6,5),whiteM);eyeW.position.set(.12*sc,1.52*sc,s*.07*sc);g.add(eyeW);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018*sc,6,5),eyeM);pupil.position.set(.145*sc,1.52*sc,s*.07*sc);g.add(pupil);
+  }
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(.025*sc,6,5),new THREE.MeshLambertMaterial({color:new THREE.Color(skinC).multiplyScalar(.92)}));
+  nose.position.set(.16*sc,1.48*sc,0);g.add(nose);
+  const smile=new THREE.Mesh(new THREE.TorusGeometry(.05*sc,.008*sc,4,8,Math.PI),new THREE.MeshLambertMaterial({color:0xa05050}));
+  smile.position.set(.14*sc,1.42*sc,0);smile.rotation.y=Math.PI/2;smile.rotation.z=Math.PI;g.add(smile);
+  // hair styles
+  if(style.hair!=='none'){
+    if(style.longHair){
+      const hair=new THREE.Mesh(new THREE.SphereGeometry(.185*sc,10,8),hairM);hair.position.y=1.55*sc;hair.scale.set(1.05,.85,1.1);g.add(hair);
+      const bun=new THREE.Mesh(new THREE.SphereGeometry(.08*sc,8,6),hairM);bun.position.set(-.12*sc,1.58*sc,0);g.add(bun);
+    }else{
+      const hair=new THREE.Mesh(new THREE.SphereGeometry(.18*sc,10,8),hairM);hair.position.y=1.56*sc;hair.scale.set(1,.65,1.05);g.add(hair);
+    }
+  }
+  if(style.hat){
+    const hat=new THREE.Mesh(new THREE.CylinderGeometry(.14*sc,.17*sc,.12*sc,10),new THREE.MeshLambertMaterial({color:style.hat}));
+    hat.position.y=1.68*sc;g.add(hat);
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.26*sc,.26*sc,.02*sc,12),hat.material);brim.position.y=1.62*sc;g.add(brim);
+  }
+  const arms=[],legs=[];
+  for(const s of[-1,1]){
+    const arm=new THREE.Group();arm.position.set(s*.2*sc,1.28*sc,0);g.add(arm);
+    const upper=new THREE.Mesh(new THREE.CylinderGeometry(.045*sc,.05*sc,.34*sc,6),cloth);upper.position.y=-.15*sc;arm.add(upper);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.05*sc,6,6),skin);hand.position.y=-.34*sc;arm.add(hand);
+    arms.push(arm);
+    const leg=new THREE.Group();leg.position.set(s*.08*sc,.58*sc,0);g.add(leg);
+    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.055*sc,.05*sc,.32*sc,6),pants);thigh.position.y=-.14*sc;leg.add(thigh);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(.1*sc,.06*sc,.16*sc),shoeM);shoe.position.set(.02*sc,-.34*sc,.02*sc);leg.add(shoe);
+    legs.push(leg);
+  }
+  noRayMesh(g);g.userData.npc=true;g.userData.npcName=style.name||'';
+  return {g,arms,legs,sc};
+}
+function buildMapNpcs(world,rng,SH){
+  clearMapLife();
+  const styles=[
+    {name:'Папа',shirt:0x2f6b4f,pants:0x243040,hair:0x3b2a1c,hat:0x5a4634,skin:0xd4a574,scale:1.05},
+    {name:'Мама',shirt:0xc45d7a,pants:0x3a2f4a,hair:0x1a1210,longHair:true,skin:0xe0b892,scale:1},
+    {name:'Жаклин',shirt:0x7a5ccc,pants:0x5a4a8a,hair:0x5a3a20,longHair:true,skin:0xe8c4a0,scale:.82},
+    {name:'Подросток',shirt:0x2a6f9a,pants:0x1c2430,hair:0x1c1410,skin:0xd8b090,scale:1.02},
+    {name:'Сосед',shirt:0xc48a3a,pants:0x3a4538,hair:0x6a4a2a,hat:0xd8c8a0,skin:0xc99a6e,scale:1.05},
+    {name:'Почтальон',shirt:0x3a6ea5,pants:0x2c3540,hair:'none',hat:0x1e3a6e,skin:0xe0b080,scale:1,shoes:0x222},
+    {name:'Джоггер',shirt:0xe07040,pants:0x202830,hair:0x2a1c14,skin:0xd4a070,scale:1},
+    {name:'Соседка',shirt:0x5aaa8a,pants:0x3a2f4a,hair:0x5a3a22,longHair:true,skin:0xe8c8a8,scale:.96}
+  ];
+  const n=Math.min(styles.length, save.gfx==='low'?5:8);
+  for(let i=0;i<n;i++){
+    const st=Object.assign({},styles[i],{scale:(styles[i].scale||1)*1.15});
+    const parts=makeNpcFigure(st);
+    const rad=10+rng()*22+i*2.2,ang0=rng()*Math.PI*2,spd=.7+rng()*.55;
+    const dir=rng()<.5?1:-1;
+    parts.g.position.set(Math.cos(ang0)*rad,0,Math.sin(ang0)*rad);
+    world.add(parts.g);
+    mapNpcs.push({...parts,rad,ang:ang0,spd,dir,phase:rng()*6.28,bob:rng()*6.28,name:st.name,style:st});
+    // small dog walking with some family members
+    if(i<3){
+      const dog=new THREE.Group();
+      const fur=new THREE.MeshLambertMaterial({color:[0xc49a6c,0x3a2a22,0xe8e0d0][i%3]});
+      const dark=new THREE.MeshLambertMaterial({color:0x1a1210});
+      const body=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),fur);body.scale.set(1.45,.85,1);body.position.y=.3;dog.add(body);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),fur);head.position.set(.3,.36,0);dog.add(head);
+      const snout=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),fur);snout.scale.set(1.2,.7,1);snout.position.set(.4,.32,0);dog.add(snout);
+      const nose=new THREE.Mesh(new THREE.SphereGeometry(.03,6,5),dark);nose.position.set(.48,.33,0);dog.add(nose);
+      for(const s of[-1,1]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),fur);ear.scale.set(.7,1.2,.4);ear.position.set(.26,.48,s*.1);dog.add(ear);
+        const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,6,5),dark);eye.position.set(.38,.4,s*.07);dog.add(eye);}
+      const tail=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),fur);tail.scale.set(.7,1.4,.7);tail.position.set(-.32,.4,0);dog.add(tail);
+      for(const [lx,lz] of[[.12,.1],[.12,-.1],[-.12,.1],[-.12,-.1]]){
+        const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.22,6),fur);leg.position.set(lx,.12,lz);dog.add(leg);
+      }
+      noRayMesh(dog);dog.scale.setScalar(1.05);world.add(dog);
+      mapNpcs.push({g:dog,arms:[],legs:[],sc:1,rad:rad-1.2,ang:ang0+.35,spd:spd*1.05,dir,phase:rng()*6,bob:0,name:'пёс',isDog:true});
+    }
+  }
+}
+function updMapNpcs(dt){
+  if(!mapNpcs.length)return;
+  mapNpcs.forEach(n=>{
+    if(!n.g)return;
+    n.ang+=dt*(n.spd/Math.max(8,n.rad))*n.dir;
+    const x=Math.cos(n.ang)*n.rad,z=Math.sin(n.ang)*n.rad;
+    const y=H(x,z);
+    n.g.rotation.y=n.ang+(n.dir>0?Math.PI/2:-Math.PI/2);
+    n.phase=(n.phase||0)+dt*n.spd*3.2;
+    const swing=Math.sin(n.phase)*.55;
+    if(n.legs&&n.legs[0])n.legs[0].rotation.x=swing;if(n.legs&&n.legs[1])n.legs[1].rotation.x=-swing;
+    if(n.arms&&n.arms[0])n.arms[0].rotation.x=-swing*.7;if(n.arms&&n.arms[1])n.arms[1].rotation.x=swing*.7;
+    n.g.position.set(x,y+(n.isDog?0.02:0.02)+Math.abs(Math.sin(n.phase))*(n.isDog?0.05:0.03),z);
+    n.bob=(n.bob||0)+dt;
+  });
+}
+function buildMapBirds(world,rng){
+  mapBirds=[];
+  const n=save.gfx==='low'?6:14;
+  const mat=new THREE.MeshLambertMaterial({color:0x2a2a2e,side:THREE.DoubleSide});
+  for(let i=0;i<n;i++){
+    const g=new THREE.Group();
+    const wingL=new THREE.Mesh(new THREE.PlaneGeometry(.55,.12),mat);wingL.position.set(-.22,0,0);wingL.rotation.z=.2;g.add(wingL);
+    const wingR=new THREE.Mesh(new THREE.PlaneGeometry(.55,.12),mat);wingR.position.set(.22,0,0);wingR.rotation.z=-.2;g.add(wingR);
+    const body=new THREE.Mesh(new THREE.SphereGeometry(.08,6,5),mat);g.add(body);
+    noRayMesh(g);
+    const rad=30+rng()*90,ang=rng()*6.28,hgt=8+rng()*14,spd=.4+rng()*.5;
+    g.position.set(Math.cos(ang)*rad,hgt,Math.sin(ang)*rad);
+    world.add(g);
+    mapBirds.push({g,wingL,wingR,rad,ang,hgt,spd,phase:rng()*6.28,dir:rng()<.5?1:-1});
+  }
+}
+function updMapBirds(dt){
+  mapBirds.forEach(b=>{
+    b.ang+=dt*b.spd*.15*b.dir;b.phase+=dt*8;
+    const x=Math.cos(b.ang)*b.rad,z=Math.sin(b.ang)*b.rad;
+    const y=b.hgt+Math.sin(b.phase*.3)*1.2;
+    b.g.position.set(x,y,z);
+    b.g.rotation.y=b.ang+(b.dir>0?Math.PI/2:-Math.PI/2);
+    const flap=Math.sin(b.phase)*.55;
+    b.wingL.rotation.z=.25+flap;b.wingR.rotation.z=-.25-flap;
+  });
+}
+function buildYardDecor(world,rng,SH,map){
+  const wood=new THREE.MeshStandardMaterial({color:0x8a6a48,roughness:.9,metalness:0});
+  const metal=new THREE.MeshStandardMaterial({color:0x6a7278,roughness:.55,metalness:.35});
+  const white=new THREE.MeshStandardMaterial({color:0xece8e0,roughness:.85});
+  const green=new THREE.MeshStandardMaterial({color:0x3d6b45,roughness:.92});
+  const palmTrunk=new THREE.MeshStandardMaterial({color:0x8a7355,roughness:.95});
+  const palmLeaf=new THREE.MeshLambertMaterial({color:0x3f8a4a,side:THREE.DoubleSide});
+  // mailbox near tower
+  {const post=new THREE.Mesh(new THREE.BoxGeometry(.08,1.1,.08),wood);post.position.set(4.2,H(4.2,-3.5)+.55,-3.5);post.castShadow=SH;world.add(post);
+   const box=new THREE.Mesh(new THREE.BoxGeometry(.45,.28,.28),metal);box.position.set(4.2,H(4.2,-3.5)+1.15,-3.5);box.castShadow=SH;world.add(box);
+   const flag=new THREE.Mesh(new THREE.BoxGeometry(.18,.06,.02),new THREE.MeshLambertMaterial({color:0xd4452a}));flag.position.set(4.45,H(4.2,-3.5)+1.22,-3.5);world.add(flag);}
+  // fence arc around yard (not blocking tower)
+  const posts=18;
+  for(let i=0;i<posts;i++){
+    const a=(i/posts)*Math.PI*1.35-0.4,r=11+Math.sin(i)*.4;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(Math.hypot(x,z)<5)continue;
+    const p=new THREE.Mesh(new THREE.BoxGeometry(.12,1.15,.12),wood);p.position.set(x,H(x,z)+.55,z);p.castShadow=SH;world.add(p);
+    if(i<posts-1){
+      const a2=((i+1)/posts)*Math.PI*1.35-0.4,r2=11+Math.sin(i+1)*.4;
+      const x2=Math.cos(a2)*r2,z2=Math.sin(a2)*r2;
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,.06,Math.hypot(x2-x,z2-z)*.98),wood);
+      rail.position.set((x+x2)/2,H(x,z)+.85,(z+z2)/2);rail.lookAt(x2,H(x,z)+.85,z2);world.add(rail);
+    }
+  }
+  // Florida palms (realMap + dania) — keep clear of tower
+  const palmN=map.realMap?(save.gfx==='low'?8:16):6;
+  for(let i=0;i<palmN;i++){
+    const a=rng()*Math.PI*2,r=22+rng()*55;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(Math.hypot(x,z)<14)continue;
+    const h=4.5+rng()*3.5;
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.22,h,7),palmTrunk);
+    trunk.position.set(x,H(x,z)+h/2,z);trunk.castShadow=SH;world.add(trunk);
+    const top=H(x,z)+h;
+    for(let k=0;k<7;k++){
+      const leaf=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.35),palmLeaf);
+      leaf.position.set(x,top,z);
+      leaf.rotation.y=(k/7)*Math.PI*2;leaf.rotation.z=.55+rng()*.25;leaf.rotation.x=(rng()-.5)*.2;
+      world.add(leaf);
+    }
+  }
+  // hedge bushes near yard
+  const hedgeN=map.realMap?(save.gfx==='low'?20:40):12;
+  for(let i=0;i<hedgeN;i++){
+    const a=rng()*Math.PI*2,r=13+rng()*28;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(Math.hypot(x,z)<10)continue;
+    const bush=new THREE.Mesh(new THREE.SphereGeometry(.7+rng()*.5,8,6),green);
+    bush.position.set(x,H(x,z)+.45,z);bush.scale.set(1.2,.75,1.1);bush.castShadow=SH;world.add(bush);
+  }
+  // street lamps
+  const lampN=map.realMap?6:3;
+  for(let i=0;i<lampN;i++){
+    const a=(i/lampN)*Math.PI*2+0.3,r=28+i*3;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,3.6,6),metal);pole.position.set(x,H(x,z)+1.8,z);world.add(pole);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffd89a,emissiveIntensity:.55,roughness:.4}));
+    head.position.set(x,H(x,z)+3.55,z);world.add(head);
+    if(SH){const pl=new THREE.PointLight(0xffe0a8,.35,18,2);pl.position.set(x,H(x,z)+3.4,z);world.add(pl);}
+  }
+  // picnic table
+  {const tx=6.5,tz=5.2,y=H(tx,tz);
+   const top=new THREE.Mesh(new THREE.BoxGeometry(1.6,.08,.9),wood);top.position.set(tx,y+.78,tz);top.castShadow=SH;world.add(top);
+   for(const sx of[-.65,.65]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.08,.75,.08),wood);leg.position.set(tx+sx,y+.38,tz);world.add(leg);}
+   const bench=new THREE.Mesh(new THREE.BoxGeometry(1.5,.06,.28),wood);bench.position.set(tx,y+.42,tz+.7);world.add(bench);
+   const bench2=bench.clone();bench2.position.set(tx,y+.42,tz-.7);world.add(bench2);}
+  // parked car silhouette (decorative)
+  if(map.realMap){
+    const car=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.BoxGeometry(4.2,1.1,1.8),new THREE.MeshStandardMaterial({color:0x3a5a7a,roughness:.45,metalness:.2}));body.position.y=.75;car.add(body);
+    const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.2,.85,1.7),new THREE.MeshStandardMaterial({color:0x9ec4e0,roughness:.3,metalness:.1,transparent:true,opacity:.85}));cabin.position.set(-.2,1.45,0);car.add(cabin);
+    for(const [wx,wz] of[[-1.3,.95],[1.2,.95],[-1.3,-.95],[1.2,-.95]]){
+      const wh=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.22,10),new THREE.MeshLambertMaterial({color:0x1a1a1a}));
+      wh.rotation.z=Math.PI/2;wh.position.set(wx,.35,wz);car.add(wh);
+    }
+    noRayMesh(car);car.position.set(-22,H(-22,14),14);car.rotation.y=.4;world.add(car);
+  }
+  // Florida lawn tufts near tower even on realMap
+  if(map.realMap){
+    const lawn=new THREE.MeshLambertMaterial({color:0x5a9a4a,side:THREE.DoubleSide});
+    const blade=new THREE.PlaneGeometry(.35,.55);blade.translate(0,.28,0);
+    const n=save.gfx==='low'?100:240;
+    for(let i=0;i<n;i++){
+      const a=rng()*Math.PI*2,r=5+Math.pow(rng(),1.2)*18;
+      const x=Math.cos(a)*r,z=Math.sin(a)*r;
+      const g1=new THREE.Mesh(blade,lawn);g1.position.set(x,H(x,z),z);g1.rotation.y=rng()*6;world.add(g1);
+      const g2=g1.clone();g2.rotation.y+=1.2;world.add(g2);
+    }
+    const cols=[0xfff0a0,0xff9ec8,0xffffff,0xd7b8ff];
+    const flN=save.gfx==='low'?20:48;
+    for(let i=0;i<flN;i++){
+      const a=rng()*Math.PI*2,r=7+rng()*14;
+      const x=Math.cos(a)*r,z=Math.sin(a)*r;
+      const f=new THREE.Mesh(new THREE.SphereGeometry(.08+rng()*.05,6,5),new THREE.MeshLambertMaterial({color:cols[i%cols.length]}));
+      f.position.set(x,H(x,z)+.12,z);world.add(f);
+    }
+  }
+}
+function buildPrettyTower(world,SH){
+  const wood=new THREE.MeshStandardMaterial({color:0xa07a58,roughness:.9});
+  const dark=new THREE.MeshStandardMaterial({color:0x6a4e38,roughness:.92});
+  const roofM=new THREE.MeshStandardMaterial({color:0x5a4030,roughness:.85});
+  // roof pyramid
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(2.6,1.1,4),roofM);
+  roof.position.set(0,EYE-.2,0);roof.rotation.y=Math.PI/4;roof.castShadow=SH;world.add(roof);
+  // ladder
+  for(let i=0;i<8;i++){
+    const rung=new THREE.Mesh(new THREE.BoxGeometry(.9,.05,.05),dark);
+    rung.position.set(1.55,EYE-4.2+i*.42,-1.35);world.add(rung);
+  }
+  const railL=new THREE.Mesh(new THREE.BoxGeometry(.06,3.6,.06),dark);railL.position.set(1.15,EYE-2.5,-1.35);world.add(railL);
+  const railR=railL.clone();railR.position.x=1.95;world.add(railR);
+  // flag
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.2,6),dark);pole.position.set(-1.2,EYE+.4,-1.2);world.add(pole);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.55),new THREE.MeshLambertMaterial({color:0x2f6b4f,side:THREE.DoubleSide}));
+  flag.position.set(-.55,EYE+1.1,-1.2);flag.name='yardFlag';world.add(flag);
+  // hanging lantern
+  const lan=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshStandardMaterial({color:0xffe0a0,emissive:0xffc878,emissiveIntensity:.7}));
+  lan.position.set(0,EYE-.55,-1.2);world.add(lan);
+  // soft fill so yard NPCs read from the tower
+  const fill=new THREE.HemisphereLight(0xfff0d8,0x3a4a38,.28);fill.position.set(0,EYE,0);world.add(fill);
+  const key=new THREE.DirectionalLight(0xffe6c0,.22);key.position.set(40,60,20);world.add(key);
+}
+function enrichRealMapMaterial(tm){
+  if(!tm||!tm.map)return tm;
+  tm.onBeforeCompile=sh=>{
+    sh.fragmentShader='varying vec2 vUvEnrich;\n'+sh.fragmentShader;
+    // reuse existing vUv from map
+    sh.fragmentShader=sh.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+       // Florida yard grade + micro detail so satellite holds up up-close
+       vec2 uv = vUv;
+       float n = fract(sin(dot(uv*420.0, vec2(12.9898,78.233))) * 43758.5453);
+       float n2 = fract(sin(dot(uv*980.0, vec2(39.346,11.135))) * 23421.631);
+       diffuseColor.rgb = pow(max(diffuseColor.rgb, vec3(0.001)), vec3(0.96));
+       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92,0.88,0.78), 0.05);
+       diffuseColor.rgb *= vec3(1.02, 1.01, 0.98);
+       diffuseColor.rgb += (n-.5)*0.02 + (n2-.5)*0.01;
+       float luma = dot(diffuseColor.rgb, vec3(0.299,0.587,0.114));
+       diffuseColor.rgb = mix(vec3(luma), diffuseColor.rgb, 1.08);
+       float vig = smoothstep(0.0,0.18,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
+       diffuseColor.rgb *= mix(0.9, 1.0, vig);
+      `
+    );
+  };
+  tm.needsUpdate=true;
+  return tm;
+}
+
 function disposeWorld(){
+  clearMapLife();
   if(!world)return;scene.remove(world);
   world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>m.dispose());});
   world=null;
@@ -1616,7 +1915,7 @@ function disposeWorld(){
 function buildWorld(map){
   disposeWorld();clearObst();addObst(0,0,3.2);M=map;world=new THREE.Group();scene.add(world);
   renderer.setPixelRatio(GFX().pr);
-  const rng=mulberry32(11+MAPS.indexOf(map)*7),Q=GFX(),SH=Q.shadows;if(map.realMap){Q.ferns=0;Q.flowers=0;Q.grass=0;Q.patches=0;}
+  const rng=mulberry32(11+MAPS.indexOf(map)*7),Q=GFX(),SH=Q.shadows;if(map.realMap){Q.ferns=0;Q.flowers=0;Q.grass=0;Q.patches=0;/* yard decor + lawn handled below */}
   sun.castShadow=SH;
   scene.background.setHex(map.sky);scene.fog.color.setHex(map.sky);scene.fog.near=map.fog[0];scene.fog.far=map.fog[1];
   hemi.color.setHex(map.hemi[0]);hemi.groundColor.setHex(map.hemi[1]);hemi.intensity=map.hemi[2];
@@ -1657,7 +1956,7 @@ function buildWorld(map){
        window.REALMAP_TEX.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
        window.REALMAP_TEX.wrapS=window.REALMAP_TEX.wrapT=THREE.ClampToEdgeWrapping;
      }
-     tm=new THREE.MeshStandardMaterial({map:window.REALMAP_TEX,roughness:.92,metalness:0,color:0xffffff});
+     tm=enrichRealMapMaterial(new THREE.MeshStandardMaterial({map:window.REALMAP_TEX,roughness:.88,metalness:0,color:0xffffff}));
    }else{try{tm=terrainMaterial(map);}catch(e){reportErr('Земля',e);tm=new THREE.MeshLambertMaterial({color:map.ground[0]});}}
    const gm=new THREE.Mesh(geo,tm);gm.receiveShadow=SH;world.add(gm);}
   const nTrees=Math.round(map.trees*Q.trees);
@@ -1694,7 +1993,8 @@ function buildWorld(map){
   });
   // ---- bushes: leafy clumps ----
   sec('bushes',()=>{
-  if(map.realMap)return; // keep satellite streets readable
+  if(map.realMap){const bn=save.gfx==='low'?40:90,ltex=leafCardTex(),b=inst(crownGeo(mulberry32(3),20,1,.75,1,.55,1.05),cardM(ltex,true),bn,false),bh=map.bush;
+   scatter(bn,16,120,(x,z,r)=>r>14&&r<95).forEach(([x,z],i)=>{place(b,i,x,z,.55+rng()*.7,.75,.05);b.setColorAt(i,_c.setHSL(.28+rng()*.06,.35+rng()*.15,.28+rng()*.12));});return;}
   {const bn=sav?260:200,ltex=leafCardTex(),b=inst(crownGeo(mulberry32(3),20,1,.75,1,.55,1.05),cardM(ltex,true),bn,false),bh=map.bush;
    scatter(bn,25,480).forEach(([x,z],i)=>{place(b,i,x,z,.6+rng()*.9,.8,.05);b.setColorAt(i,_c.setHSL(bh[0]+rng()*bh[1],Math.min(1,bh[2]+.15),Math.min(.85,bh[3]*1.7+.12+rng()*.1)));});}
   });
@@ -1750,9 +2050,17 @@ function buildWorld(map){
   // ---- hunting tower ----
   sec('hunting tower',()=>{
   EYE=H(0,0)+4.6;
-  {const wood=stdM(barkTex(),0xa07a58,.9);const plat=new THREE.Mesh(new THREE.BoxGeometry(3,.25,3),wood);plat.position.set(0,EYE-1.75,0);plat.castShadow=SH;world.add(plat);
-   for(const sx of[-1,1])for(const sz of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,4,.2),wood);l.position.set(sx*1.3,EYE-3.8,sz*1.3);l.castShadow=SH;world.add(l);}
-   const rail=new THREE.Mesh(new THREE.BoxGeometry(3,.12,.12),wood);rail.position.set(0,EYE-.85,-1.45);world.add(rail);}
+  {const wood=stdM(barkTex(),0xa07a58,.9);const plat=new THREE.Mesh(new THREE.BoxGeometry(3.2,.22,3.2),wood);plat.position.set(0,EYE-1.75,0);plat.castShadow=SH;world.add(plat);
+   for(const sx of[-1,1])for(const sz of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.22,4.1,.22),wood);l.position.set(sx*1.35,EYE-3.85,sz*1.35);l.castShadow=SH;world.add(l);}
+   for(const [dx,dz,sx,sz] of[[0,-1.5,3.2,.1],[0,1.5,3.2,.1],[-1.5,0,.1,3.2],[1.5,0,.1,3.2]]){const rail=new THREE.Mesh(new THREE.BoxGeometry(sx,.14,sz),wood);rail.position.set(dx,EYE-.82,dz);world.add(rail);}
+   try{buildPrettyTower(world,SH);}catch(e){reportErr('Башня',e);}}
+  });
+  sec('yard decor + NPCs',()=>{
+    try{buildYardDecor(world,rng,SH,map);}catch(e){reportErr('Двор',e);}
+    try{buildMapNpcs(world,rng,SH);}catch(e){reportErr('NPC',e);}
+    try{buildMapBirds(world,rng);}catch(e){reportErr('Птицы',e);}
+    mapDecor={ok:true,map:map.id,npcs:mapNpcs.length,birds:mapBirds.length};
+    try{window.__mapLife={npcs:mapNpcs.length,birds:mapBirds.length,decor:mapDecor,built:true};}catch(e){}
   });
   camera.position.set(0,EYE,0);skyMesh.position.copy(camera.position);
   blockers.length=0;blockers.push(...solid,animalRoot);
@@ -3002,7 +3310,7 @@ function spawn(type,mode){
   parts.root.scale.setScalar(SC*(.88+.24*a.q));
   try{applyIndividual(a);}catch(e){reportErr('Особь',e);}
   if(renderer.shadowMap.enabled)parts.g.traverse(o=>{if(o.isMesh&&o!==parts.blob&&o.material&&o.material.visible!==false&&!o.material.transparent)o.castShadow=true;});
-  parts.g.traverse(o=>{o.userData.animal=a;});
+  parts.g.traverse(o=>{o.userData.animal=a;if(o.isMesh&&o.material&&o.material.color&&!o.material.map){try{o.material.emissive=o.material.emissive||new THREE.Color(0x000000);o.material.emissive.lerp(o.material.color,.06);o.material.emissiveIntensity=(o.material.emissiveIntensity||0)+.04;o.material.roughness=Math.min(.92,o.material.roughness||.85);}catch(e){}}});
   pickTarget(a);animalRoot.add(a.g);animals.push(a);
   a.g.position.set(x,H(x,z),z);
   return a;
@@ -4281,7 +4589,7 @@ function adamStartPaint(){
 function startGame(){
   audio();ygGameplay(true);setTimeout(()=>{if(G.running)tutStart();},3200);
   if(save.tutDone&&document.documentElement.classList.contains('touch')&&(save.touchTips||0)<2){save.touchTips=(save.touchTips||0)+1;setTimeout(()=>{if(G.running)feed(t('hint.touch'),'good');},2600);}
-  if(M.id!==save.map)buildWorld(mapById(save.map));
+  if(M.id!==save.map||!mapDecor||mapDecor.map!==save.map)buildWorld(mapById(save.map));
   clearAnimals();
   const target=randType();
   G={running:true,time:(modeOf().time||90),score:0,rival:0,shots:0,hits:0,kills:0,ammo:magSize(),reserve:reserveSize(),reloadTot:1,bonus:0,beauty:0,streak:0,lastKill:999,heads:0,bolt:0,reload:0,kick:0,breath:1,winded:0,holding:false,scoped:false,target,rivalNext:7+Math.random()*4,popT:0,photos:0,roundDeer:0,roundBoar:0};
@@ -4983,6 +5291,8 @@ function loop(now){
     if(animals.filter(a=>a.state!=='dead').length<POP)spawn(randType(),'any');}
   for(const a of animals)if(!a.removed)updAnimal(a,dt);
   animals=animals.filter(a=>{if(a.removed)return false;if(a.state==='dead'&&a.deadT>40){removeAnimal(a);return false;}return true;});
+  try{updMapNpcs(dt);updMapBirds(dt);if(frame%60===0){window.__mapLife={npcs:mapNpcs.length,birds:mapBirds.length,decor:mapDecor};}}catch(e){window.__mapLifeErr=String(e&&e.message||e);}
+  if(world){const fl=world.getObjectByName('yardFlag');if(fl){fl.rotation.y=Math.sin(performance.now()*.002)*.35;fl.scale.x=1+.08*Math.sin(performance.now()*.003);}}
   GRASS_U.uTime.value+=dt;FOLIAGE_U.uTime.value+=dt;skyU.uTime.value+=dt;
   updPuffs(dt);updFx(dt);updMotes(dt);updBlood(dt);updCasings(rdt);if(G.running)updLightning(dt);
   if(fx&&fx.obj)fx.obj.position.copy(camera.position);

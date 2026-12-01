@@ -66,6 +66,10 @@ Quests, album collections, and seasonal menu atmosphere included.
 
 For Adam (~20 months): big-touch mini-games — tap animals, pop bubbles, finger paint. Hold the corner **hold** button to exit back to parents.
 
+## Map beauty & NPCs
+
+Dania Beach yard gets palms, fence, mailbox, street lamps, picnic table, lawn and flowers. Walking family/neighbor NPCs and birds animate around the tower; the satellite ground gets a warmer Florida grade.
+
 ## Pets training
 
 Family pet-training mini-games with separate lanes:
