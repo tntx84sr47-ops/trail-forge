@@ -62,7 +62,7 @@ Protocol: task → code → test → browser 844×390 + 390×844 → `docs/shots
 - [x] **R4 Presence triangles** — on-screen presence markers for Adam + nearby ally/NPC. Evidence: test + `docs/shots/R4-*.png`
   - Evidence: `tests/e2e/hud-markers.spec.ts`; `docs/shots/R4-presence-{land,port}.png`
 - [x] **R5 Hotbar active slot** — `window.__tf.state.activeSlot` (and hotbarIndex) readable; tap/equip switch confirmed by test. Evidence: `tests/e2e/hotbar-slot.spec.ts` or vitest + shot `docs/shots/R5-*.png`
-  - Evidence: `tests/active-slot.test.ts` + `tests/e2e/hud-markers.spec.ts` (command + pointerdown slot 4); `docs/shots/R5-hotbar-{land,port}.png`
+  - Evidence: `tests/active-slot.test.ts` + `tests/e2e/hud-markers.spec.ts` + `tests/e2e/core.spec.ts` (command + pointerdown slot 4); `docs/shots/R5-hotbar-{land,port}.png`
 - [x] **R6 STATUS P0–P6 concrete** — replace «prior shots» with named files/tests per row. Evidence: `docs/STATUS.md`
 - [x] **R7 OWNER_QA core loop** — script covers move/strafe, gather, hotbar swap, tent/crowns visible, non-black world — not only PIN/chat/photo. Evidence: `docs/OWNER_QA.md`
 
