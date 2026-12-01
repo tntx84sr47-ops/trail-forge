@@ -183,6 +183,8 @@ export function createNpcMesh(n: NpcState): THREE.Group {
 
   const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 21, 42), cloth));
   torso.position.y = 1.15;
+  g.userData.torsoMat = cloth;
+  g.userData.baseCloth = pal.cloth;
   const chest = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.19, 38, 28), cloth));
   chest.position.set(0, 1.28, 0.02);
   chest.scale.set(1.1, 0.62, 0.85);
@@ -389,7 +391,15 @@ export class FaunaView {
       m.rotation.y = n.yaw;
       m.visible = Math.hypot(n.x - fx, n.z - fz) < 130;
 
-      const phase = this.t * (n.anim === 'walk' ? 9 : n.anim === 'work' || n.anim === 'build' ? 7 : 2);
+      // Hostile / hired read on cloth color
+      if (m.userData.torsoMat) {
+        const mat = m.userData.torsoMat as THREE.MeshStandardMaterial;
+        if (n.hostile) mat.color.set('#8a2a1a');
+        else if (n.hiredT > 0) mat.color.set('#4a7a3a');
+        else mat.color.set(m.userData.baseCloth ?? '#6a3a1a');
+      }
+
+      const phase = this.t * (n.anim === 'walk' ? 9 : n.anim === 'work' || n.anim === 'build' || n.anim === 'fight' ? 7 : 2);
       const s = Math.sin(phase);
       const thighL = m.userData.thighL as THREE.Object3D | undefined;
       const thighR = m.userData.thighR as THREE.Object3D | undefined;

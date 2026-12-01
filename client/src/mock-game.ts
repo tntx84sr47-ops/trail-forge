@@ -110,6 +110,8 @@ export interface NpcState {
   hp: number;
   maxHp: number;
   hostile: boolean;
+  /** Seconds left following the player as a hired helper. */
+  hiredT: number;
 }
 
 export interface PlacedBuild {
@@ -463,6 +465,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       hp: maxHp,
       maxHp,
       hostile: false,
+      hiredT: 0,
     };
   }
 
@@ -992,7 +995,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'action': {
           const tool = equipped();
           const p = state.player.position;
-          const helpBonus = state.companion.helping || !state.companion.carried ? 1 : 0;
+          const hiredNear = state.npcs.some(
+            (n) => n.hiredT > 0 && Math.hypot(n.x - p.x, n.z - p.z) < 9,
+          );
+          const helpBonus =
+            (state.companion.helping || !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
           // Melee a nearby hostile (or any native if already fighting)
           {
             let bestN: NpcState | null = null;
@@ -1317,15 +1324,21 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             n.cool = Math.max(n.cool, 3);
             pending.push({ type: 'toast', key: 'toast.native_trade' });
           } else if (cmd.act === 'hire') {
+            if (n.role === 'child' || n.role === 'elder') {
+              pending.push({ type: 'toast', key: 'toast.native_no_hire' });
+              break;
+            }
             if (!takeItem(state.inventory, 'scrap', 1) && !takeItem(state.inventory, 'meat', 1)) {
               pending.push({ type: 'toast', key: 'toast.need' });
               break;
             }
             n.mood = 'hire';
+            n.hostile = false;
+            n.hiredT = 75;
             n.job = 'social';
-            n.tx = state.player.position.x + Math.sin(state.player.yaw) * 2;
-            n.tz = state.player.position.z + Math.cos(state.player.yaw) * 2;
-            n.jobT = 20;
+            n.jobT = 75;
+            n.tx = state.player.position.x + Math.sin(state.player.yaw) * 2.2;
+            n.tz = state.player.position.z + Math.cos(state.player.yaw) * 2.2;
             pending.push({ type: 'toast', key: 'toast.native_hire' });
           } else if (cmd.act === 'gift') {
             if (!takeItem(state.inventory, 'meat', 1) && !takeItem(state.inventory, 'fiber', 2)) {
@@ -1546,8 +1559,33 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
         }
 
-        // Hostile natives chase and strike the player
-        if (n.hostile && n.role !== 'child') {
+        // Hired helpers shadow the player and assist gathers
+        if (n.hiredT > 0) {
+          n.hiredT = Math.max(0, n.hiredT - dt);
+          if (n.hiredT <= 0) {
+            n.mood = 'idle';
+            n.job = 'home';
+            n.tx = n.homeX;
+            n.tz = n.homeZ;
+            pending.push({ type: 'toast', key: 'toast.native_hire_end' });
+          } else {
+            const side = (n.palette % 2 === 0 ? 1 : -1) * 2.1;
+            n.tx = p.position.x + Math.cos(p.yaw) * side - Math.sin(p.yaw) * 2.4;
+            n.tz = p.position.z - Math.sin(p.yaw) * side - Math.cos(p.yaw) * 2.4;
+            n.job = 'social';
+            n.jobT = Math.max(n.jobT, 2);
+            // Help chip away at the player's gather target
+            if (state.nearResourceId && Math.random() < dt * 0.55) {
+              const node = state.resources.find((r) => r.id === state.nearResourceId && r.hp > 0);
+              if (node && Math.hypot(node.x - n.x, node.z - n.z) < 8) {
+                node.hp = Math.max(0, node.hp - 1);
+                n.anim = 'work';
+                if (node.hp <= 0) node.respawn = 28 + Math.random() * 20;
+              }
+            }
+          }
+        } else if (n.hostile && n.role !== 'child') {
+          // Hostile natives chase and strike the player
           n.tx = p.position.x;
           n.tz = p.position.z;
           n.job = 'hunt';

@@ -419,13 +419,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     nativeBar.hidden = false;
     const hpPct = Math.max(0, Math.min(100, (n.hp / n.maxHp) * 100));
-    const stance = n.hostile ? t('native.mood.hostile') : t('native.mood.' + n.mood);
+    const stance = n.hostile
+      ? t('native.mood.hostile')
+      : n.hiredT > 0
+        ? t('native.mood.hired')
+        : t('native.mood.' + n.mood);
     nativeBar.innerHTML = `
-      <div class="native-card">
+      <div class="native-card ${n.hostile ? 'hostile' : n.hiredT > 0 ? 'hired' : ''}">
         <b>${t('native.' + n.role)}</b> · ${stance}
         <div class="native-hp"><i style="width:${hpPct}%"></i></div>
         <div class="row">
           <button data-na="trade" ${n.hostile ? 'disabled' : ''}>${t('native.trade')}</button>
+          <button data-na="hire" ${n.hostile || n.hiredT > 0 ? 'disabled' : ''}>${t('native.hire')}</button>
           <button data-na="fight">${t('native.fight')}</button>
           <button data-na="raid">${t('native.raid')}</button>
           <button data-na="gift" ${n.hostile ? 'disabled' : ''}>${t('native.gift')}</button>
@@ -559,7 +564,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     for (const n of g.state.npcs) {
       if (Math.hypot(n.x - px, n.z - pz) > range) continue;
       const m = toMap(n.x, n.z);
-      ctx.fillStyle = n.hostile ? '#d4543a' : '#d4a060';
+      ctx.fillStyle = n.hostile ? '#d4543a' : n.hiredT > 0 ? '#7dba6a' : '#d4a060';
       ctx.fillRect(m.x - 1.6, m.y - 1.6, 3.2, 3.2);
     }
 
