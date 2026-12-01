@@ -371,7 +371,7 @@ export class FaunaView {
       }))
       .filter((x) => x.d < (x.fly ? 55 : 32))
       .sort((a, b) => a.d - b.d)
-      .slice(0, 8);
+      .slice(0, 2);
     for (const { a } of rankedAnimals) {
       animalKeep.add(a.id);
       let m = this.animals.get(a.id);
@@ -399,16 +399,20 @@ export class FaunaView {
         this.animals.delete(id);
       }
     }
-    for (const h of horses) {
-      const near = !h.mounted && Math.hypot(h.x - fx, h.z - fz) < 40;
-      if (!near) {
-        const old = this.horses.get(h.id);
-        if (old) {
-          this.group.remove(old);
-          this.horses.delete(h.id);
-        }
-        continue;
+    const nearHorses = horses
+      .filter((h) => !h.mounted)
+      .map((h) => ({ h, d: Math.hypot(h.x - fx, h.z - fz) }))
+      .filter((x) => x.d < 28)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 1);
+    const horseKeep = new Set(nearHorses.map((x) => x.h.id));
+    for (const [id, m] of this.horses) {
+      if (!horseKeep.has(id)) {
+        this.group.remove(m);
+        this.horses.delete(id);
       }
+    }
+    for (const { h } of nearHorses) {
       let m = this.horses.get(h.id);
       if (!m) {
         m = createHorseMesh();
@@ -430,7 +434,7 @@ export class FaunaView {
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
       .filter((x) => x.d < 40)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 4)
+      .slice(0, 1)
       .map((x) => x.n);
     const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {

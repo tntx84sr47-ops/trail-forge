@@ -1,14 +1,12 @@
 {
-  "drawCalls": 249,
-  "triangles": 603885,
-  "geometries": 290,
-  "textures": 13,
-  "mapId": "moontrail",
-  "treeBatches": 7,
-  "inst": 11,
-  "meshVis": 305,
+  "drawCalls": 111,
+  "triangles": 234190,
+  "geometries": 218,
+  "textures": 23,
+  "mapId": "florida",
+  "treeBatches": 5,
   "assetsFolderMB": 14,
-  "vitestPassed": 148,
-  "playwrightPhoneControls": "5/5",
-  "note": "soft-GL headless Chrome; device GPU expected lower drawCalls via frustum"
+  "vitestPassed": 154,
+  "playwrightSpecs": "13/13",
+  "note": "soft-GL medium quality settled LOD"
 }

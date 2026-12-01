@@ -16,6 +16,9 @@
     "hide": { "id": "hide", "icon": "🦌", "stack": 20 },
     "scrap": { "id": "scrap", "icon": "⚙️", "stack": 50 },
     "seed_fiber": { "id": "seed_fiber", "icon": "🌱", "stack": 20 },
-    "bandage": { "id": "bandage", "icon": "🩹", "stack": 10 }
+    "bandage": { "id": "bandage", "icon": "🩹", "stack": 10 },
+    "water_skin": { "id": "water_skin", "icon": "💧", "stack": 5 },
+    "trade_pack": { "id": "trade_pack", "icon": "📦", "stack": 1 },
+    "feed": { "id": "feed", "icon": "🥣", "stack": 30 }
   }
 }

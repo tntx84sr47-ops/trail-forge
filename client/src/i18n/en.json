@@ -126,5 +126,19 @@
   "toast.fatigue": "You are exhausted — rest before you drop",
   "toast.fatigue_rest": "You catch your breath. Gear stays with you.",
   "toast.save_invalid": "Save code could not be read",
-  "toast.save_loaded": "Save loaded"
+  "toast.save_loaded": "Save loaded",
+  "hud.thirst": "THI",
+  "hud.hunger": "HUN",
+  "hud.labor": "LP",
+  "toast.labor_low": "Not enough labor points",
+  "toast.pack_ready": "Trade pack ready — deliver to a trader",
+  "toast.pack_already": "You already carry a trade pack",
+  "toast.pack_none": "No trade pack to sell",
+  "toast.pack_far": "Get closer to a trader to sell",
+  "toast.pack_sold": "Sold pack for {value} score",
+  "toast.drink": "You drink",
+  "toast.eat": "You eat",
+  "toast.farm_harvest": "Harvested ×{qty}",
+  "toast.husbandry_tame": "Animal accepts the feed — tamed",
+  "toast.husbandry_feed": "Fed livestock at the pen"
 }

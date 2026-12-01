@@ -50,10 +50,31 @@ export async function createHeroFromGlb(
     setAnim(name) {
       anim = name;
       if (!mixer) return;
-      const key = name.includes('walk') || name.includes('run') || name.includes('sprint') ? 'walk' : 'idle';
-      for (const [k, a] of clips) {
-        if (k.includes(key)) a.reset().fadeIn(0.15).play();
-        else a.fadeOut(0.15);
+      // Map gameplay anims onto whatever Quaternius clips exist (idle/walk/run…)
+      const n = name.toLowerCase();
+      let key = 'idle';
+      if (n.includes('swim')) key = 'swim';
+      else if (n.includes('jump')) key = 'jump';
+      else if (n.includes('run') || n.includes('sprint')) key = 'run';
+      else if (n.includes('walk')) key = 'walk';
+      else if (n.includes('axe') || n.includes('pick') || n.includes('swing') || n.includes('interact') || n.includes('use_tool'))
+        key = 'interact';
+      else if (n.includes('aim') || n.includes('throw')) key = 'aim';
+      else if (n.includes('ride')) key = 'ride';
+      const aliases = [key, key === 'run' ? 'walk' : '', key === 'swim' ? 'walk' : '', key === 'jump' ? 'idle' : '', key === 'interact' ? 'idle' : '', key === 'aim' ? 'idle' : '', key === 'ride' ? 'idle' : '', 'idle'].filter(Boolean);
+      let played = false;
+      for (const want of aliases) {
+        for (const [k, a] of clips) {
+          if (k.includes(want)) {
+            a.reset().fadeIn(0.12).play();
+            played = true;
+          } else if (played) a.fadeOut(0.12);
+        }
+        if (played) break;
+      }
+      if (!played) {
+        const first = [...clips.values()][0];
+        first?.reset().play();
       }
     },
     holdTool() {},

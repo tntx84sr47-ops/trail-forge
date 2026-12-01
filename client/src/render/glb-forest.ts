@@ -48,21 +48,19 @@ type Spec = { url: string; weight: number; scale: [number, number] };
 function moontrailSpecs(): Spec[] {
   const n = (f: string) => `./assets/nature/${f}`;
   // Few templates → few InstancedMesh draw calls (budget ≤150)
+  // Cap species count to keep InstancedMesh draw-calls inside budget
   return [
-    { url: n('PineTree_1.glb'), weight: 4, scale: [1.15, 1.7] },
-    { url: n('PineTree_3.glb'), weight: 3, scale: [1.2, 1.75] },
-    { url: n('BirchTree_1.glb'), weight: 2, scale: [1.0, 1.45] },
-    { url: n('CommonTree_1.glb'), weight: 2, scale: [1.05, 1.55] },
-    { url: n('Bush_1.glb'), weight: 1, scale: [0.85, 1.25] },
+    { url: n('PineTree_1.glb'), weight: 5, scale: [1.15, 1.7] },
+    { url: n('BirchTree_1.glb'), weight: 3, scale: [1.0, 1.45] },
+    { url: n('Bush_1.glb'), weight: 2, scale: [0.85, 1.25] },
   ];
 }
 
 function floridaSpecs(): Spec[] {
   const n = (f: string) => `./assets/nature/${f}`;
   return [
-    { url: n('PalmTree_1.glb'), weight: 4, scale: [1.25, 1.9] },
+    { url: n('PalmTree_1.glb'), weight: 5, scale: [1.25, 1.9] },
     { url: n('PalmTree_2.glb'), weight: 3, scale: [1.15, 1.75] },
-    { url: n('CommonTree_1.glb'), weight: 2, scale: [1.15, 1.55] },
     { url: n('Bush_1.glb'), weight: 2, scale: [0.95, 1.35] },
   ];
 }

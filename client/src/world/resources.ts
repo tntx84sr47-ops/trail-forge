@@ -106,7 +106,7 @@ export class ResourceView {
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
       .filter((x) => x.d < 36)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 12);
+      .slice(0, 4);
     const keep = new Set(ranked.map((x) => x.n.id));
     if (nearId) keep.add(nearId);
 

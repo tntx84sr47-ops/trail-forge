@@ -60,7 +60,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <div class="lvl-row"><span data-i18n="hud.level"></span> <b id="lvl">1</b> · <span data-i18n="hud.score"></span> <i id="score">0</i></div>
           <div class="bar hp" title="HP"><span class="bar-label" data-i18n="hud.hp"></span><i id="hpFill"></i><em id="hpText">100/100</em></div>
           <div class="bar sta" title="Stamina"><span class="bar-label" data-i18n="hud.stamina"></span><i id="staFill"></i><em id="staText">100/100</em></div>
+          <div class="bar thi" title="Thirst"><span class="bar-label" data-i18n="hud.thirst"></span><i id="thiFill"></i><em id="thiText">100</em></div>
           <div class="bar xp" title="XP"><span class="bar-label" data-i18n="hud.xp"></span><i id="xpFill"></i><em id="xpText">0/40</em></div>
+          <div class="bar labor" title="Labor"><span class="bar-label" data-i18n="hud.labor"></span><i id="labFill"></i><em id="labText">100</em></div>
         </div>
       </div>
       <div class="top-actions">
@@ -122,9 +124,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const lvlEl = root.querySelector('#lvl') as HTMLElement;
   const hpFill = root.querySelector('#hpFill') as HTMLElement;
   const staFill = root.querySelector('#staFill') as HTMLElement;
+  const thiFill = root.querySelector('#thiFill') as HTMLElement;
+  const labFill = root.querySelector('#labFill') as HTMLElement;
   const xpFill = root.querySelector('#xpFill') as HTMLElement;
   const hpText = root.querySelector('#hpText') as HTMLElement;
   const staText = root.querySelector('#staText') as HTMLElement;
+  const thiText = root.querySelector('#thiText') as HTMLElement;
+  const labText = root.querySelector('#labText') as HTMLElement;
   const xpText = root.querySelector('#xpText') as HTMLElement;
   const rotateGate = root.querySelector('#rotateGate') as HTMLElement;
   const toastEl = root.querySelector('#toast') as HTMLElement;
@@ -671,12 +677,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       scoreEl.textContent = String(g.state.captureScore);
       const hpPct = Math.max(0, Math.min(100, (vv.hp / vv.maxHp) * 100));
       const staPct = Math.max(0, Math.min(100, (vv.stamina / vv.maxStamina) * 100));
+      const thiPct = Math.max(0, Math.min(100, vv.thirst));
+      const labPct = Math.max(0, Math.min(100, (g.state.labor.points / g.state.labor.max) * 100));
       const xpPct = Math.max(0, Math.min(100, (vv.xp / vv.xpToNext) * 100));
       hpFill.style.width = `${hpPct}%`;
       staFill.style.width = `${staPct}%`;
+      thiFill.style.width = `${thiPct}%`;
+      labFill.style.width = `${labPct}%`;
       xpFill.style.width = `${xpPct}%`;
       hpText.textContent = `${Math.round(vv.hp)}/${vv.maxHp}`;
       staText.textContent = `${Math.round(vv.stamina)}/${vv.maxStamina}`;
+      thiText.textContent = `${Math.round(vv.thirst)}`;
+      labText.textContent = `${Math.round(g.state.labor.points)}`;
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       const tool = g.state.hotbar[g.state.hotbarIndex];
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';

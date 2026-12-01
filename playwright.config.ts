@@ -6,5 +6,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4851',
     headless: true,
+    hasTouch: true,
+    viewport: { width: 844, height: 390 },
   },
 });

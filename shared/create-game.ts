@@ -13,7 +13,7 @@ import {
   type BuildId,
   type ResourceKind,
 } from './data.ts';
-import { addItem, takeItem } from './inventory.ts';
+import { addItem, takeItem, itemQty } from './inventory.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
@@ -562,12 +562,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       stamina: 100,
       maxStamina: 100,
       hunger: 100,
+      thirst: 100,
       warmth: 100,
       fatigue: 0,
       xp: 0,
       xpToNext: 40,
       level: 1,
     },
+    labor: { points: 100, max: 100, lastWallMs: Date.now() },
+    tradePack: null,
   };
 
   function gainXp(amount: number) {
@@ -729,6 +732,33 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               break;
             }
           }
+          // Harvest ready farm / feed pens (husbandry)
+          {
+            const ready = state.farms.find(
+              (f) => f.ready && Math.hypot(f.x - p.x, f.z - p.z) < 3.5,
+            );
+            if (ready) {
+              ready.ready = false;
+              ready.growT = FARM_CFG.growSeconds;
+              addItem(state.inventory, FARM_CFG.yieldItem as ItemId, FARM_CFG.yieldQty);
+              gainXp(6);
+              pending.push({ type: 'toast', key: 'toast.farm_harvest', args: { qty: FARM_CFG.yieldQty } });
+              break;
+            }
+            const nearPen = state.builds.find(
+              (b) => b.id === 'pen' && Math.hypot(b.x - p.x, b.z - p.z) < 5,
+            );
+            if (nearPen && itemQty(state.inventory, 'feed') > 0 && takeItem(state.inventory, 'feed', 1)) {
+              const wild = state.horses.find((h) => !h.tamed && Math.hypot(h.x - p.x, h.z - p.z) < 10);
+              if (wild) {
+                wild.tamed = true;
+                pending.push({ type: 'toast', key: 'toast.husbandry_tame' });
+              } else {
+                pending.push({ type: 'toast', key: 'toast.husbandry_feed' });
+              }
+              break;
+            }
+          }
           // Gather from nearest matching resource node in front/around player
           const gatherKinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => TOOL_FOR[k] === tool);
           if (gatherKinds.length) {
@@ -868,14 +898,34 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'craft': {
           const r = RECIPES.find((x) => x.id === cmd.recipeId);
           if (!r) break;
+          const laborCost = r.meta?.labor ?? 0;
+          if (laborCost > 0 && state.labor.points < laborCost) {
+            pending.push({ type: 'toast', key: 'toast.labor_low' });
+            break;
+          }
           for (const [k, v] of Object.entries(r.cost)) {
             if (!takeItem(state.inventory, k as ItemId, v ?? 0)) {
               pending.push({ type: 'toast', key: 'toast.need' });
               return;
             }
           }
-          addItem(state.inventory, r.output, r.qty);
-          pending.push({ type: 'toast', key: 'toast.crafted' });
+          if (laborCost > 0) state.labor.points = Math.max(0, state.labor.points - laborCost);
+          if (r.meta?.farm) {
+            const p = state.player.position;
+            const fx = Math.round(p.x / 2) * 2;
+            const fz = Math.round(p.z / 2) * 2;
+            if (!state.farms.some((f) => Math.hypot(f.x - fx, f.z - fz) < 2)) {
+              state.farms.push({ id: `f${state.farms.length}`, x: fx, z: fz, growT: FARM_CFG.growSeconds, ready: false });
+              pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
+            }
+          } else if (r.qty > 0) {
+            addItem(state.inventory, r.output, r.qty);
+            pending.push({ type: 'toast', key: 'toast.crafted' });
+          }
+          if (r.output === 'trade_pack' && r.qty > 0) {
+            state.tradePack = { packed: true, value: 40 + laborCost };
+            pending.push({ type: 'toast', key: 'toast.pack_ready' });
+          }
           break;
         }
         case 'buildSelect':
@@ -963,12 +1013,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             stamina: 100,
             maxStamina: 100,
             hunger: 100,
+            thirst: 100,
             warmth: 100,
             fatigue: 0,
             xp: 0,
             xpToNext: 40,
             level: 1,
           };
+          state.labor = { points: 100, max: 100, lastWallMs: Date.now() };
+          state.tradePack = null;
           state.farms = [];
           state.companion.carried = false;
           state.companion.x = state.player.position.x + 1.2;
@@ -999,6 +1052,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.need' });
             break;
           }
+          if (state.labor.points < 5) {
+            addItem(state.inventory, 'seed_fiber', 1);
+            pending.push({ type: 'toast', key: 'toast.labor_low' });
+            break;
+          }
           const fx = Math.round(p.x / 2) * 2;
           const fz = Math.round(p.z / 2) * 2;
           if (state.farms.some((f) => Math.hypot(f.x - fx, f.z - fz) < 2)) {
@@ -1006,8 +1064,73 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.cant_place' });
             break;
           }
+          state.labor.points -= 5;
           state.farms.push({ id: `f${state.farms.length}`, x: fx, z: fz, growT: FARM_CFG.growSeconds, ready: false });
           pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
+          break;
+        }
+        case 'packTrade': {
+          if (state.tradePack?.packed) {
+            pending.push({ type: 'toast', key: 'toast.pack_already' });
+            break;
+          }
+          if (state.labor.points < 15) {
+            pending.push({ type: 'toast', key: 'toast.labor_low' });
+            break;
+          }
+          if (itemQty(state.inventory, 'wood') < 6 || itemQty(state.inventory, 'fiber') < 4) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          takeItem(state.inventory, 'wood', 6);
+          takeItem(state.inventory, 'fiber', 4);
+          state.labor.points -= 15;
+          state.tradePack = { packed: true, value: 55 };
+          addItem(state.inventory, 'trade_pack', 1);
+          pending.push({ type: 'toast', key: 'toast.pack_ready' });
+          break;
+        }
+        case 'sellTrade': {
+          if (!state.tradePack?.packed && !state.inventory.some((i) => i.id === 'trade_pack' && i.qty > 0)) {
+            pending.push({ type: 'toast', key: 'toast.pack_none' });
+            break;
+          }
+          const trader =
+            state.npcs.find((n) => n.id === state.nearNativeId && n.role === 'trader') ??
+            state.npcs.find((n) => n.role === 'trader' && Math.hypot(n.x - state.player.position.x, n.z - state.player.position.z) < 8);
+          if (!trader) {
+            pending.push({ type: 'toast', key: 'toast.pack_far' });
+            break;
+          }
+          takeItem(state.inventory, 'trade_pack', 1);
+          const value = state.tradePack?.value ?? 40;
+          state.tradePack = null;
+          state.captureScore += value;
+          addItem(state.inventory, 'scrap', 3);
+          addItem(state.inventory, 'meat', 2);
+          gainXp(12);
+          pending.push({ type: 'toast', key: 'toast.pack_sold', args: { value } });
+          break;
+        }
+        case 'drink': {
+          if (!takeItem(state.inventory, 'water_skin', 1)) {
+            // Lake sip if standing in water
+            if (!state.player.inWater) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
+          }
+          state.vitals.thirst = Math.min(100, state.vitals.thirst + 45);
+          pending.push({ type: 'toast', key: 'toast.drink' });
+          break;
+        }
+        case 'eat': {
+          if (!takeItem(state.inventory, 'meat', 1) && !takeItem(state.inventory, 'fiber', 2)) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          state.vitals.hunger = Math.min(100, state.vitals.hunger + 40);
+          pending.push({ type: 'toast', key: 'toast.eat' });
           break;
         }
         case 'toggleWard':
@@ -1168,12 +1291,23 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (p.inWater) v.stamina = Math.max(0, v.stamina - 4 * dt);
       v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? 2.5 : 0.6) * dt);
       v.hunger = Math.max(0, v.hunger - dt * 0.22);
+      v.thirst = Math.max(0, v.thirst - dt * 0.28);
       const coldPen = state.weather === 'storm' ? 0.45 : state.weather === 'rain' ? 0.25 : 0.08;
       v.warmth = Math.max(0, v.warmth - coldPen * dt);
       if (p.inWater) v.warmth = Math.max(0, v.warmth - 0.35 * dt);
       if (v.hunger < 25) v.stamina = Math.max(0, v.stamina - 2 * dt);
+      if (v.thirst < 20) v.stamina = Math.max(0, v.stamina - 3 * dt);
       if (v.warmth < 20) v.fatigue = Math.min(100, v.fatigue + 1.5 * dt);
       else v.fatigue = Math.max(0, v.fatigue - 0.8 * dt);
+
+      // Labor regen: online ~1 pt / 6s; offline applied on import via lastWallMs
+      const nowWall = Date.now();
+      const offlineSec = Math.max(0, (nowWall - state.labor.lastWallMs) / 1000);
+      if (offlineSec > 2) {
+        state.labor.points = Math.min(state.labor.max, state.labor.points + offlineSec * (1 / 12));
+      }
+      state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
+      state.labor.lastWallMs = nowWall;
 
       const speedMul = p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1;
       const canSprint = p.sprinting && v.stamina > 1;

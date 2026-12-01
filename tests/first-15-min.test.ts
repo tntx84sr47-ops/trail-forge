@@ -65,23 +65,28 @@ describe('first-15-min shared scenario', () => {
 
     // farm plot
     game.command({ type: 'craft', recipeId: 'craft_farm_plot' });
+    expect(game.state.farms.length).toBeGreaterThan(0);
     game.tick(1);
 
-    // advance time ~12 in-game minutes (timeOfDay wraps 0..1 typically)
-    for (let i = 0; i < 120; i++) game.tick(0.1); // 12s real → game time advances via tick scale
-    // force more game minutes if timeOfDay scale is slow
+    // pack → deliver → sell
+    game.command({ type: 'packTrade' });
+    expect(game.state.tradePack?.packed).toBe(true);
+    const trader = game.state.npcs.find((n) => n.role === 'trader') ?? game.state.npcs[0]!;
+    game.state.player.position.x = trader.x;
+    game.state.player.position.z = trader.z;
+    game.state.nearNativeId = trader.id;
+    const score0 = game.state.captureScore;
+    game.command({ type: 'sellTrade' });
+    expect(game.state.tradePack).toBeNull();
+    expect(game.state.captureScore).toBeGreaterThan(score0);
+
+    // advance time ~12 in-game minutes
     const t0 = game.state.timeOfDay;
-    for (let i = 0; i < 900; i++) game.tick(1); // up to 15 min wall if 1:1; still ok as unattended
+    for (let i = 0; i < 900; i++) game.tick(1);
     expect(game.state.timeOfDay).not.toBe(t0);
-
-    // trade with native if any
-    const npc = game.state.npcs.find((n) => n.role === 'trader') ?? game.state.npcs[0];
-    if (npc) {
-      game.state.nearNativeId = npc.id;
-      game.command({ type: 'nativeAct', act: 'trade' });
-    }
-
+    expect(game.state.vitals.thirst).toBeLessThan(100);
     expect(game.state.vitals.fatigue).toBeLessThanOrEqual(100);
     expect(game.state.inventory.length).toBeGreaterThan(0);
   });
 });
+

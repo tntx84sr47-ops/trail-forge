@@ -33,7 +33,11 @@ export type GameCommand =
   | { type: 'toggleWard' }
   | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' }
   | { type: 'toggleCarryAdam' }
-  | { type: 'plantFarm' };
+  | { type: 'plantFarm' }
+  | { type: 'packTrade' }
+  | { type: 'sellTrade' }
+  | { type: 'drink' }
+  | { type: 'eat' };
 
 export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
 export type Quality = 'low' | 'medium' | 'high';
@@ -201,12 +205,22 @@ export interface GameState {
     stamina: number;
     maxStamina: number;
     hunger: number;
+    thirst: number;
     warmth: number;
     fatigue: number;
     xp: number;
     xpToNext: number;
     level: number;
   };
+  /** Labor points (ArcheAge-style): spend on farms/trade; regen online + offline. */
+  labor: {
+    points: number;
+    max: number;
+    /** Wall-clock ms when labor was last synced (offline regen). */
+    lastWallMs: number;
+  };
+  /** Packed trade cargo awaiting delivery to a trader NPC. */
+  tradePack: { packed: boolean; value: number } | null;
   companion: {
     id: 'adam';
     x: number;

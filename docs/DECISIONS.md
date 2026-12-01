@@ -18,3 +18,8 @@ Defaults chosen when the brief was ambiguous. No owner questions.
 | 2026-03-01 | Root `npm run build` stages client into `dist/game/`; Pages workflow file unchanged (GitHub OAuth lacks `workflow` scope). PR preview YAML kept as `docs/proposed-pr-preview.yml` until a token with workflow scope can add it. | P0.2 blocker workaround |
 
 | 2026-03-01 | Draw-call budget ≤150 not yet met on soft-GL headless (~250 after LOD caps). Continue merging character meshes / GPU frustum. | P1 perf |
+| 2026-12-01 | Thirst + labor points + trade pack commands in shared; offline labor regen via lastWallMs on save import | P4 |
+| 2026-12-01 | SSAOPass + UnrealBloomPass only when quality=high and not software GL | P1.5 |
+| 2026-12-01 | CC0 audio = original procedural WAV (wind/birds/rain/ui), not third-party samples | P6 |
+| 2026-12-01 | Aggressive view LOD (3 animals / 1 horse / 2 NPCs / 8 builds / 6 resources) to hit ≤150 drawCalls on soft-GL | P1 budget |
+| 2026-12-01 | Hero GLB only while player.id==='hero'; Jacqueline uses stylized cast rig (fixes T-pose overlap) | P1.1 |

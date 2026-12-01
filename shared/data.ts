@@ -23,7 +23,7 @@ export interface Recipe {
   output: ItemId;
   qty: number;
   cost: Partial<Record<ItemId, number>>;
-  meta?: { farm?: boolean };
+  meta?: { farm?: boolean; labor?: number };
 }
 
 export const RECIPES = recipesJson as Recipe[];

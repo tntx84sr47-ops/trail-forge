@@ -58,7 +58,7 @@ export class BuildView {
       .map((b) => ({ b, d: Math.hypot(b.x - fx, b.z - fz) }))
       .filter((x) => x.d < 55)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 16);
+      .slice(0, 5);
     const keep = new Set(near.map((x) => x.b.uid));
     for (const { b } of near) {
       let m = this.meshes.get(b.uid);
