@@ -27,7 +27,7 @@ import {
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
-import { CameraRig } from './camera/rig';
+import { CameraRig, distToBody, setBodyOpacity, MIN_CHARACTER_DIST, type CameraBody } from './camera/rig';
 import { createControlState, DesktopInput } from './input/controls';
 import { installZoomLock } from './input/zoom-lock';
 import { mountHud } from './ui/hud';
@@ -222,6 +222,12 @@ function refreshTfApi() {
     villageHash() {
       return game.villageHash();
     },
+    cameraMinCharDist() {
+      const cam = camRig.camera.position;
+      let best = Infinity;
+      for (const b of cameraBodies()) best = Math.min(best, distToBody(cam, b));
+      return best;
+    },
     goVillageCenter(id = 'lakeside') {
       const v = game.state.villages.find((x) => x.id === id) ?? game.state.villages[0];
       if (!v) return null;
@@ -239,7 +245,7 @@ function refreshTfApi() {
       character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
       character.root.rotation.y = p.yaw + (character.facingOffset ?? 0);
       character.root.updateMatrixWorld(true);
-      camRig.snap(game, character.root, colliders);
+      camRig.snap(game, character.root, colliders, cameraBodies());
       camRig.camera.updateMatrixWorld(true);
       const e = camRig.camera.matrixWorld.elements;
       const right = new THREE.Vector3(e[0], e[1], e[2]);
@@ -465,6 +471,38 @@ function rebuildHero() {
 }
 
 /** Soft-fade a companion when they sit between the camera and the hero. */
+function cameraBodies(): CameraBody[] {
+  const st = game.state;
+  const out: CameraBody[] = [];
+  for (const n of st.npcs) out.push({ x: n.x, y: n.y, z: n.z, h: n.role === 'child' || n.profession === 'child' ? 1.15 : 1.85 });
+  for (const h of st.horses) if (!h.mounted) out.push({ x: h.x, y: h.y, z: h.z, h: 1.9 });
+  const px = st.player.position.x;
+  const pz = st.player.position.z;
+  for (const a of st.animals) {
+    if (['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind)) continue;
+    if (Math.hypot(a.x - px, a.z - pz) < 14) out.push({ x: a.x, y: a.y, z: a.z, h: 1.0 });
+  }
+  const c = st.companion;
+  if (!c.carried) out.push({ x: c.x, y: c.y, z: c.z, h: 1.2 });
+  const jac = st.companions.jacqueline;
+  if (jac.controller === 'ai' || (jac.controller === 'player' && !jac.online)) out.push({ x: jac.x, y: jac.y, z: jac.z, h: 1.8 });
+  return out;
+}
+
+const FADE_START = 3.0;
+function fadeNearBodies(cam: THREE.Vector3) {
+  const tmp: CameraBody = { x: 0, y: 0, z: 0, h: 0 };
+  fauna.eachBody((g, x, y, z, h) => {
+    tmp.x = x;
+    tmp.y = y;
+    tmp.z = z;
+    tmp.h = h;
+    const d = distToBody(cam, tmp);
+    const op = d >= FADE_START ? 1 : Math.max(0.28, 0.28 + 0.72 * ((d - MIN_CHARACTER_DIST) / (FADE_START - MIN_CHARACTER_DIST)));
+    setBodyOpacity(g, op);
+  });
+}
+
 function fadeIfOccluding(root: THREE.Object3D, cam: THREE.Vector3, hero: THREE.Vector3) {
   const toHero = new THREE.Vector3().subVectors(hero, cam);
   const len = toHero.length();
@@ -757,7 +795,8 @@ function frame(now: number) {
   }
   grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
   updateForestWind(trees, now * 0.001);
-  camRig.update(dt, game, character.root, colliders);
+  camRig.update(dt, game, character.root, colliders, false, cameraBodies());
+  fadeNearBodies(camRig.camera.position);
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);
   camRig.camera.updateProjectionMatrix();

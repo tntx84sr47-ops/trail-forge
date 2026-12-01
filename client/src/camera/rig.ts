@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 
+import { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies } from './bodies';
+export { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies };
+
 export class CameraRig {
   readonly camera: THREE.PerspectiveCamera;
   private readonly desired = new THREE.Vector3();
@@ -24,8 +27,8 @@ export class CameraRig {
   }
 
   /** Instantly place boom behind subject (for __tf.cameraBasis probes). */
-  snap(game: Game, subject: THREE.Object3D, colliders: THREE.Object3D[] = []): void {
-    this.update(10, game, subject, colliders, true);
+  snap(game: Game, subject: THREE.Object3D, colliders: THREE.Object3D[] = [], bodies: readonly CameraBody[] = []): void {
+    this.update(10, game, subject, colliders, true, bodies);
   }
 
   update(
@@ -34,6 +37,7 @@ export class CameraRig {
     subject: THREE.Object3D,
     colliders: THREE.Object3D[],
     snap = false,
+    bodies: readonly CameraBody[] = [],
   ): void {
     const p = game.state.player;
     const head = new THREE.Vector3(0, p.crouching ? 1.15 : 1.55, 0).applyMatrix4(subject.matrixWorld);
@@ -87,9 +91,28 @@ export class CameraRig {
       const a = 1 - Math.pow(0.0012, dt);
       this.current.lerp(this.boomTarget, a);
     }
+    if (bodies.length) pushOutOfBodies(this.current, bodies);
     this.camera.position.copy(this.current);
     // Slight look-down so the hero sits in the lower third without cropping crowns
     this.look.set(head.x, head.y - 0.12, head.z);
     this.camera.lookAt(this.look);
   }
+}
+
+/** Per-instance material clone on first use so fading one villager never fades the shared material. */
+export function setBodyOpacity(root: THREE.Object3D, opacity: number): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || Array.isArray(m.material)) return;
+    let mat = m.material as THREE.Material & { opacity: number; transparent: boolean; depthWrite: boolean };
+    if (opacity >= 0.99 && !m.userData.fadeClone) return;
+    if (!m.userData.fadeClone) {
+      mat = mat.clone() as typeof mat;
+      m.material = mat;
+      m.userData.fadeClone = true;
+    }
+    mat.transparent = opacity < 0.99;
+    mat.opacity = opacity;
+    mat.depthWrite = opacity > 0.9;
+  });
 }

@@ -272,6 +272,14 @@ export class FaunaView {
   private npcs = new Map<string, THREE.Group>();
   private t = 0;
 
+  eachBody(cb: (g: THREE.Group, x: number, y: number, z: number, h: number) => void): void {
+    for (const m of this.npcs.values()) cb(m, m.position.x, m.position.y, m.position.z, 1.85);
+    for (const m of this.horses.values()) cb(m, m.position.x, m.position.y, m.position.z, 1.9);
+    for (const m of this.animals.values()) {
+      if (!m.userData.fly) cb(m, m.position.x, m.position.y, m.position.z, 1.0);
+    }
+  }
+
   sync(animals: AnimalState[], horses: HorseState[], npcs: NpcState[], dt = 0, focus?: { x: number; z: number }) {
     this.t += dt;
     const fx = focus?.x ?? 0;
