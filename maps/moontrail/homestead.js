@@ -17,7 +17,7 @@
     { id: 'lakeside', x: 55, z: 40, zone: 'shore', ru: 'Озеро · вода', en: 'Lakeside · water', risk: 1 },
   ];
 
-  const RES = ['wood', 'stone', 'fiber', 'resin', 'scrap', 'bait', 'water', 'hide', 'fish', 'clay', 'shell', 'bone', 'cloth'];
+  const RES = ['wood', 'stone', 'fiber', 'resin', 'scrap', 'bait', 'water', 'hide', 'fish', 'clay', 'shell', 'bone', 'cloth', 'meat'];
 
   const RECIPES = [
     { id: 'campfire', ru: 'Костёр', en: 'Campfire', need: { wood: 8, stone: 4 }, unlockTier: 0, build: 'campfire', tip: { ru: 'Тепло и крафт у огня', en: 'Warmth & crafting at the fire' } },
@@ -75,7 +75,7 @@
       claimed: false,
       plotId: null,
       tier: 0,
-      inv: { wood: 0, stone: 0, fiber: 0, resin: 0, scrap: 0, bait: 0, water: 0, hide: 0, fish: 0, clay: 0, shell: 0, bone: 0, cloth: 0 },
+      inv: { wood: 0, stone: 0, fiber: 0, resin: 0, scrap: 0, bait: 0, water: 0, hide: 0, fish: 0, clay: 0, shell: 0, bone: 0, cloth: 0, meat: 0 },
       stash: {},
       skills: { capture: 0, gather: 0, craft: 0, petcare: 0 },
       built: [],
@@ -173,11 +173,19 @@
   function onCaptureSuccess(animalType) {
     const h = ensure();
     if (!h.claimed) return;
-    addInv('hide', 1 + (animalType === 'moose' || animalType === 'bear' ? 1 : 0));
+    addInv('hide', 1 + (animalType === 'moose' || animalType === 'bear' || animalType === 'horse' ? 1 : 0));
     addInv('bait', 1);
     if (animalType === 'wolf') addInv('scrap', 1);
+    // bones / meat for armor & cooking progression
+    if (animalType === 'moose' || animalType === 'bear' || animalType === 'boar' || animalType === 'horse') {
+      addInv('bone', 1 + (animalType === 'moose' || animalType === 'bear' ? 1 : 0));
+      addInv('meat', 1 + (animalType === 'bear' ? 1 : 0));
+    } else if (Math.random() < 0.35) {
+      addInv('bone', 1);
+    }
     addSkill('capture', 6 + (h.captureBonus || 0));
     if (typeof persist === 'function') persist();
+    try { if (window.TrailGear) TrailGear.ensure(); } catch (e) {}
   }
 
   function craft(recipeId) {

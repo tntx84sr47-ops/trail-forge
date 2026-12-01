@@ -144,7 +144,7 @@
       id: 'jerky', slot: null, tier: 0, kind: 'consumable',
       ru: 'Вяленое мясо', en: 'Jerky',
       soft: 0, hard: 0, projectile: 0, cold: 0, wet: 0, mobility: 0, warmth: 0, maxCond: 1,
-      craft: { bait: 2 }, stack: 5, heal: 12, hunger: 35, color: '#a05030',
+      craft: { meat: 1 }, stack: 5, heal: 12, hunger: 35, color: '#a05030',
     },
     canteen: {
       id: 'canteen', slot: null, tier: 0, kind: 'consumable',
@@ -486,7 +486,13 @@
         else return { ok: false, reason: 'locked' };
       }
     }
-    if (!payCraft(d.craft)) return { ok: false, reason: 'resources' };
+    // jerky: accept bait if no meat
+    if (recipeId === 'jerky') {
+      const inv = hsInv() || {};
+      if ((inv.meat || 0) < 1 && (inv.bait || 0) >= 2) {
+        if (!payCraft({ bait: 2 })) return { ok: false, reason: 'resources' };
+      } else if (!payCraft(d.craft)) return { ok: false, reason: 'resources' };
+    } else if (!payCraft(d.craft)) return { ok: false, reason: 'resources' };
     const item = makeItem(recipeId, d.stack ? 1 : 1);
     if (!addToBag(item)) {
       // refund

@@ -4017,7 +4017,7 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
       id: 'jerky', slot: null, tier: 0, kind: 'consumable',
       ru: 'Вяленое мясо', en: 'Jerky',
       soft: 0, hard: 0, projectile: 0, cold: 0, wet: 0, mobility: 0, warmth: 0, maxCond: 1,
-      craft: { bait: 2 }, stack: 5, heal: 12, hunger: 35, color: '#a05030',
+      craft: { meat: 1 }, stack: 5, heal: 12, hunger: 35, color: '#a05030',
     },
     canteen: {
       id: 'canteen', slot: null, tier: 0, kind: 'consumable',
@@ -4359,7 +4359,13 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
         else return { ok: false, reason: 'locked' };
       }
     }
-    if (!payCraft(d.craft)) return { ok: false, reason: 'resources' };
+    // jerky: accept bait if no meat
+    if (recipeId === 'jerky') {
+      const inv = hsInv() || {};
+      if ((inv.meat || 0) < 1 && (inv.bait || 0) >= 2) {
+        if (!payCraft({ bait: 2 })) return { ok: false, reason: 'resources' };
+      } else if (!payCraft(d.craft)) return { ok: false, reason: 'resources' };
+    } else if (!payCraft(d.craft)) return { ok: false, reason: 'resources' };
     const item = makeItem(recipeId, d.stack ? 1 : 1);
     if (!addToBag(item)) {
       // refund
@@ -5390,11 +5396,8 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
       inv.hide = (inv.hide || 0) + hide;
       inv.bone = (inv.bone || 0) + bone;
       inv.bait = (inv.bait || 0) + bait;
-      // meat as bait-adjacent + cloth-ish "meat" tracked as bait+fiber flavor; use hide bucket note
+      inv.meat = (inv.meat || 0) + meat;
       inv.fiber = (inv.fiber || 0) + Math.max(1, meat - 2); // sinew
-      // store meat count on horses stats / homestead items
-      if (!Array.isArray(save.homestead.items)) save.homestead.items = [];
-      for (let i = 0; i < meat; i++) save.homestead.items.push('horse_meat');
     }
     h.stable = h.stable.filter(function (x) {
       return x.id !== horse.id;
@@ -5653,7 +5656,7 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
     { id: 'lakeside', x: 55, z: 40, zone: 'shore', ru: 'Озеро · вода', en: 'Lakeside · water', risk: 1 },
   ];
 
-  const RES = ['wood', 'stone', 'fiber', 'resin', 'scrap', 'bait', 'water', 'hide', 'fish', 'clay', 'shell', 'bone', 'cloth'];
+  const RES = ['wood', 'stone', 'fiber', 'resin', 'scrap', 'bait', 'water', 'hide', 'fish', 'clay', 'shell', 'bone', 'cloth', 'meat'];
 
   const RECIPES = [
     { id: 'campfire', ru: 'Костёр', en: 'Campfire', need: { wood: 8, stone: 4 }, unlockTier: 0, build: 'campfire', tip: { ru: 'Тепло и крафт у огня', en: 'Warmth & crafting at the fire' } },
@@ -5711,7 +5714,7 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
       claimed: false,
       plotId: null,
       tier: 0,
-      inv: { wood: 0, stone: 0, fiber: 0, resin: 0, scrap: 0, bait: 0, water: 0, hide: 0, fish: 0, clay: 0, shell: 0, bone: 0, cloth: 0 },
+      inv: { wood: 0, stone: 0, fiber: 0, resin: 0, scrap: 0, bait: 0, water: 0, hide: 0, fish: 0, clay: 0, shell: 0, bone: 0, cloth: 0, meat: 0 },
       stash: {},
       skills: { capture: 0, gather: 0, craft: 0, petcare: 0 },
       built: [],
@@ -5809,11 +5812,19 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
   function onCaptureSuccess(animalType) {
     const h = ensure();
     if (!h.claimed) return;
-    addInv('hide', 1 + (animalType === 'moose' || animalType === 'bear' ? 1 : 0));
+    addInv('hide', 1 + (animalType === 'moose' || animalType === 'bear' || animalType === 'horse' ? 1 : 0));
     addInv('bait', 1);
     if (animalType === 'wolf') addInv('scrap', 1);
+    // bones / meat for armor & cooking progression
+    if (animalType === 'moose' || animalType === 'bear' || animalType === 'boar' || animalType === 'horse') {
+      addInv('bone', 1 + (animalType === 'moose' || animalType === 'bear' ? 1 : 0));
+      addInv('meat', 1 + (animalType === 'bear' ? 1 : 0));
+    } else if (Math.random() < 0.35) {
+      addInv('bone', 1);
+    }
     addSkill('capture', 6 + (h.captureBonus || 0));
     if (typeof persist === 'function') persist();
+    try { if (window.TrailGear) TrailGear.ensure(); } catch (e) {}
   }
 
   function craft(recipeId) {
@@ -11533,7 +11544,7 @@ function renderHomestead(){
   const sk=$('#hsSkills');
   const labels=ru?{capture:'Отлов',gather:'Добыча',craft:'Крафт',petcare:'Питомцы'}:{capture:'Capture',gather:'Gather',craft:'Craft',petcare:'Pets'};
   sk.innerHTML=Object.keys(labels).map(k=>'<div class="hs-stat"><b>'+s.skills[k]+'</b><span>'+labels[k]+'</span></div>').join('');
-  const resLab=ru?{wood:'Дерево',stone:'Камень',fiber:'Волокно',resin:'Смола',scrap:'Металл',bait:'Приманка',water:'Вода',hide:'Шкура',fish:'Рыба',clay:'Глина',shell:'Ракушка',bone:'Кость',cloth:'Ткань'}:{wood:'Wood',stone:'Stone',fiber:'Fiber',resin:'Resin',scrap:'Scrap',bait:'Bait',water:'Water',hide:'Hide',fish:'Fish',clay:'Clay',shell:'Shell',bone:'Bone',cloth:'Cloth'};
+  const resLab=ru?{wood:'Дерево',stone:'Камень',fiber:'Волокно',resin:'Смола',scrap:'Металл',bait:'Приманка',water:'Вода',hide:'Шкура',fish:'Рыба',clay:'Глина',shell:'Ракушка',bone:'Кость',cloth:'Ткань',meat:'Мясо'}:{wood:'Wood',stone:'Stone',fiber:'Fiber',resin:'Resin',scrap:'Scrap',bait:'Bait',water:'Water',hide:'Hide',fish:'Fish',clay:'Clay',shell:'Shell',bone:'Bone',cloth:'Cloth',meat:'Meat'};
   $('#hsInvTitle').textContent=ru?'Карманы':'Pockets';
   $('#hsInv').innerHTML=Trailstead.RES.map(k=>'<div class="hs-res">'+resLab[k]+'<em>'+(s.inv[k]|0)+'</em></div>').join('');
   $('#hsCraftTitle').textContent=ru?'Верстак':'Crafting';

@@ -54,10 +54,10 @@ const result = await page.evaluate(() => {
     const h = Trailstead.ensure();
     h.claimed = true;
     h.tier = 2;
-    Object.assign(h.inv, { fiber: 200, hide: 80, wood: 100, scrap: 200, bone: 40, bait: 20, resin: 20, cloth: 20 });
+    Object.assign(h.inv, { fiber: 200, hide: 80, wood: 100, scrap: 200, bone: 40, bait: 20, resin: 20, cloth: 20, meat: 20 });
   } else {
     __WT.save.homestead = __WT.save.homestead || {};
-    __WT.save.homestead.inv = { fiber: 200, hide: 80, wood: 100, scrap: 200, bone: 40, bait: 20, resin: 20, cloth: 20 };
+    __WT.save.homestead.inv = { fiber: 200, hide: 80, wood: 100, scrap: 200, bone: 40, bait: 20, resin: 20, cloth: 20, meat: 20 };
   }
 
   if (window.TrailScience) {
@@ -113,7 +113,10 @@ const result = await page.evaluate(() => {
 
   // homestead tab
   __WT.showScreen('homestead');
-  if (typeof setHsTab === 'function') setHsTab('gear');
+  const gearTab = document.querySelector('#hsTabs [data-hs-tab="gear"]');
+  if (gearTab) gearTab.click();
+  else if (typeof setHsTab === 'function') setHsTab('gear');
+  if (window.TrailGear) TrailGear.renderPane();
   out.pane = !!document.getElementById('hsPaneGear') && !document.getElementById('hsPaneGear').hidden;
   out.paneHtml = (document.getElementById('hsPaneGear')?.innerHTML || '').length;
 

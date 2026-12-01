@@ -576,11 +576,8 @@
       inv.hide = (inv.hide || 0) + hide;
       inv.bone = (inv.bone || 0) + bone;
       inv.bait = (inv.bait || 0) + bait;
-      // meat as bait-adjacent + cloth-ish "meat" tracked as bait+fiber flavor; use hide bucket note
+      inv.meat = (inv.meat || 0) + meat;
       inv.fiber = (inv.fiber || 0) + Math.max(1, meat - 2); // sinew
-      // store meat count on horses stats / homestead items
-      if (!Array.isArray(save.homestead.items)) save.homestead.items = [];
-      for (let i = 0; i < meat; i++) save.homestead.items.push('horse_meat');
     }
     h.stable = h.stable.filter(function (x) {
       return x.id !== horse.id;
