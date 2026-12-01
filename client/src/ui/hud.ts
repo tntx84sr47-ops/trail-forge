@@ -419,6 +419,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     nativeBar.hidden = false;
     const hpPct = Math.max(0, Math.min(100, (n.hp / n.maxHp) * 100));
+    const canHire = !n.hostile && n.hiredT <= 0 && n.role !== 'child' && n.role !== 'elder';
     const stance = n.hostile
       ? t('native.mood.hostile')
       : n.hiredT > 0
@@ -430,7 +431,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <div class="native-hp"><i style="width:${hpPct}%"></i></div>
         <div class="row">
           <button data-na="trade" ${n.hostile ? 'disabled' : ''}>${t('native.trade')}</button>
-          <button data-na="hire" ${n.hostile || n.hiredT > 0 ? 'disabled' : ''}>${t('native.hire')}</button>
+          <button data-na="hire" title="${t('toast.native_no_hire')}" ${canHire ? '' : 'disabled'}>${t('native.hire')}</button>
           <button data-na="fight">${t('native.fight')}</button>
           <button data-na="raid">${t('native.raid')}</button>
           <button data-na="gift" ${n.hostile ? 'disabled' : ''}>${t('native.gift')}</button>
