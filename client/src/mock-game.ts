@@ -107,6 +107,19 @@ export interface PlacedBuild {
   open?: boolean;
 }
 
+export type ResourceKind = 'tree' | 'stone' | 'fiber' | 'scrap';
+
+export interface ResourceNode {
+  id: string;
+  kind: ResourceKind;
+  x: number;
+  y: number;
+  z: number;
+  hp: number;
+  maxHp: number;
+  respawn: number;
+}
+
 export interface GameState {
   seed: number;
   mapId: MapId;
@@ -157,6 +170,8 @@ export interface GameState {
   saveCode: string;
   captureScore: number;
   nearNativeId: string | null;
+  nearResourceId: string | null;
+  resources: ResourceNode[];
   companion: {
     id: 'adam';
     x: number;
@@ -386,6 +401,102 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     return out;
   }
 
+  function spawnResources(): ResourceNode[] {
+    const out: ResourceNode[] = [];
+    let id = 0;
+    const add = (kind: ResourceKind, x: number, z: number, maxHp: number) => {
+      out.push({
+        id: `r${id++}`,
+        kind,
+        x,
+        y: heightAt(x, z),
+        z,
+        hp: maxHp,
+        maxHp,
+        respawn: 0,
+      });
+    };
+
+    // Immediate ring at camp — spawn is camp+(0,4), so trees must be arm's reach
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      add('tree', camp.x + Math.sin(ang) * 5.5, camp.z + Math.cos(ang) * 5.5, 3);
+    }
+    // Harvestable trees in dense rings around camp (axe targets)
+    for (let ring = 0; ring < 5; ring++) {
+      const r = 10 + ring * 7;
+      const n = 10 + ring * 3;
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + ring * 0.2;
+        const jitter = ((i * 13) % 5) - 2;
+        add('tree', camp.x + Math.sin(ang) * (r + jitter), camp.z + Math.cos(ang) * (r + jitter), 3);
+      }
+    }
+    // Extra grove toward the lake (camera-forward)
+    const face = Math.atan2(lake.x - camp.x, lake.z - camp.z);
+    for (let i = 0; i < 28; i++) {
+      const ang = face + (Math.random() - 0.5) * 1.5;
+      const r = 12 + Math.random() * 40;
+      add('tree', camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r, 3);
+    }
+
+    // Stone outcrops — rocky patches near camp + ridge
+    for (let i = 0; i < 36; i++) {
+      const ang = (i / 36) * Math.PI * 2;
+      const r = 11 + (i % 6) * 8;
+      add('stone', camp.x + Math.cos(ang) * r + ((i * 7) % 5), camp.z + Math.sin(ang) * r, 3);
+    }
+    for (let i = 0; i < 18; i++) {
+      const ang = face + 0.9 + (i / 18) * 0.8;
+      const r = 20 + i * 2.2;
+      add('stone', camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r, 4);
+    }
+
+    // Fiber bushes in meadow clumps
+    for (let c = 0; c < 6; c++) {
+      const cx = camp.x + Math.sin(face + c * 0.9) * (14 + c * 6);
+      const cz = camp.z + Math.cos(face + c * 0.9) * (14 + c * 6);
+      for (let i = 0; i < 7; i++) {
+        add('fiber', cx + ((i * 3) % 5) - 2, cz + ((i * 5) % 5) - 2, 2);
+      }
+    }
+
+    // Scrap piles right by camp / pier path
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2;
+      add('scrap', camp.x + Math.cos(ang) * (6 + (i % 3)), camp.z + Math.sin(ang) * (6 + (i % 3)) + 1, 2);
+    }
+    for (let i = 0; i < 8; i++) {
+      add('scrap', camp.x + Math.sin(face) * (15 + i * 3), camp.z + Math.cos(face) * (15 + i * 3), 2);
+    }
+    return out;
+  }
+
+  const TOOL_FOR: Record<ResourceKind, ItemId> = {
+    tree: 'axe',
+    stone: 'pick',
+    fiber: 'sickle',
+    scrap: 'pick', // scrap piles share pick with stone outcrops
+  };
+  const DROP_FOR: Record<ResourceKind, { id: ItemId; base: number }> = {
+    tree: { id: 'wood', base: 3 },
+    stone: { id: 'stone', base: 2 },
+    fiber: { id: 'fiber', base: 2 },
+    scrap: { id: 'scrap', base: 2 },
+  };
+  const TOAST_FOR: Record<ResourceKind, string> = {
+    tree: 'toast.wood',
+    stone: 'toast.stone',
+    fiber: 'toast.fiber',
+    scrap: 'toast.scrap',
+  };
+  const ANIM_FOR: Record<ResourceKind, string> = {
+    tree: 'swing_axe',
+    stone: 'swing_pick',
+    fiber: 'use_tool',
+    scrap: 'use_tool',
+  };
+
   const state: GameState = {
     seed,
     mapId,
@@ -439,6 +550,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { id: 'hammer', qty: 1 },
     ],
     animals: spawnFauna(mapId),
+    resources: spawnResources(),
     horses: [
       { id: 'h1', x: camp.x + 12, y: heightAt(camp.x + 12, camp.z + 8), z: camp.z + 8, yaw: 0.5, mounted: false, tamed: true },
       { id: 'h2', x: camp.x - 14, y: heightAt(camp.x - 14, camp.z + 16), z: camp.z + 16, yaw: -0.7, mounted: false, tamed: false },
@@ -464,6 +576,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     saveCode: '',
     captureScore: 0,
     nearNativeId: null,
+    nearResourceId: null,
   };
 
   let moveX = 0;
@@ -523,25 +636,47 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const tool = equipped();
           const p = state.player.position;
           const helpBonus = state.companion.helping || !state.companion.carried ? 1 : 0;
-          if (tool === 'axe') {
-            addItem(state.inventory, 'wood', 3 + helpBonus);
-            pending.push({ type: 'chop', x: p.x, z: p.z }, { type: 'toast', key: helpBonus ? 'toast.wood_adam' : 'toast.wood' });
-            state.player.anim = 'swing_axe';
+          // Gather from nearest matching resource node in front/around player
+          const gatherKinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => TOOL_FOR[k] === tool);
+          if (gatherKinds.length) {
+            let best: ResourceNode | null = null;
+            let bestD = 6.5;
+            for (const n of state.resources) {
+              if (n.hp <= 0) continue;
+              if (!gatherKinds.includes(n.kind)) continue;
+              const d = Math.hypot(n.x - p.x, n.z - p.z);
+              if (d < bestD) {
+                bestD = d;
+                best = n;
+              }
+            }
+            if (!best) {
+              pending.push({ type: 'toast', key: 'toast.gather_far' });
+              state.player.anim = ANIM_FOR[gatherKinds[0]];
+              break;
+            }
+            best.hp -= 1;
+            const drop = DROP_FOR[best.kind];
+            const qty = drop.base + helpBonus;
+            addItem(state.inventory, drop.id, qty);
+            const toastKey = helpBonus ? `${TOAST_FOR[best.kind]}_adam` : TOAST_FOR[best.kind];
+            pending.push(
+              { type: 'toast', key: toastKey, args: { qty } },
+              { type: 'fx', name: 'gather', x: best.x, y: best.y + 1, z: best.z },
+            );
+            if (best.kind === 'tree') pending.push({ type: 'chop', x: best.x, z: best.z });
+            if (best.hp <= 0) {
+              best.respawn = 28 + hash(best.id.length * 17) * 22;
+              pending.push({ type: 'toast', key: 'toast.gather_cleared' });
+            }
+            state.player.anim = ANIM_FOR[best.kind];
             state.companion.anim = 'help';
             state.companion.helping = true;
-          } else if (tool === 'pick') {
-            addItem(state.inventory, 'stone', 2 + helpBonus);
-            pending.push({ type: 'toast', key: helpBonus ? 'toast.stone_adam' : 'toast.stone' });
-            state.player.anim = 'swing_pick';
-            state.companion.anim = 'help';
-            state.companion.helping = true;
-          } else if (tool === 'sickle') {
-            addItem(state.inventory, 'fiber', 2 + helpBonus);
-            pending.push({ type: 'toast', key: helpBonus ? 'toast.fiber_adam' : 'toast.fiber' });
-            state.player.anim = 'use_tool';
-            state.companion.anim = 'help';
-            state.companion.helping = true;
-          } else if (tool === 'hammer') {
+            state.nearResourceId = best.id;
+            break;
+          }
+          if (tool === 'hammer') {
+            // Hammer without scrap nearby opens build
             state.panel = 'build';
             state.build.selected = 'foundation';
           } else {
@@ -705,6 +840,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.panel = null;
           state.animals = spawnFauna(mapId);
           state.npcs = spawnNatives();
+          state.resources = spawnResources();
+          state.nearResourceId = null;
           state.companion.carried = false;
           state.companion.x = state.player.position.x + 1.2;
           state.companion.z = state.player.position.z + 1.2;
@@ -871,6 +1008,29 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (d < 4.5) near = n.id;
       }
       state.nearNativeId = near;
+
+      // Resource respawn + proximity prompt for equipped tool
+      let nearRes: string | null = null;
+      const tool = equipped();
+      let nearResD = 7.5;
+      for (const n of state.resources) {
+        if (n.hp <= 0) {
+          n.respawn -= dt;
+          if (n.respawn <= 0) {
+            n.hp = n.maxHp;
+            n.y = heightAt(n.x, n.z);
+          }
+          continue;
+        }
+        n.y = heightAt(n.x, n.z);
+        if (TOOL_FOR[n.kind] !== tool) continue;
+        const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
+        if (d < nearResD) {
+          nearResD = d;
+          nearRes = n.id;
+        }
+      }
+      state.nearResourceId = nearRes;
 
       const horiz = Math.hypot(p.velocity.x, p.velocity.z);
       if (p.mounted) p.anim = horiz > 0.4 ? 'ride_horse' : 'ride_horse';

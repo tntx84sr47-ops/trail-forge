@@ -62,6 +62,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="toast" class="toast" hidden></div>
     <div id="reticle" class="reticle" hidden></div>
     <div id="nativeBar" class="native-bar" hidden></div>
+    <div id="gatherBar" class="gather-bar" hidden></div>
 
     <div class="stick" id="stick"><div class="knob" id="knob"></div><div class="stick-hint" data-i18n="hint.sprint_stick"></div></div>
     <div class="look-pad" id="lookPad"></div>
@@ -102,6 +103,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
   const nativeBar = root.querySelector('#nativeBar') as HTMLElement;
+  const gatherBar = root.querySelector('#gatherBar') as HTMLElement;
   const langBtn = root.querySelector('[data-act="lang"]') as HTMLButtonElement;
   const aimBtn = root.querySelector('[data-btn="aim"]') as HTMLButtonElement;
 
@@ -394,6 +396,27 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     );
   }
 
+  function renderGather() {
+    const id = game.state.nearResourceId;
+    // Prefer gather prompt when a matching tool is out (natives stay in nativeBar)
+    if (!id) {
+      gatherBar.hidden = true;
+      return;
+    }
+    const n = game.state.resources.find((x) => x.id === id);
+    if (!n || n.hp <= 0) {
+      gatherBar.hidden = true;
+      return;
+    }
+    gatherBar.hidden = false;
+    const pct = Math.round((n.hp / n.maxHp) * 100);
+    gatherBar.innerHTML = `
+      <div class="gather-card">
+        <b>${t('gather.' + n.kind)}</b>
+        <div class="gather-hp"><i style="width:${pct}%"></i></div>
+      </div>`;
+  }
+
   let lastPanel: string | null = null;
   renderMenu();
 
@@ -427,6 +450,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
       renderHotbar();
       renderNative();
+      renderGather();
       const tool = g.state.hotbar[g.state.hotbarIndex];
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       aimBtn.style.display = ranged ? 'grid' : 'none';

@@ -13,6 +13,7 @@ import {
 } from './actors/character';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
+import { ResourceView } from './world/resources';
 import { CameraRig } from './camera/rig';
 import { createControlState, DesktopInput } from './input/controls';
 import { mountHud } from './ui/hud';
@@ -61,9 +62,10 @@ scene.add(terrain, water, grass, trees, camp);
 
 const fauna = new FaunaView();
 const builds = new BuildView();
-scene.add(fauna.group, builds.group);
+const resources = new ResourceView();
+scene.add(fauna.group, builds.group, resources.group);
 // Debug counts for density checks (dev / soft-GL QA)
-(window as unknown as { __tf?: unknown }).__tf = {
+(window as unknown as { __tf?: Record<string, unknown> }).__tf = {
   counts: () => ({
     animals: game.state.animals.length,
     birds: game.state.animals.filter((a) =>
@@ -72,7 +74,24 @@ scene.add(fauna.group, builds.group);
     natives: game.state.npcs.length,
     horses: game.state.horses.length,
     trees: (trees.children[0] as THREE.InstancedMesh | undefined)?.count ?? 0,
+    resources: game.state.resources.length,
+    byKind: game.state.resources.reduce(
+      (acc, n) => {
+        acc[n.kind] = (acc[n.kind] ?? 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    ),
   }),
+  goNear(kind?: string) {
+    const n = game.state.resources.find((r) => r.hp > 0 && (!kind || r.kind === kind));
+    if (!n) return null;
+    game.state.player.position.x = n.x + 1.2;
+    game.state.player.position.z = n.z + 1.2;
+    game.state.player.position.y = game.heightAt(n.x, n.z) + 1;
+    game.state.player.yaw = Math.atan2(n.x - game.state.player.position.x, n.z - game.state.player.position.z);
+    return n.id;
+  },
 };
 
 const camRig = new CameraRig();
@@ -113,18 +132,6 @@ function rebuildWorld() {
   mapEpoch = `${game.state.mapId}-${game.state.quality}`;
   applyQuality();
   if (isSoftware) sky.sun.castShadow = false;
-  const tf = (window as unknown as { __tf?: { counts: () => unknown } }).__tf;
-  if (tf) {
-    tf.counts = () => ({
-      animals: game.state.animals.length,
-      birds: game.state.animals.filter((a) =>
-        ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
-      ).length,
-      natives: game.state.npcs.length,
-      horses: game.state.horses.length,
-      trees: (trees.children[0] as THREE.InstancedMesh | undefined)?.count ?? 0,
-    });
-  }
 }
 
 function rebuildHero() {
@@ -268,6 +275,7 @@ function frame(now: number) {
   adam.setVisibleBody(true);
 
   fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
+  resources.sync(game.state.resources, dt, p.position, game.state.nearResourceId);
   builds.setGhost(
     game.state.build.selected,
     game.state.build.ghostX,

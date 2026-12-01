@@ -97,6 +97,20 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
   padding: 10px 12px; color: var(--ink);
 }
 .native-card .row, .panel .row, .build-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gather-bar {
+  pointer-events: none; position: absolute; left: 50%; top: 14%; transform: translateX(-50%);
+  width: min(340px, 86vw); z-index: 4;
+}
+.gather-card {
+  background: rgba(12,18,14,.82); border: 1px solid rgba(120,180,100,.45); border-radius: 12px;
+  padding: 8px 12px; color: var(--ink); text-align: center; font-size: 14px;
+}
+.gather-hp {
+  margin-top: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden;
+}
+.gather-hp i {
+  display: block; height: 100%; background: linear-gradient(90deg, #6aaa48, #c4a15a); font-style: normal;
+}
 
 .panel {
   pointer-events: auto; position: absolute; left: 50%; top: 16%; transform: translateX(-50%);
