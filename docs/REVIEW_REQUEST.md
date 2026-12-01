@@ -31,7 +31,7 @@ Checklist: Controls/UX closed; **V1–V9 living villages closed**; **Z + G close
 
 **Z** — viewport `maximum-scale=1,user-scalable=no`; CSS `touch-action`; JS blocks `gesture*` / `dblclick` / rapid double-`touchend`; `#zoomReset` if `visualViewport.scale ≠ 1`.
 
-**G** — `docs/ART.md` + `docs/CREDITS.md`; ACES/hemi/PCFSoft/fog/sky; grass-first splat; dense instanced flora; Fresnel water; blob shadows; FOV60 / dist 5.5; high/med/low tiers; ≤150 draw calls; six land shots + style ref.
+**G** — `docs/ART.md` + `docs/CREDITS.md`; ACES/hemi/PCF/fog/sky; grass-first splat; dense instanced flora; Fresnel water; blob shadows; FOV60 / dist 5.5; high/med/low tiers; ≤150 draw calls; six land shots + style ref.
 
 ## Controls / UX
 

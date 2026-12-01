@@ -33,7 +33,7 @@ Style target: stylized low-poly close to **Valheim / Sea of Thieves-lite / Arche
 
 1. **ACESFilmic** tone map + **sRGB** output; exposure ~1.12 (low) / 1.16 (med) / 1.20 (high).
 2. **HemisphereLight** sky `#B8D8FF` / ground `#6E8A48` — bounce greens into the frame.
-3. **Warm DirectionalLight** with **PCFSoft** shadows; one tight cascade (~±28 m) locked to the player.
+3. **Warm DirectionalLight** with **PCF** soft-filtered shadows (Three r16x+); one tight cascade (~±28 m) locked to the player.
 4. **SSAO** only on high (desktop); bloom subtle for fire/sun.
 5. **FogExp2** colored like the sky horizon — haze, not grey soup.
 6. Sky gradient + sun disc + soft cloud billboards; sunset shifts hemi/fog toward peach.
@@ -47,7 +47,7 @@ Style target: stylized low-poly close to **Valheim / Sea of Thieves-lite / Arche
 | Flowers | 80 | 320 | 900 |
 | Reeds | 180 | 400 | 700 |
 | GLB forest | off | off | on (Quaternius) |
-| Shadows | off | PCFSoft | PCFSoft + AO |
+| Shadows | off | PCF | PCF + AO |
 | Terrain segs | 80 | 120 | 180 |
 
 - Hero-relative grass bias (~65% in play ring).

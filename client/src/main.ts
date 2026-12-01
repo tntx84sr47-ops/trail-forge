@@ -117,7 +117,8 @@ function applyQuality() {
   const q = game.state.quality;
   const soft = isSoftware || q === 'low' || game.state.batterySaver;
   renderer.shadowMap.enabled = !soft && (q === 'high' || q === 'medium');
-  if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Three r16x+: PCFSoftShadowMap removed — PCFShadowMap is the soft-filtered path
+  if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMappingExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
   const useFx = !soft && q === 'high' && composer && ssaoPass && bloomPass;
