@@ -1103,12 +1103,23 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" data-dt="root">${t('dialog.back')}</button>`;
     }
 
+    // Back / Goodbye always visible in a fixed footer; ✕ always visible in the header (Claude fix:
+    // on 390px-tall phones the in-body Back button ended up below the screen edge).
+    const navRe = /<button type="button" data-dt="(?:root|closed)">[^<]*<\/button>/g;
+    body = body.replace(navRe, '');
+    const foot =
+      d.tab === 'root'
+        ? `<button type="button" data-dt="closed">${t('dialog.bye')}</button>`
+        : `<button type="button" data-dt="root">${t('dialog.back')}</button><button type="button" data-dt="closed">${t('dialog.bye')}</button>`;
     panelEl.innerHTML = `<div class="dialog-sheet">
-      <h3>${name} · ${prof}</h3>
-      <p class="muted">${vName} · ${mood} · ${stance}</p>
-      <div class="rel-bar"><i class="rel-fill" style="width:${Math.max(0, Math.min(100, (rel + 100) / 2))}%"></i></div>
-      <p class="dlg-line">${line}</p>
-      ${body}
+      <div class="dlg-head"><h3>${name} · ${prof}</h3><button type="button" class="dlg-x" data-dt="closed" aria-label="${t('dialog.bye')}">✕</button></div>
+      <div class="dlg-scroll">
+        <p class="muted">${vName} · ${mood} · ${stance}</p>
+        <div class="rel-bar"><i class="rel-fill" style="width:${Math.max(0, Math.min(100, (rel + 100) / 2))}%"></i></div>
+        <p class="dlg-line">${line}</p>
+        ${body}
+      </div>
+      <div class="dlg-foot">${foot}</div>
     </div>`;
 
     // Delegated handlers once per rebuild

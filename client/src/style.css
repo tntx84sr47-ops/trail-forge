@@ -559,3 +559,13 @@ html, body, #app, #hud, #game-canvas {
   .cmap-card { max-height: 52%; font-size: 11px; padding: 6px 8px; }
   .cmap-costs { max-height: 2.8em; }
 }
+
+/* Dialog sheet: header ✕ and footer Back/Goodbye always on screen; only the middle scrolls (Claude fix) */
+#panel:has(> .dialog-sheet) { overflow: hidden; display: flex; flex-direction: column; }
+#panel > .dialog-sheet { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.dialog-sheet .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; }
+.dialog-sheet .dlg-head h3 { margin: 0; }
+.dialog-sheet .dlg-x { min-width: 44px; min-height: 44px; font-size: 20px; line-height: 1; }
+.dialog-sheet .dlg-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
+.dialog-sheet .dlg-foot { flex: 0 0 auto; display: flex; gap: 8px; justify-content: flex-end; padding-top: 8px; margin-top: 6px; border-top: 1px solid rgba(255,255,255,.14); }
+.dialog-sheet .dlg-foot button { min-height: 44px; min-width: 104px; }

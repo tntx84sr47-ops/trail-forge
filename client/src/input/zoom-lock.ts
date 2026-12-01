@@ -25,6 +25,10 @@ export function installZoomLock(root: HTMLElement = document.body): ZoomLockHand
   let lastTapMs = 0;
   const onTouchEnd = (e: TouchEvent) => {
     if (isEditable(e.target)) return;
+    // Never swallow quick taps on controls: buttons/panels already have touch-action: manipulation
+    // (no double-tap zoom there), and preventDefault on touchend cancels the click on iOS.
+    const el = e.target as Element | null;
+    if (el && el.closest && el.closest('button,a,[role="button"],input,select,textarea,label,#panel,#menu,#hotbar,[data-btn],[data-act]')) return;
     const now = performance.now();
     if (e.touches.length === 0 && now - lastTapMs < 300) {
       e.preventDefault();
