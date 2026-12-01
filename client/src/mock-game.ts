@@ -84,6 +84,8 @@ export interface HorseState {
   tamed: boolean;
 }
 
+export type NpcJob = 'wander' | 'gather' | 'build' | 'social' | 'rest' | 'hunt' | 'care' | 'home';
+
 export interface NpcState {
   id: string;
   role: 'trader' | 'rancher' | 'child' | 'hunter' | 'elder' | 'migrant';
@@ -94,6 +96,17 @@ export interface NpcState {
   y: number;
   z: number;
   yaw: number;
+  /** Village home they belong to (not the player camp). */
+  homeX: number;
+  homeZ: number;
+  villageId: string;
+  job: NpcJob;
+  jobT: number;
+  tx: number;
+  tz: number;
+  anim: 'idle' | 'walk' | 'work' | 'build';
+  age: number; // seconds lived; children mature over time
+  cool: number; // reproduction / build cooldown
 }
 
 export interface PlacedBuild {
@@ -105,6 +118,8 @@ export interface PlacedBuild {
   z: number;
   rot: number;
   open?: boolean;
+  /** Built by native village AI — not player-owned. */
+  native?: boolean;
 }
 
 export type ResourceKind = 'tree' | 'stone' | 'fiber' | 'scrap';
@@ -403,38 +418,157 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     return out;
   }
 
+  let npcSeq = 0;
+  let nativeBuildSeq = 0;
+  const NATIVE_CAP = 48;
+  const VILLAGE_CAP = 16;
+
+  function makeNpc(
+    role: NpcState['role'],
+    mood: NpcState['mood'],
+    gender: 'f' | 'm',
+    palette: number,
+    x: number,
+    z: number,
+    homeX: number,
+    homeZ: number,
+    villageId: string,
+    age = 120,
+  ): NpcState {
+    const id = `n${npcSeq++}`;
+    return {
+      id,
+      role,
+      mood,
+      gender,
+      palette,
+      x,
+      y: heightAt(x, z),
+      z,
+      yaw: Math.random() * Math.PI * 2,
+      homeX,
+      homeZ,
+      villageId,
+      job: 'wander',
+      jobT: 2 + Math.random() * 6,
+      tx: x,
+      tz: z,
+      anim: 'idle',
+      age,
+      cool: 8 + Math.random() * 20,
+    };
+  }
+
   function spawnNatives(): NpcState[] {
+    npcSeq = 0;
+    nativeBuildSeq = 0;
     const roles: NpcState['role'][] = ['trader', 'rancher', 'hunter', 'elder', 'child', 'migrant', 'hunter', 'trader', 'rancher', 'elder'];
     const moods: NpcState['mood'][] = ['trade', 'hire', 'idle', 'care', 'care', 'trade', 'raid', 'hire', 'idle', 'trade'];
     const out: NpcState[] = [];
-    let i = 0;
-    const addCluster = (cx: number, cz: number, count: number, radius: number) => {
+    const addVillage = (villageId: string, cx: number, cz: number, count: number, radius: number) => {
       for (let k = 0; k < count; k++) {
         const ang = (k / count) * Math.PI * 2 + k * 0.15;
-        const r = radius * (0.35 + (k % 4) * 0.2);
+        const r = radius * (0.4 + (k % 4) * 0.18);
         const x = cx + Math.cos(ang) * r;
         const z = cz + Math.sin(ang) * r;
-        out.push({
-          id: `n${i}`,
-          role: roles[i % roles.length],
-          mood: moods[i % moods.length],
-          gender: i % 2 === 0 ? 'f' : 'm',
-          palette: i % 4,
-          x,
-          y: heightAt(x, z),
-          z,
-          yaw: ang + Math.PI,
-        });
-        i++;
+        const i = out.length;
+        out.push(
+          makeNpc(
+            roles[i % roles.length],
+            moods[i % moods.length],
+            i % 2 === 0 ? 'f' : 'm',
+            i % 4,
+            x,
+            z,
+            cx,
+            cz,
+            villageId,
+            roles[i % roles.length] === 'child' ? 20 + (i % 40) : 90 + (i % 80),
+          ),
+        );
       }
     };
-    // Camp circle — always visible from start
-    addCluster(camp.x - 2, camp.z + 4, 12, 14);
-    // Lakeside village
-    addCluster(lake.x - 75, lake.z + 8, 10, 16);
-    // Meadow hunters
-    addCluster(camp.x + 42, camp.z - 28, 8, 12);
+    // Only a couple of greeters near the player camp — the real life is in villages
+    addVillage('camp-edge', camp.x + 18, camp.z - 10, 3, 8);
+    // Lakeside village (main community)
+    addVillage('lakeside', lake.x - 75, lake.z + 8, 12, 18);
+    // Meadow hunters / ranchers
+    addVillage('meadow', camp.x + 48, camp.z - 36, 9, 14);
+    // Ridge gatherers farther out
+    addVillage('ridge', camp.x - 62, camp.z + 44, 8, 14);
     return out;
+  }
+
+  function seedVillageBuilds(): PlacedBuild[] {
+    const out: PlacedBuild[] = [];
+    const villages = [
+      { x: lake.x - 75, z: lake.z + 8 },
+      { x: camp.x + 48, z: camp.z - 36 },
+      { x: camp.x - 62, z: camp.z + 44 },
+    ];
+    let u = 0;
+    for (const v of villages) {
+      const pieces: BuildId[] = ['foundation', 'wall', 'wall', 'crate', 'bed', 'pen', 'workbench'];
+      for (let i = 0; i < pieces.length; i++) {
+        const ang = (i / pieces.length) * Math.PI * 2;
+        const r = 3 + (i % 3) * 2.2;
+        out.push({
+          uid: `nbseed${u++}`,
+          id: pieces[i],
+          mat: 'wood',
+          x: v.x + Math.cos(ang) * r,
+          y: heightAt(v.x + Math.cos(ang) * r, v.z + Math.sin(ang) * r),
+          z: v.z + Math.sin(ang) * r,
+          rot: ang,
+          native: true,
+        });
+      }
+    }
+    nativeBuildSeq = u;
+    return out;
+  }
+
+  const BUILD_CYCLE: BuildId[] = ['foundation', 'wall', 'crate', 'bed', 'workbench', 'pen', 'gate', 'roof'];
+
+  function pickNativeJob(n: NpcState): NpcJob {
+    if (n.role === 'child') return Math.random() < 0.55 ? 'wander' : 'social';
+    if (n.role === 'elder') return Math.random() < 0.4 ? 'rest' : Math.random() < 0.5 ? 'social' : 'care';
+    if (n.role === 'hunter') return Math.random() < 0.55 ? 'hunt' : Math.random() < 0.5 ? 'gather' : 'home';
+    if (n.role === 'rancher') return Math.random() < 0.45 ? 'build' : Math.random() < 0.5 ? 'care' : 'wander';
+    if (n.role === 'trader') return Math.random() < 0.4 ? 'social' : Math.random() < 0.5 ? 'gather' : 'wander';
+    return Math.random() < 0.35 ? 'build' : Math.random() < 0.5 ? 'gather' : 'wander';
+  }
+
+  function nativeJobTarget(
+    n: NpcState,
+    job: NpcJob,
+    resources: ResourceNode[],
+    npcs: NpcState[],
+  ): { x: number; z: number } {
+    const ang = Math.random() * Math.PI * 2;
+    if (job === 'home' || job === 'rest' || job === 'care') {
+      return { x: n.homeX + Math.cos(ang) * (2 + Math.random() * 5), z: n.homeZ + Math.sin(ang) * (2 + Math.random() * 5) };
+    }
+    if (job === 'build') {
+      const ring = 4 + Math.random() * 10;
+      return { x: n.homeX + Math.cos(ang) * ring, z: n.homeZ + Math.sin(ang) * ring };
+    }
+    if (job === 'hunt') {
+      const r = 18 + Math.random() * 28;
+      return { x: n.homeX + Math.cos(ang) * r, z: n.homeZ + Math.sin(ang) * r };
+    }
+    if (job === 'gather') {
+      const nearby = resources.filter((r) => r.hp > 0 && Math.hypot(r.x - n.homeX, r.z - n.homeZ) < 55);
+      const node = nearby.length ? nearby[Math.floor(Math.random() * nearby.length)] : null;
+      if (node) return { x: node.x + (Math.random() - 0.5) * 2, z: node.z + (Math.random() - 0.5) * 2 };
+      return { x: n.homeX + Math.cos(ang) * 14, z: n.homeZ + Math.sin(ang) * 14 };
+    }
+    if (job === 'social') {
+      const other = npcs.find((o) => o.villageId === n.villageId && o.id !== n.id);
+      if (other) return { x: other.x + (Math.random() - 0.5), z: other.z + (Math.random() - 0.5) };
+    }
+    const r = 6 + Math.random() * 16;
+    return { x: n.homeX + Math.cos(ang) * r, z: n.homeZ + Math.sin(ang) * r };
   }
 
   function spawnResources(): ResourceNode[] {
@@ -690,7 +824,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { id: 'h5', x: camp.x + 5, y: heightAt(camp.x + 5, camp.z + 28), z: camp.z + 28, yaw: 2.2, mounted: false, tamed: false },
     ],
     npcs: spawnNatives(),
-    builds: [],
+    builds: seedVillageBuilds(),
     build: {
       selected: null,
       rot: 0,
@@ -1002,6 +1136,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.panel = null;
           state.animals = spawnFauna(mapId);
           state.npcs = spawnNatives();
+          state.builds = seedVillageBuilds();
           state.resources = spawnResources();
           state.nearResourceId = null;
           state.vitals = {
@@ -1193,16 +1328,125 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         a.anim = bird ? 'fly' : water ? 'swim' : croc ? (d < 10 ? 'walk' : 'idle') : a.fear > 0.2 ? 'run' : 'walk';
       }
 
-      // natives idle drift + proximity
+      // Native village life: walk, work, build, socialize, reproduce — away from clinging to the player
       let near: string | null = null;
+      const nativeBuilds = state.builds.filter((b) => b.native).length;
       for (const n of state.npcs) {
-        n.yaw += Math.sin(state.timeOfDay * 8 + n.palette) * dt * 0.35;
-        // slow wander so villages feel alive
-        n.x += Math.sin(n.yaw) * dt * 0.35;
-        n.z += Math.cos(n.yaw) * dt * 0.35;
+        n.age += dt;
+        n.cool = Math.max(0, n.cool - dt);
+        n.jobT -= dt;
+
+        // Children grow into migrants / ranchers
+        if (n.role === 'child' && n.age > 90) {
+          n.role = Math.random() < 0.5 ? 'migrant' : 'rancher';
+          n.mood = 'idle';
+        }
+
+        if (n.jobT <= 0) {
+          n.job = pickNativeJob(n);
+          n.jobT = 4 + Math.random() * 10;
+          const t = nativeJobTarget(n, n.job, state.resources, state.npcs);
+          n.tx = t.x;
+          n.tz = t.z;
+        }
+
+        const dx = n.tx - n.x;
+        const dz = n.tz - n.z;
+        const dist = Math.hypot(dx, dz);
+        const working = n.job === 'gather' || n.job === 'build' || n.job === 'hunt' || n.job === 'care';
+        if (dist > 0.55) {
+          const spd = n.role === 'child' ? 1.35 : n.role === 'elder' ? 0.85 : n.job === 'hunt' ? 1.7 : 1.25;
+          n.yaw = Math.atan2(dx, dz);
+          n.x += Math.sin(n.yaw) * spd * dt;
+          n.z += Math.cos(n.yaw) * spd * dt;
+          n.anim = 'walk';
+        } else {
+          // Arrived — do the job in place
+          if (n.job === 'build' && n.cool <= 0 && nativeBuilds < 42) {
+            const bid = BUILD_CYCLE[nativeBuildSeq % BUILD_CYCLE.length];
+            nativeBuildSeq++;
+            state.builds.push({
+              uid: `nb${nativeBuildSeq}`,
+              id: bid,
+              mat: bid === 'furnace' ? 'stone' : 'wood',
+              x: n.x + (Math.random() - 0.5) * 1.2,
+              y: heightAt(n.x, n.z),
+              z: n.z + (Math.random() - 0.5) * 1.2,
+              rot: (Math.floor(Math.random() * 4) * Math.PI) / 2,
+              native: true,
+            });
+            n.cool = 14 + Math.random() * 18;
+            n.anim = 'build';
+            n.jobT = 2.5;
+          } else if (working) {
+            n.anim = n.job === 'build' ? 'build' : 'work';
+            // Light gather pressure near village resources
+            if (n.job === 'gather' && Math.random() < dt * 0.35) {
+              const node = state.resources.find(
+                (r) => r.hp > 0 && Math.hypot(r.x - n.x, r.z - n.z) < 3.2,
+              );
+              if (node) {
+                node.hp = Math.max(0, node.hp - 1);
+                if (node.hp <= 0) node.respawn = 35 + Math.random() * 40;
+              }
+            }
+          } else {
+            n.anim = 'idle';
+            n.yaw += Math.sin(state.timeOfDay * 6 + n.palette) * dt * 0.5;
+          }
+        }
+
+        // Stay loosely bound to their village (don't follow the player)
+        const homeDist = Math.hypot(n.x - n.homeX, n.z - n.homeZ);
+        if (homeDist > 48) {
+          n.job = 'home';
+          n.jobT = 6;
+          n.tx = n.homeX;
+          n.tz = n.homeZ;
+        }
+
         n.y = heightAt(n.x, n.z);
         const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
         if (d < 4.5) near = n.id;
+      }
+
+      // Reproduction: pair of adults in the same village → new child (capped)
+      if (state.npcs.length < NATIVE_CAP && Math.random() < dt * 0.08) {
+        const byVillage = new Map<string, NpcState[]>();
+        for (const n of state.npcs) {
+          if (n.role === 'child' || n.cool > 0) continue;
+          const list = byVillage.get(n.villageId) ?? [];
+          list.push(n);
+          byVillage.set(n.villageId, list);
+        }
+        for (const [vid, adults] of byVillage) {
+          if (state.npcs.filter((n) => n.villageId === vid).length >= VILLAGE_CAP) continue;
+          const males = adults.filter((n) => n.gender === 'm');
+          const females = adults.filter((n) => n.gender === 'f');
+          if (!males.length || !females.length) continue;
+          const m = males[Math.floor(Math.random() * males.length)];
+          const f = females[Math.floor(Math.random() * females.length)];
+          if (Math.hypot(m.x - f.x, m.z - f.z) > 8) continue;
+          const ang = Math.random() * Math.PI * 2;
+          const child = makeNpc(
+            'child',
+            'care',
+            Math.random() < 0.5 ? 'f' : 'm',
+            (m.palette + f.palette) % 4,
+            f.x + Math.cos(ang) * 1.2,
+            f.z + Math.sin(ang) * 1.2,
+            f.homeX,
+            f.homeZ,
+            vid,
+            0,
+          );
+          child.job = 'wander';
+          child.anim = 'idle';
+          m.cool = 55;
+          f.cool = 55;
+          state.npcs.push(child);
+          break;
+        }
       }
       state.nearNativeId = near;
 

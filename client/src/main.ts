@@ -131,6 +131,16 @@ scene.add(fauna.group, builds.group, resources.group);
     game.state.player.pitch = -0.18;
     return true;
   },
+  goVillage(id = 'lakeside') {
+    const n = game.state.npcs.find((x) => x.villageId === id) ?? game.state.npcs[0];
+    if (!n) return null;
+    game.state.player.position.x = n.homeX + 6;
+    game.state.player.position.z = n.homeZ + 4;
+    game.state.player.position.y = game.heightAt(n.homeX, n.homeZ) + 1;
+    game.state.player.yaw = Math.atan2(n.homeX - game.state.player.position.x, n.homeZ - game.state.player.position.z);
+    game.state.player.pitch = -0.1;
+    return n.villageId;
+  },
 };
 
 const camRig = new CameraRig();

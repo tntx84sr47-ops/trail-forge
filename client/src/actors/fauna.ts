@@ -313,6 +313,11 @@ export function createNpcMesh(n: NpcState): THREE.Group {
   g.add(hips);
   g.userData.role = n.role;
   g.userData.mood = n.mood;
+  g.userData.hips = hips;
+  g.userData.thighL = thighL;
+  g.userData.thighR = thighR;
+  g.userData.armL = armL;
+  g.userData.armR = armR;
   return g;
 }
 
@@ -361,6 +366,13 @@ export class FaunaView {
       m.rotation.y = h.yaw;
       m.visible = !h.mounted && Math.hypot(h.x - fx, h.z - fz) < 100;
     }
+    const alive = new Set(npcs.map((n) => n.id));
+    for (const [id, m] of this.npcs) {
+      if (!alive.has(id)) {
+        this.group.remove(m);
+        this.npcs.delete(id);
+      }
+    }
     for (const n of npcs) {
       let m = this.npcs.get(n.id);
       if (!m) {
@@ -368,9 +380,39 @@ export class FaunaView {
         this.npcs.set(n.id, m);
         this.group.add(m);
       }
+      // Children may mature — refresh scale via hips
+      if (m.userData.hips) {
+        const scale = n.role === 'child' ? 0.62 : n.role === 'elder' ? 0.92 : 1;
+        (m.userData.hips as THREE.Group).scale.setScalar(scale);
+      }
       m.position.set(n.x, n.y, n.z);
       m.rotation.y = n.yaw;
-      m.visible = Math.hypot(n.x - fx, n.z - fz) < 110;
+      m.visible = Math.hypot(n.x - fx, n.z - fz) < 130;
+
+      const phase = this.t * (n.anim === 'walk' ? 9 : n.anim === 'work' || n.anim === 'build' ? 7 : 2);
+      const s = Math.sin(phase);
+      const thighL = m.userData.thighL as THREE.Object3D | undefined;
+      const thighR = m.userData.thighR as THREE.Object3D | undefined;
+      const armL = m.userData.armL as THREE.Object3D | undefined;
+      const armR = m.userData.armR as THREE.Object3D | undefined;
+      if (thighL && thighR && armL && armR) {
+        if (n.anim === 'walk') {
+          thighL.rotation.x = s * 0.55;
+          thighR.rotation.x = -s * 0.55;
+          armL.rotation.x = -s * 0.45;
+          armR.rotation.x = s * 0.45;
+        } else if (n.anim === 'work' || n.anim === 'build') {
+          thighL.rotation.x = 0.15;
+          thighR.rotation.x = -0.1;
+          armR.rotation.x = -1.1 + s * 0.7;
+          armL.rotation.x = -0.35;
+        } else {
+          thighL.rotation.x = s * 0.04;
+          thighR.rotation.x = -s * 0.04;
+          armL.rotation.x = 0.08;
+          armR.rotation.x = -0.08;
+        }
+      }
     }
   }
 }
