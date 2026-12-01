@@ -1,15 +1,14 @@
 /**
- * Stub shared/ API until Claude ships the real game core.
- * Contract (do not invent alternate shapes — extend via docs/requests.md):
- *   const game = createGame({ seed, mapId, save })
- *   game.command({ type, ... })
- *   game.tick(dt)
- *   game.state  (read-only)
- *   game.events
- *   game.heightAt(x, z)
+ * Stub shared/ API — same contract Claude will ship in shared/.
+ * Extend only via docs/requests.md when shapes must change.
  */
+import { HOTBAR_TOOLS, type ItemId } from './data/items';
+import { RECIPES } from './data/recipes';
+import { BUILDABLES, type BuildId, type BuildMat } from './data/buildables';
 
 export type MapId = 'moontrail' | 'florida';
+export type CameraMode = 'third' | 'first';
+export type CharId = 'jacqueline' | 'adam';
 
 export type GameCommand =
   | { type: 'move'; x: number; z: number; sprint?: boolean }
@@ -17,14 +16,39 @@ export type GameCommand =
   | { type: 'jump' }
   | { type: 'crouch'; on: boolean }
   | { type: 'action' }
-  | { type: 'setCharacter'; id: 'jacqueline' | 'adam' }
-  | { type: 'setCameraMode'; mode: 'third' | 'first' };
+  | { type: 'setCharacter'; id: CharId }
+  | { type: 'setCameraMode'; mode: CameraMode }
+  | { type: 'hotbar'; slot: number }
+  | { type: 'aim'; on: boolean }
+  | { type: 'fire' }
+  | { type: 'craft'; recipeId: string }
+  | { type: 'buildSelect'; id: BuildId | null }
+  | { type: 'buildRotate' }
+  | { type: 'buildPlace' }
+  | { type: 'buildCancel' }
+  | { type: 'setMat'; mat: BuildMat }
+  | { type: 'mount' }
+  | { type: 'dismount' }
+  | { type: 'openPanel'; panel: PanelId | null }
+  | { type: 'setQuality'; q: Quality }
+  | { type: 'setFamily'; on: boolean }
+  | { type: 'newGame'; mapId: MapId; character: CharId }
+  | { type: 'exportSave' }
+  | { type: 'toggleWard' };
+
+export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
+export type Quality = 'low' | 'medium' | 'high';
 
 export type GameEvent =
   | { type: 'land'; soft: boolean }
   | { type: 'splash' }
   | { type: 'interact'; targetId: string }
-  | { type: 'toast'; key: string };
+  | { type: 'toast'; key: string; args?: Record<string, string | number> }
+  | { type: 'capture'; animalId: string; zone: string; distance: number; score: number }
+  | { type: 'chop'; x: number; z: number }
+  | { type: 'build'; id: string }
+  | { type: 'fx'; name: string; x: number; y: number; z: number }
+  | { type: 'sound'; name: string };
 
 export interface Vec3 {
   x: number;
@@ -32,12 +56,63 @@ export interface Vec3 {
   z: number;
 }
 
+export interface InvStack {
+  id: ItemId;
+  qty: number;
+}
+
+export interface AnimalState {
+  id: string;
+  kind: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  anim: string;
+  fear: number;
+}
+
+export interface HorseState {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  mounted: boolean;
+  tamed: boolean;
+}
+
+export interface NpcState {
+  id: string;
+  role: 'trader' | 'rancher' | 'child';
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+export interface PlacedBuild {
+  uid: string;
+  id: BuildId;
+  mat: BuildMat;
+  x: number;
+  y: number;
+  z: number;
+  rot: number;
+  open?: boolean;
+}
+
 export interface GameState {
   seed: number;
   mapId: MapId;
   timeOfDay: number;
+  weather: 'clear' | 'rain' | 'storm';
+  wind: number;
+  quality: Quality;
+  familyMode: boolean;
+  localeReady: true;
   player: {
-    id: 'jacqueline' | 'adam';
+    id: CharId;
     position: Vec3;
     velocity: Vec3;
     yaw: number;
@@ -47,16 +122,42 @@ export interface GameState {
     sprinting: boolean;
     inWater: boolean;
     anim: string;
+    aiming: boolean;
+    mounted: boolean;
+    slots: { shirt: string; pants: string; hair: string; accent: string };
   };
-  cameraMode: 'third' | 'first';
+  cameraMode: CameraMode;
   camp: Vec3;
   lake: Vec3;
+  hotbar: (ItemId | null)[];
+  hotbarIndex: number;
+  inventory: InvStack[];
+  animals: AnimalState[];
+  horses: HorseState[];
+  npcs: NpcState[];
+  builds: PlacedBuild[];
+  build: {
+    selected: BuildId | null;
+    rot: number;
+    mat: BuildMat;
+    ghostX: number;
+    ghostY: number;
+    ghostZ: number;
+    canPlace: boolean;
+  };
+  ward: { on: boolean; upkeepDays: number; radius: number };
+  panel: PanelId | null;
+  journal: string[];
+  album: string[];
+  saveCode: string;
+  captureScore: number;
 }
 
 export interface Game {
   readonly state: GameState;
   readonly events: GameEvent[];
   heightAt(x: number, z: number): number;
+  canPlace(id: BuildId, x: number, y: number, z: number, rot: number): { ok: boolean; reason?: string };
   command(cmd: GameCommand): void;
   tick(dt: number): void;
   drainEvents(): GameEvent[];
@@ -101,9 +202,23 @@ function fbm(x: number, z: number, seed: number): number {
   return sum / norm;
 }
 
+function addItem(inv: InvStack[], id: ItemId, qty: number) {
+  const row = inv.find((r) => r.id === id);
+  if (row) row.qty += qty;
+  else inv.push({ id, qty });
+}
+
+function takeItem(inv: InvStack[], id: ItemId, qty: number): boolean {
+  const row = inv.find((r) => r.id === id);
+  if (!row || row.qty < qty) return false;
+  row.qty -= qty;
+  if (row.qty <= 0) inv.splice(inv.indexOf(row), 1);
+  return true;
+}
+
 export function createGame(opts: CreateGameOpts = {}): Game {
   const seed = opts.seed ?? 42;
-  const mapId: MapId = opts.mapId ?? 'moontrail';
+  let mapId: MapId = opts.mapId ?? 'moontrail';
   const camp = { x: 0, y: 0, z: 0 };
   const lake = { x: 180, y: 0, z: -120 };
 
@@ -114,44 +229,143 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     const bowl = Math.max(0, 1 - lakeDist / 95);
     const rolling = (fbm(x * 0.004, z * 0.004, seed) - 0.5) * 28;
     const ridges = (fbm(x * 0.012 + 20, z * 0.012, seed + 3) - 0.5) * 10;
-    const base = 8 + rolling + ridges;
-    const waterCut = bowl * bowl * 14;
-    return base - waterCut;
+    const florida = mapId === 'florida' ? Math.sin(x * 0.01) * 2 + 1 : 0;
+    const base = 8 + rolling + ridges + florida;
+    return base - bowl * bowl * 14;
   };
 
   camp.y = heightAt(camp.x, camp.z);
   lake.y = heightAt(lake.x, lake.z) + 0.2;
+  const waterLevel = heightAt(lake.x + 70, lake.z) - 1.5;
+
+  const kindsMoon = ['deer', 'boar', 'wolf', 'elk', 'fox', 'rabbit', 'bird', 'fish'];
+  const kindsFla = ['anolis', 'iguana', 'gecko', 'alligator', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock', 'manatee'];
+
+  function spawnFauna(mid: MapId): AnimalState[] {
+    const kinds = mid === 'florida' ? kindsFla : kindsMoon;
+    const out: AnimalState[] = [];
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * Math.PI * 2;
+      const r = 40 + (i % 5) * 25;
+      const x = Math.cos(ang) * r + (i % 3) * 8;
+      const z = Math.sin(ang) * r - 20;
+      out.push({
+        id: `a${i}`,
+        kind: kinds[i % kinds.length],
+        x,
+        y: heightAt(x, z),
+        z,
+        yaw: ang,
+        anim: 'idle',
+        fear: 0,
+      });
+    }
+    return out;
+  }
 
   const state: GameState = {
     seed,
     mapId,
     timeOfDay: 0.38,
+    weather: 'clear',
+    wind: 0.4,
+    quality: 'high',
+    familyMode: false,
+    localeReady: true,
     player: {
       id: 'jacqueline',
-      position: { x: camp.x, y: camp.y + 1.0, z: camp.z + 4 },
+      position: { x: camp.x, y: camp.y + 1, z: camp.z + 4 },
       velocity: { x: 0, y: 0, z: 0 },
-      yaw: 0,
+      yaw: Math.atan2(lake.x, lake.z - 4),
       pitch: 0.12,
       grounded: true,
       crouching: false,
       sprinting: false,
       inWater: false,
       anim: 'idle',
+      aiming: false,
+      mounted: false,
+      slots: {
+        shirt: '#3a3f45',
+        pants: '#2c3340',
+        hair: '#d8c48a',
+        accent: '#d98aa8',
+      },
     },
     cameraMode: 'third',
     camp: { ...camp },
     lake: { ...lake },
+    hotbar: [...HOTBAR_TOOLS],
+    hotbarIndex: 0,
+    inventory: [
+      { id: 'wood', qty: 24 },
+      { id: 'stone', qty: 12 },
+      { id: 'fiber', qty: 16 },
+      { id: 'hide', qty: 2 },
+      { id: 'scrap', qty: 4 },
+      { id: 'hammer', qty: 1 },
+    ],
+    animals: spawnFauna(mapId),
+    horses: [
+      {
+        id: 'h1',
+        x: 12,
+        y: heightAt(12, 8),
+        z: 8,
+        yaw: 0.5,
+        mounted: false,
+        tamed: true,
+      },
+    ],
+    npcs: [
+      { id: 'n1', role: 'trader', x: -8, y: heightAt(-8, 6), z: 6, yaw: 1 },
+      { id: 'n2', role: 'rancher', x: 18, y: heightAt(18, 10), z: 10, yaw: -0.4 },
+      { id: 'n3', role: 'child', x: -3, y: heightAt(-3, 10), z: 10, yaw: 0.2 },
+    ],
+    builds: [],
+    build: {
+      selected: null,
+      rot: 0,
+      mat: 'wood',
+      ghostX: 0,
+      ghostY: 0,
+      ghostZ: 0,
+      canPlace: false,
+    },
+    ward: { on: false, upkeepDays: 3, radius: 18 },
+    panel: 'menu',
+    journal: ['journal.start'],
+    album: [],
+    saveCode: '',
+    captureScore: 0,
   };
 
   let moveX = 0;
   let moveZ = 0;
   let wantJump = false;
+  let weatherT = 0;
   const pending: GameEvent[] = [];
+  let uid = 1;
 
-  const waterLevel = (() => {
-    // Approximate shoreline height near lake center
-    return heightAt(lake.x + 70, lake.z) - 1.5;
-  })();
+  const equipped = () => state.hotbar[state.hotbarIndex];
+
+  const canPlace = (id: BuildId, x: number, _y: number, z: number, _rot: number) => {
+    const def = BUILDABLES.find((b) => b.id === id);
+    if (!def) return { ok: false, reason: 'unknown' };
+    if (Math.hypot(x - state.camp.x, z - state.camp.z) > state.ward.radius + 8 && state.ward.on === false) {
+      // allow near camp always
+    }
+    for (const b of state.builds) {
+      if (Math.hypot(b.x - x, b.z - z) < 1.2) return { ok: false, reason: 'overlap' };
+    }
+    const h = heightAt(x, z);
+    if (h < waterLevel + 0.5) return { ok: false, reason: 'water' };
+    for (const [k, v] of Object.entries(def.cost)) {
+      const have = state.inventory.find((i) => i.id === (k as ItemId))?.qty ?? 0;
+      if (have < (v ?? 0)) return { ok: false, reason: 'cost' };
+    }
+    return { ok: true };
+  };
 
   const api: Game = {
     get state() {
@@ -161,6 +375,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       return pending;
     },
     heightAt,
+    canPlace,
     command(cmd) {
       switch (cmd.type) {
         case 'move':
@@ -178,23 +393,222 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'crouch':
           state.player.crouching = cmd.on;
           break;
-        case 'action':
-          pending.push({ type: 'interact', targetId: 'world' });
+        case 'action': {
+          const tool = equipped();
+          const p = state.player.position;
+          if (tool === 'axe') {
+            addItem(state.inventory, 'wood', 3);
+            pending.push({ type: 'chop', x: p.x, z: p.z }, { type: 'toast', key: 'toast.wood' });
+            state.player.anim = 'swing_axe';
+          } else if (tool === 'pick') {
+            addItem(state.inventory, 'stone', 2);
+            pending.push({ type: 'toast', key: 'toast.stone' });
+            state.player.anim = 'swing_pick';
+          } else if (tool === 'sickle') {
+            addItem(state.inventory, 'fiber', 2);
+            pending.push({ type: 'toast', key: 'toast.fiber' });
+            state.player.anim = 'use_tool';
+          } else if (tool === 'hammer') {
+            state.panel = 'build';
+            state.build.selected = 'foundation';
+          } else {
+            pending.push({ type: 'interact', targetId: 'world' });
+          }
           break;
+        }
         case 'setCharacter':
           state.player.id = cmd.id;
+          if (cmd.id === 'adam') {
+            state.player.slots = { shirt: '#4a6a8a', pants: '#3d4a3a', hair: '#3b2a1c', accent: '#6a90b8' };
+          } else {
+            state.player.slots = { shirt: '#3a3f45', pants: '#2c3340', hair: '#d8c48a', accent: '#d98aa8' };
+          }
           break;
         case 'setCameraMode':
           state.cameraMode = cmd.mode;
+          break;
+        case 'hotbar':
+          state.hotbarIndex = ((cmd.slot % 6) + 6) % 6;
+          break;
+        case 'aim':
+          state.player.aiming = cmd.on && (equipped() === 'dart_rifle' || equipped() === 'net_gun');
+          if (state.player.aiming) state.player.anim = equipped() === 'dart_rifle' ? 'aim_dart' : 'throw_net';
+          break;
+        case 'fire': {
+          if (!state.player.aiming && equipped() !== 'lasso') break;
+          const tool = equipped();
+          const p = state.player;
+          let best: AnimalState | null = null;
+          let bestD = 40;
+          for (const a of state.animals) {
+            const d = Math.hypot(a.x - p.position.x, a.z - p.position.z);
+            if (d < bestD) {
+              bestD = d;
+              best = a;
+            }
+          }
+          if (tool === 'lasso') {
+            const h = state.horses[0];
+            if (h && Math.hypot(h.x - p.position.x, h.z - p.position.z) < 12) {
+              h.tamed = true;
+              state.player.anim = 'throw_lasso';
+              pending.push({ type: 'toast', key: 'toast.lasso' });
+            }
+            break;
+          }
+          if (best) {
+            const score = Math.max(5, Math.round(40 - bestD));
+            state.captureScore += score;
+            state.album.push(best.kind);
+            addItem(state.inventory, 'meat', 1);
+            addItem(state.inventory, 'hide', 1);
+            pending.push({
+              type: 'capture',
+              animalId: best.id,
+              zone: mapId,
+              distance: bestD,
+              score,
+            });
+            pending.push({ type: 'toast', key: 'toast.capture', args: { score, kind: best.kind } });
+            best.x += 80;
+            best.z += 80;
+            best.y = heightAt(best.x, best.z);
+          } else {
+            pending.push({ type: 'toast', key: 'toast.miss' });
+          }
+          state.player.aiming = false;
+          break;
+        }
+        case 'craft': {
+          const r = RECIPES.find((x) => x.id === cmd.recipeId);
+          if (!r) break;
+          for (const [k, v] of Object.entries(r.cost)) {
+            if (!takeItem(state.inventory, k as ItemId, v ?? 0)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              return;
+            }
+          }
+          addItem(state.inventory, r.output, r.qty);
+          pending.push({ type: 'toast', key: 'toast.crafted' });
+          break;
+        }
+        case 'buildSelect':
+          state.build.selected = cmd.id;
+          state.panel = cmd.id ? 'build' : state.panel;
+          break;
+        case 'buildRotate':
+          state.build.rot = (state.build.rot + Math.PI / 2) % (Math.PI * 2);
+          break;
+        case 'buildPlace': {
+          const b = state.build;
+          if (!b.selected || !b.canPlace) {
+            pending.push({ type: 'toast', key: 'toast.cant_place' });
+            break;
+          }
+          const def = BUILDABLES.find((x) => x.id === b.selected)!;
+          for (const [k, v] of Object.entries(def.cost)) takeItem(state.inventory, k as ItemId, v ?? 0);
+          const placed: PlacedBuild = {
+            uid: `b${uid++}`,
+            id: b.selected,
+            mat: b.mat,
+            x: b.ghostX,
+            y: b.ghostY,
+            z: b.ghostZ,
+            rot: b.rot,
+            open: b.selected === 'door' ? false : undefined,
+          };
+          state.builds.push(placed);
+          pending.push({ type: 'build', id: placed.uid }, { type: 'fx', name: 'place', x: placed.x, y: placed.y, z: placed.z });
+          break;
+        }
+        case 'buildCancel':
+          state.build.selected = null;
+          break;
+        case 'setMat':
+          state.build.mat = cmd.mat;
+          break;
+        case 'mount': {
+          const h = state.horses[0];
+          if (!h?.tamed) break;
+          if (Math.hypot(h.x - state.player.position.x, h.z - state.player.position.z) > 4) break;
+          h.mounted = true;
+          state.player.mounted = true;
+          state.player.anim = 'ride_horse';
+          break;
+        }
+        case 'dismount': {
+          const h = state.horses[0];
+          if (h) h.mounted = false;
+          state.player.mounted = false;
+          break;
+        }
+        case 'openPanel':
+          state.panel = cmd.panel;
+          break;
+        case 'setQuality':
+          state.quality = cmd.q;
+          break;
+        case 'setFamily':
+          state.familyMode = cmd.on;
+          break;
+        case 'newGame':
+          mapId = cmd.mapId;
+          state.mapId = cmd.mapId;
+          state.player.id = cmd.character;
+          state.panel = null;
+          state.animals = spawnFauna(mapId);
+          state.journal = ['journal.start'];
+          pending.push({ type: 'toast', key: 'toast.new_game' });
+          break;
+        case 'exportSave':
+          state.saveCode = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, score: state.captureScore, map: state.mapId }))));
+          pending.push({ type: 'toast', key: 'toast.saved' });
+          break;
+        case 'toggleWard':
+          if (!state.ward.on) {
+            if (!takeItem(state.inventory, 'scrap', 2)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
+            state.ward.on = true;
+            pending.push({ type: 'toast', key: 'toast.ward_on' });
+          } else {
+            state.ward.on = false;
+          }
           break;
       }
     },
     tick(dt) {
       const p = state.player;
-      const groundedBefore = p.grounded;
+      weatherT += dt;
+      if (weatherT > 45) {
+        weatherT = 0;
+        state.weather = state.weather === 'clear' ? (Math.random() > 0.5 ? 'rain' : 'storm') : 'clear';
+      }
+      state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2;
+      state.timeOfDay = (state.timeOfDay + dt * 0.0035) % 1;
+
+      // ghost build
+      if (state.build.selected) {
+        const dist = 3.5;
+        const gx = p.position.x + Math.sin(p.yaw) * dist;
+        const gz = p.position.z + Math.cos(p.yaw) * dist;
+        const snap = BUILDABLES.find((b) => b.id === state.build.selected)?.snap ?? 2;
+        state.build.ghostX = Math.round(gx / snap) * snap;
+        state.build.ghostZ = Math.round(gz / snap) * snap;
+        state.build.ghostY = heightAt(state.build.ghostX, state.build.ghostZ);
+        state.build.canPlace = canPlace(
+          state.build.selected,
+          state.build.ghostX,
+          state.build.ghostY,
+          state.build.ghostZ,
+          state.build.rot,
+        ).ok;
+      }
+
+      const speedMul = p.mounted ? 1.85 : p.id === 'jacqueline' ? 0.92 : 0.85;
       const speed =
-        (p.crouching ? 1.6 : p.sprinting ? 6.4 : 3.8) *
-        (p.id === 'jacqueline' ? 0.92 : 0.85);
+        (p.crouching ? 1.6 : p.sprinting ? 6.4 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
 
       const inputLen = Math.hypot(moveX, moveZ);
       let ix = 0;
@@ -203,70 +617,77 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         ix = moveX / inputLen;
         iz = moveZ / inputLen;
       }
-
       const sin = Math.sin(p.yaw);
       const cos = Math.cos(p.yaw);
       const wishX = ix * cos + iz * sin;
       const wishZ = -ix * sin + iz * cos;
-
       p.velocity.x = wishX * speed * Math.min(1, inputLen);
       p.velocity.z = wishZ * speed * Math.min(1, inputLen);
 
-      if (wantJump && p.grounded && !p.crouching) {
+      if (wantJump && p.grounded && !p.crouching && !p.mounted) {
         p.velocity.y = 6.2;
         p.grounded = false;
       }
       wantJump = false;
-
       p.velocity.y -= 18 * dt;
       p.position.x += p.velocity.x * dt;
       p.position.z += p.velocity.z * dt;
       p.position.y += p.velocity.y * dt;
-
-      // Soft world bounds 1600×1600 centered at 0
       const half = 800;
       p.position.x = Math.max(-half, Math.min(half, p.position.x));
       p.position.z = Math.max(-half, Math.min(half, p.position.z));
 
       const ground = heightAt(p.position.x, p.position.z);
       const foot = p.crouching ? 0.7 : 1.0;
-      const waterY = Math.min(waterLevel, ground + 0.4);
-      p.inWater = p.position.y < waterY + 0.6 && ground < waterLevel + 1.2;
-
+      p.inWater = ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
       if (p.position.y <= ground + foot) {
         p.position.y = ground + foot;
         if (p.velocity.y < 0) p.velocity.y = 0;
         p.grounded = true;
-        if (!groundedBefore) pending.push({ type: 'land', soft: Math.abs(p.velocity.y) < 2 });
-      } else {
-        p.grounded = false;
+      } else p.grounded = false;
+
+      if (p.mounted) {
+        const h = state.horses[0];
+        if (h) {
+          h.x = p.position.x;
+          h.z = p.position.z;
+          h.y = ground;
+          h.yaw = p.yaw;
+        }
       }
 
-      if (p.inWater && p.position.y < waterY + 0.35) {
-        p.velocity.y *= 0.9;
-        p.position.y = Math.max(p.position.y, waterY - 0.2);
+      // fauna wander
+      for (const a of state.animals) {
+        a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt;
+        const spd = 0.6 + a.fear;
+        a.x += Math.sin(a.yaw) * spd * dt;
+        a.z += Math.cos(a.yaw) * spd * dt;
+        a.y = heightAt(a.x, a.z);
+        const d = Math.hypot(a.x - p.position.x, a.z - p.position.z);
+        a.fear = d < 14 ? 2.5 : Math.max(0, a.fear - dt);
+        a.anim = a.fear > 0.2 ? 'run' : 'walk';
       }
 
       const horiz = Math.hypot(p.velocity.x, p.velocity.z);
-      if (!p.grounded && p.velocity.y < -0.5) p.anim = 'fall';
+      if (p.mounted) p.anim = horiz > 0.4 ? 'ride_horse' : 'ride_horse';
+      else if (p.aiming) p.anim = equipped() === 'dart_rifle' ? 'aim_dart' : 'throw_net';
+      else if (!p.grounded && p.velocity.y < -0.5) p.anim = 'fall';
       else if (!p.grounded && p.velocity.y > 0.4) p.anim = 'jump';
       else if (p.inWater && horiz > 0.2) p.anim = 'swim';
       else if (p.crouching && horiz > 0.15) p.anim = 'crouch';
       else if (p.sprinting && horiz > 0.5) p.anim = 'sprint';
       else if (horiz > 2.5) p.anim = 'run';
       else if (horiz > 0.15) p.anim = 'walk';
-      else p.anim = p.crouching ? 'crouch' : 'idle';
+      else if (!['swing_axe', 'swing_pick', 'use_tool', 'throw_lasso', 'interact'].includes(p.anim))
+        p.anim = p.crouching ? 'crouch' : 'idle';
 
-      state.timeOfDay = (state.timeOfDay + dt * 0.004) % 1;
+      if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / 120);
     },
     drainEvents() {
       return pending.splice(0, pending.length);
     },
   };
 
-  // Snap spawn to ground; face the lake for the G1 camp→lake run
   state.player.position.y = heightAt(state.player.position.x, state.player.position.z) + 1;
-  state.player.yaw = Math.atan2(lake.x - state.player.position.x, lake.z - state.player.position.z);
-
   return api;
 }

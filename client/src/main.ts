@@ -1,9 +1,12 @@
 import './style.css';
 import * as THREE from 'three';
 import { createGame } from './mock-game';
-import { createTerrain, createWater, createGrass, createTrees } from './render/terrain';
+import { createTerrain, createWater, createGrass, createTrees, createCampProps } from './render/terrain';
 import { createSky } from './render/sky';
+import { WeatherFx } from './render/weather';
 import { createCharacter, type CharacterRig } from './actors/character';
+import { FaunaView } from './actors/fauna';
+import { BuildView } from './world/builds';
 import { CameraRig } from './camera/rig';
 import { createControlState, DesktopInput } from './input/controls';
 import { mountHud } from './ui/hud';
@@ -13,161 +16,211 @@ setLocale(getLocale());
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
 const uiRoot = document.querySelector<HTMLElement>('#ui-root')!;
+let game = createGame({ seed: 42, mapId: 'moontrail' });
+const hud = mountHud(uiRoot, game);
+const deskState = createControlState();
+const desktop = new DesktopInput(canvas, deskState);
 
-const game = createGame({ seed: 42, mapId: 'moontrail' });
-const hud = mountHud(uiRoot);
-const controls = createControlState();
-const desktop = new DesktopInput(canvas, controls);
-
-const renderer = new THREE.WebGLRenderer({
-  canvas,
-  antialias: true,
-  powerPreference: 'high-performance',
-});
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.08;
 
 const gl = renderer.getContext();
 const isSoftware =
-  /swiftshader|llvmpipe|software/i.test(gl.getParameter(gl.RENDERER) || '') ||
+  /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER) || '')) ||
   navigator.userAgent.includes('HeadlessChrome');
-renderer.shadowMap.enabled = !isSoftware;
-if (renderer.shadowMap.enabled) {
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+function applyQuality() {
+  const q = game.state.quality;
+  const soft = isSoftware || q === 'low';
+  renderer.shadowMap.enabled = !soft && q === 'high';
+  if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
 }
 
 const scene = new THREE.Scene();
 const sky = createSky(scene);
-if (isSoftware) sky.sun.castShadow = false;
-const terrain = createTerrain(game);
-const water = createWater(game);
-const grass = createGrass(game, isSoftware ? 8000 : 45000);
-const trees = createTrees(game, isSoftware ? 80 : 240);
-scene.add(terrain, water, grass, trees);
+const weather = new WeatherFx(isSoftware ? 400 : 1400);
+scene.add(weather.rain);
 
-// Simple camp marker
-const camp = new THREE.Group();
-{
-  const tent = new THREE.Mesh(
-    new THREE.ConeGeometry(1.6, 2.2, 4),
-    new THREE.MeshStandardMaterial({ color: 0x8b5a3c, roughness: 0.9 }),
-  );
-  tent.position.set(game.state.camp.x, game.heightAt(game.state.camp.x, game.state.camp.z) + 1.1, game.state.camp.z);
-  tent.castShadow = true;
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(2.2, 2.4, 32),
-    new THREE.MeshBasicMaterial({ color: 0xc4a15a, side: THREE.DoubleSide }),
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.set(game.state.camp.x, game.heightAt(game.state.camp.x, game.state.camp.z) + 0.05, game.state.camp.z);
-  camp.add(tent, ring);
-}
-scene.add(camp);
+let terrain = createTerrain(game, game.state.quality);
+let water = createWater(game);
+let grass = createGrass(game, isSoftware ? 6000 : game.state.quality === 'high' ? 50000 : 20000);
+let trees = createTrees(game, isSoftware ? 70 : game.state.quality === 'high' ? 260 : 140);
+let camp = createCampProps(game);
+scene.add(terrain, water, grass, trees, camp);
+
+const fauna = new FaunaView();
+const builds = new BuildView();
+scene.add(fauna.group, builds.group);
 
 const camRig = new CameraRig();
 let character: CharacterRig = createCharacter(game.state.player.id);
+character.setSlots(game.state.player.slots);
 scene.add(character.root);
 
-const colliders: THREE.Object3D[] = [terrain, trees];
+let colliders: THREE.Object3D[] = [terrain, trees];
+let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+
+function rebuildWorld() {
+  scene.remove(terrain, water, grass, trees, camp);
+  terrain.geometry.dispose();
+  terrain = createTerrain(game, game.state.quality);
+  water = createWater(game);
+  grass = createGrass(game, isSoftware ? 6000 : game.state.quality === 'high' ? 50000 : 20000);
+  trees = createTrees(game, isSoftware ? 70 : 200);
+  camp = createCampProps(game);
+  scene.add(terrain, water, grass, trees, camp);
+  colliders = [terrain, trees];
+  mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+  applyQuality();
+  if (isSoftware) sky.sun.castShadow = false;
+}
+
+function swapCharacter(id: 'jacqueline' | 'adam') {
+  scene.remove(character.root);
+  game.command({ type: 'setCharacter', id });
+  character = createCharacter(id);
+  character.setSlots(game.state.player.slots);
+  scene.add(character.root);
+  hud.setCharacter(id);
+}
 
 function resize() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  renderer.setSize(w, h, false);
-  camRig.resize(w, h);
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  camRig.resize(window.innerWidth, window.innerHeight);
 }
 window.addEventListener('resize', resize);
 resize();
+applyQuality();
+
+window.addEventListener('keydown', (e) => {
+  if (e.code.startsWith('Digit')) {
+    const n = Number(e.code.replace('Digit', ''));
+    if (n >= 1 && n <= 6) game.command({ type: 'hotbar', slot: n - 1 });
+  }
+  if (e.code === 'Tab') {
+    e.preventDefault();
+    game.command({ type: 'openPanel', panel: game.state.panel === 'inventory' ? null : 'inventory' });
+  }
+  if (e.code === 'KeyB') {
+    game.command({ type: 'openPanel', panel: 'build' });
+    game.command({ type: 'buildSelect', id: 'foundation' });
+  }
+  if (e.code === 'KeyF') game.command({ type: 'aim', on: true });
+  if (e.code === 'KeyR') {
+    if (game.state.player.mounted) game.command({ type: 'dismount' });
+    else game.command({ type: 'mount' });
+  }
+  if (e.code === 'Escape') game.command({ type: 'openPanel', panel: game.state.panel ? null : 'pause' });
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyF') {
+    game.command({ type: 'aim', on: false });
+    game.command({ type: 'fire' });
+  }
+});
 
 let yaw = game.state.player.yaw;
 let pitch = game.state.player.pitch;
 let frames = 0;
 let fpsWall = performance.now();
 let last = performance.now();
-
-function swapCharacter() {
-  scene.remove(character.root);
-  const next = game.state.player.id === 'jacqueline' ? 'adam' : 'jacqueline';
-  game.command({ type: 'setCharacter', id: next });
-  character = createCharacter(next);
-  scene.add(character.root);
-  hud.setCharacter(next);
-}
+let toolPulse = '';
 
 function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
 
-  // Merge HUD touch + desktop
+  if (`${game.state.mapId}-${game.state.quality}` !== mapEpoch) rebuildWorld();
+
   desktop.sample();
-  const moveX = Math.abs(hud.controls.stickX) > 0.05 ? hud.controls.stickX : controls.moveX;
-  const moveZ = Math.abs(hud.controls.stickZ) > 0.05 ? hud.controls.stickZ : controls.moveZ;
-  const sprint = hud.controls.sprint || controls.sprint;
-  yaw += hud.controls.lookDx + controls.lookDx;
-  pitch = Math.max(-1.1, Math.min(1.1, pitch + hud.controls.lookDy + controls.lookDy));
-  hud.controls.lookDx = 0;
-  hud.controls.lookDy = 0;
-  controls.lookDx = 0;
-  controls.lookDy = 0;
+  const moveX = Math.abs(hud.controls.stickX) > 0.05 ? hud.controls.stickX : deskState.moveX;
+  const moveZ = Math.abs(hud.controls.stickZ) > 0.05 ? hud.controls.stickZ : deskState.moveZ;
+  const sprint = hud.controls.sprint || deskState.sprint;
+  yaw += hud.controls.lookDx + deskState.lookDx;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch + hud.controls.lookDy + deskState.lookDy));
+  hud.controls.lookDx = deskState.lookDx = 0;
+  hud.controls.lookDy = deskState.lookDy = 0;
 
-  game.command({ type: 'look', yaw, pitch });
-  game.command({ type: 'move', x: moveX, z: moveZ, sprint });
-  game.command({ type: 'crouch', on: hud.controls.crouch || controls.crouch });
+  const paused = game.state.panel === 'menu' || game.state.panel === 'pause';
+  if (!paused) {
+    game.command({ type: 'look', yaw, pitch });
+    game.command({ type: 'move', x: moveX, z: moveZ, sprint });
+    game.command({ type: 'crouch', on: hud.controls.crouch || deskState.crouch });
+    if (hud.controls.jump || deskState.jump) {
+      game.command({ type: 'jump' });
+      hud.controls.jump = deskState.jump = false;
+    }
+    if (hud.controls.action || deskState.action) {
+      game.command({ type: 'action' });
+      hud.controls.action = deskState.action = false;
+    }
+    if (hud.controls.toggleView || deskState.toggleView) {
+      const mode = game.state.cameraMode === 'third' ? 'first' : 'third';
+      game.command({ type: 'setCameraMode', mode });
+      hud.setMode(mode);
+      hud.controls.toggleView = deskState.toggleView = false;
+    }
+    if (hud.controls.swapChar || deskState.swapChar) {
+      swapCharacter(game.state.player.id === 'jacqueline' ? 'adam' : 'jacqueline');
+      hud.controls.swapChar = deskState.swapChar = false;
+    }
+    if (hud.controls.mount) {
+      if (game.state.player.mounted) game.command({ type: 'dismount' });
+      else game.command({ type: 'mount' });
+      hud.controls.mount = false;
+    }
+    if (hud.controls.aim) game.command({ type: 'aim', on: true });
+    game.tick(dt);
+  }
 
-  if (hud.controls.jump || controls.jump) {
-    game.command({ type: 'jump' });
-    hud.controls.jump = false;
-    controls.jump = false;
-  }
-  if (hud.controls.action || controls.action) {
-    game.command({ type: 'action' });
-    hud.controls.action = false;
-    controls.action = false;
-  }
-  if (hud.controls.toggleView || controls.toggleView) {
-    const mode = game.state.cameraMode === 'third' ? 'first' : 'third';
-    game.command({ type: 'setCameraMode', mode });
-    hud.setMode(mode);
-    hud.controls.toggleView = false;
-    controls.toggleView = false;
-  }
-  if (hud.controls.swapChar || controls.swapChar) {
-    swapCharacter();
-    hud.controls.swapChar = false;
-    controls.swapChar = false;
-  }
+  deskState.moveX = deskState.moveZ = 0;
+  deskState.sprint = deskState.crouch = false;
 
-  // Clear one-shot desktop move if stick active
-  if (Math.abs(hud.controls.stickX) > 0.05 || Math.abs(hud.controls.stickZ) > 0.05) {
-    controls.moveX = 0;
-    controls.moveZ = 0;
-  } else {
-    controls.moveX = 0;
-    controls.moveZ = 0;
+  for (const ev of game.drainEvents()) {
+    if (ev.type === 'toast') hud.toast(ev.key, ev.args);
+    if (ev.type === 'capture') hud.setScore(game.state.captureScore);
   }
-  controls.sprint = false;
-  controls.crouch = false;
-
-  game.tick(dt);
-  game.drainEvents();
 
   const p = game.state.player;
   character.root.position.set(p.position.x, p.position.y - (p.crouching ? 0.7 : 1.0), p.position.z);
   character.root.rotation.y = p.yaw;
-  character.setAnim(p.anim, p.id === 'jacqueline');
-  character.update(dt, p.grounded);
+  character.setAnim(p.anim);
+  character.setSlots(p.slots);
+  const tool = game.state.hotbar[game.state.hotbarIndex];
+  if (tool !== toolPulse) {
+    toolPulse = tool || '';
+    character.holdTool(tool);
+  }
+  character.update(dt);
   character.setVisibleBody(game.state.cameraMode !== 'first');
 
-  sky.update(game.state.timeOfDay, character.root.position);
-  camRig.update(dt, game, character.root, colliders);
+  fauna.sync(game.state.animals, game.state.horses, game.state.npcs);
+  builds.setGhost(
+    game.state.build.selected,
+    game.state.build.ghostX,
+    game.state.build.ghostY,
+    game.state.build.ghostZ,
+    game.state.build.rot,
+    game.state.build.canPlace,
+    game.state.build.mat,
+  );
+  builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius);
 
-  // Wind sway on grass material (cheap)
-  grass.rotation.y = Math.sin(now * 0.0004) * 0.01;
+  sky.update(game.state.timeOfDay, character.root.position);
+  weather.update(dt, game.state.weather, character.root.position, game.state.wind);
+  grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
+  camRig.update(dt, game, character.root, colliders);
+  if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
+  else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 55, 0.1);
+  camRig.camera.updateProjectionMatrix();
 
   renderer.render(scene, camRig.camera);
+  hud.render(game);
 
   frames++;
   if (now - fpsWall >= 500) {
@@ -176,6 +229,13 @@ function frame(now: number) {
     fpsWall = now;
   }
   hud.setPos(p.position.x, p.position.z);
+  hud.setMode(game.state.cameraMode);
+  hud.setCharacter(p.id);
+  hud.setScore(game.state.captureScore);
+
+  // hot-reload game reference after newGame keeps same object — map rebuild via epoch
+  yaw = p.yaw;
+  pitch = p.pitch;
 
   requestAnimationFrame(frame);
 }
@@ -183,3 +243,6 @@ function frame(now: number) {
 hud.setMode(game.state.cameraMode);
 hud.setCharacter(game.state.player.id);
 requestAnimationFrame(frame);
+
+// silence unused
+void game;

@@ -1,27 +1,31 @@
-# Trail Frontier — client (G1)
+# Trail Frontier — client (G1–G6)
 
-New-generation Wild Trail **client only**: graphics, camera, input, UI.
-Game rules / saves / tests live in `shared/`, `data/`, `tests/`, `.github/` (Claude) — do not edit those from this package.
+Vite + three.js client for the new free-world game. Does **not** patch legacy `index.html`.
+Game rules / saves / CI live in `shared/`, `data/`, `tests/`, `.github/` (Claude). This package uses `src/mock-game.ts` until those land.
 
 ## Run
 
 ```bash
 cd client
 npm install
-npm run dev      # http://0.0.0.0:4851
+npm run dev       # :4851
 npm run build
 npm run preview
+npm test          # smoke against TF_URL
 ```
 
-## G1 acceptance
+## Stages in this package
 
-- Landscape 1600×1600 from `game.heightAt`
-- Dynamic sun, fog, shadows
-- Jacqueline (cast + limp) and Adam (smaller)
-- Third / first person camera with boom collision
-- Touch stick + look pad + ≥56px buttons; WASD/mouse on desktop
-- Walk camp → lake → camp without getting stuck
+| Stage | Status |
+|---|---|
+| G1 Scene / character / movement / camera / touch | Done (procedural Quaternius stand-ins + limp cast) |
+| G2 Hotbar / tools / aim-capture / craft | Done via mock |
+| G3 Terrain / water / flora / day-night / weather | Done (instanced, quality tiers) |
+| G4 Build ghosts / ward / materials | Done via mock |
+| G5 Animals / horse / NPCs | Done (procedural fauna) |
+| G6 Menus / family / quality / RU·EN / responsive | Done |
 
-## Structure
+## Controls
 
-See repo brief: `src/render`, `world`, `actors`, `ui`, `input`, `i18n`, `public/assets`.
+Phone: stick, look pad, Jump/Action/Aim/Sprint/Crouch/View/Mount/Bag/Craft/Build.  
+Desktop: WASD, mouse, 1–6, Shift, C, V, Space, F aim+fire, R mount, Tab bag, B build, Esc pause.
