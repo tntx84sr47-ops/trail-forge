@@ -17,6 +17,12 @@ describe('inventory stacks / hotbar', () => {
     g.command({ type: 'hotbar', slot: 4 });
     expect(g.state.hotbarIndex).toBe(4);
   });
+  it('setHotbarItem equips tool into slot', () => {
+    const g = createGame({ seed: 1 });
+    g.command({ type: 'setHotbarItem', slot: 2, itemId: 'sickle' });
+    expect(g.state.hotbar[2]).toBe('sickle');
+    expect(g.state.hotbarIndex).toBe(2);
+  });
   it('move ≥10m via tick', () => {
     const g = createGame({ seed: 1 });
     const x0 = g.state.player.position.x;

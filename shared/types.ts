@@ -14,6 +14,7 @@ export type GameCommand =
   | { type: 'setCharacter'; id: CharId }
   | { type: 'setCameraMode'; mode: CameraMode }
   | { type: 'hotbar'; slot: number }
+  | { type: 'setHotbarItem'; slot: number; itemId: ItemId | null }
   | { type: 'aim'; on: boolean }
   | { type: 'fire' }
   | { type: 'craft'; recipeId: string }

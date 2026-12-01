@@ -1,5 +1,6 @@
 /** Shared game core — no DOM. */
 import {
+  ITEMS,
   HOTBAR_TOOLS,
   RECIPES,
   BUILDABLES,
@@ -864,6 +865,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'hotbar':
           state.hotbarIndex = ((cmd.slot % 6) + 6) % 6;
           break;
+        case 'setHotbarItem': {
+          const slot = ((cmd.slot % 6) + 6) % 6;
+          if (cmd.itemId === null || ITEMS[cmd.itemId]) {
+            state.hotbar[slot] = cmd.itemId;
+            state.hotbarIndex = slot;
+          }
+          break;
+        }
         case 'aim': {
           const tool = equipped();
           const okAim =

@@ -101,8 +101,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="toast" class="toast" hidden></div>
     <button type="button" id="errorToast" class="toast error-toast" hidden></button>
     <div id="childHint" class="child-hint" hidden></div>
-    <div id="tutorial" class="tutorial" hidden>
-      <span data-i18n="tutorial.1"></span>
+    <div id="tutorial" class="tutorial" hidden aria-live="polite">
+      <span class="tut-arrow" id="tutArrow" aria-hidden="true">↙</span>
+      <span class="tut-text" data-i18n="tutorial.1"></span>
     </div>
     <div id="reticle" class="reticle" hidden></div>
     <svg id="aimPath" class="aim-path" hidden></svg>
@@ -168,18 +169,31 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     game.command({ type: 'openPanel', panel: 'report' });
   };
   const tutorialEl = root.querySelector('#tutorial') as HTMLElement;
+  const tutArrowEl = root.querySelector('#tutArrow') as HTMLElement;
   const tutorialStarted = performance.now();
-  const TUTORIAL_MS = 12_000;
-  const tutKeys = ['tutorial.1', 'tutorial.2', 'tutorial.3'] as const;
+  const TUTORIAL_MS = 18_000;
+  const tutSteps = [
+    { key: 'tutorial.1', arrow: '↙', place: 'stick' },
+    { key: 'tutorial.2', arrow: '↗', place: 'look' },
+    { key: 'tutorial.3', arrow: '↘', place: 'action' },
+    { key: 'tutorial.4', arrow: '↑', place: 'bag' },
+  ] as const;
   let tutIdx = 0;
   let tutDismissed = false;
-  const tutSpan = tutorialEl.querySelector('[data-i18n]') as HTMLElement;
+  const tutSpan = tutorialEl.querySelector('.tut-text') as HTMLElement;
+  function applyTutStep() {
+    const step = tutSteps[tutIdx]!;
+    tutSpan.setAttribute('data-i18n', step.key);
+    tutSpan.textContent = t(step.key);
+    tutArrowEl.textContent = step.arrow;
+    tutorialEl.dataset.place = step.place;
+  }
+  applyTutStep();
   window.setInterval(() => {
     if (tutDismissed) return;
-    tutIdx = (tutIdx + 1) % tutKeys.length;
-    tutSpan.setAttribute('data-i18n', tutKeys[tutIdx]!);
-    tutSpan.textContent = t(tutKeys[tutIdx]!);
-  }, 3500);
+    tutIdx = (tutIdx + 1) % tutSteps.length;
+    applyTutStep();
+  }, 4000);
   const menuEl = root.querySelector('#menu') as HTMLElement;
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
@@ -219,6 +233,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const next: Locale = getLocale() === 'ru' ? 'en' : 'ru';
     setLocale(next);
     applyI18n();
+    applyTutStep();
   };
   root.querySelector('[data-act="bag"]')!.addEventListener('click', () => {
     game.command({ type: 'openPanel', panel: game.state.panel === 'inventory' ? null : 'inventory' });
@@ -441,25 +456,70 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     panelEl.hidden = false;
     if (p === 'inventory') {
-      panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3><div class="grid">${game.state.inventory
-        .map(
-          (s, i) =>
-            `<div class="cell" draggable="true" data-inv="${i}">${ITEMS[s.id].icon}<b>${s.qty}</b></div>`,
-        )
-        .join('')}</div><button data-x="1">✕</button>`;
+      panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
+        <p class="hint inv-hint">${t('inventory.hint')}</p>
+        <div class="grid">${game.state.inventory
+          .map(
+            (s, i) =>
+              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}">${ITEMS[s.id]?.icon ?? '?' }<b>${s.qty}</b></button>`,
+          )
+          .join('')}</div>
+        <div class="row inv-hot">${game.state.hotbar
+          .map(
+            (id, i) =>
+              `<button type="button" class="hb ${i === game.state.hotbarIndex ? 'on' : ''}" data-eq="${i}">${id ? ITEMS[id].icon : '·'}<i>${i + 1}</i></button>`,
+          )
+          .join('')}</div>
+        <button type="button" data-x="1">✕</button>`;
       panelEl.querySelectorAll('[data-inv]').forEach((el) => {
-        el.addEventListener('dragstart', (e) => {
-          dragFrom = Number((el as HTMLElement).dataset.inv);
-          (e as DragEvent).dataTransfer?.setData('text/plain', String(dragFrom));
-        });
-        el.addEventListener('dragover', (e) => e.preventDefault());
-        el.addEventListener('drop', (e) => {
+        const node = el as HTMLElement;
+        const i = Number(node.dataset.inv);
+        node.addEventListener('pointerdown', (e) => {
           e.preventDefault();
-          const to = Number((el as HTMLElement).dataset.inv);
+          e.stopPropagation();
+          if (invPick !== null && invPick !== i) {
+            game.command({ type: 'invMove', from: invPick, to: i });
+            invPick = null;
+          } else {
+            invPick = invPick === i ? null : i;
+          }
+          renderPanel();
+        });
+        node.draggable = true;
+        node.addEventListener('dragstart', (e) => {
+          dragFrom = i;
+          invPick = i;
+          (e as DragEvent).dataTransfer?.setData('text/plain', String(i));
+        });
+        node.addEventListener('dragover', (e) => e.preventDefault());
+        node.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const to = i;
           const from = dragFrom >= 0 ? dragFrom : Number((e as DragEvent).dataTransfer?.getData('text/plain'));
           if (from >= 0 && to >= 0 && from !== to) game.command({ type: 'invMove', from, to });
           dragFrom = -1;
+          invPick = null;
           renderPanel();
+        });
+      });
+      panelEl.querySelectorAll('[data-eq]').forEach((el) => {
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const slot = Number((el as HTMLElement).dataset.eq);
+          game.command({ type: 'hotbar', slot });
+          // Equip picked stack icon onto hotbar visually via hotbar command only selects;
+          // if a stack is picked and it's a tool, swap into that slot by inv→hotbar index match
+          if (invPick !== null) {
+            const stack = game.state.inventory[invPick];
+            if (stack) {
+              game.command({ type: 'setHotbarItem', slot, itemId: stack.id });
+              lastHotbarSig = '';
+            }
+            invPick = null;
+          }
+          renderPanel();
+          renderHotbar(true);
         });
       });
     } else if (p === 'craft' || p === 'blueprints') {
@@ -724,16 +784,30 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     return getLocale() === 'ru' ? 'Собери дерево' : en;
   }
 
-  function renderHotbar() {
+  let lastHotbarSig = '';
+  let invPick: number | null = null;
+  function renderHotbar(force = false) {
+    const sig = `${game.state.hotbar.join(',')}|${game.state.hotbarIndex}`;
+    if (!force && sig === lastHotbarSig) return;
+    lastHotbarSig = sig;
     hotbarEl.innerHTML = game.state.hotbar
       .map((id, i) => {
         const on = i === game.state.hotbarIndex ? 'on' : '';
-        return `<button class="hb ${on}" data-h="${i}">${id ? ITEMS[id].icon : '·'}<i>${i + 1}</i></button>`;
+        return `<button type="button" class="hb ${on}" data-h="${i}">${id ? ITEMS[id].icon : '·'}<i>${i + 1}</i></button>`;
       })
       .join('');
-    hotbarEl.querySelectorAll('[data-h]').forEach((b) =>
-      b.addEventListener('click', () => game.command({ type: 'hotbar', slot: Number((b as HTMLElement).dataset.h) })),
-    );
+    hotbarEl.querySelectorAll('[data-h]').forEach((b) => {
+      const el = b as HTMLButtonElement;
+      const pick = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const slot = Number(el.dataset.h);
+        game.command({ type: 'hotbar', slot });
+        lastHotbarSig = ''; // force highlight refresh next frame
+      };
+      el.addEventListener('pointerdown', pick);
+      el.addEventListener('click', pick);
+    });
   }
 
   function renderNative() {
@@ -991,9 +1065,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     render(g) {
       if (g.state.panel !== lastPanel) {
         lastPanel = g.state.panel;
+        invPick = null;
         renderMenu();
         renderPanel();
-      } else if (g.state.panel === 'inventory' || g.state.panel === 'craft' || g.state.panel === 'build') {
+      } else if (g.state.panel === 'build') {
+        // build ghost updates; keep panel interactive without wiping inventory/craft each frame
         renderPanel();
       }
       renderHotbar();
