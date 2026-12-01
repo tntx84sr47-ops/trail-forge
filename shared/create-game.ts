@@ -74,7 +74,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   const seed = opts.seed ?? 42;
   let mapId: MapId = opts.mapId ?? 'moontrail';
   let rng = createRng(seed);
-  /** Isolated village PRNG so living-economy stays deterministic even if world spawn uses Math.random. */
+  /** Isolated village PRNG so living-economy stays decoupled from world gameplay RNG. */
   let villageRng = createRng(seed ^ 0x51a11a6e);
   const terrainCtx = createHeightContext(seed, mapId);
   let { heightAt, waterLevel, lake, camp } = terrainCtx;
@@ -266,8 +266,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
     }
     for (let i = 0; i < 12; i++) {
-      const ang = face + (Math.random() - 0.5) * 1.5;
-      const r = 16 + Math.random() * 42;
+      const ang = face + (rng.next() - 0.5) * 1.5;
+      const r = 16 + rng.next() * 42;
       const x = camp.x + Math.sin(ang) * r;
       const z = camp.z + Math.cos(ang) * r;
       if (okGround(x, z, true)) add('tree', x, z, 3);
@@ -716,8 +716,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                     pending.push({ type: 'toast', key: 'toast.dialog_child' });
                     state.dialog = null;
                     state.panel = null;
-                    talkN.tx = talkN.homeX + (Math.random() - 0.5) * 8;
-                    talkN.tz = talkN.homeZ + (Math.random() - 0.5) * 8;
+                    talkN.tx = talkN.homeX + (rng.next() - 0.5) * 8;
+                    talkN.tz = talkN.homeZ + (rng.next() - 0.5) * 8;
                     talkN.anim = 'walk';
                   }
                   break;
@@ -1230,7 +1230,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.workbenchTier = 1;
           state.craftGoalId = null;
           state.speechBubble = null;
-          state.season = mapId === 'florida' ? (Math.random() > 0.5 ? 'wet' : 'dry') : 'dry';
+          state.season = mapId === 'florida' ? (rng.next() > 0.5 ? 'wet' : 'dry') : 'dry';
           state.rainbowT = 0;
           state.guild = { id: 'local', name: 'Trailstead', members: [state.player.id] };
           state.farms = [];
@@ -1638,8 +1638,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.dialog = null;
             state.panel = null;
             // Child waves and flees
-            n.tx = n.homeX + (Math.random() - 0.5) * 8;
-            n.tz = n.homeZ + (Math.random() - 0.5) * 8;
+            n.tx = n.homeX + (rng.next() - 0.5) * 8;
+            n.tz = n.homeZ + (rng.next() - 0.5) * 8;
             n.anim = 'walk';
           }
           break;
@@ -1820,8 +1820,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               pending.push({ type: 'toast', key: 'toast.dialog_child' });
               state.dialog = null;
               state.panel = null;
-              n.tx = n.homeX + (Math.random() - 0.5) * 8;
-              n.tz = n.homeZ + (Math.random() - 0.5) * 8;
+              n.tx = n.homeX + (rng.next() - 0.5) * 8;
+              n.tz = n.homeZ + (rng.next() - 0.5) * 8;
               n.anim = 'walk';
             }
             break;
@@ -1840,7 +1840,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.vitals.stamina = Math.max(0, state.vitals.stamina - 8);
             // Chance the target fights back immediately
             if (n.role !== 'child') {
-              state.vitals.hp = Math.max(1, state.vitals.hp - (8 + Math.floor(Math.random() * 10)));
+              state.vitals.hp = Math.max(1, state.vitals.hp - (8 + Math.floor(rng.next() * 10)));
               n.anim = 'fight';
               n.tx = state.player.position.x;
               n.tz = state.player.position.z;
@@ -1912,7 +1912,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             n.hostile = false;
             // Gifts can calm a wary village a bit
             for (const o of state.npcs) {
-              if (o.villageId === n.villageId && o.mood === 'raid' && Math.random() < 0.4) o.mood = 'idle';
+              if (o.villageId === n.villageId && o.mood === 'raid' && rng.next() < 0.4) o.mood = 'idle';
             }
             pending.push({ type: 'toast', key: 'toast.native_gift' });
           } else {
@@ -1935,15 +1935,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const afternoon = tod > 0.45 && tod < 0.7;
         if (state.mapId === 'florida') {
           const wetBoost = state.season === 'wet' ? 0.25 : 0;
-          if (state.weather === 'clear' && afternoon && Math.random() > 0.35 - wetBoost)
-            state.weather = Math.random() > 0.5 ? 'storm' : 'rain';
-          else if (state.weather !== 'clear' && Math.random() > 0.4) {
+          if (state.weather === 'clear' && afternoon && rng.next() > 0.35 - wetBoost)
+            state.weather = rng.next() > 0.5 ? 'storm' : 'rain';
+          else if (state.weather !== 'clear' && rng.next() > 0.4) {
             if (state.weather === 'rain' || state.weather === 'storm') state.rainbowT = 18;
             state.weather = 'clear';
-          } else if (state.weather === 'clear' && Math.random() > 0.85) state.weather = 'fog';
+          } else if (state.weather === 'clear' && rng.next() > 0.85) state.weather = 'fog';
         } else {
           const prev = state.weather;
-          state.weather = state.weather === 'clear' ? (Math.random() > 0.5 ? 'rain' : 'storm') : 'clear';
+          state.weather = state.weather === 'clear' ? (rng.next() > 0.5 ? 'rain' : 'storm') : 'clear';
           if (prev !== 'clear' && state.weather === 'clear') state.rainbowT = 12;
         }
       }
