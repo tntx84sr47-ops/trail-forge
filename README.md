@@ -51,3 +51,12 @@ Pine Forest, Autumn Taiga, African Savanna, Winter Pass — with deer, elk, boar
 ## Notes
 
 Settings include graphics quality (High / Low), blood FX, sound, and language. Progress (cups, coins, arsenal) is stored in `localStorage`.
+
+
+## Play modes
+
+- **Family** — photo hunt, no blood, soft rival, family profiles
+- **Classic** — original duel
+- **Hardcore** — funny hardcore for two (wild wind, sneaky scope, cheeky rival)
+
+Quests, album collections, and seasonal menu atmosphere included.
