@@ -20,16 +20,16 @@ export function createAnimalMesh(kind: string): THREE.Group {
   g.scale.setScalar(1.35);
 
   const quad = (bodyC: number, scale = 1, legs = 4) => {
-    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 0.7 * scale, 5, 10), M(bodyC)));
+    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 0.7 * scale, 9, 17), M(bodyC)));
     body.rotation.z = Math.PI / 2;
     body.position.y = 0.7 * scale;
-    const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 10, 8), M(bodyC)));
+    const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 17, 14), M(bodyC)));
     head.position.set(0.55 * scale, 0.85 * scale, 0);
     g.add(body, head);
     for (let i = 0; i < legs; i++) {
       const lx = i < 2 ? -0.22 : 0.22;
       const lz = i % 2 === 0 ? -0.22 : 0.22;
-      const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.05 * scale, 0.06 * scale, 0.55 * scale, 6), M(0x2a1a10)));
+      const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.05 * scale, 0.06 * scale, 0.55 * scale, 10), M(0x2a1a10)));
       leg.position.set(lx * scale, 0.28 * scale, lz * scale);
       g.add(leg);
     }
@@ -39,14 +39,14 @@ export function createAnimalMesh(kind: string): THREE.Group {
   if (kind === 'deer' || kind === 'elk') {
     const s = kind === 'elk' ? 1.25 : 1;
     const { head } = quad(0x9a6b3f, s);
-    const ant = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.55 * s, 5), M(0xd8c4a0)));
+    const ant = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.55 * s, 9), M(0xd8c4a0)));
     ant.position.copy(head.position).add(new THREE.Vector3(0.05, 0.35 * s, 0.12));
     const ant2 = ant.clone();
     ant2.position.z *= -1;
     g.add(ant, ant2);
   } else if (kind === 'boar') {
     const { head } = quad(0x4a3a30, 0.9);
-    const tusk = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.18, 5), M(0xf0e8d8)));
+    const tusk = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.18, 9), M(0xf0e8d8)));
     tusk.rotation.z = Math.PI / 2;
     tusk.position.copy(head.position).add(new THREE.Vector3(0.2, -0.05, 0.1));
     g.add(tusk, tusk.clone().translateZ(-0.2));
@@ -54,12 +54,12 @@ export function createAnimalMesh(kind: string): THREE.Group {
     quad(0x6a6a72, 0.95);
   } else if (kind === 'fox') {
     const { head } = quad(0xc45a28, 0.7);
-    const ear = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 4), M(0xc45a28)));
+    const ear = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 7), M(0xc45a28)));
     ear.position.copy(head.position).add(new THREE.Vector3(0, 0.2, 0.08));
     g.add(ear, ear.clone().translateZ(-0.16));
   } else if (kind === 'rabbit') {
     const { head } = quad(0xd8c8b0, 0.4, 2);
-    const ear = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.22, 3, 6), M(0xd8c8b0)));
+    const ear = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.22, 5, 10), M(0xd8c8b0)));
     ear.position.copy(head.position).add(new THREE.Vector3(0, 0.2, 0.05));
     g.add(ear, ear.clone().translateZ(-0.1));
   } else if (kind === 'bird' || kind === 'ibis' || kind === 'heron' || kind === 'pelican' || kind === 'flamingo' || kind === 'peacock') {
@@ -72,16 +72,16 @@ export function createAnimalMesh(kind: string): THREE.Group {
       peacock: 0x2a6a8a,
     };
     const c = colors[kind] ?? 0x445566;
-    const body = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), M(c)));
+    const body = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22, 17, 14), M(c)));
     body.position.y = 0.85;
-    const wingL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.28), M(c)));
+    const wingL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.28, 3, 3, 3), M(c)));
     const wingR = wingL.clone();
     wingL.position.set(0, 0.88, 0.22);
     wingR.position.set(0, 0.88, -0.22);
-    const beak = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 5), M(kind === 'flamingo' ? 0xe08040 : 0xd4a040)));
+    const beak = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 9), M(kind === 'flamingo' ? 0xe08040 : 0xd4a040)));
     beak.rotation.z = -Math.PI / 2;
     beak.position.set(0.28, 0.9, 0);
-    const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 5), M(0xe8a060)));
+    const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 9), M(0xe8a060)));
     leg.position.set(0, 0.35, 0);
     g.add(body, wingL, wingR, beak, leg);
     g.userData.fly = true;
@@ -90,38 +90,38 @@ export function createAnimalMesh(kind: string): THREE.Group {
   } else if (kind === 'fish' || kind === 'manatee') {
     const body = addShadow(
       new THREE.Mesh(
-        new THREE.SphereGeometry(kind === 'manatee' ? 0.45 : 0.18, 10, 8),
+        new THREE.SphereGeometry(kind === 'manatee' ? 0.45 : 0.18, 17, 14),
         M(kind === 'manatee' ? 0x6a7a80 : 0x3a8aaa),
       ),
     );
     body.scale.set(1.6, 0.7, 0.8);
     body.position.y = 0.25;
-    const fin = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 4), M(0x2a6a7a)));
+    const fin = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 7), M(0x2a6a7a)));
     fin.position.set(-0.35, 0.25, 0);
     g.add(body, fin);
     g.userData.swim = true;
   } else if (kind === 'alligator' || kind === 'crocodile') {
     const green = kind === 'crocodile' ? 0x3a5a28 : 0x3f5a32;
-    const body = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.32, 0.5), M(green)));
+    const body = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.32, 0.5, 3, 3, 3), M(green)));
     body.position.y = 0.28;
-    const snout = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.3), M(0x4a6a38)));
+    const snout = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.3, 3, 3, 3), M(0x4a6a38)));
     snout.position.set(0.95, 0.24, 0);
-    const jaw = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.26), M(0x2a3a20)));
+    const jaw = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.26, 3, 3, 3), M(0x2a3a20)));
     jaw.position.set(0.9, 0.14, 0);
-    const tail = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.1, 6), M(green)));
+    const tail = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.1, 10), M(green)));
     tail.rotation.z = Math.PI / 2;
     tail.position.set(-1.15, 0.28, 0);
-    const ridge = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.12), M(0x2a4018)));
+    const ridge = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.12, 3, 3, 3), M(0x2a4018)));
     ridge.position.set(0.05, 0.46, 0);
     for (const lz of [-0.22, 0.22]) {
       for (const lx of [-0.35, 0.45]) {
-        const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.28, 5), M(0x2a3a18)));
+        const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.28, 9), M(0x2a3a18)));
         leg.position.set(lx, 0.12, lz);
         leg.rotation.z = lz > 0 ? 0.35 : -0.35;
         g.add(leg);
       }
     }
-    const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), M(0xd4c840)));
+    const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), M(0xd4c840)));
     const eyeR = eyeL.clone();
     eyeL.position.set(0.72, 0.38, 0.14);
     eyeR.position.set(0.72, 0.38, -0.14);
@@ -129,7 +129,7 @@ export function createAnimalMesh(kind: string): THREE.Group {
     g.userData.shore = true;
     g.scale.setScalar(1.15);
   } else if (kind === 'iguana' || kind === 'anolis' || kind === 'gecko') {
-    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 4, 8), M(kind === 'iguana' ? 0x4a8a3a : 0x6aaa4a)));
+    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 7, 14), M(kind === 'iguana' ? 0x4a8a3a : 0x6aaa4a)));
     body.rotation.z = Math.PI / 2;
     body.position.y = 0.12;
     g.add(body);
@@ -141,19 +141,19 @@ export function createAnimalMesh(kind: string): THREE.Group {
 
 export function createHorseMesh(): THREE.Group {
   const g = new THREE.Group();
-  const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 1.0, 5, 10), M(0x6b4a32)));
+  const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 1.0, 9, 17), M(0x6b4a32)));
   body.rotation.z = Math.PI / 2;
   body.position.y = 1.15;
-  const neck = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.75, 8), M(0x6b4a32)));
+  const neck = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.75, 14), M(0x6b4a32)));
   neck.position.set(0.6, 1.55, 0);
   neck.rotation.z = -0.55;
-  const head = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.24), M(0x5a3a28)));
+  const head = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.24, 3, 3, 3), M(0x5a3a28)));
   head.position.set(1.0, 1.85, 0);
-  const mane = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.08), M(0x2a1a10)));
+  const mane = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.08, 3, 3, 3), M(0x2a1a10)));
   mane.position.set(0.55, 1.75, 0);
   for (const x of [-0.25, 0.25]) {
     for (const z of [-0.22, 0.22]) {
-      const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.95, 6), M(0x3a2a1a)));
+      const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.95, 10), M(0x3a2a1a)));
       leg.position.set(x, 0.48, z);
       g.add(leg);
     }
