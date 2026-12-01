@@ -23,3 +23,8 @@ Defaults chosen when the brief was ambiguous. No owner questions.
 | 2026-12-01 | CC0 audio = original procedural WAV (wind/birds/rain/ui), not third-party samples | P6 |
 | 2026-12-01 | Aggressive view LOD (3 animals / 1 horse / 2 NPCs / 8 builds / 6 resources) to hit ≤150 drawCalls on soft-GL | P1 budget |
 | 2026-12-01 | Hero GLB only while player.id==='hero'; Jacqueline uses stylized cast rig (fixes T-pose overlap) | P1.1 |
+| 2026-12-01 | weather type includes `fog` (fixed Pages CI tsc failure) | P0.2/P5 |
+| 2026-12-01 | Adventurer/Casual GLBs have skeleton but empty animations[] — procedural bone posing for idle/walk/run/jump/swim/swing/aim/ride | P1.1 |
+| 2026-12-01 | Dart/net are ballistic projectiles (gravity+wind) with aimPath preview; not hitscan | P2 |
+| 2026-12-01 | Florida flora: PalmTree_1=royal, PalmTree_3=sabal, CommonTree=live oak/mangrove canopy, Bush_2=understory | P1.2/P5 |
+| 2026-12-01 | Workbench tiers as buildables workbench/workbench_2/workbench_3; cart hitch via hitchCart; ward_cabinet | P4 |

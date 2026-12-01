@@ -14,6 +14,7 @@ import {
   type AdamTextures,
 } from './actors/character';
 import { createHeroFromGlb } from './actors/glb-hero';
+import { createAdamFromGlb } from './actors/glb-adam';
 import { FaunaView } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
@@ -72,11 +73,11 @@ function applyQuality() {
 const scene = new THREE.Scene();
 const sky = createSky(scene);
 const weather = new WeatherFx(isSoftware ? 400 : 1400);
-scene.add(weather.rain);
+scene.add(weather.group);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game);
-let grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 40000 : 16000);
+let grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 50000 : 16000);
 let trees = createTrees(game, isSoftware ? 40 : 80); // procedural placeholder until Quaternius GLB loads
 let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
 let camp = createCampProps(game);
@@ -285,11 +286,23 @@ Promise.all([
 ])
   .then(([face, shirt, pants]) => {
     adamTextures = { face, shirt, pants };
-    scene.remove(adam.root);
-    adam = createAdamCompanion(adamTextures);
-    scene.add(adam.root);
   })
   .catch((err) => console.warn('adam textures', err));
+
+createAdamFromGlb()
+  .then((rig) => {
+    scene.remove(adam.root);
+    adam = rig;
+    scene.add(adam.root);
+  })
+  .catch((err) => {
+    console.warn('glb adam', err);
+    if (adamTextures) {
+      scene.remove(adam.root);
+      adam = createAdamCompanion(adamTextures);
+      scene.add(adam.root);
+    }
+  });
 
 // Collide camera with trunks / terrain / buildings — crowns stay translucent & non-blocking
 let colliders: THREE.Object3D[] = [terrain, treeColliderRoot(), builds.group, camp];
@@ -300,7 +313,7 @@ function rebuildWorld() {
   terrain.geometry.dispose();
   terrain = createTerrain(game, game.state.quality);
   water = createWater(game);
-  grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 40000 : 16000);
+  grass = createGrass(game, isSoftware ? 4000 : game.state.quality === 'high' ? 50000 : 16000);
   trees = createTrees(game, isSoftware ? 40 : 80);
   reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
   camp = createCampProps(game);
@@ -477,8 +490,13 @@ function frame(now: number) {
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position);
 
-  sky.update(game.state.timeOfDay, character.root.position);
-  weather.update(dt, game.state.weather, character.root.position, game.state.wind);
+  sky.update(game.state.timeOfDay, character.root.position, game.state.quality);
+  weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT);
+  // Fog density by weather
+  if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
+    const f = scene.fog as THREE.FogExp2;
+    f.density = game.state.weather === 'fog' ? 0.0045 : game.state.weather === 'storm' ? 0.0022 : 0.00135;
+  }
   grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
   updateForestWind(trees, now * 0.001);
   camRig.update(dt, game, character.root, colliders);

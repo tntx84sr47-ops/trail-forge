@@ -571,6 +571,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     },
     labor: { points: 100, max: 100, lastWallMs: Date.now() },
     tradePack: null,
+    projectiles: [],
+    aimPath: [],
+    cart: null,
+    guild: { id: 'local', name: 'Trailstead', members: ['hero'] },
+    workbenchTier: 1,
+    season: mapId === 'florida' ? 'wet' : 'dry',
+    rainbowT: 0,
   };
 
   function gainXp(amount: number) {
@@ -843,6 +850,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             tool === 'dart_rifle' || tool === 'net_gun' || (!state.familyMode && tool === 'sling');
           state.player.aiming = cmd.on && okAim;
           if (state.player.aiming) state.player.anim = tool === 'dart_rifle' ? 'aim_dart' : 'throw_net';
+          if (!state.player.aiming) state.aimPath = [];
           break;
         }
         case 'fire': {
@@ -853,46 +861,42 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           if (!state.player.aiming && tool !== 'lasso') break;
           const p = state.player;
-          let best: AnimalState | null = null;
-          let bestD = 40;
-          for (const a of state.animals) {
-            const d = Math.hypot(a.x - p.position.x, a.z - p.position.z);
-            if (d < bestD) {
-              bestD = d;
-              best = a;
-            }
-          }
           if (tool === 'lasso') {
-            const h = state.horses[0];
+            const h =
+              state.horses.find((hh) => Math.hypot(hh.x - p.position.x, hh.z - p.position.z) < 12) ??
+              state.horses[0];
             if (h && Math.hypot(h.x - p.position.x, h.z - p.position.z) < 12) {
               h.tamed = true;
               state.player.anim = 'throw_lasso';
               pending.push({ type: 'toast', key: 'toast.lasso' });
             }
+            state.player.aiming = false;
             break;
           }
-          if (best) {
-            const score = Math.max(5, Math.round(40 - bestD));
-            state.captureScore += score;
-            state.album.push(best.kind);
-            addItem(state.inventory, 'meat', 1);
-            addItem(state.inventory, 'hide', 1);
-            gainXp(12 + Math.floor(score / 4));
-            pending.push({
-              type: 'capture',
-              animalId: best.id,
-              zone: mapId,
-              distance: bestD,
-              score,
-            });
-            pending.push({ type: 'toast', key: 'toast.capture', args: { score, kind: best.kind } });
-            best.x += 80;
-            best.z += 80;
-            best.y = heightAt(best.x, best.z);
-          } else {
-            pending.push({ type: 'toast', key: 'toast.miss' });
-          }
+          // Ballistic dart/net with gravity + wind (not hitscan)
+          const speed = tool === 'net_gun' ? 18 : 26;
+          const sin = Math.sin(p.yaw);
+          const cos = Math.cos(p.yaw);
+          const pitch = p.pitch;
+          const vx = sin * Math.cos(pitch) * speed + state.wind * 1.8;
+          const vy = Math.sin(-pitch) * speed + 2.5;
+          const vz = cos * Math.cos(pitch) * speed;
+          state.projectiles.push({
+            id: `prj${uid++}`,
+            kind: tool === 'net_gun' ? 'net' : 'dart',
+            x: p.position.x + sin * 0.8,
+            y: p.position.y + 1.2,
+            z: p.position.z + cos * 0.8,
+            vx,
+            vy,
+            vz,
+            life: 2.8,
+            trail: state.aimPath.slice(),
+          });
+          state.player.anim = tool === 'net_gun' ? 'throw_net' : 'aim_dart';
           state.player.aiming = false;
+          state.aimPath = [];
+          pending.push({ type: 'fx', name: 'throw', x: p.position.x, y: p.position.y + 1, z: p.position.z });
           break;
         }
         case 'craft': {
@@ -918,6 +922,21 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               state.farms.push({ id: `f${state.farms.length}`, x: fx, z: fz, growT: FARM_CFG.growSeconds, ready: false });
               pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
             }
+          } else if (r.meta?.place) {
+            const placeId = r.meta.place;
+            const pos = state.player.position;
+            const px = Math.round(pos.x);
+            const pz = Math.round(pos.z);
+            state.builds.push({
+              uid: `b${uid++}`,
+              id: placeId,
+              mat: placeId === 'campfire' ? 'stone' : 'wood',
+              x: px,
+              y: heightAt(px, pz),
+              z: pz,
+              rot: state.player.yaw,
+            });
+            pending.push({ type: 'build', id: placeId }, { type: 'toast', key: 'toast.crafted' });
           } else if (r.qty > 0) {
             addItem(state.inventory, r.output, r.qty);
             pending.push({ type: 'toast', key: 'toast.crafted' });
@@ -954,6 +973,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             open: b.selected === 'door' ? false : undefined,
           };
           state.builds.push(placed);
+          if (placed.id === 'workbench') state.workbenchTier = Math.max(state.workbenchTier, 1) as 1 | 2 | 3;
+          if (placed.id === 'workbench_2') state.workbenchTier = Math.max(state.workbenchTier, 2) as 1 | 2 | 3;
+          if (placed.id === 'workbench_3') state.workbenchTier = 3;
+          if (placed.id === 'ward_cabinet') {
+            state.ward.on = true;
+            pending.push({ type: 'toast', key: 'toast.ward_on' });
+          }
+          if (placed.id === 'cart') {
+            state.cart = { id: placed.uid, x: placed.x, y: placed.y, z: placed.z, yaw: placed.rot, hitchedHorseId: null };
+          }
           pending.push({ type: 'build', id: placed.uid }, { type: 'fx', name: 'place', x: placed.x, y: placed.y, z: placed.z });
           break;
         }
@@ -1022,6 +1051,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           };
           state.labor = { points: 100, max: 100, lastWallMs: Date.now() };
           state.tradePack = null;
+          state.projectiles = [];
+          state.aimPath = [];
+          state.cart = null;
+          state.workbenchTier = 1;
+          state.season = mapId === 'florida' ? (Math.random() > 0.5 ? 'wet' : 'dry') : 'dry';
+          state.rainbowT = 0;
+          state.guild = { id: 'local', name: 'Trailstead', members: [state.player.id] };
           state.farms = [];
           state.companion.carried = false;
           state.companion.x = state.player.position.x + 1.2;
@@ -1131,6 +1167,28 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           state.vitals.hunger = Math.min(100, state.vitals.hunger + 40);
           pending.push({ type: 'toast', key: 'toast.eat' });
+          break;
+        }
+        case 'hitchCart': {
+          if (!state.cart) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          const horse = state.horses.find((h) => h.tamed && Math.hypot(h.x - state.cart!.x, h.z - state.cart!.z) < 6);
+          if (!horse) {
+            pending.push({ type: 'toast', key: 'toast.cart_need_horse' });
+            break;
+          }
+          state.cart.hitchedHorseId = horse.id;
+          pending.push({ type: 'toast', key: 'toast.cart_hitched' });
+          break;
+        }
+        case 'invMove': {
+          const { from, to } = cmd;
+          if (from < 0 || to < 0 || from >= state.inventory.length || to >= state.inventory.length) break;
+          const tmp = state.inventory[from]!;
+          state.inventory[from] = state.inventory[to]!;
+          state.inventory[to] = tmp;
           break;
         }
         case 'toggleWard':
@@ -1251,15 +1309,101 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const tod = state.timeOfDay; // 0..1
         const afternoon = tod > 0.45 && tod < 0.7;
         if (state.mapId === 'florida') {
-          if (state.weather === 'clear' && afternoon && Math.random() > 0.35) state.weather = Math.random() > 0.5 ? 'storm' : 'rain';
-          else if (state.weather !== 'clear' && Math.random() > 0.4) state.weather = 'clear';
-          else if (state.weather === 'clear' && Math.random() > 0.85) state.weather = 'fog';
+          const wetBoost = state.season === 'wet' ? 0.25 : 0;
+          if (state.weather === 'clear' && afternoon && Math.random() > 0.35 - wetBoost)
+            state.weather = Math.random() > 0.5 ? 'storm' : 'rain';
+          else if (state.weather !== 'clear' && Math.random() > 0.4) {
+            if (state.weather === 'rain' || state.weather === 'storm') state.rainbowT = 18;
+            state.weather = 'clear';
+          } else if (state.weather === 'clear' && Math.random() > 0.85) state.weather = 'fog';
         } else {
+          const prev = state.weather;
           state.weather = state.weather === 'clear' ? (Math.random() > 0.5 ? 'rain' : 'storm') : 'clear';
+          if (prev !== 'clear' && state.weather === 'clear') state.rainbowT = 12;
         }
       }
-      state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2;
+      state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2 + (state.weather === 'storm' ? 0.35 : 0);
       state.timeOfDay = (state.timeOfDay + dt * 0.0035) % 1;
+      if (state.rainbowT > 0) state.rainbowT = Math.max(0, state.rainbowT - dt);
+
+      // Aim trajectory preview (dart drop + wind)
+      if (state.player.aiming) {
+        const p = state.player;
+        const tool = equipped();
+        const speed = tool === 'net_gun' ? 18 : 26;
+        const sin = Math.sin(p.yaw);
+        const cos = Math.cos(p.yaw);
+        let x = p.position.x + sin * 0.8;
+        let y = p.position.y + 1.2;
+        let z = p.position.z + cos * 0.8;
+        let vx = sin * Math.cos(p.pitch) * speed + state.wind * 1.8;
+        let vy = Math.sin(-p.pitch) * speed + 2.5;
+        let vz = cos * Math.cos(p.pitch) * speed;
+        const path: { x: number; y: number; z: number }[] = [];
+        const step = 0.05;
+        for (let t = 0; t < 1.6; t += step) {
+          path.push({ x, y, z });
+          vx += state.wind * 0.6 * step;
+          vy -= 9.8 * step;
+          x += vx * step;
+          y += vy * step;
+          z += vz * step;
+          if (y < heightAt(x, z) + 0.2) break;
+        }
+        state.aimPath = path;
+      }
+
+      // Integrate projectiles — gravity, wind, animal hit
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const pr = state.projectiles[i]!;
+        pr.life -= dt;
+        pr.vx += state.wind * 0.6 * dt;
+        pr.vy -= 9.8 * dt;
+        pr.x += pr.vx * dt;
+        pr.y += pr.vy * dt;
+        pr.z += pr.vz * dt;
+        let hit = false;
+        for (const a of state.animals) {
+          if (Math.hypot(a.x - pr.x, a.z - pr.z) < 1.6 && Math.abs(a.y + 0.6 - pr.y) < 1.8) {
+            const dist = Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z);
+            const score = Math.max(5, Math.round(40 - dist));
+            state.captureScore += score;
+            if (!state.album.includes(a.kind)) state.album.push(a.kind);
+            addItem(state.inventory, 'meat', 1);
+            addItem(state.inventory, 'hide', 1);
+            gainXp(12 + Math.floor(score / 4));
+            pending.push({
+              type: 'capture',
+              animalId: a.id,
+              zone: mapId,
+              distance: dist,
+              score,
+            });
+            pending.push({ type: 'toast', key: 'toast.capture', args: { score, kind: a.kind } });
+            a.x += 80;
+            a.z += 80;
+            a.y = heightAt(a.x, a.z);
+            hit = true;
+            break;
+          }
+        }
+        const groundY = heightAt(pr.x, pr.z);
+        if (hit || pr.life <= 0 || pr.y < groundY) {
+          if (!hit && pr.life <= 0) pending.push({ type: 'toast', key: 'toast.miss' });
+          state.projectiles.splice(i, 1);
+        }
+      }
+
+      // Cart follows hitched horse
+      if (state.cart?.hitchedHorseId) {
+        const h = state.horses.find((x) => x.id === state.cart!.hitchedHorseId);
+        if (h) {
+          state.cart.x = h.x - Math.sin(h.yaw) * 2.2;
+          state.cart.z = h.z - Math.cos(h.yaw) * 2.2;
+          state.cart.y = heightAt(state.cart.x, state.cart.z);
+          state.cart.yaw = h.yaw;
+        }
+      }
 
       // ghost build
       if (state.build.selected) {

@@ -37,7 +37,9 @@ export type GameCommand =
   | { type: 'packTrade' }
   | { type: 'sellTrade' }
   | { type: 'drink' }
-  | { type: 'eat' };
+  | { type: 'eat' }
+  | { type: 'hitchCart' }
+  | { type: 'invMove'; from: number; to: number };
 
 export type PanelId = 'inventory' | 'craft' | 'blueprints' | 'build' | 'journal' | 'album' | 'pause' | 'menu';
 export type Quality = 'low' | 'medium' | 'high';
@@ -146,11 +148,34 @@ export interface FarmPlot {
   ready: boolean;
 }
 
+export interface Projectile {
+  id: string;
+  kind: 'dart' | 'net';
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  life: number;
+  /** Sampled points for aim trajectory preview (world space). */
+  trail?: { x: number; y: number; z: number }[];
+}
+
+export interface CartState {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  hitchedHorseId: string | null;
+}
+
 export interface GameState {
   seed: number;
   mapId: MapId;
   timeOfDay: number;
-  weather: 'clear' | 'rain' | 'storm';
+  weather: 'clear' | 'rain' | 'storm' | 'fog';
   wind: number;
   quality: Quality;
   familyMode: boolean;
@@ -221,6 +246,15 @@ export interface GameState {
   };
   /** Packed trade cargo awaiting delivery to a trader NPC. */
   tradePack: { packed: boolean; value: number } | null;
+  projectiles: Projectile[];
+  /** Aim arc preview while holding Aim (dart drop + wind). */
+  aimPath: { x: number; y: number; z: number }[];
+  cart: CartState | null;
+  /** Local guild stub (single-player placeholder). */
+  guild: { id: string; name: string; members: string[] };
+  workbenchTier: 1 | 2 | 3;
+  season: 'wet' | 'dry';
+  rainbowT: number;
   companion: {
     id: 'adam';
     x: number;

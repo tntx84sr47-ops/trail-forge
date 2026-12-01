@@ -5,7 +5,7 @@ export interface SkyRig {
   sun: THREE.DirectionalLight;
   sunTarget: THREE.Object3D;
   hemi: THREE.HemisphereLight;
-  update(timeOfDay: number, cameraPos: THREE.Vector3): void;
+  update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high'): void;
 }
 
 export function createSky(scene: THREE.Scene): SkyRig {
@@ -78,6 +78,24 @@ export function createSky(scene: THREE.Scene): SkyRig {
   );
   group.add(sunMesh);
 
+  // God-ray shafts (cheap cones toward camera; toggled by intensity)
+  const shafts: THREE.Mesh[] = [];
+  for (let i = 0; i < 5; i++) {
+    const shaft = new THREE.Mesh(
+      new THREE.ConeGeometry(3 + i * 0.4, 90, 6, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0xffe6c0,
+        transparent: true,
+        opacity: 0.04,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
+    shaft.visible = false;
+    shafts.push(shaft);
+    group.add(shaft);
+  }
+
   scene.fog = new THREE.FogExp2(0xc7d6e4, 0.00135);
   scene.add(group);
 
@@ -86,7 +104,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     sun,
     sunTarget,
     hemi,
-    update(timeOfDay, cameraPos) {
+    update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' = 'high') {
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;
       const sx = Math.cos(angle) * sunDist;
@@ -112,6 +130,18 @@ export function createSky(scene: THREE.Scene): SkyRig {
         sun.intensity = 0.15;
       }
       skyMesh.position.copy(cameraPos);
+
+      const showRays = quality === 'high' && day > 0.35 && day < 0.95;
+      for (let i = 0; i < shafts.length; i++) {
+        const shaft = shafts[i]!;
+        shaft.visible = showRays;
+        if (!showRays) continue;
+        shaft.position.copy(sun.position);
+        shaft.lookAt(cameraPos);
+        shaft.rotateX(Math.PI / 2);
+        shaft.position.lerp(cameraPos, 0.15 + i * 0.02);
+        (shaft.material as THREE.MeshBasicMaterial).opacity = 0.025 + i * 0.008;
+      }
     },
   };
 }

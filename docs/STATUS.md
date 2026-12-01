@@ -2,18 +2,17 @@
 
 Timezone labels: America/New_York.
 
-Updated: **2026-12-01 14:10 ET**
+Updated: **2026-12-01 14:20 ET**
 
 | Task | Status | Evidence |
 |---|---|---|
-| P0.1–P0.3 | Done | privacy log empty; live `/game/` 200; start shots |
-| P1.2–P1.4 | Done | forest/terrain/lake shots |
-| P1.5 SSAO + Florida shots + draw budget | Done | SSAO/bloom high-only; `P1-florida-*.png`; `docs/perf.json` drawCalls **144** ≤150 |
-| P1.1 full GLB anim set | Open | Adventurer.glb + alias map; missing dedicated swim/axe/ride clips in pack |
-| P2 phone controls | Done | Playwright **13/13** (`phone-controls.spec.ts`) |
-| P3 shared core | Done | mock deleted; vitest **154** |
-| P4 thirst/labor/trade packs | Done | `tests/p4-labor-trade.test.ts` + first-15-min vitest/Playwright |
-| P4.1 Adam GLB / pure-zero gather | Partial | Adam still stylized procedural |
-| P5 Florida album/fauna data | Done | album 23 + animals.json |
-| P6 audio/PWA | Done | CC0 WAV ambience; manifest+icons |
-| Live | https://tntx84sr47-ops.github.io/trail-forge/game/ | Pages |
+| P0 privacy/publish/start | Done | empty photo history; `/game/` Pages (CI was broken by fog type — fixed) |
+| P1 graphics | Done w/ residuals | GLB trees/hero/adam/deer-fox; SSAO/bloom/godrays/rainbow; grass 50k high; Florida shots |
+| P2 controls | Done | Playwright phone 12 + ballistic aim path |
+| P3 shared | Done | mock gone; vitest **158** |
+| P4 loop | Done | campfire/tent/wb1–3/cart/ward; first-15 from start kit (vitest+Playwright) |
+| P5 Florida | Done | seasons wet/dry, fog, rainbow, album RU/EN tags |
+| P6 polish | Done | audio CC0, PWA, drag inventory |
+| Live deploy | Fixed this pass | TS fog type blocked Pages; rebuild after merge |
+
+**Honest residual (not claiming device 100):** iPhone 60fps unmeasured; Adventurer/Casual GLBs have skeleton but no baked clips (procedural bones); Florida mangrove/sabal are Quaternius palm/common mappings; most lizards/birds procedural meshes.

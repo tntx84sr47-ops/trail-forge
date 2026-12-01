@@ -1,5 +1,36 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
+
+const gltfLoader = new GLTFLoader();
+const glbFaunaCache = new Map<string, THREE.Group>();
+const GLB_KIND: Record<string, string> = {
+  deer: './assets/fauna/Deer.glb',
+  elk: './assets/fauna/Stag.glb',
+  fox: './assets/fauna/Fox.glb',
+};
+
+async function loadGlbFauna(kind: string): Promise<THREE.Group | null> {
+  const url = GLB_KIND[kind];
+  if (!url) return null;
+  if (glbFaunaCache.has(url)) return glbFaunaCache.get(url)!.clone(true);
+  try {
+    const gltf = await gltfLoader.loadAsync(url);
+    const root = gltf.scene;
+    root.scale.setScalar(kind === 'fox' ? 0.9 : 1.1);
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = false;
+        m.receiveShadow = false;
+      }
+    });
+    glbFaunaCache.set(url, root);
+    return root.clone(true);
+  } catch {
+    return null;
+  }
+}
 
 function M(c: number | string, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
@@ -379,6 +410,18 @@ export class FaunaView {
         m = createAnimalMesh(a.kind);
         this.animals.set(a.id, m);
         this.group.add(m);
+        // Upgrade deer/fox/elk to Quaternius GLB when ready
+        if (GLB_KIND[a.kind]) {
+          void loadGlbFauna(a.kind).then((glb) => {
+            if (!glb || !this.animals.has(a.id)) return;
+            const old = this.animals.get(a.id)!;
+            glb.position.copy(old.position);
+            glb.rotation.copy(old.rotation);
+            this.group.remove(old);
+            this.animals.set(a.id, glb);
+            this.group.add(glb);
+          });
+        }
       }
       const fly = !!m.userData.fly;
       const swim = !!m.userData.swim;
