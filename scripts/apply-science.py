@@ -35,10 +35,10 @@ SCI_CSS = r"""
 #homestead .sci-node.learned{border-color:rgba(80,180,100,.55);background:linear-gradient(135deg,rgba(30,60,40,.55),rgba(12,18,14,.8))}
 #homestead .sci-node.available{border-color:rgba(232,197,106,.65);box-shadow:0 0 0 1px rgba(232,197,106,.25);cursor:pointer}
 #homestead .sci-node.locked{opacity:.55}
-#homestead .sci-node .n-title{font:700 13px Rubik,system-ui,sans-serif;color:#f0ebe0;margin:0 0 4px}
+#homestead .sci-node .n-title{font:700 13px Rubik,system-ui,sans-serif;color:#f0ebe0;margin:0 0 4px;padding-right:72px;line-height:1.25}
 #homestead .sci-node .n-meta{font:500 11px Rubik,system-ui,sans-serif;color:#9fb08e}
 #homestead .sci-node .n-cost{margin-top:6px;font:600 11px Rubik,system-ui,sans-serif;color:#e8c56a}
-#homestead .sci-node .n-rare{position:absolute;top:8px;right:8px;font:700 9px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08)}
+#homestead .sci-node .n-rare{position:absolute;top:8px;right:8px;font:700 9px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:6px;background:rgba(8,12,10,.85);border:1px solid rgba(255,255,255,.12);max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #homestead .sci-node .n-rare.common{color:#c8d0c0}
 #homestead .sci-node .n-rare.uncommon{color:#7ab06a}
 #homestead .sci-node .n-rare.rare{color:#6aa0e8}
