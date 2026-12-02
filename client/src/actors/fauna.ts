@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { Poser } from './pose';
+import { joint, into } from './character';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX } from '../world/lod.ts';
 
@@ -203,7 +205,11 @@ export function createNpcMesh(n: NpcState): THREE.Group {
   const hairMat = M(pal.hair);
   const dark = M('#3a2a1a');
 
-  // Compact NPC (~8 meshes) for draw-call budget while keeping a human silhouette
+  // Compact NPC with a real joint hierarchy: hip -> knee, shoulder -> elbow (14 meshes)
+  const body = new THREE.Group();
+  const HIP: [number, number, number] = [0, 0.9, 0];
+  const torsoP = joint(body, HIP);
+  const headP = joint(torsoP, [0, 1.5, 0], HIP);
   const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 6, 10), cloth));
   torso.position.y = 1.15;
   g.userData.torsoMat = cloth;
@@ -216,55 +222,129 @@ export function createNpcMesh(n: NpcState): THREE.Group {
   const pelvis = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), cloth));
   pelvis.position.y = 0.88;
   pelvis.scale.set(1.1, 0.45, 0.85);
-  const thighL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.28, 5, 8), dark));
-  const thighR = thighL.clone();
-  thighL.position.set(-0.1, 0.45, 0);
-  thighR.position.set(0.1, 0.45, 0);
-  const armL = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.28, 5, 8), skin));
-  const armR = armL.clone();
-  armL.position.set(-0.32, 1.05, 0);
-  armR.position.set(0.32, 1.05, 0);
-  const handL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), skin));
-  const handR = handL.clone();
-  handL.position.set(-0.32, 0.86, 0.02);
-  handR.position.set(0.32, 0.86, 0.02);
+  into(torsoP, torso);
+  into(headP, head, hair);
+
+  const mkLeg = (x: number) => {
+    const hipAbs: [number, number, number] = [x, 0.86, 0];
+    const kneeAbs: [number, number, number] = [x, 0.46, 0];
+    const hp = joint(body, hipAbs);
+    const kp = joint(hp, kneeAbs, hipAbs);
+    const thigh = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 5, 8), dark));
+    thigh.position.set(x, 0.66, 0);
+    const shin = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.3, 5, 8), dark));
+    shin.position.set(x, 0.23, 0);
+    into(hp, thigh);
+    into(kp, shin);
+    return { hip: hp, knee: kp };
+  };
+  const mkArm = (x: number) => {
+    const shAbs: [number, number, number] = [x, 1.4, 0];
+    const elAbs: [number, number, number] = [x, 1.12, 0];
+    const sp = joint(torsoP, shAbs, HIP);
+    const ep = joint(sp, elAbs, shAbs);
+    const upper = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.18, 5, 8), skin));
+    upper.position.set(x, 1.26, 0);
+    const fore = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.22, 5, 8), skin));
+    fore.position.set(x, 0.96, 0.01);
+    into(sp, upper);
+    into(ep, fore);
+    return { shoulder: sp, elbow: ep };
+  };
+  const legL = mkLeg(-0.1);
+  const legR = mkLeg(0.1);
+  const armL = mkArm(-0.31);
+  const armR = mkArm(0.31);
 
   if (n.role === 'hunter') {
-    const spear = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 21, 4), M('#8a6a40')));
-    spear.position.set(0.35, 1.1, 0);
-    const tip = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 17), M('#c0c4c8')));
-    tip.position.set(0.35, 1.82, 0);
-    hips.add(spear, tip);
+    const spear = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 8, 1), M('#8a6a40')));
+    spear.position.set(0.35, 1.0, 0.06);
+    const tip = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 8), M('#c0c4c8')));
+    tip.position.set(0.35, 1.78, 0.06);
+    into(armR.elbow, spear, tip);
   }
   if (n.role === 'trader') {
-    const basket = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 28, 5), M('#a07840')));
+    const basket = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 14, 1), M('#a07840')));
     basket.position.set(-0.35, 1.0, 0.1);
-    const lid = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 17), M('#8a6840')));
+    const lid = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), M('#8a6840')));
     lid.position.set(-0.35, 1.16, 0.1);
     lid.scale.set(1, 0.35, 1);
-    hips.add(basket, lid);
+    into(armL.elbow, basket, lid);
   }
   if (n.role === 'rancher') {
-    const hat = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 31, 4), dark));
+    const hat = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 16, 1), dark));
     hat.position.y = 1.74;
-    const brim = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 17, 42), dark));
+    const brim = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 8, 24), dark));
     brim.rotation.x = Math.PI / 2;
     brim.position.y = 1.7;
-    hips.add(hat, brim);
+    into(headP, hat, brim);
   }
 
-  // Shadow pass counts toward the draw budget: only the big masses cast; head/hair/arms/hands don't
-  for (const m of [head, hair, armL, armR, handL, handR]) m.castShadow = false;
-  hips.add(torso, head, hair, pelvis, thighL, thighR, armL, armR, handL, handR);
+  // Work props, shown only when relevant (hidden meshes cost no draw call)
+  const tool = new THREE.Group();
+  const toolStick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 6, 1), M('#6a4a2a'));
+  toolStick.position.y = -0.1;
+  const toolHead = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.07), M('#8a8d92'));
+  toolHead.position.y = 0.26;
+  tool.add(toolStick, toolHead);
+  tool.position.set(0, -0.22, 0.06);
+  tool.rotation.x = Math.PI / 2;
+  tool.visible = false;
+  armR.elbow.add(tool);
+  const log = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.9, 8, 1), M('#7a5230'));
+  log.rotation.z = Math.PI / 2;
+  log.position.set(-0.05, 1.5, -0.05);
+  log.visible = false;
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), M('#8d8f94'));
+  rock.position.set(-0.05, 1.55, -0.02);
+  rock.visible = false;
+  const sack = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), M('#b8a070'));
+  sack.position.set(-0.05, 1.5, -0.12);
+  sack.scale.set(1, 1.15, 0.9);
+  sack.visible = false;
+  torsoP.add(log, rock, sack);
+  log.position.y -= 0.9;
+  rock.position.y -= 0.9;
+  sack.position.y -= 0.9;
+
+  for (const m of [head, hair]) m.castShadow = false;
+  for (const m of [torso, pelvis]) m.castShadow = true;
+  body.add(pelvis);
+  hips.add(body);
   g.add(hips);
   g.userData.role = n.role;
   g.userData.mood = n.mood;
   g.userData.hips = hips;
-  g.userData.thighL = thighL;
-  g.userData.thighR = thighR;
-  g.userData.armL = armL;
-  g.userData.armR = armR;
+  g.userData.tool = tool;
+  g.userData.cargoMeshes = { log, rock, sack };
+  g.userData.poser = new Poser(
+    { body, torso: torsoP, torsoY: 0.9, head: headP, armL, armR, legL, legR },
+    g,
+    { stride: 2.8 },
+  );
   return g;
+}
+
+/** Which animation a villager plays, from the sim task + profession (the sim only says walk/work/idle). */
+export function npcClip(n: NpcState): string {
+  if (n.anim === 'fight') return 'fight';
+  if (n.anim === 'build') return 'hammer';
+  if (n.anim === 'work') {
+    if (n.taskKind === 'build') return 'hammer';
+    if (n.taskKind === 'farm') return 'harvest';
+    if (n.profession === 'lumberjack') return 'chop';
+    if (n.profession === 'mason') return 'mine';
+    if (n.profession === 'builder') return 'hammer';
+    if (n.profession === 'forager' || n.profession === 'farmer') return 'harvest';
+    return 'chop';
+  }
+  if (n.anim === 'walk') {
+    if (n.cargo) return 'carry';
+    if (n.profession === 'child') return 'run';
+    return 'walk';
+  }
+  if (n.taskKind === 'trade' || n.taskKind === 'care') return 'talk';
+  return 'idle';
 }
 
 export class FaunaView {
@@ -392,30 +472,88 @@ export class FaunaView {
         else mat.color.set(m.userData.baseCloth ?? '#6a3a1a');
       }
 
-      const phase = this.t * (n.anim === 'walk' ? 9 : n.anim === 'work' || n.anim === 'build' || n.anim === 'fight' ? 7 : 2);
-      const s = Math.sin(phase);
-      const thighL = m.userData.thighL as THREE.Object3D | undefined;
-      const thighR = m.userData.thighR as THREE.Object3D | undefined;
-      const armL = m.userData.armL as THREE.Object3D | undefined;
-      const armR = m.userData.armR as THREE.Object3D | undefined;
-      if (thighL && thighR && armL && armR) {
-        if (n.anim === 'walk') {
-          thighL.rotation.x = s * 0.55;
-          thighR.rotation.x = -s * 0.55;
-          armL.rotation.x = -s * 0.45;
-          armR.rotation.x = s * 0.45;
-        } else if (n.anim === 'work' || n.anim === 'build' || n.anim === 'fight') {
-          thighL.rotation.x = 0.15;
-          thighR.rotation.x = -0.1;
-          armR.rotation.x = -1.1 + s * (n.anim === 'fight' ? 1.05 : 0.7);
-          armL.rotation.x = n.anim === 'fight' ? -0.7 : -0.35;
-        } else {
-          thighL.rotation.x = s * 0.04;
-          thighR.rotation.x = -s * 0.04;
-          armL.rotation.x = 0.08;
-          armR.rotation.x = -0.08;
+      const poser = m.userData.poser as Poser | undefined;
+      if (poser) {
+        const anim = npcClip(n);
+        poser.setAnim(anim);
+        const before = poser.phase;
+        poser.update(Math.min(dt, 0.1));
+        const tool = m.userData.tool as THREE.Object3D;
+        tool.visible = anim === 'chop' || anim === 'mine' || anim === 'hammer' || anim === 'harvest';
+        const cm = m.userData.cargoMeshes as { log: THREE.Object3D; rock: THREE.Object3D; sack: THREE.Object3D };
+        const res = n.cargo?.resource;
+        cm.log.visible = res === 'wood';
+        cm.rock.visible = res === 'stone';
+        cm.sack.visible = !!res && res !== 'wood' && res !== 'stone';
+        const strikeAt = Math.PI * 1.5;
+        const TAU = Math.PI * 2;
+        if ((anim === 'chop' || anim === 'mine' || anim === 'hammer') && Math.floor((poser.phase - strikeAt) / TAU) !== Math.floor((before - strikeAt) / TAU)) {
+          const fwd = 0.75;
+          this.emitChips(
+            n.x + Math.sin(n.yaw) * fwd,
+            n.y + (anim === 'hammer' ? 0.7 : 0.35),
+            n.z + Math.cos(n.yaw) * fwd,
+            anim === 'mine' ? 0xb8bcc4 : anim === 'hammer' ? 0xd8c090 : 0xc8a068,
+          );
         }
+        m.userData.clip = anim;
       }
     }
+    this.updateChips(dt);
+  }
+
+  private chips: { mesh: THREE.Points; pos: Float32Array; vel: Float32Array; life: Float32Array; i: number } | null = null;
+  private ensureChips() {
+    if (this.chips) return this.chips;
+    const N = 96;
+    const pos = new Float32Array(N * 3).fill(-9999);
+    const vel = new Float32Array(N * 3);
+    const life = new Float32Array(N);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color: 0xc8a068, size: 0.09, sizeAttenuation: true, transparent: true, opacity: 0.95, depthWrite: false });
+    const mesh = new THREE.Points(geo, mat);
+    mesh.frustumCulled = false;
+    this.group.add(mesh);
+    this.chips = { mesh, pos, vel, life, i: 0 };
+    return this.chips;
+  }
+  emitChips(x: number, y: number, z: number, color: number) {
+    const c = this.ensureChips();
+    (c.mesh.material as THREE.PointsMaterial).color.setHex(color);
+    for (let k = 0; k < 6; k++) {
+      const i = c.i++ % c.life.length;
+      c.pos[i * 3] = x;
+      c.pos[i * 3 + 1] = y;
+      c.pos[i * 3 + 2] = z;
+      c.vel[i * 3] = (Math.random() - 0.5) * 1.6;
+      c.vel[i * 3 + 1] = 1.2 + Math.random() * 1.4;
+      c.vel[i * 3 + 2] = (Math.random() - 0.5) * 1.6;
+      c.life[i] = 0.5;
+    }
+  }
+  private updateChips(dt: number) {
+    const c = this.chips;
+    if (!c) return;
+    for (let i = 0; i < c.life.length; i++) {
+      if (c.life[i] <= 0) {
+        c.pos[i * 3 + 1] = -9999;
+        continue;
+      }
+      c.life[i] -= dt;
+      c.vel[i * 3 + 1] -= 6 * dt;
+      c.pos[i * 3] += c.vel[i * 3] * dt;
+      c.pos[i * 3 + 1] += c.vel[i * 3 + 1] * dt;
+      c.pos[i * 3 + 2] += c.vel[i * 3 + 2] * dt;
+    }
+    (c.mesh.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  /** Clip name currently playing on a villager (for tests) */
+  clipOf(id: string): string | undefined {
+    return this.npcs.get(id)?.userData.clip;
+  }
+  poserOf(id: string): Poser | undefined {
+    return this.npcs.get(id)?.userData.poser;
   }
 }

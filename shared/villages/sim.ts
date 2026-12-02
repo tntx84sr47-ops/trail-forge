@@ -36,6 +36,11 @@ export interface VillageTickCtx {
 const VISIBLE_NPC_CAP = 40;
 const NEAR_M = 150;
 const COUNCIL_EVERY = 8;
+const WORK_NEAR_M = 25;
+const WORK_MAX_TRIP_M = 45;
+const WORK_MIN_S = 4;
+const WORK_MAX_S = 8;
+const LOADS_PER_TRIP = 3;
 const AGG_EVERY = 60;
 const DAY_SEC = 120; // game day length for foodDays math
 const BUILD_REST_SEC = DAY_SEC * 2.5;
@@ -411,6 +416,7 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
   openProject(v, ctx, idSeq);
 
   for (const n of members) {
+    if ((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0) continue;
     if (n.profession === 'child') {
       n.taskKind = 'child_play';
       n.tx = v.center.x + (ctx.rng.next() - 0.5) * 8;
@@ -426,7 +432,7 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       }
       continue;
     }
-    if (n.cargo) {
+    if (n.cargo && !(n.taskKind === 'goto_resource' && (n.loads ?? 0) < LOADS_PER_TRIP)) {
       n.taskKind = 'carry_stock';
       n.tx = v.center.x;
       n.tz = v.center.z;
@@ -477,16 +483,26 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       const want =
         kindPref ??
         (stockDeficit(v, 'wood') >= stockDeficit(v, 'stone') ? 'tree' : 'stone');
-      const node = resources
-        .filter((r) => r.hp > 0 && r.kind === want && Math.hypot(r.x - v.center.x, r.z - v.center.z) < 110)
-        .sort((a, b) => Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z))[0];
-      if (node) {
+      const ranked = resources
+        .filter((r) => r.hp > 0 && r.kind === want)
+        .map((r) => ({ r, d: Math.hypot(r.x - n.x, r.z - n.z) }))
+        .sort((a, b) => a.d - b.d);
+      const pick = ranked.find((x) => x.d <= WORK_NEAR_M) ?? ranked.find((x) => x.d <= WORK_MAX_TRIP_M);
+      if (pick) {
         n.taskKind = 'goto_resource';
-        n.taskTargetId = node.id;
-        n.tx = node.x;
-        n.tz = node.z;
+        n.taskTargetId = pick.r.id;
+        n.tx = pick.r.x;
+        n.tz = pick.r.z;
         continue;
       }
+      // Nothing within a sane walk: work the village's own stockpile instead of marching across the map
+      n.taskKind = 'yard';
+      n.taskTargetId = `yard:${want}`;
+      const a = ctx.rng.next() * Math.PI * 2;
+      const rr = 3 + ctx.rng.next() * 5;
+      n.tx = v.center.x + Math.cos(a) * rr;
+      n.tz = v.center.z + Math.sin(a) * rr;
+      continue;
     }
     if (n.profession === 'trader') {
       n.taskKind = 'trade';
@@ -538,12 +554,18 @@ function tickNpcNear(
     if (!node) {
       n.taskKind = 'idle';
       n.taskTargetId = null;
+      n.workT = 0;
       return;
     }
     n.anim = 'work';
+    if (n.taskKind !== 'harvest' || !(n.workT && n.workT > 0)) {
+      n.workT = WORK_MIN_S + ctx.rng.next() * (WORK_MAX_S - WORK_MIN_S);
+    }
     n.taskKind = 'harvest';
-    node.hp = Math.max(0, node.hp - dt * 2.2);
-    if (node.hp <= 0) {
+    n.workT = (n.workT ?? 0) - dt;
+    if (n.workT <= 0) {
+      n.workT = 0;
+      node.hp = 0;
       node.respawn = 28 + ctx.rng.next() * 36;
       const gy =
         node.kind === 'tree'
@@ -552,11 +574,45 @@ function tickNpcNear(
             ? gatherYield('stone')
             : gatherYield('fiber');
       const amt = Math.max(1, Math.round(gy.amount * productionMul(v.id, gy.key)));
-      n.cargo = { resource: gy.key, amount: amt };
-      n.taskKind = 'carry_stock';
+      n.cargo = { resource: gy.key, amount: (n.cargo?.amount ?? 0) + amt };
+      n.loads = (n.loads ?? 0) + 1;
       n.taskTargetId = null;
+      if (n.loads < LOADS_PER_TRIP) {
+        const want = node.kind;
+        const next = state.resources
+          .filter((r) => r.hp > 0 && r.kind === want && r.id !== node.id)
+          .map((r) => ({ r, d: Math.hypot(r.x - n.x, r.z - n.z) }))
+          .filter((x) => x.d <= WORK_NEAR_M)
+          .sort((p, q) => p.d - q.d)[0];
+        if (next) {
+          n.taskKind = 'goto_resource';
+          n.taskTargetId = next.r.id;
+          n.tx = next.r.x;
+          n.tz = next.r.z;
+          return;
+        }
+      }
+      n.taskKind = 'carry_stock';
       n.tx = v.center.x;
       n.tz = v.center.z;
+    }
+    return;
+  }
+
+  if (n.taskKind === 'yard') {
+    if ((n.workT ?? 0) < 0) {
+      n.anim = 'idle';
+      n.workT = Math.min(0, (n.workT ?? 0) + dt);
+      return;
+    }
+    n.anim = 'work';
+    if (!(n.workT && n.workT > 0)) n.workT = WORK_MIN_S + ctx.rng.next() * (WORK_MAX_S - WORK_MIN_S);
+    n.workT -= dt;
+    if (n.workT <= 0) {
+      n.workT = -1.5;
+      const want = (n.taskTargetId ?? 'yard:tree').slice(5);
+      const gy = gatherYield(want === 'stone' ? 'stone' : want === 'fiber' ? 'fiber' : 'tree');
+      addStock(v, gy.key, Math.max(1, Math.round(gy.amount * 0.5 * productionMul(v.id, gy.key))));
     }
     return;
   }
@@ -568,8 +624,10 @@ function tickNpcNear(
       v.project.delivered[k] = (v.project.delivered[k] ?? 0) + Math.min(added, n.cargo.amount);
     }
     n.cargo = null;
+    n.loads = 0;
     n.taskKind = 'idle';
     n.anim = 'idle';
+    v.councilT = Math.min(v.councilT, 0.4);
     return;
   }
 

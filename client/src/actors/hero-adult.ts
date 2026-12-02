@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CharacterRig } from './character';
+import { Poser } from './pose';
 
 /**
  * Bake static meshes into one mesh per material under each animated pivot
@@ -357,10 +358,6 @@ export function createHeroAdult(look: HeroLook): CharacterRig {
   });
   bakeStatic(root, [body, torso, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
 
-  let anim = 'idle';
-  let phase = 0;
-  let animTimer = 0;
-
   function makeToolMesh(kind: string | null) {
     while (tool.children.length) tool.remove(tool.children[0]);
     if (!kind) return;
@@ -374,106 +371,33 @@ export function createHeroAdult(look: HeroLook): CharacterRig {
     tool.add(mesh);
   }
 
-  const reset = () => {
-    for (const a of [armL, armR]) {
-      a.shoulder.rotation.set(0, 0, 0);
-      a.elbow.rotation.set(0, 0, 0);
-    }
-    for (const l of [legL, legR]) {
-      l.hip.rotation.set(0, 0, 0);
-      l.knee.rotation.set(0, 0, 0);
-      l.foot.rotation.set(0, 0, 0);
-    }
-    body.position.y = 0;
-    torso.rotation.set(0, 0, 0);
-    torso.position.y = HIP_Y;
-  };
+  const poser = new Poser(
+    {
+      body,
+      torso,
+      torsoY: HIP_Y,
+      armL: { shoulder: armL.shoulder, elbow: armL.elbow },
+      armR: { shoulder: armR.shoulder, elbow: armR.elbow },
+      legL,
+      legR,
+    },
+    root,
+  );
 
   return {
     root,
     id: 'hero',
     setSlots() {},
-    setAnim(name) {
-      if (name !== anim) {
-        anim = name;
-        animTimer = 0.4;
-      }
-    },
+    setAnim: (name) => poser.setAnim(name),
     holdTool: makeToolMesh,
+    setCarried: (on) => poser.setCarried(on),
     setVisibleBody(v) {
       body.visible = v;
     },
     update(dt) {
-      animTimer = Math.max(0, animTimer - dt);
-      const rate =
-        anim === 'sprint' ? 11 : anim === 'run' ? 8.5 : anim === 'walk' ? 5.5 : anim.startsWith('swing') || anim === 'use_tool' ? 7 : 1.6;
-      phase += dt * rate;
-      const s = Math.sin(phase);
-      reset();
-      if (anim === 'idle') {
-        torso.position.y = HIP_Y + Math.sin(phase) * 0.006;
-        armL.shoulder.rotation.z = 0.08;
-        armR.shoulder.rotation.z = -0.08;
-        armL.elbow.rotation.x = -0.15;
-        armR.elbow.rotation.x = -0.15;
-      } else if (anim === 'jump' || anim === 'fall') {
-        legL.hip.rotation.x = anim === 'jump' ? -0.5 : 0.35;
-        legR.hip.rotation.x = anim === 'jump' ? -0.35 : 0.5;
-        legL.knee.rotation.x = 0.6;
-        legR.knee.rotation.x = 0.5;
-        armL.shoulder.rotation.x = -1.0;
-        armR.shoulder.rotation.x = -1.0;
-        armL.shoulder.rotation.z = 0.5;
-        armR.shoulder.rotation.z = -0.5;
-      } else if (anim === 'aim_dart') {
-        armR.shoulder.rotation.x = -1.45;
-        armL.shoulder.rotation.x = -1.3;
-        armL.shoulder.rotation.y = 0.4;
-        armL.elbow.rotation.x = -0.5;
-      } else if (anim === 'swing_axe' || anim === 'swing_pick' || anim === 'use_tool' || anim === 'throw_lasso' || anim === 'throw_net') {
-        armR.shoulder.rotation.x = -1.9 + s * 1.0;
-        armR.elbow.rotation.x = -0.4;
-        armL.shoulder.rotation.x = -0.5;
-        torso.rotation.y = s * 0.2;
-      } else if (anim === 'crouch') {
-        body.position.y = -0.3;
-        legL.hip.rotation.x = -1.0;
-        legR.hip.rotation.x = -1.0;
-        legL.knee.rotation.x = 1.5;
-        legR.knee.rotation.x = 1.5;
-        torso.rotation.x = 0.25;
-      } else if (anim === 'swim') {
-        torso.rotation.x = 1.2;
-        torso.position.y = HIP_Y - 0.25;
-        legL.hip.rotation.x = s * 0.5;
-        legR.hip.rotation.x = -s * 0.5;
-        armL.shoulder.rotation.x = -2.2 + s * 0.8;
-        armR.shoulder.rotation.x = -2.2 - s * 0.8;
-      } else if (anim === 'ride_horse') {
-        body.position.y = 0.5;
-        legL.hip.rotation.x = -1.1;
-        legR.hip.rotation.x = -1.1;
-        legL.hip.rotation.z = -0.5;
-        legR.hip.rotation.z = 0.5;
-        legL.knee.rotation.x = 1.1;
-        legR.knee.rotation.x = 1.1;
-        armL.shoulder.rotation.x = -0.8;
-        armR.shoulder.rotation.x = -0.8;
-      } else {
-        const amp = anim === 'walk' ? 0.55 : 0.9;
-        legL.hip.rotation.x = s * amp;
-        legR.hip.rotation.x = -s * amp;
-        legL.knee.rotation.x = Math.max(0, -s) * amp * 1.3;
-        legR.knee.rotation.x = Math.max(0, s) * amp * 1.3;
-        armL.shoulder.rotation.x = -s * amp * 0.9;
-        armR.shoulder.rotation.x = s * amp * 0.9;
-        armL.elbow.rotation.x = anim === 'walk' ? -0.2 : -0.9;
-        armR.elbow.rotation.x = anim === 'walk' ? -0.2 : -0.9;
-        torso.rotation.x = anim === 'walk' ? 0.03 : 0.12;
-        body.position.y = Math.abs(Math.cos(phase)) * 0.025;
-      }
-      if (animTimer <= 0 && (anim.startsWith('swing') || anim === 'use_tool' || anim.startsWith('throw'))) anim = 'idle';
+      poser.update(dt);
     },
+    poser,
   };
 }
 

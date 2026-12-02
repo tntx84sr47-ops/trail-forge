@@ -186,6 +186,7 @@ export type NpcTaskKind =
   | 'trade'
   | 'raid'
   | 'care'
+  | 'yard'
   | 'child_play';
 
 export interface NpcState {
@@ -219,6 +220,10 @@ export interface NpcState {
   cargo: { resource: import('./villages/types.ts').StockKey; amount: number } | null;
   taskKind: NpcTaskKind;
   taskTargetId: string | null;
+  /** Seconds left in the current visible work cycle (4–8 s) */
+  workT?: number;
+  /** Loads gathered since the last drop-off */
+  loads?: number;
   knockedOutT: number;
 }
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Poser } from './pose';
 
 export type HeroId = 'hero' | 'jacqueline';
 export type CompanionId = 'adam';
@@ -27,6 +28,26 @@ export interface CharacterRig {
   holdTool(kind: string | null): void;
   setCarried?(on: boolean): void;
   setSlots?(slots: { shirt: string; pants: string; hair: string; accent: string }): void;
+  /** Joint animation driver (hierarchical rigs) */
+  poser?: import('./pose').Poser;
+}
+
+/** Create a joint pivot at an absolute rest position (rig frame); `into` re-parents rest-pose meshes under it. */
+export function joint(parent: THREE.Object3D, abs: [number, number, number], parentAbs: [number, number, number] = [0, 0, 0]) {
+  const g = new THREE.Group();
+  g.userData.abs = abs;
+  g.position.set(abs[0] - parentAbs[0], abs[1] - parentAbs[1], abs[2] - parentAbs[2]);
+  parent.add(g);
+  return g;
+}
+export function into(pv: THREE.Object3D, ...objs: THREE.Object3D[]) {
+  const a = pv.userData.abs as [number, number, number];
+  for (const o of objs) {
+    o.position.x -= a[0];
+    o.position.y -= a[1];
+    o.position.z -= a[2];
+    pv.add(o);
+  }
 }
 
 function M(color: string | number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
@@ -390,50 +411,50 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   const tool = new THREE.Group();
   tool.position.set(0.36, 0.92, 0.18);
 
-  hips.add(
-    torso,
-    chest,
-    shoulderL,
-    shoulderR,
-    sleeveL,
-    sleeveR,
-    neck,
-    head,
-    earL,
-    earR,
-    jaw,
-    hairSide,
-    hairTop,
-    hairFringe,
-    hairBack,
-    ponytail,
-    ponyTie,
-    belt,
-    buckle,
-    pelvis,
-    thighL,
-    thighR,
-    kneeL,
-    kneeR,
-    legL,
-    legR,
-    wrapBand,
-    wrapBand2,
-    makeShoe(-0.105, true),
-    makeShoe(0.105, false),
-    upperArmL,
-    upperArmR,
-    armL,
-    armR,
-    handL,
-    handR,
-    tool,
-  );
+  const shoeL = makeShoe(-0.105, true);
+  const shoeR = makeShoe(0.105, false);
+  const HIP: [number, number, number] = [0, 0.92, 0];
+  const torsoP = joint(hips, HIP);
+  const headP = joint(torsoP, [0, 1.58, 0], HIP);
+  const headParts: THREE.Object3D[] = [head, earL, earR, jaw, hairSide, hairTop, hairFringe, hairBack, ponytail, ponyTie];
+  const faceBits = hips.children.filter((c) => c !== torso && c !== tool);
+  into(headP, ...headParts, ...faceBits);
+  const mkArm = (side: -1 | 1, upper: THREE.Mesh, sleeve: THREE.Mesh, shoulderBall: THREE.Mesh, fore: THREE.Mesh, hand: THREE.Group) => {
+    const sp = joint(torsoP, [side * 0.31, 1.38, 0], HIP);
+    const ep = joint(sp, [side * 0.34, 1.07, 0], [side * 0.31, 1.38, 0]);
+    into(sp, shoulderBall, sleeve, upper);
+    into(ep, fore, hand);
+    return { shoulder: sp, elbow: ep };
+  };
+  const armLJ = mkArm(-1, upperArmL, sleeveL, shoulderL, armL, handL);
+  const armRJ = mkArm(1, upperArmR, sleeveR, shoulderR, armR, handR);
+  into(armRJ.elbow, tool);
+  tool.position.set(0, -0.15, 0.1);
+  const HIPS_L: [number, number, number] = [-0.105, 0.88, 0];
+  const HIPS_R: [number, number, number] = [0.105, 0.88, 0];
+  const mkLeg = (hipAbs: [number, number, number], thigh: THREE.Mesh, knee: THREE.Mesh, shin: THREE.Mesh, shoe: THREE.Group, extra: THREE.Object3D[]) => {
+    const hp = joint(hips, hipAbs);
+    const kneeAbs: [number, number, number] = [hipAbs[0], 0.42, 0];
+    const kp = joint(hp, kneeAbs, hipAbs);
+    const footAbs: [number, number, number] = [hipAbs[0], 0.1, 0];
+    const fp = joint(kp, footAbs, kneeAbs);
+    into(hp, thigh);
+    into(kp, knee, shin, ...extra);
+    into(fp, shoe);
+    return { hip: hp, knee: kp, foot: fp };
+  };
+  const legLJ = mkLeg(HIPS_L, thighL, kneeL, legL, shoeL, [wrapBand, wrapBand2]);
+  const legRJ = mkLeg(HIPS_R, thighR, kneeR, legR, shoeR, []);
+  into(torsoP, torso, chest, neck);
+  hips.add(pelvis, belt, buckle);
   root.add(hips);
 
-  let anim = 'idle';
-  let phase = 0;
-  let animTimer = 0;
+  const poser = new Poser(
+    { body: hips, torso: torsoP, torsoY: 0.92, head: headP, armL: armLJ, armR: armRJ, legL: legLJ, legR: legRJ },
+    root,
+    { idle: 'crossed', stiffKneeL: true },
+  );
+  faceBillboard?.userData && (faceBillboard.userData.followHead = headP);
 
   function makeToolMesh(kind: string | null) {
     while (tool.children.length) tool.remove(tool.children[0]);
@@ -447,105 +468,33 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
     tool.add(mesh);
   }
 
+  const headC = new THREE.Vector3();
   return {
     root,
     id: 'hero',
     setSlots() {},
-    setAnim(name) {
-      if (name !== anim) {
-        anim = name;
-        animTimer = 0.4;
-      }
-    },
+    setAnim: (name) => poser.setAnim(name),
+    setCarried: (on) => poser.setCarried(on),
     holdTool: makeToolMesh,
+    poser,
     setVisibleBody(v) {
       hips.visible = v;
       if (faceBillboard) faceBillboard.visible = v;
     },
     update(dt, camera) {
-      animTimer = Math.max(0, animTimer - dt);
+      poser.update(dt);
       if (faceBillboard && camera && faceBillboard.visible) {
-        // Sit just in front of the hair, always facing the camera
+        headC.set(0, 0.1, 0);
+        headP.localToWorld(headC);
+        root.worldToLocal(headC);
         const camLocal = camera.position.clone();
         root.worldToLocal(camLocal);
-        const toward = camLocal.clone().sub(new THREE.Vector3(0, 1.7, 0));
+        const toward = camLocal.clone().sub(headC);
         if (toward.lengthSq() > 1e-6) toward.normalize();
         else toward.set(0, 0, 1);
-        faceBillboard.position.set(toward.x * 0.28, 1.7 + toward.y * 0.05, toward.z * 0.28);
+        faceBillboard.position.set(headC.x + toward.x * 0.28, headC.y + toward.y * 0.05, headC.z + toward.z * 0.28);
         faceBillboard.lookAt(camLocal);
       }
-      const rate =
-        anim === 'sprint' ? 11 : anim === 'run' ? 8.5 : anim === 'walk' ? 5.5 : anim.startsWith('swing') || anim === 'use_tool' ? 7 : 2;
-      phase += dt * rate;
-      const s = Math.sin(phase);
-      hips.position.y = 0;
-      torso.rotation.set(0, 0, 0);
-      armL.rotation.set(0, 0, 0);
-      armR.rotation.set(0, 0, 0);
-      upperArmL.rotation.set(0, 0, 0);
-      upperArmR.rotation.set(0, 0, 0);
-      thighL.rotation.set(0, 0, 0);
-      thighR.rotation.set(0, 0, 0);
-      legL.rotation.set(0, 0, 0);
-      legR.rotation.set(0, 0, 0);
-      handL.position.set(-0.34, 0.86 + armL.rotation.x * -0.2, 0.02);
-      handR.position.set(0.34, 0.86 + armR.rotation.x * -0.2, 0.02);
-
-      if (anim === 'idle') {
-        // relaxed idle: arms crossed, hand near chin
-        armL.rotation.x = -0.95;
-        armL.rotation.z = 0.45;
-        armR.rotation.x = -1.15;
-        armR.rotation.z = -0.55;
-        armR.rotation.y = -0.55;
-        upperArmL.rotation.copy(armL.rotation);
-        upperArmR.rotation.copy(armR.rotation);
-        handR.position.set(0.08, 1.45, 0.18);
-        torso.position.y = 1.22 + Math.sin(phase) * 0.01;
-      } else if (anim === 'jump' || anim === 'fall') {
-        thighL.rotation.x = anim === 'jump' ? -0.45 : 0.5;
-        thighR.rotation.x = anim === 'jump' ? -0.4 : 0.45;
-        armL.rotation.x = -0.7;
-        armR.rotation.x = -0.55;
-        upperArmL.rotation.x = armL.rotation.x;
-        upperArmR.rotation.x = armR.rotation.x;
-      } else if (anim === 'aim_dart') {
-        armR.rotation.x = -1.2;
-        armL.rotation.x = -0.9;
-        upperArmL.rotation.x = armL.rotation.x;
-        upperArmR.rotation.x = armR.rotation.x;
-      } else if (anim === 'swing_axe' || anim === 'swing_pick' || anim === 'use_tool' || anim === 'throw_lasso' || anim === 'throw_net') {
-        armR.rotation.x = -1.1 + s * 0.85;
-        armL.rotation.x = 0.25;
-        upperArmL.rotation.x = armL.rotation.x;
-        upperArmR.rotation.x = armR.rotation.x;
-        torso.rotation.y = s * 0.15;
-      } else if (anim === 'crouch') {
-        hips.position.y = -0.28;
-        thighL.rotation.x = 0.7;
-        thighR.rotation.x = 0.7;
-      } else if (anim === 'swim') {
-        thighL.rotation.x = s * 0.5;
-        thighR.rotation.x = -s * 0.5;
-        armL.rotation.x = -s * 0.8;
-        armR.rotation.x = s * 0.8;
-        upperArmL.rotation.x = armL.rotation.x;
-        upperArmR.rotation.x = armR.rotation.x;
-      } else if (anim === 'ride_horse') {
-        hips.position.y = 0.55;
-        thighL.rotation.x = 0.9;
-        thighR.rotation.x = 0.9;
-      } else {
-        thighL.rotation.x = s * 0.48;
-        thighR.rotation.x = -s * 0.48;
-        legL.rotation.x = s * 0.2;
-        legR.rotation.x = -s * 0.2;
-        armL.rotation.x = -s * 0.5;
-        armR.rotation.x = s * 0.5;
-        upperArmL.rotation.x = armL.rotation.x * 0.85;
-        upperArmR.rotation.x = armR.rotation.x * 0.85;
-      }
-      if (animTimer <= 0 && (anim.startsWith('swing') || anim === 'use_tool' || anim.startsWith('throw'))) anim = 'idle';
     },
   };
 }
@@ -661,62 +610,70 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   shoeL.position.set(-0.1, 0.03, 0.04);
   shoeR.position.set(0.1, 0.03, 0.04);
 
-  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 17, 28), mats.skin);
+  const upperL = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.09, 17, 28), mats.skin);
+  const upperR = upperL.clone();
+  upperL.position.set(-0.29, 1.07, 0);
+  upperR.position.set(0.29, 1.07, 0);
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.1, 17, 28), mats.skin);
   const armR = armL.clone();
-  armL.position.set(-0.3, 1.0, 0);
-  armR.position.set(0.3, 1.0, 0);
+  armL.position.set(-0.29, 0.87, 0);
+  armR.position.set(0.29, 0.87, 0);
   const handL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 28, 21), mats.skin);
   const handR = handL.clone();
-  handL.position.set(-0.3, 0.84, 0.02);
-  handR.position.set(0.3, 0.84, 0.02);
+  handL.position.set(-0.29, 0.76, 0.02);
+  handR.position.set(0.29, 0.76, 0.02);
 
   const tool = new THREE.Group();
   tool.position.set(0.32, 0.88, 0.12);
 
-  hips.add(
-    torso,
-    chest,
-    shoulderL,
-    shoulderR,
-    neck,
-    head,
-    earL,
-    earR,
-    hair,
-    tuft,
-    fringe,
-    hairSide,
-    pelvis,
-    thighL,
-    thighR,
-    legL,
-    legR,
-    sockL,
-    sockR,
-    shoeL,
-    shoeR,
-    armL,
-    armR,
-    handL,
-    handR,
-    tool,
-  );
+  const HIP: [number, number, number] = [0, 0.8, 0];
+  const torsoP = joint(hips, HIP);
+  const headP = joint(torsoP, [0, 1.42, 0], HIP);
+  const faceBits = [...hips.children];
+  into(headP, head, earL, earR, hair, tuft, fringe, hairSide, ...faceBits);
+  into(torsoP, torso, chest, neck);
+  const mkArm = (side: -1 | 1, upper: THREE.Mesh, shoulderBall: THREE.Mesh, fore: THREE.Mesh, hand: THREE.Mesh) => {
+    const sp = joint(torsoP, [side * 0.28, 1.17, 0], HIP);
+    const ep = joint(sp, [side * 0.29, 0.97, 0], [side * 0.28, 1.17, 0]);
+    into(sp, shoulderBall, upper);
+    into(ep, fore, hand);
+    return { shoulder: sp, elbow: ep };
+  };
+  const armLJ = mkArm(-1, upperL, shoulderL, armL, handL);
+  const armRJ = mkArm(1, upperR, shoulderR, armR, handR);
+  into(armRJ.elbow, tool);
+  tool.position.set(0, -0.12, 0.1);
+  const mkLeg = (x: number, thigh: THREE.Mesh, shin: THREE.Mesh, sock: THREE.Mesh, shoe: THREE.Mesh) => {
+    const hipAbs: [number, number, number] = [x, 0.76, 0];
+    const kneeAbs: [number, number, number] = [x, 0.4, 0];
+    const footAbs: [number, number, number] = [x, 0.1, 0];
+    const hp = joint(hips, hipAbs);
+    const kp = joint(hp, kneeAbs, hipAbs);
+    const fp = joint(kp, footAbs, kneeAbs);
+    into(hp, thigh);
+    into(kp, shin);
+    into(fp, sock, shoe);
+    return { hip: hp, knee: kp, foot: fp };
+  };
+  const legLJ = mkLeg(-0.1, thighL, legL, sockL, shoeL);
+  const legRJ = mkLeg(0.1, thighR, legR, sockR, shoeR);
+  hips.add(pelvis);
   root.add(hips);
 
-  let anim = 'idle';
-  let phase = 0;
-  let carried = false;
+  const poser = new Poser(
+    { body: hips, torso: torsoP, torsoY: 0.8, head: headP, armL: armLJ, armR: armRJ, legL: legLJ, legR: legRJ },
+    root,
+    { stride: 3.0 },
+  );
+  const headC = new THREE.Vector3();
 
   return {
     root,
     id: 'adam',
     setSlots() {},
-    setAnim(name) {
-      anim = name;
-    },
-    setCarried(on) {
-      carried = on;
-    },
+    setAnim: (name) => poser.setAnim(name),
+    setCarried: (on) => poser.setCarried(on),
+    poser,
     holdTool(kind) {
       while (tool.children.length) tool.remove(tool.children[0]);
       if (!kind) return;
@@ -727,45 +684,18 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
       if (faceBillboard) faceBillboard.visible = v;
     },
     update(dt, camera) {
-      phase += dt * (anim === 'sprint' || anim === 'run' ? 10 : anim === 'walk' ? 6 : 2);
+      poser.update(dt);
       if (faceBillboard && camera && faceBillboard.visible) {
-        faceBillboard.position.set(0, 1.55, 0);
+        headC.set(0, 0.08, 0);
+        headP.localToWorld(headC);
+        root.worldToLocal(headC);
         const camLocal = camera.position.clone();
         root.worldToLocal(camLocal);
-        const toward = camLocal.clone().sub(new THREE.Vector3(0, 1.55, 0));
+        const toward = camLocal.clone().sub(headC);
         if (toward.lengthSq() > 1e-6) toward.normalize();
         else toward.set(0, 0, 1);
-        faceBillboard.position.set(toward.x * 0.26, 1.55 + toward.y * 0.04, toward.z * 0.26);
+        faceBillboard.position.set(headC.x + toward.x * 0.26, headC.y + toward.y * 0.04, headC.z + toward.z * 0.26);
         faceBillboard.lookAt(camLocal);
-      }
-      const s = Math.sin(phase);
-      handL.position.set(-0.3, 0.84, 0.02);
-      handR.position.set(0.3, 0.84, 0.02);
-      if (carried) {
-        hips.position.y = 0;
-        thighL.rotation.x = 0.85;
-        thighR.rotation.x = 0.85;
-        legL.rotation.x = 0.2;
-        legR.rotation.x = 0.2;
-        armL.rotation.x = -0.35;
-        armR.rotation.x = -0.35;
-        return;
-      }
-      if (anim === 'idle') {
-        thighL.rotation.x = s * 0.04;
-        thighR.rotation.x = -s * 0.04;
-        armL.rotation.z = 0.15;
-        armR.rotation.z = -0.15;
-      } else if (anim.startsWith('swing') || anim === 'use_tool' || anim === 'help') {
-        armR.rotation.x = -1.0 + s * 0.9;
-        armL.rotation.x = 0.3;
-      } else {
-        thighL.rotation.x = s * 0.55;
-        thighR.rotation.x = -s * 0.55;
-        legL.rotation.x = s * 0.2;
-        legR.rotation.x = -s * 0.2;
-        armL.rotation.x = -s * 0.5;
-        armR.rotation.x = s * 0.5;
       }
     },
   };
