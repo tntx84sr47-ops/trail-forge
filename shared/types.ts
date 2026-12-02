@@ -51,7 +51,7 @@ export type GameCommand =
   | { type: 'setFamily'; on: boolean }
   | { type: 'newGame'; mapId: MapId; character: CharId }
   | { type: 'exportSave' }
-  | { type: 'importSave'; code: string }
+  | { type: 'importSave'; code: string; silent?: boolean }
   | { type: 'toggleWard' }
   | { type: 'nativeAct'; act: 'trade' | 'hire' | 'gift' | 'care' | 'fight' | 'raid' | 'talk' }
   | { type: 'dialogOpen'; npcId: string }

@@ -92,11 +92,11 @@ export async function newestAutosaveCode(): Promise<string | null> {
 }
 
 /** Restore progress at startup; returns true when a save was applied. */
-export async function restoreAutosave(game: { command: (c: { type: 'importSave'; code: string }) => void }): Promise<boolean> {
+export async function restoreAutosave(game: { command: (c: { type: 'importSave'; code: string; silent?: boolean }) => void }): Promise<boolean> {
   if (new URLSearchParams(location.search).has('new')) return false;
   const code = await newestAutosaveCode();
   if (!code || !deserializeSave(code)) return false;
-  game.command({ type: 'importSave', code });
+  game.command({ type: 'importSave', code, silent: true });
   return true;
 }
 

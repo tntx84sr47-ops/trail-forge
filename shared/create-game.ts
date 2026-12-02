@@ -1938,7 +1938,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const laborBefore = blob.state?.labor?.points ?? 0;
           applySaveBlob(state, blob);
           state.saveCode = cmd.code;
-          pending.push({ type: 'toast', key: 'toast.save_loaded' });
+          if (!cmd.silent) pending.push({ type: 'toast', key: 'toast.save_loaded' });
           const awaySec = typeof lastWall === 'number' ? (Date.now() - lastWall) / 1000 : 0;
           if (awaySec >= AWAY_MIN_SEC) {
             const rep = api.catchUp(awaySec);

@@ -31,6 +31,19 @@ describe('K2 saves: versions, migrations, backup', () => {
     expect(b.state.vitals.level).toBe(4);
   });
 
+  it('autosave restore is silent, a manual load still toasts', () => {
+    const a = playSome();
+    const code = serializeState(a.state);
+    const toasts = (silent: boolean) => {
+      const b = createGame({ seed: 1, mapId: 'moontrail' });
+      b.drainEvents();
+      b.command({ type: 'importSave', code, silent });
+      return b.drainEvents().filter((e) => e.type === 'toast' && e.key === 'toast.save_loaded').length;
+    };
+    expect(toasts(true)).toBe(0);
+    expect(toasts(false)).toBe(1);
+  });
+
   it('a save from the previous format (v3) still loads', () => {
     const a = playSome();
     const blob = JSON.parse(Buffer.from(serializeState(a.state), 'base64').toString('utf8'));
