@@ -23,14 +23,19 @@ describe('Q3 trade route', () => {
     g.state.player.position.z = tree.z;
     const lp0 = g.state.labor.points;
     g.command({ type: 'action' });
+    for (let i = 0; i < 22; i++) g.tick(0.05); // timed gathering: one ≥1 s cycle per tap
     expect(g.state.labor.points).toBeLessThan(lp0);
-    expect(lp0 - g.state.labor.points).toBeCloseTo(GATHER_LP, 5);
+    expect(lp0 - g.state.labor.points).toBeCloseTo(GATHER_LP, 1); // LP also regenerates during the 1 s cycle
     const full = qty(g, 'wood');
     g.state.labor.points = 0;
     g.state.player.anim = 'idle';
     g.tick(1);
     g.state.labor.points = 0;
     g.command({ type: 'action' });
+    for (let i = 0; i < 22; i++) {
+      g.state.labor.points = 0;
+      g.tick(0.05);
+    }
     expect(qty(g, 'wood') - full).toBeGreaterThanOrEqual(1);
   });
 

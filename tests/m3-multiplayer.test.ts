@@ -32,10 +32,8 @@ describe('M3 multi-player shared API', () => {
     far.z = 300;
     const w1 = wood(g, 'p1');
     const w2 = wood(g, 'p2');
-    for (let i = 0; i < 4; i++) {
-      g.command({ type: 'action' }, 'p1');
-      g.step();
-    }
+    g.command({ type: 'action' }, 'p1'); // timed gathering: one tap = one ≥1 s cycle
+    for (let i = 0; i < 60; i++) g.step();
     expect(wood(g, 'p1')).toBeGreaterThan(w1);
     expect(wood(g, 'p2')).toBe(w2);
     g.command({ type: 'setHotbarItem', slot: 0, itemId: 'pick' }, 'p2');

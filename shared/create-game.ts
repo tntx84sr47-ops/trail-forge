@@ -3423,7 +3423,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                   w.tiredWarned = true;
                 } else state.labor.points -= GATHER_LP;
                 w.carryItems += units * out.yieldMul * (tired ? 0.5 : 1);
-                const items = Math.floor(w.carryItems + 1e-9);
+                // tired: half yield, but never less than 1 item per hit (same as Q3 rule)
+                const items = Math.max(tired ? 1 : 0, Math.floor(w.carryItems + 1e-9));
                 w.carryItems = Math.max(0, w.carryItems - items);
                 if (items > 0) {
                   addItem(state.inventory, drop.id, items);
