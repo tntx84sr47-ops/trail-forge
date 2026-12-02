@@ -120,3 +120,30 @@ Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** c
 
 1. True iPhone FPS / Metal proof — SwiftShader only here.
 2. A2–A8 body not present in Claude №3 message.
+
+## Claude №6–7 — K1–K7, M1–M3, Q1–Q5
+
+| Task | Test | Screenshot |
+|---|---|---|
+| **K1** PWA install hint + manifest/service worker | `tests/k1-pwa.test.ts` + `tests/e2e/k1-pwa.spec.ts` | `docs/shots/K1-install-hint-land.png` |
+| **K2** Saves: slots, export/import, autosave restore | `tests/k2-saves.test.ts` + `tests/e2e/k2-saves.spec.ts` | — |
+| **K3** Action feel (hit fx, shake, material sounds) | `tests/k3-action-events.test.ts` + `tests/e2e/k3-action-feel.spec.ts` | `docs/shots/K3-chop-fx-land.png` |
+| **K4** Signposts, travel by horse | `tests/k4-travel.test.ts` + `tests/e2e/k4-travel.spec.ts` | `docs/shots/K4-signpost-land.png`, `K4-travel-land.png`, `K4-arrived-land.png` |
+| **K5** Child mode (walk-to, simple UI) | `tests/k5-child.test.ts` + `tests/e2e/k5-child-mode.spec.ts` | `docs/shots/K5-child-land.png` |
+| **K6** While-away report / catch-up | `tests/k6-away.test.ts` + `tests/e2e/k6-away.spec.ts` | `docs/shots/K6-away-land.png` |
+| **K7** Skills / roles per family member | `tests/k7-skills.test.ts` + `tests/e2e/k7-skills.spec.ts` | `docs/shots/K7-skills-land.png` |
+| **M1/M2** Multiplayer client stage 1 (`/tf-ws`: presence, poses, phrases, Jacqueline claim; offline sleeper) | `tests/e2e/m-multiplayer.spec.ts` (two real browsers against `server/tf/standalone.mjs`) | `docs/shots/M-two-players-land.png`, `M-offline-sleeper-land.png` |
+| **M3** Shared multi-player API (slices, host-only commands, validateForPlayer) | `tests/m3-multiplayer.test.ts` | — |
+| **Q2** Building: materials/HP, support rules, decay, ward upkeep, repair/demolish/lock, collapse cascade | `tests/q2-building.test.ts` (8) + `tests/e2e/q-features.spec.ts` (Q2, real taps on Lock / Repair / Take apart) | `docs/shots/Q2-house-land.png`, `Q2-build-panel-land.png`, `Q2-collapse-land.png` |
+| **Q3** Trade route: labor points, cart cargo, regional prices, caravan bonus, trader wishes | `tests/q3-trade-route.test.ts` (6) + `q-features.spec.ts` (Q3, real taps on the cart panel) | `docs/shots/Q3-cart-panel-land.png` |
+| **Q4** Florida seasons (wet/dry), storms + lightning, photo-only animals, snap photo, album | `tests/q4-q5-florida-sound.test.ts` + `q-features.spec.ts` (Q4/Q5) | `docs/shots/Q4-florida-storm-land.png`, `Q4-album-land.png` |
+| **Q5** Procedural sound: weather/map beds, surface footsteps, UI click, thunder, 3 generative tracks (no asset files) | `tests/q4-q5-florida-sound.test.ts` + `q-features.spec.ts` (probe `__tf.audio()`: running, `step-grass`, `ui-click`, `music-*`, ≥3 beds) | — |
+
+### Known issues (honest list)
+
+- ART bar ≥ 8/10 not reached (see the ART-TARGET table); the SwiftShader GPU path runs ~3 FPS, so storm/rain visuals in `Q4-florida-storm-land.png` are weak.
+- «Save loaded» toast appears on every autosave restore; install hint can overlap other overlays for ≤ 14 s; signpost can overlap a tree at camp; hotbar overlaps the panel footer in landscape.
+- Child mode: simplified texts do not cover every toast and dialogue. Skills share one level among family members. K7 «shared stash» = +4 bag slots.
+- Stale older specs fail (`a1-craft-hints`, `core`, `first-15-min`, `phone-controls`) — not touched by this work.
+- Multiplayer is stage 1 only: each client runs its own sim; the authoritative server (stage 2) is Claude's and is not wired to the client. Remote hero uses the default look. No real-device latency measurement.
+- Q2: decay is weathering only (no damage models, no raiders hitting builds). Q3: no extra moving trade caravans; the cart has no speed/physics effect. Q4: album toast shows the raw kind id. Q5: no swing whoosh; tracks are simple generative pads. Audio is no longer disabled on low graphics quality (only by mute).

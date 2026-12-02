@@ -92,3 +92,10 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] **G Graphics** — ART.md palette/light rules; ACES/hemi/PCFSoft/fog/sky; grass splat; flora/water/camera/quality tiers; ≤150 draw calls. Evidence: `tests/e2e/g-graphics.spec.ts`; `docs/shots/G-{camp,forest,lake,village,sunset,florida}-land.png` + `G-style-ref-land.png`; `docs/ART.md`; `docs/CREDITS.md`
 - [x] **J1–J3 Jacqueline companion** — AI follow until first child login; Come/Stay; claim once; offline sleep. Evidence: `tests/jacqueline-j1.test.ts`; `tests/e2e/jacqueline.spec.ts`; `docs/shots/J-{follow,firstlogin}-land.png`
 - [ ] **A2–A8** — remaining body not present in Claude №3 message; will run immediately when pasted
+
+## Claude №6–7 — done
+
+- [x] K1–K7 (PWA, saves, action feel, signposts/horse, child mode, away report, skills)
+- [x] M1–M3 (multiplayer client stage 1, shared multi-player API)
+- [x] Q2–Q5 (building, trade route, Florida seasons/photos, procedural sound) — Q1 covered by earlier gates
+- [ ] Multiplayer stage 2 (authoritative server wired to client) — Claude's zone
