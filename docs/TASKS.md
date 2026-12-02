@@ -110,3 +110,8 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 ## G1 — World render overhaul — done (phone FPS not measurable here)
 - [x] 0 `?bench=1` + BEFORE numbers · [x] 1 ground · [x] 2 water · [x] 3 vegetation (wind, trample, imposters) · [x] 4 light/atmosphere · [x] 5 weather · [x] 6 quality (Auto/saver)
 - [ ] Audio patches `audio-1-A1.patch`, `audio-2-A2-stage1.patch`: not received — please re-attach
+
+## D1 — Multiplayer Live
+- [x] **D1-A** deploy-server workflow in docs/workflows (green skip without secrets; owner copies it to .github/workflows), `/health`, `server/cf/server-url.txt` → `VITE_TF_SERVER`, `?server=` override — `.github/workflows/deploy-server.yml`, `tests/e2e/d1-live.spec.ts` (health)
+- [x] **D1-B** Play together UI: big code, Share/copy, `?room=` auto-join, claim Jacqueline, reconnect, unreachable → solo, RU/EN, limit 4, TTL 24 h — `tests/d1-hub-limits.test.ts`, `tests/d1-client.test.ts`, e2e `d1-live`; shots `docs/shots/D1-*.png`
+- [x] **D1-C** e2e vs `wrangler dev` (`docs/workflows/e2e-multiplayer.yml`), traffic measurement (`docs/MULTIPLAYER.md`: 14.3 / 18.8 KB/s per player at 2 / 4), `docs/DEPLOY-CLOUDFLARE.md` (phone + browser only)

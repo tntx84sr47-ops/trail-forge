@@ -1,0 +1,82 @@
+name: Deploy multiplayer server to Cloudflare
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'shared/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-server.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TF_SERVER_URL: ${{ vars.TF_SERVER_URL }}
+    steps:
+      - id: gate
+        name: Check Cloudflare secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Server deploy skipped::Secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set. The game works solo; follow docs/DEPLOY-CLOUDFLARE.md to enable Play together."
+            {
+              echo "### Server deploy skipped (not an error)"
+              echo ""
+              echo "Add the repository secrets **CLOUDFLARE_API_TOKEN** and **CLOUDFLARE_ACCOUNT_ID**, then run this workflow again."
+              echo "Step by step: docs/DEPLOY-CLOUDFLARE.md"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.gate.outputs.have == 'true'
+        uses: actions/checkout@v4
+      - if: steps.gate.outputs.have == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - if: steps.gate.outputs.have == 'true'
+        run: npm ci
+      - if: steps.gate.outputs.have == 'true'
+        name: Server tests
+        run: npx vitest run tests/hub-v2.test.ts tests/d1-hub-limits.test.ts tests/room-sim.test.ts
+      - id: deploy
+        if: steps.gate.outputs.have == 'true'
+        name: wrangler deploy
+        run: |
+          set -o pipefail
+          npx wrangler deploy --config server/cf/wrangler.toml --var "TF_COMMIT:${GITHUB_SHA::7}" 2>&1 | tee /tmp/deploy.log
+          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 || true)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.have == 'true'
+        name: Health check
+        run: |
+          url="${{ steps.deploy.outputs.url }}"
+          [ -z "$url" ] && url="$TF_SERVER_URL"
+          if [ -z "$url" ]; then echo "::warning::Could not detect the server address; set TF_SERVER_URL by hand."; exit 0; fi
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            body=$(curl -fsS "$url/health" || true)
+            echo "$body"
+            if echo "$body" | grep -q "\"commit\":\"${GITHUB_SHA::7}\""; then ok=1; break; fi
+            sleep 5
+          done
+          [ "$ok" = 1 ] || { echo "::error::/health did not report commit ${GITHUB_SHA::7}"; exit 1; }
+          {
+            echo "### Server deployed"
+            echo ""
+            echo "Address: \`$url\`  (commit \`${GITHUB_SHA::7}\`)"
+            if [ -z "$TF_SERVER_URL" ] || [ "$TF_SERVER_URL" != "$url" ]; then
+              echo ""
+              echo "**One more step:** put \`$url\` into the file **server/cf/server-url.txt** (GitHub: open the file → Edit → Commit); Pages rebuilds by itself. Or set the variable **TF_SERVER_URL** and run *Deploy game to GitHub Pages* once."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,38 @@
+name: E2E multiplayer (wrangler dev)
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'shared/**', 'client/src/net/**', 'client/src/ui/hud.ts', 'tests/e2e/d1-live.spec.ts', '.github/workflows/e2e-multiplayer.yml']
+  workflow_dispatch:
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start worker (wrangler dev) and the game
+        run: |
+          nohup npx wrangler dev --config server/cf/wrangler.toml --local --port 8787 --ip 127.0.0.1 > /tmp/wrangler.log 2>&1 &
+          nohup npx vite client --port 4851 --host 127.0.0.1 --strictPort > /tmp/vite.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs http://127.0.0.1:8787/health >/dev/null && curl -fs http://127.0.0.1:4851/ >/dev/null && exit 0
+            sleep 2
+          done
+          cat /tmp/wrangler.log /tmp/vite.log; exit 1
+      - name: Two phones against the worker
+        run: TF_SERVER=ws://127.0.0.1:8787/tf-ws npx playwright test tests/e2e/d1-live.spec.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-multiplayer-logs
+          path: |
+            /tmp/wrangler.log
+            /tmp/vite.log
+            test-results

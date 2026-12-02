@@ -202,3 +202,14 @@ Audio patches `audio-1-A1.patch` / `audio-2-A2-stage1.patch` were **not applied:
 **G1 budget (844×390 bench, SwiftShader):** medium mean 577.0 → 557.6 ms (-3%), draw calls max 136, triangles max 719k, ~2.7 MB of new GPU textures (computed). **Regression runs:** tsc root + client, vitest 461/461, Playwright 59 specs: with 2 workers 11 failed from CPU contention; run alone h8, m5, nonblack, r3.5 and r9.3 pass. Still failing alone: `b2-levelup` and `r4-icons` (en/ru) — they also fail on the base commit `5cd5e62` in this environment (checked in a separate worktree), as do `h12-windows` and `k3-action-feel` (noted in an earlier section). **Limits:** no real GPU/iPhone here, so «no FPS drop on iPhone 12–13» is **not measured**; ms in the bench are SwiftShader and only comparable before/after; the high tier is benched without the desktop SSAO/bloom composer. **Part 1 (audio patches) was not done — the patch files were never attached.**
 
 **Green deploy for G1:** «Deploy game to GitHub Pages» success for code commit `74be6a6` (the two runs before it, `f61942b` and `46e0e76`, failed because root `tsc` in CI has no `three` and my new tests imported three-using modules; pure models now live in `wind-model.ts`, `grade-model.ts`, `lightning-model.ts`). Live `/game/` assets/index-*.js contains `74be6a6`; later docs-only commits only move the SHA forward.
+
+## D1 — Multiplayer Live (review rows)
+| Item | Evidence | Notes |
+|---|---|---|
+| Server deploy from Actions | `docs/workflows/deploy-server.yml` (to be copied to `.github/workflows/` by the owner: the bot token has no `workflow` scope) | green no-op without `CLOUDFLARE_*` secrets; with them: tests, `wrangler deploy`, `/health` commit check |
+| Server URL in client | `serverUrl()` in `client/src/net/tf-client.ts`, `tests/d1-client.test.ts` | `?server=` → `VITE_TF_SERVER` (env, or `server/cf/server-url.txt`) → same host |
+| Play together flow | `tests/e2e/d1-live.spec.ts`, shots `docs/shots/D1-*.png` | create room → invite link → movement visible → claim Jacqueline → reconnect; unreachable server → solo |
+| Limits | `tests/d1-hub-limits.test.ts` | 4 players, 24 h empty-room TTL |
+| Traffic | `docs/MULTIPLAYER.md`, `scripts/measure-traffic.mjs` | 14.3 KB/s (2 players), 18.8 KB/s (4), worst case, local workerd |
+
+Not verified: a real Cloudflare account/deploy, real phones, real network (only `wrangler dev --local`, SwiftShader).
