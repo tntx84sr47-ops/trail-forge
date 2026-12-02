@@ -139,6 +139,8 @@ Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** c
 | **Q4** Florida seasons (wet/dry), storms + lightning, photo-only animals, snap photo, album | `tests/q4-q5-florida-sound.test.ts` + `q-features.spec.ts` (Q4/Q5) | `docs/shots/Q4-florida-storm-land.png`, `Q4-album-land.png` |
 | **Q5** Procedural sound: weather/map beds, surface footsteps, UI click, thunder, 3 generative tracks (no asset files) | `tests/q4-q5-florida-sound.test.ts` + `q-features.spec.ts` (probe `__tf.audio()`: running, `step-grass`, `ui-click`, `music-*`, ≥3 beds) | — |
 
+**Green deploy for K1–K7, M1–M3, Q2–Q5:** GitHub Actions «Deploy game to GitHub Pages» run #52 — success, code commit `6b3d828` (run #51 on `d99da9a` failed because the Q2 decay unit test timed out under load; fixed). Live `/game/` pause menu `#buildSha` is checked against the last commit below.
+
 ### Known issues (honest list)
 
 - ART bar ≥ 8/10 not reached (see the ART-TARGET table); the SwiftShader GPU path runs ~3 FPS, so storm/rain visuals in `Q4-florida-storm-land.png` are weak.
