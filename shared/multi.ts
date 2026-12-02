@@ -81,11 +81,22 @@ export function diffJson(base: Json, cur: Json, path: string[] = [], out: { set:
     for (const k of Object.keys(cur)) {
       if (!(k in base)) out.set.push({ path: [...path, k], value: cur[k]! });
       else if (!jsonEqual(base[k]!, cur[k]!)) {
-        if (isObj(base[k]) && isObj(cur[k])) diffJson(base[k]!, cur[k]!, [...path, k], out);
-        else out.set.push({ path: [...path, k], value: cur[k]! });
+        const bk = base[k]!;
+        const ck = cur[k]!;
+        if ((isObj(bk) && isObj(ck)) || (Array.isArray(bk) && Array.isArray(ck) && bk.length === ck.length)) diffJson(bk, ck, [...path, k], out);
+        else out.set.push({ path: [...path, k], value: ck });
       }
     }
     for (const k of Object.keys(base)) if (!(k in cur)) out.del.push([...path, k]);
+  } else if (Array.isArray(base) && Array.isArray(cur) && base.length === cur.length && cur.length > 0 && isObj(cur[0] ?? null)) {
+    // Same-length arrays of objects (resources, animals, npcs…): diff per element so a moving animal is not a whole-array resend.
+    for (let i = 0; i < cur.length; i++) {
+      const b = base[i]!;
+      const c = cur[i]!;
+      if (jsonEqual(b, c)) continue;
+      if (isObj(b) && isObj(c)) diffJson(b, c, [...path, String(i)], out);
+      else out.set.push({ path: [...path, String(i)], value: c });
+    }
   } else if (!jsonEqual(base, cur)) out.set.push({ path, value: cur });
   return out;
 }

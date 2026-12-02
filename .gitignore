@@ -21,3 +21,4 @@ client/public/assets/characters/player-ref.*
 client/public/assets/characters/adam-ref.*
 test-results/
 playwright-report/
+server/dist

@@ -983,9 +983,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     delete state.slices[id];
     loadSlice(target);
     state.activeId = id;
+    const ev0 = pending.length;
     try {
       return fn();
     } finally {
+      for (let i = ev0; i < pending.length; i++) if (pending[i]!.pid === undefined) pending[i]!.pid = id;
       state.slices[id] = captureSlice();
       const back = state.slices[prev]!;
       delete state.slices[prev];

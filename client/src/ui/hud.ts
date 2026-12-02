@@ -2918,7 +2918,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const mine = ranksOf(game.state, me);
       const free = skillPointsFree(game.state, me);
       const fx = skillEffects(game.state);
-      const ico: Record<string, string> = { builder: '🔨', tracker: '🧭', trader: '🪙', farmer: '🌾' };
+      const ico: Record<string, string> = {
+        builder: gi('skill_builder') || '🔨',
+        tracker: gi('skill_survival') || '🧭',
+        trader: gi('skill_trader') || '🪙',
+        farmer: gi('skill_farmer') || '🌾',
+      };
       const cards = SKILL_BRANCHES.map((b) => {
         const r = mine[b];
         const pips = Array.from({ length: SKILL_MAX_RANK }, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('');

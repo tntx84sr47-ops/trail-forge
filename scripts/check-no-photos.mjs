@@ -12,6 +12,10 @@ const ALLOW_DIRS = [
   path.join(ROOT, 'client/public/assets/cc0'),
   path.join(ROOT, 'client/public/assets/ground'),
   path.join(ROOT, 'client/public/assets/characters'),
+  // Painted game art by the art AI (loading screens, sky): illustrations without people.
+  path.join(ROOT, 'client/public/assets/screens'),
+  path.join(ROOT, 'client/public/assets/sky'),
+  path.join(ROOT, 'client/public/assets/painted'),
   path.join(ROOT, 'public'),
   // Terrain / map previews (not people photos)
   path.join(ROOT, 'maps'),

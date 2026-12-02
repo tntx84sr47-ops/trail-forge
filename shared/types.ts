@@ -143,7 +143,9 @@ export type PanelId =
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
 
-export type GameEvent =
+/** Events carry an optional owner (`pid`) so a multi-player server can route toasts to the right member. */
+export type GameEvent = GameEventBase & { pid?: string };
+type GameEventBase =
   | { type: 'land'; soft: boolean }
   | { type: 'splash' }
   | { type: 'interact'; targetId: string }

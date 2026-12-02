@@ -1,0 +1,11 @@
+name = "trail-forge-server"
+main = "worker.ts"
+compatibility_date = "2025-09-01"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "TFHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TFHub"]

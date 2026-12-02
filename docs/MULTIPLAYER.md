@@ -34,3 +34,38 @@ WebSocket JSON, путь `/tf-ws` (в dev — тот же сервер Vite, п�
 | pong | at |
 
 Ограничения: до 8 человек в комнате, 40 сообщений/с на соединение, сообщение ≤ 8 КБ.
+
+
+---
+# Протокол v2 (этап 2 — авторитетный мир, готов серверной стороной)
+
+Сервер крутит `shared` (20 Гц) для каждой комнаты; клиент отправляет только команды и получает состояние. Всё v1 (комнаты, коды, токены, presence, фразы по ключам) осталось, добавлено:
+
+**hello теперь `v:2`** (v:1 → `error protocol, need:2`).
+
+Клиент → сервер:
+| t | поля | смысл |
+|---|---|---|
+| cmd | c: GameCommand, seq? | команда игрока (move, action, craftQueue, buildPlace…). Сервер подставляет id отправителя и проверяет права |
+| claimCompanion | id:'jacqueline' | Жаклин первый вход (превращается в команду claimJacqueline на сервере) |
+
+Не принимаются от клиента: `newGame, importSave, exportSave, damage, attack, setQuality, setControls, setAudio, setBatterySaver, setCameraMode, openPanel` и все host-only (`setFamily, setPin…`) от не-хоста. `pose` из v1 больше не нужен: позицию ведёт сервер по `move/look/jump`.
+
+Сервер → клиент:
+| t | поля | смысл |
+|---|---|---|
+| snap | tick, state | полное состояние при входе (~75 КБ). Дальше только frame |
+| frame | from,to,set:[[путь,значение]],del:[путь] | дифф состояния 4 Гц. Путь через `/`, например `animals/12/x`, `slices/kid/vitals/hp`. Применять `applyWire(state, frame)` из `server/world/wire.ts` |
+| ev | list: GameEvent[] | события: fx/звуки для всех; toast/craft/capture только тому, кто их вызвал |
+| poses | list[{i,x,y,z,yaw,anim,mounted}] | позиции всех участников 10 Гц (включая спящих оффлайн) |
+| ack / reject | seq / seq,reason | ответ на cmd (reason: denied, rejected) |
+| companionClaimed | id, playerId | Жаклин стала игроком навсегда |
+
+Особенности:
+- Интерес (AOI): животные, NPC и караваны дальше 50 м от игрока, а также запасы деревень, обновляются раз в 5 с; близкие — каждый кадр. Числа округлены до сотых. В реальном тесте: ~20 КБ/с на клиента при двух игроках.
+- Игра на сервере ставится на паузу, когда в комнате нет никого онлайн; оффлайн-участник спит на месте и неуязвим.
+- Свой персонаж на клиенте: пока без предсказания (задержка = пинг). Предсказание — задача M5 (`docs/tasks/claude-11-multiplayer-m4.md`).
+
+## Запуск
+- Node: `npm run server:tf2` (порт 3861, данные `server/data/tf2`). Тесты: `npx vitest run tests/room-sim.test.ts tests/hub-v2.test.ts`.
+- Cloudflare (бесплатно): `server/cf/` (Durable Object `TFHub`, SQLite, один объект на все комнаты). Локально: `npx wrangler dev --config server/cf/wrangler.toml --local`. Деплой — по инструкции владельцу в `docs/DEPLOY-CLOUDFLARE.md`.

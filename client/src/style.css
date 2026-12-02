@@ -1052,3 +1052,18 @@ html, body { height: 100%; position: fixed; inset: 0; }
   background: radial-gradient(circle, rgba(255,205,120,.5) 0%, rgba(255,150,60,.2) 30%, rgba(255,110,30,.06) 62%, rgba(255,90,20,0) 100%);
   will-change: transform, opacity;
 }
+
+/* Painted UI frames (client/public/assets/ui, art AI set 4) */
+.minimap-wrap::after {
+  content: ''; position: absolute; inset: -9%; pointer-events: none;
+  background: url('/assets/ui/minimap_frame.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,.5));
+}
+.minimap-wrap canvas { box-shadow: none; }
+.minimap-tag { bottom: -17px; }
+.craft-sheet .cs-make:not(:disabled) {
+  background: url('/assets/ui/button_green.png') center / 100% 100% no-repeat;
+  border: 0; box-shadow: none; color: #fffbe6; text-shadow: 0 1px 2px rgba(0,0,0,.8); padding: 0 14px;
+}
+.craft-sheet .cs-make:not(:disabled):active { transform: translateY(2px) scale(.98); }
+.skill-ico .gi { width: 44px; height: 44px; }

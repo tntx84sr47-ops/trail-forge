@@ -25,7 +25,9 @@
     "build:client": "npm --prefix client run build",
     "test:e2e": "playwright test",
     "test:server": "node --test server/tf/server.test.mjs",
-    "server:tf": "node server/tf/standalone.mjs"
+    "server:tf": "node server/tf/standalone.mjs",
+    "build:server": "esbuild server/world/node-server.ts --bundle --platform=node --format=esm --packages=external --outfile=server/dist/tf2.mjs",
+    "server:tf2": "npm run build:server && node server/dist/tf2.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
