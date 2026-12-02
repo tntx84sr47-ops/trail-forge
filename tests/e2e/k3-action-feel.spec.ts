@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { launch, tap, touch, centerOf } from './helpers/touch';
+import { launch, touch, centerOf } from './helpers/touch';
 
 test('K3: real Action taps give chips, material sound, flying icon, +N text, tree-fall shake, button squish', async () => {
   test.setTimeout(150_000);
@@ -19,19 +19,23 @@ test('K3: real Action taps give chips, material sound, flying icon, +N text, tre
   await page.waitForTimeout(500);
   const btn = await centerOf(page, '[data-btn="action"]');
 
+  // Chopping is hold-to-work: one finger stays on Action until the tree is down.
   let shot = false;
-  for (let i = 0; i < 6; i++) {
-    if (await page.evaluate(() => (window as any).__tfTreeHp() <= 0)) break;
-    await tap(cdp, btn, 80);
-    await page.waitForTimeout(420);
+  await touch(cdp, 'touchStart', [{ ...btn, id: 1 }]);
+  const until = Date.now() + 90_000;
+  while (Date.now() < until && !(await page.evaluate(() => (window as any).__tfTreeHp() <= 0))) {
     if (!shot) {
-      shot = true;
       const txt = await page.evaluate(() => [...document.querySelectorAll('.fx-float')].map((e) => e.textContent));
-      expect(txt.some((t) => /^\+\d/.test(t ?? '')), JSON.stringify(txt)).toBe(true);
-      await page.screenshot({ path: 'docs/shots/K3-chop-fx-land.png' });
+      if (txt.some((t) => /^\+\d/.test(t ?? ''))) {
+        shot = true;
+        await page.screenshot({ path: 'docs/shots/K3-chop-fx-land.png' });
+      }
     }
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(120);
   }
+  await touch(cdp, 'touchEnd', []);
+  expect(shot, 'a "+N" float showed up while chopping').toBe(true);
+  await page.waitForTimeout(800);
   const fx = await page.evaluate(() => (window as any).__tf.fxStats());
   expect(fx.particles, 'chips spawned').toBeGreaterThan(20);
   expect(fx.floaters, '+N text').toBeGreaterThanOrEqual(3);
@@ -59,8 +63,10 @@ test('K3: real Action taps give chips, material sound, flying icon, +N text, tre
       tf.command({ type: 'hotbar', slot: s });
     }, [kind, slot] as const);
     await page.waitForTimeout(400);
-    await tap(cdp, btn, 80);
-    await page.waitForTimeout(500);
+    await touch(cdp, 'touchStart', [{ ...btn, id: 1 }]);
+    const stop = Date.now() + 30_000;
+    while (Date.now() < stop && !(await page.evaluate(() => (window as any).__tf.fxStats().sounds)).includes(sound)) await page.waitForTimeout(150);
+    await touch(cdp, 'touchEnd', []);
     expect((await page.evaluate(() => (window as any).__tf.fxStats())).sounds).toContain(sound);
   }
   await browser.close();

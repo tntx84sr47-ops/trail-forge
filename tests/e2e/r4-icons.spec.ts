@@ -45,17 +45,32 @@ for (const loc of ['en', 'ru'] as const) {
       await expect(wp.locator('img.gi').first()).toHaveCount(1);
     }
 
-    // item toast: icon is an <img>, no emoji glyph in the toast text
+    // item toast: icon is an <img>, no emoji glyph in the toast text. Toasts live 3 s and software GL ticks are slow,
+    // so an observer records them while the chopping loop runs instead of polling afterwards.
     await page.evaluate(() => {
+      const seen: { text: string; imgs: number }[] = [];
+      (window as any).__toasts = seen;
+      const stack = document.getElementById('toastStack')!;
+      new MutationObserver((muts) => {
+        for (const m of muts) m.addedNodes.forEach((n) => {
+          const el = n as HTMLElement;
+          if (el.classList?.contains('toast-item')) seen.push({ text: el.innerText, imgs: el.querySelectorAll('img.gi').length });
+        });
+      }).observe(stack, { childList: true });
       const t = (window as any).__tf;
       for (let i = 0; i < 80; i++) {
         t.command({ type: 'action' });
         t.tick(0.05);
       }
+      // gathering reports its "+N" toast when the hold ends (K3), so let go and let the work finish
+      for (let i = 0; i < 40; i++) t.tick(0.05);
     });
-    await page.waitForFunction(() => document.querySelector('.toast-item img.gi'), null, { timeout: 20_000 }).catch(() => undefined);
-    await page.waitForSelector('.toast-item');
-    expect(await page.locator('.toast-item').last().innerText()).not.toMatch(EMOJI);
+    await page.waitForFunction(() => (window as any).__toasts.length > 0, null, { timeout: 30_000 });
+    await page.waitForTimeout(500);
+    const toasts: { text: string; imgs: number }[] = await page.evaluate(() => (window as any).__toasts);
+    expect(toasts.length, 'at least one item toast appeared').toBeGreaterThan(0);
+    for (const tt of toasts) expect(tt.text).not.toMatch(EMOJI);
+    expect(toasts.some((tt) => tt.imgs > 0), 'an item toast carries an SVG/PNG icon').toBe(true);
 
     // hotbar, backpack, craft sheet
     expect(await page.locator('.hotbar').innerText()).not.toMatch(EMOJI);

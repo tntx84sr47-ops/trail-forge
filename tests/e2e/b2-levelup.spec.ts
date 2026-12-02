@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { launch, tap, centerOf } from './helpers/touch';
+import { launch, touch, centerOf } from './helpers/touch';
 
 test('B2: level-up by a real Action tap shows the 3 s window away from buttons; bars show current/max', async () => {
   test.setTimeout(120_000);
@@ -18,8 +18,11 @@ test('B2: level-up by a real Action tap shows the 3 s window away from buttons; 
     st.vitals.xpToNext = st.vitals.xp + 1;
   });
   await page.waitForTimeout(400);
-  await tap(cdp, await centerOf(page, '[data-btn="action"]'), 80);
-  await page.waitForSelector('#levelBanner:not([hidden])', { timeout: 5000 });
+  // Chopping is a hold-to-work action (K3): keep the finger on Action until the level-up banner shows.
+  const at = await centerOf(page, '[data-btn="action"]');
+  await touch(cdp, 'touchStart', [{ ...at, id: 1 }]);
+  await page.waitForSelector('#levelBanner:not([hidden])', { timeout: 30_000 });
+  await touch(cdp, 'touchEnd', []);
   const info = await page.evaluate(() => {
     const st = (window as any).__tf.game.state;
     const b = document.querySelector('#levelBanner')!.getBoundingClientRect();

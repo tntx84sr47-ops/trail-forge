@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { launch, tap, centerOf } from './helpers/touch';
+import { launch, tap, touch, centerOf } from './helpers/touch';
 
 const PANELS = [
   'pause', 'inventory', 'craft', 'build', 'blueprints', 'journal', 'album', 'report', 'whatsnew', 'chat',
@@ -66,9 +66,14 @@ for (const vp of [{ width: 844, height: 390 }, { width: 932, height: 430 }]) {
         return '[data-h12-close]';
       }, CLOSERS);
       const pt = await centerOf(page, sel2);
-      await tap(cdp, pt, 40);
-      await new Promise((r) => setTimeout(r, 110));
-      await tap(cdp, pt, 40);
+      // Both taps go out in one burst so they reach the page within a few ms (software GL is too slow for timed sleeps).
+      const finger = [{ ...pt, id: 1 }];
+      await Promise.all([
+        touch(cdp, 'touchStart', finger),
+        touch(cdp, 'touchEnd', []),
+        touch(cdp, 'touchStart', finger),
+        touch(cdp, 'touchEnd', []),
+      ]);
       await page.waitForTimeout(250);
       const closed2 = await page.evaluate(() => (window as any).__tf.game.state.panel);
       expect(closed2 === null || closed2 === undefined, `${panel}: double tap within 150 ms closes (got ${closed2})`).toBe(true);
