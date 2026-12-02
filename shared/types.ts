@@ -1,5 +1,6 @@
 import type { ItemId } from './data.ts';
 import type { BuildId, BuildMat } from './data.ts';
+import type { PlayerMeta, StateDiff } from './multi.ts';
 
 export type MapId = 'moontrail' | 'florida';
 export type CameraMode = 'third' | 'first';
@@ -297,7 +298,35 @@ export interface CartState {
   hitchedHorseId: string | null;
 }
 
+export const SLICE_KEYS = [
+  'player',
+  'inventory',
+  'vitals',
+  'labor',
+  'coins',
+  'hotbar',
+  'hotbarIndex',
+  'activeSlot',
+  'craftQueue',
+  'toolDurability',
+  'panel',
+  'dialog',
+  'walkTarget',
+] as const;
+export type SliceKey = (typeof SLICE_KEYS)[number];
+export type PlayerSlice = Pick<GameState, SliceKey> & {
+  input: { moveX: number; moveZ: number; wantJump: boolean; walkDriven: boolean };
+};
+
 export interface GameState {
+  /** M3: room members. The single-player save has exactly one host entry. */
+  players: Record<string, PlayerMeta>;
+  /** Which member the top-level per-player fields (player, inventory, …) currently belong to. */
+  activeId: string;
+  /** Per-player fields of every member except `activeId`. */
+  slices: Record<string, PlayerSlice>;
+  /** Fixed 20 Hz server ticks since world creation. */
+  tickNo: number;
   seed: number;
   mapId: MapId;
   timeOfDay: number;
@@ -483,8 +512,25 @@ export interface Game {
   readonly events: GameEvent[];
   heightAt(x: number, z: number): number;
   canPlace(id: BuildId, x: number, y: number, z: number, rot: number): { ok: boolean; reason?: string };
-  command(cmd: GameCommand): void;
+  /** Returns false when a multi-player command was rejected (unknown/offline/foreign/not allowed). */
+  command(cmd: GameCommand, playerId?: string): boolean;
   tick(dt: number): void;
+  /** M3: one fixed 20 Hz server step (world + every online player). */
+  step(): void;
+  addPlayer(id: string, opts: { profile: 'adult' | 'child'; char: CharId }): boolean;
+  removePlayer(id: string): boolean;
+  setOnline(id: string, online: boolean): boolean;
+  /** Server-side damage. Offline players and Family/child players cannot die. */
+  damagePlayer(id: string, amount: number): boolean;
+  /** Read-only view of one member's per-player fields. */
+  playerView(id: string): PlayerSlice | null;
+  /** Lossless JSON snapshot of the entire world including every member. */
+  serialize(): string;
+  deserialize(data: string): boolean;
+  /** Remember the current state as a diff base; returns the tick number. */
+  markSnapshot(): number;
+  diffSince(tick: number): StateDiff;
+  stateHash(): string;
   drainEvents(): GameEvent[];
   /** Test-only: advance village sim by N game days. */
   fastForward(days: number): void;

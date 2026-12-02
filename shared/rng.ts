@@ -3,6 +3,9 @@ export interface Rng {
   next(): number;
   range(min: number, max: number): number;
   pick<T>(arr: readonly T[]): T;
+  /** Internal counter, so a snapshot can resume the exact sequence. */
+  getState(): number;
+  setState(t: number): void;
 }
 
 export function createRng(seed: number): Rng {
@@ -15,6 +18,10 @@ export function createRng(seed: number): Rng {
   };
   return {
     next,
+    getState: () => t >>> 0,
+    setState: (v) => {
+      t = v >>> 0;
+    },
     range(min, max) {
       return min + next() * (max - min);
     },

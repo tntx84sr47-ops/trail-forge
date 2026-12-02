@@ -23,6 +23,7 @@ import { BALANCE, levelStats } from './balance.ts';
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
+import { validateForPlayer, TICK_DT, diffJson, hashJson, type Json } from './multi.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
 import { skillEffects, defaultSkills, skillPointsFree, ranksOf, SKILL_BRANCHES, SKILL_MAX_RANK } from './skills.ts';
 import { AWAY_CAP_SEC, AWAY_MIN_SEC, sumVillageStock } from './away.ts';
@@ -73,7 +74,10 @@ import type {
   NpcState,
   PlacedBuild,
   ResourceNode,
+  CharId,
+  PlayerSlice,
 } from './types.ts';
+import { SLICE_KEYS } from './types.ts';
 
 import { defaultHeroLook, sanitizeHeroLook } from './hero-look.ts';
 
@@ -381,6 +385,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   }
 
   const state: GameState = {
+    players: { p1: { id: 'p1', profile: 'adult', char: 'hero', online: true, host: true } },
+    activeId: 'p1',
+    slices: {},
+    tickNo: 0,
     seed,
     mapId,
     timeOfDay: 0.38,
@@ -685,6 +693,107 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     return { ok: true };
   };
 
+  // ── M3: multi-player. Per-player fields live at the top level for the active member and in
+  // state.slices for everyone else; commands for another member swap that slice in for the call.
+  const captureSlice = (): PlayerSlice => {
+    const out: Record<string, unknown> = {};
+    for (const k of SLICE_KEYS) out[k] = (state as unknown as Record<string, unknown>)[k];
+    out.input = { moveX, moveZ, wantJump, walkDriven };
+    return out as unknown as PlayerSlice;
+  };
+  const loadSlice = (sl: PlayerSlice) => {
+    for (const k of SLICE_KEYS) (state as unknown as Record<string, unknown>)[k] = (sl as unknown as Record<string, unknown>)[k];
+    moveX = sl.input.moveX;
+    moveZ = sl.input.moveZ;
+    wantJump = sl.input.wantJump;
+    walkDriven = sl.input.walkDriven;
+  };
+  const withPlayer = <T>(id: string, fn: () => T): T => {
+    if (id === state.activeId) return fn();
+    const target = state.slices[id];
+    if (!target) throw new Error(`no slice ${id}`);
+    const prev = state.activeId;
+    state.slices[prev] = captureSlice();
+    delete state.slices[id];
+    loadSlice(target);
+    state.activeId = id;
+    try {
+      return fn();
+    } finally {
+      state.slices[id] = captureSlice();
+      const back = state.slices[prev]!;
+      delete state.slices[prev];
+      loadSlice(back);
+      state.activeId = prev;
+    }
+  };
+  const hostId = () => Object.values(state.players).find((m) => m.host)?.id ?? 'p1';
+  const freshSlice = (char: CharId, n: number): PlayerSlice => {
+    const base = JSON.parse(JSON.stringify(mpTemplate)) as PlayerSlice;
+    base.player.id = char;
+    base.player.position.x += (n % 3) * 2 - 2;
+    base.player.position.z += Math.floor(n / 3) * 2 + 2;
+    return base;
+  };
+  const snapshots = new Map<number, Json>();
+  const jsonState = (): Json => {
+    const out = JSON.parse(
+      JSON.stringify({
+        state,
+        weatherT,
+        uid,
+        discTimer,
+        villageSeqs,
+        rng: rng.getState(),
+        villageRng: villageRng.getState(),
+      }),
+    ) as { state: GameState };
+    // Wall-clock stamps are per-process, never part of the shared world state.
+    out.state.labor.lastWallMs = 0;
+    for (const sl of Object.values(out.state.slices)) sl.labor.lastWallMs = 0;
+    return out as unknown as Json;
+  };
+  const stepRemoteBody = (dt: number) => {
+    const p = state.player;
+    const v = state.vitals;
+    const lvl = levelStats(v.level);
+    const moving = Math.hypot(moveX, moveZ) > 0.15;
+    if (p.sprinting && moving && v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * dt);
+    else {
+      if (p.sprinting) p.sprinting = false;
+      v.stamina = Math.min(lvl.maxStamina, v.stamina + (moving ? BALANCE.regen.staminaMoving : BALANCE.regen.staminaIdle) * lvl.regenMul * dt);
+    v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? BALANCE.regen.hpCrouch : BALANCE.regen.hpNormal) * lvl.regenMul * dt);
+    }
+    state.labor.points = Math.min(state.labor.max, state.labor.points + dt / 6);
+    const speed = p.sprinting ? 7.4 : p.crouching ? 2.2 : 4.4;
+    const len = Math.hypot(moveX, moveZ);
+    const nx = len > 1 ? moveX / len : moveX;
+    const nz = len > 1 ? moveZ / len : moveZ;
+    const sy = Math.sin(p.yaw);
+    const cy = Math.cos(p.yaw);
+    p.velocity.x = (nz * sy - nx * cy) * speed;
+    p.velocity.z = (nz * cy + nx * sy) * speed;
+    if (wantJump && p.grounded) {
+      p.velocity.y = 6.2;
+      p.grounded = false;
+    }
+    wantJump = false;
+    p.velocity.y -= 18 * dt;
+    p.position.x = Math.max(-800, Math.min(800, p.position.x + p.velocity.x * dt));
+    p.position.z = Math.max(-800, Math.min(800, p.position.z + p.velocity.z * dt));
+    p.position.y += p.velocity.y * dt;
+    const ground = heightAt(p.position.x, p.position.z);
+    const foot = p.crouching ? 0.7 : 1.0;
+    p.inWater = ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
+    if (p.position.y <= ground + foot) {
+      p.position.y = ground + foot;
+      if (p.velocity.y < 0) p.velocity.y = 0;
+      p.grounded = true;
+    } else p.grounded = false;
+    p.anim = p.inWater ? 'swim' : !p.grounded ? 'jump' : moving ? (p.sprinting ? 'run' : 'walk') : p.crouching ? 'crouch' : 'idle';
+  };
+  const mpTemplate: PlayerSlice = JSON.parse(JSON.stringify(captureSlice())) as PlayerSlice;
+
   const api: Game = {
     get state() {
       return state;
@@ -694,7 +803,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     },
     heightAt,
     canPlace,
-    command(cmd) {
+    command(cmd, playerId) {
+      if (playerId !== undefined) {
+        const bad = validateForPlayer(cmd, state.players[playerId], !!state.parental.hardcoreUnlocked && !state.familyMode);
+        if (bad) {
+          pending.push({ type: 'toast', key: `toast.mp_${bad}` });
+          return false;
+        }
+        if (playerId !== state.activeId) return withPlayer(playerId, () => api.command(cmd, playerId));
+      }
       switch (cmd.type) {
         case 'move':
           walkDriven = false;
@@ -1065,7 +1182,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           for (const [k, v] of Object.entries(r.cost)) {
             if (itemQty(state.inventory, k as ItemId) < (v ?? 0) * qty) {
               pending.push({ type: 'toast', key: 'toast.need' });
-              return;
+              return true;
             }
           }
           for (const [k, v] of Object.entries(r.cost)) {
@@ -1109,7 +1226,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           for (const [k, v] of Object.entries(r.cost)) {
             if (!takeItem(state.inventory, k as ItemId, v ?? 0)) {
               pending.push({ type: 'toast', key: 'toast.need' });
-              return;
+              return true;
             }
           }
           if (laborCost > 0) state.labor.points = Math.max(0, state.labor.points - laborCost);
@@ -2077,8 +2194,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
       }
+      return true;
     },
     tick(dt) {
+      state.tickNo++;
       state.activeSlot = state.hotbarIndex;
       if (state.speechBubble && Date.now() > state.speechBubble.until) state.speechBubble = null;
       const p = state.player;
@@ -2721,6 +2840,106 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
         }
       }
+      for (const m of Object.values(state.players)) {
+        if (m.id !== state.activeId && m.online) withPlayer(m.id, () => stepRemoteBody(dt));
+      }
+    },
+    step() {
+      api.tick(TICK_DT);
+    },
+    addPlayer(id, o) {
+      if (!id || state.players[id]) return false;
+      if (o.profile === 'child' && !!state.parental.hardcoreUnlocked && !state.familyMode) return false;
+      const n = Object.keys(state.players).length;
+      state.players[id] = { id, profile: o.profile, char: o.char, online: true, host: false };
+      state.slices[id] = freshSlice(o.char, n);
+      state.slices[id]!.player.position.y = heightAt(state.slices[id]!.player.position.x, state.slices[id]!.player.position.z) + 1;
+      return true;
+    },
+    removePlayer(id) {
+      const m = state.players[id];
+      if (!m || m.host) return false;
+      if (state.activeId === id) return false;
+      delete state.players[id];
+      delete state.slices[id];
+      return true;
+    },
+    setOnline(id, online) {
+      const m = state.players[id];
+      if (!m) return false;
+      m.online = online;
+      if (!online) {
+        const run = () => {
+          moveX = 0;
+          moveZ = 0;
+          wantJump = false;
+          walkDriven = false;
+          state.walkTarget = null;
+          state.player.sprinting = false;
+          state.player.velocity.x = 0;
+          state.player.velocity.z = 0;
+          state.player.anim = 'idle';
+        };
+        withPlayer(id, run);
+      }
+      return true;
+    },
+    damagePlayer(id, amount) {
+      const m = state.players[id];
+      if (!m || !m.online || amount <= 0) return false;
+      return withPlayer(id, () => {
+        const v = state.vitals;
+        const safe = state.familyMode || m.profile === 'child';
+        v.hp = Math.max(safe ? 1 : 0, v.hp - amount);
+        return true;
+      });
+    },
+    playerView(id) {
+      if (id === state.activeId) return captureSlice();
+      return state.slices[id] ?? null;
+    },
+    serialize() {
+      return JSON.stringify(jsonState());
+    },
+    deserialize(data) {
+      let parsed: { state: GameState; weatherT: number; uid: number; discTimer: number; villageSeqs: VillageSeqs; rng: number; villageRng: number };
+      try {
+        parsed = JSON.parse(data);
+      } catch {
+        return false;
+      }
+      if (!parsed?.state?.players) return false;
+      const target = state as unknown as Record<string, unknown>;
+      for (const k of Object.keys(target)) delete target[k];
+      Object.assign(target, parsed.state);
+      state.labor.lastWallMs = Date.now();
+      for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
+      weatherT = parsed.weatherT;
+      uid = parsed.uid;
+      discTimer = parsed.discTimer;
+      villageSeqs = parsed.villageSeqs;
+      rng.setState(parsed.rng);
+      villageRng.setState(parsed.villageRng);
+      moveX = 0;
+      moveZ = 0;
+      wantJump = false;
+      walkDriven = false;
+      return true;
+    },
+    markSnapshot() {
+      snapshots.set(state.tickNo, jsonState());
+      for (const k of [...snapshots.keys()]) if (k < state.tickNo - 200) snapshots.delete(k);
+      return state.tickNo;
+    },
+    diffSince(tick) {
+      const cur = jsonState();
+      const base = snapshots.get(tick);
+      if (!base) return { from: tick, to: state.tickNo, full: true, state: cur };
+      const d = diffJson(base, cur);
+      return { from: tick, to: state.tickNo, full: false, set: d.set, del: d.del };
+    },
+    stateHash() {
+      return hashJson(jsonState());
     },
     drainEvents() {
       return pending.splice(0, pending.length);

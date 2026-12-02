@@ -145,3 +145,14 @@ export * from './hero-look.ts';
 export { BALANCE, levelStats, clampLevel } from './balance.ts';
 export type { LevelStats } from './balance.ts';
 export { signposts, nearestSignpost, discoveredPosts, updateDiscovery, SIGNPOST_USE_RADIUS, HORSE_BY_SECONDS, type Signpost } from './travel.ts';
+export {
+  TICK_HZ,
+  TICK_DT,
+  HOST_ONLY,
+  validateForPlayer,
+  applyStateDiff,
+  diffJson,
+  hashJson,
+  jsonEqual,
+} from './multi.ts';
+export type { PlayerMeta, PlayerProfile, PlayerChar, StateDiff, Rejection, Json } from './multi.ts';
