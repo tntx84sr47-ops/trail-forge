@@ -887,6 +887,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     applyI18n();
     applyTutStep();
   };
+  // A double tap on a window's ✕ must not leak its second tap to the HUD button under the ✕.
+  let panelClosedAt = -1e9;
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target as HTMLElement;
+      if (el.closest?.('.pn-x, .cm-close, [data-hdone], .dlg-x')) panelClosedAt = e.timeStamp;
+      else if (e.timeStamp - panelClosedAt < 400 && el.closest?.('[data-act]')) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true,
+  );
   root.querySelector('[data-act="craft"]')?.addEventListener('click', () => {
     game.command({ type: 'openPanel', panel: game.state.panel === 'craft' ? null : 'craft' });
   });
