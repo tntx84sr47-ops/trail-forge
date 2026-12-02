@@ -82,6 +82,8 @@ const NIGHT = pal(0x14224a, 0x23365e, 0x2e4470, 0xdfe8ff, 0x1c2c4c, 0x9db6f4, 0x
 const DAY = pal(0x5aa0e8, 0xa8c8e8, 0xe8f0d8, 0xffe8b0, 0xd2e4c8, 0xfff0c8, 0xb8d8ff, 0x6e8a48);
 const GOLD_EVENING = pal(0x3a6098, 0xe09060, 0xffd0a0, 0xffb070, 0xe8c8a0, 0xffc090, 0xffc090, 0x8a6040);
 const GOLD_MORNING = pal(0x4a78b8, 0xf0b090, 0xffe2b8, 0xffc890, 0xecd2b0, 0xffd2a0, 0xffd2b0, 0x7e7248);
+const OVERCAST_TOP = new THREE.Color(0x56626f);
+const OVERCAST_MID = new THREE.Color(0x7d8894);
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -309,6 +311,16 @@ export function createSky(scene: THREE.Scene): SkyRig {
       mixPal('light', sun.color);
       mixPal('hemi', hemi.color);
       mixPal('ground', hemi.groundColor);
+      if (stormK > 0.01) {
+        const k = stormK * 0.55;
+        top.lerp(OVERCAST_TOP, k);
+        mid.lerp(OVERCAST_MID, k);
+        bot.lerp(OVERCAST_MID, k);
+        (scene.fog as THREE.FogExp2).color.lerp(OVERCAST_MID, k);
+        sun.intensity *= 1 - 0.55 * stormK;
+        hemi.intensity *= 1 - 0.18 * stormK;
+        sun.color.lerp(OVERCAST_MID, k * 0.6);
+      }
       (skyMat.uniforms.glow as { value: number }).value = fancy ? Math.min(1, dusk * (1 - noonK) * 1.3 + noonK * 0.25) : 0;
       (skyMat.uniforms.sunDir.value as THREE.Vector3).set(sx, Math.max(8, sy), sz).normalize();
       if (day <= 0.15 && !fancy) sun.intensity = 0.18;
@@ -321,7 +333,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const nowMs = performance.now();
       const wdt = Math.min(1, (nowMs - lastWeatherAt) / 1000);
       lastWeatherAt = nowMs;
-      const stormTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.6 : weather === 'fog' ? 0.3 : 0;
+      const stormTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.8 : weather === 'fog' ? 0.3 : 0;
       stormK += (stormTarget - stormK) * Math.min(1, wdt * 0.8);
       const panoWanted = fancy;
       if (panoWanted) loadPanoramas();

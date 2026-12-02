@@ -144,7 +144,7 @@ export function updateGrade(canvas: HTMLElement, on: boolean, g: TimeGrade): voi
   const r = Math.round(255 * g.gold * (1 - n) + 70 * n + 118 * g.gloom * (1 - n));
   const gr = Math.round(150 * g.gold * (1 - n) + 105 * n + 126 * g.gloom * (1 - n));
   const b = Math.round(70 * g.gold * (1 - n) + 205 * n + 140 * g.gloom * (1 - n));
-  const a = Math.min(0.28, 0.12 * g.gold + 0.15 * n + 0.14 * g.gloom);
+  const a = Math.min(0.28, 0.12 * g.gold + 0.15 * n + 0.24 * g.gloom);
   const v = 0.12 + 0.12 * n + 0.08 * g.gloom;
   const key = `${r},${gr},${b},${a.toFixed(2)},${v.toFixed(2)}`;
   if (key === gradeKey) return;

@@ -851,7 +851,7 @@ button.squish { scale: .9; }
 .tg-member { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; }
 .tg-member small { opacity: .75; margin-left: auto; font-size: 13px; }
 
-.lightning-flash { position: fixed; inset: 0; background: #e8f0ff; opacity: 0; pointer-events: none; z-index: 4; transition: opacity .05s linear; }
+.lightning-flash { position: fixed; inset: 0; background: #e8f0ff; opacity: 0; pointer-events: none; z-index: 4; }
 /* Air bar (under water) — Claude */
 .bar.air i { background: linear-gradient(90deg, #5fc8ff, #bfe9ff); }
 .bar.air.low i { background: linear-gradient(90deg, #ff6a5a, #ffb36a); }

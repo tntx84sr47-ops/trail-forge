@@ -165,3 +165,16 @@ describe('G1 stage 4: time of day grade', () => {
     expect(timeGrade(0.5, 'rain').gloom).toBeGreaterThan(timeGrade(0.5, 'fog').gloom);
   });
 });
+
+import { lightningEnvelope } from '../client/src/render/weather.ts';
+
+describe('G1 stage 5: lightning', () => {
+  it('flashes hard, flickers, pulses again and dies out', () => {
+    expect(lightningEnvelope(-1)).toBe(0);
+    expect(lightningEnvelope(0.02)).toBe(1);
+    expect(lightningEnvelope(0.1)).toBeLessThan(0.3);
+    expect(lightningEnvelope(0.15)).toBeGreaterThan(0.6);
+    expect(lightningEnvelope(0.4)).toBeLessThan(lightningEnvelope(0.25));
+    expect(lightningEnvelope(0.7)).toBe(0);
+  });
+});

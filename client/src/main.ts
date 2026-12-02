@@ -74,7 +74,6 @@ window.addEventListener(
 
 const stepLast = { x: 0, z: 0 };
 let stepClock = 0;
-let flashT = 0;
 const flashEl = document.createElement('div');
 flashEl.className = 'lightning-flash';
 document.body.appendChild(flashEl);
@@ -258,7 +257,7 @@ function applyQuality() {
 
 const scene = new THREE.Scene();
 const sky = createSky(scene);
-const weather = new WeatherFx(isSoftware ? 400 : 1400);
+const weather = new WeatherFx();
 scene.add(weather.group);
 
 let terrain = createTerrain(game, game.state.quality);
@@ -379,6 +378,15 @@ function refreshTfApi() {
       return game.heightAt(x, z);
     },
     /** G1 shots: pin the camera on one of the five bench spots (camp, forest, lake, village, hill); null releases it. */
+    weatherSnap() {
+      const rainy = game.state.weather === 'rain' || game.state.weather === 'storm';
+      fx.rain.value = game.state.weather === 'storm' ? 1 : rainy ? 0.65 : 0;
+      fx.wet.value = rainy ? 1 : 0;
+    },
+    strike() {
+      weather.strike();
+    },
+    flashLevel: () => weather.flash,
     shotSpot(name: string | null) {
       shotSpot = name ? (pickSpots(game).find((s) => s.name === name) ?? null) : null;
     },
@@ -402,6 +410,11 @@ function refreshTfApi() {
         heightFog: atmosphere.heightFog.value,
         ...gradeState(),
         exposure: renderer.toneMappingExposure,
+        rain: +fx.rain.value.toFixed(3),
+        wet: +fx.wet.value.toFixed(3),
+        rainVisible: weather.rain.visible,
+        wStorm: sky.uniforms.wStorm?.value,
+        wDay: sky.uniforms.wDay?.value,
         skyPanorama: sky.panoramaActive(),
         shadowRadius: sky.sun.shadow.radius,
         fireGlow: fireGlowVisible(),
@@ -1041,7 +1054,7 @@ function frame(now: number) {
     actionFx.handle(ev);
     strips.handle(ev, game.state.player.position);
     if (ev.type === 'fx' && ev.name === 'lightning') {
-      flashT = 0.35;
+      weather.strike();
       ambience.thunder(Math.hypot(ev.x - game.state.player.position.x, ev.z - game.state.player.position.z));
     }
   }
@@ -1162,8 +1175,9 @@ function frame(now: number) {
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position);
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
-  weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT);
+  weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
   fx.time.value = now / 1000;
+  sky.hemi.intensity += weather.flash * 1.8;
   {
     const g = timeGrade(game.state.timeOfDay, game.state.weather);
     renderer.toneMappingExposure = baseExposure * (atmosphereOn() ? g.exposure : 1);
@@ -1185,7 +1199,7 @@ function frame(now: number) {
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
     const f = scene.fog as THREE.FogExp2;
     // Lighter fog so mid/far forest isn't clipped to black mush on phone
-    f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0016 : 0.00085;
+    f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0018 : game.state.weather === 'rain' ? 0.0013 : 0.00085;
     if (atmosphereOn()) f.density *= 1 + 0.9 * timeGrade(game.state.timeOfDay, game.state.weather).dawn;
   }
   updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
@@ -1277,8 +1291,7 @@ function frame(now: number) {
       });
     }
   }
-  flashT = Math.max(0, flashT - dt);
-  flashEl.style.opacity = flashT > 0 ? String(Math.min(0.55, flashT * 1.6)) : '0';
+  flashEl.style.opacity = weather.flash > 0 ? (weather.flash * 0.5).toFixed(2) : '0';
   {
     const st = game.state;
     const sp = st.player.position;
