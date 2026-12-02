@@ -185,12 +185,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <div class="brand" data-i18n="app.title"></div>
         <div class="vitals" id="vitals">
           <div class="lvl-row"><span data-i18n="hud.level"></span> <b id="lvl">1</b> · <span data-i18n="hud.score"></span> <i id="score">0</i></div>
-          <div class="bar hp" title="HP"><span class="bar-label" data-i18n="hud.hp"></span><i id="hpFill"></i><em id="hpText">100/100</em></div>
-          <div class="bar sta" title="Stamina"><span class="bar-label" data-i18n="hud.stamina"></span><i id="staFill"></i><em id="staText">100/100</em></div>
-          <div class="bar air" id="airBar" title="Air" hidden><span class="bar-label" data-i18n="hud.breath"></span><i id="airFill"></i><em id="airText">20</em></div>
-          <div class="bar thi" title="Thirst"><span class="bar-label" data-i18n="hud.thirst"></span><i id="thiFill"></i><em id="thiText">100</em></div>
-          <div class="bar xp" title="XP"><span class="bar-label" data-i18n="hud.xp"></span><i id="xpFill"></i><em id="xpText">0/40</em></div>
-          <div class="bar labor" title="Labor"><span class="bar-label" data-i18n="hud.labor"></span><i id="labFill"></i><em id="labText">100</em></div>
+          <div class="bar hp" title="HP"><span class="bar-label" role="img" aria-label="${t('hud.hp')}">${gi('heart')}</span><i id="hpFill"></i><em id="hpText">100/100</em></div>
+          <div class="bar sta" title="Stamina"><span class="bar-label" role="img" aria-label="${t('hud.stamina')}">${gi('stamina')}</span><i id="staFill"></i><em id="staText">100/100</em></div>
+          <div class="bar air" id="airBar" title="Air" hidden><span class="bar-label" role="img" aria-label="${t('hud.breath')}">${gi('air')}</span><i id="airFill"></i><em id="airText">20</em></div>
+          <div class="bar thi" title="Thirst"><span class="bar-label" role="img" aria-label="${t('hud.thirst')}">${gi('water')}</span><i id="thiFill"></i><em id="thiText">100</em></div>
+          <div class="bar xp" title="XP"><span class="bar-label" role="img" aria-label="${t('hud.xp')}">${gi('xp')}</span><i id="xpFill"></i><em id="xpText">0/40</em></div>
+          <div class="bar labor" title="Labor"><span class="bar-label" role="img" aria-label="${t('hud.labor')}">${gi('labor')}</span><i id="labFill"></i><em id="labText">100</em></div>
         </div>
       </div>
       <div class="top-actions">

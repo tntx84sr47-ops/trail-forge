@@ -102,3 +102,8 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 
 ## Claude №8 — R1–R5 — done
 - [x] R1 stale e2e specs updated · [x] R2 craft/backpack/swim e2e + shots · [x] R3.1–R3.5 known issues · [x] R4 emoji → SVG icons, RU «Действие» · [x] R5 lighting/atmosphere (before/after shots; real-iPhone FPS not measurable here)
+
+## Claude №11 — M4, R9, M5
+- [x] Patches 01–12 · [x] M4 worldTick/playerTick · [x] R9 set-7 art (screens, sky, ribbons, building pictures, UI kit, HUD bar icons)
+- [ ] FPS overlay `?fps=1` · [ ] M5 multiplayer client on protocol v2
+

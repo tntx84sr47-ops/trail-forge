@@ -1084,3 +1084,80 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .craft-sheet .cs-job .cs-jpic.wip { opacity: .9; filter: saturate(.8); }
 .row button.has-pic { display: inline-flex; align-items: center; gap: 6px; }
 .row button.has-pic .bd-pic { width: 36px; height: 28px; }
+
+/* R9: set-7 UI kit (ui2). Slice offsets are tuned per picture; the transparent margins were trimmed by scripts/crop-ui2.py. */
+.ui2 .hb {
+  background: var(--u2-slot-empty) center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));
+}
+.ui2 .hb.on { background-image: var(--u2-slot-selected); box-shadow: none; }
+.ui2 .hb i { right: 7px; bottom: 5px; }
+
+.ui2 .stick-ring { background: var(--u2-joystick-base) center / 100% 100% no-repeat; border: 0; opacity: .88; }
+.ui2 .knob {
+  width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 0; box-shadow: none;
+  background: var(--u2-joystick-knob) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.45));
+}
+
+.ui2 .orb {
+  background: var(--u2-action-button-round) center / 100% 100% no-repeat; border: 0; box-shadow: none; color: #f7ecd2;
+  filter: drop-shadow(0 5px 6px rgba(0,0,0,.4)); text-shadow: 0 1px 2px #000;
+}
+.ui2 .orb:active, .ui2 .orb.squish, .ui2 .orb.down { background-image: var(--u2-action-button-round-pressed); }
+.ui2 .orb.attack, .ui2 .orb.fire { border: 0; }
+
+.ui2 .bar {
+  height: 18px; padding: 3px 11px; border: 0; border-radius: 0; background: none; overflow: visible;
+}
+.ui2 .bar::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-style: solid; border-width: 3px 11px; border-color: transparent;
+  border-image: var(--u2-bar-frame-hp) 7 30 7 30 fill / 3px 11px stretch;
+}
+.ui2 .bar.thi::before, .ui2 .bar.air::before { border-image-source: var(--u2-bar-frame-thirst); }
+.ui2 .bar.xp::before { border-image-source: var(--u2-bar-frame-xp); }
+.ui2 .bar.labor::before { border-image-source: var(--u2-bar-frame-hunger); }
+.ui2 .bar i { position: relative; height: 100%; border-radius: 3px; background-size: 100% 100%; background-repeat: no-repeat; }
+.ui2 .bar.hp i { background-image: var(--u2-bar-fill-hp); }
+.ui2 .bar.sta i { background-image: var(--u2-bar-fill-stamina); }
+.ui2 .bar.thi i, .ui2 .bar.air i { background-image: var(--u2-bar-fill-thirst); }
+.ui2 .bar.xp i { background-image: var(--u2-bar-fill-xp); }
+.ui2 .bar.labor i { background-image: var(--u2-bar-fill-hunger); }
+.ui2 .bar.air.low i { filter: hue-rotate(160deg) saturate(1.6); }
+.ui2 .bar-label { left: 13px; z-index: 2; opacity: 1; display: flex; align-items: center; }
+.ui2 .bar-label .gi { width: 17px; height: 17px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
+.ui2 .bar em { right: 15px; z-index: 2; }
+.ui2 .vitals.hide-full .bar:not(.warn):not(.air) { padding: 0; }
+@media (orientation: landscape) and (max-height: 430px) {
+  .ui2 .bar { height: 16px; padding: 2px 10px; }
+  .ui2 .bar-label .gi { width: 14px; height: 14px; }
+}
+
+.ui2 .craft-sheet .cs-tab, .ui2 .cs-tab {
+  background: var(--u2-tab-inactive) center / 100% 100% no-repeat; border: 0; border-radius: 0; color: #f6e6c0;
+  text-shadow: 0 1px 2px #000; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4));
+}
+.ui2 .craft-sheet .cs-tab.on, .ui2 .cs-tab.on {
+  background: var(--u2-tab-active) center / 100% 100% no-repeat; color: #fff4cf; filter: brightness(1.18) drop-shadow(0 2px 2px rgba(0,0,0,.4));
+}
+
+.ui2 .pn-x {
+  background: var(--u2-close-button) center / contain no-repeat; border: 0; color: transparent; font-size: 0; box-shadow: none;
+}
+.ui2 .pn-x:active { background-image: var(--u2-close-button-pressed); }
+
+.ui2 input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 52px; height: 26px; margin: 0; cursor: pointer;
+  background: var(--u2-toggle-off) center / 100% 100% no-repeat; border: 0; border-radius: 0;
+}
+.ui2 input[type="checkbox"]:checked { background-image: var(--u2-toggle-on); }
+
+.ui2 .toast-item {
+  border: 12px solid transparent; border-image: var(--u2-toast-frame) 28 fill / 12px stretch; border-radius: 0;
+  background: none; padding: 0 6px; text-shadow: 0 1px 2px #000;
+}
+
+.ui2 .menu-card {
+  border: 14px solid transparent; border-image: var(--u2-modal-frame) 90 / 14px stretch; border-radius: 0; padding: 10px 8px;
+}
+.ui2 .menu-card.framed { padding: 2px 4px; }

@@ -217,3 +217,56 @@ test('R9.4: placeable recipes show the painted building (card + tile), the queue
   await page.screenshot({ path: shot('build-menu-port') });
   await browser.close();
 });
+
+test('R9.5: UI kit skin (slots, bars with icons, orbs, stick, toast, tabs, menu frame) at 390x844 and 844x390', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch(PORT, '?gpu=1');
+  await page.evaluate(() => {
+    document.getElementById('hud')?.classList.remove('portrait-blocked');
+    window.__tf.goCamp();
+  });
+  await page.waitForSelector('#hud .bar.hp .gi', { timeout: 30_000 });
+  await page.evaluate(() => {
+    const v = (window as any).__tf.game.state.vitals;
+    v.hp = 55;
+    v.stamina = 40;
+    v.thirst = 70;
+  });
+  await page.waitForTimeout(1500);
+  const info = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const vars = ['--u2-slot-empty', '--u2-bar-frame-hp', '--u2-modal-frame', '--u2-toggle-on'].map((n) => root.getPropertyValue(n));
+    const icons = ['hp', 'sta', 'thi', 'xp', 'labor'].map((c) => !!document.querySelector(`#hud .bar.${c} .bar-label .gi`));
+    const air = !!document.querySelector('#hud .bar.air .bar-label .gi');
+    const bg = (sel: string) => getComputedStyle(document.querySelector(sel)!).backgroundImage;
+    return { vars, icons, air, hb: bg('.hb'), orb: bg('.orb'), knob: bg('.knob'), fill: bg('#hpFill'), barH: document.querySelector('.bar.hp')!.getBoundingClientRect().height };
+  });
+  for (const v of info.vars) expect(v).toMatch(/assets\/ui2\/[a-z_]+\.png/);
+  expect(info.icons).toEqual([true, true, true, true, true]);
+  expect(info.air).toBe(true);
+  expect(info.hb).toContain('slot_');
+  expect(info.orb).toContain('action_button_round');
+  expect(info.knob).toContain('joystick_knob');
+  expect(info.fill).toContain('bar_fill_hp');
+  expect(info.barH).toBeGreaterThanOrEqual(14);
+  await page.screenshot({ path: shot('ui-hud-low-port') });
+  await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: 'craft' }));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: shot('ui-craft-port') });
+  await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: null }));
+  await page.waitForFunction(() => !(document.querySelector('.craft-sheet') as HTMLElement | null)?.offsetParent, null, { timeout: 20_000 });
+  await page.evaluate(() => {
+    const st = document.getElementById('toastStack')!;
+    st.innerHTML = '<div class="toast-item">Planks crafted: +2</div><div class="toast-item">Jacqueline joined the camp</div>';
+  });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: shot('ui-hud-port') });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: shot('ui-hud-land') });
+  await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: 'pause' }));
+  await page.waitForSelector('.menu-card', { timeout: 20_000 });
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: shot('ui-menu-land') });
+  await browser.close();
+});

@@ -1,7 +1,7 @@
 import { chromium, type Page, type CDPSession } from '@playwright/test';
 
 export const SWIFT = ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--ignore-gpu-blocklist'];
-export const APP = 'http://127.0.0.1:4851/';
+export const APP = process.env.TF_APP ?? 'http://127.0.0.1:4851/';
 
 export type Pt = { x: number; y: number };
 export type Finger = Pt & { id: number };

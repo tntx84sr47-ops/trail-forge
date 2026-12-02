@@ -20,8 +20,46 @@ export function dismissBoot(): void {
   window.setTimeout(() => el.remove(), 700);
 }
 
+const abs = (path: string): string => `url("${new URL(assetUrl(path), document.baseURI).href}")`;
+
+/** ui2 pictures used by the CSS skin (style.css reads them as --u2-<name>). */
+const UI2 = [
+  'slot_empty',
+  'slot_selected',
+  'slot_locked',
+  'action_button_round',
+  'action_button_round_pressed',
+  'action_button_small',
+  'action_button_small_pressed',
+  'joystick_base',
+  'joystick_knob',
+  'toggle_on',
+  'toggle_off',
+  'tab_active',
+  'tab_inactive',
+  'modal_frame',
+  'toast_frame',
+  'tooltip_frame',
+  'bar_frame_hp',
+  'bar_frame_xp',
+  'bar_frame_thirst',
+  'bar_frame_hunger',
+  'bar_fill_hp',
+  'bar_fill_stamina',
+  'bar_fill_thirst',
+  'bar_fill_hunger',
+  'bar_fill_xp',
+  'close_button',
+  'close_button_pressed',
+  'badge_round',
+  'slider_track',
+  'slider_knob',
+] as const;
+
 export function applyScreenArt(): void {
   const root = document.documentElement.style;
-  root.setProperty('--art-title', `url(${assetUrl('screens/title_background.jpg')})`);
-  root.setProperty('--art-menu', `url(${assetUrl('screens/menu_background.jpg')})`);
+  root.setProperty('--art-title', abs('screens/title_background.jpg'));
+  root.setProperty('--art-menu', abs('screens/menu_background.jpg'));
+  for (const name of UI2) root.setProperty(`--u2-${name.replace(/_/g, '-')}`, abs(`ui2/${name}.png`));
+  document.documentElement.classList.add('ui2');
 }
