@@ -8,6 +8,36 @@ export interface SkyRig {
   update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high'): void;
 }
 
+
+interface Palette {
+  top: THREE.Color;
+  mid: THREE.Color;
+  bot: THREE.Color;
+  sunDisc: THREE.Color;
+  fog: THREE.Color;
+  light: THREE.Color;
+  hemi: THREE.Color;
+  ground: THREE.Color;
+}
+const pal = (top: number, mid: number, bot: number, sunDisc: number, fog: number, light: number, hemi: number, ground: number): Palette => ({
+  top: new THREE.Color(top),
+  mid: new THREE.Color(mid),
+  bot: new THREE.Color(bot),
+  sunDisc: new THREE.Color(sunDisc),
+  fog: new THREE.Color(fog),
+  light: new THREE.Color(light),
+  hemi: new THREE.Color(hemi),
+  ground: new THREE.Color(ground),
+});
+const NIGHT = pal(0x0b1224, 0x152038, 0x1a2740, 0xa0b8ff, 0x101826, 0xa8b8e0, 0x405880, 0x6e8a48);
+const DAY = pal(0x5aa0e8, 0xa8c8e8, 0xe8f0d8, 0xffe8b0, 0xd2e4c8, 0xfff0c8, 0xb8d8ff, 0x6e8a48);
+const GOLD_EVENING = pal(0x3a6098, 0xe09060, 0xffd0a0, 0xffb070, 0xe8c8a0, 0xffc090, 0xffc090, 0x8a6040);
+const GOLD_MORNING = pal(0x4a78b8, 0xf0b090, 0xffe2b8, 0xffc890, 0xecd2b0, 0xffd2a0, 0xffd2b0, 0x7e7248);
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
 /** Warm Valheim / Sea-of-Thieves-lite sky: hemi + soft sun cascade + gradient + cloud billboards. */
 export function createSky(scene: THREE.Scene): SkyRig {
   const group = new THREE.Group();
@@ -54,6 +84,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       sunColor: { value: new THREE.Color(0xffe8b0) },
       offset: { value: 0.08 },
       exponent: { value: 0.65 },
+      glow: { value: 0 },
     },
     vertexShader: `
       varying vec3 vWorld;
@@ -71,6 +102,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       uniform vec3 sunColor;
       uniform float offset;
       uniform float exponent;
+      uniform float glow;
       varying vec3 vWorld;
       void main() {
         vec3 n = normalize(vWorld);
@@ -80,6 +112,13 @@ export function createSky(scene: THREE.Scene): SkyRig {
         col = mix(col, topColor, t);
         float sunGlow = pow(max(dot(n, normalize(sunDir)), 0.0), 24.0);
         col += sunColor * sunGlow * 0.55;
+        // warm horizon band on the sun's side (golden hour)
+        vec2 hflat = normalize(n.xz + 1e-5);
+        vec2 sflat = normalize(sunDir.xz + 1e-5);
+        float side = pow(max(dot(hflat, sflat), 0.0), 2.5);
+        float band = exp(-abs(h - 0.04) * 7.0);
+        col += sunColor * band * side * 0.42 * glow;
+        col = mix(col, col * vec3(1.04, 1.0, 0.94), glow * 0.5);
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -149,44 +188,40 @@ export function createSky(scene: THREE.Scene): SkyRig {
 
       const day = Math.max(0, Math.sin(angle));
       const sunset = day > 0.02 && day < 0.35;
+      const fancy = quality !== 'low';
+      const morning = timeOfDay < 0.5;
       sun.intensity = 0.4 + day * 2.15;
       hemi.intensity = 0.28 + day * 0.55;
-      hemi.color.set(sunset ? 0xffc090 : day > 0.15 ? 0xb8d8ff : 0x405880);
-      hemi.groundColor.set(sunset ? 0x8a6040 : 0x6e8a48);
 
+      // Palette weights: smooth night → golden hour → noon when fancy, the old hard switch on Low.
+      let dusk: number;
+      let noonK: number;
+      if (fancy) {
+        dusk = smooth(0.03, 0.2, day);
+        noonK = smooth(0.25, 0.55, day);
+      } else {
+        dusk = day > 0.15 ? 1 : 0;
+        noonK = day > 0.15 && !sunset ? 1 : 0;
+      }
+      const gold = morning ? GOLD_MORNING : GOLD_EVENING;
+      const mixPal = (key: keyof Palette, out: THREE.Color) => out.copy(NIGHT[key]).lerp(gold[key], dusk).lerp(DAY[key], noonK);
       const top = skyMat.uniforms.topColor.value as THREE.Color;
       const mid = skyMat.uniforms.midColor.value as THREE.Color;
       const bot = skyMat.uniforms.bottomColor.value as THREE.Color;
       const sunCol = skyMat.uniforms.sunColor.value as THREE.Color;
-      (skyMat.uniforms.sunDir.value as THREE.Vector3)
-        .set(sx, Math.max(8, sy), sz)
-        .normalize();
-
-      if (day > 0.15) {
-        if (sunset) {
-          top.set(0x3a6098);
-          mid.set(0xe09060);
-          bot.set(0xffd0a0);
-          sunCol.set(0xffb070);
-          (scene.fog as THREE.FogExp2).color.set(0xe8c8a0);
-          sun.color.set(0xffc090);
-        } else {
-          top.set(0x5aa0e8);
-          mid.set(0xa8c8e8);
-          bot.set(0xe8f0d8);
-          sunCol.set(0xffe8b0);
-          (scene.fog as THREE.FogExp2).color.set(0xd2e4c8);
-          sun.color.set(0xfff0c8);
-        }
-      } else {
-        top.set(0x0b1224);
-        mid.set(0x152038);
-        bot.set(0x1a2740);
-        sunCol.set(0xa0b8ff);
-        (scene.fog as THREE.FogExp2).color.set(0x101826);
-        sun.intensity = 0.18;
-        sun.color.set(0xa8b8e0);
-      }
+      mixPal('top', top);
+      mixPal('mid', mid);
+      mixPal('bot', bot);
+      mixPal('sunDisc', sunCol);
+      mixPal('fog', (scene.fog as THREE.FogExp2).color);
+      mixPal('light', sun.color);
+      mixPal('hemi', hemi.color);
+      mixPal('ground', hemi.groundColor);
+      (skyMat.uniforms.glow as { value: number }).value = fancy ? Math.min(1, dusk * (1 - noonK) * 1.3 + noonK * 0.25) : 0;
+      (skyMat.uniforms.sunDir.value as THREE.Vector3).set(sx, Math.max(8, sy), sz).normalize();
+      if (day <= 0.15 && !fancy) sun.intensity = 0.18;
+      else if (day <= 0.03) sun.intensity = 0.18;
+      else if (fancy && day < 0.2) sun.intensity = Math.max(0.18, sun.intensity * smooth(0.03, 0.2, day));
       skyMesh.position.copy(cameraPos);
 
       const showClouds = quality !== 'low' && day > 0.12;

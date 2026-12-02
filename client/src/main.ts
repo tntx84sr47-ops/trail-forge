@@ -40,6 +40,7 @@ import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
+import { atmosphere, installHeightFog, updateFireGlow } from './render/atmosphere';
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -172,14 +173,24 @@ let softSince = 0;
 let shadowGoverned = false;
 let lastGovQuality = '';
 
+installHeightFog();
+
+/** R5 lighting/atmosphere (valley fog, golden-hour palette, fire glow, softer sun shadows): off on Low and in battery saver. */
+function atmosphereOn(): boolean {
+  return game.state.quality !== 'low' && !game.state.batterySaver;
+}
+
 function applyQuality() {
   const q = game.state.quality;
   const soft = isSoftware || q === 'low' || game.state.batterySaver;
+  atmosphere.heightFog.value = atmosphereOn() ? 1 : 0;
   if (q !== lastGovQuality) shadowGoverned = false;
   lastGovQuality = q;
   renderer.shadowMap.enabled = !soft && !shadowGoverned && (q === 'high' || q === 'medium');
   // Three r16x+: PCFSoftShadowMap removed — PCFShadowMap is the soft-filtered path
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
+  sky.sun.shadow.radius = atmosphereOn() ? 4.5 : 2.5;
+  sky.sun.shadow.blurSamples = atmosphereOn() ? 16 : 8;
   renderer.toneMappingExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
   const useFx = !soft && q === 'high' && composer && ssaoPass && bloomPass;
@@ -324,6 +335,10 @@ function refreshTfApi() {
       renderer.render(scene, camRig.camera);
       return {
         shadows: renderer.shadowMap.enabled,
+        heightFog: atmosphere.heightFog.value,
+        shadowRadius: sky.sun.shadow.radius,
+        fireGlow: !!camp.getObjectByName('fire-glow')?.visible,
+        toneMapping: renderer.toneMapping,
         pressure: fauna.pressure,
         drawCalls: info.render.calls,
         triangles: info.render.triangles,
@@ -1069,7 +1084,7 @@ function frame(now: number) {
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position);
 
-  sky.update(game.state.timeOfDay, character.root.position, game.state.quality);
+  sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low');
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT);
   // Fog density by weather
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
@@ -1096,6 +1111,9 @@ function frame(now: number) {
     if (flame) {
       const flick = 0.92 + Math.sin(now * 0.012) * 0.08 + Math.sin(now * 0.031) * 0.05;
       flame.scale.set(flick, 0.85 + flick * 0.3, flick);
+      const tod = game.state.timeOfDay;
+      const duskK = tod < 0.22 || tod > 0.78 ? 1 : tod < 0.32 || tod > 0.68 ? 0.5 : 0;
+      updateFireGlow(fire, atmosphereOn(), duskK, flick);
       const light = fire.children.find((ch) => (ch as THREE.PointLight).isPointLight) as THREE.PointLight | undefined;
       if (light) {
         light.intensity = (game.state.timeOfDay < 0.22 || game.state.timeOfDay > 0.78 ? 2.4 : 1.35) * flick;
