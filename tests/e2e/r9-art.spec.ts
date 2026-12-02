@@ -157,3 +157,63 @@ test('R9.3: real taps on a tree and a craft queue play the painted effect ribbon
   await page.screenshot({ path: shot('fx-port') });
   await browser.close();
 });
+
+test('R9.4: placeable recipes show the painted building (card + tile), the queue shows the half-built frame, build menu has pictures (390x844)', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await launch(PORT, '?gpu=1');
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.game.state;
+    st.inventory = [
+      { id: 'wood', qty: 99 },
+      { id: 'stone', qty: 99 },
+      { id: 'plank', qty: 99 },
+      { id: 'fiber', qty: 99 },
+      { id: 'rope', qty: 20 },
+      { id: 'brick', qty: 40 },
+      { id: 'ingot', qty: 20 },
+      { id: 'scrap', qty: 20 },
+      { id: 'leather', qty: 10 },
+    ];
+    tf.command({ type: 'openPanel', panel: null });
+    for (const id of ['tutorial', 'tfThought']) document.getElementById(id)?.style.setProperty('display', 'none');
+  });
+  await page.waitForTimeout(600);
+  await tap(cdp, await centerOf(page, '[data-act="craft"]'));
+  await page.waitForSelector('.craft-sheet .cs-tile', { timeout: 30_000 });
+  await tap(cdp, await centerOf(page, '[data-ctab="build"]'));
+  await page.waitForSelector('.craft-sheet .cs-tile .bpic', { timeout: 10_000 });
+  await page.evaluate(() => (window as any).__tf.game.state.unlockedRecipes.push('craft_cabin', 'craft_furnace', 'craft_workbench_2'));
+  await page.waitForTimeout(500);
+  const rid = await page.evaluate(() => {
+    const tile = [...document.querySelectorAll<HTMLElement>('.craft-sheet .cs-tile')].find((t) => t.querySelector('.bpic'));
+    return tile?.dataset.rid ?? null;
+  });
+  expect(rid, 'a building tile with a painted picture').not.toBeNull();
+  await tap(cdp, await centerOf(page, `[data-rid="${rid}"]`));
+  await page.waitForSelector('.cs-hero .cs-hpic');
+  await page.waitForTimeout(900);
+  const hero = await page.evaluate(() => {
+    const im = document.querySelector('.cs-hero .cs-hpic') as HTMLImageElement;
+    return { ok: im.complete && im.naturalWidth > 100, src: im.src, icon: !!document.querySelector('.cs-hero span')?.textContent };
+  });
+  expect(hero.ok, hero.src).toBe(true);
+  expect(hero.src).toMatch(/painted\/buildings\/[a-z_0-9]+\.png$/);
+  await page.screenshot({ path: shot('craft-building-port') });
+
+  await page.evaluate(() => (window as any).__tf.command({ type: 'craftQueue', recipeId: 'craft_workbench', qty: 1 }));
+  await page.waitForFunction(() => (window as any).__tf.game.state.craftQueue.length === 0, null, { timeout: 40_000 });
+  await page.evaluate(() => (window as any).__tf.command({ type: 'craftQueue', recipeId: 'craft_furnace', qty: 1 }));
+  expect(await page.evaluate(() => (window as any).__tf.game.state.craftQueue.map((j: any) => j.recipeId))).toContain('craft_furnace');
+  await page.waitForSelector('.cs-job.active .cs-jpic.wip', { timeout: 10_000 });
+  const wip = await page.evaluate(() => (document.querySelector('.cs-job.active .cs-jpic') as HTMLImageElement).src);
+  expect(wip).toContain('furnace_wip.png');
+  await page.screenshot({ path: shot('craft-wip-port') });
+
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'build' }));
+  await page.waitForSelector('#panel .bd-pic', { timeout: 10_000 });
+  await page.waitForTimeout(800);
+  expect(await page.locator('#panel .bd-pic').count()).toBeGreaterThanOrEqual(5);
+  await page.screenshot({ path: shot('build-menu-port') });
+  await browser.close();
+});

@@ -3,6 +3,7 @@ import { ITEMS } from '../data/items';
 import { gi, ico, esc, itemIco, iconizeText } from './gicon';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
+import { buildablePic, recipePic, recipePicId, recipeWipPic } from './building-art';
 import { ALBUM_CARDS, GEAR } from '@shared/data.ts';
 import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import { nearestSignpost, signposts } from '@shared/travel.ts';
@@ -2030,7 +2031,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                   : `−${v.missing}`;
             const cls = v.locked ? 'locked' : v.can ? 'can' : 'miss';
             return `<button type="button" class="cs-tile ${cls} ${v.r.id === craftSel ? 'sel' : ''}" data-rid="${v.r.id}">
-              <span class="cs-ico">${ico(v.icon)}</span>
+              <span class="cs-ico">${recipePic(v.r.id, 'cs-tpic') || ico(v.icon)}</span>
               <span class="cs-nm">${v.name}</span>
               ${v.r.qty > 1 ? `<span class="cs-q">×${v.r.qty}</span>` : ''}
               <span class="cs-badge">${badge}</span>
@@ -2095,7 +2096,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <button type="button" data-q="max" ${sel.max <= 1 ? 'disabled' : ''}>${t('craft.qty_max')}${sel.max > 1 ? ` ${sel.max}` : ''}</button>
         </div>`;
     const detail = `<div class="cs-dscroll">
-      <div class="cs-hero ${sel.can ? 'can' : ''}"><span>${ico(sel.icon)}</span></div>
+      <div class="cs-hero ${sel.can ? 'can' : ''} ${recipePicId(sel.r.id) ? 'pic' : ''}"><span>${ico(sel.icon)}</span>${recipePic(sel.r.id, 'cs-hpic')}</div>
       <h4 class="cs-title">${sel.name}${sel.r.qty > 1 ? ` <small>×${sel.r.qty}</small>` : ''}</h4>
       ${desc !== 'craft.desc.' + sel.out ? `<p class="cs-desc">${desc}</p>` : ''}
       <ul class="cs-costs">${costRows}${stationRow}${laborRow}</ul>
@@ -2124,7 +2125,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
               const pct = Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100);
               const left = Math.max(0, Math.ceil(j.duration - j.progress));
               return `<div class="cs-job ${i === 0 ? 'active' : ''}" data-job="${i}">
-                <span class="cs-jico">${ic}</span>
+                <span class="cs-jico">${i === 0 ? recipeWipPic(j.recipeId, 'cs-jpic') || ic : ic}</span>
                 <span class="cs-jtx"><b>${nm} ×${j.qty}</b><em class="cs-jleft">${i === 0 ? fmt('craft.queue_left', { s: left }) : '…'}</em></span>
                 <i class="cs-jbar" style="width:${pct}%"></i>
                 <button type="button" class="cs-jx" data-cqx="${i}" aria-label="cancel">✕</button>
@@ -2565,7 +2566,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       panelEl.innerHTML = `<h3>${t('panel.build')}</h3>
         ${nearHtml}${wardHtml}
         <small class="hint">${t('mat.hint')}</small>
-        <div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}">${b.id}</button>`).join('')}</div>
+        <div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}" class="${buildablePic(b.id) ? 'has-pic' : ''}">${buildablePic(b.id, 'bd-pic')}<span>${b.id}</span></button>`).join('')}</div>
         <div class="row">
           <button data-mat="wood">${t('mat.wood')}</button>
           <button data-mat="stone">${t('mat.stone')}</button>
