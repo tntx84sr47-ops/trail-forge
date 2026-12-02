@@ -541,14 +541,6 @@ composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 applyQuality();
 
-window.addEventListener('resize', () => {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  renderer.setSize(w, h, false);
-  composer?.setSize(w, h);
-  ssaoPass?.setSize(w, h);
-  bloomPass?.resolution.set(w, h);
-});
 
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
@@ -750,12 +742,36 @@ function fadeIfOccluding(root: THREE.Object3D, cam: THREE.Vector3, hero: THREE.V
   });
 }
 
+/**
+ * Fit the game to the real visible screen (Claude fix — owner: "only part of the screen is visible").
+ * iOS Safari reports stale innerWidth/innerHeight right after rotation and can leave the page scrolled,
+ * so we measure the #app box itself, re-measure a few times after rotation, and reset any scroll offset.
+ */
 function resize() {
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-  camRig.resize(window.innerWidth, window.innerHeight);
+  const app = document.getElementById('app');
+  const r = app?.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r && r.width > 0 ? r.width : window.innerWidth));
+  const h = Math.max(1, Math.round(r && r.height > 0 ? r.height : window.innerHeight));
+  renderer.setSize(w, h, false);
+  camRig.resize(w, h);
+  composer?.setSize(w, h);
+  ssaoPass?.setSize(w, h);
+  bloomPass?.resolution.set(w, h);
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
 }
-window.addEventListener('resize', resize);
-resize();
+let fitTimers: number[] = [];
+function fitSoon() {
+  resize();
+  fitTimers.forEach((id) => clearTimeout(id));
+  fitTimers = [120, 350, 800].map((ms) => window.setTimeout(resize, ms));
+}
+window.addEventListener('resize', fitSoon);
+window.addEventListener('orientationchange', fitSoon);
+window.visualViewport?.addEventListener('resize', fitSoon);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) fitSoon();
+});
+fitSoon();
 applyQuality();
 
 window.addEventListener('keydown', (e) => {

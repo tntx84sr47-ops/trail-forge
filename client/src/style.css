@@ -890,3 +890,8 @@ button.squish { scale: .9; }
 .recipe-row.locked { opacity: .5; }
 .recipe-row .station.no { color: #ff8a7a; }
 .recipe-row .station.ok { color: #9fe0a0; }
+
+/* Full-screen fit on iPhone (Claude): the game box is pinned to the visible screen in both orientations */
+html, body { height: 100%; position: fixed; inset: 0; }
+#app { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; }
+@supports (height: 100svh) { @media (display-mode: browser) { #app { height: 100dvh; } } }
