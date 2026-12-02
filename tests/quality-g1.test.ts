@@ -127,7 +127,7 @@ describe('G1 draw governor', () => {
   });
 });
 
-import { windAt } from '../client/src/render/wind.ts';
+import { windAt } from '../client/src/render/wind-model.ts';
 
 describe('G1 stage 3: unified wind', () => {
   it('is deterministic and bounded', () => {
@@ -145,7 +145,7 @@ describe('G1 stage 3: unified wind', () => {
   });
 });
 
-import { timeGrade } from '../client/src/render/atmosphere.ts';
+import { timeGrade } from '../client/src/render/grade-model.ts';
 
 describe('G1 stage 4: time of day grade', () => {
   it('night is lifted, noon is neutral, golden hour is warm', () => {
@@ -166,7 +166,7 @@ describe('G1 stage 4: time of day grade', () => {
   });
 });
 
-import { lightningEnvelope } from '../client/src/render/weather.ts';
+import { lightningEnvelope } from '../client/src/render/lightning-model.ts';
 
 describe('G1 stage 5: lightning', () => {
   it('flashes hard, flickers, pulses again and dies out', () => {
