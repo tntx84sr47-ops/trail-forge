@@ -9,6 +9,8 @@ export interface SkyRig {
   panoramaActive(): boolean;
   /** Live sky uniforms (colours, sun direction, panoramas) shared with the water reflection. */
   uniforms: Record<string, THREE.IUniform>;
+  /** where the visible sun (or moon at night) is, 180 m from the camera */
+  celestial: THREE.Vector3;
   update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high', weather?: 'clear' | 'rain' | 'storm' | 'fog'): void;
 }
 
@@ -76,7 +78,7 @@ const pal = (top: number, mid: number, bot: number, sunDisc: number, fog: number
   hemi: new THREE.Color(hemi),
   ground: new THREE.Color(ground),
 });
-const NIGHT = pal(0x0b1224, 0x152038, 0x1a2740, 0xa0b8ff, 0x101826, 0xa8b8e0, 0x405880, 0x6e8a48);
+const NIGHT = pal(0x14224a, 0x23365e, 0x2e4470, 0xdfe8ff, 0x1c2c4c, 0x9db6f4, 0x5a76b8, 0x3a4c68);
 const DAY = pal(0x5aa0e8, 0xa8c8e8, 0xe8f0d8, 0xffe8b0, 0xd2e4c8, 0xfff0c8, 0xb8d8ff, 0x6e8a48);
 const GOLD_EVENING = pal(0x3a6098, 0xe09060, 0xffd0a0, 0xffb070, 0xe8c8a0, 0xffc090, 0xffc090, 0x8a6040);
 const GOLD_MORNING = pal(0x4a78b8, 0xf0b090, 0xffe2b8, 0xffc890, 0xecd2b0, 0xffd2a0, 0xffd2b0, 0x7e7248);
@@ -201,6 +203,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
   group.add(skyMesh);
 
+  const celestial = new THREE.Vector3();
   const sunMesh = new THREE.Mesh(
     new THREE.SphereGeometry(9, 16, 16),
     new THREE.MeshBasicMaterial({ color: 0xffe8a0 }),
@@ -253,6 +256,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     hemi,
     panoramaActive: () => (skyMat.uniforms.panoOn as { value: number }).value > 0.5,
     uniforms: skyMat.uniforms,
+    celestial,
     update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' = 'high', weather = 'clear') {
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;
@@ -261,14 +265,25 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const sz = Math.sin(angle * 0.35) * 40;
       sun.position.set(cameraPos.x + sx, Math.max(8, sy), cameraPos.z + sz);
       sunTarget.position.copy(cameraPos);
-      sunMesh.position.copy(sun.position);
 
       const day = Math.max(0, Math.sin(angle));
+      // Moon: opposite the sun, high enough to cast soft bluish shadows; takes over the key light when the sun is down.
+      const nightK = 1 - smooth(0, 0.1, day);
+      const moonY = Math.max(40, -sy * 0.9 + 30);
+      sun.position.x += (cameraPos.x - sx - sun.position.x) * nightK;
+      sun.position.z += (cameraPos.z - sz - sun.position.z) * nightK;
+      sun.position.y += (moonY - sun.position.y) * nightK;
+      celestial.copy(sun.position);
+      sunMesh.position.copy(sun.position).sub(cameraPos).setLength(180).add(cameraPos);
+      sunMesh.scale.setScalar(1 - 0.35 * nightK);
+      celestial.sub(cameraPos).setLength(180).add(cameraPos);
       const sunset = day > 0.02 && day < 0.35;
       const fancy = quality !== 'low';
       const morning = timeOfDay < 0.5;
       sun.intensity = 0.4 + day * 2.15;
-      hemi.intensity = 0.28 + day * 0.55;
+      hemi.intensity = 0.28 + day * 0.55 + 0.3 * nightK;
+      ambient.intensity = 0.28 + 0.16 * nightK;
+      fill.intensity = 0.32 + 0.14 * nightK;
 
       // Palette weights: smooth night → golden hour → noon when fancy, the old hard switch on Low.
       let dusk: number;
@@ -299,6 +314,8 @@ export function createSky(scene: THREE.Scene): SkyRig {
       if (day <= 0.15 && !fancy) sun.intensity = 0.18;
       else if (day <= 0.03) sun.intensity = 0.18;
       else if (fancy && day < 0.2) sun.intensity = Math.max(0.18, sun.intensity * smooth(0.03, 0.2, day));
+      if (quality !== 'low') sun.intensity = sun.intensity * (1 - nightK) + 0.7 * nightK;
+      (sunMesh.material as THREE.MeshBasicMaterial).color.copy(sunCol);
       skyMesh.position.copy(cameraPos);
 
       const nowMs = performance.now();

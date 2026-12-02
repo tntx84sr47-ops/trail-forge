@@ -1053,6 +1053,14 @@ html, body { height: 100%; position: fixed; inset: 0; }
   will-change: transform, opacity;
 }
 
+#tf-grade { position: absolute; inset: 0; display: none; pointer-events: none; }
+#sun-glow {
+  position: absolute; left: 0; top: 0; display: none; pointer-events: none; border-radius: 50%;
+  mix-blend-mode: screen; will-change: transform, opacity;
+  background: radial-gradient(circle, rgba(255,236,190,.62) 0%, rgba(255,200,120,.26) 22%, rgba(255,170,90,.08) 52%, rgba(255,150,70,0) 100%);
+}
+#sun-glow[data-night="1"] { background: radial-gradient(circle, rgba(215,230,255,.5) 0%, rgba(150,180,255,.18) 26%, rgba(120,150,255,0) 100%); }
+
 /* Painted UI frames (client/public/assets/ui, art AI set 4) */
 .minimap-wrap::after {
   content: ''; position: absolute; inset: -9%; pointer-events: none;

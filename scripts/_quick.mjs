@@ -1,0 +1,14 @@
+import { chromium } from '@playwright/test';
+const spot = process.argv[2] ?? 'lake'; const tod = Number(process.argv[3] ?? 0.38); const weather = process.argv[4] ?? 'clear'; const out = process.argv[5] ?? '/tmp/q.png';
+const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader-webgl','--ignore-gpu-blocklist'] });
+const page = await b.newPage({ viewport: { width: 844, height: 390 } });
+page.on('console', (m) => { if (m.type()==='error'||m.type()==='warning') console.log('CONSOLE', m.type(), m.text().slice(0,1500)); });
+page.on('pageerror', (e) => console.log('PAGEERR', String(e).slice(0,500)));
+await page.goto('http://127.0.0.1:4851/?gpu=1&q=' + (process.env.Q ?? 'medium'));
+await page.waitForFunction(() => window.__tf && window.__tf.sceneInfo, null, { timeout: 60000 });
+await page.waitForTimeout(8000);
+await page.evaluate(([s,t,w]) => { const tf = window.__tf; tf.shotSpot(s); tf.state.timeOfDay = t; tf.state.weather = w; }, [spot, tod, weather]);
+await page.waitForTimeout(Number(process.env.WAIT ?? 6000));
+await page.screenshot({ path: out });
+console.log(JSON.stringify(await page.evaluate(() => window.__tf.sceneInfo())));
+await b.close();

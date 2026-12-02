@@ -144,3 +144,24 @@ describe('G1 stage 3: unified wind', () => {
     expect(windAt(10, 0.3, 'storm').strength).toBeGreaterThan(windAt(10, 0.3, 'clear').strength);
   });
 });
+
+import { timeGrade } from '../client/src/render/atmosphere.ts';
+
+describe('G1 stage 4: time of day grade', () => {
+  it('night is lifted, noon is neutral, golden hour is warm', () => {
+    const night = timeGrade(0.02, 'clear');
+    const noon = timeGrade(0.5, 'clear');
+    const dusk = timeGrade(0.7, 'clear');
+    expect(night.night).toBeGreaterThan(0.95);
+    expect(night.exposure).toBeGreaterThan(1.25);
+    expect(noon.night).toBeLessThan(0.01);
+    expect(noon.exposure).toBeCloseTo(1, 3);
+    expect(dusk.gold).toBeGreaterThan(0.3);
+    expect(timeGrade(0.28, 'clear').dawn).toBeGreaterThan(0);
+    expect(timeGrade(0.7, 'clear').dawn).toBe(0);
+  });
+  it('overcast weather adds gloom', () => {
+    expect(timeGrade(0.5, 'storm').gloom).toBe(1);
+    expect(timeGrade(0.5, 'rain').gloom).toBeGreaterThan(timeGrade(0.5, 'fog').gloom);
+  });
+});

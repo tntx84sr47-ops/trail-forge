@@ -44,7 +44,7 @@ import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
-import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible } from './render/atmosphere';
+import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
 import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
@@ -226,6 +226,9 @@ function atmosphereOn(): boolean {
   return gfx.p.atmosphere;
 }
 
+let baseExposure = 1.16;
+let composerActive = false;
+const sunScreen = new THREE.Vector3();
 function applyQuality() {
   const q = game.state.quality;
   if (q !== lastGovQuality) {
@@ -245,7 +248,7 @@ function applyQuality() {
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
   sky.sun.shadow.radius = p.atmosphere ? 4.5 : 2.5;
   sky.sun.shadow.blurSamples = p.atmosphere ? 16 : 8;
-  renderer.toneMappingExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
+  baseExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
   renderer.setPixelRatio(p.pixelRatio);
   if (ssaoPass) ssaoPass.enabled = p.bloom && !!composer && !!bloomPass;
   if (bloomPass) bloomPass.enabled = p.bloom && !!composer && !!ssaoPass;
@@ -397,6 +400,8 @@ function refreshTfApi() {
       return {
         shadows: renderer.shadowMap.enabled,
         heightFog: atmosphere.heightFog.value,
+        ...gradeState(),
+        exposure: renderer.toneMappingExposure,
         skyPanorama: sky.panoramaActive(),
         shadowRadius: sky.sun.shadow.radius,
         fireGlow: fireGlowVisible(),
@@ -1159,12 +1164,29 @@ function frame(now: number) {
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT);
   fx.time.value = now / 1000;
+  {
+    const g = timeGrade(game.state.timeOfDay, game.state.weather);
+    renderer.toneMappingExposure = baseExposure * (atmosphereOn() ? g.exposure : 1);
+    updateGrade(renderer.domElement, atmosphereOn(), g);
+    let glow: { x: number; y: number } | null = null;
+    let glowK = 0;
+    if (gfx.p.bloom && game.state.weather !== 'storm') {
+      sunScreen.copy(sky.celestial).project(camRig.camera);
+      if (sunScreen.z < 1 && Math.abs(sunScreen.x) < 1.6 && Math.abs(sunScreen.y) < 1.6) {
+        glow = { x: (sunScreen.x * 0.5 + 0.5) * window.innerWidth, y: (-sunScreen.y * 0.5 + 0.5) * window.innerHeight };
+        const day = Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2));
+        glowK = (g.night > 0.5 ? 0.45 * g.night : Math.min(1, 0.25 + day * 0.9)) * (1 - 0.8 * g.gloom);
+      }
+    }
+    updateSunGlow(renderer.domElement, gfx.p.bloom && !composerActive, glow, glowK, g.night);
+  }
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   // Fog density by weather
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
     const f = scene.fog as THREE.FogExp2;
     // Lighter fog so mid/far forest isn't clipped to black mush on phone
     f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0016 : 0.00085;
+    if (atmosphereOn()) f.density *= 1 + 0.9 * timeGrade(game.state.timeOfDay, game.state.weather).dawn;
   }
   updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
   {
@@ -1236,6 +1258,7 @@ function frame(now: number) {
     ssaoPass?.enabled &&
     !/mobile|android|iphone|ipad/i.test(navigator.userAgent)
   );
+  composerActive = useComposer;
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
   bench?.sample(now, renderer.info);
