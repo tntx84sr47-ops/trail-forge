@@ -1,4 +1,4 @@
-import { t, getLocale, setLocale, type Locale } from '../i18n';
+import { t, has, getLocale, setLocale, type Locale } from '../i18n';
 import { ITEMS } from '../data/items';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
@@ -3328,9 +3328,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     setScore(n) {
       scoreEl.textContent = String(n);
     },
-    toast(key, args) {
+    toast(rawKey, args) {
+      const kidKey = `${rawKey}.kid`;
+      const key = game.state.childMode && has(kidKey) ? kidKey : rawKey;
       toastEl.hidden = true;
-      if (key === 'toast.level_up') {
+      if (rawKey === 'toast.level_up') {
         const a = (args ?? {}) as Record<string, number>;
         levelBanner.textContent = fmt(key, args) + (a.slots ? ` ${t('toast.level_slot')}` : '') + ` ${t('toast.skill_point')}`;
         levelBanner.hidden = false;

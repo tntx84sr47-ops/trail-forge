@@ -87,3 +87,30 @@ test('R3.4: no window overlaps the hotbar in landscape', async () => {
   expect(await hotbarShown()).toBe(true);
   await browser.close();
 });
+
+test('R3.5: child mode shows the simplified toast text (EN and RU)', async () => {
+  test.setTimeout(120_000);
+  const { page, browser } = await launch();
+  await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
+  const toastText = async () => {
+    await page.evaluate(() => (window as any).__tf.command({ type: 'exportSave' }));
+    await page.waitForSelector('.toast-item', { timeout: 15_000 });
+    const text = await page.locator('.toast-item').last().innerText();
+    await page.evaluate(() => document.querySelectorAll('.toast-item').forEach((e) => e.remove()));
+    return text;
+  };
+  for (const [loc, plain, kid] of [
+    ['en', 'Save code ready', 'Saved!'],
+    ['ru', 'Код сохранения готов', 'Сохранено!'],
+  ] as const) {
+    await page.evaluate((l) => localStorage.setItem('tf.locale', l), loc);
+    await page.reload();
+    await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
+    await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
+    await page.evaluate(() => (window as any).__tf.command({ type: 'setChildMode', on: false }));
+    expect(await toastText()).toBe(plain);
+    await page.evaluate(() => (window as any).__tf.command({ type: 'setChildMode', on: true }));
+    expect(await toastText()).toBe(kid);
+  }
+  await browser.close();
+});

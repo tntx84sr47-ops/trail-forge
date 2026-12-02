@@ -27,3 +27,7 @@ export function setLocale(next: Locale): void {
 export function t(key: string): string {
   return tables[locale][key] ?? tables.en[key] ?? key;
 }
+
+export function has(key: string): boolean {
+  return key in tables[locale] || key in tables.en;
+}
