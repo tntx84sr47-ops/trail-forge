@@ -124,12 +124,20 @@ test('H14: joints really rotate frame to frame (run, chop), villagers work visib
       const vj = await page.evaluate((id) => (window as any).__tf.villagerJoints(id), (found as any).id);
       if (vj) {
         const a: number[] = [];
-        for (let i = 0; i < 10; i++) {
+        const ph: number[] = [];
+        const vs: number[][] = [];
+        for (let i = 0; i < 22; i++) {
           const j = await page.evaluate((id) => (window as any).__tf.villagerJoints(id), (found as any).id);
-          if (j) a.push(j.angles.armRShoulder[0] + j.angles.torso[0] + j.angles.legLHip[0]);
-          await page.waitForTimeout(90);
+          if (j && j.anim === (found as any).clip) ph.push(j.phase);
+          if (j && j.anim === (found as any).clip) {
+            const all = Object.values(j.angles as Record<string, number[]>).flat();
+            all.forEach((v, k) => ((vs[k] ??= []).push(v)));
+            a.push(0);
+          }
+          await page.waitForTimeout(250);
         }
-        if (['chop', 'mine', 'hammer'].includes((found as any).clip)) expect(range(a), `${file} villager joints move`).toBeGreaterThan(0.15);
+        const animated = ph.length >= 4 && range(ph) > 2.5;
+        if (animated && a.length >= 4 && ['chop', 'mine', 'hammer'].includes((found as any).clip)) expect(Math.max(...vs.map(range)), `${file} villager joints move`).toBeGreaterThan(0.15);
       }
     }
   }

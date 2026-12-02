@@ -67,6 +67,30 @@ Screenshots are 844×390 landscape; H9–H11 on the GPU path (`?gpu=1`, stylized
 | **B1** | Stamina costs −30%: sprint 18→12.6/s, swim 4→2.8, hunger 2→1.4, thirst 3→2.1, one-offs 5→3.5 / 4→2.8 / 8→5.6; regen unchanged; all numbers in `data/balance.json` | `tests/b1-b2-balance.test.ts` (B1) | — |
 | **B2** | Per level (cap 30): +10 max HP / stamina / LP, +3% regen, −2% hunger/thirst decay, +1 bag slot every 2 levels (soft cap on new item types), +2% gather yield; full refill; 3 s «Level N: +10 ❤️ +10 ⚡ +10 LP +1 🎒» window clear of buttons; bars show current/max (LP too); maxima re-derived from level on load | `tests/b1-b2-balance.test.ts` (L5 = 140/140/140, save→load) + `tests/e2e/b2-levelup.spec.ts` (real Action tap, no overlap) | `docs/shots/B2-levelup-land.png` |
 
+| **H12** | Every window: ✕ pinned top-right, action buttons in a pinned footer, only the middle scrolls (generic frame for all panels + menu) | `tests/e2e/h12-windows.spec.ts` (every window: ✕ and bottom buttons inside 844×390 and tapped by real touches, twice within 150 ms) | `docs/shots/H12-inventory-land.png`, `H12-craft-land.png`, `H12-build-land.png`, `H12-journal-land.png` |
+| **H13** | Audited: no one-button irreversible Jacqueline claim in the HUD (Claude's fix confirmed, nothing to change) | `tests/jac-repair.test.ts` | — |
+| **H14** | Joint-hierarchy rigs (hip→knee→foot, shoulder→elbow) with one shared `Poser` for hero, Jacqueline, Adam and villagers; villagers work 4–8 s per cycle with tool, carried log/stone/sack and chips; resource ≤25 m, trips ≤45 m | `tests/h14-villager-work.test.ts` + `tests/e2e/h14-animation.spec.ts` (joint angles change frame to frame while running and chopping; villager clip distribution; GPU path) | `docs/shots/H14-run-land.png`, `H14-chop-land.png`, `H14-villager-chop-land.png`, `H14-villager-carry-land.png`, `H14-build-land.png` |
+
+## ART-TARGET (Rust + ArcheAge) — 6 shots on the GPU path (`?gpu=1`, 844×390, HUD hidden)
+
+Test: `tests/e2e/art-target.spec.ts`. Shots: `docs/shots/ART-{camp,forest,lake,village,sunset,night}-land.png`.
+Draw calls on the GPU path (measured with a fresh render, shadow pass included): camp 132, forest 122, lake 98, village 126, sunset 104, night 97 (≤150; if a scene goes over, the governor first drops the shadow pass, then thins NPCs/animals).
+
+| # | Criterion | Yes/No | Where in the shots |
+|---|---|---|---|
+| 1 | Warm painterly light, long shadows, cloudy sky, haze | partly | warm sun + exp-fog haze + cloud billboards in camp/village/sunset; shadows are switched off by the draw-call governor on busy scenes, so no long shadows there |
+| 2 | Rich but not acid palette | yes | camp, forest, village (olive/teal greens, warm earth) |
+| 3 | Stylised-realistic adults, layered clothes, volumetric hair | partly | adult proportions (hero, Jacqueline, Adam) in every shot; layered clothes / folds: no |
+| 4 | Dense vegetation of several kinds | yes | forest, camp (grass, bushes, flowers, ferns, 3 tree species) |
+| 5 | Villages: wooden houses, fences, gardens, carts, lanterns, chimney smoke | partly | village shot: GLB houses with plank/tile roofs; fences, carts, lanterns, smoke: no |
+| 6 | Material texture (wood grain, cracked stone, rust), material tiers | no | flat-shaded materials; tiers exist in the build data only |
+| 7 | Buildings made of modules (foundation, walls, doors, roofs) | no | not visible in these shots (tent only); module building arrives with Q2 |
+| 8 | "Working" nature: ore boulders, fallen logs, stumps, fibre bushes | partly | logs, rocks and fibre bushes in forest/camp; ore veins and stumps: no |
+| 9 | Time of day: truly dark night with fire, dawn/dusk colour | yes | sunset (warm fog + sun), night (dark, fire glow, fireflies, moon) |
+| 10 | Phone readability: silhouettes separate from background | yes | all shots: characters read against grass/sand/water |
+
+Result: 5 yes, 4 partly, 1 no → the ≥8/10 bar is **not** reached (honest). "Never" list: no box characters, no cone tents (A-frame tent with striped canvas), no flat crown "ceilings", ground is grass with a sand beach band at the lake, no grey or blown-out frame. Next art steps: wood/stone textures, fences/carts/lanterns in villages, stumps and ore veins, folds on clothing.
+
 **Green deploy for H1–H11 (B1–B2: see the latest deploy below):** GitHub Actions «Deploy game to GitHub Pages» run #44 — success, code commit `82f7fd3` (incl. B1–B2) (pause menu of /game/ shows this SHA; later docs-only commits only move the SHA forward). Screenshots 844×390 on the GPU path (`?gpu=1`) in `docs/shots/H9-*`, `H10-*`, `H11-*`. Link: https://tntx84sr47-ops.github.io/trail-forge/game/
 
 Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** closed.

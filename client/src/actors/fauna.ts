@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Poser } from './pose';
-import { joint, into } from './character';
+import { joint, into, mergeStatic } from './character';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX } from '../world/lod.ts';
 
@@ -16,7 +17,48 @@ function addShadow(m: THREE.Mesh) {
 }
 
 /** Distinct low-poly animals so the field never feels empty. */
+function bakeAnimal(g: THREE.Group): THREE.Group {
+  g.updateMatrixWorld(true);
+  const keep = new Set<THREE.Object3D>([g.userData.wingL, g.userData.wingR].filter(Boolean));
+  const list: THREE.Mesh[] = [];
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh && !keep.has(m) && !Array.isArray(m.material) && !m.material.transparent) list.push(m);
+  });
+  if (list.length < 3) return g;
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+  const geos = list.map((m) => {
+    const geo = m.geometry.clone();
+    geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+    const flat = geo.index ? geo.toNonIndexed() : geo;
+    for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal') flat.deleteAttribute(k);
+    const col = (m.material as THREE.MeshStandardMaterial).color;
+    const n = flat.attributes.position.count;
+    const arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      arr[i * 3] = col.r;
+      arr[i * 3 + 1] = col.g;
+      arr[i * 3 + 2] = col.b;
+    }
+    flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    return flat;
+  });
+  const merged = mergeGeometries(geos, false);
+  if (!merged) return g;
+  for (const m of list) {
+    m.parent?.remove(m);
+    m.geometry.dispose();
+  }
+  const body = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.04 }));
+  g.add(body);
+  return g;
+}
+
 export function createAnimalMesh(kind: string): THREE.Group {
+  return bakeAnimal(buildAnimalMesh(kind));
+}
+
+function buildAnimalMesh(kind: string): THREE.Group {
   const g = new THREE.Group();
   g.userData.kind = kind;
   // Slightly oversized so herds read from third-person distance
@@ -212,8 +254,6 @@ export function createNpcMesh(n: NpcState): THREE.Group {
   const headP = joint(torsoP, [0, 1.5, 0], HIP);
   const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 6, 10), cloth));
   torso.position.y = 1.15;
-  g.userData.torsoMat = cloth;
-  g.userData.baseCloth = pal.cloth;
   const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), skin));
   head.position.y = 1.58;
   const hair = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), hairMat));
@@ -312,6 +352,10 @@ export function createNpcMesh(n: NpcState): THREE.Group {
   body.add(pelvis);
   hips.add(body);
   g.add(hips);
+  const tint = mergeStatic(g, body, [tool, log, rock, sack]);
+  tint.color.set('#ffffff');
+  g.userData.torsoMat = tint;
+  g.userData.baseCloth = '#ffffff';
   g.userData.role = n.role;
   g.userData.mood = n.mood;
   g.userData.hips = hips;
@@ -353,6 +397,8 @@ export class FaunaView {
   private horses = new Map<string, THREE.Group>();
   private npcs = new Map<string, THREE.Group>();
   private t = 0;
+  /** 0..3: raised by the draw-call governor to thin out NPCs/animals when the frame is over budget */
+  pressure = 0;
 
   eachBody(cb: (g: THREE.Group, x: number, y: number, z: number, h: number) => void): void {
     for (const m of this.npcs.values()) cb(m, m.position.x, m.position.y, m.position.z, 1.85);
@@ -376,7 +422,7 @@ export class FaunaView {
       .filter((x) => x.d < (x.fly ? FAUNA_DRAW_DIST_FLY : FAUNA_DRAW_DIST_GROUND))
       .sort((a, b) => a.d - b.d)
       // Draw-call budget: few nearby animals; keep procedural (GLB multiplies submeshes)
-      .slice(0, FAUNA_DRAW_MAX);
+      .slice(0, Math.max(1, FAUNA_DRAW_MAX - this.pressure));
     for (const { a } of rankedAnimals) {
       animalKeep.add(a.id);
       let m = this.animals.get(a.id);
@@ -439,7 +485,7 @@ export class FaunaView {
       .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
       .filter((x) => x.d < 80)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 3)
+      .slice(0, Math.max(1, 3 - Math.min(2, this.pressure)))
       .map((x) => x.n);
     const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {
@@ -467,8 +513,8 @@ export class FaunaView {
       // Hostile / hired read on cloth color
       if (m.userData.torsoMat) {
         const mat = m.userData.torsoMat as THREE.MeshStandardMaterial;
-        if (n.hostile) mat.color.set('#8a2a1a');
-        else if (n.hiredT > 0) mat.color.set('#4a7a3a');
+        if (n.hostile) mat.color.set('#d06050');
+        else if (n.hiredT > 0) mat.color.set('#8fcf80');
         else mat.color.set(m.userData.baseCloth ?? '#6a3a1a');
       }
 

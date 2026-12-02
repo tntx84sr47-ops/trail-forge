@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Poser } from './pose';
 
 export type HeroId = 'hero' | 'jacqueline';
@@ -59,6 +60,74 @@ function prep(tex: THREE.Texture) {
   tex.anisotropy = 8;
   tex.needsUpdate = true;
   return tex;
+}
+
+
+/**
+ * Merge static rest-pose meshes sharing one material under each joint (and the hips) into one mesh,
+ * so a textured rig costs a handful of draw calls instead of 30-50. Skips tools, translucent
+ * and named parts (cast, ponytail) that other code looks up.
+ */
+export function mergeStatic(root: THREE.Object3D, hips: THREE.Object3D, skip: THREE.Object3D[] = []) {
+  root.updateMatrixWorld(true);
+  const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.03 });
+  const containers: THREE.Object3D[] = [hips];
+  hips.traverse((o) => {
+    if (o !== hips && o.userData.abs) containers.push(o);
+  });
+  const skipSet = new Set(skip);
+  for (const c of containers) {
+    const buckets = new Map<THREE.Material, THREE.Mesh[]>();
+    const walk = (o: THREE.Object3D) => {
+      for (const ch of o.children) {
+        if (skipSet.has(ch) || ch.userData.abs || ch.name) continue;
+        const m = ch as THREE.Mesh;
+        if (m.isMesh) {
+          const mat = m.material;
+          if (Array.isArray(mat) || mat.transparent || !m.visible) continue;
+          const plain = !(mat as THREE.MeshStandardMaterial).map;
+          const key = plain ? vertexMat : mat;
+          const list = buckets.get(key) ?? [];
+          list.push(m);
+          buckets.set(key, list);
+        } else walk(ch);
+      }
+    };
+    walk(c);
+    const inv = new THREE.Matrix4().copy(c.matrixWorld).invert();
+    for (const [material, list] of buckets) {
+      if (list.length < 2) continue;
+      const geos = list.map((m) => {
+        const g = m.geometry.clone();
+        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+        const flat = g.index ? g.toNonIndexed() : g;
+        for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') flat.deleteAttribute(k);
+        const n = flat.attributes.position.count;
+        if (!flat.attributes.uv) flat.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+        if (material === vertexMat) {
+          const col = (m.material as THREE.MeshStandardMaterial).color;
+          const arr = new Float32Array(n * 3);
+          for (let i = 0; i < n; i++) {
+            arr[i * 3] = col.r;
+            arr[i * 3 + 1] = col.g;
+            arr[i * 3 + 2] = col.b;
+          }
+          flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+        }
+        return flat;
+      });
+      const merged = mergeGeometries(geos, false);
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, material);
+      mesh.castShadow = list.some((m) => m.castShadow);
+      for (const m of list) {
+        m.parent?.remove(m);
+        m.geometry.dispose();
+      }
+      c.add(mesh);
+    }
+  }
+  return vertexMat;
 }
 
 /** Soft-GL / budget path: ~10 meshes, still a readable silhouette (no boxes). */
@@ -448,6 +517,8 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   into(torsoP, torso, chest, neck);
   hips.add(pelvis, belt, buckle);
   root.add(hips);
+  ponytail.name = 'ponytail';
+  mergeStatic(root, hips, [tool]);
 
   const poser = new Poser(
     { body: hips, torso: torsoP, torsoY: 0.92, head: headP, armL: armLJ, armR: armRJ, legL: legLJ, legR: legRJ },
@@ -659,6 +730,7 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   const legRJ = mkLeg(0.1, thighR, legR, sockR, shoeR);
   hips.add(pelvis);
   root.add(hips);
+  mergeStatic(root, hips, [tool]);
 
   const poser = new Poser(
     { body: hips, torso: torsoP, torsoY: 0.8, head: headP, armL: armLJ, armR: armRJ, legL: legLJ, legR: legRJ },

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { attachGlbRocks } from './rocks.ts';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const SIZE = 1600;
 const texLoader = new THREE.TextureLoader();
@@ -47,9 +48,9 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     let dirt = y >= 12 && y < 18 ? 0.26 : 0.07;
     let rock = slope > 0.4 || y > 17 ? 0.72 : 0.03;
     let sand = 0.02;
-    if (lakeD < 108 && y < 7.4) {
+    if (lakeD < 108 && y < 5.9) {
       const shore = Math.exp(-Math.max(0, lakeD - 86) * 0.14);
-      sand = Math.max(sand, 0.92 * shore);
+      sand = Math.max(sand, 0.85 * shore);
     }
     if (y < 5.05) sand = Math.max(sand, 0.55);
     if (florida && lakeD > 120 && y < 6.5) sand = Math.max(sand, 0.22);
@@ -583,12 +584,41 @@ export function createCampProps(game: Game): THREE.Group {
   const y = game.heightAt(game.state.camp.x, game.state.camp.z);
   const cx = game.state.camp.x;
   const cz = game.state.camp.z;
+  const tex = (() => {
+    const cv = document.createElement('canvas');
+    cv.width = 128;
+    cv.height = 128;
+    const c2 = cv.getContext('2d')!;
+    for (let i = 0; i < 8; i++) {
+      c2.fillStyle = i % 2 ? '#e6d3a6' : '#c9a468';
+      c2.fillRect(i * 16, 0, 16, 128);
+    }
+    c2.strokeStyle = 'rgba(70,45,20,0.45)';
+    c2.lineWidth = 2;
+    for (let i = 0; i <= 8; i++) {
+      c2.beginPath();
+      c2.moveTo(i * 16, 0);
+      c2.lineTo(i * 16, 128);
+      c2.stroke();
+    }
+    for (let y = 0; y < 128; y += 3) {
+      c2.fillStyle = `rgba(60,40,20,${0.03 + (y % 6) * 0.01})`;
+      c2.fillRect(0, y, 128, 1);
+    }
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    return t;
+  })();
   const canvas = new THREE.MeshStandardMaterial({
-    color: 0xb88955,
+    map: tex,
+    color: 0xffffff,
     roughness: 0.88,
     metalness: 0.02,
     side: THREE.DoubleSide,
   });
+  const endCloth = new THREE.MeshStandardMaterial({ color: 0xd9bf8a, roughness: 0.88, side: THREE.DoubleSide });
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x4a3428, roughness: 0.9 });
 
   // A-frame tent with floor + slightly thicker walls (not a flat brown cone)
@@ -632,7 +662,21 @@ export function createCampProps(game: Game): THREE.Group {
   const poleR = poleL.clone();
   poleL.position.set(-1.05, 1.0, 1.5);
   poleR.position.set(1.05, 1.0, 1.5);
-  tent.add(makeWall(-1), makeWall(1), front, back, ridge, poleL, poleR, floor);
+  const bakeParts = (parts: THREE.Mesh[], material: THREE.Material) => {
+    const geos = parts.map((m) => {
+      m.updateMatrix();
+      const gg = m.geometry.clone();
+      gg.applyMatrix4(m.matrix);
+      const flat = gg.index ? gg.toNonIndexed() : gg;
+      for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal') flat.deleteAttribute(k);
+      return flat;
+    });
+    const merged = mergeGeometries(geos, false)!;
+    const mesh = new THREE.Mesh(merged, material);
+    mesh.castShadow = true;
+    return mesh;
+  };
+  tent.add(makeWall(-1), makeWall(1), bakeParts([front, back], endCloth), bakeParts([ridge, poleL, poleR], poleMat), floor);
   tent.position.set(cx, y, cz);
   tent.rotation.y = 0.35;
 
@@ -654,13 +698,15 @@ export function createCampProps(game: Game): THREE.Group {
   fire.position.set(cx + 2.6, y, cz - 1.4);
   const stoneGeo = new THREE.DodecahedronGeometry(0.22, 0);
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6a6860, roughness: 0.95 });
+  const stoneParts: THREE.Mesh[] = [];
   for (let i = 0; i < 5; i++) {
     const s = new THREE.Mesh(stoneGeo, stoneMat);
     const a = (i / 5) * Math.PI * 2;
     s.position.set(Math.cos(a) * 0.55, 0.08, Math.sin(a) * 0.55);
     s.scale.setScalar(0.7 + (i % 3) * 0.15);
-    fire.add(s);
+    stoneParts.push(s);
   }
+  fire.add(bakeParts(stoneParts, stoneMat));
   const flame = new THREE.Mesh(
     new THREE.ConeGeometry(0.28, 0.7, 6),
     new THREE.MeshBasicMaterial({ color: 0xffa028, transparent: true, opacity: 0.85 }),

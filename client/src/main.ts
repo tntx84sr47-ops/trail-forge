@@ -126,10 +126,18 @@ let composer: EffectComposer | null = null;
 let ssaoPass: SSAOPass | null = null;
 let bloomPass: UnrealBloomPass | null = null;
 
+let overSince = 0;
+let hardSince = 0;
+let softSince = 0;
+let shadowGoverned = false;
+let lastGovQuality = '';
+
 function applyQuality() {
   const q = game.state.quality;
   const soft = isSoftware || q === 'low' || game.state.batterySaver;
-  renderer.shadowMap.enabled = !soft && (q === 'high' || q === 'medium');
+  if (q !== lastGovQuality) shadowGoverned = false;
+  lastGovQuality = q;
+  renderer.shadowMap.enabled = !soft && !shadowGoverned && (q === 'high' || q === 'medium');
   // Three r16x+: PCFSoftShadowMap removed — PCFShadowMap is the soft-filtered path
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMappingExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
@@ -244,11 +252,15 @@ function refreshTfApi() {
     },
     villagerJoints(id: string) {
       const p = fauna.poserOf(id);
-      return p ? { anim: p.anim, speed: p.speed, angles: p.jointAngles() } : null;
+      return p ? { anim: p.anim, speed: p.speed, phase: p.phase, angles: p.jointAngles() } : null;
     },
     sceneInfo() {
       const info = renderer.info;
+      info.reset();
+      renderer.render(scene, camRig.camera);
       return {
+        shadows: renderer.shadowMap.enabled,
+        pressure: fauna.pressure,
         drawCalls: info.render.calls,
         triangles: info.render.triangles,
         geometries: info.memory.geometries,
@@ -909,6 +921,37 @@ function frame(now: number) {
   );
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
+  // Draw-call governor: the shadow pass re-draws every caster, so over budget → shadows off (blob shadows remain)
+  if (renderer.shadowMap.enabled && !useComposer && renderer.info.render.calls > 146) {
+    if (!overSince) overSince = now;
+    if (now - overSince > 600) {
+      renderer.shadowMap.enabled = false;
+      shadowGoverned = true;
+      scene.traverse((o) => {
+        const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        for (const mm of Array.isArray(mat) ? mat : mat ? [mat] : []) mm.needsUpdate = true;
+      });
+    }
+  } else overSince = 0;
+  if (!useComposer) {
+    const calls = renderer.info.render.calls;
+    if (calls > 150 && !renderer.shadowMap.enabled) {
+      if (!hardSince) hardSince = now;
+      if (now - hardSince > 800 && fauna.pressure < 3) {
+        fauna.pressure++;
+        hardSince = now;
+      }
+    } else {
+      hardSince = 0;
+      if (calls < 125 && fauna.pressure > 0) {
+        if (!softSince) softSince = now;
+        if (now - softSince > 6000) {
+          fauna.pressure--;
+          softSince = now;
+        }
+      } else softSince = 0;
+    }
+  }
   void ambience.sync(game.state.weather, game.state.timeOfDay);
   hud.render(game);
 
