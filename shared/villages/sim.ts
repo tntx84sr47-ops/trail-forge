@@ -1115,15 +1115,16 @@ function syncNativeBuilds(state: GameState) {
   state.builds = [...keepPlayer, ...native];
 }
 
-export function marketQuote(v: VillageState, key: StockKey): number {
+export function marketQuote(v: VillageState, key: StockKey, priceBonus = 0): number {
   if (key === 'coins') return 1;
-  return priceFor(v.stock, key as 'wood' | 'stone' | 'fiber' | 'food' | 'hide' | 'tools' | 'goods');
+  const base = priceFor(v.stock, key as 'wood' | 'stone' | 'fiber' | 'food' | 'hide' | 'tools' | 'goods');
+  return priceBonus ? Math.max(1, Math.round(base * (1 - priceBonus))) : base;
 }
 
-export function deliverToProject(v: VillageState, delivered: Partial<VillageStock>): boolean {
+export function deliverToProject(v: VillageState, delivered: Partial<VillageStock>, mul = 1): boolean {
   if (!v.project) return false;
   for (const k of STOCK_KEYS) {
-    const n = delivered[k] ?? 0;
+    const n = Math.round((delivered[k] ?? 0) * mul);
     if (n <= 0) continue;
     v.project.delivered[k] = (v.project.delivered[k] ?? 0) + n;
   }
@@ -1138,11 +1139,12 @@ export function playerTrade(
   playerCoins: { coins: number },
   playerInvAdd: (key: StockKey, n: number) => void,
   playerInvTake: (key: StockKey, n: number) => boolean,
+  priceBonus = 0,
 ): boolean {
   if (key === 'coins' || amount <= 0) return false;
   const unit = priceFor(v.stock, key as 'wood');
   if (side === 'buy') {
-    const cost = unit * amount;
+    const cost = Math.max(1, Math.round(unit * (1 - priceBonus) * amount));
     if (playerCoins.coins < cost || v.stock[key] < amount) return false;
     playerCoins.coins -= cost;
     v.stock[key] -= amount;
@@ -1152,7 +1154,7 @@ export function playerTrade(
     return true;
   }
   if (!playerInvTake(key, amount)) return false;
-  const gain = Math.round(unit * amount * 1.15);
+  const gain = Math.round(unit * amount * (1.15 + priceBonus));
   addStock(v, key, amount);
   v.stock.coins = Math.max(0, v.stock.coins - gain);
   playerCoins.coins += gain;

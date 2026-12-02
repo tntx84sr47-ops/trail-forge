@@ -1,4 +1,5 @@
 import type { GameState, SaveBlob } from './types.ts';
+import { sanitizeSkills } from './skills.ts';
 import { sanitizeHeroLook } from './hero-look.ts';
 import { levelStats } from './balance.ts';
 
@@ -68,6 +69,7 @@ export function serializeState(state: GameState): string {
       selectedVillageId: state.selectedVillageId,
       discovered: state.discovered,
       childMode: state.childMode,
+      skills: state.skills,
       horses: state.horses,
       familyMode: state.familyMode,
       companion: state.companion,
@@ -180,6 +182,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (typeof partial.coins === 'number') state.coins = partial.coins;
   if (partial.selectedVillageId !== undefined) state.selectedVillageId = partial.selectedVillageId;
   if (typeof partial.childMode === 'boolean') state.childMode = partial.childMode;
+  if (partial.skills) state.skills = sanitizeSkills(partial.skills);
   if (partial.discovered) state.discovered = [...new Set(['camp', ...partial.discovered])];
   if (partial.horses) {
     for (const h of partial.horses) {

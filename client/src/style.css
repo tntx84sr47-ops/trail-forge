@@ -798,3 +798,19 @@ button.squish { scale: .9; }
 .away-row b { font-size: calc(17px * var(--text-scale)); font-weight: 700; }
 .away-cap { opacity: .7; font-size: calc(13px * var(--text-scale)); }
 .away-ok { min-height: 52px; font-size: calc(20px * var(--text-scale)); font-weight: 800; }
+
+.skill-points { font-size: calc(18px * var(--text-scale)); font-weight: 800; margin: 4px 0 8px; color: var(--accent); }
+.skill-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .skill-list { grid-template-columns: 1fr; } }
+.skill-card { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); }
+.skill-ico { font-size: 34px; }
+.skill-txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.skill-txt b { font-size: calc(18px * var(--text-scale)); }
+.skill-txt small { font-size: calc(13px * var(--text-scale)); opacity: .85; line-height: 1.25; }
+.skill-pips { display: flex; gap: 5px; }
+.skill-pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+.skill-pips i.on { background: var(--accent); }
+.skill-plus { min-width: 56px; min-height: 56px; font-size: 26px; font-weight: 900; border-radius: 14px; }
+.skill-plus:disabled { opacity: .35; }
+.skill-family { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.3); display: flex; flex-direction: column; gap: 4px; font-size: calc(14px * var(--text-scale)); }
+.skill-reset { min-height: 44px; }

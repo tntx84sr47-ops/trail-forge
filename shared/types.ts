@@ -30,6 +30,8 @@ export type GameCommand =
   | { type: 'openPanel'; panel: PanelId | null }
   | { type: 'travel'; to: string }
   | { type: 'setChildMode'; on: boolean }
+  | { type: 'spendSkill'; branch: 'builder' | 'tracker' | 'trader' | 'farmer' }
+  | { type: 'resetSkills' }
   | { type: 'walkTo'; x: number; z: number }
   | { type: 'callHorse' }
   | { type: 'setQuality'; q: Quality }
@@ -118,6 +120,7 @@ export type PanelId =
   | 'craftmap'
   | 'travel'
   | 'away'
+  | 'skills'
   | 'hero'
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
@@ -337,6 +340,8 @@ export interface GameState {
   discovered: string[];
   /** K5: child profile — bigger buttons, minimal HUD, auto-run, tap-to-walk, simpler texts. */
   childMode: boolean;
+  /** K7: skill ranks per family member. */
+  skills: Record<string, import('./skills.ts').SkillRanks>;
   /** K6: summary of the catch-up simulation after a long absence (not saved). */
   away: import('./away.ts').AwayReport | null;
   walkTarget: { x: number; z: number; t: number } | null;

@@ -24,6 +24,7 @@ import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
+import { skillEffects, defaultSkills, skillPointsFree, ranksOf, SKILL_BRANCHES, SKILL_MAX_RANK } from './skills.ts';
 import { AWAY_CAP_SEC, AWAY_MIN_SEC, sumVillageStock } from './away.ts';
 import {
   seedVillages,
@@ -452,6 +453,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     selectedVillageId: null,
     discovered: ['camp'],
     childMode: false,
+    skills: defaultSkills(),
     away: null,
     walkTarget: null,
     simTime: 0,
@@ -782,7 +784,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             );
             if (ready) {
               ready.ready = false;
-              ready.growT = FARM_CFG.growSeconds;
+              ready.growT = FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut);
               addItem(state.inventory, FARM_CFG.yieldItem as ItemId, FARM_CFG.yieldQty);
               gainXp(6);
               pending.push({ type: 'toast', key: 'toast.farm_harvest', args: { qty: FARM_CFG.yieldQty } });
@@ -828,13 +830,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             const drop = DROP_FOR[best.kind];
             if (
               !state.inventory.some((r) => r.id === drop.id) &&
-              state.inventory.length >= levelStats(state.vitals.level).bagSlots
+              state.inventory.length >= levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots
             ) {
               pending.push({ type: 'toast', key: 'toast.bag_full' });
               break;
             }
             best.hp -= 1;
-            state.vitals.gatherAcc = (state.vitals.gatherAcc ?? 0) + levelStats(state.vitals.level).gatherBonus;
+            state.vitals.gatherAcc = (state.vitals.gatherAcc ?? 0) + levelStats(state.vitals.level).gatherBonus + skillEffects(state).gather;
             const speedExtra = Math.floor(state.vitals.gatherAcc);
             state.vitals.gatherAcc -= speedExtra;
             const qty = drop.base + helpBonus + speedExtra;
@@ -1120,7 +1122,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                 id: `f${state.farms.length}`,
                 x: fx,
                 z: fz,
-                growT: FARM_CFG.growSeconds,
+                growT: FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut),
                 ready: false,
               });
               pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
@@ -1221,6 +1223,23 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           state.panel = null;
           pending.push({ type: 'toast', key: 'toast.travel_arrived' }, { type: 'sound', name: 'travel' });
+          break;
+        }
+        case 'spendSkill': {
+          const me = state.player.id;
+          if (!(me in state.skills)) break;
+          const r = ranksOf(state, me);
+          if (!SKILL_BRANCHES.includes(cmd.branch) || r[cmd.branch] >= SKILL_MAX_RANK || skillPointsFree(state, me) < 1) {
+            pending.push({ type: 'toast', key: 'toast.skill_no' });
+            break;
+          }
+          r[cmd.branch] += 1;
+          pending.push({ type: 'toast', key: 'toast.skill_up' });
+          break;
+        }
+        case 'resetSkills': {
+          const me = state.player.id;
+          if (me in state.skills) state.skills[me] = { builder: 0, tracker: 0, trader: 0, farmer: 0 };
           break;
         }
         case 'setChildMode':
@@ -1429,7 +1448,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           state.labor.points -= 5;
-          state.farms.push({ id: `f${state.farms.length}`, x: fx, z: fz, growT: FARM_CFG.growSeconds, ready: false });
+          state.farms.push({ id: `f${state.farms.length}`, x: fx, z: fz, growT: FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut), ready: false });
           pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
           break;
         }
@@ -1467,7 +1486,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           takeItem(state.inventory, 'trade_pack', 1);
-          const value = state.tradePack?.value ?? 40;
+          const value = Math.round((state.tradePack?.value ?? 40) * (1 + skillEffects(state).price));
           state.tradePack = null;
           state.captureScore += value;
           addItem(state.inventory, 'scrap', 3);
@@ -1684,6 +1703,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               const id = itemMap[k];
               return id ? takeItem(state.inventory, id, n) : false;
             },
+            skillEffects(state).price,
           );
           state.coins = bag.coins;
           if (ok) pending.push({ type: 'toast', key: 'toast.village_trade' });
@@ -1709,7 +1729,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           if (cmd.type === 'villageDeliver' && v.project) {
-            deliverToProject(v, { [key]: cmd.amount });
+            deliverToProject(v, { [key]: cmd.amount }, 1 + skillEffects(state).project);
             pending.push({ type: 'toast', key: 'toast.village_deliver' });
           } else {
             v.stock[key] += cmd.amount;
@@ -2249,7 +2269,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const lvl = levelStats(v.level);
       const moving = Math.hypot(moveX, moveZ) > 0.15;
       if (p.sprinting && moving && !p.mounted) {
-        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * dt);
+        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * (1 - skillEffects(state).staminaCut) * dt);
         else p.sprinting = false;
       } else {
         v.stamina = Math.min(
@@ -2421,7 +2441,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                   id: `f${state.farms.length}`,
                   x: fx,
                   z: fz,
-                  growT: FARM_CFG.growSeconds,
+                  growT: FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut),
                   ready: false,
                 });
               }

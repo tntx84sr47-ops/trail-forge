@@ -5,6 +5,7 @@ import { BUILDABLES } from '../data/buildables';
 import { ALBUM_CARDS } from '@shared/data.ts';
 import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import { nearestSignpost, signposts } from '@shared/travel.ts';
+import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import {
   SKIN_TONES,
   HAIR_COLORS,
@@ -1080,6 +1081,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="chat">${t('menu.chat')}</button>
                <button data-m="parental">${t('menu.parental')}</button>
                <button data-m="photo">${t('menu.photo')}</button>
+               <button data-m="skills">${t('menu.skills')}</button>
                <button data-m="science">${t('menu.science')}</button>
                <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
                <button data-m="craft">${t('btn.craft')}</button>
@@ -1207,6 +1209,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'chat') game.command({ type: 'openPanel', panel: 'chat' });
         if (m === 'parental') game.command({ type: 'openPanel', panel: 'parental' });
         if (m === 'photo') game.command({ type: 'openPanel', panel: 'photo' });
+        if (m === 'skills') game.command({ type: 'openPanel', panel: 'skills' });
         if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
         if (m === 'controls') game.command({ type: 'openPanel', panel: 'controls' });
         if (m === 'craft') game.command({ type: 'openPanel', panel: 'craft' });
@@ -2349,6 +2352,41 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
       })();
       return;
+    } else if (p === 'skills') {
+      const me = game.state.player.id;
+      const mine = ranksOf(game.state, me);
+      const free = skillPointsFree(game.state, me);
+      const fx = skillEffects(game.state);
+      const ico: Record<string, string> = { builder: '🔨', tracker: '🧭', trader: '🪙', farmer: '🌾' };
+      const cards = SKILL_BRANCHES.map((b) => {
+        const r = mine[b];
+        const pips = Array.from({ length: SKILL_MAX_RANK }, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('');
+        const can = free > 0 && r < SKILL_MAX_RANK;
+        return `<div class="skill-card" data-branch="${b}"><span class="skill-ico">${ico[b]}</span><div class="skill-txt"><b>${t('skills.branch.' + b)}</b><small>${t('skills.desc.' + b)}</small><div class="skill-pips">${pips}</div></div><button type="button" class="skill-plus" data-skill="${b}" ${can ? '' : 'disabled'}>${r >= SKILL_MAX_RANK ? t('skills.max') : '+'}</button></div>`;
+      }).join('');
+      const pc = (n: number) => Math.round(n * 100);
+      const fam = [
+        fx.price > 0 ? fmt('skills.fam.price', { n: pc(fx.price) }) : '',
+        fx.project > 0 ? fmt('skills.fam.project', { n: pc(fx.project) }) : '',
+        fx.farmCut > 0 ? fmt('skills.fam.farm', { n: pc(fx.farmCut) }) : '',
+        fx.bagSlots > 0 ? fmt('skills.fam.bag', { n: fx.bagSlots }) : t('skills.fam.bag_hint'),
+      ].filter(Boolean);
+      panelEl.innerHTML = `<h3>${t('skills.title')}: ${t('char.' + (me === 'jacqueline' ? 'jacqueline' : 'hero'))}</h3>
+        <p class="skill-points">${fmt('skills.points', { n: free })}</p>
+        <div class="skill-list">${cards}</div>
+        <div class="skill-family"><b>${t('skills.family')}</b>${fam.map((f) => `<span>${f}</span>`).join('')}</div>
+        <button type="button" class="skill-reset" data-reset="1">${t('skills.reset')}</button>
+        <button type="button" data-x="1">✕</button>`;
+      panelEl.querySelectorAll<HTMLElement>('[data-skill]').forEach((b) =>
+        b.addEventListener('click', () => {
+          game.command({ type: 'spendSkill', branch: b.dataset.skill as 'builder' });
+          renderPanel();
+        }),
+      );
+      panelEl.querySelector('[data-reset]')?.addEventListener('click', () => {
+        game.command({ type: 'resetSkills' });
+        renderPanel();
+      });
     } else if (p === 'science') {
       const loc = getLocale();
       const nodes = (scienceJson as { nodes: { id: string; ru: string; en: string }[] }).nodes;
@@ -2721,7 +2759,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       toastEl.hidden = true;
       if (key === 'toast.level_up') {
         const a = (args ?? {}) as Record<string, number>;
-        levelBanner.textContent = fmt(key, args) + (a.slots ? ` ${t('toast.level_slot')}` : '');
+        levelBanner.textContent = fmt(key, args) + (a.slots ? ` ${t('toast.level_slot')}` : '') + ` ${t('toast.skill_point')}`;
         levelBanner.hidden = false;
         window.clearTimeout(levelBannerTimer);
         levelBannerTimer = window.setTimeout(() => {
