@@ -1,0 +1,125 @@
+import { describe, it, expect } from 'vitest';
+import { AutoQuality, DrawGovernor, profileFor, stepDown, stepUp } from '../client/src/render/quality.ts';
+
+const run = (a: AutoQuality, q: 'low' | 'medium' | 'high', from: number, to: number, ms: number) => {
+  let out: string | null = null;
+  for (let t = from; t <= to; t += ms) {
+    const r = a.frame(t, ms, q);
+    if (r) out = out ?? r;
+  }
+  return out;
+};
+
+describe('G1 quality profiles', () => {
+  it('each tier cuts what it should', () => {
+    const lo = profileFor('low', { software: false, saver: false, dpr: 3 });
+    const md = profileFor('medium', { software: false, saver: false, dpr: 3 });
+    const hi = profileFor('high', { software: false, saver: false, dpr: 3 });
+    expect([lo.shadows, md.shadows, hi.shadows]).toEqual([false, true, true]);
+    expect([lo.pixelRatio, md.pixelRatio, hi.pixelRatio]).toEqual([1, 1.5, 2]);
+    expect(lo.grassDensity).toBeLessThan(md.grassDensity);
+    expect(md.grassDensity).toBeLessThan(hi.grassDensity);
+    expect([lo.water, md.water, hi.water]).toEqual([0, 1, 2]);
+    expect([lo.impostors, md.impostors, hi.impostors]).toEqual([false, true, true]);
+    expect([lo.bloom, md.bloom, hi.bloom]).toEqual([false, false, true]);
+    expect([lo.atmosphere, md.atmosphere, hi.atmosphere]).toEqual([false, true, true]);
+  });
+
+  it('battery saver and software GL drop to the cheap path whatever the tier', () => {
+    const saver = profileFor('high', { software: false, saver: true, dpr: 3 });
+    expect(saver.shadows).toBe(false);
+    expect(saver.pixelRatio).toBe(1);
+    expect(saver.water).toBe(0);
+    expect(saver.bloom).toBe(false);
+    expect(saver.impostors).toBe(false);
+    const sw = profileFor('high', { software: true, saver: false });
+    expect(sw.shadows).toBe(false);
+    expect(sw.pixelRatio).toBe(1);
+  });
+
+  it('steps are clamped', () => {
+    expect(stepDown('low')).toBe('low');
+    expect(stepUp('high')).toBe('high');
+    expect(stepDown('high')).toBe('medium');
+  });
+});
+
+describe('G1 auto quality', () => {
+  it('goes one tier down after a full 5 s window averaging > 20 ms', () => {
+    const a = new AutoQuality();
+    expect(run(a, 'high', 0, 4900, 25)).toBeNull();
+    expect(a.frame(5100, 25, 'high')).toBe('medium');
+  });
+
+  it('does not react to a short hitch inside an otherwise smooth window', () => {
+    const a = new AutoQuality();
+    let r: string | null = null;
+    for (let t = 0; t <= 5200; t += 16) r = r ?? a.frame(t, t === 2000 ? 200 : 16, 'high');
+    expect(r).toBeNull();
+  });
+
+  it('goes up at most once a minute and only after smooth windows', () => {
+    const a = new AutoQuality();
+    const ups: number[] = [];
+    let q: 'low' | 'medium' | 'high' = 'low';
+    for (let t = 0; t <= 130_000; t += 16) {
+      const r = a.frame(t, 16, q);
+      if (r) {
+        ups.push(t);
+        q = r;
+      }
+    }
+    expect(q).toBe('high');
+    expect(ups.length).toBe(2);
+    expect(ups[1]! - ups[0]!).toBeGreaterThanOrEqual(60_000);
+  });
+
+  it('a step up that fails within 30 s sets a ceiling so it does not ping-pong', () => {
+    const a = new AutoQuality();
+    let q: 'low' | 'medium' | 'high' = 'medium';
+    // smooth for 61 s → up to high
+    let t = 0;
+    for (; t <= 61_000; t += 16) {
+      const r = a.frame(t, 16, q);
+      if (r) q = r;
+    }
+    expect(q).toBe('high');
+    // heavy right after → down, ceiling = medium
+    for (; t <= 68_000; t += 25) {
+      const r = a.frame(t, 25, q);
+      if (r) q = r;
+    }
+    expect(q).toBe('medium');
+    expect(a.ceiling).toBe('medium');
+    a.reset(t);
+    for (; t <= 300_000; t += 16) {
+      const r = a.frame(t, 16, q);
+      if (r) q = r;
+    }
+    expect(q).toBe('medium');
+  });
+});
+
+describe('G1 draw governor', () => {
+  it('switches shadows off after 0.6 s over 146 calls, thins fauna over 150 without shadows and restores slowly', () => {
+    const g = new DrawGovernor();
+    expect(g.update(100, 160, { shadowsOn: true, composer: false, pressure: 0 }).shadowsOff).toBe(false);
+    expect(g.update(800, 160, { shadowsOn: true, composer: false, pressure: 0 }).shadowsOff).toBe(true);
+    expect(g.shadowGoverned).toBe(true);
+    let p = 0;
+    p = g.update(1000, 155, { shadowsOn: false, composer: false, pressure: p }).pressure;
+    p = g.update(1900, 155, { shadowsOn: false, composer: false, pressure: p }).pressure;
+    expect(p).toBe(1);
+    p = g.update(2000, 100, { shadowsOn: false, composer: false, pressure: p }).pressure;
+    p = g.update(8100, 100, { shadowsOn: false, composer: false, pressure: p }).pressure;
+    expect(p).toBe(0);
+    g.resetShadows();
+    expect(g.shadowGoverned).toBe(false);
+  });
+
+  it('is idle while the desktop composer renders', () => {
+    const g = new DrawGovernor();
+    const r = g.update(5000, 400, { shadowsOn: true, composer: true, pressure: 0 });
+    expect(r).toEqual({ shadowsOff: false, pressure: 0 });
+  });
+});

@@ -1,3 +1,4 @@
+import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
 import { ITEMS } from '../data/items';
 import { gi, ico, esc, itemIco, iconizeText } from './gicon';
@@ -1209,6 +1210,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <label class="row"><input type="checkbox" id="kid" ${game.state.childMode ? 'checked' : ''}/> ${t('menu.child')}</label>
         <label class="row">${t('menu.quality')}
           <select id="qual">
+            <option value="auto">${t('menu.quality.auto')}</option>
             <option value="low">${t('menu.quality.low')}</option>
             <option value="medium">${t('menu.quality.medium')}</option>
             <option value="high">${t('menu.quality.high')}</option>
@@ -1230,7 +1232,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <p class="save" id="saveBox" hidden></p>
       </div>`;
     frameMenu(paused);
-    (menuEl.querySelector('#qual') as HTMLSelectElement).value = game.state.quality;
+    (menuEl.querySelector('#qual') as HTMLSelectElement).value = getGfxMode();
     menuEl.querySelector('#fam')!.addEventListener('change', (e) => {
       game.command({ type: 'setFamily', on: (e.target as HTMLInputElement).checked });
     });
@@ -1238,7 +1240,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       game.command({ type: 'setChildMode', on: (e.target as HTMLInputElement).checked });
     });
     menuEl.querySelector('#qual')!.addEventListener('change', (e) => {
-      game.command({ type: 'setQuality', q: (e.target as HTMLSelectElement).value as 'low' | 'medium' | 'high' });
+      const v = (e.target as HTMLSelectElement).value as GfxMode;
+      setGfxMode(v);
+      if (v !== 'auto') game.command({ type: 'setQuality', q: v });
     });
     menuEl.querySelector('#saveFile')?.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;

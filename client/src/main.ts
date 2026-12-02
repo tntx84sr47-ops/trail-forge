@@ -43,6 +43,8 @@ import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible } from './render/atmosphere';
+import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
+import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -95,7 +97,7 @@ function storedHeroLook(): Record<string, unknown> | undefined {
 /** Online play (protocol v2) boots into the server's world: same seed and map, no solo autosave in either direction. */
 const netWorld = typeof localStorage !== 'undefined' && localStorage.getItem('tf_room') ? readNetWorld() : null;
 let game = createGame({ seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: storedHeroLook() });
-if (!netWorld) {
+if (!netWorld && !benchRequested()) {
   void restoreAutosave({ command: (c) => game.command(c) })
     .catch(() => false)
     .finally(() => startAutosave(() => game.state, 15_000));
@@ -207,10 +209,10 @@ let composer: EffectComposer | null = null;
 let ssaoPass: SSAOPass | null = null;
 let bloomPass: UnrealBloomPass | null = null;
 
-let overSince = 0;
-let hardSince = 0;
-let softSince = 0;
-let shadowGoverned = false;
+const drawGov = new DrawGovernor();
+const autoQ = new AutoQuality();
+/** Frame-time auto tiers: not on software GL (already minimal) and not under automation unless asked (?autoq=1). */
+const autoQActive = !isSoftware && (!navigator.webdriver || new URLSearchParams(location.search).has('autoq'));
 let lastGovQuality = '';
 
 installHeightFog();
@@ -218,25 +220,28 @@ installHeightFog();
 /** R5 lighting/atmosphere (valley fog, golden-hour palette, fire glow, softer sun shadows): off on Low and in battery saver. */
 const fireWorld = new THREE.Vector3();
 function atmosphereOn(): boolean {
-  return game.state.quality !== 'low' && !game.state.batterySaver;
+  return gfx.p.atmosphere;
 }
 
 function applyQuality() {
   const q = game.state.quality;
-  const soft = isSoftware || q === 'low' || game.state.batterySaver;
-  atmosphere.heightFog.value = atmosphereOn() ? 1 : 0;
-  if (q !== lastGovQuality) shadowGoverned = false;
+  if (q !== lastGovQuality) {
+    drawGov.resetShadows();
+    autoQ.reset(performance.now());
+  }
   lastGovQuality = q;
-  renderer.shadowMap.enabled = !soft && !shadowGoverned && (q === 'high' || q === 'medium');
+  const p = profileFor(q, { software: isSoftware, saver: game.state.batterySaver, dpr: window.devicePixelRatio });
+  gfx.p = p;
+  atmosphere.heightFog.value = p.atmosphere ? 1 : 0;
+  renderer.shadowMap.enabled = p.shadows && !drawGov.shadowGoverned;
   // Three r16x+: PCFSoftShadowMap removed — PCFShadowMap is the soft-filtered path
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
-  sky.sun.shadow.radius = atmosphereOn() ? 4.5 : 2.5;
-  sky.sun.shadow.blurSamples = atmosphereOn() ? 16 : 8;
+  sky.sun.shadow.radius = p.atmosphere ? 4.5 : 2.5;
+  sky.sun.shadow.blurSamples = p.atmosphere ? 16 : 8;
   renderer.toneMappingExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, soft ? 1 : q === 'medium' ? 1.5 : 2));
-  const useFx = !soft && q === 'high' && composer && ssaoPass && bloomPass;
-  if (ssaoPass) ssaoPass.enabled = !!useFx;
-  if (bloomPass) bloomPass.enabled = !!useFx;
+  renderer.setPixelRatio(p.pixelRatio);
+  if (ssaoPass) ssaoPass.enabled = p.bloom && !!composer && !!bloomPass;
+  if (bloomPass) bloomPass.enabled = p.bloom && !!composer && !!ssaoPass;
   ambience.setEnabled(!game.state.audio.muted);
   ambience.setMaster(game.state.audio.master);
 }
@@ -362,6 +367,10 @@ function refreshTfApi() {
     },
     heightAt(x: number, z: number) {
       return game.heightAt(x, z);
+    },
+    /** G1 shots: pin the camera on one of the five bench spots (camp, forest, lake, village, hill); null releases it. */
+    shotSpot(name: string | null) {
+      shotSpot = name ? (pickSpots(game).find((s) => s.name === name) ?? null) : null;
     },
     audio() {
       return { ...ambience.probe(), log: ambience.log.slice() };
@@ -884,9 +893,6 @@ let fpsWall = performance.now();
 let lastFps = 0;
 let last = performance.now();
 let toolPulse = '';
-/** A5: rolling ~10s FPS window → step quality down when low, up when high. */
-let autoQStarted = performance.now();
-let autoQFrames = 0;
 let lastAudioMuted = game.state.audio.muted;
 let lastAudioMaster = game.state.audio.master;
 let lastFrameAt = 0;
@@ -910,6 +916,17 @@ if ('getBattery' in navigator) {
 }
 
 let bootDismissed = false;
+let shotSpot: Spot | null = null;
+const bench = benchRequested()
+  ? new Bench(
+      game,
+      (q) => {
+        game.command({ type: 'setQuality', q });
+        applyQuality();
+      },
+      { build: typeof __TF_BUILD_SHA__ === 'string' ? __TF_BUILD_SHA__ : 'dev', renderer: String(gl.getParameter(gl.RENDERER) || '') },
+    )
+  : null;
 applyScreenArt();
 
 function frame(now: number) {
@@ -922,25 +939,15 @@ function frame(now: number) {
     return;
   }
   lastFrameAt = now;
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const rawMs = now - last;
+  const dt = Math.min(0.05, rawMs / 1000);
   last = now;
 
-  if (game.state.panel !== 'menu') {
-    autoQFrames++;
-    if (now - autoQStarted >= 10_000) {
-      const fps = autoQFrames / ((now - autoQStarted) / 1000);
-      const q = game.state.quality;
-      let next: typeof q | null = null;
-      if (fps < 28 && q === 'high') next = 'medium';
-      else if (fps < 22 && q === 'medium') next = 'low';
-      else if (fps > 52 && q === 'low') next = 'medium';
-      else if (fps > 54 && q === 'medium') next = 'high';
-      if (next && next !== q) {
-        game.command({ type: 'setQuality', q: next });
-        applyQuality();
-      }
-      autoQStarted = now;
-      autoQFrames = 0;
+  if (autoQActive && !bench && game.state.panel !== 'menu' && !game.state.batterySaver && getGfxMode() === 'auto') {
+    const next = autoQ.frame(now, rawMs, game.state.quality);
+    if (next) {
+      game.command({ type: 'setQuality', q: next });
+      applyQuality();
     }
   }
   if (game.state.audio.muted !== lastAudioMuted || game.state.audio.master !== lastAudioMaster) {
@@ -1153,6 +1160,8 @@ function frame(now: number) {
   grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
   updateForestWind(trees, now * 0.001);
   camRig.update(dt, game, character.root, colliders, false, cameraBodies());
+  bench?.update(now, camRig.camera);
+  if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt);
@@ -1205,6 +1214,7 @@ function frame(now: number) {
   const useComposer = !!(
     composer &&
     game.state.quality === 'high' &&
+    !bench &&
     !isSoftware &&
     !game.state.batterySaver &&
     ssaoPass?.enabled &&
@@ -1212,35 +1222,20 @@ function frame(now: number) {
   );
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
-  // Draw-call governor: the shadow pass re-draws every caster, so over budget → shadows off (blob shadows remain)
-  if (renderer.shadowMap.enabled && !useComposer && renderer.info.render.calls > 146) {
-    if (!overSince) overSince = now;
-    if (now - overSince > 600) {
+  bench?.sample(now, renderer.info);
+  {
+    const g = drawGov.update(now, renderer.info.render.calls, {
+      shadowsOn: renderer.shadowMap.enabled,
+      composer: useComposer,
+      pressure: fauna.pressure,
+    });
+    fauna.pressure = g.pressure;
+    if (g.shadowsOff) {
       renderer.shadowMap.enabled = false;
-      shadowGoverned = true;
       scene.traverse((o) => {
         const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
         for (const mm of Array.isArray(mat) ? mat : mat ? [mat] : []) mm.needsUpdate = true;
       });
-    }
-  } else overSince = 0;
-  if (!useComposer) {
-    const calls = renderer.info.render.calls;
-    if (calls > 150 && !renderer.shadowMap.enabled) {
-      if (!hardSince) hardSince = now;
-      if (now - hardSince > 800 && fauna.pressure < 3) {
-        fauna.pressure++;
-        hardSince = now;
-      }
-    } else {
-      hardSince = 0;
-      if (calls < 125 && fauna.pressure > 0) {
-        if (!softSince) softSince = now;
-        if (now - softSince > 6000) {
-          fauna.pressure--;
-          softSince = now;
-        }
-      } else softSince = 0;
     }
   }
   flashT = Math.max(0, flashT - dt);
