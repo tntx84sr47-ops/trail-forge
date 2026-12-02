@@ -53,9 +53,11 @@ export class Ambience {
       this.bus.gain.value = this.master;
       this.bus.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') await this.ctx.resume();
     this.unlocked = true;
     this.buildBeds();
+    if (this.ctx.state === 'suspended') {
+      await Promise.race([this.ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 800))]);
+    }
   }
 
   setMaster(v: number): void {

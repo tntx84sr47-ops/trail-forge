@@ -182,7 +182,7 @@ function applyQuality() {
   const useFx = !soft && q === 'high' && composer && ssaoPass && bloomPass;
   if (ssaoPass) ssaoPass.enabled = !!useFx;
   if (bloomPass) bloomPass.enabled = !!useFx;
-  ambience.setEnabled(!game.state.audio.muted && q !== 'low');
+  ambience.setEnabled(!game.state.audio.muted);
   ambience.setMaster(game.state.audio.master);
 }
 
@@ -300,6 +300,9 @@ function refreshTfApi() {
     },
     fxStats() {
       return { ...actionFx.stats, sounds: sfx.log.slice() };
+    },
+    heightAt(x: number, z: number) {
+      return game.heightAt(x, z);
     },
     audio() {
       return { ...ambience.probe(), log: ambience.log.slice() };
