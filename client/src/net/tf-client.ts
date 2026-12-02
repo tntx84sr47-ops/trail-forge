@@ -1,4 +1,5 @@
-/** Trail Frontier multiplayer client (protocol v1, docs/MULTIPLAYER.md). No DOM/THREE: testable with a fake socket. */
+/** Trail Frontier multiplayer client (protocol v2 with v1 fallback, docs/MULTIPLAYER.md). No DOM/THREE: testable with a fake socket. */
+import { applyWireInPlace, type Any, type WireFrame } from './replica';
 
 export interface NetPose {
   x: number;
@@ -35,6 +36,10 @@ export type NetEvent =
   | { k: 'room'; room: NetRoom | null }
   | { k: 'said'; id: string; key: string }
   | { k: 'claimed'; playerId: string }
+  | { k: 'snap'; tick: number }
+  | { k: 'frame'; frame: WireFrame }
+  | { k: 'events'; list: Any[] }
+  | { k: 'reject'; seq: number | null; reason: string }
   | { k: 'error'; code: string };
 
 export interface PoseSample {
@@ -115,6 +120,12 @@ export class TfClient {
   playerId: string | null = null;
   lastError: string | null = null;
   readonly buffers = new Map<string, PoseSample[]>();
+  /** Protocol in use: 2 = server runs the world (default), 1 = old pose-only server (negotiated from `error protocol`). */
+  version = 2;
+  /** v2: the server world as this client sees it (snap + frames applied in place). */
+  base: Any = null;
+  snapTick = 0;
+  private seq = 0;
   /** Test/diagnostic hooks: wire latency = receive time at the peer minus send time. */
   onSend: ((p: NetPose) => void) | null = null;
   onPoseRecv: ((id: string, p: NetPose) => void) | null = null;
@@ -181,6 +192,7 @@ export class TfClient {
 
   createRoom(mode: 'family' | 'hardcore'): void {
     this.lastError = null;
+    this.rememberIdentity();
     this.pending = { t: 'createRoom', mode };
     this.wantOnline = true;
     this.ensure();
@@ -188,9 +200,15 @@ export class TfClient {
 
   joinRoom(code: string): void {
     this.lastError = null;
+    this.rememberIdentity();
     this.pending = { t: 'joinRoom', code: normalizeCode(code) };
     this.wantOnline = true;
     this.ensure();
+  }
+
+  /** The identity used to enter a room is kept so a reload into the online world logs in as the same character. */
+  private rememberIdentity(): void {
+    this.o.storage.setItem('tf_identity', JSON.stringify(this.o.identity()));
   }
 
   leaveRoom(): void {
@@ -198,6 +216,7 @@ export class TfClient {
     this.wantOnline = false;
     this.pending = null;
     this.room = null;
+    this.base = null;
     this.buffers.clear();
     this.o.storage.removeItem('tf_room');
     this.emit({ k: 'room', room: null });
@@ -205,7 +224,16 @@ export class TfClient {
     this.setStatus('idle');
   }
 
+  /** v2: one game command for the authoritative world. Returns false when not connected. */
+  sendCmd(c: Record<string, unknown>, withSeq = false): boolean {
+    if (this.version !== 2 || this.status !== 'online' || !this.room || !this.sock || this.sock.readyState !== 1) return false;
+    this.rawSend(withSeq ? { t: 'cmd', c, seq: ++this.seq } : { t: 'cmd', c });
+    return true;
+  }
+
+  /** v1 only; in v2 the server moves the body from move/look/jump commands. */
   sendPose(p: NetPose): void {
+    if (this.version !== 1) return;
     if (this.status !== 'online' || !this.room) return;
     const t = this.o.now();
     if (t - this.lastPoseAt < POSE_INTERVAL_MS) return;
@@ -285,7 +313,7 @@ export class TfClient {
       const id = this.o.identity();
       this.rawSend({
         t: 'hello',
-        v: 1,
+        v: this.version,
         name: id.name,
         profile: id.profile,
         char: id.char,
@@ -340,6 +368,23 @@ export class TfClient {
       return;
     }
     switch (m.t) {
+      case 'snap':
+        this.base = m.state;
+        this.snapTick = Number(m.tick) || 0;
+        this.emit({ k: 'snap', tick: this.snapTick });
+        break;
+      case 'frame':
+        if (this.base) {
+          this.base = applyWireInPlace(this.base, m as unknown as WireFrame);
+          this.emit({ k: 'frame', frame: m as unknown as WireFrame });
+        }
+        break;
+      case 'ev':
+        this.emit({ k: 'events', list: m.list as Any[] });
+        break;
+      case 'reject':
+        this.emit({ k: 'reject', seq: (m.seq as number | null) ?? null, reason: String(m.reason) });
+        break;
       case 'welcome':
         this.playerId = String(m.playerId);
         this.o.storage.setItem('tf_token', String(m.token));
@@ -394,6 +439,12 @@ export class TfClient {
         this.emit({ k: 'room', room: this.room });
         break;
       case 'error':
+        if (m.k === 'protocol' && typeof m.need === 'number' && m.need !== this.version) {
+          this.version = m.need;
+          this.attempt = 0;
+          this.connect();
+          break;
+        }
         this.lastError = String(m.k);
         if (m.k === 'no_room') {
           this.o.storage.removeItem('tf_room');

@@ -61,6 +61,7 @@ function rig() {
       if (i >= 0) timers.splice(i, 1);
     },
   });
+  c.version = 1;
   return { c, socks, timers, store, tick: (ms: number) => (clock += ms) };
 }
 

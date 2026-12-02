@@ -34,6 +34,7 @@ import { installZoomLock } from './input/zoom-lock';
 import { mountHud, setHudProjector } from './ui/hud';
 import { applyScreenArt, dismissBoot } from './ui/art';
 import { TfClient, serverUrl } from './net/tf-client';
+import { NET_WORLD_KEY, OnlineSim, readNetWorld } from './net/online-sim';
 import { RemotePlayers } from './net/remote-players';
 import { phraseFromKey } from '@shared/index.ts';
 import { defaultHeroLook } from '@shared/hero-look.ts';
@@ -91,20 +92,57 @@ function storedHeroLook(): Record<string, unknown> | undefined {
     return undefined;
   }
 }
-let game = createGame({ seed: 42, mapId: 'moontrail', heroLook: storedHeroLook() });
-void restoreAutosave({ command: (c) => game.command(c) })
-  .catch(() => false)
-  .finally(() => startAutosave(() => game.state, 15_000));
+/** Online play (protocol v2) boots into the server's world: same seed and map, no solo autosave in either direction. */
+const netWorld = typeof localStorage !== 'undefined' && localStorage.getItem('tf_room') ? readNetWorld() : null;
+let game = createGame({ seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: storedHeroLook() });
+if (!netWorld) {
+  void restoreAutosave({ command: (c) => game.command(c) })
+    .catch(() => false)
+    .finally(() => startAutosave(() => game.state, 15_000));
+}
 const hud = mountHud(uiRoot, game);
 const net = new TfClient({
   url: serverUrl(location),
-  identity: () => ({
-    name: game.state.nickname || 'Player',
-    profile: game.state.parental.profile === 'child' ? 'child' : 'adult',
-    char: game.state.player.id === 'jacqueline' ? 'jacqueline' : 'hero',
-  }),
+  identity: () => {
+    if (netWorld) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('tf_identity') ?? 'null');
+        if (saved?.name) return saved;
+      } catch {
+        /* fall through to the local character */
+      }
+    }
+    return {
+      name: game.state.nickname || 'Player',
+      profile: game.state.parental.profile === 'child' ? 'child' : 'adult',
+      char: game.state.player.id === 'jacqueline' ? 'jacqueline' : 'hero',
+    };
+  },
 });
 hud.setNet(net);
+const leaveOnlineWorld = () => {
+  sessionStorage.removeItem(NET_WORLD_KEY);
+  location.reload();
+};
+const online = new OnlineSim(game, net, {
+  hostOnlyToast: () => hud.toast('toast.mp_host_only'),
+  accept: (base) => {
+    if (netWorld && base.seed === netWorld.seed && base.mapId === netWorld.mapId) return true;
+    const tries = Number(sessionStorage.getItem('tf_net_tries') ?? '0');
+    if (tries < 2) {
+      sessionStorage.setItem('tf_net_tries', String(tries + 1));
+      sessionStorage.setItem(NET_WORLD_KEY, JSON.stringify({ seed: base.seed, mapId: base.mapId }));
+      location.reload();
+    }
+    return false;
+  },
+});
+net.on((e) => {
+  if (e.k === 'snap') sessionStorage.removeItem('tf_net_tries');
+  const left = e.k === 'room' && !e.room && !!netWorld;
+  const gone = e.k === 'error' && e.code === 'no_room' && !!netWorld;
+  if (left || gone) leaveOnlineWorld();
+});
 registerServiceWorker(__TF_BUILD_SHA__);
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),
@@ -256,6 +294,7 @@ function refreshTfApi() {
       return game.state;
     },
     net,
+    online,
     remotePlayers: () => remotePlayers.snapshot(),
     jacRigsVisible: () =>
       (jacq.root.visible ? 1 : 0) + remotePlayers.snapshot().filter((r) => r.char === 'jacqueline').length,
@@ -621,6 +660,7 @@ function handleRoomJacqueline() {
     }
     return;
   }
+  if (net.version === 2) return;
   if (ctl.playerId === meId) {
     if (game.state.companions.jacqueline.controller === 'ai') game.command({ type: 'claimJacqueline' });
     return;
