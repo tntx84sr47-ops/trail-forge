@@ -45,14 +45,14 @@
     },
     "lasso": {
       "id": "lasso",
-      "icon": "🪢",
+      "icon": "➰",
       "stack": 1,
       "tool": true,
       "anim": "throw_lasso"
     },
     "sling": {
       "id": "sling",
-      "icon": "🪨",
+      "icon": "🏹",
       "stack": 1,
       "tool": true,
       "anim": "use_tool"
@@ -130,7 +130,7 @@
     },
     "plank": {
       "id": "plank",
-      "icon": "🪵",
+      "icon": "🪚",
       "stack": 40
     },
     "rope": {
@@ -140,7 +140,7 @@
     },
     "leather": {
       "id": "leather",
-      "icon": "🧴",
+      "icon": "🟫",
       "stack": 20
     },
     "charcoal": {
@@ -160,7 +160,7 @@
     },
     "flour": {
       "id": "flour",
-      "icon": "🌾",
+      "icon": "🍚",
       "stack": 30
     },
     "bread": {

@@ -10,7 +10,8 @@
       "station": "none",
       "time": 2,
       "tier": "mid",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "materials"
     }
   },
   {
@@ -24,7 +25,8 @@
       "station": "none",
       "time": 1.5,
       "tier": "mid",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "materials"
     }
   },
   {
@@ -38,7 +40,8 @@
       "station": "none",
       "time": 3,
       "tier": "mid",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "materials"
     }
   },
   {
@@ -52,7 +55,8 @@
       "station": "campfire",
       "time": 4,
       "tier": "mid",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "materials"
     }
   },
   {
@@ -67,7 +71,8 @@
       "station": "furnace",
       "time": 5,
       "tier": "mid",
-      "unlock": "furnace"
+      "unlock": "furnace",
+      "cat": "materials"
     }
   },
   {
@@ -81,7 +86,8 @@
       "station": "none",
       "time": 3,
       "tier": "mid",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "materials"
     }
   },
   {
@@ -95,7 +101,8 @@
       "station": "none",
       "time": 2,
       "tier": "mid",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "food"
     }
   },
   {
@@ -109,7 +116,8 @@
       "station": "campfire",
       "time": 3,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "food"
     }
   },
   {
@@ -123,7 +131,8 @@
       "station": "campfire",
       "time": 4,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "food"
     }
   },
   {
@@ -137,7 +146,8 @@
       "station": "furnace",
       "time": 4,
       "tier": "mid",
-      "unlock": "furnace"
+      "unlock": "furnace",
+      "cat": "materials"
     }
   },
   {
@@ -151,7 +161,8 @@
       "station": "workbench",
       "time": 2,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "food"
     }
   },
   {
@@ -166,7 +177,8 @@
       "station": "workbench",
       "time": 3,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "tools"
     }
   },
   {
@@ -181,7 +193,8 @@
       "station": "none",
       "time": 2,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "tools"
     }
   },
   {
@@ -195,7 +208,8 @@
       "station": "none",
       "time": 1,
       "tier": "raw",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "materials"
     }
   },
   {
@@ -211,7 +225,9 @@
       "station": "none",
       "goalId": "farm_plot",
       "time": 2,
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "build",
+      "icon": "🪴"
     }
   },
   {
@@ -225,7 +241,8 @@
       "station": "none",
       "time": 2,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "food"
     }
   },
   {
@@ -240,7 +257,8 @@
       "station": "none",
       "time": 1,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "food"
     }
   },
   {
@@ -257,7 +275,8 @@
       "station": "workbench",
       "time": 6,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "materials"
     }
   },
   {
@@ -273,7 +292,9 @@
       "station": "none",
       "goalId": "campfire",
       "time": 2,
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "build",
+      "icon": "🔥"
     }
   },
   {
@@ -289,7 +310,9 @@
       "station": "none",
       "goalId": "tent",
       "time": 5,
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "build",
+      "icon": "🛖"
     }
   },
   {
@@ -305,7 +328,9 @@
       "station": "none",
       "goalId": "workbench",
       "time": 4,
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "build",
+      "icon": "🛠️"
     }
   },
   {
@@ -322,7 +347,9 @@
       "station": "workbench",
       "goalId": "cabin",
       "time": 12,
-      "unlock": "workbench"
+      "unlock": "workbench",
+      "cat": "build",
+      "icon": "🏠"
     }
   },
   {
@@ -338,7 +365,9 @@
       "station": "workbench",
       "goalId": "door_lock",
       "time": 3,
-      "unlock": "furnace"
+      "unlock": "furnace",
+      "cat": "build",
+      "icon": "🚪"
     }
   },
   {
@@ -354,7 +383,9 @@
       "station": "workbench",
       "goalId": "furnace",
       "time": 6,
-      "unlock": "workbench"
+      "unlock": "workbench",
+      "cat": "build",
+      "icon": "♨️"
     }
   },
   {
@@ -369,7 +400,9 @@
       "station": "none",
       "goalId": "crate",
       "time": 1,
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "build",
+      "icon": "🗃️"
     }
   },
   {
@@ -386,7 +419,9 @@
       "station": "workbench",
       "goalId": "workbench_2",
       "time": 8,
-      "unlock": "furnace"
+      "unlock": "furnace",
+      "cat": "build",
+      "icon": "🧰"
     }
   },
   {
@@ -402,7 +437,8 @@
       "goalId": "lasso",
       "time": 4,
       "tier": "goods",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "tools"
     }
   },
   {
@@ -416,7 +452,8 @@
       "station": "none",
       "time": 3,
       "tier": "low",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "clothes"
     }
   },
   {
@@ -431,7 +468,8 @@
       "station": "none",
       "time": 3,
       "tier": "low",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "clothes"
     }
   },
   {
@@ -446,7 +484,8 @@
       "station": "none",
       "time": 3,
       "tier": "low",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "clothes"
     }
   },
   {
@@ -461,7 +500,8 @@
       "station": "workbench",
       "time": 3,
       "tier": "mid",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "clothes"
     }
   },
   {
@@ -476,7 +516,8 @@
       "station": "none",
       "time": 3,
       "tier": "low",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "clothes"
     }
   },
   {
@@ -491,7 +532,8 @@
       "station": "none",
       "time": 3,
       "tier": "low",
-      "unlock": "start"
+      "unlock": "start",
+      "cat": "clothes"
     }
   }
 ]

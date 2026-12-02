@@ -20,6 +20,7 @@ import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HO
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
+import { recipeIcon, recipeOutputId, recipeSingle, recipeTime, CRAFT_QUEUE_MAX, CRAFT_BATCH_MAX } from './craft.ts';
 import { BALANCE, levelStats } from './balance.ts';
 import type { GearSlot } from './types.ts';
 import { cycleSeconds, cycleOutput, upgradeCost, GATHER_TOOLS, type WorkState } from './gather.ts';
@@ -625,6 +626,70 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     let n = 0;
     for (const id of Object.values(state.equipment ?? {})) if (id) n += GEAR[id]?.[key] ?? 0;
     return n;
+  }
+  /** Seconds between hammer strokes while crafting (one craftHit event each). */
+  const CRAFT_STROKE_SEC = 0.6;
+  let craftStrokeT = 0;
+  /** Hero shows the crafting animation: queue running, standing still, hands free. */
+  function isCraftPose(): boolean {
+    const pl = state.player;
+    return (
+      state.craftQueue.length > 0 &&
+      !pl.mounted &&
+      !pl.aiming &&
+      !pl.swimming &&
+      !pl.work &&
+      Math.hypot(pl.velocity.x, pl.velocity.z) < 0.4
+    );
+  }
+  /** Finish a recipe: items go to the bag, placeables appear in front of the player. */
+  function completeRecipe(r: (typeof RECIPES)[number], qty: number, toastKey: string) {
+    const outId = recipeOutputId(r);
+    const icon = recipeIcon(r);
+    const pp = state.player.position;
+    const f = forwardOf(state.player.yaw);
+    if (r.meta?.farm) {
+      const fx = Math.round((pp.x + f.x * 2) / 2) * 2;
+      const fz = Math.round((pp.z + f.z * 2) / 2) * 2;
+      if (!state.farms.some((fm) => Math.hypot(fm.x - fx, fm.z - fz) < 2)) {
+        state.farms.push({
+          id: `f${state.farms.length}`,
+          x: fx,
+          z: fz,
+          growT: FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut),
+          ready: false,
+        });
+      }
+      pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
+    } else if (r.meta?.place) {
+      const placeId = r.meta.place;
+      const ahead = placeId === 'cabin' ? 4.5 : 2;
+      const px = Math.round(pp.x + f.x * ahead);
+      const pz = Math.round(pp.z + f.z * ahead);
+      state.builds.push({
+        uid: `b${uid++}`,
+        id: placeId,
+        mat: placeId === 'campfire' || placeId === 'furnace' ? 'stone' : 'wood',
+        x: px,
+        y: heightAt(px, pz),
+        z: pz,
+        rot: state.player.yaw,
+      });
+      if (placeId === 'workbench') state.workbenchTier = Math.max(state.workbenchTier, 1) as 1 | 2 | 3;
+      if (placeId === 'workbench_2') state.workbenchTier = Math.max(state.workbenchTier, 2) as 1 | 2 | 3;
+      if (placeId === 'workbench_3') state.workbenchTier = 3;
+      pending.push({ type: 'build', id: placeId });
+    } else if (r.qty > 0) {
+      addItem(state.inventory, r.output, r.qty * qty);
+    }
+    pending.push(
+      { type: 'craft', item: outId, icon, qty: r.qty > 0 ? r.qty * qty : 1, x: pp.x, y: pp.y + 0.6, z: pp.z },
+      { type: 'toast', key: toastKey, args: { item: outId, qty: r.qty > 0 ? r.qty * qty : 1 } },
+    );
+    if (r.output === 'trade_pack' && r.qty > 0) {
+      state.tradePack = { packed: true, value: 40 + (r.meta?.labor ?? 0) };
+      pending.push({ type: 'toast', key: 'toast.pack_ready' });
+    }
   }
   function bagCap(): number {
     return levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots + gearStat('bagSlots');
@@ -1456,27 +1521,29 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.craft_locked' });
             break;
           }
-          if (state.craftQueue.length >= 5) {
+          if (!nearStation(state, r.meta?.station ?? 'none')) {
+            pending.push({ type: 'toast', key: 'toast.craft_station', args: { station: r.meta?.station ?? 'none' } });
+            break;
+          }
+          if (state.craftQueue.length >= CRAFT_QUEUE_MAX) {
             pending.push({ type: 'toast', key: 'toast.craft_queue_full' });
             break;
           }
-          const qty = Math.max(1, Math.min(20, cmd.qty ?? 1));
+          const qty = recipeSingle(r) ? 1 : Math.max(1, Math.min(CRAFT_BATCH_MAX, Math.floor(cmd.qty ?? 1)));
           const laborCost = (r.meta?.labor ?? 0) * qty;
           if (laborCost > 0 && state.labor.points < laborCost) {
             pending.push({ type: 'toast', key: 'toast.labor_low' });
             break;
           }
-          for (const [k, v] of Object.entries(r.cost)) {
-            if (itemQty(state.inventory, k as ItemId) < (v ?? 0) * qty) {
-              pending.push({ type: 'toast', key: 'toast.need' });
-              return true;
-            }
+          if (!Object.entries(r.cost).every(([k, v]) => itemQty(state.inventory, k as ItemId) >= (v ?? 0) * qty)) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
           }
           for (const [k, v] of Object.entries(r.cost)) {
             takeItem(state.inventory, k as ItemId, (v ?? 0) * qty);
           }
           if (laborCost > 0) state.labor.points = Math.max(0, state.labor.points - laborCost);
-          const duration = (Number(r.meta?.time) || 2) * qty;
+          const duration = recipeTime(r) * qty;
           state.craftQueue.push({ recipeId: r.id, qty, progress: 0, duration });
           pending.push({ type: 'toast', key: 'toast.craft_queued' });
           break;
@@ -1516,46 +1583,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           for (const [k, v] of Object.entries(r.cost)) takeItem(state.inventory, k as ItemId, v ?? 0);
           if (laborCost > 0) state.labor.points = Math.max(0, state.labor.points - laborCost);
-          if (r.meta?.farm) {
-            const pp = state.player.position;
-            const fx = Math.round(pp.x / 2) * 2;
-            const fz = Math.round(pp.z / 2) * 2;
-            if (!state.farms.some((f) => Math.hypot(f.x - fx, f.z - fz) < 2)) {
-              state.farms.push({
-                id: `f${state.farms.length}`,
-                x: fx,
-                z: fz,
-                growT: FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut),
-                ready: false,
-              });
-              pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
-            }
-          } else if (r.meta?.place) {
-            const placeId = r.meta.place;
-            const pos = state.player.position;
-            const px = Math.round(pos.x);
-            const pz = Math.round(pos.z);
-            state.builds.push({
-              uid: `b${uid++}`,
-              id: placeId,
-              mat: placeId === 'campfire' ? 'stone' : 'wood',
-              x: px,
-              y: heightAt(px, pz),
-              z: pz,
-              rot: state.player.yaw,
-            });
-            if (placeId === 'workbench') state.workbenchTier = Math.max(state.workbenchTier, 1) as 1 | 2 | 3;
-            if (placeId === 'workbench_2') state.workbenchTier = Math.max(state.workbenchTier, 2) as 1 | 2 | 3;
-            if (placeId === 'workbench_3') state.workbenchTier = 3;
-            pending.push({ type: 'build', id: placeId }, { type: 'craft', item: placeId }, { type: 'toast', key: 'toast.crafted' });
-          } else if (r.qty > 0) {
-            addItem(state.inventory, r.output, r.qty);
-            pending.push({ type: 'craft', item: r.output }, { type: 'toast', key: 'toast.crafted' });
-          }
-          if (r.output === 'trade_pack' && r.qty > 0) {
-            state.tradePack = { packed: true, value: 40 + laborCost };
-            pending.push({ type: 'toast', key: 'toast.pack_ready' });
-          }
+          completeRecipe(r, 1, 'toast.crafted');
           break;
         }
         case 'buildSelect':
@@ -3136,51 +3164,32 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (b.native) b.y = heightAt(b.x, b.z);
       }
 
-      // Craft queue progress (max 5 jobs)
+      // Craft queue progress (max 5 jobs). Crafting keeps going while you walk (Rust-style);
+      // standing still you see the hero work and sparks fly at each stroke.
       if (state.craftQueue.length) {
         const job = state.craftQueue[0]!;
         job.progress += dt;
+        craftStrokeT += dt;
+        if (craftStrokeT >= CRAFT_STROKE_SEC) {
+          craftStrokeT = 0;
+          if (isCraftPose()) {
+            const r0 = RECIPES.find((x) => x.id === job.recipeId);
+            const f = forwardOf(p.yaw);
+            pending.push({
+              type: 'craftHit',
+              x: p.position.x + f.x * 0.6,
+              y: p.position.y - 0.1,
+              z: p.position.z + f.z * 0.6,
+              station: r0?.meta?.station ?? 'none',
+            });
+          }
+        }
         if (job.progress >= job.duration) {
           const r = RECIPES.find((x) => x.id === job.recipeId);
-          if (r) {
-            if (r.meta?.farm) {
-              const pp = state.player.position;
-              const fx = Math.round(pp.x / 2) * 2;
-              const fz = Math.round(pp.z / 2) * 2;
-              if (!state.farms.some((f) => Math.hypot(f.x - fx, f.z - fz) < 2)) {
-                state.farms.push({
-                  id: `f${state.farms.length}`,
-                  x: fx,
-                  z: fz,
-                  growT: FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut),
-                  ready: false,
-                });
-              }
-              pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
-            } else if (r.meta?.place) {
-              const placeId = r.meta.place;
-              const pos = state.player.position;
-              const px = Math.round(pos.x);
-              const pz = Math.round(pos.z);
-              state.builds.push({
-                uid: `b${uid++}`,
-                id: placeId,
-                mat: placeId === 'campfire' ? 'stone' : 'wood',
-                x: px,
-                y: heightAt(px, pz),
-                z: pz,
-                rot: state.player.yaw,
-              });
-              pending.push({ type: 'build', id: placeId }, { type: 'craft', item: placeId }, { type: 'toast', key: 'toast.craft_done', args: { id: r.id } });
-            } else if (r.qty > 0) {
-              addItem(state.inventory, r.output as ItemId, r.qty * job.qty);
-              pending.push({ type: 'craft', item: r.output }, { type: 'toast', key: 'toast.craft_done', args: { id: r.output } });
-            }
-            // labor already spent when the job was queued
-          }
           state.craftQueue.shift();
+          if (r) completeRecipe(r, job.qty, 'toast.craft_done');
         }
-      }
+      } else craftStrokeT = 0;
 
       // Hired helpers + hostile chase (player interaction layer)
       let nearCand: string | null = null;
@@ -3460,6 +3469,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       else if (!['swing_axe', 'swing_pick', 'use_tool', 'throw_lasso', 'interact'].includes(p.anim))
         p.anim = p.crouching ? 'crouch' : 'idle';
       if (p.work && !p.mounted && !p.aiming && horiz <= 0.15) p.anim = ANIM_FOR[p.work.kind];
+      else if (isCraftPose()) p.anim = 'craft';
 
       if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / DAY_SEC);
       let broken = false;

@@ -12,7 +12,19 @@ import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building
 import type { TfClient, NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import { levelStats } from '@shared/balance.ts';
-import { nearStation } from '@shared/hints.ts';
+import { nearStation, GOAL_META } from '@shared/hints.ts';
+import {
+  CRAFT_CATS,
+  CRAFT_QUEUE_MAX,
+  craftMaxQty,
+  recipeCat,
+  recipeIcon,
+  recipeLocked,
+  recipeOutputId,
+  recipeSingle,
+  recipeTime,
+  type CraftCat,
+} from '@shared/craft.ts';
 import {
   SKIN_TONES,
   HAIR_COLORS,
@@ -124,9 +136,23 @@ function legendHtml(): string {
     .join('')}</div>`;
 }
 
+/** Human name for an item / placeable id ("plank" → "Доски"); falls back to the id. */
+function itemName(id: string): string {
+  const k = 'item.' + id;
+  const v = t(k);
+  return v !== k ? v : id;
+}
+
 function fmt(key: string, args?: Record<string, string | number>) {
   let s = t(key);
-  if (args) for (const [k, v] of Object.entries(args)) s = s.replace(`{${k}}`, String(v));
+  if (args)
+    for (const [k, v] of Object.entries(args)) {
+      // ids in toast args are shown as names with their icon, never as raw ids
+      let shown = String(v);
+      if (k === 'item' || k === 'id') shown = `${ITEMS[shown as keyof typeof ITEMS]?.icon ?? ''} ${itemName(shown)}`.trim();
+      else if (k === 'station') shown = t('station.' + shown);
+      s = s.replace(`{${k}}`, shown);
+    }
   return s;
 }
 
@@ -357,6 +383,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const speechLayer = root.querySelector('#speechLayer') as HTMLElement;
   const presenceLayer = root.querySelector('#presenceLayer') as HTMLElement;
   let focusRecipeId: string | null = null;
+  /** Craft menu: tab, selected recipe, batch size, last render signature, list scroll. */
+  let craftTab: 'all' | 'can' | CraftCat = 'all';
+  let craftSel: string | null = null;
+  let craftQty = 1;
+  let craftSig = '';
+  let focusScroll = false;
   let nativePromptKey = '';
   let dialogPanelKey = '';
   let craftMapKey = '';
@@ -1591,21 +1623,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const nodes = RECIPES.filter((r) => {
       if (craftMapFilter.station !== 'all' && (r.meta?.station ?? 'none') !== craftMapFilter.station)
         return false;
-      const tier = String(r.meta?.tier ?? (r.meta?.place ? 'build' : 'goods'));
-      if (craftMapFilter.cat !== 'all') {
-        const cat = craftMapFilter.cat;
-        if (cat === 'tools' && !['hammer', 'sling', 'lasso'].some((x) => r.id.includes(x) || r.output === x))
-          return false;
-        if (cat === 'food' && !['bread', 'jerky', 'flour', 'feed'].some((x) => r.output === x || r.id.includes(x)))
-          return false;
-        if (cat === 'build' && !r.meta?.place && !r.meta?.farm) return false;
-        if (cat === 'trade' && r.output !== 'trade_pack') return false;
-        if (cat === 'capture' && !['lasso', 'sling', 'net'].some((x) => r.id.includes(x))) return false;
-        if (cat === 'mid' && tier !== 'mid') return false;
-      }
+      if (craftMapFilter.cat !== 'all' && recipeCat(r) !== craftMapFilter.cat) return false;
       if (craftMapFilter.q) {
         const q = craftMapFilter.q.toLowerCase();
-        if (!r.id.includes(q) && !r.output.includes(q)) return false;
+        const out = recipeOutputId(r);
+        if (!out.includes(q) && !itemName(out).toLowerCase().includes(q)) return false;
       }
       return true;
     });
@@ -1625,7 +1647,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const edges: string[] = [];
     for (const a of layout) {
       for (const [costId] of Object.entries(a.r.cost)) {
-        const src = layout.find((n) => n.r.output === costId);
+        const src = layout.find((n) => !recipeSingle(n.r) && n.r.qty > 0 && n.r.output === costId);
         if (src) {
           edges.push(
             `<line x1="${src.x + NODE_W / 2}" y1="${src.y + NODE_H / 2}" x2="${a.x + NODE_W / 2}" y2="${a.y + NODE_H / 2}" stroke="rgba(196,161,90,.35)" stroke-width="2"/>`,
@@ -1634,8 +1656,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
     }
 
-    const labelOf = (id: string): string[] => {
-      const words = id.replace(/^craft_/, '').split('_');
+    const labelOf = (r: (typeof RECIPES)[number]): string[] => {
+      const words = itemName(recipeOutputId(r)).split(/\s+/);
       const lines: string[] = [];
       let cur = '';
       for (const w of words) {
@@ -1657,9 +1679,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         );
         const can = !locked && miss.length === 0;
         const cls = locked ? 'cm-locked' : can ? 'cm-ready' : 'cm-need';
-        const icon = ITEMS[r.output]?.icon ?? (locked ? '🔒' : '✨');
+        const icon = locked ? `🔒${recipeIcon(r)}` : recipeIcon(r);
         const goal = game.state.craftGoalId && r.id.replace(/^craft_/, '') === game.state.craftGoalId ? '📌' : '';
-        const lines = labelOf(r.id);
+        const lines = labelOf(r);
         return `<g class="cm-node ${cls}" data-cm="${r.id}" transform="translate(${x},${y})">
           <rect width="${NODE_W}" height="${NODE_H}" rx="14" />
           <text class="cm-ico" x="${NODE_W / 2}" y="32" text-anchor="middle" font-size="26">${icon}${goal}</text>
@@ -1673,11 +1695,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <h3>${t('menu.craftmap')}</h3>
         <select id="cmStation">
           <option value="all">${t('craftmap.all_stations')}</option>
-          ${['none', 'campfire', 'workbench', 'furnace'].map((s) => `<option value="${s}" ${craftMapFilter.station === s ? 'selected' : ''}>${s}</option>`).join('')}
+          ${['none', 'campfire', 'workbench', 'furnace'].map((s) => `<option value="${s}" ${craftMapFilter.station === s ? 'selected' : ''}>${s === 'none' ? t('craftmap.hand') : t('station.' + s)}</option>`).join('')}
         </select>
         <select id="cmCat">
           <option value="all">${t('craftmap.all_cats')}</option>
-          ${['tools', 'build', 'food', 'capture', 'trade', 'mid'].map((c) => `<option value="${c}" ${craftMapFilter.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+          ${CRAFT_CATS.map((c) => `<option value="${c}" ${craftMapFilter.cat === c ? 'selected' : ''}>${t('craft.tab.' + c)}</option>`).join('')}
         </select>
         <input id="cmQ" placeholder="${t('craftmap.search')}" value="${craftMapFilter.q}"/>
         <button type="button" id="cmCenter">${t('craftmap.center')}</button>
@@ -1813,17 +1835,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
               ? spec.name.en
               : spec.name.ru
             : t('craftmap.gather');
-          return `<li>${ITEMS[id]?.icon ?? id} ${id}: ${have}/${qty} · ${where}</li>`;
+          return `<li>${ITEMS[id]?.icon ?? '•'} ${itemName(id)}: ${have}/${qty} · ${where}</li>`;
         })
         .join('');
       sheet?.classList.add('has-card');
       card.hidden = false;
       card.innerHTML = `<div class="cmap-card-top">
-          <b>${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}</b>
-          <span class="muted">${t('craftmap.station')}: ${r.meta?.station ?? 'none'} · ${r.meta?.time ?? 2}s</span>
+          <b>${recipeIcon(r)} ${itemName(recipeOutputId(r))}</b>
+          <span class="muted">${t('craftmap.station')}: ${(r.meta?.station ?? 'none') === 'none' ? t('craftmap.hand') : t('station.' + r.meta!.station)} · ${fmt('craft.time', { s: recipeTime(r) })}</span>
         </div>
         <ul class="cmap-costs">${costs}</ul>
-        ${locked ? `<p class="bad">🔒 ${t('craftmap.unlock')}: ${r.meta?.unlock}</p>` : ''}
+        ${locked ? `<p class="bad">🔒 ${t('craftmap.unlock')}: ${itemName(String(r.meta?.unlock ?? ''))}</p>` : ''}
         <div class="row cmap-actions">
           <button type="button" data-cm-make="${r.id}" ${locked ? 'disabled' : ''}>${t('craftmap.make')}</button>
           <button type="button" data-cm-goal="${r.id}">📌 ${t('craftmap.goal')}</button>
@@ -1850,7 +1872,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       panelEl.dataset.gen = '';
       return;
     }
-    if (panelEl.querySelector(':scope > .pn-head') || panelEl.querySelector('.dialog-sheet, .craftmap-sheet, .hero-sheet')) return;
+    if (panelEl.querySelector(':scope > .pn-head') || panelEl.querySelector('.dialog-sheet, .craftmap-sheet, .hero-sheet, .craft-sheet')) return;
     const kids = Array.from(panelEl.children) as HTMLElement[];
     const h3 = kids.find((k) => k.tagName === 'H3');
     const closeBtns = kids.filter((k) => k.tagName === 'BUTTON' && k.hasAttribute('data-x'));
@@ -1890,6 +1912,354 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (!panelEl.hidden && !panelEl.querySelector(':scope > .pn-head')) frameGenericPanel();
   }).observe(panelEl, { childList: true });
 
+  // ---------- Craft menu (tabs · tiles · detail card · queue) ----------
+  const STATION_ICON: Record<string, string> = { campfire: '🔥', workbench: '🛠️', workbench_2: '🧰', furnace: '♨️' };
+  const RAW_SOURCES = ['wood', 'stone', 'fiber', 'scrap', 'hide', 'meat', 'bone'];
+  const LOCK_NEEDS: Record<string, string> = { furnace: 'furnace', workbench: 'workbench' };
+
+  function craftHave(id: string): number {
+    return game.state.inventory.find((i) => i.id === id)?.qty ?? 0;
+  }
+
+  type CraftView = {
+    r: (typeof RECIPES)[number];
+    out: string;
+    icon: string;
+    name: string;
+    locked: boolean;
+    stationOk: boolean;
+    max: number;
+    can: boolean;
+    missing: number;
+  };
+
+  function craftView(r: (typeof RECIPES)[number]): CraftView {
+    const out = recipeOutputId(r);
+    const locked = recipeLocked(game.state, r);
+    const stationOk = nearStation(game.state, r.meta?.station ?? 'none');
+    const max = craftMaxQty(game.state, r);
+    const missing = Object.entries(r.cost).filter(([id, q]) => craftHave(id) < (q ?? 0)).length;
+    return {
+      r,
+      out,
+      icon: recipeIcon(r),
+      name: itemName(out),
+      locked,
+      stationOk,
+      max,
+      can: !locked && stationOk && max > 0,
+      missing,
+    };
+  }
+
+  function craftSignature(): string {
+    const st = game.state;
+    const near = ['campfire', 'workbench', 'workbench_2', 'furnace'].map((k) => (nearStation(st, k) ? 1 : 0)).join('');
+    return [
+      getLocale(),
+      craftTab,
+      craftSel,
+      craftQty,
+      st.inventory.map((i) => i.id + i.qty).join(','),
+      st.craftQueue.map((j) => j.recipeId + j.qty).join(','),
+      st.unlockedRecipes.length,
+      near,
+      Math.floor(st.labor.points),
+      st.craftGoalId,
+    ].join('|');
+  }
+
+  function renderCraftPanel() {
+    const st = game.state;
+    if (focusRecipeId) {
+      craftSel = focusRecipeId;
+      craftTab = 'all';
+      craftQty = 1;
+      focusRecipeId = null;
+      focusScroll = true;
+    }
+    const views = RECIPES.map(craftView);
+    const inTab = (v: CraftView) =>
+      craftTab === 'all' ? true : craftTab === 'can' ? v.can : recipeCat(v.r) === craftTab;
+    // ready first, then closest to ready, locked last
+    const rank = (v: CraftView) => (v.locked ? 3 : v.can ? 0 : v.stationOk ? 1 + v.missing * 0.01 : 2);
+    const list = views.filter(inTab).sort((a, b) => rank(a) - rank(b));
+    if (!craftSel || !views.some((v) => v.r.id === craftSel)) craftSel = (list[0] ?? views[0])!.r.id;
+    const sel = views.find((v) => v.r.id === craftSel)!;
+    const single = recipeSingle(sel.r);
+    craftQty = Math.max(1, Math.min(single ? 1 : Math.max(1, sel.max), craftQty));
+
+    const prevList = panelEl.querySelector('.cs-list') as HTMLElement | null;
+    const keepScroll = prevList?.scrollTop ?? 0;
+    const prevDetail = panelEl.querySelector('.cs-dscroll') as HTMLElement | null;
+    const keepDetail = prevDetail?.scrollTop ?? 0;
+    craftSig = craftSignature();
+    panelEl.dataset.craft = '1';
+
+    const near = (['campfire', 'workbench', 'furnace'] as const).filter((k) => nearStation(st, k));
+    const nearHtml = near.length
+      ? `${t('craft.near')} ${near.map((k) => `<span class="cs-st">${STATION_ICON[k]} ${t('station.' + k)}</span>`).join('')}`
+      : `<span class="muted">${t('craft.near_none')}</span>`;
+
+    const tabs = (['all', 'can', ...CRAFT_CATS] as const)
+      .map((k) => {
+        const n = views.filter((v) => (k === 'all' ? true : k === 'can' ? v.can : recipeCat(v.r) === k)).length;
+        const ready = views.filter((v) => v.can && (k === 'all' || k === 'can' || recipeCat(v.r) === k)).length;
+        return `<button type="button" class="cs-tab ${craftTab === k ? 'on' : ''}" data-ctab="${k}">${t('craft.tab.' + k)}${
+          k === 'can' ? ` <b>${n}</b>` : ready ? ` <i class="cs-dot">${ready}</i>` : ''
+        }</button>`;
+      })
+      .join('');
+
+    const tiles = list.length
+      ? list
+          .map((v) => {
+            const st0 = v.r.meta?.station ?? 'none';
+            const badge = v.locked
+              ? '🔒'
+              : v.can
+                ? '✓'
+                : !v.stationOk
+                  ? STATION_ICON[st0] ?? '✗'
+                  : `−${v.missing}`;
+            const cls = v.locked ? 'locked' : v.can ? 'can' : 'miss';
+            return `<button type="button" class="cs-tile ${cls} ${v.r.id === craftSel ? 'sel' : ''}" data-rid="${v.r.id}">
+              <span class="cs-ico">${v.icon}</span>
+              <span class="cs-nm">${v.name}</span>
+              ${v.r.qty > 1 ? `<span class="cs-q">×${v.r.qty}</span>` : ''}
+              <span class="cs-badge">${badge}</span>
+            </button>`;
+          })
+          .join('')
+      : `<p class="muted cs-empty">${t('craft.empty_tab')}</p>`;
+
+    // detail card
+    const costRows = Object.entries(sel.r.cost)
+      .map(([id, q]) => {
+        const need = (q ?? 0) * craftQty;
+        const have = craftHave(id);
+        const ok = have >= need;
+        const maker = RECIPES.find((x) => x.output === id && !x.meta?.place && !x.meta?.farm && x.qty > 0);
+        const hint = ok
+          ? ''
+          : maker
+            ? `<button type="button" class="cs-go" data-go="${maker.id}">${t('craft.go_make')}</button>`
+            : `<small class="cs-src">${t(RAW_SOURCES.includes(id) ? 'craft.src.' + id : 'craft.src.other')}</small>`;
+        return `<li class="${ok ? 'ok' : 'no'}">
+          <span class="cs-ci">${ITEMS[id as keyof typeof ITEMS]?.icon ?? '•'}</span>
+          <span class="cs-cn">${itemName(id)}</span>
+          <b class="cs-cq">${have}/${need}</b>
+          ${hint}
+        </li>`;
+      })
+      .join('');
+    const stKey = sel.r.meta?.station ?? 'none';
+    const stationRow =
+      stKey !== 'none'
+        ? `<li class="${sel.stationOk ? 'ok' : 'no'}"><span class="cs-ci">${STATION_ICON[stKey] ?? '🛠️'}</span><span class="cs-cn">${t('station.' + stKey)}</span><b class="cs-cq">${sel.stationOk ? '✓' : '✗'}</b></li>`
+        : '';
+    const labor = (sel.r.meta?.labor ?? 0) * craftQty;
+    const laborRow = labor
+      ? `<li class="${st.labor.points >= labor ? 'ok' : 'no'}"><span class="cs-ci">💪</span><span class="cs-cn">${t('hud.labor')}</span><b class="cs-cq">${Math.floor(st.labor.points)}/${labor}</b></li>`
+      : '';
+    const queueFull = st.craftQueue.length >= CRAFT_QUEUE_MAX;
+    const lockWhat = LOCK_NEEDS[String(sel.r.meta?.unlock)] ?? String(sel.r.meta?.unlock ?? '');
+    const reason = sel.locked
+      ? fmt('craft.cant.locked', { what: `${GOAL_META[lockWhat as keyof typeof GOAL_META]?.icon ?? ''} ${itemName(lockWhat)}` })
+      : !sel.stationOk
+        ? fmt('craft.cant.station', { station: stKey })
+        : sel.missing || craftQty > sel.max
+          ? labor && st.labor.points < labor
+            ? t('craft.cant.labor')
+            : t('craft.cant.items')
+          : queueFull
+            ? t('craft.cant.queue')
+            : '';
+    const canMake = !reason;
+    const goalId = sel.r.meta?.goalId ? String(sel.r.meta.goalId) : sel.r.id.replace(/^craft_/, '');
+    const isGoal = st.craftGoalId === goalId;
+    const outN = sel.r.qty > 0 ? sel.r.qty * craftQty : 1;
+    const desc = t('craft.desc.' + sel.out);
+    const qtyRow = single
+      ? ''
+      : `<div class="cs-qty">
+          <button type="button" data-q="-1" ${craftQty <= 1 ? 'disabled' : ''}>−</button>
+          <b>×${craftQty}</b>
+          <button type="button" data-q="1" ${craftQty >= Math.max(1, sel.max) ? 'disabled' : ''}>+</button>
+          <button type="button" data-q="max" ${sel.max <= 1 ? 'disabled' : ''}>${t('craft.qty_max')}${sel.max > 1 ? ` ${sel.max}` : ''}</button>
+        </div>`;
+    const detail = `<div class="cs-dscroll">
+      <div class="cs-hero ${sel.can ? 'can' : ''}"><span>${sel.icon}</span></div>
+      <h4 class="cs-title">${sel.name}${sel.r.qty > 1 ? ` <small>×${sel.r.qty}</small>` : ''}</h4>
+      ${desc !== 'craft.desc.' + sel.out ? `<p class="cs-desc">${desc}</p>` : ''}
+      <ul class="cs-costs">${costRows}${stationRow}${laborRow}</ul>
+      <div class="cs-meta"><span>${fmt('craft.time', { s: Math.round(recipeTime(sel.r) * craftQty * 10) / 10 })}</span>${
+        sel.r.qty > 0 ? `<span>${fmt('craft.makes', { n: outN })}</span>` : ''
+      }</div>
+      ${reason ? `<p class="cs-why">${reason}</p>` : ''}
+      </div>
+      <div class="cs-dfoot">
+      ${qtyRow}
+      <div class="cs-actions">
+        <button type="button" class="cs-make" data-make="1" ${canMake ? '' : 'disabled'}>🔨 ${
+          single ? (sel.r.meta?.place || sel.r.meta?.farm ? t('craft.make_place') : t('craft.make')) : fmt('craft.make_n', { n: craftQty })
+        }</button>
+        <button type="button" class="cs-goal ${isGoal ? 'on' : ''}" data-goal="1" title="${isGoal ? t('craft.goal_on') : t('craft.goal')}">📌</button>
+      </div></div>`;
+
+    const queue = st.craftQueue.length
+      ? `<div class="cs-queue">
+          <span class="cs-qlabel">${t('craft.queue')}</span>
+          ${st.craftQueue
+            .map((j, i) => {
+              const r = RECIPES.find((x) => x.id === j.recipeId);
+              const ic = r ? recipeIcon(r) : '✨';
+              const nm = r ? itemName(recipeOutputId(r)) : j.recipeId;
+              const pct = Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100);
+              const left = Math.max(0, Math.ceil(j.duration - j.progress));
+              return `<div class="cs-job ${i === 0 ? 'active' : ''}" data-job="${i}">
+                <span class="cs-jico">${ic}</span>
+                <span class="cs-jtx"><b>${nm} ×${j.qty}</b><em class="cs-jleft">${i === 0 ? fmt('craft.queue_left', { s: left }) : '…'}</em></span>
+                <i class="cs-jbar" style="width:${pct}%"></i>
+                <button type="button" class="cs-jx" data-cqx="${i}" aria-label="cancel">✕</button>
+              </div>`;
+            })
+            .join('')}
+        </div>`
+      : '';
+
+    panelEl.innerHTML = `<div class="craft-sheet">
+      <div class="cs-head">
+        <h3>${t('craft.title')}</h3>
+        <span class="cs-near">${nearHtml}</span>
+        <button type="button" class="cs-map" data-cmap="1">🗺️</button>
+        <button type="button" class="pn-x" data-x="1" aria-label="${t('ui.close')}">✕</button>
+      </div>
+      <div class="cs-tabs">${tabs}</div>
+      <div class="cs-body">
+        <div class="cs-list">${tiles}</div>
+        <div class="cs-detail">${detail}</div>
+      </div>
+      ${queue}
+    </div>`;
+
+    const list2 = panelEl.querySelector('.cs-list') as HTMLElement;
+    list2.scrollTop = keepScroll;
+    (panelEl.querySelector('.cs-dscroll') as HTMLElement).scrollTop = keepDetail;
+    panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
+    panelEl.querySelector('[data-cmap]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: 'craftmap' }));
+    panelEl.querySelectorAll<HTMLElement>('[data-ctab]').forEach((b) =>
+      b.addEventListener('click', () => {
+        craftTab = b.dataset.ctab as typeof craftTab;
+        list2.scrollTop = 0;
+        const first = RECIPES.map(craftView).filter((v) =>
+          craftTab === 'all' ? true : craftTab === 'can' ? v.can : recipeCat(v.r) === craftTab,
+        );
+        if (first.length && !first.some((v) => v.r.id === craftSel)) {
+          craftSel = (first.find((v) => v.can) ?? first[0])!.r.id;
+          craftQty = 1;
+        }
+        renderCraftPanel();
+        (panelEl.querySelector('.cs-list') as HTMLElement).scrollTop = 0;
+      }),
+    );
+    panelEl.querySelectorAll<HTMLElement>('[data-rid]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (craftSel !== b.dataset.rid) craftQty = 1;
+        craftSel = b.dataset.rid!;
+        renderCraftPanel();
+      }),
+    );
+    panelEl.querySelectorAll<HTMLElement>('[data-go]').forEach((b) =>
+      b.addEventListener('click', () => {
+        craftSel = b.dataset.go!;
+        craftQty = 1;
+        craftTab = 'all';
+        renderCraftPanel();
+        panelEl.querySelector('.cs-tile.sel')?.scrollIntoView({ block: 'nearest' });
+      }),
+    );
+    panelEl.querySelectorAll<HTMLElement>('[data-q]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const q = b.dataset.q!;
+        craftQty = q === 'max' ? Math.max(1, sel.max) : craftQty + Number(q);
+        renderCraftPanel();
+      }),
+    );
+    panelEl.querySelector('[data-make]')?.addEventListener('click', () => {
+      game.command({ type: 'craftQueue', recipeId: sel.r.id, qty: craftQty });
+      const hero = panelEl.querySelector('.cs-hero');
+      craftQty = 1;
+      renderCraftPanel();
+      panelEl.querySelector('.cs-hero')?.classList.add('pop');
+      void hero;
+    });
+    panelEl.querySelector('[data-goal]')?.addEventListener('click', () => {
+      game.command({ type: 'setCraftMapGoal', recipeId: goalId });
+      renderCraftPanel();
+    });
+    panelEl.querySelectorAll<HTMLElement>('[data-cqx]').forEach((b) =>
+      b.addEventListener('click', () => {
+        game.command({ type: 'craftCancel', index: Number(b.dataset.cqx) });
+        renderCraftPanel();
+      }),
+    );
+    if (focusScroll) {
+      focusScroll = false;
+      panelEl.querySelector('.cs-tile.sel')?.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  const craftBtn = root.querySelector('[data-act="craft"]') as HTMLElement | null;
+  let craftChipTxt = '';
+  /** HUD 🔨 button: swings and shows "icon · seconds left" while the queue runs and the menu is closed. */
+  function renderCraftChip() {
+    if (!craftBtn) return;
+    const q = game.state.craftQueue;
+    const on = q.length > 0 && game.state.panel !== 'craft';
+    craftBtn.classList.toggle('crafting', on);
+    let chip = craftBtn.querySelector('.craft-chip') as HTMLElement | null;
+    if (!on) {
+      chip?.remove();
+      craftChipTxt = '';
+      return;
+    }
+    const j = q[0]!;
+    const r = RECIPES.find((x) => x.id === j.recipeId);
+    const left = Math.max(0, Math.ceil(q.reduce((a, x) => a + x.duration - x.progress, 0)));
+    const txt = `${r ? recipeIcon(r) : '✨'} ${left}${getLocale() === 'en' ? 's' : 'с'}${q.length > 1 ? ` +${q.length - 1}` : ''}`;
+    if (!chip) {
+      chip = document.createElement('span');
+      chip.className = 'craft-chip';
+      chip.innerHTML = '<b></b><i></i>';
+      craftBtn.appendChild(chip);
+    }
+    if (txt !== craftChipTxt) {
+      craftChipTxt = txt;
+      (chip.firstChild as HTMLElement).textContent = txt;
+    }
+    (chip.lastChild as HTMLElement).style.width = `${Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100)}%`;
+  }
+
+  /** Every frame while the craft menu is open: move progress bars; re-render when the bag/queue/stations change. */
+  function tickCraftPanel() {
+    if (craftSignature() !== craftSig) {
+      renderCraftPanel();
+      return;
+    }
+    game.state.craftQueue.forEach((j, i) => {
+      const row = panelEl.querySelector(`.cs-job[data-job="${i}"]`);
+      if (!row) return;
+      const bar = row.querySelector('.cs-jbar') as HTMLElement | null;
+      if (bar) bar.style.width = `${Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100)}%`;
+      if (i === 0) {
+        const left = row.querySelector('.cs-jleft');
+        const txt = fmt('craft.queue_left', { s: Math.max(0, Math.ceil(j.duration - j.progress)) });
+        if (left && left.textContent !== txt) left.textContent = txt;
+      }
+    });
+  }
+
   function renderPanel() {
     renderPanelInner();
     frameGenericPanel();
@@ -1900,6 +2270,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     root.classList.toggle('cmap-open', p === 'craftmap');
     root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
     panelEl.dataset.hero = p === 'hero' ? '1' : '';
+    panelEl.dataset.craft = p === 'craft' || p === 'blueprints' ? '1' : '';
+    root.classList.toggle('craft-open', p === 'craft' || p === 'blueprints');
     if (!p || p === 'menu' || p === 'pause') {
       panelEl.hidden = true;
       panelEl.dataset.dlg = '';
@@ -2161,67 +2533,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     } else if (p === 'hero') {
       renderHeroPanel();
     } else if (p === 'craft' || p === 'blueprints') {
-      const q = game.state.craftQueue;
-      const queueHtml = q.length
-        ? `<div class="craft-queue">${q
-            .map(
-              (j, i) =>
-                `<div class="cq-row"><span>${j.recipeId.replace(/^craft_/, '')} ×${j.qty}</span><i style="width:${Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100)}%"></i><button type="button" data-cqx="${i}">✕</button></div>`,
-            )
-            .join('')}</div>`
-        : '';
-      panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>
-        <div class="row"><button type="button" data-cmap="1">${t('menu.craftmap')}</button></div>
-        ${queueHtml}
-        <p class="hint">${t('craft.hint')}</p>
-        ${RECIPES.map((r) => {
-          const have = (id: string) => game.state.inventory.find((i) => i.id === id)?.qty ?? 0;
-          const miss = Object.entries(r.cost).filter(([id, qty]) => have(id) < (qty ?? 0));
-          const locked =
-            !game.state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
-          const focus = focusRecipeId === r.id ? 'focus' : '';
-          const meta = r.meta as { place?: string; farm?: boolean; station?: string } | undefined;
-          const outId = meta?.place ?? (meta?.farm ? 'farm_plot' : r.output);
-          const k = 'item.' + outId;
-          const name = t(k) !== k ? t(k) : outId;
-          const icon = ITEMS[r.output as keyof typeof ITEMS]?.icon ?? '✨';
-          const chips = Object.entries(r.cost)
-            .map(([id, qty]) => {
-              const ok = have(id) >= (qty ?? 0);
-              const ik = 'item.' + id;
-              return `<span class="cost ${ok ? 'ok' : 'no'}" title="${t(ik) !== ik ? t(ik) : id}">${ITEMS[id as keyof typeof ITEMS]?.icon ?? id} ${have(id)}/${qty}</span>`;
-            })
-            .join('');
-          const stationOk = nearStation(game.state, meta?.station ?? 'none');
-          const station = meta?.station && meta.station !== 'none' ? `<span class="station ${stationOk ? 'ok' : 'no'}">${stationOk ? '✓' : '✗'} ${t('craft.need_station')} ${t('station.' + meta.station)}</span>` : '';
-          if (!stationOk) miss.push(['station', 1]);
-          return `<div class="recipe-row ${miss.length ? 'miss' : 'can'} ${locked ? 'locked' : ''} ${focus}">
-            <div class="rr-name">${icon} <b>${name}</b>${r.qty > 1 ? ` ×${r.qty}` : ''}${locked ? ' 🔒' : ''}</div>
-            <div class="rr-cost">${chips}${station}</div>
-            <button type="button" class="recipe ${miss.length ? 'miss' : ''}" data-r="${r.id}" ${locked || miss.length ? 'disabled' : ''}>${t('craft.make')}</button>
-          </div>`;
-        }).join('')}<button data-x="1">✕</button>`;
-      panelEl.querySelector('[data-cmap]')?.addEventListener('click', () => {
-        game.command({ type: 'openPanel', panel: 'craftmap' });
-      });
-      panelEl.querySelectorAll('[data-cqx]').forEach((b) =>
-        b.addEventListener('click', () => {
-          game.command({ type: 'craftCancel', index: Number((b as HTMLElement).dataset.cqx) });
-          renderPanel();
-        }),
-      );
-      panelEl.querySelectorAll('[data-r]').forEach((b) =>
-        b.addEventListener('click', () => {
-          const id = (b as HTMLElement).dataset.r!;
-          focusRecipeId = id;
-          game.command({ type: 'craftQueue', recipeId: id, qty: 1 });
-          renderPanel();
-        }),
-      );
-      if (focusRecipeId) {
-        const focused = panelEl.querySelector(`[data-r="${focusRecipeId}"]`) as HTMLElement | null;
-        focused?.scrollIntoView({ block: 'nearest' });
-      }
+      renderCraftPanel();
     } else if (p === 'build') {
       const me = game.state.player.position;
       const mine = game.state.builds
@@ -3056,12 +3368,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         lastDialogSig = dlgSig;
         dialogPanelKey = '';
         renderPanel();
-      } else if (g.state.panel === 'craft' && g.state.craftQueue.length) {
-        g.state.craftQueue.forEach((j, i) => {
-          const bar = panelEl.querySelector(`.cq-row:nth-child(${i + 1}) i`) as HTMLElement | null;
-          if (bar) bar.style.width = `${Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100)}%`;
-        });
+      } else if (g.state.panel === 'craft') {
+        tickCraftPanel();
       }
+      renderCraftChip();
       renderHotbar();
       renderGather();
       renderNative(); // after gather so Talk prompt wins over harvest ring

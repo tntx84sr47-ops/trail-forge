@@ -154,7 +154,9 @@ export type GameEvent =
   | { type: 'fx'; name: string; x: number; y: number; z: number }
   | { type: 'sound'; name: string }
   | { type: 'gatherHit'; kind: string; item: string; qty: number; x: number; y: number; z: number; felled: boolean }
-  | { type: 'craft'; item: string };
+  | { type: 'craft'; item: string; icon?: string; qty?: number; x?: number; y?: number; z?: number }
+  /** One hammer/knife stroke while the craft queue runs (sparks + sound). */
+  | { type: 'craftHit'; x: number; y: number; z: number; station: string };
 
 export interface Vec3 {
   x: number;

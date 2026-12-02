@@ -89,9 +89,9 @@ describe('A1 hintsFor craft clouds', () => {
     expect(h.goal?.missing.cloth).toBe(4);
     const line = formatGoalLine(h.goal!);
     expect(line).toContain('🛖');
-    expect(line).toContain('🪵2/6');
+    expect(line).toContain('🪚2/6');
     expect(line).toContain('🧵0/4');
-    expect(line).toContain('🪵4');
+    expect(line).toContain('🪚4');
     expect(line).toContain('🧵4');
   });
 

@@ -950,7 +950,11 @@ function frame(now: number) {
 
   const p = game.state.player;
   camRig.showcase =
-    game.state.panel === 'hero' ? { dist: 3.1, shift: -1.0 } : showcaseShot ? { dist: 4.0, shift: 0 } : null;
+    game.state.panel === 'hero' || game.state.panel === 'craft'
+      ? game.state.panel === 'craft'
+        ? { dist: 4.4, shift: -3.4 } // craft menu covers the right 2/3: hero works in the left third
+        : { dist: 3.1, shift: -1.0 }
+      : showcaseShot ? { dist: 4.0, shift: 0 } : null;
   if (character.id !== p.id) rebuildHero();
   else if (p.id === 'hero' && JSON.stringify(game.state.heroLook) !== heroLookKey) {
     rebuildHero();
@@ -973,7 +977,8 @@ function frame(now: number) {
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   character.setAnim(p.anim);
   character.setSlots?.(p.slots);
-  const tool = game.state.hotbar[game.state.hotbarIndex];
+  // crafting: the hero holds a hammer while the craft queue runs
+  const tool = p.anim === 'craft' ? 'hammer' : game.state.hotbar[game.state.hotbarIndex];
   if (tool !== toolPulse) {
     toolPulse = tool || '';
     character.holdTool(tool);

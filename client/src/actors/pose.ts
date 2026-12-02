@@ -38,7 +38,7 @@ export type PoseVec = Record<Key, number>;
 
 const blank = (): PoseVec => Object.fromEntries(KEYS.map((k) => [k, 0])) as PoseVec;
 
-export const WORK_ANIMS = ['work', 'build', 'chop', 'mine', 'swing_axe', 'swing_pick', 'use_tool', 'help', 'fight', 'carry', 'talk', 'harvest'];
+export const WORK_ANIMS = ['work', 'build', 'chop', 'mine', 'swing_axe', 'swing_pick', 'use_tool', 'help', 'fight', 'carry', 'talk', 'harvest', 'craft'];
 
 export class Poser {
   anim = 'idle';
@@ -94,9 +94,11 @@ export class Poser {
         : fallback
       : a.startsWith('swing') || a === 'use_tool' || a === 'work' || a === 'build' || a === 'hammer' || a === 'fight' || a === 'help'
         ? 7
-        : a === 'swim' || a === 'harvest'
-          ? 4.5
-          : 1.6;
+        : a === 'craft'
+          ? (Math.PI * 2) / 0.6 // one stroke per craftHit event (0.6 s)
+          : a === 'swim' || a === 'harvest'
+            ? 4.5
+            : 1.6;
     this.phase += dt * rate;
     this.compute(a);
     if (this.opts.stiffKneeL) {
@@ -221,6 +223,24 @@ export class Poser {
         T.eLx = -1.2;
         T.torsoRY = w * 0.35;
       }
+    } else if (a === 'craft') {
+      // crafting on the knee: left hand holds the piece, right hand hammers it; body bobs with each stroke
+      const w = Math.sin(ph);
+      const strike = Math.max(0, -w);
+      T.bodyY = -0.42;
+      T.torsoRX = 0.42 + strike * 0.12;
+      T.hLx = -1.45;
+      T.kLx = 1.45;
+      T.hRx = -0.05;
+      T.kRx = 1.6;
+      T.sLx = -1.0;
+      T.eLx = -0.9;
+      T.sLz = 0.1;
+      T.sRx = -2.2 + strike * 1.6;
+      T.eRx = -0.9 + strike * 0.5;
+      T.sRz = -0.1;
+      T.torsoRY = -0.12 + w * 0.05;
+      T.headRX = 0.35;
     } else if (a === 'hammer') {
       const w = Math.sin(ph);
       const strike = Math.max(0, -w);

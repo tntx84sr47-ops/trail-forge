@@ -36,6 +36,10 @@ export interface Recipe {
     time?: number;
     tier?: 'raw' | 'mid' | 'goods' | 'build';
     unlock?: string;
+    /** Craft menu tab. */
+    cat?: 'tools' | 'clothes' | 'food' | 'build' | 'materials';
+    /** Icon for recipes whose output is a placed object (campfire, tent…), not an item. */
+    icon?: string;
   };
 }
 

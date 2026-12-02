@@ -895,3 +895,141 @@ button.squish { scale: .9; }
 html, body { height: 100%; position: fixed; inset: 0; }
 #app { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; }
 @supports (height: 100svh) { @media (display-mode: browser) { #app { height: 100dvh; } } }
+
+/* Claude: craft menu — right-hand sheet (hero crafts on the left), tabs · tiles · detail · queue */
+#hud.craft-open .thought-layer, #hud.craft-open .top-actions .fps-chip { visibility: hidden; }
+.panel[data-craft="1"] {
+  position: fixed; left: auto; right: 0; top: 0; bottom: 0; transform: none;
+  width: min(600px, 66vw); height: 100vh; height: 100dvh; max-height: none;
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 10px;
+  border-radius: 18px 0 0 18px; border: 0; border-left: 1px solid rgba(196,161,90,.45);
+  background: linear-gradient(180deg, rgb(24,20,13), rgb(13,15,11));
+  box-shadow: -10px 0 30px rgba(0,0,0,.45); z-index: 20; overflow: hidden;
+  display: flex !important; flex-direction: column; align-items: stretch !important;
+  animation: cs-in .22s ease-out;
+}
+@keyframes cs-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.panel[data-craft="1"] > * { margin-bottom: 0; max-height: none; }
+.craft-sheet { display: flex; flex-direction: column; min-height: 0; height: 100%; gap: 6px; overflow: hidden; }
+.craft-sheet .cs-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.craft-sheet .cs-head h3 { margin: 0; font-size: 17px; white-space: nowrap; color: #f1dfb2; letter-spacing: .3px; }
+.craft-sheet .cs-near { flex: 1 1 auto; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.craft-sheet .cs-st { margin-left: 6px; color: #9fe0a0; }
+.craft-sheet .cs-map, .craft-sheet .pn-x { min-width: 44px; min-height: 40px; border-radius: 10px; font-size: 18px; }
+.craft-sheet .cs-tabs { display: flex; gap: 6px; overflow-x: auto; flex: 0 0 auto; padding-bottom: 2px; scrollbar-width: none; touch-action: pan-x; }
+.craft-sheet .cs-tabs::-webkit-scrollbar { display: none; }
+.craft-sheet .cs-tab {
+  flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(196,161,90,.3);
+  background: rgba(255,255,255,.05); color: var(--ink); font: 600 13px Outfit, sans-serif; white-space: nowrap;
+}
+.craft-sheet .cs-tab.on { background: linear-gradient(180deg, #c4a15a, #94753a); color: #1d150a; border-color: #e0c27e; }
+.craft-sheet .cs-tab b { margin-left: 2px; }
+.craft-sheet .cs-dot { font-style: normal; display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #3d7a46; color: #eaffea; font-size: 11px; line-height: 18px; }
+.craft-sheet .cs-tab.on .cs-dot { background: #1d150a; color: #ffe8a8; }
+.craft-sheet .cs-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 40%); gap: 8px; }
+.craft-sheet .cs-list {
+  min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; align-content: start; padding: 2px;
+}
+.craft-sheet .cs-empty { grid-column: 1 / -1; font-size: 13px; padding: 12px 4px; }
+.craft-sheet .cs-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 82px; padding: 6px 4px 5px; border-radius: 12px; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.1); font: 600 11px Outfit, sans-serif; transition: transform .12s, border-color .12s;
+}
+.craft-sheet .cs-tile .cs-ico { font-size: 28px; line-height: 1.1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.craft-sheet .cs-tile .cs-nm { max-width: 100%; line-height: 1.15; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.craft-sheet .cs-tile .cs-q { position: absolute; left: 5px; top: 4px; font-size: 10px; color: #f1dfb2; }
+.craft-sheet .cs-tile .cs-badge {
+  position: absolute; right: 4px; top: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  font-size: 10px; line-height: 18px; text-align: center; background: rgba(0,0,0,.45); color: #ffb3a8;
+}
+.craft-sheet .cs-tile.can { border-color: rgba(125,186,106,.75); background: linear-gradient(180deg, rgba(90,150,80,.28), rgba(40,70,36,.16)); }
+.craft-sheet .cs-tile.can .cs-badge { background: #3d7a46; color: #eaffea; }
+.craft-sheet .cs-tile.miss .cs-ico { opacity: .72; }
+.craft-sheet .cs-tile.locked { opacity: .45; }
+.craft-sheet .cs-tile.sel { border-color: #e0c27e; box-shadow: 0 0 0 2px rgba(224,194,126,.55) inset, 0 0 14px rgba(224,194,126,.25); transform: translateY(-1px); }
+.craft-sheet .cs-detail {
+  min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: rgba(0,0,0,.28); border: 1px solid rgba(196,161,90,.25); border-radius: 14px;
+}
+.craft-sheet .cs-dscroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+}
+.craft-sheet .cs-dfoot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; padding: 6px 8px 8px; border-top: 1px solid rgba(196,161,90,.2); }
+.craft-sheet .cs-hero {
+  align-self: center; flex: 0 0 auto; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 34px;
+  background: radial-gradient(circle at 50% 40%, rgba(255,226,150,.22), rgba(0,0,0,0) 70%);
+}
+.craft-sheet .cs-hero.can span { animation: cs-bob 1.6s ease-in-out infinite; }
+.craft-sheet .cs-hero.pop span { animation: cs-pop .45s ease-out; }
+@keyframes cs-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px) scale(1.04); } }
+@keyframes cs-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1); } }
+.craft-sheet .cs-title { margin: 0; text-align: center; font-size: 15px; color: #f1dfb2; }
+.craft-sheet .cs-title small { color: var(--muted); font-weight: 600; }
+.craft-sheet .cs-desc { margin: 0; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.3; }
+.craft-sheet .cs-costs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.craft-sheet .cs-costs li {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 6px; row-gap: 2px;
+  padding: 4px 6px; border-radius: 9px; background: rgba(255,255,255,.05); font-size: 12px;
+}
+.craft-sheet .cs-costs li.ok { box-shadow: inset 3px 0 0 #7dba6a; }
+.craft-sheet .cs-costs li.no { box-shadow: inset 3px 0 0 #d9544d; }
+.craft-sheet .cs-ci { font-size: 16px; text-align: center; }
+.craft-sheet .cs-cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.craft-sheet .cs-costs li.ok .cs-cq { color: #9fe0a0; }
+.craft-sheet .cs-costs li.no .cs-cq { color: #ff8a7a; }
+.craft-sheet .cs-src { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
+.craft-sheet .cs-go { grid-column: 2 / -1; justify-self: start; min-height: 30px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; background: rgba(196,161,90,.2); color: #f1dfb2; border: 1px solid rgba(196,161,90,.45); }
+.craft-sheet .cs-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); }
+.craft-sheet .cs-qty { display: flex; align-items: center; gap: 6px; }
+.craft-sheet .cs-qty button { min-width: 40px; min-height: 34px; height: 34px; border-radius: 9px; font-size: 16px; }
+.craft-sheet .cs-qty button[data-q="max"] { flex: 1 1 auto; font-size: 12px; }
+.craft-sheet .cs-qty b { min-width: 34px; text-align: center; font-size: 15px; }
+.craft-sheet .cs-why { margin: 0; font-size: 12px; color: #ffb3a8; text-align: center; }
+.craft-sheet .cs-actions { display: flex; gap: 6px; }
+.craft-sheet .cs-make {
+  flex: 1 1 auto; min-height: 46px; border-radius: 12px; font: 700 15px Outfit, sans-serif; color: #fff;
+  background: linear-gradient(180deg, #4f8a57, #2f5d37); border: 1px solid #8fd08f; box-shadow: 0 3px 0 #1d3b22;
+}
+.craft-sheet .cs-make:disabled { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.15); color: var(--muted); box-shadow: none; }
+.craft-sheet .cs-make:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #1d3b22; }
+.craft-sheet .cs-goal { flex: 0 0 46px; min-height: 46px; border-radius: 12px; font-size: 18px; }
+.craft-sheet .cs-goal.on { background: rgba(196,161,90,.3); border-color: #e0c27e; }
+.craft-sheet .cs-queue {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding-top: 6px; border-top: 1px solid rgba(196,161,90,.25);
+}
+.craft-sheet .cs-qlabel { flex: 0 0 auto; font-size: 11px; color: var(--muted); }
+.craft-sheet .cs-job {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-width: 150px; max-width: 210px;
+  padding: 4px 4px 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); overflow: hidden;
+}
+.craft-sheet .cs-job.active { border-color: rgba(224,194,126,.6); }
+.craft-sheet .cs-jico { font-size: 22px; }
+.craft-sheet .cs-job.active .cs-jico { animation: cs-hammer .6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes cs-hammer { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-14deg) translateY(-2px); } 55% { transform: rotate(6deg) scale(1.08); } }
+.craft-sheet .cs-jtx { display: flex; flex-direction: column; min-width: 0; font-size: 11px; line-height: 1.2; }
+.craft-sheet .cs-jtx b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.craft-sheet .cs-jtx em { font-style: normal; color: #f1dfb2; }
+.craft-sheet .cs-jbar { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #c4a15a, #ffe38a); transition: width .1s linear; }
+.craft-sheet .cs-jx { margin-left: auto; min-width: 34px; min-height: 34px; border-radius: 8px; font-size: 14px; }
+@media (max-width: 700px) {
+  .panel[data-craft="1"] { width: min(600px, 70vw); }
+  .craft-sheet .cs-body { grid-template-columns: minmax(0, 1fr) minmax(170px, 46%); }
+  .craft-sheet .cs-list { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+  .craft-sheet .cs-near { display: none; }
+}
+
+/* craft-in-progress chip on the HUD 🔨 button when the menu is closed */
+.icon-btn[data-act="craft"] { position: relative; overflow: visible; }
+.icon-btn[data-act="craft"].crafting { border-color: #e0c27e; animation: cs-btn 0.6s ease-in-out infinite; }
+@keyframes cs-btn { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,194,126,0); } 40% { box-shadow: 0 0 0 4px rgba(224,194,126,.45); } }
+.craft-chip {
+  position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 7px; border-radius: 9px; background: rgba(0,0,0,.72); border: 1px solid rgba(224,194,126,.55);
+  color: #f1dfb2; font: 700 11px Outfit, sans-serif; pointer-events: none;
+}
+.craft-chip i { display: block; height: 2px; margin-top: 2px; background: linear-gradient(90deg, #c4a15a, #ffe38a); border-radius: 1px; }

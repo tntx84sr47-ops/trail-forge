@@ -1,5 +1,6 @@
 import { ITEMS, RECIPES, type BuildId, type ItemId, type Recipe } from './data.ts';
 import { itemQty } from './inventory.ts';
+import { recipeIcon, recipeOutputId } from './craft.ts';
 import type { GameState } from './types.ts';
 
 /** Default homestead progression (owner A1). */
@@ -28,10 +29,10 @@ export const GOAL_META: Record<
   cabin: { icon: '🏠', labelRu: 'Хижина', labelEn: 'Cabin', build: 'cabin' },
   door_lock: { icon: '🚪', labelRu: 'Дверь с замком', labelEn: 'Locked door', build: 'door' },
   furnace: { icon: '♨️', labelRu: 'Печь', labelEn: 'Furnace', build: 'furnace' },
-  crate: { icon: '📦', labelRu: 'Ящик', labelEn: 'Crate', build: 'crate' },
-  farm_plot: { icon: '🌱', labelRu: 'Грядка', labelEn: 'Farm plot' },
+  crate: { icon: '🗃️', labelRu: 'Ящик', labelEn: 'Crate', build: 'crate' },
+  farm_plot: { icon: '🪴', labelRu: 'Грядка', labelEn: 'Farm plot' },
   workbench_2: { icon: '🧰', labelRu: 'Верстак 2', labelEn: 'Workbench II', build: 'workbench_2' },
-  lasso: { icon: '🪢', labelRu: 'Лассо / лошадь', labelEn: 'Lasso / horse', item: 'lasso' },
+  lasso: { icon: '➰', labelRu: 'Лассо / лошадь', labelEn: 'Lasso / horse', item: 'lasso' },
 };
 
 export interface CraftableHint {
@@ -180,11 +181,9 @@ export function hintsFor(state: GameState, playerId: string, locale: 'ru' | 'en'
     if (!nearStation(state, r.meta?.station ?? 'none')) continue;
     const labor = r.meta?.labor ?? 0;
     if (labor > 0 && state.labor.points < labor) continue;
-    const icon = r.meta?.place
-      ? GOAL_META[(r.meta.goalId as ProgressionGoalId) || 'campfire']?.icon ?? ITEMS[r.output]?.icon ?? '✨'
-      : ITEMS[r.output]?.icon ?? '✨';
+    const icon = recipeIcon(r);
     const gid = r.meta?.goalId as ProgressionGoalId | undefined;
-    const label = gid ? labelOf(gid) : r.output;
+    const label = gid ? labelOf(gid) : recipeOutputId(r);
     craftable.push({ recipeId: r.id, id: r.meta?.goalId ?? r.output, icon, label });
   }
 

@@ -1,0 +1,57 @@
+import { ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
+import { itemQty } from './inventory.ts';
+import type { GameState } from './types.ts';
+
+/** Craft menu tabs, in display order. */
+export const CRAFT_CATS = ['tools', 'clothes', 'food', 'build', 'materials'] as const;
+export type CraftCat = (typeof CRAFT_CATS)[number];
+
+/** Max jobs waiting in the craft queue. */
+export const CRAFT_QUEUE_MAX = 5;
+/** Max batch size of one craft job. */
+export const CRAFT_BATCH_MAX = 20;
+
+/** What the recipe really makes: a placed object (campfire), a farm plot, or an item id. */
+export function recipeOutputId(r: Recipe): string {
+  if (r.meta?.place) return r.meta.place;
+  if (r.meta?.farm) return 'farm_plot';
+  return r.output;
+}
+
+/** Icon for the recipe result (placed objects have their own icon instead of the material they cost). */
+export function recipeIcon(r: Recipe): string {
+  return r.meta?.icon ?? ITEMS[recipeOutputId(r) as ItemId]?.icon ?? '✨';
+}
+
+export function recipeCat(r: Recipe): CraftCat {
+  return r.meta?.cat ?? (r.meta?.place || r.meta?.farm ? 'build' : 'materials');
+}
+
+/** Placed objects and farm plots are made one at a time (they appear in front of the player). */
+export function recipeSingle(r: Recipe): boolean {
+  return !!(r.meta?.place || r.meta?.farm);
+}
+
+export function recipeTime(r: Recipe): number {
+  return Number(r.meta?.time) || 2;
+}
+
+export function recipeLocked(state: GameState, r: Recipe): boolean {
+  return !state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
+}
+
+/** How many times the player can afford this recipe right now (materials + labor), capped by batch size. */
+export function craftMaxQty(state: GameState, r: Recipe): number {
+  let n = recipeSingle(r) ? 1 : CRAFT_BATCH_MAX;
+  for (const [id, need] of Object.entries(r.cost)) {
+    if (!need) continue;
+    n = Math.min(n, Math.floor(itemQty(state.inventory, id as ItemId) / need));
+  }
+  const labor = r.meta?.labor ?? 0;
+  if (labor > 0) n = Math.min(n, Math.floor(state.labor.points / labor));
+  return Math.max(0, n);
+}
+
+export function recipeById(id: string): Recipe | undefined {
+  return RECIPES.find((r) => r.id === id);
+}

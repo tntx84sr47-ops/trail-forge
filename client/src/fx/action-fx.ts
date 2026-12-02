@@ -12,6 +12,12 @@ const PALETTE: Record<string, { colors: string[]; material: SfxMaterial; size: n
   stone: { colors: ['#a5a5a2', '#cbc9c1', '#74736f', '#8d8c88'], material: 'stone', size: 0.19 },
   fiber: { colors: ['#86b83c', '#aed45f', '#52902f', '#c4dc7a'], material: 'grass', size: 0.17 },
   scrap: { colors: ['#b8b8c4', '#8f8f9c', '#d8d8e2'], material: 'metal', size: 0.15 },
+  /** crafting strokes: wood chips + a few warm sparks */
+  craft: { colors: ['#e0b985', '#c79a5e', '#ffd27a', '#fff1b8'], material: 'wood', size: 0.1 },
+  /** campfire / furnace work: embers */
+  ember: { colors: ['#ffb347', '#ff7a2f', '#ffd27a', '#ff5a1f'], material: 'metal', size: 0.09 },
+  /** item finished: golden sparkle */
+  done: { colors: ['#ffe38a', '#fff6cf', '#ffd04a', '#bff59a'], material: 'wood', size: 0.13 },
 };
 
 /** Action juice: one-draw-call particle pool, material sounds, flying resource icon, "+N" text, tree-fall shake. */
@@ -160,8 +166,20 @@ export class ActionFx {
         this.camRig.shake(0.09, 0.7);
         this.stats.shakes++;
       }
+    } else if (ev.type === 'craftHit') {
+      const hot = ev.station === 'campfire' || ev.station === 'furnace';
+      this.burst(ev.x, ev.y, ev.z, hot ? 'ember' : 'craft', 7);
+      this.sfx.hit(hot ? 'metal' : 'wood');
     } else if (ev.type === 'craft') {
       this.sfx.craft();
+      if (ev.x !== undefined && ev.y !== undefined && ev.z !== undefined) {
+        this.burst(ev.x, ev.y + 0.4, ev.z, 'done', 26);
+        const icon = ev.icon ?? ITEMS[ev.item as keyof typeof ITEMS]?.icon ?? '✨';
+        const at = this.toScreen(ev.x, ev.y + 0.9, ev.z);
+        this.floater(`+${ev.qty ?? 1} ${icon}`, at);
+        // items fly into the bag; placed objects (campfire, tent…) stay in the world
+        if (ITEMS[ev.item as keyof typeof ITEMS]) this.fly(icon, at);
+      }
     } else if (ev.type === 'build') {
       this.sfx.build();
     } else if (ev.type === 'fx' && ev.name === 'collapse') {
