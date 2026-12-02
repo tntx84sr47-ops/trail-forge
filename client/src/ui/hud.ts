@@ -5,6 +5,8 @@ import { BUILDABLES } from '../data/buildables';
 import { ALBUM_CARDS } from '@shared/data.ts';
 import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import { nearestSignpost, signposts } from '@shared/travel.ts';
+import { phraseKey } from '@shared/chat.ts';
+import type { TfClient, NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import {
   SKIN_TONES,
@@ -92,6 +94,9 @@ export interface HudHandles {
   setCharacter(id: string): void;
   setProjector(fn: (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean }): void;
   setGroundTap(fn: (sx: number, sy: number) => void): void;
+  setNet(net: TfClient): void;
+  /** Speech bubble of a remote member (4 s). */
+  remoteSay(id: string, text: string): void;
   setScore(n: number): void;
   render(game: Game): void;
   toast(key: string, args?: Record<string, string | number>): void;
@@ -172,6 +177,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="thoughtLayer" class="thought-layer" aria-live="polite"></div>
     <div id="speechLayer" class="speech-layer" aria-live="polite"></div>
     <div id="presenceLayer" class="presence-layer"></div>
+    <div id="netBanner" class="net-banner" hidden></div>
     <div id="iconTip" class="icon-tip" hidden></div>
 
     <div class="stick-zone" id="stickZone" aria-hidden="true">
@@ -440,10 +446,28 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     } else {
       speechLayer.innerHTML = '';
     }
+    if (net?.room && remoteBubbles.size) {
+      const now = Date.now();
+      let extra = '';
+      for (const [id, b] of remoteBubbles) {
+        if (now > b.until) {
+          remoteBubbles.delete(id);
+          continue;
+        }
+        const pose = net.poseOf(id);
+        const pr = pose && projector?.(pose.x, pose.y + 2.15, pose.z);
+        if (pr && !pr.behind) {
+          extra += `<div class="speech-bubble remote" data-who="${id}" style="left:${pr.sx}px;top:${pr.sy}px">${b.text}</div>`;
+        }
+      }
+      speechLayer.innerHTML += extra;
+    }
   }
 
   type ScreenPoint = { sx: number; sy: number; behind: boolean };
   let projector: ((x: number, y: number, z: number) => ScreenPoint) | null = null;
+  let net: TfClient | null = null;
+  const remoteBubbles = new Map<string, { text: string; until: number }>();
   let tagsHtml = '';
   let tipTimer = 0;
   const iconTip = root.querySelector('#iconTip') as HTMLElement;
@@ -489,8 +513,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         tip: fmt('tip.companion_ai', { name }),
       });
     }
+    if (net?.room) {
+      for (const m of net.room.members) {
+        if (m.id === net.playerId) continue;
+        const pose = net.poseOf(m.id);
+        if (!pose) continue;
+        tags.push({
+          id: `rp-${m.id}`, cls: `real ${m.online ? 'online' : 'offline'}`, who: m.char === 'jacqueline' ? 'jacqueline' : 'hero',
+          name: m.name, x: pose.x, y: pose.y + 1.9, z: pose.z, dist: distTo(pose.x, pose.z),
+          tip: `${m.name} · ${t(m.online ? 'tip.player_on' : 'tip.player_off')}`,
+        });
+      }
+    }
     const jac = g.state.companions.jacqueline;
-    if (g.state.player.id !== 'jacqueline') {
+    if (g.state.player.id !== 'jacqueline' && jac.claimedBy !== 'server') {
       const kind = jacquelinePresenceKind(jac, g.state.player.id);
       const name = t('char.jacqueline');
       const dist = distTo(jac.x, jac.z);
@@ -562,7 +598,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           );
         } else if (tg.cls.startsWith('real')) {
           onTags.push(
-            `<div class="presence-tri ${tg.who === 'jacqueline' ? 'jac' : ''} ${tg.cls.split(' ')[1]}" data-who="${tg.who}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px"></div>`,
+            `<div class="presence-tri ${tg.who === 'jacqueline' ? 'jac' : ''} ${tg.cls.split(' ')[1]}" data-who="${tg.who}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px"></div>${tg.id.startsWith('rp-') ? `<div class="presence-name ${tg.cls.split(' ')[1]}" style="left:${sp.sx}px;top:${sp.sy}px">${tg.name}</div>` : ''}`,
           );
         } else {
           onTags.push(
@@ -1081,6 +1117,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="chat">${t('menu.chat')}</button>
                <button data-m="parental">${t('menu.parental')}</button>
                <button data-m="photo">${t('menu.photo')}</button>
+               <button data-m="together">${t('menu.together')}</button>
                <button data-m="skills">${t('menu.skills')}</button>
                <button data-m="science">${t('menu.science')}</button>
                <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
@@ -1210,6 +1247,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'parental') game.command({ type: 'openPanel', panel: 'parental' });
         if (m === 'photo') game.command({ type: 'openPanel', panel: 'photo' });
         if (m === 'skills') game.command({ type: 'openPanel', panel: 'skills' });
+        if (m === 'together') game.command({ type: 'openPanel', panel: 'together' });
         if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
         if (m === 'controls') game.command({ type: 'openPanel', panel: 'controls' });
         if (m === 'craft') game.command({ type: 'openPanel', panel: 'craft' });
@@ -2228,7 +2266,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       });
       panelEl.querySelectorAll('[data-ph]').forEach((b) =>
         b.addEventListener('click', () => {
-          game.command({ type: 'chatSend', text: (b as HTMLElement).dataset.ph! });
+          const text = (b as HTMLElement).dataset.ph!;
+          game.command({ type: 'chatSend', text });
+          const key = phraseKey(text, getLocale() === 'en' ? 'en' : 'ru');
+          if (key && net?.room) net.say(key);
           renderPanel();
         }),
       );
@@ -2352,6 +2393,69 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
       })();
       return;
+    } else if (p === 'together') {
+      const n = net;
+      const room = n?.room ?? null;
+      const err = n?.lastError ? t('together.err.' + n.lastError) : '';
+      const me = game.state.parental.profile === 'child' ? 'child' : 'adult';
+      const statusLine =
+        n && n.showOfflineBanner
+          ? `<p class="tg-status">${n.status === 'connecting' ? t('together.connecting') : t('together.no_link')}</p>`
+          : '';
+      const mark = (m: NetMember) =>
+        `<i class="presence-tri lg ${m.online ? 'online' : 'offline'}"></i>`;
+      if (!room) {
+        panelEl.innerHTML = `<h3>${t('together.title')}</h3>
+          <p class="tg-hint">${t('together.hint')}</p>
+          ${statusLine}${err ? `<p class="tg-err">${err}</p>` : ''}
+          <button type="button" class="tg-big" data-tg="family">${t('together.create_family')}</button>
+          <button type="button" class="tg-big" data-tg="hardcore" ${me === 'adult' ? '' : 'disabled'}>${t('together.create_hardcore')}</button>
+          <h4>${t('together.join')}</h4>
+          <div class="tg-join"><input id="tgCode" class="tg-code" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${t('together.code_ph')}"/>
+          <button type="button" class="tg-big" data-tg="join">${t('together.enter')}</button></div>
+          <button type="button" data-x="1">✕</button>`;
+        panelEl.querySelector<HTMLInputElement>('#tgCode')!.addEventListener('input', (e) => {
+          const el = e.target as HTMLInputElement;
+          el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        });
+        panelEl.querySelectorAll<HTMLElement>('[data-tg]').forEach((b) =>
+          b.addEventListener('click', () => {
+            const kind = b.dataset.tg;
+            if (kind === 'family' || kind === 'hardcore') n?.createRoom(kind);
+            else if (kind === 'join') n?.joinRoom(panelEl.querySelector<HTMLInputElement>('#tgCode')!.value);
+            renderPanel();
+          }),
+        );
+      } else {
+        const members = room.members
+          .map((m) => {
+            const mine = m.id === n!.playerId;
+            return `<li class="tg-member">${mark(m)}<b>${m.name}</b><small>${t('together.char.' + m.char)} · ${m.online ? t('together.on') : t('together.off')}${mine ? ' · ' + t('together.you') : ''}</small></li>`;
+          })
+          .join('');
+        panelEl.innerHTML = `<h3>${t('together.title')}</h3>
+          ${statusLine}
+          <p class="tg-label">${t('together.your_code')}</p>
+          <div class="tg-codebig" id="tgCodeBig">${room.code}</div>
+          <button type="button" class="tg-big" data-tg="copy">${t('together.copy')}</button>
+          <p class="tg-label">${room.mode === 'hardcore' ? t('together.mode_hardcore') : t('together.mode_family')}</p>
+          <h4>${t('together.members')}</h4>
+          <ul class="tg-members">${members}</ul>
+          <button type="button" class="tg-big" data-tg="leave">${t('together.leave')}</button>
+          <button type="button" data-x="1">✕</button>`;
+        panelEl.querySelector('[data-tg="copy"]')!.addEventListener('click', (e) => {
+          const btn = e.currentTarget as HTMLElement;
+          const done = () => {
+            btn.textContent = t('together.copied');
+          };
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(room.code).then(done, done);
+          else done();
+        });
+        panelEl.querySelector('[data-tg="leave"]')!.addEventListener('click', () => {
+          n?.leaveRoom();
+          renderPanel();
+        });
+      }
     } else if (p === 'skills') {
       const me = game.state.player.id;
       const mine = ranksOf(game.state, me);
@@ -2748,6 +2852,25 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     setCharacter() {},
     setGroundTap(fn) {
       groundTap = fn;
+    },
+    setNet(client) {
+      net = client;
+      const banner = root.querySelector('#netBanner') as HTMLElement;
+      const refresh = () => {
+        const show = client.showOfflineBanner;
+        banner.hidden = !show;
+        banner.textContent = show ? t('net.banner') : '';
+      };
+      client.on((e) => {
+        refresh();
+        if (e.k === 'error' || e.k === 'status' || e.k === 'room') {
+          if (game.state.panel === 'together') renderPanel();
+        }
+      });
+      refresh();
+    },
+    remoteSay(id, text) {
+      remoteBubbles.set(id, { text, until: Date.now() + 4000 });
     },
     setProjector(fn) {
       projector = fn;

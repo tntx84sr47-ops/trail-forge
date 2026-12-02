@@ -814,3 +814,38 @@ button.squish { scale: .9; }
 .skill-plus:disabled { opacity: .35; }
 .skill-family { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.3); display: flex; flex-direction: column; gap: 4px; font-size: calc(14px * var(--text-scale)); }
 .skill-reset { min-height: 44px; }
+
+/* M1/M2 multiplayer */
+.net-banner {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 4px); left: 50%; transform: translateX(-50%);
+  z-index: 60; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  background: rgba(40, 30, 20, .88); color: #ffd98a; border: 1px solid #c79b3a; pointer-events: none;
+}
+.net-banner[hidden] { display: none; }
+.presence-name {
+  position: absolute; transform: translate(-50%, 2px); font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #eaffef; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none;
+}
+.presence-name.offline { color: #b8c0b6; }
+.presence-tri.lg { position: static; display: inline-block; transform: none; border-left-width: 9px; border-right-width: 9px; border-bottom-width: 16px; flex: none; }
+.presence-tri.lg.online { border-bottom-color: #3dcf7a; }
+.presence-tri.lg.offline { border-bottom-color: #8a9488; opacity: .8; }
+.speech-bubble.remote { transform: translate(-50%, -100%); }
+.tg-hint, .tg-status, .tg-err, .tg-label { margin: 6px 0; font-size: 15px; }
+.tg-status { color: #ffd98a; }
+.tg-err { color: #ff9a8a; font-weight: 700; }
+.tg-label { opacity: .8; }
+.tg-big { display: block; width: 100%; min-height: 52px; font-size: 18px; margin: 8px 0; }
+.tg-join { display: flex; gap: 8px; align-items: stretch; }
+.tg-join .tg-big { width: auto; flex: 1; margin: 0; }
+.tg-code {
+  flex: 1.4; min-width: 0; font-size: 26px; letter-spacing: .25em; text-align: center; text-transform: uppercase;
+  font-weight: 800; border-radius: 10px; border: 2px solid var(--accent, #7bd88f); background: rgba(0,0,0,.35); color: #fff;
+}
+.tg-codebig {
+  text-align: center; font-size: 46px; font-weight: 900; letter-spacing: .22em; padding: 10px 0;
+  border-radius: 14px; background: rgba(0,0,0,.4); border: 2px dashed var(--accent, #7bd88f); user-select: all;
+}
+.tg-members { list-style: none; margin: 8px 0; padding: 0; }
+.tg-member { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; }
+.tg-member small { opacity: .75; margin-left: auto; font-size: 13px; }
