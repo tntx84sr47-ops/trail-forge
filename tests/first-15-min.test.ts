@@ -25,9 +25,10 @@ describe('first-15-min shared scenario', () => {
       game.state.player.position.y = game.heightAt(node.x, node.z) + 1;
       const toolSlot = kind === 'tree' ? 0 : kind === 'stone' ? 1 : 2;
       game.command({ type: 'hotbar', slot: toolSlot });
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 400; i++) {
         if (node.hp <= 0) break;
         game.command({ type: 'action' });
+        game.tick(0.05);
       }
     }
     expect((game.state.inventory.find((i) => i.id === 'wood')?.qty ?? 0)).toBeGreaterThan(5);
@@ -65,7 +66,10 @@ describe('first-15-min shared scenario', () => {
         game.state.player.position.x = node.x + 1;
         game.state.player.position.z = node.z;
         game.command({ type: 'hotbar', slot });
-        for (let i = 0; i < 25; i++) game.command({ type: 'action' });
+        for (let i = 0; i < 300; i++) {
+          game.command({ type: 'action' });
+          game.tick(0.05);
+        }
       }
     };
     gatherMore('fiber', 16, 'fiber', 2);
@@ -84,7 +88,10 @@ describe('first-15-min shared scenario', () => {
         game.state.player.position.x = r.x + 1;
         game.state.player.position.z = r.z;
         game.command({ type: 'hotbar', slot: 0 });
-        for (let i = 0; i < 20; i++) game.command({ type: 'action' });
+        for (let i = 0; i < 300; i++) {
+          game.command({ type: 'action' });
+          game.tick(0.05);
+        }
       }
     }
     const c = game.state.camp;

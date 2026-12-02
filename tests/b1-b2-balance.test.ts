@@ -61,7 +61,7 @@ describe('B2 level growth', () => {
     g.state.player.position.z = tree.z;
     g.state.hotbar = ['axe', null, null, null, null, null];
     g.state.hotbarIndex = 0;
-    for (let i = 0; i < 5 && v.level < 2; i++) {
+    for (let i = 0; i < 1200 && v.level < 2; i++) {
       g.command({ type: 'action' });
       g.tick(0.05);
     }
@@ -89,8 +89,10 @@ describe('B2 level growth', () => {
     g.state.player.position.z = tree.z;
     g.state.hotbar = ['axe', null, null, null, null, null];
     g.state.hotbarIndex = 0;
-    g.command({ type: 'action' });
-    g.tick(0.05);
+    for (let i = 0; i < 200 && g.state.vitals.level < 30; i++) {
+      g.command({ type: 'action' });
+      g.tick(0.05);
+    }
     expect(g.state.vitals.level).toBe(30);
   });
 });

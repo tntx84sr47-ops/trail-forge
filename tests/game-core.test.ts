@@ -123,6 +123,7 @@ describe('gathering', () => {
     g.command({ type: 'hotbar', slot: 0 });
     const wood0 = itemQty(g.state.inventory, 'wood');
     g.command({ type: 'action' });
+    for (let i = 0; i < 30; i++) g.tick(0.05); // timed gathering: one tap = one ≥1 s cycle
     expect(itemQty(g.state.inventory, 'wood')).toBeGreaterThan(wood0);
   });
   it('emits toast key not russian', () => {
@@ -131,6 +132,7 @@ describe('gathering', () => {
     g.state.player.position.z = tree.z;
     g.command({ type: 'hotbar', slot: 0 });
     g.command({ type: 'action' });
+    for (let i = 0; i < 30; i++) g.tick(0.05); // timed gathering: one tap = one ≥1 s cycle
     const ev = g.drainEvents();
     const toast = ev.find((e) => e.type === 'toast');
     expect(toast?.type === 'toast' && toast.key).toMatch(/^toast\./);
@@ -143,6 +145,7 @@ describe('gathering', () => {
     g.command({ type: 'hotbar', slot: 1 });
     const s0 = itemQty(g.state.inventory, 'stone');
     g.command({ type: 'action' });
+    for (let i = 0; i < 30; i++) g.tick(0.05); // timed gathering: one tap = one ≥1 s cycle
     expect(itemQty(g.state.inventory, 'stone')).toBeGreaterThan(s0);
   });
   it('sickle gathers fiber', () => {
@@ -151,6 +154,7 @@ describe('gathering', () => {
     g.state.player.position.z = node.z;
     g.command({ type: 'hotbar', slot: 2 });
     g.command({ type: 'action' });
+    for (let i = 0; i < 30; i++) g.tick(0.05); // timed gathering: one tap = one ≥1 s cycle
     expect(g.drainEvents().some((e) => e.type === 'toast')).toBe(true);
   });
 });

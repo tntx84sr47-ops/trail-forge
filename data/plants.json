@@ -1,9 +1,45 @@
 {
   "resources": {
-    "tree": { "maxHp": 3, "drop": { "id": "wood", "base": 3 }, "tool": "axe", "toast": "toast.wood", "anim": "swing_axe" },
-    "stone": { "maxHp": 3, "drop": { "id": "stone", "base": 2 }, "tool": "pick", "toast": "toast.stone", "anim": "swing_pick" },
-    "fiber": { "maxHp": 2, "drop": { "id": "fiber", "base": 2 }, "tool": "sickle", "toast": "toast.fiber", "anim": "use_tool" },
-    "scrap": { "maxHp": 2, "drop": { "id": "scrap", "base": 2 }, "tool": "pick", "toast": "toast.scrap", "anim": "use_tool" }
+    "tree": {
+      "maxHp": 12,
+      "drop": {
+        "id": "wood",
+        "base": 3
+      },
+      "tool": "axe",
+      "toast": "toast.wood",
+      "anim": "swing_axe"
+    },
+    "stone": {
+      "maxHp": 10,
+      "drop": {
+        "id": "stone",
+        "base": 2
+      },
+      "tool": "pick",
+      "toast": "toast.stone",
+      "anim": "swing_pick"
+    },
+    "fiber": {
+      "maxHp": 6,
+      "drop": {
+        "id": "fiber",
+        "base": 2
+      },
+      "tool": "sickle",
+      "toast": "toast.fiber",
+      "anim": "use_tool"
+    },
+    "scrap": {
+      "maxHp": 6,
+      "drop": {
+        "id": "scrap",
+        "base": 2
+      },
+      "tool": "pick",
+      "toast": "toast.scrap",
+      "anim": "use_tool"
+    }
   },
   "farm": {
     "growSeconds": 45,
@@ -20,5 +56,10 @@
     "bougainvillea",
     "hibiscus"
   ],
-  "moontrailFlora": ["pine", "birch", "fern", "boulder"]
+  "moontrailFlora": [
+    "pine",
+    "birch",
+    "fern",
+    "boulder"
+  ]
 }

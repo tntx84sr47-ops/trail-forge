@@ -12,6 +12,8 @@ export type GameCommand =
   | { type: 'jump' }
   | { type: 'crouch'; on: boolean }
   | { type: 'action' }
+  | { type: 'stopWork' }
+  | { type: 'upgradeTool'; tool: ItemId }
   | { type: 'setCharacter'; id: CharId }
   | { type: 'setCameraMode'; mode: CameraMode }
   | { type: 'hotbar'; slot: number }
@@ -367,6 +369,8 @@ export interface GameState {
     anim: string;
     aiming: boolean;
     mounted: boolean;
+    /** Timed gathering in progress (null = not working). */
+    work?: import('./gather.ts').WorkState | null;
     slots: { shirt: string; pants: string; hair: string; accent: string };
   };
   cameraMode: CameraMode;
@@ -421,6 +425,8 @@ export interface GameState {
   dialog: import('./dialog.ts').DialogState | null;
   craftQueue: { recipeId: string; qty: number; progress: number; duration: number }[];
   toolDurability: Partial<Record<ItemId, number>>;
+  /** Tool tier 1..5 (balance.gather.toolTiers): faster and bigger yields. */
+  toolLevels: Partial<Record<ItemId, number>>;
   unlockedRecipes: string[];
   resources: ResourceNode[];
   vitals: {

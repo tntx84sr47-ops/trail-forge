@@ -8,7 +8,7 @@ import {
   FARM_CFG,
   TOOL_FOR,
   DROP_FOR,
-  TOAST_FOR,
+  PLANTS,
   ANIM_FOR,
   type ItemId,
   type BuildId,
@@ -20,6 +20,7 @@ import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, in
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
 import { BALANCE, levelStats } from './balance.ts';
+import { cycleSeconds, cycleOutput, upgradeCost, GATHER_TOOLS, type WorkState } from './gather.ts';
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
@@ -252,7 +253,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     let id = 0;
     const padR = 14; // keep spawn pad clear of stone / fiber / scrap piles
     const lakeR = 98;
-    const add = (kind: ResourceKind, x: number, z: number, maxHp: number) => {
+    const add = (kind: ResourceKind, x: number, z: number, legacyHp: number) => {
+      // Node content in units from data/plants.json (timed gathering); legacy per-call numbers ignored.
+      const maxHp = PLANTS.resources[kind]?.maxHp ?? legacyHp;
       out.push({
         id: `r${id++}`,
         kind,
@@ -440,6 +443,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       anim: 'idle',
       aiming: false,
       mounted: false,
+      work: null,
       slots: {
         shirt: '#9eb6d4',
         pants: '#7aa0c8',
@@ -518,6 +522,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     dialog: null,
     craftQueue: [],
     toolDurability: { axe: 100, pick: 100, sickle: 100, hammer: 100 },
+    toolLevels: { axe: 1, pick: 1, sickle: 1 },
     unlockedRecipes: RECIPES.filter((r) => (r.meta?.unlock ?? 'start') === 'start').map((r) => r.id),
     vitals: {
       hp: 100,
@@ -607,6 +612,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         villageBuildingType: b.type,
       })),
     );
+  }
+
+  /** End the current timed gathering session; optional summary toast "+N 🪵". */
+  function finishWork(summary = true) {
+    const w = state.player.work;
+    if (!w) return;
+    state.player.work = null;
+    if (summary && w.total > 0) {
+      const id = DROP_FOR[w.kind].id;
+      pending.push({ type: 'toast', key: 'toast.gathered', args: { qty: w.total, icon: ITEMS[id]?.icon ?? id } });
+    }
+    if (['swing_axe', 'swing_pick', 'use_tool'].includes(state.player.anim)) state.player.anim = 'idle';
   }
 
   function gainXp(amount: number) {
@@ -901,6 +918,29 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'crouch':
           state.player.crouching = cmd.on;
           break;
+        case 'stopWork':
+          finishWork(false);
+          break;
+        case 'upgradeTool': {
+          const tool = cmd.tool;
+          if (!GATHER_TOOLS.includes(tool as never)) break;
+          const lvl = state.toolLevels[tool] ?? 1;
+          const cost = upgradeCost(lvl);
+          if (!cost) {
+            pending.push({ type: 'toast', key: 'toast.tool_max' });
+            break;
+          }
+          const have = (id: string) => state.inventory.filter((r) => r.id === id).reduce((a, r) => a + r.qty, 0);
+          if (!Object.entries(cost).every(([id, n]) => have(id) >= n)) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          for (const [id, n] of Object.entries(cost)) takeItem(state.inventory, id as ItemId, n);
+          state.toolLevels[tool] = lvl + 1;
+          state.toolDurability[tool] = 100;
+          pending.push({ type: 'toast', key: 'toast.tool_upgraded', args: { tool, level: lvl + 1 } });
+          break;
+        }
         case 'action': {
           const tool = equipped();
           const p = state.player.position;
@@ -1024,38 +1064,33 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               pending.push({ type: 'toast', key: 'toast.bag_full' });
               break;
             }
-            best.hp -= 1;
-            state.vitals.gatherAcc = (state.vitals.gatherAcc ?? 0) + levelStats(state.vitals.level).gatherBonus + skillEffects(state).gather;
-            const speedExtra = Math.floor(state.vitals.gatherAcc);
-            state.vitals.gatherAcc -= speedExtra;
-            const tired = state.labor.points < GATHER_LP;
-            const fullQty = drop.base + helpBonus + speedExtra;
-            const qty = tired ? Math.max(1, Math.floor(fullQty / 2)) : fullQty;
-            if (tired) pending.push({ type: 'toast', key: 'toast.labor_low' });
-            else state.labor.points -= GATHER_LP;
-            addItem(state.inventory, drop.id, qty);
-            if (tool && tool in state.toolDurability) {
-              const left = (state.toolDurability[tool] ?? 100) - 1;
-              state.toolDurability[tool] = Math.max(0, left);
-              if (left <= 0) pending.push({ type: 'toast', key: 'toast.tool_broke' });
+            {
+              // Timed gathering (owner rule): tap = one full cycle (≥1 s), hold = continuous.
+              const w = state.player.work;
+              if (w && w.nodeId === best.id) {
+                w.sinceHold = 0;
+              } else {
+                const work: WorkState = {
+                  nodeId: best.id,
+                  kind: best.kind,
+                  t: 0,
+                  cycle: cycleSeconds(best.kind),
+                  sinceHold: 0,
+                  carryUnits: 0,
+                  carryItems: 0,
+                  total: 0,
+                  startX: p.x,
+                  startZ: p.z,
+                };
+                state.player.work = work;
+                state.player.yaw = Math.atan2(best.x - p.x, best.z - p.z);
+              }
+              state.player.anim = ANIM_FOR[best.kind];
+              state.companion.anim = 'help';
+              state.companion.helping = true;
+              state.nearResourceId = best.id;
+              void helpBonus;
             }
-            gainXp(best.kind === 'tree' ? 4 : best.kind === 'stone' ? 5 : 3);
-            state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather);
-            const toastKey = helpBonus ? `${TOAST_FOR[best.kind]}_adam` : TOAST_FOR[best.kind];
-            pending.push(
-              { type: 'toast', key: toastKey, args: { qty } },
-              { type: 'fx', name: 'gather', x: best.x, y: best.y + 1, z: best.z },
-              { type: 'gatherHit', kind: best.kind, item: drop.id, qty, x: best.x, y: best.y + 1, z: best.z, felled: best.hp <= 0 },
-            );
-            if (best.kind === 'tree') pending.push({ type: 'chop', x: best.x, z: best.z });
-            if (best.hp <= 0) {
-              best.respawn = 28 + hash(best.id.length * 17) * 22;
-              pending.push({ type: 'toast', key: 'toast.gather_cleared' });
-            }
-            state.player.anim = ANIM_FOR[best.kind];
-            state.companion.anim = 'help';
-            state.companion.helping = true;
-            state.nearResourceId = best.id;
             break;
           }
           if (tool === 'hammer') {
@@ -3048,6 +3083,87 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       state.nearResourceId = nearRes;
 
+      // Timed gathering progress (owner rule: a tap is ≥1 s of work, level 1 = 1 wood/s; level and
+      // tool tier make it faster and give more). Moving, switching tool, opening a panel cancels.
+      {
+        const w = p.work;
+        if (w) {
+          const G = BALANCE.gather;
+          const node = state.resources.find((r) => r.id === w.nodeId);
+          const tool = equipped();
+          const moving = Math.hypot(p.velocity.x, p.velocity.z) > G.cancelMoveSpeed;
+          if (
+            !node ||
+            node.hp <= 0 ||
+            !tool ||
+            TOOL_FOR[w.kind] !== tool ||
+            moving ||
+            state.dialog ||
+            state.panel ||
+            p.mounted ||
+            p.aiming ||
+            Math.hypot(node.x - p.position.x, node.z - p.position.z) > G.maxRange
+          ) {
+            finishWork(true);
+          } else {
+            // Builder skill (K7) makes each cycle faster.
+            w.t += dt * (1 + skillEffects(state).gather);
+            w.sinceHold += dt;
+            if (w.t >= w.cycle) {
+              w.t -= w.cycle;
+              const hiredNear = state.npcs.some(
+                (n) => n.hiredT > 0 && Math.hypot(n.x - p.position.x, n.z - p.position.z) < 9,
+              );
+              const helpers = (state.companion.helping && !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
+              const out = cycleOutput(w.kind, state.vitals.level, state.toolLevels[tool] ?? 1, helpers);
+              w.carryUnits += out.units;
+              const units = Math.min(Math.floor(w.carryUnits + 1e-9), node.hp);
+              w.carryUnits = Math.max(0, w.carryUnits - Math.floor(w.carryUnits + 1e-9));
+              const drop = DROP_FOR[w.kind];
+              if (
+                units > 0 &&
+                !state.inventory.some((r) => r.id === drop.id) &&
+                state.inventory.length >= levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots
+              ) {
+                pending.push({ type: 'toast', key: 'toast.bag_full' });
+                finishWork(true);
+              } else if (units > 0) {
+                node.hp -= units;
+                // Q3 labor points: each cycle costs GATHER_LP; when out of LP the yield is halved.
+                const tired = state.labor.points < GATHER_LP;
+                if (tired) {
+                  if (!w.tiredWarned) pending.push({ type: 'toast', key: 'toast.labor_low' });
+                  w.tiredWarned = true;
+                } else state.labor.points -= GATHER_LP;
+                w.carryItems += units * out.yieldMul * (tired ? 0.5 : 1);
+                const items = Math.floor(w.carryItems + 1e-9);
+                w.carryItems = Math.max(0, w.carryItems - items);
+                if (items > 0) {
+                  addItem(state.inventory, drop.id, items);
+                  w.total += items;
+                }
+                if (tool in state.toolDurability) {
+                  const left = (state.toolDurability[tool] ?? 100) - 1;
+                  state.toolDurability[tool] = Math.max(0, left);
+                  if (left === 0) pending.push({ type: 'toast', key: 'toast.tool_broke' });
+                }
+                gainXp(units * ((G.xpPerUnit as Record<string, number>)[w.kind] ?? 1));
+                state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle);
+                pending.push({ type: 'fx', name: 'gather', x: node.x, y: node.y + 1, z: node.z });
+                if (w.kind === 'tree') pending.push({ type: 'chop', x: node.x, z: node.z });
+                if (node.hp <= 0) {
+                  node.respawn = 28 + hash(node.id.length * 17) * 22;
+                  pending.push({ type: 'fx', name: w.kind === 'tree' ? 'tree_fall' : 'node_depleted', x: node.x, y: node.y, z: node.z });
+                  pending.push({ type: 'toast', key: 'toast.gather_cleared' });
+                  finishWork(true);
+                }
+              }
+              if (p.work && p.work.sinceHold > G.keepAliveSec) finishWork(true);
+            }
+          }
+        }
+      }
+
       const horiz = Math.hypot(p.velocity.x, p.velocity.z);
       if (p.mounted) p.anim = horiz > 0.4 ? 'ride_horse' : 'ride_horse';
       else if (p.aiming) p.anim = equipped() === 'dart_rifle' ? 'aim_dart' : 'throw_net';
@@ -3060,6 +3176,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       else if (horiz > 0.15) p.anim = 'walk';
       else if (!['swing_axe', 'swing_pick', 'use_tool', 'throw_lasso', 'interact'].includes(p.anim))
         p.anim = p.crouching ? 'crouch' : 'idle';
+      if (p.work && !p.mounted && !p.aiming && horiz <= 0.15) p.anim = ANIM_FOR[p.work.kind];
 
       if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / DAY_SEC);
       let broken = false;

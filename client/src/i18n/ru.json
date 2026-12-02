@@ -484,5 +484,8 @@
   "toast.photo_only": "Это животное под защитой — его можно только фотографировать",
   "toast.photo_none": "В кадре нет животных",
   "toast.photo_new": "Новая карточка в альбоме: {kind}",
-  "toast.photo_again": "Снимок сделан"
+  "toast.photo_again": "Снимок сделан",
+  "toast.gathered": "+{qty} {icon}",
+  "toast.tool_max": "Инструмент уже максимального уровня",
+  "toast.tool_upgraded": "Инструмент улучшен до уровня {level}"
 }

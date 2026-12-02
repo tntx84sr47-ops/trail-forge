@@ -341,6 +341,7 @@ describe('E7 craft queue + intermediates', () => {
     g.state.hotbarIndex = 0;
     const d0 = g.state.toolDurability.axe ?? 100;
     g.command({ type: 'action' });
+    for (let i = 0; i < 30; i++) g.tick(0.05); // timed gathering: one tap = one ≥1 s cycle
     expect(g.state.toolDurability.axe ?? 0).toBeLessThan(d0);
   });
 });
