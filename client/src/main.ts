@@ -5,13 +5,15 @@ import {
   createTerrain,
   createWater,
   createGrass,
+  setGrassDensity,
   createTrees,
   createReeds,
   createCampProps,
   createUndergrowth,
   createBlobShadow,
 } from './render/terrain';
-import { createGlbForest, updateForestWind } from './render/glb-forest';
+import { createGlbForest, updateForestLod } from './render/glb-forest';
+import { setTrample, setGrassFade, updateWind } from './render/wind';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
 import {
@@ -234,6 +236,8 @@ function applyQuality() {
   const p = profileFor(q, { software: isSoftware, saver: game.state.batterySaver, dpr: window.devicePixelRatio });
   gfx.p = p;
   fx.groundDetail.value = p.groundDetail;
+  setGrassDensity(grass, p.grassDensity);
+  setGrassFade(p.grassFade, p.grassFade + 25);
   fx.waterQ.value = p.water;
   atmosphere.heightFog.value = p.atmosphere ? 1 : 0;
   renderer.shadowMap.enabled = p.shadows && !drawGov.shadowGoverned;
@@ -278,7 +282,7 @@ async function upgradeForest() {
   // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
   const count = isSoftware ? 70 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
   try {
-    const next = await createGlbForest(game, count);
+    const next = await createGlbForest(game, count, renderer);
     scene.remove(trees);
     trees = next;
     scene.add(trees);
@@ -1162,9 +1166,16 @@ function frame(now: number) {
     // Lighter fog so mid/far forest isn't clipped to black mush on phone
     f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0016 : 0.00085;
   }
-  grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
-  updateForestWind(trees, now * 0.001);
+  updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
+  {
+    const r = gfx.p.trample ? 0.95 : 0;
+    const hp = character.root.position;
+    setTrample(0, hp.x, hp.y, hp.z, r);
+    setTrample(1, adam.root.position.x, adam.root.position.y, adam.root.position.z, adam.root.visible ? r * 0.75 : 0);
+    setTrample(2, jacq.root.position.x, jacq.root.position.y, jacq.root.position.z, jacq.root.visible ? r : 0);
+  }
   camRig.update(dt, game, character.root, colliders, false, cameraBodies());
+  updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
   sfx.master = game.state.audio.master;

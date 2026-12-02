@@ -3,6 +3,7 @@ import type { Game } from '@shared/index.ts';
 import { attachGlbRocks } from './rocks.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fx } from './fx.ts';
+import { applyWind } from './wind.ts';
 import { SKY_GLSL, type SkyRig } from './sky.ts';
 
 const SIZE = 1600;
@@ -114,6 +115,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   const pathVecs = Array.from({ length: PATHS }, (_, i) => new THREE.Vector4(paths[i * 4], paths[i * 4 + 1], paths[i * 4 + 2], paths[i * 4 + 3]));
 
   mat.onBeforeCompile = (shader) => {
+    THREE.Material.prototype.onBeforeCompile.call(mat, shader, undefined as never);
     shader.uniforms.uDirt = { value: dirtMap };
     shader.uniforms.uRock = { value: rockMap };
     shader.uniforms.uSand = { value: sandMap };
@@ -510,6 +512,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
     side: THREE.DoubleSide,
     roughness: 1,
   });
+  applyWind(mat, { height: 0.55, amp: 0.4, grass: true });
   const mesh = new THREE.InstancedMesh(blade, mat, count);
   const dummy = new THREE.Object3D();
   const camp = game.state.camp;
@@ -541,11 +544,18 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
     mesh.setMatrixAt(placed++, dummy.matrix);
   }
   mesh.count = placed;
+  mesh.userData.total = placed;
   mesh.instanceMatrix.needsUpdate = true;
   mesh.computeBoundingSphere();
   mesh.frustumCulled = false;
   mesh.name = 'grass';
   return mesh;
+}
+
+/** Thin the meadow without rebuilding it: blades are placed in random order, so a prefix is an even sample. */
+export function setGrassDensity(grass: THREE.InstancedMesh, density: number): void {
+  const total = (grass.userData.total as number | undefined) ?? grass.count;
+  grass.count = Math.max(0, Math.floor(total * Math.min(1, Math.max(0, density))));
 }
 
 export function createTrees(game: Game, count: number): THREE.Group {
@@ -725,6 +735,9 @@ export function createReeds(game: Game, count: number): THREE.Group {
     side: THREE.DoubleSide,
     roughness: 1,
   });
+  applyWind(stemMat, { height: 0.7, amp: 0.3 });
+  applyWind(tipMat, { height: 1, amp: 0.3, flat: true });
+  applyWind(leafMat, { height: 1.1, amp: 0.42 });
   const stems = new THREE.InstancedMesh(stemGeo, stemMat, count);
   const tips = new THREE.InstancedMesh(tipGeo, tipMat, count);
   const leaves = new THREE.InstancedMesh(leafGeo, leafMat, count * 2);
@@ -800,6 +813,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
 
   const bushGeo = new THREE.SphereGeometry(0.55, 7, 5);
   const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d7a38, roughness: 0.95 });
+  applyWind(bushMat, { height: 0.55, amp: 0.13 });
   const bushes = new THREE.InstancedMesh(bushGeo, bushMat, bushN);
   const flowerGeo = new THREE.SphereGeometry(0.08, 5, 4);
   const flowerMat = new THREE.MeshBasicMaterial({ color: 0xe8a040 });
@@ -810,6 +824,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const logs = new THREE.InstancedMesh(logGeo, logMat, logN);
   const fernGeo = new THREE.ConeGeometry(0.35, 0.95, 5);
   const fernMat = new THREE.MeshStandardMaterial({ color: 0x3a7038, roughness: 1, flatShading: true });
+  applyWind(fernMat, { height: 0.48, amp: 0.2 });
   const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernN);
   const dummy = new THREE.Object3D();
 

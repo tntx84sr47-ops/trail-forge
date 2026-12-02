@@ -3,6 +3,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Game } from '@shared/index.ts';
 import { mapSeed, seededRng } from './rocks.ts';
+import { applyWind } from './wind.ts';
+import { ForestLOD, type Species } from './impostors.ts';
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -12,6 +14,11 @@ type MeshPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
 const FOLIAGE_LIFT = 1.9;
 
 const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+/** Same look as treeMat but the crown moves with the shared wind; rocks keep the still material. */
+const windTreeMat = treeMat.clone();
+applyWind(windTreeMat, { height: 7, amp: 0.55 });
+const windBushMat = treeMat.clone();
+applyWind(windBushMat, { height: 1.6, amp: 0.2 });
 
 /** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
 async function loadParts(url: string): Promise<MeshPart[]> {
@@ -100,7 +107,7 @@ function pickSpec(specs: Spec[], rnd: () => number): Spec {
   return specs[0];
 }
 
-export async function createGlbForest(game: Game, count: number): Promise<THREE.Group> {
+export async function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer): Promise<THREE.Group> {
   const group = new THREE.Group();
   group.name = 'trees';
   const florida = game.state.mapId === 'florida';
@@ -170,20 +177,25 @@ export async function createGlbForest(game: Game, count: number): Promise<THREE.
   const colliders = new THREE.InstancedMesh(trunkGeo, trunkMat, Math.max(1, n));
   let ci = 0;
 
+  const species: Species[] = [];
   for (const [url, mats] of buckets) {
     const parts = templates.get(url);
     if (!parts || !mats.length) continue;
+    const meshes: THREE.InstancedMesh[] = [];
+    const still = /Rock/i.test(url);
+    const low = /Plant|Bush/i.test(url);
     for (const part of parts) {
-      const mesh = new THREE.InstancedMesh(part.geo, part.mat, mats.length);
+      const mesh = new THREE.InstancedMesh(part.geo, still ? part.mat : low ? windBushMat : windTreeMat, mats.length);
       mats.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.instanceMatrix.needsUpdate = true;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       mesh.computeBoundingSphere();
-      mesh.userData.wind = part === parts[parts.length - 1];
       group.add(mesh);
+      meshes.push(mesh);
     }
+    species.push({ key: url, parts, meshes, mats });
     for (const m of mats) {
       const pos = new THREE.Vector3();
       const quat = new THREE.Quaternion();
@@ -203,23 +215,19 @@ export async function createGlbForest(game: Game, count: number): Promise<THREE.
   colliders.name = 'tree-colliders';
   group.add(colliders);
 
+  if (renderer && species.length) {
+    try {
+      const lod = new ForestLOD(renderer, species);
+      group.add(lod.mesh);
+      group.userData.lod = lod;
+    } catch (e) {
+      console.warn('tree impostors', e);
+    }
+  }
   return group;
 }
 
-export function updateForestWind(group: THREE.Group, t: number): void {
-  const dummy = new THREE.Object3D();
-  const m = new THREE.Matrix4();
-  group.traverse((o) => {
-    const mesh = o as THREE.InstancedMesh;
-    if (!mesh.isInstancedMesh || !mesh.userData.wind) return;
-    const n = Math.min(mesh.count, 48);
-    for (let i = 0; i < n; i++) {
-      mesh.getMatrixAt(i, m);
-      m.decompose(dummy.position, dummy.quaternion, dummy.scale);
-      dummy.rotation.z = Math.sin(t * 1.05 + dummy.position.x * 0.04 + i) * 0.02;
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  });
+/** Far trees become impostors beyond `nearR` metres (Infinity = every tree is a full mesh). */
+export function updateForestLod(group: THREE.Group, cam: THREE.Vector3, nearR: number): void {
+  (group.userData.lod as ForestLOD | undefined)?.update(cam, nearR);
 }

@@ -17,8 +17,9 @@ describe('G1 quality profiles', () => {
     const hi = profileFor('high', { software: false, saver: false, dpr: 3 });
     expect([lo.shadows, md.shadows, hi.shadows]).toEqual([false, true, true]);
     expect([lo.pixelRatio, md.pixelRatio, hi.pixelRatio]).toEqual([1, 1.5, 2]);
-    expect(lo.grassDensity).toBeLessThan(md.grassDensity);
-    expect(md.grassDensity).toBeLessThan(hi.grassDensity);
+    expect([lo.grassFade, md.grassFade, hi.grassFade]).toEqual([38, 52, 70]);
+    expect([lo.treeNear, md.treeNear, hi.treeNear]).toEqual([Infinity, 70, 95]);
+    expect([lo.trample, md.trample, hi.trample]).toEqual([false, true, true]);
     expect([lo.water, md.water, hi.water]).toEqual([0, 1, 2]);
     expect([lo.impostors, md.impostors, hi.impostors]).toEqual([false, true, true]);
     expect([lo.bloom, md.bloom, hi.bloom]).toEqual([false, false, true]);
@@ -32,6 +33,8 @@ describe('G1 quality profiles', () => {
     expect(saver.water).toBe(0);
     expect(saver.bloom).toBe(false);
     expect(saver.impostors).toBe(false);
+    expect(saver.grassDensity).toBeLessThan(1);
+    expect(saver.trample).toBe(false);
     const sw = profileFor('high', { software: true, saver: false });
     expect(sw.shadows).toBe(false);
     expect(sw.pixelRatio).toBe(1);
@@ -121,5 +124,23 @@ describe('G1 draw governor', () => {
     const g = new DrawGovernor();
     const r = g.update(5000, 400, { shadowsOn: true, composer: true, pressure: 0 });
     expect(r).toEqual({ shadowsOff: false, pressure: 0 });
+  });
+});
+
+import { windAt } from '../client/src/render/wind.ts';
+
+describe('G1 stage 3: unified wind', () => {
+  it('is deterministic and bounded', () => {
+    for (let t = 0; t < 600; t += 7.3) {
+      const a = windAt(t, 0.5, 'clear');
+      expect(windAt(t, 0.5, 'clear')).toEqual(a);
+      expect(a.strength).toBeGreaterThanOrEqual(0);
+      expect(a.strength).toBeLessThanOrEqual(1);
+      expect(a.gust).toBeGreaterThanOrEqual(0);
+      expect(a.gust).toBeLessThanOrEqual(1);
+    }
+  });
+  it('storms blow harder than clear weather', () => {
+    expect(windAt(10, 0.3, 'storm').strength).toBeGreaterThan(windAt(10, 0.3, 'clear').strength);
   });
 });

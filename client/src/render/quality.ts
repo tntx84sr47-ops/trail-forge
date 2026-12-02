@@ -21,6 +21,8 @@ export interface Profile {
   windSway: boolean;
   /** distant trees as flat billboards from an atlas rendered at load */
   impostors: boolean;
+  /** trees closer than this stay full meshes (Infinity when impostors are off) */
+  treeNear: number;
   /** 0 flat tinted surface · 1 animated normals, fresnel, sky reflection, foam · 2 adds the vertex wave */
   water: 0 | 1 | 2;
   /** screen-space bloom pass (desktop) and the sun glow overlay (phones) */
@@ -39,11 +41,12 @@ export function profileFor(q: Q, ctx: { software: boolean; saver: boolean; dpr?:
     soft,
     shadows: !soft,
     pixelRatio: Math.min(dpr, soft ? 1 : q === 'medium' ? 1.5 : 2),
-    grassDensity: ctx.saver ? 0.3 : q === 'high' ? 1 : q === 'medium' ? 0.7 : 0.4,
+    grassDensity: ctx.saver ? 0.4 : 1,
     grassFade: q === 'high' ? 70 : q === 'medium' ? 52 : 38,
     trample: q !== 'low' && !ctx.saver,
     windSway: !ctx.saver,
     impostors: q !== 'low' && !ctx.saver,
+    treeNear: q === 'low' || ctx.saver ? Infinity : q === 'high' ? 95 : 70,
     water: ctx.saver || q === 'low' ? 0 : q === 'medium' ? 1 : 2,
     bloom: q === 'high' && !soft,
     atmosphere: q !== 'low' && !ctx.saver,
