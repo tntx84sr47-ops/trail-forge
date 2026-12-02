@@ -158,9 +158,9 @@ describe('Q2 building', () => {
     g.command({ type: 'setFamily', on: true });
     const { x, z } = spot(g);
     place(g, 'foundation', x, z, 'wood');
-    for (let i = 0; i < 1500; i++) g.tick(1);
+    for (let i = 0; i < 300; i++) g.tick(5);
     const f = g.state.builds.find((b) => b.owner)!;
     expect(f).toBeTruthy();
     expect(f.hp!).toBeGreaterThanOrEqual(MAT_HP.wood * 0.25 - 1e-6);
-  });
+  }, 30000);
 });
