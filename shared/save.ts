@@ -66,6 +66,8 @@ export function serializeState(state: GameState): string {
       npcs: state.npcs,
       simTime: state.simTime,
       coins: state.coins,
+      cart: state.cart,
+      traderSales: state.traderSales,
       selectedVillageId: state.selectedVillageId,
       discovered: state.discovered,
       childMode: state.childMode,
@@ -180,6 +182,8 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.npcs) state.npcs = clone(partial.npcs);
   if (typeof partial.simTime === 'number') state.simTime = partial.simTime;
   if (typeof partial.coins === 'number') state.coins = partial.coins;
+  if (partial.cart !== undefined) state.cart = partial.cart ? clone(partial.cart) : null;
+  if (partial.traderSales) state.traderSales = clone(partial.traderSales);
   if (partial.selectedVillageId !== undefined) state.selectedVillageId = partial.selectedVillageId;
   if (typeof partial.childMode === 'boolean') state.childMode = partial.childMode;
   if (partial.skills) state.skills = sanitizeSkills(partial.skills);

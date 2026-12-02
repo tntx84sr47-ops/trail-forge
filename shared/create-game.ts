@@ -23,6 +23,17 @@ import { BALANCE, levelStats } from './balance.ts';
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
+import { baseValueOf } from './economy.ts';
+import {
+  GATHER_LP,
+  CART_CAPACITY,
+  CART_REACH,
+  CARAVAN_BONUS,
+  TRADER_WISH_BONUS,
+  regionalMul,
+  cargoCount,
+  traderWish,
+} from './trade-route.ts';
 import {
   DAY_SEC,
   UPKEEP_COST,
@@ -525,6 +536,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     projectiles: [],
     aimPath: [],
     cart: null,
+    traderSales: {},
     guild: { id: 'local', name: 'Trailstead', members: ['hero'] },
     workbenchTier: 1,
     controls: {
@@ -709,6 +721,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (have < (v ?? 0)) return { ok: false, reason: 'cost' };
     }
     return { ok: true };
+  };
+
+  const cartNearPlayer = () => {
+    const c = state.cart;
+    if (!c) return null;
+    const p = state.player.position;
+    return Math.hypot(c.x - p.x, c.z - p.z) <= CART_REACH ? c : null;
+  };
+  const takeFromCart = (c: NonNullable<GameState['cart']>, id: string, n: number) => {
+    if (!c.cargo) return;
+    c.cargo[id] = Math.max(0, (c.cargo[id] ?? 0) - n);
+    if (!c.cargo[id]) delete c.cargo[id];
   };
 
   const removeBuild = (uid: string) => {
@@ -999,7 +1023,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.vitals.gatherAcc = (state.vitals.gatherAcc ?? 0) + levelStats(state.vitals.level).gatherBonus + skillEffects(state).gather;
             const speedExtra = Math.floor(state.vitals.gatherAcc);
             state.vitals.gatherAcc -= speedExtra;
-            const qty = drop.base + helpBonus + speedExtra;
+            const tired = state.labor.points < GATHER_LP;
+            const fullQty = drop.base + helpBonus + speedExtra;
+            const qty = tired ? Math.max(1, Math.floor(fullQty / 2)) : fullQty;
+            if (tired) pending.push({ type: 'toast', key: 'toast.labor_low' });
+            else state.labor.points -= GATHER_LP;
             addItem(state.inventory, drop.id, qty);
             if (tool && tool in state.toolDurability) {
               const left = (state.toolDurability[tool] ?? 100) - 1;
@@ -1785,6 +1813,59 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           pending.push({ type: 'toast', key: 'toast.eat' });
           break;
         }
+        case 'cartLoad':
+        case 'cartUnload': {
+          const c = cartNearPlayer();
+          if (!c) {
+            pending.push({ type: 'toast', key: 'toast.cart_far' });
+            break;
+          }
+          const id = cmd.item as ItemId;
+          const want = Math.max(0, Math.floor(cmd.qty));
+          c.cargo = c.cargo ?? {};
+          if (cmd.type === 'cartLoad') {
+            const n = Math.min(want, itemQty(state.inventory, id), CART_CAPACITY - cargoCount(c));
+            if (n <= 0) {
+              pending.push({ type: 'toast', key: cargoCount(c) >= CART_CAPACITY ? 'toast.cart_full' : 'toast.need' });
+              break;
+            }
+            takeItem(state.inventory, id, n);
+            c.cargo[id] = (c.cargo[id] ?? 0) + n;
+          } else {
+            const n = Math.min(want, c.cargo[id] ?? 0);
+            if (n <= 0) break;
+            addItem(state.inventory, id, n);
+            takeFromCart(c, id, n);
+          }
+          pending.push({ type: 'toast', key: 'toast.cart_moved' });
+          break;
+        }
+        case 'sellToTrader': {
+          const p = state.player.position;
+          const trader = state.npcs.find((n) => n.role === 'trader' && Math.hypot(n.x - p.x, n.z - p.z) < 8);
+          if (!trader) {
+            pending.push({ type: 'toast', key: 'toast.pack_far' });
+            break;
+          }
+          const id = cmd.item as ItemId;
+          const n = Math.min(Math.max(0, Math.floor(cmd.qty)), itemQty(state.inventory, id));
+          if (n <= 0 || id === 'trade_pack') {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          const day = Math.floor(state.simTime / DAY_SEC);
+          const rec = state.traderSales[trader.id]?.day === day ? state.traderSales[trader.id]! : { day, n: 0 };
+          const wish = traderWish(trader.id, day) === id;
+          const bonusN = wish ? Math.max(0, Math.min(n, 10 - rec.n)) : 0;
+          const base = baseValueOf(id) * 0.9;
+          const coins = Math.max(1, Math.round(base * (n - bonusN) + base * TRADER_WISH_BONUS * bonusN));
+          takeItem(state.inventory, id, n);
+          state.coins += coins;
+          rec.n += bonusN;
+          state.traderSales[trader.id] = rec;
+          pending.push({ type: 'toast', key: 'toast.trader_paid', args: { coins } });
+          break;
+        }
         case 'hitchCart': {
           if (!state.cart) {
             pending.push({ type: 'toast', key: 'toast.need' });
@@ -1958,6 +2039,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           };
           const item = itemMap[key];
           if (!item) break;
+          const cartHere = cartNearPlayer();
+          const caravan = cartHere?.hitchedHorseId ? CARAVAN_BONUS : 0;
           const ok = playerTrade(
             v,
             cmd.side,
@@ -1970,9 +2053,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             },
             (k, n) => {
               const id = itemMap[k];
-              return id ? takeItem(state.inventory, id, n) : false;
+              if (!id) return false;
+              const inBag = itemQty(state.inventory, id);
+              const inCart = cartHere?.cargo?.[id] ?? 0;
+              if (inBag + inCart < n) return false;
+              const fromBag = Math.min(inBag, n);
+              if (fromBag > 0) takeItem(state.inventory, id, fromBag);
+              if (n > fromBag) takeFromCart(cartHere!, id, n - fromBag);
+              return true;
             },
-            skillEffects(state).price,
+            skillEffects(state).price + (cmd.side === 'sell' ? caravan : 0),
+            regionalMul(v.id, key),
           );
           state.coins = bag.coins;
           if (ok) pending.push({ type: 'toast', key: 'toast.village_trade' });

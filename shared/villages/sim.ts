@@ -1140,9 +1140,10 @@ export function playerTrade(
   playerInvAdd: (key: StockKey, n: number) => void,
   playerInvTake: (key: StockKey, n: number) => boolean,
   priceBonus = 0,
+  unitMul = 1,
 ): boolean {
   if (key === 'coins' || amount <= 0) return false;
-  const unit = priceFor(v.stock, key as 'wood');
+  const unit = priceFor(v.stock, key as 'wood') * unitMul;
   if (side === 'buy') {
     const cost = Math.max(1, Math.round(unit * (1 - priceBonus) * amount));
     if (playerCoins.coins < cost || v.stock[key] < amount) return false;

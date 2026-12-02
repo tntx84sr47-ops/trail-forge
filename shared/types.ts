@@ -68,6 +68,9 @@ export type GameCommand =
   | { type: 'jacquelineOrder'; mode: 'follow' | 'wait' }
   | { type: 'claimJacqueline' }
   | { type: 'plantFarm' }
+  | { type: 'cartLoad'; item: string; qty: number }
+  | { type: 'cartUnload'; item: string; qty: number }
+  | { type: 'sellToTrader'; item: string; qty: number }
   | { type: 'packTrade' }
   | { type: 'sellTrade' }
   | { type: 'drink' }
@@ -129,6 +132,7 @@ export type PanelId =
   | 'away'
   | 'skills'
   | 'together'
+  | 'cart'
   | 'hero'
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
@@ -308,6 +312,8 @@ export interface CartState {
   z: number;
   yaw: number;
   hitchedHorseId: string | null;
+  /** Goods on the cart (Q3), up to CART_CAPACITY items. */
+  cargo?: Partial<Record<string, number>>;
 }
 
 export const SLICE_KEYS = [
@@ -443,6 +449,8 @@ export interface GameState {
   /** Aim arc preview while holding Aim (dart drop + wind). */
   aimPath: { x: number; y: number; z: number }[];
   cart: CartState | null;
+  /** Trade-NPC wish sales per day: npcId -> {day, n}. */
+  traderSales: Record<string, { day: number; n: number }>;
   /** Local guild stub (single-player placeholder). */
   guild: { id: string; name: string; members: string[] };
   workbenchTier: 1 | 2 | 3;

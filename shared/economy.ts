@@ -23,6 +23,10 @@ export const VILLAGE_SPECS: VillageSpec[] = villagesJson.villages as VillageSpec
 export const PROFILE_MUL = villagesJson.profileMul;
 export const WEAK_MUL = villagesJson.weakMul;
 
+export function baseValueOf(key: string): number {
+  return BASE[key] ?? 1;
+}
+
 export function specFor(id: string): VillageSpec | undefined {
   return VILLAGE_SPECS.find((v) => v.id === id);
 }

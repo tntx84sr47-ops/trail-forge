@@ -6,6 +6,8 @@ import { ALBUM_CARDS } from '@shared/data.ts';
 import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import { nearestSignpost, signposts } from '@shared/travel.ts';
 import { phraseKey } from '@shared/chat.ts';
+import { CART_CAPACITY, CART_REACH, cargoCount, traderWish } from '@shared/trade-route.ts';
+import { DAY_SEC } from '@shared/building.ts';
 import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building.ts';
 import type { TfClient, NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
@@ -1119,6 +1121,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="parental">${t('menu.parental')}</button>
                <button data-m="photo">${t('menu.photo')}</button>
                <button data-m="together">${t('menu.together')}</button>
+               <button data-m="cart">${t('menu.cart')}</button>
                <button data-m="skills">${t('menu.skills')}</button>
                <button data-m="science">${t('menu.science')}</button>
                <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
@@ -1249,6 +1252,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'photo') game.command({ type: 'openPanel', panel: 'photo' });
         if (m === 'skills') game.command({ type: 'openPanel', panel: 'skills' });
         if (m === 'together') game.command({ type: 'openPanel', panel: 'together' });
+        if (m === 'cart') game.command({ type: 'openPanel', panel: 'cart' });
         if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
         if (m === 'controls') game.command({ type: 'openPanel', panel: 'controls' });
         if (m === 'craft') game.command({ type: 'openPanel', panel: 'craft' });
@@ -2495,6 +2499,40 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           renderPanel();
         });
       }
+    } else if (p === 'cart') {
+      const c = game.state.cart;
+      const goods = ['wood', 'stone', 'fiber', 'hide', 'meat', 'scrap'] as const;
+      const pos = game.state.player.position;
+      const near = !!c && Math.hypot(c.x - pos.x, c.z - pos.z) <= CART_REACH;
+      const trader = game.state.npcs.find((n) => n.role === 'trader' && Math.hypot(n.x - pos.x, n.z - pos.z) < 8);
+      const wish = trader ? traderWish(trader.id, Math.floor(game.state.simTime / DAY_SEC)) : null;
+      const rows = goods
+        .map((g) => {
+          const inBag = game.state.inventory.find((i) => i.id === g)?.qty ?? 0;
+          const inCart = c?.cargo?.[g] ?? 0;
+          return `<div class="cart-row"><span>${ITEMS[g]?.icon ?? ''} ${t('cart.item.' + g)}</span><small>${t('cart.bag')} ${inBag} · ${t('cart.cart')} ${inCart}</small>
+            <button type="button" data-cl="${g}" ${near && inBag > 0 ? '' : 'disabled'}>→ ${t('cart.load')}</button>
+            <button type="button" data-cu="${g}" ${near && inCart > 0 ? '' : 'disabled'}>← ${t('cart.unload')}</button>
+            ${trader ? `<button type="button" data-st="${g}" ${inBag > 0 ? '' : 'disabled'}>${g === wish ? '★ ' : ''}${t('cart.sell')}</button>` : ''}
+          </div>`;
+        })
+        .join('');
+      panelEl.innerHTML = `<h3>${t('cart.title')}</h3>
+        <p class="hint">${c ? fmt('cart.load_info', { n: cargoCount(c), max: CART_CAPACITY }) + (c.hitchedHorseId ? ' · ' + t('cart.caravan') : '') : t('cart.none')}</p>
+        ${c && !near ? `<p class="hint">${t('toast.cart_far')}</p>` : ''}
+        ${trader && wish ? `<p class="hint">${fmt('cart.wish', { item: t('cart.item.' + wish) })}</p>` : `<p class="hint">${t('cart.no_trader')}</p>`}
+        <div class="cart-list">${rows}</div>
+        <button type="button" data-x="1">✕</button>`;
+      const act = (attr: string, type: 'cartLoad' | 'cartUnload' | 'sellToTrader') =>
+        panelEl.querySelectorAll<HTMLElement>(`[${attr}]`).forEach((b) =>
+          b.addEventListener('click', () => {
+            game.command({ type, item: b.getAttribute(attr)!, qty: 10 });
+            renderPanel();
+          }),
+        );
+      act('data-cl', 'cartLoad');
+      act('data-cu', 'cartUnload');
+      act('data-st', 'sellToTrader');
     } else if (p === 'skills') {
       const me = game.state.player.id;
       const mine = ranksOf(game.state, me);
