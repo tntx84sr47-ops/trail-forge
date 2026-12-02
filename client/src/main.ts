@@ -40,6 +40,7 @@ import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
+import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
 import { SignpostLayer } from './render/signposts';
@@ -57,10 +58,23 @@ sfx.unlockOnGesture();
 window.addEventListener(
   'pointerdown',
   () => {
-    void ambience.ensure();
-    void ambience.startMusic(0);
+    void ambience.ensure().then(() => ambience.startMusic(0));
   },
   { once: true },
+);
+
+const stepLast = { x: 0, z: 0 };
+let stepClock = 0;
+let flashT = 0;
+const flashEl = document.createElement('div');
+flashEl.className = 'lightning-flash';
+document.body.appendChild(flashEl);
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    if ((e.target as Element | null)?.closest?.('button, [role="button"]')) ambience.click();
+  },
+  { passive: true, capture: true },
 );
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
@@ -286,6 +300,9 @@ function refreshTfApi() {
     },
     fxStats() {
       return { ...actionFx.stats, sounds: sfx.log.slice() };
+    },
+    audio() {
+      return { ...ambience.probe(), log: ambience.log.slice() };
     },
     sceneInfo() {
       const info = renderer.info;
@@ -895,6 +912,10 @@ function frame(now: number) {
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
     actionFx.handle(ev);
+    if (ev.type === 'fx' && ev.name === 'lightning') {
+      flashT = 0.35;
+      ambience.thunder(Math.hypot(ev.x - game.state.player.position.x, ev.z - game.state.player.position.z));
+    }
   }
 
   const p = game.state.player;
@@ -1085,7 +1106,36 @@ function frame(now: number) {
       } else softSince = 0;
     }
   }
-  void ambience.sync(game.state.weather, game.state.timeOfDay);
+  flashT = Math.max(0, flashT - dt);
+  flashEl.style.opacity = flashT > 0 ? String(Math.min(0.55, flashT * 1.6)) : '0';
+  {
+    const st = game.state;
+    const sp = st.player.position;
+    ambience.sync({
+      mapId: st.mapId,
+      weather: st.weather,
+      timeOfDay: st.timeOfDay,
+      season: st.season,
+      nearWater: game.heightAt(sp.x, sp.z) < game.waterLevel + 4,
+    });
+    const moved = Math.hypot(sp.x - stepLast.x, sp.z - stepLast.z);
+    stepLast.x = sp.x;
+    stepLast.z = sp.z;
+    const speed = dt > 0 ? Math.min(12, moved / dt) : 0;
+    const gap = stepInterval(speed, st.player.crouching);
+    stepClock += dt;
+    if (gap && st.player.grounded && stepClock >= gap) {
+      stepClock = 0;
+      const h = game.heightAt(sp.x, sp.z);
+      const slope = Math.max(
+        Math.abs(game.heightAt(sp.x + 1, sp.z) - h),
+        Math.abs(game.heightAt(sp.x, sp.z + 1) - h),
+      );
+      ambience.footstep(
+        surfaceAt({ x: sp.x, z: sp.z, inWater: st.player.inWater, height: h, waterLevel: game.waterLevel, slope, builds: st.builds }),
+      );
+    }
+  }
   hud.render(game);
 
   frames++;

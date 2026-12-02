@@ -68,6 +68,7 @@ export type GameCommand =
   | { type: 'jacquelineOrder'; mode: 'follow' | 'wait' }
   | { type: 'claimJacqueline' }
   | { type: 'plantFarm' }
+  | { type: 'snapAnimal' }
   | { type: 'cartLoad'; item: string; qty: number }
   | { type: 'cartUnload'; item: string; qty: number }
   | { type: 'sellToTrader'; item: string; qty: number }
@@ -531,6 +532,7 @@ export interface Game {
   readonly state: GameState;
   readonly events: GameEvent[];
   heightAt(x: number, z: number): number;
+  readonly waterLevel: number;
   canPlace(id: BuildId, x: number, y: number, z: number, rot: number): { ok: boolean; reason?: string };
   /** Returns false when a multi-player command was rejected (unknown/offline/foreign/not allowed). */
   command(cmd: GameCommand, playerId?: string): boolean;

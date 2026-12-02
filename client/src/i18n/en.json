@@ -478,5 +478,11 @@
   "cart.item.fiber": "Fiber",
   "cart.item.hide": "Hide",
   "cart.item.meat": "Meat",
-  "cart.item.scrap": "Scrap"
+  "cart.item.scrap": "Scrap",
+  "toast.season_wet": "Wet season begins: afternoon thunderstorms",
+  "toast.season_dry": "Dry season begins: clearer skies",
+  "toast.photo_only": "This animal is protected - photos only",
+  "toast.photo_none": "No animals in the frame",
+  "toast.photo_new": "New album card: {kind}",
+  "toast.photo_again": "Photo taken"
 }

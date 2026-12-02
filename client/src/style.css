@@ -849,3 +849,5 @@ button.squish { scale: .9; }
 .tg-members { list-style: none; margin: 8px 0; padding: 0; }
 .tg-member { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; }
 .tg-member small { opacity: .75; margin-left: auto; font-size: 13px; }
+
+.lightning-flash { position: fixed; inset: 0; background: #e8f0ff; opacity: 0; pointer-events: none; z-index: 4; transition: opacity .05s linear; }

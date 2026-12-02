@@ -23,6 +23,7 @@ import { BALANCE, levelStats } from './balance.ts';
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
+import { seasonFor, stormBoost, photoTarget } from './seasons.ts';
 import { baseValueOf } from './economy.ts';
 import {
   GATHER_LP,
@@ -638,6 +639,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   let wantJump = false;
   let weatherT = 0;
   const pending: GameEvent[] = [];
+  let lightningT = 6;
   let uid = 1;
   let discTimer = 0;
 
@@ -869,6 +871,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       return pending;
     },
     heightAt,
+    get waterLevel() {
+      return waterLevel;
+    },
     canPlace,
     command(cmd, playerId) {
       if (playerId !== undefined) {
@@ -1673,7 +1678,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.workbenchTier = 1;
           state.craftGoalId = null;
           state.speechBubble = null;
-          state.season = mapId === 'florida' ? (rng.next() > 0.5 ? 'wet' : 'dry') : 'dry';
+          state.season = seasonFor(mapId, 0);
           state.rainbowT = 0;
           state.guild = { id: 'local', name: 'Trailstead', members: [state.player.id] };
           state.farms = [];
@@ -1811,6 +1816,21 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           state.vitals.hunger = Math.min(100, state.vitals.hunger + 40);
           pending.push({ type: 'toast', key: 'toast.eat' });
+          break;
+        }
+        case 'snapAnimal': {
+          const p = state.player;
+          const a = photoTarget(state.animals, p.position.x, p.position.z, p.yaw);
+          if (!a) {
+            pending.push({ type: 'toast', key: 'toast.photo_none' });
+            break;
+          }
+          const fresh = !state.album.includes(a.kind);
+          if (fresh) {
+            state.album.push(a.kind);
+            gainXp(10);
+          }
+          pending.push({ type: 'toast', key: fresh ? 'toast.photo_new' : 'toast.photo_again', args: { kind: a.kind } });
           break;
         }
         case 'cartLoad':
@@ -2445,13 +2465,31 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (state.speechBubble && Date.now() > state.speechBubble.until) state.speechBubble = null;
       const p = state.player;
       weatherT += dt;
+      {
+        const sNow = seasonFor(state.mapId, state.simTime);
+        if (sNow !== state.season) {
+          state.season = sNow;
+          pending.push({ type: 'toast', key: sNow === 'wet' ? 'toast.season_wet' : 'toast.season_dry' });
+        }
+        if (state.weather === 'storm' && state.mapId === 'florida') {
+          lightningT -= dt;
+          if (lightningT <= 0) {
+            lightningT = 5 + rng.next() * 9;
+            const a = rng.next() * Math.PI * 2;
+            const r = 25 + rng.next() * 55;
+            const lx = state.player.position.x + Math.cos(a) * r;
+            const lz = state.player.position.z + Math.sin(a) * r;
+            pending.push({ type: 'fx', name: 'lightning', x: lx, y: heightAt(lx, lz), z: lz });
+          }
+        }
+      }
       if (weatherT > 45) {
         weatherT = 0;
         // Florida: wet-season afternoon storms; Moontrail gentler rain
         const tod = state.timeOfDay; // 0..1
         const afternoon = tod > 0.45 && tod < 0.7;
         if (state.mapId === 'florida') {
-          const wetBoost = state.season === 'wet' ? 0.25 : 0;
+          const wetBoost = stormBoost(state.season);
           if (state.weather === 'clear' && afternoon && rng.next() > 0.35 - wetBoost)
             state.weather = rng.next() > 0.5 ? 'storm' : 'rain';
           else if (state.weather !== 'clear' && rng.next() > 0.4) {
@@ -2506,6 +2544,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         let hit = false;
         for (const a of state.animals) {
           if (Math.hypot(a.x - pr.x, a.z - pr.z) < 1.6 && Math.abs(a.y + 0.6 - pr.y) < 1.8) {
+            if (ANIMALS.photoOnly.includes(a.kind)) {
+              if (!state.album.includes(a.kind)) state.album.push(a.kind);
+              pending.push({ type: 'toast', key: 'toast.photo_only' });
+              hit = true;
+              break;
+            }
             const dist = Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z);
             const score = Math.max(5, Math.round(40 - dist));
             state.captureScore += score;

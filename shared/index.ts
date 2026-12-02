@@ -66,6 +66,8 @@ export type { CraftableHint, GoalHint, HintsResult, ProgressionGoalId } from './
 export * from './types.ts';
 export * from './building.ts';
 export * from './trade-route.ts';
+export * from './seasons.ts';
+export * from './audio-plan.ts';
 export {
   validateChatMessage,
   validateNickname,

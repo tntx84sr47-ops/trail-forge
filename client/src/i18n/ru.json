@@ -478,5 +478,11 @@
   "cart.item.fiber": "Волокно",
   "cart.item.hide": "Шкура",
   "cart.item.meat": "Мясо",
-  "cart.item.scrap": "Металл"
+  "cart.item.scrap": "Металл",
+  "toast.season_wet": "Начался сезон дождей: по вечерам грозы",
+  "toast.season_dry": "Начался сухой сезон: небо чаще ясное",
+  "toast.photo_only": "Это животное под защитой — его можно только фотографировать",
+  "toast.photo_none": "В кадре нет животных",
+  "toast.photo_new": "Новая карточка в альбоме: {kind}",
+  "toast.photo_again": "Снимок сделан"
 }

@@ -2425,6 +2425,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           }),
         );
         panelEl.querySelector('[data-ph="snap"]')!.addEventListener('click', async () => {
+          game.command({ type: 'snapAnimal' });
           const canvas = document.querySelector('#game-canvas') as HTMLCanvasElement | null;
           if (!canvas) return;
           const shot = await captureCanvasShot(canvas, 640);
