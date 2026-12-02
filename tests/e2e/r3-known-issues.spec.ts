@@ -25,3 +25,35 @@ test('R3.2: install hint never overlaps the tutorial or an open panel', async ()
   await expect(page.locator('#pwaHint')).toHaveCount(0, { timeout: 5_000 });
   await browser.close();
 });
+
+test('R3.3: the camp signpost stays readable through a tree (x-ray silhouette)', async () => {
+  test.setTimeout(120_000);
+  const { page, browser } = await launch(undefined, '?gpu=1');
+  await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
+  await page.evaluate(() => {
+    const t = (window as any).__tf;
+    const sp = t.signposts()[0];
+    const p = t.game.state.player.position;
+    p.x = sp.x + 5;
+    p.z = sp.z + 5;
+    for (let i = 0; i < 20; i++) t.tick(0.1);
+  });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    const t = (window as any).__tf;
+    t.command({ type: 'look', yaw: Math.atan2(5, 5) + Math.PI, pitch: -0.35 });
+    t.cameraBasis();
+  });
+  await page.waitForTimeout(2500);
+  expect(await tf(page, 'tf.signpostGhosts()')).toBeGreaterThanOrEqual(1);
+  const at = await page.evaluate(() => {
+    const t = (window as any).__tf;
+    const sp = t.signposts()[0];
+    return t.screenOf(sp.x, t.heightAt(sp.x, sp.z) + 2.3, sp.z);
+  });
+  expect(at.inFront).toBe(true);
+  expect(at.left).toBeGreaterThan(0);
+  expect(at.left).toBeLessThan(844);
+  await page.screenshot({ path: 'docs/shots/R3-signpost-through-tree-land.png' });
+  await browser.close();
+});

@@ -4,6 +4,15 @@ import { signposts, type GameState } from '@shared/index.ts';
 
 const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
 
+/** Silhouette drawn only where a tree or rock hides the post, so the boards stay readable. */
+const ghostMat = new THREE.MeshBasicMaterial({
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.6,
+  depthFunc: THREE.GreaterDepth,
+  depthWrite: false,
+});
+
 function part(g: THREE.BufferGeometry, color: string): THREE.BufferGeometry {
   const c = new THREE.Color(color);
   const n = g.attributes.position!.count;
@@ -43,6 +52,10 @@ function buildPost(yaws: number[]): THREE.Mesh {
   const merged = mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)))!;
   const mesh = new THREE.Mesh(merged, mat);
   mesh.castShadow = true;
+  const ghost = new THREE.Mesh(merged, ghostMat);
+  ghost.name = 'signpost-ghost';
+  ghost.renderOrder = 20;
+  mesh.add(ghost);
   return mesh;
 }
 

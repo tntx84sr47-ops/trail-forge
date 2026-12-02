@@ -310,6 +310,14 @@ function refreshTfApi() {
     audio() {
       return { ...ambience.probe(), log: ambience.log.slice() };
     },
+    screenOf(x: number, y: number, z: number) {
+      camRig.camera.updateMatrixWorld();
+      const v = new THREE.Vector3(x, y, z).project(camRig.camera);
+      return { left: (v.x * 0.5 + 0.5) * window.innerWidth, top: (-v.y * 0.5 + 0.5) * window.innerHeight, inFront: v.z > -1 && v.z < 1 };
+    },
+    signpostGhosts() {
+      return signpostLayer.group.children.filter((c) => c.children.some((g) => g.name === 'signpost-ghost')).length;
+    },
     sceneInfo() {
       const info = renderer.info;
       info.reset();
