@@ -25,7 +25,7 @@ import {
   type AdamTextures,
 } from './actors/character';
 import { createHeroAdult, disposeRig } from './actors/hero-adult';
-import { FaunaView } from './actors/fauna';
+import { FaunaView, npcClip } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
 import { CameraRig, distToBody, setBodyOpacity, MIN_CHARACTER_DIST, type CameraBody } from './camera/rig';
@@ -232,6 +232,19 @@ function refreshTfApi() {
         return { meshes, names, colors: [...colors].sort(), maps };
       };
       return { hero: describe(character.root), jacqueline: describe(jacq.root), heroId: character.id };
+    },
+    joints(who: string) {
+      const rig = who === 'adam' ? adam : who === 'jacqueline' ? jacq : character;
+      return { anim: rig.poser?.anim, speed: rig.poser?.speed ?? 0, angles: rig.poser?.jointAngles() ?? null };
+    },
+    villagerClips() {
+      return game.state.npcs
+        .map((n) => ({ id: n.id, clip: npcClip(n), x: n.x, z: n.z, profession: n.profession, cargo: n.cargo?.resource ?? null }))
+        .filter((x) => x.clip && x.clip !== 'idle');
+    },
+    villagerJoints(id: string) {
+      const p = fauna.poserOf(id);
+      return p ? { anim: p.anim, speed: p.speed, angles: p.jointAngles() } : null;
     },
     sceneInfo() {
       const info = renderer.info;

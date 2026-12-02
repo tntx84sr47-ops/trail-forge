@@ -371,6 +371,23 @@ export class Poser {
     if (j.legR.foot) j.legR.foot.rotation.x = C.fRx;
   }
 
+  /** Real joint rotations (radians) read back from the scene graph, for tests */
+  jointAngles(): Record<string, number[]> {
+    const j = this.j;
+    const r = (o?: THREE.Object3D) => (o ? [o.rotation.x, o.rotation.y, o.rotation.z] : [0, 0, 0]);
+    return {
+      torso: r(j.torso),
+      armLShoulder: r(j.armL.shoulder),
+      armRShoulder: r(j.armR.shoulder),
+      armLElbow: r(j.armL.elbow),
+      armRElbow: r(j.armR.elbow),
+      legLHip: r(j.legL.hip),
+      legRHip: r(j.legR.hip),
+      legLKnee: r(j.legL.knee),
+      legRKnee: r(j.legR.knee),
+    };
+  }
+
   /** Current eased joint values, for tests */
   snapshot(): PoseVec {
     return { ...this.cur };

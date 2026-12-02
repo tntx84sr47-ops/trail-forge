@@ -413,11 +413,11 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
 
   const shoeL = makeShoe(-0.105, true);
   const shoeR = makeShoe(0.105, false);
+  const faceBits = [...hips.children];
   const HIP: [number, number, number] = [0, 0.92, 0];
   const torsoP = joint(hips, HIP);
   const headP = joint(torsoP, [0, 1.58, 0], HIP);
   const headParts: THREE.Object3D[] = [head, earL, earR, jaw, hairSide, hairTop, hairFringe, hairBack, ponytail, ponyTie];
-  const faceBits = hips.children.filter((c) => c !== torso && c !== tool);
   into(headP, ...headParts, ...faceBits);
   const mkArm = (side: -1 | 1, upper: THREE.Mesh, sleeve: THREE.Mesh, shoulderBall: THREE.Mesh, fore: THREE.Mesh, hand: THREE.Group) => {
     const sp = joint(torsoP, [side * 0.31, 1.38, 0], HIP);
@@ -626,10 +626,10 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   const tool = new THREE.Group();
   tool.position.set(0.32, 0.88, 0.12);
 
+  const faceBits = [...hips.children];
   const HIP: [number, number, number] = [0, 0.8, 0];
   const torsoP = joint(hips, HIP);
   const headP = joint(torsoP, [0, 1.42, 0], HIP);
-  const faceBits = [...hips.children];
   into(headP, head, earL, earR, hair, tuft, fringe, hairSide, ...faceBits);
   into(torsoP, torso, chest, neck);
   const mkArm = (side: -1 | 1, upper: THREE.Mesh, shoulderBall: THREE.Mesh, fore: THREE.Mesh, hand: THREE.Mesh) => {
