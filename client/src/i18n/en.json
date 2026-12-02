@@ -349,5 +349,10 @@
   "toast.travel_arrived": "You arrived",
   "toast.travel_open": "New signpost opened for fast travel",
   "toast.horse_ready": "A horse is ready for you near camp — press Mount",
-  "unit.m": "m"
+  "unit.m": "m",
+  "menu.child": "Child mode (big buttons, simple screen)",
+  "tutorial.c1": "↙ Hold here and slide to walk",
+  "tutorial.c2": "↗ Tap the ground to walk there",
+  "tutorial.c3": "↘ Big button: chop, pick up, talk",
+  "tutorial.c4": "↑ Bag with your things"
 }

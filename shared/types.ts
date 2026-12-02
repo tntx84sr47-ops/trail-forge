@@ -29,6 +29,8 @@ export type GameCommand =
   | { type: 'dismount' }
   | { type: 'openPanel'; panel: PanelId | null }
   | { type: 'travel'; to: string }
+  | { type: 'setChildMode'; on: boolean }
+  | { type: 'walkTo'; x: number; z: number }
   | { type: 'callHorse' }
   | { type: 'setQuality'; q: Quality }
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
@@ -332,6 +334,9 @@ export interface GameState {
   selectedVillageId: string | null;
   /** Fast-travel points the player has visited ('camp' + village ids). */
   discovered: string[];
+  /** K5: child profile — bigger buttons, minimal HUD, auto-run, tap-to-walk, simpler texts. */
+  childMode: boolean;
+  walkTarget: { x: number; z: number; t: number } | null;
   /** Elapsed sim seconds (deterministic clock). */
   simTime: number;
   /** Soft currency for village market trades. */

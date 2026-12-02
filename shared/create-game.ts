@@ -450,6 +450,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     raids: [],
     selectedVillageId: null,
     discovered: ['camp'],
+    childMode: false,
+    walkTarget: null,
     simTime: 0,
     coins: 40,
     builds: [],
@@ -589,6 +591,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     if (v.level >= BALANCE.levelCap) v.xp = Math.min(v.xp, v.xpToNext - 1);
   }
 
+  let walkDriven = false;
   let moveX = 0;
   let moveZ = 0;
   let wantJump = false;
@@ -690,6 +693,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     command(cmd) {
       switch (cmd.type) {
         case 'move':
+          walkDriven = false;
           moveX = cmd.x;
           moveZ = cmd.z;
           state.player.sprinting = !!cmd.sprint && Math.hypot(cmd.x, cmd.z) > 0.2;
@@ -874,6 +878,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               pending.push({ type: 'toast', key: 'toast.jac_already' });
             } else {
               playAsJacqueline(state, heightAt);
+              state.childMode = true;
               pending.push({ type: 'toast', key: 'toast.jac_play' });
             }
           } else {
@@ -1214,6 +1219,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           state.panel = null;
           pending.push({ type: 'toast', key: 'toast.travel_arrived' }, { type: 'sound', name: 'travel' });
+          break;
+        }
+        case 'setChildMode':
+          state.childMode = !!cmd.on;
+          if (!state.childMode) state.walkTarget = null;
+          break;
+        case 'walkTo': {
+          if (!state.childMode || !Number.isFinite(cmd.x) || !Number.isFinite(cmd.z)) break;
+          const p = state.player.position;
+          if (Math.hypot(cmd.x - p.x, cmd.z - p.z) < 0.8) break;
+          state.walkTarget = { x: cmd.x, z: cmd.z, t: 0 };
+          state.player.yaw = Math.atan2(cmd.x - p.x, cmd.z - p.z);
           break;
         }
         case 'callHorse': {
@@ -2195,6 +2212,27 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         ).ok;
       }
 
+      // K5: tap-to-walk drives the stick until arrival, a real stick push, or a panel
+      if (state.walkTarget) {
+        const wt = state.walkTarget;
+        const pp = state.player.position;
+        const dx = wt.x - pp.x;
+        const dz = wt.z - pp.z;
+        const dd = Math.hypot(dx, dz);
+        wt.t += dt;
+        if ((!walkDriven && Math.hypot(moveX, moveZ) > 0.15) || state.panel || dd < 0.7 || wt.t > 25) {
+          state.walkTarget = null;
+          if (walkDriven) moveX = moveZ = 0;
+          walkDriven = false;
+        }
+        else {
+          state.player.yaw = Math.atan2(dx, dz);
+          moveX = 0;
+          moveZ = 1;
+          walkDriven = true;
+        }
+      }
+
       // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
       const v = state.vitals;
       const lvl = levelStats(v.level);
@@ -2232,7 +2270,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const speedMul = p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1;
       const canSprint = p.sprinting && v.stamina > 1;
       const speed =
-        (p.crouching ? 1.6 : canSprint ? 6.4 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
+        (p.crouching ? 1.6 : canSprint ? 6.4 : state.childMode && moving ? 5.2 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
 
       const inputLen = Math.hypot(moveX, moveZ);
       let ix = 0;

@@ -67,6 +67,7 @@ export function serializeState(state: GameState): string {
       coins: state.coins,
       selectedVillageId: state.selectedVillageId,
       discovered: state.discovered,
+      childMode: state.childMode,
       horses: state.horses,
       familyMode: state.familyMode,
       companion: state.companion,
@@ -178,6 +179,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (typeof partial.simTime === 'number') state.simTime = partial.simTime;
   if (typeof partial.coins === 'number') state.coins = partial.coins;
   if (partial.selectedVillageId !== undefined) state.selectedVillageId = partial.selectedVillageId;
+  if (typeof partial.childMode === 'boolean') state.childMode = partial.childMode;
   if (partial.discovered) state.discovered = [...new Set(['camp', ...partial.discovered])];
   if (partial.horses) {
     for (const h of partial.horses) {

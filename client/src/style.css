@@ -773,3 +773,20 @@ button.squish { scale: .9; }
 .travel-row b { font-size: 18px; }
 .travel-row i { font-style: normal; background: var(--ok, #5fae5a); color: #08130a; padding: 8px 16px; border-radius: 10px; }
 .travel-row.locked { opacity: .55; grid-template-columns: 1fr auto; }
+
+/* K5 child mode: only HP/stamina in the HUD, larger hints and toasts */
+#hud.child-mode .lvl-row,
+#hud.child-mode .bar.thi,
+#hud.child-mode .bar.xp,
+#hud.child-mode .bar.labor,
+#hud.child-mode .minimap-wrap,
+#hud.child-mode .fps-chip,
+#hud.child-mode [data-act='lang'] { display: none !important; }
+#hud.child-mode .bar { height: 20px; }
+#hud.child-mode .bar .bar-label, #hud.child-mode .bar em { font-size: 14px; }
+#hud.child-mode .tutorial,
+#hud.child-mode .toast,
+#hud.child-mode .hint-line { font-size: calc(20px * var(--text-scale)); font-weight: 800; }
+#hud.child-mode .toast { padding: 12px 18px; border-width: 3px; }
+#hud.child-mode .vitals.hide-full .bar.hp:not(.warn),
+#hud.child-mode .vitals.hide-full .bar.sta:not(.warn) { opacity: 1 !important; height: 20px !important; margin: 3px 0 !important; }

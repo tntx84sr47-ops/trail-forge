@@ -35,3 +35,4 @@ Defaults chosen when the brief was ambiguous. No owner questions.
 | 2026-12-01 | Dart/net are ballistic projectiles (gravity+wind) with aimPath preview; not hitscan | P2 |
 | 2026-12-01 | Florida flora: PalmTree_1=royal, PalmTree_3=sabal, CommonTree=live oak/mangrove canopy, Bush_2=understory | P1.2/P5 |
 | 2026-12-01 | Workbench tiers as buildables workbench/workbench_2/workbench_3; cart hitch via hitchCart; ward_cabinet | P4 |
+| 2026-12-01 | K5 child mode is a separate saved flag (not tied to parental.profile): auto-on when playing as Jacqueline, toggle in the menu. HUD keeps only HP/stamina (always visible, not auto-hidden at full); XP/thirst/labor/level/minimap/FPS/lang hidden. Auto-run = fixed 5.2 m/s without stamina drain whenever the stick is pushed. Tap-to-walk only in the look zone (right 60%), any tap with <14 px drift, no time limit (SwiftShader frames take >1 s) | K5 |

@@ -456,6 +456,29 @@ hud.setProjector((x, y, z) => {
     behind,
   };
 });
+const tapRay = new THREE.Raycaster();
+hud.setGroundTap((sx, sy) => {
+  const cam = camRig.camera;
+  cam.updateMatrixWorld();
+  tapRay.setFromCamera(
+    new THREE.Vector2((sx / window.innerWidth) * 2 - 1, -(sy / window.innerHeight) * 2 + 1),
+    cam,
+  );
+  const o = tapRay.ray.origin;
+  const d = tapRay.ray.direction;
+  if (d.y > -0.02) return;
+  let prev = 0;
+  for (let t = 1; t < 140; t += 1) {
+    const x = o.x + d.x * t;
+    const z = o.z + d.z * t;
+    if (o.y + d.y * t <= game.heightAt(x, z)) {
+      const tt = prev + (t - prev) * 0.5;
+      game.command({ type: 'walkTo', x: o.x + d.x * tt, z: o.z + d.z * tt });
+      return;
+    }
+    prev = t;
+  }
+});
 composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camRig.camera));
 ssaoPass = new SSAOPass(scene, camRig.camera, window.innerWidth, window.innerHeight);

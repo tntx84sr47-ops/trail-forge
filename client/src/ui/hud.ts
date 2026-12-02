@@ -90,6 +90,7 @@ export interface HudHandles {
   setMode(mode: 'third' | 'first'): void;
   setCharacter(id: string): void;
   setProjector(fn: (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean }): void;
+  setGroundTap(fn: (sx: number, sy: number) => void): void;
   setScore(n: number): void;
   render(game: Game): void;
   toast(key: string, args?: Record<string, string | number>): void;
@@ -268,8 +269,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   }
   function applyTutStep() {
     const step = tutSteps[Math.min(tutIdx, tutSteps.length - 1)]!;
-    tutSpan.setAttribute('data-i18n', step.key);
-    tutSpan.textContent = t(step.key);
+    const key = game.state.childMode ? step.key.replace('tutorial.', 'tutorial.c') : step.key;
+    tutSpan.setAttribute('data-i18n', key);
+    tutSpan.textContent = t(key);
     tutArrowEl.textContent = step.arrow;
     tutorialEl.dataset.place = step.place;
   }
@@ -653,12 +655,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     void rect;
   }
+  let lastKid = false;
   function applyControlChrome() {
     const c = game.state.controls;
     root.classList.toggle('left-hand', !!c.leftHand);
-    root.style.setProperty('--btn-scale', String(c.btnScale));
+    const kid = game.state.childMode;
+    const scale = c.btnScale * (kid ? 1.25 : 1);
+    root.classList.toggle('child-mode', kid);
+    if (kid !== lastKid) {
+      lastKid = kid;
+      applyTutStep();
+    }
+    root.style.setProperty('--btn-scale', String(scale));
     const combat = root.querySelector('#combat') as HTMLElement | null;
-    if (combat) combat.style.setProperty('--btn-scale', String(c.btnScale));
+    if (combat) combat.style.setProperty('--btn-scale', String(scale));
     root.querySelectorAll('.orb, .stick-ring, .hotbar').forEach((el) => {
       (el as HTMLElement).style.opacity = String(c.opacity);
     });
@@ -897,6 +907,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (!inLookZone(e.clientX)) return;
     if (lookId != null) return;
     lookId = e.pointerId;
+    if (e.pointerType !== 'touch') tapStart = { x: e.clientX, y: e.clientY };
     lookPad.setPointerCapture(e.pointerId);
     lastLX = e.clientX;
     lastLY = e.clientY;
@@ -906,8 +917,19 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (e.pointerId !== lookId) return;
     applyLookDelta(e.clientX, e.clientY);
   });
+  let groundTap: (sx: number, sy: number) => void = () => {};
+  let tapStart: { x: number; y: number } | null = null;
+  const tapEnd = (x: number, y: number) => {
+    const st = tapStart;
+    tapStart = null;
+    if (!st || !game.state.childMode || game.state.panel) return;
+    if (Math.hypot(x - st.x, y - st.y) < 14) groundTap(x, y);
+  };
   const endLook = (e: PointerEvent) => {
-    if (e.pointerId === lookId) lookId = null;
+    if (e.pointerId === lookId) {
+      lookId = null;
+      if (e.pointerType !== 'touch') tapEnd(e.clientX, e.clientY);
+    }
   };
   lookPad.addEventListener('pointerup', endLook);
   lookPad.addEventListener('pointercancel', endLook);
@@ -920,6 +942,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       if (!t || !inLookZone(t.clientX)) return;
       e.preventDefault();
       lookTouchId = t.identifier;
+      tapStart = { x: t.clientX, y: t.clientY };
       lastLX = t.clientX;
       lastLY = t.clientY;
       lookSmoothX = lookSmoothY = 0;
@@ -942,7 +965,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   );
   const endTouchLook = (e: TouchEvent) => {
     for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i]!.identifier === lookTouchId) lookTouchId = null;
+      const ct = e.changedTouches[i]!;
+      if (ct.identifier === lookTouchId) {
+        lookTouchId = null;
+        if (e.type === 'touchend') tapEnd(ct.clientX, ct.clientY);
+        else tapStart = null;
+      }
     }
   };
   lookPad.addEventListener('touchend', endTouchLook);
@@ -1071,6 +1099,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <button data-m="play-hero-fl">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.florida')}</button>`
         }
         <label class="row"><input type="checkbox" id="fam" ${game.state.familyMode ? 'checked' : ''}/> ${t('menu.family')}</label>
+        <label class="row"><input type="checkbox" id="kid" ${game.state.childMode ? 'checked' : ''}/> ${t('menu.child')}</label>
         <label class="row">${t('menu.quality')}
           <select id="qual">
             <option value="low">${t('menu.quality.low')}</option>
@@ -1097,6 +1126,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     (menuEl.querySelector('#qual') as HTMLSelectElement).value = game.state.quality;
     menuEl.querySelector('#fam')!.addEventListener('change', (e) => {
       game.command({ type: 'setFamily', on: (e.target as HTMLInputElement).checked });
+    });
+    menuEl.querySelector('#kid')?.addEventListener('change', (e) => {
+      game.command({ type: 'setChildMode', on: (e.target as HTMLInputElement).checked });
     });
     menuEl.querySelector('#qual')!.addEventListener('change', (e) => {
       game.command({ type: 'setQuality', q: (e.target as HTMLSelectElement).value as 'low' | 'medium' | 'high' });
@@ -2654,6 +2686,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     setPos() {},
     setMode() {},
     setCharacter() {},
+    setGroundTap(fn) {
+      groundTap = fn;
+    },
     setProjector(fn) {
       projector = fn;
     },
