@@ -1168,7 +1168,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const paused = game.state.panel === 'pause';
     const ver = typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0';
     const sha = typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev';
-    menuEl.className = `menu ${game.state.familyMode ? 'family' : ''}`;
+    menuEl.className = `menu ${paused ? 'paused' : 'title'} ${game.state.familyMode ? 'family' : ''}`;
     menuEl.innerHTML = `
       <div class="menu-card">
         <h1>${t('app.title')}</h1>

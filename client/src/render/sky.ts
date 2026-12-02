@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { assetUrl } from '../ui/art';
 
 export interface SkyRig {
   group: THREE.Group;
   sun: THREE.DirectionalLight;
   sunTarget: THREE.Object3D;
   hemi: THREE.HemisphereLight;
-  update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high'): void;
+  panoramaActive(): boolean;
+  update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high', weather?: 'clear' | 'rain' | 'storm' | 'fog'): void;
 }
 
 
@@ -85,6 +87,20 @@ export function createSky(scene: THREE.Scene): SkyRig {
       offset: { value: 0.08 },
       exponent: { value: 0.65 },
       glow: { value: 0 },
+      panoOn: { value: 0 },
+      wNight: { value: 0 },
+      wDawn: { value: 0 },
+      wDay: { value: 0 },
+      wSunset: { value: 0 },
+      wStorm: { value: 0 },
+      offDawn: { value: 0 },
+      offSunset: { value: 0 },
+      offOther: { value: 0 },
+      texNight: { value: null },
+      texDawn: { value: null },
+      texDay: { value: null },
+      texSunset: { value: null },
+      texStorm: { value: null },
     },
     vertexShader: `
       varying vec3 vWorld;
@@ -103,6 +119,10 @@ export function createSky(scene: THREE.Scene): SkyRig {
       uniform float offset;
       uniform float exponent;
       uniform float glow;
+      uniform float panoOn;
+      uniform float wNight, wDawn, wDay, wSunset, wStorm;
+      uniform float offDawn, offSunset, offOther;
+      uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
       varying vec3 vWorld;
       void main() {
         vec3 n = normalize(vWorld);
@@ -119,10 +139,57 @@ export function createSky(scene: THREE.Scene): SkyRig {
         float band = exp(-abs(h - 0.04) * 7.0);
         col += sunColor * band * side * 0.42 * glow;
         col = mix(col, col * vec3(1.04, 1.0, 0.94), glow * 0.5);
+        if (panoOn > 0.5 && h > -0.02) {
+          // painted panoramas: 360 degrees wide, horizon at the bottom row, zenith at the top row
+          float u = atan(n.z, n.x) * 0.15915494 + 0.5;
+          float v = clamp(asin(clamp(h, 0.0, 1.0)) * 0.63661977, 0.002, 0.998);
+          vec3 pano = vec3(0.0);
+          if (wNight > 0.002) pano += texture2D(texNight, vec2(u + offOther, v)).rgb * wNight;
+          if (wDawn > 0.002) pano += texture2D(texDawn, vec2(u + offDawn, v)).rgb * wDawn;
+          if (wDay > 0.002) pano += texture2D(texDay, vec2(u + offOther * 0.5, v)).rgb * wDay;
+          if (wSunset > 0.002) pano += texture2D(texSunset, vec2(u + offSunset, v)).rgb * wSunset;
+          if (wStorm > 0.002) pano += texture2D(texStorm, vec2(u + offOther, v)).rgb * wStorm;
+          float k = smoothstep(-0.02, 0.1, h) * 0.92;
+          col = mix(col, pano, k);
+        }
         gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }
     `,
   });
+  const texLoader = new THREE.TextureLoader();
+  const loadTex = (file: string, repeat: boolean): THREE.Texture => {
+    const t = texLoader.load(assetUrl(`sky/${file}`));
+    t.colorSpace = THREE.SRGBColorSpace;
+    if (repeat) t.wrapS = THREE.RepeatWrapping;
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    return t;
+  };
+  let panoLoaded = false;
+  const loadPanoramas = () => {
+    if (panoLoaded) return;
+    panoLoaded = true;
+    const u = skyMat.uniforms;
+    u.texNight.value = loadTex('sky_night.jpg', true);
+    u.texDawn.value = loadTex('sky_dawn.jpg', true);
+    u.texDay.value = loadTex('sky_day.jpg', true);
+    u.texSunset.value = loadTex('sky_sunset.jpg', true);
+    u.texStorm.value = loadTex('sky_storm.jpg', true);
+    for (let i = 0; i < clouds.length; i++) {
+      texLoader.load(assetUrl(`sky/cloud_0${i + 1}.png`), (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const m = clouds[i]!.material as THREE.MeshBasicMaterial;
+        m.map = tex;
+        m.needsUpdate = true;
+        cloudReady[i] = true;
+      });
+    }
+  };
+  const cloudReady: boolean[] = new Array(8).fill(false);
+  let stormK = 0;
+  let lastWeatherAt = 0;
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
   group.add(skyMesh);
 
@@ -142,7 +209,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
   });
   const clouds: THREE.Mesh[] = [];
   for (let i = 0; i < 8; i++) {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(48 + (i % 5) * 10, 14 + (i % 3) * 4), cloudMat.clone());
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(64 + (i % 5) * 12, 30 + (i % 3) * 6), cloudMat.clone());
     const ang = (i / 8) * Math.PI * 2;
     c.position.set(Math.cos(ang) * (220 + (i % 4) * 40), 70 + (i % 5) * 12, Math.sin(ang) * (220 + (i % 3) * 35));
     c.lookAt(0, 40, 0);
@@ -176,7 +243,8 @@ export function createSky(scene: THREE.Scene): SkyRig {
     sun,
     sunTarget,
     hemi,
-    update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' = 'high') {
+    panoramaActive: () => (skyMat.uniforms.panoOn as { value: number }).value > 0.5,
+    update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' = 'high', weather = 'clear') {
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;
       const sx = Math.cos(angle) * sunDist;
@@ -224,11 +292,34 @@ export function createSky(scene: THREE.Scene): SkyRig {
       else if (fancy && day < 0.2) sun.intensity = Math.max(0.18, sun.intensity * smooth(0.03, 0.2, day));
       skyMesh.position.copy(cameraPos);
 
+      const nowMs = performance.now();
+      const wdt = Math.min(1, (nowMs - lastWeatherAt) / 1000);
+      lastWeatherAt = nowMs;
+      const stormTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.6 : weather === 'fog' ? 0.3 : 0;
+      stormK += (stormTarget - stormK) * Math.min(1, wdt * 0.8);
+      const panoWanted = fancy;
+      if (panoWanted) loadPanoramas();
+      const U = skyMat.uniforms as Record<string, { value: number }>;
+      U.panoOn.value = panoWanted && panoLoaded ? 1 : 0;
+      const wN = (1 - dusk) * (1 - noonK);
+      const wG = dusk * (1 - noonK);
+      const clear = 1 - stormK;
+      const stormLight = 0.3 + 0.7 * (1 - wN);
+      U.wNight.value = wN * clear;
+      U.wDawn.value = wG * (morning ? 1 : 0) * clear;
+      U.wSunset.value = wG * (morning ? 0 : 1) * clear;
+      U.wDay.value = noonK * clear;
+      U.wStorm.value = stormK * stormLight;
+      const az = Math.atan2(sz, sx) * 0.15915494 + 0.5;
+      U.offSunset.value = 0.62 - az;
+      U.offDawn.value = 0.72 - az;
+      U.offOther.value = timeOfDay * 0.35;
+
       const showClouds = quality !== 'low' && day > 0.12;
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i]!;
-        c.visible = showClouds;
-        if (!showClouds) continue;
+        c.visible = showClouds && cloudReady[i]!;
+        if (!c.visible) continue;
         const ang = (i / clouds.length) * Math.PI * 2 + timeOfDay * 0.4;
         c.position.set(
           cameraPos.x + Math.cos(ang) * (240 + (i % 4) * 40),
@@ -236,8 +327,9 @@ export function createSky(scene: THREE.Scene): SkyRig {
           cameraPos.z + Math.sin(ang) * (240 + (i % 3) * 35),
         );
         c.lookAt(cameraPos.x, c.position.y - 20, cameraPos.z);
-        (c.material as THREE.MeshBasicMaterial).opacity = sunset ? 0.35 : 0.52;
-        (c.material as THREE.MeshBasicMaterial).color.set(sunset ? 0xffd0b0 : 0xf2f6fa);
+        const cm = c.material as THREE.MeshBasicMaterial;
+        cm.opacity = (sunset ? 0.5 : 0.62) * (1 - stormK * 0.6);
+        cm.color.set(sunset ? 0xffd0b0 : stormK > 0.4 ? 0x9aa4b8 : 0xf2f6fa);
       }
 
       const showRays = quality === 'high' && day > 0.35 && day < 0.95;

@@ -32,6 +32,7 @@ import { CameraRig, distToBody, setBodyOpacity, MIN_CHARACTER_DIST, type CameraB
 import { createControlState, DesktopInput } from './input/controls';
 import { installZoomLock } from './input/zoom-lock';
 import { mountHud, setHudProjector } from './ui/hud';
+import { applyScreenArt, dismissBoot } from './ui/art';
 import { TfClient, serverUrl } from './net/tf-client';
 import { RemotePlayers } from './net/remote-players';
 import { phraseFromKey } from '@shared/index.ts';
@@ -337,6 +338,7 @@ function refreshTfApi() {
       return {
         shadows: renderer.shadowMap.enabled,
         heightFog: atmosphere.heightFog.value,
+        skyPanorama: sky.panoramaActive(),
         shadowRadius: sky.sun.shadow.radius,
         fireGlow: fireGlowVisible(),
         toneMapping: renderer.toneMapping,
@@ -861,6 +863,9 @@ if ('getBattery' in navigator) {
     .catch(() => undefined);
 }
 
+let bootDismissed = false;
+applyScreenArt();
+
 function frame(now: number) {
   if ((window as unknown as { __tfIdle?: boolean }).__tfIdle) {
     requestAnimationFrame(frame);
@@ -1085,7 +1090,7 @@ function frame(now: number) {
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position);
 
-  sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low');
+  sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT);
   // Fog density by weather
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
@@ -1243,6 +1248,10 @@ function frame(now: number) {
   yaw = p.yaw;
   pitch = p.pitch;
 
+  if (!bootDismissed) {
+    bootDismissed = true;
+    dismissBoot();
+  }
   requestAnimationFrame(frame);
 }
 

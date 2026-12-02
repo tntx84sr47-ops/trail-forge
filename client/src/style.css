@@ -1067,3 +1067,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 }
 .craft-sheet .cs-make:not(:disabled):active { transform: translateY(2px) scale(.98); }
 .skill-ico .gi { width: 44px; height: 44px; }
+
+.menu.title {
+  background: linear-gradient(180deg, rgba(5,8,6,.15), rgba(5,8,6,.55)), var(--art-title) center / cover no-repeat, #0b1210;
+}
+.menu.paused {
+  background: linear-gradient(180deg, rgba(5,8,6,.5), rgba(5,8,6,.8)), var(--art-menu) center / cover no-repeat, #0b1210;
+}
