@@ -115,6 +115,9 @@ export class TfClient {
   playerId: string | null = null;
   lastError: string | null = null;
   readonly buffers = new Map<string, PoseSample[]>();
+  /** Test/diagnostic hooks: wire latency = receive time at the peer minus send time. */
+  onSend: ((p: NetPose) => void) | null = null;
+  onPoseRecv: ((id: string, p: NetPose) => void) | null = null;
   private sock: SocketLike | null = null;
   private listeners: ((e: NetEvent) => void)[] = [];
   private wantOnline = false;
@@ -208,6 +211,7 @@ export class TfClient {
     if (t - this.lastPoseAt < POSE_INTERVAL_MS) return;
     this.lastPoseAt = t;
     this.rawSend({ t: 'pose', ...p });
+    this.onSend?.(p);
   }
 
   say(key: string): void {
@@ -375,6 +379,7 @@ export class TfClient {
           while (b.length > 12 || (b.length > 2 && b[0]!.t < t - 1500)) b.shift();
           const mem = this.member(e.i);
           if (mem) mem.pose = b[b.length - 1]!.p;
+          this.onPoseRecv?.(e.i, b[b.length - 1]!.p);
         }
         break;
       }

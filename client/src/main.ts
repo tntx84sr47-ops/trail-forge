@@ -32,6 +32,10 @@ import { CameraRig, distToBody, setBodyOpacity, MIN_CHARACTER_DIST, type CameraB
 import { createControlState, DesktopInput } from './input/controls';
 import { installZoomLock } from './input/zoom-lock';
 import { mountHud } from './ui/hud';
+import { TfClient, serverUrl } from './net/tf-client';
+import { RemotePlayers } from './net/remote-players';
+import { phraseFromKey } from '@shared/index.ts';
+import { defaultHeroLook } from '@shared/hero-look.ts';
 import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
@@ -75,6 +79,15 @@ void restoreAutosave({ command: (c) => game.command(c) })
   .catch(() => false)
   .finally(() => startAutosave(() => game.state, 15_000));
 const hud = mountHud(uiRoot, game);
+const net = new TfClient({
+  url: serverUrl(location),
+  identity: () => ({
+    name: game.state.nickname || 'Player',
+    profile: game.state.parental.profile === 'child' ? 'child' : 'adult',
+    char: game.state.player.id === 'jacqueline' ? 'jacqueline' : 'hero',
+  }),
+});
+hud.setNet(net);
 registerServiceWorker(__TF_BUILD_SHA__);
 mountInstallHint({ force: new URLSearchParams(location.search).has('pwahint') });
 
@@ -88,7 +101,7 @@ const deskState = createControlState();
 const desktop = new DesktopInput(canvas, deskState);
 
 /** Expose early so headless evidence shots can open panels even if GL init retries. */
-(window as unknown as { __tf: { state: typeof game.state; command: typeof game.command; tick: typeof game.tick } }).__tf = {
+(window as unknown as { __tf: { state: typeof game.state; command: (cmd: unknown) => void; tick: typeof game.tick } }).__tf = {
   get state() {
     return game.state;
   },
@@ -211,6 +224,10 @@ function refreshTfApi() {
     get state() {
       return game.state;
     },
+    net,
+    remotePlayers: () => remotePlayers.snapshot(),
+    jacRigsVisible: () =>
+      (jacq.root.visible ? 1 : 0) + remotePlayers.snapshot().filter((r) => r.char === 'jacqueline').length,
     command(cmd: unknown) {
       const c = cmd as { type: string; x?: number; z?: number; sprint?: boolean };
       // Sticky test moves — main loop otherwise overwrites stick=0 each frame
@@ -519,6 +536,62 @@ let jacq: CharacterRig = isSoftware ? createHeroCompact(heroTextures) : createHe
 jacq.root.name = 'char-jacqueline-ai';
 scene.add(jacq.root);
 
+const remotePlayers = new RemotePlayers({
+  scene,
+  makeRig: (char) =>
+    char === 'jacqueline'
+      ? isSoftware
+        ? createHeroCompact(heroTextures)
+        : createHeroStylized(heroTextures)
+      : char === 'adam'
+        ? makeAdam(adamTextures)
+        : createHeroAdult(defaultHeroLook()),
+  makeBlob: createBlobShadow,
+});
+let jacClaimSent = '';
+let jacSyncT = 0;
+function handleRoomJacqueline() {
+  const room = net.room;
+  if (!room) return;
+  const meId = net.playerId;
+  const ctl = room.companions.jacqueline;
+  const mem = room.members.find((m) => m.id === meId);
+  if (ctl.controller === 'ai') {
+    if (mem && mem.profile === 'child' && mem.char === 'jacqueline' && jacClaimSent !== room.code) {
+      jacClaimSent = room.code;
+      net.claimJacqueline();
+    }
+    return;
+  }
+  if (ctl.playerId === meId) {
+    if (game.state.companions.jacqueline.controller === 'ai') game.command({ type: 'claimJacqueline' });
+    return;
+  }
+  const owner = room.members.find((m) => m.id === ctl.playerId);
+  const pose = owner ? net.poseOf(owner.id) : null;
+  game.command({
+    type: 'serverJacqueline',
+    online: !!owner?.online,
+    x: pose?.x,
+    y: pose ? pose.y - 1 : undefined,
+    z: pose?.z,
+    yaw: pose?.yaw,
+  });
+}
+net.on((e) => {
+  if (e.k === 'room' || e.k === 'claimed') handleRoomJacqueline();
+  if (e.k === 'said') {
+    const text = phraseFromKey(e.key, getLocale() === 'en' ? 'en' : 'ru');
+    if (text && e.id !== net.playerId) hud.remoteSay(e.id, text);
+  }
+});
+net.resume();
+setInterval(() => {
+  if (!net.room) return;
+  const pp = game.state.player;
+  net.sendPose({ x: pp.position.x, y: pp.position.y, z: pp.position.z, yaw: pp.yaw, anim: pp.anim, mounted: pp.mounted });
+}, 100);
+
 const texLoader = new THREE.TextureLoader();
 let heroEpoch = 0;
 // Stylized procedural rigs (Quaternius GLB skins fragment with armature×100 — keep loaders in actors/ for later).
@@ -715,6 +788,10 @@ if ('getBattery' in navigator) {
 }
 
 function frame(now: number) {
+  if ((window as unknown as { __tfIdle?: boolean }).__tfIdle) {
+    requestAnimationFrame(frame);
+    return;
+  }
   if (game.state.batterySaver && now - lastFrameAt < TARGET_SAVER_MS) {
     requestAnimationFrame(frame);
     return;
@@ -883,7 +960,7 @@ function frame(now: number) {
   const jac = game.state.companions.jacqueline;
   const jacIsAi = jac.controller === 'ai';
   const jacSleeping = jac.controller === 'player' && !jac.online;
-  jacq.root.visible = jacIsAi || jacSleeping;
+  jacq.root.visible = (jacIsAi || jacSleeping) && jac.claimedBy !== 'server';
   if (jacq.root.visible) {
     const js = jacq.root.scale;
     if (![js.x, js.y, js.z].every((v) => Number.isFinite(v) && v > 0)) jacq.root.scale.set(1, 1, 1);
@@ -898,6 +975,15 @@ function frame(now: number) {
   } else {
     jacBlob.visible = false;
   }
+
+  if (net.room) {
+    jacSyncT += dt;
+    if (jacSyncT > 0.5) {
+      jacSyncT = 0;
+      handleRoomJacqueline();
+    }
+  }
+  remotePlayers.sync(net, dt, camRig.camera, (x, z) => game.heightAt(x, z));
 
   // Fade companions that occlude the hero (between camera and player)
   fadeIfOccluding(adam.root, camRig.camera.position, character.root.position);

@@ -1,0 +1,92 @@
+import * as THREE from 'three';
+import type { CharacterRig } from '../actors/character';
+import type { TfClient } from './tf-client';
+
+interface Slot {
+  rig: CharacterRig;
+  blob: THREE.Object3D;
+  char: string;
+}
+
+export interface RemoteDeps {
+  scene: THREE.Scene;
+  makeRig(char: 'hero' | 'jacqueline' | 'adam'): CharacterRig;
+  makeBlob(): THREE.Object3D;
+}
+
+/** Other family members: interpolated while online, lying on their last spot while offline. */
+export class RemotePlayers {
+  private slots = new Map<string, Slot>();
+  private readonly deps: RemoteDeps;
+  constructor(deps: RemoteDeps) {
+    this.deps = deps;
+  }
+
+  /** Visible (or sleeping) avatar ids, for tests and the HUD. */
+  get ids(): string[] {
+    return [...this.slots.entries()].filter(([, s]) => s.rig.root.visible).map(([id]) => id);
+  }
+
+  snapshot(): { id: string; char: string; x: number; y: number; z: number; sleeping: boolean }[] {
+    return [...this.slots.entries()]
+      .filter(([, s]) => s.rig.root.visible)
+      .map(([id, s]) => ({
+        id,
+        char: s.char,
+        x: s.rig.root.position.x,
+        y: s.rig.root.position.y,
+        z: s.rig.root.position.z,
+        sleeping: Math.abs(s.rig.root.rotation.x) > 1,
+      }));
+  }
+
+  sync(net: TfClient, dt: number, camera: THREE.Camera, ground: (x: number, z: number) => number): void {
+    const wanted = new Set<string>();
+    if (net.room) {
+      for (const m of net.room.members) {
+        if (m.id === net.playerId) continue;
+        wanted.add(m.id);
+        const pose = net.poseOf(m.id);
+        let slot = this.slots.get(m.id);
+        if (slot && slot.char !== m.char) {
+          this.drop(m.id);
+          slot = undefined;
+        }
+        if (!slot) {
+          const rig = this.deps.makeRig(m.char);
+          rig.root.name = `remote-${m.id}`;
+          rig.root.rotation.order = 'YXZ';
+          const blob = this.deps.makeBlob();
+          this.deps.scene.add(rig.root, blob);
+          slot = { rig, blob, char: m.char };
+          this.slots.set(m.id, slot);
+        }
+        const { rig, blob } = slot;
+        if (!pose) {
+          rig.root.visible = false;
+          blob.visible = false;
+          continue;
+        }
+        const sleeping = !m.online;
+        const gy = ground(pose.x, pose.z);
+        rig.root.visible = true;
+        rig.root.position.set(pose.x, sleeping ? gy + 0.25 : Math.max(gy, pose.y - 1), pose.z);
+        rig.root.rotation.set(sleeping ? -1.48 : 0, pose.yaw + (rig.facingOffset ?? 0), 0);
+        rig.setAnim(sleeping ? 'idle' : pose.anim);
+        rig.update(dt, camera);
+        rig.setVisibleBody(true);
+        rig.root.updateMatrixWorld(true);
+        blob.visible = true;
+        blob.position.set(pose.x, gy + 0.03, pose.z);
+      }
+    }
+    for (const id of [...this.slots.keys()]) if (!wanted.has(id)) this.drop(id);
+  }
+
+  private drop(id: string): void {
+    const s = this.slots.get(id);
+    if (!s) return;
+    this.deps.scene.remove(s.rig.root, s.blob);
+    this.slots.delete(id);
+  }
+}

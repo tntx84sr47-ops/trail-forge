@@ -727,7 +727,6 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.activeId = prev;
     }
   };
-  const hostId = () => Object.values(state.players).find((m) => m.host)?.id ?? 'p1';
   const freshSlice = (char: CharId, n: number): PlayerSlice => {
     const base = JSON.parse(JSON.stringify(mpTemplate)) as PlayerSlice;
     base.player.id = char;
