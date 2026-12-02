@@ -99,3 +99,6 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] M1–M3 (multiplayer client stage 1, shared multi-player API)
 - [x] Q2–Q5 (building, trade route, Florida seasons/photos, procedural sound) — Q1 covered by earlier gates
 - [ ] Multiplayer stage 2 (authoritative server wired to client) — Claude's zone
+
+## Claude №8 — R1–R5 — done
+- [x] R1 stale e2e specs updated · [x] R2 craft/backpack/swim e2e + shots · [x] R3.1–R3.5 known issues · [x] R4 emoji → SVG icons, RU «Действие» · [x] R5 lighting/atmosphere (before/after shots; real-iPhone FPS not measurable here)
