@@ -149,3 +149,12 @@ Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** c
 - Stale older specs fail (`a1-craft-hints`, `core`, `first-15-min`, `phone-controls`) — not touched by this work.
 - Multiplayer is stage 1 only: each client runs its own sim; the authoritative server (stage 2) is Claude's and is not wired to the client. Remote hero uses the default look. No real-device latency measurement.
 - Q2: decay is weathering only (no damage models, no raiders hitting builds). Q3: no extra moving trade caravans; the cart has no speed/physics effect. Q4: album toast shows the raw kind id. Q5: no swing whoosh; tracks are simple generative pads. Audio is no longer disabled on low graphics quality (only by mute).
+
+## Claude №8 — R1–R5
+
+| Task | Test | Screenshot / note |
+|---|---|---|
+| **R1** Four stale e2e specs updated, checks not weakened | `tests/e2e/a1-craft-hints.spec.ts` (cloud visible after tutorial, EN **and** RU texts, 2–3 lines), `tests/e2e/core.spec.ts` (H10 name tags `Name · role`, craft cloud, no ▲ on companions), `tests/first-15-min.spec.ts` (timed gather loops, planks/cloth intermediates, farm), `tests/phone-controls.spec.ts` (real-touch floating stick in the left 40 % moves the hero ≥10 m; timed chop yields wood with a swing anim) | 15/15 green |
+| **R2a** Craft sheet: tab → tile → Make → queue → item in bag | `tests/e2e/r2-claude-features.spec.ts` (R2a) real taps | `docs/shots/R2-craft-sheet-land.png`, `R2-craft-queue-land.png` |
+| **R2b** Backpack: wear vest, eat meat, take off | same file (R2b) real taps (the card sits under the fold, so the spec scrolls it into view like a player) | `docs/shots/R2-backpack-card-land.png`, `R2-backpack-worn-land.png` |
+| **R2c** Swimming: enter lake, dive with Crouch, air drains | same file (R2c) real hold on Crouch | `docs/shots/R2-swim-air-land.png` — found and fixed a bug: the full-vitals hiding rule collapsed the air bar |

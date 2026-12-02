@@ -281,7 +281,7 @@ html, body, #app, #hud, #game-canvas {
   animation: toast-in .18s ease-out;
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-.vitals.hide-full .bar:not(.warn) { opacity: 0; height: 0; margin: 0; overflow: hidden; transition: opacity .2s; }
+.vitals.hide-full .bar:not(.warn):not(.air) { opacity: 0; height: 0; margin: 0; overflow: hidden; transition: opacity .2s; }
 .minimap-wrap { cursor: pointer; transition: transform .2s, opacity .2s; }
 .minimap-wrap.collapsed { transform: scale(0.55); transform-origin: top right; opacity: .7; }
 .tut-skip {
