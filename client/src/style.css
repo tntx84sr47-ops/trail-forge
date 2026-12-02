@@ -594,6 +594,7 @@ html, body, #app, #hud, #game-canvas {
 .combat .orb, .combat .party-menu { pointer-events: auto; }
 
 /* H7: craft map is a fullscreen screen; everything else in the HUD is hidden behind it */
+#hud.panel-open .hotbar { visibility: hidden; pointer-events: none; }
 #hud.cmap-open > *:not(#panel):not(#rotateGate) { visibility: hidden !important; pointer-events: none !important; }
 .panel[data-cmap="1"] {
   position: fixed; left: 0; top: 0; right: 0; bottom: 0; transform: none; width: 100vw; height: 100vh; height: 100dvh;

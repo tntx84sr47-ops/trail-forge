@@ -57,3 +57,33 @@ test('R3.3: the camp signpost stays readable through a tree (x-ray silhouette)',
   await page.screenshot({ path: 'docs/shots/R3-signpost-through-tree-land.png' });
   await browser.close();
 });
+
+test('R3.4: no window overlaps the hotbar in landscape', async () => {
+  test.setTimeout(180_000);
+  const { page, browser } = await launch(undefined, '?gpu=1');
+  await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
+  const open = async (panel: string | null) => {
+    await page.evaluate((p) => (window as any).__tf.command({ type: 'openPanel', panel: p }), panel);
+    await page.waitForTimeout(1200);
+  };
+  const hotbarShown = () =>
+    page.evaluate(() => {
+      const h = document.querySelector('.hotbar') as HTMLElement;
+      return getComputedStyle(h).visibility !== 'hidden';
+    });
+  expect(await hotbarShown()).toBe(true);
+  for (const panel of ['inventory', 'craft', 'journal', 'build']) {
+    await open(null);
+    await open(panel);
+    expect(await hotbarShown(), `${panel}: hotbar hidden while the window is open`).toBe(false);
+    const r = await page.evaluate(() => {
+      const b = document.getElementById('panel')!.getBoundingClientRect();
+      return { bottom: b.bottom, top: b.top };
+    });
+    expect(r.bottom, `${panel}: window fits the screen`).toBeLessThanOrEqual(390);
+    if (panel === 'inventory') await page.screenshot({ path: 'docs/shots/R3-window-no-hotbar-land.png' });
+  }
+  await open(null);
+  expect(await hotbarShown()).toBe(true);
+  await browser.close();
+});

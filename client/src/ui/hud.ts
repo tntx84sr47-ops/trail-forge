@@ -2267,6 +2267,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
   function renderPanelInner() {
     const p = game.state.panel;
+    root.classList.toggle('panel-open', p !== null);
     root.classList.toggle('cmap-open', p === 'craftmap');
     root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
     panelEl.dataset.hero = p === 'hero' ? '1' : '';
