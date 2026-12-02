@@ -15,6 +15,7 @@
   "orient.landscape": "Поверни телефон горизонтально — игра только в альбомной ориентации.",
   "toast.level_up": "Уровень {level}: +{hp} ❤️ +{sta} ⚡ +{lp} LP",
   "toast.level_slot": "+1 🎒",
+  "ui.close": "Закрыть",
   "toast.bag_full": "Рюкзак полон — освободи слот",
   "char.hero": "Вы",
   "char.jacqueline": "Жаклин",

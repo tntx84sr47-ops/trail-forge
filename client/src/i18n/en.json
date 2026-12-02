@@ -15,6 +15,7 @@
   "orient.landscape": "Rotate your phone sideways — Trail Frontier plays in landscape only.",
   "toast.level_up": "Level {level}: +{hp} ❤️ +{sta} ⚡ +{lp} LP",
   "toast.level_slot": "+1 🎒",
+  "ui.close": "Close",
   "toast.bag_full": "Backpack is full — free a slot",
   "char.hero": "You",
   "char.jacqueline": "Jacqueline",

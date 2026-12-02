@@ -1002,6 +1002,34 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     partyMenu.hidden = true;
   });
 
+  function frameMenu(paused: boolean) {
+    const card = menuEl.querySelector('.menu-card') as HTMLElement | null;
+    if (!card) return;
+    const kids = Array.from(card.children) as HTMLElement[];
+    const h1 = kids.find((k) => k.tagName === 'H1')!;
+    const footBtns = kids.filter((k) => k.tagName === 'BUTTON' && /^(resume|play-)/.test(k.dataset.m ?? ''));
+    const head = document.createElement('div');
+    head.className = 'pn-head';
+    head.appendChild(h1);
+    if (paused) {
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'pn-x';
+      x.dataset.m = 'resume';
+      x.setAttribute('aria-label', t('menu.resume'));
+      x.textContent = '✕';
+      head.appendChild(x);
+    }
+    const scroll = document.createElement('div');
+    scroll.className = 'pn-scroll';
+    for (const k of kids) if (k !== h1 && !footBtns.includes(k)) scroll.appendChild(k);
+    const foot = document.createElement('div');
+    foot.className = 'pn-foot';
+    foot.append(...footBtns);
+    card.replaceChildren(head, scroll, foot);
+    card.classList.add('framed');
+  }
+
   function renderMenu() {
     menuEl.hidden = game.state.panel !== 'menu' && game.state.panel !== 'pause';
     if (menuEl.hidden) return;
@@ -1059,6 +1087,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <div class="help" id="helpBox" hidden><p>${t('help.body')}</p>${legendHtml()}</div>
         <p class="save" id="saveBox" hidden></p>
       </div>`;
+    frameMenu(paused);
     (menuEl.querySelector('#qual') as HTMLSelectElement).value = game.state.quality;
     menuEl.querySelector('#fam')!.addEventListener('change', (e) => {
       game.command({ type: 'setFamily', on: (e.target as HTMLInputElement).checked });
@@ -1682,7 +1711,57 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
   }
 
+  function frameGenericPanel() {
+    if (panelEl.hidden) {
+      panelEl.dataset.gen = '';
+      return;
+    }
+    if (panelEl.querySelector(':scope > .pn-head') || panelEl.querySelector('.dialog-sheet, .craftmap-sheet, .hero-sheet')) return;
+    const kids = Array.from(panelEl.children) as HTMLElement[];
+    const h3 = kids.find((k) => k.tagName === 'H3');
+    const closeBtns = kids.filter((k) => k.tagName === 'BUTTON' && k.hasAttribute('data-x'));
+    const head = document.createElement('div');
+    head.className = 'pn-head';
+    const title = document.createElement('h3');
+    title.innerHTML = h3 ? h3.innerHTML : '';
+    if (h3?.hasAttribute('data-i18n')) title.setAttribute('data-i18n', h3.getAttribute('data-i18n')!);
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'pn-x';
+    x.setAttribute('data-x', '1');
+    x.setAttribute('aria-label', t('ui.close'));
+    x.textContent = '✕';
+    head.append(title, x);
+    const scroll = document.createElement('div');
+    scroll.className = 'pn-scroll';
+    for (const k of kids) {
+      if (k === h3 || closeBtns.includes(k)) continue;
+      scroll.appendChild(k);
+    }
+    const foot = document.createElement('div');
+    foot.className = 'pn-foot';
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.setAttribute('data-x', '1');
+    done.textContent = t('ui.close');
+    foot.appendChild(done);
+    h3?.remove();
+    closeBtns.forEach((b) => b.remove());
+    panelEl.replaceChildren(head, scroll, foot);
+    panelEl.dataset.gen = '1';
+    for (const b of [x, done]) b.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
+  }
+
+  new MutationObserver(() => {
+    if (!panelEl.hidden && !panelEl.querySelector(':scope > .pn-head')) frameGenericPanel();
+  }).observe(panelEl, { childList: true });
+
   function renderPanel() {
+    renderPanelInner();
+    frameGenericPanel();
+  }
+
+  function renderPanelInner() {
     const p = game.state.panel;
     root.classList.toggle('cmap-open', p === 'craftmap');
     root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
@@ -2569,9 +2648,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       } else if (g.state.panel === 'dialog' && dlgSig !== lastDialogSig) {
         lastDialogSig = dlgSig;
         dialogPanelKey = '';
-        renderPanel();
-      } else if (g.state.panel === 'build') {
-        // build ghost updates; keep panel interactive without wiping inventory/craft each frame
         renderPanel();
       } else if (g.state.panel === 'craft' && g.state.craftQueue.length) {
         g.state.craftQueue.forEach((j, i) => {
