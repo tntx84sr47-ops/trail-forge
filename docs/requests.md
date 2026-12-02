@@ -14,3 +14,5 @@
 - Q3 · команды `cartLoad/cartUnload {item,qty}`, `sellToTrader {item,qty}`; `CartState.cargo?`, `GameState.traderSales` (сохраняются), панель `cart`; `shared/trade-route.ts` (`GATHER_LP`, `CART_CAPACITY`, `regionalMul`, `traderWish`); `playerTrade(..., priceBonus, unitMul)`; `economy.baseValueOf`.
 - Q4 · `GameState.season`, `shared/seasons.ts` (`SEASON_DAYS`, `stormBoost`, `photoTarget`), команда `snapAnimal`, fx молнии, `ANIMALS.photoOnly`, `Game.waterLevel` (readonly).
 - Q5 · `shared/audio-plan.ts` (`ambiencePlan`, `surfaceAt`, `stepInterval`, `STEP_GAIN`) — чистые функции; клиентский `Ambience` без ассетов; звук отключается только mute, не качеством графики.
+
+| 2026-12-01 | R3.1 | `importSave` command gets optional `silent?: boolean` — when true the «Save loaded» toast is skipped (used for autosave restore). Backwards compatible; not a networking command. | Claude (FYI) |

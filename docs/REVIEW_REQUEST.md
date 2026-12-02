@@ -144,9 +144,7 @@ Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** c
 ### Known issues (honest list)
 
 - ART bar ≥ 8/10 not reached (see the ART-TARGET table); the SwiftShader GPU path runs ~3 FPS, so storm/rain visuals in `Q4-florida-storm-land.png` are weak.
-- «Save loaded» toast appears on every autosave restore; install hint can overlap other overlays for ≤ 14 s; signpost can overlap a tree at camp; hotbar overlaps the panel footer in landscape.
-- Child mode: simplified texts do not cover every toast and dialogue. Skills share one level among family members. K7 «shared stash» = +4 bag slots.
-- Stale older specs fail (`a1-craft-hints`, `core`, `first-15-min`, `phone-controls`) — not touched by this work.
+- Child mode: every toast has a simplified `.kid` text, but NPC dialogue lines and panels are not simplified. Skills share one level among family members. K7 «shared stash» = +4 bag slots.
 - Multiplayer is stage 1 only: each client runs its own sim; the authoritative server (stage 2) is Claude's and is not wired to the client. Remote hero uses the default look. No real-device latency measurement.
 - Q2: decay is weathering only (no damage models, no raiders hitting builds). Q3: no extra moving trade caravans; the cart has no speed/physics effect. Q4: album toast shows the raw kind id. Q5: no swing whoosh; tracks are simple generative pads. Audio is no longer disabled on low graphics quality (only by mute).
 
@@ -158,3 +156,8 @@ Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** c
 | **R2a** Craft sheet: tab → tile → Make → queue → item in bag | `tests/e2e/r2-claude-features.spec.ts` (R2a) real taps | `docs/shots/R2-craft-sheet-land.png`, `R2-craft-queue-land.png` |
 | **R2b** Backpack: wear vest, eat meat, take off | same file (R2b) real taps (the card sits under the fold, so the spec scrolls it into view like a player) | `docs/shots/R2-backpack-card-land.png`, `R2-backpack-worn-land.png` |
 | **R2c** Swimming: enter lake, dive with Crouch, air drains | same file (R2c) real hold on Crouch | `docs/shots/R2-swim-air-land.png` — found and fixed a bug: the full-vitals hiding rule collapsed the air bar |
+| **R3.1** «Save loaded» only on manual load | `tests/k2-saves.test.ts` (autosave restore silent, manual load toasts); `importSave` got an optional `silent` flag (see `docs/requests.md`) | — |
+| **R3.2** Install hint waits for tutorial/panels, hides when one opens | `tests/e2e/r3-known-issues.spec.ts` R3.2 | — |
+| **R3.3** Signpost no longer lost behind a tree | R3.3: x-ray silhouette (GreaterDepth ghost, 60 % opacity) over occluders | `docs/shots/R3-signpost-through-tree-land.png` |
+| **R3.4** Hotbar vs window footer | R3.4: hotbar hidden while any panel is open; every tested window fits 390 px | `docs/shots/R3-window-no-hotbar-land.png` |
+| **R3.5** Child-mode texts for all toasts | `tests/r3-kid-toasts.test.ts` (153 keys × RU/EN, placeholders, ≤48 chars, no Cyrillic in EN) + e2e R3.5 | — |
