@@ -35,7 +35,7 @@ import { createControlState, DesktopInput } from './input/controls';
 import { installZoomLock } from './input/zoom-lock';
 import { mountHud, setHudProjector } from './ui/hud';
 import { applyScreenArt, dismissBoot } from './ui/art';
-import { TfClient, serverUrl } from './net/tf-client';
+import { TfClient, serverUrl, roomFromSearch } from './net/tf-client';
 import { NET_WORLD_KEY, OnlineSim, readNetWorld } from './net/online-sim';
 import { RemotePlayers } from './net/remote-players';
 import { phraseFromKey } from '@shared/index.ts';
@@ -106,7 +106,7 @@ if (!netWorld && !benchRequested()) {
 }
 const hud = mountHud(uiRoot, game);
 const net = new TfClient({
-  url: serverUrl(location),
+  url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
   identity: () => {
     if (netWorld) {
       try {
@@ -135,6 +135,7 @@ const online = new OnlineSim(game, net, {
     const tries = Number(sessionStorage.getItem('tf_net_tries') ?? '0');
     if (tries < 2) {
       sessionStorage.setItem('tf_net_tries', String(tries + 1));
+      sessionStorage.setItem('tf_open_together', '1');
       sessionStorage.setItem(NET_WORLD_KEY, JSON.stringify({ seed: base.seed, mapId: base.mapId }));
       location.reload();
     }
@@ -717,7 +718,23 @@ net.on((e) => {
     if (text && e.id !== net.playerId) hud.remoteSay(e.id, text);
   }
 });
-net.resume();
+/** After the one-time reload into the server's world the player lands on the Together panel (code, Share, members). */
+if (netWorld && sessionStorage.getItem('tf_open_together')) {
+  sessionStorage.removeItem('tf_open_together');
+  game.command({ type: 'openPanel', panel: 'together' });
+}
+/** Invite link ?room=CODE: enter that room at once, then clean the address so a reload does not join twice. */
+const inviteCode = roomFromSearch(location.search);
+if (new URLSearchParams(location.search).has('room')) {
+  const u = new URL(location.href);
+  u.searchParams.delete('room');
+  history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+}
+if (inviteCode && !(netWorld && localStorage.getItem('tf_room') === inviteCode)) {
+  net.joinRoom(inviteCode);
+  game.command({ type: 'openPanel', panel: 'together' });
+} else net.resume();
+setInterval(() => net.heartbeat(), 10_000);
 setInterval(() => {
   if (!net.room) return;
   const pp = game.state.player;

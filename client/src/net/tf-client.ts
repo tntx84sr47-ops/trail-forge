@@ -48,6 +48,12 @@ export interface PoseSample {
 }
 
 export const RECONNECT_MS = [1000, 2000, 5000, 10000];
+/** A socket that has not opened by then counts as unreachable. */
+export const CONNECT_TIMEOUT_MS = 8000;
+/** A first connection (create/join) that fails this many times gives up and the player stays solo. */
+export const GIVE_UP_AFTER = 2;
+/** An online link that receives nothing for this long is considered dead (the server streams poses ~10 Hz). */
+export const SILENT_MS = 20_000;
 export const INTERP_DELAY_MS = 100;
 export const POSE_INTERVAL_MS = 100;
 export const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
@@ -56,10 +62,38 @@ export function normalizeCode(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 }
 
-export function serverUrl(loc: { protocol: string; host: string; search: string }): string {
+/** Build-time server (VITE_TF_SERVER, e.g. https://x.workers.dev) → ws(s) URL of the game socket. */
+export function toSocketUrl(base: string): string {
+  let u = base.trim();
+  if (!u) return '';
+  u = u.replace(/^http/i, 'ws');
+  if (!/^wss?:\/\//i.test(u)) u = 'wss://' + u;
+  u = u.replace(/\/+$/, '');
+  return /\/tf-ws$/.test(u) ? u : u + '/tf-ws';
+}
+
+/** Where the socket goes: ?server= override, else the server built into this release, else the page's own host. */
+export function serverUrl(loc: { protocol: string; host: string; search: string }, built = ''): string {
   const q = new URLSearchParams(loc.search).get('server');
   if (q) return q;
+  if (built.trim()) return toSocketUrl(built);
   return `${loc.protocol === 'https:' ? 'wss' : 'ws'}://${loc.host}/tf-ws`;
+}
+
+/** Invite link: the same page with ?room=CODE (keeps a ?server= override so test servers still work). */
+export function roomLink(loc: { origin: string; pathname: string; search: string }, code: string): string {
+  const keep = new URLSearchParams(loc.search).get('server');
+  const q = new URLSearchParams({ room: code });
+  if (keep) q.set('server', keep);
+  return `${loc.origin}${loc.pathname}?${q.toString()}`;
+}
+
+/** ?room=CODE from the page address: a valid code or null. */
+export function roomFromSearch(search: string): string | null {
+  const raw = new URLSearchParams(search).get('room');
+  if (!raw) return null;
+  const c = normalizeCode(raw);
+  return ROOM_CODE_RE.test(c) ? c : null;
 }
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -137,6 +171,9 @@ export class TfClient {
   private pending: Pending = null;
   private lastPoseAt = 0;
   private pingTimer: unknown = null;
+  private connTimer: unknown = null;
+  private lastRx = 0;
+  private everWelcomed = false;
   private readonly o: Required<Omit<TfClientOpts, 'identity' | 'url'>> & Pick<TfClientOpts, 'identity' | 'url'>;
 
   constructor(opts: TfClientOpts) {
@@ -179,6 +216,11 @@ export class TfClient {
       this.wantOnline = true;
       this.connect();
     }
+  }
+
+  /** Room code the player asked to enter and the server has not confirmed yet. */
+  get joiningCode(): string | null {
+    return this.pending?.t === 'joinRoom' ? this.pending.code : null;
   }
 
   get inRoom(): boolean {
@@ -247,6 +289,7 @@ export class TfClient {
   }
 
   claimJacqueline(): void {
+    this.lastError = null;
     this.rawSend({ t: 'claimCompanion', id: 'jacqueline' });
   }
 
@@ -282,6 +325,8 @@ export class TfClient {
   private close(): void {
     if (this.timer) this.o.clearTimer(this.timer);
     this.timer = null;
+    if (this.connTimer) clearTimeout(this.connTimer as ReturnType<typeof setTimeout>);
+    this.connTimer = null;
     if (this.pingTimer) this.o.clearTimer(this.pingTimer);
     this.pingTimer = null;
     const s = this.sock;
@@ -309,7 +354,21 @@ export class TfClient {
       return;
     }
     this.sock = s;
+    this.connTimer = setTimeout(() => {
+      this.connTimer = null;
+      if (this.sock !== s || s.readyState === 1) return;
+      this.sock = null;
+      s.onclose = s.onmessage = s.onerror = s.onopen = null;
+      try {
+        s.close();
+      } catch {
+        /* never opened */
+      }
+      this.scheduleReconnect();
+    }, CONNECT_TIMEOUT_MS);
     s.onopen = () => {
+      if (this.connTimer) clearTimeout(this.connTimer as ReturnType<typeof setTimeout>);
+      this.connTimer = null;
       const id = this.o.identity();
       this.rawSend({
         t: 'hello',
@@ -323,6 +382,8 @@ export class TfClient {
     s.onmessage = (ev) => this.onMessage(String(ev.data));
     s.onclose = () => {
       if (this.sock !== s) return;
+      if (this.connTimer) clearTimeout(this.connTimer as ReturnType<typeof setTimeout>);
+      this.connTimer = null;
       this.sock = null;
       if (this.wantOnline) {
         this.setStatus('offline');
@@ -334,6 +395,10 @@ export class TfClient {
 
   private scheduleReconnect(): void {
     if (!this.wantOnline || this.timer) return;
+    if (this.pending && !this.everWelcomed && !this.room && this.attempt + 1 >= GIVE_UP_AFTER) {
+      this.giveUp();
+      return;
+    }
     const ms = RECONNECT_MS[Math.min(this.attempt, RECONNECT_MS.length - 1)]!;
     this.attempt++;
     this.setStatus('offline');
@@ -341,6 +406,17 @@ export class TfClient {
       this.timer = null;
       this.connect();
     }, ms);
+  }
+
+  /** The server cannot be reached for a brand-new create/join: drop the request and let the player go on alone. */
+  private giveUp(): void {
+    this.wantOnline = false;
+    this.pending = null;
+    this.attempt = 0;
+    this.lastError = 'unreachable';
+    this.close();
+    this.setStatus('idle');
+    this.emit({ k: 'error', code: 'unreachable' });
   }
 
   /** App returned from background: iOS drops sockets silently, so retry now / verify the live one. */
@@ -360,7 +436,19 @@ export class TfClient {
     }, 3000);
   }
 
+  /** Call every ~10 s: a link that went silent without a close (tunnel, dead Wi-Fi) is detected and re-dialled. */
+  heartbeat(): void {
+    if (!this.wantOnline || this.status !== 'online' || !this.sock || this.sock.readyState !== 1) return;
+    if (this.o.now() - this.lastRx > SILENT_MS) {
+      this.attempt = 0;
+      this.connect();
+      return;
+    }
+    this.rawSend({ t: 'ping' });
+  }
+
   private onMessage(raw: string): void {
+    this.lastRx = this.o.now();
     let m: Record<string, unknown>;
     try {
       m = JSON.parse(raw);
@@ -388,6 +476,7 @@ export class TfClient {
       case 'welcome':
         this.playerId = String(m.playerId);
         this.o.storage.setItem('tf_token', String(m.token));
+        this.everWelcomed = true;
         this.attempt = 0;
         this.setStatus('online');
         this.flushPending();
@@ -446,6 +535,7 @@ export class TfClient {
           break;
         }
         this.lastError = String(m.k);
+        if (m.k === 'no_room' || m.k === 'room_full' || m.k === 'hardcore_adults_only') this.pending = null;
         if (m.k === 'no_room') {
           this.o.storage.removeItem('tf_room');
         }

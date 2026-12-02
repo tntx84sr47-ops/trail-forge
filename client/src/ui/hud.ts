@@ -12,7 +12,7 @@ import { phraseKey } from '@shared/chat.ts';
 import { CART_CAPACITY, CART_REACH, cargoCount, traderWish } from '@shared/trade-route.ts';
 import { DAY_SEC } from '@shared/building.ts';
 import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building.ts';
-import type { TfClient, NetMember } from '../net/tf-client.ts';
+import { roomLink, type TfClient, type NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import { levelStats } from '@shared/balance.ts';
 import { nearStation, GOAL_META } from '@shared/hints.ts';
@@ -1180,12 +1180,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         ${
           paused
             ? `<button data-m="resume">${t('menu.resume')}</button>
+               <button data-m="together" class="menu-together">${t('menu.together')}</button>
                <button data-m="report">${t('menu.report')}</button>
                <button data-m="whatsnew">${t('menu.whatsnew')}</button>
                <button data-m="chat">${t('menu.chat')}</button>
                <button data-m="parental">${t('menu.parental')}</button>
                <button data-m="photo">${t('menu.photo')}</button>
-               <button data-m="together">${t('menu.together')}</button>
                <button data-m="cart">${t('menu.cart')}</button>
                <button data-m="skills">${t('menu.skills')}</button>
                <button data-m="science">${t('menu.science')}</button>
@@ -1204,7 +1204,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             : `
           <button data-m="hero">${t('menu.hero')}</button>
           <button data-m="play-hero-moon">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.moontrail')}</button>
-          <button data-m="play-hero-fl">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.florida')}</button>`
+          <button data-m="play-hero-fl">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.florida')}</button>
+          <button data-m="together" class="menu-together">${t('menu.together')}</button>`
         }
         <label class="row"><input type="checkbox" id="fam" ${game.state.familyMode ? 'checked' : ''}/> ${t('menu.family')}</label>
         <label class="row"><input type="checkbox" id="kid" ${game.state.childMode ? 'checked' : ''}/> ${t('menu.child')}</label>
@@ -2827,10 +2828,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const room = n?.room ?? null;
       const err = n?.lastError ? t('together.err.' + n.lastError) : '';
       const me = game.state.parental.profile === 'child' ? 'child' : 'adult';
+      const joining = n?.joiningCode;
       const statusLine =
-        n && n.showOfflineBanner
-          ? `<p class="tg-status">${n.status === 'connecting' ? t('together.connecting') : t('together.no_link')}</p>`
-          : '';
+        n && joining && n.status !== 'offline'
+          ? `<p class="tg-status">${t('together.joining')} <b>${joining}</b>…</p>`
+          : n && n.showOfflineBanner
+            ? `<p class="tg-status">${n.status === 'connecting' ? t('together.connecting') : t('together.no_link')}</p>`
+            : '';
       const mark = (m: NetMember) =>
         `<i class="presence-tri lg ${m.online ? 'online' : 'offline'}"></i>`;
       if (!room) {
@@ -2862,24 +2866,44 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             return `<li class="tg-member">${mark(m)}<b>${m.name}</b><small>${t('together.char.' + m.char)} · ${m.online ? t('together.on') : t('together.off')}${mine ? ' · ' + t('together.you') : ''}</small></li>`;
           })
           .join('');
+        const meNow = room.members.find((m) => m.id === n!.playerId);
+        const canClaim =
+          room.mode === 'family' &&
+          room.companions?.jacqueline?.controller === 'ai' &&
+          !!meNow &&
+          (room.host !== n!.playerId || meNow.char === 'jacqueline');
         panelEl.innerHTML = `<h3>${t('together.title')}</h3>
           ${statusLine}
           <p class="tg-label">${t('together.your_code')}</p>
           <div class="tg-codebig" id="tgCodeBig">${room.code}</div>
+          <button type="button" class="tg-big tg-share" data-tg="share">${t('together.share')}</button>
+          ${canClaim ? `<button type="button" class="tg-big" data-tg="claim">${t('together.claim_jacqueline')}</button>` : ''}
           <button type="button" class="tg-big" data-tg="copy">${t('together.copy')}</button>
+          ${err ? `<p class="tg-err">${err}</p>` : ''}
           <p class="tg-label">${room.mode === 'hardcore' ? t('together.mode_hardcore') : t('together.mode_family')}</p>
           <h4>${t('together.members')}</h4>
           <ul class="tg-members">${members}</ul>
           <button type="button" class="tg-big" data-tg="leave">${t('together.leave')}</button>
           <button type="button" data-x="1">✕</button>`;
-        panelEl.querySelector('[data-tg="copy"]')!.addEventListener('click', (e) => {
-          const btn = e.currentTarget as HTMLElement;
+        const copyText = (btn: HTMLElement, text: string) => {
           const done = () => {
             btn.textContent = t('together.copied');
           };
-          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(room.code).then(done, done);
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, done);
           else done();
+        };
+        panelEl.querySelector('[data-tg="copy"]')!.addEventListener('click', (e) => copyText(e.currentTarget as HTMLElement, room.code));
+        panelEl.querySelector('[data-tg="share"]')!.addEventListener('click', (e) => {
+          const btn = e.currentTarget as HTMLElement;
+          const url = roomLink(location, room.code);
+          const text = t('together.share_text').replace('{code}', room.code);
+          if (typeof navigator.share === 'function') {
+            navigator.share({ title: t('together.title'), text, url }).catch((er: unknown) => {
+              if ((er as Error)?.name !== 'AbortError') copyText(btn, url);
+            });
+          } else copyText(btn, url);
         });
+        panelEl.querySelector('[data-tg="claim"]')?.addEventListener('click', () => n?.claimJacqueline());
         panelEl.querySelector('[data-tg="leave"]')!.addEventListener('click', () => {
           n?.leaveRoom();
           renderPanel();
@@ -3355,11 +3379,21 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     setNet(client) {
       net = client;
       const banner = root.querySelector('#netBanner') as HTMLElement;
+      let offlineSince = 0;
       const refresh = () => {
         const show = client.showOfflineBanner;
+        if (!show) offlineSince = 0;
+        else if (!offlineSince) offlineSince = Date.now();
+        // Long outage: the banner becomes a big button that leaves the room and goes back to the solo game.
+        const solo = show && !!client.room && Date.now() - offlineSince > 20_000;
         banner.hidden = !show;
-        banner.textContent = show ? t('net.banner') : '';
+        banner.classList.toggle('solo', solo);
+        banner.textContent = !show ? '' : solo ? t('net.banner_solo') : t('net.banner');
       };
+      banner.addEventListener('click', () => {
+        if (banner.classList.contains('solo')) client.leaveRoom();
+      });
+      setInterval(refresh, 2000);
       client.on((e) => {
         refresh();
         if (e.k === 'error' || e.k === 'status' || e.k === 'room') {

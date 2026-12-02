@@ -1179,3 +1179,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .fps-big small { display: block; font-size: 12px; color: #e8f4dc; }
 .fps-big[data-level="ok"] { color: #ffd76a; border-color: #d9a932; }
 .fps-big[data-level="bad"] { color: #ff9a8a; border-color: #d9503a; }
+.net-banner.solo { pointer-events: auto; min-height: 44px; display: flex; align-items: center; font-size: 15px; background: rgba(120, 40, 20, .92); color: #fff; border-color: #ff9a6a; cursor: pointer; }
+.tg-share { background: #2f8f4e; color: #fff; font-weight: 800; }
+.menu-together { background: #2f8f4e; color: #fff; font-weight: 800; min-height: 48px; }
+@media (max-height: 430px) {
+  .tg-codebig { font-size: 36px; padding: 4px 0; }
+  .tg-big { margin: 5px 0; }
+}

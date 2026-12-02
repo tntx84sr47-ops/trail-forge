@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
@@ -10,9 +11,21 @@ function buildSha() {
   }
 }
 
+function serverUrl() {
+  const fromEnv = (process.env.VITE_TF_SERVER ?? '').trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const file = fs.readFileSync(path.resolve(__dirname, '../server/cf/server-url.txt'), 'utf8');
+    return file.split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#')) ?? '';
+  } catch {
+    return '';
+  }
+}
+
 export default defineConfig({
   base: './',
   define: {
+    'import.meta.env.VITE_TF_SERVER': JSON.stringify(serverUrl()),
     __TF_BUILD_SHA__: JSON.stringify(buildSha()),
     __TF_VERSION__: JSON.stringify('1.4.0'),
   },
