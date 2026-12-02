@@ -571,7 +571,12 @@ export interface Game {
   canPlace(id: BuildId, x: number, y: number, z: number, rot: number): { ok: boolean; reason?: string };
   /** Returns false when a multi-player command was rejected (unknown/offline/foreign/not allowed). */
   command(cmd: GameCommand, playerId?: string): boolean;
+  /** Whole step for the active player + the world (single-player path); guests are advanced by step(). */
   tick(dt: number): void;
+  /** M4: shared world only (weather, animals, NPCs, villages, farms, decay, resource respawn); once per step. */
+  worldTick(dt: number): void;
+  /** M4: the ACTIVE player's rules only (vitals, movement, swimming, craft queue, timed gathering). */
+  playerTick(dt: number): void;
   /** M3: one fixed 20 Hz server step (world + every online player). */
   step(): void;
   addPlayer(id: string, opts: { profile: 'adult' | 'child'; char: CharId }): boolean;

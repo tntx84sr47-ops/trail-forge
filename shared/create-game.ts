@@ -629,7 +629,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   }
   /** Seconds between hammer strokes while crafting (one craftHit event each). */
   const CRAFT_STROKE_SEC = 0.6;
-  let craftStrokeT = 0;
+  const craftStrokeTs: Record<string, number> = {};
   /** Hero shows the crafting animation: queue running, standing still, hands free. */
   function isCraftPose(): boolean {
     const pl = state.player;
@@ -1020,44 +1020,918 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     for (const sl of Object.values(out.state.slices)) sl.labor.lastWallMs = 0;
     return out as unknown as Json;
   };
-  const stepRemoteBody = (dt: number) => {
-    const p = state.player;
-    const v = state.vitals;
-    const lvl = levelStats(v.level);
-    const moving = Math.hypot(moveX, moveZ) > 0.15;
-    if (p.sprinting && moving && v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * dt);
-    else {
-      if (p.sprinting) p.sprinting = false;
-      v.stamina = Math.min(lvl.maxStamina, v.stamina + (moving ? BALANCE.regen.staminaMoving : BALANCE.regen.staminaIdle) * lvl.regenMul * dt);
-    v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? BALANCE.regen.hpCrouch : BALANCE.regen.hpNormal) * lvl.regenMul * dt);
-    }
-    state.labor.points = Math.min(state.labor.max, state.labor.points + dt / 6);
-    const speed = p.sprinting ? 7.4 : p.crouching ? 2.2 : 4.4;
-    const len = Math.hypot(moveX, moveZ);
-    const nx = len > 1 ? moveX / len : moveX;
-    const nz = len > 1 ? moveZ / len : moveZ;
-    const sy = Math.sin(p.yaw);
-    const cy = Math.cos(p.yaw);
-    p.velocity.x = (nz * sy - nx * cy) * speed;
-    p.velocity.z = (nz * cy + nx * sy) * speed;
-    if (wantJump && p.grounded) {
-      p.velocity.y = 6.2;
-      p.grounded = false;
-    }
-    wantJump = false;
-    p.velocity.y -= 18 * dt;
-    p.position.x = Math.max(-800, Math.min(800, p.position.x + p.velocity.x * dt));
-    p.position.z = Math.max(-800, Math.min(800, p.position.z + p.velocity.z * dt));
-    p.position.y += p.velocity.y * dt;
-    const ground = heightAt(p.position.x, p.position.z);
-    const foot = p.crouching ? 0.7 : 1.0;
-    p.inWater = ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
-    if (p.position.y <= ground + foot) {
-      p.position.y = ground + foot;
-      if (p.velocity.y < 0) p.velocity.y = 0;
-      p.grounded = true;
-    } else p.grounded = false;
-    p.anim = p.inWater ? 'swim' : !p.grounded ? 'jump' : moving ? (p.sprinting ? 'run' : 'walk') : p.crouching ? 'crouch' : 'idle';
+  type TickScope = 'all' | 'world' | 'player';
+  const tickScoped = (dt: number, scope: TickScope): void => {
+      const W = scope !== 'player';
+      const P = scope !== 'world';
+      const isHost = !!state.players[state.activeId]?.host;
+      if (W) {
+        state.tickNo++;
+      }
+      if (P) state.activeSlot = state.hotbarIndex;
+      if (W && state.speechBubble && Date.now() > state.speechBubble.until) state.speechBubble = null;
+      const p = state.player;
+      if (W) {
+      weatherT += dt;
+      {
+        const sNow = seasonFor(state.mapId, state.simTime);
+        if (sNow !== state.season) {
+          state.season = sNow;
+          pending.push({ type: 'toast', key: sNow === 'wet' ? 'toast.season_wet' : 'toast.season_dry' });
+        }
+        if (state.weather === 'storm' && state.mapId === 'florida') {
+          lightningT -= dt;
+          if (lightningT <= 0) {
+            lightningT = 5 + rng.next() * 9;
+            const a = rng.next() * Math.PI * 2;
+            const r = 25 + rng.next() * 55;
+            const lx = state.player.position.x + Math.cos(a) * r;
+            const lz = state.player.position.z + Math.sin(a) * r;
+            pending.push({ type: 'fx', name: 'lightning', x: lx, y: heightAt(lx, lz), z: lz });
+          }
+        }
+      }
+      if (weatherT > 45) {
+        weatherT = 0;
+        // Florida: wet-season afternoon storms; Moontrail gentler rain
+        const tod = state.timeOfDay; // 0..1
+        const afternoon = tod > 0.45 && tod < 0.7;
+        if (state.mapId === 'florida') {
+          const wetBoost = stormBoost(state.season);
+          if (state.weather === 'clear' && afternoon && rng.next() > 0.35 - wetBoost)
+            state.weather = rng.next() > 0.5 ? 'storm' : 'rain';
+          else if (state.weather !== 'clear' && rng.next() > 0.4) {
+            if (state.weather === 'rain' || state.weather === 'storm') state.rainbowT = 18;
+            state.weather = 'clear';
+          } else if (state.weather === 'clear' && rng.next() > 0.85) state.weather = 'fog';
+        } else {
+          const prev = state.weather;
+          state.weather = state.weather === 'clear' ? (rng.next() > 0.5 ? 'rain' : 'storm') : 'clear';
+          if (prev !== 'clear' && state.weather === 'clear') state.rainbowT = 12;
+        }
+      }
+      state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2 + (state.weather === 'storm' ? 0.35 : 0);
+      state.timeOfDay = (state.timeOfDay + dt * 0.0035) % 1;
+      if (state.rainbowT > 0) state.rainbowT = Math.max(0, state.rainbowT - dt);
+      }
+
+      if (P && isHost) {
+      // Aim trajectory preview (dart drop + wind) — also while just holding a dart rifle / net gun,
+      // so the HUD crosshair can sit on the predicted impact point
+      state.aimTargetId = null;
+      if (state.player.aiming || equipped() === 'dart_rifle' || equipped() === 'net_gun') {
+        let aimTargetId: string | null = null;
+        const p = state.player;
+        const tool = equipped();
+        const speed = tool === 'net_gun' ? 18 : 26;
+        const fwd = forwardOf(p.yaw);
+        let x = p.position.x + fwd.x * 0.8;
+        let y = p.position.y + 1.2;
+        let z = p.position.z + fwd.z * 0.8;
+        let vx = fwd.x * Math.cos(p.pitch) * speed + state.wind * 1.8;
+        let vy = Math.sin(-p.pitch) * speed + 2.5;
+        let vz = fwd.z * Math.cos(p.pitch) * speed;
+        const path: { x: number; y: number; z: number }[] = [];
+        const step = 0.05;
+        for (let t = 0; t < 1.6; t += step) {
+          path.push({ x, y, z });
+          vx += state.wind * 0.6 * step;
+          vy -= 9.8 * step;
+          x += vx * step;
+          y += vy * step;
+          z += vz * step;
+          if (y < heightAt(x, z) + 0.2) break;
+          // Stop at the first animal the dart would hit, so the crosshair shows it is on target
+          const tgt = state.animals.find(
+            (a) => !a.dead && Math.hypot(a.x - x, a.z - z) < 1.6 && Math.abs(a.y + 0.6 - y) < 1.8,
+          );
+          if (tgt) {
+            path.push({ x, y, z });
+            aimTargetId = tgt.id;
+            break;
+          }
+        }
+        state.aimPath = path;
+        state.aimTargetId = aimTargetId;
+      }
+
+      }
+      if (W) {
+      // Integrate projectiles — gravity, wind, animal hit
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const pr = state.projectiles[i]!;
+        pr.life -= dt;
+        pr.vx += state.wind * 0.6 * dt;
+        pr.vy -= 9.8 * dt;
+        pr.x += pr.vx * dt;
+        pr.y += pr.vy * dt;
+        pr.z += pr.vz * dt;
+        let hit = false;
+        for (const a of state.animals) {
+          if (a.dead) continue;
+          if (Math.hypot(a.x - pr.x, a.z - pr.z) < 1.6 && Math.abs(a.y + 0.6 - pr.y) < 1.8) {
+            if (ANIMALS.photoOnly.includes(a.kind)) {
+              if (!state.album.includes(a.kind)) state.album.push(a.kind);
+              pending.push({ type: 'toast', key: 'toast.photo_only' });
+              hit = true;
+              break;
+            }
+            const dist = Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z);
+            const score = Math.max(5, Math.round(40 - dist));
+            state.captureScore += score;
+            if (!state.album.includes(a.kind)) state.album.push(a.kind);
+            addItem(state.inventory, 'meat', 1);
+            addItem(state.inventory, 'hide', 1);
+            gainXp(12 + Math.floor(score / 4));
+            pending.push({
+              type: 'capture',
+              animalId: a.id,
+              zone: mapId,
+              distance: dist,
+              score,
+            });
+            pending.push({ type: 'toast', key: 'toast.capture', args: { score, kind: a.kind } });
+            reactCaptureJoy(state);
+            a.x += 80;
+            a.z += 80;
+            a.y = heightAt(a.x, a.z);
+            hit = true;
+            break;
+          }
+        }
+        const groundY = heightAt(pr.x, pr.z);
+        if (hit || pr.life <= 0 || pr.y < groundY) {
+          if (!hit && pr.life <= 0) pending.push({ type: 'toast', key: 'toast.miss' });
+          state.projectiles.splice(i, 1);
+        }
+      }
+
+      // Break reminder + quiet hours
+      if (shouldRemindBreak(state.parental)) {
+        state.parental.lastBreakRemindAt = Date.now();
+        pending.push({ type: 'toast', key: 'toast.break_time' });
+      }
+      if (inQuietHours(state.parental) && state.audio.master > 0.25) {
+        state.audio.master = 0.25;
+      }
+
+      // Luna pet AI
+      {
+        const pet = state.pet;
+        pet.hunger = Math.max(0, pet.hunger - dt * 0.05);
+        const px = state.player.position.x;
+        const pz = state.player.position.z;
+        if (pet.task === 'follow' || pet.task === 'walk' || pet.task === 'help') {
+          const dx = px - pet.x;
+          const dz = pz - pet.z;
+          const d = Math.hypot(dx, dz);
+          if (d > 2.2) {
+            pet.x += (dx / d) * Math.min(4.2, d) * dt;
+            pet.z += (dz / d) * Math.min(4.2, d) * dt;
+            pet.yaw = Math.atan2(dx, dz);
+          }
+          pet.y = heightAt(pet.x, pet.z);
+        }
+        if (pet.task === 'fetch' && state.nearResourceId) {
+          const r = state.resources.find((n) => n.id === state.nearResourceId);
+          if (r) {
+            pet.x += (r.x - pet.x) * dt;
+            pet.z += (r.z - pet.z) * dt;
+            pet.y = heightAt(pet.x, pet.z);
+          }
+        }
+      }
+
+      // Cart follows hitched horse
+      if (state.cart?.hitchedHorseId) {
+        const h = state.horses.find((x) => x.id === state.cart!.hitchedHorseId);
+        if (h) {
+          {
+            const f = forwardOf(h.yaw);
+            state.cart.x = h.x - f.x * 2.2;
+            state.cart.z = h.z - f.z * 2.2;
+          }
+          state.cart.y = heightAt(state.cart.x, state.cart.z);
+          state.cart.yaw = h.yaw;
+        }
+      }
+
+      }
+      if (P && isHost) {
+      // ghost build
+      if (state.build.selected) {
+        const dist = 3.5;
+        const fGhost = forwardOf(p.yaw);
+        const gx = p.position.x + fGhost.x * dist;
+        const gz = p.position.z + fGhost.z * dist;
+        const snap = BUILDABLES.find((b) => b.id === state.build.selected)?.snap ?? 2;
+        state.build.ghostX = Math.round(gx / snap) * snap;
+        state.build.ghostZ = Math.round(gz / snap) * snap;
+        state.build.ghostY = heightAt(state.build.ghostX, state.build.ghostZ);
+        state.build.canPlace = canPlace(
+          state.build.selected,
+          state.build.ghostX,
+          state.build.ghostY,
+          state.build.ghostZ,
+          state.build.rot,
+        ).ok;
+      }
+
+      }
+      if (P) {
+      // K5: tap-to-walk drives the stick until arrival, a real stick push, or a panel
+      if (state.walkTarget) {
+        const wt = state.walkTarget;
+        const pp = state.player.position;
+        const dx = wt.x - pp.x;
+        const dz = wt.z - pp.z;
+        const dd = Math.hypot(dx, dz);
+        wt.t += dt;
+        if ((!walkDriven && Math.hypot(moveX, moveZ) > 0.15) || state.panel || dd < 0.7 || wt.t > 25) {
+          state.walkTarget = null;
+          if (walkDriven) moveX = moveZ = 0;
+          walkDriven = false;
+        }
+        else {
+          state.player.yaw = Math.atan2(dx, dz);
+          moveX = 0;
+          moveZ = 1;
+          walkDriven = true;
+        }
+      }
+
+      // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
+      const v = state.vitals;
+      const lvl = levelStats(v.level);
+      const moving = Math.hypot(moveX, moveZ) > 0.15;
+      if (p.sprinting && moving && !p.mounted) {
+        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * (1 - skillEffects(state).staminaCut) * dt);
+        else p.sprinting = false;
+      } else {
+        v.stamina = Math.min(
+          v.maxStamina,
+          v.stamina + (moving ? BALANCE.regen.staminaMoving : BALANCE.regen.staminaIdle) * lvl.regenMul * dt,
+        );
+      }
+      if (p.inWater) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.swimPerSec * dt);
+      v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? BALANCE.regen.hpCrouch : BALANCE.regen.hpNormal) * lvl.regenMul * dt);
+      v.hunger = Math.max(0, v.hunger - dt * BALANCE.decay.hungerPerSec * lvl.decayMul);
+      v.thirst = Math.max(0, v.thirst - dt * BALANCE.decay.thirstPerSec * lvl.decayMul);
+      const coldPen = state.weather === 'storm' ? 0.45 : state.weather === 'rain' ? 0.25 : 0.08;
+      v.warmth = Math.max(0, v.warmth - coldPen * Math.max(0.2, 1 - 0.05 * gearStat('warmth')) * dt);
+      if (p.inWater) v.warmth = Math.max(0, v.warmth - 0.35 * dt);
+      if (v.hunger < 25) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.hungerPerSec * dt);
+      if (v.thirst < 20) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.thirstPerSec * dt);
+      if (v.warmth < 20) v.fatigue = Math.min(100, v.fatigue + 1.5 * dt);
+      else v.fatigue = Math.max(0, v.fatigue - 0.8 * dt);
+
+      // Labor regen: online ~1 pt / 6s; offline applied on import via lastWallMs
+      const nowWall = Date.now();
+      const offlineSec = Math.max(0, (nowWall - state.labor.lastWallMs) / 1000);
+      if (offlineSec > 2 && isHost) {
+        state.labor.points = Math.min(state.labor.max, state.labor.points + offlineSec * (1 / 12));
+      }
+      state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
+      state.labor.lastWallMs = nowWall;
+
+      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility'));
+      const canSprint = p.sprinting && v.stamina > 1;
+      const SW = BALANCE.swim;
+      const swimNow = !!p.swimming && !p.mounted;
+      const speed = swimNow
+        ? canSprint
+          ? SW.sprintSpeed
+          : SW.speed
+        : (p.crouching ? 1.6 : canSprint ? 6.4 : state.childMode && moving ? 5.2 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
+
+      const inputLen = Math.hypot(moveX, moveZ);
+      let ix = 0;
+      let iz = 0;
+      if (inputLen > 0.001) {
+        ix = moveX / inputLen;
+        iz = moveZ / inputLen;
+      }
+      // forward = (sin yaw, cos yaw); screen-right = forward × up = (−cos yaw, sin yaw)
+      const wish = wishFromInput(p.yaw, ix, iz);
+      p.velocity.x = wish.x * speed * Math.min(1, inputLen);
+      p.velocity.z = wish.z * speed * Math.min(1, inputLen);
+
+      if (swimNow) {
+        // Swimming: Crouch = dive, Jump = swim up, otherwise float to the surface (no gravity, no walking on the bottom)
+        const surfaceY = waterLevel + 0.15;
+        if (p.crouching) p.velocity.y = -SW.diveSpeed;
+        else if (wantJump) p.velocity.y = SW.riseSpeed;
+        else p.velocity.y = Math.max(-1.5, Math.min(1.5, (surfaceY - p.position.y) * 2.2));
+      } else {
+        if (wantJump && p.grounded && !p.crouching && !p.mounted) {
+          p.velocity.y = 6.2;
+          p.grounded = false;
+        }
+        p.velocity.y -= 18 * dt;
+      }
+      wantJump = false;
+      p.position.x += p.velocity.x * dt;
+      p.position.z += p.velocity.z * dt;
+      p.position.y += p.velocity.y * dt;
+      const half = 800;
+      p.position.x = Math.max(-half, Math.min(half, p.position.x));
+      p.position.z = Math.max(-half, Math.min(half, p.position.z));
+
+      const ground = heightAt(p.position.x, p.position.z);
+      const foot = p.crouching ? 0.7 : 1.0;
+      const inLake = Math.hypot(p.position.x - lake.x, p.position.z - lake.z) < terrainCtx.lakeRadius;
+      p.inWater = inLake && ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
+      p.swimming = inLake && !p.mounted && waterLevel - ground > SW.swimDepth;
+      if (p.swimming) {
+        p.grounded = false;
+        const minY = ground + 0.6;
+        const maxY = waterLevel + 0.25;
+        if (p.position.y < minY) {
+          p.position.y = minY;
+          if (p.velocity.y < 0) p.velocity.y = 0;
+        }
+        if (p.position.y > maxY) {
+          p.position.y = maxY;
+          if (p.velocity.y > 0) p.velocity.y = 0;
+        }
+      } else if (p.position.y <= ground + foot) {
+        p.position.y = ground + foot;
+        if (p.velocity.y < 0) p.velocity.y = 0;
+        p.grounded = true;
+      } else p.grounded = false;
+
+      // Air: only spent with the head under water; drowning hurts. Family/Classic never kill — auto-surface.
+      {
+        v.maxBreath = SW.breathSec + SW.breathPerLevelSec * (Math.max(1, v.level) - 1);
+        if (v.breath == null) v.breath = v.maxBreath;
+        const headUnder = !!p.swimming && p.position.y + 0.55 < waterLevel;
+        if (headUnder) v.breath = Math.max(0, v.breath - dt);
+        else v.breath = Math.min(v.maxBreath, v.breath + SW.breathRegenPerSec * dt);
+        if (headUnder && v.breath <= 0) {
+          v.hp = Math.max(0, v.hp - SW.drownHpPerSec * dt);
+          if (!isHardcore() && v.hp < SW.familyRescueHp) {
+            p.position.y = waterLevel + 0.2;
+            p.crouching = false;
+            v.breath = 4;
+            pending.push({ type: 'toast', key: 'toast.out_of_breath' });
+          } else if (v.hp <= 0) {
+            v.hp = Math.max(1, v.maxHp * 0.3);
+            v.breath = v.maxBreath;
+            p.position.x = state.camp.x;
+            p.position.z = state.camp.z + 4;
+            p.position.y = heightAt(p.position.x, p.position.z) + 1;
+            p.swimming = false;
+            pending.push({ type: 'toast', key: 'toast.drowned' });
+          }
+        }
+      }
+
+      if (p.mounted) {
+        const h = state.horses[0];
+        if (h) {
+          h.x = p.position.x;
+          h.z = p.position.z;
+          h.y = ground;
+          h.yaw = p.yaw;
+        }
+      }
+
+      }
+      if (W) {
+      // fauna wander
+      for (const a of state.animals) {
+        if (a.hitCd) a.hitCd = Math.max(0, a.hitCd - dt);
+        if (a.dead) {
+          a.anim = 'dead';
+          a.deadT = (a.deadT ?? 0) + dt;
+          if (a.deadT > BALANCE.fauna.carcassDespawnSec && state.player.work?.nodeId !== `carcass_${a.id}`) clearCarcass(`carcass_${a.id}`);
+          continue;
+        }
+        {
+          const AG = BALANCE.fauna.aggro;
+          const cfg = (AG.kinds as Record<string, { range: number; bite: number; cooldown: number; leash: number; speed: number; allModes: boolean }>)[a.kind];
+          if (cfg && (cfg.allModes || !state.familyMode)) {
+            if (a.homeX == null) {
+              a.homeX = a.x;
+              a.homeZ = a.z;
+            }
+            a.biteCd = Math.max(0, (a.biteCd ?? 0) - dt);
+            a.retreatT = Math.max(0, (a.retreatT ?? 0) - dt);
+            const pp = state.player.position;
+            const dPl = Math.hypot(pp.x - a.x, pp.z - a.z);
+            const dHome = Math.hypot(pp.x - a.homeX, pp.z - (a.homeZ ?? a.z));
+            if (a.retreatT > 0) {
+              a.yaw = Math.atan2(a.x - pp.x, a.z - pp.z);
+              a.x += Math.sin(a.yaw) * cfg.speed * 0.6 * dt;
+              a.z += Math.cos(a.yaw) * cfg.speed * 0.6 * dt;
+              a.y = heightAt(a.x, a.z);
+              a.anim = 'walk';
+              continue;
+            }
+            const safeCamp = Math.hypot(pp.x - state.camp.x, pp.z - state.camp.z) < AG.campSafeRadius;
+            if (dPl < cfg.range && dHome < cfg.leash && !state.player.mounted && !safeCamp) {
+              a.yaw = Math.atan2(pp.x - a.x, pp.z - a.z);
+              if (dPl > AG.biteRange) {
+                a.x += Math.sin(a.yaw) * cfg.speed * dt;
+                a.z += Math.cos(a.yaw) * cfg.speed * dt;
+                a.y = heightAt(a.x, a.z);
+                a.anim = 'run';
+              } else if (a.biteCd <= 0) {
+                a.biteCd = cfg.cooldown;
+                a.retreatT = AG.retreatSec;
+                a.anim = 'attack';
+                hurtPlayer(cfg.bite, 'toast.bitten');
+                const kx = (pp.x - a.x) / Math.max(0.1, dPl);
+                const kz = (pp.z - a.z) / Math.max(0.1, dPl);
+                pp.x += kx * AG.knockback;
+                pp.z += kz * AG.knockback;
+              }
+              continue;
+            }
+          }
+        }
+        a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt * 1.5;
+        const bird = isBirdKind(a.kind);
+        const water = isWaterKind(a.kind);
+        const croc = isCrocKind(a.kind);
+        const spd = (bird ? 3.4 : water ? 1.1 : croc ? 0.55 : 0.85) + a.fear;
+        a.x += Math.sin(a.yaw) * spd * dt;
+        a.z += Math.cos(a.yaw) * spd * dt;
+        if (water) {
+          const dx = a.x - lake.x;
+          const dz = a.z - lake.z;
+          if (Math.hypot(dx, dz) > 88) a.yaw += Math.PI * 0.5;
+          a.y = heightAt(lake.x + 40, lake.z) - 0.6;
+        } else if (croc) {
+          // Stay on the wet shore fringe near reed beds
+          const dx = a.x - lake.x;
+          const dz = a.z - lake.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 88 || dist > 102) {
+            const ang = Math.atan2(dz, dx);
+            a.x = lake.x + Math.cos(ang) * 94;
+            a.z = lake.z + Math.sin(ang) * 94;
+            a.yaw = ang + Math.PI;
+          }
+          a.y = heightAt(a.x, a.z);
+        } else if (bird) {
+          // keep altitude low enough to sit in the third-person frame
+          a.y = heightAt(a.x, a.z) + 3.2 + Math.sin(state.timeOfDay * 40 + a.id.length) * 0.8;
+          const dx = a.x - camp.x;
+          const dz = a.z - camp.z;
+          if (Math.hypot(dx, dz) > 120) a.yaw = Math.atan2(-(a.x - (camp.x + Math.sin(Math.atan2(lake.x, lake.z)) * 25)), -(a.z - (camp.z + Math.cos(Math.atan2(lake.x, lake.z)) * 25)));
+        } else {
+          a.y = heightAt(a.x, a.z);
+        }
+        const d = Math.hypot(a.x - p.position.x, a.z - p.position.z);
+        a.fear = !bird && !water && !croc && d < 14 ? 2.5 : Math.max(0, a.fear - dt);
+        a.anim = bird ? 'fly' : water ? 'swim' : croc ? (d < 10 ? 'walk' : 'idle') : a.fear > 0.2 ? 'run' : 'walk';
+      }
+
+      // Living villages: economy, staged builds, trade, raids (seeded RNG only)
+      state.simTime += dt;
+      discTimer += dt;
+      if (discTimer > 0.5) {
+        discTimer = 0;
+        const found = updateDiscovery(state);
+        if (found) pending.push({ type: 'toast', key: 'toast.travel_open' });
+        if (state.simTime >= HORSE_BY_SECONDS && !state.horses.some((x) => x.tamed)) {
+          const nearest = [...state.horses].sort(
+            (a, b) =>
+              Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z) -
+              Math.hypot(b.x - state.player.position.x, b.z - state.player.position.z),
+          )[0];
+          if (nearest) {
+            nearest.tamed = true;
+            pending.push({ type: 'toast', key: 'toast.horse_ready' });
+          }
+        }
+      }
+      tickVillages(
+        state,
+        dt,
+        {
+          heightAt,
+          rng: villageRng,
+          familyMode: state.familyMode,
+          hardcore: !!state.parental.hardcoreUnlocked && !state.familyMode,
+          playerPos: p.position,
+          simTime: state.simTime,
+          toast: (key, args) => pending.push({ type: 'toast', key, args }),
+        },
+        villageSeqs,
+      );
+      // Fill heights for synced native builds
+      for (const b of state.builds) {
+        if (b.native) b.y = heightAt(b.x, b.z);
+      }
+
+      }
+      if (P) {
+      // Craft queue progress (max 5 jobs). Crafting keeps going while you walk (Rust-style);
+      // standing still you see the hero work and sparks fly at each stroke.
+      if (state.craftQueue.length) {
+        const job = state.craftQueue[0]!;
+        job.progress += dt;
+        craftStrokeTs[state.activeId] = (craftStrokeTs[state.activeId] ?? 0) + dt;
+        if (craftStrokeTs[state.activeId]! >= CRAFT_STROKE_SEC) {
+          craftStrokeTs[state.activeId] = 0;
+          if (isCraftPose()) {
+            const r0 = RECIPES.find((x) => x.id === job.recipeId);
+            const f = forwardOf(p.yaw);
+            pending.push({
+              type: 'craftHit',
+              x: p.position.x + f.x * 0.6,
+              y: p.position.y - 0.1,
+              z: p.position.z + f.z * 0.6,
+              station: r0?.meta?.station ?? 'none',
+            });
+          }
+        }
+        if (job.progress >= job.duration) {
+          const r = RECIPES.find((x) => x.id === job.recipeId);
+          state.craftQueue.shift();
+          if (r) completeRecipe(r, job.qty, 'toast.craft_done');
+        }
+      } else craftStrokeTs[state.activeId] = 0;
+
+      }
+      if (W) {
+      // Hired helpers + hostile chase (player interaction layer)
+      for (const n of state.npcs) {
+        n.cool = Math.max(0, n.cool - dt);
+        const inDialog = !!state.dialog && state.dialog.npcId === n.id;
+        if (inDialog) {
+          // Freeze: face player, pause job
+          n.tx = n.x;
+          n.tz = n.z;
+          n.yaw = Math.atan2(p.position.x - n.x, p.position.z - n.z);
+          n.anim = 'idle';
+          n.y = heightAt(n.x, n.z);
+          continue;
+        }
+        if (n.hiredT > 0) {
+          n.hiredT = Math.max(0, n.hiredT - dt);
+          if (n.hiredT <= 0) {
+            n.mood = 'idle';
+            n.taskKind = 'idle';
+            n.tx = n.homeX;
+            n.tz = n.homeZ;
+            pending.push({ type: 'toast', key: 'toast.native_hire_end' });
+          } else {
+            const side = (n.palette % 2 === 0 ? 1 : -1) * 2.1;
+            const f = forwardOf(p.yaw);
+            const r = rightOf(p.yaw);
+            n.tx = p.position.x + r.x * side - f.x * 2.4;
+            n.tz = p.position.z + r.z * side - f.z * 2.4;
+            n.anim = 'walk';
+            const dx = n.tx - n.x;
+            const dz = n.tz - n.z;
+            if (Math.hypot(dx, dz) > 0.5) {
+              n.yaw = Math.atan2(dx, dz);
+              n.x += Math.sin(n.yaw) * 1.6 * dt;
+              n.z += Math.cos(n.yaw) * 1.6 * dt;
+            }
+            n.hireWorkT = (n.hireWorkT ?? 0) + dt;
+            if (n.hireWorkT >= HIRE_WORK_PERIOD) {
+              n.hireWorkT = 0;
+              let node: (typeof state.resources)[number] | null = null;
+              let bd = 30;
+              for (const r of state.resources) {
+                if (r.hp <= 0) continue;
+                const d = Math.hypot(r.x - n.x, r.z - n.z);
+                if (d < bd) {
+                  bd = d;
+                  node = r;
+                }
+              }
+              if (node) {
+                node.hp = Math.max(0, node.hp - 1);
+                n.anim = 'work';
+                const drop = DROP_FOR[node.kind];
+                addItem(state.inventory, drop.id, Math.max(1, drop.base));
+                pending.push({ type: 'toast', key: 'toast.hire_brought', args: { item: drop.id, qty: Math.max(1, drop.base) } });
+                if (node.hp <= 0) node.respawn = 28 + rng.next() * 20;
+              }
+            }
+          }
+        } else if (n.hostile && n.role !== 'child' && n.knockedOutT <= 0) {
+          n.tx = p.position.x;
+          n.tz = p.position.z;
+          const pd = Math.hypot(n.x - p.position.x, n.z - p.position.z);
+          if (pd > 0.6) {
+            n.yaw = Math.atan2(p.position.x - n.x, p.position.z - n.z);
+            n.x += Math.sin(n.yaw) * 1.7 * dt;
+            n.z += Math.cos(n.yaw) * 1.7 * dt;
+            n.anim = 'walk';
+          } else {
+            n.anim = 'fight';
+            if (state.familyMode) {
+              state.vitals.fatigue = Math.min(100, state.vitals.fatigue + 8 * dt);
+              if (state.vitals.fatigue >= 100) {
+                state.vitals.fatigue = 80;
+                p.position.x = state.camp.x;
+                p.position.z = state.camp.z + 4;
+                p.position.y = heightAt(p.position.x, p.position.z) + 1;
+                pending.push({ type: 'toast', key: 'toast.fatigue_rest' });
+              }
+            } else {
+              state.vitals.hp = Math.max(0, state.vitals.hp - 11 * dt);
+              if (state.vitals.hp <= 0) {
+                state.vitals.hp = 1;
+                p.position.x = state.camp.x;
+                p.position.z = state.camp.z + 4;
+                p.position.y = heightAt(p.position.x, p.position.z) + 1;
+                pending.push({ type: 'toast', key: 'toast.native_routed' });
+              }
+            }
+          }
+        }
+        n.y = heightAt(n.x, n.z);
+      }
+      }
+      if (P && isHost) {
+        let nearCand: string | null = null;
+        let nearCandD = Infinity;
+        for (const n of state.npcs) {
+          const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
+          if (d < nearCandD) {
+            nearCandD = d;
+            nearCand = n.id;
+          }
+        }
+      // Sticky nearNativeId: latch within 4.5m, hold until >6m (E0)
+      if (state.dialog) {
+        const focus = state.npcs.find((x) => x.id === state.dialog!.npcId);
+        const fd = focus ? Math.hypot(focus.x - p.position.x, focus.z - p.position.z) : Infinity;
+        if (!focus || fd > 6) {
+          if (focus) {
+            focus.jobT = 0;
+            focus.taskKind = 'idle';
+          }
+          state.dialog = null;
+          state.focusNativeId = null;
+          if (state.panel === 'dialog') state.panel = null;
+          state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
+        } else {
+          state.focusNativeId = focus.id;
+          state.nearNativeId = focus.id;
+        }
+      } else if (state.nearNativeId) {
+        const prev = state.npcs.find((x) => x.id === state.nearNativeId);
+        const pd = prev ? Math.hypot(prev.x - p.position.x, prev.z - p.position.z) : Infinity;
+        if (pd <= 6) {
+          state.nearNativeId = prev!.id;
+        } else {
+          state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
+        }
+      } else {
+        state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
+      }
+
+      // Auto-select nearest village for panel
+      let bestV: string | null = state.selectedVillageId;
+      let bestD = 28;
+      for (const v of state.villages) {
+        const d = Math.hypot(v.center.x - p.position.x, v.center.z - p.position.z);
+        if (d < bestD) {
+          bestD = d;
+          bestV = v.id;
+        }
+      }
+      if (bestD < 28) state.selectedVillageId = bestV;
+
+      }
+      // Resource respawn + proximity prompt for equipped tool
+      if (W) {
+        for (const n of state.resources) {
+          if (n.hp <= 0) {
+            n.respawn -= dt;
+            if (n.respawn <= 0) {
+              n.hp = n.maxHp;
+              n.y = heightAt(n.x, n.z);
+            }
+            continue;
+          }
+          n.y = heightAt(n.x, n.z);
+        }
+      }
+      if (P && isHost) {
+        let nearRes: string | null = null;
+        const tool = equipped();
+        let nearScore = Infinity;
+        const kindPriority = (k: ResourceKind) => (k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
+        for (const n of state.resources) {
+          if (n.hp <= 0) continue;
+          if (TOOL_FOR[n.kind] !== tool) continue;
+          const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
+          if (d > 7.5) continue;
+          const score = kindPriority(n.kind) * 100 + d;
+          if (score < nearScore) {
+            nearScore = score;
+            nearRes = n.id;
+          }
+        }
+        state.nearResourceId = nearRes;
+      }
+
+      if (P) {
+      // Timed gathering progress (owner rule: a tap is ≥1 s of work, level 1 = 1 wood/s; level and
+      // tool tier make it faster and give more). Moving, switching tool, opening a panel cancels.
+      {
+        const w = p.work;
+        if (w) {
+          const G = BALANCE.gather;
+          const node = state.resources.find((r) => r.id === w.nodeId);
+          const tool = equipped();
+          const moving = Math.hypot(p.velocity.x, p.velocity.z) > G.cancelMoveSpeed;
+          if (
+            !node ||
+            node.hp <= 0 ||
+            !tool ||
+            !toolFits(w.kind, tool) ||
+            moving ||
+            state.dialog ||
+            state.panel ||
+            p.mounted ||
+            p.aiming ||
+            Math.hypot(node.x - p.position.x, node.z - p.position.z) > G.maxRange
+          ) {
+            finishWork(true);
+          } else {
+            // Builder skill (K7) makes each cycle faster.
+            w.t += dt * (1 + skillEffects(state).gather);
+            w.sinceHold += dt;
+            if (w.t >= w.cycle) {
+              w.t -= w.cycle;
+              const hiredNear = state.npcs.some(
+                (n) => n.hiredT > 0 && Math.hypot(n.x - p.position.x, n.z - p.position.z) < 9,
+              );
+              const helpers = (state.companion.helping && !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
+              const out = cycleOutput(w.kind, state.vitals.level, state.toolLevels[tool] ?? 1, helpers);
+              w.carryUnits += out.units;
+              const units = Math.min(Math.floor(w.carryUnits + 1e-9), node.hp);
+              w.carryUnits = Math.max(0, w.carryUnits - Math.floor(w.carryUnits + 1e-9));
+              const drop = DROP_FOR[w.kind];
+              if (
+                units > 0 &&
+                !state.inventory.some((r) => r.id === drop.id) &&
+                state.inventory.length >= bagCap()
+              ) {
+                pending.push({ type: 'toast', key: 'toast.bag_full' });
+                finishWork(true);
+              } else if (units > 0) {
+                const before = node.hp;
+                node.hp -= units;
+                if (w.kind === 'carcass') {
+                  for (let u = before; u > node.hp; u--) {
+                    const idx = node.maxHp - u + 1;
+                    if (idx % 2 === 0) addItem(state.inventory, 'bone', 1);
+                    if (idx % 3 === 0) addItem(state.inventory, 'hide', 1);
+                  }
+                }
+                // Q3 labor points: each cycle costs GATHER_LP; when out of LP the yield is halved.
+                const tired = state.labor.points < GATHER_LP;
+                if (tired) {
+                  if (!w.tiredWarned) pending.push({ type: 'toast', key: 'toast.labor_low' });
+                  w.tiredWarned = true;
+                } else state.labor.points -= GATHER_LP;
+                w.carryItems += units * out.yieldMul * (tired ? 0.5 : 1);
+                // tired: half yield, but never less than 1 item per hit (same as Q3 rule)
+                const items = Math.max(tired ? 1 : 0, Math.floor(w.carryItems + 1e-9));
+                w.carryItems = Math.max(0, w.carryItems - items);
+                if (items > 0) {
+                  addItem(state.inventory, drop.id, items);
+                  w.total += items;
+                }
+                if (tool in state.toolDurability) {
+                  const left = (state.toolDurability[tool] ?? 100) - 1;
+                  state.toolDurability[tool] = Math.max(0, left);
+                  if (left === 0) pending.push({ type: 'toast', key: 'toast.tool_broke' });
+                }
+                gainXp(units * ((G.xpPerUnit as Record<string, number>)[w.kind] ?? 1));
+                state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle);
+                pending.push({ type: 'fx', name: 'gather', x: node.x, y: node.y + 1, z: node.z });
+                pending.push({ type: 'gatherHit', kind: w.kind, item: drop.id, qty: Math.max(1, items), x: node.x, y: node.y + 1, z: node.z, felled: node.hp <= 0 });
+                if (w.kind === 'tree') pending.push({ type: 'chop', x: node.x, z: node.z });
+                if (node.hp <= 0 && w.kind === 'carcass') {
+                  clearCarcass(node.id);
+                  finishWork(true);
+                } else if (node.hp <= 0) {
+                  node.respawn = 28 + hash(node.id.length * 17) * 22;
+                  pending.push({ type: 'fx', name: w.kind === 'tree' ? 'tree_fall' : 'node_depleted', x: node.x, y: node.y, z: node.z });
+                  pending.push({ type: 'toast', key: 'toast.gather_cleared' });
+                  finishWork(true);
+                }
+              }
+              if (p.work && p.work.sinceHold > G.keepAliveSec) finishWork(true);
+            }
+          }
+        }
+      }
+
+      const horiz = Math.hypot(p.velocity.x, p.velocity.z);
+      if (p.mounted) p.anim = horiz > 0.4 ? 'ride_horse' : 'ride_horse';
+      else if (p.aiming) p.anim = equipped() === 'dart_rifle' ? 'aim_dart' : 'throw_net';
+      else if (p.swimming) p.anim = 'swim';
+      else if (!p.grounded && p.velocity.y < -0.5) p.anim = 'fall';
+      else if (!p.grounded && p.velocity.y > 0.4) p.anim = 'jump';
+      else if (p.inWater && horiz > 0.2) p.anim = 'swim';
+      else if (p.crouching && horiz > 0.15) p.anim = 'crouch';
+      else if (p.sprinting && horiz > 0.5) p.anim = 'sprint';
+      else if (horiz > 2.5) p.anim = 'run';
+      else if (horiz > 0.15) p.anim = 'walk';
+      else if (!['swing_axe', 'swing_pick', 'use_tool', 'throw_lasso', 'interact'].includes(p.anim))
+        p.anim = p.crouching ? 'crouch' : 'idle';
+      if (p.work && !p.mounted && !p.aiming && horiz <= 0.15) p.anim = ANIM_FOR[p.work.kind];
+      else if (isCraftPose()) p.anim = 'craft';
+
+      }
+      if (W) {
+      if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / DAY_SEC);
+      let broken = false;
+      for (const b of state.builds) {
+        if (!isPlayerBuilt(b)) continue;
+        const rate = decayRate(b.mat, inTerritory(state.ward, state.camp, b));
+        const floor = state.familyMode || state.childMode ? maxHp(b.mat) * 0.25 : 0;
+        const next = Math.max(floor, hpOf(b) - (maxHp(b.mat) * rate * dt) / DAY_SEC);
+        b.hp = next;
+        if (next <= 0) broken = true;
+      }
+      if (broken) {
+        for (const b of state.builds.filter((x) => isPlayerBuilt(x) && hpOf(x) <= 0)) {
+          pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z });
+          removeBuild(b.uid);
+        }
+        pending.push({ type: 'toast', key: 'toast.decayed' });
+        settleStructures();
+      }
+
+      for (const farm of state.farms) {
+        if (farm.ready) continue;
+        farm.growT -= dt;
+        if (farm.growT <= 0) {
+          farm.ready = true;
+          pending.push({ type: 'toast', key: FARM_CFG.toastGrow });
+        }
+      }
+
+      // Jacqueline AI companion (J1–J2) — until first child login
+      {
+        const hardcore = !!state.parental.hardcoreUnlocked && !state.familyMode;
+        tickJacquelineAi(state, dt, heightAt, hardcore);
+        // Sync claimed online body pose into companions.jacqueline while she plays
+        const jac = state.companions.jacqueline;
+        if (jac.controller === 'player' && jac.online && state.player.id === 'jacqueline') {
+          jac.x = state.player.position.x;
+          jac.z = state.player.position.z;
+          jac.y = heightAt(jac.x, jac.z);
+          jac.yaw = state.player.yaw;
+          jac.anim = state.player.anim;
+        }
+      }
+
+      // Adam companion: carry on shoulders OR follow + help with same work
+      const c = state.companion;
+      if (c.carried) {
+        c.x = p.position.x;
+        c.z = p.position.z;
+        c.y = p.position.y;
+        c.yaw = p.yaw;
+        c.anim = 'idle';
+        c.helping = false;
+      } else {
+        const dx = p.position.x - c.x;
+        const dz = p.position.z - c.z;
+        const dist = Math.hypot(dx, dz);
+        c.yaw = Math.atan2(dx, dz);
+        if (dist > 1.4) {
+          const spd = p.sprinting ? 5.8 : 3.6;
+          c.x += (dx / dist) * spd * dt;
+          c.z += (dz / dist) * spd * dt;
+          c.anim = p.sprinting ? 'sprint' : dist > 3 ? 'run' : 'walk';
+        } else if (!c.helping) {
+          c.anim = 'idle';
+        }
+        c.y = heightAt(c.x, c.z);
+        // stay helping briefly while player works
+        if (c.helping) {
+          if (['swing_axe', 'swing_pick', 'use_tool'].includes(p.anim)) {
+            c.anim = 'help';
+            c.yaw = p.yaw;
+            // stand beside player
+            {
+              const r = rightOf(p.yaw);
+              c.x = p.position.x + r.x * 0.9;
+              c.z = p.position.z + r.z * 0.9;
+            }
+            c.y = heightAt(c.x, c.z);
+          } else {
+            c.helping = false;
+          }
+        }
+      }
+      }
   };
   const mpTemplate: PlayerSlice = JSON.parse(JSON.stringify(captureSlice())) as PlayerSlice;
 
@@ -2678,888 +3552,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       return true;
     },
     tick(dt) {
-      state.tickNo++;
-      state.activeSlot = state.hotbarIndex;
-      if (state.speechBubble && Date.now() > state.speechBubble.until) state.speechBubble = null;
-      const p = state.player;
-      weatherT += dt;
-      {
-        const sNow = seasonFor(state.mapId, state.simTime);
-        if (sNow !== state.season) {
-          state.season = sNow;
-          pending.push({ type: 'toast', key: sNow === 'wet' ? 'toast.season_wet' : 'toast.season_dry' });
-        }
-        if (state.weather === 'storm' && state.mapId === 'florida') {
-          lightningT -= dt;
-          if (lightningT <= 0) {
-            lightningT = 5 + rng.next() * 9;
-            const a = rng.next() * Math.PI * 2;
-            const r = 25 + rng.next() * 55;
-            const lx = state.player.position.x + Math.cos(a) * r;
-            const lz = state.player.position.z + Math.sin(a) * r;
-            pending.push({ type: 'fx', name: 'lightning', x: lx, y: heightAt(lx, lz), z: lz });
-          }
-        }
-      }
-      if (weatherT > 45) {
-        weatherT = 0;
-        // Florida: wet-season afternoon storms; Moontrail gentler rain
-        const tod = state.timeOfDay; // 0..1
-        const afternoon = tod > 0.45 && tod < 0.7;
-        if (state.mapId === 'florida') {
-          const wetBoost = stormBoost(state.season);
-          if (state.weather === 'clear' && afternoon && rng.next() > 0.35 - wetBoost)
-            state.weather = rng.next() > 0.5 ? 'storm' : 'rain';
-          else if (state.weather !== 'clear' && rng.next() > 0.4) {
-            if (state.weather === 'rain' || state.weather === 'storm') state.rainbowT = 18;
-            state.weather = 'clear';
-          } else if (state.weather === 'clear' && rng.next() > 0.85) state.weather = 'fog';
-        } else {
-          const prev = state.weather;
-          state.weather = state.weather === 'clear' ? (rng.next() > 0.5 ? 'rain' : 'storm') : 'clear';
-          if (prev !== 'clear' && state.weather === 'clear') state.rainbowT = 12;
-        }
-      }
-      state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2 + (state.weather === 'storm' ? 0.35 : 0);
-      state.timeOfDay = (state.timeOfDay + dt * 0.0035) % 1;
-      if (state.rainbowT > 0) state.rainbowT = Math.max(0, state.rainbowT - dt);
-
-      // Aim trajectory preview (dart drop + wind) — also while just holding a dart rifle / net gun,
-      // so the HUD crosshair can sit on the predicted impact point
-      state.aimTargetId = null;
-      if (state.player.aiming || equipped() === 'dart_rifle' || equipped() === 'net_gun') {
-        let aimTargetId: string | null = null;
-        const p = state.player;
-        const tool = equipped();
-        const speed = tool === 'net_gun' ? 18 : 26;
-        const fwd = forwardOf(p.yaw);
-        let x = p.position.x + fwd.x * 0.8;
-        let y = p.position.y + 1.2;
-        let z = p.position.z + fwd.z * 0.8;
-        let vx = fwd.x * Math.cos(p.pitch) * speed + state.wind * 1.8;
-        let vy = Math.sin(-p.pitch) * speed + 2.5;
-        let vz = fwd.z * Math.cos(p.pitch) * speed;
-        const path: { x: number; y: number; z: number }[] = [];
-        const step = 0.05;
-        for (let t = 0; t < 1.6; t += step) {
-          path.push({ x, y, z });
-          vx += state.wind * 0.6 * step;
-          vy -= 9.8 * step;
-          x += vx * step;
-          y += vy * step;
-          z += vz * step;
-          if (y < heightAt(x, z) + 0.2) break;
-          // Stop at the first animal the dart would hit, so the crosshair shows it is on target
-          const tgt = state.animals.find(
-            (a) => !a.dead && Math.hypot(a.x - x, a.z - z) < 1.6 && Math.abs(a.y + 0.6 - y) < 1.8,
-          );
-          if (tgt) {
-            path.push({ x, y, z });
-            aimTargetId = tgt.id;
-            break;
-          }
-        }
-        state.aimPath = path;
-        state.aimTargetId = aimTargetId;
-      }
-
-      // Integrate projectiles — gravity, wind, animal hit
-      for (let i = state.projectiles.length - 1; i >= 0; i--) {
-        const pr = state.projectiles[i]!;
-        pr.life -= dt;
-        pr.vx += state.wind * 0.6 * dt;
-        pr.vy -= 9.8 * dt;
-        pr.x += pr.vx * dt;
-        pr.y += pr.vy * dt;
-        pr.z += pr.vz * dt;
-        let hit = false;
-        for (const a of state.animals) {
-          if (a.dead) continue;
-          if (Math.hypot(a.x - pr.x, a.z - pr.z) < 1.6 && Math.abs(a.y + 0.6 - pr.y) < 1.8) {
-            if (ANIMALS.photoOnly.includes(a.kind)) {
-              if (!state.album.includes(a.kind)) state.album.push(a.kind);
-              pending.push({ type: 'toast', key: 'toast.photo_only' });
-              hit = true;
-              break;
-            }
-            const dist = Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z);
-            const score = Math.max(5, Math.round(40 - dist));
-            state.captureScore += score;
-            if (!state.album.includes(a.kind)) state.album.push(a.kind);
-            addItem(state.inventory, 'meat', 1);
-            addItem(state.inventory, 'hide', 1);
-            gainXp(12 + Math.floor(score / 4));
-            pending.push({
-              type: 'capture',
-              animalId: a.id,
-              zone: mapId,
-              distance: dist,
-              score,
-            });
-            pending.push({ type: 'toast', key: 'toast.capture', args: { score, kind: a.kind } });
-            reactCaptureJoy(state);
-            a.x += 80;
-            a.z += 80;
-            a.y = heightAt(a.x, a.z);
-            hit = true;
-            break;
-          }
-        }
-        const groundY = heightAt(pr.x, pr.z);
-        if (hit || pr.life <= 0 || pr.y < groundY) {
-          if (!hit && pr.life <= 0) pending.push({ type: 'toast', key: 'toast.miss' });
-          state.projectiles.splice(i, 1);
-        }
-      }
-
-      // Break reminder + quiet hours
-      if (shouldRemindBreak(state.parental)) {
-        state.parental.lastBreakRemindAt = Date.now();
-        pending.push({ type: 'toast', key: 'toast.break_time' });
-      }
-      if (inQuietHours(state.parental) && state.audio.master > 0.25) {
-        state.audio.master = 0.25;
-      }
-
-      // Luna pet AI
-      {
-        const pet = state.pet;
-        pet.hunger = Math.max(0, pet.hunger - dt * 0.05);
-        const px = state.player.position.x;
-        const pz = state.player.position.z;
-        if (pet.task === 'follow' || pet.task === 'walk' || pet.task === 'help') {
-          const dx = px - pet.x;
-          const dz = pz - pet.z;
-          const d = Math.hypot(dx, dz);
-          if (d > 2.2) {
-            pet.x += (dx / d) * Math.min(4.2, d) * dt;
-            pet.z += (dz / d) * Math.min(4.2, d) * dt;
-            pet.yaw = Math.atan2(dx, dz);
-          }
-          pet.y = heightAt(pet.x, pet.z);
-        }
-        if (pet.task === 'fetch' && state.nearResourceId) {
-          const r = state.resources.find((n) => n.id === state.nearResourceId);
-          if (r) {
-            pet.x += (r.x - pet.x) * dt;
-            pet.z += (r.z - pet.z) * dt;
-            pet.y = heightAt(pet.x, pet.z);
-          }
-        }
-      }
-
-      // Cart follows hitched horse
-      if (state.cart?.hitchedHorseId) {
-        const h = state.horses.find((x) => x.id === state.cart!.hitchedHorseId);
-        if (h) {
-          {
-            const f = forwardOf(h.yaw);
-            state.cart.x = h.x - f.x * 2.2;
-            state.cart.z = h.z - f.z * 2.2;
-          }
-          state.cart.y = heightAt(state.cart.x, state.cart.z);
-          state.cart.yaw = h.yaw;
-        }
-      }
-
-      // ghost build
-      if (state.build.selected) {
-        const dist = 3.5;
-        const fGhost = forwardOf(p.yaw);
-        const gx = p.position.x + fGhost.x * dist;
-        const gz = p.position.z + fGhost.z * dist;
-        const snap = BUILDABLES.find((b) => b.id === state.build.selected)?.snap ?? 2;
-        state.build.ghostX = Math.round(gx / snap) * snap;
-        state.build.ghostZ = Math.round(gz / snap) * snap;
-        state.build.ghostY = heightAt(state.build.ghostX, state.build.ghostZ);
-        state.build.canPlace = canPlace(
-          state.build.selected,
-          state.build.ghostX,
-          state.build.ghostY,
-          state.build.ghostZ,
-          state.build.rot,
-        ).ok;
-      }
-
-      // K5: tap-to-walk drives the stick until arrival, a real stick push, or a panel
-      if (state.walkTarget) {
-        const wt = state.walkTarget;
-        const pp = state.player.position;
-        const dx = wt.x - pp.x;
-        const dz = wt.z - pp.z;
-        const dd = Math.hypot(dx, dz);
-        wt.t += dt;
-        if ((!walkDriven && Math.hypot(moveX, moveZ) > 0.15) || state.panel || dd < 0.7 || wt.t > 25) {
-          state.walkTarget = null;
-          if (walkDriven) moveX = moveZ = 0;
-          walkDriven = false;
-        }
-        else {
-          state.player.yaw = Math.atan2(dx, dz);
-          moveX = 0;
-          moveZ = 1;
-          walkDriven = true;
-        }
-      }
-
-      // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
-      const v = state.vitals;
-      const lvl = levelStats(v.level);
-      const moving = Math.hypot(moveX, moveZ) > 0.15;
-      if (p.sprinting && moving && !p.mounted) {
-        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * (1 - skillEffects(state).staminaCut) * dt);
-        else p.sprinting = false;
-      } else {
-        v.stamina = Math.min(
-          v.maxStamina,
-          v.stamina + (moving ? BALANCE.regen.staminaMoving : BALANCE.regen.staminaIdle) * lvl.regenMul * dt,
-        );
-      }
-      if (p.inWater) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.swimPerSec * dt);
-      v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? BALANCE.regen.hpCrouch : BALANCE.regen.hpNormal) * lvl.regenMul * dt);
-      v.hunger = Math.max(0, v.hunger - dt * BALANCE.decay.hungerPerSec * lvl.decayMul);
-      v.thirst = Math.max(0, v.thirst - dt * BALANCE.decay.thirstPerSec * lvl.decayMul);
-      const coldPen = state.weather === 'storm' ? 0.45 : state.weather === 'rain' ? 0.25 : 0.08;
-      v.warmth = Math.max(0, v.warmth - coldPen * Math.max(0.2, 1 - 0.05 * gearStat('warmth')) * dt);
-      if (p.inWater) v.warmth = Math.max(0, v.warmth - 0.35 * dt);
-      if (v.hunger < 25) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.hungerPerSec * dt);
-      if (v.thirst < 20) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.thirstPerSec * dt);
-      if (v.warmth < 20) v.fatigue = Math.min(100, v.fatigue + 1.5 * dt);
-      else v.fatigue = Math.max(0, v.fatigue - 0.8 * dt);
-
-      // Labor regen: online ~1 pt / 6s; offline applied on import via lastWallMs
-      const nowWall = Date.now();
-      const offlineSec = Math.max(0, (nowWall - state.labor.lastWallMs) / 1000);
-      if (offlineSec > 2) {
-        state.labor.points = Math.min(state.labor.max, state.labor.points + offlineSec * (1 / 12));
-      }
-      state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
-      state.labor.lastWallMs = nowWall;
-
-      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility'));
-      const canSprint = p.sprinting && v.stamina > 1;
-      const SW = BALANCE.swim;
-      const swimNow = !!p.swimming && !p.mounted;
-      const speed = swimNow
-        ? canSprint
-          ? SW.sprintSpeed
-          : SW.speed
-        : (p.crouching ? 1.6 : canSprint ? 6.4 : state.childMode && moving ? 5.2 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
-
-      const inputLen = Math.hypot(moveX, moveZ);
-      let ix = 0;
-      let iz = 0;
-      if (inputLen > 0.001) {
-        ix = moveX / inputLen;
-        iz = moveZ / inputLen;
-      }
-      // forward = (sin yaw, cos yaw); screen-right = forward × up = (−cos yaw, sin yaw)
-      const wish = wishFromInput(p.yaw, ix, iz);
-      p.velocity.x = wish.x * speed * Math.min(1, inputLen);
-      p.velocity.z = wish.z * speed * Math.min(1, inputLen);
-
-      if (swimNow) {
-        // Swimming: Crouch = dive, Jump = swim up, otherwise float to the surface (no gravity, no walking on the bottom)
-        const surfaceY = waterLevel + 0.15;
-        if (p.crouching) p.velocity.y = -SW.diveSpeed;
-        else if (wantJump) p.velocity.y = SW.riseSpeed;
-        else p.velocity.y = Math.max(-1.5, Math.min(1.5, (surfaceY - p.position.y) * 2.2));
-      } else {
-        if (wantJump && p.grounded && !p.crouching && !p.mounted) {
-          p.velocity.y = 6.2;
-          p.grounded = false;
-        }
-        p.velocity.y -= 18 * dt;
-      }
-      wantJump = false;
-      p.position.x += p.velocity.x * dt;
-      p.position.z += p.velocity.z * dt;
-      p.position.y += p.velocity.y * dt;
-      const half = 800;
-      p.position.x = Math.max(-half, Math.min(half, p.position.x));
-      p.position.z = Math.max(-half, Math.min(half, p.position.z));
-
-      const ground = heightAt(p.position.x, p.position.z);
-      const foot = p.crouching ? 0.7 : 1.0;
-      const inLake = Math.hypot(p.position.x - lake.x, p.position.z - lake.z) < terrainCtx.lakeRadius;
-      p.inWater = inLake && ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
-      p.swimming = inLake && !p.mounted && waterLevel - ground > SW.swimDepth;
-      if (p.swimming) {
-        p.grounded = false;
-        const minY = ground + 0.6;
-        const maxY = waterLevel + 0.25;
-        if (p.position.y < minY) {
-          p.position.y = minY;
-          if (p.velocity.y < 0) p.velocity.y = 0;
-        }
-        if (p.position.y > maxY) {
-          p.position.y = maxY;
-          if (p.velocity.y > 0) p.velocity.y = 0;
-        }
-      } else if (p.position.y <= ground + foot) {
-        p.position.y = ground + foot;
-        if (p.velocity.y < 0) p.velocity.y = 0;
-        p.grounded = true;
-      } else p.grounded = false;
-
-      // Air: only spent with the head under water; drowning hurts. Family/Classic never kill — auto-surface.
-      {
-        v.maxBreath = SW.breathSec + SW.breathPerLevelSec * (Math.max(1, v.level) - 1);
-        if (v.breath == null) v.breath = v.maxBreath;
-        const headUnder = !!p.swimming && p.position.y + 0.55 < waterLevel;
-        if (headUnder) v.breath = Math.max(0, v.breath - dt);
-        else v.breath = Math.min(v.maxBreath, v.breath + SW.breathRegenPerSec * dt);
-        if (headUnder && v.breath <= 0) {
-          v.hp = Math.max(0, v.hp - SW.drownHpPerSec * dt);
-          if (!isHardcore() && v.hp < SW.familyRescueHp) {
-            p.position.y = waterLevel + 0.2;
-            p.crouching = false;
-            v.breath = 4;
-            pending.push({ type: 'toast', key: 'toast.out_of_breath' });
-          } else if (v.hp <= 0) {
-            v.hp = Math.max(1, v.maxHp * 0.3);
-            v.breath = v.maxBreath;
-            p.position.x = state.camp.x;
-            p.position.z = state.camp.z + 4;
-            p.position.y = heightAt(p.position.x, p.position.z) + 1;
-            p.swimming = false;
-            pending.push({ type: 'toast', key: 'toast.drowned' });
-          }
-        }
-      }
-
-      if (p.mounted) {
-        const h = state.horses[0];
-        if (h) {
-          h.x = p.position.x;
-          h.z = p.position.z;
-          h.y = ground;
-          h.yaw = p.yaw;
-        }
-      }
-
-      // fauna wander
-      for (const a of state.animals) {
-        if (a.hitCd) a.hitCd = Math.max(0, a.hitCd - dt);
-        if (a.dead) {
-          a.anim = 'dead';
-          a.deadT = (a.deadT ?? 0) + dt;
-          if (a.deadT > BALANCE.fauna.carcassDespawnSec && state.player.work?.nodeId !== `carcass_${a.id}`) clearCarcass(`carcass_${a.id}`);
-          continue;
-        }
-        {
-          const AG = BALANCE.fauna.aggro;
-          const cfg = (AG.kinds as Record<string, { range: number; bite: number; cooldown: number; leash: number; speed: number; allModes: boolean }>)[a.kind];
-          if (cfg && (cfg.allModes || !state.familyMode)) {
-            if (a.homeX == null) {
-              a.homeX = a.x;
-              a.homeZ = a.z;
-            }
-            a.biteCd = Math.max(0, (a.biteCd ?? 0) - dt);
-            a.retreatT = Math.max(0, (a.retreatT ?? 0) - dt);
-            const pp = state.player.position;
-            const dPl = Math.hypot(pp.x - a.x, pp.z - a.z);
-            const dHome = Math.hypot(pp.x - a.homeX, pp.z - (a.homeZ ?? a.z));
-            if (a.retreatT > 0) {
-              a.yaw = Math.atan2(a.x - pp.x, a.z - pp.z);
-              a.x += Math.sin(a.yaw) * cfg.speed * 0.6 * dt;
-              a.z += Math.cos(a.yaw) * cfg.speed * 0.6 * dt;
-              a.y = heightAt(a.x, a.z);
-              a.anim = 'walk';
-              continue;
-            }
-            const safeCamp = Math.hypot(pp.x - state.camp.x, pp.z - state.camp.z) < AG.campSafeRadius;
-            if (dPl < cfg.range && dHome < cfg.leash && !state.player.mounted && !safeCamp) {
-              a.yaw = Math.atan2(pp.x - a.x, pp.z - a.z);
-              if (dPl > AG.biteRange) {
-                a.x += Math.sin(a.yaw) * cfg.speed * dt;
-                a.z += Math.cos(a.yaw) * cfg.speed * dt;
-                a.y = heightAt(a.x, a.z);
-                a.anim = 'run';
-              } else if (a.biteCd <= 0) {
-                a.biteCd = cfg.cooldown;
-                a.retreatT = AG.retreatSec;
-                a.anim = 'attack';
-                hurtPlayer(cfg.bite, 'toast.bitten');
-                const kx = (pp.x - a.x) / Math.max(0.1, dPl);
-                const kz = (pp.z - a.z) / Math.max(0.1, dPl);
-                pp.x += kx * AG.knockback;
-                pp.z += kz * AG.knockback;
-              }
-              continue;
-            }
-          }
-        }
-        a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt * 1.5;
-        const bird = isBirdKind(a.kind);
-        const water = isWaterKind(a.kind);
-        const croc = isCrocKind(a.kind);
-        const spd = (bird ? 3.4 : water ? 1.1 : croc ? 0.55 : 0.85) + a.fear;
-        a.x += Math.sin(a.yaw) * spd * dt;
-        a.z += Math.cos(a.yaw) * spd * dt;
-        if (water) {
-          const dx = a.x - lake.x;
-          const dz = a.z - lake.z;
-          if (Math.hypot(dx, dz) > 88) a.yaw += Math.PI * 0.5;
-          a.y = heightAt(lake.x + 40, lake.z) - 0.6;
-        } else if (croc) {
-          // Stay on the wet shore fringe near reed beds
-          const dx = a.x - lake.x;
-          const dz = a.z - lake.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 88 || dist > 102) {
-            const ang = Math.atan2(dz, dx);
-            a.x = lake.x + Math.cos(ang) * 94;
-            a.z = lake.z + Math.sin(ang) * 94;
-            a.yaw = ang + Math.PI;
-          }
-          a.y = heightAt(a.x, a.z);
-        } else if (bird) {
-          // keep altitude low enough to sit in the third-person frame
-          a.y = heightAt(a.x, a.z) + 3.2 + Math.sin(state.timeOfDay * 40 + a.id.length) * 0.8;
-          const dx = a.x - camp.x;
-          const dz = a.z - camp.z;
-          if (Math.hypot(dx, dz) > 120) a.yaw = Math.atan2(-(a.x - (camp.x + Math.sin(Math.atan2(lake.x, lake.z)) * 25)), -(a.z - (camp.z + Math.cos(Math.atan2(lake.x, lake.z)) * 25)));
-        } else {
-          a.y = heightAt(a.x, a.z);
-        }
-        const d = Math.hypot(a.x - p.position.x, a.z - p.position.z);
-        a.fear = !bird && !water && !croc && d < 14 ? 2.5 : Math.max(0, a.fear - dt);
-        a.anim = bird ? 'fly' : water ? 'swim' : croc ? (d < 10 ? 'walk' : 'idle') : a.fear > 0.2 ? 'run' : 'walk';
-      }
-
-      // Living villages: economy, staged builds, trade, raids (seeded RNG only)
-      state.simTime += dt;
-      discTimer += dt;
-      if (discTimer > 0.5) {
-        discTimer = 0;
-        const found = updateDiscovery(state);
-        if (found) pending.push({ type: 'toast', key: 'toast.travel_open' });
-        if (state.simTime >= HORSE_BY_SECONDS && !state.horses.some((x) => x.tamed)) {
-          const nearest = [...state.horses].sort(
-            (a, b) =>
-              Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z) -
-              Math.hypot(b.x - state.player.position.x, b.z - state.player.position.z),
-          )[0];
-          if (nearest) {
-            nearest.tamed = true;
-            pending.push({ type: 'toast', key: 'toast.horse_ready' });
-          }
-        }
-      }
-      tickVillages(
-        state,
-        dt,
-        {
-          heightAt,
-          rng: villageRng,
-          familyMode: state.familyMode,
-          hardcore: !!state.parental.hardcoreUnlocked && !state.familyMode,
-          playerPos: p.position,
-          simTime: state.simTime,
-          toast: (key, args) => pending.push({ type: 'toast', key, args }),
-        },
-        villageSeqs,
-      );
-      // Fill heights for synced native builds
-      for (const b of state.builds) {
-        if (b.native) b.y = heightAt(b.x, b.z);
-      }
-
-      // Craft queue progress (max 5 jobs). Crafting keeps going while you walk (Rust-style);
-      // standing still you see the hero work and sparks fly at each stroke.
-      if (state.craftQueue.length) {
-        const job = state.craftQueue[0]!;
-        job.progress += dt;
-        craftStrokeT += dt;
-        if (craftStrokeT >= CRAFT_STROKE_SEC) {
-          craftStrokeT = 0;
-          if (isCraftPose()) {
-            const r0 = RECIPES.find((x) => x.id === job.recipeId);
-            const f = forwardOf(p.yaw);
-            pending.push({
-              type: 'craftHit',
-              x: p.position.x + f.x * 0.6,
-              y: p.position.y - 0.1,
-              z: p.position.z + f.z * 0.6,
-              station: r0?.meta?.station ?? 'none',
-            });
-          }
-        }
-        if (job.progress >= job.duration) {
-          const r = RECIPES.find((x) => x.id === job.recipeId);
-          state.craftQueue.shift();
-          if (r) completeRecipe(r, job.qty, 'toast.craft_done');
-        }
-      } else craftStrokeT = 0;
-
-      // Hired helpers + hostile chase (player interaction layer)
-      let nearCand: string | null = null;
-      let nearCandD = Infinity;
-      for (const n of state.npcs) {
-        n.cool = Math.max(0, n.cool - dt);
-        const inDialog = !!state.dialog && state.dialog.npcId === n.id;
-        if (inDialog) {
-          // Freeze: face player, pause job
-          n.tx = n.x;
-          n.tz = n.z;
-          n.yaw = Math.atan2(p.position.x - n.x, p.position.z - n.z);
-          n.anim = 'idle';
-          n.y = heightAt(n.x, n.z);
-          const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
-          if (d < nearCandD) {
-            nearCandD = d;
-            nearCand = n.id;
-          }
-          continue;
-        }
-        if (n.hiredT > 0) {
-          n.hiredT = Math.max(0, n.hiredT - dt);
-          if (n.hiredT <= 0) {
-            n.mood = 'idle';
-            n.taskKind = 'idle';
-            n.tx = n.homeX;
-            n.tz = n.homeZ;
-            pending.push({ type: 'toast', key: 'toast.native_hire_end' });
-          } else {
-            const side = (n.palette % 2 === 0 ? 1 : -1) * 2.1;
-            const f = forwardOf(p.yaw);
-            const r = rightOf(p.yaw);
-            n.tx = p.position.x + r.x * side - f.x * 2.4;
-            n.tz = p.position.z + r.z * side - f.z * 2.4;
-            n.anim = 'walk';
-            const dx = n.tx - n.x;
-            const dz = n.tz - n.z;
-            if (Math.hypot(dx, dz) > 0.5) {
-              n.yaw = Math.atan2(dx, dz);
-              n.x += Math.sin(n.yaw) * 1.6 * dt;
-              n.z += Math.cos(n.yaw) * 1.6 * dt;
-            }
-            n.hireWorkT = (n.hireWorkT ?? 0) + dt;
-            if (n.hireWorkT >= HIRE_WORK_PERIOD) {
-              n.hireWorkT = 0;
-              let node: (typeof state.resources)[number] | null = null;
-              let bd = 30;
-              for (const r of state.resources) {
-                if (r.hp <= 0) continue;
-                const d = Math.hypot(r.x - n.x, r.z - n.z);
-                if (d < bd) {
-                  bd = d;
-                  node = r;
-                }
-              }
-              if (node) {
-                node.hp = Math.max(0, node.hp - 1);
-                n.anim = 'work';
-                const drop = DROP_FOR[node.kind];
-                addItem(state.inventory, drop.id, Math.max(1, drop.base));
-                pending.push({ type: 'toast', key: 'toast.hire_brought', args: { item: drop.id, qty: Math.max(1, drop.base) } });
-                if (node.hp <= 0) node.respawn = 28 + rng.next() * 20;
-              }
-            }
-          }
-        } else if (n.hostile && n.role !== 'child' && n.knockedOutT <= 0) {
-          n.tx = p.position.x;
-          n.tz = p.position.z;
-          const pd = Math.hypot(n.x - p.position.x, n.z - p.position.z);
-          if (pd > 0.6) {
-            n.yaw = Math.atan2(p.position.x - n.x, p.position.z - n.z);
-            n.x += Math.sin(n.yaw) * 1.7 * dt;
-            n.z += Math.cos(n.yaw) * 1.7 * dt;
-            n.anim = 'walk';
-          } else {
-            n.anim = 'fight';
-            if (state.familyMode) {
-              state.vitals.fatigue = Math.min(100, state.vitals.fatigue + 8 * dt);
-              if (state.vitals.fatigue >= 100) {
-                state.vitals.fatigue = 80;
-                p.position.x = state.camp.x;
-                p.position.z = state.camp.z + 4;
-                p.position.y = heightAt(p.position.x, p.position.z) + 1;
-                pending.push({ type: 'toast', key: 'toast.fatigue_rest' });
-              }
-            } else {
-              state.vitals.hp = Math.max(0, state.vitals.hp - 11 * dt);
-              if (state.vitals.hp <= 0) {
-                state.vitals.hp = 1;
-                p.position.x = state.camp.x;
-                p.position.z = state.camp.z + 4;
-                p.position.y = heightAt(p.position.x, p.position.z) + 1;
-                pending.push({ type: 'toast', key: 'toast.native_routed' });
-              }
-            }
-          }
-        }
-        n.y = heightAt(n.x, n.z);
-        const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
-        if (d < nearCandD) {
-          nearCandD = d;
-          nearCand = n.id;
-        }
-      }
-      // Sticky nearNativeId: latch within 4.5m, hold until >6m (E0)
-      if (state.dialog) {
-        const focus = state.npcs.find((x) => x.id === state.dialog!.npcId);
-        const fd = focus ? Math.hypot(focus.x - p.position.x, focus.z - p.position.z) : Infinity;
-        if (!focus || fd > 6) {
-          if (focus) {
-            focus.jobT = 0;
-            focus.taskKind = 'idle';
-          }
-          state.dialog = null;
-          state.focusNativeId = null;
-          if (state.panel === 'dialog') state.panel = null;
-          state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
-        } else {
-          state.focusNativeId = focus.id;
-          state.nearNativeId = focus.id;
-        }
-      } else if (state.nearNativeId) {
-        const prev = state.npcs.find((x) => x.id === state.nearNativeId);
-        const pd = prev ? Math.hypot(prev.x - p.position.x, prev.z - p.position.z) : Infinity;
-        if (pd <= 6) {
-          state.nearNativeId = prev!.id;
-        } else {
-          state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
-        }
-      } else {
-        state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;
-      }
-
-      // Auto-select nearest village for panel
-      let bestV: string | null = state.selectedVillageId;
-      let bestD = 28;
-      for (const v of state.villages) {
-        const d = Math.hypot(v.center.x - p.position.x, v.center.z - p.position.z);
-        if (d < bestD) {
-          bestD = d;
-          bestV = v.id;
-        }
-      }
-      if (bestD < 28) state.selectedVillageId = bestV;
-
-      // Resource respawn + proximity prompt for equipped tool
-      let nearRes: string | null = null;
-      const tool = equipped();
-      let nearScore = Infinity;
-      const kindPriority = (k: ResourceKind) => (k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
-      for (const n of state.resources) {
-        if (n.hp <= 0) {
-          n.respawn -= dt;
-          if (n.respawn <= 0) {
-            n.hp = n.maxHp;
-            n.y = heightAt(n.x, n.z);
-          }
-          continue;
-        }
-        n.y = heightAt(n.x, n.z);
-        if (TOOL_FOR[n.kind] !== tool) continue;
-        const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
-        if (d > 7.5) continue;
-        const score = kindPriority(n.kind) * 100 + d;
-        if (score < nearScore) {
-          nearScore = score;
-          nearRes = n.id;
-        }
-      }
-      state.nearResourceId = nearRes;
-
-      // Timed gathering progress (owner rule: a tap is ≥1 s of work, level 1 = 1 wood/s; level and
-      // tool tier make it faster and give more). Moving, switching tool, opening a panel cancels.
-      {
-        const w = p.work;
-        if (w) {
-          const G = BALANCE.gather;
-          const node = state.resources.find((r) => r.id === w.nodeId);
-          const tool = equipped();
-          const moving = Math.hypot(p.velocity.x, p.velocity.z) > G.cancelMoveSpeed;
-          if (
-            !node ||
-            node.hp <= 0 ||
-            !tool ||
-            !toolFits(w.kind, tool) ||
-            moving ||
-            state.dialog ||
-            state.panel ||
-            p.mounted ||
-            p.aiming ||
-            Math.hypot(node.x - p.position.x, node.z - p.position.z) > G.maxRange
-          ) {
-            finishWork(true);
-          } else {
-            // Builder skill (K7) makes each cycle faster.
-            w.t += dt * (1 + skillEffects(state).gather);
-            w.sinceHold += dt;
-            if (w.t >= w.cycle) {
-              w.t -= w.cycle;
-              const hiredNear = state.npcs.some(
-                (n) => n.hiredT > 0 && Math.hypot(n.x - p.position.x, n.z - p.position.z) < 9,
-              );
-              const helpers = (state.companion.helping && !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
-              const out = cycleOutput(w.kind, state.vitals.level, state.toolLevels[tool] ?? 1, helpers);
-              w.carryUnits += out.units;
-              const units = Math.min(Math.floor(w.carryUnits + 1e-9), node.hp);
-              w.carryUnits = Math.max(0, w.carryUnits - Math.floor(w.carryUnits + 1e-9));
-              const drop = DROP_FOR[w.kind];
-              if (
-                units > 0 &&
-                !state.inventory.some((r) => r.id === drop.id) &&
-                state.inventory.length >= bagCap()
-              ) {
-                pending.push({ type: 'toast', key: 'toast.bag_full' });
-                finishWork(true);
-              } else if (units > 0) {
-                const before = node.hp;
-                node.hp -= units;
-                if (w.kind === 'carcass') {
-                  for (let u = before; u > node.hp; u--) {
-                    const idx = node.maxHp - u + 1;
-                    if (idx % 2 === 0) addItem(state.inventory, 'bone', 1);
-                    if (idx % 3 === 0) addItem(state.inventory, 'hide', 1);
-                  }
-                }
-                // Q3 labor points: each cycle costs GATHER_LP; when out of LP the yield is halved.
-                const tired = state.labor.points < GATHER_LP;
-                if (tired) {
-                  if (!w.tiredWarned) pending.push({ type: 'toast', key: 'toast.labor_low' });
-                  w.tiredWarned = true;
-                } else state.labor.points -= GATHER_LP;
-                w.carryItems += units * out.yieldMul * (tired ? 0.5 : 1);
-                // tired: half yield, but never less than 1 item per hit (same as Q3 rule)
-                const items = Math.max(tired ? 1 : 0, Math.floor(w.carryItems + 1e-9));
-                w.carryItems = Math.max(0, w.carryItems - items);
-                if (items > 0) {
-                  addItem(state.inventory, drop.id, items);
-                  w.total += items;
-                }
-                if (tool in state.toolDurability) {
-                  const left = (state.toolDurability[tool] ?? 100) - 1;
-                  state.toolDurability[tool] = Math.max(0, left);
-                  if (left === 0) pending.push({ type: 'toast', key: 'toast.tool_broke' });
-                }
-                gainXp(units * ((G.xpPerUnit as Record<string, number>)[w.kind] ?? 1));
-                state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle);
-                pending.push({ type: 'fx', name: 'gather', x: node.x, y: node.y + 1, z: node.z });
-                pending.push({ type: 'gatherHit', kind: w.kind, item: drop.id, qty: Math.max(1, items), x: node.x, y: node.y + 1, z: node.z, felled: node.hp <= 0 });
-                if (w.kind === 'tree') pending.push({ type: 'chop', x: node.x, z: node.z });
-                if (node.hp <= 0 && w.kind === 'carcass') {
-                  clearCarcass(node.id);
-                  finishWork(true);
-                } else if (node.hp <= 0) {
-                  node.respawn = 28 + hash(node.id.length * 17) * 22;
-                  pending.push({ type: 'fx', name: w.kind === 'tree' ? 'tree_fall' : 'node_depleted', x: node.x, y: node.y, z: node.z });
-                  pending.push({ type: 'toast', key: 'toast.gather_cleared' });
-                  finishWork(true);
-                }
-              }
-              if (p.work && p.work.sinceHold > G.keepAliveSec) finishWork(true);
-            }
-          }
-        }
-      }
-
-      const horiz = Math.hypot(p.velocity.x, p.velocity.z);
-      if (p.mounted) p.anim = horiz > 0.4 ? 'ride_horse' : 'ride_horse';
-      else if (p.aiming) p.anim = equipped() === 'dart_rifle' ? 'aim_dart' : 'throw_net';
-      else if (p.swimming) p.anim = 'swim';
-      else if (!p.grounded && p.velocity.y < -0.5) p.anim = 'fall';
-      else if (!p.grounded && p.velocity.y > 0.4) p.anim = 'jump';
-      else if (p.inWater && horiz > 0.2) p.anim = 'swim';
-      else if (p.crouching && horiz > 0.15) p.anim = 'crouch';
-      else if (p.sprinting && horiz > 0.5) p.anim = 'sprint';
-      else if (horiz > 2.5) p.anim = 'run';
-      else if (horiz > 0.15) p.anim = 'walk';
-      else if (!['swing_axe', 'swing_pick', 'use_tool', 'throw_lasso', 'interact'].includes(p.anim))
-        p.anim = p.crouching ? 'crouch' : 'idle';
-      if (p.work && !p.mounted && !p.aiming && horiz <= 0.15) p.anim = ANIM_FOR[p.work.kind];
-      else if (isCraftPose()) p.anim = 'craft';
-
-      if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / DAY_SEC);
-      let broken = false;
-      for (const b of state.builds) {
-        if (!isPlayerBuilt(b)) continue;
-        const rate = decayRate(b.mat, inTerritory(state.ward, state.camp, b));
-        const floor = state.familyMode || state.childMode ? maxHp(b.mat) * 0.25 : 0;
-        const next = Math.max(floor, hpOf(b) - (maxHp(b.mat) * rate * dt) / DAY_SEC);
-        b.hp = next;
-        if (next <= 0) broken = true;
-      }
-      if (broken) {
-        for (const b of state.builds.filter((x) => isPlayerBuilt(x) && hpOf(x) <= 0)) {
-          pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z });
-          removeBuild(b.uid);
-        }
-        pending.push({ type: 'toast', key: 'toast.decayed' });
-        settleStructures();
-      }
-
-      for (const farm of state.farms) {
-        if (farm.ready) continue;
-        farm.growT -= dt;
-        if (farm.growT <= 0) {
-          farm.ready = true;
-          pending.push({ type: 'toast', key: FARM_CFG.toastGrow });
-        }
-      }
-
-      // Jacqueline AI companion (J1–J2) — until first child login
-      {
-        const hardcore = !!state.parental.hardcoreUnlocked && !state.familyMode;
-        tickJacquelineAi(state, dt, heightAt, hardcore);
-        // Sync claimed online body pose into companions.jacqueline while she plays
-        const jac = state.companions.jacqueline;
-        if (jac.controller === 'player' && jac.online && state.player.id === 'jacqueline') {
-          jac.x = state.player.position.x;
-          jac.z = state.player.position.z;
-          jac.y = heightAt(jac.x, jac.z);
-          jac.yaw = state.player.yaw;
-          jac.anim = state.player.anim;
-        }
-      }
-
-      // Adam companion: carry on shoulders OR follow + help with same work
-      const c = state.companion;
-      if (c.carried) {
-        c.x = p.position.x;
-        c.z = p.position.z;
-        c.y = p.position.y;
-        c.yaw = p.yaw;
-        c.anim = 'idle';
-        c.helping = false;
-      } else {
-        const dx = p.position.x - c.x;
-        const dz = p.position.z - c.z;
-        const dist = Math.hypot(dx, dz);
-        c.yaw = Math.atan2(dx, dz);
-        if (dist > 1.4) {
-          const spd = p.sprinting ? 5.8 : 3.6;
-          c.x += (dx / dist) * spd * dt;
-          c.z += (dz / dist) * spd * dt;
-          c.anim = p.sprinting ? 'sprint' : dist > 3 ? 'run' : 'walk';
-        } else if (!c.helping) {
-          c.anim = 'idle';
-        }
-        c.y = heightAt(c.x, c.z);
-        // stay helping briefly while player works
-        if (c.helping) {
-          if (['swing_axe', 'swing_pick', 'use_tool'].includes(p.anim)) {
-            c.anim = 'help';
-            c.yaw = p.yaw;
-            // stand beside player
-            {
-              const r = rightOf(p.yaw);
-              c.x = p.position.x + r.x * 0.9;
-              c.z = p.position.z + r.z * 0.9;
-            }
-            c.y = heightAt(c.x, c.z);
-          } else {
-            c.helping = false;
-          }
-        }
-      }
+      tickScoped(dt, 'all');
       for (const m of Object.values(state.players)) {
-        if (m.id !== state.activeId && m.online) withPlayer(m.id, () => stepRemoteBody(dt));
+        if (m.id !== state.activeId && m.online) withPlayer(m.id, () => tickScoped(dt, 'player'));
       }
+    },
+    worldTick(dt) {
+      tickScoped(dt, 'world');
+    },
+    playerTick(dt) {
+      tickScoped(dt, 'player');
     },
     step() {
       api.tick(TICK_DT);

@@ -15,3 +15,4 @@
 - Q4 · `GameState.season`, `shared/seasons.ts` (`SEASON_DAYS`, `stormBoost`, `photoTarget`), команда `snapAnimal`, fx молнии, `ANIMALS.photoOnly`, `Game.waterLevel` (readonly).
 - Q5 · `shared/audio-plan.ts` (`ambiencePlan`, `surfaceAt`, `stepInterval`, `STEP_GAIN`) — чистые функции; клиентский `Ambience` без ассетов; звук отключается только mute, не качеством графики.
 - R3.1 · команда `importSave` получила необязательный флаг `silent?: boolean` (true — без тоста «Save loaded», используется при восстановлении автосейва). Обратно совместимо, сетевой код не затронут.
+- M4 · `Game.worldTick(dt)` / `Game.playerTick(dt)` (shared world once per step / the ACTIVE player's rules); `tick(dt)` still does both in the original order for the active player and then `playerTick` for every other online member through `withPlayer`. `stepRemoteBody` is removed. Single-player behaviour and state hashes are unchanged.

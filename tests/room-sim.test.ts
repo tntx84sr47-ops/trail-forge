@@ -114,20 +114,19 @@ describe('authoritative RoomSim', () => {
   it('routes toasts to the member who caused them, fx to everyone', () => {
     const r = two();
     const tree = r.game.state.resources.find((x) => x.kind === 'tree')!;
-    // NOTE: only the host body runs the full tick today (remote bodies just move) — see docs/tasks/claude-11-multiplayer-m4.md.
-    const pos = r.game.playerView('ann')!.player.position;
+    const pos = r.game.playerView('kid')!.player.position;
     pos.x = tree.x + 1;
     pos.z = tree.z;
-    r.command('ann', { type: 'action' });
+    r.command('kid', { type: 'action' });
     for (let i = 0; i < 6; i++) r.advance(0.5);
     const ev = r.takeEvents();
-    expect((ev.byPlayer.ann ?? []).some((e) => e.type === 'toast')).toBe(true);
-    expect((ev.byPlayer.kid ?? []).length).toBe(0);
-    // a toast caused by a command from kid goes to kid
-    r.command('kid', { type: 'equip', itemId: 'cloth_hat' as never });
-    r.command('kid', { type: 'unequip', slot: 'head' });
+    expect((ev.byPlayer.kid ?? []).some((e) => e.type === 'toast')).toBe(true);
+    expect((ev.byPlayer.ann ?? []).length).toBe(0);
+    // a toast caused by a command from ann goes to ann
+    r.command('ann', { type: 'equip', itemId: 'cloth_hat' as never });
+    r.command('ann', { type: 'unequip', slot: 'head' });
     const ev2 = r.takeEvents();
-    expect((ev2.byPlayer.ann ?? []).length).toBe(0);
+    expect((ev2.byPlayer.kid ?? []).length).toBe(0);
   });
 
   it('save/load keeps members and host', () => {
