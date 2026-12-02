@@ -69,6 +69,7 @@ export function serializeState(state: GameState): string {
       companions: state.companions,
       parental: state.parental,
       heroLook: state.heroLook,
+      activeQuest: state.activeQuest,
       player: {
         id: state.player.id,
         position: state.player.position,
@@ -131,6 +132,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
       ...clone(partial.companions.jacqueline),
     };
   }
+  if (partial.activeQuest !== undefined) state.activeQuest = partial.activeQuest ?? null;
   if (partial.heroLook) state.heroLook = sanitizeHeroLook(partial.heroLook, state.heroLook);
   if (partial.parental) state.parental = { ...state.parental, ...clone(partial.parental) };
   if (partial.player) {

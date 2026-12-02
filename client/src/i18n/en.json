@@ -314,5 +314,20 @@
   "hero.shoes.boots": "Boots",
   "hero.shoes.sneakers": "Sneakers",
   "hero.shoes.sandals": "Sandals",
-  "hero.done": "Done"
+  "hero.done": "Done",
+  "tag.role.companion": "companion",
+  "tag.role.toddler": "toddler",
+  "tag.m": "m",
+  "tip.companion_ai": "{name} is an AI companion. The name shows only on screen within 30 m; off-screen an arrow shows the direction and distance.",
+  "tip.player_on": "Green ▲: a real player is online here.",
+  "tip.player_off": "Grey ▲: a real player is offline (asleep).",
+  "tip.goal_quest": "Quest: deliver goods to {name}, {dist} m away. The arrow points the way.",
+  "tip.goal_res": "Pinned craft goal: gather this resource, {dist} m away.",
+  "legend.title": "Icon legend",
+  "legend.player_on": "Green ▲ above a character: a REAL player, online.",
+  "legend.player_off": "Grey ▲: a real player, offline.",
+  "legend.ai": "Name · role above a character: an AI companion (only on screen, within 30 m). Villagers and companions never show goal icons.",
+  "legend.edge": "Arrow at the screen edge: off-screen companion, with name and distance in meters.",
+  "legend.goal": "Pin with meters: your real goal (accepted quest, or a pinned craft goal's resource). No goal means no markers.",
+  "legend.can": "Cloud above you: what you can craft now and your next goal; tap to open."
 }

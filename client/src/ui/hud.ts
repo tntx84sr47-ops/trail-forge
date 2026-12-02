@@ -31,6 +31,7 @@ import {
   applyTrade,
   VILLAGE_SPECS,
   jacquelinePresenceKind,
+  goalMarkers,
   type Game,
 } from '@shared/index.ts';
 import changelog from '../../../data/changelog.json';
@@ -86,12 +87,27 @@ export interface HudHandles {
   setPos(x: number, z: number): void;
   setMode(mode: 'third' | 'first'): void;
   setCharacter(id: string): void;
+  setProjector(fn: (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean }): void;
   setScore(n: number): void;
   render(game: Game): void;
   toast(key: string, args?: Record<string, string | number>): void;
   showErrorReportToast(): void;
   applyA11y(game: Game): void;
   refreshText(): void;
+}
+
+function legendHtml(): string {
+  const rows: [string, string][] = [
+    ['<i class="presence-tri jac online lg"></i>', 'legend.player_on'],
+    ['<i class="presence-tri jac offline lg"></i>', 'legend.player_off'],
+    ['<span class="wtag ai lg">Name · role</span>', 'legend.ai'],
+    ['<span class="edge-tag ai lg">← Name 24</span>', 'legend.edge'],
+    ['<span class="goal-marker lg"><span class="gm-l">📜</span><span class="gm-d">120</span><span class="gm-a">▼</span></span>', 'legend.goal'],
+    ['<span class="hint-craft lg">🪓✓</span>', 'legend.can'],
+  ];
+  return `<div class="legend"><h4>${t('legend.title')}</h4>${rows
+    .map(([icon, key]) => `<div class="lg-row"><span class="lg-i">${icon}</span><span class="lg-t">${t(key)}</span></div>`)
+    .join('')}</div>`;
 }
 
 function fmt(key: string, args?: Record<string, string | number>) {
@@ -150,7 +166,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="gatherBar" class="gather-bar" hidden></div>
     <div id="thoughtLayer" class="thought-layer" aria-live="polite"></div>
     <div id="speechLayer" class="speech-layer" aria-live="polite"></div>
-    <div id="presenceLayer" class="presence-layer" aria-hidden="true"></div>
+    <div id="presenceLayer" class="presence-layer"></div>
+    <div id="iconTip" class="icon-tip" hidden></div>
 
     <div class="stick-zone" id="stickZone" aria-hidden="true">
       <div class="stick" id="stick" hidden>
@@ -403,39 +420,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       `<div class="thought-cloud" data-who="hero" data-a1="craft">${line1}${line2}${line3}</div>`,
     );
 
-    // Others: Adam / Jacqueline AI / NPC — emotion or goal icon only (no craft counts)
-    const c = g.state.companion;
-    if (!c.carried) {
-      const pos = worldToHud(c.x, c.y + 1.6, c.z, g);
-      if (pos.onScreen) {
-        const other = hintsFor(g.state, 'adam');
-        bits.push(
-          `<div class="thought-cloud other" data-who="adam" style="left:${pos.left}px;top:${pos.top}px"><span class="goal-only">${other.goal?.icon ?? '🎯'}</span></div>`,
-        );
-      }
-    }
-    const jac = g.state.companions.jacqueline;
-    if (jac.controller === 'ai' || (jac.controller === 'player' && !jac.online)) {
-      const pos = worldToHud(jac.x, jac.y + 1.7, jac.z, g);
-      if (pos.onScreen) {
-        const emo = jac.emotion || (jac.lantern ? '🔦' : '🤝');
-        bits.push(
-          `<div class="thought-cloud other" data-who="jacqueline" style="left:${pos.left}px;top:${pos.top}px"><span class="goal-only">${emo}</span></div>`,
-        );
-      }
-    }
-    for (const n of g.state.npcs) {
-      const d = Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z);
-      if (d > 18) continue;
-      const pos = worldToHud(n.x, n.y + 1.9, n.z, g);
-      if (!pos.onScreen) continue;
-      const other = hintsFor(g.state, n.id);
-      bits.push(
-        `<div class="thought-cloud other" data-who="npc" style="left:${pos.left}px;top:${pos.top}px"><span class="goal-only">${other.goal?.icon ?? '🎯'}</span></div>`,
-      );
-      break;
-    }
-
     thoughtLayer.innerHTML = bits.join('');
     bindCraftCloudClicks(g);
 
@@ -443,45 +427,194 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const sp = g.state.speechBubble;
     if (sp && Date.now() <= sp.until) {
       const hp = g.state.player.position;
-      const spos = worldToHud(hp.x, hp.y + 2.15, hp.z, g);
+      const pr = projector?.(hp.x, hp.y + 2.15, hp.z);
+      const spos = pr && !pr.behind ? { left: pr.sx, top: pr.sy } : worldToHud(hp.x, hp.y + 2.15, hp.z, g);
       speechLayer.innerHTML = `<div class="speech-bubble" data-who="chat" style="left:${spos.left}px;top:${spos.top}px">${sp.text}</div>`;
     } else {
       speechLayer.innerHTML = '';
     }
   }
 
-  function renderPresence(g: Game) {
-    const marks: string[] = [];
+  type ScreenPoint = { sx: number; sy: number; behind: boolean };
+  let projector: ((x: number, y: number, z: number) => ScreenPoint) | null = null;
+  let tagsHtml = '';
+  let tipTimer = 0;
+  const iconTip = root.querySelector('#iconTip') as HTMLElement;
+
+  const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+  const NAME_MAX_DIST = 30;
+  const EDGE_MAX_DIST = 400;
+
+  interface WorldTag {
+    id: string;
+    cls: string;
+    who: string;
+    name: string;
+    icon?: string;
+    x: number;
+    y: number;
+    z: number;
+    dist: number;
+    edgeAlways?: boolean;
+    tip: string;
+  }
+
+  function showIconTip(text: string) {
+    iconTip.textContent = text;
+    iconTip.hidden = false;
+    window.clearTimeout(tipTimer);
+    tipTimer = window.setTimeout(() => {
+      iconTip.hidden = true;
+    }, 4000);
+  }
+
+  function collectWorldTags(g: Game): WorldTag[] {
+    const tags: WorldTag[] = [];
+    const p = g.state.player.position;
+    const distTo = (x: number, z: number) => Math.hypot(x - p.x, z - p.z);
     const c = g.state.companion;
     if (!c.carried) {
-      const pos = worldToHud(c.x, c.y + 2.1, c.z, g);
-      const left = pos.onScreen ? pos.left : window.innerWidth * 0.55;
-      const top = pos.onScreen ? pos.top - 22 : window.innerHeight * 0.28;
-      marks.push(`<div class="presence-tri adam" data-who="adam" style="left:${left}px;top:${top}px"></div>`);
+      const name = t('char.adam');
+      const dist = distTo(c.x, c.z);
+      tags.push({
+        id: 'adam', cls: 'ai', who: 'adam', name: `${name} · ${t('tag.role.toddler')}`,
+        x: c.x, y: c.y + 1.3, z: c.z, dist,
+        tip: fmt('tip.companion_ai', { name }),
+      });
     }
     const jac = g.state.companions.jacqueline;
-    {
-      const pos = worldToHud(jac.x, jac.y + 2.15, jac.z, g);
-      const left = pos.onScreen ? pos.left : window.innerWidth * 0.48;
-      const top = pos.onScreen ? pos.top - 22 : window.innerHeight * 0.3;
+    if (g.state.player.id !== 'jacqueline') {
       const kind = jacquelinePresenceKind(jac, g.state.player.id);
+      const name = t('char.jacqueline');
+      const dist = distTo(jac.x, jac.z);
       if (kind === 'badge') {
-        marks.push(`<div class="presence-badge" data-who="jacqueline" style="left:${left}px;top:${top}px">🤝</div>`);
-      } else if (kind === 'online') {
-        marks.push(`<div class="presence-tri jac online" data-who="jacqueline" style="left:${left}px;top:${top}px"></div>`);
-      } else if (kind === 'offline') {
-        marks.push(`<div class="presence-tri jac offline" data-who="jacqueline" style="left:${left}px;top:${top}px"></div>`);
+        tags.push({
+          id: 'jacqueline', cls: 'ai', who: 'jacqueline', name: `${name} · ${t('tag.role.companion')}`,
+          x: jac.x, y: jac.y + 1.8, z: jac.z, dist,
+          tip: fmt('tip.companion_ai', { name }),
+        });
+      } else if (kind === 'online' || kind === 'offline') {
+        tags.push({
+          id: 'jacqueline', cls: `real ${kind}`, who: 'jacqueline', name,
+          x: jac.x, y: jac.y + 2.0, z: jac.z, dist,
+          tip: t(kind === 'online' ? 'tip.player_on' : 'tip.player_off'),
+        });
       }
     }
-    for (const n of g.state.npcs) {
-      const d = Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z);
-      if (d > 22) continue;
-      const pos = worldToHud(n.x, n.y + 2.2, n.z, g);
-      if (!pos.onScreen) continue;
-      marks.push(`<div class="presence-tri npc" data-who="npc" style="left:${pos.left}px;top:${pos.top - 22}px"></div>`);
+    for (const m of goalMarkers(g.state, (x, z) => g.heightAt(x, z))) {
+      const dist = distTo(m.x, m.z);
+      const loc = getLocale() === 'en' ? 'en' : 'ru';
+      const label = m.kind === 'quest' ? `${m.icon} ${m.label[loc]}` : m.icon;
+      tags.push({
+        id: m.id, cls: `goal ${m.kind}`, who: m.kind, name: label, icon: m.icon,
+        x: m.x, y: m.y + (m.kind === 'quest' ? 6 : 2.2), z: m.z, dist, edgeAlways: true,
+        tip: fmt(m.kind === 'quest' ? 'tip.goal_quest' : 'tip.goal_res', {
+          name: m.label[loc],
+          dist: Math.round(dist),
+        }),
+      });
     }
-    presenceLayer.innerHTML = marks.slice(0, 5).join('');
+    return tags;
   }
+
+  function renderPresence(g: Game) {
+    if (!projector) {
+      presenceLayer.innerHTML = '';
+      return;
+    }
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const cx = W / 2;
+    const cy = H / 2;
+    const mx = 10;
+    const yMin = 64;
+    const yMax = Math.max(yMin + 40, H * 0.6);
+    const onTags: string[] = [];
+    const edge: { html: (top: number) => string; top: number; left: boolean }[] = [];
+    for (const tg of collectWorldTags(g)) {
+      const km = Math.round(tg.dist);
+      const sp = projector(tg.x, tg.y, tg.z);
+      const inside =
+        !sp.behind && sp.sx > 28 && sp.sx < W - 28 && sp.sy > yMin - 14 && sp.sy < H - 30;
+      const tip = tg.tip.replace(/"/g, '&quot;');
+      const goalClamp =
+        tg.cls.startsWith('goal') && !sp.behind && sp.sx > 28 && sp.sx < W - 28 && !inside;
+      if (goalClamp) {
+        const above = sp.sy < yMin;
+        const gy = Math.max(yMin + 70, Math.min(yMax, sp.sy));
+        onTags.push(
+          `<div class="goal-marker" data-kind="${tg.who}" data-goal="${tg.id}" data-tip="${tip}" style="left:${sp.sx}px;top:${gy}px"><span class="gm-l">${tg.name}</span><span class="gm-d">${km} ${t('tag.m')}</span><span class="gm-a">${above ? '▲' : '▼'}</span></div>`,
+        );
+        continue;
+      }
+      if (inside) {
+        if (tg.cls.startsWith('ai')) {
+          if (tg.dist > NAME_MAX_DIST) continue;
+          onTags.push(
+            `<div class="wtag ai" data-who="${tg.who}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px">${tg.name}</div>`,
+          );
+        } else if (tg.cls.startsWith('real')) {
+          onTags.push(
+            `<div class="presence-tri ${tg.who === 'jacqueline' ? 'jac' : ''} ${tg.cls.split(' ')[1]}" data-who="${tg.who}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px"></div>`,
+          );
+        } else {
+          onTags.push(
+            `<div class="goal-marker" data-kind="${tg.who}" data-goal="${tg.id}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px"><span class="gm-l">${tg.name}</span><span class="gm-d">${km} ${t('tag.m')}</span><span class="gm-a">▼</span></div>`,
+          );
+        }
+        continue;
+      }
+      if (!tg.edgeAlways && tg.dist > EDGE_MAX_DIST) continue;
+      let dx = sp.sx - cx;
+      let dy = sp.sy - cy;
+      if (sp.behind) {
+        dx = -dx;
+        dy = -dy;
+        if (Math.abs(dx) < 1) dx = 1;
+      }
+      const len = Math.hypot(dx, dy) || 1;
+      dx /= len;
+      dy /= len;
+      const tx = Math.abs(dx) > 1e-4 ? (cx - mx) / Math.abs(dx) : Infinity;
+      const ty = Math.abs(dy) > 1e-4 ? Math.min(cy - yMin, yMax - cy) / Math.abs(dy) : Infinity;
+      const k = Math.min(tx, ty);
+      const ex = cx + dx * k;
+      const ey = Math.max(yMin, Math.min(yMax, cy + dy * k));
+      const ang = Math.atan2(dy, dx);
+      const arrow = ARROWS[(Math.round(ang / (Math.PI / 4)) + 8) % 8]!;
+      const leftSide = dx < 0;
+      const label = tg.cls.startsWith('goal') ? tg.name : tg.name.split(' · ')[0]!;
+      const text = leftSide ? `${arrow} ${label} ${km} ${t('tag.m')}` : `${label} ${km} ${t('tag.m')} ${arrow}`;
+      const edgeLeft = ex < cx;
+      edge.push({
+        left: edgeLeft,
+        top: ey,
+        html: (top) =>
+          `<div class="edge-tag ${tg.cls.split(' ')[0]}" data-who="${tg.who}" data-id="${tg.id}" data-edge="1" data-tip="${tip}" style="${edgeLeft ? `left:${mx}px` : `right:${mx}px`};top:${top}px">${text}</div>`,
+      });
+    }
+    for (const side of [true, false]) {
+      const list = edge.filter((e) => e.left === side).sort((a, b) => a.top - b.top);
+      let last = -1e9;
+      for (const e of list) {
+        const top = Math.max(e.top, last + 30);
+        last = top;
+        onTags.push(e.html(top));
+      }
+    }
+    const html = onTags.join('');
+    if (html !== tagsHtml) {
+      tagsHtml = html;
+      presenceLayer.innerHTML = html;
+    }
+  }
+  presenceLayer.addEventListener('pointerdown', (e) => {
+    const el = (e.target as HTMLElement).closest('[data-tip]') as HTMLElement | null;
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    showIconTip(el.dataset.tip ?? '');
+  });
   const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
   const minimapCtx = minimap.getContext('2d')!;
   const langBtn = root.querySelector('[data-act="lang"]') as HTMLButtonElement;
@@ -922,7 +1055,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button data-m="album">${t('menu.album')}</button>
         <button data-m="help">${t('menu.help')}</button>
         <button data-m="save">${t('menu.save')}</button>
-        <p class="help" id="helpBox" hidden>${t('help.body')}</p>
+        <div class="help" id="helpBox" hidden><p>${t('help.body')}</p>${legendHtml()}</div>
         <p class="save" id="saveBox" hidden></p>
       </div>`;
     (menuEl.querySelector('#qual') as HTMLSelectElement).value = game.state.quality;
@@ -2379,6 +2512,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     setPos() {},
     setMode() {},
     setCharacter() {},
+    setProjector(fn) {
+      projector = fn;
+    },
     setScore(n) {
       scoreEl.textContent = String(n);
     },
@@ -2492,6 +2628,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         thoughtLayer.innerHTML = '';
         speechLayer.innerHTML = '';
         presenceLayer.innerHTML = '';
+        tagsHtml = '';
       }
       applyA11y(g);
       if (g.state.panel !== 'menu') drawMinimap(g);

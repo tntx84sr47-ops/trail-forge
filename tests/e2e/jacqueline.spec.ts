@@ -43,7 +43,7 @@ test.describe('J Jacqueline companion shots', () => {
     const followMeta = await page.evaluate(() => {
       const j = (window.__tf.state as { companions: { jacqueline: { controller: string } } }).companions
         .jacqueline;
-      const badge = !!document.querySelector('.presence-badge[data-who="jacqueline"]');
+      const badge = !!document.querySelector('.wtag.ai[data-who="jacqueline"], .edge-tag[data-who="jacqueline"]');
       const mesh = !!(window.__tf.scene as { getObjectByName: (n: string) => unknown }).getObjectByName(
         'char-jacqueline-ai',
       );

@@ -9,7 +9,7 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 |---|---|---|
 | **R1** Non-black 3D frame (6 scenes, SwiftShader) | `tests/e2e/nonblack.spec.ts` | `docs/shots/R1-*` |
 | **R2** Readable tent / crowns / terrain splat | `tests/e2e/r2-graphics.spec.ts` | `docs/shots/R2-*` |
-| **R3–R5** Thoughts / presence / hotbar | `tests/e2e/hud-markers.spec.ts` + `tests/active-slot.test.ts` | `docs/shots/R3–R5-*` |
+| **R3–R5** Thoughts / presence / hotbar | `tests/e2e/h10-h11-world-tags.spec.ts` + `tests/active-slot.test.ts` | `docs/shots/R3–R5-*` |
 | **A1** Craft-hint thought clouds | `tests/hints-a1.test.ts` + `tests/e2e/a1-craft-hints.spec.ts` | `docs/shots/A1-*` |
 | **C Controls/UX** L/R wish fix + floating stick | `tests/controls-direction.test.ts` + `tests/e2e/stick-direction.spec.ts` | `docs/shots/C-*` |
 | **V1** Village model + seeded RNG | `tests/villages-v1.test.ts` (seed / hash) | `docs/shots/V-day0-land.png` |
@@ -46,6 +46,26 @@ Evidence protocol: task → test → screenshot (844×390 `*-land.png`).
 | **A6** Core loop via `__tf.state` | `tests/a6-core-loop.test.ts` + `tests/first-15-min.test.ts` | — |
 | **A7** First 15 min UX pass | `tests/first-15-min.test.ts` | `docs/shots/G-*` / play shots |
 | **A8** Owner QA 5 min + iPhone `?perf=1` | `docs/OWNER_QA.md` | — |
+
+## Claude №5 — H1–H11 (real-touch rule: every control check uses CDP `Input.dispatchTouchEvent`)
+
+Screenshots are 844×390 landscape; H9–H11 on the GPU path (`?gpu=1`, stylized rigs).
+
+| # | What changed | Test | Screenshot |
+|---|---|---|---|
+| **H1** | `#stickZone` = left 40% below the top HUD; right side is look-only | `tests/e2e/h1-real-touch-look.spec.ts` (swipe right → yaw right; stick + swipe together) | — |
+| **H2** | Action → «Talk/Говорить» within 2.5 m of an adult villager | `tests/e2e/h2-talk-label.spec.ts` | — |
+| **H3** | One tutorial hint at a time, Skip clear of ☰, Fire/Aim only with a ranged tool, no HUD overlaps | `tests/e2e/h3-overlap.spec.ts`, `h3-tutorial.spec.ts` | — |
+| **H4** | Camera never closer than 1.2 m to a character; near bodies fade | `tests/camera-h4.test.ts` + `tests/e2e/h4-camera-villager.spec.ts` | — |
+| **H5** | Villages build/tier-up/stock food (caps, shortage professions, council queue, caravans) | `tests/h5-village-development.test.ts` (20 d / 40 d) | — |
+| **H6** | Volumetric GLB crowns, textured rocks, GLB houses, meadow ground | `tests/e2e/h6-graphics.spec.ts` | `docs/shots/H6-*` |
+| **H7** | Fullscreen craft map, ≥12 pt labels, drag/pinch, node card with Make + 📌 Goal | `tests/e2e/h7-craftmap.spec.ts` | `docs/shots/H7-craftmap-card-land.png` |
+| **H8** | Finger trade: big +/−, bottom «Exchange»; hire takes payment, worker brings resources | `tests/e2e/h8-trade-touch.spec.ts` | `docs/shots/H8-trade-land.png` |
+| **H9** | Separate adult hero model (default: man, short dark hair, no cast) + character editor (gender, height/build, skin, hair, beard, top/bottom/shoes, colors) on first Play and in the menu; cast/ponytail/freckles only on Jacqueline | `tests/h9-hero-look.test.ts` + `tests/e2e/h9-hero-editor.spec.ts` (hero vs Jacqueline meshes/materials differ; editor by real touch; persistence) | `docs/shots/H9-hero-vs-jac-land.png`, `H9-editor-land.png` |
+| **H10** | No goal/emote icons over companions or villagers. Companion: «Name · role» only on screen within 30 m. Off-screen: edge arrow «← Jacqueline 24 m». ▲ only for REAL players (green online / grey offline). Tap on any icon → tooltip. Legend in «Help» | `tests/e2e/h10-h11-world-tags.spec.ts` (H10) | `docs/shots/H10-name-tag-land.png`, `H10-edge-arrow-land.png`, `H10-legend-land.png` |
+| **H11** | «Go here» marker only for a real goal: accepted village quest (`state.activeQuest`) or the nearest node of a raw resource needed for the pinned craft goal; shows meters + direction; off-screen → edge arrow; no goal → no markers | `tests/h11-goal-markers.test.ts` + `tests/e2e/h10-h11-world-tags.spec.ts` (H11) | `docs/shots/H11-quest-marker-land.png`, `H11-resource-marker-land.png` |
+
+**Green deploy for H1–H11:** DEPLOY_PLACEHOLDER
 
 Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** closed.
 

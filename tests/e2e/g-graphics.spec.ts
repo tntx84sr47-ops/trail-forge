@@ -178,6 +178,7 @@ test.describe('G graphics land shots', () => {
       await page.waitForTimeout(1100);
       const info = await page.evaluate(() => (window as unknown as { __tf: { sceneInfo: () => { drawCalls: number } } }).__tf.sceneInfo());
       maxCalls = Math.max(maxCalls, info.drawCalls);
+      console.log('DRAWS', scene.id, info.drawCalls);
       const shot = path.join(outDir, `G-${scene.id}-land.png`);
       await page.screenshot({ path: shot, type: 'png' });
       const mean = await pngMean(shot);

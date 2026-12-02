@@ -67,6 +67,7 @@ function storedHeroLook(): Record<string, unknown> | undefined {
 let game = createGame({ seed: 42, mapId: 'moontrail', heroLook: storedHeroLook() });
 startAutosave(() => game.state, 15_000);
 const hud = mountHud(uiRoot, game);
+
 /** P8 — global error → tappable report toast */
 window.onerror = () => {
   hud.showErrorReportToast();
@@ -224,6 +225,7 @@ function refreshTfApi() {
           for (const mm of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
             const std = mm as THREE.MeshStandardMaterial;
             if (std.color) colors.add(std.color.getHexString());
+            for (const hx of (std.userData?.palette as string[] | undefined) ?? []) colors.add(hx);
             if (std.map) maps.push(mesh.name || 'map');
           }
         });
@@ -397,6 +399,19 @@ function refreshTfApi() {
 refreshTfApi();
 
 const camRig = new CameraRig();
+const projVec = new THREE.Vector3();
+hud.setProjector((x, y, z) => {
+  const cam = camRig.camera;
+  cam.updateMatrixWorld();
+  projVec.set(x, y, z).applyMatrix4(cam.matrixWorldInverse);
+  const behind = projVec.z >= 0;
+  projVec.applyMatrix4(cam.projectionMatrix);
+  return {
+    sx: (projVec.x * 0.5 + 0.5) * window.innerWidth,
+    sy: (-projVec.y * 0.5 + 0.5) * window.innerHeight,
+    behind,
+  };
+});
 composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camRig.camera));
 ssaoPass = new SSAOPass(scene, camRig.camera, window.innerWidth, window.innerHeight);

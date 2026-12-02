@@ -390,6 +390,8 @@ export interface GameState {
   };
   /** Pinned craft-hint goal (A1); null = auto next in progression. */
   craftGoalId: string | null;
+  /** Accepted village delivery quest (H11); drives the world goal marker. */
+  activeQuest: { villageId: string; key: string; remain: number } | null;
   /** Ephemeral speech bubble from chat (separate from craft thought cloud). */
   speechBubble: { text: string; from: string; until: number } | null;
   season: 'wet' | 'dry';

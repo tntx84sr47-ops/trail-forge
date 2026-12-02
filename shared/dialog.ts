@@ -230,6 +230,7 @@ export function acceptQuest(state: GameState, villageId: string): { ok: boolean;
   state.dialog = state.dialog
     ? { ...state.dialog, questId: `${villageId}:${key}:${remain}` }
     : null;
+  state.activeQuest = { villageId, key, remain };
   return {
     ok: true,
     text: `quest:${key}:${remain}`,
@@ -238,7 +239,10 @@ export function acceptQuest(state: GameState, villageId: string): { ok: boolean;
 
 export function turnInQuest(state: GameState): { ok: boolean } {
   const d = state.dialog;
-  if (!d?.questId) return { ok: false };
+  if (!d) return { ok: false };
+  const aq = state.activeQuest && state.activeQuest.villageId === d.villageId ? state.activeQuest : null;
+  if (!d.questId && aq) d.questId = `${aq.villageId}:${aq.key}:${aq.remain}`;
+  if (!d.questId) return { ok: false };
   const [, key, remainStr] = d.questId.split(':');
   const remain = Number(remainStr) || 1;
   const k = key as StockKey;
@@ -249,6 +253,7 @@ export function turnInQuest(state: GameState): { ok: boolean } {
   if (k in v.stock) v.stock[k] += remain;
   setRelation(state, d.villageId, relationOf(state, d.villageId) + 12);
   d.questId = null;
+  state.activeQuest = null;
   return { ok: true };
 }
 

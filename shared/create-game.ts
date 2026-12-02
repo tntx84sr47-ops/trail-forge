@@ -501,6 +501,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       autoCam: true,
     },
     craftGoalId: null,
+    activeQuest: null,
     speechBubble: null,
     season: mapId === 'florida' ? 'wet' : 'dry',
     rainbowT: 0,
