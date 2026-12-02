@@ -34,11 +34,12 @@ test(`G1 ${TAG}: five spots x day/sunset/night + rain`, async () => {
     const st = (window as any).__tf.state;
     st.timeOfDay = 0.38;
     st.weather = 'rain';
+    (window as any).__tf.weatherSnap();
   });
   for (const spot of ['camp', 'lake']) {
     if (!SPOTS.includes(spot)) continue;
     await page.evaluate((s) => (window as any).__tf.shotSpot(s), spot);
-    await page.waitForTimeout(5000);
+    await page.waitForTimeout(9000);
     await page.screenshot({ path: `docs/shots/G1-${TAG}-${spot}-rain.png` });
   }
   const info = await page.evaluate(() => (window as any).__tf.sceneInfo());

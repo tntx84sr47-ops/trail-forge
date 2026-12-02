@@ -1,0 +1,201 @@
+{
+  "done": true,
+  "build": "d5a2e86",
+  "renderer": "WebKit WebGL",
+  "viewport": "844x390",
+  "dpr": 1,
+  "tiers": [
+    {
+      "tier": "low",
+      "points": [
+        {
+          "name": "camp",
+          "frames": 9,
+          "calls": 102,
+          "triangles": 399088,
+          "geometries": 196,
+          "textures": 19,
+          "programs": 30,
+          "meanMs": 338.9,
+          "p95Ms": 383.3
+        },
+        {
+          "name": "forest",
+          "frames": 10,
+          "calls": 90,
+          "triangles": 329143,
+          "geometries": 206,
+          "textures": 20,
+          "programs": 31,
+          "meanMs": 308.3,
+          "p95Ms": 333.2
+        },
+        {
+          "name": "lake",
+          "frames": 11,
+          "calls": 97,
+          "triangles": 331944,
+          "geometries": 241,
+          "textures": 20,
+          "programs": 31,
+          "meanMs": 289.4,
+          "p95Ms": 316.6
+        },
+        {
+          "name": "village",
+          "frames": 10,
+          "calls": 109,
+          "triangles": 327476.6666666666,
+          "geometries": 294,
+          "textures": 20,
+          "programs": 31,
+          "meanMs": 303.3,
+          "p95Ms": 333.4
+        },
+        {
+          "name": "hill",
+          "frames": 9,
+          "calls": 117,
+          "triangles": 365306,
+          "geometries": 321,
+          "textures": 20,
+          "programs": 31,
+          "meanMs": 362.9,
+          "p95Ms": 400
+        }
+      ],
+      "meanMs": 320.6,
+      "p95Ms": 400,
+      "maxCalls": 117,
+      "maxTriangles": 399088
+    },
+    {
+      "tier": "medium",
+      "points": [
+        {
+          "name": "camp",
+          "frames": 6,
+          "calls": 111,
+          "triangles": 719328,
+          "geometries": 393,
+          "textures": 38,
+          "programs": 56,
+          "meanMs": 619.4,
+          "p95Ms": 766.5
+        },
+        {
+          "name": "forest",
+          "frames": 6,
+          "calls": 91,
+          "triangles": 607754,
+          "geometries": 428,
+          "textures": 40,
+          "programs": 56,
+          "meanMs": 522.2,
+          "p95Ms": 533.4
+        },
+        {
+          "name": "lake",
+          "frames": 6,
+          "calls": 114,
+          "triangles": 558202,
+          "geometries": 463,
+          "textures": 40,
+          "programs": 56,
+          "meanMs": 513.9,
+          "p95Ms": 533.3
+        },
+        {
+          "name": "village",
+          "frames": 6,
+          "calls": 120,
+          "triangles": 444712.6666666666,
+          "geometries": 517,
+          "textures": 42,
+          "programs": 56,
+          "meanMs": 519.4,
+          "p95Ms": 533.4
+        },
+        {
+          "name": "hill",
+          "frames": 5,
+          "calls": 136,
+          "triangles": 673608,
+          "geometries": 544,
+          "textures": 42,
+          "programs": 56,
+          "meanMs": 613.3,
+          "p95Ms": 633.3
+        }
+      ],
+      "meanMs": 557.6,
+      "p95Ms": 766.5,
+      "maxCalls": 136,
+      "maxTriangles": 719328
+    },
+    {
+      "tier": "high",
+      "points": [
+        {
+          "name": "camp",
+          "frames": 3,
+          "calls": 111,
+          "triangles": 1270398,
+          "geometries": 614,
+          "textures": 51,
+          "programs": 56,
+          "meanMs": 1155.5,
+          "p95Ms": 1166.6
+        },
+        {
+          "name": "forest",
+          "frames": 3,
+          "calls": 96,
+          "triangles": 1161684,
+          "geometries": 638,
+          "textures": 51,
+          "programs": 57,
+          "meanMs": 1094.4,
+          "p95Ms": 1133.2
+        },
+        {
+          "name": "lake",
+          "frames": 3,
+          "calls": 114,
+          "triangles": 1194592,
+          "geometries": 673,
+          "textures": 51,
+          "programs": 57,
+          "meanMs": 1061.1,
+          "p95Ms": 1083.3
+        },
+        {
+          "name": "village",
+          "frames": 3,
+          "calls": 126,
+          "triangles": 1028512.6666666666,
+          "geometries": 725,
+          "textures": 51,
+          "programs": 57,
+          "meanMs": 1088.9,
+          "p95Ms": 1100
+        },
+        {
+          "name": "hill",
+          "frames": 3,
+          "calls": 140,
+          "triangles": 1230778,
+          "geometries": 751,
+          "textures": 51,
+          "programs": 57,
+          "meanMs": 1233.3,
+          "p95Ms": 1250
+        }
+      ],
+      "meanMs": 1126.6,
+      "p95Ms": 1250,
+      "maxCalls": 140,
+      "maxTriangles": 1270398
+    }
+  ]
+}

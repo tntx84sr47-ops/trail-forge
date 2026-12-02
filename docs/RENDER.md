@@ -67,3 +67,24 @@ Raw: `docs/bench/before-844x390.json`, `docs/bench/after-g1-844x390.json`.
 | medium | 138 → 144 | 764 → 767 | 577.0 → 584.6 | +1% | 833.2 → 783.3 |
 | high | 142 → 148 | 1331 → 1336 | 1122.2 → 1148.8 | +2% | 1299.9 → 1416.5 |
 
+
+
+## Final AFTER (all stages 0–6, build of the stage 5–6 commit)
+Raw: `docs/bench/after-g1-final-844x390.json` (stage 3 only: `after-g1-s3-844x390.json`). Per-point rows are in the JSON; `node scripts/bench-table.mjs docs/bench/before-844x390.json docs/bench/after-g1-final-844x390.json` prints them.
+
+| tier | calls max (before → after) | tris k max | mean ms | Δ mean | p95 ms |
+|---|---|---|---|---|---|
+| low | 120 → 117 | 394 → 399 | 328.9 → 320.6 | -3% | 433.3 → 400.0 |
+| medium | 138 → 136 | 764 → 719 | 577.0 → 557.6 | -3% | 833.2 → 766.5 |
+| high | 142 → 140 | 1331 → 1270 | 1122.2 → 1126.6 | +0% | 1299.9 → 1250.0 |
+
+Budget check (844×390, SwiftShader, medium): mean frame **577.0 → 557.6 ms (-3%)**, within the +10% allowance; draw calls max **136** (≤150), triangles max 719k (≤1.5M). Programs 44 → 56 (terrain/water/grass/trees/rain variants), geometries and textures grow by ~5 render-target / data textures (see below).
+
+New texture memory (no new asset files): tree imposter atlas = (species × 2 views) × 128×256 RGBA8 + depth, 5 species on Moontrail ≈ 1.3 MB + 1.3 MB; baked water depth map 160×160 RGBA8 = 0.1 MB. About 2.7 MB worst case, computed from the sizes, not measured on a device. Everything else is procedural (ground, water, wind, rain streaks, grade overlay).
+
+### What each stage does
+- **Wind** (`render/wind.ts`): one direction/strength/gust model (`windAt`, tested) read by grass, reeds, bushes and tree crowns via uniforms; a gust travels across the meadow. Four trample slots (hero + two companions) flatten grass; grass has colour variation, light tips and a dither fade at `grassFade` metres.
+- **Trees** (`render/impostors.ts`): atlas rendered once at load (two views per species); beyond `treeNear` (95 m high, 70 m medium) a tree is one cross-quad from the atlas, crowns sway in the vertex shader; shadows only for near trees. Low / battery saver keep the old geometry cheap path (`treeNear = Infinity`).
+- **Light** (`atmosphere.ts`, `sky.ts`): the moon is a real disc and takes over the key light at night (bluish, soft shadows), hemisphere/ambient/fill are lifted at night, exposure ×1.32 at night, colour grade as one CSS overlay (cool at night, warm at golden hour, grey under rain clouds), dawn mist (+90% fog density), height fog from R5 stays. Phone bloom on High = CSS sun/moon glow (desktop High keeps the real bloom pass).
+- **Weather** (`weather.ts`): rain is one instanced quad mesh whose streaks are animated on the GPU in a 20×14×20 m box that follows the camera (count 900/520/240 by tier, 1 draw call); overcast sky colour, dimmer sun, denser fog, wet ground (`fx.wet`, dries over ~2 min); lightning envelope (hard pulse, flicker, second pulse) is started by the same `lightning` event that triggers the thunder sound and drives the screen flash, the hemisphere light and the ground shader.
+- **Quality** (`render/quality.ts`): Low / Medium / High / Auto (+ battery saver). Auto: mean frame >20 ms for 5 s steps down; up only after 60 s and <18 ms; a failed step up lowers the ceiling. Per tier it controls shadows, pixel ratio, grass fade, trample, wind sway, imposters, water quality, bloom, rain streaks, ground detail. Grass count itself is still chosen at world build by tier (10k / 28k / 85k), saver thins it by 60%.

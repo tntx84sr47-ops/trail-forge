@@ -107,3 +107,6 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] Patches 01–12 · [x] M4 worldTick/playerTick · [x] R9 set-7 art (screens, sky, ribbons, building pictures, UI kit, HUD bar icons)
 - [x] FPS overlay `?fps=1` (phone number pending from owner) · [x] M5 multiplayer client on protocol v2 (guest build/world-AI limits in REVIEW_REQUEST)
 
+## G1 — World render overhaul — done (phone FPS not measurable here)
+- [x] 0 `?bench=1` + BEFORE numbers · [x] 1 ground · [x] 2 water · [x] 3 vegetation (wind, trample, imposters) · [x] 4 light/atmosphere · [x] 5 weather · [x] 6 quality (Auto/saver)
+- [ ] Audio patches `audio-1-A1.patch`, `audio-2-A2-stage1.patch`: not received — please re-attach
