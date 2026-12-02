@@ -33,7 +33,7 @@ import { createControlState, DesktopInput } from './input/controls';
 import { installZoomLock } from './input/zoom-lock';
 import { mountHud } from './ui/hud';
 import { setLocale, getLocale } from './i18n';
-import { startAutosave } from './save/idb';
+import { startAutosave, restoreAutosave } from './save/idb';
 import { Ambience } from './audio/ambience';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -65,7 +65,9 @@ function storedHeroLook(): Record<string, unknown> | undefined {
   }
 }
 let game = createGame({ seed: 42, mapId: 'moontrail', heroLook: storedHeroLook() });
-startAutosave(() => game.state, 15_000);
+void restoreAutosave({ command: (c) => game.command(c) })
+  .catch(() => false)
+  .finally(() => startAutosave(() => game.state, 15_000));
 const hud = mountHud(uiRoot, game);
 
 /** P8 — global error → tappable report toast */

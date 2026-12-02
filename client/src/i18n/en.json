@@ -332,5 +332,10 @@
   "legend.ai": "Name · role above a character: an AI companion (only on screen, within 30 m). Villagers and companions never show goal icons.",
   "legend.edge": "Arrow at the screen edge: off-screen companion, with name and distance in meters.",
   "legend.goal": "Pin with meters: your real goal (accepted quest, or a pinned craft goal's resource). No goal means no markers.",
-  "legend.can": "Cloud above you: what you can craft now and your next goal; tap to open."
+  "legend.can": "Cloud above you: what you can craft now and your next goal; tap to open.",
+  "menu.save_file": "Download save file",
+  "menu.load_file": "Load save file",
+  "menu.load_code": "Load from code",
+  "menu.load_code_prompt": "Paste your save code",
+  "toast.file_saved": "Save file downloaded"
 }

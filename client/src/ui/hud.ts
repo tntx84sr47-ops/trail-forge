@@ -3,6 +3,7 @@ import { ITEMS } from '../data/items';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
 import { ALBUM_CARDS } from '@shared/data.ts';
+import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import {
   SKIN_TONES,
   HAIR_COLORS,
@@ -1084,6 +1085,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button data-m="album">${t('menu.album')}</button>
         <button data-m="help">${t('menu.help')}</button>
         <button data-m="save">${t('menu.save')}</button>
+        <button data-m="savefile">${t('menu.save_file')}</button>
+        <button data-m="loadfile">${t('menu.load_file')}</button>
+        <button data-m="loadcode">${t('menu.load_code')}</button>
+        <input type="file" id="saveFile" accept=".tfsave,.txt,.json,text/plain" hidden />
         <div class="help" id="helpBox" hidden><p>${t('help.body')}</p>${legendHtml()}</div>
         <p class="save" id="saveBox" hidden></p>
       </div>`;
@@ -1094,6 +1099,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     });
     menuEl.querySelector('#qual')!.addEventListener('change', (e) => {
       game.command({ type: 'setQuality', q: (e.target as HTMLSelectElement).value as 'low' | 'medium' | 'high' });
+    });
+    menuEl.querySelector('#saveFile')?.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      const file = input.files?.[0];
+      if (!file) return;
+      void file.text().then((text) => {
+        game.command({ type: 'importSave', code: codeFromSaveText(text) });
+        input.value = '';
+      });
     });
     menuEl.querySelector('#vol')?.addEventListener('input', (e) => {
       const v = Number((e.target as HTMLInputElement).value) / 100;
@@ -1135,6 +1149,23 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           const box = menuEl.querySelector('#saveBox') as HTMLElement;
           box.hidden = false;
           box.textContent = game.state.saveCode;
+        }
+        if (m === 'savefile') {
+          const f = saveFilePayload(game.state);
+          const url = URL.createObjectURL(new Blob([f.text], { type: 'text/plain' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = f.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          pushToast(t('toast.file_saved'));
+        }
+        if (m === 'loadfile') (menuEl.querySelector('#saveFile') as HTMLInputElement).click();
+        if (m === 'loadcode') {
+          const code = window.prompt(t('menu.load_code_prompt'), '');
+          if (code) game.command({ type: 'importSave', code: codeFromSaveText(code) });
         }
         if (m === 'journal') game.command({ type: 'openPanel', panel: 'journal' });
         if (m === 'album') game.command({ type: 'openPanel', panel: 'album' });
