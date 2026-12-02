@@ -39,6 +39,16 @@
       "tool": "pick",
       "toast": "toast.scrap",
       "anim": "use_tool"
+    },
+    "carcass": {
+      "maxHp": 6,
+      "drop": {
+        "id": "meat",
+        "base": 1
+      },
+      "tool": "axe",
+      "toast": "toast.carcass",
+      "anim": "swing_axe"
     }
   },
   "farm": {

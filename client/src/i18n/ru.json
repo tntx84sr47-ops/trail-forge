@@ -487,5 +487,11 @@
   "toast.photo_again": "Снимок сделан",
   "toast.gathered": "+{qty} {icon}",
   "toast.tool_max": "Инструмент уже максимального уровня",
-  "toast.tool_upgraded": "Инструмент улучшен до уровня {level}"
+  "toast.tool_upgraded": "Инструмент улучшен до уровня {level}",
+  "toast.carcass": "Разделано",
+  "toast.family_no_kill": "Семейный режим: зверей не ранят — лови дротиком или сетью",
+  "toast.animal_down": "Зверь повержен — разделай топором или киркой",
+  "toast.out_of_breath": "Воздух кончился — ты всплыл",
+  "toast.drowned": "Чуть не утонул — очнулся в лагере",
+  "hud.breath": "ВОЗД"
 }

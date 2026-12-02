@@ -167,7 +167,8 @@ export function createWater(game: Game): THREE.Group {
   const lake = game.state.lake;
   const group = new THREE.Group();
   group.name = 'lake';
-  const y = game.heightAt(lake.x + 60, lake.z) - 0.75;
+  // Same surface the rules use for swimming/air (was a different formula → you could swim in mid-air)
+  const y = game.waterLevel;
   const florida = game.state.mapId === 'florida';
   const geo = new THREE.CircleGeometry(92, 72);
   geo.rotateX(-Math.PI / 2);

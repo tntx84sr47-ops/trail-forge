@@ -38,7 +38,8 @@
       "tree": 1.0,
       "stone": 0.8,
       "fiber": 1.2,
-      "scrap": 0.8
+      "scrap": 0.8,
+      "carcass": 1.0
     },
     "levelSpeedPct": 3,
     "levelYieldPct": 2,
@@ -50,7 +51,8 @@
       "tree": 1,
       "stone": 2,
       "fiber": 1,
-      "scrap": 1
+      "scrap": 1,
+      "carcass": 1
     },
     "toolTiers": [
       {
@@ -95,5 +97,52 @@
         "hide": 10
       }
     ]
+  },
+  "fauna": {
+    "_doc": "Rust-like: axe/pick/sickle hit animals. Hardcore: damage → carcass, harvested with axe or pick (meat each unit, bone every 2nd, hide every 3rd). Family/Classic: no killing — a hit only scares (owner rule).",
+    "meleeRange": 2.6,
+    "meleeCooldownSec": 0.75,
+    "toolDamage": {
+      "axe": 18,
+      "pick": 15,
+      "sickle": 8
+    },
+    "hp": {
+      "rabbit": 20,
+      "fox": 30,
+      "deer": 55,
+      "boar": 75,
+      "wolf": 65,
+      "elk": 100,
+      "crocodile": 120,
+      "alligator": 120,
+      "default": 45
+    },
+    "carcassUnits": {
+      "rabbit": 3,
+      "fox": 4,
+      "deer": 10,
+      "boar": 12,
+      "wolf": 8,
+      "elk": 16,
+      "crocodile": 14,
+      "alligator": 14,
+      "default": 6
+    },
+    "carcassDespawnSec": 240,
+    "respawnMinDist": 70
+  },
+  "swim": {
+    "_doc": "Deep water = swim (not walk). Crouch = dive, Jump = swim up, otherwise float to the surface. Breath only under water.",
+    "swimDepth": 1.3,
+    "speed": 2.6,
+    "sprintSpeed": 3.4,
+    "diveSpeed": 1.8,
+    "riseSpeed": 2.6,
+    "breathSec": 20,
+    "breathPerLevelSec": 0.5,
+    "breathRegenPerSec": 6,
+    "drownHpPerSec": 10,
+    "familyRescueHp": 15
   }
 }

@@ -31,7 +31,7 @@ import { ResourceView } from './world/resources';
 import { CameraRig, distToBody, setBodyOpacity, MIN_CHARACTER_DIST, type CameraBody } from './camera/rig';
 import { createControlState, DesktopInput } from './input/controls';
 import { installZoomLock } from './input/zoom-lock';
-import { mountHud } from './ui/hud';
+import { mountHud, setHudProjector } from './ui/hud';
 import { TfClient, serverUrl } from './net/tf-client';
 import { RemotePlayers } from './net/remote-players';
 import { phraseFromKey } from '@shared/index.ts';
@@ -480,6 +480,17 @@ const camRig = new CameraRig();
 const actionFx = new ActionFx(scene, camRig, sfx);
 const signpostLayer = new SignpostLayer();
 scene.add(signpostLayer.group);
+{
+  const tmpV = new THREE.Vector3();
+  setHudProjector((x, y, z) => {
+    tmpV.set(x, y, z).project(camRig.camera);
+    return {
+      left: (tmpV.x * 0.5 + 0.5) * window.innerWidth,
+      top: (-tmpV.y * 0.5 + 0.5) * window.innerHeight,
+      inFront: tmpV.z > -1 && tmpV.z < 1,
+    };
+  });
+}
 const projVec = new THREE.Vector3();
 hud.setProjector((x, y, z) => {
   const cam = camRig.camera;

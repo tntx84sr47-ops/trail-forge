@@ -128,6 +128,14 @@ function fmt(key: string, args?: Record<string, string | number>) {
   return s;
 }
 
+/** Real camera projection for HUD overlays (set by main.ts each frame). Claude fix: overlays used a
+ *  hand-made fake projection with a mirrored rotation, so markers, the aim path and the reticle were off. */
+type HudProjector = (x: number, y: number, z: number) => { left: number; top: number; inFront: boolean };
+let hudProjector: HudProjector | null = null;
+export function setHudProjector(fn: HudProjector) {
+  hudProjector = fn;
+}
+
 export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const root = document.createElement('div');
   root.id = 'hud';
@@ -145,6 +153,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <div class="lvl-row"><span data-i18n="hud.level"></span> <b id="lvl">1</b> · <span data-i18n="hud.score"></span> <i id="score">0</i></div>
           <div class="bar hp" title="HP"><span class="bar-label" data-i18n="hud.hp"></span><i id="hpFill"></i><em id="hpText">100/100</em></div>
           <div class="bar sta" title="Stamina"><span class="bar-label" data-i18n="hud.stamina"></span><i id="staFill"></i><em id="staText">100/100</em></div>
+          <div class="bar air" id="airBar" title="Air" hidden><span class="bar-label" data-i18n="hud.breath"></span><i id="airFill"></i><em id="airText">20</em></div>
           <div class="bar thi" title="Thirst"><span class="bar-label" data-i18n="hud.thirst"></span><i id="thiFill"></i><em id="thiText">100</em></div>
           <div class="bar xp" title="XP"><span class="bar-label" data-i18n="hud.xp"></span><i id="xpFill"></i><em id="xpText">0/40</em></div>
           <div class="bar labor" title="Labor"><span class="bar-label" data-i18n="hud.labor"></span><i id="labFill"></i><em id="labText">100</em></div>
@@ -236,6 +245,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const lvlEl = root.querySelector('#lvl') as HTMLElement;
   const hpFill = root.querySelector('#hpFill') as HTMLElement;
   const staFill = root.querySelector('#staFill') as HTMLElement;
+  const airBar = root.querySelector('#airBar') as HTMLElement;
+  const airFill = root.querySelector('#airFill') as HTMLElement;
+  const airText = root.querySelector('#airText') as HTMLElement;
   const thiFill = root.querySelector('#thiFill') as HTMLElement;
   const labFill = root.querySelector('#labFill') as HTMLElement;
   const xpFill = root.querySelector('#xpFill') as HTMLElement;
@@ -365,6 +377,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const dx = x - p.position.x;
     const dz = z - p.position.z;
     const dist = Math.hypot(dx, dz);
+    if (hudProjector) {
+      const pr = hudProjector(x, y, z);
+      const onScreen =
+        pr.inFront && dist < 28 && pr.left > 24 && pr.left < window.innerWidth - 24 && pr.top > 40 && pr.top < window.innerHeight * 0.8;
+      return { left: pr.left, top: pr.top, onScreen, dist };
+    }
     const c = Math.cos(-p.yaw);
     const s = Math.sin(-p.yaw);
     const rx = dx * c - dz * s;
@@ -2718,11 +2736,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const toMap = (x: number, z: number) => {
       const dx = x - px;
       const dz = z - pz;
-      // rotate so "up" on map = player facing
-      const c = Math.cos(-yaw);
-      const s = Math.sin(-yaw);
-      const rx = dx * c - dz * s;
-      const rz = dx * s + dz * c;
+      // Heading-up map (Claude fix): forward = (sin yaw, cos yaw), screen-right = (−cos yaw, sin yaw)
+      // — same basis as shared/math.ts. The old rotation used the wrong sign and pointed things sideways/mirrored.
+      const rx = -dx * Math.cos(yaw) + dz * Math.sin(yaw);
+      const rz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
       return { x: cx + rx * scale, y: cy - rz * scale };
     };
 
@@ -3100,23 +3117,50 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       xpFill.style.width = `${xpPct}%`;
       hpText.textContent = `${Math.round(vv.hp)}/${vv.maxHp}`;
       staText.textContent = `${Math.round(vv.stamina)}/${vv.maxStamina}`;
+      {
+        const maxB = vv.maxBreath ?? 20;
+        const b = vv.breath ?? maxB;
+        const show = b < maxB - 0.05;
+        if (airBar.hidden === show) airBar.hidden = !show;
+        if (show) {
+          airFill.style.width = `${Math.max(0, Math.min(100, (b / maxB) * 100))}%`;
+          airText.textContent = `${Math.ceil(b)}s`;
+          airBar.classList.toggle('low', b < 5);
+        }
+      }
       thiText.textContent = `${Math.round(vv.thirst)}`;
       labText.textContent = `${Math.round(g.state.labor.points)}/${g.state.labor.max}`;
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       aimBtn.style.display = ranged ? 'grid' : 'none';
-      reticle.hidden = !g.state.player.aiming;
-      if (g.state.player.aiming && g.state.aimPath.length > 2) {
+      // Crosshair at the predicted impact point whenever a ranged tool is in hand (owner: "see where you shoot")
+      const path = g.state.aimPath;
+      const shooter = tool === 'dart_rifle' || tool === 'net_gun';
+      reticle.hidden = !shooter;
+      reticle.classList.toggle('aiming', g.state.player.aiming);
+      reticle.classList.toggle('on-target', !!g.state.aimTargetId);
+      if (shooter) {
+        let rl = window.innerWidth * 0.5;
+        let rt = window.innerHeight * 0.46;
+        const end = path.length ? path[path.length - 1]! : null;
+        if (end && hudProjector) {
+          const pr = hudProjector(end.x, end.y, end.z);
+          if (pr.inFront && pr.left > 0 && pr.left < window.innerWidth && pr.top > 0 && pr.top < window.innerHeight) {
+            rl = pr.left;
+            rt = pr.top;
+          }
+        }
+        reticle.style.left = `${rl}px`;
+        reticle.style.top = `${rt}px`;
+      }
+      if (g.state.player.aiming && path.length > 2 && hudProjector) {
         aimPathEl.style.display = 'block';
         const w = window.innerWidth;
         const h = window.innerHeight;
         aimPathEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        const pts = g.state.aimPath
-          .map((pt, i) => {
-            const tt = i / Math.max(1, g.state.aimPath.length - 1);
-            const x = w * 0.5 + (pt.x - g.state.player.position.x) * 6;
-            const y = h * 0.42 - (pt.y - g.state.player.position.y) * 10 - tt * 20;
-            return `${x.toFixed(1)},${y.toFixed(1)}`;
-          })
+        const pts = path
+          .map((pt) => hudProjector!(pt.x, pt.y, pt.z))
+          .filter((pr) => pr.inFront)
+          .map((pr) => `${pr.left.toFixed(1)},${pr.top.toFixed(1)}`)
           .join(' ');
         aimPathEl.innerHTML = `<polyline points="${pts}" fill="none" stroke="rgba(255,230,160,0.85)" stroke-width="2" stroke-dasharray="4 3"/>`;
       } else {

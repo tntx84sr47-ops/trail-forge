@@ -27,8 +27,8 @@ describe('data JSON catalogs', () => {
   it('florida birds', () => {
     expect(animals.florida.bird).toContain('ibis');
   });
-  it('plants resources four kinds', () => {
-    expect(Object.keys(plants.resources)).toHaveLength(4);
+  it('plants resources: four world kinds + carcass', () => {
+    expect(Object.keys(plants.resources).sort()).toEqual(['carcass', 'fiber', 'scrap', 'stone', 'tree']);
   });
   it('farm cfg grow', () => {
     expect(PLANTS.farm.growSeconds).toBeGreaterThan(10);

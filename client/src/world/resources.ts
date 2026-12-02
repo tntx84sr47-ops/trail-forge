@@ -71,6 +71,12 @@ function factory(kind: ResourceNode['kind']): THREE.Group {
   if (kind === 'tree') return makeTree();
   if (kind === 'stone') return makeStone();
   if (kind === 'fiber') return makeFiber();
+  // carcass: the dead animal itself is the visual (fauna view); the node is invisible
+  if (kind === 'carcass') {
+    const g = new THREE.Group();
+    g.userData.kind = 'carcass';
+    return g;
+  }
   return makeScrap();
 }
 

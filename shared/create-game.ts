@@ -533,6 +533,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       thirst: 100,
       warmth: 100,
       fatigue: 0,
+      breath: 20,
+      maxBreath: 20,
       xp: 0,
       xpToNext: 40,
       level: 1,
@@ -541,6 +543,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     tradePack: null,
     projectiles: [],
     aimPath: [],
+    aimTargetId: null,
     cart: null,
     traderSales: {},
     guild: { id: 'local', name: 'Trailstead', members: ['hero'] },
@@ -612,6 +615,82 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         villageBuildingType: b.type,
       })),
     );
+  }
+
+  /** Which tool harvests which node (carcass: axe or pick, like Rust). */
+  function toolFits(kind: ResourceKind, tool: ItemId | null | undefined): boolean {
+    if (!tool) return false;
+    if (kind === 'carcass') return tool === 'axe' || tool === 'pick';
+    return TOOL_FOR[kind] === tool;
+  }
+  const isHardcore = () => !!state.parental.hardcoreUnlocked && !state.familyMode;
+
+  /** Melee hit on an animal with axe/pick/sickle. Returns true if an animal was in reach. */
+  function meleeAnimal(tool: ItemId, closerThan = Infinity): boolean {
+    const F = BALANCE.fauna;
+    const p = state.player.position;
+    const photoOnly = (ANIMALS as unknown as { photoOnly?: string[] }).photoOnly ?? [];
+    let best: (typeof state.animals)[number] | null = null;
+    let bd = Math.min(F.meleeRange, closerThan);
+    for (const a of state.animals) {
+      if (a.dead || isBirdKind(a.kind) || isWaterKind(a.kind) || photoOnly.includes(a.kind)) continue;
+      const d = Math.hypot(a.x - p.x, a.z - p.z);
+      if (d < bd) {
+        bd = d;
+        best = a;
+      }
+    }
+    if (!best) return false;
+    if ((best.hitCd ?? 0) > 0) return true;
+    best.hitCd = F.meleeCooldownSec;
+    state.player.yaw = Math.atan2(best.x - p.x, best.z - p.z);
+    state.player.anim = ANIM_FOR[tool === 'pick' ? 'stone' : 'tree'] ?? 'swing_axe';
+    best.fear = 3;
+    best.yaw = Math.atan2(best.x - p.x, best.z - p.z);
+    if (!isHardcore()) {
+      pending.push({ type: 'toast', key: 'toast.family_no_kill' });
+      return true;
+    }
+    const hpTab = F.hp as Record<string, number>;
+    if (best.maxHp == null) {
+      best.maxHp = hpTab[best.kind] ?? hpTab.default!;
+      best.hp = best.maxHp;
+    }
+    const L = Math.max(1, state.vitals.level) - 1;
+    const tierSpeed = BALANCE.gather.toolTiers[Math.max(0, Math.min(4, (state.toolLevels[tool] ?? 1) - 1))]!.speed;
+    const dmg = ((F.toolDamage as Record<string, number>)[tool] ?? 8) * (1 + 0.03 * L) * tierSpeed;
+    best.hp = Math.max(0, (best.hp ?? best.maxHp) - dmg);
+    state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather);
+    pending.push({ type: 'fx', name: 'hit', x: best.x, y: best.y + 0.8, z: best.z });
+    if (best.hp <= 0) {
+      best.dead = true;
+      best.deadT = 0;
+      best.anim = 'dead';
+      best.fear = 0;
+      const units = (F.carcassUnits as Record<string, number>)[best.kind] ?? F.carcassUnits.default!;
+      state.resources.push({ id: `carcass_${best.id}`, kind: 'carcass', x: best.x, y: best.y, z: best.z, hp: units, maxHp: units, respawn: 0 });
+      if (!state.album.includes(best.kind)) state.album.push(best.kind);
+      gainXp(8);
+      pending.push({ type: 'toast', key: 'toast.animal_down' });
+    }
+    return true;
+  }
+
+  /** Remove a finished carcass and bring the animal back far from the player. */
+  function clearCarcass(nodeId: string) {
+    state.resources = state.resources.filter((r) => r.id !== nodeId);
+    const a = state.animals.find((x) => `carcass_${x.id}` === nodeId);
+    if (!a) return;
+    const p = state.player.position;
+    const ang = rng.next() * Math.PI * 2;
+    const r = BALANCE.fauna.respawnMinDist + rng.next() * 60;
+    a.x = p.x + Math.cos(ang) * r;
+    a.z = p.z + Math.sin(ang) * r;
+    a.y = heightAt(a.x, a.z);
+    a.dead = false;
+    a.deadT = 0;
+    a.hp = a.maxHp;
+    a.anim = 'walk';
   }
 
   /** End the current timed gathering session; optional summary toast "+N 🪵". */
@@ -881,6 +960,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   const mpTemplate: PlayerSlice = JSON.parse(JSON.stringify(captureSlice())) as PlayerSlice;
 
   const api: Game = {
+    get waterLevel() {
+      return waterLevel;
+    },
     get state() {
       return state;
     },
@@ -888,9 +970,6 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       return pending;
     },
     heightAt,
-    get waterLevel() {
-      return waterLevel;
-    },
     canPlace,
     command(cmd, playerId) {
       if (playerId !== undefined) {
@@ -1034,10 +1113,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             }
           }
           // Gather from nearest matching resource node in front/around player
-          const gatherKinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => TOOL_FOR[k] === tool);
+          if ((tool === 'axe' || tool === 'pick' || tool === 'sickle') && !state.player.work) {
+            let nodeD = Infinity;
+            for (const n of state.resources) {
+              if (n.hp > 0 && toolFits(n.kind, tool)) nodeD = Math.min(nodeD, Math.hypot(n.x - p.x, n.z - p.z));
+            }
+            if (meleeAnimal(tool, nodeD)) break;
+          }
+          const gatherKinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => toolFits(k, tool));
           if (gatherKinds.length) {
             // Pick prefers stone over scrap (camp scrap piles were stealing all hits)
-            const kindPriority = (k: ResourceKind) => (k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
+            const kindPriority = (k: ResourceKind) => (k === 'carcass' ? -1 : k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
             let best: ResourceNode | null = null;
             let bestScore = Infinity;
             for (const n of state.resources) {
@@ -1216,7 +1302,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             tool === 'dart_rifle' || tool === 'net_gun' || (!state.familyMode && tool === 'sling');
           state.player.aiming = cmd.on && okAim;
           if (state.player.aiming) state.player.anim = tool === 'dart_rifle' ? 'aim_dart' : 'throw_net';
-          if (!state.player.aiming) state.aimPath = [];
+          if (!state.player.aiming && equipped() !== 'dart_rifle' && equipped() !== 'net_gun') state.aimPath = [];
           break;
         }
         case 'fire': {
@@ -2541,8 +2627,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.timeOfDay = (state.timeOfDay + dt * 0.0035) % 1;
       if (state.rainbowT > 0) state.rainbowT = Math.max(0, state.rainbowT - dt);
 
-      // Aim trajectory preview (dart drop + wind)
-      if (state.player.aiming) {
+      // Aim trajectory preview (dart drop + wind) — also while just holding a dart rifle / net gun,
+      // so the HUD crosshair can sit on the predicted impact point
+      state.aimTargetId = null;
+      if (state.player.aiming || equipped() === 'dart_rifle' || equipped() === 'net_gun') {
+        let aimTargetId: string | null = null;
         const p = state.player;
         const tool = equipped();
         const speed = tool === 'net_gun' ? 18 : 26;
@@ -2563,8 +2652,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           y += vy * step;
           z += vz * step;
           if (y < heightAt(x, z) + 0.2) break;
+          // Stop at the first animal the dart would hit, so the crosshair shows it is on target
+          const tgt = state.animals.find(
+            (a) => !a.dead && Math.hypot(a.x - x, a.z - z) < 1.6 && Math.abs(a.y + 0.6 - y) < 1.8,
+          );
+          if (tgt) {
+            path.push({ x, y, z });
+            aimTargetId = tgt.id;
+            break;
+          }
         }
         state.aimPath = path;
+        state.aimTargetId = aimTargetId;
       }
 
       // Integrate projectiles — gravity, wind, animal hit
@@ -2578,6 +2677,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         pr.z += pr.vz * dt;
         let hit = false;
         for (const a of state.animals) {
+          if (a.dead) continue;
           if (Math.hypot(a.x - pr.x, a.z - pr.z) < 1.6 && Math.abs(a.y + 0.6 - pr.y) < 1.8) {
             if (ANIMALS.photoOnly.includes(a.kind)) {
               if (!state.album.includes(a.kind)) state.album.push(a.kind);
@@ -2741,8 +2841,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       const speedMul = p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1;
       const canSprint = p.sprinting && v.stamina > 1;
-      const speed =
-        (p.crouching ? 1.6 : canSprint ? 6.4 : state.childMode && moving ? 5.2 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
+      const SW = BALANCE.swim;
+      const swimNow = !!p.swimming && !p.mounted;
+      const speed = swimNow
+        ? canSprint
+          ? SW.sprintSpeed
+          : SW.speed
+        : (p.crouching ? 1.6 : canSprint ? 6.4 : state.childMode && moving ? 5.2 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
 
       const inputLen = Math.hypot(moveX, moveZ);
       let ix = 0;
@@ -2756,12 +2861,20 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       p.velocity.x = wish.x * speed * Math.min(1, inputLen);
       p.velocity.z = wish.z * speed * Math.min(1, inputLen);
 
-      if (wantJump && p.grounded && !p.crouching && !p.mounted) {
-        p.velocity.y = 6.2;
-        p.grounded = false;
+      if (swimNow) {
+        // Swimming: Crouch = dive, Jump = swim up, otherwise float to the surface (no gravity, no walking on the bottom)
+        const surfaceY = waterLevel + 0.15;
+        if (p.crouching) p.velocity.y = -SW.diveSpeed;
+        else if (wantJump) p.velocity.y = SW.riseSpeed;
+        else p.velocity.y = Math.max(-1.5, Math.min(1.5, (surfaceY - p.position.y) * 2.2));
+      } else {
+        if (wantJump && p.grounded && !p.crouching && !p.mounted) {
+          p.velocity.y = 6.2;
+          p.grounded = false;
+        }
+        p.velocity.y -= 18 * dt;
       }
       wantJump = false;
-      p.velocity.y -= 18 * dt;
       p.position.x += p.velocity.x * dt;
       p.position.z += p.velocity.z * dt;
       p.position.y += p.velocity.y * dt;
@@ -2772,11 +2885,50 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const ground = heightAt(p.position.x, p.position.z);
       const foot = p.crouching ? 0.7 : 1.0;
       p.inWater = ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
-      if (p.position.y <= ground + foot) {
+      p.swimming = !p.mounted && waterLevel - ground > SW.swimDepth;
+      if (p.swimming) {
+        p.grounded = false;
+        const minY = ground + 0.6;
+        const maxY = waterLevel + 0.25;
+        if (p.position.y < minY) {
+          p.position.y = minY;
+          if (p.velocity.y < 0) p.velocity.y = 0;
+        }
+        if (p.position.y > maxY) {
+          p.position.y = maxY;
+          if (p.velocity.y > 0) p.velocity.y = 0;
+        }
+      } else if (p.position.y <= ground + foot) {
         p.position.y = ground + foot;
         if (p.velocity.y < 0) p.velocity.y = 0;
         p.grounded = true;
       } else p.grounded = false;
+
+      // Air: only spent with the head under water; drowning hurts. Family/Classic never kill — auto-surface.
+      {
+        v.maxBreath = SW.breathSec + SW.breathPerLevelSec * (Math.max(1, v.level) - 1);
+        if (v.breath == null) v.breath = v.maxBreath;
+        const headUnder = !!p.swimming && p.position.y + 0.55 < waterLevel;
+        if (headUnder) v.breath = Math.max(0, v.breath - dt);
+        else v.breath = Math.min(v.maxBreath, v.breath + SW.breathRegenPerSec * dt);
+        if (headUnder && v.breath <= 0) {
+          v.hp = Math.max(0, v.hp - SW.drownHpPerSec * dt);
+          if (!isHardcore() && v.hp < SW.familyRescueHp) {
+            p.position.y = waterLevel + 0.2;
+            p.crouching = false;
+            v.breath = 4;
+            pending.push({ type: 'toast', key: 'toast.out_of_breath' });
+          } else if (v.hp <= 0) {
+            v.hp = Math.max(1, v.maxHp * 0.3);
+            v.breath = v.maxBreath;
+            p.position.x = state.camp.x;
+            p.position.z = state.camp.z + 4;
+            p.position.y = heightAt(p.position.x, p.position.z) + 1;
+            p.swimming = false;
+            pending.push({ type: 'toast', key: 'toast.drowned' });
+          }
+        }
+      }
 
       if (p.mounted) {
         const h = state.horses[0];
@@ -2790,6 +2942,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       // fauna wander
       for (const a of state.animals) {
+        if (a.hitCd) a.hitCd = Math.max(0, a.hitCd - dt);
+        if (a.dead) {
+          a.anim = 'dead';
+          a.deadT = (a.deadT ?? 0) + dt;
+          if (a.deadT > BALANCE.fauna.carcassDespawnSec && state.player.work?.nodeId !== `carcass_${a.id}`) clearCarcass(`carcass_${a.id}`);
+          continue;
+        }
         a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt * 1.5;
         const bird = isBirdKind(a.kind);
         const water = isWaterKind(a.kind);
@@ -3096,7 +3255,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             !node ||
             node.hp <= 0 ||
             !tool ||
-            TOOL_FOR[w.kind] !== tool ||
+            !toolFits(w.kind, tool) ||
             moving ||
             state.dialog ||
             state.panel ||
@@ -3128,7 +3287,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                 pending.push({ type: 'toast', key: 'toast.bag_full' });
                 finishWork(true);
               } else if (units > 0) {
+                const before = node.hp;
                 node.hp -= units;
+                if (w.kind === 'carcass') {
+                  for (let u = before; u > node.hp; u--) {
+                    const idx = node.maxHp - u + 1;
+                    if (idx % 2 === 0) addItem(state.inventory, 'bone', 1);
+                    if (idx % 3 === 0) addItem(state.inventory, 'hide', 1);
+                  }
+                }
                 // Q3 labor points: each cycle costs GATHER_LP; when out of LP the yield is halved.
                 const tired = state.labor.points < GATHER_LP;
                 if (tired) {
@@ -3151,7 +3318,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                 state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle);
                 pending.push({ type: 'fx', name: 'gather', x: node.x, y: node.y + 1, z: node.z });
                 if (w.kind === 'tree') pending.push({ type: 'chop', x: node.x, z: node.z });
-                if (node.hp <= 0) {
+                if (node.hp <= 0 && w.kind === 'carcass') {
+                  clearCarcass(node.id);
+                  finishWork(true);
+                } else if (node.hp <= 0) {
                   node.respawn = 28 + hash(node.id.length * 17) * 22;
                   pending.push({ type: 'fx', name: w.kind === 'tree' ? 'tree_fall' : 'node_depleted', x: node.x, y: node.y, z: node.z });
                   pending.push({ type: 'toast', key: 'toast.gather_cleared' });
@@ -3167,6 +3337,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const horiz = Math.hypot(p.velocity.x, p.velocity.z);
       if (p.mounted) p.anim = horiz > 0.4 ? 'ride_horse' : 'ride_horse';
       else if (p.aiming) p.anim = equipped() === 'dart_rifle' ? 'aim_dart' : 'throw_net';
+      else if (p.swimming) p.anim = 'swim';
       else if (!p.grounded && p.velocity.y < -0.5) p.anim = 'fall';
       else if (!p.grounded && p.velocity.y > 0.4) p.anim = 'jump';
       else if (p.inWater && horiz > 0.2) p.anim = 'swim';

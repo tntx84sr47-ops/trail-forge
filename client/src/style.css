@@ -851,3 +851,15 @@ button.squish { scale: .9; }
 .tg-member small { opacity: .75; margin-left: auto; font-size: 13px; }
 
 .lightning-flash { position: fixed; inset: 0; background: #e8f0ff; opacity: 0; pointer-events: none; z-index: 4; transition: opacity .05s linear; }
+/* Air bar (under water) — Claude */
+.bar.air i { background: linear-gradient(90deg, #5fc8ff, #bfe9ff); }
+.bar.air.low i { background: linear-gradient(90deg, #ff6a5a, #ffb36a); }
+
+/* Crosshair for dart rifle / net gun (Claude): sits at the predicted impact point */
+.reticle { left: 50%; top: 46%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-width: 2px; z-index: 6; }
+.reticle::before, .reticle::after { content: ''; position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+.reticle::before { left: 50%; top: -9px; bottom: -9px; width: 2px; margin-left: -1px; }
+.reticle::after { top: 50%; left: -9px; right: -9px; height: 2px; margin-top: -1px; }
+.reticle.aiming { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-color: #ffe08a; }
+.reticle.on-target { border-color: #ff5a4a; }
+.reticle.on-target::before, .reticle.on-target::after { background: #ff5a4a; }

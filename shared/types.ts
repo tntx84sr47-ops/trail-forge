@@ -173,6 +173,12 @@ export interface AnimalState {
   yaw: number;
   anim: string;
   fear: number;
+  /** Rust-like melee (Hardcore only kills; Family only scares). */
+  hp?: number;
+  maxHp?: number;
+  dead?: boolean;
+  deadT?: number;
+  hitCd?: number;
 }
 
 export interface HorseState {
@@ -369,6 +375,8 @@ export interface GameState {
     anim: string;
     aiming: boolean;
     mounted: boolean;
+    /** Deep water: swimming (float at the surface, Crouch = dive, Jump = up). */
+    swimming?: boolean;
     /** Timed gathering in progress (null = not working). */
     work?: import('./gather.ts').WorkState | null;
     slots: { shirt: string; pants: string; hair: string; accent: string };
@@ -442,6 +450,9 @@ export interface GameState {
     xpToNext: number;
     level: number;
     gatherAcc?: number;
+    /** Seconds of air left under water. */
+    breath?: number;
+    maxBreath?: number;
   };
   /** Labor points (ArcheAge-style): spend on farms/trade; regen online + offline. */
   labor: {
@@ -455,6 +466,8 @@ export interface GameState {
   projectiles: Projectile[];
   /** Aim arc preview while holding Aim (dart drop + wind). */
   aimPath: { x: number; y: number; z: number }[];
+  /** Animal the current aim would hit (crosshair turns red). */
+  aimTargetId: string | null;
   cart: CartState | null;
   /** Trade-NPC wish sales per day: npcId -> {day, n}. */
   traderSales: Record<string, { day: number; n: number }>;
@@ -538,6 +551,7 @@ export interface Game {
   readonly state: GameState;
   readonly events: GameEvent[];
   heightAt(x: number, z: number): number;
+  /** Lake surface height — single source of truth for rules AND the drawn water (Claude). */
   readonly waterLevel: number;
   canPlace(id: BuildId, x: number, y: number, z: number, rot: number): { ok: boolean; reason?: string };
   /** Returns false when a multi-player command was rejected (unknown/offline/foreign/not allowed). */

@@ -487,5 +487,11 @@
   "toast.photo_again": "Photo taken",
   "toast.gathered": "+{qty} {icon}",
   "toast.tool_max": "Tool is already at max level",
-  "toast.tool_upgraded": "Tool upgraded to level {level}"
+  "toast.tool_upgraded": "Tool upgraded to level {level}",
+  "toast.carcass": "Butchered",
+  "toast.family_no_kill": "Family mode: animals aren't hurt — catch them with a dart or net",
+  "toast.animal_down": "Animal down — harvest it with an axe or pick",
+  "toast.out_of_breath": "Out of air — you swam up",
+  "toast.drowned": "You nearly drowned and woke up at camp",
+  "hud.breath": "AIR"
 }
