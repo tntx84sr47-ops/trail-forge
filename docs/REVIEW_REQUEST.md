@@ -67,7 +67,7 @@ Screenshots are 844×390 landscape; H9–H11 on the GPU path (`?gpu=1`, stylized
 | **B1** | Stamina costs −30%: sprint 18→12.6/s, swim 4→2.8, hunger 2→1.4, thirst 3→2.1, one-offs 5→3.5 / 4→2.8 / 8→5.6; regen unchanged; all numbers in `data/balance.json` | `tests/b1-b2-balance.test.ts` (B1) | — |
 | **B2** | Per level (cap 30): +10 max HP / stamina / LP, +3% regen, −2% hunger/thirst decay, +1 bag slot every 2 levels (soft cap on new item types), +2% gather yield; full refill; 3 s «Level N: +10 ❤️ +10 ⚡ +10 LP +1 🎒» window clear of buttons; bars show current/max (LP too); maxima re-derived from level on load | `tests/b1-b2-balance.test.ts` (L5 = 140/140/140, save→load) + `tests/e2e/b2-levelup.spec.ts` (real Action tap, no overlap) | `docs/shots/B2-levelup-land.png` |
 
-**Green deploy for H1–H11 (B1–B2: see the latest deploy below):** GitHub Actions «Deploy game to GitHub Pages» run #42 — success, code commit `7f26948` (pause menu of /game/ shows this SHA; later docs-only commits only move the SHA forward). Screenshots 844×390 on the GPU path (`?gpu=1`) in `docs/shots/H9-*`, `H10-*`, `H11-*`. Link: https://tntx84sr47-ops.github.io/trail-forge/game/
+**Green deploy for H1–H11 (B1–B2: see the latest deploy below):** GitHub Actions «Deploy game to GitHub Pages» run #44 — success, code commit `82f7fd3` (incl. B1–B2) (pause menu of /game/ shows this SHA; later docs-only commits only move the SHA forward). Screenshots 844×390 on the GPU path (`?gpu=1`) in `docs/shots/H9-*`, `H10-*`, `H11-*`. Link: https://tntx84sr47-ops.github.io/trail-forge/game/
 
 Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** closed.
 
