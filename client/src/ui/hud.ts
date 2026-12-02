@@ -215,6 +215,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" id="tutSkip" class="tut-skip" data-i18n="tutorial.skip">Skip</button>
     </div>
     <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <div id="fpsBig" class="fps-big" hidden aria-hidden="true"></div>
     <div id="levelBanner" class="level-banner" hidden></div>
     <div id="worldPrompt" class="world-prompt" hidden></div>
     <div id="reticle" class="reticle" hidden></div>
@@ -3295,11 +3296,43 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     fpsEl.parentElement?.classList.add('perf-on');
   }
 
+  const fpsBig = root.querySelector('#fpsBig') as HTMLElement;
+  const fpsBigOn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('fps') === '1';
+  const fpsWindow: number[] = [];
+  let fpsAllSum = 0;
+  let fpsAllN = 0;
+  let fpsAllMin = Infinity;
+  const fpsReport = () => {
+    const w = fpsWindow;
+    const avg = w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0;
+    return {
+      now: w[w.length - 1] ?? 0,
+      avg10: Math.round(avg),
+      min10: w.length ? Math.min(...w) : 0,
+      avgAll: fpsAllN ? Math.round(fpsAllSum / fpsAllN) : 0,
+      minAll: fpsAllN ? fpsAllMin : 0,
+      samples: fpsAllN,
+    };
+  };
+  if (fpsBigOn) {
+    fpsBig.hidden = false;
+    (window as unknown as { __tfFps: typeof fpsReport }).__tfFps = fpsReport;
+  }
+
   return {
     root,
     controls,
     setFps(n) {
       fpsEl.textContent = String(n);
+      if (!fpsBigOn) return;
+      fpsWindow.push(n);
+      if (fpsWindow.length > 20) fpsWindow.shift();
+      fpsAllSum += n;
+      fpsAllN += 1;
+      fpsAllMin = Math.min(fpsAllMin, n);
+      const r = fpsReport();
+      fpsBig.dataset.level = r.avg10 >= 50 ? 'good' : r.avg10 >= 30 ? 'ok' : 'bad';
+      fpsBig.innerHTML = `<b>${r.now}</b> FPS<small>10 s: avg ${r.avg10} · min ${r.min10}<br>total: avg ${r.avgAll} · min ${r.minAll}</small>`;
     },
     setPerf(stats) {
       if (!perfEnabled || !stats) {

@@ -270,3 +270,24 @@ test('R9.5: UI kit skin (slots, bars with icons, orbs, stick, toast, tabs, menu 
   await page.screenshot({ path: shot('ui-menu-land') });
   await browser.close();
 });
+
+test('FPS: ?fps=1 shows a big readable counter with 10 s avg/min; absent without the flag', async () => {
+  test.setTimeout(120_000);
+  const off = await launch(PORT, '?gpu=1');
+  expect(await off.page.locator('#fpsBig').evaluate((e) => (e as HTMLElement).hidden)).toBe(true);
+  await off.browser.close();
+  const { browser, page } = await launch(PORT, '?gpu=1&fps=1');
+  await page.evaluate(() => {
+    document.getElementById('hud')?.classList.remove('portrait-blocked');
+    window.__tf.goCamp();
+  });
+  await page.waitForFunction(() => ((window as any).__tfFps?.().samples ?? 0) >= 3, null, { timeout: 60_000 });
+  const rep = await page.evaluate(() => (window as any).__tfFps());
+  expect(rep.avgAll).toBeGreaterThan(0);
+  const box = await page.locator('#fpsBig').boundingBox();
+  expect(box && box.width > 90 && box.height > 40).toBe(true);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: shot('fps-port') });
+  console.log('fps report (SwiftShader, not a phone):', JSON.stringify(rep));
+  await browser.close();
+});

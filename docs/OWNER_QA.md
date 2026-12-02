@@ -21,3 +21,12 @@ Open `/game/?perf=1` (same SHA build).
 3. World stays readable after any quality change.
 
 Reply with anything that feels wrong (attach a TFREPORT if pause → report is available).
+
+## `?fps=1` on iPhone (1 min)
+
+Open `/game/?fps=1` (you can combine it: `/game/?fps=1&perf=1`).
+
+1. A big counter on the left shows the current **FPS** plus **avg / min over the last 10 s** and **avg / min since start**; the border is green ≥ 50, amber ≥ 30, red below.
+2. Walk around the camp for ~30 s (and once through the village), then send the three numbers: `10 s avg`, `10 s min`, `total min`. Note the quality shown in the menu (auto-quality may have lowered it).
+3. The number on the owner's phone is **not measured yet** (this VM has no GPU or iPhone; SwiftShader gives ≈ 3 FPS and says nothing about a phone).
+

@@ -105,5 +105,5 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 
 ## Claude №11 — M4, R9, M5
 - [x] Patches 01–12 · [x] M4 worldTick/playerTick · [x] R9 set-7 art (screens, sky, ribbons, building pictures, UI kit, HUD bar icons)
-- [ ] FPS overlay `?fps=1` · [ ] M5 multiplayer client on protocol v2
+- [x] FPS overlay `?fps=1` (phone number pending from owner) · [ ] M5 multiplayer client on protocol v2
 
