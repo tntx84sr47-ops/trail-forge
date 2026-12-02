@@ -59,6 +59,8 @@ export function serializeState(state: GameState): string {
       captureScore: state.captureScore,
       ward: state.ward,
       labor: state.labor,
+      equipment: state.equipment,
+      toolLevels: state.toolLevels,
       tradePack: state.tradePack,
       villages: state.villages,
       caravans: state.caravans,
@@ -156,6 +158,8 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.journal) state.journal = [...partial.journal];
   if (partial.album) state.album = [...partial.album];
   if (partial.ward) state.ward = { ...state.ward, ...partial.ward };
+  if (partial.equipment) state.equipment = clone(partial.equipment);
+  if (partial.toolLevels) state.toolLevels = { ...state.toolLevels, ...partial.toolLevels };
   if (partial.labor) {
     const now = Date.now();
     const last = partial.labor.lastWallMs ?? now;

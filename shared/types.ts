@@ -13,6 +13,9 @@ export type GameCommand =
   | { type: 'crouch'; on: boolean }
   | { type: 'action' }
   | { type: 'stopWork' }
+  | { type: 'equip'; itemId: ItemId }
+  | { type: 'unequip'; slot: GearSlot }
+  | { type: 'useItem'; itemId: ItemId }
   | { type: 'upgradeTool'; tool: ItemId }
   | { type: 'setCharacter'; id: CharId }
   | { type: 'setCameraMode'; mode: CameraMode }
@@ -179,7 +182,13 @@ export interface AnimalState {
   dead?: boolean;
   deadT?: number;
   hitCd?: number;
+  homeX?: number;
+  homeZ?: number;
+  biteCd?: number;
+  retreatT?: number;
 }
+
+export type GearSlot = 'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag';
 
 export interface HorseState {
   id: string;
@@ -433,6 +442,8 @@ export interface GameState {
   dialog: import('./dialog.ts').DialogState | null;
   craftQueue: { recipeId: string; qty: number; progress: number; duration: number }[];
   toolDurability: Partial<Record<ItemId, number>>;
+  /** Worn equipment (Rust-like clothing/armor). */
+  equipment: Partial<Record<GearSlot, ItemId>>;
   /** Tool tier 1..5 (balance.gather.toolTiers): faster and bigger yields. */
   toolLevels: Partial<Record<ItemId, number>>;
   unlockedRecipes: string[];

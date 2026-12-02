@@ -1,29 +1,497 @@
 [
-  { "id": "craft_plank", "output": "plank", "qty": 2, "cost": { "wood": 1 }, "meta": { "station": "none", "time": 2, "tier": "mid", "unlock": "start" } },
-  { "id": "craft_rope", "output": "rope", "qty": 1, "cost": { "fiber": 3 }, "meta": { "station": "none", "time": 1.5, "tier": "mid", "unlock": "start" } },
-  { "id": "craft_leather", "output": "leather", "qty": 1, "cost": { "hide": 2 }, "meta": { "station": "none", "time": 3, "tier": "mid", "unlock": "start" } },
-  { "id": "craft_charcoal", "output": "charcoal", "qty": 2, "cost": { "wood": 2 }, "meta": { "station": "campfire", "time": 4, "tier": "mid", "unlock": "start" } },
-  { "id": "craft_ingot", "output": "ingot", "qty": 1, "cost": { "scrap": 2, "charcoal": 1 }, "meta": { "station": "furnace", "time": 5, "tier": "mid", "unlock": "furnace" } },
-  { "id": "craft_cloth", "output": "cloth", "qty": 1, "cost": { "fiber": 4 }, "meta": { "station": "none", "time": 3, "tier": "mid", "unlock": "start" } },
-  { "id": "craft_flour", "output": "flour", "qty": 2, "cost": { "fiber": 2 }, "meta": { "station": "none", "time": 2, "tier": "mid", "unlock": "start" } },
-  { "id": "craft_bread", "output": "bread", "qty": 1, "cost": { "flour": 2 }, "meta": { "station": "campfire", "time": 3, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_jerky", "output": "jerky", "qty": 2, "cost": { "meat": 2 }, "meta": { "station": "campfire", "time": 4, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_brick", "output": "brick", "qty": 2, "cost": { "stone": 2 }, "meta": { "station": "furnace", "time": 4, "tier": "mid", "unlock": "furnace" } },
-  { "id": "craft_bandage", "output": "bandage", "qty": 2, "cost": { "cloth": 1 }, "meta": { "station": "workbench", "time": 2, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_sling", "output": "sling", "qty": 1, "cost": { "rope": 1, "leather": 1 }, "meta": { "station": "workbench", "time": 3, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_hammer", "output": "hammer", "qty": 1, "cost": { "plank": 2, "stone": 2 }, "meta": { "station": "none", "time": 2, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_seed", "output": "seed_fiber", "qty": 3, "cost": { "fiber": 2 }, "meta": { "station": "none", "time": 1, "tier": "raw", "unlock": "start" } },
-  { "id": "craft_farm_plot", "output": "seed_fiber", "qty": 0, "cost": { "plank": 2, "fiber": 2 }, "meta": { "farm": true, "station": "none", "goalId": "farm_plot", "time": 2, "unlock": "start" } },
-  { "id": "craft_water", "output": "water_skin", "qty": 1, "cost": { "leather": 1 }, "meta": { "station": "none", "time": 2, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_feed", "output": "feed", "qty": 4, "cost": { "fiber": 2, "meat": 1 }, "meta": { "station": "none", "time": 1, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_trade_pack", "output": "trade_pack", "qty": 1, "cost": { "plank": 4, "rope": 2, "leather": 1 }, "meta": { "labor": 20, "station": "workbench", "time": 6, "tier": "goods", "unlock": "start" } },
-  { "id": "craft_campfire", "output": "wood", "qty": 0, "cost": { "wood": 3, "stone": 2 }, "meta": { "place": "campfire", "station": "none", "goalId": "campfire", "time": 2, "unlock": "start" } },
-  { "id": "craft_tent", "output": "wood", "qty": 0, "cost": { "plank": 6, "cloth": 4 }, "meta": { "place": "tent", "station": "none", "goalId": "tent", "time": 5, "unlock": "start" } },
-  { "id": "craft_workbench", "output": "wood", "qty": 0, "cost": { "plank": 4, "scrap": 2 }, "meta": { "place": "workbench", "station": "none", "goalId": "workbench", "time": 4, "unlock": "start" } },
-  { "id": "craft_cabin", "output": "wood", "qty": 0, "cost": { "plank": 20, "brick": 8, "leather": 4 }, "meta": { "place": "cabin", "station": "workbench", "goalId": "cabin", "time": 12, "unlock": "workbench" } },
-  { "id": "craft_door_lock", "output": "wood", "qty": 0, "cost": { "plank": 2, "ingot": 1 }, "meta": { "place": "door", "station": "workbench", "goalId": "door_lock", "time": 3, "unlock": "furnace" } },
-  { "id": "craft_furnace", "output": "stone", "qty": 0, "cost": { "stone": 10, "scrap": 2 }, "meta": { "place": "furnace", "station": "workbench", "goalId": "furnace", "time": 6, "unlock": "workbench" } },
-  { "id": "craft_crate", "output": "wood", "qty": 0, "cost": { "plank": 2 }, "meta": { "place": "crate", "station": "none", "goalId": "crate", "time": 1, "unlock": "start" } },
-  { "id": "craft_workbench_2", "output": "wood", "qty": 0, "cost": { "plank": 8, "stone": 6, "ingot": 2 }, "meta": { "place": "workbench_2", "station": "workbench", "goalId": "workbench_2", "time": 8, "unlock": "furnace" } },
-  { "id": "craft_lasso", "output": "lasso", "qty": 1, "cost": { "rope": 2, "leather": 1 }, "meta": { "station": "workbench", "goalId": "lasso", "time": 4, "tier": "goods", "unlock": "start" } }
+  {
+    "id": "craft_plank",
+    "output": "plank",
+    "qty": 2,
+    "cost": {
+      "wood": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 2,
+      "tier": "mid",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_rope",
+    "output": "rope",
+    "qty": 1,
+    "cost": {
+      "fiber": 3
+    },
+    "meta": {
+      "station": "none",
+      "time": 1.5,
+      "tier": "mid",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_leather",
+    "output": "leather",
+    "qty": 1,
+    "cost": {
+      "hide": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_charcoal",
+    "output": "charcoal",
+    "qty": 2,
+    "cost": {
+      "wood": 2
+    },
+    "meta": {
+      "station": "campfire",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_ingot",
+    "output": "ingot",
+    "qty": 1,
+    "cost": {
+      "scrap": 2,
+      "charcoal": 1
+    },
+    "meta": {
+      "station": "furnace",
+      "time": 5,
+      "tier": "mid",
+      "unlock": "furnace"
+    }
+  },
+  {
+    "id": "craft_cloth",
+    "output": "cloth",
+    "qty": 1,
+    "cost": {
+      "fiber": 4
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_flour",
+    "output": "flour",
+    "qty": 2,
+    "cost": {
+      "fiber": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 2,
+      "tier": "mid",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_bread",
+    "output": "bread",
+    "qty": 1,
+    "cost": {
+      "flour": 2
+    },
+    "meta": {
+      "station": "campfire",
+      "time": 3,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_jerky",
+    "output": "jerky",
+    "qty": 2,
+    "cost": {
+      "meat": 2
+    },
+    "meta": {
+      "station": "campfire",
+      "time": 4,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_brick",
+    "output": "brick",
+    "qty": 2,
+    "cost": {
+      "stone": 2
+    },
+    "meta": {
+      "station": "furnace",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "furnace"
+    }
+  },
+  {
+    "id": "craft_bandage",
+    "output": "bandage",
+    "qty": 2,
+    "cost": {
+      "cloth": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 2,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_sling",
+    "output": "sling",
+    "qty": 1,
+    "cost": {
+      "rope": 1,
+      "leather": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 3,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_hammer",
+    "output": "hammer",
+    "qty": 1,
+    "cost": {
+      "plank": 2,
+      "stone": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 2,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_seed",
+    "output": "seed_fiber",
+    "qty": 3,
+    "cost": {
+      "fiber": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 1,
+      "tier": "raw",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_farm_plot",
+    "output": "seed_fiber",
+    "qty": 0,
+    "cost": {
+      "plank": 2,
+      "fiber": 2
+    },
+    "meta": {
+      "farm": true,
+      "station": "none",
+      "goalId": "farm_plot",
+      "time": 2,
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_water",
+    "output": "water_skin",
+    "qty": 1,
+    "cost": {
+      "leather": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 2,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_feed",
+    "output": "feed",
+    "qty": 4,
+    "cost": {
+      "fiber": 2,
+      "meat": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 1,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_trade_pack",
+    "output": "trade_pack",
+    "qty": 1,
+    "cost": {
+      "plank": 4,
+      "rope": 2,
+      "leather": 1
+    },
+    "meta": {
+      "labor": 20,
+      "station": "workbench",
+      "time": 6,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_campfire",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "wood": 3,
+      "stone": 2
+    },
+    "meta": {
+      "place": "campfire",
+      "station": "none",
+      "goalId": "campfire",
+      "time": 2,
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_tent",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "plank": 6,
+      "cloth": 4
+    },
+    "meta": {
+      "place": "tent",
+      "station": "none",
+      "goalId": "tent",
+      "time": 5,
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_workbench",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "plank": 4,
+      "scrap": 2
+    },
+    "meta": {
+      "place": "workbench",
+      "station": "none",
+      "goalId": "workbench",
+      "time": 4,
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_cabin",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "plank": 20,
+      "brick": 8,
+      "leather": 4
+    },
+    "meta": {
+      "place": "cabin",
+      "station": "workbench",
+      "goalId": "cabin",
+      "time": 12,
+      "unlock": "workbench"
+    }
+  },
+  {
+    "id": "craft_door_lock",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "plank": 2,
+      "ingot": 1
+    },
+    "meta": {
+      "place": "door",
+      "station": "workbench",
+      "goalId": "door_lock",
+      "time": 3,
+      "unlock": "furnace"
+    }
+  },
+  {
+    "id": "craft_furnace",
+    "output": "stone",
+    "qty": 0,
+    "cost": {
+      "stone": 10,
+      "scrap": 2
+    },
+    "meta": {
+      "place": "furnace",
+      "station": "workbench",
+      "goalId": "furnace",
+      "time": 6,
+      "unlock": "workbench"
+    }
+  },
+  {
+    "id": "craft_crate",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "plank": 2
+    },
+    "meta": {
+      "place": "crate",
+      "station": "none",
+      "goalId": "crate",
+      "time": 1,
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_workbench_2",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "plank": 8,
+      "stone": 6,
+      "ingot": 2
+    },
+    "meta": {
+      "place": "workbench_2",
+      "station": "workbench",
+      "goalId": "workbench_2",
+      "time": 8,
+      "unlock": "furnace"
+    }
+  },
+  {
+    "id": "craft_lasso",
+    "output": "lasso",
+    "qty": 1,
+    "cost": {
+      "rope": 2,
+      "leather": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "goalId": "lasso",
+      "time": 4,
+      "tier": "goods",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_cloth_hat",
+    "output": "cloth_hat",
+    "qty": 1,
+    "cost": {
+      "fiber": 4
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "low",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_hide_vest",
+    "output": "hide_vest",
+    "qty": 1,
+    "cost": {
+      "hide": 3,
+      "fiber": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "low",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_trail_boots",
+    "output": "trail_boots",
+    "qty": 1,
+    "cost": {
+      "hide": 2,
+      "scrap": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "low",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_ranger_bag",
+    "output": "ranger_bag",
+    "qty": 1,
+    "cost": {
+      "hide": 4,
+      "fiber": 6
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_hide_pants",
+    "output": "hide_pants",
+    "qty": 1,
+    "cost": {
+      "hide": 2,
+      "fiber": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "low",
+      "unlock": "start"
+    }
+  },
+  {
+    "id": "craft_leather_gloves",
+    "output": "leather_gloves",
+    "qty": 1,
+    "cost": {
+      "leather": 1,
+      "fiber": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "low",
+      "unlock": "start"
+    }
+  }
 ]

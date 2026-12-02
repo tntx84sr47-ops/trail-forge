@@ -2,7 +2,7 @@ import { t, getLocale, setLocale, type Locale } from '../i18n';
 import { ITEMS } from '../data/items';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
-import { ALBUM_CARDS } from '@shared/data.ts';
+import { ALBUM_CARDS, GEAR } from '@shared/data.ts';
 import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import { nearestSignpost, signposts } from '@shared/travel.ts';
 import { phraseKey } from '@shared/chat.ts';
@@ -11,6 +11,8 @@ import { DAY_SEC } from '@shared/building.ts';
 import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building.ts';
 import type { TfClient, NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
+import { levelStats } from '@shared/balance.ts';
+import { nearStation } from '@shared/hints.ts';
 import {
   SKIN_TONES,
   HAIR_COLORS,
@@ -162,6 +164,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="top-actions">
         <span class="fps-chip"><i id="fps">0</i> FPS</span>
         <div id="perfHud" class="perf-hud" hidden></div>
+        <button type="button" class="icon-btn" data-act="craft" title="craft">🔨</button>
         <button type="button" class="icon-btn" data-act="bag" title="bag">🎒</button>
         <button type="button" class="icon-btn" data-act="menu" title="menu">☰</button>
         <button type="button" class="chip tiny" data-act="lang">EN</button>
@@ -348,7 +351,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
   const aimPathEl = root.querySelector('#aimPath') as SVGElement;
-  let dragFrom = -1;
   const nativeBar = root.querySelector('#nativeBar') as HTMLElement;
   const gatherBar = root.querySelector('#gatherBar') as HTMLElement;
   const thoughtLayer = root.querySelector('#thoughtLayer') as HTMLElement;
@@ -454,7 +456,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       `<div class="thought-cloud" data-who="hero" data-a1="craft">${line1}${line2}${line3}</div>`,
     );
 
-    thoughtLayer.innerHTML = bits.join('');
+    // Hide floating clouds while a panel/dialog is open — they covered the backpack and craft lists (Claude)
+    thoughtLayer.innerHTML = g.state.panel && g.state.panel !== 'menu' ? '' : bits.join('');
     bindCraftCloudClicks(g);
 
     // Chat speech bubble — different shape, 4s (state.speechBubble)
@@ -843,6 +846,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     applyI18n();
     applyTutStep();
   };
+  root.querySelector('[data-act="craft"]')?.addEventListener('click', () => {
+    game.command({ type: 'openPanel', panel: game.state.panel === 'craft' ? null : 'craft' });
+  });
   root.querySelector('[data-act="bag"]')!.addEventListener('click', () => {
     game.command({ type: 'openPanel', panel: game.state.panel === 'inventory' ? null : 'inventory' });
   });
@@ -1903,72 +1909,89 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     panelEl.hidden = false;
     if (p === 'inventory') {
+      // Backpack (Claude): tap an item → a card with what you can do: wear, eat/drink/heal, put into slot 1–6, craft.
+      const st = game.state;
+      const nm = (id: string) => { const k = 'item.' + id; const v = t(k); return v && v !== k ? v : id; };
+      const gearSum = (key: 'armor' | 'warmth' | 'bagSlots') =>
+        Object.values(st.equipment ?? {}).reduce((a, id) => a + (id ? (GEAR[id]?.[key] ?? 0) : 0), 0);
+      const cap = levelStats(st.vitals.level).bagSlots + skillEffects(st).bagSlots + gearSum('bagSlots');
+      const slots: Array<'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag'> = ['head', 'chest', 'legs', 'hands', 'feet', 'bag'];
+      const sel = invPick !== null ? st.inventory[invPick] : undefined;
+      if (invPick !== null && !sel) invPick = null;
+      let card = `<p class="hint inv-hint">${t('inv.pick_item')}</p>`;
+      if (sel) {
+        const def = ITEMS[sel.id] as { tool?: boolean; gear?: string; use?: { hunger?: number; thirst?: number; hp?: number } };
+        const kind = def.gear ? 'gear' : def.tool ? 'tool' : def.use ? 'food' : 'res';
+        const useLbl = def.use?.hp ? t('inv.heal') : def.use?.thirst ? t('inv.drink') : t('inv.eat');
+        const g = def.gear ? GEAR[sel.id] : undefined;
+        const stats = g ? ` · 🛡 ${g.armor ?? 0}%${g.warmth ? ` · 🔥 +${g.warmth}` : ''}${g.bagSlots ? ` · 🎒 +${g.bagSlots}` : ''}` : '';
+        const hot = def.tool
+          ? `<div class="inv-slots"><span>${t('inv.to_hotbar')}</span>${st.hotbar
+              .map((id, i) => `<button type="button" data-hb="${i}">${i + 1}<small>${id ? ITEMS[id]?.icon ?? '' : '·'}</small></button>`)
+              .join('')}</div>`
+          : '';
+        card = `<div class="inv-card">
+          <div class="ic-head"><span class="ic-ico">${ITEMS[sel.id]?.icon ?? '?'}</span><b>${nm(sel.id)}</b> ×${sel.qty}</div>
+          <p class="muted">${t('inv.kind.' + kind)}${stats}</p>
+          <div class="row">
+            ${def.use ? `<button type="button" class="ok" data-use="1">${useLbl}</button>` : ''}
+            ${def.gear ? `<button type="button" class="ok" data-wear="1">${t('inv.equip')}</button>` : ''}
+            <button type="button" data-open-craft="1">${t('inv.craft_open')}</button>
+          </div>${hot}</div>`;
+      }
       panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
-        <p class="hint inv-hint">${t('inventory.hint')}</p>
-        <div class="grid">${game.state.inventory
+        <p class="muted inv-sum">🛡 ${t('inv.armor')} ${Math.min(60, gearSum('armor'))}% · 🔥 ${t('inv.warmth')} +${gearSum('warmth')} · 🎒 ${t('inv.slots')} ${st.inventory.length}/${cap}</p>
+        <div class="inv-gear">${slots
+          .map((sl) => {
+            const id = st.equipment?.[sl];
+            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? ITEMS[id]?.icon ?? '?' : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
+          })
+          .join('')}</div>
+        <div class="grid">${st.inventory
           .map(
-            (s, i) =>
-              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}">${ITEMS[s.id]?.icon ?? '?' }<b>${s.qty}</b></button>`,
+            (s2, i) =>
+              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${ITEMS[s2.id]?.icon ?? '?'}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
           )
           .join('')}</div>
-        <div class="row inv-hot">${game.state.hotbar
-          .map(
-            (id, i) =>
-              `<button type="button" class="hb ${i === game.state.hotbarIndex ? 'on' : ''}" data-eq="${i}">${id ? ITEMS[id].icon : '·'}<i>${i + 1}</i></button>`,
-          )
-          .join('')}</div>
+        ${card}
         <button type="button" data-x="1">✕</button>`;
-      panelEl.querySelectorAll('[data-inv]').forEach((el) => {
-        const node = el as HTMLElement;
-        const i = Number(node.dataset.inv);
-        node.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (invPick !== null && invPick !== i) {
-            game.command({ type: 'invMove', from: invPick, to: i });
-            invPick = null;
-          } else {
-            invPick = invPick === i ? null : i;
-          }
+      panelEl.querySelectorAll('[data-inv]').forEach((el) =>
+        el.addEventListener('click', () => {
+          const i = Number((el as HTMLElement).dataset.inv);
+          invPick = invPick === i ? null : i;
           renderPanel();
-        });
-        node.draggable = true;
-        node.addEventListener('dragstart', (e) => {
-          dragFrom = i;
-          invPick = i;
-          (e as DragEvent).dataTransfer?.setData('text/plain', String(i));
-        });
-        node.addEventListener('dragover', (e) => e.preventDefault());
-        node.addEventListener('drop', (e) => {
-          e.preventDefault();
-          const to = i;
-          const from = dragFrom >= 0 ? dragFrom : Number((e as DragEvent).dataTransfer?.getData('text/plain'));
-          if (from >= 0 && to >= 0 && from !== to) game.command({ type: 'invMove', from, to });
-          dragFrom = -1;
+        }),
+      );
+      panelEl.querySelectorAll('[data-gear]').forEach((el) =>
+        el.addEventListener('click', () => {
+          const sl = (el as HTMLElement).dataset.gear as 'head';
+          if (st.equipment?.[sl]) game.command({ type: 'unequip', slot: sl });
+          renderPanel();
+        }),
+      );
+      panelEl.querySelector('[data-use]')?.addEventListener('click', () => {
+        if (sel) game.command({ type: 'useItem', itemId: sel.id });
+        if (!game.state.inventory.includes(sel!)) invPick = null;
+        renderPanel();
+      });
+      panelEl.querySelector('[data-wear]')?.addEventListener('click', () => {
+        if (sel) game.command({ type: 'equip', itemId: sel.id });
+        invPick = null;
+        renderPanel();
+      });
+      panelEl.querySelector('[data-open-craft]')?.addEventListener('click', () => {
+        invPick = null;
+        game.command({ type: 'openPanel', panel: 'craft' });
+      });
+      panelEl.querySelectorAll('[data-hb]').forEach((el) =>
+        el.addEventListener('click', () => {
+          if (sel) game.command({ type: 'setHotbarItem', slot: Number((el as HTMLElement).dataset.hb), itemId: sel.id });
+          lastHotbarSig = '';
           invPick = null;
           renderPanel();
-        });
-      });
-      panelEl.querySelectorAll('[data-eq]').forEach((el) => {
-        el.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const slot = Number((el as HTMLElement).dataset.eq);
-          game.command({ type: 'hotbar', slot });
-          // Equip picked stack icon onto hotbar visually via hotbar command only selects;
-          // if a stack is picked and it's a tool, swap into that slot by inv→hotbar index match
-          if (invPick !== null) {
-            const stack = game.state.inventory[invPick];
-            if (stack) {
-              game.command({ type: 'setHotbarItem', slot, itemId: stack.id });
-              lastHotbarSig = '';
-            }
-            invPick = null;
-          }
-          renderPanel();
           renderHotbar(true);
-        });
-      });
+        }),
+      );
     } else if (p === 'controls') {
       const c = game.state.controls;
       panelEl.innerHTML = `<h3 data-i18n="menu.controls">Controls</h3>
@@ -2150,14 +2173,33 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       panelEl.innerHTML = `<h3>${t('panel.craft')}</h3>
         <div class="row"><button type="button" data-cmap="1">${t('menu.craftmap')}</button></div>
         ${queueHtml}
+        <p class="hint">${t('craft.hint')}</p>
         ${RECIPES.map((r) => {
-          const miss = Object.entries(r.cost).filter(
-            ([id, qty]) => (game.state.inventory.find((i) => i.id === id)?.qty ?? 0) < (qty ?? 0),
-          );
+          const have = (id: string) => game.state.inventory.find((i) => i.id === id)?.qty ?? 0;
+          const miss = Object.entries(r.cost).filter(([id, qty]) => have(id) < (qty ?? 0));
           const locked =
             !game.state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
           const focus = focusRecipeId === r.id ? 'focus' : '';
-          return `<button class="recipe ${miss.length ? 'miss' : ''} ${locked ? 'locked' : ''} ${focus}" data-r="${r.id}" ${locked ? 'disabled' : ''}>${ITEMS[r.output]?.icon ?? '✨'} ${r.id.replace(/^craft_/, '')}${locked ? ' 🔒' : ''}</button>`;
+          const meta = r.meta as { place?: string; farm?: boolean; station?: string } | undefined;
+          const outId = meta?.place ?? (meta?.farm ? 'farm_plot' : r.output);
+          const k = 'item.' + outId;
+          const name = t(k) !== k ? t(k) : outId;
+          const icon = ITEMS[r.output as keyof typeof ITEMS]?.icon ?? '✨';
+          const chips = Object.entries(r.cost)
+            .map(([id, qty]) => {
+              const ok = have(id) >= (qty ?? 0);
+              const ik = 'item.' + id;
+              return `<span class="cost ${ok ? 'ok' : 'no'}" title="${t(ik) !== ik ? t(ik) : id}">${ITEMS[id as keyof typeof ITEMS]?.icon ?? id} ${have(id)}/${qty}</span>`;
+            })
+            .join('');
+          const stationOk = nearStation(game.state, meta?.station ?? 'none');
+          const station = meta?.station && meta.station !== 'none' ? `<span class="station ${stationOk ? 'ok' : 'no'}">${stationOk ? '✓' : '✗'} ${t('craft.need_station')} ${t('station.' + meta.station)}</span>` : '';
+          if (!stationOk) miss.push(['station', 1]);
+          return `<div class="recipe-row ${miss.length ? 'miss' : 'can'} ${locked ? 'locked' : ''} ${focus}">
+            <div class="rr-name">${icon} <b>${name}</b>${r.qty > 1 ? ` ×${r.qty}` : ''}${locked ? ' 🔒' : ''}</div>
+            <div class="rr-cost">${chips}${station}</div>
+            <button type="button" class="recipe ${miss.length ? 'miss' : ''}" data-r="${r.id}" ${locked || miss.length ? 'disabled' : ''}>${t('craft.make')}</button>
+          </div>`;
         }).join('')}<button data-x="1">✕</button>`;
       panelEl.querySelector('[data-cmap]')?.addEventListener('click', () => {
         game.command({ type: 'openPanel', panel: 'craftmap' });

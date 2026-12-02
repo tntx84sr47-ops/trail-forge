@@ -130,7 +130,50 @@
       "default": 6
     },
     "carcassDespawnSec": 240,
-    "respawnMinDist": 70
+    "respawnMinDist": 70,
+    "aggro": {
+      "_doc": "Dangerous animals attack (owner): small but real damage. Crocodiles/alligators in every mode; wolves/boars only outside Family. Family never drops HP below familyMinHp.",
+      "kinds": {
+        "crocodile": {
+          "range": 7,
+          "bite": 7,
+          "cooldown": 2.6,
+          "leash": 16,
+          "speed": 2.6,
+          "allModes": true
+        },
+        "alligator": {
+          "range": 7,
+          "bite": 7,
+          "cooldown": 2.6,
+          "leash": 16,
+          "speed": 2.6,
+          "allModes": true
+        },
+        "wolf": {
+          "range": 9,
+          "bite": 6,
+          "cooldown": 2.0,
+          "leash": 30,
+          "speed": 4.2,
+          "allModes": false
+        },
+        "boar": {
+          "range": 5,
+          "bite": 8,
+          "cooldown": 2.4,
+          "leash": 18,
+          "speed": 4.0,
+          "allModes": false
+        }
+      },
+      "biteRange": 1.8,
+      "familyDamageMul": 0.5,
+      "familyMinHp": 20,
+      "retreatSec": 3,
+      "knockback": 2.2,
+      "campSafeRadius": 30
+    }
   },
   "swim": {
     "_doc": "Deep water = swim (not walk). Crouch = dive, Jump = swim up, otherwise float to the surface. Breath only under water.",

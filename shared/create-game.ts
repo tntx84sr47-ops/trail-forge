@@ -9,6 +9,7 @@ import {
   TOOL_FOR,
   DROP_FOR,
   PLANTS,
+  GEAR,
   ANIM_FOR,
   type ItemId,
   type BuildId,
@@ -20,6 +21,7 @@ import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, in
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
 import { BALANCE, levelStats } from './balance.ts';
+import type { GearSlot } from './types.ts';
 import { cycleSeconds, cycleOutput, upgradeCost, GATHER_TOOLS, type WorkState } from './gather.ts';
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
@@ -523,6 +525,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     craftQueue: [],
     toolDurability: { axe: 100, pick: 100, sickle: 100, hammer: 100 },
     toolLevels: { axe: 1, pick: 1, sickle: 1 },
+    equipment: {},
     unlockedRecipes: RECIPES.filter((r) => (r.meta?.unlock ?? 'start') === 'start').map((r) => r.id),
     vitals: {
       hp: 100,
@@ -615,6 +618,38 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         villageBuildingType: b.type,
       })),
     );
+  }
+
+  /** Sum of worn-gear stats (Rust-like clothing). */
+  function gearStat(key: 'armor' | 'warmth' | 'mobility' | 'bagSlots'): number {
+    let n = 0;
+    for (const id of Object.values(state.equipment ?? {})) if (id) n += GEAR[id]?.[key] ?? 0;
+    return n;
+  }
+  function bagCap(): number {
+    return levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots + gearStat('bagSlots');
+  }
+  /** Damage to the player: armor reduces it; Family never goes below a safe floor; elsewhere 0 HP = wake at camp. */
+  function hurtPlayer(dmg: number, toastKey: string) {
+    const A = BALANCE.fauna.aggro;
+    const armor = Math.min(60, gearStat('armor')) / 100;
+    let d = dmg * (1 - armor);
+    const v = state.vitals;
+    if (state.familyMode) {
+      d *= A.familyDamageMul;
+      v.hp = Math.max(Math.min(v.hp, A.familyMinHp), v.hp - d);
+    } else v.hp = Math.max(0, v.hp - d);
+    finishWork(false);
+    pending.push({ type: 'toast', key: toastKey });
+    pending.push({ type: 'fx', name: 'hurt', x: state.player.position.x, y: state.player.position.y, z: state.player.position.z });
+    if (v.hp <= 0) {
+      v.hp = Math.max(1, v.maxHp * 0.3);
+      const p = state.player.position;
+      p.x = state.camp.x;
+      p.z = state.camp.z + 4;
+      p.y = heightAt(p.x, p.z) + 1;
+      pending.push({ type: 'toast', key: 'toast.knocked_out' });
+    }
   }
 
   /** Which tool harvests which node (carcass: axe or pick, like Rust). */
@@ -997,6 +1032,39 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'crouch':
           state.player.crouching = cmd.on;
           break;
+        case 'equip': {
+          const it = ITEMS[cmd.itemId] as { gear?: GearSlot } | undefined;
+          if (!it?.gear) break;
+          if (!takeItem(state.inventory, cmd.itemId, 1)) break;
+          const prev = state.equipment[it.gear];
+          if (prev) addItem(state.inventory, prev, 1);
+          state.equipment[it.gear] = cmd.itemId;
+          pending.push({ type: 'toast', key: 'toast.equipped' });
+          break;
+        }
+        case 'unequip': {
+          const id = state.equipment[cmd.slot];
+          if (!id) break;
+          if (!state.inventory.some((r) => r.id === id) && state.inventory.length >= bagCap()) {
+            pending.push({ type: 'toast', key: 'toast.bag_full' });
+            break;
+          }
+          delete state.equipment[cmd.slot];
+          addItem(state.inventory, id, 1);
+          pending.push({ type: 'toast', key: 'toast.unequipped' });
+          break;
+        }
+        case 'useItem': {
+          const use = (ITEMS[cmd.itemId] as { use?: { hunger?: number; thirst?: number; hp?: number } } | undefined)?.use;
+          if (!use) break;
+          if (!takeItem(state.inventory, cmd.itemId, 1)) break;
+          const v = state.vitals;
+          if (use.hunger) v.hunger = Math.min(100, v.hunger + use.hunger);
+          if (use.thirst) v.thirst = Math.min(100, v.thirst + use.thirst);
+          if (use.hp) v.hp = Math.min(v.maxHp, v.hp + use.hp);
+          pending.push({ type: 'toast', key: 'toast.used' });
+          break;
+        }
         case 'stopWork':
           finishWork(false);
           break;
@@ -1145,7 +1213,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             const drop = DROP_FOR[best.kind];
             if (
               !state.inventory.some((r) => r.id === drop.id) &&
-              state.inventory.length >= levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots
+              state.inventory.length >= bagCap()
             ) {
               pending.push({ type: 'toast', key: 'toast.bag_full' });
               break;
@@ -1442,12 +1510,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.labor_low' });
             break;
           }
-          for (const [k, v] of Object.entries(r.cost)) {
-            if (!takeItem(state.inventory, k as ItemId, v ?? 0)) {
-              pending.push({ type: 'toast', key: 'toast.need' });
-              return true;
-            }
+          if (!Object.entries(r.cost).every(([k, v]) => itemQty(state.inventory, k as ItemId) >= (v ?? 0))) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
           }
+          for (const [k, v] of Object.entries(r.cost)) takeItem(state.inventory, k as ItemId, v ?? 0);
           if (laborCost > 0) state.labor.points = Math.max(0, state.labor.points - laborCost);
           if (r.meta?.farm) {
             const pp = state.player.position;
@@ -2823,7 +2890,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       v.hunger = Math.max(0, v.hunger - dt * BALANCE.decay.hungerPerSec * lvl.decayMul);
       v.thirst = Math.max(0, v.thirst - dt * BALANCE.decay.thirstPerSec * lvl.decayMul);
       const coldPen = state.weather === 'storm' ? 0.45 : state.weather === 'rain' ? 0.25 : 0.08;
-      v.warmth = Math.max(0, v.warmth - coldPen * dt);
+      v.warmth = Math.max(0, v.warmth - coldPen * Math.max(0.2, 1 - 0.05 * gearStat('warmth')) * dt);
       if (p.inWater) v.warmth = Math.max(0, v.warmth - 0.35 * dt);
       if (v.hunger < 25) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.hungerPerSec * dt);
       if (v.thirst < 20) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.thirstPerSec * dt);
@@ -2839,7 +2906,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
       state.labor.lastWallMs = nowWall;
 
-      const speedMul = p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1;
+      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility'));
       const canSprint = p.sprinting && v.stamina > 1;
       const SW = BALANCE.swim;
       const swimNow = !!p.swimming && !p.mounted;
@@ -2948,6 +3015,49 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           a.deadT = (a.deadT ?? 0) + dt;
           if (a.deadT > BALANCE.fauna.carcassDespawnSec && state.player.work?.nodeId !== `carcass_${a.id}`) clearCarcass(`carcass_${a.id}`);
           continue;
+        }
+        {
+          const AG = BALANCE.fauna.aggro;
+          const cfg = (AG.kinds as Record<string, { range: number; bite: number; cooldown: number; leash: number; speed: number; allModes: boolean }>)[a.kind];
+          if (cfg && (cfg.allModes || !state.familyMode)) {
+            if (a.homeX == null) {
+              a.homeX = a.x;
+              a.homeZ = a.z;
+            }
+            a.biteCd = Math.max(0, (a.biteCd ?? 0) - dt);
+            a.retreatT = Math.max(0, (a.retreatT ?? 0) - dt);
+            const pp = state.player.position;
+            const dPl = Math.hypot(pp.x - a.x, pp.z - a.z);
+            const dHome = Math.hypot(pp.x - a.homeX, pp.z - (a.homeZ ?? a.z));
+            if (a.retreatT > 0) {
+              a.yaw = Math.atan2(a.x - pp.x, a.z - pp.z);
+              a.x += Math.sin(a.yaw) * cfg.speed * 0.6 * dt;
+              a.z += Math.cos(a.yaw) * cfg.speed * 0.6 * dt;
+              a.y = heightAt(a.x, a.z);
+              a.anim = 'walk';
+              continue;
+            }
+            const safeCamp = Math.hypot(pp.x - state.camp.x, pp.z - state.camp.z) < AG.campSafeRadius;
+            if (dPl < cfg.range && dHome < cfg.leash && !state.player.mounted && !safeCamp) {
+              a.yaw = Math.atan2(pp.x - a.x, pp.z - a.z);
+              if (dPl > AG.biteRange) {
+                a.x += Math.sin(a.yaw) * cfg.speed * dt;
+                a.z += Math.cos(a.yaw) * cfg.speed * dt;
+                a.y = heightAt(a.x, a.z);
+                a.anim = 'run';
+              } else if (a.biteCd <= 0) {
+                a.biteCd = cfg.cooldown;
+                a.retreatT = AG.retreatSec;
+                a.anim = 'attack';
+                hurtPlayer(cfg.bite, 'toast.bitten');
+                const kx = (pp.x - a.x) / Math.max(0.1, dPl);
+                const kz = (pp.z - a.z) / Math.max(0.1, dPl);
+                pp.x += kx * AG.knockback;
+                pp.z += kz * AG.knockback;
+              }
+              continue;
+            }
+          }
         }
         a.yaw += (hash(a.id.length + state.timeOfDay * 10) - 0.5) * dt * 1.5;
         const bird = isBirdKind(a.kind);
@@ -3282,7 +3392,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               if (
                 units > 0 &&
                 !state.inventory.some((r) => r.id === drop.id) &&
-                state.inventory.length >= levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots
+                state.inventory.length >= bagCap()
               ) {
                 pending.push({ type: 'toast', key: 'toast.bag_full' });
                 finishWork(true);

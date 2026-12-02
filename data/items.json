@@ -82,7 +82,10 @@
     "meat": {
       "id": "meat",
       "icon": "🥩",
-      "stack": 20
+      "stack": 20,
+      "use": {
+        "hunger": 15
+      }
     },
     "hide": {
       "id": "hide",
@@ -102,12 +105,18 @@
     "bandage": {
       "id": "bandage",
       "icon": "🩹",
-      "stack": 10
+      "stack": 10,
+      "use": {
+        "hp": 30
+      }
     },
     "water_skin": {
       "id": "water_skin",
       "icon": "💧",
-      "stack": 5
+      "stack": 5,
+      "use": {
+        "thirst": 50
+      }
     },
     "trade_pack": {
       "id": "trade_pack",
@@ -157,12 +166,18 @@
     "bread": {
       "id": "bread",
       "icon": "🍞",
-      "stack": 20
+      "stack": 20,
+      "use": {
+        "hunger": 45
+      }
     },
     "jerky": {
       "id": "jerky",
       "icon": "🥓",
-      "stack": 20
+      "stack": 20,
+      "use": {
+        "hunger": 35
+      }
     },
     "brick": {
       "id": "brick",
@@ -173,6 +188,42 @@
       "id": "bone",
       "icon": "🦴",
       "stack": 40
+    },
+    "cloth_hat": {
+      "id": "cloth_hat",
+      "icon": "🧢",
+      "stack": 1,
+      "gear": "head"
+    },
+    "hide_vest": {
+      "id": "hide_vest",
+      "icon": "🦺",
+      "stack": 1,
+      "gear": "chest"
+    },
+    "hide_pants": {
+      "id": "hide_pants",
+      "icon": "👖",
+      "stack": 1,
+      "gear": "legs"
+    },
+    "leather_gloves": {
+      "id": "leather_gloves",
+      "icon": "🧤",
+      "stack": 1,
+      "gear": "hands"
+    },
+    "trail_boots": {
+      "id": "trail_boots",
+      "icon": "🥾",
+      "stack": 1,
+      "gear": "feet"
+    },
+    "ranger_bag": {
+      "id": "ranger_bag",
+      "icon": "🎒",
+      "stack": 1,
+      "gear": "bag"
     }
   }
 }

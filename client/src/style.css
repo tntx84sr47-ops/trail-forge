@@ -863,3 +863,30 @@ button.squish { scale: .9; }
 .reticle.aiming { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-color: #ffe08a; }
 .reticle.on-target { border-color: #ff5a4a; }
 .reticle.on-target::before, .reticle.on-target::after { background: #ff5a4a; }
+
+/* Backpack + craft (Claude): names, item card, gear slots, cost chips */
+.panel .grid .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 64px; font-size: 22px; }
+.panel .grid .cell b { font-size: 12px; }
+.panel .grid .cell small { font-size: 10px; line-height: 1.1; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-gear { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 6px 0 8px; }
+.inv-gear .gear-slot { display: flex; flex-direction: column; align-items: center; min-height: 54px; font-size: 20px; opacity: .7; }
+.inv-gear .gear-slot.on { opacity: 1; border-color: #c4a15a; }
+.inv-gear .gear-slot small { font-size: 10px; }
+.inv-card { margin-top: 8px; padding: 8px 10px; border: 1px solid rgba(196,161,90,.45); border-radius: 12px; background: rgba(0,0,0,.25); }
+.inv-card .ic-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.inv-card .ic-ico { font-size: 26px; }
+.inv-card button.ok { background: #3d6b4a; color: #fff; }
+.inv-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.inv-slots button { min-width: 44px; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
+.recipe-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.recipe-row .rr-name { font-size: 14px; }
+.recipe-row .rr-cost { grid-column: 1; display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; }
+.recipe-row .recipe { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; min-width: 88px; }
+.recipe-row.can .recipe { background: #3d6b4a; color: #fff; }
+.recipe-row .cost { padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,.08); }
+.recipe-row .cost.ok { color: #9fe0a0; }
+.recipe-row .cost.no { color: #ff8a7a; }
+.recipe-row .station { color: #e8c56a; }
+.recipe-row.locked { opacity: .5; }
+.recipe-row .station.no { color: #ff8a7a; }
+.recipe-row .station.ok { color: #9fe0a0; }
