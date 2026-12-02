@@ -1009,6 +1009,28 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.player.slots = { shirt: '#9eb6d4', pants: '#7aa0c8', hair: '#1c1410', accent: '#e8b8c8' };
           }
           break;
+        case 'serverJacqueline': {
+          const j = state.companions.jacqueline;
+          if (j.claimedBy === 'child-login') break;
+          if (j.controller !== 'player') {
+            j.controller = 'player';
+            j.firstLoginAt = Date.now();
+            j.claimedBy = 'server';
+            j.mode = 'wait';
+            j.helping = false;
+            j.mountedBehind = false;
+            j.lantern = false;
+            j.emotion = null;
+            if (!state.journal.includes('journal.jac_first')) state.journal.push('journal.jac_first');
+          }
+          j.online = cmd.online;
+          j.invulnerable = !cmd.online;
+          if (typeof cmd.x === 'number') j.x = cmd.x;
+          if (typeof cmd.y === 'number') j.y = cmd.y;
+          if (typeof cmd.z === 'number') j.z = cmd.z;
+          if (typeof cmd.yaw === 'number') j.yaw = cmd.yaw;
+          break;
+        }
         case 'claimJacqueline': {
           if (claimJacqueline(state, heightAt)) {
             pending.push({ type: 'toast', key: 'toast.jac_firstlogin' });

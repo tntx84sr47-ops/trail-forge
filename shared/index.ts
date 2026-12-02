@@ -70,6 +70,8 @@ export {
   listPhrases,
   listEmoji,
   listNicknames,
+  phraseKey,
+  phraseFromKey,
 } from './chat.ts';
 export {
   defaultParental,

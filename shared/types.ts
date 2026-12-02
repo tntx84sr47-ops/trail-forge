@@ -34,6 +34,7 @@ export type GameCommand =
   | { type: 'spendSkill'; branch: 'builder' | 'tracker' | 'trader' | 'farmer' }
   | { type: 'resetSkills' }
   | { type: 'walkTo'; x: number; z: number }
+  | { type: 'serverJacqueline'; online: boolean; x?: number; y?: number; z?: number; yaw?: number }
   | { type: 'callHorse' }
   | { type: 'setQuality'; q: Quality }
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
@@ -122,6 +123,7 @@ export type PanelId =
   | 'travel'
   | 'away'
   | 'skills'
+  | 'together'
   | 'hero'
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';

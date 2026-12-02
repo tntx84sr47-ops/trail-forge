@@ -28,3 +28,18 @@ export function validateChatMessage(raw: string, locale: 'ru' | 'en'): { ok: tru
 export function validateNickname(name: string, locale: 'ru' | 'en'): boolean {
   return listNicknames(locale).includes(name.trim());
 }
+
+/** Wire key for the multiplayer `say` message: catalog index, so every client shows its own language. */
+export function phraseKey(text: string, locale: 'ru' | 'en'): string | null {
+  const pi = listPhrases(locale).indexOf(text);
+  if (pi >= 0) return `ph${pi}`;
+  const ei = listEmoji().indexOf(text);
+  return ei >= 0 ? `em${ei}` : null;
+}
+
+export function phraseFromKey(key: string, locale: 'ru' | 'en'): string | null {
+  const m = /^(ph|em)(\d{1,2})$/.exec(key);
+  if (!m) return null;
+  const list = m[1] === 'ph' ? listPhrases(locale) : listEmoji();
+  return list[Number(m[2])] ?? null;
+}
