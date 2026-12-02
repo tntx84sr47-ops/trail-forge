@@ -103,3 +103,57 @@ test('R9.2: painted sky blends by time of day and weather (GPU path, 390x844)', 
   }
   await browser.close();
 });
+
+test('R9.3: real taps on a tree and a craft queue play the painted effect ribbons (<=40 live), contact sheet 390x844', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await launch(PORT, '?gpu=1');
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    tf.command({ type: 'openPanel', panel: null });
+    const st = tf.game.state;
+    const tree = st.resources.find((r: any) => r.kind === 'tree' && r.hp > 0);
+    st.player.position.x = tree.x + 1.2;
+    st.player.position.z = tree.z;
+    st.player.yaw = Math.atan2(tree.x - st.player.position.x, tree.z - st.player.position.z);
+    st.hotbar = ['axe', 'pick', 'sickle', null, null, null];
+    st.hotbarIndex = 0;
+  });
+  await page.waitForFunction(() => (window as any).__tf.fxStats().strips.ready, null, { timeout: 30_000 });
+  const btn = await centerOf(page, '[data-btn="action"]');
+  for (let i = 0; i < 3; i++) {
+    await tap(cdp, btn, 80);
+    await page.waitForTimeout(900);
+  }
+  let fx = await page.evaluate(() => (window as any).__tf.fxStats().strips);
+  expect(fx.byName.wood_chips, 'wood chips ribbon on tree hits').toBeGreaterThanOrEqual(1);
+  expect(fx.byName.leaves_chop, 'leaves ribbon on tree hits').toBeGreaterThanOrEqual(1);
+
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.game.state;
+    st.inventory = [{ id: 'wood', qty: 6 }];
+    tf.command({ type: 'craftQueue', recipeId: 'craft_plank', qty: 2 });
+  });
+  await page.waitForFunction(() => (window as any).__tf.fxStats().strips.byName.craft_golden_burst >= 1, null, { timeout: 40_000 });
+  fx = await page.evaluate(() => (window as any).__tf.fxStats().strips);
+  expect(fx.byName.craft_sparks, 'sparks on craft strokes').toBeGreaterThanOrEqual(1);
+
+  // contact sheet: every ribbon in front of the camera, and the 40-sprite cap
+  const peak = await page.evaluate(async () => {
+    const tf = (window as any).__tf;
+    tf.goCamp();
+    for (const id of ['tutorial', 'tfThought']) document.getElementById(id)?.style.setProperty('display', 'none');
+    await new Promise((r) => setTimeout(r, 1500));
+    const p = tf.game.state.player.position;
+    const names = ['craft_sparks', 'craft_golden_burst', 'footstep_dust', 'water_splash', 'wood_chips', 'leaves_chop', 'stone_chips', 'level_up_ring', 'scare_lines', 'capture_success', 'dart_hit'];
+    for (let n = 0; n < 60; n++) {
+      const a = (n / 60) * Math.PI * 2;
+      tf.spawnStrip(names[n % names.length], p.x + Math.cos(a) * 2.5, p.y + 1 + (n % 4) * 0.4, p.z + Math.sin(a) * 2.5);
+      await new Promise((r) => setTimeout(r, 70));
+    }
+    return tf.fxStats().strips.active as number;
+  });
+  expect(peak).toBeLessThanOrEqual(40);
+  await page.screenshot({ path: shot('fx-port') });
+  await browser.close();
+});

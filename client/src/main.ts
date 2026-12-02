@@ -45,6 +45,7 @@ import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible } from '.
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
+import { SpriteStrips, type StripName } from './fx/strips';
 import { SignpostLayer } from './render/signposts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -315,7 +316,10 @@ function refreshTfApi() {
       return signposts(game.state);
     },
     fxStats() {
-      return { ...actionFx.stats, sounds: sfx.log.slice() };
+      return { ...actionFx.stats, sounds: sfx.log.slice(), strips: { ...strips.stats, byName: { ...strips.stats.byName } } };
+    },
+    spawnStrip(name: StripName, x: number, y: number, z: number, scale = 1) {
+      strips.spawn(name, x, y, z, scale);
     },
     heightAt(x: number, z: number) {
       return game.heightAt(x, z);
@@ -507,6 +511,8 @@ refreshTfApi();
 
 const camRig = new CameraRig();
 const actionFx = new ActionFx(scene, camRig, sfx);
+const strips = new SpriteStrips(scene);
+const animalFear = new Map<string, number>();
 const signpostLayer = new SignpostLayer();
 scene.add(signpostLayer.group);
 {
@@ -974,6 +980,7 @@ function frame(now: number) {
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
     actionFx.handle(ev);
+    strips.handle(ev, game.state.player.position);
     if (ev.type === 'fx' && ev.name === 'lightning') {
       flashT = 0.35;
       ambience.thunder(Math.hypot(ev.x - game.state.player.position.x, ev.z - game.state.player.position.z));
@@ -1078,6 +1085,11 @@ function frame(now: number) {
   if (jacq.root.visible) fadeIfOccluding(jacq.root, camRig.camera.position, character.root.position);
 
   fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
+  for (const a of game.state.animals) {
+    const before = animalFear.get(a.id) ?? 0;
+    if (a.fear > 2 && before <= 1 && !a.dead) strips.spawn('scare_lines', a.x, a.y + 1.4, a.z);
+    animalFear.set(a.id, a.fear);
+  }
   resources.sync(game.state.resources, dt, p.position, game.state.nearResourceId);
   builds.setGhost(
     game.state.build.selected,
@@ -1104,6 +1116,7 @@ function frame(now: number) {
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt);
+  strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
@@ -1215,9 +1228,10 @@ function frame(now: number) {
         Math.abs(game.heightAt(sp.x + 1, sp.z) - h),
         Math.abs(game.heightAt(sp.x, sp.z + 1) - h),
       );
-      ambience.footstep(
-        surfaceAt({ x: sp.x, z: sp.z, inWater: st.player.inWater, height: h, waterLevel: game.waterLevel, slope, builds: st.builds }),
-      );
+      const surface = surfaceAt({ x: sp.x, z: sp.z, inWater: st.player.inWater, height: h, waterLevel: game.waterLevel, slope, builds: st.builds });
+      ambience.footstep(surface);
+      if (surface === 'water') strips.spawn('water_splash', sp.x, sp.y + 0.3, sp.z, 0.7);
+      else if (speed > 6) strips.spawn('footstep_dust', sp.x, sp.y + 0.25, sp.z);
     }
   }
   hud.render(game);
