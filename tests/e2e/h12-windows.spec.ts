@@ -46,6 +46,7 @@ for (const vp of [{ width: 844, height: 390 }, { width: 932, height: 430 }]) {
       expect(geo.closer!.h, `${panel}: ✕ big enough`).toBeGreaterThanOrEqual(40);
       for (const b of geo.feetBottom) expect(b, `${panel}: footer button on screen ${JSON.stringify(geo)}`).toBeLessThanOrEqual(geo.vh);
       report.push(`${panel}: ok`);
+      if (vp.width === 844 && ['inventory', 'craft', 'journal', 'build'].includes(panel)) await page.screenshot({ path: `docs/shots/H12-${panel}-land.png` });
 
       const sel = await page.evaluate((s) => {
         const e = [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().width > 0)!;
