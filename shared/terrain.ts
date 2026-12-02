@@ -36,6 +36,7 @@ export function fbm(x: number, z: number, seed: number): number {
 export interface HeightContext {
   heightAt: (x: number, z: number) => number;
   waterLevel: number;
+  lakeRadius: number;
   lake: { x: number; y: number; z: number };
   camp: { x: number; y: number; z: number };
 }
@@ -58,7 +59,10 @@ export function createHeightContext(seed: number, mapId: MapId): HeightContext {
 
   camp.y = heightAt(camp.x, camp.z);
   lake.y = heightAt(lake.x, lake.z) + 0.2;
-  const waterLevel = heightAt(lake.x + 70, lake.z) - 1.5;
+  // Lake surface; never above the camp (Florida seeds flooded the camp otherwise) — Claude
+  const waterLevel = Math.min(heightAt(lake.x + 70, lake.z) - 1.5, camp.y - 2.5);
+  /** Radius of the drawn lake disc (client/src/render/terrain.ts createWater). */
+  const lakeRadius = 92;
 
-  return { heightAt, waterLevel, lake, camp };
+  return { heightAt, waterLevel, lakeRadius, lake, camp };
 }

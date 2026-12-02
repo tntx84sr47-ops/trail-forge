@@ -7,6 +7,8 @@ export type JacController = 'ai' | 'player';
 export type JacMode = 'follow' | 'wait';
 
 export interface JacquelineState {
+  /** Seconds into her current gathering pull (timed helper gathering). */
+  gatherT?: number;
   /** Set only by a real first login of the child profile (local child login or server claim). */
   claimedBy?: 'child-login' | 'server';
   controller: JacController;
@@ -226,11 +228,17 @@ export function tickJacquelineAi(
     if (n.kind !== 'fiber') continue;
     const d = Math.hypot(n.x - j.x, n.z - j.z);
     if (d > 3.5) continue;
-    n.hp = 0;
-    addItem(state.inventory, 'fiber', 1);
+    // Timed like the player's gathering (owner rule): 1 fiber every 1.5 s, the bush doesn't vanish at once
+    j.gatherT = (j.gatherT ?? 0) + dt;
+    if (j.gatherT >= 1.5) {
+      j.gatherT = 0;
+      n.hp -= 1;
+      if (n.hp <= 0) n.respawn = 30;
+      addItem(state.inventory, 'fiber', 1);
+      j.progress.helpedGather += 1;
+    }
     j.helping = true;
     j.anim = 'help';
-    j.progress.helpedGather += 1;
     helped = true;
     break;
   }

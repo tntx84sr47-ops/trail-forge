@@ -117,7 +117,8 @@ describe('first-15-min shared scenario', () => {
     game.command({ type: 'hotbar', slot: 3 });
     game.command({ type: 'aim', on: true });
     game.tick(0.05);
-    expect(game.state.aimPath.length).toBeGreaterThan(2);
+    // The preview now stops at the first animal on the path (crosshair turns red), so a close target = short path
+    expect(game.state.aimPath.length).toBeGreaterThanOrEqual(2);
     game.command({ type: 'fire' });
     expect(game.state.projectiles.length).toBeGreaterThan(0);
     for (let i = 0; i < 80; i++) game.tick(0.05);

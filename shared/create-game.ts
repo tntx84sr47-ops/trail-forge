@@ -2951,8 +2951,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       const ground = heightAt(p.position.x, p.position.z);
       const foot = p.crouching ? 0.7 : 1.0;
-      p.inWater = ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
-      p.swimming = !p.mounted && waterLevel - ground > SW.swimDepth;
+      const inLake = Math.hypot(p.position.x - lake.x, p.position.z - lake.z) < terrainCtx.lakeRadius;
+      p.inWater = inLake && ground < waterLevel + 1.2 && p.position.y < waterLevel + 1.0;
+      p.swimming = inLake && !p.mounted && waterLevel - ground > SW.swimDepth;
       if (p.swimming) {
         p.grounded = false;
         const minY = ground + 0.6;
@@ -3427,6 +3428,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                 gainXp(units * ((G.xpPerUnit as Record<string, number>)[w.kind] ?? 1));
                 state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle);
                 pending.push({ type: 'fx', name: 'gather', x: node.x, y: node.y + 1, z: node.z });
+                pending.push({ type: 'gatherHit', kind: w.kind, item: drop.id, qty: Math.max(1, items), x: node.x, y: node.y + 1, z: node.z, felled: node.hp <= 0 });
                 if (w.kind === 'tree') pending.push({ type: 'chop', x: node.x, z: node.z });
                 if (node.hp <= 0 && w.kind === 'carcass') {
                   clearCarcass(node.id);

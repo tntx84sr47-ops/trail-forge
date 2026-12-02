@@ -8,10 +8,13 @@ describe('K3 action events feed the juice layer', () => {
       const node = g.state.resources.find((r) => r.kind === kind && r.hp > 0)!;
       g.state.player.position.x = node.x + 1;
       g.state.player.position.z = node.z;
+      g.state.npcs = []; // villagers also harvest nearby nodes; isolate the player's own hits
       g.command({ type: 'hotbar', slot });
       const hits: any[] = [];
-      for (let i = 0; i < 40 && node.hp > 0; i++) {
+      // Timed gathering (owner rule): hold Action, one gatherHit per ≥1 s work cycle
+      for (let i = 0; i < 800 && node.hp > 0; i++) {
         g.command({ type: 'action' });
+        g.tick(0.05);
         hits.push(...g.drainEvents().filter((e) => e.type === 'gatherHit' && e.x === node.x && e.z === node.z));
       }
       expect(hits.length, kind).toBeGreaterThanOrEqual(2);
