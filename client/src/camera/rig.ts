@@ -114,6 +114,7 @@ export class CameraRig {
       this.camera.position.z += Math.sin(this.shakeT * 71 + 2.1) * k;
       if (this.shakeT === 0) this.shakeAmp = this.shakeDur = 0;
     }
+    const feel = (globalThis as typeof globalThis & { __tfScreenFeelOffset?: { x: number; y: number; z: number } }).__tfScreenFeelOffset; if (feel) this.camera.position.set(this.current.x + feel.x, this.current.y + feel.y, this.current.z + feel.z);
     // Slight look-down so the hero sits in the lower third without cropping crowns
     this.look.set(head.x, head.y - 0.12, head.z);
     if (this.showcase) {

@@ -1,0 +1,21 @@
+import type {GameEvent} from '../../../shared/types.ts';
+import type {SoundName} from './bank';
+export const EVENT_COVERAGE:Record<GameEvent['type'],string>={land:'soft/hard',splash:'splash',interact:'silent: generic target',toast:'contextual or silent',capture:'capture',chop:'silent: duplicate gatherHit',build:'build',fx:'contextual or silent',sound:'allowlist',gatherHit:'material',craft:'craft',craftHit:'station'};
+export function eventSound(e:GameEvent,tool?:string|null):SoundName|null{
+  switch(e.type){
+    case 'land':return e.soft?'land-soft':'land-hard';case 'splash':return 'splash';case 'capture':return 'capture';case 'chop':return null;
+    case 'build':return 'build';case 'craft':return 'craft';
+    case 'craftHit':return e.station==='furnace'?'craft-furnace':e.station==='campfire'?'craft-campfire':'craft-workbench';
+    case 'gatherHit':return e.kind==='tree'?'hit-wood':e.kind==='stone'||e.kind==='clay'?'hit-stone':e.kind==='scrap'||e.kind==='ore'||e.kind==='iron'?'hit-metal':e.kind==='water'?'hit-water':'hit-grass';
+    case 'interact':return null;case 'sound':return e.name==='travel'?'travel':null;
+    case 'fx':return e.name==='hurt'?'hurt':e.name==='collapse'?'demolish':e.name==='throw'?(tool==='net_gun'?'net':tool==='lasso'?'lasso':'dart'):null;
+    case 'toast':switch(e.key){
+      case 'toast.craft_queue_full':return 'queue-full';
+      case 'toast.craft_locked':case 'toast.craft_station':case 'toast.need':case 'toast.locked':case 'toast.bag_full':return 'ui-error';
+      case 'toast.lock_on':case 'toast.lock_off':return 'door-lock';case 'toast.eat':return 'eat';case 'toast.drink':return 'drink';case 'toast.skill_up':return 'skill-point';case 'toast.dialog_quest_done':return 'goal';case 'toast.lasso':return 'lasso';
+      case 'toast.capture':case 'toast.gathered':case 'toast.gather_cleared':case 'toast.demolished':case 'toast.travel_arrived':case 'toast.level_up':return null;
+      default:return 'ui-toast';
+    }
+    default:{const exhaustive:never=e;return exhaustive;}
+  }
+}

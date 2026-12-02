@@ -1247,6 +1247,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <p class="save" id="saveBox" hidden></p>
       </div>`;
     frameMenu(paused);
+    void import('./audio-settings').then(m => m.mountAudioSettings(menuEl, game));
     (menuEl.querySelector('#qual') as HTMLSelectElement).value = getGfxMode();
     menuEl.querySelector('#fam')!.addEventListener('change', (e) => {
       game.command({ type: 'setFamily', on: (e.target as HTMLInputElement).checked });

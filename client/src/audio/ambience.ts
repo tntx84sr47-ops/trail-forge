@@ -1,325 +1,76 @@
-import { ambiencePlan, STEP_GAIN, type BedName, type Surface } from '@shared/audio-plan.ts';
-
-/**
- * Fully procedural ambience, footsteps, UI clicks and three quiet generative tracks (Web Audio, no asset files,
- * nothing to license). Starts only after the first touch. Everything is driven by `ambiencePlan` from shared/.
- */
-
-const BED_NAMES: BedName[] = ['wind', 'rain', 'water', 'birds', 'night', 'frogs', 'cicadas'];
-
-/** Music: slow, soft pads. Each track is a mode and a mood: day, night, rain. */
-const TRACKS: { root: number; scale: number[]; gap: [number, number] }[] = [
-  { root: 261.63, scale: [0, 2, 4, 7, 9, 12, 14], gap: [2.6, 4.4] },
-  { root: 220, scale: [0, 3, 5, 7, 10, 12], gap: [3.4, 5.6] },
-  { root: 196, scale: [0, 2, 5, 7, 9, 12], gap: [3, 5] },
-];
-
+import {ambiencePlan,type BedName,type Surface} from '@shared/audio-plan.ts';
+import {audioEngine} from './engine';
+import {PEAK_LIMIT,type SoundName} from './bank';
+import type {Game} from '@shared/types.ts';
+import {environmentAt,clientSurface,environmentMix,type Environment,type SurfaceProbe} from './env';
+import {StrideClock,gaitFor,gaitGain,stepSound,type PoseSample} from './steps';
+import {MusicDirector,musicMood,type MusicContext} from './music';
+const BED_NAMES:BedName[]=['wind','rain','water','birds','night','frogs','cicadas'];
+const SPARSE:readonly [BedName,SoundName,number][]=[['birds','animal-bird',3],['night','bed-night',.8],['frogs','animal-frog',2],['cicadas','bed-cicadas',2.5]];
+type World={mapId:'moontrail'|'florida';weather:'clear'|'rain'|'storm'|'fog';timeOfDay:number;season:'wet'|'dry';nearWater:boolean};
 export class Ambience {
-  private ctx: AudioContext | null = null;
-  private bus: GainNode | null = null;
-  private noise: AudioBuffer | null = null;
-  private beds = new Map<BedName, GainNode>();
-  private bedTarget: Record<BedName, number> = { wind: 0, rain: 0, water: 0, birds: 0, night: 0, frogs: 0, cicadas: 0 };
-  private enabled = true;
-  private master = 0.35;
-  private unlocked = false;
-  private lastFoot = 0;
-  private musicTrack = -1;
-  private musicWanted = false;
-  private timers: number[] = [];
-  /** Every sound class played, newest last — for tests. */
-  readonly log: string[] = [];
-  private logged = new Set<string>();
-
-  private note(name: string): void {
-    this.log.push(name);
-    if (this.log.length > 80) this.log.shift();
-    this.logged.add(name);
-  }
-
-  /** Test probe: beds with a non-zero target level, current music track, distinct sound classes seen. */
-  probe(): { beds: Partial<Record<BedName, number>>; track: number; seen: string[]; running: boolean } {
-    const beds: Partial<Record<BedName, number>> = {};
-    for (const k of BED_NAMES) if (this.bedTarget[k] > 0.001) beds[k] = +this.bedTarget[k].toFixed(3);
-    return { beds, track: this.musicTrack, seen: [...this.logged], running: !!this.ctx && this.unlocked && this.enabled };
-  }
-
-  async ensure(): Promise<void> {
-    if (!this.ctx) {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return;
-      this.ctx = new AC();
-      this.bus = this.ctx.createGain();
-      this.bus.gain.value = this.master;
-      this.bus.connect(this.ctx.destination);
-    }
-    this.unlocked = true;
-    this.buildBeds();
-    if (this.ctx.state === 'suspended') {
-      await Promise.race([this.ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 800))]);
+  private enabled=true;private unlocked=false;private musicWanted=false;private musicTrack=-1;
+  private readonly beds=new Map<BedName,GainNode>();private targets:Record<BedName,number>={wind:0,rain:0,water:0,birds:0,night:0,frogs:0,cicadas:0};
+  private readonly nextSparse=[0,0,0,0];private nextPlan=0;private lastFoot=-Infinity;
+  private readonly musicDirector=new MusicDirector();private musicSeed=42;private liveMusic=false;private musicDuck=false;
+  private readonly musicContext:MusicContext={timeOfDay:.5,weather:'clear',nearFire:false,nearWater:false,focus:false,lowHp:false,hardcore:false};
+  private readonly stride=new StrideClock();private phaseDriven=false;private nextEnv=0;private env:Environment='field';private roofRainAt=0;
+  private readonly filters=new Map<BedName,BiquadFilterNode>();
+  private readonly surfaceProbe:SurfaceProbe={x:0,z:0,inWater:false,height:0,waterLevel:0,slope:0,weather:'clear',builds:[]};
+  get log():string[]{return audioEngine.log;}
+  async ensure():Promise<void>{await audioEngine.ensure();const c=audioEngine.ctx;if(!c||this.unlocked)return;this.unlocked=true;audioEngine.reserveBeds(3);
+    for(const [name,freq,type] of [['wind',420,'lowpass'],['rain',7000,'lowpass'],['water',650,'bandpass']] as const){
+      const buf=c.createBuffer(1,3*24000,24000),d=buf.getChannelData(0);let seed=987654321,last=0;
+      for(let i=0;i<d.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;last=.96*last+.04*(seed/2147483648-1);d[i]=last*PEAK_LIMIT*.4*Math.min(1,i/480,(d.length-1-i)/480);}
+      const src=c.createBufferSource();src.buffer=buf;src.loop=true;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();g.gain.value=0;src.connect(f).connect(g).connect(audioEngine.ambience!);src.start();this.beds.set(name,g);this.filters.set(name,f);
     }
   }
-
-  setMaster(v: number): void {
-    this.master = Math.max(0, Math.min(1, v));
-    if (this.bus && this.ctx) this.bus.gain.setTargetAtTime(this.master, this.ctx.currentTime, 0.1);
-  }
-
-  setEnabled(on: boolean): void {
-    this.enabled = on;
-    if (this.bus && this.ctx) this.bus.gain.setTargetAtTime(on ? this.master : 0, this.ctx.currentTime, 0.1);
-    if (!on) this.clearTimers();
-    else if (this.musicWanted && this.musicTrack >= 0) void this.startMusic(this.musicTrack);
-  }
-
-  private noiseBuf(): AudioBuffer {
-    if (!this.noise) {
-      const ctx = this.ctx!;
-      const len = ctx.sampleRate * 3;
-      const b = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = b.getChannelData(0);
-      let seed = 987654321;
-      let last = 0;
-      for (let i = 0; i < len; i++) {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        const w = (seed / 0x7fffffff) * 2 - 1;
-        last = last * 0.96 + w * 0.2;
-        d[i] = last;
-      }
-      this.noise = b;
+  setMaster(v:number):void{audioEngine.setMaster(v);}
+  setEnabled(on:boolean):void{if(on===this.enabled)return;this.enabled=on;audioEngine.setMuted(!on);const c=audioEngine.ctx;if(c)for(const [k,g]of this.beds)g.gain.setTargetAtTime(on?this.targets[k]*.5:0,c.currentTime,.08);}
+  async startMusic(track=0):Promise<void>{this.musicWanted=true;this.musicTrack=((track%3)+3)%3;this.musicDirector.start();}
+  previewMusic(hardcore:boolean):void{this.liveMusic=false;this.musicContext.hardcore=hardcore;this.musicDirector.preview(audioEngine);this.musicWanted=true;}
+  sync(args:World):void{
+    const c=audioEngine.ctx;if(!this.enabled||!this.unlocked||!c||c.state!=='running')return;const now=c.currentTime;
+    if(now>=this.nextPlan){this.nextPlan=now+.25;const plan=ambiencePlan(args.mapId,args.weather,args.timeOfDay,args.season,args.nearWater);
+      for(const k of BED_NAMES){const v=plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.5,now,1.2);}}
+      if(plan.track!==this.musicTrack)this.musicTrack=plan.track;
     }
-    return this.noise;
+    for(let i=0;i<SPARSE.length;i++){const [bed,name,gap]=SPARSE[i]!;if(now>=this.nextSparse[i]!){this.nextSparse[i]=now+gap*(.8+Math.random()*.6);if(this.targets[bed]>.01)audioEngine.play(name,undefined,this.targets[bed],'ambience');}}
+    if(!this.liveMusic){this.musicContext.timeOfDay=args.timeOfDay;this.musicContext.weather=args.weather;this.musicContext.nearWater=args.nearWater;}
+    if(this.musicWanted)this.musicDirector.tick(now,this.musicSeed,musicMood(this.musicContext),this.musicDuck,audioEngine);
   }
-
-  private loopNoise(chain: (BiquadFilterNode | GainNode)[], lfo?: { rate: number; depth: number }): GainNode {
-    const ctx = this.ctx!;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuf();
-    src.loop = true;
-    src.loopStart = Math.random();
-    let node: AudioNode = src;
-    for (const n of chain) {
-      node.connect(n);
-      node = n;
+  setEnvironment(env:Environment,battery=false):void{
+    this.env=env;const m=environmentMix(env,battery),c=audioEngine.ctx;if(!c)return;const now=c.currentTime;
+    this.filters.get('wind')?.frequency.setTargetAtTime(m.windCutoff,now,.16);this.filters.get('rain')?.frequency.setTargetAtTime(m.rainCutoff,now,.16);audioEngine.setSpace(env,battery);
+  }
+  /** Call once after the actual character pose and camera updates. */
+  updateFrame(game:Game,pose:PoseSample|undefined,dt:number):void{
+    const st=game.state,p=st.player,now=audioEngine.ctx?.currentTime??0;
+    this.liveMusic=true;this.musicSeed=st.seed;this.musicDuck=st.panel!==null||st.dialog!==null;
+    const mc=this.musicContext;mc.timeOfDay=st.timeOfDay;mc.weather=st.weather;mc.hardcore=st.parental.profile==='adult'&&st.parental.hardcoreUnlocked&&!st.familyMode;
+    mc.lowHp=st.vitals.hp<st.vitals.maxHp*.3;mc.focus=p.anim==='craft'||p.anim==='build'||p.anim==='hammer'||st.craftQueue.length>0;
+    const speed=Math.hypot(p.velocity.x,p.velocity.z);
+    const gait=gaitFor(pose?.anim??p.anim,p.mounted,!!p.swimming,p.crouching,speed);
+    this.phaseDriven=!!pose||p.mounted;
+    if(now>=this.nextEnv){this.nextEnv=now+.4;
+      mc.nearWater=game.heightAt(p.position.x,p.position.z)<game.waterLevel+4;
+      mc.nearFire=(st.camp.x-p.position.x)**2+(st.camp.z-p.position.z)**2<8**2;
+      if(!mc.nearFire)for(const b of st.builds)if(b.id==='campfire'&&(b.x-p.position.x)**2+(b.z-p.position.z)**2<8**2){mc.nearFire=true;break;}
+      this.setEnvironment(environmentAt(p.position,st.builds,st.resources,mc.nearWater),st.batterySaver);
     }
-    const out = ctx.createGain();
-    out.gain.value = 0;
-    node.connect(out);
-    out.connect(this.bus!);
-    if (lfo) {
-      const osc = ctx.createOscillator();
-      osc.frequency.value = lfo.rate;
-      const depth = ctx.createGain();
-      depth.gain.value = lfo.depth;
-      osc.connect(depth).connect(out.gain);
-      osc.start();
-    }
-    src.start();
-    return out;
+    if(this.env==='inside'&&(st.weather==='rain'||st.weather==='storm')&&now>=this.roofRainAt&&now>0){this.roofRainAt=now+1.2;audioEngine.play('roof-rain',undefined,.45,'ambience');}
+    if(!this.phaseDriven||(!p.grounded&&gait!=='swim'&&gait!=='horse')){this.stride.reset();return;}
+    if(!this.stride.tick(pose,gait,dt,speed))return;
+    const q=this.surfaceProbe;q.x=p.position.x;q.z=p.position.z;q.inWater=p.inWater;q.height=game.heightAt(q.x,q.z);q.waterLevel=game.waterLevel;q.weather=st.weather;q.builds=st.builds;
+    q.slope=Math.max(Math.abs(game.heightAt(q.x+1,q.z)-q.height),Math.abs(game.heightAt(q.x,q.z+1)-q.height));
+    audioEngine.play(stepSound(clientSurface(q),gait),undefined,gaitGain(gait,st.equipment.feet));
   }
-
-  private filter(type: BiquadFilterType, freq: number, q = 0.7): BiquadFilterNode {
-    const f = this.ctx!.createBiquadFilter();
-    f.type = type;
-    f.frequency.value = freq;
-    f.Q.value = q;
-    return f;
-  }
-
-  private buildBeds(): void {
-    if (!this.ctx || this.beds.size) return;
-    this.beds.set('wind', this.loopNoise([this.filter('lowpass', 520)], { rate: 0.11, depth: 0.03 }));
-    this.beds.set('rain', this.loopNoise([this.filter('highpass', 1400), this.filter('lowpass', 7000)]));
-    this.beds.set('water', this.loopNoise([this.filter('bandpass', 650, 0.8)], { rate: 0.2, depth: 0.02 }));
-    // Chirping layers are scheduled one voice at a time; their node only holds the layer level.
-    for (const k of ['birds', 'night', 'frogs', 'cicadas'] as const) {
-      const g = this.ctx.createGain();
-      g.gain.value = 0;
-      g.connect(this.bus!);
-      this.beds.set(k, g);
-    }
-    this.scheduleVoices();
-  }
-
-  private level(k: BedName): number {
-    return this.beds.get(k)?.gain.value ?? 0;
-  }
-
-  private voice(layer: BedName, freqs: number[], opts: { type: OscillatorType; dur: number; gain: number; slide?: number }): void {
-    const ctx = this.ctx;
-    const bed = this.beds.get(layer);
-    if (!ctx || !bed) return;
-    const t = ctx.currentTime + 0.01;
-    freqs.forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = opts.type;
-      const t0 = t + i * (opts.dur * 0.9);
-      osc.frequency.setValueAtTime(f, t0);
-      if (opts.slide) osc.frequency.exponentialRampToValueAtTime(f * opts.slide, t0 + opts.dur);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(opts.gain, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + opts.dur);
-      osc.connect(g).connect(bed);
-      osc.start(t0);
-      osc.stop(t0 + opts.dur + 0.05);
-    });
-    this.note(`bed-${layer}`);
-  }
-
-  private scheduleVoices(): void {
-    const loop = (layer: BedName, minMs: number, maxMs: number, fire: () => void) => {
-      const tick = () => {
-        if (this.enabled && this.level(layer) > 0.01) fire();
-        this.timers.push(window.setTimeout(tick, minMs + Math.random() * (maxMs - minMs)));
-      };
-      this.timers.push(window.setTimeout(tick, 400 + Math.random() * 1200));
-    };
-    loop('birds', 1400, 4200, () => {
-      const base = 2400 + Math.random() * 1600;
-      this.voice('birds', [base, base * 1.25, base * 0.9].slice(0, 2 + Math.floor(Math.random() * 2)), { type: 'sine', dur: 0.11, gain: 0.5, slide: 1.12 });
-    });
-    loop('night', 120, 260, () => this.voice('night', [4300, 4300], { type: 'sine', dur: 0.05, gain: 0.25 }));
-    loop('frogs', 500, 1500, () => {
-      const f = 150 + Math.random() * 90;
-      this.voice('frogs', [f, f * 1.1, f], { type: 'square', dur: 0.09, gain: 0.18 });
-    });
-    loop('cicadas', 700, 1500, () => this.voice('cicadas', [5200, 5400, 5200, 5400, 5200], { type: 'sawtooth', dur: 0.05, gain: 0.05 }));
-  }
-
-  private clearTimers(): void {
-    for (const t of this.timers) window.clearTimeout(t);
-    this.timers = [];
-    this.musicVoiceTimer = 0;
-  }
-
-  /** Drive beds and the music track from the world. Cheap and idempotent: call every frame. */
-  sync(args: {
-    mapId: 'moontrail' | 'florida';
-    weather: 'clear' | 'rain' | 'storm' | 'fog';
-    timeOfDay: number;
-    season: 'wet' | 'dry';
-    nearWater: boolean;
-  }): void {
-    if (!this.enabled || !this.unlocked || !this.ctx) return;
-    const plan = ambiencePlan(args.mapId, args.weather, args.timeOfDay, args.season, args.nearWater);
-    for (const k of BED_NAMES) {
-      const next = plan.beds[k];
-      if (Math.abs(next - this.bedTarget[k]) < 0.002) continue;
-      this.bedTarget[k] = next;
-      this.beds.get(k)?.gain.setTargetAtTime(next * 0.5, this.ctx.currentTime, 1.2);
-    }
-    if (this.musicWanted && plan.track !== this.musicTrack) void this.startMusic(plan.track);
-  }
-
-  private musicVoiceTimer = 0;
-
-  async startMusic(track = 0): Promise<void> {
-    this.musicWanted = true;
-    if (!this.enabled || !this.unlocked) {
-      this.musicTrack = track;
-      return;
-    }
-    await this.ensure();
-    if (!this.ctx || !this.bus) return;
-    this.musicTrack = ((track % TRACKS.length) + TRACKS.length) % TRACKS.length;
-    window.clearTimeout(this.musicVoiceTimer);
-    const tr = TRACKS[this.musicTrack]!;
-    const idx = this.musicTrack;
-    const play = () => {
-      if (this.musicTrack !== idx || !this.ctx || !this.bus) return;
-      if (this.enabled) this.pad(tr.root, tr.scale);
-      this.musicVoiceTimer = window.setTimeout(play, (tr.gap[0] + Math.random() * (tr.gap[1] - tr.gap[0])) * 1000);
-    };
-    play();
-  }
-
-  private pad(root: number, scale: number[]): void {
-    const ctx = this.ctx!;
-    const t = ctx.currentTime + 0.02;
-    const degree = scale[Math.floor(Math.random() * scale.length)]!;
-    const f = root * Math.pow(2, degree / 12) * (Math.random() < 0.25 ? 0.5 : 1);
-    for (const [mul, gain] of [
-      [1, 0.5],
-      [2.005, 0.12],
-    ] as const) {
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.value = f * mul;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.05 * gain, t + 1.6);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
-      osc.connect(g).connect(this.bus!);
-      osc.start(t);
-      osc.stop(t + 5.7);
-    }
-    this.note(`music-${this.musicTrack}`);
-  }
-
-  private burst(o: { type: BiquadFilterType; freq: number; q?: number; dur: number; gain: number; delay?: number }): void {
-    const ctx = this.ctx;
-    if (!ctx || !this.bus) return;
-    const t = ctx.currentTime + (o.delay ?? 0) + 0.001;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuf();
-    const f = this.filter(o.type, o.freq, o.q ?? 1);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(o.gain, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
-    src.connect(f).connect(g).connect(this.bus);
-    src.start(t, Math.random() * 1.5);
-    src.stop(t + o.dur + 0.05);
-  }
-
-  private blip(freq: number, to: number, dur: number, gain: number, type: OscillatorType = 'sine'): void {
-    const ctx = this.ctx;
-    if (!ctx || !this.bus) return;
-    const t = ctx.currentTime + 0.001;
-    const osc = ctx.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + dur);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(gain, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g).connect(this.bus);
-    osc.start(t);
-    osc.stop(t + dur + 0.03);
-  }
-
-  footstep(surface: Surface = 'grass'): void {
-    if (!this.enabled || !this.unlocked || !this.ctx) return;
-    const now = performance.now();
-    if (now - this.lastFoot < 180) return;
-    this.lastFoot = now;
-    const g = STEP_GAIN[surface];
-    if (surface === 'grass') this.burst({ type: 'bandpass', freq: 1700, q: 0.9, dur: 0.11, gain: g });
-    else if (surface === 'sand') this.burst({ type: 'lowpass', freq: 900, dur: 0.17, gain: g });
-    else if (surface === 'stone') {
-      this.burst({ type: 'highpass', freq: 2600, dur: 0.06, gain: g });
-      this.blip(1500, 1100, 0.05, g * 0.3, 'triangle');
-    } else if (surface === 'wood') {
-      this.burst({ type: 'bandpass', freq: 420, q: 1.6, dur: 0.1, gain: g });
-      this.blip(170, 95, 0.09, g * 0.8);
-    } else this.burst({ type: 'bandpass', freq: 1200, q: 0.7, dur: 0.26, gain: g, delay: 0.005 });
-    this.note(`step-${surface}`);
-  }
-
-  click(): void {
-    if (!this.enabled || !this.unlocked || !this.ctx) return;
-    this.blip(520, 760, 0.07, 0.12, 'triangle');
-    this.note('ui-click');
-  }
-
-  /** Distant thunder: lightning flash first, the rumble comes later the farther it was. */
-  thunder(distance: number): void {
-    if (!this.enabled || !this.unlocked || !this.ctx) return;
-    const delay = Math.min(4, distance / 80);
-    this.burst({ type: 'lowpass', freq: 220, q: 0.7, dur: 2.4, gain: Math.max(0.1, 0.5 - distance / 220), delay });
-    this.blip(70, 38, 1.6, 0.18);
-    this.note('thunder');
+  footstep(surface:Surface='grass'):void{if(this.phaseDriven)return;const now=audioEngine.ctx?.currentTime??0;if(!this.enabled||now-this.lastFoot<.18)return;this.lastFoot=now;audioEngine.play(`step-${surface}`);}
+  click():void{if(this.enabled)audioEngine.play('ui-click');}
+  thunder(distance:number):void{if(this.enabled)audioEngine.play('thunder',undefined,Math.max(.08,1-distance/220));}
+  probe():{beds:Partial<Record<BedName,number>>;track:number;seen:string[];running:boolean;voices:number;music:ReturnType<MusicDirector['probe']>}{
+    const beds:Partial<Record<BedName,number>>={};for(const k of BED_NAMES)if(this.targets[k]>.001)beds[k]=+this.targets[k].toFixed(3);
+    const c=audioEngine.ctx;if(c)audioEngine.voices.prune(c.currentTime);
+    return {beds,track:this.musicTrack,seen:[...new Set(audioEngine.log)],running:!!c&&c.state==='running'&&this.enabled,voices:audioEngine.voices.active.length+audioEngine.continuousVoices,music:this.musicDirector.probe(c?.currentTime??0)};
   }
 }

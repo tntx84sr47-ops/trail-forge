@@ -64,6 +64,7 @@ installZoomLock(document.body);
 const ambience = new Ambience();
 const sfx = new Sfx();
 sfx.unlockOnGesture();
+const audioLabMode = new URLSearchParams(location.search).get('audiolab') === '1'; if (audioLabMode) void import('./audio/lab').then(m => m.mountAudioLab(sfx, ambience, getLocale()));
 window.addEventListener(
   'pointerdown',
   () => {
@@ -972,6 +973,7 @@ const bench = benchRequested()
 applyScreenArt();
 
 function frame(now: number) {
+  if (audioLabMode) return;
   if ((window as unknown as { __tfIdle?: boolean }).__tfIdle) {
     requestAnimationFrame(frame);
     return;
@@ -1065,7 +1067,9 @@ function frame(now: number) {
   deskState.moveX = deskState.moveZ = 0;
   deskState.sprint = deskState.crouch = false;
 
+  sfx.sync(game.state, camRig.camera.position, camRig.camera.matrixWorld.elements, dt);
   for (const ev of game.drainEvents()) {
+    sfx.handle(ev, game.state);
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
     actionFx.handle(ev);
@@ -1231,6 +1235,7 @@ function frame(now: number) {
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
+  ambience.updateFrame(game, character.poser, dt);
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt);
