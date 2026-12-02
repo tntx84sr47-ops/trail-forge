@@ -337,5 +337,8 @@
   "menu.load_file": "Load save file",
   "menu.load_code": "Load from code",
   "menu.load_code_prompt": "Paste your save code",
-  "toast.file_saved": "Save file downloaded"
+  "toast.file_saved": "Save file downloaded",
+  "pwa.hint_ios": "Install the game: tap Share, then Add to Home Screen",
+  "pwa.hint_install": "Install the game on your home screen: tap here",
+  "pwa.close": "Close"
 }

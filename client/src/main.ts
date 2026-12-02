@@ -34,6 +34,7 @@ import { installZoomLock } from './input/zoom-lock';
 import { mountHud } from './ui/hud';
 import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
+import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -69,6 +70,8 @@ void restoreAutosave({ command: (c) => game.command(c) })
   .catch(() => false)
   .finally(() => startAutosave(() => game.state, 15_000));
 const hud = mountHud(uiRoot, game);
+registerServiceWorker(__TF_BUILD_SHA__);
+mountInstallHint({ force: new URLSearchParams(location.search).has('pwahint') });
 
 /** P8 — global error → tappable report toast */
 window.onerror = () => {
