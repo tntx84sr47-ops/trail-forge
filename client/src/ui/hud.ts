@@ -1970,6 +1970,28 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         persist();
         renderPanel();
       });
+    } else if (p === 'away') {
+      const a = game.state.away;
+      const rows: string[] = [];
+      if (a) {
+        const row = (ico: string, text: string) => `<div class="away-row"><span class="away-ico">${ico}</span><b>${text}</b></div>`;
+        if (a.farmsTotal > 0)
+          rows.push(row('🌾', fmt(a.farmsReady > 0 ? 'away.farms' : 'away.farms_wait', { n: a.farmsReady, m: a.farmsTotal })));
+        if (a.built) rows.push(row('🏗️', fmt('away.built', { n: a.built })));
+        if (a.tiers) rows.push(row('🏘️', fmt('away.tiers', { n: a.tiers })));
+        if (a.popDelta) rows.push(row('👪', fmt(a.popDelta > 0 ? 'away.pop_up' : 'away.pop_down', { n: Math.abs(a.popDelta) })));
+        if (a.caravans) rows.push(row('🐪', fmt('away.caravans', { n: a.caravans })));
+        if (a.raids || a.repelled || a.wars) rows.push(row('⚔️', fmt('away.raids', { n: a.raids + a.repelled + a.wars, k: a.repelled })));
+        const sg = (n: number) => (n > 0 ? `+${n}` : String(n));
+        const st = a.stock;
+        if (st.food || st.wood || st.stone || st.coins)
+          rows.push(row('📦', fmt('away.stock', { food: sg(st.food), wood: sg(st.wood), stone: sg(st.stone), coins: sg(st.coins) })));
+        if (a.laborGain >= 1) rows.push(row('💪', fmt('away.labor', { n: Math.round(a.laborGain) })));
+        if (!rows.length) rows.push(row('🌙', t('away.quiet')));
+      }
+      const mins = a ? Math.round(a.awaySec / 60) : 0;
+      const when = mins >= 1440 ? fmt('away.days', { n: Math.round(mins / 1440) }) : mins >= 60 ? fmt('away.hours', { n: Math.round(mins / 60) }) : fmt('away.mins', { n: Math.max(1, mins) });
+      panelEl.innerHTML = `<h3>${t('away.title')}</h3><p class="away-when">${fmt('away.when', { t: when })}</p><div class="away-list">${rows.join('')}</div>${a && a.awaySec > a.simSec ? `<p class="away-cap">${t('away.cap')}</p>` : ''}<button type="button" class="away-ok" data-x="1">${t('away.ok')}</button>`;
     } else if (p === 'travel') {
       const loc = getLocale();
       const here = nearestSignpost(game.state, 6);
@@ -2862,6 +2884,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         aimPathEl.style.display = 'none';
         aimPathEl.innerHTML = '';
       }
+      if (g.state.away && g.state.panel === null) g.command({ type: 'openPanel', panel: 'away' });
       root.classList.toggle('family', g.state.familyMode);
       root.classList.toggle('playing', g.state.panel !== 'menu');
       if (!tutDismissed) {

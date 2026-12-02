@@ -1,5 +1,7 @@
 export { goalMarkers } from './goals.ts';
 export type { GoalMarker } from './goals.ts';
+export { AWAY_CAP_SEC, AWAY_MIN_SEC, awayEmpty } from './away.ts';
+export type { AwayReport } from './away.ts';
 export { createGame } from './create-game.ts';
 export {
   serializeState,

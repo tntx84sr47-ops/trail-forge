@@ -790,3 +790,11 @@ button.squish { scale: .9; }
 #hud.child-mode .toast { padding: 12px 18px; border-width: 3px; }
 #hud.child-mode .vitals.hide-full .bar.hp:not(.warn),
 #hud.child-mode .vitals.hide-full .bar.sta:not(.warn) { opacity: 1 !important; height: 20px !important; margin: 3px 0 !important; }
+
+.away-when { font-size: calc(17px * var(--text-scale)); margin: 4px 0 10px; }
+.away-list { display: flex; flex-direction: column; gap: 8px; }
+.away-row { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+.away-ico { font-size: 28px; }
+.away-row b { font-size: calc(17px * var(--text-scale)); font-weight: 700; }
+.away-cap { opacity: .7; font-size: calc(13px * var(--text-scale)); }
+.away-ok { min-height: 52px; font-size: calc(20px * var(--text-scale)); font-weight: 800; }

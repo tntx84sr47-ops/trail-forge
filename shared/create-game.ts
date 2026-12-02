@@ -24,6 +24,7 @@ import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
+import { AWAY_CAP_SEC, AWAY_MIN_SEC, sumVillageStock } from './away.ts';
 import {
   seedVillages,
   tickVillages,
@@ -451,6 +452,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     selectedVillageId: null,
     discovered: ['camp'],
     childMode: false,
+    away: null,
     walkTarget: null,
     simTime: 0,
     coins: 40,
@@ -1282,6 +1284,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.dialog = null;
             state.focusNativeId = null;
           }
+          if (state.panel === 'away' && cmd.panel !== 'away') state.away = null;
           state.panel = cmd.panel;
           break;
         case 'setHeroLook':
@@ -1394,9 +1397,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.save_invalid' });
             break;
           }
+          const lastWall = blob.state?.labor?.lastWallMs;
+          const laborBefore = blob.state?.labor?.points ?? 0;
           applySaveBlob(state, blob);
           state.saveCode = cmd.code;
           pending.push({ type: 'toast', key: 'toast.save_loaded' });
+          const awaySec = typeof lastWall === 'number' ? (Date.now() - lastWall) / 1000 : 0;
+          if (awaySec >= AWAY_MIN_SEC) {
+            const rep = api.catchUp(awaySec);
+            rep.laborGain = Math.max(0, state.labor.points - laborBefore);
+            state.away = rep;
+          }
           break;
         }
         case 'plantFarm': {
@@ -2714,6 +2725,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       return hashVillages(state);
     },
     catchUp(offlineSec: number) {
+      const sim = Math.min(AWAY_CAP_SEC, Math.max(0, offlineSec));
+      const count: Record<string, number> = {};
+      const stock0 = sumVillageStock(state.villages);
+      const pop0 = state.villages.reduce((n, v) => n + v.population.length, 0);
       catchUpVillages(
         state,
         offlineSec,
@@ -2724,10 +2739,42 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           hardcore: !!state.parental.hardcoreUnlocked && !state.familyMode,
           playerPos: state.player.position,
           simTime: state.simTime,
-          toast: () => {},
+          toast: (key) => {
+            count[key] = (count[key] ?? 0) + 1;
+          },
         },
         villageSeqs,
       );
+      let farmsReady = 0;
+      for (const f of state.farms) {
+        if (f.ready) continue;
+        f.growT -= sim;
+        if (f.growT <= 0) {
+          f.ready = true;
+          farmsReady++;
+        }
+      }
+      const stock1 = sumVillageStock(state.villages);
+      return {
+        awaySec: Math.round(offlineSec),
+        simSec: Math.round(sim),
+        farmsReady,
+        farmsTotal: state.farms.length,
+        laborGain: 0,
+        built: count['toast.village_built'] ?? 0,
+        tiers: count['toast.village_tier'] ?? 0,
+        caravans: count['toast.village_caravan'] ?? 0,
+        raids: count['toast.village_raid'] ?? 0,
+        repelled: count['toast.village_raid_repel'] ?? 0,
+        wars: count['toast.village_war'] ?? 0,
+        popDelta: state.villages.reduce((n, v) => n + v.population.length, 0) - pop0,
+        stock: {
+          food: Math.round(stock1.food - stock0.food),
+          wood: Math.round(stock1.wood - stock0.wood),
+          stone: Math.round(stock1.stone - stock0.stone),
+          coins: Math.round(stock1.coins - stock0.coins),
+        },
+      };
     },
   };
 

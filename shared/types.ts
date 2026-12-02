@@ -117,6 +117,7 @@ export type PanelId =
   | 'village'
   | 'craftmap'
   | 'travel'
+  | 'away'
   | 'hero'
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
@@ -336,6 +337,8 @@ export interface GameState {
   discovered: string[];
   /** K5: child profile — bigger buttons, minimal HUD, auto-run, tap-to-walk, simpler texts. */
   childMode: boolean;
+  /** K6: summary of the catch-up simulation after a long absence (not saved). */
+  away: import('./away.ts').AwayReport | null;
   walkTarget: { x: number; z: number; t: number } | null;
   /** Elapsed sim seconds (deterministic clock). */
   simTime: number;
@@ -481,7 +484,7 @@ export interface Game {
   /** Test-only: advance village sim by N game days. */
   fastForward(days: number): void;
   villageHash(): string;
-  catchUp(offlineSec: number): void;
+  catchUp(offlineSec: number): import('./away.ts').AwayReport;
 }
 
 export interface CreateGameOpts {
