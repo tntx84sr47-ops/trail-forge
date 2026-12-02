@@ -176,7 +176,14 @@ test.describe('G graphics land shots', () => {
     for (const scene of SCENES) {
       await scene.run(page);
       await page.waitForTimeout(1100);
-      const info = await page.evaluate(() => (window as unknown as { __tf: { sceneInfo: () => { drawCalls: number } } }).__tf.sceneInfo());
+      const measure = () =>
+        page.evaluate(() => (window as unknown as { __tf: { sceneInfo: () => { drawCalls: number } } }).__tf.sceneInfo());
+      let info = await measure();
+      // The in-game governor (fauna thinning above 150 calls) needs a few frames; at ~3 FPS software rendering allow it up to 6 s.
+      for (let i = 0; i < 4 && info.drawCalls > 150; i++) {
+        await page.waitForTimeout(1500);
+        info = await measure();
+      }
       maxCalls = Math.max(maxCalls, info.drawCalls);
       console.log('DRAWS', scene.id, info.drawCalls);
       const shot = path.join(outDir, `G-${scene.id}-land.png`);

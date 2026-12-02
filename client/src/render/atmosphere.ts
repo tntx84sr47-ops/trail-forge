@@ -58,71 +58,37 @@ export function installHeightFog(): void {
   };
 }
 
-let glowTex: THREE.CanvasTexture | null = null;
-function glowTexture(): THREE.CanvasTexture {
-  if (glowTex) return glowTex;
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d')!;
-  const grd = g.createRadialGradient(64, 64, 2, 64, 64, 62);
-  grd.addColorStop(0, 'rgba(255,214,140,1)');
-  grd.addColorStop(0.25, 'rgba(255,160,70,0.55)');
-  grd.addColorStop(0.6, 'rgba(255,110,30,0.16)');
-  grd.addColorStop(1, 'rgba(255,90,20,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 128, 128);
-  glowTex = new THREE.CanvasTexture(c);
-  glowTex.colorSpace = THREE.SRGBColorSpace;
-  return glowTex;
+let glowEl: HTMLDivElement | null = null;
+
+/**
+ * Soft campfire glow as a screen-space radial gradient (zero draw calls, zero scene objects).
+ * Placed just above the canvas and below the HUD; hidden on Low graphics.
+ */
+export function updateFireGlow(
+  canvas: HTMLElement,
+  on: boolean,
+  strength: number,
+  flicker: number,
+  screen: { x: number; y: number; scale: number } | null,
+): void {
+  if (!glowEl) {
+    glowEl = document.createElement('div');
+    glowEl.id = 'fire-glow';
+    glowEl.setAttribute('aria-hidden', 'true');
+    canvas.insertAdjacentElement('afterend', glowEl);
+  }
+  const show = on && !!screen;
+  if (!show || !screen) {
+    glowEl.style.display = 'none';
+    return;
+  }
+  const r = Math.max(40, Math.min(230, 150 * screen.scale));
+  glowEl.style.display = 'block';
+  glowEl.style.opacity = String(Math.min(1, (0.25 + 0.6 * strength) * flicker));
+  glowEl.style.width = glowEl.style.height = `${r * 2}px`;
+  glowEl.style.transform = `translate(${screen.x - r}px, ${screen.y - r}px)`;
 }
 
-/** Soft halo + a flat light pool on the ground around the fire; returns the group (hidden on Low). */
-export function ensureFireGlow(fire: THREE.Object3D): THREE.Group {
-  let glow = fire.getObjectByName('fire-glow') as THREE.Group | undefined;
-  if (glow) return glow;
-  glow = new THREE.Group();
-  glow.name = 'fire-glow';
-  const mat = new THREE.SpriteMaterial({
-    map: glowTexture(),
-    color: 0xffffff,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    fog: false,
-  });
-  const halo = new THREE.Sprite(mat);
-  halo.name = 'halo';
-  halo.position.y = 0.9;
-  halo.scale.set(5.5, 5.5, 1);
-  halo.raycast = () => undefined;
-  glow.add(halo);
-  const pool = new THREE.Mesh(
-    new THREE.CircleGeometry(4.2, 28),
-    new THREE.MeshBasicMaterial({
-      map: glowTexture(),
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      opacity: 0.4,
-      fog: false,
-    }),
-  );
-  pool.name = 'pool';
-  pool.raycast = () => undefined;
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.y = 0.06;
-  glow.add(pool);
-  fire.add(glow);
-  return glow;
-}
-
-/** strength 0..1 (dusk/night = 1); `on` false hides it entirely. */
-export function updateFireGlow(fire: THREE.Object3D, on: boolean, strength: number, flicker: number): void {
-  const glow = ensureFireGlow(fire);
-  glow.visible = on;
-  if (!on) return;
-  const halo = glow.getObjectByName('halo') as THREE.Sprite;
-  const pool = glow.getObjectByName('pool') as THREE.Mesh;
-  (halo.material as THREE.SpriteMaterial).opacity = (0.22 + 0.55 * strength) * flicker;
-  (pool.material as THREE.MeshBasicMaterial).opacity = (0.12 + 0.42 * strength) * flicker;
+export function fireGlowVisible(): boolean {
+  return !!glowEl && glowEl.style.display !== 'none';
 }

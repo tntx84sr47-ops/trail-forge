@@ -1046,3 +1046,9 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .icon-btn .gi { width: 28px; height: 28px; vertical-align: middle; }
 .cs-make .gi, .cs-goal .gi, .cs-map .gi { width: 22px; height: 22px; vertical-align: middle; }
 .craft-chip .gi { width: 16px; height: 16px; }
+
+#fire-glow {
+  position: absolute; left: 0; top: 0; display: none; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,205,120,.5) 0%, rgba(255,150,60,.2) 30%, rgba(255,110,30,.06) 62%, rgba(255,90,20,0) 100%);
+  will-change: transform, opacity;
+}

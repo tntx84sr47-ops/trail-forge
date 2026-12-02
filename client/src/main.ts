@@ -40,7 +40,7 @@ import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
-import { atmosphere, installHeightFog, updateFireGlow } from './render/atmosphere';
+import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible } from './render/atmosphere';
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -176,6 +176,7 @@ let lastGovQuality = '';
 installHeightFog();
 
 /** R5 lighting/atmosphere (valley fog, golden-hour palette, fire glow, softer sun shadows): off on Low and in battery saver. */
+const fireWorld = new THREE.Vector3();
 function atmosphereOn(): boolean {
   return game.state.quality !== 'low' && !game.state.batterySaver;
 }
@@ -337,7 +338,7 @@ function refreshTfApi() {
         shadows: renderer.shadowMap.enabled,
         heightFog: atmosphere.heightFog.value,
         shadowRadius: sky.sun.shadow.radius,
-        fireGlow: !!camp.getObjectByName('fire-glow')?.visible,
+        fireGlow: fireGlowVisible(),
         toneMapping: renderer.toneMapping,
         pressure: fauna.pressure,
         drawCalls: info.render.calls,
@@ -1113,7 +1114,21 @@ function frame(now: number) {
       flame.scale.set(flick, 0.85 + flick * 0.3, flick);
       const tod = game.state.timeOfDay;
       const duskK = tod < 0.22 || tod > 0.78 ? 1 : tod < 0.32 || tod > 0.68 ? 0.5 : 0;
-      updateFireGlow(fire, atmosphereOn(), duskK, flick);
+      let glowScreen: { x: number; y: number; scale: number } | null = null;
+      if (atmosphereOn()) {
+        fire.getWorldPosition(fireWorld);
+        fireWorld.y += 0.8;
+        const dist = fireWorld.distanceTo(camRig.camera.position);
+        fireWorld.project(camRig.camera);
+        if (fireWorld.z < 1 && Math.abs(fireWorld.x) < 1.4 && Math.abs(fireWorld.y) < 1.4 && dist < 60) {
+          glowScreen = {
+            x: (fireWorld.x * 0.5 + 0.5) * window.innerWidth,
+            y: (-fireWorld.y * 0.5 + 0.5) * window.innerHeight,
+            scale: Math.min(1.6, 14 / Math.max(dist, 3)),
+          };
+        }
+      }
+      updateFireGlow(renderer.domElement, atmosphereOn(), duskK, flick, glowScreen);
       const light = fire.children.find((ch) => (ch as THREE.PointLight).isPointLight) as THREE.PointLight | undefined;
       if (light) {
         light.intensity = (game.state.timeOfDay < 0.22 || game.state.timeOfDay > 0.78 ? 2.4 : 1.35) * flick;
