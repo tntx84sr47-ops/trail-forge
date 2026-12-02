@@ -12,3 +12,6 @@
 | UI fonts Outfit + Source Serif 4 | Google Fonts | OFL | |
 
 Upstream Quaternius pages historically CC0; do not add packs under Quaternius Asset License (QAL).
+
+## UI icons (`client/public/icons/*.svg`)
+Original flat icons drawn for this project by `scripts/gen-icons.py` (no third-party artwork); released as CC0.

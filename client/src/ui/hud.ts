@@ -1,5 +1,6 @@
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
 import { ITEMS } from '../data/items';
+import { gi, ico, esc, itemIco, iconizeText } from './gicon';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
 import { ALBUM_CARDS, GEAR } from '@shared/data.ts';
@@ -143,17 +144,21 @@ function itemName(id: string): string {
   return v !== k ? v : id;
 }
 
-function fmt(key: string, args?: Record<string, string | number>) {
-  let s = t(key);
+function fmt(key: string, args?: Record<string, string | number>, rich = false) {
+  let s = rich ? esc(t(key)) : t(key);
   if (args)
     for (const [k, v] of Object.entries(args)) {
       // ids in toast args are shown as names with their icon, never as raw ids
       let shown = String(v);
-      if (k === 'item' || k === 'id') shown = `${ITEMS[shown as keyof typeof ITEMS]?.icon ?? ''} ${itemName(shown)}`.trim();
-      else if (k === 'station') shown = t('station.' + shown);
+      if (k === 'item' || k === 'id') {
+        shown = rich
+          ? `${itemIco(shown)} ${esc(itemName(shown))}`.trim()
+          : `${ITEMS[shown as keyof typeof ITEMS]?.icon ?? ''} ${itemName(shown)}`.trim();
+      } else if (k === 'station') shown = rich ? esc(t('station.' + shown)) : t('station.' + shown);
+      else if (rich) shown = k === 'icon' ? ico(shown) : esc(shown);
       s = s.replace(`{${k}}`, shown);
     }
-  return s;
+  return rich ? iconizeText(s) : s;
 }
 
 /** Real camera projection for HUD overlays (set by main.ts each frame). Claude fix: overlays used a
@@ -190,8 +195,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="top-actions">
         <span class="fps-chip"><i id="fps">0</i> FPS</span>
         <div id="perfHud" class="perf-hud" hidden></div>
-        <button type="button" class="icon-btn" data-act="craft" title="craft">🔨</button>
-        <button type="button" class="icon-btn" data-act="bag" title="bag">🎒</button>
+        <button type="button" class="icon-btn" data-act="craft" title="craft">${gi('hammer')}</button>
+        <button type="button" class="icon-btn" data-act="bag" title="bag">${gi('bag')}</button>
         <button type="button" class="icon-btn" data-act="menu" title="menu">☰</button>
         <button type="button" class="chip tiny" data-act="lang">EN</button>
       </div>
@@ -235,7 +240,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim" hidden></button>
       <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
       <button type="button" class="orb attack" data-btn="action" data-i18n-aria="btn.action" aria-label="Action">
-        <span class="orb-ico" id="actionIco">✊</span>
+        <span class="orb-ico" id="actionIco">${gi('fist')}</span>
         <span class="orb-cap" id="actionCap" hidden></span>
         <svg class="orb-ring" viewBox="0 0 84 84" aria-hidden="true"><circle id="actionRing" cx="42" cy="42" r="36" /></svg>
       </button>
@@ -344,14 +349,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const levelBanner = root.querySelector('#levelBanner') as HTMLElement;
   let levelBannerTimer = 0;
   const toastQueue: { el: HTMLElement; until: number }[] = [];
-  function pushToast(text: string, ms = 3000) {
+  function pushToast(text: string, ms = 3000, html = false) {
     while (toastQueue.length >= 2) {
       const old = toastQueue.shift();
       old?.el.remove();
     }
     const el = document.createElement('div');
     el.className = 'toast-item';
-    el.textContent = text;
+    if (html) el.innerHTML = text;
+    else el.textContent = text;
     toastStack.appendChild(el);
     const until = performance.now() + ms;
     toastQueue.push({ el, until });
@@ -460,18 +466,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       .slice(0, 4)
       .map(
         (c) =>
-          `<button type="button" class="hint-craft ${c.ready ? 'ready' : ''}" data-craft-recipe="${c.recipeId}" title="${c.label}">${c.icon}${c.ready ? '✓' : ''}</button>`,
+          `<button type="button" class="hint-craft ${c.ready ? 'ready' : ''}" data-craft-recipe="${c.recipeId}" title="${c.label}">${ico(c.icon)}${c.ready ? '✓' : ''}</button>`,
       )
       .join('');
     const line1 = `<div class="hint-line hint-now"><span class="hint-k">${t('hint.can')}:</span>${craftIcons || '<span class="hint-empty">—</span>'}</div>`;
     const goal = local.goal;
     const haveNeed = goal
-      ? `${goal.icon} ${goal.label}: ${Object.keys(goal.need)
+      ? `${ico(goal.icon)} ${goal.label}: ${Object.keys(goal.need)
           .map((id) => {
             const have = goal.have[id as keyof typeof goal.have] ?? 0;
             const need = goal.need[id as keyof typeof goal.need] ?? 0;
             const miss = have < need;
-            return `<span class="${miss ? 'need-miss' : 'need-ok'}">${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${have}/${need}</span>`;
+            return `<span class="${miss ? 'need-miss' : 'need-ok'}">${ico(ITEMS[id as keyof typeof ITEMS]?.icon ?? id)}${have}/${need}</span>`;
           })
           .join(' ')}`
       : '';
@@ -481,7 +487,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const line3 =
       goal && Object.keys(goal.missing).length
         ? `<div class="hint-line hint-miss">${t('hint.still')} ${Object.entries(goal.missing)
-            .map(([id, n]) => `<span class="need-miss">${ITEMS[id as keyof typeof ITEMS]?.icon ?? id}${n}</span>`)
+            .map(([id, n]) => `<span class="need-miss">${ico(ITEMS[id as keyof typeof ITEMS]?.icon ?? id)}${n}</span>`)
             .join(' ')}</div>`
         : '';
     bits.push(
@@ -1387,13 +1393,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         </div>`;
       };
       const inv = game.state.inventory
-        .map((s) => row('give', s.id, ITEMS[s.id]?.icon ?? '?', s.qty, unitPrice(v, s.id, rel, 'sell')))
+        .map((s) => row('give', s.id, ico(ITEMS[s.id]?.icon ?? '?'), s.qty, unitPrice(v, s.id, rel, 'sell')))
         .join('');
       const stockKeys = ['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods'] as const;
       const stock = stockKeys
         .map((k) => {
           const sell = sellableAmount(v, k);
-          return sell <= 0 ? '' : row('take', k, ITEMS[k]?.icon ?? '📦', sell, unitPrice(v, k, rel, 'buy'));
+          return sell <= 0 ? '' : row('take', k, ico(ITEMS[k]?.icon ?? '📦'), sell, unitPrice(v, k, rel, 'buy'));
         })
         .join('');
       const offer = applyTrade(v, game.state.inventory, d.offer, rel);
@@ -1444,7 +1450,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const gifts = game.state.inventory
         .map(
           (s) =>
-            `<button type="button" data-gf="${s.id}">${ITEMS[s.id]?.icon ?? '?'} ${s.id} ×${s.qty}</button>`,
+            `<button type="button" data-gf="${s.id}">${ico(ITEMS[s.id]?.icon ?? '?')} ${s.id} ×${s.qty}</button>`,
         )
         .join('');
       body = `<p>${t('dialog.gift_pick')}</p><div class="row">${gifts || '—'}</div>
@@ -1835,7 +1841,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
               ? spec.name.en
               : spec.name.ru
             : t('craftmap.gather');
-          return `<li>${ITEMS[id]?.icon ?? '•'} ${itemName(id)}: ${have}/${qty} · ${where}</li>`;
+          return `<li>${ico(ITEMS[id]?.icon ?? '•')} ${itemName(id)}: ${have}/${qty} · ${where}</li>`;
         })
         .join('');
       sheet?.classList.add('has-card');
@@ -2024,7 +2030,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                   : `−${v.missing}`;
             const cls = v.locked ? 'locked' : v.can ? 'can' : 'miss';
             return `<button type="button" class="cs-tile ${cls} ${v.r.id === craftSel ? 'sel' : ''}" data-rid="${v.r.id}">
-              <span class="cs-ico">${v.icon}</span>
+              <span class="cs-ico">${ico(v.icon)}</span>
               <span class="cs-nm">${v.name}</span>
               ${v.r.qty > 1 ? `<span class="cs-q">×${v.r.qty}</span>` : ''}
               <span class="cs-badge">${badge}</span>
@@ -2046,7 +2052,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             ? `<button type="button" class="cs-go" data-go="${maker.id}">${t('craft.go_make')}</button>`
             : `<small class="cs-src">${t(RAW_SOURCES.includes(id) ? 'craft.src.' + id : 'craft.src.other')}</small>`;
         return `<li class="${ok ? 'ok' : 'no'}">
-          <span class="cs-ci">${ITEMS[id as keyof typeof ITEMS]?.icon ?? '•'}</span>
+          <span class="cs-ci">${ico(ITEMS[id as keyof typeof ITEMS]?.icon ?? '•')}</span>
           <span class="cs-cn">${itemName(id)}</span>
           <b class="cs-cq">${have}/${need}</b>
           ${hint}
@@ -2089,7 +2095,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <button type="button" data-q="max" ${sel.max <= 1 ? 'disabled' : ''}>${t('craft.qty_max')}${sel.max > 1 ? ` ${sel.max}` : ''}</button>
         </div>`;
     const detail = `<div class="cs-dscroll">
-      <div class="cs-hero ${sel.can ? 'can' : ''}"><span>${sel.icon}</span></div>
+      <div class="cs-hero ${sel.can ? 'can' : ''}"><span>${ico(sel.icon)}</span></div>
       <h4 class="cs-title">${sel.name}${sel.r.qty > 1 ? ` <small>×${sel.r.qty}</small>` : ''}</h4>
       ${desc !== 'craft.desc.' + sel.out ? `<p class="cs-desc">${desc}</p>` : ''}
       <ul class="cs-costs">${costRows}${stationRow}${laborRow}</ul>
@@ -2101,10 +2107,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="cs-dfoot">
       ${qtyRow}
       <div class="cs-actions">
-        <button type="button" class="cs-make" data-make="1" ${canMake ? '' : 'disabled'}>🔨 ${
+        <button type="button" class="cs-make" data-make="1" ${canMake ? '' : 'disabled'}>${gi('hammer')} ${
           single ? (sel.r.meta?.place || sel.r.meta?.farm ? t('craft.make_place') : t('craft.make')) : fmt('craft.make_n', { n: craftQty })
         }</button>
-        <button type="button" class="cs-goal ${isGoal ? 'on' : ''}" data-goal="1" title="${isGoal ? t('craft.goal_on') : t('craft.goal')}">📌</button>
+        <button type="button" class="cs-goal ${isGoal ? 'on' : ''}" data-goal="1" title="${isGoal ? t('craft.goal_on') : t('craft.goal')}">${gi('pin')}</button>
       </div></div>`;
 
     const queue = st.craftQueue.length
@@ -2132,7 +2138,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="cs-head">
         <h3>${t('craft.title')}</h3>
         <span class="cs-near">${nearHtml}</span>
-        <button type="button" class="cs-map" data-cmap="1">🗺️</button>
+        <button type="button" class="cs-map" data-cmap="1">${gi('map')}</button>
         <button type="button" class="pn-x" data-x="1" aria-label="${t('ui.close')}">✕</button>
       </div>
       <div class="cs-tabs">${tabs}</div>
@@ -2227,7 +2233,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const j = q[0]!;
     const r = RECIPES.find((x) => x.id === j.recipeId);
     const left = Math.max(0, Math.ceil(q.reduce((a, x) => a + x.duration - x.progress, 0)));
-    const txt = `${r ? recipeIcon(r) : '✨'} ${left}${getLocale() === 'en' ? 's' : 'с'}${q.length > 1 ? ` +${q.length - 1}` : ''}`;
+    const txt = `${r ? ico(recipeIcon(r)) : gi('spark')} ${left}${getLocale() === 'en' ? 's' : 'с'}${q.length > 1 ? ` +${q.length - 1}` : ''}`;
     if (!chip) {
       chip = document.createElement('span');
       chip.className = 'craft-chip';
@@ -2236,7 +2242,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     if (txt !== craftChipTxt) {
       craftChipTxt = txt;
-      (chip.firstChild as HTMLElement).textContent = txt;
+      (chip.firstChild as HTMLElement).innerHTML = txt;
     }
     (chip.lastChild as HTMLElement).style.width = `${Math.min(100, (j.progress / Math.max(0.1, j.duration)) * 100)}%`;
   }
@@ -2300,11 +2306,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const stats = g ? ` · 🛡 ${g.armor ?? 0}%${g.warmth ? ` · 🔥 +${g.warmth}` : ''}${g.bagSlots ? ` · 🎒 +${g.bagSlots}` : ''}` : '';
         const hot = def.tool
           ? `<div class="inv-slots"><span>${t('inv.to_hotbar')}</span>${st.hotbar
-              .map((id, i) => `<button type="button" data-hb="${i}">${i + 1}<small>${id ? ITEMS[id]?.icon ?? '' : '·'}</small></button>`)
+              .map((id, i) => `<button type="button" data-hb="${i}">${i + 1}<small>${id ? ico(ITEMS[id]?.icon ?? '') : '·'}</small></button>`)
               .join('')}</div>`
           : '';
         card = `<div class="inv-card">
-          <div class="ic-head"><span class="ic-ico">${ITEMS[sel.id]?.icon ?? '?'}</span><b>${nm(sel.id)}</b> ×${sel.qty}</div>
+          <div class="ic-head"><span class="ic-ico">${ico(ITEMS[sel.id]?.icon ?? '?')}</span><b>${nm(sel.id)}</b> ×${sel.qty}</div>
           <p class="muted">${t('inv.kind.' + kind)}${stats}</p>
           <div class="row">
             ${def.use ? `<button type="button" class="ok" data-use="1">${useLbl}</button>` : ''}
@@ -2317,13 +2323,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <div class="inv-gear">${slots
           .map((sl) => {
             const id = st.equipment?.[sl];
-            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? ITEMS[id]?.icon ?? '?' : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
+            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? ico(ITEMS[id]?.icon ?? '?') : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
           })
           .join('')}</div>
         <div class="grid">${st.inventory
           .map(
             (s2, i) =>
-              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${ITEMS[s2.id]?.icon ?? '?'}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
+              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${ico(ITEMS[s2.id]?.icon ?? '?')}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
           )
           .join('')}</div>
         ${card}
@@ -2884,7 +2890,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         .map((g) => {
           const inBag = game.state.inventory.find((i) => i.id === g)?.qty ?? 0;
           const inCart = c?.cargo?.[g] ?? 0;
-          return `<div class="cart-row"><span>${ITEMS[g]?.icon ?? ''} ${t('cart.item.' + g)}</span><small>${t('cart.bag')} ${inBag} · ${t('cart.cart')} ${inCart}</small>
+          return `<div class="cart-row"><span>${ico(ITEMS[g]?.icon ?? '')} ${t('cart.item.' + g)}</span><small>${t('cart.bag')} ${inBag} · ${t('cart.cart')} ${inCart}</small>
             <button type="button" data-cl="${g}" ${near && inBag > 0 ? '' : 'disabled'}>→ ${t('cart.load')}</button>
             <button type="button" data-cu="${g}" ${near && inCart > 0 ? '' : 'disabled'}>← ${t('cart.unload')}</button>
             ${trader ? `<button type="button" data-st="${g}" ${inBag > 0 ? '' : 'disabled'}>${g === wish ? '★ ' : ''}${t('cart.sell')}</button>` : ''}
@@ -2972,7 +2978,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     hotbarEl.innerHTML = game.state.hotbar
       .map((id, i) => {
         const on = i === game.state.hotbarIndex ? 'on' : '';
-        return `<button type="button" class="hb ${on}" data-h="${i}">${id ? ITEMS[id].icon : '·'}<i>${i + 1}</i></button>`;
+        return `<button type="button" class="hb ${on}" data-h="${i}">${id ? ico(ITEMS[id].icon) : '·'}<i>${i + 1}</i></button>`;
       })
       .join('');
     hotbarEl.querySelectorAll('[data-h]').forEach((b) => {
@@ -3028,7 +3034,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       worldPrompt.hidden = false;
       worldPrompt.style.left = `${pos.left}px`;
       worldPrompt.style.top = `${pos.top}px`;
-      worldPrompt.innerHTML = `<span class="wp-ico">💬</span><span class="wp-hold">${t('dialog.talk')}</span>`;
+      worldPrompt.innerHTML = `<span class="wp-ico">${gi('talk')}</span><span class="wp-hold">${t('dialog.talk')}</span>`;
     } else {
       worldPrompt.hidden = true;
     }
@@ -3052,11 +3058,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const done = 1 - n.hp / n.maxHp;
     const pct = Math.round(done * 100);
     const tool = game.state.hotbar[game.state.hotbarIndex];
-    const ico = tool === 'pick' ? '⛏️' : tool === 'axe' ? '🪓' : '✊';
+    const toolIco = gi(tool === 'pick' || tool === 'axe' || tool === 'sickle' ? tool : 'fist');
     // No hold-label here — it overlapped the thought cloud; ring+icon stay on the node
     gatherBar.innerHTML = `
       <div class="gather-card">
-        <b>${ico} ${t('gather.' + n.kind)}</b>
+        <b>${toolIco} ${esc(t('gather.' + n.kind))}</b>
         <div class="gather-hp"><i style="width:${pct}%"></i></div>
       </div>`;
     // World prompt above target (hold text only when clear of combat cluster)
@@ -3069,7 +3075,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const off = circ * (1 - done);
       const nearCombat = pos.left > window.innerWidth - 220 && pos.top > window.innerHeight - 220;
       const hold = nearCombat ? '' : `<span class="wp-hold">${t('gather.hold')}</span>`;
-      worldPrompt.innerHTML = `<span class="wp-ico">${ico}</span>${hold}
+      worldPrompt.innerHTML = `<span class="wp-ico">${toolIco}</span>${hold}
         <svg class="wp-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" style="stroke-dasharray:${circ};stroke-dashoffset:${off}"/></svg>`;
     } else {
       worldPrompt.hidden = true;
@@ -3334,7 +3340,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       toastEl.hidden = true;
       if (rawKey === 'toast.level_up') {
         const a = (args ?? {}) as Record<string, number>;
-        levelBanner.textContent = fmt(key, args) + (a.slots ? ` ${t('toast.level_slot')}` : '') + ` ${t('toast.skill_point')}`;
+        levelBanner.innerHTML = fmt(key, args, true) + (a.slots ? ` ${iconizeText(esc(t('toast.level_slot')))}` : '') + ` ${iconizeText(esc(t('toast.skill_point')))}`;
         levelBanner.hidden = false;
         window.clearTimeout(levelBannerTimer);
         levelBannerTimer = window.setTimeout(() => {
@@ -3342,7 +3348,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }, (window as unknown as { __tfBannerMs?: number }).__tfBannerMs ?? 3000);
         return;
       }
-      pushToast(fmt(key, args), 3000);
+      pushToast(fmt(key, args, true), 3000, true);
     },
     showErrorReportToast() {
       errorToastEl.hidden = false;
@@ -3407,23 +3413,26 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const ico = root.querySelector('#actionIco');
       const cap = root.querySelector('#actionCap') as HTMLElement | null;
       if (ico) {
+        let id: string;
         if (talkN) {
-          ico.textContent = '💬';
+          id = 'talk';
           if (cap) {
             cap.hidden = false;
             cap.textContent = t('dialog.talk');
           }
         } else {
           if (cap) cap.hidden = true;
-          ico.textContent = g.state.nearResourceId
-            ? tool === 'pick'
-              ? '⛏️'
-              : tool === 'axe'
-                ? '🪓'
-                : '✊'
+          id = g.state.nearResourceId
+            ? tool === 'pick' || tool === 'axe' || tool === 'sickle'
+              ? tool
+              : 'fist'
             : g.state.player.mounted
-              ? '🐴'
-              : '✊';
+              ? 'horse'
+              : 'fist';
+        }
+        if (ico.getAttribute('data-ico') !== id) {
+          ico.setAttribute('data-ico', id);
+          ico.innerHTML = gi(id);
         }
       }
       const ring = root.querySelector('#actionRing') as SVGCircleElement | null;

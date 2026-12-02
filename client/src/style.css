@@ -1034,3 +1034,15 @@ html, body { height: 100%; position: fixed; inset: 0; }
   color: #f1dfb2; font: 700 11px Outfit, sans-serif; pointer-events: none;
 }
 .craft-chip i { display: block; height: 2px; margin-top: 2px; background: linear-gradient(90deg, #c4a15a, #ffe38a); border-radius: 1px; }
+
+/* Flat SVG item icons (R4) */
+.gi { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.28em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.orb-ico .gi { width: 40px; height: 40px; vertical-align: middle; }
+.wp-ico .gi { width: 30px; height: 30px; vertical-align: middle; }
+.cs-hero .gi, .ic-ico .gi { width: 38px; height: 38px; }
+.cell .gi { width: 30px; height: 30px; display: block; margin: 0 auto 2px; }
+.hb .gi { width: 28px; height: 28px; vertical-align: middle; }
+.toast-item .gi { width: 1.3em; height: 1.3em; }
+.icon-btn .gi { width: 28px; height: 28px; vertical-align: middle; }
+.cs-make .gi, .cs-goal .gi, .cs-map .gi { width: 22px; height: 22px; vertical-align: middle; }
+.craft-chip .gi { width: 16px; height: 16px; }
