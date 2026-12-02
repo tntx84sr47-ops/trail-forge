@@ -1,3 +1,4 @@
+import {materialSound,finish} from './material';
 /** Original, deterministic PCM synthesis (CC0); no third-party samples. */
 export type Recipe = readonly [seconds: number, frequency: number, endFrequency: number, noise: number, notes?: readonly number[]];
 export const SOUNDS = {
@@ -45,10 +46,11 @@ export function soundGain(n:SoundName):number {
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
   const [seconds,frequency,endFrequency,noise,notes]=SOUNDS[name] as Recipe;
+  const material=materialSound(name,seconds,variant,rate);if(material)return material;
   const out=new Float32Array(Math.ceil(seconds*rate));
   let seed=(variant+1)*76543;
   for(let i=0;i<name.length;i++)seed=Math.imul(seed^name.charCodeAt(i),16777619);
-  let phase=0,low=0,peak=0;
+  let phase=0,low=0;
   const slow=name.startsWith('music-pad-')||name==='animal-wolf'||name==='thunder';
   const count=notes?.length??1;
   for(let i=0;i<out.length;i++){
@@ -66,10 +68,7 @@ export function synthesize(name:SoundName,variant:number,rate=24000):Float32Arra
     if(name==='tree-fall')texture*=.35+.65*Math.exp(-Math.pow((p-.68)*8,2));
     if(name==='eat'||name==='drink'||name==='animal-frog')texture*=.45+.55*Math.abs(Math.sin(t*36));
     const v=env*((1-noise)*tone+noise*texture*3);
-    out[i]=v;peak=Math.max(peak,Math.abs(v));
+    out[i]=v;
   }
-  const scale=PEAK_LIMIT*.85/Math.max(peak,1e-8);
-  for(let i=0;i<out.length;i++)out[i]*=scale;
-  out[0]=0;out[out.length-1]=0;
-  return out;
+  return finish(out,rate,.035);
 }

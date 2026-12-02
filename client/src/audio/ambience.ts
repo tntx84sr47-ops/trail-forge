@@ -1,6 +1,7 @@
 import {ambiencePlan,type BedName,type Surface} from '@shared/audio-plan.ts';
 import {audioEngine} from './engine';
-import {PEAK_LIMIT,type SoundName} from './bank';
+import type {SoundName} from './bank';
+import {bedLoop} from './material';
 import type {Game} from '@shared/types.ts';
 import {environmentAt,clientSurface,environmentMix,type Environment,type SurfaceProbe} from './env';
 import {StrideClock,gaitFor,gaitGain,stepSound,type PoseSample} from './steps';
@@ -14,14 +15,13 @@ export class Ambience {
   private readonly nextSparse=[0,0,0,0];private nextPlan=0;private lastFoot=-Infinity;
   private readonly musicDirector=new MusicDirector();private musicSeed=42;private liveMusic=false;private musicDuck=false;
   private readonly musicContext:MusicContext={timeOfDay:.5,weather:'clear',nearFire:false,nearWater:false,focus:false,lowHp:false,hardcore:false};
-  private readonly stride=new StrideClock();private phaseDriven=false;private nextEnv=0;private env:Environment='field';private roofRainAt=0;
+  private readonly stride=new StrideClock();private phaseDriven=false;private nextEnv=0;private env:Environment='field';private roofRainAt=0;private windHeight=1;private thunderAt=Infinity;private thunderGain=0;
   private readonly filters=new Map<BedName,BiquadFilterNode>();
   private readonly surfaceProbe:SurfaceProbe={x:0,z:0,inWater:false,height:0,waterLevel:0,slope:0,weather:'clear',builds:[]};
   get log():string[]{return audioEngine.log;}
   async ensure():Promise<void>{await audioEngine.ensure();const c=audioEngine.ctx;if(!c||this.unlocked)return;this.unlocked=true;audioEngine.reserveBeds(3);
     for(const [name,freq,type] of [['wind',420,'lowpass'],['rain',7000,'lowpass'],['water',650,'bandpass']] as const){
-      const buf=c.createBuffer(1,3*24000,24000),d=buf.getChannelData(0);let seed=987654321,last=0;
-      for(let i=0;i<d.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;last=.96*last+.04*(seed/2147483648-1);d[i]=last*PEAK_LIMIT*.4*Math.min(1,i/480,(d.length-1-i)/480);}
+      const pcm=bedLoop(name),buf=c.createBuffer(1,pcm.length,24000);buf.getChannelData(0).set(pcm);
       const src=c.createBufferSource();src.buffer=buf;src.loop=true;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();g.gain.value=0;src.connect(f).connect(g).connect(audioEngine.ambience!);src.start();this.beds.set(name,g);this.filters.set(name,f);
     }
   }
@@ -31,8 +31,9 @@ export class Ambience {
   previewMusic(hardcore:boolean):void{this.liveMusic=false;this.musicContext.hardcore=hardcore;this.musicDirector.preview(audioEngine);this.musicWanted=true;}
   sync(args:World):void{
     const c=audioEngine.ctx;if(!this.enabled||!this.unlocked||!c||c.state!=='running')return;const now=c.currentTime;
+    if(now>=this.thunderAt){this.thunderAt=Infinity;audioEngine.play('thunder',undefined,this.thunderGain);}
     if(now>=this.nextPlan){this.nextPlan=now+.25;const plan=ambiencePlan(args.mapId,args.weather,args.timeOfDay,args.season,args.nearWater);
-      for(const k of BED_NAMES){const v=plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.5,now,1.2);}}
+      for(const k of BED_NAMES){const v=k==='wind'?Math.min(.85,plan.beds[k]*this.windHeight):plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.5,now,1.2);}}
       if(plan.track!==this.musicTrack)this.musicTrack=plan.track;
     }
     for(let i=0;i<SPARSE.length;i++){const [bed,name,gap]=SPARSE[i]!;if(now>=this.nextSparse[i]!){this.nextSparse[i]=now+gap*(.8+Math.random()*.6);if(this.targets[bed]>.01)audioEngine.play(name,undefined,this.targets[bed],'ambience');}}
@@ -53,6 +54,7 @@ export class Ambience {
     const gait=gaitFor(pose?.anim??p.anim,p.mounted,!!p.swimming,p.crouching,speed);
     this.phaseDriven=!!pose||p.mounted;
     if(now>=this.nextEnv){this.nextEnv=now+.4;
+      this.windHeight=1+Math.min(.65,Math.max(0,(p.position.y-game.waterLevel)/55));
       mc.nearWater=game.heightAt(p.position.x,p.position.z)<game.waterLevel+4;
       mc.nearFire=(st.camp.x-p.position.x)**2+(st.camp.z-p.position.z)**2<8**2;
       if(!mc.nearFire)for(const b of st.builds)if(b.id==='campfire'&&(b.x-p.position.x)**2+(b.z-p.position.z)**2<8**2){mc.nearFire=true;break;}
@@ -67,7 +69,7 @@ export class Ambience {
   }
   footstep(surface:Surface='grass'):void{if(this.phaseDriven)return;const now=audioEngine.ctx?.currentTime??0;if(!this.enabled||now-this.lastFoot<.18)return;this.lastFoot=now;audioEngine.play(`step-${surface}`);}
   click():void{if(this.enabled)audioEngine.play('ui-click');}
-  thunder(distance:number):void{if(this.enabled)audioEngine.play('thunder',undefined,Math.max(.08,1-distance/220));}
+  thunder(distance:number):void{if(this.enabled&&audioEngine.ctx){const at=audioEngine.ctx.currentTime+Math.min(4,Math.max(0,distance)/80);if(at<this.thunderAt){this.thunderAt=at;this.thunderGain=Math.max(.08,1-distance/220);}}}
   probe():{beds:Partial<Record<BedName,number>>;track:number;seen:string[];running:boolean;voices:number;music:ReturnType<MusicDirector['probe']>}{
     const beds:Partial<Record<BedName,number>>={};for(const k of BED_NAMES)if(this.targets[k]>.001)beds[k]=+this.targets[k].toFixed(3);
     const c=audioEngine.ctx;if(c)audioEngine.voices.prune(c.currentTime);

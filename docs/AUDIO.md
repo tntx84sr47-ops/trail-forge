@@ -131,3 +131,14 @@ foot/hoof contacts. The fixture validates selected audio logic, not zero
 allocations across actual gameplay frames. The lab has environmental buttons
 and a water checkbox rather than full independent sliders for every environment
 parameter. No new shared event or gear ID was invented.
+
+## A2 stage 1 (on A1 stage 4)
+Material DSP: modal resonators for solids; layered band-limited noise for vegetation, water and surfaces; multi-stage tree fall; Karplus–Strong rope; circular filtered environmental beds. Existing SoundName list unchanged. Three variants, 24 kHz mono, RMS target around −29 dBFS, hard PCM peak ceiling .23 (−12.77 dBFS). Pure space impulse responses supplied; indoor IR used in stage 1. Idle warmup is one variant per idle callback; saver disables warmup. Thunder scheduled on audio clock, wind gain scales with altitude. Animal/music/UI recipes still A1 at this stage.
+Validation: full repository `tsc` clean and `vitest` 435/435 green (checked on the integration branch); IR is rendered at the AudioContext sample rate (ConvolverNode rejects mismatched rates). Phone listening pending.
+max peak -12.76618090349794 max abs DC 0.00016726917690700955 max ms 12.491899999999987
+animals 54 centroid 180 3628 flat 0.0002 0.6985 rms -29.6 -29.1 corr 0.385
+materials 48 centroid 122 5393 flat 0.0024 0.9009 rms -31.2 -29.1 corr 0.162
+movement 54 centroid 131 3751 flat 0.0113 0.7461 rms -30.1 -29.1 corr 0.4
+music 30 centroid 149 2203 flat 0.0 0.3852 rms -29.1 -29.1 corr 0.3
+nature 21 centroid 280 5659 flat 0.0062 0.9181 rms -33.2 -29.1 corr 0.048
+ui_and_actions 69 centroid 286 2560 flat 0.0001 0.5244 rms -29.1 -29.1 corr 0.269

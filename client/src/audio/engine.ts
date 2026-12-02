@@ -1,3 +1,4 @@
+import {impulseResponse} from './material';
 import {PEAK_LIMIT,SOUND_NAMES,synthesize,soundGain,soundPriority,type SoundName} from './bank';
 import {VoicePool} from './voices';
 import type {Environment} from './env';
@@ -12,7 +13,7 @@ export class AudioEngine {
   private roomConnected=false;private echoConnected=false;
   private master=.25;private muted=false;private quiet=true;private hardcore=false;
   private installed=false;private warming=false;private battery=false;private bedCount=0;
-  private readonly buffers=new Map<SoundName,AudioBuffer[]>();
+  private readonly buffers=new Map<SoundName,Array<AudioBuffer|undefined>>();
   private readonly variants=new Map<SoundName,number>();
   readonly voices=new VoicePool();readonly log:string[]=[];
   private mix:AudioMix=readMix();private musicEnvelope=0;private duck=false;
@@ -34,8 +35,7 @@ export class AudioEngine {
       this.effects=c.createGain();this.music=c.createGain();this.ambience=c.createGain();
       this.effects.connect(input);this.music.connect(input);this.ambience.connect(input);
       this.room=c.createConvolver();this.room.normalize=false;
-      const impulse=c.createBuffer(1,Math.floor(c.sampleRate*.16),c.sampleRate),ir=impulse.getChannelData(0);let seed=45871;
-      for(let i=0;i<ir.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;ir[i]=(seed/2147483648-1)*Math.exp(-i/(c.sampleRate*.032))*.022;}
+      const pcm=impulseResponse('inside',c.sampleRate),impulse=c.createBuffer(1,pcm.length,c.sampleRate);impulse.getChannelData(0).set(pcm);
       this.room.buffer=impulse;this.roomGain=c.createGain();this.roomGain.gain.value=0;this.room.connect(this.roomGain).connect(input);
       this.echo=c.createDelay(.2);this.echo.delayTime.value=.075;this.echoGain=c.createGain();this.echoGain.gain.value=0;this.echo.connect(this.echoGain).connect(input);
       const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=8;comp.attack.value=.006;comp.release.value=.18;
@@ -51,13 +51,13 @@ export class AudioEngine {
   }
   private warm():void {
     if(this.warming)return;this.warming=true;let i=0;
-    const next=()=>{if(!this.ctx)return;if(document.hidden){window.setTimeout(next,500);return;}for(let n=0;n<2&&i<SOUND_NAMES.length;n++,i++)this.getBuffers(SOUND_NAMES[i]!);if(i<SOUND_NAMES.length)window.setTimeout(next,25);};
-    window.setTimeout(next,0);
+    const schedule=()=>{if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(next,{timeout:500});else window.setTimeout(next,40);};
+    const next=()=>{if(!this.ctx)return;if(document.hidden||this.battery){window.setTimeout(schedule,500);return;}if(i<SOUND_NAMES.length*3){this.getBuffer(SOUND_NAMES[Math.floor(i/3)]!,i%3);i++;schedule();}};
+    schedule();
   }
-  private getBuffers(n:SoundName):AudioBuffer[]{
-    let b=this.buffers.get(n);if(b)return b;const c=this.ctx!;b=[];
-    for(let v=0;v<3;v++){const pcm=synthesize(n,v);const buf=c.createBuffer(1,pcm.length,24000);buf.getChannelData(0).set(pcm);b.push(buf);}
-    this.buffers.set(n,b);return b;
+  private getBuffer(n:SoundName,v:number):AudioBuffer{
+    let b=this.buffers.get(n);if(!b){b=[];this.buffers.set(n,b);}const cached=b[v];if(cached)return cached;
+    const pcm=synthesize(n,v),buf=this.ctx!.createBuffer(1,pcm.length,24000);buf.getChannelData(0).set(pcm);b[v]=buf;return buf;
   }
   private target():number{return this.muted?0:Math.min(this.master,this.quiet?.25:1);}
   configure(master:number,muted:boolean,quiet:boolean,battery:boolean,hardcore:boolean):void{
@@ -96,8 +96,8 @@ export class AudioEngine {
   play(name:SoundName,position?:Point,gain=1,channel:'effects'|'music'|'ambience'='effects',pitch=1,deterministic=false):boolean{
     const c=this.ctx;if(!c||c.state!=='running'||this.target()===0||document.hidden||((name==='animal-wolf'||name==='music-pad-tension')&&!this.hardcore))return false;
     const now=c.currentTime,priority=soundPriority(name);if(!this.voices.reserve(name,priority,now))return false;
-    const b=this.getBuffers(name),k=(this.variants.get(name)??0)%b.length;this.variants.set(name,k+1);
-    const src=c.createBufferSource();src.buffer=b[k]!;src.playbackRate.value=Math.max(.25,Math.min(4,pitch))*(deterministic?1:.94+Math.random()*.12);
+    const k=(this.variants.get(name)??0)%3;this.variants.set(name,k+1);
+    const src=c.createBufferSource();src.buffer=this.getBuffer(name,k);src.playbackRate.value=Math.max(.25,Math.min(4,pitch))*(deterministic?1:.94+Math.random()*.12);
     const g=c.createGain();g.gain.value=Math.max(0,Math.min(1,gain))*soundGain(name)*(deterministic?1:.9+Math.random()*.2);
     const bus=this[channel]!;src.connect(g);let panner:PannerNode|undefined;
     if(position){panner=c.createPanner();panner.panningModel='equalpower';panner.distanceModel='inverse';panner.refDistance=2;panner.maxDistance=60;panner.rolloffFactor=.8;if(panner.positionX){panner.positionX.value=position.x;panner.positionY.value=position.y;panner.positionZ.value=position.z;}else panner.setPosition(position.x,position.y,position.z);g.connect(panner).connect(bus);}else g.connect(bus);
