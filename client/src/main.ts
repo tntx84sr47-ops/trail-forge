@@ -103,7 +103,10 @@ const net = new TfClient({
 });
 hud.setNet(net);
 registerServiceWorker(__TF_BUILD_SHA__);
-mountInstallHint({ force: new URLSearchParams(location.search).has('pwahint') });
+mountInstallHint({
+  force: new URLSearchParams(location.search).has('pwahint'),
+  busy: () => game.state.panel !== null || game.state.dialog !== null || !document.getElementById('tutorial')?.hidden,
+});
 
 /** P8 — global error → tappable report toast */
 window.onerror = () => {

@@ -22,7 +22,7 @@ export function registerServiceWorker(sha: string): void {
   });
 }
 
-export function mountInstallHint(opts: { force?: boolean } = {}): void {
+export function mountInstallHint(opts: { force?: boolean; busy?: () => boolean } = {}): void {
   const standalone = isStandalone();
   if (standalone) localStorage.setItem(INSTALLED_KEY, '1');
   window.addEventListener('appinstalled', () => localStorage.setItem(INSTALLED_KEY, '1'));
@@ -41,6 +41,10 @@ export function mountInstallHint(opts: { force?: boolean } = {}): void {
         canInstall: ios || !!deferred,
       });
     if (!ok || document.getElementById('pwaHint')) return;
+    if (opts.busy?.()) {
+      window.setTimeout(show, 4_000);
+      return;
+    }
     localStorage.setItem(HINT_KEY, String(Date.now()));
     const el = document.createElement('div');
     el.id = 'pwaHint';
@@ -54,7 +58,14 @@ export function mountInstallHint(opts: { force?: boolean } = {}): void {
       if (deferred) void deferred.prompt();
     });
     document.body.appendChild(el);
-    window.setTimeout(() => el.remove(), 14_000);
+    const started = Date.now();
+    const watch = window.setInterval(() => {
+      if (!el.isConnected) return window.clearInterval(watch);
+      if (opts.busy?.() || Date.now() - started > 14_000) {
+        el.remove();
+        window.clearInterval(watch);
+      }
+    }, 300);
   };
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();

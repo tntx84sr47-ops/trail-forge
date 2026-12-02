@@ -36,6 +36,9 @@ test.describe('K1 PWA (production build)', () => {
     for (const [loc, word] of [['en', 'Home Screen'], ['ru', 'Домой']] as const) {
       await page.evaluate((l) => localStorage.setItem('tf.locale', l), loc);
       await page.goto(PROD! + '?pwahint=1', { waitUntil: 'load' });
+      // the hint waits while the tutorial or a panel is open
+      await page.waitForSelector('#tutSkip', { state: 'attached' });
+      await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
       await page.waitForSelector('#pwaHint', { timeout: 20_000 });
       expect(await page.locator('#pwaHint').innerText()).toContain(word);
       if (loc === 'ru') await page.screenshot({ path: 'docs/shots/K1-install-hint-land.png' });
