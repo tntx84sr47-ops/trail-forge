@@ -164,6 +164,12 @@ export class ActionFx {
       this.sfx.craft();
     } else if (ev.type === 'build') {
       this.sfx.build();
+    } else if (ev.type === 'fx' && ev.name === 'collapse') {
+      this.sfx.hit('wood');
+      this.burst(ev.x, ev.y, ev.z, 'stone', 30);
+      this.burst(ev.x, ev.y, ev.z, 'tree', 20);
+      this.camRig.shake(0.06, 0.5);
+      this.stats.shakes++;
     }
   }
 

@@ -6,6 +6,7 @@ import { ALBUM_CARDS } from '@shared/data.ts';
 import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import { nearestSignpost, signposts } from '@shared/travel.ts';
 import { phraseKey } from '@shared/chat.ts';
+import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building.ts';
 import type { TfClient, NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import {
@@ -2158,7 +2159,29 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         focused?.scrollIntoView({ block: 'nearest' });
       }
     } else if (p === 'build') {
+      const me = game.state.player.position;
+      const mine = game.state.builds
+        .filter((b) => isPlayerBuilt(b) && Math.hypot(b.x - me.x, b.z - me.z) <= 4.5)
+        .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
+      const nearHtml = mine
+        ? `<div class="build-near" data-uid="${mine.uid}">
+            <b>${t('build.near')}: ${mine.id} · ${t('mat.' + mine.mat)}</b>
+            <div class="bar hp"><i style="width:${Math.round((hpOf(mine) / maxHp(mine.mat)) * 100)}%"></i></div>
+            <small>${t('build.hp')}: ${Math.ceil(hpOf(mine))}/${maxHp(mine.mat)}${mine.locked ? ' 🔒' : ''}</small>
+            <div class="row">
+              <button data-bn="repair">${t('build.repair')}</button>
+              ${LOCKABLE.has(mine.id) ? `<button data-bn="lock">${t(mine.locked ? 'build.unlock' : 'build.lock')}</button>` : ''}
+              ${OPENABLE.has(mine.id) ? `<button data-bn="toggle">${t('build.open')}</button>` : ''}
+              <button data-bn="demolish">${t('build.demolish')}</button>
+            </div>
+          </div>`
+        : `<small class="hint">${t('build.none_near')}</small>`;
+      const wardHtml = game.state.ward.on
+        ? `<div class="row"><small>${t('build.territory')}: ${t('build.days_left').replace('{d}', String(Math.ceil(game.state.ward.upkeepDays)))}</small><button data-ba="upkeep">${t('build.upkeep')}</button></div>`
+        : '';
       panelEl.innerHTML = `<h3>${t('panel.build')}</h3>
+        ${nearHtml}${wardHtml}
+        <small class="hint">${t('mat.hint')}</small>
         <div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}">${b.id}</button>`).join('')}</div>
         <div class="row">
           <button data-mat="wood">${t('mat.wood')}</button>
@@ -2184,6 +2207,22 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         game.command({ type: 'openPanel', panel: null });
       });
       panelEl.querySelector('[data-ba="ward"]')!.addEventListener('click', () => game.command({ type: 'toggleWard' }));
+      panelEl.querySelector('[data-ba="upkeep"]')?.addEventListener('click', () => {
+        game.command({ type: 'payUpkeep' });
+        renderPanel();
+      });
+      panelEl.querySelectorAll('[data-bn]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const uid = (panelEl.querySelector('.build-near') as HTMLElement).dataset.uid!;
+          const act = (b as HTMLElement).dataset.bn;
+          const piece = game.state.builds.find((x) => x.uid === uid);
+          if (act === 'repair') game.command({ type: 'buildRepair', uid });
+          else if (act === 'demolish') game.command({ type: 'buildDemolish', uid });
+          else if (act === 'toggle') game.command({ type: 'buildToggle', uid });
+          else if (act === 'lock') game.command({ type: 'buildLock', uid, on: !piece?.locked });
+          renderPanel();
+        }),
+      );
     } else if (p === 'journal') {
       panelEl.innerHTML = `<h3>${t('menu.journal')}</h3><ul>${game.state.journal.map((k) => `<li>${t(k)}</li>`).join('')}</ul><button data-x="1">✕</button>`;
     } else if (p === 'album') {

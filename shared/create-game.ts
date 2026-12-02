@@ -23,6 +23,23 @@ import { BALANCE, levelStats } from './balance.ts';
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
+import {
+  DAY_SEC,
+  UPKEEP_COST,
+  UPKEEP_DAYS_PER_PAYMENT,
+  UPKEEP_MAX_DAYS,
+  LOCKABLE,
+  OPENABLE,
+  buildCost,
+  canAccess,
+  decayRate,
+  hpOf,
+  inTerritory,
+  isPlayerBuilt,
+  maxHp,
+  placementSupported,
+  unsupported,
+} from './building.ts';
 import { validateForPlayer, TICK_DT, diffJson, hashJson, type Json } from './multi.ts';
 import { serializeState, deserializeSave, applySaveBlob } from './save.ts';
 import { skillEffects, defaultSkills, skillPointsFree, ranksOf, SKILL_BRANCHES, SKILL_MAX_RANK } from './skills.ts';
@@ -686,11 +703,38 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     }
     const h = heightAt(x, z);
     if (h < waterLevel + 0.5) return { ok: false, reason: 'water' };
-    for (const [k, v] of Object.entries(def.cost)) {
+    if (!placementSupported(state.builds, id, x, heightAt(x, z), z)) return { ok: false, reason: 'no_support' };
+    for (const [k, v] of Object.entries(buildCost(def, state.build.mat))) {
       const have = state.inventory.find((i) => i.id === (k as ItemId))?.qty ?? 0;
       if (have < (v ?? 0)) return { ok: false, reason: 'cost' };
     }
     return { ok: true };
+  };
+
+  const removeBuild = (uid: string) => {
+    const i = state.builds.findIndex((b) => b.uid === uid);
+    if (i >= 0) state.builds.splice(i, 1);
+  };
+  /** Pieces that lost their support fall; repeats until the structure is stable. */
+  const settleStructures = (): number => {
+    let fallen = 0;
+    for (let guard = 0; guard < 8; guard++) {
+      const bad = unsupported(state.builds);
+      if (!bad.length) break;
+      for (const b of bad) {
+        pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z });
+        removeBuild(b.uid);
+        fallen++;
+      }
+    }
+    if (fallen) pending.push({ type: 'toast', key: 'toast.collapse', args: { n: fallen } });
+    return fallen;
+  };
+  const nearBuild = (uid: string, reach = 4.5): PlacedBuild | null => {
+    const b = state.builds.find((x) => x.uid === uid);
+    if (!b || !isPlayerBuilt(b)) return null;
+    const p = state.player.position;
+    return Math.hypot(b.x - p.x, b.z - p.z) <= reach ? b : null;
   };
 
   // ── M3: multi-player. Per-player fields live at the top level for the active member and in
@@ -1303,15 +1347,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'buildPlace': {
           const b = state.build;
           if (!b.selected || !b.canPlace) {
-            pending.push({ type: 'toast', key: 'toast.cant_place' });
+            const why = b.selected ? canPlace(b.selected, b.ghostX, b.ghostY, b.ghostZ, b.rot).reason : undefined;
+            pending.push({ type: 'toast', key: why === 'no_support' ? 'toast.no_support' : 'toast.cant_place' });
             break;
           }
           const def = BUILDABLES.find((x) => x.id === b.selected)!;
-          for (const [k, v] of Object.entries(def.cost)) takeItem(state.inventory, k as ItemId, v ?? 0);
+          for (const [k, v] of Object.entries(buildCost(def, b.mat))) takeItem(state.inventory, k as ItemId, v ?? 0);
           const placed: PlacedBuild = {
             uid: `b${uid++}`,
             id: b.selected,
             mat: b.mat,
+            hp: maxHp(b.mat),
+            owner: state.activeId,
             x: b.ghostX,
             y: b.ghostY,
             z: b.ghostZ,
@@ -1324,6 +1371,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (placed.id === 'workbench_3') state.workbenchTier = 3;
           if (placed.id === 'ward_cabinet') {
             state.ward.on = true;
+            state.ward.upkeepDays = Math.max(state.ward.upkeepDays, UPKEEP_DAYS_PER_PAYMENT);
             pending.push({ type: 'toast', key: 'toast.ward_on' });
           }
           if (placed.id === 'cart') {
@@ -1335,6 +1383,89 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'buildCancel':
           state.build.selected = null;
           break;
+        case 'buildRepair': {
+          const b = nearBuild(cmd.uid);
+          if (!b || !canAccess(b, state.activeId)) {
+            pending.push({ type: 'toast', key: b ? 'toast.locked' : 'toast.cant_place' });
+            break;
+          }
+          const full = maxHp(b.mat);
+          if (hpOf(b) >= full) break;
+          const item: ItemId = b.mat === 'wood' ? 'wood' : b.mat === 'stone' ? 'stone' : 'scrap';
+          if (!takeItem(state.inventory, item, 1)) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          b.hp = Math.min(full, hpOf(b) + full * 0.4);
+          pending.push({ type: 'toast', key: 'toast.repaired' }, { type: 'fx', name: 'place', x: b.x, y: b.y, z: b.z });
+          break;
+        }
+        case 'buildDemolish': {
+          const b = nearBuild(cmd.uid);
+          if (!b || !canAccess(b, state.activeId)) {
+            pending.push({ type: 'toast', key: b ? 'toast.locked' : 'toast.cant_place' });
+            break;
+          }
+          const def = BUILDABLES.find((x) => x.id === b.id);
+          if (def) {
+            for (const [k, v] of Object.entries(buildCost(def, b.mat))) {
+              const back = Math.floor((v ?? 0) / 2);
+              if (back > 0) addItem(state.inventory, k as ItemId, back);
+            }
+          }
+          pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z }, { type: 'toast', key: 'toast.demolished' });
+          removeBuild(b.uid);
+          settleStructures();
+          break;
+        }
+        case 'buildLock': {
+          const b = nearBuild(cmd.uid);
+          if (!b || !LOCKABLE.has(b.id) || !canAccess(b, state.activeId)) {
+            pending.push({ type: 'toast', key: b ? 'toast.locked' : 'toast.cant_place' });
+            break;
+          }
+          if (cmd.on && !b.locked) {
+            if (!takeItem(state.inventory, 'scrap', 1)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              break;
+            }
+            b.owner = b.owner ?? state.activeId;
+          }
+          b.locked = cmd.on;
+          if (cmd.on) b.open = false;
+          pending.push({ type: 'toast', key: cmd.on ? 'toast.lock_on' : 'toast.lock_off' });
+          break;
+        }
+        case 'buildToggle': {
+          const b = nearBuild(cmd.uid, 3.5);
+          if (!b || !OPENABLE.has(b.id)) break;
+          if (!canAccess(b, state.activeId)) {
+            pending.push({ type: 'toast', key: 'toast.locked' });
+            break;
+          }
+          b.open = !b.open;
+          break;
+        }
+        case 'payUpkeep': {
+          if (!state.ward.on) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          if (state.ward.upkeepDays > UPKEEP_MAX_DAYS - UPKEEP_DAYS_PER_PAYMENT) {
+            pending.push({ type: 'toast', key: 'toast.upkeep_full' });
+            break;
+          }
+          for (const [k, v] of Object.entries(UPKEEP_COST)) {
+            if (itemQty(state.inventory, k as ItemId) < (v ?? 0)) {
+              pending.push({ type: 'toast', key: 'toast.need' });
+              return true;
+            }
+          }
+          for (const [k, v] of Object.entries(UPKEEP_COST)) takeItem(state.inventory, k as ItemId, v ?? 0);
+          state.ward.upkeepDays += UPKEEP_DAYS_PER_PAYMENT;
+          pending.push({ type: 'toast', key: 'toast.upkeep_paid' });
+          break;
+        }
         case 'setMat':
           state.build.mat = cmd.mat;
           break;
@@ -2795,7 +2926,24 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       else if (!['swing_axe', 'swing_pick', 'use_tool', 'throw_lasso', 'interact'].includes(p.anim))
         p.anim = p.crouching ? 'crouch' : 'idle';
 
-      if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / 120);
+      if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / DAY_SEC);
+      let broken = false;
+      for (const b of state.builds) {
+        if (!isPlayerBuilt(b)) continue;
+        const rate = decayRate(b.mat, inTerritory(state.ward, state.camp, b));
+        const floor = state.familyMode || state.childMode ? maxHp(b.mat) * 0.25 : 0;
+        const next = Math.max(floor, hpOf(b) - (maxHp(b.mat) * rate * dt) / DAY_SEC);
+        b.hp = next;
+        if (next <= 0) broken = true;
+      }
+      if (broken) {
+        for (const b of state.builds.filter((x) => isPlayerBuilt(x) && hpOf(x) <= 0)) {
+          pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z });
+          removeBuild(b.uid);
+        }
+        pending.push({ type: 'toast', key: 'toast.decayed' });
+        settleStructures();
+      }
 
       for (const farm of state.farms) {
         if (farm.ready) continue;

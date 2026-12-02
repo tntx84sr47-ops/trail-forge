@@ -25,6 +25,11 @@ export type GameCommand =
   | { type: 'buildRotate' }
   | { type: 'buildPlace' }
   | { type: 'buildCancel' }
+  | { type: 'buildRepair'; uid: string }
+  | { type: 'buildDemolish'; uid: string }
+  | { type: 'buildLock'; uid: string; on: boolean }
+  | { type: 'buildToggle'; uid: string }
+  | { type: 'payUpkeep' }
   | { type: 'setMat'; mat: BuildMat }
   | { type: 'mount' }
   | { type: 'dismount' }
@@ -251,6 +256,11 @@ export interface PlacedBuild {
   rot: number;
   open?: boolean;
   native?: boolean;
+  /** Durability left (Q2); missing = full for the material. */
+  hp?: number;
+  /** Member id that placed the piece. */
+  owner?: string;
+  locked?: boolean;
   /** Staged village construction (V3). */
   stage?: import('./villages/types.ts').BuildStage;
   villageBuildingType?: import('./villages/types.ts').VillageBuildingType;
