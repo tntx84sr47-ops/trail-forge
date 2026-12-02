@@ -28,6 +28,8 @@ export type GameCommand =
   | { type: 'mount' }
   | { type: 'dismount' }
   | { type: 'openPanel'; panel: PanelId | null }
+  | { type: 'travel'; to: string }
+  | { type: 'callHorse' }
   | { type: 'setQuality'; q: Quality }
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
   | { type: 'setFamily'; on: boolean }
@@ -112,6 +114,7 @@ export type PanelId =
   | 'controls'
   | 'village'
   | 'craftmap'
+  | 'travel'
   | 'hero'
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
@@ -327,6 +330,8 @@ export interface GameState {
   caravans: import('./villages/types.ts').CaravanState[];
   raids: import('./villages/types.ts').RaidState[];
   selectedVillageId: string | null;
+  /** Fast-travel points the player has visited ('camp' + village ids). */
+  discovered: string[];
   /** Elapsed sim seconds (deterministic clock). */
   simTime: number;
   /** Soft currency for village market trades. */

@@ -4,6 +4,7 @@ import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
 import { ALBUM_CARDS } from '@shared/data.ts';
 import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
+import { nearestSignpost, signposts } from '@shared/travel.ts';
 import {
   SKIN_TONES,
   HAIR_COLORS,
@@ -1937,6 +1938,25 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         persist();
         renderPanel();
       });
+    } else if (p === 'travel') {
+      const loc = getLocale();
+      const here = nearestSignpost(game.state, 6);
+      const open = new Set(game.state.discovered ?? ['camp']);
+      const me = game.state.player.position;
+      const rows = signposts(game.state)
+        .filter((s) => s.id !== here?.id)
+        .map((s) => {
+          const name = loc === 'ru' ? s.name.ru : s.name.en;
+          const m = Math.round(Math.hypot(s.x - me.x, s.z - me.z));
+          return open.has(s.id)
+            ? `<button type="button" class="travel-row" data-travel="${s.id}"><b>📍 ${name}</b><span>${m} ${t('unit.m')}</span><i>${t('travel.go')}</i></button>`
+            : `<div class="travel-row locked"><b>🔒 ???</b><span>${t('travel.locked')}</span></div>`;
+        })
+        .join('');
+      panelEl.innerHTML = `<h3>${t('panel.travel')}</h3><div class="travel-list">${rows}</div><button type="button" data-x="1">✕</button>`;
+      panelEl.querySelectorAll<HTMLElement>('[data-travel]').forEach((b) =>
+        b.addEventListener('click', () => game.command({ type: 'travel', to: b.dataset.travel! })),
+      );
     } else if (p === 'village') {
       const v = game.state.villages.find((x) => x.id === game.state.selectedVillageId) ?? game.state.villages[0];
       if (!v) {
@@ -2322,6 +2342,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     });
   }
 
+  let lastSignpost = '';
   function renderNative() {
     // E0: no popup menu — only world "Talk" prompt; DOM built once per key
     if (tutVisible) {
@@ -2689,6 +2710,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       renderHotbar();
       renderGather();
       renderNative(); // after gather so Talk prompt wins over harvest ring
+      {
+        const sp = nearestSignpost(g.state);
+        const id = sp?.id ?? '';
+        if (id !== lastSignpost) {
+          lastSignpost = id;
+          if (id && !g.state.panel) pushToast(t('travel.hint'));
+        }
+      }
       applyControlChrome();
       {
         const jac = g.state.companions.jacqueline;

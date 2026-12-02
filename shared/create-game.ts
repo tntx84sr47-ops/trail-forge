@@ -15,6 +15,7 @@ import {
   type ResourceKind,
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
+import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HORSE_CALL_MAX } from './travel.ts';
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
@@ -448,6 +449,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     caravans: [],
     raids: [],
     selectedVillageId: null,
+    discovered: ['camp'],
     simTime: 0,
     coins: 40,
     builds: [],
@@ -593,6 +595,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   let weatherT = 0;
   const pending: GameEvent[] = [];
   let uid = 1;
+  let discTimer = 0;
 
   const equipped = () => state.hotbar[state.hotbarIndex];
 
@@ -704,6 +707,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'action': {
           const tool = equipped();
           const p = state.player.position;
+          if (!state.dialog && nearestSignpost(state)) {
+            state.panel = 'travel';
+            break;
+          }
           const hiredNear = state.npcs.some(
             (n) => n.hiredT > 0 && Math.hypot(n.x - p.x, n.z - p.z) < 9,
           );
@@ -1184,9 +1191,58 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'setMat':
           state.build.mat = cmd.mat;
           break;
+        case 'travel': {
+          const from = nearestSignpost(state, 6);
+          const dest = discoveredPosts(state).find((s) => s.id === cmd.to);
+          if (!from || !dest || from.id === dest.id) break;
+          const p = state.player;
+          const yaw = Math.atan2(dest.x - state.camp.x, dest.z - state.camp.z);
+          const nx = dest.x + Math.sin(yaw) * 2.6;
+          const nz = dest.z + Math.cos(yaw) * 2.6;
+          p.position.x = nx;
+          p.position.z = nz;
+          p.position.y = heightAt(nx, nz) + 1;
+          p.velocity = { x: 0, y: 0, z: 0 };
+          state.companion.x = nx - 1.5;
+          state.companion.z = nz - 1.5;
+          state.companion.y = heightAt(nx - 1.5, nz - 1.5);
+          const jac = state.companions.jacqueline;
+          if (jac.controller === 'ai') {
+            jac.x = nx + 1.5;
+            jac.z = nz - 1.5;
+            jac.y = heightAt(jac.x, jac.z);
+          }
+          state.panel = null;
+          pending.push({ type: 'toast', key: 'toast.travel_arrived' }, { type: 'sound', name: 'travel' });
+          break;
+        }
+        case 'callHorse': {
+          const h = state.horses.find((x) => x.tamed);
+          if (!h) break;
+          const p = state.player.position;
+          if (Math.hypot(h.x - p.x, h.z - p.z) > HORSE_CALL_MAX) break;
+          h.x = p.x + Math.sin(state.player.yaw) * 2.6;
+          h.z = p.z + Math.cos(state.player.yaw) * 2.6;
+          h.y = heightAt(h.x, h.z);
+          break;
+        }
         case 'mount': {
-          const h = state.horses[0];
+          const h = state.horses.find((x) => x.tamed) ?? state.horses[0];
           if (!h?.tamed) break;
+          if (state.horses[0] !== h) {
+            state.horses.splice(state.horses.indexOf(h), 1);
+            state.horses.unshift(h);
+          }
+          {
+            // short whistle: a tamed horse within 160 m trots up so nobody runs back for it
+            const pp = state.player.position;
+            const dd = Math.hypot(h.x - pp.x, h.z - pp.z);
+            if (dd > 4 && dd <= HORSE_CALL_MAX) {
+              h.x = pp.x + Math.sin(state.player.yaw) * 2.4;
+              h.z = pp.z + Math.cos(state.player.yaw) * 2.4;
+              h.y = heightAt(h.x, h.z);
+            }
+          }
           if (Math.hypot(h.x - state.player.position.x, h.z - state.player.position.z) > 4) break;
           h.mounted = true;
           state.player.mounted = true;
@@ -2264,6 +2320,23 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       // Living villages: economy, staged builds, trade, raids (seeded RNG only)
       state.simTime += dt;
+      discTimer += dt;
+      if (discTimer > 0.5) {
+        discTimer = 0;
+        const found = updateDiscovery(state);
+        if (found) pending.push({ type: 'toast', key: 'toast.travel_open' });
+        if (state.simTime >= HORSE_BY_SECONDS && !state.horses.some((x) => x.tamed)) {
+          const nearest = [...state.horses].sort(
+            (a, b) =>
+              Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z) -
+              Math.hypot(b.x - state.player.position.x, b.z - state.player.position.z),
+          )[0];
+          if (nearest) {
+            nearest.tamed = true;
+            pending.push({ type: 'toast', key: 'toast.horse_ready' });
+          }
+        }
+      }
       tickVillages(
         state,
         dt,

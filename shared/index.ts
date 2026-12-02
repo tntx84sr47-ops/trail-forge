@@ -140,3 +140,4 @@ export type { ItemId, ItemDef, Recipe, BuildId, BuildMat, Buildable, ResourceKin
 export * from './hero-look.ts';
 export { BALANCE, levelStats, clampLevel } from './balance.ts';
 export type { LevelStats } from './balance.ts';
+export { signposts, nearestSignpost, discoveredPosts, updateDiscovery, SIGNPOST_USE_RADIUS, HORSE_BY_SECONDS, type Signpost } from './travel.ts';

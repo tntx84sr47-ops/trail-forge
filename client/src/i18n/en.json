@@ -340,5 +340,14 @@
   "toast.file_saved": "Save file downloaded",
   "pwa.hint_ios": "Install the game: tap Share, then Add to Home Screen",
   "pwa.hint_install": "Install the game on your home screen: tap here",
-  "pwa.close": "Close"
+  "pwa.close": "Close",
+  "panel.travel": "Signpost",
+  "travel.here": "You are here",
+  "travel.locked": "Not visited yet — walk there once",
+  "travel.hint": "Signpost: press Action to travel",
+  "travel.go": "Go",
+  "toast.travel_arrived": "You arrived",
+  "toast.travel_open": "New signpost opened for fast travel",
+  "toast.horse_ready": "A horse is ready for you near camp — press Mount",
+  "unit.m": "m"
 }

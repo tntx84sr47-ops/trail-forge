@@ -763,3 +763,13 @@ button { transition: scale .08s ease-out; }
 button.squish { scale: .9; }
 @keyframes bag-bump { 0% { scale: 1; } 40% { scale: 1.25; } 100% { scale: 1; } }
 .icon-btn.bump { animation: bag-bump .28s ease-out; }
+
+.travel-list { display: flex; flex-direction: column; gap: 10px; }
+.travel-row {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; min-height: 56px;
+  padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(196,161,90,.45); background: rgba(255,255,255,.07);
+  color: var(--ink); font: 700 17px Outfit, sans-serif; text-align: left;
+}
+.travel-row b { font-size: 18px; }
+.travel-row i { font-style: normal; background: var(--ok, #5fae5a); color: #08130a; padding: 8px 16px; border-radius: 10px; }
+.travel-row.locked { opacity: .55; grid-template-columns: 1fr auto; }

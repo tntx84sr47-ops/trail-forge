@@ -1,6 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
-import { createGame } from '@shared/index.ts';
+import { createGame, signposts } from '@shared/index.ts';
 import {
   createTerrain,
   createWater,
@@ -38,6 +38,7 @@ import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
+import { SignpostLayer } from './render/signposts';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -263,6 +264,9 @@ function refreshTfApi() {
       const p = fauna.poserOf(id);
       return p ? { anim: p.anim, speed: p.speed, phase: p.phase, angles: p.jointAngles() } : null;
     },
+    signposts() {
+      return signposts(game.state);
+    },
     fxStats() {
       return { ...actionFx.stats, sounds: sfx.log.slice() };
     },
@@ -437,6 +441,8 @@ refreshTfApi();
 
 const camRig = new CameraRig();
 const actionFx = new ActionFx(scene, camRig, sfx);
+const signpostLayer = new SignpostLayer();
+scene.add(signpostLayer.group);
 const projVec = new THREE.Vector3();
 hud.setProjector((x, y, z) => {
   const cam = camRig.camera;
@@ -901,6 +907,7 @@ function frame(now: number) {
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt);
+  signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);
