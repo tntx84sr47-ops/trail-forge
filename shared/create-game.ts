@@ -18,6 +18,7 @@ import { addItem, takeItem, itemQty } from './inventory.ts';
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
+import { BALANCE, levelStats } from './balance.ts';
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
@@ -565,16 +566,25 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   function gainXp(amount: number) {
     const v = state.vitals;
     v.xp += amount;
-    while (v.xp >= v.xpToNext) {
+    while (v.level < BALANCE.levelCap && v.xp >= v.xpToNext) {
       v.xp -= v.xpToNext;
       v.level += 1;
       v.xpToNext = Math.floor(36 + v.level * 18);
-      v.maxHp = 100 + (v.level - 1) * 8;
-      v.maxStamina = 100 + (v.level - 1) * 5;
+      const st = levelStats(v.level);
+      v.maxHp = st.maxHp;
+      v.maxStamina = st.maxStamina;
+      state.labor.max = st.maxLp;
       v.hp = v.maxHp;
       v.stamina = v.maxStamina;
-      pending.push({ type: 'toast', key: 'toast.level_up', args: { level: v.level } });
+      state.labor.points = state.labor.max;
+      const pl = BALANCE.perLevel;
+      pending.push({
+        type: 'toast',
+        key: 'toast.level_up',
+        args: { level: v.level, hp: pl.maxHp, sta: pl.maxStamina, lp: pl.maxLp, slots: v.level % pl.bagSlotEveryLevels === 1 ? 1 : 0 },
+      });
     }
+    if (v.level >= BALANCE.levelCap) v.xp = Math.min(v.xp, v.xpToNext - 1);
   }
 
   let moveX = 0;
@@ -642,7 +652,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     n.hp = Math.max(0, n.hp - dmg);
     angerVillage(n.villageId, n.id);
     state.player.anim = 'swing_axe';
-    state.vitals.stamina = Math.max(0, state.vitals.stamina - 5);
+    state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.talkOrInteract);
     if (n.hp <= 0) defeatNative(n);
     else pending.push({ type: 'toast', key: 'toast.native_hit', args: { hp: Math.ceil(n.hp) } });
   }
@@ -802,9 +812,19 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               state.player.anim = ANIM_FOR[gatherKinds[0]];
               break;
             }
-            best.hp -= 1;
             const drop = DROP_FOR[best.kind];
-            const qty = drop.base + helpBonus;
+            if (
+              !state.inventory.some((r) => r.id === drop.id) &&
+              state.inventory.length >= levelStats(state.vitals.level).bagSlots
+            ) {
+              pending.push({ type: 'toast', key: 'toast.bag_full' });
+              break;
+            }
+            best.hp -= 1;
+            state.vitals.gatherAcc = (state.vitals.gatherAcc ?? 0) + levelStats(state.vitals.level).gatherBonus;
+            const speedExtra = Math.floor(state.vitals.gatherAcc);
+            state.vitals.gatherAcc -= speedExtra;
+            const qty = drop.base + helpBonus + speedExtra;
             addItem(state.inventory, drop.id, qty);
             if (tool && tool in state.toolDurability) {
               const left = (state.toolDurability[tool] ?? 100) - 1;
@@ -812,7 +832,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               if (left <= 0) pending.push({ type: 'toast', key: 'toast.tool_broke' });
             }
             gainXp(best.kind === 'tree' ? 4 : best.kind === 'stone' ? 5 : 3);
-            state.vitals.stamina = Math.max(0, state.vitals.stamina - 4);
+            state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather);
             const toastKey = helpBonus ? `${TOAST_FOR[best.kind]}_adam` : TOAST_FOR[best.kind];
             pending.push(
               { type: 'toast', key: toastKey, args: { qty } },
@@ -1867,7 +1887,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             angerVillage(n.villageId);
             lootNative(n);
             gainXp(6);
-            state.vitals.stamina = Math.max(0, state.vitals.stamina - 8);
+            state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.heavy);
             // Chance the target fights back immediately
             if (n.role !== 'child') {
               state.vitals.hp = Math.max(1, state.vitals.hp - (8 + Math.floor(rng.next() * 10)));
@@ -2120,22 +2140,26 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
       const v = state.vitals;
+      const lvl = levelStats(v.level);
       const moving = Math.hypot(moveX, moveZ) > 0.15;
       if (p.sprinting && moving && !p.mounted) {
-        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - 18 * dt);
+        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * dt);
         else p.sprinting = false;
       } else {
-        v.stamina = Math.min(v.maxStamina, v.stamina + (moving ? 8 : 16) * dt);
+        v.stamina = Math.min(
+          v.maxStamina,
+          v.stamina + (moving ? BALANCE.regen.staminaMoving : BALANCE.regen.staminaIdle) * lvl.regenMul * dt,
+        );
       }
-      if (p.inWater) v.stamina = Math.max(0, v.stamina - 4 * dt);
-      v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? 2.5 : 0.6) * dt);
-      v.hunger = Math.max(0, v.hunger - dt * 0.22);
-      v.thirst = Math.max(0, v.thirst - dt * 0.28);
+      if (p.inWater) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.swimPerSec * dt);
+      v.hp = Math.min(v.maxHp, v.hp + (p.crouching ? BALANCE.regen.hpCrouch : BALANCE.regen.hpNormal) * lvl.regenMul * dt);
+      v.hunger = Math.max(0, v.hunger - dt * BALANCE.decay.hungerPerSec * lvl.decayMul);
+      v.thirst = Math.max(0, v.thirst - dt * BALANCE.decay.thirstPerSec * lvl.decayMul);
       const coldPen = state.weather === 'storm' ? 0.45 : state.weather === 'rain' ? 0.25 : 0.08;
       v.warmth = Math.max(0, v.warmth - coldPen * dt);
       if (p.inWater) v.warmth = Math.max(0, v.warmth - 0.35 * dt);
-      if (v.hunger < 25) v.stamina = Math.max(0, v.stamina - 2 * dt);
-      if (v.thirst < 20) v.stamina = Math.max(0, v.stamina - 3 * dt);
+      if (v.hunger < 25) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.hungerPerSec * dt);
+      if (v.thirst < 20) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.thirstPerSec * dt);
       if (v.warmth < 20) v.fatigue = Math.min(100, v.fatigue + 1.5 * dt);
       else v.fatigue = Math.max(0, v.fatigue - 0.8 * dt);
 

@@ -128,3 +128,5 @@ export {
 } from './data.ts';
 export type { ItemId, ItemDef, Recipe, BuildId, BuildMat, Buildable, ResourceKind } from './data.ts';
 export * from './hero-look.ts';
+export { BALANCE, levelStats, clampLevel } from './balance.ts';
+export type { LevelStats } from './balance.ts';

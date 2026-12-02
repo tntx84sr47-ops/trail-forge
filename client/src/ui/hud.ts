@@ -159,6 +159,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" id="tutSkip" class="tut-skip" data-i18n="tutorial.skip">Skip</button>
     </div>
     <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <div id="levelBanner" class="level-banner" hidden></div>
     <div id="worldPrompt" class="world-prompt" hidden></div>
     <div id="reticle" class="reticle" hidden></div>
     <svg id="aimPath" class="aim-path" hidden></svg>
@@ -285,6 +286,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   applyTutStep();
   const toastStack = root.querySelector('#toastStack') as HTMLElement;
   const worldPrompt = root.querySelector('#worldPrompt') as HTMLElement;
+  const levelBanner = root.querySelector('#levelBanner') as HTMLElement;
+  let levelBannerTimer = 0;
   const toastQueue: { el: HTMLElement; until: number }[] = [];
   function pushToast(text: string, ms = 3000) {
     while (toastQueue.length >= 2) {
@@ -2528,6 +2531,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     },
     toast(key, args) {
       toastEl.hidden = true;
+      if (key === 'toast.level_up') {
+        const a = (args ?? {}) as Record<string, number>;
+        levelBanner.textContent = fmt(key, args) + (a.slots ? ` ${t('toast.level_slot')}` : '');
+        levelBanner.hidden = false;
+        window.clearTimeout(levelBannerTimer);
+        levelBannerTimer = window.setTimeout(() => {
+          levelBanner.hidden = true;
+        }, (window as unknown as { __tfBannerMs?: number }).__tfBannerMs ?? 3000);
+        return;
+      }
       pushToast(fmt(key, args), 3000);
     },
     showErrorReportToast() {
@@ -2656,7 +2669,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       hpText.textContent = `${Math.round(vv.hp)}/${vv.maxHp}`;
       staText.textContent = `${Math.round(vv.stamina)}/${vv.maxStamina}`;
       thiText.textContent = `${Math.round(vv.thirst)}`;
-      labText.textContent = `${Math.round(g.state.labor.points)}`;
+      labText.textContent = `${Math.round(g.state.labor.points)}/${g.state.labor.max}`;
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       aimBtn.style.display = ranged ? 'grid' : 'none';
       reticle.hidden = !g.state.player.aiming;

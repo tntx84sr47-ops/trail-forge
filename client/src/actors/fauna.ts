@@ -253,6 +253,8 @@ export function createNpcMesh(n: NpcState): THREE.Group {
     hips.add(hat, brim);
   }
 
+  // Shadow pass counts toward the draw budget: only the big masses cast; head/hair/arms/hands don't
+  for (const m of [head, hair, armL, armR, handL, handR]) m.castShadow = false;
   hips.add(torso, head, hair, pelvis, thighL, thighR, armL, armR, handL, handR);
   g.add(hips);
   g.userData.role = n.role;

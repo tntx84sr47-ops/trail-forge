@@ -112,7 +112,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
   }
 
   const shafts: THREE.Mesh[] = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 2; i++) {
     const shaft = new THREE.Mesh(
       new THREE.ConeGeometry(3 + i * 0.4, 90, 6, 1, true),
       new THREE.MeshBasicMaterial({
@@ -214,7 +214,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
         shaft.lookAt(cameraPos);
         shaft.rotateX(Math.PI / 2);
         shaft.position.lerp(cameraPos, 0.15 + i * 0.02);
-        (shaft.material as THREE.MeshBasicMaterial).opacity = 0.025 + i * 0.008;
+        (shaft.material as THREE.MeshBasicMaterial).opacity = 0.03 + i * 0.012;
       }
     },
   };

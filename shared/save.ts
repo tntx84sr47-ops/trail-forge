@@ -1,5 +1,6 @@
 import type { GameState, SaveBlob } from './types.ts';
 import { sanitizeHeroLook } from './hero-look.ts';
+import { levelStats } from './balance.ts';
 
 const SAVE_VERSION = 3;
 
@@ -115,6 +116,15 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
       max: partial.labor.max ?? state.labor.max,
       lastWallMs: now,
     };
+  }
+  {
+    const st = levelStats(state.vitals.level);
+    state.vitals.maxHp = st.maxHp;
+    state.vitals.maxStamina = st.maxStamina;
+    state.labor.max = st.maxLp;
+    state.vitals.hp = Math.min(state.vitals.hp, st.maxHp);
+    state.vitals.stamina = Math.min(state.vitals.stamina, st.maxStamina);
+    state.labor.points = Math.min(state.labor.points, st.maxLp);
   }
   if (partial.tradePack !== undefined) state.tradePack = partial.tradePack ? { ...partial.tradePack } : null;
   if (partial.villages) state.villages = clone(partial.villages);

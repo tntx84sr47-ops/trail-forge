@@ -362,6 +362,7 @@ export interface GameState {
     xp: number;
     xpToNext: number;
     level: number;
+    gatherAcc?: number;
   };
   /** Labor points (ArcheAge-style): spend on farms/trade; regen online + offline. */
   labor: {

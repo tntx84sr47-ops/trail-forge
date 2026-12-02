@@ -1,0 +1,34 @@
+{
+  "baseMax": 100,
+  "levelCap": 30,
+  "perLevel": {
+    "maxHp": 10,
+    "maxStamina": 10,
+    "maxLp": 10,
+    "regenPct": 3,
+    "decayDropPct": 2,
+    "bagSlotEveryLevels": 2,
+    "gatherSpeedPct": 2
+  },
+  "bagSlotsBase": 16,
+  "staminaCostScale": 0.7,
+  "stamina": {
+    "sprintPerSec": 12.6,
+    "swimPerSec": 2.8,
+    "hungerPerSec": 1.4,
+    "thirstPerSec": 2.1,
+    "talkOrInteract": 3.5,
+    "gather": 2.8,
+    "heavy": 5.6
+  },
+  "regen": {
+    "staminaMoving": 8,
+    "staminaIdle": 16,
+    "hpCrouch": 2.5,
+    "hpNormal": 0.6
+  },
+  "decay": {
+    "hungerPerSec": 0.22,
+    "thirstPerSec": 0.28
+  }
+}
