@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { attachGlbRocks } from './rocks.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { fx } from './fx.ts';
+import { SKY_GLSL, type SkyRig } from './sky.ts';
 
 const SIZE = 1600;
+const PATHS = 6;
 const texLoader = new THREE.TextureLoader();
 
 function loadRepeat(url: string, rep = 48): THREE.Texture {
@@ -91,68 +94,169 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     metalness: 0.02,
     vertexColors: false,
   });
+  // Worn footpaths: camp → villages and camp → lake shore, drawn as crisp-edged segments in the fragment shader.
+  const paths: number[] = [];
+  const addPath = (ax: number, az: number, bx: number, bz: number) => {
+    if (paths.length < 4 * PATHS) paths.push(ax, az, bx, bz);
+  };
+  const vil = [...(game.state.villages ?? [])]
+    .map((v) => ({ x: v.center.x, z: v.center.z, d: Math.hypot(v.center.x - camp.x, v.center.z - camp.z) }))
+    .sort((p, q) => p.d - q.d)
+    .slice(0, PATHS - 1);
+  for (const v of vil) addPath(camp.x, camp.z, v.x, v.z);
+  {
+    const dx = camp.x - lake.x;
+    const dz = camp.z - lake.z;
+    const dl = Math.hypot(dx, dz) || 1;
+    addPath(camp.x, camp.z, lake.x + (dx / dl) * 96, lake.z + (dz / dl) * 96);
+  }
+  while (paths.length < 4 * PATHS) paths.push(1e5, 1e5, 1e5, 1e5);
+  const pathVecs = Array.from({ length: PATHS }, (_, i) => new THREE.Vector4(paths[i * 4], paths[i * 4 + 1], paths[i * 4 + 2], paths[i * 4 + 3]));
+
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uDirt = { value: dirtMap };
     shader.uniforms.uRock = { value: rockMap };
     shader.uniforms.uSand = { value: sandMap };
     shader.uniforms.uDirtNor = { value: dirtNor };
+    shader.uniforms.uWet = fx.wet;
+    shader.uniforms.uDetail = fx.groundDetail;
+    shader.uniforms.uWaterY = { value: game.waterLevel };
+    shader.uniforms.uPath = { value: pathVecs };
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
         attribute vec3 splat;
         varying vec3 vSplat;
-        varying vec2 vWorldXZ;`,
+        varying vec3 vTfPos;
+        varying vec3 vTfN;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vSplat = splat;
-        vWorldXZ = position.xz;`,
+        vTfPos = position;
+        vTfN = normal;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
+        #define TF_PATHS ${PATHS}
         uniform sampler2D uDirt;
         uniform sampler2D uRock;
         uniform sampler2D uSand;
         uniform sampler2D uDirtNor;
+        uniform float uWet;
+        uniform float uDetail;
+        uniform float uWaterY;
+        uniform vec4 uPath[TF_PATHS];
         varying vec3 vSplat;
-        varying vec2 vWorldXZ;
+        varying vec3 vTfPos;
+        varying vec3 vTfN;
+        float tfWetK;
         float tfHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float tfNoise(vec2 p) {
           vec2 i = floor(p); vec2 f = fract(p);
           f = f * f * (3.0 - 2.0 * f);
           return mix(mix(tfHash(i), tfHash(i + vec2(1.0, 0.0)), f.x), mix(tfHash(i + vec2(0.0, 1.0)), tfHash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        float tfLum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+        float tfSegDist(vec2 p, vec4 s) {
+          vec2 a = s.xy; vec2 ab = s.zw - s.xy;
+          float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-3), 0.0, 1.0);
+          return length(p - a - ab * t);
+        }
+        // Two scales + a rotated second sample, blended by low-frequency noise: no visible repeat grid.
+        vec3 tfAntiTile(sampler2D tex, vec2 wp, float meters, float far) {
+          vec2 uv = wp / meters;
+          vec3 a = texture2D(tex, uv).rgb;
+          if (uDetail < 0.5 || far > 0.98) return a;
+          vec2 uvB = vec2(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8) * 0.31 + vec2(0.37, 0.11);
+          vec3 b = texture2D(tex, uvB).rgb;
+          float m = smoothstep(0.3, 0.7, tfNoise(wp * 0.045 + 3.1));
+          return mix(a, b, m * (1.0 - far * 0.5));
         }`,
       )
       .replace(
         '#include <map_fragment>',
         `
-        #include <map_fragment>
-        vec4 dirtSample = texture2D(uDirt, vMapUv);
-        vec4 rockSample = texture2D(uRock, vMapUv);
-        vec4 sandSample = texture2D(uSand, vMapUv);
-        float gW = vSplat.r;
-        float dW = vSplat.g;
-        float rW = vSplat.b;
-        float sW = clamp(1.0 - (gW + dW + rW), 0.0, 1.0);
-        // Break tiling: second grass sample at an irrational scale + large patches of lush / dry / shaded meadow
-        vec4 grassFar = texture2D(map, vMapUv * 0.137 + vec2(0.37, 0.11));
-        float meadowPatch = tfNoise(vWorldXZ * 0.018) * 0.65 + tfNoise(vWorldXZ * 0.07) * 0.35;
-        float fleck = tfNoise(vWorldXZ * 0.9);
+        vec2 wp = vTfPos.xz;
+        vec3 nn = normalize(vTfN);
+        float far = smoothstep(90.0, 300.0, vFogDepth);
+        float nLow = tfNoise(wp * 0.021);
+        float nMid = tfNoise(wp * 0.11 + 7.3);
+        float fleck = tfNoise(wp * 0.9);
+
+        // Layer weights: painted splat + per-pixel slope rock; dirt gets the worn-path mask.
+        float steep = smoothstep(0.2, 0.38, 1.0 - nn.y + (nMid - 0.5) * 0.09);
+        float gW = vSplat.r * (1.0 - steep);
+        float dW = vSplat.g * (1.0 - steep);
+        float rW = max(vSplat.b, steep);
+        float sW = clamp(1.0 - (vSplat.r + vSplat.g + vSplat.b), 0.0, 1.0) * (1.0 - steep);
+
+        float pd = 1e4;
+        for (int i = 0; i < TF_PATHS; i++) pd = min(pd, tfSegDist(wp, uPath[i]));
+        float pe = pd + (tfNoise(wp * 0.8) - 0.5) * 0.55 + (nMid - 0.5) * 0.3;
+        float pathK = (1.0 - smoothstep(1.05, 1.4, pe)) * (1.0 - steep) * (1.0 - smoothstep(0.0, 1.0, sW * 1.4));
+        float rim = smoothstep(1.2, 1.55, pe) * (1.0 - smoothstep(1.55, 2.3, pe)) * (1.0 - steep);
+
+        vec3 grassC = tfAntiTile(map, wp, 7.0, far);
         vec3 lush = vec3(0.78, 1.08, 0.72);
         vec3 dry = vec3(1.18, 1.04, 0.62);
-        vec3 meadowTint = mix(lush, dry, smoothstep(0.25, 0.8, meadowPatch));
+        vec3 meadowTint = mix(lush, dry, smoothstep(0.25, 0.8, nLow * 0.65 + tfNoise(wp * 0.07) * 0.35));
         meadowTint *= 0.9 + 0.22 * fleck;
-        vec4 grassCol = vec4(mix(diffuseColor.rgb, grassFar.rgb * 1.15 * vec3(0.95, 1.0, 0.9), 0.38) * meadowTint, 1.0);
-        vec4 splatCol = grassCol * gW + dirtSample * dW + rockSample * rW + sandSample * sW;
-        // Soft-GL / unloaded maps: keep a readable green floor instead of black
-        float lum = dot(splatCol.rgb, vec3(0.2126, 0.7152, 0.0722));
-        if (lum < 0.04) splatCol.rgb = vec3(0.42, 0.55, 0.28);
-        diffuseColor = vec4(splatCol.rgb, diffuseColor.a);
+        meadowTint *= mix(vec3(1.0), vec3(0.88, 1.06, 0.8), rim * 0.7);
+        grassC = grassC * 1.12 * meadowTint * vec3(0.98, 1.0, 0.95) * diffuse;
+        vec3 dirtC = vec3(0.0);
+        vec3 rockC = vec3(0.0);
+        vec3 sandC = vec3(0.0);
+        float dMix = clamp(dW + pathK, 0.0, 1.0);
+        if (dMix > 0.04) dirtC = tfAntiTile(uDirt, wp, 6.0, far) * vec3(1.05, 0.98, 0.9);
+        if (rW > 0.04) {
+          if (uDetail > 0.5) {
+            vec3 tw = pow(abs(nn), vec3(4.0));
+            tw /= tw.x + tw.y + tw.z;
+            vec3 rx = texture2D(uRock, vTfPos.zy / 9.0).rgb;
+            vec3 rz = texture2D(uRock, vTfPos.xy / 9.0).rgb;
+            vec3 ry = texture2D(uRock, vTfPos.xz / 9.0 + vec2(0.3, 0.7)).rgb;
+            rockC = rx * tw.x + ry * tw.y + rz * tw.z;
+          } else {
+            rockC = texture2D(uRock, wp / 9.0).rgb;
+          }
+        }
+        if (sW > 0.04) sandC = tfAntiTile(uSand, wp, 7.0, far);
+
+        // Height blend: the tall grain of each material wins at the border instead of a linear cross-fade.
+        vec4 w4 = vec4(gW, dMix, rW, sW);
+        vec4 h4 = vec4(tfLum(grassC) * 0.8 + 0.1, 1.0 - tfLum(dirtC) * 0.9, tfLum(rockC) * 0.9 + 0.15, 0.55 + 0.3 * tfLum(sandC));
+        vec4 a4 = w4 * 1.15 + h4 * 0.5 * step(0.001, w4);
+        float aMax = max(max(a4.x, a4.y), max(a4.z, a4.w)) - 0.3;
+        vec4 b4 = max(a4 - aMax, 0.0) * step(0.001, w4);
+        b4 /= max(b4.x + b4.y + b4.z + b4.w, 1e-3);
+        vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;
+        col *= mix(vec3(0.96, 1.0, 0.94), vec3(1.05, 1.01, 0.93), nLow);
+        col = mix(col, col * vec3(0.8, 0.74, 0.62), pathK * 0.35);
+
+        // Wet dark sand at the waterline (darkens and gets glossy), plus rain wetness everywhere.
+        float shoreWet = (1.0 - smoothstep(uWaterY + 0.05, uWaterY + 0.9 + nMid * 0.35, vTfPos.y)) * (1.0 - steep);
+        tfWetK = clamp(max(shoreWet * (0.4 + 0.6 * b4.w + 0.3 * b4.y), uWet * (0.55 + 0.45 * (b4.y + b4.w))), 0.0, 1.0);
+        col *= 1.0 - 0.42 * tfWetK;
+
+        // Far ground melts into the fog colour and loses its fine contrast.
+        float lumC = tfLum(col);
+        col = mix(col, mix(vec3(lumC), col, 0.8), far * 0.7);
+        col = mix(col, fogColor * 0.85, smoothstep(220.0, 800.0, vFogDepth) * 0.35);
+        float lumF = tfLum(col);
+        if (lumF < 0.006) col = vec3(0.42, 0.55, 0.28);
+        vec4 diffuseColor0 = vec4(col, opacity);
+        diffuseColor = diffuseColor0;
         `,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.3, tfWetK);`,
       );
     (mat as THREE.MeshStandardMaterial & { userData: { shader?: unknown } }).userData.shader = shader;
   };
@@ -163,48 +267,214 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   return mesh;
 }
 
-export function createWater(game: Game): THREE.Group {
+const WATER_VERT = /* glsl */ `
+  uniform float uTime;
+  uniform float uQ;
+  uniform float uRain;
+  varying vec3 vW;
+  #include <fog_pars_vertex>
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    if (uQ > 1.5) {
+      float w = sin(wp.x * 0.23 + uTime * 0.9) * 0.5 + sin(wp.z * 0.31 - uTime * 0.7 + wp.x * 0.1) * 0.5;
+      wp.y += w * (0.035 + uRain * 0.03);
+    }
+    vW = wp.xyz;
+    vec4 mvPosition = viewMatrix * wp;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+  }
+`;
+
+const WATER_FRAG = /* glsl */ `
+  ${SKY_GLSL}
+  uniform sampler2D uDepth;
+  uniform vec4 uRect;
+  uniform float uTime;
+  uniform float uQ;
+  uniform float uRain;
+  uniform float uDay;
+  uniform float uFlash;
+  uniform vec3 uShallow;
+  uniform vec3 uDeep;
+  varying vec3 vW;
+  #include <fog_pars_fragment>
+  float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float wNoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  // Analytic slope of a few travelling sine waves: two layers drifting in different directions.
+  vec2 waveSlope(vec2 p, float t) {
+    vec2 g = vec2(0.0);
+    vec2 k0 = vec2(0.62, 0.31); g += k0 * 0.5 * cos(dot(k0, p) * 1.9 + t * 0.9);
+    vec2 k1 = vec2(-0.28, 0.71); g += k1 * 0.4 * cos(dot(k1, p) * 2.3 - t * 0.7 + 1.7);
+    vec2 k2 = vec2(0.9, -0.43); g += k2 * 0.25 * cos(dot(k2, p) * 3.7 + t * 1.3 + 4.1);
+    if (uQ > 0.5) {
+      vec2 k3 = vec2(-0.77, -0.5); g += k3 * 0.3 * cos(dot(k3, p * 1.7) * 2.9 - t * 1.1 + 2.3);
+      vec2 k4 = vec2(0.35, 0.94); g += k4 * 0.22 * cos(dot(k4, p * 2.6) * 3.1 + t * 0.8);
+      vec2 k5 = vec2(0.97, 0.2); g += k5 * 0.16 * cos(dot(k5, p * 4.4) * 2.7 - t * 1.6 + 0.6);
+    }
+    return g;
+  }
+  void main() {
+    vec2 duv = (vW.xz - uRect.xy) / uRect.z;
+    float depth = texture2D(uDepth, duv).r * 12.0;
+    if (depth < 0.004) discard;
+    vec3 toCam = cameraPosition - vW;
+    float dist = length(toCam);
+    vec3 v = toCam / dist;
+    float t = uTime;
+    float calm = 1.0 - smoothstep(60.0, 260.0, dist) * 0.7;
+    vec2 g = waveSlope(vW.xz * 0.55, t) * (0.07 + uRain * 0.05) * calm;
+    g += waveSlope(vW.xz * 1.35 + 11.0, t * 1.2 + 3.0) * 0.045 * calm * step(0.5, uQ);
+
+    // Rain drop circles: one ring per 1.3 m cell, staggered phases.
+    float ring = 0.0;
+    if (uRain > 0.02) {
+      vec2 cp = vW.xz / 1.3;
+      vec2 cell = floor(cp);
+      for (int i = 0; i < 2; i++) {
+        vec2 c = cell + vec2(float(i) * 0.37, float(i) * 0.61);
+        float h = wHash(c + float(i) * 17.0);
+        float phase = fract(t * (0.7 + 0.5 * h) + h * 7.0);
+        vec2 ctr = floor(c) + vec2(wHash(c + 3.1), wHash(c + 8.7));
+        float r = length(cp - ctr);
+        float rr = phase * 0.7;
+        float on = step(h, uRain * 0.8);
+        float rg = smoothstep(0.07, 0.0, abs(r - rr)) * (1.0 - phase) * on;
+        ring += rg;
+        vec2 dir = (cp - ctr) / max(r, 1e-3);
+        g += dir * rg * 0.55;
+      }
+    }
+    vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
+
+    float fres = 0.025 + 0.975 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+    fres = clamp(fres + 0.06, 0.0, 1.0);
+    vec3 r = reflect(-v, n);
+    r.y = max(r.y, 0.035);
+    r = normalize(r);
+    vec3 skyCol = tfSkyColor(r);
+    float skyL = dot(skyCol, vec3(0.3, 0.6, 0.1));
+
+    float dT = smoothstep(0.1, 5.0, depth);
+    vec3 body = mix(uShallow, uDeep, dT);
+    body *= 0.22 + 0.78 * uDay;
+    body += midColor * 0.07 * (1.0 - uDay * 0.5);
+    body += uFlash * vec3(0.3, 0.35, 0.5);
+
+    vec3 col = mix(body, skyCol, fres * (0.55 + 0.45 * smoothstep(0.0, 1.2, depth)));
+    // Sun / moon glint
+    float glint = pow(max(dot(r, normalize(sunDir)), 0.0), 380.0) + 0.15 * pow(max(dot(r, normalize(sunDir)), 0.0), 40.0);
+    col += sunColor * glint * (0.2 + 0.8 * uDay) * calm * 1.4;
+
+    // Shore foam straight from depth: a soft lapping band plus a thin bright edge, broken up by noise.
+    float lap = 0.5 + 0.5 * sin(t * 0.8 + wNoise(vW.xz * 0.5) * 6.0);
+    float band = 0.28 + 0.2 * lap;
+    float fn = wNoise(vW.xz * 1.6 + t * 0.12) * 0.6 + wNoise(vW.xz * 4.5 - t * 0.2) * 0.4;
+    float foam = (1.0 - smoothstep(0.0, band, depth)) * smoothstep(0.28, 0.65, fn);
+    foam += (1.0 - smoothstep(0.0, 0.07, depth)) * 0.8;
+    foam += ring * 0.35 + uRain * 0.04 * smoothstep(0.6, 0.9, wNoise(vW.xz * 7.0 + t));
+    foam = clamp(foam, 0.0, 1.0) * (uQ > 0.5 ? 1.0 : 0.6);
+    vec3 foamCol = mix(vec3(0.62, 0.7, 0.75), vec3(0.98, 1.0, 1.0), uDay) + uFlash * 0.2;
+    col = mix(col, foamCol, foam);
+
+    float alpha = mix(0.38, 0.95, smoothstep(0.0, 2.2, depth));
+    alpha = max(alpha, fres * 0.9);
+    alpha = max(alpha, foam * 0.9);
+    alpha *= smoothstep(0.0, 0.22, depth);
+    gl_FragColor = vec4(col, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+  }
+`;
+
+/** Lake: depth-coloured water with foam from depth, two drifting wave layers, fresnel, glint and the R9 sky reflected. */
+export function createWater(game: Game, sky?: SkyRig): THREE.Group {
   const lake = game.state.lake;
   const group = new THREE.Group();
   group.name = 'lake';
   // Same surface the rules use for swimming/air (was a different formula → you could swim in mid-air)
   const y = game.waterLevel;
   const florida = game.state.mapId === 'florida';
-  const geo = new THREE.CircleGeometry(92, 72);
+
+  // Depth map of the basin: 8-bit, 0 = dry land, 255 = 12 m, filtered by the GPU so shores stay smooth.
+  const HALF = 108;
+  const N = 160;
+  const px = new Uint8Array(N * N * 4);
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const wx = lake.x - HALF + ((i + 0.5) / N) * HALF * 2;
+      const wz = lake.z - HALF + ((j + 0.5) / N) * HALF * 2;
+      let d = Math.max(0, y - game.heightAt(wx, wz));
+      if (i === 0 || j === 0 || i === N - 1 || j === N - 1) d = 0;
+      const o = (j * N + i) * 4;
+      px[o] = Math.min(255, Math.round((d / 12) * 255));
+      px[o + 3] = 255;
+    }
+  }
+  const depthTex = new THREE.DataTexture(px, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
+  depthTex.magFilter = depthTex.minFilter = THREE.LinearFilter;
+  depthTex.wrapS = depthTex.wrapT = THREE.ClampToEdgeWrapping;
+  depthTex.needsUpdate = true;
+
+  const geo = new THREE.PlaneGeometry(HALF * 2, HALF * 2, 48, 48);
   geo.rotateX(-Math.PI / 2);
-  // Fresnel-ish water read via high metalness + low roughness (soft-GL safe)
-  const mat = new THREE.MeshStandardMaterial({
-    color: florida ? 0x3ab0c8 : 0x2f88a0,
-    roughness: 0.1,
-    metalness: 0.42,
+  const skyU = sky?.uniforms ?? {};
+  const uniforms: Record<string, THREE.IUniform> = {
+    ...THREE.UniformsUtils.merge([THREE.UniformsLib.fog]),
+    uDepth: { value: depthTex },
+    uRect: { value: new THREE.Vector4(lake.x - HALF, lake.z - HALF, HALF * 2, 0) },
+    uTime: fx.time,
+    uQ: fx.waterQ,
+    uRain: fx.rain,
+    uDay: fx.day,
+    uFlash: fx.flash,
+    uShallow: { value: new THREE.Color(florida ? 0x3fd0c0 : 0x38b8a8).convertSRGBToLinear() },
+    uDeep: { value: new THREE.Color(florida ? 0x07304a : 0x082a3a).convertSRGBToLinear() },
+  };
+  // Sky uniforms are shared by reference so the reflection follows the sky every frame; without a sky we stay flat.
+  const fallback: Record<string, THREE.IUniform> = {
+    topColor: { value: new THREE.Color(0x5aa0e8) },
+    midColor: { value: new THREE.Color(0xa8c8e8) },
+    bottomColor: { value: new THREE.Color(0xe8f0d8) },
+    sunDir: { value: new THREE.Vector3(0, 1, 0) },
+    sunColor: { value: new THREE.Color(0xffe8b0) },
+    offset: { value: 0.08 },
+    exponent: { value: 0.65 },
+    glow: { value: 0 },
+    panoOn: { value: 0 },
+    wNight: { value: 0 },
+    wDawn: { value: 0 },
+    wDay: { value: 0 },
+    wSunset: { value: 0 },
+    wStorm: { value: 0 },
+    offDawn: { value: 0 },
+    offSunset: { value: 0 },
+    offOther: { value: 0 },
+    texNight: { value: null },
+    texDawn: { value: null },
+    texDay: { value: null },
+    texSunset: { value: null },
+    texStorm: { value: null },
+  };
+  for (const k of Object.keys(fallback)) uniforms[k] = skyU[k] ?? fallback[k]!;
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: WATER_VERT,
+    fragmentShader: WATER_FRAG,
     transparent: true,
-    opacity: 0.8,
-    envMapIntensity: 1.35,
+    depthWrite: false,
+    fog: true,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(lake.x, y, lake.z);
-  // Shore foam ring
-  const foamGeo = new THREE.RingGeometry(88, 93.5, 72);
-  foamGeo.rotateX(-Math.PI / 2);
-  const foam = new THREE.Mesh(
-    foamGeo,
-    new THREE.MeshBasicMaterial({
-      color: 0xe8f6f8,
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    }),
-  );
-  foam.position.set(lake.x, y + 0.04, lake.z);
-  foam.renderOrder = 1;
-  // Depth tint disc under water
-  const deep = new THREE.Mesh(
-    new THREE.CircleGeometry(70, 48),
-    new THREE.MeshBasicMaterial({ color: florida ? 0x0a4050 : 0x0a3040, transparent: true, opacity: 0.4, depthWrite: false }),
-  );
-  deep.rotation.x = -Math.PI / 2;
-  deep.position.set(lake.x, y - 0.15, lake.z);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 1;
+  mesh.name = 'water-surface';
 
   // Lily pads near a sheltered shore
   const lilyGeo = new THREE.CircleGeometry(0.55, 10);
@@ -228,7 +498,7 @@ export function createWater(game: Game): THREE.Group {
   lilies.computeBoundingSphere();
   lilies.frustumCulled = false;
 
-  group.add(deep, mesh, foam, lilies);
+  group.add(mesh, lilies);
   return group;
 }
 

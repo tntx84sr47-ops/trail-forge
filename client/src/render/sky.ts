@@ -7,9 +7,54 @@ export interface SkyRig {
   sunTarget: THREE.Object3D;
   hemi: THREE.HemisphereLight;
   panoramaActive(): boolean;
+  /** Live sky uniforms (colours, sun direction, panoramas) shared with the water reflection. */
+  uniforms: Record<string, THREE.IUniform>;
   update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high', weather?: 'clear' | 'rain' | 'storm' | 'fog'): void;
 }
 
+
+/** Sky colour for a view direction: gradient + sun glow + the R9 painted panoramas. Shared with the water reflection. */
+export const SKY_GLSL = /* glsl */ `
+  uniform vec3 topColor;
+  uniform vec3 midColor;
+  uniform vec3 bottomColor;
+  uniform vec3 sunDir;
+  uniform vec3 sunColor;
+  uniform float offset;
+  uniform float exponent;
+  uniform float glow;
+  uniform float panoOn;
+  uniform float wNight, wDawn, wDay, wSunset, wStorm;
+  uniform float offDawn, offSunset, offOther;
+  uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
+  vec3 tfSkyColor(vec3 n) {
+    float h = n.y;
+    float t = max(pow(max(h + offset, 0.0), exponent), 0.0);
+    vec3 col = mix(bottomColor, midColor, smoothstep(-0.05, 0.35, h));
+    col = mix(col, topColor, t);
+    float sunGlow = pow(max(dot(n, normalize(sunDir)), 0.0), 24.0);
+    col += sunColor * sunGlow * 0.55;
+    vec2 hflat = normalize(n.xz + 1e-5);
+    vec2 sflat = normalize(sunDir.xz + 1e-5);
+    float side = pow(max(dot(hflat, sflat), 0.0), 2.5);
+    float band = exp(-abs(h - 0.04) * 7.0);
+    col += sunColor * band * side * 0.42 * glow;
+    col = mix(col, col * vec3(1.04, 1.0, 0.94), glow * 0.5);
+    if (panoOn > 0.5 && h > -0.02) {
+      float u = atan(n.z, n.x) * 0.15915494 + 0.5;
+      float v = clamp(asin(clamp(h, 0.0, 1.0)) * 0.63661977, 0.002, 0.998);
+      vec3 pano = vec3(0.0);
+      if (wNight > 0.002) pano += texture2D(texNight, vec2(u + offOther, v)).rgb * wNight;
+      if (wDawn > 0.002) pano += texture2D(texDawn, vec2(u + offDawn, v)).rgb * wDawn;
+      if (wDay > 0.002) pano += texture2D(texDay, vec2(u + offOther * 0.5, v)).rgb * wDay;
+      if (wSunset > 0.002) pano += texture2D(texSunset, vec2(u + offSunset, v)).rgb * wSunset;
+      if (wStorm > 0.002) pano += texture2D(texStorm, vec2(u + offOther, v)).rgb * wStorm;
+      float k = smoothstep(-0.02, 0.1, h) * 0.92;
+      col = mix(col, pano, k);
+    }
+    return col;
+  }
+`;
 
 interface Palette {
   top: THREE.Color;
@@ -111,47 +156,10 @@ export function createSky(scene: THREE.Scene): SkyRig {
       }
     `,
     fragmentShader: `
-      uniform vec3 topColor;
-      uniform vec3 midColor;
-      uniform vec3 bottomColor;
-      uniform vec3 sunDir;
-      uniform vec3 sunColor;
-      uniform float offset;
-      uniform float exponent;
-      uniform float glow;
-      uniform float panoOn;
-      uniform float wNight, wDawn, wDay, wSunset, wStorm;
-      uniform float offDawn, offSunset, offOther;
-      uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
+      ${SKY_GLSL}
       varying vec3 vWorld;
       void main() {
-        vec3 n = normalize(vWorld);
-        float h = n.y;
-        float t = max(pow(max(h + offset, 0.0), exponent), 0.0);
-        vec3 col = mix(bottomColor, midColor, smoothstep(-0.05, 0.35, h));
-        col = mix(col, topColor, t);
-        float sunGlow = pow(max(dot(n, normalize(sunDir)), 0.0), 24.0);
-        col += sunColor * sunGlow * 0.55;
-        // warm horizon band on the sun's side (golden hour)
-        vec2 hflat = normalize(n.xz + 1e-5);
-        vec2 sflat = normalize(sunDir.xz + 1e-5);
-        float side = pow(max(dot(hflat, sflat), 0.0), 2.5);
-        float band = exp(-abs(h - 0.04) * 7.0);
-        col += sunColor * band * side * 0.42 * glow;
-        col = mix(col, col * vec3(1.04, 1.0, 0.94), glow * 0.5);
-        if (panoOn > 0.5 && h > -0.02) {
-          // painted panoramas: 360 degrees wide, horizon at the bottom row, zenith at the top row
-          float u = atan(n.z, n.x) * 0.15915494 + 0.5;
-          float v = clamp(asin(clamp(h, 0.0, 1.0)) * 0.63661977, 0.002, 0.998);
-          vec3 pano = vec3(0.0);
-          if (wNight > 0.002) pano += texture2D(texNight, vec2(u + offOther, v)).rgb * wNight;
-          if (wDawn > 0.002) pano += texture2D(texDawn, vec2(u + offDawn, v)).rgb * wDawn;
-          if (wDay > 0.002) pano += texture2D(texDay, vec2(u + offOther * 0.5, v)).rgb * wDay;
-          if (wSunset > 0.002) pano += texture2D(texSunset, vec2(u + offSunset, v)).rgb * wSunset;
-          if (wStorm > 0.002) pano += texture2D(texStorm, vec2(u + offOther, v)).rgb * wStorm;
-          float k = smoothstep(-0.02, 0.1, h) * 0.92;
-          col = mix(col, pano, k);
-        }
+        vec3 col = tfSkyColor(normalize(vWorld));
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -244,6 +252,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     sunTarget,
     hemi,
     panoramaActive: () => (skyMat.uniforms.panoOn as { value: number }).value > 0.5,
+    uniforms: skyMat.uniforms,
     update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' = 'high', weather = 'clear') {
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;

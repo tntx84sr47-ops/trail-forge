@@ -43,6 +43,7 @@ import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible } from './render/atmosphere';
+import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
 import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
@@ -232,6 +233,8 @@ function applyQuality() {
   lastGovQuality = q;
   const p = profileFor(q, { software: isSoftware, saver: game.state.batterySaver, dpr: window.devicePixelRatio });
   gfx.p = p;
+  fx.groundDetail.value = p.groundDetail;
+  fx.waterQ.value = p.water;
   atmosphere.heightFog.value = p.atmosphere ? 1 : 0;
   renderer.shadowMap.enabled = p.shadows && !drawGov.shadowGoverned;
   // Three r16x+: PCFSoftShadowMap removed — PCFShadowMap is the soft-filtered path
@@ -252,7 +255,7 @@ const weather = new WeatherFx(isSoftware ? 400 : 1400);
 scene.add(weather.group);
 
 let terrain = createTerrain(game, game.state.quality);
-let water = createWater(game);
+let water = createWater(game, sky);
 let grass = createGrass(
   game,
   isSoftware ? 5000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
@@ -738,7 +741,7 @@ function rebuildWorld() {
   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
   terrain.geometry.dispose();
   terrain = createTerrain(game, game.state.quality);
-  water = createWater(game);
+  water = createWater(game, sky);
   grass = createGrass(
     game,
     isSoftware ? 5000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
@@ -1151,6 +1154,8 @@ function frame(now: number) {
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT);
+  fx.time.value = now / 1000;
+  fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   // Fog density by weather
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
     const f = scene.fog as THREE.FogExp2;

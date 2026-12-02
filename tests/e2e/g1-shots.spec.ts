@@ -7,7 +7,7 @@ const TAG = process.env.G1_TAG ?? 'after';
 const SPOTS = (process.env.G1_ONLY ?? 'camp,forest,lake,village,hill').split(',');
 const TIMES: [string, number][] = [
   ['day', 0.38],
-  ['sunset', 0.74],
+  ['sunset', 0.7],
   ['night', 0.02],
 ];
 
