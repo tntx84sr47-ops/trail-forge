@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { WebSocketServer } from 'ws';
-import { Hub, type Store } from './hub.ts';
+import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
 fs.mkdirSync(dir, { recursive: true });
@@ -20,11 +20,18 @@ const store: Store = {
     fs.writeFileSync(file(k) + '.tmp', v);
     fs.renameSync(file(k) + '.tmp', file(k));
   },
+  async del(k) {
+    fs.rmSync(file(k), { force: true });
+  },
 };
 
 const hub = new Hub(store);
 await hub.init();
 const server = http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+    return void res.end(JSON.stringify({ ok: true, game: 'trail-frontier', protocol: PROTOCOL, commit: process.env.TF_COMMIT || 'dev', maxPlayers: MAX_MEMBERS, emptyRoomTtlHours: EMPTY_ROOM_TTL_MS / 3600000, ...hub.stats() }));
+  }
   res.writeHead(200, { 'content-type': 'text/plain' });
   res.end(`Trail Frontier server v2 ok ${JSON.stringify(hub.stats())}\n`);
 });
@@ -46,6 +53,7 @@ setInterval(() => {
 }, 50);
 const port = +(process.env.PORT || 3861);
 server.listen(port, '0.0.0.0', () => console.log(`[tf2] authoritative multiplayer on :${port} /tf-ws`));
+setInterval(() => void hub.gc().catch(() => {}), 3600_000);
 const bye = () => hub.save().finally(() => process.exit(0));
 process.on('SIGINT', bye);
 process.on('SIGTERM', bye);

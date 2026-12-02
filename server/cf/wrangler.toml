@@ -9,3 +9,7 @@ class_name = "TFHub"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TFHub"]
+
+# TF_COMMIT is injected by the deploy workflow (--var TF_COMMIT:<sha>) and reported by /health.
+[vars]
+TF_COMMIT = "dev"

@@ -34,7 +34,8 @@
     "puppeteer-core": "^24.43.1",
     "typescript": "5.8",
     "vite": "^8.4.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "wrangler": "^4.170.0"
   },
   "dependencies": {
     "ws": "^8.23.1"

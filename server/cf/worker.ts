@@ -1,10 +1,15 @@
 /* Trail Frontier — Cloudflare Workers + Durable Object adapter for the authoritative hub. Owner: Claude.
    One Durable Object ("main") hosts every family room — plenty for a family game, stays on the free plan. */
-import { Hub, type Store } from '../world/hub.ts';
+import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from '../world/hub.ts';
 
 interface Env {
   HUB: DurableObjectNamespace;
+  /** Set at deploy time: wrangler deploy --var TF_COMMIT:<sha>. */
+  TF_COMMIT?: string;
 }
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': '*' };
+const SWEEP_MS = 6 * 3600 * 1000;
 
 const CHUNK = 100_000; // keep each stored value far below the per-key limit
 
@@ -22,6 +27,11 @@ function chunkedStore(storage: DurableObjectStorage): Store {
       for (let i = 0; i < n; i++) entries[`${key}#${i}`] = value.slice(i * CHUNK, (i + 1) * CHUNK);
       await storage.put(entries);
     },
+    async del(key) {
+      const n = await storage.get<number>(key + '#n');
+      if (n === undefined) return;
+      await storage.delete([key + '#n', ...Array.from({ length: n }, (_, i) => `${key}#${i}`)]);
+    },
   };
 }
 
@@ -31,14 +41,33 @@ export class TFHub implements DurableObject {
   private busy = false;
   private open = 0;
 
-  constructor(private ctx: DurableObjectState) {
+  constructor(
+    private ctx: DurableObjectState,
+    private env: Env,
+  ) {
     this.hub = new Hub(chunkedStore(ctx.storage));
-    void ctx.blockConcurrencyWhile(() => this.hub.init());
+    void ctx.blockConcurrencyWhile(async () => {
+      await this.hub.init();
+      await this.armSweep();
+    });
+  }
+
+  /** Empty rooms are deleted after 24 h even when nobody connects: a periodic alarm sweeps them. */
+  private async armSweep() {
+    if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + SWEEP_MS);
+  }
+  async alarm() {
+    await this.hub.gc();
+    await this.ctx.storage.setAlarm(Date.now() + SWEEP_MS);
   }
 
   async fetch(req: Request): Promise<Response> {
     if (req.headers.get('Upgrade') !== 'websocket') {
-      return new Response(`Trail Frontier server v2 ok ${JSON.stringify(this.hub.stats())}\n`);
+      if (new URL(req.url).pathname === '/health') {
+        const body = { ok: true, game: 'trail-frontier', protocol: PROTOCOL, commit: this.env.TF_COMMIT || 'dev', maxPlayers: MAX_MEMBERS, emptyRoomTtlHours: EMPTY_ROOM_TTL_MS / 3600000, ...this.hub.stats() };
+        return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } });
+      }
+      return new Response(`Trail Frontier server v2 ok ${JSON.stringify(this.hub.stats())}\n`, { headers: CORS });
     }
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
@@ -52,7 +81,14 @@ export class TFHub implements DurableObject {
       this.open = Math.max(0, this.open - 1);
       if (this.open === 0) void this.hub.save().finally(() => this.stop());
     };
-    server.addEventListener('close', gone);
+    server.addEventListener('close', (e) => {
+      try {
+        server.close(e.code === 1005 || e.code === 1006 ? 1000 : e.code, e.reason);
+      } catch {
+        /* already closed */
+      }
+      gone();
+    });
     server.addEventListener('error', gone);
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -76,7 +112,8 @@ export class TFHub implements DurableObject {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname.startsWith('/tf-ws') || url.pathname === '/') {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (url.pathname.startsWith('/tf-ws') || url.pathname === '/' || url.pathname === '/health') {
       return env.HUB.get(env.HUB.idFromName('main')).fetch(req);
     }
     return new Response('not found', { status: 404 });

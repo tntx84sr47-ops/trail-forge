@@ -6,7 +6,9 @@ import { RoomSim } from './room-sim.ts';
 
 export const PROTOCOL = 2;
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const MAX_MEMBERS = 8;
+export const MAX_MEMBERS = 4;
+/** A room nobody has been in for this long is deleted together with its world. */
+export const EMPTY_ROOM_TTL_MS = 24 * 3600 * 1000;
 const FRAME_MS = 250; // state diffs 4 Hz
 const POSE_MS = 100; // poses 10 Hz
 const MAX_MSG = 8 * 1024;
@@ -20,6 +22,7 @@ export interface Sock {
 export interface Store {
   get(key: string): Promise<string | undefined>;
   put(key: string, value: string): Promise<void>;
+  del?(key: string): Promise<void>;
 }
 export interface HubOpts {
   now?: () => number;
@@ -55,6 +58,7 @@ interface Conn {
   cnt: number;
 }
 
+const r2 = (n: number) => Math.round(n * 100) / 100;
 const clean = (s: unknown) => String(s ?? '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 16) || 'Player';
 
 export class Hub {
@@ -89,6 +93,32 @@ export class Hub {
         /* start empty */
       }
     }
+    await this.gc();
+  }
+
+  /** Delete rooms that have had nobody online for EMPTY_ROOM_TTL_MS (their world, members' links included). Returns removed codes. */
+  async gc(): Promise<string[]> {
+    const t = this.now();
+    const gone: string[] = [];
+    for (const r of Object.values(this.rooms)) {
+      if (this.roomConns(r.code).length) continue;
+      const last = Math.max(r.created, ...r.members.map((id) => this.players[id]?.lastSeen ?? 0));
+      if (t - last < EMPTY_ROOM_TTL_MS) continue;
+      gone.push(r.code);
+    }
+    for (const code of gone) {
+      const r = this.rooms[code]!;
+      for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
+      delete this.rooms[code];
+      this.sims.delete(code);
+      this.dirty.delete(code);
+      await this.store.del?.('sim:' + code);
+    }
+    if (gone.length) {
+      this.metaDirty = true;
+      await this.save();
+    }
+    return gone;
   }
 
   private hex(n: number) {
@@ -191,10 +221,12 @@ export class Hub {
   }
 
   private async enter(c: Conn, code: string) {
+    await this.gc();
     const r = this.rooms[code];
     const p = this.players[c.pid!]!;
     if (!r) return this.send(c, { t: 'error', k: 'no_room' });
     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
+    if (p.room && p.room !== code) this.leave(c, p);
     if (!r.members.includes(p.id)) {
       if (r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
       r.members.push(p.id);
@@ -212,6 +244,22 @@ export class Hub {
     this.pushRoom(code);
   }
 
+  private leave(c: Conn, p: Player) {
+    const code = c.room ?? p.room;
+    const r = code ? this.rooms[code] : null;
+    if (!code || !r) return;
+    const sim = this.sims.get(code);
+    sim?.leave(p.id);
+    sim?.removeViewer(p.id);
+    r.members = r.members.filter((x) => x !== p.id);
+    p.room = null;
+    c.room = null;
+    this.metaDirty = true;
+    this.dirty.add(code);
+    this.bcast(code, { t: 'presence', id: p.id, online: false, left: true });
+    this.pushRoom(code);
+  }
+
   private async handle(c: Conn, m: { t?: string; [k: string]: unknown }) {
     if (m.t === 'hello') {
       if (((m.v as number) | 0) !== PROTOCOL) return this.send(c, { t: 'error', k: 'protocol', need: PROTOCOL });
@@ -223,6 +271,11 @@ export class Hub {
       p.name = clean(m.name);
       p.profile = m.profile === 'child' ? 'child' : 'adult';
       p.char = m.char === 'jacqueline' ? 'jacqueline' : 'hero';
+      if (p.room && this.rooms[p.room]?.jacBy === p.id) {
+        p.char = 'jacqueline';
+        p.profile = 'child';
+      }
+      p.lastSeen = this.now();
       c.pid = p.id;
       this.metaDirty = true;
       for (const o of this.conns) if (o !== c && o.pid === p.id) try { o.sock.close(4000, 'replaced'); } catch { /* closed */ }
@@ -243,22 +296,8 @@ export class Hub {
       }
       case 'joinRoom':
         return this.enter(c, String(m.code ?? '').toUpperCase().trim());
-      case 'leaveRoom': {
-        const code = c.room;
-        const r = code ? this.rooms[code] : null;
-        if (!code || !r) return;
-        const sim = this.sims.get(code);
-        sim?.leave(p.id);
-        sim?.removeViewer(p.id);
-        r.members = r.members.filter((x) => x !== p.id);
-        p.room = null;
-        c.room = null;
-        this.metaDirty = true;
-        this.dirty.add(code);
-        this.bcast(code, { t: 'presence', id: p.id, online: false, left: true });
-        this.pushRoom(code);
-        return;
-      }
+      case 'leaveRoom':
+        return this.leave(c, p);
       case 'cmd': {
         const sim = c.room ? this.sims.get(c.room) : null;
         if (!sim || !m.c || typeof m.c !== 'object') return;
@@ -277,10 +316,14 @@ export class Hub {
       case 'claimCompanion': {
         const sim = c.room ? this.sims.get(c.room) : null;
         if (!sim || !c.room || m.id !== 'jacqueline') return;
-        if (p.char !== 'jacqueline' || p.profile !== 'child') return this.send(c, { t: 'error', k: 'wrong_character' });
         const room = this.rooms[c.room]!;
+        const asKid = p.char === 'jacqueline' && p.profile === 'child';
+        // Any guest of a family room (not its host) may become Jacqueline: she is the daughter's character.
+        if (!asKid && !(room.mode === 'family' && room.host !== p.id)) return this.send(c, { t: 'error', k: 'wrong_character' });
         if (room.jacBy) return this.send(c, { t: 'error', k: room.jacBy === p.id ? 'already_yours' : 'already_claimed' });
         if (sim.command(p.id, { type: 'claimJacqueline' }).ok && sim.game.state.companions.jacqueline.controller === 'player') {
+          p.char = 'jacqueline';
+          p.profile = 'child';
           room.jacBy = p.id;
           this.metaDirty = true;
           this.bcast(c.room, { t: 'companionClaimed', id: 'jacqueline', playerId: p.id });
@@ -323,7 +366,7 @@ export class Hub {
           const v = sim.game.playerView(id);
           if (!v) return [];
           const q = v.player;
-          return [{ i: id, x: q.position.x, y: q.position.y, z: q.position.z, yaw: q.yaw, anim: q.anim, mounted: !!q.mounted }];
+          return [{ i: id, x: r2(q.position.x), y: r2(q.position.y), z: r2(q.position.z), yaw: r2(q.yaw), anim: q.anim, mounted: !!q.mounted }];
         });
         if (list.length) this.bcast(code, { t: 'poses', list });
       }
@@ -346,7 +389,7 @@ export class Hub {
   }
 
   stats() {
-    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size };
+    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length };
   }
 }
 

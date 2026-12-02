@@ -71,13 +71,13 @@ describe('authoritative RoomSim', () => {
     expect(Math.abs(farRep.x - far!.x)).toBeGreaterThanOrEqual(0); // stale allowed
     if (near) {
       const nr = (replica.animals as { id: string; x: number }[]).find((a) => a.id === near.id)!;
-      expect(Math.abs(nr.x - near.x)).toBeLessThan(0.02);
+      expect(Math.abs(nr.x - near.x)).toBeLessThan(0.06); // far crowd goes out at 10 cm
     }
     r.advance(0.25);
     const w8 = r.frame('ann');
     if (w8) replica = applyWire(replica, w8) as Record<string, Json>;
     const farNow = (replica.animals as { id: string; x: number }[]).find((a) => a.id === far!.id)!;
-    expect(Math.abs(farNow.x - far!.x)).toBeLessThan(0.02);
+    expect(Math.abs(farNow.x - far!.x)).toBeLessThan(0.06);
   });
 
   it('players move independently on the server', () => {

@@ -5,7 +5,7 @@ import { createGame, TICK_DT, type CharId, type Game, type GameCommand, type Gam
 
 export const SEED_HOST = 'p1';
 import { diffJson } from '../../shared/multi.ts';
-import { round3, type WireDiff } from './wire.ts';
+import { roundWire, type WireDiff } from './wire.ts';
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -157,7 +157,7 @@ export class RoomSim {
   private viewers = new Map<string, { base: Json; n: number }>();
 
   private curState(): { [k: string]: Json } {
-    return round3(JSON.parse(this.game.serialize()).state as Json) as { [k: string]: Json };
+    return roundWire(JSON.parse(this.game.serialize()).state as Json) as { [k: string]: Json };
   }
 
   /** Register a viewer and return the full state it must start from. */
