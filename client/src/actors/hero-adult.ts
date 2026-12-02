@@ -1,6 +1,80 @@
 import * as THREE from 'three';
 import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CharacterRig } from './character';
+
+/**
+ * Bake static meshes into one mesh per material under each animated pivot
+ * (rest pose), so the rig costs a handful of draw calls instead of dozens.
+ */
+function bakeStatic(root: THREE.Object3D, pivots: THREE.Object3D[]) {
+  root.updateMatrixWorld(true);
+  const boundary = new Set<THREE.Object3D>([root, ...pivots]);
+  const palette = new Set<string>();
+  const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02 });
+  vertexMat.userData.bakeable = true;
+  const isBoundary = (o: THREE.Object3D) => boundary.has(o) || (o.name.startsWith('hero-') && !(o as THREE.Mesh).isMesh);
+  const visit = (b: THREE.Object3D) => {
+    const buckets = new Map<THREE.Material, THREE.Mesh[]>();
+    const nested: THREE.Object3D[] = [];
+    const walk = (o: THREE.Object3D) => {
+      for (const c of o.children) {
+        if (isBoundary(c)) {
+          nested.push(c);
+          continue;
+        }
+        const m = c as THREE.Mesh;
+        if (m.isMesh && (!m.name || /^hero-(torso|pelvis|head|bottom)/.test(m.name)) && !Array.isArray(m.material) && !m.material.transparent) {
+          const key = vertexMat;
+          const list = buckets.get(key) ?? [];
+          list.push(m);
+          buckets.set(key, list);
+          palette.add((m.material as THREE.MeshStandardMaterial).color.getHexString());
+        }
+        walk(c);
+      }
+    };
+    walk(b);
+    const inv = new THREE.Matrix4().copy(b.matrixWorld).invert();
+    for (const [material, list] of buckets) {
+      if (list.length < 2 && !material.userData.bakeable) continue;
+      const geos = list.map((m) => {
+        const g = m.geometry.clone();
+        g.deleteAttribute('uv');
+        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+        const flat = g.index ? g.toNonIndexed() : g;
+        const col = (m.material as THREE.MeshStandardMaterial).color;
+        const n = flat.attributes.position.count;
+        const arr = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          arr[i * 3] = col.r;
+          arr[i * 3 + 1] = col.g;
+          arr[i * 3 + 2] = col.b;
+        }
+        flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+        return flat;
+      });
+      const merged = mergeGeometries(geos, false);
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, material);
+      mesh.castShadow = true;
+      for (const m of list) {
+        m.parent?.remove(m);
+        m.geometry.dispose();
+      }
+      b.add(mesh);
+    }
+    for (const n of nested) visit(n);
+  };
+  visit(root);
+  vertexMat.userData.palette = [...palette];
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.geometry.computeBoundingSphere();
+    m.castShadow = m.geometry.boundingSphere!.radius > 0.14;
+  });
+}
 
 function mat(color: string, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.02, ...opts });
@@ -281,6 +355,7 @@ export function createHeroAdult(look: HeroLook): CharacterRig {
   body.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) o.castShadow = true;
   });
+  bakeStatic(root, [body, torso, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
 
   let anim = 'idle';
   let phase = 0;
