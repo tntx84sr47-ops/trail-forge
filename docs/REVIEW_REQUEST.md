@@ -65,7 +65,7 @@ Screenshots are 844×390 landscape; H9–H11 on the GPU path (`?gpu=1`, stylized
 | **H10** | No goal/emote icons over companions or villagers. Companion: «Name · role» only on screen within 30 m. Off-screen: edge arrow «← Jacqueline 24 m». ▲ only for REAL players (green online / grey offline). Tap on any icon → tooltip. Legend in «Help» | `tests/e2e/h10-h11-world-tags.spec.ts` (H10) | `docs/shots/H10-name-tag-land.png`, `H10-edge-arrow-land.png`, `H10-legend-land.png` |
 | **H11** | «Go here» marker only for a real goal: accepted village quest (`state.activeQuest`) or the nearest node of a raw resource needed for the pinned craft goal; shows meters + direction; off-screen → edge arrow; no goal → no markers | `tests/h11-goal-markers.test.ts` + `tests/e2e/h10-h11-world-tags.spec.ts` (H11) | `docs/shots/H11-quest-marker-land.png`, `H11-resource-marker-land.png` |
 
-**Green deploy for H1–H11:** DEPLOY_PLACEHOLDER
+**Green deploy for H1–H11:** GitHub Actions «Deploy game to GitHub Pages» run #42 — success, code commit `7f26948` (pause menu of /game/ shows this SHA; later docs-only commits only move the SHA forward). Screenshots 844×390 on the GPU path (`?gpu=1`) in `docs/shots/H9-*`, `H10-*`, `H11-*`. Link: https://tntx84sr47-ops.github.io/trail-forge/game/
 
 Checklist: Controls/UX closed; **V1–V9** closed; **Z+G** closed; **J1–J3** closed; **E0–E8** closed; **Claude №4 F1–F8 + A2–A8** closed.
 
