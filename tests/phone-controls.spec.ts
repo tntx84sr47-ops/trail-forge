@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { touch } from './e2e/helpers/touch';
 
 test.describe('phone controls', () => {
   test.beforeEach(async ({ page }) => {
@@ -34,30 +35,29 @@ test.describe('phone controls', () => {
     expect(dist).toBeGreaterThanOrEqual(10);
   });
 
-  test('CDP-style pointer stick moves hero ≥10 m', async ({ page }) => {
-    const stick = page.locator('#stick');
-    await expect(stick).toBeVisible();
-    const box = await stick.boundingBox();
-    expect(box).toBeTruthy();
+  test('real-touch floating stick (left 40 %) moves hero ≥10 m', async ({ page, context }) => {
+    const cdp = await context.newCDPSession(page);
     const before = await page.evaluate(() => {
       const p = (window as unknown as { __tf: { state: { player: { position: { x: number; z: number } } } } }).__tf.state
         .player.position;
       return { x: p.x, z: p.z };
     });
-    const cx = box!.x + box!.width / 2;
-    const cy = box!.y + box!.height / 2;
-    // Stick listens to pointer events (touch-capable via hasTouch)
-    await page.mouse.move(cx, cy);
-    await page.mouse.down();
-    await page.mouse.move(cx + 80, cy, { steps: 16 });
-    await page.waitForTimeout(3200);
-    await page.mouse.up();
-    const dist = await page.evaluate(({ x, z }) => {
-      const p = (window as unknown as { __tf: { state: { player: { position: { x: number; z: number } } } } }).__tf.state
-        .player.position;
-      return Math.hypot(p.x - x, p.z - z);
-    }, before);
-    expect(dist).toBeGreaterThanOrEqual(10);
+    const from = { x: 120, y: 270 };
+    await touch(cdp, 'touchStart', [{ ...from, id: 1 }]);
+    for (let i = 1; i <= 12; i++) {
+      await touch(cdp, 'touchMove', [{ x: from.x + 12 * i, y: from.y, id: 1 }]);
+      await page.waitForTimeout(16);
+    }
+    await expect(page.locator('#stick')).toBeVisible();
+    const walked = () =>
+      page.evaluate(({ x, z }) => {
+        const p = (window as unknown as { __tf: { state: { player: { position: { x: number; z: number } } } } }).__tf.state
+          .player.position;
+        return Math.hypot(p.x - x, p.z - z);
+      }, before);
+    // keep the finger down; the software renderer in CI runs at a few FPS, so allow up to 12 s
+    await expect.poll(walked, { timeout: 12_000, intervals: [400] }).toBeGreaterThanOrEqual(10);
+    await touch(cdp, 'touchEnd', []);
   });
 
   test('right look-pad pointer rotates yaw', async ({ page }) => {
@@ -158,6 +158,7 @@ test.describe('phone controls', () => {
       const tf = (window as unknown as {
         __tf: {
           command: (c: unknown) => void;
+          tick: (dt?: number) => void;
           state: {
             resources: { kind: string; hp: number; x: number; z: number }[];
             player: { position: { x: number; y: number; z: number }; anim: string };
@@ -172,12 +173,19 @@ test.describe('phone controls', () => {
       tf.state.player.position.y = tf.game.heightAt(tree.x, tree.z) + 1;
       const w0 = tf.state.inventory.find((i) => i.id === 'wood')?.qty ?? 0;
       tf.command({ type: 'hotbar', slot: 0 });
-      tf.command({ type: 'action' });
-      const w1 = tf.state.inventory.find((i) => i.id === 'wood')?.qty ?? 0;
-      return { gained: w1 > w0, anim: tf.state.player.anim };
+      let anim = '';
+      let w1 = w0;
+      // Timed gathering: hold Action, wood arrives after the first >=1 s work cycle
+      for (let i = 0; i < 400 && w1 <= w0; i++) {
+        tf.command({ type: 'action' });
+        tf.tick(0.05);
+        if (i === 4) anim = tf.state.player.anim;
+        w1 = tf.state.inventory.find((x) => x.id === 'wood')?.qty ?? 0;
+      }
+      return { gained: w1 > w0, anim };
     });
     expect(out.gained).toBe(true);
-    expect(out.anim).toMatch(/axe|swing|use_tool|idle/);
+    expect(out.anim).toMatch(/swing_axe|swing_pick|use_tool/);
   });
 
   test('swim when entering water', async ({ page }) => {

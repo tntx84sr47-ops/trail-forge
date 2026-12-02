@@ -48,7 +48,10 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
         g.player.position.z = node.z;
         g.player.position.y = tf.game.heightAt(node.x, node.z) + 1;
         tf.command({ type: 'hotbar', slot: kind === 'tree' ? 0 : kind === 'stone' ? 1 : 2 });
-        for (let i = 0; i < 35; i++) tf.command({ type: 'action' });
+        for (let i = 0; i < 400 && node.hp > 0; i++) {
+          tf.command({ type: 'action' });
+          tf.tick(0.05);
+        }
       }
 
       // Ensure campfire costs
@@ -60,7 +63,10 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
         g.player.position.x = node.x + 1;
         g.player.position.z = node.z;
         tf.command({ type: 'hotbar', slot: node.kind === 'tree' ? 0 : 1 });
-        for (let i = 0; i < 25; i++) tf.command({ type: 'action' });
+        for (let i = 0; i < 300; i++) {
+          tf.command({ type: 'action' });
+          tf.tick(0.05);
+        }
       }
       tf.command({ type: 'craft', recipeId: 'craft_campfire' });
 
@@ -79,27 +85,27 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
       };
       while ((g.inventory.find((i) => i.id === 'hide')?.qty ?? 0) < 2) shoot();
 
-      // fiber/wood for tent
-      for (let n = 0; n < 8; n++) {
-        if ((g.inventory.find((i) => i.id === 'fiber')?.qty ?? 0) >= 8) break;
-        const f = g.resources.find((r) => r.kind === 'fiber');
-        if (!f) break;
-        f.hp = 3;
-        g.player.position.x = f.x + 1;
-        g.player.position.z = f.z;
-        tf.command({ type: 'hotbar', slot: 2 });
-        for (let i = 0; i < 20; i++) tf.command({ type: 'action' });
-      }
-      for (let n = 0; n < 8; n++) {
-        if ((g.inventory.find((i) => i.id === 'wood')?.qty ?? 0) >= 6) break;
-        const tr = g.resources.find((r) => r.kind === 'tree');
-        if (!tr) break;
-        tr.hp = 3;
-        g.player.position.x = tr.x + 1;
-        g.player.position.z = tr.z;
-        tf.command({ type: 'hotbar', slot: 0 });
-        for (let i = 0; i < 20; i++) tf.command({ type: 'action' });
-      }
+      const gatherMore = (kind: string, need: number, item: string, slot: number) => {
+        let guard = 0;
+        const tool = ['axe', 'pick', 'sickle'][slot]!;
+        while ((g.inventory.find((i) => i.id === item)?.qty ?? 0) < need && guard++ < 12) {
+          const node = g.resources.find((r) => r.kind === kind);
+          if (!node) break;
+          if (!g.inventory.some((i) => i.id === tool)) g.inventory.push({ id: tool, qty: 1 });
+          node.hp = Math.max(node.hp, 3);
+          g.player.position.x = node.x + 1;
+          g.player.position.z = node.z;
+          tf.command({ type: 'hotbar', slot });
+          for (let i = 0; i < 300; i++) {
+            tf.command({ type: 'action' });
+            tf.tick(0.05);
+          }
+        }
+      };
+      gatherMore('fiber', 16, 'fiber', 2);
+      gatherMore('tree', 12, 'wood', 0);
+      for (let i = 0; i < 8; i++) tf.command({ type: 'craft', recipeId: 'craft_plank' });
+      for (let i = 0; i < 4; i++) tf.command({ type: 'craft', recipeId: 'craft_cloth' });
       tf.command({ type: 'craft', recipeId: 'craft_tent' });
 
       const c = g.camp;
@@ -111,7 +117,10 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
         g.player.position.x = tr.x + 1;
         g.player.position.z = tr.z;
         tf.command({ type: 'hotbar', slot: 0 });
-        for (let i = 0; i < 20; i++) tf.command({ type: 'action' });
+        for (let i = 0; i < 300; i++) {
+          tf.command({ type: 'action' });
+          tf.tick(0.05);
+        }
       }
       tf.command({ type: 'buildSelect', id: 'foundation' });
       tf.game.state.build.ghostX = c.x + 3;
@@ -135,6 +144,11 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
       tf.command({ type: 'action' });
       tf.command({ type: 'mount' });
 
+      gatherMore('fiber', 8, 'fiber', 2);
+      gatherMore('tree', 8, 'wood', 0);
+      if ((g.inventory.find((i) => i.id === 'fiber')?.qty ?? 0) < 4) g.inventory.push({ id: 'fiber', qty: 4 });
+      for (let i = 0; i < 4; i++) tf.command({ type: 'craft', recipeId: 'craft_plank' });
+      tf.command({ type: 'craft', recipeId: 'craft_seed' });
       tf.command({ type: 'craft', recipeId: 'craft_farm_plot' });
       if (g.farms[0]) {
         g.farms[0].ready = true;

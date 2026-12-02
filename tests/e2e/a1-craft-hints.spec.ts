@@ -32,21 +32,46 @@ test('A1 craft thought cloud + speech bubble dual viewport', async () => {
     });
     await page.waitForTimeout(1200);
 
-    const probe = await page.evaluate(() => {
-      const cloud = document.querySelector('.thought-cloud[data-a1="craft"]');
-      const text = cloud?.textContent || '';
-      return {
-        hasCloud: !!cloud,
-        hasGoal: text.includes('Цель') || text.includes('Палатка') || text.includes('🛖'),
-        hasNow: text.includes('Можно'),
-        lines: cloud?.querySelectorAll('.hint-line').length ?? 0,
-      };
-    });
-    expect(probe.hasCloud).toBe(true);
-    expect(probe.hasNow).toBe(true);
-    expect(probe.hasGoal).toBe(true);
-    expect(probe.lines).toBeGreaterThanOrEqual(2);
-    expect(probe.lines).toBeLessThanOrEqual(3);
+    // the tutorial hides the cloud (display:none); the cloud must be visible once it is dismissed
+    await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
+    await page.waitForTimeout(900);
+
+    const readCloud = () =>
+      page.evaluate(() => {
+        const cloud = document.querySelector('.thought-cloud[data-a1="craft"]') as HTMLElement | null;
+        return {
+          hasCloud: !!cloud,
+          visible: !!cloud && getComputedStyle(cloud).display !== 'none' && cloud.getBoundingClientRect().width > 0,
+          now: cloud?.querySelector('.hint-now .hint-k')?.textContent?.trim() ?? '',
+          goal: cloud?.querySelector('.hint-goal .hint-k')?.textContent?.trim() ?? '',
+          goalText: cloud?.querySelector('.hint-goal')?.textContent ?? '',
+          lines: cloud?.querySelectorAll('.hint-line').length ?? 0,
+          chips: cloud?.querySelectorAll('.hint-craft').length ?? 0,
+        };
+      });
+
+    for (const [lang, now, goal, goalName] of [
+      ['en', 'Can craft:', 'Goal:', /Tent/i],
+      ['ru', 'Можно:', 'Цель:', /Палатк/i],
+    ] as const) {
+      const cur = await page.evaluate(() => document.documentElement.lang || document.querySelector('[data-act="lang"]')?.textContent);
+      if (!String(cur).toLowerCase().includes(lang) && lang === 'ru') {
+        await page.evaluate(() => (document.querySelector('[data-act="lang"]') as HTMLButtonElement).click());
+        await page.waitForTimeout(900);
+      }
+      const probe = await readCloud();
+      expect(probe.hasCloud, lang).toBe(true);
+      expect(probe.visible, `${lang}: cloud visible after tutorial`).toBe(true);
+      expect(probe.now, lang).toBe(now);
+      expect(probe.goal, lang).toBe(goal);
+      expect(probe.goalText, lang).toMatch(goalName);
+      expect(probe.lines, lang).toBeGreaterThanOrEqual(2);
+      expect(probe.lines, lang).toBeLessThanOrEqual(3);
+      expect(probe.chips, lang).toBeGreaterThanOrEqual(1);
+    }
+    // back to English for the evidence shot
+    await page.evaluate(() => (document.querySelector('[data-act="lang"]') as HTMLButtonElement).click());
+    await page.waitForTimeout(600);
 
     await page.evaluate(() => {
       (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({

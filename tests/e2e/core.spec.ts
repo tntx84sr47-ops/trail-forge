@@ -30,14 +30,17 @@ test('core: camp non-black + hotbar activeSlot + HUD markers', async () => {
 
   const probe = await page.evaluate(() => {
     const st = (window as unknown as { __tf: { state: { activeSlot: number; hotbarIndex: number } } }).__tf.state;
-    const bubbles = [...document.querySelectorAll('.thought-bubble')].map((el) => (el.textContent || '').trim());
-    const tris = document.querySelectorAll('.presence-tri').length;
+    // H10: companions carry a «Name · role» tag (no goal/emote bubbles over them); the hero has the craft cloud
+    const bubbles = [...document.querySelectorAll('.wtag')].map((el) => (el.textContent || '').trim());
+    const cloud = document.querySelectorAll('.thought-cloud[data-a1="craft"]').length;
+    const tris = document.querySelectorAll('.presence-tri.npc, .presence-tri.adam, .presence-tri.jac').length;
     const tent = (window as unknown as { __tf: { scene: { getObjectByName: (n: string) => unknown } } }).__tf.scene
       .getObjectByName('camp-tent');
     return {
       activeSlot: st.activeSlot,
       hotbarIndex: st.hotbarIndex,
       bubbles,
+      cloud,
       tris,
       tentKids: tent && typeof tent === 'object' && 'children' in tent ? (tent as { children: unknown[] }).children.length : 0,
     };
@@ -45,8 +48,10 @@ test('core: camp non-black + hotbar activeSlot + HUD markers', async () => {
 
   expect(probe.activeSlot).toBe(probe.hotbarIndex);
   expect(probe.bubbles.length).toBeGreaterThan(0);
-  expect(probe.bubbles.every((t) => t.length > 0)).toBe(true);
-  expect(probe.tris).toBeGreaterThan(0);
+  expect(probe.bubbles.every((t) => / · /.test(t))).toBe(true);
+  expect(probe.cloud).toBe(1);
+  // ▲ marks only REAL players (none online in single player); companions/villagers never get one
+  expect(probe.tris).toBe(0);
   expect(probe.tentKids).toBeGreaterThanOrEqual(5);
 
   await page.evaluate(() => {
