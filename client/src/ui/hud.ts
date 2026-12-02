@@ -189,7 +189,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </button>
       <button type="button" class="orb party" data-btn="party" data-i18n="btn.party">Team</button>
       <div id="partyMenu" class="party-menu" hidden>
-        <button type="button" data-party="jac-toggle" data-i18n="btn.jacqueline">Jacqueline</button>
         <button type="button" data-party="adam" data-i18n="btn.carry">Adam</button>
         <button type="button" data-party="jac-order" data-i18n="btn.jac_come">Come</button>
       </div>
@@ -993,7 +992,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (!t) return;
     const act = t.dataset.party;
     if (act === 'adam') game.command({ type: 'toggleCarryAdam' });
-    if (act === 'jac-toggle') game.command({ type: 'setCharacter', id: 'jacqueline' });
     if (act === 'jac-order') {
       const jac = game.state.companions.jacqueline;
       game.command({ type: 'jacquelineOrder', mode: jac.mode === 'follow' ? 'wait' : 'follow' });
@@ -1218,8 +1216,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const payId = cost.key === 'food' ? 'meat' : cost.key === 'tools' ? 'scrap' : cost.key;
       const have = game.state.inventory.find((x) => x.id === payId)?.qty ?? 0;
       const canPay = have >= cost.amount;
-      body = `<p>${line}</p>
-        <p>${fmt('dialog.hire_offer', { days: cost.days, amount: cost.amount, key: payId })} <span class="${canPay ? 'ok' : 'bad'}">(${fmt('dialog.hire_have', { n: have })})</span></p>
+      body = `<p>${fmt('dialog.hire_offer', { days: cost.days, amount: cost.amount, key: payId })} <span class="${canPay ? 'ok' : 'bad'}">(${fmt('dialog.hire_have', { n: have })})</span></p>
         ${elderBlock ? `<p class="bad">${t('toast.native_no_hire')}</p>` : `<button type="button" class="tr-go" data-hc="1" ${canPay ? '' : 'disabled'} style="min-height:44px">${t('dialog.hire_confirm')}</button>`}
         <button type="button" data-dt="root">${t('dialog.back')}</button>`;
     } else if (d.tab === 'peace') {
@@ -1269,12 +1266,23 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" data-dt="root">${t('dialog.back')}</button>`;
     }
 
+    // Back / Goodbye always visible in a fixed footer; ✕ always visible in the header (Claude fix:
+    // on 390px-tall phones the in-body Back button ended up below the screen edge).
+    const navRe = /<button type="button" data-dt="(?:root|closed)">[^<]*<\/button>/g;
+    body = body.replace(navRe, '');
+    const foot =
+      d.tab === 'root'
+        ? `<button type="button" data-dt="closed">${t('dialog.bye')}</button>`
+        : `<button type="button" data-dt="root">${t('dialog.back')}</button><button type="button" data-dt="closed">${t('dialog.bye')}</button>`;
     panelEl.innerHTML = `<div class="dialog-sheet${d.tab === 'trade' ? ' tradeing' : ''}">
-      <h3>${name} · ${prof}</h3>
-      <p class="muted">${vName} · ${mood} · ${stance}</p>
-      <div class="rel-bar"><i class="rel-fill" style="width:${Math.max(0, Math.min(100, (rel + 100) / 2))}%"></i></div>
-      <p class="dlg-line">${line}</p>
-      ${body}
+      <div class="dlg-head"><h3>${name} · ${prof}</h3><button type="button" class="dlg-x" data-dt="closed" aria-label="${t('dialog.bye')}">✕</button></div>
+      <div class="dlg-scroll">
+        <p class="muted">${vName} · ${mood} · ${stance}</p>
+        <div class="rel-bar"><i class="rel-fill" style="width:${Math.max(0, Math.min(100, (rel + 100) / 2))}%"></i></div>
+        <p class="dlg-line">${line}</p>
+        ${body}
+      </div>
+      <div class="dlg-foot">${foot}</div>
     </div>`;
 
     // Delegated handlers once per rebuild
