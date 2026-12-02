@@ -837,6 +837,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push(
               { type: 'toast', key: toastKey, args: { qty } },
               { type: 'fx', name: 'gather', x: best.x, y: best.y + 1, z: best.z },
+              { type: 'gatherHit', kind: best.kind, item: drop.id, qty, x: best.x, y: best.y + 1, z: best.z, felled: best.hp <= 0 },
             );
             if (best.kind === 'tree') pending.push({ type: 'chop', x: best.x, z: best.z });
             if (best.hp <= 0) {
@@ -1127,10 +1128,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             if (placeId === 'workbench') state.workbenchTier = Math.max(state.workbenchTier, 1) as 1 | 2 | 3;
             if (placeId === 'workbench_2') state.workbenchTier = Math.max(state.workbenchTier, 2) as 1 | 2 | 3;
             if (placeId === 'workbench_3') state.workbenchTier = 3;
-            pending.push({ type: 'build', id: placeId }, { type: 'toast', key: 'toast.crafted' });
+            pending.push({ type: 'build', id: placeId }, { type: 'craft', item: placeId }, { type: 'toast', key: 'toast.crafted' });
           } else if (r.qty > 0) {
             addItem(state.inventory, r.output, r.qty);
-            pending.push({ type: 'toast', key: 'toast.crafted' });
+            pending.push({ type: 'craft', item: r.output }, { type: 'toast', key: 'toast.crafted' });
           }
           if (r.output === 'trade_pack' && r.qty > 0) {
             state.tradePack = { packed: true, value: 40 + laborCost };
@@ -2317,10 +2318,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                 z: pz,
                 rot: state.player.yaw,
               });
-              pending.push({ type: 'build', id: placeId }, { type: 'toast', key: 'toast.craft_done', args: { id: r.id } });
+              pending.push({ type: 'build', id: placeId }, { type: 'craft', item: placeId }, { type: 'toast', key: 'toast.craft_done', args: { id: r.id } });
             } else if (r.qty > 0) {
               addItem(state.inventory, r.output as ItemId, r.qty * job.qty);
-              pending.push({ type: 'toast', key: 'toast.craft_done', args: { id: r.output } });
+              pending.push({ type: 'craft', item: r.output }, { type: 'toast', key: 'toast.craft_done', args: { id: r.output } });
             }
             // labor already spent when the job was queued
           }

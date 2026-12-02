@@ -16,11 +16,21 @@ export class CameraRig {
   showcase: { dist: number; shift: number } | null = null;
   private readonly minDist = 1.85;
   private liveDist = 5.5;
+  private shakeAmp = 0;
+  private shakeT = 0;
+  private shakeDur = 0;
 
   constructor() {
     // Spec G7: FOV 60, distance 5.5 — hero sits in lower third
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.08, 1600);
     this.current.set(0, 3.2, 6.0);
+  }
+
+  /** Brief positional camera shake (tree falling); gentle by design, no vibration API involved. */
+  shake(amp: number, dur: number): void {
+    this.shakeAmp = Math.max(this.shakeAmp, amp);
+    this.shakeDur = Math.max(this.shakeDur, dur);
+    this.shakeT = this.shakeDur;
   }
 
   resize(w: number, h: number): void {
@@ -96,6 +106,14 @@ export class CameraRig {
     }
     if (bodies.length) pushOutOfBodies(this.current, bodies);
     this.camera.position.copy(this.current);
+    if (this.shakeT > 0 && !snap) {
+      this.shakeT = Math.max(0, this.shakeT - dt);
+      const k = (this.shakeT / this.shakeDur) ** 1.5 * this.shakeAmp;
+      this.camera.position.x += Math.sin(this.shakeT * 83) * k;
+      this.camera.position.y += Math.sin(this.shakeT * 67 + 1.3) * k;
+      this.camera.position.z += Math.sin(this.shakeT * 71 + 2.1) * k;
+      if (this.shakeT === 0) this.shakeAmp = this.shakeDur = 0;
+    }
     // Slight look-down so the hero sits in the lower third without cropping crowns
     this.look.set(head.x, head.y - 0.12, head.z);
     if (this.showcase) {

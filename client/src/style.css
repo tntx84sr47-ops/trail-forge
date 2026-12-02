@@ -752,3 +752,14 @@ html, body, #app, #hud, #game-canvas {
   border: 1px solid rgba(196,161,90,.55); font: 600 14px Outfit, sans-serif; animation: toast-in .2s ease-out;
 }
 .pwa-hint button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,.12); color: inherit; font-size: 16px; }
+
+.fx-layer { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+.fx-float {
+  position: absolute; font: 800 20px Outfit, sans-serif; color: #fff7d6; white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 8px rgba(0,0,0,.45);
+}
+.fx-fly { position: absolute; font-size: 26px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+button { transition: scale .08s ease-out; }
+button.squish { scale: .9; }
+@keyframes bag-bump { 0% { scale: 1; } 40% { scale: 1.25; } 100% { scale: 1; } }
+.icon-btn.bump { animation: bag-bump .28s ease-out; }

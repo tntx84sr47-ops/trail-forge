@@ -36,6 +36,8 @@ import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { Ambience } from './audio/ambience';
+import { Sfx } from './audio/sfx';
+import { ActionFx } from './fx/action-fx';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -45,6 +47,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 setLocale(getLocale());
 installZoomLock(document.body);
 const ambience = new Ambience();
+const sfx = new Sfx();
+sfx.unlockOnGesture();
 window.addEventListener(
   'pointerdown',
   () => {
@@ -259,6 +263,9 @@ function refreshTfApi() {
       const p = fauna.poserOf(id);
       return p ? { anim: p.anim, speed: p.speed, phase: p.phase, angles: p.jointAngles() } : null;
     },
+    fxStats() {
+      return { ...actionFx.stats, sounds: sfx.log.slice() };
+    },
     sceneInfo() {
       const info = renderer.info;
       info.reset();
@@ -429,6 +436,7 @@ function refreshTfApi() {
 refreshTfApi();
 
 const camRig = new CameraRig();
+const actionFx = new ActionFx(scene, camRig, sfx);
 const projVec = new THREE.Vector3();
 hud.setProjector((x, y, z) => {
   const cam = camRig.camera;
@@ -780,6 +788,7 @@ function frame(now: number) {
   for (const ev of game.drainEvents()) {
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
+    actionFx.handle(ev);
   }
 
   const p = game.state.player;
@@ -889,6 +898,9 @@ function frame(now: number) {
   grass.rotation.y = Math.sin(now * 0.0004) * 0.012 * game.state.wind;
   updateForestWind(trees, now * 0.001);
   camRig.update(dt, game, character.root, colliders, false, cameraBodies());
+  sfx.master = game.state.audio.master;
+  sfx.muted = game.state.audio.muted;
+  actionFx.update(dt);
   fadeNearBodies(camRig.camera.position);
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);

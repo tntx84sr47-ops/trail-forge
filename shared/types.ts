@@ -125,7 +125,9 @@ export type GameEvent =
   | { type: 'chop'; x: number; z: number }
   | { type: 'build'; id: string }
   | { type: 'fx'; name: string; x: number; y: number; z: number }
-  | { type: 'sound'; name: string };
+  | { type: 'sound'; name: string }
+  | { type: 'gatherHit'; kind: string; item: string; qty: number; x: number; y: number; z: number; felled: boolean }
+  | { type: 'craft'; item: string };
 
 export interface Vec3 {
   x: number;
