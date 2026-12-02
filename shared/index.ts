@@ -1,7 +1,17 @@
 export { goalMarkers } from './goals.ts';
 export type { GoalMarker } from './goals.ts';
 export { createGame } from './create-game.ts';
-export { serializeState, deserializeSave, applySaveBlob, encodeSaveCode, decodeSaveCode } from './save.ts';
+export {
+  serializeState,
+  deserializeSave,
+  applySaveBlob,
+  encodeSaveCode,
+  decodeSaveCode,
+  migrateSave,
+  saveFilePayload,
+  codeFromSaveText,
+  SAVE_VERSION,
+} from './save.ts';
 export { createHeightContext, hash, fbm, noise2 } from './terrain.ts';
 export { createRng } from './rng.ts';
 export { addItem, takeItem, itemQty } from './inventory.ts';

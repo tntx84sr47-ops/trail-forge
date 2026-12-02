@@ -2,7 +2,8 @@ import type { GameState, SaveBlob } from './types.ts';
 import { sanitizeHeroLook } from './hero-look.ts';
 import { levelStats } from './balance.ts';
 
-const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
+export const MIN_SAVE_VERSION = 1;
 
 function utf8ToBytes(s: string): Uint8Array {
   return new TextEncoder().encode(s);
@@ -82,15 +83,56 @@ export function serializeState(state: GameState): string {
   return encodeSaveCode(JSON.stringify(blob));
 }
 
+/**
+ * Upgrade an older save blob to the current format. Each step only fills what the previous
+ * format did not know about; fields a version never had are left absent so `applySaveBlob`
+ * keeps the new-game defaults. Returns null for unknown (future or corrupt) versions.
+ */
+export function migrateSave(blob: SaveBlob): SaveBlob | null {
+  if (!blob || typeof blob.v !== 'number') return null;
+  if (blob.v > SAVE_VERSION || blob.v < MIN_SAVE_VERSION) return null;
+  const out: SaveBlob = { ...blob, state: blob.state ? { ...blob.state } : {} };
+  const st = out.state!;
+  if (out.v < 2) {
+    // v1: only inventory/vitals/builds existed; world sim (villages, npcs) is regenerated from the seed
+    delete st.villages;
+    delete st.npcs;
+    delete st.caravans;
+    delete st.raids;
+  }
+  if (out.v < 3) {
+    if (st.familyMode === undefined) st.familyMode = true;
+  }
+  if (out.v < 4) {
+    // v4 re-derives level maxima on load and records the format explicitly
+    if (st.vitals && typeof st.vitals.level !== 'number') st.vitals = { ...st.vitals, level: 1 };
+  }
+  out.v = SAVE_VERSION;
+  return out;
+}
+
 export function deserializeSave(code: string): SaveBlob | null {
   try {
     const raw = decodeSaveCode(code.trim());
     const parsed = JSON.parse(raw) as SaveBlob;
     if (!parsed || typeof parsed.v !== 'number') return null;
-    return parsed;
+    return migrateSave(parsed);
   } catch {
     return null;
   }
+}
+
+/** Backup file payload: the same code as «export», wrapped with a readable header. */
+export function saveFilePayload(state: GameState): { name: string; text: string } {
+  const code = serializeState(state);
+  return { name: `trail-frontier-save-v${SAVE_VERSION}-${state.mapId}.tfsave`, text: `TRAILFRONTIER-SAVE v${SAVE_VERSION}\n${code}\n` };
+}
+
+/** Extract the save code from a backup file (or a bare code pasted as text). */
+export function codeFromSaveText(text: string): string {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const body = lines.filter((l) => !l.startsWith('TRAILFRONTIER-SAVE'));
+  return body.join('');
 }
 
 export function applySaveBlob(state: GameState, blob: SaveBlob): void {
