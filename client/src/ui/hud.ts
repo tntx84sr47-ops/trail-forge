@@ -938,6 +938,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   });
 
   // Owner: tapping the world outside an open window closes it (not only the X). Stateful flows (dialog, trade, travel) keep their own buttons.
+  const bldName = (id: string): string => {
+    const v = t(`bld.${id}`);
+    return v === `bld.${id}` ? id.replace(/_/g, ' ') : v;
+  };
   const TAP_OUT_CLOSE = new Set(['craft', 'inventory', 'journal', 'album', 'pause', 'report', 'whatsnew', 'photo', 'science', 'controls', 'skills', 'together', 'build', 'blueprints', 'hero']);
   document.addEventListener(
     'pointerdown',
@@ -2716,7 +2720,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       panelEl.innerHTML = `<h3>${t('panel.build')}</h3>
         ${nearHtml}${wardHtml}
         <small class="hint">${t('mat.hint')}</small>
-        <div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}" class="${buildablePic(b.id) ? 'has-pic' : ''}">${buildablePic(b.id, 'bd-pic')}<span>${b.id}</span></button>`).join('')}</div>
+        <div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}" class="${buildablePic(b.id) ? 'has-pic' : ''}">${buildablePic(b.id, 'bd-pic')}<span>${bldName(b.id)}</span></button>`).join('')}</div>
         <div class="row">
           <button data-mat="wood">${t('mat.wood')}</button>
           <button data-mat="stone">${t('mat.stone')}</button>
