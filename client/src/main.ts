@@ -48,6 +48,7 @@ import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
+import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
 import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
@@ -204,6 +205,7 @@ renderer.toneMappingExposure = 1.18; // warm, juicy Valheim-lite grade
 renderer.setClearColor(0xc8daf0, 1);
 
 const gl = renderer.getContext();
+if (memRequested()) instrumentGl(gl);
 const forceGpuPath = new URLSearchParams(location.search).has('gpu');
 const isSoftware =
   !forceGpuPath &&
@@ -430,6 +432,10 @@ function refreshTfApi() {
         mapId: game.state.mapId,
         treeBatches: trees.children.filter((c) => (c as THREE.InstancedMesh).isInstancedMesh).length,
       };
+    },
+    /** P1: GPU memory — GL allocations (with ?mem / ?bench) and the scene's textures/geometries. */
+    gpuMem() {
+      return gpuMemory(scene, renderer);
     },
     stats() {
       const info = renderer.info;
@@ -968,7 +974,11 @@ const bench = benchRequested()
         game.command({ type: 'setQuality', q });
         applyQuality();
       },
-      { build: typeof __TF_BUILD_SHA__ === 'string' ? __TF_BUILD_SHA__ : 'dev', renderer: String(gl.getParameter(gl.RENDERER) || '') },
+      {
+        build: typeof __TF_BUILD_SHA__ === 'string' ? __TF_BUILD_SHA__ : 'dev',
+        renderer: String(gl.getParameter(gl.RENDERER) || ''),
+        mem: () => gpuMemory(scene, renderer),
+      },
     )
   : null;
 applyScreenArt();

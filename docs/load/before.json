@@ -1,0 +1,1014 @@
+{
+  "tag": "before",
+  "date": "2026-12-03T04:13:08.903Z",
+  "viewport": "956x440@3",
+  "build": {
+    "total": 36374471,
+    "files": 404,
+    "byDir": {
+      "assets": 1326925,
+      "assets/audio": 1924647,
+      "assets/characters": 1871922,
+      "assets/fauna": 2619752,
+      "assets/fx": 1747862,
+      "assets/ground": 7825016,
+      "assets/nature": 1852592,
+      "assets/painted": 8471683,
+      "assets/rocks": 130144,
+      "assets/screens": 1139411,
+      "assets/sky": 1080274,
+      "assets/ui": 785263,
+      "assets/ui2": 2139125,
+      "assets/village": 1412808,
+      "(root)": 673388,
+      "fonts": 48792,
+      "icons": 1324867
+    },
+    "byKind": {
+      "other": 2803,
+      "audio": 1924170,
+      "js": 1222537,
+      "image": 25319089,
+      "model": 7714584,
+      "css": 56133,
+      "font": 97584,
+      "svg": 33702,
+      "html": 3869
+    }
+  },
+  "load": {
+    "fast4g": {
+      "cold": {
+        "firstFrameMs": 2524,
+        "hudMs": 2524,
+        "coreMs": null,
+        "playableMs": 11955,
+        "idleMs": 11955,
+        "timedOut": false,
+        "atPlayable": {
+          "total": 10536144,
+          "requests": 100,
+          "byKind": {
+            "html": 3842,
+            "css": 12803,
+            "font": 49392,
+            "image": 8033593,
+            "js": 346175,
+            "model": 2087176,
+            "svg": 2632,
+            "other": 531
+          },
+          "top": [
+            {
+              "path": "game/assets/ground/dirt_nor.jpg",
+              "kb": 1201
+            },
+            {
+              "path": "game/assets/ground/rock_nor.jpg",
+              "kb": 1113
+            },
+            {
+              "path": "game/assets/ground/rock_diff.jpg",
+              "kb": 716
+            },
+            {
+              "path": "game/assets/ground/dirt_diff.jpg",
+              "kb": 514
+            },
+            {
+              "path": "game/assets/ground/sand_diff.jpg",
+              "kb": 474
+            },
+            {
+              "path": "game/assets/index-E_hVIs49.js",
+              "kb": 337
+            },
+            {
+              "path": "game/icon-512.png",
+              "kb": 310
+            },
+            {
+              "path": "game/assets/village/hall.glb",
+              "kb": 293
+            },
+            {
+              "path": "game/assets/village/house_b.glb",
+              "kb": 253
+            },
+            {
+              "path": "game/assets/fx/fx_craft_golden_burst.png",
+              "kb": 230
+            },
+            {
+              "path": "game/assets/fx/fx_capture_success.png",
+              "kb": 225
+            },
+            {
+              "path": "game/assets/village/workshop.glb",
+              "kb": 213
+            },
+            {
+              "path": "game/assets/ground/grass_meadow.jpg",
+              "kb": 203
+            },
+            {
+              "path": "game/assets/village/house_c.glb",
+              "kb": 202
+            },
+            {
+              "path": "game/assets/village/house_a.glb",
+              "kb": 201
+            },
+            {
+              "path": "game/assets/ground/grass_meadow_nor.jpg",
+              "kb": 181
+            },
+            {
+              "path": "game/assets/village/barn.glb",
+              "kb": 175
+            },
+            {
+              "path": "game/assets/fx/fx_dart_hit.png",
+              "kb": 160
+            },
+            {
+              "path": "game/assets/nature/CommonTree_2.glb",
+              "kb": 159
+            },
+            {
+              "path": "game/assets/fx/fx_craft_sparks.png",
+              "kb": 143
+            }
+          ]
+        },
+        "atIdle": {
+          "total": 10536144,
+          "requests": 100,
+          "byKind": {
+            "html": 3842,
+            "css": 12803,
+            "font": 49392,
+            "image": 8033593,
+            "js": 346175,
+            "model": 2087176,
+            "svg": 2632,
+            "other": 531
+          },
+          "top": [
+            {
+              "path": "game/assets/ground/dirt_nor.jpg",
+              "kb": 1201
+            },
+            {
+              "path": "game/assets/ground/rock_nor.jpg",
+              "kb": 1113
+            },
+            {
+              "path": "game/assets/ground/rock_diff.jpg",
+              "kb": 716
+            },
+            {
+              "path": "game/assets/ground/dirt_diff.jpg",
+              "kb": 514
+            },
+            {
+              "path": "game/assets/ground/sand_diff.jpg",
+              "kb": 474
+            },
+            {
+              "path": "game/assets/index-E_hVIs49.js",
+              "kb": 337
+            },
+            {
+              "path": "game/icon-512.png",
+              "kb": 310
+            },
+            {
+              "path": "game/assets/village/hall.glb",
+              "kb": 293
+            },
+            {
+              "path": "game/assets/village/house_b.glb",
+              "kb": 253
+            },
+            {
+              "path": "game/assets/fx/fx_craft_golden_burst.png",
+              "kb": 230
+            },
+            {
+              "path": "game/assets/fx/fx_capture_success.png",
+              "kb": 225
+            },
+            {
+              "path": "game/assets/village/workshop.glb",
+              "kb": 213
+            },
+            {
+              "path": "game/assets/ground/grass_meadow.jpg",
+              "kb": 203
+            },
+            {
+              "path": "game/assets/village/house_c.glb",
+              "kb": 202
+            },
+            {
+              "path": "game/assets/village/house_a.glb",
+              "kb": 201
+            },
+            {
+              "path": "game/assets/ground/grass_meadow_nor.jpg",
+              "kb": 181
+            },
+            {
+              "path": "game/assets/village/barn.glb",
+              "kb": 175
+            },
+            {
+              "path": "game/assets/fx/fx_dart_hit.png",
+              "kb": 160
+            },
+            {
+              "path": "game/assets/nature/CommonTree_2.glb",
+              "kb": 159
+            },
+            {
+              "path": "game/assets/fx/fx_craft_sparks.png",
+              "kb": 143
+            }
+          ]
+        }
+      },
+      "warm": {
+        "firstFrameMs": 2085,
+        "hudMs": 2086,
+        "coreMs": null,
+        "playableMs": 2086,
+        "idleMs": 0,
+        "timedOut": false,
+        "atPlayable": {
+          "total": 379217,
+          "requests": 1,
+          "byKind": {
+            "image": 379217
+          },
+          "top": [
+            {
+              "path": "game/assets/screens/loading_forest_dawn.jpg",
+              "kb": 370
+            }
+          ]
+        },
+        "atIdle": {
+          "total": 379217,
+          "requests": 1,
+          "byKind": {
+            "image": 379217
+          },
+          "top": [
+            {
+              "path": "game/assets/screens/loading_forest_dawn.jpg",
+              "kb": 370
+            }
+          ]
+        }
+      }
+    },
+    "slow4g": {
+      "cold": {
+        "firstFrameMs": 5029,
+        "hudMs": 5029,
+        "coreMs": null,
+        "playableMs": 58057,
+        "idleMs": 58057,
+        "timedOut": false,
+        "atPlayable": {
+          "total": 10141548,
+          "requests": 94,
+          "byKind": {
+            "html": 1921,
+            "css": 12803,
+            "font": 49392,
+            "js": 345080,
+            "image": 7644234,
+            "model": 2087176,
+            "svg": 942
+          },
+          "top": [
+            {
+              "path": "game/assets/ground/dirt_nor.jpg",
+              "kb": 1201
+            },
+            {
+              "path": "game/assets/ground/rock_nor.jpg",
+              "kb": 1113
+            },
+            {
+              "path": "game/assets/ground/rock_diff.jpg",
+              "kb": 716
+            },
+            {
+              "path": "game/assets/ground/dirt_diff.jpg",
+              "kb": 514
+            },
+            {
+              "path": "game/assets/ground/sand_diff.jpg",
+              "kb": 474
+            },
+            {
+              "path": "game/assets/index-E_hVIs49.js",
+              "kb": 337
+            },
+            {
+              "path": "game/assets/village/hall.glb",
+              "kb": 293
+            },
+            {
+              "path": "game/assets/village/house_b.glb",
+              "kb": 253
+            },
+            {
+              "path": "game/assets/fx/fx_craft_golden_burst.png",
+              "kb": 230
+            },
+            {
+              "path": "game/assets/fx/fx_capture_success.png",
+              "kb": 225
+            },
+            {
+              "path": "game/assets/village/workshop.glb",
+              "kb": 213
+            },
+            {
+              "path": "game/assets/ground/grass_meadow.jpg",
+              "kb": 203
+            },
+            {
+              "path": "game/assets/village/house_c.glb",
+              "kb": 202
+            },
+            {
+              "path": "game/assets/village/house_a.glb",
+              "kb": 201
+            },
+            {
+              "path": "game/assets/ground/grass_meadow_nor.jpg",
+              "kb": 181
+            },
+            {
+              "path": "game/assets/village/barn.glb",
+              "kb": 175
+            },
+            {
+              "path": "game/assets/fx/fx_dart_hit.png",
+              "kb": 160
+            },
+            {
+              "path": "game/assets/nature/CommonTree_2.glb",
+              "kb": 159
+            },
+            {
+              "path": "game/assets/fx/fx_craft_sparks.png",
+              "kb": 143
+            },
+            {
+              "path": "game/assets/screens/loading_camp_night.jpg",
+              "kb": 129
+            }
+          ]
+        },
+        "atIdle": {
+          "total": 10141548,
+          "requests": 94,
+          "byKind": {
+            "html": 1921,
+            "css": 12803,
+            "font": 49392,
+            "js": 345080,
+            "image": 7644234,
+            "model": 2087176,
+            "svg": 942
+          },
+          "top": [
+            {
+              "path": "game/assets/ground/dirt_nor.jpg",
+              "kb": 1201
+            },
+            {
+              "path": "game/assets/ground/rock_nor.jpg",
+              "kb": 1113
+            },
+            {
+              "path": "game/assets/ground/rock_diff.jpg",
+              "kb": 716
+            },
+            {
+              "path": "game/assets/ground/dirt_diff.jpg",
+              "kb": 514
+            },
+            {
+              "path": "game/assets/ground/sand_diff.jpg",
+              "kb": 474
+            },
+            {
+              "path": "game/assets/index-E_hVIs49.js",
+              "kb": 337
+            },
+            {
+              "path": "game/assets/village/hall.glb",
+              "kb": 293
+            },
+            {
+              "path": "game/assets/village/house_b.glb",
+              "kb": 253
+            },
+            {
+              "path": "game/assets/fx/fx_craft_golden_burst.png",
+              "kb": 230
+            },
+            {
+              "path": "game/assets/fx/fx_capture_success.png",
+              "kb": 225
+            },
+            {
+              "path": "game/assets/village/workshop.glb",
+              "kb": 213
+            },
+            {
+              "path": "game/assets/ground/grass_meadow.jpg",
+              "kb": 203
+            },
+            {
+              "path": "game/assets/village/house_c.glb",
+              "kb": 202
+            },
+            {
+              "path": "game/assets/village/house_a.glb",
+              "kb": 201
+            },
+            {
+              "path": "game/assets/ground/grass_meadow_nor.jpg",
+              "kb": 181
+            },
+            {
+              "path": "game/assets/village/barn.glb",
+              "kb": 175
+            },
+            {
+              "path": "game/assets/fx/fx_dart_hit.png",
+              "kb": 160
+            },
+            {
+              "path": "game/assets/nature/CommonTree_2.glb",
+              "kb": 159
+            },
+            {
+              "path": "game/assets/fx/fx_craft_sparks.png",
+              "kb": 143
+            },
+            {
+              "path": "game/assets/screens/loading_camp_night.jpg",
+              "kb": 129
+            }
+          ]
+        }
+      },
+      "warm": {
+        "firstFrameMs": 2027,
+        "hudMs": 2028,
+        "coreMs": null,
+        "playableMs": 2028,
+        "idleMs": 0,
+        "timedOut": false,
+        "atPlayable": {
+          "total": 0,
+          "requests": 0,
+          "byKind": {},
+          "top": []
+        },
+        "atIdle": {
+          "total": 0,
+          "requests": 0,
+          "byKind": {},
+          "top": []
+        }
+      }
+    }
+  },
+  "gpuStart": {
+    "gl": {
+      "textures": 29,
+      "textureBytes": 106364724,
+      "renderbufferBytes": 1310720,
+      "bufferBytes": 37985586,
+      "buffers": 833
+    },
+    "scene": {
+      "textures": 33,
+      "textureBytes": 84435483,
+      "geometries": 164,
+      "geometryBytes": 22564662,
+      "top": [
+        {
+          "name": "ground/grass_meadow.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "ground/grass_meadow_nor.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "ground/dirt_diff.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "ground/rock_diff.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "ground/sand_diff.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "ground/dirt_nor.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "ground/rock_diff.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "ground/rock_nor.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 5592405,
+          "compressed": false
+        },
+        {
+          "name": "canvas",
+          "w": 768,
+          "h": 1408,
+          "bytes": 4325376,
+          "compressed": false
+        },
+        {
+          "name": "sky/sky_night.jpg",
+          "w": 2048,
+          "h": 512,
+          "bytes": 4194304,
+          "compressed": false
+        },
+        {
+          "name": "sky/sky_dawn.jpg",
+          "w": 2048,
+          "h": 512,
+          "bytes": 4194304,
+          "compressed": false
+        },
+        {
+          "name": "sky/sky_day.jpg",
+          "w": 2048,
+          "h": 512,
+          "bytes": 4194304,
+          "compressed": false
+        },
+        {
+          "name": "sky/sky_sunset.jpg",
+          "w": 2048,
+          "h": 512,
+          "bytes": 4194304,
+          "compressed": false
+        },
+        {
+          "name": "sky/sky_storm.jpg",
+          "w": 2048,
+          "h": 512,
+          "bytes": 4194304,
+          "compressed": false
+        },
+        {
+          "name": "characters/jacqueline-portrait.png",
+          "w": 512,
+          "h": 640,
+          "bytes": 1747627,
+          "compressed": false
+        },
+        {
+          "name": "characters/adam-portrait.png",
+          "w": 512,
+          "h": 640,
+          "bytes": 1747627,
+          "compressed": false
+        },
+        {
+          "name": "characters/jacqueline-shirt.jpg",
+          "w": 512,
+          "h": 512,
+          "bytes": 1398101,
+          "compressed": false
+        },
+        {
+          "name": "characters/jacqueline-jeans.jpg",
+          "w": 512,
+          "h": 512,
+          "bytes": 1398101,
+          "compressed": false
+        },
+        {
+          "name": "characters/companion-tee.jpg",
+          "w": 512,
+          "h": 512,
+          "bytes": 1398101,
+          "compressed": false
+        },
+        {
+          "name": "characters/companion-trousers.jpg",
+          "w": 512,
+          "h": 512,
+          "bytes": 1398101,
+          "compressed": false
+        },
+        {
+          "name": "e",
+          "w": 1280,
+          "h": 256,
+          "bytes": 1310720,
+          "compressed": false
+        },
+        {
+          "name": "sky/cloud_08.png",
+          "w": 430,
+          "h": 212,
+          "bytes": 486187,
+          "compressed": false
+        },
+        {
+          "name": "sky/cloud_02.png",
+          "w": 430,
+          "h": 193,
+          "bytes": 442613,
+          "compressed": false
+        },
+        {
+          "name": "sky/cloud_01.png",
+          "w": 430,
+          "h": 190,
+          "bytes": 435733,
+          "compressed": false
+        },
+        {
+          "name": "sky/cloud_03.png",
+          "w": 430,
+          "h": 190,
+          "bytes": 435733,
+          "compressed": false
+        }
+      ]
+    },
+    "info": {
+      "textures": 29,
+      "geometries": 212
+    }
+  },
+  "bench": {
+    "done": true,
+    "build": "eb3b36a",
+    "renderer": "WebKit WebGL",
+    "viewport": "956x440",
+    "dpr": 3,
+    "tiers": [
+      {
+        "tier": "low",
+        "points": [
+          {
+            "name": "camp",
+            "frames": 10,
+            "calls": 102,
+            "triangles": 398674,
+            "geometries": 211,
+            "textures": 19,
+            "programs": 29,
+            "meanMs": 330,
+            "p95Ms": 350.1,
+            "mem": {
+              "glTexMB": 49,
+              "glBufMB": 30.6,
+              "rbMB": 2.5,
+              "sceneTexMB": 57.2,
+              "sceneGeoMB": 15.7,
+              "sceneTextures": 20
+            }
+          },
+          {
+            "name": "forest",
+            "frames": 10,
+            "calls": 89,
+            "triangles": 326760,
+            "geometries": 227,
+            "textures": 20,
+            "programs": 30,
+            "meanMs": 300,
+            "p95Ms": 316.7,
+            "mem": {
+              "glTexMB": 53.1,
+              "glBufMB": 30.8,
+              "rbMB": 2.5,
+              "sceneTexMB": 57.2,
+              "sceneGeoMB": 15.5,
+              "sceneTextures": 20
+            }
+          },
+          {
+            "name": "lake",
+            "frames": 12,
+            "calls": 97,
+            "triangles": 331944,
+            "geometries": 262,
+            "textures": 20,
+            "programs": 30,
+            "meanMs": 259.7,
+            "p95Ms": 300,
+            "mem": {
+              "glTexMB": 53.1,
+              "glBufMB": 31.2,
+              "rbMB": 2.5,
+              "sceneTexMB": 57.2,
+              "sceneGeoMB": 15.6,
+              "sceneTextures": 20
+            }
+          },
+          {
+            "name": "village",
+            "frames": 11,
+            "calls": 107,
+            "triangles": 328136,
+            "geometries": 310,
+            "textures": 20,
+            "programs": 30,
+            "meanMs": 278.8,
+            "p95Ms": 283.4,
+            "mem": {
+              "glTexMB": 53.1,
+              "glBufMB": 31.9,
+              "rbMB": 2.5,
+              "sceneTexMB": 57.2,
+              "sceneGeoMB": 15.7,
+              "sceneTextures": 20
+            }
+          },
+          {
+            "name": "hill",
+            "frames": 9,
+            "calls": 117,
+            "triangles": 365306,
+            "geometries": 338,
+            "textures": 20,
+            "programs": 30,
+            "meanMs": 351.8,
+            "p95Ms": 400.1,
+            "mem": {
+              "glTexMB": 53.1,
+              "glBufMB": 32.3,
+              "rbMB": 2.5,
+              "sceneTexMB": 57.2,
+              "sceneGeoMB": 14.8,
+              "sceneTextures": 20
+            }
+          }
+        ],
+        "meanMs": 304.1,
+        "p95Ms": 400.1,
+        "maxCalls": 117,
+        "maxTriangles": 398674
+      },
+      {
+        "tier": "medium",
+        "points": [
+          {
+            "name": "camp",
+            "frames": 4,
+            "calls": 111,
+            "triangles": 717112,
+            "geometries": 409,
+            "textures": 38,
+            "programs": 55,
+            "meanMs": 745.8,
+            "p95Ms": 766.7,
+            "mem": {
+              "glTexMB": 134.4,
+              "glBufMB": 35.3,
+              "rbMB": 3.8,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 17.5,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "forest",
+            "frames": 5,
+            "calls": 90,
+            "triangles": 599922,
+            "geometries": 431,
+            "textures": 40,
+            "programs": 55,
+            "meanMs": 610,
+            "p95Ms": 616.7,
+            "mem": {
+              "glTexMB": 135.3,
+              "glBufMB": 35.6,
+              "rbMB": 3.8,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 17.3,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "lake",
+            "frames": 5,
+            "calls": 114,
+            "triangles": 554934,
+            "geometries": 466,
+            "textures": 40,
+            "programs": 55,
+            "meanMs": 616.6,
+            "p95Ms": 666.6,
+            "mem": {
+              "glTexMB": 135.3,
+              "glBufMB": 36,
+              "rbMB": 3.8,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 17.3,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "village",
+            "frames": 5,
+            "calls": 118,
+            "triangles": 441214,
+            "geometries": 517,
+            "textures": 42,
+            "programs": 55,
+            "meanMs": 656.6,
+            "p95Ms": 683.2,
+            "mem": {
+              "glTexMB": 136.1,
+              "glBufMB": 36.6,
+              "rbMB": 3.8,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 17.3,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "hill",
+            "frames": 4,
+            "calls": 145,
+            "triangles": 675860,
+            "geometries": 556,
+            "textures": 42,
+            "programs": 55,
+            "meanMs": 745.8,
+            "p95Ms": 766.7,
+            "mem": {
+              "glTexMB": 136.1,
+              "glBufMB": 37.2,
+              "rbMB": 3.8,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 16.4,
+              "sceneTextures": 33
+            }
+          }
+        ],
+        "meanMs": 675,
+        "p95Ms": 766.7,
+        "maxCalls": 145,
+        "maxTriangles": 717112
+      },
+      {
+        "tier": "high",
+        "points": [
+          {
+            "name": "camp",
+            "frames": 3,
+            "calls": 112,
+            "triangles": 1269165,
+            "geometries": 614,
+            "textures": 51,
+            "programs": 55,
+            "meanMs": 1433.3,
+            "p95Ms": 1533.3,
+            "mem": {
+              "glTexMB": 164.6,
+              "glBufMB": 44.2,
+              "rbMB": 5,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 22.1,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "forest",
+            "frames": 3,
+            "calls": 96,
+            "triangles": 1162771,
+            "geometries": 638,
+            "textures": 51,
+            "programs": 56,
+            "meanMs": 1166.6,
+            "p95Ms": 1216.5,
+            "mem": {
+              "glTexMB": 164.6,
+              "glBufMB": 44.5,
+              "rbMB": 5,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 21.9,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "lake",
+            "frames": 3,
+            "calls": 112,
+            "triangles": 1195224,
+            "geometries": 671,
+            "textures": 51,
+            "programs": 56,
+            "meanMs": 1061,
+            "p95Ms": 1099.9,
+            "mem": {
+              "glTexMB": 164.6,
+              "glBufMB": 44.8,
+              "rbMB": 5,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 22,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "village",
+            "frames": 3,
+            "calls": 124,
+            "triangles": 1029172,
+            "geometries": 722,
+            "textures": 51,
+            "programs": 56,
+            "meanMs": 1150,
+            "p95Ms": 1183.3,
+            "mem": {
+              "glTexMB": 164.6,
+              "glBufMB": 45.6,
+              "rbMB": 5,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 22,
+              "sceneTextures": 33
+            }
+          },
+          {
+            "name": "hill",
+            "frames": 2,
+            "calls": 151,
+            "triangles": 1136104,
+            "geometries": 762,
+            "textures": 51,
+            "programs": 61,
+            "meanMs": 1499.9,
+            "p95Ms": 1516.6,
+            "mem": {
+              "glTexMB": 164.6,
+              "glBufMB": 46.1,
+              "rbMB": 5,
+              "sceneTexMB": 80.5,
+              "sceneGeoMB": 21,
+              "sceneTextures": 33
+            }
+          }
+        ],
+        "meanMs": 1262.2,
+        "p95Ms": 1533.3,
+        "maxCalls": 151,
+        "maxTriangles": 1269165
+      }
+    ]
+  }
+}

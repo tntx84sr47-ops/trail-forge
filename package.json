@@ -24,6 +24,7 @@
     "build:legacy": "vite build",
     "build:client": "npm --prefix client run build",
     "test:e2e": "playwright test",
+    "measure:load": "node scripts/measure-load.mjs",
     "test:server": "node --test server/tf/server.test.mjs",
     "server:tf": "node server/tf/standalone.mjs",
     "build:server": "esbuild server/world/node-server.ts --bundle --platform=node --format=esm --packages=external --outfile=server/dist/tf2.mjs",

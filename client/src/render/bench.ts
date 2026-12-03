@@ -1,6 +1,7 @@
 import type { Game } from '@shared/index.ts';
 import type * as THREE from 'three';
 import type { Q } from './quality';
+import type { GpuMem } from './gpu-mem';
 
 /**
  * G1 `?bench=1`: fixed 5-point flight (camp, forest, lake shore, village, viewpoint hill), 3 s per point,
@@ -17,6 +18,8 @@ export interface BenchPointResult {
   programs: number;
   meanMs: number;
   p95Ms: number;
+  /** P1: GPU memory at the end of the point (MB): GL textures, GL buffers, scene textures (deduped, estimated). */
+  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number };
 }
 export interface BenchTier {
   tier: Q;
@@ -119,6 +122,7 @@ export class Bench {
   readonly report: BenchReport;
   private readonly game: Game;
   private readonly setTier: (q: Q) => void;
+  private readonly mem?: () => GpuMem;
   private readonly tiers: Q[] = ['low', 'medium', 'high'];
   private tierIx = 0;
   private spots: Spot[] = [];
@@ -132,9 +136,10 @@ export class Bench {
   private cur: BenchTier;
   private out: HTMLPreElement;
 
-  constructor(game: Game, setTier: (q: Q) => void, meta: { build: string; renderer: string }) {
+  constructor(game: Game, setTier: (q: Q) => void, meta: { build: string; renderer: string; mem?: () => GpuMem }) {
     this.game = game;
     this.setTier = setTier;
+    this.mem = meta.mem;
     this.report = {
       done: false,
       build: meta.build,
@@ -211,7 +216,22 @@ export class Bench {
       programs: live.programs,
       meanMs: Math.round(mean * 10) / 10,
       p95Ms: Math.round(p95 * 10) / 10,
+      mem: this.memPoint(),
     });
+  }
+
+  private memPoint(): BenchPointResult['mem'] {
+    if (!this.mem) return undefined;
+    const m = this.mem();
+    const r = (b: number) => Math.round((b / 1048576) * 10) / 10;
+    return {
+      glTexMB: r(m.gl?.textureBytes ?? 0),
+      glBufMB: r(m.gl?.bufferBytes ?? 0),
+      rbMB: r(m.gl?.renderbufferBytes ?? 0),
+      sceneTexMB: r(m.scene.textureBytes),
+      sceneGeoMB: r(m.scene.geometryBytes),
+      sceneTextures: m.scene.textures,
+    };
   }
 
   private closeTier(): void {

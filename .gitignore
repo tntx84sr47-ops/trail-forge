@@ -23,3 +23,6 @@ test-results/
 playwright-report/
 server/dist
 .wrangler/
+
+# P1: measure-load screenshots (large, regenerated on demand)
+docs/load/shots/
