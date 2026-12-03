@@ -142,3 +142,10 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] e2e `tests/e2e/o1-story.spec.ts` (real CDP touches) = QA01–QA16 (`docs/o1/QA.md`) at 956x440 and 874x402.
 - [ ] Not O1: Lake Lantern (chapter 3), quest engine/rewards (Q1), rights/storage (W1), art/sound (G5-ART, G6), album/loading/horses (U1). Mini-games are plain plates until art arrives.
 - Not verified: real GPU, real iPhone (SwiftShader only).
+
+## O1 co-op (family on two phones)
+- [x] Server-side story for two players: per-owner story card, two simultaneous Il stations, station handover on leave, AI-companion helper, idempotent rewards, local-only control profile, legacy save migration. 11 unit tests on `RoomSim` (`tests/o1-coop.test.ts`).
+- [x] e2e `tests/e2e/o1-coop.spec.ts`: two browser contexts against `node server/dist/tf2.mjs` (TF_TEST=1): prologue -> chapter 2 together with real touches, boat and net at the same time, one phone drops mid-Il and returns. Needs `npm run build:server` first (port 3874).
+- [x] `docs/DEPLOY-RU.md`: Cloudflare server launch from an iPhone, step by step.
+- [ ] Not verified: two real phones, real network latency, Cloudflare Durable Object (only the Node build of the same `RoomSim` was run here).
+- [ ] Waiting for the owner: `g6-part1.patch`, `g6-part2.patch`, `story-content.patch` (not on this machine). O1 step 2 (canon texts iva_01/iva_04, dialogue check, `cast_signatures` quest) is blocked on them.
