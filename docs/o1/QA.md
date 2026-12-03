@@ -24,3 +24,6 @@ The "§12" document was not available, so this is my own list. Each row is check
 Also in unit tests: Marta's deal path (4 fibre), station order, walking away pauses, save/load round trip, no deaths in Family mode.
 
 Shots: `docs/o1/shot-*.png`. Not verified: real GPU / iPhone, multiplayer sync beyond the shared state hash.
+
+## Bench after O1 (`docs/bench/after-o1-844x390.json`, ?bench=1, SwiftShader)
+Max draw calls low 123 / medium 136 / high 135 (budget 150), max tris 1.27M. An earlier run with live Marta/Iva rigs showed 150 at the hill point, hence the baked NPCs. A spot probe at chapter 2 (high) read 109-143 calls. Fresh-game bench shows only the lantern; the full-story scenes were probed by hand, not in the bench path.
