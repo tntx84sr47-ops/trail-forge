@@ -2,6 +2,7 @@ import type { Rng } from '../rng.ts';
 import type { NpcState } from '../types.ts';
 import type { VillageProfession, VillageState, VillageStock } from './types.ts';
 import { emptyStock } from './types.ts';
+import t2 from '../../data/terrain-v2.json';
 
 export interface VillageBlueprint {
   id: string;
@@ -14,7 +15,18 @@ export interface VillageBlueprint {
   seedBuildings: { type: VillageState['buildings'][0]['type']; stage: VillageState['buildings'][0]['stage'] }[];
 }
 
-export function villageBlueprints(camp: { x: number; z: number }, lake: { x: number; z: number }): VillageBlueprint[] {
+export function villageBlueprints(camp: { x: number; z: number }, lake: { x: number; z: number }, worldV: 1 | 2 = 1): VillageBlueprint[] {
+  const list = baseBlueprints(camp, lake);
+  if (worldV !== 2) return list;
+  // World v2: village centres come from data/world-map.json (T-25), same ids and layouts.
+  const at = new Map((t2 as unknown as { villages: { id: string; x: number; z: number; radius: number }[] }).villages.map((v) => [v.id, v]));
+  return list.map((b) => {
+    const v = at.get(b.id);
+    return v ? { ...b, cx: v.x, cz: v.z } : b;
+  });
+}
+
+function baseBlueprints(camp: { x: number; z: number }, lake: { x: number; z: number }): VillageBlueprint[] {
   return [
     {
       id: 'lakeside',
@@ -112,8 +124,9 @@ export function seedVillages(
   lake: { x: number; z: number },
   heightAt: (x: number, z: number) => number,
   rng: Rng,
+  worldV: 1 | 2 = 1,
 ): { villages: VillageState[]; npcs: NpcState[] } {
-  const bps = villageBlueprints(camp, lake);
+  const bps = villageBlueprints(camp, lake, worldV);
   const villages: VillageState[] = [];
   const npcs: NpcState[] = [];
   let npcSeq = 0;

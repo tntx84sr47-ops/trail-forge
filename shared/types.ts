@@ -451,6 +451,7 @@ export interface GameState {
   tickNo: number;
   seed: number;
   mapId: MapId;
+  worldV?: 1 | 2;
   timeOfDay: number;
   weather: 'clear' | 'rain' | 'storm' | 'fog';
   wind: number;
@@ -697,6 +698,8 @@ export interface Game {
 
 export interface CreateGameOpts {
   seed?: number;
+  /** 1 = the original small map, 2 = the 2×2 km world of data/world-map.json (T-26, opt-in until it is complete). */
+  worldV?: 1 | 2;
   mapId?: MapId;
   save?: unknown;
   heroLook?: Partial<import('./hero-look.ts').HeroLook>;

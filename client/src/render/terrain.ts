@@ -7,6 +7,7 @@ import { SKY_GLSL, type SkyRig } from './sky.ts';
 import { texture } from '../assets/loader.ts';
 
 const SIZE = 1600;
+const SIZE_V2 = 2200;
 const PATHS = 6;
 
 function loadRepeat(url: string, rep = 48): THREE.Texture {
@@ -19,8 +20,10 @@ function loadNor(url: string, rep = 48): THREE.Texture {
 
 /** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */
 export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): THREE.Mesh {
-  const seg = quality === 'high' ? 180 : quality === 'medium' ? 120 : 80;
-  const geo = new THREE.PlaneGeometry(SIZE, SIZE, seg, seg);
+  const v2 = game.state.worldV === 2;
+  const size = v2 ? SIZE_V2 : SIZE;
+  const seg = (quality === 'high' ? 180 : quality === 'medium' ? 120 : 80) * (v2 ? 2 : 1);
+  const geo = new THREE.PlaneGeometry(size, size, seg, seg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   // splat weights packed in vertex color: r=grass g=dirt b=rock, sand = 1-rgb sum clamped

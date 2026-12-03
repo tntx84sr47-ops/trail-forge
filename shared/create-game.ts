@@ -152,10 +152,11 @@ const HIRE_WORK_PERIOD = 6;
 export function createGame(opts: CreateGameOpts = {}): Game {
   const seed = opts.seed ?? 42;
   let mapId: MapId = opts.mapId ?? 'moontrail';
+  const worldV: 1 | 2 = opts.worldV === 2 ? 2 : 1;
   let rng = createRng(seed);
   /** Isolated village PRNG so living-economy stays decoupled from world gameplay RNG. */
   let villageRng = createRng(seed ^ 0x51a11a6e);
-  const terrainCtx = createHeightContext(seed, mapId);
+  const terrainCtx = createHeightContext(seed, mapId, worldV);
   let { heightAt, waterLevel, lake, camp } = terrainCtx;
 
   const mapAnimals = ANIMALS[mapId];
@@ -274,7 +275,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
   function spawnLivingWorld(): { npcs: NpcState[]; villages: ReturnType<typeof seedVillages>['villages'] } {
     villageRng = createRng(seed ^ 0x51a11a6e);
-    const seeded = seedVillages(camp, lake, heightAt, villageRng);
+    const seeded = seedVillages(camp, lake, heightAt, villageRng, worldV);
     markVillageLandmarks(seeded.villages);
     villageSeqs = makeVillageSeqs(
       seeded.npcs.length,
@@ -458,6 +459,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     tickNo: 0,
     seed,
     mapId,
+    worldV,
     timeOfDay: 0.38,
     weather: 'clear',
     wind: 0.4,
@@ -2857,7 +2859,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           mapId = cmd.mapId;
           state.mapId = cmd.mapId;
           rng = createRng(seed ^ (mapId === 'florida' ? 91 : 17));
-          const nextTerrain = createHeightContext(seed, mapId);
+          const nextTerrain = createHeightContext(seed, mapId, worldV);
           heightAt = nextTerrain.heightAt;
           Object.assign(lake, nextTerrain.lake);
           Object.assign(camp, nextTerrain.camp);

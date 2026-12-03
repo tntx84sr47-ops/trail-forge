@@ -1,4 +1,5 @@
 import type { MapId } from './types.ts';
+import t2 from '../data/terrain-v2.json';
 
 export function hash(n: number): number {
   const x = Math.sin(n * 127.1) * 43758.5453;
@@ -41,7 +42,36 @@ export interface HeightContext {
   camp: { x: number; y: number; z: number };
 }
 
-export function createHeightContext(seed: number, mapId: MapId): HeightContext {
+/** World v2 (T-26): the 2×2 km map. Large-scale elevation per region (data/world-map.json), local detail from the old noise, camp and lake bowl unchanged. */
+interface T2Region {
+  id: string;
+  centre: [number, number];
+  polygon: [number, number][];
+  elevation: [number, number];
+}
+const T2_REGIONS = (t2 as unknown as { regions: T2Region[] }).regions.map((r) => {
+  const rad = r.polygon.reduce((a, p) => a + Math.hypot(p[0] - r.centre[0], p[1] - r.centre[1]), 0) / r.polygon.length;
+  return { ...r, rad };
+});
+function regionElevation(x: number, z: number, seed: number): number {
+  // background land between the regions: gentle hills around the lake level
+  const bg = 0.035;
+  let sum = bg * (47 + 18 * fbm(x * 0.0025, z * 0.0025, seed + 23));
+  let wsum = bg;
+  for (const r of T2_REGIONS) {
+    const d = Math.hypot(x - r.centre[0], z - r.centre[1]);
+    const w = Math.exp(-((d / (r.rad * 1.15)) ** 2));
+    const [lo, hi] = r.elevation;
+    let s = Math.min(1, Math.max(0, 0.2 + 0.8 * fbm(x * 0.0035 + 5, z * 0.0035, seed + 11)));
+    // the ridge climbs towards its summit in the north-west
+    if (r.id === 'ridge') s = Math.min(1, Math.max(0, 1 - Math.hypot(x + 720, z + 640) / 520)) * 0.75 + s * 0.25;
+    sum += w * (lo + (hi - lo) * s);
+    wsum += w;
+  }
+  return sum / wsum;
+}
+
+export function createHeightContext(seed: number, mapId: MapId, worldV: 1 | 2 = 1): HeightContext {
   const camp = { x: 0, y: 0, z: 0 };
   const lake = { x: 180, y: 0, z: -120 };
 
@@ -54,6 +84,16 @@ export function createHeightContext(seed: number, mapId: MapId): HeightContext {
     const ridges = (fbm(x * 0.012 + 20, z * 0.012, seed + 3) - 0.5) * 10;
     const florida = mapId === 'florida' ? Math.sin(x * 0.01) * 2 + 1 : 0;
     const base = 8 + rolling + ridges + florida;
+    if (worldV === 2) {
+      const e = regionElevation(x, z, seed) - regionElevation(0, 0, seed);
+      // keep the old rolling detail but small where the land is already shaped by the region
+      const detail = rolling * 0.55 + ridges * 0.9;
+      // never let the coast sink below the lake plane (a separate sea plane comes later)
+      const h0 = 8 + e + detail - bowl * bowl * 14;
+      // soft floor just above the water plane, with low dunes instead of a dead flat coast
+      const soft = 5.6 + Math.log1p(Math.exp((h0 - 5.6) * 0.9)) / 0.9;
+      return soft + (fbm(x * 0.03, z * 0.03, seed + 31) - 0.5) * 2.2 * Math.max(0, 1 - (h0 - 5.6) / 14);
+    }
     return base - bowl * bowl * 14;
   };
 

@@ -116,7 +116,8 @@ const start = titleWanted() ? await runStartFlow() : { profile: null, store: loc
 let startProfile = start.profile;
 let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? undefined : undefined;
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
-let game = createGame({ seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: startProfile ? lookOf(startProfile) : storedHeroLook() });
+const worldV: 1 | 2 = new URLSearchParams(location.search).get('world') === '2' ? 2 : 1;
+let game = createGame({ worldV, seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: startProfile ? lookOf(startProfile) : storedHeroLook() });
 /** The chosen player's name, look and controls win over whatever an old save says. */
 function applyStartProfile() {
   if (!startProfile) return;
