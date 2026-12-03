@@ -77,6 +77,8 @@ interface Conn {
   cnt: number;
 }
 
+/** The world seed of a room: the same on the server and in the phone's local copy. */
+export const roomSeed = (code: string) => parseInt(code.slice(0, 5), 36) % 100000;
 const PIN_RE = /^\d{4}$/;
 async function pinHash(salt: string, pin: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${pin}`));
@@ -191,7 +193,7 @@ export class Hub {
     if (s) return s;
     const saved = await this.store.get('sim:' + code);
     const r = this.rooms[code]!;
-    s = new RoomSim({ seed: parseInt(code.slice(0, 5), 36) % 100000, mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved });
+    s = new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved });
     this.sims.set(code, s);
     return s;
   }
@@ -209,6 +211,7 @@ export class Hub {
         return { id, name: p.name, profile: p.profile, char: p.char, app: p.app ?? encodeAppearance(defaultAppearance()), guest: !!p.guest, online: this.isOnline(r.code, id), lastSeen: p.lastSeen, pose };
       }),
       map: r.map ?? 'moontrail',
+      seed: roomSeed(r.code),
       hasPin: !!r.pin,
       filter: r.filter !== false,
       companions: { jacqueline: { controller: r.jacBy ? 'player' : 'ai', playerId: r.jacBy ?? null } },

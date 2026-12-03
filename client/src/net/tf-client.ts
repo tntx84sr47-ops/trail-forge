@@ -15,6 +15,9 @@ export interface NetMember {
   name: string;
   profile: 'adult' | 'child';
   char: 'hero' | 'jacqueline' | 'adam';
+  /** Appearance wire code (shared/appearance.ts). */
+  app?: string;
+  guest?: boolean;
   online: boolean;
   lastSeen?: number;
   pose: NetPose | null;
@@ -25,8 +28,30 @@ export interface NetRoom {
   name: string;
   mode: 'family' | 'hardcore';
   host: string;
+  map?: 'moontrail' | 'florida';
+  seed?: number;
+  hasPin?: boolean;
+  /** Word filter on (default). */
+  filter?: boolean;
   companions: { jacqueline: { controller: 'ai' | 'player'; playerId: string | null; firstLoginAt: number | null } };
   members: NetMember[];
+}
+
+export interface ChatLine {
+  n: number;
+  at: number;
+  ch: 'all' | 'family' | 'whisper';
+  from: string;
+  to?: string;
+  text: string;
+  masked?: boolean;
+}
+export interface ChatReportRow {
+  at: number;
+  by: string;
+  about: string;
+  note: string;
+  evidence: string[];
 }
 
 export type NetStatus = 'idle' | 'connecting' | 'online' | 'offline';
@@ -36,6 +61,12 @@ export type NetEvent =
   | { k: 'room'; room: NetRoom | null }
   | { k: 'said'; id: string; key: string }
   | { k: 'claimed'; playerId: string }
+  | { k: 'chat'; line: ChatLine }
+  | { k: 'chatHistory' }
+  | { k: 'kicked'; code: string }
+  | { k: 'deleted'; code: string }
+  | { k: 'reported'; id: string }
+  | { k: 'reports'; list: ChatReportRow[] }
   | { k: 'snap'; tick: number }
   | { k: 'frame'; frame: WireFrame }
   | { k: 'events'; list: Any[] }
@@ -138,7 +169,7 @@ export interface SocketLike {
 
 export interface TfClientOpts {
   url: string;
-  identity: () => { name: string; profile: 'adult' | 'child'; char: 'hero' | 'jacqueline' };
+  identity: () => { name: string; profile: 'adult' | 'child'; char: 'hero' | 'jacqueline'; app?: string; guest?: boolean };
   socketFactory?: (url: string) => SocketLike;
   now?: () => number;
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -146,7 +177,14 @@ export interface TfClientOpts {
   clearTimer?: (h: unknown) => void;
 }
 
-type Pending = { t: 'createRoom'; mode: 'family' | 'hardcore' } | { t: 'joinRoom'; code: string } | null;
+export interface CreateOpts {
+  name?: string;
+  map?: 'moontrail' | 'florida';
+  /** 4-digit adult PIN; Hardcore requires one. */
+  pin?: string;
+  temp?: boolean;
+}
+type Pending = { t: 'createRoom'; mode: 'family' | 'hardcore'; opts: CreateOpts } | { t: 'joinRoom'; code: string } | null;
 
 export class TfClient {
   status: NetStatus = 'idle';
@@ -158,6 +196,8 @@ export class TfClient {
   version = 2;
   /** v2: the server world as this client sees it (snap + frames applied in place). */
   base: Any = null;
+  /** Chat lines of the room (history on entry + live), newest last. */
+  chatLog: ChatLine[] = [];
   snapTick = 0;
   private seq = 0;
   /** Test/diagnostic hooks: wire latency = receive time at the peer minus send time. */
@@ -232,10 +272,10 @@ export class TfClient {
     return this.wantOnline && this.status !== 'online';
   }
 
-  createRoom(mode: 'family' | 'hardcore'): void {
+  createRoom(mode: 'family' | 'hardcore', opts: CreateOpts = {}): void {
     this.lastError = null;
     this.rememberIdentity();
-    this.pending = { t: 'createRoom', mode };
+    this.pending = { t: 'createRoom', mode, opts };
     this.wantOnline = true;
     this.ensure();
   }
@@ -284,6 +324,41 @@ export class TfClient {
     this.onSend?.(p);
   }
 
+  /** Drop the connection but keep the saved room, so the next session can come back to it. */
+  disconnect(): void {
+    this.wantOnline = false;
+    this.pending = null;
+    this.close();
+    this.setStatus('idle');
+  }
+
+  /** Free text chat. `ch` 'whisper' needs `to` (a member id). */
+  sendChat(text: string, ch: 'all' | 'family' | 'whisper' = 'all', to?: string): void {
+    this.rawSend({ t: 'chat', text, ch, ...(to ? { to } : {}) });
+  }
+  reportPlayer(id: string, note = ''): void {
+    this.rawSend({ t: 'report', id, note });
+  }
+  fetchReports(): void {
+    this.rawSend({ t: 'reports' });
+  }
+  kick(id: string): void {
+    this.rawSend({ t: 'kick', id });
+  }
+  setPin(pin: string, old?: string): void {
+    this.rawSend({ t: 'setPin', pin, ...(old ? { old } : {}) });
+  }
+  setFilter(on: boolean, pin?: string): void {
+    this.rawSend({ t: 'setFilter', on, ...(pin ? { pin } : {}) });
+  }
+  setAppearance(app: string): void {
+    this.rawSend({ t: 'setAppearance', app });
+  }
+  deleteWorld(code: string, pin?: string): void {
+    this.lastError = null;
+    this.rawSend({ t: 'deleteRoom', code, confirm: code, ...(pin ? { pin } : {}) });
+  }
+
   say(key: string): void {
     this.rawSend({ t: 'say', key });
   }
@@ -314,7 +389,7 @@ export class TfClient {
     if (!this.pending) return;
     const p = this.pending;
     this.pending = null;
-    if (p.t === 'createRoom') this.rawSend({ t: 'createRoom', mode: p.mode, name: this.o.identity().name });
+    if (p.t === 'createRoom') this.rawSend({ t: 'createRoom', mode: p.mode, name: p.opts.name ?? this.o.identity().name, map: p.opts.map, pin: p.opts.pin, ...(p.opts.temp ? { temp: true } : {}) });
     else this.rawSend({ t: 'joinRoom', code: p.code });
   }
 
@@ -376,6 +451,8 @@ export class TfClient {
         name: id.name,
         profile: id.profile,
         char: id.char,
+        app: id.app,
+        guest: id.guest === true ? true : undefined,
         token: this.o.storage.getItem('tf_token') || undefined,
       });
     };
@@ -445,6 +522,22 @@ export class TfClient {
       return;
     }
     this.rawSend({ t: 'ping' });
+  }
+
+  /** The world is gone for this phone (deleted by its owner, or this player was removed): back to a clean state. */
+  private dropRoom(code: string, why: 'kicked' | 'deleted'): void {
+    if (this.room && this.room.code !== code) return;
+    this.wantOnline = false;
+    this.pending = null;
+    this.room = null;
+    this.base = null;
+    this.chatLog = [];
+    this.buffers.clear();
+    this.o.storage.removeItem('tf_room');
+    this.emit({ k: 'room', room: null });
+    this.emit({ k: why, code });
+    this.close();
+    this.setStatus('idle');
   }
 
   private onMessage(raw: string): void {
@@ -517,6 +610,28 @@ export class TfClient {
         }
         break;
       }
+      case 'chatHistory':
+        this.chatLog = (m.list as ChatLine[]) ?? [];
+        this.emit({ k: 'chatHistory' });
+        break;
+      case 'chat': {
+        const line = m.msg as ChatLine;
+        if (this.chatLog.some((x) => x.n === line.n)) break;
+        this.chatLog.push(line);
+        if (this.chatLog.length > 200) this.chatLog.shift();
+        this.emit({ k: 'chat', line });
+        break;
+      }
+      case 'reported':
+        this.emit({ k: 'reported', id: String(m.id) });
+        break;
+      case 'reports':
+        this.emit({ k: 'reports', list: m.list as ChatReportRow[] });
+        break;
+      case 'kicked':
+      case 'roomDeleted':
+        this.dropRoom(String(m.code), m.t === 'kicked' ? 'kicked' : 'deleted');
+        break;
       case 'said':
         this.emit({ k: 'said', id: String(m.id), key: String(m.key) });
         break;
@@ -535,7 +650,7 @@ export class TfClient {
           break;
         }
         this.lastError = String(m.k);
-        if (m.k === 'no_room' || m.k === 'room_full' || m.k === 'hardcore_adults_only') this.pending = null;
+        if (m.k === 'no_room' || m.k === 'room_full' || m.k === 'hardcore_adults_only' || m.k === 'kicked' || m.k === 'pin_needed' || m.k === 'pin_format') this.pending = null;
         if (m.k === 'no_room') {
           this.o.storage.removeItem('tf_room');
         }
