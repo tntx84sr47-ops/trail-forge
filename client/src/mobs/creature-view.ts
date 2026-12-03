@@ -45,12 +45,12 @@ void main(){if(vHide>.5||vVisual.w<=0.0)discard;
 function attrs(g:THREE.BufferGeometry,p:Part):THREE.BufferGeometry{
  const a=g.index?g.toNonIndexed():g; if(a!==g)g.dispose();a.deleteAttribute('uv');
  const count=a.getAttribute('position').count, tint=new Float32Array(count*3),pivot=new Float32Array(count*3),part=new Float32Array(count*4),c=new THREE.Color(p.color);
- for(let i=0;i<count;i++){tint.set([c.r,c.g,c.b],i*3);pivot.set([p.x,p.y+p.h*.35,p.z],i*3);part.set([p.limb,p.mode,p.glow,0],i*4);}
+ for(let i=0;i<count;i++){tint.set([c.r,c.g,c.b],i*3);pivot.set(p.pivot??[p.x,p.y+p.h*.35,p.z],i*3);part.set([p.limb,p.mode,p.glow,0],i*4);}
  a.setAttribute('aTint',new THREE.BufferAttribute(tint,3));a.setAttribute('aPivot',new THREE.BufferAttribute(pivot,3));a.setAttribute('aPart',new THREE.BufferAttribute(part,4));return a;
 }
 function primitive(p:Part):THREE.BufferGeometry{
- const g=p.shape==='oval'?new THREE.SphereGeometry(.5,8,5):p.shape==='box'?new THREE.BoxGeometry(1,1,1):new THREE.ConeGeometry(.5,1,8);
- g.scale(p.w,p.h,p.d);g.rotateX(p.rx);g.rotateZ(p.rz);g.translate(p.x,p.y,p.z);return attrs(g,p);
+ const g=p.mesh?new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(p.mesh.positions,3)).setIndex(p.mesh.indices):p.shape==='oval'?new THREE.SphereGeometry(.5,8,5):p.shape==='box'?new THREE.BoxGeometry(1,1,1):new THREE.ConeGeometry(.5,1,8);
+ if(p.mesh)g.computeVertexNormals();g.scale(p.w,p.h,p.d);g.rotateX(p.rx);g.rotateZ(p.rz);g.translate(p.x,p.y,p.z);return attrs(g,p);
 }
 const cached=new Map<MobId,THREE.BufferGeometry>();
 function sourceGeometry(kind:string,height:number):THREE.BufferGeometry[]|null{

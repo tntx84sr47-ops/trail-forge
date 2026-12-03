@@ -1,3 +1,4 @@
+import {deerArt,queenArt} from './art-a-models';
 import type {Part,Shape} from './recipes';
 import {keeperRecipe,type KeeperMesh} from './keeper-models';
 export const BOSS_IDS=['boss_il','boss_tinnik','boss_breakwood','boss_thorn_queen','boss_murk_guardian','boss_artel_golem','boss_python_king','boss_hermit_crab','boss_captain_soot','boss_soot_murk','boss_dark_deer','boss_squall','boss_white_elk','boss_mirror_keeper','boss_lost_lights_turtle'] as const;
@@ -25,6 +26,13 @@ export function bossRecipe(id:BossId){
  }
  sockets.mouth=[0,height*.65,.7];sockets.tail=[0,height*.25,-1];sockets.weak_point=[0,height*.6,.5];
  const attackDefs:Attack[]=attacks.map((name,i)=>({id:name,shape:i===0?'cone':i===1?'strip':'circle',radius:3.5,length:6,angle:Math.PI/2,provisional:true}));
+ if(id==='boss_dark_deer'||id==='boss_thorn_queen'){
+  const art=id==='boss_dark_deer'?deerArt(false):queenArt();
+  for(const item of art)if(item.socket&&!item.mesh)sockets[item.socket]=[item.x,item.y,item.z];
+  if(id==='boss_dark_deer'){sockets.mouth=[0,3.19,2.05];sockets.tail=[0,2.15,-1.05];sockets.weak_point=[0,3.52,1.83];}
+  else{sockets.mouth=[0,2.70,.46];sockets.weak_point=[0,2.94,.47];}
+  return {id,height,parts:art,sockets,attacks:attackDefs};
+ }
  return {id,height,parts,sockets,attacks:attackDefs};
 }
 export function phaseParts(id:BossId,phase:Phase){return bossRecipe(id).parts.filter(p=>(!p.phase||p.phase<=phase)&&(!p.phaseEnd||p.phaseEnd>=phase));}

@@ -1,0 +1,71 @@
+/** G7 A: original vertex-coloured organic meshes, +Z forward, metres. No gameplay. */
+import type {Part, MobId} from './recipes';
+import type {BossPart} from './boss-recipes';
+type V=[number,number,number];
+export interface ArtMesh {positions:number[];indices:number[]}
+type Ring=[V,number,number];
+const sub=(a:V,b:V):V=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=(a:V):V=>{const n=Math.hypot(...a)||1;return [a[0]/n,a[1]/n,a[2]/n];};
+const dot=(a:V,b:V)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/** Closed sweep with transported frame: tapered asymmetric anatomy, not stacked spheres. */
+function sweep(rings:Ring[],n=8):ArtMesh{
+ const positions:number[]=[],indices:number[]=[];let u:V=[1,0,0];
+ rings.forEach(([p,a,b],i)=>{const t=unit(sub(rings[Math.min(i+1,rings.length-1)]![0],rings[Math.max(i-1,0)]![0]));
+ const proj=dot(u,t);let q:V=[u[0]-t[0]*proj,u[1]-t[1]*proj,u[2]-t[2]*proj];if(Math.hypot(...q)<.05)q=cross(Math.abs(t[1])>.9?[0,0,1]:[0,1,0],t);u=unit(q);const v=cross(t,u);
+ for(let j=0;j<n;j++){const theta=j*2*Math.PI/n,ca=Math.cos(theta)*a,sa=Math.sin(theta)*b;positions.push(p[0]+u[0]*ca+v[0]*sa,p[1]+u[1]*ca+v[1]*sa,p[2]+u[2]*ca+v[2]*sa);}});
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){const a=i*n+j,b=i*n+(j+1)%n,c=a+n,d=b+n;indices.push(a,b,c,b,d,c);}
+ for(let j=1;j<n-1;j++){indices.push(0,j+1,j);const a=(rings.length-1)*n;indices.push(a,a+j,a+j+1);}return {positions,indices};
+}
+const r=(p:V,a:number,b=a):Ring=>[p,a,b];
+const ink='#30243f',plum='#57406c',violet='#8562b7',lavender='#bb9ade',mist='#ae9bc5',cream='#f7e4bd',amber='#f5cb75';
+function build(){const parts:BossPart[]=[];
+ const mesh=(g:ArtMesh,color:string,limb=0,pivot:V=[0,0,0],glow=0,phase?:1|2|3,phaseEnd?:1|2|3,socket?:string)=>parts.push({shape:'box',x:0,y:0,z:0,w:1,h:1,d:1,color,limb,mode:0,glow,rx:0,rz:0,mesh:g,pivot,phase,phaseEnd,socket});
+ const tube=(rings:Ring[],color:string,limb=0,pivot:V=[0,0,0],n=8,phase?:1|2|3,phaseEnd?:1|2|3,socket?:string,glow=0)=>mesh(sweep(rings,n),color,limb,pivot,glow,phase,phaseEnd,socket);
+ const oval=(p:V,s:V,color:string,limb=0,glow=0,phase?:1|2|3,phaseEnd?:1|2|3,socket?:string,rx=0,rz=0,pivot:V=p)=>parts.push({shape:'oval',x:p[0],y:p[1],z:p[2],w:s[0],h:s[1],d:s[2],color,limb,mode:0,glow,rx,rz,phase,phaseEnd,socket,pivot});
+ const eyes=(x:number,y:number,z:number,s:number,pivot:V)=>{for(const side of [-1,1]){oval([side*x,y,z],[s*1.45,s*1.3,s*.65],ink,6,0,undefined,undefined,undefined,0,0,pivot);oval([side*x,y+.006,z+s*.25],[s*.72,s*.84,s*.42],cream,6,1,undefined,undefined,side<0?'eye_l':'eye_r',0,0,pivot);}};
+ return{parts,tube,oval,mesh,eyes};}
+export const ART_A_MOBS=['mist_wisp','shadow_leaper','light_eater','murk_slug','murk_guardian','murk_swarm'] as const;
+export function murkArt(id:MobId):Part[]|null{
+ if(!(ART_A_MOBS as readonly string[]).includes(id))return null;const {parts,tube,oval,eyes}=build();
+ switch(id){
+ case 'mist_wisp':{const p:V=[0,.72,0];tube([r([.12,.06,-.13],.022),r([-.16,.25,-.12],.12,.10),r([-.08,.43,-.03],.24,.21),r([0,.72,0],.32,.28),r([.04,.98,-.04],.21,.19),r([.13,1.12,-.14],.025)],violet,7,p,10);tube([r([0,.42,.16],.035),r([0,.64,.24],.21,.20),r([0,.86,.18],.11,.13)],plum,7,p,8);eyes(.12,.75,.32,.12,p);for(const s of [-1,1])tube([r([s*.22,.76,0],.10),r([s*.39,.59,-.08],.11,.06),r([s*.47,.38,-.25],.045),r([s*.35,.26,-.36],.012)],mist,7,p,6);oval([0,.57,.27],[.11,.075,.04],amber,7,.6);break;}
+ case 'shadow_leaper':{const p:V=[0,.94,.12];tube([r([0,.48,-.31],.15),r([0,.57,-.08],.30,.29),r([0,.81,.03],.23,.25),r([0,.99,.12],.25,.19),r([0,1.04,.36],.17,.15),r([0,.94,.48],.07,.06)],ink,0,[0,.65,0],10);for(const s of [-1,1]){tube([r([s*.18,.58,-.13],.16),r([s*.34,.37,-.37],.17),r([s*.40,.14,-.05],.08),r([s*.40,.09,.30],.12,.06),r([s*.40,.07,.46],.04)],plum,s<0?1:2,[s*.18,.58,-.13],8);tube([r([s*.16,.83,.12],.085),r([s*.34,.69,.35],.075),r([s*.38,.39,.53],.052),r([s*.37,.33,.61],.032)],violet,s<0?3:4,[s*.16,.83,.12],6);tube([r([s*.14,1.02,.08],.10,.07),r([s*.25,1.20,-.04],.075,.04),r([s*.30,1.35,-.15],.012)],plum,6,p,6);}eyes(.14,1.03,.40,.11,p);tube([r([0,.52,-.37],.12),r([.16,.58,-.65],.095),r([.28,.77,-.82],.04),r([.13,.88,-.95],.01)],ink,5,[0,.52,-.37],7);oval([0,.87,.47],[.14,.075,.07],lavender,6,0,undefined,undefined,undefined,0,0,p);break;}
+ case 'light_eater':{const p:V=[0,1.12,.12];tube([r([0,.12,-.02],.18,.16),r([0,.44,-.02],.39,.31),r([0,.82,0],.42,.36),r([0,1.19,.08],.43,.38),r([0,1.49,.05],.25,.24),r([0,1.57,.03],.035)],plum,0,[0,.7,0],12);oval([0,1.10,.39],[.65,.64,.19],violet,6,0,undefined,undefined,undefined,0,0,p);oval([0,1.00,.50],[.42,.39,.10],ink,6,0,undefined,undefined,undefined,0,0,p);oval([0,1.02,.56],[.13,.15,.075],amber,6,1,undefined,undefined,undefined,0,0,p);eyes(.23,1.35,.42,.105,p);for(const s of [-1,1]){tube([r([s*.31,1.07,0],.15),r([s*.59,.87,.1],.13),r([s*.61,.62,.39],.08),r([s*.42,.57,.52],.055),r([s*.31,.67,.54],.02)],ink,s<0?3:4,[s*.31,1.07,0],8);tube([r([s*.29,1.38,-.02],.10),r([s*.44,1.48,-.10],.09),r([s*.50,1.54,-.23],.01)],violet,6,p,6);}oval([0,.48,.29],[.42,.55,.13],lavender,0);break;}
+ case 'murk_slug':{const p:V=[0,.40,.60];tube([r([.09,.12,-1.0],.018),r([.12,.21,-.74],.25,.18),r([0,.28,-.36],.39,.25),r([-.05,.29,.08],.44,.27),r([0,.32,.49],.41,.29),r([0,.43,.68],.29,.22),r([0,.39,.86],.16,.10)],plum,0,[0,.2,0],12);tube([r([0,.12,-.85],.03),r([0,.13,-.52],.34,.10),r([0,.14,0],.48,.10),r([0,.14,.55],.42,.09),r([0,.16,.81],.18,.04)],mist,0,[0,.2,0],10);for(const s of [-1,1]){tube([r([s*.20,.51,.57],.09),r([s*.24,.64,.64],.055),r([s*.31,.79,.70],.04)],violet,6,p,7);oval([s*.31,.79,.72],[.13,.13,.12],ink,6,0,undefined,undefined,undefined,0,0,p);oval([s*.31,.80,.77],[.07,.08,.05],cream,6,1,undefined,undefined,undefined,0,0,p);for(let k=0;k<3;k++)oval([s*.34,.38,-.48+k*.26],[.10,.10,.16],violet,0,.15);}oval([0,.38,.82],[.20,.06,.06],ink,6,0,undefined,undefined,undefined,0,0,p);break;}
+ case 'murk_guardian':{const p:V=[0,1.74,.08];tube([r([0,.70,0],.32,.28),r([0,1.05,0],.42,.34),r([0,1.48,0],.60,.35),r([0,1.76,-.06],.35,.29)],ink,0,[0,1.2,0],10);tube([r([0,1.55,.08],.22,.21),r([0,1.82,.10],.35,.30),r([0,2.08,0],.23,.20),r([.04,2.16,-.05],.04)],plum,6,p,10);eyes(.15,1.85,.36,.13,p);for(const s of [-1,1]){const h:V=[s*.23,.86,0],a:V=[s*.47,1.50,0];tube([r(h,.22),r([s*.31,.45,-.06],.19),r([s*.31,.13,.03],.21,.17),r([s*.31,.10,.28],.16,.09)],ink,s<0?1:2,h,8);tube([r(a,.28),r([s*.77,1.28,0],.31),r([s*.82,.94,.17],.23),r([s*.67,.66,.33],.26,.20),r([s*.53,.61,.39],.12)],violet,s<0?3:4,a,9);for(let j=0;j<2;j++)tube([r([s*(.43+j*.21),1.60,-.02],.14),r([s*(.5+j*.21),1.85,-.09],.09),r([s*(.57+j*.21),2.02,-.13],.012)],lavender,0,[0,1.2,0],5);}
+ oval([0,1.30,.36],[.34,.50,.13],violet,0,1);tube([r([-.22,1.56,.34],.035),r([0,1.07,.41],.04),r([.22,1.56,.34],.035)],cream,0,[0,1.2,0],5);break;}
+ case 'murk_swarm':{for(let i=0;i<5;i++){const a=i*2.399, x=Math.cos(a)*.32,z=Math.sin(a)*.30,y=.41+.13*(i%3),p:V=[x,y,z];tube([r([x+.06,y-.28,z-.1],.012),r([x-.06,y-.13,z-.04],.10,.07),r([x,y,z],.16,.13),r([x+.03,y+.15,z],.085,.07),r([x+.1,y+.19,z-.03],.012)],i%2?violet:plum,7,p,7);oval([x-.045,y+.025,z+.13],[.055,.07,.035],cream,7,1);oval([x+.045,y+.025,z+.13],[.055,.07,.035],cream,7,1);}break;}
+ }
+ return parts;
+}
+/** Deer uses exactly the same anatomical sweep for dark and light forms. */
+export function deerArt(light:boolean):BossPart[]{const {parts,tube,oval,mesh}=build();const fur=light?'#d8c8a4':'#45324f',chest=light?'#f0e1bc':'#745681',mane=light?'#ad9573':'#38283f',hoof=light?'#746755':'#2b2533',antler=light?'#d9b57a':'#9970c9',eye=light?amber:lavender;
+ tube([r([0,1.96,-1.12],.12,.16),r([0,2.07,-.84],.43,.51),r([0,2.11,-.32],.51,.58),r([0,2.15,.30],.49,.57),r([0,2.24,.75],.44,.59),r([0,2.25,1.0],.21,.32)],fur,0,[0,2.1,0],14);
+ tube([r([0,2.15,.62],.41,.49),r([0,2.49,.83],.34,.38),r([0,2.87,1.05],.27,.31),r([0,3.18,1.28],.22,.27),r([0,3.33,1.39],.17,.17)],fur,6,[0,2.14,.68],12);
+ tube([r([0,2.05,1.04],.23,.18),r([0,2.43,1.15],.23,.17),r([0,2.86,1.28],.18,.10),r([0,3.17,1.48],.12,.05)],chest,6,[0,2.14,.68],8);
+ const hp:V=[0,2.14,.68];tube([r([0,3.34,1.14],.16,.18),r([0,3.39,1.38],.29,.29),r([0,3.34,1.64],.24,.24),r([0,3.23,1.91],.16,.15),r([0,3.19,2.05],.13,.10)],fur,6,hp,12);oval([0,3.19,2.045],[.29,.19,.13],hoof,6,0,undefined,undefined,undefined,0,0,hp);
+ for(const s of [-1,1]){const l=s<0?1:2;for(const front of [false,true]){const z=front?.71:-.76,x=s*.34,y=2.08,p:V=[x,y,z],kneeZ=z+(front?.035:.25);tube([r(p,front?.19:.26),r([x*1.03,1.57,z+(front?0:-.16)],front?.135:.20),r([x*1.06,1.09,kneeZ],.095),r([x*1.06,.55,z+(front?.10:-.13)],.065),r([x*1.06,.19,z+.03],.085)],fur,front?l:3-l,p,9);tube([r([x*1.06,.22,z+.03],.095,.10),r([x*1.06,.05,z+.11],.115,.125)],hoof,front?l:3-l,p,8);}
+ tube([r([s*.20,3.43,1.27],.08,.11),r([s*.40,3.59,1.16],.13,.055),r([s*.69,3.68,1.03],.065,.035),r([s*.76,3.70,1.04],.008)],fur,6,hp,8);tube([r([s*.28,3.45,1.31],.04),r([s*.50,3.60,1.17],.065,.035),r([s*.69,3.67,1.08],.008)],chest,6,hp,6);
+ oval([s*.225,3.42,1.67],[.135,.135,.12],hoof,6,0,undefined,undefined,undefined,0,0,hp);oval([s*.26,3.44,1.71],[.080,.087,.072],eye,6,1,undefined,undefined,s<0?'eye_l':'eye_r',0,0,hp);
+ const a:V=[s*.15,3.58,1.31],b:V=[s*.31,3.94,1.14],c:V=[s*.56,4.22,.97],d:V=[s*.90,4.41,.82],e:V=[s*1.10,4.67,.87];tube([r(a,.115),r(b,.10),r(c,.082),r(d,.049),r(e,.012)],antler,6,hp,9);for(const [p,q,z] of [[b,[s*.27,4.16,1.46],[s*.37,4.43,1.50]],[c,[s*.65,4.45,1.18],[s*.62,4.73,1.22]],[d,[s*1.05,4.48,.45],[s*1.20,4.60,.32]]] as [V,V,V][])tube([r(p,.067),r(q,.044),r(z,.009)],antler,6,hp,7);
+ if(!light){
+ for(let k=0;k<3;k++){const z=-.65+k*.45;const y=2.38-(k%2)*.10;tube([r([s*.40,y+.14,z-.19],.045),r([s*.52,y,z],.060),r([s*.45,y-.30,z+.20],.015)],lavender,0,[0,2,0],7,2,undefined,undefined,.65);}
+ tube([r([s*.26,2.45,-.58],.13),r([s*.42,2.75,-.63],.10),r([s*.56,3.02,-.75],.012)],violet,0,[0,2,0],7,1,1);tube([r([s*.41,2.36,.10],.055),r([s*.56,2.27,.38],.055),r([s*.46,1.88,.67],.035)],lavender,0,[0,2,0],6,2,undefined,undefined,.7);tube([r([s*.60,4.25,.96],.10),r([s*.84,4.57,1.17],.085),r([s*1.22,4.76,1.29],.015)],amber,6,hp,9,3,undefined,undefined,.8);tube([r([s*.80,4.36,.85],.09),r([s*1.25,4.40,.65],.07),r([s*1.55,4.62,.49],.018)],amber,6,hp,9,3,undefined,undefined,.8);tube([r([s*.17,3.56,1.29],.05),r([s*.10,3.94,1.36],.06),r([s*.20,4.22,1.43],.01)],cream,6,hp,7,3,undefined,undefined,.8);}
+ }
+ tube([r([0,2.15,-1.05],.15),r([0,1.95,-1.28],.12),r([0,1.72,-1.43],.03)],mane,5,[0,2.15,-1.05],8);
+ for(let i=0;i<5;i++){const y=2.43+i*.17,z=.72+i*.13;tube([r([0,y,z],.12),r([0,y+.13,z-.19],.11),r([0,y+.25,z-.24],.008)],mane,6,hp,6);}
+ if(!light){for(let k=0;k<5;k++){const z=-.75+k*.32;const y=2.56-(k-2)**2*.035;oval([0,y,z],[.22,.18,.25],amber,0,.8,3,undefined,undefined,0,0,[0,2,0]);}
+ const c:V=[0,3.50,1.65];mesh({positions:[0,3.72,1.63,-.14,3.52,1.66,0,3.29,1.75,.14,3.52,1.66,0,3.52,1.83],indices:[0,4,1,1,4,2,2,4,3,3,4,0,0,1,2,0,2,3]},cream,6,hp,.9,3);oval(c,[.21,.28,.10],violet,6,.7,2,2,undefined,0,0,hp);for(let i=0;i<6;i++){const a=i*Math.PI/3;tube([r([Math.cos(a)*.85,.08,Math.sin(a)*1.15],.02),r([Math.cos(a)*1.1,.15,Math.sin(a)*1.35],.035),r([Math.cos(a)*1.3,.10,Math.sin(a)*1.55],.008)],cream,0,[0,0,0],5,3,undefined,undefined,.35);}}
+ return parts;}
+export function queenArt():BossPart[]{const {parts,tube,oval,mesh,eyes}=build();const stem='#4d6242',leaf='#789358',bark='#604541',petal='#b85a83',pink='#e39aaa',yellow='#edc77a',p:V=[0,2.45,.12];
+ tube([r([0,.12,0],.74,.68),r([0,.62,0],.61,.58),r([0,1.16,-.03],.38,.34),r([0,1.82,.05],.32,.29),r([0,2.52,.12],.26,.24)],stem,0,[0,1,0],12);
+ for(let j=0;j<6;j++){const a=j*Math.PI/3,c=Math.cos(a),s=Math.sin(a);tube([r([c*.38,.75,s*.38],.19),r([c*.83,.32,s*.83],.16),r([c*1.40,.13,s*1.40],.09),r([c*1.65,.06,s*1.65],.015)],bark,0,[0,0,0],7);}
+ // Leaf surfaces are double-sided geometry in the existing single material.
+ const blade=(base:V,end:V,w:number,c:string,phase?:1|2|3,phaseEnd?:1|2|3,limb=0,pivot:V=base,socket?:string)=>{const t=unit(sub(end,base)),u=unit(cross(t,Math.abs(t[1])>.9?[0,0,1]:[0,1,0])),mid:V=[(base[0]+end[0])*.5,(base[1]+end[1])*.5,(base[2]+end[2])*.5],left:V=[mid[0]+u[0]*w,mid[1]+u[1]*w,mid[2]+u[2]*w],right:V=[mid[0]-u[0]*w,mid[1]-u[1]*w,mid[2]-u[2]*w],ridge:V=[mid[0],mid[1]+w*.25,mid[2]+w*.1];mesh({positions:[...base,...left,...end,...right,...ridge],indices:[0,1,4,1,2,4,2,3,4,3,0,4,4,1,0,4,2,1,4,3,2,4,0,3]},c,limb,pivot,0,phase,phaseEnd,socket);};
+ for(let i=0;i<7;i++){const a=i*Math.PI*2/7,c=Math.cos(a),s=Math.sin(a);blade([c*.29,.95,s*.29],[c*1.0,1.5+(i%2)*.35,s*1.0],.32,i%2?leaf:stem);blade([c*.31,1.42,s*.31],[c*.79,2.12,s*.79],.24,leaf);}
+ tube([r([0,2.35,.08],.27,.25),r([0,2.70,.12],.42,.35),r([0,3.02,.12],.40,.34),r([0,3.29,.04],.17,.16)],petal,6,p,12);oval([0,2.86,.37],[.56,.62,.18],pink,6,0,undefined,undefined,undefined,0,0,p);eyes(.15,2.94,.47,.13,p);oval([0,2.70,.46],[.17,.07,.06],bark,6,0,undefined,undefined,undefined,0,0,p);
+ for(let j=0;j<8;j++){const a=j*Math.PI/4,c=Math.cos(a),s=Math.sin(a);blade([c*.20,3.08,s*.20],[c*.76,3.57+(j%2)*.12,s*.76],.24,j%2?pink:petal,undefined,undefined,6,p);blade([c*.22,3.17,s*.22],[c*.48,3.74,s*.48],.17,yellow,3,undefined,6,p);}
+ for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.sin(a),z=Math.cos(a),base:V=[x*.34,1.63,z*.34],bud:V=[x*1.12,2.65,z*1.12];const limb=i%2?3:4,name='bud_'+(i+1);tube([r(base,.13),r([x*.90,1.83,z*.90],.15),r([x*1.25,2.25,z*1.25],.13),r(bud,.10)],stem,limb,base,9);tube([r([bud[0],2.40,bud[2]],.16),r(bud,.34,.32),r([bud[0],2.98,bud[2]],.23),r([bud[0],3.12,bud[2]],.025)],petal,limb,base,10,1,1,name);
+ oval(bud,[.45,.31,.45],yellow,limb,1,2,undefined,name,0,0,base);for(let j=0;j<6;j++){const b=j*Math.PI/3;const u:V=[bud[0]+Math.cos(b)*.64,2.86,bud[2]+Math.sin(b)*.64];blade(bud,u,.24,j%2?pink:petal,2,undefined,limb,base,name);}tube([r([x*.73,.10,z*.73],.14),r([x*1.53,.40,z*1.53],.15),r([x*1.94,.95,z*1.94],.105),r([x*1.65,1.26,z*1.65],.05),r([x*1.40,1.43,z*1.40],.01)],stem,0,[0,0,0],9,2);for(let k=0;k<2;k++){const b=a+k*.5;blade([x*1.5,.45,z*1.5],[Math.sin(b)*2.12,.62,Math.cos(b)*2.12],.29,leaf,3);blade([x*1.4,.70,z*1.4],[Math.sin(b)*2.0,1.22,Math.cos(b)*2.0],.18,pink,3);}}
+ return parts;}

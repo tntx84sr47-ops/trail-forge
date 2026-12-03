@@ -1,3 +1,4 @@
+import {murkArt,type ArtMesh} from './art-a-models';
 /** Original low-poly creature recipes; dimensions in metres, front is +Z. */
 export const MOB_IDS = ['mist_wisp','shadow_leaper','light_eater','murk_slug','murk_guardian','murk_swarm','touched_wolf','touched_boar','touched_raven','touched_raccoon','touched_pike','touched_gator','touched_eel','cave_bat','ore_beetle','murk_mole','harvestman_spider','artel_scout','artel_thug','artel_archer','artel_arsonist','artel_drover'] as const;
 export type MobId = typeof MOB_IDS[number];
@@ -7,7 +8,7 @@ export type Mode = 'family'|'hardcore';
 export type Shape = 'oval'|'box'|'cone';
 // limb: 0 torso, 1/2 legs, 3/4 arms or wings, 5 tail, 6 head, 7 drift.
 // mode: 0 both, 1 family, 2 hardcore. glow: emissive eye / crystal.
-export interface Part { shape:Shape; x:number;y:number;z:number; w:number;h:number;d:number; color:string; limb:number; mode:number; glow:number; rx:number;rz:number; }
+export interface Part { shape:Shape; x:number;y:number;z:number; w:number;h:number;d:number; color:string; limb:number; mode:number; glow:number; rx:number;rz:number; mesh?:ArtMesh; pivot?:[number,number,number]; }
 export interface Recipe {height:number; parts:Part[]; sockets:Record<string,[number,number,number]>; telegraph:{shape:'circle'|'cone'|'strip';radius:number;length:number;angle:number}; swarm:boolean; reuse?:string;}
 const V='#7b5fd1', D='#392851', L='#ac98ef', E='#e9dfff', R='#a45c37', B='#594132', C='#c6a681';
 function part(shape:Shape,x:number,y:number,z:number,w:number,h:number,d:number,color:string,limb=0,mode=0,glow=0,rx=0,rz=0):Part{return {shape,x,y,z,w,h,d,color,limb,mode,glow,rx,rz};}
@@ -37,9 +38,9 @@ export function recipe(id:MobId):Recipe {
  }
  if(id.startsWith('touched_'))for(let i=0;i<3;i++)add('oval',0,.12+i*.04,-.72-i*.28,.22+i*.12,.20,.38,L,7,0,0);
  const shape=id.includes('swarm')||id.includes('guardian')||id.includes('slug')?'circle':id.includes('pike')||id.includes('eel')||id.includes('archer')?'strip':'cone';
- return {height,parts,sockets:{eyes,mouth:[0,eyes[1]-.12,eyes[2]],tail:[0,height*.25,-.6],weak_point:[0,height*.65,.25]},telegraph:{shape,radius:1.6,length:2.5,angle:Math.PI/3},swarm,reuse};
+ return {height,parts:murkArt(id)??parts,sockets:{eyes,mouth:[0,eyes[1]-.12,eyes[2]],tail:[0,height*.25,-.6],weak_point:[0,height*.65,.25]},telegraph:{shape,radius:1.6,length:2.5,angle:Math.PI/3},swarm,reuse};
 }
 export function telegraphSeconds(mode:Mode,speed=1):number{return Math.max(mode==='family'?1.2:.6,(mode==='family'?1.2:.6)/Math.max(.1,speed));}
 export function lod(distance:number):0|1|2{return distance>80?2:distance>40?1:0;}
 // Exact counts for procedural geometry: oval 8 sectors x 5 rings (64 tris), box 12, cone 8 sides (16).
-export function triangleCount(r:Recipe):number{return r.parts.reduce((n,p)=>n+(p.shape==='oval'?64:p.shape==='box'?12:16),0);}
+export function triangleCount(r:Recipe):number{return r.parts.reduce((n,p)=>n+(p.mesh?p.mesh.indices.length/3:p.shape==='oval'?64:p.shape==='box'?12:16),0);}
