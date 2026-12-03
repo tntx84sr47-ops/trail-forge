@@ -26,3 +26,6 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-19 | NPC art bible + 7 lead characters (Marta, Saveliy, Greta, Boris, Rosa, Iva, Soot): bible → portraits → rig/outfits | ChatGPT | queued (after T-5) |
 | T-10 | Play together on two phones (real server), ?audiolab=1 Copy report, ?fps=1 | Viktor | todo |
 | T-20 | Dramaturgy doc + RU/EN text revision + vignettes.json (comedy, characters) | ChatGPT | queued first (QUEUE v3) |
+| T-22 | Q1 client: scene card, main-quest pin, chapter banner, chapters tab, test hook | Grok | queued after T-12 |
+| T-23 | W1 client: crate panel, access toggle, change log, landmark plate, E1 delegates to can() | Grok | queued |
+| T-24 | Quest site/signal producers (poi/lantern/find/night) shared/quest-sites.ts | Grok | queued |
