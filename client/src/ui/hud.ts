@@ -762,12 +762,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       el.style.left = `${left + w / 2}px`;
     });
   }
+  let lookPadZone: (clientX: number) => boolean = () => false;
   presenceLayer.addEventListener('pointerdown', (e) => {
     const el = (e.target as HTMLElement).closest('[data-tip]') as HTMLElement | null;
     if (!el) return;
     e.preventDefault();
     e.stopPropagation();
     showIconTip(el.dataset.tip ?? '');
+    // A name plate sits above the look pad: a swipe that starts on it must still turn the camera.
+    if (e.pointerType === 'touch' && lookId == null && lookPadZone(e.clientX)) {
+      lookId = e.pointerId;
+      lastLX = e.clientX;
+      lastLY = e.clientY;
+      lookSmoothX = lookSmoothY = 0;
+    }
   });
   const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
   const minimapCtx = minimap.getContext('2d')!;
@@ -1057,6 +1065,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const frac = clientX / Math.max(1, window.innerWidth);
     return leftHand ? frac < 0.55 : frac > 0.4;
   }
+  lookPadZone = inLookZone;
   function applyLookDelta(clientX: number, clientY: number) {
     const rawX = (clientX - lastLX) * 0.0075;
     const rawY = (clientY - lastLY) * 0.0075;
