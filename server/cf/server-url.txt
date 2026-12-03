@@ -1,4 +1,1 @@
-# Address of the multiplayer server (output of "Deploy multiplayer server to Cloudflare").
-# Example: https://trail-forge-server.my-name.workers.dev
-# Leave empty to keep "Play together" on the same host (/tf-ws). The Pages build reads this file;
-# VITE_TF_SERVER (e.g. from the repository variable TF_SERVER_URL) takes priority when set.
+https://trail-forge-server.bolsshoee.workers.dev
