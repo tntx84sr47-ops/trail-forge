@@ -1032,12 +1032,12 @@ function frame(now: number) {
   yaw = game.state.player.yaw;
   pitch = game.state.player.pitch;
   // Swipe right → look turns right
-  const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? 0.4 : 1);
+  const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? 0.18 : 1); // 0.0075 rad/px at fov 34 flung the dot across the screen
   const lookInvertY = game.state.controls?.invertY ? -1 : 1;
   yaw -= (hud.controls.lookDx + deskState.lookDx) * lookSense;
   pitch = Math.max(
-    -1.1,
-    Math.min(1.1, pitch + (hud.controls.lookDy + deskState.lookDy) * lookSense * lookInvertY),
+    game.state.player.aiming ? -0.75 : -1.1,
+    Math.min(game.state.player.aiming ? 0.75 : 1.1, pitch + (hud.controls.lookDy + deskState.lookDy) * lookSense * lookInvertY),
   );
   hud.controls.lookDx = deskState.lookDx = 0;
   hud.controls.lookDy = deskState.lookDy = 0;
