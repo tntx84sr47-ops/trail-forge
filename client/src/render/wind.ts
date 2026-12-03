@@ -17,6 +17,9 @@ export const windU = {
   sway: { value: 1 },
   /** Up to four things that flatten the grass: xyz position, w radius (0 = unused). */
   tramp: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+  /** Aim tunnel: xyz camera position, w 1 while a shooter aims. Grass, bushes and crowns on the line of the centre dot are cut away. */
+  aim: { value: new THREE.Vector4(0, 0, 0, 0) },
+  aimDir: { value: new THREE.Vector3(0, 0, 1) },
   /** Grass dither fade: start / end distance in metres. */
   fade: { value: new THREE.Vector2(60, 80) },
 };
@@ -34,6 +37,11 @@ export function setTrample(i: number, x: number, y: number, z: number, radius: n
   windU.tramp.value[i]?.set(x, y, z, radius);
 }
 
+export function setAimTunnel(on: boolean, pos: THREE.Vector3, dir: THREE.Vector3): void {
+  windU.aim.value.set(pos.x, pos.y, pos.z, on ? 1 : 0);
+  windU.aimDir.value.copy(dir);
+}
+
 export function setGrassFade(start: number, end: number): void {
   windU.fade.value.set(start, end);
 }
@@ -48,6 +56,7 @@ const VERT_PARS = /* glsl */ `
   varying vec3 vTfW;
   varying float vTfH;
   varying vec2 vTfI;
+  varying vec3 vTfWorld;
   vec3 tfWindOffset(vec3 wp, float h) {
     float w = pow(clamp(h, 0.0, 1.0), 1.6);
     float ph = dot(wp.xz, tfWindDir) * 0.22 - tfTime * (1.1 + tfWindStr * 1.2);
@@ -73,6 +82,9 @@ const VERT_PARS = /* glsl */ `
 
 const FRAG_PARS = /* glsl */ `
   uniform vec2 tfFade;
+  uniform vec4 tfAim;
+  uniform vec3 tfAimDir;
+  varying vec3 vTfWorld;
   varying vec3 vTfW;
   varying float vTfH;
   varying vec2 vTfI;
@@ -110,6 +122,8 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
     u.tfTime = fx.time;
     u.tfTramp = windU.tramp;
     u.tfFade = windU.fade;
+    u.tfAim = windU.aim;
+    u.tfAimDir = windU.aimDir;
     const defs = `#define TF_AMP ${opts.amp.toFixed(3)}\n#define TF_H ${opts.height.toFixed(3)}\n${opts.grass ? '#define TF_TRAMPLE\n#define TF_GRASS\n' : ''}${opts.flat ? '#define TF_FLAT\n' : ''}`;
     shader.vertexShader = defs + shader.vertexShader;
     shader.fragmentShader = defs + shader.fragmentShader;
@@ -135,13 +149,24 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
         #endif
         vTfW = mvPosition.xyz;
         mvPosition.xyz += tfWindOffset(mvPosition.xyz, vTfH);
+        vTfWorld = (modelMatrix * vec4(mvPosition.xyz, 1.0)).xyz;
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;
         `,
       );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        if (tfAim.w > 0.5) {
+          vec3 q = vTfWorld - tfAim.xyz;
+          float al = dot(q, tfAimDir);
+          if (al > 0.0 && al < 70.0 && length(q - tfAimDir * al) < 0.45 + al * 0.025) discard;
+        }`,
+      );
     if (opts.grass) {
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>

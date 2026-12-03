@@ -18,7 +18,7 @@ import {
   createBlobShadow,
 } from './render/terrain';
 import { createGlbForest, updateForestLod } from './render/glb-forest';
-import { setTrample, setGrassFade, updateWind } from './render/wind';
+import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
 import {
@@ -1283,9 +1283,11 @@ function frame(now: number) {
   {
     // Shooter stance: whoever stands on the line of the centre dot (kids, Adam, the hero's own back) turns see-through.
     const tool = String(game.state.hotbar[game.state.hotbarIndex] ?? '');
+    if (!(p.aiming || tool === 'dart_rifle' || tool === 'net_gun')) setAimTunnel(false, camRig.camera.position, shotDir);
     if (p.aiming || tool === 'dart_rifle' || tool === 'net_gun') {
       camRig.camera.getWorldDirection(shotDir);
       const cam = camRig.camera.position;
+      setAimTunnel(true, cam, shotDir);
       const fadeOnRay = (root: THREE.Object3D, always: number) => {
         if (!root.visible) return;
         const dx = root.position.x - cam.x;
