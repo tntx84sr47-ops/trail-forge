@@ -1,3 +1,4 @@
+import {animalSound,instrumentSound} from './instruments';
 import {materialSound,finish} from './material';
 /** Original, deterministic PCM synthesis (CC0); no third-party samples. */
 export type Recipe = readonly [seconds: number, frequency: number, endFrequency: number, noise: number, notes?: readonly number[]];
@@ -32,21 +33,24 @@ export const SOUNDS = {
   'music-pad-focus':[5.5,220,220,0], 'music-pad-sunset':[5.5,233.08,233.08,0], 'music-pad-tension':[5.5,146.83,146.83,.03],
   'music-melody':[1.4,440,440,.01], 'music-percussion':[.24,135,65,.72],
   'bed-night':[.18,3100,2800,.05,[0,0]], 'bed-cicadas':[.4,4100,3950,.5],
+  'low-hp-heartbeat':[.9,65,52,.2],
 } as const satisfies Record<string,Recipe>;
 export type SoundName=keyof typeof SOUNDS;
 export const SOUND_NAMES=Object.keys(SOUNDS) as SoundName[];
 export const PEAK_LIMIT=10**(-12/20);
 export function soundPriority(n:SoundName):number {
   if(n==='capture'||n==='level-up'||n==='hurt'||n==='craft'||n==='tree-fall')return 4;
-  if(n.startsWith('ui-')||n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('animal-')||n.startsWith('music-')||n.startsWith('bed-'))return 1;
+  if(n==='low-hp-heartbeat'||n.startsWith('ui-')||n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('animal-')||n.startsWith('music-')||n.startsWith('bed-'))return 1;
   return 2;
 }
 export function soundGain(n:SoundName):number {
-  return n==='thunder'?.16:n.startsWith('music-')?.14:n.startsWith('animal-')||n.startsWith('bed-')?.30:n.startsWith('step-')||n.startsWith('hoof-')?.40:.68;
+  return n==='low-hp-heartbeat'?.16:n==='thunder'?.16:n.startsWith('music-')?.14:n.startsWith('animal-')||n.startsWith('bed-')?.30:n.startsWith('step-')||n.startsWith('hoof-')?.40:.68;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
   const [seconds,frequency,endFrequency,noise,notes]=SOUNDS[name] as Recipe;
   const material=materialSound(name,seconds,variant,rate);if(material)return material;
+  const animal=animalSound(name,seconds,variant,rate);if(animal)return animal;
+  const instrument=instrumentSound(name,seconds,frequency,variant,rate,notes);if(instrument)return instrument;
   const out=new Float32Array(Math.ceil(seconds*rate));
   let seed=(variant+1)*76543;
   for(let i=0;i<name.length;i++)seed=Math.imul(seed^name.charCodeAt(i),16777619);

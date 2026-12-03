@@ -21,7 +21,7 @@ export class Sfx {
   sync(st:GameState,camera:Point,matrix:ArrayLike<number>,dt=0):void{
     this.eventDriven=true;const hardcore=st.parental.profile==='adult'&&st.parental.hardcoreUnlocked&&!st.familyMode;
     const wall=Date.now();if(wall>=this.quietAt){this.quiet=inQuietHours(st.parental);this.quietAt=wall+1000;}
-    audioEngine.configure(st.audio.master,st.audio.muted,this.quiet,st.batterySaver,hardcore);audioEngine.listener(camera,matrix);
+    audioEngine.configure(st.audio.master,st.audio.muted,this.quiet,st.batterySaver,hardcore,st.parental.profile==='adult');audioEngine.listener(camera,matrix);
     screenFeel.configure(st.batterySaver,this.reduced);haptics.configure(st.batterySaver,this.reduced,st.a11y.vibrate);screenFeel.update(dt);
     if(this.queueShrank&&!this.completedCraft)this.play('queue-cancel');
     let queue=0;for(const q of st.craftQueue)queue+=q.qty;this.queueShrank=this.previousQueue>=0&&queue<this.previousQueue;this.previousQueue=queue;this.completedCraft=false;

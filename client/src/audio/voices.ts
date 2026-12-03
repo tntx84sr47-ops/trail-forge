@@ -14,6 +14,7 @@ export class VoicePool {
     this.last.set(name,now);return true;
   }
   add(v:Voice):void {this.active.push(v);}
+  stopVoice(stop:()=>void):void{for(let i=this.active.length-1;i>=0;i--)if(this.active[i]!.stop===stop){this.evict(i);return;}}
   stopName(name:SoundName):void {for(let i=this.active.length-1;i>=0;i--)if(this.active[i]!.name===name)this.evict(i);}
   stopAll():void {while(this.active.length)this.evict(this.active.length-1);}
 }

@@ -22,7 +22,21 @@ export function musicMood(c:MusicContext):Mood{
   if(night)return 'night';if(c.timeOfDay>.65&&c.timeOfDay<=.78)return 'sunset';if(c.nearWater)return 'water';return 'day';
 }
 const PAD:Record<Mood,SoundName>={day:'music-pad-day',sunset:'music-pad-sunset',night:'music-pad-night',storm:'music-pad-rain',water:'music-pad-water',warm:'music-pad-warm',focus:'music-pad-focus',tension:'music-pad-tension'};
-const ROOT:Record<Mood,number>={day:1,sunset:.94,night:.84,storm:.75,water:1.12,warm:1,focus:.84,tension:.67};
+/** Four root-motion progressions per mood; pad voicings include a triad and added ninth. */
+export const PROGRESSIONS:Readonly<Record<Mood,readonly (readonly number[])[]>>={
+ day:[[0,5,7,0],[0,9,5,7],[0,7,5,0],[5,0,2,7]],
+ sunset:[[0,4,5,0],[0,7,9,5],[5,0,7,0],[0,2,5,7]],
+ night:[[0,5,7,0],[0,3,5,7],[0,7,10,5],[3,0,5,0]],
+ storm:[[0,3,5,0],[0,7,5,3],[5,3,0,7],[0,10,5,0]],
+ water:[[0,7,5,0],[0,2,5,7],[5,7,0,2],[0,9,7,5]],
+ warm:[[0,5,0,7],[0,7,5,0],[5,0,9,7],[0,2,7,0]],
+ focus:[[0,5,7,0],[0,2,5,0],[0,7,9,5],[5,0,7,0]],
+ tension:[[0,3,5,0],[0,10,5,0],[0,5,3,7],[3,0,10,0]],
+};
+const BASE:Record<Mood,number>={day:261.63,sunset:233.08,night:220,storm:196,water:293.66,warm:261.63,focus:220,tension:146.83};
+export function chordRoot(seed:number,index:number,mood:Mood,bar:number):number{
+ const progress=PROGRESSIONS[mood][Math.floor(random(seed,index,81)*4)]!;return progress[bar%progress.length]!;
+}
 const LEVEL:Record<Mood,number>={day:.82,sunset:.80,night:.5,storm:.45,water:.72,warm:.82,focus:.60,tension:.32};
 /** Audio-clock sequencer; timing and score depend only on seed and phrase index.
  * The renderer is bounded by the shared voice pool. It may drop notes under load. */
@@ -51,13 +65,13 @@ export class MusicDirector{
     sink.setMusicEnvelope(fade*level,duck);
     if(now<this.nextBeat||this.endAt-now<.8)return;
     const b=this.beat++;this.nextBeat=now+2;
-    const semitone=this.plan.notes[b%this.plan.notes.length]!,pitch=2**(semitone/12);
+    const semitone=this.plan.notes[b%this.plan.notes.length]!;const root=chordRoot(seed,this.index,this.mood,Math.floor(b/2));const pitch=2**((root+semitone)/12)*BASE[this.mood]/440;
     if(b%2===0){
       // The previous pad fades down while the new pad fades up over four seconds.
-      if(transition<1&&this.previous!==this.mood)sink.play(PAD[this.previous],undefined,.55*(1-transition),'music',1,true);
-      sink.play(PAD[this.mood],undefined,.55*transition,'music',1,true);
+      if(transition<1&&this.previous!==this.mood)sink.play(PAD[this.previous],undefined,.55*(1-transition),'music',2**(chordRoot(seed,this.index,this.previous,Math.floor(b/2))/12),true);
+      sink.play(PAD[this.mood],undefined,.55*transition,'music',2**(root/12),true);
     }
-    if(b%3!==2)sink.play('music-melody',undefined,this.mood==='tension'?.18:.32,'music',pitch*ROOT[this.mood],true);
+    if(b%3!==2)sink.play('music-melody',undefined,this.mood==='tension'?.18:.32,'music',pitch,true);
     if(b%4===1&&(this.mood==='day'||this.mood==='focus'||this.mood==='warm'))sink.play('music-percussion',undefined,.18,'music',1,true);
   }
 }

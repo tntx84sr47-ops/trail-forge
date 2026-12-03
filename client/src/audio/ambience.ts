@@ -1,13 +1,12 @@
 import {ambiencePlan,type BedName,type Surface} from '@shared/audio-plan.ts';
 import {audioEngine} from './engine';
 import type {SoundName} from './bank';
-import {bedLoop} from './material';
 import type {Game} from '@shared/types.ts';
 import {environmentAt,clientSurface,environmentMix,type Environment,type SurfaceProbe} from './env';
 import {StrideClock,gaitFor,gaitGain,stepSound,type PoseSample} from './steps';
 import {MusicDirector,musicMood,type MusicContext} from './music';
 const BED_NAMES:BedName[]=['wind','rain','water','birds','night','frogs','cicadas'];
-const SPARSE:readonly [BedName,SoundName,number][]=[['birds','animal-bird',3],['night','bed-night',.8],['frogs','animal-frog',2],['cicadas','bed-cicadas',2.5]];
+const SPARSE:readonly [BedName,SoundName,number][]=[['frogs','animal-frog',2]];
 type World={mapId:'moontrail'|'florida';weather:'clear'|'rain'|'storm'|'fog';timeOfDay:number;season:'wet'|'dry';nearWater:boolean};
 export class Ambience {
   private enabled=true;private unlocked=false;private musicWanted=false;private musicTrack=-1;
@@ -15,15 +14,16 @@ export class Ambience {
   private readonly nextSparse=[0,0,0,0];private nextPlan=0;private lastFoot=-Infinity;
   private readonly musicDirector=new MusicDirector();private musicSeed=42;private liveMusic=false;private musicDuck=false;
   private readonly musicContext:MusicContext={timeOfDay:.5,weather:'clear',nearFire:false,nearWater:false,focus:false,lowHp:false,hardcore:false};
-  private readonly stride=new StrideClock();private phaseDriven=false;private nextEnv=0;private env:Environment='field';private roofRainAt=0;private windHeight=1;private thunderAt=Infinity;private thunderGain=0;
+  private readonly stride=new StrideClock();private phaseDriven=false;private nextEnv=0;private env:Environment='field';private roofRainAt=0;private windHeight=1;private thunderAt=Infinity;private lowHpAt=0;private thunderGain=0;
   private readonly filters=new Map<BedName,BiquadFilterNode>();
   private readonly surfaceProbe:SurfaceProbe={x:0,z:0,inWater:false,height:0,waterLevel:0,slope:0,weather:'clear',builds:[]};
   get log():string[]{return audioEngine.log;}
   async ensure():Promise<void>{await audioEngine.ensure();const c=audioEngine.ctx;if(!c||this.unlocked)return;this.unlocked=true;audioEngine.reserveBeds(3);
     for(const [name,freq,type] of [['wind',420,'lowpass'],['rain',7000,'lowpass'],['water',650,'bandpass']] as const){
-      const pcm=bedLoop(name),buf=c.createBuffer(1,pcm.length,24000);buf.getChannelData(0).set(pcm);
+      const buf=await audioEngine.prepareBed(name);if(!buf)continue;
       const src=c.createBufferSource();src.buffer=buf;src.loop=true;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();g.gain.value=0;src.connect(f).connect(g).connect(audioEngine.ambience!);src.start();this.beds.set(name,g);this.filters.set(name,f);
     }
+    audioEngine.reserveBeds(this.beds.size);
   }
   setMaster(v:number):void{audioEngine.setMaster(v);}
   setEnabled(on:boolean):void{if(on===this.enabled)return;this.enabled=on;audioEngine.setMuted(!on);const c=audioEngine.ctx;if(c)for(const [k,g]of this.beds)g.gain.setTargetAtTime(on?this.targets[k]*.5:0,c.currentTime,.08);}
@@ -31,10 +31,12 @@ export class Ambience {
   previewMusic(hardcore:boolean):void{this.liveMusic=false;this.musicContext.hardcore=hardcore;this.musicDirector.preview(audioEngine);this.musicWanted=true;}
   sync(args:World):void{
     const c=audioEngine.ctx;if(!this.enabled||!this.unlocked||!c||c.state!=='running')return;const now=c.currentTime;
+    audioEngine.updateClock();
     if(now>=this.thunderAt){this.thunderAt=Infinity;audioEngine.play('thunder',undefined,this.thunderGain);}
     if(now>=this.nextPlan){this.nextPlan=now+.25;const plan=ambiencePlan(args.mapId,args.weather,args.timeOfDay,args.season,args.nearWater);
-      for(const k of BED_NAMES){const v=k==='wind'?Math.min(.85,plan.beds[k]*this.windHeight):plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.5,now,1.2);}}
+      for(const k of BED_NAMES){const dawn=args.timeOfDay>.19&&args.timeOfDay<.36,dusk=args.timeOfDay>.70&&args.timeOfDay<.86;const v=k==='wind'?Math.min(.85,plan.beds[k]*this.windHeight):k==='birds'&&dawn?Math.min(.5,plan.beds[k]*1.35):k==='cicadas'&&dusk&&args.mapId==='florida'&&args.weather==='clear'?Math.max(.16,plan.beds[k]):plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.5,now,1.2);}}
       if(plan.track!==this.musicTrack)this.musicTrack=plan.track;
+      const wildlife=this.targets.cicadas>.01&&args.timeOfDay>.70?'cicadas':this.targets.birds>.01?'birds':this.targets.night>.01?'night':this.targets.cicadas>.01?'cicadas':null;audioEngine.setWildlifeBed(wildlife,wildlife?this.targets[wildlife]:0);
     }
     for(let i=0;i<SPARSE.length;i++){const [bed,name,gap]=SPARSE[i]!;if(now>=this.nextSparse[i]!){this.nextSparse[i]=now+gap*(.8+Math.random()*.6);if(this.targets[bed]>.01)audioEngine.play(name,undefined,this.targets[bed],'ambience');}}
     if(!this.liveMusic){this.musicContext.timeOfDay=args.timeOfDay;this.musicContext.weather=args.weather;this.musicContext.nearWater=args.nearWater;}
@@ -47,9 +49,9 @@ export class Ambience {
   /** Call once after the actual character pose and camera updates. */
   updateFrame(game:Game,pose:PoseSample|undefined,dt:number):void{
     const st=game.state,p=st.player,now=audioEngine.ctx?.currentTime??0;
-    this.liveMusic=true;this.musicSeed=st.seed;this.musicDuck=st.panel!==null||st.dialog!==null;
+    this.liveMusic=true;this.musicSeed=st.seed;this.musicDuck=st.panel!==null||st.dialog!==null;audioEngine.setMenuDuck(st.panel!==null);
     const mc=this.musicContext;mc.timeOfDay=st.timeOfDay;mc.weather=st.weather;mc.hardcore=st.parental.profile==='adult'&&st.parental.hardcoreUnlocked&&!st.familyMode;
-    mc.lowHp=st.vitals.hp<st.vitals.maxHp*.3;mc.focus=p.anim==='craft'||p.anim==='build'||p.anim==='hammer'||st.craftQueue.length>0;
+    mc.lowHp=st.vitals.hp<st.vitals.maxHp*.3;if(st.parental.profile==='adult'&&mc.lowHp&&!st.batterySaver&&now>0&&now>=this.lowHpAt){this.lowHpAt=now+2.1;audioEngine.play('low-hp-heartbeat',undefined,.45);}mc.focus=p.anim==='craft'||p.anim==='build'||p.anim==='hammer'||st.craftQueue.length>0;
     const speed=Math.hypot(p.velocity.x,p.velocity.z);
     const gait=gaitFor(pose?.anim??p.anim,p.mounted,!!p.swimming,p.crouching,speed);
     this.phaseDriven=!!pose||p.mounted;

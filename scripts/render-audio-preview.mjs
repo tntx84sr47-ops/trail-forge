@@ -13,7 +13,7 @@ try{
   execFileSync(compiler,['--target','ES2022','--module','commonjs','--strict','--skipLibCheck','--outDir',temp,'client/src/audio/bank.ts'],{stdio:'inherit'});
   const req=createRequire(join(temp,'loader.cjs'));const {SOUND_NAMES,synthesize}=req('./bank.js');const {bedLoop,impulseResponse}=req('./material.js');
   for(const name of SOUND_NAMES)for(let v=0;v<3;v++){const start=performance.now();const pcm=synthesize(name,v,rate);const ms=performance.now()-start;wav(`${name}__v${v+1}`,pcm);rows.push({name,variant:v+1,ms,bytes:pcm.byteLength});}
-  for(const name of ['wind','rain','water'])for(let v=0;v<3;v++){const t=performance.now();const pcm=bedLoop(name,v,rate);wav(`loop-${name}__v${v+1}`,pcm);rows.push({name:`loop-${name}`,variant:v+1,ms:performance.now()-t,bytes:pcm.byteLength});}
+  for(const name of ['wind','rain','water','birds','night','cicadas'])for(let v=0;v<3;v++){const t=performance.now();const pcm=bedLoop(name,v,rate);wav(`loop-${name}__v${v+1}`,pcm);rows.push({name:`loop-${name}`,variant:v+1,ms:performance.now()-t,bytes:pcm.byteLength});}
   for(const space of ['field','forest','water','inside'])wav('ir-'+space,impulseResponse(space,rate));
   writeFileSync(join(dest,'timings.json'),JSON.stringify(rows,null,2));console.log(`Rendered ${rows.length} buffers and 4 IRs; ${rows.reduce((a,b)=>a+b.bytes,0)} bytes PCM.`);
 }finally{rmSync(temp,{recursive:true,force:true});}

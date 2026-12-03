@@ -142,3 +142,6 @@ movement 54 centroid 131 3751 flat 0.0113 0.7461 rms -30.1 -29.1 corr 0.4
 music 30 centroid 149 2203 flat 0.0 0.3852 rms -29.1 -29.1 corr 0.3
 nature 21 centroid 280 5659 flat 0.0062 0.9181 rms -33.2 -29.1 corr 0.048
 ui_and_actions 69 centroid 286 2560 flat 0.0001 0.5244 rms -29.1 -29.1 corr 0.269
+
+
+Stage 2 review notes: [AUDIO-A2-REVIEW.md](AUDIO-A2-REVIEW.md)
