@@ -1056,5 +1056,8 @@
   "bld.tent": "Tent",
   "bld.cabin": "Cabin",
   "bld.cart": "Cart",
-  "bld.ward_cabinet": "Ward cabinet"
+  "bld.ward_cabinet": "Ward cabinet",
+  "menu.wardrobe": "Wardrobe",
+  "menu.s1chat": "Chat with players",
+  "menu.s1world": "World: players and settings"
 }

@@ -43,8 +43,10 @@ import { applyScreenArt, dismissBoot } from './ui/art';
 import { TfClient, serverUrl, roomFromSearch } from './net/tf-client';
 import { NET_WORLD_KEY, OnlineSim, readNetWorld } from './net/online-sim';
 import { runStartFlow, titleWanted, NOTICE_KEY } from './start/flow';
-import { identityOf, lookOf } from './start/profiles';
-import { BODY_SCALE, decodeAppearance, bodyKind, toHeroLook } from '@shared/appearance.ts';
+import { identityOf, lookOf, loadBook, saveBook, upsertProfile } from './start/profiles';
+import { mountShell, openCreator } from './start/start-ui';
+import { mountS1Ui } from './ui/s1-ui';
+import { BODY_SCALE, decodeAppearance, defaultAppearance, encodeAppearance, bodyKind, toHeroLook } from '@shared/appearance.ts';
 import { RemotePlayers } from './net/remote-players';
 import { phraseFromKey } from '@shared/index.ts';
 import { defaultHeroLook } from '@shared/hero-look.ts';
@@ -111,7 +113,7 @@ function storedHeroLook(): Record<string, unknown> | undefined {
 /** Online play (protocol v2) boots into the server's world: same seed and map, no solo autosave in either direction. */
 /** S1: title, who is playing, character creator, new world / join. Automated browsers skip it (see titleWanted). */
 const start = titleWanted() ? await runStartFlow() : { profile: null, store: localStorage as Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>, online: true };
-const startProfile = start.profile;
+let startProfile = start.profile;
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
 let game = createGame({ seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: startProfile ? lookOf(startProfile) : storedHeroLook() });
 /** The chosen player's name, look and controls win over whatever an old save says. */
@@ -121,7 +123,7 @@ function applyStartProfile() {
   game.state.nickname = startProfile.name; // free names (owner decision 2026-12-03); the old catalog only covers quick phrases
   game.command({ type: 'setControlProfile', profile: startProfile.controls });
 }
-const bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile.app) ?? { body: 0 } as never)] : 1;
+let bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile.app) ?? { body: 0 } as never)] : 1;
 if (!netWorld && !benchRequested()) {
   void restoreAutosave({ command: (c) => game.command(c) })
     .catch(() => false)
@@ -179,6 +181,31 @@ net.on((e) => {
   const left = e.k === 'room' && !e.room && !!netWorld;
   const gone = e.k === 'error' && e.code === 'no_room' && !!netWorld;
   if (left || gone) leaveOnlineWorld();
+});
+/** S1: chat, owner world menu, wardrobe (free, any time). */
+const s1 = mountS1Ui({ parent: document.body, net, store: start.store });
+async function openWardrobe() {
+  const sh = mountShell();
+  const cur = (startProfile && decodeAppearance(startProfile.app)) || defaultAppearance();
+  const r = await openCreator(sh, { name: startProfile?.name ?? game.state.nickname, app: cur, kind: startProfile?.kind ?? 'adult', mode: 'wardrobe', lockName: true });
+  sh.close();
+  if (!r) return;
+  const code = encodeAppearance(r.app);
+  if (startProfile) {
+    const kind = startProfile.kind === 'guest' ? 'guest' : (['adult', 'child', 'toddler'] as const)[r.app.body] ?? startProfile.kind;
+    startProfile = { ...startProfile, app: code, kind };
+    saveBook(localStorage, upsertProfile(loadBook(localStorage), startProfile));
+  }
+  bodyScale = BODY_SCALE[bodyKind(r.app)];
+  if (character.id === 'hero') character.root.scale.setScalar(bodyScale);
+  game.command({ type: 'setHeroLook', look: toHeroLook(r.app) });
+  if (net.room) net.setAppearance(code);
+}
+window.addEventListener('tf:s1', (e) => {
+  const what = (e as CustomEvent<string>).detail;
+  if (what === 's1chat') s1.openChat();
+  else if (what === 's1world') s1.openWorld();
+  else if (what === 'wardrobe') void openWardrobe();
 });
 registerServiceWorker(__TF_BUILD_SHA__);
 mountInstallHint({

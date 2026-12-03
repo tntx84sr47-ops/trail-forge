@@ -206,7 +206,7 @@ interface Row {
 
 export async function openCreator(
   sh: Shell,
-  o: { name: string; app: Appearance; kind: ProfileKind; title?: string; mode?: 'create' | 'wardrobe' },
+  o: { name: string; app: Appearance; kind: ProfileKind; title?: string; mode?: 'create' | 'wardrobe'; lockName?: boolean },
 ): Promise<CreatorResult | null> {
   const { mountPreview } = await import('./preview');
   return new Promise((res) => {
@@ -223,6 +223,7 @@ export async function openCreator(
     nameF.appendChild(el('label', '', tx('creator.name'), { for: 'cr-name' }));
     const name = el('input', 'st-input', '', { id: 'cr-name', type: 'text', maxlength: String(NAME_MAX), autocomplete: 'off', autocapitalize: 'words', placeholder: tx('creator.name_hint') });
     name.value = o.name;
+    if (o.lockName) name.readOnly = true;
     nameF.appendChild(name);
     const scroll = el('div', 'st-scroll');
     scroll.appendChild(nameF);

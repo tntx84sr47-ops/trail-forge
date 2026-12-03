@@ -1322,6 +1322,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="craft">${t('btn.craft')}</button>
                <button data-m="craftmap">${t('menu.craftmap')}</button>
                <button data-m="hero">${t('menu.hero')}</button>
+               <button data-m="wardrobe">${t('menu.wardrobe')}</button>
+               ${net?.room ? `<button data-m="s1chat">${t('menu.s1chat')}</button><button data-m="s1world">${t('menu.s1world')}</button>` : ''}
                <button data-m="build">${t('btn.build')}</button>
                <button data-m="view">${t('btn.view')}</button>
                <button data-m="mount">${t('btn.mount')}</button>
@@ -1447,6 +1449,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'report') game.command({ type: 'openPanel', panel: 'report' });
         if (m === 'whatsnew') game.command({ type: 'openPanel', panel: 'whatsnew' });
         if (m === 'chat') game.command({ type: 'openPanel', panel: 'chat' });
+        if (m === 'wardrobe' || m === 's1chat' || m === 's1world') {
+          game.command({ type: 'openPanel', panel: null });
+          window.dispatchEvent(new CustomEvent('tf:s1', { detail: m }));
+        }
         if (m === 'parental') game.command({ type: 'openPanel', panel: 'parental' });
         if (m === 'photo') game.command({ type: 'openPanel', panel: 'photo' });
         if (m === 'skills') game.command({ type: 'openPanel', panel: 'skills' });

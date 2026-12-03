@@ -1056,5 +1056,8 @@
   "bld.tent": "Палатка",
   "bld.cabin": "Домик",
   "bld.cart": "Телега",
-  "bld.ward_cabinet": "Шкаф-оберег"
+  "bld.ward_cabinet": "Шкаф-оберег",
+  "menu.wardrobe": "Шкаф",
+  "menu.s1chat": "Чат с игроками",
+  "menu.s1world": "Мир: игроки и настройки"
 }
