@@ -231,6 +231,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     <div id="fpsBig" class="fps-big" hidden aria-hidden="true"></div>
     <div id="levelBanner" class="level-banner" hidden></div>
     <div id="worldPrompt" class="world-prompt" hidden></div>
+    <div id="centerDot" class="center-dot" hidden></div>
     <div id="reticle" class="reticle" hidden></div>
     <svg id="aimPath" class="aim-path" hidden></svg>
     <div id="nativeBar" class="native-bar" hidden></div>
@@ -400,6 +401,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const menuEl = root.querySelector('#menu') as HTMLElement;
   const hotbarEl = root.querySelector('#hotbar') as HTMLElement;
   const reticle = root.querySelector('#reticle') as HTMLElement;
+  const centerDot = root.querySelector('#centerDot') as HTMLElement;
   const aimPathEl = root.querySelector('#aimPath') as SVGElement;
   const nativeBar = root.querySelector('#nativeBar') as HTMLElement;
   const gatherBar = root.querySelector('#gatherBar') as HTMLElement;
@@ -513,7 +515,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     );
 
     // Hide floating clouds while a panel/dialog is open — they covered the backpack and craft lists (Claude)
-    thoughtLayer.innerHTML = g.state.panel && g.state.panel !== 'menu' ? '' : bits.join('');
+    // Owner: the craft hints covered the view while aiming — hide every cloud then.
+    thoughtLayer.innerHTML = (g.state.panel && g.state.panel !== 'menu') || g.state.player.aiming ? '' : bits.join('');
     bindCraftCloudClicks(g);
 
     // Chat speech bubble — different shape, 4s (state.speechBubble)
@@ -3734,19 +3737,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       reticle.hidden = !shooter;
       reticle.classList.toggle('aiming', g.state.player.aiming);
       reticle.classList.toggle('on-target', !!g.state.aimTargetId);
+      // Owner: a small dot in the exact middle of the screen with every tool and weapon (that is where the tool points);
+      // the shooter's ring sits on the same spot and turns red over an animal. The shot itself flies through this point.
+      centerDot.hidden = !!g.state.panel || !!g.state.dialog;
+      centerDot.classList.toggle('aiming', g.state.player.aiming);
+      centerDot.classList.toggle('on-target', !!g.state.aimTargetId);
       if (shooter) {
-        let rl = window.innerWidth * 0.5;
-        let rt = window.innerHeight * 0.46;
-        const end = path.length ? path[path.length - 1]! : null;
-        if (end && hudProjector) {
-          const pr = hudProjector(end.x, end.y, end.z);
-          if (pr.inFront && pr.left > 0 && pr.left < window.innerWidth && pr.top > 0 && pr.top < window.innerHeight) {
-            rl = pr.left;
-            rt = pr.top;
-          }
-        }
-        reticle.style.left = `${rl}px`;
-        reticle.style.top = `${rt}px`;
+        reticle.style.left = '50%';
+        reticle.style.top = '50%';
       }
       if (g.state.player.aiming && path.length > 2 && hudProjector) {
         aimPathEl.style.display = 'block';

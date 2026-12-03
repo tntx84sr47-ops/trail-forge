@@ -1032,7 +1032,7 @@ function frame(now: number) {
   yaw = game.state.player.yaw;
   pitch = game.state.player.pitch;
   // Swipe right → look turns right
-  const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? 0.5 : 1);
+  const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? 0.4 : 1);
   const lookInvertY = game.state.controls?.invertY ? -1 : 1;
   yaw -= (hud.controls.lookDx + deskState.lookDx) * lookSense;
   pitch = Math.max(
@@ -1275,7 +1275,7 @@ function frame(now: number) {
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
-  if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 40, 0.1);
+  if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 34, 0.14);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);
   camRig.camera.updateProjectionMatrix();
 

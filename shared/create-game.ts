@@ -1,6 +1,7 @@
 /** Shared game core — no DOM. */
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
-import { moveIn, moveOut, spillTo } from './container.ts';
+import { moveIn, moveOut, spillTo, migrateBuilds } from './container.ts';
+import { placeKit } from './blueprints.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import { tickBosses } from './combat/bosses.ts';
@@ -996,6 +997,41 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     if (fallen) pending.push({ type: 'toast', key: 'toast.collapse', args: { n: fallen } });
     return fallen;
   };
+  /** A shot flies through the point under the centre dot: the camera ray (boom 5.5 m behind and above the hero),
+   *  aimed at 35 m, with gravity compensated so the dot is where the dart lands at that range. */
+  const shotFrom = (speed: number) => {
+    const p = state.player;
+    const fwd = forwardOf(p.yaw);
+    const cp = Math.cos(p.pitch);
+    const dir = { x: fwd.x * cp, y: -Math.sin(p.pitch), z: fwd.z * cp };
+    const cam = { x: p.position.x - dir.x * 5.5, y: p.position.y + 1.6 - dir.y * 5.5, z: p.position.z - dir.z * 5.5 };
+    // The dot's range: first animal/mob/ground along the camera ray (so a close target is hit, not overflown), else 35 m.
+    let tgt = { x: cam.x + dir.x * 35, y: cam.y + dir.y * 35, z: cam.z + dir.z * 35 };
+    for (let r = 3; r <= 35; r += 1) {
+      const qx = cam.x + dir.x * r;
+      const qy = cam.y + dir.y * r;
+      const qz = cam.z + dir.z * r;
+      const an = state.animals.find((a) => Math.abs(a.x - qx) < 1.6 && Math.abs(a.z - qz) < 1.6 && qy < heightAt(a.x, a.z) + 2.5);
+      if (an) {
+        tgt = { x: an.x, y: heightAt(an.x, an.z) + 0.9, z: an.z };
+        break;
+      }
+      if (heightAt(qx, qz) > qy) {
+        tgt = { x: qx, y: qy, z: qz };
+        break;
+      }
+    }
+    const m = { x: p.position.x + fwd.x * 0.8, y: p.position.y + 1.2, z: p.position.z + fwd.z * 0.8 };
+    let dx = tgt.x - m.x;
+    let dy = tgt.y - m.y;
+    let dz = tgt.z - m.z;
+    const d = Math.hypot(dx, dy, dz) || 1;
+    dx /= d;
+    dy /= d;
+    dz /= d;
+    const T = d / speed;
+    return { x: m.x, y: m.y, z: m.z, vx: dx * speed + state.wind * 1.8, vy: dy * speed + 4.9 * T, vz: dz * speed };
+  };
   const nearBuild = (uid: string, reach = 4.5): PlacedBuild | null => {
     const b = state.builds.find((x) => x.uid === uid);
     if (!b || !isPlayerBuilt(b)) return null;
@@ -1125,16 +1161,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.aimTargetId = null;
       if (state.player.aiming || equipped() === 'dart_rifle' || equipped() === 'net_gun') {
         let aimTargetId: string | null = null;
-        const p = state.player;
         const tool = equipped();
         const speed = tool === 'net_gun' ? 18 : 26;
-        const fwd = forwardOf(p.yaw);
-        let x = p.position.x + fwd.x * 0.8;
-        let y = p.position.y + 1.2;
-        let z = p.position.z + fwd.z * 0.8;
-        let vx = fwd.x * Math.cos(p.pitch) * speed + state.wind * 1.8;
-        let vy = Math.sin(-p.pitch) * speed + 2.5;
-        let vz = fwd.z * Math.cos(p.pitch) * speed;
+        const sf = shotFrom(speed);
+        let x = sf.x;
+        let y = sf.y;
+        let z = sf.z;
+        let vx = sf.vx;
+        let vy = sf.vy;
+        let vz = sf.vz;
         const path: { x: number; y: number; z: number }[] = [];
         const step = 0.05;
         for (let t = 0; t < 1.6; t += step) {
@@ -2395,20 +2430,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           // Ballistic dart/net with gravity + wind (not hitscan)
           const speed = tool === 'net_gun' ? 18 : 26;
-          const fwd = forwardOf(p.yaw);
-          const pitch = p.pitch;
-          const vx = fwd.x * Math.cos(pitch) * speed + state.wind * 1.8;
-          const vy = Math.sin(-pitch) * speed + 2.5;
-          const vz = fwd.z * Math.cos(pitch) * speed;
+          const sf = shotFrom(speed);
           state.projectiles.push({
             id: `prj${uid++}`,
             kind: tool === 'net_gun' ? 'net' : 'dart',
-            x: p.position.x + fwd.x * 0.8,
-            y: p.position.y + 1.2,
-            z: p.position.z + fwd.z * 0.8,
-            vx,
-            vy,
-            vz,
+            x: sf.x,
+            y: sf.y,
+            z: sf.z,
+            vx: sf.vx,
+            vy: sf.vy,
+            vz: sf.vz,
             life: 2.8,
             trail: state.aimPath.slice(),
           });
@@ -2639,6 +2670,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'containerTake': {
           const r = cmd.type === 'containerPut' ? moveIn(state, cmd.uid, cmd.item, cmd.qty, cmd.txId) : moveOut(state, cmd.uid, cmd.item, cmd.qty, cmd.txId);
           if ('reason' in r && r.reason !== 'dup') pending.push({ type: 'toast', key: r.reason === 'denied' ? 'toast.locked' : r.reason === 'full' ? 'toast.container_full' : 'toast.need' });
+          break;
+        }
+        case 'buildKit': {
+          const r = placeKit(state, cmd.id, state.build.ghostX, state.build.ghostZ, state.build.rot, state.build.mat, { heightAt, waterLevel, nextUid: () => `b${uid++}` });
+          if (!('reason' in r)) {
+            logChange(state, state.activeId, 'kit', cmd.id, `${r.placed} pieces`);
+            pending.push({ type: 'toast', key: 'toast.kit_placed' }, { type: 'fx', name: 'place', x: state.build.ghostX, y: state.build.ghostY, z: state.build.ghostZ });
+          } else pending.push({ type: 'toast', key: r.reason === 'cost' ? 'toast.need' : r.reason === 'no_support' ? 'toast.no_support' : r.reason === 'landmark' ? 'toast.landmark_near' : 'toast.cant_place' });
           break;
         }
         case 'buildAccess': {
@@ -3743,6 +3782,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       ensureStory(state, computeStorySites(camp, lake, heightAt, waterLevel));
       ensureQuests(state);
       markVillageLandmarks(state.villages);
+      migrateBuilds(state);
       state.labor.lastWallMs = Date.now();
       for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
       weatherT = parsed.weatherT;

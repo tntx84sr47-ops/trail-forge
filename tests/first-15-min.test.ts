@@ -46,7 +46,7 @@ describe('first-15-min shared scenario', () => {
         game.state.player.position.z = prey.z;
         game.state.player.position.y = game.heightAt(prey.x, prey.z) + 1;
         game.state.player.yaw = Math.atan2(prey.x - game.state.player.position.x, prey.z - game.state.player.position.z);
-        game.state.player.pitch = -0.05;
+        game.state.player.pitch = 0.2; // camera ray (5.5 m behind, 2.6 m up) must cross the animal
         game.command({ type: 'hotbar', slot: 3 });
         game.command({ type: 'aim', on: true });
         game.tick(0.02);
