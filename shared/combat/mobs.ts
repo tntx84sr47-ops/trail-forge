@@ -1,0 +1,527 @@
+/**
+ * B1 stage 1 — combat core (deterministic, no DOM; runs on the server and in single player).
+ *
+ * - Light: campfires, furnaces, the camp, lit story lanterns, villages and every player's hand lantern at night.
+ *   `lightAt(x, z)` is 0..1. The Murk dissolves in light; other mobs flee from it (Rust Crew does not care).
+ * - Perception: sight cone (120°) + hearing (running is loud, crouching is quiet) + light (a lit player is seen further).
+ * - One state machine per mob, driven by data/mobs.json: idle → notice → approach → telegraph → attack → recover,
+ *   plus flee / stagger / calmed / dissolve / sleep. The telegraph lasts at least 1.2 s in Family, 0.6 s in Hardcore.
+ * - Family: mobs have a "calm" bar instead of health, players lose stamina (never health); a player with no stamina
+ *   sits down to rest for 10 s and every mob ignores them. Hardcore: health damage, mob hp.
+ * - Night spawns of mistlings away from light, near players, with caps (iPhone budget).
+ * - Hits: net / sleep dart / lasso calm a mob in Family and hurt it in Hardcore (sling too).
+ *
+ * B1 stage 2+ (Claude-B): pack tactics, bosses, raids, stealing, network interest management — build on this file.
+ */
+import mobsJson from '../../data/mobs.json';
+import { createRng } from '../rng.ts';
+import type { GameState, GameEvent, Vec3 } from '../types.ts';
+
+export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
+export type TelegraphShape = 'circle' | 'cone' | 'strip';
+export interface MobAttack {
+  id: string;
+  shape: TelegraphShape;
+  radius: number;
+  length: number;
+  angle: number;
+  range: number;
+  fatigue: number;
+  dmg: number;
+  tele: number;
+  teleHC: number;
+  recover: number;
+}
+export interface MobDef {
+  id: string;
+  kind: MobKind;
+  calm: number;
+  hp: number;
+  walk: number;
+  run: number;
+  sight: number;
+  hear: number;
+  lightFear: number;
+  attack: MobAttack;
+  pack: [number, number];
+  spawn?: string;
+}
+export type MobMode =
+  | 'idle'
+  | 'notice'
+  | 'approach'
+  | 'telegraph'
+  | 'attack'
+  | 'recover'
+  | 'flee'
+  | 'stagger'
+  | 'calmed'
+  | 'dissolve'
+  | 'sleep';
+
+export interface MobState {
+  uid: string;
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  mode: MobMode;
+  /** Seconds spent in the current mode. */
+  t: number;
+  /** Family: calm bar left (0 = calmed). Hardcore: health left. */
+  bar: number;
+  barMax: number;
+  target: string | null;
+  home: { x: number; z: number };
+  /** Telegraph aim fixed when the wind-up starts (where the hit lands). */
+  aim?: { x: number; z: number; yaw: number };
+}
+
+export interface CombatState {
+  mobs: MobState[];
+  /** Players resting after running out of stamina (Family): pid -> seconds left. */
+  rest: Record<string, number>;
+  /** Family tiredness 0..100 per player: hits add, it fades 2/s; at 100 the player sits down to rest. */
+  tired?: Record<string, number>;
+  rng: number;
+  seq: number;
+  spawnT: number;
+}
+
+export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
+  (mobsJson as unknown as { mobs: MobDef[] }).mobs.map((m) => [m.id, m]),
+);
+export const MOB_IDS = Object.keys(MOB_DEFS);
+
+export const FAMILY_MIN_TELE = 1.2;
+export const HARDCORE_MIN_TELE = 0.6;
+export const REST_SECONDS = 10;
+export const TIRED_MAX = 100;
+export const TIRED_FADE = 2;
+export const MAX_MOBS = 12;
+export const MAX_MOBS_PER_PLAYER = 6;
+export const SPAWN_EVERY = 8;
+export const SIGHT_COS = Math.cos((120 / 2) * (Math.PI / 180));
+
+export interface CombatEnv {
+  events: GameEvent[];
+  heightAt: (x: number, z: number) => number;
+}
+
+/** Hand-lantern radius every player carries at night (Jacqueline lights hers automatically too). */
+const HAND_LIGHT = 4.5;
+/** Hand-lantern strength: below every mob's lightFear, so mistlings still come close — build fires to be safe. */
+const HAND_LIGHT_K = 0.2;
+
+export function isNight(state: GameState): boolean {
+  return state.timeOfDay < 0.22 || state.timeOfDay > 0.78;
+}
+
+export function ensureCombat(state: GameState): CombatState {
+  if (!state.combat) state.combat = { mobs: [], rest: {}, rng: (state.seed ^ 0x5bd1e995) >>> 0, seq: 0, spawnT: 0 };
+  return state.combat;
+}
+
+interface Pl {
+  id: string;
+  pos: Vec3;
+  crouch: boolean;
+  sprint: boolean;
+  vitals: GameState['vitals'];
+}
+
+/** Every member in the room with a body in the world (the active one and the slices). */
+export function playersOf(state: GameState): Pl[] {
+  const out: Pl[] = [];
+  const push = (id: string, p: GameState['player'], v: GameState['vitals']) =>
+    out.push({ id, pos: p.position, crouch: !!p.crouching, sprint: !!p.sprinting, vitals: v });
+  push(state.activeId, state.player, state.vitals);
+  for (const [id, s] of Object.entries(state.slices ?? {})) {
+    const meta = state.players?.[id];
+    if (meta && meta.online === false) continue;
+    if (s?.player && s.vitals) push(id, s.player, s.vitals);
+  }
+  return out;
+}
+
+interface Light {
+  x: number;
+  z: number;
+  r: number;
+  /** Peak strength (1 = fire / lantern). A hand lantern is weak: it keeps you seen, not safe. */
+  k?: number;
+}
+
+/** All light sources this tick. Daylight counts as light everywhere (the Murk does not stay in the sun). */
+export function lightSources(state: GameState): Light[] {
+  const L: Light[] = [];
+  if (state.camp) L.push({ x: state.camp.x, z: state.camp.z, r: 9 });
+  for (const b of state.builds ?? []) {
+    if (b.id === 'campfire') L.push({ x: b.x, z: b.z, r: 8 });
+    else if (b.id === 'furnace') L.push({ x: b.x, z: b.z, r: 6 });
+  }
+  for (const v of state.villages ?? []) {
+    const c = (v as { center?: { x: number; z: number } }).center;
+    if (c) L.push({ x: c.x, z: c.z, r: 16 });
+  }
+  const st = state.story as { lanternLit?: boolean; sites?: { lantern?: { x: number; z: number } } } | undefined;
+  if (st?.lanternLit && st.sites?.lantern) L.push({ x: st.sites.lantern.x, z: st.sites.lantern.z, r: 16 });
+  if (isNight(state)) for (const p of playersOf(state)) L.push({ x: p.pos.x, z: p.pos.z, r: HAND_LIGHT, k: HAND_LIGHT_K });
+  return L;
+}
+
+/** 0..1 light at a point: 1 at a source, fading to 0 at its radius. Day = at least 0.6 everywhere. */
+export function lightAt(state: GameState, x: number, z: number, sources = lightSources(state), withDaylight = true): number {
+  let best = withDaylight && !isNight(state) ? 0.6 : 0;
+  for (const s of sources) {
+    const d = Math.hypot(x - s.x, z - s.z);
+    if (d < s.r) best = Math.max(best, (1 - d / s.r) * (s.k ?? 1));
+  }
+  return best;
+}
+
+export function teleSeconds(state: GameState, def: MobDef): number {
+  return state.familyMode ? Math.max(FAMILY_MIN_TELE, def.attack.tele) : Math.max(HARDCORE_MIN_TELE, def.attack.teleHC);
+}
+
+export function spawnMob(state: GameState, id: string, x: number, z: number, env: CombatEnv): MobState | null {
+  const def = MOB_DEFS[id];
+  const c = ensureCombat(state);
+  if (!def || c.mobs.length >= MAX_MOBS) return null;
+  const bar = state.familyMode ? def.calm : def.hp;
+  const m: MobState = {
+    uid: `m${++c.seq}`,
+    id,
+    x,
+    y: env.heightAt(x, z),
+    z,
+    yaw: 0,
+    mode: 'idle',
+    t: 0,
+    bar,
+    barMax: bar,
+    target: null,
+    home: { x, z },
+  };
+  c.mobs.push(m);
+  env.events.push({ type: 'mob', name: 'spawn', uid: m.uid, mob: id, x, z, yaw: 0 });
+  return m;
+}
+
+function setMode(m: MobState, mode: MobMode): void {
+  if (m.mode !== mode) {
+    m.mode = mode;
+    m.t = 0;
+  }
+}
+
+function inShape(m: MobState, a: MobAttack, px: number, pz: number): boolean {
+  const aim = m.aim ?? { x: m.x, z: m.z, yaw: m.yaw };
+  const dx = px - aim.x;
+  const dz = pz - aim.z;
+  const d = Math.hypot(dx, dz);
+  if (a.shape === 'circle') return d <= a.radius;
+  const fx = Math.sin(aim.yaw);
+  const fz = Math.cos(aim.yaw);
+  const along = dx * fx + dz * fz;
+  if (a.shape === 'strip') {
+    const side = Math.abs(dx * fz - dz * fx);
+    return along >= 0 && along <= a.length && side <= a.radius * 0.5;
+  }
+  // cone
+  if (d > Math.max(a.radius, a.length)) return false;
+  if (d < 0.3) return true;
+  return along / d >= Math.cos(a.angle / 2);
+}
+
+/** Can mob m perceive player p right now? */
+export function perceives(state: GameState, m: MobState, p: Pl, light: number): boolean {
+  const def = MOB_DEFS[m.id]!;
+  const dx = p.pos.x - m.x;
+  const dz = p.pos.z - m.z;
+  const d = Math.hypot(dx, dz);
+  const hear = def.hear * (p.sprint ? 1.6 : p.crouch ? 0.35 : 1);
+  if (d <= hear) return true;
+  const sight = def.sight * (light > 0.3 ? 1.3 : isNight(state) ? 0.7 : 1);
+  if (d > sight) return false;
+  const fx = Math.sin(m.yaw);
+  const fz = Math.cos(m.yaw);
+  return d < 1 || (dx * fx + dz * fz) / d >= SIGHT_COS;
+}
+
+function hitPlayer(state: GameState, m: MobState, def: MobDef, p: Pl, env: CombatEnv): void {
+  const c = ensureCombat(state);
+  if (state.familyMode) {
+    p.vitals.stamina = Math.max(0, p.vitals.stamina - def.attack.fatigue);
+    const tired = (c.tired ??= {});
+    tired[p.id] = Math.min(TIRED_MAX, (tired[p.id] ?? 0) + def.attack.fatigue * 1.5);
+    env.events.push({ type: 'mob', name: 'tire', uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: m.yaw, pid: p.id });
+    if (tired[p.id]! >= TIRED_MAX && !(c.rest[p.id]! > 0)) {
+      tired[p.id] = 0;
+      c.rest[p.id] = REST_SECONDS;
+      env.events.push({ type: 'mob', name: 'rest', uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: 0, pid: p.id });
+    }
+  } else {
+    p.vitals.hp = Math.max(0, p.vitals.hp - def.attack.dmg);
+    env.events.push({ type: 'fx', name: 'hurt', x: p.pos.x, y: p.pos.y, z: p.pos.z, pid: p.id });
+    if (p.vitals.hp <= 0) {
+      // Same knock-out rule as other Hardcore damage: back to camp with 30 % health.
+      p.vitals.hp = Math.max(1, p.vitals.maxHp * 0.3);
+      p.pos.x = state.camp.x;
+      p.pos.z = state.camp.z + 4;
+      p.pos.y = env.heightAt(p.pos.x, p.pos.z) + 1;
+      env.events.push({ type: 'toast', key: 'toast.knocked_out', pid: p.id });
+    }
+  }
+}
+
+function moveToward(m: MobState, tx: number, tz: number, speed: number, dt: number, env: CombatEnv, away = false): void {
+  let dx = tx - m.x;
+  let dz = tz - m.z;
+  const d = Math.hypot(dx, dz) || 1;
+  if (away) {
+    dx = -dx;
+    dz = -dz;
+  }
+  m.yaw = Math.atan2(dx, dz);
+  const step = Math.min(speed * dt, away ? speed * dt : Math.max(0, d - 0.8));
+  m.x += (dx / d) * step;
+  m.z += (dz / d) * step;
+  m.y = env.heightAt(m.x, m.z);
+}
+
+/** Calm (Family) or damage (Hardcore) a mob. Returns true when this finished it. */
+export function hurtMob(state: GameState, m: MobState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
+  if (m.mode === 'dissolve' || m.mode === 'calmed') return false;
+  const def = MOB_DEFS[m.id]!;
+  m.bar = Math.max(0, m.bar - amount);
+  env.events.push({ type: 'mob', name: 'hit', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw, how });
+  if (m.bar <= 0) {
+    if (def.kind === 'murk') {
+      setMode(m, 'dissolve');
+      env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+    } else {
+      setMode(m, 'calmed');
+      env.events.push({ type: 'mob', name: 'calmed', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+    }
+    return true;
+  }
+  if (how === 'net' || how === 'lasso') setMode(m, 'stagger');
+  else if (how === 'dart' && state.familyMode) setMode(m, 'sleep');
+  return false;
+}
+
+/** Projectile / lasso hit test against mobs. Returns the mob hit (if any). */
+export function hitMobAt(
+  state: GameState,
+  x: number,
+  y: number,
+  z: number,
+  how: 'net' | 'dart' | 'lasso' | 'sling',
+  env: CombatEnv,
+  radius = 1.6,
+): MobState | null {
+  const c = state.combat;
+  if (!c) return null;
+  for (const m of c.mobs) {
+    if (m.mode === 'dissolve' || m.mode === 'calmed') continue;
+    if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < 2.2) {
+      const amount = how === 'net' ? 45 : how === 'dart' ? 30 : how === 'lasso' ? 25 : 20;
+      hurtMob(state, m, amount, env, how);
+      return m;
+    }
+  }
+  return null;
+}
+
+function nightSpawn(state: GameState, c: CombatState, dt: number, env: CombatEnv, players: Pl[], sources: Light[]): void {
+  c.spawnT += dt;
+  if (c.spawnT < SPAWN_EVERY) return;
+  c.spawnT = 0;
+  if (!isNight(state) || !players.length) return;
+  const rng = createRng(0);
+  rng.setState(c.rng);
+  const cap = Math.min(MAX_MOBS, MAX_MOBS_PER_PLAYER * players.length);
+  const p = players[Math.floor(rng.next() * players.length)]!;
+  const near = c.mobs.filter((m) => Math.hypot(m.x - p.pos.x, m.z - p.pos.z) < 45).length;
+  if (c.mobs.length >= cap || near >= MAX_MOBS_PER_PLAYER) {
+    c.rng = rng.getState();
+    return;
+  }
+  // A dark spot 25–40 m from the player; a few tries, then give up until the next timer.
+  for (let tries = 0; tries < 6; tries++) {
+    const a = rng.next() * Math.PI * 2;
+    const r = 25 + rng.next() * 15;
+    const x = p.pos.x + Math.cos(a) * r;
+    const z = p.pos.z + Math.sin(a) * r;
+    if (lightAt(state, x, z, sources) > 0.05) continue;
+    const roll = rng.next();
+    const id = roll < 0.7 ? 'mist_wisp' : roll < 0.9 ? 'shadow_leaper' : 'murk_swarm';
+    const def = MOB_DEFS[id]!;
+    const n = id === 'mist_wisp' ? def.pack[0] + Math.floor(rng.next() * (def.pack[1] - def.pack[0] + 1)) : 1;
+    for (let i = 0; i < n && c.mobs.length < cap; i++) spawnMob(state, id, x + (rng.next() - 0.5) * 3, z + (rng.next() - 0.5) * 3, env);
+    break;
+  }
+  c.rng = rng.getState();
+}
+
+/** One world step for every mob. Call once per tick from the shared world update. */
+export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
+  const c = ensureCombat(state);
+  const players = playersOf(state);
+  const sources = lightSources(state);
+  for (const [pid, left] of Object.entries(c.rest)) {
+    const l = left - dt;
+    if (l <= 0) {
+      delete c.rest[pid];
+      const p = players.find((q) => q.id === pid);
+      if (p) p.vitals.stamina = Math.max(p.vitals.stamina, p.vitals.maxStamina * 0.6);
+    } else c.rest[pid] = l;
+  }
+  if (c.tired) for (const pid of Object.keys(c.tired)) {
+    c.tired[pid] = Math.max(0, c.tired[pid]! - TIRED_FADE * dt);
+    if (!c.tired[pid]) delete c.tired[pid];
+  }
+  nightSpawn(state, c, dt, env, players, sources);
+  const awake = players.filter((p) => !(c.rest[p.id]! > 0));
+
+  for (let i = c.mobs.length - 1; i >= 0; i--) {
+    const m = c.mobs[i]!;
+    const def = MOB_DEFS[m.id];
+    if (!def) {
+      c.mobs.splice(i, 1);
+      continue;
+    }
+    m.t += dt;
+    // The Murk melts in daylight too; animals and people only react to fires and lanterns.
+    const light = lightAt(state, m.x, m.z, sources, def.kind === 'murk');
+    // Finished mobs leave the world.
+    if (m.mode === 'dissolve') {
+      if (m.t > 1.2) c.mobs.splice(i, 1);
+      continue;
+    }
+    if (m.mode === 'calmed') {
+      if (m.t > 6) c.mobs.splice(i, 1);
+      continue;
+    }
+    // The Murk melts in light (sunrise included); others back off from it.
+    if (def.lightFear <= 1 && light >= def.lightFear) {
+      if (def.kind === 'murk') {
+        m.bar = Math.max(0, m.bar - dt * 60 * light);
+        if (m.bar <= 0) {
+          setMode(m, 'dissolve');
+          env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+          continue;
+        }
+      }
+      if (m.mode !== 'stagger' && m.mode !== 'sleep') setMode(m, 'flee');
+    }
+    if (m.mode === 'stagger') {
+      if (m.t > 1.6) setMode(m, 'recover');
+      continue;
+    }
+    if (m.mode === 'sleep') {
+      if (m.t > 5) setMode(m, 'idle');
+      continue;
+    }
+    if (m.mode === 'flee') {
+      const src = sources.reduce<Light | null>((b, s) => {
+        const d = Math.hypot(m.x - s.x, m.z - s.z);
+        return d < s.r && (!b || d < Math.hypot(m.x - b.x, m.z - b.z)) ? s : b;
+      }, null);
+      if (src) moveToward(m, src.x, src.z, def.run, dt, env, true);
+      if (light < def.lightFear * 0.6 && m.t > 1.5) setMode(m, 'idle');
+      if (m.t > 12) {
+        c.mobs.splice(i, 1); // ran off for good
+        env.events.push({ type: 'mob', name: 'gone', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+      }
+      continue;
+    }
+
+    const target = m.target ? awake.find((p) => p.id === m.target) ?? null : null;
+    switch (m.mode) {
+      case 'idle': {
+        const seen = awake
+          .filter((p) => perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
+          .sort((a, b) => Math.hypot(a.pos.x - m.x, a.pos.z - m.z) - Math.hypot(b.pos.x - m.x, b.pos.z - m.z))[0];
+        if (seen) {
+          m.target = seen.id;
+          setMode(m, 'notice');
+          env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+        } else {
+          // Wander slowly around home.
+          const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
+          moveToward(m, m.home.x + Math.cos(a) * 4, m.home.z + Math.sin(a) * 4, def.walk * 0.5, dt, env);
+        }
+        break;
+      }
+      case 'notice':
+        if (!target) setMode(m, 'idle');
+        else {
+          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
+          if (m.t > 0.6) setMode(m, 'approach');
+        }
+        break;
+      case 'approach': {
+        if (!target) {
+          m.target = null;
+          setMode(m, 'idle');
+          break;
+        }
+        const d = Math.hypot(target.pos.x - m.x, target.pos.z - m.z);
+        if (d > def.sight * 1.8) {
+          m.target = null;
+          setMode(m, 'idle');
+          break;
+        }
+        // A cone or strip must actually reach the target; a circle is thrown/landed at range.
+        const a0 = def.attack;
+        const reach = a0.shape === 'circle' ? a0.range : Math.min(a0.range, Math.max(a0.radius, a0.length) * 0.9);
+        if (d <= reach) {
+          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
+          const a = def.attack;
+          // Cones and strips start at the mob; a circle lands where the target stood when the wind-up began
+          // (step out of it before the telegraph ends).
+          m.aim = a.shape === 'circle' ? { x: target.pos.x, z: target.pos.z, yaw: m.yaw } : { x: m.x, z: m.z, yaw: m.yaw };
+          setMode(m, 'telegraph');
+          env.events.push({
+            type: 'mob',
+            name: 'telegraph',
+            uid: m.uid,
+            mob: m.id,
+            x: m.aim.x,
+            z: m.aim.z,
+            yaw: m.yaw,
+            shape: a.shape,
+            radius: a.radius,
+            length: a.length,
+            angle: a.angle,
+            dur: teleSeconds(state, def),
+          });
+          break;
+        }
+        moveToward(m, target.pos.x, target.pos.z, d > 8 ? def.run : def.walk, dt, env);
+        break;
+      }
+      case 'telegraph':
+        if (m.t >= teleSeconds(state, def)) {
+          setMode(m, 'attack');
+          env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+          for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env);
+        }
+        break;
+      case 'attack':
+        if (m.t > 0.35) setMode(m, 'recover');
+        break;
+      case 'recover':
+        if (m.t > def.attack.recover) setMode(m, target ? 'approach' : 'idle');
+        break;
+    }
+  }
+}
+
+/** Mobs a client should draw: everything, in a stable order (for renderers and tests). */
+export function visibleMobs(state: GameState): readonly MobState[] {
+  return state.combat?.mobs ?? [];
+}

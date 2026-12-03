@@ -179,7 +179,23 @@ type GameEventBase =
   /** One hammer/knife stroke while the craft queue runs (sparks + sound). */
   | { type: 'craftHit'; x: number; y: number; z: number; station: string }
   /** O1: story beats for the client (lantern lit, bridge built, station done, Il freed, fawn seen, row/cast). */
-  | { type: 'story'; name: string; x: number; z: number };
+  | { type: 'story'; name: string; x: number; z: number }
+  /** B1: mob beats for the client (spawn, notice, telegraph with its shape, attack, hit, tire, rest, dissolve, calmed, gone). */
+  | {
+      type: 'mob';
+      name: string;
+      uid: string;
+      mob: string;
+      x: number;
+      z: number;
+      yaw: number;
+      shape?: 'circle' | 'cone' | 'strip';
+      radius?: number;
+      length?: number;
+      angle?: number;
+      dur?: number;
+      how?: string;
+    };
 
 export interface Vec3 {
   x: number;
@@ -427,6 +443,8 @@ export interface GameState {
   horses: HorseState[];
   npcs: NpcState[];
   villages: import('./villages/types.ts').VillageState[];
+  /** B1: mobs, resting players, spawner state (world state, synced like the rest). */
+  combat?: import('./combat/mobs.ts').CombatState;
   caravans: import('./villages/types.ts').CaravanState[];
   raids: import('./villages/types.ts').RaidState[];
   selectedVillageId: string | null;

@@ -1,6 +1,6 @@
 import type {GameEvent} from '../../../shared/types.ts';
 import type {SoundName} from './bank';
-export const EVENT_COVERAGE:Record<GameEvent['type'],string>={land:'soft/hard',splash:'splash',interact:'silent: generic target',toast:'contextual or silent',capture:'capture',chop:'silent: duplicate gatherHit',build:'build',fx:'contextual or silent',sound:'allowlist',gatherHit:'material',craft:'craft',craftHit:'station',story:'goal / build / splash'};
+export const EVENT_COVERAGE:Record<GameEvent['type'],string>={land:'soft/hard',splash:'splash',interact:'silent: generic target',toast:'contextual or silent',capture:'capture',chop:'silent: duplicate gatherHit',build:'build',fx:'contextual or silent',sound:'allowlist',gatherHit:'material',craft:'craft',craftHit:'station',story:'goal / build / splash',mob:'hit: net/lasso/dart; voices and telegraphs via A3 in combat/mob-render'};
 export function eventSound(e:GameEvent,tool?:string|null):SoundName|null{
   switch(e.type){
     case 'land':return e.soft?'land-soft':'land-hard';case 'splash':return 'splash';case 'capture':return 'capture';case 'chop':return null;
@@ -8,6 +8,7 @@ export function eventSound(e:GameEvent,tool?:string|null):SoundName|null{
     case 'craftHit':return e.station==='furnace'?'craft-furnace':e.station==='campfire'?'craft-campfire':'craft-workbench';
     case 'gatherHit':return e.kind==='tree'?'hit-wood':e.kind==='stone'||e.kind==='clay'?'hit-stone':e.kind==='scrap'||e.kind==='ore'||e.kind==='iron'?'hit-metal':e.kind==='water'?'hit-water':'hit-grass';
     case 'story':return e.name==='bridge_built'?'build':e.name==='row'?'splash':e.name==='cast'?'lasso':e.name==='fawn_seen'?null:'goal';
+    case 'mob':return e.name==='hit'?(e.how==='net'?'net':e.how==='lasso'?'lasso':'dart'):null;
     case 'interact':return null;case 'sound':return e.name==='travel'?'travel':null;
     case 'fx':return e.name==='hurt'?'hurt':e.name==='collapse'?'demolish':e.name==='throw'?(tool==='net_gun'?'net':tool==='lasso'?'lasso':'dart'):null;
     case 'toast':switch(e.key){

@@ -1,0 +1,118 @@
+/**
+ * B1 stage 1 — draws the mobs of `state.combat` with the G5/G7 creature views, shows attack telegraphs on the
+ * ground and plays the A3 voices. View only: every rule lives in shared/combat/mobs.ts.
+ */
+import * as THREE from 'three';
+import type { GameEvent, GameState } from '../../../shared/types.ts';
+import { lightAt, lightSources, type MobMode } from '../../../shared/combat/mobs.ts';
+import { createCreatureView, type CreatureView } from '../mobs/creature-view';
+import { Telegraphs } from '../mobs/telegraphs';
+import { a3Player } from '../audio/a3-player';
+import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
+import type { Clip } from '../mobs/recipes';
+import artJson from '../../../data/art-manifest/mobs.json';
+
+const SOUNDS: Record<string, string[]> = Object.fromEntries(
+  (artJson as { mobs: { id: string; soundIds: string[] }[] }).mobs.map((m) => [m.id, m.soundIds]),
+);
+const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
+
+const CLIP: Record<MobMode, Clip> = {
+  idle: 'idle',
+  notice: 'idle',
+  approach: 'run',
+  telegraph: 'telegraph',
+  attack: 'attack',
+  recover: 'idle',
+  flee: 'flee',
+  stagger: 'stagger',
+  calmed: 'calmed',
+  dissolve: 'dissolve',
+  sleep: 'sleep',
+};
+
+export class MobRender {
+  private readonly views = new Map<string, CreatureView>();
+  private readonly tele: Telegraphs;
+  private readonly root = new THREE.Group();
+  private lightT = 0;
+  private readonly heightAt: (x: number, z: number) => number;
+
+  constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
+    this.heightAt = heightAt;
+    this.root.name = 'b1-mobs';
+    scene.add(this.root);
+    this.tele = new Telegraphs(scene);
+  }
+
+  /** Game events: telegraph decals and voices. */
+  handle(ev: GameEvent, state: GameState): void {
+    if (ev.type !== 'mob') return;
+    const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 0.8, z: ev.z };
+    const snd = SOUNDS[ev.mob] ?? [];
+    if (ev.name === 'telegraph' && ev.shape) {
+      this.tele.spawn({
+        shape: ev.shape,
+        x: ev.x,
+        y: this.heightAt(ev.x, ev.z),
+        z: ev.z,
+        yaw: ev.yaw,
+        radius: ev.radius ?? 1.5,
+        length: ev.length ?? 2,
+        angle: ev.angle ?? 1,
+        duration: ev.dur ?? 1.2,
+        family: state.familyMode,
+      });
+      a3Player.play('attack_telegraph' as A3SoundId, { position: pos, duration: ev.dur });
+    } else if (ev.name === 'notice' || ev.name === 'attack') {
+      const id = ev.name === 'notice' ? snd[0] : snd[snd.length > 1 ? 1 : 0];
+      if (isA3(id)) a3Player.play(id, { position: pos });
+    } else if (ev.name === 'dissolve') {
+      const id = snd.find((s) => s.includes('dissolve')) ?? snd[snd.length - 1];
+      if (isA3(id)) a3Player.play(id, { position: pos });
+    }
+  }
+
+  /** Every frame: create, move and retire views to match the world. */
+  update(state: GameState, dt: number, cam: THREE.Camera): void {
+    const mobs = state.combat?.mobs ?? [];
+    const alive = new Set<string>();
+    this.lightT -= dt;
+    const sources = this.lightT <= 0 ? lightSources(state) : null;
+    if (sources) this.lightT = 0.25;
+    for (const m of mobs) {
+      alive.add(m.uid);
+      let v = this.views.get(m.uid);
+      if (!v) {
+        const nv = createCreatureView(m.id);
+        if (!nv) continue;
+        v = nv;
+        this.views.set(m.uid, v);
+        this.root.add(v.group);
+      }
+      v.group.position.set(m.x, m.y, m.z);
+      v.group.rotation.y = m.yaw;
+      v.setState(CLIP[m.mode] ?? 'idle');
+      v.setMode(state.familyMode ? 'family' : 'hardcore');
+      if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
+      v.update(dt, cam);
+    }
+    for (const [uid, v] of this.views) {
+      if (alive.has(uid)) continue;
+      v.dispose();
+      this.views.delete(uid);
+    }
+    this.tele.update(dt);
+  }
+
+  get count(): number {
+    return this.views.size;
+  }
+
+  dispose(): void {
+    for (const v of this.views.values()) v.dispose();
+    this.views.clear();
+    this.tele.dispose();
+    this.root.removeFromParent();
+  }
+}

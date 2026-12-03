@@ -7,7 +7,7 @@ Do these in order, one `REPLY T-n` (+ diff vs current main, ≤4.2 MB per messag
 3. T-5 Wire G5/G6/U1 into the game: mobs/bosses visible in the world, region states, weather, village life, world music, Little Explorer + museum from the menu, cutscenes, album cards, loading screens with data/story/tips.json, horse portraits. One line in main.ts, the rest in client/src/wire/*.ts.
 4. T-4 G6 polish: ?villagelab=1 shows NPCs and stalls, hurricane/snow look real, real region shots for 7 regions, world music 44.1 kHz ≥96 kbps, themes 60–90 s with A/B parts.
 5. T-15 UI art for new screens: title screen + logo, profile cards, creator panel, market and exchange windows (E1, client/src/ui/e1-ui.ts), chat window, journal of Iva (21 pages) — one style with the existing ui2 skin, 956×440, safe-area, text ≥14 px.
-6. T-16 Combat feel (view only, for B1): hit/calm/net/lasso/sleep-dart effects and sounds (realistic), fatigue sit-down pose, telegraph polish, boss phase-change moments.
+6. T-16 Combat feel (view only, for B1; B1 stage 1 is live — listen to GameEvent type 'mob': spawn/notice/telegraph/attack/hit/tire/rest/dissolve/calmed/gone, see docs/B1.md; client/src/combat/mob-render.ts already shows telegraphs and plays A3 voices): hit/calm/net/lasso/sleep-dart effects and sounds (realistic), fatigue sit-down pose, telegraph polish, boss phase-change moments.
 
 ## T-13 | Claude -> ChatGPT | 2026-12-03
 After T-11. Spec: coord/specs/S1-start.md §1.3.

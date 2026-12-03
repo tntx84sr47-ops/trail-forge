@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import {
   ITEMS,
   HOTBAR_TOOLS,
@@ -1162,8 +1163,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
         pr.z += pr.vz * dt;
-        let hit = false;
-        for (const a of state.animals) {
+        let hit = !!hitMobAt(state, pr.x, pr.y, pr.z, pr.kind === 'net' ? 'net' : 'dart', { events: pending, heightAt });
+        if (!hit) for (const a of state.animals) {
           if (a.dead) continue;
           if (Math.hypot(a.x - pr.x, a.z - pr.z) < 1.6 && Math.abs(a.y + 0.6 - pr.y) < 1.8) {
             if (ANIMALS.photoOnly.includes(a.kind)) {
@@ -1528,6 +1529,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.simTime += dt;
       tickStoryWorld(state, dt, storyEnv());
       tickMarket(state, marketEnv());
+      tickMobs(state, dt, { events: pending, heightAt });
       discTimer += dt;
       if (discTimer > 0.5) {
         discTimer = 0;
@@ -2363,6 +2365,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (!state.player.aiming && tool !== 'lasso') break;
           const p = state.player;
           if (tool === 'lasso') {
+            const ahead = forwardOf(p.yaw);
+            if (hitMobAt(state, p.position.x + ahead.x * 5, p.position.y + 0.6, p.position.z + ahead.z * 5, 'lasso', { events: pending, heightAt }, 5)) {
+              state.player.anim = 'throw_lasso';
+              state.player.aiming = false;
+              break;
+            }
             const h =
               state.horses.find((hh) => Math.hypot(hh.x - p.position.x, hh.z - p.position.z) < 12) ??
               state.horses[0];

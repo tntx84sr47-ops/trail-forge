@@ -1,0 +1,647 @@
+{
+ "version": 1,
+ "notes": "B1 logic stats. calm = Family 'calm bar' (nobody dies), hp = Hardcore. tele = telegraph seconds Family (>=1.2), teleHC Hardcore (>=0.6). fatigue = Family stamina/fatigue hit, dmg = Hardcore hp hit. lightFear = light level (0..1) at which the mob dissolves (murk) or flees (others; crew >1 = never).",
+ "mobs": [
+  {
+   "id": "mist_wisp",
+   "kind": "murk",
+   "calm": 40,
+   "hp": 30,
+   "walk": 1.6,
+   "run": 3.6,
+   "sight": 14,
+   "hear": 10,
+   "lightFear": 0.35,
+   "attack": {
+    "id": "chill",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 1.8,
+    "fatigue": 12,
+    "dmg": 6,
+    "tele": 1.4,
+    "teleHC": 0.7,
+    "recover": 1.0
+   },
+   "pack": [
+    3,
+    5
+   ],
+   "spawn": "night",
+   "notes": "Circles the player, drains stamina; dissolves in light."
+  },
+  {
+   "id": "shadow_leaper",
+   "kind": "murk",
+   "calm": 55,
+   "hp": 45,
+   "walk": 1.8,
+   "run": 5.2,
+   "sight": 16,
+   "hear": 12,
+   "lightFear": 0.45,
+   "attack": {
+    "id": "pounce",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 4.5,
+    "fatigue": 16,
+    "dmg": 10,
+    "tele": 1.6,
+    "teleHC": 0.8,
+    "recover": 1.4
+   },
+   "pack": [
+    1,
+    2
+   ],
+   "spawn": "night",
+   "notes": "Leaps from the dark; flees light, then returns."
+  },
+  {
+   "id": "light_eater",
+   "kind": "murk",
+   "calm": 70,
+   "hp": 60,
+   "walk": 1.4,
+   "run": 3.0,
+   "sight": 12,
+   "hear": 8,
+   "lightFear": 0.8,
+   "attack": {
+    "id": "snuff",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.2,
+    "fatigue": 8,
+    "dmg": 4,
+    "tele": 1.8,
+    "teleHC": 0.9,
+    "recover": 1.6
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "spawn": "night_near_fire",
+   "notes": "Goes for campfires and lanterns; only strong light dissolves it."
+  },
+  {
+   "id": "murk_slug",
+   "kind": "murk",
+   "calm": 60,
+   "hp": 55,
+   "walk": 0.6,
+   "run": 1.0,
+   "sight": 8,
+   "hear": 6,
+   "lightFear": 0.4,
+   "attack": {
+    "id": "ooze",
+    "shape": "circle",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 1.6,
+    "fatigue": 10,
+    "dmg": 6,
+    "tele": 1.8,
+    "teleHC": 1.0,
+    "recover": 2.0
+   },
+   "pack": [
+    1,
+    3
+   ],
+   "notes": "Slow; leaves a slowing trail."
+  },
+  {
+   "id": "murk_guardian",
+   "kind": "murk",
+   "calm": 200,
+   "hp": 180,
+   "walk": 1.2,
+   "run": 2.4,
+   "sight": 18,
+   "hear": 14,
+   "lightFear": 0.95,
+   "attack": {
+    "id": "slam",
+    "shape": "circle",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 3.0,
+    "fatigue": 25,
+    "dmg": 18,
+    "tele": 2.2,
+    "teleHC": 1.1,
+    "recover": 2.4
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Needs two light sources crossing on it for 10 s (B1 stage 2)."
+  },
+  {
+   "id": "murk_swarm",
+   "kind": "murk",
+   "calm": 30,
+   "hp": 20,
+   "walk": 2.2,
+   "run": 4.0,
+   "sight": 12,
+   "hear": 10,
+   "lightFear": 0.25,
+   "attack": {
+    "id": "sting_cloud",
+    "shape": "circle",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.4,
+    "fatigue": 6,
+    "dmg": 3,
+    "tele": 1.2,
+    "teleHC": 0.6,
+    "recover": 0.8
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "spawn": "night",
+   "notes": "Blocks the view; campfire smoke and light scatter it."
+  },
+  {
+   "id": "touched_wolf",
+   "kind": "touched",
+   "calm": 60,
+   "hp": 70,
+   "walk": 1.8,
+   "run": 6.0,
+   "sight": 22,
+   "hear": 18,
+   "lightFear": 0.6,
+   "attack": {
+    "id": "bite",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.0,
+    "fatigue": 14,
+    "dmg": 12,
+    "tele": 1.4,
+    "teleHC": 0.7,
+    "recover": 1.2
+   },
+   "pack": [
+    2,
+    4
+   ],
+   "notes": "Pack: one distracts, others flank (stage 2)."
+  },
+  {
+   "id": "touched_boar",
+   "kind": "touched",
+   "calm": 90,
+   "hp": 110,
+   "walk": 1.4,
+   "run": 7.0,
+   "sight": 16,
+   "hear": 12,
+   "lightFear": 0.6,
+   "attack": {
+    "id": "charge",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 6.0,
+    "fatigue": 20,
+    "dmg": 16,
+    "tele": 1.6,
+    "teleHC": 0.8,
+    "recover": 2.2
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Charges in a line; hits a tree = stunned."
+  },
+  {
+   "id": "touched_raven",
+   "kind": "touched",
+   "calm": 25,
+   "hp": 20,
+   "walk": 2.0,
+   "run": 7.5,
+   "sight": 24,
+   "hear": 10,
+   "lightFear": 0.5,
+   "attack": {
+    "id": "peck",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 1.4,
+    "fatigue": 4,
+    "dmg": 3,
+    "tele": 1.0,
+    "teleHC": 0.6,
+    "recover": 0.8
+   },
+   "pack": [
+    1,
+    3
+   ],
+   "notes": "Steals items (stage 2)."
+  },
+  {
+   "id": "touched_raccoon",
+   "kind": "touched",
+   "calm": 35,
+   "hp": 30,
+   "walk": 1.4,
+   "run": 4.2,
+   "sight": 12,
+   "hear": 14,
+   "lightFear": 0.5,
+   "attack": {
+    "id": "scratch",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 1.4,
+    "fatigue": 6,
+    "dmg": 5,
+    "tele": 1.2,
+    "teleHC": 0.6,
+    "recover": 1.0
+   },
+   "pack": [
+    1,
+    2
+   ],
+   "spawn": "night",
+   "notes": "Opens chests at night; locks stop it (W1)."
+  },
+  {
+   "id": "touched_pike",
+   "kind": "touched",
+   "calm": 45,
+   "hp": 45,
+   "walk": 1.5,
+   "run": 6.5,
+   "sight": 10,
+   "hear": 8,
+   "lightFear": 0.7,
+   "attack": {
+    "id": "lunge",
+    "shape": "strip",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 3.0,
+    "fatigue": 10,
+    "dmg": 8,
+    "tele": 1.2,
+    "teleHC": 0.6,
+    "recover": 1.2
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Water only."
+  },
+  {
+   "id": "touched_gator",
+   "kind": "touched",
+   "calm": 120,
+   "hp": 150,
+   "walk": 0.8,
+   "run": 4.5,
+   "sight": 14,
+   "hear": 10,
+   "lightFear": 0.8,
+   "attack": {
+    "id": "snap",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.4,
+    "fatigue": 22,
+    "dmg": 22,
+    "tele": 1.8,
+    "teleHC": 0.9,
+    "recover": 2.0
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Shore; photo-first in Family."
+  },
+  {
+   "id": "touched_eel",
+   "kind": "touched",
+   "calm": 45,
+   "hp": 40,
+   "walk": 1.6,
+   "run": 5.0,
+   "sight": 8,
+   "hear": 8,
+   "lightFear": 0.7,
+   "attack": {
+    "id": "shock",
+    "shape": "strip",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.4,
+    "fatigue": 14,
+    "dmg": 10,
+    "tele": 1.4,
+    "teleHC": 0.7,
+    "recover": 1.4
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Water only; zaps."
+  },
+  {
+   "id": "cave_bat",
+   "kind": "cave",
+   "calm": 20,
+   "hp": 15,
+   "walk": 2.5,
+   "run": 6.0,
+   "sight": 10,
+   "hear": 20,
+   "lightFear": 0.4,
+   "attack": {
+    "id": "swoop",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.0,
+    "fatigue": 4,
+    "dmg": 3,
+    "tele": 0.9,
+    "teleHC": 0.6,
+    "recover": 0.8
+   },
+   "pack": [
+    3,
+    6
+   ],
+   "notes": "Wakes on running noise."
+  },
+  {
+   "id": "ore_beetle",
+   "kind": "cave",
+   "calm": 50,
+   "hp": 60,
+   "walk": 1.0,
+   "run": 2.6,
+   "sight": 8,
+   "hear": 10,
+   "lightFear": 0.5,
+   "attack": {
+    "id": "pinch",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 1.6,
+    "fatigue": 8,
+    "dmg": 7,
+    "tele": 1.4,
+    "teleHC": 0.7,
+    "recover": 1.2
+   },
+   "pack": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "murk_mole",
+   "kind": "cave",
+   "calm": 45,
+   "hp": 50,
+   "walk": 0.8,
+   "run": 2.0,
+   "sight": 6,
+   "hear": 16,
+   "lightFear": 0.5,
+   "attack": {
+    "id": "burrow_pop",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.0,
+    "fatigue": 10,
+    "dmg": 8,
+    "tele": 1.6,
+    "teleHC": 0.8,
+    "recover": 1.6
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Digs under wooden foundations (W1)."
+  },
+  {
+   "id": "harvestman_spider",
+   "kind": "cave",
+   "calm": 40,
+   "hp": 40,
+   "walk": 1.2,
+   "run": 4.0,
+   "sight": 12,
+   "hear": 12,
+   "lightFear": 0.55,
+   "attack": {
+    "id": "web",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 5.0,
+    "fatigue": 8,
+    "dmg": 4,
+    "tele": 1.6,
+    "teleHC": 0.8,
+    "recover": 1.6
+   },
+   "pack": [
+    1,
+    2
+   ],
+   "notes": "Webs slow; fire burns them."
+  },
+  {
+   "id": "artel_scout",
+   "kind": "crew",
+   "calm": 50,
+   "hp": 60,
+   "walk": 1.8,
+   "run": 5.0,
+   "sight": 24,
+   "hear": 18,
+   "lightFear": 1.1,
+   "attack": {
+    "id": "whistle",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.0,
+    "fatigue": 6,
+    "dmg": 5,
+    "tele": 1.4,
+    "teleHC": 0.7,
+    "recover": 1.2
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Calls help; Family: 'sleepy', sits down."
+  },
+  {
+   "id": "artel_thug",
+   "kind": "crew",
+   "calm": 90,
+   "hp": 120,
+   "walk": 1.5,
+   "run": 4.2,
+   "sight": 18,
+   "hear": 14,
+   "lightFear": 1.1,
+   "attack": {
+    "id": "shield_bash",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 2.2,
+    "fatigue": 16,
+    "dmg": 14,
+    "tele": 1.8,
+    "teleHC": 0.9,
+    "recover": 1.8
+   },
+   "pack": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "artel_archer",
+   "kind": "crew",
+   "calm": 60,
+   "hp": 70,
+   "walk": 1.6,
+   "run": 4.0,
+   "sight": 26,
+   "hear": 14,
+   "lightFear": 1.1,
+   "attack": {
+    "id": "volley",
+    "shape": "strip",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 20.0,
+    "fatigue": 10,
+    "dmg": 12,
+    "tele": 1.8,
+    "teleHC": 0.9,
+    "recover": 2.0
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Bow/crossbow, keeps 15\u201325 m; no gunpowder."
+  },
+  {
+   "id": "artel_arsonist",
+   "kind": "crew",
+   "calm": 60,
+   "hp": 70,
+   "walk": 1.6,
+   "run": 4.4,
+   "sight": 18,
+   "hear": 14,
+   "lightFear": 1.1,
+   "attack": {
+    "id": "resin_barrel",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 8.0,
+    "fatigue": 12,
+    "dmg": 14,
+    "tele": 2.2,
+    "teleHC": 1.1,
+    "recover": 2.4
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Burns walls with resin barrels."
+  },
+  {
+   "id": "artel_drover",
+   "kind": "crew",
+   "calm": 80,
+   "hp": 90,
+   "walk": 2.0,
+   "run": 7.0,
+   "sight": 22,
+   "hear": 16,
+   "lightFear": 1.1,
+   "attack": {
+    "id": "lasso_pull",
+    "shape": "cone",
+    "radius": 1.6,
+    "length": 2.5,
+    "angle": 1.0471975511965976,
+    "range": 7.0,
+    "fatigue": 12,
+    "dmg": 8,
+    "tele": 1.6,
+    "teleHC": 0.8,
+    "recover": 1.8
+   },
+   "pack": [
+    1,
+    1
+   ],
+   "notes": "Mounted; steals horses and packs."
+  }
+ ]
+}
