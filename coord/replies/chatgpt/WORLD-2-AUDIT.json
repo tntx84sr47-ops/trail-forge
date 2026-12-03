@@ -1,0 +1,936 @@
+{
+  "base": "7cf7cefa6313b3bfe3c37383dfd5d9db3c833d1e",
+  "assumptions": {
+    "walkSpeedCurrent": 3.8,
+    "loadedSpeedProposed": 2.6,
+    "originalWalkSpeed": 3.4,
+    "warning": "Distances are 2D graph estimates, not actual traversability; 5 seed samples use transcription of current terrain-v2 formula, not full game runtime."
+  },
+  "counts": {
+    "nodes": 50,
+    "edges": 59,
+    "loops": 10,
+    "discoveries": 36
+  },
+  "westEast": {
+    "metres": 2009,
+    "walkMinutes": 8.81,
+    "loadedMinutes": 12.88,
+    "nodes": [
+      "west_edge",
+      "west_slope",
+      "west_woodland",
+      "west_fork",
+      "camp",
+      "coast_gate",
+      "east_lookout",
+      "east_dunes",
+      "east_edge"
+    ]
+  },
+  "westEastBeforeBridge": {
+    "metres": 2009,
+    "walkMinutes": 8.81,
+    "loadedMinutes": 12.88,
+    "nodes": [
+      "west_edge",
+      "west_slope",
+      "west_woodland",
+      "west_fork",
+      "camp",
+      "coast_gate",
+      "east_lookout",
+      "east_dunes",
+      "east_edge"
+    ]
+  },
+  "campRoutes": {
+    "lakeside": {
+      "metres": 438,
+      "walkMinutes": 1.92,
+      "loadedMinutes": 2.81,
+      "nodes": [
+        "camp",
+        "quiet_crossing",
+        "shore_south",
+        "lake_south",
+        "lake_east",
+        "lakeside"
+      ]
+    },
+    "forest": {
+      "metres": 390,
+      "walkMinutes": 1.71,
+      "loadedMinutes": 2.5,
+      "nodes": [
+        "camp",
+        "forest_gate",
+        "forest"
+      ]
+    },
+    "meadow": {
+      "metres": 403,
+      "walkMinutes": 1.77,
+      "loadedMinutes": 2.58,
+      "nodes": [
+        "camp",
+        "west_fork",
+        "meadow"
+      ]
+    },
+    "ridge": {
+      "metres": 740,
+      "walkMinutes": 3.24,
+      "loadedMinutes": 4.74,
+      "nodes": [
+        "camp",
+        "forest_gate",
+        "forest",
+        "forest_north",
+        "ridge_gate",
+        "ridge"
+      ]
+    },
+    "florida-coast": {
+      "metres": 509,
+      "walkMinutes": 2.23,
+      "loadedMinutes": 3.26,
+      "nodes": [
+        "camp",
+        "coast_gate",
+        "river_bridge",
+        "florida-coast"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "a": "lakeside",
+      "b": "meadow",
+      "best": {
+        "metres": 841,
+        "walkMinutes": 3.69,
+        "loadedMinutes": 5.39,
+        "nodes": [
+          "lakeside",
+          "lake_east",
+          "lake_south",
+          "shore_south",
+          "quiet_crossing",
+          "camp",
+          "west_fork",
+          "meadow"
+        ]
+      },
+      "alternate": {
+        "metres": 986,
+        "walkMinutes": 4.32,
+        "loadedMinutes": 6.32,
+        "nodes": [
+          "lakeside",
+          "lake_east",
+          "lake_south",
+          "shore_south",
+          "quiet_crossing",
+          "camp",
+          "south_fork",
+          "cart_tracks",
+          "meadow"
+        ]
+      }
+    },
+    {
+      "a": "lakeside",
+      "b": "ridge",
+      "best": {
+        "metres": 1173,
+        "walkMinutes": 5.14,
+        "loadedMinutes": 7.52,
+        "nodes": [
+          "lakeside",
+          "lake_north",
+          "north_lake",
+          "north_fork",
+          "forest_gate",
+          "forest",
+          "forest_north",
+          "ridge_gate",
+          "ridge"
+        ]
+      },
+      "alternate": {
+        "metres": 1178,
+        "walkMinutes": 5.16,
+        "loadedMinutes": 7.55,
+        "nodes": [
+          "lakeside",
+          "lake_east",
+          "lake_south",
+          "shore_south",
+          "quiet_crossing",
+          "camp",
+          "forest_gate",
+          "forest",
+          "forest_north",
+          "ridge_gate",
+          "ridge"
+        ]
+      }
+    },
+    {
+      "a": "forest",
+      "b": "lakeside",
+      "best": {
+        "metres": 823,
+        "walkMinutes": 3.61,
+        "loadedMinutes": 5.28,
+        "nodes": [
+          "forest",
+          "forest_gate",
+          "north_fork",
+          "north_lake",
+          "lake_north",
+          "lakeside"
+        ]
+      },
+      "alternate": {
+        "metres": 828,
+        "walkMinutes": 3.63,
+        "loadedMinutes": 5.31,
+        "nodes": [
+          "forest",
+          "forest_gate",
+          "camp",
+          "quiet_crossing",
+          "shore_south",
+          "lake_south",
+          "lake_east",
+          "lakeside"
+        ]
+      }
+    },
+    {
+      "a": "forest",
+      "b": "meadow",
+      "best": {
+        "metres": 399,
+        "walkMinutes": 1.75,
+        "loadedMinutes": 2.55,
+        "nodes": [
+          "forest",
+          "west_fork",
+          "meadow"
+        ]
+      },
+      "alternate": {
+        "metres": 563,
+        "walkMinutes": 2.47,
+        "loadedMinutes": 3.61,
+        "nodes": [
+          "forest",
+          "forest_ruins",
+          "west_fork",
+          "meadow"
+        ]
+      }
+    },
+    {
+      "a": "forest",
+      "b": "ridge",
+      "best": {
+        "metres": 349,
+        "walkMinutes": 1.53,
+        "loadedMinutes": 2.24,
+        "nodes": [
+          "forest",
+          "forest_north",
+          "ridge_gate",
+          "ridge"
+        ]
+      },
+      "alternate": {
+        "metres": 731,
+        "walkMinutes": 3.21,
+        "loadedMinutes": 4.68,
+        "nodes": [
+          "forest",
+          "forest_north",
+          "mountain_pass",
+          "summit_turn",
+          "ridge"
+        ]
+      }
+    },
+    {
+      "a": "meadow",
+      "b": "ridge",
+      "best": {
+        "metres": 748,
+        "walkMinutes": 3.28,
+        "loadedMinutes": 4.79,
+        "nodes": [
+          "meadow",
+          "west_fork",
+          "forest",
+          "forest_north",
+          "ridge_gate",
+          "ridge"
+        ]
+      },
+      "alternate": {
+        "metres": 912,
+        "walkMinutes": 4,
+        "loadedMinutes": 5.85,
+        "nodes": [
+          "meadow",
+          "west_fork",
+          "forest_ruins",
+          "forest",
+          "forest_north",
+          "ridge_gate",
+          "ridge"
+        ]
+      }
+    },
+    {
+      "a": "florida-coast",
+      "b": "lakeside",
+      "best": {
+        "metres": 394,
+        "walkMinutes": 1.73,
+        "loadedMinutes": 2.53,
+        "nodes": [
+          "florida-coast",
+          "coast_bridge_east",
+          "coast_shortcut",
+          "lakeside"
+        ]
+      },
+      "alternate": {
+        "metres": 508,
+        "walkMinutes": 2.23,
+        "loadedMinutes": 3.26,
+        "nodes": [
+          "florida-coast",
+          "river_bridge",
+          "coast_gate",
+          "lake_east",
+          "lakeside"
+        ]
+      }
+    },
+    {
+      "a": "florida-coast",
+      "b": "forest",
+      "best": {
+        "metres": 899,
+        "walkMinutes": 3.94,
+        "loadedMinutes": 5.76,
+        "nodes": [
+          "florida-coast",
+          "river_bridge",
+          "coast_gate",
+          "camp",
+          "forest_gate",
+          "forest"
+        ]
+      },
+      "alternate": {
+        "metres": 985,
+        "walkMinutes": 4.32,
+        "loadedMinutes": 6.31,
+        "nodes": [
+          "florida-coast",
+          "river_bridge",
+          "coast_gate",
+          "camp",
+          "west_fork",
+          "forest"
+        ]
+      }
+    },
+    {
+      "a": "florida-coast",
+      "b": "meadow",
+      "best": {
+        "metres": 912,
+        "walkMinutes": 4,
+        "loadedMinutes": 5.84,
+        "nodes": [
+          "florida-coast",
+          "river_bridge",
+          "coast_gate",
+          "camp",
+          "west_fork",
+          "meadow"
+        ]
+      },
+      "alternate": {
+        "metres": 1056,
+        "walkMinutes": 4.63,
+        "loadedMinutes": 6.77,
+        "nodes": [
+          "florida-coast",
+          "river_bridge",
+          "coast_gate",
+          "camp",
+          "south_fork",
+          "cart_tracks",
+          "meadow"
+        ]
+      }
+    },
+    {
+      "a": "florida-coast",
+      "b": "ridge",
+      "best": {
+        "metres": 1248,
+        "walkMinutes": 5.48,
+        "loadedMinutes": 8,
+        "nodes": [
+          "florida-coast",
+          "river_bridge",
+          "coast_gate",
+          "camp",
+          "forest_gate",
+          "forest",
+          "forest_north",
+          "ridge_gate",
+          "ridge"
+        ]
+      },
+      "alternate": {
+        "metres": 1334,
+        "walkMinutes": 5.85,
+        "loadedMinutes": 8.55,
+        "nodes": [
+          "florida-coast",
+          "river_bridge",
+          "coast_gate",
+          "camp",
+          "west_fork",
+          "forest",
+          "forest_north",
+          "ridge_gate",
+          "ridge"
+        ]
+      }
+    }
+  ],
+  "crossings": [
+    {
+      "edge": "camp:quiet_crossing",
+      "river": "quiet",
+      "x": 62,
+      "z": -41,
+      "declaredSurface": "packed_earth",
+      "requiresReview": true
+    },
+    {
+      "edge": "quiet_crossing:shore_south",
+      "river": "quiet",
+      "x": 62,
+      "z": -41,
+      "declaredSurface": "bridge_or_ferry",
+      "requiresReview": false
+    },
+    {
+      "edge": "lake_south:lake_east",
+      "river": "lake_outflow",
+      "x": 262.1,
+      "z": -0.8,
+      "declaredSurface": "gravel",
+      "requiresReview": true
+    },
+    {
+      "edge": "north_lake:north_fork",
+      "river": "ridge_run",
+      "x": 75.6,
+      "z": -281.3,
+      "declaredSurface": "packed_earth",
+      "requiresReview": true
+    },
+    {
+      "edge": "north_fork:forest_gate",
+      "river": "quiet",
+      "x": -95.3,
+      "z": -188.8,
+      "declaredSurface": "packed_earth",
+      "requiresReview": true
+    },
+    {
+      "edge": "forest_north:mountain_pass",
+      "river": "ridge_run",
+      "x": -400.4,
+      "z": -421.9,
+      "declaredSurface": "stone",
+      "requiresReview": true
+    },
+    {
+      "edge": "mountain_pass:summit_turn",
+      "river": "ridge_run",
+      "x": -531.4,
+      "z": -531.4,
+      "declaredSurface": "stone_steps",
+      "requiresReview": true
+    },
+    {
+      "edge": "lake_east:coast_gate",
+      "river": "quiet",
+      "x": 267.4,
+      "z": 109.1,
+      "declaredSurface": "packed_earth",
+      "requiresReview": true
+    },
+    {
+      "edge": "lake_east:coast_gate",
+      "river": "lake_outflow",
+      "x": 287.3,
+      "z": 64.8,
+      "declaredSurface": "packed_earth",
+      "requiresReview": true
+    },
+    {
+      "edge": "coast_gate:river_bridge",
+      "river": "lake_outflow",
+      "x": 340,
+      "z": 220,
+      "declaredSurface": "packed_earth",
+      "requiresReview": true
+    },
+    {
+      "edge": "river_bridge:florida-coast",
+      "river": "lake_outflow",
+      "x": 340,
+      "z": 220,
+      "declaredSurface": "bridge",
+      "requiresReview": false
+    },
+    {
+      "edge": "florida-coast:coast_east",
+      "river": "lake_outflow",
+      "x": 498.3,
+      "z": 298,
+      "declaredSurface": "boardwalk",
+      "requiresReview": false
+    },
+    {
+      "edge": "coast_gate:east_lookout",
+      "river": "lake_outflow",
+      "x": 318.5,
+      "z": 142.5,
+      "declaredSurface": "packed_earth",
+      "requiresReview": true
+    },
+    {
+      "edge": "coast_shortcut:coast_bridge_east",
+      "river": "lake_outflow",
+      "x": 409.8,
+      "z": 244.2,
+      "declaredSurface": "bridge",
+      "requiresReview": false
+    }
+  ],
+  "lakeCross": [],
+  "arenaConflicts": [
+    {
+      "a": "boss_dark_deer",
+      "b": "boss_mirror_keeper",
+      "distance": 0,
+      "spaces": [
+        "moon_glade",
+        "moon_glade_mirror_annex"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "edge": "north_fork:forest_gate",
+      "seconds": 65,
+      "beats": [
+        {
+          "x": -45,
+          "z": -220,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "mountain_pass:summit_turn",
+      "seconds": 66.6,
+      "beats": [
+        {
+          "x": -540,
+          "z": -530,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "forest:west_fork",
+      "seconds": 62,
+      "beats": [
+        {
+          "x": -275,
+          "z": -112,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "forest_ruins:west_fork",
+      "seconds": 61.4,
+      "beats": [
+        {
+          "x": -340,
+          "z": -60,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "camp:west_fork",
+      "seconds": 63.2,
+      "beats": [
+        {
+          "x": -120,
+          "z": 0,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "camp:south_fork",
+      "seconds": 64.7,
+      "beats": [
+        {
+          "x": -10,
+          "z": 123,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "camp:coast_gate",
+      "seconds": 77.4,
+      "beats": [
+        {
+          "x": 120,
+          "z": 85,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "sink:return_fork",
+      "seconds": 112.8,
+      "beats": [
+        {
+          "x": 485,
+          "z": 623,
+          "status": "survey_required"
+        },
+        {
+          "x": 350,
+          "z": 577,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "return_fork:glade_fork",
+      "seconds": 84.5,
+      "beats": [
+        {
+          "x": 115,
+          "z": 492,
+          "status": "survey_required"
+        },
+        {
+          "x": 15,
+          "z": 453,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "south_fork:return_fork",
+      "seconds": 97.2,
+      "beats": [
+        {
+          "x": 58,
+          "z": 340,
+          "status": "survey_required"
+        },
+        {
+          "x": 137,
+          "z": 435,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "coast_gate:east_lookout",
+      "seconds": 111.5,
+      "beats": [
+        {
+          "x": 373,
+          "z": 123,
+          "status": "survey_required"
+        },
+        {
+          "x": 507,
+          "z": 77,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "east_lookout:fort_gate",
+      "seconds": 61.4,
+      "beats": [
+        {
+          "x": 660,
+          "z": 145,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "lakeside:coast_shortcut",
+      "seconds": 62,
+      "beats": [
+        {
+          "x": 370,
+          "z": 8,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "west_slope:west_woodland",
+      "seconds": 60.8,
+      "beats": [
+        {
+          "x": -645,
+          "z": 20,
+          "status": "survey_required"
+        }
+      ]
+    },
+    {
+      "edge": "west_woodland:west_fork",
+      "seconds": 76.4,
+      "beats": [
+        {
+          "x": -385,
+          "z": 5,
+          "status": "survey_required"
+        }
+      ]
+    }
+  ],
+  "offroad": [
+    {
+      "id": "fern_pool",
+      "dist": 122
+    },
+    {
+      "id": "wildflower_strip",
+      "dist": 108
+    },
+    {
+      "id": "sunset_rock",
+      "dist": 90
+    },
+    {
+      "id": "ridge_snowline",
+      "dist": 87
+    },
+    {
+      "id": "quiet_pebbles",
+      "dist": 69
+    },
+    {
+      "id": "moon_picnic",
+      "dist": 65
+    },
+    {
+      "id": "old_gatepost",
+      "dist": 64
+    },
+    {
+      "id": "stormfallen_oak",
+      "dist": 57
+    },
+    {
+      "id": "glade_memory",
+      "dist": 53
+    },
+    {
+      "id": "woodpecker_log",
+      "dist": 51
+    },
+    {
+      "id": "alpine_bench",
+      "dist": 48
+    },
+    {
+      "id": "old_bridge_end",
+      "dist": 47
+    },
+    {
+      "id": "fisher_jetty",
+      "dist": 44
+    },
+    {
+      "id": "old_carpenter_stones",
+      "dist": 36
+    },
+    {
+      "id": "butterfly_hollow",
+      "dist": 35
+    },
+    {
+      "id": "salt_grass",
+      "dist": 32
+    },
+    {
+      "id": "lake_view",
+      "dist": 31
+    },
+    {
+      "id": "mangrove_window",
+      "dist": 31
+    },
+    {
+      "id": "old_buoy",
+      "dist": 30
+    },
+    {
+      "id": "rock_echo",
+      "dist": 29
+    },
+    {
+      "id": "marta_table",
+      "dist": 25
+    },
+    {
+      "id": "windmill_view",
+      "dist": 22
+    },
+    {
+      "id": "quartz_outcrop",
+      "dist": 18
+    },
+    {
+      "id": "shell_beach",
+      "dist": 17
+    },
+    {
+      "id": "old_mooring",
+      "dist": 15
+    },
+    {
+      "id": "switchback_view",
+      "dist": 12
+    },
+    {
+      "id": "rosa_bird_hide",
+      "dist": 11
+    },
+    {
+      "id": "pine_arch",
+      "dist": 10
+    },
+    {
+      "id": "camp_fern_circle",
+      "dist": 9
+    },
+    {
+      "id": "resin_tree",
+      "dist": 9
+    },
+    {
+      "id": "boris_measure",
+      "dist": 4
+    },
+    {
+      "id": "karst_window",
+      "dist": 4
+    },
+    {
+      "id": "hay_bales",
+      "dist": 2
+    },
+    {
+      "id": "reed_hide",
+      "dist": 1
+    },
+    {
+      "id": "saveliy_bench",
+      "dist": 1
+    },
+    {
+      "id": "greta_paddock",
+      "dist": 0
+    }
+  ],
+  "samples": [
+    {
+      "seed": 1,
+      "lakeLevel": 5.07,
+      "lakeCenter": 5.76,
+      "camp": 8.36,
+      "summit": 198.72,
+      "coast": 5.86,
+      "gridBelowLakeLevel": 19,
+      "gridPoints": 400,
+      "riverOutlet": 4.48
+    },
+    {
+      "seed": 8,
+      "lakeLevel": 3.58,
+      "lakeCenter": 7.07,
+      "camp": 6.26,
+      "summit": 197.41,
+      "coast": 5.95,
+      "gridBelowLakeLevel": 0,
+      "gridPoints": 400,
+      "riverOutlet": 3.63
+    },
+    {
+      "seed": 42,
+      "lakeLevel": 4.11,
+      "lakeCenter": 5.22,
+      "camp": 11.2,
+      "summit": 201.91,
+      "coast": 5.07,
+      "gridBelowLakeLevel": 0,
+      "gridPoints": 400,
+      "riverOutlet": 6.08
+    },
+    {
+      "seed": 91,
+      "lakeLevel": 4.19,
+      "lakeCenter": 5.98,
+      "camp": 6.69,
+      "summit": 193.31,
+      "coast": 4.93,
+      "gridBelowLakeLevel": 0,
+      "gridPoints": 400,
+      "riverOutlet": 5.29
+    },
+    {
+      "seed": 2026,
+      "lakeLevel": 6.81,
+      "lakeCenter": 5.53,
+      "camp": 9.89,
+      "summit": 200.88,
+      "coast": 6.43,
+      "gridBelowLakeLevel": 179,
+      "gridPoints": 400,
+      "riverOutlet": 6.26
+    }
+  ]
+}

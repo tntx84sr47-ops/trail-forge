@@ -1,0 +1,1849 @@
+diff --git a/data/world-design-v2.json b/data/world-design-v2.json
+new file mode 100644
+--- /dev/null
++++ b/data/world-design-v2.json
+@@ -0,0 +1,832 @@
++{
++  "version": 1,
++  "status": "review_candidate_not_runtime",
++  "base": "7cf7cefa6313b3bfe3c37383dfd5d9db3c833d1e",
++  "worldVersion": 2,
++  "design": "hand-authored strategic geography + seeded local variation",
++  "preserve": [
++    "camp",
++    "lake",
++    "villages",
++    "quest IDs",
++    "saved story anchors",
++    "worldV1"
++  ],
++  "roadClasses": {
++    "main": {
++      "width": 5,
++      "gradeMax": 0.12,
++      "vehicle": true
++    },
++    "local": {
++      "width": 3,
++      "gradeMax": 0.18,
++      "vehicle": false
++    },
++    "foot": {
++      "width": 1.6,
++      "gradeMax": 0.28,
++      "vehicle": false
++    },
++    "stairs": {
++      "width": 2,
++      "gradeMax": 0.55,
++      "vehicle": false
++    },
++    "boardwalk": {
++      "width": 3,
++      "gradeMax": 0.1,
++      "vehicle": false
++    }
++  },
++  "waterModel": {
++    "policy": "world elevation datum, separate lake river sea surfaces; legacy lake-only unchanged",
++    "seaLevel": 0,
++    "lakeLevel": 37,
++    "shoreBandMetres": 12,
++    "riverBedDepth": [
++      0.7,
++      2.4
++    ],
++    "navigation": "sample authoritative local water body, depth, velocity; no ocean-wide lake level",
++    "proposedCoastLine": [
++      [
++        980,
++        -160
++      ],
++      [
++        880,
++        -45
++      ],
++      [
++        925,
++        90
++      ],
++      [
++        850,
++        190
++      ],
++      [
++        865,
++        350
++      ],
++      [
++        780,
++        500
++      ],
++      [
++        730,
++        560
++      ],
++      [
++        710,
++        740
++      ],
++      [
++        500,
++        940
++      ]
++    ],
++    "lakeCrossingReview": [],
++    "riverCrossingReview": [
++      {
++        "edge": "camp:quiet_crossing",
++        "river": "quiet",
++        "x": 62,
++        "z": -41,
++        "declaredSurface": "packed_earth",
++        "requiresReview": true
++      },
++      {
++        "edge": "quiet_crossing:shore_south",
++        "river": "quiet",
++        "x": 62,
++        "z": -41,
++        "declaredSurface": "bridge_or_ferry",
++        "requiresReview": false
++      },
++      {
++        "edge": "lake_south:lake_east",
++        "river": "lake_outflow",
++        "x": 262.1,
++        "z": -0.8,
++        "declaredSurface": "gravel",
++        "requiresReview": true
++      },
++      {
++        "edge": "north_lake:north_fork",
++        "river": "ridge_run",
++        "x": 75.6,
++        "z": -281.3,
++        "declaredSurface": "packed_earth",
++        "requiresReview": true
++      },
++      {
++        "edge": "north_fork:forest_gate",
++        "river": "quiet",
++        "x": -95.3,
++        "z": -188.8,
++        "declaredSurface": "packed_earth",
++        "requiresReview": true
++      },
++      {
++        "edge": "forest_north:mountain_pass",
++        "river": "ridge_run",
++        "x": -400.4,
++        "z": -421.9,
++        "declaredSurface": "stone",
++        "requiresReview": true
++      },
++      {
++        "edge": "mountain_pass:summit_turn",
++        "river": "ridge_run",
++        "x": -531.4,
++        "z": -531.4,
++        "declaredSurface": "stone_steps",
++        "requiresReview": true
++      },
++      {
++        "edge": "lake_east:coast_gate",
++        "river": "quiet",
++        "x": 267.4,
++        "z": 109.1,
++        "declaredSurface": "packed_earth",
++        "requiresReview": true
++      },
++      {
++        "edge": "lake_east:coast_gate",
++        "river": "lake_outflow",
++        "x": 287.3,
++        "z": 64.8,
++        "declaredSurface": "packed_earth",
++        "requiresReview": true
++      },
++      {
++        "edge": "coast_gate:river_bridge",
++        "river": "lake_outflow",
++        "x": 340,
++        "z": 220,
++        "declaredSurface": "packed_earth",
++        "requiresReview": true
++      },
++      {
++        "edge": "river_bridge:florida-coast",
++        "river": "lake_outflow",
++        "x": 340,
++        "z": 220,
++        "declaredSurface": "bridge",
++        "requiresReview": false
++      },
++      {
++        "edge": "florida-coast:coast_east",
++        "river": "lake_outflow",
++        "x": 498.3,
++        "z": 298,
++        "declaredSurface": "boardwalk",
++        "requiresReview": false
++      },
++      {
++        "edge": "coast_gate:east_lookout",
++        "river": "lake_outflow",
++        "x": 318.5,
++        "z": 142.5,
++        "declaredSurface": "packed_earth",
++        "requiresReview": true
++      },
++      {
++        "edge": "coast_shortcut:coast_bridge_east",
++        "river": "lake_outflow",
++        "x": 409.8,
++        "z": 244.2,
++        "declaredSurface": "bridge",
++        "requiresReview": false
++      }
++    ],
++    "riverDesign": "survey all crossings; classify bridge, ford, ferry or reroute before carving; no unclassified road crosses water"
++  },
++  "spacePolicy": {
++    "surface": "surface arenas only on surface; story Il remains story",
++    "interior": "entrance portal maps to separate spaceId and local coordinates; player/AI/boss/query/network scoped by spaceId; exit restores authoritative entrance, no cross-space damage",
++    "conflicts": [
++      {
++        "a": "boss_dark_deer",
++        "b": "boss_mirror_keeper",
++        "distance": 0,
++        "spaces": [
++          "moon_glade",
++          "moon_glade_mirror_annex"
++        ]
++      }
++    ],
++    "gate": "quest gates only on interior/story access; public routes stay connected unless explicit tutorial"
++  },
++  "routePolicy": {
++    "walkingSpeedCurrent": 3.8,
++    "loadedSpeedProposed": 2.6,
++    "scenicBeatsMaxMetres": 155,
++    "mainRoadTargetGrade": 0.12,
++    "allPairs": [
++      {
++        "a": "lakeside",
++        "b": "meadow",
++        "best": {
++          "metres": 841,
++          "walkMinutes": 3.69,
++          "loadedMinutes": 5.39,
++          "nodes": [
++            "lakeside",
++            "lake_east",
++            "lake_south",
++            "shore_south",
++            "quiet_crossing",
++            "camp",
++            "west_fork",
++            "meadow"
++          ]
++        },
++        "alternate": {
++          "metres": 986,
++          "walkMinutes": 4.32,
++          "loadedMinutes": 6.32,
++          "nodes": [
++            "lakeside",
++            "lake_east",
++            "lake_south",
++            "shore_south",
++            "quiet_crossing",
++            "camp",
++            "south_fork",
++            "cart_tracks",
++            "meadow"
++          ]
++        }
++      },
++      {
++        "a": "lakeside",
++        "b": "ridge",
++        "best": {
++          "metres": 1173,
++          "walkMinutes": 5.14,
++          "loadedMinutes": 7.52,
++          "nodes": [
++            "lakeside",
++            "lake_north",
++            "north_lake",
++            "north_fork",
++            "forest_gate",
++            "forest",
++            "forest_north",
++            "ridge_gate",
++            "ridge"
++          ]
++        },
++        "alternate": {
++          "metres": 1178,
++          "walkMinutes": 5.16,
++          "loadedMinutes": 7.55,
++          "nodes": [
++            "lakeside",
++            "lake_east",
++            "lake_south",
++            "shore_south",
++            "quiet_crossing",
++            "camp",
++            "forest_gate",
++            "forest",
++            "forest_north",
++            "ridge_gate",
++            "ridge"
++          ]
++        }
++      },
++      {
++        "a": "forest",
++        "b": "lakeside",
++        "best": {
++          "metres": 823,
++          "walkMinutes": 3.61,
++          "loadedMinutes": 5.28,
++          "nodes": [
++            "forest",
++            "forest_gate",
++            "north_fork",
++            "north_lake",
++            "lake_north",
++            "lakeside"
++          ]
++        },
++        "alternate": {
++          "metres": 828,
++          "walkMinutes": 3.63,
++          "loadedMinutes": 5.31,
++          "nodes": [
++            "forest",
++            "forest_gate",
++            "camp",
++            "quiet_crossing",
++            "shore_south",
++            "lake_south",
++            "lake_east",
++            "lakeside"
++          ]
++        }
++      },
++      {
++        "a": "forest",
++        "b": "meadow",
++        "best": {
++          "metres": 399,
++          "walkMinutes": 1.75,
++          "loadedMinutes": 2.55,
++          "nodes": [
++            "forest",
++            "west_fork",
++            "meadow"
++          ]
++        },
++        "alternate": {
++          "metres": 563,
++          "walkMinutes": 2.47,
++          "loadedMinutes": 3.61,
++          "nodes": [
++            "forest",
++            "forest_ruins",
++            "west_fork",
++            "meadow"
++          ]
++        }
++      },
++      {
++        "a": "forest",
++        "b": "ridge",
++        "best": {
++          "metres": 349,
++          "walkMinutes": 1.53,
++          "loadedMinutes": 2.24,
++          "nodes": [
++            "forest",
++            "forest_north",
++            "ridge_gate",
++            "ridge"
++          ]
++        },
++        "alternate": {
++          "metres": 731,
++          "walkMinutes": 3.21,
++          "loadedMinutes": 4.68,
++          "nodes": [
++            "forest",
++            "forest_north",
++            "mountain_pass",
++            "summit_turn",
++            "ridge"
++          ]
++        }
++      },
++      {
++        "a": "meadow",
++        "b": "ridge",
++        "best": {
++          "metres": 748,
++          "walkMinutes": 3.28,
++          "loadedMinutes": 4.79,
++          "nodes": [
++            "meadow",
++            "west_fork",
++            "forest",
++            "forest_north",
++            "ridge_gate",
++            "ridge"
++          ]
++        },
++        "alternate": {
++          "metres": 912,
++          "walkMinutes": 4,
++          "loadedMinutes": 5.85,
++          "nodes": [
++            "meadow",
++            "west_fork",
++            "forest_ruins",
++            "forest",
++            "forest_north",
++            "ridge_gate",
++            "ridge"
++          ]
++        }
++      },
++      {
++        "a": "florida-coast",
++        "b": "lakeside",
++        "best": {
++          "metres": 394,
++          "walkMinutes": 1.73,
++          "loadedMinutes": 2.53,
++          "nodes": [
++            "florida-coast",
++            "coast_bridge_east",
++            "coast_shortcut",
++            "lakeside"
++          ]
++        },
++        "alternate": {
++          "metres": 508,
++          "walkMinutes": 2.23,
++          "loadedMinutes": 3.26,
++          "nodes": [
++            "florida-coast",
++            "river_bridge",
++            "coast_gate",
++            "lake_east",
++            "lakeside"
++          ]
++        }
++      },
++      {
++        "a": "florida-coast",
++        "b": "forest",
++        "best": {
++          "metres": 899,
++          "walkMinutes": 3.94,
++          "loadedMinutes": 5.76,
++          "nodes": [
++            "florida-coast",
++            "river_bridge",
++            "coast_gate",
++            "camp",
++            "forest_gate",
++            "forest"
++          ]
++        },
++        "alternate": {
++          "metres": 985,
++          "walkMinutes": 4.32,
++          "loadedMinutes": 6.31,
++          "nodes": [
++            "florida-coast",
++            "river_bridge",
++            "coast_gate",
++            "camp",
++            "west_fork",
++            "forest"
++          ]
++        }
++      },
++      {
++        "a": "florida-coast",
++        "b": "meadow",
++        "best": {
++          "metres": 912,
++          "walkMinutes": 4,
++          "loadedMinutes": 5.84,
++          "nodes": [
++            "florida-coast",
++            "river_bridge",
++            "coast_gate",
++            "camp",
++            "west_fork",
++            "meadow"
++          ]
++        },
++        "alternate": {
++          "metres": 1056,
++          "walkMinutes": 4.63,
++          "loadedMinutes": 6.77,
++          "nodes": [
++            "florida-coast",
++            "river_bridge",
++            "coast_gate",
++            "camp",
++            "south_fork",
++            "cart_tracks",
++            "meadow"
++          ]
++        }
++      },
++      {
++        "a": "florida-coast",
++        "b": "ridge",
++        "best": {
++          "metres": 1248,
++          "walkMinutes": 5.48,
++          "loadedMinutes": 8,
++          "nodes": [
++            "florida-coast",
++            "river_bridge",
++            "coast_gate",
++            "camp",
++            "forest_gate",
++            "forest",
++            "forest_north",
++            "ridge_gate",
++            "ridge"
++          ]
++        },
++        "alternate": {
++          "metres": 1334,
++          "walkMinutes": 5.85,
++          "loadedMinutes": 8.55,
++          "nodes": [
++            "florida-coast",
++            "river_bridge",
++            "coast_gate",
++            "camp",
++            "west_fork",
++            "forest",
++            "forest_north",
++            "ridge_gate",
++            "ridge"
++          ]
++        }
++      }
++    ],
++    "westEast": {
++      "metres": 2009,
++      "walkMinutes": 8.81,
++      "loadedMinutes": 12.88,
++      "nodes": [
++        "west_edge",
++        "west_slope",
++        "west_woodland",
++        "west_fork",
++        "camp",
++        "coast_gate",
++        "east_lookout",
++        "east_dunes",
++        "east_edge"
++      ]
++    },
++    "longEdgeSurvey": [
++      {
++        "edge": "north_fork:forest_gate",
++        "seconds": 65,
++        "beats": [
++          {
++            "x": -45,
++            "z": -220,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "mountain_pass:summit_turn",
++        "seconds": 66.6,
++        "beats": [
++          {
++            "x": -540,
++            "z": -530,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "forest:west_fork",
++        "seconds": 62,
++        "beats": [
++          {
++            "x": -275,
++            "z": -112,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "forest_ruins:west_fork",
++        "seconds": 61.4,
++        "beats": [
++          {
++            "x": -340,
++            "z": -60,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "camp:west_fork",
++        "seconds": 63.2,
++        "beats": [
++          {
++            "x": -120,
++            "z": 0,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "camp:south_fork",
++        "seconds": 64.7,
++        "beats": [
++          {
++            "x": -10,
++            "z": 123,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "camp:coast_gate",
++        "seconds": 77.4,
++        "beats": [
++          {
++            "x": 120,
++            "z": 85,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "sink:return_fork",
++        "seconds": 112.8,
++        "beats": [
++          {
++            "x": 485,
++            "z": 623,
++            "status": "survey_required"
++          },
++          {
++            "x": 350,
++            "z": 577,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "return_fork:glade_fork",
++        "seconds": 84.5,
++        "beats": [
++          {
++            "x": 115,
++            "z": 492,
++            "status": "survey_required"
++          },
++          {
++            "x": 15,
++            "z": 453,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "south_fork:return_fork",
++        "seconds": 97.2,
++        "beats": [
++          {
++            "x": 58,
++            "z": 340,
++            "status": "survey_required"
++          },
++          {
++            "x": 137,
++            "z": 435,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "coast_gate:east_lookout",
++        "seconds": 111.5,
++        "beats": [
++          {
++            "x": 373,
++            "z": 123,
++            "status": "survey_required"
++          },
++          {
++            "x": 507,
++            "z": 77,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "east_lookout:fort_gate",
++        "seconds": 61.4,
++        "beats": [
++          {
++            "x": 660,
++            "z": 145,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "lakeside:coast_shortcut",
++        "seconds": 62,
++        "beats": [
++          {
++            "x": 370,
++            "z": 8,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "west_slope:west_woodland",
++        "seconds": 60.8,
++        "beats": [
++          {
++            "x": -645,
++            "z": 20,
++            "status": "survey_required"
++          }
++        ]
++      },
++      {
++        "edge": "west_woodland:west_fork",
++        "seconds": 76.4,
++        "beats": [
++          {
++            "x": -385,
++            "z": 5,
++            "status": "survey_required"
++          }
++        ]
++      }
++    ],
++    "approach": "make roads follow terrain through surveyed polylines, not straight line flattening; grade tests at 4m intervals"
++  },
++  "safety": {
++    "family": "no player theft, forced PvP, loss of home or hostile spawn inside villages; resting and child rules preserved",
++    "hardcore": "optional risk corridor outside safe zones, explicit warning; server authorizes and excludes both ends of protected market zones",
++    "safeZones": [
++      {
++        "id": "camp",
++        "x": 0,
++        "z": 0,
++        "radius": 28,
++        "region": "crossroads",
++        "mapId": "both"
++      },
++      {
++        "id": "lakeside",
++        "x": 335,
++        "z": -105,
++        "radius": 42,
++        "region": "lake",
++        "mapId": "moontrail"
++      },
++      {
++        "id": "forest",
++        "x": -310,
++        "z": -225,
++        "radius": 38,
++        "region": "forest",
++        "mapId": "moontrail"
++      },
++      {
++        "id": "meadow",
++        "x": -290,
++        "z": 155,
++        "radius": 42,
++        "region": "meadow",
++        "mapId": "moontrail"
++      },
++      {
++        "id": "ridge",
++        "x": -585,
++        "z": -415,
++        "radius": 35,
++        "region": "ridge",
++        "mapId": "moontrail"
++      },
++      {
++        "id": "florida-coast",
++        "x": 430,
++        "z": 270,
++        "radius": 42,
++        "region": "lighthouse",
++        "mapId": "florida"
++      }
++    ],
++    "arenaMarginMetres": 14,
++    "blockedSpawns": [
++      "settlement",
++      "road",
++      "housing_plot",
++      "dungeon_entry",
++      "water_invalid",
++      "arena"
++    ]
++  },
++  "streaming": {
++    "chunkMetres": 128,
++    "nearRadiusMetres": 180,
++    "farRadiusMetres": 480,
++    "farTerrainOnlyBeyond": 480,
++    "keepHysteresisMetres": 64,
++    "loadingBudgetMsPerFrame": 2,
++    "targets": "proposed initial profiling budgets, not measured; keep deterministic chunk IDs and authoritative simulation independent of visual streaming",
++    "worldBoundary": "ridge escarpment/forest edge/coast water, not invisible wall in sight; bounds and return logic server authoritative"
++  },
++  "economicPolicy": {
++    "useExistingE1": true,
++    "noNewMoneySource": true,
++    "routePay": "server quote using fixed origin/destination planned route distance, not detour odometer; distance and stock caps, never mint unpaid village payout without explicit treasury policy",
++    "shopPrices": "existing economy.baseValue and stock/relation rules; packs supply preferences only",
++    "routeOptions": [
++      "short safe road",
++      "long scenic road",
++      "optional risky route",
++      "water route once navigation exists"
++    ]
++  }
++}
+diff --git a/tests/world-design-v2.test.ts b/tests/world-design-v2.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/world-design-v2.test.ts
+@@ -0,0 +1,30 @@
++import {describe,it,expect} from 'vitest';
++import world from '../data/world-map.json';
++import design from '../data/world-design-v2.json';
++import lake from '../data/regions/lake.json';
++import forest from '../data/regions/forest.json';
++import meadow from '../data/regions/meadow.json';
++import ridge from '../data/regions/ridge.json';
++import coast from '../data/regions/lighthouse.json';
++import items from '../data/items.json';
++import economy from '../data/economy.json';
++import animals from '../data/animals.json';
++import plants from '../data/plants.json';
++const regions=[lake,forest,meadow,ridge,coast];
++describe('WORLD-2 design contract (data, not runtime)',()=>{
++ it('keeps 5 region IDs, 5 village IDs, 36 exact discovery anchors',()=>{
++  expect(regions.map(r=>r.id).sort()).toEqual(world.regions.map(r=>r.id).sort());
++  expect(regions.map(r=>r.village).sort()).toEqual(world.villages.map(v=>v.id).sort());
++  const discoveries=regions.flatMap(r=>r.discoveries);
++  expect(discoveries).toHaveLength(36);expect(new Set(discoveries.map(p=>p.id)).size).toBe(36);
++  for(const d of discoveries){const src=world.poi.find(p=>p.id===d.id)!;expect([d.x,d.z]).toEqual([src.x,src.z]);expect(d.ru.length).toBeGreaterThan(5);expect(d.en.length).toBeGreaterThan(5);for(const r of d.reward){expect(r.id in items.items).toBe(true);expect(r.qty).toBeLessThanOrEqual(1);}}
++ });
++ it('valid resource, fauna, trade IDs and normalized weather',()=>{
++  const fauna=new Set([...Object.values(animals.moontrail).flat(),...Object.values(animals.florida).flat()]);
++  for(const r of regions){expect(Object.values(r.weather).reduce((a,b)=>a+b,0)).toBe(100);for(const f of [...r.fauna.day,...r.fauna.night])expect(fauna.has(f)).toBe(true);for(const k of r.resources)expect(k in plants.resources).toBe(true);for(const k of [...r.exports,...r.imports])expect(k in economy.baseValue).toBe(true);}
++ });
++ it('all ten village pairs reachable by proposed road graph, route times use declared speed',()=>{
++  expect(design.routePolicy.allPairs).toHaveLength(10);
++  for(const r of design.routePolicy.allPairs){expect(r.best.metres).toBeGreaterThan(0);expect(r.best.walkMinutes).toBeCloseTo(r.best.metres/3.8/60,1);expect(r.best.nodes[0]).toBe(r.a);expect(r.best.nodes.at(-1)).toBe(r.b);}
++ });
++});
+diff --git a/data/regions/lake.json b/data/regions/lake.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/lake.json
+@@ -0,0 +1,189 @@
++{
++  "version": 1,
++  "id": "lake",
++  "centre": [
++    180,
++    -120
++  ],
++  "village": "lakeside",
++  "identity": "Место, куда хочется вернуться: рыбацкие пристани, огороды, камыши и свет окон над водой.",
++  "en": "A homeward landscape of fishing jetties, gardens, reeds and lit windows.",
++  "cover": [
++    "reed",
++    "fern",
++    "wet_gravel",
++    "meadow_grass"
++  ],
++  "trees": [
++    "birch",
++    "pine",
++    "alder"
++  ],
++  "props": [
++    "fish_rack",
++    "small_jetty",
++    "woven_basket",
++    "waterside_bench",
++    "watermill"
++  ],
++  "bed": [
++    "water",
++    "birds",
++    "wind"
++  ],
++  "music": "music-pad-water",
++  "weather": {
++    "clear": 58,
++    "rain": 23,
++    "storm": 5,
++    "fog": 14
++  },
++  "fauna": {
++    "day": [
++      "deer",
++      "rabbit",
++      "bird",
++      "fish"
++    ],
++    "night": [
++      "fox",
++      "fish"
++    ]
++  },
++  "resources": [
++    "tree",
++    "fiber",
++    "stone"
++  ],
++  "exports": [
++    "food",
++    "fiber",
++    "bread"
++  ],
++  "imports": [
++    "stone",
++    "tools"
++  ],
++  "views": [
++    "ferry landing -> roofline across water",
++    "shore path -> lake glint -> shrine entrance"
++  ],
++  "landmark": "watermill and warm village lantern",
++  "safe": "home and teaching trade",
++  "styles": [
++    "fisher timber",
++    "stone quay",
++    "reed cottage"
++  ],
++  "assetStatus": "cover/tree/prop/style labels are art brief keys, not verified existing GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "camp_fern_circle",
++      "x": -75,
++      "z": -65,
++      "radius": 8,
++      "ru": "Первая семейная фотография среди папоротников.",
++      "en": "Take the first family photograph among the ferns.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "quiet_pebbles",
++      "x": 44,
++      "z": -108,
++      "radius": 8,
++      "ru": "Найди гладкий камень с полоской кварца.",
++      "en": "Find a smooth pebble striped with quartz.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "stone",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "reed_hide",
++      "x": 305,
++      "z": 28,
++      "radius": 8,
++      "ru": "Замри в камышах и понаблюдай за птицами.",
++      "en": "Stay still in the reeds and watch the birds.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "marta_table",
++      "x": 355,
++      "z": -130,
++      "radius": 8,
++      "ru": "За столом всегда найдётся место ещё для одного.",
++      "en": "There is always room for one more at Marta's table.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "fisher_jetty",
++      "x": 288,
++      "z": -88,
++      "radius": 8,
++      "ru": "Послушай плеск и проверь рыбацкие узлы.",
++      "en": "Listen to the ripples and inspect the fisher's knots.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "lake_view",
++      "x": 340,
++      "z": -225,
++      "radius": 8,
++      "ru": "С этого берега видны крыши и лунная дорожка.",
++      "en": "From this bank, roofs and the moon's reflection share a view.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "old_mooring",
++      "x": 187,
++      "z": -245,
++      "radius": 8,
++      "ru": "Старые причальные кольца рассказывают о прежних лодках.",
++      "en": "Old mooring rings remember the boats that came before.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "scrap",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null
++    }
++  ]
++}
+diff --git a/data/regions/forest.json b/data/regions/forest.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/forest.json
+@@ -0,0 +1,191 @@
++{
++  "version": 1,
++  "id": "forest",
++  "centre": [
++    -320,
++    -255
++  ],
++  "village": "forest",
++  "identity": "Старые деревья, лесорубные дворы, мшистые валуны, тесные тропы и внезапные поляны.",
++  "en": "Ancient timber, work yards, mossed boulders, enclosed trails and sudden clearings.",
++  "cover": [
++    "fern",
++    "moss",
++    "needle_litter",
++    "roots"
++  ],
++  "trees": [
++    "pine",
++    "spruce",
++    "birch",
++    "fallen_oak"
++  ],
++  "props": [
++    "sawhorse",
++    "log_stack",
++    "resin_pot",
++    "wooden_waymarker",
++    "rain_shelter"
++  ],
++  "bed": [
++    "wind",
++    "birds",
++    "night"
++  ],
++  "music": "music-pad-focus",
++  "weather": {
++    "clear": 46,
++    "rain": 30,
++    "storm": 7,
++    "fog": 17
++  },
++  "fauna": {
++    "day": [
++      "deer",
++      "boar",
++      "rabbit",
++      "bird"
++    ],
++    "night": [
++      "wolf",
++      "fox",
++      "boar"
++    ]
++  },
++  "resources": [
++    "tree",
++    "fiber",
++    "stone"
++  ],
++  "exports": [
++    "wood",
++    "plank",
++    "rope"
++  ],
++  "imports": [
++    "food",
++    "ingot"
++  ],
++  "views": [
++    "dark trunks frame sawmill",
++    "root ravine opens to fern pool"
++  ],
++  "landmark": "sawmill and giant old pine",
++  "safe": "work yard and artisan market",
++  "styles": [
++    "log lodge",
++    "timber-frame workshop",
++    "stone-root shelter"
++  ],
++  "assetStatus": "cover/tree/prop/style labels are art brief keys, not verified existing GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "pine_arch",
++      "x": -140,
++      "z": -130,
++      "radius": 8,
++      "ru": "Два ствола образуют естественные ворота в бор.",
++      "en": "Two trunks form a natural gateway into the wood.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "saveliy_bench",
++      "x": -330,
++      "z": -250,
++      "radius": 8,
++      "ru": "На верстаке осталась незаконченная деревянная птица.",
++      "en": "An unfinished wooden bird rests on the bench.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "resin_tree",
++      "x": -390,
++      "z": -315,
++      "radius": 8,
++      "ru": "Смоляные потёки подсказывают, как дерево залечивает раны.",
++      "en": "Resin trails show how a tree heals its wounds.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "woodpecker_log",
++      "x": -435,
++      "z": -285,
++      "radius": 8,
++      "ru": "У поваленного ствола прислушайся к дятлу.",
++      "en": "Listen for the woodpecker beside the fallen log.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "stormfallen_oak",
++      "x": -475,
++      "z": -75,
++      "radius": 8,
++      "ru": "Корни дуба сохранили следы давней бури.",
++      "en": "The oak roots preserve the marks of an old storm.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "wood",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "fern_pool",
++      "x": -260,
++      "z": -360,
++      "radius": 8,
++      "ru": "В тёмной воде отражается просвет в кронах.",
++      "en": "A gap in the canopy reflects in the dark pool.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "old_carpenter_stones",
++      "x": -410,
++      "z": -190,
++      "radius": 8,
++      "ru": "На камнях видны метки прежней мастерской.",
++      "en": "Carpenters' marks remain on the old stones.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "stone",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null
++    }
++  ]
++}
+diff --git a/data/regions/meadow.json b/data/regions/meadow.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/meadow.json
+@@ -0,0 +1,210 @@
++{
++  "version": 1,
++  "id": "meadow",
++  "centre": [
++    -245,
++    190
++  ],
++  "village": "meadow",
++  "identity": "Ветер, широкое небо, поля, лошади, мельница и жизнь деревни от утра до праздника.",
++  "en": "Wind, wide sky, fields, horses, a mill and village life from morning to festival.",
++  "cover": [
++    "grass",
++    "dry_grass",
++    "wildflower",
++    "field_stubble"
++  ],
++  "trees": [
++    "oak",
++    "birch",
++    "windbreak"
++  ],
++  "props": [
++    "haystack",
++    "fence",
++    "water_trough",
++    "windmill",
++    "market_awning"
++  ],
++  "bed": [
++    "wind",
++    "birds",
++    "cicadas"
++  ],
++  "music": "music-pad-warm",
++  "weather": {
++    "clear": 67,
++    "rain": 19,
++    "storm": 8,
++    "fog": 6
++  },
++  "fauna": {
++    "day": [
++      "deer",
++      "rabbit",
++      "bird",
++      "elk"
++    ],
++    "night": [
++      "fox",
++      "rabbit"
++    ]
++  },
++  "resources": [
++    "fiber",
++    "tree",
++    "stone"
++  ],
++  "exports": [
++    "food",
++    "hide",
++    "flour"
++  ],
++  "imports": [
++    "wood",
++    "tools"
++  ],
++  "views": [
++    "hedgerow opens to windmill",
++    "hay hill reveals distant heart grove"
++  ],
++  "landmark": "windmill on hay hill",
++  "safe": "pasture and family fair",
++  "styles": [
++    "whitewashed farm",
++    "red barn",
++    "wattle cottage"
++  ],
++  "assetStatus": "cover/tree/prop/style labels are art brief keys, not verified existing GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "greta_paddock",
++      "x": -312,
++      "z": 180,
++      "radius": 8,
++      "ru": "Понаблюдай, как Грета успокаивает табун.",
++      "en": "Watch Greta settle the herd.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "wildflower_strip",
++      "x": -160,
++      "z": 110,
++      "radius": 8,
++      "ru": "Заметь, как цветы меняются вдоль края поля.",
++      "en": "Notice the changing flowers along the field edge.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "windmill_view",
++      "x": -345,
++      "z": 250,
++      "radius": 8,
++      "ru": "На холме ветер первым приводит мельницу в движение.",
++      "en": "The hilltop wind reaches the mill first.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "hay_bales",
++      "x": -375,
++      "z": 150,
++      "radius": 8,
++      "ru": "Под стогом прячется зайчик; не спугни его.",
++      "en": "A rabbit hides beneath the hay; let it stay.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "butterfly_hollow",
++      "x": -100,
++      "z": 355,
++      "radius": 8,
++      "ru": "В солнечной ложбине кружатся бабочки.",
++      "en": "Butterflies circle in the sunny hollow.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "sunset_rock",
++      "x": -500,
++      "z": 225,
++      "radius": 8,
++      "ru": "С тёплого камня лучше всего виден закат над полями.",
++      "en": "This warm rock overlooks the sunset across the fields.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "old_gatepost",
++      "x": -465,
++      "z": 345,
++      "radius": 8,
++      "ru": "Старая калитка всё ещё помнит дорогу к ярмарке.",
++      "en": "The old gate still remembers the road to the fair.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "wood",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "moon_picnic",
++      "x": -145,
++      "z": 475,
++      "radius": 8,
++      "ru": "На этой поляне можно устроить маленький семейный пикник.",
++      "en": "This clearing is a place for a small family picnic.",
++      "action": "rest",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "glade_memory",
++      "x": -10,
++      "z": 500,
++      "radius": 8,
++      "ru": "Вспомни пройденный путь, глядя на свет между деревьями.",
++      "en": "Remember the journey while watching the light between the trees.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": 16
++    }
++  ]
++}
+diff --git a/data/regions/ridge.json b/data/regions/ridge.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/ridge.json
+@@ -0,0 +1,182 @@
++{
++  "version": 1,
++  "id": "ridge",
++  "centre": [
++    -650,
++    -490
++  ],
++  "village": "ridge",
++  "identity": "Вертикальные маршруты, уступы, каменные мосты, кузнечные огни и снежная линия на высоте.",
++  "en": "Vertical routes, terraces, stone bridges, forge fires and a high snowline.",
++  "cover": [
++    "scree",
++    "rock",
++    "alpine_grass",
++    "snow"
++  ],
++  "trees": [
++    "spruce",
++    "pine",
++    "dead_snag"
++  ],
++  "props": [
++    "ore_cart",
++    "retaining_wall",
++    "rope_rail",
++    "forge",
++    "trail_cairn"
++  ],
++  "bed": [
++    "wind",
++    "rain"
++  ],
++  "music": "music-pad-focus",
++  "weather": {
++    "clear": 48,
++    "rain": 20,
++    "storm": 17,
++    "fog": 15
++  },
++  "fauna": {
++    "day": [
++      "elk",
++      "deer",
++      "bird"
++    ],
++    "night": [
++      "wolf",
++      "fox"
++    ]
++  },
++  "resources": [
++    "stone",
++    "scrap",
++    "tree"
++  ],
++  "exports": [
++    "stone",
++    "tools",
++    "ingot"
++  ],
++  "imports": [
++    "food",
++    "cloth"
++  ],
++  "views": [
++    "forest switchback frames quarry",
++    "summit reveals valley and coast"
++  ],
++  "landmark": "forge tower and mountain notch",
++  "safe": "terraced settlement",
++  "styles": [
++    "dry-stone house",
++    "mine shed",
++    "alpine timber hall"
++  ],
++  "assetStatus": "cover/tree/prop/style labels are art brief keys, not verified existing GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "boris_measure",
++      "x": -560,
++      "z": -395,
++      "radius": 8,
++      "ru": "Борис оставил на камне мерные риски.",
++      "en": "Boris left measurement marks on the stone.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "quartz_outcrop",
++      "x": -700,
++      "z": -410,
++      "radius": 8,
++      "ru": "В породе блестят светлые прожилки кварца.",
++      "en": "Pale quartz seams glimmer in the rock.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "stone",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "switchback_view",
++      "x": -665,
++      "z": -540,
++      "radius": 8,
++      "ru": "С поворота видны лес, озеро и дальняя береговая линия.",
++      "en": "The bend reveals forest, lake and the distant coast.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "old_bridge_end",
++      "x": -490,
++      "z": -490,
++      "radius": 8,
++      "ru": "Каменные опоры напоминают о старой переправе.",
++      "en": "Stone abutments recall an earlier crossing.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "alpine_bench",
++      "x": -745,
++      "z": -575,
++      "radius": 8,
++      "ru": "Здесь можно отдышаться перед последним подъёмом.",
++      "en": "Rest here before the final ascent.",
++      "action": "rest",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "rock_echo",
++      "x": -775,
++      "z": -355,
++      "radius": 8,
++      "ru": "Хлопни в ладоши и послушай, как отвечает ущелье.",
++      "en": "Clap and listen to the gorge answer.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "ridge_snowline",
++      "x": -800,
++      "z": -675,
++      "radius": 8,
++      "ru": "На границе снега и травы лежит первый иней.",
++      "en": "The first frost lies where grass meets snow.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    }
++  ]
++}
+diff --git a/data/regions/lighthouse.json b/data/regions/lighthouse.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/lighthouse.json
+@@ -0,0 +1,180 @@
++{
++  "version": 1,
++  "id": "lighthouse",
++  "centre": [
++    540,
++    360
++  ],
++  "village": "florida-coast",
++  "identity": "Приливная кромка, мангровые протоки, песчаные дюны, лодочные дворы и свет маяка.",
++  "en": "Tidal margins, mangrove channels, dunes, boatyards and the lighthouse beam.",
++  "cover": [
++    "sand",
++    "salt_grass",
++    "mangrove_root",
++    "wet_mud"
++  ],
++  "trees": [
++    "royal_palm",
++    "sabal",
++    "mangrove",
++    "live_oak"
++  ],
++  "props": [
++    "boardwalk",
++    "boat_cradle",
++    "buoy",
++    "drying_net",
++    "storm_shutter"
++  ],
++  "bed": [
++    "water",
++    "wind",
++    "rain",
++    "birds"
++  ],
++  "music": "music-pad-water",
++  "weather": {
++    "clear": 55,
++    "rain": 24,
++    "storm": 16,
++    "fog": 5
++  },
++  "fauna": {
++    "day": [
++      "ibis",
++      "heron",
++      "pelican",
++      "manatee",
++      "gopher_tortoise",
++      "snook"
++    ],
++    "night": [
++      "raccoon",
++      "opossum",
++      "alligator",
++      "tarpon"
++    ]
++  },
++  "resources": [
++    "fiber",
++    "tree",
++    "scrap"
++  ],
++  "exports": [
++    "food",
++    "goods",
++    "rope"
++  ],
++  "imports": [
++    "tools",
++    "plank"
++  ],
++  "views": [
++    "boardwalk bends to sea",
++    "dune crest reveals fort and lighthouse"
++  ],
++  "landmark": "lighthouse beam and galleon mast",
++  "safe": "storm shelter and harbor market",
++  "styles": [
++    "raised coastal house",
++    "coral-stone warehouse",
++    "mangrove stilt hut"
++  ],
++  "assetStatus": "cover/tree/prop/style labels are art brief keys, not verified existing GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": [
++      "manatee",
++      "gopher_tortoise"
++    ]
++  },
++  "discoveries": [
++    {
++      "id": "rosa_bird_hide",
++      "x": 460,
++      "z": 304,
++      "radius": 8,
++      "ru": "Роза наблюдает за птицами, не приближаясь к гнёздам.",
++      "en": "Rosa watches the birds without disturbing their nests.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "salt_grass",
++      "x": 615,
++      "z": 305,
++      "radius": 8,
++      "ru": "Солёный ветер пригибает траву к дюнам.",
++      "en": "Salt wind bends the grass against the dunes.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "shell_beach",
++      "x": 645,
++      "z": 405,
++      "radius": 8,
++      "ru": "Рассмотри пустую раковину, оставив живых обитателей в покое.",
++      "en": "Examine an empty shell without disturbing living creatures.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "mangrove_window",
++      "x": 565,
++      "z": 510,
++      "radius": 8,
++      "ru": "Между корнями открывается тихое окно в протоку.",
++      "en": "A quiet channel appears through the mangrove roots.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "old_buoy",
++      "x": 700,
++      "z": 400,
++      "radius": 8,
++      "ru": "Старый буй хранит царапины и следы штормов.",
++      "en": "An old buoy carries scratches and storm marks.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "scrap",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null
++    },
++    {
++      "id": "karst_window",
++      "x": 565,
++      "z": 620,
++      "radius": 8,
++      "ru": "Свет проникает в известняковую полость сверху.",
++      "en": "Light filters down into the limestone opening.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null
++    }
++  ]
++}
