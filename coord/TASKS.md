@@ -1,7 +1,17 @@
 # TASKS
 
+Lead: Claude. Story canon: Claude Doc «Trail Frontier — сюжет, квесты, данжи, боссы, мобы» + `data/story/*.json`.
+Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `docs/workflows/`); every hand-off = tsc + vitest + e2e green.
+
 | ID | Task | Owner | Status |
 |----|------|-------|--------|
-
-
-
+| T-1 | O1 by canon: Iva pages iva_01/iva_04, lines vs act1-dialog.json, optional quest cast_signatures | Grok/Cursor | todo |
+| T-2 | E1: server economy — live village prices, trade packs, player trade, no dupes | Grok/Cursor | todo (after T-1) |
+| T-3 | G7 batches B–E: touched animals, Rust Crew + Soot, underground mobs + 9 bosses, 7 Lanterns + dungeon textures; fix ?moblab=1 grid overlap | ChatGPT | todo |
+| T-4 | G7 stage 2: villages visible in ?villagelab=1, weather, real region shots, music 44.1 kHz ≥60–90 s | ChatGPT | todo (after T-3) |
+| T-5 | G7 stage 3: wire G5/G6/U1 into the game (diff vs main, one line in main.ts, rest in wire.ts) | ChatGPT | todo (after T-4) |
+| T-6 | W1: unified building/storage, ownership rights, landmark flag | Claude-B | todo |
+| T-7 | Q1: quest engine absorbs shared/story.ts, reads data/story/*.json, reward policy | Claude-B | todo (after T-6) |
+| T-8 | B1: combat, mobs, bosses (stage 1 = mistlings + Il) | Claude-B | todo (after T-7) |
+| T-9 | Story texts Acts II–IV (dialog + cutscene lines) | Claude | todo |
+| T-10 | Play together on two phones (real server), ?audiolab=1 Copy report, ?fps=1 | Viktor | todo |

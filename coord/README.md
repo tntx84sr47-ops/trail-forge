@@ -11,6 +11,7 @@ Short files only. Never paste full chats here.
 - Grok Build / Cursor: commit code directly (shows as "Cursor Agent").
 - ChatGPT: no repo access. Viktor sends it the raw link of inbox-chatgpt.md; ChatGPT answers in one message using the reply format below; Viktor pastes the answer to Claude, who commits it.
 - Grok Bot: checks progress, helps occasionally.
+- Claude-B (fourth AI): heavy programming, no repo access; sends git format-patch files via Viktor. Inbox: inbox-claude-b.md.
 
 ## Entry format
 `## T-<n> | from -> to | YYYY-MM-DD`
