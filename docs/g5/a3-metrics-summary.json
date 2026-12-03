@@ -1,0 +1,11 @@
+{
+  "ids": 195,
+  "variants": 780,
+  "fails": [],
+  "variantFailures": [],
+  "maxPeakDb": -15.500000041234303,
+  "maxInterpolatedDb": -14.647902285965229,
+  "maxDC": 0.0006679060956491361,
+  "maxMs": 110.04711000000009,
+  "maxCentroid": 6200.6564081585575
+}

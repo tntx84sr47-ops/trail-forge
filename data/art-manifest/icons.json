@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "icons": [
+    {
+      "id": "talk",
+      "file": "assets/painted/set9/icons/talk.png",
+      "size": 128
+    },
+    {
+      "id": "gather",
+      "file": "assets/painted/set9/icons/gather.png",
+      "size": 128
+    },
+    {
+      "id": "craft",
+      "file": "assets/painted/set9/icons/craft.png",
+      "size": 128
+    },
+    {
+      "id": "build",
+      "file": "assets/painted/set9/icons/build.png",
+      "size": 128
+    },
+    {
+      "id": "deliver",
+      "file": "assets/painted/set9/icons/deliver.png",
+      "size": 128
+    },
+    {
+      "id": "tradePack",
+      "file": "assets/painted/set9/icons/trade_pack.png",
+      "size": 128
+    },
+    {
+      "id": "capture",
+      "file": "assets/painted/set9/icons/capture.png",
+      "size": 128
+    },
+    {
+      "id": "photo",
+      "file": "assets/painted/set9/icons/photo.png",
+      "size": 128
+    },
+    {
+      "id": "cleanse",
+      "file": "assets/painted/set9/icons/cleanse.png",
+      "size": 128
+    },
+    {
+      "id": "reach",
+      "file": "assets/painted/set9/icons/reach.png",
+      "size": 128
+    },
+    {
+      "id": "defend",
+      "file": "assets/painted/set9/icons/defend.png",
+      "size": 128
+    },
+    {
+      "id": "escort",
+      "file": "assets/painted/set9/icons/escort.png",
+      "size": 128
+    },
+    {
+      "id": "lightLantern",
+      "file": "assets/painted/set9/icons/light_lantern.png",
+      "size": 128
+    },
+    {
+      "id": "boss",
+      "file": "assets/painted/set9/icons/boss.png",
+      "size": 128
+    },
+    {
+      "id": "puzzle",
+      "file": "assets/painted/set9/icons/puzzle.png",
+      "size": 128
+    },
+    {
+      "id": "custom",
+      "file": "assets/painted/set9/icons/custom.png",
+      "size": 128
+    },
+    {
+      "id": "marker_new",
+      "file": "assets/painted/set9/icons/marker_new.png",
+      "size": 128
+    },
+    {
+      "id": "marker_progress",
+      "file": "assets/painted/set9/icons/marker_progress.png",
+      "size": 128
+    },
+    {
+      "id": "marker_ready",
+      "file": "assets/painted/set9/icons/marker_ready.png",
+      "size": 128
+    },
+    {
+      "id": "marker_done",
+      "file": "assets/painted/set9/icons/marker_done.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_lake_off",
+      "file": "assets/painted/set9/icons/lantern_lake_off.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_lake_lit",
+      "file": "assets/painted/set9/icons/lantern_lake_lit.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_lake_dark",
+      "file": "assets/painted/set9/icons/lantern_lake_dark.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_forest_off",
+      "file": "assets/painted/set9/icons/lantern_forest_off.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_forest_lit",
+      "file": "assets/painted/set9/icons/lantern_forest_lit.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_forest_dark",
+      "file": "assets/painted/set9/icons/lantern_forest_dark.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_meadow_off",
+      "file": "assets/painted/set9/icons/lantern_meadow_off.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_meadow_lit",
+      "file": "assets/painted/set9/icons/lantern_meadow_lit.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_meadow_dark",
+      "file": "assets/painted/set9/icons/lantern_meadow_dark.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_ridge_off",
+      "file": "assets/painted/set9/icons/lantern_ridge_off.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_ridge_lit",
+      "file": "assets/painted/set9/icons/lantern_ridge_lit.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_ridge_dark",
+      "file": "assets/painted/set9/icons/lantern_ridge_dark.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_lighthouse_off",
+      "file": "assets/painted/set9/icons/lantern_lighthouse_off.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_lighthouse_lit",
+      "file": "assets/painted/set9/icons/lantern_lighthouse_lit.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_lighthouse_dark",
+      "file": "assets/painted/set9/icons/lantern_lighthouse_dark.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_heart_off",
+      "file": "assets/painted/set9/icons/lantern_heart_off.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_heart_lit",
+      "file": "assets/painted/set9/icons/lantern_heart_lit.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_heart_dark",
+      "file": "assets/painted/set9/icons/lantern_heart_dark.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_crossroads_off",
+      "file": "assets/painted/set9/icons/lantern_crossroads_off.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_crossroads_lit",
+      "file": "assets/painted/set9/icons/lantern_crossroads_lit.png",
+      "size": 128
+    },
+    {
+      "id": "lantern_crossroads_dark",
+      "file": "assets/painted/set9/icons/lantern_crossroads_dark.png",
+      "size": 128
+    },
+    {
+      "id": "village",
+      "file": "assets/painted/set9/icons/village.png",
+      "size": 128
+    },
+    {
+      "id": "dungeon",
+      "file": "assets/painted/set9/icons/dungeon.png",
+      "size": 128
+    },
+    {
+      "id": "murk_nest",
+      "file": "assets/painted/set9/icons/murk_nest.png",
+      "size": 128
+    },
+    {
+      "id": "camp",
+      "file": "assets/painted/set9/icons/camp.png",
+      "size": 128
+    },
+    {
+      "id": "journal",
+      "file": "assets/painted/set9/icons/journal.png",
+      "size": 128
+    },
+    {
+      "id": "rarity_common",
+      "file": "assets/painted/set9/icons/rarity_common.png",
+      "size": 128
+    },
+    {
+      "id": "rarity_uncommon",
+      "file": "assets/painted/set9/icons/rarity_uncommon.png",
+      "size": 128
+    },
+    {
+      "id": "rarity_rare",
+      "file": "assets/painted/set9/icons/rarity_rare.png",
+      "size": 128
+    },
+    {
+      "id": "rarity_epic",
+      "file": "assets/painted/set9/icons/rarity_epic.png",
+      "size": 128
+    },
+    {
+      "id": "rarity_legendary",
+      "file": "assets/painted/set9/icons/rarity_legendary.png",
+      "size": 128
+    }
+  ]
+}

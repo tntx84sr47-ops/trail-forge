@@ -1,0 +1,6 @@
+PASS profiles, unique manifests, asset existence
+PASS 20 WebP portraits 512x512; 51 PNG icons 128x128; icon bytes: 108433 total bytes 859479
+PASS syntax client/src/mobs/moon-deer.ts
+PASS syntax client/src/mobs/npc-lab.ts
+PASS syntax client/src/mobs/npc-profiles.ts
+PASS syntax client/src/mobs/npc-view.ts

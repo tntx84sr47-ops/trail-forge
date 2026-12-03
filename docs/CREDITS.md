@@ -19,3 +19,18 @@ Every shipped art asset used by graphics pass **G**. Prefer CC0; fonts are OFL.
 | Style reference plate | `docs/shots/G-style-ref-land.png` | Project palette mood board (own render) | CC0 via project |
 
 Do not add Quaternius Asset License (QAL) packs. Upstream Quaternius pages historically CC0.
+| G5 procedural mob geometry, shaders, telegraphs | `client/src/mobs/` | Original project code and mesh recipes | CC0 via project |
+| Reused wolf/boar/bird source geometry | `client/src/actors/fauna.ts` | Existing project procedural models | Existing project CC0 via project |
+
+| G5 bosses, weak-point geometry, world-space calm/health meter, puzzle props | `client/src/mobs/boss-*.ts` | Original procedural geometry and shaders | CC0 via project |
+
+| G5 dialogue portraits (20) | `client/public/assets/painted/set9/portraits/` | Original generated painterly fictional portrait atlas, individually cropped and framed | CC0 via project |
+| G5 quest/map/rarity icons (51) | `client/public/assets/painted/set9/icons/` | Original procedural raster artwork | CC0 via project |
+| G5 NPC profiles, Moon Deer | `client/src/mobs/npc-*.ts`, `moon-deer.ts` | Original code, reuse project hero rig / boss recipe | CC0 via project |
+
+| G5 dungeon kits, lunar lanterns, murk cards/decals and puzzle decor | `client/src/mobs/dungeon-*.ts`, `murk-field.ts` | Original procedural geometry and shader artwork | CC0 via project |
+| Common 16-colour dungeon palette | `client/public/assets/painted/set9/dungeons/palette.png` | Original palette | CC0 via project |
+
+| A3 sound recipes, acoustic modelling and original motifs | `client/src/audio/a3-*.ts` | Original procedural PCM; published acoustic papers used for model references only, no audio copied | CC0 via project |
+| A3 sound manifest | `data/art-manifest/sounds.json` | Project original metadata | CC0 via project |
+

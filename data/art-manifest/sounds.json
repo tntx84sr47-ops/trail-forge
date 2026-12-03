@@ -1,0 +1,1779 @@
+{
+  "version": 1,
+  "sounds": [
+    {
+      "id": "mist_wisp_breath",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "mist_wisp_dissolve",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "shadow_leaper_cloth",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "shadow_leaper_land",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "light_eater_extinguish",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "light_eater_suction",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "murk_slug_slurp",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "murk_guardian_step",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "murk_guardian_wood_crack",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "murk_guardian_groan",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "murk_swarm_buzz",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_wolf_growl",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "touched_wolf_howl",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "touched_wolf_bark",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "touched_wolf_breath",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_boar_grunt",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_boar_squeal",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "touched_boar_snort",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_raven_caw",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_raccoon_chitter",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_pike_rush",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_pike_splash",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_gator_hiss",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_gator_bellow",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "touched_eel_discharge",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "touched_eel_swim",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "cave_bat_click",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "cave_bat_wing",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "ore_beetle_chirrup",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "ore_beetle_shell",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "murk_mole_dig",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "murk_mole_fall",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "harvestman_spider_feet",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "harvestman_spider_silk",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_scout_step",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_scout_gear",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_thug_step",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_thug_gear",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_archer_step",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_archer_gear",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_arsonist_step",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_arsonist_gear",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_drover_step",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "artel_drover_gear",
+      "category": "Mobs",
+      "priority": 2,
+      "radius": 16,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_il_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_tinnik_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_breakwood_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_thorn_queen_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_murk_guardian_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_drill",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 32,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_artel_golem_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_hiss",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 28,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_python_king_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_hermit_crab_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_laugh",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_captain_soot_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_laugh",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_soot_murk_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_call",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 42,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "boss_dark_deer_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_dark_deer_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_call",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 42,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "boss_squall_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_squall_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_telegraph",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_attack",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_contact",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_stagger",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_phase_change",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_calmed",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_victory",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 38,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_call",
+      "category": "Bosses",
+      "priority": 5,
+      "radius": 42,
+      "variants": 4,
+      "restricted": true
+    },
+    {
+      "id": "boss_white_elk_music_1",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_music_2",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_white_elk_music_3",
+      "category": "Boss music",
+      "priority": 0,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "attack_telegraph",
+      "category": "Telegraph",
+      "priority": 4,
+      "radius": 28,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "space_cave",
+      "category": "Spaces",
+      "priority": 1,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "space_mine_tunnel",
+      "category": "Spaces",
+      "priority": 1,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "space_flooded_shrine",
+      "category": "Spaces",
+      "priority": 1,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "space_mangrove",
+      "category": "Spaces",
+      "priority": 1,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "space_galleon_hold",
+      "category": "Spaces",
+      "priority": 1,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "space_gorge",
+      "category": "Spaces",
+      "priority": 1,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "quest_accept",
+      "category": "Quest UI",
+      "priority": 3,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "quest_step",
+      "category": "Quest UI",
+      "priority": 3,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "quest_complete",
+      "category": "Quest UI",
+      "priority": 3,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "journal_page",
+      "category": "Quest UI",
+      "priority": 3,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "journal_ink",
+      "category": "Quest UI",
+      "priority": 3,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "lantern_ignite",
+      "category": "Quest UI",
+      "priority": 3,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "family_joy",
+      "category": "Quest UI",
+      "priority": 3,
+      "radius": 0,
+      "variants": 4,
+      "restricted": false
+    }
+  ],
+  "bindings": {
+    "mist_wisp": [
+      "mist_wisp_breath",
+      "mist_wisp_dissolve"
+    ],
+    "shadow_leaper": [
+      "shadow_leaper_cloth",
+      "shadow_leaper_land"
+    ],
+    "light_eater": [
+      "light_eater_extinguish",
+      "light_eater_suction"
+    ],
+    "murk_slug": [
+      "murk_slug_slurp"
+    ],
+    "murk_guardian": [
+      "murk_guardian_step",
+      "murk_guardian_wood_crack",
+      "murk_guardian_groan"
+    ],
+    "murk_swarm": [
+      "murk_swarm_buzz"
+    ],
+    "touched_wolf": [
+      "touched_wolf_growl",
+      "touched_wolf_howl",
+      "touched_wolf_bark",
+      "touched_wolf_breath"
+    ],
+    "touched_boar": [
+      "touched_boar_grunt",
+      "touched_boar_squeal",
+      "touched_boar_snort"
+    ],
+    "touched_raven": [
+      "touched_raven_caw"
+    ],
+    "touched_raccoon": [
+      "touched_raccoon_chitter"
+    ],
+    "touched_pike": [
+      "touched_pike_rush",
+      "touched_pike_splash"
+    ],
+    "touched_gator": [
+      "touched_gator_hiss",
+      "touched_gator_bellow"
+    ],
+    "touched_eel": [
+      "touched_eel_discharge",
+      "touched_eel_swim"
+    ],
+    "cave_bat": [
+      "cave_bat_click",
+      "cave_bat_wing"
+    ],
+    "ore_beetle": [
+      "ore_beetle_chirrup",
+      "ore_beetle_shell"
+    ],
+    "murk_mole": [
+      "murk_mole_dig",
+      "murk_mole_fall"
+    ],
+    "harvestman_spider": [
+      "harvestman_spider_feet",
+      "harvestman_spider_silk"
+    ],
+    "artel_scout": [
+      "artel_scout_step",
+      "artel_scout_gear"
+    ],
+    "artel_thug": [
+      "artel_thug_step",
+      "artel_thug_gear"
+    ],
+    "artel_archer": [
+      "artel_archer_step",
+      "artel_archer_gear"
+    ],
+    "artel_arsonist": [
+      "artel_arsonist_step",
+      "artel_arsonist_gear"
+    ],
+    "artel_drover": [
+      "artel_drover_step",
+      "artel_drover_gear"
+    ],
+    "boss_il": [
+      "boss_il_telegraph",
+      "boss_il_attack",
+      "boss_il_contact",
+      "boss_il_stagger",
+      "boss_il_phase_change",
+      "boss_il_calmed",
+      "boss_il_victory"
+    ],
+    "boss_tinnik": [
+      "boss_tinnik_telegraph",
+      "boss_tinnik_attack",
+      "boss_tinnik_contact",
+      "boss_tinnik_stagger",
+      "boss_tinnik_phase_change",
+      "boss_tinnik_calmed",
+      "boss_tinnik_victory"
+    ],
+    "boss_breakwood": [
+      "boss_breakwood_telegraph",
+      "boss_breakwood_attack",
+      "boss_breakwood_contact",
+      "boss_breakwood_stagger",
+      "boss_breakwood_phase_change",
+      "boss_breakwood_calmed",
+      "boss_breakwood_victory"
+    ],
+    "boss_thorn_queen": [
+      "boss_thorn_queen_telegraph",
+      "boss_thorn_queen_attack",
+      "boss_thorn_queen_contact",
+      "boss_thorn_queen_stagger",
+      "boss_thorn_queen_phase_change",
+      "boss_thorn_queen_calmed",
+      "boss_thorn_queen_victory"
+    ],
+    "boss_murk_guardian": [
+      "boss_murk_guardian_telegraph",
+      "boss_murk_guardian_attack",
+      "boss_murk_guardian_contact",
+      "boss_murk_guardian_stagger",
+      "boss_murk_guardian_phase_change",
+      "boss_murk_guardian_calmed",
+      "boss_murk_guardian_victory"
+    ],
+    "boss_artel_golem": [
+      "boss_artel_golem_telegraph",
+      "boss_artel_golem_attack",
+      "boss_artel_golem_contact",
+      "boss_artel_golem_stagger",
+      "boss_artel_golem_phase_change",
+      "boss_artel_golem_calmed",
+      "boss_artel_golem_victory",
+      "boss_artel_golem_drill"
+    ],
+    "boss_python_king": [
+      "boss_python_king_telegraph",
+      "boss_python_king_attack",
+      "boss_python_king_contact",
+      "boss_python_king_stagger",
+      "boss_python_king_phase_change",
+      "boss_python_king_calmed",
+      "boss_python_king_victory",
+      "boss_python_king_hiss"
+    ],
+    "boss_hermit_crab": [
+      "boss_hermit_crab_telegraph",
+      "boss_hermit_crab_attack",
+      "boss_hermit_crab_contact",
+      "boss_hermit_crab_stagger",
+      "boss_hermit_crab_phase_change",
+      "boss_hermit_crab_calmed",
+      "boss_hermit_crab_victory"
+    ],
+    "boss_captain_soot": [
+      "boss_captain_soot_telegraph",
+      "boss_captain_soot_attack",
+      "boss_captain_soot_contact",
+      "boss_captain_soot_stagger",
+      "boss_captain_soot_phase_change",
+      "boss_captain_soot_calmed",
+      "boss_captain_soot_victory",
+      "boss_captain_soot_laugh"
+    ],
+    "boss_soot_murk": [
+      "boss_soot_murk_telegraph",
+      "boss_soot_murk_attack",
+      "boss_soot_murk_contact",
+      "boss_soot_murk_stagger",
+      "boss_soot_murk_phase_change",
+      "boss_soot_murk_calmed",
+      "boss_soot_murk_victory",
+      "boss_soot_murk_laugh"
+    ],
+    "boss_dark_deer": [
+      "boss_dark_deer_telegraph",
+      "boss_dark_deer_attack",
+      "boss_dark_deer_contact",
+      "boss_dark_deer_stagger",
+      "boss_dark_deer_phase_change",
+      "boss_dark_deer_calmed",
+      "boss_dark_deer_victory",
+      "boss_dark_deer_call"
+    ],
+    "boss_squall": [
+      "boss_squall_telegraph",
+      "boss_squall_attack",
+      "boss_squall_contact",
+      "boss_squall_stagger",
+      "boss_squall_phase_change",
+      "boss_squall_calmed",
+      "boss_squall_victory",
+      "boss_squall_call"
+    ],
+    "boss_white_elk": [
+      "boss_white_elk_telegraph",
+      "boss_white_elk_attack",
+      "boss_white_elk_contact",
+      "boss_white_elk_stagger",
+      "boss_white_elk_phase_change",
+      "boss_white_elk_calmed",
+      "boss_white_elk_victory",
+      "boss_white_elk_call"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+flooded_shrine 12 modules
+root_caves 12 modules
+old_mines 12 modules
+mangrove_maze 12 modules
+sunken_galleon 12 modules
+soot_fort 12 modules
+the_sink 12 modules
+moon_glade 12 modules
+PASS 96 modules; max triangles 384 ; 7 lanterns; 10 props
+PASS strict tsc dungeon-recipes.ts
+PASS syntax client/src/mobs/dungeon-lab.ts
+PASS syntax client/src/mobs/dungeon-recipes.ts
+PASS syntax client/src/mobs/dungeon-view.ts
+PASS syntax client/src/mobs/mob-lab.ts
+PASS syntax client/src/mobs/murk-field.ts

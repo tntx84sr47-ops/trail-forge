@@ -1,0 +1,4 @@
+import {describe,it,expect} from 'vitest';
+import {NPC_PROFILES,NPC_IDS} from '../client/src/mobs/npc-profiles';
+import npcs from '../data/art-manifest/npcs.json';import icons from '../data/art-manifest/icons.json';
+describe('G5 art manifests',()=>{it('19 human profiles plus moon deer and 12 residents',()=>{expect(NPC_IDS.length).toBe(19);expect(NPC_PROFILES.filter(p=>p.id.startsWith('resident_'))).toHaveLength(12);expect(npcs.npcs.map(n=>n.id)).toEqual([...NPC_IDS,'moon_deer_ally']);});it('51 unique icons and exact quest API keys',()=>{expect(new Set(icons.icons.map(i=>i.id)).size).toBe(51);for(const id of ['talk','gather','craft','build','deliver','tradePack','capture','photo','cleanse','reach','defend','escort','lightLantern','boss','puzzle','custom'])expect(icons.icons.some(i=>i.id===id)).toBe(true);for(const i of icons.icons)expect(i.size).toBe(128);});});

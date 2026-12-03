@@ -1,0 +1,11 @@
+(node:7226) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+rendered 780 variants 195 sounds 136791688 PCM bytes
+peak dB -15.500000041234303 approx true peak -14.62227627251443 max DC 0.0007391539405621658 min RMS dB -55.12435101501883
+centroid outside declared design band []
+F0 outside model range or unresolved []
+4x polyphase oversampled peak max -13.0734 dBFS; max integrated LUFS (400 ms zero-padded for short signals) -25.6952; PASS design bounds -12 / -24; not a calibrated hardware/ITU true peak certification.
+PASS strict isolated A3 + A2 engine tsc
+PASS all 195 seed determinism, variant difference, native 48kHz IR, exact telegraph lengths
+A3 lab hook added
+A3 lab hook already present

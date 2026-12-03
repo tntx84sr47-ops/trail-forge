@@ -1,0 +1,9 @@
+# G5 stage 1 — procedural visual prototype
+
+22 IDs, 10 visual states (including calmed), 0 texture bytes, zero bones, a shared instanced material per creature ID. Reuse wolf, boar and bird from current fauna where extracted triangle count fits; fallback meshes are 208–1244 triangles. Both modes share geometry. GPU per-part animation, shader light reaction/dither dissolve and local mist puffs; no real rig clips/GLB, no external images. One InstancedMesh per ID, 64 slots. 20 creatures of 10 types need at most 10 creature calls plus ground and telegraphs in lab (structural estimate, not measured). 20 distinct types do not satisfy 12 calls. A scene with more than 64 of the same type drops extra visuals; no game logic changes.
+
+Three 956×440 CPU diagnostic contact sheets (not game screenshots): `shots/stage1-color.png`, `shots/stage1-silhouette.png`, `shots/stage1-24px.png`. Small features and different mode variants need real device visual review; shader and reused-model layout not represented in these images. No claim of silhouette acceptance.
+
+Checks: local Node assertions for all recipes, manifest, timing and LOD; strict tsc of recipes only; syntax transpilation of runtime modules. Full repo checkout fails DNS, three.js / vitest are not installed, so full tsc, vitest, WebGL render, Playwright and benchmark not run. See verification-stage1.txt. GitHub connector allows read; previous write attempts returned 403; no remote edits.
+
+Remaining: actual integrated lab, real draw calls and 24 px screenshot; refined anatomy, articulated animation and moving sockets (current sockets static relative to root); per-attack telegraph sizes from missing story document; exact terrain conforming; pooled world-space trails from G4; sound and album bindings after A3/Set 9. Review on iPhone: distinguish silhouettes at 24 px, check Family weapons absent, light response, 1.2/0.6 second telegraph, then FPS. No use in production until actual tsc and Playwright.

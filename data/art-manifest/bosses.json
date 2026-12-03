@@ -1,0 +1,1310 @@
+{
+  "version": 1,
+  "bosses": [
+    {
+      "id": "boss_il",
+      "file": "client/src/mobs/boss-recipes.ts#boss_il",
+      "renderer": "procedural",
+      "height": 1.9,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 344
+        },
+        {
+          "phase": 2,
+          "triangles": 360
+        },
+        {
+          "phase": 3,
+          "triangles": 424
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "tail_splash",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "water_charge",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "boat_bump",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.62,
+          1.35,
+          2.12
+        ],
+        "eye_r": [
+          0.62,
+          1.35,
+          2.12
+        ],
+        "net_l": [
+          -0.86,
+          0.8,
+          0.65
+        ],
+        "net_r": [
+          0.86,
+          0.8,
+          0.65
+        ],
+        "mouth": [
+          0,
+          1.2349999999999999,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.475,
+          -1
+        ],
+        "weak_point": [
+          0,
+          1.14,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_il_telegraph",
+        "boss_il_attack",
+        "boss_il_contact",
+        "boss_il_stagger",
+        "boss_il_phase_change",
+        "boss_il_calmed",
+        "boss_il_victory"
+      ]
+    },
+    {
+      "id": "boss_tinnik",
+      "file": "client/src/mobs/boss-recipes.ts#boss_tinnik",
+      "renderer": "procedural",
+      "height": 4.2,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 252
+        },
+        {
+          "phase": 2,
+          "triangles": 284
+        },
+        {
+          "phase": 3,
+          "triangles": 604
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "mud_slam",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "mud_wave",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "sink",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.25,
+          3.62,
+          0.49
+        ],
+        "eye_r": [
+          0.25,
+          3.62,
+          0.49
+        ],
+        "mouth": [
+          0,
+          2.7300000000000004,
+          0.7
+        ],
+        "tail": [
+          0,
+          1.05,
+          -1
+        ],
+        "weak_point": [
+          0,
+          2.52,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_tinnik_telegraph",
+        "boss_tinnik_attack",
+        "boss_tinnik_contact",
+        "boss_tinnik_stagger",
+        "boss_tinnik_phase_change",
+        "boss_tinnik_calmed",
+        "boss_tinnik_victory"
+      ]
+    },
+    {
+      "id": "boss_breakwood",
+      "file": "client/src/mobs/boss-recipes.ts#boss_breakwood",
+      "renderer": "procedural",
+      "height": 2.625,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 544
+        },
+        {
+          "phase": 2,
+          "triangles": 568
+        },
+        {
+          "phase": 3,
+          "triangles": 584
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "charge",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "wood_slam",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "stomp",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.23399999999999999,
+          2.0124999999999997,
+          1.5695
+        ],
+        "eye_r": [
+          0.23399999999999999,
+          2.0124999999999997,
+          1.5695
+        ],
+        "mouth": [
+          0,
+          1.70625,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.65625,
+          -1
+        ],
+        "weak_point": [
+          0,
+          1.575,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_breakwood_telegraph",
+        "boss_breakwood_attack",
+        "boss_breakwood_contact",
+        "boss_breakwood_stagger",
+        "boss_breakwood_phase_change",
+        "boss_breakwood_calmed",
+        "boss_breakwood_victory"
+      ]
+    },
+    {
+      "id": "boss_thorn_queen",
+      "file": "client/src/mobs/boss-recipes.ts#boss_thorn_queen",
+      "renderer": "procedural",
+      "height": 3.7,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 768
+        },
+        {
+          "phase": 2,
+          "triangles": 832
+        },
+        {
+          "phase": 3,
+          "triangles": 1088
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "vine_sweep",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "thorn_line",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "spore_cloud",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.25,
+          3.14,
+          0.5
+        ],
+        "eye_r": [
+          0.25,
+          3.14,
+          0.5
+        ],
+        "bud_1": [
+          0,
+          2.65,
+          1.12
+        ],
+        "bud_2": [
+          1.12,
+          2.65,
+          6.858022075225179e-17
+        ],
+        "bud_3": [
+          1.3716044150450358e-16,
+          2.65,
+          -1.12
+        ],
+        "bud_4": [
+          -1.12,
+          2.65,
+          -2.0574066225675535e-16
+        ],
+        "mouth": [
+          0,
+          2.4050000000000002,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.925,
+          -1
+        ],
+        "weak_point": [
+          0,
+          2.22,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_thorn_queen_telegraph",
+        "boss_thorn_queen_attack",
+        "boss_thorn_queen_contact",
+        "boss_thorn_queen_stagger",
+        "boss_thorn_queen_phase_change",
+        "boss_thorn_queen_calmed",
+        "boss_thorn_queen_victory"
+      ]
+    },
+    {
+      "id": "boss_murk_guardian",
+      "file": "client/src/mobs/boss-recipes.ts#boss_murk_guardian",
+      "renderer": "procedural",
+      "height": 4.2,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 316
+        },
+        {
+          "phase": 2,
+          "triangles": 348
+        },
+        {
+          "phase": 3,
+          "triangles": 364
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "heavy_step",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "mist_wave",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "guardian_slam",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.25,
+          3.62,
+          0.49
+        ],
+        "eye_r": [
+          0.25,
+          3.62,
+          0.49
+        ],
+        "mouth": [
+          0,
+          2.7300000000000004,
+          0.7
+        ],
+        "tail": [
+          0,
+          1.05,
+          -1
+        ],
+        "weak_point": [
+          0,
+          2.52,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_murk_guardian_telegraph",
+        "boss_murk_guardian_attack",
+        "boss_murk_guardian_contact",
+        "boss_murk_guardian_stagger",
+        "boss_murk_guardian_phase_change",
+        "boss_murk_guardian_calmed",
+        "boss_murk_guardian_victory"
+      ]
+    },
+    {
+      "id": "boss_artel_golem",
+      "file": "client/src/mobs/boss-recipes.ts#boss_artel_golem",
+      "renderer": "procedural",
+      "height": 4.2,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 316
+        },
+        {
+          "phase": 2,
+          "triangles": 348
+        },
+        {
+          "phase": 3,
+          "triangles": 360
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "drill_sweep",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "rock_shower",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "core_pulse",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.25,
+          3.62,
+          0.49
+        ],
+        "eye_r": [
+          0.25,
+          3.62,
+          0.49
+        ],
+        "core_1": [
+          -0.55,
+          2.6,
+          -0.65
+        ],
+        "core_2": [
+          0,
+          2.6,
+          -0.65
+        ],
+        "core_3": [
+          0.55,
+          2.6,
+          -0.65
+        ],
+        "mouth": [
+          0,
+          2.7300000000000004,
+          0.7
+        ],
+        "tail": [
+          0,
+          1.05,
+          -1
+        ],
+        "weak_point": [
+          0,
+          2.52,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_artel_golem_telegraph",
+        "boss_artel_golem_attack",
+        "boss_artel_golem_contact",
+        "boss_artel_golem_stagger",
+        "boss_artel_golem_phase_change",
+        "boss_artel_golem_calmed",
+        "boss_artel_golem_victory",
+        "boss_artel_golem_drill"
+      ]
+    },
+    {
+      "id": "boss_python_king",
+      "file": "client/src/mobs/boss-recipes.ts#boss_python_king",
+      "renderer": "procedural",
+      "height": 2.15,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 1088
+        },
+        {
+          "phase": 2,
+          "triangles": 1104
+        },
+        {
+          "phase": 3,
+          "triangles": 1232
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "coil",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "water_lunge",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "tail_sweep",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.34,
+          2.35,
+          1.37
+        ],
+        "eye_r": [
+          0.34,
+          2.35,
+          1.37
+        ],
+        "mouth": [
+          0,
+          1.3975,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.5375,
+          -1
+        ],
+        "weak_point": [
+          0,
+          1.2899999999999998,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_python_king_telegraph",
+        "boss_python_king_attack",
+        "boss_python_king_contact",
+        "boss_python_king_stagger",
+        "boss_python_king_phase_change",
+        "boss_python_king_calmed",
+        "boss_python_king_victory",
+        "boss_python_king_hiss"
+      ]
+    },
+    {
+      "id": "boss_hermit_crab",
+      "file": "client/src/mobs/boss-recipes.ts#boss_hermit_crab",
+      "renderer": "procedural",
+      "height": 2.6,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 488
+        },
+        {
+          "phase": 2,
+          "triangles": 500
+        },
+        {
+          "phase": 3,
+          "triangles": 564
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "claw_sweep",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "shell_spin",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "shell_bump",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "shell": [
+          0,
+          2.05,
+          -0.4
+        ],
+        "eye_l": [
+          -0.48,
+          1.68,
+          1.12
+        ],
+        "eye_r": [
+          0.48,
+          1.68,
+          1.12
+        ],
+        "mouth": [
+          0,
+          1.6900000000000002,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.65,
+          -1
+        ],
+        "weak_point": [
+          0,
+          1.56,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_hermit_crab_telegraph",
+        "boss_hermit_crab_attack",
+        "boss_hermit_crab_contact",
+        "boss_hermit_crab_stagger",
+        "boss_hermit_crab_phase_change",
+        "boss_hermit_crab_calmed",
+        "boss_hermit_crab_victory"
+      ]
+    },
+    {
+      "id": "boss_captain_soot",
+      "file": "client/src/mobs/boss-recipes.ts#boss_captain_soot",
+      "renderer": "procedural",
+      "height": 2.7,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 500
+        },
+        {
+          "phase": 2,
+          "triangles": 524
+        },
+        {
+          "phase": 3,
+          "triangles": 536
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "sabre_sweep",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "step_lunge",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "command",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.12,
+          2.2,
+          0.33
+        ],
+        "eye_r": [
+          0.12,
+          2.2,
+          0.33
+        ],
+        "mouth": [
+          0,
+          1.7550000000000001,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.675,
+          -1
+        ],
+        "weak_point": [
+          0,
+          1.62,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_captain_soot_telegraph",
+        "boss_captain_soot_attack",
+        "boss_captain_soot_contact",
+        "boss_captain_soot_stagger",
+        "boss_captain_soot_phase_change",
+        "boss_captain_soot_calmed",
+        "boss_captain_soot_victory",
+        "boss_captain_soot_laugh"
+      ]
+    },
+    {
+      "id": "boss_soot_murk",
+      "file": "client/src/mobs/boss-recipes.ts#boss_soot_murk",
+      "renderer": "procedural",
+      "height": 2.7,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 500
+        },
+        {
+          "phase": 2,
+          "triangles": 524
+        },
+        {
+          "phase": 3,
+          "triangles": 536
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "sabre_sweep",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "step_lunge",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "command",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.12,
+          2.2,
+          0.33
+        ],
+        "eye_r": [
+          0.12,
+          2.2,
+          0.33
+        ],
+        "mouth": [
+          0,
+          1.7550000000000001,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.675,
+          -1
+        ],
+        "weak_point": [
+          0,
+          1.62,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_soot_murk_telegraph",
+        "boss_soot_murk_attack",
+        "boss_soot_murk_contact",
+        "boss_soot_murk_stagger",
+        "boss_soot_murk_phase_change",
+        "boss_soot_murk_calmed",
+        "boss_soot_murk_victory",
+        "boss_soot_murk_laugh"
+      ]
+    },
+    {
+      "id": "boss_dark_deer",
+      "file": "client/src/mobs/boss-recipes.ts#boss_dark_deer",
+      "renderer": "procedural",
+      "height": 4.6,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 640
+        },
+        {
+          "phase": 2,
+          "triangles": 672
+        },
+        {
+          "phase": 3,
+          "triangles": 800
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "antler_sweep",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "hoof_wave",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "moon_call",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.22499999999999998,
+          2.3574999999999995,
+          1.5775000000000001
+        ],
+        "eye_r": [
+          0.22499999999999998,
+          2.3574999999999995,
+          1.5775000000000001
+        ],
+        "mouth": [
+          0,
+          2.9899999999999998,
+          0.7
+        ],
+        "tail": [
+          0,
+          1.15,
+          -1
+        ],
+        "weak_point": [
+          0,
+          2.76,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_dark_deer_telegraph",
+        "boss_dark_deer_attack",
+        "boss_dark_deer_contact",
+        "boss_dark_deer_stagger",
+        "boss_dark_deer_phase_change",
+        "boss_dark_deer_calmed",
+        "boss_dark_deer_victory",
+        "boss_dark_deer_call"
+      ]
+    },
+    {
+      "id": "boss_squall",
+      "file": "client/src/mobs/boss-recipes.ts#boss_squall",
+      "renderer": "procedural",
+      "height": 3.5,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 912
+        },
+        {
+          "phase": 2,
+          "triangles": 944
+        },
+        {
+          "phase": 3,
+          "triangles": 1072
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "wing_gust",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "dive",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "storm_ring",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.26,
+          2.84,
+          0.92
+        ],
+        "eye_r": [
+          0.26,
+          2.84,
+          0.92
+        ],
+        "mouth": [
+          0,
+          2.275,
+          0.7
+        ],
+        "tail": [
+          0,
+          0.875,
+          -1
+        ],
+        "weak_point": [
+          0,
+          2.1,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_squall_telegraph",
+        "boss_squall_attack",
+        "boss_squall_contact",
+        "boss_squall_stagger",
+        "boss_squall_phase_change",
+        "boss_squall_calmed",
+        "boss_squall_victory",
+        "boss_squall_call"
+      ]
+    },
+    {
+      "id": "boss_white_elk",
+      "file": "client/src/mobs/boss-recipes.ts#boss_white_elk",
+      "renderer": "procedural",
+      "height": 4.6,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 640
+        },
+        {
+          "phase": 2,
+          "triangles": 672
+        },
+        {
+          "phase": 3,
+          "triangles": 800
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [
+        {
+          "id": "antler_sweep",
+          "shape": "cone",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "hoof_wave",
+          "shape": "strip",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        },
+        {
+          "id": "moon_call",
+          "shape": "circle",
+          "radius": 3.5,
+          "length": 6,
+          "angle": 1.5707963267948966,
+          "provisional": true
+        }
+      ],
+      "sockets": {
+        "eye_l": [
+          -0.22499999999999998,
+          2.3574999999999995,
+          1.5775000000000001
+        ],
+        "eye_r": [
+          0.22499999999999998,
+          2.3574999999999995,
+          1.5775000000000001
+        ],
+        "mouth": [
+          0,
+          2.9899999999999998,
+          0.7
+        ],
+        "tail": [
+          0,
+          1.15,
+          -1
+        ],
+        "weak_point": [
+          0,
+          2.76,
+          0.5
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_white_elk_telegraph",
+        "boss_white_elk_attack",
+        "boss_white_elk_contact",
+        "boss_white_elk_stagger",
+        "boss_white_elk_phase_change",
+        "boss_white_elk_calmed",
+        "boss_white_elk_victory",
+        "boss_white_elk_call"
+      ]
+    }
+  ]
+}

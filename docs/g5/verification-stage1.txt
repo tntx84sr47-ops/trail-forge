@@ -1,0 +1,50 @@
+mist_wisp 208 fallback triangles 10 states
+shadow_leaper 416 fallback triangles 10 states
+light_eater 512 fallback triangles 10 states
+murk_slug 480 fallback triangles 10 states
+murk_guardian 348 fallback triangles 10 states
+murk_swarm 320 fallback triangles 10 states
+touched_wolf 560 fallback triangles 10 states
+touched_boar 624 fallback triangles 10 states
+touched_raven 328 fallback triangles 10 states
+touched_raccoon 1052 fallback triangles 10 states
+touched_pike 304 fallback triangles 10 states
+touched_gator 808 fallback triangles 10 states
+touched_eel 704 fallback triangles 10 states
+cave_bat 344 fallback triangles 10 states
+ore_beetle 360 fallback triangles 10 states
+murk_mole 344 fallback triangles 10 states
+harvestman_spider 448 fallback triangles 10 states
+artel_scout 620 fallback triangles 10 states
+artel_thug 620 fallback triangles 10 states
+artel_archer 660 fallback triangles 10 states
+artel_arsonist 736 fallback triangles 10 states
+artel_drover 684 fallback triangles 10 states
+PASS pure recipe, manifest, mode durations and LOD assertions.
+PASS strict tsc recipes.ts
+PASS syntax client/src/mobs/creature-view.ts
+PASS syntax client/src/mobs/mob-lab.ts
+PASS syntax client/src/mobs/recipes.ts
+PASS syntax client/src/mobs/telegraphs.ts
+Final recipe mist_wisp 208
+Final recipe shadow_leaper 416
+Final recipe light_eater 512
+Final recipe murk_slug 480
+Final recipe murk_guardian 348
+Final recipe murk_swarm 320
+Final recipe touched_wolf 752
+Final recipe touched_boar 816
+Final recipe touched_raven 520
+Final recipe touched_raccoon 1244
+Final recipe touched_pike 496
+Final recipe touched_gator 1000
+Final recipe touched_eel 896
+Final recipe cave_bat 344
+Final recipe ore_beetle 360
+Final recipe murk_mole 344
+Final recipe harvestman_spider 448
+Final recipe artel_scout 620
+Final recipe artel_thug 620
+Final recipe artel_archer 660
+Final recipe artel_arsonist 736
+Final recipe artel_drover 684

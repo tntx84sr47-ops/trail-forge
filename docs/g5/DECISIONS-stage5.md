@@ -1,0 +1,5 @@
+- Use A3 additive player + existing VoicePool/master, no changes to old sound recipes. Worker only, 2.8 MB cache; no binary audio shipped.
+- Literature supports certain pitch/structure targets; unverified species formants and fictional sounds are explicitly estimates. No external audio copied.
+- Reduced peak to −15.5 dBFS for additional safety. Do not interpret PCM ceiling as measured iPhone speaker loudness.
+- The contradictory reference to cannon on boss hermit crab is resolved as decorative salvage/metal resonator, not an operable gun; no firearm audio.
+- Story attack IDs and exact radii not available; A3 generic cues must be mapped by B1, no guessed gameplay.

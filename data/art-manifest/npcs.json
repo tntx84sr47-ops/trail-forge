@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "npcs": [
+    {
+      "id": "elder_lakeside",
+      "role": "elder",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/elder_lakeside.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "bun",
+        "hairColor": "#b7ada0",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#586c76",
+        "bottom": "cargo",
+        "bottomColor": "#59493f",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 1,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "elder_forest",
+      "role": "elder",
+      "scale": 0.94,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/elder_forest.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "long",
+        "hairColor": "#b5b0a2",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#657749",
+        "bottom": "cargo",
+        "bottomColor": "#5d4a32",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 1,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "elder_meadow",
+      "role": "elder",
+      "scale": 0.94,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/elder_meadow.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "long",
+        "hairColor": "#c4bfb1",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#8a8c50",
+        "bottom": "cargo",
+        "bottomColor": "#6e5144",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 1,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "elder_ridge",
+      "role": "elder",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/elder_ridge.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "long",
+        "hairColor": "#aea69a",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#706354",
+        "bottom": "cargo",
+        "bottomColor": "#504b42",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 1,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "elder_coast",
+      "role": "elder",
+      "scale": 0.94,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/elder_coast.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "bun",
+        "hairColor": "#bcb4a6",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#63798c",
+        "bottom": "cargo",
+        "bottomColor": "#6b5842",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "keeper_iva",
+      "role": "keeper",
+      "scale": 1,
+      "spirit": true,
+      "portrait": "assets/painted/set9/portraits/keeper_iva.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "long",
+        "hairColor": "#d6d3ec",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#a7a9d2",
+        "bottom": "cargo",
+        "bottomColor": "#b3acd2",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 0,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "captain_soot_npc",
+      "role": "redeemed",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/captain_soot_npc.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "long",
+        "hairColor": "#382c22",
+        "beard": "short",
+        "top": "long",
+        "topColor": "#4a6b8d",
+        "bottom": "cargo",
+        "bottomColor": "#4c3e36",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": "assets/painted/set9/portraits/captain_soot.webp"
+    },
+    {
+      "id": "resident_fisher",
+      "role": "fisher",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_fisher.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#52422f",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#71818a",
+        "bottom": "cargo",
+        "bottomColor": "#635747",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_lumberjack",
+      "role": "lumberjack",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_lumberjack.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#8f5733",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#9a573c",
+        "bottom": "cargo",
+        "bottomColor": "#504735",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.75
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_farmer",
+      "role": "farmer",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_farmer.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "long",
+        "hairColor": "#775036",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#879953",
+        "bottom": "cargo",
+        "bottomColor": "#756243",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 1,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_horsekeeper",
+      "role": "horsekeeper",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_horsekeeper.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "long",
+        "hairColor": "#513b2c",
+        "beard": "stubble",
+        "top": "long",
+        "topColor": "#a77a4c",
+        "bottom": "cargo",
+        "bottomColor": "#594732",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_miner",
+      "role": "miner",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_miner.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#493b2d",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#7b7263",
+        "bottom": "cargo",
+        "bottomColor": "#47423a",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 3,
+        "height": 0.5,
+        "build": 0.75
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_sailor",
+      "role": "sailor",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_sailor.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#aaa196",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#5a7285",
+        "bottom": "cargo",
+        "bottomColor": "#665c49",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_trader",
+      "role": "trader",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_trader.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "long",
+        "hairColor": "#593c2b",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#a95b4f",
+        "bottom": "cargo",
+        "bottomColor": "#6c4939",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 3,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_marketman",
+      "role": "trader",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_marketman.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#4a3528",
+        "beard": "short",
+        "top": "long",
+        "topColor": "#a78554",
+        "bottom": "cargo",
+        "bottomColor": "#5c4737",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 3,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_smith",
+      "role": "smith",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_smith.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#a89c90",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#766451",
+        "bottom": "cargo",
+        "bottomColor": "#53463d",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_herbalist",
+      "role": "herbalist",
+      "scale": 1,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_herbalist.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "bun",
+        "hairColor": "#755235",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#68824b",
+        "bottom": "cargo",
+        "bottomColor": "#594a38",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 1,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_child_girl",
+      "role": "child",
+      "scale": 0.66,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_child_girl.webp",
+      "look": {
+        "gender": "female",
+        "hairStyle": "long",
+        "hairColor": "#9b6d39",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#e0ba64",
+        "bottom": "cargo",
+        "bottomColor": "#79905a",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 1,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "resident_child_boy",
+      "role": "child",
+      "scale": 0.68,
+      "spirit": false,
+      "portrait": "assets/painted/set9/portraits/resident_child_boy.webp",
+      "look": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#775034",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#a96c49",
+        "bottom": "cargo",
+        "bottomColor": "#657449",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "file": "client/src/mobs/npc-view.ts",
+      "clips": [
+        "idle",
+        "walk",
+        "talk",
+        "work"
+      ],
+      "alternatePortrait": null
+    },
+    {
+      "id": "moon_deer_ally",
+      "file": "client/src/mobs/moon-deer.ts",
+      "clips": [
+        "walk",
+        "wait",
+        "happy"
+      ],
+      "role": "companion",
+      "portrait": null
+    }
+  ]
+}

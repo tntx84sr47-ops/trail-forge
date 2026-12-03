@@ -1,0 +1,1303 @@
+{
+  "version": 1,
+  "mobs": [
+    {
+      "id": "mist_wisp",
+      "file": "client/src/mobs/recipes.ts#mist_wisp",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.1,
+      "sockets": {
+        "eyes": [
+          0,
+          0.73,
+          0.29
+        ],
+        "mouth": [
+          0,
+          0.61,
+          0.29
+        ],
+        "tail": [
+          0,
+          0.275,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.7150000000000001,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "mist_wisp_breath",
+        "mist_wisp_dissolve"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 208,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "shadow_leaper",
+      "file": "client/src/mobs/recipes.ts#shadow_leaper",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.35,
+      "sockets": {
+        "eyes": [
+          0,
+          1.08,
+          0.32
+        ],
+        "mouth": [
+          0,
+          0.9600000000000001,
+          0.32
+        ],
+        "tail": [
+          0,
+          0.3375,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.8775000000000001,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "shadow_leaper_cloth",
+        "shadow_leaper_land"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 416,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "light_eater",
+      "file": "client/src/mobs/recipes.ts#light_eater",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.55,
+      "sockets": {
+        "eyes": [
+          0,
+          1.46,
+          0.44
+        ],
+        "mouth": [
+          0,
+          1.3399999999999999,
+          0.44
+        ],
+        "tail": [
+          0,
+          0.3875,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          1.0075,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "light_eater_extinguish",
+        "light_eater_suction"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 512,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "murk_slug",
+      "file": "client/src/mobs/recipes.ts#murk_slug",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.72,
+      "sockets": {
+        "eyes": [
+          0,
+          0.82,
+          0.73
+        ],
+        "mouth": [
+          0,
+          0.7,
+          0.73
+        ],
+        "tail": [
+          0,
+          0.18,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.46799999999999997,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "circle",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "murk_slug_slurp"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 480,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "murk_guardian",
+      "file": "client/src/mobs/recipes.ts#murk_guardian",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 2.15,
+      "sockets": {
+        "eyes": [
+          0,
+          1.88,
+          0.33
+        ],
+        "mouth": [
+          0,
+          1.7599999999999998,
+          0.33
+        ],
+        "tail": [
+          0,
+          0.5375,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          1.3975,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "circle",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "murk_guardian_step",
+        "murk_guardian_wood_crack",
+        "murk_guardian_groan"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 348,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "murk_swarm",
+      "file": "client/src/mobs/recipes.ts#murk_swarm",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.9,
+      "sockets": {
+        "eyes": [
+          0,
+          0.8,
+          0.36
+        ],
+        "mouth": [
+          0,
+          0.68,
+          0.36
+        ],
+        "tail": [
+          0,
+          0.225,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.5850000000000001,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "circle",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "murk_swarm_buzz"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 320,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "touched_wolf",
+      "file": "client/src/mobs/recipes.ts#touched_wolf",
+      "renderer": "procedural_instanced",
+      "reuse": "wolf",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.4849999999999999,
+      "sockets": {
+        "eyes": [
+          0,
+          1.107,
+          0.7748
+        ],
+        "mouth": [
+          0,
+          0.987,
+          0.7748
+        ],
+        "tail": [
+          0,
+          0.37124999999999997,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.9652499999999999,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "touched_wolf_growl",
+        "touched_wolf_howl",
+        "touched_wolf_bark",
+        "touched_wolf_breath"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 752,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "touched_boar",
+      "file": "client/src/mobs/recipes.ts#touched_boar",
+      "renderer": "procedural_instanced",
+      "reuse": "boar",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.188,
+      "sockets": {
+        "eyes": [
+          0,
+          0.8855999999999999,
+          0.7964
+        ],
+        "mouth": [
+          0,
+          0.7656,
+          0.7964
+        ],
+        "tail": [
+          0,
+          0.297,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.7722,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "touched_boar_grunt",
+        "touched_boar_squeal",
+        "touched_boar_snort"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 816,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "touched_raven",
+      "file": "client/src/mobs/recipes.ts#touched_raven",
+      "renderer": "procedural_instanced",
+      "reuse": "bird",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.85,
+      "sockets": {
+        "eyes": [
+          0,
+          0.76,
+          0.39
+        ],
+        "mouth": [
+          0,
+          0.64,
+          0.39
+        ],
+        "tail": [
+          0,
+          0.2125,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.5525,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "touched_raven_caw"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 520,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "touched_raccoon",
+      "file": "client/src/mobs/recipes.ts#touched_raccoon",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.759,
+      "sockets": {
+        "eyes": [
+          0,
+          0.69,
+          0.73
+        ],
+        "mouth": [
+          0,
+          0.57,
+          0.73
+        ],
+        "tail": [
+          0,
+          0.18975,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.49335,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "touched_raccoon_chitter"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 1244,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "touched_pike",
+      "file": "client/src/mobs/recipes.ts#touched_pike",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.52,
+      "sockets": {
+        "eyes": [
+          0,
+          0.38,
+          0.83
+        ],
+        "mouth": [
+          0,
+          0.26,
+          0.83
+        ],
+        "tail": [
+          0,
+          0.13,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.338,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "strip",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "touched_pike_rush",
+        "touched_pike_splash"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 496,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "touched_gator",
+      "file": "client/src/mobs/recipes.ts#touched_gator",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.62,
+      "sockets": {
+        "eyes": [
+          0,
+          0.47,
+          0.67
+        ],
+        "mouth": [
+          0,
+          0.35,
+          0.67
+        ],
+        "tail": [
+          0,
+          0.155,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.403,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "touched_gator_hiss",
+        "touched_gator_bellow"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 1000,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "touched_eel",
+      "file": "client/src/mobs/recipes.ts#touched_eel",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.52,
+      "sockets": {
+        "eyes": [
+          0,
+          0.38,
+          1.16
+        ],
+        "mouth": [
+          0,
+          0.26,
+          1.16
+        ],
+        "tail": [
+          0,
+          0.13,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.338,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "strip",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "touched_eel_discharge",
+        "touched_eel_swim"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 896,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "cave_bat",
+      "file": "client/src/mobs/recipes.ts#cave_bat",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.85,
+      "sockets": {
+        "eyes": [
+          0,
+          0.76,
+          0.39
+        ],
+        "mouth": [
+          0,
+          0.64,
+          0.39
+        ],
+        "tail": [
+          0,
+          0.2125,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.5525,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "cave_bat_click",
+        "cave_bat_wing"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 344,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "ore_beetle",
+      "file": "client/src/mobs/recipes.ts#ore_beetle",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.8,
+      "sockets": {
+        "eyes": [
+          0,
+          0.55,
+          0.74
+        ],
+        "mouth": [
+          0,
+          0.43000000000000005,
+          0.74
+        ],
+        "tail": [
+          0,
+          0.2,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.52,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "ore_beetle_chirrup",
+        "ore_beetle_shell"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 360,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "murk_mole",
+      "file": "client/src/mobs/recipes.ts#murk_mole",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.78,
+      "sockets": {
+        "eyes": [
+          0,
+          0.65,
+          0.75
+        ],
+        "mouth": [
+          0,
+          0.53,
+          0.75
+        ],
+        "tail": [
+          0,
+          0.195,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.507,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "murk_mole_dig",
+        "murk_mole_fall"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 344,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "harvestman_spider",
+      "file": "client/src/mobs/recipes.ts#harvestman_spider",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 0.85,
+      "sockets": {
+        "eyes": [
+          0,
+          0.69,
+          0.53
+        ],
+        "mouth": [
+          0,
+          0.57,
+          0.53
+        ],
+        "tail": [
+          0,
+          0.2125,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          0.5525,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "harvestman_spider_feet",
+        "harvestman_spider_silk"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 448,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "artel_scout",
+      "file": "client/src/mobs/recipes.ts#artel_scout",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.8,
+      "sockets": {
+        "eyes": [
+          0,
+          1.5,
+          0.23
+        ],
+        "mouth": [
+          0,
+          1.38,
+          0.23
+        ],
+        "tail": [
+          0,
+          0.45,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          1.1700000000000002,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "artel_scout_step",
+        "artel_scout_gear"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 620,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "artel_thug",
+      "file": "client/src/mobs/recipes.ts#artel_thug",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 2.03,
+      "sockets": {
+        "eyes": [
+          0,
+          1.5,
+          0.23
+        ],
+        "mouth": [
+          0,
+          1.38,
+          0.23
+        ],
+        "tail": [
+          0,
+          0.5075,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          1.3195,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "artel_thug_step",
+        "artel_thug_gear"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 620,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "artel_archer",
+      "file": "client/src/mobs/recipes.ts#artel_archer",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.8,
+      "sockets": {
+        "eyes": [
+          0,
+          1.5,
+          0.23
+        ],
+        "mouth": [
+          0,
+          1.38,
+          0.23
+        ],
+        "tail": [
+          0,
+          0.45,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          1.1700000000000002,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "strip",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "artel_archer_step",
+        "artel_archer_gear"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 660,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "artel_arsonist",
+      "file": "client/src/mobs/recipes.ts#artel_arsonist",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.8,
+      "sockets": {
+        "eyes": [
+          0,
+          1.5,
+          0.23
+        ],
+        "mouth": [
+          0,
+          1.38,
+          0.23
+        ],
+        "tail": [
+          0,
+          0.45,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          1.1700000000000002,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "artel_arsonist_step",
+        "artel_arsonist_gear"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 736,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    },
+    {
+      "id": "artel_drover",
+      "file": "client/src/mobs/recipes.ts#artel_drover",
+      "renderer": "procedural_instanced",
+      "reuse": null,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "telegraph",
+        "attack",
+        "stagger",
+        "calmed",
+        "flee",
+        "dissolve",
+        "sleep"
+      ],
+      "height": 1.8,
+      "sockets": {
+        "eyes": [
+          0,
+          1.5,
+          0.23
+        ],
+        "mouth": [
+          0,
+          1.38,
+          0.23
+        ],
+        "tail": [
+          0,
+          0.45,
+          -0.6
+        ],
+        "weak_point": [
+          0,
+          1.1700000000000002,
+          0.25
+        ]
+      },
+      "telegraph": {
+        "shape": "cone",
+        "radius": 1.6,
+        "length": 2.5,
+        "angle": 1.0471975511965976,
+        "provisional": true
+      },
+      "soundIds": [
+        "artel_drover_step",
+        "artel_drover_gear"
+      ],
+      "albumCard": null,
+      "budget": {
+        "fallbackTriangles": 684,
+        "maxTriangles": 1500,
+        "materials": 1,
+        "bones": 0
+      }
+    }
+  ]
+}
