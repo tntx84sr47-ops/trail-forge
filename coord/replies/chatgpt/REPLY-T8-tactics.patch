@@ -1,0 +1,1749 @@
+diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
+--- a/shared/combat/bosses.ts
++++ b/shared/combat/bosses.ts
+@@ -1,272 +1,283 @@
+-/**
+- * B1 stage 2 — the 15 bosses on top of the stage-1 core (mobs.ts). Deterministic, server-authoritative.
+- *
+- * A boss has a bar (Family: calm points, Hardcore: health) and three phases (bar fraction 0.66 / 0.33). Each phase
+- * unlocks one more attack (data/bosses.json, from the art manifest). Attacks use the same telegraph rule as mobs:
+- * the shape is shown first (Family ≥ 1.2 s, Hardcore ≥ 0.6 s), a circle lands where the target stood, cone/strip
+- * start at the boss. Family hits add tiredness, never health. Net/lasso stagger the boss (damage ×2 for 2.5 s).
+- * A phase change gives everybody 2 s of quiet. Puzzle bosses have no attacks and only calm.
+- * Finishing a boss emits `{type:'boss', name:'calmed'|'defeated'}`; Q1 turns that into the `boss:<id>` signal.
+- */
+-import type { GameEvent, GameState } from '../types.ts';
+-import bossesJson from '../../data/bosses.json';
+-import {
+-  FAMILY_MIN_TELE,
+-  HARDCORE_MIN_TELE,
+-  ensureCombat,
+-  inShapeAt,
+-  playersOf,
+-  strikePlayer,
+-  type CombatEnv,
+-  type MobAttack,
+-} from './mobs.ts';
+-
+-export interface BossAttack extends MobAttack {
+-  fromPhase: number;
+-}
+-export interface BossDef {
+-  id: string;
+-  driver: 'combat' | 'story' | 'puzzle';
+-  quest: string | null;
+-  height: number;
+-  calm: number;
+-  hp: number;
+-  walk: number;
+-  sight: number;
+-  arena: number;
+-  phases: [number, number];
+-  staggerSec: number;
+-  staggerMul: number;
+-  phaseSec: number;
+-  attacks: BossAttack[];
+-  notes: string;
+-}
+-export type BossMode = 'idle' | 'approach' | 'telegraph' | 'attack' | 'recover' | 'stagger' | 'phase' | 'calmed' | 'defeated';
+-export interface BossState {
+-  uid: string;
+-  id: string;
+-  x: number;
+-  y: number;
+-  z: number;
+-  yaw: number;
+-  mode: BossMode;
+-  t: number;
+-  bar: number;
+-  barMax: number;
+-  phase: 1 | 2 | 3;
+-  /** Index into this phase's attack list of the next attack. */
+-  next: number;
+-  cur: string | null;
+-  home: { x: number; z: number };
+-  aim?: { x: number; z: number; yaw: number };
+-  /** Bar points that came from stagger bonus are not tracked; this is only for the HUD. */
+-  hits: number;
+-  /** Net catches (Captain Soot: three nets finish him). */
+-  nets?: number;
+-}
+-
+-export const BOSS_DEFS: Record<string, BossDef> = Object.fromEntries((bossesJson as unknown as { bosses: BossDef[] }).bosses.map((b) => [b.id, b]));
+-export const BOSS_IDS = Object.keys(BOSS_DEFS);
+-export const MAX_BOSSES = 2;
+-
+-export const bossesOf = (state: GameState): BossState[] => (ensureCombat(state).bosses ??= []);
+-
+-const phaseOf = (frac: number, def: BossDef): 1 | 2 | 3 => (frac <= def.phases[1] ? 3 : frac <= def.phases[0] ? 2 : 1);
+-
+-function setMode(b: BossState, mode: BossMode): void {
+-  if (b.mode !== mode) {
+-    b.mode = mode;
+-    b.t = 0;
+-  }
+-}
+-
+-const ev = (b: BossState, name: string, extra: Partial<Extract<GameEvent, { type: 'boss' }>> = {}): GameEvent => ({
+-  type: 'boss',
+-  name,
+-  uid: b.uid,
+-  boss: b.id,
+-  x: b.x,
+-  z: b.z,
+-  yaw: b.yaw,
+-  phase: b.phase,
+-  ...extra,
+-});
+-
+-/** Brings a boss into the world (an arena trigger, a quest site or a test). One of each id at a time. */
+-export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv): BossState | null {
+-  const def = BOSS_DEFS[id];
+-  const list = bossesOf(state);
+-  if (!def || def.driver === 'story' || list.length >= MAX_BOSSES || list.some((b) => b.id === id && b.mode !== 'calmed' && b.mode !== 'defeated')) return null;
+-  const c = ensureCombat(state);
+-  const bar = state.familyMode ? def.calm : Math.max(def.hp, def.calm);
+-  const b: BossState = {
+-    uid: `b${++c.seq}`,
+-    id,
+-    x,
+-    y: env.heightAt(x, z),
+-    z,
+-    yaw: 0,
+-    mode: 'idle',
+-    t: 0,
+-    bar,
+-    barMax: bar,
+-    phase: 1,
+-    next: 0,
+-    cur: null,
+-    home: { x, z },
+-    hits: 0,
+-  };
+-  list.push(b);
+-  env.events.push(ev(b, 'spawn'));
+-  return b;
+-}
+-
+-const attacksFor = (def: BossDef, phase: number): BossAttack[] => def.attacks.filter((a) => a.fromPhase <= phase);
+-const teleFor = (state: GameState, a: BossAttack): number => (state.familyMode ? Math.max(FAMILY_MIN_TELE, a.tele) : Math.max(HARDCORE_MIN_TELE, a.teleHC));
+-
+-/** Calm (Family) or damage (Hardcore). Returns true when it finished the boss. */
+-export function hurtBoss(state: GameState, b: BossState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
+-  if (b.mode === 'calmed' || b.mode === 'defeated' || b.mode === 'phase') return false;
+-  const def = BOSS_DEFS[b.id]!;
+-  const mul = b.mode === 'stagger' ? def.staggerMul : 1;
+-  if (b.id === 'boss_captain_soot' && how === 'net') {
+-    // Per the art notes: three net catches finish the chase.
+-    b.nets = (b.nets ?? 0) + 1;
+-    if (b.nets >= 3) amount = Math.max(amount, b.bar);
+-  }
+-  b.bar = Math.max(0, b.bar - amount * mul);
+-  b.hits++;
+-  env.events.push(ev(b, 'hit', { how }));
+-  if (b.bar <= 0) {
+-    const name = state.familyMode ? 'calmed' : 'defeated';
+-    setMode(b, name);
+-    env.events.push(ev(b, name));
+-    return true;
+-  }
+-  const np = phaseOf(b.bar / b.barMax, def);
+-  if (np > b.phase) {
+-    b.phase = np;
+-    b.next = 0;
+-    setMode(b, 'phase');
+-    env.events.push(ev(b, 'phase', { phase: np }));
+-  } else if ((how === 'net' || how === 'lasso') && def.attacks.length) {
+-    setMode(b, 'stagger');
+-    env.events.push(ev(b, 'stagger'));
+-  }
+-  return false;
+-}
+-
+-export function hitBossAt(
+-  state: GameState,
+-  x: number,
+-  y: number,
+-  z: number,
+-  how: 'net' | 'dart' | 'lasso' | 'sling',
+-  env: CombatEnv,
+-  radius = 1.6,
+-): BossState | null {
+-  const list = state.combat?.bosses;
+-  if (!list) return null;
+-  for (const b of list) {
+-    if (b.mode === 'calmed' || b.mode === 'defeated') continue;
+-    const def = BOSS_DEFS[b.id]!;
+-    if (Math.hypot(b.x - x, b.z - z) < radius + def.height * 0.45 && Math.abs(b.y + def.height * 0.5 - y) < def.height * 0.7 + 1.2) {
+-      hurtBoss(state, b, how === 'net' ? 45 : how === 'dart' ? 30 : how === 'lasso' ? 25 : 20, env, how);
+-      return b;
+-    }
+-  }
+-  return null;
+-}
+-
+-export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
+-  const list = state.combat?.bosses;
+-  if (!list || !list.length) return;
+-  const players = playersOf(state);
+-  const c = ensureCombat(state);
+-  for (let i = list.length - 1; i >= 0; i--) {
+-    const b = list[i]!;
+-    const def = BOSS_DEFS[b.id]!;
+-    b.t += dt;
+-    if (b.mode === 'calmed' || b.mode === 'defeated') {
+-      if (b.t > 12) list.splice(i, 1);
+-      continue;
+-    }
+-    // Nobody resting counts as present; resting players are ignored (Family).
+-    const live = players.filter((p) => !(c.rest[p.id]! > 0));
+-    let near: (typeof players)[number] | null = null;
+-    let nd = Infinity;
+-    for (const p of live) {
+-      const d = Math.hypot(p.pos.x - b.x, p.pos.z - b.z);
+-      if (d < nd) {
+-        nd = d;
+-        near = p;
+-      }
+-    }
+-    const inArena = near && Math.hypot(near.pos.x - b.home.x, near.pos.z - b.home.z) <= def.arena;
+-    if (!near || !inArena) {
+-      // Quiet: drift home, never lose the fight's progress (a Family boss is not reset by walking away).
+-      if (Math.hypot(b.x - b.home.x, b.z - b.home.z) > 1) step(b, b.home.x, b.home.z, def.walk * 0.5, dt, env);
+-      if (b.mode !== 'stagger' && b.mode !== 'phase') setMode(b, 'idle');
+-      continue;
+-    }
+-    if (b.mode === 'phase') {
+-      if (b.t >= def.phaseSec) setMode(b, 'approach');
+-      continue;
+-    }
+-    if (b.mode === 'stagger') {
+-      if (b.t >= def.staggerSec) setMode(b, 'approach');
+-      continue;
+-    }
+-    if (!def.attacks.length) {
+-      // Puzzle boss: wanders slowly towards the nearest player and never hurts.
+-      if (nd > 6) step(b, near.pos.x, near.pos.z, def.walk, dt, env);
+-      continue;
+-    }
+-    const list2 = attacksFor(def, b.phase);
+-    const cur = b.cur ? def.attacks.find((a) => a.id === b.cur) : undefined;
+-    if (b.mode === 'idle' || b.mode === 'approach') {
+-      if (b.mode === 'idle') setMode(b, 'approach');
+-      const a = list2[b.next % list2.length]!;
+-      if (nd > a.range * 0.9) step(b, near.pos.x, near.pos.z, def.walk * (b.phase === 3 ? 1.25 : 1), dt, env);
+-      else {
+-        b.cur = a.id;
+-        b.aim = a.shape === 'circle' ? { x: near.pos.x, z: near.pos.z, yaw: b.yaw } : { x: b.x, z: b.z, yaw: Math.atan2(near.pos.x - b.x, near.pos.z - b.z) };
+-        b.yaw = Math.atan2(near.pos.x - b.x, near.pos.z - b.z);
+-        setMode(b, 'telegraph');
+-        env.events.push(ev(b, 'telegraph', { shape: a.shape, radius: a.radius, length: a.length, angle: a.angle, dur: teleFor(state, a), x: b.aim.x, z: b.aim.z, yaw: b.aim.yaw, attack: a.id }));
+-      }
+-    } else if (b.mode === 'telegraph' && cur) {
+-      if (b.t >= teleFor(state, cur)) {
+-        setMode(b, 'attack');
+-        env.events.push(ev(b, 'attack', { attack: cur.id }));
+-        for (const p of live) if (inShapeAt(b.aim ?? b, cur, p.pos.x, p.pos.z)) strikePlayer(state, p, cur.fatigue, cur.dmg, env, (name, extra) => ev(b, name, { x: p.pos.x, z: p.pos.z, ...extra }));
+-      }
+-    } else if (b.mode === 'attack' && cur) {
+-      if (b.t >= 0.3) {
+-        // Breakwood charges in a line: if it ends against a tree it staggers (the quest's trap works the same way).
+-        if (b.id === 'boss_breakwood' && cur.id === 'charge' && state.resources.some((r) => r.kind === 'tree' && r.hp > 0 && Math.hypot(r.x - b.x, r.z - b.z) < 3.2)) {
+-          setMode(b, 'stagger');
+-          env.events.push(ev(b, 'stagger'));
+-        } else setMode(b, 'recover');
+-      }
+-    } else if (b.mode === 'recover' && cur) {
+-      if (b.t >= cur.recover) {
+-        b.next++;
+-        b.cur = null;
+-        b.aim = undefined;
+-        setMode(b, 'approach');
+-      }
+-    } else if (!cur) setMode(b, 'approach');
+-  }
+-}
+-
+-function step(b: BossState, tx: number, tz: number, speed: number, dt: number, env: CombatEnv): void {
+-  const dx = tx - b.x;
+-  const dz = tz - b.z;
+-  const d = Math.hypot(dx, dz) || 1;
+-  b.yaw = Math.atan2(dx, dz);
+-  const s = Math.min(speed * dt, Math.max(0, d - 1));
+-  b.x += (dx / d) * s;
+-  b.z += (dz / d) * s;
+-  b.y = env.heightAt(b.x, b.z);
+-}
++/**
++ * B1 stage 2 — the 15 bosses on top of the stage-1 core (mobs.ts). Deterministic, server-authoritative.
++ *
++ * A boss has a bar (Family: calm points, Hardcore: health) and three phases (bar fraction 0.66 / 0.33). Each phase
++ * unlocks one more attack (data/bosses.json, from the art manifest). Attacks use the same telegraph rule as mobs:
++ * the shape is shown first (Family ≥ 1.2 s, Hardcore ≥ 0.6 s), a circle lands where the target stood, cone/strip
++ * start at the boss. Family hits add tiredness, never health. Net/lasso stagger the boss (damage ×2 for 2.5 s).
++ * A phase change gives everybody 2 s of quiet. Puzzle bosses have no attacks and only calm.
++ * Finishing a boss emits `{type:'boss', name:'calmed'|'defeated'}`; Q1 turns that into the `boss:<id>` signal.
++ */
++import type { GameEvent, GameState } from '../types.ts';
++import bossesJson from '../../data/bosses.json';
++import { guardianLights, guardianExposure, GUARDIAN_LIGHT_SECONDS } from './tactics.ts';
++import {
++  FAMILY_MIN_TELE,
++  HARDCORE_MIN_TELE,
++  ensureCombat,
++  inShapeAt,
++  lightSources,
++  playersOf,
++  strikePlayer,
++  type CombatEnv,
++  type MobAttack,
++} from './mobs.ts';
++
++export interface BossAttack extends MobAttack {
++  fromPhase: number;
++}
++export interface BossDef {
++  id: string;
++  driver: 'combat' | 'story' | 'puzzle';
++  quest: string | null;
++  height: number;
++  calm: number;
++  hp: number;
++  walk: number;
++  sight: number;
++  arena: number;
++  phases: [number, number];
++  staggerSec: number;
++  staggerMul: number;
++  phaseSec: number;
++  attacks: BossAttack[];
++  notes: string;
++}
++export type BossMode = 'idle' | 'approach' | 'telegraph' | 'attack' | 'recover' | 'stagger' | 'phase' | 'calmed' | 'defeated';
++export interface BossState {
++  uid: string;
++  id: string;
++  x: number;
++  y: number;
++  z: number;
++  yaw: number;
++  mode: BossMode;
++  t: number;
++  bar: number;
++  barMax: number;
++  phase: 1 | 2 | 3;
++  /** Index into this phase's attack list of the next attack. */
++  next: number;
++  cur: string | null;
++  home: { x: number; z: number };
++  aim?: { x: number; z: number; yaw: number };
++  /** Bar points that came from stagger bonus are not tracked; this is only for the HUD. */
++  hits: number;
++  /** Net catches (Captain Soot: three nets finish him). */
++  nets?: number;
++  /** Continuous dual-light exposure; once unlocked stays unlocked for this encounter. */
++  lightExposure?: number;
++}
++
++export const BOSS_DEFS: Record<string, BossDef> = Object.fromEntries((bossesJson as unknown as { bosses: BossDef[] }).bosses.map((b) => [b.id, b]));
++export const BOSS_IDS = Object.keys(BOSS_DEFS);
++export const MAX_BOSSES = 2;
++
++export const bossesOf = (state: GameState): BossState[] => (ensureCombat(state).bosses ??= []);
++
++const phaseOf = (frac: number, def: BossDef): 1 | 2 | 3 => (frac <= def.phases[1] ? 3 : frac <= def.phases[0] ? 2 : 1);
++
++function setMode(b: BossState, mode: BossMode): void {
++  if (b.mode !== mode) {
++    b.mode = mode;
++    b.t = 0;
++  }
++}
++
++const ev = (b: BossState, name: string, extra: Partial<Extract<GameEvent, { type: 'boss' }>> = {}): GameEvent => ({
++  type: 'boss',
++  name,
++  uid: b.uid,
++  boss: b.id,
++  x: b.x,
++  z: b.z,
++  yaw: b.yaw,
++  phase: b.phase,
++  ...extra,
++});
++
++/** Brings a boss into the world (an arena trigger, a quest site or a test). One of each id at a time. */
++export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv): BossState | null {
++  const def = BOSS_DEFS[id];
++  const list = bossesOf(state);
++  if (!def || def.driver === 'story' || list.length >= MAX_BOSSES || list.some((b) => b.id === id && b.mode !== 'calmed' && b.mode !== 'defeated')) return null;
++  const c = ensureCombat(state);
++  const bar = state.familyMode ? def.calm : Math.max(def.hp, def.calm);
++  const b: BossState = {
++    uid: `b${++c.seq}`,
++    id,
++    x,
++    y: env.heightAt(x, z),
++    z,
++    yaw: 0,
++    mode: 'idle',
++    t: 0,
++    bar,
++    barMax: bar,
++    phase: 1,
++    next: 0,
++    cur: null,
++    home: { x, z },
++    hits: 0,
++  };
++  list.push(b);
++  env.events.push(ev(b, 'spawn'));
++  return b;
++}
++
++const attacksFor = (def: BossDef, phase: number): BossAttack[] => def.attacks.filter((a) => a.fromPhase <= phase);
++const teleFor = (state: GameState, a: BossAttack): number => (state.familyMode ? Math.max(FAMILY_MIN_TELE, a.tele) : Math.max(HARDCORE_MIN_TELE, a.teleHC));
++
++/** Calm (Family) or damage (Hardcore). Returns true when it finished the boss. */
++export function hurtBoss(state: GameState, b: BossState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
++  if (b.mode === 'calmed' || b.mode === 'defeated' || b.mode === 'phase') return false;
++  const def = BOSS_DEFS[b.id]!;
++  let mul = b.mode === 'stagger' ? def.staggerMul : 1;
++  if (b.id === 'boss_murk_guardian' && state.familyMode && guardianLights(b.x,b.z,lightSources(state))) mul *= 2;
++  if (b.id === 'boss_captain_soot' && how === 'net') {
++    // Per the art notes: three net catches finish the chase.
++    b.nets = (b.nets ?? 0) + 1;
++    if (b.nets >= 3) amount = Math.max(amount, b.bar);
++  }
++  const locked = b.id === 'boss_murk_guardian' && (b.lightExposure ?? 0) < GUARDIAN_LIGHT_SECONDS;
++  // Damage may weaken it, but cannot bypass the dual-light mechanic.
++  b.bar = Math.max(locked ? 1 : 0, b.bar - amount * mul);
++  b.hits++;
++  env.events.push(ev(b, 'hit', { how }));
++  if (b.bar <= 0) {
++    const name = state.familyMode ? 'calmed' : 'defeated';
++    setMode(b, name);
++    env.events.push(ev(b, name));
++    return true;
++  }
++  const np = phaseOf(b.bar / b.barMax, def);
++  if (np > b.phase) {
++    b.phase = np;
++    b.next = 0;
++    setMode(b, 'phase');
++    env.events.push(ev(b, 'phase', { phase: np }));
++  } else if ((how === 'net' || how === 'lasso') && def.attacks.length) {
++    setMode(b, 'stagger');
++    env.events.push(ev(b, 'stagger'));
++  }
++  return false;
++}
++
++export function hitBossAt(
++  state: GameState,
++  x: number,
++  y: number,
++  z: number,
++  how: 'net' | 'dart' | 'lasso' | 'sling',
++  env: CombatEnv,
++  radius = 1.6,
++): BossState | null {
++  const list = state.combat?.bosses;
++  if (!list) return null;
++  for (const b of list) {
++    if (b.mode === 'calmed' || b.mode === 'defeated') continue;
++    const def = BOSS_DEFS[b.id]!;
++    if (Math.hypot(b.x - x, b.z - z) < radius + def.height * 0.45 && Math.abs(b.y + def.height * 0.5 - y) < def.height * 0.7 + 1.2) {
++      hurtBoss(state, b, how === 'net' ? 45 : how === 'dart' ? 30 : how === 'lasso' ? 25 : 20, env, how);
++      return b;
++    }
++  }
++  return null;
++}
++
++export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
++  const list = state.combat?.bosses;
++  if (!list || !list.length) return;
++  const players = playersOf(state);
++  const c = ensureCombat(state);
++  const sources = list.some(b=>b.id === 'boss_murk_guardian') ? lightSources(state) : [];
++  for (let i = list.length - 1; i >= 0; i--) {
++    const b = list[i]!;
++    const def = BOSS_DEFS[b.id]!;
++    b.t += dt;
++    if (b.mode === 'calmed' || b.mode === 'defeated') {
++      if (b.t > 12) list.splice(i, 1);
++      continue;
++    }
++    // Nobody resting counts as present; resting players are ignored (Family).
++    const live = players.filter((p) => !(c.rest[p.id]! > 0));
++    let near: (typeof players)[number] | null = null;
++    let nd = Infinity;
++    for (const p of live) {
++      const d = Math.hypot(p.pos.x - b.x, p.pos.z - b.z);
++      if (d < nd) {
++        nd = d;
++        near = p;
++      }
++    }
++    const inArena = near && Math.hypot(near.pos.x - b.home.x, near.pos.z - b.home.z) <= def.arena;
++    if (b.id === 'boss_murk_guardian') {
++      b.lightExposure = guardianExposure(b.lightExposure ?? 0, !!inArena && guardianLights(b.x,b.z,sources), dt);
++    }
++    if (!near || !inArena) {
++      // Quiet: drift home, never lose the fight's progress (a Family boss is not reset by walking away).
++      if (Math.hypot(b.x - b.home.x, b.z - b.home.z) > 1) step(b, b.home.x, b.home.z, def.walk * 0.5, dt, env);
++      if (b.mode !== 'stagger' && b.mode !== 'phase') setMode(b, 'idle');
++      continue;
++    }
++    if (b.mode === 'phase') {
++      if (b.t >= def.phaseSec) setMode(b, 'approach');
++      continue;
++    }
++    if (b.mode === 'stagger') {
++      if (b.t >= def.staggerSec) setMode(b, 'approach');
++      continue;
++    }
++    if (!def.attacks.length) {
++      // Puzzle boss: wanders slowly towards the nearest player and never hurts.
++      if (nd > 6) step(b, near.pos.x, near.pos.z, def.walk, dt, env);
++      continue;
++    }
++    const list2 = attacksFor(def, b.phase);
++    const cur = b.cur ? def.attacks.find((a) => a.id === b.cur) : undefined;
++    if (b.mode === 'idle' || b.mode === 'approach') {
++      if (b.mode === 'idle') setMode(b, 'approach');
++      const a = list2[b.next % list2.length]!;
++      if (nd > a.range * 0.9) step(b, near.pos.x, near.pos.z, def.walk * (b.phase === 3 ? 1.25 : 1), dt, env);
++      else {
++        b.cur = a.id;
++        b.aim = a.shape === 'circle' ? { x: near.pos.x, z: near.pos.z, yaw: b.yaw } : { x: b.x, z: b.z, yaw: Math.atan2(near.pos.x - b.x, near.pos.z - b.z) };
++        b.yaw = Math.atan2(near.pos.x - b.x, near.pos.z - b.z);
++        setMode(b, 'telegraph');
++        env.events.push(ev(b, 'telegraph', { shape: a.shape, radius: a.radius, length: a.length, angle: a.angle, dur: teleFor(state, a), x: b.aim.x, z: b.aim.z, yaw: b.aim.yaw, attack: a.id }));
++      }
++    } else if (b.mode === 'telegraph' && cur) {
++      if (b.t >= teleFor(state, cur)) {
++        setMode(b, 'attack');
++        env.events.push(ev(b, 'attack', { attack: cur.id }));
++        for (const p of live) if (inShapeAt(b.aim ?? b, cur, p.pos.x, p.pos.z)) strikePlayer(state, p, cur.fatigue, cur.dmg, env, (name, extra) => ev(b, name, { x: p.pos.x, z: p.pos.z, ...extra }));
++      }
++    } else if (b.mode === 'attack' && cur) {
++      if (b.t >= 0.3) {
++        // Breakwood charges in a line: if it ends against a tree it staggers (the quest's trap works the same way).
++        if (b.id === 'boss_breakwood' && cur.id === 'charge' && state.resources.some((r) => r.kind === 'tree' && r.hp > 0 && Math.hypot(r.x - b.x, r.z - b.z) < 3.2)) {
++          setMode(b, 'stagger');
++          env.events.push(ev(b, 'stagger'));
++        } else setMode(b, 'recover');
++      }
++    } else if (b.mode === 'recover' && cur) {
++      if (b.t >= cur.recover) {
++        b.next++;
++        b.cur = null;
++        b.aim = undefined;
++        setMode(b, 'approach');
++      }
++    } else if (!cur) setMode(b, 'approach');
++  }
++}
++
++function step(b: BossState, tx: number, tz: number, speed: number, dt: number, env: CombatEnv): void {
++  const dx = tx - b.x;
++  const dz = tz - b.z;
++  const d = Math.hypot(dx, dz) || 1;
++  b.yaw = Math.atan2(dx, dz);
++  const s = Math.min(speed * dt, Math.max(0, d - 1));
++  b.x += (dx / d) * s;
++  b.z += (dz / d) * s;
++  b.y = env.heightAt(b.x, b.z);
++}
+diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
+--- a/shared/combat/mobs.ts
++++ b/shared/combat/mobs.ts
+@@ -1,545 +1,549 @@
+-/**
+- * B1 stage 1 — combat core (deterministic, no DOM; runs on the server and in single player).
+- *
+- * - Light: campfires, furnaces, the camp, lit story lanterns, villages and every player's hand lantern at night.
+- *   `lightAt(x, z)` is 0..1. The Murk dissolves in light; other mobs flee from it (Rust Crew does not care).
+- * - Perception: sight cone (120°) + hearing (running is loud, crouching is quiet) + light (a lit player is seen further).
+- * - One state machine per mob, driven by data/mobs.json: idle → notice → approach → telegraph → attack → recover,
+- *   plus flee / stagger / calmed / dissolve / sleep. The telegraph lasts at least 1.2 s in Family, 0.6 s in Hardcore.
+- * - Family: mobs have a "calm" bar instead of health, players lose stamina (never health); a player with no stamina
+- *   sits down to rest for 10 s and every mob ignores them. Hardcore: health damage, mob hp.
+- * - Night spawns of mistlings away from light, near players, with caps (iPhone budget).
+- * - Hits: net / sleep dart / lasso calm a mob in Family and hurt it in Hardcore (sling too).
+- *
+- * B1 stage 2+ (Claude-B): pack tactics, bosses, raids, stealing, network interest management — build on this file.
+- */
+-import mobsJson from '../../data/mobs.json';
+-import { createRng } from '../rng.ts';
+-import { hitBossAt, type BossState } from './bosses.ts';
+-import type { GameState, GameEvent, Vec3 } from '../types.ts';
+-
+-export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
+-export type TelegraphShape = 'circle' | 'cone' | 'strip';
+-export interface MobAttack {
+-  id: string;
+-  shape: TelegraphShape;
+-  radius: number;
+-  length: number;
+-  angle: number;
+-  range: number;
+-  fatigue: number;
+-  dmg: number;
+-  tele: number;
+-  teleHC: number;
+-  recover: number;
+-}
+-export interface MobDef {
+-  id: string;
+-  kind: MobKind;
+-  calm: number;
+-  hp: number;
+-  walk: number;
+-  run: number;
+-  sight: number;
+-  hear: number;
+-  lightFear: number;
+-  attack: MobAttack;
+-  pack: [number, number];
+-  spawn?: string;
+-}
+-export type MobMode =
+-  | 'idle'
+-  | 'notice'
+-  | 'approach'
+-  | 'telegraph'
+-  | 'attack'
+-  | 'recover'
+-  | 'flee'
+-  | 'stagger'
+-  | 'calmed'
+-  | 'dissolve'
+-  | 'sleep';
+-
+-export interface MobState {
+-  uid: string;
+-  id: string;
+-  x: number;
+-  y: number;
+-  z: number;
+-  yaw: number;
+-  mode: MobMode;
+-  /** Seconds spent in the current mode. */
+-  t: number;
+-  /** Family: calm bar left (0 = calmed). Hardcore: health left. */
+-  bar: number;
+-  barMax: number;
+-  target: string | null;
+-  home: { x: number; z: number };
+-  /** Telegraph aim fixed when the wind-up starts (where the hit lands). */
+-  aim?: { x: number; z: number; yaw: number };
+-}
+-
+-export interface CombatState {
+-  mobs: MobState[];
+-  /** Players resting after running out of stamina (Family): pid -> seconds left. */
+-  rest: Record<string, number>;
+-  /** Family tiredness 0..100 per player: hits add, it fades 2/s; at 100 the player sits down to rest. */
+-  tired?: Record<string, number>;
+-  rng: number;
+-  seq: number;
+-  spawnT: number;
+-  /** B1 stage 2: active bosses (shared/combat/bosses.ts). */
+-  bosses?: import('./bosses.ts').BossState[];
+-}
+-
+-export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
+-  (mobsJson as unknown as { mobs: MobDef[] }).mobs.map((m) => [m.id, m]),
+-);
+-export const MOB_IDS = Object.keys(MOB_DEFS);
+-
+-export const FAMILY_MIN_TELE = 1.2;
+-export const HARDCORE_MIN_TELE = 0.6;
+-export const REST_SECONDS = 10;
+-export const TIRED_MAX = 100;
+-export const TIRED_FADE = 2;
+-export const MAX_MOBS = 12;
+-export const MAX_MOBS_PER_PLAYER = 6;
+-export const SPAWN_EVERY = 8;
+-export const SIGHT_COS = Math.cos((120 / 2) * (Math.PI / 180));
+-
+-export interface CombatEnv {
+-  events: GameEvent[];
+-  heightAt: (x: number, z: number) => number;
+-}
+-
+-/** Hand-lantern radius every player carries at night (Jacqueline lights hers automatically too). */
+-const HAND_LIGHT = 4.5;
+-/** Hand-lantern strength: below every mob's lightFear, so mistlings still come close — build fires to be safe. */
+-const HAND_LIGHT_K = 0.2;
+-
+-export function isNight(state: GameState): boolean {
+-  return state.timeOfDay < 0.22 || state.timeOfDay > 0.78;
+-}
+-
+-export function ensureCombat(state: GameState): CombatState {
+-  if (!state.combat) state.combat = { mobs: [], rest: {}, rng: (state.seed ^ 0x5bd1e995) >>> 0, seq: 0, spawnT: 0 };
+-  return state.combat;
+-}
+-
+-export interface Pl {
+-  id: string;
+-  pos: Vec3;
+-  crouch: boolean;
+-  sprint: boolean;
+-  vitals: GameState['vitals'];
+-}
+-
+-/** Every member in the room with a body in the world (the active one and the slices). */
+-export function playersOf(state: GameState): Pl[] {
+-  const out: Pl[] = [];
+-  const push = (id: string, p: GameState['player'], v: GameState['vitals']) =>
+-    out.push({ id, pos: p.position, crouch: !!p.crouching, sprint: !!p.sprinting, vitals: v });
+-  push(state.activeId, state.player, state.vitals);
+-  for (const [id, s] of Object.entries(state.slices ?? {})) {
+-    const meta = state.players?.[id];
+-    if (meta && meta.online === false) continue;
+-    if (s?.player && s.vitals) push(id, s.player, s.vitals);
+-  }
+-  return out;
+-}
+-
+-interface Light {
+-  x: number;
+-  z: number;
+-  r: number;
+-  /** Peak strength (1 = fire / lantern). A hand lantern is weak: it keeps you seen, not safe. */
+-  k?: number;
+-}
+-
+-/** All light sources this tick. Daylight counts as light everywhere (the Murk does not stay in the sun). */
+-export function lightSources(state: GameState): Light[] {
+-  const L: Light[] = [];
+-  if (state.camp) L.push({ x: state.camp.x, z: state.camp.z, r: 9 });
+-  for (const b of state.builds ?? []) {
+-    if (b.id === 'campfire') L.push({ x: b.x, z: b.z, r: 8 });
+-    else if (b.id === 'furnace') L.push({ x: b.x, z: b.z, r: 6 });
+-  }
+-  for (const v of state.villages ?? []) {
+-    const c = (v as { center?: { x: number; z: number } }).center;
+-    if (c) L.push({ x: c.x, z: c.z, r: 16 });
+-  }
+-  const st = state.story as { lanternLit?: boolean; sites?: { lantern?: { x: number; z: number } } } | undefined;
+-  if (st?.lanternLit && st.sites?.lantern) L.push({ x: st.sites.lantern.x, z: st.sites.lantern.z, r: 16 });
+-  if (isNight(state)) for (const p of playersOf(state)) L.push({ x: p.pos.x, z: p.pos.z, r: HAND_LIGHT, k: HAND_LIGHT_K });
+-  return L;
+-}
+-
+-/** 0..1 light at a point: 1 at a source, fading to 0 at its radius. Day = at least 0.6 everywhere. */
+-export function lightAt(state: GameState, x: number, z: number, sources = lightSources(state), withDaylight = true): number {
+-  let best = withDaylight && !isNight(state) ? 0.6 : 0;
+-  for (const s of sources) {
+-    const d = Math.hypot(x - s.x, z - s.z);
+-    if (d < s.r) best = Math.max(best, (1 - d / s.r) * (s.k ?? 1));
+-  }
+-  return best;
+-}
+-
+-export function teleSeconds(state: GameState, def: MobDef): number {
+-  return state.familyMode ? Math.max(FAMILY_MIN_TELE, def.attack.tele) : Math.max(HARDCORE_MIN_TELE, def.attack.teleHC);
+-}
+-
+-export function spawnMob(state: GameState, id: string, x: number, z: number, env: CombatEnv): MobState | null {
+-  const def = MOB_DEFS[id];
+-  const c = ensureCombat(state);
+-  if (!def || c.mobs.length >= MAX_MOBS) return null;
+-  const bar = state.familyMode ? def.calm : def.hp;
+-  const m: MobState = {
+-    uid: `m${++c.seq}`,
+-    id,
+-    x,
+-    y: env.heightAt(x, z),
+-    z,
+-    yaw: 0,
+-    mode: 'idle',
+-    t: 0,
+-    bar,
+-    barMax: bar,
+-    target: null,
+-    home: { x, z },
+-  };
+-  c.mobs.push(m);
+-  env.events.push({ type: 'mob', name: 'spawn', uid: m.uid, mob: id, x, z, yaw: 0 });
+-  return m;
+-}
+-
+-function setMode(m: MobState, mode: MobMode): void {
+-  if (m.mode !== mode) {
+-    m.mode = mode;
+-    m.t = 0;
+-  }
+-}
+-
+-function inShape(m: MobState, a: MobAttack, px: number, pz: number): boolean {
+-  return inShapeAt(m.aim ?? { x: m.x, z: m.z, yaw: m.yaw }, a, px, pz);
+-}
+-
+-export function inShapeAt(aim: { x: number; z: number; yaw: number }, a: Pick<MobAttack, 'shape' | 'radius' | 'length' | 'angle'>, px: number, pz: number): boolean {
+-  const dx = px - aim.x;
+-  const dz = pz - aim.z;
+-  const d = Math.hypot(dx, dz);
+-  if (a.shape === 'circle') return d <= a.radius;
+-  const fx = Math.sin(aim.yaw);
+-  const fz = Math.cos(aim.yaw);
+-  const along = dx * fx + dz * fz;
+-  if (a.shape === 'strip') {
+-    const side = Math.abs(dx * fz - dz * fx);
+-    return along >= 0 && along <= a.length && side <= a.radius * 0.5;
+-  }
+-  // cone
+-  if (d > Math.max(a.radius, a.length)) return false;
+-  if (d < 0.3) return true;
+-  return along / d >= Math.cos(a.angle / 2);
+-}
+-
+-/** Can mob m perceive player p right now? */
+-export function perceives(state: GameState, m: MobState, p: Pl, light: number): boolean {
+-  const def = MOB_DEFS[m.id]!;
+-  const dx = p.pos.x - m.x;
+-  const dz = p.pos.z - m.z;
+-  const d = Math.hypot(dx, dz);
+-  const hear = def.hear * (p.sprint ? 1.6 : p.crouch ? 0.35 : 1);
+-  if (d <= hear) return true;
+-  const sight = def.sight * (light > 0.3 ? 1.3 : isNight(state) ? 0.7 : 1);
+-  if (d > sight) return false;
+-  const fx = Math.sin(m.yaw);
+-  const fz = Math.cos(m.yaw);
+-  return d < 1 || (dx * fx + dz * fz) / d >= SIGHT_COS;
+-}
+-
+-function hitPlayer(state: GameState, m: MobState, def: MobDef, p: Pl, env: CombatEnv): void {
+-  strikePlayer(state, p, def.attack.fatigue, def.attack.dmg, env, (name, extra) => ({ type: 'mob', name, uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: name === 'rest' ? 0 : m.yaw, ...extra }));
+-}
+-
+-/** One hit on a player, the same rule for mobs and bosses: Family = stamina + tiredness (never health), Hardcore = health. */
+-export function strikePlayer(
+-  state: GameState,
+-  p: Pl,
+-  fatigue: number,
+-  dmg: number,
+-  env: CombatEnv,
+-  mk: (name: string, extra: { pid: string }) => GameEvent,
+-): void {
+-  const c = ensureCombat(state);
+-  if (state.familyMode) {
+-    p.vitals.stamina = Math.max(0, p.vitals.stamina - fatigue);
+-    const tired = (c.tired ??= {});
+-    tired[p.id] = Math.min(TIRED_MAX, (tired[p.id] ?? 0) + fatigue * 1.5);
+-    env.events.push(mk('tire', { pid: p.id }));
+-    if (tired[p.id]! >= TIRED_MAX && !(c.rest[p.id]! > 0)) {
+-      tired[p.id] = 0;
+-      c.rest[p.id] = REST_SECONDS;
+-      env.events.push(mk('rest', { pid: p.id }));
+-    }
+-  } else {
+-    p.vitals.hp = Math.max(0, p.vitals.hp - dmg);
+-    env.events.push({ type: 'fx', name: 'hurt', x: p.pos.x, y: p.pos.y, z: p.pos.z, pid: p.id });
+-    if (p.vitals.hp <= 0) {
+-      // Same knock-out rule as other Hardcore damage: back to camp with 30 % health.
+-      p.vitals.hp = Math.max(1, p.vitals.maxHp * 0.3);
+-      p.pos.x = state.camp.x;
+-      p.pos.z = state.camp.z + 4;
+-      p.pos.y = env.heightAt(p.pos.x, p.pos.z) + 1;
+-      env.events.push({ type: 'toast', key: 'toast.knocked_out', pid: p.id });
+-    }
+-  }
+-}
+-
+-function moveToward(m: MobState, tx: number, tz: number, speed: number, dt: number, env: CombatEnv, away = false): void {
+-  let dx = tx - m.x;
+-  let dz = tz - m.z;
+-  const d = Math.hypot(dx, dz) || 1;
+-  if (away) {
+-    dx = -dx;
+-    dz = -dz;
+-  }
+-  m.yaw = Math.atan2(dx, dz);
+-  const step = Math.min(speed * dt, away ? speed * dt : Math.max(0, d - 0.8));
+-  m.x += (dx / d) * step;
+-  m.z += (dz / d) * step;
+-  m.y = env.heightAt(m.x, m.z);
+-}
+-
+-/** Calm (Family) or damage (Hardcore) a mob. Returns true when this finished it. */
+-export function hurtMob(state: GameState, m: MobState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
+-  if (m.mode === 'dissolve' || m.mode === 'calmed') return false;
+-  const def = MOB_DEFS[m.id]!;
+-  m.bar = Math.max(0, m.bar - amount);
+-  env.events.push({ type: 'mob', name: 'hit', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw, how });
+-  if (m.bar <= 0) {
+-    if (def.kind === 'murk') {
+-      setMode(m, 'dissolve');
+-      env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+-    } else {
+-      setMode(m, 'calmed');
+-      env.events.push({ type: 'mob', name: 'calmed', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+-    }
+-    return true;
+-  }
+-  if (how === 'net' || how === 'lasso') setMode(m, 'stagger');
+-  else if (how === 'dart' && state.familyMode) setMode(m, 'sleep');
+-  return false;
+-}
+-
+-/** Projectile / lasso hit test against mobs. Returns the mob hit (if any). */
+-export function hitMobAt(
+-  state: GameState,
+-  x: number,
+-  y: number,
+-  z: number,
+-  how: 'net' | 'dart' | 'lasso' | 'sling',
+-  env: CombatEnv,
+-  radius = 1.6,
+-): MobState | BossState | null {
+-  const c = state.combat;
+-  if (!c) return null;
+-  for (const m of c.mobs) {
+-    if (m.mode === 'dissolve' || m.mode === 'calmed') continue;
+-    if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < 2.2) {
+-      const amount = how === 'net' ? 45 : how === 'dart' ? 30 : how === 'lasso' ? 25 : 20;
+-      hurtMob(state, m, amount, env, how);
+-      return m;
+-    }
+-  }
+-  return hitBossAt(state, x, y, z, how, env, radius);
+-}
+-
+-function nightSpawn(state: GameState, c: CombatState, dt: number, env: CombatEnv, players: Pl[], sources: Light[]): void {
+-  c.spawnT += dt;
+-  if (c.spawnT < SPAWN_EVERY) return;
+-  c.spawnT = 0;
+-  if (!isNight(state) || !players.length) return;
+-  const rng = createRng(0);
+-  rng.setState(c.rng);
+-  const cap = Math.min(MAX_MOBS, MAX_MOBS_PER_PLAYER * players.length);
+-  const p = players[Math.floor(rng.next() * players.length)]!;
+-  const near = c.mobs.filter((m) => Math.hypot(m.x - p.pos.x, m.z - p.pos.z) < 45).length;
+-  if (c.mobs.length >= cap || near >= MAX_MOBS_PER_PLAYER) {
+-    c.rng = rng.getState();
+-    return;
+-  }
+-  // A dark spot 25–40 m from the player; a few tries, then give up until the next timer.
+-  for (let tries = 0; tries < 6; tries++) {
+-    const a = rng.next() * Math.PI * 2;
+-    const r = 25 + rng.next() * 15;
+-    const x = p.pos.x + Math.cos(a) * r;
+-    const z = p.pos.z + Math.sin(a) * r;
+-    if (lightAt(state, x, z, sources) > 0.05) continue;
+-    const roll = rng.next();
+-    const id = roll < 0.7 ? 'mist_wisp' : roll < 0.9 ? 'shadow_leaper' : 'murk_swarm';
+-    const def = MOB_DEFS[id]!;
+-    const n = id === 'mist_wisp' ? def.pack[0] + Math.floor(rng.next() * (def.pack[1] - def.pack[0] + 1)) : 1;
+-    for (let i = 0; i < n && c.mobs.length < cap; i++) spawnMob(state, id, x + (rng.next() - 0.5) * 3, z + (rng.next() - 0.5) * 3, env);
+-    break;
+-  }
+-  c.rng = rng.getState();
+-}
+-
+-/** One world step for every mob. Call once per tick from the shared world update. */
+-export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
+-  const c = ensureCombat(state);
+-  const players = playersOf(state);
+-  const sources = lightSources(state);
+-  for (const [pid, left] of Object.entries(c.rest)) {
+-    const l = left - dt;
+-    if (l <= 0) {
+-      delete c.rest[pid];
+-      const p = players.find((q) => q.id === pid);
+-      if (p) p.vitals.stamina = Math.max(p.vitals.stamina, p.vitals.maxStamina * 0.6);
+-    } else c.rest[pid] = l;
+-  }
+-  if (c.tired) for (const pid of Object.keys(c.tired)) {
+-    c.tired[pid] = Math.max(0, c.tired[pid]! - TIRED_FADE * dt);
+-    if (!c.tired[pid]) delete c.tired[pid];
+-  }
+-  nightSpawn(state, c, dt, env, players, sources);
+-  const awake = players.filter((p) => !(c.rest[p.id]! > 0));
+-
+-  for (let i = c.mobs.length - 1; i >= 0; i--) {
+-    const m = c.mobs[i]!;
+-    const def = MOB_DEFS[m.id];
+-    if (!def) {
+-      c.mobs.splice(i, 1);
+-      continue;
+-    }
+-    m.t += dt;
+-    // The Murk melts in daylight too; animals and people only react to fires and lanterns.
+-    const light = lightAt(state, m.x, m.z, sources, def.kind === 'murk');
+-    // Finished mobs leave the world.
+-    if (m.mode === 'dissolve') {
+-      if (m.t > 1.2) c.mobs.splice(i, 1);
+-      continue;
+-    }
+-    if (m.mode === 'calmed') {
+-      if (m.t > 6) c.mobs.splice(i, 1);
+-      continue;
+-    }
+-    // The Murk melts in light (sunrise included); others back off from it.
+-    if (def.lightFear <= 1 && light >= def.lightFear) {
+-      if (def.kind === 'murk') {
+-        m.bar = Math.max(0, m.bar - dt * 60 * light);
+-        if (m.bar <= 0) {
+-          setMode(m, 'dissolve');
+-          env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+-          continue;
+-        }
+-      }
+-      if (m.mode !== 'stagger' && m.mode !== 'sleep') setMode(m, 'flee');
+-    }
+-    if (m.mode === 'stagger') {
+-      if (m.t > 1.6) setMode(m, 'recover');
+-      continue;
+-    }
+-    if (m.mode === 'sleep') {
+-      if (m.t > 5) setMode(m, 'idle');
+-      continue;
+-    }
+-    if (m.mode === 'flee') {
+-      const src = sources.reduce<Light | null>((b, s) => {
+-        const d = Math.hypot(m.x - s.x, m.z - s.z);
+-        return d < s.r && (!b || d < Math.hypot(m.x - b.x, m.z - b.z)) ? s : b;
+-      }, null);
+-      if (src) moveToward(m, src.x, src.z, def.run, dt, env, true);
+-      if (light < def.lightFear * 0.6 && m.t > 1.5) setMode(m, 'idle');
+-      if (m.t > 12) {
+-        c.mobs.splice(i, 1); // ran off for good
+-        env.events.push({ type: 'mob', name: 'gone', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+-      }
+-      continue;
+-    }
+-
+-    const target = m.target ? awake.find((p) => p.id === m.target) ?? null : null;
+-    switch (m.mode) {
+-      case 'idle': {
+-        const seen = awake
+-          .filter((p) => perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
+-          .sort((a, b) => Math.hypot(a.pos.x - m.x, a.pos.z - m.z) - Math.hypot(b.pos.x - m.x, b.pos.z - m.z))[0];
+-        if (seen) {
+-          m.target = seen.id;
+-          setMode(m, 'notice');
+-          env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+-        } else {
+-          // Wander slowly around home.
+-          const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
+-          moveToward(m, m.home.x + Math.cos(a) * 4, m.home.z + Math.sin(a) * 4, def.walk * 0.5, dt, env);
+-        }
+-        break;
+-      }
+-      case 'notice':
+-        if (!target) setMode(m, 'idle');
+-        else {
+-          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
+-          if (m.t > 0.6) setMode(m, 'approach');
+-        }
+-        break;
+-      case 'approach': {
+-        if (!target) {
+-          m.target = null;
+-          setMode(m, 'idle');
+-          break;
+-        }
+-        const d = Math.hypot(target.pos.x - m.x, target.pos.z - m.z);
+-        if (d > def.sight * 1.8) {
+-          m.target = null;
+-          setMode(m, 'idle');
+-          break;
+-        }
+-        // A cone or strip must actually reach the target; a circle is thrown/landed at range.
+-        const a0 = def.attack;
+-        const reach = a0.shape === 'circle' ? a0.range : Math.min(a0.range, Math.max(a0.radius, a0.length) * 0.9);
+-        if (d <= reach) {
+-          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
+-          const a = def.attack;
+-          // Cones and strips start at the mob; a circle lands where the target stood when the wind-up began
+-          // (step out of it before the telegraph ends).
+-          m.aim = a.shape === 'circle' ? { x: target.pos.x, z: target.pos.z, yaw: m.yaw } : { x: m.x, z: m.z, yaw: m.yaw };
+-          setMode(m, 'telegraph');
+-          env.events.push({
+-            type: 'mob',
+-            name: 'telegraph',
+-            uid: m.uid,
+-            mob: m.id,
+-            x: m.aim.x,
+-            z: m.aim.z,
+-            yaw: m.yaw,
+-            shape: a.shape,
+-            radius: a.radius,
+-            length: a.length,
+-            angle: a.angle,
+-            dur: teleSeconds(state, def),
+-          });
+-          break;
+-        }
+-        moveToward(m, target.pos.x, target.pos.z, d > 8 ? def.run : def.walk, dt, env);
+-        break;
+-      }
+-      case 'telegraph':
+-        if (m.t >= teleSeconds(state, def)) {
+-          setMode(m, 'attack');
+-          env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+-          for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env);
+-        }
+-        break;
+-      case 'attack':
+-        if (m.t > 0.35) setMode(m, 'recover');
+-        break;
+-      case 'recover':
+-        if (m.t > def.attack.recover) setMode(m, target ? 'approach' : 'idle');
+-        break;
+-    }
+-  }
+-}
+-
+-/** Mobs a client should draw: everything, in a stable order (for renderers and tests). */
+-export function visibleMobs(state: GameState): readonly MobState[] {
+-  return state.combat?.mobs ?? [];
+-}
++/**
++ * B1 stage 1 — combat core (deterministic, no DOM; runs on the server and in single player).
++ *
++ * - Light: campfires, furnaces, the camp, lit story lanterns, villages and every player's hand lantern at night.
++ *   `lightAt(x, z)` is 0..1. The Murk dissolves in light; other mobs flee from it (Rust Crew does not care).
++ * - Perception: sight cone (120°) + hearing (running is loud, crouching is quiet) + light (a lit player is seen further).
++ * - One state machine per mob, driven by data/mobs.json: idle → notice → approach → telegraph → attack → recover,
++ *   plus flee / stagger / calmed / dissolve / sleep. The telegraph lasts at least 1.2 s in Family, 0.6 s in Hardcore.
++ * - Family: mobs have a "calm" bar instead of health, players lose stamina (never health); a player with no stamina
++ *   sits down to rest for 10 s and every mob ignores them. Hardcore: health damage, mob hp.
++ * - Night spawns of mistlings away from light, near players, with caps (iPhone budget).
++ * - Hits: net / sleep dart / lasso calm a mob in Family and hurt it in Hardcore (sling too).
++ *
++ * B1 stage 2+ (Claude-B): pack tactics, bosses, raids, stealing, network interest management — build on this file.
++ */
++import mobsJson from '../../data/mobs.json';
++import { createRng } from '../rng.ts';
++import { wolfApproach } from './tactics.ts';
++import { hitBossAt, type BossState } from './bosses.ts';
++import type { GameState, GameEvent, Vec3 } from '../types.ts';
++
++export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
++export type TelegraphShape = 'circle' | 'cone' | 'strip';
++export interface MobAttack {
++  id: string;
++  shape: TelegraphShape;
++  radius: number;
++  length: number;
++  angle: number;
++  range: number;
++  fatigue: number;
++  dmg: number;
++  tele: number;
++  teleHC: number;
++  recover: number;
++}
++export interface MobDef {
++  id: string;
++  kind: MobKind;
++  calm: number;
++  hp: number;
++  walk: number;
++  run: number;
++  sight: number;
++  hear: number;
++  lightFear: number;
++  attack: MobAttack;
++  pack: [number, number];
++  spawn?: string;
++}
++export type MobMode =
++  | 'idle'
++  | 'notice'
++  | 'approach'
++  | 'telegraph'
++  | 'attack'
++  | 'recover'
++  | 'flee'
++  | 'stagger'
++  | 'calmed'
++  | 'dissolve'
++  | 'sleep';
++
++export interface MobState {
++  uid: string;
++  id: string;
++  x: number;
++  y: number;
++  z: number;
++  yaw: number;
++  mode: MobMode;
++  /** Seconds spent in the current mode. */
++  t: number;
++  /** Family: calm bar left (0 = calmed). Hardcore: health left. */
++  bar: number;
++  barMax: number;
++  target: string | null;
++  home: { x: number; z: number };
++  /** Telegraph aim fixed when the wind-up starts (where the hit lands). */
++  aim?: { x: number; z: number; yaw: number };
++}
++
++export interface CombatState {
++  mobs: MobState[];
++  /** Players resting after running out of stamina (Family): pid -> seconds left. */
++  rest: Record<string, number>;
++  /** Family tiredness 0..100 per player: hits add, it fades 2/s; at 100 the player sits down to rest. */
++  tired?: Record<string, number>;
++  rng: number;
++  seq: number;
++  spawnT: number;
++  /** B1 stage 2: active bosses (shared/combat/bosses.ts). */
++  bosses?: import('./bosses.ts').BossState[];
++}
++
++export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
++  (mobsJson as unknown as { mobs: MobDef[] }).mobs.map((m) => [m.id, m]),
++);
++export const MOB_IDS = Object.keys(MOB_DEFS);
++
++export const FAMILY_MIN_TELE = 1.2;
++export const HARDCORE_MIN_TELE = 0.6;
++export const REST_SECONDS = 10;
++export const TIRED_MAX = 100;
++export const TIRED_FADE = 2;
++export const MAX_MOBS = 12;
++export const MAX_MOBS_PER_PLAYER = 6;
++export const SPAWN_EVERY = 8;
++export const SIGHT_COS = Math.cos((120 / 2) * (Math.PI / 180));
++
++export interface CombatEnv {
++  events: GameEvent[];
++  heightAt: (x: number, z: number) => number;
++}
++
++/** Hand-lantern radius every player carries at night (Jacqueline lights hers automatically too). */
++const HAND_LIGHT = 4.5;
++/** Hand-lantern strength: below every mob's lightFear, so mistlings still come close — build fires to be safe. */
++const HAND_LIGHT_K = 0.2;
++
++export function isNight(state: GameState): boolean {
++  return state.timeOfDay < 0.22 || state.timeOfDay > 0.78;
++}
++
++export function ensureCombat(state: GameState): CombatState {
++  if (!state.combat) state.combat = { mobs: [], rest: {}, rng: (state.seed ^ 0x5bd1e995) >>> 0, seq: 0, spawnT: 0 };
++  return state.combat;
++}
++
++export interface Pl {
++  id: string;
++  pos: Vec3;
++  crouch: boolean;
++  sprint: boolean;
++  vitals: GameState['vitals'];
++}
++
++/** Every member in the room with a body in the world (the active one and the slices). */
++export function playersOf(state: GameState): Pl[] {
++  const out: Pl[] = [];
++  const push = (id: string, p: GameState['player'], v: GameState['vitals']) =>
++    out.push({ id, pos: p.position, crouch: !!p.crouching, sprint: !!p.sprinting, vitals: v });
++  push(state.activeId, state.player, state.vitals);
++  for (const [id, s] of Object.entries(state.slices ?? {})) {
++    const meta = state.players?.[id];
++    if (meta && meta.online === false) continue;
++    if (s?.player && s.vitals) push(id, s.player, s.vitals);
++  }
++  return out;
++}
++
++interface Light {
++  x: number;
++  z: number;
++  r: number;
++  /** Peak strength (1 = fire / lantern). A hand lantern is weak: it keeps you seen, not safe. */
++  k?: number;
++}
++
++/** All light sources this tick. Daylight counts as light everywhere (the Murk does not stay in the sun). */
++export function lightSources(state: GameState): Light[] {
++  const L: Light[] = [];
++  if (state.camp) L.push({ x: state.camp.x, z: state.camp.z, r: 9 });
++  for (const b of state.builds ?? []) {
++    if (b.id === 'campfire') L.push({ x: b.x, z: b.z, r: 8 });
++    else if (b.id === 'furnace') L.push({ x: b.x, z: b.z, r: 6 });
++  }
++  for (const v of state.villages ?? []) {
++    const c = (v as { center?: { x: number; z: number } }).center;
++    if (c) L.push({ x: c.x, z: c.z, r: 16 });
++  }
++  const st = state.story as { lanternLit?: boolean; sites?: { lantern?: { x: number; z: number } } } | undefined;
++  if (st?.lanternLit && st.sites?.lantern) L.push({ x: st.sites.lantern.x, z: st.sites.lantern.z, r: 16 });
++  if (isNight(state)) for (const p of playersOf(state)) L.push({ x: p.pos.x, z: p.pos.z, r: HAND_LIGHT, k: HAND_LIGHT_K });
++  return L;
++}
++
++/** 0..1 light at a point: 1 at a source, fading to 0 at its radius. Day = at least 0.6 everywhere. */
++export function lightAt(state: GameState, x: number, z: number, sources = lightSources(state), withDaylight = true): number {
++  let best = withDaylight && !isNight(state) ? 0.6 : 0;
++  for (const s of sources) {
++    const d = Math.hypot(x - s.x, z - s.z);
++    if (d < s.r) best = Math.max(best, (1 - d / s.r) * (s.k ?? 1));
++  }
++  return best;
++}
++
++export function teleSeconds(state: GameState, def: MobDef): number {
++  return state.familyMode ? Math.max(FAMILY_MIN_TELE, def.attack.tele) : Math.max(HARDCORE_MIN_TELE, def.attack.teleHC);
++}
++
++export function spawnMob(state: GameState, id: string, x: number, z: number, env: CombatEnv): MobState | null {
++  const def = MOB_DEFS[id];
++  const c = ensureCombat(state);
++  if (!def || c.mobs.length >= MAX_MOBS) return null;
++  const bar = state.familyMode ? def.calm : def.hp;
++  const m: MobState = {
++    uid: `m${++c.seq}`,
++    id,
++    x,
++    y: env.heightAt(x, z),
++    z,
++    yaw: 0,
++    mode: 'idle',
++    t: 0,
++    bar,
++    barMax: bar,
++    target: null,
++    home: { x, z },
++  };
++  c.mobs.push(m);
++  env.events.push({ type: 'mob', name: 'spawn', uid: m.uid, mob: id, x, z, yaw: 0 });
++  return m;
++}
++
++function setMode(m: MobState, mode: MobMode): void {
++  if (m.mode !== mode) {
++    m.mode = mode;
++    m.t = 0;
++  }
++}
++
++function inShape(m: MobState, a: MobAttack, px: number, pz: number): boolean {
++  return inShapeAt(m.aim ?? { x: m.x, z: m.z, yaw: m.yaw }, a, px, pz);
++}
++
++export function inShapeAt(aim: { x: number; z: number; yaw: number }, a: Pick<MobAttack, 'shape' | 'radius' | 'length' | 'angle'>, px: number, pz: number): boolean {
++  const dx = px - aim.x;
++  const dz = pz - aim.z;
++  const d = Math.hypot(dx, dz);
++  if (a.shape === 'circle') return d <= a.radius;
++  const fx = Math.sin(aim.yaw);
++  const fz = Math.cos(aim.yaw);
++  const along = dx * fx + dz * fz;
++  if (a.shape === 'strip') {
++    const side = Math.abs(dx * fz - dz * fx);
++    return along >= 0 && along <= a.length && side <= a.radius * 0.5;
++  }
++  // cone
++  if (d > Math.max(a.radius, a.length)) return false;
++  if (d < 0.3) return true;
++  return along / d >= Math.cos(a.angle / 2);
++}
++
++/** Can mob m perceive player p right now? */
++export function perceives(state: GameState, m: MobState, p: Pl, light: number): boolean {
++  const def = MOB_DEFS[m.id]!;
++  const dx = p.pos.x - m.x;
++  const dz = p.pos.z - m.z;
++  const d = Math.hypot(dx, dz);
++  const hear = def.hear * (p.sprint ? 1.6 : p.crouch ? 0.35 : 1);
++  if (d <= hear) return true;
++  const sight = def.sight * (light > 0.3 ? 1.3 : isNight(state) ? 0.7 : 1);
++  if (d > sight) return false;
++  const fx = Math.sin(m.yaw);
++  const fz = Math.cos(m.yaw);
++  return d < 1 || (dx * fx + dz * fz) / d >= SIGHT_COS;
++}
++
++function hitPlayer(state: GameState, m: MobState, def: MobDef, p: Pl, env: CombatEnv): void {
++  strikePlayer(state, p, def.attack.fatigue, def.attack.dmg, env, (name, extra) => ({ type: 'mob', name, uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: name === 'rest' ? 0 : m.yaw, ...extra }));
++}
++
++/** One hit on a player, the same rule for mobs and bosses: Family = stamina + tiredness (never health), Hardcore = health. */
++export function strikePlayer(
++  state: GameState,
++  p: Pl,
++  fatigue: number,
++  dmg: number,
++  env: CombatEnv,
++  mk: (name: string, extra: { pid: string }) => GameEvent,
++): void {
++  const c = ensureCombat(state);
++  if (state.familyMode) {
++    p.vitals.stamina = Math.max(0, p.vitals.stamina - fatigue);
++    const tired = (c.tired ??= {});
++    tired[p.id] = Math.min(TIRED_MAX, (tired[p.id] ?? 0) + fatigue * 1.5);
++    env.events.push(mk('tire', { pid: p.id }));
++    if (tired[p.id]! >= TIRED_MAX && !(c.rest[p.id]! > 0)) {
++      tired[p.id] = 0;
++      c.rest[p.id] = REST_SECONDS;
++      env.events.push(mk('rest', { pid: p.id }));
++    }
++  } else {
++    p.vitals.hp = Math.max(0, p.vitals.hp - dmg);
++    env.events.push({ type: 'fx', name: 'hurt', x: p.pos.x, y: p.pos.y, z: p.pos.z, pid: p.id });
++    if (p.vitals.hp <= 0) {
++      // Same knock-out rule as other Hardcore damage: back to camp with 30 % health.
++      p.vitals.hp = Math.max(1, p.vitals.maxHp * 0.3);
++      p.pos.x = state.camp.x;
++      p.pos.z = state.camp.z + 4;
++      p.pos.y = env.heightAt(p.pos.x, p.pos.z) + 1;
++      env.events.push({ type: 'toast', key: 'toast.knocked_out', pid: p.id });
++    }
++  }
++}
++
++function moveToward(m: MobState, tx: number, tz: number, speed: number, dt: number, env: CombatEnv, away = false): void {
++  let dx = tx - m.x;
++  let dz = tz - m.z;
++  const d = Math.hypot(dx, dz) || 1;
++  if (away) {
++    dx = -dx;
++    dz = -dz;
++  }
++  m.yaw = Math.atan2(dx, dz);
++  const step = Math.min(speed * dt, away ? speed * dt : Math.max(0, d - 0.8));
++  m.x += (dx / d) * step;
++  m.z += (dz / d) * step;
++  m.y = env.heightAt(m.x, m.z);
++}
++
++/** Calm (Family) or damage (Hardcore) a mob. Returns true when this finished it. */
++export function hurtMob(state: GameState, m: MobState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
++  if (m.mode === 'dissolve' || m.mode === 'calmed') return false;
++  const def = MOB_DEFS[m.id]!;
++  m.bar = Math.max(0, m.bar - amount);
++  env.events.push({ type: 'mob', name: 'hit', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw, how });
++  if (m.bar <= 0) {
++    if (def.kind === 'murk') {
++      setMode(m, 'dissolve');
++      env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
++    } else {
++      setMode(m, 'calmed');
++      env.events.push({ type: 'mob', name: 'calmed', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
++    }
++    return true;
++  }
++  if (how === 'net' || how === 'lasso') setMode(m, 'stagger');
++  else if (how === 'dart' && state.familyMode) setMode(m, 'sleep');
++  return false;
++}
++
++/** Projectile / lasso hit test against mobs. Returns the mob hit (if any). */
++export function hitMobAt(
++  state: GameState,
++  x: number,
++  y: number,
++  z: number,
++  how: 'net' | 'dart' | 'lasso' | 'sling',
++  env: CombatEnv,
++  radius = 1.6,
++): MobState | BossState | null {
++  const c = state.combat;
++  if (!c) return null;
++  for (const m of c.mobs) {
++    if (m.mode === 'dissolve' || m.mode === 'calmed') continue;
++    if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < 2.2) {
++      const amount = how === 'net' ? 45 : how === 'dart' ? 30 : how === 'lasso' ? 25 : 20;
++      hurtMob(state, m, amount, env, how);
++      return m;
++    }
++  }
++  return hitBossAt(state, x, y, z, how, env, radius);
++}
++
++function nightSpawn(state: GameState, c: CombatState, dt: number, env: CombatEnv, players: Pl[], sources: Light[]): void {
++  c.spawnT += dt;
++  if (c.spawnT < SPAWN_EVERY) return;
++  c.spawnT = 0;
++  if (!isNight(state) || !players.length) return;
++  const rng = createRng(0);
++  rng.setState(c.rng);
++  const cap = Math.min(MAX_MOBS, MAX_MOBS_PER_PLAYER * players.length);
++  const p = players[Math.floor(rng.next() * players.length)]!;
++  const near = c.mobs.filter((m) => Math.hypot(m.x - p.pos.x, m.z - p.pos.z) < 45).length;
++  if (c.mobs.length >= cap || near >= MAX_MOBS_PER_PLAYER) {
++    c.rng = rng.getState();
++    return;
++  }
++  // A dark spot 25–40 m from the player; a few tries, then give up until the next timer.
++  for (let tries = 0; tries < 6; tries++) {
++    const a = rng.next() * Math.PI * 2;
++    const r = 25 + rng.next() * 15;
++    const x = p.pos.x + Math.cos(a) * r;
++    const z = p.pos.z + Math.sin(a) * r;
++    if (lightAt(state, x, z, sources) > 0.05) continue;
++    const roll = rng.next();
++    const id = roll < 0.7 ? 'mist_wisp' : roll < 0.9 ? 'shadow_leaper' : 'murk_swarm';
++    const def = MOB_DEFS[id]!;
++    const n = id === 'mist_wisp' ? def.pack[0] + Math.floor(rng.next() * (def.pack[1] - def.pack[0] + 1)) : 1;
++    for (let i = 0; i < n && c.mobs.length < cap; i++) spawnMob(state, id, x + (rng.next() - 0.5) * 3, z + (rng.next() - 0.5) * 3, env);
++    break;
++  }
++  c.rng = rng.getState();
++}
++
++/** One world step for every mob. Call once per tick from the shared world update. */
++export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
++  const c = ensureCombat(state);
++  const players = playersOf(state);
++  const sources = lightSources(state);
++  for (const [pid, left] of Object.entries(c.rest)) {
++    const l = left - dt;
++    if (l <= 0) {
++      delete c.rest[pid];
++      const p = players.find((q) => q.id === pid);
++      if (p) p.vitals.stamina = Math.max(p.vitals.stamina, p.vitals.maxStamina * 0.6);
++    } else c.rest[pid] = l;
++  }
++  if (c.tired) for (const pid of Object.keys(c.tired)) {
++    c.tired[pid] = Math.max(0, c.tired[pid]! - TIRED_FADE * dt);
++    if (!c.tired[pid]) delete c.tired[pid];
++  }
++  nightSpawn(state, c, dt, env, players, sources);
++  const awake = players.filter((p) => !(c.rest[p.id]! > 0));
++  // Immutable positions for pack planning this tick; movement order must not change the flank assignments.
++  const pack = c.mobs.filter(m=>m.id==='touched_wolf').map(m=>({uid:m.uid,id:m.id,mode:m.mode,target:m.target,x:m.x,z:m.z}));
++
++  for (let i = c.mobs.length - 1; i >= 0; i--) {
++    const m = c.mobs[i]!;
++    const def = MOB_DEFS[m.id];
++    if (!def) {
++      c.mobs.splice(i, 1);
++      continue;
++    }
++    m.t += dt;
++    // The Murk melts in daylight too; animals and people only react to fires and lanterns.
++    const light = lightAt(state, m.x, m.z, sources, def.kind === 'murk');
++    // Finished mobs leave the world.
++    if (m.mode === 'dissolve') {
++      if (m.t > 1.2) c.mobs.splice(i, 1);
++      continue;
++    }
++    if (m.mode === 'calmed') {
++      if (m.t > 6) c.mobs.splice(i, 1);
++      continue;
++    }
++    // The Murk melts in light (sunrise included); others back off from it.
++    if (def.lightFear <= 1 && light >= def.lightFear) {
++      if (def.kind === 'murk') {
++        m.bar = Math.max(0, m.bar - dt * 60 * light);
++        if (m.bar <= 0) {
++          setMode(m, 'dissolve');
++          env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
++          continue;
++        }
++      }
++      if (m.mode !== 'stagger' && m.mode !== 'sleep') setMode(m, 'flee');
++    }
++    if (m.mode === 'stagger') {
++      if (m.t > 1.6) setMode(m, 'recover');
++      continue;
++    }
++    if (m.mode === 'sleep') {
++      if (m.t > 5) setMode(m, 'idle');
++      continue;
++    }
++    if (m.mode === 'flee') {
++      const src = sources.reduce<Light | null>((b, s) => {
++        const d = Math.hypot(m.x - s.x, m.z - s.z);
++        return d < s.r && (!b || d < Math.hypot(m.x - b.x, m.z - b.z)) ? s : b;
++      }, null);
++      if (src) moveToward(m, src.x, src.z, def.run, dt, env, true);
++      if (light < def.lightFear * 0.6 && m.t > 1.5) setMode(m, 'idle');
++      if (m.t > 12) {
++        c.mobs.splice(i, 1); // ran off for good
++        env.events.push({ type: 'mob', name: 'gone', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
++      }
++      continue;
++    }
++
++    const target = m.target ? awake.find((p) => p.id === m.target) ?? null : null;
++    switch (m.mode) {
++      case 'idle': {
++        const seen = awake
++          .filter((p) => perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
++          .sort((a, b) => Math.hypot(a.pos.x - m.x, a.pos.z - m.z) - Math.hypot(b.pos.x - m.x, b.pos.z - m.z))[0];
++        if (seen) {
++          m.target = seen.id;
++          setMode(m, 'notice');
++          env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
++        } else {
++          // Wander slowly around home.
++          const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
++          moveToward(m, m.home.x + Math.cos(a) * 4, m.home.z + Math.sin(a) * 4, def.walk * 0.5, dt, env);
++        }
++        break;
++      }
++      case 'notice':
++        if (!target) setMode(m, 'idle');
++        else {
++          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
++          if (m.t > 0.6) setMode(m, 'approach');
++        }
++        break;
++      case 'approach': {
++        if (!target) {
++          m.target = null;
++          setMode(m, 'idle');
++          break;
++        }
++        const d = Math.hypot(target.pos.x - m.x, target.pos.z - m.z);
++        if (d > def.sight * 1.8) {
++          m.target = null;
++          setMode(m, 'idle');
++          break;
++        }
++        // A cone or strip must actually reach the target; a circle is thrown/landed at range.
++        const a0 = def.attack;
++        const reach = a0.shape === 'circle' ? a0.range : Math.min(a0.range, Math.max(a0.radius, a0.length) * 0.9);
++        if (d <= reach) {
++          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
++          const a = def.attack;
++          // Cones and strips start at the mob; a circle lands where the target stood when the wind-up began
++          // (step out of it before the telegraph ends).
++          m.aim = a.shape === 'circle' ? { x: target.pos.x, z: target.pos.z, yaw: m.yaw } : { x: m.x, z: m.z, yaw: m.yaw };
++          setMode(m, 'telegraph');
++          env.events.push({
++            type: 'mob',
++            name: 'telegraph',
++            uid: m.uid,
++            mob: m.id,
++            x: m.aim.x,
++            z: m.aim.z,
++            yaw: m.yaw,
++            shape: a.shape,
++            radius: a.radius,
++            length: a.length,
++            angle: a.angle,
++            dur: teleSeconds(state, def),
++          });
++          break;
++        }
++        const goal = m.id==='touched_wolf' ? wolfApproach(m,target.pos,pack,reach) : target.pos;
++        moveToward(m, goal.x, goal.z, d > 8 ? def.run : def.walk, dt, env);
++        break;
++      }
++      case 'telegraph':
++        if (m.t >= teleSeconds(state, def)) {
++          setMode(m, 'attack');
++          env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
++          for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env);
++        }
++        break;
++      case 'attack':
++        if (m.t > 0.35) setMode(m, 'recover');
++        break;
++      case 'recover':
++        if (m.t > def.attack.recover) setMode(m, target ? 'approach' : 'idle');
++        break;
++    }
++  }
++}
++
++/** Mobs a client should draw: everything, in a stable order (for renderers and tests). */
++export function visibleMobs(state: GameState): readonly MobState[] {
++  return state.combat?.mobs ?? [];
++}
+diff --git a/shared/combat/tactics.ts b/shared/combat/tactics.ts
+new file mode 100644
+--- /dev/null
++++ b/shared/combat/tactics.ts
+@@ -0,0 +1,34 @@
++/** B1 2b deterministic tactics; no renderer, time API, or client authority. */
++export const GUARDIAN_LIGHT_SECONDS = 10;
++export const GUARDIAN_LIGHT_THRESHOLD = .25;
++export interface LightSource { x: number; z: number; r: number; k?: number }
++/** Two distinct physical sources; duplicate coordinates and hand lanterns do not count. */
++export function guardianLights(x:number,z:number,sources:readonly LightSource[]):boolean {
++  const good = sources.filter(s => s.r > 0 && (s.k ?? 1) >= .5 &&
++    (1-Math.hypot(x-s.x,z-s.z)/s.r)*(s.k ?? 1) >= GUARDIAN_LIGHT_THRESHOLD);
++  return good.some((a,i)=>good.slice(i+1).some(b=>Math.hypot(a.x-b.x,a.z-b.z)>=1));
++}
++export function guardianExposure(previous:number,lit:boolean,dt:number):number {
++  if(previous>=GUARDIAN_LIGHT_SECONDS)return GUARDIAN_LIGHT_SECONDS;
++  return lit?Math.min(GUARDIAN_LIGHT_SECONDS,Math.max(0,previous)+Math.max(0,dt)):0;
++}
++export interface Point { x:number; z:number }
++export interface PackMember extends Point { uid:string; id:string; mode:string; target:string|null }
++const active = new Set(['notice','approach','telegraph','attack','recover']);
++/** Sort by uid for stable slots regardless of the order in which entities were spawned or ticked.
++ * The first wolf approaches directly. Others approach around opposite sides, not through the leader.
++ * The actual attack still uses the original telegraph and range. */
++export function wolfApproach(wolf:PackMember,target:Point,pack:readonly PackMember[],reach:number):Point {
++  const peers=pack.filter(p=>p.id==='touched_wolf'&&p.target===wolf.target&&active.has(p.mode)&&Math.hypot(p.x-target.x,p.z-target.z)<=26)
++    .sort((a,b)=>a.uid<b.uid?-1:a.uid>b.uid?1:0);
++  const slot=peers.findIndex(p=>p.uid===wolf.uid);
++  if(slot<=0||!wolf.target)return target;
++  const lead=peers[0]!;
++  const dx=lead.x-target.x,dz=lead.z-target.z;
++  if(Math.hypot(dx,dz)<.1)return target;
++  const a=Math.atan2(dz,dx)+(slot%2?1:-1)*Math.min(Math.PI*.8,Math.PI*.58+Math.floor((slot-1)/2)*.25);
++  const r=Math.max(1.1,reach*.72);
++  const goal={x:target.x+Math.cos(a)*r,z:target.z+Math.sin(a)*r};
++  // Stop circling once the flank is reached; avoid oscillating near the target.
++  return Math.hypot(wolf.x-goal.x,wolf.z-goal.z)<.8?target:goal;
++}
+diff --git a/tests/b1-tactics.test.ts b/tests/b1-tactics.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/b1-tactics.test.ts
+@@ -0,0 +1,48 @@
++import { describe,it,expect } from 'vitest';
++import { createGame } from '../shared/index.ts';
++import type { GameEvent } from '../shared/types.ts';
++import { guardianLights,guardianExposure,wolfApproach,GUARDIAN_LIGHT_SECONDS } from '../shared/combat/tactics.ts';
++import { spawnBoss,hurtBoss,tickBosses } from '../shared/combat/bosses.ts';
++
++describe('B1 2b: dual light and wolf pack',()=>{
++ it('requires two distinct strong sources, not daylight, duplicate lamps or weak hand light',()=>{
++   const a={x:-2,z:0,r:8},b={x:2,z:0,r:8};
++   expect(guardianLights(0,0,[a])).toBe(false);
++   expect(guardianLights(0,0,[a,{...a}])).toBe(false);
++   expect(guardianLights(0,0,[a,{...b,k:.2}])).toBe(false);
++   expect(guardianLights(0,0,[a,{...b,x:50}])).toBe(false);
++   expect(guardianLights(0,0,[a,b])).toBe(true);
++ });
++ it('requires ten continuous seconds, resets on interruption, then latches for this encounter',()=>{
++   expect(guardianExposure(8,false,.1)).toBe(0);
++   expect(guardianExposure(9,true,.5)).toBe(9.5);
++   expect(guardianExposure(9,true,2)).toBe(GUARDIAN_LIGHT_SECONDS);
++   expect(guardianExposure(10,false,5)).toBe(10);
++ });
++ it('prevents projectile bypass and doubles Family calm under dual light',()=>{
++   const g=createGame({seed:91});g.state.familyMode=true;
++   const p=g.state.player.position;const e={events:[] as GameEvent[],heightAt:g.heightAt};
++   const b=spawnBoss(g.state,'boss_murk_guardian',p.x+1,p.z,e)!;
++   const bar=b.bar;
++   hurtBoss(g.state,b,10,e,'sling');
++   expect(b.bar).toBeLessThanOrEqual(bar-10);
++   hurtBoss(g.state,b,99999,e,'sling');
++   expect(b.bar).toBeGreaterThan(0);
++   expect(b.mode).not.toBe('calmed');
++   // Mark completed exposure as a fixture; actual exposure progression tested above.
++   b.lightExposure=10;b.mode='idle';
++   expect(hurtBoss(g.state,b,99999,e,'sling')).toBe(true);
++   expect(b.mode).toBe('calmed');
++   expect(e.events.filter(v=>v.type==='boss'&&v.name==='calmed')).toHaveLength(1);
++ });
++ it('pack has one direct approach and opposing flanks, independent of list order',()=>{
++   const target={x:0,z:0};
++   const wolves=[{uid:'m1',id:'touched_wolf',target:'dad',mode:'approach',x:8,z:0},{uid:'m2',id:'touched_wolf',target:'dad',mode:'approach',x:7,z:1},{uid:'m3',id:'touched_wolf',target:'dad',mode:'approach',x:7,z:-1}];
++   const [a,b,c]=wolves;
++   expect(wolfApproach(a!,target,wolves,2)).toEqual(target);
++   const left=wolfApproach(b!,target,wolves,2),right=wolfApproach(c!,target,wolves,2);
++   expect(left.z*right.z).toBeLessThan(0);
++   expect(wolfApproach(b!,target,[...wolves].reverse(),2)).toEqual(left);
++   expect(wolfApproach(b!,target,[b!],2)).toEqual(target);
++ });
++});
