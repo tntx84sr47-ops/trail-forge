@@ -165,3 +165,8 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [ ] Not E1 (other authors): W1 rights and warehouses (hooks: `villageMarket`, `canUseFamilyStore`), Q1 quests, B1 combat, art and sound.
 - [ ] Open: NPC barter dialog is still a separate price system; 4 villages per map; no pack drop on death, no NPC raiders; no in-world market stall art.
 - Not verified: real GPU, real iPhone, two real phones, real network latency, Cloudflare Durable Object (only the Node build of RoomSim).
+
+## T-12 — S1 start of game (title, profiles, creator, worlds, chat)
+- [x] `tests/e2e/s1-start.spec.ts` (new phone -> creator -> world -> second phone joins by code -> both see each other's look; restart keeps the world), `s1-chat.spec.ts`, `s1-sizes.spec.ts` (844x390 / 874x402 / 956x440); unit: appearance, hub, client net, profiles
+- [ ] Not done: drawing of eyes/face/hat/backpack/cast/freckles/accent (T-13 art), mirror in camp, world export, offline world upload, mode switch after creation
+- Not verified: real iPhone, real GPU, QR scanning, Cloudflare DO
