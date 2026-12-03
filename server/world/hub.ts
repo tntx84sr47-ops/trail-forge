@@ -7,7 +7,8 @@ import { RoomSim } from './room-sim.ts';
 export const PROTOCOL = 2;
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const MAX_MEMBERS = 4;
-/** A room nobody has been in for this long is deleted together with its world. */
+/** A TEMPORARY room (guest / test, `temp: true`) nobody has been in for this long is deleted with its world.
+ *  Family worlds are never deleted automatically — only by their host (`deleteRoom`). */
 export const EMPTY_ROOM_TTL_MS = 24 * 3600 * 1000;
 const FRAME_MS = 250; // state diffs 4 Hz
 const POSE_MS = 100; // poses 10 Hz
@@ -49,6 +50,8 @@ interface Room {
   created: number;
   /** Member who became Jacqueline for good (first child login). */
   jacBy?: string;
+  /** Guest / test room: expires EMPTY_ROOM_TTL_MS after the last visit. Family worlds are persistent. */
+  temp?: boolean;
 }
 interface Conn {
   sock: Sock;
@@ -101,24 +104,33 @@ export class Hub {
     const t = this.now();
     const gone: string[] = [];
     for (const r of Object.values(this.rooms)) {
+      if (!r.temp) continue; // family worlds live until their host deletes them
       if (this.roomConns(r.code).length) continue;
       const last = Math.max(r.created, ...r.members.map((id) => this.players[id]?.lastSeen ?? 0));
       if (t - last < EMPTY_ROOM_TTL_MS) continue;
       gone.push(r.code);
     }
-    for (const code of gone) {
-      const r = this.rooms[code]!;
-      for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
-      delete this.rooms[code];
-      this.sims.delete(code);
-      this.dirty.delete(code);
-      await this.store.del?.('sim:' + code);
-    }
+    for (const code of gone) await this.dropRoom(code);
     if (gone.length) {
       this.metaDirty = true;
       await this.save();
     }
     return gone;
+  }
+
+  /** Remove a room and its world: members are unlinked, open sockets are told and moved out. */
+  private async dropRoom(code: string) {
+    const r = this.rooms[code];
+    if (!r) return;
+    for (const c of this.roomConns(code)) {
+      this.send(c, { t: 'roomDeleted', code });
+      c.room = null;
+    }
+    for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
+    delete this.rooms[code];
+    this.sims.delete(code);
+    this.dirty.delete(code);
+    await this.store.del?.('sim:' + code);
   }
 
   private hex(n: number) {
@@ -294,9 +306,21 @@ export class Hub {
         const mode = m.mode === 'hardcore' ? 'hardcore' : 'family';
         if (mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
         const code = this.newCode();
-        this.rooms[code] = { code, name: clean(m.name || 'Family'), mode, host: p.id, members: [], created: this.now() };
+        this.rooms[code] = { code, name: clean(m.name || 'Family'), mode, host: p.id, members: [], created: this.now(), ...(m.temp === true ? { temp: true } : {}) };
         this.metaDirty = true;
         return this.enter(c, code);
+      }
+      case 'deleteRoom': {
+        // Only the host, and only with the room code typed back as confirmation (the UI asks twice).
+        const code = String(m.code ?? '').toUpperCase().trim();
+        const room = this.rooms[code];
+        if (!room) return this.send(c, { t: 'error', k: 'no_room' });
+        if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+        await this.dropRoom(code);
+        this.metaDirty = true;
+        await this.save();
+        return this.send(c, { t: 'roomDeleted', code });
       }
       case 'joinRoom':
         return this.enter(c, String(m.code ?? '').toUpperCase().trim());

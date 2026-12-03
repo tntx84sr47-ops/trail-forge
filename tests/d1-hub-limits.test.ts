@@ -42,13 +42,13 @@ describe('D1: room limits and lifetime', () => {
     expect(fifth.take('error')).toMatchObject({ k: 'room_full' });
   });
 
-  it('an empty room lives 24 h and is then deleted with its world', async () => {
+  it('an empty TEMPORARY room lives 24 h and is then deleted with its world', async () => {
     const store = memStore();
     const hub = new Hub(store, { now: () => clock, random: rnd });
     await hub.init();
     const a = client(hub);
     await hello(a, 'A');
-    await a.send({ t: 'createRoom', mode: 'family', name: 'F' });
+    await a.send({ t: 'createRoom', mode: 'family', name: 'F', temp: true });
     const code = (a.take('room') as { room: { code: string } }).room.code;
     await hub.save();
     expect(store.m.has('sim:' + code)).toBe(true);
@@ -67,6 +67,36 @@ describe('D1: room limits and lifetime', () => {
     await hello(late, 'C');
     await late.send({ t: 'joinRoom', code });
     expect(late.take('error')).toMatchObject({ k: 'no_room' });
+    expect(hub.stats().rooms).toBe(0);
+  });
+
+  it('a family world is never deleted automatically, only by its host with confirmation', async () => {
+    const store = memStore();
+    const hub = new Hub(store, { now: () => clock, random: rnd });
+    await hub.init();
+    const dad = client(hub);
+    await hello(dad, 'Dad');
+    const token = (dad.take('welcome') as { token: string }).token;
+    await dad.send({ t: 'createRoom', mode: 'family', name: 'F' });
+    const code = (dad.take('room') as { room: { code: string } }).room.code;
+    await hub.save();
+    dad.close();
+    clock += EMPTY_ROOM_TTL_MS * 400; // more than a year away
+    expect(await hub.gc()).toEqual([]);
+    expect(store.m.has('sim:' + code)).toBe(true);
+    const kid = client(hub);
+    await hello(kid, 'Kid');
+    await kid.send({ t: 'joinRoom', code });
+    expect(kid.take('snap')).toBeTruthy();
+    await kid.send({ t: 'deleteRoom', code, confirm: code });
+    expect(kid.take('error')).toMatchObject({ k: 'host_only' });
+    const back = client(hub);
+    await hello(back, 'Dad', { token });
+    await back.send({ t: 'deleteRoom', code, confirm: 'nope' });
+    expect(back.take('error')).toMatchObject({ k: 'confirm_needed' });
+    await back.send({ t: 'deleteRoom', code, confirm: code });
+    expect(back.take('roomDeleted')).toMatchObject({ code });
+    expect(store.m.has('sim:' + code)).toBe(false);
     expect(hub.stats().rooms).toBe(0);
   });
 

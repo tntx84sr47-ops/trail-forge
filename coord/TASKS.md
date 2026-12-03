@@ -6,7 +6,7 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | ID | Task | Owner | Status |
 |----|------|-------|--------|
 | T-1 | O1 by canon: Iva pages iva_01/iva_04, lines vs act1-dialog.json, optional quest cast_signatures | Grok/Cursor | todo |
-| T-2 | E1: server economy — live village prices, trade packs, player trade, no dupes | Grok/Cursor | done 8b45d27..4e5fa37 (Claude review pending) |
+| T-2 | E1: server economy — live village prices, trade packs, player trade, no dupes | Grok/Cursor | done, reviewed by Claude (fix → T-17) |
 | T-3 | G7 batches B–E: touched animals, Rust Crew + Soot, underground mobs + 9 bosses, 7 Lanterns + dungeon textures; fix ?moblab=1 grid overlap | ChatGPT | done, follow-up T-11 |
 | T-4 | G7 stage 2: villages visible in ?villagelab=1, weather, real region shots, music 44.1 kHz ≥60–90 s | ChatGPT | queued |
 | T-5 | G7 stage 3: wire G5/G6/U1 into the game (diff vs main, one line in main.ts, rest in wire.ts) | ChatGPT | queued |
@@ -15,9 +15,10 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-8 | B1: combat, mobs, bosses (stage 1 = mistlings + Il) | Claude-B | todo (after T-7) |
 | T-9 | Story texts Acts II–IV (dialog + cutscene lines) | Claude | done (act1b/2/3/4-dialog.json) |
 | T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | ChatGPT | todo |
-| T-12 | S1 start of game: title, profiles, character creator UI, world create/join/continue, family worlds never auto-deleted, PIN, appearance sync (coord/specs/S1-start.md) | Grok/Cursor | todo (before T-1) |
+| T-12 | (persistence part done by Claude) S1 start of game: title, profiles, character creator UI, world create/join/continue, family worlds never auto-deleted, PIN, appearance sync (coord/specs/S1-start.md) | Grok/Cursor | todo (before T-1) |
 | T-13 | S1 character art: hair, faces, beards, outfits, backpacks, cast, palettes, title logo, wardrobe (spec §1.3) | ChatGPT | queued |
 | T-14 | S1 texts ru/en + review | Claude | texts done (data/story/start.json), review pending |
 | T-15 | UI art for new screens (title, profiles, creator, market/exchange, chat, Iva journal) | ChatGPT | queued |
 | T-16 | Combat feel views + realistic sounds for B1 | ChatGPT | queued |
+| T-17 | E1 fix: claimTx after validation (+test) | Grok/Cursor | todo (after T-12) |
 | T-10 | Play together on two phones (real server), ?audiolab=1 Copy report, ?fps=1 | Viktor | todo |
