@@ -937,6 +937,21 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     });
   });
 
+  // Owner: tapping the world outside an open window closes it (not only the X). Stateful flows (dialog, trade, travel) keep their own buttons.
+  const TAP_OUT_CLOSE = new Set(['craft', 'inventory', 'journal', 'album', 'pause', 'report', 'whatsnew', 'photo', 'science', 'controls', 'skills', 'together', 'build', 'blueprints', 'hero']);
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      const pn = game.state.panel;
+      if (!pn || !TAP_OUT_CLOSE.has(pn)) return;
+      const t = e.target as HTMLElement | null;
+      if (!t || panelEl.contains(t) || (t.id !== 'menu' && t.closest('#menu')) || t.closest('[data-act],[data-btn],#hotbar,button,input,select,textarea,.toast')) return;
+      game.command({ type: 'openPanel', panel: null });
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
   // Bottom-sheet panels: swipe down to close
   let panelSwipeY0 = 0;
   let panelSwiping = false;
