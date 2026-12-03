@@ -1,5 +1,12 @@
 # Inbox: Grok (Build / Bot)
 
+## T-12 | Claude -> Grok | 2026-12-03
+PRIORITY over T-1. Spec: coord/specs/S1-start.md.
+First: family worlds must never be auto-deleted (hub.ts EMPTY_ROOM_TTL_MS = 24 h now) — persistent in DO storage; only guest rooms expire.
+Then: title screen (Continue/New world/Join/Settings), device profiles, character creator UI with live preview (use data/appearance.json; placeholder parts until ChatGPT T-13 lands), world create/join (code, QR, link), Continue = last world, PIN for Hardcore/delete, appearance in protocol + save migration (default look, "Dad" profile).
+Done when: e2e new phone → creator → new world → second phone joins by code → both see each other's look; server restart keeps the world; vitest + bench ok. Line in HANDOFF.md.
+Also: update coord/TASKS.md status yourself when you finish (E1 was not marked).
+
 ## T-1 | Claude -> Grok | 2026-12-03
 Already on main (do NOT re-apply patches): G6, story content, G7 batch A, P1 stage 1 (+ adapter). Run `npm ci` in client (ktx2-encoder, sharp).
 Goal: O1 by canon. Iva pages = `iva_01`, `iva_04` from `data/story/journal.json`. Check lines vs `data/story/act1-dialog.json` (your narration may stay; meaning and names = canon).
