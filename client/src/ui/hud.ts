@@ -133,7 +133,6 @@ function legendHtml(): string {
   const rows: [string, string][] = [
     ['<i class="presence-tri jac online lg"></i>', 'legend.player_on'],
     ['<i class="presence-tri jac offline lg"></i>', 'legend.player_off'],
-    ['<span class="wtag ai lg">Name · role</span>', 'legend.ai'],
     ['<span class="edge-tag ai lg">← Name 24</span>', 'legend.edge'],
     ['<span class="goal-marker lg"><span class="gm-l">📜</span><span class="gm-d">120</span><span class="gm-a">▼</span></span>', 'legend.goal'],
     ['<span class="hint-craft lg">🪓✓</span>', 'legend.can'],
@@ -545,7 +544,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const iconTip = root.querySelector('#iconTip') as HTMLElement;
 
   const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
-  const NAME_MAX_DIST = 30;
   const EDGE_MAX_DIST = 400;
 
   interface WorldTag {
@@ -664,10 +662,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
       if (inside) {
         if (tg.cls.startsWith('ai')) {
-          if (tg.dist > NAME_MAX_DIST) continue;
-          onTags.push(
-            `<div class="wtag ai" data-who="${tg.who}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px">${tg.name}</div>`,
-          );
+          // Owner request 2026-12-03: no name plates over companions in the middle of the screen
+          // (they hid the view and caught taps). Off-screen companions still get the edge arrow.
+          continue;
         } else if (tg.cls.startsWith('real')) {
           onTags.push(
             `<div class="presence-tri ${tg.who === 'jacqueline' ? 'jac' : ''} ${tg.cls.split(' ')[1]}" data-who="${tg.who}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px"></div>${tg.id.startsWith('rp-') ? `<div class="presence-name ${tg.cls.split(' ')[1]}" style="left:${sp.sx}px;top:${sp.sy}px">${tg.name}</div>` : ''}`,

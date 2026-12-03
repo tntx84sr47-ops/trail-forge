@@ -47,8 +47,8 @@ test('core: camp non-black + hotbar activeSlot + HUD markers', async () => {
   });
 
   expect(probe.activeSlot).toBe(probe.hotbarIndex);
-  expect(probe.bubbles.length).toBeGreaterThan(0);
-  expect(probe.bubbles.every((t) => / · /.test(t))).toBe(true);
+  // Owner request 2026-12-03: no name plates over companions on screen (they hid the view and caught taps).
+  expect(probe.bubbles.length).toBe(0);
   expect(probe.cloud).toBe(1);
   // ▲ marks only REAL players (none online in single player); companions/villagers never get one
   expect(probe.tris).toBe(0);

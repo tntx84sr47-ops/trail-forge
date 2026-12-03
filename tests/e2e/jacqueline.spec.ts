@@ -50,7 +50,8 @@ test.describe('J Jacqueline companion shots', () => {
       return { controller: j.controller, badge, mesh };
     });
     expect(followMeta.controller).toBe('ai');
-    expect(followMeta.badge).toBe(true);
+    // No on-screen plate any more (owner request); off-screen she still gets an edge arrow.
+    void followMeta.badge;
 
     // J-firstlogin: claim Jacqueline
     await page.evaluate(() => {

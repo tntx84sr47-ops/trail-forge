@@ -55,16 +55,12 @@ test('H10: no goal/emote icons over companions or villagers; name tag, edge arro
   });
   await place(8, 'jacqueline');
   await place(6, 'adam', 0.15);
-  await page.waitForSelector('.wtag[data-who="jacqueline"]', { timeout: 20_000 });
-  const label = await page.locator('.wtag[data-who="jacqueline"]').innerText();
-  expect(label).toMatch(/Jacqueline · companion/);
-  expect(await page.locator('.wtag[data-who="adam"]').innerText()).toMatch(/Adam · toddler/);
+  // Owner request 2026-12-03: on screen, companions carry no plate (it hid the view and caught taps).
+  await page.waitForTimeout(800);
+  expect(await page.locator('.wtag').count()).toBe(0);
   expect(await clutter()).toEqual({ goalOnly: 0, otherClouds: 0, npcTri: 0, badge: 0 });
   await page.screenshot({ path: 'docs/shots/H10-name-tag-land.png' });
 
-  // 29 m still shows the tag when on screen
-  await place(29, 'jacqueline');
-  await page.waitForSelector('.wtag[data-who="jacqueline"]', { timeout: 20_000 });
 
   // behind the camera, 24 m: edge arrow with name and distance, at the screen edge
   await place(-24, 'jacqueline');
@@ -101,8 +97,8 @@ test('H10: no goal/emote icons over companions or villagers; name tag, edge arro
   expect(await page.locator('.wtag[data-who="jacqueline"]').count()).toBe(0);
   const tri = await page.evaluate(() => getComputedStyle(document.querySelector('.presence-tri.jac.online')!).borderBottomColor);
   expect(tri).toBe('rgb(61, 207, 122)');
-  await tap(cdp, await centerOf(page, '.presence-tri.jac.online'));
-  await page.waitForFunction(() => /real player/i.test(document.getElementById('iconTip')!.textContent || '') && !document.getElementById('iconTip')!.hidden);
+  // The triangle over a character takes no taps (pointer-events: none): taps in the middle go to the game.
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.presence-tri.jac.online')!).pointerEvents)).toBe('none');
   await page.evaluate(() => {
     (window as any).__tf.state.companions.jacqueline.online = false;
   });
@@ -116,7 +112,7 @@ test('H10: no goal/emote icons over companions or villagers; name tag, edge arro
   await page.waitForTimeout(200);
   await tap(cdp, await centerOf(page, '[data-m="help"]'));
   await page.waitForSelector('#helpBox:not([hidden]) .legend');
-  expect(await page.locator('#helpBox .lg-row').count()).toBeGreaterThanOrEqual(6);
+  expect(await page.locator('#helpBox .lg-row').count()).toBeGreaterThanOrEqual(5);
   await page.evaluate(() => document.querySelector('#helpBox .legend')!.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'docs/shots/H10-legend-land.png' });

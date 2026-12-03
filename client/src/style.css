@@ -674,6 +674,8 @@ html, body, #app, #hud, #game-canvas {
 
 /* H10/H11: world tags, edge arrows, goal markers, icon legend */
 .presence-layer [data-tip] { pointer-events: auto; }
+/* On-screen markers over characters never take taps (owner request: misclicks in the middle of the screen). */
+.presence-layer .presence-tri, .presence-layer .presence-name, .presence-layer .wtag { pointer-events: none; }
 .wtag {
   position: absolute; transform: translate(-50%, -100%); white-space: nowrap;
   padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.2;
