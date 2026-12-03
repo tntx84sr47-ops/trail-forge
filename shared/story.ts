@@ -1,8 +1,9 @@
 /**
  * O1 story slice, built on the existing rules (inventory, journal, goal markers, tap-to-act), no second quest engine.
- * Prologue (Crossroads Lantern, Iva, mistlings, moon fawn) -> chapter 1 "Bridge over the Quiet" (bridge OR deal with
+ * Prologue (Crossroads Lantern, Iva's diary page, mist, moon fawn) -> chapter 1 "Bridge over the Quiet" (bridge OR deal with
  * Marta) -> chapter 2 "A Net for Il" (boat + net stations, solo, sequential) -> the lake brightens, diary "The Lantern
- * at the Bottom". Texts are i18n keys `story.*`. Deterministic: no random numbers, only state and sim time.
+ * at the Bottom". Words come from the story canon (`@canon:` references, see client/src/i18n/canon.ts); the rest are i18n
+ * keys `story.*`. Optional side quest "Signatures on Jacqueline's cast" (no timer, `st.cast`). Deterministic: no random numbers, only state and sim time.
  */
 import type { GameEvent, GameState } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
@@ -78,9 +79,18 @@ export interface StoryState {
   };
   fawn: { n: 0 | 1 | 2; shown: boolean; until: number };
   mini: Record<string, number>;
+  cast: CastQuest;
   /** Family museum journal: slot -> who filled it and on which sim day. */
   museum: Record<string, { by: string; day: number }>;
   sites: StorySites;
+}
+
+/** Optional quest "Signatures on Jacqueline's cast": no timer, any player, any order. Adam's signature is his Little Explorer drawing. */
+export interface CastQuest {
+  on: boolean;
+  marta: boolean;
+  fisher: boolean;
+  off: boolean;
 }
 
 export type StoryCommand =
@@ -101,16 +111,19 @@ export const MUSEUM_SLOTS = [
   { id: 'fireflies_jar', icon: '🫙' },
   { id: 'garden_sprout', icon: '🌱' },
   { id: 'pet_pawprint', icon: '🐾' },
+  { id: 'adam_sun', icon: '☀️' },
+  { id: 'signed_cast', icon: '🖊️' },
 ] as const;
 export type MuseumSlotId = (typeof MUSEUM_SLOTS)[number]['id'];
 
-export const MINI_GAMES = ['fireflies', 'garden', 'pet'] as const;
+export const MINI_GAMES = ['fireflies', 'garden', 'pet', 'draw'] as const;
 export type MiniGameId = (typeof MINI_GAMES)[number];
 
 const MINI_SLOT: Record<MiniGameId, MuseumSlotId> = {
   fireflies: 'fireflies_jar',
   garden: 'garden_sprout',
   pet: 'pet_pawprint',
+  draw: 'adam_sun',
 };
 
 export const COSTS = {
@@ -140,6 +153,34 @@ export function ilClip(simTime: number, t0: number): { clip: IlClip; t: number }
   if (t < IL_TELEGRAPH + IL_ATTACK) return { clip: 'attack', t };
   return { clip: 'open', t };
 }
+
+/** Card lines taken from one canon scene: `ln('ch1_done', 0, 1)` is its first line. */
+const ln = (scene: string, from: number, to: number): string[] => Array.from({ length: to - from }, (_, k) => `@canon:line:${scene}:${from + k}`);
+const cn = (scene: string, id: string, cost?: string): string => `@canon:choice:${scene}:${id}${cost ? `|${cost}` : ''}`;
+
+/** Every canon scene the story reads and how many lines it uses; a test checks them against data/story/act1-dialog.json. */
+export const CANON_SCENES: Record<string, number> = {
+  pro_lantern_lit: 5,
+  pro_mist: 4,
+  pro_fawn: 2,
+  pro_cast: 3,
+  cast_sign_start: 2,
+  cast_sign_marta: 1,
+  cast_sign_fisher: 1,
+  cast_sign_adam: 2,
+  cast_off: 2,
+  ch1_marta_meet: 3,
+  ch1_choice: 1,
+  ch1_build: 2,
+  ch1_ferry: 2,
+  ch1_done: 1,
+  ch2_missing: 2,
+  ch2_found: 3,
+  ch2_boss_intro: 2,
+  ch2_il_calm: 2,
+  ch2_lantern_bottom: 4,
+};
+export const CANON_PAGES = ['iva_01', 'iva_04'];
 
 const at = (cx: number, cz: number, ang: number, r: number): Spot => ({ x: cx + Math.sin(ang) * r, z: cz + Math.cos(ang) * r });
 
@@ -208,6 +249,7 @@ export function initialStory(sites: StorySites): StoryState {
     il: { t0: 0, boat: freshStation(), net: freshStation(), calmed: false, lakeLight: 0 },
     fawn: { n: 0, shown: false, until: 0 },
     mini: {},
+    cast: { on: false, marta: false, fisher: false, off: false },
     museum: {},
     sites,
   };
@@ -227,6 +269,8 @@ export function migrateStory(state: GameState): void {
   if (!st) return;
   const legacy = st.profile;
   if (legacy !== undefined) delete st.profile;
+  const cast = (st as unknown as { cast?: Partial<CastQuest> }).cast;
+  (st as unknown as { cast: CastQuest }).cast = { on: !!cast?.on, marta: !!cast?.marta, fisher: !!cast?.fisher, off: !!cast?.off };
   if (!isProfileId(state.controlProfile)) state.controlProfile = isProfileId(legacy) ? legacy : 'adventurer';
   const il = st.il as { t0: number; calmed: boolean; lakeLight: number; progress?: number; boat?: IlStation; net?: IlStation };
   if (!il.boat || !il.net) {
@@ -240,7 +284,7 @@ export function migrateStory(state: GameState): void {
 }
 
 export interface StoryTarget {
-  id: 'lantern' | 'iva' | 'wisps' | 'marta' | 'bridge' | 'boat' | 'net';
+  id: 'lantern' | 'iva' | 'wisps' | 'marta' | 'bridge' | 'boat' | 'net' | 'cast_marta' | 'cast_fisher' | 'cast_off';
   x: number;
   z: number;
   r: number;
@@ -272,18 +316,49 @@ export function stationOpen(state: GameState, which: IlStationId): boolean {
   return st.il.boat.done || st.il.boat.progress > 0 || st.il.net.progress > 0 || onlineHumans(state) >= 2;
 }
 
+/** Adam's signature is his drawing from Little Explorer (any time, but it only counts once the quest has begun). */
+export const castAdam = (st: StoryState): boolean => st.cast.on && (st.mini.draw ?? 0) > 0;
+
+/** True once every signature is on the cast and it can come off. */
+export const castReady = (st: StoryState): boolean => st.cast.on && !st.cast.off && st.cast.marta && st.cast.fisher && castAdam(st);
+
+/** Jacqueline's cast is off (the hook for two-handed actions; the combat and role rules are not part of O1). */
+export const jacquelineCastOff = (state: GameState): boolean => !!state.story?.cast.off;
+
+/** The optional cast quest: ask Marta or the fisher's wife, then take the cast off at the campfire. Never first in the list. */
+function castTargets(state: GameState): StoryTarget[] {
+  const st = state.story;
+  const c = st.cast;
+  if (c.off || st.chapter < 1) return [];
+  const s = st.sites;
+  const out: StoryTarget[] = [];
+  if (castReady(st)) {
+    out.push({ id: 'cast_off', ...s.wisps, r: TALK_R, prompt: 'story.p_cast_off' });
+    return out;
+  }
+  const ask = c.on ? 'story.p_sign' : 'story.p_sign_ask';
+  if (!c.marta) out.push({ id: 'cast_marta', ...s.marta, r: TALK_R, prompt: ask });
+  if (st.chapter >= 2 && !c.fisher) out.push({ id: 'cast_fisher', ...s.ivaShore, r: TALK_R + 0.8, prompt: ask });
+  return out;
+}
+
 /** What can be used right now. The same list drives the prompt, the pin and the action button. */
 export function storyTargets(state: GameState): StoryTarget[] {
   const st = state.story;
   if (!st || st.card) return [];
+  return [...mainTargets(state), ...castTargets(state)];
+}
+
+function mainTargets(state: GameState): StoryTarget[] {
+  const st = state.story;
   const s = st.sites;
   switch (st.step) {
     case 'lantern':
       return [{ id: 'lantern', ...s.lantern, r: TALK_R, prompt: 'story.p_light' }];
     case 'iva':
-      return [{ id: 'iva', ...s.iva, r: TALK_R, prompt: 'story.p_talk' }];
+      return [{ id: 'iva', ...s.iva, r: TALK_R, prompt: 'story.p_read' }];
     case 'wisps':
-      return [{ id: 'wisps', ...s.wisps, r: TALK_R, prompt: 'story.p_greet' }];
+      return [{ id: 'wisps', ...s.wisps, r: TALK_R, prompt: 'story.p_look' }];
     case 'stream':
       return [{ id: 'marta', ...s.marta, r: TALK_R, prompt: 'story.p_talk' }];
     case 'crossing':
@@ -325,12 +400,15 @@ export function storyTargetNear(state: GameState): StoryTarget | null {
 
 const PIN: Record<StoryTarget['id'], { icon: string; ru: string; en: string }> = {
   lantern: { icon: '🏮', ru: 'Фонарь Перекрёстка', en: 'Crossroads Lantern' },
-  iva: { icon: '👻', ru: 'Ива', en: 'Iva' },
-  wisps: { icon: '☁️', ru: 'Хмарьки', en: 'Mistlings' },
+  iva: { icon: '📜', ru: 'Страница Ивы', en: "Iva's page" },
+  wisps: { icon: '☁️', ru: 'Туман у костра', en: 'Mist by the fire' },
   marta: { icon: '🧶', ru: 'Марта', en: 'Marta' },
   bridge: { icon: '🌉', ru: 'Мост через Тихую', en: 'Bridge over the Quiet' },
   boat: { icon: '🛶', ru: 'Лодка', en: 'Boat' },
   net: { icon: '🕸️', ru: 'Сеть для Ила', en: 'Net for Il' },
+  cast_marta: { icon: '🖊️', ru: 'Подпись на гипсе: Марта', en: 'Cast signature: Marta' },
+  cast_fisher: { icon: '🖊️', ru: 'Подпись на гипсе: рыбак', en: 'Cast signature: the fisher' },
+  cast_off: { icon: '🩹', ru: 'Снять гипс Жаклин', en: "Take off Jacqueline's cast" },
 };
 
 /** One world pin for the current step. Nothing until the player has touched the story (fresh games show no pins). */
@@ -421,31 +499,41 @@ export function storyAction(state: GameState, env: StoryEnv): boolean {
   st.started = true;
   switch (near.id) {
     case 'lantern':
-      openCard(state, 'narrator', ['story.lantern_1', 'story.lantern_2'], 'lantern_lit');
+      openCard(state, 'narrator', ln('pro_lantern_lit', 0, 3), 'lantern_lit');
       return true;
     case 'iva':
-      if (st.step === 'iva') openCard(state, 'iva', ['story.iva_1', 'story.iva_2', 'story.iva_3'], 'iva_page');
-      else openCard(state, 'iva', ['story.shore_1', 'story.shore_2', 'story.shore_3'], 'to_boat');
+      if (st.step === 'iva') openCard(state, 'jacqueline', [...ln('pro_lantern_lit', 3, 5), '@canon:page:iva_01'], 'iva_page');
+      else openCard(state, 'fisher_wife', [...ln('ch2_missing', 0, 2), ...ln('ch2_found', 0, 3), ...ln('ch2_boss_intro', 0, 2)], 'to_boat');
       return true;
     case 'wisps':
-      openCard(state, 'narrator', ['story.wisps_1', 'story.wisps_2'], 'wisps_done');
+      openCard(state, 'jacqueline', [...ln('pro_mist', 0, 4), ...ln('pro_fawn', 0, 2)], 'wisps_done');
       return true;
     case 'marta':
       if (st.step === 'stream') {
-        openCard(state, 'marta', ['story.marta_1', 'story.marta_2'], '', [
-          { id: 'bridge', key: 'story.choice_bridge' },
-          { id: 'deal', key: 'story.choice_deal' },
+        openCard(state, 'marta', [...ln('ch1_marta_meet', 0, 3), ...ln('ch1_choice', 0, 1)], '', [
+          { id: 'bridge', key: cn('ch1_choice', 'build', 'story.cost_bridge') },
+          { id: 'deal', key: cn('ch1_choice', 'ferry', 'story.cost_ferry') },
         ]);
       } else if (st.path === 'marta') {
         if (!pay(state, COSTS.deal)) needToast(state, COSTS.deal, env);
-        else openCard(state, 'marta', ['story.deal_done_1', 'story.deal_done_2'], 'deal_done');
+        else openCard(state, 'marta', ln('ch1_done', 0, 1), 'deal_done');
       } else {
         openCard(state, 'marta', ['story.marta_wait'], '');
       }
       return true;
+    case 'cast_marta':
+    case 'cast_fisher': {
+      const who = near.id === 'cast_marta' ? 'marta' : 'fisher';
+      const intro = st.cast.on ? [] : [...ln('pro_cast', 0, 3), ...ln('cast_sign_start', 0, 2)];
+      openCard(state, who, [...intro, ...ln(`cast_sign_${who}`, 0, 1)], `cast_sign_${who}`);
+      return true;
+    }
+    case 'cast_off':
+      openCard(state, 'jacqueline', ln('cast_off', 0, 2), 'cast_off');
+      return true;
     case 'bridge':
       if (!pay(state, COSTS.bridge)) needToast(state, COSTS.bridge, env);
-      else openCard(state, 'narrator', ['story.bridge_done_1', 'story.bridge_done_2'], 'bridge_done');
+      else openCard(state, 'narrator', ['story.bridge_done_1', 'story.bridge_done_2', ...ln('ch1_done', 0, 1)], 'bridge_done');
       return true;
     case 'boat':
     case 'net': {
@@ -491,6 +579,13 @@ function advanceCard(state: GameState, env: StoryEnv): void {
   }
   st.card = null;
   finish(state, c.after, env);
+}
+
+const castCount = (st: StoryState): number => (st.cast.marta ? 1 : 0) + (st.cast.fisher ? 1 : 0) + (castAdam(st) ? 1 : 0);
+
+function castToast(state: GameState, env: StoryEnv): void {
+  const n = castCount(state.story);
+  toastAll(state, env, n >= 3 ? 'story.toast_cast_ready' : 'story.toast_cast_sign', { n });
 }
 
 function finish(state: GameState, after: string, env: StoryEnv): void {
@@ -542,6 +637,18 @@ function finish(state: GameState, after: string, env: StoryEnv): void {
       fill(state, 'marta_token', env);
       toastAll(state, env, 'story.toast_ch2');
       break;
+    case 'cast_sign_marta':
+    case 'cast_sign_fisher':
+      st.cast.on = true;
+      if (after === 'cast_sign_marta') st.cast.marta = true;
+      else st.cast.fisher = true;
+      castToast(state, env);
+      break;
+    case 'cast_off':
+      st.cast.off = true;
+      diary(state, 'journal.story_cast_off');
+      fill(state, 'signed_cast', env);
+      break;
     case 'to_boat':
       st.step = 'boat';
       break;
@@ -559,8 +666,8 @@ function pickChoice(state: GameState, id: string): void {
   const st = state.story;
   const c = st.card;
   if (!c || !drives(state, c) || !c.choices.some((x) => x.id === id)) return;
-  if (id === 'bridge') openCard(state, 'marta', ['story.pick_bridge'], 'bridge_pick');
-  else if (id === 'deal') openCard(state, 'marta', ['story.pick_deal'], 'deal_pick');
+  if (id === 'bridge') openCard(state, 'hero', ln('ch1_build', 0, 2), 'bridge_pick');
+  else if (id === 'deal') openCard(state, 'ferryman', ln('ch1_ferry', 0, 2), 'deal_pick');
 }
 
 /** Commands owned by the story. Returns true when the command was one of them. */
@@ -584,6 +691,10 @@ export function storyCommand(state: GameState, cmd: { type: string }, env: Story
       st.mini[c.id] = n;
       fill(state, MINI_SLOT[c.id as MiniGameId], env);
       toast(env, 'story.toast_mini', { n }, state.activeId);
+      if (c.id === 'draw' && n === 1 && st.cast.on && !st.cast.off) {
+        toast(env, 'story.toast_cast_adam', undefined, state.activeId);
+        castToast(state, env);
+      }
       return true;
     }
   }
@@ -608,7 +719,7 @@ function completeStation(state: GameState, which: IlStationId, env: StoryEnv, by
   if (st.il.boat.done && st.il.net.done && !st.il.calmed) {
     st.il.calmed = true;
     finish(state, 'il_freed', env);
-    openCard(state, 'il', ['story.il_1', 'story.il_2', 'story.il_3', 'story.il_4'], '', [], by);
+    openCard(state, 'narrator', ['story.il_1', ...ln('ch2_il_calm', 0, 2), 'story.il_3', ...ln('ch2_lantern_bottom', 0, 4)], '', [], by);
     env.events.push({ type: 'story', name: 'il_freed', x: st.sites.il.x, z: st.sites.il.z });
   }
 }

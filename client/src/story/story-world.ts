@@ -238,7 +238,8 @@ export function createStoryWorld(scene: THREE.Scene, game: Game): StoryWorld {
       if (stream) stream.visible = ch1;
       if (st.bridgeBuilt && !bridgeGroup.visible) buildBridge();
       if (st.dealDone && !ferry.visible) buildFerryRope();
-      const wantMarta = ch1 && st.step !== 'done' && near(S.marta, 90);
+      const castOpen = !st.cast.off;
+      const wantMarta = ch1 && (st.step !== 'done' || castOpen) && near(S.marta, 90);
       if (wantMarta && !marta)
         need('marta', async () => (await import('../mobs/npc-view')).createStoryNpc('resident_fisher', { gender: 'female', hairStyle: 'bun' }) as unknown as Npc | null, (v) => {
           marta = bakeNpc(v as never, lastCam) ?? v;
@@ -254,11 +255,11 @@ export function createStoryWorld(scene: THREE.Scene, game: Game): StoryWorld {
         }
       }
 
-      // Iva (spirit): by the lantern in the prologue, on the shore in chapter 2
-      const ivaAt = lit && (st.step === 'iva' || st.step === 'wisps') ? S.iva : st.chapter >= 2 && st.step !== 'crossing' ? S.ivaShore : null;
+      // The fisher's wife waits on the shore in chapter 2 (Iva is only ever a diary page until the finale)
+      const ivaAt = st.chapter >= 2 && st.step !== 'crossing' ? S.ivaShore : null;
       const wantIva = !!ivaAt && near(ivaAt, 90);
       if (wantIva && !iva)
-        need('iva', async () => (await import('../mobs/npc-view')).createStoryNpc('keeper_iva') as unknown as Npc | null, (v) => {
+        need('iva', async () => (await import('../mobs/npc-view')).createStoryNpc('resident_fisher', { gender: 'female', hairStyle: 'long', topColor: '#a8604f' }) as unknown as Npc | null, (v) => {
           iva = bakeNpc(v as never, lastCam) ?? v;
           noShadow(iva.group);
           root.add(iva.group);
@@ -266,7 +267,7 @@ export function createStoryWorld(scene: THREE.Scene, game: Game): StoryWorld {
       if (iva) {
         iva.group.visible = wantIva;
         if (wantIva && ivaAt) {
-          setNpcPose(iva, ivaAt.x, ivaAt.z, 0.25 + Math.sin(t * 1.4) * 0.08, p.x, p.z);
+          setNpcPose(iva, ivaAt.x, ivaAt.z, 0, p.x, p.z);
           iva.setState('idle');
           iva.update(dt, camera);
         }

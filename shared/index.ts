@@ -175,8 +175,13 @@ export {
   COSTS as STORY_COSTS,
   IL_PERIOD,
   IL_WORK_SEC,
+  CANON_SCENES,
+  CANON_PAGES,
+  castReady,
+  castAdam,
+  jacquelineCastOff,
 } from './story.ts';
-export type { StoryState, StoryTarget, StorySites, StoryStep } from './story.ts';
+export type { CastQuest, StoryState, StoryTarget, StorySites, StoryStep } from './story.ts';
 export { PROFILES, PROFILE_IDS, applyProfile } from './profiles.ts';
 export type { ProfileId, ProfileDef } from './profiles.ts';
 export {

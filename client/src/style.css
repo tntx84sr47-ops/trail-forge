@@ -1255,14 +1255,17 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .mu-slot span { font-size: 24px; }
 .mu-slot b { font-size: 13px; }
 .mu-slot small { font-size: 11px; opacity: .75; }
-.mini-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mini-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .mini-card { display: grid; gap: 2px; justify-items: center; min-height: 88px; padding: 8px; border-radius: 12px; border: 1px solid var(--accent); background: rgba(0,0,0,.3); color: var(--ink); }
 .mini-card span { font-size: 28px; }
 .mini-card small { font-size: 12px; opacity: .8; }
 .mini-card em { font-style: normal; font-size: 12px; color: var(--accent); }
-.mini-arena { position: relative; margin-top: 10px; height: 170px; border-radius: 12px; background: rgba(10, 18, 34, .75); display: flex; align-items: center; justify-content: center; gap: 12px; }
+.mini-arena { position: relative; flex: none; margin-top: 10px; height: 170px; min-height: 170px; border-radius: 12px; background: rgba(10, 18, 34, .75); display: flex; align-items: center; justify-content: center; gap: 12px; }
 .mini-arena[hidden] { display: none; }
 .firefly { position: absolute; width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255, 240, 150, .22); font-size: 26px; transform: translate(-50%, -50%); animation: ffloat 2.4s ease-in-out infinite alternate; }
+.sun-dot { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(255, 240, 150, .1); color: var(--ink); font-size: 18px; font-weight: 700; transform: translate(-50%, -50%); opacity: .55; }
+.sun-dot.next { opacity: 1; background: rgba(255, 240, 150, .45); border-color: #ffe27a; animation: ffloat 1s ease-in-out infinite alternate; }
+.sun-dot.lit { opacity: 1; background: rgba(255, 200, 60, .35); }
 @keyframes ffloat { to { transform: translate(-50%, -62%); } }
 .plot, .pet-btn { width: 76px; height: 76px; font-size: 40px; border-radius: 14px; border: 1px solid rgba(255,255,255,.25); background: rgba(80, 52, 30, .55); }
 .pet-btn { background: rgba(196, 161, 90, .2); }

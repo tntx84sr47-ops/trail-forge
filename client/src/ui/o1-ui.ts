@@ -2,11 +2,28 @@
 import type { Game } from '@shared/types.ts';
 import { storyTargetNear, ilClip, drives, CARD_WATCH_R, MUSEUM_SLOTS, MINI_GAMES, type StoryState } from '@shared/story.ts';
 import { PROFILE_IDS, type ProfileId } from '@shared/profiles.ts';
-import { t } from '../i18n';
+import { t, getLocale } from '../i18n';
+import { canonWho, canonSpeakerName } from '../i18n/canon.ts';
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-const SPEAKER_ICON: Record<string, string> = { narrator: '🏮', iva: '👻', marta: '🧶', il: '🌊' };
+const SPEAKER_ICON: Record<string, string> = {
+  narrator: '🏮',
+  iva_page: '📜',
+  hero: '🧔',
+  jacqueline: '👧',
+  adam: '👶',
+  marta: '🧶',
+  fisher: '🎣',
+  fisher_wife: '🧣',
+  ferryman: '⛵',
+};
+
+/** Who speaks a card line: the canon speaker of that line, or the card's own speaker for the few narrator lines. */
+function lineWho(c: { speaker: string; lines: string[]; idx: number }): { icon: string; name: string } {
+  const who = canonWho(c.lines[c.idx]!) ?? c.speaker;
+  return { icon: SPEAKER_ICON[who] ?? '✨', name: canonSpeakerName(who, getLocale()) ?? t('story.speaker_' + who) };
+}
 
 export interface StoryUi {
   update(game: Game): void;
@@ -53,13 +70,13 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
         cardSig = '';
       } else {
         const mine = drives(game.state, c);
-        const sig = `${c.speaker}|${c.idx}|${c.lines.length}|${c.lines[c.idx]}|${mine}|${t('story.continue')}`;
+        const sig = `${c.speaker}|${getLocale()}|${c.idx}|${c.lines.length}|${c.lines[c.idx]}|${mine}|${t('story.continue')}`;
         if (sig !== cardSig) {
           cardSig = sig;
           const last = c.idx >= c.lines.length - 1;
           const choices = mine && last && c.choices.length ? `<div class="sc-choices">${c.choices.map((x) => `<button type="button" data-choice="${x.id}">${esc(t(x.key))}</button>`).join('')}</div>` : '';
           const next = !mine ? `<span class="sc-next sc-watch">${esc(t('story.watching'))}</span>` : choices ? '' : `<span class="sc-next">${last ? '✓' : t('story.continue')} ▸</span>`;
-          card.innerHTML = `<div class="sc-who"><span class="sc-ico">${SPEAKER_ICON[c.speaker] ?? '✨'}</span><b>${esc(t('story.speaker_' + c.speaker))}</b><i>${c.idx + 1}/${c.lines.length}</i></div><p class="sc-text">${esc(t(c.lines[c.idx]!))}</p>${choices}${next}`;
+          card.innerHTML = `<div class="sc-who"><span class="sc-ico">${lineWho(c).icon}</span><b>${esc(lineWho(c).name)}</b><i>${c.idx + 1}/${c.lines.length}</i></div><p class="sc-text">${esc(t(c.lines[c.idx]!))}</p>${choices}${next}`;
           card.classList.toggle('watch', !mine);
         }
         card.hidden = false;
@@ -84,7 +101,7 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
       const sig = `${near.id}|${near.prompt}|${working}|${phase}|${pct}`;
       if (sig !== promptSig) {
         promptSig = sig;
-        const ico = near.id === 'boat' ? '🛶' : near.id === 'net' ? '🕸️' : near.id === 'lantern' ? '🏮' : near.id === 'bridge' ? '🌉' : '💬';
+        const ico = near.id === 'boat' ? '🛶' : near.id === 'net' ? '🕸️' : near.id === 'lantern' ? '🏮' : near.id === 'bridge' ? '🌉' : near.id === 'cast_off' ? '🩹' : near.id.startsWith('cast_') ? '🖊️' : '💬';
         prompt.innerHTML = `<span class="sp-ico">${ico}</span><span class="sp-text">${esc(t(near.prompt))}</span>${working ? `<span class="sp-phase">${esc(phase)}</span><span class="sp-bar"><i style="width:${pct}%"></i></span>` : ''}`;
         prompt.dataset.working = working ? '1' : '';
       }
@@ -123,6 +140,19 @@ export function museumHtml(game: Game): string {
   return `<section class="museum"><h4>${esc(t('museum.title'))}</h4><p class="muted">${esc(t('museum.sub').replace('{n}', String(filled)).replace('{m}', String(MUSEUM_SLOTS.length)))}</p><div class="mu-grid">${cells}</div></section>`;
 }
 
+/** Adam's sun: nine dots on a ring (eight rays and the middle); tap them in order, the next one glows. */
+const SUN_DOTS: [number, number][] = [
+  [50, 50],
+  [50, 14],
+  [75, 25],
+  [86, 50],
+  [75, 75],
+  [50, 86],
+  [25, 75],
+  [14, 50],
+  [25, 25],
+];
+
 const FIREFLY_SPOTS: [number, number][] = [
   [12, 22],
   [70, 12],
@@ -134,7 +164,7 @@ const FIREFLY_SPOTS: [number, number][] = [
 export function renderMiniGames(panel: HTMLElement, game: Game): void {
   const st = game.state.story;
   panel.innerHTML = `<h3>${esc(t('mini.title'))}</h3><div class="mini-list">${MINI_GAMES.map(
-    (id) => `<button type="button" class="mini-card" data-mini="${id}"><span>${id === 'fireflies' ? '✨' : id === 'garden' ? '🌱' : game.state.pet.id === 'luna' ? '🐶' : '🐱'}</span><b>${esc(t('mini.' + id))}</b><small>${esc(t('mini.' + id + '_d'))}</small><em>×${st.mini[id] ?? 0}</em></button>`,
+    (id) => `<button type="button" class="mini-card" data-mini="${id}"><span>${id === 'fireflies' ? '✨' : id === 'garden' ? '🌱' : id === 'draw' ? '🖍️' : game.state.pet.id === 'luna' ? '🐶' : '🐱'}</span><b>${esc(t('mini.' + id))}</b><small>${esc(t('mini.' + id + '_d'))}</small><em>×${st.mini[id] ?? 0}</em></button>`,
   ).join('')}</div><div id="miniArena" class="mini-arena" hidden></div><button type="button" data-x="1">✕</button>`;
   const arena = panel.querySelector('#miniArena') as HTMLElement;
   const done = (id: string): void => {
@@ -171,6 +201,21 @@ export function renderMiniGames(panel: HTMLElement, game: Game): void {
           if (lv[i]! < 3) lv[i]!++;
           b.textContent = grow[lv[i]!]!;
           if (lv.every((x) => x >= 3)) done(id);
+        }),
+      );
+    } else if (id === 'draw') {
+      let next = 0;
+      arena.innerHTML = SUN_DOTS.map(([x, y], i) => `<button type="button" class="sun-dot${i === 0 ? ' next' : ''}" data-d="${i}" style="left:${x}%;top:${y}%" aria-label="${i + 1}">${i + 1}</button>`).join('');
+      arena.querySelectorAll<HTMLElement>('.sun-dot').forEach((b) =>
+        b.addEventListener('click', () => {
+          if (Number(b.dataset.d) !== next) return;
+          b.classList.remove('next');
+          b.classList.add('lit');
+          b.textContent = '☀️';
+          next++;
+          const n = arena.querySelector<HTMLElement>(`[data-d="${next}"]`);
+          if (n) n.classList.add('next');
+          else done(id);
         }),
       );
     } else {
