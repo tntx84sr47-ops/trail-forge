@@ -149,3 +149,11 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] `docs/DEPLOY-RU.md`: Cloudflare server launch from an iPhone, step by step.
 - [ ] Not verified: two real phones, real network latency, Cloudflare Durable Object (only the Node build of the same `RoomSim` was run here).
 - [ ] Waiting for the owner: `g6-part1.patch`, `g6-part2.patch`, `story-content.patch` (not on this machine). O1 step 2 (canon texts iva_01/iva_04, dialogue check, `cast_signatures` quest) is blocked on them.
+
+## E1 — trade and economy on the server
+- [x] `shared/market.ts`: live village prices from real stock (adapter `villageMarket`), buy/sell quotes that move per unit, trade packs with route hint, atomic two-player exchange, family store, village-chest parcels, `txId` idempotency. 19 unit tests (`tests/e1-market.test.ts`) over `RoomSim`: price determinism, no buy/sell loop profit, repeat/drop do not dupe, packs Family vs Hardcore, whole-swap failure, save/load.
+- [x] Client: `client/src/ui/e1-ui.ts` (market: Goods / Packs / Parcels; exchange: Players / Family store), menu buttons, auto-open of the exchange for the invited phone, RU+EN texts with kid variants.
+- [x] e2e `tests/e2e/e1-market.spec.ts`: two browser contexts, 956x440, real CDP touches: sell at the market, repeated txId charges once, buy a pack, Family refuses a steal, direct exchange with a stale confirm, deliver the pack, phone drop cancels the exchange. Screenshots `docs/e1/*.png`.
+- [ ] Not E1 (other authors): W1 rights and warehouses (hooks: `villageMarket`, `canUseFamilyStore`), Q1 quests, B1 combat, art and sound.
+- [ ] Open: NPC barter dialog is still a separate price system; 4 villages per map; no pack drop on death, no NPC raiders; no in-world market stall art.
+- Not verified: real GPU, real iPhone, two real phones, real network latency, Cloudflare Durable Object (only the Node build of RoomSim).
