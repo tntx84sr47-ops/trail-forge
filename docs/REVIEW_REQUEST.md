@@ -213,3 +213,15 @@ Audio patches `audio-1-A1.patch` / `audio-2-A2-stage1.patch` were **not applied:
 | Traffic | `docs/MULTIPLAYER.md`, `scripts/measure-traffic.mjs` | 14.3 KB/s (2 players), 18.8 KB/s (4), worst case, local workerd |
 
 Not verified: a real Cloudflare account/deploy, real phones, real network (only `wrangler dev --local`, SwiftShader).
+
+## G2/G3/A2 stage 2 applied (third-part1/2), plus fixes
+| Item | Evidence | Notes |
+|---|---|---|
+| Patches applied | 13 commits on top of eb3b36a | tsc root and client OK, vitest 508/508 |
+| Draw calls (bench) | `docs/RENDER.md` section "before and after G3", `docs/bench/*-g3-844x390.json` | hill was 154/155, now max 148 after `FAUNA_MESH_BUDGET`; village 118 -> 125-128 |
+| Plate over action hint (956x440, 874x402) | `tests/e2e/s1-iphone-landscape.spec.ts` | the edge arrow «Jacqueline 4 m» was the culprit (first fix covered only the world plate); edge arrows now lift above the hint and the gather card |
+| Swipe starting on a name plate | `tests/e2e/h1-real-touch-look.spec.ts` | real bug: plates above the look pad swallowed the touch, the camera did not turn; plates now hand the touch to look |
+| e2e specs updated | `q-features.spec.ts` (A2: steps follow animation phase, so the hero must really walk), `r9-art.spec.ts` (FPS counter needs no non-zero average at ~1 fps software GL) | not product regressions |
+
+Full e2e at --workers=1 on this HEAD: 73 passed, 5 failed, 1 skipped (k1 PWA). The 5: H1 x2 (real bug, fixed), Q4/Q5 and FPS (test assumptions, fixed), M5 (passes alone, 2 runs; failed once under load with the tree not yet loaded). After the fixes I re-ran only the affected files (S1, H10/H11, H12, H14, G1, M5, H1, Q4/Q5, FPS): all green. A second full run was not done.
+Not verified: real iPhone (Dynamic Island, Safari pinch, sound), real GPU frame times.

@@ -88,3 +88,16 @@ New texture memory (no new asset files): tree imposter atlas = (species × 2 vie
 - **Light** (`atmosphere.ts`, `sky.ts`): the moon is a real disc and takes over the key light at night (bluish, soft shadows), hemisphere/ambient/fill are lifted at night, exposure ×1.32 at night, colour grade as one CSS overlay (cool at night, warm at golden hour, grey under rain clouds), dawn mist (+90% fog density), height fog from R5 stays. Phone bloom on High = CSS sun/moon glow (desktop High keeps the real bloom pass).
 - **Weather** (`weather.ts`): rain is one instanced quad mesh whose streaks are animated on the GPU in a 20×14×20 m box that follows the camera (count 900/520/240 by tier, 1 draw call); overcast sky colour, dimmer sun, denser fog, wet ground (`fx.wet`, dries over ~2 min); lightning envelope (hard pulse, flicker, second pulse) is started by the same `lightning` event that triggers the thunder sound and drives the screen flash, the hemisphere light and the ground shader.
 - **Quality** (`render/quality.ts`): Low / Medium / High / Auto (+ battery saver). Auto: mean frame >20 ms for 5 s steps down; up only after 60 s and <18 ms; a failed step up lowers the ceiling. Per tier it controls shadows, pixel ratio, grass fade, trample, wind sway, imposters, water quality, bloom, rain streaks, ground detail. Grass count itself is still chosen at world build by tier (10k / 28k / 85k), saver thins it by 60%.
+
+## Bench: before and after G3 (buildings, villages, camp) + G2 (animations)
+Raw: `docs/bench/before-g3-844x390.json` (commit eb3b36a), `docs/bench/after-g3-844x390.json` (with the fauna mesh budget). 844x390, SwiftShader, five spots.
+
+| tier | calls max before | calls max after | tris max before | tris max after | mean ms before | mean ms after |
+|---|---|---|---|---|---|---|
+| low | 117 | 131 | 400k | 400k | 335 | 399 |
+| medium | 134 | 148 | 721k | 721k | 622 | 578 |
+| high | 140 | 147 | 1271k | 1270k | 1373 | 1146 |
+
+Medium, draw calls per spot: village 118 -> 119, hill 134 -> 148.
+
+Finding: the first run after G2/G3 put the hill at 154 (medium) and 155 (high), over the 150 budget. Cause: G2 rigs every animal (4 leg pivots + head + tail are separate meshes, 6-8 calls per animal instead of 1-2), and G3 added textured building parts. Fix: `FAUNA_MESH_BUDGET` (22 meshes per frame for all animals, nearest first, at least one animal always; the governor lowers it by 6 per pressure step). Village stays under budget in all tiers. Frame time on SwiftShader is higher after G3 (more textures: 20 -> 40); this is a software-GL number, not a phone number.
