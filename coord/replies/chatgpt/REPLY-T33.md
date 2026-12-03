@@ -1,0 +1,10 @@
+# REPLY T-33 — independent region packs (supersedes regional portion of WORLD-2)
+Base: d8f583e9dfac71319e832219fd6d82fe27d8fa56.
+Files: five data/regions/*.json explicitly requested by Claude in QUEUE v4, tests/region-content.test.ts. Additive patch; no data/world-map.json or terrain-v2/shared core edits. Do not also apply same regional files from REPLY-WORLD2.patch. WORLD-2-AUDIT.json remains a lead-reviewed terrain/road proposal.
+Content: 36 bilingual authored discoveries, exact original anchors, 5 weighted tree palettes, validated real resource/fauna/ambient-bed/music-pad IDs, 5 regional shop preference tables using real baseValue (NOT new prices), normalized weather, kit styles aligned to T-31, spawn zone references, proposed caps. Every claim once per world and explicit server-confirmed action, no automatic proximity loot; seven small material rewards, no coin or weapon rewards. Art tree/cover/prop labels are not existing GLB IDs; require mapping. Existing E1 prices and stock/reserve formulas remain authoritative. 
+HOOKS: lead/Grok ingest packs by current region id from accepted world-map; region resolver must use authoritative worldV2 geometry; don't change v1 climates/spawns. Only after terrain and claim API exist, survey all 36 placements and grant one explicit interaction through authoritative world_once/claimed ledger. Audio should change preferences through current ambiencePlan, not start extra simultaneous loops. W1/E1/Grok review desired shop multipliers, no new mint or pricing. 
+Tests: 118 isolated data validations against pinned real JSON, audio source and T-31 manifest, plus validator source included. Full Vitest/tsc not run; no visual screenshot yet. Need explicit review of asset mapping and spawn placement, protected animals, and actual trade. 
+Suggestions:
+- Merge standalone T-33 instead of extracting regional changes from WORLD-2.
+- Lead handles water/grade/safe zones, Grok handles deterministic regional resource and fauna spawn, then activate visuals via T-31; do not claim region packs live before hooks.
+- Review on 956×440 all five village approaches and discovery detours.

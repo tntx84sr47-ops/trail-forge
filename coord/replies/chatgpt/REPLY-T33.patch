@@ -1,0 +1,1462 @@
+diff --git a/data/regions/lake.json b/data/regions/lake.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/lake.json
+@@ -0,0 +1,277 @@
++{
++  "version": 1,
++  "id": "lake",
++  "centre": [
++    180,
++    -120
++  ],
++  "village": "lakeside",
++  "identity": "Место, куда хочется вернуться: рыбацкие пристани, огороды, камыши и свет окон над водой.",
++  "en": "A homeward landscape of fishing jetties, gardens, reeds and lit windows.",
++  "cover": [
++    "reed",
++    "fern",
++    "wet_gravel",
++    "meadow_grass"
++  ],
++  "trees": [
++    "birch",
++    "pine",
++    "alder"
++  ],
++  "props": [
++    "fish_rack",
++    "small_jetty",
++    "woven_basket",
++    "waterside_bench",
++    "watermill"
++  ],
++  "bed": [
++    "water",
++    "birds",
++    "wind"
++  ],
++  "music": "music-pad-water",
++  "weather": {
++    "clear": 58,
++    "rain": 23,
++    "storm": 5,
++    "fog": 14
++  },
++  "fauna": {
++    "day": [
++      "deer",
++      "rabbit",
++      "bird",
++      "fish"
++    ],
++    "night": [
++      "fox",
++      "fish"
++    ]
++  },
++  "resources": [
++    "tree",
++    "fiber",
++    "stone"
++  ],
++  "exports": [
++    "food",
++    "fiber",
++    "bread"
++  ],
++  "imports": [
++    "stone",
++    "tools"
++  ],
++  "views": [
++    "ferry landing -> roofline across water",
++    "shore path -> lake glint -> shrine entrance"
++  ],
++  "landmark": "watermill and warm village lantern",
++  "safe": "home and teaching trade",
++  "styles": [
++    "fisher_timber",
++    "stone_quay",
++    "reed_cottage"
++  ],
++  "assetStatus": "cover/tree/prop artKeys require asset mapping; styles match T-31 proposed kit IDs, not loaded GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "camp_fern_circle",
++      "x": -75,
++      "z": -65,
++      "radius": 8,
++      "ru": "Первая семейная фотография среди папоротников.",
++      "en": "Take the first family photograph among the ferns.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:camp_fern_circle",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "quiet_pebbles",
++      "x": 44,
++      "z": -108,
++      "radius": 8,
++      "ru": "Найди гладкий камень с полоской кварца.",
++      "en": "Find a smooth pebble striped with quartz.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "stone",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:quiet_pebbles",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "reed_hide",
++      "x": 305,
++      "z": 28,
++      "radius": 8,
++      "ru": "Замри в камышах и понаблюдай за птицами.",
++      "en": "Stay still in the reeds and watch the birds.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:reed_hide",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "marta_table",
++      "x": 355,
++      "z": -130,
++      "radius": 8,
++      "ru": "За столом всегда найдётся место ещё для одного.",
++      "en": "There is always room for one more at Marta's table.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:marta_table",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "fisher_jetty",
++      "x": 288,
++      "z": -88,
++      "radius": 8,
++      "ru": "Послушай плеск и проверь рыбацкие узлы.",
++      "en": "Listen to the ripples and inspect the fisher's knots.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:fisher_jetty",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "lake_view",
++      "x": 340,
++      "z": -225,
++      "radius": 8,
++      "ru": "С этого берега видны крыши и лунная дорожка.",
++      "en": "From this bank, roofs and the moon's reflection share a view.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:lake_view",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "old_mooring",
++      "x": 187,
++      "z": -245,
++      "radius": 8,
++      "ru": "Старые причальные кольца рассказывают о прежних лодках.",
++      "en": "Old mooring rings remember the boats that came before.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "scrap",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:old_mooring",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    }
++  ],
++  "status": "proposed_content_data_not_runtime",
++  "sourceWorldVersion": 2,
++  "treeMix": [
++    {
++      "artKey": "birch",
++      "weight": 45
++    },
++    {
++      "artKey": "pine",
++      "weight": 25
++    },
++    {
++      "artKey": "alder",
++      "weight": 30
++    }
++  ],
++  "audio": {
++    "bedPreference": {
++      "water": 0.4,
++      "birds": 0.35,
++      "wind": 0.18
++    },
++    "musicPadId": "music-pad-water",
++    "policy": "Use ambiencePlan/mood after region hook; no additional looping voices by default. Preferences not simultaneous gains."
++  },
++  "shop": [
++    {
++      "id": "food",
++      "baseValue": 1.5,
++      "targetStockMultiplier": 1.25,
++      "role": "export"
++    },
++    {
++      "id": "fiber",
++      "baseValue": 0.9,
++      "targetStockMultiplier": 1.35,
++      "role": "export"
++    },
++    {
++      "id": "bread",
++      "baseValue": 1.2,
++      "targetStockMultiplier": 1.15,
++      "role": "export"
++    },
++    {
++      "id": "stone",
++      "baseValue": 1.2,
++      "targetStockMultiplier": 0.75,
++      "role": "import"
++    },
++    {
++      "id": "tools",
++      "baseValue": 6,
++      "targetStockMultiplier": 0.75,
++      "role": "import"
++    }
++  ],
++  "kitRef": "T-31 world-kits (pending merge)",
++  "spawnZones": [
++    "lake_fauna"
++  ],
++  "budget": {
++    "maxCosmeticLandmarksPerChunk": 12,
++    "maxResidentUniqueKitStylesPerChunk": 8,
++    "maxNearHostilePacks": 2,
++    "scope": "proposed visual/spawn budgets; existing authoritative caps override; not measured"
++  }
++}
+diff --git a/data/regions/forest.json b/data/regions/forest.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/forest.json
+@@ -0,0 +1,283 @@
++{
++  "version": 1,
++  "id": "forest",
++  "centre": [
++    -320,
++    -255
++  ],
++  "village": "forest",
++  "identity": "Старые деревья, лесорубные дворы, мшистые валуны, тесные тропы и внезапные поляны.",
++  "en": "Ancient timber, work yards, mossed boulders, enclosed trails and sudden clearings.",
++  "cover": [
++    "fern",
++    "moss",
++    "needle_litter",
++    "roots"
++  ],
++  "trees": [
++    "pine",
++    "spruce",
++    "birch",
++    "fallen_oak"
++  ],
++  "props": [
++    "sawhorse",
++    "log_stack",
++    "resin_pot",
++    "wooden_waymarker",
++    "rain_shelter"
++  ],
++  "bed": [
++    "wind",
++    "birds",
++    "night"
++  ],
++  "music": "music-pad-focus",
++  "weather": {
++    "clear": 46,
++    "rain": 30,
++    "storm": 7,
++    "fog": 17
++  },
++  "fauna": {
++    "day": [
++      "deer",
++      "boar",
++      "rabbit",
++      "bird"
++    ],
++    "night": [
++      "wolf",
++      "fox",
++      "boar"
++    ]
++  },
++  "resources": [
++    "tree",
++    "fiber",
++    "stone"
++  ],
++  "exports": [
++    "wood",
++    "plank",
++    "rope"
++  ],
++  "imports": [
++    "food",
++    "ingot"
++  ],
++  "views": [
++    "dark trunks frame sawmill",
++    "root ravine opens to fern pool"
++  ],
++  "landmark": "sawmill and giant old pine",
++  "safe": "work yard and artisan market",
++  "styles": [
++    "log_lodge",
++    "frame_workshop",
++    "root_stone"
++  ],
++  "assetStatus": "cover/tree/prop artKeys require asset mapping; styles match T-31 proposed kit IDs, not loaded GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "pine_arch",
++      "x": -140,
++      "z": -130,
++      "radius": 8,
++      "ru": "Два ствола образуют естественные ворота в бор.",
++      "en": "Two trunks form a natural gateway into the wood.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:pine_arch",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "saveliy_bench",
++      "x": -330,
++      "z": -250,
++      "radius": 8,
++      "ru": "На верстаке осталась незаконченная деревянная птица.",
++      "en": "An unfinished wooden bird rests on the bench.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:saveliy_bench",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "resin_tree",
++      "x": -390,
++      "z": -315,
++      "radius": 8,
++      "ru": "Смоляные потёки подсказывают, как дерево залечивает раны.",
++      "en": "Resin trails show how a tree heals its wounds.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:resin_tree",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "woodpecker_log",
++      "x": -435,
++      "z": -285,
++      "radius": 8,
++      "ru": "У поваленного ствола прислушайся к дятлу.",
++      "en": "Listen for the woodpecker beside the fallen log.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:woodpecker_log",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "stormfallen_oak",
++      "x": -475,
++      "z": -75,
++      "radius": 8,
++      "ru": "Корни дуба сохранили следы давней бури.",
++      "en": "The oak roots preserve the marks of an old storm.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "wood",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:stormfallen_oak",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "fern_pool",
++      "x": -260,
++      "z": -360,
++      "radius": 8,
++      "ru": "В тёмной воде отражается просвет в кронах.",
++      "en": "A gap in the canopy reflects in the dark pool.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:fern_pool",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "old_carpenter_stones",
++      "x": -410,
++      "z": -190,
++      "radius": 8,
++      "ru": "На камнях видны метки прежней мастерской.",
++      "en": "Carpenters' marks remain on the old stones.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "stone",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:old_carpenter_stones",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    }
++  ],
++  "status": "proposed_content_data_not_runtime",
++  "sourceWorldVersion": 2,
++  "treeMix": [
++    {
++      "artKey": "pine",
++      "weight": 45
++    },
++    {
++      "artKey": "spruce",
++      "weight": 30
++    },
++    {
++      "artKey": "birch",
++      "weight": 18
++    },
++    {
++      "artKey": "fallen_oak",
++      "weight": 7
++    }
++  ],
++  "audio": {
++    "bedPreference": {
++      "wind": 0.25,
++      "birds": 0.28,
++      "night": 0.3
++    },
++    "musicPadId": "music-pad-focus",
++    "policy": "Use ambiencePlan/mood after region hook; no additional looping voices by default. Preferences not simultaneous gains."
++  },
++  "shop": [
++    {
++      "id": "wood",
++      "baseValue": 1,
++      "targetStockMultiplier": 1.4,
++      "role": "export"
++    },
++    {
++      "id": "plank",
++      "baseValue": 0.55,
++      "targetStockMultiplier": 1.35,
++      "role": "export"
++    },
++    {
++      "id": "rope",
++      "baseValue": 0.85,
++      "targetStockMultiplier": 1.2,
++      "role": "export"
++    },
++    {
++      "id": "food",
++      "baseValue": 1.5,
++      "targetStockMultiplier": 0.7,
++      "role": "import"
++    },
++    {
++      "id": "ingot",
++      "baseValue": 1.6,
++      "targetStockMultiplier": 0.75,
++      "role": "import"
++    }
++  ],
++  "kitRef": "T-31 world-kits (pending merge)",
++  "spawnZones": [
++    "forest_fauna"
++  ],
++  "budget": {
++    "maxCosmeticLandmarksPerChunk": 12,
++    "maxResidentUniqueKitStylesPerChunk": 8,
++    "maxNearHostilePacks": 2,
++    "scope": "proposed visual/spawn budgets; existing authoritative caps override; not measured"
++  }
++}
+diff --git a/data/regions/meadow.json b/data/regions/meadow.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/meadow.json
+@@ -0,0 +1,304 @@
++{
++  "version": 1,
++  "id": "meadow",
++  "centre": [
++    -245,
++    190
++  ],
++  "village": "meadow",
++  "identity": "Ветер, широкое небо, поля, лошади, мельница и жизнь деревни от утра до праздника.",
++  "en": "Wind, wide sky, fields, horses, a mill and village life from morning to festival.",
++  "cover": [
++    "grass",
++    "dry_grass",
++    "wildflower",
++    "field_stubble"
++  ],
++  "trees": [
++    "oak",
++    "birch",
++    "windbreak"
++  ],
++  "props": [
++    "haystack",
++    "fence",
++    "water_trough",
++    "windmill",
++    "market_awning"
++  ],
++  "bed": [
++    "wind",
++    "birds",
++    "cicadas"
++  ],
++  "music": "music-pad-warm",
++  "weather": {
++    "clear": 67,
++    "rain": 19,
++    "storm": 8,
++    "fog": 6
++  },
++  "fauna": {
++    "day": [
++      "deer",
++      "rabbit",
++      "bird",
++      "elk"
++    ],
++    "night": [
++      "fox",
++      "rabbit"
++    ]
++  },
++  "resources": [
++    "fiber",
++    "tree",
++    "stone"
++  ],
++  "exports": [
++    "food",
++    "hide",
++    "flour"
++  ],
++  "imports": [
++    "wood",
++    "tools"
++  ],
++  "views": [
++    "hedgerow opens to windmill",
++    "hay hill reveals distant heart grove"
++  ],
++  "landmark": "windmill on hay hill",
++  "safe": "pasture and family fair",
++  "styles": [
++    "white_farm",
++    "red_barn",
++    "wattle_cottage"
++  ],
++  "assetStatus": "cover/tree/prop artKeys require asset mapping; styles match T-31 proposed kit IDs, not loaded GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "greta_paddock",
++      "x": -312,
++      "z": 180,
++      "radius": 8,
++      "ru": "Понаблюдай, как Грета успокаивает табун.",
++      "en": "Watch Greta settle the herd.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:greta_paddock",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "wildflower_strip",
++      "x": -160,
++      "z": 110,
++      "radius": 8,
++      "ru": "Заметь, как цветы меняются вдоль края поля.",
++      "en": "Notice the changing flowers along the field edge.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:wildflower_strip",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "windmill_view",
++      "x": -345,
++      "z": 250,
++      "radius": 8,
++      "ru": "На холме ветер первым приводит мельницу в движение.",
++      "en": "The hilltop wind reaches the mill first.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:windmill_view",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "hay_bales",
++      "x": -375,
++      "z": 150,
++      "radius": 8,
++      "ru": "Под стогом прячется зайчик; не спугни его.",
++      "en": "A rabbit hides beneath the hay; let it stay.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:hay_bales",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "butterfly_hollow",
++      "x": -100,
++      "z": 355,
++      "radius": 8,
++      "ru": "В солнечной ложбине кружатся бабочки.",
++      "en": "Butterflies circle in the sunny hollow.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:butterfly_hollow",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "sunset_rock",
++      "x": -500,
++      "z": 225,
++      "radius": 8,
++      "ru": "С тёплого камня лучше всего виден закат над полями.",
++      "en": "This warm rock overlooks the sunset across the fields.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:sunset_rock",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "old_gatepost",
++      "x": -465,
++      "z": 345,
++      "radius": 8,
++      "ru": "Старая калитка всё ещё помнит дорогу к ярмарке.",
++      "en": "The old gate still remembers the road to the fair.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "wood",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:old_gatepost",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "moon_picnic",
++      "x": -145,
++      "z": 475,
++      "radius": 8,
++      "ru": "На этой поляне можно устроить маленький семейный пикник.",
++      "en": "This clearing is a place for a small family picnic.",
++      "action": "rest",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:moon_picnic",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "glade_memory",
++      "x": -10,
++      "z": 500,
++      "radius": 8,
++      "ru": "Вспомни пройденный путь, глядя на свет между деревьями.",
++      "en": "Remember the journey while watching the light between the trees.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": 16,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:glade_memory",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    }
++  ],
++  "status": "proposed_content_data_not_runtime",
++  "sourceWorldVersion": 2,
++  "treeMix": [
++    {
++      "artKey": "oak",
++      "weight": 45
++    },
++    {
++      "artKey": "birch",
++      "weight": 30
++    },
++    {
++      "artKey": "windbreak",
++      "weight": 25
++    }
++  ],
++  "audio": {
++    "bedPreference": {
++      "wind": 0.38,
++      "birds": 0.3,
++      "cicadas": 0.25
++    },
++    "musicPadId": "music-pad-warm",
++    "policy": "Use ambiencePlan/mood after region hook; no additional looping voices by default. Preferences not simultaneous gains."
++  },
++  "shop": [
++    {
++      "id": "food",
++      "baseValue": 1.5,
++      "targetStockMultiplier": 1.4,
++      "role": "export"
++    },
++    {
++      "id": "hide",
++      "baseValue": 2,
++      "targetStockMultiplier": 1.25,
++      "role": "export"
++    },
++    {
++      "id": "flour",
++      "baseValue": 0.7,
++      "targetStockMultiplier": 1.35,
++      "role": "export"
++    },
++    {
++      "id": "wood",
++      "baseValue": 1,
++      "targetStockMultiplier": 0.7,
++      "role": "import"
++    },
++    {
++      "id": "tools",
++      "baseValue": 6,
++      "targetStockMultiplier": 0.75,
++      "role": "import"
++    }
++  ],
++  "kitRef": "T-31 world-kits (pending merge)",
++  "spawnZones": [
++    "meadow_fauna"
++  ],
++  "budget": {
++    "maxCosmeticLandmarksPerChunk": 12,
++    "maxResidentUniqueKitStylesPerChunk": 8,
++    "maxNearHostilePacks": 2,
++    "scope": "proposed visual/spawn budgets; existing authoritative caps override; not measured"
++  }
++}
+diff --git a/data/regions/ridge.json b/data/regions/ridge.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/ridge.json
+@@ -0,0 +1,269 @@
++{
++  "version": 1,
++  "id": "ridge",
++  "centre": [
++    -650,
++    -490
++  ],
++  "village": "ridge",
++  "identity": "Вертикальные маршруты, уступы, каменные мосты, кузнечные огни и снежная линия на высоте.",
++  "en": "Vertical routes, terraces, stone bridges, forge fires and a high snowline.",
++  "cover": [
++    "scree",
++    "rock",
++    "alpine_grass",
++    "snow"
++  ],
++  "trees": [
++    "spruce",
++    "pine",
++    "dead_snag"
++  ],
++  "props": [
++    "ore_cart",
++    "retaining_wall",
++    "rope_rail",
++    "forge",
++    "trail_cairn"
++  ],
++  "bed": [
++    "wind",
++    "rain"
++  ],
++  "music": "music-pad-focus",
++  "weather": {
++    "clear": 48,
++    "rain": 20,
++    "storm": 17,
++    "fog": 15
++  },
++  "fauna": {
++    "day": [
++      "elk",
++      "deer",
++      "bird"
++    ],
++    "night": [
++      "wolf",
++      "fox"
++    ]
++  },
++  "resources": [
++    "stone",
++    "scrap",
++    "tree"
++  ],
++  "exports": [
++    "stone",
++    "tools",
++    "ingot"
++  ],
++  "imports": [
++    "food",
++    "cloth"
++  ],
++  "views": [
++    "forest switchback frames quarry",
++    "summit reveals valley and coast"
++  ],
++  "landmark": "forge tower and mountain notch",
++  "safe": "terraced settlement",
++  "styles": [
++    "dry_stone",
++    "mine_shed",
++    "alpine_hall"
++  ],
++  "assetStatus": "cover/tree/prop artKeys require asset mapping; styles match T-31 proposed kit IDs, not loaded GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": []
++  },
++  "discoveries": [
++    {
++      "id": "boris_measure",
++      "x": -560,
++      "z": -395,
++      "radius": 8,
++      "ru": "Борис оставил на камне мерные риски.",
++      "en": "Boris left measurement marks on the stone.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:boris_measure",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "quartz_outcrop",
++      "x": -700,
++      "z": -410,
++      "radius": 8,
++      "ru": "В породе блестят светлые прожилки кварца.",
++      "en": "Pale quartz seams glimmer in the rock.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "stone",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:quartz_outcrop",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "switchback_view",
++      "x": -665,
++      "z": -540,
++      "radius": 8,
++      "ru": "С поворота видны лес, озеро и дальняя береговая линия.",
++      "en": "The bend reveals forest, lake and the distant coast.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:switchback_view",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "old_bridge_end",
++      "x": -490,
++      "z": -490,
++      "radius": 8,
++      "ru": "Каменные опоры напоминают о старой переправе.",
++      "en": "Stone abutments recall an earlier crossing.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:old_bridge_end",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "alpine_bench",
++      "x": -745,
++      "z": -575,
++      "radius": 8,
++      "ru": "Здесь можно отдышаться перед последним подъёмом.",
++      "en": "Rest here before the final ascent.",
++      "action": "rest",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:alpine_bench",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "rock_echo",
++      "x": -775,
++      "z": -355,
++      "radius": 8,
++      "ru": "Хлопни в ладоши и послушай, как отвечает ущелье.",
++      "en": "Clap and listen to the gorge answer.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:rock_echo",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "ridge_snowline",
++      "x": -800,
++      "z": -675,
++      "radius": 8,
++      "ru": "На границе снега и травы лежит первый иней.",
++      "en": "The first frost lies where grass meets snow.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:ridge_snowline",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    }
++  ],
++  "status": "proposed_content_data_not_runtime",
++  "sourceWorldVersion": 2,
++  "treeMix": [
++    {
++      "artKey": "spruce",
++      "weight": 50
++    },
++    {
++      "artKey": "pine",
++      "weight": 35
++    },
++    {
++      "artKey": "dead_snag",
++      "weight": 15
++    }
++  ],
++  "audio": {
++    "bedPreference": {
++      "wind": 0.45,
++      "rain": 0.25
++    },
++    "musicPadId": "music-pad-focus",
++    "policy": "Use ambiencePlan/mood after region hook; no additional looping voices by default. Preferences not simultaneous gains."
++  },
++  "shop": [
++    {
++      "id": "stone",
++      "baseValue": 1.2,
++      "targetStockMultiplier": 1.4,
++      "role": "export"
++    },
++    {
++      "id": "tools",
++      "baseValue": 6,
++      "targetStockMultiplier": 1.3,
++      "role": "export"
++    },
++    {
++      "id": "ingot",
++      "baseValue": 1.6,
++      "targetStockMultiplier": 1.25,
++      "role": "export"
++    },
++    {
++      "id": "food",
++      "baseValue": 1.5,
++      "targetStockMultiplier": 0.65,
++      "role": "import"
++    },
++    {
++      "id": "cloth",
++      "baseValue": 0.95,
++      "targetStockMultiplier": 0.75,
++      "role": "import"
++    }
++  ],
++  "kitRef": "T-31 world-kits (pending merge)",
++  "spawnZones": [
++    "ridge_fauna"
++  ],
++  "budget": {
++    "maxCosmeticLandmarksPerChunk": 12,
++    "maxResidentUniqueKitStylesPerChunk": 8,
++    "maxNearHostilePacks": 2,
++    "scope": "proposed visual/spawn budgets; existing authoritative caps override; not measured"
++  }
++}
+diff --git a/data/regions/lighthouse.json b/data/regions/lighthouse.json
+new file mode 100644
+--- /dev/null
++++ b/data/regions/lighthouse.json
+@@ -0,0 +1,270 @@
++{
++  "version": 1,
++  "id": "lighthouse",
++  "centre": [
++    540,
++    360
++  ],
++  "village": "florida-coast",
++  "identity": "Приливная кромка, мангровые протоки, песчаные дюны, лодочные дворы и свет маяка.",
++  "en": "Tidal margins, mangrove channels, dunes, boatyards and the lighthouse beam.",
++  "cover": [
++    "sand",
++    "salt_grass",
++    "mangrove_root",
++    "wet_mud"
++  ],
++  "trees": [
++    "royal_palm",
++    "sabal",
++    "mangrove",
++    "live_oak"
++  ],
++  "props": [
++    "boardwalk",
++    "boat_cradle",
++    "buoy",
++    "drying_net",
++    "storm_shutter"
++  ],
++  "bed": [
++    "water",
++    "wind",
++    "rain",
++    "birds"
++  ],
++  "music": "music-pad-water",
++  "weather": {
++    "clear": 55,
++    "rain": 24,
++    "storm": 16,
++    "fog": 5
++  },
++  "fauna": {
++    "day": [
++      "ibis",
++      "heron",
++      "pelican",
++      "manatee",
++      "gopher_tortoise",
++      "snook"
++    ],
++    "night": [
++      "raccoon",
++      "opossum",
++      "alligator",
++      "tarpon"
++    ]
++  },
++  "resources": [
++    "fiber",
++    "tree",
++    "scrap"
++  ],
++  "exports": [
++    "food",
++    "goods",
++    "rope"
++  ],
++  "imports": [
++    "tools",
++    "plank"
++  ],
++  "views": [
++    "boardwalk bends to sea",
++    "dune crest reveals fort and lighthouse"
++  ],
++  "landmark": "lighthouse beam and galleon mast",
++  "safe": "storm shelter and harbor market",
++  "styles": [
++    "raised_house",
++    "coral_warehouse",
++    "stilt_hut"
++  ],
++  "assetStatus": "cover/tree/prop artKeys require asset mapping; styles match T-31 proposed kit IDs, not loaded GLBs",
++  "spawnPolicy": {
++    "safeZoneExclude": true,
++    "bossArenaExclude": true,
++    "waterAndSlopeValidation": true,
++    "nightHostileOnlyOutsideSafeZone": true,
++    "protectedPhotoOnly": [
++      "manatee",
++      "gopher_tortoise"
++    ]
++  },
++  "discoveries": [
++    {
++      "id": "rosa_bird_hide",
++      "x": 460,
++      "z": 304,
++      "radius": 8,
++      "ru": "Роза наблюдает за птицами, не приближаясь к гнёздам.",
++      "en": "Rosa watches the birds without disturbing their nests.",
++      "action": "vignette",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:rosa_bird_hide",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "salt_grass",
++      "x": 615,
++      "z": 305,
++      "radius": 8,
++      "ru": "Солёный ветер пригибает траву к дюнам.",
++      "en": "Salt wind bends the grass against the dunes.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:salt_grass",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "shell_beach",
++      "x": 645,
++      "z": 405,
++      "radius": 8,
++      "ru": "Рассмотри пустую раковину, оставив живых обитателей в покое.",
++      "en": "Examine an empty shell without disturbing living creatures.",
++      "action": "observe",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:shell_beach",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "mangrove_window",
++      "x": 565,
++      "z": 510,
++      "radius": 8,
++      "ru": "Между корнями открывается тихое окно в протоку.",
++      "en": "A quiet channel appears through the mangrove roots.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:mangrove_window",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "old_buoy",
++      "x": 700,
++      "z": 400,
++      "radius": 8,
++      "ru": "Старый буй хранит царапины и следы штормов.",
++      "en": "An old buoy carries scratches and storm marks.",
++      "action": "inspect",
++      "claimPolicy": "once_per_world",
++      "reward": [
++        {
++          "id": "scrap",
++          "qty": 1
++        }
++      ],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:old_buoy",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    },
++    {
++      "id": "karst_window",
++      "x": 565,
++      "z": 620,
++      "radius": 8,
++      "ru": "Свет проникает в известняковую полость сверху.",
++      "en": "Light filters down into the limestone opening.",
++      "action": "photo",
++      "claimPolicy": "once_per_world",
++      "reward": [],
++      "placement": "survey_before_activation",
++      "chapter": null,
++      "activation": "explicit_interaction_and_server_confirmed",
++      "onceKey": "discover:karst_window",
++      "rewardPolicy": "once per world; no coins; never on entering radius alone"
++    }
++  ],
++  "status": "proposed_content_data_not_runtime",
++  "sourceWorldVersion": 2,
++  "treeMix": [
++    {
++      "artKey": "royal_palm",
++      "weight": 25
++    },
++    {
++      "artKey": "sabal",
++      "weight": 20
++    },
++    {
++      "artKey": "mangrove",
++      "weight": 35
++    },
++    {
++      "artKey": "live_oak",
++      "weight": 20
++    }
++  ],
++  "audio": {
++    "bedPreference": {
++      "water": 0.42,
++      "wind": 0.3,
++      "rain": 0.24,
++      "birds": 0.32
++    },
++    "musicPadId": "music-pad-water",
++    "policy": "Use ambiencePlan/mood after region hook; no additional looping voices by default. Preferences not simultaneous gains."
++  },
++  "shop": [
++    {
++      "id": "food",
++      "baseValue": 1.5,
++      "targetStockMultiplier": 1.25,
++      "role": "export"
++    },
++    {
++      "id": "goods",
++      "baseValue": 4,
++      "targetStockMultiplier": 1.25,
++      "role": "export"
++    },
++    {
++      "id": "rope",
++      "baseValue": 0.85,
++      "targetStockMultiplier": 1.2,
++      "role": "export"
++    },
++    {
++      "id": "tools",
++      "baseValue": 6,
++      "targetStockMultiplier": 0.75,
++      "role": "import"
++    },
++    {
++      "id": "plank",
++      "baseValue": 0.55,
++      "targetStockMultiplier": 0.8,
++      "role": "import"
++    }
++  ],
++  "kitRef": "T-31 world-kits (pending merge)",
++  "spawnZones": [
++    "coast_fauna"
++  ],
++  "budget": {
++    "maxCosmeticLandmarksPerChunk": 12,
++    "maxResidentUniqueKitStylesPerChunk": 8,
++    "maxNearHostilePacks": 2,
++    "scope": "proposed visual/spawn budgets; existing authoritative caps override; not measured"
++  }
++}
+diff --git a/tests/region-content.test.ts b/tests/region-content.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/region-content.test.ts
+@@ -0,0 +1,29 @@
++import {describe,it,expect} from 'vitest';
++import world from '../data/world-map.json';
++import lake from '../data/regions/lake.json';
++import forest from '../data/regions/forest.json';
++import meadow from '../data/regions/meadow.json';
++import ridge from '../data/regions/ridge.json';
++import coast from '../data/regions/lighthouse.json';
++import items from '../data/items.json';
++import economy from '../data/economy.json';
++import animals from '../data/animals.json';
++import plants from '../data/plants.json';
++import {SOUNDS} from '../client/src/audio/bank';
++import type {BedName} from '../shared/audio-plan';
++const packs=[lake,forest,meadow,ridge,coast];
++const beds:BedName[]=['wind','rain','water','birds','night','frogs','cicadas'];
++describe('T-33 regional content contract',()=>{
++ it('five regions with exact existing discovery IDs/anchors and spawn zones',()=>{
++  expect(packs.map(p=>p.id).sort()).toEqual(world.regions.map(p=>p.id).sort());
++  const discoveries=packs.flatMap(p=>p.discoveries);
++  expect(discoveries).toHaveLength(36);
++  expect(new Set(discoveries.map(d=>d.id)).size).toBe(36);
++  for(const p of packs){expect(p.spawnZones.every(s=>world.spawnZones.some(w=>w.id===s&&w.region===p.id))).toBe(true);
++   for(const d of p.discoveries){const base=world.poi.find(w=>w.id===d.id)!;expect([d.x,d.z,base.region]).toEqual([base.x,base.z,p.id]);expect(d.ru.length).toBeGreaterThan(8);expect(d.en.length).toBeGreaterThan(8);expect(d.claimPolicy).toBe('once_per_world');for(const r of d.reward){expect(r.id in items.items).toBe(true);expect(r.qty).toBe(1);}}}
++ });
++ it('real gameplay IDs and normalized palettes/odds',()=>{
++  const fauna=new Set([...Object.values(animals.moontrail).flat(),...Object.values(animals.florida).flat()]);
++  for(const p of packs){expect(Object.values(p.weather).reduce((a,b)=>a+b,0)).toBe(100);expect(p.treeMix.reduce((a,b)=>a+b.weight,0)).toBe(100);expect(p.fauna.day.concat(p.fauna.night).every(id=>fauna.has(id))).toBe(true);expect(p.resources.every(id=>id in plants.resources)).toBe(true);expect(p.shop.every(s=>s.id in economy.baseValue&&s.baseValue>0)).toBe(true);expect(Object.keys(p.audio.bedPreference).every(b=>beds.includes(b as BedName))).toBe(true);expect(p.audio.musicPadId in SOUNDS).toBe(true);expect(p.styles).toHaveLength(3);}
++ });
++});
