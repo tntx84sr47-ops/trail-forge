@@ -5358,7 +5358,7 @@ new file mode 100644
 +  a.jaw.scale.y*= [1,.99,.87,.98,.95,1.08][v.face]!;
 +  a.nose.scale.set([1.12,.9,1.12,.93,.84,1.03][v.face]!,[.92,1.18,.85,1,.92,1.13][v.face]!,[1.1,1.06,.85,.93,.85,1.14][v.face]!);
 +  const spread=[1.04,.91,1.11,.98,1.09,.94][v.face]!;
-+  for(const e of a.eyes){e.position.x*=spread;e.position.z*=f[2]!;e.scale.set(1,.86,1);e.material=new THREE.MeshStandardMaterial({color:PALETTES.eyes[v.eyes]!,roughness:.35});}
++  for(const e of a.eyes){e.position.x*=spread;e.position.z*=f[2]!;e.scale.set(1,.86,1);(e.material as THREE.MeshStandardMaterial).color.set(PALETTES.eyes[v.eyes]!);}
 +  for(const b of a.brows)b.position.x*=spread;
 +  if(v.freckles){
 +    const c=new THREE.Color(a.skin).lerp(new THREE.Color('#70442d'),.45).getHexString();
@@ -5374,24 +5374,24 @@ new file mode 100644
 +  if(v.hairStyle>=5){
 +    clear(a.hair);
 +    const base=ell(hair,[0,.065,-.018],[.169,.14,.169]);
-+    const styles:Piece[][]=[
-+      [ell(hair,[-.10,.145,.04],[.08,.075,.09]),ell(hair,[.055,.16,.05],[.10,.075,.08]),ell(hair,[.08,.11,-.09],[.09,.095,.08])],
-+      [ell(hair,[0,.11,.02],[.15,.10,.15]),ell(hair,[0,-.10,-.17],[.058,.19,.07])],
-+      [ell(hair,[0,.115,.035],[.14,.09,.14]),ell(hair,[-.085,-.07,-.16],[.048,.11,.05]),ell(hair,[-.085,-.20,-.16],[.043,.09,.043])],
-+      [ell(hair,[-.055,.14,.055],[.135,.07,.11]),ell(hair,[.105,.075,-.04],[.065,.10,.11])],
-+      [ell(hair,[0,.20,.015],[.065,.115,.075]),ell(hair,[.035,.12,.095],[.09,.055,.07])]
++    const styles:(()=>Piece[])[]=[
++      ()=>[ell(hair,[-.10,.145,.04],[.08,.075,.09]),ell(hair,[.055,.16,.05],[.10,.075,.08]),ell(hair,[.08,.11,-.09],[.09,.095,.08])],
++      ()=>[ell(hair,[0,.11,.02],[.15,.10,.15]),ell(hair,[0,-.10,-.17],[.058,.19,.07])],
++      ()=>[ell(hair,[0,.115,.035],[.14,.09,.14]),ell(hair,[-.085,-.07,-.16],[.048,.11,.05]),ell(hair,[-.085,-.20,-.16],[.043,.09,.043])],
++      ()=>[ell(hair,[-.055,.14,.055],[.135,.07,.11]),ell(hair,[.105,.075,-.04],[.065,.10,.11])],
++      ()=>[ell(hair,[0,.20,.015],[.065,.115,.075]),ell(hair,[.035,.12,.095],[.09,.055,.07])]
 +    ];
-+    add(a.hair,[base,...styles[v.hairStyle-5]!]);
++    add(a.hair,[base,...styles[v.hairStyle-5]!()]);
 +  }
-+  const hats:Piece[][]=[
-+    [],
-+    [ell(accent,[0,.18,-.006],[.19,.09,.19]),ell(accent,[0,.115,.15],[.15,.023,.13])],
-+    [ell(accent,[0,.18,0],[.19,.13,.19]),tube(accent,[0,.117,0],.181,.183,.035)],
-+    [tube('#a78a54',[0,.13,0],.25,.27,.024),tube('#bba06b',[0,.19,0],.13,.16,.12),tube(accent,[0,.15,0],.165,.165,.027)],
-+    [tube(accent,[0,.064,0],.166,.17,.055),ell(accent,[.11,.045,-.12],[.045,.025,.06])],
-+    [tube('#665842',[0,.132,0],.24,.25,.026),ell('#75674b',[0,.19,0],[.165,.105,.15]),tube(accent,[0,.145,0],.17,.17,.018)]
++  const hats:(()=>Piece[])[]=[
++    ()=>[],
++    ()=>[ell(accent,[0,.18,-.006],[.19,.09,.19]),ell(accent,[0,.115,.15],[.15,.023,.13])],
++    ()=>[ell(accent,[0,.18,0],[.19,.13,.19]),tube(accent,[0,.117,0],.181,.183,.035)],
++    ()=>[tube('#a78a54',[0,.13,0],.25,.27,.024),tube('#bba06b',[0,.19,0],.13,.16,.12),tube(accent,[0,.15,0],.165,.165,.027)],
++    ()=>[tube(accent,[0,.064,0],.166,.17,.055),ell(accent,[.11,.045,-.12],[.045,.025,.06])],
++    ()=>[tube('#665842',[0,.132,0],.24,.25,.026),ell('#75674b',[0,.19,0],[.165,.105,.15]),tube(accent,[0,.145,0],.17,.17,.018)]
 +  ];
-+  add(a.head,hats[v.hat]!);
++  add(a.head,hats[v.hat]!());
 +  // Backpacks are on torso, not root, so the pack follows posture. No clipping straps across neck.
 +  if(v.backpack){
 +    const w=v.backpack===1?.125:v.backpack===2?.17:.12;
