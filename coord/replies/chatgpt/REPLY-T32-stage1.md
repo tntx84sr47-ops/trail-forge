@@ -1,9 +1,11 @@
-# REPLY T-32 — stage 1 dry Foley
-Base 45ac1cf7cf986b05ee2d81117c639083c2abfdbb. Patch adds physically modelled noise contacts/short damped bodies for 17 everyday sound IDs, 3 deterministic variants each, no pluck/jingle for pickup/build/craft/doors/lasso; preserves Claude's existing hit-wood/stone and steps. Same bank IDs and durations, no changes to network/events. `?audiolab=1` Copy report adds variant-0 numerical metrics (24 kHz) to existing vote notes. The algorithm is original procedural audio, not recordings.
-Ran exact algorithm in isolated JS (same function source used in patch): 51 variants finite, RMS>0.008, peak<=.230001, abs DC<.002. Single hit-metal/grass/pickup/door-lock tail below -30 dB (last 20% energy fraction), flatness>0.015 in 300–8500 Hz first 512-sample window. Decay constants <=15 ms per resonant body, not whole multi-contact duration. Full measurements JSON attached. These are signal checks, not subjective realism or WebAudio playback tests; tsc/vitest/e2e and actual phone listening not run.
-A3 audit: all soundIds for 22 mobs + 15 boss art entries exist in data/art-manifest/sounds.json. 35 explicit bindings, two puzzle bosses (boss_mirror_keeper, boss_lost_lights_turtle) lack bindings despite valid authored cues; coordinate their event mapping with Claude, don't add fake combat voices. Existing A3 voices are original procedural source-filter; no subjective audition or replacement in this stage. Remaining T-32: confirm pickup cue fires once on authoritative pickup (Sfx.pickup exists but event producer not verified), fire bed and natural environmental loops, all A3 playback/voice realism review, actual phone QA. Existing tree-fall and thunder intentionally unchanged: longer natural phenomena.
-How to see/listen: deploy patch after review, open ?audiolab=1, play hit-metal, hit-grass, pickup, door-lock, craft-workbench, compare variants and Copy report. Verify real world gather->drop->pick up, craft, door and build. Attach real-client lab screenshot.
+# REPLY T-32 — zone-safe revision, supersedes stage1 integration patch
+Base: 2fe1aa8b1727e4a47732470b7b4c023f6af66e57.
+Files: client/src/audio/bank/foley.ts, tests/audio-foley.test.ts (test specifically requested by queue). No existing files modified.
+HOOKS (lead only, two-line integration in client/src/audio/bank.ts):
+1. import { dryFoley } from './bank/foley';
+2. in synthesize, immediately after destructuring SOUNDS[name]: const foley = dryFoley(name, seconds, variant, rate); if (foley) return foley;
+This preserves materialSound fallback (wood/stone and all untouched entries). Optional audiolab report integration: import DRY_FOLEY_NAMES and foleyMetrics from './bank/foley', compute metrics of synthesize(n as SoundName,0,24000) on Copy report; no audio-generation on every UI frame.
+Tests: Previous stage1 isolated exact DSP body 51 numeric checks; source DSP unchanged and T32-foley-metrics.json still applies. Vitest requires lead hook above. tsc/vitest/e2e/game audio audition not run here (no checkout). Open ?audiolab=1 after merge and compare metal, grass, pickup, craft, doors. A3 audit: 37 creature manifests matched existing sound IDs; review listening and two puzzle boss bindings pending. Environmental beds and pickup authoritative cue still pending. 
 Suggestions:
-- Integrate after T-30 stage1 review without mixing audio/shader commits. Listen on phone, tune contact gain and tail.
-- Add pickup event only after inspecting authoritative drop system; no toast duplicate.
-- Keep magical boss cues and music distinct from everyday material Foley; review 37 creature IDs and puzzle bindings with lead.
+- Apply this small additive patch instead of previous material.ts/lab.ts full-file patch. Run both tsc + Vitest and audiolab screenshot, then compare recordings on actual phone.
+- Keep existing wood/stone/step DSP. Audio listening is a quality gate, not inferred from RMS.
