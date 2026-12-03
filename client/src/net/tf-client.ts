@@ -534,8 +534,8 @@ export class TfClient {
     this.chatLog = [];
     this.buffers.clear();
     this.o.storage.removeItem('tf_room');
-    this.emit({ k: 'room', room: null });
     this.emit({ k: why, code });
+    this.emit({ k: 'room', room: null });
     this.close();
     this.setStatus('idle');
   }

@@ -1,16 +1,19 @@
 import * as THREE from 'three';
 import type { CharacterRig } from '../actors/character';
 import type { TfClient } from './tf-client';
+import { BODY_SCALE, bodyKind, decodeAppearance, type Appearance } from '../../../shared/appearance.ts';
 
 interface Slot {
   rig: CharacterRig;
   blob: THREE.Object3D;
   char: string;
+  /** Wire code of the look this rig was built from. */
+  app: string;
 }
 
 export interface RemoteDeps {
   scene: THREE.Scene;
-  makeRig(char: 'hero' | 'jacqueline' | 'adam'): CharacterRig;
+  makeRig(char: 'hero' | 'jacqueline' | 'adam', app?: Appearance): CharacterRig;
   makeBlob(): THREE.Object3D;
 }
 
@@ -27,12 +30,14 @@ export class RemotePlayers {
     return [...this.slots.entries()].filter(([, s]) => s.rig.root.visible).map(([id]) => id);
   }
 
-  snapshot(): { id: string; char: string; x: number; y: number; z: number; sleeping: boolean }[] {
+  snapshot(): { id: string; char: string; app: string; scale: number; x: number; y: number; z: number; sleeping: boolean }[] {
     return [...this.slots.entries()]
       .filter(([, s]) => s.rig.root.visible)
       .map(([id, s]) => ({
         id,
         char: s.char,
+        app: s.app,
+        scale: s.rig.root.scale.x,
         x: s.rig.root.position.x,
         y: s.rig.root.position.y,
         z: s.rig.root.position.z,
@@ -48,17 +53,20 @@ export class RemotePlayers {
         wanted.add(m.id);
         const pose = net.poseOf(m.id);
         let slot = this.slots.get(m.id);
-        if (slot && slot.char !== m.char) {
+        const appCode = m.char === 'hero' ? (m.app ?? '') : '';
+        if (slot && (slot.char !== m.char || slot.app !== appCode)) {
           this.drop(m.id);
           slot = undefined;
         }
         if (!slot) {
-          const rig = this.deps.makeRig(m.char);
+          const look = appCode ? decodeAppearance(appCode) : null;
+          const rig = this.deps.makeRig(m.char, look ?? undefined);
+          if (look) rig.root.scale.multiplyScalar(BODY_SCALE[bodyKind(look)]);
           rig.root.name = `remote-${m.id}`;
           rig.root.rotation.order = 'YXZ';
           const blob = this.deps.makeBlob();
           this.deps.scene.add(rig.root, blob);
-          slot = { rig, blob, char: m.char };
+          slot = { rig, blob, char: m.char, app: appCode };
           this.slots.set(m.id, slot);
         }
         const { rig, blob } = slot;

@@ -42,6 +42,9 @@ import { mountHud, setHudProjector } from './ui/hud';
 import { applyScreenArt, dismissBoot } from './ui/art';
 import { TfClient, serverUrl, roomFromSearch } from './net/tf-client';
 import { NET_WORLD_KEY, OnlineSim, readNetWorld } from './net/online-sim';
+import { runStartFlow, titleWanted, NOTICE_KEY } from './start/flow';
+import { identityOf, lookOf } from './start/profiles';
+import { BODY_SCALE, decodeAppearance, bodyKind, toHeroLook } from '@shared/appearance.ts';
 import { RemotePlayers } from './net/remote-players';
 import { phraseFromKey } from '@shared/index.ts';
 import { defaultHeroLook } from '@shared/hero-look.ts';
@@ -106,17 +109,33 @@ function storedHeroLook(): Record<string, unknown> | undefined {
   }
 }
 /** Online play (protocol v2) boots into the server's world: same seed and map, no solo autosave in either direction. */
-const netWorld = typeof localStorage !== 'undefined' && localStorage.getItem('tf_room') ? readNetWorld() : null;
-let game = createGame({ seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: storedHeroLook() });
+/** S1: title, who is playing, character creator, new world / join. Automated browsers skip it (see titleWanted). */
+const start = titleWanted() ? await runStartFlow() : { profile: null, store: localStorage as Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>, online: true };
+const startProfile = start.profile;
+const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
+let game = createGame({ seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: startProfile ? lookOf(startProfile) : storedHeroLook() });
+/** The chosen player's name, look and controls win over whatever an old save says. */
+function applyStartProfile() {
+  if (!startProfile) return;
+  game.command({ type: 'setHeroLook', look: lookOf(startProfile) });
+  game.state.nickname = startProfile.name; // free names (owner decision 2026-12-03); the old catalog only covers quick phrases
+  game.command({ type: 'setControlProfile', profile: startProfile.controls });
+}
+const bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile.app) ?? { body: 0 } as never)] : 1;
 if (!netWorld && !benchRequested()) {
   void restoreAutosave({ command: (c) => game.command(c) })
     .catch(() => false)
-    .finally(() => startAutosave(() => game.state, 15_000));
-}
+    .finally(() => {
+      applyStartProfile();
+      startAutosave(() => game.state, 15_000);
+    });
+} else applyStartProfile();
 const hud = mountHud(uiRoot, game);
 const net = new TfClient({
   url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
+  storage: start.store,
   identity: () => {
+    if (startProfile) return identityOf(startProfile);
     if (netWorld) {
       try {
         const saved = JSON.parse(localStorage.getItem('tf_identity') ?? 'null');
@@ -153,6 +172,10 @@ const online = new OnlineSim(game, net, {
 });
 net.on((e) => {
   if (e.k === 'snap') sessionStorage.removeItem('tf_net_tries');
+  if (e.k === 'kicked' || e.k === 'deleted') {
+    sessionStorage.setItem(NOTICE_KEY, e.k);
+    start.store.removeItem('tf_world');
+  }
   const left = e.k === 'room' && !e.room && !!netWorld;
   const gone = e.k === 'error' && e.code === 'no_room' && !!netWorld;
   if (left || gone) leaveOnlineWorld();
@@ -683,6 +706,7 @@ let showcaseShot = false;
 let heroLookKey = JSON.stringify(game.state.heroLook);
 const makeAdam = (tex?: AdamTextures) => (isSoftware ? createAdamCompact(tex) : createAdamCompanion(tex));
 let character: CharacterRig = makeHero();
+character.root.scale.multiplyScalar(bodyScale);
 character.setSlots?.(game.state.player.slots);
 scene.add(character.root);
 let adam: CharacterRig = makeAdam();
@@ -694,14 +718,14 @@ scene.add(jacq.root);
 
 const remotePlayers = new RemotePlayers({
   scene,
-  makeRig: (char) =>
+  makeRig: (char, app) =>
     char === 'jacqueline'
       ? isSoftware
         ? createHeroCompact(heroTextures)
         : createHeroStylized(heroTextures)
       : char === 'adam'
         ? makeAdam(adamTextures)
-        : createHeroAdult(defaultHeroLook()),
+        : createHeroAdult(app ? toHeroLook(app) : defaultHeroLook()),
   makeBlob: createBlobShadow,
 });
 let jacClaimSent = '';
@@ -754,10 +778,10 @@ if (new URLSearchParams(location.search).has('room')) {
   u.searchParams.delete('room');
   history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
 }
-if (inviteCode && !(netWorld && localStorage.getItem('tf_room') === inviteCode)) {
+if (inviteCode && !(netWorld && start.store.getItem('tf_room') === inviteCode)) {
   net.joinRoom(inviteCode);
   game.command({ type: 'openPanel', panel: 'together' });
-} else net.resume();
+} else if (start.online) net.resume();
 setInterval(() => net.heartbeat(), 10_000);
 setInterval(() => {
   if (!net.room) return;
@@ -833,6 +857,7 @@ function rebuildHero() {
     character = isSoftware ? createHeroCompact(heroTextures) : createCharacter('jacqueline', heroTextures);
   }
   character.id = game.state.player.id;
+  if (game.state.player.id === 'hero') character.root.scale.multiplyScalar(bodyScale);
   character.setSlots?.(game.state.player.slots);
   scene.add(character.root);
 }
