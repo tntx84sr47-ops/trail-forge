@@ -1003,8 +1003,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   const shotFrom = (speed: number) => {
     const p = state.player;
     const fwd = forwardOf(p.yaw);
-    const ads = !!p.aiming;
-    const cam = aimCamera({ yaw: p.yaw, pitch: p.pitch, x: p.position.x, y: p.position.y, z: p.position.z, crouching: p.crouching }, ads);
+    const cam = aimCamera({ yaw: p.yaw, pitch: p.pitch, x: p.position.x, y: p.position.y, z: p.position.z, crouching: p.crouching }, true);
     const dir = cam.dir;
     // Range of the dot: first animal or ground on the camera ray, else 35 m.
     let tgt = { x: cam.x + dir.x * 35, y: cam.y + dir.y * 35, z: cam.z + dir.z * 35 };
@@ -2404,7 +2403,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.family_safe' });
             break;
           }
-          if (!state.player.aiming && tool !== 'lasso') break;
+          if (!state.player.aiming && tool !== 'lasso' && tool !== 'dart_rifle' && tool !== 'net_gun') break;
           const p = state.player;
           if (tool === 'lasso') {
             const ahead = forwardOf(p.yaw);

@@ -516,7 +516,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
     // Hide floating clouds while a panel/dialog is open — they covered the backpack and craft lists (Claude)
     // Owner: the craft hints covered the view while aiming — hide every cloud then.
-    thoughtLayer.innerHTML = (g.state.panel && g.state.panel !== 'menu') || g.state.player.aiming ? '' : bits.join('');
+    thoughtLayer.innerHTML = (g.state.panel && g.state.panel !== 'menu') || g.state.player.aiming || ['dart_rifle', 'net_gun'].includes(String(g.state.hotbar[g.state.hotbarIndex])) ? '' : bits.join('');
     bindCraftCloudClicks(g);
 
     // Chat speech bubble — different shape, 4s (state.speechBubble)
@@ -3643,7 +3643,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const fireEl = root.querySelector('[data-btn="fire"]') as HTMLElement | null;
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       if (aimEl) aimEl.hidden = !ranged;
-      if (fireEl) fireEl.hidden = !(ranged && g.state.player.aiming);
+      if (fireEl) fireEl.hidden = !ranged;
       const talkN = talkableNative(g);
       const ico = root.querySelector('#actionIco');
       const cap = root.querySelector('#actionCap') as HTMLElement | null;

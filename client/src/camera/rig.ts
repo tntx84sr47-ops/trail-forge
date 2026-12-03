@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
-import { aimCamera } from '@shared/aim.ts';
+import { aimCamera, RANGED_TOOLS } from '@shared/aim.ts';
 
 import { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies } from './bodies';
 export { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies };
@@ -127,7 +127,7 @@ export class CameraRig {
       this.look.y -= 0.35;
     }
     // Over-the-shoulder aim: blend to a camera that looks exactly along the aim direction (the shot uses the same pose).
-    this.ads += ((p.aiming && !this.showcase ? 1 : 0) - this.ads) * (snap ? 1 : 1 - Math.pow(0.0005, dt));
+    this.ads += (((p.aiming || RANGED_TOOLS.has(String(game.state.hotbar[game.state.hotbarIndex] ?? ''))) && !this.showcase ? 1 : 0) - this.ads) * (snap ? 1 : 1 - Math.pow(0.0005, dt));
     if (this.ads > 0.001) {
       const c = aimCamera({ yaw: p.yaw, pitch: p.pitch, x: p.position.x, y: p.position.y, z: p.position.z, crouching: p.crouching }, true);
       this.adsPos.set(c.x, c.y, c.z);
@@ -138,6 +138,9 @@ export class CameraRig {
       this.ray.far = len;
       const h = this.ray.intersectObjects(colliders, true);
       if (h.length) this.adsPos.copy(head).addScaledVector(dirH, Math.max(0.4, h[0].distance - 0.2));
+      // Trees are not always in the collider set: never sit inside a trunk.
+      const trees = game.state.resources.filter((r) => r.kind === 'tree' && Math.hypot(r.x - head.x, r.z - head.z) < 6);
+      for (let k = 0; k < 8 && trees.some((r) => Math.hypot(r.x - this.adsPos.x, r.z - this.adsPos.z) < 1.1); k++) this.adsPos.lerp(head, 0.25);
       this.adsLook.copy(this.adsPos).addScaledVector(new THREE.Vector3(c.dir.x, c.dir.y, c.dir.z), 60);
       this.camera.position.lerp(this.adsPos, this.ads);
       this.look.lerp(this.adsLook, this.ads);
