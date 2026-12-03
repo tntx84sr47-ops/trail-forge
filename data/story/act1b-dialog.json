@@ -1,0 +1,340 @@
+{
+ "version": 1,
+ "speakers": {
+  "hero": {
+   "ru": "Папа",
+   "en": "Dad"
+  },
+  "jacqueline": {
+   "ru": "Жаклин",
+   "en": "Jacqueline"
+  },
+  "adam": {
+   "ru": "Адам",
+   "en": "Adam"
+  },
+  "marta": {
+   "ru": "Марта",
+   "en": "Marta"
+  },
+  "saveliy": {
+   "ru": "Дед Савелий",
+   "en": "Grandpa Saveliy"
+  },
+  "greta": {
+   "ru": "Грета",
+   "en": "Greta"
+  },
+  "boris": {
+   "ru": "Бригадир Борис",
+   "en": "Foreman Boris"
+  },
+  "rosa": {
+   "ru": "Рейнджер Роза",
+   "en": "Ranger Rosa"
+  },
+  "soot": {
+   "ru": "Капитан Сажа",
+   "en": "Captain Soot"
+  },
+  "scout": {
+   "ru": "Разведчик Артели",
+   "en": "Crew scout"
+  },
+  "miner": {
+   "ru": "Шахтёр",
+   "en": "Miner"
+  },
+  "villager": {
+   "ru": "Житель",
+   "en": "Villager"
+  },
+  "iva": {
+   "ru": "Ива",
+   "en": "Iva"
+  }
+ },
+ "scenes": [
+  {
+   "id": "ch4_arrive",
+   "quest": "ch4_thorn",
+   "step": "arrive",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап, вся деревня в колючках! Они светятся лиловым.",
+     "en": "Dad, the whole village is covered in thorns! They glow violet."
+    },
+    {
+     "who": "saveliy",
+     "ru": "Не подходите близко, колючки цепкие. Я Савелий, лесоруб. Терновник вырос за одну ночь — прямо из тумана.",
+     "en": "Don't get close, the thorns grab. I'm Saveliy, the woodcutter. The thornbush grew in one night — right out of the mist."
+    },
+    {
+     "who": "hero",
+     "ru": "Хмарь боится света. Сделаем фонари покрепче.",
+     "en": "The Murk fears light. We'll make stronger lanterns."
+    }
+   ]
+  },
+  {
+   "id": "ch4_lightlamp",
+   "quest": "ch4_thorn",
+   "step": "craft_lightlamp",
+   "lines": [
+    {
+     "who": "saveliy",
+     "ru": "Светофонарь собирают из смолы, стекла и лунной пыли. Свет у него злой — колючки от него вянут.",
+     "en": "A light-lamp is made of resin, glass and moon dust. Its light is fierce — thorns wither in it."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я подержу стекло. Только осторожно, оно горячее?",
+     "en": "I'll hold the glass. Careful, is it hot?"
+    }
+   ]
+  },
+  {
+   "id": "ch4_nests",
+   "quest": "ch4_thorn",
+   "step": "burn_nests",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Вон гнездо — как клубок тумана! Свети прямо в серединку!",
+     "en": "There's a nest — like a ball of mist! Shine right in the middle!"
+    },
+    {
+     "who": "adam",
+     "ru": "Пух!",
+     "en": "Poof!"
+    },
+    {
+     "who": "hero",
+     "ru": "Три гнезда осталось. Держимся вместе.",
+     "en": "Three nests left. Stay together."
+    }
+   ],
+   "note": "Burn 4 mistling nests with the light-lamp."
+  },
+  {
+   "id": "ch4_sawmill",
+   "quest": "ch4_thorn",
+   "step": "rebuild_sawmill",
+   "lines": [
+    {
+     "who": "saveliy",
+     "ru": "Лесопилка встала: колесо треснуло, крыша течёт. Без неё деревне конец.",
+     "en": "The sawmill stopped: the wheel cracked, the roof leaks. Without it the village is done."
+    },
+    {
+     "who": "hero",
+     "ru": "Колесо из дуба, крыша из досок. Ночью будем сторожить.",
+     "en": "An oak wheel, a plank roof. We'll keep watch at night."
+    }
+   ],
+   "note": "W1 blueprint sawmill, standard blocks."
+  },
+  {
+   "id": "ch4_night",
+   "quest": "ch4_thorn",
+   "step": "night_defense",
+   "lines": [
+    {
+     "who": "saveliy",
+     "ru": "Опять туман из чащи! Фонари на столбы!",
+     "en": "Mist from the thicket again! Lanterns on the posts!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Пап, они обходят слева! Я поставлю свет у забора!",
+     "en": "Dad, they're going around on the left! I'll put a light by the fence!"
+    }
+   ]
+  },
+  {
+   "id": "ch4_done",
+   "quest": "ch4_thorn",
+   "step": "done",
+   "lines": [
+    {
+     "who": "saveliy",
+     "ru": "Пила поёт — значит, деревня живёт. Берите новую пилу и доски получше.",
+     "en": "The saw is singing — so the village is alive. Take the new saw and better planks."
+    },
+    {
+     "who": "saveliy",
+     "ru": "А в Буреломной лощине кто-то ломает наши склады. Огромный, как сарай.",
+     "en": "And in Windfall Hollow something is breaking our storehouses. Huge, like a barn."
+    }
+   ],
+   "note": "Rewards: saw, planks tier 2, Forest reputation."
+  },
+  {
+   "id": "ch5_ruins",
+   "quest": "ch5_breakwood",
+   "step": "storehouse",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Склад разнесён в щепки. Тут прошёл кто-то очень тяжёлый.",
+     "en": "The storehouse is smashed to splinters. Something very heavy passed here."
+    },
+    {
+     "who": "adam",
+     "ru": "Ножки! Большие ножки!",
+     "en": "Feet! Big feet!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Адам нашёл следы! Пап, это кабан… огромный кабан.",
+     "en": "Adam found tracks! Dad, it's a boar… a huge boar."
+    }
+   ],
+   "note": "Adam (or any toddler/Little Explorer profile) highlights the tracks — his moment."
+  },
+  {
+   "id": "ch5_trap",
+   "quest": "ch5_breakwood",
+   "step": "build_trap",
+   "lines": [
+    {
+     "who": "saveliy",
+     "ru": "Ломобой. Раньше ходил тихо, а теперь глаза лиловые. Он любит репу и яблоки.",
+     "en": "Breakwood. He used to walk quietly, but now his eyes are violet. He loves turnips and apples."
+    },
+    {
+     "who": "hero",
+     "ru": "Значит, приманка из нашего урожая и ловушка из брёвен.",
+     "en": "So — bait from our harvest and a log trap."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "А если он врежется в дерево, он оглушится? Как в мультиках?",
+     "en": "And if he crashes into a tree, will he get dizzy? Like in cartoons?"
+    }
+   ]
+  },
+  {
+   "id": "ch5_boss",
+   "quest": "ch5_breakwood",
+   "step": "boss_breakwood",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Встань за дубом. Когда он разгонится — в сторону!",
+     "en": "Stand behind the oak. When he charges — step aside!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Он врезался! У него звёздочки над головой! Кидай сеть!",
+     "en": "He crashed! He's got stars over his head! Throw the net!"
+    }
+   ],
+   "note": "Boss Breakwood: charge → hits tree → stagger window."
+  },
+  {
+   "id": "ch5_calm",
+   "quest": "ch5_breakwood",
+   "step": "calmed",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Он хрюкает… тихо так. Можно его погладить?",
+     "en": "He's grunting… so softly. Can I pet him?"
+    },
+    {
+     "who": "saveliy",
+     "ru": "Сорок лет в лесу, а такого не видел. Берите кожу из старых запасов и седло — заслужили.",
+     "en": "Forty years in the forest and never seen that. Take leather from the old stores and a saddle — you earned it."
+    }
+   ],
+   "note": "Rewards: leather, saddle 1, trap recipe. Album: Breakwood — Healed."
+  },
+  {
+   "id": "ch6_enter",
+   "quest": "ch6_roots",
+   "step": "enter",
+   "lines": [
+    {
+     "who": "saveliy",
+     "ru": "Под старым бором — пещеры. Говорят, корни там живые и прячутся от света.",
+     "en": "Under the old pinewood there are caves. They say the roots are alive and hide from light."
+    },
+    {
+     "who": "hero",
+     "ru": "Ива писала: один светит, другой идёт. Жаклин, ты со мной?",
+     "en": "Iva wrote: one shines, the other walks. Jacqueline, with me?"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Конечно! Я буду светить. Нет, я пойду первая! Нет… давай по очереди.",
+     "en": "Of course! I'll shine. No, I'll go first! No… let's take turns."
+    }
+   ]
+  },
+  {
+   "id": "ch6_roots",
+   "quest": "ch6_roots",
+   "step": "light_maze",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Корни уползают! Свети левее — там проход!",
+     "en": "The roots are crawling away! Shine more to the left — there's a way through!"
+    },
+    {
+     "who": "hero",
+     "ru": "Посадим грибы-фонарики — они будут светить, пока мы идём дальше.",
+     "en": "Let's plant glow-mushrooms — they'll shine while we go on."
+    }
+   ],
+   "note": "Two-player light maze; solo: glow-mushrooms hold passages."
+  },
+  {
+   "id": "ch6_queen",
+   "quest": "ch6_roots",
+   "step": "boss_thorn_queen",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Это… цветок? Огромный цветок с лицом!",
+     "en": "Is that… a flower? A huge flower with a face!"
+    },
+    {
+     "who": "hero",
+     "ru": "Четыре бутона. Когда раскрываются — свети в них!",
+     "en": "Four buds. When they open — shine into them!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Лозы из земли! Прыгай!",
+     "en": "Vines from the ground! Jump!"
+    }
+   ]
+  },
+  {
+   "id": "ch6_lantern",
+   "quest": "ch6_roots",
+   "step": "forest_lantern_lit",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Она закрыла бутоны… и уснула. А за ней — Фонарь!",
+     "en": "She closed her buds… and fell asleep. And behind her — the Lantern!"
+    },
+    {
+     "who": "hero",
+     "ru": "Лесной Фонарь. Третий. Зажигаем вместе.",
+     "en": "The Forest Lantern. The third one. Let's light it together."
+    },
+    {
+     "who": "saveliy",
+     "ru": "Весь бор светится! Терновник вянет до самой деревни!",
+     "en": "The whole pinewood is shining! The thorns are withering all the way to the village!"
+    }
+   ],
+   "note": "world_once: Forest Lantern, moon shard 3, workbench 2. Region forest → clear."
+  }
+ ]
+}

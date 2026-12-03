@@ -13,7 +13,7 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-6 | W1: unified building/storage, ownership rights, landmark flag | Claude-B | todo |
 | T-7 | Q1: quest engine absorbs shared/story.ts, reads data/story/*.json, reward policy | Claude-B | todo (after T-6) |
 | T-8 | B1: combat, mobs, bosses (stage 1 = mistlings + Il) | Claude-B | todo (after T-7) |
-| T-9 | Story texts Acts II–IV (dialog + cutscene lines) | Claude | todo |
+| T-9 | Story texts Acts II–IV (dialog + cutscene lines) | Claude | done (act1b/2/3/4-dialog.json) |
 | T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | ChatGPT | todo |
 | T-12 | S1 start of game: title, profiles, character creator UI, world create/join/continue, family worlds never auto-deleted, PIN, appearance sync (coord/specs/S1-start.md) | Grok/Cursor | todo (before T-1) |
 | T-13 | S1 character art: hair, faces, beards, outfits, backpacks, cast, palettes, title logo, wardrobe (spec §1.3) | ChatGPT | queued |

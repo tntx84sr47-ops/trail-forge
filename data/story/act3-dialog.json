@@ -1,0 +1,380 @@
+{
+ "version": 1,
+ "speakers": {
+  "hero": {
+   "ru": "Папа",
+   "en": "Dad"
+  },
+  "jacqueline": {
+   "ru": "Жаклин",
+   "en": "Jacqueline"
+  },
+  "adam": {
+   "ru": "Адам",
+   "en": "Adam"
+  },
+  "marta": {
+   "ru": "Марта",
+   "en": "Marta"
+  },
+  "saveliy": {
+   "ru": "Дед Савелий",
+   "en": "Grandpa Saveliy"
+  },
+  "greta": {
+   "ru": "Грета",
+   "en": "Greta"
+  },
+  "boris": {
+   "ru": "Бригадир Борис",
+   "en": "Foreman Boris"
+  },
+  "rosa": {
+   "ru": "Рейнджер Роза",
+   "en": "Ranger Rosa"
+  },
+  "soot": {
+   "ru": "Капитан Сажа",
+   "en": "Captain Soot"
+  },
+  "scout": {
+   "ru": "Разведчик Артели",
+   "en": "Crew scout"
+  },
+  "miner": {
+   "ru": "Шахтёр",
+   "en": "Miner"
+  },
+  "villager": {
+   "ru": "Житель",
+   "en": "Villager"
+  },
+  "iva": {
+   "ru": "Ива",
+   "en": "Iva"
+  }
+ },
+ "scenes": [
+  {
+   "id": "ch11_arrive",
+   "quest": "ch11_hurricane",
+   "step": "arrive",
+   "lines": [
+    {
+     "who": "rosa",
+     "ru": "Добро пожаловать на Побережье! Я Роза, рейнджер заповедника. Вы как раз к сезону ураганов.",
+     "en": "Welcome to the Coast! I'm Rosa, the reserve ranger. You're just in time for hurricane season."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Тут так жарко! И пальмы! Пап, это аллигатор там?",
+     "en": "It's so hot here! And palm trees! Dad, is that an alligator over there?"
+    },
+    {
+     "who": "rosa",
+     "ru": "Да. Его не трогаем — только фотографируем, издалека.",
+     "en": "Yes. We don't touch him — only photos, from far away."
+    }
+   ]
+  },
+  {
+   "id": "ch11_prepare",
+   "quest": "ch11_hurricane",
+   "step": "prepare",
+   "lines": [
+    {
+     "who": "rosa",
+     "ru": "Через два дня придёт буря. Заколачиваем окна, крепим крыши, делаем запасы воды.",
+     "en": "A storm comes in two days. We board windows, strengthen roofs, store water."
+    },
+    {
+     "who": "hero",
+     "ru": "Начнём с домов, где дети и старики.",
+     "en": "We'll start with the houses with kids and old people."
+    }
+   ],
+   "note": "World event; W1 durability matters."
+  },
+  {
+   "id": "ch11_storm",
+   "quest": "ch11_hurricane",
+   "step": "shelter",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап, крыша трещит… мне страшно.",
+     "en": "Dad, the roof is creaking… I'm scared."
+    },
+    {
+     "who": "hero",
+     "ru": "Мы в самом крепком доме. Буря громкая, но она пройдёт. Расскажу тебе про Иву, пока ждём.",
+     "en": "We're in the strongest house. The storm is loud, but it will pass. I'll tell you about Iva while we wait."
+    },
+    {
+     "who": "adam",
+     "ru": "Бум-бум!",
+     "en": "Boom-boom!"
+    }
+   ]
+  },
+  {
+   "id": "ch11_after",
+   "quest": "ch11_hurricane",
+   "step": "rebuild",
+   "lines": [
+    {
+     "who": "rosa",
+     "ru": "Тишина… Теперь самое важное — помочь соседям отстроиться.",
+     "en": "Silence… Now the most important thing — help the neighbours rebuild."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Можно я буду носить доски? Маленькие!",
+     "en": "Can I carry the planks? The small ones!"
+    }
+   ],
+   "note": "Rewards: Coast reputation, coastal building recipes."
+  },
+  {
+   "id": "ch12_iguanas",
+   "quest": "ch12_invasive",
+   "step": "iguanas",
+   "lines": [
+    {
+     "who": "rosa",
+     "ru": "Игуаны съели все цветы в заповеднике. Их тут не должно быть — они из далёких стран.",
+     "en": "Iguanas ate every flower in the reserve. They don't belong here — they come from faraway lands."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Они такие смешные! Мы же их не обидим?",
+     "en": "They're so funny! We won't hurt them, right?"
+    },
+    {
+     "who": "rosa",
+     "ru": "Нет. Ловим бережно и отвозим в питомник. Там им тепло и сытно.",
+     "en": "No. We catch them gently and take them to the shelter. They'll be warm and fed there."
+    }
+   ]
+  },
+  {
+   "id": "ch12_crates",
+   "quest": "ch12_invasive",
+   "step": "crates",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап, тут пустые клетки. И нарисована ржавая шестерёнка!",
+     "en": "Dad, there are empty cages here. And a rusty gear drawn on them!"
+    },
+    {
+     "who": "hero",
+     "ru": "Артель выпускает зверей нарочно. Пока все ловят игуан, они грузят камень.",
+     "en": "The Crew releases the animals on purpose. While everyone catches iguanas, they load stone."
+    }
+   ]
+  },
+  {
+   "id": "ch12_python",
+   "quest": "ch12_invasive",
+   "step": "boss_python",
+   "lines": [
+    {
+     "who": "rosa",
+     "ru": "Король Питон — самый большой из выпущенных. Он прячется в воде.",
+     "en": "The Python King — the biggest one they released. He hides in the water."
+    },
+    {
+     "who": "hero",
+     "ru": "Ты на каноэ, я с сетью на корнях мангров. Он выплывет — ловим.",
+     "en": "You in the canoe, me with the net on the mangrove roots. He comes up — we catch him."
+    }
+   ]
+  },
+  {
+   "id": "ch12_done",
+   "quest": "ch12_invasive",
+   "step": "done",
+   "lines": [
+    {
+     "who": "rosa",
+     "ru": "Вы настоящие рейнджеры. Вот ваш значок — и каноэ, оно теперь ваше.",
+     "en": "You're real rangers. Here's your badge — and the canoe, it's yours now."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Значок рейнджера! Я буду носить его всегда!",
+     "en": "A ranger badge! I'll wear it forever!"
+    }
+   ],
+   "note": "Rewards: canoe, ranger badge (cosmetic)."
+  },
+  {
+   "id": "ch13_tide",
+   "quest": "ch13_galleon",
+   "step": "low_tide",
+   "lines": [
+    {
+     "who": "rosa",
+     "ru": "Корабль Артели сел на риф и затонул. Нырять можно только в отлив — шесть часов, не больше.",
+     "en": "The Crew's ship hit the reef and sank. You can only dive at low tide — six hours, no more."
+    },
+    {
+     "who": "hero",
+     "ru": "Ставим метку на берегу и следим за водой.",
+     "en": "We put a marker on the shore and watch the water."
+    }
+   ]
+  },
+  {
+   "id": "ch13_hold",
+   "quest": "ch13_galleon",
+   "step": "hold",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Тут ящики с камнем! И кто-то стучит изнутри пушки…",
+     "en": "There are crates of stone! And something is knocking inside the cannon…"
+    },
+    {
+     "who": "hero",
+     "ru": "Рак-отшельник. Огромный. Выбрал пушку вместо раковины.",
+     "en": "A hermit crab. A huge one. He picked a cannon instead of a shell."
+    }
+   ]
+  },
+  {
+   "id": "ch13_crab",
+   "quest": "ch13_galleon",
+   "step": "boss_crab",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Он нас не пускает к сундуку! Пап, может, ему просто нужен дом получше?",
+     "en": "He won't let us near the chest! Dad, maybe he just needs a better home?"
+    },
+    {
+     "who": "hero",
+     "ru": "Отличная мысль. Найдём ему большую раковину на рифе — и он сам уйдёт.",
+     "en": "Great idea. We'll find him a big shell on the reef — and he'll leave by himself."
+    }
+   ],
+   "note": "Family: offer a shell (calm path); Hardcore: fight."
+  },
+  {
+   "id": "ch13_done",
+   "quest": "ch13_galleon",
+   "step": "done",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Ему нравится! Он переехал!",
+     "en": "He likes it! He moved!"
+    },
+    {
+     "who": "hero",
+     "ru": "А в сундуке капитана — карта форта и лунные осколки.",
+     "en": "And in the captain's chest — a map of the fort and moon shards."
+    }
+   ],
+   "note": "Rewards: moon shards, captain's chest, fort map."
+  },
+  {
+   "id": "ch14_fort",
+   "quest": "ch14_lighthouse",
+   "step": "sneak",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Форт Сажи. Идём тихо, пригнувшись. Отвлекать будем шумом с другой стороны.",
+     "en": "Soot's fort. We go quietly, crouching. We'll make noise on the other side to distract them."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я брошу камешек в бочку. Они побегут туда!",
+     "en": "I'll throw a pebble at the barrel. They'll run there!"
+    }
+   ]
+  },
+  {
+   "id": "ch14_free",
+   "quest": "ch14_lighthouse",
+   "step": "free_prisoners",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "В загоне ламантин! Он запутался в сетях!",
+     "en": "There's a manatee in the pen! He's tangled in nets!"
+    },
+    {
+     "who": "miner",
+     "ru": "И мы здесь! Шахтёры с Хребта! Нас заставляли таскать камень!",
+     "en": "And we're here! Miners from the Ridge! They made us haul stone!"
+    }
+   ]
+  },
+  {
+   "id": "ch14_soot",
+   "quest": "ch14_lighthouse",
+   "step": "boss_soot",
+   "lines": [
+    {
+     "who": "soot",
+     "ru": "Гости! И даже без приглашения. Знаете, сколько стоит лунный камень на юге?",
+     "en": "Guests! And without an invitation. Do you know what moonstone is worth in the south?"
+    },
+    {
+     "who": "hero",
+     "ru": "Знаем, сколько он стоит здесь. Это свет для всей тропы.",
+     "en": "We know what it's worth here. It's light for the whole trail."
+    },
+    {
+     "who": "soot",
+     "ru": "Свет никому не нужен! Я двадцать лет зажигал маяк — и никто ни разу не сказал спасибо!",
+     "en": "Nobody needs light! I lit this lighthouse for twenty years — and nobody ever said thank you!"
+    }
+   ],
+   "note": "Boss fight: chase on walls, 3 net catches."
+  },
+  {
+   "id": "ch14_escape",
+   "quest": "ch14_lighthouse",
+   "step": "soot_escapes",
+   "lines": [
+    {
+     "who": "soot",
+     "ru": "Не догоните! Лунное сердце — моё!",
+     "en": "You won't catch me! The Moon Heart is mine!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Он прыгнул в лодку! Он плывёт к Провалу!",
+     "en": "He jumped into a boat! He's heading for the Sink!"
+    },
+    {
+     "who": "hero",
+     "ru": "Сначала маяк. Корабли должны видеть берег.",
+     "en": "Lighthouse first. Ships need to see the shore."
+    }
+   ]
+  },
+  {
+   "id": "ch14_light",
+   "quest": "ch14_lighthouse",
+   "step": "surf_lighthouse_lit",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Маяк горит! Пап… а может, Сажа просто очень устал быть один?",
+     "en": "The lighthouse is burning! Dad… maybe Soot is just very tired of being alone?"
+    },
+    {
+     "who": "hero",
+     "ru": "Может быть. Ива тоже так думала.",
+     "en": "Maybe. Iva thought so too."
+    }
+   ],
+   "note": "world_once: Surf Lighthouse, moon shard 6, sail boat."
+  }
+ ]
+}

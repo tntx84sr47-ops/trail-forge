@@ -11,4 +11,10 @@ Written by Claude (story designer) from the story bible «Trail Frontier — с�
 
 Rules kept in the texts: no gunpowder; Family wording (calm, catch, light — nobody dies); Iva appears in person only at the Moon Heart; Lake Lantern is lit in chapter 3 (after Il the lake only partly clears and page `iva_04` tells that the Lantern is on the bottom); the cast quest is optional and has no timer; `hero` is whichever adult player is present (display «Папа» by default, the engine may substitute the player name).
 
-Adding chapters 4–16: same scene format in `data/story/act2-dialog.json` etc.
+| `data/story/act1b-dialog.json` | Chapters 4–6 (Thorn trail, Breakwood, Root caves) | Q1 |
+| `data/story/act2-dialog.json` | Chapters 7–10 (Horses, Fair and Hay Hill, Old mines, Mountain Lantern) | Q1 |
+| `data/story/act3-dialog.json` | Chapters 11–14 (Hurricanes, Invasive guests, Sunken galleon, Surf Lighthouse) | Q1 |
+| `data/story/act4-dialog.json` | Chapters 15–16 + epilogue (Sink, Moon Deer, Festival); Hardcore spare/not-spare choice | Q1 |
+| `data/story/start.json` | S1 texts: title, profiles, creator, world/join/owner, chat, wardrobe, first spawn | T-12 |
+
+Village elders (new names, canon from 2026-12-03): Lakeside — Marta; Forest — Grandpa Saveliy (woodcutter); Meadow — Greta (horse breeder); Ridge — Foreman Boris; Coast — Ranger Rosa. Jacqueline's horse from chapter 7 is named by the player (default «Звёздочка» / Starlet).

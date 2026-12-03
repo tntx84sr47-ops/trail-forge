@@ -1,0 +1,314 @@
+{
+ "version": 1,
+ "speakers": {
+  "hero": {
+   "ru": "Папа",
+   "en": "Dad"
+  },
+  "jacqueline": {
+   "ru": "Жаклин",
+   "en": "Jacqueline"
+  },
+  "adam": {
+   "ru": "Адам",
+   "en": "Adam"
+  },
+  "marta": {
+   "ru": "Марта",
+   "en": "Marta"
+  },
+  "saveliy": {
+   "ru": "Дед Савелий",
+   "en": "Grandpa Saveliy"
+  },
+  "greta": {
+   "ru": "Грета",
+   "en": "Greta"
+  },
+  "boris": {
+   "ru": "Бригадир Борис",
+   "en": "Foreman Boris"
+  },
+  "rosa": {
+   "ru": "Рейнджер Роза",
+   "en": "Ranger Rosa"
+  },
+  "soot": {
+   "ru": "Капитан Сажа",
+   "en": "Captain Soot"
+  },
+  "scout": {
+   "ru": "Разведчик Артели",
+   "en": "Crew scout"
+  },
+  "miner": {
+   "ru": "Шахтёр",
+   "en": "Miner"
+  },
+  "villager": {
+   "ru": "Житель",
+   "en": "Villager"
+  },
+  "iva": {
+   "ru": "Ива",
+   "en": "Iva"
+  }
+ },
+ "scenes": [
+  {
+   "id": "ch15_descend",
+   "quest": "ch15_sink",
+   "step": "descend",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Провал. Уровни пещер, подземная река. Берём много света.",
+     "en": "The Sink. Levels of caves, an underground river. We take a lot of light."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Тут гроты светятся сами! Как звёзды под землёй!",
+     "en": "The grottoes glow by themselves! Like stars underground!"
+    }
+   ]
+  },
+  {
+   "id": "ch15_river",
+   "quest": "ch15_sink",
+   "step": "river",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Дальше только на лодке. Я гребу, ты светишь на камни.",
+     "en": "From here only by boat. I row, you shine on the rocks."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Слева туман гуще. Там кто-то кричит…",
+     "en": "The mist is thicker on the left. Someone is shouting…"
+    }
+   ]
+  },
+  {
+   "id": "ch15_soot_murk",
+   "quest": "ch15_sink",
+   "step": "boss_soot_murk",
+   "lines": [
+    {
+     "who": "soot",
+     "ru": "Не подходите! Здесь темно… везде темно… где выход?!",
+     "en": "Stay back! It's dark here… dark everywhere… where's the way out?!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Он заблудился! Пап, светим на него со всех сторон — как писала Ива!",
+     "en": "He's lost! Dad, let's shine on him from all sides — like Iva wrote!"
+    }
+   ],
+   "note": "Family: rescue by light. Hardcore: after the fight — choice spare or not (Q1 flag)."
+  },
+  {
+   "id": "ch15_rescued",
+   "quest": "ch15_sink",
+   "step": "soot_rescued",
+   "lines": [
+    {
+     "who": "soot",
+     "ru": "Свет… Я и забыл, какой он тёплый.",
+     "en": "Light… I'd forgotten how warm it is."
+    },
+    {
+     "who": "hero",
+     "ru": "Пойдём с нами, капитан. Тропе нужен смотритель маяка.",
+     "en": "Come with us, Captain. The trail needs a lighthouse keeper."
+    },
+    {
+     "who": "soot",
+     "ru": "Лунное сердце внизу, на поляне. Я хотел его продать… а оно меня чуть не погубило. Вот ключ.",
+     "en": "The Moon Heart is below, in the glade. I wanted to sell it… and it nearly ruined me. Here's the key."
+    }
+   ],
+   "note": "Reward: key to the glade."
+  },
+  {
+   "id": "ch15_hardcore",
+   "quest": "ch15_sink",
+   "step": "hardcore_choice",
+   "lines": [
+    {
+     "who": "soot",
+     "ru": "Ну? Чего ждёте? Я бы вас не пощадил.",
+     "en": "Well? What are you waiting for? I wouldn't have spared you."
+    }
+   ],
+   "choices": [
+    {
+     "id": "spare",
+     "ru": "Пощадить",
+     "en": "Spare him",
+     "next": "ch15_rescued"
+    },
+    {
+     "id": "not",
+     "ru": "Не щадить",
+     "en": "Do not spare",
+     "next": "ch15_not_spared"
+    }
+   ],
+   "note": "Hardcore only."
+  },
+  {
+   "id": "ch15_not_spared",
+   "quest": "ch15_sink",
+   "step": "not_spared",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Ключ у него в кармане. Дальше — одни.",
+     "en": "The key is in his pocket. From here — on our own."
+    }
+   ],
+   "note": "Hardcore only: no Soot in epilogue; lighthouse keeper NPC is a villager instead."
+  },
+  {
+   "id": "ch16_glade",
+   "quest": "ch16_deer",
+   "step": "glade",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Поляна… и шесть маленьких фонарей вокруг. И зеркала!",
+     "en": "The glade… and six little lanterns around it. And mirrors!"
+    },
+    {
+     "who": "hero",
+     "ru": "Ставим Лунное сердце на место. Тихо…",
+     "en": "We put the Moon Heart back. Quietly…"
+    }
+   ]
+  },
+  {
+   "id": "ch16_dark_deer",
+   "quest": "ch16_deer",
+   "step": "boss_dark_deer",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Олень! Но он тёмный… и глаза лиловые!",
+     "en": "A deer! But he's dark… and his eyes are violet!"
+    },
+    {
+     "who": "hero",
+     "ru": "Он гасит наши фонари! Зажигай малые, я поверну зеркала!",
+     "en": "He's putting out our lanterns! Light the small ones, I'll turn the mirrors!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Пап… это же наш оленёнок. Он вырос. Он просто потерял свет.",
+     "en": "Dad… it's our fawn. He grew up. He just lost his light."
+    }
+   ]
+  },
+  {
+   "id": "ch16_healed",
+   "quest": "ch16_deer",
+   "step": "healed",
+   "lines": [
+    {
+     "who": "iva",
+     "ru": "Вы вернули ему все семь Фонарей.",
+     "en": "You gave him back all seven Lanterns."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Ива?! Вы настоящая!",
+     "en": "Iva?! You're real!"
+    },
+    {
+     "who": "iva",
+     "ru": "Я ждала на этой поляне много лет — ждала, когда у тропы появятся новые Хранители. Теперь можно отдохнуть.",
+     "en": "I waited in this glade for many years — waited for the trail to have new Keepers. Now I can rest."
+    },
+    {
+     "who": "adam",
+     "ru": "Олень! Светится!",
+     "en": "Deer! Shining!"
+    }
+   ],
+   "note": "Cutscene moon_deer_heal; title Keeper; Moon Deer becomes companion; whole map lit."
+  },
+  {
+   "id": "epi_festival",
+   "quest": "epilogue",
+   "step": "festival",
+   "lines": [
+    {
+     "who": "marta",
+     "ru": "Все деревни пришли! Сегодня Праздник Фонарей — впервые за много лет.",
+     "en": "All the villages came! Tonight is the Festival of Lanterns — the first in many years."
+    },
+    {
+     "who": "saveliy",
+     "ru": "Пила поёт, лес светится. Спасибо, соседи.",
+     "en": "The saw sings, the forest shines. Thank you, neighbours."
+    },
+    {
+     "who": "greta",
+     "ru": "Звёздочка выросла — смотри, какая красавица!",
+     "en": "Starlet has grown — look how beautiful she is!"
+    },
+    {
+     "who": "boris",
+     "ru": "Шахтёры передают: кузница ваша навсегда.",
+     "en": "The miners say: the forge is yours forever."
+    },
+    {
+     "who": "rosa",
+     "ru": "Ламантин вернулся в бухту. Приходите фотографировать.",
+     "en": "The manatee is back in the bay. Come and take photos."
+    }
+   ]
+  },
+  {
+   "id": "epi_soot",
+   "quest": "epilogue",
+   "step": "soot_cargo",
+   "lines": [
+    {
+     "who": "soot",
+     "ru": "Этот груз — всё, что у меня осталось. Пусть пойдёт на дамбу для Озёрной.",
+     "en": "This cargo is all I have left. Let it go to the dam for Lakeside."
+    },
+    {
+     "who": "soot",
+     "ru": "А маяк… можно я снова буду его зажигать? Каждую ночь.",
+     "en": "And the lighthouse… may I light it again? Every night."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Конечно! И мы будем приходить говорить спасибо.",
+     "en": "Of course! And we'll come and say thank you."
+    }
+   ],
+   "note": "Family / spared path. Cutscene soot_gives_cargo."
+  },
+  {
+   "id": "epi_end",
+   "quest": "epilogue",
+   "step": "end",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап, а что теперь? Мы же всё сделали.",
+     "en": "Dad, what now? We've done everything."
+    },
+    {
+     "who": "hero",
+     "ru": "Теперь — жить. Строить, сажать, путешествовать. И беречь свет.",
+     "en": "Now — we live. Build, plant, travel. And take care of the light."
+    }
+   ],
+   "note": "Unlocks: misty nights, fairs, seasons, New Game+, Hardcore seasons."
+  }
+ ]
+}

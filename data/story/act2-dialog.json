@@ -1,0 +1,411 @@
+{
+ "version": 1,
+ "speakers": {
+  "hero": {
+   "ru": "Папа",
+   "en": "Dad"
+  },
+  "jacqueline": {
+   "ru": "Жаклин",
+   "en": "Jacqueline"
+  },
+  "adam": {
+   "ru": "Адам",
+   "en": "Adam"
+  },
+  "marta": {
+   "ru": "Марта",
+   "en": "Marta"
+  },
+  "saveliy": {
+   "ru": "Дед Савелий",
+   "en": "Grandpa Saveliy"
+  },
+  "greta": {
+   "ru": "Грета",
+   "en": "Greta"
+  },
+  "boris": {
+   "ru": "Бригадир Борис",
+   "en": "Foreman Boris"
+  },
+  "rosa": {
+   "ru": "Рейнджер Роза",
+   "en": "Ranger Rosa"
+  },
+  "soot": {
+   "ru": "Капитан Сажа",
+   "en": "Captain Soot"
+  },
+  "scout": {
+   "ru": "Разведчик Артели",
+   "en": "Crew scout"
+  },
+  "miner": {
+   "ru": "Шахтёр",
+   "en": "Miner"
+  },
+  "villager": {
+   "ru": "Житель",
+   "en": "Villager"
+  },
+  "iva": {
+   "ru": "Ива",
+   "en": "Iva"
+  }
+ },
+ "scenes": [
+  {
+   "id": "ch7_meadow",
+   "quest": "ch7_horses",
+   "step": "arrive",
+   "lines": [
+    {
+     "who": "greta",
+     "ru": "Мой табун! Двенадцать лошадей увели ночью. Я Грета, у нас тут лучшие кони на всей тропе. Были.",
+     "en": "My herd! Twelve horses taken in the night. I'm Greta, we had the best horses on the whole trail. Had."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Кто увёл? Волки?",
+     "en": "Who took them? Wolves?"
+    },
+    {
+     "who": "greta",
+     "ru": "Волки следов от телег не оставляют. Люди в ржавых куртках.",
+     "en": "Wolves don't leave cart tracks. People in rusty jackets."
+    }
+   ]
+  },
+  {
+   "id": "ch7_tracks",
+   "quest": "ch7_horses",
+   "step": "track",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Следы копыт — и рядом колёса. Пап, они пошли к реке!",
+     "en": "Hoof prints — and wheels next to them. Dad, they went to the river!"
+    },
+    {
+     "who": "hero",
+     "ru": "Ты лучший следопыт на всей тропе.",
+     "en": "You're the best tracker on the whole trail."
+    }
+   ]
+  },
+  {
+   "id": "ch7_scout",
+   "quest": "ch7_horses",
+   "step": "meet_scout",
+   "lines": [
+    {
+     "who": "scout",
+     "ru": "Э-э… это не я! То есть… я их охраняю! От волков!",
+     "en": "Uh… it wasn't me! I mean… I'm guarding them! From wolves!"
+    },
+    {
+     "who": "hero",
+     "ru": "Тогда верни их хозяйке. Или договоримся?",
+     "en": "Then give them back to their owner. Or shall we make a deal?"
+    },
+    {
+     "who": "scout",
+     "ru": "Капитан велел продать их на юге. Но… за хороший торговый пак я, может, и забуду, куда их вёл.",
+     "en": "The captain told me to sell them in the south. But… for a good trade pack I might forget where I was taking them."
+    }
+   ],
+   "choices": [
+    {
+     "id": "buy",
+     "ru": "Выкупим торговым паком",
+     "en": "Buy them back with a trade pack",
+     "next": "ch7_trade"
+    },
+    {
+     "id": "chase",
+     "ru": "Догоним телегу верхом",
+     "en": "Chase the cart on horseback",
+     "next": "ch7_chase"
+    }
+   ],
+   "note": "Both paths return the herd; E1 trade pack or mounted chase."
+  },
+  {
+   "id": "ch7_trade",
+   "quest": "ch7_horses",
+   "step": "buy_back",
+   "lines": [
+    {
+     "who": "scout",
+     "ru": "Пак шерсти из Луговой? Ладно-ладно, забирайте коней. Только капитану не говорите.",
+     "en": "A pack of wool from Meadow? Fine, fine, take the horses. Just don't tell the captain."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Он не злой. Он просто… работает не на тех.",
+     "en": "He's not wicked. He just… works for the wrong people."
+    }
+   ]
+  },
+  {
+   "id": "ch7_chase",
+   "quest": "ch7_horses",
+   "step": "chase",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Держись крепче! Обходим телегу справа!",
+     "en": "Hold on tight! We pass the cart on the right!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я кидаю лассо — на колесо! Попала!",
+     "en": "I'm throwing the lasso — at the wheel! Got it!"
+    }
+   ]
+  },
+  {
+   "id": "ch7_done",
+   "quest": "ch7_horses",
+   "step": "done",
+   "lines": [
+    {
+     "who": "greta",
+     "ru": "Все двенадцать! И даже жеребёнок цел. Выбирайте себе коня — любого.",
+     "en": "All twelve! Even the foal is fine. Choose a horse — any one."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Можно мне вон ту, с белым пятном? Я назову её Звёздочка!",
+     "en": "Can I have that one with the white spot? I'll call her Starlet!"
+    }
+   ],
+   "note": "Rewards: own horse (player names it), cart. First Rust Crew contact."
+  },
+  {
+   "id": "ch8_mill",
+   "quest": "ch8_fair",
+   "step": "mill_money",
+   "lines": [
+    {
+     "who": "greta",
+     "ru": "Мельница развалилась, а без муки ярмарки не будет. Нужно собрать денег на жернова.",
+     "en": "The mill fell apart, and without flour there's no fair. We need money for the millstones."
+    },
+    {
+     "who": "hero",
+     "ru": "Повезём паки между деревнями. Шерсть туда, рыбу сюда.",
+     "en": "We'll carry packs between villages. Wool there, fish here."
+    }
+   ],
+   "note": "E1 trade routes: 3 deliveries."
+  },
+  {
+   "id": "ch8_fence",
+   "quest": "ch8_fair",
+   "step": "fence_lights",
+   "lines": [
+    {
+     "who": "greta",
+     "ru": "На Сенном холме в старину был Праздник Фонарей. Поставим ограду и огни — как раньше.",
+     "en": "In the old days there was a Festival of Lanterns on Hay Hill. Let's put up a fence and lights — like before."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Можно я раскрашу фонарики? Каждый — в свой цвет!",
+     "en": "Can I paint the lanterns? Each in its own colour!"
+    }
+   ]
+  },
+  {
+   "id": "ch8_night",
+   "quest": "ch8_fair",
+   "step": "night_of_lanterns",
+   "lines": [
+    {
+     "who": "greta",
+     "ru": "Туман идёт со всех сторон! Все к огням!",
+     "en": "The mist is coming from every side! Everyone to the lights!"
+    },
+    {
+     "who": "hero",
+     "ru": "Держим холм до рассвета. Ни один фонарь не гаснет!",
+     "en": "We hold the hill till dawn. Not one lantern goes out!"
+    },
+    {
+     "who": "adam",
+     "ru": "Огоньки! Много огоньков!",
+     "en": "Little lights! Lots of little lights!"
+    }
+   ],
+   "note": "Waves; neighbours/NPCs join; more lights = fewer waves."
+  },
+  {
+   "id": "ch8_lantern",
+   "quest": "ch8_fair",
+   "step": "meadow_lantern_lit",
+   "lines": [
+    {
+     "who": "greta",
+     "ru": "Рассвет! И Луговой Фонарь горит сам — от наших огней!",
+     "en": "Dawn! And the Meadow Lantern lit by itself — from our lights!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Пап, смотри: на траве светящиеся цветы. Тут прошёл оленёнок!",
+     "en": "Dad, look: glowing flowers on the grass. The fawn walked here!"
+    }
+   ],
+   "note": "world_once: Meadow Lantern, moon shard 4, fair recipes."
+  },
+  {
+   "id": "ch9_ridge",
+   "quest": "ch9_mines",
+   "step": "arrive",
+   "lines": [
+    {
+     "who": "boris",
+     "ru": "Обвал во второй штольне! Там мои ребята, трое. Я Борис, бригадир. А внизу гудит что-то железное.",
+     "en": "Cave-in in shaft two! Three of my lads are in there. I'm Boris, the foreman. And something iron is humming down below."
+    },
+    {
+     "who": "hero",
+     "ru": "Крепим своды и идём. Жаклин, держись за мной.",
+     "en": "We prop the ceilings and go. Jacqueline, stay behind me."
+    }
+   ]
+  },
+  {
+   "id": "ch9_carts",
+   "quest": "ch9_mines",
+   "step": "carts_levers",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Тут рельсы и рычаги. Если перевести стрелку, вагонетка поедет к завалу!",
+     "en": "There are rails and levers. If we switch the track, the cart will go to the rockfall!"
+    },
+    {
+     "who": "boris",
+     "ru": "Толковая девчонка! Растолкаем завал вагонеткой.",
+     "en": "Smart girl! We'll push the rockfall with the cart."
+    }
+   ]
+  },
+  {
+   "id": "ch9_miners",
+   "quest": "ch9_mines",
+   "step": "rescue",
+   "lines": [
+    {
+     "who": "miner",
+     "ru": "Свет! Наконец-то! Мы думали, это опять та машина.",
+     "en": "Light! At last! We thought it was that machine again."
+    },
+    {
+     "who": "miner",
+     "ru": "Она копает день и ночь. В спине у неё три голубых камня — светятся.",
+     "en": "It digs day and night. It has three blue stones in its back — they glow."
+    }
+   ]
+  },
+  {
+   "id": "ch9_golem",
+   "quest": "ch9_mines",
+   "step": "boss_golem",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Голем! Ядра на спине — их надо вынуть.",
+     "en": "The golem! The cores on its back — we have to take them out."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я отвлеку его фонарём, а ты залезай!",
+     "en": "I'll distract it with the lantern, and you climb up!"
+    },
+    {
+     "who": "hero",
+     "ru": "Одно есть! Ещё два!",
+     "en": "One out! Two more!"
+    }
+   ]
+  },
+  {
+   "id": "ch9_done",
+   "quest": "ch9_mines",
+   "step": "done",
+   "lines": [
+    {
+     "who": "boris",
+     "ru": "Машина встала. Камни лунные — значит, это их Артель у нас из-под земли таскала.",
+     "en": "The machine stopped. Moonstones — so that's what the Crew was hauling out from under us."
+    },
+    {
+     "who": "boris",
+     "ru": "Берите кирку получше и кузницу ставьте у себя. Хребет вам должен.",
+     "en": "Take a better pickaxe and set up a forge at home. The Ridge owes you."
+    }
+   ],
+   "note": "Rewards: pickaxe 3, forge. Golem cores → moonstone for the Lantern."
+  },
+  {
+   "id": "ch10_climb",
+   "quest": "ch10_summit",
+   "step": "climb",
+   "lines": [
+    {
+     "who": "boris",
+     "ru": "До вершины только по скалам. Мосты сгнили, нужны верёвки и доски.",
+     "en": "Only the cliffs lead to the top. The bridges rotted, you need ropes and planks."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я не боюсь высоты. Ну… почти не боюсь.",
+     "en": "I'm not afraid of heights. Well… almost not."
+    }
+   ]
+  },
+  {
+   "id": "ch10_storm",
+   "quest": "ch10_summit",
+   "step": "storm",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Буря начинается. Фонарь надо зажечь до темноты.",
+     "en": "A storm is starting. We must light the Lantern before dark."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Ветер задувает огонь! Закрой его собой, а я подам осколок!",
+     "en": "The wind is blowing the fire out! Shield it, and I'll pass the shard!"
+    }
+   ]
+  },
+  {
+   "id": "ch10_lantern",
+   "quest": "ch10_summit",
+   "step": "mountain_lantern_lit",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Горит! Даже в бурю горит!",
+     "en": "It's burning! Even in the storm!"
+    },
+    {
+     "who": "hero",
+     "ru": "Смотри вниз, на юг. Корабль с ржавыми парусами. Он увозит камень.",
+     "en": "Look down, to the south. A ship with rusty sails. It's carrying the stone away."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Значит, нам на юг. К тёплому морю!",
+     "en": "So we're going south. To the warm sea!"
+    }
+   ],
+   "note": "world_once: Mountain Lantern, moon shard 5, Florida map unlocked."
+  }
+ ]
+}

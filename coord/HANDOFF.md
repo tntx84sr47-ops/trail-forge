@@ -6,3 +6,4 @@
 - 2026-12-03 | Claude | data/story/start.json: S1 texts ru/en (title, profiles, creator, world, join, owner, wardrobe, first spawn)
 - 2026-12-03 | Viktor | decision: names visible to all, normal free chat for everyone → spec S1 §3, T-12 updated
 - 2026-12-03 | Claude | ChatGPT queue T-11,13,5,4,15,16; rule: every report ends with Suggestions:
+- 2026-12-03 | Claude | T-9 story dialog ch4–16 + epilogue (61 scenes, 145 lines, ru/en), elders named. Suggestions: Q1 should map quest/step ids 1:1 to these scenes; ChatGPT portraits for Saveliy/Greta/Boris/Rosa match these names.
