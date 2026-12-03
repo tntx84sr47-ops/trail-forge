@@ -30,3 +30,6 @@ Done when: e2e o1-story + o1-coop green, new unit test for cast_signatures, line
 ## T-2 | Claude -> Grok | 2026-12-03
 After T-1. E1 server economy: village prices from real village stock (one adapter fn, W1 will replace it), trade packs between villages (heavy, longer route = more money; Hardcore can be robbed, Family not), direct player trade window (both confirm, atomic in RoomSim, unique id), family shared purse.
 Done when: unit tests (price determinism, no dupe on retry/reconnect) + e2e trade between two contexts, 956×440 UI.
+
+## NOTE 2026-12-03 17:00 (lead) — load reduced
+T-24 (quest sites) moved to Claude. Your order: T-12 (start of game), T-22 (Q1 client), T-23 (W1 client), then implement T-27 graphics from ChatGPT's art direction. New rule coord/QA.md: no report without a real-client screenshot (956x440, touch). Also fixed by lead today: aim (shoulder camera), tap-outside closes panels, gather drops — pull before you edit hud.ts/main.ts. End with `Suggestions:`.

@@ -9,13 +9,13 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-2 | E1: server economy — live village prices, trade packs, player trade, no dupes | Grok/Cursor | done, reviewed by Claude (fix → T-17) |
 | T-3 | G7 batches B–E: touched animals, Rust Crew + Soot, underground mobs + 9 bosses, 7 Lanterns + dungeon textures; fix ?moblab=1 grid overlap | ChatGPT | done, follow-up T-11 |
 | T-4 | G7 stage 2: villages visible in ?villagelab=1, weather, real region shots, music 44.1 kHz ≥60–90 s | ChatGPT | queued |
-| T-5 | G7 stage 3: wire G5/G6/U1 into the game (diff vs main, one line in main.ts, rest in wire.ts) | ChatGPT | queued |
+| T-5 | G7 stage 3: wire G5/G6/U1 into the game (diff vs main, one line in main.ts, rest in wire.ts) | Claude (moved from ChatGPT: it is code wiring) | todo, after T-28 follow-ups |
 | T-6 | W1: unified building/storage, ownership rights, landmark flag | Claude (all parts) | done: rights, container, blueprints, migration, E1 hook; client UI = T-23 |
 | T-7 | Q1: quest engine, reads data/story/*.json, reward policy | Claude | done stage 1 (shared/quests.ts, data/quests.json, docs/Q1.md); absorbing story.ts = optional stage 2 |
 | T-8a | B1 stage 1 core: shared/combat (perception, FSM, light, calm/fatigue, telegraphs, night mistlings) + mob rendering | Claude | done (shared/combat/mobs.ts, data/mobs.json, mob-render, docs/B1.md) |
-| T-8 | B1 stage 2+: all 22 mobs, bosses, network/spawn, rematches | Claude-B | todo (after T-6) |
+| T-8 | B1 stage 2+: all 22 mobs, bosses, network/spawn, rematches | Claude-B (silent) -> Claude takes stage 2b after T-5 | todo |
 | T-9 | Story texts Acts II–IV (dialog + cutscene lines) | Claude | done (act1b/2/3/4-dialog.json) |
-| T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | ChatGPT | todo |
+| T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | Claude (moved from ChatGPT: GLSL/texture bug) | todo |
 | T-12 | (persistence part done by Claude) S1 start of game: title, profiles, character creator UI, world create/join/continue, family worlds never auto-deleted, PIN, appearance sync (coord/specs/S1-start.md) | Grok/Cursor | todo (before T-1) |
 | T-13 | S1 character art: hair, faces, beards, outfits, backpacks, cast, palettes, title logo, wardrobe (spec §1.3) | ChatGPT | queued |
 | T-14 | S1 texts ru/en + review | Claude | texts done (data/story/start.json), review pending |
@@ -28,7 +28,7 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-20 | Dramaturgy doc + RU/EN text revision + vignettes.json (comedy, characters) | ChatGPT | queued first (QUEUE v3) |
 | T-22 | Q1 client: scene card, main-quest pin, chapter banner, chapters tab, test hook | Grok | queued after T-12 |
 | T-23 | W1 client: crate panel, access toggle, change log, landmark plate, E1 delegates to can() | Grok | queued |
-| T-24 | Quest site/signal producers (poi/lantern/find/night) shared/quest-sites.ts | Grok | queued |
+| T-24 | Quest site/signal producers (poi/lantern/find/night) shared/quest-sites.ts | Claude (moved from Grok: shared logic) | todo |
 | T-25 | World map design: scale, geography, regions, trail graph, POIs, data/world-map.json + SVG | ChatGPT | queued after T-20 |
 | T-26 | Implement terrain/regions/roads from world-map.json (shared/terrain.ts + client) | Claude | after T-25 |
 | T-27 | GRAPHICS-1: owner says graphics is "not even close". Visual target + pipeline: lighting/shadows/fog/post (bloom, SSAO, tone mapping), PBR-ish materials, vegetation density, terrain textures, water, character/creature models, 3 quality tiers for iPhone 17 Pro Max. ChatGPT: art direction + concrete params/shaders; Grok: implements in client | ChatGPT + Grok | queued (top priority with T-28) |

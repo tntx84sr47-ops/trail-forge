@@ -57,3 +57,6 @@ Batch A is on main (commit a04c9e4 area): good — Dark Deer reads as a deer, Qu
 Goal: G7 batches B–E at batch-A quality: touched animals on existing fauna models + touched layer; Rust Crew 5 distinct silhouettes + Captain Soot; cave_bat, ore_beetle, murk_mole, harvestman_spider + Il, Tinnik, Breakwood, Golem, Python, Hermit crab, Murk guardian, Squall, White Elk; 7 different Lanterns; dungeon textures.
 Also: in ?moblab=1 "All mobs" grid overlaps — space it out.
 Reply: `REPLY T-3` + unified diff (only client/src/mobs/*, data/art-manifest/*, tests/*), ≤4.2 MB per message. Keep IDs, APIs, budgets.
+
+## NOTE 2026-12-03 17:00 (lead) — load reduced
+Moved to Claude: T-5 (wiring), T-11 (dungeon textures/GLSL bug), T-18 UI later. Your order now: T-27 GRAPHICS-1 art direction (owner: graphics "not even close", target Rust/ArcheAge look) FIRST, then T-20, T-25, T-13, T-19, T-16. T-4, T-15 wait. Every report: screenshot from the real client (coord/QA.md). End with `Suggestions:`.
