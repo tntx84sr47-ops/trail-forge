@@ -1,6 +1,6 @@
 /* S1 live 3D preview for the character creator: the same hero rig the game uses, turning slowly. */
 import * as THREE from 'three';
-import { createHeroAdult } from '../actors/hero-adult';
+import { createHeroAdult, disposeRig } from '../actors/hero-adult';
 import { BODY_SCALE, PALETTES, bodyKind, toHeroLook, type Appearance } from '../../../shared/appearance.ts';
 
 export interface Preview {
@@ -58,12 +58,9 @@ export function mountPreview(canvas: HTMLCanvasElement): Preview {
     set(a) {
       if (rig) {
         scene.remove(rig.root);
-        rig.root.traverse((o) => {
-          const m = o as THREE.Mesh;
-          if (m.isMesh) m.geometry?.dispose();
-        });
+        disposeRig(rig);
       }
-      rig = createHeroAdult(toHeroLook(a));
+      rig = createHeroAdult(toHeroLook(a), a);
       const s = BODY_SCALE[bodyKind(a)];
       rig.root.scale.setScalar(s);
       scene.add(rig.root);
@@ -74,6 +71,9 @@ export function mountPreview(canvas: HTMLCanvasElement): Preview {
     dispose() {
       dead = true;
       cancelAnimationFrame(raf);
+      if (rig) { scene.remove(rig.root); disposeRig(rig); rig = null; }
+      ring.geometry.dispose();
+      (ring.material as THREE.Material).dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

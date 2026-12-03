@@ -3,6 +3,8 @@ import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CharacterRig } from './character';
 import { Poser } from './pose';
+import type { Appearance } from '@shared/appearance.ts';
+import { applyAppearance, registerAppearanceAnchors } from './appearance/index.ts';
 
 /**
  * Bake static meshes into one mesh per material under each animated pivot
@@ -89,7 +91,7 @@ const ball = (r: number, m: THREE.Material, seg = 18) => new THREE.Mesh(new THRE
  * no painted face). Joint pivots (shoulder/hip/knee) drive the animation, so look variations
  * (gender, height, build, clothes) never change how the body moves.
  */
-export function createHeroAdult(look: HeroLook): CharacterRig {
+export function createHeroAdult(look: HeroLook, appearance?: Appearance): CharacterRig {
   const root = new THREE.Group();
   root.name = 'char-hero-adult';
   const female = look.gender === 'female';
@@ -356,6 +358,13 @@ export function createHeroAdult(look: HeroLook): CharacterRig {
   body.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) o.castShadow = true;
   });
+  if (appearance) {
+    registerAppearanceAnchors(root, { head, hair: hairGroup, torso, leftElbow: armL.elbow,
+      shoulders: [armL.shoulder, armR.shoulder], knees: [legL.knee, legR.knee], feet: [legL.foot, legR.foot],
+      skull, jaw, nose, eyes: [eyeL, eyeR], brows: [browL, browR], skin: skinHex, hairColor: look.hairColor,
+      top: look.topColor, bottom: look.bottomColor, shoe: look.shoeColor });
+    applyAppearance(root, appearance);
+  }
   bakeStatic(root, [body, torso, head, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
 
   function makeToolMesh(kind: string | null) {

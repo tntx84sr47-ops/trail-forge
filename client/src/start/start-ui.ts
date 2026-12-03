@@ -247,16 +247,16 @@ export async function openCreator(
         { key: 'hairStyle', label: tx('creator.hair'), kind: 'chips' },
         { key: 'hairColor', label: tx('creator.hair_color'), kind: 'palette' },
         { key: 'face', label: tx('creator.face'), kind: 'chips' },
-        { key: 'eyes', label: tx('creator.eyes'), kind: 'palette', soon: true },
+        { key: 'eyes', label: tx('creator.eyes'), kind: 'palette' },
       ];
       if (cur.body === 0) r.push({ key: 'beard', label: tx('creator.beard'), kind: 'chips' });
       r.push(
-        { key: 'freckles', label: tx('creator.freckles'), kind: 'toggle', soon: true },
-        { key: 'hat', label: tx('creator.hat'), kind: 'chips', soon: true },
+        { key: 'freckles', label: tx('creator.freckles'), kind: 'toggle' },
+        { key: 'hat', label: tx('creator.hat'), kind: 'chips' },
         { key: 'top', label: tx('creator.top'), kind: 'palette' },
         { key: 'pants', label: tx('creator.pants'), kind: 'palette' },
         { key: 'shoes', label: tx('creator.shoes'), kind: 'palette' },
-        { key: 'backpack', label: tx('creator.backpack'), kind: 'chips', soon: true },
+        { key: 'backpack', label: tx('creator.backpack'), kind: 'chips' },
         { key: 'accent', label: tx('creator.accent'), kind: 'palette' },
       );
       if (cur.body === 1) r.push({ key: 'cast', label: tx('creator.cast'), kind: 'toggle' });

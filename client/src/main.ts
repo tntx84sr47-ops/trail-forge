@@ -114,6 +114,7 @@ function storedHeroLook(): Record<string, unknown> | undefined {
 /** S1: title, who is playing, character creator, new world / join. Automated browsers skip it (see titleWanted). */
 const start = titleWanted() ? await runStartFlow() : { profile: null, store: localStorage as Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>, online: true };
 let startProfile = start.profile;
+let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? undefined : undefined;
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
 let game = createGame({ seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: startProfile ? lookOf(startProfile) : storedHeroLook() });
 /** The chosen player's name, look and controls win over whatever an old save says. */
@@ -191,6 +192,7 @@ async function openWardrobe() {
   sh.close();
   if (!r) return;
   const code = encodeAppearance(r.app);
+  activeAppearance = r.app;
   if (startProfile) {
     const kind = startProfile.kind === 'guest' ? 'guest' : (['adult', 'child', 'toddler'] as const)[r.app.body] ?? startProfile.kind;
     startProfile = { ...startProfile, app: code, kind };
@@ -727,10 +729,12 @@ applyQuality();
 
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
-const makeHero = () => createHeroAdult(game.state.heroLook);
+const makeHero = () => createHeroAdult(game.state.heroLook, activeAppearance);
+const appearanceKey = () => activeAppearance ? encodeAppearance(activeAppearance) : '';
 let flipHero = false;
 let showcaseShot = false;
 let heroLookKey = JSON.stringify(game.state.heroLook);
+let heroAppearanceKey = appearanceKey();
 const makeAdam = (tex?: AdamTextures) => (isSoftware ? createAdamCompact(tex) : createAdamCompanion(tex));
 let character: CharacterRig = makeHero();
 character.root.scale.multiplyScalar(bodyScale);
@@ -752,7 +756,7 @@ const remotePlayers = new RemotePlayers({
         : createHeroStylized(heroTextures)
       : char === 'adam'
         ? makeAdam(adamTextures)
-        : createHeroAdult(app ? toHeroLook(app) : defaultHeroLook()),
+        : createHeroAdult(app ? toHeroLook(app) : defaultHeroLook(), app ?? undefined),
   makeBlob: createBlobShadow,
 });
 let jacClaimSent = '';
@@ -880,6 +884,7 @@ function rebuildHero() {
   if (game.state.player.id === 'hero') {
     character = makeHero();
     heroLookKey = JSON.stringify(game.state.heroLook);
+    heroAppearanceKey = appearanceKey();
   } else {
     character = isSoftware ? createHeroCompact(heroTextures) : createCharacter('jacqueline', heroTextures);
   }
@@ -1173,7 +1178,7 @@ function frame(now: number) {
         : { dist: 3.1, shift: -1.0 }
       : showcaseShot ? { dist: 4.0, shift: 0 } : null;
   if (character.id !== p.id) rebuildHero();
-  else if (p.id === 'hero' && JSON.stringify(game.state.heroLook) !== heroLookKey) {
+  else if (p.id === 'hero' && (JSON.stringify(game.state.heroLook) !== heroLookKey || appearanceKey() !== heroAppearanceKey)) {
     rebuildHero();
     try {
       localStorage.setItem(HERO_LOOK_KEY, heroLookKey);
