@@ -147,6 +147,10 @@ export class Hub {
   private isOnline(code: string, pid: string) {
     return this.roomConns(code).some((c) => c.pid === pid);
   }
+  /** The live simulation of a room, for tests only (node-server exposes it when TF_TEST=1). */
+  peekSim(code: string): RoomSim | undefined {
+    return this.sims.get(code);
+  }
   private async sim(code: string): Promise<RoomSim> {
     let s = this.sims.get(code);
     if (s) return s;

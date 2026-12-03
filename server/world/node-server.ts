@@ -3,6 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { WebSocketServer } from 'ws';
+import { addItem, type ItemId } from '../../shared/index.ts';
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
@@ -27,7 +28,47 @@ const store: Store = {
 
 const hub = new Hub(store);
 await hub.init();
+/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/story?room. Never on in production. */
+function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {
+  const u = new URL(req.url ?? '/', 'http://x');
+  if (!u.pathname.startsWith('/tf-test/')) return false;
+  const q = u.searchParams;
+  const sim = hub.peekSim(q.get('room') ?? '');
+  res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+  if (!sim) {
+    res.end('{"ok":false}');
+    return true;
+  }
+  const st = sim.game.state;
+  const id = q.get('id') ?? '';
+  if (u.pathname === '/tf-test/place' && st.players[id]) {
+    const x = +(q.get('x') ?? 0);
+    const z = +(q.get('z') ?? 0);
+    const body = id === st.activeId ? st.player : st.slices[id]!.player;
+    body.position.x = x;
+    body.position.z = z;
+    body.position.y = sim.game.heightAt(x, z) + 1;
+    res.end('{"ok":true}');
+    return true;
+  }
+  if (u.pathname === '/tf-test/give' && st.players[id]) {
+    const inv = id === st.activeId ? st.inventory : st.slices[id]!.inventory;
+    addItem(inv, q.get('item') as ItemId, +(q.get('qty') ?? 1));
+    res.end('{"ok":true}');
+    return true;
+  }
+  if (u.pathname === '/tf-test/story') {
+    const story = JSON.parse(JSON.stringify({ ...st.story, sites: undefined }));
+    const online = Object.values(st.players).filter((m) => m.online).map((m) => m.id);
+    res.end(JSON.stringify({ ok: true, story, journal: st.journal, online, sites: st.story.sites, hash: sim.stateHash() }));
+    return true;
+  }
+  res.end('{"ok":false}');
+  return true;
+}
+
 const server = http.createServer((req, res) => {
+  if (process.env.TF_TEST === '1' && testHook(req, res)) return;
   if (req.url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
     return void res.end(JSON.stringify({ ok: true, game: 'trail-frontier', protocol: PROTOCOL, commit: process.env.TF_COMMIT || 'dev', maxPlayers: MAX_MEMBERS, emptyRoomTtlHours: EMPTY_ROOM_TTL_MS / 3600000, ...hub.stats() }));

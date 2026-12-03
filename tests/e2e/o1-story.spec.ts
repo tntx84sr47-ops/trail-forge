@@ -153,12 +153,12 @@ test('O1: the story slice end to end with real touches @956x440', async () => {
   });
   const hp0 = await page.evaluate(() => (window as any).__tf.state.vitals.hp);
   await useTarget(page, cdp, 'boat');
-  expect((await st(page)).il.working).toBe(true);
+  expect(!!(await st(page)).il.boat.owner).toBe(true);
   await page.waitForFunction(() => !!document.querySelector('#storyPrompt .sp-bar'), null, { timeout: 15_000 });
   await page.evaluate(() => {
     const t = (window as any).__tf;
     const sp = t.game.state.story.sites.boat;
-    for (let i = 0; i < 700 && t.game.state.story.il.working; i++) {
+    for (let i = 0; i < 700 && (t.game.state.story.il.boat.owner || t.game.state.story.il.net.owner); i++) {
       t.game.state.player.position.x = sp.x + 0.6;
       t.game.state.player.position.z = sp.z;
       t.tick(0.1);
@@ -171,7 +171,7 @@ test('O1: the story slice end to end with real touches @956x440', async () => {
   await page.evaluate(() => {
     const t = (window as any).__tf;
     const sp = t.game.state.story.sites.net;
-    for (let i = 0; i < 700 && t.game.state.story.il.working; i++) {
+    for (let i = 0; i < 700 && (t.game.state.story.il.boat.owner || t.game.state.story.il.net.owner); i++) {
       t.game.state.player.position.x = sp.x + 0.6;
       t.game.state.player.position.z = sp.z;
       t.tick(0.1);
@@ -201,12 +201,12 @@ test('O1: the story slice end to end with real touches @956x440', async () => {
   await waitFor(page, () => document.querySelectorAll('.profile-card').length === 4);
   await tapSel(page, cdp, '.profile-card[data-profile="little"]');
   await page.waitForTimeout(200);
-  let c = await page.evaluate(() => ({ ...(window as any).__tf.state.controls, child: (window as any).__tf.state.childMode, profile: (window as any).__tf.state.story.profile }));
+  let c = await page.evaluate(() => ({ ...(window as any).__tf.state.controls, child: (window as any).__tf.state.childMode, profile: (window as any).__tf.state.controlProfile }));
   expect(c.profile).toBe('little');
   expect(c.child).toBe(true);
   await tapSel(page, cdp, '.profile-card[data-profile="advanced"]');
   await page.waitForTimeout(200);
-  c = await page.evaluate(() => ({ ...(window as any).__tf.state.controls, child: (window as any).__tf.state.childMode, profile: (window as any).__tf.state.story.profile }));
+  c = await page.evaluate(() => ({ ...(window as any).__tf.state.controls, child: (window as any).__tf.state.childMode, profile: (window as any).__tf.state.controlProfile }));
   expect(c.profile).toBe('advanced');
   expect(c.child).toBe(false);
   expect(c.autoCam).toBe(false);
