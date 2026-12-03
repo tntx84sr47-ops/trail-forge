@@ -51,11 +51,11 @@
    "unlock": "ch3",
    "ru": {
     "title": "Фонарь на дне",
-    "text": "Озёрный Фонарь стоит не на берегу, а на дне, в старом святилище. Хранители построили его там, чтобы свет шёл сквозь воду. Ищи рычаги с символом луны — они опускают воду. И помни: в узкий грот пролезет только самый маленький и смелый."
+    "text": "Озёрный Фонарь в старом святилище на дне. Мы поставили его там, чтобы свет шёл сквозь воду. Рычаги с луной опускают воду. В узкий грот пролезет тот, кто меньше остальных. Я когда-то думала, что рост — преимущество во всём. Ошибалась."
    },
    "en": {
     "title": "The Lantern on the bottom",
-    "text": "The Lake Lantern does not stand on the shore but on the bottom, in an old shrine. The Keepers built it there so the light would shine through the water. Look for levers with the moon sign — they lower the water. And remember: only the smallest and bravest can squeeze through the narrow grotto."
+    "text": "The Lake Lantern stands in the old shrine beneath the lake, to send light through water. Moon levers lower the water. The smallest can fit the narrow grotto. I once thought height was an advantage in everything. I was wrong."
    }
   },
   {
@@ -121,11 +121,11 @@
    "unlock": "ch7",
    "ru": {
     "title": "Почему ушли Хранители",
-    "text": "Нас становилось всё меньше. Дети Хранителей уезжали в города, а тропа казалась тихой и безопасной. Мы думали, что Фонари будут гореть вечно. Это была наша ошибка: свет горит, пока о нём кто-то помнит."
+    "text": "Нас становилось меньше. Дети уезжали в города; я радовалась, что у них есть выбор. Но мы приняли тишину за безопасность и решили, что Фонари вечны. Не дети виноваты в том, что мы перестали смотреть за светом."
    },
    "en": {
     "title": "Why the Keepers left",
-    "text": "There were fewer and fewer of us. Keepers' children moved to the towns, and the trail seemed quiet and safe. We thought the Lanterns would burn forever. That was our mistake: a light burns only while someone remembers it."
+    "text": "There were fewer of us. The children left for towns; I was glad they had a choice. But we mistook quiet for safety and decided the Lanterns were eternal. The children are not to blame for our neglect."
    }
   },
   {
@@ -233,11 +233,11 @@
    "unlock": "ch14",
    "ru": {
     "title": "Смотритель маяка",
-    "text": "Капитана Артели зовут Сажа. Когда-то он был смотрителем Маяка Прибоя и каждую ночь зажигал огонь для кораблей. Потом корабли стали ходить реже, а про маяк забыли. Сажа решил, что свет никому не нужен — значит, и камни можно продать. Мне кажется, в глубине души он так не думает."
+    "text": "Сажа прежде смотрел за Маяком Прибоя. Корабли стали редкими, благодарность — ещё реже. Он решил, что ненужный свет можно продать. Я понимаю, как горько быть забытым. Но ни один забытый смотритель не вправе отнимать у людей берег."
    },
    "en": {
     "title": "The lighthouse keeper",
-    "text": "The Crew's captain is called Soot. Once he was the keeper of the Surf Lighthouse and lit the fire for ships every night. Then ships came less often, and the lighthouse was forgotten. Soot decided the light was not needed — so the stones could be sold. I think deep down he does not believe that."
+    "text": "Soot once kept the Surf Lighthouse. Ships grew scarce, thanks scarcer still. He decided unwanted light could be sold. I understand the bitterness of being forgotten. But no forgotten keeper has the right to take away the shore."
    }
   },
   {
@@ -261,11 +261,11 @@
    "unlock": "ch15",
    "ru": {
     "title": "Спасти, а не победить",
-    "text": "Если встретишь Сажу в Хмари — помни: он заблудился. Туман делает людей злыми так же, как зверей. Освети его со всех сторон и протяни руку. Самая трудная победа — когда твой враг становится твоим соседом."
+    "text": "Если встретишь Сажу в Хмари, он заблудился. Освети его со всех сторон. Протянуть руку — не значит забыть сделанное. Иногда спасение даёт человеку первый настоящий шанс ответить за свои поступки."
    },
    "en": {
     "title": "Save, not defeat",
-    "text": "If you meet Soot in the Murk — remember: he is lost. The mist makes people angry just like animals. Light him from all sides and reach out your hand. The hardest victory is when your enemy becomes your neighbour."
+    "text": "If you find Soot in the Murk, he is lost. Light him from all sides. Reaching out does not mean forgetting what he did. Sometimes rescue gives someone the first real chance to answer for their actions."
    }
   },
   {
@@ -289,11 +289,11 @@
    "unlock": "epilogue",
    "ru": {
     "title": "Новые Хранители",
-    "text": "Я вижу свет на всей тропе — значит, у тропы снова есть Хранители. Это вы. Хранитель — не тот, кто сильнее всех, а тот, кто не забывает: зажигает огонь, сажает дерево, помогает соседу. Берегите свет. С любовью, Ива."
+    "text": "Свет снова вдоль всей тропы. Значит, у неё есть Хранители. Завтра будут обычные дела: огонь, дерево, сосед, которому нужна помощь. Именно это и есть хранительство. Я оставляю вам не долг, а доверие. С любовью, Ива."
    },
    "en": {
     "title": "New Keepers",
-    "text": "I see light all along the trail — so the trail has Keepers again. It is you. A Keeper is not the strongest one, but the one who does not forget: lights a fire, plants a tree, helps a neighbour. Take care of the light. With love, Iva."
+    "text": "Light is back along the trail. It has Keepers again. Tomorrow there will be ordinary things: a fire, a tree, a neighbour who needs help. That is what keeping means. I leave you not a debt, but trust. With love, Iva."
    }
   }
  ]

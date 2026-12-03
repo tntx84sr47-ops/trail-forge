@@ -42,8 +42,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Ну вот, приехали. Здесь будет наш лагерь.",
-     "en": "Here we are. This will be our camp."
+     "ru": "Вот и приехали. Лагерь будет здесь. Колышек, правда, уже решил жить набок.",
+     "en": "Here we are. Camp goes here. Though that tent peg seems to have chosen a life at an angle."
     },
     {
      "who": "jacqueline",
@@ -69,8 +69,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Гипс чешется. И всё равно я не могу рубить дрова одной рукой.",
-     "en": "My cast itches. And I still can't chop wood with one hand."
+     "ru": "Гипс чешется, дрова мне не дают рубить. Пап, я же приехала помогать, а не смотреть!",
+     "en": "My cast itches, and I'm not allowed to chop wood. Dad, I came to help, not watch!"
     },
     {
      "who": "hero",
@@ -92,8 +92,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап! Там туман… он светится лиловым и шевелится!",
-     "en": "Dad! The mist over there… it glows violet and it's moving!"
+     "ru": "Пап, погоди. Туман идёт против ветра. И светится… Это же неправильно?",
+     "en": "Dad, wait. The mist is moving against the wind. And it glows… That's not right, is it?"
     },
     {
      "who": "hero",
@@ -120,8 +120,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Там олень! Маленький… и он светится!",
-     "en": "There's a deer! A little one… and it glows!"
+     "ru": "Оленёнок! Смотри, он светится. А вдруг он нас боится больше, чем мы его?",
+     "en": "A fawn! Look, he's glowing. What if he's more afraid of us than we are of him?"
     },
     {
      "who": "hero",
@@ -138,8 +138,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Каменный фонарь. Старый… и совсем погасший.",
-     "en": "A stone lantern. Old… and completely dark."
+     "ru": "Каменный фонарь. Кто-то тащил сюда такие тяжёлые камни не ради красоты. А теперь он погас.",
+     "en": "A stone lantern. Nobody hauled stones this heavy here just for decoration. Now it's dark."
     },
     {
      "who": "jacqueline",
@@ -160,8 +160,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Горит! Пап, он горит!",
-     "en": "It's burning! Dad, it's burning!"
+     "ru": "Пап! Горит! Как будто кто-то наконец вернулся домой.",
+     "en": "Dad! It's lit! As if someone finally came home."
     },
     {
      "who": "adam",
@@ -193,8 +193,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап, а можно, чтобы все в деревне расписались на моём гипсе? Когда его снимут, я его сохраню.",
-     "en": "Dad, can everyone in the village sign my cast? When it comes off, I'll keep it."
+     "ru": "Пусть все распишутся на моём гипсе. Только не огромными буквами, пап. Я хочу сохранить всех, а не одного тебя!",
+     "en": "Can everyone sign my cast? Not in enormous letters, Dad. I want to remember everyone, not just you!"
     },
     {
      "who": "hero",
@@ -211,8 +211,8 @@
    "lines": [
     {
      "who": "marta",
-     "ru": "Расписаться? Конечно, милая. Нарисую тебе рыбку — на удачу.",
-     "en": "Sign it? Of course, dear. I'll draw you a little fish — for luck."
+     "ru": "Рыбку нарисую, милая. Эта будет уплывать только в хороших снах. Держи руку удобно.",
+     "en": "A little fish, dear. This one will only swim away in good dreams. Rest your arm comfortably."
     }
    ]
   },
@@ -223,8 +223,8 @@
    "lines": [
     {
      "who": "fisher",
-     "ru": "Ох, в первый раз расписываюсь не на долговой расписке! Держи.",
-     "en": "Oh, first time I sign something that isn't an IOU! Here you go."
+     "ru": "В кои-то веки подписываю не расписку! Следы на воде читаю отлично, а буквы у меня, видишь, плавают.",
+     "en": "For once I'm not signing an IOU! I read ripples beautifully, but my letters tend to drift."
     }
    ]
   },
@@ -235,8 +235,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Адам нарисовал солнышко. Ну… почти солнышко.",
-     "en": "Adam drew a sun. Well… almost a sun."
+     "ru": "Хотела поправить круг. А зачем? Это солнце Адама. Так и оставлю.",
+     "en": "I was going to fix the circle. Why bother? It's Adam's sun. I'll leave it just like that."
     },
     {
      "who": "adam",
@@ -252,8 +252,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Гипс сняли! Рука как новенькая. А гипс я положу в наш музей — со всеми подписями.",
-     "en": "The cast is off! My arm is good as new. And I'll put the cast in our museum — with all the signatures."
+     "ru": "Гипс сняли! Думала, выброшу его. А теперь это карта моих друзей. Положу в наш музей.",
+     "en": "The cast is off! I thought I'd throw it away. Now it's a map of my friends. Into our museum it goes."
     },
     {
      "who": "hero",
@@ -270,8 +270,8 @@
    "lines": [
     {
      "who": "marta",
-     "ru": "Путники? С той стороны реки? Мост через Тихую сгнил прямо в тумане, мы уже месяц отрезаны.",
-     "en": "Travellers? From across the river? The bridge over the Quiet rotted away in the mist, we've been cut off for a month."
+     "ru": "Гости! Садитесь… Ах, куда же вы сядете? Мост через Тихую сгнил в тумане. Месяц мы отрезаны.",
+     "en": "Visitors! Come sit… Oh, how will you get here? The bridge over the Quiet rotted in the mist. A month we've been cut off."
     },
     {
      "who": "marta",
@@ -280,8 +280,8 @@
     },
     {
      "who": "hero",
-     "ru": "Доски мы добудем. А смелости у нас на всех хватит.",
-     "en": "We'll get the planks. And we have courage for everyone."
+     "ru": "Доски добудем. А смелость не запасают в кладовой. Будем делать дело вместе.",
+     "en": "We can get planks. Courage does not keep in a pantry. We will do the work together."
     }
    ]
   },
@@ -292,8 +292,8 @@
    "lines": [
     {
      "who": "marta",
-     "ru": "Можно отстроить мост — это надолго и для всех. А можно договориться со старым паромщиком, но он берёт рыбой и тростником.",
-     "en": "You can rebuild the bridge — that's for everyone, and for a long time. Or you can make a deal with the old ferryman, but he takes payment in fish and reeds."
+     "ru": "Мост послужит всем, зато работы много. Паромщик перевезёт быстрее, но возьмёт рыбу и тростник. Решайте, а я чай поставлю.",
+     "en": "A bridge serves everyone, but it's work. The ferryman is quicker, for fish and reeds. You decide; I'll put the kettle on."
     }
    ],
    "choices": [
@@ -319,8 +319,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Опоры из камня, настил из досок, перила — чтобы Адам не упал.",
-     "en": "Stone piers, a plank deck, railings — so Adam doesn't fall."
+     "ru": "Каменные опоры, доски на настил, крепкие перила. Мост должен выдержать и Адама, и весь Мартин обед.",
+     "en": "Stone piers, a plank deck, sturdy rails. It must hold both Adam and the whole of Marta's lunch."
     },
     {
      "who": "jacqueline",
@@ -337,8 +337,8 @@
    "lines": [
     {
      "who": "ferryman",
-     "ru": "Рыба и тростник — и перевезу хоть всю деревню. Только ночью не повезу: туман.",
-     "en": "Fish and reeds — and I'll ferry the whole village. Just not at night: the mist."
+     "ru": "За рыбу и тростник перевезу хоть всю деревню. Ночью нет: туман. Я паромщик, не герой баллады.",
+     "en": "Fish and reeds, and I'll ferry the whole village. Not at night: mist. I'm a ferryman, not a ballad hero."
     },
     {
      "who": "hero",
@@ -354,8 +354,8 @@
    "lines": [
     {
      "who": "marta",
-     "ru": "Туман снова идёт к реке! Зажигайте факелы!",
-     "en": "The mist is coming to the river again! Light the torches!"
+     "ru": "Туман у реки! Факелы в руки. Кто дрожит, становись рядом со мной. Я тоже дрожу, ничего.",
+     "en": "Mist at the river! Torches up. If you're shaking, stand with me. I'm shaking too, and that's all right."
     },
     {
      "who": "jacqueline",
@@ -377,8 +377,8 @@
    "lines": [
     {
      "who": "marta",
-     "ru": "Вы первые за месяц, кто не испугался. Озёрная это запомнит.",
-     "en": "You're the first in a month who wasn't afraid. Lakeside will remember."
+     "ru": "Не потому спасибо, что не боялись. Потому что остались. Озёрная такое помнит.",
+     "en": "Thank you not for being fearless, but for staying. Lakeside remembers that."
     },
     {
      "who": "marta",
@@ -395,8 +395,8 @@
    "lines": [
     {
      "who": "fisher_wife",
-     "ru": "Мой муж ушёл на лодке утром и не вернулся. На озере туман, а в тумане — огоньки.",
-     "en": "My husband went out in his boat this morning and didn't come back. There's mist on the lake, and lights in the mist."
+     "ru": "Тимофей с утра на озере. Обед дважды грела. Он не вернулся, а в тумане какие-то огоньки…",
+     "en": "Timothy's been on the lake since morning. I've warmed his lunch twice. He's not back, and there are lights in the mist…"
     },
     {
      "who": "jacqueline",
@@ -412,8 +412,8 @@
    "lines": [
     {
      "who": "fisher",
-     "ru": "Спасибо! Лодку перевернуло — это Ил, старый сом. Он всегда был спокойным, а теперь глаза у него лиловые.",
-     "en": "Thank you! My boat flipped — it was Il, the old catfish. He was always calm, but now his eyes are violet."
+     "ru": "Вот спасибо! Лодку перевернул Ил, старый сом. Сорок лет мирно делили озеро, а теперь у него глаза лиловые.",
+     "en": "Thank you! Il, the old catfish, tipped my boat. Forty years sharing this lake peacefully, and now his eyes are violet."
     },
     {
      "who": "hero",
@@ -434,8 +434,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Я гребу, а ты держи сеть. Как только он выплывет — кидай!",
-     "en": "I'll row, you hold the net. As soon as he comes up — throw!"
+     "ru": "Я гребу, ты держи сеть. Не спеши: когда Ил всплывёт, твой черёд.",
+     "en": "I'll row, you hold the net. Don't rush: when Il surfaces, it's your turn."
     },
     {
      "who": "jacqueline",
@@ -452,8 +452,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Он успокоился… Глаза больше не лиловые. Пап, он нас не боится!",
-     "en": "He calmed down… His eyes aren't violet any more. Dad, he's not afraid of us!"
+     "ru": "Пап, глаза снова обычные. Смотри, он сам остался рядом. Значит, мы всё сделали правильно?",
+     "en": "Dad, his eyes are normal again. Look, he's staying beside us. Did we do it right?"
     },
     {
      "who": "fisher",
@@ -470,13 +470,13 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап, там, на дне, что-то светится. Совсем чуть-чуть.",
-     "en": "Dad, something is glowing down there on the bottom. Just a tiny bit."
+     "ru": "Пап, под водой слабый отблеск. Не сам Фонарь — пока только след, куда искать.",
+     "en": "Dad, there's a faint glimmer under the water. Not the Lantern itself yet, just a clue where to look."
     },
     {
      "who": "hero",
-     "ru": "В дневнике Ивы сказано: Озёрный Фонарь стоит на дне, в старом святилище.",
-     "en": "Iva's diary says the Lake Lantern stands on the bottom, in an old shrine."
+     "ru": "Там старое святилище. Возможно, Озёрный Фонарь внутри. Проверим, когда будем готовы.",
+     "en": "There is an old shrine down there. The Lake Lantern may be inside. We will check when we are ready."
     },
     {
      "who": "jacqueline",
@@ -489,7 +489,7 @@
      "en": "Definitely. But first — rest and a hot supper."
     }
    ],
-   "note": "Memorial: journal page iva_04 'The Lantern on the bottom'. Lake Lantern is lit in chapter 3, not here."
+   "note": "Foreshadows iva_04; Q1 awards the page on completion of chapter 3. Lake Lantern is not lit here."
   },
   {
    "id": "ch3_enter",
@@ -498,8 +498,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Три зала, и в каждом рычаг с луной. Опустим воду — пройдём дальше.",
-     "en": "Three halls, and a lever with a moon in each. Lower the water — and we go further."
+     "ru": "Три зала, в каждом рычаг с луной. Если опустим воду, откроется путь. Посмотрим, что нам оставила Ива.",
+     "en": "Three halls, a moon lever in each. Lower the water and the path opens. Let's see what Iva left us."
     },
     {
      "who": "jacqueline",
@@ -516,8 +516,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Слишком узко, я не пролезу.",
-     "en": "Too narrow, I won't fit."
+     "ru": "Вот и пригодился мой рост… чтобы понять, что здесь он совершенно бесполезен. Не пролезу.",
+     "en": "Well, my height finally comes in handy… to prove it's completely useless here. I won't fit."
     },
     {
      "who": "jacqueline",
@@ -534,8 +534,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап, смотри: камень из Фонаря выломан. И тут нарисована ржавая шестерёнка.",
-     "en": "Dad, look: the stone has been broken out of the Lantern. And there's a rusty gear drawn here."
+     "ru": "Пап, этот камень не выпал. Его выломали. А рядом — ржавая шестерёнка. Кто это сделал?",
+     "en": "Dad, that stone didn't fall out. Someone broke it out. And there's a rusty gear. Who did this?"
     },
     {
      "who": "hero",
@@ -551,8 +551,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Что-то шевелится в иле… Он растёт, пока в зале вода!",
-     "en": "Something is moving in the silt… It grows while there's water in the hall!"
+     "ru": "Ил шевелится… Нет, это не просто ил! Он растёт, пока в зале вода. Надо её спустить!",
+     "en": "The silt is moving… No, not just silt! It grows while the hall is flooded. Drain it!"
     },
     {
      "who": "jacqueline",
@@ -568,8 +568,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Свет идёт прямо сквозь воду! Всё озеро светится!",
-     "en": "The light goes right through the water! The whole lake is shining!"
+     "ru": "Пап, смотри! Свет проходит сквозь воду, до самого берега. Теперь его и Марта увидит!",
+     "en": "Dad, look! The light goes through the water, all the way to shore. Marta will see it now!"
     },
     {
      "who": "marta",

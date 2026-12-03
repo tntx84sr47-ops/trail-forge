@@ -1,0 +1,2680 @@
+{
+  "version": 1,
+  "status": "design_proposal_pending_T26_T24",
+  "baseCommit": "398dfff4fdc0e5503819348ee047a9728882f71a",
+  "coordinateSystem": {
+    "units": "metres",
+    "x": "east",
+    "z": "south",
+    "bounds": {
+      "minX": -1000,
+      "maxX": 1000,
+      "minZ": -1000,
+      "maxZ": 1000
+    },
+    "walkSpeed": 3.4,
+    "sprintSpeedApprox": 7,
+    "seaLevel": 0
+  },
+  "mapPolicy": {
+    "recommendation": "one_physical_world_two_logical_map_ids",
+    "legacyMapIds": [
+      "moontrail",
+      "florida"
+    ],
+    "newWorldOnlyUntilMigration": true,
+    "legacyCamp": [
+      0,
+      0
+    ],
+    "legacyLake": [
+      180,
+      -120
+    ],
+    "preservePersistedStorySites": true,
+    "notes": "Do not reinterpret legacy saves until an explicit versioned migration. In v1 terrain adapter logical mapId changes climate/region only; no teleport, no second camp."
+  },
+  "camp": {
+    "x": 0,
+    "z": 0,
+    "radius": 28,
+    "elevation": 43,
+    "mapId": "both"
+  },
+  "lake": {
+    "x": 180,
+    "z": -120,
+    "radius": 92,
+    "waterElevation": 37,
+    "legacyAnchor": true
+  },
+  "regions": [
+    {
+      "id": "lake",
+      "name": {
+        "ru": "Озёрный край",
+        "en": "Lake country"
+      },
+      "centre": [
+        180,
+        -120
+      ],
+      "polygon": [
+        [
+          -30,
+          -220
+        ],
+        [
+          180,
+          -370
+        ],
+        [
+          500,
+          -260
+        ],
+        [
+          450,
+          70
+        ],
+        [
+          180,
+          120
+        ],
+        [
+          -60,
+          40
+        ]
+      ],
+      "biome": "temperate_lake",
+      "elevation": [
+        30,
+        49
+      ],
+      "mapId": "moontrail"
+    },
+    {
+      "id": "forest",
+      "name": {
+        "ru": "Старый бор",
+        "en": "Old pinewood"
+      },
+      "centre": [
+        -320,
+        -255
+      ],
+      "polygon": [
+        [
+          -560,
+          -470
+        ],
+        [
+          -120,
+          -410
+        ],
+        [
+          -30,
+          -220
+        ],
+        [
+          -60,
+          40
+        ],
+        [
+          -480,
+          0
+        ],
+        [
+          -650,
+          -200
+        ]
+      ],
+      "biome": "mixed_woodland",
+      "elevation": [
+        45,
+        110
+      ],
+      "mapId": "moontrail"
+    },
+    {
+      "id": "meadow",
+      "name": {
+        "ru": "Сенный луг",
+        "en": "Hay Meadow"
+      },
+      "centre": [
+        -245,
+        190
+      ],
+      "polygon": [
+        [
+          -480,
+          0
+        ],
+        [
+          -60,
+          40
+        ],
+        [
+          180,
+          120
+        ],
+        [
+          250,
+          460
+        ],
+        [
+          -450,
+          520
+        ],
+        [
+          -720,
+          240
+        ]
+      ],
+      "biome": "grassland",
+      "elevation": [
+        18,
+        49
+      ],
+      "mapId": "moontrail"
+    },
+    {
+      "id": "ridge",
+      "name": {
+        "ru": "Каменный хребет",
+        "en": "Stone Ridge"
+      },
+      "centre": [
+        -650,
+        -490
+      ],
+      "polygon": [
+        [
+          -980,
+          -980
+        ],
+        [
+          -340,
+          -980
+        ],
+        [
+          -120,
+          -410
+        ],
+        [
+          -560,
+          -470
+        ],
+        [
+          -650,
+          -200
+        ],
+        [
+          -980,
+          -180
+        ]
+      ],
+      "biome": "upland_rock",
+      "elevation": [
+        90,
+        280
+      ],
+      "mapId": "moontrail"
+    },
+    {
+      "id": "lighthouse",
+      "name": {
+        "ru": "Тёплое побережье",
+        "en": "Warm Coast"
+      },
+      "centre": [
+        540,
+        360
+      ],
+      "polygon": [
+        [
+          450,
+          70
+        ],
+        [
+          500,
+          -260
+        ],
+        [
+          980,
+          -160
+        ],
+        [
+          980,
+          980
+        ],
+        [
+          250,
+          980
+        ],
+        [
+          250,
+          460
+        ],
+        [
+          180,
+          120
+        ]
+      ],
+      "biome": "subtropical_mangrove_coast",
+      "elevation": [
+        0,
+        20
+      ],
+      "mapId": "florida"
+    }
+  ],
+  "progressionOverlays": [
+    {
+      "id": "crossroads",
+      "centre": [
+        0,
+        0
+      ],
+      "radius": 115,
+      "region": "lake",
+      "mapId": "moontrail"
+    },
+    {
+      "id": "heart",
+      "centre": [
+        -75,
+        540
+      ],
+      "radius": 125,
+      "region": "meadow",
+      "mapId": "moontrail"
+    }
+  ],
+  "villages": [
+    {
+      "id": "lakeside",
+      "centre": [
+        335,
+        -105
+      ],
+      "radius": 42,
+      "region": "lake",
+      "mapId": "moontrail",
+      "profile": [
+        "food",
+        "fiber"
+      ],
+      "weak": [
+        "stone"
+      ]
+    },
+    {
+      "id": "forest",
+      "centre": [
+        -310,
+        -225
+      ],
+      "radius": 38,
+      "region": "forest",
+      "mapId": "moontrail",
+      "profile": [
+        "wood",
+        "goods"
+      ],
+      "weak": [
+        "food"
+      ]
+    },
+    {
+      "id": "meadow",
+      "centre": [
+        -290,
+        155
+      ],
+      "radius": 42,
+      "region": "meadow",
+      "mapId": "moontrail",
+      "profile": [
+        "food",
+        "hide"
+      ],
+      "weak": [
+        "wood",
+        "tools"
+      ]
+    },
+    {
+      "id": "ridge",
+      "centre": [
+        -585,
+        -415
+      ],
+      "radius": 35,
+      "region": "ridge",
+      "mapId": "moontrail",
+      "profile": [
+        "stone",
+        "tools"
+      ],
+      "weak": [
+        "food"
+      ]
+    },
+    {
+      "id": "florida-coast",
+      "centre": [
+        430,
+        270
+      ],
+      "radius": 42,
+      "region": "lighthouse",
+      "mapId": "florida",
+      "profile": [
+        "food",
+        "goods"
+      ],
+      "weak": [
+        "tools"
+      ]
+    }
+  ],
+  "rivers": [
+    {
+      "id": "ridge_run",
+      "width": 5,
+      "polyline": [
+        [
+          -740,
+          -730,
+          213
+        ],
+        [
+          -560,
+          -560,
+          135
+        ],
+        [
+          -435,
+          -435,
+          90
+        ],
+        [
+          -250,
+          -365,
+          64
+        ],
+        [
+          -80,
+          -320,
+          49
+        ],
+        [
+          70,
+          -295,
+          41
+        ],
+        [
+          115,
+          -185,
+          37
+        ]
+      ],
+      "outlet": "lake"
+    },
+    {
+      "id": "quiet",
+      "width": 5,
+      "polyline": [
+        [
+          -180,
+          -250,
+          55
+        ],
+        [
+          -90,
+          -185,
+          49
+        ],
+        [
+          -12,
+          -116,
+          43
+        ],
+        [
+          62,
+          -41,
+          40
+        ],
+        [
+          108,
+          30,
+          35
+        ],
+        [
+          215,
+          86,
+          29
+        ],
+        [
+          315,
+          130,
+          20
+        ]
+      ],
+      "dynamicAnchor": "story.sites.stream",
+      "outlet": "lake_outflow"
+    },
+    {
+      "id": "lake_outflow",
+      "width": 8,
+      "polyline": [
+        [
+          245,
+          -55,
+          37
+        ],
+        [
+          270,
+          24,
+          31
+        ],
+        [
+          315,
+          130,
+          20
+        ],
+        [
+          340,
+          220,
+          12
+        ],
+        [
+          470,
+          265,
+          7
+        ],
+        [
+          620,
+          440,
+          2
+        ],
+        [
+          730,
+          560,
+          0
+        ]
+      ],
+      "outlet": "sea"
+    }
+  ],
+  "trailGraph": {
+    "nodes": [
+      {
+        "id": "camp",
+        "x": 0,
+        "z": 0
+      },
+      {
+        "id": "quiet_crossing",
+        "x": 62,
+        "z": -41
+      },
+      {
+        "id": "shore_south",
+        "x": 120,
+        "z": -22
+      },
+      {
+        "id": "lake_south",
+        "x": 215,
+        "z": 5
+      },
+      {
+        "id": "lake_east",
+        "x": 320,
+        "z": -8
+      },
+      {
+        "id": "lakeside",
+        "x": 335,
+        "z": -105
+      },
+      {
+        "id": "lake_north",
+        "x": 300,
+        "z": -260
+      },
+      {
+        "id": "north_fork",
+        "x": 60,
+        "z": -285
+      },
+      {
+        "id": "forest_gate",
+        "x": -150,
+        "z": -155
+      },
+      {
+        "id": "forest",
+        "x": -310,
+        "z": -225
+      },
+      {
+        "id": "forest_north",
+        "x": -390,
+        "z": -330
+      },
+      {
+        "id": "ridge_gate",
+        "x": -465,
+        "z": -340
+      },
+      {
+        "id": "ridge",
+        "x": -585,
+        "z": -415
+      },
+      {
+        "id": "summit_turn",
+        "x": -665,
+        "z": -510
+      },
+      {
+        "id": "summit",
+        "x": -720,
+        "z": -640
+      },
+      {
+        "id": "west_fork",
+        "x": -240,
+        "z": 0
+      },
+      {
+        "id": "meadow",
+        "x": -290,
+        "z": 155
+      },
+      {
+        "id": "hay_hill",
+        "x": -420,
+        "z": 300
+      },
+      {
+        "id": "west_picnic",
+        "x": -470,
+        "z": 140
+      },
+      {
+        "id": "south_fork",
+        "x": -20,
+        "z": 245
+      },
+      {
+        "id": "glade_fork",
+        "x": -85,
+        "z": 415
+      },
+      {
+        "id": "moon_glade",
+        "x": -75,
+        "z": 540
+      },
+      {
+        "id": "coast_gate",
+        "x": 240,
+        "z": 170
+      },
+      {
+        "id": "river_bridge",
+        "x": 340,
+        "z": 220
+      },
+      {
+        "id": "florida-coast",
+        "x": 430,
+        "z": 270
+      },
+      {
+        "id": "mangrove_junction",
+        "x": 530,
+        "z": 465
+      },
+      {
+        "id": "coast_south",
+        "x": 540,
+        "z": 590
+      },
+      {
+        "id": "sink",
+        "x": 620,
+        "z": 670
+      },
+      {
+        "id": "fort_gate",
+        "x": 680,
+        "z": 260
+      },
+      {
+        "id": "crew_fort",
+        "x": 735,
+        "z": 240
+      },
+      {
+        "id": "lighthouse",
+        "x": 810,
+        "z": 345
+      },
+      {
+        "id": "reef_pier",
+        "x": 685,
+        "z": 430
+      },
+      {
+        "id": "return_fork",
+        "x": 215,
+        "z": 530
+      },
+      {
+        "id": "ridge_west",
+        "x": -760,
+        "z": -380
+      },
+      {
+        "id": "forest_ruins",
+        "x": -440,
+        "z": -120
+      },
+      {
+        "id": "root_caves",
+        "x": -380,
+        "z": -400
+      },
+      {
+        "id": "cart_tracks",
+        "x": -125,
+        "z": 260
+      },
+      {
+        "id": "mine_entry",
+        "x": -650,
+        "z": -385
+      },
+      {
+        "id": "coast_east",
+        "x": 625,
+        "z": 350
+      },
+      {
+        "id": "east_lookout",
+        "x": 640,
+        "z": 30
+      },
+      {
+        "id": "grotto_bank",
+        "x": 255,
+        "z": -195
+      },
+      {
+        "id": "mountain_pass",
+        "x": -415,
+        "z": -550
+      },
+      {
+        "id": "north_lake",
+        "x": 165,
+        "z": -260
+      },
+      {
+        "id": "coast_shortcut",
+        "x": 405,
+        "z": 120
+      },
+      {
+        "id": "coast_bridge_east",
+        "x": 410,
+        "z": 250
+      },
+      {
+        "id": "west_edge",
+        "x": -965,
+        "z": 40
+      },
+      {
+        "id": "west_slope",
+        "x": -760,
+        "z": 30
+      },
+      {
+        "id": "west_woodland",
+        "x": -530,
+        "z": 10
+      },
+      {
+        "id": "east_edge",
+        "x": 965,
+        "z": 30
+      },
+      {
+        "id": "east_dunes",
+        "x": 805,
+        "z": 30
+      }
+    ],
+    "edges": [
+      {
+        "a": "camp",
+        "b": "quiet_crossing",
+        "surface": "packed_earth",
+        "length": 74.33,
+        "walkSeconds": 21.9
+      },
+      {
+        "a": "quiet_crossing",
+        "b": "shore_south",
+        "surface": "bridge_or_ferry",
+        "length": 61.03,
+        "walkSeconds": 17.9,
+        "gate": "ch1_bridge_or_ferry",
+        "dynamicAnchor": "story.sites.bridge"
+      },
+      {
+        "a": "shore_south",
+        "b": "lake_south",
+        "surface": "gravel",
+        "length": 98.76,
+        "walkSeconds": 29.0
+      },
+      {
+        "a": "lake_south",
+        "b": "lake_east",
+        "surface": "gravel",
+        "length": 105.8,
+        "walkSeconds": 31.1
+      },
+      {
+        "a": "lake_east",
+        "b": "lakeside",
+        "surface": "packed_earth",
+        "length": 98.15,
+        "walkSeconds": 28.9
+      },
+      {
+        "a": "lakeside",
+        "b": "lake_north",
+        "surface": "packed_earth",
+        "length": 158.9,
+        "walkSeconds": 46.7
+      },
+      {
+        "a": "lake_north",
+        "b": "grotto_bank",
+        "surface": "gravel",
+        "length": 79.06,
+        "walkSeconds": 23.3
+      },
+      {
+        "a": "lake_north",
+        "b": "north_lake",
+        "surface": "packed_earth",
+        "length": 135.0,
+        "walkSeconds": 39.7
+      },
+      {
+        "a": "north_lake",
+        "b": "north_fork",
+        "surface": "packed_earth",
+        "length": 107.94,
+        "walkSeconds": 31.7
+      },
+      {
+        "a": "north_fork",
+        "b": "forest_gate",
+        "surface": "packed_earth",
+        "length": 246.98,
+        "walkSeconds": 72.6
+      },
+      {
+        "a": "camp",
+        "b": "forest_gate",
+        "surface": "packed_earth",
+        "length": 215.7,
+        "walkSeconds": 63.4
+      },
+      {
+        "a": "forest_gate",
+        "b": "forest",
+        "surface": "packed_earth",
+        "length": 174.64,
+        "walkSeconds": 51.4
+      },
+      {
+        "a": "forest",
+        "b": "forest_north",
+        "surface": "packed_earth",
+        "length": 132.0,
+        "walkSeconds": 38.8
+      },
+      {
+        "a": "forest_north",
+        "b": "ridge_gate",
+        "surface": "stone",
+        "length": 75.66,
+        "walkSeconds": 22.3
+      },
+      {
+        "a": "ridge_gate",
+        "b": "ridge",
+        "surface": "stone",
+        "length": 141.51,
+        "walkSeconds": 41.6
+      },
+      {
+        "a": "ridge",
+        "b": "summit_turn",
+        "surface": "stone",
+        "length": 124.2,
+        "walkSeconds": 36.5
+      },
+      {
+        "a": "summit_turn",
+        "b": "summit",
+        "surface": "stone_steps",
+        "length": 141.16,
+        "walkSeconds": 41.5
+      },
+      {
+        "a": "ridge",
+        "b": "mine_entry",
+        "surface": "stone",
+        "length": 71.59,
+        "walkSeconds": 21.1
+      },
+      {
+        "a": "ridge",
+        "b": "ridge_west",
+        "surface": "stone",
+        "length": 178.47,
+        "walkSeconds": 52.5
+      },
+      {
+        "a": "forest_north",
+        "b": "root_caves",
+        "surface": "roots",
+        "length": 70.71,
+        "walkSeconds": 20.8
+      },
+      {
+        "a": "forest_north",
+        "b": "mountain_pass",
+        "surface": "stone",
+        "length": 221.42,
+        "walkSeconds": 65.1
+      },
+      {
+        "a": "mountain_pass",
+        "b": "summit_turn",
+        "surface": "stone_steps",
+        "length": 253.18,
+        "walkSeconds": 74.5
+      },
+      {
+        "a": "forest",
+        "b": "forest_ruins",
+        "surface": "packed_earth",
+        "length": 167.11,
+        "walkSeconds": 49.2
+      },
+      {
+        "a": "forest",
+        "b": "west_fork",
+        "surface": "packed_earth",
+        "length": 235.64,
+        "walkSeconds": 69.3
+      },
+      {
+        "a": "forest_ruins",
+        "b": "west_fork",
+        "surface": "packed_earth",
+        "length": 233.24,
+        "walkSeconds": 68.6
+      },
+      {
+        "a": "camp",
+        "b": "west_fork",
+        "surface": "packed_earth",
+        "length": 240.0,
+        "walkSeconds": 70.6
+      },
+      {
+        "a": "west_fork",
+        "b": "meadow",
+        "surface": "packed_earth",
+        "length": 162.86,
+        "walkSeconds": 47.9
+      },
+      {
+        "a": "meadow",
+        "b": "hay_hill",
+        "surface": "grass",
+        "length": 194.74,
+        "walkSeconds": 57.3
+      },
+      {
+        "a": "meadow",
+        "b": "west_picnic",
+        "surface": "grass",
+        "length": 180.62,
+        "walkSeconds": 53.1
+      },
+      {
+        "a": "meadow",
+        "b": "cart_tracks",
+        "surface": "grass",
+        "length": 195.58,
+        "walkSeconds": 57.5
+      },
+      {
+        "a": "cart_tracks",
+        "b": "south_fork",
+        "surface": "packed_earth",
+        "length": 106.07,
+        "walkSeconds": 31.2
+      },
+      {
+        "a": "camp",
+        "b": "south_fork",
+        "surface": "packed_earth",
+        "length": 245.81,
+        "walkSeconds": 72.3
+      },
+      {
+        "a": "south_fork",
+        "b": "glade_fork",
+        "surface": "grass",
+        "length": 182.0,
+        "walkSeconds": 53.5
+      },
+      {
+        "a": "glade_fork",
+        "b": "moon_glade",
+        "surface": "grass",
+        "length": 125.4,
+        "walkSeconds": 36.9
+      },
+      {
+        "a": "camp",
+        "b": "coast_gate",
+        "surface": "packed_earth",
+        "length": 294.11,
+        "walkSeconds": 86.5
+      },
+      {
+        "a": "lake_east",
+        "b": "coast_gate",
+        "surface": "packed_earth",
+        "length": 195.15,
+        "walkSeconds": 57.4
+      },
+      {
+        "a": "coast_gate",
+        "b": "river_bridge",
+        "surface": "packed_earth",
+        "length": 111.8,
+        "walkSeconds": 32.9
+      },
+      {
+        "a": "river_bridge",
+        "b": "florida-coast",
+        "surface": "bridge",
+        "length": 102.96,
+        "walkSeconds": 30.3
+      },
+      {
+        "a": "florida-coast",
+        "b": "mangrove_junction",
+        "surface": "boardwalk",
+        "length": 219.15,
+        "walkSeconds": 64.5
+      },
+      {
+        "a": "mangrove_junction",
+        "b": "coast_south",
+        "surface": "boardwalk",
+        "length": 125.4,
+        "walkSeconds": 36.9
+      },
+      {
+        "a": "coast_south",
+        "b": "sink",
+        "surface": "karst",
+        "length": 113.14,
+        "walkSeconds": 33.3
+      },
+      {
+        "a": "florida-coast",
+        "b": "coast_east",
+        "surface": "boardwalk",
+        "length": 210.77,
+        "walkSeconds": 62.0
+      },
+      {
+        "a": "coast_east",
+        "b": "fort_gate",
+        "surface": "sand",
+        "length": 105.48,
+        "walkSeconds": 31.0
+      },
+      {
+        "a": "fort_gate",
+        "b": "crew_fort",
+        "surface": "stone",
+        "length": 58.52,
+        "walkSeconds": 17.2
+      },
+      {
+        "a": "coast_east",
+        "b": "lighthouse",
+        "surface": "sand",
+        "length": 185.07,
+        "walkSeconds": 54.4
+      },
+      {
+        "a": "coast_east",
+        "b": "reef_pier",
+        "surface": "boardwalk",
+        "length": 100.0,
+        "walkSeconds": 29.4
+      },
+      {
+        "a": "sink",
+        "b": "return_fork",
+        "surface": "karst",
+        "length": 428.51,
+        "walkSeconds": 126.0,
+        "gate": "ch15_completed",
+        "note": "gate affects story entry only; public return trail remains navigable"
+      },
+      {
+        "a": "return_fork",
+        "b": "glade_fork",
+        "surface": "packed_earth",
+        "length": 321.29,
+        "walkSeconds": 94.5
+      },
+      {
+        "a": "south_fork",
+        "b": "return_fork",
+        "surface": "packed_earth",
+        "length": 369.39,
+        "walkSeconds": 108.6
+      },
+      {
+        "a": "coast_gate",
+        "b": "east_lookout",
+        "surface": "packed_earth",
+        "length": 423.79,
+        "walkSeconds": 124.6
+      },
+      {
+        "a": "east_lookout",
+        "b": "fort_gate",
+        "surface": "packed_earth",
+        "length": 233.45,
+        "walkSeconds": 68.7
+      },
+      {
+        "a": "lakeside",
+        "b": "coast_shortcut",
+        "surface": "packed_earth",
+        "length": 235.64,
+        "walkSeconds": 69.3
+      },
+      {
+        "a": "coast_shortcut",
+        "b": "coast_bridge_east",
+        "surface": "bridge",
+        "length": 130.1,
+        "walkSeconds": 38.3
+      },
+      {
+        "a": "coast_bridge_east",
+        "b": "florida-coast",
+        "surface": "boardwalk",
+        "length": 28.28,
+        "walkSeconds": 8.3
+      },
+      {
+        "a": "west_edge",
+        "b": "west_slope",
+        "surface": "stone",
+        "length": 205.24,
+        "walkSeconds": 60.4
+      },
+      {
+        "a": "west_slope",
+        "b": "west_woodland",
+        "surface": "packed_earth",
+        "length": 230.87,
+        "walkSeconds": 67.9
+      },
+      {
+        "a": "west_woodland",
+        "b": "west_fork",
+        "surface": "packed_earth",
+        "length": 290.17,
+        "walkSeconds": 85.3
+      },
+      {
+        "a": "east_lookout",
+        "b": "east_dunes",
+        "surface": "sand",
+        "length": 165.0,
+        "walkSeconds": 48.5
+      },
+      {
+        "a": "east_dunes",
+        "b": "east_edge",
+        "surface": "sand",
+        "length": 160.0,
+        "walkSeconds": 47.1
+      }
+    ]
+  },
+  "poi": [
+    {
+      "id": "moon_grotto",
+      "kind": "dungeon_entrance",
+      "x": 255,
+      "z": -195,
+      "radius": 12,
+      "region": "lake",
+      "chapter": 3,
+      "mapId": "moontrail",
+      "signal": "poi:moon_grotto",
+      "dungeon": "flooded_shrine",
+      "approach": "shore stair at grotto_bank; submerged chamber after entry"
+    },
+    {
+      "id": "breakwood_ruins",
+      "kind": "ruins",
+      "x": -440,
+      "z": -120,
+      "radius": 14,
+      "region": "forest",
+      "chapter": 5,
+      "mapId": "moontrail",
+      "signal": "poi:breakwood_ruins"
+    },
+    {
+      "id": "root_caves",
+      "kind": "dungeon_entrance",
+      "x": -380,
+      "z": -400,
+      "radius": 12,
+      "region": "forest",
+      "chapter": 6,
+      "mapId": "moontrail",
+      "signal": "poi:root_caves",
+      "dungeon": "root_caves"
+    },
+    {
+      "id": "cart_tracks",
+      "kind": "trail",
+      "x": -125,
+      "z": 260,
+      "radius": 15,
+      "region": "meadow",
+      "chapter": 7,
+      "mapId": "moontrail",
+      "signal": "poi:cart_tracks"
+    },
+    {
+      "id": "summit_trail",
+      "kind": "trail",
+      "x": -665,
+      "z": -510,
+      "radius": 15,
+      "region": "ridge",
+      "chapter": 10,
+      "mapId": "moontrail",
+      "signal": "poi:summit_trail"
+    },
+    {
+      "id": "galleon",
+      "kind": "dungeon_entrance",
+      "x": 735,
+      "z": 470,
+      "radius": 16,
+      "region": "lighthouse",
+      "chapter": 13,
+      "mapId": "florida",
+      "signal": "poi:galleon",
+      "dungeon": "sunken_galleon",
+      "approach": "tide gate from reef_pier; offshore marker"
+    },
+    {
+      "id": "crew_fort",
+      "kind": "dungeon_entrance",
+      "x": 735,
+      "z": 240,
+      "radius": 14,
+      "region": "lighthouse",
+      "chapter": 14,
+      "mapId": "florida",
+      "signal": "poi:crew_fort",
+      "dungeon": "soot_fort"
+    },
+    {
+      "id": "sink",
+      "kind": "dungeon_entrance",
+      "x": 620,
+      "z": 670,
+      "radius": 16,
+      "region": "lighthouse",
+      "chapter": 15,
+      "mapId": "florida",
+      "signal": "poi:sink",
+      "dungeon": "the_sink"
+    },
+    {
+      "id": "moon_glade",
+      "kind": "dungeon_entrance",
+      "x": -75,
+      "z": 540,
+      "radius": 16,
+      "region": "meadow",
+      "chapter": 16,
+      "mapId": "moontrail",
+      "signal": "poi:moon_glade",
+      "dungeon": "moon_glade"
+    },
+    {
+      "id": "old_mines",
+      "kind": "dungeon_entrance",
+      "x": -650,
+      "z": -385,
+      "radius": 12,
+      "region": "ridge",
+      "chapter": 9,
+      "mapId": "moontrail",
+      "dungeon": "old_mines"
+    },
+    {
+      "id": "mangrove_maze",
+      "kind": "dungeon_entrance",
+      "x": 530,
+      "z": 465,
+      "radius": 12,
+      "region": "lighthouse",
+      "chapter": 12,
+      "mapId": "florida",
+      "dungeon": "mangrove_maze"
+    },
+    {
+      "id": "hay_hill",
+      "kind": "festival",
+      "x": -420,
+      "z": 300,
+      "radius": 22,
+      "region": "meadow",
+      "chapter": 8,
+      "mapId": "moontrail"
+    },
+    {
+      "id": "ferry_landing",
+      "kind": "transport",
+      "x": 62,
+      "z": -41,
+      "radius": 12,
+      "region": "lake",
+      "chapter": 1,
+      "mapId": "moontrail",
+      "dynamicAnchor": "story.sites.bridge"
+    },
+    {
+      "id": "il_lake",
+      "kind": "story_boss",
+      "x": 104,
+      "z": -69,
+      "radius": 15,
+      "region": "lake",
+      "chapter": 2,
+      "mapId": "moontrail",
+      "dynamicAnchor": "story.sites.il"
+    },
+    {
+      "id": "sawmill",
+      "kind": "worksite",
+      "x": -345,
+      "z": -212,
+      "radius": 14,
+      "region": "forest",
+      "chapter": 4,
+      "mapId": "moontrail"
+    },
+    {
+      "id": "scout_camp",
+      "kind": "story_encounter",
+      "x": -90,
+      "z": 285,
+      "radius": 10,
+      "region": "meadow",
+      "chapter": 7,
+      "mapId": "moontrail"
+    },
+    {
+      "id": "horse_chase",
+      "kind": "track",
+      "x": -125,
+      "z": 260,
+      "radius": 20,
+      "region": "meadow",
+      "chapter": 7,
+      "mapId": "moontrail",
+      "route": [
+        "cart_tracks",
+        "south_fork",
+        "return_fork"
+      ]
+    },
+    {
+      "id": "coast_shelter",
+      "kind": "shelter",
+      "x": 438,
+      "z": 282,
+      "radius": 12,
+      "region": "lighthouse",
+      "chapter": 11,
+      "mapId": "florida"
+    },
+    {
+      "id": "surf_lighthouse",
+      "kind": "landmark",
+      "x": 810,
+      "z": 345,
+      "radius": 16,
+      "region": "lighthouse",
+      "chapter": 14,
+      "mapId": "florida"
+    },
+    {
+      "id": "fort_pen",
+      "kind": "rescue",
+      "x": 748,
+      "z": 255,
+      "radius": 10,
+      "region": "lighthouse",
+      "chapter": 14,
+      "mapId": "florida",
+      "space": "soot_fort"
+    },
+    {
+      "id": "mine_cart_rail",
+      "kind": "rail",
+      "x": -650,
+      "z": -385,
+      "radius": 10,
+      "region": "ridge",
+      "chapter": 9,
+      "mapId": "moontrail",
+      "space": "old_mines"
+    },
+    {
+      "id": "mangrove_canoe",
+      "kind": "transport",
+      "x": 530,
+      "z": 465,
+      "radius": 12,
+      "region": "lighthouse",
+      "chapter": 12,
+      "mapId": "florida"
+    },
+    {
+      "id": "festival_square",
+      "kind": "festival",
+      "x": 335,
+      "z": -105,
+      "radius": 20,
+      "region": "lake",
+      "chapter": 17,
+      "mapId": "moontrail"
+    },
+    {
+      "id": "camp_fern_circle",
+      "kind": "discovery",
+      "x": -75,
+      "z": -65,
+      "radius": 8,
+      "region": "lake",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Круг папоротников",
+      "purposeRu": "Тихое место для первого семейного снимка.",
+      "optional": true
+    },
+    {
+      "id": "quiet_pebbles",
+      "kind": "discovery",
+      "x": 44,
+      "z": -108,
+      "radius": 8,
+      "region": "lake",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Камни Тихой",
+      "purposeRu": "Гладкие камни у ручья; музейный образец.",
+      "optional": true
+    },
+    {
+      "id": "reed_hide",
+      "kind": "discovery",
+      "x": 305,
+      "z": 28,
+      "radius": 8,
+      "region": "lake",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Камышовое укрытие",
+      "purposeRu": "Наблюдение за водоплавающими птицами.",
+      "optional": true
+    },
+    {
+      "id": "marta_table",
+      "kind": "discovery",
+      "x": 355,
+      "z": -130,
+      "radius": 8,
+      "region": "lake",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Длинный стол Марты",
+      "purposeRu": "Место бытовых сцен и отдыха.",
+      "optional": true
+    },
+    {
+      "id": "fisher_jetty",
+      "kind": "discovery",
+      "x": 288,
+      "z": -88,
+      "radius": 8,
+      "region": "lake",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Рыбачий настил",
+      "purposeRu": "Рыбалка и следы старой лодки.",
+      "optional": true
+    },
+    {
+      "id": "lake_view",
+      "kind": "discovery",
+      "x": 340,
+      "z": -225,
+      "radius": 8,
+      "region": "lake",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Скамья над озером",
+      "purposeRu": "Вид на отражение Фонаря после главы 3.",
+      "optional": true
+    },
+    {
+      "id": "old_mooring",
+      "kind": "discovery",
+      "x": 187,
+      "z": -245,
+      "radius": 8,
+      "region": "lake",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Старая пристань",
+      "purposeRu": "Потёртые верёвки, история перевозчиков.",
+      "optional": true
+    },
+    {
+      "id": "pine_arch",
+      "kind": "discovery",
+      "x": -140,
+      "z": -130,
+      "radius": 8,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Сосновая арка",
+      "purposeRu": "Силуэт входа в бор, понятный ориентир.",
+      "optional": true
+    },
+    {
+      "id": "saveliy_bench",
+      "kind": "discovery",
+      "x": -330,
+      "z": -250,
+      "radius": 8,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Верстак Савелия",
+      "purposeRu": "Ремесленные этюды и шутки.",
+      "optional": true
+    },
+    {
+      "id": "resin_tree",
+      "kind": "discovery",
+      "x": -390,
+      "z": -315,
+      "radius": 8,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Смоляная сосна",
+      "purposeRu": "Музейная находка, ароматный визуальный акцент.",
+      "optional": true
+    },
+    {
+      "id": "woodpecker_log",
+      "kind": "discovery",
+      "x": -435,
+      "z": -285,
+      "radius": 8,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Дятловое бревно",
+      "purposeRu": "Наблюдение за лесной птицей.",
+      "optional": true
+    },
+    {
+      "id": "stormfallen_oak",
+      "kind": "discovery",
+      "x": -475,
+      "z": -75,
+      "radius": 8,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Поваленный дуб",
+      "purposeRu": "Короткая безопасная петля и вид на лагерь.",
+      "optional": true
+    },
+    {
+      "id": "fern_pool",
+      "kind": "discovery",
+      "x": -260,
+      "z": -360,
+      "radius": 8,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Папоротниковая лужица",
+      "purposeRu": "Контрастный свет, отражения.",
+      "optional": true
+    },
+    {
+      "id": "old_carpenter_stones",
+      "kind": "discovery",
+      "x": -410,
+      "z": -190,
+      "radius": 8,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Камни старой мастерской",
+      "purposeRu": "Следы труда прошлых хранителей.",
+      "optional": true
+    },
+    {
+      "id": "greta_paddock",
+      "kind": "discovery",
+      "x": -312,
+      "z": 180,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Загон Греты",
+      "purposeRu": "Знакомство с лошадьми без обязательных гонок.",
+      "optional": true
+    },
+    {
+      "id": "wildflower_strip",
+      "kind": "discovery",
+      "x": -160,
+      "z": 110,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Полоса цветов",
+      "purposeRu": "Пикник Жаклин и Адама.",
+      "optional": true
+    },
+    {
+      "id": "windmill_view",
+      "kind": "discovery",
+      "x": -345,
+      "z": 250,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Вид на мельницу",
+      "purposeRu": "Открытый силуэт и история ярмарки.",
+      "optional": true
+    },
+    {
+      "id": "hay_bales",
+      "kind": "discovery",
+      "x": -375,
+      "z": 150,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Сенные тюки",
+      "purposeRu": "Небольшая бытовая комедия.",
+      "optional": true
+    },
+    {
+      "id": "butterfly_hollow",
+      "kind": "discovery",
+      "x": -100,
+      "z": 355,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Лощина бабочек",
+      "purposeRu": "Фото и короткая передышка.",
+      "optional": true
+    },
+    {
+      "id": "sunset_rock",
+      "kind": "discovery",
+      "x": -500,
+      "z": 225,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Камень заката",
+      "purposeRu": "Вид на западный склон.",
+      "optional": true
+    },
+    {
+      "id": "old_gatepost",
+      "kind": "discovery",
+      "x": -465,
+      "z": 345,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Ярмарочный столб",
+      "purposeRu": "Старая отметка уровня ограды.",
+      "optional": true
+    },
+    {
+      "id": "boris_measure",
+      "kind": "discovery",
+      "x": -560,
+      "z": -395,
+      "radius": 8,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Мерная рейка Бориса",
+      "purposeRu": "Шутка про точность и музейный предмет.",
+      "optional": true
+    },
+    {
+      "id": "quartz_outcrop",
+      "kind": "discovery",
+      "x": -700,
+      "z": -410,
+      "radius": 8,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Кварцевый выступ",
+      "purposeRu": "Минеральный образец, контрастный камень.",
+      "optional": true
+    },
+    {
+      "id": "switchback_view",
+      "kind": "discovery",
+      "x": -665,
+      "z": -540,
+      "radius": 8,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Вид с серпантина",
+      "purposeRu": "Проверка силуэта озера и маяка.",
+      "optional": true
+    },
+    {
+      "id": "old_bridge_end",
+      "kind": "discovery",
+      "x": -490,
+      "z": -490,
+      "radius": 8,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Опора старого моста",
+      "purposeRu": "История пути, не новый квест.",
+      "optional": true
+    },
+    {
+      "id": "alpine_bench",
+      "kind": "discovery",
+      "x": -745,
+      "z": -575,
+      "radius": 8,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Горная лавка",
+      "purposeRu": "Безопасный вид на долину.",
+      "optional": true
+    },
+    {
+      "id": "rock_echo",
+      "kind": "discovery",
+      "x": -775,
+      "z": -355,
+      "radius": 8,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Каменное эхо",
+      "purposeRu": "Звуковое открытие без триггера боя.",
+      "optional": true
+    },
+    {
+      "id": "ridge_snowline",
+      "kind": "discovery",
+      "x": -800,
+      "z": -675,
+      "radius": 8,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Снежная кромка",
+      "purposeRu": "Редкая холодная погода, визуальный контраст.",
+      "optional": true
+    },
+    {
+      "id": "rosa_bird_hide",
+      "kind": "discovery",
+      "x": 460,
+      "z": 304,
+      "radius": 8,
+      "region": "lighthouse",
+      "chapter": null,
+      "mapId": "florida",
+      "nameRu": "Укрытие Розы",
+      "purposeRu": "Наблюдение за пеликанами.",
+      "optional": true
+    },
+    {
+      "id": "salt_grass",
+      "kind": "discovery",
+      "x": 615,
+      "z": 305,
+      "radius": 8,
+      "region": "lighthouse",
+      "chapter": null,
+      "mapId": "florida",
+      "nameRu": "Солёная трава",
+      "purposeRu": "Музейная находка и смена биома.",
+      "optional": true
+    },
+    {
+      "id": "shell_beach",
+      "kind": "discovery",
+      "x": 645,
+      "z": 405,
+      "radius": 8,
+      "region": "lighthouse",
+      "chapter": null,
+      "mapId": "florida",
+      "nameRu": "Ракушечный пляж",
+      "purposeRu": "Пустые раковины, наблюдение прилива.",
+      "optional": true
+    },
+    {
+      "id": "mangrove_window",
+      "kind": "discovery",
+      "x": 565,
+      "z": 510,
+      "radius": 8,
+      "region": "lighthouse",
+      "chapter": null,
+      "mapId": "florida",
+      "nameRu": "Окно в манграх",
+      "purposeRu": "Вид на каноэ и водный лабиринт.",
+      "optional": true
+    },
+    {
+      "id": "old_buoy",
+      "kind": "discovery",
+      "x": 700,
+      "z": 400,
+      "radius": 8,
+      "region": "lighthouse",
+      "chapter": null,
+      "mapId": "florida",
+      "nameRu": "Старый буй",
+      "purposeRu": "История навигации и маяка.",
+      "optional": true
+    },
+    {
+      "id": "karst_window",
+      "kind": "discovery",
+      "x": 565,
+      "z": 620,
+      "radius": 8,
+      "region": "lighthouse",
+      "chapter": null,
+      "mapId": "florida",
+      "nameRu": "Карстовое окно",
+      "purposeRu": "Безопасная площадка над известняком.",
+      "optional": true
+    },
+    {
+      "id": "moon_picnic",
+      "kind": "discovery",
+      "x": -145,
+      "z": 475,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Лунная скамья",
+      "purposeRu": "Семейный пикник на обратном пути.",
+      "optional": true
+    },
+    {
+      "id": "glade_memory",
+      "kind": "discovery",
+      "x": -10,
+      "z": 500,
+      "radius": 8,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "nameRu": "Камень памяти",
+      "purposeRu": "Визуальный отголосок страниц Ивы, без дубликата наград.",
+      "optional": true
+    }
+  ],
+  "dungeonEntrances": [
+    {
+      "id": "flooded_shrine",
+      "entrance": "moon_grotto",
+      "x": 255,
+      "z": -195,
+      "mapId": "moontrail",
+      "region": "lake",
+      "chapter": 3,
+      "interiorSpace": "flooded_shrine",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "root_caves",
+      "entrance": "root_caves",
+      "x": -380,
+      "z": -400,
+      "mapId": "moontrail",
+      "region": "forest",
+      "chapter": 6,
+      "interiorSpace": "root_caves",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "old_mines",
+      "entrance": "old_mines",
+      "x": -650,
+      "z": -385,
+      "mapId": "moontrail",
+      "region": "ridge",
+      "chapter": 9,
+      "interiorSpace": "old_mines",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "mangrove_maze",
+      "entrance": "mangrove_maze",
+      "x": 530,
+      "z": 465,
+      "mapId": "florida",
+      "region": "lighthouse",
+      "chapter": 12,
+      "interiorSpace": "mangrove_maze",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "sunken_galleon",
+      "entrance": "galleon",
+      "x": 735,
+      "z": 470,
+      "mapId": "florida",
+      "region": "lighthouse",
+      "chapter": 13,
+      "interiorSpace": "sunken_galleon",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "soot_fort",
+      "entrance": "crew_fort",
+      "x": 735,
+      "z": 240,
+      "mapId": "florida",
+      "region": "lighthouse",
+      "chapter": 14,
+      "interiorSpace": "soot_fort",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "the_sink",
+      "entrance": "sink",
+      "x": 620,
+      "z": 670,
+      "mapId": "florida",
+      "region": "lighthouse",
+      "chapter": 15,
+      "interiorSpace": "the_sink",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "moon_glade",
+      "entrance": "moon_glade",
+      "x": -75,
+      "z": 540,
+      "mapId": "moontrail",
+      "region": "meadow",
+      "chapter": 16,
+      "interiorSpace": "moon_glade",
+      "entryLocal": [
+        0,
+        0
+      ],
+      "exitLocal": [
+        0,
+        0
+      ]
+    }
+  ],
+  "lanterns": [
+    {
+      "id": "crossroads",
+      "region": "crossroads",
+      "mapId": "moontrail",
+      "x": 4,
+      "z": 10,
+      "chapter": 0,
+      "dynamicAnchor": "story.sites.lantern"
+    },
+    {
+      "id": "lake",
+      "signal": "lantern:lake",
+      "region": "lake",
+      "mapId": "moontrail",
+      "x": 180,
+      "z": -120,
+      "chapter": 3,
+      "space": "flooded_shrine",
+      "local": [
+        0,
+        65
+      ]
+    },
+    {
+      "id": "forest",
+      "signal": "lantern:forest",
+      "region": "forest",
+      "mapId": "moontrail",
+      "x": -380,
+      "z": -400,
+      "chapter": 6,
+      "space": "root_caves",
+      "local": [
+        0,
+        75
+      ]
+    },
+    {
+      "id": "meadow",
+      "signal": "lantern:meadow",
+      "region": "meadow",
+      "mapId": "moontrail",
+      "x": -420,
+      "z": 300,
+      "chapter": 8
+    },
+    {
+      "id": "mountain",
+      "signal": "lantern:mountain",
+      "region": "ridge",
+      "mapId": "moontrail",
+      "x": -720,
+      "z": -640,
+      "chapter": 10
+    },
+    {
+      "id": "surf",
+      "signal": "lantern:surf",
+      "region": "lighthouse",
+      "mapId": "florida",
+      "x": 810,
+      "z": 345,
+      "chapter": 14
+    },
+    {
+      "id": "heart",
+      "region": "heart",
+      "mapId": "moontrail",
+      "x": -75,
+      "z": 540,
+      "chapter": 16,
+      "space": "moon_glade",
+      "local": [
+        0,
+        60
+      ]
+    }
+  ],
+  "bossArenas": [
+    {
+      "id": "boss_il",
+      "x": 104,
+      "z": -69,
+      "radius": 32,
+      "region": "lake",
+      "chapter": 2,
+      "mapId": "moontrail",
+      "space": "surface",
+      "driver": "story",
+      "dynamicAnchor": "story.sites.il"
+    },
+    {
+      "id": "boss_tinnik",
+      "x": 255,
+      "z": -195,
+      "radius": 32,
+      "region": "lake",
+      "chapter": 3,
+      "mapId": "moontrail",
+      "space": "flooded_shrine",
+      "local": [
+        0,
+        65
+      ]
+    },
+    {
+      "id": "boss_breakwood",
+      "x": -440,
+      "z": -120,
+      "radius": 32,
+      "region": "forest",
+      "chapter": 5,
+      "mapId": "moontrail",
+      "space": "surface"
+    },
+    {
+      "id": "boss_thorn_queen",
+      "x": -380,
+      "z": -400,
+      "radius": 32,
+      "region": "forest",
+      "chapter": 6,
+      "mapId": "moontrail",
+      "space": "root_caves",
+      "local": [
+        0,
+        75
+      ]
+    },
+    {
+      "id": "boss_murk_guardian",
+      "x": -520,
+      "z": -280,
+      "radius": 32,
+      "region": "forest",
+      "chapter": null,
+      "mapId": "moontrail",
+      "space": "surface",
+      "optional": true,
+      "activation": "lead-approved optional encounter only"
+    },
+    {
+      "id": "boss_artel_golem",
+      "x": -650,
+      "z": -385,
+      "radius": 32,
+      "region": "ridge",
+      "chapter": 9,
+      "mapId": "moontrail",
+      "space": "old_mines",
+      "local": [
+        0,
+        75
+      ]
+    },
+    {
+      "id": "boss_python_king",
+      "x": 530,
+      "z": 465,
+      "radius": 32,
+      "region": "lighthouse",
+      "chapter": 12,
+      "mapId": "florida",
+      "space": "mangrove_maze",
+      "local": [
+        0,
+        70
+      ]
+    },
+    {
+      "id": "boss_hermit_crab",
+      "x": 735,
+      "z": 470,
+      "radius": 32,
+      "region": "lighthouse",
+      "chapter": 13,
+      "mapId": "florida",
+      "space": "sunken_galleon",
+      "local": [
+        0,
+        70
+      ]
+    },
+    {
+      "id": "boss_captain_soot",
+      "x": 735,
+      "z": 240,
+      "radius": 32,
+      "region": "lighthouse",
+      "chapter": 14,
+      "mapId": "florida",
+      "space": "soot_fort",
+      "local": [
+        0,
+        70
+      ]
+    },
+    {
+      "id": "boss_soot_murk",
+      "x": 620,
+      "z": 670,
+      "radius": 32,
+      "region": "lighthouse",
+      "chapter": 15,
+      "mapId": "florida",
+      "space": "the_sink",
+      "local": [
+        0,
+        80
+      ]
+    },
+    {
+      "id": "boss_dark_deer",
+      "x": -75,
+      "z": 540,
+      "radius": 32,
+      "region": "meadow",
+      "chapter": 16,
+      "mapId": "moontrail",
+      "space": "moon_glade",
+      "local": [
+        0,
+        60
+      ]
+    },
+    {
+      "id": "boss_squall",
+      "x": -820,
+      "z": -590,
+      "radius": 32,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "space": "surface",
+      "optional": true,
+      "activation": "lead-approved optional encounter only"
+    },
+    {
+      "id": "boss_white_elk",
+      "x": -815,
+      "z": -345,
+      "radius": 32,
+      "region": "ridge",
+      "chapter": null,
+      "mapId": "moontrail",
+      "space": "surface",
+      "optional": true,
+      "activation": "lead-approved optional encounter only"
+    },
+    {
+      "id": "boss_mirror_keeper",
+      "x": -75,
+      "z": 540,
+      "radius": 32,
+      "region": "meadow",
+      "chapter": null,
+      "mapId": "moontrail",
+      "space": "moon_glade_mirror_annex",
+      "local": [
+        0,
+        65
+      ],
+      "optional": true,
+      "activation": "lead-approved optional puzzle only"
+    },
+    {
+      "id": "boss_lost_lights_turtle",
+      "x": 640,
+      "z": 545,
+      "radius": 32,
+      "region": "lighthouse",
+      "chapter": null,
+      "mapId": "florida",
+      "space": "surface",
+      "optional": true,
+      "activation": "lead-approved optional puzzle only"
+    }
+  ],
+  "safeZones": [
+    {
+      "id": "camp",
+      "x": 0,
+      "z": 0,
+      "radius": 28,
+      "region": "crossroads",
+      "mapId": "both"
+    },
+    {
+      "id": "lakeside",
+      "x": 335,
+      "z": -105,
+      "radius": 42,
+      "region": "lake",
+      "mapId": "moontrail"
+    },
+    {
+      "id": "forest",
+      "x": -310,
+      "z": -225,
+      "radius": 38,
+      "region": "forest",
+      "mapId": "moontrail"
+    },
+    {
+      "id": "meadow",
+      "x": -290,
+      "z": 155,
+      "radius": 42,
+      "region": "meadow",
+      "mapId": "moontrail"
+    },
+    {
+      "id": "ridge",
+      "x": -585,
+      "z": -415,
+      "radius": 35,
+      "region": "ridge",
+      "mapId": "moontrail"
+    },
+    {
+      "id": "florida-coast",
+      "x": 430,
+      "z": 270,
+      "radius": 42,
+      "region": "lighthouse",
+      "mapId": "florida"
+    }
+  ],
+  "spawnZones": [
+    {
+      "id": "forest_fauna",
+      "x": -260,
+      "z": -310,
+      "radius": 85,
+      "region": "forest"
+    },
+    {
+      "id": "meadow_fauna",
+      "x": -330,
+      "z": 80,
+      "radius": 90,
+      "region": "meadow"
+    },
+    {
+      "id": "lake_fauna",
+      "x": 285,
+      "z": -245,
+      "radius": 60,
+      "region": "lake"
+    },
+    {
+      "id": "ridge_fauna",
+      "x": -740,
+      "z": -490,
+      "radius": 70,
+      "region": "ridge"
+    },
+    {
+      "id": "coast_fauna",
+      "x": 585,
+      "z": 505,
+      "radius": 50,
+      "region": "lighthouse"
+    }
+  ],
+  "legacyDynamicAnchors": [
+    "story.sites.lantern",
+    "story.sites.iva",
+    "story.sites.wisps",
+    "story.sites.fawn1",
+    "story.sites.fawn2",
+    "story.sites.stream",
+    "story.sites.marta",
+    "story.sites.bridge",
+    "story.sites.shore",
+    "story.sites.ivaShore",
+    "story.sites.il",
+    "story.sites.boat",
+    "story.sites.net"
+  ],
+  "regionFallback": "Nearest land region for unassigned natural buffer; sea is non-walkable. Explicit polygon takes priority.",
+  "trailScenicBeats": [
+    {
+      "edge": [
+        "north_fork",
+        "forest_gate"
+      ],
+      "x": -45.0,
+      "z": -220.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "camp",
+        "forest_gate"
+      ],
+      "x": -75.0,
+      "z": -77.5,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "forest_north",
+        "mountain_pass"
+      ],
+      "x": -402.5,
+      "z": -440.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "mountain_pass",
+        "summit_turn"
+      ],
+      "x": -540.0,
+      "z": -530.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "forest",
+        "west_fork"
+      ],
+      "x": -275.0,
+      "z": -112.5,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "forest_ruins",
+        "west_fork"
+      ],
+      "x": -340.0,
+      "z": -60.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "camp",
+        "west_fork"
+      ],
+      "x": -120.0,
+      "z": 0.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "camp",
+        "south_fork"
+      ],
+      "x": -10.0,
+      "z": 122.5,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "camp",
+        "coast_gate"
+      ],
+      "x": 120.0,
+      "z": 85.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "florida-coast",
+        "mangrove_junction"
+      ],
+      "x": 480.0,
+      "z": 367.5,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "florida-coast",
+        "coast_east"
+      ],
+      "x": 527.5,
+      "z": 310.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "sink",
+        "return_fork"
+      ],
+      "x": 417.5,
+      "z": 600.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "return_fork",
+        "glade_fork"
+      ],
+      "x": 65.0,
+      "z": 472.5,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "south_fork",
+        "return_fork"
+      ],
+      "x": 97.5,
+      "z": 387.5,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "coast_gate",
+        "east_lookout"
+      ],
+      "x": 440.0,
+      "z": 100.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "east_lookout",
+        "fort_gate"
+      ],
+      "x": 660.0,
+      "z": 145.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "lakeside",
+        "coast_shortcut"
+      ],
+      "x": 370.0,
+      "z": 7.5,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "west_edge",
+        "west_slope"
+      ],
+      "x": -862.5,
+      "z": 35.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "west_slope",
+        "west_woodland"
+      ],
+      "x": -645.0,
+      "z": 20.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    },
+    {
+      "edge": [
+        "west_woodland",
+        "west_fork"
+      ],
+      "x": -385.0,
+      "z": 5.0,
+      "kind": "authored_wayfinding_pause",
+      "purpose": "Place a vista, silhouette, bend, natural feature or safe resting prop; not a new collectible or quest."
+    }
+  ],
+  "walkingTimeEstimates": {
+    "westEastMinutes": 9.85,
+    "campMinutes": {
+      "lakeside": 2.15,
+      "forest": 1.91,
+      "meadow": 1.97,
+      "ridge": 3.63,
+      "florida-coast": 2.49,
+      "summit": 4.93,
+      "crew_fort": 4.33,
+      "lighthouse": 4.43,
+      "sink": 4.74,
+      "moon_glade": 2.71
+    },
+    "nearestVillage": {
+      "lakeside": {
+        "minutes": 1.93,
+        "id": "florida-coast"
+      },
+      "forest": {
+        "minutes": 1.71,
+        "id": "ridge"
+      },
+      "meadow": {
+        "minutes": 1.95,
+        "id": "forest"
+      },
+      "ridge": {
+        "minutes": 1.71,
+        "id": "forest"
+      },
+      "florida-coast": {
+        "minutes": 1.93,
+        "id": "lakeside"
+      }
+    },
+    "assumption": "Shortest graph length / 3.4m/s; excludes gates, combat, slope, load, detours. Validate actual navmesh."
+  }
+}

@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "optional": true,
+  "speakers": [
+    "hero",
+    "jacqueline",
+    "adam",
+    "marta",
+    "fisher",
+    "fisher_wife",
+    "saveliy",
+    "greta",
+    "boris",
+    "miner",
+    "rosa"
+  ],
+  "vignettes": [
+    {
+      "id": "vig_extra_bowl",
+      "where": "lakeside",
+      "when": "day",
+      "lines": [
+        {
+          "who": "marta",
+          "ru": "Я накрыла на одного больше. Вдруг кто зайдёт.",
+          "en": "I set one extra place. Someone might come by."
+        },
+        {
+          "who": "fisher",
+          "ru": "Марта, я же уже здесь.",
+          "en": "Marta, I am already here."
+        },
+        {
+          "who": "marta",
+          "ru": "Вот видишь, значит, правильно рассчитала.",
+          "en": "See? I counted correctly."
+        }
+      ]
+    },
+    {
+      "id": "vig_boat_name",
+      "where": "lakeside",
+      "when": "day",
+      "lines": [
+        {
+          "who": "fisher",
+          "ru": "Лодку назову Терпение.",
+          "en": "I shall call the boat Patience."
+        },
+        {
+          "who": "fisher_wife",
+          "ru": "Тогда, может, хоть она дождётся тебя к ужину.",
+          "en": "Then perhaps at least she will wait for you at supper."
+        }
+      ]
+    },
+    {
+      "id": "vig_reed_knot",
+      "where": "lakeside",
+      "when": "rain",
+      "lines": [
+        {
+          "who": "jacqueline",
+          "ru": "Этот узел похож на запутавшегося паука.",
+          "en": "This knot looks like a tangled spider."
+        },
+        {
+          "who": "marta",
+          "ru": "Зато держится. Красоту доделаем после дождя.",
+          "en": "But it holds. We will make it pretty after the rain."
+        }
+      ]
+    },
+    {
+      "id": "vig_quiet_tea",
+      "where": "lakeside",
+      "when": "night",
+      "lines": [
+        {
+          "who": "marta",
+          "ru": "Садись. Не надо ничего объяснять.",
+          "en": "Sit down. No need to explain anything."
+        },
+        {
+          "who": "hero",
+          "ru": "А чай можно без задания?",
+          "en": "May I have tea without a task?"
+        },
+        {
+          "who": "marta",
+          "ru": "Сегодня даже без совета.",
+          "en": "Today, even without advice."
+        }
+      ]
+    },
+    {
+      "id": "vig_saw_argument",
+      "where": "forest",
+      "when": "day",
+      "lines": [
+        {
+          "who": "saveliy",
+          "ru": "Не упрямься, железка. Я старше.",
+          "en": "Do not be stubborn, bit of iron. I am older."
+        },
+        {
+          "who": "jacqueline",
+          "ru": "Вы с пилой давно знакомы?",
+          "en": "Have you and the saw known each other long?"
+        },
+        {
+          "who": "saveliy",
+          "ru": "С тех пор как она была новой, а я — умным.",
+          "en": "Since she was new and I knew everything."
+        }
+      ]
+    },
+    {
+      "id": "vig_crooked_stool",
+      "where": "forest",
+      "when": "day",
+      "lines": [
+        {
+          "who": "saveliy",
+          "ru": "Три ножки ровные, четвёртая — с характером.",
+          "en": "Three legs are straight, the fourth has character."
+        },
+        {
+          "who": "hero",
+          "ru": "Повернуть табурет?",
+          "en": "Turn the stool around?"
+        },
+        {
+          "who": "saveliy",
+          "ru": "Нет, стол подвинем. Шучу. Дай рубанок.",
+          "en": "No, move the table. Kidding. Hand me the plane."
+        }
+      ]
+    },
+    {
+      "id": "vig_wood_scent",
+      "where": "forest",
+      "when": "rain",
+      "lines": [
+        {
+          "who": "saveliy",
+          "ru": "Слышишь, как крыша поёт под дождём?",
+          "en": "Hear the roof singing in the rain?"
+        },
+        {
+          "who": "jacqueline",
+          "ru": "Это потому что не течёт?",
+          "en": "Because it does not leak?"
+        },
+        {
+          "who": "saveliy",
+          "ru": "Вот именно. Высшее искусство.",
+          "en": "Precisely. The highest art."
+        }
+      ]
+    },
+    {
+      "id": "vig_rest_hands",
+      "where": "forest",
+      "when": "night",
+      "lines": [
+        {
+          "who": "saveliy",
+          "ru": "Сегодня руки устали. Посидим.",
+          "en": "My hands are tired today. Let us sit."
+        },
+        {
+          "who": "hero",
+          "ru": "А работа?",
+          "en": "What about the work?"
+        },
+        {
+          "who": "saveliy",
+          "ru": "Завтра будет. Не убежит.",
+          "en": "It will be here tomorrow. It will not run away."
+        }
+      ]
+    },
+    {
+      "id": "vig_pie_race",
+      "where": "meadow",
+      "when": "day",
+      "lines": [
+        {
+          "who": "greta",
+          "ru": "До пирога наперегонки!",
+          "en": "Race you to the pie!"
+        },
+        {
+          "who": "marta",
+          "ru": "Кто бежит, тот моет тарелки.",
+          "en": "Anyone who runs does the dishes."
+        },
+        {
+          "who": "greta",
+          "ru": "Предлагаю соревнование по мытью тарелок.",
+          "en": "I propose a dishwashing competition."
+        }
+      ]
+    },
+    {
+      "id": "vig_horse_choice",
+      "where": "meadow",
+      "when": "day",
+      "lines": [
+        {
+          "who": "greta",
+          "ru": "Не тянись сразу к поводьям. Дай ей тебя обнюхать.",
+          "en": "Do not reach for the reins yet. Let her sniff you."
+        },
+        {
+          "who": "jacqueline",
+          "ru": "А если я ей не понравлюсь?",
+          "en": "What if she does not like me?"
+        },
+        {
+          "who": "greta",
+          "ru": "Тогда познакомитесь завтра. Это не экзамен.",
+          "en": "Then meet again tomorrow. It is not an exam."
+        }
+      ]
+    },
+    {
+      "id": "vig_flour_nose",
+      "where": "meadow",
+      "when": "day",
+      "lines": [
+        {
+          "who": "greta",
+          "ru": "Кто посыпал мукой мой нос?",
+          "en": "Who dusted my nose with flour?"
+        },
+        {
+          "who": "adam",
+          "ru": "Белый!",
+          "en": "White!"
+        },
+        {
+          "who": "greta",
+          "ru": "Ладно, у меня теперь парадная окраска.",
+          "en": "Very well, I have my parade colours now."
+        }
+      ]
+    },
+    {
+      "id": "vig_no_winner",
+      "where": "meadow",
+      "when": "night",
+      "lines": [
+        {
+          "who": "greta",
+          "ru": "Сегодня никто не выиграл.",
+          "en": "Nobody won today."
+        },
+        {
+          "who": "jacqueline",
+          "ru": "Мы просто гуляли.",
+          "en": "We were just walking."
+        },
+        {
+          "who": "greta",
+          "ru": "Странно. Мне понравилось.",
+          "en": "Strange. I enjoyed it."
+        }
+      ]
+    },
+    {
+      "id": "vig_measured_soup",
+      "where": "ridge",
+      "when": "day",
+      "lines": [
+        {
+          "who": "boris",
+          "ru": "Ровно три ложки.",
+          "en": "Exactly three spoonfuls."
+        },
+        {
+          "who": "marta",
+          "ru": "Это суп, Борис, не шахта.",
+          "en": "It is soup, Boris, not a mine."
+        },
+        {
+          "who": "boris",
+          "ru": "Именно поэтому допускаю четвёртую.",
+          "en": "Precisely why I allow a fourth."
+        }
+      ]
+    },
+    {
+      "id": "vig_boot_sizes",
+      "where": "ridge",
+      "when": "day",
+      "lines": [
+        {
+          "who": "boris",
+          "ru": "Левый сапог на полпальца длиннее.",
+          "en": "The left boot is half a finger longer."
+        },
+        {
+          "who": "jacqueline",
+          "ru": "У вас ноги тоже немного разные.",
+          "en": "Your feet are a little different too."
+        },
+        {
+          "who": "boris",
+          "ru": "Хм. Внести поправку в расчёт.",
+          "en": "Hm. Adjust the calculation."
+        }
+      ]
+    },
+    {
+      "id": "vig_bad_tune",
+      "where": "ridge",
+      "when": "night",
+      "lines": [
+        {
+          "who": "miner",
+          "ru": "Запоём?",
+          "en": "Shall we sing?"
+        },
+        {
+          "who": "boris",
+          "ru": "Я только ноты проверю.",
+          "en": "Let me check the notes first."
+        },
+        {
+          "who": "miner",
+          "ru": "Проверяйте громко, бригадир!",
+          "en": "Check them loudly, foreman!"
+        }
+      ]
+    },
+    {
+      "id": "vig_small_lamp",
+      "where": "ridge",
+      "when": "day",
+      "lines": [
+        {
+          "who": "adam",
+          "ru": "Свет!",
+          "en": "Light!"
+        },
+        {
+          "who": "boris",
+          "ru": "Неровно сделан. Но светит.",
+          "en": "Unevenly made. But it shines."
+        },
+        {
+          "who": "jacqueline",
+          "ru": "Значит, хороший?",
+          "en": "So it is good?"
+        },
+        {
+          "who": "boris",
+          "ru": "Значит, хороший.",
+          "en": "So it is good."
+        }
+      ]
+    },
+    {
+      "id": "vig_pelican_notebook",
+      "where": "florida-coast",
+      "when": "day",
+      "lines": [
+        {
+          "who": "rosa",
+          "ru": "Пеликан! Где мой блокнот?",
+          "en": "Pelican! Where is my notebook?"
+        },
+        {
+          "who": "jacqueline",
+          "ru": "У вас в руке.",
+          "en": "In your hand."
+        },
+        {
+          "who": "rosa",
+          "ru": "Отлично. Запишем ещё и это наблюдение.",
+          "en": "Excellent. We shall record that observation too."
+        }
+      ]
+    },
+    {
+      "id": "vig_wet_laundry",
+      "where": "florida-coast",
+      "when": "rain",
+      "lines": [
+        {
+          "who": "rosa",
+          "ru": "Я предсказываю дождь с точностью до минуты.",
+          "en": "I predict rain to the minute."
+        },
+        {
+          "who": "hero",
+          "ru": "А бельё с верёвки сняли?",
+          "en": "Did you bring in the washing?"
+        },
+        {
+          "who": "rosa",
+          "ru": "Предсказывать и помнить — разные профессии.",
+          "en": "Forecasting and remembering are different professions."
+        }
+      ]
+    },
+    {
+      "id": "vig_shells",
+      "where": "florida-coast",
+      "when": "day",
+      "lines": [
+        {
+          "who": "jacqueline",
+          "ru": "Можно забрать ракушку?",
+          "en": "Can I take this shell?"
+        },
+        {
+          "who": "rosa",
+          "ru": "Посмотри, пуста ли она. Иногда самый красивый дом уже чей-то.",
+          "en": "Check if it is empty. Sometimes the prettiest home already belongs to someone."
+        }
+      ]
+    },
+    {
+      "id": "vig_sunset_silence",
+      "where": "florida-coast",
+      "when": "night",
+      "lines": [
+        {
+          "who": "rosa",
+          "ru": "Сегодня не фотографирую. Просто смотрю.",
+          "en": "No photos today. Just looking."
+        },
+        {
+          "who": "hero",
+          "ru": "Редкое наблюдение.",
+          "en": "A rare observation."
+        },
+        {
+          "who": "rosa",
+          "ru": "Не записывайте!",
+          "en": "Do not write it down!"
+        }
+      ]
+    },
+    {
+      "id": "vig_market_maths",
+      "where": "meadow",
+      "when": "day",
+      "lines": [
+        {
+          "who": "greta",
+          "ru": "Две корзинки за одну? Отличная сделка!",
+          "en": "Two baskets for one? Excellent deal!"
+        },
+        {
+          "who": "boris",
+          "ru": "Если корзинки одинаковы.",
+          "en": "If the baskets are the same size."
+        },
+        {
+          "who": "greta",
+          "ru": "Борис, вы даже радость взвешиваете.",
+          "en": "Boris, you weigh even joy."
+        }
+      ]
+    },
+    {
+      "id": "vig_guest_chair",
+      "where": "lakeside",
+      "when": "day",
+      "lines": [
+        {
+          "who": "marta",
+          "ru": "Савелий, стул скрипит.",
+          "en": "Saveliy, the chair creaks."
+        },
+        {
+          "who": "saveliy",
+          "ru": "Он разговаривает. Не перебивай.",
+          "en": "It is talking. Do not interrupt."
+        },
+        {
+          "who": "marta",
+          "ru": "Пусть разговаривает после обеда.",
+          "en": "Let it talk after lunch."
+        }
+      ]
+    },
+    {
+      "id": "vig_rain_song",
+      "where": "forest",
+      "when": "rain",
+      "lines": [
+        {
+          "who": "jacqueline",
+          "ru": "А если петь громче дождя?",
+          "en": "What if we sing louder than the rain?"
+        },
+        {
+          "who": "saveliy",
+          "ru": "С дождём не состязаются. Хотя Грете не говори.",
+          "en": "One does not compete with rain. Though do not tell Greta."
+        }
+      ]
+    },
+    {
+      "id": "vig_ordinary_day",
+      "where": "florida-coast",
+      "when": "day",
+      "lines": [
+        {
+          "who": "rosa",
+          "ru": "Ничего необычного не случилось.",
+          "en": "Nothing unusual happened."
+        },
+        {
+          "who": "jacqueline",
+          "ru": "Значит, скучно?",
+          "en": "So it was boring?"
+        },
+        {
+          "who": "rosa",
+          "ru": "Нет. Значит, хороший день.",
+          "en": "No. A good day."
+        }
+      ]
+    }
+  ]
+}

@@ -60,15 +60,15 @@
       "at": 4,
       "end": 11,
       "speaker": "Жаклин",
-      "ru": "Капитан, деревню заливает! Им нужен камень для дамбы!",
-      "en": "Captain, the village is flooding! They need stone for the dam!"
+      "ru": "Капитан, Озёрной нужен камень, чтобы укрепить дамбу. Что будет с вашим грузом?",
+      "en": "Captain, Lakeside needs stone to strengthen its dam. What will happen to your cargo?"
     },
     {
       "at": 12,
       "end": 21,
       "speaker": "Капитан Сажа",
-      "ru": "Этот груз — всё, что у меня есть… Забирайте. Деревне он нужнее, чем мне.",
-      "en": "This cargo is all I have… Take it. The village needs it more than I do.",
+      "ru": "Пусть груз идёт на дамбу. Начну возвращать то, что отнял.",
+      "en": "Let the cargo go to the dam. I will start giving back what I took.",
       "portrait": "painted/set9/portraits/captain_soot_npc.webp"
     },
     {
@@ -83,8 +83,8 @@
       "at": 31,
       "end": 37,
       "speaker": "Папа",
-      "ru": "Маяку нужен смотритель. Добро пожаловать домой, Сажа.",
-      "en": "The lighthouse needs a keeper. Welcome home, Soot."
+      "ru": "Маяку нужен смотритель. Поговорим с соседями и дадим тебе возможность исправить сделанное.",
+      "en": "The lighthouse needs a keeper. We will speak to the neighbours and give you a chance to make amends."
     }
   ],
   "cues": [

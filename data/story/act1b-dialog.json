@@ -62,8 +62,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап, вся деревня в колючках! Они светятся лиловым.",
-     "en": "Dad, the whole village is covered in thorns! They glow violet."
+     "ru": "Пап, у деревни за ночь вырос забор. Только он лиловый и пытается всех поцарапать.",
+     "en": "Dad, the village grew a fence overnight. Except it's violet and tries to scratch everyone."
     },
     {
      "who": "saveliy",
@@ -84,8 +84,8 @@
    "lines": [
     {
      "who": "saveliy",
-     "ru": "Светофонарь собирают из смолы, стекла и лунной пыли. Свет у него злой — колючки от него вянут.",
-     "en": "A light-lamp is made of resin, glass and moon dust. Its light is fierce — thorns wither in it."
+     "ru": "Смола, стекло, лунная пыль. Вот тебе светофонарь. Инструмент не спорит, а колючки от его света вянут.",
+     "en": "Resin, glass, moon dust. That's a light-lamp. A tool doesn't argue, and thorns wither in its light."
     },
     {
      "who": "jacqueline",
@@ -101,8 +101,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Вон гнездо — как клубок тумана! Свети прямо в серединку!",
-     "en": "There's a nest — like a ball of mist! Shine right in the middle!"
+     "ru": "Вон гнездо! Словно Хмарь свернула себе клубок. Свети прямо в середину, пока не расползся!",
+     "en": "There's a nest! Like the Murk wound itself a ball of yarn. Shine right into the middle before it unravels!"
     },
     {
      "who": "adam",
@@ -124,8 +124,8 @@
    "lines": [
     {
      "who": "saveliy",
-     "ru": "Лесопилка встала: колесо треснуло, крыша течёт. Без неё деревне конец.",
-     "en": "The sawmill stopped: the wheel cracked, the roof leaks. Without it the village is done."
+     "ru": "Колесо треснуло, крыша течёт. Моя пила молчит. Непривычно, когда вещь, с которой споришь полвека, вдруг не отвечает.",
+     "en": "Wheel cracked, roof leaks. My saw is silent. Strange when something you've argued with for half a lifetime stops answering."
     },
     {
      "who": "hero",
@@ -142,8 +142,8 @@
    "lines": [
     {
      "who": "saveliy",
-     "ru": "Опять туман из чащи! Фонари на столбы!",
-     "en": "Mist from the thicket again! Lanterns on the posts!"
+     "ru": "Хмарь из чащи! Фонари на столбы. Потом поспорим, кто ровнее их поставил.",
+     "en": "Murk from the thicket! Lanterns on the posts. We can argue later about who put them straighter."
     },
     {
      "who": "jacqueline",
@@ -159,8 +159,8 @@
    "lines": [
     {
      "who": "saveliy",
-     "ru": "Пила поёт — значит, деревня живёт. Берите новую пилу и доски получше.",
-     "en": "The saw is singing — so the village is alive. Take the new saw and better planks."
+     "ru": "Слышите? Пила поёт! Даже ругаться на неё приятно. Берите новую пилу и хорошие доски — заслужили.",
+     "en": "Hear that? The saw sings! Even scolding it feels good. Take the new saw and fine planks. You've earned them."
     },
     {
      "who": "saveliy",
@@ -177,8 +177,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Склад разнесён в щепки. Тут прошёл кто-то очень тяжёлый.",
-     "en": "The storehouse is smashed to splinters. Something very heavy passed here."
+     "ru": "От склада одни щепки. Кто-то тяжёлый здесь прошёл. И явно не спросил, где дверь.",
+     "en": "Nothing but splinters left of the storehouse. Something heavy passed here, and clearly didn't ask where the door was."
     },
     {
      "who": "adam",
@@ -200,8 +200,8 @@
    "lines": [
     {
      "who": "saveliy",
-     "ru": "Ломобой. Раньше ходил тихо, а теперь глаза лиловые. Он любит репу и яблоки.",
-     "en": "Breakwood. He used to walk quietly, but now his eyes are violet. He loves turnips and apples."
+     "ru": "Ломобой. Тихий был, пока глаза не стали лиловыми. Репу любит, яблоки. Уж с кабаном я ещё договориться попробую.",
+     "en": "Breakwood. Quiet before his eyes turned violet. Loves turnips and apples. I'll try reasoning with a boar yet."
     },
     {
      "who": "hero",
@@ -222,8 +222,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Встань за дубом. Когда он разгонится — в сторону!",
-     "en": "Stand behind the oak. When he charges — step aside!"
+     "ru": "За дуб, Жаклин. Не соревнуемся с ним в силе. Разгонится — в сторону!",
+     "en": "Behind the oak, Jacqueline. We're not competing with him in strength. When he charges, step aside!"
     },
     {
      "who": "jacqueline",
@@ -240,8 +240,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Он хрюкает… тихо так. Можно его погладить?",
-     "en": "He's grunting… so softly. Can I pet him?"
+     "ru": "Как тихо хрюкает… Вот каким он был до Хмари. Лучше не будем мешать ему успокоиться.",
+     "en": "He's grunting so softly… This is who he was before the Murk. Let's give him room to settle."
     },
     {
      "who": "saveliy",
@@ -258,8 +258,8 @@
    "lines": [
     {
      "who": "saveliy",
-     "ru": "Под старым бором — пещеры. Говорят, корни там живые и прячутся от света.",
-     "en": "Under the old pinewood there are caves. They say the roots are alive and hide from light."
+     "ru": "Под бором пещеры. Корни, говорят, живые и от света прячутся. Я знаю деревья сверху. Внизу уж вы разберитесь.",
+     "en": "Caves under the pinewood. Living roots, they say, hiding from light. I know trees from above. Down there, you work it out."
     },
     {
      "who": "hero",
@@ -280,8 +280,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Корни уползают! Свети левее — там проход!",
-     "en": "The roots are crawling away! Shine more to the left — there's a way through!"
+     "ru": "Они уползают от света! Пап, чуть левее. Не туда, где я стою, а туда, куда я смотрю! Вот проход!",
+     "en": "They're crawling away from the light! Dad, left a little. Not where I'm standing, where I'm looking! There's the way!"
     },
     {
      "who": "hero",
@@ -298,8 +298,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Это… цветок? Огромный цветок с лицом!",
-     "en": "Is that… a flower? A huge flower with a face!"
+     "ru": "Цветок с лицом… Я хотела вырастить самый большой цветок, но, пожалуй, не настолько большой.",
+     "en": "A flower with a face… I wanted to grow the biggest flower, but perhaps not quite this big."
     },
     {
      "who": "hero",
@@ -320,8 +320,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Она закрыла бутоны… и уснула. А за ней — Фонарь!",
-     "en": "She closed her buds… and fell asleep. And behind her — the Lantern!"
+     "ru": "Бутоны закрылись. Спи, огромная красавица. Пап, а за ней Фонарь!",
+     "en": "Her buds have closed. Sleep, you enormous beauty. Dad, behind her, the Lantern!"
     },
     {
      "who": "hero",

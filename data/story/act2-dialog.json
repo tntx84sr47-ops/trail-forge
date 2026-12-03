@@ -62,8 +62,8 @@
    "lines": [
     {
      "who": "greta",
-     "ru": "Мой табун! Двенадцать лошадей увели ночью. Я Грета, у нас тут лучшие кони на всей тропе. Были.",
-     "en": "My herd! Twelve horses taken in the night. I'm Greta, we had the best horses on the whole trail. Had."
+     "ru": "Я Грета. Двенадцать моих лошадей увели ночью. Могу каждую по шагу узнать, а теперь конюшня молчит.",
+     "en": "I'm Greta. Twelve of my horses were taken last night. I know each by its footfall, and now the stable is silent."
     },
     {
      "who": "jacqueline",
@@ -84,8 +84,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Следы копыт — и рядом колёса. Пап, они пошли к реке!",
-     "en": "Hoof prints — and wheels next to them. Dad, they went to the river!"
+     "ru": "Копыта и колёса. Пап, по траве след тянется к реке. Давай посмотрим, куда повернули.",
+     "en": "Hooves and wheels. Dad, the trail across the grass leads to the river. Let's see where they turned."
     },
     {
      "who": "hero",
@@ -101,8 +101,8 @@
    "lines": [
     {
      "who": "scout",
-     "ru": "Э-э… это не я! То есть… я их охраняю! От волков!",
-     "en": "Uh… it wasn't me! I mean… I'm guarding them! From wolves!"
+     "ru": "Я тут по поручению! То есть охраняю лошадей. От волков. От очень деловых волков…",
+     "en": "I'm here on business! I mean, guarding the horses. From wolves. Very business-minded wolves…"
     },
     {
      "who": "hero",
@@ -138,8 +138,8 @@
    "lines": [
     {
      "who": "scout",
-     "ru": "Пак шерсти из Луговой? Ладно-ладно, забирайте коней. Только капитану не говорите.",
-     "en": "A pack of wool from Meadow? Fine, fine, take the horses. Just don't tell the captain."
+     "ru": "Шерсть из Луговой? Ладно, забирайте коней. Капитану скажу… ничего не скажу. Это у меня лучше всего получается.",
+     "en": "Meadow wool? Fine, take the horses. I'll tell the captain… nothing at all. That's what I do best."
     },
     {
      "who": "jacqueline",
@@ -155,8 +155,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Держись крепче! Обходим телегу справа!",
-     "en": "Hold on tight! We pass the cart on the right!"
+     "ru": "Держись крепче! Обходим телегу справа. Не обязательно быть быстрее всех, нужно выбрать верный момент.",
+     "en": "Hold on tight! Pass the cart on the right. We don't have to be fastest; we need the right moment."
     },
     {
      "who": "jacqueline",
@@ -172,8 +172,8 @@
    "lines": [
     {
      "who": "greta",
-     "ru": "Все двенадцать! И даже жеребёнок цел. Выбирайте себе коня — любого.",
-     "en": "All twelve! Even the foal is fine. Choose a horse — any one."
+     "ru": "Десять, одиннадцать, двенадцать! И жеребёнок цел. Выбирайте коня. Только дайте ему выбрать и вас.",
+     "en": "Ten, eleven, twelve! Even the foal is safe. Choose a horse. Just give it a chance to choose you, too."
     },
     {
      "who": "jacqueline",
@@ -190,8 +190,8 @@
    "lines": [
     {
      "who": "greta",
-     "ru": "Мельница развалилась, а без муки ярмарки не будет. Нужно собрать денег на жернова.",
-     "en": "The mill fell apart, and without flour there's no fair. We need money for the millstones."
+     "ru": "Мельница развалилась. Без жерновов нет муки, без муки нет пирогов. А ярмарка без пирогов — просто собрание! Соберём деньги.",
+     "en": "The mill fell apart. No millstones, no flour; no flour, no pies. A fair without pies is just a meeting! Let's raise the money."
     },
     {
      "who": "hero",
@@ -208,8 +208,8 @@
    "lines": [
     {
      "who": "greta",
-     "ru": "На Сенном холме в старину был Праздник Фонарей. Поставим ограду и огни — как раньше.",
-     "en": "In the old days there was a Festival of Lanterns on Hay Hill. Let's put up a fence and lights — like before."
+     "ru": "На Сенном холме раньше праздновали Фонари. Ограда, огни — и не спорьте, чьи красивее. Хотя мои будут прекрасны.",
+     "en": "Hay Hill once hosted the Lantern Festival. Fence, lights, and no arguing whose are prettiest. Though mine will be splendid."
     },
     {
      "who": "jacqueline",
@@ -225,8 +225,8 @@
    "lines": [
     {
      "who": "greta",
-     "ru": "Туман идёт со всех сторон! Все к огням!",
-     "en": "The mist is coming from every side! Everyone to the lights!"
+     "ru": "Хмарь со всех сторон! Сегодня победит не самый быстрый, а тот, кто удержит свой огонь рядом с другими.",
+     "en": "Murk on every side! Tonight the winner isn't the fastest, but the one who keeps their light beside the others."
     },
     {
      "who": "hero",
@@ -248,8 +248,8 @@
    "lines": [
     {
      "who": "greta",
-     "ru": "Рассвет! И Луговой Фонарь горит сам — от наших огней!",
-     "en": "Dawn! And the Meadow Lantern lit by itself — from our lights!"
+     "ru": "Рассвет! Луговой Фонарь зажёгся от наших огней. Все победили. Как теперь приз делить, ума не приложу.",
+     "en": "Dawn! The Meadow Lantern lit from our lights. Everyone won. I've no idea how to divide the prize now."
     },
     {
      "who": "jacqueline",
@@ -266,8 +266,8 @@
    "lines": [
     {
      "who": "boris",
-     "ru": "Обвал во второй штольне! Там мои ребята, трое. Я Борис, бригадир. А внизу гудит что-то железное.",
-     "en": "Cave-in in shaft two! Three of my lads are in there. I'm Boris, the foreman. And something iron is humming down below."
+     "ru": "Борис, бригадир. Обвал во второй штольне. Трое моих людей внизу. Пересчитал трижды — трое. И там гудит железо.",
+     "en": "Boris, foreman. Cave-in in shaft two. Three of my crew down there. Counted three times: three. And something iron is humming."
     },
     {
      "who": "hero",
@@ -283,8 +283,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Тут рельсы и рычаги. Если перевести стрелку, вагонетка поедет к завалу!",
-     "en": "There are rails and levers. If we switch the track, the cart will go to the rockfall!"
+     "ru": "Борис, посмотрите! Вагонетка и стрелка. Переведём рычаг, и она пойдёт прямо к завалу. Правильно?",
+     "en": "Boris, look! A cart and a switch. Move the lever and the cart goes straight to the rockfall. Right?"
     },
     {
      "who": "boris",
@@ -300,8 +300,8 @@
    "lines": [
     {
      "who": "miner",
-     "ru": "Свет! Наконец-то! Мы думали, это опять та машина.",
-     "en": "Light! At last! We thought it was that machine again."
+     "ru": "Свет… настоящий! Мы уже начали спорить, чья кружка красивее, лишь бы не слушать ту машину.",
+     "en": "Light… real light! We'd started arguing whose mug was prettier just to stop listening to that machine."
     },
     {
      "who": "miner",
@@ -317,8 +317,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Голем! Ядра на спине — их надо вынуть.",
-     "en": "The golem! The cores on its back — we have to take them out."
+     "ru": "Голем. На спине светящиеся ядра. Не ломаем машину: вытаскиваем то, что заставляет её работать.",
+     "en": "A golem. Glowing cores on its back. Don't smash the machine; remove what's making it work."
     },
     {
      "who": "jacqueline",
@@ -339,8 +339,8 @@
    "lines": [
     {
      "who": "boris",
-     "ru": "Машина встала. Камни лунные — значит, это их Артель у нас из-под земли таскала.",
-     "en": "The machine stopped. Moonstones — so that's what the Crew was hauling out from under us."
+     "ru": "Машина стоит. Три лунных камня. Вот что Артель таскала из-под земли. А я всё думал, где ошибся в расчётах.",
+     "en": "Machine stopped. Three moonstones. That's what the Crew was hauling out. And I'd been wondering where my sums went wrong."
     },
     {
      "who": "boris",
@@ -357,8 +357,8 @@
    "lines": [
     {
      "who": "boris",
-     "ru": "До вершины только по скалам. Мосты сгнили, нужны верёвки и доски.",
-     "en": "Only the cliffs lead to the top. The bridges rotted, you need ropes and planks."
+     "ru": "К вершине по скалам. Мосты сгнили. Верёвки, доски и проверка каждого крепления. Спешка высоту не уменьшает.",
+     "en": "Cliffs to the summit. Bridges rotten. Ropes, planks, check every fastening. Hurrying doesn't make the mountain shorter."
     },
     {
      "who": "jacqueline",
@@ -374,8 +374,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Буря начинается. Фонарь надо зажечь до темноты.",
-     "en": "A storm is starting. We must light the Lantern before dark."
+     "ru": "Буря начинается. До темноты надо зажечь Фонарь. Работаем вместе, не каждый сам за себя.",
+     "en": "A storm is starting. We must light the Lantern before dark. We work together, not each for ourselves."
     },
     {
      "who": "jacqueline",
@@ -391,8 +391,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Горит! Даже в бурю горит!",
-     "en": "It's burning! Even in the storm!"
+     "ru": "Горит! Пап, мы даже ветру не дали его задуть! Внизу теперь знают, где мы.",
+     "en": "It's lit! Dad, we didn't even let the wind blow it out! Down there they know where we are now."
     },
     {
      "who": "hero",

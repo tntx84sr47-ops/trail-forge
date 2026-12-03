@@ -62,8 +62,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Провал. Уровни пещер, подземная река. Берём много света.",
-     "en": "The Sink. Levels of caves, an underground river. We take a lot of light."
+     "ru": "Провал. Пещеры этажами, подземная река. Берём запас света. Не знаю, что найдём, но назад дорогу должны видеть.",
+     "en": "The Sink. Layers of caves, an underground river. Take spare light. I don't know what we'll find, but we must see the way back."
     },
     {
      "who": "jacqueline",
@@ -79,8 +79,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Дальше только на лодке. Я гребу, ты светишь на камни.",
-     "en": "From here only by boat. I row, you shine on the rocks."
+     "ru": "Дальше лодка. Я гребу, ты освещаешь камни. Если услышишь что-то — говори сразу, даже если не уверена.",
+     "en": "Boat from here. I row, you light the rocks. If you hear anything, tell me at once, even if you're not sure."
     },
     {
      "who": "jacqueline",
@@ -96,8 +96,8 @@
    "lines": [
     {
      "who": "soot",
-     "ru": "Не подходите! Здесь темно… везде темно… где выход?!",
-     "en": "Stay back! It's dark here… dark everywhere… where's the way out?!"
+     "ru": "Стойте! Нет… подождите. Я же знаю дорогу. Я должен её знать. Почему нигде нет света?!",
+     "en": "Stay back! No… wait. I know the way. I ought to know it. Why is there no light anywhere?!"
     },
     {
      "who": "jacqueline",
@@ -114,13 +114,13 @@
    "lines": [
     {
      "who": "soot",
-     "ru": "Свет… Я и забыл, какой он тёплый.",
-     "en": "Light… I'd forgotten how warm it is."
+     "ru": "Свет… Странно. Я столько лет его зажигал и забыл, что он может быть для меня.",
+     "en": "Light… Strange. I lit it for so many years and forgot it could be for me, too."
     },
     {
      "who": "hero",
-     "ru": "Пойдём с нами, капитан. Тропе нужен смотритель маяка.",
-     "en": "Come with us, Captain. The trail needs a lighthouse keeper."
+     "ru": "Пойдём, капитан. Сначала выйдем на свет. Потом решим, как вернуть людям то, что у них отняли.",
+     "en": "Come on, Captain. First we get out into the light. Then we work out how to give people back what was taken."
     },
     {
      "who": "soot",
@@ -137,8 +137,8 @@
    "lines": [
     {
      "who": "soot",
-     "ru": "Ну? Чего ждёте? Я бы вас не пощадил.",
-     "en": "Well? What are you waiting for? I wouldn't have spared you."
+     "ru": "Ну? Я не стану просить. На вашем месте я бы себя не пощадил. Только решайте сами.",
+     "en": "Well? I won't beg. In your place I wouldn't spare myself. But the choice is yours."
     }
    ],
    "choices": [
@@ -164,8 +164,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Ключ у него в кармане. Дальше — одни.",
-     "en": "The key is in his pocket. From here — on our own."
+     "ru": "Ключ у него в кармане. Мы выбрали свой путь. Маяк всё равно нельзя оставлять без смотрителя.",
+     "en": "The key is in his pocket. We've chosen our path. The lighthouse still needs a keeper."
     }
    ],
    "note": "Hardcore only: no Soot in epilogue; lighthouse keeper NPC is a villager instead."
@@ -177,8 +177,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Поляна… и шесть маленьких фонарей вокруг. И зеркала!",
-     "en": "The glade… and six little lanterns around it. And mirrors!"
+     "ru": "Шесть маленьких фонарей, зеркала… Как будто все дороги, по которым мы шли, пришли сюда вместе с нами.",
+     "en": "Six little lanterns, mirrors… It's as if every road we walked has arrived here with us."
     },
     {
      "who": "hero",
@@ -194,8 +194,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Олень! Но он тёмный… и глаза лиловые!",
-     "en": "A deer! But he's dark… and his eyes are violet!"
+     "ru": "Олень! Пап, он весь тёмный, глаза лиловые. Погоди… Мне кажется, я его знаю.",
+     "en": "A deer! Dad, he's all dark, eyes violet. Wait… I think I know him."
     },
     {
      "who": "hero",
@@ -216,8 +216,8 @@
    "lines": [
     {
      "who": "iva",
-     "ru": "Вы вернули ему все семь Фонарей.",
-     "en": "You gave him back all seven Lanterns."
+     "ru": "Семь Фонарей. Вы вернули ему не только свет, но и дорогу домой.",
+     "en": "Seven Lanterns. You've given him not just light, but a road home."
     },
     {
      "who": "jacqueline",
@@ -244,28 +244,28 @@
    "lines": [
     {
      "who": "marta",
-     "ru": "Все деревни пришли! Сегодня Праздник Фонарей — впервые за много лет.",
-     "en": "All the villages came! Tonight is the Festival of Lanterns — the first in many years."
+     "ru": "Все деревни здесь! Стол ещё длиннее, чем список дел. Сегодня Праздник Фонарей — впервые за много лет.",
+     "en": "Every village is here! The table's even longer than my list of chores. The Festival of Lanterns, first in years!"
     },
     {
      "who": "saveliy",
-     "ru": "Пила поёт, лес светится. Спасибо, соседи.",
-     "en": "The saw sings, the forest shines. Thank you, neighbours."
+     "ru": "Пила поёт, лес светится. И я, представьте, пришёл без пилы. Спасибо, соседи.",
+     "en": "The saw sings, the forest shines. And believe it or not, I came without my saw. Thank you, neighbours."
     },
     {
      "who": "greta",
-     "ru": "Звёздочка выросла — смотри, какая красавица!",
-     "en": "Starlet has grown — look how beautiful she is!"
+     "ru": "Звёздочка выросла! Сегодня без скачек. Ну… разве что до пирога.",
+     "en": "Starlet has grown! No races today. Well… except to the pie."
     },
     {
      "who": "boris",
-     "ru": "Шахтёры передают: кузница ваша навсегда.",
-     "en": "The miners say: the forge is yours forever."
+     "ru": "От шахтёров: кузница ваша навсегда. Проверил список дважды. Подарки у нас без мелкого шрифта.",
+     "en": "From the miners: the forge is yours forever. Checked the list twice. No fine print on our gifts."
     },
     {
      "who": "rosa",
-     "ru": "Ламантин вернулся в бухту. Приходите фотографировать.",
-     "en": "The manatee is back in the bay. Come and take photos."
+     "ru": "Ламантин снова в бухте! Приходите фотографировать. Только у моря, не посреди моего тоста.",
+     "en": "The manatee is back in the bay! Come take photos. By the sea, please, not halfway through my toast."
     }
    ]
   },
@@ -276,18 +276,18 @@
    "lines": [
     {
      "who": "soot",
-     "ru": "Этот груз — всё, что у меня осталось. Пусть пойдёт на дамбу для Озёрной.",
-     "en": "This cargo is all I have left. Let it go to the dam for Lakeside."
+     "ru": "Всё, что осталось у меня, — этот груз. Пусть укрепит дамбу Озёрной. Начну возвращать то, что отнял.",
+     "en": "All I have left is this cargo. Let it strengthen Lakeside's dam. I'll start giving back what I took."
     },
     {
      "who": "soot",
-     "ru": "А маяк… можно я снова буду его зажигать? Каждую ночь.",
-     "en": "And the lighthouse… may I light it again? Every night."
+     "ru": "А маяк… если мне доверят, буду зажигать его каждую ночь. Даже когда никто не смотрит.",
+     "en": "And the lighthouse… if they trust me with it, I will light it every night. Even when nobody is watching."
     },
     {
      "who": "jacqueline",
-     "ru": "Конечно! И мы будем приходить говорить спасибо.",
-     "en": "Of course! And we'll come and say thank you."
+     "ru": "Давайте спросим соседей. Я буду приходить, если разрешат. И не забуду сказать спасибо.",
+     "en": "Let us ask the neighbours. I will visit if they agree. And I will remember to say thank you."
     }
    ],
    "note": "Family / spared path. Cutscene soot_gives_cargo."
@@ -299,8 +299,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап, а что теперь? Мы же всё сделали.",
-     "en": "Dad, what now? We've done everything."
+     "ru": "Пап, мы всё сделали? А завтра… можно просто позавтракать и никуда не спешить?",
+     "en": "Dad, have we done everything? Tomorrow… can we just have breakfast and not rush anywhere?"
     },
     {
      "who": "hero",

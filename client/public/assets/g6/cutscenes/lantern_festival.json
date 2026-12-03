@@ -60,17 +60,17 @@
       "at": 6,
       "end": 15,
       "speaker": "Марта",
-      "ru": "Все деревни пришли! Сегодня Праздник Фонарей — впервые за много лет.",
-      "en": "All the villages came! Tonight is the Festival of Lanterns — the first in many years.",
+      "ru": "Все деревни здесь! Стол длиннее списка дел. Первый Праздник Фонарей за много лет!",
+      "en": "Every village is here! The table is longer than my list of chores. First Lantern Festival in years!",
       "portrait": "painted/set9/portraits/elder_lakeside.webp"
     },
     {
       "at": 16,
       "end": 26,
-      "speaker": "Капитан Сажа",
-      "ru": "Маяк горит. Корабли снова видят берег.",
-      "en": "The lighthouse is burning. Ships can see the shore again.",
-      "portrait": "painted/set9/portraits/captain_soot_npc.webp"
+      "speaker": "Рейнджер Роза",
+      "ru": "Маяк горит. Корабли снова видят берег. А ламантин вернулся в бухту.",
+      "en": "The lighthouse is lit. Ships see the shore again. And the manatee is back in the bay.",
+      "portrait": "painted/set9/portraits/elder_coast.webp"
     },
     {
       "at": 27,

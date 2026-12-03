@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "status": "proposal",
+  "referenceCommit": "81a71b46123f590d885f50430f9cb7d034b9ff37",
+  "units": {
+    "distance": "m",
+    "frameTime": "ms",
+    "textureMemory": "MiB",
+    "color": "sRGB hex"
+  },
+  "common": {
+    "toneMapping": "ACESFilmic",
+    "dayExposure": 1,
+    "daySun": 2.35,
+    "dayHemisphere": 0.52,
+    "dayAmbient": 0.1,
+    "dayFill": 0.12,
+    "daySunColor": "#fff3df",
+    "daySkyFill": "#b9d2ed",
+    "dayGroundFill": "#807b69",
+    "nightExposureMultiplier": 1.25,
+    "nightSun": 0.48,
+    "nightHemisphere": 0.32,
+    "clearFogDensity": 0.0014,
+    "rainFogDensity": 0.0025,
+    "stormFogDensity": 0.0045,
+    "shadowNormalBias": 0.025,
+    "shadowBias": -0.00025,
+    "chunkMeters": 64,
+    "minimumFamilyPathLight": "visible silhouette and controls; calibrate on device"
+  },
+  "tiers": {
+    "low": {
+      "targetFps": 30,
+      "dpr": 1,
+      "shadowMap": 0,
+      "shadowSpan": 0,
+      "shadowCasters": 0,
+      "grassPerM2": 1.5,
+      "grassNear": 22,
+      "grassFadeEnd": 42,
+      "treeLod": [
+        24,
+        65,
+        120
+      ],
+      "water": 1,
+      "ao": "baked",
+      "bloom": false,
+      "textureResidentMiB": 96,
+      "visibleTriangles": 160000,
+      "drawCalls": 120
+    },
+    "medium": {
+      "targetFps": 60,
+      "dpr": 1.35,
+      "shadowMap": 1024,
+      "shadowSpan": 48,
+      "shadowCasters": 36,
+      "grassPerM2": 3,
+      "grassNear": 35,
+      "grassFadeEnd": 62,
+      "treeLod": [
+        38,
+        90,
+        200
+      ],
+      "water": 1,
+      "ao": "baked+contact",
+      "bloom": false,
+      "textureResidentMiB": 160,
+      "visibleTriangles": 300000,
+      "drawCalls": 145
+    },
+    "high": {
+      "targetFps": 60,
+      "dpr": 1.7,
+      "shadowMap": 2048,
+      "shadowSpan": 72,
+      "shadowCasters": 64,
+      "grassPerM2": 5,
+      "grassNear": 48,
+      "grassFadeEnd": 80,
+      "treeLod": [
+        48,
+        115,
+        300
+      ],
+      "water": 2,
+      "ao": "baked+optionalHalfRes",
+      "bloom": "optionalQuarterRes",
+      "textureResidentMiB": 240,
+      "visibleTriangles": 550000,
+      "drawCalls": 180
+    }
+  },
+  "materials": {
+    "dryGrass": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "normalScale": 0.65
+    },
+    "mud": {
+      "roughness": 0.84,
+      "wetRoughness": 0.42,
+      "metalness": 0,
+      "normalScale": 0.85
+    },
+    "stone": {
+      "roughness": 0.82,
+      "metalness": 0,
+      "normalScale": 0.9
+    },
+    "wood": {
+      "roughness": 0.78,
+      "metalness": 0,
+      "normalScale": 0.8
+    },
+    "cloth": {
+      "roughness": 0.92,
+      "metalness": 0,
+      "normalScale": 0.45
+    },
+    "leather": {
+      "roughness": 0.66,
+      "metalness": 0,
+      "normalScale": 0.55
+    },
+    "iron": {
+      "roughness": 0.48,
+      "metalness": 0.82,
+      "normalScale": 0.6
+    },
+    "skin": {
+      "roughness": 0.53,
+      "metalness": 0,
+      "normalScale": 0.25
+    },
+    "foliage": {
+      "roughness": 0.89,
+      "metalness": 0,
+      "normalScale": 0.4
+    }
+  },
+  "post": {
+    "mobileDefault": "direct",
+    "aoScale": 0.5,
+    "aoRadiusMeters": 0.65,
+    "aoMaxDarken": 0.24,
+    "bloomScale": 0.25,
+    "bloomThreshold": 1.2,
+    "bloomStrength": 0.12,
+    "bloomRadius": 0.35,
+    "failover": "direct; restore viewport and output transform; dispose failing targets"
+  },
+  "lod": {
+    "heroTriangles": [
+      18000,
+      8500,
+      2500
+    ],
+    "npcTriangles": [
+      12000,
+      5500,
+      1800
+    ],
+    "wolfTriangles": [
+      7500,
+      3200,
+      800
+    ],
+    "treeTriangles": [
+      2800,
+      900,
+      2
+    ],
+    "heroMaterials": 2,
+    "npcMaterials": 2,
+    "animalMaterials": 2,
+    "shadowDistance": 45
+  },
+  "palette": {
+    "lake": [
+      "#4d6660",
+      "#a4a98a",
+      "#7d7362",
+      "#426b79"
+    ],
+    "forest": [
+      "#465743",
+      "#6c7456",
+      "#55483b",
+      "#9a967a"
+    ],
+    "meadow": [
+      "#81875b",
+      "#a69d68",
+      "#786b51",
+      "#bdb48d"
+    ],
+    "ridge": [
+      "#747d7c",
+      "#a19b8f",
+      "#5f696b",
+      "#cfcbc1"
+    ],
+    "coast": [
+      "#728766",
+      "#bcb398",
+      "#4b7775",
+      "#5e6951"
+    ],
+    "murk": [
+      "#4a3e58",
+      "#746387",
+      "#9c82ae"
+    ],
+    "lantern": [
+      "#e5bb7c",
+      "#f7e2b3"
+    ]
+  }
+}

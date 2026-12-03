@@ -62,8 +62,8 @@
    "lines": [
     {
      "who": "rosa",
-     "ru": "Добро пожаловать на Побережье! Я Роза, рейнджер заповедника. Вы как раз к сезону ураганов.",
-     "en": "Welcome to the Coast! I'm Rosa, the reserve ranger. You're just in time for hurricane season."
+     "ru": "Я Роза, рейнджер. Добро пожаловать! Вон пеликан — ах, простите, я отвлеклась. Вы как раз к сезону ураганов.",
+     "en": "I'm Rosa, the ranger. Welcome! A pelican over there—sorry, I got distracted. You're just in time for hurricane season."
     },
     {
      "who": "jacqueline",
@@ -84,8 +84,8 @@
    "lines": [
     {
      "who": "rosa",
-     "ru": "Через два дня придёт буря. Заколачиваем окна, крепим крыши, делаем запасы воды.",
-     "en": "A storm comes in two days. We board windows, strengthen roofs, store water."
+     "ru": "До бури два дня. Окна, крыши, запас воды. Птиц наблюдаю каждый день, но сегодня прежде всего наблюдаю за соседями.",
+     "en": "Two days till the storm. Windows, roofs, water supplies. I watch birds every day; today I watch out for our neighbours."
     },
     {
      "who": "hero",
@@ -102,8 +102,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап, крыша трещит… мне страшно.",
-     "en": "Dad, the roof is creaking… I'm scared."
+     "ru": "Пап, крыша трещит. Можно я посижу рядом? Я знаю, что мы в безопасности, но мне всё равно страшно.",
+     "en": "Dad, the roof is creaking. Can I sit beside you? I know we're safe, but I'm still scared."
     },
     {
      "who": "hero",
@@ -124,8 +124,8 @@
    "lines": [
     {
      "who": "rosa",
-     "ru": "Тишина… Теперь самое важное — помочь соседям отстроиться.",
-     "en": "Silence… Now the most important thing — help the neighbours rebuild."
+     "ru": "Слышите? Тишина. Значит, пора слушать соседей. Кому нужна крыша, кому доски, кому просто компания.",
+     "en": "Hear that? Silence. Time to listen to our neighbours. Who needs a roof, who needs boards, who just needs company."
     },
     {
      "who": "jacqueline",
@@ -142,8 +142,8 @@
    "lines": [
     {
      "who": "rosa",
-     "ru": "Игуаны съели все цветы в заповеднике. Их тут не должно быть — они из далёких стран.",
-     "en": "Iguanas ate every flower in the reserve. They don't belong here — they come from faraway lands."
+     "ru": "Игуаны съели цветы заповедника. Они из других краёв. Игуана не виновата, что её привезли туда, где ей не место.",
+     "en": "Iguanas ate the reserve's flowers. They're from elsewhere. It's not an iguana's fault someone brought it to the wrong place."
     },
     {
      "who": "jacqueline",
@@ -164,8 +164,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Пап, тут пустые клетки. И нарисована ржавая шестерёнка!",
-     "en": "Dad, there are empty cages here. And a rusty gear drawn on them!"
+     "ru": "Пап, пустые клетки! И снова ржавая шестерёнка. Значит, эти звери не сами сюда забрели.",
+     "en": "Dad, empty cages! And the rusty gear again. So these animals didn't simply wander here."
     },
     {
      "who": "hero",
@@ -181,8 +181,8 @@
    "lines": [
     {
      "who": "rosa",
-     "ru": "Король Питон — самый большой из выпущенных. Он прячется в воде.",
-     "en": "The Python King — the biggest one they released. He hides in the water."
+     "ru": "Король Питон — самый крупный из выпущенных, прячется в воде. Название грозное, но ему тоже нужна безопасность.",
+     "en": "The Python King, biggest of those released, hides in the water. A fearsome name, but he needs safety too."
     },
     {
      "who": "hero",
@@ -198,8 +198,8 @@
    "lines": [
     {
      "who": "rosa",
-     "ru": "Вы настоящие рейнджеры. Вот ваш значок — и каноэ, оно теперь ваше.",
-     "en": "You're real rangers. Here's your badge — and the canoe, it's yours now."
+     "ru": "Значок рейнджера заслужили. Каноэ тоже ваше. Оно, в отличие от моего блокнота, умеет плавать как следует.",
+     "en": "You've earned the ranger badge. The canoe is yours too. Unlike my notebook, it knows how to float properly."
     },
     {
      "who": "jacqueline",
@@ -216,8 +216,8 @@
    "lines": [
     {
      "who": "rosa",
-     "ru": "Корабль Артели сел на риф и затонул. Нырять можно только в отлив — шесть часов, не больше.",
-     "en": "The Crew's ship hit the reef and sank. You can only dive at low tide — six hours, no more."
+     "ru": "Корабль Артели сел на риф и затонул. У нас шесть часов отлива для погружения, не больше. Следите за водой.",
+     "en": "The Crew’s ship hit the reef and sank. We have six hours of low tide, no more. Watch the water."
     },
     {
      "who": "hero",
@@ -233,13 +233,13 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Тут ящики с камнем! И кто-то стучит изнутри пушки…",
-     "en": "There are crates of stone! And something is knocking inside the cannon…"
+     "ru": "Ящики с камнем! А из старой железной трубы кто-то стучит. Будто просит открыть дверь.",
+     "en": "Crates of stone! Something's knocking inside that old iron tube. As if it's asking us to open the door."
     },
     {
      "who": "hero",
-     "ru": "Рак-отшельник. Огромный. Выбрал пушку вместо раковины.",
-     "en": "A hermit crab. A huge one. He picked a cannon instead of a shell."
+     "ru": "Рак-отшельник, огромный. Выбрал старую железную трубу вместо раковины.",
+     "en": "A huge hermit crab. He chose an old iron tube instead of a shell."
     }
    ]
   },
@@ -250,8 +250,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Он нас не пускает к сундуку! Пап, может, ему просто нужен дом получше?",
-     "en": "He won't let us near the chest! Dad, maybe he just needs a better home?"
+     "ru": "К сундуку не подпускает. Пап, ты бы тоже не обрадовался, если бы кто-то пришёл отнимать твой дом. Найдём ему другой?",
+     "en": "He won't let us near the chest. Dad, you wouldn't like someone taking your home either. Can we find him another?"
     },
     {
      "who": "hero",
@@ -268,8 +268,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Ему нравится! Он переехал!",
-     "en": "He likes it! He moved!"
+     "ru": "Переехал! Даже ни одного ящика не попросил помочь донести. Кажется, новый дом ему нравится.",
+     "en": "He's moved! Didn't even ask us to carry a single box. I think he likes his new home."
     },
     {
      "who": "hero",
@@ -286,8 +286,8 @@
    "lines": [
     {
      "who": "hero",
-     "ru": "Форт Сажи. Идём тихо, пригнувшись. Отвлекать будем шумом с другой стороны.",
-     "en": "Soot's fort. We go quietly, crouching. We'll make noise on the other side to distract them."
+     "ru": "Форт Сажи. Не устраиваем героический вход. Тихо пригибаемся, а шум пусть будет с другой стороны.",
+     "en": "Soot's fort. No grand heroic entrance. Crouch quietly; let the noise come from the other side."
     },
     {
      "who": "jacqueline",
@@ -303,8 +303,8 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "В загоне ламантин! Он запутался в сетях!",
-     "en": "There's a manatee in the pen! He's tangled in nets!"
+     "ru": "Ламантин в загоне! Запутался в сетях. Пап, не пугай его — он и так не знает, чего ждать.",
+     "en": "A manatee in the pen! Tangled in nets. Dad, don't frighten him. He already doesn't know what to expect."
     },
     {
      "who": "miner",
@@ -320,8 +320,8 @@
    "lines": [
     {
      "who": "soot",
-     "ru": "Гости! И даже без приглашения. Знаете, сколько стоит лунный камень на юге?",
-     "en": "Guests! And without an invitation. Do you know what moonstone is worth in the south?"
+     "ru": "Гости. Без приглашения, зато с претензиями. Скажите, вы хоть знаете, сколько на юге дают за лунный камень?",
+     "en": "Guests. No invitation, plenty of complaints. Tell me, do you even know what moonstone fetches in the south?"
     },
     {
      "who": "hero",
@@ -343,8 +343,8 @@
    "lines": [
     {
      "who": "soot",
-     "ru": "Не догоните! Лунное сердце — моё!",
-     "en": "You won't catch me! The Moon Heart is mine!"
+     "ru": "Двадцать лет я отдавал свет даром. Лунное сердце моё! Попробуйте отнять!",
+     "en": "For twenty years I gave away light for nothing. The Moon Heart is mine! Try taking it!"
     },
     {
      "who": "jacqueline",
@@ -365,13 +365,13 @@
    "lines": [
     {
      "who": "jacqueline",
-     "ru": "Маяк горит! Пап… а может, Сажа просто очень устал быть один?",
-     "en": "The lighthouse is burning! Dad… maybe Soot is just very tired of being alone?"
+     "ru": "Маяк горит. Пап, если Сажа так устал быть один, почему он сделал других ещё несчастнее?",
+     "en": "The lighthouse is lit. Dad, if Soot was so tired of being alone, why did he make others more miserable?"
     },
     {
      "who": "hero",
-     "ru": "Может быть. Ива тоже так думала.",
-     "en": "Maybe. Iva thought so too."
+     "ru": "Обида может объяснить поступок. Но за то, что он сделал, отвечать всё равно ему.",
+     "en": "Hurt can explain a choice. But he is still responsible for what he did."
     }
    ],
    "note": "world_once: Surf Lighthouse, moon shard 6, sail boat."
