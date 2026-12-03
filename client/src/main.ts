@@ -1,3 +1,4 @@
+import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 import { MobRender } from './combat/mob-render';
 import { BossRender } from './combat/boss-render';
 import './style.css';
@@ -1032,12 +1033,12 @@ function frame(now: number) {
   yaw = game.state.player.yaw;
   pitch = game.state.player.pitch;
   // Swipe right → look turns right
-  const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? 0.18 : 1); // 0.0075 rad/px at fov 34 flung the dot across the screen
+  const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? ADS_SENS : 1);
   const lookInvertY = game.state.controls?.invertY ? -1 : 1;
   yaw -= (hud.controls.lookDx + deskState.lookDx) * lookSense;
   pitch = Math.max(
-    game.state.player.aiming ? -0.75 : -1.1,
-    Math.min(game.state.player.aiming ? 0.75 : 1.1, pitch + (hud.controls.lookDy + deskState.lookDy) * lookSense * lookInvertY),
+    game.state.player.aiming ? -ADS_PITCH : -1.1,
+    Math.min(game.state.player.aiming ? ADS_PITCH : 1.1, pitch + (hud.controls.lookDy + deskState.lookDy) * lookSense * lookInvertY),
   );
   hud.controls.lookDx = deskState.lookDx = 0;
   hud.controls.lookDy = deskState.lookDy = 0;
@@ -1275,7 +1276,7 @@ function frame(now: number) {
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
-  if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 34, 0.14);
+  if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, ADS_FOV, 0.14);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);
   camRig.camera.updateProjectionMatrix();
 

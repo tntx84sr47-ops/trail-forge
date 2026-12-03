@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
+import { aimCamera } from '@shared/aim.ts';
 
 import { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies } from './bodies';
 export { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies };
@@ -16,6 +17,9 @@ export class CameraRig {
   showcase: { dist: number; shift: number } | null = null;
   private readonly minDist = 1.85;
   private liveDist = 5.5;
+  private ads = 0;
+  private readonly adsPos = new THREE.Vector3();
+  private readonly adsLook = new THREE.Vector3();
   private shakeAmp = 0;
   private shakeT = 0;
   private shakeDur = 0;
@@ -121,6 +125,22 @@ export class CameraRig {
       this.look.x += Math.cos(yaw) * this.showcase.shift;
       this.look.z -= Math.sin(yaw) * this.showcase.shift;
       this.look.y -= 0.35;
+    }
+    // Over-the-shoulder aim: blend to a camera that looks exactly along the aim direction (the shot uses the same pose).
+    this.ads += ((p.aiming && !this.showcase ? 1 : 0) - this.ads) * (snap ? 1 : 1 - Math.pow(0.0005, dt));
+    if (this.ads > 0.001) {
+      const c = aimCamera({ yaw: p.yaw, pitch: p.pitch, x: p.position.x, y: p.position.y, z: p.position.z, crouching: p.crouching }, true);
+      this.adsPos.set(c.x, c.y, c.z);
+      // Do not poke through trunks/walls: shorten toward the head if something is in the way.
+      const dirH = this.adsPos.clone().sub(head);
+      const len = dirH.length();
+      this.ray.set(head, dirH.normalize());
+      this.ray.far = len;
+      const h = this.ray.intersectObjects(colliders, true);
+      if (h.length) this.adsPos.copy(head).addScaledVector(dirH, Math.max(0.4, h[0].distance - 0.2));
+      this.adsLook.copy(this.adsPos).addScaledVector(new THREE.Vector3(c.dir.x, c.dir.y, c.dir.z), 60);
+      this.camera.position.lerp(this.adsPos, this.ads);
+      this.look.lerp(this.adsLook, this.ads);
     }
     this.camera.lookAt(this.look);
   }

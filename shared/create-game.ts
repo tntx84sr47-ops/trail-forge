@@ -2,6 +2,7 @@
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
 import { moveIn, moveOut, spillTo, migrateBuilds } from './container.ts';
 import { placeKit } from './blueprints.ts';
+import { aimCamera } from './aim.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import { tickBosses } from './combat/bosses.ts';
@@ -1002,21 +1003,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   const shotFrom = (speed: number) => {
     const p = state.player;
     const fwd = forwardOf(p.yaw);
-    const cp = Math.cos(p.pitch);
-    const dir = { x: fwd.x * cp, y: -Math.sin(p.pitch), z: fwd.z * cp };
-    const cam = { x: p.position.x - dir.x * 5.5, y: p.position.y + 1.6 - dir.y * 5.5, z: p.position.z - dir.z * 5.5 };
-    // The dot's range: first animal/mob/ground along the camera ray (so a close target is hit, not overflown), else 35 m.
+    const ads = !!p.aiming;
+    const cam = aimCamera({ yaw: p.yaw, pitch: p.pitch, x: p.position.x, y: p.position.y, z: p.position.z, crouching: p.crouching }, ads);
+    const dir = cam.dir;
+    // Range of the dot: first animal or ground on the camera ray, else 35 m.
     let tgt = { x: cam.x + dir.x * 35, y: cam.y + dir.y * 35, z: cam.z + dir.z * 35 };
-    for (let r = 3; r <= 35; r += 1) {
+    for (let r = 2; r <= 35; r += 0.5) {
       const qx = cam.x + dir.x * r;
       const qy = cam.y + dir.y * r;
       const qz = cam.z + dir.z * r;
-      const an = state.animals.find((a) => Math.abs(a.x - qx) < 1.6 && Math.abs(a.z - qz) < 1.6 && qy < heightAt(a.x, a.z) + 2.5);
-      if (an) {
-        tgt = { x: an.x, y: heightAt(an.x, an.z) + 0.9, z: an.z };
-        break;
-      }
-      if (heightAt(qx, qz) > qy) {
+      if (heightAt(qx, qz) > qy || state.animals.some((a) => Math.abs(a.x - qx) < 1.2 && Math.abs(a.z - qz) < 1.2 && qy > heightAt(a.x, a.z) && qy < heightAt(a.x, a.z) + 2)) {
         tgt = { x: qx, y: qy, z: qz };
         break;
       }

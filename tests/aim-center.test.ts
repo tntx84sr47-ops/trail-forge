@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/index.ts';
+import { aimCamera } from '../shared/aim.ts';
 
 /** Owner: the shot must fly through the point under the centre dot. */
-describe('aim: shot goes through the camera centre ray', () => {
+describe('aim (PUBG/Rust style): shot goes through the over-the-shoulder camera centre ray', () => {
   it('at 35 m the dart is within 1.2 m of the camera ray, for flat and tilted aim', () => {
     for (const pitch of [0, 0.25, -0.2]) {
       const g = createGame({ seed: 3 });
@@ -20,10 +21,8 @@ describe('aim: shot goes through the camera centre ray', () => {
       const path = st.aimPath;
       expect(path.length).toBeGreaterThan(5);
       const p = st.player;
-      const cp = Math.cos(pitch);
-      const dir = { x: Math.sin(0.7) * cp, y: -Math.sin(pitch), z: Math.cos(0.7) * cp };
-      const cam = { x: p.position.x - dir.x * 5.5, y: p.position.y + 1.6 - dir.y * 5.5, z: p.position.z - dir.z * 5.5 };
-      const want = { x: cam.x + dir.x * 35, y: cam.y + dir.y * 35, z: cam.z + dir.z * 35 };
+      const cam = aimCamera({ yaw: 0.7, pitch, x: p.position.x, y: p.position.y, z: p.position.z }, true);
+      const want = { x: cam.x + cam.dir.x * 35, y: cam.y + cam.dir.y * 35, z: cam.z + cam.dir.z * 35 };
       let best = Infinity;
       for (const q of path) best = Math.min(best, Math.hypot(q.x - want.x, q.y - want.y, q.z - want.z));
       // Either the path reaches the target point, or it ended earlier on the ground (aimed down).
