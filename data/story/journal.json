@@ -1,0 +1,300 @@
+{
+ "version": 1,
+ "author": "Keeper Iva",
+ "pages": [
+  {
+   "n": 1,
+   "id": "iva_01",
+   "region": "crossroads",
+   "unlock": "prologue",
+   "ru": {
+    "title": "Если ты это читаешь",
+    "text": "Если ты читаешь эти строки, значит, Фонарь Перекрёстка снова горит. Спасибо тебе. Меня зовут Ива, я последняя из Хранителей тропы. Я оставила эти страницы по всей дороге — собери их, и ты узнаешь, что случилось с нашим светом."
+   },
+   "en": {
+    "title": "If you are reading this",
+    "text": "If you are reading these lines, the Crossroads Lantern is burning again. Thank you. My name is Iva, the last of the Keepers of the trail. I left these pages all along the road — gather them, and you will learn what happened to our light."
+   }
+  },
+  {
+   "n": 2,
+   "id": "iva_02",
+   "region": "lake",
+   "unlock": "ch1",
+   "ru": {
+    "title": "Семь Фонарей",
+    "text": "Давным-давно Хранители поставили семь Фонарей из лунного камня — от северного леса до тёплого океана. Их свет держал Хмарь внизу, в болотах и глубинах. Пока Фонари горели, звери были спокойны, а дома стояли крепко."
+   },
+   "en": {
+    "title": "Seven Lanterns",
+    "text": "Long ago the Keepers set seven Lanterns of moonstone — from the northern forest to the warm ocean. Their light kept the Murk down in the swamps and the deep places. While the Lanterns burned, animals were calm and houses stood strong."
+   }
+  },
+  {
+   "n": 3,
+   "id": "iva_03",
+   "region": "lake",
+   "unlock": "ch2",
+   "ru": {
+    "title": "Большой сом",
+    "text": "Озёрные рыбаки зовут старого сома Илом. Он не злой — он самый старый житель озера и любит тишину. Если вода темнеет, Ил первым это чувствует. Будь с ним терпелив: сеть и свет помогут лучше, чем крик."
+   },
+   "en": {
+    "title": "The big catfish",
+    "text": "The lake fishers call the old catfish Il. He is not wicked — he is the oldest one in the lake and loves quiet. When the water darkens, Il feels it first. Be patient with him: a net and a light help more than shouting."
+   }
+  },
+  {
+   "n": 4,
+   "id": "iva_04",
+   "region": "lake",
+   "unlock": "ch3",
+   "ru": {
+    "title": "Фонарь на дне",
+    "text": "Озёрный Фонарь стоит не на берегу, а на дне, в старом святилище. Хранители построили его там, чтобы свет шёл сквозь воду. Ищи рычаги с символом луны — они опускают воду. И помни: в узкий грот пролезет только самый маленький и смелый."
+   },
+   "en": {
+    "title": "The Lantern on the bottom",
+    "text": "The Lake Lantern does not stand on the shore but on the bottom, in an old shrine. The Keepers built it there so the light would shine through the water. Look for levers with the moon sign — they lower the water. And remember: only the smallest and bravest can squeeze through the narrow grotto."
+   }
+  },
+  {
+   "n": 5,
+   "id": "iva_05",
+   "region": "forest",
+   "unlock": "ch4",
+   "ru": {
+    "title": "Что такое Хмарь",
+    "text": "Хмарь — это не чудовище. Это туман, который приходит туда, где погас свет и про место забыли: в брошенные дома, на вырубки, где никто не посадил новых деревьев. Поэтому лучшая защита от Хмари — костёр, фонарь, грядка и дом, о котором заботятся."
+   },
+   "en": {
+    "title": "What the Murk is",
+    "text": "The Murk is not a monster. It is a mist that comes where the light went out and the place was forgotten: abandoned houses, clearings where no one planted new trees. So the best protection from the Murk is a campfire, a lantern, a garden bed and a home that is cared for."
+   }
+  },
+  {
+   "n": 6,
+   "id": "iva_06",
+   "region": "forest",
+   "unlock": "ch5",
+   "ru": {
+    "title": "Тронутые звери",
+    "text": "Когда зверь долго бродит в Хмари, его глаза становятся лиловыми, а сам он — испуганным и сердитым. Это не его вина. Поймай его бережно и приведи к зажжённому Фонарю — свет вернёт ему спокойствие."
+   },
+   "en": {
+    "title": "Touched animals",
+    "text": "When an animal wanders in the Murk too long, its eyes turn violet and it becomes scared and angry. It is not its fault. Catch it gently and bring it to a lit Lantern — the light will bring back its calm."
+   }
+  },
+  {
+   "n": 7,
+   "id": "iva_07",
+   "region": "forest",
+   "unlock": "ch6",
+   "ru": {
+    "title": "Корни боятся света",
+    "text": "Под древним бором корни живые. Они прячутся от света и открывают проход. Один держит фонарь, другой идёт вперёд — так мы ходили там вдвоём. Если ты один, посади грибы-фонарики: они светят сами."
+   },
+   "en": {
+    "title": "Roots fear the light",
+    "text": "Under the ancient pinewood the roots are alive. They hide from the light and open the way. One holds the lantern, the other walks ahead — that is how two of us went there. If you are alone, plant glow-mushrooms: they shine on their own."
+   }
+  },
+  {
+   "n": 8,
+   "id": "iva_08",
+   "region": "meadow",
+   "unlock": "ch7",
+   "ru": {
+    "title": "Лунный Олень",
+    "text": "Каждую ночь Лунный Олень обходил все семь Фонарей. Это дух тропы. Там, где он проходил, на траве оставались светящиеся цветы. Если увидишь маленького светящегося оленёнка — иди за ним. Он знает дорогу."
+   },
+   "en": {
+    "title": "The Moon Deer",
+    "text": "Every night the Moon Deer walked past all seven Lanterns. He is the spirit of the trail. Where he passed, glowing flowers stayed on the grass. If you see a small glowing fawn — follow it. It knows the way."
+   }
+  },
+  {
+   "n": 9,
+   "id": "iva_09",
+   "region": "meadow",
+   "unlock": "ch7",
+   "ru": {
+    "title": "Почему ушли Хранители",
+    "text": "Нас становилось всё меньше. Дети Хранителей уезжали в города, а тропа казалась тихой и безопасной. Мы думали, что Фонари будут гореть вечно. Это была наша ошибка: свет горит, пока о нём кто-то помнит."
+   },
+   "en": {
+    "title": "Why the Keepers left",
+    "text": "There were fewer and fewer of us. Keepers' children moved to the towns, and the trail seemed quiet and safe. We thought the Lanterns would burn forever. That was our mistake: a light burns only while someone remembers it."
+   }
+  },
+  {
+   "n": 10,
+   "id": "iva_10",
+   "region": "meadow",
+   "unlock": "ch8",
+   "ru": {
+    "title": "Ночь Фонарей",
+    "text": "На Сенном холме раньше был праздник: все деревни приносили фонарики и пели до рассвета. Хмарь боится, когда людей много и они вместе. Если тебе придётся держать холм ночью — зови соседей и ставь побольше огней."
+   },
+   "en": {
+    "title": "Night of Lanterns",
+    "text": "On Hay Hill there used to be a festival: every village brought little lanterns and sang until dawn. The Murk fears many people together. If you must hold the hill at night — call your neighbours and set out many lights."
+   }
+  },
+  {
+   "n": 11,
+   "id": "iva_11",
+   "region": "ridge",
+   "unlock": "ch9",
+   "ru": {
+    "title": "Ржавая артель",
+    "text": "Потом пришли люди в ржавых куртках. Они узнали, что лунный камень дорого продаётся на юге. Ночью они выламывали камень из Фонарей и увозили на телегах. Каждый украденный кусок — это кусок света, которого больше нет."
+   },
+   "en": {
+    "title": "The Rust Crew",
+    "text": "Then came people in rusty jackets. They learned that moonstone sells for a lot in the south. At night they broke stone out of the Lanterns and carried it away in carts. Every stolen piece is a piece of light that is gone."
+   }
+  },
+  {
+   "n": 12,
+   "id": "iva_12",
+   "region": "ridge",
+   "unlock": "ch9",
+   "ru": {
+    "title": "Голем в штольнях",
+    "text": "Артель построила машину-копателя и вставила ей в спину три лунных ядра. Машина не злая, она просто копает, пока горят ядра. Если вынешь ядра — она остановится. Будь осторожен со сводами: старые штольни надо крепить."
+   },
+   "en": {
+    "title": "The golem in the mines",
+    "text": "The Crew built a digging machine and put three moon cores in its back. The machine is not wicked, it just digs while the cores shine. Take out the cores and it will stop. Be careful with the ceilings: old mines must be propped up."
+   }
+  },
+  {
+   "n": 13,
+   "id": "iva_13",
+   "region": "ridge",
+   "unlock": "ch10",
+   "ru": {
+    "title": "С вершины",
+    "text": "С вершины Хребта видно всё: лес, озеро, луг и далёкий юг. Однажды я видела оттуда корабль Артели — он увозил камень к тёплому морю, туда, где стоит старый маяк. Если пойдёшь за ним — бери тёплую одежду для гор и лёгкую для юга."
+   },
+   "en": {
+    "title": "From the summit",
+    "text": "From the top of the Ridge you can see everything: forest, lake, meadow and the far south. Once I saw a Crew ship from there — it carried stone to the warm sea, where the old lighthouse stands. If you follow it — take warm clothes for the mountains and light ones for the south."
+   }
+  },
+  {
+   "n": 14,
+   "id": "iva_14",
+   "region": "coast",
+   "unlock": "ch11",
+   "ru": {
+    "title": "Сезон ураганов",
+    "text": "На юге всё по-другому. Летом идут тёплые ливни, а иногда приходит ураган. Заколачивай окна, укрепляй крышу и прячься в крепком доме. После бури всегда наступает тишина — тогда выходи и помогай соседям отстраиваться."
+   },
+   "en": {
+    "title": "Hurricane season",
+    "text": "In the south everything is different. In summer warm rains pour, and sometimes a hurricane comes. Board up the windows, strengthen the roof and hide in a strong house. After a storm there is always quiet — then go out and help your neighbours rebuild."
+   }
+  },
+  {
+   "n": 15,
+   "id": "iva_15",
+   "region": "coast",
+   "unlock": "ch12",
+   "ru": {
+    "title": "Незваные гости",
+    "text": "В мангровых лесах живут звери, которые попали сюда из далёких стран: игуаны, большие питоны. Они не плохие, но здешней природе от них трудно. Артель нарочно выпускала их, чтобы люди отвлекались. Лови бережно и отвози в заповедник."
+   },
+   "en": {
+    "title": "Uninvited guests",
+    "text": "In the mangroves live animals that came here from faraway lands: iguanas, big pythons. They are not bad, but the local nature has a hard time with them. The Crew released them on purpose to distract people. Catch them gently and take them to the reserve."
+   }
+  },
+  {
+   "n": 16,
+   "id": "iva_16",
+   "region": "coast",
+   "unlock": "ch13",
+   "ru": {
+    "title": "Затонувший корабль",
+    "text": "Корабль Артели затонул у рифа вместе с грузом камня. Нырять туда можно только в отлив — следи за водой. В трюме поселился большой рак-отшельник. Он не злой, просто ему нужен дом побольше."
+   },
+   "en": {
+    "title": "The sunken ship",
+    "text": "The Crew's ship sank by the reef with its load of stone. You can dive there only at low tide — watch the water. A big hermit crab has moved into the hold. He is not wicked, he just needs a bigger home."
+   }
+  },
+  {
+   "n": 17,
+   "id": "iva_17",
+   "region": "coast",
+   "unlock": "ch14",
+   "ru": {
+    "title": "Смотритель маяка",
+    "text": "Капитана Артели зовут Сажа. Когда-то он был смотрителем Маяка Прибоя и каждую ночь зажигал огонь для кораблей. Потом корабли стали ходить реже, а про маяк забыли. Сажа решил, что свет никому не нужен — значит, и камни можно продать. Мне кажется, в глубине души он так не думает."
+   },
+   "en": {
+    "title": "The lighthouse keeper",
+    "text": "The Crew's captain is called Soot. Once he was the keeper of the Surf Lighthouse and lit the fire for ships every night. Then ships came less often, and the lighthouse was forgotten. Soot decided the light was not needed — so the stones could be sold. I think deep down he does not believe that."
+   }
+  },
+  {
+   "n": 18,
+   "id": "iva_18",
+   "region": "sink",
+   "unlock": "ch15",
+   "ru": {
+    "title": "Провал",
+    "text": "Под землёй есть огромная яма — Провал. Там течёт подземная река и светятся гроты. На самом дне лежит Лунное сердце — главный камень тропы. Если Сажа унёс его туда, Хмарь вокруг будет очень густой. Бери с собой много света и держитесь вместе."
+   },
+   "en": {
+    "title": "The Sink",
+    "text": "Under the ground there is a huge hole — the Sink. An underground river flows there and grottoes glow. At the very bottom lies the Moon Heart — the main stone of the trail. If Soot took it there, the Murk around will be very thick. Take a lot of light and stay together."
+   }
+  },
+  {
+   "n": 19,
+   "id": "iva_19",
+   "region": "sink",
+   "unlock": "ch15",
+   "ru": {
+    "title": "Спасти, а не победить",
+    "text": "Если встретишь Сажу в Хмари — помни: он заблудился. Туман делает людей злыми так же, как зверей. Освети его со всех сторон и протяни руку. Самая трудная победа — когда твой враг становится твоим соседом."
+   },
+   "en": {
+    "title": "Save, not defeat",
+    "text": "If you meet Soot in the Murk — remember: he is lost. The mist makes people angry just like animals. Light him from all sides and reach out your hand. The hardest victory is when your enemy becomes your neighbour."
+   }
+  },
+  {
+   "n": 20,
+   "id": "iva_20",
+   "region": "sink",
+   "unlock": "ch16",
+   "ru": {
+    "title": "Тёмный Олень",
+    "text": "Когда Фонари гасли один за другим, Лунный Олень терял свет и сам становился тёмным. Если он нападёт на тебя — не бойся. Это всё тот же оленёнок, который показывал тебе дорогу. Верни Лунное сердце на место и поверни зеркала к нему."
+   },
+   "en": {
+    "title": "The Dark Deer",
+    "text": "As the Lanterns went out one by one, the Moon Deer lost his light and turned dark himself. If he attacks you — do not be afraid. It is the same fawn that showed you the way. Return the Moon Heart to its place and turn the mirrors towards him."
+   }
+  },
+  {
+   "n": 21,
+   "id": "iva_21",
+   "region": "glade",
+   "unlock": "epilogue",
+   "ru": {
+    "title": "Новые Хранители",
+    "text": "Я вижу свет на всей тропе — значит, у тропы снова есть Хранители. Это вы. Хранитель — не тот, кто сильнее всех, а тот, кто не забывает: зажигает огонь, сажает дерево, помогает соседу. Берегите свет. С любовью, Ива."
+   },
+   "en": {
+    "title": "New Keepers",
+    "text": "I see light all along the trail — so the trail has Keepers again. It is you. A Keeper is not the strongest one, but the one who does not forget: lights a fire, plants a tree, helps a neighbour. Take care of the light. With love, Iva."
+   }
+  }
+ ]
+}

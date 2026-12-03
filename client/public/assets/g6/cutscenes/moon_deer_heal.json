@@ -57,12 +57,34 @@
   ],
   "lines": [
     {
-      "at": 11.25,
-      "end": 25.65,
+      "at": 5,
+      "end": 13,
+      "speaker": "Жаклин",
+      "ru": "Это он… Тот самый оленёнок. Он просто потерял свет.",
+      "en": "It's him… the same fawn. He just lost his light."
+    },
+    {
+      "at": 14,
+      "end": 24,
       "speaker": "Ива",
-      "portrait": "painted/set9/portraits/keeper_iva.webp",
-      "ru": "Ты не один. Свет всех семи Фонарей снова с тобой.",
-      "en": "You are not alone. The light of all seven Lanterns is with you again."
+      "ru": "Вы вернули ему все семь Фонарей. Теперь у тропы снова есть Хранители.",
+      "en": "You gave him back all seven Lanterns. The trail has Keepers again.",
+      "portrait": "painted/set9/portraits/keeper_iva.webp"
+    },
+    {
+      "at": 25,
+      "end": 34,
+      "speaker": "Ива",
+      "ru": "Хранитель — не тот, кто сильнее всех, а тот, кто не забывает.",
+      "en": "A Keeper is not the strongest one, but the one who does not forget.",
+      "portrait": "painted/set9/portraits/keeper_iva.webp"
+    },
+    {
+      "at": 35,
+      "end": 44,
+      "speaker": "Адам",
+      "ru": "Олень! Светится!",
+      "en": "Deer! Shining!"
     }
   ],
   "cues": [

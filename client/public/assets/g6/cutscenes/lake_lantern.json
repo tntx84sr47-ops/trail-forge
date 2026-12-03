@@ -57,12 +57,26 @@
   ],
   "lines": [
     {
-      "at": 8.0,
-      "end": 18.24,
-      "speaker": "Ива",
-      "portrait": "painted/set9/portraits/keeper_iva.webp",
-      "ru": "Озеро вспоминает свет. Посмотри, как вода становится чистой.",
-      "en": "The lake remembers the light. Watch the water clear."
+      "at": 5,
+      "end": 13,
+      "speaker": "Жаклин",
+      "ru": "Свет идёт прямо сквозь воду! Всё озеро светится!",
+      "en": "The light goes right through the water! The whole lake is shining!"
+    },
+    {
+      "at": 14,
+      "end": 22,
+      "speaker": "Марта",
+      "ru": "Над озером будто луна взошла. Спасибо вам, Хранители.",
+      "en": "It's as if a moon rose over the lake. Thank you, Keepers.",
+      "portrait": "painted/set9/portraits/elder_lakeside.webp"
+    },
+    {
+      "at": 23,
+      "end": 31,
+      "speaker": "Папа",
+      "ru": "Хранители? Мы просто соседи.",
+      "en": "Keepers? We're just neighbours."
     }
   ],
   "cues": [

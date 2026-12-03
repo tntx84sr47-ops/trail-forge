@@ -57,12 +57,34 @@
   ],
   "lines": [
     {
-      "at": 12.0,
-      "end": 27.36,
-      "speaker": "Ива",
-      "portrait": "painted/set9/portraits/keeper_iva.webp",
-      "ru": "Мы вернули свет. Теперь у этой тропы новая история — ваша.",
-      "en": "We brought the light back. Now this trail has a new story — yours."
+      "at": 6,
+      "end": 15,
+      "speaker": "Марта",
+      "ru": "Все деревни пришли! Сегодня Праздник Фонарей — впервые за много лет.",
+      "en": "All the villages came! Tonight is the Festival of Lanterns — the first in many years.",
+      "portrait": "painted/set9/portraits/elder_lakeside.webp"
+    },
+    {
+      "at": 16,
+      "end": 26,
+      "speaker": "Капитан Сажа",
+      "ru": "Маяк горит. Корабли снова видят берег.",
+      "en": "The lighthouse is burning. Ships can see the shore again.",
+      "portrait": "painted/set9/portraits/captain_soot_npc.webp"
+    },
+    {
+      "at": 27,
+      "end": 37,
+      "speaker": "Жаклин",
+      "ru": "Пап, а что теперь? Мы же всё сделали.",
+      "en": "Dad, what now? We've done everything."
+    },
+    {
+      "at": 38,
+      "end": 47,
+      "speaker": "Папа",
+      "ru": "Теперь — жить. Строить, сажать, путешествовать. И беречь свет.",
+      "en": "Now — we live. Build, plant, travel. And take care of the light."
     }
   ],
   "cues": [

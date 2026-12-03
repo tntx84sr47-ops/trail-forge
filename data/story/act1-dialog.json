@@ -1,0 +1,593 @@
+{
+ "version": 1,
+ "speakers": {
+  "hero": {
+   "ru": "Папа",
+   "en": "Dad"
+  },
+  "jacqueline": {
+   "ru": "Жаклин",
+   "en": "Jacqueline"
+  },
+  "adam": {
+   "ru": "Адам",
+   "en": "Adam"
+  },
+  "marta": {
+   "ru": "Марта",
+   "en": "Marta"
+  },
+  "fisher": {
+   "ru": "Рыбак Тимофей",
+   "en": "Timothy the fisher"
+  },
+  "fisher_wife": {
+   "ru": "Жена рыбака",
+   "en": "The fisher's wife"
+  },
+  "ferryman": {
+   "ru": "Паромщик",
+   "en": "The ferryman"
+  },
+  "iva": {
+   "ru": "Ива",
+   "en": "Iva"
+  }
+ },
+ "scenes": [
+  {
+   "id": "pro_arrive",
+   "quest": "prologue",
+   "step": "arrive",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Ну вот, приехали. Здесь будет наш лагерь.",
+     "en": "Here we are. This will be our camp."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Пап, тут так тихо… Даже птиц не слышно.",
+     "en": "Dad, it's so quiet… I can't even hear birds."
+    },
+    {
+     "who": "adam",
+     "ru": "Ого!",
+     "en": "Wow!"
+    },
+    {
+     "who": "hero",
+     "ru": "Сначала костёр и палатка. Остальное — завтра.",
+     "en": "Campfire and tent first. Everything else tomorrow."
+    }
+   ]
+  },
+  {
+   "id": "pro_cast",
+   "quest": "prologue",
+   "step": "cast",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Гипс чешется. И всё равно я не могу рубить дрова одной рукой.",
+     "en": "My cast itches. And I still can't chop wood with one hand."
+    },
+    {
+     "who": "hero",
+     "ru": "Зато у тебя самые зоркие глаза в семье. Будешь нашим следопытом.",
+     "en": "But you have the sharpest eyes in the family. You'll be our tracker."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Тогда я первая найду что-нибудь интересное!",
+     "en": "Then I'll be the first to find something interesting!"
+    }
+   ],
+   "note": "Jacqueline: tracks and moon symbols are highlighted for her avatar while the cast is on (any player may take this role)."
+  },
+  {
+   "id": "pro_mist",
+   "quest": "prologue",
+   "step": "first_murk",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап! Там туман… он светится лиловым и шевелится!",
+     "en": "Dad! The mist over there… it glows violet and it's moving!"
+    },
+    {
+     "who": "hero",
+     "ru": "Все к костру. Ближе к огню.",
+     "en": "Everyone to the fire. Stay close to the light."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Смотри — он боится огня! Он убегает!",
+     "en": "Look — it's afraid of the fire! It's running away!"
+    },
+    {
+     "who": "adam",
+     "ru": "Уходи, туман!",
+     "en": "Go away, fog!"
+    }
+   ],
+   "note": "Mist wisps dissolve at the campfire edge; nobody can be hurt in Family."
+  },
+  {
+   "id": "pro_fawn",
+   "quest": "prologue",
+   "step": "fawn_1",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Там олень! Маленький… и он светится!",
+     "en": "There's a deer! A little one… and it glows!"
+    },
+    {
+     "who": "hero",
+     "ru": "Он нас зовёт. Пойдём тихо.",
+     "en": "It's calling us. Let's go quietly."
+    }
+   ],
+   "note": "Glowing fawn (small Moon Deer rig) walks ahead and stops at the dead Crossroads Lantern, then fades."
+  },
+  {
+   "id": "pro_lantern_found",
+   "quest": "prologue",
+   "step": "lantern_found",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Каменный фонарь. Старый… и совсем погасший.",
+     "en": "A stone lantern. Old… and completely dark."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Тут под камнем бумажка! Это страница из дневника.",
+     "en": "There's a paper under the stone! It's a diary page."
+    },
+    {
+     "who": "hero",
+     "ru": "Здесь сказано, что нужны три лунных осколка и целый постамент.",
+     "en": "It says we need three moon shards and a whole pedestal."
+    }
+   ]
+  },
+  {
+   "id": "pro_lantern_lit",
+   "quest": "prologue",
+   "step": "lantern_lit",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Горит! Пап, он горит!",
+     "en": "It's burning! Dad, it's burning!"
+    },
+    {
+     "who": "adam",
+     "ru": "Свет!",
+     "en": "Light!"
+    },
+    {
+     "who": "hero",
+     "ru": "Туман уходит. Значит, такие фонари защищают всю дорогу.",
+     "en": "The mist is going away. So lanterns like this protect the whole road."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Тут написано: «Ива». Кто это?",
+     "en": "It says \"Iva\" here. Who is that?"
+    },
+    {
+     "who": "hero",
+     "ru": "Узнаем. Похоже, она оставила нам целую дорогу из страниц.",
+     "en": "We'll find out. Looks like she left us a whole trail of pages."
+    }
+   ],
+   "note": "Reward world_once: Crossroads Lantern lit, journal page iva_01, torch recipe, workbench 1, trail map. Cutscene: crossroads_lantern."
+  },
+  {
+   "id": "cast_sign_start",
+   "quest": "cast_signatures",
+   "step": "start",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап, а можно, чтобы все в деревне расписались на моём гипсе? Когда его снимут, я его сохраню.",
+     "en": "Dad, can everyone in the village sign my cast? When it comes off, I'll keep it."
+    },
+    {
+     "who": "hero",
+     "ru": "Отличная идея. Начнём с меня.",
+     "en": "Great idea. Let's start with me."
+    }
+   ],
+   "note": "Optional, no timer. Each signature = one friendly talk with a villager. Adam's signature is a scribble drawn in Little Explorer."
+  },
+  {
+   "id": "cast_sign_marta",
+   "quest": "cast_signatures",
+   "step": "sign_marta",
+   "lines": [
+    {
+     "who": "marta",
+     "ru": "Расписаться? Конечно, милая. Нарисую тебе рыбку — на удачу.",
+     "en": "Sign it? Of course, dear. I'll draw you a little fish — for luck."
+    }
+   ]
+  },
+  {
+   "id": "cast_sign_fisher",
+   "quest": "cast_signatures",
+   "step": "sign_fisher",
+   "lines": [
+    {
+     "who": "fisher",
+     "ru": "Ох, в первый раз расписываюсь не на долговой расписке! Держи.",
+     "en": "Oh, first time I sign something that isn't an IOU! Here you go."
+    }
+   ]
+  },
+  {
+   "id": "cast_sign_adam",
+   "quest": "cast_signatures",
+   "step": "sign_adam",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Адам нарисовал солнышко. Ну… почти солнышко.",
+     "en": "Adam drew a sun. Well… almost a sun."
+    },
+    {
+     "who": "adam",
+     "ru": "Солнце!",
+     "en": "Sun!"
+    }
+   ]
+  },
+  {
+   "id": "cast_off",
+   "quest": "cast_signatures",
+   "step": "cast_off",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Гипс сняли! Рука как новенькая. А гипс я положу в наш музей — со всеми подписями.",
+     "en": "The cast is off! My arm is good as new. And I'll put the cast in our museum — with all the signatures."
+    },
+    {
+     "who": "hero",
+     "ru": "Теперь ты и следопыт, и лучший лучник в семье. Посмотрим, кто первый попадёт в мишень.",
+     "en": "Now you're the tracker and the best archer in the family. Let's see who hits the target first."
+    }
+   ],
+   "note": "Memorial: signed cast in the family museum. Functional: Jacqueline's two-handed actions unlock (any player profile)."
+  },
+  {
+   "id": "ch1_marta_meet",
+   "quest": "ch1_bridge",
+   "step": "meet_marta",
+   "lines": [
+    {
+     "who": "marta",
+     "ru": "Путники? С той стороны реки? Мост через Тихую сгнил прямо в тумане, мы уже месяц отрезаны.",
+     "en": "Travellers? From across the river? The bridge over the Quiet rotted away in the mist, we've been cut off for a month."
+    },
+    {
+     "who": "marta",
+     "ru": "Я Марта, староста Озёрной. Рыба у нас есть, тростник есть, а вот досок и смелости не хватает.",
+     "en": "I'm Marta, elder of Lakeside. We have fish, we have reeds, but we're short of planks and courage."
+    },
+    {
+     "who": "hero",
+     "ru": "Доски мы добудем. А смелости у нас на всех хватит.",
+     "en": "We'll get the planks. And we have courage for everyone."
+    }
+   ]
+  },
+  {
+   "id": "ch1_choice",
+   "quest": "ch1_bridge",
+   "step": "choose_way",
+   "lines": [
+    {
+     "who": "marta",
+     "ru": "Можно отстроить мост — это надолго и для всех. А можно договориться со старым паромщиком, но он берёт рыбой и тростником.",
+     "en": "You can rebuild the bridge — that's for everyone, and for a long time. Or you can make a deal with the old ferryman, but he takes payment in fish and reeds."
+    }
+   ],
+   "choices": [
+    {
+     "id": "build",
+     "ru": "Построим мост",
+     "en": "We'll build the bridge",
+     "next": "ch1_build"
+    },
+    {
+     "id": "ferry",
+     "ru": "Договоримся с паромщиком",
+     "en": "We'll talk to the ferryman",
+     "next": "ch1_ferry"
+    }
+   ],
+   "note": "Both ways complete the chapter. The bridge can still be built later (village project)."
+  },
+  {
+   "id": "ch1_build",
+   "quest": "ch1_bridge",
+   "step": "build_bridge",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Опоры из камня, настил из досок, перила — чтобы Адам не упал.",
+     "en": "Stone piers, a plank deck, railings — so Adam doesn't fall."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я буду подавать гвозди. Одной рукой тоже можно!",
+     "en": "I'll hand you the nails. You can do that with one hand too!"
+    }
+   ],
+   "note": "Standard W1 blocks; the bridge is a normal player-type build with landmark flag after completion."
+  },
+  {
+   "id": "ch1_ferry",
+   "quest": "ch1_bridge",
+   "step": "ferry_deal",
+   "lines": [
+    {
+     "who": "ferryman",
+     "ru": "Рыба и тростник — и перевезу хоть всю деревню. Только ночью не повезу: туман.",
+     "en": "Fish and reeds — and I'll ferry the whole village. Just not at night: the mist."
+    },
+    {
+     "who": "hero",
+     "ru": "Договорились. А ночью мы сами постоим у берега с огнями.",
+     "en": "Deal. And at night we'll stand by the shore with lights ourselves."
+    }
+   ]
+  },
+  {
+   "id": "ch1_night",
+   "quest": "ch1_bridge",
+   "step": "night_defense",
+   "lines": [
+    {
+     "who": "marta",
+     "ru": "Туман снова идёт к реке! Зажигайте факелы!",
+     "en": "The mist is coming to the river again! Light the torches!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Ставь фонарь сюда, к забору! Видишь — они к свету не подходят.",
+     "en": "Put a lantern here, by the fence! See — they won't come near the light."
+    },
+    {
+     "who": "adam",
+     "ru": "Огонёк!",
+     "en": "Little light!"
+    }
+   ],
+   "note": "Waves of mist wisps; lanterns and fences hold them. Family: fatigue only."
+  },
+  {
+   "id": "ch1_done",
+   "quest": "ch1_bridge",
+   "step": "done",
+   "lines": [
+    {
+     "who": "marta",
+     "ru": "Вы первые за месяц, кто не испугался. Озёрная это запомнит.",
+     "en": "You're the first in a month who wasn't afraid. Lakeside will remember."
+    },
+    {
+     "who": "marta",
+     "ru": "Возьмите рецепт верёвки и лодки. Без лодки на нашем озере никуда.",
+     "en": "Take the rope and boat recipes. You can't go anywhere on our lake without a boat."
+    }
+   ],
+   "note": "Rewards: Lakeside reputation, rope + boat recipes. Visual: road across the river is open; villagers walk to the camp."
+  },
+  {
+   "id": "ch2_missing",
+   "quest": "ch2_net",
+   "step": "missing_fishers",
+   "lines": [
+    {
+     "who": "fisher_wife",
+     "ru": "Мой муж ушёл на лодке утром и не вернулся. На озере туман, а в тумане — огоньки.",
+     "en": "My husband went out in his boat this morning and didn't come back. There's mist on the lake, and lights in the mist."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Огоньки — это фонари рыбаков? Тогда мы найдём их по свету!",
+     "en": "Are the lights the fishers' lanterns? Then we'll find them by the light!"
+    }
+   ]
+  },
+  {
+   "id": "ch2_found",
+   "quest": "ch2_net",
+   "step": "fisher_found",
+   "lines": [
+    {
+     "who": "fisher",
+     "ru": "Спасибо! Лодку перевернуло — это Ил, старый сом. Он всегда был спокойным, а теперь глаза у него лиловые.",
+     "en": "Thank you! My boat flipped — it was Il, the old catfish. He was always calm, but now his eyes are violet."
+    },
+    {
+     "who": "hero",
+     "ru": "Значит, его тронула Хмарь. Будем ловить — бережно.",
+     "en": "Then the Murk has touched him. We'll catch him — gently."
+    },
+    {
+     "who": "fisher",
+     "ru": "Нужна крепкая сеть и приманка. И тот, кто умеет грести.",
+     "en": "You need a strong net and bait. And someone who can row."
+    }
+   ]
+  },
+  {
+   "id": "ch2_boss_intro",
+   "quest": "ch2_net",
+   "step": "boss_il",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Я гребу, а ты держи сеть. Как только он выплывет — кидай!",
+     "en": "I'll row, you hold the net. As soon as he comes up — throw!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я готова! Смотри — пузыри, он там!",
+     "en": "I'm ready! Look — bubbles, he's there!"
+    }
+   ],
+   "note": "Boss Il, 2 stations: boat and net. Solo: sequential or companion takes a station."
+  },
+  {
+   "id": "ch2_il_calm",
+   "quest": "ch2_net",
+   "step": "il_calmed",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Он успокоился… Глаза больше не лиловые. Пап, он нас не боится!",
+     "en": "He calmed down… His eyes aren't violet any more. Dad, he's not afraid of us!"
+    },
+    {
+     "who": "fisher",
+     "ru": "Сорок лет его знаю — впервые вижу, чтобы Ил сам подплыл к лодке.",
+     "en": "I've known him forty years — first time I've seen Il swim up to a boat himself."
+    }
+   ],
+   "note": "Reward: improved net, fishing rod 2. Visual: part of the lake turns clear (region progress ~0.35). Album card: Il — Healed."
+  },
+  {
+   "id": "ch2_lantern_bottom",
+   "quest": "ch2_net",
+   "step": "lantern_on_bottom",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап, там, на дне, что-то светится. Совсем чуть-чуть.",
+     "en": "Dad, something is glowing down there on the bottom. Just a tiny bit."
+    },
+    {
+     "who": "hero",
+     "ru": "В дневнике Ивы сказано: Озёрный Фонарь стоит на дне, в старом святилище.",
+     "en": "Iva's diary says the Lake Lantern stands on the bottom, in an old shrine."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Значит, мы туда спустимся?",
+     "en": "So we're going down there?"
+    },
+    {
+     "who": "hero",
+     "ru": "Обязательно. Но сначала — отдых и горячий ужин.",
+     "en": "Definitely. But first — rest and a hot supper."
+    }
+   ],
+   "note": "Memorial: journal page iva_04 'The Lantern on the bottom'. Lake Lantern is lit in chapter 3, not here."
+  },
+  {
+   "id": "ch3_enter",
+   "quest": "ch3_shrine",
+   "step": "enter",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Три зала, и в каждом рычаг с луной. Опустим воду — пройдём дальше.",
+     "en": "Three halls, and a lever with a moon in each. Lower the water — and we go further."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Тут знак — полумесяц. И вот ещё — полная луна. Их надо нажимать по порядку!",
+     "en": "There's a sign — a crescent. And here — a full moon. We have to press them in order!"
+    }
+   ],
+   "note": "Moon-plate puzzle; symbols highlighted for the tracker role."
+  },
+  {
+   "id": "ch3_grotto",
+   "quest": "ch3_shrine",
+   "step": "grotto",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Слишком узко, я не пролезу.",
+     "en": "Too narrow, I won't fit."
+    },
+    {
+     "who": "jacqueline",
+     "ru": "А я пролезу! Подержи мой фонарь… нет, лучше я его возьму с собой.",
+     "en": "But I will! Hold my lantern… no, I'd better take it with me."
+    }
+   ],
+   "note": "Small-avatar passage (any small avatar or companion can take it)."
+  },
+  {
+   "id": "ch3_marks",
+   "quest": "ch3_shrine",
+   "step": "crew_marks",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Пап, смотри: камень из Фонаря выломан. И тут нарисована ржавая шестерёнка.",
+     "en": "Dad, look: the stone has been broken out of the Lantern. And there's a rusty gear drawn here."
+    },
+    {
+     "who": "hero",
+     "ru": "Значит, свет гаснет не сам. Кто-то его ворует.",
+     "en": "So the light isn't going out by itself. Someone is stealing it."
+    }
+   ]
+  },
+  {
+   "id": "ch3_tinnik",
+   "quest": "ch3_shrine",
+   "step": "boss_tinnik",
+   "lines": [
+    {
+     "who": "hero",
+     "ru": "Что-то шевелится в иле… Он растёт, пока в зале вода!",
+     "en": "Something is moving in the silt… It grows while there's water in the hall!"
+    },
+    {
+     "who": "jacqueline",
+     "ru": "Я держу рычаг, а ты свети на него!",
+     "en": "I'll hold the lever, you shine on him!"
+    }
+   ]
+  },
+  {
+   "id": "ch3_lantern_lit",
+   "quest": "ch3_shrine",
+   "step": "lake_lantern_lit",
+   "lines": [
+    {
+     "who": "jacqueline",
+     "ru": "Свет идёт прямо сквозь воду! Всё озеро светится!",
+     "en": "The light goes right through the water! The whole lake is shining!"
+    },
+    {
+     "who": "marta",
+     "ru": "Я с берега видела — над озером будто луна взошла. Спасибо вам, Хранители.",
+     "en": "I saw it from the shore — as if a moon rose over the lake. Thank you, Keepers."
+    },
+    {
+     "who": "hero",
+     "ru": "Хранители? Мы просто… соседи.",
+     "en": "Keepers? We're just… neighbours."
+    },
+    {
+     "who": "marta",
+     "ru": "Вот такие соседи и были Хранителями.",
+     "en": "Neighbours like you were the Keepers."
+    }
+   ],
+   "note": "world_once: Lake Lantern lit, region lake → clear. Rewards: moon shard 2, breathing tube. Cutscene: lake_lantern."
+  }
+ ]
+}

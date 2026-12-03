@@ -57,12 +57,32 @@
   ],
   "lines": [
     {
-      "at": 9.0,
-      "end": 20.52,
-      "speaker": "Ива",
-      "portrait": "painted/set9/portraits/keeper_iva.webp",
-      "ru": "У каждого света есть своя история. Смотри — даже Хмарь не погасила этот маленький огонёк.",
-      "en": "Every light has a story. Look — even the mist could not put out this little spark."
+      "at": 6,
+      "end": 12,
+      "speaker": "Папа",
+      "ru": "Вот здесь и будет наш лагерь. Сначала костёр.",
+      "en": "This is where our camp will be. Campfire first."
+    },
+    {
+      "at": 13,
+      "end": 20,
+      "speaker": "Жаклин",
+      "ru": "Пап… туман светится. И он идёт к нам!",
+      "en": "Dad… the mist is glowing. And it's coming towards us!"
+    },
+    {
+      "at": 21,
+      "end": 27,
+      "speaker": "Папа",
+      "ru": "Все к огню. Смотри — он боится света.",
+      "en": "Everyone to the fire. Look — it's afraid of the light."
+    },
+    {
+      "at": 28,
+      "end": 35,
+      "speaker": "Жаклин",
+      "ru": "Там оленёнок… он светится! Он нас зовёт.",
+      "en": "There's a fawn… it's glowing! It's calling us."
     }
   ],
   "cues": [

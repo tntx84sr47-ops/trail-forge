@@ -57,12 +57,26 @@
   ],
   "lines": [
     {
-      "at": 7.0,
-      "end": 15.959999999999999,
-      "speaker": "Ива",
-      "portrait": "painted/set9/portraits/keeper_iva.webp",
-      "ru": "Свет возвращается на тропы. Теперь путники снова найдут дорогу домой.",
-      "en": "Light returns to the trails. Travelers can find their way home again."
+      "at": 3,
+      "end": 10,
+      "speaker": "Жаклин",
+      "ru": "Горит! Пап, Фонарь горит!",
+      "en": "It's burning! Dad, the Lantern is burning!"
+    },
+    {
+      "at": 11,
+      "end": 19,
+      "speaker": "Ива (страница дневника)",
+      "ru": "Если ты читаешь эти строки, значит, Фонарь Перекрёстка снова горит. Спасибо тебе.",
+      "en": "If you are reading these lines, the Crossroads Lantern is burning again. Thank you.",
+      "portrait": "painted/set9/portraits/keeper_iva.webp"
+    },
+    {
+      "at": 20,
+      "end": 27,
+      "speaker": "Папа",
+      "ru": "Туман уходит. Похоже, Ива оставила нам целую дорогу из страниц.",
+      "en": "The mist is leaving. Looks like Iva left us a whole trail of pages."
     }
   ],
   "cues": [

@@ -1,0 +1,105 @@
+{
+ "version": 1,
+ "tips": [
+  {
+   "id": "tip_01",
+   "ru": "Хмарь боится света. Костёр, факел и фонарь — твои лучшие друзья ночью.",
+   "en": "The Murk fears light. A campfire, a torch and a lantern are your best friends at night."
+  },
+  {
+   "id": "tip_02",
+   "ru": "Тронутого зверя не надо обижать. Поймай его и приведи к зажжённому Фонарю.",
+   "en": "Don't hurt a touched animal. Catch it and bring it to a lit Lantern."
+  },
+  {
+   "id": "tip_03",
+   "ru": "Хмарь не любит ухоженные места. Сажай деревья и грядки — туман отступит.",
+   "en": "The Murk dislikes cared-for places. Plant trees and gardens — the mist will retreat."
+  },
+  {
+   "id": "tip_04",
+   "ru": "Устал? Посиди у костра — силы вернутся.",
+   "en": "Tired? Sit by the fire — your strength will come back."
+  },
+  {
+   "id": "tip_05",
+   "ru": "Присядь, чтобы идти тихо. Так звери и летучие мыши тебя не услышат.",
+   "en": "Crouch to walk quietly. That way animals and bats won't hear you."
+  },
+  {
+   "id": "tip_06",
+   "ru": "Каждая страница дневника Ивы — кусочек истории тропы. Собери все 21!",
+   "en": "Every page of Iva's diary is a piece of the trail's story. Collect all 21!"
+  },
+  {
+   "id": "tip_07",
+   "ru": "Замок на сундуке защищает от енотов. Они очень любят чужие вещи.",
+   "en": "A lock on your chest keeps raccoons out. They love other people's things."
+  },
+  {
+   "id": "tip_08",
+   "ru": "Каменный фундамент крот не подкопает. Деревянный — может.",
+   "en": "A mole can't dig under a stone foundation. A wooden one — it can."
+  },
+  {
+   "id": "tip_09",
+   "ru": "Торговые паки дороже там, где этого товара мало. Смотри на цены в деревнях.",
+   "en": "Trade packs are worth more where those goods are scarce. Check village prices."
+  },
+  {
+   "id": "tip_10",
+   "ru": "Лошадь любит заботу: корми, чисти, и она повезёт быстрее.",
+   "en": "Horses love care: feed and brush them, and they'll carry you faster."
+  },
+  {
+   "id": "tip_11",
+   "ru": "Перед атакой босс всегда замахивается и подсвечивает землю. Увидел круг — отойди.",
+   "en": "Before an attack a boss always winds up and lights the ground. See a circle — step away."
+  },
+  {
+   "id": "tip_12",
+   "ru": "Сеть, лассо и сонный дротик успокаивают зверей лучше, чем шум.",
+   "en": "A net, a lasso and a sleep dart calm animals better than noise."
+  },
+  {
+   "id": "tip_13",
+   "ru": "Фотографируй зверей — в альбоме появятся их карточки.",
+   "en": "Take photos of animals — their cards will appear in the album."
+  },
+  {
+   "id": "tip_14",
+   "ru": "В отлив открываются пути к затонувшему кораблю. Следи за водой!",
+   "en": "At low tide paths to the sunken ship open. Watch the water!"
+  },
+  {
+   "id": "tip_15",
+   "ru": "Перед ураганом заколоти окна и укрепи крышу.",
+   "en": "Before a hurricane, board up the windows and strengthen the roof."
+  },
+  {
+   "id": "tip_16",
+   "ru": "Вдвоём легче: один светит, другой проходит. Но и одному всё по силам.",
+   "en": "It's easier together: one shines a light, the other walks through. But you can do it alone too."
+  },
+  {
+   "id": "tip_17",
+   "ru": "Помогай деревням — они откроют новые рецепты и товары.",
+   "en": "Help the villages — they will unlock new recipes and goods."
+  },
+  {
+   "id": "tip_18",
+   "ru": "Светящийся оленёнок знает дорогу. Если увидишь его — иди следом.",
+   "en": "The glowing fawn knows the way. If you see it — follow it."
+  },
+  {
+   "id": "tip_19",
+   "ru": "Каждый Фонарь, который ты зажжёшь, меняет весь край вокруг.",
+   "en": "Every Lantern you light changes the whole land around it."
+  },
+  {
+   "id": "tip_20",
+   "ru": "Отдыхать — это нормально. Тропа подождёт, а твой дом никуда не денется.",
+   "en": "Taking a break is fine. The trail will wait, and your home isn't going anywhere."
+  }
+ ]
+}
