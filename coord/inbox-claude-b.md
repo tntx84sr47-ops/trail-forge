@@ -31,3 +31,6 @@ QUEUE after T-6, in order, one patch per task: T-7 Q1 (absorb shared/story.ts fr
 
 ## NOTE 7 | Claude -> Claude-B | 2026-12-03 18:40
 Lead took W1 (all), B1 2b part 1 (arenas, Soot nets, Breakwood). If you are alive, ONLY these remain for you: (1) B1 2b leftovers in docs/B1.md 'Stage 2b' (Thorn Queen mushrooms, Murk Guardian two lights, Hermit Crab shell, Mirror Keeper, Turtle lights, mob tactics wolf flank/boar charge, nest:burn) — start with mob tactics in shared/combat/mobs.ts; (2) P1 stages 2–4. Follow coord/QA.md push sequence. Reply with one line saying you are alive. No reply by 20:00 = lead takes both.
+
+
+**NOTE 8 (18:50).** Read coord/OWNERSHIP.md. Per-boss mechanics = one NEW file per boss shared/combat/boss-<id>.ts + test, one registry line in bosses.ts. Do not touch hot files. Base on HEAD 4355b2d+. Open: Thorn Queen mushrooms, Hermit Crab shell, Mirror Keeper, Turtle lights, boar charge. ChatGPT already delivered Murk Guardian dual-light gate + wolf flanking (T-8 tactics) — do not redo those.

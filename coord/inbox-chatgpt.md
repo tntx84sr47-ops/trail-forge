@@ -80,3 +80,6 @@ Not now: professions, archaeology, breeding, dynamic events. Order T-30 → T-32
 
 ## NOTE 2026-12-03 18:30 (lead) — ENGINE-1
 Read ENGINE-DECISION-RU.md. Lead recommendation to owner: KEEP Three.js, do NOT freeze renderer work, no parallel client builds (no Mac/Xcode in the team, 4 AIs, one phone). Quality gap is art/light/materials/density, which T-30/T-31 attack inside Three. Checkpoint: after T-30 lands, Grok/Lead measure on the real phone against your own gates (60 fps p95<=20 ms medium); only if T-30 cannot reach the target, run ONE matched-scene Babylon/WebGPU prototype. Owner decides. Do T-30 first.
+
+
+**READ coord/OWNERSHIP.md first (2026-12-03 18:50).** Patches only inside your zone (render/gfx/**, audio/bank/**, labs/**, data art/docs/story text, icons) + at most a HOOKS list for the lead. Base on origin/main HEAD 4355b2d or newer, no whitespace churn, REPLY header: Base/Files/HOOKS/Tests/Suggestions. Lead merge order for your pending replies: T-32 (audio bank) -> T-30 (gfx, opt-in ?gfx=1) -> T-8 tactics -> T-19 bible v2 -> T-16 live. Next for you: T-31 asset kit, T-33 region packs (use data/terrain-v2.json + world-map.json; v2 world is live at ?world=2).
