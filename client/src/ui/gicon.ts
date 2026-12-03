@@ -1,4 +1,5 @@
 import { ITEMS } from '../data/items';
+import { pictureUrl } from '../assets/manifest';
 
 /**
  * Icons: painted PNGs (client/public/icons/<id>.png, 128 px, drawn by the art AI) win;
@@ -30,7 +31,8 @@ export function gi(id: string, extraClass = ''): string {
   if (!hasIcon(id)) return '';
   const base = import.meta.env.BASE_URL ?? '/';
   const file = PNG.has(ALIAS[id] ?? id) ? `${ALIAS[id] ?? id}.png` : `${id}.svg`;
-  return `<img class="gi${extraClass ? ' ' + extraClass : ''}" src="${base}icons/${file}" alt="" draggable="false" decoding="async" data-gi="${id}">`;
+  const src = file.endsWith('.png') ? pictureUrl(`${base}icons/${file}`) : `${base}icons/${file}`;
+  return `<img class="gi${extraClass ? ' ' + extraClass : ''}" src="${src}" alt="" draggable="false" decoding="async" data-gi="${id}">`;
 }
 
 /** Swap a known item emoji for its SVG icon; anything else (e.g. biome/goal symbols) is returned as is. */

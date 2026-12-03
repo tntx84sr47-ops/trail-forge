@@ -1,3 +1,4 @@
+import { cssImage } from '../assets/manifest';
 /** Set-7 painted art: URLs relative to the app base, plus the boot screen / menu backgrounds. */
 export const assetUrl = (path: string): string => `${import.meta.env.BASE_URL ?? './'}assets/${path}`;
 
@@ -20,7 +21,8 @@ export function dismissBoot(): void {
   window.setTimeout(() => el.remove(), 700);
 }
 
-const abs = (path: string): string => `url("${new URL(assetUrl(path), document.baseURI).href}")`;
+/** CSS image for an asset: image-set(AVIF, WebP, original) from the P1 pipeline, plain url() in dev. */
+const abs = (path: string): string => cssImage(assetUrl(path));
 
 /** ui2 pictures used by the CSS skin (style.css reads them as --u2-<name>). */
 const UI2 = [
@@ -61,5 +63,7 @@ export function applyScreenArt(): void {
   root.setProperty('--art-title', abs('screens/title_background.jpg'));
   root.setProperty('--art-menu', abs('screens/menu_background.jpg'));
   for (const name of UI2) root.setProperty(`--u2-${name.replace(/_/g, '-')}`, abs(`ui2/${name}.png`));
+  root.setProperty('--ui-minimap-frame', abs('ui/minimap_frame.png'));
+  root.setProperty('--ui-button-green', abs('ui/button_green.png'));
   document.documentElement.classList.add('ui2');
 }

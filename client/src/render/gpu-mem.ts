@@ -124,6 +124,74 @@ function bpp(fmt: number): number {
   }
 }
 
+/** Compressed internal formats: [block width, block height, bytes per block]. */
+function blockOf(fmt: number): [number, number, number] | null {
+  switch (fmt) {
+    case 0x83f0: // DXT1 RGB
+    case 0x83f1: // DXT1 RGBA
+    case 0x8c4c: // sRGB DXT1
+    case 0x8c4d:
+    case 0x8d64: // ETC1
+    case 0x9274: // ETC2 RGB8
+    case 0x9275: // ETC2 sRGB8
+    case 0x9276: // ETC2 RGB8 punchthrough A1
+    case 0x9277:
+    case 0x9270: // EAC R11
+    case 0x9271:
+    case 0x8dbb: // RGTC1
+    case 0x8dbc:
+      return [4, 4, 8];
+    case 0x83f2: // DXT3
+    case 0x83f3: // DXT5
+    case 0x8c4e:
+    case 0x8c4f:
+    case 0x9278: // ETC2 RGBA8 EAC
+    case 0x9279:
+    case 0x9272: // EAC RG11
+    case 0x9273:
+    case 0x8e8c: // BPTC (BC7)
+    case 0x8e8d:
+    case 0x8e8e:
+    case 0x8e8f:
+    case 0x8dbd: // RGTC2
+    case 0x8dbe:
+      return [4, 4, 16];
+    case 0x8c00: // PVRTC 4bpp
+    case 0x8c02:
+      return [4, 4, 8];
+    case 0x8c01: // PVRTC 2bpp
+    case 0x8c03:
+      return [8, 4, 8];
+  }
+  // ASTC: 0x93B0..0x93BD (linear), 0x93D0..0x93DD (sRGB), 16 bytes per block
+  const astc = [
+    [4, 4],
+    [5, 4],
+    [5, 5],
+    [6, 5],
+    [6, 6],
+    [8, 5],
+    [8, 6],
+    [8, 8],
+    [10, 5],
+    [10, 6],
+    [10, 8],
+    [10, 10],
+    [12, 10],
+    [12, 12],
+  ];
+  const i = fmt >= 0x93d0 && fmt <= 0x93dd ? fmt - 0x93d0 : fmt >= 0x93b0 && fmt <= 0x93bd ? fmt - 0x93b0 : -1;
+  if (i >= 0) return [astc[i]![0]!, astc[i]![1]!, 16];
+  return null;
+}
+
+/** Bytes of one w×h level in this internal format (block formats round up to whole blocks). */
+function levelBytes(fmt: number, w: number, h: number): number {
+  const b = blockOf(fmt);
+  if (b) return Math.ceil(w / b[0]) * Math.ceil(h / b[1]) * b[2];
+  return w * h * bpp(fmt);
+}
+
 function srcDims(src: unknown): [number, number] {
   const s = src as { videoWidth?: number; naturalWidth?: number; width?: number; videoHeight?: number; naturalHeight?: number; height?: number } | null;
   if (!s) return [0, 0];
@@ -195,13 +263,13 @@ export function instrumentGl(glIn: WebGLRenderingContext | WebGL2RenderingContex
   });
   wrap('texStorage2D', (target: number, levels: number, ifmt: number, w: number, h: number) => {
     let bytes = 0;
-    for (let l = 0; l < levels; l++) bytes += Math.max(1, w >> l) * Math.max(1, h >> l) * bpp(ifmt);
+    for (let l = 0; l < levels; l++) bytes += levelBytes(ifmt, Math.max(1, w >> l), Math.max(1, h >> l));
     const faces = target === 0x8513 ? 6 : 1;
     put(target, 0, bytes * faces);
   });
   wrap('texStorage3D', (target: number, levels: number, ifmt: number, w: number, h: number, d: number) => {
     let bytes = 0;
-    for (let l = 0; l < levels; l++) bytes += Math.max(1, w >> l) * Math.max(1, h >> l) * (target === 0x8c1a ? d : Math.max(1, d >> l)) * bpp(ifmt);
+    for (let l = 0; l < levels; l++) bytes += levelBytes(ifmt, Math.max(1, w >> l), Math.max(1, h >> l)) * (target === 0x8c1a ? d : Math.max(1, d >> l));
     put(target, 0, bytes);
   });
   wrap('compressedTexImage2D', (...a: unknown[]) => {

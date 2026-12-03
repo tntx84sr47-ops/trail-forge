@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GameEvent } from '@shared/index.ts';
 import { assetUrl } from '../ui/art';
+import { pictureUrl } from '../assets/manifest';
 
 /** Painted effect ribbons (assets/fx/fx_<name>.png): 6 frames of 256 px, drawn once into one small atlas. */
 export const STRIP_NAMES = [
@@ -157,7 +158,7 @@ export class SpriteStrips {
               resolve();
             };
             img.onerror = () => resolve();
-            img.src = assetUrl(`fx/fx_${name}.png`);
+            img.src = pictureUrl(assetUrl(`fx/fx_${name}.png`)); // P1: WebP/AVIF at 768 px (atlas cells are 128)
           }),
       ),
     );

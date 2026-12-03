@@ -4,26 +4,17 @@ import { attachGlbRocks } from './rocks.ts';
 import { fx } from './fx.ts';
 import { applyWind } from './wind.ts';
 import { SKY_GLSL, type SkyRig } from './sky.ts';
+import { texture } from '../assets/loader.ts';
 
 const SIZE = 1600;
 const PATHS = 6;
-const texLoader = new THREE.TextureLoader();
 
 function loadRepeat(url: string, rep = 48): THREE.Texture {
-  const t = texLoader.load(url);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(rep, rep);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
+  return texture(url, { wrap: true, repeat: rep, anisotropy: 4, priority: 'core' });
 }
 
 function loadNor(url: string, rep = 48): THREE.Texture {
-  const t = texLoader.load(url);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(rep, rep);
-  t.anisotropy = 4;
-  return t;
+  return texture(url, { normal: true, wrap: true, repeat: rep, anisotropy: 4, priority: 'near' });
 }
 
 /** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */

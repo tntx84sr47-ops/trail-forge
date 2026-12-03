@@ -49,6 +49,7 @@ import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrad
 import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
 import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
+import { initAssetLoader, loadTexture, loaderStats, trackModelLoads, afterFirstFrame } from './assets/loader';
 import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
@@ -207,6 +208,8 @@ renderer.setClearColor(0xc8daf0, 1);
 
 const gl = renderer.getContext();
 if (memRequested()) instrumentGl(gl);
+initAssetLoader(renderer);
+trackModelLoads();
 const forceGpuPath = new URLSearchParams(location.search).has('gpu');
 const isSoftware =
   !forceGpuPath &&
@@ -438,6 +441,10 @@ function refreshTfApi() {
     /** P1: GPU memory — GL allocations (with ?mem / ?bench) and the scene's textures/geometries. */
     gpuMem() {
       return gpuMemory(scene, renderer);
+    },
+    /** P1: texture loader counters (KTX2 / fallbacks / failures / bytes, queue length) */
+    assets() {
+      return { ...loaderStats, pending: loaderStats.pending(), activeKeys: [...loaderStats.activeKeys] };
     },
     stats() {
       const info = renderer.info;
@@ -751,14 +758,15 @@ setInterval(() => {
   net.sendPose({ x: pp.position.x, y: pp.position.y, z: pp.position.z, yaw: pp.yaw, anim: pp.anim, mounted: pp.mounted });
 }, 100);
 
-const texLoader = new THREE.TextureLoader();
 let heroEpoch = 0;
+// companions stand next to the hero at start: part of the start scene
+const charTex = (file: string) => loadTexture(`./assets/characters/${file}`, { priority: 'core' });
 // Stylized procedural rigs (Quaternius GLB skins fragment with armature×100 — keep loaders in actors/ for later).
 Promise.all([
-  texLoader.loadAsync('./assets/characters/jacqueline-portrait.png'),
-  texLoader.loadAsync('./assets/characters/jacqueline-shirt.jpg'),
-  texLoader.loadAsync('./assets/characters/jacqueline-jeans.jpg'),
-  texLoader.loadAsync('./assets/characters/jacqueline-cast.jpg'),
+  charTex('jacqueline-portrait.png'),
+  charTex('jacqueline-shirt.jpg'),
+  charTex('jacqueline-jeans.jpg'),
+  charTex('jacqueline-cast.jpg'),
 ])
   .then(([face, shirt, jeans, cast]) => {
     heroTextures = { face, shirt, jeans, cast };
@@ -770,9 +778,9 @@ Promise.all([
   .catch((err) => console.warn('hero textures', err));
 
 Promise.all([
-  texLoader.loadAsync('./assets/characters/adam-portrait.png'),
-  texLoader.loadAsync('./assets/characters/companion-tee.jpg'),
-  texLoader.loadAsync('./assets/characters/companion-trousers.jpg'),
+  charTex('adam-portrait.png'),
+  charTex('companion-tee.jpg'),
+  charTex('companion-trousers.jpg'),
 ])
   .then(([face, shirt, pants]) => {
     adamTextures = { face, shirt, pants };
@@ -1389,6 +1397,7 @@ function frame(now: number) {
   if (!bootDismissed) {
     bootDismissed = true;
     dismissBoot();
+    afterFirstFrame(); // P1: background textures start now; window.__tfLoad.coreReady when the start scene is in
   }
   requestAnimationFrame(frame);
 }

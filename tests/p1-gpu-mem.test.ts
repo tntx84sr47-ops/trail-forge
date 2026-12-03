@@ -56,6 +56,18 @@ describe('P1 GPU memory accounting', () => {
 
     gl.deleteTexture(a as WebGLTexture);
     expect(glMemory()!.textureBytes).toBe(1024 * 1024 + 256 * 1024);
+
+    // three.js allocates compressed textures with texStorage2D: block formats, not 4 bytes a texel
+    const c = gl.obj();
+    gl.bindTexture(0x0de1, c as WebGLTexture);
+    gl.texStorage2D(0x0de1, 3, 0x9274 /* ETC2 RGB8: 8 bytes per 4×4 */, 8, 8);
+    // 8×8 → 4 blocks, 4×4 → 1, 2×2 → 1 (whole block): 6 × 8 bytes
+    expect(glMemory()!.textureBytes - (1024 * 1024 + 256 * 1024)).toBe(48);
+    gl.deleteTexture(c as WebGLTexture);
+    const d = gl.obj();
+    gl.bindTexture(0x0de1, d as WebGLTexture);
+    gl.texStorage2D(0x0de1, 1, 0x93d0 /* sRGB ASTC 4×4: 16 bytes per block */, 1024, 1024);
+    expect(glMemory()!.textureBytes - (1024 * 1024 + 256 * 1024)).toBe(1024 * 1024);
   });
 
   it('scene view dedupes textures that share a Source and reads shader uniforms', () => {

@@ -26,3 +26,4 @@ server/dist
 
 # P1: measure-load screenshots (large, regenerated on demand)
 docs/load/shots/
+.cache/

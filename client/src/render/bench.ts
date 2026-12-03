@@ -169,6 +169,11 @@ export class Bench {
     st.timeOfDay = 0.38;
     st.weather = 'clear';
     if (this.phase === 'warm') {
+      // P1 measure-load: hold the flight until every texture is in (window.__tfBenchHold set by the script)
+      if ((window as unknown as { __tfBenchHold?: boolean }).__tfBenchHold) {
+        this.phaseAt = now;
+        return;
+      }
       if (!this.phaseAt) this.phaseAt = now;
       if (now - this.phaseAt > WARM_MS) this.next(now);
     } else if (this.phase === 'settle' && now - this.phaseAt > SETTLE_MS) {

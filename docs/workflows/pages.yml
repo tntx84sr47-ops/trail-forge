@@ -20,9 +20,15 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # P1: encoded pictures (KTX2 / WebP / AVIF) by content hash — only new or changed art is encoded
+      - uses: actions/cache@v4
+        with:
+          path: .cache/tf-assets
+          key: tf-assets-${{ hashFiles('client/assets.config.mjs', 'client/scripts/build-assets.mjs') }}-${{ github.sha }}
+          restore-keys: |
+            tf-assets-${{ hashFiles('client/assets.config.mjs', 'client/scripts/build-assets.mjs') }}-
+            tf-assets-
       - run: npm run build
-        env:
-          VITE_TF_SERVER: ${{ vars.TF_SERVER_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

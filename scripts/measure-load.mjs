@@ -13,6 +13,8 @@
  *   --no-load / --no-mem skip a part
  *   --shots              screenshots → docs/load/shots/<tag>-<spot>-<day|night>.png (not committed)
  *   --chrome <path>      browser binary (default: Playwright's Chromium, else /usr/bin/google-chrome)
+ *   --keep-bptc          let SwiftShader use BC7 (by default hidden: its software BC7 decode is nothing like a phone)
+ *   --no-phone-cpu       do not pause frames while the start scene transcodes (see PHONE_CPU below)
  *
  * What is measured (see docs/LOAD.md for the definitions)
  *   firstFrameMs   navigation start → the first rendered game frame
@@ -48,7 +50,7 @@ const VIEW = { width: 956, height: 440 };
 const DPR = 3;
 const UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
-const GAME_QUERY = '?gpu=1&mem=1&q=medium';
+const GAME_QUERY = '?gpu=1&mem=1&q=medium&ktx=1' + (process.env.TF_QUERY_EXTRA ?? '');
 const IDLE_QUIET_MS = 1500;
 
 if (!existsSync(join(DIST, 'game', 'index.html'))) {
@@ -113,6 +115,26 @@ const cloneStats = (m) => new Map([...m].map(([k, v]) => [k, { ...v }]));
 const MB = (b) => Math.round((b / 1048576) * 100) / 100;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Until the texture loader has nothing queued (P1 builds) or the network is quiet (older builds).
+ *  SwiftShader rendering starves the KTX2 transcoder worker on a small CI box, so frames are paused
+ *  (window.__tfIdle) while waiting — on a phone the GPU renders and the worker has its own core. */
+async function settleAssets(page, maxMs = 240_000) {
+  await page.evaluate(() => (window.__tfIdle = true));
+  const t0 = Date.now();
+  for (;;) {
+    const st = await page.evaluate(() => window.__tf?.assets?.() ?? null).catch(() => null);
+    const a = server.activity();
+    const quiet = a.inflight === 0 && a.quietMs > 2000;
+    if ((st ? st.pending === 0 : true) && quiet) break;
+    if (Date.now() - t0 > maxMs) {
+      console.warn('  assets did not settle', JSON.stringify(st));
+      break;
+    }
+    await sleep(500);
+  }
+  await page.evaluate(() => (window.__tfIdle = false));
+}
+
 /** Marks taken in the page: first game frame and HUD interactive. Runs before any page script. */
 const MARKS = () => {
   const m = { firstFrame: null, hud: null };
@@ -137,6 +159,39 @@ const MARKS = () => {
   requestAnimationFrame(poll);
 };
 
+/** SwiftShader decodes BC7 (BPTC) in software at upload — seconds per 1024² texture, nothing like a phone,
+ *  where ETC1S becomes ETC2 / ASTC and uploads as is. Hiding BPTC makes KTX2Loader pick BC1/BC3, which
+ *  SwiftShader decodes cheaply — the closest this machine gets to the phone path. */
+const HIDE_BPTC = () => {
+  for (const C of [WebGL2RenderingContext, WebGLRenderingContext]) {
+    const ge = C.prototype.getExtension;
+    C.prototype.getExtension = function (name) {
+      return /bptc/i.test(name) ? null : ge.call(this, name);
+    };
+    const gs = C.prototype.getSupportedExtensions;
+    C.prototype.getSupportedExtensions = function () {
+      return (gs.call(this) ?? []).filter((n) => !/bptc/i.test(n));
+    };
+  }
+};
+
+/** Two cores here, and SwiftShader rendering takes both, so the KTX2 transcoder worker starves (a 1024²
+ *  ETC1S texture then takes seconds instead of ~20 ms). A phone renders on the GPU and has 6 cores. So, from
+ *  the first frame until the build reports its start scene ready (window.__tfLoad.coreReady), frames are
+ *  paused (window.__tfIdle) — the worker gets a core, as on the phone. Builds without __tfLoad are not touched. */
+const PHONE_CPU = () => {
+  const tick = () => {
+    const ld = window.__tfLoad;
+    if (ld && !ld.coreReady) window.__tfIdle = true;
+    else if (ld && ld.coreReady) {
+      window.__tfIdle = false;
+      return;
+    }
+    setTimeout(tick, 20);
+  };
+  tick();
+};
+
 async function newContext() {
   const ctx = await browser.newContext({
     viewport: VIEW,
@@ -147,6 +202,8 @@ async function newContext() {
     serviceWorkers: 'allow',
   });
   await ctx.addInitScript(MARKS);
+  if (!flag('keep-bptc')) await ctx.addInitScript(HIDE_BPTC);
+  if (!flag('no-phone-cpu')) await ctx.addInitScript(PHONE_CPU);
   return ctx;
 }
 
@@ -256,8 +313,10 @@ if (!flag('no-load')) {
     console.log(`\n[${name}] cold…`);
     const cold = await measureNav(page, maxMs);
     if (!report.gpuStart) {
+      await settleAssets(page);
       await sleep(1500);
       report.gpuStart = await gpuAtStart(page);
+      report.assets = await page.evaluate(() => window.__tf?.assets?.() ?? null).catch(() => null);
     }
     // let the service worker finish installing / filling before the repeat visit
     await page
@@ -286,8 +345,12 @@ if (!flag('no-load')) {
 if (!flag('no-mem')) {
   console.log('\n[mem] ?bench=1 flight (low / medium / high × 5 spots)…');
   const ctx = await newContext();
+  await ctx.addInitScript(() => (window.__tfBenchHold = true));
   const page = await ctx.newPage();
-  await page.goto(GAME + '?gpu=1&bench=1&mem=1', { waitUntil: 'domcontentloaded' });
+  await page.goto(GAME + '?gpu=1&bench=1&mem=1&ktx=1', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.__tfBench, null, { timeout: 120_000 });
+  await settleAssets(page);
+  await page.evaluate(() => (window.__tfBenchHold = false));
   await page.waitForFunction(() => window.__tfBench?.done === true, null, { timeout: 900_000, polling: 1000 });
   const bench = await page.evaluate(() => window.__tfBench);
   report.bench = bench;
@@ -305,7 +368,7 @@ if (flag('shots')) {
   mkdirSync(dir, { recursive: true });
   const ctx = await newContext();
   const page = await ctx.newPage();
-  await page.goto(GAME + '?gpu=1&q=medium', { waitUntil: 'domcontentloaded' });
+  await page.goto(GAME + '?gpu=1&q=medium&ktx=1', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.__tf?.goCamp, null, { timeout: 120_000 });
   await page.evaluate(() => {
     const gate = document.getElementById('rotateGate');
@@ -314,11 +377,7 @@ if (flag('shots')) {
     window.__tfIdle = false;
   });
   // all assets in
-  for (let i = 0; i < 600; i++) {
-    const a = server.activity();
-    if (a.inflight === 0 && a.quietMs > 2000) break;
-    await sleep(200);
-  }
+  await settleAssets(page);
   await page.addStyleTag({ content: '#hud,#benchOut,#pwaHint,#tutorial{visibility:hidden!important}' });
   for (const spot of ['camp', 'forest', 'lake', 'village', 'hill']) {
     await page.evaluate((s) => window.__tf.shotSpot(s), spot);

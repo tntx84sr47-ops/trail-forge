@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { assetUrl } from '../ui/art';
+import { texture, loadTexture } from '../assets/loader';
 
 export interface SkyRig {
   group: THREE.Group;
@@ -170,16 +171,16 @@ export function createSky(scene: THREE.Scene): SkyRig {
       }
     `,
   });
-  const texLoader = new THREE.TextureLoader();
-  const loadTex = (file: string, repeat: boolean): THREE.Texture => {
-    const t = texLoader.load(assetUrl(`sky/${file}`));
-    t.colorSpace = THREE.SRGBColorSpace;
-    if (repeat) t.wrapS = THREE.RepeatWrapping;
-    t.generateMipmaps = false;
-    t.minFilter = THREE.LinearFilter;
-    return t;
-  };
+  // P1: KTX2 via the shared loader; mips off on the panoramas (the u wrap would show a seam), so only the top level is uploaded
+  const loadTex = (file: string, repeat: boolean): THREE.Texture =>
+    texture(assetUrl(`sky/${file}`), { wrap: repeat ? 'x' : false, mipmaps: false, priority: 'near' });
   let panoLoaded = false;
+  const PANO = ['texNight', 'texDawn', 'texDay', 'texSunset', 'texStorm'] as const;
+  let panoAll = false;
+  /** the panoramas blend by time of day: switch them on once all five pictures are in (placeholders before) */
+  const panoReady = (): boolean =>
+    panoAll ||
+    (panoAll = PANO.every((k) => (skyMat.uniforms[k]?.value as THREE.Texture | null)?.userData?.loaded === true));
   const loadPanoramas = () => {
     if (panoLoaded) return;
     panoLoaded = true;
@@ -190,8 +191,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     u.texSunset.value = loadTex('sky_sunset.jpg', true);
     u.texStorm.value = loadTex('sky_storm.jpg', true);
     for (let i = 0; i < clouds.length; i++) {
-      texLoader.load(assetUrl(`sky/cloud_0${i + 1}.png`), (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
+      void loadTexture(assetUrl(`sky/cloud_0${i + 1}.png`), { priority: 'far' }).then((tex) => {
         const m = clouds[i]!.material as THREE.MeshBasicMaterial;
         m.map = tex;
         m.needsUpdate = true;
@@ -338,7 +338,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const panoWanted = fancy;
       if (panoWanted) loadPanoramas();
       const U = skyMat.uniforms as Record<string, { value: number }>;
-      U.panoOn.value = panoWanted && panoLoaded ? 1 : 0;
+      U.panoOn.value = panoWanted && panoLoaded && panoReady() ? 1 : 0;
       const wN = (1 - dusk) * (1 - noonK);
       const wG = dusk * (1 - noonK);
       const clear = 1 - stormK;

@@ -71,7 +71,14 @@
       (function () {
         var shots = ['loading_lake_sunset', 'loading_camp_night', 'loading_forest_dawn'];
         var pick = shots[Math.floor(Math.random() * shots.length)];
-        document.getElementById('boot').style.backgroundImage = 'url(./assets/screens/' + pick + '.jpg)';
+        var el = document.getElementById('boot');
+        var u = './assets/screens/' + pick;
+        el.style.backgroundImage = 'url(' + u + '.jpg)';
+        // P1: AVIF / WebP made by the build (window.__TF_ASSETS); an unsupported image-set() is simply ignored
+        var m = window.__TF_ASSETS && window.__TF_ASSETS.a['assets/screens/' + pick + '.jpg'];
+        if (m && m.w)
+          el.style.backgroundImage =
+            'image-set(' + (m.a ? 'url(' + u + '.avif) type("image/avif"), ' : '') + 'url(' + u + '.webp) type("image/webp"), url(' + u + '.jpg) type("image/jpeg"))';
       })();
     </script>
     <div id="app">

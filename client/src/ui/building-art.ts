@@ -1,4 +1,5 @@
 import { assetUrl } from './art';
+import { pictureUrl } from '../assets/manifest';
 
 /** Painted building pictures (set 7) for placeable recipes and the build menu. */
 const BY_RECIPE: Record<string, string> = {
@@ -28,7 +29,7 @@ const BY_BUILDABLE: Record<string, string> = {
 /** Pictures that also exist as a half-built `_wip` frame. */
 const HAS_WIP = new Set(['cabin_log', 'cabin_big', 'furnace', 'workbench_2', 'tent_big', 'well', 'market_stall', 'dock_pier']);
 
-const url = (file: string): string => assetUrl(`painted/buildings/${file}.png`);
+const url = (file: string): string => pictureUrl(assetUrl(`painted/buildings/${file}.png`));
 const img = (file: string, cls: string): string =>
   `<img class="bpic ${cls}" src="${url(file)}" alt="" draggable="false" decoding="async" loading="lazy" data-bpic="${file}">`;
 
