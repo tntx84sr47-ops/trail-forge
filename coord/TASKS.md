@@ -15,7 +15,7 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-8a | B1 stage 1 core: shared/combat (perception, FSM, light, calm/fatigue, telegraphs, night mistlings) + mob rendering | Claude | done (shared/combat/mobs.ts, data/mobs.json, mob-render, docs/B1.md) |
 | T-8 | B1 stage 2+: all 22 mobs, bosses, network/spawn, rematches | Claude-B (silent) -> Claude takes stage 2b after T-5 | todo |
 | T-9 | Story texts Acts II–IV (dialog + cutscene lines) | Claude | done (act1b/2/3/4-dialog.json) |
-| T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | Claude (moved from ChatGPT: GLSL/texture bug) | todo |
+| T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | Claude (moved from ChatGPT: GLSL/texture bug) | textures fixed by Claude (see docs/shots/dungeon-textured.png); touched wolf/raven/raccoon art left to ChatGPT after T-27 |
 | T-12 | (persistence part done by Claude) S1 start of game: title, profiles, character creator UI, world create/join/continue, family worlds never auto-deleted, PIN, appearance sync (coord/specs/S1-start.md) | Grok/Cursor | todo (before T-1) |
 | T-13 | S1 character art: hair, faces, beards, outfits, backpacks, cast, palettes, title logo, wardrobe (spec §1.3) | ChatGPT | queued |
 | T-14 | S1 texts ru/en + review | Claude | texts done (data/story/start.json), review pending |

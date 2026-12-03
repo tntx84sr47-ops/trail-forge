@@ -8,13 +8,10 @@ function shapeGeometry(s:Shape):THREE.BufferGeometry{return s==='box'?new THREE.
 let atlas:THREE.Texture|null=null;
 function surfaces():THREE.Texture {
  if(atlas)return atlas;
- const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');if(ctx){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,1,1);}
- const texture:THREE.Texture=new THREE.CanvasTexture(canvas);texture.generateMipmaps=false;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearFilter;
+ // T-11: the old trick (1×1 canvas, swap .image later) leaves an immutable 1×1 GPU texture in WebGL2, so the painted atlas never showed.
+ const texture=new THREE.TextureLoader().load(assetUrl('g7/dungeon-surfaces.jpg'));
+ texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=false;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearFilter;
  atlas=texture;
- // Replace the image of the shared texture in place; existing shader uniforms stay valid.
- new THREE.ImageLoader().load(assetUrl('g7/dungeon-surfaces.jpg'),image=>{
-  texture.image=image;texture.needsUpdate=true;
- },undefined,()=>{ /* white texture is a safe fallback for missing assets */ });
  return texture;
 }
 function material():THREE.MeshStandardMaterial{
