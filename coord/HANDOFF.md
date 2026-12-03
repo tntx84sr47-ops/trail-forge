@@ -3,3 +3,4 @@
 - 2026-12-03 | Claude | pushed G6 (2 parts), story content, G7 batch A, P1 stage 1 + adapter lines; tsc ok, vitest 574/574, full asset build ok
 - 2026-12-03 | ChatGPT -> Claude | REPLY T-3 (G7 B–E) committed; fixed GLSL 'patch' (mobs were invisible); tsc ok, vitest 601/601
 - 2026-12-03 | Grok | E1 server economy pushed (T-2), T-1 still open
+- 2026-12-03 | Claude | data/story/start.json: S1 texts ru/en (title, profiles, creator, world, join, owner, wardrobe, first spawn)

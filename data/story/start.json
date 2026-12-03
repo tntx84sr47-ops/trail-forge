@@ -1,0 +1,302 @@
+{
+ "version": 1,
+ "title": {
+  "continue": {
+   "ru": "Продолжить",
+   "en": "Continue"
+  },
+  "new_world": {
+   "ru": "Новый мир",
+   "en": "New world"
+  },
+  "join": {
+   "ru": "Присоединиться к семье",
+   "en": "Join family"
+  },
+  "settings": {
+   "ru": "Настройки",
+   "en": "Settings"
+  },
+  "subtitle": {
+   "ru": "Семейное приключение на Лунной тропе",
+   "en": "A family adventure on the Moon Trail"
+  }
+ },
+ "profiles": {
+  "who": {
+   "ru": "Кто играет на этом телефоне?",
+   "en": "Who is playing on this phone?"
+  },
+  "dad": {
+   "ru": "Папа",
+   "en": "Dad"
+  },
+  "jacqueline": {
+   "ru": "Жаклин",
+   "en": "Jacqueline"
+  },
+  "adam": {
+   "ru": "Адам",
+   "en": "Adam"
+  },
+  "guest": {
+   "ru": "Гость",
+   "en": "Guest"
+  },
+  "new": {
+   "ru": "Новый игрок",
+   "en": "New player"
+  },
+  "edit": {
+   "ru": "Изменить",
+   "en": "Edit"
+  },
+  "delete": {
+   "ru": "Удалить игрока",
+   "en": "Delete player"
+  }
+ },
+ "creator": {
+  "title": {
+   "ru": "Создай своего героя",
+   "en": "Create your hero"
+  },
+  "body": {
+   "ru": "Телосложение",
+   "en": "Body"
+  },
+  "body_adult": {
+   "ru": "Взрослый",
+   "en": "Adult"
+  },
+  "body_child": {
+   "ru": "Ребёнок",
+   "en": "Child"
+  },
+  "body_toddler": {
+   "ru": "Малыш",
+   "en": "Toddler"
+  },
+  "skin": {
+   "ru": "Кожа",
+   "en": "Skin"
+  },
+  "face": {
+   "ru": "Лицо",
+   "en": "Face"
+  },
+  "eyes": {
+   "ru": "Глаза",
+   "en": "Eyes"
+  },
+  "hair": {
+   "ru": "Причёска",
+   "en": "Hair"
+  },
+  "hair_color": {
+   "ru": "Цвет волос",
+   "en": "Hair colour"
+  },
+  "beard": {
+   "ru": "Борода",
+   "en": "Beard"
+  },
+  "freckles": {
+   "ru": "Веснушки",
+   "en": "Freckles"
+  },
+  "hat": {
+   "ru": "Шапка",
+   "en": "Hat"
+  },
+  "top": {
+   "ru": "Рубашка",
+   "en": "Top"
+  },
+  "pants": {
+   "ru": "Штаны",
+   "en": "Pants"
+  },
+  "shoes": {
+   "ru": "Обувь",
+   "en": "Shoes"
+  },
+  "backpack": {
+   "ru": "Рюкзак",
+   "en": "Backpack"
+  },
+  "accent": {
+   "ru": "Любимый цвет",
+   "en": "Favourite colour"
+  },
+  "cast": {
+   "ru": "Гипс на руке",
+   "en": "Arm cast"
+  },
+  "name": {
+   "ru": "Имя",
+   "en": "Name"
+  },
+  "name_hint": {
+   "ru": "Его увидит только ваша семья",
+   "en": "Only your family will see it"
+  },
+  "random": {
+   "ru": "Случайно",
+   "en": "Random"
+  },
+  "undo": {
+   "ru": "Отменить",
+   "en": "Undo"
+  },
+  "save": {
+   "ru": "Готово",
+   "en": "Done"
+  },
+  "locked": {
+   "ru": "Откроется в игре",
+   "en": "Unlocks in the game"
+  },
+  "toddler_note": {
+   "ru": "Для малыша — мини-игры без боёв и проигрыша",
+   "en": "For the little one — mini-games, no fights, no losing"
+  }
+ },
+ "world": {
+  "new_title": {
+   "ru": "Новый мир",
+   "en": "New world"
+  },
+  "name": {
+   "ru": "Название мира",
+   "en": "World name"
+  },
+  "name_default": {
+   "ru": "Лагерь семьи",
+   "en": "Family camp"
+  },
+  "mode_family": {
+   "ru": "Семья — никто не погибает",
+   "en": "Family — nobody gets hurt"
+  },
+  "mode_hardcore": {
+   "ru": "Хардкор — правила выживания (только взрослым)",
+   "en": "Hardcore — survival rules (adults only)"
+  },
+  "map_moontrail": {
+   "ru": "Лунная тропа (север)",
+   "en": "Moon Trail (north)"
+  },
+  "map_florida": {
+   "ru": "Флорида (юг)",
+   "en": "Florida (south)"
+  },
+  "start": {
+   "ru": "Начать",
+   "en": "Start"
+  },
+  "offline": {
+   "ru": "Играть без интернета",
+   "en": "Play offline"
+  },
+  "upload": {
+   "ru": "Перенести мир на сервер",
+   "en": "Move world to the server"
+  },
+  "saved": {
+   "ru": "Мир сохраняется сам. Можно выйти в любой момент",
+   "en": "The world saves itself. You can leave any time"
+  }
+ },
+ "join": {
+  "title": {
+   "ru": "Присоединиться к семье",
+   "en": "Join family"
+  },
+  "code": {
+   "ru": "Код из 6 букв",
+   "en": "6-letter code"
+  },
+  "scan": {
+   "ru": "Сканировать QR",
+   "en": "Scan QR"
+  },
+  "invite": {
+   "ru": "Пригласить",
+   "en": "Invite"
+  },
+  "share": {
+   "ru": "Поделиться ссылкой",
+   "en": "Share link"
+  },
+  "joining": {
+   "ru": "Подключаемся…",
+   "en": "Connecting…"
+  },
+  "not_found": {
+   "ru": "Мир не найден. Проверьте код",
+   "en": "World not found. Check the code"
+  },
+  "full": {
+   "ru": "В мире уже 4 игрока",
+   "en": "The world already has 4 players"
+  }
+ },
+ "owner": {
+  "members": {
+   "ru": "Участники",
+   "en": "Members"
+  },
+  "kick": {
+   "ru": "Убрать из мира",
+   "en": "Remove from world"
+  },
+  "pin_set": {
+   "ru": "Придумайте PIN из 4 цифр для взрослых настроек",
+   "en": "Choose a 4-digit PIN for adult settings"
+  },
+  "pin_enter": {
+   "ru": "Введите PIN",
+   "en": "Enter PIN"
+  },
+  "delete_world": {
+   "ru": "Удалить мир",
+   "en": "Delete world"
+  },
+  "delete_confirm": {
+   "ru": "Мир, дома и музей исчезнут навсегда. Точно удалить?",
+   "en": "The world, houses and museum will be gone forever. Delete?"
+  },
+  "backup": {
+   "ru": "Сохранить копию мира",
+   "en": "Save a copy of the world"
+  }
+ },
+ "wardrobe": {
+  "title": {
+   "ru": "Шкаф",
+   "en": "Wardrobe"
+  },
+  "hint": {
+   "ru": "Переодеться можно в любой момент — бесплатно",
+   "en": "Change clothes any time — it's free"
+  }
+ },
+ "first_spawn": [
+  {
+   "who": "hero",
+   "ru": "Вот и Лунная тропа. Говорят, когда-то здесь горели семь Фонарей.",
+   "en": "So this is the Moon Trail. They say seven Lanterns once burned here."
+  },
+  {
+   "who": "jacqueline",
+   "ru": "Пап, давай разобьём лагерь прямо тут, у дороги!",
+   "en": "Dad, let's make camp right here by the road!"
+  },
+  {
+   "who": "hero",
+   "ru": "Хорошее место. Сначала костёр — скоро стемнеет.",
+   "en": "Good spot. Campfire first — it'll be dark soon."
+  }
+ ]
+}

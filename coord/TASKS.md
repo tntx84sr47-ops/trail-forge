@@ -17,5 +17,5 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | ChatGPT | todo |
 | T-12 | S1 start of game: title, profiles, character creator UI, world create/join/continue, family worlds never auto-deleted, PIN, appearance sync (coord/specs/S1-start.md) | Grok/Cursor | todo (before T-1) |
 | T-13 | S1 character art: hair, faces, beards, outfits, backpacks, cast, palettes, title logo, wardrobe (spec §1.3) | ChatGPT | todo (after T-11) |
-| T-14 | S1 texts ru/en + review | Claude | todo |
+| T-14 | S1 texts ru/en + review | Claude | texts done (data/story/start.json), review pending |
 | T-10 | Play together on two phones (real server), ?audiolab=1 Copy report, ?fps=1 | Viktor | todo |
