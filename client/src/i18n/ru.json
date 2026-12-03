@@ -1028,5 +1028,9 @@
   "toast.quest_start.kid": "Новое приключение!",
   "toast.quest_step.kid": "Смотри на метку",
   "toast.quest_done.kid": "Глава пройдена!",
-  "toast.quest_reward.kid": "Монетки: {coins}"
+  "toast.quest_reward.kid": "Монетки: {coins}",
+  "toast.landmark_near": "Рядом памятное место — здесь строить нельзя",
+  "toast.access_set": "Доступ изменён",
+  "toast.landmark_near.kid": "Тут нельзя строить",
+  "toast.access_set.kid": "Готово"
 }

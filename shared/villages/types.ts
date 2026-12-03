@@ -58,6 +58,8 @@ export interface VillageBuilding {
   maxHp: number;
   stage: BuildStage;
   progress: number;
+  /** W1: kept by the world — ×100 HP, heals, never damaged in Family, nobody builds within 15 m. */
+  landmark?: boolean;
 }
 
 export interface VillageProject {

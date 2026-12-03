@@ -22,6 +22,7 @@ import type {
   VillageTier,
 } from './types.ts';
 import { STOCK_KEYS, emptyStock, stockSum } from './types.ts';
+import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rights.ts';
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -217,6 +218,7 @@ function startProject(v: VillageState, type: VillageBuildingType, ctx: VillageTi
     stage: 'plan',
     progress: 0,
   };
+  if (LANDMARK_TYPES.has(type)) makeVillageLandmark(b);
   v.buildings.push(b);
   const need = { ...costForStage('plan'), ...costForStage('foundation'), ...costForStage('frame') };
   v.project = { type, buildingId: id, need, delivered: emptyStock() };
@@ -872,10 +874,10 @@ function tickRaids(state: GameState, ctx: VillageTickCtx, dt: number) {
         from.stock[k] += take;
       }
       // damage a building (no fire in family)
-      const b = target.buildings.find((x) => x.stage === 'done');
+      const b = target.buildings.find((x) => x.stage === 'done' && !(x.landmark && ctx.familyMode));
       if (b) {
-        b.hp = Math.max(10, b.hp - (ctx.familyMode ? 15 : 35));
-        if (!ctx.familyMode && ctx.hardcore && ctx.rng.next() < 0.3) {
+        applyBuildingDamage(b, ctx.familyMode ? 15 : 35, ctx.familyMode);
+        if (!ctx.familyMode && ctx.hardcore && !b.landmark && ctx.rng.next() < 0.3) {
           b.stage = 'walls';
           b.progress = 0.4;
         }

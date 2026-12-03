@@ -88,6 +88,7 @@ export type GameCommand =
   | { type: 'storyChoice'; id: string }
   | { type: 'setControlProfile'; profile: import('./profiles.ts').ProfileId }
   | { type: 'storyMini'; id: string }
+  | { type: 'buildAccess'; uid: string; access: 'personal' | 'family' | 'public' }
   | { type: 'questScene'; id: string }
   | { type: 'questSignal'; key: string; n?: number }
   | { type: 'setPin'; pin: string }
@@ -326,6 +327,10 @@ export interface PlacedBuild {
   /** Member id that placed the piece. */
   owner?: string;
   locked?: boolean;
+  /** W1: personal / family / public. Missing = legacy (locked → personal, else public). */
+  access?: import('./rights.ts').Access;
+  /** W1: kept by the world (×100 HP, heals, no decay, no building nearby, never demolished). */
+  landmark?: boolean;
   /** Staged village construction (V3). */
   stage?: import('./villages/types.ts').BuildStage;
   villageBuildingType?: import('./villages/types.ts').VillageBuildingType;
@@ -449,6 +454,8 @@ export interface GameState {
   combat?: import('./combat/mobs.ts').CombatState;
   /** Q1: quest engine state (chapters 3–16); absent in saves from before Q1. */
   quests?: import('./quests.ts').QuestsState;
+  /** W1: last sensitive acts on buildings and stores (who did what), newest last, capped. */
+  changeLog?: import('./rights.ts').ChangeLogEntry[];
   caravans: import('./villages/types.ts').CaravanState[];
   raids: import('./villages/types.ts').RaidState[];
   selectedVillageId: string | null;

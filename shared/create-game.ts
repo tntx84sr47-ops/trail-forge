@@ -1,5 +1,6 @@
 /** Shared game core — no DOM. */
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
+import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import {
   ITEMS,
@@ -48,7 +49,6 @@ import {
   LOCKABLE,
   OPENABLE,
   buildCost,
-  canAccess,
   decayRate,
   hpOf,
   inTerritory,
@@ -270,6 +270,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   function spawnLivingWorld(): { npcs: NpcState[]; villages: ReturnType<typeof seedVillages>['villages'] } {
     villageRng = createRng(seed ^ 0x51a11a6e);
     const seeded = seedVillages(camp, lake, heightAt, villageRng);
+    markVillageLandmarks(seeded.villages);
     villageSeqs = makeVillageSeqs(
       seeded.npcs.length,
       seeded.villages.reduce((n, v) => n + v.buildings.length, 0),
@@ -951,6 +952,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     for (const b of state.builds) {
       if (Math.hypot(b.x - x, b.z - z) < 1.2) return { ok: false, reason: 'overlap' };
     }
+    if (nearLandmark(state, x, z)) return { ok: false, reason: 'landmark' };
     const h = heightAt(x, z);
     if (h < waterLevel + 0.5) return { ok: false, reason: 'water' };
     if (!placementSupported(state.builds, id, x, heightAt(x, z), z)) return { ok: false, reason: 'no_support' };
@@ -1533,6 +1535,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickStoryWorld(state, dt, storyEnv());
       tickMarket(state, marketEnv());
       tickMobs(state, dt, { events: pending, heightAt });
+      tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
       tickQuests(state, dt, { events: pending });
       discTimer += dt;
@@ -1897,7 +1900,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (state.ward.on) state.ward.upkeepDays = Math.max(0, state.ward.upkeepDays - dt / DAY_SEC);
       let broken = false;
       for (const b of state.builds) {
-        if (!isPlayerBuilt(b)) continue;
+        if (!isPlayerBuilt(b) || b.landmark) continue;
         const rate = decayRate(b.mat, inTerritory(state.ward, state.camp, b));
         const floor = state.familyMode || state.childMode ? maxHp(b.mat) * 0.25 : 0;
         const next = Math.max(floor, hpOf(b) - (maxHp(b.mat) * rate * dt) / DAY_SEC);
@@ -2526,7 +2529,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const b = state.build;
           if (!b.selected || !b.canPlace) {
             const why = b.selected ? canPlace(b.selected, b.ghostX, b.ghostY, b.ghostZ, b.rot).reason : undefined;
-            pending.push({ type: 'toast', key: why === 'no_support' ? 'toast.no_support' : 'toast.cant_place' });
+            pending.push({ type: 'toast', key: why === 'no_support' ? 'toast.no_support' : why === 'landmark' ? 'toast.landmark_near' : 'toast.cant_place' });
             break;
           }
           const def = BUILDABLES.find((x) => x.id === b.selected)!;
@@ -2537,6 +2540,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             mat: b.mat,
             hp: maxHp(b.mat),
             owner: state.activeId,
+            ...(state.familyMode ? { access: 'family' as const } : {}),
             x: b.ghostX,
             y: b.ghostY,
             z: b.ghostZ,
@@ -2564,11 +2568,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'buildRepair': {
           const b = nearBuild(cmd.uid);
-          if (!b || !canAccess(b, state.activeId)) {
+          if (!b || !rightsCan(state, state.activeId, 'repair', b)) {
             pending.push({ type: 'toast', key: b ? 'toast.locked' : 'toast.cant_place' });
             break;
           }
-          const full = maxHp(b.mat);
+          const full = maxHp(b.mat) * (b.landmark ? LANDMARK_HP_MUL : 1);
           if (hpOf(b) >= full) break;
           const item: ItemId = b.mat === 'wood' ? 'wood' : b.mat === 'stone' ? 'stone' : 'scrap';
           if (!takeItem(state.inventory, item, 1)) {
@@ -2581,7 +2585,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
         case 'buildDemolish': {
           const b = nearBuild(cmd.uid);
-          if (!b || !canAccess(b, state.activeId)) {
+          if (!b || !rightsCan(state, state.activeId, 'demolish', b)) {
             pending.push({ type: 'toast', key: b ? 'toast.locked' : 'toast.cant_place' });
             break;
           }
@@ -2593,13 +2597,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             }
           }
           pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z }, { type: 'toast', key: 'toast.demolished' });
+          logChange(state, state.activeId, 'demolish', b.id, b.owner && b.owner !== state.activeId ? `owner ${b.owner}` : undefined);
           removeBuild(b.uid);
           settleStructures();
           break;
         }
         case 'buildLock': {
           const b = nearBuild(cmd.uid);
-          if (!b || !LOCKABLE.has(b.id) || !canAccess(b, state.activeId)) {
+          if (!b || !LOCKABLE.has(b.id) || !rightsCan(state, state.activeId, 'lock', b)) {
             pending.push({ type: 'toast', key: b ? 'toast.locked' : 'toast.cant_place' });
             break;
           }
@@ -2611,6 +2616,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             b.owner = b.owner ?? state.activeId;
           }
           b.locked = cmd.on;
+          logChange(state, state.activeId, cmd.on ? 'lock' : 'unlock', b.id);
           if (cmd.on) b.open = false;
           pending.push({ type: 'toast', key: cmd.on ? 'toast.lock_on' : 'toast.lock_off' });
           break;
@@ -2618,11 +2624,23 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'buildToggle': {
           const b = nearBuild(cmd.uid, 3.5);
           if (!b || !OPENABLE.has(b.id)) break;
-          if (!canAccess(b, state.activeId)) {
+          if (!rightsCan(state, state.activeId, 'use', b)) {
             pending.push({ type: 'toast', key: 'toast.locked' });
             break;
           }
           b.open = !b.open;
+          break;
+        }
+        case 'buildAccess': {
+          const b = nearBuild(cmd.uid);
+          if (!b || !isAccess(cmd.access) || !rightsCan(state, state.activeId, 'setAccess', b)) {
+            pending.push({ type: 'toast', key: b ? 'toast.locked' : 'toast.cant_place' });
+            break;
+          }
+          b.owner = b.owner ?? state.activeId;
+          b.access = cmd.access;
+          logChange(state, state.activeId, 'access', b.id, cmd.access);
+          pending.push({ type: 'toast', key: 'toast.access_set' });
           break;
         }
         case 'payUpkeep': {
@@ -3714,6 +3732,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       Object.assign(target, parsed.state);
       ensureStory(state, computeStorySites(camp, lake, heightAt, waterLevel));
       ensureQuests(state);
+      markVillageLandmarks(state.villages);
       state.labor.lastWallMs = Date.now();
       for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
       weatherT = parsed.weatherT;

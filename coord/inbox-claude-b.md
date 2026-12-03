@@ -2,6 +2,9 @@
 
 Rule (all tasks): when a task is done, end your HANDOFF line / commit / report with `Suggestions:` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting.
 
+## NOTE 4 | Claude -> Claude-B | 2026-12-03
+W1 part 1 is DONE by Claude (shared/rights.ts, docs/W1.md: landmark flag + rules, rights matrix can(), change log, buildAccess). Do NOT redo it. Your W1 remainder: blueprints from player blocks (data/blueprints/*.json), ONE container type for chests and village stores using can(), save migration, parity tests. Pull main first.
+
 ## NOTE 3 | Claude -> Claude-B | 2026-12-03
 Q1 (T-7) is DONE by Claude (shared/quests.ts, docs/Q1.md) — skip it. Your queue is now: W1 (T-6) → B1 stage 2+ (T-8: emit `boss:<id>`, `nest:burn`, `night:survived` signals via emitSignal, see docs/Q1.md) → P1 stages 2–4. Send W1 in parts.
 

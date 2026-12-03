@@ -1028,5 +1028,9 @@
   "toast.quest_start.kid": "New adventure!",
   "toast.quest_step.kid": "Follow the marker",
   "toast.quest_done.kid": "Chapter done!",
-  "toast.quest_reward.kid": "Coins: {coins}"
+  "toast.quest_reward.kid": "Coins: {coins}",
+  "toast.landmark_near": "A landmark is close — you can't build here",
+  "toast.access_set": "Access changed",
+  "toast.landmark_near.kid": "Can't build here",
+  "toast.access_set.kid": "Done"
 }
