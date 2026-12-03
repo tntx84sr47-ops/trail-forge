@@ -6,3 +6,5 @@ Suggestions:
 - Lead applies on a review branch, resolves T-26 conflicts, runs git apply --check, tsc, vitest, e2e, screenshot lab. Verify shader compile and no black frame; verify shadow/aim, forest LOD, rebuild/disposal, saved worlds.
 - Grok compares direct rendering on iPhone before enabling by default. Report p95 and frame count; validate new quality at same internal resolution as old.
 - T-32 follows; keep shader and audio changes separate. Engine checkpoint only after real T-30 results, per lead.
+
+Rebase update: T-13 profile wiring landed concurrently; main.ts preimage and candidate were rebased without overlapping edits. Current preimage check: all nine hunks match source/counts. No local git apply check or runtime test.
