@@ -1032,5 +1032,7 @@
   "toast.landmark_near": "Рядом памятное место — здесь строить нельзя",
   "toast.access_set": "Доступ изменён",
   "toast.landmark_near.kid": "Тут нельзя строить",
-  "toast.access_set.kid": "Готово"
+  "toast.access_set.kid": "Готово",
+  "toast.container_full": "Ящик полон",
+  "toast.container_full.kid": "Ящик полный"
 }

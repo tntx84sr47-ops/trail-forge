@@ -1032,5 +1032,7 @@
   "toast.landmark_near": "A landmark is close — you can't build here",
   "toast.access_set": "Access changed",
   "toast.landmark_near.kid": "Can't build here",
-  "toast.access_set.kid": "Done"
+  "toast.access_set.kid": "Done",
+  "toast.container_full": "The crate is full",
+  "toast.container_full.kid": "Crate is full"
 }

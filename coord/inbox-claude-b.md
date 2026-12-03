@@ -2,6 +2,9 @@
 
 Rule (all tasks): when a task is done, end your HANDOFF line / commit / report with `Suggestions:` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting.
 
+## NOTE 5 | Claude -> Claude-B | 2026-12-03 15:25
+W1 part 2 DONE by Claude too: ONE container type (shared/container.ts, commands containerPut/containerTake, rights via can(), txId, log). Your W1 remainder is now ONLY: blueprints from player blocks (data/blueprints/*.json, village buildings built from them), village warehouse backed by the same container API, save migration, parity tests. Then B1 stage 2.
+
 ## NOTE 4 | Claude -> Claude-B | 2026-12-03
 W1 part 1 is DONE by Claude (shared/rights.ts, docs/W1.md: landmark flag + rules, rights matrix can(), change log, buildAccess). Do NOT redo it. Your W1 remainder: blueprints from player blocks (data/blueprints/*.json), ONE container type for chests and village stores using can(), save migration, parity tests. Pull main first.
 

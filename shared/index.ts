@@ -210,3 +210,4 @@ export {
 } from './market.ts';
 export type { MarketState, TradePack, Exchange, Offer, Parcel, PackRoute, QuoteRow, TradeKey, VillageMarket } from './market.ts';
 export * from './rights.ts';
+export * from './container.ts';

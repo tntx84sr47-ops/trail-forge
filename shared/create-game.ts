@@ -1,5 +1,6 @@
 /** Shared game core — no DOM. */
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
+import { moveIn, moveOut, spillTo } from './container.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import {
@@ -2597,6 +2598,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             }
           }
           pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z }, { type: 'toast', key: 'toast.demolished' });
+          spillTo(state.inventory, b);
           logChange(state, state.activeId, 'demolish', b.id, b.owner && b.owner !== state.activeId ? `owner ${b.owner}` : undefined);
           removeBuild(b.uid);
           settleStructures();
@@ -2629,6 +2631,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           b.open = !b.open;
+          break;
+        }
+        case 'containerPut':
+        case 'containerTake': {
+          const r = cmd.type === 'containerPut' ? moveIn(state, cmd.uid, cmd.item, cmd.qty, cmd.txId) : moveOut(state, cmd.uid, cmd.item, cmd.qty, cmd.txId);
+          if ('reason' in r && r.reason !== 'dup') pending.push({ type: 'toast', key: r.reason === 'denied' ? 'toast.locked' : r.reason === 'full' ? 'toast.container_full' : 'toast.need' });
           break;
         }
         case 'buildAccess': {

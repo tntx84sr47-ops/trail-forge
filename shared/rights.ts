@@ -83,7 +83,10 @@ export function can(state: GameState, pid: string, act: Act, t: RightsTarget): b
   if (t.landmark) return act === 'use' || act === 'store_put' || act === 'repair';
   const access = accessOf(t);
   if (!t.owner && access === 'public') return act !== 'setAccess' || !!state.players[pid];
-  if (!t.owner && access !== 'public') return !!state.players[pid] && (act === 'use' || act === 'repair' || act === 'store_put');
+  if (!t.owner && access !== 'public') {
+    const m = state.players[pid];
+    return !!m && (act === 'use' || act === 'repair' || act === 'store_put' || (act === 'store_take' && access === 'family' && m.profile === 'adult'));
+  }
   return ALLOW[access][roleOf(state, pid, t)].includes(act);
 }
 

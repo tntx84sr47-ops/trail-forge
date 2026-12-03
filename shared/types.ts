@@ -88,6 +88,8 @@ export type GameCommand =
   | { type: 'storyChoice'; id: string }
   | { type: 'setControlProfile'; profile: import('./profiles.ts').ProfileId }
   | { type: 'storyMini'; id: string }
+  | { type: 'containerPut'; uid: string; item: string; qty: number; txId?: string }
+  | { type: 'containerTake'; uid: string; item: string; qty: number; txId?: string }
   | { type: 'buildAccess'; uid: string; access: 'personal' | 'family' | 'public' }
   | { type: 'questScene'; id: string }
   | { type: 'questSignal'; key: string; n?: number }
@@ -329,6 +331,8 @@ export interface PlacedBuild {
   locked?: boolean;
   /** W1: personal / family / public. Missing = legacy (locked → personal, else public). */
   access?: import('./rights.ts').Access;
+  /** W1: contents of a container piece (crate); see shared/container.ts. */
+  store?: { slots: InvStack[] };
   /** W1: kept by the world (×100 HP, heals, no decay, no building nearby, never demolished). */
   landmark?: boolean;
   /** Staged village construction (V3). */
