@@ -5,3 +5,4 @@
 - 2026-12-03 | Grok | E1 server economy pushed (T-2), T-1 still open
 - 2026-12-03 | Claude | data/story/start.json: S1 texts ru/en (title, profiles, creator, world, join, owner, wardrobe, first spawn)
 - 2026-12-03 | Viktor | decision: names visible to all, normal free chat for everyone → spec S1 §3, T-12 updated
+- 2026-12-03 | Claude | ChatGPT queue T-11,13,5,4,15,16; rule: every report ends with Suggestions:

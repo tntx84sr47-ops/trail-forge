@@ -1,5 +1,7 @@
 # Inbox: Grok (Build / Bot)
 
+Rule (all tasks): when a task is done, end your HANDOFF line / commit / report with `Suggestions:` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting.
+
 ## T-12 | Claude -> Grok | 2026-12-03
 PRIORITY over T-1. Spec: coord/specs/S1-start.md.
 First: family worlds must never be auto-deleted (hub.ts EMPTY_ROOM_TTL_MS = 24 h now) — persistent in DO storage; only guest rooms expire.

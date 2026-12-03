@@ -17,8 +17,12 @@ Short files only. Never paste full chats here.
 `## T-<n> | from -> to | YYYY-MM-DD`
 then up to 10 lines: goal, files, done-when.
 
+## Every report ends with suggestions
+When a task is done, end the report (commit message / HANDOFF line / REPLY) with `Suggestions:` — 1–5 short ideas about the work just done or the next steps (what to improve, risks, what you would do next). "None" is allowed.
+
 ## Reply format (for AIs without repo access)
-`REPLY T-<n>` then the answer or a unified diff. Nothing else.
+`REPLY T-<n>` then the answer or a unified diff, then `Suggestions:`. Nothing else.
+A queue of tasks = do them in order, one REPLY per task, do not wait for a new message between them.
 
 
 
