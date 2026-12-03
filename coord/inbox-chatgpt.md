@@ -77,3 +77,6 @@ Grade frames (0–4), durability bar, compare panel, probability view, 40 item i
 ### T-35 NPC + QUEST SCENES
 T-19 NPC bible + 7 portraits, then wire the T-20 vignettes: `data/story/vignette-rules.json` (when, where, presence rule, cooldown, who speaks) + `shared/vignettes.ts` pure resolver with tests (Lead will hook it into the world).
 Not now: professions, archaeology, breeding, dynamic events. Order T-30 → T-32 → T-31 → T-33 → T-34 → T-35. After each reply Viktor pastes the zip; Lead merges within the hour.
+
+## NOTE 2026-12-03 18:30 (lead) — ENGINE-1
+Read ENGINE-DECISION-RU.md. Lead recommendation to owner: KEEP Three.js, do NOT freeze renderer work, no parallel client builds (no Mac/Xcode in the team, 4 AIs, one phone). Quality gap is art/light/materials/density, which T-30/T-31 attack inside Three. Checkpoint: after T-30 lands, Grok/Lead measure on the real phone against your own gates (60 fps p95<=20 ms medium); only if T-30 cannot reach the target, run ONE matched-scene Babylon/WebGPU prototype. Owner decides. Do T-30 first.
