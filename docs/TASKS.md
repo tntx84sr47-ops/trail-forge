@@ -115,3 +115,7 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] **D1-A** deploy-server workflow in docs/workflows (green skip without secrets; owner copies it to .github/workflows), `/health`, `server/cf/server-url.txt` → `VITE_TF_SERVER`, `?server=` override — `.github/workflows/deploy-server.yml`, `tests/e2e/d1-live.spec.ts` (health)
 - [x] **D1-B** Play together UI: big code, Share/copy, `?room=` auto-join, claim Jacqueline, reconnect, unreachable → solo, RU/EN, limit 4, TTL 24 h — `tests/d1-hub-limits.test.ts`, `tests/d1-client.test.ts`, e2e `d1-live`; shots `docs/shots/D1-*.png`
 - [x] **D1-C** e2e vs `wrangler dev` (`docs/workflows/e2e-multiplayer.yml`), traffic measurement (`docs/MULTIPLAYER.md`: 14.3 / 18.8 KB/s per player at 2 / 4), `docs/DEPLOY-CLOUDFLARE.md` (phone + browser only)
+
+## E2E repair (D1 follow-up)
+- [x] b2-levelup, k3-action-feel (Action is hold-to-work: specs now hold the finger), r4-icons en/ru (toasts recorded by an observer, gathering toast comes when the hold ends), h12-windows (real bug: double tap on ✕ leaked to the Craft button under it, fixed in `hud.ts`; spec sends the double tap as one burst)
+  - Evidence: full `npx playwright test --workers=1` = 76 passed, 1 skipped (K1 PWA production-build spec skips itself without a prod build)
