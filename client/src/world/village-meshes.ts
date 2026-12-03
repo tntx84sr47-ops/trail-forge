@@ -2,292 +2,37 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { BuildStage, VillageBuildingType } from '@shared/villages/types.ts';
 import type { BuildMat } from '../data/buildables';
-import { buildingModel, modelKitReady, type BuildingModel } from '../render/models.ts';
+import { buildingModel, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, villageNightFactor, type BuildingModel, type PaintedId } from '../render/models.ts';
 
-const ROOF = new THREE.MeshStandardMaterial({ color: 0x6b3a28, roughness: 0.9, metalness: 0.02 });
-const STONE = new THREE.MeshStandardMaterial({ color: 0x8a8882, roughness: 0.92 });
-const DOOR = new THREE.MeshStandardMaterial({ color: 0x352418, roughness: 0.95 });
-const WIN = new THREE.MeshBasicMaterial({ color: 0x3d5870 });
-const WIN_LIT = new THREE.MeshBasicMaterial({ color: 0xffe4a8 });
-const TIMBER = new THREE.MeshStandardMaterial({ color: 0x5c4030, roughness: 0.9 });
-const THATCH = new THREE.MeshStandardMaterial({ color: 0x9a7a48, roughness: 0.95 });
-
-const WALL_HEX = [0xe2cfa8, 0xd8b98a, 0xe8d8b8, 0xc9a273, 0xdcc49c, 0xcdb48c];
-const WALL_PALETTE = [0xc8a882, 0xb89068, 0xd4b896, 0xa07850, 0xccb090, 0xbea078].map(
-  (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.86, metalness: 0.01 }),
-);
-
-function uidHash(uid: string): number {
-  let h = 0;
-  for (let i = 0; i < uid.length; i++) h = (h * 31 + uid.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
-
-function stageFlags(stage?: BuildStage) {
-  const s = stage ?? 'done';
-  return {
-    walls: s === 'walls' || s === 'roof' || s === 'done',
-    roof: s === 'roof' || s === 'done',
-    frame: s === 'frame',
-  };
-}
-
-function gableRoof(w: number, d: number, rise: number): THREE.Mesh {
-  const geo = new THREE.BufferGeometry();
-  const hw = w / 2;
-  const hd = d / 2;
-  const pos = new Float32Array([
-    -hw, 0, -hd, hw, 0, -hd, 0, rise, 0, -hw, 0, hd, hw, 0, hd, 0, rise, 0,
-    -hw, 0, -hd, 0, rise, 0, hw, 0, -hd, -hw, 0, hd, 0, rise, 0, hw, 0, hd,
-  ]);
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, ROOF);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
-}
-
-function facadeMesh(frontZ: number, lit: boolean): THREE.Mesh {
-  const winMat = lit ? WIN_LIT : WIN;
-  const door = new THREE.BoxGeometry(0.85, 1.55, 0.08);
-  const win = new THREE.PlaneGeometry(0.55, 0.62);
-  const doorM = new THREE.Mesh(door);
-  doorM.position.set(0, 0.78, frontZ);
-  const wl = new THREE.Mesh(win);
-  wl.position.set(-1.25, 1.55, frontZ);
-  const wr = new THREE.Mesh(win);
-  wr.position.set(1.25, 1.55, frontZ);
-  for (const m of [doorM, wl, wr]) m.updateMatrix();
-  const gDoor = door.clone();
-  gDoor.applyMatrix4(doorM.matrix);
-  const gWl = win.clone();
-  gWl.applyMatrix4(wl.matrix);
-  const gWr = win.clone();
-  gWr.applyMatrix4(wr.matrix);
-  const merged = mergeGeometries([gDoor, gWl, gWr], true)!;
-  const doorCount = door.attributes.position.count;
-  const winCount = win.attributes.position.count;
-  merged.groups = [
-    { start: 0, count: doorCount, materialIndex: 0 },
-    { start: doorCount, count: winCount, materialIndex: 1 },
-    { start: doorCount + winCount, count: winCount, materialIndex: 1 },
-  ];
-  const mesh = new THREE.Mesh(merged, [DOOR, winMat]);
-  mesh.castShadow = false;
-  return mesh;
-}
-
-function cottage(uid: string, lit: boolean, st?: BuildStage): THREE.Group {
-  const g = new THREE.Group();
-  g.name = 'village-house';
-  const { walls, roof, frame } = stageFlags(st);
-  const wallMat = WALL_PALETTE[uidHash(uid) % WALL_PALETTE.length]!;
-
-  if (frame) {
-    const frameBox = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.1, 3.0), TIMBER);
-    frameBox.position.y = 1.15;
-    g.add(frameBox);
-  }
-  if (walls) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.5, 3.2), wallMat);
-    body.position.y = 1.25;
-    body.castShadow = true;
-    body.receiveShadow = true;
-    g.add(body, facadeMesh(1.64, lit));
-  }
-  if (roof) {
-    const r = gableRoof(4.4, 3.5, 1.55);
-    r.position.y = 2.42;
-    g.add(r);
-  }
-  return g;
-}
-
-function barn(st?: BuildStage): THREE.Group {
-  const g = new THREE.Group();
-  const { walls, roof } = stageFlags(st);
-  if (walls) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.7, 4.0), WALL_PALETTE[2]!);
-    body.position.y = 1.4;
-    body.castShadow = true;
-    g.add(body, facadeMesh(2.06, false));
-  }
-  if (roof) {
-    const r = gableRoof(5.4, 4.5, 1.35);
-    r.position.y = 2.65;
-    g.add(r);
-  }
-  return g;
-}
-
-function hallBuilding(st?: BuildStage): THREE.Group {
-  const g = new THREE.Group();
-  const { walls, roof } = stageFlags(st);
-  if (walls) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.0, 4.8), WALL_PALETTE[4]!);
-    body.position.y = 1.55;
-    body.castShadow = true;
-    g.add(body, facadeMesh(2.46, true));
-  }
-  if (roof) {
-    const r = gableRoof(6.5, 5.2, 2.0);
-    r.position.y = 3.05;
-    g.add(r);
-  }
-  return g;
-}
-
-function workshop(st?: BuildStage): THREE.Group {
-  const g = new THREE.Group();
-  const { walls, roof } = stageFlags(st);
-  if (walls) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.2, 3.4), WALL_PALETTE[1]!);
-    body.position.y = 1.15;
-    g.add(body, facadeMesh(1.74, true));
-  }
-  if (roof) {
-    const r = gableRoof(4.3, 3.6, 1.1);
-    r.position.y = 2.25;
-    g.add(r);
-  }
-  return g;
-}
-
-function hearth(): THREE.Group {
-  const g = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.35, 8), STONE);
-  ring.position.y = 0.18;
-  const fire = new THREE.Mesh(
-    new THREE.ConeGeometry(0.35, 0.55, 6),
-    new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: 0.9 }),
-  );
-  fire.position.y = 0.45;
-  const lean = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 2.2), THATCH);
-  lean.position.set(0, 2.55, -0.4);
-  lean.rotation.x = -0.35;
-  g.add(ring, fire, lean);
-  return g;
-}
-
-function tower(st?: BuildStage): THREE.Group {
-  const g = new THREE.Group();
-  const { walls, roof } = stageFlags(st);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.45, 8), STONE);
-  base.position.y = 0.22;
-  g.add(base);
-  if (walls) {
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 4.5, 8), STONE);
-    shaft.position.y = 2.45;
-    shaft.castShadow = true;
-    g.add(shaft);
-  }
-  if (roof) {
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.55, 1.4, 8), ROOF);
-    cap.position.y = 5.2;
-    g.add(cap);
-  }
-  return g;
-}
-
-function penField(): THREE.Group {
-  const g = new THREE.Group();
-  const plot = new THREE.Mesh(
-    new THREE.BoxGeometry(4.2, 0.08, 4.2),
-    new THREE.MeshStandardMaterial({ color: 0x5a4a30, roughness: 0.95 }),
-  );
-  plot.position.y = 0.04;
-  g.add(plot);
-  const postGeo = new THREE.CylinderGeometry(0.06, 0.07, 1.1, 5);
-  const posts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const p = new THREE.Mesh(postGeo);
-    p.position.set(Math.cos(a) * 2, 0.55, Math.sin(a) * 2);
-    p.updateMatrix();
-    const pg = postGeo.clone();
-    pg.applyMatrix4(p.matrix);
-    posts.push(pg);
-  }
-  g.add(new THREE.Mesh(mergeGeometries(posts, true)!, TIMBER));
-  return g;
-}
-
-/** Kenney-style cottage kit — pitched roofs, doors, emissive windows (no flat brown slabs). */
-function glbForType(t: VillageBuildingType, uid: string): BuildingModel | null {
-  switch (t) {
-    case 'house':
-      return (['house_a', 'house_b', 'house_c'] as const)[uidHash(uid) % 3]!;
-    case 'warehouse':
-    case 'market':
-      return 'barn';
-    case 'hall':
-      return 'hall';
-    case 'workshop':
-    case 'forge':
-      return 'workshop';
-    case 'tower':
-      return 'tower';
-    default:
-      return null;
-  }
-}
-
-export function createNativeBuildingMesh(
-  villageType: VillageBuildingType | undefined,
-  uid: string,
-  stage: BuildStage | undefined,
-  mat: BuildMat,
-): THREE.Object3D {
-  const kind = glbForType(villageType ?? 'house', uid);
-  if (kind && stageFlags(stage).roof && modelKitReady()) {
-    const g = buildingModel(kind, WALL_HEX[uidHash(uid) % WALL_HEX.length]!);
-    if (g) return g;
-  }
-  const out = createProceduralBuilding(villageType, uid, stage, mat);
-  out.userData.fallback = kind !== null && stageFlags(stage).roof;
-  return out;
-}
-
-function createProceduralBuilding(
-  villageType: VillageBuildingType | undefined,
-  uid: string,
-  stage: BuildStage | undefined,
-  mat: BuildMat,
-): THREE.Object3D {
-  const lit = uidHash(uid) % 4 !== 1;
-  const t = villageType ?? 'house';
-  switch (t) {
-    case 'house':
-      return cottage(uid, lit, stage);
-    case 'warehouse':
-    case 'market':
-      return barn(stage);
-    case 'hall':
-      return hallBuilding(stage);
-    case 'workshop':
-    case 'forge':
-      return workshop(stage);
-    case 'hearth':
-      return hearth();
-    case 'tower':
-      return tower(stage);
-    case 'field':
-      return penField();
-    default: {
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 2, 2.2),
-        mat === 'stone' ? STONE : WALL_PALETTE[uidHash(uid) % WALL_PALETTE.length]!,
-      );
-      body.position.y = 1;
-      const g = new THREE.Group();
-      g.add(body);
-      if (stageFlags(stage).roof) {
-        const r = gableRoof(2.5, 2.5, 0.85);
-        r.position.y = 2.05;
-        g.add(r);
-      }
-      return g;
-    }
-  }
+const WALL_HEX=[0xe2cfa8,0xd8b98a,0xe8d8b8,0xc9a273,0xdcc49c,0xcdb48c];
+const mats=new Map<string,THREE.MeshStandardMaterial>();
+const WIN=new THREE.MeshStandardMaterial({color:0x283c46,emissive:0xffc46f,emissiveIntensity:.04,roughness:.4,side:THREE.DoubleSide});
+export function setFallbackVillageNight(tod:number):void { WIN.emissiveIntensity=.04+.8*villageNightFactor(tod); }
+function mat(id:PaintedId,color=0xffffff){const key=`${id}:${color}`;let m=mats.get(key);if(!m){m=paintedMaterial(id,color,true);m.side=THREE.DoubleSide;mats.set(key,m);}return m;}
+function uidHash(uid:string){let h=0;for(let i=0;i<uid.length;i++)h=(h*31+uid.charCodeAt(i))|0;return Math.abs(h);}
+function flags(stage?:BuildStage){const s=stage??'done';return {walls:s==='walls'||s==='roof'||s==='done',roof:s==='roof'||s==='done',frame:s==='frame'};}
+function mesh(g:THREE.BufferGeometry,m:THREE.Material,uid:string,stone=false){boxProject(g);bakeBuildColors(g,uid,0,stone);return new THREE.Mesh(g,m);}
+function box(w:number,h:number,d:number,x:number,y:number,z:number){const b=new THREE.BoxGeometry(w,h,d);b.translate(x,y,z);return b;}
+function merged(list:THREE.BufferGeometry[]){const g=mergeGeometries(list,false)!;for(const p of list)p.dispose();return g;}
+function gableRoof(w:number,d:number,rise:number,uid:string){const a=w/2,b=d/2;const p=new Float32Array([
+ -a,0,b,a,0,b,a,rise,0,-a,0,b,a,rise,0,-a,rise,0,
+ a,0,-b,-a,0,-b,-a,rise,0,a,0,-b,-a,rise,0,a,rise,0,
+ -a,0,-b,-a,0,b,-a,rise,0,a,0,b,a,0,-b,a,rise,0]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();return mesh(g,mat('wood_shingles'),uid);}
+function facade(z:number,w:number,uid:string){const g=new THREE.Group();const door=box(.85,1.55,.08,0,.78,z);const frameList=[door,box(.12,1.7,.09,-.5,.85,z),box(.12,1.7,.09,.5,.85,z),box(1.1,.12,.09,0,1.68,z)];
+ const winList:THREE.BufferGeometry[]=[];for(const x of [-w*.32,w*.32]){winList.push(box(.5,.58,.04,x,1.55,z+.02));frameList.push(box(.65,.08,.10,x,1.87,z),box(.65,.08,.10,x,1.23,z),box(.08,.64,.10,x-.30,1.55,z),box(.08,.64,.10,x+.30,1.55,z));}
+ g.add(mesh(merged(frameList),mat('wood_planks'),uid),new THREE.Mesh(merged(winList),WIN));return g;}
+function cottage(uid:string,stage:BuildStage|undefined,w:number,d:number,h:number,rise:number,material:BuildMat){const g=new THREE.Group();g.name='village-house';const f=flags(stage);const base=mesh(box(w+.2,.20,d+.2,0,.10,0),mat('stone_wall'),uid,true);g.add(base);
+ if(f.frame){const b:THREE.BufferGeometry[]=[];for(const x of [-w*.47,w*.47])for(const z of [-d*.47,d*.47])b.push(box(.14,h,.14,x,h/2,z));for(const z of [-d*.47,d*.47])b.push(box(w,.14,.14,0,h,z));g.add(mesh(merged(b),mat('wood_planks'),uid));}
+ if(f.walls){const id:PaintedId=material==='stone'?'stone_wall':material==='metal'?'metal_sheet':'plaster';g.add(mesh(box(w,h,d,0,h/2+.15,0),mat(id,WALL_HEX[uidHash(uid)%WALL_HEX.length]!),uid,id==='stone_wall'),facade(d/2+.05,w,uid));}
+ if(f.roof){const r=gableRoof(w+.8,d+.9,rise,uid);r.position.y=h+.15;g.add(r);}return g;}
+function hearth(uid:string){const g=new THREE.Group();const base=mesh(new THREE.CylinderGeometry(1.4,1.5,.35,8),mat('stone_wall'),uid,true);base.position.y=.18;const fire=new THREE.Mesh(new THREE.ConeGeometry(.35,.55,6),new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9}));fire.position.y=.45;const lean=mesh(box(2.8,.12,2.2,0,0,0),mat('thatch'),uid);lean.position.set(0,2.55,-.4);lean.rotation.x=-.35;g.add(base,fire,lean);return g;}
+function tower(uid:string,stage?:BuildStage){const g=new THREE.Group(),f=flags(stage);const base=mesh(new THREE.CylinderGeometry(1.55,1.75,.45,8),mat('stone_wall'),uid,true);base.position.y=.22;g.add(base);if(f.walls){const shaft=mesh(new THREE.CylinderGeometry(1.35,1.45,4.5,8),mat('stone_wall'),uid,true);shaft.position.y=2.45;g.add(shaft);}if(f.roof){const cap=mesh(new THREE.ConeGeometry(1.55,1.4,8),mat('wood_shingles'),uid);cap.position.y=5.2;g.add(cap);}return g;}
+function field(uid:string){const g=new THREE.Group();g.add(mesh(box(4.2,.08,4.2,0,.04,0),mat('tilled_soil'),uid));const parts:THREE.BufferGeometry[]=[];for(const x of [-2,2])for(const z of [-2,2])parts.push(box(.12,1.1,.12,x,.55,z));g.add(mesh(merged(parts),mat('wood_planks'),uid));return g;}
+function glbForType(t:VillageBuildingType,uid:string):BuildingModel|null{switch(t){case 'house':return (['house_a','house_b','house_c'] as const)[uidHash(uid)%3]!;case 'warehouse':case 'market':return 'barn';case 'hall':return 'hall';case 'workshop':case 'forge':return 'workshop';case 'tower':return 'tower';default:return null;}}
+export function createNativeBuildingMesh(villageType:VillageBuildingType|undefined,uid:string,stage:BuildStage|undefined,material:BuildMat):THREE.Object3D{
+ const t=villageType??'house',kind=glbForType(t,uid);
+ if(kind&&flags(stage).roof&&modelKitReady()){const g=buildingModel(kind,WALL_HEX[uidHash(uid)%WALL_HEX.length]!);if(g)return g;}
+ let g:THREE.Group;switch(t){case 'house':g=cottage(uid,stage,3.8,3.2,2.5,1.55,material);break;case 'warehouse':case 'market':g=cottage(uid,stage,4.8,4,2.7,1.35,material);break;case 'hall':g=cottage(uid,stage,6,4.8,3,2,material);break;case 'workshop':case 'forge':g=cottage(uid,stage,4,3.4,2.2,1.1,material);break;case 'tower':g=tower(uid,stage);break;case 'hearth':g=hearth(uid);break;case 'field':g=field(uid);break;default:g=cottage(uid,stage,2.2,2.2,2,.85,material);}
+ g.userData.fallback=kind!==null&&flags(stage).roof;return g;
 }

@@ -1193,7 +1193,7 @@ function frame(now: number) {
     game.state.build.canPlace,
     game.state.build.mat,
   );
-  builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position);
+  builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
