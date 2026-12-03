@@ -61,6 +61,8 @@ export interface BossState {
   aim?: { x: number; z: number; yaw: number };
   /** Bar points that came from stagger bonus are not tracked; this is only for the HUD. */
   hits: number;
+  /** Net catches (Captain Soot: three nets finish him). */
+  nets?: number;
 }
 
 export const BOSS_DEFS: Record<string, BossDef> = Object.fromEntries((bossesJson as unknown as { bosses: BossDef[] }).bosses.map((b) => [b.id, b]));
@@ -127,6 +129,11 @@ export function hurtBoss(state: GameState, b: BossState, amount: number, env: Co
   if (b.mode === 'calmed' || b.mode === 'defeated' || b.mode === 'phase') return false;
   const def = BOSS_DEFS[b.id]!;
   const mul = b.mode === 'stagger' ? def.staggerMul : 1;
+  if (b.id === 'boss_captain_soot' && how === 'net') {
+    // Per the art notes: three net catches finish the chase.
+    b.nets = (b.nets ?? 0) + 1;
+    if (b.nets >= 3) amount = Math.max(amount, b.bar);
+  }
   b.bar = Math.max(0, b.bar - amount * mul);
   b.hits++;
   env.events.push(ev(b, 'hit', { how }));
@@ -235,7 +242,13 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
         for (const p of live) if (inShapeAt(b.aim ?? b, cur, p.pos.x, p.pos.z)) strikePlayer(state, p, cur.fatigue, cur.dmg, env, (name, extra) => ev(b, name, { x: p.pos.x, z: p.pos.z, ...extra }));
       }
     } else if (b.mode === 'attack' && cur) {
-      if (b.t >= 0.3) setMode(b, 'recover');
+      if (b.t >= 0.3) {
+        // Breakwood charges in a line: if it ends against a tree it staggers (the quest's trap works the same way).
+        if (b.id === 'boss_breakwood' && cur.id === 'charge' && state.resources.some((r) => r.kind === 'tree' && r.hp > 0 && Math.hypot(r.x - b.x, r.z - b.z) < 3.2)) {
+          setMode(b, 'stagger');
+          env.events.push(ev(b, 'stagger'));
+        } else setMode(b, 'recover');
+      }
     } else if (b.mode === 'recover' && cur) {
       if (b.t >= cur.recover) {
         b.next++;

@@ -6,6 +6,7 @@ import { aimCamera } from './aim.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import { tickBosses } from './combat/bosses.ts';
+import { tickArenas } from './combat/arenas.ts';
 import {
   ITEMS,
   HOTBAR_TOOLS,
@@ -1586,6 +1587,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickStoryWorld(state, dt, storyEnv());
       tickMarket(state, marketEnv());
       tickMobs(state, dt, { events: pending, heightAt });
+      tickArenas(state, dt, { events: pending, heightAt });
       tickBosses(state, dt, { events: pending, heightAt });
       tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });

@@ -1,0 +1,156 @@
+{
+ "version": 1,
+ "note": "Boss arenas copied from data/world-map.json (T-25). Positions follow the map; terrain follows in T-26.",
+ "arenas": [
+  {
+   "id": "boss_il",
+   "x": 104,
+   "z": -69,
+   "radius": 32,
+   "region": "lake",
+   "chapter": 2,
+   "driver": "story",
+   "space": "surface"
+  },
+  {
+   "id": "boss_tinnik",
+   "x": 255,
+   "z": -195,
+   "radius": 32,
+   "region": "lake",
+   "chapter": 3,
+   "driver": null,
+   "space": "flooded_shrine"
+  },
+  {
+   "id": "boss_breakwood",
+   "x": -440,
+   "z": -120,
+   "radius": 32,
+   "region": "forest",
+   "chapter": 5,
+   "driver": null,
+   "space": "surface"
+  },
+  {
+   "id": "boss_thorn_queen",
+   "x": -380,
+   "z": -400,
+   "radius": 32,
+   "region": "forest",
+   "chapter": 6,
+   "driver": null,
+   "space": "root_caves"
+  },
+  {
+   "id": "boss_murk_guardian",
+   "x": -520,
+   "z": -280,
+   "radius": 32,
+   "region": "forest",
+   "chapter": null,
+   "driver": null,
+   "space": "surface"
+  },
+  {
+   "id": "boss_artel_golem",
+   "x": -650,
+   "z": -385,
+   "radius": 32,
+   "region": "ridge",
+   "chapter": 9,
+   "driver": null,
+   "space": "old_mines"
+  },
+  {
+   "id": "boss_python_king",
+   "x": 530,
+   "z": 465,
+   "radius": 32,
+   "region": "lighthouse",
+   "chapter": 12,
+   "driver": null,
+   "space": "mangrove_maze"
+  },
+  {
+   "id": "boss_hermit_crab",
+   "x": 735,
+   "z": 470,
+   "radius": 32,
+   "region": "lighthouse",
+   "chapter": 13,
+   "driver": null,
+   "space": "sunken_galleon"
+  },
+  {
+   "id": "boss_captain_soot",
+   "x": 735,
+   "z": 240,
+   "radius": 32,
+   "region": "lighthouse",
+   "chapter": 14,
+   "driver": null,
+   "space": "soot_fort"
+  },
+  {
+   "id": "boss_soot_murk",
+   "x": 620,
+   "z": 670,
+   "radius": 32,
+   "region": "lighthouse",
+   "chapter": 15,
+   "driver": null,
+   "space": "the_sink"
+  },
+  {
+   "id": "boss_dark_deer",
+   "x": -75,
+   "z": 540,
+   "radius": 32,
+   "region": "meadow",
+   "chapter": 16,
+   "driver": null,
+   "space": "moon_glade"
+  },
+  {
+   "id": "boss_squall",
+   "x": -820,
+   "z": -590,
+   "radius": 32,
+   "region": "ridge",
+   "chapter": null,
+   "driver": null,
+   "space": "surface"
+  },
+  {
+   "id": "boss_white_elk",
+   "x": -815,
+   "z": -345,
+   "radius": 32,
+   "region": "ridge",
+   "chapter": null,
+   "driver": null,
+   "space": "surface"
+  },
+  {
+   "id": "boss_mirror_keeper",
+   "x": -75,
+   "z": 540,
+   "radius": 32,
+   "region": "meadow",
+   "chapter": null,
+   "driver": null,
+   "space": "moon_glade_mirror_annex"
+  },
+  {
+   "id": "boss_lost_lights_turtle",
+   "x": 640,
+   "z": 545,
+   "radius": 32,
+   "region": "lighthouse",
+   "chapter": null,
+   "driver": null,
+   "space": "surface"
+  }
+ ]
+}
