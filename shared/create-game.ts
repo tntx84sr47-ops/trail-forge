@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { tickQuestSites } from './quest-sites.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
 import { moveIn, moveOut, spillTo, migrateBuilds } from './container.ts';
 import { placeKit } from './blueprints.ts';
@@ -1594,6 +1595,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
       tickQuests(state, dt, { events: pending });
+      tickQuestSites(state, dt, { events: pending });
       discTimer += dt;
       if (discTimer > 0.5) {
         discTimer = 0;

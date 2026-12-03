@@ -28,7 +28,7 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-20 | Dramaturgy doc + RU/EN text revision + vignettes.json (comedy, characters) | ChatGPT | DONE, merged by Claude (main 18:20) |
 | T-22 | Q1 client: scene card, main-quest pin, chapter banner, chapters tab, test hook | Grok | queued after T-12 |
 | T-23 | W1 client: crate panel, access toggle, change log, landmark plate, E1 delegates to can() | Grok | queued |
-| T-24 | Quest site/signal producers (poi/lantern/find/night) shared/quest-sites.ts | Claude (moved from Grok: shared logic) | todo |
+| T-24 | Quest site/signal producers (poi/lantern/find/night) shared/quest-sites.ts | Claude (moved from Grok: shared logic) | stage 1 done (signals; gold ring marker client-side todo) |
 | T-25 | World map design: scale, geography, regions, trail graph, POIs, data/world-map.json + SVG | ChatGPT | DONE, merged by Claude (main 18:20) |
 | T-26 | Implement terrain/regions/roads from world-map.json (shared/terrain.ts + client) | Claude | after T-25 |
 | T-27 | GRAPHICS-1: owner says graphics is "not even close". Visual target + pipeline: lighting/shadows/fog/post (bloom, SSAO, tone mapping), PBR-ish materials, vegetation density, terrain textures, water, character/creature models, 3 quality tiers for iPhone 17 Pro Max. ChatGPT: art direction + concrete params/shaders; Grok: implements in client | ChatGPT + Grok | queued (top priority with T-28) |
