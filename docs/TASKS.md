@@ -124,3 +124,10 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] Safari page zoom blocked (gesture*, multitouch, 16 px inputs, visualViewport reset) — `screen-fix-iphone` patch
 - [x] Name plates ("Jacqueline · companion") slide off the action hint / gather card; edge plates respect left/right safe-area — `tests/e2e/s1-iphone-landscape.spec.ts`, shots `docs/shots/S1-iphone-*.png`
 - Not verified: real Safari/Dynamic Island (Chromium reports safe-area 0), pinch/zoom behaviour on a real iPhone
+
+## Third patches (A2 stage 2, G3 buildings/villages/camp, G2 animations)
+- [x] Applied 13 commits (tsc, vitest 508/508).
+- [x] Bench before/after (`docs/RENDER.md`); hill draw calls 154 -> 148 via `FAUNA_MESH_BUDGET`.
+- [x] Edge-arrow overlap on 956x440 / 874x402 (S1 e2e covers world plates and edge arrows).
+- [x] Swipe on a name plate turns the camera (H1 e2e).
+- [x] Full e2e: 73/78 first run, 5 triaged and fixed; affected files re-run green.
