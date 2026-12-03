@@ -163,15 +163,15 @@ test('Q4/Q5: Florida storm, photo album, procedural sound', async () => {
   await page.waitForTimeout(12000);
   await page.screenshot({ path: 'docs/shots/Q4-florida-storm-land.png' });
 
-  // walk across grass for a few seconds so footsteps and beds sound
-  for (let i = 0; i < 14; i++) {
-    await page.evaluate(() => {
-      const t = (window as any).__tf;
-      t.state.player.position.x += 0.9;
-      t.state.player.position.y = t.heightAt(t.state.player.position.x, t.state.player.position.z) + 1;
-    });
-    await page.waitForTimeout(450);
+  // walk across grass (A2: footsteps follow the walking animation phase, so the hero must really move; teleporting is silent)
+  await page.evaluate(() => (window as any).__tf.command({ type: 'look', yaw: 0, pitch: 0 }));
+  await page.keyboard.down('KeyW');
+  for (let i = 0; i < 60; i++) {
+    const heard = await page.evaluate(() => ((window as any).__tf.audio().seen as string[]).some((s) => s.startsWith('step-')));
+    if (heard) break;
+    await page.waitForTimeout(500);
   }
+  await page.keyboard.up('KeyW');
   await page.evaluate(() => {
     const t = (window as any).__tf;
     t.state.weather = 'clear';
