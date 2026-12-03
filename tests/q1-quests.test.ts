@@ -37,7 +37,7 @@ describe('Q1 data', () => {
       }
     const have = new Set(scenes.map((s) => s.id));
     for (const u of used) expect(have.has(u)).toBe(true);
-    for (const id of have) expect(used.filter((u) => u === id)).toHaveLength(1);
+    for (const id of have) expect(used.filter((u) => u === id).length).toBeGreaterThanOrEqual(1);
     for (const sc of scenes) expect((sc as { quest: string }).quest).toBeTruthy();
   });
   it('scene quest/step names agree with the quest data', () => {
@@ -152,7 +152,10 @@ describe('Q1 engine', () => {
       activate(g.state, e);
       finish(g, 'ch16_deer');
       activate(g.state, e);
-      expect(!!q.active.epilogue || q.done.epilogue !== undefined).toBe(spare);
+      expect(!!q.active.epilogue).toBe(true);
+      expect(q.active.epilogue!.step).toBe('festival');
+      finish(g, 'epilogue');
+      expect(q.scenes.includes('epi_soot')).toBe(spare);
     }
   });
 

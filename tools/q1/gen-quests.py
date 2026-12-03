@@ -3,12 +3,13 @@
 Every dialog scene of data/story/*.json is referenced by exactly one step (or one goal of a step)."""
 import json, glob
 
-def S(id, scene, sig=None, n=1, mode=None, goals=None, reward=None):
+def S(id, scene, sig=None, n=1, mode=None, goals=None, reward=None, when=None):
     s = {"id": id}
     if scene: s["scene"] = scene
     if goals: s["goals"] = goals
     else: s["goal"] = {"signal": sig or f"scene:{scene}", "n": n}
     if mode: s["mode"] = mode
+    if when: s["when"] = when
     if reward: s["reward"] = reward
     return s
 
@@ -63,13 +64,13 @@ quest("ch14_lighthouse", 14, ["ch13_galleon"], [S("sneak","ch14_fort","poi:crew_
       {"journal":["iva_17"],"coins":300,"flags":["unlock:surf_lantern"]}, village="florida-coast", world_once=["unlock:surf_lantern"])
 quest("ch15_sink", 15, ["ch14_lighthouse"], [S("descend","ch15_descend","poi:sink"),S("river","ch15_river","puzzle:river_light"),S("boss_soot_murk","ch15_soot_murk","boss:boss_soot_murk"),
       S("soot_rescued","ch15_rescued",mode="family"),
-      S("hardcore_choice","ch15_hardcore",mode="hardcore",goals=[G("choice:soot_spare",next="$end",flag="soot_spared"),G("choice:soot_fight")]),
+      S("hardcore_choice","ch15_hardcore",mode="hardcore",goals=[G("choice:soot_spare",scene="ch15_rescued",next="$end",flag="soot_spared"),G("choice:soot_fight")]),
       S("not_spared","ch15_not_spared",mode="hardcore")],
       {"journal":["iva_18","iva_19"],"coins":320}, village="florida-coast", note="Family: rescue by light. Hardcore: spare or not (flag soot_spared).")
 quest("ch16_deer", 16, ["ch15_sink"], [S("glade","ch16_glade","poi:moon_glade"),S("boss_dark_deer","ch16_dark_deer","boss:boss_dark_deer"),S("healed","ch16_healed")],
       {"journal":["iva_20"],"coins":400,"flags":["title:keeper","companion:moon_deer","unlock:map_lit"]}, world_once=["unlock:map_lit","companion:moon_deer"], village="meadow")
-quest("epilogue", 17, ["ch16_deer"], [S("festival","epi_festival","event:festival"),S("soot_cargo","epi_soot"),S("end","epi_end")],
-      {"journal":["iva_21"],"coins":300,"flags":["unlock:epilogue"]}, when="family|flag:soot_spared", village="lakeside")
+quest("epilogue", 17, ["ch16_deer"], [S("festival","epi_festival","event:festival"),S("soot_cargo","epi_soot",when="family|flag:soot_spared"),S("end","epi_end")],
+      {"journal":["iva_21"],"coins":300,"flags":["unlock:epilogue"]}, village="lakeside", note="Common finale; the Soot cargo scene only when he was rescued or spared.")
 
 # --- Reward policy (read by shared/quests.ts and the tests) ---
 POLICY = {

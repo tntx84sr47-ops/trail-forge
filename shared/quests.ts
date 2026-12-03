@@ -31,6 +31,8 @@ export interface QuestStep {
   goal?: QuestGoal;
   goals?: QuestGoal[];
   mode?: 'family' | 'hardcore';
+  /** Same syntax as the quest `when`: `family|flag:x`. */
+  when?: string;
   reward?: QuestReward;
 }
 export interface QuestDef {
@@ -108,7 +110,7 @@ function humans(state: GameState): string[] {
 }
 
 /** Which steps exist in this world's mode (a Family world never meets a Hardcore-only step and the other way round). */
-const stepFits = (state: GameState, s: QuestStep): boolean => !s.mode || (s.mode === 'family') === state.familyMode;
+const stepFits = (state: GameState, s: QuestStep): boolean => (!s.mode || (s.mode === 'family') === state.familyMode) && conditionMet(state, s.when);
 const goalsOf = (s: QuestStep): QuestGoal[] => s.goals ?? (s.goal ? [s.goal] : []);
 
 function conditionMet(state: GameState, when: string | undefined): boolean {

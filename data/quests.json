@@ -1021,6 +1021,7 @@
       {
        "signal": "choice:soot_spare",
        "n": 1,
+       "scene": "ch15_rescued",
        "next": "$end",
        "flag": "soot_spared"
       },
@@ -1121,7 +1122,8 @@
      "goal": {
       "signal": "scene:epi_soot",
       "n": 1
-     }
+     },
+     "when": "family|flag:soot_spared"
     },
     {
      "id": "end",
@@ -1132,8 +1134,8 @@
      }
     }
    ],
-   "when": "family|flag:soot_spared",
    "village": "lakeside",
+   "note": "Common finale; the Soot cargo scene only when he was rescued or spared.",
    "reward": {
     "journal": [
      "iva_21"
