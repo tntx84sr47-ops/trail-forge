@@ -29,3 +29,5 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-22 | Q1 client: scene card, main-quest pin, chapter banner, chapters tab, test hook | Grok | queued after T-12 |
 | T-23 | W1 client: crate panel, access toggle, change log, landmark plate, E1 delegates to can() | Grok | queued |
 | T-24 | Quest site/signal producers (poi/lantern/find/night) shared/quest-sites.ts | Grok | queued |
+| T-25 | World map design: scale, geography, regions, trail graph, POIs, data/world-map.json + SVG | ChatGPT | queued after T-20 |
+| T-26 | Implement terrain/regions/roads from world-map.json (shared/terrain.ts + client) | Claude | after T-25 |
