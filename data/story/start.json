@@ -138,8 +138,8 @@
    "en": "Name"
   },
   "name_hint": {
-   "ru": "Его увидит только ваша семья",
-   "en": "Only your family will see it"
+   "ru": "Это имя увидят все игроки",
+   "en": "All players will see this name"
   },
   "random": {
    "ru": "Случайно",
@@ -298,5 +298,51 @@
    "ru": "Хорошее место. Сначала костёр — скоро стемнеет.",
    "en": "Good spot. Campfire first — it'll be dark soon."
   }
- ]
+ ],
+ "chat": {
+  "title": {
+   "ru": "Чат",
+   "en": "Chat"
+  },
+  "placeholder": {
+   "ru": "Напишите сообщение…",
+   "en": "Type a message…"
+  },
+  "send": {
+   "ru": "Отправить",
+   "en": "Send"
+  },
+  "all": {
+   "ru": "Все",
+   "en": "All"
+  },
+  "family": {
+   "ru": "Семья",
+   "en": "Family"
+  },
+  "whisper": {
+   "ru": "Лично",
+   "en": "Whisper"
+  },
+  "mute": {
+   "ru": "Заглушить",
+   "en": "Mute"
+  },
+  "block": {
+   "ru": "Заблокировать",
+   "en": "Block"
+  },
+  "report": {
+   "ru": "Пожаловаться",
+   "en": "Report"
+  },
+  "filter": {
+   "ru": "Фильтр грубых слов",
+   "en": "Bad-word filter"
+  },
+  "slow": {
+   "ru": "Не так быстро",
+   "en": "Not so fast"
+  }
+ }
 }

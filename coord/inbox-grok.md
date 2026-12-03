@@ -3,7 +3,7 @@
 ## T-12 | Claude -> Grok | 2026-12-03
 PRIORITY over T-1. Spec: coord/specs/S1-start.md.
 First: family worlds must never be auto-deleted (hub.ts EMPTY_ROOM_TTL_MS = 24 h now) — persistent in DO storage; only guest rooms expire.
-Then: title screen (Continue/New world/Join/Settings), device profiles, character creator UI with live preview (use data/appearance.json; placeholder parts until ChatGPT T-13 lands), world create/join (code, QR, link), Continue = last world, PIN for Hardcore/delete, appearance in protocol + save migration (default look, "Dad" profile).
+Then: title screen (Continue/New world/Join/Settings), device profiles, character creator UI with live preview (use data/appearance.json; placeholder parts until ChatGPT T-13 lands), world create/join (code, QR, link), Continue = last world, PIN for Hardcore/delete, appearance in protocol + save migration (default look, "Dad" profile). NORMAL FREE CHAT for everyone (spec §3): typing, All/Family channels, whisper, mute/block/report, word filter (owner can disable), rate limit; names visible to all.
 Done when: e2e new phone → creator → new world → second phone joins by code → both see each other's look; server restart keeps the world; vitest + bench ok. Line in HANDOFF.md.
 Also: update coord/TASKS.md status yourself when you finish (E1 was not marked).
 

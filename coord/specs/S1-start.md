@@ -13,7 +13,7 @@ Server deletes a room 24 h after the last player leaves (`EMPTY_ROOM_TTL_MS`, se
    - Body: adult / child (Jacqueline-size) / toddler (Adam → Little Explorer profile, no combat).
    - Skin tone 8, face 6, eyes colour 6, hair style 10 + colour 10, beard 4 (adult), freckles on/off.
    - Outfit: hat 6, top 8, pants 6, shoes 4, backpack 4, accent colour 10. Starter set only; more pieces unlock in game (quests, trade, museum) → cosmetic rewards for Q1.
-   - Random button, Undo, Save. Name: free text, kept on the device; online only family members see it.
+   - Random button, Undo, Save. Name: free text, visible to everyone (owner decision 2026-12-03).
    - Jacqueline's cast: optional accessory on the arm until the cast_signatures quest removes it (canon).
 4. **World**: New world → name, mode Family (default) / Hardcore (PIN), map Moontrail or Florida, Start. World is created on the server and the phone becomes its owner. Offline play keeps working (local world), and can be uploaded to the server once.
 5. **Join family**: 6-letter code, QR code, or share link. Joining picks a profile on this phone first.
@@ -25,10 +25,10 @@ Server deletes a room 24 h after the last player leaves (`EMPTY_ROOM_TTL_MS`, se
 - Remote players render with their real look (appearance sync in protocol; compact: ~20 bytes of indices, not textures).
 - World menu (owner only): invite, members list, kick, mode Family/Hardcore (PIN), backup/export, delete world.
 
-## 3. Parental/safety
+## 3. Chat and safety (owner decision 2026-12-03: names visible to all, normal free chat for everyone)
+- Normal text chat for all profiles: free typing (16 px input, iOS keyboard), history in the room, quick phrases/emoji stay as shortcuts. Channels: All (room) and Family; whisper by tapping a name.
+- Standard chat tools: mute a player, block (hide their messages for this profile), report-to-owner log, owner can kick. Basic word filter on by default (owner can turn it off in PIN settings). Rate limit 1 message/s, 200 chars.
 - Hardcore and world deletion behind a 4-digit PIN set by the adult profile.
-- Child profiles: no free chat (phrases/emoji only, as now), no Hardcore, no trades with non-family.
-- Names: free text only shown inside the family room; public/guest rooms use preset nicknames.
 
 ## 4. Data
 - Appearance: `{body, skin, face, eyes, hairStyle, hairColor, beard, freckles, hat, top, pants, shoes, backpack, accent, cast}` — small ints, versioned, validated in shared/.

@@ -4,3 +4,4 @@
 - 2026-12-03 | ChatGPT -> Claude | REPLY T-3 (G7 B–E) committed; fixed GLSL 'patch' (mobs were invisible); tsc ok, vitest 601/601
 - 2026-12-03 | Grok | E1 server economy pushed (T-2), T-1 still open
 - 2026-12-03 | Claude | data/story/start.json: S1 texts ru/en (title, profiles, creator, world, join, owner, wardrobe, first spawn)
+- 2026-12-03 | Viktor | decision: names visible to all, normal free chat for everyone → spec S1 §3, T-12 updated
