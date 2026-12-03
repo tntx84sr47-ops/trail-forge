@@ -112,3 +112,6 @@ Raw: `docs/bench/after-g4-844x390.json`. 844x390, SwiftShader. Max draw calls ov
 | high | 140 | 147 | 147 | 1258k |
 
 First G4 run: hill 150 (medium) and 155 (high). The hill vantage sees two loose horses (about 8 meshes each, not covered by the animal mesh budget), a wolf, a deer, an elk and three villagers. Loose horses are now drawn only within 45 m (was 70). The G4 particle pool itself is one `Points` draw call. First load of the production build (raw bytes, no service worker): 15.1 MB, limit 40 MB.
+
+## Bench after G5 (mobs, bosses, A3 audio)
+Raw: `docs/bench/after-g5-844x390.json`. 844x390, SwiftShader (software GL, not a phone). Max draw calls over the five spots: low 119, medium 132, high 133 (limit 150). Max triangles: 1.27M (limit 1.5M). G5 views are built only inside `?moblab=1` and when a mob/boss is spawned, so the idle world is unchanged.
