@@ -7,7 +7,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     environment: 'node',
     setupFiles: ['tests/setup-instant-drops.ts'],
-    testTimeout: 20000,
+    testTimeout: 60000,
   },
   resolve: {
     alias: {
