@@ -67,6 +67,17 @@ export function materialSound(name:string,seconds:number,variant:number,rate:num
       noiseLayer(o,rate,r,0,seconds,35,190,.75,.002,1.5);for(let k=0;k<4;k++){const t=k===0?0:.035+k*.058+r()*.018;grains(o,rate,r,t,.006,.9,1000,6200);modal(o,rate,r,t,[[430,.009,.3]],.25,p);}
     }else if(name==='craft-furnace'){
       modal(o,rate,r,0,[[68,.10,1],[124,.07,.55],[189,.05,.22]],.65,p);noiseLayer(o,rate,r,0,seconds,65,420,.55,.002,1.8);sweepNoise(o,rate,r,.025,seconds-.035,160,720,.7);
+    }else if(name==='hit-wood'){
+      // Owner: gathering sounded like a plucked balalaika. A real axe bite is a dull knock + crack: heavily damped, no ringing partials.
+      noiseLayer(o,rate,r,0,.03,1400,6000,1.1,.0006,7);
+      modal(o,rate,r,0,[[120,.016,1],[230,.011,.55],[430,.007,.25]],.8,p);
+      noiseLayer(o,rate,r,.002,.075,180,1100,.8,.002,6);
+    }else if(name==='hit-stone'){
+      // Pick on rock: a dry click and a short scrape of grit, a hint of 'chink' that dies within ~8 ms.
+      noiseLayer(o,rate,r,0,.022,2200,7500,1.2,.0004,8);
+      modal(o,rate,r,0,[[1250,.007,.35],[2480,.005,.22]],.7,p);
+      noiseLayer(o,rate,r,.004,.06,500,2800,.55,.002,6);
+      grains(o,rate,r,.02,.05,.35,1500,6000);
     }else{
       const m=name==='hit-metal'||name==='door-lock'?METAL:name==='hit-stone'?STONE:WOOD;
       impact(o,rate,r,.002,m,1,p);if(name!=='hit-metal'&&name!=='hit-stone')noiseLayer(o,rate,r,j,.12,600,3800,.24,.006,4);
