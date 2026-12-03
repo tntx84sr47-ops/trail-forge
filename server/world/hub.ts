@@ -2,7 +2,9 @@
    Transport-agnostic: Node (ws) and Cloudflare Durable Objects both call accept()/pump().
    v2 = v1 (rooms, presence, phrases, tokens) + the server runs the world: cmd → snap/frame/ev/poses. */
 import type { GameCommand, GameEvent, Json } from '../../shared/index.ts';
+import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../shared/appearance.ts';
 import { RoomSim } from './room-sim.ts';
+import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
 
 export const PROTOCOL = 2;
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -37,6 +39,10 @@ interface Player {
   name: string;
   profile: 'adult' | 'child';
   char: 'hero' | 'jacqueline';
+  /** Appearance wire code (shared/appearance.ts). Missing in old saves: filled with the default look. */
+  app?: string;
+  /** Guest profile: reads the All channel only. */
+  guest?: boolean;
   room: string | null;
   lastSeen: number;
   created: number;
@@ -52,6 +58,16 @@ interface Room {
   jacBy?: string;
   /** Guest / test room: expires EMPTY_ROOM_TTL_MS after the last visit. Family worlds are persistent. */
   temp?: boolean;
+  map?: 'moontrail' | 'florida';
+  /** 4-digit adult PIN (salted hash): guards deleting the world, the word filter and Hardcore creation. */
+  pin?: { salt: string; hash: string };
+  /** Word filter; on unless the owner switched it off. */
+  filter?: boolean;
+  chat?: ChatMsg[];
+  chatN?: number;
+  reports?: ChatReport[];
+  /** Removed by the owner: cannot come back with the code. */
+  kicked?: string[];
 }
 interface Conn {
   sock: Sock;
@@ -59,6 +75,12 @@ interface Conn {
   room: string | null;
   win: number;
   cnt: number;
+}
+
+const PIN_RE = /^\d{4}$/;
+async function pinHash(salt: string, pin: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${pin}`));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -75,6 +97,7 @@ export class Hub {
   private lastFrame = 0;
   private lastPose = 0;
   private lastSave = 0;
+  private lastChat = new Map<string, number>();
   private readonly now: () => number;
   private readonly rnd: (n: number) => Uint8Array;
   private readonly phraseOk: (k: string) => boolean;
@@ -168,7 +191,7 @@ export class Hub {
     if (s) return s;
     const saved = await this.store.get('sim:' + code);
     const r = this.rooms[code]!;
-    s = new RoomSim({ seed: parseInt(code.slice(0, 5), 36) % 100000, hardcore: r.mode === 'hardcore', save: saved });
+    s = new RoomSim({ seed: parseInt(code.slice(0, 5), 36) % 100000, mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved });
     this.sims.set(code, s);
     return s;
   }
@@ -183,14 +206,26 @@ export class Hub {
         const p = this.players[id]!;
         const v = sim?.game.playerView(id);
         const pose = v ? { x: v.player.position.x, y: v.player.position.y, z: v.player.position.z, yaw: v.player.yaw, anim: v.player.anim, mounted: !!v.player.mounted } : null;
-        return { id, name: p.name, profile: p.profile, char: p.char, online: this.isOnline(r.code, id), lastSeen: p.lastSeen, pose };
+        return { id, name: p.name, profile: p.profile, char: p.char, app: p.app ?? encodeAppearance(defaultAppearance()), guest: !!p.guest, online: this.isOnline(r.code, id), lastSeen: p.lastSeen, pose };
       }),
+      map: r.map ?? 'moontrail',
+      hasPin: !!r.pin,
+      filter: r.filter !== false,
       companions: { jacqueline: { controller: r.jacBy ? 'player' : 'ai', playerId: r.jacBy ?? null } },
     };
   }
   private pushRoom(code: string) {
     const r = this.rooms[code];
     if (r) this.bcast(code, { t: 'room', room: this.roomView(r) });
+  }
+
+  /** True when the room has no PIN, or `pin` matches it. */
+  private async pinOk(r: Room, pin: unknown): Promise<boolean> {
+    if (!r.pin) return true;
+    return typeof pin === 'string' && PIN_RE.test(pin) && (await pinHash(r.pin.salt, pin)) === r.pin.hash;
+  }
+  private visibleChat(r: Room, p: Player): ChatMsg[] {
+    return (r.chat ?? []).filter((m) => canSee(m, { id: p.id, guest: !!p.guest }, !!this.players[m.from]?.guest));
   }
 
   /** Register a new socket; returns the handlers the transport must call. */
@@ -242,6 +277,7 @@ export class Hub {
     const p = this.players[c.pid!]!;
     if (!r) return this.send(c, { t: 'error', k: 'no_room' });
     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
+    if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
     if (p.room && p.room !== code) this.leave(c, p);
     if (!r.members.includes(p.id)) {
       if (r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
@@ -254,6 +290,7 @@ export class Hub {
     this.metaDirty = true;
     this.dirty.add(code);
     this.send(c, { t: 'room', room: this.roomView(r) });
+    this.send(c, { t: 'chatHistory', list: this.visibleChat(r, p) });
     const snap = sim.addViewer(p.id);
     this.send(c, { t: 'snap', tick: snap.tick, state: snap.state });
     this.bcast(code, { t: 'presence', id: p.id, online: true }, c);
@@ -287,6 +324,9 @@ export class Hub {
       p.name = clean(m.name);
       p.profile = m.profile === 'child' ? 'child' : 'adult';
       p.char = m.char === 'jacqueline' ? 'jacqueline' : 'hero';
+      p.guest = m.guest === true;
+      const app = decodeAppearance(m.app);
+      p.app = encodeAppearance(app ?? (p.app ? decodeAppearance(p.app) ?? defaultAppearance() : defaultAppearance(p.profile === 'child' ? 'child' : 'adult')));
       if (p.room && this.rooms[p.room]?.jacBy === p.id) {
         p.char = 'jacqueline';
         p.profile = 'child';
@@ -305,8 +345,22 @@ export class Hub {
       case 'createRoom': {
         const mode = m.mode === 'hardcore' ? 'hardcore' : 'family';
         if (mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
+        const pin = m.pin === undefined || m.pin === null ? '' : String(m.pin);
+        if (pin && !PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
+        if (mode === 'hardcore' && !pin) return this.send(c, { t: 'error', k: 'pin_needed' });
         const code = this.newCode();
-        this.rooms[code] = { code, name: clean(m.name || 'Family'), mode, host: p.id, members: [], created: this.now(), ...(m.temp === true ? { temp: true } : {}) };
+        const salt = this.hex(8);
+        this.rooms[code] = {
+          code,
+          name: clean(m.name || 'Family'),
+          mode,
+          host: p.id,
+          members: [],
+          created: this.now(),
+          map: m.map === 'florida' ? 'florida' : 'moontrail',
+          ...(pin ? { pin: { salt, hash: await pinHash(salt, pin) } } : {}),
+          ...(m.temp === true ? { temp: true } : {}),
+        };
         this.metaDirty = true;
         return this.enter(c, code);
       }
@@ -317,6 +371,7 @@ export class Hub {
         if (!room) return this.send(c, { t: 'error', k: 'no_room' });
         if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
         if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
         await this.dropRoom(code);
         this.metaDirty = true;
         await this.save();
@@ -358,6 +413,85 @@ export class Hub {
         }
         this.dirty.add(c.room);
         this.pushRoom(c.room);
+        return;
+      }
+      case 'setAppearance': {
+        const app = decodeAppearance(m.app);
+        if (!app) return this.send(c, { t: 'error', k: 'bad_appearance' });
+        p.app = encodeAppearance(app);
+        this.metaDirty = true;
+        if (c.room) this.pushRoom(c.room);
+        return;
+      }
+      case 'chat': {
+        const room = c.room ? this.rooms[c.room] : null;
+        if (!room) return;
+        const text = cleanText(m.text);
+        if (!text) return;
+        const t = this.now();
+        if (t - (this.lastChat.get(p.id) ?? 0) < CHAT_MIN_GAP_MS) return this.send(c, { t: 'error', k: 'chat_slow' });
+        let ch: ChatChannel = m.ch === 'family' ? 'family' : m.ch === 'whisper' ? 'whisper' : 'all';
+        const to = ch === 'whisper' ? String(m.to ?? '') : undefined;
+        if (ch === 'whisper' && (!to || to === p.id || !room.members.includes(to))) return this.send(c, { t: 'error', k: 'no_such_player' });
+        if (ch === 'family' && p.guest) ch = 'all';
+        this.lastChat.set(p.id, t);
+        const shown = room.filter === false ? { text, masked: false } : maskText(text);
+        const msg: ChatMsg = { n: (room.chatN = (room.chatN ?? 0) + 1), at: t, ch, from: p.id, ...(to ? { to } : {}), text: shown.text, ...(shown.masked ? { masked: true } : {}) };
+        pushBounded((room.chat ??= []), msg, CHAT_HISTORY);
+        this.metaDirty = true;
+        for (const o of this.roomConns(room.code)) {
+          const op = this.players[o.pid!];
+          if (op && canSee(msg, { id: op.id, guest: !!op.guest }, !!p.guest)) this.send(o, { t: 'chat', msg });
+        }
+        return;
+      }
+      case 'report': {
+        const room = c.room ? this.rooms[c.room] : null;
+        const about = String(m.id ?? '');
+        if (!room || about === p.id || !room.members.includes(about)) return;
+        const evidence = (room.chat ?? []).filter((x) => x.from === about && x.ch !== 'whisper').slice(-3).map((x) => x.text);
+        pushBounded((room.reports ??= []), { at: this.now(), by: p.id, about, note: cleanText(m.note).slice(0, 80), evidence }, REPORTS_KEPT);
+        this.metaDirty = true;
+        return this.send(c, { t: 'reported', id: about });
+      }
+      case 'reports': {
+        const room = c.room ? this.rooms[c.room] : null;
+        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        return this.send(c, { t: 'reports', list: room.reports ?? [] });
+      }
+      case 'setPin': {
+        const room = c.room ? this.rooms[c.room] : null;
+        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        const pin = String(m.pin ?? '');
+        if (!PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
+        if (!(await this.pinOk(room, m.old))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+        const salt = this.hex(8);
+        room.pin = { salt, hash: await pinHash(salt, pin) };
+        this.metaDirty = true;
+        this.pushRoom(room.code);
+        return;
+      }
+      case 'setFilter': {
+        const room = c.room ? this.rooms[c.room] : null;
+        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+        room.filter = m.on !== false;
+        this.metaDirty = true;
+        this.pushRoom(room.code);
+        return;
+      }
+      case 'kick': {
+        const room = c.room ? this.rooms[c.room] : null;
+        const id = String(m.id ?? '');
+        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        if (id === p.id || !room.members.includes(id)) return this.send(c, { t: 'error', k: 'no_such_player' });
+        const target = this.players[id]!;
+        const theirs = this.roomConns(room.code).filter((o) => o.pid === id);
+        for (const o of theirs) this.send(o, { t: 'kicked', code: room.code });
+        this.leave(theirs[0] ?? { sock: { send() {}, close() {} }, pid: id, room: room.code, win: 0, cnt: 0 }, target);
+        for (const o of theirs) o.room = null;
+        (room.kicked ??= []).push(id);
+        this.metaDirty = true;
         return;
       }
       case 'ping':

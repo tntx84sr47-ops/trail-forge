@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "note": "Basic word filter (S1 spec §3): stems matched inside a word after lower-casing, ё→е and common look-alike letters. The owner can switch it off in the PIN settings.",
+ "stems": {
+  "en": ["fuck", "shit", "bitch", "asshole", "cunt", "dickhead", "nigger", "faggot", "whore", "slut"],
+  "ru": ["хуй", "хуе", "хуя", "пизд", "бляд", "блят", "ебан", "ебат", "ебуч", "сука", "суки", "мудак", "мудил", "пидор", "пидар", "залуп", "шлюх", "говно"]
+ }
+}
