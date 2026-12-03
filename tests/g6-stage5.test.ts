@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {THEMES,CUES,stemMix} from '../client/src/g6/world-music';describe('G6 music',()=>{it('registry and gains',()=>{expect(THEMES).toHaveLength(9);expect(CUES).toHaveLength(5);for(const p of ['day','evening','night'] as const)for(let i=0;i<=100;i++)expect(stemMix(p,i/100).every(v=>v>=0&&v<=1)).toBe(true);});});

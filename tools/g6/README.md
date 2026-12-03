@@ -1,0 +1,2 @@
+Run from repository root. Compile stage files with tsc strict to a temporary directory, placing outputs in `s2`, `s3`, `s4`, `s5`, `s6` directories matching check-models.cjs require paths; copy check-models.cjs beside them and run with `G6_REPO=$PWD node /path/to/check-models.cjs`. Actual run used separate DOM fixtures and mocks; actual logs included. Full Vitest tests included separately but not executed.
+Audio regeneration: Python numpy/scipy/soundfile + ffmpeg; pass the staging root containing s2/s3/s4/s5 subdirectories. Generated files are already included.

@@ -1,0 +1,9 @@
+PASS 13099 spatial progress / budget samples, 7 profiles, 18s, map isolation
+client/src/g6/region-model.ts transpile diagnostics 0
+client/src/g6/region-view.ts transpile diagnostics 0
+client/src/g6/region-lab.ts transpile diagnostics 0
+tests/g6-region.test.ts transpile diagnostics 0
+WAV seconds 20 rate 24000 peak dBFS -20.293980707415304
+PASS Chromium DOM fixture: selector, murk/clear, partial slider, 18s clock accelerated, teardown. Console errors: 0 ; stats stubbed, no WebGL/game rendering.
+Strict isolated tsc region-model.ts + region-lab.ts, noUncheckedIndexedAccess/noUnusedLocals/noUnusedParameters: PASS.
+Actual repo tsc/vitest/bench/WebGL lab: NOT RUN. three/vitest not installed; npm view failed DNS EAI_AGAIN; Chromium getContext(webgl2) false.

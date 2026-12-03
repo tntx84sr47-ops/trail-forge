@@ -1,0 +1,12 @@
+export const WEATHER_KINDS=['clear','rain','storm','morning_fog','snow','winter','autumn','tropical_rain','hurricane','eye'] as const;
+export type WeatherKind=typeof WEATHER_KINDS[number];
+export type BaseWeather='clear'|'rain'|'storm'|'fog';
+export type WeatherSample={rain:number;snow:number;mist:number;wind:number;winter:number;autumn:number;eye:number;boards:number;wet:number};
+const zero:WeatherSample={rain:0,snow:0,mist:0,wind:0,winter:0,autumn:0,eye:0,boards:0,wet:0};
+export const clamp=(x:number)=>Number.isFinite(x)?Math.max(0,Math.min(1,x)):0;
+export function weatherTarget(k:WeatherKind,i:number):WeatherSample{const a=clamp(i),p={...zero};switch(k){case 'rain':p.rain=a*.65;p.wet=a;p.wind=a*.25;break;case 'storm':p.rain=a;p.wet=a;p.wind=a*.65;p.mist=a*.2;break;case 'morning_fog':p.mist=a;break;case 'snow':p.snow=a;p.winter=a;p.wind=a*.22;break;case 'winter':p.winter=a;break;case 'autumn':p.autumn=a;p.wind=a*.25;break;case 'tropical_rain':p.rain=a;p.wet=a;p.mist=a*.35;p.wind=a*.4;break;case 'hurricane':p.rain=a;p.wet=a;p.mist=a*.45;p.wind=a;p.boards=a;break;case 'eye':p.eye=a;p.wet=a;p.boards=a;break;}return p;}
+export class WeatherModel{private from={...zero};private target={...zero};private elapsed=0;private duration=0;sample={...zero};kind:WeatherKind='clear';setWeather(kind:WeatherKind,intensity:number,transition=2){if(!WEATHER_KINDS.includes(kind))return;this.kind=kind;this.from={...this.sample};this.target=weatherTarget(kind,intensity);this.duration=Number.isFinite(transition)?Math.max(0,Math.min(60,transition)):0;this.elapsed=0;if(!this.duration)this.sample={...this.target};}update(dt:number){this.elapsed+=Number.isFinite(dt)?Math.max(0,Math.min(.25,dt)):0;const t=this.duration?clamp(this.elapsed/this.duration):1;const k=t*t*(3-2*t);for(const key of Object.keys(zero) as (keyof WeatherSample)[])this.sample[key]=this.from[key]+(this.target[key]-this.from[key])*k;return this.sample;}}
+export const weatherModel=new WeatherModel();export const setWeather=(kind:WeatherKind,intensity:number,transition=2)=>weatherModel.setWeather(kind,intensity,transition);
+export function baseWeather(s:WeatherSample):BaseWeather{return s.eye>.5?'clear':s.rain>.7?'storm':s.rain>.03?'rain':s.mist>.1?'fog':'clear';}
+export function thunderDelay(m:number){return Math.max(0,Number.isFinite(m)?m:0)/343;}
+export function thunderGain(m:number){return 1/(1+(Math.max(0,m)/120)**1.35);}

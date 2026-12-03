@@ -1,0 +1,3 @@
+Isolated tsc: PASS (noEmit, strict, noUncheckedIndexedAccess, target ES2022, DOM).
+134512 конечных значений поз; тесты бюджета, marketPlan, dispose; DOM с mock rig; 44 MP3 декодированы, peak ≤−12.38 dBFS.
+Full game / vitest / bench / iPhone: NOT RUN.

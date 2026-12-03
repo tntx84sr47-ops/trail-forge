@@ -1,0 +1,4 @@
+# G6 Stage1 credits
+- `region-atlas.png`: оригинальная процедурно нарисованная графика, генератор `tools/paint-region-atlas.py` в архиве, внешних текстур нет.
+- Сравнительные JPG: ранее созданные для Trail Frontier концепт-иллюстрации из предыдущих поставок (`golden_valley_village_market.png`, `golden_sunset_survival_lake.png`, `golden_dawn_forest_camp.png`, `empty_fantasy_village_marketplace_at_sunset.png`, `painterly_forest_path_to_misty_mountains.png`, `sunset_mangrove_lagoon_dock.png`) + новые атласные элементы; это art direction, не движок. Некоторые фоны повторно использованы для демонстрации палитр. В runtime не добавляются.
+- WAV preview: неизменённые процедурные A2 source previews `loop-birds__v1.wav`, `loop-water__v1.wav`, `loop-wind__v1.wav`, только mixing/gain envelope. Не новый аудиобанк и не записи натуры. В runtime не добавляется.

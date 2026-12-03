@@ -1,0 +1,266 @@
+[
+  {
+    "asset": "village-anvil-1.mp3",
+    "bytes": 7279,
+    "duration": 1.1,
+    "peak_dbfs": -12.715
+  },
+  {
+    "asset": "village-anvil-2.mp3",
+    "bytes": 7279,
+    "duration": 1.1,
+    "peak_dbfs": -12.932
+  },
+  {
+    "asset": "village-anvil-3.mp3",
+    "bytes": 7279,
+    "duration": 1.1,
+    "peak_dbfs": -12.889
+  },
+  {
+    "asset": "village-anvil-4.mp3",
+    "bytes": 7279,
+    "duration": 1.1,
+    "peak_dbfs": -13.047
+  },
+  {
+    "asset": "village-axe-1.mp3",
+    "bytes": 4771,
+    "duration": 0.7,
+    "peak_dbfs": -12.917
+  },
+  {
+    "asset": "village-axe-2.mp3",
+    "bytes": 4771,
+    "duration": 0.7,
+    "peak_dbfs": -12.826
+  },
+  {
+    "asset": "village-axe-3.mp3",
+    "bytes": 4771,
+    "duration": 0.7,
+    "peak_dbfs": -12.861
+  },
+  {
+    "asset": "village-axe-4.mp3",
+    "bytes": 4771,
+    "duration": 0.7,
+    "peak_dbfs": -12.822
+  },
+  {
+    "asset": "village-cart-1.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.919
+  },
+  {
+    "asset": "village-cart-2.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.006
+  },
+  {
+    "asset": "village-cart-3.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.265
+  },
+  {
+    "asset": "village-cart-4.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.759
+  },
+  {
+    "asset": "village-chickens-1.mp3",
+    "bytes": 10257,
+    "duration": 1.6,
+    "peak_dbfs": -12.852
+  },
+  {
+    "asset": "village-chickens-2.mp3",
+    "bytes": 10257,
+    "duration": 1.6,
+    "peak_dbfs": -12.794
+  },
+  {
+    "asset": "village-chickens-3.mp3",
+    "bytes": 10257,
+    "duration": 1.6,
+    "peak_dbfs": -12.844
+  },
+  {
+    "asset": "village-chickens-4.mp3",
+    "bytes": 10257,
+    "duration": 1.6,
+    "peak_dbfs": -12.907
+  },
+  {
+    "asset": "village-dock-1.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.573
+  },
+  {
+    "asset": "village-dock-2.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.706
+  },
+  {
+    "asset": "village-dock-3.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.603
+  },
+  {
+    "asset": "village-dock-4.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.994
+  },
+  {
+    "asset": "village-dog-1.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -12.92
+  },
+  {
+    "asset": "village-dog-2.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -12.707
+  },
+  {
+    "asset": "village-dog-3.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -12.786
+  },
+  {
+    "asset": "village-dog-4.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -12.775
+  },
+  {
+    "asset": "village-horse-1.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.598
+  },
+  {
+    "asset": "village-horse-2.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.82
+  },
+  {
+    "asset": "village-horse-3.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.809
+  },
+  {
+    "asset": "village-horse-4.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.748
+  },
+  {
+    "asset": "village-laugh-1.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -12.745
+  },
+  {
+    "asset": "village-laugh-2.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -12.813
+  },
+  {
+    "asset": "village-laugh-3.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -13.095
+  },
+  {
+    "asset": "village-laugh-4.mp3",
+    "bytes": 9003,
+    "duration": 1.4,
+    "peak_dbfs": -12.613
+  },
+  {
+    "asset": "village-market-1.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -12.725
+  },
+  {
+    "asset": "village-market-2.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -12.625
+  },
+  {
+    "asset": "village-market-3.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -13.167
+  },
+  {
+    "asset": "village-market-4.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -12.774
+  },
+  {
+    "asset": "village-sack-1.mp3",
+    "bytes": 5398,
+    "duration": 0.8,
+    "peak_dbfs": -12.888
+  },
+  {
+    "asset": "village-sack-2.mp3",
+    "bytes": 5398,
+    "duration": 0.8,
+    "peak_dbfs": -12.669
+  },
+  {
+    "asset": "village-sack-3.mp3",
+    "bytes": 5398,
+    "duration": 0.8,
+    "peak_dbfs": -12.559
+  },
+  {
+    "asset": "village-sack-4.mp3",
+    "bytes": 5398,
+    "duration": 0.8,
+    "peak_dbfs": -12.625
+  },
+  {
+    "asset": "village-saw-1.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -12.38
+  },
+  {
+    "asset": "village-saw-2.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -12.633
+  },
+  {
+    "asset": "village-saw-3.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -12.414
+  },
+  {
+    "asset": "village-saw-4.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -13.341
+  }
+]

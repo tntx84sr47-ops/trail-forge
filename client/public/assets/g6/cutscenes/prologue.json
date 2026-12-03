@@ -1,0 +1,74 @@
+{
+  "id": "prologue",
+  "duration": 36,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        -9,
+        5,
+        10
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "t": 9.72,
+      "position": [
+        -4,
+        2.5,
+        5
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "t": 22.68,
+      "position": [
+        2,
+        1.4,
+        4
+      ],
+      "target": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "t": 36,
+      "position": [
+        5,
+        3,
+        -4
+      ],
+      "target": [
+        2,
+        1,
+        2
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 9.0,
+      "end": 20.52,
+      "speaker": "Ива",
+      "portrait": "painted/set9/portraits/keeper_iva.webp",
+      "ru": "У каждого света есть своя история. Смотри — даже Хмарь не погасила этот маленький огонёк.",
+      "en": "Every light has a story. Look — even the mist could not put out this little spark."
+    }
+  ],
+  "cues": [
+    {
+      "at": 4.32,
+      "id": "home"
+    }
+  ]
+}

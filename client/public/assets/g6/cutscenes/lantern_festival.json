@@ -1,0 +1,74 @@
+{
+  "id": "lantern_festival",
+  "duration": 48,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        -10,
+        8,
+        12
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "t": 12.96,
+      "position": [
+        -5,
+        3,
+        6
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "t": 30.240000000000002,
+      "position": [
+        4,
+        2.5,
+        5
+      ],
+      "target": [
+        0,
+        1.5,
+        0
+      ]
+    },
+    {
+      "t": 48,
+      "position": [
+        0,
+        10,
+        15
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 12.0,
+      "end": 27.36,
+      "speaker": "Ива",
+      "portrait": "painted/set9/portraits/keeper_iva.webp",
+      "ru": "Мы вернули свет. Теперь у этой тропы новая история — ваша.",
+      "en": "We brought the light back. Now this trail has a new story — yours."
+    }
+  ],
+  "cues": [
+    {
+      "at": 5.76,
+      "id": "festival"
+    }
+  ]
+}

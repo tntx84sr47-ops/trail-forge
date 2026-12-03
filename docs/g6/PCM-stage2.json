@@ -1,0 +1,170 @@
+[
+  {
+    "asset": "rain-canvas-1.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.02
+  },
+  {
+    "asset": "rain-canvas-2.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.013
+  },
+  {
+    "asset": "rain-canvas-3.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.02
+  },
+  {
+    "asset": "rain-canvas-4.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.943
+  },
+  {
+    "asset": "rain-leaves-1.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.583
+  },
+  {
+    "asset": "rain-leaves-2.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.414
+  },
+  {
+    "asset": "rain-leaves-3.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.788
+  },
+  {
+    "asset": "rain-leaves-4.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.515
+  },
+  {
+    "asset": "rain-roof-1.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.066
+  },
+  {
+    "asset": "rain-roof-2.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.556
+  },
+  {
+    "asset": "rain-roof-3.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.072
+  },
+  {
+    "asset": "rain-roof-4.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.958
+  },
+  {
+    "asset": "rain-water-1.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.724
+  },
+  {
+    "asset": "rain-water-2.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -13.089
+  },
+  {
+    "asset": "rain-water-3.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.13
+  },
+  {
+    "asset": "rain-water-4.mp3",
+    "bytes": 12608,
+    "duration": 2.0,
+    "peak_dbfs": -12.493
+  },
+  {
+    "asset": "step-snow-1.mp3",
+    "bytes": 2734,
+    "duration": 0.36,
+    "peak_dbfs": -13.336
+  },
+  {
+    "asset": "step-snow-2.mp3",
+    "bytes": 2734,
+    "duration": 0.36,
+    "peak_dbfs": -12.182
+  },
+  {
+    "asset": "step-snow-3.mp3",
+    "bytes": 2734,
+    "duration": 0.36,
+    "peak_dbfs": -12.862
+  },
+  {
+    "asset": "step-snow-4.mp3",
+    "bytes": 2734,
+    "duration": 0.36,
+    "peak_dbfs": -13.473
+  },
+  {
+    "asset": "thunder-natural-1.mp3",
+    "bytes": 24676,
+    "duration": 4.0,
+    "peak_dbfs": -12.818
+  },
+  {
+    "asset": "thunder-natural-2.mp3",
+    "bytes": 24676,
+    "duration": 4.0,
+    "peak_dbfs": -12.81
+  },
+  {
+    "asset": "thunder-natural-3.mp3",
+    "bytes": 24676,
+    "duration": 4.0,
+    "peak_dbfs": -12.902
+  },
+  {
+    "asset": "thunder-natural-4.mp3",
+    "bytes": 24676,
+    "duration": 4.0,
+    "peak_dbfs": -12.895
+  },
+  {
+    "asset": "wind-gust-1.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -12.789
+  },
+  {
+    "asset": "wind-gust-2.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -12.445
+  },
+  {
+    "asset": "wind-gust-3.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -12.959
+  },
+  {
+    "asset": "wind-gust-4.mp3",
+    "bytes": 18564,
+    "duration": 3.0,
+    "peak_dbfs": -12.953
+  }
+]

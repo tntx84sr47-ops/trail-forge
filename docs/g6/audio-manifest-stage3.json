@@ -1,0 +1,68 @@
+[
+  {
+    "id": "village-anvil",
+    "variants": 4,
+    "seconds": 1.1,
+    "path": "g6/sfx/village-anvil-{1..4}.mp3"
+  },
+  {
+    "id": "village-saw",
+    "variants": 4,
+    "seconds": 1.5,
+    "path": "g6/sfx/village-saw-{1..4}.mp3"
+  },
+  {
+    "id": "village-axe",
+    "variants": 4,
+    "seconds": 0.7,
+    "path": "g6/sfx/village-axe-{1..4}.mp3"
+  },
+  {
+    "id": "village-cart",
+    "variants": 4,
+    "seconds": 2,
+    "path": "g6/sfx/village-cart-{1..4}.mp3"
+  },
+  {
+    "id": "village-chickens",
+    "variants": 4,
+    "seconds": 1.6,
+    "path": "g6/sfx/village-chickens-{1..4}.mp3"
+  },
+  {
+    "id": "village-horse",
+    "variants": 4,
+    "seconds": 2,
+    "path": "g6/sfx/village-horse-{1..4}.mp3"
+  },
+  {
+    "id": "village-dock",
+    "variants": 4,
+    "seconds": 2,
+    "path": "g6/sfx/village-dock-{1..4}.mp3"
+  },
+  {
+    "id": "village-market",
+    "variants": 4,
+    "seconds": 3,
+    "path": "g6/sfx/village-market-{1..4}.mp3"
+  },
+  {
+    "id": "village-laugh",
+    "variants": 4,
+    "seconds": 1.4,
+    "path": "g6/sfx/village-laugh-{1..4}.mp3"
+  },
+  {
+    "id": "village-dog",
+    "variants": 4,
+    "seconds": 1.4,
+    "path": "g6/sfx/village-dog-{1..4}.mp3"
+  },
+  {
+    "id": "village-sack",
+    "variants": 4,
+    "seconds": 0.8,
+    "path": "g6/sfx/village-sack-{1..4}.mp3"
+  }
+]

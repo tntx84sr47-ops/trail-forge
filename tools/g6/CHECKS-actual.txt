@@ -1,0 +1,12 @@
+stage2 108900 numeric bounds checks + endpoint/cover hooks PASS
+stage3 134512 finite motion values + budget/market/disposal PASS
+stage5 303 gain plans PASS
+stage6 13626 camera samples + 6 scene validations PASS
+
+stage2 weatherlab DOM PASS
+stage3 villagelab DOM mock rig PASS
+stage4 explorer all 3 + 88px + hold exit PASS
+stage4 museum 22 base slots, 12 filled PASS
+stage5 audiolab controls only (no AudioContext) PASS
+stage6 cutscenelab mock camera + skip/restore PASS
+console errors 0 []

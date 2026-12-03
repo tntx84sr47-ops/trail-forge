@@ -1,0 +1,74 @@
+{
+  "id": "moon_deer_heal",
+  "duration": 45,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        0,
+        2,
+        11
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "t": 12.15,
+      "position": [
+        -3,
+        2.5,
+        6
+      ],
+      "target": [
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "t": 28.35,
+      "position": [
+        4,
+        2,
+        6
+      ],
+      "target": [
+        0,
+        2.8,
+        0
+      ]
+    },
+    {
+      "t": 45,
+      "position": [
+        1,
+        7,
+        12
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 11.25,
+      "end": 25.65,
+      "speaker": "Ива",
+      "portrait": "painted/set9/portraits/keeper_iva.webp",
+      "ru": "Ты не один. Свет всех семи Фонарей снова с тобой.",
+      "en": "You are not alone. The light of all seven Lanterns is with you again."
+    }
+  ],
+  "cues": [
+    {
+      "at": 5.3999999999999995,
+      "id": "heal"
+    }
+  ]
+}

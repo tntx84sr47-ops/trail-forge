@@ -34,3 +34,23 @@ Do not add Quaternius Asset License (QAL) packs. Upstream Quaternius pages histo
 | A3 sound recipes, acoustic modelling and original motifs | `client/src/audio/a3-*.ts` | Original procedural PCM; published acoustic papers used for model references only, no audio copied | CC0 via project |
 | A3 sound manifest | `data/art-manifest/sounds.json` | Project original metadata | CC0 via project |
 
+# G6 Stage1 credits
+- `region-atlas.png`: оригинальная процедурно нарисованная графика, генератор `tools/paint-region-atlas.py` в архиве, внешних текстур нет.
+- Сравнительные JPG: ранее созданные для Trail Frontier концепт-иллюстрации из предыдущих поставок (`golden_valley_village_market.png`, `golden_sunset_survival_lake.png`, `golden_dawn_forest_camp.png`, `empty_fantasy_village_marketplace_at_sunset.png`, `painterly_forest_path_to_misty_mountains.png`, `sunset_mangrove_lagoon_dock.png`) + новые атласные элементы; это art direction, не движок. Некоторые фоны повторно использованы для демонстрации палитр. В runtime не добавляются.
+- WAV preview: неизменённые процедурные A2 source previews `loop-birds__v1.wav`, `loop-water__v1.wav`, `loop-wind__v1.wav`, только mixing/gain envelope. Не новый аудиобанк и не записи натуры. В runtime не добавляется.
+
+# G6 credits
+Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
+
+# G6 credits
+Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
+
+# G6 credits
+Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
+
+# G6 credits
+Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
+
+# G6 credits
+Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
+

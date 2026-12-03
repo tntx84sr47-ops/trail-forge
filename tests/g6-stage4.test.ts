@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {BOSS_IDS,LANTERN_IDS} from '../client/src/g6/museum';describe('G6 museum',()=>{it('all slots unique',()=>{expect(new Set(BOSS_IDS).size).toBe(15);expect(new Set(LANTERN_IDS).size).toBe(7);});});

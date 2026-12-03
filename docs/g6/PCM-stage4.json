@@ -1,0 +1,98 @@
+[
+  {
+    "asset": "explorer-chime-1.mp3",
+    "bytes": 7749,
+    "duration": 1.2,
+    "peak_dbfs": -16.931
+  },
+  {
+    "asset": "explorer-chime-2.mp3",
+    "bytes": 7749,
+    "duration": 1.2,
+    "peak_dbfs": -17.079
+  },
+  {
+    "asset": "explorer-chime-3.mp3",
+    "bytes": 7749,
+    "duration": 1.2,
+    "peak_dbfs": -17.177
+  },
+  {
+    "asset": "explorer-chime-4.mp3",
+    "bytes": 7749,
+    "duration": 1.2,
+    "peak_dbfs": -16.783
+  },
+  {
+    "asset": "explorer-feed-1.mp3",
+    "bytes": 4458,
+    "duration": 0.65,
+    "peak_dbfs": -16.953
+  },
+  {
+    "asset": "explorer-feed-2.mp3",
+    "bytes": 4458,
+    "duration": 0.65,
+    "peak_dbfs": -16.927
+  },
+  {
+    "asset": "explorer-feed-3.mp3",
+    "bytes": 4458,
+    "duration": 0.65,
+    "peak_dbfs": -16.946
+  },
+  {
+    "asset": "explorer-feed-4.mp3",
+    "bytes": 4458,
+    "duration": 0.65,
+    "peak_dbfs": -16.914
+  },
+  {
+    "asset": "explorer-pet-1.mp3",
+    "bytes": 6652,
+    "duration": 1.0,
+    "peak_dbfs": -16.934
+  },
+  {
+    "asset": "explorer-pet-2.mp3",
+    "bytes": 6652,
+    "duration": 1.0,
+    "peak_dbfs": -16.752
+  },
+  {
+    "asset": "explorer-pet-3.mp3",
+    "bytes": 6652,
+    "duration": 1.0,
+    "peak_dbfs": -16.869
+  },
+  {
+    "asset": "explorer-pet-4.mp3",
+    "bytes": 6652,
+    "duration": 1.0,
+    "peak_dbfs": -16.95
+  },
+  {
+    "asset": "explorer-water-1.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -16.251
+  },
+  {
+    "asset": "explorer-water-2.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -17.605
+  },
+  {
+    "asset": "explorer-water-3.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -16.392
+  },
+  {
+    "asset": "explorer-water-4.mp3",
+    "bytes": 9630,
+    "duration": 1.5,
+    "peak_dbfs": -17.102
+  }
+]

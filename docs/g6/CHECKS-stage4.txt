@@ -1,0 +1,3 @@
+Isolated tsc: PASS (noEmit, strict, noUncheckedIndexedAccess, target ES2022, DOM).
+Chromium DOM 956×440: 3 игры, callback, ≥88 CSS px, выход удержанием, музей 22 слота/12 заполнено; 16 MP3, peak ≤−16.251 dBFS.
+Full game / vitest / bench / iPhone: NOT RUN.

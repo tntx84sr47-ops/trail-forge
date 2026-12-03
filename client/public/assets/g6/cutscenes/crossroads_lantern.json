@@ -1,0 +1,74 @@
+{
+  "id": "crossroads_lantern",
+  "duration": 28,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        1,
+        2,
+        7
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "t": 7.5600000000000005,
+      "position": [
+        3,
+        2.6,
+        3
+      ],
+      "target": [
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "t": 17.64,
+      "position": [
+        0,
+        5.5,
+        8
+      ],
+      "target": [
+        0,
+        1.5,
+        0
+      ]
+    },
+    {
+      "t": 28,
+      "position": [
+        -9,
+        8,
+        13
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 7.0,
+      "end": 15.959999999999999,
+      "speaker": "Ива",
+      "portrait": "painted/set9/portraits/keeper_iva.webp",
+      "ru": "Свет возвращается на тропы. Теперь путники снова найдут дорогу домой.",
+      "en": "Light returns to the trails. Travelers can find their way home again."
+    }
+  ],
+  "cues": [
+    {
+      "at": 3.36,
+      "id": "lantern"
+    }
+  ]
+}

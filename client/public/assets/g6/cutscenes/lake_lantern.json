@@ -1,0 +1,74 @@
+{
+  "id": "lake_lantern",
+  "duration": 32,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        5,
+        1.1,
+        9
+      ],
+      "target": [
+        0,
+        0.1,
+        0
+      ]
+    },
+    {
+      "t": 8.64,
+      "position": [
+        1,
+        0.8,
+        5
+      ],
+      "target": [
+        0,
+        0.3,
+        0
+      ]
+    },
+    {
+      "t": 20.16,
+      "position": [
+        0,
+        3,
+        5
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "t": 32,
+      "position": [
+        -6,
+        5,
+        11
+      ],
+      "target": [
+        0,
+        0.2,
+        0
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 8.0,
+      "end": 18.24,
+      "speaker": "Ива",
+      "portrait": "painted/set9/portraits/keeper_iva.webp",
+      "ru": "Озеро вспоминает свет. Посмотри, как вода становится чистой.",
+      "en": "The lake remembers the light. Watch the water clear."
+    }
+  ],
+  "cues": [
+    {
+      "at": 3.84,
+      "id": "lantern"
+    }
+  ]
+}

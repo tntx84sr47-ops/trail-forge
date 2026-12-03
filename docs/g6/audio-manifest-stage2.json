@@ -1,0 +1,44 @@
+[
+  {
+    "id": "rain-leaves",
+    "variants": 4,
+    "seconds": 2,
+    "path": "g6/sfx/rain-leaves-{1..4}.mp3"
+  },
+  {
+    "id": "rain-roof",
+    "variants": 4,
+    "seconds": 2,
+    "path": "g6/sfx/rain-roof-{1..4}.mp3"
+  },
+  {
+    "id": "rain-water",
+    "variants": 4,
+    "seconds": 2,
+    "path": "g6/sfx/rain-water-{1..4}.mp3"
+  },
+  {
+    "id": "rain-canvas",
+    "variants": 4,
+    "seconds": 2,
+    "path": "g6/sfx/rain-canvas-{1..4}.mp3"
+  },
+  {
+    "id": "wind-gust",
+    "variants": 4,
+    "seconds": 3,
+    "path": "g6/sfx/wind-gust-{1..4}.mp3"
+  },
+  {
+    "id": "thunder-natural",
+    "variants": 4,
+    "seconds": 4,
+    "path": "g6/sfx/thunder-natural-{1..4}.mp3"
+  },
+  {
+    "id": "step-snow",
+    "variants": 4,
+    "seconds": 0.36,
+    "path": "g6/sfx/step-snow-{1..4}.mp3"
+  }
+]
