@@ -537,7 +537,7 @@
       "id": "touched_raccoon",
       "file": "client/src/mobs/recipes.ts#touched_raccoon",
       "renderer": "procedural_instanced",
-      "reuse": null,
+      "reuse": "raccoon",
       "clips": [
         "idle",
         "walk",
@@ -595,7 +595,7 @@
       "id": "touched_pike",
       "file": "client/src/mobs/recipes.ts#touched_pike",
       "renderer": "procedural_instanced",
-      "reuse": null,
+      "reuse": "fish",
       "clips": [
         "idle",
         "walk",
@@ -654,7 +654,7 @@
       "id": "touched_gator",
       "file": "client/src/mobs/recipes.ts#touched_gator",
       "renderer": "procedural_instanced",
-      "reuse": null,
+      "reuse": "alligator",
       "clips": [
         "idle",
         "walk",
@@ -713,7 +713,7 @@
       "id": "touched_eel",
       "file": "client/src/mobs/recipes.ts#touched_eel",
       "renderer": "procedural_instanced",
-      "reuse": null,
+      "reuse": "fish",
       "clips": [
         "idle",
         "walk",
@@ -821,7 +821,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 344,
+        "fallbackTriangles": 748,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -880,7 +880,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 360,
+        "fallbackTriangles": 896,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -939,7 +939,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 344,
+        "fallbackTriangles": 892,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -998,7 +998,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 448,
+        "fallbackTriangles": 868,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -1057,7 +1057,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 620,
+        "fallbackTriangles": 892,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -1116,7 +1116,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 620,
+        "fallbackTriangles": 1050,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -1175,7 +1175,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 660,
+        "fallbackTriangles": 980,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -1234,7 +1234,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 736,
+        "fallbackTriangles": 1000,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0
@@ -1257,26 +1257,26 @@
         "dissolve",
         "sleep"
       ],
-      "height": 1.8,
+      "height": 2.84,
       "sockets": {
         "eyes": [
           0,
-          1.5,
-          0.23
+          2.5,
+          0.145
         ],
         "mouth": [
           0,
-          1.38,
-          0.23
+          2.38,
+          0.145
         ],
         "tail": [
           0,
-          0.45,
+          0.71,
           -0.6
         ],
         "weak_point": [
           0,
-          1.1700000000000002,
+          1.8459999999999999,
           0.25
         ]
       },
@@ -1293,7 +1293,7 @@
       ],
       "albumCard": null,
       "budget": {
-        "fallbackTriangles": 684,
+        "fallbackTriangles": 1376,
         "maxTriangles": 1500,
         "materials": 1,
         "bones": 0

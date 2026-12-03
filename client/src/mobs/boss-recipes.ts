@@ -1,3 +1,5 @@
+import {frontierBossArt} from './art-d-models';
+import {captainArt} from './art-c-models';
 import {deerArt,queenArt} from './art-a-models';
 import type {Part,Shape} from './recipes';
 import {keeperRecipe,type KeeperMesh} from './keeper-models';
@@ -33,6 +35,10 @@ export function bossRecipe(id:BossId){
   else{sockets.mouth=[0,2.70,.46];sockets.weak_point=[0,2.94,.47];}
   return {id,height,parts:art,sockets,attacks:attackDefs};
  }
+ const captain=captainArt(id);
+ if(captain){for(const item of captain)if(item.socket)sockets[item.socket]=[item.x,item.y,item.z];return {id,height,parts:captain,sockets,attacks:attackDefs};}
+ const frontier=frontierBossArt(id);
+ if(frontier)return {id,height,parts:frontier.parts,sockets:{...sockets,...frontier.sockets},attacks:attackDefs};
  return {id,height,parts,sockets,attacks:attackDefs};
 }
 export function phaseParts(id:BossId,phase:Phase){return bossRecipe(id).parts.filter(p=>(!p.phase||p.phase<=phase)&&(!p.phaseEnd||p.phaseEnd>=phase));}

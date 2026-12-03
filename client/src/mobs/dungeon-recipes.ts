@@ -1,3 +1,4 @@
+import {detailModule,distinctLantern} from './art-e-recipes';
 /** Visual module recipes. No collision, combat, quest, building or room-generation logic. */
 export const DUNGEON_IDS=['flooded_shrine','root_caves','old_mines','mangrove_maze','sunken_galleon','soot_fort','the_sink','moon_glade'] as const;
 export type DungeonId=typeof DUNGEON_IDS[number];
@@ -51,11 +52,11 @@ export function dungeonModules(id:DungeonId):DungeonModule[]{const t=THEMES[id],
  module('gate','gate',t,[part('box',-.95,1.1,0,.2,2.2,.3,b),part('box',.95,1.1,0,.2,2.2,.3,b),part('box',0,1.1,0,1.65,1.9,.16,a)]),
  module('steps','stairs',t,Array.from({length:5},(_,i)=>part('box',0,.12*(i+1),-.8+i*.4,2,.24*(i+1),.4,a))),
  module('window','window',t,[part('box',0,.18,0,2,.36,.2,a),part('box',-.8,.65,0,.4,.8,.2,b),part('box',.8,.65,0,.4,.8,.2,b),part('box',0,1.1,0,2,.2,.2,a)]),
- ...t.special.map(name=>module(name,name==='supply_crate'?'crate':name==='palisade'?'wall':name==='mine_cart'?'cart':null,t,special(name,t),name==='small_lantern'||name==='moon_plate'))];}
+ ...t.special.map(name=>module(name,name==='supply_crate'?'crate':name==='palisade'?'wall':name==='mine_cart'?'cart':null,t,special(name,t),name==='small_lantern'||name==='moon_plate'))].map(m=>detailModule(id,m));}
 export function moduleTriangles(m:DungeonModule){return m.parts.reduce((n,p)=>n+(p.shape==='box'?12:p.shape==='cone'?16:32),0);}
 export type LanternState='off'|'lighting'|'lit'|'murk';
 export function lanternLight(state:LanternState,seconds:number){return state==='off'||state==='murk'?0:state==='lit'?1:Math.max(0,Math.min(1,seconds/3));}
-export function lanternRecipe(id:LanternId):ModulePart[]{let x=LANTERN_IDS.indexOf(id);return [part('cylinder',0,.16,0,1.05,.32,1.05,3),part('box',0,.48,0,.68,.33,.68,4),part('cylinder',0,1.06,0,.36,.9,.36,4),part('cylinder',0,1.6,0,.82,.22,.82,9),part('cone',0,2.05,0,.96,.64,.96,4),...Array.from({length:x+2},(_,i)=>{let a=i*Math.PI*2/(x+2);return part(x%2?'cone':'box',Math.sin(a)*.58,1.18+(x%3)*.16,Math.cos(a)*.58,.20,.45+(x%3)*.18,.20,x%2?7:4,0,a,.12);})];}
+export function lanternRecipe(id:LanternId):ModulePart[]{return distinctLantern(id);}
 export const PROP_IDS=['lever','moon_plate','moon_mirror','glow_mushroom','boat','canoe','rope_net','bait','trap','dart'] as const;
 export type PropId=typeof PROP_IDS[number];
 export function propRecipe(id:PropId):DungeonModule{const t=THEMES.moon_glade;let p:ModulePart[];switch(id){case 'lever':p=[part('box',0,.12,0,.7,.24,.65,3),part('box',0,.61,0,.12,.88,.12,0,0,0,.15),part('cylinder',-.07,1,0,.26,.15,.26,12)];break;case 'boat':case 'canoe':p=special('canoe',THEMES.mangrove_maze);break;case 'bait':p=[part('cylinder',0,.09,0,.42,.18,.42,9),part('cone',0,.22,0,.26,.21,.26,6)];break;case 'trap':p=[part('box',0,.07,0,1,.14,1,0),part('box',0,.21,0,.82,.14,.82,9),part('box',0,.5,0,.07,.8,.07,0,0,0,.25)];break;case 'dart':p=[part('cylinder',0,.17,0,.055,.34,.055,0),part('cone',0,.36,0,.1,.14,.1,5),part('box',0,.045,0,.15,.1,.02,9)];break;default:p=special(id,t);break;}return module(id,null,t,p,id==='moon_plate');}

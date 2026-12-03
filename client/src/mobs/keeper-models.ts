@@ -40,6 +40,9 @@ export function keeperRecipe(id:'boss_mirror_keeper'|'boss_lost_lights_turtle'){
  p('oval',[0,.83,0],[6.8,1.35,8.2],'#54443b');mesh(dome(3.45,4.05,1.05,1.63),'#9b7951');
  p('box',[0,2.63,0],[3.8,.16,4.2],'#a88e67');
  for(let z=-2;z<=2;z++)for(let x=-1;x<=1;x++){p('box',[x*1.2,2.73,z*.78],[1.14,.08,.72],(x+z)%2?'#b59a73':'#947d61');}
+ // G7-E: static inlaid compass rose on the existing deck; no protruding collision or movement.
+ const inlayY=2.775;
+ for(let i=0;i<8;i++){const a=i*tau/8,b=a+tau/8;const at=(r:number,t:number):V=>[r*Math.cos(t),inlayY,r*Math.sin(t)];const va=[...at(.68,a),...at(.78,a),...at(.78,b),...at(.68,b)];mesh({positions:va,indices:[0,2,1,0,3,2]},i%2?'#d6ba84':'#c6a371');const p0=at(.13,a),p1=at(.54,a+.13),p2=at(.76,a),p3=at(.54,a-.13);mesh({positions:[...p0,...p1,...p2,...p3],indices:[0,2,1,0,3,2]},i%2?'#ad9b77':'#ded2a7');}
  // Shell scutes and a crenulated moss rim.
  // Raised hexagonal scutes hug the shell surface; no overlapping sphere blobs.
  for(let row=0;row<2;row++){const n=16;for(let i=0;i<n;i++){const t=i*tau/n+row*tau/(2*n),lat=.21+row*.36;const pos:number[]=[],idx:number[]=[];const at=(u:number,v:number,r:number)=>[ (3.45+r)*Math.cos(v)*Math.cos(u),1.05+(1.63+r)*Math.sin(v),(4.05+r)*Math.cos(v)*Math.sin(u) ];pos.push(...at(t,lat,.09));for(let j=0;j<6;j++){const a=j*tau/6;pos.push(...at(t+.185*Math.cos(a),lat+.19*Math.sin(a),.035));}for(let j=0;j<6;j++)idx.push(0,1+(j+1)%6,1+j);mesh({positions:pos,indices:idx},['#c09b64','#8f714e','#a68555','#b08a5a'][(i+row)%4]!);if(i%2===0){const a=at(t,lat+.11,.16);leaves(a[0]!,a[1]!,a[2]!,.46,.2);leaves(a[0]!+.13,a[1]!+.04,a[2]!-.15,.32,-.2);}}}
