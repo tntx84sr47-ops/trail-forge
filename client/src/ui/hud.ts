@@ -724,6 +724,28 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       .filter((el) => !el.hidden)
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0);
+    // Edge arrows ("Jacqueline 4 m ▶") stack at the screen edge; lift them above whatever they would cover.
+    const edges = Array.from(presenceLayer.querySelectorAll<HTMLElement>('.edge-tag'));
+    for (const el of edges) {
+      if (el.dataset.sy === undefined) el.dataset.sy = String(parseFloat(el.style.top));
+      el.style.top = `${el.dataset.sy}px`;
+    }
+    if (blockers.length) {
+      const taken: DOMRect[] = [];
+      for (const el of edges.sort((a, b) => Number(a.dataset.sy) - Number(b.dataset.sy))) {
+        let r = el.getBoundingClientRect();
+        for (let guard = 0; guard < 6; guard++) {
+          const hit = [...blockers, ...taken].find((b) => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4);
+          if (!hit) break;
+          const centre = hit.top - 6 - r.height / 2;
+          el.style.top = `${Math.max(64 + r.height / 2, centre)}px`;
+          const next = el.getBoundingClientRect();
+          if (Math.abs(next.top - r.top) < 1) break;
+          r = next;
+        }
+        taken.push(el.getBoundingClientRect());
+      }
+    }
     presenceLayer.querySelectorAll<HTMLElement>('.wtag, .presence-name').forEach((el) => {
       if (el.dataset.sx === undefined) el.dataset.sx = String(parseFloat(el.style.left));
       const sx = Number(el.dataset.sx);

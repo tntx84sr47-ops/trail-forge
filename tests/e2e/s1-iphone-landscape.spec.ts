@@ -31,7 +31,7 @@ for (const vp of [{ width: 956, height: 440 }, { width: 874, height: 402 }]) {
       const res = await page.evaluate(() => {
         const rect = (e: Element) => e.getBoundingClientRect();
         const blockers = ['#gatherBar', '#worldPrompt'].map((s) => document.querySelector(s) as HTMLElement).filter((e) => e && !e.hidden && rect(e).width > 0).map(rect);
-        const tags = [...document.querySelectorAll('#presenceLayer .wtag, #presenceLayer .presence-name')].map(rect);
+        const tags = [...document.querySelectorAll('#presenceLayer .wtag, #presenceLayer .presence-name, #presenceLayer .edge-tag')].map(rect);
         const hits = tags.filter((r) => blockers.some((b) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)).length;
         return { tags: tags.length, hits, offscreen: tags.filter((r) => r.right > innerWidth || r.left < 0).length };
       });
