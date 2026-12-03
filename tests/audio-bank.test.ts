@@ -9,7 +9,7 @@ describe('A1 bank',()=>{
       for(const pcm of [a,b,synthesize(name,2)]){let peak=0;for(const v of pcm){if(!Number.isFinite(v))throw Error(name);peak=Math.max(peak,Math.abs(v));}expect(peak,name).toBeLessThanOrEqual(PEAK_LIMIT);}}
   });
   it('covers current events and avoids duplicate tree and capture',()=>{
-    expect(Object.keys(EVENT_COVERAGE).sort()).toEqual(['build','capture','chop','craft','craftHit','fx','gatherHit','interact','land','sound','splash','toast'].sort());
+    expect(Object.keys(EVENT_COVERAGE).sort()).toEqual(['build','capture','chop','craft','craftHit','fx','gatherHit','interact','land','sound','splash','story','toast'].sort());
     expect(eventSound({type:'chop',x:0,z:0})).toBeNull();expect(eventSound({type:'gatherHit',kind:'tree',item:'wood',qty:1,x:0,y:0,z:0,felled:true})).toBe('hit-wood');
     expect(eventSound({type:'craftHit',station:'campfire',x:0,y:0,z:0})).toBe('craft-campfire');expect(eventSound({type:'toast',key:'toast.capture'})).toBeNull();
   });

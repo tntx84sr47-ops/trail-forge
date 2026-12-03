@@ -111,6 +111,15 @@ import type {
   PlayerSlice,
 } from './types.ts';
 import { SLICE_KEYS } from './types.ts';
+import {
+  computeStorySites,
+  ensureStory,
+  initialStory,
+  storyAction,
+  storyCommand,
+  tickStoryPlayer,
+  tickStoryWorld,
+} from './story.ts';
 
 import { defaultHeroLook, sanitizeHeroLook } from './hero-look.ts';
 
@@ -516,6 +525,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     ward: { on: false, upkeepDays: 3, radius: 18 },
     panel: null, // P0.3: start in-world, no menu/trader overlay
     journal: ['journal.start'],
+    story: initialStory(computeStorySites(camp, lake, heightAt, waterLevel)),
     album: [],
     saveCode: '',
     captureScore: 0,
@@ -839,6 +849,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   let uid = 1;
   let discTimer = 0;
 
+  const storyEnv = () => ({ events: pending, day: Math.floor(state.simTime / DAY_SEC) });
   const equipped = () => state.hotbar[state.hotbarIndex];
 
   function angerVillage(villageId: string, exceptId?: string) {
@@ -1490,6 +1501,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       // Living villages: economy, staged builds, trade, raids (seeded RNG only)
       state.simTime += dt;
+      tickStoryWorld(state, dt);
       discTimer += dt;
       if (discTimer > 0.5) {
         discTimer = 0;
@@ -1528,6 +1540,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       }
       if (P) {
+      tickStoryPlayer(state, dt, storyEnv());
       // Craft queue progress (max 5 jobs). Crafting keeps going while you walk (Rust-style);
       // standing still you see the hero work and sparks fly at each stroke.
       if (state.craftQueue.length) {
@@ -2032,6 +2045,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'action': {
           const tool = equipped();
           const p = state.player.position;
+          if (!state.dialog && storyAction(state, storyEnv())) break;
           if (!state.dialog && nearestSignpost(state)) {
             state.panel = 'travel';
             break;
@@ -2798,6 +2812,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             );
           }
           state.journal = ['journal.start'];
+          {
+            const keep = state.story.profile;
+            state.story = initialStory(computeStorySites(camp, lake, heightAt, waterLevel));
+            state.story.profile = keep;
+          }
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;
         case 'exportSave':
@@ -3002,6 +3021,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
         case 'setProfile':
           state.parental.profile = cmd.profile;
+          break;
+        case 'storyAdvance':
+        case 'storyChoice':
+        case 'setControlProfile':
+        case 'storyMini':
+          storyCommand(state, cmd, storyEnv());
           break;
         case 'setPin': {
           if (!/^\d{4,6}$/.test(cmd.pin)) {
@@ -3631,6 +3656,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const target = state as unknown as Record<string, unknown>;
       for (const k of Object.keys(target)) delete target[k];
       Object.assign(target, parsed.state);
+      ensureStory(state, computeStorySites(camp, lake, heightAt, waterLevel));
       state.labor.lastWallMs = Date.now();
       for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
       weatherT = parsed.weatherT;

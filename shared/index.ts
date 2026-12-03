@@ -162,3 +162,17 @@ export {
   jsonEqual,
 } from './multi.ts';
 export type { PlayerMeta, PlayerProfile, PlayerChar, StateDiff, Rejection, Json } from './multi.ts';
+export {
+  storyTargets,
+  storyTargetNear,
+  storyPin,
+  ilClip,
+  MUSEUM_SLOTS,
+  MINI_GAMES,
+  COSTS as STORY_COSTS,
+  IL_PERIOD,
+  IL_WORK_SEC,
+} from './story.ts';
+export type { StoryState, StoryTarget, StorySites, StoryStep } from './story.ts';
+export { PROFILES, PROFILE_IDS, applyProfile } from './profiles.ts';
+export type { ProfileId, ProfileDef } from './profiles.ts';

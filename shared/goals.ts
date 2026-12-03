@@ -2,6 +2,7 @@ import type { GameState } from './types.ts';
 import { hintsFor } from './hints.ts';
 import { DROP_FOR, ITEMS, RECIPES, type ItemId } from './data.ts';
 import { itemQty } from './inventory.ts';
+import { storyPin } from './story.ts';
 
 const RAW_ITEMS = new Set<string>(Object.values(DROP_FOR).map((d) => d.id));
 
@@ -26,7 +27,7 @@ function rawNeeds(state: GameState, missing: ItemId[], depth = 0, seen = new Set
 
 export interface GoalMarker {
   id: string;
-  kind: 'quest' | 'resource';
+  kind: 'quest' | 'resource' | 'story';
   x: number;
   y: number;
   z: number;
@@ -56,6 +57,18 @@ export function goalMarkers(state: GameState, heightAt?: (x: number, z: number) 
         label: { ru: v.name.ru, en: v.name.en },
       });
     }
+  }
+  const sp = storyPin(state);
+  if (sp) {
+    out.push({
+      id: sp.id,
+      kind: 'story',
+      x: sp.x,
+      y: heightAt ? heightAt(sp.x, sp.z) : state.player.position.y,
+      z: sp.z,
+      icon: sp.icon,
+      label: sp.label,
+    });
   }
   if (state.craftGoalId) {
     const goal = hintsFor(state, 'hero').goal;

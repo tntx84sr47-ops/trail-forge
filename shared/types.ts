@@ -84,6 +84,10 @@ export type GameCommand =
   | { type: 'hitchCart' }
   | { type: 'invMove'; from: number; to: number }
   | { type: 'setProfile'; profile: 'child' | 'adult' }
+  | { type: 'storyAdvance' }
+  | { type: 'storyChoice'; id: string }
+  | { type: 'setControlProfile'; profile: import('./profiles.ts').ProfileId }
+  | { type: 'storyMini'; id: string }
   | { type: 'setPin'; pin: string }
   | { type: 'unlockPin'; pin: string; action: 'hardcore' | 'settings' | 'purchase' | 'external' }
   | { type: 'setBreakMinutes'; minutes: number }
@@ -132,12 +136,14 @@ export type PanelId =
   | 'photo'
   | 'science'
   | 'controls'
+  | 'minigames'
   | 'village'
   | 'craftmap'
   | 'travel'
   | 'away'
   | 'skills'
   | 'together'
+  | 'minigames'
   | 'cart'
   | 'hero'
   | 'dialog';
@@ -158,7 +164,9 @@ type GameEventBase =
   | { type: 'gatherHit'; kind: string; item: string; qty: number; x: number; y: number; z: number; felled: boolean }
   | { type: 'craft'; item: string; icon?: string; qty?: number; x?: number; y?: number; z?: number }
   /** One hammer/knife stroke while the craft queue runs (sparks + sound). */
-  | { type: 'craftHit'; x: number; y: number; z: number; station: string };
+  | { type: 'craftHit'; x: number; y: number; z: number; station: string }
+  /** O1: story beats for the client (lantern lit, bridge built, station done, Il freed, fawn seen, row/cast). */
+  | { type: 'story'; name: string; x: number; z: number };
 
 export interface Vec3 {
   x: number;
@@ -436,6 +444,8 @@ export interface GameState {
   ward: { on: boolean; upkeepDays: number; radius: number };
   panel: PanelId | null;
   journal: string[];
+  /** O1: world-level story progress (shared by the whole family, not a per-player slice). */
+  story: import('./story.ts').StoryState;
   album: string[];
   saveCode: string;
   captureScore: number;

@@ -81,6 +81,7 @@ export function serializeState(state: GameState): string {
       parental: state.parental,
       heroLook: state.heroLook,
       activeQuest: state.activeQuest,
+      story: state.story ? ({ ...state.story, sites: undefined } as unknown as GameState['story']) : undefined,
       player: {
         id: state.player.id,
         position: state.player.position,
@@ -207,6 +208,10 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
     };
   }
   if (partial.activeQuest !== undefined) state.activeQuest = partial.activeQuest ?? null;
+  if (partial.story && typeof partial.story === 'object') {
+    const sites = state.story.sites;
+    state.story = { ...state.story, ...clone(partial.story), sites };
+  }
   if (partial.heroLook) state.heroLook = sanitizeHeroLook(partial.heroLook, state.heroLook);
   if (partial.parental) state.parental = { ...state.parental, ...clone(partial.parental) };
   if (partial.player) {
