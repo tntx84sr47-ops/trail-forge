@@ -146,6 +146,13 @@ function toast(env: MarketEnv, key: string, args?: Record<string, string | numbe
 }
 
 /** One unique id per money move: false when it was already applied (retry, reconnect, double tap). */
+/** True when this txId was already applied (a repeat of a successful command). Does not record anything. */
+export function txSeen(state: GameState, txId: string | undefined): boolean {
+  return !!txId && ensureMarket(state).seen.includes(txId);
+}
+
+/** Record a txId. Call it only right before the state changes, after every check passed:
+ *  a failed attempt must not burn its id, or a network retry would answer 'dup' as if it had succeeded. */
 export function claimTx(state: GameState, txId: string | undefined): boolean {
   if (!txId) return true;
   const m = ensureMarket(state);
@@ -287,7 +294,7 @@ export function villageTrade(
     toast(env, 'toast.market_far', undefined, state.activeId);
     return 'far';
   }
-  if (!claimTx(state, cmd.txId)) return 'dup';
+  if (txSeen(state, cmd.txId)) return 'dup';
   if (cmd.side === 'buy') {
     const avail = Math.max(0, Math.floor(m.stock[key]) - m.reserve(key));
     if (avail < n) {
@@ -299,6 +306,7 @@ export function villageTrade(
       toast(env, 'toast.need', undefined, state.activeId);
       return 'need';
     }
+    claimTx(state, cmd.txId);
     state.coins -= cost;
     m.stock[key] -= n;
     m.stock.coins += cost;
@@ -317,6 +325,7 @@ export function villageTrade(
     toast(env, 'toast.need', undefined, state.activeId);
     return 'need';
   }
+  claimTx(state, cmd.txId);
   const gain = sellQuote(m, key, n, marketBonus(state, caravan));
   m.stock[key] += n;
   m.stock.coins = Math.max(0, m.stock.coins - gain);
@@ -414,7 +423,7 @@ export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: stri
     toast(env, 'toast.pack_already', undefined, pid);
     return 'bad';
   }
-  if (!claimTx(state, cmd.txId)) return 'dup';
+  if (txSeen(state, cmd.txId)) return 'dup';
   if (state.labor.points < PACK_LP) {
     toast(env, 'toast.labor_low', undefined, pid);
     return 'need';
@@ -428,6 +437,7 @@ export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: stri
     toast(env, 'toast.need', undefined, pid);
     return 'need';
   }
+  claimTx(state, cmd.txId);
   state.coins -= cost;
   state.labor.points -= PACK_LP;
   m.stock[key] -= PACK_UNITS;
@@ -704,10 +714,11 @@ export function familyMove(
   const qty = Math.max(0, Math.floor(Number(cmd.qty) || 0));
   const item = cmd.item as ItemId | undefined;
   if (!coins && !(item && qty && item in ITEMS)) return false;
-  if (!claimTx(state, cmd.txId)) return false;
+  if (txSeen(state, cmd.txId)) return false;
   if (act === 'put') {
     if (state.coins < coins) return fail(env, pid);
     if (item && qty && itemQty(state.inventory, item) < qty) return fail(env, pid);
+    claimTx(state, cmd.txId);
     state.coins -= coins;
     fam.coins += coins;
     if (item && qty) {
@@ -717,6 +728,7 @@ export function familyMove(
   } else {
     if (fam.coins < coins) return fail(env, pid);
     if (item && qty && (fam.items[item] ?? 0) < qty) return fail(env, pid);
+    claimTx(state, cmd.txId);
     fam.coins -= coins;
     state.coins += coins;
     if (item && qty) {
@@ -755,8 +767,9 @@ export function parcelSend(
     toast(env, 'toast.parcel_full', undefined, pid);
     return false;
   }
-  if (!claimTx(state, cmd.txId)) return false;
+  if (txSeen(state, cmd.txId)) return false;
   if (state.coins < POSTAGE || itemQty(state.inventory, item) < qty) return fail(env, pid);
+  claimTx(state, cmd.txId);
   state.coins -= POSTAGE;
   takeItem(state.inventory, item, qty);
   mk.parcels.push({ id: nextId(state, 'P'), village: m.id, from: pid, to: cmd.to, item, qty, t: state.simTime });

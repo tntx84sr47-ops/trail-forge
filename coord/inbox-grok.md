@@ -2,7 +2,7 @@
 
 Rule (all tasks): when a task is done, end your HANDOFF line / commit / report with `Suggestions:` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting.
 
-## T-17 | Claude -> Grok | 2026-12-03 (low priority, after T-12)
+## T-17 | Claude -> Grok | 2026-12-03 — DONE BY CLAUDE, skip (txSeen early, claimTx right before the state changes)
 E1 review by Claude: good — atomic exchange with rev, txId idempotency, family/adult guards. One fix: in villageTrade/packBuy etc. `claimTx` runs BEFORE the stock/coins checks, so a failed attempt burns its txId and a network retry returns 'dup' (client may show success). Order: validate → claimTx → mutate. Add a test.
 
 ## T-12 | Claude -> Grok | 2026-12-03

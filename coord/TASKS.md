@@ -20,5 +20,5 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-14 | S1 texts ru/en + review | Claude | texts done (data/story/start.json), review pending |
 | T-15 | UI art for new screens (title, profiles, creator, market/exchange, chat, Iva journal) | ChatGPT | queued |
 | T-16 | Combat feel views + realistic sounds for B1 | ChatGPT | queued |
-| T-17 | E1 fix: claimTx after validation (+test) | Grok/Cursor | todo (after T-12) |
+| T-17 | E1 fix: claimTx after validation (+test) | Claude | done |
 | T-10 | Play together on two phones (real server), ?audiolab=1 Copy report, ?fps=1 | Viktor | todo |

@@ -125,6 +125,23 @@ describe('E1 village market on the server', () => {
     expect(acct(r, 'dad').coins).toBe(c1);
   });
 
+  it('a failed attempt does not burn its txId: the retry with the same id succeeds once the player can pay (T-17)', () => {
+    const r = room();
+    const v = village(r, 0);
+    v.stock.wood = 60;
+    gotoVillage(r, 'dad', 0);
+    acct(r, 'dad').coins = 0;
+    const w0 = qty(r, 'dad', 'wood');
+    const cmd = { type: 'villageTrade', villageId: v.id, side: 'buy', key: 'wood', amount: 5, txId: 'dad:retry' } as const;
+    r.command('dad', cmd);
+    expect(qty(r, 'dad', 'wood')).toBe(w0);
+    acct(r, 'dad').coins = 500;
+    r.command('dad', cmd);
+    expect(qty(r, 'dad', 'wood')).toBe(w0 + 5);
+    r.command('dad', cmd);
+    expect(qty(r, 'dad', 'wood')).toBe(w0 + 5);
+  });
+
   it('coins and goods are conserved between the player and the village', () => {
     const r = room();
     const v = village(r, 1);
