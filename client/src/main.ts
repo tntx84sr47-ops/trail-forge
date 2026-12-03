@@ -1074,7 +1074,7 @@ function frame(now: number) {
     sfx.handle(ev, game.state);
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
-    actionFx.handle(ev);
+    actionFx.handle(ev, game);
     strips.handle(ev, game.state.player.position);
     if (ev.type === 'fx' && ev.name === 'lightning') {
       weather.strike();
@@ -1241,7 +1241,7 @@ function frame(now: number) {
   ambience.updateFrame(game, character.poser, dt);
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
-  actionFx.update(dt);
+  actionFx.update(dt, game, character.poser, renderer.info.render.calls);
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
@@ -1342,8 +1342,6 @@ function frame(now: number) {
       );
       const surface = surfaceAt({ x: sp.x, z: sp.z, inWater: st.player.inWater, height: h, waterLevel: game.waterLevel, slope, builds: st.builds });
       ambience.footstep(surface);
-      if (surface === 'water') strips.spawn('water_splash', sp.x, sp.y + 0.3, sp.z, 0.7);
-      else if (speed > 6) strips.spawn('footstep_dust', sp.x, sp.y + 0.25, sp.z);
     }
   }
   hud.render(game);
