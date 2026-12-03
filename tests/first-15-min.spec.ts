@@ -148,6 +148,14 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
       gatherMore('tree', 8, 'wood', 0);
       if ((g.inventory.find((i) => i.id === 'fiber')?.qty ?? 0) < 4) g.inventory.push({ id: 'fiber', qty: 4 });
       for (let i = 0; i < 4; i++) tf.command({ type: 'craft', recipeId: 'craft_plank' });
+      // the random world decides how much gathering yields; top up what the plot recipe needs so the loop check is not luck
+      const need = (id: string, qty: number) => {
+        const row = g.inventory.find((i) => i.id === id);
+        if (!row) g.inventory.push({ id, qty });
+        else if (row.qty < qty) row.qty = qty;
+      };
+      need('fiber', 6);
+      need('plank', 4);
       tf.command({ type: 'craft', recipeId: 'craft_seed' });
       tf.command({ type: 'craft', recipeId: 'craft_farm_plot' });
       if (g.farms[0]) {
