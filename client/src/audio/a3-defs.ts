@@ -3936,6 +3936,388 @@ export const A3_SPECS = {
   ],
   "f0": null
  }
+ ,
+
+ "boss_mirror_keeper_telegraph": {
+  "category": "Bosses",
+  "kind": "telegraph",
+  "seconds": 1.3,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_attack": {
+  "category": "Bosses",
+  "kind": "impact",
+  "seconds": 0.8,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_contact": {
+  "category": "Bosses",
+  "kind": "impact",
+  "seconds": 0.42,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_stagger": {
+  "category": "Bosses",
+  "kind": "grains",
+  "seconds": 0.85,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_phase_change": {
+  "category": "Bosses",
+  "kind": "steam_glass",
+  "seconds": 1.9,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_calmed": {
+  "category": "Bosses",
+  "kind": "steam_glass",
+  "seconds": 2.2,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_victory": {
+  "category": "Bosses",
+  "kind": "steam_glass",
+  "seconds": 2.8,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_mirror_turn": {
+  "category": "Bosses",
+  "kind": "grains",
+  "seconds": 0.65,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_mirror_keeper_mirror_clear": {
+  "category": "Bosses",
+  "kind": "impact",
+  "seconds": 1.1,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "glass",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_telegraph": {
+  "category": "Bosses",
+  "kind": "telegraph",
+  "seconds": 1.4,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "wood",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_attack": {
+  "category": "Bosses",
+  "kind": "water",
+  "seconds": 1.1,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "water",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_contact": {
+  "category": "Bosses",
+  "kind": "impact",
+  "seconds": 0.65,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "wood",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_stagger": {
+  "category": "Bosses",
+  "kind": "grains",
+  "seconds": 0.9,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "wood",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_phase_change": {
+  "category": "Bosses",
+  "kind": "wind",
+  "seconds": 1.8,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "air",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_calmed": {
+  "category": "Bosses",
+  "kind": "wind",
+  "seconds": 2.4,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "air",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_victory": {
+  "category": "Bosses",
+  "kind": "water",
+  "seconds": 2.0,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "water",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_breath": {
+  "category": "Bosses",
+  "kind": "wind",
+  "seconds": 2.6,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "air",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_shell_creak": {
+  "category": "Bosses",
+  "kind": "grains",
+  "seconds": 1.5,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "wood",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_moss_rustle": {
+  "category": "Bosses",
+  "kind": "grains",
+  "seconds": 0.85,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "cloth",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ },
+ "boss_lost_lights_turtle_water_wash": {
+  "category": "Bosses",
+  "kind": "water",
+  "seconds": 2.2,
+  "base": 0,
+  "end": 0,
+  "formants": [],
+  "material": "water",
+  "gain": 0.4,
+  "priority": 3,
+  "radius": 24,
+  "restricted": false,
+  "source": "original procedural material model; not a recording",
+  "centroid": [
+   20,
+   9000
+  ],
+  "f0": null
+ }
 } as const satisfies Record<string,A3Spec>;
 export type A3SoundId=keyof typeof A3_SPECS;
 export const A3_IDS=Object.keys(A3_SPECS) as A3SoundId[];

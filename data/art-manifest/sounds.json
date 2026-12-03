@@ -1560,6 +1560,166 @@
       "radius": 0,
       "variants": 4,
       "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_telegraph",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_attack",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_contact",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_stagger",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_phase_change",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_calmed",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_victory",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_mirror_turn",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_mirror_keeper_mirror_clear",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_telegraph",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_attack",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_contact",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_stagger",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_phase_change",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_calmed",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_victory",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_breath",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_shell_creak",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_moss_rustle",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
+    },
+    {
+      "id": "boss_lost_lights_turtle_water_wash",
+      "category": "Bosses",
+      "priority": 3,
+      "radius": 24,
+      "variants": 4,
+      "restricted": false
     }
   ],
   "bindings": {

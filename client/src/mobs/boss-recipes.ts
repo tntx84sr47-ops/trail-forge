@@ -1,11 +1,13 @@
 import type {Part,Shape} from './recipes';
-export const BOSS_IDS=['boss_il','boss_tinnik','boss_breakwood','boss_thorn_queen','boss_murk_guardian','boss_artel_golem','boss_python_king','boss_hermit_crab','boss_captain_soot','boss_soot_murk','boss_dark_deer','boss_squall','boss_white_elk'] as const;
+import {keeperRecipe,type KeeperMesh} from './keeper-models';
+export const BOSS_IDS=['boss_il','boss_tinnik','boss_breakwood','boss_thorn_queen','boss_murk_guardian','boss_artel_golem','boss_python_king','boss_hermit_crab','boss_captain_soot','boss_soot_murk','boss_dark_deer','boss_squall','boss_white_elk','boss_mirror_keeper','boss_lost_lights_turtle'] as const;
 export type BossId=typeof BOSS_IDS[number];export type Phase=1|2|3;
-export interface BossPart extends Part{socket?:string;phase?:Phase;}
+export interface BossPart extends Part{socket?:string;phase?:Phase;phaseEnd?:Phase;mesh?:KeeperMesh;pivot?:[number,number,number];surface?:3|5;}
 export interface Attack{ id:string;shape:'circle'|'cone'|'strip';radius:number;length:number;angle:number; provisional:true;}
 const dark='#36284f',violet='#7b5fd1',lunar='#e4d6ff',rust='#a65436',wood='#825436',stone='#776f72',gold='#e3c183';
 export function phaseFor(hp01:number):Phase{return hp01<=.33?3:hp01<=.66?2:1;}
 export function bossRecipe(id:BossId){
+ if(id==='boss_mirror_keeper'||id==='boss_lost_lights_turtle')return keeperRecipe(id);
  const parts:BossPart[]=[];const sockets:Record<string,[number,number,number]>={};let height=3;let attacks:string[]=[];
  const p=(shape:Shape,x:number,y:number,z:number,w:number,h:number,d:number,color:string,limb=0,glow=0,rx=0,rz=0,socket?:string,phase?:Phase,mode=0)=>{parts.push({shape,x,y,z,w,h,d,color,limb,glow,rx,rz,socket,phase,mode});if(socket)sockets[socket]=[x,y,z];};
  const eye=(x:number,y:number,z:number)=>{p('oval',-x,y,z,.2,.17,.1,lunar,6,1,0,0,'eye_l');p('oval',x,y,z,.2,.17,.1,lunar,6,1,0,0,'eye_r');};
@@ -25,5 +27,5 @@ export function bossRecipe(id:BossId){
  const attackDefs:Attack[]=attacks.map((name,i)=>({id:name,shape:i===0?'cone':i===1?'strip':'circle',radius:3.5,length:6,angle:Math.PI/2,provisional:true}));
  return {id,height,parts,sockets,attacks:attackDefs};
 }
-export function phaseParts(id:BossId,phase:Phase){return bossRecipe(id).parts.filter(p=>!p.phase||p.phase<=phase);}
-export function bossTriangles(id:BossId,phase:Phase){return phaseParts(id,phase).reduce((n,p)=>n+(p.shape==='oval'?64:p.shape==='box'?12:16),0);}
+export function phaseParts(id:BossId,phase:Phase){return bossRecipe(id).parts.filter(p=>(!p.phase||p.phase<=phase)&&(!p.phaseEnd||p.phaseEnd>=phase));}
+export function bossTriangles(id:BossId,phase:Phase){return phaseParts(id,phase).reduce((n,p)=>n+(p.mesh?p.mesh.indices.length/3:p.shape==='oval'?64:p.shape==='box'?12:16),0);}

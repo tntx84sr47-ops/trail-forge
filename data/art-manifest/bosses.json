@@ -1305,6 +1305,199 @@
         "boss_white_elk_victory",
         "boss_white_elk_call"
       ]
+    },
+    {
+      "id": "boss_mirror_keeper",
+      "file": "client/src/mobs/keeper-models.ts#boss_mirror_keeper",
+      "renderer": "procedural",
+      "height": 5.6,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 4624
+        },
+        {
+          "phase": 2,
+          "triangles": 4510
+        },
+        {
+          "phase": 3,
+          "triangles": 4908
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [],
+      "sockets": {
+        "mirror_1": [
+          -1.62,
+          1.55,
+          1.45
+        ],
+        "mirror_2": [
+          0,
+          1.55,
+          1.45
+        ],
+        "mirror_3": [
+          1.62,
+          1.55,
+          1.45
+        ],
+        "mirror_4": [
+          -1.62,
+          2.65,
+          0.95
+        ],
+        "mirror_5": [
+          0,
+          2.65,
+          0.95
+        ],
+        "mirror_6": [
+          1.62,
+          2.65,
+          0.95
+        ],
+        "mouth": [
+          0,
+          3.42,
+          0.9
+        ],
+        "weak_point": [
+          0,
+          4.36,
+          0.21
+        ],
+        "tail": [
+          0,
+          0.25,
+          -2.4
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_mirror_keeper_telegraph",
+        "boss_mirror_keeper_attack",
+        "boss_mirror_keeper_contact",
+        "boss_mirror_keeper_stagger",
+        "boss_mirror_keeper_phase_change",
+        "boss_mirror_keeper_calmed",
+        "boss_mirror_keeper_victory",
+        "boss_mirror_keeper_mirror_turn",
+        "boss_mirror_keeper_mirror_clear"
+      ]
+    },
+    {
+      "id": "boss_lost_lights_turtle",
+      "file": "client/src/mobs/keeper-models.ts#boss_lost_lights_turtle",
+      "renderer": "procedural",
+      "height": 4.15,
+      "phases": [
+        {
+          "phase": 1,
+          "triangles": 4650
+        },
+        {
+          "phase": 2,
+          "triangles": 5162
+        },
+        {
+          "phase": 3,
+          "triangles": 4868
+        }
+      ],
+      "clips": [
+        "idle",
+        "telegraph",
+        "attack",
+        "stagger",
+        "phase_change",
+        "calmed",
+        "defeated"
+      ],
+      "attacks": [],
+      "sockets": {
+        "light_1": [
+          3.4239869999999994,
+          1.62,
+          0
+        ],
+        "light_2": [
+          1.7119935,
+          1.62,
+          3.550836224390275
+        ],
+        "light_3": [
+          -1.711993499999999,
+          1.62,
+          3.5508362243902756
+        ],
+        "light_4": [
+          -3.4239869999999994,
+          1.62,
+          5.021238635141017e-16
+        ],
+        "light_5": [
+          -1.7119935000000013,
+          1.62,
+          -3.5508362243902742
+        ],
+        "light_6": [
+          1.7119935,
+          1.62,
+          -3.550836224390275
+        ],
+        "arena": [
+          0,
+          2.81,
+          0
+        ],
+        "mouth": [
+          0,
+          1.7,
+          5.5
+        ],
+        "tail": [
+          0.22,
+          0.34,
+          -4.9
+        ],
+        "weak_point": [
+          0,
+          2.78,
+          0
+        ]
+      },
+      "budget": {
+        "maxTriangles": 6000,
+        "drawCalls": 2,
+        "bones": 0
+      },
+      "soundIds": [
+        "boss_lost_lights_turtle_telegraph",
+        "boss_lost_lights_turtle_attack",
+        "boss_lost_lights_turtle_contact",
+        "boss_lost_lights_turtle_stagger",
+        "boss_lost_lights_turtle_phase_change",
+        "boss_lost_lights_turtle_calmed",
+        "boss_lost_lights_turtle_victory",
+        "boss_lost_lights_turtle_breath",
+        "boss_lost_lights_turtle_shell_creak",
+        "boss_lost_lights_turtle_moss_rustle",
+        "boss_lost_lights_turtle_water_wash"
+      ]
     }
   ]
 }
