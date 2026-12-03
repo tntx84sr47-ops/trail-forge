@@ -101,3 +101,14 @@ Raw: `docs/bench/before-g3-844x390.json` (commit eb3b36a), `docs/bench/after-g3-
 Medium, draw calls per spot: village 118 -> 119, hill 134 -> 148.
 
 Finding: the first run after G2/G3 put the hill at 154 (medium) and 155 (high), over the 150 budget. Cause: G2 rigs every animal (4 leg pivots + head + tail are separate meshes, 6-8 calls per animal instead of 1-2), and G3 added textured building parts. Fix: `FAUNA_MESH_BUDGET` (22 meshes per frame for all animals, nearest first, at least one animal always; the governor lowers it by 6 per pressure step). Village stays under budget in all tiers. Frame time on SwiftShader is higher after G3 (more textures: 20 -> 40); this is a software-GL number, not a phone number.
+
+## Bench after G4 (particles, art)
+Raw: `docs/bench/after-g4-844x390.json`. 844x390, SwiftShader. Max draw calls over the five spots:
+
+| tier | before G3 | after G3 | after G4 | tris max after G4 |
+|---|---|---|---|---|
+| low | 117 | 131 | 119 | 399k |
+| medium | 134 | 148 | 131 | 725k |
+| high | 140 | 147 | 147 | 1258k |
+
+First G4 run: hill 150 (medium) and 155 (high). The hill vantage sees two loose horses (about 8 meshes each, not covered by the animal mesh budget), a wolf, a deer, an elk and three villagers. Loose horses are now drawn only within 45 m (was 70). The G4 particle pool itself is one `Points` draw call. First load of the production build (raw bytes, no service worker): 15.1 MB, limit 40 MB.

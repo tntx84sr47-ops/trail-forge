@@ -225,3 +225,13 @@ Not verified: a real Cloudflare account/deploy, real phones, real network (only 
 
 Full e2e at --workers=1 on this HEAD: 73 passed, 5 failed, 1 skipped (k1 PWA). The 5: H1 x2 (real bug, fixed), Q4/Q5 and FPS (test assumptions, fixed), M5 (passes alone, 2 runs; failed once under load with the tree not yet loaded). After the fixes I re-ran only the affected files (S1, H10/H11, H12, H14, G1, M5, H1, Q4/Q5, FPS): all green. A second full run was not done.
 Not verified: real iPhone (Dynamic Island, Safari pinch, sound), real GPU frame times.
+
+## G4 (particles, ?fxlab=1, art) applied (g4-part1, g4-part2)
+| Item | Evidence | Notes |
+|---|---|---|
+| Patches | 3 commits on top of the third patches | applied cleanly; tsc OK, vitest 508/508 (the 510 in the message includes P1 stage 0 tests) |
+| fourth-P1-stage0.patch | NOT applied | the file never arrived (twice); `scripts/measure-load.mjs`, `render/gpu-mem.ts`, `docs/LOAD.md` are absent |
+| Draw calls | `docs/RENDER.md` "Bench after G4", `docs/bench/after-g4-844x390.json` | max 147 (high, hill) after limiting loose horses to 45 m |
+| Regression found | `tests/e2e/k3-action-feel.spec.ts` | the G4 rewrite of `fx/action-fx.ts` dropped the tree-fall and collapse camera shake; restored |
+| Plate over hint at 956x440 / 874x402 | `tests/e2e/s1-iphone-landscape.spec.ts` green on the G4 build | |
+| first-15-min | `tests/first-15-min.spec.ts` | flaky by world luck (about 1 in 2): plot recipe ingredients now topped up |

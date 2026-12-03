@@ -131,3 +131,7 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] Edge-arrow overlap on 956x440 / 874x402 (S1 e2e covers world plates and edge arrows).
 - [x] Swipe on a name plate turns the camera (H1 e2e).
 - [x] Full e2e: 73/78 first run, 5 triaged and fixed; affected files re-run green.
+
+## G4 applied
+- [x] g4-part1, g4-part2 (particles, fxlab, album cards, loading screens, horses, flipbooks); bench max 147 calls; K3 shake restored.
+- [ ] fourth-P1-stage0.patch: waiting for the file.
