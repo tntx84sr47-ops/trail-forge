@@ -135,3 +135,10 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 ## G4 applied
 - [x] g4-part1, g4-part2 (particles, fxlab, album cards, loading screens, horses, flipbooks); bench max 147 calls; K3 shake restored.
 - [ ] fourth-P1-stage0.patch: waiting for the file.
+
+## O1 — story slice (prologue, chapter 1, chapter 2), profiles, museum, little games
+- [x] `shared/story.ts` + `shared/profiles.ts`: Crossroads Lantern, Iva's page, mistlings, moon fawn x2, Marta (bridge or deal), Il (boat then net, solo/sequential), lake brightening, diary "Lantern at the bottom". 16 unit tests (`tests/o1-story.test.ts`).
+- [x] Client: `client/src/story/story-world.ts` (lantern, stream, bridge/rope, boat, net, lazy Marta/Iva/fawn/Il), `client/src/ui/o1-ui.ts` (card, prompt with Il's rhythm, profile cards, museum grid, three little games).
+- [x] e2e `tests/e2e/o1-story.spec.ts` (real CDP touches) = QA01–QA16 (`docs/o1/QA.md`) at 956x440 and 874x402.
+- [ ] Not O1: Lake Lantern (chapter 3), quest engine/rewards (Q1), rights/storage (W1), art/sound (G5-ART, G6), album/loading/horses (U1). Mini-games are plain plates until art arrives.
+- Not verified: real GPU, real iPhone (SwiftShader only).
