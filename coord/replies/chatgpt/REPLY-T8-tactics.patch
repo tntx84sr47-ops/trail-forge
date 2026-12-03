@@ -1,7 +1,7 @@
 diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
 --- a/shared/combat/bosses.ts
 +++ b/shared/combat/bosses.ts
-@@ -1,272 +1,283 @@
+@@ -1,272 +1,281 @@
 -/**
 - * B1 stage 2 — the 15 bosses on top of the stage-1 core (mobs.ts). Deterministic, server-authoritative.
 - *
@@ -341,7 +341,7 @@ diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
 +  hits: number;
 +  /** Net catches (Captain Soot: three nets finish him). */
 +  nets?: number;
-+  /** Continuous dual-light exposure; once unlocked stays unlocked for this encounter. */
++  /** Dual-light exposure (seconds); optional for old saves, latched at 10 for this encounter. */
 +  lightExposure?: number;
 +}
 +
@@ -415,8 +415,8 @@ diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
 +    b.nets = (b.nets ?? 0) + 1;
 +    if (b.nets >= 3) amount = Math.max(amount, b.bar);
 +  }
-+  const locked = b.id === 'boss_murk_guardian' && (b.lightExposure ?? 0) < GUARDIAN_LIGHT_SECONDS;
-+  // Damage may weaken it, but cannot bypass the dual-light mechanic.
++  const locked = b.id === 'boss_murk_guardian' && guardianExposure(b.lightExposure ?? 0, true, 0) < GUARDIAN_LIGHT_SECONDS;
++  // A locked guardian can be weakened but cannot be finished by brute force.
 +  b.bar = Math.max(locked ? 1 : 0, b.bar - amount * mul);
 +  b.hits++;
 +  env.events.push(ev(b, 'hit', { how }));
@@ -466,7 +466,7 @@ diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
 +  if (!list || !list.length) return;
 +  const players = playersOf(state);
 +  const c = ensureCombat(state);
-+  const sources = list.some(b=>b.id === 'boss_murk_guardian') ? lightSources(state) : [];
++  const sources = list.some(b=>b.id==='boss_murk_guardian') ? lightSources(state) : [];
 +  for (let i = list.length - 1; i >= 0; i--) {
 +    const b = list[i]!;
 +    const def = BOSS_DEFS[b.id]!;
@@ -476,7 +476,8 @@ diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
 +      continue;
 +    }
 +    // Nobody resting counts as present; resting players are ignored (Family).
-+    const live = players.filter((p) => !(c.rest[p.id]! > 0));
++    // Only awake players inside THIS arena may be targeted; an outside player cannot pause others' fight.
++    const live = players.filter(p=>!(c.rest[p.id]! > 0) && Math.hypot(p.pos.x-b.home.x,p.pos.z-b.home.z)<=def.arena);
 +    let near: (typeof players)[number] | null = null;
 +    let nd = Infinity;
 +    for (const p of live) {
@@ -486,11 +487,8 @@ diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
 +        near = p;
 +      }
 +    }
-+    const inArena = near && Math.hypot(near.pos.x - b.home.x, near.pos.z - b.home.z) <= def.arena;
-+    if (b.id === 'boss_murk_guardian') {
-+      b.lightExposure = guardianExposure(b.lightExposure ?? 0, !!inArena && guardianLights(b.x,b.z,sources), dt);
-+    }
-+    if (!near || !inArena) {
++    if(b.id==='boss_murk_guardian') b.lightExposure=guardianExposure(b.lightExposure??0,!!near&&guardianLights(b.x,b.z,sources),dt);
++    if (!near) {
 +      // Quiet: drift home, never lose the fight's progress (a Family boss is not reset by walking away).
 +      if (Math.hypot(b.x - b.home.x, b.z - b.home.z) > 1) step(b, b.home.x, b.home.z, def.walk * 0.5, dt, env);
 +      if (b.mode !== 'stagger' && b.mode !== 'phase') setMode(b, 'idle');
@@ -560,7 +558,7 @@ diff --git a/shared/combat/bosses.ts b/shared/combat/bosses.ts
 diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
 --- a/shared/combat/mobs.ts
 +++ b/shared/combat/mobs.ts
-@@ -1,545 +1,549 @@
+@@ -1,545 +1,548 @@
 -/**
 - * B1 stage 1 — combat core (deterministic, no DOM; runs on the server and in single player).
 - *
@@ -1123,7 +1121,7 @@ diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
 + */
 +import mobsJson from '../../data/mobs.json';
 +import { createRng } from '../rng.ts';
-+import { wolfApproach } from './tactics.ts';
++import { wolfPlan } from './tactics.ts';
 +import { hitBossAt, type BossState } from './bosses.ts';
 +import type { GameState, GameEvent, Vec3 } from '../types.ts';
 +
@@ -1512,8 +1510,7 @@ diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
 +  }
 +  nightSpawn(state, c, dt, env, players, sources);
 +  const awake = players.filter((p) => !(c.rest[p.id]! > 0));
-+  // Immutable positions for pack planning this tick; movement order must not change the flank assignments.
-+  const pack = c.mobs.filter(m=>m.id==='touched_wolf').map(m=>({uid:m.uid,id:m.id,mode:m.mode,target:m.target,x:m.x,z:m.z}));
++  const pack=c.mobs.filter(m=>m.id==='touched_wolf').map(m=>({uid:m.uid,id:m.id,mode:m.mode,target:m.target,x:m.x,z:m.z}));
 +
 +  for (let i = c.mobs.length - 1; i >= 0; i--) {
 +    const m = c.mobs[i]!;
@@ -1607,7 +1604,8 @@ diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
 +        // A cone or strip must actually reach the target; a circle is thrown/landed at range.
 +        const a0 = def.attack;
 +        const reach = a0.shape === 'circle' ? a0.range : Math.min(a0.range, Math.max(a0.radius, a0.length) * 0.9);
-+        if (d <= reach) {
++        const plan=m.id==='touched_wolf'?wolfPlan(m,target.pos,pack,reach):{goal:target.pos,mayAttack:true};
++        if (d <= reach && plan.mayAttack) {
 +          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
 +          const a = def.attack;
 +          // Cones and strips start at the mob; a circle lands where the target stood when the wind-up began
@@ -1630,8 +1628,7 @@ diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
 +          });
 +          break;
 +        }
-+        const goal = m.id==='touched_wolf' ? wolfApproach(m,target.pos,pack,reach) : target.pos;
-+        moveToward(m, goal.x, goal.z, d > 8 ? def.run : def.walk, dt, env);
++        moveToward(m, plan.goal.x, plan.goal.z, d > 8 ? def.run : def.walk, dt, env);
 +        break;
 +      }
 +      case 'telegraph':
@@ -1659,91 +1656,121 @@ diff --git a/shared/combat/tactics.ts b/shared/combat/tactics.ts
 new file mode 100644
 --- /dev/null
 +++ b/shared/combat/tactics.ts
-@@ -0,0 +1,34 @@
-+/** B1 2b deterministic tactics; no renderer, time API, or client authority. */
+@@ -0,0 +1,39 @@
++/** Deterministic combat helpers. Same code runs in the server and solo world. */
 +export const GUARDIAN_LIGHT_SECONDS = 10;
 +export const GUARDIAN_LIGHT_THRESHOLD = .25;
-+export interface LightSource { x: number; z: number; r: number; k?: number }
-+/** Two distinct physical sources; duplicate coordinates and hand lanterns do not count. */
-+export function guardianLights(x:number,z:number,sources:readonly LightSource[]):boolean {
-+  const good = sources.filter(s => s.r > 0 && (s.k ?? 1) >= .5 &&
-+    (1-Math.hypot(x-s.x,z-s.z)/s.r)*(s.k ?? 1) >= GUARDIAN_LIGHT_THRESHOLD);
-+  return good.some((a,i)=>good.slice(i+1).some(b=>Math.hypot(a.x-b.x,a.z-b.z)>=1));
-+}
-+export function guardianExposure(previous:number,lit:boolean,dt:number):number {
-+  if(previous>=GUARDIAN_LIGHT_SECONDS)return GUARDIAN_LIGHT_SECONDS;
-+  return lit?Math.min(GUARDIAN_LIGHT_SECONDS,Math.max(0,previous)+Math.max(0,dt)):0;
-+}
++export interface LightSource { x:number; z:number; r:number; k?:number }
 +export interface Point { x:number; z:number }
 +export interface PackMember extends Point { uid:string; id:string; mode:string; target:string|null }
-+const active = new Set(['notice','approach','telegraph','attack','recover']);
-+/** Sort by uid for stable slots regardless of the order in which entities were spawned or ticked.
-+ * The first wolf approaches directly. Others approach around opposite sides, not through the leader.
-+ * The actual attack still uses the original telegraph and range. */
-+export function wolfApproach(wolf:PackMember,target:Point,pack:readonly PackMember[],reach:number):Point {
-+  const peers=pack.filter(p=>p.id==='touched_wolf'&&p.target===wolf.target&&active.has(p.mode)&&Math.hypot(p.x-target.x,p.z-target.z)<=26)
-+    .sort((a,b)=>a.uid<b.uid?-1:a.uid>b.uid?1:0);
-+  const slot=peers.findIndex(p=>p.uid===wolf.uid);
-+  if(slot<=0||!wolf.target)return target;
-+  const lead=peers[0]!;
-+  const dx=lead.x-target.x,dz=lead.z-target.z;
-+  if(Math.hypot(dx,dz)<.1)return target;
-+  const a=Math.atan2(dz,dx)+(slot%2?1:-1)*Math.min(Math.PI*.8,Math.PI*.58+Math.floor((slot-1)/2)*.25);
-+  const r=Math.max(1.1,reach*.72);
-+  const goal={x:target.x+Math.cos(a)*r,z:target.z+Math.sin(a)*r};
-+  // Stop circling once the flank is reached; avoid oscillating near the target.
-+  return Math.hypot(wolf.x-goal.x,wolf.z-goal.z)<.8?target:goal;
++export interface WolfPlan { goal:Point; mayAttack:boolean }
++const active=new Set(['notice','approach','telegraph','attack','recover']);
++export function guardianLights(x:number,z:number,sources:readonly LightSource[]):boolean{
++ const good=sources.filter(s=>Number.isFinite(s.r)&&s.r>0&&(s.k??1)>=.5&&(1-Math.hypot(x-s.x,z-s.z)/s.r)*(s.k??1)>=GUARDIAN_LIGHT_THRESHOLD);
++ return good.some((a,i)=>good.slice(i+1).some(b=>Math.hypot(a.x-b.x,a.z-b.z)>=1));
++}
++export function guardianExposure(previous:number,lit:boolean,dt:number):number{
++ const elapsed=Number.isFinite(previous)?Math.max(0,previous):0;
++ if(elapsed>=GUARDIAN_LIGHT_SECONDS)return GUARDIAN_LIGHT_SECONDS;
++ if(!lit)return 0;
++ const time=elapsed+(Number.isFinite(dt)?Math.max(0,dt):0);
++ return time>=GUARDIAN_LIGHT_SECONDS-1e-9?GUARDIAN_LIGHT_SECONDS:time;
++}
++export function wolfPlan(wolf:PackMember,target:Point,pack:readonly PackMember[],reach:number):WolfPlan{
++ const direct={goal:target,mayAttack:true};
++ if(!wolf.target)return direct;
++ const peers=pack.filter(p=>p.id==='touched_wolf'&&p.target===wolf.target&&active.has(p.mode)&&Math.hypot(p.x-target.x,p.z-target.z)<=26).sort((a,b)=>a.uid<b.uid?-1:a.uid>b.uid?1:0);
++ const slot=peers.findIndex(p=>p.uid===wolf.uid);
++ if(slot<=0)return direct;
++ const lead=peers[0]!;
++ const lx=lead.x-target.x,lz=lead.z-target.z;
++ if(Math.hypot(lx,lz)<.1)return direct;
++ const dx=wolf.x-target.x,dz=wolf.z-target.z;
++ const own=Math.atan2(dz,dx),heading=Math.atan2(lz,lx);
++ const side=slot%2?1:-1;
++ const desired=heading+side*Math.min(Math.PI*.83,Math.PI*.56+Math.floor((slot-1)/2)*.33);
++ const delta=Math.atan2(Math.sin(desired-own),Math.cos(desired-own));
++ if(Math.abs(delta)<=.38)return direct;
++ // Orbit via short angular waypoints outside bite range, never cut through the target.
++ const angle=own+Math.sign(delta)*Math.min(Math.abs(delta),.60);
++ const radius=Math.max(reach+1.6,3.6,Math.min(8,Math.hypot(dx,dz)));
++ return {goal:{x:target.x+Math.cos(angle)*radius,z:target.z+Math.sin(angle)*radius},mayAttack:false};
 +}
 diff --git a/tests/b1-tactics.test.ts b/tests/b1-tactics.test.ts
 new file mode 100644
 --- /dev/null
 +++ b/tests/b1-tactics.test.ts
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,73 @@
 +import { describe,it,expect } from 'vitest';
 +import { createGame } from '../shared/index.ts';
-+import type { GameEvent } from '../shared/types.ts';
-+import { guardianLights,guardianExposure,wolfApproach,GUARDIAN_LIGHT_SECONDS } from '../shared/combat/tactics.ts';
++import type { GameEvent,PlacedBuild } from '../shared/types.ts';
++import { guardianLights,guardianExposure,wolfPlan } from '../shared/combat/tactics.ts';
 +import { spawnBoss,hurtBoss,tickBosses } from '../shared/combat/bosses.ts';
 +
-+describe('B1 2b: dual light and wolf pack',()=>{
-+ it('requires two distinct strong sources, not daylight, duplicate lamps or weak hand light',()=>{
-+   const a={x:-2,z:0,r:8},b={x:2,z:0,r:8};
-+   expect(guardianLights(0,0,[a])).toBe(false);
-+   expect(guardianLights(0,0,[a,{...a}])).toBe(false);
-+   expect(guardianLights(0,0,[a,{...b,k:.2}])).toBe(false);
-+   expect(guardianLights(0,0,[a,{...b,x:50}])).toBe(false);
-+   expect(guardianLights(0,0,[a,b])).toBe(true);
++const fire=(uid:string,x:number,z:number):PlacedBuild=>({uid,id:'campfire',mat:'wood',x,y:0,z,rot:0});
++describe('B1 2b: dual-light gate',()=>{
++ it('requires distinct strong sources',()=>{
++  const a={x:-2,z:0,r:8},b={x:2,z:0,r:8};
++  expect(guardianLights(0,0,[a])).toBe(false);
++  expect(guardianLights(0,0,[a,{...a}])).toBe(false);
++  expect(guardianLights(0,0,[a,{...b,k:.2}])).toBe(false);
++  expect(guardianLights(0,0,[a,b])).toBe(true);
 + });
-+ it('requires ten continuous seconds, resets on interruption, then latches for this encounter',()=>{
-+   expect(guardianExposure(8,false,.1)).toBe(0);
-+   expect(guardianExposure(9,true,.5)).toBe(9.5);
-+   expect(guardianExposure(9,true,2)).toBe(GUARDIAN_LIGHT_SECONDS);
-+   expect(guardianExposure(10,false,5)).toBe(10);
++ it('ten seconds at fixed 20Hz, no early unlock, interrupted and invalid timers',()=>{
++  let t=0;for(let i=0;i<199;i++)t=guardianExposure(t,true,.05);
++  expect(t).toBeLessThan(10);expect(guardianExposure(t,true,.05)).toBe(10);
++  expect(guardianExposure(t,false,.05)).toBe(0);expect(guardianExposure(10,false,.05)).toBe(10);
++  expect(guardianExposure(NaN,true,.05)).toBe(.05);expect(guardianExposure(2,true,-1)).toBe(2);
 + });
-+ it('prevents projectile bypass and doubles Family calm under dual light',()=>{
-+   const g=createGame({seed:91});g.state.familyMode=true;
-+   const p=g.state.player.position;const e={events:[] as GameEvent[],heightAt:g.heightAt};
-+   const b=spawnBoss(g.state,'boss_murk_guardian',p.x+1,p.z,e)!;
-+   const bar=b.bar;
-+   hurtBoss(g.state,b,10,e,'sling');
-+   expect(b.bar).toBeLessThanOrEqual(bar-10);
-+   hurtBoss(g.state,b,99999,e,'sling');
-+   expect(b.bar).toBeGreaterThan(0);
-+   expect(b.mode).not.toBe('calmed');
-+   // Mark completed exposure as a fixture; actual exposure progression tested above.
-+   b.lightExposure=10;b.mode='idle';
-+   expect(hurtBoss(g.state,b,99999,e,'sling')).toBe(true);
-+   expect(b.mode).toBe('calmed');
-+   expect(e.events.filter(v=>v.type==='boss'&&v.name==='calmed')).toHaveLength(1);
++ for(const family of [true,false])it('real boss ticks, actual fires, projectile gate and one finish event: family='+family,()=>{
++  const g=createGame({seed:91});g.state.familyMode=family;
++  g.state.camp.x=-500;g.state.camp.z=-500;g.state.villages=[];g.state.builds=[];g.state.timeOfDay=.5;
++  const p=g.state.player.position;p.x=204;p.z=200;p.y=g.heightAt(p.x,p.z)+1;
++  const e={events:[] as GameEvent[],heightAt:g.heightAt};
++  const b=spawnBoss(g.state,'boss_murk_guardian',200,200,e)!;
++  g.state.builds=[fire('a',198,200)];
++  tickBosses(g.state,.05,e);expect(b.lightExposure).toBe(0);
++  g.state.builds.push(fire('b',202,200));
++  const before=b.bar;hurtBoss(g.state,b,10,e,'sling');expect(before-b.bar).toBe(family?20:10);
++  // Force a stationary stagger fixture for precise timing, without spoofing lightExposure.
++  // Combat tick still reads actual placed fire objects and arena presence each iteration.
++  const step=()=>{b.mode='stagger';b.t=0;tickBosses(g.state,.05,e);};
++  for(let i=0;i<100;i++)step();expect(b.lightExposure).toBeCloseTo(5);
++  g.state.builds.pop();step();expect(b.lightExposure).toBe(0);
++  g.state.builds.push(fire('b',202,200));
++  for(let i=0;i<199;i++)step();expect(b.lightExposure).toBeLessThan(10);
++  b.mode='idle';hurtBoss(g.state,b,99999,e,'sling');expect(b.bar).toBe(1);
++  expect(e.events.some(v=>v.type==='boss'&&['calmed','defeated'].includes(v.name))).toBe(false);
++  step();expect(b.lightExposure).toBe(10);
++  // Save/snapshot-compatible data: no closures or client state.
++  expect(JSON.parse(JSON.stringify(b)).lightExposure).toBe(10);
++  g.state.builds=[];step();expect(b.lightExposure).toBe(10);
++  b.mode='idle';expect(hurtBoss(g.state,b,99999,e,'sling')).toBe(true);
++  expect(hurtBoss(g.state,b,99999,e,'sling')).toBe(false);
++  expect(e.events.filter(v=>v.type==='boss'&&['calmed','defeated'].includes(v.name))).toHaveLength(1);
++  const fresh=spawnBoss(g.state,'boss_murk_guardian',300,300,e)!;expect(fresh.lightExposure??0).toBe(0);
 + });
-+ it('pack has one direct approach and opposing flanks, independent of list order',()=>{
-+   const target={x:0,z:0};
-+   const wolves=[{uid:'m1',id:'touched_wolf',target:'dad',mode:'approach',x:8,z:0},{uid:'m2',id:'touched_wolf',target:'dad',mode:'approach',x:7,z:1},{uid:'m3',id:'touched_wolf',target:'dad',mode:'approach',x:7,z:-1}];
-+   const [a,b,c]=wolves;
-+   expect(wolfApproach(a!,target,wolves,2)).toEqual(target);
-+   const left=wolfApproach(b!,target,wolves,2),right=wolfApproach(c!,target,wolves,2);
-+   expect(left.z*right.z).toBeLessThan(0);
-+   expect(wolfApproach(b!,target,[...wolves].reverse(),2)).toEqual(left);
-+   expect(wolfApproach(b!,target,[b!],2)).toEqual(target);
++});
++describe('B1 2b: wolf plan',()=>{
++ const target={x:0,z:0};
++ const wolves=[{uid:'m1',id:'touched_wolf',target:'dad',mode:'approach',x:8,z:0},{uid:'m2',id:'touched_wolf',target:'dad',mode:'approach',x:7,z:1},{uid:'m3',id:'touched_wolf',target:'dad',mode:'approach',x:7,z:-1}];
++ it('stable leader, opposing sides, no premature attack, solo fallback',()=>{
++  expect(wolfPlan(wolves[0]!,target,wolves,2).mayAttack).toBe(true);
++  const left=wolfPlan(wolves[1]!,target,wolves,2),right=wolfPlan(wolves[2]!,target,wolves,2);
++  expect(left.mayAttack).toBe(false);expect(left.goal.z*right.goal.z).toBeLessThan(0);
++  expect(wolfPlan(wolves[1]!,target,[...wolves].reverse(),2)).toEqual(left);
++  expect(wolfPlan(wolves[1]!,target,[wolves[1]!],2).mayAttack).toBe(true);
++ });
++ it('both flank routes converge without crossing inside bite range',()=>{
++  for(const i of [1,2]){
++   const w={...wolves[i]!};let ready=false;
++   for(let frame=0;frame<300;frame++){
++    const plan=wolfPlan(w,target,[wolves[0]!,w,wolves[3-i]!],2);
++    if(plan.mayAttack){ready=true;break;}
++    const dx=plan.goal.x-w.x,dz=plan.goal.z-w.z,d=Math.hypot(dx,dz)||1,step=Math.min(.15,Math.max(0,d-.8));
++    w.x+=dx/d*step;w.z+=dz/d*step;expect(Math.hypot(w.x,w.z)).toBeGreaterThan(2);
++   }
++   expect(ready).toBe(true);
++  }
 + });
 +});
