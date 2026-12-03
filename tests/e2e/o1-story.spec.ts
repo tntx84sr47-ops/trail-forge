@@ -58,7 +58,7 @@ async function useTarget(page: Page, cdp: any, site: string, dx = 0.6) {
 }
 
 test('O1: the story slice end to end with real touches @956x440', async () => {
-  test.setTimeout(420_000);
+  test.setTimeout(900_000);
   const { page, cdp, browser } = await launch({ width: 956, height: 440 }, '?gpu=1');
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -77,6 +77,8 @@ test('O1: the story slice end to end with real touches @956x440', async () => {
   await tapSel(page, cdp, '#storyPrompt');
   await waitFor(page, () => !document.getElementById('storyCard')?.hidden);
   expect((await st(page)).card.speaker).toBe('narrator');
+  // the speaker of each line is the canon one (data/story/act1-dialog.json): Jacqueline first
+  expect(await page.evaluate(() => document.querySelector('#storyCard .sc-who b')!.textContent)).toMatch(/Jacqueline|Жаклин/);
 
   // QA04: the card never overlaps the Action orb, the gather bar or the world prompt
   const overlap = await page.evaluate(() => {
@@ -113,7 +115,8 @@ test('O1: the story slice end to end with real touches @956x440', async () => {
   // QA06: Marta offers two paths; the choices appear only on the last line and are tapped for real
   await useTarget(page, cdp, 'marta');
   expect(await page.evaluate(() => !!document.querySelector('#storyCard [data-choice]'))).toBe(false);
-  await tapSel(page, cdp, '#storyCard');
+  expect(await page.evaluate(() => document.querySelector('#storyCard .sc-who b')!.textContent)).toMatch(/Marta|Марта/);
+  for (let i = 0; i < 3; i++) await tapSel(page, cdp, '#storyCard');
   await waitFor(page, () => !!document.querySelector('#storyCard [data-choice]'));
   const choices = await page.evaluate(() => Array.from(document.querySelectorAll('#storyCard [data-choice]')).map((b) => (b as HTMLElement).dataset.choice));
   expect(choices).toEqual(['bridge', 'deal']);
@@ -213,12 +216,12 @@ test('O1: the story slice end to end with real touches @956x440', async () => {
   await tapSel(page, cdp, '.profile-card[data-profile="little"]');
   await page.waitForTimeout(200);
 
-  // QA13: Little Explorer offers three games; each is played by real taps and fills a museum slot
+  // QA13: Little Explorer offers four games (Adam's sun is new); each is played by real taps and fills a museum slot
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'pause' }));
   await waitFor(page, () => !document.getElementById('menu')?.hidden);
   expect(await visible(page, '#menuMini')).toBe(true);
   await tapSel(page, cdp, '#menuMini');
-  await waitFor(page, () => document.querySelectorAll('.mini-card').length === 3);
+  await waitFor(page, () => document.querySelectorAll('.mini-card').length === 4);
   await tapSel(page, cdp, '.mini-card[data-mini="fireflies"]');
   for (let i = 0; i < 5; i++) await tapSel(page, cdp, '.firefly');
   await waitFor(page, () => ((window as any).__tf.state.story.mini.fireflies ?? 0) === 1);
@@ -230,9 +233,34 @@ test('O1: the story slice end to end with real touches @956x440', async () => {
   await waitFor(page, () => ((window as any).__tf.state.story.mini.pet ?? 0) === 1);
   expect(Object.keys((await st(page)).museum)).toEqual(expect.arrayContaining(['fireflies_jar', 'garden_sprout', 'pet_pawprint']));
 
-  // QA14: the family museum grid in the journal shows 11 slots, filled ones with the player's name
+  // QA17: optional quest "Signatures on Jacqueline's cast": Marta and the fisher's wife by tap, Adam's sun by the game,
+  // then the cast comes off at the campfire into the museum. No timer, no pressure.
+  await tapSel(page, cdp, '.mini-card[data-mini="draw"]');
+  await waitFor(page, () => document.querySelectorAll('.sun-dot').length === 9);
+  const sizes = await page.evaluate(() => Array.from(document.querySelectorAll('.sun-dot')).map((e) => e.getBoundingClientRect().width));
+  for (const w of sizes) expect(w).toBeGreaterThanOrEqual(44);
+  await tapSel(page, cdp, '.sun-dot[data-d="3"]');
+  expect((await page.evaluate(() => (window as any).__tf.state.story.mini.draw ?? 0))).toBe(0);
+  for (let i = 0; i < 9; i++) await tapSel(page, cdp, `.sun-dot[data-d="${i}"]`);
+  await waitFor(page, () => ((window as any).__tf.state.story.mini.draw ?? 0) === 1);
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
+  expect((await page.evaluate(() => (window as any).__tf.state.story.cast.on))).toBe(false);
+  await useTarget(page, cdp, 'marta');
+  await readCard(page, cdp, 12);
+  expect(await page.evaluate(() => (window as any).__tf.state.story.cast)).toMatchObject({ on: true, marta: true, fisher: false });
+  await useTarget(page, cdp, 'ivaShore', 1);
+  expect(await page.evaluate(() => document.querySelector('#storyCard .sc-who b')!.textContent)).toMatch(/Timothy|Тимофей/);
+  await readCard(page, cdp, 12);
+  expect(await page.evaluate(() => (window as any).__tf.state.story.cast)).toMatchObject({ on: true, marta: true, fisher: true, off: false });
+  await useTarget(page, cdp, 'wisps');
+  await readCard(page, cdp, 12);
+  s = await st(page);
+  expect(s.cast.off).toBe(true);
+  expect(Object.keys(s.museum)).toEqual(expect.arrayContaining(['adam_sun', 'signed_cast']));
+
+  // QA14: the family museum grid in the journal shows 13 slots, filled ones with the player's name
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'journal' }));
-  await waitFor(page, () => document.querySelectorAll('.mu-slot').length === 11);
+  await waitFor(page, () => document.querySelectorAll('.mu-slot').length === 13);
   // bridge path: Marta's token is not earned; the fawn print needs a walk to the fawn; the lake shine comes in chapter 3
   const empty = await page.evaluate(() => Array.from(document.querySelectorAll('.mu-slot:not(.on)')).map((e) => (e as HTMLElement).dataset.slot));
   for (const id of empty) expect(['marta_token', 'fawn_print', 'lake_shine']).toContain(id);

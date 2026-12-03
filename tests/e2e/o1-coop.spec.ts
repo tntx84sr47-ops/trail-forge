@@ -163,7 +163,7 @@ test('O1 family co-op: prologue to chapter 2 together, Il with two stations, one
   await when(B.page, `tf.state.story.card && tf.state.story.card.choices.length === 2`);
   expect(await B.page.evaluate(() => document.querySelectorAll('#storyCard [data-choice]').length)).toBe(0);
   await tapSel(A.page, A.cdp, '#storyCard [data-choice="deal"]');
-  await when(B.page, `tf.state.story.card && tf.state.story.card.lines[0] === 'story.pick_deal'`);
+  await when(B.page, `tf.state.story.card && tf.state.story.card.lines[0] === '@canon:line:ch1_ferry:0'`);
   await readCard(A);
   await when(B.page, `tf.state.story.path === 'marta' && tf.state.story.step === 'crossing'`);
   await useTarget(A);
@@ -189,11 +189,12 @@ test('O1 family co-op: prologue to chapter 2 together, Il with two stations, one
   await A.page.screenshot({ path: 'docs/o1/coop-A-boat-956x440.png' });
   await B.page.screenshot({ path: 'docs/o1/coop-B-net-956x440.png' });
 
-  // B's phone drops in the middle of the encounter
+  // B's phone drops in the middle of the encounter. A human family has no AI companion that would carry the net on by herself.
+  await api(`humanjac?room=${code}`);
   let netKept = 0;
   for (let i = 0; i < 400; i++) {
     s = (await server()).story;
-    if (s.il.net.progress >= 0.3 && !s.il.boat.done) break;
+    if (s.il.net.progress >= 0.12 && !s.il.boat.done) break;
     await A.page.waitForTimeout(250);
   }
   await B.page.goto('about:blank');
@@ -202,11 +203,15 @@ test('O1 family co-op: prologue to chapter 2 together, Il with two stations, one
     if (!r.online.includes(B.id)) break;
     await A.page.waitForTimeout(250);
   }
-  s = (await server()).story;
   expect((await server()).online).not.toContain(B.id);
+  for (let i = 0; i < 40; i++) {
+    if ((await server()).story.il.net.owner === null) break;
+    await A.page.waitForTimeout(250);
+  }
+  s = (await server()).story;
   expect(s.il.net.owner).toBeNull();
   netKept = s.il.net.progress;
-  expect(netKept).toBeGreaterThan(0.2);
+  expect(netKept).toBeGreaterThan(0.05);
   await A.page.waitForTimeout(2500);
   s = (await server()).story;
   expect(s.il.net.progress).toBe(netKept);

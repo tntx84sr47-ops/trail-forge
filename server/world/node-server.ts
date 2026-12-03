@@ -28,7 +28,7 @@ const store: Store = {
 
 const hub = new Hub(store);
 await hub.init();
-/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room. Never on in production. */
+/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room. Never on in production. */
 function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {
   const u = new URL(req.url ?? '/', 'http://x');
   if (!u.pathname.startsWith('/tf-test/')) return false;
@@ -48,6 +48,11 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
     body.position.x = x;
     body.position.z = z;
     body.position.y = sim.game.heightAt(x, z) + 1;
+    res.end('{"ok":true}');
+    return true;
+  }
+  if (u.pathname === '/tf-test/humanjac') {
+    st.companions.jacqueline.controller = 'player';
     res.end('{"ok":true}');
     return true;
   }

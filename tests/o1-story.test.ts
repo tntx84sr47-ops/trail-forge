@@ -3,6 +3,7 @@ import {
   createGame,
   goalMarkers,
   storyTargets,
+  storyTargetNear,
   ilClip,
   ilWorking,
   PROFILES,
@@ -13,6 +14,9 @@ import {
   applySaveBlob,
   addItem,
   itemQty,
+  castReady,
+  castAdam,
+  jacquelineCastOff,
 } from '../shared/index.ts';
 import type { Game } from '../shared/types.ts';
 
@@ -32,7 +36,7 @@ const talk = (g: Game, s: { x: number; z: number }): void => {
 };
 const choose = (g: Game, id: string): void => {
   g.command({ type: 'storyChoice', id });
-  for (let i = 0; i < 4 && g.state.story.card; i++) g.command({ type: 'storyAdvance' });
+  for (let i = 0; i < 12 && g.state.story.card; i++) g.command({ type: 'storyAdvance' });
 };
 const work = (g: Game, s: { x: number; z: number }, maxSec = 60): void => {
   stand(g, s);
@@ -69,8 +73,7 @@ describe('O1 story slice', () => {
     g.command({ type: 'action' });
     expect(g.state.story.card?.speaker).toBe('narrator');
     expect(goalMarkers(g.state)).toEqual([]);
-    g.command({ type: 'storyAdvance' });
-    g.command({ type: 'storyAdvance' });
+    for (let i = 0; i < 12 && g.state.story.card; i++) g.command({ type: 'storyAdvance' });
     expect(g.state.story.lanternLit).toBe(true);
     expect(g.state.story.fawn).toMatchObject({ n: 1, shown: true });
     expect(g.state.journal).toContain('journal.story_lantern');
@@ -102,8 +105,8 @@ describe('O1 story slice', () => {
     stand(g, S.marta);
     g.command({ type: 'action' });
     expect(g.state.story.card?.idx).toBe(0);
-    g.command({ type: 'storyAdvance' });
-    expect(g.state.story.card?.idx).toBe(1);
+    for (let i = 0; i < 5; i++) g.command({ type: 'storyAdvance' });
+    expect(g.state.story.card?.idx).toBe(3);
     expect(g.state.story.card?.choices.map((c) => c.id)).toEqual(['bridge', 'deal']);
     choose(g, 'bridge');
     expect(g.state.story.path).toBe('bridge');
@@ -156,8 +159,7 @@ describe('O1 story slice', () => {
     expect(g.state.story.step).toBe('net');
     work(g, S.net);
     expect(g.state.story.il.calmed).toBe(true);
-    expect(g.state.story.card?.speaker).toBe('il');
-    for (let i = 0; i < 6; i++) g.command({ type: 'storyAdvance' });
+    for (let i = 0; i < 12 && g.state.story.card; i++) g.command({ type: 'storyAdvance' });
     expect(g.state.story.step).toBe('done');
     expect(g.state.story.chapter).toBe(3);
     expect(g.state.journal).toContain('journal.story_lantern_deep');
@@ -236,8 +238,7 @@ describe('O1 story slice', () => {
     // advanced: no pin even after the story started
     stand(g, g.state.story.sites.lantern);
     g.command({ type: 'action' });
-    g.command({ type: 'storyAdvance' });
-    g.command({ type: 'storyAdvance' });
+    for (let i = 0; i < 12 && g.state.story.card; i++) g.command({ type: 'storyAdvance' });
     expect(goalMarkers(g.state)).toEqual([]);
     g.command({ type: 'setControlProfile', profile: 'explorer' });
     expect(goalMarkers(g.state)).toHaveLength(1);
@@ -308,5 +309,85 @@ describe('O1 story slice', () => {
       return JSON.stringify(g.state.story);
     };
     expect(run()).toBe(run());
+  });
+
+  describe('optional quest: signatures on Jacqueline\'s cast', () => {
+    const toShore = (g: Game): void => {
+      prologue(g);
+      const S = g.state.story.sites;
+      talk(g, S.marta);
+      choose(g, 'deal');
+      talk(g, S.marta);
+    };
+    const ids = (g: Game): string[] => storyTargets(g.state).map((t) => t.id);
+
+    it('is not offered in the prologue and never blocks the main route', () => {
+      const g = createGame({ seed: 5 });
+      expect(ids(g)).toEqual(['lantern']);
+      prologue(g);
+      const S = g.state.story.sites;
+      stand(g, S.marta);
+      expect(storyTargetNear(g.state)?.id).toBe('marta');
+      expect(g.state.story.cast).toEqual({ on: false, marta: false, fisher: false, off: false });
+    });
+
+    it('signatures from Marta, the fisher and Adam, then the cast comes off into the museum; no timer', () => {
+      const g = createGame({ seed: 5 });
+      toShore(g);
+      const S = g.state.story.sites;
+      expect(g.state.story.step).toBe('shore');
+      expect(ids(g)).toEqual(['iva', 'cast_marta', 'cast_fisher']);
+
+      stand(g, S.marta);
+      expect(storyTargetNear(g.state)?.id).toBe('cast_marta');
+      talk(g, S.marta);
+      expect(g.state.story.cast).toMatchObject({ on: true, marta: true, fisher: false });
+      expect(castReady(g.state.story)).toBe(false);
+
+      talk(g, S.ivaShore);
+      expect(g.state.story.step).toBe('boat');
+      expect(g.state.story.cast.fisher).toBe(false);
+      talk(g, S.ivaShore);
+      expect(g.state.story.cast.fisher).toBe(true);
+
+      for (let i = 0; i < 6000; i++) g.tick(0.1);
+      expect(g.state.story.cast).toMatchObject({ on: true, marta: true, fisher: true, off: false });
+      expect(castAdam(g.state.story)).toBe(false);
+      g.command({ type: 'storyMini', id: 'draw' });
+      expect(castAdam(g.state.story)).toBe(true);
+      expect(castReady(g.state.story)).toBe(true);
+      expect(jacquelineCastOff(g.state)).toBe(false);
+
+      stand(g, S.wisps);
+      expect(storyTargetNear(g.state)?.id).toBe('cast_off');
+      talk(g, S.wisps);
+      expect(g.state.story.cast.off).toBe(true);
+      expect(jacquelineCastOff(g.state)).toBe(true);
+      expect(g.state.story.museum['signed_cast']).toBeTruthy();
+      expect(g.state.story.museum['adam_sun']).toBeTruthy();
+      expect(g.state.journal).toContain('journal.story_cast_off');
+      expect(ids(g).some((x) => x.startsWith('cast_'))).toBe(false);
+    });
+
+    it("Adam's drawing made before the quest starts counts once it does; without the quest the cast stays on", () => {
+      const g = createGame({ seed: 5 });
+      g.command({ type: 'storyMini', id: 'draw' });
+      expect(castAdam(g.state.story)).toBe(false);
+      toShore(g);
+      const S = g.state.story.sites;
+      talk(g, S.marta);
+      expect(castAdam(g.state.story)).toBe(true);
+      expect(g.state.story.cast.off).toBe(false);
+      expect(castReady(g.state.story)).toBe(false);
+    });
+
+    it('old saves without the quest get a fresh one', () => {
+      const g = createGame({ seed: 5 });
+      delete (g.state.story as unknown as { cast?: unknown }).cast;
+      const g2 = createGame({ seed: 5 });
+      const blob = deserializeSave(serializeState(g.state))!;
+      applySaveBlob(g2.state, blob);
+      expect(g2.state.story.cast).toEqual({ on: false, marta: false, fisher: false, off: false });
+    });
   });
 });

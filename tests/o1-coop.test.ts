@@ -57,7 +57,7 @@ describe('O1 family co-op on the authoritative server', () => {
     r.command('jac', { type: 'storyAdvance' });
     act(r, 'jac');
     expect(story(r).card?.idx).toBe(0);
-    for (let i = 0; i < 4 && story(r).card; i++) r.command('dad', { type: 'storyAdvance' });
+    for (let i = 0; i < 12 && story(r).card; i++) r.command('dad', { type: 'storyAdvance' });
     expect(story(r).lanternLit).toBe(true);
     // the diff her phone receives carries the lit lantern
     const f = r.frame('jac');
@@ -68,11 +68,11 @@ describe('O1 family co-op on the authoritative server', () => {
     // Iva's page and the mistlings: the first by Jacqueline this time
     stand(r, 'jac', S.iva);
     act(r, 'jac');
-    for (let i = 0; i < 5 && story(r).card; i++) r.command('jac', { type: 'storyAdvance' });
+    for (let i = 0; i < 12 && story(r).card; i++) r.command('jac', { type: 'storyAdvance' });
     expect(story(r).step).toBe('wisps');
     stand(r, 'dad', S.wisps);
     act(r, 'dad');
-    for (let i = 0; i < 5 && story(r).card; i++) r.command('dad', { type: 'storyAdvance' });
+    for (let i = 0; i < 12 && story(r).card; i++) r.command('dad', { type: 'storyAdvance' });
     expect(story(r).step).toBe('stream');
 
     // Marta: dad talks, Jacqueline cannot choose for him, dad chooses, both see the result
@@ -84,7 +84,7 @@ describe('O1 family co-op on the authoritative server', () => {
     expect(story(r).path).toBeNull();
     expect(story(r).card?.choices.length).toBe(2);
     r.command('dad', { type: 'storyChoice', id: 'bridge' });
-    for (let i = 0; i < 3 && story(r).card; i++) r.command('dad', { type: 'storyAdvance' });
+    for (let i = 0; i < 12 && story(r).card; i++) r.command('dad', { type: 'storyAdvance' });
     expect(story(r).path).toBe('bridge');
     expect(story(r).step).toBe('crossing');
     const j = r.toJson() as { state: { story: { path: string } } };
