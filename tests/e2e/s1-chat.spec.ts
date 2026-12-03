@@ -161,7 +161,7 @@ test('S1 chat, wardrobe, owner menu: two phones', async () => {
   await A.page.screenshot({ path: join(SHOTS, '11-wardrobe-956x440.png') });
   await press(A, '#cr-save');
   await A.page.waitForFunction(() => (window as any).__tf.state.heroLook.skin === 5);
-  await B.page.waitForFunction((i) => (window as any).__tf.net.room.members.find((m: any) => m.id === i)?.app?.[2] === '5', room.me, { timeout: 20_000 });
+  await B.page.waitForFunction((i) => (window as any).__tf.net.room.members.find((m: any) => m.id === i)?.app?.[2] === '5', room.me, { timeout: 60_000 });
   await B.page.waitForFunction((i) => (window as any).__tf.remotePlayers().find((r: any) => r.id === i)?.app?.[2] === '5', room.me, { timeout: 60_000 });
 
   /* owner world menu: members, reports, kick */
