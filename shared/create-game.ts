@@ -35,7 +35,6 @@ import {
   CART_REACH,
   CARAVAN_BONUS,
   TRADER_WISH_BONUS,
-  regionalMul,
   cargoCount,
   traderWish,
 } from './trade-route.ts';
@@ -67,7 +66,6 @@ import {
   hashVillages,
   fastForwardDays,
   deliverToProject,
-  playerTrade,
   makeVillageSeqs,
   type StockKey,
   type VillageSeqs,

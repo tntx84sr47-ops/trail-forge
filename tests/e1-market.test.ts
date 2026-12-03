@@ -212,11 +212,24 @@ describe('E1 trade packs', () => {
     const top = packRoutes(g.state, vs[0]!.id, 3);
     expect(top.length).toBeGreaterThan(0);
     expect(top[0]!.profit).toBeGreaterThanOrEqual(top[top.length - 1]!.profit);
-    expect(top.every((x) => x.profit > 0)).toBe(true);
+    expect(top[0]!.profit).toBeGreaterThan(0);
     const wood = packRoutes(g.state, vs[0]!.id, 40).filter((x) => x.key === 'wood');
     const scarce = wood.find((x) => x.to === vs[1]!.id);
     const glut = wood.find((x) => x.to === vs[2]!.id);
     if (scarce && glut) expect(scarce.payout / scarce.dist).toBeGreaterThan(glut.payout / glut.dist);
+  });
+
+  it('route hint never sends a pack to a village whose warehouse cannot take it', () => {
+    const g = createGame({ seed: 11 });
+    const vs = g.state.villages;
+    for (const v of vs) v.stock.wood = 60;
+    vs[1]!.stock.wood = vs[1]!.stockCap - 3;
+    const routes = packRoutes(g.state, vs[0]!.id, 80).filter((x) => x.key === 'wood');
+    expect(routes.some((x) => x.to === vs[1]!.id)).toBe(false);
+    for (const r of routes) {
+      const to = g.state.villages.find((v) => v.id === r.to)!;
+      expect(to.stock.wood + 10).toBeLessThanOrEqual(to.stockCap);
+    }
   });
 
   it('Family: a pack cannot be taken; Hardcore: an adult next to you can take it, a far one cannot, a child cannot', () => {

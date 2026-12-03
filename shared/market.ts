@@ -304,7 +304,7 @@ export function villageTrade(
     m.stock.coins += cost;
     io.give(key, n);
     bumpRelation(state, m.id, 1);
-    toast(env, 'toast.market_bought', { n, coins: cost }, state.activeId);
+    toast(env, 'toast.market_bought', { n, coins: cost, item: STOCK_ITEM[key] }, state.activeId);
     return 'ok';
   }
   const room = Math.floor(m.cap - m.stock[key]);
@@ -322,7 +322,7 @@ export function villageTrade(
   m.stock.coins = Math.max(0, m.stock.coins - gain);
   state.coins += gain;
   bumpRelation(state, m.id, 2);
-  toast(env, 'toast.market_sold', { n, coins: gain }, state.activeId);
+  toast(env, 'toast.market_sold', { n, coins: gain, item: STOCK_ITEM[key] }, state.activeId);
   return 'ok';
 }
 
@@ -383,6 +383,7 @@ export function packRoutes(state: GameState, fromId?: string, limit = 5): PackRo
       if (!mt || dist(mf.center, mt.center) < PACK_MIN_DIST) continue;
       for (const key of TRADE_KEYS) {
         if (mf.stock[key] - mf.reserve(key) < PACK_UNITS) continue;
+        if (mt.stock[key] + PACK_UNITS > mt.cap) continue;
         const cost = buyQuote(mf, key, PACK_UNITS);
         const payout = packPayout(mf, mt, key);
         out.push({ from: f, to: t, key, cost, payout, profit: payout - cost, dist: Math.round(dist(mf.center, mt.center)) });
@@ -432,7 +433,7 @@ export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: stri
   m.stock[key] -= PACK_UNITS;
   m.stock.coins += cost;
   mk.packs[pid] = { uid: nextId(state, 'K'), key, qty: PACK_UNITS, from: m.id, paid: cost, t0: state.simTime };
-  toast(env, 'toast.pack_loaded', { n: PACK_UNITS, coins: cost }, pid);
+  toast(env, 'toast.pack_loaded', { n: PACK_UNITS, coins: cost, item: STOCK_ITEM[key] }, pid);
   return 'ok';
 }
 
@@ -760,7 +761,7 @@ export function parcelSend(
   takeItem(state.inventory, item, qty);
   mk.parcels.push({ id: nextId(state, 'P'), village: m.id, from: pid, to: cmd.to, item, qty, t: state.simTime });
   toast(env, 'toast.parcel_sent', undefined, pid);
-  if (cmd.to !== pid && state.players[cmd.to]?.online) toast(env, 'toast.parcel_waiting', { village: m.name.en }, cmd.to);
+  if (cmd.to !== pid && state.players[cmd.to]?.online) toast(env, 'toast.parcel_waiting', undefined, cmd.to);
   return true;
 }
 
