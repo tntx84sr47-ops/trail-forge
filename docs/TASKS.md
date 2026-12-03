@@ -148,7 +148,15 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] e2e `tests/e2e/o1-coop.spec.ts`: two browser contexts against `node server/dist/tf2.mjs` (TF_TEST=1): prologue -> chapter 2 together with real touches, boat and net at the same time, one phone drops mid-Il and returns. Needs `npm run build:server` first (port 3874).
 - [x] `docs/DEPLOY-RU.md`: Cloudflare server launch from an iPhone, step by step.
 - [ ] Not verified: two real phones, real network latency, Cloudflare Durable Object (only the Node build of the same `RoomSim` was run here).
-- [ ] Waiting for the owner: `g6-part1.patch`, `g6-part2.patch`, `story-content.patch` (not on this machine). O1 step 2 (canon texts iva_01/iva_04, dialogue check, `cast_signatures` quest) is blocked on them.
+- [x] (done below under "O1 by canon") The canon files were already on `main` (owner applied them), so the patch files were never needed.
+
+## O1 by canon (data/story/*.json)
+- [x] Iva's pages in O1 are `iva_01` (read at the Crossroads Lantern) and `iva_04` (after Il) straight from `data/story/journal.json`: table values `@canon:page:<id>` are resolved at render time (`client/src/i18n/canon.ts`), so there is no copy to drift.
+- [x] Dialogue checked against `data/story/act1-dialog.json`: every card line is now a canon line (`@canon:line:<scene>:<i>`) with the canon speaker (Dad, Jacqueline, Adam, Marta, Timothy the fisher, the fisher's wife, the ferryman). Iva is no longer a ghost NPC: until the finale she is only a diary page (canon). Narrator lines that are not dialogue stay as `story.*` texts.
+- [x] Optional quest `cast_signatures` ("Signatures on Jacqueline's cast"): Marta, the fisher's wife (Timothy), Adam's drawing (new Little Explorer game "Adam's sun"), then the cast comes off at the campfire into the museum (`signed_cast`). No timer. State `story.cast`, hook `jacquelineCastOff(state)`.
+- [x] Loading tips: the boot screen in `client/index.html` shows a random tip from `data/story/tips.json` (RU/EN as the game, injected by `client/vite.config.ts`).
+- [ ] Not done on purpose: night defence and rope/boat recipes (`ch1_night`, second line of `ch1_done`) belong to Q1; the Lake Lantern (chapter 3) is not developed.
+- [ ] Open: the 3D model of Jacqueline has the cast on her LEG, the canon text says ARM ("одной рукой", "рука как новенькая"). The text is canon and unchanged; the owner decides which one to change. The leg cast mesh is not hidden when the cast comes off (needs the art owner).
 
 ## E1 — trade and economy on the server
 - [x] `shared/market.ts`: live village prices from real stock (adapter `villageMarket`), buy/sell quotes that move per unit, trade packs with route hint, atomic two-player exchange, family store, village-chest parcels, `txId` idempotency. 19 unit tests (`tests/e1-market.test.ts`) over `RoomSim`: price determinism, no buy/sell loop profit, repeat/drop do not dupe, packs Family vs Hardcore, whole-swap failure, save/load.
