@@ -10,6 +10,7 @@ import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
 import { addItem, itemQty, takeItem } from './inventory.ts';
 import { priceFor } from './villages/catalog.ts';
+import { can } from './rights.ts';
 import type { StockKey, VillageStock } from './villages/types.ts';
 import { regionalMul, CARAVAN_BONUS, CART_REACH } from './trade-route.ts';
 import { sellableAmount } from './economy.ts';
@@ -693,9 +694,9 @@ export type FamilyAct = 'put' | 'take';
  */
 export function canUseFamilyStore(state: GameState, pid: string, act: FamilyAct): boolean {
   if (!state.familyMode) return false;
-  const m = state.players[pid];
-  if (!m) return false;
-  return act === 'put' || m.profile === 'adult';
+  if (!state.players[pid]) return false;
+  // W1: the family store is an ownerless family-access container; the rights matrix decides.
+  return can(state, pid, act === 'put' ? 'store_put' : 'store_take', { access: 'family' });
 }
 
 export function familyMove(

@@ -1034,5 +1034,7 @@
   "toast.landmark_near.kid": "Тут нельзя строить",
   "toast.access_set.kid": "Готово",
   "toast.container_full": "Ящик полон",
-  "toast.container_full.kid": "Ящик полный"
+  "toast.container_full.kid": "Ящик полный",
+  "toast.kit_placed": "Постройка поставлена целиком",
+  "toast.kit_placed.kid": "Домик готов!"
 }

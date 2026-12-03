@@ -1,0 +1,814 @@
+{
+ "version": 1,
+ "grid": 2,
+ "note": "x, z in metres in the building's local frame (+x right, +z forward); rotated by `rot` in 90\u00b0 steps. Footprint only: roofs need a stacking level (future).",
+ "blueprints": {
+  "house": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "door",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "window",
+    "x": 0,
+    "z": 4
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 4
+   },
+   {
+    "id": "window",
+    "x": 4,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 2,
+    "r": 1
+   }
+  ],
+  "warehouse": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 2
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 4
+   },
+   {
+    "id": "door",
+    "x": 2,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 4
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 4
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "crate",
+    "x": 1,
+    "z": 1
+   },
+   {
+    "id": "crate",
+    "x": 3,
+    "z": 1
+   }
+  ],
+  "field": [
+   {
+    "id": "farm_plot",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "farm_plot",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "farm_plot",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "farm_plot",
+    "x": 2,
+    "z": 2
+   }
+  ],
+  "well": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 2
+   }
+  ],
+  "workshop": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "window",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 4
+   },
+   {
+    "id": "door",
+    "x": 2,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 4
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "workbench",
+    "x": 1,
+    "z": 1
+   },
+   {
+    "id": "workbench",
+    "x": 3,
+    "z": 3
+   }
+  ],
+  "forge": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 4
+   },
+   {
+    "id": "door",
+    "x": 2,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 4
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "furnace",
+    "x": 1,
+    "z": 1
+   },
+   {
+    "id": "workbench_2",
+    "x": 3,
+    "z": 1
+   }
+  ],
+  "palisade": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": 8,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": 10,
+    "z": 0
+   }
+  ],
+  "gate": [
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": -2,
+    "z": 2
+   },
+   {
+    "id": "gate",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 0
+   }
+  ],
+  "tower": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 4
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "stairs",
+    "x": 1,
+    "z": -3
+   }
+  ],
+  "market": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 4
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 4
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 4
+   },
+   {
+    "id": "crate",
+    "x": 1,
+    "z": 1
+   },
+   {
+    "id": "crate",
+    "x": 5,
+    "z": 1
+   },
+   {
+    "id": "crate",
+    "x": 1,
+    "z": 5
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 4,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 6
+   },
+   {
+    "id": "door",
+    "x": 2,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 6
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 6
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 4,
+    "r": 1
+   }
+  ],
+  "hall": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 4
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 4
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 4
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "window",
+    "x": -2,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 4,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 6
+   },
+   {
+    "id": "door",
+    "x": 2,
+    "z": -2
+   },
+   {
+    "id": "window",
+    "x": 2,
+    "z": 6
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": -2
+   },
+   {
+    "id": "wall",
+    "x": 4,
+    "z": 6
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "window",
+    "x": 6,
+    "z": 2,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 6,
+    "z": 4,
+    "r": 1
+   },
+   {
+    "id": "bed",
+    "x": 1,
+    "z": 1
+   }
+  ],
+  "hearth": [
+   {
+    "id": "campfire",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": -2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": -2
+   }
+  ],
+  "shrine": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "wall",
+    "x": -2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 2,
+    "z": 0,
+    "r": 1
+   },
+   {
+    "id": "wall",
+    "x": 0,
+    "z": 2
+   },
+   {
+    "id": "door",
+    "x": 0,
+    "z": -2
+   }
+  ],
+  "pier": [
+   {
+    "id": "foundation",
+    "x": 0,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 2,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 4,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 6,
+    "z": 0
+   },
+   {
+    "id": "foundation",
+    "x": 8,
+    "z": 0
+   }
+  ]
+ }
+}

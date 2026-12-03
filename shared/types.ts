@@ -90,6 +90,7 @@ export type GameCommand =
   | { type: 'storyMini'; id: string }
   | { type: 'containerPut'; uid: string; item: string; qty: number; txId?: string }
   | { type: 'containerTake'; uid: string; item: string; qty: number; txId?: string }
+  | { type: 'buildKit'; id: string }
   | { type: 'buildAccess'; uid: string; access: 'personal' | 'family' | 'public' }
   | { type: 'questScene'; id: string }
   | { type: 'questSignal'; key: string; n?: number }

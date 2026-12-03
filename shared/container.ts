@@ -96,6 +96,25 @@ export function moveOut(state: GameState, uid: string, item: string, qty: number
   return { ok: true };
 }
 
+/** Old or damaged saves: drop unknown access levels and broken stacks so every later rule can trust the shape. */
+export function migrateBuilds(state: GameState): void {
+  for (const b of state.builds) {
+    if (b.access !== undefined && b.access !== 'personal' && b.access !== 'family' && b.access !== 'public') delete b.access;
+    if (b.store) {
+      const seen = new Set<string>();
+      b.store.slots = (Array.isArray(b.store.slots) ? b.store.slots : []).filter((s) => {
+        const ok = s && s.id in ITEMS && Number.isFinite(s.qty) && s.qty > 0 && !seen.has(s.id);
+        if (ok) {
+          seen.add(s.id);
+          s.qty = Math.min(CONTAINER_STACK_MAX, Math.floor(s.qty));
+        }
+        return ok;
+      }).slice(0, CONTAINER_SLOTS);
+      if (!isContainer(b) && !b.store.slots.length) delete b.store;
+    }
+  }
+}
+
 /** A piece is demolished: whatever was inside goes to whoever tore it down (never vanishes). */
 export function spillTo(inv: InvStack[], b: PlacedBuild): void {
   for (const s of b.store?.slots ?? []) addItem(inv, s.id, s.qty);
