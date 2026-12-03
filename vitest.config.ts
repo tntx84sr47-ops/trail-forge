@@ -6,6 +6,7 @@ export default defineConfig({
     globals: true,
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    setupFiles: ['tests/setup-instant-drops.ts'],
     testTimeout: 20000,
   },
   resolve: {

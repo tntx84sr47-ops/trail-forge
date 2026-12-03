@@ -1,6 +1,7 @@
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 import { MobRender } from './combat/mob-render';
 import { BossRender } from './combat/boss-render';
+import { DropRender } from './world/drops';
 import './style.css';
 import { gameGround, setAnimationGround } from './actors/grounding';
 import * as THREE from 'three';
@@ -605,6 +606,7 @@ refreshTfApi();
 
 const camRig = new CameraRig();
 const mobRender = new MobRender(scene, (x, z) => game.heightAt(x, z));
+const dropRender = new DropRender(scene);
 const bossRender = new BossRender(scene, (x, z) => game.heightAt(x, z));
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);
@@ -855,6 +857,7 @@ function cameraBodies(): CameraBody[] {
 }
 
 const FADE_START = 3.0;
+const shotDir = new THREE.Vector3();
 function fadeNearBodies(cam: THREE.Vector3) {
   const tmp: CameraBody = { x: 0, y: 0, z: 0, h: 0 };
   fauna.eachBody((g, x, y, z, h) => {
@@ -1273,9 +1276,30 @@ function frame(now: number) {
   actionFx.update(dt, game, character.poser, renderer.info.render.calls);
   mobRender.update(game.state, dt, camRig.camera);
   bossRender.update(game.state, dt, camRig.camera);
+  dropRender.update(game.state, now / 1000);
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
+  {
+    // Shooter stance: whoever stands on the line of the centre dot (kids, Adam, the hero's own back) turns see-through.
+    const tool = String(game.state.hotbar[game.state.hotbarIndex] ?? '');
+    if (p.aiming || tool === 'dart_rifle' || tool === 'net_gun') {
+      camRig.camera.getWorldDirection(shotDir);
+      const cam = camRig.camera.position;
+      const fadeOnRay = (root: THREE.Object3D, always: number) => {
+        if (!root.visible) return;
+        const dx = root.position.x - cam.x;
+        const dy = root.position.y + 1 - cam.y;
+        const dz = root.position.z - cam.z;
+        const along = dx * shotDir.x + dy * shotDir.y + dz * shotDir.z;
+        const lat = Math.hypot(dx - shotDir.x * along, dy - shotDir.y * along, dz - shotDir.z * along);
+        setBodyOpacity(root, along > 0 && along < 25 && lat < 1.1 ? 0.1 : always);
+      };
+      fadeOnRay(character.root, 0.45);
+      fadeOnRay(adam.root, 1);
+      fadeOnRay(jacq.root, 1);
+    }
+  }
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, ADS_FOV, 0.14);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);
   camRig.camera.updateProjectionMatrix();

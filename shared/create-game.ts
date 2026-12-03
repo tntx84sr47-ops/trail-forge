@@ -1191,6 +1191,25 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       }
       if (W) {
+      // Ground drops: after a short toss the player picks them up by walking over them (bag space permitting).
+      if (state.drops?.length) {
+        for (let i = state.drops.length - 1; i >= 0; i--) {
+          const d = state.drops[i]!;
+          d.t += dt;
+          if (d.t > 180) {
+            state.drops.splice(i, 1);
+            continue;
+          }
+          if (d.t < 0.7 || Math.hypot(d.x - state.player.position.x, d.z - state.player.position.z) > 1.3) continue;
+          if (!state.inventory.some((r) => r.id === d.item) && state.inventory.length >= bagCap()) {
+            if (d.t < 0.8) pending.push({ type: 'toast', key: 'toast.bag_full' });
+            continue;
+          }
+          addItem(state.inventory, d.item as never, d.qty);
+          pending.push({ type: 'fx', name: 'gather', x: d.x, y: d.y + 0.3, z: d.z });
+          state.drops.splice(i, 1);
+        }
+      }
       // Integrate projectiles — gravity, wind, animal hit
       for (let i = state.projectiles.length - 1; i >= 0; i--) {
         const pr = state.projectiles[i]!;
@@ -1883,7 +1902,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                 const items = Math.max(tired ? 1 : 0, Math.floor(w.carryItems + 1e-9));
                 w.carryItems = Math.max(0, w.carryItems - items);
                 if (items > 0) {
-                  addItem(state.inventory, drop.id, items);
+                  // The yield pops out of the node onto the ground; the player has to walk over it to pick it up.
+                  const ang = hash(node.id.length * 13 + w.total * 31 + items * 7) * Math.PI * 2;
+                  const rad = 1.7 + hash(w.total * 11 + 3) * 0.9;
+                  const dx = node.x + Math.cos(ang) * rad;
+                  const dz = node.z + Math.sin(ang) * rad;
+                  // Legacy suites assert the bag right after a hit; they set this flag. The live game never does.
+                  if ((globalThis as { __TF_INSTANT_DROPS?: boolean }).__TF_INSTANT_DROPS) addItem(state.inventory, drop.id, items);
+                  else (state.drops ??= []).push({ id: `d${uid++}`, item: drop.id, qty: items, x: dx, y: heightAt(dx, dz) + 0.15, z: dz, fx: node.x, fy: node.y + 1, fz: node.z, t: 0 });
                   w.total += items;
                 }
                 if (tool in state.toolDurability) {

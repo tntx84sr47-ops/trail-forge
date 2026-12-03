@@ -380,6 +380,21 @@ export interface FarmPlot {
   ready: boolean;
 }
 
+/** A gathered item lying on the ground: it pops out of the node and must be picked up (walk over it). */
+export interface GroundDrop {
+  id: string;
+  item: string;
+  qty: number;
+  x: number;
+  y: number;
+  z: number;
+  /** Where it popped from (for the toss animation). */
+  fx: number;
+  fy: number;
+  fz: number;
+  t: number;
+}
+
 export interface Projectile {
   id: string;
   kind: 'dart' | 'net';
@@ -558,6 +573,7 @@ export interface GameState {
   /** Packed trade cargo awaiting delivery to a trader NPC. */
   tradePack: { packed: boolean; value: number } | null;
   projectiles: Projectile[];
+  drops?: GroundDrop[];
   /** Aim arc preview while holding Aim (dart drop + wind). */
   aimPath: { x: number; y: number; z: number }[];
   /** Animal the current aim would hit (crosshair turns red). */
