@@ -715,6 +715,30 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       tagsHtml = html;
       presenceLayer.innerHTML = html;
     }
+    clearTagsFromHints();
+  }
+
+  /** Name plates ("Jacqueline · companion") must never sit on the action hint or the gather card: slide them sideways. */
+  function clearTagsFromHints() {
+    const blockers = [gatherBar, worldPrompt]
+      .filter((el) => !el.hidden)
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0);
+    presenceLayer.querySelectorAll<HTMLElement>('.wtag, .presence-name').forEach((el) => {
+      if (el.dataset.sx === undefined) el.dataset.sx = String(parseFloat(el.style.left));
+      const sx = Number(el.dataset.sx);
+      el.style.left = `${sx}px`;
+      if (!blockers.length) return;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const top = parseFloat(el.style.top) + (el.classList.contains('presence-name') ? 2 : -h);
+      let left = sx - w / 2;
+      for (const b of blockers) {
+        const hit = left < b.right + 4 && left + w > b.left - 4 && top < b.bottom + 4 && top + h > b.top - 4;
+        if (hit) left = b.right + 6;
+      }
+      el.style.left = `${left + w / 2}px`;
+    });
   }
   presenceLayer.addEventListener('pointerdown', (e) => {
     const el = (e.target as HTMLElement).closest('[data-tip]') as HTMLElement | null;

@@ -119,3 +119,8 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 ## E2E repair (D1 follow-up)
 - [x] b2-levelup, k3-action-feel (Action is hold-to-work: specs now hold the finger), r4-icons en/ru (toasts recorded by an observer, gathering toast comes when the hold ends), h12-windows (real bug: double tap on ✕ leaked to the Craft button under it, fixed in `hud.ts`; spec sends the double tap as one burst)
   - Evidence: full `npx playwright test --workers=1` = 76 passed, 1 skipped (K1 PWA production-build spec skips itself without a prod build)
+
+## S1 — iPhone landscape (17 Pro 874×402, Pro Max 956×440)
+- [x] Safari page zoom blocked (gesture*, multitouch, 16 px inputs, visualViewport reset) — `screen-fix-iphone` patch
+- [x] Name plates ("Jacqueline · companion") slide off the action hint / gather card; edge plates respect left/right safe-area — `tests/e2e/s1-iphone-landscape.spec.ts`, shots `docs/shots/S1-iphone-*.png`
+- Not verified: real Safari/Dynamic Island (Chromium reports safe-area 0), pinch/zoom behaviour on a real iPhone
