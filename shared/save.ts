@@ -2,6 +2,8 @@ import type { GameState, SaveBlob } from './types.ts';
 import { sanitizeSkills } from './skills.ts';
 import { sanitizeHeroLook } from './hero-look.ts';
 import { levelStats } from './balance.ts';
+import { isProfileId } from './profiles.ts';
+import { migrateStory } from './story.ts';
 
 export const SAVE_VERSION = 4;
 export const MIN_SAVE_VERSION = 1;
@@ -73,6 +75,7 @@ export function serializeState(state: GameState): string {
       selectedVillageId: state.selectedVillageId,
       discovered: state.discovered,
       childMode: state.childMode,
+      controlProfile: state.controlProfile,
       skills: state.skills,
       horses: state.horses,
       familyMode: state.familyMode,
@@ -191,6 +194,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.traderSales) state.traderSales = clone(partial.traderSales);
   if (partial.selectedVillageId !== undefined) state.selectedVillageId = partial.selectedVillageId;
   if (typeof partial.childMode === 'boolean') state.childMode = partial.childMode;
+  if (isProfileId(partial.controlProfile)) state.controlProfile = partial.controlProfile;
   if (partial.skills) state.skills = sanitizeSkills(partial.skills);
   if (partial.discovered) state.discovered = [...new Set(['camp', ...partial.discovered])];
   if (partial.horses) {
@@ -211,6 +215,9 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.story && typeof partial.story === 'object') {
     const sites = state.story.sites;
     state.story = { ...state.story, ...clone(partial.story), sites };
+    const legacy = (partial.story as { profile?: unknown }).profile;
+    if (!isProfileId(partial.controlProfile) && isProfileId(legacy)) state.controlProfile = legacy;
+    migrateStory(state);
   }
   if (partial.heroLook) state.heroLook = sanitizeHeroLook(partial.heroLook, state.heroLook);
   if (partial.parental) state.parental = { ...state.parental, ...clone(partial.parental) };

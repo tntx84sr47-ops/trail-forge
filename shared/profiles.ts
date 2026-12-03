@@ -42,5 +42,5 @@ export function applyProfile(state: GameState, id: ProfileId): void {
   state.controls.opacity = p.opacity;
   state.controls.lookSense = p.lookSense;
   state.controls.autoCam = p.autoCam;
-  state.story.profile = id;
+  state.controlProfile = id;
 }

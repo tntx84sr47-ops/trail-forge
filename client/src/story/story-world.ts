@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import type { Game, GameEvent } from '@shared/types.ts';
 import { bakeNpc } from './bake';
-import { ilClip } from '@shared/story.ts';
+import { ilClip, ilProgress } from '@shared/story.ts';
 import type { BossView } from '../mobs/boss-view';
 
 type Npc = { group: THREE.Object3D; setState(a: string): void; update(dt: number, camera: THREE.Camera): void; dispose(): void };
@@ -330,7 +330,7 @@ export function createStoryWorld(scene: THREE.Scene, game: Game): StoryWorld {
             il.setState(c.clip === 'telegraph' ? 'telegraph' : c.clip === 'attack' ? 'attack' : 'stagger', undefined, c.clip === 'telegraph' ? 2.4 : 1);
             il.setWeak('weak_point', c.clip === 'open' && !st.il.calmed ? 'open' : 'closed');
           }
-          il.setMeter(st.il.calmed ? 1 : st.il.progress);
+          il.setMeter(st.il.calmed ? 1 : ilProgress(st));
           il.update(dt, camera);
         }
       }

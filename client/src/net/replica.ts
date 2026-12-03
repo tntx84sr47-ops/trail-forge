@@ -56,6 +56,7 @@ const LOCAL = new Set([
   'setProfile',
   'setNickname',
   'setChildMode',
+  'setControlProfile',
   'serverJacqueline',
   'setCraftGoal',
   'cycleCraftGoal',
@@ -95,6 +96,8 @@ export const LOCAL_KEYS = new Set([
   'build',
   'away',
   'craftGoalId',
+  'controlProfile',
+  'childMode',
 ]);
 
 const SLICE_KEYS_LOCAL = new Set(['panel']);

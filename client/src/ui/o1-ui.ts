@@ -1,6 +1,6 @@
 /** O1 UI: story card, action prompt with Il's rhythm, control-profile cards, family museum, Little Explorer games. */
 import type { Game } from '@shared/types.ts';
-import { storyTargetNear, ilClip, MUSEUM_SLOTS, MINI_GAMES, type StoryState } from '@shared/story.ts';
+import { storyTargetNear, ilClip, drives, CARD_WATCH_R, MUSEUM_SLOTS, MINI_GAMES, type StoryState } from '@shared/story.ts';
 import { PROFILE_IDS, type ProfileId } from '@shared/profiles.ts';
 import { t } from '../i18n';
 
@@ -36,8 +36,9 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
       cmd({ type: 'storyChoice', id: b.dataset.choice! });
       return;
     }
-    const c = getGame().state.story.card;
-    if (c && !(c.choices.length && c.idx >= c.lines.length - 1)) cmd({ type: 'storyAdvance' });
+    const gs = getGame().state;
+    const c = gs.story.card;
+    if (c && drives(gs, c) && !(c.choices.length && c.idx >= c.lines.length - 1)) cmd({ type: 'storyAdvance' });
   });
   prompt.addEventListener('click', () => cmd({ type: 'action' }));
 
@@ -45,36 +46,40 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
     update(game) {
       const st: StoryState | undefined = game.state.story;
       if (!st) return;
-      const c = st.card;
+      const me = game.state.player.position;
+      const c = st.card && (drives(game.state, st.card) || Math.hypot(st.card.at.x - me.x, st.card.at.z - me.z) < CARD_WATCH_R) ? st.card : null;
       if (!c) {
         if (!card.hidden) card.hidden = true;
         cardSig = '';
       } else {
-        const sig = `${c.speaker}|${c.idx}|${c.lines.length}|${c.lines[c.idx]}|${t('story.continue')}`;
+        const mine = drives(game.state, c);
+        const sig = `${c.speaker}|${c.idx}|${c.lines.length}|${c.lines[c.idx]}|${mine}|${t('story.continue')}`;
         if (sig !== cardSig) {
           cardSig = sig;
           const last = c.idx >= c.lines.length - 1;
-          const choices = last && c.choices.length ? `<div class="sc-choices">${c.choices.map((x) => `<button type="button" data-choice="${x.id}">${esc(t(x.key))}</button>`).join('')}</div>` : '';
-          const next = choices ? '' : `<span class="sc-next">${last ? '✓' : t('story.continue')} ▸</span>`;
+          const choices = mine && last && c.choices.length ? `<div class="sc-choices">${c.choices.map((x) => `<button type="button" data-choice="${x.id}">${esc(t(x.key))}</button>`).join('')}</div>` : '';
+          const next = !mine ? `<span class="sc-next sc-watch">${esc(t('story.watching'))}</span>` : choices ? '' : `<span class="sc-next">${last ? '✓' : t('story.continue')} ▸</span>`;
           card.innerHTML = `<div class="sc-who"><span class="sc-ico">${SPEAKER_ICON[c.speaker] ?? '✨'}</span><b>${esc(t('story.speaker_' + c.speaker))}</b><i>${c.idx + 1}/${c.lines.length}</i></div><p class="sc-text">${esc(t(c.lines[c.idx]!))}</p>${choices}${next}`;
+          card.classList.toggle('watch', !mine);
         }
         card.hidden = false;
       }
 
-      const near = c ? null : storyTargetNear(game.state);
+      const near = st.card ? null : storyTargetNear(game.state);
       root.classList.toggle('story-near', !!near);
       if (!near) {
         if (!prompt.hidden) prompt.hidden = true;
         promptSig = '';
         return;
       }
-      const working = st.il.working && (near.id === 'boat' || near.id === 'net');
+      const stn = near.id === 'boat' || near.id === 'net' ? st.il[near.id] : null;
+      const working = !!stn && !!(stn.owner || stn.helper);
       let phase = '';
       let pct = 0;
       if (working) {
         const clip = ilClip(game.state.simTime, st.il.t0).clip;
         phase = t(clip === 'telegraph' ? 'story.il_telegraph' : clip === 'attack' ? 'story.il_attack' : 'story.il_open');
-        pct = Math.round(st.il.progress * 100);
+        pct = Math.round(stn!.progress * 100);
       }
       const sig = `${near.id}|${near.prompt}|${working}|${phase}|${pct}`;
       if (sig !== promptSig) {
@@ -89,7 +94,7 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
 }
 
 export function profilePickerHtml(game: Game): string {
-  const cur = game.state.story.profile;
+  const cur = game.state.controlProfile;
   return `<div class="profile-picker"><h4>${esc(t('profile.title'))}</h4>${PROFILE_IDS.map(
     (id) =>
       `<button type="button" class="profile-card${id === cur ? ' on' : ''}" data-profile="${id}"><b>${esc(t('profile.' + id))}</b><small>${esc(t('profile.' + id + '_d'))}</small>${id === cur ? `<em>${esc(t('profile.on'))}</em>` : ''}</button>`,

@@ -27,6 +27,7 @@ const DENIED = new Set<GameCommand['type']>([
   'setBatterySaver',
   'setCameraMode',
   'openPanel',
+  'setControlProfile',
 ]);
 
 export type CmdResult = { ok: true } | { ok: false; reason: string };

@@ -3543,7 +3543,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
       storyUi.update(g);
       const menuMini = root.querySelector('#menuMini') as HTMLElement | null;
-      if (menuMini) menuMini.style.display = PROFILES[g.state.story.profile].miniGames ? '' : 'none';
+      if (menuMini) menuMini.style.display = PROFILES[g.state.controlProfile].miniGames ? '' : 'none';
       renderCraftChip();
       renderHotbar();
       renderGather();

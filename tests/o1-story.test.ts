@@ -4,6 +4,7 @@ import {
   goalMarkers,
   storyTargets,
   ilClip,
+  ilWorking,
   PROFILES,
   PROFILE_IDS,
   MUSEUM_SLOTS,
@@ -36,8 +37,8 @@ const choose = (g: Game, id: string): void => {
 const work = (g: Game, s: { x: number; z: number }, maxSec = 60): void => {
   stand(g, s);
   g.command({ type: 'action' });
-  expect(g.state.story.il.working).toBe(true);
-  for (let t = 0; t < maxSec && g.state.story.il.working; t += 0.1) {
+  expect(ilWorking(g.state.story)).toBe(true);
+  for (let t = 0; t < maxSec && ilWorking(g.state.story); t += 0.1) {
     stand(g, s);
     g.tick(0.1);
   }
@@ -149,7 +150,7 @@ describe('O1 story slice', () => {
     // the net station is not usable before the boat is done
     stand(g, S.net);
     g.command({ type: 'action' });
-    expect(g.state.story.il.working).toBe(false);
+    expect(ilWorking(g.state.story)).toBe(false);
     const hp = g.state.vitals.hp;
     work(g, S.boat);
     expect(g.state.story.step).toBe('net');
@@ -179,7 +180,7 @@ describe('O1 story slice', () => {
     talk(g, S.ivaShore);
     stand(g, S.boat);
     g.command({ type: 'action' });
-    expect(g.state.story.il.working).toBe(false);
+    expect(ilWorking(g.state.story)).toBe(false);
     addItem(g.state.inventory, 'plank', 3);
     addItem(g.state.inventory, 'rope', 3);
     work(g, S.boat);
@@ -204,10 +205,10 @@ describe('O1 story slice', () => {
     // right at the start the telegraph is running: no progress
     g.tick(0.5);
     expect(ilClip(g.state.simTime, t0).clip).toBe('telegraph');
-    expect(g.state.story.il.progress).toBe(0);
+    expect(g.state.story.il.boat.progress).toBe(0);
     stand(g, S.boat, 30);
     g.tick(0.1);
-    expect(g.state.story.il.working).toBe(false);
+    expect(ilWorking(g.state.story)).toBe(false);
   });
 
   it('the telegraph is longer than the Family minimum', () => {
@@ -225,13 +226,13 @@ describe('O1 story slice', () => {
     expect(g.state.childMode).toBe(true);
     expect(g.state.a11y.oneHand).toBe(true);
     expect(g.state.controls.btnScale).toBe(PROFILES.little.btnScale);
-    expect(g.state.story.profile).toBe('little');
+    expect(g.state.controlProfile).toBe('little');
     g.command({ type: 'setControlProfile', profile: 'advanced' });
     expect(g.state.childMode).toBe(false);
     expect(g.state.a11y.oneHand).toBe(false);
     expect(g.state.controls.autoCam).toBe(false);
     g.command({ type: 'setControlProfile', profile: 'nonsense' as never });
-    expect(g.state.story.profile).toBe('advanced');
+    expect(g.state.controlProfile).toBe('advanced');
     // advanced: no pin even after the story started
     stand(g, g.state.story.sites.lantern);
     g.command({ type: 'action' });

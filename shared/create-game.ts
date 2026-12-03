@@ -526,6 +526,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     panel: null, // P0.3: start in-world, no menu/trader overlay
     journal: ['journal.start'],
     story: initialStory(computeStorySites(camp, lake, heightAt, waterLevel)),
+    controlProfile: 'adventurer',
     album: [],
     saveCode: '',
     captureScore: 0,
@@ -1501,7 +1502,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       // Living villages: economy, staged builds, trade, raids (seeded RNG only)
       state.simTime += dt;
-      tickStoryWorld(state, dt);
+      tickStoryWorld(state, dt, storyEnv());
       discTimer += dt;
       if (discTimer > 0.5) {
         discTimer = 0;
@@ -2813,9 +2814,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           state.journal = ['journal.start'];
           {
-            const keep = state.story.profile;
             state.story = initialStory(computeStorySites(camp, lake, heightAt, waterLevel));
-            state.story.profile = keep;
           }
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;

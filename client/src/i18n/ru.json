@@ -910,5 +910,9 @@
   "mini.pet_d": "Погладь друга три раза",
   "mini.done": "Молодец!",
   "mini.again": "Ещё раз",
-  "tip.goal_story": "История: иди к «{name}», {dist} м."
+  "tip.goal_story": "История: иди к «{name}», {dist} м.",
+  "story.watching": "Читаете вместе…",
+  "story.toast_free_boat": "Лодка свободна. Продолжайте с того места, где остановились",
+  "story.toast_free_net": "Сеть свободна. Продолжайте с того места, где остановились",
+  "story.toast_net_done": "Сеть готова"
 }

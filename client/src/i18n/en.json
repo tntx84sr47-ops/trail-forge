@@ -910,5 +910,9 @@
   "mini.pet_d": "Pet your friend three times",
   "mini.done": "Well done!",
   "mini.again": "Play again",
-  "tip.goal_story": "Story: go to {name}, {dist} m away."
+  "tip.goal_story": "Story: go to {name}, {dist} m away.",
+  "story.watching": "Reading along…",
+  "story.toast_free_boat": "The boat is free. Carry on from where it stopped",
+  "story.toast_free_net": "The net is free. Carry on from where it stopped",
+  "story.toast_net_done": "The net is ready"
 }

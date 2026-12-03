@@ -446,6 +446,8 @@ export interface GameState {
   journal: string[];
   /** O1: world-level story progress (shared by the whole family, not a per-player slice). */
   story: import('./story.ts').StoryState;
+  /** O1: this phone's control profile. Local like the controls it sets, never synced. */
+  controlProfile: import('./profiles.ts').ProfileId;
   album: string[];
   saveCode: string;
   captureScore: number;

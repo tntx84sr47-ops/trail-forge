@@ -1203,6 +1203,8 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .sc-who i { margin-left: auto; font-style: normal; opacity: .6; font-size: 13px; }
 .sc-ico { font-size: 20px; }
 .sc-text { margin: 6px 0 4px; font: 500 15px/1.35 Outfit, sans-serif; max-height: 4.2em; overflow: auto; }
+.sc-watch { opacity: 0.75; font-weight: 500; }
+.story-card.watch { pointer-events: none; }
 .sc-next { display: block; text-align: right; font: 700 14px Outfit, sans-serif; color: var(--accent); min-height: 24px; }
 .sc-choices { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
 .sc-choices button {

@@ -40,6 +40,22 @@ export interface StoryCard {
   choices: { id: string; key: string }[];
   /** Effect run when the last line is dismissed (or a choice made). */
   after: string;
+  /** Player who opened the card: only they drive it, the others nearby read along. */
+  by: string;
+  at: Spot;
+  /** Sim time of the last touch; an idle card is dropped so it can never block the other player. */
+  t: number;
+}
+
+export type IlStationId = 'boat' | 'net';
+
+/** Progress belongs to the station, not to the person: it never rolls back when someone leaves. */
+export interface IlStation {
+  owner: string | null;
+  progress: number;
+  done: boolean;
+  /** The companion carries on after the owner dropped off the server. */
+  helper: boolean;
 }
 
 export interface StoryState {
@@ -55,14 +71,12 @@ export interface StoryState {
   netPaid: boolean;
   il: {
     t0: number;
-    owner: string | null;
-    working: boolean;
-    progress: number;
+    boat: IlStation;
+    net: IlStation;
     calmed: boolean;
     lakeLight: number;
   };
   fawn: { n: 0 | 1 | 2; shown: boolean; until: number };
-  profile: ProfileId;
   mini: Record<string, number>;
   /** Family museum journal: slot -> who filled it and on which sim day. */
   museum: Record<string, { by: string; day: number }>;
@@ -113,6 +127,10 @@ export const IL_ATTACK = 1;
 export const IL_WORK_SEC = 10;
 export const STATION_R = 4.5;
 export const TALK_R = 3.2;
+/** A story card nobody touched for this long is closed so it cannot hold up the other player. */
+export const CARD_IDLE_SEC = 60;
+/** The other player reads a card along when they stand this close to where it was opened. */
+export const CARD_WATCH_R = 40;
 
 export type IlClip = 'telegraph' | 'attack' | 'open';
 
@@ -173,6 +191,8 @@ export function computeStorySites(
   };
 }
 
+const freshStation = (): IlStation => ({ owner: null, progress: 0, done: false, helper: false });
+
 export function initialStory(sites: StorySites): StoryState {
   return {
     started: false,
@@ -185,9 +205,8 @@ export function initialStory(sites: StorySites): StoryState {
     dealDone: false,
     boatPaid: false,
     netPaid: false,
-    il: { t0: 0, owner: null, working: false, progress: 0, calmed: false, lakeLight: 0 },
+    il: { t0: 0, boat: freshStation(), net: freshStation(), calmed: false, lakeLight: 0 },
     fawn: { n: 0, shown: false, until: 0 },
-    profile: 'adventurer',
     mini: {},
     museum: {},
     sites,
@@ -198,7 +217,26 @@ export function initialStory(sites: StorySites): StoryState {
 export function ensureStory(state: GameState, sites: StorySites): StoryState {
   if (!state.story) state.story = initialStory(sites);
   else if (!state.story.sites) state.story.sites = sites;
+  migrateStory(state);
   return state.story;
+}
+
+/** Saves from before the two-station Il (single owner/progress) and before the per-phone control profile. */
+export function migrateStory(state: GameState): void {
+  const st = state.story as unknown as { il: Record<string, unknown>; step: StoryStep; profile?: unknown; card?: Partial<StoryCard> | null } | undefined;
+  if (!st) return;
+  const legacy = st.profile;
+  if (legacy !== undefined) delete st.profile;
+  if (!isProfileId(state.controlProfile)) state.controlProfile = isProfileId(legacy) ? legacy : 'adventurer';
+  const il = st.il as { t0: number; calmed: boolean; lakeLight: number; progress?: number; boat?: IlStation; net?: IlStation };
+  if (!il.boat || !il.net) {
+    const old = typeof il.progress === 'number' ? il.progress : 0;
+    const past = st.step === 'net' || st.step === 'done';
+    il.boat = { owner: null, progress: st.step === 'boat' ? old : 0, done: past, helper: false };
+    il.net = { owner: null, progress: st.step === 'net' ? old : 0, done: st.step === 'done' || il.calmed, helper: false };
+    for (const k of ['owner', 'working', 'progress']) delete (il as Record<string, unknown>)[k];
+  }
+  if (st.card && typeof st.card.by !== 'string') st.card = null;
 }
 
 export interface StoryTarget {
@@ -207,6 +245,31 @@ export interface StoryTarget {
   z: number;
   r: number;
   prompt: string;
+}
+
+/** Members who are connected right now (a single-device game counts one). */
+export function onlineHumans(state: GameState): number {
+  let n = 0;
+  for (const m of Object.values(state.players)) if (m.online) n++;
+  return n;
+}
+
+export const ilWorking = (st: StoryState): boolean => !!(st.il.boat.owner || st.il.net.owner || st.il.boat.helper || st.il.net.helper);
+
+/** Whole-encounter progress 0..1 for Il's calm meter. */
+export function ilProgress(st: StoryState): number {
+  const v = (x: IlStation): number => (x.done ? 1 : x.progress);
+  return (v(st.il.boat) + v(st.il.net)) / 2;
+}
+
+/**
+ * The boat always works. The net waits for the boat when one person plays; two players can use both stations at once,
+ * and once somebody has started a station the other one is never locked behind it again.
+ */
+export function stationOpen(state: GameState, which: IlStationId): boolean {
+  const st = state.story;
+  if (which === 'boat') return true;
+  return st.il.boat.done || st.il.boat.progress > 0 || st.il.net.progress > 0 || onlineHumans(state) >= 2;
 }
 
 /** What can be used right now. The same list drives the prompt, the pin and the action button. */
@@ -233,9 +296,14 @@ export function storyTargets(state: GameState): StoryTarget[] {
     case 'shore':
       return [{ id: 'iva', ...s.ivaShore, r: TALK_R + 0.8, prompt: 'story.p_talk' }];
     case 'boat':
-      return [{ id: 'boat', ...s.boat, r: STATION_R, prompt: st.il.working ? 'story.p_rowing' : 'story.p_row' }];
-    case 'net':
-      return [{ id: 'net', ...s.net, r: STATION_R, prompt: st.il.working ? 'story.p_casting' : 'story.p_cast' }];
+    case 'net': {
+      const out: StoryTarget[] = [];
+      if (!st.il.boat.done) out.push({ id: 'boat', ...s.boat, r: STATION_R, prompt: st.il.boat.owner === state.activeId ? 'story.p_rowing' : 'story.p_row' });
+      if (!st.il.net.done && stationOpen(state, 'net')) {
+        out.push({ id: 'net', ...s.net, r: STATION_R, prompt: st.il.net.owner === state.activeId ? 'story.p_casting' : 'story.p_cast' });
+      }
+      return out;
+    }
     default:
       return [];
   }
@@ -268,7 +336,7 @@ const PIN: Record<StoryTarget['id'], { icon: string; ru: string; en: string }> =
 /** One world pin for the current step. Nothing until the player has touched the story (fresh games show no pins). */
 export function storyPin(state: GameState): { id: string; x: number; z: number; icon: string; label: { ru: string; en: string } } | null {
   const st = state.story;
-  if (!st || !st.started || st.card || !PROFILES[st.profile].markers) return null;
+  if (!st || !st.started || st.card || !PROFILES[state.controlProfile ?? 'adventurer'].markers) return null;
   const t = storyTargets(state)[0];
   if (!t) return null;
   const meta = PIN[t.id];
@@ -280,19 +348,40 @@ export interface StoryEnv {
   day: number;
 }
 
-const toast = (env: StoryEnv, key: string, args?: Record<string, string | number>): void => {
-  env.events.push({ type: 'toast', key, args });
+/** A toast for the player who acted (the server routes it by `pid`). */
+const toast = (env: StoryEnv, key: string, args?: Record<string, string | number>, pid?: string): void => {
+  env.events.push(pid ? { type: 'toast', key, args, pid } : { type: 'toast', key, args });
 };
 
-function openCard(st: StoryState, speaker: string, lines: string[], after = '', choices: { id: string; key: string }[] = []): void {
-  st.card = { speaker, lines, idx: 0, choices, after };
+/** A toast for every connected member: the whole family sees what one of them achieved. */
+function toastAll(state: GameState, env: StoryEnv, key: string, args?: Record<string, string | number>): void {
+  const ids = Object.values(state.players).filter((m) => m.online).map((m) => m.id);
+  if (!ids.length) toast(env, key, args);
+  for (const id of ids) toast(env, key, args, id);
+}
+
+function openCard(
+  state: GameState,
+  speaker: string,
+  lines: string[],
+  after = '',
+  choices: { id: string; key: string }[] = [],
+  by: string = state.activeId,
+): void {
+  const where = by === state.activeId ? state.player.position : (state.slices[by]?.player.position ?? state.player.position);
+  state.story.card = { speaker, lines, idx: 0, choices, after, by, at: { x: where.x, z: where.z }, t: state.simTime };
+}
+
+/** Only the player who opened a card drives it; on a single device anybody may. */
+export function drives(state: GameState, c: StoryCard): boolean {
+  return c.by === state.activeId || onlineHumans(state) <= 1 || !state.players[c.by]?.online;
 }
 
 function fill(state: GameState, slot: MuseumSlotId, env: StoryEnv): void {
   const st = state.story;
   if (st.museum[slot]) return;
   st.museum[slot] = { by: state.activeId, day: env.day };
-  toast(env, 'story.toast_slot');
+  toastAll(state, env, 'story.toast_slot');
 }
 
 function diary(state: GameState, key: string): void {
@@ -311,7 +400,7 @@ function pay(state: GameState, cost: [ItemId, number][]): boolean {
 
 function needToast(state: GameState, cost: [ItemId, number][], env: StoryEnv): void {
   const m = missing(state, cost);
-  toast(env, 'story.toast_need', { list: m.map(([id, n]) => `${ITEMS[id]?.icon ?? id} ${itemQty(state.inventory, id)}/${n}`).join(', ') });
+  toast(env, 'story.toast_need', { list: m.map(([id, n]) => `${ITEMS[id]?.icon ?? id} ${itemQty(state.inventory, id)}/${n}`).join(', ') }, state.activeId);
 }
 
 function showFawn(st: StoryState, n: 1 | 2, simTime: number): void {
@@ -323,6 +412,7 @@ export function storyAction(state: GameState, env: StoryEnv): boolean {
   const st = state.story;
   if (!st) return false;
   if (st.card) {
+    if (!drives(state, st.card)) return false;
     advanceCard(state, env);
     return true;
   }
@@ -331,54 +421,58 @@ export function storyAction(state: GameState, env: StoryEnv): boolean {
   st.started = true;
   switch (near.id) {
     case 'lantern':
-      openCard(st, 'narrator', ['story.lantern_1', 'story.lantern_2'], 'lantern_lit');
+      openCard(state, 'narrator', ['story.lantern_1', 'story.lantern_2'], 'lantern_lit');
       return true;
     case 'iva':
-      if (st.step === 'iva') openCard(st, 'iva', ['story.iva_1', 'story.iva_2', 'story.iva_3'], 'iva_page');
-      else openCard(st, 'iva', ['story.shore_1', 'story.shore_2', 'story.shore_3'], 'to_boat');
+      if (st.step === 'iva') openCard(state, 'iva', ['story.iva_1', 'story.iva_2', 'story.iva_3'], 'iva_page');
+      else openCard(state, 'iva', ['story.shore_1', 'story.shore_2', 'story.shore_3'], 'to_boat');
       return true;
     case 'wisps':
-      openCard(st, 'narrator', ['story.wisps_1', 'story.wisps_2'], 'wisps_done');
+      openCard(state, 'narrator', ['story.wisps_1', 'story.wisps_2'], 'wisps_done');
       return true;
     case 'marta':
       if (st.step === 'stream') {
-        openCard(st, 'marta', ['story.marta_1', 'story.marta_2'], '', [
+        openCard(state, 'marta', ['story.marta_1', 'story.marta_2'], '', [
           { id: 'bridge', key: 'story.choice_bridge' },
           { id: 'deal', key: 'story.choice_deal' },
         ]);
       } else if (st.path === 'marta') {
         if (!pay(state, COSTS.deal)) needToast(state, COSTS.deal, env);
-        else openCard(st, 'marta', ['story.deal_done_1', 'story.deal_done_2'], 'deal_done');
+        else openCard(state, 'marta', ['story.deal_done_1', 'story.deal_done_2'], 'deal_done');
       } else {
-        openCard(st, 'marta', ['story.marta_wait'], '');
+        openCard(state, 'marta', ['story.marta_wait'], '');
       }
       return true;
     case 'bridge':
       if (!pay(state, COSTS.bridge)) needToast(state, COSTS.bridge, env);
-      else openCard(st, 'narrator', ['story.bridge_done_1', 'story.bridge_done_2'], 'bridge_done');
+      else openCard(state, 'narrator', ['story.bridge_done_1', 'story.bridge_done_2'], 'bridge_done');
       return true;
     case 'boat':
     case 'net': {
-      const paid = near.id === 'boat' ? st.boatPaid : st.netPaid;
+      const which: IlStationId = near.id;
+      const S = st.il[which];
+      const paid = which === 'boat' ? st.boatPaid : st.netPaid;
       if (!paid) {
         if (st.path === 'bridge') {
-          const cost = near.id === 'boat' ? COSTS.boat : COSTS.net;
+          const cost = which === 'boat' ? COSTS.boat : COSTS.net;
           if (!pay(state, cost)) {
             needToast(state, cost, env);
             return true;
           }
         }
-        if (near.id === 'boat') st.boatPaid = true;
+        if (which === 'boat') st.boatPaid = true;
         else st.netPaid = true;
       }
-      if (st.il.owner && st.il.owner !== state.activeId && st.il.working) {
-        toast(env, 'story.toast_solo');
+      if (S.owner && S.owner !== state.activeId && state.players[S.owner]?.online) {
+        toast(env, 'story.toast_solo', undefined, state.activeId);
         return true;
       }
       if (!st.il.t0) st.il.t0 = state.simTime;
-      st.il.owner = state.activeId;
-      st.il.working = true;
-      env.events.push({ type: 'story', name: near.id === 'boat' ? 'row' : 'cast', x: near.x, z: near.z });
+      const other = st.il[which === 'boat' ? 'net' : 'boat'];
+      if (other.owner === state.activeId) other.owner = null;
+      S.owner = state.activeId;
+      S.helper = false;
+      env.events.push({ type: 'story', name: which === 'boat' ? 'row' : 'cast', x: near.x, z: near.z });
       return true;
     }
   }
@@ -388,8 +482,9 @@ export function storyAction(state: GameState, env: StoryEnv): boolean {
 function advanceCard(state: GameState, env: StoryEnv): void {
   const st = state.story;
   const c = st.card;
-  if (!c) return;
+  if (!c || !drives(state, c)) return;
   if (c.choices.length && c.idx >= c.lines.length - 1) return;
+  c.t = state.simTime;
   if (c.idx < c.lines.length - 1) {
     c.idx++;
     return;
@@ -420,7 +515,7 @@ function finish(state: GameState, after: string, env: StoryEnv): void {
       diary(state, 'journal.story_mistlings');
       fill(state, 'mistling', env);
       showFawn(st, 2, state.simTime);
-      toast(env, 'story.toast_ch1');
+      toastAll(state, env, 'story.toast_ch1');
       break;
     case 'bridge_pick':
       st.path = 'bridge';
@@ -437,7 +532,7 @@ function finish(state: GameState, after: string, env: StoryEnv): void {
       diary(state, 'journal.story_bridge');
       fill(state, 'bridge_plank', env);
       env.events.push({ type: 'story', name: 'bridge_built', x: st.sites.bridge.x, z: st.sites.bridge.z });
-      toast(env, 'story.toast_ch2');
+      toastAll(state, env, 'story.toast_ch2');
       break;
     case 'deal_done':
       st.dealDone = true;
@@ -445,7 +540,7 @@ function finish(state: GameState, after: string, env: StoryEnv): void {
       st.chapter = 2;
       diary(state, 'journal.story_deal');
       fill(state, 'marta_token', env);
-      toast(env, 'story.toast_ch2');
+      toastAll(state, env, 'story.toast_ch2');
       break;
     case 'to_boat':
       st.step = 'boat';
@@ -463,9 +558,9 @@ function finish(state: GameState, after: string, env: StoryEnv): void {
 function pickChoice(state: GameState, id: string): void {
   const st = state.story;
   const c = st.card;
-  if (!c || !c.choices.some((x) => x.id === id)) return;
-  if (id === 'bridge') openCard(st, 'marta', ['story.pick_bridge'], 'bridge_pick');
-  else if (id === 'deal') openCard(st, 'marta', ['story.pick_deal'], 'deal_pick');
+  if (!c || !drives(state, c) || !c.choices.some((x) => x.id === id)) return;
+  if (id === 'bridge') openCard(state, 'marta', ['story.pick_bridge'], 'bridge_pick');
+  else if (id === 'deal') openCard(state, 'marta', ['story.pick_deal'], 'deal_pick');
 }
 
 /** Commands owned by the story. Returns true when the command was one of them. */
@@ -488,23 +583,67 @@ export function storyCommand(state: GameState, cmd: { type: string }, env: Story
       const n = (st.mini[c.id] ?? 0) + 1;
       st.mini[c.id] = n;
       fill(state, MINI_SLOT[c.id as MiniGameId], env);
-      toast(env, 'story.toast_mini', { n });
+      toast(env, 'story.toast_mini', { n }, state.activeId);
       return true;
     }
   }
   return false;
 }
 
-/** World clock part: Il's lake light and the fawn's timeout. One call per world step. */
-export function tickStoryWorld(state: GameState, dt: number): void {
+function completeStation(state: GameState, which: IlStationId, env: StoryEnv, by: string): void {
+  const st = state.story;
+  const S = st.il[which];
+  const s = st.sites[which];
+  S.done = true;
+  S.progress = 1;
+  S.owner = null;
+  S.helper = false;
+  env.events.push({ type: 'story', name: 'station_done', x: s.x, z: s.z });
+  if (which === 'boat') {
+    st.step = 'net';
+    toastAll(state, env, 'story.toast_boat_done');
+  } else {
+    toastAll(state, env, 'story.toast_net_done');
+  }
+  if (st.il.boat.done && st.il.net.done && !st.il.calmed) {
+    st.il.calmed = true;
+    finish(state, 'il_freed', env);
+    openCard(state, 'il', ['story.il_1', 'story.il_2', 'story.il_3', 'story.il_4'], '', [], by);
+    env.events.push({ type: 'story', name: 'il_freed', x: st.sites.il.x, z: st.sites.il.z });
+  }
+}
+
+const STATIONS: IlStationId[] = ['boat', 'net'];
+
+/** World clock part: cards, handover when an owner leaves, the companion's help, Il's lake light, the fawn's timeout. */
+export function tickStoryWorld(state: GameState, dt: number, env: StoryEnv): void {
   const st = state.story;
   if (!st) return;
-  if (st.il.working && st.il.owner && state.players[st.il.owner] && !state.players[st.il.owner]!.online) st.il.working = false;
+  const c = st.card;
+  if (c && (!state.players[c.by]?.online || state.simTime - c.t > CARD_IDLE_SEC)) st.card = null;
+  const online = Object.values(state.players).filter((m) => m.online);
+  const jac = state.companions?.jacqueline;
+  for (const which of STATIONS) {
+    const S = st.il[which];
+    if (S.owner && !state.players[S.owner]?.online) {
+      // The leaver's station is free; the progress stays. The companion keeps it going, whoever stays can take it over.
+      S.owner = null;
+      if (!S.done && S.progress > 0 && jac?.controller === 'ai' && online.length) S.helper = true;
+      if (!S.done && online.length) for (const m of online) toast(env, which === 'boat' ? 'story.toast_free_boat' : 'story.toast_free_net', undefined, m.id);
+    }
+    if (S.helper && !S.done) {
+      if (S.owner) S.helper = false;
+      else if (ilClip(state.simTime, st.il.t0).clip === 'open') {
+        S.progress = Math.min(1, S.progress + dt / IL_WORK_SEC);
+        if (S.progress >= 1) completeStation(state, which, env, online[0]?.id ?? state.activeId);
+      }
+    }
+  }
   if (st.il.calmed && st.il.lakeLight < 1) st.il.lakeLight = Math.min(1, st.il.lakeLight + dt / 20);
   if (st.fawn.shown && state.simTime > st.fawn.until) st.fawn.shown = false;
 }
 
-/** Per-player part: stations and the fawn meeting. Only the owner of the encounter advances it (solo). */
+/** Per-player part: the stations this player works and the fawn meeting. */
 export function tickStoryPlayer(state: GameState, dt: number, env: StoryEnv): void {
   const st = state.story;
   if (!st) return;
@@ -518,29 +657,19 @@ export function tickStoryPlayer(state: GameState, dt: number, env: StoryEnv): vo
       env.events.push({ type: 'story', name: 'fawn_seen', x: s.x, z: s.z });
     }
   }
-  if ((st.step === 'boat' || st.step === 'net') && st.il.working && st.il.owner === state.activeId) {
-    const s = st.step === 'boat' ? st.sites.boat : st.sites.net;
+  if (st.step !== 'boat' && st.step !== 'net') return;
+  for (const which of STATIONS) {
+    const S = st.il[which];
+    if (S.owner !== state.activeId || S.done) continue;
+    const s = st.sites[which];
     if (Math.hypot(s.x - p.x, s.z - p.z) > STATION_R + 1) {
-      st.il.working = false;
-      toast(env, 'story.toast_left');
-      return;
+      S.owner = null;
+      toast(env, 'story.toast_left', undefined, state.activeId);
+      continue;
     }
     if (ilClip(state.simTime, st.il.t0).clip === 'open') {
-      st.il.progress = Math.min(1, st.il.progress + dt / IL_WORK_SEC);
-      if (st.il.progress >= 1) {
-        st.il.progress = 0;
-        st.il.working = false;
-        if (st.step === 'boat') {
-          st.step = 'net';
-          toast(env, 'story.toast_boat_done');
-          env.events.push({ type: 'story', name: 'station_done', x: s.x, z: s.z });
-        } else {
-          st.il.calmed = true;
-          st.il.owner = null;
-          openCard(st, 'il', ['story.il_1', 'story.il_2', 'story.il_3', 'story.il_4'], 'il_freed');
-          env.events.push({ type: 'story', name: 'il_freed', x: st.sites.il.x, z: st.sites.il.z });
-        }
-      }
+      S.progress = Math.min(1, S.progress + dt / IL_WORK_SEC);
+      if (S.progress >= 1) completeStation(state, which, env, state.activeId);
     }
   }
 }
