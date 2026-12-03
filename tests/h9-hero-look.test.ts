@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, serializeState, deserializeSave, applySaveBlob, defaultHeroLook, sanitizeHeroLook } from '../shared/index.ts';
+import { createGame, serializeState, deserializeSave, applySaveBlob, defaultHeroLook, sanitizeHeroLook, SKIN_TONES } from '../shared/index.ts';
 
 describe('H9 hero look', () => {
   it('defaults to an adult man with short dark hair, no beard', () => {
@@ -13,7 +13,7 @@ describe('H9 hero look', () => {
     expect(l.beard).toBe('none');
     expect(l.hairColor).toBe('#15100c');
     expect(l.height).toBe(1);
-    expect(l.skin).toBe(5);
+    expect(l.skin).toBe(SKIN_TONES.length - 1);
     expect(l.top).toBe('tee');
   });
 
