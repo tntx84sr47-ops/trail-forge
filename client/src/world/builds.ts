@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TextureLoaderAdapter } from '../assets/loader';
 import { skillEffects, type PlacedBuild, type GameState } from '@shared/index.ts';
 import { FARM_CFG } from '@shared/data.ts';
 import type { BuildId, BuildMat } from '../data/buildables';
@@ -198,7 +199,7 @@ class CropView {
   private durations=new Map<string,{duration:number;last:number;ready:boolean}>();
   constructor(parent:THREE.Group){
     const geo=new THREE.BoxGeometry(1.82,.09,1.82);geo.translate(0,.045,0);boxProject(geo,.9);bakeBuildColors(geo,'farm');this.beds=new THREE.InstancedMesh(geo,material('tilled_soil'),12);this.beds.count=0;this.beds.frustumCulled=false;this.beds.raycast=()=>{};parent.add(this.beds);
-    const loader=new THREE.TextureLoader();
+    const loader=new TextureLoaderAdapter();
     for(let s=0;s<4;s++){
       const tex=loader.load(`./assets/painted/crops/fiber_stage_${s}.png`);tex.colorSpace=THREE.SRGBColorSpace;
       let g:THREE.BufferGeometry;

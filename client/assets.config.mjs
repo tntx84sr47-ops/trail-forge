@@ -40,7 +40,7 @@ export default {
    * THREE.TextureLoader: render/models.ts (rock_diff/rock_nor, G3 painted/materials) and world/builds.ts
    * (painted/crops). Drop these once those files use TextureLoaderAdapter from assets/loader.ts (docs/LOAD.md).
    */
-  keepOriginal: [/^assets\/ground\/rock_(diff|nor)\.jpg$/, /^assets\/painted\/(materials|crops)\//],
+  keepOriginal: [],
 
   ktx2: [
     // terrain / rock normal maps: UASTC (+RDO, zstd) keeps the detail ETC1S smears. 512 px: at 1024 UASTC is

@@ -22,15 +22,15 @@ describe('P1 asset pipeline rules', () => {
     expect(classify('assets/ground/dirt_nor.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', normal: true } });
     expect(classify('assets/ground/dirt_diff.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'etc1s' } });
     expect(classify('assets/sky/cloud_01.png', config).op).toBe('ktx2');
-    expect(classify('assets/ground/rock_diff.jpg', config)).toMatchObject({ keepOriginal: true });
+    expect(classify('assets/ground/rock_diff.jpg', config)).toMatchObject({ keepOriginal: false });
     expect(classify('icons/axe.png', config)).toMatchObject({ op: 'web', rule: { maxPx: 132 } });
     expect(classify('assets/ui2/slot_empty.png', config).op).toBe('web');
     expect(classify('assets/screens/menu_background.jpg', config).op).toBe('web');
     expect(classify('icon-512.png', config).op).toBe('png');
     // G3 village materials: height maps are linear data, originals kept for render/models.ts
-    expect(classify('assets/painted/materials/thatch_height.png', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', data: true }, keepOriginal: true });
-    expect(classify('assets/painted/materials/thatch.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'etc1s' }, keepOriginal: true });
-    expect(classify('assets/painted/crops/fiber_stage_0.png', config)).toMatchObject({ op: 'ktx2', keepOriginal: true });
+    expect(classify('assets/painted/materials/thatch_height.png', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', data: true }, keepOriginal: false });
+    expect(classify('assets/painted/materials/thatch.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'etc1s' }, keepOriginal: false });
+    expect(classify('assets/painted/crops/fiber_stage_0.png', config)).toMatchObject({ op: 'ktx2', keepOriginal: false });
     // G4 particle flipbooks: UASTC without mips; the old effect ribbons stay HTML-canvas pictures
     expect(classify('assets/fx/g4_smoke_8x8.png', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', mips: false } });
     expect(classify('assets/fx/fx_dart_hit.png', config).op).toBe('web');

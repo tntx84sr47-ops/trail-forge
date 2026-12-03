@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TextureLoaderAdapter } from '../assets/loader';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** Generated GLB kit (scripts/gen-models.mjs): village buildings and textured boulders. */
@@ -10,7 +11,7 @@ export type BuildingModel = (typeof BUILDINGS)[number];
 const parts = new Map<string, Parts>();
 let ready = false;
 let loading: Promise<void> | null = null;
-const texLoader = new THREE.TextureLoader();
+const texLoader = new TextureLoaderAdapter();
 function tex(url: string, srgb: boolean): THREE.Texture {
   const t = texLoader.load(url);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
