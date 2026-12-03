@@ -5264,8 +5264,8 @@ diff --git a/client/src/main.ts b/client/src/main.ts
 +}
 +
 +const scene = new THREE.Scene();
-+const nearCover = new NearGroundCover();
-+if(nextGraphics.value > .5) scene.add(nearCover.mesh);
++const nearCover = nextGraphics.value > .5 ? new NearGroundCover() : null;
++if(nearCover) scene.add(nearCover.mesh);
 +const sky = createSky(scene);
 +const weather = new WeatherFx();
 +scene.add(weather.group);
@@ -5814,7 +5814,7 @@ diff --git a/client/src/main.ts b/client/src/main.ts
 +  colliders = [terrain, treeColliderRoot(), builds.group, camp];
 +  mapEpoch = `${game.state.mapId}-${game.state.quality}`;
 +  applyQuality();
-+  nearCover.invalidate();
++  nearCover?.invalidate();
 +  if (isSoftware) sky.sun.castShadow = false;
 +  upgradeForest();
 +}
@@ -6267,7 +6267,7 @@ diff --git a/client/src/main.ts b/client/src/main.ts
 +  }
 +  camRig.update(dt, game, character.root, colliders, false, cameraBodies());
 +  updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
-+  if(nextGraphics.value > .5) nearCover.update(game,character.root.position.x,character.root.position.z,game.state.quality,gfx.p.soft);
++  nearCover?.update(game,character.root.position.x,character.root.position.z,game.state.quality,gfx.p.soft);
 +  bench?.update(now, camRig.camera);
 +  if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
 +  ambience.updateFrame(game, character.poser, dt);
@@ -6629,14 +6629,14 @@ new file mode 100644
 +  const scene=new THREE.Scene(),sky=createSky(scene),camera=new THREE.PerspectiveCamera(60,1,.1,1400);
 +  let tier:Q='medium',spot=0,time=.43,after=true,auto=false,changedAt=performance.now();
 +  const cover=new NearGroundCover();scene.add(cover.mesh);
-+  nextGraphics.value=1;
++  nextGraphics.value=0;
 +  const terrain=createTerrain(game,'medium'),water=createWater(game,sky),grass=createGrass(game,28000),camp=createCampProps(game);
 +  const reeds=createReeds(game,400),undergrowth=createUndergrowth(game,'medium');
 +  scene.add(terrain,water,grass,camp,reeds,undergrowth);
 +  const hero=createHeroAdult(defaultHeroLook());scene.add(hero.root);
 +  const fallback=createTrees(game,80);scene.add(fallback);
 +  let oldForest:THREE.Group|undefined,newForest:THREE.Group|undefined;
-+  const spots=pickSpots(game),panel=document.createElement('div');
++  const spots=pickSpots(game),panel=document.createElement('div'),aimDir=new THREE.Vector3(0,0,1);
 +  panel.id='gfxlab';panel.style.cssText='position:fixed;top:6px;left:6px;z-index:100000;background:rgba(14,20,25,.88);color:#fff;padding:7px;border-radius:7px;font:12px system-ui;max-width:94vw;display:flex;gap:6px;flex-wrap:wrap;align-items:center';
 +  document.body.append(panel);
 +  const button=(s:string,fn:()=>void)=>{const b=document.createElement('button');b.textContent=s;b.style.cssText='padding:7px;background:#35494b;color:white;border:1px solid #8a9b9b;border-radius:4px';b.onclick=fn;panel.append(b);return b;};
@@ -6673,7 +6673,7 @@ new file mode 100644
 +    const f=scene.fog as THREE.FogExp2;f.density=after?fogTarget('clear',0):.00085;
 +    fx.day.value=time>.25?1:.1;fx.time.value=now/1000;
 +    updateWind(now/1000,.3,'clear',tier!=='low');
-+    setAimTunnel(false,camera.position,new THREE.Vector3(0,0,1));
++    setAimTunnel(false,camera.position,aimDir);
 +    cover.update(game,s.px,s.pz,tier,tier==='low');
 +    if(oldForest?.visible)updateForestLod(oldForest,camera.position,tier==='low'?Infinity:70);
 +    if(newForest?.visible)updateForestLod(newForest,camera.position,tier==='low'?Infinity:art.tiers[tier].treeLod[0]!);
