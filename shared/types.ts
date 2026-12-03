@@ -185,6 +185,24 @@ type GameEventBase =
   | { type: 'craftHit'; x: number; y: number; z: number; station: string }
   /** O1: story beats for the client (lantern lit, bridge built, station done, Il freed, fawn seen, row/cast). */
   | { type: 'story'; name: string; x: number; z: number }
+  /** B1 stage 2: boss beats (spawn, telegraph with its shape, attack, hit, stagger, phase, tire, rest, calmed, defeated). */
+  | {
+      type: 'boss';
+      name: string;
+      uid: string;
+      boss: string;
+      x: number;
+      z: number;
+      yaw: number;
+      phase?: number;
+      attack?: string;
+      shape?: 'circle' | 'cone' | 'strip';
+      radius?: number;
+      length?: number;
+      angle?: number;
+      dur?: number;
+      how?: string;
+    }
   /** B1: mob beats for the client (spawn, notice, telegraph with its shape, attack, hit, tire, rest, dissolve, calmed, gone). */
   | {
       type: 'mob';

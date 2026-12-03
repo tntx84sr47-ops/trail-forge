@@ -3,6 +3,7 @@ import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, quest
 import { moveIn, moveOut, spillTo } from './container.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
+import { tickBosses } from './combat/bosses.ts';
 import {
   ITEMS,
   HOTBAR_TOOLS,
@@ -1536,6 +1537,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickStoryWorld(state, dt, storyEnv());
       tickMarket(state, marketEnv());
       tickMobs(state, dt, { events: pending, heightAt });
+      tickBosses(state, dt, { events: pending, heightAt });
       tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
       tickQuests(state, dt, { events: pending });

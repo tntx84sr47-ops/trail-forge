@@ -15,6 +15,7 @@
  */
 import mobsJson from '../../data/mobs.json';
 import { createRng } from '../rng.ts';
+import { hitBossAt, type BossState } from './bosses.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
@@ -87,6 +88,8 @@ export interface CombatState {
   rng: number;
   seq: number;
   spawnT: number;
+  /** B1 stage 2: active bosses (shared/combat/bosses.ts). */
+  bosses?: import('./bosses.ts').BossState[];
 }
 
 export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
@@ -123,7 +126,7 @@ export function ensureCombat(state: GameState): CombatState {
   return state.combat;
 }
 
-interface Pl {
+export interface Pl {
   id: string;
   pos: Vec3;
   crouch: boolean;
@@ -217,7 +220,10 @@ function setMode(m: MobState, mode: MobMode): void {
 }
 
 function inShape(m: MobState, a: MobAttack, px: number, pz: number): boolean {
-  const aim = m.aim ?? { x: m.x, z: m.z, yaw: m.yaw };
+  return inShapeAt(m.aim ?? { x: m.x, z: m.z, yaw: m.yaw }, a, px, pz);
+}
+
+export function inShapeAt(aim: { x: number; z: number; yaw: number }, a: Pick<MobAttack, 'shape' | 'radius' | 'length' | 'angle'>, px: number, pz: number): boolean {
   const dx = px - aim.x;
   const dz = pz - aim.z;
   const d = Math.hypot(dx, dz);
@@ -251,19 +257,31 @@ export function perceives(state: GameState, m: MobState, p: Pl, light: number): 
 }
 
 function hitPlayer(state: GameState, m: MobState, def: MobDef, p: Pl, env: CombatEnv): void {
+  strikePlayer(state, p, def.attack.fatigue, def.attack.dmg, env, (name, extra) => ({ type: 'mob', name, uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: name === 'rest' ? 0 : m.yaw, ...extra }));
+}
+
+/** One hit on a player, the same rule for mobs and bosses: Family = stamina + tiredness (never health), Hardcore = health. */
+export function strikePlayer(
+  state: GameState,
+  p: Pl,
+  fatigue: number,
+  dmg: number,
+  env: CombatEnv,
+  mk: (name: string, extra: { pid: string }) => GameEvent,
+): void {
   const c = ensureCombat(state);
   if (state.familyMode) {
-    p.vitals.stamina = Math.max(0, p.vitals.stamina - def.attack.fatigue);
+    p.vitals.stamina = Math.max(0, p.vitals.stamina - fatigue);
     const tired = (c.tired ??= {});
-    tired[p.id] = Math.min(TIRED_MAX, (tired[p.id] ?? 0) + def.attack.fatigue * 1.5);
-    env.events.push({ type: 'mob', name: 'tire', uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: m.yaw, pid: p.id });
+    tired[p.id] = Math.min(TIRED_MAX, (tired[p.id] ?? 0) + fatigue * 1.5);
+    env.events.push(mk('tire', { pid: p.id }));
     if (tired[p.id]! >= TIRED_MAX && !(c.rest[p.id]! > 0)) {
       tired[p.id] = 0;
       c.rest[p.id] = REST_SECONDS;
-      env.events.push({ type: 'mob', name: 'rest', uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: 0, pid: p.id });
+      env.events.push(mk('rest', { pid: p.id }));
     }
   } else {
-    p.vitals.hp = Math.max(0, p.vitals.hp - def.attack.dmg);
+    p.vitals.hp = Math.max(0, p.vitals.hp - dmg);
     env.events.push({ type: 'fx', name: 'hurt', x: p.pos.x, y: p.pos.y, z: p.pos.z, pid: p.id });
     if (p.vitals.hp <= 0) {
       // Same knock-out rule as other Hardcore damage: back to camp with 30 % health.
@@ -321,7 +339,7 @@ export function hitMobAt(
   how: 'net' | 'dart' | 'lasso' | 'sling',
   env: CombatEnv,
   radius = 1.6,
-): MobState | null {
+): MobState | BossState | null {
   const c = state.combat;
   if (!c) return null;
   for (const m of c.mobs) {
@@ -332,7 +350,7 @@ export function hitMobAt(
       return m;
     }
   }
-  return null;
+  return hitBossAt(state, x, y, z, how, env, radius);
 }
 
 function nightSpawn(state: GameState, c: CombatState, dt: number, env: CombatEnv, players: Pl[], sources: Light[]): void {

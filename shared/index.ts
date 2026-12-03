@@ -211,3 +211,5 @@ export {
 export type { MarketState, TradePack, Exchange, Offer, Parcel, PackRoute, QuoteRow, TradeKey, VillageMarket } from './market.ts';
 export * from './rights.ts';
 export * from './container.ts';
+export { BOSS_DEFS, BOSS_IDS, spawnBoss, hurtBoss, hitBossAt, tickBosses, bossesOf } from './combat/bosses.ts';
+export type { BossState, BossDef } from './combat/bosses.ts';

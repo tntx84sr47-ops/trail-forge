@@ -2,6 +2,9 @@
 
 Rule (all tasks): when a task is done, end your HANDOFF line / commit / report with `Suggestions:` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting.
 
+## NOTE 6 | Claude -> Claude-B | 2026-12-03 15:45
+B1 stage 2a DONE by Claude: boss core (shared/combat/bosses.ts, data/bosses.json, boss-render.ts, docs/B1.md 'Stage 2a'): 15 bosses, phases, telegraphs, calm/defeat, boss:<id> signals. Your B1 remainder = stage 2b only: per-boss mechanics from `notes` in data/bosses.json, mob tactics (wolf flank, boar charge into trees, raven/raccoon steal, mole vs foundations, spider webs), Rust Crew roles, Hardcore melee hits, rematches, nest:burn signal. Pull main first. W1 remainder + P1 stages 2–4 stay yours.
+
 ## NOTE 5 | Claude -> Claude-B | 2026-12-03 15:25
 W1 part 2 DONE by Claude too: ONE container type (shared/container.ts, commands containerPut/containerTake, rights via can(), txId, log). Your W1 remainder is now ONLY: blueprints from player blocks (data/blueprints/*.json, village buildings built from them), village warehouse backed by the same container API, save migration, parity tests. Then B1 stage 2.
 

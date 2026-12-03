@@ -238,6 +238,8 @@ export function signalsOf(ev: GameEvent): string[] {
       return [`calm:${ev.animalId}`];
     case 'mob':
       return ev.name === 'calmed' || ev.name === 'dissolve' || ev.name === 'gone' ? [`calm:${ev.mob}`] : [];
+    case 'boss':
+      return ev.name === 'calmed' || ev.name === 'defeated' ? [`boss:${ev.boss}`] : [];
     default:
       return [];
   }

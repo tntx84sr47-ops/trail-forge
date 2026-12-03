@@ -1,4 +1,5 @@
 import { MobRender } from './combat/mob-render';
+import { BossRender } from './combat/boss-render';
 import './style.css';
 import { gameGround, setAnimationGround } from './actors/grounding';
 import * as THREE from 'three';
@@ -603,6 +604,7 @@ refreshTfApi();
 
 const camRig = new CameraRig();
 const mobRender = new MobRender(scene, (x, z) => game.heightAt(x, z));
+const bossRender = new BossRender(scene, (x, z) => game.heightAt(x, z));
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);
 const animalFear = new Map<string, number>();
@@ -1099,6 +1101,7 @@ function frame(now: number) {
     actionFx.handle(ev, game);
     storyWorld.handle(ev);
     mobRender.handle(ev, game.state);
+    bossRender.handle(ev, game.state);
     strips.handle(ev, game.state.player.position);
     if (ev.type === 'fx' && ev.name === 'lightning') {
       weather.strike();
@@ -1268,6 +1271,7 @@ function frame(now: number) {
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt, game, character.poser, renderer.info.render.calls);
   mobRender.update(game.state, dt, camRig.camera);
+  bossRender.update(game.state, dt, camRig.camera);
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
