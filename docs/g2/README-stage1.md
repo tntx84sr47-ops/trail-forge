@@ -1,0 +1,9 @@
+# G2 stage 1 — candidate, not accepted
+Base main eb3b36a57934bfe5742e4fde8537bf6f19b1df4f. Compatible with A1/A2 public phase/StrideClock contract. G1 overhaul now merged. G3 revised stair visuals are the target for stair grounding.
+Copy client/ and tests/ into checkout after A1/A2/G1. Run `python3 handoff/apply-g2.py /path/to/repo --stage 1` (dry run); add `--write` after checking. This handoff is not a repository source file. The existing pose.ts and main.ts are modified through exact anchors to avoid replacing another developer's edits. Main modifications: import gameGround/setAnimationGround; set provider at existing __TF game export; conditional dynamic lab import. No shared, net, UI, sky or FX changes.
+New locomotion.ts: pure speed/step/IK/LOD math. grounding.ts: distance phase, planted anchors, sagittal IK + lateral approximation, pelvis and slope/step display proxy; existing stiff left knee kept. anim-lab.ts: actual character factories, terrain slope/step, slow motion. Tests in tests/g2-locomotion.test.ts.
+Limitations: world IK is approximate in lateral motion, stair proxy is not collider geometry, no IK on rigs lacking knee/foot (compact or GLB). No exact physical jump anticipation because game anim begins after command; visual recoil and landing compression only. Lab not run in full game. No visual claim about foot sliding or FPS. Pure solver and phase verified in Node; full tsc/vitest blocked by DNS/absence of repo dependencies. Storyboard is mathematical FK visualization, not game screenshot.
+
+## Review revision
+Verified main and actor file blob SHAs and existing anchor presence on the fresh base. Apply sequentially after revised G3. Full game not built; no visual or performance acceptance claim.
+Swing interpolates from the actual last planted anchor; teleport resets anchors; stair height follows five treads from G3.

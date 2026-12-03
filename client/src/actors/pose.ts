@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { Grounding, isGait, animationGround } from './grounding';
+import { PoseGate } from './animal-motion';
+import { CharacterMotion } from './character-motion';
+import type { MotionEvent } from './action-motion';
 
 /**
  * Joint-driven humanoid animation shared by the hero, Jacqueline, Adam and villagers.
@@ -46,6 +50,9 @@ export class Poser {
   speed = 0;
   /** Seconds the current pose has been playing */
   t = 0;
+  private readonly grounding: Grounding;
+  private readonly poseGate = new PoseGate();
+  private readonly motion: CharacterMotion;
   private cur = blank();
   private tgt = blank();
   private last = new THREE.Vector3();
@@ -61,7 +68,12 @@ export class Poser {
     this.j = j;
     this.root = root;
     this.opts = opts;
+    this.grounding = new Grounding(j, root);
+    this.motion = new CharacterMotion(j, root, opts.stride === 3 ? 'toddler' : opts.stiffKneeL ? 'child' : 'adult');
   }
+
+  impact(ev: MotionEvent, tool?: string | null) { this.motion.event(ev, tool); }
+  setWork(t: number, cycle: number, craft: number) { this.motion.work(t, cycle, craft); }
 
   setCarried(on: boolean) {
     this.carry = on;
@@ -99,15 +111,23 @@ export class Poser {
           : a === 'swim' || a === 'harvest'
             ? 4.5
             : 1.6;
-    this.phase += dt * rate;
+    this.phase = this.grounding.advance(this.phase, dt, this.speed, a) + (isGait(a) ? 0 : dt * rate);
+    const focus = animationGround()?.focus;
+    const poseDt = this.poseGate.tick(dt, focus ? Math.hypot(p.x-focus.x,p.z-focus.z) : 0);
+    if (!poseDt) return;
+    dt = poseDt;
     this.compute(a);
+    if (!this.carry) this.grounding.targets(this.tgt, this.phase, this.speed, a);
+    const contact = !this.carry && this.motion.update(this.tgt, a, this.phase, this.speed, dt);
     if (this.opts.stiffKneeL) {
       this.tgt.kLx *= 0.3;
       this.tgt.fLx *= 0.2;
     }
     const k = 1 - Math.exp(-dt / 0.06);
     for (const key of KEYS) this.cur[key] += (this.tgt[key] - this.cur[key]) * k;
+    if (contact) { this.cur.sRx = this.tgt.sRx; this.cur.eRx = this.tgt.eRx; this.cur.sLx = this.tgt.sLx; this.cur.eLx = this.tgt.eLx; }
     this.apply();
+    if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
   }
 
   private compute(a: string) {

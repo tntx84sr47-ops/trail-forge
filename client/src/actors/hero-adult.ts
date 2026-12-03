@@ -356,7 +356,7 @@ export function createHeroAdult(look: HeroLook): CharacterRig {
   body.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) o.castShadow = true;
   });
-  bakeStatic(root, [body, torso, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
+  bakeStatic(root, [body, torso, head, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
 
   function makeToolMesh(kind: string | null) {
     while (tool.children.length) tool.remove(tool.children[0]);
@@ -376,6 +376,7 @@ export function createHeroAdult(look: HeroLook): CharacterRig {
       body,
       torso,
       torsoY: HIP_Y,
+      head,
       armL: { shoulder: armL.shoulder, elbow: armL.elbow },
       armR: { shoulder: armR.shoulder, elbow: armR.elbow },
       legL,

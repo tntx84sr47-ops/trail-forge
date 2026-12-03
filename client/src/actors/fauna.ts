@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Poser } from './pose';
+import { dynamicPart, faunaMotion, legPivot, quadParts, finishQuadHead } from './animal-rig';
+import { BIRDS } from './animal-motion';
+import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
 import { joint, into, mergeStatic } from './character';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX } from '../world/lod.ts';
@@ -19,7 +22,7 @@ function addShadow(m: THREE.Mesh) {
 /** Distinct low-poly animals so the field never feels empty. */
 function bakeAnimal(g: THREE.Group): THREE.Group {
   g.updateMatrixWorld(true);
-  const keep = new Set<THREE.Object3D>([g.userData.wingL, g.userData.wingR].filter(Boolean));
+  const keep = new Set<THREE.Object3D>([g.userData.wingL, g.userData.wingR, ...(g.userData.motionParts ?? [])].filter(Boolean));
   const list: THREE.Mesh[] = [];
   g.traverse((o) => {
     const m = o as THREE.Mesh;
@@ -55,7 +58,9 @@ function bakeAnimal(g: THREE.Group): THREE.Group {
 }
 
 export function createAnimalMesh(kind: string): THREE.Group {
-  return bakeAnimal(buildAnimalMesh(kind));
+  const g = buildAnimalMesh(kind);
+  finishQuadHead(g);
+  return bakeAnimal(g);
 }
 
 function buildAnimalMesh(kind: string): THREE.Group {
@@ -72,6 +77,7 @@ function buildAnimalMesh(kind: string): THREE.Group {
     const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 10, 8), M(bodyC)));
     head.position.set(0.55 * scale, 0.85 * scale, 0);
     g.add(body, head);
+    quadParts(g, body, head, scale);
     return { body, head };
   };
 
@@ -124,6 +130,8 @@ function buildAnimalMesh(kind: string): THREE.Group {
     const ear = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 7), M(0xc45a28)));
     ear.position.copy(head.position).add(new THREE.Vector3(0, 0.2, 0.08));
     g.add(ear, ear.clone().translateZ(-0.16));
+  } else if (kind === 'frog') {
+    quad(0x78904a, 0.28);
   } else if (kind === 'rabbit') {
     const { head } = quad(0xd8c8b0, 0.4, 2);
     const ear = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.22, 5, 10), M(0xd8c8b0)));
@@ -141,10 +149,11 @@ function buildAnimalMesh(kind: string): THREE.Group {
     const c = colors[kind] ?? 0x445566;
     const body = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22, 17, 14), M(c)));
     body.position.y = 0.85;
-    const wingL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.28, 3, 3, 3), M(c)));
+    const wingL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.055, 0.64, 1, 1, 2), M(c)));
     const wingR = wingL.clone();
-    wingL.position.set(0, 0.88, 0.22);
-    wingR.position.set(0, 0.88, -0.22);
+    wingR.geometry = wingL.geometry.clone();
+    wingL.geometry.translate(0,0,.29); wingR.geometry.translate(0,0,-.29);
+    wingL.position.set(0,.88,.14); wingR.position.set(0,.88,-.14);
     const beak = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 9), M(kind === 'flamingo' ? 0xe08040 : 0xd4a040)));
     beak.rotation.z = -Math.PI / 2;
     beak.position.set(0.28, 0.9, 0);
@@ -166,6 +175,7 @@ function buildAnimalMesh(kind: string): THREE.Group {
     const fin = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 7), M(0x2a6a7a)));
     fin.position.set(-0.35, 0.25, 0);
     g.add(body, fin);
+    dynamicPart(g, fin); g.userData.motionTail = fin;
     g.userData.swim = true;
   } else if (kind === 'alligator' || kind === 'crocodile') {
     const green = kind === 'crocodile' ? 0x3a5a28 : 0x3f5a32;
@@ -185,7 +195,7 @@ function buildAnimalMesh(kind: string): THREE.Group {
         const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.28, 9), M(0x2a3a18)));
         leg.position.set(lx, 0.12, lz);
         leg.rotation.z = lz > 0 ? 0.35 : -0.35;
-        g.add(leg);
+        legPivot(g, leg, .28, (lx > 0 ? 0 : 2) + (lz > 0 ? 0 : 1));
       }
     }
     const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), M(0xd4c840)));
@@ -193,6 +203,7 @@ function buildAnimalMesh(kind: string): THREE.Group {
     eyeL.position.set(0.72, 0.38, 0.14);
     eyeR.position.set(0.72, 0.38, -0.14);
     g.add(body, snout, jaw, tail, ridge, eyeL, eyeR);
+    dynamicPart(g, tail); g.userData.motionTail = tail;
     g.userData.shore = true;
     g.scale.setScalar(1.15);
   } else if (kind === 'iguana' || kind === 'anolis' || kind === 'gecko') {
@@ -222,10 +233,11 @@ export function createHorseMesh(): THREE.Group {
     for (const z of [-0.22, 0.22]) {
       const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.95, 10), M(0x3a2a1a)));
       leg.position.set(x, 0.48, z);
-      g.add(leg);
+      legPivot(g, leg, .95, (x > 0 ? 0 : 2) + (z > 0 ? 0 : 1));
     }
   }
   g.add(body, neck, head, mane);
+  g.userData.motionHead = head;
   return g;
 }
 
@@ -396,7 +408,6 @@ export class FaunaView {
   private animals = new Map<string, THREE.Group>();
   private horses = new Map<string, THREE.Group>();
   private npcs = new Map<string, THREE.Group>();
-  private t = 0;
   /** 0..3: raised by the draw-call governor to thin out NPCs/animals when the frame is over budget */
   pressure = 0;
 
@@ -409,7 +420,7 @@ export class FaunaView {
   }
 
   sync(animals: AnimalState[], horses: HorseState[], npcs: NpcState[], dt = 0, focus?: { x: number; z: number }) {
-    this.t += dt;
+    let glbBudget = this.pressure === 0 ? 1 : 0;
     const fx = focus?.x ?? 0;
     const fz = focus?.z ?? 0;
     const animalKeep = new Set<string>();
@@ -417,7 +428,7 @@ export class FaunaView {
       .map((a) => ({
         a,
         d: Math.hypot(a.x - fx, a.z - fz),
-        fly: ['bird', 'ibis', 'heron', 'pelican', 'flamingo', 'peacock'].includes(a.kind),
+        fly: BIRDS.has(a.kind),
       }))
       .filter((x) => x.d < (x.fly ? FAUNA_DRAW_DIST_FLY : FAUNA_DRAW_DIST_GROUND))
       .sort((a, b) => a.d - b.d)
@@ -431,18 +442,12 @@ export class FaunaView {
         this.animals.set(a.id, m);
         this.group.add(m);
       }
-      const fly = !!m.userData.fly;
-      const swim = !!m.userData.swim;
-      const y = fly ? a.y + Math.sin(this.t * 2.4 + a.x) * 0.55 : swim ? a.y + 0.4 : a.y;
-      m.position.set(a.x, y, a.z);
-      m.rotation.y = a.yaw;
+      const motion = faunaMotion(m, a.kind), distance = Math.hypot(a.x-fx,a.z-fz);
+      motion.update(a, dt, distance, m.userData.swim ? a.y+.4 : a.y);
+      const enableGlb = glbBudget > 0 && distance < 18 && hasFaunaModel(a.kind);
+      if (enableGlb) glbBudget--;
+      updateFaunaClip(m, a.kind, motion.movementSpeed, dt, enableGlb);
       m.visible = true;
-      if (fly) {
-        const flap = Math.sin(this.t * 14 + a.z) * 0.55;
-        m.rotation.z = flap * 0.2;
-        if (m.userData.wingL) m.userData.wingL.rotation.x = flap;
-        if (m.userData.wingR) m.userData.wingR.rotation.x = -flap;
-      }
     }
     for (const [id, m] of this.animals) {
       if (!animalKeep.has(id)) {
@@ -470,8 +475,11 @@ export class FaunaView {
         this.horses.set(h.id, m);
         this.group.add(m);
       }
-      m.position.set(h.x, h.y, h.z);
-      m.rotation.y = h.yaw;
+      const motion = faunaMotion(m, 'horse'), distance = Math.hypot(h.x-fx,h.z-fz);
+      motion.update(h, dt, distance);
+      const enableGlb = glbBudget > 0 && distance < 18;
+      if (enableGlb) glbBudget--;
+      updateFaunaClip(m, 'horse', motion.movementSpeed, dt, enableGlb);
       m.visible = true;
     }
     const alive = new Set(npcs.map((n) => n.id));

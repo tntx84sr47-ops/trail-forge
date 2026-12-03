@@ -1,4 +1,5 @@
 import './style.css';
+import { gameGround, setAnimationGround } from './actors/grounding';
 import * as THREE from 'three';
 import { createGame, signposts } from '@shared/index.ts';
 import {
@@ -1069,6 +1070,7 @@ function frame(now: number) {
 
   sfx.sync(game.state, camRig.camera.position, camRig.camera.matrixWorld.elements, dt);
   for (const ev of game.drainEvents()) {
+    if (!ev.pid || ev.pid === game.state.activeId) character.poser?.impact(ev, game.state.hotbar[game.state.hotbarIndex]);
     sfx.handle(ev, game.state);
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
@@ -1108,6 +1110,7 @@ function frame(now: number) {
   character.root.rotation.y = p.yaw + (character.facingOffset ?? 0) + (flipHero || game.state.panel === 'hero' ? Math.PI : 0);
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   character.setAnim(p.anim);
+  character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
   character.setSlots?.(p.slots);
   // crafting: the hero holds a hammer while the craft queue runs
   const tool = p.anim === 'craft' ? 'hammer' : game.state.hotbar[game.state.hotbarIndex];
@@ -1381,4 +1384,6 @@ function frame(now: number) {
 hud.setMode(game.state.cameraMode);
 hud.setCharacter(game.state.player.id);
 (window as unknown as { __TF: { game: typeof game } }).__TF = { game };
+setAnimationGround(gameGround(game));
+if (new URLSearchParams(location.search).get('animlab') === '1') void import('./actors/anim-lab').then(m => m.mountAnimLab());
 requestAnimationFrame(frame);
