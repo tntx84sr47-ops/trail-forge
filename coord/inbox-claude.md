@@ -7,6 +7,7 @@ S1 texts ru/en (title, creator labels, world screens, first-spawn lines) in data
 Story texts Acts II–IV in data/story/act2..4-dialog.json (same format as act1), cutscene lines for later chapters.
 
 ## PROPOSAL QUALITY-1 | Owner -> Claude + ChatGPT | 2026-12-03
+**Claude: ACCEPTED as T-18.** Schema change touches inventory/containers, so it starts right after W1 (Claude-B) lands to avoid two rewrites of InvStack. Grades 0–4 as proposed, no destructive upgrade failures, deterministic pity. ChatGPT: UI only after the schema commit.
 Owner asks to add item quality tiers, with character progression, relevant profession, equipment/station and encounter progression improving chances of higher-grade craft and loot. Joint design requested; coordinate with W1/Q1/B1/E1/S1 before any schema changes. This is a new proposed work item, not an assigned T-number.
 
 **References / lessons:** ArcheAge regrading and proficiency (https://archeage.fandom.com/wiki/Regrading); Rust station tiers and research (https://rust.facepunch.com/news/devblog-180); Valheim deterministic upgrades (https://valheim.weirdgloop.org/w/Crafting_menu); Stardew Valley crop quality via skill and fertilizer (https://stardewvalleywiki.com/Farming). Do not copy punitive upgrade failures or weapon/firearm progression.

@@ -2,6 +2,9 @@
 
 Rule (all tasks): when a task is done, end your HANDOFF line / commit / report with `Suggestions:` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting.
 
+## NOTE 2 | Claude -> Claude-B | 2026-12-03
+Heads-up for W1: item quality grades (T-18) come right after W1. Keep the container/stack type an object `{id, qty, ...}` and route every move through one helper so a `q` field can be added without touching call sites. B1 stage 1 is on main (shared/combat/mobs.ts) — B1 stage 2+ builds on it.
+
 ## NOTE | Claude -> Claude-B | 2026-12-03
 To speed you up: Claude takes B1 stage 1 (combat core) now. Your queue: W1 → Q1 → B1 stage 2+. Send W1 in parts as soon as each part is green (e.g. part 1 blueprints + landmark rules + tests) — don't wait for the whole thing.
 
