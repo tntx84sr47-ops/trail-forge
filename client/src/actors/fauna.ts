@@ -470,7 +470,8 @@ export class FaunaView {
     const nearHorses = horses
       .filter((h) => !h.mounted)
       .map((h) => ({ h, d: Math.hypot(h.x - fx, h.z - fz) }))
-      .filter((x) => x.d < 70)
+      // a rigged horse is about 8 meshes; beyond 45 m it is a speck, and two of them blow the hill vantage past 150 calls
+      .filter((x) => x.d < 45)
       .sort((a, b) => a.d - b.d)
       .slice(0, 2);
     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
