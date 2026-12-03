@@ -122,6 +122,23 @@ import {
 } from './story.ts';
 
 import { defaultHeroLook, sanitizeHeroLook } from './hero-look.ts';
+import {
+  STOCK_ITEM,
+  exchangeCancel,
+  exchangeConfirm,
+  exchangeOffer,
+  exchangeOpen,
+  familyMove,
+  initialMarket,
+  packBuy,
+  packDeliver,
+  packSpeedMul,
+  packSteal,
+  parcelClaim,
+  parcelSend,
+  tickMarket,
+  villageTrade as marketVillageTrade,
+} from './market.ts';
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 
@@ -526,6 +543,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     panel: null, // P0.3: start in-world, no menu/trader overlay
     journal: ['journal.start'],
     story: initialStory(computeStorySites(camp, lake, heightAt, waterLevel)),
+    market: initialMarket(),
     controlProfile: 'adventurer',
     album: [],
     saveCode: '',
@@ -851,6 +869,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   let discTimer = 0;
 
   const storyEnv = () => ({ events: pending, day: Math.floor(state.simTime / DAY_SEC) });
+  const marketEnv = () => ({
+    events: pending,
+    bagCap: (id: string) => {
+      if (id === state.activeId) return bagCap();
+      const sl = state.slices[id];
+      return sl ? levelStats(sl.vitals.level).bagSlots : 0;
+    },
+  });
   const equipped = () => state.hotbar[state.hotbarIndex];
 
   function angerVillage(villageId: string, exceptId?: string) {
@@ -1306,8 +1332,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
       state.labor.lastWallMs = nowWall;
 
-      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility'));
-      const canSprint = p.sprinting && v.stamina > 1;
+      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state);
+      const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
       const SW = BALANCE.swim;
       const swimNow = !!p.swimming && !p.mounted;
       const speed = swimNow
@@ -1503,6 +1529,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // Living villages: economy, staged builds, trade, raids (seeded RNG only)
       state.simTime += dt;
       tickStoryWorld(state, dt, storyEnv());
+      tickMarket(state, marketEnv());
       discTimer += dt;
       if (discTimer > 0.5) {
         discTimer = 0;
@@ -2815,6 +2842,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.journal = ['journal.start'];
           {
             state.story = initialStory(computeStorySites(camp, lake, heightAt, waterLevel));
+            state.market = initialMarket();
           }
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;
@@ -3160,52 +3188,64 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (cmd.id) state.panel = 'village';
           break;
         case 'villageTrade': {
-          const v = state.villages.find((x) => x.id === cmd.villageId);
-          if (!v) break;
-          const key = cmd.key as StockKey;
-          const bag: { coins: number } = { coins: state.coins };
-          const itemMap: Partial<Record<StockKey, ItemId>> = {
-            wood: 'wood',
-            stone: 'stone',
-            fiber: 'fiber',
-            food: 'meat',
-            hide: 'hide',
-            tools: 'hammer',
-            goods: 'scrap',
-          };
-          const item = itemMap[key];
+          const key = cmd.key as keyof typeof STOCK_ITEM;
+          const item = STOCK_ITEM[key];
           if (!item) break;
           const cartHere = cartNearPlayer();
           const caravan = cartHere?.hitchedHorseId ? CARAVAN_BONUS : 0;
-          const ok = playerTrade(
-            v,
-            cmd.side,
-            key,
-            cmd.amount,
-            bag,
-            (k, n) => {
-              const id = itemMap[k];
-              if (id) addItem(state.inventory, id, n);
+          marketVillageTrade(
+            state,
+            marketEnv(),
+            cmd,
+            {
+              give: (_k, n) => addItem(state.inventory, item, n),
+              take: (_k, n) => {
+                const inBag = itemQty(state.inventory, item);
+                const inCart = cartHere?.cargo?.[item] ?? 0;
+                if (inBag + inCart < n) return false;
+                const fromBag = Math.min(inBag, n);
+                if (fromBag > 0) takeItem(state.inventory, item, fromBag);
+                if (n > fromBag) takeFromCart(cartHere!, item, n - fromBag);
+                return true;
+              },
             },
-            (k, n) => {
-              const id = itemMap[k];
-              if (!id) return false;
-              const inBag = itemQty(state.inventory, id);
-              const inCart = cartHere?.cargo?.[id] ?? 0;
-              if (inBag + inCart < n) return false;
-              const fromBag = Math.min(inBag, n);
-              if (fromBag > 0) takeItem(state.inventory, id, fromBag);
-              if (n > fromBag) takeFromCart(cartHere!, id, n - fromBag);
-              return true;
-            },
-            skillEffects(state).price + (cmd.side === 'sell' ? caravan : 0),
-            regionalMul(v.id, key),
+            caravan,
           );
-          state.coins = bag.coins;
-          if (ok) pending.push({ type: 'toast', key: 'toast.village_trade' });
-          else pending.push({ type: 'toast', key: 'toast.need' });
           break;
         }
+        case 'packBuy':
+          packBuy(state, marketEnv(), cmd);
+          break;
+        case 'packDeliver':
+          packDeliver(state, marketEnv(), cmd);
+          break;
+        case 'packSteal':
+          packSteal(state, marketEnv(), cmd);
+          break;
+        case 'exchangeOpen':
+          exchangeOpen(state, marketEnv(), cmd);
+          break;
+        case 'exchangeOffer':
+          exchangeOffer(state, marketEnv(), cmd);
+          break;
+        case 'exchangeConfirm':
+          exchangeConfirm(state, marketEnv(), cmd);
+          break;
+        case 'exchangeCancel':
+          exchangeCancel(state, marketEnv(), cmd);
+          break;
+        case 'familyPut':
+          familyMove(state, marketEnv(), 'put', cmd);
+          break;
+        case 'familyTake':
+          familyMove(state, marketEnv(), 'take', cmd);
+          break;
+        case 'parcelSend':
+          parcelSend(state, marketEnv(), cmd);
+          break;
+        case 'parcelClaim':
+          parcelClaim(state, marketEnv(), cmd);
+          break;
         case 'villageDeliver':
         case 'villageGift': {
           const v = state.villages.find((x) => x.id === cmd.villageId);

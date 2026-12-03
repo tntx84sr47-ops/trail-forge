@@ -179,3 +179,28 @@ export {
 export type { StoryState, StoryTarget, StorySites, StoryStep } from './story.ts';
 export { PROFILES, PROFILE_IDS, applyProfile } from './profiles.ts';
 export type { ProfileId, ProfileDef } from './profiles.ts';
+export {
+  TRADE_KEYS,
+  STOCK_ITEM,
+  SPREAD,
+  PACK_UNITS,
+  PACK_LP,
+  EXCHANGE_R,
+  POSTAGE,
+  initialMarket,
+  ensureMarket,
+  villageMarket,
+  marketNear,
+  marketRows,
+  buyQuote,
+  sellQuote,
+  packRoutes,
+  packPayout,
+  packSpeedMul,
+  exchangeOf,
+  partnerOf,
+  exchangeCandidates,
+  canUseFamilyStore,
+  parcelsFor,
+} from './market.ts';
+export type { MarketState, TradePack, Exchange, Offer, Parcel, PackRoute, QuoteRow, TradeKey, VillageMarket } from './market.ts';

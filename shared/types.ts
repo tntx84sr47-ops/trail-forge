@@ -113,7 +113,18 @@ export type GameCommand =
       resetLayout?: boolean;
     }
   | { type: 'villageSelect'; id: string | null }
-  | { type: 'villageTrade'; villageId: string; side: 'buy' | 'sell'; key: string; amount: number }
+  | { type: 'villageTrade'; villageId: string; side: 'buy' | 'sell'; key: string; amount: number; txId?: string }
+  | { type: 'packBuy'; villageId: string; key: string; txId?: string }
+  | { type: 'packDeliver'; txId?: string }
+  | { type: 'packSteal'; from: string; txId?: string }
+  | { type: 'exchangeOpen'; with: string; txId?: string }
+  | { type: 'exchangeOffer'; id: string; items: Record<string, number>; coins: number }
+  | { type: 'exchangeConfirm'; id: string; rev: number }
+  | { type: 'exchangeCancel'; id: string }
+  | { type: 'familyPut'; coins?: number; item?: string; qty?: number; txId?: string }
+  | { type: 'familyTake'; coins?: number; item?: string; qty?: number; txId?: string }
+  | { type: 'parcelSend'; villageId: string; to: string; item: string; qty: number; txId?: string }
+  | { type: 'parcelClaim'; id: string; txId?: string }
   | { type: 'villageDeliver'; villageId: string; key: string; amount: number }
   | { type: 'villageGift'; villageId: string; key: string; amount: number }
   | { type: 'villageHelpRaid'; raidId: string; side: 'defend' | 'attack' | 'peace' }
@@ -145,6 +156,8 @@ export type PanelId =
   | 'together'
   | 'minigames'
   | 'cart'
+  | 'market'
+  | 'exchange'
   | 'hero'
   | 'dialog';
 export type Quality = 'low' | 'medium' | 'high';
@@ -446,6 +459,8 @@ export interface GameState {
   journal: string[];
   /** O1: world-level story progress (shared by the whole family, not a per-player slice). */
   story: import('./story.ts').StoryState;
+  /** E1: world-level trade state (packs, exchanges, family store, parcels, applied transaction ids). */
+  market: import('./market.ts').MarketState;
   /** O1: this phone's control profile. Local like the controls it sets, never synced. */
   controlProfile: import('./profiles.ts').ProfileId;
   album: string[];

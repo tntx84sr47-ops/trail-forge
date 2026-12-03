@@ -473,6 +473,8 @@ describe('V1–V9 living villages', () => {
     v.stock.wood = 20;
     g.state.coins = 100;
     const wood0 = g.state.inventory.find((i) => i.id === 'wood')!.qty;
+    g.state.player.position.x = v.center.x;
+    g.state.player.position.z = v.center.z;
     g.command({ type: 'villageTrade', villageId: v.id, side: 'buy', key: 'wood', amount: 2 });
     expect(g.state.inventory.find((i) => i.id === 'wood')!.qty).toBeGreaterThan(wood0);
     expect(g.state.coins).toBeLessThan(100);

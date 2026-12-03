@@ -43,6 +43,8 @@ describe('K7 skills and roles', () => {
       const v = g.state.villages[0]!;
       v.stock.wood = 200;
       g.state.coins = 1000;
+      g.state.player.position.x = v.center.x;
+      g.state.player.position.z = v.center.z;
       g.command({ type: 'villageTrade', villageId: v.id, side: 'buy', key: 'wood', amount: 10 });
       return 1000 - g.state.coins;
     };

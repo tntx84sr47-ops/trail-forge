@@ -70,6 +70,9 @@ describe('Q3 trade route', () => {
     const g = createGame({ seed: 5, mapId: 'moontrail' });
     const sellAt = (villageId: string, side: 'buy' | 'sell', key: string, amount: number) => {
       const before = g.state.coins;
+      const vc = g.state.villages.find((v) => v.id === villageId)!.center;
+      g.state.player.position.x = vc.x;
+      g.state.player.position.z = vc.z;
       g.command({ type: 'villageTrade', villageId, side, key, amount });
       return Math.abs(g.state.coins - before);
     };
@@ -90,6 +93,11 @@ describe('Q3 trade route', () => {
     g.command({ type: 'cartLoad', item: 'wood', qty: 10 });
     expect(qty(g, 'wood')).toBe(0);
     const coins0 = g.state.coins;
+    const c0v = g.state.villages[0]!.center;
+    g.state.player.position.x = c0v.x;
+    g.state.player.position.z = c0v.z;
+    g.state.cart!.x = c0v.x;
+    g.state.cart!.z = c0v.z;
     g.command({ type: 'villageTrade', villageId: ids[0]!, side: 'sell', key: 'wood', amount: 6 });
     expect(g.state.coins).toBeGreaterThan(coins0);
     expect(g.state.cart!.cargo!.wood).toBe(4);
@@ -103,6 +111,11 @@ describe('Q3 trade route', () => {
       bag(g, 'wood', 30);
       g.command({ type: 'cartLoad', item: 'wood', qty: 30 });
       const c0 = g.state.coins;
+      const vc = g.state.villages[0]!.center;
+      g.state.player.position.x = vc.x;
+      g.state.player.position.z = vc.z;
+      g.state.cart!.x = vc.x;
+      g.state.cart!.z = vc.z;
       g.command({ type: 'villageTrade', villageId: g.state.villages[0]!.id, side: 'sell', key: 'wood', amount: 30 });
       return g.state.coins - c0;
     };

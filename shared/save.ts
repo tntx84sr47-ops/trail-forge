@@ -4,6 +4,7 @@ import { sanitizeHeroLook } from './hero-look.ts';
 import { levelStats } from './balance.ts';
 import { isProfileId } from './profiles.ts';
 import { migrateStory } from './story.ts';
+import { ensureMarket } from './market.ts';
 
 export const SAVE_VERSION = 4;
 export const MIN_SAVE_VERSION = 1;
@@ -84,6 +85,7 @@ export function serializeState(state: GameState): string {
       parental: state.parental,
       heroLook: state.heroLook,
       activeQuest: state.activeQuest,
+      market: state.market,
       story: state.story ? ({ ...state.story, sites: undefined } as unknown as GameState['story']) : undefined,
       player: {
         id: state.player.id,
@@ -218,6 +220,10 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
     const legacy = (partial.story as { profile?: unknown }).profile;
     if (!isProfileId(partial.controlProfile) && isProfileId(legacy)) state.controlProfile = legacy;
     migrateStory(state);
+  }
+  if (partial.market && typeof partial.market === 'object') {
+    state.market = clone(partial.market);
+    ensureMarket(state);
   }
   if (partial.heroLook) state.heroLook = sanitizeHeroLook(partial.heroLook, state.heroLook);
   if (partial.parental) state.parental = { ...state.parental, ...clone(partial.parental) };
