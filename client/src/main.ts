@@ -55,6 +55,7 @@ import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
 import { SpriteStrips, type StripName } from './fx/strips';
 import { SignpostLayer } from './render/signposts';
+import { createStoryWorld } from './story/story-world';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -306,6 +307,7 @@ const fauna = new FaunaView();
 const builds = new BuildView();
 const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
+const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
   (window as unknown as { __tf: Record<string, unknown> }).__tf = {
@@ -1085,6 +1087,7 @@ function frame(now: number) {
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
     actionFx.handle(ev, game);
+    storyWorld.handle(ev);
     strips.handle(ev, game.state.player.position);
     if (ev.type === 'fx' && ev.name === 'lightning') {
       weather.strike();
@@ -1191,6 +1194,7 @@ function frame(now: number) {
   if (jacq.root.visible) fadeIfOccluding(jacq.root, camRig.camera.position, character.root.position);
 
   fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
+  storyWorld.update(dt, game, camRig.camera, scene);
   for (const a of game.state.animals) {
     const before = animalFear.get(a.id) ?? 0;
     if (a.fear > 2 && before <= 1 && !a.dead) strips.spawn('scare_lines', a.x, a.y + 1.4, a.z);

@@ -1,4 +1,6 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
+import { mountStoryUi, profilePickerHtml, bindProfilePicker, museumHtml, renderMiniGames } from './o1-ui';
+import { PROFILES } from '@shared/profiles.ts';
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
 import { ITEMS } from '../data/items';
 import { gi, ico, esc, itemIco, iconizeText } from './gicon';
@@ -298,6 +300,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const errorToastEl = root.querySelector('#errorToast') as HTMLButtonElement;
   const childHintEl = root.querySelector('#childHint') as HTMLElement;
   const panelEl = root.querySelector('#panel') as HTMLElement;
+  const storyUi = mountStoryUi(root, () => game);
+  const storyCardEl = root.querySelector('#storyCard') as HTMLElement;
+  const storyPromptEl = root.querySelector('#storyPrompt') as HTMLElement;
   installConsoleCapture();
   let lastReportCode = '';
   let photoFrame: (typeof PHOTO_FRAMES)[number] = 'oak';
@@ -612,11 +617,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     for (const m of goalMarkers(g.state, (x, z) => g.heightAt(x, z))) {
       const dist = distTo(m.x, m.z);
       const loc = getLocale() === 'en' ? 'en' : 'ru';
-      const label = m.kind === 'quest' ? `${m.icon} ${m.label[loc]}` : m.icon;
+      const label = m.kind === 'quest' || m.kind === 'story' ? `${m.icon} ${m.label[loc]}` : m.icon;
       tags.push({
         id: m.id, cls: `goal ${m.kind}`, who: m.kind, name: label, icon: m.icon,
-        x: m.x, y: m.y + (m.kind === 'quest' ? 6 : 2.2), z: m.z, dist, edgeAlways: true,
-        tip: fmt(m.kind === 'quest' ? 'tip.goal_quest' : 'tip.goal_res', {
+        x: m.x, y: m.y + (m.kind === 'quest' ? 6 : m.kind === 'story' ? 3.4 : 2.2), z: m.z, dist, edgeAlways: true,
+        tip: fmt(m.kind === 'quest' ? 'tip.goal_quest' : m.kind === 'story' ? 'tip.goal_story' : 'tip.goal_res', {
           name: m.label[loc],
           dist: Math.round(dist),
         }),
@@ -720,7 +725,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
   /** Name plates ("Jacqueline · companion") must never sit on the action hint or the gather card: slide them sideways. */
   function clearTagsFromHints() {
-    const blockers = [gatherBar, worldPrompt]
+    const blockers = [gatherBar, worldPrompt, storyCardEl, storyPromptEl]
       .filter((el) => !el.hidden)
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0);
@@ -1259,6 +1264,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="skills">${t('menu.skills')}</button>
                <button data-m="science">${t('menu.science')}</button>
                <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
+               <button data-m="minigames" id="menuMini" style="display:none">${t('mini.title')}</button>
                <button data-m="craft">${t('btn.craft')}</button>
                <button data-m="craftmap">${t('menu.craftmap')}</button>
                <button data-m="hero">${t('menu.hero')}</button>
@@ -1394,6 +1400,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'cart') game.command({ type: 'openPanel', panel: 'cart' });
         if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
         if (m === 'controls') game.command({ type: 'openPanel', panel: 'controls' });
+        if (m === 'minigames') game.command({ type: 'openPanel', panel: 'minigames' });
         if (m === 'craft') game.command({ type: 'openPanel', panel: 'craft' });
         if (m === 'craftmap') game.command({ type: 'openPanel', panel: 'craftmap' });
         if (m === 'build') {
@@ -2451,6 +2458,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     } else if (p === 'controls') {
       const c = game.state.controls;
       panelEl.innerHTML = `<h3 data-i18n="menu.controls">Controls</h3>
+        ${profilePickerHtml(game)}
         <label class="row">Look sense <input id="cSense" type="range" min="35" max="220" value="${Math.round(c.lookSense * 100)}"/></label>
         <label class="row"><input id="cInvert" type="checkbox" ${c.invertY ? 'checked' : ''}/> Invert look Y</label>
         <label class="row">Button size <input id="cScale" type="range" min="80" max="130" value="${Math.round(c.btnScale * 100)}"/></label>
@@ -2471,6 +2479,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }
         applyControlChrome();
       };
+      bindProfilePicker(panelEl, game, () => {
+        persist();
+        renderPanel();
+      });
       panelEl.querySelector('#cSense')?.addEventListener('input', (e) => {
         game.command({ type: 'setControls', lookSense: Number((e.target as HTMLInputElement).value) / 100 });
         persist();
@@ -2684,7 +2696,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }),
       );
     } else if (p === 'journal') {
-      panelEl.innerHTML = `<h3>${t('menu.journal')}</h3><ul>${game.state.journal.map((k) => `<li>${t(k)}</li>`).join('')}</ul><button data-x="1">✕</button>`;
+      panelEl.innerHTML = `<h3>${t('menu.journal')}</h3><ul>${game.state.journal.map((k) => `<li>${t(k)}</li>`).join('')}</ul>${museumHtml(game)}<button data-x="1">✕</button>`;
+    } else if (p === 'minigames') {
+      renderMiniGames(panelEl, game);
     } else if (p === 'album') {
       const loc = getLocale();
       const unlocked = new Set(game.state.album);
@@ -3527,6 +3541,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       } else if (g.state.panel === 'craft') {
         tickCraftPanel();
       }
+      storyUi.update(g);
+      const menuMini = root.querySelector('#menuMini') as HTMLElement | null;
+      if (menuMini) menuMini.style.display = PROFILES[g.state.story.profile].miniGames ? '' : 'none';
       renderCraftChip();
       renderHotbar();
       renderGather();

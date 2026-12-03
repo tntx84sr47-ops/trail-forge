@@ -1,0 +1,184 @@
+/** O1 UI: story card, action prompt with Il's rhythm, control-profile cards, family museum, Little Explorer games. */
+import type { Game } from '@shared/types.ts';
+import { storyTargetNear, ilClip, MUSEUM_SLOTS, MINI_GAMES, type StoryState } from '@shared/story.ts';
+import { PROFILE_IDS, type ProfileId } from '@shared/profiles.ts';
+import { t } from '../i18n';
+
+const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+const SPEAKER_ICON: Record<string, string> = { narrator: '🏮', iva: '👻', marta: '🧶', il: '🌊' };
+
+export interface StoryUi {
+  update(game: Game): void;
+}
+
+export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
+  const card = document.createElement('div');
+  card.id = 'storyCard';
+  card.className = 'story-card';
+  card.hidden = true;
+  const prompt = document.createElement('button');
+  prompt.id = 'storyPrompt';
+  prompt.type = 'button';
+  prompt.className = 'story-prompt';
+  prompt.hidden = true;
+  root.append(card, prompt);
+
+  let cardSig = '';
+  let promptSig = '';
+
+  const cmd = (c: Parameters<Game['command']>[0]): void => {
+    getGame().command(c);
+  };
+  card.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-choice]') as HTMLElement | null;
+    if (b) {
+      cmd({ type: 'storyChoice', id: b.dataset.choice! });
+      return;
+    }
+    const c = getGame().state.story.card;
+    if (c && !(c.choices.length && c.idx >= c.lines.length - 1)) cmd({ type: 'storyAdvance' });
+  });
+  prompt.addEventListener('click', () => cmd({ type: 'action' }));
+
+  return {
+    update(game) {
+      const st: StoryState | undefined = game.state.story;
+      if (!st) return;
+      const c = st.card;
+      if (!c) {
+        if (!card.hidden) card.hidden = true;
+        cardSig = '';
+      } else {
+        const sig = `${c.speaker}|${c.idx}|${c.lines.length}|${c.lines[c.idx]}|${t('story.continue')}`;
+        if (sig !== cardSig) {
+          cardSig = sig;
+          const last = c.idx >= c.lines.length - 1;
+          const choices = last && c.choices.length ? `<div class="sc-choices">${c.choices.map((x) => `<button type="button" data-choice="${x.id}">${esc(t(x.key))}</button>`).join('')}</div>` : '';
+          const next = choices ? '' : `<span class="sc-next">${last ? '✓' : t('story.continue')} ▸</span>`;
+          card.innerHTML = `<div class="sc-who"><span class="sc-ico">${SPEAKER_ICON[c.speaker] ?? '✨'}</span><b>${esc(t('story.speaker_' + c.speaker))}</b><i>${c.idx + 1}/${c.lines.length}</i></div><p class="sc-text">${esc(t(c.lines[c.idx]!))}</p>${choices}${next}`;
+        }
+        card.hidden = false;
+      }
+
+      const near = c ? null : storyTargetNear(game.state);
+      root.classList.toggle('story-near', !!near);
+      if (!near) {
+        if (!prompt.hidden) prompt.hidden = true;
+        promptSig = '';
+        return;
+      }
+      const working = st.il.working && (near.id === 'boat' || near.id === 'net');
+      let phase = '';
+      let pct = 0;
+      if (working) {
+        const clip = ilClip(game.state.simTime, st.il.t0).clip;
+        phase = t(clip === 'telegraph' ? 'story.il_telegraph' : clip === 'attack' ? 'story.il_attack' : 'story.il_open');
+        pct = Math.round(st.il.progress * 100);
+      }
+      const sig = `${near.id}|${near.prompt}|${working}|${phase}|${pct}`;
+      if (sig !== promptSig) {
+        promptSig = sig;
+        const ico = near.id === 'boat' ? '🛶' : near.id === 'net' ? '🕸️' : near.id === 'lantern' ? '🏮' : near.id === 'bridge' ? '🌉' : '💬';
+        prompt.innerHTML = `<span class="sp-ico">${ico}</span><span class="sp-text">${esc(t(near.prompt))}</span>${working ? `<span class="sp-phase">${esc(phase)}</span><span class="sp-bar"><i style="width:${pct}%"></i></span>` : ''}`;
+        prompt.dataset.working = working ? '1' : '';
+      }
+      prompt.hidden = false;
+    },
+  };
+}
+
+export function profilePickerHtml(game: Game): string {
+  const cur = game.state.story.profile;
+  return `<div class="profile-picker"><h4>${esc(t('profile.title'))}</h4>${PROFILE_IDS.map(
+    (id) =>
+      `<button type="button" class="profile-card${id === cur ? ' on' : ''}" data-profile="${id}"><b>${esc(t('profile.' + id))}</b><small>${esc(t('profile.' + id + '_d'))}</small>${id === cur ? `<em>${esc(t('profile.on'))}</em>` : ''}</button>`,
+  ).join('')}</div>`;
+}
+
+export function bindProfilePicker(panel: HTMLElement, game: Game, after: () => void): void {
+  panel.querySelectorAll<HTMLElement>('[data-profile]').forEach((b) =>
+    b.addEventListener('click', () => {
+      game.command({ type: 'setControlProfile', profile: b.dataset.profile as ProfileId });
+      after();
+    }),
+  );
+}
+
+export function museumHtml(game: Game): string {
+  const st = game.state.story;
+  const filled = MUSEUM_SLOTS.filter((s) => st.museum[s.id]).length;
+  const who = (by: string): string => (by === game.state.activeId ? game.state.nickname : by);
+  const cells = MUSEUM_SLOTS.map((s) => {
+    const m = st.museum[s.id];
+    return m
+      ? `<div class="mu-slot on" data-slot="${s.id}"><span>${s.icon}</span><b>${esc(t('story.slot_' + s.id))}</b><small>${esc(t('museum.by').replace('{name}', who(m.by)))}</small></div>`
+      : `<div class="mu-slot" data-slot="${s.id}"><span>?</span><small>${esc(t('museum.empty'))}</small></div>`;
+  }).join('');
+  return `<section class="museum"><h4>${esc(t('museum.title'))}</h4><p class="muted">${esc(t('museum.sub').replace('{n}', String(filled)).replace('{m}', String(MUSEUM_SLOTS.length)))}</p><div class="mu-grid">${cells}</div></section>`;
+}
+
+const FIREFLY_SPOTS: [number, number][] = [
+  [12, 22],
+  [70, 12],
+  [38, 52],
+  [82, 60],
+  [22, 78],
+];
+
+export function renderMiniGames(panel: HTMLElement, game: Game): void {
+  const st = game.state.story;
+  panel.innerHTML = `<h3>${esc(t('mini.title'))}</h3><div class="mini-list">${MINI_GAMES.map(
+    (id) => `<button type="button" class="mini-card" data-mini="${id}"><span>${id === 'fireflies' ? '✨' : id === 'garden' ? '🌱' : game.state.pet.id === 'luna' ? '🐶' : '🐱'}</span><b>${esc(t('mini.' + id))}</b><small>${esc(t('mini.' + id + '_d'))}</small><em>×${st.mini[id] ?? 0}</em></button>`,
+  ).join('')}</div><div id="miniArena" class="mini-arena" hidden></div><button type="button" data-x="1">✕</button>`;
+  const arena = panel.querySelector('#miniArena') as HTMLElement;
+  const done = (id: string): void => {
+    game.command({ type: 'storyMini', id });
+    arena.innerHTML = `<div class="mini-done"><b>${esc(t('mini.done'))}</b><button type="button" data-again="${id}">${esc(t('mini.again'))}</button></div>`;
+    arena.querySelector('[data-again]')!.addEventListener('click', () => start(id));
+    rerenderList();
+  };
+  const rerenderList = (): void => {
+    panel.querySelectorAll<HTMLElement>('[data-mini]').forEach((b) => {
+      const em = b.querySelector('em');
+      if (em) em.textContent = `×${game.state.story.mini[b.dataset.mini!] ?? 0}`;
+    });
+  };
+  const start = (id: string): void => {
+    arena.hidden = false;
+    arena.dataset.game = id;
+    if (id === 'fireflies') {
+      let left = FIREFLY_SPOTS.length;
+      arena.innerHTML = FIREFLY_SPOTS.map(([x, y], i) => `<button type="button" class="firefly" data-f="${i}" style="left:${x}%;top:${y}%" aria-label="${esc(t('mini.fireflies'))}">✨</button>`).join('');
+      arena.querySelectorAll<HTMLElement>('.firefly').forEach((b) =>
+        b.addEventListener('click', () => {
+          b.remove();
+          if (--left === 0) done(id);
+        }),
+      );
+    } else if (id === 'garden') {
+      const grow = ['🟫', '🌱', '🌿', '🌻'];
+      const lv = [0, 0, 0];
+      arena.innerHTML = lv.map((_, i) => `<button type="button" class="plot" data-p="${i}">${grow[0]}</button>`).join('');
+      arena.querySelectorAll<HTMLElement>('.plot').forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.p);
+          if (lv[i]! < 3) lv[i]!++;
+          b.textContent = grow[lv[i]!]!;
+          if (lv.every((x) => x >= 3)) done(id);
+        }),
+      );
+    } else {
+      let pets = 0;
+      const ico = game.state.pet.id === 'luna' ? '🐶' : '🐱';
+      arena.innerHTML = `<button type="button" class="pet-btn">${ico}</button><div class="pet-hearts"></div>`;
+      const hearts = arena.querySelector('.pet-hearts') as HTMLElement;
+      arena.querySelector('.pet-btn')!.addEventListener('click', () => {
+        pets++;
+        hearts.textContent = '❤️'.repeat(pets);
+        if (pets >= 3) done(id);
+      });
+    }
+  };
+  panel.querySelectorAll<HTMLElement>('[data-mini]').forEach((b) => b.addEventListener('click', () => start(b.dataset.mini!)));
+}
