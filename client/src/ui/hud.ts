@@ -1,4 +1,6 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
+import { exchangeOf } from '@shared/market.ts';
+import { marketHtml, bindMarket, exchangeHtml, bindExchange, e1Signature, marketHint } from './e1-ui';
 import { mountStoryUi, profilePickerHtml, bindProfilePicker, museumHtml, renderMiniGames } from './o1-ui';
 import { PROFILES } from '@shared/profiles.ts';
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
@@ -1261,6 +1263,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                <button data-m="parental">${t('menu.parental')}</button>
                <button data-m="photo">${t('menu.photo')}</button>
                <button data-m="cart">${t('menu.cart')}</button>
+               <button data-m="market">${t('menu.market')}</button>
+               <button data-m="exchange">${t('menu.exchange')}</button>
                <button data-m="skills">${t('menu.skills')}</button>
                <button data-m="science">${t('menu.science')}</button>
                <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
@@ -1398,6 +1402,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (m === 'skills') game.command({ type: 'openPanel', panel: 'skills' });
         if (m === 'together') game.command({ type: 'openPanel', panel: 'together' });
         if (m === 'cart') game.command({ type: 'openPanel', panel: 'cart' });
+        if (m === 'market') game.command({ type: 'openPanel', panel: 'market' });
+        if (m === 'exchange') game.command({ type: 'openPanel', panel: 'exchange' });
         if (m === 'science') game.command({ type: 'openPanel', panel: 'science' });
         if (m === 'controls') game.command({ type: 'openPanel', panel: 'controls' });
         if (m === 'minigames') game.command({ type: 'openPanel', panel: 'minigames' });
@@ -2350,9 +2356,19 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     });
   }
 
+  let marketHinted = false;
+  let lastExId = '';
+  let e1Sig = '';
+  let e1Keep = 0;
   function renderPanel() {
     renderPanelInner();
     frameGenericPanel();
+    const p = game.state.panel;
+    if (p === 'market' || p === 'exchange') {
+      e1Sig = e1Signature(game);
+      const sc = panelEl.querySelector('.pn-scroll');
+      if (sc) sc.scrollTop = e1Keep;
+    }
   }
 
   function renderPanelInner() {
@@ -2993,6 +3009,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           renderPanel();
         });
       }
+    } else if (p === 'market' || p === 'exchange') {
+      const keep = panelEl.querySelector('.pn-scroll')?.scrollTop ?? 0;
+      panelEl.innerHTML = p === 'market' ? marketHtml(game) : exchangeHtml(game);
+      (p === 'market' ? bindMarket : bindExchange)(panelEl, game, () => {
+        e1Sig = '';
+      });
+      e1Keep = keep;
     } else if (p === 'cart') {
       const c = game.state.cart;
       const goods = ['wood', 'stone', 'fiber', 'hide', 'meat', 'scrap'] as const;
@@ -3540,8 +3563,25 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         renderPanel();
       } else if (g.state.panel === 'craft') {
         tickCraftPanel();
+      } else if (g.state.panel === 'market' || g.state.panel === 'exchange') {
+        if (e1Sig !== e1Signature(g)) {
+          e1Keep = panelEl.querySelector('.pn-scroll')?.scrollTop ?? 0;
+          renderPanelInner();
+          panelEl.dataset.gen = '';
+          frameGenericPanel();
+          e1Sig = e1Signature(g);
+          const sc = panelEl.querySelector('.pn-scroll');
+          if (sc) sc.scrollTop = e1Keep;
+        }
       }
       storyUi.update(g);
+      const exNow = exchangeOf(g.state, g.state.activeId)?.id ?? '';
+      if (exNow && exNow !== lastExId && (g.state.panel === null || g.state.panel === 'pause' || g.state.panel === 'together')) game.command({ type: 'openPanel', panel: 'exchange' });
+      lastExId = exNow;
+      if (!marketHinted && g.state.panel === null && marketHint(g)) {
+        marketHinted = true;
+        pushToast(t('market.hint'), 4500);
+      }
       const menuMini = root.querySelector('#menuMini') as HTMLElement | null;
       if (menuMini) menuMini.style.display = PROFILES[g.state.controlProfile].miniGames ? '' : 'none';
       renderCraftChip();

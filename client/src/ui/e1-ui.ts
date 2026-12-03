@@ -1,0 +1,463 @@
+/**
+ * E1 windows: the village market (goods / packs / parcels) and the player exchange (players / family store).
+ * Plain HTML strings + one delegated binder, like the other generic panels; hud.ts frames them in the
+ * fixed header + scrolling middle + pinned footer. Every tap sends a command with a fresh `txId`.
+ */
+import { t } from '../i18n';
+import { ITEMS } from '../data/items';
+import { gi, esc } from './gicon';
+import type { Game as GameApi } from '@shared/types.ts';
+import type { GameState } from '@shared/types.ts';
+import {
+  EXCHANGE_R,
+  EXCHANGE_MAX_KINDS,
+  PACK_SPEED_CART,
+  PACK_SPEED_FOOT,
+  PACK_SPEED_MOUNTED,
+  PACK_UNITS,
+  POSTAGE,
+  SPREAD,
+  STEAL_R,
+  STOCK_ITEM,
+  buyQuote,
+  canUseFamilyStore,
+  exchangeCandidates,
+  exchangeOf,
+  hasCartNear,
+  marketBonus,
+  marketNear,
+  marketRows,
+  packPayout,
+  packRoutes,
+  parcelsFor,
+  partnerOf,
+  sellQuote,
+  villageMarket,
+  type TradeKey,
+} from '@shared/market.ts';
+import { getLocale } from '../i18n';
+import { itemQty } from '@shared/inventory.ts';
+
+type MarketTab = 'goods' | 'packs' | 'parcels';
+type ExchangeTab = 'players' | 'family';
+
+const ui = {
+  mTab: 'goods' as MarketTab,
+  xTab: 'players' as ExchangeTab,
+  qty: 1,
+  parcelTo: '',
+  parcelItem: '',
+};
+
+let txN = 0;
+/** Unique per tap; the server drops a repeated one, so a double tap or a replay charges once. */
+function tx(game: GameApi): string {
+  txN += 1;
+  return `${game.state.activeId}.${Date.now().toString(36)}.${txN}.${Math.floor(Math.random() * 1e6).toString(36)}`;
+}
+
+const nm = (id: string) => {
+  const k = 'item.' + id;
+  const v = t(k);
+  return v !== k ? v : id;
+};
+const itemIcon = (id: string) => gi(id) || ITEMS[id as keyof typeof ITEMS]?.icon || '';
+const loc = (n: { ru: string; en: string }) => (getLocale() === 'ru' ? n.ru : n.en);
+const fill = (s: string, a: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(a[k] ?? ''));
+
+function who(state: GameState, id: string): string {
+  const p = state.players[id];
+  if (!p) return id;
+  if (id === state.activeId) return t('exch.you');
+  return t('together.char.' + p.char);
+}
+
+function bagKinds(state: GameState): Array<{ id: string; qty: number }> {
+  const out = new Map<string, number>();
+  for (const s of state.inventory) out.set(s.id, (out.get(s.id) ?? 0) + s.qty);
+  return [...out.entries()].map(([id, qty]) => ({ id, qty })).filter((x) => x.qty > 0 && x.id in ITEMS);
+}
+
+function carried(state: GameState, key: TradeKey): number {
+  return itemQty(state.inventory, STOCK_ITEM[key]);
+}
+
+/** Cheap fingerprint of everything these windows draw; hud re-renders only when it changes. */
+export function e1Signature(game: GameApi): string {
+  const s = game.state;
+  const near = marketNear(s);
+  const mk = s.market;
+  return JSON.stringify([
+    s.panel,
+    ui.mTab,
+    ui.xTab,
+    ui.qty,
+    s.coins,
+    s.inventory,
+    s.activeId,
+    near?.id,
+    near?.stock,
+    mk?.packs?.[s.activeId],
+    mk?.trades,
+    mk?.family,
+    mk?.parcels,
+    Object.keys(s.players),
+    exchangeCandidates(s),
+    s.player.mounted,
+  ]);
+}
+
+function tabs<T extends string>(cur: T, list: Array<[T, string]>, attr: string): string {
+  return `<div class="mk-tabs" role="tablist">${list
+    .map(([id, label]) => `<button type="button" class="mk-tab${cur === id ? ' on' : ''}" ${attr}="${id}">${esc(label)}</button>`)
+    .join('')}</div>`;
+}
+
+function qtyChips(): string {
+  return `<div class="mk-qty"><span>${esc(t('market.amount'))}</span>${[1, 5, 10]
+    .map((n) => `<button type="button" class="mk-chip${ui.qty === n ? ' on' : ''}" data-mq="${n}">${n}</button>`)
+    .join('')}</div>`;
+}
+
+// ------------------------------------------------------------------ market
+
+export function marketHtml(game: GameApi): string {
+  const s = game.state;
+  const near = marketNear(s);
+  const head = `<h3>${esc(t('market.title'))}${near ? ' · ' + esc(loc(near.name)) : ''}</h3>`;
+  const close = `<button type="button" data-x="1">${esc(t('ui.close'))}</button>`;
+  const wallet = `<div class="mk-wallet">${gi('coins') || '🪙'} <b>${s.coins}</b> ${esc(t('market.coins'))}</div>`;
+  const bar = tabs<MarketTab>(
+    ui.mTab,
+    [
+      ['goods', t('market.tab_goods')],
+      ['packs', t('market.tab_packs')],
+      ['parcels', t('market.tab_parcels')],
+    ],
+    'data-mt',
+  );
+  let body = '';
+  if (ui.mTab === 'packs') body = packsHtml(game, near?.id);
+  else if (!near) body = `<p class="mk-note">${esc(t('market.none'))}</p>`;
+  else if (ui.mTab === 'goods') body = goodsHtml(game, near.id);
+  else body = parcelsHtml(game, near.id);
+  return `${head}<div class="mk-sheet">${wallet}${bar}${body}</div>${close}`;
+}
+
+function goodsHtml(game: GameApi, villageId: string): string {
+  const s = game.state;
+  const m = villageMarket(s, villageId)!;
+  const bonus = marketBonus(s);
+  const n = ui.qty;
+  const rows = marketRows(s, villageId)
+    .map((r) => {
+      const buyCost = buyQuote(m, r.key, n, bonus);
+      const have = carried(s, r.key);
+      const sellGain = sellQuote(m, r.key, n, bonus);
+      const canBuy = r.buyable >= n && s.coins >= buyCost;
+      const canSell = have >= n && m.stock[r.key] + n <= m.cap;
+      const pct = Math.round(r.trend * 100);
+      const trend =
+        pct >= 8
+          ? `<i class="mk-tr up">▲ ${esc(t('market.dear'))}</i>`
+          : pct <= -8
+            ? `<i class="mk-tr down">▼ ${esc(t('market.cheap'))}</i>`
+            : '';
+      return `<div class="mk-row" data-k="${r.key}">
+        <span class="mk-ic">${itemIcon(r.item)}</span>
+        <span class="mk-nm"><b>${esc(nm(r.item))}</b><small>${esc(t('market.stock'))} ${r.stock} · ${esc(t('market.have'))} ${have}</small>${trend}</span>
+        <button type="button" class="mk-b buy" data-mb="${r.key}"${canBuy ? '' : ' disabled'}>${esc(t('market.buy'))} ×${n}<br><small>${buyCost}</small></button>
+        <button type="button" class="mk-b sell" data-ms="${r.key}"${canSell ? '' : ' disabled'}>${esc(t('market.sell'))} ×${n}<br><small>${sellGain}</small></button>
+      </div>`;
+    })
+    .join('');
+  return `${qtyChips()}<p class="mk-note">${esc(fill(t('market.fee'), { n: Math.round(SPREAD * 100) }))}</p>${rows}`;
+}
+
+function routeLine(game: GameApi, r: ReturnType<typeof packRoutes>[number]): string {
+  const s = game.state;
+  const to = villageMarket(s, r.to)!;
+  const from = villageMarket(s, r.from)!;
+  return fill(t('market.pack_route'), {
+    good: nm(STOCK_ITEM[r.key]),
+    from: loc(from.name),
+    to: loc(to.name),
+    dist: r.dist,
+    cost: r.cost,
+    payout: r.payout,
+    profit: r.profit,
+  });
+}
+
+function packsHtml(game: GameApi, here: string | undefined): string {
+  const s = game.state;
+  const pack = s.market.packs[s.activeId];
+  const best = packRoutes(s, undefined, 1)[0];
+  const parts: string[] = [];
+  parts.push(
+    `<p class="mk-best">${best ? esc(fill(t('market.pack_best'), { line: routeLine(game, best) })) : esc(t('market.pack_no_routes'))}</p>`,
+  );
+  parts.push(
+    `<p class="mk-note">${esc(
+      fill(t('market.pack_slow'), {
+        foot: PACK_SPEED_FOOT,
+        mounted: PACK_SPEED_MOUNTED,
+        cart: PACK_SPEED_CART,
+      }),
+    )}</p>`,
+  );
+  if (pack) {
+    const from = villageMarket(s, pack.from);
+    const to = here ? villageMarket(s, here) : null;
+    let deliver = '';
+    if (!to) deliver = `<p class="mk-note">${esc(t('market.none'))}</p>`;
+    else if (from && to.id === from.id) deliver = `<p class="mk-note">${esc(t('market.pack_from_here'))}</p>`;
+    else if (from) {
+      const pay = Math.floor(packPayout(from, to, pack.key, pack.qty) * (1 + marketBonus(s, hasCartNear(s, s.activeId) ? 0.05 : 0)));
+      const room = to.stock[pack.key] + pack.qty <= to.cap;
+      deliver = `<button type="button" class="mk-b big buy" data-pd="1"${room ? '' : ' disabled'}>${esc(fill(t('market.pack_deliver'), { n: pay }))}</button>${room ? '' : `<p class="mk-note">${esc(t('market.pack_full'))}</p>`}`;
+    }
+    parts.push(
+      `<div class="mk-card"><span class="mk-ic">${itemIcon(STOCK_ITEM[pack.key])}</span><span class="mk-nm"><b>${esc(
+        fill(t('market.pack_have'), { good: nm(STOCK_ITEM[pack.key]), n: pack.qty, from: from ? loc(from.name) : '?', paid: pack.paid }),
+      )}</b></span></div>${deliver}`,
+    );
+  } else if (here) {
+    const routes = packRoutes(s, here, 4);
+    if (!routes.length) parts.push(`<p class="mk-note">${esc(t('market.pack_none_here'))}</p>`);
+    for (const r of routes) {
+      const can = s.coins >= r.cost;
+      parts.push(
+        `<div class="mk-row"><span class="mk-ic">${itemIcon(STOCK_ITEM[r.key])}</span><span class="mk-nm"><b>${esc(
+          routeLine(game, r),
+        )}</b></span><button type="button" class="mk-b buy" data-pb="${r.key}" data-to="${r.to}"${can ? '' : ' disabled'}>${esc(
+          fill(t('market.pack_buy'), { n: PACK_UNITS }),
+        )}</button></div>`,
+      );
+    }
+  } else {
+    parts.push(`<p class="mk-note">${esc(t('market.none'))}</p>`);
+  }
+  if (s.familyMode) parts.push(`<p class="mk-note">${esc(t('market.pack_family'))}</p>`);
+  else {
+    const prey = Object.keys(s.market.packs).filter((id) => id !== s.activeId && nearBy(s, id));
+    parts.push(`<p class="mk-note">${esc(t('market.pack_hc'))}</p>`);
+    for (const id of prey)
+      parts.push(
+        `<div class="mk-row"><span class="mk-nm"><b>${esc(who(s, id))}</b></span><button type="button" class="mk-b sell" data-ps="${esc(id)}">${esc(t('market.pack_steal'))}</button></div>`,
+      );
+  }
+  return parts.join('');
+}
+
+function nearBy(s: GameState, id: string): boolean {
+  const a = s.slices[id]?.player.position;
+  if (!a) return false;
+  return Math.hypot(a.x - s.player.position.x, a.z - s.player.position.z) <= STEAL_R + 0.5;
+}
+
+function parcelsHtml(game: GameApi, here: string): string {
+  const s = game.state;
+  const kinds = bagKinds(s);
+  const people = Object.keys(s.players).filter((id) => s.players[id]!.profile !== undefined);
+  if (!people.includes(ui.parcelTo)) ui.parcelTo = people.find((id) => id !== s.activeId) ?? people[0] ?? '';
+  if (!kinds.some((k) => k.id === ui.parcelItem)) ui.parcelItem = kinds[0]?.id ?? '';
+  const waiting = parcelsFor(s, s.activeId, here);
+  const elsewhere = parcelsFor(s, s.activeId).length - waiting.length;
+  const opt = (v: string, label: string, cur: string) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  const send = `<div class="mk-card col"><b>${esc(t('market.parcel_title'))}</b>
+    <label class="mk-sel">${esc(t('market.parcel_to'))}<select data-pr="to">${people.map((id) => opt(id, who(s, id), ui.parcelTo)).join('')}</select></label>
+    <label class="mk-sel">${esc(t('market.parcel_item'))}<select data-pr="item">${kinds.map((k) => opt(k.id, `${nm(k.id)} (${k.qty})`, ui.parcelItem)).join('')}</select></label>
+    ${qtyChips()}
+    <button type="button" class="mk-b big" data-psend="1"${ui.parcelItem && s.coins >= POSTAGE && itemQty(s.inventory, ui.parcelItem as never) >= ui.qty ? '' : ' disabled'}>${esc(fill(t('market.parcel_send'), { n: POSTAGE }))}</button></div>`;
+  const list = waiting.length
+    ? waiting
+        .map(
+          (p) =>
+            `<div class="mk-row"><span class="mk-ic">${itemIcon(p.item)}</span><span class="mk-nm"><b>${esc(nm(p.item))} ×${p.qty}</b><small>${esc(who(s, p.from))}</small></span><button type="button" class="mk-b buy" data-pc="${esc(p.id)}">${esc(t('market.parcel_claim'))}</button></div>`,
+        )
+        .join('')
+    : `<p class="mk-note">${esc(t('market.parcel_none'))}</p>`;
+  return `${send}<h4 class="mk-h">${esc(t('market.parcel_waiting'))}</h4>${list}${elsewhere > 0 ? `<p class="mk-note">${esc(fill(t('market.parcel_elsewhere'), { n: elsewhere }))}</p>` : ''}`;
+}
+
+export function bindMarket(panel: HTMLElement, game: GameApi, rerender: () => void): void {
+  const sheet = panel.querySelector<HTMLElement>('.mk-sheet');
+  if (!sheet) return;
+  sheet.onclick = (ev) => {
+    const el = (ev.target as HTMLElement).closest<HTMLElement>('button');
+    if (!el || (el as HTMLButtonElement).disabled) return;
+    const d = el.dataset;
+    const s = game.state;
+    if (d.mt) ui.mTab = d.mt as MarketTab;
+    else if (d.mq) ui.qty = Number(d.mq);
+    else if (d.mb || d.ms) {
+      const near = marketNear(s);
+      if (!near) return;
+      game.command({ type: 'villageTrade', villageId: near.id, side: d.mb ? 'buy' : 'sell', key: (d.mb ?? d.ms)!, amount: ui.qty, txId: tx(game) });
+    } else if (d.pb) {
+      const near = marketNear(s);
+      if (near) game.command({ type: 'packBuy', villageId: near.id, key: d.pb, txId: tx(game) });
+    } else if (d.pd) game.command({ type: 'packDeliver', txId: tx(game) });
+    else if (d.ps) game.command({ type: 'packSteal', from: d.ps, txId: tx(game) });
+    else if (d.psend) {
+      const near = marketNear(s);
+      if (near && ui.parcelItem && ui.parcelTo)
+        game.command({ type: 'parcelSend', villageId: near.id, to: ui.parcelTo, item: ui.parcelItem, qty: ui.qty, txId: tx(game) });
+    } else if (d.pc) game.command({ type: 'parcelClaim', id: d.pc, txId: tx(game) });
+    else return;
+    rerender();
+  };
+  sheet.onchange = (ev) => {
+    const el = ev.target as HTMLSelectElement;
+    const k = el.dataset?.pr;
+    if (k === 'to') ui.parcelTo = el.value;
+    else if (k === 'item') ui.parcelItem = el.value;
+    else return;
+    rerender();
+  };
+}
+
+// ---------------------------------------------------------------- exchange
+
+export function exchangeHtml(game: GameApi): string {
+  const s = game.state;
+  const head = `<h3>${esc(t('exch.title'))}</h3>`;
+  const close = `<button type="button" data-x="1">${esc(t('ui.close'))}</button>`;
+  const x = exchangeOf(s, s.activeId);
+  const bar = x
+    ? ''
+    : tabs<ExchangeTab>(
+        ui.xTab,
+        [
+          ['players', t('exch.tab_players')],
+          ['family', t('exch.tab_family')],
+        ],
+        'data-xt',
+      );
+  let body = '';
+  if (x) body = openExchangeHtml(game, x);
+  else if (ui.xTab === 'family') body = familyHtml(game);
+  else body = candidatesHtml(game);
+  return `${head}<div class="mk-sheet">${bar}${body}</div>${close}`;
+}
+
+function candidatesHtml(game: GameApi): string {
+  const s = game.state;
+  const list = exchangeCandidates(s);
+  const rows = list
+    .map(
+      (id) =>
+        `<div class="mk-row"><span class="mk-nm"><b>${esc(who(s, id))}</b></span><button type="button" class="mk-b buy" data-xo="${esc(id)}">${esc(t('exch.invite'))}</button></div>`,
+    )
+    .join('');
+  return `<p class="mk-note">${esc(t('exch.hint'))}</p>${rows || `<p class="mk-note">${esc(fill(t('exch.none'), { n: EXCHANGE_R }))}</p>`}`;
+}
+
+function offerList(items: Record<string, number>, coins: number): string {
+  const rows = Object.entries(items)
+    .filter(([, q]) => q > 0)
+    .map(([id, q]) => `<span class="mk-chipv">${itemIcon(id)} ${esc(nm(id))} ×${q}</span>`);
+  if (coins > 0) rows.push(`<span class="mk-chipv">${gi('coins') || '🪙'} ${coins}</span>`);
+  return rows.join('') || `<span class="mk-note">${esc(t('exch.nothing'))}</span>`;
+}
+
+function openExchangeHtml(game: GameApi, x: NonNullable<ReturnType<typeof exchangeOf>>): string {
+  const s = game.state;
+  const me = s.activeId;
+  const other = partnerOf(x, me);
+  const mine = x.offer[me] ?? { coins: 0, items: {} };
+  const theirs = x.offer[other] ?? { coins: 0, items: {} };
+  const kinds = Object.keys(mine.items).filter((k) => mine.items[k]! > 0).length;
+  const rows = bagKinds(s)
+    .map((k) => {
+      const cur = mine.items[k.id] ?? 0;
+      const canAdd = cur < k.qty && (cur > 0 || kinds < EXCHANGE_MAX_KINDS);
+      return `<div class="mk-row"><span class="mk-ic">${itemIcon(k.id)}</span><span class="mk-nm"><b>${esc(nm(k.id))}</b><small>${k.qty}</small></span>
+        <span class="mk-step"><button type="button" class="mk-b" data-xi="${esc(k.id)}" data-d="-1"${cur > 0 ? '' : ' disabled'}>−</button><b>${cur}</b><button type="button" class="mk-b" data-xi="${esc(k.id)}" data-d="1"${canAdd ? '' : ' disabled'}>+</button></span></div>`;
+    })
+    .join('');
+  const coinRow = `<div class="mk-row"><span class="mk-ic">${gi('coins') || '🪙'}</span><span class="mk-nm"><b>${esc(t('exch.coins'))}</b><small>${s.coins}</small></span>
+    <span class="mk-step"><button type="button" class="mk-b" data-xc="-5"${mine.coins > 0 ? '' : ' disabled'}>−5</button><b>${mine.coins}</b><button type="button" class="mk-b" data-xc="5"${mine.coins + 5 <= s.coins ? '' : ' disabled'}>+5</button></span></div>`;
+  const iOk = !!x.ok[me];
+  const theyOk = !!x.ok[other];
+  const status = iOk
+    ? esc(t('exch.you_ok'))
+    : theyOk
+      ? esc(fill(t('exch.they_ok'), { who: who(s, other) }))
+      : esc(t('exch.waiting'));
+  return `<div class="mk-xwrap">
+    <div class="mk-xcol"><h4 class="mk-h">${esc(t('exch.you_give'))}</h4><div class="mk-offer">${offerList(mine.items, mine.coins)}</div>${coinRow}${rows}</div>
+    <div class="mk-xcol"><h4 class="mk-h">${esc(fill(t('exch.they_give'), { who: who(s, other) }))}</h4><div class="mk-offer">${offerList(theirs.items, theirs.coins)}</div>
+      <p class="mk-status${theyOk ? ' ok' : ''}">${theyOk ? '✓ ' : ''}${status}</p>
+      <div class="mk-xact"><button type="button" class="mk-b big buy" data-xok="${esc(x.id)}" data-rev="${x.rev}"${iOk ? ' disabled' : ''}>${esc(t('exch.confirm'))}</button>
+      <button type="button" class="mk-b big" data-xno="${esc(x.id)}">${esc(t('exch.cancel'))}</button></div></div>
+  </div>`;
+}
+
+function familyHtml(game: GameApi): string {
+  const s = game.state;
+  if (!s.familyMode) return `<p class="mk-note">${esc(t('fam.only_family'))}</p>`;
+  const f = s.market.family;
+  const canTake = canUseFamilyStore(s, s.activeId, 'take');
+  const stored = Object.entries(f.items).filter(([, q]) => q > 0);
+  const coins = `<div class="mk-row"><span class="mk-ic">${gi('coins') || '🪙'}</span><span class="mk-nm"><b>${esc(t('fam.coins'))} ${f.coins}</b><small>${s.coins}</small></span>
+    <button type="button" class="mk-b buy" data-fp="coins"${s.coins >= 5 ? '' : ' disabled'}>${esc(t('fam.put'))} 5</button>
+    <button type="button" class="mk-b sell" data-ft="coins"${canTake && f.coins >= 5 ? '' : ' disabled'}>${esc(t('fam.take'))} 5</button></div>`;
+  const inStore = stored.length
+    ? stored
+        .map(
+          ([id, q]) =>
+            `<div class="mk-row"><span class="mk-ic">${itemIcon(id)}</span><span class="mk-nm"><b>${esc(nm(id))} ×${q}</b></span><button type="button" class="mk-b sell" data-ft="${esc(id)}"${canTake ? '' : ' disabled'}>${esc(t('fam.take'))}</button></div>`,
+        )
+        .join('')
+    : `<p class="mk-note">${esc(t('fam.empty'))}</p>`;
+  const bag = bagKinds(s)
+    .map(
+      (k) =>
+        `<div class="mk-row"><span class="mk-ic">${itemIcon(k.id)}</span><span class="mk-nm"><b>${esc(nm(k.id))}</b><small>${k.qty}</small></span><button type="button" class="mk-b buy" data-fp="${esc(k.id)}">${esc(t('fam.put'))}</button></div>`,
+    )
+    .join('');
+  return `${qtyChips()}<p class="mk-note">${esc(canTake ? t('fam.hint') : t('fam.adults_only'))}</p>${coins}<h4 class="mk-h">${esc(t('fam.stored'))}</h4>${inStore}<h4 class="mk-h">${esc(t('fam.bag'))}</h4>${bag}`;
+}
+
+export function bindExchange(panel: HTMLElement, game: GameApi, rerender: () => void): void {
+  const sheet = panel.querySelector<HTMLElement>('.mk-sheet');
+  if (!sheet) return;
+  sheet.onclick = (ev) => {
+    const el = (ev.target as HTMLElement).closest<HTMLElement>('button');
+    if (!el || (el as HTMLButtonElement).disabled) return;
+    const d = el.dataset;
+    const s = game.state;
+    const x = exchangeOf(s, s.activeId);
+    if (d.mq) ui.qty = Number(d.mq);
+    else if (d.xt) ui.xTab = d.xt as ExchangeTab;
+    else if (d.xo) game.command({ type: 'exchangeOpen', with: d.xo, txId: tx(game) });
+    else if (d.xi && x) {
+      const mine = x.offer[s.activeId] ?? { coins: 0, items: {} };
+      const items = { ...mine.items };
+      items[d.xi] = Math.max(0, (items[d.xi] ?? 0) + Number(d.d));
+      if (!items[d.xi]) delete items[d.xi];
+      game.command({ type: 'exchangeOffer', id: x.id, items, coins: mine.coins });
+    } else if (d.xc && x) {
+      const mine = x.offer[s.activeId] ?? { coins: 0, items: {} };
+      game.command({ type: 'exchangeOffer', id: x.id, items: { ...mine.items }, coins: Math.max(0, mine.coins + Number(d.xc)) });
+    } else if (d.xok) game.command({ type: 'exchangeConfirm', id: d.xok, rev: Number(d.rev) });
+    else if (d.xno) game.command({ type: 'exchangeCancel', id: d.xno });
+    else if (d.fp) game.command(familyCmd('familyPut', d.fp, game));
+    else if (d.ft) game.command(familyCmd('familyTake', d.ft, game));
+    else return;
+    rerender();
+  };
+}
+
+function familyCmd(type: 'familyPut' | 'familyTake', what: string, game: GameApi) {
+  return what === 'coins'
+    ? { type, coins: 5, txId: tx(game) }
+    : { type, item: what, qty: ui.qty, txId: tx(game) };
+}
+
+/** Who this phone's player is in an exchange partner list; used by the toast hint. */
+export function marketHint(game: GameApi): boolean {
+  return !!marketNear(game.state);
+}

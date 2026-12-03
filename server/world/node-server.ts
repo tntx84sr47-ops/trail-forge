@@ -28,7 +28,7 @@ const store: Store = {
 
 const hub = new Hub(store);
 await hub.init();
-/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/story?room. Never on in production. */
+/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room. Never on in production. */
 function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {
   const u = new URL(req.url ?? '/', 'http://x');
   if (!u.pathname.startsWith('/tf-test/')) return false;
@@ -54,6 +54,24 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
   if (u.pathname === '/tf-test/give' && st.players[id]) {
     const inv = id === st.activeId ? st.inventory : st.slices[id]!.inventory;
     addItem(inv, q.get('item') as ItemId, +(q.get('qty') ?? 1));
+    res.end('{"ok":true}');
+    return true;
+  }
+  if (u.pathname === '/tf-test/stock') {
+    const v = st.villages.find((x) => x.id === q.get('village'));
+    const key = q.get('key') as keyof NonNullable<typeof v>['stock'];
+    if (!v || !(key in v.stock)) {
+      res.end('{"ok":false}');
+      return true;
+    }
+    v.stock[key] = +(q.get('n') ?? 0);
+    res.end('{"ok":true}');
+    return true;
+  }
+  if (u.pathname === '/tf-test/coins' && st.players[id]) {
+    const n = +(q.get('n') ?? 0);
+    if (id === st.activeId) st.coins = n;
+    else st.slices[id]!.coins = n;
     res.end('{"ok":true}');
     return true;
   }
