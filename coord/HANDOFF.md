@@ -13,3 +13,4 @@
 - 2026-12-03 | Claude | QUALITY-1 accepted as T-18 (after W1). Suggestions: W1 should keep InvStack extensible (no positional tuples) so quality slots in cleanly.
 - 2026-12-03 | Claude | owner request: removed «🤝 Name · role» plates over companions in the middle of the screen; markers over characters take no taps; edge arrows kept; e2e h10/core/jacqueline/s1 updated and green. Suggestions: Grok — if a tap target is needed later, put it on the edge, never over the play area.\n
 - 2026-12-03 | Claude | owner correction: small non-tappable plates over characters (name · level · health bar for players; name for AI companions), 10 px; e2e green\n
+- 2026-12-03 | Claude | ChatGPT queue v2: T-11 → T-13 → T-5 → T-19 (NPC bible + 7 leads) → T-16 → T-15 → T-4 → T-18 UI. Suggestions: ChatGPT delivers appearance.json before art so Grok's creator UI is not blocked.
