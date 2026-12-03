@@ -1,0 +1,194 @@
+[
+  {
+    "asset": "calm_victory.mp3",
+    "bytes": 40455,
+    "duration": 10.0,
+    "peak_dbfs": -10.643
+  },
+  {
+    "asset": "dungeon-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.75
+  },
+  {
+    "asset": "dungeon-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.422
+  },
+  {
+    "asset": "dungeon-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.733
+  },
+  {
+    "asset": "festival.mp3",
+    "bytes": 512435,
+    "duration": 128.0,
+    "peak_dbfs": -11.588
+  },
+  {
+    "asset": "florida-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.824
+  },
+  {
+    "asset": "florida-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -11.524
+  },
+  {
+    "asset": "florida-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.59
+  },
+  {
+    "asset": "florida-coast-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.74
+  },
+  {
+    "asset": "florida-coast-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.357
+  },
+  {
+    "asset": "florida-coast-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.486
+  },
+  {
+    "asset": "forest-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.785
+  },
+  {
+    "asset": "forest-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.529
+  },
+  {
+    "asset": "forest-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.928
+  },
+  {
+    "asset": "heal.mp3",
+    "bytes": 24468,
+    "duration": 6.0,
+    "peak_dbfs": -11.684
+  },
+  {
+    "asset": "home-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.764
+  },
+  {
+    "asset": "home-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.767
+  },
+  {
+    "asset": "home-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.385
+  },
+  {
+    "asset": "journal.mp3",
+    "bytes": 16526,
+    "duration": 4.0,
+    "peak_dbfs": -11.755
+  },
+  {
+    "asset": "lakeside-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.314
+  },
+  {
+    "asset": "lakeside-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.91
+  },
+  {
+    "asset": "lakeside-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.396
+  },
+  {
+    "asset": "lantern.mp3",
+    "bytes": 96461,
+    "duration": 24.0,
+    "peak_dbfs": -11.366
+  },
+  {
+    "asset": "meadow-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.457
+  },
+  {
+    "asset": "meadow-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -12.862
+  },
+  {
+    "asset": "meadow-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.163
+  },
+  {
+    "asset": "moontrail-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.806
+  },
+  {
+    "asset": "moontrail-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.686
+  },
+  {
+    "asset": "moontrail-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.053
+  },
+  {
+    "asset": "ridge-0.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -13.809
+  },
+  {
+    "asset": "ridge-1.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.154
+  },
+  {
+    "asset": "ridge-2.mp3",
+    "bytes": 64487,
+    "duration": 16.0,
+    "peak_dbfs": -14.422
+  }
+]
