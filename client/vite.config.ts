@@ -22,7 +22,17 @@ function serverUrl() {
   }
 }
 
+function loadingTips() {
+  const file = path.resolve(__dirname, '../data/story/tips.json');
+  const tips = (JSON.parse(fs.readFileSync(file, 'utf8')).tips as { ru: string; en: string }[]).map((t) => ({ ru: t.ru, en: t.en }));
+  return {
+    name: 'tf-loading-tips',
+    transformIndexHtml: (html: string) => html.replace('/*__TF_TIPS__*/[]', () => JSON.stringify(tips).replace(/</g, '\\u003c')),
+  };
+}
+
 export default defineConfig({
+  plugins: [loadingTips()],
   base: './',
   define: {
     'import.meta.env.VITE_TF_SERVER': JSON.stringify(serverUrl()),
