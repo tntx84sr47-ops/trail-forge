@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import {
   ITEMS,
@@ -706,6 +707,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (placeId === 'workbench') state.workbenchTier = Math.max(state.workbenchTier, 1) as 1 | 2 | 3;
       if (placeId === 'workbench_2') state.workbenchTier = Math.max(state.workbenchTier, 2) as 1 | 2 | 3;
       if (placeId === 'workbench_3') state.workbenchTier = 3;
+      questEmit(state, `build:${placeId}`, { events: pending });
       pending.push({ type: 'build', id: placeId });
     } else if (r.qty > 0) {
       addItem(state.inventory, r.output, r.qty * qty);
@@ -867,6 +869,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   let uid = 1;
   let discTimer = 0;
 
+  let questScan = 0;
   const storyEnv = () => ({ events: pending, day: Math.floor(state.simTime / DAY_SEC) });
   const marketEnv = () => ({
     events: pending,
@@ -1530,6 +1533,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickStoryWorld(state, dt, storyEnv());
       tickMarket(state, marketEnv());
       tickMobs(state, dt, { events: pending, heightAt });
+      for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
+      tickQuests(state, dt, { events: pending });
       discTimer += dt;
       if (discTimer > 0.5) {
         discTimer = 0;
@@ -2550,6 +2555,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (placed.id === 'cart') {
             state.cart = { id: placed.uid, x: placed.x, y: placed.y, z: placed.z, yaw: placed.rot, hitchedHorseId: null };
           }
+          questEmit(state, `build:${placed.id}`, { events: pending });
           pending.push({ type: 'build', id: placed.uid }, { type: 'fx', name: 'place', x: placed.x, y: placed.y, z: placed.z });
           break;
         }
@@ -2849,6 +2855,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           {
             state.story = initialStory(computeStorySites(camp, lake, heightAt, waterLevel));
             state.market = initialMarket();
+            delete state.quests;
           }
           pending.push({ type: 'toast', key: 'toast.new_game' });
           break;
@@ -3060,6 +3067,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'setControlProfile':
         case 'storyMini':
           storyCommand(state, cmd, storyEnv());
+          break;
+        case 'questScene':
+        case 'questSignal':
+          questCommand(state, cmd, { events: pending });
           break;
         case 'setPin': {
           if (!/^\d{4,6}$/.test(cmd.pin)) {
@@ -3702,6 +3713,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       for (const k of Object.keys(target)) delete target[k];
       Object.assign(target, parsed.state);
       ensureStory(state, computeStorySites(camp, lake, heightAt, waterLevel));
+      ensureQuests(state);
       state.labor.lastWallMs = Date.now();
       for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
       weatherT = parsed.weatherT;
@@ -3732,6 +3744,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       return hashJson(jsonState());
     },
     drainEvents() {
+      questScan = 0;
       return pending.splice(0, pending.length);
     },
     fastForward(days: number) {

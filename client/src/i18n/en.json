@@ -1020,5 +1020,13 @@
   "story.slot_adam_sun": "Adam's sun",
   "story.slot_signed_cast": "Signed cast",
   "mini.draw": "Adam's sun",
-  "mini.draw_d": "Connect the dots in order"
+  "mini.draw_d": "Connect the dots in order",
+  "toast.quest_start": "New chapter: {chapter}",
+  "toast.quest_step": "Next goal — check the marker",
+  "toast.quest_done": "Chapter {chapter} complete",
+  "toast.quest_reward": "Reward: {coins} coins",
+  "toast.quest_start.kid": "New adventure!",
+  "toast.quest_step.kid": "Follow the marker",
+  "toast.quest_done.kid": "Chapter done!",
+  "toast.quest_reward.kid": "Coins: {coins}"
 }

@@ -1,0 +1,1148 @@
+{
+ "version": 1,
+ "policy": {
+  "perStepRewardMax": {
+   "coins": 150
+  },
+  "perQuestRewardMax": {
+   "coins": 500,
+   "items": 12
+  },
+  "rules": [
+   "A reward is claimed once per world (quest id + step id): repeated signals, reloads and rejoining never pay twice.",
+   "items and coins go to every online human (the whole family shares the moment); a player who joins later gets nothing back, the journal page is shared.",
+   "world_once flags (lantern lit, map unlocked, companion) are world state, set once, never per player.",
+   "No quest reward is a weapon, armor, or gunpowder; items are materials, food, cloth.",
+   "Hardcore and Family pay the same; Hardcore only differs in which steps appear (mode)."
+  ]
+ },
+ "signals": {
+  "scene:<id>": "the client finished showing a dialog scene (command questScene)",
+  "enter:<village id>": "Q1 itself: the player is within the village radius (checked once a second)",
+  "talk:<npc>": "interact with an NPC / villager (interact event targetId)",
+  "gather:<item>": "gatherHit event (Q1 derives it)",
+  "craft:<item>": "craft event (Q1 derives it)",
+  "build:<id>": "build event (Q1 derives it, prefix match on the buildable id)",
+  "calm:<mob>": "mob event 'calmed'/'dissolve' (Q1 derives it from B1)",
+  "boss:<boss id>": "boss calmed or defeated (B1 stage 2)",
+  "poi:<id>": "player entered a story place (G6 regions / dungeons)",
+  "puzzle:<id>": "a cooperative puzzle solved",
+  "lantern:<region>": "a regional lantern lit",
+  "trade:delivery": "E1 trade-pack delivery completed; trade:pack_buy: a pack was bought",
+  "rescue:<kind>": "an NPC freed/helped",
+  "find:<kind>": "a clue found",
+  "nest:burn": "a mistling nest burned",
+  "night:survived": "a night defense ended",
+  "event:<id>": "a scripted world event ended",
+  "prepare:hurricane": "storm preparations done",
+  "horse:chase_done": "mounted chase finished",
+  "draw:adam_scribble": "Little Explorer scribble saved",
+  "choice:<id>": "a story choice taken"
+ },
+ "quests": [
+  {
+   "id": "prologue",
+   "chapter": 0,
+   "requires": [],
+   "steps": [
+    {
+     "id": "arrive",
+     "scene": "pro_arrive",
+     "goal": {
+      "signal": "scene:pro_arrive",
+      "n": 1
+     }
+    },
+    {
+     "id": "cast",
+     "scene": "pro_cast",
+     "goal": {
+      "signal": "scene:pro_cast",
+      "n": 1
+     }
+    },
+    {
+     "id": "first_murk",
+     "scene": "pro_mist",
+     "goal": {
+      "signal": "scene:pro_mist",
+      "n": 1
+     }
+    },
+    {
+     "id": "fawn_1",
+     "scene": "pro_fawn",
+     "goal": {
+      "signal": "scene:pro_fawn",
+      "n": 1
+     }
+    },
+    {
+     "id": "lantern_found",
+     "scene": "pro_lantern_found",
+     "goal": {
+      "signal": "scene:pro_lantern_found",
+      "n": 1
+     }
+    },
+    {
+     "id": "lantern_lit",
+     "scene": "pro_lantern_lit",
+     "goal": {
+      "signal": "scene:pro_lantern_lit",
+      "n": 1
+     }
+    }
+   ],
+   "mirror": "lanternLit",
+   "village": "lakeside",
+   "reward": {
+    "journal": [
+     "iva_01"
+    ]
+   }
+  },
+  {
+   "id": "cast_signatures",
+   "chapter": 0,
+   "requires": [
+    "prologue"
+   ],
+   "steps": [
+    {
+     "id": "start",
+     "scene": "cast_sign_start",
+     "goal": {
+      "signal": "scene:cast_sign_start",
+      "n": 1
+     }
+    },
+    {
+     "id": "sign_marta",
+     "scene": "cast_sign_marta",
+     "goal": {
+      "signal": "talk:marta",
+      "n": 1
+     }
+    },
+    {
+     "id": "sign_fisher",
+     "scene": "cast_sign_fisher",
+     "goal": {
+      "signal": "talk:fisher",
+      "n": 1
+     }
+    },
+    {
+     "id": "sign_adam",
+     "scene": "cast_sign_adam",
+     "goal": {
+      "signal": "draw:adam_scribble",
+      "n": 1
+     }
+    },
+    {
+     "id": "cast_off",
+     "scene": "cast_off",
+     "goal": {
+      "signal": "scene:cast_off",
+      "n": 1
+     }
+    }
+   ],
+   "side": true,
+   "village": "lakeside",
+   "reward": {
+    "items": {
+     "bread": 2
+    },
+    "flags": [
+     "cosmetic:signature_cast"
+    ]
+   }
+  },
+  {
+   "id": "ch1_bridge",
+   "chapter": 1,
+   "requires": [
+    "prologue"
+   ],
+   "steps": [
+    {
+     "id": "meet_marta",
+     "scene": "ch1_marta_meet",
+     "goal": {
+      "signal": "scene:ch1_marta_meet",
+      "n": 1
+     }
+    },
+    {
+     "id": "choose_way",
+     "scene": "ch1_choice",
+     "goal": {
+      "signal": "scene:ch1_choice",
+      "n": 1
+     }
+    },
+    {
+     "id": "build_bridge",
+     "scene": "ch1_build",
+     "goal": {
+      "signal": "scene:ch1_build",
+      "n": 1
+     }
+    },
+    {
+     "id": "ferry_deal",
+     "scene": "ch1_ferry",
+     "goal": {
+      "signal": "scene:ch1_ferry",
+      "n": 1
+     }
+    },
+    {
+     "id": "night_defense",
+     "scene": "ch1_night",
+     "goal": {
+      "signal": "scene:ch1_night",
+      "n": 1
+     }
+    },
+    {
+     "id": "done",
+     "scene": "ch1_done",
+     "goal": {
+      "signal": "scene:ch1_done",
+      "n": 1
+     }
+    }
+   ],
+   "mirror": "crossing",
+   "village": "lakeside",
+   "reward": {
+    "journal": [
+     "iva_02"
+    ]
+   }
+  },
+  {
+   "id": "ch2_net",
+   "chapter": 2,
+   "requires": [
+    "ch1_bridge"
+   ],
+   "steps": [
+    {
+     "id": "missing_fishers",
+     "scene": "ch2_missing",
+     "goal": {
+      "signal": "scene:ch2_missing",
+      "n": 1
+     }
+    },
+    {
+     "id": "fisher_found",
+     "scene": "ch2_found",
+     "goal": {
+      "signal": "scene:ch2_found",
+      "n": 1
+     }
+    },
+    {
+     "id": "boss_il",
+     "scene": "ch2_boss_intro",
+     "goal": {
+      "signal": "scene:ch2_boss_intro",
+      "n": 1
+     }
+    },
+    {
+     "id": "il_calmed",
+     "scene": "ch2_il_calm",
+     "goal": {
+      "signal": "scene:ch2_il_calm",
+      "n": 1
+     }
+    },
+    {
+     "id": "lantern_on_bottom",
+     "scene": "ch2_lantern_bottom",
+     "goal": {
+      "signal": "scene:ch2_lantern_bottom",
+      "n": 1
+     }
+    }
+   ],
+   "mirror": "ilCalmed",
+   "village": "lakeside",
+   "reward": {
+    "journal": [
+     "iva_03"
+    ]
+   }
+  },
+  {
+   "id": "ch3_shrine",
+   "chapter": 3,
+   "requires": [
+    "ch2_net"
+   ],
+   "steps": [
+    {
+     "id": "enter",
+     "scene": "ch3_enter",
+     "goal": {
+      "signal": "poi:moon_grotto",
+      "n": 1
+     }
+    },
+    {
+     "id": "grotto",
+     "scene": "ch3_grotto",
+     "goal": {
+      "signal": "puzzle:moon_plates",
+      "n": 1
+     }
+    },
+    {
+     "id": "crew_marks",
+     "scene": "ch3_marks",
+     "goal": {
+      "signal": "find:crew_mark",
+      "n": 3
+     }
+    },
+    {
+     "id": "boss_tinnik",
+     "scene": "ch3_tinnik",
+     "goal": {
+      "signal": "boss:boss_tinnik",
+      "n": 1
+     }
+    },
+    {
+     "id": "lake_lantern_lit",
+     "scene": "ch3_lantern_lit",
+     "goal": {
+      "signal": "lantern:lake",
+      "n": 1
+     }
+    }
+   ],
+   "village": "lakeside",
+   "world_once": [
+    "unlock:lake_lantern"
+   ],
+   "reward": {
+    "journal": [
+     "iva_04"
+    ],
+    "coins": 80,
+    "flags": [
+     "unlock:lake_lantern"
+    ]
+   }
+  },
+  {
+   "id": "ch4_thorn",
+   "chapter": 4,
+   "requires": [
+    "ch3_shrine"
+   ],
+   "steps": [
+    {
+     "id": "arrive",
+     "scene": "ch4_arrive",
+     "goal": {
+      "signal": "enter:forest",
+      "n": 1
+     }
+    },
+    {
+     "id": "craft_lightlamp",
+     "scene": "ch4_lightlamp",
+     "goal": {
+      "signal": "craft:light_lamp",
+      "n": 1
+     }
+    },
+    {
+     "id": "burn_nests",
+     "scene": "ch4_nests",
+     "goal": {
+      "signal": "nest:burn",
+      "n": 4
+     }
+    },
+    {
+     "id": "rebuild_sawmill",
+     "scene": "ch4_sawmill",
+     "goal": {
+      "signal": "build:sawmill",
+      "n": 1
+     }
+    },
+    {
+     "id": "night_defense",
+     "scene": "ch4_night",
+     "goal": {
+      "signal": "night:survived",
+      "n": 1
+     }
+    },
+    {
+     "id": "done",
+     "scene": "ch4_done",
+     "goal": {
+      "signal": "scene:ch4_done",
+      "n": 1
+     }
+    }
+   ],
+   "village": "forest",
+   "reward": {
+    "journal": [
+     "iva_05"
+    ],
+    "coins": 90,
+    "items": {
+     "plank": 6,
+     "rope": 2
+    }
+   }
+  },
+  {
+   "id": "ch5_breakwood",
+   "chapter": 5,
+   "requires": [
+    "ch4_thorn"
+   ],
+   "steps": [
+    {
+     "id": "storehouse",
+     "scene": "ch5_ruins",
+     "goal": {
+      "signal": "poi:breakwood_ruins",
+      "n": 1
+     }
+    },
+    {
+     "id": "build_trap",
+     "scene": "ch5_trap",
+     "goal": {
+      "signal": "build:trap",
+      "n": 1
+     }
+    },
+    {
+     "id": "boss_breakwood",
+     "scene": "ch5_boss",
+     "goal": {
+      "signal": "boss:boss_breakwood",
+      "n": 1
+     }
+    },
+    {
+     "id": "calmed",
+     "scene": "ch5_calm",
+     "goal": {
+      "signal": "scene:ch5_calm",
+      "n": 1
+     }
+    }
+   ],
+   "village": "forest",
+   "note": "Adam/Little Explorer highlights the tracks.",
+   "reward": {
+    "journal": [
+     "iva_06"
+    ],
+    "coins": 100
+   }
+  },
+  {
+   "id": "ch6_roots",
+   "chapter": 6,
+   "requires": [
+    "ch5_breakwood"
+   ],
+   "steps": [
+    {
+     "id": "enter",
+     "scene": "ch6_enter",
+     "goal": {
+      "signal": "poi:root_caves",
+      "n": 1
+     }
+    },
+    {
+     "id": "light_maze",
+     "scene": "ch6_roots",
+     "goal": {
+      "signal": "puzzle:roots_light",
+      "n": 1
+     }
+    },
+    {
+     "id": "boss_thorn_queen",
+     "scene": "ch6_queen",
+     "goal": {
+      "signal": "boss:boss_thorn_queen",
+      "n": 1
+     }
+    },
+    {
+     "id": "forest_lantern_lit",
+     "scene": "ch6_lantern",
+     "goal": {
+      "signal": "lantern:forest",
+      "n": 1
+     }
+    }
+   ],
+   "village": "forest",
+   "world_once": [
+    "unlock:forest_lantern"
+   ],
+   "reward": {
+    "journal": [
+     "iva_07"
+    ],
+    "coins": 120,
+    "flags": [
+     "unlock:forest_lantern"
+    ]
+   }
+  },
+  {
+   "id": "ch7_horses",
+   "chapter": 7,
+   "requires": [
+    "ch6_roots"
+   ],
+   "steps": [
+    {
+     "id": "arrive",
+     "scene": "ch7_meadow",
+     "goal": {
+      "signal": "enter:meadow",
+      "n": 1
+     }
+    },
+    {
+     "id": "track",
+     "scene": "ch7_tracks",
+     "goal": {
+      "signal": "poi:cart_tracks",
+      "n": 1
+     }
+    },
+    {
+     "id": "meet_scout",
+     "scene": "ch7_scout",
+     "goal": {
+      "signal": "talk:crew_scout",
+      "n": 1
+     }
+    },
+    {
+     "id": "fork",
+     "goals": [
+      {
+       "signal": "trade:pack_buy",
+       "n": 1,
+       "scene": "ch7_trade"
+      },
+      {
+       "signal": "horse:chase_done",
+       "n": 1,
+       "scene": "ch7_chase"
+      }
+     ]
+    },
+    {
+     "id": "done",
+     "scene": "ch7_done",
+     "goal": {
+      "signal": "scene:ch7_done",
+      "n": 1
+     }
+    }
+   ],
+   "village": "meadow",
+   "note": "Both paths return the herd; the horse name is chosen by the player.",
+   "reward": {
+    "journal": [
+     "iva_08",
+     "iva_09"
+    ],
+    "coins": 140,
+    "flags": [
+     "horse:starlet"
+    ]
+   }
+  },
+  {
+   "id": "ch8_fair",
+   "chapter": 8,
+   "requires": [
+    "ch7_horses"
+   ],
+   "steps": [
+    {
+     "id": "mill_money",
+     "scene": "ch8_mill",
+     "goal": {
+      "signal": "trade:delivery",
+      "n": 3
+     }
+    },
+    {
+     "id": "fence_lights",
+     "scene": "ch8_fence",
+     "goal": {
+      "signal": "build:fence_lamp",
+      "n": 4
+     }
+    },
+    {
+     "id": "night_of_lanterns",
+     "scene": "ch8_night",
+     "goal": {
+      "signal": "event:night_of_lanterns",
+      "n": 1
+     }
+    },
+    {
+     "id": "meadow_lantern_lit",
+     "scene": "ch8_lantern",
+     "goal": {
+      "signal": "lantern:meadow",
+      "n": 1
+     }
+    }
+   ],
+   "village": "meadow",
+   "world_once": [
+    "unlock:meadow_lantern"
+   ],
+   "reward": {
+    "journal": [
+     "iva_10"
+    ],
+    "coins": 150,
+    "flags": [
+     "unlock:meadow_lantern"
+    ]
+   }
+  },
+  {
+   "id": "ch9_mines",
+   "chapter": 9,
+   "requires": [
+    "ch8_fair"
+   ],
+   "steps": [
+    {
+     "id": "arrive",
+     "scene": "ch9_ridge",
+     "goal": {
+      "signal": "enter:ridge",
+      "n": 1
+     }
+    },
+    {
+     "id": "carts_levers",
+     "scene": "ch9_carts",
+     "goal": {
+      "signal": "puzzle:mine_carts",
+      "n": 1
+     }
+    },
+    {
+     "id": "rescue",
+     "scene": "ch9_miners",
+     "goal": {
+      "signal": "rescue:miner",
+      "n": 3
+     }
+    },
+    {
+     "id": "boss_golem",
+     "scene": "ch9_golem",
+     "goal": {
+      "signal": "boss:boss_artel_golem",
+      "n": 1
+     }
+    },
+    {
+     "id": "done",
+     "scene": "ch9_done",
+     "goal": {
+      "signal": "scene:ch9_done",
+      "n": 1
+     }
+    }
+   ],
+   "village": "ridge",
+   "world_once": [
+    "unlock:forge"
+   ],
+   "reward": {
+    "journal": [
+     "iva_11",
+     "iva_12"
+    ],
+    "coins": 180,
+    "items": {
+     "ingot": 4
+    },
+    "flags": [
+     "unlock:forge",
+     "item:moonstone"
+    ]
+   }
+  },
+  {
+   "id": "ch10_summit",
+   "chapter": 10,
+   "requires": [
+    "ch9_mines"
+   ],
+   "steps": [
+    {
+     "id": "climb",
+     "scene": "ch10_climb",
+     "goal": {
+      "signal": "poi:summit_trail",
+      "n": 1
+     }
+    },
+    {
+     "id": "storm",
+     "scene": "ch10_storm",
+     "goal": {
+      "signal": "event:summit_storm",
+      "n": 1
+     }
+    },
+    {
+     "id": "mountain_lantern_lit",
+     "scene": "ch10_lantern",
+     "goal": {
+      "signal": "lantern:mountain",
+      "n": 1
+     }
+    }
+   ],
+   "village": "ridge",
+   "world_once": [
+    "unlock:mountain_lantern",
+    "unlock:florida_map"
+   ],
+   "reward": {
+    "journal": [
+     "iva_13"
+    ],
+    "coins": 220,
+    "flags": [
+     "unlock:mountain_lantern",
+     "unlock:florida_map"
+    ],
+    "items": {
+     "cloth": 4
+    }
+   }
+  },
+  {
+   "id": "ch11_hurricane",
+   "chapter": 11,
+   "requires": [
+    "ch10_summit"
+   ],
+   "steps": [
+    {
+     "id": "arrive",
+     "scene": "ch11_arrive",
+     "goal": {
+      "signal": "enter:florida-coast",
+      "n": 1
+     }
+    },
+    {
+     "id": "prepare",
+     "scene": "ch11_prepare",
+     "goal": {
+      "signal": "prepare:hurricane",
+      "n": 1
+     }
+    },
+    {
+     "id": "shelter",
+     "scene": "ch11_storm",
+     "goal": {
+      "signal": "event:hurricane_survived",
+      "n": 1
+     }
+    },
+    {
+     "id": "rebuild",
+     "scene": "ch11_after",
+     "goal": {
+      "signal": "build:repair",
+      "n": 5
+     }
+    }
+   ],
+   "village": "florida-coast",
+   "reward": {
+    "journal": [
+     "iva_14"
+    ],
+    "coins": 200,
+    "items": {
+     "plank": 8
+    }
+   }
+  },
+  {
+   "id": "ch12_invasive",
+   "chapter": 12,
+   "requires": [
+    "ch11_hurricane"
+   ],
+   "steps": [
+    {
+     "id": "iguanas",
+     "scene": "ch12_iguanas",
+     "goal": {
+      "signal": "calm:iguana",
+      "n": 6
+     }
+    },
+    {
+     "id": "crates",
+     "scene": "ch12_crates",
+     "goal": {
+      "signal": "gather:crate",
+      "n": 4
+     }
+    },
+    {
+     "id": "boss_python",
+     "scene": "ch12_python",
+     "goal": {
+      "signal": "boss:boss_python_king",
+      "n": 1
+     }
+    },
+    {
+     "id": "done",
+     "scene": "ch12_done",
+     "goal": {
+      "signal": "scene:ch12_done",
+      "n": 1
+     }
+    }
+   ],
+   "village": "florida-coast",
+   "world_once": [
+    "unlock:canoe"
+   ],
+   "reward": {
+    "journal": [
+     "iva_15"
+    ],
+    "coins": 240,
+    "flags": [
+     "unlock:canoe",
+     "cosmetic:ranger_badge"
+    ]
+   }
+  },
+  {
+   "id": "ch13_galleon",
+   "chapter": 13,
+   "requires": [
+    "ch12_invasive"
+   ],
+   "steps": [
+    {
+     "id": "low_tide",
+     "scene": "ch13_tide",
+     "goal": {
+      "signal": "poi:galleon",
+      "n": 1
+     }
+    },
+    {
+     "id": "hold",
+     "scene": "ch13_hold",
+     "goal": {
+      "signal": "gather:wreck_cargo",
+      "n": 3
+     }
+    },
+    {
+     "id": "boss_crab",
+     "scene": "ch13_crab",
+     "goal": {
+      "signal": "boss:boss_hermit_crab",
+      "n": 1
+     }
+    },
+    {
+     "id": "done",
+     "scene": "ch13_done",
+     "goal": {
+      "signal": "scene:ch13_done",
+      "n": 1
+     }
+    }
+   ],
+   "village": "florida-coast",
+   "reward": {
+    "journal": [
+     "iva_16"
+    ],
+    "coins": 260,
+    "items": {
+     "cloth": 4,
+     "leather": 2
+    }
+   }
+  },
+  {
+   "id": "ch14_lighthouse",
+   "chapter": 14,
+   "requires": [
+    "ch13_galleon"
+   ],
+   "steps": [
+    {
+     "id": "sneak",
+     "scene": "ch14_fort",
+     "goal": {
+      "signal": "poi:crew_fort",
+      "n": 1
+     }
+    },
+    {
+     "id": "free_prisoners",
+     "scene": "ch14_free",
+     "goal": {
+      "signal": "rescue:prisoner",
+      "n": 3
+     }
+    },
+    {
+     "id": "boss_soot",
+     "scene": "ch14_soot",
+     "goal": {
+      "signal": "boss:boss_captain_soot",
+      "n": 1
+     }
+    },
+    {
+     "id": "soot_escapes",
+     "scene": "ch14_escape",
+     "goal": {
+      "signal": "scene:ch14_escape",
+      "n": 1
+     }
+    },
+    {
+     "id": "surf_lighthouse_lit",
+     "scene": "ch14_light",
+     "goal": {
+      "signal": "lantern:surf",
+      "n": 1
+     }
+    }
+   ],
+   "village": "florida-coast",
+   "world_once": [
+    "unlock:surf_lantern"
+   ],
+   "reward": {
+    "journal": [
+     "iva_17"
+    ],
+    "coins": 300,
+    "flags": [
+     "unlock:surf_lantern"
+    ]
+   }
+  },
+  {
+   "id": "ch15_sink",
+   "chapter": 15,
+   "requires": [
+    "ch14_lighthouse"
+   ],
+   "steps": [
+    {
+     "id": "descend",
+     "scene": "ch15_descend",
+     "goal": {
+      "signal": "poi:sink",
+      "n": 1
+     }
+    },
+    {
+     "id": "river",
+     "scene": "ch15_river",
+     "goal": {
+      "signal": "puzzle:river_light",
+      "n": 1
+     }
+    },
+    {
+     "id": "boss_soot_murk",
+     "scene": "ch15_soot_murk",
+     "goal": {
+      "signal": "boss:boss_soot_murk",
+      "n": 1
+     }
+    },
+    {
+     "id": "soot_rescued",
+     "scene": "ch15_rescued",
+     "goal": {
+      "signal": "scene:ch15_rescued",
+      "n": 1
+     },
+     "mode": "family"
+    },
+    {
+     "id": "hardcore_choice",
+     "scene": "ch15_hardcore",
+     "goals": [
+      {
+       "signal": "choice:soot_spare",
+       "n": 1,
+       "next": "$end",
+       "flag": "soot_spared"
+      },
+      {
+       "signal": "choice:soot_fight",
+       "n": 1
+      }
+     ],
+     "mode": "hardcore"
+    },
+    {
+     "id": "not_spared",
+     "scene": "ch15_not_spared",
+     "goal": {
+      "signal": "scene:ch15_not_spared",
+      "n": 1
+     },
+     "mode": "hardcore"
+    }
+   ],
+   "village": "florida-coast",
+   "note": "Family: rescue by light. Hardcore: spare or not (flag soot_spared).",
+   "reward": {
+    "journal": [
+     "iva_18",
+     "iva_19"
+    ],
+    "coins": 320
+   }
+  },
+  {
+   "id": "ch16_deer",
+   "chapter": 16,
+   "requires": [
+    "ch15_sink"
+   ],
+   "steps": [
+    {
+     "id": "glade",
+     "scene": "ch16_glade",
+     "goal": {
+      "signal": "poi:moon_glade",
+      "n": 1
+     }
+    },
+    {
+     "id": "boss_dark_deer",
+     "scene": "ch16_dark_deer",
+     "goal": {
+      "signal": "boss:boss_dark_deer",
+      "n": 1
+     }
+    },
+    {
+     "id": "healed",
+     "scene": "ch16_healed",
+     "goal": {
+      "signal": "scene:ch16_healed",
+      "n": 1
+     }
+    }
+   ],
+   "world_once": [
+    "unlock:map_lit",
+    "companion:moon_deer"
+   ],
+   "village": "meadow",
+   "reward": {
+    "journal": [
+     "iva_20"
+    ],
+    "coins": 400,
+    "flags": [
+     "title:keeper",
+     "companion:moon_deer",
+     "unlock:map_lit"
+    ]
+   }
+  },
+  {
+   "id": "epilogue",
+   "chapter": 17,
+   "requires": [
+    "ch16_deer"
+   ],
+   "steps": [
+    {
+     "id": "festival",
+     "scene": "epi_festival",
+     "goal": {
+      "signal": "event:festival",
+      "n": 1
+     }
+    },
+    {
+     "id": "soot_cargo",
+     "scene": "epi_soot",
+     "goal": {
+      "signal": "scene:epi_soot",
+      "n": 1
+     }
+    },
+    {
+     "id": "end",
+     "scene": "epi_end",
+     "goal": {
+      "signal": "scene:epi_end",
+      "n": 1
+     }
+    }
+   ],
+   "when": "family|flag:soot_spared",
+   "village": "lakeside",
+   "reward": {
+    "journal": [
+     "iva_21"
+    ],
+    "coins": 300,
+    "flags": [
+     "unlock:epilogue"
+    ]
+   }
+  }
+ ]
+}

@@ -11,9 +11,9 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-4 | G7 stage 2: villages visible in ?villagelab=1, weather, real region shots, music 44.1 kHz ≥60–90 s | ChatGPT | queued |
 | T-5 | G7 stage 3: wire G5/G6/U1 into the game (diff vs main, one line in main.ts, rest in wire.ts) | ChatGPT | queued |
 | T-6 | W1: unified building/storage, ownership rights, landmark flag | Claude-B | todo |
-| T-7 | Q1: quest engine absorbs shared/story.ts, reads data/story/*.json, reward policy | Claude-B | todo (after T-6) |
+| T-7 | Q1: quest engine, reads data/story/*.json, reward policy | Claude | done stage 1 (shared/quests.ts, data/quests.json, docs/Q1.md); absorbing story.ts = optional stage 2 |
 | T-8a | B1 stage 1 core: shared/combat (perception, FSM, light, calm/fatigue, telegraphs, night mistlings) + mob rendering | Claude | done (shared/combat/mobs.ts, data/mobs.json, mob-render, docs/B1.md) |
-| T-8 | B1 stage 2+: all 22 mobs, bosses, network/spawn, rematches | Claude-B | todo (after T-7) |
+| T-8 | B1 stage 2+: all 22 mobs, bosses, network/spawn, rematches | Claude-B | todo (after T-6) |
 | T-9 | Story texts Acts II–IV (dialog + cutscene lines) | Claude | done (act1b/2/3/4-dialog.json) |
 | T-11 | G7 follow-up: dungeon textures not visible in ?moblab=1&dungeons=1; touched wolf/raven/raccoon read weakly; GLSL: no reserved words (patch, sample, input, output, filter) | ChatGPT | todo |
 | T-12 | (persistence part done by Claude) S1 start of game: title, profiles, character creator UI, world create/join/continue, family worlds never auto-deleted, PIN, appearance sync (coord/specs/S1-start.md) | Grok/Cursor | todo (before T-1) |

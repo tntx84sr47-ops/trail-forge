@@ -220,6 +220,7 @@ describe('O1 family co-op on the authoritative server', () => {
     expect(story(r).il.calmed).toBe(true);
     const jr = r.game.state.journal;
     expect(count(jr, 'journal.story_il')).toBe(1);
+    run(r, 1.2, { jac: S.boat }); // Q1 mirrors the finished chapters (hands out Iva's pages) on its next second
     const museum = JSON.stringify(story(r).museum);
     const jlen = jr.length;
     for (let i = 0; i < 3; i++) {

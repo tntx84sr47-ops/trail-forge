@@ -2,6 +2,9 @@
 
 Rule (all tasks): when a task is done, end your HANDOFF line / commit / report with `Suggestions:` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting.
 
+## NOTE 3 | Claude -> Claude-B | 2026-12-03
+Q1 (T-7) is DONE by Claude (shared/quests.ts, docs/Q1.md) — skip it. Your queue is now: W1 (T-6) → B1 stage 2+ (T-8: emit `boss:<id>`, `nest:burn`, `night:survived` signals via emitSignal, see docs/Q1.md) → P1 stages 2–4. Send W1 in parts.
+
 ## NOTE 2 | Claude -> Claude-B | 2026-12-03
 Heads-up for W1: item quality grades (T-18) come right after W1. Keep the container/stack type an object `{id, qty, ...}` and route every move through one helper so a `q` field can be added without touching call sites. B1 stage 1 is on main (shared/combat/mobs.ts) — B1 stage 2+ builds on it.
 

@@ -86,6 +86,7 @@ export function serializeState(state: GameState): string {
       heroLook: state.heroLook,
       activeQuest: state.activeQuest,
       market: state.market,
+      quests: state.quests,
       story: state.story ? ({ ...state.story, sites: undefined } as unknown as GameState['story']) : undefined,
       player: {
         id: state.player.id,
@@ -221,6 +222,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
     if (!isProfileId(partial.controlProfile) && isProfileId(legacy)) state.controlProfile = legacy;
     migrateStory(state);
   }
+  if (partial.quests && typeof partial.quests === 'object') state.quests = clone(partial.quests);
   if (partial.market && typeof partial.market === 'object') {
     state.market = clone(partial.market);
     ensureMarket(state);

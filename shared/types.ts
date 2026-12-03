@@ -88,6 +88,8 @@ export type GameCommand =
   | { type: 'storyChoice'; id: string }
   | { type: 'setControlProfile'; profile: import('./profiles.ts').ProfileId }
   | { type: 'storyMini'; id: string }
+  | { type: 'questScene'; id: string }
+  | { type: 'questSignal'; key: string; n?: number }
   | { type: 'setPin'; pin: string }
   | { type: 'unlockPin'; pin: string; action: 'hardcore' | 'settings' | 'purchase' | 'external' }
   | { type: 'setBreakMinutes'; minutes: number }
@@ -445,6 +447,8 @@ export interface GameState {
   villages: import('./villages/types.ts').VillageState[];
   /** B1: mobs, resting players, spawner state (world state, synced like the rest). */
   combat?: import('./combat/mobs.ts').CombatState;
+  /** Q1: quest engine state (chapters 3–16); absent in saves from before Q1. */
+  quests?: import('./quests.ts').QuestsState;
   caravans: import('./villages/types.ts').CaravanState[];
   raids: import('./villages/types.ts').RaidState[];
   selectedVillageId: string | null;

@@ -1020,5 +1020,13 @@
   "story.slot_adam_sun": "Солнышко Адама",
   "story.slot_signed_cast": "Гипс с подписями",
   "mini.draw": "Солнышко Адама",
-  "mini.draw_d": "Соедини точки по порядку"
+  "mini.draw_d": "Соедини точки по порядку",
+  "toast.quest_start": "Новая глава: {chapter}",
+  "toast.quest_step": "Следующая цель — смотри метку",
+  "toast.quest_done": "Глава {chapter} завершена",
+  "toast.quest_reward": "Награда: {coins} монет",
+  "toast.quest_start.kid": "Новое приключение!",
+  "toast.quest_step.kid": "Смотри на метку",
+  "toast.quest_done.kid": "Глава пройдена!",
+  "toast.quest_reward.kid": "Монетки: {coins}"
 }

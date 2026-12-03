@@ -4,6 +4,7 @@ import { marketHtml, bindMarket, exchangeHtml, bindExchange, e1Signature, market
 import { mountStoryUi, profilePickerHtml, bindProfilePicker, museumHtml, renderMiniGames } from './o1-ui';
 import { PROFILES } from '@shared/profiles.ts';
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
+import ivaJournal from '../../../data/story/journal.json';
 import { ITEMS } from '../data/items';
 import { gi, ico, esc, itemIco, iconizeText } from './gicon';
 import { RECIPES } from '../data/recipes';
@@ -170,6 +171,14 @@ function fmt(key: string, args?: Record<string, string | number>, rich = false) 
  *  hand-made fake projection with a mirrored rotation, so markers, the aim path and the reticle were off. */
 type HudProjector = (x: number, y: number, z: number) => { left: number; top: number; inFront: boolean };
 let hudProjector: HudProjector | null = null;
+/** Diary lines are i18n keys, except Keeper Iva's pages (Q1 hands out `iva_NN`; texts live in data/story/journal.json). */
+function journalLine(k: string): string {
+  const page = ivaJournal.pages.find((p) => p.id === k);
+  if (!page) return t(k);
+  const l = getLocale() === 'ru' ? page.ru : page.en;
+  return `<b>${l.title}</b><br>${l.text}`;
+}
+
 export function setHudProjector(fn: HudProjector) {
   hudProjector = fn;
 }
@@ -2731,7 +2740,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }),
       );
     } else if (p === 'journal') {
-      panelEl.innerHTML = `<h3>${t('menu.journal')}</h3><ul>${game.state.journal.map((k) => `<li>${t(k)}</li>`).join('')}</ul>${museumHtml(game)}<button data-x="1">✕</button>`;
+      panelEl.innerHTML = `<h3>${t('menu.journal')}</h3><ul>${game.state.journal.map((k) => `<li>${journalLine(k)}</li>`).join('')}</ul>${museumHtml(game)}<button data-x="1">✕</button>`;
     } else if (p === 'minigames') {
       renderMiniGames(panelEl, game);
     } else if (p === 'album') {
