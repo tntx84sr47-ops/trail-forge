@@ -25,3 +25,4 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-18 | Item quality grades (QUALITY-1 proposal): versioned item stack {id, q, dur}, migration, server roll, craft/loot chances, E1/W1 transfers keep grade; first slice axe/pick/trail_boots/ranger_bag | Claude (schema, after W1 lands) + ChatGPT (UI: frames, compare) | accepted, waits for W1 |
 | T-19 | NPC art bible + 7 lead characters (Marta, Saveliy, Greta, Boris, Rosa, Iva, Soot): bible → portraits → rig/outfits | ChatGPT | queued (after T-5) |
 | T-10 | Play together on two phones (real server), ?audiolab=1 Copy report, ?fps=1 | Viktor | todo |
+| T-20 | Dramaturgy doc + RU/EN text revision + vignettes.json (comedy, characters) | ChatGPT | queued first (QUEUE v3) |
