@@ -545,6 +545,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
   const ARROWS = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
   const EDGE_MAX_DIST = 400;
+  /** Small name plates (name · level · health) over characters: only this close, never tappable. */
+  const PLATE_MAX_DIST = 30;
+  const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  function plateHtml(x: number, y: number, name: string, level?: number, hp?: number, hpMax?: number, cls = ''): string {
+    const lv = level ? `<i>${t('tag.lv') || 'Lv'} ${level}</i>` : '';
+    const bar = hp !== undefined && hpMax ? `<span class="cp-hp"><s style="width:${Math.max(0, Math.min(100, (hp / hpMax) * 100)).toFixed(0)}%"></s></span>` : '';
+    return `<div class="cplate ${cls}" style="left:${x}px;top:${y}px"><span class="cp-t"><b>${esc(name)}</b>${lv}</span>${bar}</div>`;
+  }
 
   interface WorldTag {
     id: string;
@@ -558,6 +566,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     dist: number;
     edgeAlways?: boolean;
     tip: string;
+    /** Plate over a character: short name, level, health. */
+    plate?: { name: string; level?: number; hp?: number; hpMax?: number };
   }
 
   function showIconTip(text: string) {
@@ -581,6 +591,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         id: 'adam', cls: 'ai', who: 'adam', name: `${name} · ${t('tag.role.toddler')}`,
         x: c.x, y: c.y + 1.3, z: c.z, dist,
         tip: fmt('tip.companion_ai', { name }),
+        plate: { name },
       });
     }
     if (net?.room) {
@@ -592,6 +603,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           id: `rp-${m.id}`, cls: `real ${m.online ? 'online' : 'offline'}`, who: m.char === 'jacqueline' ? 'jacqueline' : 'hero',
           name: m.name, x: pose.x, y: pose.y + 1.9, z: pose.z, dist: distTo(pose.x, pose.z),
           tip: `${m.name} · ${t(m.online ? 'tip.player_on' : 'tip.player_off')}`,
+          plate: (() => {
+            const v = g.state.slices?.[m.id]?.vitals;
+            return { name: m.name, level: v?.level, hp: v?.hp, hpMax: v?.maxHp };
+          })(),
         });
       }
     }
@@ -605,12 +620,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           id: 'jacqueline', cls: 'ai', who: 'jacqueline', name: `${name} · ${t('tag.role.companion')}`,
           x: jac.x, y: jac.y + 1.8, z: jac.z, dist,
           tip: fmt('tip.companion_ai', { name }),
+          plate: { name },
         });
       } else if (kind === 'online' || kind === 'offline') {
         tags.push({
           id: 'jacqueline', cls: `real ${kind}`, who: 'jacqueline', name,
           x: jac.x, y: jac.y + 2.0, z: jac.z, dist,
           tip: t(kind === 'online' ? 'tip.player_on' : 'tip.player_off'),
+          plate: (() => {
+            const pid = (jac as { claimedBy?: string | null }).claimedBy ?? '';
+            const v = pid ? g.state.slices?.[pid]?.vitals : undefined;
+            return { name, level: v?.level, hp: v?.hp, hpMax: v?.maxHp };
+          })(),
         });
       }
     }
@@ -662,12 +683,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
       if (inside) {
         if (tg.cls.startsWith('ai')) {
-          // Owner request 2026-12-03: no name plates over companions in the middle of the screen
-          // (they hid the view and caught taps). Off-screen companions still get the edge arrow.
+          // Owner request 2026-12-03: a small plate (name · level · health), not tappable, no 🤝 badge.
+          if (tg.plate && tg.dist <= PLATE_MAX_DIST) onTags.push(plateHtml(sp.sx, sp.sy, tg.plate.name, tg.plate.level, tg.plate.hp, tg.plate.hpMax, 'ai'));
           continue;
         } else if (tg.cls.startsWith('real')) {
+          const pl = tg.plate && tg.dist <= PLATE_MAX_DIST ? plateHtml(sp.sx, sp.sy - 8, tg.plate.name, tg.plate.level, tg.plate.hp, tg.plate.hpMax, tg.cls.split(' ')[1]) : '';
           onTags.push(
-            `<div class="presence-tri ${tg.who === 'jacqueline' ? 'jac' : ''} ${tg.cls.split(' ')[1]}" data-who="${tg.who}" data-tip="${tip}" style="left:${sp.sx}px;top:${sp.sy}px"></div>${tg.id.startsWith('rp-') ? `<div class="presence-name ${tg.cls.split(' ')[1]}" style="left:${sp.sx}px;top:${sp.sy}px">${tg.name}</div>` : ''}`,
+            `<div class="presence-tri ${tg.who === 'jacqueline' ? 'jac' : ''} ${tg.cls.split(' ')[1]}" data-who="${tg.who}" style="left:${sp.sx}px;top:${sp.sy}px"></div>${pl}`,
           );
         } else {
           onTags.push(

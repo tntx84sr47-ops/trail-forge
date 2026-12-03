@@ -323,6 +323,7 @@
   "tag.role.companion": "companion",
   "tag.role.toddler": "toddler",
   "tag.m": "m",
+  "tag.lv": "Lv",
   "tip.companion_ai": "{name} is an AI companion. The name shows only on screen within 30 m; off-screen an arrow shows the direction and distance.",
   "tip.player_on": "Green ▲: a real player is online here.",
   "tip.player_off": "Grey ▲: a real player is offline (asleep).",

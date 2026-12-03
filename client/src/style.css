@@ -675,7 +675,20 @@ html, body, #app, #hud, #game-canvas {
 /* H10/H11: world tags, edge arrows, goal markers, icon legend */
 .presence-layer [data-tip] { pointer-events: auto; }
 /* On-screen markers over characters never take taps (owner request: misclicks in the middle of the screen). */
-.presence-layer .presence-tri, .presence-layer .presence-name, .presence-layer .wtag { pointer-events: none; }
+.presence-layer .presence-tri, .presence-layer .presence-name, .presence-layer .wtag, .presence-layer .cplate { pointer-events: none; }
+/* Small plate over a character: name · level · health (owner request 2026-12-03). */
+.cplate {
+  position: absolute; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 1px 6px 2px; border-radius: 6px; font-size: 10px; line-height: 1.15; font-weight: 700;
+  background: rgba(20, 30, 24, .55); color: #eef3ea; text-shadow: 0 1px 1px rgba(0,0,0,.6);
+}
+.cplate i { font-style: normal; font-weight: 600; font-size: 9px; color: #ffe18a; margin-left: 4px; }
+.cplate b { font-weight: 700; }
+.cplate .cp-t { display: block; }
+.cplate .cp-hp { display: block; width: 42px; height: 3px; border-radius: 2px; background: rgba(0,0,0,.45); overflow: hidden; }
+.cplate .cp-hp s { display: block; height: 100%; background: #6fd36a; text-decoration: none; }
+.cplate.offline { opacity: .6; }
 .wtag {
   position: absolute; transform: translate(-50%, -100%); white-space: nowrap;
   padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.2;
