@@ -6,7 +6,7 @@ import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
 import { joint, into, mergeStatic } from './character';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
-import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX } from '../world/lod.ts';
+import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 
 function M(c: number | string, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
@@ -434,11 +434,23 @@ export class FaunaView {
       .sort((a, b) => a.d - b.d)
       // Draw-call budget: few nearby animals; keep procedural (GLB multiplies submeshes)
       .slice(0, Math.max(1, FAUNA_DRAW_MAX - this.pressure));
-    for (const { a } of rankedAnimals) {
+    // Rigged animals are several meshes each (legs, head); cap the total so the hill stays under the draw-call budget.
+    let meshBudget = Math.max(8, FAUNA_MESH_BUDGET - 6 * this.pressure);
+    const drawn: typeof rankedAnimals = [];
+    for (const r of rankedAnimals) {
+      const cost = this.animals.get(r.a.id)?.userData.drawCost ?? 8;
+      if (drawn.length > 0 && cost > meshBudget) continue;
+      meshBudget -= cost;
+      drawn.push(r);
+    }
+    for (const { a } of drawn) {
       animalKeep.add(a.id);
       let m = this.animals.get(a.id);
       if (!m) {
         m = createAnimalMesh(a.kind);
+        let cost = 0;
+        m.traverse((o) => { if ((o as THREE.Mesh).isMesh) cost++; });
+        m.userData.drawCost = cost;
         this.animals.set(a.id, m);
         this.group.add(m);
       }
