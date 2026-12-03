@@ -1,0 +1,55 @@
+diff --git a/shared/vignettes.ts b/shared/vignettes.ts
+new file mode 100644
+--- /dev/null
++++ b/shared/vignettes.ts
+@@ -0,0 +1,21 @@
++/** Lead-owned shared/vignettes.ts candidate. Pure resolution; no DOM, no signals, no reward, no global timers. */
++import rulesJson from '../data/story/vignette-rules.json';
++export interface VignetteRule {id:string;where:string;when:string;requiredSpeakers:string[];afterQuest:string|null;shelterRequired:boolean;minQuietSeconds:number;cooldownSeconds:number;priority:number}
++export interface VignetteHistory {lastWorld?:number;lastVillage:Record<string,number>;lastSeen:Record<string,number>}
++export interface VignetteContext {now:number;timeOfDay:number;weather:string;village:string|null;busy:boolean;inCombat:boolean;quietSeconds:number;sheltered:boolean;doneQuests:readonly string[];presentSpeakers:readonly string[];seed:number}
++export const VIGNETTE_RULES=rulesJson.rules as VignetteRule[];
++export function selectVignette(rules:readonly VignetteRule[],history:VignetteHistory,ctx:VignetteContext):VignetteRule|null{
++ if(!Number.isFinite(ctx.now)||!Number.isFinite(ctx.timeOfDay)||ctx.now<0||ctx.timeOfDay<0||ctx.timeOfDay>1||!ctx.village||ctx.busy||ctx.inCombat||ctx.weather==='storm'||ctx.quietSeconds<12)return null;
++ if(ctx.now-(history.lastWorld??-1e9)<180||ctx.now-(history.lastVillage[ctx.village]??-1e9)<240)return null;
++ const day=ctx.timeOfDay>=.22&&ctx.timeOfDay<=.78;
++ const candidates=rules.filter(r=>r.where===ctx.village&&ctx.quietSeconds>=r.minQuietSeconds&&(!r.afterQuest||ctx.doneQuests.includes(r.afterQuest))&&(!r.shelterRequired||ctx.sheltered)&&(r.when==='rain'?ctx.weather==='rain':r.when==='day'?day&&ctx.weather!=='rain':!day&&ctx.weather!=='rain')&&r.requiredSpeakers.every(s=>ctx.presentSpeakers.includes(s))&&ctx.now-(history.lastSeen[r.id]??-1e9)>=r.cooldownSeconds);
++ // Least recently heard; stable hash only for ties, not frame-rate or random.
++ const salt=ctx.seed|0;
++ const score=(id:string)=>{let h=salt^2166136261;for(let i=0;i<id.length;i++)h=Math.imul(h^id.charCodeAt(i),16777619);return h>>>0};
++ return candidates.sort((a,b)=>(history.lastSeen[a.id]??-1e9)-(history.lastSeen[b.id]??-1e9)||b.priority-a.priority||score(a.id)-score(b.id)||a.id.localeCompare(b.id))[0]??null;
++}
++export function commitVignette(rules:readonly VignetteRule[],history:VignetteHistory,ctx:VignetteContext,id:string):VignetteHistory|null{
++ const next=selectVignette(rules,history,ctx);
++ if(next?.id!==id)return null;
++ return {...history,lastWorld:ctx.now,lastVillage:{...history.lastVillage,[next.where]:ctx.now},lastSeen:{...history.lastSeen,[next.id]:ctx.now}};
++}
+diff --git a/tests/vignettes.test.ts b/tests/vignettes.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/vignettes.test.ts
+@@ -0,0 +1,24 @@
++import {describe,it,expect} from 'vitest';
++import {VIGNETTE_RULES,selectVignette,commitVignette,type VignetteContext,type VignetteHistory} from '../shared/vignettes';
++import vignettes from '../data/story/vignettes.json';
++const empty:VignetteHistory={lastVillage:{},lastSeen:{}};
++const base:VignetteContext={now:100,timeOfDay:.5,weather:'clear',village:'lakeside',busy:false,inCombat:false,quietSeconds:20,sheltered:false,doneQuests:[],presentSpeakers:['marta','fisher','fisher_wife','hero','jacqueline'],seed:42};
++describe('T-35 vignette resolver',()=>{
++ it('exact 24 authored IDs and required speakers, every vignette reachable only with its participants',()=>{
++  expect(VIGNETTE_RULES.map(r=>r.id)).toEqual(vignettes.vignettes.map(v=>v.id));
++  for(const r of VIGNETTE_RULES){const ctx:VignetteContext={...base,village:r.where,timeOfDay:r.when==='night'?.9:.5,weather:r.when==='rain'?'rain':'clear',sheltered:true,doneQuests:r.afterQuest?[r.afterQuest]:[],presentSpeakers:r.requiredSpeakers};
++   expect(selectVignette([r],empty,ctx)?.id).toBe(r.id);
++   expect(selectVignette([r],empty,{...ctx,presentSpeakers:r.requiredSpeakers.slice(1)})).toBeNull();}
++ });
++ it('no scenes during combat, mandatory dialog, storms, lack of quiet or speaker absence',()=>{
++  for(const patch of [{busy:true},{inCombat:true},{weather:'storm'},{quietSeconds:1},{presentSpeakers:['hero']},{village:'ridge'},{now:NaN},{timeOfDay:2}])expect(selectVignette(VIGNETTE_RULES,empty,{...base,...patch})).toBeNull();
++  expect(selectVignette(VIGNETTE_RULES,empty,{...base,weather:'rain',sheltered:true})?.id).toBe('vig_reed_knot');
++  expect(selectVignette(VIGNETTE_RULES,empty,{...base,weather:'rain',sheltered:false})).toBeNull();
++ });
++ it('deterministic and immutable; duplicate claim rejected, cooldown survives serialization',()=>{
++  const r=selectVignette(VIGNETTE_RULES,empty,base)!;expect(selectVignette([...VIGNETTE_RULES].reverse(),empty,base)?.id).toBe(r.id);
++  const updated=commitVignette(VIGNETTE_RULES,empty,base,r.id)!;expect(empty.lastWorld).toBeUndefined();expect(updated.lastSeen[r.id]).toBe(100);
++  expect(commitVignette(VIGNETTE_RULES,updated,base,r.id)).toBeNull();expect(selectVignette(VIGNETTE_RULES,JSON.parse(JSON.stringify(updated)),{...base,now:339})).toBeNull();
++  expect(selectVignette(VIGNETTE_RULES,updated,{...base,now:340})?.id).not.toBe(r.id);
++ });
++});

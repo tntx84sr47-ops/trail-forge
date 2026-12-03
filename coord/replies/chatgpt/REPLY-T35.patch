@@ -1,0 +1,351 @@
+diff --git a/data/story/vignette-rules.json b/data/story/vignette-rules.json
+new file mode 100644
+--- /dev/null
++++ b/data/story/vignette-rules.json
+@@ -0,0 +1,346 @@
++{
++  "version": 1,
++  "status": "candidate",
++  "clock": "authoritative simulation seconds",
++  "globalCooldownSeconds": 180,
++  "villageCooldownSeconds": 240,
++  "rules": [
++    {
++      "id": "vig_extra_bowl",
++      "where": "lakeside",
++      "when": "day",
++      "requiredSpeakers": [
++        "marta",
++        "fisher"
++      ],
++      "afterQuest": null,
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_boat_name",
++      "where": "lakeside",
++      "when": "day",
++      "requiredSpeakers": [
++        "fisher",
++        "fisher_wife"
++      ],
++      "afterQuest": null,
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_reed_knot",
++      "where": "lakeside",
++      "when": "rain",
++      "requiredSpeakers": [
++        "jacqueline",
++        "marta"
++      ],
++      "afterQuest": null,
++      "shelterRequired": true,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_quiet_tea",
++      "where": "lakeside",
++      "when": "night",
++      "requiredSpeakers": [
++        "marta",
++        "hero"
++      ],
++      "afterQuest": null,
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_saw_argument",
++      "where": "forest",
++      "when": "day",
++      "requiredSpeakers": [
++        "saveliy",
++        "jacqueline"
++      ],
++      "afterQuest": "ch3_shrine",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_crooked_stool",
++      "where": "forest",
++      "when": "day",
++      "requiredSpeakers": [
++        "saveliy",
++        "hero"
++      ],
++      "afterQuest": "ch3_shrine",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_wood_scent",
++      "where": "forest",
++      "when": "rain",
++      "requiredSpeakers": [
++        "saveliy",
++        "jacqueline"
++      ],
++      "afterQuest": "ch3_shrine",
++      "shelterRequired": true,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_rest_hands",
++      "where": "forest",
++      "when": "night",
++      "requiredSpeakers": [
++        "saveliy",
++        "hero"
++      ],
++      "afterQuest": "ch3_shrine",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_pie_race",
++      "where": "meadow",
++      "when": "day",
++      "requiredSpeakers": [
++        "greta",
++        "marta"
++      ],
++      "afterQuest": "ch6_roots",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_horse_choice",
++      "where": "meadow",
++      "when": "day",
++      "requiredSpeakers": [
++        "greta",
++        "jacqueline"
++      ],
++      "afterQuest": "ch6_roots",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_flour_nose",
++      "where": "meadow",
++      "when": "day",
++      "requiredSpeakers": [
++        "greta",
++        "adam"
++      ],
++      "afterQuest": "ch6_roots",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_no_winner",
++      "where": "meadow",
++      "when": "night",
++      "requiredSpeakers": [
++        "greta",
++        "jacqueline"
++      ],
++      "afterQuest": "ch6_roots",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_measured_soup",
++      "where": "ridge",
++      "when": "day",
++      "requiredSpeakers": [
++        "boris",
++        "marta"
++      ],
++      "afterQuest": "ch8_fair",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_boot_sizes",
++      "where": "ridge",
++      "when": "day",
++      "requiredSpeakers": [
++        "boris",
++        "jacqueline"
++      ],
++      "afterQuest": "ch8_fair",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_bad_tune",
++      "where": "ridge",
++      "when": "night",
++      "requiredSpeakers": [
++        "miner",
++        "boris"
++      ],
++      "afterQuest": "ch8_fair",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_small_lamp",
++      "where": "ridge",
++      "when": "day",
++      "requiredSpeakers": [
++        "adam",
++        "boris",
++        "jacqueline"
++      ],
++      "afterQuest": "ch8_fair",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_pelican_notebook",
++      "where": "florida-coast",
++      "when": "day",
++      "requiredSpeakers": [
++        "rosa",
++        "jacqueline"
++      ],
++      "afterQuest": "ch10_summit",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_wet_laundry",
++      "where": "florida-coast",
++      "when": "rain",
++      "requiredSpeakers": [
++        "rosa",
++        "hero"
++      ],
++      "afterQuest": "ch10_summit",
++      "shelterRequired": true,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_shells",
++      "where": "florida-coast",
++      "when": "day",
++      "requiredSpeakers": [
++        "jacqueline",
++        "rosa"
++      ],
++      "afterQuest": "ch10_summit",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_sunset_silence",
++      "where": "florida-coast",
++      "when": "night",
++      "requiredSpeakers": [
++        "rosa",
++        "hero"
++      ],
++      "afterQuest": "ch10_summit",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_market_maths",
++      "where": "meadow",
++      "when": "day",
++      "requiredSpeakers": [
++        "greta",
++        "boris"
++      ],
++      "afterQuest": "ch6_roots",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_guest_chair",
++      "where": "lakeside",
++      "when": "day",
++      "requiredSpeakers": [
++        "marta",
++        "saveliy"
++      ],
++      "afterQuest": null,
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_rain_song",
++      "where": "forest",
++      "when": "rain",
++      "requiredSpeakers": [
++        "jacqueline",
++        "saveliy"
++      ],
++      "afterQuest": "ch3_shrine",
++      "shelterRequired": true,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    },
++    {
++      "id": "vig_ordinary_day",
++      "where": "florida-coast",
++      "when": "day",
++      "requiredSpeakers": [
++        "rosa",
++        "jacqueline"
++      ],
++      "afterQuest": "ch10_summit",
++      "shelterRequired": false,
++      "minQuietSeconds": 12,
++      "cooldownSeconds": 1200,
++      "priority": 1
++    }
++  ]
++}
