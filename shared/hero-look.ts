@@ -24,7 +24,7 @@ export interface HeroLook {
   shoeColor: string;
 }
 
-export const SKIN_TONES = ['#f3d2b8', '#e8c4a8', '#d3a37c', '#b57f56', '#8a5a3b', '#5e3b26'] as const;
+export const SKIN_TONES = ['#f3d2b8', '#e8c4a8', '#d3a37c', '#b57f56', '#8a5a3b', '#5e3b26', '#fbe3d0', '#3f2718'] as const;
 export const HAIR_COLORS = ['#15100c', '#3a2616', '#6b4423', '#a8742f', '#d8c48a', '#8c8c8c', '#a8321c', '#2a4a8c'] as const;
 export const CLOTH_COLORS = ['#3a3f45', '#9eb6d4', '#c4553a', '#5a8a4a', '#d8b84a', '#e8e4d8', '#6a4a8c', '#2c3340'] as const;
 export const SHOE_COLORS = ['#141414', '#4a3020', '#e8e4d8', '#7a2a1c', '#2c4a7a'] as const;

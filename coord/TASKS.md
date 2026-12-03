@@ -5,7 +5,7 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 
 | ID | Task | Owner | Status |
 |----|------|-------|--------|
-| T-1 | O1 by canon: Iva pages iva_01/iva_04, lines vs act1-dialog.json, optional quest cast_signatures | Grok/Cursor | todo |
+| T-1 | O1 by canon: Iva pages iva_01/iva_04, lines vs act1-dialog.json, optional quest cast_signatures | Grok/Cursor | done (b5deb9f): canon texts, cast_signatures quest + sun mini-game, loading tips; e2e o1-story + o1-coop green |
 | T-2 | E1: server economy — live village prices, trade packs, player trade, no dupes | Grok/Cursor | done, reviewed by Claude (fix → T-17) |
 | T-3 | G7 batches B–E: touched animals, Rust Crew + Soot, underground mobs + 9 bosses, 7 Lanterns + dungeon textures; fix ?moblab=1 grid overlap | ChatGPT | done, follow-up T-11 |
 | T-4 | G7 stage 2: villages visible in ?villagelab=1, weather, real region shots, music 44.1 kHz ≥60–90 s | ChatGPT | queued |

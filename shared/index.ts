@@ -214,3 +214,21 @@ export * from './container.ts';
 export * from './blueprints.ts';
 export { BOSS_DEFS, BOSS_IDS, spawnBoss, hurtBoss, hitBossAt, tickBosses, bossesOf } from './combat/bosses.ts';
 export type { BossState, BossDef } from './combat/bosses.ts';
+export {
+  APPEARANCE_VERSION,
+  APPEARANCE_KEYS,
+  APPEARANCE_LIMITS,
+  BODY_KINDS,
+  BODY_SCALE,
+  PALETTES,
+  PART_NAMES,
+  STARTER_HATS,
+  bodyKind,
+  decodeAppearance,
+  defaultAppearance,
+  encodeAppearance,
+  randomAppearance,
+  sanitizeAppearance,
+  toHeroLook,
+} from './appearance.ts';
+export type { Appearance, AppearanceKey, BodyKind } from './appearance.ts';

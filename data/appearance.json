@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "note": "S1 placeholder palettes and option counts. ChatGPT T-13 replaces this file with the final parts; keep the keys and the counts (limits) in step with shared/appearance.ts.",
+ "limits": { "body": 3, "skin": 8, "face": 6, "eyes": 6, "hairStyle": 10, "hairColor": 10, "beard": 4, "freckles": 2, "hat": 6, "top": 8, "pants": 6, "shoes": 4, "backpack": 4, "accent": 10, "cast": 2 },
+ "palettes": {
+  "skin": ["#f3d2b8", "#e8c4a8", "#d3a37c", "#b57f56", "#8a5a3b", "#5e3b26", "#fbe3d0", "#3f2718"],
+  "eyes": ["#3a2616", "#2a4a8c", "#4a8c4a", "#6b6b6b", "#a8742f", "#1c1612"],
+  "hairColor": ["#15100c", "#3a2616", "#6b4423", "#a8742f", "#d8c48a", "#8c8c8c", "#a8321c", "#2a4a8c", "#6a4a8c", "#e8e4d8"],
+  "top": ["#3a3f45", "#9eb6d4", "#c4553a", "#5a8a4a", "#d8b84a", "#e8e4d8", "#6a4a8c", "#2c3340"],
+  "pants": ["#2c3340", "#3a3f45", "#6b4423", "#5a8a4a", "#7a6a4a", "#9eb6d4"],
+  "shoes": ["#141414", "#4a3020", "#e8e4d8", "#2c4a7a"],
+  "accent": ["#c4553a", "#d8b84a", "#5a8a4a", "#2a8c8c", "#2a4a8c", "#6a4a8c", "#d98aa8", "#e8e4d8", "#f08a2c", "#3a3f45"]
+ },
+ "names": {
+  "hairStyle": ["short", "buzz", "long", "bun", "bald", "curly", "ponytail", "braid", "side", "tuft"],
+  "beard": ["none", "stubble", "short", "full"],
+  "hat": ["none", "cap", "beanie", "straw", "bandana", "explorer"],
+  "backpack": ["none", "small", "ranger", "satchel"]
+ }
+}
