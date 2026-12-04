@@ -15,6 +15,7 @@ import { StrikeButton } from './strike-button';
 import { decalFor } from './tele-shape';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
+import { applyFeel, bindCombatShake, feelEvent } from './feel';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -53,7 +54,13 @@ export class BossRender {
     this.strike = new StrikeButton();
   }
 
+  /** B1 C4: light camera shake through the rig (main.ts hook). */
+  bindShake(fn: (amp: number, dur: number) => void): void {
+    bindCombatShake(fn);
+  }
+
   handle(ev: GameEvent, state: GameState): void {
+    if (ev.type === 'boss') feelEvent(ev, state); // B1 C4: hit reaction + light shake
     if (ev.type !== 'boss') return;
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
     const snd = SOUNDS[ev.boss] ?? [];
@@ -90,6 +97,7 @@ export class BossRender {
       const sp = this.smooth.follow(b.uid, b, dt);
       v.group.position.set(sp.x, sp.y + (v.group.userData.lift as number), sp.z);
       v.group.rotation.y = sp.yaw;
+      applyFeel(b.uid, v.group);
       v.setMode(state.familyMode ? 'family' : 'hardcore');
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');

@@ -1,0 +1,93 @@
+/* B1 stage 2b C4 — combat feel in the real client (956x440, real CDP taps; SwiftShader proves correctness, not GPU time).
+   Hardcore: a real tap on "Strike" next to Tinnik → he squashes back (hit reaction) and the camera gives one light shake.
+   Family: a mob's blow on the player never shakes the camera; the struck creature only bounces. */
+import { test, expect, type Page } from '@playwright/test';
+import { launch, tap, centerOf } from './helpers/touch';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const VP = { width: 956, height: 440 };
+const go = (page: Page, x: number, z: number, family: boolean) =>
+  page.evaluate(
+    ([x, z, family]) => {
+      const tf = (window as any).__tf;
+      const p = tf.state.player.position;
+      p.x = x;
+      p.z = z;
+      p.y = tf.heightAt(x, z) + 0.1;
+      tf.state.familyMode = family;
+      tf.state.timeOfDay = 0.5;
+      if (tf.state.quests?.scenes) tf.state.quests.scenes.length = 0;
+      if (tf.state.story) tf.state.story.card = null;
+    },
+    [x, z, family] as [number, number, boolean],
+  );
+const feel = (page: Page) => page.evaluate(() => ({ ...(window as any).__tfB1.feel }) as { shakes: number; reactions: number });
+/** Tinnik's view scale right now (1 = at rest). */
+const tinnikScale = (page: Page) =>
+  page.evaluate(() => {
+    const layers = (window as any).__tfB1.layers() as any[];
+    const root = layers.find((l) => l.name === 'b1-bosses');
+    const g = root?.children?.find((c: any) => c.type === 'Group' && c.visible && c.children.length > 0);
+    return g ? (g.scale.y as number) : 1;
+  });
+
+test('B1 C4: Hardcore strike — Tinnik reacts and the camera shakes lightly; Family blows never shake', async () => {
+  test.setTimeout(180_000);
+  const { browser, page, cdp } = await launch(VP);
+  await page.evaluate(() => document.getElementById('tutSkip')?.click());
+  await go(page, 255 + 20, -195, false);
+  await page.waitForFunction(() => ((window as any).__tf.state.combat?.bosses ?? []).some((b: any) => b.id === 'boss_tinnik'), null, { timeout: 30_000 });
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const b = tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+    const p = tf.state.player.position;
+    p.x = b.x - 2.5;
+    p.z = b.z;
+    p.y = tf.heightAt(p.x, p.z) + 0.1;
+    tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.1 });
+    b.mode = 'recover';
+    b.t = -60;
+    b.cur = null;
+  });
+  await page.waitForFunction(() => !(document.getElementById('b1Strike') as HTMLButtonElement).hidden, null, { timeout: 10_000 });
+  const f0 = await feel(page);
+  await tap(cdp, await centerOf(page, '#b1Strike'));
+  // The reaction lasts ~0.26 s: catch the squash while it plays.
+  const squash = await page.waitForFunction(
+    () => {
+      const layers = (window as any).__tfB1.layers() as any[];
+      const root = layers.find((l) => l.name === 'b1-bosses');
+      const g = root?.children?.find((c: any) => c.type === 'Group' && c.visible && c.children.length > 0);
+      return g && g.scale.y < 0.995 ? g.scale.y : false;
+    },
+    null,
+    { timeout: 5_000, polling: 16 },
+  );
+  console.log('B1 C4 Tinnik squash scale', await squash.jsonValue());
+  await page.screenshot({ path: 'docs/shots/b1-hit-reaction-956x440.png' });
+  const f1 = await feel(page);
+  expect(f1.shakes).toBeGreaterThan(f0.shakes);
+  expect(f1.reactions).toBeGreaterThan(f0.reactions);
+  await page.waitForTimeout(600);
+  expect(await tinnikScale(page)).toBeCloseTo(1, 3); // settles back
+
+  // Family: a wolf right next to the player strikes (stamina, never health) — no camera shake.
+  await go(page, -260, -310, true);
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    tf.state.combat.bosses.length = 0;
+  });
+  const s0 = (await feel(page)).shakes;
+  const st0 = await page.evaluate(() => (window as any).__tf.state.vitals.stamina as number);
+  const hp0 = await page.evaluate(() => (window as any).__tf.state.vitals.hp as number);
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const p = tf.state.player.position;
+    const m = { uid: 'qa_wolf', id: 'touched_wolf', x: p.x + 1.2, y: p.y, z: p.z, yaw: -Math.PI / 2, mode: 'approach', t: 0, bar: 60, barMax: 60, home: { x: p.x + 1.2, z: p.z }, target: tf.state.activeId };
+    tf.state.combat.mobs.push(m);
+  });
+  await page.waitForFunction((s) => ((window as any).__tf.state.vitals.stamina as number) < s - 0.5, st0, { timeout: 20_000 });
+  expect(await page.evaluate(() => (window as any).__tf.state.vitals.hp)).toBeGreaterThanOrEqual(hp0); // never loses health (it may regenerate)
+  expect((await feel(page)).shakes).toBe(s0);
+  await browser.close();
+});
