@@ -42,7 +42,8 @@ async function probe(page: any, sel: string) {
 test('G25: live HUD buttons with real touches across viewports and layouts', async () => {
   test.setTimeout(3_000_000);
   mkdirSync('docs/shots/g25', { recursive: true });
-  for (const vp of VIEWPORTS) {
+  const SUF = process.env.G25_SUFFIX ?? '';
+  for (const vp of process.env.G25_ONE ? VIEWPORTS.slice(0, 1) : VIEWPORTS) {
     for (const layout of LAYOUTS) {
       const tag = `${vp.width}x${vp.height}`;
       const { browser, page, cdp } = await launch(vp);
@@ -141,7 +142,7 @@ test('G25: live HUD buttons with real touches across viewports and layouts', asy
             });
             rec(lg, `${act}: touch scroll reaches the bottom`, end.left <= 2 && (end.lastBottom == null || end.lastBottom <= end.vh), JSON.stringify(end));
           }
-          await page.screenshot({ path: `docs/shots/g25/${tag}-${layout}-${lg}-${act}.png` });
+          await page.screenshot({ path: `docs/shots/g25/${SUF}${tag}-${layout}-${lg}-${act}.png` });
           // close with a real tap on the window's own close control
           const closeSel = await page.evaluate(() => {
             const e = [...document.querySelectorAll('.pn-x, .cm-close, [data-hdone], .dlg-x, #bResume')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
@@ -218,7 +219,7 @@ test('G25: live HUD buttons with real touches across viewports and layouts', asy
           if (!p.exists || !p.visible) { rec(lg, `${b}: exists+visible`, false, JSON.stringify(p)); continue; }
           rec(lg, `${b}: on screen + topmost`, p.onScreen && p.hit, `${p.size} top=${p.top}`);
         }
-        await page.screenshot({ path: `docs/shots/g25/${tag}-${layout}-${lg}-hud.png` });
+        await page.screenshot({ path: `docs/shots/g25/${SUF}${tag}-${layout}-${lg}-hud.png` });
         if (pass === 0) {
           const before = await lang();
           if (layout === 'child') { rec(lg, 'lang: hidden in child mode (CSS, by design)', true); await page.evaluate(() => { document.querySelector<HTMLElement>('[data-act="lang"]')!.click(); }); continue; }
@@ -229,7 +230,7 @@ test('G25: live HUD buttons with real touches across viewports and layouts', asy
       }
       rec('-', 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | ').slice(0, 300));
       await browser.close();
-      writeFileSync('docs/qa/g25-live-hud.json', JSON.stringify({ emulation: 'Playwright Chromium SwiftShader', physicalPhone: false, rows }, null, 2));
+      writeFileSync(`docs/qa/g25-live-hud${SUF}.json`, JSON.stringify({ emulation: 'Playwright Chromium SwiftShader', physicalPhone: false, rows }, null, 2));
     }
   }
 });

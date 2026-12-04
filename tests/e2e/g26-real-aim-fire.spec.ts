@@ -96,7 +96,7 @@ test('G26: aim + fire with two and three fingers, and nothing behind a window', 
       rec('second finger on Fire shoots while Aim is held', after > before, `shots ${before} -> ${after}`);
       const stillAiming = await page.evaluate(() => (window as any).__tf.state.player.aiming);
       rec('Aim stays held after the Fire finger lifts', stillAiming === true, `aiming=${stillAiming}`);
-      await page.screenshot({ path: `docs/shots/g26/${tag}-${layout}-aim-fire.png` });
+      await page.screenshot({ path: `docs/shots/g26/${process.env.G26_SUFFIX ?? ''}${tag}-${layout}-aim-fire.png` });
 
       // third finger: left stick while Aim stays down
       const zone = await page.evaluate((leftHand: boolean) => {
@@ -147,9 +147,9 @@ test('G26: aim + fire with two and three fingers, and nothing behind a window', 
       rec('no aiming behind the open bag', aimBehind !== true, `aiming=${aimBehind}`);
       const mv = Math.hypot(pa.x - pb.x, pa.z - pb.z);
       rec('no movement behind the open bag', mv < 0.3, `moved ${mv.toFixed(2)} m`);
-      await page.screenshot({ path: `docs/shots/g26/${tag}-${layout}-behind-bag.png` });
+      await page.screenshot({ path: `docs/shots/g26/${process.env.G26_SUFFIX ?? ''}${tag}-${layout}-behind-bag.png` });
       await browser.close();
-      writeFileSync('docs/qa/g26-aim-fire.json', JSON.stringify({ emulation: 'Playwright Chromium SwiftShader', physicalPhone: false, rows }, null, 2));
+      writeFileSync(`docs/qa/g26-aim-fire${process.env.G26_SUFFIX ?? ''}.json`, JSON.stringify({ emulation: 'Playwright Chromium SwiftShader', physicalPhone: false, rows }, null, 2));
     }
   }
 });
