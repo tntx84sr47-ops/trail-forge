@@ -145,10 +145,10 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
     let radius=0,merged:THREE.BufferGeometry|null=null;
     try{
       for(const x of list){
-        const flat=x.geometry.clone();
+        const flat=plan.mode==='flat'&&x.geometry.index?x.geometry.toNonIndexed():x.geometry.clone();
         geos.push(flat); // owned immediately; released even when a later operation fails
         const count=flat.getAttribute('position').count;
-        if(!flat.index){
+        if(plan.mode==='indexed'&&!flat.index){
           const indices=count>65535?new Uint32Array(count):new Uint16Array(count);
           for(let i=0;i<count;i++)indices[i]=i;
           flat.setIndex(new THREE.BufferAttribute(indices,1));
@@ -173,7 +173,7 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
       stats.skipped+=list.length;continue;
     }finally{for(const g of geos)g.dispose();}
     if(!merged){stats.skipped+=list.length;continue;}
-    if(merged.getAttribute('position').count!==plan.vertices||merged.index?.count!==plan.indices){merged.dispose();stats.skipped+=list.length;continue;}
+    if(merged.getAttribute('position').count!==plan.vertices||(merged.index?.count??0)!==plan.indices){merged.dispose();stats.skipped+=list.length;continue;}
     const mesh=new THREE.SkinnedMesh(merged,material);
     mesh.name='family-batch';
     mesh.castShadow=list[0]!.mesh.castShadow;
