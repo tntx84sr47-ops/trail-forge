@@ -11,10 +11,11 @@ import {defaultHeroLook} from '@shared/hero-look.ts';
 import {initAssetLoader,afterFirstFrame} from '../assets/loader';
 import {dismissBoot} from '../ui/art';
 import {fx} from '../render/fx';
+import {installHeightFog} from '../render/atmosphere';
 export function mountGraphicsLab(){
  const canvas=document.querySelector<HTMLCanvasElement>('#game-canvas')!,ui=document.querySelector<HTMLElement>('#ui-root');if(ui)ui.hidden=true;
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
- initAssetLoader(renderer);const game=createGame({seed:42,worldV:2}),scene=new THREE.Scene(),sky=createSky(scene),cam=new THREE.PerspectiveCamera(60,1,.1,1400);
+ initAssetLoader(renderer);installHeightFog();const game=createGame({seed:42,worldV:2}),scene=new THREE.Scene(),sky=createSky(scene),cam=new THREE.PerspectiveCamera(60,1,.1,1400);
  const terrain=createTerrain(game,'medium'),water=createWater(game,sky),hero=createHeroAdult(defaultHeroLook());
  scene.add(terrain,water,createGrass(game,28000),createTrees(game,120),createReeds(game,400),createUndergrowth(game,'medium'),createCampProps(game),hero.root);
  let after=true,idx=0,night=false,weather:'clear'|'rain'='clear',ctx={scene,sky,renderer,game,software:false,enabled:true},gfx=new GraphicsArt(ctx);
