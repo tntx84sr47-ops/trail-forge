@@ -13,6 +13,7 @@ import { itemMax } from './repair.ts';
 import { STOCK_ITEM, TRADE_KEYS, type TradeKey } from './market.ts';
 import type { Grade } from './quality.ts';
 import { RECIPES } from './data.ts';
+import type { Book } from './orderbook.ts';
 
 export interface Issue {
   kind: 'dup_uid' | 'bad_dur' | 'bad_qty' | 'bad_coins' | 'uniq_qty' | 'worn_mismatch';
@@ -86,6 +87,16 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     for (const r of mk.family?.uniq ?? []) visit('family', r);
     coin('family', mk.family?.coins ?? 0);
     for (const [pid, pk] of Object.entries(mk.packs ?? {})) visit(`pack:${pid}`, { id: STOCK_ITEM[pk.key as TradeKey] ?? pk.key, qty: pk.qty } as InvStack);
+  }
+  // E05 exchange: buy escrow (coins), sell escrow (goods), goods owned at a hub, fees taken out (explicit sink).
+  const book = (mk as { book?: Book } | undefined)?.book;
+  if (book) {
+    for (const o of book.orders) {
+      if (o.side === 'buy') coin(`order:${o.id}`, o.esc);
+      else visit(`order:${o.id}`, { id: o.item as never, qty: o.qty });
+    }
+    for (const [pid, hubs] of Object.entries(book.box)) for (const [v, items] of Object.entries(hubs)) for (const [id, n] of Object.entries(items)) visit(`box:${pid}:${v}`, { id: id as never, qty: n });
+    coin('sink:fees', book.sunk);
   }
   for (const d of state.drops ?? []) visit(`drop:${d.id}`, d.row ?? { id: d.item as never, qty: d.qty });
   for (const v of state.villages ?? []) {
