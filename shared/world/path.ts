@@ -385,3 +385,26 @@ export function pathLength(pts: readonly P2[]): number {
   for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k]!.x - pts[k - 1]!.x, pts[k]!.z - pts[k - 1]!.z);
   return l;
 }
+
+/**
+ * T-36 W4c — route for the map's goal line: a local A* leg to the nearest trail node, the trail graph between nodes
+ * (story gates closed first, then open), and a local leg to the goal. Short trips are a plain A*. Cheap enough for a
+ * UI refresh (the trail graph is tiny; the legs are bounded). Null when there is no world v2.
+ */
+export function trailRoute(c: HeightContext, from: P2, to: P2): P2[] | null {
+  const w = c.world2;
+  if (!w) return null;
+  const leg = (a: P2, b: P2): P2[] => {
+    const r = findPath(c, a, b, { margin: 60, maxExpand: 20000 });
+    if (r.ok === true) return r.points;
+    return r.ok === false && r.partial.length > 1 ? [...r.partial, { x: b.x, z: b.z }] : [{ x: a.x, z: a.z }, { x: b.x, z: b.z }];
+  };
+  const na = w.nearestNode(from.x, from.z);
+  const nb = w.nearestNode(to.x, to.z);
+  if (na.id === nb.id || Math.hypot(to.x - from.x, to.z - from.z) < 120) return leg(from, to);
+  const mid = w.path(na.id, nb.id, { openGates: false }) ?? w.path(na.id, nb.id, { openGates: true });
+  if (!mid || mid.points.length < 2) return leg(from, to);
+  const head = leg(from, { x: na.x, z: na.z });
+  const tail = leg({ x: nb.x, z: nb.z }, to);
+  return [...head, ...mid.points.slice(1).map((p) => ({ x: p.x, z: p.z })), ...tail.slice(1)];
+}

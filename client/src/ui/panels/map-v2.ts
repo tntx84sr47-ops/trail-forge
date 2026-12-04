@@ -8,6 +8,7 @@ import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { mainTarget } from './q1-data';
 import { regionList, type World2Model } from '@shared/world/index.ts';
+import { trailRoute, type P2 } from '@shared/world/path.ts';
 import { getLocale } from '../../i18n';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -266,6 +267,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.fillText(L('Лагерь', 'Camp'), X(st.camp.x), Z(st.camp.z) + 14);
   }
 
+  let route: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
   function draw(): void {
     const t0 = performance.now();
     const g = getGame();
@@ -300,6 +302,31 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const t = performance.now() / 1000;
     const goal = mainTarget(st)?.target;
     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
+    // W4c: the way to the goal along trails and over bridges (recomputed when you moved 15 m or the goal changed)
+    const mePos = st.player.position;
+    if (goal && (!route || route.gx !== goal.x || route.gz !== goal.z || Math.hypot(mePos.x - route.px, mePos.z - route.pz) > 15)) {
+      const r0 = performance.now();
+      const pts = trailRoute(createHeightContext(st.seed, st.mapId, 2), { x: mePos.x, z: mePos.z }, { x: goal.x, z: goal.z });
+      route = pts ? { pts, gx: goal.x, gz: goal.z, px: mePos.x, pz: mePos.z } : null;
+      canvas.dataset.routeMs = (performance.now() - r0).toFixed(1);
+    }
+    if (!goal) route = null;
+    canvas.dataset.route = route ? String(route.pts.length) : '0';
+    if (route) {
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255,248,220,0.9)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      route.pts.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Z(q.z)) : ctx.moveTo(X(q.x), Z(q.z))));
+      ctx.stroke();
+      ctx.strokeStyle = '#d9a400';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+    }
     if (goal) {
       const x = X(goal.x);
       const z = Z(goal.z);
