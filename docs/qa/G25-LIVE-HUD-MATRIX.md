@@ -158,3 +158,12 @@ Specs `tests/e2e/g40-panel-redraw-storm.spec.ts` (26 windows, 844x390, 5 s idle 
 Spec `tests/e2e/g41-layout-modes.spec.ts`, evidence `docs/qa/g41-layout-modes.json`, `docs/shots/g41/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU, in a village. Checks: every visible HUD control on screen, topmost, no overlap (circle-aware for orbs); real taps Bag/Craft/Menu open and close; the next button answers right after (lang chip, or Bag/Craft in child mode because the lang chip is hidden there by design); real swipe in the movement zone (left 40%, mirrored for left-hand) moves the player ~3.9 m; real tap on each of the 6 hotbar slots selects it.
 
 Result: **276 PASS / 12 FAIL.** All 12 are one finding: in child mode (orb scale 1.25) Crouch/Jump, Aim/Fire and Action/Party touch targets overlap by 4/4/7 px, at every size and language, with or without left-hand. Normal and left-hand: 0 FAIL. Owner: Lead (`hud.ts`). Candidate (1 line, verified, reverted): `coord/replies/grok/G41-CHILD-ORB-SCALE.md/.diff`.
+
+## Re-run after Lead L11 (main 4a9d407, emulation, headless)
+
+Lead applied G25 (aim off on release, Fire/Aim ignore pointerdown behind windows), G33 (clamp saved orb layout), G34 (`#itemsOv` out of tap-out), G40 (no redraw under a finger). Re-run of the specs by their own harness:
+- `g40-held-finger-no-redraw`: 3/3 PASS.
+- `g34-items-overlays`: 146 PASS / 0 FAIL before I stopped it (956x440 EN/RU and 874x402 EN/RU done, 844x390 and the rest of 874x402 RU not re-run: it takes ~40 min). The old failure "bag closed behind the overlay" does not occur.
+- `g33-saved-orb-layout`: 65 PASS / 0 FAIL (`docs/qa/g33-saved-orb-layout-after-l11.json`).
+- `g26-real-aim-fire`: 73 PASS / 5 FAIL (`docs/qa/g26-aim-fire-after-l11.json`). All 5 are the strict probe "Fire orb is not the topmost element while the bag is open" (956x440 and 874x402 normal and left-hand, 844x390 left-hand). Functionally it fires nothing and aim stays off (Lead's own check); the orb is still drawn on top of the bag. Owner: Lead decides: lower the Fire/Aim orbs under a window (z-index) or hide them while a window is open. Not re-run: g25 full matrix.
+- Also found in G41: child-mode orbs overlap (candidate in `coord/replies/grok/G41-CHILD-ORB-SCALE.md`).

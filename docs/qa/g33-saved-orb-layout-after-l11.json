@@ -1,0 +1,846 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 877,344..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 824,336..873,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,318..822,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,344..796,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 765,294..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 712,286..761,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,268..710,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,294..684,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 489,224..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 436,216..485,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,198..434,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,224..408,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 877,344..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 869,336..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 851,318..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 877,344..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 765,294..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 757,286..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 739,268..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 765,294..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 489,224..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 481,216..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 463,198..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 489,224..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,230..796,270 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,230..804,279 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,230..822,297 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,230..796,270 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,180..684,220 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,180..692,229 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,180..710,247 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,180..684,220 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,110..408,150 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,110..416,159 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,110..434,177 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,110..408,150 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the top-left of the combat area",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 877,344..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 805,336..854,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,318..822,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 755,344..796,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 765,294..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 693,286..742,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,268..710,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 643,294..684,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 489,224..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "crouch",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 417,216..466,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "jump",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,198..434,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 367,224..408,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), pushed to the bottom-right",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "aim,fire"
+    }
+  ]
+}
