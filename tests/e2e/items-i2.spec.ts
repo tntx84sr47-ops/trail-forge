@@ -76,7 +76,7 @@ test('ITEMS-I2: the child puts on boots; they are the child\'s, not the father\'
   const idx = (await ev(B.page, `tf.state.inventory.findIndex(s => s.uid === ${JSON.stringify(boots.uid)})`)) as number;
   await tapSel(B, `[data-inv="${idx}"]`);
   await tapSel(B, '[data-wear="1"]');
-  await when(B.page, `tf.state.equipment.feet === 'trail_boots' && tf.state.equipQ?.feet?.uid === ${JSON.stringify(boots.uid)}`, 30_000);
+  await when(B.page, `tf.state.equipment.feet === 'trail_boots' && tf.state.equipQ?.feet?.uid === ${JSON.stringify(boots.uid)}`, 60_000); // slow SwiftShader in a series: 30 s flaked once (E04 run)
   await expect(B.page.locator('[data-gear="feet"].on')).toBeVisible();
 
   // A (father phone): his feet slot stays empty, and unequip there cannot take the child's boots
