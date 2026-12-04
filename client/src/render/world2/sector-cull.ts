@@ -1,0 +1,167 @@
+import * as THREE from 'three';
+
+/**
+ * T-36 A2 — sector (cell) culling for the static instanced vegetation (trees, grass, undergrowth, reeds).
+ * Those meshes used frustumCulled=false, so the whole ring around the camp was drawn even behind the camera
+ * (PERF-PASS-GROK: ~355k of 556k tris at the camp). Instances are bucketed into square cells; every frame only the
+ * cells inside the camera frustum (and the group's draw distance) are packed to the front of the instance buffer.
+ * Draw calls do not grow: one InstancedMesh stays one call, only its count and contents change.
+ *
+ * Works with meshes rewritten by others (ForestLOD near/far): a new instanceMatrix version means "capture again".
+ */
+
+export interface CullOpts {
+  /** Cell edge in metres. */
+  cell: number;
+  /** Cells farther than this from the camera are skipped (metres, Infinity = frustum only). */
+  maxDist: number;
+  /** Extra radius per instance (crown size). */
+  pad: number;
+}
+
+/** Per group name; unknown groups are not culled. */
+export const CULL_BY_GROUP: Record<string, CullOpts> = {
+  trees: { cell: 40, maxDist: Infinity, pad: 14 }, // pad also covers shadows cast into view from just outside it
+  grass: { cell: 24, maxDist: 115, pad: 1 },
+  undergrowth: { cell: 32, maxDist: 170, pad: 2 },
+  reeds: { cell: 24, maxDist: 190, pad: 2 },
+};
+
+interface Cell {
+  start: number;
+  n: number;
+  sphere: THREE.Sphere;
+}
+
+interface State {
+  version: number;
+  colorVersion: number;
+  src: Float32Array;
+  srcColor: Float32Array | null;
+  cells: Cell[];
+  key: string;
+  total: number;
+  density: number;
+  /** count this culler last wrote; a different count means someone else set it (setGrassDensity) */
+  written: number;
+}
+
+const states = new WeakMap<THREE.InstancedMesh, State>();
+const frustum = new THREE.Frustum();
+const projView = new THREE.Matrix4();
+const tmp = new THREE.Vector3();
+
+export const cullStats = { meshes: 0, visibleCells: 0, cells: 0, instances: 0, drawn: 0, rebuilds: 0 };
+
+function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State {
+  // grass keeps its full set in the buffer and only lowers count for density (userData.total = full size)
+  const n = Math.min(mesh.instanceMatrix.count, (mesh.userData.total as number | undefined) ?? mesh.count);
+  const arr = mesh.instanceMatrix.array as Float32Array;
+  const colors = mesh.instanceColor ? (mesh.instanceColor.array as Float32Array) : null;
+  const buckets = new Map<string, number[]>();
+  for (let i = 0; i < n; i++) {
+    const x = arr[i * 16 + 12]!;
+    const z = arr[i * 16 + 14]!;
+    const k = `${Math.floor(x / o.cell)},${Math.floor(z / o.cell)}`;
+    let b = buckets.get(k);
+    if (!b) buckets.set(k, (b = []));
+    b.push(i);
+  }
+  const src = new Float32Array(n * 16);
+  const srcColor = colors ? new Float32Array(n * 3) : null;
+  const cells: Cell[] = [];
+  let w = 0;
+  for (const idx of buckets.values()) {
+    const start = w;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let cx = 0;
+    let cz = 0;
+    for (const i of idx) {
+      src.set(arr.subarray(i * 16, i * 16 + 16), w * 16);
+      if (srcColor && colors) srcColor.set(colors.subarray(i * 3, i * 3 + 3), w * 3);
+      const y = arr[i * 16 + 13]!;
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+      cx += arr[i * 16 + 12]!;
+      cz += arr[i * 16 + 14]!;
+      w++;
+    }
+    cx /= idx.length;
+    cz /= idx.length;
+    let r = 0;
+    for (let j = start; j < w; j++) r = Math.max(r, Math.hypot(src[j * 16 + 12]! - cx, src[j * 16 + 14]! - cz));
+    const sphere = new THREE.Sphere(new THREE.Vector3(cx, (minY + maxY) / 2, cz), Math.hypot(r, (maxY - minY) / 2) + o.pad);
+    cells.push({ start, n: idx.length, sphere });
+  }
+  return { version: -1, colorVersion: -1, src, srcColor, cells, key: '', total: n, density, written: -1 };
+}
+
+function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): void {
+  const density = (mesh.userData.density as number | undefined) ?? 1;
+  let st = states.get(mesh);
+  if (!st || st.version !== mesh.instanceMatrix.version) {
+    // First sight, or someone (ForestLOD, a rebuild) rewrote the buffer: capture its current contents.
+    st = capture(mesh, o, density);
+    states.set(mesh, st);
+    cullStats.rebuilds++;
+  }
+  if (st.density !== density || mesh.count !== st.written) {
+    st.density = density;
+    st.key = '';
+  }
+  const vis: number[] = [];
+  for (let c = 0; c < st.cells.length; c++) {
+    const s = st.cells[c]!.sphere;
+    if (o.maxDist < Infinity && tmp.copy(s.center).sub(cam).setY(0).length() - s.radius > o.maxDist) continue;
+    if (frustum.intersectsSphere(s)) vis.push(c);
+  }
+  cullStats.cells += st.cells.length;
+  cullStats.visibleCells += vis.length;
+  cullStats.instances += st.total;
+  const key = vis.join(',');
+  if (key !== st.key) {
+    const arr = mesh.instanceMatrix.array as Float32Array;
+    const colors = mesh.instanceColor ? (mesh.instanceColor.array as Float32Array) : null;
+    let w = 0;
+    for (const c of vis) {
+      const cell = st.cells[c]!;
+      const take = density >= 1 ? cell.n : Math.ceil(cell.n * density);
+      arr.set(st.src.subarray(cell.start * 16, (cell.start + take) * 16), w * 16);
+      if (colors && st.srcColor) colors.set(st.srcColor.subarray(cell.start * 3, (cell.start + take) * 3), w * 3);
+      w += take;
+    }
+    mesh.count = w;
+    mesh.instanceMatrix.clearUpdateRanges();
+    mesh.instanceMatrix.addUpdateRange(0, Math.max(1, w) * 16);
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) {
+      mesh.instanceColor.clearUpdateRanges();
+      mesh.instanceColor.addUpdateRange(0, Math.max(1, w) * 3);
+      mesh.instanceColor.needsUpdate = true;
+    }
+    st.key = key;
+    st.written = w;
+    st.version = mesh.instanceMatrix.version;
+  }
+  cullStats.drawn += mesh.count;
+}
+
+/** Call once per frame before rendering. `roots` = the vegetation groups / meshes (grass, trees, undergrowth, reeds). */
+export function cullVegetation(camera: THREE.Camera, roots: readonly THREE.Object3D[]): void {
+  camera.updateMatrixWorld();
+  projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(projView);
+  cullStats.meshes = cullStats.cells = cullStats.visibleCells = cullStats.instances = cullStats.drawn = 0;
+  const cam = camera.getWorldPosition(new THREE.Vector3());
+  for (const root of roots) {
+    const o = CULL_BY_GROUP[root.name];
+    if (!o) continue;
+    root.traverse((obj) => {
+      const m = obj as THREE.InstancedMesh;
+      if (!m.isInstancedMesh || m.name === 'tree-colliders' || m.name === 'tree-impostors' || !m.visible) return;
+      cullStats.meshes++;
+      cullMesh(m, o, cam);
+    });
+  }
+}

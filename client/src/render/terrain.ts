@@ -5,6 +5,10 @@ import { fx } from './fx.ts';
 import { applyWind } from './wind.ts';
 import { SKY_GLSL, type SkyRig } from './sky.ts';
 import { texture } from '../assets/loader.ts';
+import { createHeightContext } from '@shared/terrain.ts';
+import type { World2Model } from '@shared/world/index.ts';
+import { bakeGround, REGION_GROUND, SDF_PER_M, SURFACE_STEP } from './world2/ground-bake';
+import { createRiverMeshes } from './world2/rivers-mesh';
 
 const SIZE = 1600;
 const SIZE_V2 = 2200;
@@ -32,7 +36,11 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   const camp = game.state.camp;
   const lake = game.state.lake;
 
-  for (let i = 0; i < pos.count; i++) {
+  // T-36 A2: v2 paints by region (polygons) instead of v1 height bands, and reads heights once per vertex.
+  const w2: World2Model | undefined = v2 ? createHeightContext(game.state.seed, game.state.mapId, 2).world2 : undefined;
+  const tints = new Float32Array(pos.count * 3).fill(1);
+  if (w2) paintWorld2(game, w2, pos, seg, colors, tints);
+  for (let i = 0; i < (w2 ? 0 : pos.count); i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const y = game.heightAt(x, z);
@@ -71,6 +79,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   }
   // Custom splat weights — NOT vertexColors (Three would multiply albedo by weights and crush brightness).
   geo.setAttribute('splat', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('tint', new THREE.BufferAttribute(tints, 3));
   geo.computeVertexNormals();
 
   const grassMap = loadRepeat('./assets/ground/grass_meadow.jpg', florida ? 150 : 130);
@@ -97,8 +106,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     .map((v) => ({ x: v.center.x, z: v.center.z, d: Math.hypot(v.center.x - camp.x, v.center.z - camp.z) }))
     .sort((p, q) => p.d - q.d)
     .slice(0, PATHS - 1);
-  for (const v of vil) addPath(camp.x, camp.z, v.x, v.z);
-  {
+  if (!w2) for (const v of vil) addPath(camp.x, camp.z, v.x, v.z);
+  if (!w2) {
     const dx = camp.x - lake.x;
     const dz = camp.z - lake.z;
     const dl = Math.hypot(dx, dz) || 1;
@@ -107,6 +116,16 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   while (paths.length < 4 * PATHS) paths.push(1e5, 1e5, 1e5, 1e5);
   const pathVecs = Array.from({ length: PATHS }, (_, i) => new THREE.Vector4(paths[i * 4], paths[i * 4 + 1], paths[i * 4 + 2], paths[i * 4 + 3]));
 
+  let groundTex: THREE.DataTexture | null = null;
+  let groundHalf = 1100;
+  if (w2) {
+    const bake = bakeGround(w2);
+    groundHalf = bake.half;
+    groundTex = new THREE.DataTexture(bake.data, bake.size, bake.size, THREE.RGBAFormat, THREE.UnsignedByteType);
+    groundTex.magFilter = groundTex.minFilter = THREE.LinearFilter;
+    groundTex.wrapS = groundTex.wrapT = THREE.ClampToEdgeWrapping;
+    groundTex.needsUpdate = true;
+  }
   mat.onBeforeCompile = (shader) => {
     THREE.Material.prototype.onBeforeCompile.call(mat, shader, undefined as never);
     shader.uniforms.uDirt = { value: dirtMap };
@@ -117,11 +136,17 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     shader.uniforms.uDetail = fx.groundDetail;
     shader.uniforms.uWaterY = { value: game.waterLevel };
     shader.uniforms.uPath = { value: pathVecs };
+    if (groundTex) {
+      shader.uniforms.uGround = { value: groundTex };
+      shader.uniforms.uGroundHalf = { value: groundHalf };
+    }
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
         attribute vec3 splat;
+        attribute vec3 tint;
+        varying vec3 vTint;
         varying vec3 vSplat;
         varying vec3 vTfPos;
         varying vec3 vTfN;`,
@@ -130,6 +155,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vSplat = splat;
+        vTint = tint;
         vTfPos = position;
         vTfN = normal;`,
       );
@@ -138,6 +164,12 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         '#include <common>',
         `#include <common>
         #define TF_PATHS ${PATHS}
+        ${groundTex ? '#define TF_W2 1' : ''}
+        varying vec3 vTint;
+        #ifdef TF_W2
+        uniform sampler2D uGround;
+        uniform float uGroundHalf;
+        #endif
         uniform sampler2D uDirt;
         uniform sampler2D uRock;
         uniform sampler2D uSand;
@@ -196,7 +228,17 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         float pathK = (1.0 - smoothstep(1.05, 1.4, pe)) * (1.0 - steep) * (1.0 - smoothstep(0.0, 1.0, sW * 1.4));
         float rim = smoothstep(1.2, 1.55, pe) * (1.0 - smoothstep(1.55, 2.3, pe)) * (1.0 - steep);
 
-        vec3 grassC = tfAntiTile(map, wp, 7.0, far);
+        vec3 grassC = tfAntiTile(map, wp, 7.0, far) * vTint;
+        #ifdef TF_W2
+        // T-36: authored roads and rivers from the baked distance field.
+        vec4 gt = texture2D(uGround, (wp + uGroundHalf) / (2.0 * uGroundHalf));
+        float roadE = (gt.r * 255.0 - 128.0) / ${SDF_PER_M.toFixed(1)} + (tfNoise(wp * 0.7) - 0.5) * 0.45 + (nMid - 0.5) * 0.25;
+        float roadSid = floor(gt.g * 255.0 / ${SURFACE_STEP.toFixed(1)} + 0.5);
+        float riverE = (gt.b * 255.0 - 128.0) / ${SDF_PER_M.toFixed(1)};
+        float roadK = (1.0 - smoothstep(-0.2, 0.35, roadE)) * (1.0 - steep * 0.5);
+        float shoulder = smoothstep(-0.2, 0.4, roadE) * (1.0 - smoothstep(0.4, 1.6, roadE));
+        pathK = max(pathK, 0.0);
+        #endif
         vec3 lush = vec3(0.78, 1.08, 0.72);
         vec3 dry = vec3(1.18, 1.04, 0.62);
         vec3 meadowTint = mix(lush, dry, smoothstep(0.25, 0.8, nLow * 0.65 + tfNoise(wp * 0.07) * 0.35));
@@ -232,6 +274,30 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
         vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;
         col *= mix(vec3(0.96, 1.0, 0.94), vec3(1.05, 1.01, 0.93), nLow);
         col = mix(col, col * vec3(0.8, 0.74, 0.62), pathK * 0.35);
+        #ifdef TF_W2
+        {
+          // surface ids: 0 packed_earth 1 gravel 2 stone 3 stone_steps 4 roots 5 grass 6 bridge 7 bridge_or_ferry 8 boardwalk 9 karst 10 sand
+          vec3 dirtR = tfAntiTile(uDirt, wp, 5.0, far) * vec3(1.05, 0.96, 0.86);
+          vec3 rockR = texture2D(uRock, wp / 4.5).rgb;
+          vec3 sandR = tfAntiTile(uSand, wp, 6.0, far);
+          vec3 roadC = dirtR;
+          if (roadSid > 0.5 && roadSid < 1.5) roadC = mix(rockR * vec3(1.12, 1.1, 1.05), vec3(0.62, 0.6, 0.56), 0.35) * (0.85 + 0.3 * fleck);
+          else if (roadSid > 1.5 && roadSid < 3.5) roadC = rockR * vec3(0.95, 0.95, 0.98) * (roadSid > 2.5 ? 0.85 + 0.25 * step(0.5, fract(dot(wp, vec2(0.7071)) * 0.9)) : 1.0);
+          else if (roadSid > 3.5 && roadSid < 4.5) roadC = dirtR * vec3(0.78, 0.68, 0.58);
+          else if (roadSid > 4.5 && roadSid < 5.5) roadC = mix(grassC, dirtR, 0.55);
+          else if ((roadSid > 5.5 && roadSid < 6.5) || (roadSid > 7.5 && roadSid < 8.5)) roadC = vec3(0.5, 0.36, 0.22) * (0.8 + 0.35 * step(0.18, fract(wp.x * 1.6 + wp.y * 1.6)));
+          else if (roadSid > 8.5 && roadSid < 9.5) roadC = mix(rockR, vec3(0.86, 0.84, 0.78), 0.5);
+          else if (roadSid > 9.5) roadC = sandR * vec3(1.02, 0.98, 0.9);
+          col = mix(col, col * vec3(0.86, 0.9, 0.8), shoulder * 0.5);
+          col = mix(col, roadC, roadK);
+          // wet banks and riverbed (the bed is seen through the water ribbon)
+          float bank = 1.0 - smoothstep(0.0, 2.6, riverE);
+          float bed = 1.0 - smoothstep(-0.4, 0.2, riverE);
+          col = mix(col, col * vec3(0.62, 0.6, 0.52), bank * 0.6 * (1.0 - roadK));
+          col = mix(col, mix(rockR, dirtR, 0.5) * 0.55, bed * (1.0 - roadK));
+          tfWetK = max(tfWetK, bank * 0.7 * (1.0 - roadK));
+        }
+        #endif
 
         // Wet dark sand at the waterline (darkens and gets glossy), plus rain wetness everywhere.
         float shoreWet = (1.0 - smoothstep(uWaterY + 0.05, uWaterY + 0.9 + nMid * 0.35, vTfPos.y)) * (1.0 - steep);
@@ -259,7 +325,72 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';
+  if (w2) {
+    // Rivers and bridges ride along with the terrain (rebuilt with it); they never block camera rays.
+    const water = createRiverMeshes(w2, game.state.mapId === 'florida');
+    water.traverse((o) => (o.raycast = () => {}));
+    mesh.add(water);
+  }
   return mesh;
+}
+
+/** T-36 A2: per-vertex heights (once), splat weights and grass tint from the v2 regions, roads and rivers. */
+function paintWorld2(game: Game, w: World2Model, pos: THREE.BufferAttribute, seg: number, colors: Float32Array, tints: Float32Array): void {
+  const n = seg + 1;
+  const ys = new Float32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    ys[i] = game.heightAt(pos.getX(i), pos.getZ(i));
+    pos.setY(i, ys[i]!);
+  }
+  const step = Math.abs(pos.getX(1) - pos.getX(0)) || 1;
+  const wl = game.waterLevel;
+  const lake = game.state.lake;
+  // region weights blended over ~60 m so borders are soft
+  const blend = [[0, 0], [45, 0], [-45, 0], [0, 45], [0, -45]];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const y = ys[i]!;
+    const col = i % n;
+    const row = Math.floor(i / n);
+    const yx = ys[row * n + Math.min(n - 1, col + 1)]! - ys[row * n + Math.max(0, col - 1)]!;
+    const yz = ys[Math.min(n - 1, row + 1) * n + col]! - ys[Math.max(0, row - 1) * n + col]!;
+    const slope = Math.min(1, Math.hypot(yx, yz) / (2 * step) * 0.9);
+    let tr = 0;
+    let tg = 0;
+    let tb = 0;
+    let rock = 0;
+    let dirt = 0;
+    let sand = 0;
+    for (const [dx, dz] of blend) {
+      const g = REGION_GROUND[w.regionAt(x + dx!, z + dz!).id]!;
+      tr += g.tint[0];
+      tg += g.tint[1];
+      tb += g.tint[2];
+      rock += g.rock;
+      dirt += g.dirt;
+      sand += g.sand;
+    }
+    const k = 1 / blend.length;
+    tints[i * 3] = tr * k;
+    tints[i * 3 + 1] = tg * k;
+    tints[i * 3 + 2] = tb * k;
+    rock *= k;
+    dirt *= k;
+    sand *= k;
+    // high ridge: rock takes over with altitude; snow is left to weather
+    rock = Math.max(rock, Math.min(0.85, Math.max(0, (y - 70) / 90)), slope > 0.55 ? 0.8 : slope > 0.38 ? 0.4 : 0);
+    if (y < wl + 1.6 || Math.hypot(x - lake.x, z - lake.z) < 104) sand = Math.max(sand, y < wl + 1.6 ? 0.7 : 0);
+    const nHash = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
+    const noise = (nHash - Math.floor(nHash)) * 0.08 - 0.04;
+    let grass = Math.max(0.05, 1 - rock - dirt - sand + noise);
+    dirt = Math.max(0, dirt - noise * 0.5);
+    const sum = grass + dirt + rock + sand || 1;
+    grass /= sum;
+    colors[i * 3] = grass;
+    colors[i * 3 + 1] = dirt / sum;
+    colors[i * 3 + 2] = rock / sum;
+  }
 }
 
 const WATER_VERT = /* glsl */ `
@@ -548,7 +679,10 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
 /** Thin the meadow without rebuilding it: blades are placed in random order, so a prefix is an even sample. */
 export function setGrassDensity(grass: THREE.InstancedMesh, density: number): void {
   const total = (grass.userData.total as number | undefined) ?? grass.count;
-  grass.count = Math.max(0, Math.floor(total * Math.min(1, Math.max(0, density))));
+  const d = Math.min(1, Math.max(0, density));
+  // the sector culler (world2/sector-cull.ts) applies the density per visible cell
+  grass.userData.density = d;
+  grass.count = Math.max(0, Math.floor(total * d));
 }
 
 export function createTrees(game: Game, count: number): THREE.Group {

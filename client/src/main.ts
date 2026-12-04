@@ -75,6 +75,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+// ==== WORLD begin ====
+import { cullVegetation, cullStats } from './render/world2/sector-cull';
+// ==== WORLD end ====
 
 setLocale(getLocale());
 installZoomLock(document.body);
@@ -1431,6 +1434,10 @@ function frame(now: number) {
   );
   artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
   composerActive = useComposer;
+  // ==== WORLD begin ====
+  cullVegetation(camRig.camera, [grass, trees, undergrowth, reeds]);
+  (window as unknown as { __tfCull?: typeof cullStats }).__tfCull = cullStats;
+  // ==== WORLD end ====
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
   bench?.sample(now, renderer.info);
