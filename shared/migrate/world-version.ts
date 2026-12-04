@@ -61,3 +61,31 @@ export function canMigrateWorld(from: WorldV, to: WorldV): { ok: boolean; reason
     reason: 'builds, farms and village plots stand on the terrain of their version; the family keeps its world and a new world is created instead',
   };
 }
+
+/**
+ * T-36 W7 — online rooms. Version of a room created by `createRoom {worldV}` (untrusted input). Until Viktor decides
+ * that online rooms open in v2 (HANDOFF, A4), a room without an explicit `worldV: 2` is a v1 room, as all rooms so far.
+ */
+export const ROOM_WORLD_V: WorldV = 1;
+export function roomWorldV(requested: unknown): WorldV {
+  return requested === 2 || requested === '2' ? 2 : requested === 1 || requested === '1' ? 1 : ROOM_WORLD_V;
+}
+
+/** World version of a room snapshot (`Game.serialize()` JSON, string or parsed); a snapshot without it is v1. */
+export function snapshotWorldV(snapshot: string | { state?: { worldV?: unknown } } | null | undefined): WorldV {
+  if (!snapshot) return 1;
+  let s: { state?: { worldV?: unknown } } | null = null;
+  if (typeof snapshot === 'string') {
+    try {
+      s = JSON.parse(snapshot);
+    } catch {
+      return 1;
+    }
+  } else s = snapshot;
+  return s?.state?.worldV === 2 ? 2 : 1;
+}
+
+/** May this room snapshot restore into a game of version `gameV`? Only the same version: no silent v1 <-> v2. */
+export function snapshotFitsWorld(snapshot: Parameters<typeof snapshotWorldV>[0], gameV: WorldV | undefined): boolean {
+  return snapshotWorldV(snapshot) === (gameV === 2 ? 2 : 1);
+}
