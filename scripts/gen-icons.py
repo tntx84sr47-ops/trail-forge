@@ -59,6 +59,8 @@ I['tent'] = '<path d="M32 8 L58 54 L6 54 Z" fill="#e8d6a8"/><path d="M32 8 L32 5
 I['campfire'] = '<path d="M32 6 Q50 24 44 38 Q40 46 32 46 Q22 46 20 36 Q18 26 32 6 Z" fill="#f58a2a"/><path d="M32 22 Q42 32 38 40 Q35 44 32 44 Q27 44 27 38 Q27 32 32 22 Z" fill="#ffd55a"/><path d="M10 56 L54 46 M10 46 L54 56" stroke="#8a5a2b" stroke-width="6"/>'
 I['pin'] = '<path d="M32 60 L24 36 Q14 28 18 16 Q24 6 34 8 Q46 10 46 22 Q46 30 40 36 Z" fill="#e05252"/><circle cx="32" cy="20" r="5" fill="#fff6e0" stroke-width="2"/>'
 I['map'] = '<path d="M6 14 L22 8 L42 14 L58 8 L58 50 L42 56 L22 50 L6 56 Z" fill="#e9d9a8"/><path d="M22 8 L22 50 M42 14 L42 56" stroke="#8a5a2b" stroke-width="2.5"/><path d="M28 28 L36 36 M36 28 L28 36" stroke="#e05252" stroke-width="4"/>'
+I['repair_kit'] = '<rect x="6" y="26" width="52" height="28" rx="5" fill="#c28a4a"/><rect x="22" y="20" width="20" height="8" rx="3" fill="#8a5a2b"/><path d="M6 36 L58 36" stroke="#8a5a2b" stroke-width="2.5"/><rect x="28" y="33" width="8" height="8" rx="2" fill="#e6edf2"/><path d="M20 12 L30 22 M44 12 L34 22" stroke="#8d9aa3" stroke-width="5"/>'
+I['saddle'] = '<path d="M8 36 Q8 22 22 22 L30 28 L42 22 Q58 22 56 38 Q54 46 44 44 L20 44 Q8 46 8 36 Z" fill="#9b5b32"/><path d="M18 44 L16 56 M46 44 L48 56" stroke="#d9a070" stroke-width="4"/><circle cx="16" cy="58" r="3" fill="#b8c2cc" stroke-width="2"/><circle cx="48" cy="58" r="3" fill="#b8c2cc" stroke-width="2"/><path d="M14 32 L46 32" stroke="#d9a070" stroke-width="2.5" stroke-dasharray="4 4"/>'
 os.makedirs(OUT, exist_ok=True)
 for k, body in I.items():
     open(os.path.join(OUT, k + '.svg'), 'w').write(svg(body))
