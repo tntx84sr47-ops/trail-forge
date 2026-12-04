@@ -81,8 +81,18 @@ test('G26: aim + fire with two and three fingers, and nothing behind a window', 
       await touch(cdp, 'touchEnd', []);
       const soloOff = (await until(async () => (await aimingNow()) === false)) ? false : true;
       rec('single finger: Aim on while held, off after release', solo === true && soloOff === false, `held=${solo} released=${soloOff}`);
-      const coverAim = await page.evaluate(([x, y]) => { const t = document.elementFromPoint(x as number, y as number) as HTMLElement | null; const cover = t?.closest('.q1-scene,.q1-foot,.toast,#tut'); if (cover) { const st = (window as any).__tf.state; if (st.quests?.scenes) st.quests.scenes.length = 0; if (st.story) st.story.card = null; } return cover ? cover.className : ''; }, [f1.x, f1.y] as any);
-      rec('story/scene card does not appear over Aim during play', coverAim === '', coverAim ? `covered by .${coverAim}` : undefined);
+      const coverAim = await page.evaluate((pts) => {
+        let found = '';
+        for (const [name, x, y] of pts as [string, number, number][]) {
+          const t = document.elementFromPoint(x, y) as HTMLElement | null;
+          const cover = t?.closest('.q1-scene,.q1-foot,.toast,#tut');
+          if (cover) found += `${name} covered by .${cover.className}; `;
+        }
+        if (found) { const st = (window as any).__tf.state; if (st.quests?.scenes) st.quests.scenes.length = 0; if (st.story) st.story.card = null; }
+        return found;
+      }, [['Aim', f1.x, f1.y], ['Fire', f2.x, f2.y]] as any);
+      rec('story/scene card does not appear over Aim/Fire during play', coverAim === '', coverAim || undefined);
+      await page.evaluate(() => setInterval(() => { const st = (window as any).__tf.state; if (st.quests?.scenes) st.quests.scenes.length = 0; if (st.story) st.story.card = null; document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()); }, 100));
       await page.waitForTimeout(800);
       await touch(cdp, 'touchStart', [f1]);
       const aiming = (await until(async () => (await aimingNow()) === true)) && (await aimingNow());
@@ -93,7 +103,7 @@ test('G26: aim + fire with two and three fingers, and nothing behind a window', 
       await touch(cdp, 'touchEnd', [f2]);
       await until(async () => (await shots()) > before);
       const after = await shots();
-      rec('second finger on Fire shoots while Aim is held', after > before, `shots ${before} -> ${after}`);
+      rec('second finger on Fire shoots while Aim is held', after > before, `shots ${before} -> ${after}${after > before ? '' : ' panel=' + (await page.evaluate(() => (window as any).__tf.state.panel))}`);
       const stillAiming = await page.evaluate(() => (window as any).__tf.state.player.aiming);
       rec('Aim stays held after the Fire finger lifts', stillAiming === true, `aiming=${stillAiming}`);
       await page.screenshot({ path: `docs/shots/g26/${process.env.G26_SUFFIX ?? ''}${tag}-${layout}-aim-fire.png` });

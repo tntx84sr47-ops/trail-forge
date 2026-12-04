@@ -1,0 +1,96 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "Aim and Fire topmost at their centres",
+      "ok": true,
+      "note": "aim=true fire=true"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "single finger: Aim on while held, off after release",
+      "ok": true,
+      "note": "held=true released=false"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "story/scene card does not appear over Aim/Fire during play",
+      "ok": true
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "hold Aim with a real touch sets aiming",
+      "ok": true,
+      "note": "aiming=true"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "second finger on Fire shoots while Aim is held",
+      "ok": true,
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "Aim stays held after the Fire finger lifts",
+      "ok": true,
+      "note": "aiming=true"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "left stick moves the player while Aim is held",
+      "ok": true,
+      "note": "moved 1.73 m"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "releasing Aim clears aiming",
+      "ok": true,
+      "note": "aiming=false"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "bag opens by real tap",
+      "ok": true,
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "Fire orb is not the topmost element while the bag is open",
+      "ok": false,
+      "note": "topmost at Fire = orb:fire"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "no shot fired behind the open bag",
+      "ok": true,
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "no aiming behind the open bag",
+      "ok": true,
+      "note": "aiming=false"
+    },
+    {
+      "vp": "956x440",
+      "layout": "normal",
+      "check": "no movement behind the open bag",
+      "ok": true,
+      "note": "moved 0.00 m"
+    }
+  ]
+}
