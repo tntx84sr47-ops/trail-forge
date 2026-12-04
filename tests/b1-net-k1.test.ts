@@ -78,7 +78,7 @@ describe('B1 K1: bytes per player', () => {
 });
 
 describe('B1 K1: no desync', () => {
-  it('replica hash == server baseline every second for 5 simulated minutes; at each refresh round the combat replica equals the server truth', () => {
+  it('replica hash == server baseline every second for 5 simulated minutes; at each refresh round the combat replica equals the server truth', async () => {
     const r = room(2);
     r.game.state.familyMode = true;
     fight(r);
@@ -86,6 +86,8 @@ describe('B1 K1: no desync', () => {
     let checks = 0;
     let truth = 0;
     for (let k = 1; k <= 5 * 60 * 4; k++) {
+      // Yield once per simulated second: a 50 s synchronous loop starves vitest's worker RPC on 2-core CI ("Timeout calling onTaskUpdate").
+      if (k % 4 === 0) await new Promise<void>(res => setImmediate(res));
       wander(r, k);
       r.advance(0.25);
       r.takeEvents();
