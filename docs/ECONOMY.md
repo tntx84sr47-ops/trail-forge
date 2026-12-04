@@ -113,3 +113,28 @@ Found and fixed (regressions in `tests/items-i2.test.ts`):
    whichever member's fields were on top and the father could unequip them into his bag. Now they are in `SLICE_KEYS`; old rooms keep
    the shared set with the member on top and everyone else starts with nothing worn (`sliceWorn`, idempotent; nothing deleted).
 2. **Parcel postage vanished** (2 coins burned per parcel). It now pays the village treasury, so coins are conserved.
+
+## E05 — funded order book core (ECONOMY-2 exchange pilot)
+
+`shared/orderbook.ts`, state in `state.market.book` (saved with the world). Pilot: wood / stone / ingot (plain rows) at two hubs,
+`exchangeHubs(state)` = the first village of each of the first two distinct regions. The server owns all prices; a client sends only a limit.
+
+| Rule | Implementation |
+|---|---|
+| Funding | Placed orders are escrowed at once: buy reserves `qty·P + ceil(1 %·qty·P)` coins, sell reserves the goods. Every check runs before any change; a rejected order changes nothing |
+| Matching | Price-time priority (best price, then lower sequence). Trades happen at the resting (maker) price |
+| Price improvement | Released right after each fill: a buy keeps only what its unfilled rest can still cost |
+| Partial / cancel / expiry | Partial fills rest. `orderCancel` and expiry (`ttl` 60 s–24 h, default 2 h of sim time; run from `tickMarket`) refund only the unfilled balance |
+| IOC | `ioc: true` = market order with the player's own max price / min price; the rest returns to the wallet or bag at once |
+| Fees | 1 % buyer + 1 % seller, rounded up on each order's running gross (an order never pays more than ceil(1 % of its total), so the reserve always covers it). They are an explicit sink, `book.sunk` |
+| Self-match | If the best opposite order belongs to the same member, the newer (incoming) order is cancelled before it executes. Fills give no XP |
+| Ownership | Coins go to the wallet. Bought goods, and goods from a cancelled or expired resting sell, go to the member's box at that hub; `orderClaim` (at the hub) moves them into the bag, and what does not fit stays in the box |
+| Bounds | Integer qty 1–999 and price 1–9999; 10 open orders per member; 200 resting orders per hub/item/side; txId idempotent; fills `F<seq>` immutable, last 300 kept |
+| Reads | `bookDepth` (aggregated levels); `quoteMarket` (fill qty, gross, fee, VWAP, slippage, no-liquidity) walks the real depth, not top-of-book × qty |
+
+Spec example (prices in hundredths): buying 600 against asks 4.30×480 + 4.35×1500 costs 258 600 (= 2586.00) before fees, VWAP 4.31.
+The ledger (`shared/invariants.ts`) now also counts buy escrow, sell escrow, hub boxes and `sink:fees`, so
+wallets + escrow + boxes + treasuries + sunk is conserved. Tests: `tests/items-e05.test.ts` (rules, the spec example, restart, expiry,
+claim, a 20-seed fuzz with no book crossed between members) and the `orderPlace`/`orderCancel`/`orderClaim` commands in the I2 fuzzer.
+Not in this stage: the exchange DTO and panel (E06, with Grok G08–G10), NPC funded demand (E07), and gear listings by uid.
+Also fixed: `ensureMarket` rebuilding a damaged market dropped `family.uniq` (unique items in the family store) — now kept, together with the book.

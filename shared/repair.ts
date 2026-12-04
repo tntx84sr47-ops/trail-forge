@@ -13,6 +13,7 @@
  * Unique durable items live as bag rows `{id, qty:1, uid, g, dur, by?, eq?}`. `eq:1` marks the active instance of a hotbar tool.
  * Worn gear lives in `state.equipQ[slot]` with the same uid. Old saves are migrated by `migrateItems` (full condition, Standard).
  */
+import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
@@ -409,7 +410,8 @@ export type ItemsCommand =
   | { type: 'equipTool'; uid: string; off?: boolean }
   | { type: 'equipUid'; uid: string }
   | { type: 'dropItem'; uid: string; txId?: string }
-  | { type: 'containerPut' | 'containerTake'; uid: string; item: string; qty: number; itemUid?: string; txId?: string };
+  | { type: 'containerPut' | 'containerTake'; uid: string; item: string; qty: number; itemUid?: string; txId?: string }
+  | import('./orderbook.ts').BookCommand;
 
 export interface ItemsEnv {
   events: GameEvent[];
@@ -452,6 +454,12 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       if ('reason' in r && r.reason !== 'dup') env.events.push({ type: 'toast', key: r.reason === 'denied' ? 'toast.locked' : r.reason === 'full' ? 'toast.container_full' : 'toast.need' });
       return r.ok;
     }
+    case 'orderPlace':
+      return orderPlace(state, env, cmd as never) === 'ok';
+    case 'orderCancel':
+      return orderCancel(state, env, cmd as never) === 'ok';
+    case 'orderClaim':
+      return orderClaim(state, env, cmd as never) === 'ok';
     case 'repair':
     case 'repairItem':
       return doRepair(state, cmd as RepairTargetRef & { txId?: string }, env.events);
