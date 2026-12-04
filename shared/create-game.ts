@@ -4,6 +4,7 @@ import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, quest
 import { moveIn, moveOut, spillTo, migrateBuilds } from './container.ts';
 import { placeKit } from './blueprints.ts';
 import { aimCamera } from './aim.ts';
+import {spawnWorld2Resources,spawnWorld2Animals,world2Home, WORLD2_HALF} from './world2-spawn.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import { tickBosses } from './combat/bosses.ts';
@@ -624,10 +625,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     scienceUnlocked: [],
   };
 
+  function appendWorld2Population(){
+    if(worldV!==2)return;
+    const ctx={seed,mapId,heightAt,camp,lake,villages:state.villages};
+    state.resources.push(...spawnWorld2Resources(ctx));
+    state.animals.push(...spawnWorld2Animals(ctx));
+  }
+
   {
     const living = spawnLivingWorld();
     state.npcs = living.npcs;
     state.villages = living.villages;
+    appendWorld2Population();
     // Materialize native builds from village buildings (heights filled)
     state.builds = living.villages.flatMap((v) =>
       v.buildings.map((b) => ({
@@ -1430,7 +1439,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       p.position.x += p.velocity.x * dt;
       p.position.z += p.velocity.z * dt;
       p.position.y += p.velocity.y * dt;
-      const half = 800;
+      const half = worldV===2 ? WORLD2_HALF-2 : 800;
       p.position.x = Math.max(-half, Math.min(half, p.position.x));
       p.position.z = Math.max(-half, Math.min(half, p.position.z));
 
@@ -1552,6 +1561,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const water = isWaterKind(a.kind);
         const croc = isCrocKind(a.kind);
         const spd = (bird ? 3.4 : water ? 1.1 : croc ? 0.55 : 0.85) + a.fear;
+        const home=worldV===2?world2Home(a):null;
+        if(home&&Math.hypot(a.x-home.x,a.z-home.z)>home.radius)a.yaw=Math.atan2(home.x-a.x,home.z-a.z);
         a.x += Math.sin(a.yaw) * spd * dt;
         a.z += Math.cos(a.yaw) * spd * dt;
         if (water) {
@@ -1576,7 +1587,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           a.y = heightAt(a.x, a.z) + 3.2 + Math.sin(state.timeOfDay * 40 + a.id.length) * 0.8;
           const dx = a.x - camp.x;
           const dz = a.z - camp.z;
-          if (Math.hypot(dx, dz) > 120) a.yaw = Math.atan2(-(a.x - (camp.x + Math.sin(Math.atan2(lake.x, lake.z)) * 25)), -(a.z - (camp.z + Math.cos(Math.atan2(lake.x, lake.z)) * 25)));
+          if (!home && Math.hypot(dx, dz) > 120) a.yaw = Math.atan2(-(a.x - (camp.x + Math.sin(Math.atan2(lake.x, lake.z)) * 25)), -(a.z - (camp.z + Math.cos(Math.atan2(lake.x, lake.z)) * 25)));
         } else {
           a.y = heightAt(a.x, a.z);
         }
@@ -2896,6 +2907,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             );
           }
           state.resources = spawnResources();
+          appendWorld2Population();
           state.nearResourceId = null;
           state.vitals = {
             hp: 100,

@@ -164,7 +164,7 @@ export function spawnWorld2Animals(ctx: World2Ctx): AnimalState[] {
   const out: AnimalState[] = [];
   let id = 0;
   const push = (kind: string, x: number, z: number, yOff: number, anim: string) =>
-    out.push({ id: `w2a${id++}`, kind, x, y: ctx.heightAt(x, z) + yOff, z, yaw: rng.next() * Math.PI * 2, anim, fear: 0 });
+    out.push({ id: `w2a${id++}`, kind, x, y: ctx.heightAt(x, z) + yOff, z, yaw: rng.next() * Math.PI * 2, anim, fear: 0, homeX:x, homeZ:z });
   const n = Math.ceil((half * 2) / CELL_FAUNA);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
@@ -205,4 +205,13 @@ export function spawnWorld2Animals(ctx: World2Ctx): AnimalState[] {
     }
   }
   return out;
+}
+
+/** Regional wildlife must not fly back to the old camp after being spawned far away. */
+export function world2Home(a:AnimalState):{x:number;z:number;radius:number}|null{
+ if(!a.id.startsWith('w2a')||a.homeX===undefined||a.homeZ===undefined)return null;
+ if(!Number.isFinite(a.homeX)||!Number.isFinite(a.homeZ))return null;
+ // Margin around each home keeps the normal wandering radius inside the map.
+ const margin=Math.min(WORLD2_HALF-Math.abs(a.homeX),WORLD2_HALF-Math.abs(a.homeZ));
+ return {x:a.homeX,z:a.homeZ,radius:Math.max(4,Math.min(48,margin-4))};
 }
