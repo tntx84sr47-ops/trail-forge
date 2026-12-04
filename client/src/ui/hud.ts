@@ -3222,6 +3222,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           worldPrompt.hidden = false;
           worldPrompt.style.left = `${pos.left}px`;
           worldPrompt.style.top = `${pos.top}px`;
+          if(!worldPrompt.querySelector('.wp-hold'))worldPrompt.innerHTML = `<span class="wp-ico">${gi('talk')}</span><span class="wp-hold">${t('dialog.talk')}</span>`;
         } else worldPrompt.hidden = true;
       }
       return;
@@ -3268,21 +3269,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <b>${toolIco} ${esc(t('gather.' + n.kind))}</b>
         <div class="gather-hp"><i style="width:${pct}%"></i></div>
       </div>`;
-    // World prompt above target (hold text only when clear of combat cluster)
-    const pos = worldToHud(n.x, n.y + 1.4, n.z, game);
-    if (pos.onScreen) {
-      worldPrompt.hidden = false;
-      worldPrompt.style.left = `${pos.left}px`;
-      worldPrompt.style.top = `${pos.top}px`;
-      const circ = 2 * Math.PI * 18;
-      const off = circ * (1 - done);
-      const nearCombat = pos.left > window.innerWidth - 220 && pos.top > window.innerHeight - 220;
-      const hold = nearCombat ? '' : `<span class="wp-hold">${t('gather.hold')}</span>`;
-      worldPrompt.innerHTML = `<span class="wp-ico">${toolIco}</span>${hold}
-        <svg class="wp-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" style="stroke-dasharray:${circ};stroke-dashoffset:${off}"/></svg>`;
-    } else {
-      worldPrompt.hidden = true;
-    }
+    // Resource cue is now a depth-tested ground mesh; keep the compact progress card only.
+    worldPrompt.hidden = true;
   }
 
   function drawMinimap(g: Game) {

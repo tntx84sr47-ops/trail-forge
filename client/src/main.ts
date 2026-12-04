@@ -18,6 +18,7 @@ import {
   createBlobShadow,
 } from './render/terrain';
 import { createGlbForest, updateForestLod } from './render/glb-forest';
+import {GatherCue} from './render/gfx/gather-cue';
 import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
 import { createSky } from './render/sky';
 import { WeatherFx } from './render/weather';
@@ -322,6 +323,7 @@ function applyQuality() {
 }
 
 const scene = new THREE.Scene();
+const gatherCue=new GatherCue(scene);
 const sky = createSky(scene);
 const weather = new WeatherFx();
 scene.add(weather.group);
@@ -1325,6 +1327,7 @@ function frame(now: number) {
     setTrample(2, jacq.root.position.x, jacq.root.position.y, jacq.root.position.z, jacq.root.visible ? r : 0);
   }
   camRig.update(dt, game, character.root, colliders, false, cameraBodies());
+  gatherCue.update(game,dt);
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);

@@ -4,6 +4,7 @@ import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, quest
 import { moveIn, moveOut, spillTo, migrateBuilds } from './container.ts';
 import { placeKit } from './blueprints.ts';
 import { aimCamera } from './aim.ts';
+import {gatherToolFits,selectGatherTarget} from './gather-target.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import { tickBosses } from './combat/bosses.ts';
@@ -758,9 +759,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
   /** Which tool harvests which node (carcass: axe or pick, like Rust). */
   function toolFits(kind: ResourceKind, tool: ItemId | null | undefined): boolean {
-    if (!tool) return false;
-    if (kind === 'carcass') return tool === 'axe' || tool === 'pick';
-    return TOOL_FOR[kind] === tool;
+    return gatherToolFits(kind,tool);
   }
   const isHardcore = () => !!state.parental.hardcoreUnlocked && !state.familyMode;
 
@@ -1824,22 +1823,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
       }
       if (P && isHost) {
-        let nearRes: string | null = null;
-        const tool = equipped();
-        let nearScore = Infinity;
-        const kindPriority = (k: ResourceKind) => (k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
-        for (const n of state.resources) {
-          if (n.hp <= 0) continue;
-          if (TOOL_FOR[n.kind] !== tool) continue;
-          const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
-          if (d > 7.5) continue;
-          const score = kindPriority(n.kind) * 100 + d;
-          if (score < nearScore) {
-            nearScore = score;
-            nearRes = n.id;
-          }
-        }
-        state.nearResourceId = nearRes;
+        state.nearResourceId=selectGatherTarget(state.resources,p.position,equipped())?.id??null;
       }
 
       if (P) {
@@ -2246,21 +2230,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           const gatherKinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => toolFits(k, tool));
           if (gatherKinds.length) {
-            // Pick prefers stone over scrap (camp scrap piles were stealing all hits)
-            const kindPriority = (k: ResourceKind) => (k === 'carcass' ? -1 : k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
-            let best: ResourceNode | null = null;
-            let bestScore = Infinity;
-            for (const n of state.resources) {
-              if (n.hp <= 0) continue;
-              if (!gatherKinds.includes(n.kind)) continue;
-              const d = Math.hypot(n.x - p.x, n.z - p.z);
-              if (d > 6.5) continue;
-              const score = kindPriority(n.kind) * 100 + d;
-              if (score < bestScore) {
-                bestScore = score;
-                best = n;
-              }
-            }
+            const best=selectGatherTarget(state.resources,p,tool);
             if (!best) {
               pending.push({ type: 'toast', key: 'toast.gather_far' });
               state.player.anim = ANIM_FOR[gatherKinds[0]];
