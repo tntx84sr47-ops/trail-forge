@@ -9,7 +9,8 @@ import mobsJson from '../../data/mobs.json';
 import worldMap from '../../data/world-map.json';
 import { createRng } from '../rng.ts';
 import { spawnProvider } from './spawn-provider.ts';
-import { MAX_MOBS, MOB_DEFS, ensureCombat, lightAt, spawnMob, type CombatEnv, type Pl } from './mobs.ts';
+import { MAX_MOBS, MOB_DEFS, ensureCombat, lightAt, spawnMob, type CombatEnv, type MobState, type Pl } from './mobs.ts';
+import { tagPack } from './ecology.ts';
 import { TACTICS } from './tactics.ts';
 
 export const ZONE_EVERY = 10;
@@ -66,10 +67,15 @@ export function tickZones(state: GameState, dt: number, env: CombatEnv, players:
       const zz = p.pos.z + Math.sin(a) * r;
       if (SAFE.some((s) => Math.hypot(s.x - x, s.z - zz) < s.r) || lightAt(state, x, zz, undefined, false) > 0.05) continue;
       const n = Math.min(ZONE_CAP - around, def.pack[0] + Math.floor(rng.next() * (def.pack[1] - def.pack[0] + 1)));
+      const group: MobState[] = [];
       for (let k = 0; k < n && c.mobs.length < MAX_MOBS; k++) {
         const m = spawnMob(state, def.id, x + (rng.next() - 0.5) * 3, zz + (rng.next() - 0.5) * 3, env);
-        if (m) m.zone = z.id;
+        if (m) {
+          m.zone = z.id;
+          group.push(m);
+        }
       }
+      tagPack(group); // K8: a group is one pack
       break;
     }
   }
