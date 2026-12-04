@@ -1176,6 +1176,7 @@ function frame(now: number) {
     actionFx.handle(ev, game);
     storyWorld.handle(ev);
     mobRender.handle(ev, game.state);
+    { const wt = wire.toastFor(ev); if (wt) hud.toast(wt.key, wt.args); }
     bossRender.handle(ev, game.state);
     strips.handle(ev, game.state.player.position);
     if (ev.type === 'fx' && ev.name === 'lightning') {

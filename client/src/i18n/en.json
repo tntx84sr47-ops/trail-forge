@@ -1093,5 +1093,13 @@
   "toast.repair_full.kid": "Already fixed",
   "toast.repair_need_kit.kid": "Need a repair kit",
   "toast.station_broken.kid": "Fix the workbench first",
-  "toast.dropped.kid": "Dropped {item}"
+  "toast.dropped.kid": "Dropped {item}",
+  "toast.b1_steal": "A thief snatched {item} from your bag! Scare it and it drops the loot.",
+  "toast.b1_steal_crate": "Someone is rummaging in a crate: {item} is gone!",
+  "toast.b1_drop": "The thief dropped {item}. Go and get it!",
+  "toast.b1_dig": "Something is digging under a wooden foundation!",
+  "toast.b1_steal.kid": "Oops! Someone borrowed {item}.",
+  "toast.b1_steal_crate.kid": "Someone took {item} from a crate.",
+  "toast.b1_drop.kid": "The thief dropped {item}. Go and get it!",
+  "toast.b1_dig.kid": "A little digger is near your building."
 }

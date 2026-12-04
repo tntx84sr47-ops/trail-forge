@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { CUTSCENE_IDS, cutsceneForScene, kindForState, musicFor, parseCutsceneParam, parseWeatherOverride } from './wire-model';
+import { CUTSCENE_IDS, cutsceneForScene, kindForState, mobToast, musicFor, parseCutsceneParam, parseWeatherOverride, type MobBeat, type ToastOut } from './wire-model';
+import { nameOf } from './ui/panels/text';
 import { getLocale } from './i18n';
 import { audioEngine } from './audio/engine';
 import type { WorldMusic } from './g6/world-music';
@@ -17,6 +18,7 @@ export interface WireCtx {
       batterySaver?: boolean;
       mapId: string;
       timeOfDay: number;
+      activeId: string;
       player: { position: { x: number; z: number } };
       camp: { x: number; z: number };
       audio: { muted: boolean };
@@ -35,6 +37,8 @@ export interface WireCtx {
 
 export interface WorldWire {
   update(dt: number): void;
+  /** A toast for a B1 thief/digger beat, or null; call once per drained event. */
+  toastFor(ev: MobBeat): ToastOut | null;
   setWeather(kind: WeatherKind | null, intensity?: number): void;
   readonly errors: string[];
   playCutscene(id: string): Promise<void>;
@@ -298,8 +302,21 @@ export function wireWorld(ctx: WireCtx): WorldWire {
     vlStage.update(dt);
   };
 
+  const toastAt: Record<string, number> = {};
   const api: WorldWire = {
     errors,
+    toastFor(ev) {
+      let out: ToastOut | null = null;
+      guard('toast', () => {
+        const st = ctx.game.state;
+        out = mobToast(ev, st.activeId, st.player.position.x, st.player.position.z, nameOf);
+        if (!out) return;
+        const now = performance.now();
+        if (now - (toastAt[out.key] ?? -1e9) < 4000) out = null;
+        else toastAt[out.key] = now;
+      });
+      return out;
+    },
     playCutscene: (id) => (CUTSCENE_IDS as readonly string[]).includes(id) ? csStart(id) : Promise.resolve(),
     skipCutscene: () => void import('./g6/cutscene').then((m) => m.skipCutscene()),
     get cutsceneActive() {

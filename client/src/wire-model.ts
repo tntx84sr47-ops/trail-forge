@@ -70,3 +70,35 @@ export function parseCutsceneParam(search: string): string | null {
   const v = new URLSearchParams(search).get('cutscene');
   return v && (CUTSCENE_IDS as readonly string[]).includes(v) ? v : null;
 }
+
+export interface MobBeat {
+  type: string;
+  name?: string;
+  x?: number;
+  z?: number;
+  how?: string;
+  pid?: string;
+}
+export interface ToastOut {
+  key: string;
+  args?: Record<string, string | number>;
+}
+
+/** Ranges (m) inside which a bystander hears about a thief/digger that has no owner. */
+export const MOB_TOAST_RANGE = { steal: 40, drop: 90, dig: 40 } as const;
+
+/**
+ * B1 2b C2 beats worth a toast: a thief takes one item (owner `pid` gets it; a crate raid has no owner, so everyone near),
+ * drops it again, a mole digs under a wooden foundation. `itemName` turns an item id into text. Pure.
+ */
+export function mobToast(ev: MobBeat, me: string, px: number, pz: number, itemName: (id: string) => string): ToastOut | null {
+  if (ev.type !== 'mob' || typeof ev.x !== 'number' || typeof ev.z !== 'number') return null;
+  const d = Math.hypot(ev.x - px, ev.z - pz);
+  if (ev.name === 'steal') {
+    if (ev.pid) return ev.pid === me && ev.how ? { key: 'toast.b1_steal', args: { item: itemName(ev.how) } } : null;
+    return d <= MOB_TOAST_RANGE.steal && ev.how ? { key: 'toast.b1_steal_crate', args: { item: itemName(ev.how) } } : null;
+  }
+  if (ev.name === 'drop') return d <= MOB_TOAST_RANGE.drop && ev.how ? { key: 'toast.b1_drop', args: { item: itemName(ev.how) } } : null;
+  if (ev.name === 'dig') return d <= MOB_TOAST_RANGE.dig ? { key: 'toast.b1_dig' } : null;
+  return null;
+}

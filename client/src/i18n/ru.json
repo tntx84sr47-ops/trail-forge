@@ -1093,5 +1093,13 @@
   "toast.repair_full.kid": "Уже целый",
   "toast.repair_need_kit.kid": "Нужен ремнабор",
   "toast.station_broken.kid": "Сначала почини верстак",
-  "toast.dropped.kid": "Выброшено: {item}"
+  "toast.dropped.kid": "Выброшено: {item}",
+  "toast.b1_steal": "Воришка утащил {item} из рюкзака! Напугай его — он выронит добычу.",
+  "toast.b1_steal_crate": "Кто-то роется в ящике: пропало {item}!",
+  "toast.b1_drop": "Воришка выронил {item}. Найди и подбери!",
+  "toast.b1_dig": "Кто-то подкапывает деревянный фундамент!",
+  "toast.b1_steal.kid": "Ой! Кто-то взял {item} на время.",
+  "toast.b1_steal_crate.kid": "Кто-то взял {item} из ящика.",
+  "toast.b1_drop.kid": "Воришка уронил {item}. Подбери!",
+  "toast.b1_dig.kid": "Копатель возится у твоей постройки."
 }
