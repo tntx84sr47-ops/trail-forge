@@ -728,5 +728,8 @@ export interface SaveBlob {
   seed: number;
   mapId: MapId;
   score: number;
+  // ==== WORLD begin ====
+  worldV?: 1 | 2; // T-36 A4: absent = v1 (every older save); see shared/migrate/world-version.ts
+  // ==== WORLD end ====
   state?: Partial<GameState>;
 }

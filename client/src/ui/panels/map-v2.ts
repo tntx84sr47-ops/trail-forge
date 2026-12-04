@@ -51,7 +51,23 @@ export interface MapV2 {
   readonly isOpen: boolean;
 }
 
-export function createMapV2(root: HTMLElement, getGame: () => Game): MapV2 {
+export interface MapV2Opts {
+  /** T-36 A4: the host (adult, offline) may switch between the family v1 world and the v2 world (separate saves). */
+  canSwitchWorld?: () => boolean;
+  /** Reload into a world version (default: `?world=<v>`; the autosave flushes on pagehide). */
+  goWorld?: (v: 1 | 2) => void;
+}
+
+export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2Opts = {}): MapV2 {
+  const canSwitch = opts.canSwitchWorld ?? (() => false);
+  const goWorld =
+    opts.goWorld ??
+    ((v: 1 | 2) => {
+      const q = new URLSearchParams(location.search);
+      q.set('world', String(v));
+      q.delete('new');
+      location.search = q.toString();
+    });
   const layer = document.createElement('div');
   layer.id = 'mapV2';
   layer.hidden = true;
@@ -103,7 +119,32 @@ export function createMapV2(root: HTMLElement, getGame: () => Game): MapV2 {
     font: '700 18px system-ui',
     color: '#4a3418',
   } satisfies Partial<CSSStyleDeclaration>);
-  frame.append(canvas, title, close);
+  // v2 map: "back to the family world" (host only)
+  const toV1 = document.createElement('button');
+  toV1.type = 'button';
+  toV1.id = 'mapV2ToV1';
+  Object.assign(toV1.style, {
+    position: 'absolute',
+    left: '10px',
+    bottom: '10px',
+    minHeight: '40px',
+    padding: '6px 12px',
+    borderRadius: '10px',
+    border: '2px solid #7a5a32',
+    background: '#f6ecd2',
+    font: '600 13px system-ui',
+    color: '#4a3418',
+  } satisfies Partial<CSSStyleDeclaration>);
+  // v1: a card that offers the new v2 world (host only); the family world stays as it is
+  const card = document.createElement('div');
+  card.id = 'mapV2Switch';
+  Object.assign(card.style, {
+    width: 'min(420px, 86vw)',
+    padding: '18px 18px 14px',
+    font: '15px/1.4 system-ui',
+    color: '#3d2a14',
+  } satisfies Partial<CSSStyleDeclaration>);
+  frame.append(canvas, title, close, toV1, card);
   layer.append(frame);
   root.append(layer);
 
@@ -284,8 +325,18 @@ export function createMapV2(root: HTMLElement, getGame: () => Game): MapV2 {
     open() {
       layer.hidden = false;
       layer.style.display = 'flex';
-      draw();
+      const v2 = getGame().state.worldV === 2;
+      canvas.style.display = v2 ? 'block' : 'none';
+      title.style.display = v2 ? '' : 'none';
+      card.style.display = v2 ? 'none' : 'block';
+      toV1.style.display = v2 && canSwitch() ? '' : 'none';
+      toV1.textContent = L('↩ Наш мир v1', '↩ Family world v1');
       window.clearInterval(timer);
+      if (!v2) {
+        renderCard();
+        return;
+      }
+      draw();
       timer = window.setInterval(draw, 250);
     },
     close() {
@@ -294,6 +345,35 @@ export function createMapV2(root: HTMLElement, getGame: () => Game): MapV2 {
       window.clearInterval(timer);
     },
   };
+  function renderCard(): void {
+    card.innerHTML = `
+      <div style="font:700 18px system-ui;margin:0 40px 8px 0">${L('Большой мир v2', 'The big world v2')}</div>
+      <p style="margin:0 0 8px">${L(
+        'Новый мир на всю карту: озеро, лес, луга, хребет и побережье, тропы между деревнями. Это отдельный новый мир.',
+        'A new world over the whole map: lake, forest, meadows, ridge and coast, with trails between the villages. It is a separate new world.',
+      )}</p>
+      <p style="margin:0 0 14px;color:#2f6a2a"><b>${L(
+        'Ваш мир v1 остаётся как есть: всё сохранено, вернуться можно с карты v2.',
+        'Your v1 world stays as it is: everything is kept, you can come back from the v2 map.',
+      )}</b></p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" data-sw="cancel" style="min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid #7a5a32;background:#f6ecd2;font:600 14px system-ui;color:#4a3418">${L('Отмена', 'Cancel')}</button>
+        <button type="button" data-sw="go" id="mapV2Go" style="min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid #2f6a2a;background:#5f9c4e;font:700 14px system-ui;color:#fff">${L('Открыть мир v2', 'Open world v2')}</button>
+      </div>`;
+  }
+  card.addEventListener('pointerdown', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-sw]') as HTMLElement | null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (b.dataset.sw === 'go') goWorld(2);
+    else api.close();
+  });
+  toV1.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    goWorld(1);
+  });
   close.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -330,7 +410,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game): MapV2 {
     const mm = document.getElementById('minimapWrap');
     const hud = document.getElementById('hud');
     const g = getGame();
-    const show = !!mm && g.state.worldV === 2 && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
+    const show = !!mm && (g.state.worldV === 2 || canSwitch()) && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
     opener.style.display = show ? 'block' : 'none';
     if (!show || !mm) return;
     const r = mm.getBoundingClientRect();
