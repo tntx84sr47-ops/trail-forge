@@ -1,5 +1,5 @@
 // SUPPLY-1: timed funded supply-chain reference only; no game runtime imports.
-function supplyPilot(seed,mode,hours=600){
+function supplyPilot(seed,mode,hours=600,options={}){
  const G=["wood","fiber","stone","scrap","plank","flour","charcoal","cloth","bread","hammer","ingot","bandage"];
  const base={wood:100,fiber:75,stone:110,scrap:140,plank:110,flour:100,charcoal:145,cloth:400,bread:260,hammer:580,ingot:590,bandage:290};
  const defs=[
@@ -38,7 +38,7 @@ function supplyPilot(seed,mode,hours=600){
     return {a,unit,shipping,travel,price:unit+shipping+Math.ceil(unit*.01)}
   }).sort((a,b)=>a.price-b.price||a.a.id.localeCompare(b.a.id));
   for(const o of offers){
-   if(!left)break;const cap=o.a.region===buyer.region?40:Math.max(0,(mode==="slow-freight"?18:48)-routeUsed);
+   if(!left)break;const cap=o.a.region===buyer.region?40:Math.max(0,(options.freightCap??(mode==="slow-freight"?18:48))-routeUsed);
    const qty=Math.min(left,o.a.stock[g],cap,Math.floor(buyer.cash/o.price));
    if(!qty)continue;
    const goodsCost=o.unit*qty,shipping=o.shipping*qty,fee=Math.ceil(o.unit*.01)*qty,total=goodsCost+shipping+fee;
@@ -74,14 +74,14 @@ function supplyPilot(seed,mode,hours=600){
     for(const [k,n] of Object.entries(a.input))take(a,k,n);
     transfer(a,hh(a.region),wage);a.wages+=wage;add(a,g,qty)
    }
-   for(const [k,n] of Object.entries(a.input))procure(a,k,n*(mode==="oversupply"?16:10),h)
+   for(const [k,n] of Object.entries(a.input))procure(a,k,n*(options.inputBuffer??(mode==="oversupply"?16:10)),h)
   }
   // Actual household demand and cash, not unlimited NPC bids.
-  const needs=[["bread",4],["hammer",1],["ingot",1],["bandage",3]];
+  const needs=options.durableDemand?[["bread",4],["hammer",h%12===0?1:0],["ingot",h%6===0?1:0],["bandage",h%3===0?1:0]]:[["bread",4],["hammer",1],["ingot",1],["bandage",3]];
   for(const c of customers){
    for(const [g,n0] of needs){
-    const n=Math.max(1,Math.round(n0*(.8+rand()*.4)));needTotal+=n;const q=Math.min(n,c.stock[g]);take(c,g,q);served+=q;unmet+=n-q;
-    procure(c,g,n*3,h)
+    const n=n0===0?0:Math.max(1,Math.round(n0*(.8+rand()*.4)));needTotal+=n;const q=Math.min(n,c.stock[g]);take(c,g,q);served+=q;unmet+=n-q;
+    procure(c,g,Math.max(n,options.durableDemand?(g==="bread"?4:1):0)*(options.houseBuffer??3),h)
    }
   }
   // Local ownership assumptions, no forced dividend policy for players.
@@ -104,4 +104,7 @@ function testSupply(){
  if(JSON.stringify(supplyPilot(1,"baseline",40))!==JSON.stringify(supplyPilot(1,"baseline",40)))throw Error("determinism");
  return rows
 }
-export {supplyPilot,testSupply};
+
+
+function supplySensitivity(){const config=[{"name":"freight96","freightCap":96},{"name":"buffer","inputBuffer":20,"houseBuffer":6},{"name":"both","freightCap":96,"inputBuffer":20,"houseBuffer":6},{"name":"durable","durableDemand":true},{"name":"durable+both","durableDemand":true,"freightCap":96,"inputBuffer":20,"houseBuffer":6}];return config.flatMap(o=>[1,2,3,4,5].map(seed=>({...supplyPilot(seed,"baseline",600,o),case:o.name})));}
+export {supplyPilot,testSupply,supplySensitivity};
