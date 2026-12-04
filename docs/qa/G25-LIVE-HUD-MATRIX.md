@@ -74,3 +74,9 @@ Limits: emulation only; windows that no menu entry opens (dialog, trade, storage
 ## Deployed check of the story-card fix (exact SHA 9393be0, Pages, Tests and Deploy workflows green)
 
 844x390 on `https://tntx84sr47-ops.github.io/trail-forge/game/`: story card rect 260..584 x 137..290, hotbar top 340, so the card is clear of hotbar, orbs and chapter bar (`docs/shots/g25/deployed-9393be0-story-card-844x390.png`). Emulation, not a physical iPhone.
+
+## Build window touch-scroll: root cause and fix
+
+Cause: `.w1-kitrow` (the horizontally scrolling kit buttons) had `touch-action: pan-x`, so a finger that starts on that row cannot scroll the window vertically. The harness swipe started at the same screen y as that row once the content had scrolled to it, so it stopped 115/124 px short. A player's finger lands on those rows too, so this was a real bug, not a harness artefact.
+Fix (`panels.css`, Grok zone): `touch-action: pan-x pan-y`. G27 `build` at 874x402 and 844x390, EN/RU: touch scroll reaches the bottom (`docs/qa/g27-all-windows-buildfix-vp{1,2}.json`). This closes the G25/G27/G30 Build FAIL.
+Same pattern still in `style.css` (Lead): `.craft-sheet .cs-tabs` (line 935) is `touch-action: pan-x`; a finger starting on the craft tabs cannot scroll vertically. `.hp-range` (a slider) is fine.

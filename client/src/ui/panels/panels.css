@@ -78,7 +78,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .w1-seg button:disabled { opacity: .5; }
 #w1-kits { display: flex; flex-direction: column; gap: 6px; }
 #w1-kits h4 { margin: 4px 0 0; font-size: 15px; }
-.w1-kitrow { display: flex; gap: 6px; overflow-x: auto; touch-action: pan-x; padding-bottom: 4px; }
+.w1-kitrow { display: flex; gap: 6px; overflow-x: auto; touch-action: pan-x pan-y; padding-bottom: 4px; }
 .w1-kit { flex: none; min-width: 84px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .w1-kit b { font-size: 14px; }
 .w1-kit small { font-size: 12px; opacity: .8; }

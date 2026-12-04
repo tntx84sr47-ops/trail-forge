@@ -1,0 +1,124 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 scroller=DIV#.pn-scroll sh=606 ch=277"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 scroller=DIV#.pn-scroll sh=615 ch=277"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "-",
+      "panel": "-",
+      "check": "no page errors",
+      "status": "PASS",
+      "note": ""
+    }
+  ]
+}
