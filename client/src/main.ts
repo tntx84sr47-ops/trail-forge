@@ -77,6 +77,7 @@ import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 // ==== WORLD begin ====
 import { cullVegetation, cullStats } from './render/world2/sector-cull';
+import { createMapV2 } from './ui/panels/map-v2';
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -143,6 +144,9 @@ if (!netWorld && !benchRequested()) {
     });
 } else applyStartProfile();
 const hud = mountHud(uiRoot, game);
+// ==== WORLD begin ====
+createMapV2(uiRoot, () => game); // T-36 A3: v2 worlds open the world map from the minimap
+// ==== WORLD end ====
 const net = new TfClient({
   url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
   storage: start.store,

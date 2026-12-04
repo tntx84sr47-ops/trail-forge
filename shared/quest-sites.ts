@@ -21,6 +21,7 @@ const WM = worldMap as unknown as { poi: MapPoi[]; lanterns: MapLantern[]; lake:
 
 const V1_SCALE = 0.28;
 const MARK_OFFSETS: [number, number][] = [[-34, 22], [18, 46], [52, -14]];
+const V2_MARK_R = 100;
 
 /** All sites for a world version, positions in world metres. */
 export function questSites(worldV: 1 | 2 = 1): QuestSite[] {
@@ -35,7 +36,10 @@ export function questSites(worldV: 1 | 2 = 1): QuestSite[] {
     out.push({ id: `lantern_${l.id}`, signal: `lantern:${l.id}`, x: l.x * k, z: l.z * k, radius: 7 });
   }
   MARK_OFFSETS.forEach(([dx, dz], i) => {
-    out.push({ id: `crew_mark_${i}`, signal: 'find:crew_mark', x: WM.lake.x * k + dx * 1.6, z: WM.lake.z * k + dz * 1.6, radius: 5 });
+    // v2: on the dry shore, V2_MARK_R from the lake centre (the v2 shore is ~83 m out); v1 unchanged.
+    const l = Math.hypot(dx, dz);
+    const m = worldV === 2 ? V2_MARK_R / l : 1.6;
+    out.push({ id: `crew_mark_${i}`, signal: 'find:crew_mark', x: WM.lake.x * k + dx * m, z: WM.lake.z * k + dz * m, radius: 5 });
   });
   return out;
 }

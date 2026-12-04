@@ -17,16 +17,11 @@ import { createRng } from './rng.ts';
 import { ANIMALS, PLANTS } from './data.ts';
 import type { ResourceKind } from './data.ts';
 import type { AnimalState, MapId, ResourceNode } from './types.ts';
-import t2 from '../data/terrain-v2.json';
+import { regionAt as polygonRegionAt } from './world/regions.ts';
+import { createHeightContext } from './terrain.ts';
+import type { World2Model } from './world/index.ts';
 
 export type RegionId = 'lake' | 'forest' | 'meadow' | 'ridge' | 'lighthouse' | 'wild';
-
-interface Region {
-  id: RegionId;
-  x: number;
-  z: number;
-  rad: number;
-}
 
 export interface World2Ctx {
   seed: number;
@@ -73,26 +68,26 @@ const LAND_MIX: Record<RegionId, Record<string, number>> = {
   wild: { deer: 2, boar: 1.5, rabbit: 2, fox: 1 },
 };
 
-const REGIONS: Region[] = (t2 as unknown as { regions: { id: RegionId; centre: [number, number]; polygon: [number, number][] }[] }).regions.map((r) => ({
-  id: r.id,
-  x: r.centre[0],
-  z: r.centre[1],
-  rad: r.polygon.reduce((a, p) => a + Math.hypot(p[0] - r.centre[0], p[1] - r.centre[1]), 0) / r.polygon.length,
-}));
-
-/** The biome at a point: the region whose disc (1.5× its polygon radius) is closest in relative terms, else open wild land. */
+/** The biome at a point: the authored region polygon of data/world-map.json (T-36 A3), open wild land between polygons. */
 export function regionAt(x: number, z: number): RegionId {
-  let best: RegionId = 'wild';
-  let bestRel = 1.5;
-  for (const r of REGIONS) {
-    const rel = Math.hypot(x - r.x, z - r.z) / r.rad;
-    if (rel < bestRel) {
-      bestRel = rel;
-      best = r.id;
-    }
-  }
-  return best;
+  const h = polygonRegionAt(x, z);
+  return h.inside ? h.id : 'wild';
 }
+
+/** The v2 model for this context (memoised per seed and map in terrain.ts): roads, rivers, safe and spawn zones. */
+const models = new WeakMap<World2Ctx, World2Model | null>();
+function modelOf(ctx: World2Ctx): World2Model | null {
+  let m = models.get(ctx);
+  if (m === undefined) {
+    m = createHeightContext(ctx.seed, ctx.mapId ?? 'moontrail', 2).world2 ?? null;
+    models.set(ctx, m);
+  }
+  return m;
+}
+
+/** Predators keep this far beyond a safe zone (camp, villages), so families meet them only out on the trails' wild side. */
+export const PREDATOR_SAFE_GAP = 30;
+const PREDATORS = new Set(['wolf', 'boar']);
 
 const pickWeighted = (mix: Record<string, number>, u: number): string => {
   const keys = Object.keys(mix);
@@ -112,6 +107,14 @@ export function okGround(ctx: World2Ctx, x: number, z: number): boolean {
   if (Math.hypot(x - ctx.lake.x, z - ctx.lake.z) < LAKE_CLEAR_R) return false;
   if (Math.hypot(x - ctx.camp.x, z - ctx.camp.z) < (ctx.coreRadius ?? 110)) return false;
   for (const v of ctx.villages ?? []) if (Math.hypot(x - v.center.x, z - v.center.z) < v.radius + 10) return false;
+  const w = modelOf(ctx);
+  if (w) {
+    // Not on a trail (the path stays clear) and not in a river channel or on its wet bank.
+    const rd = w.roadAt(x, z);
+    if (rd && rd.d < rd.road.halfWidth + 1.5) return false;
+    const rv = w.riverAt(x, z);
+    if (rv && rv.d < rv.river.width / 2 + 2) return false;
+  }
   const y = ctx.heightAt(x, z);
   if (!(y > GROUND_MIN_Y && y < REGION_MAX_Y[regionAt(x, z)])) return false;
   const rise = Math.max(Math.abs(ctx.heightAt(x + 4, z) - y), Math.abs(ctx.heightAt(x, z + 4) - y));
@@ -165,6 +168,9 @@ export function spawnWorld2Animals(ctx: World2Ctx): AnimalState[] {
   let id = 0;
   const push = (kind: string, x: number, z: number, yOff: number, anim: string) =>
     out.push({ id: `w2a${id++}`, kind, x, y: ctx.heightAt(x, z) + yOff, z, yaw: rng.next() * Math.PI * 2, anim, fear: 0 });
+  const model = modelOf(ctx);
+  const predatorOk = (kind: string, x: number, z: number) =>
+    !PREDATORS.has(kind) || !(model?.safeZones ?? []).some((s) => Math.hypot(x - s.x, z - s.z) < (s.radius ?? 0) + PREDATOR_SAFE_GAP);
   const n = Math.ceil((half * 2) / CELL_FAUNA);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
@@ -186,7 +192,30 @@ export function spawnWorld2Animals(ctx: World2Ctx): AnimalState[] {
         const d = 2 + rng.next() * 7;
         const x = cx + Math.cos(a) * d;
         const z = cz + Math.sin(a) * d;
-        if (okGround(ctx, x, z)) push(kind, x, z, 0, 'walk');
+        if (okGround(ctx, x, z) && predatorOk(kind, x, z)) push(kind, x, z, 0, 'walk');
+      }
+    }
+  }
+  // T-36 A3: every authored fauna zone of the map gets a herd of its region's animals (drawn after the cells, so the
+  // cell sequence above is unchanged).
+  for (const zone of model?.spawnZones ?? []) {
+    const mix = Object.fromEntries(Object.entries(LAND_MIX[(zone.region as RegionId) ?? 'wild'] ?? LAND_MIX.wild).filter(([k]) => have.has(k)));
+    const kindU = rng.next();
+    if (!Object.keys(mix).length) continue;
+    const r = zone.radius ?? 40;
+    for (let h = 0; h < 2; h++) {
+      const kind = pickWeighted(mix, (kindU + h * 0.37) % 1);
+      const ha = rng.next() * Math.PI * 2;
+      const hd = rng.next() * r * 0.5;
+      const hx = zone.x + Math.cos(ha) * hd;
+      const hz = zone.z + Math.sin(ha) * hd;
+      const count = kind === 'wolf' ? 2 : 3 + Math.floor(rng.next() * 3);
+      for (let k = 0; k < count; k++) {
+        const a = rng.next() * Math.PI * 2;
+        const d = 2 + rng.next() * 8;
+        const x = hx + Math.cos(a) * d;
+        const z = hz + Math.sin(a) * d;
+        if (okGround(ctx, x, z) && predatorOk(kind, x, z)) push(kind, x, z, 0, 'walk');
       }
     }
   }

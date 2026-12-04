@@ -154,6 +154,11 @@ import {
   tickMarket,
   villageTrade as marketVillageTrade,
 } from './market.ts';
+// ==== WORLD begin ====
+import { setSpawnProvider } from './combat/spawn-provider.ts';
+import { WORLD2_SPAWN_PROVIDER } from './world/spawn-provider-v2.ts';
+setSpawnProvider(WORLD2_SPAWN_PROVIDER); // T-36 A3: delegates by state.worldV (v1 worlds keep V1_PROVIDER as is)
+// ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 
