@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CUTSCENE_IDS, cutsceneForScene, kindForState, mobToast, musicFor, parseCutsceneParam, parseWeatherOverride, type MobBeat, type ToastOut } from './wire-model';
 import { nameOf } from './ui/panels/text';
+import { g6SfxErrors, playG6Sfx } from './g6-sfx';
 import { getLocale } from './i18n';
 import { audioEngine } from './audio/engine';
 import type { WorldMusic } from './g6/world-music';
@@ -44,7 +45,7 @@ export interface WorldWire {
   playCutscene(id: string): Promise<void>;
   skipCutscene(): void;
   readonly cutsceneActive: boolean;
-  probe(): { music: { on: boolean; theme: string; part: string; intensity: number; voices: number }; village: { sounds?: number; village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] } };
+  probe(): { sfxErrors: string[]; music: { on: boolean; theme: string; part: string; intensity: number; voices: number }; village: { sounds?: number; village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] } };
   dispose(): void;
 }
 
@@ -284,36 +285,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
     if (next) void csStart(next);
   };
 
-  let sfx: import('./g6/world-sfx').WorldSfx | null = null;
-  let sfxLoading = false;
-  let sfxVoices = 0;
-  const villageSound = (id: string, x: number, y: number, z: number, gain: number) => {
-    const c = audioEngine.ctx;
-    const bus = audioEngine.effects;
-    const st = ctx.game.state;
-    if (!c || !bus || c.state !== 'running' || st.audio.muted || st.batterySaver) return;
-    if (!sfx) {
-      if (sfxLoading) return;
-      sfxLoading = true;
-      void import('./g6/world-sfx')
-        .then((m) => {
-          sfx = new m.WorldSfx({
-            context: c,
-            bus,
-            asset: (p) => `${import.meta.env.BASE_URL ?? './'}assets/${p}`,
-            reserve: (n) => (sfxVoices + n <= 2 ? ((sfxVoices += n), true) : false),
-            release: (n) => {
-              sfxVoices = Math.max(0, sfxVoices - n);
-            },
-          });
-        })
-        .catch((e) => errors.push(`village-sfx: ${String(e)}`));
-      return;
-    }
-    void sfx.play(id, gain, { x, y, z }).catch((e) => {
-      if (errors.length < 8) errors.push(`village-sfx: ${String(e)}`);
-    });
-  };
+  const villageSound = (id: string, x: number, y: number, z: number, gain: number) => playG6Sfx(ctx.game.state, id, gain, { x, y, z });
 
   let vlStage: import('./wire-village').VillageStage | null = null;
   let vlLoading = false;
@@ -354,7 +326,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       return csPlaying;
     },
     probe() {
-      return { music: { on: musicOn, theme: cur.theme, part: cur.part, intensity: cur.intensity, voices: musicVoices }, village: vlStage?.probe() ?? { village: null, shown: 0, total: 0, calls: 0, sig: 0, free: 0, prev: 0, at: [] } };
+      return { sfxErrors: g6SfxErrors, music: { on: musicOn, theme: cur.theme, part: cur.part, intensity: cur.intensity, voices: musicVoices }, village: vlStage?.probe() ?? { village: null, shown: 0, total: 0, calls: 0, sig: 0, free: 0, prev: 0, at: [] } };
     },
     setWeather(kind, intensity = 1) {
       override = kind ? { kind, intensity } : null;

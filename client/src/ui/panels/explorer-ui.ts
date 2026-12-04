@@ -7,6 +7,7 @@ import type { Game } from '@shared/types.ts';
 import { assetUrl } from '../art';
 import { EXPLORER_IDS, explorerDone, type ExplorerId, type ExplorerResultLike } from './explorer-model.ts';
 import { L } from './text.ts';
+import { playG6Sfx } from '../../g6-sfx';
 
 export interface ExplorerUi {
   update(game: Game): void;
@@ -27,6 +28,7 @@ export function mountExplorerUi(panelEl: HTMLElement, getGame: () => Game): Expl
         root: document.body,
         asset: (p) => assetUrl(p),
         pet: game.state.pet.id === 'luna' ? 'Luna' : 'Bagel',
+        sound: (name) => playG6Sfx(getGame().state, name, 0.35),
         reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onExit: () => {
           open = false;

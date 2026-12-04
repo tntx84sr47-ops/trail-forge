@@ -52,5 +52,6 @@ test('T5-explorer: picture pet game by real touch fills the museum slot and clos
   await expect(page.locator('section button[aria-label="Hold to exit"]')).toBeVisible();
   await tap(cdp, await centerOf(page, 'section button[aria-label="Hold to exit"]'), 1200);
   await expect(page.locator('section button[aria-label="Hold to exit"]')).toHaveCount(0, { timeout: 5000 });
+  expect(await page.evaluate(() => (window as any).__tfWire.probe().sfxErrors), 'explorer sounds never throw').toEqual([]);
   await browser.close();
 });
