@@ -1,0 +1,254 @@
+diff --git a/shared/balance.ts b/shared/balance.ts
+--- a/shared/balance.ts
++++ b/shared/balance.ts
+@@ -12,8 +12,9 @@
+   gatherBonus: number;
+ }
+ 
+-export function clampLevel(level: number): number {
+-  return Math.max(1, Math.min(BALANCE.levelCap, Math.floor(level)));
++/** Legacy name: cap only effective stats, never the earned character level. */
++export function clampLevel(level: number): number {
++  return Math.max(1, Math.min(BALANCE.levelCap, Number.isFinite(level) ? Math.floor(level) : 1));
+ }
+ 
+ export function levelStats(level: number): LevelStats {
+diff --git a/shared/gather.ts b/shared/gather.ts
+--- a/shared/gather.ts
++++ b/shared/gather.ts
+@@ -1,6 +1,6 @@
+ /** Timed gathering (owner rule, Claude): work takes time, a tap is one full cycle (≥1 s), holding continues.
+  *  Level 1 + basic tool = 1 wood per second. Higher character level and tool tier → faster and more. */
+-import { BALANCE } from './balance.ts';
++import { BALANCE, clampLevel } from './balance.ts';
+ import type { ResourceKind } from './data.ts';
+ 
+ export type GatherTool = 'axe' | 'pick' | 'sickle';
+@@ -40,7 +40,7 @@
+ 
+ /** Node units removed per cycle (speed) and items received per unit (yield). */
+ export function cycleOutput(kind: ResourceKind, charLevel: number, toolLevel: number, helpers = 0) {
+-  const L = Math.max(1, Math.floor(charLevel)) - 1;
++  const L = clampLevel(charLevel) - 1;
+   const rate = (G.unitsPerSec as Record<string, number>)[kind] ?? 1;
+   const tier = toolTier(toolLevel);
+   const speed = (1 + (G.levelSpeedPct / 100) * L) * tier.speed * (1 + (G.helperSpeedPct / 100) * helpers);
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -30,7 +30,8 @@
+ import { validateChatMessage, validateNickname } from './chat.ts';
+ import { nearStation, nextPinnedGoal } from './hints.ts';
+ import { recipeIcon, recipeOutputId, recipeSingle, recipeTime, CRAFT_QUEUE_MAX, CRAFT_BATCH_MAX } from './craft.ts';
+-import { BALANCE, levelStats } from './balance.ts';
++import { BALANCE, levelStats, clampLevel } from './balance.ts';
++import { advanceExperience, normalizeExperience } from './progression.ts';
+ import type { GearSlot } from './types.ts';
+ import { cycleSeconds, cycleOutput, upgradeCost, GATHER_TOOLS, type WorkState } from './gather.ts';
+ import { forwardOf, rightOf, wishFromInput } from './math.ts';
+@@ -795,7 +796,7 @@
+       best.maxHp = hpTab[best.kind] ?? hpTab.default!;
+       best.hp = best.maxHp;
+     }
+-    const L = Math.max(1, state.vitals.level) - 1;
++    const L = clampLevel(state.vitals.level) - 1;
+     const tierSpeed = BALANCE.gather.toolTiers[Math.max(0, Math.min(4, (state.toolLevels[tool] ?? 1) - 1))]!.speed;
+     const dmg = ((F.toolDamage as Record<string, number>)[tool] ?? 8) * (1 + 0.03 * L) * tierSpeed;
+     best.hp = Math.max(0, (best.hp ?? best.maxHp) - dmg);
+@@ -845,27 +846,27 @@
+   }
+ 
+   function gainXp(amount: number) {
+-    const v = state.vitals;
+-    v.xp += amount;
+-    while (v.level < BALANCE.levelCap && v.xp >= v.xpToNext) {
+-      v.xp -= v.xpToNext;
+-      v.level += 1;
+-      v.xpToNext = Math.floor(36 + v.level * 18);
+-      const st = levelStats(v.level);
+-      v.maxHp = st.maxHp;
+-      v.maxStamina = st.maxStamina;
+-      state.labor.max = st.maxLp;
+-      v.hp = v.maxHp;
+-      v.stamina = v.maxStamina;
+-      state.labor.points = state.labor.max;
+-      const pl = BALANCE.perLevel;
+-      pending.push({
+-        type: 'toast',
+-        key: 'toast.level_up',
+-        args: { level: v.level, hp: pl.maxHp, sta: pl.maxStamina, lp: pl.maxLp, slots: v.level % pl.bagSlotEveryLevels === 1 ? 1 : 0 },
+-      });
+-    }
+-    if (v.level >= BALANCE.levelCap) v.xp = Math.min(v.xp, v.xpToNext - 1);
++    if (!Number.isFinite(amount) || amount <= 0) return;
++    const v = state.vitals;
++    const before = v.level, prev = levelStats(before);
++    const me = state.player.id;
++    const pointsBefore = skillPointsFree(state, me);
++    Object.assign(v, advanceExperience(v.level, v.xp, amount));
++    if (v.level <= before) return;
++    const st = levelStats(v.level);
++    v.maxHp = st.maxHp;
++    v.maxStamina = st.maxStamina;
++    state.labor.max = st.maxLp;
++    // Preserve early-game refill behavior but never award endless late-game free heals.
++    if (st.maxHp > prev.maxHp) v.hp = v.maxHp;
++    if (st.maxStamina > prev.maxStamina) v.stamina = v.maxStamina;
++    if (st.maxLp > prev.maxLp) state.labor.points = state.labor.max;
++    pending.push({
++      type: 'toast', key: 'toast.level_up',
++      args: { level: v.level, hp: st.maxHp-prev.maxHp, sta: st.maxStamina-prev.maxStamina,
++        lp: st.maxLp-prev.maxLp, slots: st.bagSlots-prev.bagSlots,
++        skillPoints: Math.max(0,skillPointsFree(state, me)-pointsBefore) },
++    });
+   }
+ 
+   let walkDriven = false;
+@@ -1459,7 +1460,7 @@
+ 
+       // Air: only spent with the head under water; drowning hurts. Family/Classic never kill — auto-surface.
+       {
+-        v.maxBreath = SW.breathSec + SW.breathPerLevelSec * (Math.max(1, v.level) - 1);
++        v.maxBreath = SW.breathSec + SW.breathPerLevelSec * (clampLevel(v.level) - 1);
+         if (v.breath == null) v.breath = v.maxBreath;
+         const headUnder = !!p.swimming && p.position.y + 0.55 < waterLevel;
+         if (headUnder) v.breath = Math.max(0, v.breath - dt);
+@@ -3810,8 +3811,19 @@
+       ensureQuests(state);
+       markVillageLandmarks(state.villages);
+       migrateBuilds(state);
+-      state.labor.lastWallMs = Date.now();
+-      for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
++      normalizeExperience(state.vitals);
++      const reconcile = (v: typeof state.vitals, labor: typeof state.labor) => {
++        normalizeExperience(v);
++        const st = levelStats(v.level);
++        v.maxHp = st.maxHp; v.maxStamina = st.maxStamina; labor.max = st.maxLp;
++        v.hp = Math.min(v.hp, st.maxHp); v.stamina = Math.min(v.stamina, st.maxStamina);
++        labor.points = Math.min(labor.points, st.maxLp);
++        v.maxBreath = BALANCE.swim.breathSec + BALANCE.swim.breathPerLevelSec * (clampLevel(v.level)-1);
++        v.breath = Math.min(v.breath ?? v.maxBreath, v.maxBreath);
++      };
++      reconcile(state.vitals,state.labor);
++      state.labor.lastWallMs = Date.now();
++      for (const sl of Object.values(state.slices)) { reconcile(sl.vitals,sl.labor); sl.labor.lastWallMs = Date.now(); }
+       weatherT = parsed.weatherT;
+       uid = parsed.uid;
+       discTimer = parsed.discTimer;
+diff --git a/shared/save.ts b/shared/save.ts
+--- a/shared/save.ts
++++ b/shared/save.ts
+@@ -2,6 +2,7 @@
+ import { sanitizeSkills } from './skills.ts';
+ import { sanitizeHeroLook } from './hero-look.ts';
+ import { levelStats } from './balance.ts';
++import { normalizeExperience } from './progression.ts';
+ import { isProfileId } from './profiles.ts';
+ import { migrateStory } from './story.ts';
+ import { ensureMarket } from './market.ts';
+@@ -178,6 +179,7 @@
+     };
+   }
+   {
++    normalizeExperience(state.vitals);
+     const st = levelStats(state.vitals.level);
+     state.vitals.maxHp = st.maxHp;
+     state.vitals.maxStamina = st.maxStamina;
+diff --git a/shared/skills.ts b/shared/skills.ts
+--- a/shared/skills.ts
++++ b/shared/skills.ts
+@@ -38,7 +38,8 @@
+ 
+ /** One point per level after the first. */
+ export function skillPointsFree(state: GameState, id: string): number {
+-  return Math.max(0, state.vitals.level - 1 - spentPoints(ranksOf(state, id)));
++  const capacity = SKILL_BRANCHES.length * SKILL_MAX_RANK;
++  return Math.max(0, Math.min(capacity, state.vitals.level - 1) - spentPoints(ranksOf(state, id)));
+ }
+ 
+ export interface SkillEffects {
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -3584,7 +3584,7 @@
+       toastEl.hidden = true;
+       if (rawKey === 'toast.level_up') {
+         const a = (args ?? {}) as Record<string, number>;
+-        levelBanner.innerHTML = fmt(key, args, true) + (a.slots ? ` ${iconizeText(esc(t('toast.level_slot')))}` : '') + ` ${iconizeText(esc(t('toast.skill_point')))}`;
++        levelBanner.innerHTML = fmt(key, args, true) + (a.slots ? ` ${iconizeText(esc(t('toast.level_slot')))}` : '') + (a.skillPoints === undefined || a.skillPoints > 0 ? ` ${iconizeText(esc(t('toast.skill_point')))}` : '');
+         levelBanner.hidden = false;
+         window.clearTimeout(levelBannerTimer);
+         levelBannerTimer = window.setTimeout(() => {
+diff --git a/data/balance.json b/data/balance.json
+--- a/data/balance.json
++++ b/data/balance.json
+@@ -1,6 +1,7 @@
+ {
+   "baseMax": 100,
+   "levelCap": 30,
++  "_levelCapDoc": "Legacy effective-stat ceiling only; character XP and level have no gameplay cap.",
+   "perLevel": {
+     "maxHp": 10,
+     "maxStamina": 10,
+diff --git a/shared/progression.ts b/shared/progression.ts
+new file mode 100644
+--- /dev/null
++++ b/shared/progression.ts
+@@ -0,0 +1,25 @@
++/** No gameplay level cap. Number.MAX_SAFE_INTEGER is a serialization/numeric guard only. */
++const MAX_XP=Number.MAX_SAFE_INTEGER;
++export function requiredXp(level:number):number {
++ const l=Number.isSafeInteger(level)&&level>=1?level:1;
++ return l===1?40:36+18*l;
++}
++/** Total lifetime XP at the start of a level. Original first level costs 40. */
++export function xpAtLevel(level:number):number{
++ if(level<=1)return 0;
++ return 40+9*(level-2)*(level+5);
++}
++export function advanceExperience(level:number,xp:number,award:number){
++ const l=Number.isSafeInteger(level)&&level>=1?level:1;
++ const progress=Number.isFinite(xp)&&xp>=0?Math.min(MAX_XP,Math.floor(xp)):0;
++ const gain=Number.isFinite(award)&&award>=0?Math.min(MAX_XP,Math.floor(award)):0;
++ const total=Math.min(MAX_XP,xpAtLevel(l)+progress+gain);
++ // Binary search instead of iterating or emitting a toast for millions of levels.
++ let lo=1,hi=2;
++ while(xpAtLevel(hi)<=total)hi*=2;
++ while(hi-lo>1){const mid=lo+Math.floor((hi-lo)/2);if(xpAtLevel(mid)<=total)lo=mid;else hi=mid;}
++ return {level:lo,xp:total-xpAtLevel(lo),xpToNext:requiredXp(lo)};
++}
++export function normalizeExperience(v:{level:number;xp:number;xpToNext:number}){
++ Object.assign(v,advanceExperience(v.level,v.xp,0));
++}
+diff --git a/tests/progression-unbounded.test.ts b/tests/progression-unbounded.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/progression-unbounded.test.ts
+@@ -0,0 +1,27 @@
++import {describe,it,expect} from 'vitest';
++import {advanceExperience,requiredXp,xpAtLevel,normalizeExperience} from '../shared/progression.ts';
++import {levelStats} from '../shared/balance.ts';
++import {cycleOutput} from '../shared/gather.ts';
++describe('unbounded character levels',()=>{
++ it('preserves original early costs and advances beyond 30/50/1000',()=>{
++  expect(requiredXp(1)).toBe(40);expect(requiredXp(2)).toBe(72);
++  for(const l of [30,50,100,1000,100000]){
++   expect(advanceExperience(1,0,xpAtLevel(l))).toEqual({level:l,xp:0,xpToNext:requiredXp(l)});
++   expect(advanceExperience(l,requiredXp(l)-1,1).level).toBe(l+1);
++  }
++ });
++ it('never loses the remainder across levels, and repairs stale saved threshold',()=>{
++  const v={level:50,xp:34,xpToNext:1};normalizeExperience(v);
++  expect(v).toEqual({level:50,xp:34,xpToNext:936});
++  expect(advanceExperience(50,34,902)).toEqual({level:51,xp:0,xpToNext:954});
++ });
++ it('does not scale combat economy and vitals without bound',()=>{
++  expect(levelStats(100000)).toEqual(levelStats(30));
++  expect(cycleOutput('tree',100000,5,1)).toEqual(cycleOutput('tree',30,5,1));
++ });
++ it('handles huge awards and corrupt input without a loop of level-ups',()=>{
++  const v=advanceExperience(1,0,Number.MAX_SAFE_INTEGER);
++  expect(v.level).toBeGreaterThan(1000000);expect(v.xp).toBeLessThan(v.xpToNext);
++  expect(advanceExperience(NaN,NaN,NaN)).toEqual({level:1,xp:0,xpToNext:40});
++ });
++});
