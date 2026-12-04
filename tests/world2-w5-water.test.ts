@@ -68,10 +68,15 @@ const mulberry = (a: number) => () => {
 describe('world2 W5 — swimming in a v2 game', () => {
   it('Family never drowns: 12 random swim paths (dive, swim, surface) in the lake and rivers', async () => {
     const rnd = mulberry(5150);
+    // one game per seed (creating a v2 game is the slow part), each path restarts from full vitals
+    const games = new Map<number, ReturnType<typeof createGame>>();
     for (let k = 0; k < 12; k++) {
       await new Promise<void>((r) => setImmediate(r));
       const seed = [7, 20260412, 99991][k % 3]!;
-      const g = createGame({ seed, worldV: 2 } as never);
+      if (!games.has(seed)) games.set(seed, createGame({ seed, worldV: 2 } as never));
+      const g = games.get(seed)!;
+      g.state.vitals.hp = g.state.vitals.maxHp ?? 100;
+      g.drainEvents();
       const c = createHeightContext(seed, 'moontrail', 2);
       const pl = g.state.player;
       // start in deep water: the lake, or a deep river point
@@ -90,6 +95,7 @@ describe('world2 W5 — swimming in a v2 game', () => {
           g.command({ type: 'crouch', on: rnd() < 0.7 }); // mostly diving: the air runs out
         }
         g.step();
+        if (s % 150 === 149) await new Promise<void>((r) => setImmediate(r));
         for (const e of g.drainEvents()) if (e.type === 'toast' && (e as { key?: string }).key === 'toast.drowned') drowned++;
         expect(Number.isFinite(pl.position.y)).toBe(true);
         expect(pl.position.y).toBeGreaterThan(c.heightAt(pl.position.x, pl.position.z) - 0.7);
