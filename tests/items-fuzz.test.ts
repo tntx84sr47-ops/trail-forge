@@ -285,9 +285,15 @@ function runSeed(seed: number, steps: number): string[] {
 }
 
 describe('I2 invariant fuzzer', () => {
-  it('50 seeds of random moves keep every item, uid, durability and coin consistent', () => {
-    const all: string[] = [];
-    for (let seed = 1; seed <= 50; seed++) all.push(...runSeed(seed, 220));
-    expect(all.slice(0, 12)).toEqual([]);
-  }, 120_000);
+  // 50 seeds in 10 groups; each seed yields to the event loop so the vitest worker never blocks for long (CI RPC timeout).
+  for (let g = 0; g < 10; g++) {
+    it(`seeds ${g * 5 + 1}–${g * 5 + 5}: random moves keep every item, uid, durability and coin consistent`, async () => {
+      const all: string[] = [];
+      for (let seed = g * 5 + 1; seed <= g * 5 + 5; seed++) {
+        all.push(...runSeed(seed, 220));
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      expect(all.slice(0, 12)).toEqual([]);
+    }, 60_000);
+  }
 });
