@@ -1,0 +1,434 @@
+[
+  {
+    "mapId": "moontrail",
+    "seed": 1,
+    "centerBefore": -0.695,
+    "centerAfter": 4.728,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.735,
+    "maxSeamDelta": 0.0000059
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 2,
+    "centerBefore": -1.886,
+    "centerAfter": 4.709,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.711,
+    "maxSeamDelta": 0.0000061
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 3,
+    "centerBefore": 0.966,
+    "centerAfter": 4.696,
+    "coreWetBeforePct": 8.7,
+    "minCoreDepthAfter": 1.745,
+    "maxSeamDelta": 0.0000071
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 4,
+    "centerBefore": -2.007,
+    "centerAfter": 4.918,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.689,
+    "maxSeamDelta": 0.0000028
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 5,
+    "centerBefore": -1.838,
+    "centerAfter": 4.774,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.737,
+    "maxSeamDelta": 9e-7
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 6,
+    "centerBefore": -1.187,
+    "centerAfter": 4.893,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.715,
+    "maxSeamDelta": 0.0000016
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 7,
+    "centerBefore": -1.323,
+    "centerAfter": 4.71,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.746,
+    "maxSeamDelta": 0.0000013
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 8,
+    "centerBefore": -3.495,
+    "centerAfter": 4.763,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.784,
+    "maxSeamDelta": 0.000002
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 9,
+    "centerBefore": -2.276,
+    "centerAfter": 4.718,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.75,
+    "maxSeamDelta": 0.0000091
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 10,
+    "centerBefore": -1.525,
+    "centerAfter": 4.915,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.736,
+    "maxSeamDelta": 0.0000057
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 11,
+    "centerBefore": -0.984,
+    "centerAfter": 4.906,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.728,
+    "maxSeamDelta": 0.0000034
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 12,
+    "centerBefore": -1.963,
+    "centerAfter": 4.714,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.709,
+    "maxSeamDelta": 0.0000066
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 13,
+    "centerBefore": -0.386,
+    "centerAfter": 4.842,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.713,
+    "maxSeamDelta": 0.0000065
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 14,
+    "centerBefore": 0.981,
+    "centerAfter": 4.717,
+    "coreWetBeforePct": 17.8,
+    "minCoreDepthAfter": 1.708,
+    "maxSeamDelta": 0.0000074
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 15,
+    "centerBefore": -1.243,
+    "centerAfter": 4.687,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.688,
+    "maxSeamDelta": 9e-7
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 16,
+    "centerBefore": -1.671,
+    "centerAfter": 4.796,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.726,
+    "maxSeamDelta": 8e-7
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 17,
+    "centerBefore": 0.301,
+    "centerAfter": 4.804,
+    "coreWetBeforePct": 6.5,
+    "minCoreDepthAfter": 1.719,
+    "maxSeamDelta": 0.0000043
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 18,
+    "centerBefore": -1.219,
+    "centerAfter": 4.79,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.71,
+    "maxSeamDelta": 0.0000011
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 19,
+    "centerBefore": -1.073,
+    "centerAfter": 4.706,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.701,
+    "maxSeamDelta": 0.0000065
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 20,
+    "centerBefore": -1.69,
+    "centerAfter": 4.848,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.706,
+    "maxSeamDelta": 0.0000091
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 42,
+    "centerBefore": -1.113,
+    "centerAfter": 4.759,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.728,
+    "maxSeamDelta": 9e-7
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 91,
+    "centerBefore": -1.79,
+    "centerAfter": 4.841,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.705,
+    "maxSeamDelta": 0.0000046
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 2026,
+    "centerBefore": 1.278,
+    "centerAfter": 4.7,
+    "coreWetBeforePct": 27.4,
+    "minCoreDepthAfter": 1.727,
+    "maxSeamDelta": 0.0000051
+  },
+  {
+    "mapId": "moontrail",
+    "seed": 9999,
+    "centerBefore": -0.673,
+    "centerAfter": 4.781,
+    "coreWetBeforePct": 0.7,
+    "minCoreDepthAfter": 1.714,
+    "maxSeamDelta": 0.0000016
+  },
+  {
+    "mapId": "florida",
+    "seed": 1,
+    "centerBefore": -0.695,
+    "centerAfter": 4.728,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.735,
+    "maxSeamDelta": 0.0000059
+  },
+  {
+    "mapId": "florida",
+    "seed": 2,
+    "centerBefore": -1.886,
+    "centerAfter": 4.709,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.711,
+    "maxSeamDelta": 0.0000061
+  },
+  {
+    "mapId": "florida",
+    "seed": 3,
+    "centerBefore": 0.966,
+    "centerAfter": 4.696,
+    "coreWetBeforePct": 8.7,
+    "minCoreDepthAfter": 1.745,
+    "maxSeamDelta": 0.0000071
+  },
+  {
+    "mapId": "florida",
+    "seed": 4,
+    "centerBefore": -2.007,
+    "centerAfter": 4.918,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.689,
+    "maxSeamDelta": 0.0000028
+  },
+  {
+    "mapId": "florida",
+    "seed": 5,
+    "centerBefore": -1.838,
+    "centerAfter": 4.774,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.737,
+    "maxSeamDelta": 9e-7
+  },
+  {
+    "mapId": "florida",
+    "seed": 6,
+    "centerBefore": -1.187,
+    "centerAfter": 4.893,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.715,
+    "maxSeamDelta": 0.0000016
+  },
+  {
+    "mapId": "florida",
+    "seed": 7,
+    "centerBefore": -1.323,
+    "centerAfter": 4.71,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.746,
+    "maxSeamDelta": 0.0000013
+  },
+  {
+    "mapId": "florida",
+    "seed": 8,
+    "centerBefore": -3.495,
+    "centerAfter": 4.763,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.784,
+    "maxSeamDelta": 0.000002
+  },
+  {
+    "mapId": "florida",
+    "seed": 9,
+    "centerBefore": -2.276,
+    "centerAfter": 4.718,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.75,
+    "maxSeamDelta": 0.0000091
+  },
+  {
+    "mapId": "florida",
+    "seed": 10,
+    "centerBefore": -1.525,
+    "centerAfter": 4.915,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.736,
+    "maxSeamDelta": 0.0000057
+  },
+  {
+    "mapId": "florida",
+    "seed": 11,
+    "centerBefore": -0.984,
+    "centerAfter": 4.906,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.728,
+    "maxSeamDelta": 0.0000034
+  },
+  {
+    "mapId": "florida",
+    "seed": 12,
+    "centerBefore": -1.963,
+    "centerAfter": 4.714,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.709,
+    "maxSeamDelta": 0.0000066
+  },
+  {
+    "mapId": "florida",
+    "seed": 13,
+    "centerBefore": -0.386,
+    "centerAfter": 4.842,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.713,
+    "maxSeamDelta": 0.0000065
+  },
+  {
+    "mapId": "florida",
+    "seed": 14,
+    "centerBefore": 0.981,
+    "centerAfter": 4.717,
+    "coreWetBeforePct": 17.8,
+    "minCoreDepthAfter": 1.708,
+    "maxSeamDelta": 0.0000074
+  },
+  {
+    "mapId": "florida",
+    "seed": 15,
+    "centerBefore": -1.243,
+    "centerAfter": 4.687,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.688,
+    "maxSeamDelta": 9e-7
+  },
+  {
+    "mapId": "florida",
+    "seed": 16,
+    "centerBefore": -1.671,
+    "centerAfter": 4.796,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.726,
+    "maxSeamDelta": 8e-7
+  },
+  {
+    "mapId": "florida",
+    "seed": 17,
+    "centerBefore": 0.301,
+    "centerAfter": 4.804,
+    "coreWetBeforePct": 6.5,
+    "minCoreDepthAfter": 1.719,
+    "maxSeamDelta": 0.0000043
+  },
+  {
+    "mapId": "florida",
+    "seed": 18,
+    "centerBefore": -1.219,
+    "centerAfter": 4.79,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.71,
+    "maxSeamDelta": 0.0000011
+  },
+  {
+    "mapId": "florida",
+    "seed": 19,
+    "centerBefore": -1.073,
+    "centerAfter": 4.706,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.701,
+    "maxSeamDelta": 0.0000065
+  },
+  {
+    "mapId": "florida",
+    "seed": 20,
+    "centerBefore": -1.69,
+    "centerAfter": 4.848,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.706,
+    "maxSeamDelta": 0.0000091
+  },
+  {
+    "mapId": "florida",
+    "seed": 42,
+    "centerBefore": -1.113,
+    "centerAfter": 4.759,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.728,
+    "maxSeamDelta": 9e-7
+  },
+  {
+    "mapId": "florida",
+    "seed": 91,
+    "centerBefore": -1.79,
+    "centerAfter": 4.841,
+    "coreWetBeforePct": 0,
+    "minCoreDepthAfter": 1.705,
+    "maxSeamDelta": 0.0000046
+  },
+  {
+    "mapId": "florida",
+    "seed": 2026,
+    "centerBefore": 1.278,
+    "centerAfter": 4.7,
+    "coreWetBeforePct": 27.4,
+    "minCoreDepthAfter": 1.727,
+    "maxSeamDelta": 0.0000051
+  },
+  {
+    "mapId": "florida",
+    "seed": 9999,
+    "centerBefore": -0.673,
+    "centerAfter": 4.781,
+    "coreWetBeforePct": 0.7,
+    "minCoreDepthAfter": 1.714,
+    "maxSeamDelta": 0.0000016
+  }
+]
