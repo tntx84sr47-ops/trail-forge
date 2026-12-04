@@ -1,0 +1,57 @@
+name: Isolated T32 candidate QA (no deploy)
+on:
+  push:
+    branches: ['qa/chatgpt-t32-0e3cd31']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify candidate identity
+        run: |
+          test "$(git rev-parse HEAD^)" = "0e3cd31e534795c4613fbff78948592d67b332e5"
+          git diff --name-only HEAD^ HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Shared typecheck
+        run: npx tsc --noEmit -p .
+      - name: Client typecheck
+        run: npx tsc --noEmit -p .
+        working-directory: client
+      - name: Full unit and simulation suite
+        run: npx vitest run
+      - name: Build actual game client
+        run: npm --prefix client run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Real client AudioLab smoke and screenshot (956x440)
+        run: |
+          mkdir -p qa-output
+          npm --prefix client run preview -- --host 127.0.0.1 >qa-output/client.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4851/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/qa-t32-candidate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t32-qa-evidence
+          path: qa-output/
+          if-no-files-found: ignore
+          retention-days: 7
