@@ -1174,6 +1174,8 @@
   "toast.order_expired.kid": "An old order ended, things are back",
   "toast.order_self.kid": "That is your own order",
   "toast.order_limit.kid": "Too many orders already",
+  "toast.order_stale": "Prices changed since your quote. Check the new price and try again",
+  "toast.order_stale.kid": "Prices changed, look again",
   "market.no_coins": "This village has only {coins} 🪙 — it can't pay for the pack yet",
   "market.no_coins_short": "no coins",
   "market.route_unfunded": "destination can't pay right now",

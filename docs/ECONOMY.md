@@ -138,3 +138,36 @@ wallets + escrow + boxes + treasuries + sunk is conserved. Tests: `tests/items-e
 claim, a 20-seed fuzz with no book crossed between members) and the `orderPlace`/`orderCancel`/`orderClaim` commands in the I2 fuzzer.
 Not in this stage: the exchange DTO and panel (E06, with Grok G08–G10), NPC funded demand (E07), and gear listings by uid.
 Also fixed: `ensureMarket` rebuilding a damaged market dropped `family.uniq` (unique items in the family store) — now kept, together with the book.
+
+## E06 — exchange DTO (contract for the panel, Grok G08–G10)
+
+**Read.** `exchangeView(state, pid, villageId, item, quote?)` in `shared/orderbook.ts` is pure, JSON-safe and under 12 KB with a full book.
+It reads the replicated world state, so an online client builds it locally from the server's book. Only the server changes prices.
+
+| Field | Content |
+|---|---|
+| `v`, `at`, `rev` | DTO version, sim time, book revision of this hub/item (changes when a resting order appears, changes or leaves, or a trade happens) |
+| `hub` | `{id, name, hubs[], isHub, near, dist}`: location (orders and claims need `near`) |
+| `depth` | `{bids, asks}`: up to 8 aggregated levels each, best first |
+| `noLiquidity` | `{buy, sell}`: no asks to buy from / no bids to sell to |
+| `last[]` | Last 20 trades `{id, t, price, qty, side (aggressor), mine}` |
+| `stats` | `{window 3600 s, volume, turnover, vwap, candles[{t,o,h,l,c,vol}] per 600 s, lastPrice, lastAt, stale (no trade for 1800 s)}` |
+| `me` | `{coins, have, escrowCoins, escrowGoods, box{item:n} at this hub, openOrders, maxOpen, orders[{id, side, price, qty, q0, filled, esc, exp}]}` |
+| `quote` | When asked `{side, qty, limit?}`: `{filled, gross, fee, net, vwap, best, slippage, noLiquidity, rev, exp (now + 30 s)}`, walked over the real depth |
+| `limits` | `{maxQty, maxPrice, feeBp, ttl{min,max,def}}` |
+
+**Write.** These are the `BookCommand`s:
+- `orderPlace {villageId, side, item, qty, price, ioc?, ttl?, txId, rev?, quoteExp?}`;
+- `orderCancel {id, txId}`;
+- `orderClaim {villageId, txId}`.
+
+`orderFromQuote(view, limit, txId)` builds the IOC order bound to the quote. If the book moved (`rev`) or the quote expired, the order is refused as `stale`: nothing changes, and the toast `toast.order_stale` asks the player to look at the new price.
+
+Tests are in `tests/items-e06.test.ts`:
+- two members see one book, each with their own view of themselves;
+- a JSON copy of the state gives the identical view;
+- quote → exact net charged;
+- a moved book or an old quote is refused with no change;
+- a 999-unit order sweeping 10 levels is charged exactly the quote;
+- OHLC, volume and stale/no-liquidity flags;
+- far from the hub the view says so and orders are refused.

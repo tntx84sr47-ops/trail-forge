@@ -87,11 +87,11 @@ export interface Book {
 }
 
 export type BookCommand =
-  | { type: 'orderPlace'; villageId: string; side: Side; item: string; qty: number; price: number; ioc?: boolean; ttl?: number; txId?: string }
+  | { type: 'orderPlace'; villageId: string; side: Side; item: string; qty: number; price: number; ioc?: boolean; ttl?: number; txId?: string; rev?: string; quoteExp?: number }
   | { type: 'orderCancel'; id: string; txId?: string }
   | { type: 'orderClaim'; villageId: string; txId?: string };
 
-export type BookResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'self' | 'full';
+export type BookResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'self' | 'full' | 'stale';
 
 interface Env {
   events: GameEvent[];
@@ -221,6 +221,12 @@ export function orderPlace(state: GameState, env: Env, cmd: Extract<BookCommand,
     return 'far';
   }
   if (txSeen(state, cmd.txId)) return 'dup';
+  // E06: an order sent from a quote names the book revision and the quote expiry; if the book moved or the quote is old,
+  // nothing happens and the player sees the new prices first.
+  if ((typeof cmd.rev === 'string' && cmd.rev !== bookRev(state, cmd.villageId, item)) || (typeof cmd.quoteExp === 'number' && state.simTime > cmd.quoteExp)) {
+    toast(env, 'toast.order_stale', undefined, pid);
+    return 'stale';
+  }
   if (!cmd.ioc && b.orders.filter((o) => o.pid === pid).length >= MAX_OPEN) {
     toast(env, 'toast.order_limit', { n: MAX_OPEN }, pid);
     return 'limit';
@@ -348,4 +354,127 @@ export function quoteMarket(state: GameState, v: string, item: BookItem, side: S
   const vwap = filled ? gross / filled : 0;
   const bestPx = levels[0]?.price ?? 0;
   return { filled, gross, fee: feeOn(gross), vwap, best: bestPx, slippage: bestPx ? Math.abs(vwap - bestPx) / bestPx : 0, noLiquidity: filled === 0 };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- E06 DTO
+
+export const DTO_VERSION = 1;
+export const QUOTE_TTL = 30; // sim seconds a quote stays valid
+export const STATS_WINDOW = 3600; // sim seconds of fills for volume / OHLC
+export const CANDLE = 600; // sim seconds per candle
+export const STALE_SEC = 1800; // no trade for this long → the last price is stale
+
+/** Revision of one hub/item book: changes whenever a resting order there appears, changes size or leaves. */
+export function bookRev(state: GameState, v: string, item: string): string {
+  const b = (state.market as { book?: Book } | undefined)?.book;
+  let h = 2166136261;
+  const mix = (str: string) => {
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+  };
+  for (const o of b?.orders ?? []) if (o.v === v && o.item === item) mix(`${o.id}:${o.qty}:${o.price};`);
+  mix(`#${b?.fills.filter((f) => f.v === v && f.item === item).at(-1)?.id ?? ''}`);
+  return h.toString(36);
+}
+
+export interface Candle {
+  t: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  vol: number;
+}
+
+export interface ExchangeQuote {
+  side: Side;
+  qty: number;
+  limit: number | null;
+  filled: number;
+  gross: number;
+  fee: number;
+  /** What the player pays (buy: gross + fee) or receives (sell: gross − fee). */
+  net: number;
+  vwap: number;
+  best: number;
+  slippage: number;
+  noLiquidity: boolean;
+  /** Send these back with orderPlace: a moved book or an old quote is refused ('stale'). */
+  rev: string;
+  exp: number;
+}
+
+/**
+ * The exchange as one screen sees it (read DTO, pure, JSON-safe, bounded): hub and location, depth, last fills, volume / OHLC,
+ * stale / no-liquidity flags, the member's own orders, escrow and hub box, and an optional quote. It reads the replicated world
+ * state, so an online client builds it locally from the server's book; the server alone changes prices (write = BookCommand).
+ */
+export function exchangeView(state: GameState, pid: string, v: string, item: BookItem, q?: { side: Side; qty: number; limit?: number }) {
+  const b = (state.market as { book?: Book } | undefined)?.book;
+  const hubs = exchangeHubs(state);
+  const m = villageMarket(state, v);
+  const me = acct(state, pid);
+  const pos = me?.player.position;
+  const dist = m && pos ? Math.hypot(m.center.x - pos.x, m.center.z - pos.z) : Infinity;
+  const fills = (b?.fills ?? []).filter((f) => f.v === v && f.item === item);
+  const t0 = state.simTime - STATS_WINDOW;
+  const win = fills.filter((f) => f.t >= t0);
+  const candles: Candle[] = [];
+  for (const f of win) {
+    const t = Math.floor(f.t / CANDLE) * CANDLE;
+    let c = candles.at(-1);
+    if (!c || c.t !== t) candles.push((c = { t, o: f.price, h: f.price, l: f.price, c: f.price, vol: 0 }));
+    c.h = Math.max(c.h, f.price);
+    c.l = Math.min(c.l, f.price);
+    c.c = f.price;
+    c.vol += f.qty;
+  }
+  const vol = win.reduce((a, f) => a + f.qty, 0);
+  const turnover = win.reduce((a, f) => a + f.gross, 0);
+  const last = fills.at(-1);
+  const depth = bookDepth(state, v, item, 8);
+  const mine = (b?.orders ?? []).filter((o) => o.pid === pid);
+  const rev = bookRev(state, v, item);
+  let quote: ExchangeQuote | null = null;
+  if (q && Number.isInteger(q.qty) && q.qty > 0) {
+    const r = quoteMarket(state, v, item, q.side, Math.min(q.qty, MAX_QTY), q.limit);
+    quote = {
+      side: q.side, qty: Math.min(q.qty, MAX_QTY), limit: q.limit ?? null, filled: r.filled, gross: r.gross, fee: r.fee,
+      net: q.side === 'buy' ? r.gross + r.fee : r.gross - r.fee, vwap: r.vwap, best: r.best, slippage: r.slippage, noLiquidity: r.noLiquidity,
+      rev, exp: state.simTime + QUOTE_TTL,
+    };
+  }
+  return {
+    v: DTO_VERSION,
+    at: state.simTime,
+    rev,
+    item,
+    hub: { id: v, name: m?.name ?? null, hubs, isHub: hubs.includes(v), near: !!m && dist <= m.radius + MARKET_PAD, dist: Number.isFinite(dist) ? Math.round(dist) : null },
+    depth,
+    noLiquidity: { buy: !depth.asks.length, sell: !depth.bids.length },
+    last: fills.slice(-20).reverse().map((f) => ({ id: f.id, t: f.t, price: f.price, qty: f.qty, side: f.maker === 'sell' ? ('buy' as Side) : ('sell' as Side), mine: f.buyer === pid || f.seller === pid })),
+    stats: {
+      window: STATS_WINDOW, volume: vol, turnover, vwap: vol ? turnover / vol : 0, candles,
+      lastPrice: last?.price ?? null, lastAt: last?.t ?? null, stale: !last || state.simTime - last.t > STALE_SEC,
+    },
+    me: {
+      coins: me?.coins ?? 0,
+      have: me ? itemQty(me.inventory, item as ItemId) : 0,
+      escrowCoins: mine.filter((o) => o.side === 'buy').reduce((a, o) => a + o.esc, 0),
+      escrowGoods: mine.filter((o) => o.side === 'sell' && o.item === item).reduce((a, o) => a + o.qty, 0),
+      box: { ...(b?.box[pid]?.[v] ?? {}) } as Record<string, number>,
+      openOrders: mine.length,
+      maxOpen: MAX_OPEN,
+      orders: mine.map((o) => ({ id: o.id, v: o.v, item: o.item, side: o.side, price: o.price, qty: o.qty, q0: o.q0, filled: o.q0 - o.qty, esc: o.esc, exp: o.exp })),
+    },
+    quote,
+    limits: { maxQty: MAX_QTY, maxPrice: MAX_PRICE, feeBp: FEE_BP, ttl: { min: TTL_MIN, max: TTL_MAX, def: TTL_DEFAULT } },
+  };
+}
+export type ExchangeView = ReturnType<typeof exchangeView>;
+
+/** Write DTO: the command a panel sends for a quote (IOC at the player's own limit, bound to the quote's revision and expiry). */
+export function orderFromQuote(view: ExchangeView, limit: number, txId: string): Extract<BookCommand, { type: 'orderPlace' }> | null {
+  const q = view.quote;
+  if (!q || q.noLiquidity) return null;
+  return { type: 'orderPlace', villageId: view.hub.id, side: q.side, item: view.item, qty: q.qty, price: limit, ioc: true, txId, rev: q.rev, quoteExp: q.exp };
 }
