@@ -161,7 +161,7 @@ import { WORLD2_SPAWN_PROVIDER } from './world/spawn-provider-v2.ts';
 setSpawnProvider(WORLD2_SPAWN_PROVIDER); // T-36 A3: delegates by state.worldV (v1 worlds keep V1_PROVIDER as is)
 // ==== WORLD end ====
 // ==== WORLD begin ====
-import { saveFitsWorld } from './migrate/world-version.ts';
+import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -3809,6 +3809,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         return false;
       }
       if (!parsed?.state?.players) return false;
+      // ==== WORLD begin ==== T-36 W7: a room snapshot only restores into a game of its own world version
+      if (!snapshotFitsWorld(parsed, worldV)) return false;
+      // ==== WORLD end ====
       const target = state as unknown as Record<string, unknown>;
       for (const k of Object.keys(target)) delete target[k];
       Object.assign(target, parsed.state);
