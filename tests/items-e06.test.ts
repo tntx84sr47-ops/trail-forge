@@ -19,6 +19,7 @@ function room(seed = 6): RoomSim {
   for (const id of IDS) r.join(id, { profile: 'adult', char: 'hero' });
   const s = r.game.state;
   s.familyMode = true;
+  ensureBook(s).npcOff = true; // players-only book here; villages on the book are tests/items-e07
   const v = s.villages.find((x) => x.id === exchangeHubs(s)[0])!;
   for (const [i, id] of IDS.entries()) {
     r.place(id, v.center.x + i, v.center.z);
