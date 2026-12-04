@@ -1,0 +1,226 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "bag with 38 stacks: window inside viewport, no horizontal clip",
+      "ok": true,
+      "note": "{\"inside\":true,\"hz\":0}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "bag: finger scroll reaches the end of a long list",
+      "ok": true,
+      "note": "{\"left\":0,\"sh\":7044}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "bag: close works with a long list",
+      "ok": true
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "aim: touchCancel releases the orb (no stuck highlight/aim)",
+      "ok": false,
+      "note": "pressed=true released=true aiming=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "fire: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "jump: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "action: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "crouch: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "bag with 38 stacks: window inside viewport, no horizontal clip",
+      "ok": true,
+      "note": "{\"inside\":true,\"hz\":0}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "bag: finger scroll reaches the end of a long list",
+      "ok": true,
+      "note": "{\"left\":0,\"sh\":7046}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "bag: close works with a long list",
+      "ok": true
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "aim: touchCancel releases the orb (no stuck highlight/aim)",
+      "ok": false,
+      "note": "pressed=true released=true aiming=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "fire: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "jump: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "action: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "crouch: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "bag with 38 stacks: window inside viewport, no horizontal clip",
+      "ok": true,
+      "note": "{\"inside\":true,\"hz\":0}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "bag: finger scroll reaches the end of a long list",
+      "ok": true,
+      "note": "{\"left\":0,\"sh\":7044}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "bag: close works with a long list",
+      "ok": true
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "aim: touchCancel releases the orb (no stuck highlight/aim)",
+      "ok": false,
+      "note": "pressed=true released=true aiming=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "fire: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "jump: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "action: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "crouch: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "bag with 38 stacks: window inside viewport, no horizontal clip",
+      "ok": true,
+      "note": "{\"inside\":true,\"hz\":0}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "bag: finger scroll reaches the end of a long list",
+      "ok": true,
+      "note": "{\"left\":1,\"sh\":7046}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "bag: close works with a long list",
+      "ok": true
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "aim: touchCancel releases the orb (no stuck highlight/aim)",
+      "ok": false,
+      "note": "pressed=true released=true aiming=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "fire: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "jump: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "action: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "crouch: touchCancel releases the orb (no stuck highlight)",
+      "ok": true,
+      "note": "pressed=true released=true"
+    }
+  ]
+}
