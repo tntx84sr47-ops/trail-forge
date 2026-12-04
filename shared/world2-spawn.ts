@@ -1,0 +1,208 @@
+/**
+ * World v2 spawn (Grok, after T-23): resource nodes and wildlife over the WHOLE 2.2 km map, not only around the camp.
+ *
+ * Why a separate module: the v1 `spawnResources()` / `spawnFauna()` in create-game.ts lay everything out in rings around the camp
+ * (radius < 200 m) and gate every node with `5.2 < y < 22`. On the v2 terrain about a third of the land is higher than 22
+ * (forest 36 m, ridge up to 190 m), so a plain port would leave the forest and the ridge empty. Here the height band is per biome.
+ *
+ * Pure and deterministic: its own seeded RNG (`createRng(seed ^ salt)`), no clocks, no DOM, never touches the game RNG, so
+ * wiring it in cannot change the v1 world. Only `shared/` imports (three-free), so root vitest and the server can run it.
+ *
+ * Wiring (lead, in create-game.ts, v2 only):
+ *   resources: worldV === 2 ? [...spawnResources(), ...spawnWorld2Resources(ctx)] : spawnResources()
+ *   animals:   worldV === 2 ? [...spawnFauna(mapId), ...spawnWorld2Animals(ctx)] : spawnFauna(mapId)
+ * Ids are `w2r<n>` / `w2a<n>`, so they never collide with `r<n>` / `a<n>`.
+ */
+import { createRng } from './rng.ts';
+import { ANIMALS, PLANTS } from './data.ts';
+import type { ResourceKind } from './data.ts';
+import type { AnimalState, MapId, ResourceNode } from './types.ts';
+import t2 from '../data/terrain-v2.json';
+
+export type RegionId = 'lake' | 'forest' | 'meadow' | 'ridge' | 'lighthouse' | 'wild';
+
+interface Region {
+  id: RegionId;
+  x: number;
+  z: number;
+  rad: number;
+}
+
+export interface World2Ctx {
+  seed: number;
+  mapId?: MapId;
+  heightAt: (x: number, z: number) => number;
+  camp: { x: number; z: number };
+  lake: { x: number; z: number };
+  /** Village centres and radii: nothing spawns inside (they place their own fields and trees). */
+  villages?: readonly { center: { x: number; z: number }; radius: number }[];
+  /** Half extent of the map in metres (the v2 map is 2.2 km wide). */
+  half?: number;
+  /** Nothing from this module within this radius of the camp: the v1 spawner already covers the camp (default 110 m). */
+  coreRadius?: number;
+}
+
+export const WORLD2_HALF = 1100;
+export const LAKE_CLEAR_R = 98;
+export const GROUND_MIN_Y = 5.2;
+/** The v1 band, kept for lowlands. */
+export const GROUND_MAX_Y = 22;
+
+/** Upper height per region: the v1 band would empty the forest and ridge. */
+const REGION_MAX_Y: Record<RegionId, number> = { lake: 22, meadow: 22, lighthouse: 22, wild: 40, forest: 95, ridge: 175 };
+/** Steepest allowed rise over 4 m (nodes do not hang on cliffs). */
+const MAX_SLOPE = 1.7;
+
+type Mix = Partial<Record<Exclude<ResourceKind, 'carcass'>, number>>;
+const RESOURCE_MIX: Record<RegionId, Mix> = {
+  lake: { fiber: 4, tree: 2, stone: 1, scrap: 0.6 },
+  forest: { tree: 7, fiber: 2, stone: 1, scrap: 0.4 },
+  meadow: { fiber: 5, tree: 1.2, stone: 1, scrap: 1 },
+  ridge: { stone: 6, scrap: 1.6, tree: 1 },
+  lighthouse: { scrap: 3, fiber: 2, tree: 1.6, stone: 1 },
+  wild: { tree: 2, stone: 2, fiber: 2, scrap: 0.8 },
+};
+
+/** Land animals by region (moontrail kinds; filtered by what the map really has). */
+const LAND_MIX: Record<RegionId, Record<string, number>> = {
+  lake: { deer: 2, rabbit: 2, fox: 1 },
+  forest: { deer: 3, boar: 3, wolf: 1.2, fox: 1.5, elk: 1 },
+  meadow: { deer: 3, rabbit: 4, elk: 2, fox: 1 },
+  ridge: { elk: 2, wolf: 1.4, fox: 1 },
+  lighthouse: { rabbit: 2, fox: 1, deer: 1 },
+  wild: { deer: 2, boar: 1.5, rabbit: 2, fox: 1 },
+};
+
+const REGIONS: Region[] = (t2 as unknown as { regions: { id: RegionId; centre: [number, number]; polygon: [number, number][] }[] }).regions.map((r) => ({
+  id: r.id,
+  x: r.centre[0],
+  z: r.centre[1],
+  rad: r.polygon.reduce((a, p) => a + Math.hypot(p[0] - r.centre[0], p[1] - r.centre[1]), 0) / r.polygon.length,
+}));
+
+/** The biome at a point: the region whose disc (1.5× its polygon radius) is closest in relative terms, else open wild land. */
+export function regionAt(x: number, z: number): RegionId {
+  let best: RegionId = 'wild';
+  let bestRel = 1.5;
+  for (const r of REGIONS) {
+    const rel = Math.hypot(x - r.x, z - r.z) / r.rad;
+    if (rel < bestRel) {
+      bestRel = rel;
+      best = r.id;
+    }
+  }
+  return best;
+}
+
+const pickWeighted = (mix: Record<string, number>, u: number): string => {
+  const keys = Object.keys(mix);
+  const total = keys.reduce((a, k) => a + mix[k]!, 0);
+  let t = u * total;
+  for (const k of keys) {
+    t -= mix[k]!;
+    if (t <= 0) return k;
+  }
+  return keys[keys.length - 1]!;
+};
+
+/** Ground a resource or animal may stand on: dry, in the biome's height band, not on a cliff, outside the lake, camp core and villages. */
+export function okGround(ctx: World2Ctx, x: number, z: number): boolean {
+  const half = ctx.half ?? WORLD2_HALF;
+  if (Math.abs(x) > half - 12 || Math.abs(z) > half - 12) return false;
+  if (Math.hypot(x - ctx.lake.x, z - ctx.lake.z) < LAKE_CLEAR_R) return false;
+  if (Math.hypot(x - ctx.camp.x, z - ctx.camp.z) < (ctx.coreRadius ?? 110)) return false;
+  for (const v of ctx.villages ?? []) if (Math.hypot(x - v.center.x, z - v.center.z) < v.radius + 10) return false;
+  const y = ctx.heightAt(x, z);
+  if (!(y > GROUND_MIN_Y && y < REGION_MAX_Y[regionAt(x, z)])) return false;
+  const rise = Math.max(Math.abs(ctx.heightAt(x + 4, z) - y), Math.abs(ctx.heightAt(x, z + 4) - y));
+  return rise < MAX_SLOPE * 4;
+}
+
+const CELL_RES = 60;
+const P_RES = 0.42;
+const CELL_FAUNA = 120;
+const P_FAUNA = 0.4;
+
+export function spawnWorld2Resources(ctx: World2Ctx): ResourceNode[] {
+  const rng = createRng((ctx.seed ^ 0x2e5c0a11) >>> 0);
+  const half = ctx.half ?? WORLD2_HALF;
+  const out: ResourceNode[] = [];
+  let id = 0;
+  const n = Math.ceil((half * 2) / CELL_RES);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      // The draws are made for every cell in a fixed order, so a rejected cell never shifts the sequence of the next one.
+      const roll = rng.next();
+      const jx = rng.next();
+      const jz = rng.next();
+      const kindU = rng.next();
+      const countU = rng.next();
+      const cx = -half + (i + jx) * CELL_RES;
+      const cz = -half + (j + jz) * CELL_RES;
+      if (roll > P_RES || !okGround(ctx, cx, cz)) continue;
+      const kind = pickWeighted(RESOURCE_MIX[regionAt(cx, cz)] as Record<string, number>, kindU) as ResourceKind;
+      const count = kind === 'tree' ? 2 + Math.floor(countU * 4) : 2 + Math.floor(countU * 3);
+      const spread = kind === 'stone' ? 2.6 : 3.4;
+      const maxHp = PLANTS.resources[kind]?.maxHp ?? 3;
+      for (let k = 0; k < count; k++) {
+        const a = rng.next() * Math.PI * 2;
+        const d = rng.next() * spread;
+        const x = cx + Math.cos(a) * d;
+        const z = cz + Math.sin(a) * d;
+        if (!okGround(ctx, x, z)) continue;
+        out.push({ id: `w2r${id++}`, kind, x, y: ctx.heightAt(x, z), z, hp: maxHp, maxHp, respawn: 0 });
+      }
+    }
+  }
+  return out;
+}
+
+export function spawnWorld2Animals(ctx: World2Ctx): AnimalState[] {
+  const rng = createRng((ctx.seed ^ 0x7a1d4e93) >>> 0);
+  const half = ctx.half ?? WORLD2_HALF;
+  const have = new Set<string>(ANIMALS[ctx.mapId ?? 'moontrail'].land);
+  const out: AnimalState[] = [];
+  let id = 0;
+  const push = (kind: string, x: number, z: number, yOff: number, anim: string) =>
+    out.push({ id: `w2a${id++}`, kind, x, y: ctx.heightAt(x, z) + yOff, z, yaw: rng.next() * Math.PI * 2, anim, fear: 0 });
+  const n = Math.ceil((half * 2) / CELL_FAUNA);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      const roll = rng.next();
+      const jx = rng.next();
+      const jz = rng.next();
+      const kindU = rng.next();
+      const countU = rng.next();
+      const cx = -half + (i + jx) * CELL_FAUNA;
+      const cz = -half + (j + jz) * CELL_FAUNA;
+      if (roll > P_FAUNA || !okGround(ctx, cx, cz)) continue;
+      const mix = Object.fromEntries(Object.entries(LAND_MIX[regionAt(cx, cz)]).filter(([k]) => have.has(k)));
+      if (!Object.keys(mix).length) continue;
+      const kind = pickWeighted(mix, kindU);
+      // Wolves hunt in pairs at most; the rest graze alone or in small groups.
+      const count = kind === 'wolf' ? 2 : kind === 'rabbit' ? 2 + Math.floor(countU * 2) : 1 + Math.floor(countU * 3);
+      for (let k = 0; k < count; k++) {
+        const a = rng.next() * Math.PI * 2;
+        const d = 2 + rng.next() * 7;
+        const x = cx + Math.cos(a) * d;
+        const z = cz + Math.sin(a) * d;
+        if (okGround(ctx, x, z)) push(kind, x, z, 0, 'walk');
+      }
+    }
+  }
+  // One bird flock per few cells, low above the ground, so the sky is not empty far from the camp.
+  const birds = ANIMALS[ctx.mapId ?? 'moontrail'].bird;
+  const flocks = Math.floor((half * 2) / 400) ** 2;
+  for (let f = 0; f < flocks; f++) {
+    const fx = rng.range(-half + 60, half - 60);
+    const fz = rng.range(-half + 60, half - 60);
+    const size = 4 + Math.floor(rng.next() * 3);
+    if (!okGround(ctx, fx, fz) || !birds.length) continue;
+    for (let b = 0; b < size; b++) {
+      const a = (b / size) * Math.PI * 2;
+      const r = 4 + (b % 4) * 2;
+      push(birds[b % birds.length]!, fx + Math.cos(a) * r, fz + Math.sin(a) * r, 2.2 + (b % 4) * 0.7, 'fly');
+    }
+  }
+  return out;
+}
