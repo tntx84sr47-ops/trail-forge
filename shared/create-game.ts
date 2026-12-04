@@ -159,6 +159,9 @@ import {
 import { setSpawnProvider } from './combat/spawn-provider.ts';
 import { WORLD2_SPAWN_PROVIDER } from './world/spawn-provider-v2.ts';
 setSpawnProvider(WORLD2_SPAWN_PROVIDER); // T-36 A3: delegates by state.worldV (v1 worlds keep V1_PROVIDER as is)
+import { setSpaceProvider } from './combat/space-provider.ts';
+import { WORLD2_SPACES } from './world/spaces.ts';
+setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SPACES.md); v1 keeps V1_SPACES
 // ==== WORLD end ====
 // ==== WORLD begin ====
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';

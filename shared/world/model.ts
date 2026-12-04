@@ -105,6 +105,8 @@ export interface World2Model {
 const GRID = 32;
 /** Players are kept inside ±this many metres on the v2 map (the hook in create-game.ts uses the same number). */
 export const WORLD2_PLAY_HALF = 990;
+/** W8: radius of the dry ground kept around a dungeon entrance: boss room (14 m) + corridor (70 m) + 6 m (shared/world/spaces.ts). */
+export const DUNGEON_LIFT_R = 90;
 
 const anchor = (o: { id: string; x: number; z: number; radius?: number; region?: string }, r = 12): Anchor => ({
   id: o.id,
@@ -133,12 +135,22 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
   };
   for (const p of WORLD_MAP.poi) if (!p.dynamicAnchor && p.signal) dryPad(p.x, p.z, Math.max(10, p.radius ?? 12));
   for (const l of WORLD_MAP.lanterns) if (!l.dynamicAnchor && !l.space) dryPad(l.x, l.z, 8); // 'space' lanterns stand inside a dungeon space
+  // W8: a dungeon space (boss room + 70 m corridor, shared/world/spaces.ts) needs dry ground in every direction it may
+  // take: low ground around each dungeon entrance is raised (never lowered) to waterLevel + 1.4; the lake is left alone.
+  const lifts = WORLD_MAP.dungeonEntrances.map((d) => ({ x: d.x, z: d.z, r: DUNGEON_LIFT_R, y: env.waterLevel + 1.4 }));
   const levelled = (x: number, z: number): number => {
     let h = base(x, z);
     for (const p of plateaus) {
       const d = Math.hypot(x - p.x, z - p.z);
       if (d >= p.r + 26) continue;
       const w = 0.9 * (1 - smoothstep(p.r * 0.5, p.r + 26, d));
+      h += (p.y - h) * w;
+    }
+    for (const p of lifts) {
+      if (h >= p.y) continue;
+      const d = Math.hypot(x - p.x, z - p.z);
+      if (d >= p.r + 30) continue;
+      const w = (1 - smoothstep(p.r, p.r + 30, d)) * smoothstep(env.lakeRadius + 6, env.lakeRadius + 26, Math.hypot(x - env.lake.x, z - env.lake.z));
       h += (p.y - h) * w;
     }
     return h;
