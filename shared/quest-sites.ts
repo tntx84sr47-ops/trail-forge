@@ -5,7 +5,7 @@
  */
 import type { GameState } from './types.ts';
 import worldMap from '../data/world-map.json';
-import { emitSignal, ensureQuests, type QuestEnv } from './quests.ts';
+import { currentStep, emitSignal, ensureQuests, type QuestEnv } from './quests.ts';
 
 export interface QuestSite {
   id: string;
@@ -44,12 +44,30 @@ const SITES: Record<1 | 2, QuestSite[]> = { 1: questSites(1), 2: questSites(2) }
 const isNight = (t: number) => t > 0.85 || t < 0.15;
 const nearVillage = (state: GameState, x: number, z: number) => state.villages.some((v) => Math.hypot(x - v.center.x, z - v.center.z) <= 40 + v.radius * 0.5);
 
-/** The sites of the active quest steps (for the client to draw a gold ring). */
+/** A claim belongs to an active step, not to exploration before its chapter.
+ * Legacy site:* flags are retained for save compatibility but are not proof of a quest claim. */
+function siteClaims(state: GameState, site: QuestSite): string[] {
+  const q = ensureQuests(state);
+  const keys: string[] = [];
+  for (const id of Object.keys(q.active)) {
+    const cur = currentStep(state, id);
+    if (!cur) continue;
+    const goals = cur.step.goals ?? (cur.step.goal ? [cur.step.goal] : []);
+    if (goals.some(g => g.signal === site.signal)) keys.push(`site-claim:${id}:${cur.step.id}:${site.id}`);
+  }
+  return keys;
+}
+
+/** Current objective sites only. Never advertise or consume a future chapter's location. */
 export function activeSites(state: GameState): QuestSite[] {
   const q = ensureQuests(state);
   const sites = SITES[state.worldV === 2 ? 2 : 1];
-  const flags = q.flags as Record<string, true>;
-  return sites.filter((s) => !flags[`site:${s.id}`]);
+  return sites.filter(s => {
+    const keys = siteClaims(state, s);
+    // Canon currently has one step per site signal. If future simultaneous goals share
+    // a signal, don't emit a duplicate into a step that has already claimed this site.
+    return keys.length > 0 && keys.every(k => !q.flags[k]);
+  });
 }
 
 let nightT = 0;
@@ -72,6 +90,9 @@ export function tickQuestSites(state: GameState, dt: number, env: QuestEnv): voi
   wasNight = night;
   for (const s of activeSites(state)) {
     if (Math.hypot(pos.x - s.x, pos.z - s.z) > s.radius) continue;
+    const keys = siteClaims(state, s);
+    if (!keys.length || keys.some(k => flags[k])) continue;
+    for (const k of keys) flags[k] = true;
     flags[`site:${s.id}`] = true;
     emitSignal(state, s.signal, env);
   }
