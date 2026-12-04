@@ -124,13 +124,13 @@ describe('B3 carry weight toasts', () => {
     expect(playerLoad(g.state).speed).toBe(1);
     const { cap, kg } = playerLoad(g.state);
     const keys = () => (g.drainEvents() as { type: string; key?: string }[]).filter((e) => e.type === 'toast').map((e) => e.key);
-    g.state.inventory.push({ id: 'stone', qty: Math.ceil((cap * 0.9 - kg) / 1.6) });
+    g.state.inventory.push({ id: 'stone', qty: Math.ceil(cap * 0.9 - kg) }); // stone 1 kg (E1)
     for (let i = 0; i < 25; i++) g.tick(0.05);
     expect(playerLoad(g.state).load).toBe('heavy');
     expect(keys()).toContain('toast.load_heavy');
     for (let i = 0; i < 25; i++) g.tick(0.05);
     expect(keys()).not.toContain('toast.load_heavy');
-    g.state.inventory.push({ id: 'brick', qty: 20 });
+    g.state.inventory.push({ id: 'brick', qty: Math.ceil((cap * 0.2) / 2) + 1 }); // brick 2 kg: past 100 %
     for (let i = 0; i < 25; i++) g.tick(0.05);
     expect(playerLoad(g.state).load).toBe('over');
     expect(keys()).toContain('toast.load_over');
