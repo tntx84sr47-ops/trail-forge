@@ -66,6 +66,8 @@ export interface QuestsState {
   scenes: string[];
   /** Seconds since the last once-a-second check. */
   t?: number;
+  /** Persisted per-world T24 tracker; old saves begin unarmed, never inherit another world. */
+  siteNight?: { elapsed:number; phase:'unknown'|'day'|'night'; qualified:boolean };
 }
 
 export type QuestCommand = { type: 'questScene'; id: string } | { type: 'questSignal'; key: string; n?: number };
