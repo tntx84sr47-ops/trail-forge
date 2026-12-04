@@ -1,0 +1,21 @@
+diff --git a/shared/terrain.ts b/shared/terrain.ts
+--- a/shared/terrain.ts
++++ b/shared/terrain.ts
+@@ -73,6 +73,8 @@ export function createHeightContext(seed: number, mapId: MapId, worldV: 1 | 2 = 1): HeightContext {
+   const camp = { x: 0, y: 0, z: 0 };
+   const lake = { x: 180, y: 0, z: -120 };
+ 
++  // The reference elevation is invariant for this seed.
++  const originElevation = worldV === 2 ? regionElevation(0, 0, seed) : 0;
+   const heightAt = (x: number, z: number): number => {
+     const dx = x - lake.x;
+     const dz = z - lake.z;
+@@ -86,7 +88,7 @@ export function createHeightContext(seed: number, mapId: MapId, worldV: 1 | 2 = 1): HeightContext {
+     const florida = mapId === 'florida' ? Math.sin(x * 0.01) * 2 + 1 : 0;
+     const base = 8 + rolling + ridges + florida;
+     if (worldV === 2) {
+-      const e = regionElevation(x, z, seed) - regionElevation(0, 0, seed);
++      const e = regionElevation(x, z, seed) - originElevation;
+       // keep the old rolling detail but small where the land is already shaped by the region
+       const detail = rolling * 0.55 + ridges * 0.9;
+       // never let the coast sink below the lake plane (a separate sea plane comes later)
