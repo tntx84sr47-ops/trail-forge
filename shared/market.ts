@@ -68,6 +68,8 @@ export interface Offer {
   items: Record<string, number>;
   /** T-18: unique items offered by uid (grade, durability, maker travel with them). */
   uids?: string[];
+  /** B4: display snapshot of the offered unique rows, so the partner sees grade / condition before confirming (not authoritative). */
+  view?: Array<{ uid: string; id: string; g?: number; dur?: number; by?: string }>;
 }
 
 export interface Exchange {
@@ -606,6 +608,7 @@ export function exchangeOffer(state: GameState, env: MarketEnv, cmd: { id: strin
     toast(env, 'toast.need', undefined, pid);
     return false;
   }
+  if (o.uids) o.view = o.uids.map((u) => { const r = findUid(me.inventory, u)!; return { uid: u, id: r.id, g: r.g, dur: r.dur, by: r.by }; });
   x.offer[pid] = o;
   x.ok[x.a] = false;
   x.ok[x.b] = false;

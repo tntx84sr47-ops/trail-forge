@@ -54,3 +54,20 @@ HUD `client/src/ui/panels/items-weight.ts`. Tests `tests/items-b3.test.ts`, e2e 
 | Carry capacity | base 35 → **70 kg** (+45·m(L,45) by level, + bag). The starting kit weighs ≈ 56 kg, so at 35 kg every new player started overloaded and walked at 70 % speed |
 | Load toasts | "Heavy" at > 80 %, "Overloaded" at > 100 %, once when the load grows; no toast when it shrinks |
 | Load bar | under the vitals (top-left); shown from 50 % load; text label "heavy" / "overloaded", not only colour |
+
+## B4 — item UI (grade frames, durability, repair, compare, odds & level, graded transfer)
+
+Art: ChatGPT T-34 candidate `review/chatgpt-t34-equipment-art` b68c9779 — `client/public/art/items/equipment-quality.svg` taken as is (5×4 sprite;
+grade also drawn as 1–5 rivets). Its `equipment-art.ts` was not taken: labels come from i18n `grade.N`, max durability from `itemMax`.
+Code: `client/src/ui/panels/items-art.ts` (icons 24/32/48 px, grade chip with the grade NAME, "Broken" label + strike, durability bar),
+`items-ui.ts` (bag card extras, compare, odds & level overlay), `repair-panel.ts` (quote → confirm → `repairItem` with a fresh txId).
+Exchange / family store (`e1-ui.ts`): unique instances are listed separately with frame + grade + condition; the partner sees a display
+snapshot (`Offer.view`) before confirming; the swap itself moves the real row by uid.
+
+| Screen | Shots (956×440) |
+|---|---|
+| Bag with frames (grades 0–4, broken) | `docs/shots/items-b4-frames-en/ru-956x440.png` |
+| Repair quote | `items-b4-repair-en/ru-956x440.png` |
+| Compare | `items-b4-compare-en/ru-956x440.png` |
+| Odds & level | `items-b4-odds-en/ru-956x440.png` |
+| Two phones, graded pick handed over | `items-b4-transfer-A/B-956x440.png` |

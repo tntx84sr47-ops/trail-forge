@@ -1,0 +1,217 @@
+/**
+ * ITEMS B4: item UI — card extras in the bag (grade frame + text label, durability bar, maker), and three overlays:
+ * repair (repair-panel.ts), compare two instances, and the "details" view with exact craft odds and level / XP.
+ * Mounted from `// ==== ITEMS ====` hook lines in hud.ts: `mountItemsUi(root, () => game)`, `itemsCard(sel, st)` in the bag card,
+ * `itemIcon(row)` for bag cells / worn slots. Click handling is delegated (data-items-*), so hud.ts keeps no extra handlers.
+ * RU/EN through i18n. Styling pass: ChatGPT later.
+ */
+import type { Game, GameState, InvStack, GearSlot } from '@shared/types.ts';
+import { GEAR, RECIPES, type Recipe } from '@shared/data.ts';
+import { QUALITY_GEAR, GRADE_EFFECT, cumulative, type Grade } from '@shared/quality.ts';
+import { craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
+import { levelPower, requiredXp } from '@shared/progression.ts';
+import { carryCapacity } from '@shared/weight.ts';
+import { esc } from '../gicon';
+import { t } from '../../i18n';
+import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
+import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
+
+export { itemIcon } from './items-art.ts';
+
+type View = { kind: 'repair'; sel: string | null } | { kind: 'compare'; uid: string } | { kind: 'odds' };
+
+const CSS = `
+#itemsOv { position: fixed; inset: 0; z-index: 200; pointer-events: auto; display: grid; place-items: center; background: rgba(6,10,8,.55);
+  padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+#itemsOv[hidden] { display: none; }
+.io-box { width: min(760px, 100%); max-height: 100%; overflow: auto; border-radius: 16px; padding: 10px 12px; color: #eef3ea;
+  background: rgba(24,30,26,.96); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 30px rgba(0,0,0,.5); font: 500 13px Outfit, sans-serif; }
+.io-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.io-head h3 { margin: 0; font-size: 16px; flex: 1; }
+.io-x { min-width: 44px; min-height: 36px; border-radius: 10px; }
+.ix-card { display: grid; gap: 4px; margin: 4px 0; }
+.ix-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ix-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.ix-btns button { min-height: 36px; }
+.cmp { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 10px; align-items: center; }
+.cmp .hd { display: grid; justify-items: center; gap: 4px; }
+.cmp .better { color: #9fe08a; font-weight: 700; }
+.od-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; }
+.od-rec { display: grid; gap: 3px; margin-bottom: 8px; }
+.od-bar { display: grid; grid-template-columns: 92px 1fr 52px; gap: 6px; align-items: center; font-size: 12px; }
+.od-bar i { display: block; height: 10px; border-radius: 999px; background: var(--gc); min-width: 1px; }
+.od-in { font-size: 11px; opacity: .8; }
+.lv-tab { display: grid; grid-template-columns: 1fr auto auto; gap: 3px 10px; font-size: 12px; }
+.lv-tab b { text-align: right; }
+`;
+
+const nm = (id: string) => t('item.' + id);
+
+/** Extra lines for the bag's selected-item card: grade frame + name, durability bar, maker, and the three action buttons. */
+export function itemsCard(sel: InvStack | undefined, st: GameState): string {
+  const general = `<div class="ix-btns" data-items-general><button type="button" data-items-repair="">🔧 ${esc(t('items.repair'))}</button><button type="button" data-items-odds>${esc(t('items.details'))}</button></div>`;
+  if (!sel || (!isGraded(sel) && !isDurable(sel.id))) return general;
+  const durable = sel.dur !== undefined;
+  const max = rowMax(sel);
+  const by = sel.by ? `<small>${esc(t('items.made_by'))}: ${esc(sel.by)}</small>` : '';
+  const legacy = !durable && isDurable(sel.id) ? st.toolDurability[sel.id as never] : undefined;
+  const bar = durable ? durBar(sel.dur!, max) : legacy !== undefined ? durBar(legacy, 100) : '';
+  const cmp = sel.uid ? `<button type="button" data-items-compare="${esc(sel.uid)}">${esc(t('items.compare'))}</button>` : '';
+  const rep = durable || legacy !== undefined ? `<button type="button" data-items-repair="${sel.uid ? 'u:' + esc(sel.uid) : ''}">${esc(t('items.repair'))}</button>` : '';
+  return `<div class="ix-card" data-items-card>
+    <div class="ix-row">${itemIcon(sel, 48)}${itemIcon(sel, 24)}${gradeChip(sel)} ${by}</div>
+    ${bar}
+    <div class="ix-btns">${rep}${cmp}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
+  </div>`;
+}
+
+/** The instance this one is compared against: worn gear of the same slot, the tool in hand, or another instance of the same id. */
+export function compareWith(st: GameState, a: InvStack): Pick<InvStack, 'id' | 'g' | 'dur' | 'by' | 'uid'> | null {
+  const gearSlot = GEAR[a.id]?.slot as GearSlot | undefined;
+  if (gearSlot && st.equipment[gearSlot]) {
+    const q = st.equipQ?.[gearSlot];
+    return { id: st.equipment[gearSlot]!, g: (q?.g ?? 0) as Grade, dur: q?.dur, by: q?.by, uid: q?.uid };
+  }
+  const inHand = toolInstance(st, a.id);
+  if (inHand && inHand.uid !== a.uid) return inHand;
+  return st.inventory.find((r) => r.id === a.id && r.uid && r.uid !== a.uid) ?? null;
+}
+
+function compareHtml(st: GameState, uid: string): string {
+  const a = st.inventory.find((r) => r.uid === uid);
+  if (!a) return `<p class="hint">—</p>`;
+  const b = compareWith(st, a);
+  if (!b) return `<p class="hint">${esc(t('items.compare_none'))}</p>`;
+  const col = (r: Pick<InvStack, 'id' | 'g' | 'dur'>) => {
+    const max = rowMax(r);
+    return { g: (r.g ?? 0) as Grade, eff: Math.round((GRADE_EFFECT[(r.g ?? 0) as Grade]! - 1) * 100), max, dur: r.dur ?? max };
+  };
+  const ca = col(a);
+  const cb = col(b);
+  const mark = (x: number, y: number) => (x > y ? ' class="better"' : '');
+  const row = (label: string, x: number, y: number, fmt: (n: number) => string) =>
+    `<span>${esc(label)}</span><span${mark(x, y)}>${fmt(x)}</span><span${mark(y, x)}>${fmt(y)}</span>`;
+  return `<div class="cmp" data-items-cmp>
+    <span></span><div class="hd">${itemIcon(a, 48)}${gradeChip(a)}<small>${esc(t('items.this'))}</small></div>
+    <div class="hd">${itemIcon(b, 48)}${gradeChip(b)}<small>${esc(t('items.current'))}</small></div>
+    ${row(t('items.grade'), ca.g, cb.g, (n) => esc(gradeName(n)))}
+    ${row(t('items.effect'), ca.eff, cb.eff, (n) => `+${n}%`)}
+    ${row(t('items.max_dur'), ca.max, cb.max, (n) => String(n))}
+    <span>${esc(t('items.durability'))}</span>${durBar(ca.dur, ca.max)}${durBar(cb.dur, cb.max)}
+  </div>`;
+}
+
+/** Recipes whose output gets a quality roll (axe, pick, trail boots, ranger bag). */
+export const qualityRecipes = (): Recipe[] => RECIPES.filter((r) => QUALITY_GEAR.has(r.output));
+
+function oddsHtml(st: GameState): string {
+  const recs = qualityRecipes()
+    .map((r) => {
+      const o = craftOdds(st, r);
+      const cum = cumulative(o.dist);
+      const bars = o.dist
+        .map(
+          (p, gi) =>
+            `<div class="od-bar" data-odds-grade="${gi}"><span>${esc(gradeName(gi))}</span><i style="--gc:${GRADE_COLORS[gi]};width:${p}%"></i><b>${p.toFixed(1)}%</b></div>`,
+        )
+        .join('');
+      const atLeast = o.cap >= 2 /* cumulative(d)[g] = P(grade ≥ g) */ ? `${esc(t('items.odds_atleast'))} ${esc(gradeName(2))}: ${(cum[2] ?? 0).toFixed(1)}%` : '';
+      return `<div class="od-rec" data-odds="${esc(r.id)}"><div class="ix-row">${itemIcon({ id: r.output, g: 0 }, 24)}<b>${esc(nm(r.output))}</b>
+        <small>${esc(t('items.odds_cap'))}: ${esc(gradeName(o.cap))}</small></div>${bars}<small class="od-in">${atLeast}</small></div>`;
+    })
+    .join('');
+  const o0 = qualityRecipes()[0] ? craftOdds(st, qualityRecipes()[0]!) : null;
+  const inputs = o0
+    ? `<p class="od-in">${esc(t('items.odds_inputs'))}: ${esc(t('items.odds_station'))} ${o0.tier ? o0.tier : '—'} · ${esc(t('items.odds_condition'))} ${Math.round(o0.condition * 100)}% · ${esc(t('hud.level'))} ${st.vitals.level}</p>`
+    : '';
+  const v = st.vitals;
+  const a = levelPower(v.level);
+  const b = levelPower(v.level + 1);
+  const d = (x: number, y: number, k = 1) => `+${((y - x) * k).toFixed(Math.abs((y - x) * k) < 1 ? 2 : 1)}`;
+  const lv = `<div class="lv-tab" data-items-level>
+    <span>${esc(t('hud.level'))}</span><b>${v.level}</b><span></span>
+    <span>${esc(t('hud.xp'))}</span><b>${Math.round(v.xp)}/${requiredXp(v.level)}</b><span></span>
+    <span>${esc(t('items.lv_next'))}</span><b>${esc(t('hud.level'))} ${v.level + 1}</b><span></span>
+    <span>❤️ ${esc(t('hud.hp'))}</span><b>${Math.round(a.maxHp)}</b><small>${d(a.maxHp, b.maxHp)}</small>
+    <span>⚡ ${esc(t('hud.stamina'))}</span><b>${Math.round(a.maxStamina)}</b><small>${d(a.maxStamina, b.maxStamina)}</small>
+    <span>⛏ ${esc(t('items.lv_gather'))}</span><b>×${a.gatherSpeed.toFixed(2)}</b><small>${d(a.gatherSpeed, b.gatherSpeed, 100)}%</small>
+    <span>🌲 ${esc(t('items.lv_yield'))}</span><b>×${a.gatherYield.toFixed(2)}</b><small>${d(a.gatherYield, b.gatherYield, 100)}%</small>
+    <span>🎒 ${esc(t('hud.weight'))}</span><b>${carryCapacity(v.level).toFixed(1)} ${esc(t('hud.kg'))}</b><small>${d(carryCapacity(v.level), carryCapacity(v.level + 1))}</small>
+  </div>`;
+  return `<div class="od-grid"><div><h4>${esc(t('items.odds_title'))}</h4>${inputs}${recs}</div><div><h4>${esc(t('items.lv_title'))}</h4>${lv}</div></div>`;
+}
+
+export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
+  ensureItemsCss();
+  ensureItemsCss('items-ui-css', CSS + REPAIR_CSS);
+  const ov = document.createElement('div');
+  ov.id = 'itemsOv';
+  ov.hidden = true;
+  ov.innerHTML = `<div class="io-box" role="dialog" aria-modal="true"><div class="io-head"><h3></h3><button type="button" class="io-x" data-items-close aria-label="close">✕</button></div><div class="io-body"></div></div>`;
+  root.appendChild(ov);
+  const title = ov.querySelector('h3') as HTMLElement;
+  const body = ov.querySelector('.io-body') as HTMLElement;
+  let view: View | null = null;
+  let sig = '';
+
+  const render = () => {
+    const g = getGame();
+    if (!view) return;
+    if (view.kind === 'repair') {
+      title.textContent = t('items.repair_title');
+      view.sel = renderRepair(body, g, view.sel);
+    } else if (view.kind === 'compare') {
+      title.textContent = t('items.compare');
+      body.innerHTML = compareHtml(g.state, view.uid);
+    } else {
+      title.textContent = t('items.details');
+      body.innerHTML = oddsHtml(g.state);
+    }
+  };
+  const open = (v: View) => {
+    view = v;
+    ov.hidden = false;
+    sig = '';
+    render();
+  };
+  const close = () => {
+    view = null;
+    ov.hidden = true;
+  };
+
+  root.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm]') as HTMLElement | null;
+    if (!el) {
+      if (e.target === ov) close();
+      return;
+    }
+    e.stopPropagation();
+    if (el.dataset.itemsClose !== undefined) close();
+    else if (el.dataset.itemsRepair !== undefined) open({ kind: 'repair', sel: el.dataset.itemsRepair || null });
+    else if (el.dataset.itemsCompare) open({ kind: 'compare', uid: el.dataset.itemsCompare });
+    else if (el.dataset.itemsOdds !== undefined) open({ kind: 'odds' });
+    else if (el.dataset.rpTarget && view?.kind === 'repair') {
+      view.sel = el.dataset.rpTarget;
+      render();
+    } else if (el.dataset.rpConfirm !== undefined && view?.kind === 'repair' && view.sel) {
+      confirmRepair(getGame(), view.sel);
+      render();
+    }
+  });
+
+  return {
+    open,
+    close,
+    /** Re-render when the relevant state changed (bag rows, worn gear, level). Cheap signature, no per-frame DOM churn. */
+    update(g: Game) {
+      if (!view) return;
+      const s = g.state;
+      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid]), s.equipQ, s.vitals.level, s.vitals.xp, s.builds.length]);
+      if (next !== sig) {
+        sig = next;
+        render();
+      }
+    },
+  };
+}
+
