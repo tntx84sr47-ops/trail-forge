@@ -13,7 +13,7 @@ describe('T-32 dry Foley',()=>{
  });
  it('single hits and pickup have no persistent late ringing',()=>{
   for(const name of ['hit-metal','hit-grass','pickup','door-lock'] as const){for(let i=0;i<3;i++){const m=foleyMetrics(synthesize(name,i),24000);expect(m.tailDb,name).toBeLessThan(-30);expect(m.flatness,name).toBeGreaterThan(.015);}}
-  expect(dryFoley('unknown',.2,0,24000)).toBeNull();
+  for(const n of ['unknown','toString','constructor','__proto__','hasOwnProperty'])expect(dryFoley(n,.2,0,24000)).toBeNull();
  });
  it('every one of 22 mobs and 15 boss art manifests has valid A3 sound IDs',()=>{
    expect(mobs.mobs).toHaveLength(22);expect(bosses.bosses).toHaveLength(15);const ids=new Set(sounds.sounds.map(s=>s.id));

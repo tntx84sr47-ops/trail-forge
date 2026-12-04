@@ -1,0 +1,6 @@
+# T-32 PR 15 verification (additional)
+Base ed9b3a5b59e488d0a17dbd427e524266e1b20078. Existing main fallback source 83ff7ec8c3cfc8d4dbd24b2256108d1a0499df45. 
+Executed complete actual audio source function bodies (material.ts, instruments.ts, foley.ts, bank.ts) after stripping TypeScript-only annotations, no stub or mocked fallback. 90 sound names, 270 variants @24kHz, 360 checks (distinct variants, lengths, finite values, peak below -12dBFS), no failures; max peak 0.230000019.
+With guard fix: 219 untouched sound variants compared sample-for-sample to previous main bank; all exactly identical. 51 new variants @44.1kHz checked for finite values/peak/length. 5 unknown/inherited name guards checked. Fixed inherited Object prototype names in dryFoley; regression test added.
+Not a TypeScript compiler invocation, not Vitest, not WebAudio listening. Full checkout still fails DNS; attempted compressed source transfer to local compiler was not completed. No real client screenshot; not Done. Existing CI main-only/dispatch, do not use Pages for review branch. 
+Suggestions: run existing Tests workflow on review branch, both tsc, actual AudioLab and phone audition. PR15 remains draft until these pass. No further main commits while current deployment in progress.

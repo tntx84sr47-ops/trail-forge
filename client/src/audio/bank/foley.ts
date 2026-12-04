@@ -524,6 +524,7 @@ const DRY_RECIPES: Record<string,readonly HitRecipe[]> = {
 };
 export const DRY_FOLEY_NAMES = Object.keys(DRY_RECIPES);
 export function dryFoley(name:string, seconds:number, variant:number, rate:number):Float32Array|null {
+ if(!Object.prototype.hasOwnProperty.call(DRY_RECIPES,name))return null;
  const plan=DRY_RECIPES[name];if(!plan)return null;
  let seed=2166136261^Math.imul(variant+1,0x9e3779b1);for(let i=0;i<name.length;i++)seed=Math.imul(seed^name.charCodeAt(i),16777619);
  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
