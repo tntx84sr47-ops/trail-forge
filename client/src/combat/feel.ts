@@ -21,6 +21,8 @@ export interface Reaction {
   dz: number;
   /** Happy hop height (calmed). */
   hop: number;
+  /** Hit-stop: seconds at the start during which the creature's animation holds still (<= 60 ms). */
+  stop: number;
 }
 
 export interface Shake {
@@ -34,6 +36,8 @@ export const SHAKE_HURT = { amp: 0.08, dur: 0.3 };
 export const SHAKE_HEAVY = { amp: 0.07, dur: 0.35 };
 export const SHAKE_FAMILY_PHASE = { amp: 0.02, dur: 0.3 };
 export const NEAR_SHAKE = 4;
+/** Hit-stop on the struck creature only (a whole-world pause is impossible with several phones). */
+export const HIT_STOP = { hardcore: 0.05, family: 0.04 };
 export const NEAR_HEAVY = 12;
 
 /** Body (offset + scale) of a creature while it reacts; identity when it does not. */
@@ -48,6 +52,8 @@ const IDLE: Body = { ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1 };
 
 export class CombatFeel {
   private readonly reacts = new Map<string, Reaction>();
+  /** OS "reduce motion": no shake, no push-back, half the squash, no hit-stop. */
+  reduced = false;
 
   /**
    * Feed one game event. `me` is this phone's player position (and id, for `fx hurt`).
@@ -55,7 +61,7 @@ export class CombatFeel {
    */
   onEvent(ev: GameEvent, family: boolean, me: { id: string; x: number; z: number }): Shake | null {
     if (ev.type === 'fx' && ev.name === 'hurt') {
-      return !family && ev.pid === me.id ? SHAKE_HURT : null;
+      return !family && !this.reduced && ev.pid === me.id ? SHAKE_HURT : null;
     }
     if (ev.type !== 'mob' && ev.type !== 'boss') return null;
     const uid = String(ev.uid);
@@ -66,29 +72,31 @@ export class CombatFeel {
       const dx = d > 0.01 ? (ev.x - me.x) / len : -Math.sin(ev.yaw ?? 0);
       const dz = d > 0.01 ? (ev.z - me.z) / len : -Math.cos(ev.yaw ?? 0);
       const boss = ev.type === 'boss';
+      const calm = this.reduced ? 0.5 : 1;
       this.reacts.set(uid, {
         t: 0.26,
         dur: 0.26,
-        squash: family ? 0.08 : boss ? 0.06 : 0.12,
-        push: family ? 0 : boss ? 0.12 : 0.3,
+        squash: (family ? 0.08 : boss ? 0.06 : 0.12) * calm,
+        push: this.reduced || family ? 0 : boss ? 0.12 : 0.3,
         dx,
         dz,
         hop: 0,
+        stop: this.reduced ? 0 : family ? HIT_STOP.family : HIT_STOP.hardcore,
       });
-      return !family && d <= NEAR_SHAKE ? SHAKE_HIT : null;
+      return !family && !this.reduced && d <= NEAR_SHAKE ? SHAKE_HIT : null;
     }
     if (ev.name === 'calmed') {
-      this.reacts.set(uid, { t: 0.5, dur: 0.5, squash: 0.05, push: 0, dx: 0, dz: 0, hop: ev.type === 'boss' ? 0.5 : 0.35 });
+      this.reacts.set(uid, { t: 0.5, dur: 0.5, squash: 0.05, push: 0, dx: 0, dz: 0, hop: (ev.type === 'boss' ? 0.5 : 0.35) * (this.reduced ? 0.4 : 1), stop: 0 });
       return null;
     }
     if (ev.type === 'boss' && ev.name === 'phase') {
-      if (d > NEAR_HEAVY * 2) return null;
+      if (d > NEAR_HEAVY * 2 || this.reduced) return null;
       return family ? SHAKE_FAMILY_PHASE : SHAKE_HEAVY;
     }
     if (ev.type === 'boss' && ev.name === 'attack') {
       const id = String((ev as { attack?: string }).attack ?? '');
       const heavy = /slam|stomp|heavy|quake|crash|dive|charge|pulse/.test(id);
-      return !family && heavy && d <= NEAR_HEAVY ? SHAKE_HEAVY : null;
+      return !family && !this.reduced && heavy && d <= NEAR_HEAVY ? SHAKE_HEAVY : null;
     }
     return null;
   }
@@ -117,15 +125,41 @@ export class CombatFeel {
     };
   }
 
+  /** True during the hit-stop of `uid`: its animation should not advance this frame. */
+  frozen(uid: string): boolean {
+    const r = this.reacts.get(uid);
+    return !!r && r.dur - r.t < r.stop;
+  }
+
   reacting(): number {
     return this.reacts.size;
   }
 }
 
+/**
+ * Family/Classic calm effects instead of numbers: a soft sparkle over a creature that was calmed a bit, a "sleepy"
+ * mark when it is fully calmed. Hardcore shows no marks (and nobody shows damage numbers).
+ */
+export function markFor(ev: GameEvent, family: boolean): string | null {
+  if (ev.type !== 'mob' && ev.type !== 'boss') return null;
+  if (ev.name === 'calmed') return '💤';
+  if (family && ev.name === 'hit') return '✨';
+  return null;
+}
+
 // ── one feel for the whole client (mob-render and boss-render share it) ─────────────────────────
 export const combatFeel = new CombatFeel();
 let shakeFn: ((amp: number, dur: number) => void) | null = null;
-export const feelStats = { shakes: 0, reactions: 0 };
+export const feelStats = {
+  shakes: 0,
+  reactions: 0,
+  telegraphs: 0,
+  marks: 0,
+  /** Boss attacks seen (after their telegraph). */
+  attacks: 0,
+  /** The last boss telegraph (tests: was the player inside it?). */
+  lastTele: null as null | { shape: string; x: number; z: number; yaw: number; radius: number; length: number; angle: number; n: number },
+};
 
 /** main.ts hook: the camera rig's shake. */
 export function bindCombatShake(fn: (amp: number, dur: number) => void): void {
@@ -133,7 +167,29 @@ export function bindCombatShake(fn: (amp: number, dur: number) => void): void {
 }
 
 /** Feed one game event as seen by this phone. */
+let motionChecked = false;
+function checkMotion(): void {
+  if (motionChecked) return;
+  motionChecked = true;
+  try {
+    const m = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (!m) return;
+    combatFeel.reduced = m.matches;
+    m.addEventListener?.('change', (e) => (combatFeel.reduced = e.matches));
+  } catch {
+    /* no media queries (tests) */
+  }
+}
+let markFn: ((uid: string, text: string, boss: boolean) => void) | null = null;
+/** Renderers: where calm marks go (calm-marks.ts). */
+export function bindCalmMarks(fn: (uid: string, text: string, boss: boolean) => void): void {
+  markFn = fn;
+}
+
 export function feelEvent(ev: GameEvent, state: { familyMode?: boolean; activeId: string; player: { position: { x: number; z: number } } }): void {
+  checkMotion();
+  const mark = markFor(ev, !!state.familyMode);
+  if (mark && markFn && (ev.type === 'mob' || ev.type === 'boss')) markFn(String(ev.uid), mark, ev.type === 'boss');
   const p = state.player.position;
   const before = combatFeel.reacting();
   const s = combatFeel.onEvent(ev, !!state.familyMode, { id: state.activeId, x: p.x, z: p.z });

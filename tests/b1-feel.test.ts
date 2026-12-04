@@ -70,3 +70,43 @@ describe('B1 C4: light camera shake', () => {
     expect(feelStats.shakes).toBe(n + 1);
   });
 });
+
+describe('B1 K3: hit-stop, reduce motion, calm marks', () => {
+  it('hit-stop holds the struck creature for <= 60 ms, then it moves again', async () => {
+    const { HIT_STOP } = await import('../client/src/combat/feel.ts');
+    const f = new CombatFeel();
+    f.onEvent(hit('mob', 2), false, me);
+    expect(f.frozen('u1')).toBe(true);
+    f.tick(0.03);
+    expect(f.frozen('u1')).toBe(true);
+    f.tick(0.03);
+    expect(f.frozen('u1')).toBe(false);
+    expect(HIT_STOP.hardcore).toBeLessThanOrEqual(0.06);
+    expect(HIT_STOP.family).toBeLessThanOrEqual(0.06);
+  });
+
+  it('reduce motion: no shake at all, no push, half the squash, no hit-stop', () => {
+    const f = new CombatFeel();
+    f.reduced = true;
+    expect(f.onEvent(hit('mob', 1), false, me)).toBe(null);
+    expect(f.onEvent({ type: 'fx', name: 'hurt', x: 0, y: 0, z: 0, pid: 'ann' } as GameEvent, false, me)).toBe(null);
+    const ph = { type: 'boss', name: 'phase', uid: 'b1', boss: 'boss_tinnik', x: 3, z: 0, yaw: 0, phase: 2 } as unknown as GameEvent;
+    expect(f.onEvent(ph, true, me)).toBe(null);
+    expect(f.frozen('u1')).toBe(false);
+    f.tick(0.13);
+    const b = f.body('u1');
+    expect(b.ox).toBe(0);
+    expect(1 - b.sy).toBeLessThanOrEqual(0.06 + 1e-9);
+  });
+
+  it('Family shows calm marks, never numbers; Hardcore shows none except a calmed creature', async () => {
+    const { markFor } = await import('../client/src/combat/feel.ts');
+    expect(markFor(hit('mob', 1), true)).toBe('✨');
+    expect(markFor(hit('boss', 1), true)).toBe('✨');
+    expect(markFor(hit('mob', 1), false)).toBe(null);
+    const calmed = { type: 'mob', name: 'calmed', uid: 'u2', mob: 'touched_wolf', x: 0, z: 0, yaw: 0 } as GameEvent;
+    expect(markFor(calmed, true)).toBe('💤');
+    expect(markFor(calmed, false)).toBe('💤'); // Dark Deer / White Elk are calmed even in Hardcore
+    expect(markFor({ type: 'fx', name: 'hurt', x: 0, y: 0, z: 0 } as GameEvent, true)).toBe(null);
+  });
+});

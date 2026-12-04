@@ -15,7 +15,8 @@ import { StrikeButton } from './strike-button';
 import { decalFor } from './tele-shape';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
-import { applyFeel, bindCombatShake, feelEvent } from './feel';
+import { applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelStats } from './feel';
+import { calmMarks } from './calm-marks';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -50,6 +51,9 @@ export class BossRender {
     registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
     registerCombatLayer(this.tele.mesh);
+    // B1 K3: calm marks (Family) follow the drawn creature; one shared DOM layer.
+    bindCalmMarks((uid, text, boss) => calmMarks().add(uid, text, boss));
+    calmMarks().track((uid) => this.views.get(uid)?.group.position ?? null);
     this.stations = new BossStations(this.root, heightAt);
     this.strike = new StrikeButton();
   }
@@ -65,7 +69,10 @@ export class BossRender {
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
     const snd = SOUNDS[ev.boss] ?? [];
     const find = (part: string): A3SoundId | undefined => snd.find((s) => s.endsWith(part) && isA3(s)) as A3SoundId | undefined;
+    if (ev.type === 'boss' && ev.name === 'attack') feelStats.attacks++;
     if (ev.name === 'telegraph' && ev.shape) {
+      feelStats.telegraphs++;
+      feelStats.lastTele = { shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6, angle: ev.angle ?? 1.2, n: feelStats.telegraphs };
       const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6 });
       this.tele.spawn({ shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: state.familyMode });
       const id = find('_telegraph');
@@ -102,7 +109,7 @@ export class BossRender {
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
-      v.update(dt, cam);
+      v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3: hit-stop (<= 60 ms) on the struck creature
     }
     this.smooth.keep(alive);
     for (const [uid, v] of this.views) {
