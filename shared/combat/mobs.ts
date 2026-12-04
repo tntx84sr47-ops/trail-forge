@@ -22,6 +22,7 @@ import { tickZones } from './spawner.ts';
 import { tickNests } from './nests.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 import { knockOut, shielded } from './hardcore.ts';
+import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
@@ -334,6 +335,7 @@ export function hurtMob(state: GameState, m: MobState, amount: number, env: Comb
       setMode(m, 'calmed');
       env.events.push({ type: 'mob', name: 'calmed', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
     }
+    packLoss(ensureCombat(state).mobs, m, (o) => setMode(o, 'idle')); // K8: half the pack down → the rest regroup
     return true;
   }
   if (how === 'net' || how === 'lasso') setMode(m, 'stagger');
@@ -390,7 +392,12 @@ function nightSpawn(state: GameState, c: CombatState, dt: number, env: CombatEnv
     const id = roll < 0.7 ? 'mist_wisp' : roll < 0.9 ? 'shadow_leaper' : 'murk_swarm';
     const def = MOB_DEFS[id]!;
     const n = id === 'mist_wisp' ? def.pack[0] + Math.floor(rng.next() * (def.pack[1] - def.pack[0] + 1)) : 1;
-    for (let i = 0; i < n && c.mobs.length < cap; i++) spawnMob(state, id, x + (rng.next() - 0.5) * 3, z + (rng.next() - 0.5) * 3, env);
+    const group: MobState[] = [];
+    for (let i = 0; i < n && c.mobs.length < cap; i++) {
+      const m = spawnMob(state, id, x + (rng.next() - 0.5) * 3, z + (rng.next() - 0.5) * 3, env);
+      if (m) group.push(m);
+    }
+    tagPack(group); // K8
     break;
   }
   c.rng = rng.getState();
@@ -418,6 +425,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
   tickPatches(state, players, sources, dt, env);
   const awake = players.filter((p) => !(c.rest[p.id]! > 0));
   tickNests(state, dt, env, awake);
+  scarePrey(state, c.mobs, MOB_DEFS); // K8: predators make land animals bolt
 
   for (let i = c.mobs.length - 1; i >= 0; i--) {
     const m = c.mobs[i]!;
@@ -482,7 +490,9 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
     if (tac?.pre && tc && tac.pre(tc)) continue;
     switch (m.mode) {
       case 'idle': {
-        const seen = awake
+        // K8: regrouping mobs head home and ignore players; mobs away from home walk back before wandering.
+        const busy = homeStep(m, def, dt, (x, z, sp) => moveToward(m, x, z, sp, dt, env));
+        const seen = regrouping(m) ? undefined : awake
           .filter((p) => perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
           .sort((a, b) => Math.hypot(a.pos.x - m.x, a.pos.z - m.z) - Math.hypot(b.pos.x - m.x, b.pos.z - m.z))[0];
         if (seen) {
@@ -490,7 +500,8 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
           setMode(m, 'notice');
           env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
           if (tac?.onNotice && tc) tac.onNotice({ ...tc, target: seen });
-        } else {
+          alertPack(c.mobs, m, seen.id, env, (o) => setMode(o, 'notice')); // K8: the pack notices together
+        } else if (!busy) {
           // Wander slowly around home.
           const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
           moveToward(m, m.home.x + Math.cos(a) * 4, m.home.z + Math.sin(a) * 4, def.walk * 0.5, dt, env);
@@ -505,6 +516,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
         }
         break;
       case 'approach': {
+        if (overLeash(m, (o) => setMode(o, 'idle'))) break; // K8: territory — no chase past the leash
         if (!target) {
           m.target = null;
           setMode(m, 'idle');
