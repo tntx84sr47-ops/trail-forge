@@ -17,6 +17,7 @@ import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
 import { moveInUid, moveOutUid } from './container.ts';
+import { playerLoad, type Load } from './weight.ts';
 import {
   GRADE_EFFECT,
   craftDistribution,
@@ -504,7 +505,7 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
 
 // ---------------------------------------------------------------------------------------------------------------- tick
 
-const riding = new WeakMap<GameState, { x: number; z: number; m: number; t: number }>();
+const riding = new WeakMap<GameState, { x: number; z: number; m: number; t: number; load?: Load }>();
 /**
  * Per-player tick: saddle wear by distance ridden (1 point per 25 m) and its comfort bonus (stamina while riding, by grade);
  * plain durable rows that arrived through old code paths become unique instances (once a second).
@@ -514,12 +515,17 @@ export function itemsTick(state: GameState, dt: number, events: GameEvent[]): vo
   let r = riding.get(state);
   if (!r) {
     migrateItems(state); // first tick of this state: uid counter above every existing uid
-    riding.set(state, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0 }));
+    riding.set(state, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0, load: playerLoad(state).load }));
   }
   r.t += dt;
   if (r.t >= 1) {
     r.t = 0;
     if (state.inventory.some((x) => x.uid === undefined && isDurable(x.id))) explode(state, state.inventory);
+    // B3: one toast when the load gets heavier ('heavy' > 80 %, 'over' > 100 %); none on load or when it gets lighter.
+    const ld = playerLoad(state).load;
+    const rank = { light: 0, heavy: 1, over: 2 } as const;
+    if (rank[ld] > rank[r.load ?? 'light']) events.push({ type: 'toast', key: ld === 'over' ? 'toast.load_over' : 'toast.load_heavy' });
+    r.load = ld;
   }
   const d = Math.hypot(p.position.x - r.x, p.position.z - r.z);
   r.x = p.position.x;

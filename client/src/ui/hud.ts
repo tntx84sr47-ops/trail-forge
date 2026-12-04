@@ -21,6 +21,7 @@ import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building
 import { roomLink, type TfClient, type NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import { levelStats } from '@shared/balance.ts';
+import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
   CRAFT_CATS,
@@ -316,6 +317,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   // ==== GROK:q1w1 begin ====
   const q1w1 = mountPanels({ root, panelEl, getGame: () => game, getProjector: () => projector });
   // ==== GROK:q1w1 end ====
+  const itemsHud = mountItemsWeight(root); // ==== ITEMS ==== B3 weight bar + weak-spot chip
   const storyCardEl = root.querySelector('#storyCard') as HTMLElement;
   const storyPromptEl = root.querySelector('#storyPrompt') as HTMLElement;
   installConsoleCapture();
@@ -3638,6 +3640,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       // ==== GROK:q1w1 update begin ====
       q1w1.update(g);
       // ==== GROK:q1w1 update end ====
+      itemsHud.update(g); // ==== ITEMS ==== B3
       const exNow = exchangeOf(g.state, g.state.activeId)?.id ?? '';
       if (exNow && exNow !== lastExId && (g.state.panel === null || g.state.panel === 'pause' || g.state.panel === 'together')) game.command({ type: 'openPanel', panel: 'exchange' });
       lastExId = exNow;

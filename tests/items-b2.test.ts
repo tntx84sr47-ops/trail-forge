@@ -111,7 +111,7 @@ describe('B2 cohort simulation (novice 1/5, mid 15/30, endgame 150; owner: 150 c
     expect(inf.maxHp).toBeLessThan(650);
     expect(inf.pvpHp * inf.pvpDamage).toBeLessThan(2.7);
     expect(p(150).pvpHp * p(150).pvpDamage).toBeLessThan(2.3);
-    expect(carryCapacity(1e9)).toBeLessThan(80.01);
+    expect(carryCapacity(1e9)).toBeLessThan(115.01); // B3: base 70 + bounded 45
   });
 });
 
