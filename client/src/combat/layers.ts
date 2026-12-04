@@ -1,13 +1,29 @@
 /**
  * B1 stage 2b — every scene object the combat lane draws (mob and boss roots, telegraph decals). Exposed to tests as
  * `window.__tfB1.layers()` (and `feel`: shake / reaction counters) so an e2e can count the draw calls combat adds in the very same frame (hide, render, show).
+ * B1 K4: `dg(id, state)` = a dungeon's door / rooms / stations in world metres, `banner` = dungeon banner counters.
  */
 import type * as THREE from 'three';
+import type { GameState } from '../../../shared/types.ts';
 import { feelStats } from './feel';
+import { bannerStats } from './dungeon-banner';
+import { DUNGEON_DEFS, doorAt, roomAt, stationAt } from '../../../shared/combat/dungeons.ts';
+import { spaceProvider } from '../../../shared/combat/space-provider.ts';
 
 export const combatLayers: THREE.Object3D[] = [];
 
+function dungeonGeometry(id: string, state: GameState) {
+  const d = spaceProvider().dungeons(state).find((x) => x.id === id);
+  const def = DUNGEON_DEFS[id];
+  if (!d || !def) return null;
+  return {
+    boss: d.boss,
+    door: doorAt(d),
+    rooms: def.rooms.map((r) => ({ kind: r.kind, ...roomAt(d, r), stations: Array.from({ length: r.n ?? 0 }, (_, i) => stationAt(d, r, i)) })),
+  };
+}
+
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, dg: dungeonGeometry };
 }

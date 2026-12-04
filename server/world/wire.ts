@@ -120,5 +120,12 @@ export function combatWire(c: Json | undefined): Json | undefined {
     for (const [k, v] of Object.entries(src.nests as { [k: string]: { [k: string]: Json } })) n[k] = { b: r1(v.b) };
     out.nests = n;
   }
+  // K4: dungeon runs — what the client draws (door, current room, station charge); owed/paid stay on the server.
+  if (src.dungeons && typeof src.dungeons === 'object') {
+    const d: { [k: string]: Json } = {};
+    for (const [k, v] of Object.entries(src.dungeons as { [k: string]: { [k: string]: Json } }))
+      d[k] = { room: v.room!, cp: v.cp!, run: !!v.run, wins: v.wins!, st: Array.isArray(v.st) ? (v.st as Json[]).map(r1) : [] };
+    out.dungeons = d;
+  }
   return out;
 }

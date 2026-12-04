@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { MECHANICS } from '../../../shared/combat/bosses.ts';
 import type { Station } from '../../../shared/combat/boss-kit.ts';
+import { dungeonStations } from '../../../shared/combat/dungeons.ts';
 
 const MAX = 24;
 /** Off / on colours per station kind (soft, readable at night; Family palette, no red). */
@@ -19,6 +20,15 @@ const COLORS: Record<string, [number, number]> = {
   moon_pool: [0x40507a, 0xcfe0ff],
   moon_stone: [0x5d6670, 0xcfe0ff],
   net_mark: [0x6b5a44, 0xd8c08a],
+  // B1 K4 dungeon stations
+  door: [0x6a5a48, 0xffe0a0],
+  moon_plate: [0x4a5878, 0xcfe0ff],
+  root_light: [0x4f6a3a, 0xd8ff9a],
+  lever: [0x6e5a40, 0xffc870],
+  captive: [0x8a7a6a, 0xfff0d0],
+  reed_mark: [0x5a6a44, 0xe8f0a0],
+  bell: [0x7a6a3a, 0xffe08a],
+  river_light: [0x3f6a7a, 0xb8f0ff],
 };
 const DEFAULT: [number, number] = [0x777777, 0xffe4a0];
 
@@ -60,6 +70,8 @@ export class BossStations {
       const fn = MECHANICS[b.id]?.stations;
       if (fn) for (const s of fn(b)) if (list.length < MAX) list.push(s);
     }
+    // B1 K4: dungeon doors near the player and the current room's signs / captives (same 2 instanced meshes).
+    for (const s of dungeonStations(state, state.player.position, MAX - list.length)) list.push(s);
     this.shown = list;
     list.forEach((s, i) => {
       const y = this.heightAt(s.x, s.z);

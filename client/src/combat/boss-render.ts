@@ -17,6 +17,7 @@ import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
 import { applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelStats } from './feel';
 import { calmMarks } from './calm-marks';
+import { DungeonBanner } from './dungeon-banner';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -43,6 +44,8 @@ export class BossRender {
   readonly stations: BossStations;
   /** Hardcore melee button (covers mobs too). */
   readonly strike: StrikeButton;
+  /** B1 K4: dungeon room banner (DOM). */
+  readonly banner = new DungeonBanner();
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -65,6 +68,7 @@ export class BossRender {
 
   handle(ev: GameEvent, state: GameState): void {
     if (ev.type === 'boss') feelEvent(ev, state); // B1 C4: hit reaction + light shake
+    if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, state.familyMode); // B1 K4
     if (ev.type !== 'boss') return;
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
     const snd = SOUNDS[ev.boss] ?? [];
@@ -118,6 +122,7 @@ export class BossRender {
       this.views.delete(uid);
     }
     this.stations.update(state, dt);
+    this.banner.update(dt);
     this.strike.update(state, dt);
     this.tele.update(dt);
   }
@@ -130,6 +135,7 @@ export class BossRender {
     for (const v of this.views.values()) v.dispose();
     this.views.clear();
     this.stations.dispose();
+    this.banner.dispose();
     this.strike.dispose();
     this.tele.dispose();
     this.root.removeFromParent();

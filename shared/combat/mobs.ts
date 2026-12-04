@@ -431,7 +431,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
     }
     m.t += dt;
     // The Murk melts in daylight too; animals and people only react to fires and lanterns.
-    const light = lightAt(state, m.x, m.z, sources, def.kind === 'murk');
+    const light = lightAt(state, m.x, m.z, sources, def.kind === 'murk' && !m.k?.dg); // K4: dungeon rooms are indoors (no daylight)
     // Finished mobs leave the world.
     if (m.mode === 'dissolve') {
       if (m.t > 1.2) c.mobs.splice(i, 1);
