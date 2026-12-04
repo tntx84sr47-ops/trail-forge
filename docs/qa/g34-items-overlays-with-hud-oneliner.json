@@ -1,0 +1,1806 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,24,858,416]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,45,845,81] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/320 start=8746 left=1721 moved=7025 swipes=25"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,24,858,416]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,45,845,81] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/320 start=8746 left=1721 moved=7025 swipes=25"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,97,858,343]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,118,845,154] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "compare",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,8,858,432]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,29,845,65] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/422 start=280 left=0 moved=280 swipes=1"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,24,858,416]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,45,845,81] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/320 start=8746 left=1721 moved=7025 swipes=25"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,24,858,416]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,45,845,81] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/320 start=8746 left=1721 moved=7025 swipes=25"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,97,858,343]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,118,845,154] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "compare",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,8,858,432]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,29,845,65] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/422 start=280 left=0 moved=280 swipes=1"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,24,817,378]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,45,804,81] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/282 start=8784 left=2709 moved=6075 swipes=25"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,24,817,378]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,45,804,81] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/282 start=8784 left=2709 moved=6075 swipes=25"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,78,817,324]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,99,804,135] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "compare",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,8,817,394]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,29,804,65] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/384 start=318 left=0 moved=318 swipes=1"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,24,817,378]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,45,804,81] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/282 start=8784 left=2709 moved=6075 swipes=25"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,24,817,378]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,45,804,81] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/282 start=8784 left=2709 moved=6075 swipes=25"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,78,817,324]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,99,804,135] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "compare",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[57,8,817,394]"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[760,29,804,65] hit=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/384 start=318 left=0 moved=318 swipes=1"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,24,802,366]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,45,789,81] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/270 start=8796 left=3021 moved=5775 swipes=25"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,24,802,366]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,45,789,81] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/270 start=8796 left=3021 moved=5775 swipes=25"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "repair-unit",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,72,802,318]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,93,789,129] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "compare",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,8,802,382]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,29,789,65] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/372 start=330 left=0 moved=330 swipes=1"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,24,802,366]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,45,789,81] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/270 start=8796 left=3021 moved=5775 swipes=25"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,24,802,366]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,45,789,81] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 9066/270 start=8796 left=3021 moved=5775 swipes=25"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "repair-unit",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,72,802,318]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,93,789,129] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "compare",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[42,8,802,382]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[745,29,789,65] hit=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/372 start=330 left=0 moved=330 swipes=1"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    }
+  ]
+}

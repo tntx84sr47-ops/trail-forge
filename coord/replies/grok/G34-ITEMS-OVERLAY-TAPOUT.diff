@@ -1,0 +1,5 @@
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ document.addEventListener('pointerdown' (TAP_OUT_CLOSE)
+-      if (!t || panelEl.contains(t) || (t.id !== 'menu' && t.closest('#menu')) || t.closest('[data-act],[data-btn],#hotbar,button,input,select,textarea,.toast')) return;
++      if (!t || panelEl.contains(t) || (t.id !== 'menu' && t.closest('#menu')) || t.closest('#itemsOv,[data-act],[data-btn],#hotbar,button,input,select,textarea,.toast')) return;

@@ -26,7 +26,7 @@ const CSS = `
 #itemsOv[hidden] { display: none; }
 .io-box { width: min(760px, 100%); max-height: 100%; overflow: auto; border-radius: 16px; padding: 10px 12px; color: #eef3ea;
   background: rgba(24,30,26,.96); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 30px rgba(0,0,0,.5); font: 500 13px Outfit, sans-serif; }
-.io-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.io-head { display: flex; align-items: center; gap: 8px; margin: -10px -12px 8px; padding: 10px 12px 6px; position: sticky; top: 0; z-index: 3; background: rgba(24,30,26,.98); border-radius: 16px 16px 0 0; }
 .io-head h3 { margin: 0; font-size: 16px; flex: 1; }
 .io-x { min-width: 44px; min-height: 36px; border-radius: 10px; }
 .ix-card { display: grid; gap: 4px; margin: 4px 0; }

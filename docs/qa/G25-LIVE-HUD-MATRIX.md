@@ -100,3 +100,16 @@ Side finding (not mine, not fixed): `tests/e2e/s1-start.spec.ts` (two phones, re
 `tests/e2e/g33-saved-orb-layout.spec.ts`, `docs/qa/g33-saved-orb-layout.json`, `docs/qa/g33b-action-clamp.json`, `docs/shots/g33/`. Layouts are produced by the real editor (real touch drags of the orbs) on 1180x820 and 956x440, then opened at 956x440, 844x390 and 568x320; every visible orb must be fully on screen and a real tap must reach it. Layout coordinates are relative to `#combat` (anchored to the screen corner), so a layout from another screen size stays on screen: 0 FAIL in the main matrix (orbs the user stacks on top of each other are recorded as INFO, user-made).
 FAIL (G33b): Action orb dragged to the bottom-right corner saves x=170,y=160 and renders 16 px past the right edge (956x440 right=972, 844x390 right=860). Cause: editor clamp `box - 40` vs Action orb width 67, and `applyOrbLayout` has no clamp (also `y: 9999` puts jump 9000 px below the screen). Candidate for Lead: `coord/replies/grok/G33-ORB-LAYOUT-CLAMP.md/.diff`, verified locally (918/806, PASS), not applied (hud.ts is Lead's).
 Not covered: layouts with left-hand toggled after saving, rotation to portrait, physical iPhone.
+
+## G34 - nested bag windows (repair, compare, odds) by real touch
+
+Spec `tests/e2e/g34-items-overlays.spec.ts`; emulation (Chromium SwiftShader), not a physical iPhone. 956x440, 874x402, 844x390, EN/RU. Bag holds 30 plain stacks and 8 unique graded tools (long maker name). Path: real tap on Bag, real tap on a stack, real tap on the card button, then check box in viewport, no horizontal clip, close control on screen and topmost, real touch scroll, real tap on close, real tap on the next stack.
+
+| Run | Result |
+| --- | --- |
+| Before (HEAD + only the panel header fix) `docs/qa/g34-items-overlays-before.json` | 192 PASS / 18 FAIL (all `odds`: close control scrolled out of reach) |
+| Fix in my zone: `.io-head` sticky in `items-ui.ts` | close control now on screen after scrolling to the bottom (verified 956x440 EN/RU) |
+| New check: tap on overlay title text | FAIL 956x440 EN/RU at HEAD: the whole bag closes behind the overlay |
+| Same with the one-line hud.ts patch applied temporarily (`coord/replies/grok/G34-ITEMS-OVERLAY-TAPOUT.diff`, not committed) `docs/qa/g34-items-overlays-with-hud-oneliner.json` | 234 PASS / 0 FAIL |
+
+Finding for Lead (hud.ts, `TAP_OUT_CLOSE` pointerdown at ~955): `#itemsOv` is not inside `panelEl`, so any touch on non-button content of a repair/compare/odds window (text, backdrop, a swipe that starts on text) closes the bag underneath. Fix: add `#itemsOv` to the exclusion selector. Repair list is also very long with many stacks (`.rp-list` 9066 px with the stress inventory) - works by touch, but is the known stack-explosion side finding.

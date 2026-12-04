@@ -1,0 +1,158 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,8,858,432]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,29,845,65] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "FAIL",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/422 start=280 left=0 moved=280 swipes=1"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "FAIL",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "FAIL"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,8,858,432]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,29,845,65] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "FAIL",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.io-box 702/422 start=0 left=0 moved=0 swipes=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "odds",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS"
+    }
+  ]
+}
