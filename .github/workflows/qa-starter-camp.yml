@@ -1,0 +1,50 @@
+name: Isolated starter camp QA (no deploy)
+on:
+  push:
+    branches: ['qa/chatgpt-starter-camp-c9a52fc']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: test "$(git rev-parse HEAD^)" = "c9a52fc724b791c5f5da01dfd685fe61842f4ca6"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: npx tsc --noEmit -p .
+      - run: npx tsc --noEmit -p client
+      - run: npx vitest run
+      - run: npm --prefix client run build
+      - run: npx playwright install --with-deps chromium
+      - name: Real client camp views
+        run: |
+          mkdir -p qa-output
+          npm --prefix client run preview -- --host 127.0.0.1 >qa-output/client.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4851/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4851/ >/dev/null
+          npx playwright test tests/e2e/starter-camp-owner.spec.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starter-camp-evidence
+          path: |
+            qa-output/
+            test-results/
+          if-no-files-found: ignore
