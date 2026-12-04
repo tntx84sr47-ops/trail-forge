@@ -3766,12 +3766,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       // Crosshair at the predicted impact point whenever a ranged tool is in hand (owner: "see where you shoot")
       const path = g.state.aimPath;
       const shooter = tool === 'dart_rifle' || tool === 'net_gun';
-      reticle.hidden = !shooter;
+      reticle.hidden = !shooter || !!g.state.panel || !!g.state.dialog;
       reticle.classList.toggle('aiming', g.state.player.aiming);
       reticle.classList.toggle('on-target', !!g.state.aimTargetId);
       // Owner: a small dot in the exact middle of the screen with every tool and weapon (that is where the tool points);
       // the shooter's ring sits on the same spot and turns red over an animal. The shot itself flies through this point.
-      centerDot.hidden = !!g.state.panel || !!g.state.dialog;
+      centerDot.hidden = !shooter || !!g.state.panel || !!g.state.dialog;
       centerDot.classList.toggle('aiming', g.state.player.aiming);
       centerDot.classList.toggle('on-target', !!g.state.aimTargetId);
       if (shooter) {
