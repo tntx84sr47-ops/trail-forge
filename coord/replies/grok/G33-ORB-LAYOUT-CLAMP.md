@@ -1,0 +1,5 @@
+# G33: saved orb layout clamp (candidate for Lead, hud.ts not touched)
+
+Finding: `applyOrbLayout()` applies saved `tf-controls.layout` pixels without any clamp (`void rect;` is left unused), and the layout editor itself clamps with `cr.width - 40` although the Action orb is 67 px wide. Result: Action dragged to the bottom-right corner is saved as x=170,y=160 and renders 16 px past the right edge (956x440: right=972, 844x390: right=860). Non-finite or huge saved values (`y: 9999`) put an orb 9000 px below the screen (jump at y=9029).
+Positions are relative to `#combat`, which is anchored to the screen corner, so a layout from a tablet or another phone does not leave the screen on its own; only the clamp is missing.
+Candidate: `G33-ORB-LAYOUT-CLAMP.diff` (clamp to `combat.width - el.offsetWidth` / height, ignore non-finite). Verified with `tests/e2e/g33-saved-orb-layout.spec.ts -g G33b`: FAIL 972/860 before, PASS 918/806 after (local tree, reverted). The editor drag clamp (`cr.width - 40`, `cr.height - 40`) should use the orb size too; not in the diff.

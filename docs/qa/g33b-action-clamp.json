@@ -1,0 +1,21 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "rows": [
+    {
+      "vp": "956x440",
+      "saved": "action at editor clamp limit",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "PASS 956x440 Action orb right=918 bottom=385 (viewport 956x440)"
+    },
+    {
+      "vp": "844x390",
+      "saved": "action at editor clamp limit",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "PASS 844x390 Action orb right=806 bottom=335 (viewport 844x390)"
+    }
+  ]
+}

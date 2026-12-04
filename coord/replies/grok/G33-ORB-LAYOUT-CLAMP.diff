@@ -1,0 +1,21 @@
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+index 44fe1a9..f848d55 100644
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -850,12 +850,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
+     for (const [btn, pos] of Object.entries(orbLayout)) {
+       const el = combat.querySelector(`[data-btn="${btn}"]`) as HTMLElement | null;
+       if (!el) continue;
+-      el.style.left = `${pos.x}px`;
+-      el.style.top = `${pos.y}px`;
++      const maxX = Math.max(0, rect.width - el.offsetWidth);
++      const maxY = Math.max(0, rect.height - el.offsetHeight);
++      el.style.left = `${Math.max(0, Math.min(maxX, Number.isFinite(pos.x) ? pos.x : 0))}px`;
++      el.style.top = `${Math.max(0, Math.min(maxY, Number.isFinite(pos.y) ? pos.y : 0))}px`;
+       el.style.right = 'auto';
+       el.style.bottom = 'auto';
+     }
+-    void rect;
+   }
+   let lastKid = false;
+   function applyControlChrome() {
