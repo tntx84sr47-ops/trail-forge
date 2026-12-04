@@ -1,0 +1,710 @@
+diff --git a/shared/quests.ts b/shared/quests.ts
+--- a/shared/quests.ts
++++ b/shared/quests.ts
+@@ -1,325 +1,359 @@
+ /**
+  * Q1 — the quest engine for chapters 3–16 and the epilogue, plus the optional cast-signatures quest.
+  *
+  * Data: data/quests.json (steps, goals, rewards) + data/story/*.json (scenes). Texts are never written here.
+  * Model: the world emits SIGNALS ("enter:forest", "boss:boss_tinnik", "craft:light_lamp" …); the active step of a
+  * quest waits for one of its goals; a finished step queues its dialog scene for the client and pays its reward once.
+  * The O1 slice in shared/story.ts (prologue, chapters 1–2) keeps driving itself; Q1 mirrors its result so the chain
+  * continues (`mirror` on those quests). Deterministic: no random numbers, no clocks except sim time.
+  */
+ import type { GameEvent, GameState } from './types.ts';
+ import questsJson from '../data/quests.json';
+ import { addItem } from './inventory.ts';
+ import { ITEMS, type ItemId } from './data.ts';
+ 
+ export interface QuestGoal {
+   signal: string;
+   n?: number;
+   scene?: string;
+   next?: string;
+   flag?: string;
+ }
+ export interface QuestReward {
+   items?: Record<string, number>;
+   coins?: number;
+   journal?: string[];
+   flags?: string[];
+ }
+ export interface QuestStep {
+   id: string;
+   scene?: string;
+   goal?: QuestGoal;
+   goals?: QuestGoal[];
+   mode?: 'family' | 'hardcore';
+   /** Same syntax as the quest `when`: `family|flag:x`. */
+   when?: string;
+   reward?: QuestReward;
+ }
+ export interface QuestDef {
+   id: string;
+   chapter: number;
+   requires: string[];
+   steps: QuestStep[];
+   reward?: QuestReward;
+   side?: boolean;
+   mirror?: 'lanternLit' | 'crossing' | 'ilCalmed';
+   when?: string;
+   village?: string;
+   world_once?: string[];
+   note?: string;
+ }
+ 
+ export interface QuestProgress {
+   step: string;
+   count: number;
+   since: number;
+ }
+ export interface QuestsState {
+   v: 1;
+   done: Record<string, number>;
+   active: Record<string, QuestProgress>;
+   /** World flags: `unlock:*`, `soot_spared`, `title:*`, `companion:*`, `cosmetic:*`. */
+   flags: Record<string, true>;
+   /** `quest:step` / `quest:done` keys already paid. */
+   claimed: Record<string, true>;
+   /** Scene ids waiting for the client to show them (oldest first). */
+   scenes: string[];
+   /** Seconds since the last once-a-second check. */
+   t?: number;
+ }
+ 
+ export type QuestCommand = { type: 'questScene'; id: string } | { type: 'questSignal'; key: string; n?: number };
+ 
+ export interface QuestEnv {
+   events: GameEvent[];
+ }
+ 
+ export const QUESTS: QuestDef[] = (questsJson as unknown as { quests: QuestDef[] }).quests;
+ export const QUEST_POLICY = (questsJson as unknown as { policy: { perStepRewardMax: { coins: number }; perQuestRewardMax: { coins: number; items: number } } }).policy;
+ const BY_ID: Record<string, QuestDef> = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
+ export const questDef = (id: string): QuestDef | undefined => BY_ID[id];
+ 
+ const MAX_SCENES = 12;
+ const VILLAGE_ENTER_R = 1.25;
+ 
+ export function initialQuests(): QuestsState {
+   return { v: 1, done: {}, active: {}, flags: {}, claimed: {}, scenes: [] };
+ }
+ 
+ export function ensureQuests(state: GameState): QuestsState {
+   const q = state.quests as Partial<QuestsState> | undefined;
+   if (!q || typeof q !== 'object') state.quests = initialQuests();
+   else {
+     q.v = 1;
+     q.done ??= {};
+     q.active ??= {};
+     q.flags ??= {};
+     q.claimed ??= {};
+     q.scenes ??= [];
+   }
+   return state.quests as QuestsState;
+ }
+ 
+ const toast = (env: QuestEnv, key: string, args?: Record<string, string | number>, pid?: string): void => {
+   env.events.push(pid ? { type: 'toast', key, args, pid } : { type: 'toast', key, args });
+ };
+ 
+ function humans(state: GameState): string[] {
+   const on = Object.values(state.players).filter((m) => m.online).map((m) => m.id);
+   return on.length ? on : [state.activeId];
+ }
+ 
+ /** Which steps exist in this world's mode (a Family world never meets a Hardcore-only step and the other way round). */
+ const stepFits = (state: GameState, s: QuestStep): boolean => (!s.mode || (s.mode === 'family') === state.familyMode) && conditionMet(state, s.when);
+ const goalsOf = (s: QuestStep): QuestGoal[] => s.goals ?? (s.goal ? [s.goal] : []);
+ 
+ function conditionMet(state: GameState, when: string | undefined): boolean {
+   if (!when) return true;
+   const q = ensureQuests(state);
+   return when.split('|').some((c) => (c === 'family' ? state.familyMode : c === 'hardcore' ? !state.familyMode : c.startsWith('flag:') ? !!q.flags[c.slice(5)] : false));
+ }
+ 
+ function firstStepIndex(state: GameState, def: QuestDef, from = 0): number {
+   for (let i = from; i < def.steps.length; i++) if (stepFits(state, def.steps[i]!)) return i;
+   return -1;
+ }
+ 
+ /** The step a quest waits on right now, with its definition. */
+ export function currentStep(state: GameState, id: string): { def: QuestDef; step: QuestStep; progress: QuestProgress } | null {
+   const progress = ensureQuests(state).active[id];
+   const def = BY_ID[id];
+   if (!progress || !def) return null;
+   const step = def.steps.find((s) => s.id === progress.step);
+   return step ? { def, step, progress } : null;
+ }
+ 
+ // ---------- rewards (policy: once per world, shared by everyone online, no weapons) ----------
+ 
+ function pay(state: GameState, key: string, r: QuestReward | undefined, env: QuestEnv): void {
+   const q = ensureQuests(state);
+   if (!r || q.claimed[key]) return;
+   q.claimed[key] = true;
+   for (const id of humans(state)) {
+     const slice = id === state.activeId ? state : state.slices[id];
+     if (!slice) continue;
+     const inv = slice.inventory;
+     for (const [item, n] of Object.entries(r.items ?? {})) {
+       if (item in ITEMS && n > 0) addItem(inv, item as ItemId, Math.floor(n));
+     }
+     if (r.coins && r.coins > 0) slice.coins += Math.floor(r.coins);
+   }
+   for (const page of r.journal ?? []) if (!state.journal.includes(page)) state.journal.push(page);
+   for (const f of r.flags ?? []) q.flags[f] = true;
+   if (r.coins || r.items) toast(env, 'toast.quest_reward', { coins: r.coins ?? 0 });
+ }
+ 
+ function queueScene(state: GameState, scene: string | undefined): void {
+   if (!scene) return;
+   const q = ensureQuests(state);
+   if (!q.scenes.includes(scene)) q.scenes.push(scene);
+   while (q.scenes.length > MAX_SCENES) q.scenes.shift();
+ }
+ 
++/** Main-track scenes that must be presented before the goal can be completed.
++ * O1 and the cast mini-game retain their existing drivers; ordinary world goals stay authoritative.
++ */
++function requiredScene(def: QuestDef, step: QuestStep): string | undefined {
++  if (def.mirror || def.side || !step.scene) return undefined;
++  const goals = goalsOf(step);
++  return goals.some(g => g.signal === `scene:${step.scene}` || g.signal.startsWith('choice:')) ? step.scene : undefined;
++}
++function refreshRequiredScenes(state: GameState): void {
++  for (const id of Object.keys(ensureQuests(state).active)) {
++    const cur = currentStep(state, id);
++    if (cur) queueScene(state, requiredScene(cur.def, cur.step));
++  }
++}
+ function finishQuest(state: GameState, def: QuestDef, env: QuestEnv): void {
+   const q = ensureQuests(state);
+   delete q.active[def.id];
+   if (q.done[def.id] !== undefined) return;
+   q.done[def.id] = Math.floor(state.simTime / 86400);
+   pay(state, `${def.id}:done`, def.reward, env);
+   for (const f of def.world_once ?? []) q.flags[f] = true;
+   if (!def.mirror && !def.side) toast(env, 'toast.quest_done', { chapter: def.chapter });
+   env.events.push({ type: 'story', name: 'quest_done', x: state.player.position.x, z: state.player.position.z });
+   activate(state, env);
+ }
+ 
+ function moveTo(state: GameState, def: QuestDef, step: QuestStep | undefined, env: QuestEnv): void {
+   const q = ensureQuests(state);
+   if (!step) return finishQuest(state, def, env);
+   q.active[def.id] = { step: step.id, count: 0, since: state.simTime };
++  queueScene(state, requiredScene(def, step));
+   if (!def.mirror && !def.side) toast(env, 'toast.quest_step', { chapter: def.chapter });
+ }
+ 
+ /** Starts every quest whose requirements are met. Side quests start too, they just never block anything. */
+ export function activate(state: GameState, env: QuestEnv): void {
+   const q = ensureQuests(state);
+   for (const def of QUESTS) {
+     if (q.done[def.id] !== undefined || q.active[def.id]) continue;
+     if (!def.requires.every((r) => q.done[r] !== undefined)) continue;
+     if (!conditionMet(state, def.when)) continue;
+     const i = firstStepIndex(state, def);
+     if (i < 0) {
+       finishQuest(state, def, env);
+       continue;
+     }
+     q.active[def.id] = { step: def.steps[i]!.id, count: 0, since: state.simTime };
++    queueScene(state, requiredScene(def, def.steps[i]!));
+     if (!def.mirror && !def.side) toast(env, 'toast.quest_start', { chapter: def.chapter });
+   }
+ }
+ 
+ function complete(state: GameState, def: QuestDef, step: QuestStep, goal: QuestGoal, env: QuestEnv): void {
+   const q = ensureQuests(state);
+-  queueScene(state, goal.scene ?? step.scene);
++  const required = requiredScene(def, step);
++  if (required) {
++    q.scenes = q.scenes.filter(id => id !== required);
++    // A branch outcome (e.g. rescued Soot) is different from the decision card.
++    if (goal.scene && goal.scene !== required) queueScene(state, goal.scene);
++  } else queueScene(state, goal.scene ?? step.scene);
+   pay(state, `${def.id}:${step.id}`, step.reward, env);
+   if (goal.flag) q.flags[goal.flag] = true;
+   if (goal.next === '$end') return finishQuest(state, def, env);
+   const at = def.steps.findIndex((s) => s.id === step.id);
+   let next: QuestStep | undefined;
+   if (goal.next) next = def.steps.find((s) => s.id === goal.next);
+   else {
+     const i = firstStepIndex(state, def, at + 1);
+     next = i < 0 ? undefined : def.steps[i];
+   }
+   moveTo(state, def, next, env);
+ }
+ 
+ /** Feeds one signal into every active quest. Unknown keys are harmless. */
+ export function emitSignal(state: GameState, key: string, env: QuestEnv, n = 1): void {
+   const q = ensureQuests(state);
+   for (const id of Object.keys(q.active)) {
+     const cur = currentStep(state, id);
+     if (!cur) continue;
+     const goal = goalsOf(cur.step).find((g) => g.signal === key);
+     if (!goal) continue;
+     cur.progress.count += Math.max(1, Math.floor(n));
+     if (cur.progress.count >= (goal.n ?? 1)) complete(state, cur.def, cur.step, goal, env);
+   }
+ }
+ 
+ /** Signals the engine can read straight from the game events (the rest are emitted by the systems that own them). */
+ export function signalsOf(ev: GameEvent): string[] {
+   switch (ev.type) {
+     case 'gatherHit':
+       return ev.qty > 0 ? [`gather:${ev.item}`] : [];
+     case 'craft':
+       return [`craft:${ev.item}`];
+     case 'interact':
+       return ev.targetId && ev.targetId !== 'world' ? [`talk:${ev.targetId}`] : [];
+     case 'capture':
+       return [`calm:${ev.animalId}`];
+     case 'mob':
+       return ev.name === 'calmed' || ev.name === 'dissolve' || ev.name === 'gone' ? [`calm:${ev.mob}`] : [];
+     case 'boss':
+       return ev.name === 'calmed' || ev.name === 'defeated' ? [`boss:${ev.boss}`] : [];
+     default:
+       return [];
+   }
+ }
+ 
+ export function onGameEvent(state: GameState, ev: GameEvent, env: QuestEnv): void {
+   for (const s of signalsOf(ev)) emitSignal(state, s, env);
+ }
+ 
+ /** The O1 slice runs prologue / chapter 1 / chapter 2; when it reaches their end Q1 records them and opens chapter 3. */
+ function mirrorStory(state: GameState, env: QuestEnv): void {
+   const st = state.story;
+   if (!st) return;
+   const q = ensureQuests(state);
+   const reached: Record<string, boolean> = {
+     lanternLit: st.lanternLit,
+     crossing: st.bridgeBuilt || st.dealDone,
+     ilCalmed: st.il.calmed,
+   };
+   for (const def of QUESTS) {
+     if (!def.mirror || q.done[def.id] !== undefined) continue;
+     if (!reached[def.mirror]) continue;
+     // Missing predecessors (a save from before Q1) are filled in order.
+     for (const r of def.requires) {
+       const rd = BY_ID[r];
+       if (rd && q.done[r] === undefined && rd.mirror) finishQuest(state, rd, env);
+     }
+     finishQuest(state, def, env);
+   }
+ }
+ 
+ /** Every sim tick: story mirror, activation, "enter:<village>" signals (once a second). */
+ export function tickQuests(state: GameState, dt: number, env: QuestEnv): void {
+   const q = ensureQuests(state);
+   q.t = (q.t ?? 0) + dt;
+   if (q.t < 1) return;
+   q.t = 0;
+   mirrorStory(state, env);
+   activate(state, env);
++  refreshRequiredScenes(state); // repair old saves and a previously evicted mandatory scene
+   if (!Object.keys(q.active).length) return;
+   for (const id of humans(state)) {
+     const pos = id === state.activeId ? state.player.position : state.slices[id]?.player.position;
+     if (!pos) continue;
+     for (const v of state.villages) {
+       if (Math.hypot(pos.x - v.center.x, pos.z - v.center.z) <= v.radius * VILLAGE_ENTER_R) emitSignal(state, `enter:${v.id}`, env);
+     }
+   }
+ }
+ 
+ export function questCommand(state: GameState, cmd: { type: string }, env: QuestEnv): boolean {
+   const c = cmd as QuestCommand;
+   const q = ensureQuests(state);
+   if (c.type === 'questScene') {
+     const i = q.scenes.indexOf(c.id);
+-    if (i >= 0) q.scenes.splice(i, 1);
+-    emitSignal(state, `scene:${c.id}`, env);
++    if (i < 0) return true; // stale/forged ack; old saves are repaired on the next world tick
++    const active = Object.keys(q.active).map(id => currentStep(state, id)).find(cur => cur && requiredScene(cur.def, cur.step) === c.id);
++    if (active && goalsOf(active.step).some(g => g.signal.startsWith('choice:'))) return true; // cannot skip a decision
++    q.scenes.splice(i, 1);
++    if (active && goalsOf(active.step).some(g => g.signal === `scene:${c.id}`)) emitSignal(state, `scene:${c.id}`, env);
+     return true;
+   }
+   if (c.type === 'questSignal') {
+-    // Only choices and the client-seen beats may arrive from a device; world facts come from the rules themselves.
+-    if (/^(choice|draw|horse):/.test(c.key)) emitSignal(state, c.key, env, c.n ?? 1);
++    if (typeof c.key !== 'string') return true;
++    if (c.key.startsWith('choice:')) {
++      const eligible = Object.keys(q.active).map(id => currentStep(state, id)).some(cur => {
++        if (!cur) return false;
++        const scene = requiredScene(cur.def, cur.step);
++        return !!scene && q.scenes.includes(scene) && goalsOf(cur.step).some(g => g.signal === c.key);
++      });
++      if (eligible) emitSignal(state, c.key, env, 1);
++    }
++    // Existing draw/horse producers need a separate authority audit. Do not trust client-provided counts.
++    else if (/^(draw|horse):/.test(c.key)) emitSignal(state, c.key, env, 1);
+     return true;
+   }
+   return false;
+ }
+ 
+ /** For the HUD: the pin of the main quest (nearest unfinished non-side quest). */
+ export function mainQuest(state: GameState): { id: string; chapter: number; step: string; village?: string } | null {
+   const q = ensureQuests(state);
+   let best: QuestDef | null = null;
+   for (const id of Object.keys(q.active)) {
+     const d = BY_ID[id];
+     if (d && !d.side && (!best || d.chapter > best.chapter)) best = d;
+   }
+   return best ? { id: best.id, chapter: best.chapter, step: q.active[best.id]!.step, village: best.village } : null;
+ }
+ 
+ export const hasFlag = (state: GameState, flag: string): boolean => !!ensureQuests(state).flags[flag];
+ 
+ /** Saves from before Q1 get a clean state; everything the O1 slice already finished is mirrored on the next tick. */
+ export function migrateQuests(state: GameState): void {
+   ensureQuests(state);
+ }
+diff --git a/client/src/ui/panels/quest-ui.ts b/client/src/ui/panels/quest-ui.ts
+--- a/client/src/ui/panels/quest-ui.ts
++++ b/client/src/ui/panels/quest-ui.ts
+@@ -1,285 +1,292 @@
+ /**
+  * T-22 Q1 client: scene card, main-quest pin, chapter banner, gold ring on the active step's site.
+  * Reads `state.quests` only; every action is a command (`questScene`, `questSignal`). Never blocks play:
+  * the card is a bottom sheet, the co-op partner sees a small "reading…" chip.
+  */
+ import type { Game } from '@shared/types.ts';
+ import { ensureQuests, mainQuest, QUESTS } from '@shared/quests.ts';
+ import {
+   CHOICE_SIGNAL,
+   SPEAKER_ICON,
+   mainTarget,
+   pendingScene,
+   sceneById,
+   sceneDriver,
+   speakerName,
+   stepText,
+   titleOf,
+   virtualKey,
+   type ObjectiveCtx,
+ } from './q1-data.ts';
+ import { L, esc, loc, nameOf } from './text.ts';
+ 
+ export type Projector = (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean };
+ 
+ export interface QuestUiDeps {
+   root: HTMLElement;
+   getGame: () => Game;
+   getProjector: () => Projector | null;
+ }
+ 
+ export interface QuestUi {
+   update(game: Game): void;
+ }
+ 
+ const SENT_HOLD_MS = 2500;
+ 
+ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): QuestUi {
+   const layer = document.createElement('div');
+   layer.id = 'q1-layer';
+   layer.innerHTML = `
+     <div id="q1-pin" class="q1-pin" hidden aria-hidden="true"><span class="q1-pin-arrow">▲</span><span class="q1-pin-text"></span><span class="q1-pin-dist"></span></div>
+     <div id="q1-banner" class="q1-banner" hidden aria-live="polite"></div>
+     <div id="q1-ring" class="q1-ring" hidden><i class="q1-ring-ico">✨</i></div>
+     <div id="q1-reading" class="q1-reading" hidden></div>
+     <div id="q1-scene" class="q1-scene" hidden role="dialog"></div>`;
+   root.appendChild(layer);
+   const pin = layer.querySelector('#q1-pin') as HTMLElement;
+   const pinArrow = pin.querySelector('.q1-pin-arrow') as HTMLElement;
+   const pinText = pin.querySelector('.q1-pin-text') as HTMLElement;
+   const pinDist = pin.querySelector('.q1-pin-dist') as HTMLElement;
+   const banner = layer.querySelector('#q1-banner') as HTMLElement;
+   const ring = layer.querySelector('#q1-ring') as HTMLElement;
+   const ringIco = ring.querySelector('.q1-ring-ico') as HTMLElement;
+   const reading = layer.querySelector('#q1-reading') as HTMLElement;
+   const card = layer.querySelector('#q1-scene') as HTMLElement;
+ 
+   let cur: { id: string; idx: number; virtual: boolean } | null = null;
+   const seenVirtual = new Set<string>();
+   const sent = new Map<string, number>();
+   const closed = new Set<string>();
+   let drainAt = 0;
+   let cardSig = '';
+   let pinSig = '';
+   let known: { active: Set<string>; done: Set<string> } | null = null;
+   let bannerUntil = 0;
+   let bannerTimer = 0;
+ 
+   const ctx = (game: Game): ObjectiveCtx => ({
+     loc: loc(),
+     nameOf,
+     villageName: (id) => {
+       const v = game.state.villages.find((x) => x.id === id);
+       return v ? v.name[loc()] : id;
+     },
+   });
+ 
+   function closeScene(game: Game, signal?: string): void {
+     if (!cur) return;
+     const id = cur.id;
+     if (cur.virtual) seenVirtual.add(virtualKey(game.state, id));
+     sent.set(id, Date.now());
+     closed.add(id);
+     if (signal) game.command({ type: 'questSignal', key: signal });
+     game.command({ type: 'questScene', id });
+     cur = null;
+     cardSig = '';
+     card.hidden = true;
+   }
+ 
+   function advance(game: Game): void {
+     if (!cur) return;
+     const sc = sceneById(cur.id);
+     if (!sc) return closeScene(game);
+     if (cur.idx < sc.lines.length - 1) {
+       cur.idx += 1;
+       return;
+     }
+     if (sc.choices?.length) return; // the choice buttons close it
+     closeScene(game);
+   }
+ 
+   card.addEventListener('click', (e) => {
+     const game = getGame();
+     const el = e.target as HTMLElement;
+     const skip = el.closest('[data-q1="skip"]');
+-    if (skip) return closeScene(game);
++    if (skip) {
++      if (cur && CHOICE_SIGNAL[cur.id]) { // skip dialogue, never decide the branch
++        const sc = sceneById(cur.id);
++        if (sc) cur.idx = Math.max(0, sc.lines.length - 1);
++        return;
++      }
++      return closeScene(game);
++    }
+     const ch = el.closest('[data-q1-choice]') as HTMLElement | null;
+     if (ch && cur) {
+       const sig = CHOICE_SIGNAL[cur.id]?.[ch.dataset.q1Choice!];
+       return closeScene(game, sig);
+     }
+     advance(game);
+   });
+ 
+   function showBanner(text: string, sub: string): void {
+     banner.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
+     banner.hidden = false;
+     banner.classList.remove('q1-banner-in');
+     void banner.offsetWidth;
+     banner.classList.add('q1-banner-in');
+     window.clearTimeout(bannerTimer);
+     bannerTimer = window.setTimeout(() => {
+       banner.hidden = true;
+     }, 1500);
+     bannerUntil = Date.now() + 1500;
+   }
+ 
+   function trackChapters(game: Game): void {
+     const q = ensureQuests(game.state);
+     const active = new Set(Object.keys(q.active));
+     const done = new Set(Object.keys(q.done));
+     if (known) {
+       for (const d of QUESTS) {
+         if (d.mirror || d.side) continue;
+         const title = titleOf(d.id, loc());
+         const head = L(`Глава ${d.chapter}`, `Chapter ${d.chapter}`);
+         if (done.has(d.id) && !known.done.has(d.id)) showBanner(`${head} · ${title}`, L('глава пройдена', 'chapter complete'));
+         else if (active.has(d.id) && !known.active.has(d.id) && !done.has(d.id)) showBanner(`${head} · ${title}`, L('новая глава', 'new chapter'));
+       }
+     }
+     known = { active, done };
+   }
+ 
+   function renderCard(game: Game): void {
+     if (!cur) return;
+     const sc = sceneById(cur.id);
+     if (!sc) return closeScene(game);
+     const line = sc.lines[Math.min(cur.idx, sc.lines.length - 1)]!;
+     const last = cur.idx >= sc.lines.length - 1;
+     const l = loc();
+     const hero = game.state.nickname;
+     const name = speakerName(line.who, l, hero);
+     const text = line[l].replace(/\{hero\}/g, hero);
+     const choices = last && sc.choices?.length ? sc.choices : [];
+     const sig = `${cur.id}|${cur.idx}|${l}|${name}|${text}|${choices.length}`;
+     if (sig === cardSig) return;
+     cardSig = sig;
+     card.innerHTML = `
+       <div class="q1-who"><span class="q1-ico">${SPEAKER_ICON[line.who] ?? '💬'}</span><b>${esc(name)}</b><i>${cur.idx + 1}/${sc.lines.length}</i></div>
+       <p class="q1-text">${esc(text)}</p>
+       <div class="q1-foot">
+         ${choices.map((c) => `<button type="button" class="q1-choice" data-q1-choice="${esc(c.id)}">${esc(c[l])}</button>`).join('')}
+         ${choices.length ? '' : `<span class="q1-next">${last ? '✓' : L('Дальше', 'Next')} ▸</span>`}
+-        <button type="button" class="q1-skip" data-q1="skip">${L('Пропустить', 'Skip')}</button>
++        ${CHOICE_SIGNAL[cur.id] && last ? '' : `<button type="button" class="q1-skip" data-q1="skip">${L('Пропустить', 'Skip')}</button>`}
+       </div>`;
+   }
+ 
+   function renderPin(game: Game): void {
+     const st = game.state;
+     const mq = mainQuest(st);
+     const mt = mainTarget(st);
+     if (!mq || !mt || st.panel) {
+       pin.hidden = true;
+       ring.hidden = true;
+       return;
+     }
+     const l = loc();
+     const title = titleOf(mt.def.id, l);
+     const what = stepText(mt.step, ctx(game));
+     const text = `${L('Гл.', 'Ch.')} ${mt.def.chapter} · ${title} — ${what}`;
+     const sig = `${text}`;
+     if (sig !== pinSig) {
+       pinSig = sig;
+       pinText.textContent = text;
+     }
+     pin.hidden = false;
+     const pr = getProjector();
+     const tg = mt.target;
+     if (!tg) {
+       pinArrow.style.visibility = 'hidden';
+       pinDist.textContent = '';
+       ring.hidden = true;
+       return;
+     }
+     const p = st.player.position;
+     const dist = Math.hypot(tg.x - p.x, tg.z - p.z);
+     pinDist.textContent = `${Math.round(dist)} ${L('м', 'm')}`;
+     if (!pr) {
+       pinArrow.style.visibility = 'hidden';
+       ring.hidden = true;
+       return;
+     }
+     const gy = game.heightAt(tg.x, tg.z);
+     const W = window.innerWidth;
+     const H = window.innerHeight;
+     const s0 = pr(tg.x, gy + 0.2, tg.z);
+     let dx = s0.sx - W / 2;
+     let dy = s0.sy - H / 2;
+     if (s0.behind) {
+       dx = -dx;
+       dy = -dy;
+       if (Math.abs(dx) < 1) dx = 1;
+     }
+     const inside = !s0.behind && s0.sx > 20 && s0.sx < W - 20 && s0.sy > 22 && s0.sy < H - 24;
+     pinArrow.style.visibility = 'visible';
+     pinArrow.style.transform = `rotate(${(Math.atan2(dy, dx) * 180) / Math.PI + 90}deg)`;
+     if (!inside || dist < 2) {
+       ring.hidden = true;
+       return;
+     }
+     const rr = tg.radius ?? 8;
+     const ex = pr(tg.x + rr, gy + 0.2, tg.z);
+     const ez = pr(tg.x, gy + 0.2, tg.z + rr);
+     const rpx = Math.max(18, Math.min(150, Math.max(Math.hypot(ex.sx - s0.sx, ex.sy - s0.sy), Math.hypot(ez.sx - s0.sx, ez.sy - s0.sy))));
+     ring.hidden = false;
+     ringIco.textContent = tg.icon;
+     ring.style.left = `${s0.sx}px`;
+     ring.style.top = `${s0.sy}px`;
+     ring.style.width = `${rpx * 2}px`;
+     ring.style.height = `${rpx * 0.8}px`;
+   }
+ 
+   return {
+     update(game) {
+       const st = game.state;
+       if (!st.quests) return;
+       trackChapters(game);
+       renderPin(game);
+       if (bannerUntil && Date.now() > bannerUntil) {
+         banner.hidden = true;
+         bannerUntil = 0;
+       }
+ 
+       const blocked = !!st.panel || !!st.story?.card;
+       let pend = pendingScene(st, seenVirtual);
+       if (pend && !pend.virtual && closed.has(pend.id)) {
+         // The engine re-queues the scene of a step it just finished; this player has read it already.
+         if (sceneDriver(st) === st.activeId && Date.now() - drainAt > 800) {
+           drainAt = Date.now();
+           game.command({ type: 'questScene', id: pend.id });
+         }
+         pend = null;
+       }
+       const recentlySent = pend ? Date.now() - (sent.get(pend.id) ?? 0) < SENT_HOLD_MS : false;
+       if (!pend || recentlySent) {
+         if (cur) {
+           cur = null;
+           cardSig = '';
+         }
+         card.hidden = true;
+         reading.hidden = true;
+         return;
+       }
+       if (sceneDriver(st) !== st.activeId) {
+         cur = null;
+         cardSig = '';
+         card.hidden = true;
+         reading.textContent = L('📖 Читает историю…', '📖 Reading the story…');
+         reading.hidden = false;
+         return;
+       }
+       reading.hidden = true;
+       if (blocked) {
+         card.hidden = true;
+         return;
+       }
+       if (!cur || cur.id !== pend.id) {
+         cur = { id: pend.id, idx: 0, virtual: pend.virtual };
+         cardSig = '';
+       }
+       card.hidden = false;
+       renderCard(game);
+     },
+   };
+ }
+diff --git a/tests/q1-required-scene.test.ts b/tests/q1-required-scene.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/q1-required-scene.test.ts
+@@ -0,0 +1,39 @@
++import {describe,it,expect} from 'vitest';
++import {createGame} from '../shared/index.ts';
++import {activate,ensureQuests,emitSignal,questCommand,tickQuests,QUESTS} from '../shared/quests.ts';
++const env=()=>({events:[] as never[]});
++function at(id:string,step:string,family=true){
++ const s=createGame({seed:42} as never).state;s.familyMode=family;
++ const q=ensureQuests(s);for(const d of QUESTS){if(d.id===id)break;q.done[d.id]=0;}
++ q.active={ [id]:{step,count:0,since:s.simTime} };q.scenes=[];
++ tickQuests(s,1,env());return s;
++}
++describe('Q1 required scene gate',()=>{
++ it('recovers legacy saved mandatory card, rejects foreign ack, completes once without replay',()=>{
++  const s=at('ch4_thorn','done'),q=ensureQuests(s);
++  expect(q.scenes).toContain('ch4_done');
++  questCommand(s,{type:'questScene',id:'ch5_calm'} as never,env());expect(q.active.ch4_thorn?.step).toBe('done');
++  questCommand(s,{type:'questScene',id:'ch4_done'} as never,env());expect(q.done.ch4_thorn).toBeDefined();expect(q.scenes).not.toContain('ch4_done');
++  const coins=s.coins;questCommand(s,{type:'questScene',id:'ch4_done'} as never,env());expect(s.coins).toBe(coins);
++ });
++ it('presents the hardcore choice, ignores skip, preserves branch and outcome',()=>{
++  const s=at('ch15_sink','hardcore_choice',false),q=ensureQuests(s);
++  expect(q.scenes).toContain('ch15_hardcore');questCommand(s,{type:'questScene',id:'ch15_hardcore'} as never,env());
++  expect(q.scenes).toContain('ch15_hardcore');
++  questCommand(s,{type:'questSignal',key:'choice:soot_spare'} as never,env());expect(q.flags.soot_spared).toBe(true);expect(q.done.ch15_sink).toBeDefined();
++  expect(q.scenes).toContain('ch15_rescued');expect(q.scenes).not.toContain('ch15_hardcore');
++ });
++ it('not-spared route has only the intended outcome and no later Soot cargo',()=>{
++  const s=at('ch15_sink','hardcore_choice',false),q=ensureQuests(s);
++  questCommand(s,{type:'questSignal',key:'choice:soot_fight'} as never,env());expect(q.flags.soot_spared).toBeUndefined();expect(q.scenes).toContain('ch15_not_spared');
++  questCommand(s,{type:'questScene',id:'ch15_not_spared'} as never,env());expect(q.done.ch15_sink).toBeDefined();
++  delete q.active.ch16_deer;q.done.ch16_deer=0;activate(s,env());emitSignal(s,'event:festival',env());
++  expect(q.active.epilogue?.step).toBe('end');expect(q.scenes).not.toContain('epi_soot');
++ });
++ it('Family rescue remains non-choice and shows the intended epilogue',()=>{
++  const s=at('ch15_sink','soot_rescued'),q=ensureQuests(s);expect(q.scenes).toContain('ch15_rescued');
++  questCommand(s,{type:'questScene',id:'ch15_rescued'} as never,env());expect(q.done.ch15_sink).toBeDefined();
++  delete q.active.ch16_deer;q.done.ch16_deer=0;activate(s,env());emitSignal(s,'event:festival',env());
++  expect(q.active.epilogue?.step).toBe('soot_cargo');expect(q.scenes).toContain('epi_soot');
++ });
++});
