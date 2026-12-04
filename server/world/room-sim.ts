@@ -39,6 +39,10 @@ export interface RoomSimOpts {
   hardcore?: boolean;
   /** Serialized world from `save()`. */
   save?: string;
+  /** K2: record a replayable room log (tests, dev servers). */
+  record?: boolean;
+  /** K2: wall-clock start of a recorded room; with it the game sees a virtual clock (start + tick × 50 ms). */
+  clock0?: number;
 }
 
 export interface OutEvents {
@@ -50,6 +54,35 @@ export interface OutEvents {
 
 const PRIVATE = new Set(['toast', 'craft', 'capture', 'interact']);
 
+// ── B1 K2: room log, replay and desync probe ─────────────────────────────────────────────────────
+/** Everything that can change a room's world, in call order. Frames/viewers only read, so they are not logged. */
+export type RoomLogEntry =
+  | { k: 'join'; id: string; profile: 'adult' | 'child'; char: CharId }
+  | { k: 'leave'; id: string }
+  | { k: 'cmd'; id: string; cmd: GameCommand }
+  | { k: 'place'; id: string; x: number; z: number; yaw?: number }
+  /** One `advance()` call that ran `n` fixed steps (then drained events — the batch matters for quest scanning). */
+  | { k: 'adv'; n: number };
+export interface RoomLog {
+  v: 1;
+  opts: RoomSimOpts;
+  entries: RoomLogEntry[];
+  /** World hash after the advance that reached each checkpoint tick (every HASH_EVERY ticks). */
+  hashes: Record<number, string>;
+}
+/** One checkpoint per simulated second. */
+export const HASH_EVERY = 20;
+export interface ReplayResult {
+  ok: boolean;
+  /** First checkpoint tick whose hash differs (null when all match). */
+  firstBad: number | null;
+  checked: number;
+  hash: string;
+  tick: number;
+}
+/** Commands kept for a desync report. */
+export const PROBE_CMDS = 20;
+
 export class RoomSim {
   readonly game: Game;
   private acc = 0;
@@ -58,12 +91,24 @@ export class RoomSim {
   private seedFree = false;
   private readonly pendingOut: OutEvents = { world: [], byPlayer: {} };
 
+  /** K2: the room log while recording (opts.record), else null. */
+  readonly log: RoomLog | null;
+  /** K2: the last commands (any mode) for a desync report. */
+  private readonly lastCmds: { t: number; id: string; type: string }[] = [];
+
+  /** K2: virtual clock start (recording / replay only); null = the real clock. */
+  private readonly clock0: number | null;
+
   constructor(opts: RoomSimOpts = {}) {
-    this.game = createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail' });
-    if (opts.save) this.game.deserialize(opts.save);
-    if (opts.hardcore && !this.game.state.parental.hardcoreUnlocked) {
-      this.game.command({ type: 'setFamily', on: false }, 'p1');
-    }
+    this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
+    this.log = opts.record ? { v: 1, opts: { ...opts, record: false, clock0: this.clock0! }, entries: [], hashes: {} } : null;
+    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail' }));
+    this.timed(() => {
+      if (opts.save) this.game.deserialize(opts.save);
+      if (opts.hardcore && !this.game.state.parental.hardcoreUnlocked) {
+        this.game.command({ type: 'setFamily', on: false }, 'p1');
+      }
+    });
     const members = Object.values(this.game.state.players);
     this.hostId = members.find((m) => m.host)?.id ?? null;
     this.seedFree = this.hostId === SEED_HOST && members.length === 1;
@@ -73,8 +118,30 @@ export class RoomSim {
     }
   }
 
+  /**
+   * K2: the shared sim reads the wall clock (parental timers, labor regen, bubbles). A recorded or replayed room runs
+   * it against a virtual clock — start + tick × 50 ms — so a replay is bit-identical. Live rooms keep the real clock.
+   */
+  private timed<T>(fn: () => T): T {
+    if (this.clock0 === null) return fn();
+    const real = Date.now;
+    const base = this.clock0;
+    const tick = () => (this as { game?: Game }).game?.state.tickNo ?? 0;
+    Date.now = () => base + tick() * 50;
+    try {
+      return fn();
+    } finally {
+      Date.now = real;
+    }
+  }
+
   /** Map a network player id to a game member id (we use the network id directly; the first member becomes host). */
   join(id: string, o: { profile: 'adult' | 'child'; char: CharId }): boolean {
+    this.log?.entries.push({ k: 'join', id, profile: o.profile, char: o.char });
+    return this.timed(() => this.joinNow(id, o));
+  }
+
+  private joinNow(id: string, o: { profile: 'adult' | 'child'; char: CharId }): boolean {
     const st = this.game.state;
     if (this.seedFree) {
       // First real member takes over the pre-created host slot so there is exactly one host.
@@ -105,7 +172,8 @@ export class RoomSim {
   }
 
   leave(id: string) {
-    this.game.setOnline(id, false); // offline members sleep in place and cannot be hurt
+    this.log?.entries.push({ k: 'leave', id });
+    this.timed(() => this.game.setOnline(id, false)); // offline members sleep in place and cannot be hurt
   }
 
   isOnline(id: string): boolean {
@@ -118,9 +186,15 @@ export class RoomSim {
 
   command(id: string, cmd: GameCommand): CmdResult {
     if (DENIED.has(cmd.type)) return { ok: false, reason: 'denied' };
-    this.flush(null);
-    const ok = this.game.command(cmd, id);
-    this.flush(id, true);
+    this.log?.entries.push({ k: 'cmd', id, cmd: JSON.parse(JSON.stringify(cmd)) as GameCommand });
+    this.lastCmds.push({ t: this.game.state.tickNo, id, type: cmd.type });
+    if (this.lastCmds.length > PROBE_CMDS) this.lastCmds.shift();
+    const ok = this.timed(() => {
+      this.flush(null);
+      const done = this.game.command(cmd, id);
+      this.flush(id, true);
+      return done;
+    });
     return ok ? { ok: true } : { ok: false, reason: 'rejected' };
   }
 
@@ -131,11 +205,72 @@ export class RoomSim {
     let n = 0;
     while (this.acc >= TICK_DT) {
       this.acc -= TICK_DT;
-      this.game.step();
       n++;
     }
-    this.flush(null);
+    this.runSteps(n);
     return n;
+  }
+
+  /** `n` fixed steps, then one drain — the unit both live play and replay use. */
+  private runSteps(n: number) {
+    const t0 = this.game.state.tickNo;
+    this.timed(() => {
+      for (let i = 0; i < n; i++) this.game.step();
+      this.flush(null);
+    });
+    if (this.log && n > 0) {
+      this.log.entries.push({ k: 'adv', n });
+      const t1 = this.game.state.tickNo;
+      if (Math.floor(t1 / HASH_EVERY) > Math.floor(t0 / HASH_EVERY)) this.log.hashes[t1] = this.game.stateHash();
+    }
+  }
+
+  /** Put a member somewhere (test hook, logged so a replay does the same). */
+  place(id: string, x: number, z: number, yaw?: number): boolean {
+    const st = this.game.state;
+    if (!st.players[id]) return false;
+    this.log?.entries.push({ k: 'place', id, x, z, ...(yaw === undefined ? {} : { yaw }) });
+    const body = id === st.activeId ? st.player : st.slices[id]!.player;
+    body.position.x = x;
+    body.position.z = z;
+    body.position.y = this.game.heightAt(x, z) + 1;
+    if (yaw !== undefined) body.yaw = yaw;
+    return true;
+  }
+
+  /**
+   * K2: re-run a room log through the same RoomSim calls and compare the world hash at every checkpoint.
+   * `tamper` runs before each step batch (tests inject non-determinism with it).
+   */
+  static replay(log: RoomLog, tamper?: (sim: RoomSim) => void): ReplayResult {
+    const sim = new RoomSim({ ...log.opts, record: false });
+    let firstBad: number | null = null;
+    let checked = 0;
+    for (const e of log.entries) {
+      if (e.k === 'join') sim.join(e.id, { profile: e.profile, char: e.char });
+      else if (e.k === 'leave') sim.leave(e.id);
+      else if (e.k === 'cmd') sim.command(e.id, e.cmd);
+      else if (e.k === 'place') sim.place(e.id, e.x, e.z, e.yaw);
+      else {
+        tamper?.(sim);
+        sim.runSteps(e.n);
+        const want = log.hashes[sim.game.state.tickNo];
+        if (want !== undefined) {
+          checked++;
+          if (firstBad === null && sim.game.stateHash() !== want) firstBad = sim.game.state.tickNo;
+        }
+      }
+    }
+    return { ok: firstBad === null, firstBad, checked, hash: sim.game.stateHash(), tick: sim.game.state.tickNo };
+  }
+
+  /**
+   * K2 desync probe for dev builds: the server's tick, the hash of what viewer `id` holds and the last commands.
+   * A client compares `hash` with `hashJson(its replica)` after applying the frame of the same tick; on a mismatch it
+   * reports `cmds` (request for the hub to send this: docs/requests.md).
+   */
+  probe(id: string): { tick: number; hash: string | null; cmds: { t: number; id: string; type: string }[] } {
+    return { tick: this.game.state.tickNo, hash: this.viewerHash(id), cmds: this.lastCmds.slice() };
   }
 
   private flush(owner: string | null, fromCommand = false) {
