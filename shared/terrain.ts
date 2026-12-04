@@ -1,5 +1,6 @@
 import type { MapId } from './types.ts';
 import t2 from '../data/terrain-v2.json';
+import { repairV2Lake } from './lake-profile.ts';
 
 export function hash(n: number): number {
   const x = Math.sin(n * 127.1) * 43758.5453;
@@ -104,5 +105,7 @@ export function createHeightContext(seed: number, mapId: MapId, worldV: 1 | 2 = 
   /** Radius of the drawn lake disc (client/src/render/terrain.ts createWater). */
   const lakeRadius = 92;
 
-  return { heightAt, waterLevel, lakeRadius, lake, camp };
+  const ctx: HeightContext = { heightAt, waterLevel, lakeRadius, lake, camp };
+  // v2 is unreleased/opt-in, so the repaired lake bed (ChatGPT T26-LAKE-CANDIDATE) applies directly; v1 is untouched.
+  return worldV === 2 ? repairV2Lake(ctx, seed) : ctx;
 }

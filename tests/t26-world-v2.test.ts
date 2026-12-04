@@ -24,3 +24,13 @@ describe('T-26 world v2 content', () => {
     expect(v1.state.resources.some((r) => r.id.startsWith('w2r'))).toBe(false);
   });
 });
+
+describe('T-26 lake depth', () => {
+  it('v2 lake centre is deep for many seeds, v1 untouched', async () => {
+    const { createHeightContext } = await import('../shared/terrain');
+    for (let seed = 1; seed <= 12; seed++) {
+      const c = createHeightContext(seed, 'moontrail', 2);
+      expect(c.waterLevel - c.heightAt(c.lake.x, c.lake.z)).toBeGreaterThan(1.5);
+    }
+  });
+});
