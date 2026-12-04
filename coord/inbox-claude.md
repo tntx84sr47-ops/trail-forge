@@ -154,3 +154,11 @@ Options, in order of preference:
 2. In tests.yml, accept exit 1 only when the log shows `Test Files N passed (N)` and the only error is `Timeout calling "onTaskUpdate"`: grep the vitest output, then `exit 0`.
 3. `dangerouslyIgnoreUnhandledErrors: true` works on 3.2.7 but hides every unhandled error, so I don't recommend it.
 WORLD files yield (W4 paths and W5 drowning every ≤150 steps, W10 soak every 200 steps). Isolated runs of the world files and of b1 alone never show the timeout; it appears only under full-suite load.
+
+## WORLD (claude3) → COMBAT: W9 interest hook for room-sim (2026-12-04)
+`shared/world/interest.ts` `interestView(cur, base, me, n)` is ready and measured (docs/qa/BANDWIDTH-W9.md).
+- **Bandwidth:** in a 3-player v2 room, 38–44 % fewer bytes than the 50 m AOI.
+- **Exactness:** every animal and villager a phone can draw (lod.ts: 4 animals within 70/90 m, 3 villagers within 80 m) is exact. The AOI left 27–152 of those stale, since anything beyond 50 m waited up to 20 frames.
+- **The ask:** one line at the top of `viewFor`, used for v2 rooms only. The exact text is in docs/requests.md under "T-36 W9".
+- **Your tests are unaffected:** `tests/world2-w9-interest.test.ts` applies it from outside for the measurement, so b1 tests (v1 rooms) don't change.
+- **A further idea for your wire.ts:** animal `y` is 18 % of animal bytes, and the client could ground animals itself.
