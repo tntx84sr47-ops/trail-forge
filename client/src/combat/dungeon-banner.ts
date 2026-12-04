@@ -1,0 +1,87 @@
+/**
+ * B1 K4 — a short banner for dungeon runs (RU / EN): "Moon Plates: stand on each plate", "Free the miners",
+ * "Room cleared", "Dungeon cleared". DOM only (no draw calls), one line at the top centre, 2.6 s, no numbers for
+ * Family. Driven by the shared `fx` events `dungeon:<id>:start|room|lit|freed|done` (works for host and guest).
+ */
+import { getLocale } from '../i18n';
+import { DUNGEON_DEFS, type RoomKind } from '../../../shared/combat/dungeons.ts';
+
+const NAMES: Record<string, [string, string]> = {
+  flooded_shrine: ['Затопленное святилище', 'Flooded Shrine'],
+  root_caves: ['Корневые пещеры', 'Root Caves'],
+  old_mines: ['Старые шахты', 'Old Mines'],
+  mangrove_maze: ['Мангровый лабиринт', 'Mangrove Maze'],
+  sunken_galleon: ['Затонувший галеон', 'Sunken Galleon'],
+  soot_fort: ['Форт Сажи', 'Soot Fort'],
+  the_sink: ['Провал', 'The Sink'],
+  moon_glade: ['Лунная поляна', 'Moon Glade'],
+};
+const ROOM: Record<RoomKind, [string, string]> = {
+  wave: ['Тени у входа — успокой их', 'Shadows at the door — calm them'],
+  puzzle: ['Встань у каждого знака, пока он не засветится', 'Stand by each sign until it glows'],
+  rescue: ['Освободи пленников — постой рядом', 'Free the captives — stay close'],
+  mini: ['Страж зала', 'The hall guardian'],
+  boss: ['Хозяин подземелья', 'The dungeon keeper'],
+};
+const HARD: Partial<Record<RoomKind, [string, string]>> = { wave: ['Враги у входа', 'Enemies at the door'] };
+const DONE: [string, string] = ['Подземелье пройдено!', 'Dungeon cleared!'];
+const LIT: [string, string] = ['Знак горит', 'The sign glows'];
+const FREED: [string, string] = ['Пленник свободен', 'A captive is free'];
+
+export const bannerStats = { shown: 0, last: '' };
+
+export class DungeonBanner {
+  private el: HTMLDivElement | null = null;
+  private t = 0;
+
+  /** Text for a `dungeon:*` fx name (null: not a banner event). Exported for tests. */
+  static text(name: string, family: boolean, ru: boolean): string | null {
+    const [, id, what, idx] = name.split(':');
+    if (!id || !what) return null;
+    const L = (p: [string, string]) => (ru ? p[0] : p[1]);
+    const dn = NAMES[id] ? L(NAMES[id]!) : id;
+    const def = DUNGEON_DEFS[id];
+    if (what === 'done') return `${dn}: ${L(DONE)}`;
+    if (what === 'lit') return L(LIT);
+    if (what === 'freed') return L(FREED);
+    if ((what === 'start' || what === 'room') && def) {
+      const room = def.rooms[Number(idx)];
+      if (!room) return dn;
+      const line = (!family && HARD[room.kind]) || ROOM[room.kind];
+      return `${dn}: ${L(line)}`;
+    }
+    return null;
+  }
+
+  show(name: string, family: boolean): void {
+    const text = DungeonBanner.text(name, family, getLocale() === 'ru');
+    if (!text) return;
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.id = 'b1DungeonBanner';
+      Object.assign(this.el.style, {
+        position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: '61', pointerEvents: 'none',
+        padding: '6px 14px', borderRadius: '14px', background: 'rgba(40,30,20,.72)', color: '#ffe9b8',
+        font: '600 16px system-ui, sans-serif', textShadow: '0 1px 2px rgba(0,0,0,.5)', maxWidth: '70vw', textAlign: 'center',
+        transition: 'opacity .3s',
+      });
+      document.body.appendChild(this.el);
+    }
+    this.el.textContent = text;
+    this.el.style.opacity = '1';
+    this.t = 2.6;
+    bannerStats.shown++;
+    bannerStats.last = text;
+  }
+
+  update(dt: number): void {
+    if (!this.el || this.t <= 0) return;
+    this.t -= dt;
+    if (this.t <= 0) this.el.style.opacity = '0';
+  }
+
+  dispose(): void {
+    this.el?.remove();
+    this.el = null;
+  }
+}

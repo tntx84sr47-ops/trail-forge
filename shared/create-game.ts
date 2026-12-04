@@ -15,6 +15,7 @@ import { tickBosses } from './combat/bosses.ts';
 import { tickArenas } from './combat/arenas.ts';
 // ==== COMBAT begin ====
 import { meleeStrike } from './combat/strike.ts';
+import { tickDungeons } from './combat/dungeons.ts';
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -1610,6 +1611,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickMarket(state, marketEnv());
       tickMobs(state, dt, { events: pending, heightAt });
       tickArenas(state, dt, { events: pending, heightAt });
+      tickDungeons(state, dt, { events: pending, heightAt }); // ==== COMBAT ==== K4 dungeon runs
       tickBosses(state, dt, { events: pending, heightAt });
       tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });

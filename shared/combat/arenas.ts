@@ -34,6 +34,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
   const players = playersOf(state);
   for (const a of spawnProvider().arenas(state)) {
     if (a.driver === 'story' || !BOSS_DEFS[a.id] || BOSS_DEFS[a.id]!.driver === 'story') continue;
+    if ((c as { holds?: Record<string, true> }).holds?.[a.id]) continue; // K4: a dungeon run holds its boss until the boss room
     const r = (rec[a.id] ??= { wins: 0 });
     const present = live.find((b) => b.id === a.id);
     if (present) {

@@ -6,6 +6,7 @@ import { isProfileId } from './profiles.ts';
 import { migrateStory } from './story.ts';
 import { ensureMarket } from './market.ts';
 import { applyItemsSave } from './migrate/items-save.ts'; // ==== ITEMS ====
+import { loadDungeons, saveDungeons } from './combat/dungeons.ts'; // ==== COMBAT ====
 
 export const SAVE_VERSION = 4;
 export const MIN_SAVE_VERSION = 1;
@@ -92,6 +93,7 @@ export function serializeState(state: GameState): string {
       activeQuest: state.activeQuest,
       market: state.market,
       quests: state.quests,
+      combat: saveDungeons(state), // ==== COMBAT ==== K4 dungeon checkpoints
       story: state.story ? ({ ...state.story, sites: undefined } as unknown as GameState['story']) : undefined,
       player: {
         id: state.player.id,
@@ -228,6 +230,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
     migrateStory(state);
   }
   if (partial.quests && typeof partial.quests === 'object') state.quests = clone(partial.quests);
+  loadDungeons(state, partial.combat); // ==== COMBAT ==== K4 dungeon checkpoints
   if (partial.market && typeof partial.market === 'object') {
     state.market = clone(partial.market);
     ensureMarket(state);
