@@ -1,0 +1,39 @@
+/**
+ * T-28 carry weight (pure). Capacity only GROWS with level, bag tier/grade and worn gear; being over capacity slows you down
+ * (never blocks in Family mode, never destroys anything). Weights in kg per unit.
+ */
+import type { InvStack } from './types.ts';
+
+const W: Record<string, number> = {
+  wood: 1.2, stone: 1.6, fiber: 0.15, meat: 0.8, hide: 1, scrap: 0.4, seed_fiber: 0.02, bandage: 0.05, water_skin: 1, trade_pack: 8,
+  feed: 0.5, plank: 1, rope: 0.4, leather: 0.6, charcoal: 0.3, ingot: 2, cloth: 0.2, flour: 0.5, bread: 0.3, jerky: 0.15, brick: 2, bone: 0.4,
+  axe: 2, pick: 2.5, sickle: 0.6, dart_rifle: 3, net_gun: 3.5, lasso: 0.7, sling: 0.3, hammer: 1.5,
+  cloth_hat: 0.2, hide_vest: 1.5, hide_pants: 1, leather_gloves: 0.3, trail_boots: 1, ranger_bag: 1,
+};
+export const unitWeight = (id: string): number => W[id] ?? 0.5;
+export function inventoryWeight(inv: readonly InvStack[]): number {
+  let t = 0;
+  for (const r of inv) t += unitWeight(r.id) * r.qty;
+  return t;
+}
+
+/** kg. Level: +0.6 kg/level for the first 50 levels, then +0.15 (always increasing, diminishing). Bag: tier & grade scale (stat growth rule). */
+export function carryCapacity(level: number, bagKg = 0, gearKg = 0): number {
+  const L = Math.max(1, Math.floor(level)) - 1;
+  return 35 + 0.6 * Math.min(L, 49) + 0.15 * Math.max(0, L - 49) + bagKg + gearKg;
+}
+/** Extra kg of a ranger bag: base 12, grows with tier and grade (same multipliers as other stats). */
+export const bagCarryKg = (tier = 1, gradeMult = 1): number => 12 * (1 + 0.25 * (Math.max(1, tier) - 1)) * gradeMult;
+
+export type Load = 'light' | 'heavy' | 'over';
+export function loadState(weight: number, cap: number): Load {
+  const f = weight / cap;
+  return f <= 0.8 ? 'light' : f <= 1 ? 'heavy' : 'over';
+}
+/** Walking speed multiplier: 1 up to 80 %, eases to 0.85 at 100 %, then 0.85 → 0.55 at 150 % and stays there (Family floor 0.7). */
+export function loadSpeedMul(weight: number, cap: number, family = true): number {
+  const f = weight / cap;
+  let m = 1;
+  if (f > 0.8) m = f <= 1 ? 1 - ((f - 0.8) / 0.2) * 0.15 : 0.85 - Math.min(0.5, f - 1) * 0.6;
+  return Math.max(family ? 0.7 : 0.55, m);
+}

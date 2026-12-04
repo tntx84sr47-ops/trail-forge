@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
@@ -1401,7 +1402,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
       state.labor.lastWallMs = nowWall;
 
-      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state);
+      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1) : 0), !isHardcore());
       const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
       const SW = BALANCE.swim;
       const swimNow = !!p.swimming && !p.mounted;
