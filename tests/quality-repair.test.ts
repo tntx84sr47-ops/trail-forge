@@ -13,8 +13,8 @@ describe('T-18 repair', () => {
     g.state.inventory.find((r) => r.id === ('scrap' as never))!.qty = 0;
     g.command({ type: 'repair', slot: 'bag' });
     expect(g.state.equipQ!.bag!.dur).toBe(0);
-    g.state.inventory.push({ id: 'scrap' as never, qty: 50 });
-    g.state.inventory = g.state.inventory.filter((r) => r.qty > 0);
+    g.state.inventory = g.state.inventory.filter((r) => r.id !== ('scrap' as never) && r.id !== ('hide' as never));
+    g.state.inventory.push({ id: 'scrap' as never, qty: 50 }, { id: 'hide' as never, qty: 50 }); // B1: scrap + matching material
     g.command({ type: 'repair', slot: 'bag' });
     expect(g.state.equipQ!.bag!.dur).toBe(maxDurability(100, 3, 1));
     expect(g.state.equipQ!.bag!.g).toBe(3);

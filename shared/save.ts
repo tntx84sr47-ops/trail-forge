@@ -5,6 +5,7 @@ import { levelStats } from './balance.ts';
 import { isProfileId } from './profiles.ts';
 import { migrateStory } from './story.ts';
 import { ensureMarket } from './market.ts';
+import { applyItemsSave } from './migrate/items-save.ts'; // ==== ITEMS ====
 
 export const SAVE_VERSION = 4;
 export const MIN_SAVE_VERSION = 1;
@@ -63,6 +64,7 @@ export function serializeState(state: GameState): string {
       ward: state.ward,
       labor: state.labor,
       equipment: state.equipment,
+      equipQ: state.equipQ, itemSeq: state.itemSeq, toolDurability: state.toolDurability, // ==== ITEMS ====
       toolLevels: state.toolLevels,
       tradePack: state.tradePack,
       villages: state.villages,
@@ -235,4 +237,5 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
     state.player.yaw = partial.player.yaw;
     state.player.slots = { ...partial.player.slots };
   }
+  applyItemsSave(state, partial, clone); // ==== ITEMS ==== T-18 worn grade/uid, tool wear, migration
 }

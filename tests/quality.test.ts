@@ -43,7 +43,7 @@ describe('T-18 quality model', () => {
     expect(rollGrade(craftDistribution(0), 0.999)).toBeLessThan(4);
   });
   it('wear/repair: family never breaks, broken is repairable, max never shrinks', () => {
-    expect(applyWear(3, 10, true)).toBe(1);
+    expect(applyWear(3, 10, true)).toBe(0); // B1: reaches 0 (broken, kept, repairable) in every mode
     expect(applyWear(3, 10, false)).toBe(0);
     expect(wearState(0, 100)).toBe('broken');
     expect(wearState(20, 100)).toBe('warn25');

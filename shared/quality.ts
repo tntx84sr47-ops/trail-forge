@@ -94,17 +94,18 @@ export function jobRoll(seed: number, jobId: string, index: number): number {
 export const TIER_DURABILITY = (tier: number): number => 1 + 0.6 * (Math.max(1, tier) - 1);
 export const TIER_STAT = (tier: number): number => 1 + 0.25 * (Math.max(1, tier) - 1);
 export const maxDurability = (base: number, grade: Grade, tier = 1): number => Math.round(base * TIER_DURABILITY(tier) * GRADE_DURABILITY[grade]!);
-/** Stat multiplier of an item (damage, armor, yield, bag slots...): tier x grade. Broken gear gives no bonus. */
-export const statMult = (grade: Grade, tier = 1, dur = 1): number => (dur <= 0 ? 1 : TIER_STAT(tier) * GRADE_EFFECT[grade]!);
+/** Stat multiplier of an item (damage, armor, yield, bag slots...): tier x grade. A broken item gives NOTHING (0) until repaired. */
+export const statMult = (grade: Grade, tier = 1, dur = 1): number => (dur <= 0 ? 0 : TIER_STAT(tier) * GRADE_EFFECT[grade]!);
 export type WearState = 'ok' | 'warn25' | 'warn10' | 'broken';
 export function wearState(dur: number, max: number): WearState {
   if (dur <= 0) return 'broken';
   const f = dur / max;
   return f <= 0.1 ? 'warn10' : f <= 0.25 ? 'warn25' : 'ok';
 }
-/** Wear applies only for confirmed gameplay use. Family mode never breaks below 1 (safe fallback); hardcore can reach 0. */
-export function applyWear(dur: number, amount: number, family: boolean): number {
-  return Math.max(family ? 1 : 0, dur - Math.max(0, amount));
+/** Wear applies only for confirmed gameplay use. Reaches 0 (= broken, kept, repairable) in every mode; the Family safety
+ *  fallback is functional (bare-hands gathering, see repair.ts toolCycle), not a hidden durability floor. `_family` kept for callers. */
+export function applyWear(dur: number, amount: number, _family?: boolean): number {
+  return Math.max(0, dur - Math.max(0, amount));
 }
 /** Effect multiplier: broken gear gives no bonus (and never negative effects). */
 export const effectMult = (grade: Grade, dur: number): number => (dur <= 0 ? 1 : GRADE_EFFECT[grade]!);
@@ -119,4 +120,4 @@ export function repairQuote(dur: number, max: number, grade: Grade, baseCost: nu
 }
 
 /** First slice of quality-enabled craftable gear. */
-export const QUALITY_GEAR: ReadonlySet<string> = new Set(['trail_boots', 'ranger_bag']);
+export const QUALITY_GEAR: ReadonlySet<string> = new Set(['axe', 'pick', 'trail_boots', 'ranger_bag']);

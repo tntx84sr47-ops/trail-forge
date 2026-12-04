@@ -535,5 +535,70 @@
       "unlock": "start",
       "cat": "clothes"
     }
+  },
+  {
+    "id": "craft_axe",
+    "output": "axe",
+    "qty": 1,
+    "cost": {
+      "wood": 3,
+      "scrap": 4
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "tools"
+    }
+  },
+  {
+    "id": "craft_pick",
+    "output": "pick",
+    "qty": 1,
+    "cost": {
+      "wood": 3,
+      "scrap": 5
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "tools"
+    }
+  },
+  {
+    "id": "craft_saddle",
+    "output": "saddle",
+    "qty": 1,
+    "cost": {
+      "hide": 5,
+      "fiber": 4,
+      "scrap": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "tools"
+    }
+  },
+  {
+    "id": "craft_repair_kit",
+    "output": "repair_kit",
+    "qty": 1,
+    "cost": {
+      "fiber": 3,
+      "scrap": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 2,
+      "tier": "low",
+      "unlock": "start",
+      "cat": "tools"
+    }
   }
 ]
