@@ -133,6 +133,7 @@
   "gather.stone": "Stone · pick · Action",
   "gather.fiber": "Bush · sickle · Action",
   "gather.scrap": "Scrap · pick · Action",
+  "gather.carcass": "Carcass · axe or pick · Action",
   "toast.capture": "Capture +{score} ({kind})",
   "toast.miss": "Missed",
   "toast.need": "Not enough resources",
