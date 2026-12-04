@@ -78,6 +78,33 @@ export interface GpuMem {
 }
 
 const MB = 1024 * 1024;
+
+/**
+ * P1 stage 4 — iPhone GPU memory budgets per quality tier, in MB of what the driver holds (instrumentGl): textures
+ * incl. render targets / shadows, vertex+index buffers, renderbuffers. iOS Safari shares one memory pool for the
+ * whole tab and kills it (white page / reload) under pressure — on iPhone 17 Pro Max that is far above these numbers,
+ * but older iPhones in the family and the backgrounded app need headroom. Measured on 2026-12-03 (docs/LOAD.md
+ * "этап 4"): low ≈ 40, medium ≈ 80, high ≈ 92 MB; budgets leave ~50 % for growth. `measure-load` and
+ * `leak-test` fail when a point is over.
+ */
+export const GPU_BUDGET_MB: Record<'low' | 'medium' | 'high', { tex: number; buf: number; total: number }> = {
+  low: { tex: 40, buf: 32, total: 72 },
+  medium: { tex: 96, buf: 48, total: 144 },
+  high: { tex: 112, buf: 64, total: 176 },
+};
+
+/** Over-budget parts of one sample (empty = fine). */
+export function overBudget(tier: string, m: { glTexMB?: number; glBufMB?: number; rbMB?: number }): string[] {
+  const b = GPU_BUDGET_MB[tier as keyof typeof GPU_BUDGET_MB];
+  if (!b) return [];
+  const tex = (m.glTexMB ?? 0) + (m.rbMB ?? 0);
+  const buf = m.glBufMB ?? 0;
+  const out: string[] = [];
+  if (tex > b.tex) out.push(`textures ${tex.toFixed(1)} > ${b.tex} MB`);
+  if (buf > b.buf) out.push(`buffers ${buf.toFixed(1)} > ${b.buf} MB`);
+  if (tex + buf > b.total) out.push(`total ${(tex + buf).toFixed(1)} > ${b.total} MB`);
+  return out;
+}
 export const mb = (b: number): number => Math.round((b / MB) * 10) / 10;
 
 /* ---------- GL-level accounting ---------- */

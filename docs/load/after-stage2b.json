@@ -1,0 +1,1251 @@
+{
+  "tag": "after-stage2b",
+  "date": "2026-12-04T00:20:01.824Z",
+  "viewport": "956x440@3",
+  "build": {
+    "total": 24018895,
+    "files": 686,
+    "byDir": {
+      "(root)": 300496,
+      "assets": 2645078,
+      "assets/audio": 477,
+      "assets/characters": 611836,
+      "assets/fauna": 1069432,
+      "assets/fx": 806706,
+      "assets/g6": 3401510,
+      "assets/g7": 113552,
+      "assets/ground": 2271684,
+      "assets/nature": 842348,
+      "assets/painted": 8948782,
+      "assets/rocks": 50688,
+      "assets/screens": 586044,
+      "assets/sky": 1214646,
+      "assets/ui": 90422,
+      "assets/ui2": 227827,
+      "assets/village": 481076,
+      "fonts": 48792,
+      "icons": 307499
+    },
+    "byKind": {
+      "other": 33460,
+      "js": 1996635,
+      "wasm": 527333,
+      "ktx2": 7640341,
+      "image": 7300291,
+      "model": 2896212,
+      "audio": 3377990,
+      "svg": 45901,
+      "css": 72949,
+      "font": 97584,
+      "html": 30199
+    }
+  },
+  "load": {
+    "fast4g": {
+      "cold": {
+        "firstFrameMs": 2553,
+        "hudMs": 2553,
+        "coreMs": 4920,
+        "playableMs": 4920,
+        "idleMs": 15936,
+        "timedOut": false,
+        "atPlayable": {
+          "total": 3417294,
+          "requests": 103,
+          "byKind": {
+            "html": 15812,
+            "js": 557852,
+            "css": 16151,
+            "font": 49392,
+            "image": 519990,
+            "model": 1031292,
+            "svg": 2632,
+            "ktx2": 975823,
+            "other": 531,
+            "wasm": 247819
+          },
+          "top": [
+            {
+              "path": "game/assets/fauna/Deer.glb",
+              "kb": 250
+            },
+            {
+              "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+              "kb": 242
+            },
+            {
+              "path": "game/assets/ground/grass_meadow.ktx2",
+              "kb": 222
+            },
+            {
+              "path": "game/assets/screens/loading_lake_sunset.jpg",
+              "kb": 217
+            },
+            {
+              "path": "game/assets/ground/dirt_diff.ktx2",
+              "kb": 217
+            },
+            {
+              "path": "game/assets/index-DebWjyfY.js",
+              "kb": 214
+            },
+            {
+              "path": "game/assets/ground/sand_diff.ktx2",
+              "kb": 209
+            },
+            {
+              "path": "game/assets/ground/rock_diff.ktx2",
+              "kb": 200
+            },
+            {
+              "path": "game/assets/village/hall.glb",
+              "kb": 97
+            },
+            {
+              "path": "game/assets/village/house_b.glb",
+              "kb": 84
+            },
+            {
+              "path": "game/assets/three.module-Crc_ynOl.js",
+              "kb": 82
+            },
+            {
+              "path": "game/assets/village/workshop.glb",
+              "kb": 72
+            },
+            {
+              "path": "game/assets/village/house_a.glb",
+              "kb": 69
+            },
+            {
+              "path": "game/assets/village/house_c.glb",
+              "kb": 69
+            },
+            {
+              "path": "game/assets/nature/CommonTree_2.glb",
+              "kb": 66
+            },
+            {
+              "path": "game/assets/three.core-BInPZtau.js",
+              "kb": 65
+            },
+            {
+              "path": "game/assets/village/barn.glb",
+              "kb": 62
+            },
+            {
+              "path": "game/assets/nature/PineTree_3.glb",
+              "kb": 56
+            },
+            {
+              "path": "game/assets/nature/PineTree_1.glb",
+              "kb": 46
+            },
+            {
+              "path": "game/assets/i18n-C_CyI-R7.js",
+              "kb": 45
+            }
+          ]
+        },
+        "atIdle": {
+          "total": 8244622,
+          "requests": 131,
+          "byKind": {
+            "html": 15812,
+            "js": 557852,
+            "css": 16151,
+            "font": 49392,
+            "image": 519990,
+            "model": 1031292,
+            "svg": 2632,
+            "ktx2": 5803151,
+            "other": 531,
+            "wasm": 247819
+          },
+          "top": [
+            {
+              "path": "game/assets/ground/dirt_nor.ktx2",
+              "kb": 334
+            },
+            {
+              "path": "game/assets/ground/rock_nor.ktx2",
+              "kb": 327
+            },
+            {
+              "path": "game/assets/ground/grass_meadow_nor.ktx2",
+              "kb": 282
+            },
+            {
+              "path": "game/assets/painted/materials/thatch_height.ktx2",
+              "kb": 261
+            },
+            {
+              "path": "game/assets/painted/materials/thatch.ktx2",
+              "kb": 260
+            },
+            {
+              "path": "game/assets/fauna/Deer.glb",
+              "kb": 250
+            },
+            {
+              "path": "game/assets/painted/materials/stone_wall.ktx2",
+              "kb": 249
+            },
+            {
+              "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+              "kb": 242
+            },
+            {
+              "path": "game/assets/painted/materials/wood_shingles.ktx2",
+              "kb": 242
+            },
+            {
+              "path": "game/assets/painted/materials/wood_shingles_height.ktx2",
+              "kb": 242
+            },
+            {
+              "path": "game/assets/painted/materials/stone_wall_height.ktx2",
+              "kb": 241
+            },
+            {
+              "path": "game/assets/painted/materials/wood_planks_height.ktx2",
+              "kb": 227
+            },
+            {
+              "path": "game/assets/painted/materials/wood_planks.ktx2",
+              "kb": 225
+            },
+            {
+              "path": "game/assets/ground/grass_meadow.ktx2",
+              "kb": 222
+            },
+            {
+              "path": "game/assets/screens/loading_lake_sunset.jpg",
+              "kb": 217
+            },
+            {
+              "path": "game/assets/ground/dirt_diff.ktx2",
+              "kb": 217
+            },
+            {
+              "path": "game/assets/index-DebWjyfY.js",
+              "kb": 214
+            },
+            {
+              "path": "game/assets/ground/sand_diff.ktx2",
+              "kb": 209
+            },
+            {
+              "path": "game/assets/ground/rock_diff.ktx2",
+              "kb": 200
+            },
+            {
+              "path": "game/assets/painted/materials/tilled_soil.ktx2",
+              "kb": 198
+            }
+          ]
+        }
+      },
+      "warm": {
+        "firstFrameMs": 1839,
+        "hudMs": 1840,
+        "coreMs": 2332,
+        "playableMs": 2332,
+        "idleMs": 0,
+        "timedOut": false,
+        "atPlayable": {
+          "total": 0,
+          "requests": 0,
+          "byKind": {},
+          "top": []
+        },
+        "atIdle": {
+          "total": 0,
+          "requests": 0,
+          "byKind": {},
+          "top": []
+        }
+      },
+      "runs": [
+        {
+          "cold": {
+            "firstFrameMs": 2638,
+            "hudMs": 2639,
+            "coreMs": 4856,
+            "playableMs": 4856,
+            "idleMs": 5246,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 3253788,
+              "requests": 103,
+              "byKind": {
+                "html": 15812,
+                "css": 16151,
+                "js": 557852,
+                "font": 49392,
+                "image": 356484,
+                "model": 1031292,
+                "svg": 2632,
+                "ktx2": 975823,
+                "other": 531,
+                "wasm": 247819
+              },
+              "top": [
+                {
+                  "path": "game/assets/fauna/Deer.glb",
+                  "kb": 250
+                },
+                {
+                  "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow.ktx2",
+                  "kb": 222
+                },
+                {
+                  "path": "game/assets/ground/dirt_diff.ktx2",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/index-DebWjyfY.js",
+                  "kb": 214
+                },
+                {
+                  "path": "game/assets/ground/sand_diff.ktx2",
+                  "kb": 209
+                },
+                {
+                  "path": "game/assets/ground/rock_diff.ktx2",
+                  "kb": 200
+                },
+                {
+                  "path": "game/assets/village/hall.glb",
+                  "kb": 97
+                },
+                {
+                  "path": "game/assets/village/house_b.glb",
+                  "kb": 84
+                },
+                {
+                  "path": "game/assets/three.module-Crc_ynOl.js",
+                  "kb": 82
+                },
+                {
+                  "path": "game/assets/village/workshop.glb",
+                  "kb": 72
+                },
+                {
+                  "path": "game/assets/village/house_a.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/village/house_c.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/nature/CommonTree_2.glb",
+                  "kb": 66
+                },
+                {
+                  "path": "game/assets/three.core-BInPZtau.js",
+                  "kb": 65
+                },
+                {
+                  "path": "game/assets/village/barn.glb",
+                  "kb": 62
+                },
+                {
+                  "path": "game/assets/screens/loading_camp_night.jpg",
+                  "kb": 57
+                },
+                {
+                  "path": "game/assets/nature/PineTree_3.glb",
+                  "kb": 56
+                },
+                {
+                  "path": "game/assets/nature/PineTree_1.glb",
+                  "kb": 46
+                },
+                {
+                  "path": "game/assets/i18n-C_CyI-R7.js",
+                  "kb": 45
+                }
+              ]
+            },
+            "atIdle": {
+              "total": 4714611,
+              "requests": 109,
+              "byKind": {
+                "html": 15812,
+                "css": 16151,
+                "js": 557852,
+                "font": 49392,
+                "image": 356484,
+                "model": 1031292,
+                "svg": 2632,
+                "ktx2": 2436646,
+                "other": 531,
+                "wasm": 247819
+              },
+              "top": [
+                {
+                  "path": "game/assets/ground/dirt_nor.ktx2",
+                  "kb": 334
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow_nor.ktx2",
+                  "kb": 282
+                },
+                {
+                  "path": "game/assets/fauna/Deer.glb",
+                  "kb": 250
+                },
+                {
+                  "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_planks_height.ktx2",
+                  "kb": 227
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_planks.ktx2",
+                  "kb": 225
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow.ktx2",
+                  "kb": 222
+                },
+                {
+                  "path": "game/assets/ground/dirt_diff.ktx2",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/index-DebWjyfY.js",
+                  "kb": 214
+                },
+                {
+                  "path": "game/assets/ground/sand_diff.ktx2",
+                  "kb": 209
+                },
+                {
+                  "path": "game/assets/ground/rock_diff.ktx2",
+                  "kb": 200
+                },
+                {
+                  "path": "game/assets/painted/materials/log_wall.ktx2",
+                  "kb": 186
+                },
+                {
+                  "path": "game/assets/painted/materials/log_wall_height.ktx2",
+                  "kb": 174
+                },
+                {
+                  "path": "game/assets/village/hall.glb",
+                  "kb": 97
+                },
+                {
+                  "path": "game/assets/village/house_b.glb",
+                  "kb": 84
+                },
+                {
+                  "path": "game/assets/three.module-Crc_ynOl.js",
+                  "kb": 82
+                },
+                {
+                  "path": "game/assets/village/workshop.glb",
+                  "kb": 72
+                },
+                {
+                  "path": "game/assets/village/house_a.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/village/house_c.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/nature/CommonTree_2.glb",
+                  "kb": 66
+                }
+              ]
+            }
+          },
+          "warm": {
+            "firstFrameMs": 1839,
+            "hudMs": 1840,
+            "coreMs": 2332,
+            "playableMs": 2332,
+            "idleMs": 0,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 0,
+              "requests": 0,
+              "byKind": {},
+              "top": []
+            },
+            "atIdle": {
+              "total": 0,
+              "requests": 0,
+              "byKind": {},
+              "top": []
+            }
+          }
+        },
+        {
+          "cold": {
+            "firstFrameMs": 2572,
+            "hudMs": 2572,
+            "coreMs": 5030,
+            "playableMs": 5030,
+            "idleMs": 9602,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 3417294,
+              "requests": 103,
+              "byKind": {
+                "html": 15812,
+                "js": 557852,
+                "css": 16151,
+                "font": 49392,
+                "image": 519990,
+                "model": 1031292,
+                "svg": 2632,
+                "ktx2": 975823,
+                "other": 531,
+                "wasm": 247819
+              },
+              "top": [
+                {
+                  "path": "game/assets/fauna/Deer.glb",
+                  "kb": 250
+                },
+                {
+                  "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow.ktx2",
+                  "kb": 222
+                },
+                {
+                  "path": "game/assets/screens/loading_lake_sunset.jpg",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/ground/dirt_diff.ktx2",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/index-DebWjyfY.js",
+                  "kb": 214
+                },
+                {
+                  "path": "game/assets/ground/sand_diff.ktx2",
+                  "kb": 209
+                },
+                {
+                  "path": "game/assets/ground/rock_diff.ktx2",
+                  "kb": 200
+                },
+                {
+                  "path": "game/assets/village/hall.glb",
+                  "kb": 97
+                },
+                {
+                  "path": "game/assets/village/house_b.glb",
+                  "kb": 84
+                },
+                {
+                  "path": "game/assets/three.module-Crc_ynOl.js",
+                  "kb": 82
+                },
+                {
+                  "path": "game/assets/village/workshop.glb",
+                  "kb": 72
+                },
+                {
+                  "path": "game/assets/village/house_a.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/village/house_c.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/nature/CommonTree_2.glb",
+                  "kb": 66
+                },
+                {
+                  "path": "game/assets/three.core-BInPZtau.js",
+                  "kb": 65
+                },
+                {
+                  "path": "game/assets/village/barn.glb",
+                  "kb": 62
+                },
+                {
+                  "path": "game/assets/nature/PineTree_3.glb",
+                  "kb": 56
+                },
+                {
+                  "path": "game/assets/nature/PineTree_1.glb",
+                  "kb": 46
+                },
+                {
+                  "path": "game/assets/i18n-C_CyI-R7.js",
+                  "kb": 45
+                }
+              ]
+            },
+            "atIdle": {
+              "total": 6249564,
+              "requests": 115,
+              "byKind": {
+                "html": 15812,
+                "js": 557852,
+                "css": 16151,
+                "font": 49392,
+                "image": 519990,
+                "model": 1031292,
+                "svg": 2632,
+                "ktx2": 3808093,
+                "other": 531,
+                "wasm": 247819
+              },
+              "top": [
+                {
+                  "path": "game/assets/ground/dirt_nor.ktx2",
+                  "kb": 334
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow_nor.ktx2",
+                  "kb": 282
+                },
+                {
+                  "path": "game/assets/fauna/Deer.glb",
+                  "kb": 250
+                },
+                {
+                  "path": "game/assets/painted/materials/stone_wall.ktx2",
+                  "kb": 249
+                },
+                {
+                  "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_shingles.ktx2",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_shingles_height.ktx2",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/painted/materials/stone_wall_height.ktx2",
+                  "kb": 241
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_planks_height.ktx2",
+                  "kb": 227
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_planks.ktx2",
+                  "kb": 225
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow.ktx2",
+                  "kb": 222
+                },
+                {
+                  "path": "game/assets/screens/loading_lake_sunset.jpg",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/ground/dirt_diff.ktx2",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/index-DebWjyfY.js",
+                  "kb": 214
+                },
+                {
+                  "path": "game/assets/ground/sand_diff.ktx2",
+                  "kb": 209
+                },
+                {
+                  "path": "game/assets/ground/rock_diff.ktx2",
+                  "kb": 200
+                },
+                {
+                  "path": "game/assets/painted/materials/plaster.ktx2",
+                  "kb": 194
+                },
+                {
+                  "path": "game/assets/painted/materials/log_wall.ktx2",
+                  "kb": 186
+                },
+                {
+                  "path": "game/assets/painted/materials/log_wall_height.ktx2",
+                  "kb": 174
+                },
+                {
+                  "path": "game/assets/painted/materials/plaster_height.ktx2",
+                  "kb": 172
+                }
+              ]
+            }
+          },
+          "warm": {
+            "firstFrameMs": 1704,
+            "hudMs": 1745,
+            "coreMs": 2153,
+            "playableMs": 2153,
+            "idleMs": 542,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 291308,
+              "requests": 9,
+              "byKind": {
+                "ktx2": 232528,
+                "image": 58780
+              },
+              "top": [
+                {
+                  "path": "game/assets/screens/loading_camp_night.jpg",
+                  "kb": 57
+                },
+                {
+                  "path": "game/assets/sky/cloud_08.ktx2",
+                  "kb": 31
+                },
+                {
+                  "path": "game/assets/sky/cloud_04.ktx2",
+                  "kb": 29
+                },
+                {
+                  "path": "game/assets/sky/cloud_01.ktx2",
+                  "kb": 29
+                },
+                {
+                  "path": "game/assets/sky/cloud_03.ktx2",
+                  "kb": 29
+                },
+                {
+                  "path": "game/assets/sky/cloud_07.ktx2",
+                  "kb": 28
+                },
+                {
+                  "path": "game/assets/sky/cloud_05.ktx2",
+                  "kb": 28
+                },
+                {
+                  "path": "game/assets/sky/cloud_02.ktx2",
+                  "kb": 27
+                },
+                {
+                  "path": "game/assets/sky/cloud_06.ktx2",
+                  "kb": 26
+                }
+              ]
+            },
+            "atIdle": {
+              "total": 291308,
+              "requests": 9,
+              "byKind": {
+                "ktx2": 232528,
+                "image": 58780
+              },
+              "top": [
+                {
+                  "path": "game/assets/screens/loading_camp_night.jpg",
+                  "kb": 57
+                },
+                {
+                  "path": "game/assets/sky/cloud_08.ktx2",
+                  "kb": 31
+                },
+                {
+                  "path": "game/assets/sky/cloud_04.ktx2",
+                  "kb": 29
+                },
+                {
+                  "path": "game/assets/sky/cloud_01.ktx2",
+                  "kb": 29
+                },
+                {
+                  "path": "game/assets/sky/cloud_03.ktx2",
+                  "kb": 29
+                },
+                {
+                  "path": "game/assets/sky/cloud_07.ktx2",
+                  "kb": 28
+                },
+                {
+                  "path": "game/assets/sky/cloud_05.ktx2",
+                  "kb": 28
+                },
+                {
+                  "path": "game/assets/sky/cloud_02.ktx2",
+                  "kb": 27
+                },
+                {
+                  "path": "game/assets/sky/cloud_06.ktx2",
+                  "kb": 26
+                }
+              ]
+            }
+          }
+        },
+        {
+          "cold": {
+            "firstFrameMs": 2553,
+            "hudMs": 2553,
+            "coreMs": 4920,
+            "playableMs": 4920,
+            "idleMs": 15936,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 3417294,
+              "requests": 103,
+              "byKind": {
+                "html": 15812,
+                "js": 557852,
+                "css": 16151,
+                "font": 49392,
+                "image": 519990,
+                "model": 1031292,
+                "svg": 2632,
+                "ktx2": 975823,
+                "other": 531,
+                "wasm": 247819
+              },
+              "top": [
+                {
+                  "path": "game/assets/fauna/Deer.glb",
+                  "kb": 250
+                },
+                {
+                  "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow.ktx2",
+                  "kb": 222
+                },
+                {
+                  "path": "game/assets/screens/loading_lake_sunset.jpg",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/ground/dirt_diff.ktx2",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/index-DebWjyfY.js",
+                  "kb": 214
+                },
+                {
+                  "path": "game/assets/ground/sand_diff.ktx2",
+                  "kb": 209
+                },
+                {
+                  "path": "game/assets/ground/rock_diff.ktx2",
+                  "kb": 200
+                },
+                {
+                  "path": "game/assets/village/hall.glb",
+                  "kb": 97
+                },
+                {
+                  "path": "game/assets/village/house_b.glb",
+                  "kb": 84
+                },
+                {
+                  "path": "game/assets/three.module-Crc_ynOl.js",
+                  "kb": 82
+                },
+                {
+                  "path": "game/assets/village/workshop.glb",
+                  "kb": 72
+                },
+                {
+                  "path": "game/assets/village/house_a.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/village/house_c.glb",
+                  "kb": 69
+                },
+                {
+                  "path": "game/assets/nature/CommonTree_2.glb",
+                  "kb": 66
+                },
+                {
+                  "path": "game/assets/three.core-BInPZtau.js",
+                  "kb": 65
+                },
+                {
+                  "path": "game/assets/village/barn.glb",
+                  "kb": 62
+                },
+                {
+                  "path": "game/assets/nature/PineTree_3.glb",
+                  "kb": 56
+                },
+                {
+                  "path": "game/assets/nature/PineTree_1.glb",
+                  "kb": 46
+                },
+                {
+                  "path": "game/assets/i18n-C_CyI-R7.js",
+                  "kb": 45
+                }
+              ]
+            },
+            "atIdle": {
+              "total": 8244622,
+              "requests": 131,
+              "byKind": {
+                "html": 15812,
+                "js": 557852,
+                "css": 16151,
+                "font": 49392,
+                "image": 519990,
+                "model": 1031292,
+                "svg": 2632,
+                "ktx2": 5803151,
+                "other": 531,
+                "wasm": 247819
+              },
+              "top": [
+                {
+                  "path": "game/assets/ground/dirt_nor.ktx2",
+                  "kb": 334
+                },
+                {
+                  "path": "game/assets/ground/rock_nor.ktx2",
+                  "kb": 327
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow_nor.ktx2",
+                  "kb": 282
+                },
+                {
+                  "path": "game/assets/painted/materials/thatch_height.ktx2",
+                  "kb": 261
+                },
+                {
+                  "path": "game/assets/painted/materials/thatch.ktx2",
+                  "kb": 260
+                },
+                {
+                  "path": "game/assets/fauna/Deer.glb",
+                  "kb": 250
+                },
+                {
+                  "path": "game/assets/painted/materials/stone_wall.ktx2",
+                  "kb": 249
+                },
+                {
+                  "path": "game/assets/basis_transcoder-VXdx5NbI.wasm",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_shingles.ktx2",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_shingles_height.ktx2",
+                  "kb": 242
+                },
+                {
+                  "path": "game/assets/painted/materials/stone_wall_height.ktx2",
+                  "kb": 241
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_planks_height.ktx2",
+                  "kb": 227
+                },
+                {
+                  "path": "game/assets/painted/materials/wood_planks.ktx2",
+                  "kb": 225
+                },
+                {
+                  "path": "game/assets/ground/grass_meadow.ktx2",
+                  "kb": 222
+                },
+                {
+                  "path": "game/assets/screens/loading_lake_sunset.jpg",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/ground/dirt_diff.ktx2",
+                  "kb": 217
+                },
+                {
+                  "path": "game/assets/index-DebWjyfY.js",
+                  "kb": 214
+                },
+                {
+                  "path": "game/assets/ground/sand_diff.ktx2",
+                  "kb": 209
+                },
+                {
+                  "path": "game/assets/ground/rock_diff.ktx2",
+                  "kb": 200
+                },
+                {
+                  "path": "game/assets/painted/materials/tilled_soil.ktx2",
+                  "kb": 198
+                }
+              ]
+            }
+          },
+          "warm": {
+            "firstFrameMs": 2712,
+            "hudMs": 2713,
+            "coreMs": 3242,
+            "playableMs": 3242,
+            "idleMs": 1656,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 58780,
+              "requests": 1,
+              "byKind": {
+                "image": 58780
+              },
+              "top": [
+                {
+                  "path": "game/assets/screens/loading_camp_night.jpg",
+                  "kb": 57
+                }
+              ]
+            },
+            "atIdle": {
+              "total": 58780,
+              "requests": 1,
+              "byKind": {
+                "image": 58780
+              },
+              "top": [
+                {
+                  "path": "game/assets/screens/loading_camp_night.jpg",
+                  "kb": 57
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "gpuStart": {
+    "gl": {
+      "textures": 48,
+      "textureBytes": 48929048,
+      "renderbufferBytes": 1310720,
+      "bufferBytes": 22859463,
+      "buffers": 844
+    },
+    "scene": {
+      "textures": 48,
+      "textureBytes": 20573794,
+      "geometries": 193,
+      "geometryBytes": 22644707,
+      "top": [
+        {
+          "name": "canvas",
+          "w": 768,
+          "h": 1408,
+          "bytes": 4325376,
+          "compressed": false
+        },
+        {
+          "name": "r",
+          "w": 1280,
+          "h": 256,
+          "bytes": 1310720,
+          "compressed": false
+        },
+        {
+          "name": "assets/fx/g4_flame_8x8.png",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 1048576,
+          "compressed": true
+        },
+        {
+          "name": "assets/fx/g4_smoke_8x8.png",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 1048576,
+          "compressed": true
+        },
+        {
+          "name": "assets/ground/grass_meadow.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/ground/dirt_diff.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/ground/rock_diff.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/ground/sand_diff.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/log_wall.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/wood_planks.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/stone_wall.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/tilled_soil.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/thatch.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/plaster.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/trim_sheet.jpg",
+          "w": 1024,
+          "h": 1024,
+          "bytes": 699064,
+          "compressed": true
+        },
+        {
+          "name": "assets/sky/sky_day.jpg",
+          "w": 2048,
+          "h": 512,
+          "bytes": 524288,
+          "compressed": true
+        },
+        {
+          "name": "assets/characters/jacqueline-portrait.png",
+          "w": 512,
+          "h": 640,
+          "bytes": 436960,
+          "compressed": true
+        },
+        {
+          "name": "assets/characters/adam-portrait.png",
+          "w": 512,
+          "h": 640,
+          "bytes": 436960,
+          "compressed": true
+        },
+        {
+          "name": "assets/ground/grass_meadow_nor.jpg",
+          "w": 512,
+          "h": 512,
+          "bytes": 174776,
+          "compressed": true
+        },
+        {
+          "name": "assets/ground/dirt_nor.jpg",
+          "w": 512,
+          "h": 512,
+          "bytes": 174776,
+          "compressed": true
+        },
+        {
+          "name": "assets/ground/rock_nor.jpg",
+          "w": 512,
+          "h": 512,
+          "bytes": 174776,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/log_wall_height.png",
+          "w": 512,
+          "h": 512,
+          "bytes": 174776,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/wood_planks_height.png",
+          "w": 512,
+          "h": 512,
+          "bytes": 174776,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/stone_wall_height.png",
+          "w": 512,
+          "h": 512,
+          "bytes": 174776,
+          "compressed": true
+        },
+        {
+          "name": "assets/painted/materials/tilled_soil_height.png",
+          "w": 512,
+          "h": 512,
+          "bytes": 174776,
+          "compressed": true
+        }
+      ]
+    },
+    "info": {
+      "textures": 48,
+      "geometries": 207
+    }
+  },
+  "bench": null,
+  "assets": {
+    "requested": 45,
+    "ktx2": 45,
+    "fallback": 0,
+    "failed": 0,
+    "bytes": 16472744,
+    "pending": 0,
+    "activeKeys": []
+  }
+}

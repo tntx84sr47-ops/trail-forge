@@ -8,6 +8,9 @@
  *   - `web` rules   → <name>.webp (+ <name>.avif when it is ≥ 15 % smaller) at the size it is shown at; the
  *                     JPG/PNG itself is re-encoded at that size too and stays as the last fallback.
  *   - `png` rules   → the PNG is only re-compressed (PWA icons: the manifest wants PNG).
+ *   - `glb` rules   → the model is re-written in place: meshopt compression (EXT_meshopt_compression), normals and
+ *                     skin weights quantized; positions and UVs stay float (see runGlb in build-assets.mjs). The
+ *                     client brings the meshopt decoder lazily (src/assets/gltf.ts).
  *   - `exclude`     → not shipped (kept in the repo; nothing in the code references them).
  *   - `copy`        → shipped byte for byte (lookup tables, palettes: lossy re-encoding would change the data).
  * First matching rule wins; paths are relative to client/public, with forward slashes.
@@ -19,7 +22,16 @@ export default {
   /** Bump to throw away every cached encode (e.g. after changing encoder settings below). */
   version: 1,
 
+  /**
+   * UI pictures (`web` rules) ship as ONE file under their original name holding WebP data (or the re-compressed
+   * original if that is smaller) — no separate .webp / .avif copies. Owner decision 2026-12-03 (build ≤ 20 MB).
+   * Set false to go back to AVIF + WebP + original.
+   */
+  webInPlace: true,
+
   exclude: [
+    // procedural loops from before A1: the game synthesises its sounds (audio/bank.ts); no code loads these
+    /^assets\/audio\/.+\.wav$/,
     // never referenced by the game (checked with grep over client/, shared/, server/, legacy/ on 2026-12-03)
     /^assets\/painted\/[^/]+\.jpg$/,
     /^assets\/painted\/sprites2?\//,
@@ -77,4 +89,6 @@ export default {
   ],
 
   png: [{ match: /^icon-(maskable-)?\d+\.png$/ }],
+
+  glb: [{ match: /\.glb$/ }],
 };

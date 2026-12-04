@@ -15,6 +15,8 @@ export interface AssetEntry {
   a?: 1;
   /** 0 → the original JPG/PNG is not shipped */
   o?: 0;
+  /** 1 → the file under the original name holds WebP data (one file per UI picture; browsers sniff image bytes) */
+  x?: 1;
   /** average RGBA (KTX2 textures): placeholder colour while loading */
   c?: [number, number, number, number];
 }
@@ -109,6 +111,7 @@ export function cssImage(path: string): string {
   const parts: string[] = [];
   if (hit.e.a) parts.push(`url("${abs(withExt(hit.rel, 'avif'))}") type("image/avif")`);
   if (hit.e.w) parts.push(`url("${abs(withExt(hit.rel, 'webp'))}") type("image/webp")`);
+  if (hit.e.x) return `url("${abs(hit.rel)}")`;
   if (hit.e.o !== 0) parts.push(`url("${abs(hit.rel)}") type("image/${/\.png$/i.test(hit.rel) ? 'png' : 'jpeg'}")`);
   const set = `image-set(${parts.join(', ')})`;
   const ok = typeof CSS !== 'undefined' && CSS.supports?.('background-image', set);

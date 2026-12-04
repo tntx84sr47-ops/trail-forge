@@ -4,7 +4,7 @@
 export function classify(rel, config) {
   if ((config.exclude ?? []).some((re) => re.test(rel))) return { op: 'exclude' };
   if ((config.copy ?? []).some((re) => re.test(rel))) return { op: 'copy' };
-  for (const kind of ['ktx2', 'web', 'png']) {
+  for (const kind of ['ktx2', 'web', 'png', 'glb']) {
     const rule = (config[kind] ?? []).find((r) => r.match.test(rel));
     if (rule) return { op: kind, rule, keepOriginal: (config.keepOriginal ?? []).some((re) => re.test(rel)) };
   }

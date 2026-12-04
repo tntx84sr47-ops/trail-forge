@@ -1,0 +1,170 @@
+{
+ "q": "low",
+ "ktx": true,
+ "minutes": 4,
+ "warmupSec": 80,
+ "budget": {
+  "tex": 40,
+  "buf": 32,
+  "total": 72
+ },
+ "verdict": {
+  "glTexMB": {
+   "warmPeak": 23.9,
+   "tailPeak": 30.6,
+   "limit": 26.3,
+   "ok": false
+  },
+  "glBufMB": {
+   "warmPeak": 6.1,
+   "tailPeak": 6,
+   "limit": 6.7,
+   "ok": true
+  },
+  "heapMB": {
+   "warmPeak": 48.6,
+   "tailPeak": 56.1,
+   "limit": 55.9,
+   "ok": false
+  },
+  "geometries": {
+   "warmPeak": 185,
+   "tailPeak": 182,
+   "limit": 193,
+   "ok": true
+  },
+  "textures": {
+   "warmPeak": 38,
+   "tailPeak": 42,
+   "limit": 46,
+   "ok": true
+  }
+ },
+ "fail": [
+  "glTexMB 23.9 → 30.6",
+  "heapMB 48.6 → 56.1"
+ ],
+ "errors": [],
+ "samples": [
+  {
+   "t": 0,
+   "glTexMB": 13.1,
+   "rbMB": 1.3,
+   "glBufMB": 5.6,
+   "sceneTexMB": 17.6,
+   "geometries": 178,
+   "sceneGeoms": 211,
+   "textures": 36,
+   "heapMB": 40.8,
+   "fps": 0
+  },
+  {
+   "t": 26,
+   "glTexMB": 18.9,
+   "rbMB": 1.3,
+   "glBufMB": 5.4,
+   "sceneTexMB": 19.6,
+   "geometries": 166,
+   "sceneGeoms": 207,
+   "textures": 35,
+   "heapMB": 42.7,
+   "fps": 0
+  },
+  {
+   "t": 51,
+   "glTexMB": 21.9,
+   "rbMB": 1.3,
+   "glBufMB": 6.1,
+   "sceneTexMB": 20.9,
+   "geometries": 185,
+   "sceneGeoms": 199,
+   "textures": 38,
+   "heapMB": 47.3,
+   "fps": 0
+  },
+  {
+   "t": 76,
+   "glTexMB": 23.9,
+   "rbMB": 1.3,
+   "glBufMB": 5.5,
+   "sceneTexMB": 23,
+   "geometries": 136,
+   "sceneGeoms": 209,
+   "textures": 37,
+   "heapMB": 48.6,
+   "fps": 0
+  },
+  {
+   "t": 100,
+   "glTexMB": 24.2,
+   "rbMB": 1.3,
+   "glBufMB": 5.8,
+   "sceneTexMB": 23.2,
+   "geometries": 179,
+   "sceneGeoms": 195,
+   "textures": 37,
+   "heapMB": 47.9,
+   "fps": 0
+  },
+  {
+   "t": 125,
+   "glTexMB": 26.6,
+   "rbMB": 1.3,
+   "glBufMB": 5.4,
+   "sceneTexMB": 25.9,
+   "geometries": 132,
+   "sceneGeoms": 180,
+   "textures": 37,
+   "heapMB": 50.8,
+   "fps": 0
+  },
+  {
+   "t": 150,
+   "glTexMB": 28.2,
+   "rbMB": 1.3,
+   "glBufMB": 5.5,
+   "sceneTexMB": 26.9,
+   "geometries": 144,
+   "sceneGeoms": 209,
+   "textures": 38,
+   "heapMB": 52.5,
+   "fps": 0
+  },
+  {
+   "t": 177,
+   "glTexMB": 30.2,
+   "rbMB": 1.3,
+   "glBufMB": 5.4,
+   "sceneTexMB": 28.2,
+   "geometries": 132,
+   "sceneGeoms": 180,
+   "textures": 40,
+   "heapMB": 54.7,
+   "fps": 0
+  },
+  {
+   "t": 202,
+   "glTexMB": 30.4,
+   "rbMB": 1.3,
+   "glBufMB": 5.5,
+   "sceneTexMB": 28.5,
+   "geometries": 145,
+   "sceneGeoms": 209,
+   "textures": 41,
+   "heapMB": 54,
+   "fps": 0
+  },
+  {
+   "t": 226,
+   "glTexMB": 30.6,
+   "rbMB": 1.3,
+   "glBufMB": 6,
+   "sceneTexMB": 29.7,
+   "geometries": 182,
+   "sceneGeoms": 191,
+   "textures": 42,
+   "heapMB": 56.1,
+   "fps": 0
+  }
+ ]
+}

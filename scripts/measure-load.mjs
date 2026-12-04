@@ -13,6 +13,8 @@
  *   --no-load / --no-mem skip a part
  *   --shots              screenshots → docs/load/shots/<tag>-<spot>-<day|night>.png (not committed)
  *   --chrome <path>      browser binary (default: Playwright's Chromium, else /usr/bin/google-chrome)
+ *   --runs <n>           repeat each profile n times (fresh browser profile each) and report the median run by
+ *                        playable time (all runs kept in the report as `runs`); timing here varies ±1–4 s
  *   --keep-bptc          let SwiftShader use BC7 (by default hidden: its software BC7 decode is nothing like a phone)
  *   --no-phone-cpu       do not pause frames while the start scene transcodes (see PHONE_CPU below)
  *
@@ -31,7 +33,8 @@
  * Throttling is done in the server (all responses share one pipe, + latency before the first byte), so service
  * worker fetches are throttled too — DevTools throttling would not see them. */
 import { chromium } from '@playwright/test';
-import { existsSync, mkdirSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readdirSync, statSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { startPagesServer, PROFILES } from './lib/pages-server.mjs';
 
@@ -44,6 +47,7 @@ const flag = (name) => argv.includes(`--${name}`);
 
 const TAG = opt('tag', 'latest');
 const DIST = resolve(opt('dist', 'dist'));
+const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
 const PROFILE_LIST = opt('profiles', 'fast4g,slow4g').split(',').filter(Boolean);
 const OUT_DIR = resolve('docs/load');
 const VIEW = { width: 956, height: 440 };
@@ -304,38 +308,52 @@ const report = {
 console.log(`build: ${MB(report.build.total)} MB in ${report.build.files} files (without .map)`);
 
 if (!flag('no-load')) {
+  const RUNS = Math.max(1, Number(opt('runs', '1')) || 1);
   for (const name of PROFILE_LIST) {
     if (!PROFILES[name]) throw new Error(`unknown profile ${name}`);
     const maxMs = name === 'slow4g' ? 480_000 : 180_000;
-    const ctx = await newContext();
-    const page = await ctx.newPage();
-    server.setProfile(name);
-    console.log(`\n[${name}] cold…`);
-    const cold = await measureNav(page, maxMs);
-    if (!report.gpuStart) {
-      await settleAssets(page);
-      await sleep(1500);
-      report.gpuStart = await gpuAtStart(page);
-      report.assets = await page.evaluate(() => window.__tf?.assets?.() ?? null).catch(() => null);
+    const runs = [];
+    for (let run = 0; run < RUNS; run++) {
+      const ctx = await newContext();
+      const page = await ctx.newPage();
+      server.setProfile(name);
+      console.log(`\n[${name}] cold${RUNS > 1 ? ` (run ${run + 1}/${RUNS})` : ''}…`);
+      const cold = await measureNav(page, maxMs);
+      if (!report.gpuStart) {
+        await settleAssets(page);
+        await sleep(1500);
+        report.gpuStart = await gpuAtStart(page);
+        report.assets = await page.evaluate(() => window.__tf?.assets?.() ?? null).catch(() => null);
+      }
+      // let the service worker finish installing / filling before the repeat visit
+      await page
+        .waitForFunction(async () => !!(await navigator.serviceWorker?.getRegistration())?.active, null, { timeout: 30_000 })
+        .catch(() => undefined);
+      await sleep(2000);
+      console.log(`[${name}] warm (repeat visit, same browser)…`);
+      const warm = await measureNav(page, maxMs);
+      await ctx.close();
+      for (const [k, r] of [
+        ['cold', cold],
+        ['warm', warm],
+      ]) {
+        console.log(
+          `  ${k}: first frame ${r.firstFrameMs} ms · HUD ${r.hudMs} ms · playable ${r.playableMs} ms · idle ${r.idleMs} ms · ` +
+            `${MB(r.atPlayable?.total ?? 0)} MB / ${r.atPlayable?.requests ?? 0} req at playable · ${MB(r.atIdle.total)} MB / ${r.atIdle.requests} req total`,
+        );
+      }
+      runs.push({ cold, warm });
     }
-    // let the service worker finish installing / filling before the repeat visit
-    await page
-      .waitForFunction(async () => !!(await navigator.serviceWorker?.getRegistration())?.active, null, { timeout: 30_000 })
-      .catch(() => undefined);
-    await sleep(2000);
-    console.log(`[${name}] warm (repeat visit, same browser)…`);
-    const warm = await measureNav(page, maxMs);
-    report.load[name] = { cold, warm };
-    await ctx.close();
-    for (const [k, r] of [
-      ['cold', cold],
-      ['warm', warm],
-    ]) {
+    const med = (key) => {
+      const sorted = [...runs].sort((a, b) => (a[key].playableMs ?? 1e12) - (b[key].playableMs ?? 1e12));
+      return sorted[Math.floor((sorted.length - 1) / 2)][key];
+    };
+    report.load[name] = { cold: med('cold'), warm: med('warm'), ...(RUNS > 1 ? { runs } : {}) };
+    if (RUNS > 1)
       console.log(
-        `  ${k}: first frame ${r.firstFrameMs} ms · HUD ${r.hudMs} ms · playable ${r.playableMs} ms · idle ${r.idleMs} ms · ` +
-          `${MB(r.atPlayable?.total ?? 0)} MB / ${r.atPlayable?.requests ?? 0} req at playable · ${MB(r.atIdle.total)} MB / ${r.atIdle.requests} req total`,
+        `  median of ${RUNS}: cold playable ${report.load[name].cold.playableMs} ms (${runs.map((r) => r.cold.playableMs).join(' / ')}), ` +
+          `warm ${report.load[name].warm.playableMs} ms (${runs.map((r) => r.warm.playableMs).join(' / ')})`,
       );
-    }
   }
   server.setProfile('none');
 }
@@ -354,9 +372,22 @@ if (!flag('no-mem')) {
   await page.waitForFunction(() => window.__tfBench?.done === true, null, { timeout: 900_000, polling: 1000 });
   const bench = await page.evaluate(() => window.__tfBench);
   report.bench = bench;
+  // P1 stage 4: iPhone GPU budgets (client/src/render/gpu-mem.ts GPU_BUDGET_MB) — same table, read from the source
+  const budgetSrc = readFileSync(resolve(ROOT, 'client/src/render/gpu-mem.ts'), 'utf8');
+  const budget = {};
+  for (const m of budgetSrc.matchAll(/(low|medium|high): \{ tex: (\d+), buf: (\d+), total: (\d+) \}/g)) budget[m[1]] = { tex: +m[2], buf: +m[3], total: +m[4] };
+  report.budget = { table: budget, over: [] };
   for (const t of bench.tiers) {
     console.log(`  ${t.tier}: ` + t.points.map((p) => `${p.name} tex ${p.mem?.glTexMB}/${p.mem?.sceneTexMB} MB geo ${p.mem?.glBufMB} MB`).join(' · '));
+    const b = budget[t.tier];
+    for (const p of t.points) {
+      const tex = (p.mem?.glTexMB ?? 0) + (p.mem?.rbMB ?? 0);
+      const buf = p.mem?.glBufMB ?? 0;
+      if (b && (tex > b.tex || buf > b.buf || tex + buf > b.total)) report.budget.over.push(`${t.tier}/${p.name}: tex ${tex.toFixed(1)}/${b.tex} buf ${buf.toFixed(1)}/${b.buf} MB`);
+    }
   }
+  console.log(report.budget.over.length ? `  BUDGET OVER: ${report.budget.over.join('; ')}` : '  budget: all tiers within the iPhone GPU budget');
+  if (report.budget.over.length) process.exitCode = 1;
   if (!report.gpuStart) report.gpuStart = await gpuAtStart(page);
   await ctx.close();
 }

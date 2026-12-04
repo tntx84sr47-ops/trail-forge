@@ -345,6 +345,8 @@
   "pwa.hint_ios": "Install the game: tap Share, then Add to Home Screen",
   "pwa.hint_install": "Install the game on your home screen: tap here",
   "pwa.close": "Close",
+  "pwa.update": "A new version of the game is ready",
+  "pwa.update_go": "Update",
   "panel.travel": "Signpost",
   "travel.here": "You are here",
   "travel.locked": "Not visited yet — walk there once",

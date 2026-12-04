@@ -174,22 +174,56 @@ export function createSky(scene: THREE.Scene): SkyRig {
   // P1: KTX2 via the shared loader; mips off on the panoramas (the u wrap would show a seam), so only the top level is uploaded
   const loadTex = (file: string, repeat: boolean): THREE.Texture =>
     texture(assetUrl(`sky/${file}`), { wrap: repeat ? 'x' : false, mipmaps: false, priority: 'near' });
+  /**
+   * P1: panoramas by weight. A slot is fetched when its blend weight becomes > 0 (night, dawn, day, sunset,
+   * storm), and its GPU texture is dropped after 30 s at weight 0 — the GPU holds 1–2 panoramas, 3 at a
+   * transition, instead of all five (4 MB each uncompressed, ~1 MB as KTX2). Until a slot's picture is in,
+   * its weight goes to the slots that are loaded (no pop to the procedural sky).
+   */
+  const PANO = [
+    ['texNight', 'wNight', 'sky_night.jpg'],
+    ['texDawn', 'wDawn', 'sky_dawn.jpg'],
+    ['texDay', 'wDay', 'sky_day.jpg'],
+    ['texSunset', 'wSunset', 'sky_sunset.jpg'],
+    ['texStorm', 'wStorm', 'sky_storm.jpg'],
+  ] as const;
+  const IDLE_DROP_MS = 30_000;
+  const panoTex: Array<THREE.Texture | null> = PANO.map(() => null);
+  const panoIdleSince: number[] = PANO.map(() => 0);
   let panoLoaded = false;
-  const PANO = ['texNight', 'texDawn', 'texDay', 'texSunset', 'texStorm'] as const;
-  let panoAll = false;
-  /** the panoramas blend by time of day: switch them on once all five pictures are in (placeholders before) */
-  const panoReady = (): boolean =>
-    panoAll ||
-    (panoAll = PANO.every((k) => (skyMat.uniforms[k]?.value as THREE.Texture | null)?.userData?.loaded === true));
+  /** weights in PANO order → uniforms; returns whether any loaded panorama can be shown */
+  const applyPanoWeights = (w: number[], nowMs: number): boolean => {
+    const u = skyMat.uniforms;
+    let loadedSum = 0;
+    let total = 0;
+    for (let i = 0; i < PANO.length; i++) {
+      const [texKey] = PANO[i]!;
+      const wi = w[i]!;
+      total += wi;
+      if (wi > 0) {
+        panoIdleSince[i] = 0;
+        if (!panoTex[i]) panoTex[i] = u[texKey]!.value = loadTex(PANO[i]![2], true);
+      } else if (panoTex[i]) {
+        if (!panoIdleSince[i]) panoIdleSince[i] = nowMs;
+        else if (nowMs - panoIdleSince[i]! > IDLE_DROP_MS) {
+          panoTex[i]!.dispose();
+          panoTex[i] = u[texKey]!.value = null;
+          panoIdleSince[i] = 0;
+        }
+      }
+      if (wi > 0 && panoTex[i]?.userData.loaded) loadedSum += wi;
+    }
+    const k = loadedSum > 0 ? total / loadedSum : 0;
+    for (let i = 0; i < PANO.length; i++) {
+      const ready = panoTex[i]?.userData.loaded === true;
+      (u[PANO[i]![1]] as { value: number }).value = ready ? w[i]! * k : 0;
+    }
+    return loadedSum > 0;
+  };
+  /** panoramas on (fancy sky): clouds once; the panoramas themselves follow the weights */
   const loadPanoramas = () => {
     if (panoLoaded) return;
     panoLoaded = true;
-    const u = skyMat.uniforms;
-    u.texNight.value = loadTex('sky_night.jpg', true);
-    u.texDawn.value = loadTex('sky_dawn.jpg', true);
-    u.texDay.value = loadTex('sky_day.jpg', true);
-    u.texSunset.value = loadTex('sky_sunset.jpg', true);
-    u.texStorm.value = loadTex('sky_storm.jpg', true);
     for (let i = 0; i < clouds.length; i++) {
       void loadTexture(assetUrl(`sky/cloud_0${i + 1}.png`), { priority: 'far' }).then((tex) => {
         const m = clouds[i]!.material as THREE.MeshBasicMaterial;
@@ -338,16 +372,16 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const panoWanted = fancy;
       if (panoWanted) loadPanoramas();
       const U = skyMat.uniforms as Record<string, { value: number }>;
-      U.panoOn.value = panoWanted && panoLoaded && panoReady() ? 1 : 0;
       const wN = (1 - dusk) * (1 - noonK);
       const wG = dusk * (1 - noonK);
       const clear = 1 - stormK;
       const stormLight = 0.3 + 0.7 * (1 - wN);
-      U.wNight.value = wN * clear;
-      U.wDawn.value = wG * (morning ? 1 : 0) * clear;
-      U.wSunset.value = wG * (morning ? 0 : 1) * clear;
-      U.wDay.value = noonK * clear;
-      U.wStorm.value = stormK * stormLight;
+      // storm panorama is asked for as soon as the weather turns (stormK then ramps up over ~1 s)
+      const stormW = Math.max(stormK, stormTarget > 0 ? 0.001 : 0) * stormLight;
+      const w = panoWanted
+        ? [wN * clear, wG * (morning ? 1 : 0) * clear, noonK * clear, wG * (morning ? 0 : 1) * clear, stormW]
+        : [0, 0, 0, 0, 0];
+      U.panoOn.value = applyPanoWeights(w, nowMs) ? 1 : 0;
       const az = Math.atan2(sz, sx) * 0.15915494 + 0.5;
       U.offSunset.value = 0.62 - az;
       U.offDawn.value = 0.72 - az;

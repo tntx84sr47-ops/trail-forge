@@ -14,7 +14,7 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { createHash } from 'node:crypto';
 import { cpus } from 'node:os';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { classify, variant, targetSize, stemCollisions, inlineManifest } from './asset-rules.mjs';
@@ -22,14 +22,84 @@ import { classify, variant, targetSize, stemCollisions, inlineManifest } from '.
 const here = dirname(fileURLToPath(import.meta.url));
 const clientDir = resolve(here, '..');
 const CACHE = resolve(clientDir, '..', '.cache', 'tf-assets');
-const PIPELINE_VERSION = 'p1-2';
+const PIPELINE_VERSION = 'p1-5';
 
 /* ---------------- worker: one encode job ---------------- */
+
+async function runGlb(job, src) {
+  // Meshopt (EXT_meshopt_compression) + quantized normals / skin weights only. Positions and UVs stay float:
+  // render/models.ts takes mesh.geometry without its node transform and re-projects UVs in world units, and
+  // render/glb-forest.ts bakes matrixWorld into merged geometry — quantized positions/UVs would break both.
+  // Skins are never merged: identical skins merged would make the character meshes share one THREE.Skeleton,
+  // which actors/glb-hero.ts & co. were not written for.
+  const { NodeIO, PropertyType } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS, EXTMeshoptCompression } = await import('@gltf-transform/extensions');
+  const { dedup, prune, quantize, reorder, resample } = await import('@gltf-transform/functions');
+  const { MeshoptEncoder, MeshoptDecoder } = await import('meshoptimizer');
+  await MeshoptEncoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+  const log = console.log;
+  const warn = console.warn;
+  console.log = console.warn = () => {};
+  try {
+    const doc = await io.readBinary(new Uint8Array(src));
+    // quantize() dedups skins internally; distinct names keep every skin (and its THREE.Skeleton) separate
+    doc.getRoot().listSkins().forEach((sk, i) => sk.getName() || sk.setName(`skin_${i}`));
+    await doc.transform(
+      dedup({ propertyTypes: [PropertyType.ACCESSOR, PropertyType.MESH, PropertyType.TEXTURE, PropertyType.MATERIAL] }),
+      prune(),
+      resample(),
+      reorder({ encoder: MeshoptEncoder, target: 'size' }),
+      quantize({ pattern: /^(NORMAL|TANGENT|WEIGHTS_\d+)$/, quantizeNormal: 8, quantizeWeight: 8 }),
+    );
+    doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+    const out = Buffer.from(await io.writeBinary(doc));
+    return { orig: out.length < src.length ? out : null, meta: { w: 0, h: 0, alpha: false } };
+  } finally {
+    console.log = log;
+    console.warn = warn;
+  }
+}
+
+/**
+ * P1 stage 3: dist/precache.json for the service worker — every file the game may need with a content hash, in groups:
+ *   shell  JS / CSS / wasm / fonts / manifest / icons: cached at install (offline start)
+ *   game   KTX2, models, UI pictures, data: fetched in the background once the start scene is in (offline world)
+ *   extra  music and the rest: cached when first used
+ * An update copies every file whose hash did not change from the old cache, so a deploy re-downloads only what changed.
+ */
+function writePrecache(dist, manifest) {
+  const files = {};
+  const group = (rel) => {
+    if (/\.(js|css|wasm|woff2|webmanifest)$/.test(rel) || /^(icon-192\.png|favicon\.svg|icons\.svg)$/.test(rel)) return 's';
+    if (/\.(mp3|ogg|wav|m4a)$/.test(rel)) return 'x';
+    if (/\.(ktx2|glb|json|svg)$/.test(rel)) return 'g';
+    if (/\.webp$/.test(rel)) {
+      // WebP twins of KTX2 textures are only for software GL / no WebAssembly: not worth a phone's background download
+      const twin = Object.keys(manifest.a).find((k) => k.replace(/\.[^.]+$/, '') === rel.replace(/\.webp$/, ''));
+      return twin && manifest.a[twin].k ? 'x' : 'g';
+    }
+    if (/\.(png|jpe?g|avif)$/.test(rel)) return 'g';
+    return 'x';
+  };
+  for (const r of readdirSync(dist, { recursive: true })) {
+    const rel = String(r).split(sep).join('/');
+    const abs = join(dist, rel);
+    if (!statSync(abs).isFile()) continue;
+    if (/^(sw\.js|precache\.json|version\.json|index\.html|asset-manifest\.json)$/.test(rel) || rel.endsWith('.map')) continue;
+    const buf = readFileSync(abs);
+    files[rel] = [createHash('sha1').update(buf).digest('hex').slice(0, 12), buf.length, group(rel)];
+  }
+  writeFileSync(join(dist, 'precache.json'), JSON.stringify({ files }));
+  const sum = (g) => Object.values(files).filter((f) => f[2] === g).reduce((a, f) => a + f[1], 0) / 1048576;
+  console.log(`[assets] precache: shell ${sum('s').toFixed(2)} MB, game ${sum('g').toFixed(2)} MB, extra ${sum('x').toFixed(2)} MB`);
+}
 
 async function runJob(job) {
   const sharp = (await import('sharp')).default;
   const src = readFileSync(job.src);
   const out = {};
+  if (job.op === 'glb') return runGlb(job, src);
   const meta = await sharp(src).metadata();
   const w0 = meta.width;
   const h0 = meta.height;
@@ -181,7 +251,7 @@ async function main() {
       continue;
     }
     if (c.op === 'copy') continue;
-    if (!/\.(jpe?g|png)$/i.test(rel)) continue;
+    if (c.op === 'glb' ? !/\.glb$/i.test(rel) : !/\.(jpe?g|png)$/i.test(rel)) continue;
     jobs.push({ id: jobs.length, rel, src: join(publicDir, rel), op: c.op, rule: c.rule, keepOriginal: c.keepOriginal });
   }
 
@@ -244,10 +314,19 @@ async function main() {
   const manifest = { v: 1, a: {} };
   let before = 0;
   let after = 0;
+  let glbBefore = 0;
+  let glbAfter = 0;
   for (const j of jobs) {
     const out = results[j.id];
     const origPath = join(dist, j.rel);
     const origSize = statSync(origPath).size;
+    if (j.op === 'glb') {
+      // models keep their name: the loader patch (src/assets/gltf.ts) brings the meshopt decoder
+      if (out.orig) writeFileSync(origPath, out.orig);
+      glbBefore += origSize;
+      glbAfter += statSync(origPath).size;
+      continue;
+    }
     before += origSize;
     const entry = { s: [out.meta.w, out.meta.h] };
     if (out.ktx2) {
@@ -255,6 +334,22 @@ async function main() {
       entry.k = 1;
       entry.c = out.meta.avg;
       after += out.ktx2.length;
+    }
+    if (j.op === 'web' && config.webInPlace && out.webp && !(out.orig && out.orig.length <= out.webp.length)) {
+      // One file per UI picture: the WebP bytes go under the original name, so every reference by name — code that
+      // P1 may not edit, innerHTML, CSS — keeps working; browsers decode <img>/CSS/Image() by content, not extension.
+      writeFileSync(origPath, out.webp);
+      entry.x = 1;
+      after += out.webp.length;
+      manifest.a[j.rel] = entry;
+      continue;
+    }
+    if (j.op === 'web' && config.webInPlace) {
+      // the re-compressed original is already the smallest: ship only it
+      if (out.orig) writeFileSync(origPath, out.orig);
+      after += statSync(origPath).size;
+      manifest.a[j.rel] = entry;
+      continue;
     }
     if (out.webp) {
       writeFileSync(join(dist, variant(j.rel, 'webp')), out.webp);
@@ -279,13 +374,21 @@ async function main() {
   const indexPath = join(dist, 'index.html');
   writeFileSync(indexPath, inlineManifest(readFileSync(indexPath, 'utf8'), manifest));
 
-  // Basis transcoder for KTX2Loader
-  const basisSrc = join(clientDir, 'node_modules', 'three', 'examples', 'jsm', 'libs', 'basis');
-  mkdirSync(join(dist, 'basis'), { recursive: true });
-  for (const f of ['basis_transcoder.js', 'basis_transcoder.wasm']) copyFileSync(join(basisSrc, f), join(dist, 'basis', f));
+  // Source maps (vite `sourcemap: 'hidden'`) stay out of the deployed site: moved to client/dist-maps
+  const maps = resolve(clientDir, 'dist-maps');
+  rmSync(maps, { recursive: true, force: true });
+  for (const rel of readdirSync(dist, { recursive: true })) {
+    if (!String(rel).endsWith('.map')) continue;
+    const to = join(maps, String(rel));
+    mkdirSync(dirname(to), { recursive: true });
+    renameSync(join(dist, String(rel)), to);
+  }
+
+  writePrecache(dist, manifest);
 
   const mb = (b) => (b / 1048576).toFixed(2);
   console.log(`[assets] pictures ${mb(before)} MB → ${mb(after)} MB (all variants); excluded ${mb(excludedBytes)} MB of unused files`);
+  if (glbBefore) console.log(`[assets] models ${mb(glbBefore)} MB → ${mb(glbAfter)} MB (meshopt)`);
 }
 
 if (isMainThread) {
