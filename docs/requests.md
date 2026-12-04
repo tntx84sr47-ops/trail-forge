@@ -45,3 +45,7 @@
   - The desync probe (`viewerHash`) stays valid: it hashes the baseline it sent.
   - Once the W7 hook (`RoomSimOpts.worldV`) is in, this hook covers every v2 room.
   - **Done** (COMBAT claude5, 2026-12-04): first line of `viewFor`, v2 only. `tests/b1-room-v2.test.ts` checks that every phone's held state hashes to the server baseline.
+- T-36 W7 restart guard (WORLD → COMBAT `server/world/room-sim.ts`, Lead `server/world/hub.ts` L14), 2026-12-04. `tests/world2-w7-restart.test.ts` pins the restart contract: `new RoomSim({ seed, worldV: snapshotWorldV(saved), save: saved })` brings a v2 room back byte-identical.
+  - **Latent data-loss path.** The RoomSim constructor ignores `this.game.deserialize(opts.save)` returning `false`. A v2 snapshot loaded without `worldV`, which is today's `hub.sim()`, gives a fresh v1 world, and the next autosave (`store.put('sim:' + code, sim.save())`) overwrites the v2 world. The same happens to a v1 snapshot loaded with `worldV: 2`. No v2 room exists yet, because `createRoom` has no `worldV`, so nothing has been lost.
+  - **Requested 1-line guard in room-sim, so the version always comes from the save when there is one:** `const worldV = opts.save ? snapshotWorldV(opts.save) : (opts.worldV ?? 1);`, used for `this.v2` and `createGame`. `snapshotWorldV` is in `shared/migrate/world-version.ts`.
+  - With that guard, hub hook 2 only needs `worldV: roomWorldV(m.worldV)` in `createRoom` and `worldV: r.worldV ?? 1` in `roomView()`.
