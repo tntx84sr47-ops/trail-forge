@@ -57,3 +57,8 @@ Report-окно «fail» в первых прогонах — артефакт �
 Custom-раскладка, вложенные окна (ремонт/сравнение/шансы), очередь крафта, квест, диалог, рынок, стройка, хранилище, навыки, поместье, карта, настройки, чат, сохранения, титул/профиль/создатель/выбор мира с реальным длинным контентом; сравнение деплоя на 874x402/844x390; физический iPhone.
 
 Статус: IN REVIEW (находки #1–#6 — BLOCKED на правки Lead, повторный прогон после них).
+
+## G25 fix: story card no longer covers HUD (panels.css, Grok zone)
+
+`.q1-scene` moved: bottom offset +92px (above hotbar and chapter bar), width `min(620px, 100vw - 520px)` (between stick/orb zones), `max-height: calc(100vh - 170px)`.
+G25 956x440 EN/RU x normal/left-hand/max-scale re-run (`docs/qa/g25-live-hud-cardcss.json`): FAIL 66 -> 12; all hotbar-slot and Action-orb "story card" fails gone. Remaining 12 are the minimap (dead tap; design decision, see above). G26 story-over-Aim/Fire check PASS. 844x390 verified by screenshot (`docs/shots/g25/story-card-fixed-844x390.png`) only; full 844/874 matrix re-run not done.

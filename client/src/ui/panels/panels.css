@@ -19,7 +19,7 @@
 
 .q1-reading { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(8,14,11,.82); border: 1px solid rgba(255,255,255,.2); font: 600 15px Outfit, system-ui, sans-serif; }
 
-.q1-scene { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 2px); transform: translateX(-50%); width: min(620px, calc(100vw - 340px)); min-width: 300px; max-height: 70vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 8px; border-radius: 16px; background: rgba(10,16,12,.94); border: 1px solid #c4a15a; box-shadow: 0 8px 30px rgba(0,0,0,.55); z-index: 50; cursor: pointer; touch-action: manipulation; }
+.q1-scene { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 92px); transform: translateX(-50%); width: min(620px, calc(100vw - 520px)); min-width: 300px; max-height: calc(100vh - 170px); box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 8px; border-radius: 16px; background: rgba(10,16,12,.94); border: 1px solid #c4a15a; box-shadow: 0 8px 30px rgba(0,0,0,.55); z-index: 50; cursor: pointer; touch-action: manipulation; }
 .q1-who { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .q1-who b { color: #f3d27a; font-weight: 700; }
 .q1-who i { margin-left: auto; font-style: normal; opacity: .6; font-size: 13px; }
