@@ -1,5 +1,6 @@
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 import { MobRender } from './combat/mob-render';
+import { QuestSiteMarkers } from './render/gfx/quest-site-markers';
 import { BossRender } from './combat/boss-render';
 import { DropRender } from './world/drops';
 import './style.css';
@@ -327,6 +328,8 @@ function applyQuality() {
 }
 
 const scene = new THREE.Scene();
+const questSiteMarkers = new QuestSiteMarkers();
+scene.add(questSiteMarkers.group);
 const sky = createSky(scene);
 const weather = new WeatherFx();
 scene.add(weather.group);
@@ -1409,6 +1412,7 @@ function frame(now: number) {
   }
 
   // SSAO/bloom can paint a black frame on many mobile GPUs — only use on desktop high
+  questSiteMarkers.update(game);
   const useComposer = !!(
     !graphicsRequested(location.search) && // New lighting is direct-only until matched device QA.
     composer &&
