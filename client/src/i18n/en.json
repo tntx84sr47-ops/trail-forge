@@ -1155,5 +1155,11 @@
   "items.lv_title": "Level and XP",
   "items.lv_next": "Next",
   "items.lv_gather": "Gather speed",
-  "items.lv_yield": "Yield"
+  "items.lv_yield": "Yield",
+  "toast.market_no_coins": "The village can't pay that now (it has {coins} 🪙). Try later or sell less",
+  "toast.market_no_coins.kid": "The village has no coins for that now",
+  "market.no_coins": "This village has only {coins} 🪙 — it can't pay for the pack yet",
+  "market.no_coins_short": "no coins",
+  "market.route_unfunded": "destination can't pay right now",
+  "market.treasury": "Village treasury: {coins} 🪙 — it pays for what you sell from this"
 }

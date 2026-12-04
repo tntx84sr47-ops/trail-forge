@@ -175,6 +175,7 @@ describe('E1 trade packs', () => {
     const { from, to, key } = pair(r);
     village(r, from).stock[key] = 60;
     village(r, to).stock[key] = 12;
+    village(r, to).stock.coins = 1000; // E0: the buyer village pays from its treasury (funded case; unfunded in items-e0)
     acct(r, 'dad').coins = 500;
     gotoVillage(r, 'dad', from);
     expect(packSpeedMul(r.game.state, 'dad')).toBe(1);

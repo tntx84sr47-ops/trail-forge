@@ -1155,5 +1155,11 @@
   "items.lv_title": "Уровень и опыт",
   "items.lv_next": "Следующий",
   "items.lv_gather": "Скорость добычи",
-  "items.lv_yield": "Выход"
+  "items.lv_yield": "Выход",
+  "toast.market_no_coins": "Деревне сейчас нечем заплатить (у неё {coins} 🪙). Попробуйте позже или продайте меньше",
+  "toast.market_no_coins.kid": "У деревни сейчас нет монет на это",
+  "market.no_coins": "У деревни только {coins} 🪙 — за груз пока заплатить не может",
+  "market.no_coins_short": "нет монет",
+  "market.route_unfunded": "там сейчас нечем заплатить",
+  "market.treasury": "Казна деревни: {coins} 🪙 — из неё она платит за то, что вы продаёте"
 }
