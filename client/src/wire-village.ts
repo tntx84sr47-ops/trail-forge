@@ -14,7 +14,7 @@ import type { VillageState } from '@shared/villages/types.ts';
 
 export interface VillageStageCtx {
   game: {
-    state: { quality: string; batterySaver?: boolean; timeOfDay: number; player: { position: { x: number; z: number } }; villages: VillageState[] };
+    state: { quality: string; batterySaver?: boolean; timeOfDay: number; player: { position: { x: number; z: number } }; villages: VillageState[]; resources?: readonly { x: number; z: number }[] };
     heightAt(x: number, z: number): number;
     waterLevel: number;
   };
@@ -130,7 +130,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
           stop();
           const vs = s.villages.find((x) => x.id === v.id)!;
           current = v.id;
-          points = lifePoints(v, ctx.game.heightAt, ctx.game.waterLevel);
+          points = lifePoints(v, ctx.game.heightAt, ctx.game.waterLevel, s.resources ?? []);
           life ??= bindVillageLife(host);
           life.startVillageLife(G6_VILLAGE[v.id]!, TIER_DENSITY[vs.tier] * (s.quality === 'low' ? 0.75 : 1));
         }
