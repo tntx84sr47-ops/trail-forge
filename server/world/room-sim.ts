@@ -7,6 +7,7 @@ export const SEED_HOST = 'p1';
 import { diffJson, hashJson } from '../../shared/multi.ts';
 import { onGameEvent as questOnEvent } from '../../shared/quests.ts';
 import { combatWire, roundWire, type WireDiff } from './wire.ts';
+import { interestView } from '../../shared/world/interest.ts';
 import { ensureCombat } from '../../shared/combat/mobs.ts';
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
@@ -38,6 +39,8 @@ export interface RoomSimOpts {
   seed?: number;
   mapId?: 'moontrail' | 'florida';
   hardcore?: boolean;
+  /** T-36 W7: world version of the room (hub passes `roomWorldV` / `snapshotWorldV`); absent = v1. */
+  worldV?: 1 | 2;
   /** Serialized world from `save()`. */
   save?: string;
   /** K2: record a replayable room log (tests, dev servers). */
@@ -99,11 +102,14 @@ export class RoomSim {
 
   /** K2: virtual clock start (recording / replay only); null = the real clock. */
   private readonly clock0: number | null;
+  /** T-36 W9: the room was built as world v2 (the hub passes worldV); frames then use the interest policy. */
+  private readonly v2: boolean;
 
   constructor(opts: RoomSimOpts = {}) {
     this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
+    this.v2 = opts.worldV === 2;
     this.log = opts.record ? { v: 1, opts: { ...opts, record: false, clock0: this.clock0! }, entries: [], hashes: {} } : null;
-    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail' }));
+    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV: opts.worldV ?? 1 }));
     this.timed(() => {
       if (opts.save) this.game.deserialize(opts.save);
       // B1 K7: the room mode sets the rules every time the room loads. A Family room is always Family (it used to stay on
@@ -330,6 +336,8 @@ export class RoomSim {
 
   private viewFor(id: string, cur: { [k: string]: Json }, base: { [k: string]: Json } | null, far: boolean): Json {
     const me = (this.game.playerView(id)?.player.position ?? { x: 0, z: 0 }) as { x: number; z: number };
+    // T-36 W9: v2 rooms (built with opts.worldV = 2) use WORLD's interest policy (drawn entities exact, 38–44 % fewer bytes); v1 keeps the 50 m AOI.
+    if (this.v2) return interestView(cur, base, me, this.viewers.get(id)?.n ?? 0);
     const view: { [k: string]: Json } = { ...cur };
     const R2 = AOI_RADIUS * AOI_RADIUS;
     for (const key of ['animals', 'npcs', 'caravans']) {

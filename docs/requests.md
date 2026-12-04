@@ -33,6 +33,7 @@
   2. Hub owner, `server/world/hub.ts`: `Room.worldV?: 1 | 2`; in `createRoom`, `worldV: roomWorldV(m.worldV)` in the room record; in `sim()`, `new RoomSim({ …, worldV: r.worldV ?? snapshotWorldV(saved) })`; in `roomView()`, `worldV: r.worldV ?? 1`. Old rooms have no field and stay v1.
   3. Grok, `client/src/start/flow.ts` `enterWorld`: `sessionStorage.setItem(NET_WORLD_KEY, JSON.stringify({ seed: w.seed, mapId: w.mapId, worldV: w.worldV ?? 1 }))` with `WorldInfo.worldV` from `roomView.worldV`; on the new-world screen (adults only) a choice "Большой мир v2 / Big world v2" sending `createRoom {…, worldV: 2}`. `client/src/main.ts` already boots `net.worldV` (bootWorldV), so nothing else changes on the client.
   WORLD then adds the node-server restart test and the two-phone v2 e2e.
+  - **Hook 1 done** (COMBAT claude5, 2026-12-04): `RoomSimOpts.worldV`, passed to createGame and kept in the K2 log. Hooks 2–3 (hub, client) are still open.
 - T-36 W9 interest management (WORLD → COMBAT) · `shared/world/interest.ts` exports `interestView(cur, base, me, n, policy = WORLD_INTEREST)`. It is pure and has the same inputs as room-sim's private `viewFor`, plus the viewer's frame counter. In a 3-player v2 room it sends 38–44 % fewer bytes than the 50 m AOI, and every entity a phone draws is exact (docs/qa/BANDWIDTH-W9.md). **Exact hook requested** in `server/world/room-sim.ts`, about 5 lines:
   ```ts
   import { interestView } from '../../shared/world/interest.ts';
@@ -43,3 +44,4 @@
   - `addViewer` passes `base = null`, so the first frame is still the full state.
   - The desync probe (`viewerHash`) stays valid: it hashes the baseline it sent.
   - Once the W7 hook (`RoomSimOpts.worldV`) is in, this hook covers every v2 room.
+  - **Done** (COMBAT claude5, 2026-12-04): first line of `viewFor`, v2 only. `tests/b1-room-v2.test.ts` checks that every phone's held state hashes to the server baseline.
