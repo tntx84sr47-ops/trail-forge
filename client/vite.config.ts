@@ -31,8 +31,19 @@ function loadingTips() {
   };
 }
 
+/** P1 stage 3: dist/version.json — the page compares it with its own build to offer "new version, reload". */
+function versionFile() {
+  return {
+    name: 'tf-version-file',
+    apply: 'build' as const,
+    generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: string }) => void }) {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ sha: buildSha() }) });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [loadingTips()],
+  plugins: [loadingTips(), versionFile()],
   base: './',
   define: {
     'import.meta.env.VITE_TF_SERVER': JSON.stringify(serverUrl()),
@@ -58,7 +69,8 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    sourcemap: true,
+    // P1: maps are built but not linked from the bundle; build-assets.mjs moves them to client/dist-maps (not deployed)
+    sourcemap: 'hidden',
     chunkSizeWarningLimit: 1200,
   },
 });

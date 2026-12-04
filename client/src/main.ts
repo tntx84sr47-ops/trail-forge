@@ -1,3 +1,4 @@
+import './assets/gltf'; // P1: meshopt decoder for every GLTFLoader (models are compressed at build time)
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 import { MobRender } from './combat/mob-render';
 import { QuestSiteMarkers } from './render/gfx/quest-site-markers';
@@ -515,6 +516,21 @@ function refreshTfApi() {
     /** P1: GPU memory — GL allocations (with ?mem / ?bench) and the scene's textures/geometries. */
     gpuMem() {
       return gpuMemory(scene, renderer);
+    },
+    /** P1 debug: unique geometries reachable from the scene, grouped by type + ancestor names. */
+    sceneGeoms() {
+      const seen = new Map<string, number>();
+      const uniq = new Set<unknown>();
+      scene.traverse((o) => {
+        const g = (o as THREE.Mesh).geometry;
+        if (!g || uniq.has(g)) return;
+        uniq.add(g);
+        let n = o.name || o.type; let p = o.parent; let d = 0;
+        while (p && d < 3) { n = (p.name || p.type) + '/' + n; p = p.parent; d++; }
+        const k = g.type + ' ' + n.replace(/\d+/g, '#');
+        seen.set(k, (seen.get(k) ?? 0) + 1);
+      });
+      return { unique: uniq.size, top: [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12) };
     },
     /** P1: texture loader counters (KTX2 / fallbacks / failures / bytes, queue length) */
     assets() {

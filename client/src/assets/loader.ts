@@ -83,7 +83,7 @@ export function initAssetLoader(r: THREE.WebGLRenderer): void {
     const name = String((dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
     if (/swiftshader|llvmpipe|software/i.test(name) && !q.has('ktx')) throw new Error(`software GL (${name})`);
     ktx2 = new KTX2Loader();
-    ktx2.setTranscoderPath(new URL('basis/', new URL(import.meta.env?.BASE_URL ?? './', document.baseURI)).href);
+    // transcoder: KTX2Loader's own default — Vite ships basis_transcoder.{js,wasm} hashed next to the bundle
     // phones: two transcoder workers are enough and leave cores to the game
     ktx2.setWorkerLimit(Math.min(2, Math.max(1, (navigator.hardwareConcurrency || 4) - 2)));
     ktx2.detectSupport(r);
@@ -224,8 +224,16 @@ function load(url: string, pri: number): Promise<Loaded> {
     }
   });
   inflight.set(key, p);
+  if (pri === 0) {
+    boot.total++;
+    const done = () => void boot.done++;
+    p.then(done, done);
+  }
   return p;
 }
+
+/** Start-scene work counted for the #boot progress bar: core textures + models (see bootProgress). */
+const boot = { total: 0, done: 0 };
 
 function img(image: HTMLImageElement): Loaded {
   return { kind: 'img', image, bytes: image.width * image.height * 4 };
@@ -344,6 +352,13 @@ export class TextureLoaderAdapter {
 
 let modelsInFlight = 0;
 let modelsTracked = false;
+let coreSettled = false;
+
+/** 0…1: share of the start scene's textures and models that are in (drives the #boot bar). 1 once coreReady. */
+export function bootProgress(): number {
+  if (coreSettled) return 1;
+  return boot.total ? Math.min(1, boot.done / boot.total) : 0;
+}
 
 /** Count .glb / .gltf files in flight through THREE.DefaultLoadingManager (every GLTFLoader in the game uses it). */
 export function trackModelLoads(): void {
@@ -355,15 +370,24 @@ export function trackModelLoads(): void {
   const err = m.itemError.bind(m);
   const isModel = (u: string) => /\.(glb|gltf)(\?|$)/i.test(u);
   m.itemStart = (u: string) => {
-    if (isModel(u)) modelsInFlight++;
+    if (isModel(u)) {
+      modelsInFlight++;
+      if (!coreSettled) boot.total++;
+    }
     start(u);
   };
   m.itemEnd = (u: string) => {
-    if (isModel(u)) modelsInFlight = Math.max(0, modelsInFlight - 1);
+    if (isModel(u)) {
+      modelsInFlight = Math.max(0, modelsInFlight - 1);
+      if (!coreSettled) boot.done++;
+    }
     end(u);
   };
   m.itemError = (u: string) => {
-    if (isModel(u)) modelsInFlight = Math.max(0, modelsInFlight - 1);
+    if (isModel(u)) {
+      modelsInFlight = Math.max(0, modelsInFlight - 1);
+      if (!coreSettled) boot.done++;
+    }
     err(u);
   };
 }
@@ -389,5 +413,6 @@ export function afterFirstFrame(): void {
     while (modelsInFlight > 0) await new Promise((r) => setTimeout(r, 50));
     st.coreReady = true;
     st.coreAt = performance.now();
+    coreSettled = true;
   });
 }

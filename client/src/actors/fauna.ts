@@ -6,6 +6,7 @@ import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
 import { joint, into, mergeStatic } from './character';
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
+import { disposeOwnedGeometry } from '../render/dispose.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 
 function M(c: number | string, rough = 0.85) {
@@ -464,6 +465,7 @@ export class FaunaView {
     for (const [id, m] of this.animals) {
       if (!animalKeep.has(id)) {
         this.group.remove(m);
+        disposeOwnedGeometry(m);
         this.animals.delete(id);
       }
     }
@@ -478,6 +480,7 @@ export class FaunaView {
     for (const [id, m] of this.horses) {
       if (!horseKeep.has(id)) {
         this.group.remove(m);
+        disposeOwnedGeometry(m);
         this.horses.delete(id);
       }
     }
@@ -499,6 +502,7 @@ export class FaunaView {
     for (const [id, m] of this.npcs) {
       if (!alive.has(id)) {
         this.group.remove(m);
+        disposeOwnedGeometry(m);
         this.npcs.delete(id);
       }
     }
@@ -512,6 +516,7 @@ export class FaunaView {
     for (const [id, m] of this.npcs) {
       if (!nearNpcIds.has(id)) {
         this.group.remove(m);
+        disposeOwnedGeometry(m);
         this.npcs.delete(id);
       }
     }

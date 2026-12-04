@@ -1,10 +1,26 @@
 import { cssImage } from '../assets/manifest';
+import { bootProgress } from '../assets/loader';
 /** Set-7 painted art: URLs relative to the app base, plus the boot screen / menu backgrounds. */
 export const assetUrl = (path: string): string => `${import.meta.env.BASE_URL ?? './'}assets/${path}`;
 
 const BOOT_MIN_MS = 1500;
 
-/** Fade the loading picture out once the first frame is ready, but never show it for less than 1.5 s. */
+/** P1: the #boot bar shows real progress — the start scene's textures and models (assets/loader.ts bootProgress). */
+function bootBar(): void {
+  const el = document.getElementById('boot');
+  const bar = el?.querySelector<HTMLElement>('.boot-bar');
+  if (!el || !bar || el.classList.contains('done')) return;
+  bar.classList.add('det');
+  bar.style.setProperty('--p', (0.12 + 0.88 * bootProgress()).toFixed(3));
+  window.setTimeout(bootBar, 120);
+}
+if (typeof document !== 'undefined') bootBar();
+
+/**
+ * Fade the loading picture out once the first frame is ready, but never show it for less than 1.5 s.
+ * (Holding it until the start scene's textures are in was tried in P1 stage 2: +0.5 s to playable on the
+ * measure-load emulation, so the world shows at once and the textures sharpen in place — docs/LOAD.md.)
+ */
 export function dismissBoot(): void {
   const el = document.getElementById('boot');
   if (!el || el.classList.contains('done')) return;
