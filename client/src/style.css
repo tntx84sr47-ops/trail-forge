@@ -1324,3 +1324,10 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .center-dot.aiming { background: #ffe08a; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; }
 .center-dot.on-target { background: #ff5a4a; }
 .reticle { top: 50% !important; }
+
+/* OWNER: quiet hip dot, minimal ADS ring. Geometry is unchanged: the centre is the shot ray. */
+.center-dot,.center-dot.aiming { width:3px; height:3px; margin:-1.5px 0 0 -1.5px; box-shadow:0 0 0 1px rgba(0,0,0,.42); opacity:.48; }
+.center-dot.aiming { opacity:.68; }
+.reticle,.reticle.aiming { box-sizing:border-box; width:14px; height:14px; margin:-7px 0 0 -7px; border-width:1px; opacity:.58; box-shadow:0 0 0 1px rgba(0,0,0,.22); }
+.reticle::before,.reticle::after { display:none; }
+.center-dot.on-target,.reticle.on-target { opacity:.82; }

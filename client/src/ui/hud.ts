@@ -1,4 +1,5 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
+import {headBlocksReticle,reticleMode} from '../render/gfx/reticle-model';
 import { exchangeOf } from '@shared/market.ts';
 import { marketHtml, bindMarket, exchangeHtml, bindExchange, e1Signature, marketHint } from './e1-ui';
 import { mountPanels } from './panels';
@@ -3763,22 +3764,27 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       labText.textContent = `${Math.round(g.state.labor.points)}/${g.state.labor.max}`;
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       aimBtn.style.display = ranged ? 'grid' : 'none';
-      // Crosshair at the predicted impact point whenever a ranged tool is in hand (owner: "see where you shoot")
+      // OWNER: exploration/gathering has no screen-centre dot. Shooter uses its actual centre ray.
       const path = g.state.aimPath;
-      const shooter = tool === 'dart_rifle' || tool === 'net_gun';
-      reticle.hidden = !shooter;
-      reticle.classList.toggle('aiming', g.state.player.aiming);
+      const pAim = g.state.player;
+      const hp = pAim.position;
+      const headY = hp.y + (pAim.crouching ? .45 : .55);
+      // During the shoulder transition / a compressed camera boom, suppress rather than shift a false aim point.
+      const overlap = g.state.cameraMode !== 'first' && hudProjector
+        ? headBlocksReticle(hudProjector(hp.x,headY,hp.z),hudProjector(hp.x,headY+.22,hp.z),window.innerWidth,window.innerHeight)
+        : false;
+      const aimMode = reticleMode(tool,pAim.aiming,!!g.state.panel || !!g.state.dialog,overlap);
+      reticle.hidden = !aimMode.ring;
+      reticle.classList.toggle('aiming', pAim.aiming);
       reticle.classList.toggle('on-target', !!g.state.aimTargetId);
-      // Owner: a small dot in the exact middle of the screen with every tool and weapon (that is where the tool points);
-      // the shooter's ring sits on the same spot and turns red over an animal. The shot itself flies through this point.
-      centerDot.hidden = !!g.state.panel || !!g.state.dialog;
-      centerDot.classList.toggle('aiming', g.state.player.aiming);
+      centerDot.hidden = !aimMode.dot;
+      centerDot.classList.toggle('aiming', pAim.aiming);
       centerDot.classList.toggle('on-target', !!g.state.aimTargetId);
-      if (shooter) {
+      if (aimMode.ring) {
         reticle.style.left = '50%';
         reticle.style.top = '50%';
       }
-      if (g.state.player.aiming && path.length > 2 && hudProjector) {
+      if (aimMode.trajectory && path.length > 2 && hudProjector) {
         aimPathEl.style.display = 'block';
         const w = window.innerWidth;
         const h = window.innerHeight;
