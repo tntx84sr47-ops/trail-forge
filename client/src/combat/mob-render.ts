@@ -12,6 +12,8 @@ import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
 import type { Clip } from '../mobs/recipes';
 import artJson from '../../../data/art-manifest/mobs.json';
 import { decalFor } from './tele-shape';
+import { Smoother } from './smooth';
+import { registerCombatLayer } from './layers';
 import { FieldRender } from './field-render';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
@@ -36,6 +38,8 @@ const CLIP: Record<MobMode, Clip> = {
 export class MobRender {
   private readonly views = new Map<string, CreatureView>();
   private readonly tele: Telegraphs;
+  /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
+  private readonly smooth = new Smoother();
   private readonly root = new THREE.Group();
   private lightT = 0;
   private readonly heightAt: (x: number, z: number) => number;
@@ -45,7 +49,9 @@ export class MobRender {
     this.heightAt = heightAt;
     this.root.name = 'b1-mobs';
     scene.add(this.root);
+    registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
+    registerCombatLayer(this.tele.mesh);
     this.field = new FieldRender(this.root, heightAt);
   }
 
@@ -95,13 +101,15 @@ export class MobRender {
         this.views.set(m.uid, v);
         this.root.add(v.group);
       }
-      v.group.position.set(m.x, m.y, m.z);
-      v.group.rotation.y = m.yaw;
+      const sp = this.smooth.follow(m.uid, m, dt);
+      v.group.position.set(sp.x, sp.y, sp.z);
+      v.group.rotation.y = sp.yaw;
       v.setState(CLIP[m.mode] ?? 'idle');
       v.setMode(state.familyMode ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
       v.update(dt, cam);
     }
+    this.smooth.keep(alive);
     for (const [uid, v] of this.views) {
       if (alive.has(uid)) continue;
       v.dispose();

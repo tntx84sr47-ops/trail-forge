@@ -5,7 +5,7 @@ import { createGame, TICK_DT, type CharId, type Game, type GameCommand, type Gam
 
 export const SEED_HOST = 'p1';
 import { diffJson } from '../../shared/multi.ts';
-import { roundWire, type WireDiff } from './wire.ts';
+import { combatWire, roundWire, type WireDiff } from './wire.ts';
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -157,8 +157,13 @@ export class RoomSim {
   // old values, refreshed every FAR_EVERY emissions), then sends only the difference to the baseline.
   private viewers = new Map<string, { base: Json; n: number }>();
 
+  /** B1 C3: send the compact combat section (tests flip it off to measure the saving). */
+  static compactCombat = true;
+
   private curState(): { [k: string]: Json } {
-    return roundWire(JSON.parse(this.game.serialize()).state as Json) as { [k: string]: Json };
+    const cur = roundWire(JSON.parse(this.game.serialize()).state as Json) as { [k: string]: Json };
+    if (RoomSim.compactCombat && cur.combat) cur.combat = combatWire(cur.combat)!;
+    return cur;
   }
 
   /** Register a viewer and return the full state it must start from. */
@@ -190,6 +195,23 @@ export class RoomSim {
     }
     if (!far && base) {
       for (const key of SLOW_KEYS) if (key in base) view[key] = base[key]!;
+    }
+    // B1 C3: mobs beyond the viewer's interest radius keep their last sent values between refresh rounds
+    // (bosses are few and always fresh; spawns, despawns and mode changes still go out at once).
+    const cb = cur.combat as { [k: string]: Json } | undefined;
+    const ob = base?.combat as { [k: string]: Json } | undefined;
+    if (!far && cb && ob && Array.isArray(cb.mobs) && Array.isArray(ob.mobs)) {
+      const old = ob.mobs as { [k: string]: Json }[];
+      view.combat = {
+        ...cb,
+        mobs: (cb.mobs as { [k: string]: Json }[]).map((e, i) => {
+          const o = old[i];
+          if (!o || o.uid !== e.uid || o.mode !== e.mode) return e;
+          const dx = (e.x as number) - me.x;
+          const dz = (e.z as number) - me.z;
+          return dx * dx + dz * dz <= R2 ? e : o;
+        }),
+      };
     }
     return view;
   }

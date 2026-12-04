@@ -62,3 +62,63 @@ export function applyWire(base: Json, w: WireDiff): Json {
     del: w.del.map((p) => p.split('/')),
   });
 }
+
+// ── B1 stage 2b C3: compact combat section ────────────────────────────────────────────────────
+/** Boss mechanic memory keys a client needs besides station arrays (everything else is server bookkeeping). */
+const BOSS_MEM_KEEP = new Set(['air', 'held', 'given', 'lights']);
+const r1 = (v: Json | undefined): Json => (typeof v === 'number' ? round1(v) : (v ?? null));
+const pickNum = (o: { [k: string]: Json }, keys: string[], round: (v: Json | undefined) => Json, out: { [k: string]: Json }) => {
+  for (const k of keys) if (o[k] !== undefined) out[k] = round(o[k]);
+};
+
+/**
+ * The combat part of the world as it goes on the wire: only what clients draw. Server-only fields (RNG, sequence,
+ * timers inside a mode, aim, home of mobs, tactic memory, swing cooldowns, arena records) never leave the server,
+ * positions are 10 cm / 0.1 rad (the client interpolates), bars are whole points. Before this, every mob and boss
+ * sent its mode timer `t` every tick.
+ */
+export function combatWire(c: Json | undefined): Json | undefined {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return c;
+  const src = c as { [k: string]: Json };
+  const out: { [k: string]: Json } = {};
+  const int = (v: Json | undefined): Json => (typeof v === 'number' ? Math.round(v) : (v ?? null));
+  const mobs = Array.isArray(src.mobs) ? (src.mobs as { [k: string]: Json }[]) : [];
+  out.mobs = mobs.map((m) => {
+    const o: { [k: string]: Json } = { uid: m.uid!, id: m.id!, mode: m.mode! };
+    pickNum(m, ['x', 'y', 'z', 'yaw'], r1, o);
+    pickNum(m, ['bar', 'barMax'], int, o);
+    const k = m.k as { [k: string]: Json } | undefined;
+    if (k && typeof k.loot === 'string') o.k = { loot: k.loot };
+    return o;
+  });
+  const bosses = Array.isArray(src.bosses) ? (src.bosses as { [k: string]: Json }[]) : null;
+  if (bosses)
+    out.bosses = bosses.map((b) => {
+      const o: { [k: string]: Json } = { uid: b.uid!, id: b.id!, mode: b.mode!, phase: b.phase! };
+      pickNum(b, ['x', 'y', 'z', 'yaw'], r1, o);
+      pickNum(b, ['bar', 'barMax'], int, o);
+      if (b.home) o.home = b.home;
+      if (b.tier !== undefined) o.tier = b.tier;
+      if (b.nets !== undefined) o.nets = b.nets;
+      const m = b.m as { [k: string]: Json } | undefined;
+      if (m) {
+        const mm: { [k: string]: Json } = {};
+        for (const [key, v] of Object.entries(m)) if (Array.isArray(v) || BOSS_MEM_KEEP.has(key)) mm[key] = v;
+        o.m = mm;
+      }
+      return o;
+    });
+  if (src.rest) out.rest = src.rest;
+  if (src.tired && typeof src.tired === 'object') {
+    const t: { [k: string]: Json } = {};
+    for (const [k, v] of Object.entries(src.tired as { [k: string]: Json })) t[k] = int(v);
+    out.tired = t;
+  }
+  if (Array.isArray(src.webs)) out.webs = (src.webs as { [k: string]: Json }[]).map((w) => ({ x: w.x!, z: w.z!, kind: w.kind!, t: int(w.t) }));
+  if (src.nests && typeof src.nests === 'object') {
+    const n: { [k: string]: Json } = {};
+    for (const [k, v] of Object.entries(src.nests as { [k: string]: { [k: string]: Json } })) n[k] = { b: r1(v.b) };
+    out.nests = n;
+  }
+  return out;
+}
