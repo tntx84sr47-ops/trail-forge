@@ -183,3 +183,9 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 
 ## World 2 spawn
 - [x] `shared/world2-spawn.ts` (`spawnWorld2Resources`, `spawnWorld2Animals`) + `tests/world2-spawn.test.ts`; not wired into `create-game.ts` yet (hot file, see docs/requests.md)
+
+## T-29 — E2E smoke suite
+- [x] `tests/e2e/t29-smoke.spec.ts` (956x440, real CDP touches, 5 tests, ~2 min on SwiftShader): aim (dart rifle: hint clouds empty, centre dot within 2 px of 50%/50%, Aim+Fire shown, `aimTargetId` = a deer placed 12 m on the shoulder-camera ray, real tap on Fire raises `captureScore`), drops (hold Action 4.5 m from a tree: the first pile appears while the bag is unchanged, stays when the player walks 8 m away, walking onto it adds exactly its qty), tap-outside (craft, bag, pause close by a real tap on the world), build names (every `[data-b]` label translated, no raw id/underscore, Cyrillic only in RU; language flipped by tapping the chip), creator (open from the menu by touch, change hair and top colour, Done saves `tf.heroLook.v1`, survives a reload). Screenshots `docs/shots/t29-*.png`.
+- How to see it: `npx playwright test tests/e2e/t29-smoke.spec.ts --workers=1` with the client dev server on 4851.
+- Not verified: real iPhone/GPU. The tests pin the deer and re-apply the pitch every 20 ms (the SwiftShader game runs at ~3 fps); they prove browser correctness, not feel.
+- Tooling note: a long-running `vite` dev server can keep serving a stale `shared/*.ts` after `git pull --rebase` (it served a create-game.ts without ground drops). If an e2e disagrees with a unit test, restart the dev server first.
