@@ -1,0 +1,142 @@
+diff --git a/shared/quests.ts b/shared/quests.ts
+--- a/shared/quests.ts
++++ b/shared/quests.ts
+@@ -161,5 +161,16 @@
+ }
+ 
+-function finishQuest(state: GameState, def: QuestDef, env: QuestEnv): void {
++/** A scene/choice that is itself the goal must be offered BEFORE completion.
++ * O1 mirror quests are driven by story.ts, not by this queue.
++ */
++function queueWaitingScene(state: GameState, def: QuestDef, step: QuestStep): void {
++  if (def.mirror) return;
++  for (const goal of goalsOf(step)) {
++    if (goal.signal.startsWith('scene:')) queueScene(state, goal.signal.slice(6));
++    else if (goal.signal.startsWith('choice:')) queueScene(state, step.scene);
++  }
++}
++
++function finishQuest(state: GameState, def: QuestDef, env: QuestEnv): void {
+   const q = ensureQuests(state);
+   delete q.active[def.id];
+@@ -176,6 +187,7 @@
+   const q = ensureQuests(state);
+   if (!step) return finishQuest(state, def, env);
+-  q.active[def.id] = { step: step.id, count: 0, since: state.simTime };
+-  if (!def.mirror
++  q.active[def.id] = { step: step.id, count: 0, since: state.simTime };
++  queueWaitingScene(state, def, step);
++  if (!def.mirror
+ }
+ 
+@@ -184,5 +196,11 @@
+   const q = ensureQuests(state);
+   for (const def of QUESTS) {
+-    if (q.done[def.id] !== undefined || q.active[def.id]) continue;
++    if (q.done[def.id] !== undefined) continue;
++    if (q.active[def.id]) {
++      // Repair old saves whose required scene was never queued, or was dropped by the bounded queue.
++      const cur = currentStep(state, def.id);
++      if (cur) queueWaitingScene(state, def, cur.step);
++      continue;
++    }
+     if (!def.requires.every((r) => q.done[r] !== undefined)) continue;
+     if (!conditionMet(state, def.when)) continue;
+@@ -192,6 +210,7 @@
+       continue;
+     }
+-    q.active[def.id] = { step: def.steps[i]!.id, count: 0, since: state.simTime };
+-    if (!def.mirror
++    q.active[def.id] = { step: def.steps[i]!.id, count: 0, since: state.simTime };
++    queueWaitingScene(state, def, def.steps[i]!);
++    if (!def.mirror
+   }
+ }
+@@ -294,8 +313,25 @@
+   const q = ensureQuests(state);
+   if (c.type === 'questScene') {
+-    const i = q.scenes.indexOf(c.id);
+-    if (i >= 0) q.scenes.splice(i, 1);
+-    emitSignal(state, `scene:${c.id}`, env);
+-    return true;
++    // Accept a legacy virtual card only if this is a current non-mirror scene goal.
++    if (!q.scenes.includes(c.id)) {
++      for (const id of Object.keys(q.active)) {
++        const cur = currentStep(state, id);
++        if (cur && !cur.def.mirror && goalsOf(cur.step).some(g => g.signal === `scene:${c.id}`)) {
++          queueWaitingScene(state, cur.def, cur.step);
++          break;
++        }
++      }
++    }
++    if (!q.scenes.includes(c.id)) return true; // stale/replayed/unknown acknowledgement
++    // A choice card must remain available until an actual branch is selected.
++    for (const id of Object.keys(q.active)) {
++      const cur = currentStep(state, id);
++      if (cur && !cur.def.mirror && cur.step.scene === c.id && goalsOf(cur.step).some(g => g.signal.startsWith('choice:'))) return true;
++    }
++    // complete() may enqueue the same scene; remove after processing, not before.
++    emitSignal(state, `scene:${c.id}`, env);
++    const i = q.scenes.indexOf(c.id);
++    if (i >= 0) q.scenes.splice(i, 1);
++    return true;
+   }
+   if (c.type === 'questSignal') {
+diff --git a/tests/q1-required-scenes.test.ts b/tests/q1-required-scenes.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/q1-required-scenes.test.ts
+@@ -0,0 +1,53 @@
++import {describe,it,expect} from 'vitest';
++import {createGame} from '../shared/index.ts';
++import type {GameEvent} from '../shared/types.ts';
++import {QUESTS,activate,ensureQuests,emitSignal,questCommand} from '../shared/quests.ts';
++function at(id:string,step:string,family=true){
++  const game=createGame({seed:5});const st=game.state;st.familyMode=family;
++  const q=ensureQuests(st);q.active={};q.done={};q.scenes=[];q.claimed={};
++  for(const d of QUESTS)if(d.id!==id)q.done[d.id]=0;
++  q.active[id]={step,count:0,since:st.simTime};
++  return {st,q,env:{events:[] as GameEvent[]}};
++}
++describe('Q1 required scenes and acknowledgement',()=>{
++ it('queues a scene on entering a scene-gated step and accepts it once',()=>{
++  const {st,q,env}=at('ch4_thorn','night_defense');
++  emitSignal(st,'night:survived',env);
++  expect(q.active.ch4_thorn?.step).toBe('done');
++  expect(q.scenes).toContain('ch4_done');
++  questCommand(st,{type:'questScene',id:'ch4_done'},env);
++  expect(q.done.ch4_thorn).toBeDefined();
++  expect(q.scenes).not.toContain('ch4_done');
++  const coins=st.coins;questCommand(st,{type:'questScene',id:'ch4_done'},env);expect(st.coins).toBe(coins);
++ });
++ it('repairs a stalled saved scene goal and keeps repeated activation idempotent',()=>{
++  const {st,q,env}=at('ch5_breakwood','calmed');
++  activate(st,env);activate(st,env);
++  expect(q.scenes.filter(x=>x==='ch5_calm')).toHaveLength(1);
++  questCommand(st,{type:'questScene',id:'not_a_scene'},env);
++  expect(q.active.ch5_breakwood?.step).toBe('calmed');
++  questCommand(st,{type:'questScene',id:'ch5_calm'},env);
++  expect(q.done.ch5_breakwood).toBeDefined();expect(q.scenes).not.toContain('ch5_calm');
++ });
++ it('does not inject O1 mirror cards',()=>{
++  const {st,q,env}=at('prologue','arrive');activate(st,env);
++  expect(q.scenes).not.toContain('pro_arrive');
++ });
++ it('makes the hardcore choice visible before selection, preserves spare ending',()=>{
++  const {st,q,env}=at('ch15_sink','boss_soot_murk',false);
++  emitSignal(st,'boss:boss_soot_murk',env);
++  expect(q.active.ch15_sink?.step).toBe('hardcore_choice');
++  expect(q.scenes).toContain('ch15_hardcore');
++  questCommand(st,{type:'questScene',id:'ch15_hardcore'},env);
++  expect(q.scenes).toContain('ch15_hardcore');
++  questCommand(st,{type:'questSignal',key:'choice:soot_spare'},env);
++  questCommand(st,{type:'questScene',id:'ch15_hardcore'},env);
++  expect(q.flags.soot_spared).toBe(true);
++  expect(q.scenes).toContain('ch15_rescued');expect(q.scenes).not.toContain('ch15_hardcore');
++ });
++ it('accepts the legacy virtual-card acknowledgement before the next repair tick',()=>{
++  const {st,q,env}=at('ch9_mines','done');
++  questCommand(st,{type:'questScene',id:'ch9_done'},env);
++  expect(q.done.ch9_mines).toBeDefined();expect(q.scenes).not.toContain('ch9_done');
++ });
++});
