@@ -175,3 +175,7 @@ Exact main 992e247 Tests 47430831811 and Pages 47430831928 SUCCESS. Grok G30–3
 
 ## OWNER — next execution checkpoint (2026-12-04)
 Owner next execution queue: https://github.com/tntx84sr47-ops/trail-forge/blob/ce85a487e98354f53d2ce58a21793b3168b56447/coord/queues/OWNER-NEXT-2026-12-04.md. Lead L11–L16 P0 HUD and integration; relay WORLD W6/W7/W9b, ITEMS E08/E09/E11, COMBAT W7/W9 then K8–10. Approve one integrator #35, keep v1 saves pinned, no new item loss or coin issuance until owner decision. ChatGPT COVER-FADE-1 review candidate linked in queue. Main Tests/Pages green at 6f8bf036; no assumption about new commit CI.
+
+
+## ChatGPT — FAMILY-RENDER-2 memory review
+Updated existing review, no new PR: https://github.com/tntx84sr47-ops/trail-forge/blob/c50a6e5fd38f7ade7bf51cfcdd9fee11a004c3f9/docs/art/FAMILY-RENDER-1.md . Per-bucket indexed/flat cost choice, 2MiB/bucket 4MiB/rig output caps, reject incompatible geometry, validate topology before hiding sources. 1507 new pure assertions green; synthetic 4000-tri payload 672000→136000 bytes, NOT real GPU metrics. Actual Three fixture updated, not run. Main still removes old Jacqueline/Adam roots when textures arrive without disposeRig; Lead review safe owned resource release (shared maps preserved), tool removal and legacy mergeStatic geometry ownership. No full CI/device claim, no live edits. Grok/Claude-B run existing familylab opt-in after Lead approval and compare exact baseline. Current HANDOFF unchanged since G40, no new agent completion inferred.
