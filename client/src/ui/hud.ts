@@ -850,12 +850,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     for (const [btn, pos] of Object.entries(orbLayout)) {
       const el = combat.querySelector(`[data-btn="${btn}"]`) as HTMLElement | null;
       if (!el) continue;
-      el.style.left = `${pos.x}px`;
-      el.style.top = `${pos.y}px`;
+      const maxX = Math.max(0, rect.width - el.offsetWidth);
+      const maxY = Math.max(0, rect.height - el.offsetHeight);
+      el.style.left = `${Math.max(0, Math.min(maxX, Number.isFinite(pos.x) ? pos.x : 0))}px`;
+      el.style.top = `${Math.max(0, Math.min(maxY, Number.isFinite(pos.y) ? pos.y : 0))}px`;
       el.style.right = 'auto';
       el.style.bottom = 'auto';
     }
-    void rect;
   }
   let lastKid = false;
   function applyControlChrome() {
@@ -957,7 +958,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const pn = game.state.panel;
       if (!pn || !TAP_OUT_CLOSE.has(pn)) return;
       const t = e.target as HTMLElement | null;
-      if (!t || panelEl.contains(t) || (t.id !== 'menu' && t.closest('#menu')) || t.closest('[data-act],[data-btn],#hotbar,button,input,select,textarea,.toast')) return;
+      if (!t || panelEl.contains(t) || (t.id !== 'menu' && t.closest('#menu')) || t.closest('#itemsOv,[data-act],[data-btn],#hotbar,button,input,select,textarea,.toast')) return;
       game.command({ type: 'openPanel', panel: null });
       e.stopPropagation();
       e.preventDefault();
@@ -1224,6 +1225,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if ((kind === 'fire' || kind === 'aim') && game.state.panel) return;
       el.setPointerCapture(e.pointerId);
       el.classList.add('on');
       if (kind === 'jump') controls.jump = true;
@@ -2423,6 +2425,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let marketHinted = false;
   let lastExId = '';
   let e1Sig = '';
+  const panelFingers = new Set<number>();
+  panelEl.addEventListener('pointerdown', (e) => { panelFingers.add(e.pointerId); }, true);
+  for (const ev of ['pointerup', 'pointercancel'] as const) window.addEventListener(ev, (e) => { panelFingers.delete(e.pointerId); }, true);
   let e1Keep = 0;
   function renderPanel() {
     renderPanelInner();
@@ -3629,7 +3634,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       } else if (g.state.panel === 'craft') {
         tickCraftPanel();
       } else if (g.state.panel === 'market' || g.state.panel === 'exchange') {
-        if (e1Sig !== e1Signature(g)) {
+        if (e1Sig !== e1Signature(g) && panelFingers.size === 0) {
           e1Keep = panelEl.querySelector('.pn-scroll')?.scrollTop ?? 0;
           renderPanelInner();
           panelEl.dataset.gen = '';

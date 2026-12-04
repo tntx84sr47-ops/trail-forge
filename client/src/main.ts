@@ -99,6 +99,7 @@ if (!audioLabMode) window.addEventListener(
 
 const stepLast = { x: 0, z: 0 };
 let stepClock = 0;
+let prevHudAim = false;
 const flashEl = document.createElement('div');
 flashEl.className = 'lightning-flash';
 document.body.appendChild(flashEl);
@@ -1175,6 +1176,8 @@ function frame(now: number) {
       hud.controls.mount = false;
     }
     if (hud.controls.aim) game.command({ type: 'aim', on: true });
+    else if (prevHudAim) game.command({ type: 'aim', on: false });
+    prevHudAim = hud.controls.aim;
     game.tick(dt);
   }
 
