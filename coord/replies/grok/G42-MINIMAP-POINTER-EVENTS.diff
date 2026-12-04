@@ -1,0 +1,10 @@
+--- a/client/src/style.css
++++ b/client/src/style.css
+@@ -412,7 +412,7 @@
+ .minimap-wrap {
+-  pointer-events: none; position: absolute;
++  pointer-events: auto; position: absolute;
+   top: calc(52px + env(safe-area-inset-top));
+   right: max(12px, env(safe-area-inset-right));
+   width: 168px; height: 168px; z-index: 3;
+ }

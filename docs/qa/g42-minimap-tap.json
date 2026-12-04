@@ -1,0 +1,15 @@
+{
+  "rows": [
+    {
+      "check": "minimapWrap receives pointer events",
+      "status": "FAIL",
+      "note": "pointer-events=none"
+    },
+    {
+      "check": "real tap on the minimap collapses it or opens the village panel",
+      "status": "FAIL",
+      "note": "collapsed false->false panel=null"
+    }
+  ],
+  "note": "Baseline on main without the candidate. With pointer-events:auto both PASS (panel=village)."
+}

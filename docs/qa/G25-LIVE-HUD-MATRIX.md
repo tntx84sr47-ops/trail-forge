@@ -167,3 +167,11 @@ Lead applied G25 (aim off on release, Fire/Aim ignore pointerdown behind windows
 - `g33-saved-orb-layout`: 74 PASS / 0 FAIL (`docs/qa/g33-saved-orb-layout-after-l11.json`).
 - `g26-real-aim-fire`: 73 PASS / 5 FAIL (`docs/qa/g26-aim-fire-after-l11.json`). All 5 are the strict probe "Fire orb is not the topmost element while the bag is open" (956x440 and 874x402 normal and left-hand, 844x390 left-hand). Functionally it fires nothing and aim stays off (Lead's own check); the orb is still drawn on top of the bag. Owner: Lead decides: lower the Fire/Aim orbs under a window (z-index) or hide them while a window is open. Not re-run: g25 full matrix.
 - Also found in G41: child-mode orbs overlap (candidate in `coord/replies/grok/G41-CHILD-ORB-SCALE.md`).
+
+## G42 - combat orbs across layout modes + minimap tap (owner queue)
+
+Specs `tests/e2e/g42-combat-modes.spec.ts` and `tests/e2e/g42-minimap-tap.spec.ts`. Evidence `docs/qa/g42-combat-modes.json`, `docs/qa/g42-minimap-tap.json`, `docs/shots/g42/`. Emulation (SwiftShader), 956x440, 874x402, 844x390. Modes: normal, left-hand, child, max button scale (1.3), stale saved orb layout. Real touches for Jump/Action/Crouch, Aim hold/release, Aim touchCancel, Aim+Fire two fingers (at least one projectile), Bag open then Aim+Fire and stick swipe (must not fire, aim or move).
+
+Result combat modes: **180 PASS / 0 FAIL.**
+
+Minimap (v1): **0 PASS / 2 FAIL.** `.minimap-wrap` is `pointer-events: none` while `#hud` is also `pointer-events: none`, so the wrap's own handler never runs. Candidate for Lead (1 line, verified, reverted): `coord/replies/grok/G42-MINIMAP-POINTER-EVENTS.md/.diff`. World v2 already works around this with `#mapV2Open`.

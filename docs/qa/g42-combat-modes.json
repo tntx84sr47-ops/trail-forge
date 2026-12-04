@@ -1,0 +1,1219 @@
+{
+  "rows": [
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "956x440",
+      "mode": "normal",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "956x440",
+      "mode": "left-hand",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "956x440",
+      "mode": "child",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "956x440",
+      "mode": "max-scale",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "956x440",
+      "mode": "stale-layout",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "874x402",
+      "mode": "normal",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "874x402",
+      "mode": "left-hand",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "874x402",
+      "mode": "child",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "874x402",
+      "mode": "max-scale",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "874x402",
+      "mode": "stale-layout",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "844x390",
+      "mode": "normal",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "844x390",
+      "mode": "left-hand",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "844x390",
+      "mode": "child",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "844x390",
+      "mode": "max-scale",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "combat orbs on screen and topmost",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "real hold on jump lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "real hold on action lights the orb",
+      "status": "PASS",
+      "note": "held=true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "real tap on crouch latches it",
+      "status": "PASS",
+      "note": "true"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "real hold on Aim sets aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "releasing Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "touchCancel on Aim clears aiming",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "Aim+Fire two fingers fires at least one shot",
+      "status": "PASS",
+      "note": "shots 0 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "bag opens by real tap",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "no shot behind open bag",
+      "status": "PASS",
+      "note": "shots 1 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "no aiming behind open bag",
+      "status": "PASS",
+      "note": "aiming=false"
+    },
+    {
+      "vp": "844x390",
+      "mode": "stale-layout",
+      "check": "no movement behind open bag",
+      "status": "PASS",
+      "note": "moved 0.00 m"
+    }
+  ]
+}
