@@ -10,7 +10,8 @@ export class ThornMushroomRender{
  private readonly stemGeo=new THREE.CylinderGeometry(.11,.16,.65,8);
  private readonly ringGeo=new THREE.RingGeometry(THORN_TOUCH_RADIUS-.09,THORN_TOUCH_RADIUS,32);
  private readonly fillGeo=new THREE.RingGeometry(.55,.65,32);
- constructor(parent:THREE.Object3D,private readonly heightAt:(x:number,z:number)=>number){this.root.name='thorn-glow-mushrooms';parent.add(this.root);}
+ private readonly heightAt:(x:number,z:number)=>number;
+ constructor(parent:THREE.Object3D,heightAt:(x:number,z:number)=>number){this.heightAt=heightAt;this.root.name='thorn-glow-mushrooms';parent.add(this.root);}
  private create():Marker{
   const root=new THREE.Group(),cap=new THREE.MeshStandardMaterial({color:0x66517a,emissive:0x2a173e,emissiveIntensity:.2}),stem=new THREE.MeshStandardMaterial({color:0x978d72});
   const ring=new THREE.MeshBasicMaterial({color:0xb5a2d1,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false});
