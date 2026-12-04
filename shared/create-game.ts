@@ -167,6 +167,7 @@ import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 import { applyWater2 } from './world/water.ts';
 import { walkPathTick } from './world/walk-v2.ts';
 import { jacFollowPre, jacFollowPost, keepHorsesOnLand } from './world/follow-v2.ts';
+import { nearResources } from './world/resource-index.ts';
 setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SPACES.md); v1 keeps V1_SPACES
 // ==== WORLD end ====
 // ==== WORLD begin ====
@@ -1746,7 +1747,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               n.hireWorkT = 0;
               let node: (typeof state.resources)[number] | null = null;
               let bd = 30;
-              for (const r of state.resources) {
+              for (const r of nearResources(state.resources, n.x, n.z, 30)) { // ==== WORLD ==== T-36 W9b: grid, same order/result as the full scan
                 if (r.hp <= 0) continue;
                 const d = Math.hypot(r.x - n.x, r.z - n.z);
                 if (d < bd) {
@@ -1872,7 +1873,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const tool = equipped();
         let nearScore = Infinity;
         const kindPriority = (k: ResourceKind) => (k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
-        for (const n of state.resources) {
+        for (const n of nearResources(state.resources, p.position.x, p.position.z, 7.5)) { // ==== WORLD ==== T-36 W9b
           if (n.hp <= 0) continue;
           if (TOOL_FOR[n.kind] !== tool) continue;
           const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
