@@ -79,6 +79,8 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 // ==== WORLD begin ====
 import { cullVegetation, cullStats } from './render/world2/sector-cull';
 import { createMapV2 } from './ui/panels/map-v2';
+import { bootWorldV } from '@shared/migrate/world-version.ts';
+import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -126,7 +128,11 @@ const start = titleWanted() ? await runStartFlow() : { profile: null, store: loc
 let startProfile = start.profile;
 let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? undefined : undefined;
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
-const worldV: 1 | 2 = new URLSearchParams(location.search).get('world') === '2' ? 2 : 1;
+// ==== WORLD begin ====
+const worldQ = new URLSearchParams(location.search);
+const worldV = bootWorldV({ net: netWorld, url: worldQ.get('world'), last: lastPlayedWorld(), hasV1Save: !!(await newestAutosaveCode(1).catch(() => null)), automated: navigator.webdriver || worldQ.has('bench') }); // T-36 A4: new worlds v2, family v1 saves stay v1
+if (!netWorld && (worldQ.has('world') || !navigator.webdriver)) setAutosaveWorld(worldV); // own save slot per version
+// ==== WORLD end ====
 let game = createGame({ worldV, seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: startProfile ? lookOf(startProfile) : storedHeroLook() });
 /** The chosen player's name, look and controls win over whatever an old save says. */
 function applyStartProfile() {
@@ -146,7 +152,7 @@ if (!netWorld && !benchRequested()) {
 } else applyStartProfile();
 const hud = mountHud(uiRoot, game);
 // ==== WORLD begin ====
-createMapV2(uiRoot, () => game); // T-36 A3: v2 worlds open the world map from the minimap
+createMapV2(uiRoot, () => game, { canSwitchWorld: () => !netWorld && (startProfile?.kind ?? 'adult') === 'adult' && (!navigator.webdriver || worldQ.has('world')) }); // T-36 A3/A4: world map; host switches v1/v2
 // ==== WORLD end ====
 const net = new TfClient({
   url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),

@@ -6,6 +6,9 @@ if (new URLSearchParams(location.search).get('gfxlab') === '1') {
 } else if (new URLSearchParams(location.search).get('exlab') === '1') {
   const { mountExchangeLab } = await import('./labs/exchange');
   mountExchangeLab();
+} else if (new URLSearchParams(location.search).get('conlab') === '1') {
+  const { mountConstructionLab } = await import('./labs/construction');
+  mountConstructionLab();
 } else {
   await import('./main');
 }
