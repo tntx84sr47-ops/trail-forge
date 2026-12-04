@@ -26,8 +26,8 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-19 | NPC art bible + 7 lead characters (Marta, Saveliy, Greta, Boris, Rosa, Iva, Soot): bible → portraits → rig/outfits | ChatGPT | queued (after T-5) |
 | T-10 | Play together on two phones (real server), ?audiolab=1 Copy report, ?fps=1 | Viktor | todo |
 | T-20 | Dramaturgy doc + RU/EN text revision + vignettes.json (comedy, characters) | ChatGPT | DONE, merged by Claude (main 18:20) |
-| T-22 | Q1 client: scene card, main-quest pin, chapter banner, chapters tab, test hook | Grok | queued after T-12 |
-| T-23 | W1 client: crate panel, access toggle, change log, landmark plate, E1 delegates to can() | Grok | queued |
+| T-22 | Q1 client: scene card, main-quest pin, chapter banner, chapters tab, test hook | Grok | done (4204f56, d436d67, T-5 stage 5 adds Trophies tab) |
+| T-23 | W1 client: crate panel, access toggle, change log, landmark plate, E1 delegates to can() | Grok | done (4204f56) |
 | T-24 | Quest site/signal producers (poi/lantern/find/night) shared/quest-sites.ts | Claude (moved from Grok: shared logic) | stage 1 done (signals; gold ring marker client-side todo) |
 | T-25 | World map design: scale, geography, regions, trail graph, POIs, data/world-map.json + SVG | ChatGPT | DONE, merged by Claude (main 18:20) |
 | T-26 | Implement terrain/regions/roads from world-map.json (shared/terrain.ts + client) | Claude | after T-25 |
