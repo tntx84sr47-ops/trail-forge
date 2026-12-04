@@ -24,3 +24,27 @@ export function parseWeatherOverride(search: string): { kind: WeatherKind; inten
   const i = Number(q.get('wi') ?? 1);
   return { kind: k as WeatherKind, intensity: Number.isFinite(i) ? Math.max(0, Math.min(1, i)) : 1 };
 }
+
+export type G6Theme = 'moontrail' | 'florida' | 'dungeon' | 'lakeside' | 'forest' | 'meadow' | 'ridge' | 'florida-coast' | 'home';
+export type G6Part = 'day' | 'evening' | 'night';
+
+export interface MusicInput {
+  mapId: string;
+  timeOfDay: number;
+  weather: string;
+  nearWater: boolean;
+  nearCamp: boolean;
+}
+
+export function dayPart(t: number): G6Part {
+  return t < 0.22 || t > 0.78 ? 'night' : t > 0.68 || t < 0.3 ? 'evening' : 'day';
+}
+
+/** Which of the 9 shipped stem sets plays where. Intensity only rises with weather/night: no combat signal is read here. */
+export function musicFor(i: MusicInput): { theme: G6Theme; part: G6Part; intensity: number } {
+  const part = dayPart(i.timeOfDay);
+  const florida = i.mapId === 'florida';
+  const theme: G6Theme = i.nearCamp ? 'home' : i.nearWater ? (florida ? 'florida-coast' : 'lakeside') : florida ? 'florida' : 'moontrail';
+  const intensity = i.weather === 'storm' ? 0.8 : i.weather === 'rain' ? 0.4 : part === 'night' ? 0.35 : 0.15;
+  return { theme, part, intensity };
+}

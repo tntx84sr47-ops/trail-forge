@@ -12,7 +12,7 @@ export class Ambience {
   private enabled=true;private unlocked=false;private musicWanted=false;private musicTrack=-1;
   private readonly beds=new Map<BedName,GainNode>();private targets:Record<BedName,number>={wind:0,rain:0,water:0,birds:0,night:0,frogs:0,cicadas:0};
   private readonly nextSparse=[0,0,0,0];private nextPlan=0;private lastFoot=-Infinity;
-  private readonly musicDirector=new MusicDirector();private musicSeed=42;private liveMusic=false;private musicDuck=false;
+  private readonly musicDirector=new MusicDirector();private worldMusic=false;private musicSeed=42;private liveMusic=false;private musicDuck=false;
   private readonly musicContext:MusicContext={timeOfDay:.5,weather:'clear',nearFire:false,nearWater:false,focus:false,lowHp:false,hardcore:false};
   private readonly stride=new StrideClock();private phaseDriven=false;private nextEnv=0;private env:Environment='field';private roofRainAt=0;private windHeight=1;private thunderAt=Infinity;private lowHpAt=0;private thunderGain=0;
   private readonly filters=new Map<BedName,BiquadFilterNode>();
@@ -27,6 +27,8 @@ export class Ambience {
   }
   setMaster(v:number):void{audioEngine.setMaster(v);}
   setEnabled(on:boolean):void{if(on===this.enabled)return;this.enabled=on;audioEngine.setMuted(!on);const c=audioEngine.ctx;if(c)for(const [k,g]of this.beds)g.gain.setTargetAtTime(on?this.targets[k]*.5:0,c.currentTime,.08);}
+  /** T-5: while the G6 stem music plays, the procedural director stays silent (never both). */
+  setWorldMusic(on:boolean):void{this.worldMusic=on;if(on)this.musicDirector.stop(audioEngine);else if(this.musicWanted)this.musicDirector.start();}
   async startMusic(track=0):Promise<void>{this.musicWanted=true;this.musicTrack=((track%3)+3)%3;this.musicDirector.start();}
   previewMusic(hardcore:boolean):void{this.liveMusic=false;this.musicContext.hardcore=hardcore;this.musicDirector.preview(audioEngine);this.musicWanted=true;}
   sync(args:World):void{
@@ -40,7 +42,7 @@ export class Ambience {
     }
     for(let i=0;i<SPARSE.length;i++){const [bed,name,gap]=SPARSE[i]!;if(now>=this.nextSparse[i]!){this.nextSparse[i]=now+gap*(.8+Math.random()*.6);if(this.targets[bed]>.01)audioEngine.play(name,undefined,this.targets[bed],'ambience');}}
     if(!this.liveMusic){this.musicContext.timeOfDay=args.timeOfDay;this.musicContext.weather=args.weather;this.musicContext.nearWater=args.nearWater;}
-    if(this.musicWanted)this.musicDirector.tick(now,this.musicSeed,musicMood(this.musicContext),this.musicDuck,audioEngine);
+    if(this.musicWanted&&!this.worldMusic)this.musicDirector.tick(now,this.musicSeed,musicMood(this.musicContext),this.musicDuck,audioEngine);
   }
   setEnvironment(env:Environment,battery=false):void{
     this.env=env;const m=environmentMix(env,battery),c=audioEngine.ctx;if(!c)return;const now=c.currentTime;

@@ -1513,7 +1513,7 @@ hud.setMode(game.state.cameraMode);
 hud.setCharacter(game.state.player.id);
 (window as unknown as { __TF: { game: typeof game } }).__TF = { game };
 setAnimationGround(gameGround(game));
-const wire = wireWorld({ get game() { return game; }, parent: canvas.parentElement ?? document.body, scene });
+const wire = wireWorld({ ambience, get game() { return game; }, parent: canvas.parentElement ?? document.body, scene });
 if (new URLSearchParams(location.search).get('animlab') === '1') void import('./actors/anim-lab').then(m => m.mountAnimLab());
 if (new URLSearchParams(location.search).get('moblab') === '1') void import('./mobs/mob-lab').then(m => m.mountMobLab());
 requestAnimationFrame(frame);
