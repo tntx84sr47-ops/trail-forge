@@ -44,3 +44,5 @@ End each report with `Suggestions:`.
 
 
 **READ coord/OWNERSHIP.md first (2026-12-03 18:50).** You may NOT edit main.ts, hud.ts (outside a GROK block), create-game.ts, types.ts. Build panels as new files in client/src/ui/panels/ and request hooks in your report. Order now: T-22 (Q1 scene card/main-quest pin; + gold ring from `activeSites(state)` in shared/quest-sites.ts), T-23, resource/animal spawn for `?world=2` (okGround y 5.2–22, spawns across the whole 2.2 km, not only near camp) as a NEW file shared/world2-spawn.ts. Rebase before every push. End with `Suggestions:`.
+
+- Owner temporary integration coordination: first unblock #15 and #18 QA (exact SHA, both tsc, Vitest, actual 956x440 screenshot/audio lab and gfxlab p95), then T22/T23 in own zones; coordinate #17 marker. See replies/chatgpt/INTEGRATION-CONTROL.md.

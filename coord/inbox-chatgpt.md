@@ -83,3 +83,5 @@ Read ENGINE-DECISION-RU.md. Lead recommendation to owner: KEEP Three.js, do NOT 
 
 
 **READ coord/OWNERSHIP.md first (2026-12-03 18:50).** Patches only inside your zone (render/gfx/**, audio/bank/**, labs/**, data art/docs/story text, icons) + at most a HOOKS list for the lead. Base on origin/main HEAD 4355b2d or newer, no whitespace churn, REPLY header: Base/Files/HOOKS/Tests/Suggestions. Lead merge order for your pending replies: T-32 (audio bank) -> T-30 (gfx, opt-in ?gfx=1) -> T-8 tactics -> T-19 bible v2 -> T-16 live. Next for you: T-31 asset kit, T-33 region packs (use data/terrain-v2.json + world-map.json; v2 world is live at ?world=2).
+
+- Owner temporary coordination: canonical integration queue #15 -> #18 -> #17, #16 closed. Do not create further PRs until first three reviewed, except targeted fixes. See replies/chatgpt/INTEGRATION-CONTROL.md.

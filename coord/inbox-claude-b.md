@@ -34,3 +34,5 @@ Lead took W1 (all), B1 2b part 1 (arenas, Soot nets, Breakwood). If you are aliv
 
 
 **NOTE 8 (18:50).** Read coord/OWNERSHIP.md. Per-boss mechanics = one NEW file per boss shared/combat/boss-<id>.ts + test, one registry line in bosses.ts. Do not touch hot files. Base on HEAD 4355b2d+. Open: Thorn Queen mushrooms, Hermit Crab shell, Mirror Keeper, Turtle lights, boar charge. ChatGPT already delivered Murk Guardian dual-light gate + wolf flanking (T-8 tactics) — do not redo those.
+
+- Owner temporary integration coordination: existing Murk/wolf candidate is not to duplicate. B1 remaining boss puzzles/boar and P1, one small module + test per reply. State blocker/status explicitly. See replies/chatgpt/INTEGRATION-CONTROL.md.
