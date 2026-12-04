@@ -8,6 +8,7 @@ import { texture } from '../assets/loader.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import type { World2Model } from '@shared/world/index.ts';
 import { bakeGround, REGION_GROUND, SDF_PER_M, SURFACE_STEP } from './world2/ground-bake';
+import { createGradedTerrainGeometry } from './world2/terrain-stream';
 import { createRiverMeshes } from './world2/rivers-mesh';
 
 const SIZE = 1600;
@@ -27,8 +28,11 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   const v2 = game.state.worldV === 2;
   const size = v2 ? SIZE_V2 : SIZE;
   const seg = (quality === 'high' ? 180 : quality === 'medium' ? 120 : 80) * (v2 ? 2 : 1);
-  const geo = new THREE.PlaneGeometry(size, size, seg, seg);
-  geo.rotateX(-Math.PI / 2);
+  // T-36 W6: v2 uses one graded mesh that follows the camera (world2/terrain-stream.ts); `?terrain=uniform` = old grid
+  const w2g: World2Model | undefined = v2 ? createHeightContext(game.state.seed, game.state.mapId, 2).world2 : undefined;
+  const graded = w2g && !/[?&]terrain=uniform/.test(globalThis.location?.search ?? '') ? createGradedTerrainGeometry(game, w2g, quality, size / 2) : null;
+  const geo = graded ? graded.geo : new THREE.PlaneGeometry(size, size, seg, seg);
+  if (!graded) geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   // splat weights packed in vertex color: r=grass g=dirt b=rock, sand = 1-rgb sum clamped
   const colors = new Float32Array(pos.count * 3);
@@ -39,8 +43,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   // T-36 A2: v2 paints by region (polygons) instead of v1 height bands, and reads heights once per vertex.
   const w2: World2Model | undefined = v2 ? createHeightContext(game.state.seed, game.state.mapId, 2).world2 : undefined;
   const tints = new Float32Array(pos.count * 3).fill(1);
-  if (w2) paintWorld2(game, w2, pos, seg, colors, tints);
-  for (let i = 0; i < (w2 ? 0 : pos.count); i++) {
+  if (w2 && !graded) paintWorld2(game, w2, pos, seg, colors, tints);
+  for (let i = 0; i < (w2 || graded ? 0 : pos.count); i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const y = game.heightAt(x, z);
@@ -78,9 +82,11 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
     colors[i * 3 + 2] = rock;
   }
   // Custom splat weights — NOT vertexColors (Three would multiply albedo by weights and crush brightness).
-  geo.setAttribute('splat', new THREE.BufferAttribute(colors, 3));
-  geo.setAttribute('tint', new THREE.BufferAttribute(tints, 3));
-  geo.computeVertexNormals();
+  if (!graded) {
+    geo.setAttribute('splat', new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute('tint', new THREE.BufferAttribute(tints, 3));
+    geo.computeVertexNormals();
+  }
 
   const grassMap = loadRepeat('./assets/ground/grass_meadow.jpg', florida ? 150 : 130);
   const dirtMap = loadRepeat('./assets/ground/dirt_diff.jpg', 52);
@@ -325,6 +331,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): T
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';
+  graded?.attach(mesh);
   if (w2) {
     // Rivers and bridges ride along with the terrain (rebuilt with it); they never block camera rays.
     const water = createRiverMeshes(w2, game.state.mapId === 'florida');
