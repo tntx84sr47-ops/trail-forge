@@ -1,4 +1,6 @@
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
+import { GraphicsArt } from './render/gfx/runtime';
+import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { MobRender } from './combat/mob-render';
 import { BossRender } from './combat/boss-render';
 import { DropRender } from './world/drops';
@@ -314,7 +316,9 @@ function applyQuality() {
   sky.sun.shadow.radius = p.atmosphere ? 4.5 : 2.5;
   sky.sun.shadow.blurSamples = p.atmosphere ? 16 : 8;
   baseExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
-  renderer.setPixelRatio(p.pixelRatio);
+  const pixelRatio = graphicsRequested(location.search) ? Math.min(p.pixelRatio, artDirection.tiers[p.soft ? 'low' : q].dpr) : p.pixelRatio;
+  renderer.setPixelRatio(pixelRatio);
+  if (graphicsRequested(location.search)) composer?.setPixelRatio(pixelRatio);
   if (ssaoPass) ssaoPass.enabled = p.bloom && !!composer && !!bloomPass;
   if (bloomPass) bloomPass.enabled = p.bloom && !!composer && !!ssaoPass;
   ambience.setEnabled(!game.state.audio.muted);
@@ -337,6 +341,7 @@ let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ?
 let undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
+const artGfx = new GraphicsArt({ scene, sky, renderer, game, software: isSoftware, enabled: graphicsRequested(location.search) });
 const heroBlob = createBlobShadow();
 const adamBlob = createBlobShadow();
 const jacBlob = createBlobShadow();
@@ -1403,7 +1408,8 @@ function frame(now: number) {
   }
 
   // SSAO/bloom can paint a black frame on many mobile GPUs — only use on desktop high
-  const useComposer = !!(
+  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft);
+  const composerEligible = !!(
     composer &&
     game.state.quality === 'high' &&
     !bench &&
@@ -1412,9 +1418,18 @@ function frame(now: number) {
     ssaoPass?.enabled &&
     !/mobile|android|iphone|ipad/i.test(navigator.userAgent)
   );
+  let useComposer = composerEligible && (!graphicsRequested(location.search) || artGfx.post.update(now, rawMs, composerEligible));
+  if (useComposer && composer) {
+    try { composer.render(); }
+    catch (err) {
+      if (!graphicsRequested(location.search)) throw err;
+      artGfx.post.fail(now); useComposer = false;
+      renderer.setRenderTarget(null); renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      renderer.render(scene, camRig.camera);
+    }
+  } else renderer.render(scene, camRig.camera);
   composerActive = useComposer;
-  if (useComposer && composer) composer.render();
-  else renderer.render(scene, camRig.camera);
   bench?.sample(now, renderer.info);
   {
     const g = drawGov.update(now, renderer.info.render.calls, {
