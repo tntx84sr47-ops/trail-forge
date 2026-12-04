@@ -26,7 +26,7 @@ const DRY_RECIPES: Record<string,readonly HitRecipe[]> = {
       0,
       0.042,
       1000,
-      6800,
+      3000,
       0.8,
       0,
       0
@@ -35,7 +35,7 @@ const DRY_RECIPES: Record<string,readonly HitRecipe[]> = {
       0.021,
       0.048,
       450,
-      3800,
+      3000,
       0.55,
       0,
       0
@@ -44,7 +44,7 @@ const DRY_RECIPES: Record<string,readonly HitRecipe[]> = {
       0.052,
       0.036,
       1600,
-      6500,
+      3000,
       0.32,
       0,
       0
@@ -152,7 +152,7 @@ const DRY_RECIPES: Record<string,readonly HitRecipe[]> = {
       0.25,
       30,
       240,
-      0.35,
+      0.56,
       0,
       0
     ],
