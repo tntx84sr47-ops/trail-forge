@@ -51,7 +51,11 @@ const frustum = new THREE.Frustum();
 const projView = new THREE.Matrix4();
 const tmp = new THREE.Vector3();
 
-export const cullStats = { meshes: 0, visibleCells: 0, cells: 0, instances: 0, drawn: 0, rebuilds: 0 };
+/**
+ * Per-frame counters (reset each frame) plus two debug fields that persist: `off` draws every cell (the reference
+ * for the no-popping check, tests/e2e/world2-w1-border.spec.ts) and `changes` counts visible-set repacks.
+ */
+export const cullStats = { meshes: 0, visibleCells: 0, cells: 0, instances: 0, drawn: 0, rebuilds: 0, off: false, changes: 0 };
 
 function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State {
   // grass keeps its full set in the buffer and only lowers count for density (userData.total = full size)
@@ -113,6 +117,10 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
   const vis: number[] = [];
   for (let c = 0; c < st.cells.length; c++) {
     const s = st.cells[c]!.sphere;
+    if (cullStats.off) {
+      vis.push(c);
+      continue;
+    }
     if (o.maxDist < Infinity && tmp.copy(s.center).sub(cam).setY(0).length() - s.radius > o.maxDist) continue;
     if (frustum.intersectsSphere(s)) vis.push(c);
   }
@@ -142,6 +150,7 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
     }
     st.key = key;
     st.written = w;
+    cullStats.changes++;
     st.version = mesh.instanceMatrix.version;
   }
   cullStats.drawn += mesh.count;
