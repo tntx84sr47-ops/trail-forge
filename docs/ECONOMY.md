@@ -80,3 +80,12 @@ changes nothing (player coins, goods, pack, village stock/coins, relations, tx),
 and returns `need`; the same txId succeeds later once the village has earned the money; exact funds pass; a replay applies once.
 `packRoutes` marks `funded` and ranks funded routes first; the market shows the treasury and "no coins" on sell buttons it cannot pay.
 Tests `tests/items-e0.test.ts`, e2e `tests/e2e/items-e0.spec.ts`, shot `docs/shots/items-e0-unfunded-956x440.png`.
+
+## E1 — generous carry (owner ECONOMY-2)
+
+Replaces the B3 provisional 70 kg base. `shared/weight.ts`: capacity points 150/165/195/240/320/410/500 kg at L1/5/15/30/60/100/150,
+linear between points, beyond L150 `+150·m(L−149,150)` (bounded +150). Bag: +60 kg per tier (1–5), × grade/condition multiplier
+(top bag tier 5 Legendary = +366, total 866 kg at L150). Weights: wood .8, stone 1, fiber .1, plank .65, ingot 1.2 (+ saddle 6, repair kit .8;
+every `data/items.json` id has an explicit weight, checked by `tests/items-e1.test.ts`). No slowdown up to 100 %, then down to .55 at
+150 %; Family floor .75. Load toasts: "heavy" at > 80 % (bag almost full, no slowdown), "overloaded" at > 100 %. Legacy cargo above the
+limit is kept (only slower). Transport/stores tiers from ECONOMY-2 are not in this stage.

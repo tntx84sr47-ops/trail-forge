@@ -71,7 +71,7 @@ test('ITEMS-B3: weak-spot chop with real touch, load bar visible and clear of th
   // Half load: the bar is shown (real height and opacity), and never over the aim dot.
   await page.evaluate(() => {
     const st = (window as unknown as { __tf: TF }).__tf.state;
-    st.inventory.push({ id: 'brick', qty: 12 });
+    st.inventory.push({ id: 'brick', qty: 25 }); // E1 capacity 150 kg at L1
   });
   await expect(page.locator('#wtBar')).toHaveClass(/warn/, { timeout: 5000 });
   await page.waitForTimeout(400);
@@ -93,7 +93,7 @@ test('ITEMS-B3: weak-spot chop with real touch, load bar visible and clear of th
   // Overload → text label (not only colour) + toast.
   await page.evaluate(() => {
     const st = (window as unknown as { __tf: TF }).__tf.state;
-    st.inventory.push({ id: 'brick', qty: 48 });
+    st.inventory.push({ id: 'brick', qty: 70 });
   });
   await expect(page.locator('#wtBar')).toHaveClass(/over/, { timeout: 5000 });
   await expect(page.locator('#wtBar b')).not.toHaveText('');

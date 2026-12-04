@@ -12,7 +12,7 @@ describe('T-28 carry weight', () => {
     for (let f = 0; f <= 3; f += 0.05) {
       const m = loadSpeedMul(f * 50, 50, true);
       expect(m).toBeLessThanOrEqual(prev + 1e-9);
-      expect(m).toBeGreaterThanOrEqual(0.7);
+      expect(m).toBeGreaterThanOrEqual(0.75); // E1 Family floor
       prev = m;
     }
     expect(loadSpeedMul(10, 50)).toBe(1);
@@ -21,6 +21,6 @@ describe('T-28 carry weight', () => {
   it('state and weight sum', () => {
     expect(loadState(10, 50)).toBe('light');
     expect(loadState(60, 50)).toBe('over');
-    expect(inventoryWeight([{ id: 'wood', qty: 10 }])).toBeCloseTo(12);
+    expect(inventoryWeight([{ id: 'wood', qty: 10 }])).toBeCloseTo(8); // E1: wood 0.8 kg
   });
 });
