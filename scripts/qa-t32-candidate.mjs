@@ -1,0 +1,30 @@
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const context=await browser.newContext({viewport:{width:956,height:440},hasTouch:true,permissions:['clipboard-read','clipboard-write']});
+const page=await context.newPage();
+const errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+try{
+ await page.goto('http://127.0.0.1:4851/?audiolab=1',{waitUntil:'domcontentloaded',timeout:120000});
+ const lab=page.locator('#audio-lab');
+ await lab.waitFor({state:'visible',timeout:120000});
+ const row=lab.locator('section').filter({has:page.getByText('hit-metal',{exact:true})}).first();
+ await row.getByRole('button',{name:'Play',exact:true}).click({timeout:30000});
+ await page.waitForFunction(()=>document.querySelector('#audio-lab [role=status]')?.textContent==='hit-metal',null,{timeout:30000});
+ await lab.getByRole('button',{name:'Copy report',exact:true}).click();
+ const status=lab.locator('[role=status]').first();
+ await page.waitForFunction(()=>['Report copied.','Select and copy the report.'].includes(document.querySelector('#audio-lab [role=status]')?.textContent??''),null,{timeout:30000});
+ let report='';
+ if(await status.textContent()==='Report copied.') report=await page.evaluate(()=>navigator.clipboard.readText());
+ else report=await lab.locator('textarea').last().inputValue();
+ assert.match(report,/T-32 metrics @24kHz/);
+ assert.match(report,/hit-metal: peak=/);
+ assert.match(report,/land-hard: peak=/);
+ assert.equal(report.split('\n').filter(s=>s.includes('peak=')).length,17);
+ await page.screenshot({path:'qa-output/audiolab-956x440.png'});
+ assert.deepEqual(errors,[]);
+ writeFileSync('qa-output/result.json',JSON.stringify({viewport:[956,440],touch:true,metalPlaybackHandler:true,metricRows:17,pageErrors:errors,subjectiveListening:false},null,2));
+ console.log('T32 real client AudioLab smoke passed; not subjective listening or iPhone measurement');
+}finally{await browser.close();}
