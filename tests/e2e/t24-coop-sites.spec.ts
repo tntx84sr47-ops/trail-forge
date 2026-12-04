@@ -58,7 +58,10 @@ test('remote player claims actual sites, early visit is harmless, crew marks exa
   const marks=[[-34,22],[18,46],[52,-14]].map(([dx,dz])=>({x:wm.lake.x*k+dx*1.6,z:wm.lake.z*k+dz*1.6}));
   const place=(id:string,p:{x:number;z:number})=>api(`place?room=${code}&id=${id}&x=${p.x}&z=${p.z}`);
   const quest=(extra='')=>api(`quest?room=${code}${extra}`);
-  const position=(page:Page,p:{x:number;z:number})=>when(page,`Math.hypot(tf.state.player.position.x-${p.x},tf.state.player.position.z-${p.z})<4`);
+  const position=(page:Page,p:{x:number;z:number})=>page.waitForFunction(({x,z})=>{
+   const pos=(window as any).__tf?.state?.player?.position;
+   return !!pos&&Math.hypot(pos.x-x,pos.z-z)<4;
+  },p,{timeout:60000});
   await place(a,far);await place(b,site);await position(B.page,site);
   await B.page.waitForTimeout(2200);
   expect((await quest()).active.ch3_shrine).toBeUndefined();
@@ -88,5 +91,10 @@ test('remote player claims actual sites, early visit is harmless, crew marks exa
   // Evidence: both actual browser clients agree with authoritative server.
   await A.page.screenshot({path:'qa-output/t24-host.png',timeout:120000});
   await B.page.screenshot({path:'qa-output/t24-guest.png',timeout:120000});
+ }catch(error){
+  for(const [name,p] of [['host',A],['guest',B]] as const)if(p){
+   await p.page.screenshot({path:'qa-output/failure-'+name+'.png',timeout:20000}).catch(()=>{});
+  }
+  throw error;
  }finally{await B?.browser.close();await A.browser.close();}
 });
