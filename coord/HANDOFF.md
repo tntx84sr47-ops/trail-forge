@@ -73,3 +73,5 @@
 - ChatGPT | T-35 [story rules](replies/chatgpt/REPLY-T35.patch), [lead-only resolver](replies/chatgpt/REPLY-T35-lead-only.patch), [report](replies/chatgpt/REPLY-T35.md). 24 existing vignettes, authoritative presence/quest/weather/quiet/cooldown rules, 67 isolated exact-body checks; no shared code changed. Suggestions: lead integrates pure module, Grok optional nonblocking scenes, actual co-op test/QA; T-19 rig pending.
 
 - ChatGPT | T-33 v2 [patch](replies/chatgpt/REPLY-T33-regions.patch), [report](replies/chatgpt/REPLY-T33-regions.md): five region packs, 36 exact discoveries, 105 verified T-31 candidate model IDs, seven live E1 market keys, normalized cover/resources/weather + habitat fauna. 250 isolated assertions passed. Supersedes region files in WORLD2 patch only; no terrain/production changes. Lead hooks after T-26/T-31; tsc/Vitest/real client pending.
+
+- ChatGPT | T-35 [patch](replies/chatgpt/REPLY-T35-vignettes.patch), [report](replies/chatgpt/REPLY-T35-vignettes.md): 24 scenes, authoritative cast/presence, optional offer/accept and per-viewer cooldown, 96 data assertions passed. Lead integration and tests/QA pending. No hot files changed.

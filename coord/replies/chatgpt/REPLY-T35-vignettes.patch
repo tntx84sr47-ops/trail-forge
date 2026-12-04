@@ -1,0 +1,474 @@
+diff --git a/data/story/vignette-rules.json b/data/story/vignette-rules.json
+new file mode 100644
+--- /dev/null
++++ b/data/story/vignette-rules.json
+@@ -0,0 +1,368 @@
++{
++  "version": 1,
++  "globalCooldown": 75,
++  "villageCooldown": 180,
++  "rules": [
++    {
++      "id": "vig_extra_bowl",
++      "village": "lakeside",
++      "when": "day",
++      "host": "marta",
++      "speakers": [
++        "marta",
++        "fisher"
++      ],
++      "requires": [
++        "ch1_bridge"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_boat_name",
++      "village": "lakeside",
++      "when": "day",
++      "host": "fisher",
++      "speakers": [
++        "fisher",
++        "fisher_wife"
++      ],
++      "requires": [
++        "ch1_bridge"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_reed_knot",
++      "village": "lakeside",
++      "when": "rain",
++      "host": "marta",
++      "speakers": [
++        "jacqueline",
++        "marta"
++      ],
++      "requires": [
++        "ch1_bridge"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_quiet_tea",
++      "village": "lakeside",
++      "when": "night",
++      "host": "marta",
++      "speakers": [
++        "marta",
++        "hero"
++      ],
++      "requires": [
++        "ch1_bridge"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_saw_argument",
++      "village": "forest",
++      "when": "day",
++      "host": "saveliy",
++      "speakers": [
++        "saveliy",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch3_shrine"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_crooked_stool",
++      "village": "forest",
++      "when": "day",
++      "host": "saveliy",
++      "speakers": [
++        "saveliy",
++        "hero"
++      ],
++      "requires": [
++        "ch3_shrine"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_wood_scent",
++      "village": "forest",
++      "when": "rain",
++      "host": "saveliy",
++      "speakers": [
++        "saveliy",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch3_shrine"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_rest_hands",
++      "village": "forest",
++      "when": "night",
++      "host": "saveliy",
++      "speakers": [
++        "saveliy",
++        "hero"
++      ],
++      "requires": [
++        "ch3_shrine"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_pie_race",
++      "village": "meadow",
++      "when": "day",
++      "host": "greta",
++      "speakers": [
++        "greta",
++        "marta"
++      ],
++      "requires": [
++        "ch6_roots"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_horse_choice",
++      "village": "meadow",
++      "when": "day",
++      "host": "greta",
++      "speakers": [
++        "greta",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch6_roots"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_flour_nose",
++      "village": "meadow",
++      "when": "day",
++      "host": "greta",
++      "speakers": [
++        "greta",
++        "adam"
++      ],
++      "requires": [
++        "ch6_roots"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_no_winner",
++      "village": "meadow",
++      "when": "night",
++      "host": "greta",
++      "speakers": [
++        "greta",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch6_roots"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_measured_soup",
++      "village": "ridge",
++      "when": "day",
++      "host": "boris",
++      "speakers": [
++        "boris",
++        "marta"
++      ],
++      "requires": [
++        "ch8_fair"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_boot_sizes",
++      "village": "ridge",
++      "when": "day",
++      "host": "boris",
++      "speakers": [
++        "boris",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch8_fair"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_bad_tune",
++      "village": "ridge",
++      "when": "night",
++      "host": "boris",
++      "speakers": [
++        "miner",
++        "boris"
++      ],
++      "requires": [
++        "ch8_fair"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_small_lamp",
++      "village": "ridge",
++      "when": "day",
++      "host": "boris",
++      "speakers": [
++        "adam",
++        "boris",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch8_fair"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_pelican_notebook",
++      "village": "florida-coast",
++      "when": "day",
++      "host": "rosa",
++      "speakers": [
++        "rosa",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch11_hurricane"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_wet_laundry",
++      "village": "florida-coast",
++      "when": "rain",
++      "host": "rosa",
++      "speakers": [
++        "rosa",
++        "hero"
++      ],
++      "requires": [
++        "ch11_hurricane"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_shells",
++      "village": "florida-coast",
++      "when": "day",
++      "host": "rosa",
++      "speakers": [
++        "jacqueline",
++        "rosa"
++      ],
++      "requires": [
++        "ch11_hurricane"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_sunset_silence",
++      "village": "florida-coast",
++      "when": "night",
++      "host": "rosa",
++      "speakers": [
++        "rosa",
++        "hero"
++      ],
++      "requires": [
++        "ch11_hurricane"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_market_maths",
++      "village": "meadow",
++      "when": "day",
++      "host": "greta",
++      "speakers": [
++        "greta",
++        "boris"
++      ],
++      "requires": [
++        "ch6_roots"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_guest_chair",
++      "village": "lakeside",
++      "when": "day",
++      "host": "marta",
++      "speakers": [
++        "marta",
++        "saveliy"
++      ],
++      "requires": [
++        "ch1_bridge"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_rain_song",
++      "village": "forest",
++      "when": "rain",
++      "host": "saveliy",
++      "speakers": [
++        "jacqueline",
++        "saveliy"
++      ],
++      "requires": [
++        "ch3_shrine"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    },
++    {
++      "id": "vig_ordinary_day",
++      "village": "florida-coast",
++      "when": "day",
++      "host": "rosa",
++      "speakers": [
++        "rosa",
++        "jacqueline"
++      ],
++      "requires": [
++        "ch11_hurricane"
++      ],
++      "radius": 12,
++      "cooldown": 900
++    }
++  ]
++}
+diff --git a/shared/vignettes.ts b/shared/vignettes.ts
+new file mode 100644
+--- /dev/null
++++ b/shared/vignettes.ts
+@@ -0,0 +1,61 @@
++import scenes from '../data/story/vignettes.json';
++import config from '../data/story/vignette-rules.json';
++
++export interface VignetteActor {
++ speaker:string; actorId:string; x:number; z:number; spaceId:string; villageId:string; available:boolean;
++}
++export interface VignetteContext {
++ viewerId:string; x:number; z:number; villageId:string|null; spaceId:string; simTime:number;
++ timeOfDay:number; weather:string; blocked:boolean; completedQuestIds:readonly string[];
++ actors:readonly VignetteActor[];
++}
++export interface VignetteHistory {
++ v:1; viewerId:string; lastAt:number|null; byId:Readonly<Record<string,number>>;
++ byVillage:Readonly<Record<string,number>>;
++}
++export interface VignetteOffer {
++ id:string; villageId:string; hostActorId:string; cast:Readonly<Record<string,string>>;
++ lines:readonly {who:string;ru:string;en:string}[];
++}
++export function newVignetteHistory(viewerId:string):VignetteHistory {
++ return {v:1,viewerId,lastAt:null,byId:{},byVillage:{}};
++}
++const dist=(a:{x:number;z:number},b:{x:number;z:number})=>Math.hypot(a.x-b.x,a.z-b.z);
++const passed=(now:number,last:number|null|undefined,cooldown:number)=>last==null||!Number.isFinite(last)||now>=last+cooldown;
++type Rule=typeof config.rules[number];
++function castFor(r:Rule,c:VignetteContext):Record<string,string>|null {
++ const available=c.actors.filter(a=>a.available&&a.spaceId===c.spaceId&&a.villageId===r.village&&Number.isFinite(a.x)&&Number.isFinite(a.z));
++ const hosts=available.filter(a=>a.speaker===r.host&&dist(a,c)<=r.radius);
++ if(hosts.length!==1)return null;
++ const host=hosts[0]!,cast:Record<string,string>={},used=new Set<string>();
++ for(const who of r.speakers){
++  const near=available.filter(a=>a.speaker===who&&dist(a,host)<=r.radius&&(who!=='hero'||a.actorId===c.viewerId));
++  if(near.length!==1||!near[0]!.actorId||used.has(near[0]!.actorId))return null;
++  cast[who]=near[0]!.actorId;used.add(near[0]!.actorId);
++ }
++ return cast;
++}
++/** Deterministic, pure offer; caller supplies authoritative cast, safety and quest completion.
++ * Never teleports actors, starts dialogue, mutates quest state or grants rewards.
++ */
++export function offerVignette(c:VignetteContext,h:VignetteHistory):VignetteOffer|null {
++ if(h.viewerId!==c.viewerId||!c.viewerId||!c.villageId||c.spaceId!=='surface'||c.blocked||
++  !Number.isFinite(c.x)||!Number.isFinite(c.z)||!Number.isFinite(c.simTime)||c.simTime<0||
++  !Number.isFinite(c.timeOfDay)||c.timeOfDay<0||c.timeOfDay>=1||!['clear','rain','fog'].includes(c.weather))return null;
++ if(!passed(c.simTime,h.lastAt,config.globalCooldown)||!passed(c.simTime,h.byVillage[c.villageId],config.villageCooldown))return null;
++ const day=c.timeOfDay>=.25&&c.timeOfDay<.75;
++ const eligible=config.rules.filter(r=>r.village===c.villageId&&r.requires.every(id=>c.completedQuestIds.includes(id))&&
++  passed(c.simTime,h.byId[r.id],r.cooldown)&&(r.when==='rain'?c.weather==='rain':r.when==='day'?day&&c.weather!=='rain':r.when==='night'?!day&&c.weather!=='rain':false));
++ eligible.sort((a,b)=>(h.byId[a.id]??-Infinity)-(h.byId[b.id]??-Infinity)||config.rules.indexOf(a)-config.rules.indexOf(b));
++ for(const r of eligible){
++  const cast=castFor(r,c);if(!cast)continue;
++  const s=scenes.vignettes.find(s=>s.id===r.id);if(!s)continue;
++  return {id:r.id,villageId:r.village,hostActorId:cast[r.host]!,cast,lines:s.lines};
++ }
++ return null;
++}
++/** Explicit accept only; lead serializes this with cast reservations. Reject stale offers. */
++export function acceptVignette(id:string,c:VignetteContext,h:VignetteHistory):{offer:VignetteOffer;history:VignetteHistory}|null {
++ const offer=offerVignette(c,h);if(!offer||offer.id!==id)return null;
++ return {offer,history:{v:1,viewerId:h.viewerId,lastAt:c.simTime,byId:{...h.byId,[id]:c.simTime},byVillage:{...h.byVillage,[offer.villageId]:c.simTime}}};
++}
+diff --git a/tests/vignettes.test.ts b/tests/vignettes.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/vignettes.test.ts
+@@ -0,0 +1,30 @@
++import {describe,it,expect} from 'vitest';
++import scenes from '../data/story/vignettes.json';
++import rules from '../data/story/vignette-rules.json';
++import {acceptVignette,newVignetteHistory,offerVignette,type VignetteActor,type VignetteContext} from '../shared/vignettes.ts';
++const actor=(speaker:string,actorId=speaker):VignetteActor=>({speaker,actorId,x:0,z:0,spaceId:'surface',villageId:'lakeside',available:true});
++const ctx=():VignetteContext=>({viewerId:'p1',x:1,z:0,villageId:'lakeside',spaceId:'surface',simTime:100,timeOfDay:.5,weather:'clear',blocked:false,completedQuestIds:['ch1_bridge'],actors:[actor('marta'),actor('fisher'),actor('fisher_wife'),actor('hero','p1')]});
++describe('T-35 vignettes',()=>{
++ it('covers every authored scene and exact cast',()=>{
++  expect(rules.rules.map(r=>r.id)).toEqual(scenes.vignettes.map(s=>s.id));
++  for(const r of rules.rules){const s=scenes.vignettes.find(s=>s.id===r.id)!;expect(r.speakers).toEqual([...new Set(s.lines.map(l=>l.who))]);expect(r.speakers).toContain(r.host);}
++ });
++ it('explicit accept is immutable, viewer-bound and cooldown-limited',()=>{
++  const c=ctx(),h=newVignetteHistory('p1'),before=JSON.stringify({c,h});
++  const o=offerVignette(c,h)!;expect(o.id).toBe('vig_extra_bowl');expect(JSON.stringify({c,h})).toBe(before);
++  const a=acceptVignette(o.id,c,h)!;expect(h.byId[o.id]).toBeUndefined();expect(a.history.byId[o.id]).toBe(100);
++  expect(offerVignette(c,a.history)).toBeNull();expect(offerVignette({...c,viewerId:'p2'},a.history)).toBeNull();
++  expect(offerVignette({...c,simTime:280},a.history)?.id).toBe('vig_boat_name');
++ });
++ it('blocked, storm, wrong space, missing quest, distant/missing/duplicate actors fail closed',()=>{
++  const c=ctx(),h=newVignetteHistory('p1');
++  for(const b of [{...c,blocked:true},{...c,weather:'storm'},{...c,spaceId:'inside'},{...c,completedQuestIds:[]},{...c,x:25},{...c,actors:[actor('marta')]},{...c,actors:[actor('marta','same'),actor('fisher','same')]},{...c,actors:[actor('marta'),actor('marta','dup'),actor('fisher')]},{...c,actors:[actor('marta'),{...actor('fisher'),spaceId:'inside'}]}])expect(offerVignette(b,h)).toBeNull();
++  expect(acceptVignette('vig_extra_bowl',{...c,actors:[actor('marta')]},h)).toBeNull();
++ });
++ it('rain/night selection and active viewer only',()=>{
++  const c=ctx(),h=newVignetteHistory('p1');
++  expect(offerVignette({...c,weather:'rain',actors:[actor('marta'),actor('jacqueline')]},h)?.id).toBe('vig_reed_knot');
++  expect(offerVignette({...c,timeOfDay:.8},h)?.id).toBe('vig_quiet_tea');
++  expect(offerVignette({...c,timeOfDay:.8,actors:[actor('marta'),actor('hero','p2')]},h)).toBeNull();
++ });
++});
