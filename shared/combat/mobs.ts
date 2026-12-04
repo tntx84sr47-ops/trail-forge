@@ -17,6 +17,9 @@ import mobsJson from '../../data/mobs.json';
 import { createRng } from '../rng.ts';
 import { HIT_AMOUNT, hitBossAt, type BossState } from './bosses.ts';
 import type { HitHow } from './boss-kit.ts';
+import { TACTICS, tickPatches, type TacCtx } from './tactics.ts';
+import { tickZones } from './spawner.ts';
+import { tickNests } from './nests.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
@@ -47,6 +50,8 @@ export interface MobDef {
   attack: MobAttack;
   pack: [number, number];
   spawn?: string;
+  /** B1 2b C2 tactic (shared/combat/tactics.ts). */
+  role?: string;
 }
 export type MobMode =
   | 'idle'
@@ -78,6 +83,10 @@ export interface MobState {
   home: { x: number; z: number };
   /** Telegraph aim fixed when the wind-up starts (where the hit lands). */
   aim?: { x: number; z: number; yaw: number };
+  /** Tactic memory (tactics.ts): loot, led horse, dash, orbit… plain JSON. */
+  k?: Record<string, number | string>;
+  /** Spawned by a zone (spawner.ts); despawns when nobody is near. */
+  zone?: string;
 }
 
 export interface CombatState {
@@ -149,7 +158,7 @@ export function playersOf(state: GameState): Pl[] {
   return out;
 }
 
-interface Light {
+export interface Light {
   x: number;
   z: number;
   r: number;
@@ -213,7 +222,7 @@ export function spawnMob(state: GameState, id: string, x: number, z: number, env
   return m;
 }
 
-function setMode(m: MobState, mode: MobMode): void {
+export function setMode(m: MobState, mode: MobMode): void {
   if (m.mode !== mode) {
     m.mode = mode;
     m.t = 0;
@@ -257,7 +266,8 @@ export function perceives(state: GameState, m: MobState, p: Pl, light: number): 
   return d < 1 || (dx * fx + dz * fz) / d >= SIGHT_COS;
 }
 
-function hitPlayer(state: GameState, m: MobState, def: MobDef, p: Pl, env: CombatEnv): void {
+function hitPlayer(state: GameState, m: MobState, def: MobDef, p: Pl, env: CombatEnv, tc?: TacCtx | null): void {
+  if (tc) TACTICS[def.role ?? '']?.onHit?.(tc, p);
   strikePlayer(state, p, def.attack.fatigue, def.attack.dmg, env, (name, extra) => ({ type: 'mob', name, uid: m.uid, mob: m.id, x: p.pos.x, z: p.pos.z, yaw: name === 'rest' ? 0 : m.yaw, ...extra }));
 }
 
@@ -295,7 +305,7 @@ export function strikePlayer(
   }
 }
 
-function moveToward(m: MobState, tx: number, tz: number, speed: number, dt: number, env: CombatEnv, away = false): void {
+export function moveToward(m: MobState, tx: number, tz: number, speed: number, dt: number, env: CombatEnv, away = false): void {
   let dx = tx - m.x;
   let dz = tz - m.z;
   const d = Math.hypot(dx, dz) || 1;
@@ -317,6 +327,7 @@ export function hurtMob(state: GameState, m: MobState, amount: number, env: Comb
   m.bar = Math.max(0, m.bar - amount);
   env.events.push({ type: 'mob', name: 'hit', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw, how });
   if (m.bar <= 0) {
+    TACTICS[def.role ?? '']?.onEnd?.(state, m, env);
     if (def.kind === 'murk') {
       setMode(m, 'dissolve');
       env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
@@ -404,7 +415,10 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
     if (!c.tired[pid]) delete c.tired[pid];
   }
   nightSpawn(state, c, dt, env, players, sources);
+  tickZones(state, dt, env, players);
+  tickPatches(state, players, sources, dt, env);
   const awake = players.filter((p) => !(c.rest[p.id]! > 0));
+  tickNests(state, dt, env, awake);
 
   for (let i = c.mobs.length - 1; i >= 0; i--) {
     const m = c.mobs[i]!;
@@ -430,6 +444,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
       if (def.kind === 'murk') {
         m.bar = Math.max(0, m.bar - dt * 60 * light);
         if (m.bar <= 0) {
+          TACTICS[def.role ?? '']?.onEnd?.(state, m, env);
           setMode(m, 'dissolve');
           env.events.push({ type: 'mob', name: 'dissolve', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
           continue;
@@ -453,6 +468,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
       if (src) moveToward(m, src.x, src.z, def.run, dt, env, true);
       if (light < def.lightFear * 0.6 && m.t > 1.5) setMode(m, 'idle');
       if (m.t > 12) {
+        TACTICS[def.role ?? '']?.onEnd?.(state, m, env);
         c.mobs.splice(i, 1); // ran off for good
         env.events.push({ type: 'mob', name: 'gone', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
       }
@@ -460,6 +476,11 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
     }
 
     const target = m.target ? awake.find((p) => p.id === m.target) ?? null : null;
+    const tac = def.role ? TACTICS[def.role] : undefined;
+    const tc: TacCtx | null = tac
+      ? { state, m, def, env, dt, awake, sources, target, move: (x, z, sp, away) => moveToward(m, x, z, sp, dt, env, away), mode: (md) => setMode(m, md) }
+      : null;
+    if (tac?.pre && tc && tac.pre(tc)) continue;
     switch (m.mode) {
       case 'idle': {
         const seen = awake
@@ -469,6 +490,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
           m.target = seen.id;
           setMode(m, 'notice');
           env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+          if (tac?.onNotice && tc) tac.onNotice({ ...tc, target: seen });
         } else {
           // Wander slowly around home.
           const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
@@ -493,6 +515,12 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
         if (d > def.sight * 1.8) {
           m.target = null;
           setMode(m, 'idle');
+          break;
+        }
+        // Tactics may send the mob somewhere else first (flank, orbit, keep distance).
+        const goal = tac?.goal && tc ? tac.goal(tc, target, d) : null;
+        if (goal?.hold) {
+          moveToward(m, goal.x, goal.z, goal.speed, dt, env, !!goal.away);
           break;
         }
         // A cone or strip must actually reach the target; a circle is thrown/landed at range.
@@ -528,11 +556,17 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
         if (m.t >= teleSeconds(state, def)) {
           setMode(m, 'attack');
           env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
-          for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env);
+          if (tac?.onStrike && tc) tac.onStrike(tc);
+          for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env, tc);
         }
         break;
       case 'attack':
-        if (m.t > 0.35) setMode(m, 'recover');
+        if (tac?.attackStep && tc && tac.attackStep(tc) === 'stagger') {
+          setMode(m, 'stagger');
+          m.t = -1.4; // stunned 3 s (stagger ends at 1.6)
+          break;
+        }
+        if (m.t > (tac?.attackDur ?? 0.35)) setMode(m, 'recover');
         break;
       case 'recover':
         if (m.t > def.attack.recover) setMode(m, target ? 'approach' : 'idle');

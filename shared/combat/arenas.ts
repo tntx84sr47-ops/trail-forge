@@ -4,20 +4,13 @@
  * shared/story.ts owns them. Positions come from data/arenas.json (copied from data/world-map.json bossArenas).
  */
 import type { GameState } from '../types.ts';
-import arenasJson from '../../data/arenas.json';
 import { ensureCombat, playersOf, type CombatEnv } from './mobs.ts';
 import { BOSS_DEFS, bossesOf, spawnBoss } from './bosses.ts';
 
-export interface ArenaDef {
-  id: string;
-  x: number;
-  z: number;
-  radius: number;
-  region: string;
-  chapter: number | null;
-  driver: string | null;
-}
-export const ARENAS: ArenaDef[] = (arenasJson as unknown as { arenas: ArenaDef[] }).arenas;
+import { V1_PROVIDER, spawnProvider, type ArenaDef } from './spawn-provider.ts';
+export type { ArenaDef };
+/** v1 arena table (tests / tools); the live game reads spawnProvider().arenas(state). */
+export const ARENAS: readonly ArenaDef[] = V1_PROVIDER.arenas({} as GameState);
 export const ARENA_TRIGGER_MARGIN = 14;
 export const REMATCH_SEC = 300;
 
@@ -39,7 +32,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
   const rec = arenaRecords(state);
   const live = bossesOf(state);
   const players = playersOf(state);
-  for (const a of ARENAS) {
+  for (const a of spawnProvider().arenas(state)) {
     if (a.driver === 'story' || !BOSS_DEFS[a.id] || BOSS_DEFS[a.id]!.driver === 'story') continue;
     const r = (rec[a.id] ??= { wins: 0 });
     const present = live.find((b) => b.id === a.id);
