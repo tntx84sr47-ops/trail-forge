@@ -13,7 +13,7 @@ function supplyPilot(seed,mode,hours=600,options={}){
  const all=[...actors,...customers],source=zero(),used=zero(),shipments=[],settled=new Set();
  let rng=seed>>>0;const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
  let treasury=30000,escrow=0,seq=0,freight=0,fees=0,orders=0,deliveries=0,delayHours=0,unmet=0,needTotal=0,served=0,noviceIncome=0,noviceQty=0,blocked=0,tradeCash=0,routeUsed=0;
- const initial=all.reduce((s,a)=>s+a.cash,0)+treasury;
+ const initial=all.reduce((s,a)=>s+a.cash,0)+treasury;const demandBy=zero(),servedBy=zero();
  const check=(v,m)=>{if(!v)throw Error(m)};
  const hh=region=>customers.find(x=>x.region===region);
  const add=(a,g,n)=>{a.stock[g]+=n;source[g]+=n};
@@ -80,7 +80,7 @@ function supplyPilot(seed,mode,hours=600,options={}){
   const needs=options.durableDemand?[["bread",4],["hammer",h%12===0?1:0],["ingot",h%6===0?1:0],["bandage",h%3===0?1:0]]:[["bread",4],["hammer",1],["ingot",1],["bandage",3]];
   for(const c of customers){
    for(const [g,n0] of needs){
-    const n=n0===0?0:Math.max(1,Math.round(n0*(.8+rand()*.4)));needTotal+=n;const q=Math.min(n,c.stock[g]);take(c,g,q);served+=q;unmet+=n-q;
+    const n=n0===0?0:Math.max(1,Math.round(n0*(.8+rand()*.4)));needTotal+=n;const q=Math.min(n,c.stock[g]);take(c,g,q);served+=q;unmet+=n-q;demandBy[g]+=n;servedBy[g]+=q;
     procure(c,g,Math.max(n,options.durableDemand?(g==="bread"?4:1):0)*(options.houseBuffer??3),h)
    }
   }
@@ -96,7 +96,7 @@ function supplyPilot(seed,mode,hours=600,options={}){
   check(escrow===shipments.reduce((s,x)=>s+(!x.done?x.total:0),0),"escrow balance");
   check(settled.size===deliveries,"once");
  }
- return {seed,mode,hours,served,unmet,needTotal,fill:served/needTotal,orders,deliveries,open:orders-deliveries,escrow,freight,fees,noviceIncome,noviceQty,delayHours,blocked,tradeCash,inventory:actors.reduce((s,a)=>s+Object.values(a.stock).reduce((v,n)=>v+n,0),0),rawSource:source,actors:actors.map(a=>({id:a.id,sales:a.sales,wages:a.wages,expenses:a.expenses,cash:a.cash}))}
+ return {seed,mode,hours,demandBy,servedBy,served,unmet,needTotal,fill:served/needTotal,orders,deliveries,open:orders-deliveries,escrow,freight,fees,noviceIncome,noviceQty,delayHours,blocked,tradeCash,inventory:actors.reduce((s,a)=>s+Object.values(a.stock).reduce((v,n)=>v+n,0),0),rawSource:source,actors:actors.map(a=>({id:a.id,sales:a.sales,wages:a.wages,expenses:a.expenses,cash:a.cash}))}
 }
 function testSupply(){
  const modes=["baseline","road-closure","forest-shock","slow-freight","oversupply"],rows=modes.flatMap(mode=>[1,2,3,4,5].map(seed=>supplyPilot(seed,mode)));
@@ -107,4 +107,6 @@ function testSupply(){
 
 
 function supplySensitivity(){const config=[{"name":"freight96","freightCap":96},{"name":"buffer","inputBuffer":20,"houseBuffer":6},{"name":"both","freightCap":96,"inputBuffer":20,"houseBuffer":6},{"name":"durable","durableDemand":true},{"name":"durable+both","durableDemand":true,"freightCap":96,"inputBuffer":20,"houseBuffer":6}];return config.flatMap(o=>[1,2,3,4,5].map(seed=>({...supplyPilot(seed,"baseline",600,o),case:o.name})));}
+
+
 export {supplyPilot,testSupply,supplySensitivity};
