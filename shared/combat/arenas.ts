@@ -45,7 +45,8 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
       continue;
     }
     if (r.doneAt !== undefined && c.clock - r.doneAt < REMATCH_SEC) continue;
-    if (!players.some((p) => Math.hypot(p.pos.x - a.x, p.pos.z - a.z) <= a.radius + ARENA_TRIGGER_MARGIN)) continue;
-    if (spawnBoss(state, a.id, a.x, a.z, env, r.wins)) r.doneAt = undefined;
+    const inside = players.filter((p) => Math.hypot(p.pos.x - a.x, p.pos.z - a.z) <= a.radius + ARENA_TRIGGER_MARGIN).length;
+    if (!inside) continue;
+    if (spawnBoss(state, a.id, a.x, a.z, env, r.wins, inside)) r.doneAt = undefined; // K5: bar scales with the party
   }
 }

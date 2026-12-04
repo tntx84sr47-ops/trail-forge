@@ -146,7 +146,7 @@ describe('B1 K4: run rules', () => {
     placeAll(r, ids, { x: d.x + 400, z: d.z });
     tick(r, 7);
     expect(recOf(r, id)).toMatchObject({ run: false, room: 2, cp: 2 });
-    const out = clearDungeon(r, ids, id, 360);
+    const out = clearDungeon(r, ids, id, 1500); // K5: Hardcore boss bars are long (x3, +50 % for the second member)
     expect(out.cleared, JSON.stringify(out)).toBe(true);
     expect(out.rooms[0]).toBe('2:mini');
     expect(r.game.state.combat!.bosses!.find((b) => b.id === d.boss)!.mode).toBe('defeated');

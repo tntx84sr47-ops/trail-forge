@@ -58,7 +58,7 @@ const clearCards = (page: Page) =>
   });
 
 test('B1 K4: Flooded Shrine run with two phones — door, wave, plates, mini-boss, Tinnik, real taps @956x440', async () => {
-  test.setTimeout(900_000);
+  test.setTimeout(1_200_000);
   const errors: string[] = [];
   const A = await launch(VP, QUERY);
   const B = await launch(VP, QUERY);
@@ -173,24 +173,29 @@ test('B1 K4: Flooded Shrine run with two phones — door, wave, plates, mini-bos
   await place(0, g.rooms[3].x - 14, g.rooms[3].z);
   await place(1, g.rooms[3].x - 14, g.rooms[3].z + 3);
   for (const x of P) await x.page.waitForFunction((id) => ((window as any).__tf.state.combat?.bosses ?? []).some((b: any) => b.id === id), g.boss, { timeout: 60_000 });
+  // K5: the Hardcore bar is long (x3, +50 % for the second member): both phones tap on every melee cooldown and are
+  // moved only when the boss walked away from them (or a knock-out carried them to camp).
   let hits = 0;
-  for (let i = 0; i < 400; i++) {
-    const k = i % 2;
-    const me = P[k]!;
-    const b = await bossOf(me.page);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 600_000) {
+    const b = await bossOf(A.page);
     if (!b || b.mode === 'defeated' || b.mode === 'calmed') break;
-    const x = b.x + (k ? 2.2 : -2.2);
-    const yaw = Math.atan2(b.x - x, 0);
-    await place(k, x, b.z, yaw);
-    await look(k, yaw, -0.15);
-    const shown = await me.page
-      .waitForFunction(() => !(document.getElementById('b1Strike') as HTMLButtonElement).hidden, null, { timeout: 3_000 })
-      .then(() => true)
-      .catch(() => false);
-    if (!shown) continue;
-    await tap(me.cdp, await centerOf(me.page, '#b1Strike'));
-    hits++;
-    await me.page.waitForTimeout(320);
+    for (const k of [0, 1]) {
+      const me = P[k]!;
+      const pos = await me.page.evaluate(() => (window as any).__tf.state.player.position);
+      if (Math.hypot(pos.x - b.x, pos.z - b.z) > 3.2) {
+        const x = b.x + (k ? 2.2 : -2.2);
+        const yaw = Math.atan2(b.x - x, 0);
+        await place(k, x, b.z, yaw);
+        await look(k, yaw, -0.15);
+        continue;
+      }
+      await look(k, Math.atan2(b.x - pos.x, b.z - pos.z), -0.15);
+      if (await me.page.evaluate(() => (document.getElementById('b1Strike') as HTMLButtonElement).hidden)) continue;
+      await tap(me.cdp, await centerOf(me.page, '#b1Strike'));
+      hits++;
+    }
+    await A.page.waitForTimeout(300);
   }
   for (const x of P) await x.page.waitForFunction((id) => ((window as any).__tf.state.combat?.dungeons?.[id]?.wins ?? 0) >= 1, ID, { timeout: 30_000 });
   console.log('B1 K4 boss: beaten with', hits, 'real Strike taps; banner:', await A.page.evaluate(() => (window as any).__tfB1.banner.last));

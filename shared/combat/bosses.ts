@@ -147,15 +147,18 @@ const ev = (b: BossState, name: string, extra: Partial<Extract<GameEvent, { type
 /** Rematch: each earlier win makes the next meeting 15 % longer (max +45 %); telegraph floors never change. */
 export const REMATCH_STEP = 0.15;
 export const REMATCH_MAX_TIER = 3;
+/** K5: party scaling — each extra member in the arena when the boss arrives adds 50 % to its bar (docs/B1-BALANCE.md). */
+export const BOSS_PARTY_STEP = 0.5;
+export const partyBarMul = (members: number): number => 1 + BOSS_PARTY_STEP * (Math.max(1, Math.floor(members)) - 1);
 
 /** Brings a boss into the world (an arena trigger, a quest site or a test). One of each id at a time. */
-export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv, tier = 0): BossState | null {
+export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv, tier = 0, party = 1): BossState | null {
   const def = BOSS_DEFS[id];
   const list = bossesOf(state);
   if (!def || def.driver === 'story' || list.length >= MAX_BOSSES || list.some((b) => b.id === id && b.mode !== 'calmed' && b.mode !== 'defeated')) return null;
   const c = ensureCombat(state);
   const t = Math.max(0, Math.min(REMATCH_MAX_TIER, Math.floor(tier)));
-  const bar = Math.round((state.familyMode ? def.calm : Math.max(def.hp, def.calm)) * (1 + REMATCH_STEP * t));
+  const bar = Math.round((state.familyMode ? def.calm : Math.max(def.hp, def.calm)) * (1 + REMATCH_STEP * t) * (def.attacks.length ? partyBarMul(party) : 1)); // puzzle bosses: the puzzle is the bar
   const b: BossState = {
     uid: `b${++c.seq}`,
     id,
