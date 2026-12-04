@@ -1,0 +1,321 @@
+{
+  "done": true,
+  "build": "4e8f855",
+  "renderer": "WebKit WebGL",
+  "viewport": "956x440",
+  "dpr": 1,
+  "tiers": [
+    {
+      "tier": "low",
+      "points": [
+        {
+          "name": "camp",
+          "frames": 10,
+          "calls": 118,
+          "triangles": 322448,
+          "geometries": 207,
+          "textures": 36,
+          "programs": 42,
+          "meanMs": 385,
+          "p95Ms": 1016.6,
+          "mem": {
+            "glTexMB": 110.4,
+            "glBufMB": 31.2,
+            "rbMB": 2.5,
+            "sceneTexMB": 118.6,
+            "sceneGeoMB": 16.6,
+            "sceneTextures": 37
+          }
+        },
+        {
+          "name": "forest",
+          "frames": 11,
+          "calls": 69,
+          "triangles": 229104,
+          "geometries": 215,
+          "textures": 37,
+          "programs": 43,
+          "meanMs": 277.3,
+          "p95Ms": 300,
+          "mem": {
+            "glTexMB": 114.5,
+            "glBufMB": 31.3,
+            "rbMB": 2.5,
+            "sceneTexMB": 118.6,
+            "sceneGeoMB": 16.4,
+            "sceneTextures": 37
+          }
+        },
+        {
+          "name": "lake",
+          "frames": 11,
+          "calls": 66,
+          "triangles": 281097,
+          "geometries": 227,
+          "textures": 37,
+          "programs": 43,
+          "meanMs": 278.8,
+          "p95Ms": 300,
+          "mem": {
+            "glTexMB": 114.5,
+            "glBufMB": 31.5,
+            "rbMB": 2.5,
+            "sceneTexMB": 118.6,
+            "sceneGeoMB": 16,
+            "sceneTextures": 37
+          }
+        },
+        {
+          "name": "village",
+          "frames": 12,
+          "calls": 128,
+          "triangles": 259501,
+          "geometries": 302,
+          "textures": 43,
+          "programs": 46,
+          "meanMs": 270.8,
+          "p95Ms": 366.7,
+          "mem": {
+            "glTexMB": 146.5,
+            "glBufMB": 32.7,
+            "rbMB": 2.5,
+            "sceneTexMB": 139.9,
+            "sceneGeoMB": 18.1,
+            "sceneTextures": 41
+          }
+        },
+        {
+          "name": "hill",
+          "frames": 10,
+          "calls": 90,
+          "triangles": 296109,
+          "geometries": 277,
+          "textures": 43,
+          "programs": 46,
+          "meanMs": 315,
+          "p95Ms": 350,
+          "mem": {
+            "glTexMB": 146.5,
+            "glBufMB": 32.6,
+            "rbMB": 2.5,
+            "sceneTexMB": 139.9,
+            "sceneGeoMB": 16.7,
+            "sceneTextures": 41
+          }
+        }
+      ],
+      "meanMs": 305.4,
+      "p95Ms": 1016.6,
+      "maxCalls": 128,
+      "maxTriangles": 322448
+    },
+    {
+      "tier": "medium",
+      "points": [
+        {
+          "name": "camp",
+          "frames": 7,
+          "calls": 135,
+          "triangles": 605533,
+          "geometries": 355,
+          "textures": 62,
+          "programs": 77,
+          "meanMs": 583.3,
+          "p95Ms": 1166.7,
+          "mem": {
+            "glTexMB": 231.8,
+            "glBufMB": 37.4,
+            "rbMB": 3.8,
+            "sceneTexMB": 141.9,
+            "sceneGeoMB": 19.7,
+            "sceneTextures": 50
+          }
+        },
+        {
+          "name": "forest",
+          "frames": 9,
+          "calls": 79,
+          "triangles": 353909,
+          "geometries": 373,
+          "textures": 64,
+          "programs": 77,
+          "meanMs": 368.5,
+          "p95Ms": 400,
+          "mem": {
+            "glTexMB": 232.6,
+            "glBufMB": 37.5,
+            "rbMB": 3.8,
+            "sceneTexMB": 141.9,
+            "sceneGeoMB": 19.8,
+            "sceneTextures": 50
+          }
+        },
+        {
+          "name": "lake",
+          "frames": 8,
+          "calls": 80,
+          "triangles": 356406,
+          "geometries": 385,
+          "textures": 64,
+          "programs": 77,
+          "meanMs": 420.8,
+          "p95Ms": 450.1,
+          "mem": {
+            "glTexMB": 232.6,
+            "glBufMB": 37.7,
+            "rbMB": 3.8,
+            "sceneTexMB": 141.9,
+            "sceneGeoMB": 19.2,
+            "sceneTextures": 50
+          }
+        },
+        {
+          "name": "village",
+          "frames": 10,
+          "calls": 144,
+          "triangles": 222066,
+          "geometries": 467,
+          "textures": 66,
+          "programs": 77,
+          "meanMs": 326.6,
+          "p95Ms": 350,
+          "mem": {
+            "glTexMB": 233.5,
+            "glBufMB": 38.5,
+            "rbMB": 3.8,
+            "sceneTexMB": 163.2,
+            "sceneGeoMB": 21.4,
+            "sceneTextures": 54
+          }
+        },
+        {
+          "name": "hill",
+          "frames": 8,
+          "calls": 98,
+          "triangles": 260934,
+          "geometries": 466,
+          "textures": 67,
+          "programs": 77,
+          "meanMs": 431.2,
+          "p95Ms": 466.7,
+          "mem": {
+            "glTexMB": 233.9,
+            "glBufMB": 38.6,
+            "rbMB": 3.8,
+            "sceneTexMB": 163.2,
+            "sceneGeoMB": 20.6,
+            "sceneTextures": 54
+          }
+        }
+      ],
+      "meanMs": 426.1,
+      "p95Ms": 1166.7,
+      "maxCalls": 144,
+      "maxTriangles": 605533
+    },
+    {
+      "tier": "high",
+      "points": [
+        {
+          "name": "camp",
+          "frames": 5,
+          "calls": 136,
+          "triangles": 950095,
+          "geometries": 505,
+          "textures": 76,
+          "programs": 78,
+          "meanMs": 616.6,
+          "p95Ms": 683.3,
+          "mem": {
+            "glTexMB": 266,
+            "glBufMB": 50.4,
+            "rbMB": 5,
+            "sceneTexMB": 141.9,
+            "sceneGeoMB": 29.5,
+            "sceneTextures": 50
+          }
+        },
+        {
+          "name": "forest",
+          "frames": 8,
+          "calls": 76,
+          "triangles": 666381,
+          "geometries": 518,
+          "textures": 76,
+          "programs": 78,
+          "meanMs": 381.2,
+          "p95Ms": 416.6,
+          "mem": {
+            "glTexMB": 266,
+            "glBufMB": 50.5,
+            "rbMB": 5,
+            "sceneTexMB": 141.9,
+            "sceneGeoMB": 29.4,
+            "sceneTextures": 50
+          }
+        },
+        {
+          "name": "lake",
+          "frames": 6,
+          "calls": 76,
+          "triangles": 643926,
+          "geometries": 527,
+          "textures": 76,
+          "programs": 78,
+          "meanMs": 508.3,
+          "p95Ms": 516.7,
+          "mem": {
+            "glTexMB": 266,
+            "glBufMB": 50.7,
+            "rbMB": 5,
+            "sceneTexMB": 141.9,
+            "sceneGeoMB": 29.1,
+            "sceneTextures": 50
+          }
+        },
+        {
+          "name": "village",
+          "frames": 8,
+          "calls": 102,
+          "triangles": 361474,
+          "geometries": 569,
+          "textures": 76,
+          "programs": 78,
+          "meanMs": 383.3,
+          "p95Ms": 416.6,
+          "mem": {
+            "glTexMB": 266,
+            "glBufMB": 51.1,
+            "rbMB": 5,
+            "sceneTexMB": 163.2,
+            "sceneGeoMB": 30.1,
+            "sceneTextures": 54
+          }
+        },
+        {
+          "name": "hill",
+          "frames": 6,
+          "calls": 106,
+          "triangles": 435918,
+          "geometries": 567,
+          "textures": 76,
+          "programs": 78,
+          "meanMs": 572.2,
+          "p95Ms": 616.6,
+          "mem": {
+            "glTexMB": 266,
+            "glBufMB": 51.2,
+            "rbMB": 5,
+            "sceneTexMB": 163.2,
+            "sceneGeoMB": 29.7,
+            "sceneTextures": 54
+          }
+        }
+      ],
+      "meanMs": 492.3,
+      "p95Ms": 683.3,
+      "maxCalls": 136,
+      "maxTriangles": 950095
+    }
+  ]
+}
