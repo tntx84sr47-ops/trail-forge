@@ -71,3 +71,12 @@ snapshot (`Offer.view`) before confirming; the swap itself moves the real row by
 | Compare | `items-b4-compare-en/ru-956x440.png` |
 | Odds & level | `items-b4-odds-en/ru-956x440.png` |
 | Two phones, graded pick handed over | `items-b4-transfer-A/B-956x440.png` |
+
+## E0 — funded village treasury (owner P0)
+
+A village pays sales and pack deliveries only from `stock.coins` (closed economy: nothing is minted). `villageTrade` sell and
+`packDeliver` quote the payment and check `villageCanPay` BEFORE `io.take`, `claimTx` or deleting the pack: an unfunded request
+changes nothing (player coins, goods, pack, village stock/coins, relations, tx), shows `toast.market_no_coins` ("the village has N 🪙")
+and returns `need`; the same txId succeeds later once the village has earned the money; exact funds pass; a replay applies once.
+`packRoutes` marks `funded` and ranks funded routes first; the market shows the treasury and "no coins" on sell buttons it cannot pay.
+Tests `tests/items-e0.test.ts`, e2e `tests/e2e/items-e0.spec.ts`, shot `docs/shots/items-e0-unfunded-956x440.png`.

@@ -31,6 +31,7 @@ import {
   marketRows,
   packPayout,
   packRoutes,
+  villageCanPay,
   parcelsFor,
   partnerOf,
   sellQuote,
@@ -158,7 +159,8 @@ function goodsHtml(game: GameApi, villageId: string): string {
       const have = carried(s, r.key);
       const sellGain = sellQuote(m, r.key, n, bonus);
       const canBuy = r.buyable >= n && s.coins >= buyCost;
-      const canSell = have >= n && m.stock[r.key] + n <= m.cap;
+      const funded = villageCanPay(m, sellGain); // ITEMS E0: the village pays from its treasury
+      const canSell = have >= n && m.stock[r.key] + n <= m.cap && funded;
       const pct = Math.round(r.trend * 100);
       const trend =
         pct >= 8
@@ -170,11 +172,12 @@ function goodsHtml(game: GameApi, villageId: string): string {
         <span class="mk-ic">${itemIcon(r.item)}</span>
         <span class="mk-nm"><b>${esc(nm(r.item))}</b><small>${esc(t('market.stock'))} ${r.stock} · ${esc(t('market.have'))} ${have}</small>${trend}</span>
         <button type="button" class="mk-b buy" data-mb="${r.key}"${canBuy ? '' : ' disabled'}>${esc(t('market.buy'))} ×${n}<br><small>${buyCost}</small></button>
-        <button type="button" class="mk-b sell" data-ms="${r.key}"${canSell ? '' : ' disabled'}>${esc(t('market.sell'))} ×${n}<br><small>${sellGain}</small></button>
+        <button type="button" class="mk-b sell" data-ms="${r.key}"${canSell ? '' : ' disabled'}>${esc(t('market.sell'))} ×${n}<br><small>${funded ? sellGain : esc(t('market.no_coins_short'))}</small></button>
       </div>`;
     })
     .join('');
-  return `${qtyChips()}<p class="mk-note">${esc(fill(t('market.fee'), { n: Math.round(SPREAD * 100) }))}</p>${rows}`;
+  const treasury = `<p class="mk-note" data-treasury>${esc(fill(t('market.treasury'), { coins: Math.floor(m.stock.coins) }))}</p>`; // ITEMS E0
+  return `${qtyChips()}<p class="mk-note">${esc(fill(t('market.fee'), { n: Math.round(SPREAD * 100) }))}</p>${treasury}${rows}`;
 }
 
 function routeLine(game: GameApi, r: ReturnType<typeof packRoutes>[number]): string {
@@ -218,7 +221,9 @@ function packsHtml(game: GameApi, here: string | undefined): string {
     else if (from) {
       const pay = Math.floor(packPayout(from, to, pack.key, pack.qty) * (1 + marketBonus(s, hasCartNear(s, s.activeId) ? 0.05 : 0)));
       const room = to.stock[pack.key] + pack.qty <= to.cap;
-      deliver = `<button type="button" class="mk-b big buy" data-pd="1"${room ? '' : ' disabled'}>${esc(fill(t('market.pack_deliver'), { n: pay }))}</button>${room ? '' : `<p class="mk-note">${esc(t('market.pack_full'))}</p>`}`;
+      const paid = villageCanPay(to, pay);
+      const why = !room ? t('market.pack_full') : !paid ? fill(t('market.no_coins'), { coins: Math.floor(to.stock.coins) }) : '';
+      deliver = `<button type="button" class="mk-b big buy" data-pd="1"${room && paid ? '' : ' disabled'}>${esc(fill(t('market.pack_deliver'), { n: pay }))}</button>${why ? `<p class="mk-note">${esc(why)}</p>` : ''}`;
     }
     parts.push(
       `<div class="mk-card"><span class="mk-ic">${itemIcon(STOCK_ITEM[pack.key])}</span><span class="mk-nm"><b>${esc(
@@ -233,7 +238,7 @@ function packsHtml(game: GameApi, here: string | undefined): string {
       parts.push(
         `<div class="mk-row"><span class="mk-ic">${itemIcon(STOCK_ITEM[r.key])}</span><span class="mk-nm"><b>${esc(
           routeLine(game, r),
-        )}</b></span><button type="button" class="mk-b buy" data-pb="${r.key}" data-to="${r.to}"${can ? '' : ' disabled'}>${esc(
+        )}</b>${r.funded ? '' : `<small>${esc(t('market.route_unfunded'))}</small>`}</span><button type="button" class="mk-b buy" data-pb="${r.key}" data-to="${r.to}"${can ? '' : ' disabled'}>${esc(
           fill(t('market.pack_buy'), { n: PACK_UNITS }),
         )}</button></div>`,
       );

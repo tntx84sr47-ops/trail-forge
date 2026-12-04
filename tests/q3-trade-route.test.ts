@@ -116,6 +116,7 @@ describe('Q3 trade route', () => {
       g.state.player.position.z = vc.z;
       g.state.cart!.x = vc.x;
       g.state.cart!.z = vc.z;
+      (g.state.villages[0] as { stock: { coins: number } }).stock.coins = 1000; // E0: funded village (treasury rule in items-e0)
       g.command({ type: 'villageTrade', villageId: g.state.villages[0]!.id, side: 'sell', key: 'wood', amount: 30 });
       return g.state.coins - c0;
     };

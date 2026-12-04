@@ -284,6 +284,9 @@ export interface TradeIo {
   take: (key: TradeKey, n: number) => boolean;
 }
 
+/** ITEMS E0/I2: a village pays only from coins it actually holds (closed economy: nothing is minted by a sale or a delivery). */
+export const villageCanPay = (m: Pick<VillageMarket, 'stock'>, coins: number): boolean => m.stock.coins >= coins;
+
 export type TradeResult = 'ok' | 'far' | 'dup' | 'bad' | 'need' | 'stock' | 'full';
 
 export function villageTrade(
@@ -328,14 +331,20 @@ export function villageTrade(
     return 'full';
   }
   n = Math.min(n, room);
+  // ITEMS E0/I2: the village pays from its own treasury. Quote and check BEFORE taking goods or claiming the tx: a village that
+  // cannot pay changes nothing (no goods, coins, relations or tx), and the same txId can be retried after it earns money.
+  const gain = sellQuote(m, key, n, marketBonus(state, caravan));
+  if (!villageCanPay(m, gain)) {
+    toast(env, 'toast.market_no_coins', { coins: Math.floor(m.stock.coins) }, state.activeId);
+    return 'need';
+  }
   if (!io.take(key, n)) {
     toast(env, 'toast.need', undefined, state.activeId);
     return 'need';
   }
   claimTx(state, cmd.txId);
-  const gain = sellQuote(m, key, n, marketBonus(state, caravan));
   m.stock[key] += n;
-  m.stock.coins = Math.max(0, m.stock.coins - gain);
+  m.stock.coins -= gain;
   state.coins += gain;
   bumpRelation(state, m.id, 2);
   toast(env, 'toast.market_sold', { n, coins: gain, item: STOCK_ITEM[key] }, state.activeId);
@@ -384,6 +393,8 @@ export interface PackRoute {
   payout: number;
   profit: number;
   dist: number;
+  /** The destination village holds enough coins to pay this payout right now. */
+  funded: boolean;
 }
 
 /** Routes sorted by profit: the hint "which pack is worth hauling now". Pure and deterministic. */
@@ -402,11 +413,11 @@ export function packRoutes(state: GameState, fromId?: string, limit = 5): PackRo
         if (mt.stock[key] + PACK_UNITS > mt.cap) continue;
         const cost = buyQuote(mf, key, PACK_UNITS);
         const payout = packPayout(mf, mt, key);
-        out.push({ from: f, to: t, key, cost, payout, profit: payout - cost, dist: Math.round(dist(mf.center, mt.center)) });
+        out.push({ from: f, to: t, key, cost, payout, profit: payout - cost, dist: Math.round(dist(mf.center, mt.center)), funded: villageCanPay(mt, payout) });
       }
     }
   }
-  out.sort((a, b) => b.profit - a.profit || (a.from + a.to + a.key < b.from + b.to + b.key ? -1 : 1));
+  out.sort((a, b) => Number(b.funded) - Number(a.funded) || b.profit - a.profit || (a.from + a.to + a.key < b.from + b.to + b.key ? -1 : 1));
   return out.slice(0, limit);
 }
 
@@ -476,12 +487,18 @@ export function packDeliver(state: GameState, env: MarketEnv, cmd: { txId?: stri
     toast(env, 'toast.market_full', undefined, pid);
     return 'full';
   }
-  if (!claimTx(state, cmd.txId)) return 'dup';
+  if (txSeen(state, cmd.txId)) return 'dup';
   const bonus = Math.min(0.5, skillEffects(state).price + (hasCartNear(state, pid) ? CARAVAN_BONUS : 0));
   const pay = Math.floor(packPayout(from, to, pack.key, pack.qty) * (1 + bonus));
+  // ITEMS E0/I2: funded delivery — the pack stays with the player and nothing changes until the village can pay in full.
+  if (!villageCanPay(to, pay)) {
+    toast(env, 'toast.market_no_coins', { coins: Math.floor(to.stock.coins) }, pid);
+    return 'need';
+  }
+  claimTx(state, cmd.txId);
   delete mk.packs[pid];
   to.stock[pack.key] += pack.qty;
-  to.stock.coins = Math.max(0, to.stock.coins - pay);
+  to.stock.coins -= pay;
   state.coins += pay;
   bumpRelation(state, to.id, 3);
   toast(env, 'toast.pack_delivered', { coins: pay, profit: pay - pack.paid }, pid);
