@@ -99,24 +99,53 @@ export function sliceWorn(state: GameState): void {
   }
 }
 
-/** Turn a durable plain stack into unique rows (Standard, full). Returns how many rows were made. */
+/**
+ * I3: at most this many unique rows of one durable item per bag. The rest stays one plain stack (Standard, full condition)
+ * and becomes instances only as rows are used up, so a 9999 stack never turns into 9999 rows (Grok G29: 110016 rows, bag
+ * grid 2.4 M px). Nothing is deleted or downgraded: the plain stack keeps every unit.
+ */
+export const INSTANCE_CAP = 24;
+
+/** Turn durable plain rows into unique rows (Standard, full), up to INSTANCE_CAP per item id; the rest stays one plain row. */
 function explode(state: GameState, inv: InvStack[]): void {
-  for (let i = inv.length - 1; i >= 0; i--) {
+  const have = new Map<string, number>();
+  for (const r of inv) if (r.uid !== undefined) have.set(r.id, (have.get(r.id) ?? 0) + 1);
+  const rest = new Map<string, number>();
+  for (let i = 0; i < inv.length; i++) {
     const r = inv[i]!;
-    if (!isDurable(r.id)) continue;
-    if (r.uid !== undefined) continue;
+    if (!isDurable(r.id) || r.uid !== undefined) continue;
     const g = (r.g ?? 0) as Grade;
-    if (r.dur !== undefined) {
-      r.uid = mintUid(state);
-      r.g = g;
-      r.qty = 1;
-      r.dur = Math.max(0, Math.min(itemMax(r.id, g), r.dur));
-      continue;
+    let n = Number.isFinite(r.qty) ? Math.max(0, Math.floor(r.qty)) : 0;
+    if (r.dur !== undefined && n > 0) {
+      // A row that knew its condition always keeps it as one instance (never repaired for free); extra units stay plain
+      // (full condition) — before I3 they were lost.
+      inv.push({ id: r.id, qty: 1, g, dur: Math.max(0, Math.min(itemMax(r.id, g), Number.isFinite(r.dur) ? r.dur : itemMax(r.id, g))), uid: mintUid(state), ...(r.by ? { by: r.by } : {}) });
+      have.set(r.id, (have.get(r.id) ?? 0) + 1);
+      n--;
     }
-    const n = Math.max(0, Math.floor(r.qty));
-    inv.splice(i, 1);
-    for (let k = 0; k < n; k++) inv.push({ id: r.id, qty: 1, g, dur: itemMax(r.id, g), uid: mintUid(state) });
+    const k = Math.min(n, Math.max(0, INSTANCE_CAP - (have.get(r.id) ?? 0)));
+    for (let j = 0; j < k; j++) inv.push({ id: r.id, qty: 1, g, dur: itemMax(r.id, g), uid: mintUid(state) });
+    have.set(r.id, (have.get(r.id) ?? 0) + k);
+    n -= k;
+    if (n > 0) rest.set(r.id, (rest.get(r.id) ?? 0) + n);
+    inv.splice(i--, 1);
   }
+  for (const [id, n] of rest) inv.push({ id: id as ItemId, qty: n });
+}
+
+/** True when explode() would change something (a plain durable row while that item has room for instances). */
+function needsExplode(inv: readonly InvStack[]): boolean {
+  let plain: Set<string> | undefined;
+  for (const r of inv) if (r.uid === undefined && isDurable(r.id)) (plain ??= new Set()).add(r.id);
+  if (!plain) return false;
+  for (const r of inv) if (r.uid === undefined && isDurable(r.id) && r.dur !== undefined) return true;
+  const have = new Map<string, number>();
+  for (const r of inv) if (r.uid !== undefined) have.set(r.id, (have.get(r.id) ?? 0) + 1);
+  let plainRows = 0;
+  for (const r of inv) if (r.uid === undefined && isDurable(r.id)) plainRows++;
+  if (plainRows > plain.size) return true; // two plain rows of one id: merge them
+  for (const id of plain) if ((have.get(id) ?? 0) < INSTANCE_CAP) return true;
+  return false;
 }
 
 /**
@@ -549,7 +578,7 @@ export function itemsTick(state: GameState, dt: number, events: GameEvent[]): vo
   r.t += dt;
   if (r.t >= 1) {
     r.t = 0;
-    if (state.inventory.some((x) => x.uid === undefined && isDurable(x.id))) explode(state, state.inventory);
+    if (needsExplode(state.inventory)) explode(state, state.inventory);
     // B3: one toast when the load gets heavier ('heavy' > 80 %, 'over' > 100 %); none on load or when it gets lighter.
     const ld = playerLoad(state).load;
     const rank = { light: 0, heavy: 1, over: 2 } as const;
