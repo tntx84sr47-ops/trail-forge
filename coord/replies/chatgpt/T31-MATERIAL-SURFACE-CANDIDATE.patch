@@ -1,0 +1,218 @@
+diff --git a/client/src/render/gfx/world-kits.ts b/client/src/render/gfx/world-kits.ts
+--- a/client/src/render/gfx/world-kits.ts
++++ b/client/src/render/gfx/world-kits.ts
+@@ -1,45 +1,52 @@
+ import * as THREE from 'three';
+ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import manifest from '../../../../data/art-manifest/world-kits.json';
++import {kitSurface,grainAxis} from './kit-surface-model';
++import {installKitSurfaces} from './kit-surface-shader';
+ 
+ export type KitGroup='buildings'|'arenas'|'entrances'|'lanterns'|'landmarks';
+ type V=[number,number,number];
+ interface Part {shape:'box'|'cylinder'|'gable'|'ellipsoid';pos:V;size:V;color:string;rot:V;seg?:number}
+ interface Recipe {id:string;group:KitGroup;region:string;style:string;kind:string;budget:number;parts:Part[]}
+ export const KIT_RECIPES=manifest.recipes as unknown as Recipe[];
+ const cache=new Map<string,THREE.BufferGeometry>();
+ export const kitMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
++installKitSurfaces(kitMaterial);
+ const c=new THREE.Color();
+ function gable(w:number,h:number,d:number):THREE.BufferGeometry{
+  const x=w/2,z=d/2;const points=[[-x,0,-z],[x,0,-z],[0,h,-z],[-x,0,z],[x,0,z],[0,h,z]];
+  // Outward CCW, 2 gable ends + 3 rectangular sides.
+  const tris=[0,2,1,3,4,5,0,1,4,0,4,3,0,3,5,0,5,2,1,2,5,1,5,4];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tris.flatMap(i=>points[i]!),3));g.computeVertexNormals();return g;
+ }
+-function geometry(p:Part){
++function geometry(p:Part,r:Recipe){
+  const [a,b,d]=p.size;
+  let g:THREE.BufferGeometry=p.shape==='box'?new THREE.BoxGeometry(a,b,d):p.shape==='cylinder'?new THREE.CylinderGeometry(a,b,d,p.seg??10,1):p.shape==='ellipsoid'?new THREE.SphereGeometry(1,10,6).scale(a,b,d):gable(a,b,d);
+  if(g.index){const prev=g;g=g.toNonIndexed();prev.dispose();}
+  // Same non-indexed position, normal and color schema for every shape.
+  for(const name of Object.keys(g.attributes))if(name!=='position'&&name!=='normal')g.deleteAttribute(name);
++ const before=g.getAttribute('position'),coords=new Float32Array(before.count*3),roles=new Float32Array(before.count);
++ const role=kitSurface(r.group,r.style,p.color),axis=grainAxis(...p.size);
++ for(let i=0;i<before.count;i++){const x=before.getX(i),y=before.getY(i),z=before.getZ(i);const v=axis===0?[x,y,z]:axis===1?[y,z,x]:[z,x,y];coords.set(v,i*3);roles[i]=role;}
++ g.setAttribute('aKitP',new THREE.BufferAttribute(coords,3));g.setAttribute('aKitSurface',new THREE.BufferAttribute(roles,1));
+  g.rotateX(p.rot[0]);g.rotateY(p.rot[1]);g.rotateZ(p.rot[2]);g.translate(...p.pos);
+  const aPos=g.getAttribute('position'),colors=new Float32Array(aPos.count*3);c.set(p.color);
+  for(let i=0;i<aPos.count;i++){const k=.90+.10*Math.min(1,Math.max(0,(aPos.getY(i)-p.pos[1])/(Math.max(...p.size)*.5)+.5));colors[i*3]=c.r*k;colors[i*3+1]=c.g*k;colors[i*3+2]=c.b*k;}
+  g.setAttribute('color',new THREE.BufferAttribute(colors,3));return g;
+ }
+ export function getKitGeometry(id:string):THREE.BufferGeometry{
+  const existing=cache.get(id);if(existing)return existing;const r=KIT_RECIPES.find(r=>r.id===id);if(!r)throw Error('Unknown world kit: '+id);
+- const parts=r.parts.map(geometry),g=mergeGeometries(parts,false);for(const p of parts)p.dispose();
++ const parts=r.parts.map(p=>geometry(p,r)),g=mergeGeometries(parts,false);for(const p of parts)p.dispose();
+  if(!g)throw Error('kit merge failed '+id);
+  if(g.getAttribute('position').count/3>r.budget){g.dispose();throw Error('kit exceeds triangle budget '+id);}
+  g.computeBoundingBox();g.computeBoundingSphere();cache.set(id,g);return g;
+ }
+ export function makeKit(id:string):THREE.Mesh{const m=new THREE.Mesh(getKitGeometry(id),kitMaterial);m.name=id;m.castShadow=true;m.receiveShadow=true;return m;}
+ /** Instanced for repeated identical pieces. Caller supplies surveyed transforms, never spawn positions. */
+ export function instanceKit(id:string,matrices:readonly THREE.Matrix4[]):THREE.InstancedMesh{
+  const mesh=new THREE.InstancedMesh(getKitGeometry(id),kitMaterial,matrices.length);
+  for(let i=0;i<matrices.length;i++)mesh.setMatrixAt(i,matrices[i]!);
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+ }
+ /** Dispose only once when no instances use this cache (e.g. closing the standalone kit lab). */
+ export function disposeKitCache(){for(const g of cache.values())g.dispose();cache.clear();}
+diff --git a/client/src/labs/kits.ts b/client/src/labs/kits.ts
+--- a/client/src/labs/kits.ts
++++ b/client/src/labs/kits.ts
+@@ -1,27 +1,29 @@
+ import * as THREE from 'three';
+ import {KIT_RECIPES,makeKit,disposeKitCache,type KitGroup} from '../render/gfx/world-kits';
+ import {dismissBoot} from '../ui/art';
++import {kitSurfaceStrength} from '../render/gfx/kit-surface-shader';
+ export function mountKitLab(){
+  const query=new URLSearchParams(location.search),groups:KitGroup[]=['buildings','landmarks','arenas','entrances','lanterns'];
+  let group=groups.includes(query.get('kitlab') as KitGroup)?query.get('kitlab') as KitGroup:'buildings',page=0,rot=0;
+  const canvas=document.querySelector<HTMLCanvasElement>('#game-canvas')!,root=document.querySelector<HTMLElement>('#ui-root');if(root)root.hidden=true;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#a2b6bb');const camera=new THREE.PerspectiveCamera(43,1,.1,180);
+  scene.add(new THREE.HemisphereLight('#dce9f0','#736759',1.05));const sun=new THREE.DirectionalLight('#fff2d9',2.6);sun.position.set(12,20,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=sun.shadow.camera.bottom=-22;sun.shadow.camera.right=sun.shadow.camera.top=22;sun.shadow.bias=-.0003;scene.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:'#667a51',roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  const models=new THREE.Group();scene.add(models);
+  const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:6px;left:6px;background:#172228ed;color:#fff;border-radius:6px;padding:7px;font:12px system-ui;display:flex;gap:6px;flex-wrap:wrap;max-width:95vw';document.body.append(panel);
+  const btn=(t:string,fn:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;panel.append(b);return b;};
+  const filter=document.createElement('select');for(const g of groups){const o=document.createElement('option');o.value=g;o.textContent=g;filter.append(o);}filter.value=group;panel.append(filter);filter.onchange=()=>{group=filter.value as KitGroup;page=0;populate();};
++ const surface=btn('Materials on',()=>{kitSurfaceStrength.value=1-kitSurfaceStrength.value;surface.textContent=kitSurfaceStrength.value?'Materials on':'Flat colours';});
+  btn('Previous',()=>{page=Math.max(0,page-1);populate();});btn('Next',()=>{page++;populate();});btn('Rotate',()=>{rot+=Math.PI/4;models.rotation.y=rot;});const status=document.createElement('span');panel.append(status);
+  let activeIds:string[]=[];
+  function populate(){models.clear();disposeKitCache();const list=KIT_RECIPES.filter(r=>r.group===group),n=group==='buildings'?3:1;page=Math.min(page,Math.ceil(list.length/n)-1);const slice=list.slice(page*n,page*n+n);activeIds=slice.map(r=>r.id);let tri=0;
+  for(let i=0;i<slice.length;i++){const m=makeKit(slice[i]!.id);m.position.x=(i-(slice.length-1)/2)*12;models.add(m);tri+=m.geometry.getAttribute('position').count/3;}
+  status.textContent=(page+1)+'/'+Math.ceil(list.length/n)+' · '+activeIds.join(' / ')+' · '+tri+' tris';
+  const distance=group==='arenas'?42:group==='landmarks'?35:group==='buildings'?32:18;camera.position.set(distance*.58,distance*.48,distance);camera.lookAt(0,2.4,0);models.rotation.y=rot;
+  }
+  function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();}
+  resize();addEventListener('resize',resize);populate();dismissBoot();
+- function frame(){renderer.render(scene,camera);(window as unknown as {__tfKitLab:unknown}).__tfKitLab={group,page,ids:activeIds,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};requestAnimationFrame(frame);}requestAnimationFrame(frame);
++ function frame(){renderer.render(scene,camera);(window as unknown as {__tfKitLab:unknown}).__tfKitLab={group,page,ids:activeIds,materials:kitSurfaceStrength.value===1,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};requestAnimationFrame(frame);}requestAnimationFrame(frame);
+ }
+diff --git a/client/src/render/gfx/kit-surface-model.ts b/client/src/render/gfx/kit-surface-model.ts
+new file mode 100644
+--- /dev/null
++++ b/client/src/render/gfx/kit-surface-model.ts
+@@ -0,0 +1,36 @@
++/** Material roles for the fifteen authored building palettes. Unknown/ambiguous parts stay neutral.
++ * Palette mapping is art direction, not inferred PBR metadata. Stage 1 geometry and IDs remain unchanged.
++ */
++export const SURFACE={neutral:0,wood:1,stone:2,plaster:3,thatch:4,tile:5,paintedWood:6} as const;
++export type SurfaceId=typeof SURFACE[keyof typeof SURFACE];
++const STYLES:Record<string,readonly [string,SurfaceId,string,SurfaceId,string,SurfaceId]>={
++ fisher_timber:['#86765e',1,'#513a2b',1,'#766350',1],
++ stone_quay:['#aaa18b',2,'#56504a',0,'#536d70',5],
++ reed_cottage:['#c5ad79',1,'#624c31',1,'#9a8553',4],
++ log_lodge:['#795d43',1,'#493b2e',1,'#525f42',1],
++ frame_workshop:['#b0a084',3,'#554336',1,'#705344',5],
++ root_stone:['#77796b',2,'#514a3e',0,'#59654d',5],
++ white_farm:['#d8cdb0',3,'#75614a',1,'#98684b',5],
++ red_barn:['#9e5142',6,'#5c4738',1,'#62504a',5],
++ wattle_cottage:['#b7a275',3,'#705539',1,'#8b784b',4],
++ dry_stone:['#888984',2,'#545b5c',0,'#5f6b70',5],
++ mine_shed:['#877b63',1,'#514b40',1,'#4f4e49',5],
++ alpine_hall:['#aa987c',1,'#4c4036',1,'#626d75',5],
++ raised_house:['#c2c4aa',6,'#667b73',1,'#647e79',5],
++ coral_warehouse:['#c5b395',2,'#846e53',0,'#a27455',5],
++ stilt_hut:['#ab936a',1,'#634e36',1,'#9a8c54',4],
++};
++export function kitSurface(group:string,style:string,color:string):SurfaceId{
++ if(group!=='buildings')return SURFACE.neutral;
++ if(color==='#777267')return SURFACE.stone;
++ if(color==='#3a3430')return SURFACE.wood;
++ const s=STYLES[style];if(!s)return SURFACE.neutral;
++ if(color===s[0])return s[1];
++ if(color===s[2])return s[3];
++ if(color===s[4])return s[5];
++ return SURFACE.neutral;
++}
++/** Grain follows the longest dimension of an individual piece; deterministic tie-break. */
++export function grainAxis(a:number,b:number,c:number):0|1|2{
++ return a>=b&&a>=c?0:b>=c?1:2;
++}
+diff --git a/client/src/render/gfx/kit-surface-shader.ts b/client/src/render/gfx/kit-surface-shader.ts
+new file mode 100644
+--- /dev/null
++++ b/client/src/render/gfx/kit-surface-shader.ts
+@@ -0,0 +1,53 @@
++import * as THREE from 'three';
++export const kitSurfaceStrength={value:1};
++const VARY='varying vec3 vKitP;\nvarying float vKitSurface;\n';
++const FRAG=`
++float kitHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
++float kitNoise(vec3 p){
++ vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
++ return mix(mix(mix(kitHash(i),kitHash(i+vec3(1,0,0)),f.x),mix(kitHash(i+vec3(0,1,0)),kitHash(i+vec3(1,1,0)),f.x),f.y),
++ mix(mix(kitHash(i+vec3(0,0,1)),kitHash(i+vec3(1,0,1)),f.x),mix(kitHash(i+vec3(0,1,1)),kitHash(i+vec3(1,1,1)),f.x),f.y),f.z);
++}
++float kitFilteredBand(float t,float width){
++ float a=max(fwidth(t),0.001);
++ return (1.0-smoothstep(width,width+a,abs(fract(t+.5)-.5)))*(1.0-smoothstep(.15,.75,a));
++}
++vec2 kitSurfaceShade(vec3 p,float kind){
++ if(kind<.5)return vec2(1.0,.83);
++ float footprint=max(length(dFdx(p)),length(dFdy(p)));
++ float detail=1.0-smoothstep(.025,.16,footprint);
++ float coarse=kitNoise(p*2.7);
++ float fine=mix(.5,kitNoise(p*19.0),detail);
++ if(kind<1.5||kind>5.5){
++  float warp=kitNoise(vec3(p.x*.45,p.y*5.0,p.z*5.0));
++  float grain=kitFilteredBand((p.y+.025*warp)*38.0,.075);
++  float wood=.92+.16*coarse+.08*(fine-.5)-.13*grain*detail;
++  if(kind>5.5)wood=mix(1.0,wood,.48);
++  return vec2(wood,kind>5.5?.73:.84);
++ }
++ if(kind<2.5)return vec2(.88+.20*coarse+.14*(fine-.5),.91);
++ if(kind<3.5)return vec2(.95+.11*coarse+.09*(fine-.5),.88);
++ if(kind<4.5){
++  float reed=kitFilteredBand((p.y+.012*coarse)*58.0,.10);
++  return vec2(.91+.18*coarse-.15*reed*detail,.96);
++ }
++ // Tile courses: two perpendicular scales, softened with derivatives at distance.
++ float course=kitFilteredBand(p.x*4.5,.045);
++ float seam=kitFilteredBand(p.y*3.5+floor(p.x*4.5)*.5,.045);
++ return vec2(.93+.14*coarse-.14*max(course,seam),.77);
++}
++`;
++/** Lab-only single shared material; guarded chunks. No extra geometry, texture residency or draw calls. */
++export function installKitSurfaces(mat:THREE.MeshStandardMaterial){
++ const previous=mat.onBeforeCompile,key=mat.customProgramCacheKey();
++ mat.onBeforeCompile=function(shader,renderer){
++  previous.call(this,shader,renderer);
++  if(!shader.vertexShader.includes('#include <begin_vertex>')||!shader.fragmentShader.includes('#include <color_fragment>')||!shader.fragmentShader.includes('#include <roughnessmap_fragment>')){console.warn('kit surface shader: baseline changed');return;}
++  shader.uniforms.uKitSurfaceStrength=kitSurfaceStrength;
++  shader.vertexShader='attribute vec3 aKitP;\nattribute float aKitSurface;\n'+VARY+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKitP=aKitP; vKitSurface=aKitSurface;');
++  shader.fragmentShader=VARY+'uniform float uKitSurfaceStrength;\n'+FRAG+shader.fragmentShader
++   .replace('#include <color_fragment>','#include <color_fragment>\nvec2 kitShade=kitSurfaceShade(vKitP,vKitSurface); diffuseColor.rgb*=mix(1.0,kitShade.x,uKitSurfaceStrength);')
++   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,kitShade.y,uKitSurfaceStrength);');
++ };
++ mat.customProgramCacheKey=()=>key+'|tf-kit-surface-v1';mat.needsUpdate=true;
++}
+diff --git a/tests/world-kit-surfaces.test.ts b/tests/world-kit-surfaces.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/world-kit-surfaces.test.ts
+@@ -0,0 +1,22 @@
++import {describe,it,expect} from 'vitest';
++import {kitSurface,grainAxis,SURFACE} from '../client/src/render/gfx/kit-surface-model';
++import {KIT_RECIPES,getKitGeometry,disposeKitCache} from '../client/src/render/gfx/world-kits';
++describe('T31 material roles and merged attributes',()=>{
++ it('maps named palettes conservatively and never guesses non-building materials',()=>{
++  expect(kitSurface('buildings','red_barn','#9e5142')).toBe(SURFACE.paintedWood);
++  expect(kitSurface('buildings','dry_stone','#888984')).toBe(SURFACE.stone);
++  expect(kitSurface('buildings','reed_cottage','#9a8553')).toBe(SURFACE.thatch);
++  expect(kitSurface('lanterns','red_barn','#9e5142')).toBe(SURFACE.neutral);
++  expect(kitSurface('buildings','red_barn','#123456')).toBe(SURFACE.neutral);
++  expect([grainAxis(5,1,1),grainAxis(1,5,1),grainAxis(1,1,5),grainAxis(1,1,1)]).toEqual([0,1,2,0]);
++ });
++ it('keeps the geometry budget and merges complete finite surface attributes',()=>{
++  try{for(const recipe of KIT_RECIPES.filter(r=>r.group==='buildings'&&r.kind==='house')){
++   const g=getKitGeometry(recipe.id),pos=g.getAttribute('position'),p=g.getAttribute('aKitP'),s=g.getAttribute('aKitSurface');
++   expect(p.count).toBe(pos.count);expect(s.count).toBe(pos.count);
++   expect(pos.count/3).toBeLessThanOrEqual(recipe.budget);
++   expect(Array.from(p.array).every(Number.isFinite)).toBe(true);
++   expect(Array.from(s.array).every(v=>Number.isInteger(v)&&v>=0&&v<=6)).toBe(true);
++  }}finally{disposeKitCache();}
++ });
++});
