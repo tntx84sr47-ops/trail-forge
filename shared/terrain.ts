@@ -56,7 +56,7 @@ interface T2Region {
 }
 const T2_REGIONS = (t2 as unknown as { regions: T2Region[] }).regions.map((r) => {
   const rad = r.polygon.reduce((a, p) => a + Math.hypot(p[0] - r.centre[0], p[1] - r.centre[1]), 0) / r.polygon.length;
-  return { ...r, rad };
+  return { ...r, rad, lo: r.elevation[0], hi: r.elevation[1], ridge: r.id === 'ridge', cx: r.centre[0], cz: r.centre[1] };
 });
 function regionElevation(x: number, z: number, seed: number): number {
   // background land between the regions: gentle hills around the lake level
@@ -65,14 +65,15 @@ function regionElevation(x: number, z: number, seed: number): number {
   let wsum = bg;
   // same value for every region: computed once (T-36 perf, identical output)
   const s0 = Math.min(1, Math.max(0, 0.2 + 0.8 * fbm(x * 0.0035 + 5, z * 0.0035, seed + 11)));
-  for (const r of T2_REGIONS) {
-    const d = Math.hypot(x - r.centre[0], z - r.centre[1]);
+  // audit B: indexed loop over precomputed fields (no destructuring / string compare per sample; identical output)
+  for (let k = 0; k < T2_REGIONS.length; k++) {
+    const r = T2_REGIONS[k]!;
+    const d = Math.hypot(x - r.cx, z - r.cz);
     const w = Math.exp(-((d / (r.rad * 1.15)) ** 2));
-    const [lo, hi] = r.elevation;
     let s = s0;
     // the ridge climbs towards its summit in the north-west
-    if (r.id === 'ridge') s = Math.min(1, Math.max(0, 1 - Math.hypot(x + 720, z + 640) / 520)) * 0.75 + s * 0.25;
-    sum += w * (lo + (hi - lo) * s);
+    if (r.ridge) s = Math.min(1, Math.max(0, 1 - Math.hypot(x + 720, z + 640) / 520)) * 0.75 + s * 0.25;
+    sum += w * (r.lo + (r.hi - r.lo) * s);
     wsum += w;
   }
   return sum / wsum;
