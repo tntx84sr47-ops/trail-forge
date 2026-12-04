@@ -1,0 +1,162 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=565 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=397 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=574 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=398 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,630 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=2706 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=660 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "touch scroll reaches the bottom",
+      "status": "FAIL",
+      "note": "left=1380 sh=1418 ch=38"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,409]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "content scrollable or fits",
+      "status": "PASS",
+      "note": "no scroller needed"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=3127 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "FAIL",
+      "note": "hz=0 overflowing=DIV.cell on,SMALL.,DIV.cell on"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=488 ch=315"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "touch scroll reaches the bottom",
+      "status": "FAIL",
+      "note": "left=1381 sh=1418 ch=37"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[218,6,738,434]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[681,15,725,59]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "content scrollable or fits",
+      "status": "PASS",
+      "note": "no scroller needed"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=2706 ch=265"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=660 ch=265"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=277 ch=265"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "content scrollable or fits",
+      "status": "PASS",
+      "note": "no scroller needed"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=3127 ch=265"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "FAIL",
+      "note": "hz=0 overflowing=DIV.cell on,SMALL.,DIV.cell on"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=488 ch=265"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0 sh=278 ch=265"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "[162,6,682,384]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0 overflowing="
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "[625,15,669,59]"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "content scrollable or fits",
+      "status": "PASS",
+      "note": "no scroller needed"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "real tap on close closes",
+      "status": "PASS"
+    }
+  ]
+}

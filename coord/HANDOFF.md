@@ -211,3 +211,4 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - [Grok] G30: 20 menu entries opened by real tap + touch scroll at 956x440/844x390 EN/RU: 628 PASS / 2 FAIL (Build touch-scroll, known). Fixed 42k-char save code line clipping in panels.css (.menu-card .save). Needs Lead: Copy button for save code, Build scroll, aim/fire patch.
 - [Grok] 9393be0 deployed (Tests+Pages green): story-card fix verified live at 844x390. No new Lead HUD changes yet; awaiting aim-clear/fire-above-window patch, Build scroll, minimap opener, Copy-save button.
 - [Grok] Build touch-scroll root cause found+fixed (.w1-kitrow touch-action pan-x -> pan-x pan-y, panels.css); G27 build 874/844 EN/RU PASS. Lead FYI: style.css:935 .cs-tabs has the same pan-x trap.
+- [Grok] G31 long-text windows (journal/album/chat/report): found+fixed RU album column clipping and chat log squeezed to 38px (panels.css). 76 PASS/4 FAIL before, 0 FAIL after for album+chat.

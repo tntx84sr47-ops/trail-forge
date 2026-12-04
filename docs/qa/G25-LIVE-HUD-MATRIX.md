@@ -80,3 +80,12 @@ Limits: emulation only; windows that no menu entry opens (dialog, trade, storage
 Cause: `.w1-kitrow` (the horizontally scrolling kit buttons) had `touch-action: pan-x`, so a finger that starts on that row cannot scroll the window vertically. The harness swipe started at the same screen y as that row once the content had scrolled to it, so it stopped 115/124 px short. A player's finger lands on those rows too, so this was a real bug, not a harness artefact.
 Fix (`panels.css`, Grok zone): `touch-action: pan-x pan-y`. G27 `build` at 874x402 and 844x390, EN/RU: touch scroll reaches the bottom (`docs/qa/g27-all-windows-buildfix-vp{1,2}.json`). This closes the G25/G27/G30 Build FAIL.
 Same pattern still in `style.css` (Lead): `.craft-sheet .cs-tabs` (line 935) is `touch-action: pan-x`; a finger starting on the craft tabs cannot scroll vertically. `.hp-range` (a slider) is fine.
+
+## G31: windows with worst-case real text (journal, album, chat, report)
+
+`tests/e2e/g31-long-text.spec.ts`; state filled with all 21 journal pages, all album cards unlocked, 12 chat messages of 400 characters (one unbroken), report note of ~5000 characters. 956x440 and 844x390, EN/RU; fit, no horizontal clip, close on screen, real touch scroll to the bottom, real tap on close. Windows are opened with `openPanel` (the content is what is under test).
+Before fix (`docs/qa/g31-long-text-before-fix.json`): 76 PASS, 4 FAIL.
+- RU album: 4th column cut off at the right edge (long names such as "Выдра", "Колпица" overflow the grid) at 956x440 and 844x390.
+- Chat at 956x440: the message log was squeezed to ~38 px (about one line of a 12-message log) by the flex panel; touch scroll inside it could not work.
+Fix (`panels.css`): album grid `minmax(0,1fr)` columns with wrapping/hyphenation and a smaller font; chat log `flex: 0 0 auto; min-height: min(120px,30vh)`, wrapping long words.
+After fix: album + chat at 956x440 EN/RU and 874x402 EN/RU (`G31_VP=1` is the 874x402 viewport, not 844x390): 20+20 PASS, 0 FAIL (`g31-long-text-fix.json`, `g31-long-text-fix844.json`). Journal and report were not re-run after the CSS change (they passed before and the CSS does not touch them). 844x390 with the fix: NOT re-run (screenshot-only earlier evidence is from 956x440).
