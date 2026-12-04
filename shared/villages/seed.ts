@@ -2,7 +2,7 @@ import type { Rng } from '../rng.ts';
 import type { NpcState } from '../types.ts';
 import type { VillageProfession, VillageState, VillageStock } from './types.ts';
 import { emptyStock } from './types.ts';
-import t2 from '../../data/terrain-v2.json';
+import { WORLD_MAP } from '../world/map-data.ts';
 
 export interface VillageBlueprint {
   id: string;
@@ -18,11 +18,11 @@ export interface VillageBlueprint {
 export function villageBlueprints(camp: { x: number; z: number }, lake: { x: number; z: number }, worldV: 1 | 2 = 1): VillageBlueprint[] {
   const list = baseBlueprints(camp, lake);
   if (worldV !== 2) return list;
-  // World v2: village centres come from data/world-map.json (T-25), same ids and layouts.
-  const at = new Map((t2 as unknown as { villages: { id: string; x: number; z: number; radius: number }[] }).villages.map((v) => [v.id, v]));
+  // World v2: village centres come from data/world-map.json (T-25/T-36 A3), same ids and layouts; the v2 model levels a plateau there.
+  const at = new Map(WORLD_MAP.villages.map((v) => [v.id, v]));
   return list.map((b) => {
     const v = at.get(b.id);
-    return v ? { ...b, cx: v.x, cz: v.z } : b;
+    return v ? { ...b, cx: v.centre[0], cz: v.centre[1] } : b;
   });
 }
 

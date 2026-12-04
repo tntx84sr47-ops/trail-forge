@@ -127,6 +127,12 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
 
   // Village plateaus: the ground eases towards the centre height, so houses stand level and dry.
   const plateaus = WORLD_MAP.villages.map((v) => ({ x: v.centre[0], z: v.centre[1], r: v.radius, y: Math.max(base(v.centre[0], v.centre[1]), env.waterLevel + 1.2) }));
+  // A3: quest places (POI, surface lanterns) that the seed's water level would wet get a small dry pad of their own.
+  const dryPad = (x: number, z: number, r: number) => {
+    if (base(x, z) < env.waterLevel + 1.2) plateaus.push({ x, z, r, y: env.waterLevel + 1.2 });
+  };
+  for (const p of WORLD_MAP.poi) if (!p.dynamicAnchor && p.signal) dryPad(p.x, p.z, Math.max(10, p.radius ?? 12));
+  for (const l of WORLD_MAP.lanterns) if (!l.dynamicAnchor && !l.space) dryPad(l.x, l.z, 8); // 'space' lanterns stand inside a dungeon space
   const levelled = (x: number, z: number): number => {
     let h = base(x, z);
     for (const p of plateaus) {
