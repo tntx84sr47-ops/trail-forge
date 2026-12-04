@@ -1,5 +1,6 @@
 import {animalSound,instrumentSound} from './instruments';
 import {materialSound,finish} from './material';
+import {dryFoley} from './bank/foley';
 /** Original, deterministic PCM synthesis (CC0); no third-party samples. */
 export type Recipe = readonly [seconds: number, frequency: number, endFrequency: number, noise: number, notes?: readonly number[]];
 export const SOUNDS = {
@@ -48,6 +49,7 @@ export function soundGain(n:SoundName):number {
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
   const [seconds,frequency,endFrequency,noise,notes]=SOUNDS[name] as Recipe;
+  const foley=dryFoley(name,seconds,variant,rate);if(foley)return foley;
   const material=materialSound(name,seconds,variant,rate);if(material)return material;
   const animal=animalSound(name,seconds,variant,rate);if(animal)return animal;
   const instrument=instrumentSound(name,seconds,frequency,variant,rate,notes);if(instrument)return instrument;
