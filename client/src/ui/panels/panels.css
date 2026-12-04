@@ -104,6 +104,9 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .w1-kitbar b { font-size: 15px; color: #f3d27a; }
 .w1-kitbar button { min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 700 15px Outfit, system-ui, sans-serif; padding: 4px 14px; }
 .w1-kitbar button[data-w1k="place"] { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
+.w1-reason.warn { background: rgba(110,86,16,.92); border-color: #f3d27a; }
+.w1-kitcost { max-width: 34vw; font: 600 12px/1.15 Outfit, system-ui, sans-serif; color: #d9e2d0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.w1-kitbar button[data-w1k="place"].lack { opacity: .5; }
 
 .pn-toast { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px); transform: translateX(-50%); z-index: 70; max-width: min(560px, 80vw); padding: 10px 16px; border-radius: 12px; background: rgba(8,14,11,.94); border: 1px solid rgba(255,255,255,.25); font: 600 16px Outfit, system-ui, sans-serif; color: var(--ink, #eef3ea); pointer-events: none; text-align: center; }
 
