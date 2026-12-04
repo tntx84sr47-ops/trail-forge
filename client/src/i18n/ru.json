@@ -133,6 +133,7 @@
   "gather.stone": "Камень · кирка · Действие",
   "gather.fiber": "Куст · серп · Действие",
   "gather.scrap": "Лом · кирка · Действие",
+  "gather.carcass": "Туша · топор или кирка · Действие",
   "toast.capture": "Отлов +{score} ({kind})",
   "toast.miss": "Мимо",
   "toast.need": "Не хватает ресурсов",

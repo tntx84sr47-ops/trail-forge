@@ -29,7 +29,7 @@ const store: Store = {
 
 const hub = new Hub(store);
 await hub.init();
-/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room, /tf-test/quest?room&done=a,b&signal=k&n=1 (T-22: mark quests done / emit one signal), /tf-test/crate?room&id&x&z&access (T-23: drop a crate owned by `id`), /tf-test/builds?room (T-23: placed builds with contents and the change log). Never on in production. */
+/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room, /tf-test/quest?room&done=a,b&signal=k&n=1 (T-22: mark quests done / emit one signal), /tf-test/crate?room&id&x&z&access (T-23: drop a crate owned by `id`), /tf-test/builds?room (T-23: placed builds with contents and the change log), /tf-test/res?room&rid&kind&x&z&hp (QA: push a resource node, e.g. a carcass). Never on in production. */
 function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {
   const u = new URL(req.url ?? '/', 'http://x');
   if (!u.pathname.startsWith('/tf-test/')) return false;
@@ -50,6 +50,14 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
     body.position.z = z;
     body.position.y = sim.game.heightAt(x, z) + 1;
     if (q.has('yaw')) body.yaw = +q.get('yaw')!;
+    res.end('{"ok":true}');
+    return true;
+  }
+  if (u.pathname === '/tf-test/res') {
+    const x = +(q.get('x') ?? 0);
+    const z = +(q.get('z') ?? 0);
+    const hp = +(q.get('hp') ?? 5);
+    st.resources.push({ id: q.get('rid') ?? 'qa_res', kind: (q.get('kind') ?? 'carcass') as never, x, z, y: sim.game.heightAt(x, z), hp, maxHp: hp, respawn: 0 });
     res.end('{"ok":true}');
     return true;
   }
