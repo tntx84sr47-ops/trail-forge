@@ -136,7 +136,11 @@ export type GameCommand =
   | { type: 'villageGift'; villageId: string; key: string; amount: number }
   | { type: 'villageHelpRaid'; raidId: string; side: 'defend' | 'attack' | 'peace' }
   | { type: 'damage'; target: 'jacqueline'; amount: number }
-  | { type: 'attack'; target: 'jacqueline' };
+  | { type: 'attack'; target: 'jacqueline' }
+  // ==== COMBAT begin ====
+  | { type: 'strike' }
+  // ==== COMBAT end ====
+  ;
 
 export type PanelId =
   | 'inventory'
