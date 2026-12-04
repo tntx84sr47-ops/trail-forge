@@ -64,7 +64,7 @@ describe('B1 C4: light camera shake', () => {
     const got: number[] = [];
     bindCombatShake((a) => got.push(a));
     const n = feelStats.shakes;
-    feelEvent(hit('boss', 1.5), { familyMode: false, activeId: 'ann', player: { position: { x: 0, z: 0 } } });
+    feelEvent(hit('boss', 1.5), { familyMode: false, parental: { hardcoreUnlocked: true }, activeId: 'ann', player: { position: { x: 0, z: 0 } } });
     feelEvent(hit('boss', 1.5), { familyMode: true, activeId: 'ann', player: { position: { x: 0, z: 0 } } });
     expect(got).toEqual([SHAKE_HIT.amp]);
     expect(feelStats.shakes).toBe(n + 1);

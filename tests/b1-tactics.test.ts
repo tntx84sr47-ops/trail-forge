@@ -22,6 +22,7 @@ const run = (g: Game, e: E, sec: number, each?: () => void, stop?: () => boolean
 function world(seed: number, family = true, night = false) {
   const g = createGame({ seed });
   g.state.familyMode = family;
+  g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
   g.state.timeOfDay = night ? 0.9 : 0.5;
   // Away from camp light, villages and spawn zones: a quiet test field.
   const p = g.state.player.position;

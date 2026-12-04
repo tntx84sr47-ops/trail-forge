@@ -19,6 +19,7 @@ const env = () => ({ events: [] as GameEvent[] });
 function lone(kind: string, family = true, seed = 3): { g: Game; a: AnimalState } {
   const g = createGame({ seed });
   g.state.familyMode = family;
+  g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
   const a = { ...(g.state.animals[0] as AnimalState), id: `t_${kind}`, kind, fear: 0, x: 40, z: 40 };
   a.y = g.heightAt(a.x, a.z);
   g.state.animals.length = 0;

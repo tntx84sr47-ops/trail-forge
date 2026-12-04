@@ -66,11 +66,11 @@ test('B1 K4: Flooded Shrine run with two phones — door, wave, plates, mini-bos
   for (const x of P) x.page.on('pageerror', (e) => errors.push(String(e)));
   for (const x of P) await x.page.evaluate(() => ((window as any).__tf.state.parental.profile = 'adult'));
   await ev(A.page, `tf.net.createRoom('hardcore', { pin: '2468' })`);
-  await A.page.waitForFunction(() => (window as any).__tf.net.room?.code, null, { timeout: 30_000 });
+  await A.page.waitForFunction(() => (window as any).__tf?.net?.room?.code, null, { timeout: 30_000 });
   const code = (await ev(A.page, 'tf.net.room.code')) as string;
   await ev(B.page, `tf.net.joinRoom(${JSON.stringify(code)})`);
   for (const x of P) await ready(x.page);
-  await A.page.waitForFunction(() => (window as any).__tf.net.room?.members.length === 2, null, { timeout: 30_000 });
+  await A.page.waitForFunction(() => (window as any).__tf?.net?.room?.members.length === 2, null, { timeout: 30_000 });
   for (const x of P) await closePanel(x.page, x.cdp);
   const ids = [(await ev(A.page, 'tf.net.playerId')) as string, (await ev(B.page, 'tf.net.playerId')) as string];
   await A.page.waitForFunction(() => (window as any).__tf.state.familyMode === false, null, { timeout: 20_000 });

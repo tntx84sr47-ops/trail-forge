@@ -81,6 +81,7 @@ export function combatWire(c: Json | undefined): Json | undefined {
   if (!c || typeof c !== 'object' || Array.isArray(c)) return c;
   const src = c as { [k: string]: Json };
   const out: { [k: string]: Json } = {};
+  if (src.hc === 1) out.hc = 1; // B1 K7: Hardcore room (the client's `parental` is per phone, so the rules ride here)
   const int = (v: Json | undefined): Json => (typeof v === 'number' ? Math.round(v) : (v ?? null));
   const mobs = Array.isArray(src.mobs) ? (src.mobs as { [k: string]: Json }[]) : [];
   out.mobs = mobs.map((m) => {

@@ -11,6 +11,7 @@ const env = (g: Game) => ({ events: [] as GameEvent[], heightAt: g.heightAt });
 function setup(seed: number, family: boolean) {
   const g = createGame({ seed });
   g.state.familyMode = family;
+  g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
   const e = env(g);
   const p = g.state.player.position;
   const b = spawnBoss(g.state, 'boss_thorn_queen', p.x + 12, p.z, e)!;

@@ -27,6 +27,7 @@ export function makeRoom(opts: { seed: number; hardcore?: boolean; members?: num
   if (!opts.record) {
     r.game.state.timeOfDay = 0.5;
     r.game.state.familyMode = !opts.hardcore;
+    r.game.state.parental.hardcoreUnlocked = !r.game.state.familyMode; // K7: Hardcore = Family off + unlock
   }
   return { r, ids };
 }
@@ -34,7 +35,25 @@ export function makeRoom(opts: { seed: number; hardcore?: boolean; members?: num
 const posOf = (r: RoomSim, id: string) => r.game.playerView(id)!.player.position;
 
 /** Run the room until `id` dungeon is cleared (or `maxSec` simulated seconds). */
+/** Runs a whole dungeon synchronously (short runs). */
 export function clearDungeon(r: RoomSim, ids: string[], id: string, maxSec = 420, atDoor = false): ClearResult {
+  const g = clearSteps(r, ids, id, maxSec, atDoor);
+  let n = g.next();
+  while (!n.done) n = g.next();
+  return n.value;
+}
+/** Same run, but lets the event loop breathe every 200 steps: long runs otherwise starve vitest's worker RPC on CI
+ *  ('Timeout calling "onTaskUpdate"'; setImmediate lets the reply in, setTimeout(0) does not). */
+export async function clearDungeonAsync(r: RoomSim, ids: string[], id: string, maxSec = 420, atDoor = false): Promise<ClearResult> {
+  const g = clearSteps(r, ids, id, maxSec, atDoor);
+  let n = g.next();
+  while (!n.done) {
+    await new Promise((res) => setImmediate(res));
+    n = g.next();
+  }
+  return n.value;
+}
+function* clearSteps(r: RoomSim, ids: string[], id: string, maxSec: number, atDoor: boolean): Generator<void, ClearResult> {
   const st = r.game.state;
   const d = spaceProvider().dungeons(st).find((x) => x.id === id) as DungeonSpace;
   if (atDoor) ids.forEach((pid, k) => r.place(pid, doorAt(d).x + k, doorAt(d).z + 8, 0));
@@ -66,7 +85,9 @@ export function clearDungeon(r: RoomSim, ids: string[], id: string, maxSec = 420
     st.projectiles.push({ id: `bot${st.projectiles.length}_${st.tickNo}`, kind: 'net', x: target.x, y: target.y + h, z: target.z, vx: 0, vy: 0, vz: 0, life: 0.3 });
   let t = 0;
   let netT = 0;
+  let iter = 0;
   for (; t < maxSec; t += STEP) {
+    if (++iter % 200 === 0) yield;
     const rec = dungeonRecords(st)[id];
     if ((rec?.wins ?? 0) > wins0) break;
     const c = st.combat;

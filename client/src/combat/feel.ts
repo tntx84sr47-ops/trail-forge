@@ -8,6 +8,7 @@
  * Sounds stay in the existing banks (mob-render / boss-render); this module adds none.
  */
 import type { GameEvent } from '../../../shared/types.ts';
+import { gentle } from '../../../shared/combat/rules.ts';
 
 export interface Reaction {
   /** Seconds left. */
@@ -186,13 +187,13 @@ export function bindCalmMarks(fn: (uid: string, text: string, boss: boolean) => 
   markFn = fn;
 }
 
-export function feelEvent(ev: GameEvent, state: { familyMode?: boolean; activeId: string; player: { position: { x: number; z: number } } }): void {
+export function feelEvent(ev: GameEvent, state: { familyMode?: boolean; parental?: { hardcoreUnlocked?: boolean }; activeId: string; player: { position: { x: number; z: number } } }): void {
   checkMotion();
-  const mark = markFor(ev, !!state.familyMode);
+  const mark = markFor(ev, gentle(state));
   if (mark && markFn && (ev.type === 'mob' || ev.type === 'boss')) markFn(String(ev.uid), mark, ev.type === 'boss');
   const p = state.player.position;
   const before = combatFeel.reacting();
-  const s = combatFeel.onEvent(ev, !!state.familyMode, { id: state.activeId, x: p.x, z: p.z });
+  const s = combatFeel.onEvent(ev, gentle(state), { id: state.activeId, x: p.x, z: p.z });
   if (combatFeel.reacting() !== before || (ev.type !== 'fx' && (ev as { name?: string }).name === 'hit')) feelStats.reactions++;
   if (s && shakeFn) {
     shakeFn(s.amp, s.dur);

@@ -13,6 +13,7 @@ function room() {
   expect(r.join('ann', { profile: 'adult', char: 'hero' })).toBe(true);
   expect(r.join('kid', { profile: 'child', char: 'jacqueline' })).toBe(true);
   r.game.state.familyMode = false; // Hardcore: a hit would take health
+  r.game.state.parental.hardcoreUnlocked = !r.game.state.familyMode; // K7: Hardcore = Family off + unlock
   r.game.state.timeOfDay = 0.5;
   return r;
 }
@@ -78,6 +79,7 @@ describe('B1 C3: compact combat on the wire', () => {
     RoomSim.compactCombat = compact;
     const r = room();
     r.game.state.familyMode = true;
+    r.game.state.parental.hardcoreUnlocked = !r.game.state.familyMode; // K7: Hardcore = Family off + unlock
     busy(r);
     let rep = r.addViewer('ann').state;
     r.addViewer('kid');

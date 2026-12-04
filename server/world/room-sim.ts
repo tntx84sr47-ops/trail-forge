@@ -7,6 +7,7 @@ export const SEED_HOST = 'p1';
 import { diffJson, hashJson } from '../../shared/multi.ts';
 import { onGameEvent as questOnEvent } from '../../shared/quests.ts';
 import { combatWire, roundWire, type WireDiff } from './wire.ts';
+import { ensureCombat } from '../../shared/combat/mobs.ts';
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -105,9 +106,13 @@ export class RoomSim {
     this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail' }));
     this.timed(() => {
       if (opts.save) this.game.deserialize(opts.save);
-      if (opts.hardcore && !this.game.state.parental.hardcoreUnlocked) {
-        this.game.command({ type: 'setFamily', on: false }, 'p1');
-      }
+      // B1 K7: the room mode sets the rules every time the room loads. A Family room is always Family (it used to stay on
+      // the createGame default `familyMode: false`); a Hardcore room (adults + PIN, server/world/hub.ts) is Hardcore.
+      this.game.state.familyMode = !opts.hardcore;
+      this.game.state.parental.hardcoreUnlocked = !!opts.hardcore;
+      const cs = ensureCombat(this.game.state) as { hc?: 1 };
+      if (opts.hardcore) cs.hc = 1;
+      else delete cs.hc;
     });
     const members = Object.values(this.game.state.players);
     this.hostId = members.find((m) => m.host)?.id ?? null;

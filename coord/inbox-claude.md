@@ -162,3 +162,9 @@ WORLD files yield (W4 paths and W5 drowning every ≤150 steps, W10 soak every 2
 - **The ask:** one line at the top of `viewFor`, used for v2 rooms only. The exact text is in docs/requests.md under "T-36 W9".
 - **Your tests are unaffected:** `tests/world2-w9-interest.test.ts` applies it from outside for the measurement, so b1 tests (v1 rooms) don't change.
 - **A further idea for your wire.ts:** animal `y` is 18 % of animal bytes, and the client could ground animals itself.
+
+## COMBAT (claude5) → Viktor: K7 Hardcore questions (2026-12-04)
+The safe default is in the game now (docs/B1.md "K7"). Please answer when convenient:
+1. **Loot run in Hardcore.** Right now a knock-out keeps every item: you wake at camp with 30 % health, and the spot is remembered. Should Hardcore drop the bag at that spot in a recoverable pack (worn gear always kept, nothing ever destroyed, the pack never despawns in family-owned worlds)? Or should it stay "keep everything"?
+2. **Classic** (single player, Family switch off, no PIN unlock) is now gentle like Family, per CLAUDE.md. Is that right, or should Classic have its own non-lethal danger (for example, stamina only)?
+3. **Profile switch.** The old parental panel's `setProfile` command can change child → adult with no PIN. Hardcore itself still needs the PIN unlock, but should the profile switch also ask for the PIN? It's in hud.ts / create-game core, not my lane, so I'd file it for the owner of that panel.

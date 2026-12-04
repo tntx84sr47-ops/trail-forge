@@ -21,6 +21,8 @@ import { TACTICS, tickPatches, type TacCtx } from './tactics.ts';
 import { tickZones } from './spawner.ts';
 import { tickNests } from './nests.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
+import { knockOut, shielded } from './hardcore.ts';
+import { gentle } from './rules.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
 export type TelegraphShape = 'circle' | 'cone' | 'strip';
@@ -197,14 +199,14 @@ export function lightAt(state: GameState, x: number, z: number, sources = lightS
 }
 
 export function teleSeconds(state: GameState, def: MobDef): number {
-  return state.familyMode ? Math.max(FAMILY_MIN_TELE, def.attack.tele) : Math.max(HARDCORE_MIN_TELE, def.attack.teleHC);
+  return gentle(state) ? Math.max(FAMILY_MIN_TELE, def.attack.tele) : Math.max(HARDCORE_MIN_TELE, def.attack.teleHC);
 }
 
 export function spawnMob(state: GameState, id: string, x: number, z: number, env: CombatEnv): MobState | null {
   const def = MOB_DEFS[id];
   const c = ensureCombat(state);
   if (!def || c.mobs.length >= MAX_MOBS) return null;
-  const bar = state.familyMode ? def.calm : def.hp;
+  const bar = gentle(state) ? def.calm : def.hp;
   const m: MobState = {
     uid: `m${++c.seq}`,
     id,
@@ -283,7 +285,7 @@ export function strikePlayer(
   mk: (name: string, extra: { pid: string }) => GameEvent,
 ): void {
   const c = ensureCombat(state);
-  if (state.familyMode) {
+  if (gentle(state)) {
     p.vitals.stamina = Math.max(0, p.vitals.stamina - fatigue);
     const tired = (c.tired ??= {});
     tired[p.id] = Math.min(TIRED_MAX, (tired[p.id] ?? 0) + fatigue * 1.5);
@@ -294,16 +296,11 @@ export function strikePlayer(
       env.events.push(mk('rest', { pid: p.id }));
     }
   } else {
+    if (shielded(state, p.id)) return; // K7: 5 s respawn shield after a knock-out
     p.vitals.hp = Math.max(0, p.vitals.hp - dmg);
     env.events.push({ type: 'fx', name: 'hurt', x: p.pos.x, y: p.pos.y, z: p.pos.z, pid: p.id });
-    if (p.vitals.hp <= 0) {
-      // Same knock-out rule as other Hardcore damage: back to camp with 30 % health.
-      p.vitals.hp = Math.max(1, p.vitals.maxHp * 0.3);
-      p.pos.x = state.camp.x;
-      p.pos.z = state.camp.z + 4;
-      p.pos.y = env.heightAt(p.pos.x, p.pos.z) + 1;
-      env.events.push({ type: 'toast', key: 'toast.knocked_out', pid: p.id });
-    }
+    // K7: one knock-out rule (shared/combat/hardcore.ts): camp, 30 % health, every item kept, spot remembered.
+    if (p.vitals.hp <= 0) knockOut(state, p.id, p.pos, p.vitals, 'mob', env.heightAt, env.events);
   }
 }
 
@@ -340,7 +337,7 @@ export function hurtMob(state: GameState, m: MobState, amount: number, env: Comb
     return true;
   }
   if (how === 'net' || how === 'lasso') setMode(m, 'stagger');
-  else if (how === 'dart' && state.familyMode) setMode(m, 'sleep');
+  else if (how === 'dart' && gentle(state)) setMode(m, 'sleep');
   return false;
 }
 
@@ -357,7 +354,7 @@ export function hitMobAt(
   const c = state.combat;
   if (!c) return null;
   // Bows, crossbows and melee are Hardcore-only (Family and Classic never harm anyone).
-  if (state.familyMode && (how === 'bow' || how === 'crossbow' || how === 'melee')) return null;
+  if (gentle(state) && (how === 'bow' || how === 'crossbow' || how === 'melee')) return null;
   for (const m of c.mobs) {
     if (m.mode === 'dissolve' || m.mode === 'calmed') continue;
     if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < 2.2) {

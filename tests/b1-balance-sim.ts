@@ -57,6 +57,7 @@ function setup(c: Cohort): { g: Game; ids: string[]; env: { events: GameEvent[];
   const g = createGame({ seed: c.seed ?? 5 });
   const st = g.state;
   st.familyMode = c.mode === 'family';
+  st.parental.hardcoreUnlocked = !st.familyMode; // K7: Hardcore = Family off + unlock
   st.timeOfDay = 0.5;
   for (let i = 1; i < c.members; i++) g.addPlayer(IDS[i]!, { profile: 'adult', char: 'hero' });
   const ids = [st.activeId, ...IDS.slice(1, c.members)];

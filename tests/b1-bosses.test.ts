@@ -33,6 +33,7 @@ describe('B1 stage 2: fight', () => {
   it('Family: telegraph >= 1.2 s before any hit, hits add tiredness never health, rest = boss ignores the player', () => {
     const g = createGame({ seed: 31 });
     g.state.familyMode = true;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const a = arena(g);
     const b = spawnBoss(g.state, 'boss_tinnik', a.x, a.z, env(g))!;
     const hp0 = g.state.vitals.hp;
@@ -58,6 +59,7 @@ describe('B1 stage 2: fight', () => {
   it('three phases unlock more attacks; a phase change gives 2 s of quiet', () => {
     const g = createGame({ seed: 32 });
     g.state.familyMode = true;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const a = arena(g);
     const e = env(g);
     const b = spawnBoss(g.state, 'boss_breakwood', a.x, a.z, e)!;
@@ -80,6 +82,7 @@ describe('B1 stage 2: fight', () => {
     for (const family of [true, false]) {
       const g = createGame({ seed: 33 });
       g.state.familyMode = family;
+      g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
       const a = arena(g);
       const e = env(g);
       const b = spawnBoss(g.state, 'boss_artel_golem', a.x, a.z, e)!;
@@ -103,6 +106,7 @@ describe('B1 stage 2: fight', () => {
   it('projectiles hit a boss through hitMobAt/hitBossAt', () => {
     const g = createGame({ seed: 34 });
     g.state.familyMode = true;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const a = arena(g);
     const e = env(g);
     const b = spawnBoss(g.state, 'boss_dark_deer', a.x, a.z, e)!;
@@ -115,6 +119,7 @@ describe('B1 stage 2: fight', () => {
   it('puzzle bosses never attack; story-driven Il cannot be spawned; one of each, max two', () => {
     const g = createGame({ seed: 35 });
     g.state.familyMode = false;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const a = arena(g);
     const e = env(g);
     const m = spawnBoss(g.state, 'boss_mirror_keeper', a.x, a.z, e)!;
@@ -133,6 +138,7 @@ describe('B1 stage 2: fight', () => {
   it('Hardcore: an attack takes health; walking out of the arena pauses the fight without resetting it', () => {
     const g = createGame({ seed: 36 });
     g.state.familyMode = false;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const p = g.state.player.position;
     const e = env(g);
     const b = spawnBoss(g.state, 'boss_hermit_crab', p.x + 4, p.z, e)!;
@@ -151,6 +157,7 @@ describe('B1 stage 2: fight', () => {
     expect(signalsOf({ type: 'boss', name: 'hit', uid: 'b1', boss: 'boss_tinnik', x: 0, z: 0, yaw: 0 })).toEqual([]);
     const g = createGame({ seed: 37 });
     g.state.familyMode = true;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     g.state.story.lanternLit = g.state.story.bridgeBuilt = g.state.story.il.calmed = true;
     g.tick(1.1);
     emitSignal(g.state, 'poi:moon_grotto', env(g));
@@ -173,6 +180,7 @@ describe('B1 stage 2: fight', () => {
     const run = () => {
       const g = createGame({ seed: 38 });
       g.state.familyMode = true;
+      g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
       const a = arena(g);
       spawnBoss(g.state, 'boss_python_king', a.x, a.z, env(g));
       for (let i = 0; i < 400; i++) g.tick(0.05);

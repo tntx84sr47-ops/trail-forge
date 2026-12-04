@@ -19,6 +19,7 @@ describe('B1 2b: arenas', () => {
   it('walking into an arena spawns its boss once; the boss can be met again only after the rematch delay', () => {
     const g = createGame({ seed: 8 });
     g.state.familyMode = true;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const a = ARENAS.find((x) => x.id === 'boss_breakwood')!;
     go(g, a.x + a.radius + 60, a.z);
     for (let i = 0; i < 20; i++) g.tick(0.1);
@@ -40,6 +41,7 @@ describe('B1 2b: arenas', () => {
   it('Captain Soot is finished by the third net catch', () => {
     const g = createGame({ seed: 9 });
     g.state.familyMode = false;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const a = ARENAS.find((x) => x.id === 'boss_captain_soot')!;
     go(g, a.x + a.radius, a.z);
     for (let i = 0; i < 10; i++) g.tick(0.1);

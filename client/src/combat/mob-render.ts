@@ -17,6 +17,7 @@ import { registerCombatLayer } from './layers';
 import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './feel';
 import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
+import { gentle } from '../../../shared/combat/rules.ts';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
   (artJson as { mobs: { id: string; soundIds: string[] }[] }).mobs.map((m) => [m.id, m.soundIds]),
@@ -79,7 +80,7 @@ export class MobRender {
         length: d.length,
         angle: ev.angle ?? 1,
         duration: ev.dur ?? 1.2,
-        family: state.familyMode,
+        family: gentle(state),
       });
       a3Player.play('attack_telegraph' as A3SoundId, { position: pos, duration: ev.dur });
     } else if (ev.name === 'notice' || ev.name === 'attack') {
@@ -113,7 +114,7 @@ export class MobRender {
       v.group.rotation.y = sp.yaw;
       applyFeel(m.uid, v.group);
       v.setState(CLIP[m.mode] ?? 'idle');
-      v.setMode(state.familyMode ? 'family' : 'hardcore');
+      v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
       v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3: hit-stop (<= 60 ms) on the struck creature
     }

@@ -10,6 +10,7 @@ import type { GameState } from '../types.ts';
 import { levelStats } from '../balance.ts';
 import { BOSS_DEFS, hurtBoss, type BossState } from './bosses.ts';
 import { ensureCombat, hitMobAt, hurtMob, type CombatEnv, type MobState } from './mobs.ts';
+import { gentle } from './rules.ts';
 
 export const MELEE_REACH = 2.6;
 export const MELEE_COS = Math.cos(Math.PI / 3);
@@ -31,7 +32,7 @@ export function meleeStrike(
   level: number,
   env: CombatEnv,
 ): StrikeResult {
-  if (state.familyMode) {
+  if (gentle(state)) {
     env.events.push({ type: 'toast', key: 'toast.family_safe', pid });
     return 'family';
   }

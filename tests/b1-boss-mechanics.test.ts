@@ -24,6 +24,7 @@ const FIGHTERS = SPAWNABLE.filter((id) => BOSS_DEFS[id]!.attacks.length > 0);
 function setup(id: string, family: boolean, seed = 7, tier = 0) {
   const g = createGame({ seed });
   g.state.familyMode = family;
+  g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
   g.state.timeOfDay = 0.5;
   const e = env(g);
   const p = g.state.player.position;
