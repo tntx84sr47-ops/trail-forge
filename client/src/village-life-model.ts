@@ -25,6 +25,8 @@ export interface LifePoint {
 
 export const BUILDING_CLEAR = 3.6;
 export const EXTRA_CLEAR = 2.4;
+/** Keep-out radius around trees, rocks and other resource nodes. */
+export const NODE_CLEAR = 1.8;
 export const START_DIST = 55;
 export const STOP_DIST = 80;
 
@@ -53,7 +55,7 @@ export function nearestLifeVillage<T extends LifeVillage>(villages: readonly T[]
 }
 
 /** One entry per job in PROFILE[villageId].jobs; null = no sensible place (e.g. fishing without a shore). */
-export function lifePoints(v: LifeVillage, heightAt: (x: number, z: number) => number, waterLevel: number): (LifePoint | null)[] {
+export function lifePoints(v: LifeVillage, heightAt: (x: number, z: number) => number, waterLevel: number, nodes: readonly { x: number; z: number }[] = []): (LifePoint | null)[] {
   const g6 = G6_VILLAGE[v.id];
   if (!g6) return [];
   const jobs: readonly Activity[] = PROFILE[g6].jobs;
@@ -62,6 +64,7 @@ export function lifePoints(v: LifeVillage, heightAt: (x: number, z: number) => n
   const free = (x: number, z: number) =>
     heightAt(x, z) > waterLevel + 0.4 &&
     v.buildings.every((b) => Math.hypot(b.x - x, b.z - z) >= BUILDING_CLEAR) &&
+    nodes.every((n) => Math.hypot(n.x - x, n.z - z) >= NODE_CLEAR) &&
     placed.every((p) => Math.hypot(p.x - x, p.z - z) >= EXTRA_CLEAR);
   return jobs.map((job, i) => {
     if (job === 'fish') {
