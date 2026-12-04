@@ -1,0 +1,232 @@
+diff --git a/client/src/labs/graphics.ts b/client/src/labs/graphics.ts
+--- a/client/src/labs/graphics.ts
++++ b/client/src/labs/graphics.ts
+@@ -1,58 +1,60 @@
+ import * as THREE from 'three';
+ import {createGame} from '@shared/index.ts';
+ import {createTerrain,createWater,createGrass,createTrees,createReeds,createUndergrowth,createCampProps} from '../render/terrain';
+ import {createSky} from '../render/sky';
+ import {createGlbForest,updateForestLod} from '../render/glb-forest';
+ import {triangleInventory} from '../render/gfx/triangle-inventory';
++import {mountBudgetSweep} from './budget-sweep';
+ import {pickSpots,placeOnSpot} from '../render/bench';
+ import {updateWind,setGrassFade} from '../render/wind';
+ import {GraphicsArt} from '../render/gfx/runtime';
+ import {setGrassArt} from '../render/gfx/grass-shape';
+ import {art,nextGraphics} from '../render/gfx/model';
+ import {createHeroAdult} from '../actors/hero-adult';
+ import {defaultHeroLook} from '@shared/hero-look.ts';
+ import {initAssetLoader,afterFirstFrame} from '../assets/loader';
+ import {dismissBoot} from '../ui/art';
+ import {fx} from '../render/fx';
+ import {installHeightFog} from '../render/atmosphere';
+ export async function mountGraphicsLab(){
+  const canvas=document.querySelector<HTMLCanvasElement>('#game-canvas')!,ui=document.querySelector<HTMLElement>('#ui-root');if(ui)ui.hidden=true;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  initAssetLoader(renderer);installHeightFog();const game=createGame({seed:42,worldV:2}),scene=new THREE.Scene(),sky=createSky(scene),cam=new THREE.PerspectiveCamera(60,1,.1,1400);
+  const terrain=createTerrain(game,'medium'),water=createWater(game,sky),hero=createHeroAdult(defaultHeroLook());
+  // Use the same authored GLB vegetation path as the game. Both A/B modes share the loaded scene.
+  let forest=await createGlbForest(game,120,renderer);
+  let forestInstances=0;forest.traverse(o=>{if(o instanceof THREE.InstancedMesh&&o.name!=='tree-colliders')forestInstances+=o.count;});
+  const forestReady=forestInstances>0;
+  if(!forestReady){console.warn('gfx lab: GLB forest unavailable');forest=createTrees(game,120);}
+  const grass=createGrass(game,28000),reeds=createReeds(game,400),undergrowth=createUndergrowth(game,'medium'),campProps=createCampProps(game);
+  scene.add(terrain,water,grass,forest,reeds,undergrowth,campProps,hero.root);
+  const lodReady=!!forest.userData.lod;let lodEnabled=lodReady;
+  let after=true,idx=0,night=false,weather:'clear'|'rain'='clear',ctx={scene,sky,renderer,game,software:false,enabled:true},gfx=new GraphicsArt(ctx);
+  const spots=pickSpots(game),panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:6px;left:6px;background:#1e2528ed;color:#fff;padding:8px;display:flex;gap:6px;flex-wrap:wrap;font:12px system-ui';
+  document.body.append(panel);const button=(t:string,f:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;panel.append(b);return b;};
+  let ms:number[]=[],last=0,labelAt=0,revision=0,warmUntil=performance.now()+1500;
+  function reset(){ms=[];last=0;revision++;warmUntil=performance.now()+1500;}
+  const toggle=button('After',()=>{after=!after;toggle.textContent=after?'After':'Before';ctx.enabled=after;nextGraphics.value=after?1:0;if(after){gfx.dispose();gfx=new GraphicsArt(ctx);}reset();});
+  button('Next view',()=>{idx=(idx+1)%spots.length;reset();});button('Day/night',()=>{night=!night;reset();});button('Rain/clear',()=>{weather=weather==='rain'?'clear':'rain';reset();});
+  const lodButton=button(lodReady?'LOD 70m':'LOD unavailable',()=>{lodEnabled=!lodEnabled;lodButton.textContent=lodEnabled?'LOD 70m':'Full forest';reset();});lodButton.disabled=!lodReady;
+  const status=document.createElement('span');panel.append(status);
+  function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,art.tiers.medium.dpr));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();}
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;setGrassFade(52,77);resize();addEventListener('resize',resize);
++ const budget=new URLSearchParams(location.search).get('budgetlab')==='1'?mountBudgetSweep({panel,scene,camera:cam,game,renderer,metadata:()=>({spot:spots[idx]!.name,after,night,weather,lodEnabled,seed:game.state.seed,worldV:game.state.worldV})}):undefined;
+  function frame(now:number){if(last>=warmUntil&&now>last){ms.push(now-last);if(ms.length>180)ms.shift();}last=now;const s=spots[idx]!;placeOnSpot(game,s,cam);hero.root.position.set(s.px,game.heightAt(s.px,s.pz),s.pz);hero.root.rotation.y=s.heading;hero.setAnim('idle');hero.update(1/60,cam);
+   updateForestLod(forest,cam.position,lodEnabled?70:Infinity);
+  game.state.timeOfDay=night?.03:.43;game.state.weather=weather;sky.update(game.state.timeOfDay,hero.root.position,'medium',weather);renderer.toneMappingExposure=1.16;
+  if(scene.fog instanceof THREE.FogExp2)scene.fog.density=weather==='rain'?.0018:.00078;
+  fx.time.value=now/1000;fx.day.value=Math.max(0,Math.sin((game.state.timeOfDay-.25)*Math.PI*2));
+  // Both modes use same objects, camera and pixel ratio. Restore baseline shadow/frustum/fog on Before.
+  if(after)gfx.frame(terrain,water,hero.root.position,'medium',false,grass);else {setGrassArt(grass,false);const c=sky.sun.shadow.camera; c.left=c.bottom=-28;c.right=c.top=28;c.updateProjectionMatrix();sky.sun.shadow.bias=-.0003;sky.sun.shadow.normalBias=.035;if(sky.sun.shadow.mapSize.x!==2048){sky.sun.shadow.map?.dispose();sky.sun.shadow.map=null;sky.sun.shadow.mapSize.set(2048,2048);}const cover=scene.getObjectByName('gfx-near-ground');if(cover)cover.visible=false;}
+  updateWind(now/1000,.3,weather,true);renderer.render(scene,cam);
+  if(now-labelAt>500){labelAt=now;const mean=ms.reduce((a,b)=>a+b,0)/Math.max(1,ms.length),p95=[...ms].sort((a,b)=>a-b)[Math.max(0,Math.ceil(ms.length*.95)-1)]??0;
+   const impostors=forest.getObjectByName('tree-impostors'),forestFar=impostors instanceof THREE.InstancedMesh?impostors.count:0;
+   const inventory={terrain:triangleInventory(terrain),water:triangleInventory(water),grass:triangleInventory(grass),forest:triangleInventory(forest),reeds:triangleInventory(reeds),undergrowth:triangleInventory(undergrowth),camp:triangleInventory(campProps),hero:triangleInventory(hero.root),nearCover:triangleInventory(scene.getObjectByName('gfx-near-ground'))};
+   status.textContent=s.name+' '+(mean?Math.round(1000/mean):0)+' fps / p95 '+p95.toFixed(1)+' ms / '+renderer.info.render.calls+' calls / '+ms.length+'/180 frames';
+   (window as unknown as {__tfGfxLab:unknown}).__tfGfxLab={after,spot:s.name,night,weather,revision,forestReady,forestInstances,lodReady,lodEnabled,forestFar,forestNear:forestInstances-forestFar,p95,frames:ms.length,measurementReady:ms.length===180,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,inventory};
+  }
+- requestAnimationFrame(frame);}
++ budget?.frame(now);requestAnimationFrame(frame);}
+  dismissBoot();afterFirstFrame();requestAnimationFrame(frame);
+ }
+diff --git a/client/src/render/gfx/budget-model.ts b/client/src/render/gfx/budget-model.ts
+new file mode 100644
+--- /dev/null
++++ b/client/src/render/gfx/budget-model.ts
+@@ -0,0 +1,22 @@
++/** GRAPHICS-2 laboratory; census targets are not GPU/device guarantees. */
++export const TARGETS=[300000,500000,750000,1000000,1500000,2000000,2500000] as const;
++export const FRAMES=180;
++export const WARM_MS=1500;
++export const TIMEOUT_MS=20000;
++export function budgetCases(){return TARGETS.flatMap(target=>[1,2,3].map(repeat=>({target,repeat})))}
++export function budgetPrefix(base:number,weights:readonly number[],target:number){
++ let total=base,count=0;
++ if(base<target)for(const w of weights){
++  if(!Number.isSafeInteger(w)||w<=0)throw Error('invalid geometry weight');
++  if(total+w>target)break;
++  total+=w;count++;
++ }
++ return {count,plannedTriangles:total,targetReached:base<=target&&target-total<=target*.01};
++}
++export function budgetStats(samples:readonly number[]){
++ const a=samples.filter(v=>Number.isFinite(v)&&v>0).sort((x,y)=>x-y),frames=a.length;
++ const meanMs=frames?a.reduce((s,v)=>s+v,0)/frames:0;
++ const quantile=(p:number)=>frames?a[Math.ceil(p*frames)-1]!:0;
++ const fps=meanMs?1000/meanMs:0,p95=quantile(.95),p99=quantile(.99),over50=a.filter(v=>v>50).length;
++ return {frames,meanMs,fps,p95,p99,over50,shortPass:frames>=FRAMES&&fps>=58&&p95<=20&&p99<=33.4&&over50<=1};
++}
+diff --git a/client/src/labs/budget-sweep.ts b/client/src/labs/budget-sweep.ts
+new file mode 100644
+--- /dev/null
++++ b/client/src/labs/budget-sweep.ts
+@@ -0,0 +1,110 @@
++import * as THREE from 'three';
++import type {Game} from '@shared/index.ts';
++import {loadTreeTemplate} from '../render/glb-forest';
++import {cellRandom,pointSegmentDistance} from '../render/gfx/model';
++import {triangleInventory} from '../render/gfx/triangle-inventory';
++import {applyWind} from '../render/wind';
++import world from '../../../data/world-map.json';
++import {FRAMES,WARM_MS,TIMEOUT_MS,budgetCases,budgetPrefix,budgetStats} from '../render/gfx/budget-model';
++
++const FILES=['PineTree_1.glb','BirchTree_1.glb','CommonTree_1.glb','Bush_1.glb','Rock_1.glb'] as const;
++const MIX=[0,1,0,2,1,0,3,1,2,4] as const;
++const nodes=new Map(world.trailGraph.nodes.map(n=>[n.id,n]));
++const roads=world.trailGraph.edges.map(e=>{const a=nodes.get(e.a)!,b=nodes.get(e.b)!;return [a.x,a.z,b.x,b.z] as const;});
++type Place={x:number;y:number;z:number;kind:number;rank:number;yaw:number;scale:number};
++type Row=ReturnType<typeof budgetStats>&ReturnType<typeof budgetPrefix>&{target:number;repeat:number;base:number;renderTrianglesMin:number;renderTrianglesMax:number;callsMax:number;timedOut:boolean;eligibleForShortPass:boolean};
++
++async function forestPool(game:Game,cam:THREE.PerspectiveCamera,cancelled:()=>boolean){
++ const templates=await Promise.all(FILES.map(f=>loadTreeTemplate(f)));
++ cam.updateMatrixWorld();
++ const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
++ const pos=new THREE.Vector3(),direction=cam.getWorldDirection(new THREE.Vector3());direction.y=0;direction.normalize();
++ const st=game.state,cx=Math.floor(cam.position.x/3),cz=Math.floor(cam.position.z/3),radius=240;
++ const nearby=roads.filter(r=>pointSegmentDistance(cam.position.x,cam.position.z,...r)<radius+12);
++ const places:Place[]=[];
++ for(let ix=cx-80;ix<=cx+80;ix++){
++  if((ix-cx+80)%12===0){await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));if(cancelled())throw Error('cancelled');}
++  for(let iz=cz-80;iz<=cz+80;iz++){
++   const x=(ix+.15+.7*cellRandom(ix,iz,71,42))*3,z=(iz+.15+.7*cellRandom(ix,iz,72,42))*3;
++   const dx=x-cam.position.x,dz=z-cam.position.z,d=Math.hypot(dx,dz);
++   if(d<14||d>radius||(dx*direction.x+dz*direction.z)/d<.35||Math.abs(x)>1090||Math.abs(z)>1090)continue;
++   if(Math.hypot(x-st.camp.x,z-st.camp.z)<14||Math.hypot(x-st.lake.x,z-st.lake.z)<98||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<18)||nearby.some(r=>pointSegmentDistance(x,z,...r)<3))continue;
++   const y=game.heightAt(x,z);
++   if(!Number.isFinite(y)||!frustum.containsPoint(pos.set(x,y+2.5,z)))continue;
++   if(Math.hypot(game.heightAt(x+.6,z)-game.heightAt(x-.6,z),game.heightAt(x,z+.6)-game.heightAt(x,z-.6))>1.1)continue;
++   const kind=MIX[Math.floor(cellRandom(ix,iz,73,42)*MIX.length)]!;
++   places.push({x,y,z,kind,rank:cellRandom(ix,iz,74,42),yaw:cellRandom(ix,iz,75,42)*Math.PI*2,scale:.85+.5*cellRandom(ix,iz,76,42)});
++  }
++ }
++ places.sort((a,b)=>a.rank-b.rank||a.x-b.x||a.z-b.z);places.splice(2000);
++ const root=new THREE.Group();root.name='gfx-budget-pool';
++ const weights=templates.map(t=>Math.floor((t.geo.index?.count??t.geo.attributes.position.count)/3));
++ const dummy=new THREE.Object3D();
++ const meshes=templates.map((t,i)=>{
++  const ps=places.filter(p=>p.kind===i),mat=t.mat.clone();
++  if(i!==4)applyWind(mat,{height:i===3?1.6:7,amp:i===3?.2:.55});
++  const mesh=new THREE.InstancedMesh(t.geo,mat,Math.max(1,ps.length));
++  ps.forEach((p,j)=>{dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(p.scale);dummy.updateMatrix();mesh.setMatrixAt(j,dummy.matrix);});
++  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=false;mesh.receiveShadow=true;mesh.count=0;mesh.visible=false;root.add(mesh);return mesh;
++ });
++ return {root,weights:places.map(p=>weights[p.kind]!),setCount(n:number){
++  const counts=meshes.map(()=>0);for(let i=0;i<n;i++){const k=places[i]!.kind;counts[k]=counts[k]!+1;}
++  meshes.forEach((m,i)=>{m.count=counts[i]!;m.visible=m.count>0;});
++ },dispose(){root.removeFromParent();meshes.forEach(m=>{(m.material as THREE.Material).dispose();m.dispose();});}};
++}
++
++export function mountBudgetSweep(o:{panel:HTMLElement;scene:THREE.Scene;camera:THREE.PerspectiveCamera;game:Game;renderer:THREE.WebGLRenderer;metadata:()=>Record<string,unknown>}){
++ const bar=document.createElement('div');bar.style.cssText='display:flex;gap:4px;align-items:center;flex-wrap:wrap;width:100%;font-size:11px';
++ const start=document.createElement('button'),stop=document.createElement('button'),copy=document.createElement('button'),label=document.createElement('span');
++ start.textContent='Start budget sweep';stop.textContent='Stop';copy.textContent='Copy budget report';stop.disabled=true;copy.disabled=true;start.disabled=true;
++ bar.append(start,stop,copy,label);o.panel.append(bar);
++ const cases=budgetCases(),rows:Row[]=[];
++ let pool:Awaited<ReturnType<typeof forestPool>>|undefined,ix=0,started=0,last=0,base=0,plan=budgetPrefix(0,[],0),samples:number[]=[],minTri=Infinity,maxTri=0,maxCalls=0,active=false,loading=false,run=0,seen=false;
++ let controls:{button:HTMLButtonElement;disabled:boolean}[]=[],meta:Record<string,unknown>={};
++ function publish(state:string,reason?:string){
++  const report={schema:1,mode:'authored vegetation stress; added shadows off; fixed view',state,reason,meta,base,poolInstances:pool?.weights.length??0,rows:[...rows],gpuTimeMs:null,physicalDeviceVerified:false,productionPass:false};
++  (window as unknown as {__tfBudgetLab:unknown}).__tfBudgetLab=report;return report;
++ }
++ function finish(state:string,reason?:string){
++  run++;active=false;loading=false;publish(state,reason);pool?.dispose();pool=undefined;controls.forEach(c=>c.button.disabled=c.disabled);controls=[];
++  start.disabled=false;stop.disabled=true;copy.disabled=false;label.textContent=state+(reason?' — '+reason:'')+'; '+rows.length+'/'+cases.length;
++ }
++ function enter(now:number){
++  const c=cases[ix]!;started=now;last=0;samples=[];minTri=Infinity;maxTri=0;maxCalls=0;
++  plan=budgetPrefix(base,pool!.weights,c.target);pool!.setCount(plan.count);
++  label.textContent='Target '+c.target/1000+'k / census '+(plan.plannedTriangles/1000).toFixed(0)+'k / repeat '+c.repeat+'/3';
++ }
++ start.onclick=()=>{
++  if(active||loading||!seen)return;
++  const id=++run;loading=true;rows.length=0;ix=0;base=0;
++  meta={...o.metadata(),viewport:[innerWidth,innerHeight],canvas:[o.renderer.domElement.width,o.renderer.domElement.height],dpr:o.renderer.getPixelRatio(),userAgent:navigator.userAgent};
++  controls=Array.from(o.panel.querySelectorAll('button')).filter(b=>!bar.contains(b)).map(button=>({button,disabled:button.disabled}));controls.forEach(c=>c.button.disabled=true);
++  start.disabled=true;stop.disabled=false;copy.disabled=true;label.textContent='Preparing authored forest…';publish('loading');
++  void forestPool(o.game,o.camera,()=>id!==run).then(p=>{
++   if(id!==run){p.dispose();return;}pool=p;
++   if(!p.weights.length){finish('blocked','no eligible visible cells');return;}
++   o.scene.add(p.root);base=triangleInventory(o.scene);loading=false;active=true;enter(performance.now());publish('running');
++  }).catch(e=>{if(id===run)finish('blocked',String(e));});
++ };
++ stop.onclick=()=>finish('aborted','user stopped');
++ copy.onclick=()=>{
++  const value=JSON.stringify((window as unknown as {__tfBudgetLab:unknown}).__tfBudgetLab,null,2);
++  const fallback=()=>{const t=document.createElement('textarea');t.value=value;t.readOnly=true;t.style.cssText='position:fixed;inset:15%;width:70%;height:70%;z-index:100000';document.body.append(t);t.focus();t.select();t.onblur=()=>t.remove();};
++  if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(value).then(()=>{label.textContent='Report copied';},fallback);else fallback();
++ };
++ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||loading))finish('aborted','tab hidden');});
++ window.addEventListener('resize',()=>{if(active||loading)finish('aborted','viewport changed');});
++ o.renderer.domElement.addEventListener('webglcontextlost',()=>{if(active||loading)finish('aborted','WebGL context lost');});
++ label.textContent='Short fixed-view stress, not a sustained phone benchmark.';
++ return {frame(now:number){
++  if(!seen){seen=true;start.disabled=false;}if(!active)return;
++  const prev=last;last=now;
++  if(now-started<WARM_MS||!prev||prev-started<WARM_MS)return;
++  const dt=now-prev;
++  if(Number.isFinite(dt)&&dt>0){samples.push(dt);const info=o.renderer.info.render;minTri=Math.min(minTri,info.triangles);maxTri=Math.max(maxTri,info.triangles);maxCalls=Math.max(maxCalls,info.calls);}
++  const timedOut=now-started>=TIMEOUT_MS&&samples.length<FRAMES;
++  if(samples.length<FRAMES&&!timedOut)return;
++  const stats=budgetStats(samples);rows.push({...cases[ix]!,...plan,...stats,base,renderTrianglesMin:Number.isFinite(minTri)?minTri:0,renderTrianglesMax:maxTri,callsMax:maxCalls,timedOut,eligibleForShortPass:plan.targetReached&&!timedOut&&stats.shortPass});
++  ix++;if(ix>=cases.length){finish('complete');return;}enter(now);publish('running');
++ }};
++}
+diff --git a/tests/graphics-budget-sweep.test.ts b/tests/graphics-budget-sweep.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/graphics-budget-sweep.test.ts
+@@ -0,0 +1,20 @@
++import {describe,it,expect} from 'vitest';
++import {budgetCases,budgetPrefix,budgetStats,TARGETS} from '../client/src/render/gfx/budget-model';
++describe('GRAPHICS-2 sweep',()=>{
++ it('repeats every target three times',()=>{expect(budgetCases().map(c=>c.target)).toEqual(TARGETS.flatMap(x=>[x,x,x]));});
++ it('never adds partial models or calls unavailable targets reached',()=>{
++  expect(budgetPrefix(750000,[2000],300000).targetReached).toBe(false);
++  expect(budgetPrefix(300000,[2000,2000],750000).targetReached).toBe(false);
++  expect(budgetPrefix(300000,[2000,1000,3000],303000)).toEqual({count:2,plannedTriangles:303000,targetReached:true});
++  expect(budgetPrefix(300000,[2000,1000,3000],301000).count).toBe(0);
++  expect(()=>budgetPrefix(0,[0],100)).toThrow();
++ });
++ it('rejects missing samples and slow or stalled frames',()=>{
++  expect(budgetStats(Array(180).fill(16.667)).shortPass).toBe(true);
++  expect(budgetStats(Array(179).fill(16.667)).shortPass).toBe(false);
++  expect(budgetStats(Array(180).fill(20)).shortPass).toBe(false);
++  const burst=Array(180).fill(16);burst[0]=70;burst[1]=70;expect(budgetStats(burst).shortPass).toBe(false);
++  expect(budgetStats([]).fps).toBe(0);expect(budgetStats([NaN,Infinity,0,-1]).frames).toBe(0);
++  const tail=Array(180).fill(16);for(let i=0;i<10;i++)tail[i]=22;expect(budgetStats(tail).p95).toBe(22);
++ });
++});
