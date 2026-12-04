@@ -62,3 +62,11 @@ Custom-раскладка, вложенные окна (ремонт/сравн�
 
 `.q1-scene` moved: bottom offset +92px (above hotbar and chapter bar), width `min(620px, 100vw - 520px)` (between stick/orb zones), `max-height: calc(100vh - 170px)`.
 G25 956x440 EN/RU x normal/left-hand/max-scale re-run (`docs/qa/g25-live-hud-cardcss.json`): FAIL 66 -> 12; all hotbar-slot and Action-orb "story card" fails gone. Remaining 12 are the minimap (dead tap; design decision, see above). G26 story-over-Aim/Fire check PASS. 844x390 verified by screenshot (`docs/shots/g25/story-card-fixed-844x390.png`) only; full 844/874 matrix re-run not done.
+
+## G30: windows reached by the real player path (Menu tap -> touch scroll in menu -> tap entry)
+
+`tests/e2e/g30-menu-real-path.spec.ts`, `docs/qa/g30-menu-real-path.json`, `docs/shots/g30/`. 956x440 and 844x390, EN/RU, 20 menu entries (report, whatsnew, chat, parental, photo, cart, market, exchange, skills, science, controls, craft, craftmap, hero, build, journal, album, together, help, save). Nothing opened by `__tf.command`. Per entry: entry reachable by touch scroll and topmost, tap opens a window, inside viewport, no horizontal clip, close and footer on screen, touch scroll to bottom, real tap on close.
+Result: 628 PASS, 2 FAIL, 0 BLOCKED (844x390 ru `save` not run: the test hit its timeout; the other 79 combinations ran).
+- FAIL `build` at 844x390 EN/RU: touch scroll stops 115/124 px short of the bottom (same as G27, now on the real path).
+- FOUND AND FIXED (panels.css, `.menu-card .save`): "Export save code" printed the whole save (about 42 000 characters) as one unbroken line, scrollWidth 373 185 px, clipped and not selectable. Now wraps, 96 px max height, scrolls, selectable. Still missing: a Copy button (hud.ts, Lead).
+Limits: emulation only; windows that no menu entry opens (dialog, trade, storage, estate, quest, market via world object, title/profile/creator/world selection) are covered only by G27/G28 with command-opened state.
