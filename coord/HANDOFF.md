@@ -219,3 +219,4 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - [Grok] G36 craft window real-touch path at 3 viewports EN/RU: 72 PASS / 0 FAIL (docs/qa/g36-craft-real-path.json). Known open: .cs-tabs touch-action pan-x (style.css, Lead).
 - [Grok] G37 dialog/trade/hire/gift/info/quests by real touch at 3 viewports EN/RU: 168 PASS / 0 FAIL (docs/qa/g37-dialog-trade-real-path.json).
 - [Grok] G38 kit bar covered the hotbar during construction at 956x440 (EN all kits): raised .w1-kitbar above hotbar in panels.css; 336 PASS / 0 FAIL at 3 viewports EN/RU, all kits (docs/qa/g38-kitbar-overlap.json).
+- [Grok] G39: market redrew every frame (e1Signature had fractional village stock) -> touch scroll/taps lost; floored in e1-ui.ts; 78 PASS/0 FAIL at 3 sizes EN/RU. Lead: check other signatures for per-tick fields.

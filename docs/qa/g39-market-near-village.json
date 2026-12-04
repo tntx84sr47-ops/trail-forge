@@ -1,0 +1,600 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "open",
+      "check": "real tap Menu -> Market opens the market",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "goods",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "goods",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "goods",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=283 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "goods",
+      "check": "real tap on Sell x5 changes bag and coins",
+      "status": "PASS",
+      "note": "{\"before\":{\"coins\":5000,\"wood\":60},\"after\":{\"coins\":5052,\"wood\":55}}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "packs",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "packs",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "packs",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=31 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=65 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "close",
+      "check": "real tap on close closes the market",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "close",
+      "check": "Bag opens right after",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "open",
+      "check": "real tap Menu -> Market opens the market",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=284 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "real tap on Sell x5 changes bag and coins",
+      "status": "PASS",
+      "note": "{\"before\":{\"coins\":5000,\"wood\":60},\"after\":{\"coins\":5052,\"wood\":55}}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=32 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=68 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "close",
+      "check": "real tap on close closes the market",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "close",
+      "check": "Bag opens right after",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "open",
+      "check": "real tap Menu -> Market opens the market",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "goods",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "goods",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "goods",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=321 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "goods",
+      "check": "real tap on Sell x5 changes bag and coins",
+      "status": "PASS",
+      "note": "{\"before\":{\"coins\":5000,\"wood\":60},\"after\":{\"coins\":5052,\"wood\":55}}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "packs",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "packs",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "packs",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=69 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=103 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "close",
+      "check": "real tap on close closes the market",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "close",
+      "check": "Bag opens right after",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "open",
+      "check": "real tap Menu -> Market opens the market",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=322 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "real tap on Sell x5 changes bag and coins",
+      "status": "PASS",
+      "note": "{\"before\":{\"coins\":5000,\"wood\":60},\"after\":{\"coins\":5052,\"wood\":55}}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=70 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=106 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "close",
+      "check": "real tap on close closes the market",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "close",
+      "check": "Bag opens right after",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "open",
+      "check": "real tap Menu -> Market opens the market",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "goods",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "goods",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "goods",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=333 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "goods",
+      "check": "real tap on Sell x5 changes bag and coins",
+      "status": "PASS",
+      "note": "{\"before\":{\"coins\":5000,\"wood\":60},\"after\":{\"coins\":5052,\"wood\":55}}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "packs",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "packs",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "packs",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=81 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "parcels",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=115 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "close",
+      "check": "real tap on close closes the market",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "close",
+      "check": "Bag opens right after",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "open",
+      "check": "real tap Menu -> Market opens the market",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=334 left=2 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "goods",
+      "check": "real tap on Sell x5 changes bag and coins",
+      "status": "PASS",
+      "note": "{\"before\":{\"coins\":5000,\"wood\":60},\"after\":{\"coins\":5052,\"wood\":55}}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "packs",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=82 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "real tap on the tab selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "window fits; close and tabs on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "parcels",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=118 left=0 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "close",
+      "check": "real tap on close closes the market",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "close",
+      "check": "Bag opens right after",
+      "status": "PASS"
+    }
+  ]
+}

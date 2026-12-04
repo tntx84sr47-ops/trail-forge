@@ -91,6 +91,8 @@ export function e1Signature(game: GameApi): string {
   const s = game.state;
   const near = marketNear(s);
   const mk = s.market;
+  // village stock grows by fractions every tick: only whole units are shown, so only whole units may redraw the window
+  const whole = near ? Object.fromEntries(Object.entries(near.stock).map(([k, v]) => [k, Math.floor(Number(v))])) : null;
   return JSON.stringify([
     s.panel,
     ui.mTab,
@@ -100,7 +102,7 @@ export function e1Signature(game: GameApi): string {
     s.inventory,
     s.activeId,
     near?.id,
-    near?.stock,
+    whole,
     mk?.packs?.[s.activeId],
     mk?.trades,
     mk?.family,

@@ -135,3 +135,13 @@ Spec `tests/e2e/g38-kitbar-overlap.spec.ts`, evidence `docs/qa/g38-kitbar-overla
 - After: **336 PASS / 0 FAIL** (3 sizes x EN/RU x all kits).
 
 Not covered: the physical placement on real terrain with camera drag (G03 covers placement by real touch at 956x440), bar while the quest card is open.
+
+## G39 - village market (goods, packs, parcels) by real touch
+
+Spec `tests/e2e/g39-market-near-village.spec.ts`, evidence `docs/qa/g39-market-near-village.json`, `docs/shots/g39/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU. Real path: stand in the village center, Menu -> Market, tab taps, touch scroll, Sell x5 with a loaded bag, close, Bag opens after.
+
+- Before: FAIL on touch scroll (0 px moved, 283 px left) and Sell disabled/unstable. Cause: `e1Signature` included the raw `near.stock`, which grows by fractions every tick, so `renderPanelInner()` replaced the whole market DOM about every frame (15 redraws in 4 s even in SwiftShader). On a phone at 60 fps a finger is lifted from a button that no longer exists and the scroll gesture is cancelled.
+- Fix (`client/src/ui/e1-ui.ts`, 3 lines, outside my zone, said in the commit): stock goes into the signature floored to whole units. After: 0 redraws in 4 s.
+- After: **78 PASS / 0 FAIL**.
+
+Not covered: two-phone exchange (needs `server/dist/tf2.mjs`, see `e1-market.spec.ts`), physical iPhone.
