@@ -163,6 +163,7 @@ import { setSpaceProvider } from './combat/space-provider.ts';
 import { WORLD2_SPACES } from './world/spaces.ts';
 import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 import { applyWater2 } from './world/water.ts';
+import { walkPathTick } from './world/walk-v2.ts';
 setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SPACES.md); v1 keeps V1_SPACES
 // ==== WORLD end ====
 // ==== WORLD begin ====
@@ -1362,6 +1363,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (state.walkTarget) {
         const wt = state.walkTarget;
         const pp = state.player.position;
+        // ==== WORLD begin ==== T-36 W4: v2 tap-to-walk follows a planned route (roads, bridges; around water and cliffs)
+        if (worldV === 2) walkPathTick(wt, pp, dt, terrainCtx);
+        // ==== WORLD end ====
         const dx = wt.x - pp.x;
         const dz = wt.z - pp.z;
         const dd = Math.hypot(dx, dz);
