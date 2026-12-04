@@ -20,6 +20,8 @@ function room(save?: string): RoomSim {
   const s = r.game.state;
   s.familyMode = true;
   const v = s.villages[0]!;
+  // speed-1 crew (builder + porter) so the timings here are round; worker skills are tests/items-e09
+  for (const n of s.npcs) if (n.villageId === v.id && n.profession === 'lumberjack') n.profession = 'mason' as never;
   for (const [i, id] of IDS.entries()) {
     r.place(id, v.center.x + i, v.center.z);
     acc(s, id).coins = 1000;

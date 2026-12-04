@@ -213,3 +213,16 @@ Open question for Viktor (not changed): the wandering trader pays `baseValue × 
 | `jobClaim {site}` (at the village) | the box goes to the bag (bag-full safe, like the exchange box) |
 
 100 wood → 200 planks in 200 s with one worker. The ledger counts job inputs, held wages and site boxes; the I2 fuzzer sends job commands. `jobView(state, pid, site)` is the read model for the site panel (Grok G12/G13): site, slots, storage, queue with state and ETA, own box. Not in v1: fuel, tool wear, worker hiring (E09), NPC-owned jobs, graded outputs (planks are plain, so no quality roll).
+
+## E09 — village workers on production sites
+
+A site's worker slots are filled by real village NPCs (`production.ts crews()`), recomputed every tick in a stable order (NPC id), so it is deterministic and save/load-safe:
+
+- **Who volunteers**: adults of the site's professions (sawmill: lumberjack, builder, porter). **Never a child or an elder** (by role or profession); never someone a player hired (`hiredT`), knocked out or hostile (`canWork`).
+- **No double shift**: one person is in at most one site crew; a site takes at most `slots` people.
+- **Skill**: work speed by profession (a lumberjack saws ×1.25); progress is counted in work-seconds.
+- **Nobody free** → the job waits (`idle`); inputs and wage stay reserved, nothing is lost.
+- **Wages** still go to the village treasury (the workers' households); `market.prod.earn` tallies them per worker for the panel / stats (not money).
+- **Offline family**: jobs run on while the owner is away (the room only pauses when it is empty), the box waits, claim after coming back. Catch-up is at most `MAX_CATCHUP` (1 h) of work per tick, on the persisted site clock.
+- `jobView(...).crew` lists the current crew (id, profession, speed).
+- Not in E09: housing / commute (WORLD WE05), NPCs walking to the sawmill (living-village sim), shifts by time of day.
