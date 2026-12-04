@@ -1,0 +1,67 @@
+# SOAK-WORLD — world v2 soak and determinism gates (T-36 W10)
+
+Script: `node scripts/soak-world.mjs [--seconds 7200] [--seeds 7,20260412,99991,1,4242] [--json out.json]`.
+Core: `scripts/soak-world-core.ts`.
+
+What it does: a v2 world with 3 players (host adult, second adult, child) on the real fixed step (`game.step()`,
+20 Hz). Each player walks random trail routes from the map graph (`world2.path`, story gates open), with an off-trail
+detour on about one route in three. The stick input is projected on the player's yaw, as the client does. Routes come
+from the soak's own RNG; the game RNG is never touched.
+
+Invariants checked every 5 steps; entities every 150 steps:
+- no NaN position
+- no player outside the play wall (±990 m)
+- no player below the ground
+- no player in deep lake water without swimming
+- no resource or animal outside the play wall or with a NaN position
+- no NaN hp
+
+Metrics, not failures:
+- metres walked
+- routes finished
+- stuck episodes (no progress for 30 s → new route)
+- seconds spent below the lake level outside the lake (river crossings, see W5)
+
+## Results (2026-12-04, 2 simulated hours per seed)
+
+5 seeds ran in parallel on a 4-core container (cloud VM), one process each.
+
+| seed | wall time | tick p50 | tick p95 | tick max | walked per player | routes | stuck | in river water | violations |
+|---|---|---|---|---|---|---|---|---|---|
+| 7 | 1385 s | 7.70 ms | 18.7 ms | 298 ms | 27.3 km | 85 | 0 | 25 s | none |
+| 20260412 | 1408 s | 7.87 ms | 19.0 ms | 379 ms | 27.3 km | 84 | 0 | 5 s | none |
+| 99991 | 1321 s | 7.28 ms | 18.1 ms | 277 ms | 27.3 km | 88 | 0 | 8 s | none |
+| 1 | 1348 s | 7.43 ms | 18.4 ms | 408 ms | 27.3 km | 91 | 0 | 9 s | none |
+| 4242 | 1401 s | 7.85 ms | 18.8 ms | 355 ms | 27.3 km | 79 | 0 | 5 s | none |
+
+How to read the numbers:
+- Tick times are for a whole 3-player step, on a CPU shared by 5 processes. One process alone: p50 5.3 ms, p95 8.0 ms
+  (10 simulated minutes, seed 7).
+- `max` is a single spike: the lazy first-use builds (dungeon spaces ~70 ms) or GC. It is not a hitch that repeats.
+- The budget is 50 ms per step at 20 Hz.
+
+## Bugs found and fixed (each has a regression test in `tests/world2-w10.test.ts`)
+
+1. **Step cost.** Every step re-grounded every resource node (`n.y = heightAt(...)`), and the v2 `heightAt` is costly.
+   That was about 2,260 v2 height samples per 3-player step, 75 % of the step. v2 nodes never move, so now each node
+   object is grounded once (`shared/world/step-v2.ts`; v1 unchanged). Effect: p50 24.1 → 5.3 ms, p95 29.2 → 8.0 ms.
+2. **Out of reach.** v2 spawned about 170 resource nodes and 17–45 animals per world beyond the play wall (spawn
+   half 1088 m vs the 990 m player wall). `okGround` now uses the play wall; inner positions and the RNG sequence of
+   the cells are unchanged.
+3. **Animals leave the world.** The animal wander (yaw random walk) has no bound: in 10 simulated minutes about 2,100
+   samples were outside the wall. v2 animals now turn back at 980 m (v1 untouched).
+
+## Not covered (stated honestly)
+
+- **Not real phones.** Server-side step cost only, Node 22 on a cloud VM. The client frame cost is measured in
+  docs/bench (A2).
+- **No combat.** Mobs and bosses spawn by the COMBAT rules, but the soak players don't fight.
+- **Water not checked yet.** In-river swimming and fords had no invariant before W5; the metric above shows how long
+  the walkers stood in river water.
+- **v1 not soaked.** v1 worlds are unchanged by these fixes.
+
+## CI parity
+
+`scripts/ci-like.sh` hides `client/node_modules` and runs the root `tsc` + `vitest`, as the Tests workflow does
+(root dependencies only). The folder is put back even on failure. It catches root tests that import a client file
+pulling in `three`.
