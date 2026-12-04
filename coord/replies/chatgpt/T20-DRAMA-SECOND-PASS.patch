@@ -1,0 +1,231 @@
+diff --git a/data/story/act1-dialog.json b/data/story/act1-dialog.json
+--- a/data/story/act1-dialog.json
++++ b/data/story/act1-dialog.json
+@@ -74,8 +74,8 @@
+     },
+     {
+      "who": "hero",
+-     "ru": "Зато у тебя самые зоркие глаза в семье. Будешь нашим следопытом.",
++     "ru": "Ты права. Я так старался тебя уберечь, что уже начал решать за тебя. Будешь нашим следопытом? Ты заметишь то, мимо чего я пройду.",
+-     "en": "But you have the sharpest eyes in the family. You'll be our tracker."
++     "en": "You're right. I've been so busy keeping you safe that I started deciding for you. Will you be our tracker? You'll notice what I walk straight past."
+     },
+     {
+      "who": "jacqueline",
+@@ -275,8 +275,8 @@
+     },
+     {
+      "who": "marta",
+-     "ru": "Я Марта, староста Озёрной. Рыба у нас есть, тростник есть, а вот досок и смелости не хватает.",
++     "ru": "Я Марта, староста Озёрной. Рыба у нас есть, тростник есть. А доски я велела приберечь для крыши. Теперь думаю: что толку от целой крыши, если соседи не могут до неё добраться?",
+-     "en": "I'm Marta, elder of Lakeside. We have fish, we have reeds, but we're short of planks and courage."
++     "en": "I'm Marta, the head of Lakeside. We have fish and reeds. I told everyone to save the planks for the roof. Now I wonder: what good is a sound roof if our neighbours can't reach it?"
+     },
+     {
+      "who": "hero",
+@@ -292,8 +292,8 @@
+    "lines": [
+     {
+      "who": "marta",
+-     "ru": "Мост послужит всем, зато работы много. Паромщик перевезёт быстрее, но возьмёт рыбу и тростник. Решайте, а я чай поставлю.",
++     "ru": "Мост послужит всем, но доски уйдут с крыши. Паромщик перевезёт быстрее, за рыбу и тростник. Я бы выбрала мост. Только мой дом на этом берегу — не мне одной решать.",
+-     "en": "A bridge serves everyone, but it's work. The ferryman is quicker, for fish and reeds. You decide; I'll put the kettle on."
++     "en": "A bridge would serve everyone, but we'd use the planks meant for the roof. The ferryman is quicker, for fish and reeds. I'd choose the bridge. But my house is on this bank. It isn't mine alone to decide."
+     }
+    ],
+    "choices": [
+@@ -521,8 +521,8 @@
+     },
+     {
+      "who": "jacqueline",
+-     "ru": "А я пролезу! Подержи мой фонарь… нет, лучше я его возьму с собой.",
++     "ru": "Я пролезу. Только не говори мне, что делать, пока я не позову. А если позову — отвечай сразу.",
+-     "en": "But I will! Hold my lantern… no, I'd better take it with me."
++     "en": "I can fit. Just don't tell me what to do until I call. And if I call, answer straight away."
+     }
+    ],
+    "note": "Small-avatar passage (any small avatar or companion can take it)."
+diff --git a/data/story/act1b-dialog.json b/data/story/act1b-dialog.json
+--- a/data/story/act1b-dialog.json
++++ b/data/story/act1b-dialog.json
+@@ -124,8 +124,8 @@
+    "lines": [
+     {
+      "who": "saveliy",
+-     "ru": "Колесо треснуло, крыша течёт. Моя пила молчит. Непривычно, когда вещь, с которой споришь полвека, вдруг не отвечает.",
++     "ru": "Колесо треснуло, крыша течёт. Ученик ещё весной сказал, что колесо повело. Я велел ему сперва научиться держать рубанок. Вот теперь сам учусь слушать.",
+-     "en": "Wheel cracked, roof leaks. My saw is silent. Strange when something you've argued with for half a lifetime stops answering."
++     "en": "The wheel is cracked and the roof leaks. My apprentice said back in spring that the wheel had warped. I told him to learn how to hold a plane first. Now I'm learning how to listen."
+     },
+     {
+      "who": "hero",
+@@ -159,8 +159,8 @@
+    "lines": [
+     {
+      "who": "saveliy",
+-     "ru": "Слышите? Пила поёт! Даже ругаться на неё приятно. Берите новую пилу и хорошие доски — заслужили.",
++     "ru": "Слышите? Пила поёт. Колесо поправили по совету ученика. Завтра сам ему скажу. А сегодня берите новую пилу и хорошие доски — заслужили.",
+-     "en": "Hear that? The saw sings! Even scolding it feels good. Take the new saw and fine planks. You've earned them."
++     "en": "Hear that? The saw is singing. We fixed the wheel the way my apprentice suggested. Tomorrow I'll tell him myself. Today, take the new saw and good planks. You've earned them."
+     },
+     {
+      "who": "saveliy",
+@@ -245,8 +245,8 @@
+     },
+     {
+      "who": "saveliy",
+-     "ru": "Сорок лет в лесу, а такого не видел. Берите кожу из старых запасов и седло — заслужили.",
++     "ru": "Сорок лет в лесу, а всё считал, что упрямство — это достоинство. Он перестал бодаться раньше меня. Берите кожу из старых запасов и седло.",
+-     "en": "Forty years in the forest and never seen that. Take leather from the old stores and a saddle — you earned it."
++     "en": "Forty years in the forest, and I still thought stubbornness was a virtue. He stopped butting heads before I did. Take leather from the old stores and a saddle."
+     }
+    ],
+    "note": "Rewards: leather, saddle 1, trap recipe. Album: Breakwood — Healed."
+diff --git a/data/story/act2-dialog.json b/data/story/act2-dialog.json
+--- a/data/story/act2-dialog.json
++++ b/data/story/act2-dialog.json
+@@ -143,8 +143,8 @@
+     },
+     {
+      "who": "jacqueline",
+-     "ru": "Он не злой. Он просто… работает не на тех.",
++     "ru": "Он помог нам, но ведь это он и увёл лошадей. Пап, можно быть благодарной человеку и всё ещё сердиться на него?",
+-     "en": "He's not wicked. He just… works for the wrong people."
++     "en": "He helped us, but he helped steal the horses too. Dad, can I be grateful to someone and still be angry with them?"
+     }
+    ]
+   },
+@@ -172,8 +172,8 @@
+    "lines": [
+     {
+      "who": "greta",
+-     "ru": "Десять, одиннадцать, двенадцать! И жеребёнок цел. Выбирайте коня. Только дайте ему выбрать и вас.",
++     "ru": "Десять, одиннадцать, двенадцать! И жеребёнок цел. Я уже приготовила себе речь о том, как всё исправлю одна. Придётся её выбросить. Выбирайте коня. Только дайте ему выбрать и вас.",
+-     "en": "Ten, eleven, twelve! Even the foal is safe. Choose a horse. Just give it a chance to choose you, too."
++     "en": "Ten, eleven, twelve! And the foal is safe. I'd already prepared a speech about how I'd fix everything on my own. I'll have to throw it out. Choose a horse. Just let the horse choose you too."
+     },
+     {
+      "who": "jacqueline",
+@@ -339,8 +339,8 @@
+    "lines": [
+     {
+      "who": "boris",
+-     "ru": "Машина стоит. Три лунных камня. Вот что Артель таскала из-под земли. А я всё думал, где ошибся в расчётах.",
++     "ru": "Машина стоит. Три лунных камня. Я подписывал накладные и считал вагонетки, не спрашивая, куда уходит груз. Расчёты были верными. Вопросы — не те.",
+-     "en": "Machine stopped. Three moonstones. That's what the Crew was hauling out. And I'd been wondering where my sums went wrong."
++     "en": "The machine has stopped. Three moonstones. I signed the manifests and counted the carts without asking where the cargo went. My sums were right. My questions were wrong."
+     },
+     {
+      "who": "boris",
+@@ -374,8 +374,8 @@
+    "lines": [
+     {
+      "who": "hero",
+-     "ru": "Буря начинается. До темноты надо зажечь Фонарь. Работаем вместе, не каждый сам за себя.",
++     "ru": "Буря начинается. Я хотел бы сказать, что всё под контролем, но ветер со мной не советуется. Если не успеем зажечь Фонарь до темноты, отойдём вместе. Никто не остаётся один.",
+-     "en": "A storm is starting. We must light the Lantern before dark. We work together, not each for ourselves."
++     "en": "The storm is coming. I'd like to say everything is under control, but the wind hasn't consulted me. If we can't light the Lantern before dark, we retreat together. Nobody stays behind."
+     },
+     {
+      "who": "jacqueline",
+diff --git a/data/story/act3-dialog.json b/data/story/act3-dialog.json
+--- a/data/story/act3-dialog.json
++++ b/data/story/act3-dialog.json
+@@ -124,8 +124,8 @@
+    "lines": [
+     {
+      "who": "rosa",
+-     "ru": "Слышите? Тишина. Значит, пора слушать соседей. Кому нужна крыша, кому доски, кому просто компания.",
++     "ru": "Слышите? Тишина. Я всё записывала: ветер, уровень воды, время. А теперь в моём блокноте будут имена соседей. Кому крыша, кому доски, кому просто компания.",
+-     "en": "Hear that? Silence. Time to listen to our neighbours. Who needs a roof, who needs boards, who just needs company."
++     "en": "Hear that? Silence. I wrote everything down: wind, water level, time. Now my notebook will hold the neighbours' names. Who needs a roof, who needs planks, who just needs company."
+     },
+     {
+      "who": "jacqueline",
+@@ -330,8 +330,8 @@
+     },
+     {
+      "who": "soot",
+-     "ru": "Свет никому не нужен! Я двадцать лет зажигал маяк — и никто ни разу не сказал спасибо!",
++     "ru": "Двадцать лет я зажигал маяк. Знал каждый корабль по огням, а на берегу меня никто по имени не знал. Смешно, правда? Стоило мне погасить свет — и все наконец вспомнили смотрителя.",
+-     "en": "Nobody needs light! I lit this lighthouse for twenty years — and nobody ever said thank you!"
++     "en": "For twenty years I lit the lighthouse. I knew every ship by its lights, yet nobody ashore knew my name. Funny, isn't it? The moment I put out the light, everyone remembered the keeper."
+     }
+    ],
+    "note": "Boss fight: chase on walls, 3 net catches."
+@@ -370,8 +370,8 @@
+     },
+     {
+      "who": "hero",
+-     "ru": "Обида может объяснить поступок. Но за то, что он сделал, отвечать всё равно ему.",
++     "ru": "Обида бывает справедливой, а поступок — нет. Я могу понять, за что он сердится. Но людям, которых он запер, от этого не легче.",
+-     "en": "Hurt can explain a choice. But he is still responsible for what he did."
++     "en": "A grievance can be just and an act unjust. I can understand what he's angry about. That doesn't make it easier for the people he locked up."
+     }
+    ],
+    "note": "world_once: Surf Lighthouse, moon shard 6, sail boat."
+diff --git a/data/story/act4-dialog.json b/data/story/act4-dialog.json
+--- a/data/story/act4-dialog.json
++++ b/data/story/act4-dialog.json
+@@ -114,13 +114,13 @@
+    "lines": [
+     {
+      "who": "soot",
+-     "ru": "Свет… Странно. Я столько лет его зажигал и забыл, что он может быть для меня.",
++     "ru": "Ты ведь знаешь, кто я. Я запирал людей и гасил их свет. А ты всё равно принёс фонарь. Не знаю, куда теперь деваться от самого себя.",
+-     "en": "Light… Strange. I lit it for so many years and forgot it could be for me, too."
++     "en": "You know who I am. I locked people up and put out their light. And you brought a lantern anyway. I don't know where to go to get away from myself now."
+     },
+     {
+      "who": "hero",
+-     "ru": "Пойдём, капитан. Сначала выйдем на свет. Потом решим, как вернуть людям то, что у них отняли.",
++     "ru": "Пойдём, капитан. Вытащить тебя — наше решение. Возместить то, что ты сделал, — твоё. И доверие людей мы не можем тебе подарить за них.",
+-     "en": "Come on, Captain. First we get out into the light. Then we work out how to give people back what was taken."
++     "en": "Come on, Captain. Getting you out is our decision. Making amends is yours. And we cannot give you other people's trust on their behalf."
+     },
+     {
+      "who": "soot",
+@@ -137,8 +137,8 @@
+    "lines": [
+     {
+      "who": "soot",
+-     "ru": "Ну? Я не стану просить. На вашем месте я бы себя не пощадил. Только решайте сами.",
++     "ru": "Я бы на вашем месте не пощадил себя. Наверное, поэтому мне и страшно, что решать теперь не мне.",
+-     "en": "Well? I won't beg. In your place I wouldn't spare myself. But the choice is yours."
++     "en": "In your place I wouldn't spare myself. Perhaps that's why I'm afraid now that the decision isn't mine."
+     }
+    ],
+    "choices": [
+@@ -226,8 +226,8 @@
+     },
+     {
+      "who": "iva",
+-     "ru": "Я ждала на этой поляне много лет — ждала, когда у тропы появятся новые Хранители. Теперь можно отдохнуть.",
++     "ru": "Я думала, что Хранитель — это тот, без кого свет погаснет. Столько лет боялась уйти. А теперь вижу: свет остался не потому, что я осталась. Потому что вы научились передавать его друг другу.",
+-     "en": "I waited in this glade for many years — waited for the trail to have new Keepers. Now I can rest."
++     "en": "I thought a Keeper was someone without whom the light would go out. For years I was afraid to leave. Now I see: the light didn't survive because I stayed. It survived because you learned to pass it to one another."
+     },
+     {
+      "who": "adam",
+@@ -281,8 +281,8 @@
+     },
+     {
+      "who": "soot",
+-     "ru": "А маяк… если мне доверят, буду зажигать его каждую ночь. Даже когда никто не смотрит.",
++     "ru": "А маяк… не прошу вернуть мне ключи. Пусть сначала проверят дамбу. Если когда-нибудь доверят зажечь огонь, я приду. Даже когда никто не смотрит.",
+-     "en": "And the lighthouse… if they trust me with it, I will light it every night. Even when nobody is watching."
++     "en": "And the lighthouse… I'm not asking for the keys back. Let them inspect the dam first. If they ever trust me to light the beacon, I'll come. Even when nobody is watching."
+     },
+     {
+      "who": "jacqueline",
+@@ -304,8 +304,8 @@
+     },
+     {
+      "who": "hero",
+-     "ru": "Теперь — жить. Строить, сажать, путешествовать. И беречь свет.",
++     "ru": "Можно. Я всё время говорил: сначала дело, потом завтрак. Завтра сначала завтрак. А потом посмотрим, куда захотим пойти.",
+-     "en": "Now — we live. Build, plant, travel. And take care of the light."
++     "en": "We can. I kept saying work first, breakfast later. Tomorrow, breakfast first. Then we'll see where we feel like going."
+     }
+    ],
+    "note": "Unlocks: misty nights, fairs, seasons, New Game+, Hardcore seasons."
