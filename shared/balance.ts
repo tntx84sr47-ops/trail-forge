@@ -1,4 +1,5 @@
 import balanceJson from '../data/balance.json';
+import { levelPower } from './progression.ts';
 
 export const BALANCE = balanceJson;
 
@@ -12,20 +13,21 @@ export interface LevelStats {
   gatherBonus: number;
 }
 
+/** Valid level (integer >= 1). PROGRESSION-2: there is NO level ceiling any more; `levelCap` in balance.json is legacy only. */
 export function clampLevel(level: number): number {
-  return Math.max(1, Math.min(BALANCE.levelCap, Math.floor(level)));
+  return Number.isFinite(level) ? Math.max(1, Math.floor(level)) : 1;
 }
 
+/** Stats by level from PROGRESSION-2 levelPower (diminishing returns, finite ceiling per stat). The one export combat reads. */
 export function levelStats(level: number): LevelStats {
-  const L = clampLevel(level) - 1;
-  const p = BALANCE.perLevel;
+  const p = levelPower(clampLevel(level));
   return {
-    maxHp: BALANCE.baseMax + p.maxHp * L,
-    maxStamina: BALANCE.baseMax + p.maxStamina * L,
-    maxLp: BALANCE.baseMax + p.maxLp * L,
-    regenMul: 1 + (p.regenPct / 100) * L,
-    decayMul: Math.pow(1 - p.decayDropPct / 100, L),
-    bagSlots: BALANCE.bagSlotsBase + Math.floor(L / p.bagSlotEveryLevels),
-    gatherBonus: (p.gatherSpeedPct / 100) * L,
+    maxHp: p.maxHp,
+    maxStamina: p.maxStamina,
+    maxLp: p.maxLp,
+    regenMul: p.regenMul,
+    decayMul: p.decayMul,
+    bagSlots: p.bagSlots,
+    gatherBonus: p.gatherBonus,
   };
 }
