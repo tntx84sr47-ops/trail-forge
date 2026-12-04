@@ -1,5 +1,7 @@
 /** Shared game core — no DOM. */
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
+import { addGraded } from './inventory.ts';
+import { craftDistribution, jobRoll, masteryScore, maxDurability, rollGrade, statMult, QUALITY_GEAR, type Grade } from './quality.ts';
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
@@ -673,7 +675,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   /** Sum of worn-gear stats (Rust-like clothing). */
   function gearStat(key: 'armor' | 'warmth' | 'mobility' | 'bagSlots'): number {
     let n = 0;
-    for (const id of Object.values(state.equipment ?? {})) if (id) n += GEAR[id]?.[key] ?? 0;
+    for (const [slot, id] of Object.entries(state.equipment ?? {})) {
+      if (!id) continue;
+      const q = state.equipQ?.[slot as GearSlot];
+      n += (GEAR[id]?.[key] ?? 0) * (q ? statMult(q.g, 1, q.dur) : 1);
+    }
     return n;
   }
   /** Seconds between hammer strokes while crafting (one craftHit event each). */
@@ -729,6 +735,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (placeId === 'workbench_3') state.workbenchTier = 3;
       questEmit(state, `build:${placeId}`, { events: pending });
       pending.push({ type: 'build', id: placeId });
+    } else if (r.qty > 0 && QUALITY_GEAR.has(r.output)) {
+      // T-18: quality-enabled gear. One deterministic roll per output unit; the workbench tier caps the grade (tier 1→Superior, 2→Masterwork, 3→Legendary).
+      const tier = Math.max(1, state.workbenchTier);
+      const cap = Math.min(4, tier + 1) as Grade;
+      const s = masteryScore({ station: tier / 3, level: Math.min(1, state.vitals.level / BALANCE.levelCap) });
+      const dist = craftDistribution(s, cap);
+      for (let i = 0; i < r.qty * qty; i++) {
+        const g = rollGrade(dist, jobRoll(seed, `${r.id}:${Math.floor(state.simTime * 10)}:${state.craftSeq ?? 0}`, i));
+        addGraded(state.inventory, r.output, g, maxDurability(100, g, 1));
+        pending.push({ type: 'toast', key: 'toast.crafted_grade', args: { item: r.output, grade: g } });
+      }
+      state.craftSeq = (state.craftSeq ?? 0) + 1;
     } else if (r.qty > 0) {
       addItem(state.inventory, r.output, r.qty * qty);
     }
@@ -742,7 +760,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     }
   }
   function bagCap(): number {
-    return levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots + gearStat('bagSlots');
+    return levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots + Math.floor(gearStat('bagSlots') + 1e-9);
   }
   /** Damage to the player: armor reduces it; Family never goes below a safe floor; elsewhere 0 HP = wake at camp. */
   function hurtPlayer(dmg: number, toastKey: string) {
@@ -1402,7 +1420,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
       state.labor.lastWallMs = nowWall;
 
-      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1) : 0), !isHardcore());
+      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
       const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
       const SW = BALANCE.swim;
       const swimNow = !!p.swimming && !p.mounted;
@@ -2101,10 +2119,21 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'equip': {
           const it = ITEMS[cmd.itemId] as { gear?: GearSlot } | undefined;
           if (!it?.gear) break;
-          if (!takeItem(state.inventory, cmd.itemId, 1)) break;
+          const plainRow = state.inventory.find((r) => r.id === cmd.itemId && r.g === undefined && r.dur === undefined);
+          const gradedRow = plainRow ? undefined : state.inventory.filter((r) => r.id === cmd.itemId && r.dur !== undefined).sort((a, b) => (b.g ?? 0) - (a.g ?? 0))[0];
+          if (!plainRow && !gradedRow) break;
+          if (plainRow) takeItem(state.inventory, cmd.itemId, 1);
+          else state.inventory.splice(state.inventory.indexOf(gradedRow!), 1);
           const prev = state.equipment[it.gear];
-          if (prev) addItem(state.inventory, prev, 1);
+          const prevQ = state.equipQ?.[it.gear];
+          if (prev) {
+            if (prevQ) addGraded(state.inventory, prev, prevQ.g, prevQ.dur);
+            else addItem(state.inventory, prev, 1);
+          }
           state.equipment[it.gear] = cmd.itemId;
+          state.equipQ ??= {};
+          if (gradedRow) state.equipQ[it.gear] = { g: (gradedRow.g ?? 0) as Grade, dur: gradedRow.dur! };
+          else delete state.equipQ[it.gear];
           pending.push({ type: 'toast', key: 'toast.equipped' });
           break;
         }
@@ -2116,7 +2145,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           delete state.equipment[cmd.slot];
-          addItem(state.inventory, id, 1);
+          const q = state.equipQ?.[cmd.slot];
+          if (q) {
+            addGraded(state.inventory, id, q.g, q.dur);
+            delete state.equipQ![cmd.slot];
+          } else addItem(state.inventory, id, 1);
           pending.push({ type: 'toast', key: 'toast.unequipped' });
           break;
         }

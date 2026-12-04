@@ -117,3 +117,6 @@ export function repairQuote(dur: number, max: number, grade: Grade, baseCost: nu
   const unit = (workshop ? 1 : 1.5) * REPAIR_COST_MULT[grade]! * baseCost;
   return { restore, cost: restore === 0 ? 0 : Math.max(1, Math.ceil((restore / max) * unit)), field: !workshop };
 }
+
+/** First slice of quality-enabled craftable gear. */
+export const QUALITY_GEAR: ReadonlySet<string> = new Set(['trail_boots', 'ranger_bag']);

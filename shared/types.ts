@@ -543,10 +543,13 @@ export interface GameState {
   focusNativeId: string | null;
   nearResourceId: string | null;
   dialog: import('./dialog.ts').DialogState | null;
+  craftSeq?: number;
   craftQueue: { recipeId: string; qty: number; progress: number; duration: number }[];
   toolDurability: Partial<Record<ItemId, number>>;
   /** Worn equipment (Rust-like clothing/armor). */
   equipment: Partial<Record<GearSlot, ItemId>>;
+  /** T-18: quality grade + durability of the worn piece per slot (absent = Standard, full). */
+  equipQ?: Partial<Record<GearSlot, { g: 0 | 1 | 2 | 3 | 4; dur: number }>>;
   /** Tool tier 1..5 (balance.gather.toolTiers): faster and bigger yields. */
   toolLevels: Partial<Record<ItemId, number>>;
   unlockedRecipes: string[];
