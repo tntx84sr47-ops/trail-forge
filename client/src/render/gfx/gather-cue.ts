@@ -51,7 +51,7 @@ export class GatherCue{
    pos.needsUpdate=true;this.geo.computeBoundingSphere();
   }
   this.alpha=Math.min(1,this.alpha+Math.max(0,dt)/.15);
-  this.mat.opacity=(work?.nodeId===target.id ? .58 : .38)*this.alpha;
+  this.mat.opacity=(work?.id===target.id ? .58 : .38)*this.alpha;
   this.mesh.visible=true;
  }
  dispose(){this.mesh.removeFromParent();this.geo.dispose();this.mat.dispose();}
