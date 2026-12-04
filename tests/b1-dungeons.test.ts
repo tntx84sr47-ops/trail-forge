@@ -13,7 +13,7 @@ import { createGame } from '../shared/index.ts';
 import { DUNGEONS, DUNGEON_DEFS, DOOR_AT, dungeonRecords, dungeonSignals, doorAt, roomAt, scaledCount, stationAt, dungeonStations } from '../shared/combat/dungeons.ts';
 import { ARENA_TRIGGER_MARGIN } from '../shared/combat/arenas.ts';
 import { spaceProvider } from '../shared/combat/space-provider.ts';
-import { makeRoom, clearDungeon } from './b1-dungeon-bot.ts';
+import { makeRoom, clearDungeon, clearDungeonAsync } from './b1-dungeon-bot.ts';
 import type { Json } from '../shared/index.ts';
 
 const dOf = (r: RoomSim, id: string) => spaceProvider().dungeons(r.game.state).find((x) => x.id === id)!;
@@ -132,7 +132,7 @@ describe('B1 K4: run rules', () => {
     expect(recOf(r, id)).toMatchObject({ run: true, room: 1 });
   });
 
-  it('Hardcore: a strike-cleared dungeon; a party that leaves falls back to the last checkpoint (puzzle), not to the door', () => {
+  it('Hardcore: a strike-cleared dungeon; a party that leaves falls back to the last checkpoint (puzzle), not to the door', async () => {
     const { r, ids } = makeRoom({ seed: 8, hardcore: true });
     const id = 'root_caves';
     const d = dOf(r, id);
@@ -146,7 +146,7 @@ describe('B1 K4: run rules', () => {
     placeAll(r, ids, { x: d.x + 400, z: d.z });
     tick(r, 7);
     expect(recOf(r, id)).toMatchObject({ run: false, room: 2, cp: 2 });
-    const out = clearDungeon(r, ids, id, 1500); // K5: Hardcore boss bars are long (x3, +50 % for the second member)
+    const out = await clearDungeonAsync(r, ids, id, 1500); // K5: Hardcore boss bars are long (x3, +50 % for the second member)
     expect(out.cleared, JSON.stringify(out)).toBe(true);
     expect(out.rooms[0]).toBe('2:mini');
     expect(r.game.state.combat!.bosses!.find((b) => b.id === d.boss)!.mode).toBe('defeated');

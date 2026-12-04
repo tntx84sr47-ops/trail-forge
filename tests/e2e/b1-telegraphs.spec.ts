@@ -28,6 +28,7 @@ const go = (page: Page, x: number, z: number, family: boolean) =>
       p.z = z;
       p.y = tf.heightAt(x, z) + 0.1;
       tf.state.familyMode = family;
+      tf.state.parental.hardcoreUnlocked = !family; // K7: Hardcore = Family off + unlock
       tf.state.timeOfDay = 0.5;
       tf.state.vitals.hp = tf.state.vitals.maxHp;
       if (tf.state.quests?.scenes) tf.state.quests.scenes.length = 0;

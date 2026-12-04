@@ -45,6 +45,7 @@ describe('B1 K1: bytes per player', () => {
   it('3 players, a boss and 12 mobs: the combat share (state + events) stays under 6 KB/s per player at 4 Hz', () => {
     const r = room();
     r.game.state.familyMode = true;
+    r.game.state.parental.hardcoreUnlocked = !r.game.state.familyMode; // K7: Hardcore = Family off + unlock
     fight(r);
     const reps: Record<string, Json> = {};
     for (const id of IDS) reps[id] = r.addViewer(id).state;
@@ -81,6 +82,7 @@ describe('B1 K1: no desync', () => {
   it('replica hash == server baseline every second for 5 simulated minutes; at each refresh round the combat replica equals the server truth', async () => {
     const r = room(2);
     r.game.state.familyMode = true;
+    r.game.state.parental.hardcoreUnlocked = !r.game.state.familyMode; // K7: Hardcore = Family off + unlock
     fight(r);
     const reps: Record<string, Json> = { ann: r.addViewer('ann').state, kid: r.addViewer('kid').state };
     let checks = 0;
@@ -117,6 +119,7 @@ describe('B1 K1: join in progress and reconnect', () => {
   it('a member joining mid-fight starts from the live fight; one who drops and comes back resyncs', () => {
     const r = room(2);
     r.game.state.familyMode = true;
+    r.game.state.parental.hardcoreUnlocked = !r.game.state.familyMode; // K7: Hardcore = Family off + unlock
     const boss = fight(r);
     r.addViewer('ann');
     r.addViewer('kid');
@@ -156,6 +159,7 @@ describe('B1 K1: a boss finished on the host is seen once and paid once', () => 
     const r = room(2);
     const st = r.game.state;
     st.familyMode = false;
+    st.parental.hardcoreUnlocked = !st.familyMode; // K7: Hardcore = Family off + unlock
     const p = pos(r, 'ann');
     const b = spawnBoss(st, 'boss_tinnik', p.x + 2, p.z, env)!;
     const q = ensureQuests(st);

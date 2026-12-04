@@ -36,6 +36,7 @@ import { squall } from './boss-squall.ts';
 import { thornQueen } from './boss-thorn-queen.ts';
 import { tinnik } from './boss-tinnik.ts';
 import { whiteElk } from './boss-white-elk.ts';
+import { gentle } from './rules.ts';
 
 export interface BossAttack extends MobAttack {
   fromPhase: number;
@@ -115,7 +116,7 @@ function ctxOf(state: GameState, b: BossState, env: CombatEnv, live: MechCtx['li
     def: BOSS_DEFS[b.id]!,
     env,
     live,
-    family: !!state.familyMode,
+    family: gentle(state),
     hurt: (amount, how) => hurtBoss(state, b, amount, env, how),
     ev: (name, extra) => ev(b, name, extra as Partial<Extract<GameEvent, { type: 'boss' }>>),
   };
@@ -158,7 +159,7 @@ export function spawnBoss(state: GameState, id: string, x: number, z: number, en
   if (!def || def.driver === 'story' || list.length >= MAX_BOSSES || list.some((b) => b.id === id && b.mode !== 'calmed' && b.mode !== 'defeated')) return null;
   const c = ensureCombat(state);
   const t = Math.max(0, Math.min(REMATCH_MAX_TIER, Math.floor(tier)));
-  const bar = Math.round((state.familyMode ? def.calm : Math.max(def.hp, def.calm)) * (1 + REMATCH_STEP * t) * (def.attacks.length ? partyBarMul(party) : 1)); // puzzle bosses: the puzzle is the bar
+  const bar = Math.round((gentle(state) ? def.calm : Math.max(def.hp, def.calm)) * (1 + REMATCH_STEP * t) * (def.attacks.length ? partyBarMul(party) : 1)); // puzzle bosses: the puzzle is the bar
   const b: BossState = {
     uid: `b${++c.seq}`,
     id,
@@ -184,7 +185,7 @@ export function spawnBoss(state: GameState, id: string, x: number, z: number, en
 }
 
 const attacksFor = (def: BossDef, phase: number): BossAttack[] => def.attacks.filter((a) => a.fromPhase <= phase);
-const teleFor = (state: GameState, a: BossAttack): number => (state.familyMode ? Math.max(FAMILY_MIN_TELE, a.tele) : Math.max(HARDCORE_MIN_TELE, a.teleHC));
+const teleFor = (state: GameState, a: BossAttack): number => (gentle(state) ? Math.max(FAMILY_MIN_TELE, a.tele) : Math.max(HARDCORE_MIN_TELE, a.teleHC));
 
 /** Calm (Family) or damage (Hardcore). Returns true when it finished the boss. */
 export function hurtBoss(state: GameState, b: BossState, amount: number, env: CombatEnv, how: HitHow): boolean {
@@ -201,7 +202,7 @@ export function hurtBoss(state: GameState, b: BossState, amount: number, env: Co
   b.hits++;
   env.events.push(ev(b, 'hit', { how }));
   if (b.bar <= 0) {
-    const name = state.familyMode ? 'calmed' : mech?.finish?.(ctxOf(state, b, env, [])) ?? 'defeated';
+    const name = gentle(state) ? 'calmed' : mech?.finish?.(ctxOf(state, b, env, [])) ?? 'defeated';
     setMode(b, name);
     env.events.push(ev(b, name));
     return true;

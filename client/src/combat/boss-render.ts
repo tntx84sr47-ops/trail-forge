@@ -19,6 +19,7 @@ import { applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelS
 import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint } from './capture-hints';
+import { gentle } from '../../../shared/combat/rules.ts';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -69,7 +70,7 @@ export class BossRender {
 
   handle(ev: GameEvent, state: GameState): void {
     if (ev.type === 'boss') feelEvent(ev, state); // B1 C4: hit reaction + light shake
-    if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, state.familyMode); // B1 K4
+    if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
     if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
     if (ev.type !== 'boss') return;
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
@@ -80,7 +81,7 @@ export class BossRender {
       feelStats.telegraphs++;
       feelStats.lastTele = { shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6, angle: ev.angle ?? 1.2, n: feelStats.telegraphs };
       const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6 });
-      this.tele.spawn({ shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: state.familyMode });
+      this.tele.spawn({ shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: gentle(state) });
       const id = find('_telegraph');
       if (id) a3Player.play(id, { position: pos, duration: ev.dur });
       return;
@@ -111,7 +112,7 @@ export class BossRender {
       v.group.position.set(sp.x, sp.y + (v.group.userData.lift as number), sp.z);
       v.group.rotation.y = sp.yaw;
       applyFeel(b.uid, v.group);
-      v.setMode(state.familyMode ? 'family' : 'hardcore');
+      v.setMode(gentle(state) ? 'family' : 'hardcore');
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);

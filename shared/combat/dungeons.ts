@@ -20,6 +20,7 @@ import { MAX_MOBS, ensureCombat, playersOf, spawnMob, type CombatEnv, type Comba
 import type { Station } from './boss-kit.ts';
 import { REMATCH_SEC } from './arenas.ts';
 import { spaceProvider, toWorld, type DungeonSpace } from './space-provider.ts';
+import { gentle } from './rules.ts';
 
 export type RoomKind = 'wave' | 'puzzle' | 'rescue' | 'mini' | 'boss';
 export interface RoomDef {
@@ -136,7 +137,7 @@ function pause(state: GameState, rec: DungeonRec, holds: Record<string, true>, d
   rec.run = false;
   rec.away = 0;
   // Family never loses progress; Hardcore goes back to the last checkpoint room.
-  if (state.familyMode) rec.cp = rec.room;
+  if (gentle(state)) rec.cp = rec.room;
   else rec.room = rec.cp;
   resetRoom(rec);
   for (const a of d.holds) delete holds[a];
@@ -273,7 +274,7 @@ export function tickDungeons(state: GameState, dt: number, env: CombatEnv): void
     if (room.kind === 'puzzle' || room.kind === 'rescue') payOwed(state, rec, env);
     rec.room++;
     resetRoom(rec);
-    if (state.familyMode || room.kind === 'puzzle' || room.kind === 'rescue' || room.kind === 'mini') rec.cp = rec.room;
+    if (gentle(state) || room.kind === 'puzzle' || room.kind === 'rescue' || room.kind === 'mini') rec.cp = rec.room;
     if (rec.room >= def.rooms.length) {
       rec.wins++;
       rec.run = false;
@@ -314,13 +315,23 @@ export function dungeonSignals(): string[] {
 /** Save: checkpoints, wins and earned signals only (a reload resumes at the checkpoint; nothing live is saved).
  * Undefined when no dungeon was ever entered, so older saves stay byte-identical. */
 export function saveDungeons(state: GameState): GameState['combat'] {
-  const recs = (state.combat as DState | undefined)?.dungeons;
-  if (!recs || !Object.keys(recs).length) return undefined;
+  const c = state.combat as (DState & { pen?: { kind: string; n: number }[] }) | undefined;
+  const recs = c?.dungeons;
+  const pen = c?.pen?.length ? c.pen.map((p) => ({ kind: p.kind, n: p.n })) : undefined; // K6/K7: caught animals survive a reload
+  if ((!recs || !Object.keys(recs).length) && !pen) return undefined;
   const out: Record<string, Pick<DungeonRec, 'cp' | 'wins' | 'owed' | 'paid'>> = {};
-  for (const [id, r] of Object.entries(recs)) out[id] = { cp: state.familyMode && r.run ? r.room : r.cp, wins: r.wins, owed: r.owed, paid: r.paid };
-  return { dungeons: out } as unknown as GameState['combat'];
+  for (const [id, r] of Object.entries(recs ?? {})) out[id] = { cp: gentle(state) && r.run ? r.room : r.cp, wins: r.wins, owed: r.owed, paid: r.paid };
+  return { dungeons: out, ...(pen ? { pen } : {}) } as unknown as GameState['combat'];
 }
 export function loadDungeons(state: GameState, saved: unknown): void {
+  const pen = (saved as { pen?: unknown } | undefined)?.pen;
+  if (Array.isArray(pen)) {
+    const into = ensureCombat(state) as CombatState & { pen?: { kind: string; n: number }[] };
+    into.pen = pen
+      .filter((p): p is { kind: string; n: number } => !!p && typeof p.kind === 'string' && Number(p.n) > 0)
+      .slice(0, 24)
+      .map((p) => ({ kind: p.kind, n: Math.floor(Number(p.n)) }));
+  }
   const recs = (saved as { dungeons?: Record<string, Partial<DungeonRec>> } | undefined)?.dungeons;
   if (!recs || typeof recs !== 'object') return;
   const into = dungeonRecords(state);

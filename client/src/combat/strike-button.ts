@@ -5,6 +5,7 @@
  */
 import type { GameState } from '../../../shared/types.ts';
 import { getLocale } from '../i18n';
+import { gentle } from '../../../shared/combat/rules.ts';
 
 export const STRIKE_SHOW_R = 4;
 const LABEL = { ru: 'Удар', en: 'Strike' } as const;
@@ -56,7 +57,7 @@ export class StrikeButton {
   update(state: GameState, dt: number): void {
     const p = state.player?.position;
     let show = false;
-    if (!state.familyMode && p) {
+    if (!gentle(state) && p) {
       const c = state.combat;
       const close = (x: number, z: number, r: number) => Math.hypot(x - p.x, z - p.z) <= r;
       show =

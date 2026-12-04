@@ -19,6 +19,7 @@ import { createRng } from '../rng.ts';
 import { ensureCombat } from './mobs.ts';
 import { meleeLevelMul } from './strike.ts';
 import animalsJson from '../../data/animals.json';
+import { gentle } from './rules.ts';
 
 export type CaptureStage = 'alert' | 'calm';
 export interface CaptureRec {
@@ -118,7 +119,7 @@ export function captureHit(state: GameState, a: AnimalState, gear: 'dart' | 'net
     r.z = a.z;
     justCalm = true;
   }
-  const p = captureOdds({ kind: a.kind, gear, level: state.vitals.level, family: state.familyMode, tries: r.tries, luna: lunaHelping(state, a) });
+  const p = captureOdds({ kind: a.kind, gear, level: state.vitals.level, family: gentle(state), tries: r.tries, luna: lunaHelping(state, a) });
   if (roll(state) < p) {
     delete recs[a.id];
     const list = pen(state);

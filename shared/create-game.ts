@@ -17,6 +17,7 @@ import { tickArenas } from './combat/arenas.ts';
 import { meleeStrike } from './combat/strike.ts';
 import { tickDungeons } from './combat/dungeons.ts';
 import { captureHit, tickCapture } from './combat/capture.ts';
+import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -776,6 +777,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   /** Damage to the player: armor reduces it; Family never goes below a safe floor; elsewhere 0 HP = wake at camp. */
   function hurtPlayer(dmg: number, toastKey: string) {
     const A = BALANCE.fauna.aggro;
+    if (!state.familyMode && shielded(state, state.activeId)) return; // ==== COMBAT ==== K7 respawn shield
     const armor = Math.min(60, gearStat('armor')) / 100;
     armorHit(state, pending); // ==== ITEMS ==== T-18 worn armour wears on damage taken
     let d = dmg * (1 - armor);
@@ -788,6 +790,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     pending.push({ type: 'toast', key: toastKey });
     pending.push({ type: 'fx', name: 'hurt', x: state.player.position.x, y: state.player.position.y, z: state.player.position.z });
     if (v.hp <= 0) {
+      noteKnockOut(state, state.activeId, state.player.position.x, state.player.position.z, 'fauna'); // ==== COMBAT ==== K7
       v.hp = Math.max(1, v.maxHp * 0.3);
       const p = state.player.position;
       p.x = state.camp.x;
@@ -1629,6 +1632,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickArenas(state, dt, { events: pending, heightAt });
       tickDungeons(state, dt, { events: pending, heightAt }); // ==== COMBAT ==== K4 dungeon runs
       tickCapture(state, dt, { events: pending }); // ==== COMBAT ==== K6 capture states
+      tickHardcore(state, dt); // ==== COMBAT ==== K7 respawn shield
       tickBosses(state, dt, { events: pending, heightAt });
       tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
@@ -2881,6 +2885,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.quality = cmd.q;
           break;
         case 'setFamily':
+          if (!cmd.on && !hardcoreGate(state, playerId)) { pending.push({ type: 'toast', key: 'toast.mp_hardcore_adults_only' }); break; } // ==== COMBAT ==== K7 adult + PIN
           state.familyMode = cmd.on;
           break;
         case 'newGame':

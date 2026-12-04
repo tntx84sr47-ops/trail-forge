@@ -59,8 +59,10 @@ describe('B1 stage 1: data', () => {
     const g = createGame({ seed: 3 });
     for (const id of MOB_IDS) {
       g.state.familyMode = true;
+      g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
       expect(teleSeconds(g.state, MOB_DEFS[id]!)).toBeGreaterThanOrEqual(FAMILY_MIN_TELE);
       g.state.familyMode = false;
+      g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
       expect(teleSeconds(g.state, MOB_DEFS[id]!)).toBeGreaterThanOrEqual(HARDCORE_MIN_TELE);
     }
   });
@@ -83,6 +85,7 @@ describe('B1 stage 1: night, light and the Murk', () => {
 
   it('a mistling next to a campfire dissolves; sunrise dissolves the rest', () => {
     const g = createGame({ seed: 12 });
+    g.state.parental.hardcoreUnlocked = true; // K7: Hardcore (health bar 30) — before K7 the Classic default meant Hardcore
     goDark(g);
     const c = g.state.camp;
     const m = spawnMob(g.state, 'mist_wisp', c.x + 2, c.z + 1, env(g))!;
@@ -100,6 +103,7 @@ describe('B1 stage 1: Family — nobody gets hurt', () => {
   it('telegraph lasts >= 1.2 s, the hit takes stamina, never health; no stamina = rest 10 s and mobs ignore you', () => {
     const g = createGame({ seed: 13 });
     g.state.familyMode = true;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const p = goDark(g);
     const hp0 = g.state.vitals.hp;
     const m = spawnMob(g.state, 'shadow_leaper', p.x + 3, p.z, env(g))!;
@@ -126,6 +130,7 @@ describe('B1 stage 1: Family — nobody gets hurt', () => {
   it('a net calms a mistling until it dissolves; a lasso staggers a touched wolf', () => {
     const g = createGame({ seed: 14 });
     g.state.familyMode = true;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const p = goDark(g);
     const e = env(g);
     const w = spawnMob(g.state, 'mist_wisp', p.x + 10, p.z, e)!;
@@ -145,6 +150,7 @@ describe('B1 stage 1: Hardcore', () => {
   it('a hit takes health; at zero the player is knocked out and wakes with 30 %', () => {
     const g = createGame({ seed: 15 });
     g.state.familyMode = false;
+    g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const p = goDark(g);
     g.state.vitals.hp = 5;
     const m = spawnMob(g.state, 'touched_boar', p.x + 2, p.z, env(g))!;

@@ -20,6 +20,7 @@ import { contentsOf } from '../container.ts';
 import { hpOf } from '../building.ts';
 import { applyBuildingDamage } from '../rights.ts';
 import type { CombatEnv, CombatState, Light, MobDef, MobMode, MobState, Pl } from './mobs.ts';
+import { gentle } from './rules.ts';
 
 export interface TacCtx {
   state: GameState;
@@ -240,7 +241,7 @@ export const TACTICS: Record<string, Tactic> = {
         if ((k.work as number) < 1) return;
         k.work = 0;
         // Family: only a mound of earth (buildings are never damaged by mobs there). Hardcore: the shared damage rule.
-        if (!c.state.familyMode) {
+        if (!gentle(c.state)) {
           const box = { hp: hpOf(f), landmark: f.landmark };
           applyBuildingDamage(box, 3, false, 1);
           f.hp = box.hp;
@@ -282,11 +283,11 @@ export const TACTICS: Record<string, Tactic> = {
         o.t = 0;
       }
       ev(c, c.m, 'call');
-      if (c.state.familyMode) mk(c.m).sleepy = 1;
+      if (gentle(c.state)) mk(c.m).sleepy = 1;
     },
     pre(c) {
       // Family: after the call the scout sits down, sleepy, and never attacks.
-      if (!c.state.familyMode || !kNum(c.m, 'sleepy') || c.m.mode === 'sleep' || c.m.mode === 'idle') return false;
+      if (!gentle(c.state) || !kNum(c.m, 'sleepy') || c.m.mode === 'sleep' || c.m.mode === 'idle') return false;
       if (c.m.mode === 'approach' || c.m.mode === 'telegraph' || c.m.mode === 'notice') {
         c.mode('sleep');
         return true;
@@ -313,12 +314,12 @@ export const TACTICS: Record<string, Tactic> = {
         k.work = kNum(c.m, 'work') + c.dt;
         if ((k.work as number) < 3) return;
         k.work = 0;
-        if (!c.state.familyMode) {
+        if (!gentle(c.state)) {
           const box = { hp: hpOf(w), landmark: w.landmark };
           applyBuildingDamage(box, 15, false, 1);
           w.hp = box.hp;
         }
-        ev(c, c.m, c.state.familyMode ? 'soot' : 'burn', { how: w.uid });
+        ev(c, c.m, gentle(c.state) ? 'soot' : 'burn', { how: w.uid });
       });
     },
   },

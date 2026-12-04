@@ -68,11 +68,11 @@ test('B1 coop: host and guest hit the same server-owned boss with real taps @956
   // Hardcore rooms are for adults: both phones play an adult profile.
   for (const x of [A, B]) await x.page.evaluate(() => ((window as any).__tf.state.parental.profile = 'adult'));
   await ev(A.page, `tf.net.createRoom('hardcore', { pin: '2468' })`);
-  await A.page.waitForFunction(() => (window as any).__tf.net.room?.code, null, { timeout: 30_000 });
+  await A.page.waitForFunction(() => (window as any).__tf?.net?.room?.code, null, { timeout: 30_000 });
   const code = (await ev(A.page, 'tf.net.room.code')) as string;
   await ev(B.page, `tf.net.joinRoom(${JSON.stringify(code)})`);
   for (const p of [A.page, B.page]) await ready(p);
-  await A.page.waitForFunction(() => (window as any).__tf.net.room?.members.length === 2, null, { timeout: 30_000 });
+  await A.page.waitForFunction(() => (window as any).__tf?.net?.room?.members.length === 2, null, { timeout: 30_000 });
   for (const x of [A, B]) await closePanel(x.page, x.cdp);
   const ids = [(await ev(A.page, 'tf.net.playerId')) as string, (await ev(B.page, 'tf.net.playerId')) as string];
   expect(ids[0]).not.toBe(ids[1]);
