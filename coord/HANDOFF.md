@@ -75,3 +75,5 @@
 - ChatGPT | T-33 v2 [patch](replies/chatgpt/REPLY-T33-regions.patch), [report](replies/chatgpt/REPLY-T33-regions.md): five region packs, 36 exact discoveries, 105 verified T-31 candidate model IDs, seven live E1 market keys, normalized cover/resources/weather + habitat fauna. 250 isolated assertions passed. Supersedes region files in WORLD2 patch only; no terrain/production changes. Lead hooks after T-26/T-31; tsc/Vitest/real client pending.
 
 - ChatGPT | T-35 [patch](replies/chatgpt/REPLY-T35-vignettes.patch), [report](replies/chatgpt/REPLY-T35-vignettes.md): 24 scenes, authoritative cast/presence, optional offer/accept and per-viewer cooldown, 96 data assertions passed. Lead integration and tests/QA pending. No hot files changed.
+
+- ChatGPT | [Integration review](replies/chatgpt/INTEGRATION-REVIEW.md): PR #15 T-32 audio and PR #18 T-30 opt-in graphics are actual wired review branches; both open draft and mergeable at check, no production merge. Lead reviews audio then graphics; Grok device QA. Main 83ff7ec8 tests+Pages green; candidate branch checks not run.
