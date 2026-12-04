@@ -6,6 +6,7 @@ import {createGlbForest} from '../render/glb-forest';
 import {pickSpots,placeOnSpot} from '../render/bench';
 import {updateWind,setGrassFade} from '../render/wind';
 import {GraphicsArt} from '../render/gfx/runtime';
+import {setGrassArt} from '../render/gfx/grass-shape';
 import {art,nextGraphics} from '../render/gfx/model';
 import {createHeroAdult} from '../actors/hero-adult';
 import {defaultHeroLook} from '@shared/hero-look.ts';
@@ -23,7 +24,8 @@ export async function mountGraphicsLab(){
  let forestInstances=0;forest.traverse(o=>{if(o instanceof THREE.InstancedMesh&&o.name!=='tree-colliders')forestInstances+=o.count;});
  const forestReady=forestInstances>0;
  if(!forestReady){console.warn('gfx lab: GLB forest unavailable');forest=createTrees(game,120);}
- scene.add(terrain,water,createGrass(game,28000),forest,createReeds(game,400),createUndergrowth(game,'medium'),createCampProps(game),hero.root);
+ const grass=createGrass(game,28000);
+ scene.add(terrain,water,grass,forest,createReeds(game,400),createUndergrowth(game,'medium'),createCampProps(game),hero.root);
  let after=true,idx=0,night=false,weather:'clear'|'rain'='clear',ctx={scene,sky,renderer,game,software:false,enabled:true},gfx=new GraphicsArt(ctx);
  const spots=pickSpots(game),panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:6px;left:6px;background:#1e2528ed;color:#fff;padding:8px;display:flex;gap:6px;flex-wrap:wrap;font:12px system-ui';
  document.body.append(panel);const button=(t:string,f:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;panel.append(b);return b;};
@@ -38,7 +40,7 @@ export async function mountGraphicsLab(){
  if(scene.fog instanceof THREE.FogExp2)scene.fog.density=weather==='rain'?.0018:.00078;
  fx.time.value=now/1000;fx.day.value=Math.max(0,Math.sin((game.state.timeOfDay-.25)*Math.PI*2));
  // Both modes use same objects, camera and pixel ratio. Restore baseline shadow/frustum/fog on Before.
- if(after)gfx.frame(terrain,water,hero.root.position,'medium',false);else {const c=sky.sun.shadow.camera; c.left=c.bottom=-28;c.right=c.top=28;c.updateProjectionMatrix();sky.sun.shadow.bias=-.0003;sky.sun.shadow.normalBias=.035;if(sky.sun.shadow.mapSize.x!==2048){sky.sun.shadow.map?.dispose();sky.sun.shadow.map=null;sky.sun.shadow.mapSize.set(2048,2048);}const cover=scene.getObjectByName('gfx-near-ground');if(cover)cover.visible=false;}
+ if(after)gfx.frame(terrain,water,hero.root.position,'medium',false,grass);else {setGrassArt(grass,false);const c=sky.sun.shadow.camera; c.left=c.bottom=-28;c.right=c.top=28;c.updateProjectionMatrix();sky.sun.shadow.bias=-.0003;sky.sun.shadow.normalBias=.035;if(sky.sun.shadow.mapSize.x!==2048){sky.sun.shadow.map?.dispose();sky.sun.shadow.map=null;sky.sun.shadow.mapSize.set(2048,2048);}const cover=scene.getObjectByName('gfx-near-ground');if(cover)cover.visible=false;}
  updateWind(now/1000,.3,weather,true);renderer.render(scene,cam);
  if(now-labelAt>500){labelAt=now;const mean=ms.reduce((a,b)=>a+b,0)/Math.max(1,ms.length),p95=[...ms].sort((a,b)=>a-b)[Math.max(0,Math.floor(ms.length*.95)-1)]??0;status.textContent=s.name+' '+(mean?Math.round(1000/mean):0)+' fps / p95 '+p95.toFixed(1)+' ms / '+renderer.info.render.calls+' calls';(window as unknown as {__tfGfxLab:unknown}).__tfGfxLab={after,spot:s.name,night,weather,revision,forestReady,forestInstances,p95,frames:ms.length,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};}
  requestAnimationFrame(frame);}

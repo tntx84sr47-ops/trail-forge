@@ -4,6 +4,7 @@ import world from '../../../../data/world-map.json';
 import type { SkyRig } from '../sky';
 import type { Q } from '../quality';
 import {applyWind} from '../wind';
+import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
 
 const terrainHooked=new WeakSet<THREE.Material>();
@@ -58,10 +59,10 @@ class GroundCover {
  readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
-  for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.09,z=Math.sin(a)*.09;
-   pos.push(-x,0,-z,x,0,z,x*.38,.32,z*.38,-x,0,-z,x*.38,.32,z*.38,-x*.38,.32,-z*.38,-x*.38,.32,-z*.38,x*.38,.32,z*.38,.035,.56,.025);uv.push(0,0,1,0,.7,.6,0,0,.7,.6,.3,.6,.3,.6,.7,.6,.5,1);}
+  for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.035,z=Math.sin(a)*.035;
+   pos.push(-x,0,-z,x,0,z,x*.42+.035,.24,z*.42+.025,-x,0,-z,x*.42+.035,.24,z*.42+.025,-x*.42+.035,.24,-z*.42+.025,-x*.42+.035,.24,-z*.42+.025,x*.42+.035,.24,z*.42+.025,.10,.40,.075);uv.push(0,0,1,0,.7,.6,0,0,.7,.6,.3,.6,.3,.6,.7,.6,.5,1);}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
-  const m=new THREE.MeshStandardMaterial({color:0x75834e,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});
+  const m=new THREE.MeshStandardMaterial({color:0x74834f,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});
   this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
@@ -99,8 +100,8 @@ export class GraphicsArt {
  }
  private readonly ctx:GraphicsContext;
  /** Call after legacy sky/weather/exposure/fog updates and before rendering. Does not own game state. */
- frame(terrain:THREE.Mesh,water:THREE.Group,p:THREE.Vector3,q:Q,soft:boolean){
-  const c=this.ctx;if(!c.enabled)return;installTerrainArt(terrain);installWaterArt(water);
+ frame(terrain:THREE.Mesh,water:THREE.Group,p:THREE.Vector3,q:Q,soft:boolean,grass?:THREE.InstancedMesh){
+  const c=this.ctx;if(!c.enabled)return;if(grass)setGrassArt(grass,true);installTerrainArt(terrain);installWaterArt(water);
   const day=Math.max(0,Math.sin((c.game.state.timeOfDay-.25)*Math.PI*2)),night=1-Math.min(1,day/.1),t=art.common;
   // Retain original weather/flash/palette; adjust existing intensities, not replace weather.
   c.sky.sun.intensity*=day>.1?t.daySun/2.55:t.nightSun/.7;
