@@ -12,6 +12,7 @@ import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
 import type { Clip } from '../mobs/recipes';
 import artJson from '../../../data/art-manifest/mobs.json';
 import { decalFor } from './tele-shape';
+import { FieldRender } from './field-render';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
   (artJson as { mobs: { id: string; soundIds: string[] }[] }).mobs.map((m) => [m.id, m.soundIds]),
@@ -38,12 +39,14 @@ export class MobRender {
   private readonly root = new THREE.Group();
   private lightT = 0;
   private readonly heightAt: (x: number, z: number) => number;
+  readonly field: FieldRender;
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
     this.root.name = 'b1-mobs';
     scene.add(this.root);
     this.tele = new Telegraphs(scene);
+    this.field = new FieldRender(this.root, heightAt);
   }
 
   /** Game events: telegraph decals and voices. */
@@ -104,6 +107,7 @@ export class MobRender {
       v.dispose();
       this.views.delete(uid);
     }
+    this.field.update(state, dt);
     this.tele.update(dt);
   }
 
@@ -114,6 +118,7 @@ export class MobRender {
   dispose(): void {
     for (const v of this.views.values()) v.dispose();
     this.views.clear();
+    this.field.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
   }
