@@ -113,3 +113,9 @@ Spec `tests/e2e/g34-items-overlays.spec.ts`; emulation (Chromium SwiftShader), n
 | Same with the one-line hud.ts patch applied temporarily (`coord/replies/grok/G34-ITEMS-OVERLAY-TAPOUT.diff`, not committed) `docs/qa/g34-items-overlays-with-hud-oneliner.json` | 234 PASS / 0 FAIL |
 
 Finding for Lead (hud.ts, `TAP_OUT_CLOSE` pointerdown at ~955): `#itemsOv` is not inside `panelEl`, so any touch on non-button content of a repair/compare/odds window (text, backdrop, a swipe that starts on text) closes the bag underneath. Fix: add `#itemsOv` to the exclusion selector. Repair list is also very long with many stacks (`.rp-list` 9066 px with the stress inventory) - works by touch, but is the known stack-explosion side finding.
+
+## G36 - craft window by real touch
+
+Spec `tests/e2e/g36-craft-real-path.spec.ts`, evidence `docs/qa/g36-craft-real-path.json`, `docs/shots/g36/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU, bag filled with every material (all recipes craftable). Path: real tap on the HUD hammer; sheet inside viewport, close/map/tab/make on screen and topmost; touch scroll of the tile list (804 px of overflow reached the bottom); real tap on tabs `can` and `all`; five jobs queued by real taps on tile + make; queue strip and cancel target on screen; list stays >= 70 px with a full queue; real tap on a cancel removes a job; real tap on close; Bag opens right after.
+
+Result: **72 PASS / 0 FAIL.** Not covered: a vertical swipe that starts on the tab row (`style.css:935 .cs-tabs touch-action: pan-x`, Lead file, still open in the list for Lead), stations far from a workbench, the craft map window (covered by G27 only).

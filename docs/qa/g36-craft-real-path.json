@@ -1,0 +1,492 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "opened by real tap; sheet fits; close, map, tabs, make on screen and topmost",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "tiles list: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=804 left=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "detail card: no overflow (nothing to scroll)",
+      "status": "PASS",
+      "note": "h=236"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "real tap on tab can selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "real tap on tab all selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "five jobs queued by real taps on tile + make",
+      "status": "PASS",
+      "note": "queued=5"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "queue strip on screen, cancel target on screen",
+      "status": "PASS",
+      "note": "{\"bottom\":434,\"vh\":440,\"h\":53,\"x\":[525,393,559,427],\"w\":956}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "list not squeezed by full queue (>= 70px)",
+      "status": "PASS",
+      "note": "listH=279"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "controls still on screen and topmost with a full queue",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "real tap on a queue cancel removes a job",
+      "status": "PASS",
+      "note": "before=5 after=3"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "opened by real tap; sheet fits; close, map, tabs, make on screen and topmost",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "tiles list: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=804 left=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "detail card: no overflow (nothing to scroll)",
+      "status": "PASS",
+      "note": "h=236"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "real tap on tab can selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "real tap on tab all selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "five jobs queued by real taps on tile + make",
+      "status": "PASS",
+      "note": "queued=5"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "queue strip on screen, cancel target on screen",
+      "status": "PASS",
+      "note": "{\"bottom\":434,\"vh\":440,\"h\":53,\"x\":[533,393,567,427],\"w\":956}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "list not squeezed by full queue (>= 70px)",
+      "status": "PASS",
+      "note": "listH=279"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "controls still on screen and topmost with a full queue",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "real tap on a queue cancel removes a job",
+      "status": "PASS",
+      "note": "before=5 after=3"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "opened by real tap; sheet fits; close, map, tabs, make on screen and topmost",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "tiles list: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=842 left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "detail card: no overflow (nothing to scroll)",
+      "status": "PASS",
+      "note": "h=198"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "real tap on tab can selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "real tap on tab all selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "five jobs queued by real taps on tile + make",
+      "status": "PASS",
+      "note": "queued=5"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "queue strip on screen, cancel target on screen",
+      "status": "PASS",
+      "note": "{\"bottom\":396,\"vh\":402,\"h\":53,\"x\":[466,355,500,389],\"w\":874}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "list not squeezed by full queue (>= 70px)",
+      "status": "PASS",
+      "note": "listH=241"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "controls still on screen and topmost with a full queue",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "real tap on a queue cancel removes a job",
+      "status": "PASS",
+      "note": "before=5 after=3"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "opened by real tap; sheet fits; close, map, tabs, make on screen and topmost",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "tiles list: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=842 left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "detail card: no overflow (nothing to scroll)",
+      "status": "PASS",
+      "note": "h=198"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "real tap on tab can selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "real tap on tab all selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "five jobs queued by real taps on tile + make",
+      "status": "PASS",
+      "note": "queued=5"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "queue strip on screen, cancel target on screen",
+      "status": "PASS",
+      "note": "{\"bottom\":396,\"vh\":402,\"h\":53,\"x\":[474,355,508,389],\"w\":874}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "list not squeezed by full queue (>= 70px)",
+      "status": "PASS",
+      "note": "listH=241"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "controls still on screen and topmost with a full queue",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "real tap on a queue cancel removes a job",
+      "status": "PASS",
+      "note": "before=5 after=3"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "opened by real tap; sheet fits; close, map, tabs, make on screen and topmost",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "tiles list: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=854 left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "detail card: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=8 left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "real tap on tab can selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "real tap on tab all selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "five jobs queued by real taps on tile + make",
+      "status": "PASS",
+      "note": "queued=5"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "queue strip on screen, cancel target on screen",
+      "status": "PASS",
+      "note": "{\"bottom\":384,\"vh\":390,\"h\":53,\"x\":[456,343,490,377],\"w\":844}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "list not squeezed by full queue (>= 70px)",
+      "status": "PASS",
+      "note": "listH=229"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "controls still on screen and topmost with a full queue",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "real tap on a queue cancel removes a job",
+      "status": "PASS",
+      "note": "before=5 after=3"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "opened by real tap; sheet fits; close, map, tabs, make on screen and topmost",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "tiles list: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=854 left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "detail card: touch scroll reaches bottom or moves a full page",
+      "status": "PASS",
+      "note": "over=9 left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "real tap on tab can selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "real tap on tab all selects it",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "five jobs queued by real taps on tile + make",
+      "status": "PASS",
+      "note": "queued=5"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "queue strip on screen, cancel target on screen",
+      "status": "PASS",
+      "note": "{\"bottom\":384,\"vh\":390,\"h\":53,\"x\":[464,343,498,377],\"w\":844}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "list not squeezed by full queue (>= 70px)",
+      "status": "PASS",
+      "note": "listH=229"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "controls still on screen and topmost with a full queue",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "real tap on a queue cancel removes a job",
+      "status": "PASS",
+      "note": "before=5 after=3"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    }
+  ]
+}
