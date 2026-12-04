@@ -62,6 +62,7 @@ interface WorldInfo {
   mapId: 'moontrail' | 'florida';
   code: string;
   name: string;
+  worldV?: 1 | 2;
 }
 
 const worldOfRoom = (r: NetRoom): WorldInfo => ({
@@ -69,6 +70,7 @@ const worldOfRoom = (r: NetRoom): WorldInfo => ({
   mapId: r.map === 'florida' ? 'florida' : 'moontrail',
   code: r.code,
   name: r.name,
+  worldV: r.worldV === 2 ? 2 : 1,
 });
 
 function readWorld(store: StorageLike): WorldInfo | null {
@@ -82,7 +84,7 @@ function readWorld(store: StorageLike): WorldInfo | null {
 
 function enterWorld(store: StorageLike, w: WorldInfo): void {
   store.setItem(WORLD_KEY, JSON.stringify(w));
-  sessionStorage.setItem(NET_WORLD_KEY, JSON.stringify({ seed: w.seed, mapId: w.mapId }));
+  sessionStorage.setItem(NET_WORLD_KEY, JSON.stringify({ seed: w.seed, mapId: w.mapId, worldV: w.worldV ?? 1 }));
 }
 
 type Joined = { room: NetRoom | null; code: string };
@@ -108,7 +110,7 @@ function connectWorld(profile: DeviceProfile, store: StorageLike, act: { create:
       if (e.k === 'room' && e.room) end({ room: e.room, code: '' });
       else if (e.k === 'error') end({ room: null, code: e.code });
     });
-    if ('create' in act) net.createRoom(act.create.mode, { name: act.create.name, map: act.create.map, pin: act.create.pin });
+    if ('create' in act) net.createRoom(act.create.mode, { name: act.create.name, map: act.create.map, pin: act.create.pin, worldV: act.create.worldV });
     else net.joinRoom(act.join);
   });
 }
@@ -143,8 +145,8 @@ export async function runStartFlow(): Promise<StartResult> {
     const nw = sessionStorage.getItem(NET_WORLD_KEY);
     if (nw && plain.getItem('tf_room')) {
       try {
-        const j = JSON.parse(nw) as { seed: number; mapId: 'moontrail' | 'florida' };
-        dadStore.setItem(WORLD_KEY, JSON.stringify({ seed: j.seed, mapId: j.mapId, code: plain.getItem('tf_room'), name: '' }));
+        const j = JSON.parse(nw) as { seed: number; mapId: 'moontrail' | 'florida'; worldV?: 1 | 2 };
+        dadStore.setItem(WORLD_KEY, JSON.stringify({ seed: j.seed, mapId: j.mapId, worldV: j.worldV === 2 ? 2 : 1, code: plain.getItem('tf_room'), name: '' }));
       } catch {
         /* no remembered world */
       }

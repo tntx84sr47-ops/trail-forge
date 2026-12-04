@@ -1,0 +1,36 @@
+{
+  "emulation": true,
+  "physicalPhone": false,
+  "runs": [
+    {
+      "lang": "ru",
+      "choice": [
+        "1:Мир v1 (как раньше)",
+        "2:Большой мир v2"
+      ],
+      "createRoom": {
+        "t": "createRoom",
+        "mode": "family",
+        "name": "Лагерь семьи",
+        "map": "moontrail",
+        "worldV": 2
+      },
+      "status": "PASS"
+    },
+    {
+      "lang": "en",
+      "choice": [
+        "1:World v1 (as before)",
+        "2:Big world v2"
+      ],
+      "createRoom": {
+        "t": "createRoom",
+        "mode": "family",
+        "name": "Family camp",
+        "map": "moontrail",
+        "worldV": 2
+      },
+      "status": "PASS"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ export const NET_WORLD_KEY = 'tf_net_world';
 export interface NetWorld {
   seed: number;
   mapId: 'moontrail' | 'florida';
+  worldV?: 1 | 2;
 }
 
 export function readNetWorld(store: Pick<Storage, 'getItem'> | undefined = typeof sessionStorage !== 'undefined' ? sessionStorage : undefined): NetWorld | null {

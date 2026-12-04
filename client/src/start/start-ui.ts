@@ -343,6 +343,7 @@ export interface NewWorld {
   mode: 'family' | 'hardcore';
   map: 'moontrail' | 'florida';
   pin?: string;
+  worldV?: 1 | 2;
 }
 export type NewWorldChoice = { k: 'create'; w: NewWorld } | { k: 'offline' } | { k: 'back' };
 
@@ -358,6 +359,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
     nf.appendChild(name);
     let mode: 'family' | 'hardcore' = 'family';
     let map: 'moontrail' | 'florida' = 'moontrail';
+    let worldV: 1 | 2 = 1;
     const group = <T extends string>(label: string, opts: [T, string, boolean][], on: (v: T) => void, attr: string) => {
       const f = el('div', 'st-field');
       f.appendChild(el('div', 'lb', label));
@@ -388,6 +390,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
       nf,
       group('', [['family', tx('world.mode_family'), true], ['hardcore', tx('world.mode_hardcore'), o.adult]] as [typeof mode, string, boolean][], (v) => (mode = v), 'mode'),
       group('', [['moontrail', tx('world.map_moontrail'), true], ['florida', tx('world.map_florida'), true]] as [typeof map, string, boolean][], (v) => (map = v), 'map'),
+      ...(o.adult ? [group('', [['1', L('Мир v1 (как раньше)', 'World v1 (as before)'), true], ['2', L('Большой мир v2', 'Big world v2'), true]] as [string, string, boolean][], (v) => (worldV = v === '2' ? 2 : 1), 'wv')] : []),
       pinF,
     );
     const err = el('div', 'st-bad', o.error ?? '', { id: 'wd-err', role: 'alert' });
@@ -409,7 +412,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
         err.textContent = tx('owner.pin_set');
         return;
       }
-      res({ k: 'create', w: { name: cleanName(name.value, tx('world.name_default')), mode, map, pin: p || undefined } });
+      res({ k: 'create', w: { name: cleanName(name.value, tx('world.name_default')), mode, map, pin: p || undefined, ...(o.adult && worldV === 2 ? { worldV: 2 as const } : {}) } });
     };
     foot.append(off, go);
     s.appendChild(foot);

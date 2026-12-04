@@ -29,6 +29,8 @@ export interface NetRoom {
   mode: 'family' | 'hardcore';
   host: string;
   map?: 'moontrail' | 'florida';
+  /** World version of the room (absent = v1). */
+  worldV?: 1 | 2;
   seed?: number;
   hasPin?: boolean;
   /** Word filter on (default). */
@@ -183,6 +185,8 @@ export interface CreateOpts {
   /** 4-digit adult PIN; Hardcore requires one. */
   pin?: string;
   temp?: boolean;
+  /** Ask for a world v2 room; the server may still answer v1. */
+  worldV?: 1 | 2;
 }
 type Pending = { t: 'createRoom'; mode: 'family' | 'hardcore'; opts: CreateOpts } | { t: 'joinRoom'; code: string } | null;
 
@@ -389,7 +393,7 @@ export class TfClient {
     if (!this.pending) return;
     const p = this.pending;
     this.pending = null;
-    if (p.t === 'createRoom') this.rawSend({ t: 'createRoom', mode: p.mode, name: p.opts.name ?? this.o.identity().name, map: p.opts.map, pin: p.opts.pin, ...(p.opts.temp ? { temp: true } : {}) });
+    if (p.t === 'createRoom') this.rawSend({ t: 'createRoom', mode: p.mode, name: p.opts.name ?? this.o.identity().name, map: p.opts.map, pin: p.opts.pin, ...(p.opts.temp ? { temp: true } : {}), ...(p.opts.worldV === 2 ? { worldV: 2 } : {}) });
     else this.rawSend({ t: 'joinRoom', code: p.code });
   }
 
