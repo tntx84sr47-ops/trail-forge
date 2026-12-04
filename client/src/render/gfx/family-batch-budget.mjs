@@ -11,12 +11,14 @@ function planIndexedBatch(parts,budget=2*1024*1024){
  if(![vertices,indices,sourceBytes].every(Number.isSafeInteger)||vertices>100000||indices>600000)return fail("geometry-limit");
  const indexBytes=vertices>65535?4:2;
  const skinStride=4*2+4*4;
- const mergedBytes=vertices*(stride+skinStride)+indices*indexBytes;
+ const indexedBytes=vertices*(stride+skinStride)+indices*indexBytes;
  const flatBytes=indices*(stride+skinStride);
+ const mode=indexedBytes<flatBytes?'indexed':'flat';
+ const mergedBytes=Math.min(indexedBytes,flatBytes);
  if(mergedBytes>budget)return fail("budget");
  // Bound simultaneous cloned attributes and output; source geometry remains for rollback.
  const temporaryBytes=mergedBytes*2+indices*4;
- return {ok:true,vertices,indices,triangles:indices/3,indexBytes,sourceBytes,mergedBytes,flatBytes,temporaryBytes};
+ return {ok:true,mode,vertices:mode==='indexed'?vertices:indices,indices:mode==='indexed'?indices:0,triangles:indices/3,indexBytes:mode==='indexed'?indexBytes:0,sourceBytes,mergedBytes,flatBytes,temporaryBytes};
 }
 function testBatchBudget(){
  let checks=0;const ok=(v,m)=>{if(!v)throw Error(m);checks++};
@@ -24,7 +26,7 @@ function testBatchBudget(){
  ok(a.ok&&a.vertices===2000&&a.indices===12000&&a.triangles===4000,"index counts");
  ok(a.ok&&a.mergedBytes===136000&&a.flatBytes===672000,"bytes");
  const b=planIndexedBatch([{vertices:60,indices:0,stride:44,indexBytes:0},{vertices:90,indices:0,stride:44,indexBytes:0}]);
- ok(b.ok&&b.triangles===50&&b.mergedBytes===10500,"flat input");
+ ok(b.ok&&b.mode==="flat"&&b.indices===0&&b.triangles===50&&b.mergedBytes===10200,"flat input");
  ok(!planIndexedBatch([{vertices:60,indices:0,stride:44,indexBytes:0},{vertices:90,indices:0,stride:32,indexBytes:0}]).ok,"mixed layout");
  ok(!planIndexedBatch([{vertices:60,indices:0,stride:44,indexBytes:0},{vertices:90,indices:0,stride:44,indexBytes:0}],100).ok,"budget");
  for(let n=3;n<=1500;n+=3){
