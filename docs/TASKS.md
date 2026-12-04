@@ -189,3 +189,8 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - How to see it: `npx playwright test tests/e2e/t29-smoke.spec.ts --workers=1` with the client dev server on 4851.
 - Not verified: real iPhone/GPU. The tests pin the deer and re-apply the pitch every 20 ms (the SwiftShader game runs at ~3 fps); they prove browser correctness, not feel.
 - Tooling note: a long-running `vite` dev server can keep serving a stale `shared/*.ts` after `git pull --rebase` (it served a create-game.ts without ground drops). If an e2e disagrees with a unit test, restart the dev server first.
+
+## Perf pass (queue v2 #5)
+- [x] `docs/qa/PERF-PASS-GROK.md` + `docs/bench/grok-956x440-72aa4e9.json` + `docs/qa/perf-offenders.cjs`; fix list only, no render code changed (T-30/T-27 belong to others)
+- How to see it: `node docs/qa/perf-offenders.cjs` with the dev server on 4851
+- Not verified: real GPU/phone frame times
