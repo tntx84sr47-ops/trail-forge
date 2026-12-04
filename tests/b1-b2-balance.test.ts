@@ -34,23 +34,27 @@ describe('B1 stamina costs -30%', () => {
   });
 });
 
-describe('B2 level growth', () => {
-  it('level 5: maxHp = maxStamina = LP = 140', () => {
+// PROGRESSION-2 (owner, coord/inbox-claude.md "OWNER — PROGRESSION-2 v2"): no level ceiling, convex XP cost, diminishing stats.
+// Audited from the old linear B2 suite: HP parity at 30 kept (390); other pre-30 values changed by design; no refill on level-up.
+describe('B2 level growth (PROGRESSION-2)', () => {
+  it('level 5 maxima come from levelPower (m = (L-1)/(L-1+26))', () => {
     const st = levelStats(5);
-    expect([st.maxHp, st.maxStamina, st.maxLp]).toEqual([140, 140, 140]);
+    expect(st.maxHp).toBeCloseTo(100 + 550 * (4 / 30), 9);
+    expect(st.maxStamina).toBeCloseTo(100 + 400 * (4 / 30), 9);
+    expect(st.maxLp).toBeCloseTo(st.maxStamina, 9);
   });
-  it('per-level bonuses and cap at 30', () => {
+  it('per-level bonuses: diminishing, no ceiling, HP parity at 30', () => {
     const a = levelStats(2);
-    expect(a.regenMul).toBeCloseTo(1.03, 6);
-    expect(a.decayMul).toBeCloseTo(0.98, 6);
-    expect(a.gatherBonus).toBeCloseTo(0.02, 6);
+    expect(a.regenMul).toBeCloseTo(1 + 1.4 / 46, 9);
+    expect(a.decayMul).toBeCloseTo(1 - 0.65 / 46, 9);
     expect(levelStats(1).bagSlots).toBe(BALANCE.bagSlotsBase);
     expect(levelStats(3).bagSlots).toBe(BALANCE.bagSlotsBase + 1);
     expect(levelStats(5).bagSlots).toBe(BALANCE.bagSlotsBase + 2);
-    expect(levelStats(99)).toEqual(levelStats(30));
+    expect(levelStats(99).maxHp).toBeGreaterThan(levelStats(30).maxHp);
     expect(levelStats(30).maxHp).toBe(390);
+    expect(levelStats(1_000_000).maxHp).toBeLessThan(650);
   });
-  it('gaining XP raises maxima, refills, emits the level-up window event; save/load keeps level and maxima', () => {
+  it('gaining XP raises maxima without a free full heal, emits the level-up event with actual deltas; save/load keeps level and maxima', () => {
     const g = createGame({ seed: 4 });
     const v = g.state.vitals;
     v.xp = v.xpToNext - 1;
@@ -66,11 +70,12 @@ describe('B2 level growth', () => {
       g.tick(0.05);
     }
     expect(v.level).toBe(2);
-    expect([v.maxHp, v.maxStamina, g.state.labor.max]).toEqual([110, 110, 110]);
-    expect(v.hp).toBe(110);
-    expect(g.state.labor.points).toBe(110);
+    const l2 = levelStats(2);
+    expect([v.maxHp, v.maxStamina, g.state.labor.max]).toEqual([l2.maxHp, l2.maxStamina, l2.maxLp]);
+    expect(v.hp).toBeLessThan(l2.maxHp); // no refill exploit: current HP keeps its value plus the growth of the maximum
     const ev = g.drainEvents().find((e) => e.type === 'toast' && e.key === 'toast.level_up') as { args: Record<string, number> };
-    expect(ev.args).toMatchObject({ level: 2, hp: 10, sta: 10, lp: 10 });
+    expect(ev.args.level).toBe(2);
+    expect(ev.args.hp).toBeCloseTo(l2.maxHp - 100, 2);
 
     v.level = 5;
     v.maxHp = 1;
@@ -78,21 +83,25 @@ describe('B2 level growth', () => {
     const g2 = createGame({ seed: 4 });
     applySaveBlob(g2.state, blob);
     expect(g2.state.vitals.level).toBe(5);
-    expect([g2.state.vitals.maxHp, g2.state.vitals.maxStamina, g2.state.labor.max]).toEqual([140, 140, 140]);
+    const l5 = levelStats(5);
+    expect([g2.state.vitals.maxHp, g2.state.vitals.maxStamina, g2.state.labor.max]).toEqual([l5.maxHp, l5.maxStamina, l5.maxLp]);
   });
-  it('level never exceeds 30', () => {
+  it('no level ceiling: a level-30 character keeps levelling', () => {
     const g = createGame({ seed: 4 });
     g.state.vitals.level = 30;
-    g.state.vitals.xp = 9999;
+    g.state.vitals.xp = 0;
+    g.state.vitals.xpToNext = 982;
     const tree = g.state.resources.find((r) => r.kind === 'tree' && r.hp > 0)!;
+    tree.hp = tree.maxHp = 100000;
     g.state.player.position.x = tree.x;
     g.state.player.position.z = tree.z;
     g.state.hotbar = ['axe', null, null, null, null, null];
     g.state.hotbarIndex = 0;
-    for (let i = 0; i < 200 && g.state.vitals.level < 30; i++) {
+    g.state.vitals.xp = 981;
+    for (let i = 0; i < 200 && g.state.vitals.level < 31; i++) {
       g.command({ type: 'action' });
       g.tick(0.05);
     }
-    expect(g.state.vitals.level).toBe(30);
+    expect(g.state.vitals.level).toBe(31);
   });
 });

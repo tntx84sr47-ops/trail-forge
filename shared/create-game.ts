@@ -2,6 +2,7 @@
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
+import { gainXpP2, levelPower, normalizeAllExperience } from './progression.ts'; // ==== ITEMS ====
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
@@ -817,9 +818,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       best.maxHp = hpTab[best.kind] ?? hpTab.default!;
       best.hp = best.maxHp;
     }
-    const L = Math.max(1, state.vitals.level) - 1;
     const tierSpeed = BALANCE.gather.toolTiers[Math.max(0, Math.min(4, (state.toolLevels[tool] ?? 1) - 1))]!.speed;
-    const dmg = ((F.toolDamage as Record<string, number>)[tool] ?? 8) * (1 + 0.03 * L) * tierSpeed;
+    const dmg = ((F.toolDamage as Record<string, number>)[tool] ?? 8) * levelPower(state.vitals.level).animalDamage * tierSpeed; // ==== ITEMS ====
     best.hp = Math.max(0, (best.hp ?? best.maxHp) - dmg);
     state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather);
     pending.push({ type: 'fx', name: 'hit', x: best.x, y: best.y + 0.8, z: best.z });
@@ -867,28 +867,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   }
 
   function gainXp(amount: number) {
-    const v = state.vitals;
-    v.xp += amount;
-    while (v.level < BALANCE.levelCap && v.xp >= v.xpToNext) {
-      v.xp -= v.xpToNext;
-      v.level += 1;
-      v.xpToNext = Math.floor(36 + v.level * 18);
-      const st = levelStats(v.level);
-      v.maxHp = st.maxHp;
-      v.maxStamina = st.maxStamina;
-      state.labor.max = st.maxLp;
-      v.hp = v.maxHp;
-      v.stamina = v.maxStamina;
-      state.labor.points = state.labor.max;
-      const pl = BALANCE.perLevel;
-      pending.push({
-        type: 'toast',
-        key: 'toast.level_up',
-        args: { level: v.level, hp: pl.maxHp, sta: pl.maxStamina, lp: pl.maxLp, slots: v.level % pl.bagSlotEveryLevels === 1 ? 1 : 0 },
-      });
-    }
-    if (v.level >= BALANCE.levelCap) v.xp = Math.min(v.xp, v.xpToNext - 1);
+    gainXpP2(state, amount, pending); // ==== ITEMS ==== PROGRESSION-2: no ceiling, convex cost, no refill
   }
+
 
   let walkDriven = false;
   let moveX = 0;
@@ -1488,7 +1469,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       // Air: only spent with the head under water; drowning hurts. Family/Classic never kill — auto-surface.
       {
-        v.maxBreath = SW.breathSec + SW.breathPerLevelSec * (Math.max(1, v.level) - 1);
+        v.maxBreath = levelPower(v.level).breathSec; // ==== ITEMS ==== PROGRESSION-2 20+40·m45
         if (v.breath == null) v.breath = v.maxBreath;
         const headUnder = !!p.swimming && p.position.y + 0.55 < waterLevel;
         if (headUnder) v.breath = Math.max(0, v.breath - dt);
@@ -3820,6 +3801,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       ensureQuests(state);
       markVillageLandmarks(state.villages);
       migrateBuilds(state);
+      normalizeAllExperience(state); // ==== ITEMS ==== PROGRESSION-2 legacy fractional progress (room restore)
       state.labor.lastWallMs = Date.now();
       for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
       weatherT = parsed.weatherT;

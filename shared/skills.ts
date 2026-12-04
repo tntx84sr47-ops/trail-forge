@@ -36,9 +36,11 @@ export function spentPoints(r: SkillRanks): number {
   return SKILL_BRANCHES.reduce((n, b) => n + r[b], 0);
 }
 
-/** One point per level after the first. */
+/** One point per level after the first, but never more than the ranks still learnable (PROGRESSION-2: no unspendable points). */
 export function skillPointsFree(state: GameState, id: string): number {
-  return Math.max(0, state.vitals.level - 1 - spentPoints(ranksOf(state, id)));
+  const spent = spentPoints(ranksOf(state, id));
+  const open = SKILL_BRANCHES.length * SKILL_MAX_RANK - spent;
+  return Math.max(0, Math.min(open, state.vitals.level - 1 - spent));
 }
 
 export interface SkillEffects {

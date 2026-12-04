@@ -3,6 +3,7 @@
  * (never blocks in Family mode, never destroys anything). Weights in kg per unit.
  */
 import type { InvStack } from './types.ts';
+import { mastery } from './progression.ts';
 
 const W: Record<string, number> = {
   wood: 1.2, stone: 1.6, fiber: 0.15, meat: 0.8, hide: 1, scrap: 0.4, seed_fiber: 0.02, bandage: 0.05, water_skin: 1, trade_pack: 8,
@@ -17,10 +18,9 @@ export function inventoryWeight(inv: readonly InvStack[]): number {
   return t;
 }
 
-/** kg. Level: +0.6 kg/level for the first 50 levels, then +0.15 (always increasing, diminishing). Bag: tier & grade scale (stat growth rule). */
+/** kg. Level (PROGRESSION-2): 35 + 45·m(L,45) — always increasing, diminishing, bounded (+45 kg limit; level 30 ≈ 52.6 kg as before). Bag: tier & grade scale. */
 export function carryCapacity(level: number, bagKg = 0, gearKg = 0): number {
-  const L = Math.max(1, Math.floor(level)) - 1;
-  return 35 + 0.6 * Math.min(L, 49) + 0.15 * Math.max(0, L - 49) + bagKg + gearKg;
+  return 35 + 45 * mastery(level, 45) + bagKg + gearKg;
 }
 /** Extra kg of a ranger bag: base 12, grows with tier and grade (same multipliers as other stats). */
 export const bagCarryKg = (tier = 1, gradeMult = 1): number => 12 * (1 + 0.25 * (Math.max(1, tier) - 1)) * gradeMult;

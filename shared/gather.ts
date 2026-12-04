@@ -1,7 +1,8 @@
 /** Timed gathering (owner rule, Claude): work takes time, a tap is one full cycle (≥1 s), holding continues.
- *  Level 1 + basic tool = 1 wood per second. Higher character level and tool tier → faster and more. */
+ *  Level 1 + basic tool = 1 wood per second. Higher character level (PROGRESSION-2, no ceiling, diminishing) and tool tier → faster and more. */
 import { BALANCE } from './balance.ts';
 import type { ResourceKind } from './data.ts';
+import { levelPower } from './progression.ts';
 
 export type GatherTool = 'axe' | 'pick' | 'sickle';
 export const GATHER_TOOLS: GatherTool[] = ['axe', 'pick', 'sickle'];
@@ -39,12 +40,13 @@ export function cycleSeconds(kind: ResourceKind): number {
 }
 
 /** Node units removed per cycle (speed) and items received per unit (yield). */
+/** PROGRESSION-2: character level speed/yield come from levelPower (diminishing, bounded): 1+2·m45 and 1+m55. */
 export function cycleOutput(kind: ResourceKind, charLevel: number, toolLevel: number, helpers = 0) {
-  const L = Math.max(1, Math.floor(charLevel)) - 1;
+  const lp = levelPower(charLevel);
   const rate = (G.unitsPerSec as Record<string, number>)[kind] ?? 1;
   const tier = toolTier(toolLevel);
-  const speed = (1 + (G.levelSpeedPct / 100) * L) * tier.speed * (1 + (G.helperSpeedPct / 100) * helpers);
-  const yieldMul = 1 + (G.levelYieldPct / 100) * L + tier.yield;
+  const speed = lp.gatherSpeed * tier.speed * (1 + (G.helperSpeedPct / 100) * helpers);
+  const yieldMul = lp.gatherYield + tier.yield;
   return { units: rate * cycleSeconds(kind) * speed, yieldMul };
 }
 

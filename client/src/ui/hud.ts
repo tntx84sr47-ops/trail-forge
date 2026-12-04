@@ -3584,7 +3584,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       toastEl.hidden = true;
       if (rawKey === 'toast.level_up') {
         const a = (args ?? {}) as Record<string, number>;
-        levelBanner.innerHTML = fmt(key, args, true) + (a.slots ? ` ${iconizeText(esc(t('toast.level_slot')))}` : '') + ` ${iconizeText(esc(t('toast.skill_point')))}`;
+        levelBanner.innerHTML = fmt(key, args, true) + (a.slots ? ` ${iconizeText(esc(t('toast.level_slot')))}` : '') + (a.pt === 0 ? '' : ` ${iconizeText(esc(t('toast.skill_point')))}`); // ==== ITEMS ==== no unspendable points
         levelBanner.hidden = false;
         window.clearTimeout(levelBannerTimer);
         levelBannerTimer = window.setTimeout(() => {
@@ -3746,8 +3746,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       thiFill.style.width = `${thiPct}%`;
       labFill.style.width = `${labPct}%`;
       xpFill.style.width = `${xpPct}%`;
-      hpText.textContent = `${Math.round(vv.hp)}/${vv.maxHp}`;
-      staText.textContent = `${Math.round(vv.stamina)}/${vv.maxStamina}`;
+      hpText.textContent = `${Math.round(vv.hp)}/${Math.round(vv.maxHp)}`; // ==== ITEMS ==== P2 maxima are fractional
+      staText.textContent = `${Math.round(vv.stamina)}/${Math.round(vv.maxStamina)}`; // ==== ITEMS ====
       {
         const maxB = vv.maxBreath ?? 20;
         const b = vv.breath ?? maxB;
@@ -3760,7 +3760,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }
       }
       thiText.textContent = `${Math.round(vv.thirst)}`;
-      labText.textContent = `${Math.round(g.state.labor.points)}/${g.state.labor.max}`;
+      labText.textContent = `${Math.round(g.state.labor.points)}/${Math.round(g.state.labor.max)}`; // ==== ITEMS ====
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       aimBtn.style.display = ranged ? 'grid' : 'none';
       // Crosshair at the predicted impact point whenever a ranged tool is in hand (owner: "see where you shoot")
