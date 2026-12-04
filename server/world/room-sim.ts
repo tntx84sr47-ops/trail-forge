@@ -4,7 +4,8 @@
 import { createGame, TICK_DT, type CharId, type Game, type GameCommand, type GameEvent, type Json } from '../../shared/index.ts';
 
 export const SEED_HOST = 'p1';
-import { diffJson } from '../../shared/multi.ts';
+import { diffJson, hashJson } from '../../shared/multi.ts';
+import { onGameEvent as questOnEvent } from '../../shared/quests.ts';
 import { combatWire, roundWire, type WireDiff } from './wire.ts';
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
@@ -119,7 +120,7 @@ export class RoomSim {
     if (DENIED.has(cmd.type)) return { ok: false, reason: 'denied' };
     this.flush(null);
     const ok = this.game.command(cmd, id);
-    this.flush(id);
+    this.flush(id, true);
     return ok ? { ok: true } : { ok: false, reason: 'rejected' };
   }
 
@@ -137,8 +138,17 @@ export class RoomSim {
     return n;
   }
 
-  private flush(owner: string | null) {
-    for (const e of this.game.drainEvents()) {
+  private flush(owner: string | null, fromCommand = false) {
+    const evs = this.game.drainEvents();
+    // B1 K1: the game feeds quests only from events still pending at its next tick, and draining resets that scan.
+    // Events made by a command (a Strike that finishes a boss, a craft, a talk, a capture) are drained right here,
+    // so feed them to the quests now — once — or online they would never count.
+    if (fromCommand) {
+      const extra: GameEvent[] = [];
+      for (const e of evs) questOnEvent(this.game.state, e, { events: extra });
+      evs.push(...extra);
+    }
+    for (const e of evs) {
       const pid = e.pid ?? owner ?? (PRIVATE.has(e.type) ? this.hostId : null);
       if (pid && PRIVATE.has(e.type)) (this.pendingOut.byPlayer[pid] ||= []).push(e);
       else this.pendingOut.world.push(e);
@@ -234,6 +244,12 @@ export class RoomSim {
 
   stateHash(): string {
     return this.game.stateHash();
+  }
+
+  /** B1 K1/K2 desync check: hash of what the server believes viewer `id` holds (its baseline after the last frame). */
+  viewerHash(id: string): string | null {
+    const v = this.viewers.get(id);
+    return v ? hashJson(v.base) : null;
   }
 
   save(): string {
