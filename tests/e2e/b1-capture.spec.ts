@@ -1,0 +1,129 @@
+import { test, expect, type Page } from '@playwright/test';
+import { launch, tap, centerOf } from './helpers/touch';
+
+/**
+ * B1 K6 — live capture with real touches at 956x440: a deer 12 m on the aim ray, Fire tapped with a real CDP touch until
+ * it is captured. The first dart only alerts it (👀 + RU/EN banner), the calm bar fills, it falls asleep (💤) and a later
+ * throw catches it; the deer ends up in the album and in `combat.pen` (the hand-off list for Pets training).
+ * Placement is the same as T29-aim (the deer is pinned on the dot ray). SwiftShader: browser correctness only.
+ */
+const VP = { width: 956, height: 440 };
+
+type TF = {
+  state: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  game: { heightAt: (x: number, z: number) => number };
+  command: (c: unknown) => void;
+};
+type B1 = { capture: { shown: number; last: string }; banner: { last: string } };
+
+async function dismissTutorial(page: Page) {
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    const g = document.getElementById('rotateGate');
+    if (g) (g as HTMLElement).hidden = true;
+  });
+}
+
+test('B1 K6: a deer is alerted, calmed and captured with real Fire taps', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await launch(VP);
+  await dismissTutorial(page);
+  const placed = await page.evaluate(() => {
+    const t = (window as unknown as { __tf: TF }).__tf;
+    const st = t.state;
+    const deer = st.animals.find((a: { kind: string }) => a.kind === 'deer') ?? st.animals[0];
+    // Stand at the camp and pick the yaw with the flattest ground 12 m ahead. The shoulder camera sits 2.3 m behind and 0.75 m to the
+    // right of the head, so the dot ray runs 0.75 m to the right of the player's line; put the deer on that ray and pitch the view
+    // so the ray passes 1 m above the deer's ground.
+    const px0 = st.player.position.x as number;
+    const pz0 = st.player.position.z as number;
+    const at = (yaw: number) => ({
+      x: px0 + Math.sin(yaw) * 12 + -Math.cos(yaw) * 0.75,
+      z: pz0 + Math.cos(yaw) * 12 + Math.sin(yaw) * 0.75,
+    });
+    let yaw = 0;
+    let bestRough = Infinity;
+    for (let k = 0; k < 24; k++) {
+      const y = (k / 24) * Math.PI * 2;
+      const q = at(y);
+      let rough = Math.abs(t.game.heightAt(q.x, q.z) - t.game.heightAt(px0, pz0));
+      for (const f of [0.25, 0.5, 0.75, 1.25]) rough += Math.abs(t.game.heightAt(px0 + Math.sin(y) * 12 * f, pz0 + Math.cos(y) * 12 * f) - t.game.heightAt(px0, pz0)) * 0.5;
+      if (rough < bestRough) {
+        bestRough = rough;
+        yaw = y;
+      }
+    }
+    st.player.yaw = yaw;
+    const { x: dx, z: dz } = at(yaw);
+    for (const a of st.animals) {
+      if (a !== deer) {
+        a.x += 400;
+        a.z += 400;
+      }
+    }
+    deer.dead = false;
+    // Keep the companions out of the shoulder camera so the screenshot shows the shot, not a faded body.
+    const jac = st.companions.jacqueline;
+    jac.controller = 'ai';
+    jac.mode = 'stay';
+    jac.x = px0 - 20;
+    jac.z = pz0 - 20;
+    // Re-applied every 20 ms: the deer wanders and the client camera nudges the pitch; the dart needs a few game seconds on SwiftShader.
+    const pin = () => {
+      const py = st.player.position.y as number;
+      const gy = t.game.heightAt(dx, dz);
+      deer.x = dx;
+      deer.z = dz;
+      deer.y = gy;
+      const r = 12 + 2.3;
+      st.player.pitch = Math.asin(Math.max(-0.5, Math.min(0.5, (py + 1.55 + 0.4 - (gy + 1.0)) / r)));
+    };
+    pin();
+    (window as unknown as { __pin: number }).__pin = window.setInterval(pin, 20);
+    st.hotbar[0] = 'dart_rifle';
+    st.hotbarIndex = 0;
+    return { id: deer.id as string, score0: st.captureScore as number };
+  });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'aim', on: true }));
+  await page.waitForTimeout(500);
+
+  const seen = new Set<string>();
+  let shot = false;
+  let taps = 0;
+  for (; taps < 30; taps++) {
+    const before = await page.evaluate(() => (window as unknown as { __tfB1: B1 }).__tfB1.capture.shown);
+    await tap(cdp, await centerOf(page, '[data-btn="fire"]'));
+    // wait until the dart lands (a hint) or the deer is caught
+    await page
+      .waitForFunction(
+        (b) => {
+          const w = window as unknown as { __tf: TF; __tfB1: B1 };
+          return w.__tfB1.capture.shown > b || w.__tf.state.album.includes('deer');
+        },
+        before,
+        { timeout: 20_000 },
+      )
+      .catch(() => undefined);
+    const s = await page.evaluate(() => {
+      const w = window as unknown as { __tf: TF; __tfB1: B1 };
+      return { last: w.__tfB1.capture.last, album: w.__tf.state.album.includes('deer') as boolean };
+    });
+    if (s.last) seen.add(s.last);
+    if (!shot && s.last === 'capture:calm' || !shot && s.last === 'capture:almost') {
+      await page.screenshot({ path: 'docs/shots/b1-capture-956x440.png' });
+      shot = true;
+    }
+    if (s.album) break;
+    await page.waitForTimeout(400);
+  }
+  const end = await page.evaluate(() => {
+    const w = window as unknown as { __tf: TF; __tfB1: B1 };
+    return { album: w.__tf.state.album.includes('deer') as boolean, pen: w.__tf.state.combat?.pen ?? [], banner: w.__tfB1.banner.last };
+  });
+  expect(seen.has('capture:alert'), `first darts only alert it (${[...seen].join(',')})`).toBe(true);
+  expect(end.album, `captured after ${taps + 1} taps`).toBe(true);
+  expect(end.pen.find((p: { kind: string }) => p.kind === 'deer')?.n).toBe(1);
+  if (!shot) await page.screenshot({ path: 'docs/shots/b1-capture-956x440.png' });
+  await browser.close();
+});

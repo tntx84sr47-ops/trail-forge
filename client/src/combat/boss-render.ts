@@ -18,6 +18,7 @@ import { registerCombatLayer } from './layers';
 import { applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelStats } from './feel';
 import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
+import { showCaptureHint } from './capture-hints';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -69,6 +70,7 @@ export class BossRender {
   handle(ev: GameEvent, state: GameState): void {
     if (ev.type === 'boss') feelEvent(ev, state); // B1 C4: hit reaction + light shake
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, state.familyMode); // B1 K4
+    if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
     if (ev.type !== 'boss') return;
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
     const snd = SOUNDS[ev.boss] ?? [];
