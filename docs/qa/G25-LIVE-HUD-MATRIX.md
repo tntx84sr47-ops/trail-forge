@@ -164,6 +164,6 @@ Result: **276 PASS / 12 FAIL.** All 12 are one finding: in child mode (orb scale
 Lead applied G25 (aim off on release, Fire/Aim ignore pointerdown behind windows), G33 (clamp saved orb layout), G34 (`#itemsOv` out of tap-out), G40 (no redraw under a finger). Re-run of the specs by their own harness:
 - `g40-held-finger-no-redraw`: 3/3 PASS.
 - `g34-items-overlays`: 146 PASS / 0 FAIL before I stopped it (956x440 EN/RU and 874x402 EN/RU done, 844x390 and the rest of 874x402 RU not re-run: it takes ~40 min). The old failure "bag closed behind the overlay" does not occur.
-- `g33-saved-orb-layout`: 65 PASS / 0 FAIL (`docs/qa/g33-saved-orb-layout-after-l11.json`).
+- `g33-saved-orb-layout`: 74 PASS / 0 FAIL (`docs/qa/g33-saved-orb-layout-after-l11.json`).
 - `g26-real-aim-fire`: 73 PASS / 5 FAIL (`docs/qa/g26-aim-fire-after-l11.json`). All 5 are the strict probe "Fire orb is not the topmost element while the bag is open" (956x440 and 874x402 normal and left-hand, 844x390 left-hand). Functionally it fires nothing and aim stays off (Lead's own check); the orb is still drawn on top of the bag. Owner: Lead decides: lower the Fire/Aim orbs under a window (z-index) or hide them while a window is open. Not re-run: g25 full matrix.
 - Also found in G41: child-mode orbs overlap (candidate in `coord/replies/grok/G41-CHILD-ORB-SCALE.md`).
