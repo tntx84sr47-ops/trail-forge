@@ -78,7 +78,8 @@ const ambience = new Ambience();
 const sfx = new Sfx();
 sfx.unlockOnGesture();
 const audioLabMode = new URLSearchParams(location.search).get('audiolab') === '1'; if (audioLabMode) void import('./audio/lab').then(m => m.mountAudioLab(sfx, ambience, getLocale()));
-window.addEventListener(
+// AudioLab owns its preview gestures; do not start game music behind it.
+if (!audioLabMode) window.addEventListener(
   'pointerdown',
   () => {
     void ambience.ensure().then(() => ambience.startMusic(0));
