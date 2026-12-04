@@ -1,0 +1,538 @@
+/**
+ * T-18 B1 — wear from real use, broken-but-kept items, and the repair command.
+ *
+ * Owner rules (coord/inbox-claude.md "T-18 OWNER DECISION"):
+ * - Wear only from relevant use: tool → gather cycle, tool/weapon → hit, armour → damage taken, saddle → riding, station → craft.
+ *   Never from wall-clock time or offline time.
+ * - Warnings at 25 % and 10 %. At 0 the item is BROKEN: no stats, no quality odds, does not work — but it keeps its uid, grade,
+ *   maker and owner and is never deleted, downgraded or shrunk.
+ * - Family safety fallback: a broken gathering tool still lets a child gather at the basic rate (no grade bonus), so nobody is ever stuck.
+ * - Repair: field kit restores up to 50 %, a working workbench restores fully, broken items too. A station is repaired by hand
+ *   (no broken-workbench deadlock). Cost is quoted before confirm, the transaction is atomic and idempotent by txId.
+ *
+ * Unique durable items live as bag rows `{id, qty:1, uid, g, dur, by?, eq?}`. `eq:1` marks the active instance of a hotbar tool.
+ * Worn gear lives in `state.equipQ[slot]` with the same uid. Old saves are migrated by `migrateItems` (full condition, Standard).
+ */
+import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
+import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
+import { claimTx, txSeen } from './market.ts';
+import { moveInUid, moveOutUid } from './container.ts';
+import {
+  GRADE_EFFECT,
+  craftDistribution,
+  jobRoll,
+  masteryScore,
+  maxDurability,
+  repairQuote,
+  rollGrade,
+  wearState,
+  QUALITY_GEAR,
+  type Grade,
+} from './quality.ts';
+import type { GameEvent, GameState, GearSlot, InvStack, PlacedBuild } from './types.ts';
+
+// ---------------------------------------------------------------------------------------------------------------- data
+
+/** Hotbar tools that carry durability (gather + melee). */
+export const DURABLE_TOOLS: ReadonlySet<string> = new Set(['axe', 'pick', 'sickle', 'hammer']);
+/** Base max durability per durable item id (grade multiplies it, see quality.ts GRADE_DURABILITY). */
+export function baseDurability(id: string): number {
+  if (id === 'saddle') return 150;
+  return 100;
+}
+export const isDurable = (id: string): boolean => DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle';
+export const itemMax = (id: string, g: Grade = 0): number => maxDurability(baseDurability(id), g, 1);
+
+/** Stations: max durability grows with tier. */
+const STATIONS: Record<string, number> = { workbench: 1, workbench_2: 2, workbench_3: 3 };
+export const isStation = (b: PlacedBuild): boolean => b.id in STATIONS;
+export const stationTier = (b: PlacedBuild): number => STATIONS[b.id] ?? 0;
+export const stationMax = (b: PlacedBuild): number => 100 + 50 * (stationTier(b) - 1);
+export const stationDur = (b: PlacedBuild): number => Math.max(0, Math.min(stationMax(b), b.sdur ?? stationMax(b)));
+const STATION_REACH = 10;
+
+/** Matching repair material: metal tools need wood for the handle, leather gear needs hide. Scrap is always part of it. */
+export function repairMaterial(id: string): ItemId {
+  if (DURABLE_TOOLS.has(id) || id in STATIONS) return 'wood' as ItemId;
+  return 'hide' as ItemId;
+}
+/** Base scrap for a full repair of a Standard item (grade raises it, quality.ts REPAIR_COST_MULT). */
+export const REPAIR_BASE_SCRAP = 4;
+export const FIELD_KIT: ItemId = 'repair_kit' as ItemId;
+
+// ---------------------------------------------------------------------------------------------------------------- uid
+
+function uidNum(uid: string | undefined): number {
+  const m = /^i(\d+)$/.exec(uid ?? '');
+  return m ? Number(m[1]) : 0;
+}
+export function mintUid(state: GameState): string {
+  state.itemSeq = (state.itemSeq ?? 0) + 1;
+  return `i${state.itemSeq}`;
+}
+
+/** Every place a unique item can be. Used by migration (uid counter) and by the no-dupe tests. */
+export function allRows(state: GameState): InvStack[] {
+  const out: InvStack[] = [...state.inventory];
+  for (const sl of Object.values(state.slices ?? {})) out.push(...(sl.inventory ?? []));
+  for (const b of state.builds ?? []) out.push(...(b.store?.slots ?? []));
+  const mk = state.market as unknown as { family?: { uniq?: InvStack[] }; parcels?: { row?: InvStack }[] } | undefined;
+  out.push(...(mk?.family?.uniq ?? []));
+  for (const p of mk?.parcels ?? []) if (p.row) out.push(p.row);
+  for (const d of state.drops ?? []) if (d.row) out.push(d.row);
+  for (const q of Object.values(state.equipQ ?? {})) if (q) out.push({ id: 'x' as ItemId, qty: 1, uid: q.uid, g: q.g, dur: q.dur });
+  return out;
+}
+
+/** Turn a durable plain stack into unique rows (Standard, full). Returns how many rows were made. */
+function explode(state: GameState, inv: InvStack[]): void {
+  for (let i = inv.length - 1; i >= 0; i--) {
+    const r = inv[i]!;
+    if (!isDurable(r.id)) continue;
+    if (r.uid !== undefined) continue;
+    const g = (r.g ?? 0) as Grade;
+    if (r.dur !== undefined) {
+      r.uid = mintUid(state);
+      r.g = g;
+      r.qty = 1;
+      r.dur = Math.max(0, Math.min(itemMax(r.id, g), r.dur));
+      continue;
+    }
+    const n = Math.max(0, Math.floor(r.qty));
+    inv.splice(i, 1);
+    for (let k = 0; k < n; k++) inv.push({ id: r.id, qty: 1, g, dur: itemMax(r.id, g), uid: mintUid(state) });
+  }
+}
+
+/**
+ * Old or partial saves: uid counter above every known uid, durable bag rows become unique instances (full condition,
+ * Standard unless the row knew its grade), worn gear gets an instance. Idempotent. Never deletes or downgrades anything.
+ */
+export function migrateItems(state: GameState): void {
+  let max = state.itemSeq ?? 0;
+  for (const r of allRows(state)) max = Math.max(max, uidNum(r.uid));
+  state.itemSeq = max;
+  explode(state, state.inventory);
+  for (const sl of Object.values(state.slices ?? {})) if (sl.inventory) explode(state, sl.inventory);
+  state.equipQ ??= {};
+  for (const [slot, id] of Object.entries(state.equipment ?? {})) {
+    if (!id) continue;
+    const q = state.equipQ[slot as GearSlot];
+    if (!q) state.equipQ[slot as GearSlot] = { g: 0, dur: itemMax(id), uid: mintUid(state) };
+    else {
+      q.uid ??= mintUid(state);
+      q.dur = Math.max(0, Math.min(itemMax(id, q.g), Number.isFinite(q.dur) ? q.dur : itemMax(id, q.g)));
+    }
+  }
+  for (const k of Object.keys(state.toolDurability ?? {})) {
+    const v = state.toolDurability[k as ItemId];
+    state.toolDurability[k as ItemId] = Math.max(0, Math.min(100, Number.isFinite(v) ? v! : 100));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- wear
+
+export interface WearHolder {
+  dur: number;
+}
+/** Lower durability; emits the 25 % / 10 % warning once when crossed and a "broke" toast at 0. */
+export function wear(h: WearHolder, max: number, amount: number, item: string, events: GameEvent[]): void {
+  if (h.dur <= 0 || amount <= 0) return;
+  const before = wearState(h.dur, max);
+  h.dur = Math.max(0, h.dur - amount);
+  const after = wearState(h.dur, max);
+  if (after === before) return;
+  const key = after === 'broken' ? 'toast.item_broke' : after === 'warn10' ? 'toast.wear10' : after === 'warn25' ? 'toast.wear25' : '';
+  if (key) events.push({ type: 'toast', key, args: { item } });
+}
+
+/** The active instance of a hotbar tool, if the player equipped a crafted one. */
+export const toolInstance = (state: GameState, tool: string): InvStack | undefined =>
+  state.inventory.find((r) => r.id === tool && r.eq === 1 && r.uid !== undefined);
+
+/** Current durability holder of a hotbar tool: the crafted instance, or the starting tool (state.toolDurability). */
+function toolHolder(state: GameState, tool: string): { h: WearHolder; max: number; g: Grade; commit: () => void } | null {
+  const inst = toolInstance(state, tool);
+  if (inst) return { h: inst as WearHolder, max: itemMax(tool, (inst.g ?? 0) as Grade), g: (inst.g ?? 0) as Grade, commit: () => {} };
+  if (!DURABLE_TOOLS.has(tool) || !(tool in (state.toolDurability ?? {}))) return null;
+  const h = { dur: state.toolDurability[tool as ItemId] ?? 100 };
+  return { h, max: 100, g: 0, commit: () => (state.toolDurability[tool as ItemId] = h.dur) };
+}
+
+const brokeToastAt = new WeakMap<GameState, number>();
+/**
+ * One gather cycle with a tool. Returns speed / yield multipliers for this cycle:
+ * broken → {0,0} (Classic/Hardcore: the tool does not work) or {1,1} in Family (basic by-hand fallback: no grade bonus, no wear).
+ */
+export function toolCycle(state: GameState, tool: string | null | undefined, events: GameEvent[]): { speed: number; yield: number } {
+  if (!tool) return { speed: 1, yield: 1 };
+  const t = toolHolder(state, tool);
+  if (!t) return { speed: 1, yield: 1 };
+  if (t.h.dur <= 0) {
+    const last = brokeToastAt.get(state) ?? -1e9;
+    if (state.simTime - last >= 8) {
+      brokeToastAt.set(state, state.simTime);
+      events.push({ type: 'toast', key: state.familyMode ? 'toast.tool_broken_family' : 'toast.tool_broken', args: { item: tool } });
+    }
+    return state.familyMode ? { speed: 1, yield: 1 } : { speed: 0, yield: 0 };
+  }
+  wear(t.h, t.max, 1, tool, events);
+  t.commit();
+  return { speed: GRADE_EFFECT[t.g]!, yield: 1 };
+}
+
+/** A melee hit with the held tool. Returns 0 when the tool is broken (caller then uses bare-hands damage), else 1. */
+export function weaponHit(state: GameState, tool: string | null | undefined, events: GameEvent[]): number {
+  if (!tool) return 1;
+  const t = toolHolder(state, tool);
+  if (!t) return 1;
+  if (t.h.dur <= 0) return 0;
+  wear(t.h, t.max, 1, tool, events);
+  t.commit();
+  return 1;
+}
+
+/** Damage taken: every worn piece wears by 1 (worn-out pieces stop protecting; nothing is removed). */
+export function armorHit(state: GameState, events: GameEvent[]): void {
+  for (const [slot, q] of Object.entries(state.equipQ ?? {})) {
+    const id = state.equipment[slot as GearSlot];
+    if (!q || !id || slot === 'bag') continue;
+    wear(q, itemMax(id, q.g), 1, id, events);
+  }
+}
+
+/** Station wear: one point per finished craft job at the nearest working station of that kind. */
+export function nearStationBuild(state: GameState, station: string | undefined, working = true): PlacedBuild | undefined {
+  if (!station || station === 'none') return undefined;
+  const ok = station === 'workbench_2' ? ['workbench_2', 'workbench_3'] : station === 'workbench' ? Object.keys(STATIONS) : [];
+  const p = state.player.position;
+  let best: PlacedBuild | undefined;
+  let bd = Infinity;
+  for (const b of state.builds) {
+    if (!ok.includes(b.id)) continue;
+    if (working && stationDur(b) <= 0) continue;
+    const d = Math.hypot(b.x - p.x, b.z - p.z);
+    if (d <= STATION_REACH && (d < bd || (best && stationTier(b) > stationTier(best) && d <= STATION_REACH))) {
+      best = b;
+      bd = d;
+    }
+  }
+  return best;
+}
+
+/** Best working workbench in reach (highest tier), or undefined. */
+export function bestWorkbench(state: GameState): PlacedBuild | undefined {
+  const p = state.player.position;
+  return state.builds
+    .filter((b) => isStation(b) && stationDur(b) > 0 && Math.hypot(b.x - p.x, b.z - p.z) <= STATION_REACH)
+    .sort((a, b) => stationTier(b) - stationTier(a) || stationDur(b) - stationDur(a))[0];
+}
+
+// ---------------------------------------------------------------------------------------------------------------- craft
+
+/** Character level that counts as "max" for craft mastery (owner: 75 % Legendary at all maxima). */
+export const CRAFT_LEVEL_FULL = 30;
+
+/** Mastery inputs of the active player for a recipe (profession = builder rank for tools, tracker rank for clothes). */
+export function craftMastery(state: GameState, r: Recipe): { s: number; cap: Grade; tier: number; condition: number } {
+  const wb = bestWorkbench(state);
+  const tier = wb ? stationTier(wb) : 0;
+  const ranks = state.skills?.[state.player.id] ?? { builder: 0, tracker: 0 };
+  const prof = (r.meta?.cat === 'clothes' ? ranks.tracker : ranks.builder) ?? 0;
+  const condition = wb ? stationDur(wb) / stationMax(wb) : 1;
+  const s = masteryScore({
+    profession: Math.min(1, prof / 5),
+    station: tier / 3,
+    level: Math.min(1, (state.vitals.level - 1) / (CRAFT_LEVEL_FULL - 1)),
+    condition,
+  });
+  return { s, cap: Math.min(4, Math.max(1, tier) + 1) as Grade, tier, condition };
+}
+
+/** Exact odds (percent per grade) the player would get right now for this recipe — for the UI "chances" view. */
+export function craftOdds(state: GameState, r: Recipe) {
+  const m = craftMastery(state, r);
+  return { ...m, dist: craftDistribution(m.s, m.cap) };
+}
+
+/**
+ * Hook for completeRecipe: wears the station used, and makes durable outputs as unique rows
+ * (quality roll for QUALITY_GEAR, Standard for other durable items). Returns true if it delivered the output.
+ */
+export function craftOutput(state: GameState, r: Recipe, qty: number, seed: number, events: GameEvent[]): boolean {
+  const st = nearStationBuild(state, r.meta?.station);
+  if (st) {
+    const h = { dur: stationDur(st) };
+    wear(h, stationMax(st), 1, st.id, events);
+    st.sdur = h.dur;
+  }
+  if (!(r.qty > 0) || !isDurable(r.output)) return false;
+  const q = QUALITY_GEAR.has(r.output);
+  const dist = q ? craftOdds(state, r).dist : null;
+  const job = `${r.id}:${Math.floor(state.simTime * 10)}:${state.craftSeq ?? 0}`;
+  for (let i = 0; i < r.qty * qty; i++) {
+    const g = dist ? rollGrade(dist, jobRoll(seed, job, i)) : 0;
+    state.inventory.push({ id: r.output, qty: 1, g, dur: itemMax(r.output, g), uid: mintUid(state), by: state.activeId });
+    if (q) events.push({ type: 'toast', key: 'toast.crafted_grade', args: { item: r.output, grade: g } });
+  }
+  state.craftSeq = (state.craftSeq ?? 0) + 1;
+  return true;
+}
+
+/** A recipe needing a station is refused when every such station in reach is broken (repair it by hand first). */
+export function stationBroken(state: GameState, r: Recipe | undefined): boolean {
+  const s = r?.meta?.station;
+  if (!s || s === 'none' || !s.startsWith('workbench')) return false;
+  return !nearStationBuild(state, s, true) && !!nearStationBuild(state, s, false);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- repair
+
+export type RepairTargetRef = { uid?: string; slot?: GearSlot; tool?: string; build?: string; itemId?: string; index?: number };
+export interface RepairQuoteFull {
+  ok: boolean;
+  reason?: 'none' | 'full' | 'no_kit';
+  item: string;
+  grade: Grade;
+  dur: number;
+  max: number;
+  /** Durability after the repair. */
+  target: number;
+  workshop: boolean;
+  cost: Record<string, number>;
+  /** All cost items are in the bag. */
+  affordable: boolean;
+}
+
+type Target = { item: string; grade: Grade; h: WearHolder; max: number; commit: () => void; station: boolean };
+
+function resolve(state: GameState, ref: RepairTargetRef): Target | null {
+  if (ref.build) {
+    const b = state.builds.find((x) => x.uid === ref.build && isStation(x));
+    if (!b) return null;
+    const h = { dur: stationDur(b) };
+    return { item: b.id, grade: 0, h, max: stationMax(b), commit: () => (b.sdur = h.dur), station: true };
+  }
+  if (ref.slot) {
+    const q = state.equipQ?.[ref.slot];
+    const id = state.equipment[ref.slot];
+    if (!q || !id) return null;
+    return { item: id, grade: q.g, h: q, max: itemMax(id, q.g), commit: () => {}, station: false };
+  }
+  let row: InvStack | undefined;
+  if (ref.uid) row = findUid(state.inventory, ref.uid);
+  else if (ref.index !== undefined) row = state.inventory[ref.index];
+  else if (ref.itemId) row = state.inventory.find((r) => r.id === ref.itemId && r.dur !== undefined);
+  if (row && row.dur !== undefined) {
+    const g = (row.g ?? 0) as Grade;
+    return { item: row.id, grade: g, h: row as WearHolder, max: itemMax(row.id, g), commit: () => {}, station: false };
+  }
+  const tool = ref.tool ?? (ref.itemId && DURABLE_TOOLS.has(ref.itemId) ? ref.itemId : undefined);
+  if (tool && DURABLE_TOOLS.has(tool) && !toolInstance(state, tool)) {
+    const h = { dur: state.toolDurability[tool as ItemId] ?? 100 };
+    return { item: tool, grade: 0, h, max: 100, commit: () => (state.toolDurability[tool as ItemId] = h.dur), station: false };
+  }
+  if (tool) {
+    const inst = toolInstance(state, tool)!;
+    const g = (inst.g ?? 0) as Grade;
+    return { item: tool, grade: g, h: inst as WearHolder, max: itemMax(tool, g), commit: () => {}, station: false };
+  }
+  return null;
+}
+
+/** Quote before confirm: exact target durability and cost. A station is always repaired fully by hand. */
+export function quoteRepair(state: GameState, ref: RepairTargetRef): RepairQuoteFull | null {
+  const t = resolve(state, ref);
+  if (!t) return null;
+  const workshop = t.station || !!bestWorkbench(state);
+  const q = repairQuote(t.h.dur, t.max, t.grade, REPAIR_BASE_SCRAP, workshop);
+  const cost: Record<string, number> = {};
+  if (q.restore > 0) {
+    cost['scrap'] = q.cost;
+    const mat = repairMaterial(t.item);
+    cost[mat] = (cost[mat] ?? 0) + Math.max(1, Math.ceil(q.cost / 2));
+    if (!workshop) cost[FIELD_KIT] = 1;
+  }
+  const affordable = Object.entries(cost).every(([id, n]) => itemQty(state.inventory, id as ItemId) >= n);
+  const reason = q.restore <= 0 ? (t.h.dur >= t.max ? 'full' : 'none') : !workshop && itemQty(state.inventory, FIELD_KIT) < 1 ? 'no_kit' : undefined;
+  return { ok: q.restore > 0, reason, item: t.item, grade: t.grade, dur: t.h.dur, max: t.max, target: t.h.dur + q.restore, workshop, cost, affordable };
+}
+
+/** Atomic, idempotent repair. Same txId twice = one repair. Nothing is taken unless everything is there. */
+export function doRepair(state: GameState, ref: RepairTargetRef & { txId?: string }, events: GameEvent[]): boolean {
+  if (txSeen(state, ref.txId)) return false;
+  const t = resolve(state, ref);
+  const q = quoteRepair(state, ref);
+  if (!t || !q) return false;
+  if (!q.ok) {
+    events.push({ type: 'toast', key: q.reason === 'full' ? 'toast.repair_full' : 'toast.need' });
+    return false;
+  }
+  if (!q.affordable) {
+    events.push({ type: 'toast', key: q.reason === 'no_kit' ? 'toast.repair_need_kit' : 'toast.need' });
+    return false;
+  }
+  claimTx(state, ref.txId);
+  for (const [id, n] of Object.entries(q.cost)) takeItem(state.inventory, id as ItemId, n);
+  t.h.dur = q.target;
+  t.commit();
+  events.push({ type: 'toast', key: 'toast.repaired', args: { item: t.item, dur: q.target, max: q.max } });
+  return true;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- commands
+
+export type ItemsCommand =
+  | { type: 'repairItem'; uid?: string; slot?: GearSlot; tool?: ItemId; build?: string; txId?: string }
+  | { type: 'equipTool'; uid: string; off?: boolean }
+  | { type: 'equipUid'; uid: string }
+  | { type: 'dropItem'; uid: string; txId?: string }
+  | { type: 'containerPut' | 'containerTake'; uid: string; item: string; qty: number; itemUid?: string; txId?: string };
+
+export interface ItemsEnv {
+  events: GameEvent[];
+  bagCap: () => number;
+}
+
+function wornRow(id: ItemId, q: { g: Grade; dur: number; uid?: string; by?: string }, state: GameState): InvStack {
+  const row: InvStack = { id, qty: 1, g: q.g, dur: q.dur, uid: q.uid ?? mintUid(state) };
+  if (q.by) row.by = q.by;
+  return row;
+}
+
+function equipRow(state: GameState, env: ItemsEnv, row: InvStack): boolean {
+  const slot = (ITEMS[row.id] as { gear?: GearSlot } | undefined)?.gear;
+  if (!slot || row.uid === undefined) return false;
+  takeUid(state.inventory, row.uid);
+  const prev = state.equipment[slot];
+  const prevQ = state.equipQ?.[slot];
+  if (prev) state.inventory.push(wornRow(prev, prevQ ?? { g: 0, dur: itemMax(prev) }, state));
+  state.equipment[slot] = row.id;
+  state.equipQ ??= {};
+  const q: { g: Grade; dur: number; uid?: string; by?: string } = { g: (row.g ?? 0) as Grade, dur: row.dur ?? itemMax(row.id, (row.g ?? 0) as Grade), uid: row.uid };
+  if (row.by) q.by = row.by;
+  state.equipQ[slot] = q;
+  env.events.push({ type: 'toast', key: 'toast.equipped' });
+  return true;
+}
+
+/**
+ * Command hook (called before the core switch). Returns undefined for commands it does not own.
+ * Takes over equip / unequip / repair so worn gear keeps its uid, grade, durability and maker.
+ */
+export function itemsCommand(state: GameState, cmd: { type: string } & Record<string, unknown>, env: ItemsEnv): boolean | undefined {
+  switch (cmd.type) {
+    case 'containerPut':
+    case 'containerTake': {
+      if (typeof cmd.itemUid !== 'string') return undefined;
+      const fn = cmd.type === 'containerPut' ? moveInUid : moveOutUid;
+      const r = fn(state, String(cmd.uid), cmd.itemUid, cmd.txId as string | undefined);
+      if ('reason' in r && r.reason !== 'dup') env.events.push({ type: 'toast', key: r.reason === 'denied' ? 'toast.locked' : r.reason === 'full' ? 'toast.container_full' : 'toast.need' });
+      return r.ok;
+    }
+    case 'repair':
+    case 'repairItem':
+      return doRepair(state, cmd as RepairTargetRef & { txId?: string }, env.events);
+    case 'craft':
+    case 'craftQueue': {
+      const r = RECIPES.find((x) => x.id === cmd.recipeId);
+      if (!stationBroken(state, r)) return undefined;
+      env.events.push({ type: 'toast', key: 'toast.station_broken' });
+      return false;
+    }
+    case 'equip': {
+      const id = cmd.itemId as ItemId;
+      const slot = (ITEMS[id] as { gear?: GearSlot } | undefined)?.gear;
+      if (!slot) return undefined;
+      explode(state, state.inventory);
+      const rows = state.inventory.filter((r) => r.id === id && r.uid !== undefined);
+      // Best grade first, then a working one, then the most durable.
+      rows.sort((a, b) => (b.g ?? 0) - (a.g ?? 0) || Number((b.dur ?? 0) > 0) - Number((a.dur ?? 0) > 0) || (b.dur ?? 0) - (a.dur ?? 0));
+      return rows[0] ? equipRow(state, env, rows[0]) : false;
+    }
+    case 'equipUid': {
+      const row = findUid(state.inventory, String(cmd.uid));
+      return row ? equipRow(state, env, row) : false;
+    }
+    case 'unequip': {
+      const slot = cmd.slot as GearSlot;
+      const id = state.equipment[slot];
+      if (!id) return false;
+      if (state.inventory.length >= env.bagCap()) {
+        env.events.push({ type: 'toast', key: 'toast.bag_full' });
+        return false;
+      }
+      const q = state.equipQ?.[slot] ?? { g: 0 as Grade, dur: itemMax(id) };
+      delete state.equipment[slot];
+      if (state.equipQ) delete state.equipQ[slot];
+      state.inventory.push(wornRow(id, q, state));
+      env.events.push({ type: 'toast', key: 'toast.unequipped' });
+      return true;
+    }
+    case 'equipTool': {
+      const row = findUid(state.inventory, String(cmd.uid));
+      if (!row || !DURABLE_TOOLS.has(row.id)) return false;
+      for (const r of state.inventory) if (r.id === row.id && r.eq) delete r.eq;
+      if (!cmd.off) {
+        row.eq = 1;
+        if (!state.hotbar.includes(row.id)) state.hotbar[state.hotbarIndex] = row.id;
+        state.hotbarIndex = Math.max(0, state.hotbar.indexOf(row.id));
+        state.activeSlot = state.hotbarIndex;
+      }
+      env.events.push({ type: 'toast', key: cmd.off ? 'toast.unequipped' : 'toast.equipped' });
+      return true;
+    }
+    case 'dropItem': {
+      if (txSeen(state, cmd.txId as string | undefined)) return false;
+      const row = findUid(state.inventory, String(cmd.uid));
+      if (!row) return false;
+      claimTx(state, cmd.txId as string | undefined);
+      takeUid(state.inventory, row.uid!);
+      delete row.eq;
+      const p = state.player.position;
+      const fx = Math.sin(state.player.yaw);
+      const fz = Math.cos(state.player.yaw);
+      const x = p.x + fx * 2.2;
+      const z = p.z + fz * 2.2;
+      (state.drops ??= []).push({ id: `du${row.uid}`, item: row.id, qty: 1, x, y: p.y + 0.15, z, fx: p.x, fy: p.y + 1, fz: p.z, t: 0, row });
+      env.events.push({ type: 'toast', key: 'toast.dropped', args: { item: row.id } });
+      return true;
+    }
+  }
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- tick
+
+const riding = new WeakMap<GameState, { x: number; z: number; m: number; t: number }>();
+/**
+ * Per-player tick: saddle wear by distance ridden (1 point per 25 m) and its comfort bonus (stamina while riding, by grade);
+ * plain durable rows that arrived through old code paths become unique instances (once a second).
+ */
+export function itemsTick(state: GameState, dt: number, events: GameEvent[]): void {
+  const p = state.player;
+  let r = riding.get(state);
+  if (!r) {
+    migrateItems(state); // first tick of this state: uid counter above every existing uid
+    riding.set(state, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0 }));
+  }
+  r.t += dt;
+  if (r.t >= 1) {
+    r.t = 0;
+    if (state.inventory.some((x) => x.uid === undefined && isDurable(x.id))) explode(state, state.inventory);
+  }
+  const d = Math.hypot(p.position.x - r.x, p.position.z - r.z);
+  r.x = p.position.x;
+  r.z = p.position.z;
+  if (!p.mounted || d > 20) return;
+  const saddle = state.inventory.find((x) => x.id === ('saddle' as ItemId) && x.uid !== undefined && (x.dur ?? 0) > 0);
+  if (!saddle) return;
+  state.vitals.stamina = Math.min(state.vitals.maxStamina, state.vitals.stamina + dt * 1.5 * GRADE_EFFECT[(saddle.g ?? 0) as Grade]!);
+  r.m += d;
+  if (r.m >= 25) {
+    const n = Math.floor(r.m / 25);
+    r.m -= n * 25;
+    wear(saddle as WearHolder, itemMax('saddle', (saddle.g ?? 0) as Grade), n, 'saddle', events);
+  }
+}
+

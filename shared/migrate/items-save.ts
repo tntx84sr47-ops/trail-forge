@@ -1,0 +1,14 @@
+/**
+ * T-18 save hook (ITEMS lane). Restores worn-gear grade/uid/durability, the uid counter and starting-tool wear,
+ * then migrates old saves (missing grade → Standard, missing durability → full; nothing is ever removed or downgraded).
+ */
+import type { GameState } from '../types.ts';
+import { migrateItems } from '../repair.ts';
+
+export function applyItemsSave(state: GameState, partial: Partial<GameState>, clone: <T>(v: T) => T): void {
+  if (partial.equipQ && typeof partial.equipQ === 'object') state.equipQ = clone(partial.equipQ);
+  else if (partial.equipment) state.equipQ = {}; // old save: equipped pieces get full-condition Standard instances below
+  if (typeof partial.itemSeq === 'number' && Number.isFinite(partial.itemSeq)) state.itemSeq = Math.max(state.itemSeq ?? 0, Math.floor(partial.itemSeq));
+  if (partial.toolDurability && typeof partial.toolDurability === 'object') state.toolDurability = { ...state.toolDurability, ...clone(partial.toolDurability) };
+  migrateItems(state);
+}

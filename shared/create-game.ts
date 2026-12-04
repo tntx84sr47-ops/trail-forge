@@ -1,7 +1,7 @@
 /** Shared game core — no DOM. */
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
-import { addGraded } from './inventory.ts';
-import { applyWear, repairQuote, craftDistribution, jobRoll, masteryScore, maxDurability, rollGrade, statMult, QUALITY_GEAR, type Grade } from './quality.ts';
+import { statMult } from './quality.ts';
+import { armorHit, craftOutput, itemsCommand, itemsTick, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
@@ -738,18 +738,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (placeId === 'workbench_3') state.workbenchTier = 3;
       questEmit(state, `build:${placeId}`, { events: pending });
       pending.push({ type: 'build', id: placeId });
-    } else if (r.qty > 0 && QUALITY_GEAR.has(r.output)) {
-      // T-18: quality-enabled gear. One deterministic roll per output unit; the workbench tier caps the grade (tier 1→Superior, 2→Masterwork, 3→Legendary).
-      const tier = Math.max(1, state.workbenchTier);
-      const cap = Math.min(4, tier + 1) as Grade;
-      const s = masteryScore({ station: tier / 3, level: Math.min(1, state.vitals.level / BALANCE.levelCap) });
-      const dist = craftDistribution(s, cap);
-      for (let i = 0; i < r.qty * qty; i++) {
-        const g = rollGrade(dist, jobRoll(seed, `${r.id}:${Math.floor(state.simTime * 10)}:${state.craftSeq ?? 0}`, i));
-        addGraded(state.inventory, r.output, g, maxDurability(100, g, 1));
-        pending.push({ type: 'toast', key: 'toast.crafted_grade', args: { item: r.output, grade: g } });
-      }
-      state.craftSeq = (state.craftSeq ?? 0) + 1;
+    } else if (craftOutput(state, r, qty, seed, pending)) { // ==== ITEMS ==== T-18 station wear + unique durable outputs
     } else if (r.qty > 0) {
       addItem(state.inventory, r.output, r.qty * qty);
     }
@@ -769,8 +758,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   function hurtPlayer(dmg: number, toastKey: string) {
     const A = BALANCE.fauna.aggro;
     const armor = Math.min(60, gearStat('armor')) / 100;
-    // T-18: worn armour pieces wear on hits (Family never breaks below 1; hardcore can reach 0, still repairable)
-    for (const q of Object.values(state.equipQ ?? {})) if (q) q.dur = applyWear(q.dur, 1, !isHardcore());
+    armorHit(state, pending); // ==== ITEMS ==== T-18 worn armour wears on damage taken
     let d = dmg * (1 - armor);
     const v = state.vitals;
     if (state.familyMode) {
@@ -934,6 +922,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
   function playerMeleeDamage(): number {
     const tool = equipped();
+    if (!weaponHit(state, tool, pending)) return 6; // ==== ITEMS ==== T-18 a hit wears the tool; broken = bare hands
     if (tool === 'axe' || tool === 'pick') return 18;
     if (tool === 'hammer') return 14;
     if (tool === 'sickle') return 10;
@@ -1234,16 +1223,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         for (let i = state.drops.length - 1; i >= 0; i--) {
           const d = state.drops[i]!;
           d.t += dt;
-          if (d.t > 180) {
+          if (d.t > 180 && !d.row) { // ==== ITEMS ==== a dropped unique item never expires
             state.drops.splice(i, 1);
             continue;
           }
           if (d.t < 0.7 || Math.hypot(d.x - state.player.position.x, d.z - state.player.position.z) > 1.3) continue;
-          if (!state.inventory.some((r) => r.id === d.item) && state.inventory.length >= bagCap()) {
+          if ((d.row || !state.inventory.some((r) => r.id === d.item)) && state.inventory.length >= bagCap()) { // ==== ITEMS ====
             if (d.t < 0.8) pending.push({ type: 'toast', key: 'toast.bag_full' });
             continue;
           }
-          addItem(state.inventory, d.item as never, d.qty);
+          if (d.row) { if (!state.inventory.some((r) => r.uid === d.row!.uid)) state.inventory.push(d.row); } else addItem(state.inventory, d.item as never, d.qty); // ==== ITEMS ====
           pending.push({ type: 'fx', name: 'gather', x: d.x, y: d.y + 0.3, z: d.z });
           state.drops.splice(i, 1);
         }
@@ -1391,6 +1380,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
       }
 
+      itemsTick(state, dt, pending); // ==== ITEMS ==== saddle wear by distance ridden, instance upkeep
       // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
       const v = state.vitals;
       const lvl = levelStats(v.level);
@@ -1910,6 +1900,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               );
               const helpers = (state.companion.helping && !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
               const out = cycleOutput(w.kind, state.vitals.level, state.toolLevels[tool] ?? 1, helpers);
+              { const tu = toolCycle(state, tool, pending); out.units *= tu.speed; out.yieldMul *= tu.yield; if (!tu.speed) finishWork(false); } // ==== ITEMS ====
               w.carryUnits += out.units;
               const units = Math.min(Math.floor(w.carryUnits + 1e-9), node.hp);
               w.carryUnits = Math.max(0, w.carryUnits - Math.floor(w.carryUnits + 1e-9));
@@ -1951,11 +1942,6 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                   if ((globalThis as { __TF_INSTANT_DROPS?: boolean }).__TF_INSTANT_DROPS) addItem(state.inventory, drop.id, items);
                   else (state.drops ??= []).push({ id: `d${uid++}`, item: drop.id, qty: items, x: dx, y: heightAt(dx, dz) + 0.15, z: dz, fx: node.x, fy: node.y + 1, fz: node.z, t: 0 });
                   w.total += items;
-                }
-                if (tool in state.toolDurability) {
-                  const left = (state.toolDurability[tool] ?? 100) - 1;
-                  state.toolDurability[tool] = Math.max(0, left);
-                  if (left === 0) pending.push({ type: 'toast', key: 'toast.tool_broke' });
                 }
                 gainXp(units * ((G.xpPerUnit as Record<string, number>)[w.kind] ?? 1));
                 state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle);
@@ -2104,6 +2090,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
         if (playerId !== state.activeId) return withPlayer(playerId, () => api.command(cmd, playerId));
       }
+      { const ir = itemsCommand(state, cmd as never, { events: pending, bagCap }); if (ir !== undefined) return ir; } // ==== ITEMS ====
       switch (cmd.type) {
         case 'move':
           walkDriven = false;
@@ -2121,63 +2108,6 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'crouch':
           state.player.crouching = cmd.on;
           break;
-        case 'equip': {
-          const it = ITEMS[cmd.itemId] as { gear?: GearSlot } | undefined;
-          if (!it?.gear) break;
-          const plainRow = state.inventory.find((r) => r.id === cmd.itemId && r.g === undefined && r.dur === undefined);
-          const gradedRow = plainRow ? undefined : state.inventory.filter((r) => r.id === cmd.itemId && r.dur !== undefined).sort((a, b) => (b.g ?? 0) - (a.g ?? 0))[0];
-          if (!plainRow && !gradedRow) break;
-          if (plainRow) takeItem(state.inventory, cmd.itemId, 1);
-          else state.inventory.splice(state.inventory.indexOf(gradedRow!), 1);
-          const prev = state.equipment[it.gear];
-          const prevQ = state.equipQ?.[it.gear];
-          if (prev) {
-            if (prevQ) addGraded(state.inventory, prev, prevQ.g, prevQ.dur);
-            else addItem(state.inventory, prev, 1);
-          }
-          state.equipment[it.gear] = cmd.itemId;
-          state.equipQ ??= {};
-          if (gradedRow) state.equipQ[it.gear] = { g: (gradedRow.g ?? 0) as Grade, dur: gradedRow.dur! };
-          else delete state.equipQ[it.gear];
-          pending.push({ type: 'toast', key: 'toast.equipped' });
-          break;
-        }
-        case 'repair': {
-          // Target: a worn slot or a graded inventory row. Workshop (workbench near) restores fully, otherwise a limited field repair.
-          const row = cmd.slot ? undefined : state.inventory[cmd.index ?? -1] ?? state.inventory.find((r) => r.id === cmd.itemId && r.dur !== undefined);
-          const worn = cmd.slot ? state.equipQ?.[cmd.slot] : undefined;
-          const tgt = worn ?? (row && row.dur !== undefined ? row : undefined);
-          if (!tgt) break;
-          const g = ((worn ? worn.g : row!.g) ?? 0) as Grade;
-          const max = maxDurability(100, g, 1);
-          const cur = worn ? worn.dur : row!.dur!;
-          const quote = repairQuote(cur, max, g, 4, nearStation(state, 'workbench'));
-          if (quote.restore <= 0) break;
-          if (!takeItem(state.inventory, 'scrap' as ItemId, quote.cost)) {
-            pending.push({ type: 'toast', key: 'toast.need' });
-            break;
-          }
-          if (worn) worn.dur = cur + quote.restore;
-          else row!.dur = cur + quote.restore;
-          pending.push({ type: 'toast', key: 'toast.repaired' });
-          break;
-        }
-        case 'unequip': {
-          const id = state.equipment[cmd.slot];
-          if (!id) break;
-          if (!state.inventory.some((r) => r.id === id) && state.inventory.length >= bagCap()) {
-            pending.push({ type: 'toast', key: 'toast.bag_full' });
-            break;
-          }
-          delete state.equipment[cmd.slot];
-          const q = state.equipQ?.[cmd.slot];
-          if (q) {
-            addGraded(state.inventory, id, q.g, q.dur);
-            delete state.equipQ![cmd.slot];
-          } else addItem(state.inventory, id, 1);
-          pending.push({ type: 'toast', key: 'toast.unequipped' });
-          break;
-        }
         case 'useItem': {
           const use = (ITEMS[cmd.itemId] as { use?: { hunger?: number; thirst?: number; hp?: number } } | undefined)?.use;
           if (!use) break;

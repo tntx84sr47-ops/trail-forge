@@ -183,7 +183,7 @@ describe('craft', () => {
       { id: 'stone', qty: 10 },
     ];
     g.command({ type: 'craft', recipeId: 'craft_hammer' });
-    expect(itemQty(g.state.inventory, 'hammer')).toBe(1);
+    expect(g.state.inventory.filter((r) => r.id === 'hammer').length).toBe(1); // T-18: a crafted hammer is a unique instance
   });
   it('all recipes valid', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(4);

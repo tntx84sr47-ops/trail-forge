@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { itemQty } from '../shared/inventory.ts';
+import { countItem, itemQty } from '../shared/inventory.ts';
 
 type G = ReturnType<typeof createGame>;
 const fresh = () => createGame({ seed: 9, mapId: 'moontrail' } as never) as G;
@@ -12,10 +12,10 @@ describe('equipment and item use', () => {
     s.inventory.push({ id: 'hide_vest', qty: 1 });
     g.command({ type: 'equip', itemId: 'hide_vest' } as never);
     expect(s.equipment.chest).toBe('hide_vest');
-    expect(itemQty(s.inventory, 'hide_vest')).toBe(0);
+    expect(countItem(s.inventory, 'hide_vest')).toBe(0); // T-18: gear is a unique instance row
     g.command({ type: 'unequip', slot: 'chest' } as never);
     expect(s.equipment.chest).toBeUndefined();
-    expect(itemQty(s.inventory, 'hide_vest')).toBe(1);
+    expect(countItem(s.inventory, 'hide_vest')).toBe(1);
   });
 
   it('eating meat raises hunger and uses one piece', () => {
@@ -37,7 +37,7 @@ describe('equipment and item use', () => {
     expect(itemQty(s.inventory, 'hide')).toBe(3);
     s.inventory.push({ id: 'fiber', qty: 2 });
     g.command({ type: 'craft', recipeId: 'craft_hide_vest' } as never);
-    expect(itemQty(s.inventory, 'hide_vest')).toBe(1);
+    expect(countItem(s.inventory, 'hide_vest')).toBe(1);
   });
 });
 
