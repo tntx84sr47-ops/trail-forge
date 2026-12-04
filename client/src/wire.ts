@@ -8,6 +8,7 @@ import type { WorldMusic } from './g6/world-music';
 import { setWeather, weatherModel, type WeatherKind } from './g6/weather-model';
 import type { WeatherView } from './g6/weather-view';
 import { createSeasonUniforms, installSeasonCover, type SeasonMaterial } from './g6/season-material';
+import type { LiteFactory } from './wire-village';
 
 /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
@@ -296,13 +297,26 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       if (vlLoading) return;
       vlLoading = true;
       void import('./wire-village')
-        .then((m) => {
-          vlStage = m.createVillageStage({ game: ctx.game, scene: ctx.scene, drawCalls: ctx.drawCalls, sound: villageSound });
+        .then(async (m) => {
+          const lite = await loadLiteRig();
+          vlStage = m.createVillageStage({ game: ctx.game, scene: ctx.scene, drawCalls: ctx.drawCalls, sound: villageSound, lite });
         })
         .catch((e) => errors.push(`village: ${String(e)}`));
       return;
     }
     vlStage.update(dt);
+  };
+
+  /** ?litevillagers=1 uses the T31B light rig when its files are on this branch (glob is empty otherwise, baseline stays). */
+  const loadLiteRig = async (): Promise<LiteFactory | undefined> => {
+    if (new URLSearchParams(location.search).get('litevillagers') !== '1') return undefined;
+    const mods = import.meta.glob<{ createLiteVillager: LiteFactory }>('./render/gfx/villager-lite.ts');
+    const load = Object.values(mods)[0];
+    if (!load) {
+      errors.push('village: ?litevillagers=1 but villager-lite.ts is not on this branch, using the baseline rig');
+      return undefined;
+    }
+    return (await load()).createLiteVillager;
   };
 
   const toastAt: Record<string, number> = {};

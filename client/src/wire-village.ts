@@ -12,7 +12,17 @@ import type { Activity, Motion, VillageId } from './g6/village-model';
 import { G6_VILLAGE, TIER_DENSITY, lifePoints, nearestLifeVillage, type LifePoint } from './village-life-model';
 import type { VillageState } from '@shared/villages/types.ts';
 
+/** Opt-in light rig (T31B candidate, ?litevillagers=1). Structural type so main does not depend on the candidate files. */
+export interface LiteActor {
+  group: THREE.Group;
+  pose(m: { torso: number; left: number; right: number; legL: number; legR: number; head: number }): void;
+  dispose(): void;
+}
+export type LiteFactory = (seed: number, job: string, body: 'adult' | 'child' | 'elder') => LiteActor;
+
 export interface VillageStageCtx {
+  /** When set, extras use this rig (1 call each) instead of createNpcMesh (12 calls each). */
+  lite?: LiteFactory;
   game: {
     state: { quality: string; batterySaver?: boolean; timeOfDay: number; player: { position: { x: number; z: number } }; villages: VillageState[]; resources?: readonly { x: number; z: number }[] };
     heightAt(x: number, z: number): number;
@@ -26,7 +36,7 @@ export interface VillageStageCtx {
 
 export interface VillageStage {
   update(dt: number): void;
-  probe(): { sounds: number; village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] };
+  probe(): { sounds: number; village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; lite: boolean; at: { x: number; z: number }[] };
   dispose(): void;
 }
 
@@ -37,6 +47,9 @@ const SACK_JOBS: ReadonlySet<Activity> = new Set(['carry', 'sort_goods', 'feed_h
 const DECLARED_CALLS = 3;
 const REAL_CALLS = 12;
 const MAX_EXTRAS = 3;
+/** Light rig: one SkinnedMesh, one material. Count measured with renderer.info, see docs/qa/G02-LITE-VILLAGERS.md. */
+const LITE_CALLS = 1;
+const LITE_MAX = 8;
 const CALL_CEILING = 135;
 
 const roleFor = (job: Activity): NpcState['role'] => (job === 'trade' ? 'trader' : job === 'feed_horse' || job === 'feed_chickens' ? 'rancher' : job === 'chase' ? 'child' : job === 'sit_fire' ? 'elder' : 'migrant');
@@ -48,14 +61,49 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
 
   let current: string | null = null;
   let points: (LifePoint | null)[] = [];
-  const views: { g: THREE.Group; shown: boolean; j: RigJoints }[] = [];
+  const views: { g: THREE.Object3D; shown: boolean; sig: () => number }[] = [];
   let life: VillageLife | null = null;
   let lastCalls = 100;
   let probeCalls = 0;
   let sounds = 0;
 
+  const hashSeed = (id: string, index: number): number => {
+    let h = 2166136261;
+    for (const c of `${id}:${index}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return h >>> 0;
+  };
+  const createLiteActor = (id: VillageId, job: Activity, index: number) => {
+    const body = job === 'chase' ? 'child' : job === 'sit_fire' ? 'elder' : 'adult';
+    const a = ctx.lite!(hashSeed(id, index), job, body);
+    let last = 0;
+    a.group.visible = false;
+    group.add(a.group);
+    const rec = { g: a.group as THREE.Object3D, shown: false, sig: () => last };
+    views.push(rec);
+    const dead = !points[index];
+    return {
+      calls: LITE_CALLS,
+      position(x: number, y: number, z: number, yaw: number) {
+        a.group.position.set(x, y, z);
+        a.group.rotation.y = yaw;
+      },
+      pose(p: Motion) {
+        a.pose(p);
+        last = p.right + p.torso;
+      },
+      visible(v: boolean) {
+        rec.shown = v && !dead;
+        a.group.visible = rec.shown;
+      },
+      dispose() {
+        a.dispose();
+      },
+    };
+  };
+
   const host = {
-    createActor(_id: VillageId, job: Activity, _prop: unknown, index: number) {
+    createActor(id: VillageId, job: Activity, _prop: unknown, index: number) {
+      if (ctx.lite) return createLiteActor(id, job, index);
       const n = { role: roleFor(job), mood: 'idle', gender: index % 2 ? 'f' : 'm', palette: index * 3 + 1 } as unknown as NpcState;
       const g = createNpcMesh(n);
       const poser = g.userData.poser as Poser;
@@ -67,7 +115,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       g.traverse((o) => ((o as THREE.Mesh).castShadow = false));
       g.visible = false;
       group.add(g);
-      const rec = { g, shown: false, j };
+      const rec = { g: g as THREE.Object3D, shown: false, sig: () => j.armR.shoulder.rotation.x + j.torso.rotation.x };
       views.push(rec);
       const dead = !points[index];
       return {
@@ -146,7 +194,8 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       if (!current || !life) return;
       const p = s.player.position;
       life.update(dt, s.timeOfDay, p, 0);
-      const allowed = Math.max(0, Math.min(MAX_EXTRAS, Math.floor((CALL_CEILING - Math.max(0, lastCalls - probeCalls)) / REAL_CALLS)));
+      const perActor = ctx.lite ? LITE_CALLS : REAL_CALLS;
+      const allowed = Math.max(0, Math.min(ctx.lite ? LITE_MAX : MAX_EXTRAS, Math.floor((CALL_CEILING - Math.max(0, lastCalls - probeCalls)) / perActor)));
       let n = 0;
       for (const v of views) {
         if (!v.shown) continue;
@@ -155,10 +204,10 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
           v.g.visible = false;
         }
       }
-      probeCalls = n > allowed ? allowed * REAL_CALLS : n * REAL_CALLS;
+      probeCalls = (n > allowed ? allowed : n) * perActor;
     },
     probe() {
-      return { sounds, village: current, shown: views.filter((v) => v.shown).length, total: views.length, calls: probeCalls, at: views.filter((v) => v.shown).map((v) => ({ x: v.g.position.x, z: v.g.position.z })), free: points.filter(Boolean).length, prev: lastCalls, sig: views.reduce((a, v) => a + (v.shown ? v.j.armR.shoulder.rotation.x + v.j.torso.rotation.x : 0), 0) };
+      return { sounds, village: current, shown: views.filter((v) => v.shown).length, total: views.length, calls: probeCalls, at: views.filter((v) => v.shown).map((v) => ({ x: v.g.position.x, z: v.g.position.z })), free: points.filter(Boolean).length, prev: lastCalls, sig: views.reduce((a, v) => a + (v.shown ? v.sig() : 0), 0), lite: !!ctx.lite };
     },
     dispose() {
       stop();

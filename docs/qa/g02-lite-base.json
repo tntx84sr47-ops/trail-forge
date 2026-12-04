@@ -1,0 +1,57 @@
+[
+ {
+  "mode": "base",
+  "village": "lakeside",
+  "shown": 2,
+  "total": 8,
+  "declaredBudgetCalls": 24,
+  "frameCalls": 102,
+  "extrasCalls": 23,
+  "extrasTris": 4408,
+  "frameTris": 128579,
+  "p50": 250.00000000000182,
+  "p95": 266.70000000000437,
+  "mean": 257.5822222222222,
+  "heapMB": 42.629241943359375,
+  "errors": []
+ },
+ {
+  "mode": "base",
+  "village": "ridge",
+  "shown": 3,
+  "total": 8,
+  "declaredBudgetCalls": 36,
+  "frameCalls": 128,
+  "extrasCalls": 38,
+  "extrasTris": 6644,
+  "frameTris": 76185,
+  "p50": 199.89999999999418,
+  "p95": 200.10000000000582,
+  "mean": 192.12222222222218,
+  "heapMB": 42.629241943359375,
+  "errors": []
+ },
+ {
+  "mode": "base",
+  "village": "forest",
+  "shown": 0,
+  "total": 8,
+  "declaredBudgetCalls": 0,
+  "frameCalls": 133,
+  "extrasCalls": 0,
+  "extrasTris": 0,
+  "frameTris": 154283,
+  "p50": 283.29999999998836,
+  "p95": 283.4000000000233,
+  "mean": 276.5633333333333,
+  "heapMB": 42.629241943359375,
+  "errors": []
+ },
+ {
+  "mode": "base",
+  "dispose": {
+   "extrasBefore": 8,
+   "extrasAfter": 8
+  }
+ }
+]
