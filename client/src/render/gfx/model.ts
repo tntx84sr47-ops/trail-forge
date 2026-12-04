@@ -30,6 +30,15 @@ export function cellRandom(x:number,z:number,slot:number,salt=0):number{
   h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b);
   return ((h^(h>>>16))>>>0)/4294967296;
 }
+/** Stable world-cell priority: a capped cover pass must not favor one side of the player. */
+export function groundCoverCells(mx:number,mz:number,span:number,seed:number){
+  const cells:{ix:number;iz:number;rank:number}[]=[];
+  for(let i=-span;i<=span;i++)for(let j=-span;j<=span;j++){
+    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
+    cells.push({ix,iz,rank:cellRandom(ix,iz,123,seed)});
+  }
+  return cells.sort((a,b)=>a.rank-b.rank||a.ix-b.ix||a.iz-b.iz);
+}
 export function pointSegmentDistance(x:number,z:number,ax:number,az:number,bx:number,bz:number){
   const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/Math.max(.00001,dx*dx+dz*dz));
   return Math.hypot(x-ax-t*dx,z-az-t*dz);

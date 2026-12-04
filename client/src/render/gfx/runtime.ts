@@ -5,7 +5,7 @@ import type { SkyRig } from '../sky';
 import type { Q } from '../quality';
 import {applyWind} from '../wind';
 import {setGrassArt} from './grass-shape';
-import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
+import {art,nextGraphics,cellRandom,groundCoverCells,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
 
 const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
@@ -73,8 +73,8 @@ class GroundCover {
   const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
   const cap=q==='high'?8000:4800,d=this.dummy;let n=0;
-  for(let i=-span;i<=span&&n<cap;i++)for(let j=-span;j<=span&&n<cap;j++){
-   const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
+  for(const {ix,iz} of groundCoverCells(mx,mz,span,st.seed)){
+   if(n>=cap)break;
    for(let k=0;k<(q==='high'?12:8)&&n<cap;k++){
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
     if(Math.hypot(x-mx,z-mz)>radius||Math.hypot(x-st.camp.x,z-st.camp.z)<12||Math.hypot(x-st.lake.x,z-st.lake.z)<96||nearRoads.some(r=>pointSegmentDistance(x,z,...r)<3)||nearbyBuilds.some(b=>Math.hypot(x-b.x,z-b.z)<2.7)||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<14))continue;
