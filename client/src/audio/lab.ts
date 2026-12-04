@@ -13,7 +13,7 @@ export function reviewReport(reviews:Partial<Record<SoundName,Review>>):string{
 }
 function readReviews(){try{return parseReviews(localStorage.getItem(KEY));}catch{return {};}}
 /** Lab is deliberately English-only, per A2. Locale argument retained for A1 integration. */
-export function mountAudioLab(sfx:Sfx,ambience:Ambience,_locale:'ru'|'en'):void{
+export function mountAudioLab(_sfx:Sfx,ambience:Ambience,_locale:'ru'|'en'):void{
   const root=document.createElement('main');root.id='audio-lab';root.style.cssText='position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#18261e;color:#f3e4cc;padding:16px;font:16px system-ui;touch-action:pan-y';
   const h=document.createElement('h1');h.textContent='Audio Lab — A2';root.append(h);
   const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Tap Play. Rate the sound after listening.';root.append(status);
@@ -35,7 +35,24 @@ export function mountAudioLab(sfx:Sfx,ambience:Ambience,_locale:'ru'|'en'):void{
     const row=document.createElement('section');row.style.cssText='border-bottom:1px solid #526052;padding:9px 0';const title=document.createElement('code');title.textContent=name;row.append(title);
     const controls=document.createElement('div');controls.style.cssText='display:flex;align-items:center;gap:4px';
     const current=reviews[name]??{vote:'',note:''};
-    const play=button('Play',()=>{void unlock().then(()=>{const p=profile();if(((name==='animal-wolf'||name==='music-pad-tension')&&!hardcore)||(name==='low-hp-heartbeat'&&!p.adult)){status.textContent='Restricted to an eligible adult profile.';return;}void audioEngine.prepare(name).then(()=>{sfx.play(name);status.textContent=name;});});});
+    const play=button('Play',()=>{
+      // A single preview must not wait for three unrelated ambience-bed buffers.
+      // Report success only when WebAudio actually schedules the selected source.
+      status.textContent='Preparing '+name+'…';
+      void (async()=>{
+        await audioEngine.ensure();
+        const p=profile();
+        if(!p.allowed)hardcore=false;
+        if(((name==='animal-wolf'||name==='music-pad-tension')&&!hardcore)||(name==='low-hp-heartbeat'&&!p.adult)){
+          status.textContent='Restricted to an eligible adult profile.';return;
+        }
+        audioEngine.configure(volume,false,true,false,hardcore&&p.allowed,p.adult);
+        if(audioEngine.ctx?.state!=='running'){status.textContent='Audio unavailable: tap again to unlock.';return;}
+        const buffer=await audioEngine.prepare(name);
+        if(!buffer){status.textContent='Could not prepare '+name+'.';return;}
+        status.textContent=audioEngine.play(name)?name:'Could not start '+name+'. Try again.';
+      })().catch(err=>{status.textContent='Audio preview error: '+(err instanceof Error?err.message:String(err));});
+    });
     const vote=(value:'👍'|'👎')=>{current.vote=current.vote===value?'':value;reviews[name]=current;save();up.setAttribute('aria-pressed',String(current.vote==='👍'));down.setAttribute('aria-pressed',String(current.vote==='👎'));up.style.background=current.vote==='👍'?'#396c44':'#604727';down.style.background=current.vote==='👎'?'#8b4340':'#604727';update();};
     const up=button('👍',()=>vote('👍')),down=button('👎',()=>vote('👎'));up.setAttribute('aria-label',`Like ${name}`);down.setAttribute('aria-label',`Dislike ${name}`);up.setAttribute('aria-pressed',String(current.vote==='👍'));down.setAttribute('aria-pressed',String(current.vote==='👎'));if(current.vote==='👍')up.style.background='#396c44';if(current.vote==='👎')down.style.background='#8b4340';
     const note=document.createElement('input');note.type='text';note.maxLength=180;note.placeholder='Short note';note.value=current.note;note.setAttribute('aria-label',`Note for ${name}`);note.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:44px;margin:4px 0;font-size:16px;color:#fff;background:#26362b;border:1px solid #75836d;border-radius:6px;padding:8px';note.oninput=()=>{current.note=note.value;reviews[name]=current;save();};controls.append(play,up,down);row.append(controls,note);root.append(row);
