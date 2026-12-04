@@ -20,11 +20,13 @@ export interface VillageStageCtx {
   };
   scene: THREE.Object3D;
   drawCalls?: () => number;
+  /** Positional job sound (G6 village-* clips); the caller decides whether audio is allowed. */
+  sound?: (id: string, x: number, y: number, z: number, gain: number) => void;
 }
 
 export interface VillageStage {
   update(dt: number): void;
-  probe(): { village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] };
+  probe(): { sounds: number; village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] };
   dispose(): void;
 }
 
@@ -50,6 +52,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
   let life: VillageLife | null = null;
   let lastCalls = 100;
   let probeCalls = 0;
+  let sounds = 0;
 
   const host = {
     createActor(_id: VillageId, job: Activity, _prop: unknown, index: number) {
@@ -103,6 +106,10 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       return { x: p?.x ?? 0, y: 0, z: p?.z ?? 0, yaw: p?.yaw ?? 0 };
     },
     heightAt: (x: number, z: number) => ctx.game.heightAt(x, z),
+    emitSound: (id: string, x: number, y: number, z: number, gain: number) => {
+      sounds++;
+      ctx.sound?.(id, x, y, z, gain);
+    },
   };
 
   let evalT = 0;
@@ -151,7 +158,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       probeCalls = n > allowed ? allowed * REAL_CALLS : n * REAL_CALLS;
     },
     probe() {
-      return { village: current, shown: views.filter((v) => v.shown).length, total: views.length, calls: probeCalls, at: views.filter((v) => v.shown).map((v) => ({ x: v.g.position.x, z: v.g.position.z })), free: points.filter(Boolean).length, prev: lastCalls, sig: views.reduce((a, v) => a + (v.shown ? v.j.armR.shoulder.rotation.x + v.j.torso.rotation.x : 0), 0) };
+      return { sounds, village: current, shown: views.filter((v) => v.shown).length, total: views.length, calls: probeCalls, at: views.filter((v) => v.shown).map((v) => ({ x: v.g.position.x, z: v.g.position.z })), free: points.filter(Boolean).length, prev: lastCalls, sig: views.reduce((a, v) => a + (v.shown ? v.j.armR.shoulder.rotation.x + v.j.torso.rotation.x : 0), 0) };
     },
     dispose() {
       stop();

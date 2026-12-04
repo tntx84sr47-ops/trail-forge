@@ -3,7 +3,7 @@ import { launch } from './helpers/touch';
 
 /** T-5 stage 4: G6 village-life extras wired in (visual only). 956x440, SwiftShader: proves wiring/state/pose, not GPU cost. */
 const VP = { width: 956, height: 440 };
-type Probe = { village: { village: string | null; shown: number; total: number; calls: number } };
+type Probe = { village: { sounds?: number; village: string | null; shown: number; total: number; calls: number } };
 
 const probe = (page: Page) => page.evaluate(() => (window as unknown as { __tfWire: { probe(): Probe; errors: string[] } }).__tfWire.probe().village);
 
@@ -52,6 +52,7 @@ test('T5-village: extras appear in the nearest village, pose moves, none away fr
     await page.waitForTimeout(350);
   }
   expect(sigs.size, 'job motion changes the joints over time').toBeGreaterThan(2);
+  await expect.poll(async () => (await probe(page)).sounds ?? 0, { timeout: 30_000, intervals: [500] }, ).toBeGreaterThan(0);
   const near = (await probe(page)).at[0]!;
   await page.evaluate(([x, z]) => {
     const tf = (window as any).__tf;

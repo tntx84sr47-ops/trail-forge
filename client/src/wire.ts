@@ -44,7 +44,7 @@ export interface WorldWire {
   playCutscene(id: string): Promise<void>;
   skipCutscene(): void;
   readonly cutsceneActive: boolean;
-  probe(): { music: { on: boolean; theme: string; part: string; intensity: number; voices: number }; village: { village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] } };
+  probe(): { music: { on: boolean; theme: string; part: string; intensity: number; voices: number }; village: { sounds?: number; village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] } };
   dispose(): void;
 }
 
@@ -284,6 +284,37 @@ export function wireWorld(ctx: WireCtx): WorldWire {
     if (next) void csStart(next);
   };
 
+  let sfx: import('./g6/world-sfx').WorldSfx | null = null;
+  let sfxLoading = false;
+  let sfxVoices = 0;
+  const villageSound = (id: string, x: number, y: number, z: number, gain: number) => {
+    const c = audioEngine.ctx;
+    const bus = audioEngine.effects;
+    const st = ctx.game.state;
+    if (!c || !bus || c.state !== 'running' || st.audio.muted || st.batterySaver) return;
+    if (!sfx) {
+      if (sfxLoading) return;
+      sfxLoading = true;
+      void import('./g6/world-sfx')
+        .then((m) => {
+          sfx = new m.WorldSfx({
+            context: c,
+            bus,
+            asset: (p) => `${import.meta.env.BASE_URL ?? './'}assets/${p}`,
+            reserve: (n) => (sfxVoices + n <= 2 ? ((sfxVoices += n), true) : false),
+            release: (n) => {
+              sfxVoices = Math.max(0, sfxVoices - n);
+            },
+          });
+        })
+        .catch((e) => errors.push(`village-sfx: ${String(e)}`));
+      return;
+    }
+    void sfx.play(id, gain, { x, y, z }).catch((e) => {
+      if (errors.length < 8) errors.push(`village-sfx: ${String(e)}`);
+    });
+  };
+
   let vlStage: import('./wire-village').VillageStage | null = null;
   let vlLoading = false;
   const villageOff = new URLSearchParams(location.search).has('nog6village');
@@ -294,7 +325,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       vlLoading = true;
       void import('./wire-village')
         .then((m) => {
-          vlStage = m.createVillageStage({ game: ctx.game, scene: ctx.scene, drawCalls: ctx.drawCalls });
+          vlStage = m.createVillageStage({ game: ctx.game, scene: ctx.scene, drawCalls: ctx.drawCalls, sound: villageSound });
         })
         .catch((e) => errors.push(`village: ${String(e)}`));
       return;
