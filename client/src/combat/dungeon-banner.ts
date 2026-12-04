@@ -55,7 +55,11 @@ export class DungeonBanner {
 
   show(name: string, family: boolean): void {
     const text = DungeonBanner.text(name, family, getLocale() === 'ru');
-    if (!text) return;
+    if (text) this.say(text);
+  }
+
+  /** Show a ready line (B1 K6 capture hints reuse the same banner). */
+  say(text: string): void {
     if (!this.el) {
       this.el = document.createElement('div');
       this.el.id = 'b1DungeonBanner';

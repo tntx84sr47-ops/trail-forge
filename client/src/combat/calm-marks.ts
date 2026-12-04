@@ -13,6 +13,8 @@ interface Mark {
   el: HTMLDivElement;
   t: number;
   lift: number;
+  /** Fixed world spot (B1 K6 capture marks over animals drawn by another lane). */
+  at?: THREE.Vector3;
 }
 
 export class CalmMarks {
@@ -25,6 +27,14 @@ export class CalmMarks {
     this.layer.id = 'b1CalmMarks';
     Object.assign(this.layer.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: '60', overflow: 'hidden' });
     document.body.appendChild(this.layer);
+  }
+
+  /** A mark at a fixed world spot (B1 K6: over an animal; the herd renderer is not in this lane). */
+  addAt(x: number, y: number, z: number, text: string): void {
+    this.add('@', text, false);
+    const m = this.marks[this.marks.length - 1]!;
+    m.at = new THREE.Vector3(x, y, z);
+    m.lift = 0.4;
   }
 
   add(uid: string, text: string, boss: boolean): void {
@@ -68,7 +78,7 @@ export class CalmMarks {
     for (let i = this.marks.length - 1; i >= 0; i--) {
       const m = this.marks[i]!;
       m.t -= dt;
-      const p = posOf(m.uid);
+      const p = m.at ?? posOf(m.uid);
       if (m.t <= 0 || !p) {
         m.el.remove();
         this.marks.splice(i, 1);

@@ -16,6 +16,7 @@ import { tickArenas } from './combat/arenas.ts';
 // ==== COMBAT begin ====
 import { meleeStrike } from './combat/strike.ts';
 import { tickDungeons } from './combat/dungeons.ts';
+import { captureHit, tickCapture } from './combat/capture.ts';
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -1256,6 +1257,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               hit = true;
               break;
             }
+            if (captureHit(state, a, pr.kind === 'net' ? 'net' : 'dart', { events: pending }) !== 'capture') { hit = true; break; } // ==== COMBAT ==== K6 alert → calm → captured
             const dist = Math.hypot(a.x - state.player.position.x, a.z - state.player.position.z);
             const score = Math.max(5, Math.round(40 - dist));
             state.captureScore += score;
@@ -1625,6 +1627,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickMobs(state, dt, { events: pending, heightAt });
       tickArenas(state, dt, { events: pending, heightAt });
       tickDungeons(state, dt, { events: pending, heightAt }); // ==== COMBAT ==== K4 dungeon runs
+      tickCapture(state, dt, { events: pending }); // ==== COMBAT ==== K6 capture states
       tickBosses(state, dt, { events: pending, heightAt });
       tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
