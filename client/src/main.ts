@@ -1419,7 +1419,7 @@ function frame(now: number) {
     ssaoPass?.enabled &&
     !/mobile|android|iphone|ipad/i.test(navigator.userAgent)
   );
-  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft);
+  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
   composerActive = useComposer;
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
