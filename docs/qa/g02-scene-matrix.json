@@ -1,0 +1,2178 @@
+{
+  "renderer": "SwiftShader",
+  "physicalPhone": false,
+  "quality": "low",
+  "frames": 40,
+  "rows": [
+    {
+      "id": "camp",
+      "weather": "clear",
+      "tod": 0.4,
+      "calls": 94,
+      "tris": 120869,
+      "geometries": 230,
+      "textures": 42,
+      "rain": 0,
+      "shadows": false,
+      "bosses": [],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 60314
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "undergrowth",
+          "type": "Group",
+          "calls": 6,
+          "tris": 11722
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "grass",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 6556
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "camp-props",
+          "type": "Group",
+          "calls": 12,
+          "tris": 708
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 11,
+          "tris": 1614
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 9,
+          "tris": 316
+        },
+        {
+          "name": "char-jacqueline-ai",
+          "type": "Group",
+          "calls": 8,
+          "tris": 1460
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 50,
+          "textureBytes": 163100522,
+          "geometries": 344,
+          "geometryBytes": 5843392,
+          "top": [
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 42,
+          "geometries": 230
+        }
+      },
+      "p50": 233.3000000000011,
+      "p95": 250,
+      "mean": 231.2425,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    },
+    {
+      "id": "forest",
+      "weather": "clear",
+      "tod": 0.4,
+      "calls": 118,
+      "tris": 111585,
+      "geometries": 290,
+      "textures": 46,
+      "rain": 0,
+      "shadows": false,
+      "bosses": [],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 43198
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "reeds",
+          "type": "Group",
+          "calls": 3,
+          "tris": 7776
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 8,
+          "tris": 6941
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 30,
+          "tris": 4008
+        },
+        {
+          "name": "g6-village-life",
+          "type": "Group",
+          "calls": 24,
+          "tris": 4936
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 17,
+          "tris": 4752
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 8,
+          "tris": 6941
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 50,
+          "textureBytes": 163100522,
+          "geometries": 343,
+          "geometryBytes": 5846698,
+          "top": [
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 46,
+          "geometries": 290
+        }
+      },
+      "p50": 250,
+      "p95": 266.70000000000437,
+      "mean": 254.98999999999995,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    },
+    {
+      "id": "shore",
+      "weather": "clear",
+      "tod": 0.4,
+      "calls": 67,
+      "tris": 128227,
+      "geometries": 335,
+      "textures": 46,
+      "rain": 0,
+      "shadows": false,
+      "bosses": [],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 78913
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "reeds",
+          "type": "Group",
+          "calls": 3,
+          "tris": 11664
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "lake",
+          "type": "Group",
+          "calls": 2,
+          "tris": 5088
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 16,
+          "tris": 2736
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 13,
+          "tris": 2862
+        },
+        {
+          "name": "char-jacqueline-ai",
+          "type": "Group",
+          "calls": 8,
+          "tris": 1460
+        },
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 78913
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 50,
+          "textureBytes": 163100522,
+          "geometries": 330,
+          "geometryBytes": 5801330,
+          "top": [
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 46,
+          "geometries": 335
+        }
+      },
+      "p50": 216.6999999999971,
+      "p95": 233.3000000000029,
+      "mean": 219.99250000000012,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    },
+    {
+      "id": "village",
+      "weather": "clear",
+      "tod": 0.4,
+      "calls": 123,
+      "tris": 133477,
+      "geometries": 387,
+      "textures": 46,
+      "rain": 0,
+      "shadows": false,
+      "bosses": [],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 78913
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 34,
+          "tris": 6764
+        },
+        {
+          "name": "lake",
+          "type": "Group",
+          "calls": 2,
+          "tris": 5088
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 34,
+          "tris": 6764
+        },
+        {
+          "name": "g6-village-life",
+          "type": "Group",
+          "calls": 23,
+          "tris": 4408
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 17,
+          "tris": 4736
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "char-jacqueline-ai",
+          "type": "Group",
+          "calls": 8,
+          "tris": 1460
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 50,
+          "textureBytes": 163100522,
+          "geometries": 322,
+          "geometryBytes": 5537130,
+          "top": [
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 46,
+          "geometries": 387
+        }
+      },
+      "p50": 250,
+      "p95": 266.6999999999971,
+      "mean": 249.99249999999992,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    },
+    {
+      "id": "rain",
+      "weather": "rain",
+      "tod": 0.4,
+      "calls": 95,
+      "tris": 119055,
+      "geometries": 444,
+      "textures": 46,
+      "rain": 0.647,
+      "shadows": false,
+      "bosses": [],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 60314
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "undergrowth",
+          "type": "Group",
+          "calls": 6,
+          "tris": 11722
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "grass",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 6556
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 20,
+          "tris": 2046
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "camp-props",
+          "type": "Group",
+          "calls": 12,
+          "tris": 708
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 9,
+          "tris": 316
+        },
+        {
+          "name": "char-jacqueline-ai",
+          "type": "Group",
+          "calls": 8,
+          "tris": 1460
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 50,
+          "textureBytes": 163100522,
+          "geometries": 349,
+          "geometryBytes": 6194212,
+          "top": [
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 46,
+          "geometries": 444
+        }
+      },
+      "p50": 233.3000000000029,
+      "p95": 250,
+      "mean": 232.90749999999971,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    },
+    {
+      "id": "night",
+      "weather": "clear",
+      "tod": 0.03,
+      "calls": 85,
+      "tris": 118123,
+      "geometries": 446,
+      "textures": 46,
+      "rain": 0.003,
+      "shadows": false,
+      "bosses": [],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 60314
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "undergrowth",
+          "type": "Group",
+          "calls": 6,
+          "tris": 11722
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "grass",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 6556
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "camp-props",
+          "type": "Group",
+          "calls": 12,
+          "tris": 708
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 11,
+          "tris": 1594
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 9,
+          "tris": 316
+        },
+        {
+          "name": "char-jacqueline-ai",
+          "type": "Group",
+          "calls": 8,
+          "tris": 1460
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 50,
+          "textureBytes": 163100522,
+          "geometries": 348,
+          "geometryBytes": 6238984,
+          "top": [
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 46,
+          "geometries": 446
+        }
+      },
+      "p50": 233.39999999999418,
+      "p95": 250,
+      "mean": 237.0725000000006,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    },
+    {
+      "id": "rain-night",
+      "weather": "rain",
+      "tod": 0.03,
+      "calls": 106,
+      "tris": 123415,
+      "geometries": 460,
+      "textures": 46,
+      "rain": 0.647,
+      "shadows": false,
+      "bosses": [],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 60314
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "undergrowth",
+          "type": "Group",
+          "calls": 6,
+          "tris": 11722
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "grass",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 6556
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 21,
+          "tris": 3222
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "camp-props",
+          "type": "Group",
+          "calls": 12,
+          "tris": 708
+        },
+        {
+          "name": "Group",
+          "type": "Group",
+          "calls": 9,
+          "tris": 316
+        },
+        {
+          "name": "char-jacqueline-ai",
+          "type": "Group",
+          "calls": 8,
+          "tris": 1460
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 50,
+          "textureBytes": 163100522,
+          "geometries": 349,
+          "geometryBytes": 6354184,
+          "top": [
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/plaster_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/thatch_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 46,
+          "geometries": 460
+        }
+      },
+      "p50": 233.30000000001746,
+      "p95": 266.69999999998254,
+      "mean": 237.90749999999971,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    },
+    {
+      "id": "boss",
+      "weather": "clear",
+      "tod": 0.5,
+      "calls": 39,
+      "tris": 113201,
+      "geometries": 451,
+      "textures": 46,
+      "rain": 0.001,
+      "shadows": false,
+      "bosses": [
+        "boss_hermit_crab"
+      ],
+      "top5ByTris": [
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 78913
+        },
+        {
+          "name": "terrain",
+          "type": "Mesh",
+          "calls": 1,
+          "tris": 12800
+        },
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "lake",
+          "type": "Group",
+          "calls": 2,
+          "tris": 5088
+        },
+        {
+          "name": "b1-bosses",
+          "type": "Group",
+          "calls": 5,
+          "tris": 2300
+        }
+      ],
+      "top5ByCalls": [
+        {
+          "name": "char-hero-adult",
+          "type": "Group",
+          "calls": 14,
+          "tris": 11640
+        },
+        {
+          "name": "char-jacqueline-ai",
+          "type": "Group",
+          "calls": 8,
+          "tris": 1460
+        },
+        {
+          "name": "b1-bosses",
+          "type": "Group",
+          "calls": 5,
+          "tris": 2300
+        },
+        {
+          "name": "trees",
+          "type": "Group",
+          "calls": 5,
+          "tris": 78913
+        },
+        {
+          "name": "lake",
+          "type": "Group",
+          "calls": 2,
+          "tris": 5088
+        }
+      ],
+      "mem": {
+        "gl": null,
+        "scene": {
+          "textures": 46,
+          "textureBytes": 140730902,
+          "geometries": 117,
+          "geometryBytes": 3489946,
+          "top": [
+            {
+              "name": "painted/materials/wood_planks.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/wood_planks_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/tilled_soil_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/trim_sheet.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/grass_meadow_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/sand_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/dirt_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_diff.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "ground/rock_nor.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/log_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall.jpg",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "painted/materials/stone_wall_height.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 5592405,
+              "compressed": false
+            },
+            {
+              "name": "canvas",
+              "w": 768,
+              "h": 1408,
+              "bytes": 4325376,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_night.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_dawn.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_day.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_sunset.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "sky/sky_storm.jpg",
+              "w": 2048,
+              "h": 512,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "fx/g4_flame_8x8.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 4194304,
+              "compressed": false
+            },
+            {
+              "name": "fx/g4_smoke_8x8.png",
+              "w": 1024,
+              "h": 1024,
+              "bytes": 4194304,
+              "compressed": false
+            }
+          ]
+        },
+        "info": {
+          "textures": 46,
+          "geometries": 451
+        }
+      },
+      "p50": 133.39999999999418,
+      "p95": 150,
+      "mean": 138.7425000000003,
+      "heapMB": 57.506561279296875,
+      "frames": 40
+    }
+  ]
+}
