@@ -21,6 +21,7 @@ export interface WireCtx {
       camp: { x: number; z: number };
       audio: { muted: boolean };
       quests?: { scenes?: string[] };
+      villages: import('@shared/villages/types.ts').VillageState[];
     };
     heightAt(x: number, z: number): number;
     waterLevel: number;
@@ -29,6 +30,7 @@ export interface WireCtx {
   scene: THREE.Object3D;
   ambience?: { setWorldMusic(on: boolean): void };
   camera?: THREE.PerspectiveCamera;
+  drawCalls?: () => number;
 }
 
 export interface WorldWire {
@@ -38,7 +40,7 @@ export interface WorldWire {
   playCutscene(id: string): Promise<void>;
   skipCutscene(): void;
   readonly cutsceneActive: boolean;
-  probe(): { music: { on: boolean; theme: string; part: string; intensity: number; voices: number } };
+  probe(): { music: { on: boolean; theme: string; part: string; intensity: number; voices: number }; village: { village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] } };
   dispose(): void;
 }
 
@@ -278,6 +280,24 @@ export function wireWorld(ctx: WireCtx): WorldWire {
     if (next) void csStart(next);
   };
 
+  let vlStage: import('./wire-village').VillageStage | null = null;
+  let vlLoading = false;
+  const villageOff = new URLSearchParams(location.search).has('nog6village');
+  const villageStep = (dt: number) => {
+    if (villageOff) return;
+    if (!vlStage) {
+      if (vlLoading) return;
+      vlLoading = true;
+      void import('./wire-village')
+        .then((m) => {
+          vlStage = m.createVillageStage({ game: ctx.game, scene: ctx.scene, drawCalls: ctx.drawCalls });
+        })
+        .catch((e) => errors.push(`village: ${String(e)}`));
+      return;
+    }
+    vlStage.update(dt);
+  };
+
   const api: WorldWire = {
     errors,
     playCutscene: (id) => (CUTSCENE_IDS as readonly string[]).includes(id) ? csStart(id) : Promise.resolve(),
@@ -286,7 +306,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       return csPlaying;
     },
     probe() {
-      return { music: { on: musicOn, theme: cur.theme, part: cur.part, intensity: cur.intensity, voices: musicVoices } };
+      return { music: { on: musicOn, theme: cur.theme, part: cur.part, intensity: cur.intensity, voices: musicVoices }, village: vlStage?.probe() ?? { village: null, shown: 0, total: 0, calls: 0, sig: 0, free: 0, prev: 0, at: [] } };
     },
     setWeather(kind, intensity = 1) {
       override = kind ? { kind, intensity } : null;
@@ -320,12 +340,14 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       });
       guard('music', () => musicStep(dt));
       guard('cutscene', () => cutsceneStep(dt));
+      guard('village', () => villageStep(dt));
     },
     dispose() {
       style.remove();
       if (musicOn) stopMusic();
       view?.dispose();
       view = null;
+      vlStage?.dispose();
       for (const u of undo.splice(0)) u();
     },
   };

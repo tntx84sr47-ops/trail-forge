@@ -1,0 +1,161 @@
+/**
+ * T-5 stage 4: G6 village life as visual-only extras. The sim villagers (state.npcs, <=3 drawn) stay the real ones;
+ * these extras stand on collision-free slots inside the nearest village and play the G6 job motions.
+ * No sim state is read beyond village layout and none is written, extras cannot be talked to or hit.
+ */
+import * as THREE from 'three';
+import type { NpcState } from '@shared/types.ts';
+import { createNpcMesh } from './actors/fauna';
+import type { Poser, RigJoints } from './actors/pose';
+import { bindVillageLife, type VillageLife } from './g6/village-view';
+import type { Activity, Motion, VillageId } from './g6/village-model';
+import { G6_VILLAGE, TIER_DENSITY, lifePoints, nearestLifeVillage, type LifePoint } from './village-life-model';
+import type { VillageState } from '@shared/villages/types.ts';
+
+export interface VillageStageCtx {
+  game: {
+    state: { quality: string; batterySaver?: boolean; timeOfDay: number; player: { position: { x: number; z: number } }; villages: VillageState[] };
+    heightAt(x: number, z: number): number;
+    waterLevel: number;
+  };
+  scene: THREE.Object3D;
+  drawCalls?: () => number;
+}
+
+export interface VillageStage {
+  update(dt: number): void;
+  probe(): { village: string | null; shown: number; total: number; calls: number; sig: number; free: number; prev: number; at: { x: number; z: number }[] };
+  dispose(): void;
+}
+
+const TOOL_JOBS: ReadonlySet<Activity> = new Set(['chop', 'saw', 'forge', 'repair_cart', 'sweep', 'fish']);
+const SACK_JOBS: ReadonlySet<Activity> = new Set(['carry', 'sort_goods', 'feed_horse', 'feed_chickens']);
+/** Measured with renderer.info (SwiftShader, scene toggle): one NPC rig = 12 calls. G6 caps its own budget at 12 and assumes ~2-call actors,
+ * so G6 is told 3 per actor (up to 4 pass) and the real budget below trims the shown set. */
+const DECLARED_CALLS = 3;
+const REAL_CALLS = 12;
+const MAX_EXTRAS = 3;
+const CALL_CEILING = 135;
+
+const roleFor = (job: Activity): NpcState['role'] => (job === 'trade' ? 'trader' : job === 'feed_horse' || job === 'feed_chickens' ? 'rancher' : job === 'chase' ? 'child' : job === 'sit_fire' ? 'elder' : 'migrant');
+
+export function createVillageStage(ctx: VillageStageCtx): VillageStage {
+  const group = new THREE.Group();
+  group.name = 'g6-village-life';
+  ctx.scene.add(group);
+
+  let current: string | null = null;
+  let points: (LifePoint | null)[] = [];
+  const views: { g: THREE.Group; shown: boolean; j: RigJoints }[] = [];
+  let life: VillageLife | null = null;
+  let lastCalls = 100;
+  let probeCalls = 0;
+
+  const host = {
+    createActor(_id: VillageId, job: Activity, _prop: unknown, index: number) {
+      const n = { role: roleFor(job), mood: 'idle', gender: index % 2 ? 'f' : 'm', palette: index * 3 + 1 } as unknown as NpcState;
+      const g = createNpcMesh(n);
+      const poser = g.userData.poser as Poser;
+      const j = (poser as unknown as { j: RigJoints }).j;
+      const tool = g.userData.tool as THREE.Object3D;
+      const sack = (g.userData.cargoMeshes as { sack: THREE.Object3D }).sack;
+      tool.visible = TOOL_JOBS.has(job);
+      sack.visible = SACK_JOBS.has(job);
+      g.traverse((o) => ((o as THREE.Mesh).castShadow = false));
+      g.visible = false;
+      group.add(g);
+      const rec = { g, shown: false, j };
+      views.push(rec);
+      const dead = !points[index];
+      return {
+        calls: DECLARED_CALLS,
+        position(x: number, y: number, z: number, yaw: number) {
+          g.position.set(x, y, z);
+          g.rotation.y = yaw;
+        },
+        pose(p: Motion) {
+          j.torso.rotation.x = p.torso;
+          j.armL.shoulder.rotation.x = p.left;
+          j.armR.shoulder.rotation.x = p.right;
+          if (j.armL.elbow) j.armL.elbow.rotation.x = -Math.max(0, -p.left) * 0.35;
+          if (j.armR.elbow) j.armR.elbow.rotation.x = -Math.max(0, -p.right) * 0.35;
+          j.legL.hip.rotation.x = p.legL;
+          j.legR.hip.rotation.x = p.legR;
+          if (j.legL.knee) j.legL.knee.rotation.x = Math.max(0, -p.legL * 0.65);
+          if (j.legR.knee) j.legR.knee.rotation.x = Math.max(0, -p.legR * 0.65);
+          if (j.head) j.head.rotation.y = p.head;
+        },
+        visible(v: boolean) {
+          rec.shown = v && !dead;
+          g.visible = rec.shown;
+        },
+        dispose() {
+          group.remove(g);
+          g.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+        },
+      };
+    },
+    createMarket() {
+      return { calls: 0, visible() {}, dispose() {} };
+    },
+    point(_id: VillageId, _job: Activity, index: number) {
+      const p = points[index];
+      return { x: p?.x ?? 0, y: 0, z: p?.z ?? 0, yaw: p?.yaw ?? 0 };
+    },
+    heightAt: (x: number, z: number) => ctx.game.heightAt(x, z),
+  };
+
+  let evalT = 0;
+  const stop = () => {
+    life?.stop();
+    views.length = 0;
+    current = null;
+    points = [];
+  };
+
+  return {
+    update(dt) {
+      const s = ctx.game.state;
+      if (s.batterySaver) {
+        if (current) stop();
+        return;
+      }
+      if ((evalT -= dt) <= 0) {
+        evalT = 1;
+        const p = s.player.position;
+        const v = nearestLifeVillage(s.villages.map((x) => ({ id: x.id, center: x.center, radius: x.radius, buildings: x.buildings })), p.x, p.z, current);
+        if (!v) {
+          if (current) stop();
+        } else if (v.id !== current) {
+          stop();
+          const vs = s.villages.find((x) => x.id === v.id)!;
+          current = v.id;
+          points = lifePoints(v, ctx.game.heightAt, ctx.game.waterLevel);
+          life ??= bindVillageLife(host);
+          life.startVillageLife(G6_VILLAGE[v.id]!, TIER_DENSITY[vs.tier] * (s.quality === 'low' ? 0.75 : 1));
+        }
+        lastCalls = ctx.drawCalls?.() ?? lastCalls;
+      }
+      if (!current || !life) return;
+      const p = s.player.position;
+      life.update(dt, s.timeOfDay, p, 0);
+      const allowed = Math.max(0, Math.min(MAX_EXTRAS, Math.floor((CALL_CEILING - Math.max(0, lastCalls - probeCalls)) / REAL_CALLS)));
+      let n = 0;
+      for (const v of views) {
+        if (!v.shown) continue;
+        if (++n > allowed) {
+          v.shown = false;
+          v.g.visible = false;
+        }
+      }
+      probeCalls = n > allowed ? allowed * REAL_CALLS : n * REAL_CALLS;
+    },
+    probe() {
+      return { village: current, shown: views.filter((v) => v.shown).length, total: views.length, calls: probeCalls, at: views.filter((v) => v.shown).map((v) => ({ x: v.g.position.x, z: v.g.position.z })), free: points.filter(Boolean).length, prev: lastCalls, sig: views.reduce((a, v) => a + (v.shown ? v.j.armR.shoulder.rotation.x + v.j.torso.rotation.x : 0), 0) };
+    },
+    dispose() {
+      stop();
+      ctx.scene.remove(group);
+    },
+  };
+}
