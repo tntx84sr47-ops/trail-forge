@@ -41,6 +41,7 @@ import { recipeIcon, recipeOutputId, recipeSingle, recipeTime, CRAFT_QUEUE_MAX, 
 import { BALANCE, levelStats } from './balance.ts';
 import type { GearSlot } from './types.ts';
 import { cycleSeconds, cycleOutput, upgradeCost, GATHER_TOOLS, type WorkState } from './gather.ts';
+import { nodeCycle } from './gather.ts'; // ==== ITEMS ==== B3
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
@@ -1887,6 +1888,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               const helpers = (state.companion.helping && !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
               const out = cycleOutput(w.kind, state.vitals.level, state.toolLevels[tool] ?? 1, helpers);
               { const tu = toolCycle(state, tool, pending); out.units *= tu.speed; out.yieldMul *= tu.yield; if (!tu.speed) finishWork(false); } // ==== ITEMS ====
+              if (out.units > 0) { const nb = nodeCycle(state, node, tool, pending); out.units *= nb.speed; out.yieldMul *= nb.yield; if (!nb.speed) finishWork(false); } // ==== ITEMS ==== B3 tiers/weak spot
               w.carryUnits += out.units;
               const units = Math.min(Math.floor(w.carryUnits + 1e-9), node.hp);
               w.carryUnits = Math.max(0, w.carryUnits - Math.floor(w.carryUnits + 1e-9));

@@ -1,13 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/index.ts';
 import { itemQty } from '../shared/inventory.ts';
-import { cycleOutput } from '../shared/gather.ts';
+import { cycleOutput, weakSpotAngle } from '../shared/gather.ts';
 
 function nearTree() {
   const g = createGame({ seed: 11, mapId: 'moontrail' } as never);
   const tree = g.state.resources.find((r) => r.kind === 'tree' && r.hp > 0)!;
-  g.state.player.position.x = tree.x + 1;
-  g.state.player.position.z = tree.z;
+  // ITEMS B3: stand opposite the tree's weak spot, so this measures the base owner rate (the weak spot is a bonus).
+  const a = weakSpotAngle(tree.id) + Math.PI;
+  g.state.player.position.x = tree.x + Math.cos(a);
+  g.state.player.position.z = tree.z + Math.sin(a);
   g.state.hotbar = ['axe', null, null, null, null, null];
   g.state.hotbarIndex = 0;
   g.state.companion.carried = true; // base rate without Adam's +25% help

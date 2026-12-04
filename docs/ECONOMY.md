@@ -4,7 +4,7 @@ Model: `shared/progression.ts`, exact copy of the ChatGPT candidate `PROGRESSION
 XP cost at level L: L=1 → 40; L≥2 → 36+18L+(L−2)(L−1)/2 (convex). Power m(L,k)=(L−1)/(L−1+k) (diminishing, bounded). **No level ceiling.**
 
 Wired: `gainXp` (via `gainXpP2`), `levelStats()` (the one export combat reads), gather speed/yield (`gather.ts`), animal damage, breath,
-carry capacity (`35+45·m45`, bounded +45 kg), skill points (never more than still learnable), save/room migration (`normalizeAllExperience`,
+carry capacity (`70+45·m45`, bounded +45 kg; base raised 35→70 in B3 so the starting kit is not overloaded), skill points (never more than still learnable), save/room migration (`normalizeAllExperience`,
 all members incl. offline slices), HUD rounding. No refill on level-up: current HP/stamina/LP keep their value plus the growth of the maximum.
 
 ## Old (linear, cap 30) → new, by level
@@ -38,3 +38,19 @@ Wood chopping with the basic axe, labor isolated, 60 s per cohort:
 Chopping-only 1 → 150 ≈ 77 h (no promise; real play mixes activities, labor points and travel). Level 150 out-produces level 1 ≈ 4.3× on
 wood at equal node supply (WORLD regeneration must be modelled before final density). PvP level-only factors (`pvpHp`, `pvpDamage`) exist in
 the model but are **not wired** (no live PvP); limit 2.7× from levels alone, 150 → 2.23×.
+
+## B3 — resource nodes and carry weight (T-28 rest)
+
+Code: `shared/gather.ts` (pure: `nodeTier`, `regionYield`, `tierGate`, `weakSpotAngle`, `weakSpotHint`; hook `nodeCycle`), `shared/weight.ts` (`playerLoad`),
+HUD `client/src/ui/panels/items-weight.ts`. Tests `tests/items-b3.test.ts`, e2e `tests/e2e/items-b3.spec.ts`.
+
+| Rule | Value |
+|---|---|
+| Node tier | tree / fiber / stone / carcass 1, scrap 2; stone and scrap on the ridge +1 |
+| Tool below node tier by 1 | work at ×0.5, one toast per work session |
+| Tool below by 2+ | Classic/Hardcore: blocked (toast "needs tier N", node untouched); Family: ×0.5, never blocked |
+| Weak spot | per node, deterministic from its id; standing within ±35° of it: speed ×1.25, yield ×1.5; HUD chip under the aim dot says "on" or which way to walk |
+| Regional yield | read from `data/world-map.json` regions via `regionAt` (bonuses only): forest trees ×1.25, ridge stone ×1.3 / scrap ×1.25, meadow fiber ×1.25, lake fiber ×1.1, lighthouse fiber ×1.15 / scrap ×1.1 |
+| Carry capacity | base 35 → **70 kg** (+45·m(L,45) by level, + bag). The starting kit weighs ≈ 56 kg, so at 35 kg every new player started overloaded and walked at 70 % speed |
+| Load toasts | "Heavy" at > 80 %, "Overloaded" at > 100 %, once when the load grows; no toast when it shrinks |
+| Load bar | under the vitals (top-left); shown from 50 % load; text label "heavy" / "overloaded", not only colour |

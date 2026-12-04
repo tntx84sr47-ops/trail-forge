@@ -1101,5 +1101,21 @@
   "toast.b1_steal.kid": "Oops! Someone borrowed {item}.",
   "toast.b1_steal_crate.kid": "Someone took {item} from a crate.",
   "toast.b1_drop.kid": "The thief dropped {item}. Go and get it!",
-  "toast.b1_dig.kid": "A little digger is near your building."
+  "toast.b1_dig.kid": "A little digger is near your building.",
+  "toast.tool_weak": "Tool too weak for this (tier {tier}) — slow work. Upgrade the tool",
+  "toast.tool_too_weak": "Tool can't handle this (needs tier {tier}). Upgrade it at the workbench",
+  "toast.load_heavy": "Heavy load — you walk slower",
+  "toast.load_over": "Overloaded! Drop or store something",
+  "toast.tool_weak.kid": "Hard work! Better tool = faster",
+  "toast.tool_too_weak.kid": "Too hard! Need a better tool",
+  "toast.load_heavy.kid": "Heavy bag!",
+  "toast.load_over.kid": "Too heavy! Put things in a chest",
+  "hud.weight": "Load",
+  "hud.weak_spot": "Weak spot ✦",
+  "hud.weak_spot_left": "✦ Weak spot: walk left",
+  "hud.weak_spot_right": "✦ Weak spot: walk right",
+  "load.light": "light",
+  "load.heavy": "heavy",
+  "load.over": "overloaded",
+  "hud.kg": "kg"
 }

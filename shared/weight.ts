@@ -4,6 +4,8 @@
  */
 import type { InvStack } from './types.ts';
 import { mastery } from './progression.ts';
+import { statMult } from './quality.ts';
+import type { GameState } from './types.ts';
 
 const W: Record<string, number> = {
   wood: 1.2, stone: 1.6, fiber: 0.15, meat: 0.8, hide: 1, scrap: 0.4, seed_fiber: 0.02, bandage: 0.05, water_skin: 1, trade_pack: 8,
@@ -18,9 +20,11 @@ export function inventoryWeight(inv: readonly InvStack[]): number {
   return t;
 }
 
-/** kg. Level (PROGRESSION-2): 35 + 45·m(L,45) — always increasing, diminishing, bounded (+45 kg limit; level 30 ≈ 52.6 kg as before). Bag: tier & grade scale. */
+/** ITEMS B3: base 70 kg — the starting kit (24 wood + 12 stone + … ≈ 56 kg) must be "light"; at 35 kg every new player started
+ *  overloaded and walked at 70 % speed (T-28 bug). Level (PROGRESSION-2): +45·m(L,45) — always increasing, diminishing, bounded. */
+export const CARRY_BASE = 70;
 export function carryCapacity(level: number, bagKg = 0, gearKg = 0): number {
-  return 35 + 45 * mastery(level, 45) + bagKg + gearKg;
+  return CARRY_BASE + 45 * mastery(level, 45) + bagKg + gearKg;
 }
 /** Extra kg of a ranger bag: base 12, grows with tier and grade (same multipliers as other stats). */
 export const bagCarryKg = (tier = 1, gradeMult = 1): number => 12 * (1 + 0.25 * (Math.max(1, tier) - 1)) * gradeMult;
@@ -36,4 +40,14 @@ export function loadSpeedMul(weight: number, cap: number, family = true): number
   let m = 1;
   if (f > 0.8) m = f <= 1 ? 1 - ((f - 0.8) / 0.2) * 0.15 : 0.85 - Math.min(0.5, f - 1) * 0.6;
   return Math.max(family ? 0.7 : 0.55, m);
+}
+
+/** B3: the player's current load — the same capacity the movement code uses (level + equipped ranger bag by grade/condition). */
+export function playerLoad(state: GameState): { kg: number; cap: number; load: Load; speed: number } {
+  const q = state.equipQ?.bag;
+  const bag = state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(q?.g ?? 0, 1, q?.dur ?? 1)) : 0;
+  const kg = inventoryWeight(state.inventory);
+  const cap = carryCapacity(state.vitals.level, bag);
+  const hard = !!state.parental?.hardcoreUnlocked && !state.familyMode;
+  return { kg, cap, load: loadState(kg, cap), speed: loadSpeedMul(kg, cap, !hard) };
 }
