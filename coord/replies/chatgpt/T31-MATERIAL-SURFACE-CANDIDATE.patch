@@ -31,7 +31,7 @@ diff --git a/client/src/render/gfx/world-kits.ts b/client/src/render/gfx/world-k
   // Same non-indexed position, normal and color schema for every shape.
   for(const name of Object.keys(g.attributes))if(name!=='position'&&name!=='normal')g.deleteAttribute(name);
 + const before=g.getAttribute('position'),coords=new Float32Array(before.count*3),roles=new Float32Array(before.count);
-+ const role=kitSurface(r.group,r.style,p.color),axis=grainAxis(...p.size);
++ const role=kitSurface(r.group,r.style,p.color),axis=p.shape==='cylinder'?1:grainAxis(...p.size);
 + for(let i=0;i<before.count;i++){const x=before.getX(i),y=before.getY(i),z=before.getZ(i);const v=axis===0?[x,y,z]:axis===1?[y,z,x]:[z,x,y];coords.set(v,i*3);roles[i]=role;}
 + g.setAttribute('aKitP',new THREE.BufferAttribute(coords,3));g.setAttribute('aKitSurface',new THREE.BufferAttribute(roles,1));
   g.rotateX(p.rot[0]);g.rotateY(p.rot[1]);g.rotateZ(p.rot[2]);g.translate(...p.pos);
@@ -77,7 +77,7 @@ diff --git a/client/src/labs/kits.ts b/client/src/labs/kits.ts
   const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:6px;left:6px;background:#172228ed;color:#fff;border-radius:6px;padding:7px;font:12px system-ui;display:flex;gap:6px;flex-wrap:wrap;max-width:95vw';document.body.append(panel);
   const btn=(t:string,fn:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;panel.append(b);return b;};
   const filter=document.createElement('select');for(const g of groups){const o=document.createElement('option');o.value=g;o.textContent=g;filter.append(o);}filter.value=group;panel.append(filter);filter.onchange=()=>{group=filter.value as KitGroup;page=0;populate();};
-+ const surface=btn('Materials on',()=>{kitSurfaceStrength.value=1-kitSurfaceStrength.value;surface.textContent=kitSurfaceStrength.value?'Materials on':'Flat colours';});
++ kitSurfaceStrength.value=1;const surface=btn('Materials on',()=>{kitSurfaceStrength.value=1-kitSurfaceStrength.value;surface.textContent=kitSurfaceStrength.value?'Materials on':'Flat colours';});
   btn('Previous',()=>{page=Math.max(0,page-1);populate();});btn('Next',()=>{page++;populate();});btn('Rotate',()=>{rot+=Math.PI/4;models.rotation.y=rot;});const status=document.createElement('span');panel.append(status);
   let activeIds:string[]=[];
   function populate(){models.clear();disposeKitCache();const list=KIT_RECIPES.filter(r=>r.group===group),n=group==='buildings'?3:1;page=Math.min(page,Math.ceil(list.length/n)-1);const slice=list.slice(page*n,page*n+n);activeIds=slice.map(r=>r.id);let tri=0;
@@ -137,7 +137,7 @@ new file mode 100644
 +++ b/client/src/render/gfx/kit-surface-shader.ts
 @@ -0,0 +1,53 @@
 +import * as THREE from 'three';
-+export const kitSurfaceStrength={value:1};
++export const kitSurfaceStrength={value:0};
 +const VARY='varying vec3 vKitP;\nvarying float vKitSurface;\n';
 +const FRAG=`
 +float kitHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
