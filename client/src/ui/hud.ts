@@ -22,6 +22,7 @@ import { roomLink, type TfClient, type NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import { levelStats } from '@shared/balance.ts';
 import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
+import { mountItemsUi, itemsCard, itemIcon } from './panels/items-ui.ts'; // ==== ITEMS ==== B4
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
   CRAFT_CATS,
@@ -318,6 +319,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const q1w1 = mountPanels({ root, panelEl, getGame: () => game, getProjector: () => projector });
   // ==== GROK:q1w1 end ====
   const itemsHud = mountItemsWeight(root); // ==== ITEMS ==== B3 weight bar + weak-spot chip
+  const itemsUi = mountItemsUi(root, () => game); // ==== ITEMS ==== B4 repair / compare / odds overlays
   const storyCardEl = root.querySelector('#storyCard') as HTMLElement;
   const storyPromptEl = root.querySelector('#storyPrompt') as HTMLElement;
   installConsoleCapture();
@@ -2480,18 +2482,19 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             <button type="button" data-open-craft="1">${t('inv.craft_open')}</button>
           </div>${hot}</div>`;
       }
+      card += itemsCard(sel, st); // ==== ITEMS ==== B4 grade frame + label, durability, repair / compare / odds
       panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
         <p class="muted inv-sum">🛡 ${t('inv.armor')} ${Math.min(60, gearSum('armor'))}% · 🔥 ${t('inv.warmth')} +${gearSum('warmth')} · 🎒 ${t('inv.slots')} ${st.inventory.length}/${cap}</p>
         <div class="inv-gear">${slots
           .map((sl) => {
             const id = st.equipment?.[sl];
-            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? ico(ITEMS[id]?.icon ?? '?') : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
+            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? itemIcon({ id, ...st.equipQ?.[sl] }, 32) /* ==== ITEMS ==== */ : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
           })
           .join('')}</div>
         <div class="grid">${st.inventory
           .map(
             (s2, i) =>
-              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${ico(ITEMS[s2.id]?.icon ?? '?')}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
+              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${itemIcon(s2, 32) /* ==== ITEMS ==== */}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
           )
           .join('')}</div>
         ${card}
@@ -3641,6 +3644,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       q1w1.update(g);
       // ==== GROK:q1w1 update end ====
       itemsHud.update(g); // ==== ITEMS ==== B3
+      itemsUi.update(g); // ==== ITEMS ==== B4
       const exNow = exchangeOf(g.state, g.state.activeId)?.id ?? '';
       if (exNow && exNow !== lastExId && (g.state.panel === null || g.state.panel === 'pause' || g.state.panel === 'together')) game.command({ type: 'openPanel', panel: 'exchange' });
       lastExId = exNow;
