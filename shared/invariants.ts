@@ -14,6 +14,7 @@ import { STOCK_ITEM, TRADE_KEYS, type TradeKey } from './market.ts';
 import type { Grade } from './quality.ts';
 import { RECIPES } from './data.ts';
 import type { Book } from './orderbook.ts';
+import type { Prod } from './production.ts';
 
 export interface Issue {
   kind: 'dup_uid' | 'bad_dur' | 'bad_qty' | 'bad_coins' | 'uniq_qty' | 'worn_mismatch';
@@ -97,6 +98,15 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     }
     for (const [pid, hubs] of Object.entries(book.box)) for (const [v, items] of Object.entries(hubs)) for (const [id, n] of Object.entries(items)) visit(`box:${pid}:${v}`, { id: id as never, qty: n });
     coin('sink:fees', book.sunk);
+  }
+  // E08 production: inputs reserved by jobs, wages held for unfinished units, output waiting at the site.
+  const prod = (mk as { prod?: Prod } | undefined)?.prod;
+  if (prod) {
+    for (const j of prod.jobs) {
+      for (const [id, n] of Object.entries(j.res)) if (n > 0) visit(`job:${j.id}`, { id: id as never, qty: n });
+      coin(`job:${j.id}`, j.esc);
+    }
+    for (const [pid, sites] of Object.entries(prod.box)) for (const [site, items] of Object.entries(sites)) for (const [id, n] of Object.entries(items)) visit(`site:${pid}:${site}`, { id: id as never, qty: n });
   }
   for (const d of state.drops ?? []) visit(`drop:${d.id}`, d.row ?? { id: d.item as never, qty: d.qty });
   for (const v of state.villages ?? []) {

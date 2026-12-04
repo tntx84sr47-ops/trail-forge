@@ -199,3 +199,17 @@ The global ring (`market.seen`, last `SEEN_CAP` = 256 ids of all members togethe
 Also closed: an empty *give* side passed the check (goods for nothing and +2 relation per confirm); an empty offer raised the relation; fractional quantities; a unique (uid) item could be "given" and kept (only plain rows trade now; grade/uid never touched). Recipes: all have inputs and a time; buying the inputs at the counter and bartering the output loses for every recipe (bandage and seed used to gain ×1.3–1.4 on a default price).
 
 Open question for Viktor (not changed): the wandering trader pays `baseValue × 0.9` coins, i.e. value units counted as coins (wood 0.9 vs ~4 at the counter). It is minted money (issuance), so it is not a loop, but the unit is inconsistent; aligning it to the catalog would pay ~4× more.
+
+## E08 — production job engine (first site: sawmill)
+
+`shared/production.ts`, state in `market.prod` (saved with the world). A site is `<kind>:<villageId>`; v1 every village has a **sawmill** (`craft_plank`: 1 wood → 2 planks, 2 s per unit per worker, 2 worker slots, 1000 items of storage, wage 0.2 coin per unit).
+
+| Step | What happens |
+|---|---|
+| `jobStart {site, units ≤ 500, txId}` (at the village) | inputs taken from the bag into the job (`res`), the whole wage escrowed (`esc` = ceil(0.2 · units)); ≤ 3 open jobs per member per site |
+| world tick (`tickJobs`, from `tickMarket`) | the first 2 jobs of a site work (FIFO); each finished unit consumes its inputs, puts its output in the owner's box at the site and pays its wage to the village treasury — exactly once; pure arithmetic on sim time (a long gap costs the same as a short one, ≤ 1 h per tick) |
+| storage full | the job waits (`blocked`, one toast); nothing is deleted; it resumes when someone claims |
+| `jobCancel {id}` | remaining inputs and unpaid wage come back; finished output stays in the box |
+| `jobClaim {site}` (at the village) | the box goes to the bag (bag-full safe, like the exchange box) |
+
+100 wood → 200 planks in 200 s with one worker. The ledger counts job inputs, held wages and site boxes; the I2 fuzzer sends job commands. `jobView(state, pid, site)` is the read model for the site panel (Grok G12/G13): site, slots, storage, queue with state and ETA, own box. Not in v1: fuel, tool wear, worker hiring (E09), NPC-owned jobs, graded outputs (planks are plain, so no quality roll).
