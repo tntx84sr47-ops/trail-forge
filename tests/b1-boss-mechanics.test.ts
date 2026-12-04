@@ -82,7 +82,7 @@ const SOLVE: Record<string, (g: Game, b: BossState, e: E) => void> = {
   },
   boss_white_elk: (g, b, e) => {
     g.state.player.crouching = true;
-    for (let k = 0; k < 120 && !done(b); k++) {
+    for (let k = 0; k < 400 && !done(b); k++) {
       put(g, { x: b.x + 4, z: b.z });
       run(g, e, 1, () => done(b));
       if (b.mode === 'phase') run(g, e, 2.1);

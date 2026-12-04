@@ -17,7 +17,8 @@ export const lostLightsTurtle: BossMechanic = {
       m.held = num(c.b, 'held') + 1;
       c.env.events.push(c.ev('station', { attack: 'lost_light' }));
     }
-    while (num(c.b, 'held') > 0 && c.live.some((p) => near(p.pos, c.b, 5))) {
+    // K5 fix: never hand a light over during the phase pause (it would be used up without calming: a soft-lock).
+    while (num(c.b, 'held') > 0 && c.b.mode !== 'phase' && c.live.some((p) => near(p.pos, c.b, 5))) {
       m.held = num(c.b, 'held') - 1;
       m.given = num(c.b, 'given') + 1;
       c.env.events.push(c.ev('offer', { attack: 'lost_light' }));
