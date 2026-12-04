@@ -181,3 +181,7 @@ Each hub village trades wood and stone on the book as account `npc:<villageId>` 
 - **One side only**: below target the village only buys (up to 40 per order, up to 25 % of its treasury), above target it only sells its surplus. It never bids and asks the same item at once, so there is no instant buy-low/sell-high cycle; buying stops at the target or the budget (no endless buyback).
 - **Queue priority**: an unchanged plan keeps its order (same price, size within ¾ of the wish, not near expiry); otherwise it is cancelled and replaced. Orders expire after 300 s if the world stops ticking.
 - **Metrics**: `npcMetrics(state)` → per village and item: stock, target, reserve, bid/ask, open qty, last price, `stockout`.
+
+## I3 — durable stacks stay small (Grok G29 finding)
+
+A plain stack of a durable item (tools, gear, saddle) used to become one unique row per unit on the next item tick: 9999 axes → 9999 rows (G29 saw 110016 rows and a 2.4 M px bag). Now at most `INSTANCE_CAP` (24) instances per item id per bag; the rest stays one plain stack (Standard, full condition) and is turned into instances as rows are used up. The once-a-second check (`needsExplode`) is a cheap scan that does nothing once the cap is reached. Also fixed: a plain row that knew its condition with qty > 1 kept only one unit (now one instance keeps the wear, the rest stay full). Nothing is deleted or downgraded (`tests/items-i3.test.ts`, `tests/e2e/items-i3.spec.ts`: 39998 rows on the old code, 102 now).
