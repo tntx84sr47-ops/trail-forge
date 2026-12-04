@@ -104,6 +104,42 @@ const t0 = Date.now();
 await page.goto(URLG, { waitUntil: 'load' });
 await ready();
 await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60_000 }).catch(() => fail('no controller'));
+// player data must survive a deploy: seed markers next to the real autosave (IndexedDB store + localStorage mirror)
+const readData = () =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const out = { marker: localStorage.getItem('tf.check.marker') };
+        const req = indexedDB.open('trail-frontier', 2);
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction('saves', 'readonly');
+          const a = tx.objectStore('saves').get('check-marker');
+          const b = tx.objectStore('saves').get('autosave');
+          tx.oncomplete = () => {
+            out.idbMarker = a.result ?? null;
+            out.autosave = !!b.result;
+            db.close();
+            resolve(out);
+          };
+        };
+        req.onerror = () => resolve({ error: String(req.error) });
+      }),
+  );
+await page.evaluate(
+  () =>
+    new Promise((resolve) => {
+      localStorage.setItem('tf.check.marker', 'family-world-v1');
+      const req = indexedDB.open('trail-frontier', 2);
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put('family-world-v1', 'check-marker');
+        tx.oncomplete = () => (db.close(), resolve(true));
+      };
+    }),
+);
+report.saveBefore = await readData();
 if (process.argv.includes('--debug')) for (let i = 0; i < 8; i++) { await page.waitForTimeout(15000); console.log(await page.evaluate(async () => ({ core: window.__tfLoad?.coreReady, warmed: window.__tfWarmed, ctl: !!navigator.serviceWorker.controller, keys: await caches.keys(), n: (await (await caches.open((await caches.keys())[0])).keys()).length }))); }
 await page.waitForFunction(() => typeof window.__tfWarmed === 'number', null, { timeout: 240_000 }).catch(() => fail('warm did not finish'));
 report.warmSec = Math.round((Date.now() - t0) / 1000);
@@ -147,6 +183,9 @@ await page.waitForFunction((s) => navigator.serviceWorker.controller?.scriptURL.
   fail('new worker did not take over');
 });
 report.afterUpdate = await inCache(sg);
+report.saveAfter = await readData();
+if (report.saveAfter.marker !== 'family-world-v1' || report.saveAfter.idbMarker !== 'family-world-v1') fail('save data lost across the update');
+if (report.saveBefore.autosave && !report.saveAfter.autosave) fail('autosave lost across the update');
 const bytes = [...served.values()].reduce((a, b) => a + b, 0);
 report.updateDownloaded = { files: served.size, mb: +(bytes / 1048576).toFixed(2), changedFetched: served.has(changed), list: [...served.keys()].slice(0, 12) };
 report.errors = errors.slice(0, 5);

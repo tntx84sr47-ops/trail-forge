@@ -1,6 +1,6 @@
 # REPLY P2 audit (read-only) — performance / release hardening | Claude-B | 2026-12-04
 
-**Status: IN REVIEW (audit + 1 bug fix on my own P1 code).** Base: `origin/main` `d2f6e37` + `P1-all-on-53ad485.zip` (now 8 patches, see Archive). All numbers are SwiftShader / headless Chromium at 956x440: draw calls and triangles are real, frame times and timings are NOT a phone. No physical-device result is claimed.
+**Status: IN REVIEW (audit + 1 bug fix on my own P1 code + 2 new checks).** Base: `origin/main` `d2f6e37` + `P1-all-on-53ad485.zip` (now 8 patches, see Archive). All numbers are SwiftShader / headless Chromium at 956x440: draw calls and triangles are real, frame times and timings are NOT a phone. No physical-device result is claimed.
 
 ## Archive for review
 - `P1-all-on-53ad485.zip`, SHA256 of the first version `9ff0308141a0059bc633c4d456c24b7e8de9a8a38e5c6a5be73d9f07e5dae20b` (7 patches); the 8th patch below supersedes it — use the zip whose SHA256 is in my chat message.
@@ -30,7 +30,8 @@ Cold −23 %, warm −42 %, bytes at playable −32 %, build −50 %. Warm reach
 - `scripts/check-context-loss.mjs`: lose → restore → sim continues, no errors, default and `ktx=1`.
 - Open: boss arenas, dungeons, the v2 world (`?world=2`) and cave/dungeon rooms are not in the tour; they stream different views.
 
-## P2.4 Regression tests proposed (isolated new files under `scripts/` and `docs/load/`)
+## P2.4 Regression tests (item 3 and 5 are implemented: `scripts/check-budgets.mjs`, new isolated file, no hooks; the rest proposed)
+`node scripts/check-budgets.mjs [dist]` — main + P1: total 23.18 MB, shell 2.83, game 15.41, 46 GLB all meshopt with float POSITION/UV, no .wav; fails on an uncompressed GLB (tested). Limits are P1 + ~10 %. Needs Lead approval to live in `scripts/`.
 1. `measure-load` budget gate in CI: fail when playable > 6 s cold / > 2.5 s warm on Fast 4G (SwiftShader) or bytes at playable > 3.6 MB.
 2. Calls/tris gate from `bench.mjs`: fail above 150 calls / 1.3 M tris on `high`, report medium.
 3. Build-size gate from `precache.json`: total and per-group (shell 2.6 MB, game 15.4 MB).
@@ -43,7 +44,7 @@ Cold −23 %, warm −42 %, bytes at playable −32 %, build −50 %. Warm reach
 | first visit, SW installs, 516/516 files cached | pass (21 s) |
 | offline start, far KTX2/GLB from cache | pass (6/6 requests 200 from cache) |
 | deploy 2 (renamed chunks), plaque → Update → new worker | pass, 7 files / 0.99 MB downloaded, 516/516 in new cache |
-| old family save across the update | **not tested** — saves are localStorage/server and the worker never touches them, but there is no fixture test; propose `check-offline` with a pre-seeded save |
+| player data across the update | pass — `check-offline` seeds markers in IndexedDB (`trail-frontier/saves`) and localStorage before the update and reads them back after; the real autosave is still there. (Marker test, not a real old-version save fixture.) |
 | reconnect after offline with a stale tab | not tested |
 
 ## Bug found by this audit (fixed in the 8th patch)
