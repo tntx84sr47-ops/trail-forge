@@ -1,0 +1,55 @@
+.cn{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#15191a;color:#eef1ee;font:15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;--line:#3a4645;--acc:#e8c16a;--ok:#7fd49a;--warn:#ffb36b;--err:#ff8a7a}
+.cn *{box-sizing:border-box}
+.cn button{font:inherit;color:inherit;background:#232d2c;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+.cn button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.cn button[aria-pressed="true"],.cn button[aria-selected="true"]{background:#4a3d1c;border-color:var(--acc);font-weight:700}
+.cn button:disabled,.cn button[aria-disabled="true"]{opacity:.45;cursor:default}
+.cn button.primary{background:#2c5a3a;border-color:var(--ok);font-weight:700}
+.cn button.danger{background:#6a2b2b;border-color:var(--err)}
+.cn-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:#1b2322}
+.cn-title{display:flex;align-items:center;gap:8px;font-size:17px;grid-column:1;grid-row:1}
+.cn-badge{background:#6a2b2b;color:#ffe3c9;border:1px dashed #ffb36b;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+.cn-who{opacity:.75;font-size:14px}
+.cn-tabs{display:flex;gap:4px;grid-column:2;grid-row:1}
+.cn-icon{width:44px;padding:0!important;font-size:20px;grid-column:3;grid-row:1}
+.cn-sites{grid-column:1/-1;grid-row:2;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.cn-chip{white-space:nowrap;flex:none;min-height:40px!important}
+.cn-main{display:grid;grid-template-columns:clamp(190px,30%,290px) minmax(0,1fr);min-height:0}
+.cn-stages{display:flex;flex-direction:column;gap:8px;padding:8px;border-right:1px solid var(--line);overflow-y:auto}
+.cn-sum{display:grid;gap:3px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.cn-sum small,.cn-stage small{opacity:.75;font-size:13px}
+.cn-stage{display:grid;gap:3px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#1c2423}
+.cn-stage b{overflow-wrap:anywhere}
+.cn-stage.active{border-color:var(--acc);background:#2a2518}
+.cn-stage.done{border-color:#3d6b4d}
+.cn-stage.pending{opacity:.65}
+.cn-bar{display:flex;height:10px;border-radius:5px;background:#2b3533;overflow:hidden}
+.cn-bar .d{background:var(--ok)}
+.cn-bar .r{background:var(--acc)}
+.cn-body{overflow-y:auto;padding:8px 12px 12px;min-width:0;-webkit-overflow-scrolling:touch}
+.cn-h{margin:8px 0 4px;font-size:17px;overflow-wrap:anywhere}
+.cn-h small{opacity:.7;font-weight:400}
+.cn-note{margin:0 0 6px;padding:6px 10px;border-radius:8px;background:#232d2c;border:1px solid var(--line)}
+.cn-note.ok{border-color:#3d6b4d;background:#1d3226}
+.cn-note.warn{border-color:var(--warn);background:#3a2b1c}
+.cn-note.err{border-color:var(--err);background:#3a1f1c}
+.cn-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cn-table th,.cn-table td{padding:5px 6px;border-bottom:1px solid #2b3533;text-align:right}
+.cn-table th:first-child,.cn-table td:first-child{text-align:left;overflow-wrap:anywhere}
+.cn-table th{font-size:13px;opacity:.8;font-weight:600}
+.cn-table .miss{color:var(--warn);font-weight:700}
+.cn-table .okc{color:var(--ok)}
+.cn-src{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.cn-s{display:grid!important;gap:2px;text-align:left;padding:6px 10px!important;min-height:54px!important}
+.cn-s b{overflow-wrap:anywhere}
+.cn-s small{opacity:.8;font-size:13px}
+.cn-plan{margin-top:8px;padding:8px 10px;border:1px dashed var(--acc);border-radius:8px}
+.cn-plan ul{margin:4px 0 0;padding-left:20px}
+.cn-warn{margin:4px 0 0;color:var(--warn);font-size:14px}
+.cn-log{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.cn-log li{padding:5px 8px;border:1px solid #2b3533;border-radius:8px;overflow-wrap:anywhere}
+.cn-log time{opacity:.65;font-size:13px;margin-right:6px}
+.cn-foot{display:flex;gap:8px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:#1b2322;flex-wrap:wrap}
+.cn-foot button{flex:1 1 140px}
+.cn-confirm{flex:2 1 260px;font-size:14px}
+@media (max-width:700px){.cn-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.cn-stages{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.cn-stage,.cn-sum{flex:none;min-width:170px}}
