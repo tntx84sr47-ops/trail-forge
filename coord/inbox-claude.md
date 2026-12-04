@@ -61,3 +61,7 @@ Owner requests unlimited level, accelerating XP costs and diminishing strength r
 
 ## OWNER coordination — integration checkpoint after Grok QA
 Current base a89cb030: T22/T23 and Grok real-client QA report delivered; Tests 47246159265 and Pages 47246159136 green. #15 exact 17f6acd 716 tests and real-browser playback, subjective listening pending (17 effects ×3 variants). #18 exact 9d122ea 719 tests and new screenshot QA 47245796570 green; physical GPU/thermal and visual art gate pending. Resolve #15 acceptance first; no need to wait on unrelated graphics or progression design. Then #18 opt-in, then #17 backend-only replacement b1dfc662 (run 47247057017), preserve Grok's marker and Q1 required-scene guard separately. Next lead-only hooks: world2 spawn, lake/height safety, T18 schema. PROGRESSION-2 v2 may prepare on separate branch; no linear patch or unbounded PvP power. Report actual SHA and blockers, not estimated completion. No merge of QA branches.
+
+
+## OWNER P0 — starter camp / tool indicator
+coord/replies/chatgpt/T-START-CAMP-TOOL-INDICATOR.md — owner rejects prototype tent and head dot. Actual review candidate bac091c039c7efac1a19bc12065ec8f7464cdfbe; camp.ts/hud.ts/style.css hooks for lead approval, new shelter module in ChatGPT zone. Preserve ranged shot alignment; no permanent non-shooter head dot. Grok targeted context cue and touch QA. No production merge; full checks and visuals required.
