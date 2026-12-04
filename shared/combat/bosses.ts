@@ -10,6 +10,7 @@
  */
 import type { GameEvent, GameState } from '../types.ts';
 import bossesJson from '../../data/bosses.json';
+import {tickThornMushrooms,thornSporeMultiplier,thornVulnerability,type ThornMushrooms} from './boss-thorn-queen.ts';
 import {
   FAMILY_MIN_TELE,
   HARDCORE_MIN_TELE,
@@ -63,6 +64,8 @@ export interface BossState {
   hits: number;
   /** Net catches (Captain Soot: three nets finish him). */
   nets?: number;
+  /** Shared, per-spawn glow mushroom charges. */
+  thorn?: ThornMushrooms;
 }
 
 export const BOSS_DEFS: Record<string, BossDef> = Object.fromEntries((bossesJson as unknown as { bosses: BossDef[] }).bosses.map((b) => [b.id, b]));
@@ -128,7 +131,7 @@ const teleFor = (state: GameState, a: BossAttack): number => (state.familyMode ?
 export function hurtBoss(state: GameState, b: BossState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
   if (b.mode === 'calmed' || b.mode === 'defeated' || b.mode === 'phase') return false;
   const def = BOSS_DEFS[b.id]!;
-  const mul = b.mode === 'stagger' ? def.staggerMul : 1;
+  const mul = (b.mode === 'stagger' ? def.staggerMul : 1) * (b.id === 'boss_thorn_queen' ? thornVulnerability(b) : 1);
   if (b.id === 'boss_captain_soot' && how === 'net') {
     // Per the art notes: three net catches finish the chase.
     b.nets = (b.nets ?? 0) + 1;
@@ -192,7 +195,8 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
       continue;
     }
     // Nobody resting counts as present; resting players are ignored (Family).
-    const live = players.filter((p) => !(c.rest[p.id]! > 0));
+    const live = players.filter((p) => !(c.rest[p.id]! > 0) && state.players?.[p.id]?.online !== false);
+    if(b.id==='boss_thorn_queen') tickThornMushrooms(b,dt,live.filter(p=>Math.hypot(p.pos.x-b.home.x,p.pos.z-b.home.z)<=def.arena).map(p=>p.pos));
     let near: (typeof players)[number] | null = null;
     let nd = Infinity;
     for (const p of live) {
@@ -239,7 +243,8 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
       if (b.t >= teleFor(state, cur)) {
         setMode(b, 'attack');
         env.events.push(ev(b, 'attack', { attack: cur.id }));
-        for (const p of live) if (inShapeAt(b.aim ?? b, cur, p.pos.x, p.pos.z)) strikePlayer(state, p, cur.fatigue, cur.dmg, env, (name, extra) => ev(b, name, { x: p.pos.x, z: p.pos.z, ...extra }));
+        const spore = b.id==='boss_thorn_queen'&&cur.id==='spore_cloud'?thornSporeMultiplier(b):1;
+        for (const p of live) if (inShapeAt(b.aim ?? b, cur, p.pos.x, p.pos.z)) strikePlayer(state, p, cur.fatigue*spore, cur.dmg*spore, env, (name, extra) => ev(b, name, { x: p.pos.x, z: p.pos.z, ...extra }));
       }
     } else if (b.mode === 'attack' && cur) {
       if (b.t >= 0.3) {

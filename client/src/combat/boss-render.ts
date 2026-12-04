@@ -10,6 +10,7 @@ import { Telegraphs } from '../mobs/telegraphs';
 import { a3Player } from '../audio/a3-player';
 import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
 import artJson from '../../../data/art-manifest/bosses.json';
+import {ThornMushroomRender} from '../render/gfx/thorn-mushrooms';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -31,12 +32,14 @@ export class BossRender {
   private readonly tele: Telegraphs;
   private readonly root = new THREE.Group();
   private readonly heightAt: (x: number, z: number) => number;
+  private readonly thorn:ThornMushroomRender;
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
     this.root.name = 'b1-bosses';
     scene.add(this.root);
     this.tele = new Telegraphs(scene);
+    this.thorn = new ThornMushroomRender(this.root,heightAt);
   }
 
   handle(ev: GameEvent, state: GameState): void {
@@ -81,6 +84,7 @@ export class BossRender {
       v.dispose();
       this.views.delete(uid);
     }
+    this.thorn.update(state);
     this.tele.update(dt);
   }
 
@@ -91,6 +95,7 @@ export class BossRender {
   dispose(): void {
     for (const v of this.views.values()) v.dispose();
     this.views.clear();
+    this.thorn.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
   }
