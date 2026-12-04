@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { planFamilyPrimitive, type FamilyQuality } from './family-budget.mjs';
+import { planIndexedBatch } from './family-batch-budget.mjs';
 
 export interface FamilyGeometryStats {
   meshes: number;
@@ -65,6 +66,7 @@ type Source = {mesh:THREE.Mesh; parent:THREE.Object3D; geometry:THREE.BufferGeom
 export interface FamilyBatchStats {
   sourceMeshes:number; outputMeshes:number; sourceTriangles:number;
   outputTriangles:number; bones:number; skipped:number;
+  batchBytes:number; rejectedBudget:number;
 }
 export interface FamilyBatch {
   stats:FamilyBatchStats;
@@ -90,6 +92,8 @@ function candidate(m:THREE.Mesh,body:THREE.Object3D,skip:Set<THREE.Object3D>):bo
   const g=m.geometry;
   if(!g?.getAttribute('position')||!g.getAttribute('normal')||Object.keys(g.morphAttributes).length||g.drawRange.start!==0||g.drawRange.count!==Infinity)return false;
   if(Object.keys(g.attributes).some(k=>!allowedAttributes.has(k)))return false;
+  if(Object.values(g.attributes).some(a=>(a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute))return false;
+  if(!Number.isFinite(m.matrixWorld.determinant())||m.matrixWorld.determinant()<=0)return false;
   if(m.material.vertexColors&&!g.getAttribute('color'))return false;
   if(m.material.map&&!g.getAttribute('uv'))return false;
   // No dynamic named attachments (cast, ponytail, face cards, tool, wardrobe).
@@ -118,7 +122,7 @@ function signature(m:THREE.Mesh):string{
  */
 export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Object3D[]=[]):FamilyBatch{
   const previous=active.get(body);if(previous)return previous;
-  const stats:FamilyBatchStats={sourceMeshes:0,outputMeshes:0,sourceTriangles:0,outputTriangles:0,bones:0,skipped:0};
+  const stats:FamilyBatchStats={sourceMeshes:0,outputMeshes:0,sourceTriangles:0,outputTriangles:0,bones:0,skipped:0,batchBytes:0,rejectedBudget:0};
   const skip=new Set(exclusions),byMaterial=new Map<THREE.Material,Map<string,Source[]>>();
   body.updateWorldMatrix(true,true);
   body.traverse(o=>{
@@ -132,6 +136,8 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
   const inv=new THREE.Matrix4().copy(body.matrixWorld).invert();
   for(const [material,groups] of byMaterial)for(const list of groups.values()){
     if(list.length<2){stats.skipped+=list.length;continue;}
+    const plan=planIndexedBatch(list.map(({geometry:g})=>({vertices:g.getAttribute('position').count,indices:g.index?.count??0,indexBytes:g.index?.array.BYTES_PER_ELEMENT??0,stride:Object.values(g.attributes).reduce((n,a)=>n+a.itemSize*a.array.BYTES_PER_ELEMENT,0)})));
+    if(!plan.ok||stats.batchBytes+plan.mergedBytes>4*1024*1024){stats.skipped+=list.length;stats.rejectedBudget++;continue;}
     const parents=[...new Set(list.map(x=>x.parent))];
     if(parents.length>32){stats.skipped+=list.length;continue;}
     const bones=parents.map((p,i)=>{const b=new THREE.Bone();b.name='family-batch-bone-'+i;return b;});
@@ -139,17 +145,20 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
     let radius=0,merged:THREE.BufferGeometry|null=null;
     try{
       for(const x of list){
-        const g=x.geometry.clone();
-        const flat=g.index?g.toNonIndexed():g;
-        if(flat!==g)g.dispose();
-        flat.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,x.mesh.matrixWorld));
+        const flat=x.geometry.clone();
+        geos.push(flat); // owned immediately; released even when a later operation fails
         const count=flat.getAttribute('position').count;
+        if(!flat.index){
+          const indices=count>65535?new Uint32Array(count):new Uint16Array(count);
+          for(let i=0;i<count;i++)indices[i]=i;
+          flat.setIndex(new THREE.BufferAttribute(indices,1));
+        }
+        flat.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,x.mesh.matrixWorld));
         const indices=new Uint16Array(count*4),weights=new Float32Array(count*4);
         const bi=parents.indexOf(x.parent);
         for(let i=0;i<count;i++){indices[i*4]=bi;weights[i*4]=1;}
         flat.setAttribute('skinIndex',new THREE.BufferAttribute(indices,4));
         flat.setAttribute('skinWeight',new THREE.BufferAttribute(weights,4));
-        geos.push(flat);
         // Radius bound: source mesh sphere in parent coordinates + length of joint chain.
         // Legacy Poser only translates the torso/body slightly; add a conservative .5m margin.
         x.geometry.computeBoundingSphere();
@@ -164,6 +173,7 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
       stats.skipped+=list.length;continue;
     }finally{for(const g of geos)g.dispose();}
     if(!merged){stats.skipped+=list.length;continue;}
+    if(merged.getAttribute('position').count!==plan.vertices||merged.index?.count!==plan.indices){merged.dispose();stats.skipped+=list.length;continue;}
     const mesh=new THREE.SkinnedMesh(merged,material);
     mesh.name='family-batch';
     mesh.castShadow=list[0]!.mesh.castShadow;
@@ -190,7 +200,7 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
     batches.push({mesh,bones,sources:list,release});
     stats.sourceMeshes+=list.length;stats.outputMeshes++;stats.bones+=bones.length;
     stats.sourceTriangles+=list.reduce((s,x)=>s+triCount(x.geometry),0);
-    stats.outputTriangles+=triCount(merged);
+    stats.outputTriangles+=triCount(merged);stats.batchBytes+=plan.mergedBytes;
   }
   let disposed=false;
   const result:FamilyBatch={stats,dispose(){
