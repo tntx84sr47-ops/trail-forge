@@ -111,3 +111,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .q1-text { font-size: 15px; max-height: 3.9em; }
   .w1-crate { height: calc(100vh - 12px); }
 }
+.q1-trophies { margin-top: 8px; }
+.q1-trophies > section { height: auto !important; overflow: visible !important; border-radius: 10px; }
+.g6-explorer { display: flex; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+.g6-explorer small { flex: 1 1 100%; opacity: .8; }
+.g6-explorer button { width: 88px; height: 88px; border-radius: 22px; border: 1px solid #d9bb83; background: linear-gradient(#fff1ce,#e4c899); font-size: 40px; touch-action: manipulation; }
