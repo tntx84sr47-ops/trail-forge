@@ -20,13 +20,15 @@ export function verifyFamilySkin(){
   const material=new THREE.MeshStandardMaterial({color:0x6688aa}),geo=new THREE.BoxGeometry(.3,.4,.2);
   const joints=[new THREE.Group(),new THREE.Group()];
   joints[0]!.position.set(-.2,1.2,0);joints[1]!.position.set(.2,.7,0);body.add(...joints);
-  const originals=joints.map((j,i)=>{const m=new THREE.Mesh(geo,material);m.position.set(.03,-.2,i*.08);m.scale.set(1,.8,1.2);j.add(m);return m;});
+  const flat=geo.toNonIndexed();
+  const originals=joints.map((j,i)=>{const m=new THREE.Mesh(i===0?geo:flat,material);m.position.set(.03,-.2,i*.08);m.scale.set(1,.8,1.2);j.add(m);return m;});
   const named=new THREE.Mesh(geo,material);named.name='cast';joints[0]!.add(named);
   scene.updateMatrixWorld(true);
   const handle=batchFamilyBody(body);let samples=0,maxError=0;
   try{
     assert(handle.stats.sourceMeshes===2&&handle.stats.outputMeshes===1,'expected two sources merged');
     assert(handle.stats.sourceTriangles===handle.stats.outputTriangles,'triangles preserved');
+    assert(handle.stats.batchBytes>0&&handle.stats.batchBytes<=4*1024*1024,'memory cap');
     assert(named.visible&&originals.every(m=>!m.visible),'named attachment must stay');
     assert(batchFamilyBody(body)===handle,'duplicate install must reuse handle');
     const skin=body.children.find(o=>(o as THREE.SkinnedMesh).isSkinnedMesh) as THREE.SkinnedMesh|undefined;
@@ -41,7 +43,9 @@ export function verifyFamilySkin(){
         const n=ix?.count??p.count;
         for(let i=0;i<n;i++){
           expected.fromBufferAttribute(p,ix?ix.getX(i):i);source.localToWorld(expected);
-          skin.getVertexPosition(offset+i,actual);skin.localToWorld(actual);
+          const mergedIndex=skin.geometry.index;
+          assert(mergedIndex,'indexed batch required');
+          skin.getVertexPosition(mergedIndex.getX(offset+i),actual);skin.localToWorld(actual);
           maxError=Math.max(maxError,expected.distanceTo(actual));samples++;
         }
         offset+=n;
@@ -51,7 +55,7 @@ export function verifyFamilySkin(){
     body.visible=false;assert(familyVisibleStats(root).meshes===0,'hidden body leaked batch');body.visible=true;
   }finally{handle.dispose();handle.dispose();}
   assert(originals.every(m=>m.visible)&&!body.children.some(o=>(o as THREE.SkinnedMesh).isSkinnedMesh),'restore failed');
-  geo.dispose();material.dispose();return{samples,maxError};
+  geo.dispose();flat.dispose();material.dispose();return{samples,maxError,batchBytes:handle.stats.batchBytes};
 }
 
 export function verifyFamilyFactories(){
