@@ -1,0 +1,119 @@
+/**
+ * T-18 QUALITY-1 — pure model (no state): grades, exact craft distribution, deterministic roll, durability, repair quote.
+ * Owner decision: at max mastery the final unlocked grade 4 (Legendary) is EXACTLY 75 %.
+ * Tech tier, quality grade and durability are independent. Integration into InvStack/containers/E1 is a separate step.
+ */
+export const GRADES = ['standard', 'fine', 'superior', 'masterwork', 'legendary'] as const;
+export type Grade = 0 | 1 | 2 | 3 | 4;
+export type Dist = [number, number, number, number, number]; // percent, sums to 100
+
+/** Anchors over normalised mastery s = 0, .5, 1 (owner-approved candidate). */
+const NOVICE: Dist = [85, 12, 2.5, 0.5, 0];
+const MID: Dist = [30, 28, 24, 12, 6];
+const MAX: Dist = [0, 2, 6, 17, 75];
+
+export const GRADE_DURABILITY: readonly number[] = [1, 1.15, 1.3, 1.5, 1.75];
+export const GRADE_EFFECT: readonly number[] = [1, 1.05, 1.1, 1.16, 1.22];
+export const REPAIR_COST_MULT: readonly number[] = [1, 1.2, 1.5, 2, 2.6];
+
+export interface Mastery {
+  /** each 0..1; `undefined` = dimension not available in this recipe (weights renormalise) */
+  profession?: number;
+  station?: number;
+  materials?: number;
+  level?: number;
+  /** 0..1 condition of the workstation and the relevant crafting tools (1 = fully repaired) */
+  condition?: number;
+}
+const W = { profession: 0.45, station: 0.3, materials: 0.15, level: 0.1 } as const;
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+/** Effective mastery s in [0,1]. Worn equipment lowers the whole score (broken = 0 contribution from it). */
+export function masteryScore(m: Mastery): number {
+  let sum = 0;
+  let w = 0;
+  for (const k of ['profession', 'station', 'materials', 'level'] as const) {
+    const v = m[k];
+    if (v === undefined) continue;
+    sum += W[k] * clamp01(v);
+    w += W[k];
+  }
+  if (w === 0) return 0;
+  const cond = m.condition === undefined ? 1 : clamp01(m.condition);
+  return (sum / w) * cond;
+}
+
+/** Exact distribution in percent for mastery s, with the recipe's grade cap folded down. Sums to exactly 100. */
+export function craftDistribution(s: number, cap: Grade = 4): Dist {
+  const t = clamp01(s);
+  const [a, b, f] = t <= 0.5 ? [NOVICE, MID, t * 2] : [MID, MAX, (t - 0.5) * 2];
+  const d = a.map((v, i) => v + (b[i]! - v) * f) as Dist;
+  for (let g = 4; g > cap; g--) {
+    d[g - 1] = d[g - 1]! + d[g]!;
+    d[g] = 0;
+  }
+  return d;
+}
+
+/** P(grade >= g) in percent, monotone non-increasing in g. */
+export function cumulative(d: Dist): number[] {
+  const out: number[] = [0, 0, 0, 0, 0];
+  let acc = 0;
+  for (let g = 4; g >= 0; g--) {
+    acc += d[g]!;
+    out[g] = acc;
+  }
+  return out;
+}
+
+/** Deterministic roll: u in [0,1) comes from the authoritative job/output RNG (one per output unit), never re-rolled on reload. */
+export function rollGrade(d: Dist, u: number): Grade {
+  let x = u * 100;
+  for (let g = 0; g < 5; g++) {
+    if (x < d[g]!) return g as Grade;
+    x -= d[g]!;
+  }
+  for (let g = 4; g >= 0; g--) if (d[g]! > 0) return g as Grade;
+  return 0;
+}
+
+/** Stable per-output roll value from the job id and output index (FNV-1a → [0,1)). */
+export function jobRoll(seed: number, jobId: string, index: number): number {
+  let h = (2166136261 ^ seed) >>> 0;
+  const s = `${jobId}#${index}`;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822519) >>> 0;
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+
+// ---- durability and repair ----------------------------------------------------------------------------------------
+
+/** Tech tier (workbench/material tier 1..): durability AND stats only ever grow with tier and grade, never shrink. */
+export const TIER_DURABILITY = (tier: number): number => 1 + 0.6 * (Math.max(1, tier) - 1);
+export const TIER_STAT = (tier: number): number => 1 + 0.25 * (Math.max(1, tier) - 1);
+export const maxDurability = (base: number, grade: Grade, tier = 1): number => Math.round(base * TIER_DURABILITY(tier) * GRADE_DURABILITY[grade]!);
+/** Stat multiplier of an item (damage, armor, yield, bag slots...): tier x grade. Broken gear gives no bonus. */
+export const statMult = (grade: Grade, tier = 1, dur = 1): number => (dur <= 0 ? 1 : TIER_STAT(tier) * GRADE_EFFECT[grade]!);
+export type WearState = 'ok' | 'warn25' | 'warn10' | 'broken';
+export function wearState(dur: number, max: number): WearState {
+  if (dur <= 0) return 'broken';
+  const f = dur / max;
+  return f <= 0.1 ? 'warn10' : f <= 0.25 ? 'warn25' : 'ok';
+}
+/** Wear applies only for confirmed gameplay use. Family mode never breaks below 1 (safe fallback); hardcore can reach 0. */
+export function applyWear(dur: number, amount: number, family: boolean): number {
+  return Math.max(family ? 1 : 0, dur - Math.max(0, amount));
+}
+/** Effect multiplier: broken gear gives no bonus (and never negative effects). */
+export const effectMult = (grade: Grade, dur: number): number => (dur <= 0 ? 1 : GRADE_EFFECT[grade]!);
+
+export interface RepairQuote { restore: number; cost: number; field: boolean }
+/** Field repair: limited (up to 50 % of max) and pricier; workshop: full. Repair works at durability 0. Max durability never shrinks. */
+export function repairQuote(dur: number, max: number, grade: Grade, baseCost: number, workshop: boolean): RepairQuote {
+  const target = workshop ? max : Math.min(max, Math.max(dur, Math.floor(max * 0.5)));
+  const restore = Math.max(0, target - dur);
+  const unit = (workshop ? 1 : 1.5) * REPAIR_COST_MULT[grade]! * baseCost;
+  return { restore, cost: restore === 0 ? 0 : Math.max(1, Math.ceil((restore / max) * unit)), field: !workshop };
+}

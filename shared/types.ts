@@ -230,6 +230,10 @@ export interface Vec3 {
 export interface InvStack {
   id: ItemId;
   qty: number;
+  /** T-18: quality grade 0..4; absent = Standard stack. Graded stacks never merge with plain ones. */
+  g?: 0 | 1 | 2 | 3 | 4;
+  /** T-18: current durability of a unique durable item (qty is then 1). Absent = full / not durable. */
+  dur?: number;
 }
 
 export interface AnimalState {
