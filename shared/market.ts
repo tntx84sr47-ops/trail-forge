@@ -7,6 +7,7 @@
  * Deterministic: no random numbers, only state and sim time. Three-free, so vitest imports it directly.
  */
 import { tickBook } from './orderbook.ts';
+import { tickJobs } from './production.ts';
 import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
 import { addItem, findUid, itemQty, putUnique, rowsAfter, takeItem, takeUid } from './inventory.ts';
@@ -155,6 +156,7 @@ export function ensureMarket(state: GameState): MarketState {
     parcels: Array.isArray(m.parcels) ? m.parcels : [],
     ...((m as { book?: unknown }).book ? { book: (m as { book?: unknown }).book } : {}), // E05: never drop escrow on a rebuild
     ...(m.seenBy && typeof m.seenBy === 'object' ? { seenBy: m.seenBy } : {}), // E02: keep the replay guard
+    ...((m as { prod?: unknown }).prod ? { prod: (m as { prod?: unknown }).prod } : {}), // E08: never drop reserved inputs / wages
   };
   (state as { market: MarketState }).market = out;
   return out;
@@ -756,6 +758,7 @@ export function tickMarket(state: GameState, env: MarketEnv): void {
   const mk = state.market;
   if (!mk) return;
   tickBook(state, { events: env.events }); // E05: expired exchange orders refund
+  tickJobs(state, { events: env.events }); // E08: production sites work
   for (const x of Object.values(mk.trades)) {
     const A = acct(state, x.a);
     const B = acct(state, x.b);

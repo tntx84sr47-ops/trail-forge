@@ -1181,5 +1181,17 @@
   "market.no_coins": "This village has only {coins} 🪙 — it can't pay for the pack yet",
   "market.no_coins_short": "no coins",
   "market.route_unfunded": "destination can't pay right now",
-  "market.treasury": "Village treasury: {coins} 🪙 — it pays for what you sell from this"
+  "market.treasury": "Village treasury: {coins} 🪙 — it pays for what you sell from this",
+  "toast.job_started": "Sawmill job started: {n} {item} when done",
+  "toast.job_done": "Your job is done: {n} {item} wait at the site",
+  "toast.job_blocked": "The site storage is full: your job waits until someone picks up their goods",
+  "toast.job_cancelled": "Job cancelled: the rest of your materials and wages are back",
+  "toast.job_claimed": "You picked up your goods from the site",
+  "toast.job_limit": "At most {n} jobs per site",
+  "toast.job_started.kid": "The sawmill is working for you",
+  "toast.job_done.kid": "Your planks are ready!",
+  "toast.job_blocked.kid": "The sawmill shed is full — pick up your planks",
+  "toast.job_cancelled.kid": "Stopped — your wood is back",
+  "toast.job_claimed.kid": "You took your planks",
+  "toast.job_limit.kid": "Too many jobs — wait a bit"
 }

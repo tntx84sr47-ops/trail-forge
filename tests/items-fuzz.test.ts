@@ -33,7 +33,7 @@ const body = (s: GameState, id: string) => (id === s.activeId ? s.player : s.sli
 /** Commands that only move things around: every unit, unique item and coin must be conserved. */
 const PURE = new Set([
   'dropItem', 'containerPut', 'containerTake', 'equip', 'unequip', 'equipUid', 'equipTool', 'exchangeOpen', 'exchangeOffer',
-  'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim',
+  'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim',
 ]);
 /** Commands allowed to change what another member owns. */
 const SHARED = new Set(['exchangeConfirm', 'orderPlace']); // a fill pays the member whose resting order it matched
@@ -90,7 +90,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 23);
+  const k = Math.floor(R() * 26);
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -184,6 +184,14 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
     }
     case 22:
       return any({ type: 'orderClaim', villageId: v.id, txId: tx() });
+    case 23: // E08 production
+      return any({ type: 'jobStart', site: `sawmill:${v.id}`, units: 1 + Math.floor(R() * 12), txId: tx() });
+    case 24: {
+      const j = ((s.market as { prod?: { jobs: Array<{ id: string; pid: string }> } }).prod?.jobs ?? []).filter((x) => x.pid === me);
+      return j.length ? any({ type: 'jobCancel', id: j[Math.floor(R() * j.length)]!.id, txId: tx() }) : null;
+    }
+    case 25:
+      return any({ type: 'jobClaim', site: `sawmill:${v.id}`, txId: tx() });
     default:
       return null;
   }
@@ -265,7 +273,7 @@ function runSeed(seed: number, steps: number): string[] {
       r.command(who, c as GameCommand);
       const d = ledgerDiff(a, ledger(r.game.state));
       if (d.length) fail(step, `replay ${c.type} changed ledger: ${d.join(', ')}`);
-      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim'].includes(c.type))
+      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim'].includes(c.type))
         fail(step, `replay ${JSON.stringify(c)} changed state: ${jsonDiff(JSON.parse(before0), r.toJson()).slice(0, 4).join('; ')}`);
       continue;
     }

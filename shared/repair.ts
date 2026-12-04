@@ -14,6 +14,7 @@
  * Worn gear lives in `state.equipQ[slot]` with the same uid. Old saves are migrated by `migrateItems` (full condition, Standard).
  */
 import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
+import { jobCancel, jobClaim, jobStart } from './production.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
@@ -440,7 +441,8 @@ export type ItemsCommand =
   | { type: 'equipUid'; uid: string }
   | { type: 'dropItem'; uid: string; txId?: string }
   | { type: 'containerPut' | 'containerTake'; uid: string; item: string; qty: number; itemUid?: string; txId?: string }
-  | import('./orderbook.ts').BookCommand;
+  | import('./orderbook.ts').BookCommand
+  | import('./production.ts').JobCommand;
 
 export interface ItemsEnv {
   events: GameEvent[];
@@ -489,6 +491,12 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return orderCancel(state, env, cmd as never) === 'ok';
     case 'orderClaim':
       return orderClaim(state, env, cmd as never) === 'ok';
+    case 'jobStart':
+      return jobStart(state, env, cmd as never) === 'ok';
+    case 'jobCancel':
+      return jobCancel(state, env, cmd as never) === 'ok';
+    case 'jobClaim':
+      return jobClaim(state, env, cmd as never) === 'ok';
     case 'repair':
     case 'repairItem':
       return doRepair(state, cmd as RepairTargetRef & { txId?: string }, env.events);
