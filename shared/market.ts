@@ -102,6 +102,31 @@ export interface MarketState {
   trades: Record<string, Exchange>;
   family: { coins: number; items: Record<string, number>; uniq?: InvStack[] };
   parcels: Parcel[];
+  /** E02: per-member replay guard that outlives the global ring (see claimTx). */
+  seenBy?: Record<string, SeenBy>;
+}
+
+/** E02: the member's last SEEN_PER txIds and the newest client time of any id pushed out of that window. */
+export interface SeenBy {
+  ids: string[];
+  low: number;
+}
+export const SEEN_PER = 64;
+
+/** Client txIds are `<pid>.<ms base36>.<n>.<rand>` (e1-ui tx()). Anything else (tests, old clients) uses the global ring only. */
+export function parseTx(txId: string): { pid: string; t: number } | null {
+  const parts = txId.split('.');
+  if (parts.length < 4) return null;
+  const t = parseInt(parts[parts.length - 3]!, 36);
+  const pid = parts.slice(0, -3).join('.');
+  return pid && Number.isFinite(t) && t > 0 ? { pid, t } : null;
+}
+
+/** The per-member entry, only when the txId names the member who sent it (nobody can move someone else's watermark). */
+function txOwn(state: GameState, m: MarketState, txId: string): { p: { pid: string; t: number }; by: SeenBy | undefined } | null {
+  const p = parseTx(txId);
+  if (!p || p.pid !== state.activeId) return null;
+  return { p, by: m.seenBy?.[p.pid] };
 }
 
 export function initialMarket(): MarketState {
@@ -129,6 +154,7 @@ export function ensureMarket(state: GameState): MarketState {
     family: { coins: Math.max(0, Math.floor(m.family?.coins ?? 0)), items: { ...(m.family?.items ?? {}) }, ...(Array.isArray(m.family?.uniq) ? { uniq: m.family!.uniq } : {}) },
     parcels: Array.isArray(m.parcels) ? m.parcels : [],
     ...((m as { book?: unknown }).book ? { book: (m as { book?: unknown }).book } : {}), // E05: never drop escrow on a rebuild
+    ...(m.seenBy && typeof m.seenBy === 'object' ? { seenBy: m.seenBy } : {}), // E02: keep the replay guard
   };
   (state as { market: MarketState }).market = out;
   return out;
@@ -157,17 +183,32 @@ function toast(env: MarketEnv, key: string, args?: Record<string, string | numbe
 /** One unique id per money move: false when it was already applied (retry, reconnect, double tap). */
 /** True when this txId was already applied (a repeat of a successful command). Does not record anything. */
 export function txSeen(state: GameState, txId: string | undefined): boolean {
-  return !!txId && ensureMarket(state).seen.includes(txId);
+  if (!txId) return false;
+  const m = ensureMarket(state);
+  if (m.seen.includes(txId)) return true;
+  const own = txOwn(state, m, txId);
+  return !!own?.by && (own.by.ids.includes(txId) || own.p.t <= own.by.low);
 }
 
 /** Record a txId. Call it only right before the state changes, after every check passed:
- *  a failed attempt must not burn its id, or a network retry would answer 'dup' as if it had succeeded. */
+ *  a failed attempt must not burn its id, or a network retry would answer 'dup' as if it had succeeded.
+ *  E02: the global ring forgets after SEEN_CAP moves (all members together). A client id is also kept in its member's own
+ *  window of SEEN_PER ids; an id leaving that window raises the member's watermark `low` to its client time, and any later id
+ *  of that member not newer than the watermark counts as a repeat. So a replay of an old message is refused however many
+ *  moves happened since. Cost: a client whose clock jumps back more than its last SEEN_PER moves sees those moves refused
+ *  ('dup') until the clock passes the watermark again. */
 export function claimTx(state: GameState, txId: string | undefined): boolean {
   if (!txId) return true;
+  if (txSeen(state, txId)) return false;
   const m = ensureMarket(state);
-  if (m.seen.includes(txId)) return false;
   m.seen.push(txId);
   if (m.seen.length > SEEN_CAP) m.seen.splice(0, m.seen.length - SEEN_CAP);
+  const own = txOwn(state, m, txId);
+  if (own) {
+    const by = ((m.seenBy ??= {})[own.p.pid] ??= { ids: [], low: 0 });
+    by.ids.push(txId);
+    while (by.ids.length > SEEN_PER) by.low = Math.max(by.low, parseTx(by.ids.shift()!)?.t ?? 0);
+  }
   return true;
 }
 
