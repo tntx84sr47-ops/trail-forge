@@ -48,3 +48,25 @@ export function musicFor(i: MusicInput): { theme: G6Theme; part: G6Part; intensi
   const intensity = i.weather === 'storm' ? 0.8 : i.weather === 'rain' ? 0.4 : part === 'night' ? 0.35 : 0.15;
   return { theme, part, intensity };
 }
+
+/** Quest scene id -> G6 cutscene. The prologue is NOT auto-mapped (it would start on every new game); use ?cutscene=prologue. */
+export const CUTSCENE_FOR_SCENE: Readonly<Record<string, string>> = {
+  pro_lantern_lit: 'crossroads_lantern',
+  ch2_lantern_bottom: 'lake_lantern',
+  ch14_soot: 'soot_gives_cargo',
+  ch16_healed: 'moon_deer_heal',
+  epi_festival: 'lantern_festival',
+};
+
+export const CUTSCENE_IDS = ['prologue', 'crossroads_lantern', 'lake_lantern', 'soot_gives_cargo', 'moon_deer_heal', 'lantern_festival'] as const;
+
+export function cutsceneForScene(sceneId: string | undefined, seen: ReadonlySet<string>): string | null {
+  const id = sceneId ? CUTSCENE_FOR_SCENE[sceneId] : undefined;
+  return id && !seen.has(id) ? id : null;
+}
+
+/** `?cutscene=<id>` plays one scene a few seconds after start (QA / prologue). */
+export function parseCutsceneParam(search: string): string | null {
+  const v = new URLSearchParams(search).get('cutscene');
+  return v && (CUTSCENE_IDS as readonly string[]).includes(v) ? v : null;
+}

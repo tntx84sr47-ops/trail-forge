@@ -1300,7 +1300,6 @@ function frame(now: number) {
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
-  wire.update(dt);
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
@@ -1336,6 +1335,7 @@ function frame(now: number) {
     setTrample(2, jacq.root.position.x, jacq.root.position.y, jacq.root.position.z, jacq.root.visible ? r : 0);
   }
   camRig.update(dt, game, character.root, colliders, false, cameraBodies());
+  wire.update(dt);
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
@@ -1513,7 +1513,7 @@ hud.setMode(game.state.cameraMode);
 hud.setCharacter(game.state.player.id);
 (window as unknown as { __TF: { game: typeof game } }).__TF = { game };
 setAnimationGround(gameGround(game));
-const wire = wireWorld({ ambience, get game() { return game; }, parent: canvas.parentElement ?? document.body, scene });
+const wire = wireWorld({ ambience, camera: camRig.camera, get game() { return game; }, parent: canvas.parentElement ?? document.body, scene });
 if (new URLSearchParams(location.search).get('animlab') === '1') void import('./actors/anim-lab').then(m => m.mountAnimLab());
 if (new URLSearchParams(location.search).get('moblab') === '1') void import('./mobs/mob-lab').then(m => m.mountMobLab());
 requestAnimationFrame(frame);

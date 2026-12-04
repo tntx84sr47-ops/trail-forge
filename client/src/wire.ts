@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { kindForState, musicFor, parseWeatherOverride } from './wire-model';
+import { CUTSCENE_IDS, cutsceneForScene, kindForState, musicFor, parseCutsceneParam, parseWeatherOverride } from './wire-model';
+import { getLocale } from './i18n';
 import { audioEngine } from './audio/engine';
 import type { WorldMusic } from './g6/world-music';
 import { setWeather, weatherModel, type WeatherKind } from './g6/weather-model';
@@ -19,6 +20,7 @@ export interface WireCtx {
       player: { position: { x: number; z: number } };
       camp: { x: number; z: number };
       audio: { muted: boolean };
+      quests?: { scenes?: string[] };
     };
     heightAt(x: number, z: number): number;
     waterLevel: number;
@@ -26,12 +28,16 @@ export interface WireCtx {
   parent: HTMLElement;
   scene: THREE.Object3D;
   ambience?: { setWorldMusic(on: boolean): void };
+  camera?: THREE.PerspectiveCamera;
 }
 
 export interface WorldWire {
   update(dt: number): void;
   setWeather(kind: WeatherKind | null, intensity?: number): void;
   readonly errors: string[];
+  playCutscene(id: string): Promise<void>;
+  skipCutscene(): void;
+  readonly cutsceneActive: boolean;
   probe(): { music: { on: boolean; theme: string; part: string; intensity: number; voices: number } };
   dispose(): void;
 }
@@ -186,8 +192,99 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       });
   };
 
+  // ---- stage 3: G6 cutscene player (camera taken over only while a scene plays; input is blocked, sim keeps running) ----
+  const SEEN_KEY = 'tf.cutscenes.seen';
+  const cutSeen = new Set<string>(
+    (() => {
+      try {
+        return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as string[];
+      } catch {
+        return [];
+      }
+    })(),
+  );
+  let csPlaying = false;
+  let csCam: { p: [number, number, number]; t: [number, number, number] } | null = null;
+  let csBlock: HTMLElement | null = null;
+  const stopKeys = (e: Event) => e.stopPropagation();
+  const csStart = async (id: string) => {
+    if (csPlaying || !ctx.camera) return;
+    csPlaying = true;
+    try {
+      const m = await import('./g6/cutscene');
+      const st = ctx.game.state;
+      const ax = st.player.position.x;
+      const az = st.player.position.z;
+      const ay = ctx.game.heightAt(ax, az);
+      m.bindCutscenes({
+        root: document.body,
+        asset: (p) => `${import.meta.env.BASE_URL ?? './'}assets/${p}`,
+        language: getLocale() === 'ru' ? 'ru' : 'en',
+        reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        snapshot: () => ({}),
+        restore: () => {
+          csCam = null;
+        },
+        toWorld: (v) => [ax + v[0], ay + v[1], az + v[2]],
+        camera: (p, t) => {
+          const floor = ctx.game.heightAt(p[0], p[2]) + 0.8;
+          csCam = { p: [p[0], Math.max(p[1], floor), p[2]], t: [t[0], t[1], t[2]] };
+        },
+        cue: (cue) => {
+          if (cue === 'lantern' || cue === 'journal' || cue === 'heal' || cue === 'calm_victory' || cue === 'festival') void music?.playCue(cue).catch(() => {});
+        },
+        stopCues: () => {},
+      });
+      document.body.classList.add('tf-cutscene');
+      csBlock = document.createElement('div');
+      Object.assign(csBlock.style, { position: 'fixed', inset: '0', zIndex: '899', touchAction: 'none' });
+      document.body.append(csBlock);
+      for (const ev of ['keydown', 'keyup']) window.addEventListener(ev, stopKeys, true);
+      cutSeen.add(id);
+      try {
+        localStorage.setItem(SEEN_KEY, JSON.stringify([...cutSeen]));
+      } catch {
+        /* private mode */
+      }
+      await m.playCutscene(id);
+    } catch (e) {
+      if (errors.length < 8) errors.push(`cutscene ${id}: ${String(e)}`);
+    } finally {
+      csPlaying = false;
+      csCam = null;
+      csBlock?.remove();
+      csBlock = null;
+      document.body.classList.remove('tf-cutscene');
+      for (const ev of ['keydown', 'keyup']) window.removeEventListener(ev, stopKeys, true);
+    }
+  };
+  const style = document.createElement('style');
+  style.textContent = 'body.tf-cutscene #ui-root,body.tf-cutscene #hud{visibility:hidden}';
+  document.head.append(style);
+  const paramScene = parseCutsceneParam(location.search);
+  let paramT = paramScene ? 4 : -1;
+  const cutsceneStep = (dt: number) => {
+    if (csCam && ctx.camera) {
+      ctx.camera.position.set(csCam.p[0], csCam.p[1], csCam.p[2]);
+      ctx.camera.lookAt(csCam.t[0], csCam.t[1], csCam.t[2]);
+      ctx.camera.updateMatrixWorld(true);
+    }
+    if (csPlaying) return;
+    if (paramT > 0 && (paramT -= dt) <= 0 && paramScene) {
+      void csStart(paramScene);
+      return;
+    }
+    const next = cutsceneForScene(ctx.game.state.quests?.scenes?.[0], cutSeen);
+    if (next) void csStart(next);
+  };
+
   const api: WorldWire = {
     errors,
+    playCutscene: (id) => (CUTSCENE_IDS as readonly string[]).includes(id) ? csStart(id) : Promise.resolve(),
+    skipCutscene: () => void import('./g6/cutscene').then((m) => m.skipCutscene()),
+    get cutsceneActive() {
+      return csPlaying;
+    },
     probe() {
       return { music: { on: musicOn, theme: cur.theme, part: cur.part, intensity: cur.intensity, voices: musicVoices } };
     },
@@ -222,8 +319,10 @@ export function wireWorld(ctx: WireCtx): WorldWire {
         }
       });
       guard('music', () => musicStep(dt));
+      guard('cutscene', () => cutsceneStep(dt));
     },
     dispose() {
+      style.remove();
       if (musicOn) stopMusic();
       view?.dispose();
       view = null;

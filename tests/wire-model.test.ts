@@ -39,3 +39,20 @@ describe('T-5 wire model (music)', () => {
     }
   });
 });
+
+import { cutsceneForScene, parseCutsceneParam, CUTSCENE_FOR_SCENE, CUTSCENE_IDS } from '../client/src/wire-model';
+describe('T-5 wire model (cutscenes)', () => {
+  it('maps quest scenes once and never auto-plays the prologue', () => {
+    expect(cutsceneForScene('epi_festival', new Set())).toBe('lantern_festival');
+    expect(cutsceneForScene('epi_festival', new Set(['lantern_festival']))).toBeNull();
+    expect(cutsceneForScene('pro_arrive', new Set())).toBeNull();
+    expect(cutsceneForScene(undefined, new Set())).toBeNull();
+    expect(Object.values(CUTSCENE_FOR_SCENE)).not.toContain('prologue');
+    for (const id of Object.values(CUTSCENE_FOR_SCENE)) expect(CUTSCENE_IDS as readonly string[]).toContain(id);
+  });
+  it('parses ?cutscene only for known ids', () => {
+    expect(parseCutsceneParam('?cutscene=prologue')).toBe('prologue');
+    expect(parseCutsceneParam('?cutscene=../x')).toBeNull();
+    expect(parseCutsceneParam('')).toBeNull();
+  });
+});
