@@ -149,7 +149,9 @@ export function playersOf(state: GameState): Pl[] {
   const out: Pl[] = [];
   const push = (id: string, p: GameState['player'], v: GameState['vitals']) =>
     out.push({ id, pos: p.position, crouch: !!p.crouching, sprint: !!p.sprinting, vitals: v });
-  push(state.activeId, state.player, state.vitals);
+  // Offline members sleep in place and are invulnerable: not seen, not hit, cannot press stations (server rooms keep
+  // the seed host as the active slot even while nobody plays it).
+  if (state.players?.[state.activeId]?.online !== false) push(state.activeId, state.player, state.vitals);
   for (const [id, s] of Object.entries(state.slices ?? {})) {
     const meta = state.players?.[id];
     if (meta && meta.online === false) continue;

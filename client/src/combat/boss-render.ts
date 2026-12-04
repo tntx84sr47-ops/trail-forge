@@ -13,6 +13,8 @@ import artJson from '../../../data/art-manifest/bosses.json';
 import { BossStations } from './boss-stations';
 import { StrikeButton } from './strike-button';
 import { decalFor } from './tele-shape';
+import { Smoother } from './smooth';
+import { registerCombatLayer } from './layers';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -32,6 +34,8 @@ const CLIP: Record<BossMode, BossClip> = {
 export class BossRender {
   private readonly views = new Map<string, BossView>();
   private readonly tele: Telegraphs;
+  /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
+  private readonly smooth = new Smoother();
   private readonly root = new THREE.Group();
   private readonly heightAt: (x: number, z: number) => number;
   readonly stations: BossStations;
@@ -42,7 +46,9 @@ export class BossRender {
     this.heightAt = heightAt;
     this.root.name = 'b1-bosses';
     scene.add(this.root);
+    registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
+    registerCombatLayer(this.tele.mesh);
     this.stations = new BossStations(this.root, heightAt);
     this.strike = new StrikeButton();
   }
@@ -81,14 +87,16 @@ export class BossRender {
       const air = typeof b.m?.air === 'number' ? b.m.air : 0;
       const lift = (v.group.userData.lift ?? 0) as number;
       v.group.userData.lift = lift + (air * 4 - lift) * Math.min(1, dt * 3);
-      v.group.position.set(b.x, b.y + (v.group.userData.lift as number), b.z);
-      v.group.rotation.y = b.yaw;
+      const sp = this.smooth.follow(b.uid, b, dt);
+      v.group.position.set(sp.x, sp.y + (v.group.userData.lift as number), sp.z);
+      v.group.rotation.y = sp.yaw;
       v.setMode(state.familyMode ? 'family' : 'hardcore');
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
       v.update(dt, cam);
     }
+    this.smooth.keep(alive);
     for (const [uid, v] of this.views) {
       if (alive.has(uid)) continue;
       v.dispose();
