@@ -1,0 +1,234 @@
+diff --git a/client/src/render/gfx/world-kits.ts b/client/src/render/gfx/world-kits.ts
+--- a/client/src/render/gfx/world-kits.ts
++++ b/client/src/render/gfx/world-kits.ts
+@@ -1,45 +1,52 @@
+ import * as THREE from 'three';
+ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import manifest from '../../../../data/art-manifest/world-kits.json';
++import {kitSurface,surfaceUV} from './kit-surface-model';
++import {installKitSurface} from './kit-surface';
+ 
+ export type KitGroup='buildings'|'arenas'|'entrances'|'lanterns'|'landmarks';
+ type V=[number,number,number];
+ interface Part {shape:'box'|'cylinder'|'gable'|'ellipsoid';pos:V;size:V;color:string;rot:V;seg?:number}
+ interface Recipe {id:string;group:KitGroup;region:string;style:string;kind:string;budget:number;parts:Part[]}
+ export const KIT_RECIPES=manifest.recipes as unknown as Recipe[];
+ const cache=new Map<string,THREE.BufferGeometry>();
+ export const kitMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
++installKitSurface(kitMaterial);
+ const c=new THREE.Color();
+ function gable(w:number,h:number,d:number):THREE.BufferGeometry{
+  const x=w/2,z=d/2;const points=[[-x,0,-z],[x,0,-z],[0,h,-z],[-x,0,z],[x,0,z],[0,h,z]];
+  // Outward CCW, 2 gable ends + 3 rectangular sides.
+  const tris=[0,2,1,3,4,5,0,1,4,0,4,3,0,3,5,0,5,2,1,2,5,1,5,4];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tris.flatMap(i=>points[i]!),3));g.computeVertexNormals();return g;
+ }
+-function geometry(p:Part){
++function geometry(p:Part,group:KitGroup){
+  const [a,b,d]=p.size;
+  let g:THREE.BufferGeometry=p.shape==='box'?new THREE.BoxGeometry(a,b,d):p.shape==='cylinder'?new THREE.CylinderGeometry(a,b,d,p.seg??10,1):p.shape==='ellipsoid'?new THREE.SphereGeometry(1,10,6).scale(a,b,d):gable(a,b,d);
+  if(g.index){const prev=g;g=g.toNonIndexed();prev.dispose();}
+- // Same non-indexed position, normal and color schema for every shape.
++ // Same attribute schema for every shape; project UV in the unrotated part's local metres.
+  for(const name of Object.keys(g.attributes))if(name!=='position'&&name!=='normal')g.deleteAttribute(name);
++ const local=g.getAttribute('position'),normals=g.getAttribute('normal'),uv=new Float32Array(local.count*2),roles=new Float32Array(local.count);
++ const role=kitSurface(group,p.color);
++ for(let i=0;i<local.count;i++){const [u,v]=surfaceUV(local.getX(i),local.getY(i),local.getZ(i),normals.getX(i),normals.getY(i),normals.getZ(i));uv[i*2]=u;uv[i*2+1]=v;roles[i]=role;}
++ g.setAttribute('aKitUV',new THREE.BufferAttribute(uv,2));g.setAttribute('aKitSurface',new THREE.BufferAttribute(roles,1));
+  g.rotateX(p.rot[0]);g.rotateY(p.rot[1]);g.rotateZ(p.rot[2]);g.translate(...p.pos);
+  const aPos=g.getAttribute('position'),colors=new Float32Array(aPos.count*3);c.set(p.color);
+  for(let i=0;i<aPos.count;i++){const k=.90+.10*Math.min(1,Math.max(0,(aPos.getY(i)-p.pos[1])/(Math.max(...p.size)*.5)+.5));colors[i*3]=c.r*k;colors[i*3+1]=c.g*k;colors[i*3+2]=c.b*k;}
+  g.setAttribute('color',new THREE.BufferAttribute(colors,3));return g;
+ }
+ export function getKitGeometry(id:string):THREE.BufferGeometry{
+  const existing=cache.get(id);if(existing)return existing;const r=KIT_RECIPES.find(r=>r.id===id);if(!r)throw Error('Unknown world kit: '+id);
+- const parts=r.parts.map(geometry),g=mergeGeometries(parts,false);for(const p of parts)p.dispose();
++ const parts=r.parts.map(p=>geometry(p,r.group)),g=mergeGeometries(parts,false);for(const p of parts)p.dispose();
+  if(!g)throw Error('kit merge failed '+id);
+  if(g.getAttribute('position').count/3>r.budget){g.dispose();throw Error('kit exceeds triangle budget '+id);}
+  g.computeBoundingBox();g.computeBoundingSphere();cache.set(id,g);return g;
+ }
+ export function makeKit(id:string):THREE.Mesh{const m=new THREE.Mesh(getKitGeometry(id),kitMaterial);m.name=id;m.castShadow=true;m.receiveShadow=true;return m;}
+ /** Instanced for repeated identical pieces. Caller supplies surveyed transforms, never spawn positions. */
+ export function instanceKit(id:string,matrices:readonly THREE.Matrix4[]):THREE.InstancedMesh{
+  const mesh=new THREE.InstancedMesh(getKitGeometry(id),kitMaterial,matrices.length);
+  for(let i=0;i<matrices.length;i++)mesh.setMatrixAt(i,matrices[i]!);
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+ }
+ /** Dispose only once when no instances use this cache (e.g. closing the standalone kit lab). */
+ export function disposeKitCache(){for(const g of cache.values())g.dispose();cache.clear();}
+diff --git a/client/src/labs/kits.ts b/client/src/labs/kits.ts
+--- a/client/src/labs/kits.ts
++++ b/client/src/labs/kits.ts
+@@ -1,27 +1,29 @@
+ import * as THREE from 'three';
+ import {KIT_RECIPES,makeKit,disposeKitCache,type KitGroup} from '../render/gfx/world-kits';
+ import {dismissBoot} from '../ui/art';
++import {kitSurfaceEnabled} from '../render/gfx/kit-surface';
+ export function mountKitLab(){
+  const query=new URLSearchParams(location.search),groups:KitGroup[]=['buildings','landmarks','arenas','entrances','lanterns'];
+  let group=groups.includes(query.get('kitlab') as KitGroup)?query.get('kitlab') as KitGroup:'buildings',page=0,rot=0;
+  const canvas=document.querySelector<HTMLCanvasElement>('#game-canvas')!,root=document.querySelector<HTMLElement>('#ui-root');if(root)root.hidden=true;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#a2b6bb');const camera=new THREE.PerspectiveCamera(43,1,.1,180);
+  scene.add(new THREE.HemisphereLight('#dce9f0','#736759',1.05));const sun=new THREE.DirectionalLight('#fff2d9',2.6);sun.position.set(12,20,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=sun.shadow.camera.bottom=-22;sun.shadow.camera.right=sun.shadow.camera.top=22;sun.shadow.bias=-.0003;scene.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:'#667a51',roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  const models=new THREE.Group();scene.add(models);
+  const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:6px;left:6px;background:#172228ed;color:#fff;border-radius:6px;padding:7px;font:12px system-ui;display:flex;gap:6px;flex-wrap:wrap;max-width:95vw';document.body.append(panel);
+  const btn=(t:string,fn:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;panel.append(b);return b;};
+  const filter=document.createElement('select');for(const g of groups){const o=document.createElement('option');o.value=g;o.textContent=g;filter.append(o);}filter.value=group;panel.append(filter);filter.onchange=()=>{group=filter.value as KitGroup;page=0;populate();};
++ const surfaceButton=document.createElement('button');surfaceButton.textContent='Surface: on';surfaceButton.onclick=()=>{kitSurfaceEnabled.value=1-kitSurfaceEnabled.value;surfaceButton.textContent=kitSurfaceEnabled.value?'Surface: on':'Surface: off';};panel.append(surfaceButton);
+  btn('Previous',()=>{page=Math.max(0,page-1);populate();});btn('Next',()=>{page++;populate();});btn('Rotate',()=>{rot+=Math.PI/4;models.rotation.y=rot;});const status=document.createElement('span');panel.append(status);
+  let activeIds:string[]=[];
+  function populate(){models.clear();disposeKitCache();const list=KIT_RECIPES.filter(r=>r.group===group),n=group==='buildings'?3:1;page=Math.min(page,Math.ceil(list.length/n)-1);const slice=list.slice(page*n,page*n+n);activeIds=slice.map(r=>r.id);let tri=0;
+  for(let i=0;i<slice.length;i++){const m=makeKit(slice[i]!.id);m.position.x=(i-(slice.length-1)/2)*12;models.add(m);tri+=m.geometry.getAttribute('position').count/3;}
+  status.textContent=(page+1)+'/'+Math.ceil(list.length/n)+' · '+activeIds.join(' / ')+' · '+tri+' tris';
+  const distance=group==='arenas'?42:group==='landmarks'?35:group==='buildings'?32:18;camera.position.set(distance*.58,distance*.48,distance);camera.lookAt(0,2.4,0);models.rotation.y=rot;
+  }
+  function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();}
+  resize();addEventListener('resize',resize);populate();dismissBoot();
+- function frame(){renderer.render(scene,camera);(window as unknown as {__tfKitLab:unknown}).__tfKitLab={group,page,ids:activeIds,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};requestAnimationFrame(frame);}requestAnimationFrame(frame);
++ function frame(){renderer.render(scene,camera);(window as unknown as {__tfKitLab:unknown}).__tfKitLab={group,page,ids:activeIds,surfaceEnabled:kitSurfaceEnabled.value===1,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};requestAnimationFrame(frame);}requestAnimationFrame(frame);
+ }
+diff --git a/client/src/render/gfx/kit-surface-model.ts b/client/src/render/gfx/kit-surface-model.ts
+new file mode 100644
+--- /dev/null
++++ b/client/src/render/gfx/kit-surface-model.ts
+@@ -0,0 +1,36 @@
++/** Semantic palette for the 15 authored regional building styles.
++ * These are material recipes, not physically measured reflectance values.
++ * Other kit groups stay neutral until their individual material roles are authored.
++ */
++export const SURFACE={plain:0,wood:1,stone:2,shingle:3,thatch:4,plaster:5,metal:6,window:7} as const;
++export type Surface=typeof SURFACE[keyof typeof SURFACE];
++const WALL:Record<string,Surface>={
++ '#86765e':1,'#aaa18b':2,'#c5ad79':1,'#795d43':1,'#b0a084':5,'#77796b':2,
++ '#d8cdb0':5,'#9e5142':1,'#b7a275':5,'#888984':2,'#877b63':1,'#aa987c':1,
++ '#c2c4aa':1,'#c5b395':2,'#ab936a':1
++};
++const ROOF:Record<string,Surface>={
++ '#766350':3,'#536d70':3,'#9a8553':4,'#525f42':3,'#705344':3,'#59654d':3,
++ '#98684b':3,'#62504a':3,'#8b784b':4,'#5f6b70':3,'#4f4e49':3,'#626d75':3,
++ '#647e79':3,'#a27455':3,'#9a8c54':4
++};
++const FRAME:Record<string,Surface>={
++ '#513a2b':1,'#56504a':2,'#624c31':1,'#493b2e':1,'#554336':1,'#514a3e':2,
++ '#75614a':1,'#5c4738':1,'#705539':1,'#545b5c':2,'#514b40':1,'#4c4036':1,
++ '#667b73':1,'#846e53':1,'#634e36':1
++};
++export function kitSurface(group:string,color:string):Surface{
++ if(group!=='buildings')return SURFACE.plain;
++ if(color==='#777267')return SURFACE.stone;
++ if(color==='#3a3430')return SURFACE.wood;
++ if(color==='#52767c'||color==='#63828b')return SURFACE.window;
++ if(color==='#343939'||color==='#454b48')return SURFACE.metal;
++ return WALL[color]??ROOF[color]??FRAME[color]??SURFACE.plain;
++}
++/** Local planar coordinates in metres, prior to part rotation. Roof planes use x/z;
++ * vertical faces use height as V. No UV stretching proportional to building size.
++ */
++export function surfaceUV(x:number,y:number,z:number,nx:number,ny:number,nz:number):[number,number]{
++ const ax=Math.abs(nx),ay=Math.abs(ny),az=Math.abs(nz);
++ return ay>=ax&&ay>=az?[x,z]:ax>=az?[z,y]:[x,y];
++}
+diff --git a/client/src/render/gfx/kit-surface.ts b/client/src/render/gfx/kit-surface.ts
+new file mode 100644
+--- /dev/null
++++ b/client/src/render/gfx/kit-surface.ts
+@@ -0,0 +1,63 @@
++import * as THREE from 'three';
++export const kitSurfaceEnabled={value:1};
++/** One shader variant and one shared material; local coordinates make instanced
++ * and rotated buildings agree. Derivative fade suppresses distant micro-pattern aliasing.
++ * This is procedural albedo/roughness, not a scanned PBR or normal-map atlas.
++ */
++export function installKitSurface(material:THREE.MeshStandardMaterial){
++ const before=material.onBeforeCompile,cacheKey=material.customProgramCacheKey();
++ material.customProgramCacheKey=()=>cacheKey+'|tf-kit-surface-v1';
++ material.onBeforeCompile=function(shader,renderer){
++  before.call(this,shader,renderer);
++  if(!shader.vertexShader.includes('#include <begin_vertex>')||!shader.fragmentShader.includes('#include <roughnessmap_fragment>')){console.warn('kit surface hook: baseline changed');return;}
++  shader.uniforms.uKitSurfaceEnabled=kitSurfaceEnabled;
++  shader.vertexShader='attribute vec2 aKitUV; attribute float aKitSurface; varying vec2 vKitUV; varying float vKitSurface; varying float vKitHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKitUV=aKitUV; vKitSurface=aKitSurface; vKitHeight=position.y;');
++  shader.fragmentShader=`
++uniform float uKitSurfaceEnabled;
++varying vec2 vKitUV;
++varying float vKitSurface;
++varying float vKitHeight;
++float kitHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
++float kitNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(kitHash(i),kitHash(i+vec2(1,0)),f.x),mix(kitHash(i+vec2(0,1)),kitHash(i+vec2(1,1)),f.x),f.y);}
++float kitSeam(float a,float width){float d=abs(fract(a+.5)-.5);float aa=max(fwidth(a),.001);return 1.0-smoothstep(width,width+aa,d);}
++`+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
++ if(uKitSurfaceEnabled>.5&&vKitSurface>.5){
++  vec2 uv=vKitUV;
++  float footprint=max(length(dFdx(uv)),length(dFdy(uv)));
++  float detail=1.0-smoothstep(.035,.15,footprint);
++  float broad=kitNoise(uv*1.3),grain=kitNoise(uv*vec2(28.0,2.8));
++  float factor=1.0,rough=.82;
++  if(vKitSurface<1.5){
++   float joint=kitSeam(uv.x*5.0,.022);
++   factor=.91+.16*broad+detail*(.14*(grain-.5)-.15*joint);
++   rough=.82+.07*(grain-.5);
++  }else if(vKitSurface<2.5){
++   float row=floor(uv.y*3.3);
++   float seam=max(kitSeam(uv.y*3.3,.035),kitSeam(uv.x*2.0+mod(row,2.0)*.5,.027));
++   float block=kitHash(vec2(floor(uv.x*2.0+mod(row,2.0)*.5),row));
++   factor=.88+.22*block+detail*(.11*(kitNoise(uv*34.0)-.5)-.20*seam);
++   rough=.91;
++  }else if(vKitSurface<3.5){
++   float row=floor(uv.x*5.0);
++   float seam=max(kitSeam(uv.x*5.0,.035),kitSeam(uv.y*3.8+mod(row,2.0)*.5,.025));
++   factor=.91+.17*kitNoise(uv*5.0)-detail*.19*seam;
++   rough=.86;
++  }else if(vKitSurface<4.5){
++   float reeds=kitNoise(uv*vec2(3.0,42.0));
++   factor=.88+.20*broad+detail*(.21*(reeds-.5)-.14*kitSeam(uv.x*4.0,.025));
++   rough=.94;
++  }else if(vKitSurface<5.5){
++   factor=.94+.10*broad+detail*.09*(kitNoise(uv*39.0)-.5);rough=.89;
++  }else if(vKitSurface<6.5){
++   factor=.9+.18*broad+detail*.08*(grain-.5);rough=.54;
++  }else{
++   factor=.94+.12*broad;rough=.38;
++  }
++  float damp=(1.0-smoothstep(.05,.65,vKitHeight))*.12;
++  diffuseColor.rgb*=max(.55,factor-damp);
++  roughnessFactor=clamp(rough,.25,1.0);
++ }
++ `);
++ };
++ material.needsUpdate=true;
++}
+diff --git a/tests/world-kit-surface.test.ts b/tests/world-kit-surface.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/world-kit-surface.test.ts
+@@ -0,0 +1,27 @@
++import {describe,it,expect} from 'vitest';
++import {kitSurface,surfaceUV,SURFACE} from '../client/src/render/gfx/kit-surface-model';
++import {KIT_RECIPES,getKitGeometry} from '../client/src/render/gfx/world-kits';
++describe('T31 building surface pass',()=>{
++ it('preserves geometry budgets and finite metre UV/role attributes for every kit',()=>{
++  for(const r of KIT_RECIPES){
++   const g=getKitGeometry(r.id),p=g.getAttribute('position'),uv=g.getAttribute('aKitUV'),role=g.getAttribute('aKitSurface');
++   expect(p.count/3).toBeLessThanOrEqual(r.budget);expect(uv.count).toBe(p.count);expect(role.count).toBe(p.count);
++   expect(Array.from(uv.array).every(Number.isFinite)).toBe(true);
++   expect(Array.from(role.array).every(n=>Number.isInteger(n)&&n>=0&&n<=7)).toBe(true);
++  }
++ });
++ it('assigns authored walls and roofs rather than guessing from brightness',()=>{
++  expect(kitSurface('buildings','#86765e')).toBe(SURFACE.wood);
++  expect(kitSurface('buildings','#aaa18b')).toBe(SURFACE.stone);
++  expect(kitSurface('buildings','#9a8553')).toBe(SURFACE.thatch);
++  expect(kitSurface('buildings','#d8cdb0')).toBe(SURFACE.plaster);
++  expect(kitSurface('buildings','#536d70')).toBe(SURFACE.shingle);
++  expect(kitSurface('lanterns','#86765e')).toBe(SURFACE.plain);
++  expect(kitSurface('buildings','#badbad')).toBe(SURFACE.plain);
++ });
++ it('projects all six cardinal faces in metres',()=>{
++  expect(surfaceUV(2,3,5,1,0,0)).toEqual([5,3]);expect(surfaceUV(2,3,5,-1,0,0)).toEqual([5,3]);
++  expect(surfaceUV(2,3,5,0,1,0)).toEqual([2,5]);expect(surfaceUV(2,3,5,0,-1,0)).toEqual([2,5]);
++  expect(surfaceUV(2,3,5,0,0,1)).toEqual([2,3]);expect(surfaceUV(2,3,5,0,0,-1)).toEqual([2,3]);
++ });
++});
