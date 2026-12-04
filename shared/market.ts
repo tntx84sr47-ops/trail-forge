@@ -8,7 +8,7 @@
  */
 import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
-import { addItem, itemQty, takeItem } from './inventory.ts';
+import { addItem, findUid, itemQty, putUnique, rowsAfter, takeItem, takeUid } from './inventory.ts';
 import { priceFor } from './villages/catalog.ts';
 import { can } from './rights.ts';
 import type { StockKey, VillageStock } from './villages/types.ts';
@@ -66,6 +66,8 @@ export interface TradePack {
 export interface Offer {
   coins: number;
   items: Record<string, number>;
+  /** T-18: unique items offered by uid (grade, durability, maker travel with them). */
+  uids?: string[];
 }
 
 export interface Exchange {
@@ -86,6 +88,8 @@ export interface Parcel {
   item: string;
   qty: number;
   t: number;
+  /** T-18: a unique item travels whole (uid, grade, durability, maker). */
+  row?: InvStack;
 }
 
 export interface MarketState {
@@ -93,7 +97,7 @@ export interface MarketState {
   seen: string[];
   packs: Record<string, TradePack>;
   trades: Record<string, Exchange>;
-  family: { coins: number; items: Record<string, number> };
+  family: { coins: number; items: Record<string, number>; uniq?: InvStack[] };
   parcels: Parcel[];
 }
 
@@ -514,7 +518,7 @@ export function packSteal(state: GameState, env: MarketEnv, cmd: { from: string;
 
 // ---------------------------------------------------------------- player exchange
 
-function cleanOffer(raw: { items?: Record<string, number>; coins?: number }): Offer {
+function cleanOffer(raw: { items?: Record<string, number>; coins?: number; uids?: unknown }): Offer {
   const items: Record<string, number> = {};
   let kinds = 0;
   for (const [id, q] of Object.entries(raw.items ?? {})) {
@@ -523,7 +527,12 @@ function cleanOffer(raw: { items?: Record<string, number>; coins?: number }): Of
     items[id] = Math.min(n, 9999);
     kinds++;
   }
-  return { coins: Math.max(0, Math.min(1_000_000, Math.floor(Number(raw.coins) || 0))), items };
+  const out: Offer = { coins: Math.max(0, Math.min(1_000_000, Math.floor(Number(raw.coins) || 0))), items };
+  if (Array.isArray(raw.uids)) {
+    const uids = [...new Set(raw.uids.filter((u): u is string => typeof u === 'string'))].slice(0, EXCHANGE_MAX_KINDS);
+    if (uids.length) out.uids = uids;
+  }
+  return out;
 }
 
 export function exchangeOf(state: GameState, pid: string): Exchange | null {
@@ -582,10 +591,11 @@ export function exchangeOpen(state: GameState, env: MarketEnv, cmd: { with: stri
 function holds(a: Acct, o: Offer): boolean {
   if (a.coins < o.coins) return false;
   for (const [id, q] of Object.entries(o.items)) if (itemQty(a.inventory, id as ItemId) < q) return false;
+  for (const u of o.uids ?? []) if (!findUid(a.inventory, u)) return false;
   return true;
 }
 
-export function exchangeOffer(state: GameState, env: MarketEnv, cmd: { id: string; items?: Record<string, number>; coins?: number }): boolean {
+export function exchangeOffer(state: GameState, env: MarketEnv, cmd: { id: string; items?: Record<string, number>; coins?: number; uids?: string[] }): boolean {
   const pid = state.activeId;
   const x = state.market?.trades?.[cmd.id];
   if (!x || (x.a !== pid && x.b !== pid)) return false;
@@ -602,12 +612,6 @@ export function exchangeOffer(state: GameState, env: MarketEnv, cmd: { id: strin
   x.rev += 1;
   x.t = state.simTime;
   return true;
-}
-
-function stacksAfter(inv: InvStack[], add: Record<string, number>, remove: Record<string, number>): number {
-  const ids = new Set<string>(inv.filter((r) => r.qty - (remove[r.id] ?? 0) > 0).map((r) => r.id));
-  for (const id of Object.keys(add)) ids.add(id);
-  return ids.size;
 }
 
 function closeExchange(state: GameState, id: string): void {
@@ -641,7 +645,13 @@ export function exchangeConfirm(state: GameState, env: MarketEnv, cmd: { id: str
   if (!holds(A, oa) || !holds(B, ob)) return fail('toast.exch_failed');
   const capA = env.bagCap?.(x.a) ?? Infinity;
   const capB = env.bagCap?.(x.b) ?? Infinity;
-  if (stacksAfter(A.inventory, ob.items, oa.items) > capA || stacksAfter(B.inventory, oa.items, ob.items) > capB) return fail('toast.bag_full');
+  const ua = oa.uids ?? [];
+  const ub = ob.uids ?? [];
+  if (
+    rowsAfter(A.inventory, Object.keys(ob.items), oa.items, ub.length, ua) > capA ||
+    rowsAfter(B.inventory, Object.keys(oa.items), ob.items, ua.length, ub) > capB
+  )
+    return fail('toast.bag_full');
   for (const [id, q] of Object.entries(oa.items)) {
     takeItem(A.inventory, id as ItemId, q);
     addItem(B.inventory, id as ItemId, q);
@@ -649,6 +659,17 @@ export function exchangeConfirm(state: GameState, env: MarketEnv, cmd: { id: str
   for (const [id, q] of Object.entries(ob.items)) {
     takeItem(B.inventory, id as ItemId, q);
     addItem(A.inventory, id as ItemId, q);
+  }
+  // Unique items move whole: uid, grade, durability and maker are kept; an active-tool flag is cleared.
+  const movedA = ua.map((u) => takeUid(A.inventory, u)!);
+  const movedB = ub.map((u) => takeUid(B.inventory, u)!);
+  for (const r of movedA) {
+    delete r.eq;
+    putUnique(B.inventory, r);
+  }
+  for (const r of movedB) {
+    delete r.eq;
+    putUnique(A.inventory, r);
   }
   A.coins += ob.coins - oa.coins;
   B.coins += oa.coins - ob.coins;
@@ -703,7 +724,7 @@ export function familyMove(
   state: GameState,
   env: MarketEnv,
   act: FamilyAct,
-  cmd: { coins?: number; item?: string; qty?: number; txId?: string },
+  cmd: { coins?: number; item?: string; qty?: number; txId?: string; uid?: string },
 ): boolean {
   const pid = state.activeId;
   if (!canUseFamilyStore(state, pid, act)) {
@@ -711,6 +732,29 @@ export function familyMove(
     return false;
   }
   const fam = ensureMarket(state).family;
+  if (typeof cmd.uid === 'string') {
+    // T-18: one unique item, moved whole. Idempotent by txId; never duplicated.
+    if (txSeen(state, cmd.txId)) return false;
+    const uniq = (fam.uniq ??= []);
+    if (act === 'put') {
+      if (!findUid(state.inventory, cmd.uid) || uniq.some((r) => r.uid === cmd.uid)) return fail(env, pid);
+      claimTx(state, cmd.txId);
+      const r = takeUid(state.inventory, cmd.uid)!;
+      delete r.eq;
+      uniq.push(r);
+    } else {
+      const cap = env.bagCap?.(pid) ?? Infinity;
+      if (!uniq.some((r) => r.uid === cmd.uid) || findUid(state.inventory, cmd.uid)) return fail(env, pid);
+      if (state.inventory.length >= cap) {
+        toast(env, 'toast.bag_full', undefined, pid);
+        return false;
+      }
+      claimTx(state, cmd.txId);
+      putUnique(state.inventory, takeUid(uniq, cmd.uid)!);
+    }
+    toast(env, 'toast.family_ok', undefined, pid);
+    return true;
+  }
   const coins = Math.max(0, Math.floor(Number(cmd.coins) || 0));
   const qty = Math.max(0, Math.floor(Number(cmd.qty) || 0));
   const item = cmd.item as ItemId | undefined;
@@ -752,12 +796,14 @@ function fail(env: MarketEnv, pid: string): false {
 export function parcelSend(
   state: GameState,
   env: MarketEnv,
-  cmd: { villageId: string; to: string; item: string; qty: number; txId?: string },
+  cmd: { villageId: string; to: string; item: string; qty: number; txId?: string; uid?: string },
 ): boolean {
   const pid = state.activeId;
   const m = villageMarket(state, cmd.villageId);
-  const qty = Math.floor(cmd.qty);
-  const item = cmd.item as ItemId;
+  const urow = typeof cmd.uid === 'string' ? findUid(state.inventory, cmd.uid) : undefined;
+  if (typeof cmd.uid === 'string' && !urow) return fail(env, pid);
+  const qty = urow ? 1 : Math.floor(cmd.qty);
+  const item = (urow ? urow.id : cmd.item) as ItemId;
   if (!m || !state.players[cmd.to] || !(qty >= 1) || !(item in ITEMS)) return false;
   if (dist(m.center, state.player.position) > m.radius + MARKET_PAD) {
     toast(env, 'toast.market_far', undefined, pid);
@@ -769,11 +815,16 @@ export function parcelSend(
     return false;
   }
   if (txSeen(state, cmd.txId)) return false;
-  if (state.coins < POSTAGE || itemQty(state.inventory, item) < qty) return fail(env, pid);
+  if (state.coins < POSTAGE || (!urow && itemQty(state.inventory, item) < qty)) return fail(env, pid);
   claimTx(state, cmd.txId);
   state.coins -= POSTAGE;
-  takeItem(state.inventory, item, qty);
-  mk.parcels.push({ id: nextId(state, 'P'), village: m.id, from: pid, to: cmd.to, item, qty, t: state.simTime });
+  const parcel: Parcel = { id: nextId(state, 'P'), village: m.id, from: pid, to: cmd.to, item, qty, t: state.simTime };
+  if (urow) {
+    const r = takeUid(state.inventory, urow.uid!)!;
+    delete r.eq;
+    parcel.row = r;
+  } else takeItem(state.inventory, item, qty);
+  mk.parcels.push(parcel);
   toast(env, 'toast.parcel_sent', undefined, pid);
   if (cmd.to !== pid && state.players[cmd.to]?.online) toast(env, 'toast.parcel_waiting', undefined, cmd.to);
   return true;
@@ -791,13 +842,14 @@ export function parcelClaim(state: GameState, env: MarketEnv, cmd: { id: string;
     return false;
   }
   const cap = env.bagCap?.(pid) ?? Infinity;
-  if (!state.inventory.some((r) => r.id === p.item) && state.inventory.length >= cap) {
+  if ((p.row || !state.inventory.some((r) => r.id === p.item)) && state.inventory.length >= cap) {
     toast(env, 'toast.bag_full', undefined, pid);
     return false;
   }
   if (!claimTx(state, cmd.txId)) return false;
   mk.parcels.splice(i, 1);
-  addItem(state.inventory, p.item as ItemId, p.qty);
+  if (p.row) putUnique(state.inventory, p.row);
+  else addItem(state.inventory, p.item as ItemId, p.qty);
   toast(env, 'toast.parcel_got', undefined, pid);
   return true;
 }

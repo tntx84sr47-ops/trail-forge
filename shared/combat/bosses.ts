@@ -20,6 +20,22 @@ import {
   type CombatEnv,
   type MobAttack,
 } from './mobs.ts';
+import type { BossMechanic, HitHow, MechCtx } from './boss-kit.ts';
+import { artelGolem } from './boss-artel-golem.ts';
+import { breakwood } from './boss-breakwood.ts';
+import { captainSoot } from './boss-captain-soot.ts';
+import { darkDeer } from './boss-dark-deer.ts';
+import { hermitCrab } from './boss-hermit-crab.ts';
+import { il } from './boss-il.ts';
+import { lostLightsTurtle } from './boss-lost-lights-turtle.ts';
+import { mirrorKeeper } from './boss-mirror-keeper.ts';
+import { murkGuardian } from './boss-murk-guardian.ts';
+import { pythonKing } from './boss-python-king.ts';
+import { sootMurk } from './boss-soot-murk.ts';
+import { squall } from './boss-squall.ts';
+import { thornQueen } from './boss-thorn-queen.ts';
+import { tinnik } from './boss-tinnik.ts';
+import { whiteElk } from './boss-white-elk.ts';
 
 export interface BossAttack extends MobAttack {
   fromPhase: number;
@@ -63,11 +79,47 @@ export interface BossState {
   hits: number;
   /** Net catches (Captain Soot: three nets finish him). */
   nets?: number;
+  /** Rematch tier (0 = first meeting). */
+  tier?: number;
+  /** Per-boss mechanic memory (boss-<id>.ts), plain JSON. */
+  m?: Record<string, number | number[]>;
 }
 
 export const BOSS_DEFS: Record<string, BossDef> = Object.fromEntries((bossesJson as unknown as { bosses: BossDef[] }).bosses.map((b) => [b.id, b]));
 export const BOSS_IDS = Object.keys(BOSS_DEFS);
 export const MAX_BOSSES = 2;
+
+/** Per-boss mechanics: one file shared/combat/boss-<id>.ts each, one line here. */
+export const MECHANICS: Record<string, BossMechanic> = {
+  boss_il: il,
+  boss_tinnik: tinnik,
+  boss_breakwood: breakwood,
+  boss_thorn_queen: thornQueen,
+  boss_murk_guardian: murkGuardian,
+  boss_artel_golem: artelGolem,
+  boss_python_king: pythonKing,
+  boss_hermit_crab: hermitCrab,
+  boss_captain_soot: captainSoot,
+  boss_soot_murk: sootMurk,
+  boss_dark_deer: darkDeer,
+  boss_squall: squall,
+  boss_white_elk: whiteElk,
+  boss_mirror_keeper: mirrorKeeper,
+  boss_lost_lights_turtle: lostLightsTurtle,
+};
+
+function ctxOf(state: GameState, b: BossState, env: CombatEnv, live: MechCtx['live']): MechCtx {
+  return {
+    state,
+    b,
+    def: BOSS_DEFS[b.id]!,
+    env,
+    live,
+    family: !!state.familyMode,
+    hurt: (amount, how) => hurtBoss(state, b, amount, env, how),
+    ev: (name, extra) => ev(b, name, extra as Partial<Extract<GameEvent, { type: 'boss' }>>),
+  };
+}
 
 export const bossesOf = (state: GameState): BossState[] => (ensureCombat(state).bosses ??= []);
 
@@ -92,13 +144,18 @@ const ev = (b: BossState, name: string, extra: Partial<Extract<GameEvent, { type
   ...extra,
 });
 
+/** Rematch: each earlier win makes the next meeting 15 % longer (max +45 %); telegraph floors never change. */
+export const REMATCH_STEP = 0.15;
+export const REMATCH_MAX_TIER = 3;
+
 /** Brings a boss into the world (an arena trigger, a quest site or a test). One of each id at a time. */
-export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv): BossState | null {
+export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv, tier = 0): BossState | null {
   const def = BOSS_DEFS[id];
   const list = bossesOf(state);
   if (!def || def.driver === 'story' || list.length >= MAX_BOSSES || list.some((b) => b.id === id && b.mode !== 'calmed' && b.mode !== 'defeated')) return null;
   const c = ensureCombat(state);
-  const bar = state.familyMode ? def.calm : Math.max(def.hp, def.calm);
+  const t = Math.max(0, Math.min(REMATCH_MAX_TIER, Math.floor(tier)));
+  const bar = Math.round((state.familyMode ? def.calm : Math.max(def.hp, def.calm)) * (1 + REMATCH_STEP * t));
   const b: BossState = {
     uid: `b${++c.seq}`,
     id,
@@ -116,8 +173,10 @@ export function spawnBoss(state: GameState, id: string, x: number, z: number, en
     home: { x, z },
     hits: 0,
   };
+  if (t) b.tier = t;
   list.push(b);
-  env.events.push(ev(b, 'spawn'));
+  MECHANICS[id]?.init?.(ctxOf(state, b, env, []));
+  env.events.push(ev(b, 'spawn', t ? { how: 'rematch' } : {}));
   return b;
 }
 
@@ -125,20 +184,21 @@ const attacksFor = (def: BossDef, phase: number): BossAttack[] => def.attacks.fi
 const teleFor = (state: GameState, a: BossAttack): number => (state.familyMode ? Math.max(FAMILY_MIN_TELE, a.tele) : Math.max(HARDCORE_MIN_TELE, a.teleHC));
 
 /** Calm (Family) or damage (Hardcore). Returns true when it finished the boss. */
-export function hurtBoss(state: GameState, b: BossState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
+export function hurtBoss(state: GameState, b: BossState, amount: number, env: CombatEnv, how: HitHow): boolean {
   if (b.mode === 'calmed' || b.mode === 'defeated' || b.mode === 'phase') return false;
   const def = BOSS_DEFS[b.id]!;
   const mul = b.mode === 'stagger' ? def.staggerMul : 1;
-  if (b.id === 'boss_captain_soot' && how === 'net') {
-    // Per the art notes: three net catches finish the chase.
-    b.nets = (b.nets ?? 0) + 1;
-    if (b.nets >= 3) amount = Math.max(amount, b.bar);
+  const mech = MECHANICS[b.id];
+  if (mech?.hurt) amount = Math.max(0, mech.hurt(ctxOf(state, b, env, []), how, amount));
+  if (amount <= 0) {
+    env.events.push(ev(b, 'shrug', { how }));
+    return false;
   }
   b.bar = Math.max(0, b.bar - amount * mul);
   b.hits++;
   env.events.push(ev(b, 'hit', { how }));
   if (b.bar <= 0) {
-    const name = state.familyMode ? 'calmed' : 'defeated';
+    const name = state.familyMode ? 'calmed' : mech?.finish?.(ctxOf(state, b, env, [])) ?? 'defeated';
     setMode(b, name);
     env.events.push(ev(b, name));
     return true;
@@ -156,12 +216,15 @@ export function hurtBoss(state: GameState, b: BossState, amount: number, env: Co
   return false;
 }
 
+/** Base calm (Family) / damage (Hardcore) per hit. melee/bow/crossbow: Hardcore only (see strike.ts). */
+export const HIT_AMOUNT: Partial<Record<HitHow, number>> = { net: 45, dart: 30, lasso: 25, sling: 20, melee: 28, bow: 32, crossbow: 44 };
+
 export function hitBossAt(
   state: GameState,
   x: number,
   y: number,
   z: number,
-  how: 'net' | 'dart' | 'lasso' | 'sling',
+  how: HitHow,
   env: CombatEnv,
   radius = 1.6,
 ): BossState | null {
@@ -171,7 +234,7 @@ export function hitBossAt(
     if (b.mode === 'calmed' || b.mode === 'defeated') continue;
     const def = BOSS_DEFS[b.id]!;
     if (Math.hypot(b.x - x, b.z - z) < radius + def.height * 0.45 && Math.abs(b.y + def.height * 0.5 - y) < def.height * 0.7 + 1.2) {
-      hurtBoss(state, b, how === 'net' ? 45 : how === 'dart' ? 30 : how === 'lasso' ? 25 : 20, env, how);
+      hurtBoss(state, b, HIT_AMOUNT[how] ?? 20, env, how);
       return b;
     }
   }
@@ -203,6 +266,10 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
       }
     }
     const inArena = near && Math.hypot(near.pos.x - b.home.x, near.pos.z - b.home.z) <= def.arena;
+    const mech = MECHANICS[b.id];
+    const ctx = mech ? ctxOf(state, b, env, live.filter((p) => Math.hypot(p.pos.x - b.home.x, p.pos.z - b.home.z) <= def.arena)) : null;
+    if (mech?.tick && ctx && inArena && mech.tick(ctx, dt) === 'hold') continue;
+    if ((b.mode as BossMode) === 'calmed' || (b.mode as BossMode) === 'defeated') continue;
     if (!near || !inArena) {
       // Quiet: drift home, never lose the fight's progress (a Family boss is not reset by walking away).
       if (Math.hypot(b.x - b.home.x, b.z - b.home.z) > 1) step(b, b.home.x, b.home.z, def.walk * 0.5, dt, env);
@@ -227,7 +294,7 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
     if (b.mode === 'idle' || b.mode === 'approach') {
       if (b.mode === 'idle') setMode(b, 'approach');
       const a = list2[b.next % list2.length]!;
-      if (nd > a.range * 0.9) step(b, near.pos.x, near.pos.z, def.walk * (b.phase === 3 ? 1.25 : 1), dt, env);
+      if (nd > a.range * 0.9) step(b, near.pos.x, near.pos.z, def.walk * (b.phase === 3 ? 1.25 : 1) * (mech?.speed && ctx ? mech.speed(ctx) : 1), dt, env);
       else {
         b.cur = a.id;
         b.aim = a.shape === 'circle' ? { x: near.pos.x, z: near.pos.z, yaw: b.yaw } : { x: b.x, z: b.z, yaw: Math.atan2(near.pos.x - b.x, near.pos.z - b.z) };
@@ -239,12 +306,12 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
       if (b.t >= teleFor(state, cur)) {
         setMode(b, 'attack');
         env.events.push(ev(b, 'attack', { attack: cur.id }));
-        for (const p of live) if (inShapeAt(b.aim ?? b, cur, p.pos.x, p.pos.z)) strikePlayer(state, p, cur.fatigue, cur.dmg, env, (name, extra) => ev(b, name, { x: p.pos.x, z: p.pos.z, ...extra }));
+        const k = mech?.strike && ctx ? Math.max(0, mech.strike(ctx, cur)) : 1;
+        for (const p of live) if (inShapeAt(b.aim ?? b, cur, p.pos.x, p.pos.z)) strikePlayer(state, p, cur.fatigue * k, cur.dmg * k, env, (name, extra) => ev(b, name, { x: p.pos.x, z: p.pos.z, ...extra }));
       }
     } else if (b.mode === 'attack' && cur) {
       if (b.t >= 0.3) {
-        // Breakwood charges in a line: if it ends against a tree it staggers (the quest's trap works the same way).
-        if (b.id === 'boss_breakwood' && cur.id === 'charge' && state.resources.some((r) => r.kind === 'tree' && r.hp > 0 && Math.hypot(r.x - b.x, r.z - b.z) < 3.2)) {
+        if (mech?.afterAttack && ctx && mech.afterAttack(ctx, cur) === 'stagger') {
           setMode(b, 'stagger');
           env.events.push(ev(b, 'stagger'));
         } else setMode(b, 'recover');

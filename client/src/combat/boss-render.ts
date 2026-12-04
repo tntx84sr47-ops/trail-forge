@@ -10,6 +10,9 @@ import { Telegraphs } from '../mobs/telegraphs';
 import { a3Player } from '../audio/a3-player';
 import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
 import artJson from '../../../data/art-manifest/bosses.json';
+import { BossStations } from './boss-stations';
+import { StrikeButton } from './strike-button';
+import { decalFor } from './tele-shape';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -31,12 +34,17 @@ export class BossRender {
   private readonly tele: Telegraphs;
   private readonly root = new THREE.Group();
   private readonly heightAt: (x: number, z: number) => number;
+  readonly stations: BossStations;
+  /** Hardcore melee button (covers mobs too). */
+  readonly strike: StrikeButton;
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
     this.root.name = 'b1-bosses';
     scene.add(this.root);
     this.tele = new Telegraphs(scene);
+    this.stations = new BossStations(this.root, heightAt);
+    this.strike = new StrikeButton();
   }
 
   handle(ev: GameEvent, state: GameState): void {
@@ -45,7 +53,8 @@ export class BossRender {
     const snd = SOUNDS[ev.boss] ?? [];
     const find = (part: string): A3SoundId | undefined => snd.find((s) => s.endsWith(part) && isA3(s)) as A3SoundId | undefined;
     if (ev.name === 'telegraph' && ev.shape) {
-      this.tele.spawn({ shape: ev.shape, x: ev.x, y: this.heightAt(ev.x, ev.z), z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: state.familyMode });
+      const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6 });
+      this.tele.spawn({ shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: state.familyMode });
       const id = find('_telegraph');
       if (id) a3Player.play(id, { position: pos, duration: ev.dur });
       return;
@@ -68,7 +77,11 @@ export class BossRender {
         this.views.set(b.uid, v);
         this.root.add(v.group);
       }
-      v.group.position.set(b.x, b.y, b.z);
+      // Squall circles in the air between attacks (b.m.air from boss-squall.ts).
+      const air = typeof b.m?.air === 'number' ? b.m.air : 0;
+      const lift = (v.group.userData.lift ?? 0) as number;
+      v.group.userData.lift = lift + (air * 4 - lift) * Math.min(1, dt * 3);
+      v.group.position.set(b.x, b.y + (v.group.userData.lift as number), b.z);
       v.group.rotation.y = b.yaw;
       v.setMode(state.familyMode ? 'family' : 'hardcore');
       v.setPhase(b.phase);
@@ -81,6 +94,8 @@ export class BossRender {
       v.dispose();
       this.views.delete(uid);
     }
+    this.stations.update(state, dt);
+    this.strike.update(state, dt);
     this.tele.update(dt);
   }
 
@@ -91,6 +106,8 @@ export class BossRender {
   dispose(): void {
     for (const v of this.views.values()) v.dispose();
     this.views.clear();
+    this.stations.dispose();
+    this.strike.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
   }

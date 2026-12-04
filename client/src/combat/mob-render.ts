@@ -11,6 +11,7 @@ import { a3Player } from '../audio/a3-player';
 import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
 import type { Clip } from '../mobs/recipes';
 import artJson from '../../../data/art-manifest/mobs.json';
+import { decalFor } from './tele-shape';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
   (artJson as { mobs: { id: string; soundIds: string[] }[] }).mobs.map((m) => [m.id, m.soundIds]),
@@ -51,14 +52,15 @@ export class MobRender {
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 0.8, z: ev.z };
     const snd = SOUNDS[ev.mob] ?? [];
     if (ev.name === 'telegraph' && ev.shape) {
+      const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 1.5, length: ev.length ?? 2 });
       this.tele.spawn({
         shape: ev.shape,
-        x: ev.x,
-        y: this.heightAt(ev.x, ev.z),
-        z: ev.z,
+        x: d.x,
+        y: this.heightAt(d.x, d.z),
+        z: d.z,
         yaw: ev.yaw,
-        radius: ev.radius ?? 1.5,
-        length: ev.length ?? 2,
+        radius: d.radius,
+        length: d.length,
         angle: ev.angle ?? 1,
         duration: ev.dur ?? 1.2,
         family: state.familyMode,

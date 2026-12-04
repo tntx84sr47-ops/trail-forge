@@ -9,7 +9,7 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-2 | E1: server economy — live village prices, trade packs, player trade, no dupes | Grok/Cursor | done, reviewed by Claude (fix → T-17) |
 | T-3 | G7 batches B–E: touched animals, Rust Crew + Soot, underground mobs + 9 bosses, 7 Lanterns + dungeon textures; fix ?moblab=1 grid overlap | ChatGPT | done, follow-up T-11 |
 | T-4 | G7 stage 2: villages visible in ?villagelab=1, weather, real region shots, music 44.1 kHz ≥60–90 s | ChatGPT | queued |
-| T-5 | G7 stage 3: wire G5/G6/U1 into the game (diff vs main, one line in main.ts, rest in wire.ts) | Grok/Cursor (moved from Claude by owner 2026-12-03 22:58) | todo, after T-28 follow-ups |
+| T-5 | G7 stage 3: wire G5/G6/U1 into the game (diff vs main, one line in main.ts, rest in wire.ts) | Grok/Cursor (moved from Claude by owner 2026-12-03 22:58) | done 2026-12-04: weather, music, cutscene, village life (visual extras), museum + explorer; see HANDOFF |
 | T-6 | W1: unified building/storage, ownership rights, landmark flag | Claude (all parts) | done: rights, container, blueprints, migration, E1 hook; client UI = T-23 |
 | T-7 | Q1: quest engine, reads data/story/*.json, reward policy | Claude | done stage 1 (shared/quests.ts, data/quests.json, docs/Q1.md); absorbing story.ts = optional stage 2 |
 | T-8a | B1 stage 1 core: shared/combat (perception, FSM, light, calm/fatigue, telegraphs, night mistlings) + mob rendering | Claude | done (shared/combat/mobs.ts, data/mobs.json, mob-render, docs/B1.md) |
@@ -42,5 +42,5 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-34 | QUALITY-1 UI + 40 item icons | ChatGPT | queued |
 | T-35 | NPC bible/portraits + vignette resolver | ChatGPT | queued |
 | T-36 | WORLD lane: world v2 from world-map.json (regions, rivers, roads, POIs, map screen, sector culling, v2 default for new worlds); absorbs T-26 | claude3 (branch claude/world-v2) | todo (CLAUDE.md) |
-| T-37 | ITEMS lane: T-18 wear/repair + graded transfers, PROGRESSION-2, T-28 weak spots/weight UI, item UI; absorbs T-18 rest, T-28 rest | claude4 (branch claude/items-progression) | todo (CLAUDE.md) |
-| T-38 | COMBAT lane: B1 stage 2b — 15 boss mechanics, mob tactics, Rust Crew, Hardcore melee, mob network/spawn, Thorn Queen candidate; absorbs T-8 (Claude-B queue closed) | claude5 (branch claude/combat-b1) | todo (CLAUDE.md) |
+| T-37 | ITEMS lane: T-18 wear/repair + graded transfers, PROGRESSION-2, T-28 weak spots/weight UI, item UI; absorbs T-18 rest, T-28 rest | claude4 (branch claude/items-progression) | B1 done (T-18 wear/repair/uid transfers); next B2 PROGRESSION-2 |
+| T-38 | COMBAT lane: B1 stage 2b — 15 boss mechanics, mob tactics, Rust Crew, Hardcore melee, mob network/spawn, Thorn Queen candidate; absorbs T-8 (Claude-B queue closed) | claude5 (branch claude/combat-b1) | in progress: C0 done (registry + Thorn Queen), C1 done (15 bosses, Hardcore melee, rematch); next C2 tactics, C3 net, C4 feel |

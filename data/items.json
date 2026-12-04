@@ -224,6 +224,16 @@
       "icon": "🎒",
       "stack": 1,
       "gear": "bag"
+    },
+    "saddle": {
+      "id": "saddle",
+      "icon": "🐴",
+      "stack": 1
+    },
+    "repair_kit": {
+      "id": "repair_kit",
+      "icon": "🪡",
+      "stack": 10
     }
   }
 }

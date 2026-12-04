@@ -1,5 +1,6 @@
 import type { GameState, InvStack } from '@shared/types.ts';
-import { maxDurability, wearState } from '@shared/quality.ts';
+import { itemMax } from '@shared/repair.ts';
+import { wearState } from '@shared/quality.ts';
 import { getLocale } from '../i18n';
 import { itemIco } from './gicon';
 
@@ -28,7 +29,7 @@ export function equipmentCondition(item: EquipmentView, tools: GameState['toolDu
   const durability = item.dur ?? (isTool ? tools[item.id] : undefined);
   const label = words.grade[grade];
   if (durability === undefined) return `<p class="muted">${label}</p>`;
-  const max = item.dur === undefined && isTool ? 100 : maxDurability(100, grade);
+  const max = item.dur === undefined && isTool ? 100 : itemMax(item.id, grade);
   const value = Math.max(0, Math.min(max, durability));
   const broken = wearState(value, max) === 'broken' ? ' · ' + words.broken : '';
   return `<p class="muted">${label} · ${words.condition} ${value}/${max}${broken} <meter aria-label="${words.condition}" min="0" max="${max}" value="${value}" low="${max * 0.25}" optimum="${max}"></meter></p>`;

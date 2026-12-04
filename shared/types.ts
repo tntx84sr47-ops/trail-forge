@@ -15,7 +15,8 @@ export type GameCommand =
   | { type: 'stopWork' }
   | { type: 'equip'; itemId: ItemId }
   | { type: 'unequip'; slot: GearSlot }
-  | { type: 'repair'; slot?: GearSlot; itemId?: ItemId; index?: number }
+  | { type: 'repair'; slot?: GearSlot; itemId?: ItemId; index?: number } // ==== ITEMS begin ====
+  | import('./repair.ts').ItemsCommand // ==== ITEMS end ====
   | { type: 'useItem'; itemId: ItemId }
   | { type: 'upgradeTool'; tool: ItemId }
   | { type: 'setCharacter'; id: CharId }
@@ -136,7 +137,11 @@ export type GameCommand =
   | { type: 'villageGift'; villageId: string; key: string; amount: number }
   | { type: 'villageHelpRaid'; raidId: string; side: 'defend' | 'attack' | 'peace' }
   | { type: 'damage'; target: 'jacqueline'; amount: number }
-  | { type: 'attack'; target: 'jacqueline' };
+  | { type: 'attack'; target: 'jacqueline' }
+  // ==== COMBAT begin ====
+  | { type: 'strike' }
+  // ==== COMBAT end ====
+  ;
 
 export type PanelId =
   | 'inventory'
@@ -235,6 +240,8 @@ export interface InvStack {
   g?: 0 | 1 | 2 | 3 | 4;
   /** T-18: current durability of a unique durable item (qty is then 1). Absent = full / not durable. */
   dur?: number;
+  /** ==== ITEMS begin ==== T-18: unique instance id, maker id, active tool instance flag. ==== ITEMS end ==== */
+  uid?: string; by?: string; eq?: 1;
 }
 
 export interface AnimalState {
@@ -362,6 +369,7 @@ export interface PlacedBuild {
   /** Staged village construction (V3). */
   stage?: import('./villages/types.ts').BuildStage;
   villageBuildingType?: import('./villages/types.ts').VillageBuildingType;
+  sdur?: number; // ==== ITEMS ==== T-18: station durability (workbench), missing = full
 }
 
 import type { ResourceKind } from './data.ts';
@@ -398,6 +406,7 @@ export interface GroundDrop {
   fy: number;
   fz: number;
   t: number;
+  row?: InvStack; // ==== ITEMS ==== T-18: a dropped unique item, kept whole
 }
 
 export interface Projectile {
@@ -550,7 +559,8 @@ export interface GameState {
   /** Worn equipment (Rust-like clothing/armor). */
   equipment: Partial<Record<GearSlot, ItemId>>;
   /** T-18: quality grade + durability of the worn piece per slot (absent = Standard, full). */
-  equipQ?: Partial<Record<GearSlot, { g: 0 | 1 | 2 | 3 | 4; dur: number }>>;
+  equipQ?: Partial<Record<GearSlot, { g: 0 | 1 | 2 | 3 | 4; dur: number; uid?: string; by?: string }>>;
+  itemSeq?: number; // ==== ITEMS ==== T-18 uid counter
   /** Tool tier 1..5 (balance.gather.toolTiers): faster and bigger yields. */
   toolLevels: Partial<Record<ItemId, number>>;
   unlockedRecipes: string[];

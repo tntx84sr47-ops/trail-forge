@@ -6,7 +6,7 @@
  */
 import type { GameState, InvStack, PlacedBuild } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
-import { addItem, itemQty, takeItem } from './inventory.ts';
+import { addItem, findUid, itemQty, putUnique, takeItem, takeUid } from './inventory.ts';
 import { can, logChange, type Act } from './rights.ts';
 import { claimTx, txSeen } from './market.ts';
 
@@ -32,8 +32,10 @@ export function contentsOf(b: PlacedBuild): InvStack[] {
   return b.store?.slots ?? [];
 }
 
+const plainRow = (r: InvStack) => r.uid === undefined && r.g === undefined && r.dur === undefined;
+
 function put(c: Container, id: ItemId, qty: number): boolean {
-  const row = c.slots.find((r) => r.id === id);
+  const row = c.slots.find((r) => r.id === id && plainRow(r));
   if (row) {
     if (row.qty + qty > CONTAINER_STACK_MAX) return false;
     row.qty += qty;
@@ -45,7 +47,7 @@ function put(c: Container, id: ItemId, qty: number): boolean {
 }
 
 function take(c: Container, id: ItemId, qty: number): boolean {
-  const row = c.slots.find((r) => r.id === id);
+  const row = c.slots.find((r) => r.id === id && plainRow(r));
   if (!row || row.qty < qty) return false;
   row.qty -= qty;
   if (row.qty <= 0) c.slots.splice(c.slots.indexOf(row), 1);
@@ -88,7 +90,7 @@ export function moveOut(state: GameState, uid: string, item: string, qty: number
   if ('fail' in r) return r.fail;
   if (txSeen(state, txId)) return { ok: false, reason: 'dup' };
   const c = storeOf(r.b);
-  if ((c.slots.find((s) => s.id === item)?.qty ?? 0) < n) return { ok: false, reason: 'missing' };
+  if ((c.slots.find((s) => s.id === item && plainRow(s))?.qty ?? 0) < n) return { ok: false, reason: 'missing' };
   claimTx(state, txId);
   take(c, item as ItemId, n);
   addItem(state.inventory, item as ItemId, n);
@@ -103,10 +105,11 @@ export function migrateBuilds(state: GameState): void {
     if (b.store) {
       const seen = new Set<string>();
       b.store.slots = (Array.isArray(b.store.slots) ? b.store.slots : []).filter((s) => {
-        const ok = s && s.id in ITEMS && Number.isFinite(s.qty) && s.qty > 0 && !seen.has(s.id);
+        const key = s ? (s.uid !== undefined ? `u:${s.uid}` : `${s.id}|${s.g ?? ''}|${s.dur ?? ''}`) : '';
+        const ok = s && s.id in ITEMS && Number.isFinite(s.qty) && s.qty > 0 && !seen.has(key);
         if (ok) {
-          seen.add(s.id);
-          s.qty = Math.min(CONTAINER_STACK_MAX, Math.floor(s.qty));
+          seen.add(key);
+          s.qty = s.uid !== undefined ? 1 : Math.min(CONTAINER_STACK_MAX, Math.floor(s.qty));
         }
         return ok;
       }).slice(0, CONTAINER_SLOTS);
@@ -117,6 +120,45 @@ export function migrateBuilds(state: GameState): void {
 
 /** A piece is demolished: whatever was inside goes to whoever tore it down (never vanishes). */
 export function spillTo(inv: InvStack[], b: PlacedBuild): void {
-  for (const s of b.store?.slots ?? []) addItem(inv, s.id, s.qty);
+  for (const s of b.store?.slots ?? []) {
+    if (s.uid !== undefined) putUnique(inv, s);
+    else if (s.g !== undefined || s.dur !== undefined) inv.push({ ...s });
+    else addItem(inv, s.id, s.qty);
+  }
   if (b.store) b.store.slots = [];
+}
+
+// ---------------------------------------------------------------------------------------------------------------- T-18 unique items
+
+/** Bag → container for ONE unique item (uid, grade, durability, maker kept; own slot, never merged). Idempotent by txId. */
+export function moveInUid(state: GameState, uid: string, itemUid: string, txId?: string): MoveResult {
+  const r = check(state, uid, 'store_put');
+  if ('fail' in r) return r.fail;
+  if (txSeen(state, txId)) return { ok: false, reason: 'dup' };
+  const row = findUid(state.inventory, itemUid);
+  if (!row) return { ok: false, reason: 'missing' };
+  const c = storeOf(r.b);
+  if (c.slots.length >= CONTAINER_SLOTS) return { ok: false, reason: 'full' };
+  if (c.slots.some((s) => s.uid === itemUid)) return { ok: false, reason: 'dup' };
+  claimTx(state, txId);
+  const moved = takeUid(state.inventory, itemUid)!;
+  delete moved.eq;
+  c.slots.push(moved);
+  if (r.b.owner && r.b.owner !== state.activeId) logChange(state, state.activeId, 'put', r.b.id, `${moved.id}#${itemUid}`);
+  return { ok: true };
+}
+
+/** Container → bag for ONE unique item. */
+export function moveOutUid(state: GameState, uid: string, itemUid: string, txId?: string): MoveResult {
+  const r = check(state, uid, 'store_take');
+  if ('fail' in r) return r.fail;
+  if (txSeen(state, txId)) return { ok: false, reason: 'dup' };
+  const c = storeOf(r.b);
+  if (!c.slots.some((s) => s.uid === itemUid)) return { ok: false, reason: 'missing' };
+  if (findUid(state.inventory, itemUid)) return { ok: false, reason: 'dup' };
+  claimTx(state, txId);
+  const moved = takeUid(c.slots, itemUid)!;
+  putUnique(state.inventory, moved);
+  if (r.b.owner && r.b.owner !== state.activeId) logChange(state, state.activeId, 'take', r.b.id, `${moved.id}#${itemUid}`);
+  return { ok: true };
 }
