@@ -1,0 +1,1378 @@
+{
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "skills",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "skills",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=179 left=21 moved=158 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "skills",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "controls",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "controls",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=204 left=46 moved=158 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "controls",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "chat",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=82 left=0 moved=82 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "chat",
+      "check": "chat shows phrase chips (no free-text field by design)",
+      "status": "PASS",
+      "note": "phrases=20"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on a phrase appends a chat line",
+      "status": "PASS",
+      "note": "0 -> 1"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "no overflow (short content)"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "save",
+      "check": "real tap Save shows a long save code",
+      "status": "PASS",
+      "note": "len=43892"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "save",
+      "check": "save code stays inside the menu (no sideways clip)",
+      "status": "PASS",
+      "note": "clip=0 fits=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "save",
+      "check": "Copy button for the save code",
+      "status": "FAIL",
+      "note": "missing (known Lead ask)"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "crate",
+      "check": "Open crate chip appears within reach",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap on chip opens the crate sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "crate",
+      "check": "sheet fits; close on screen/topmost",
+      "status": "PASS",
+      "note": "{\"fits\":true,\"closeOk\":true}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "crate",
+      "check": "touch scroll moves the bag/crate grid",
+      "status": "PASS",
+      "note": "short grid"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap moves a stack into the crate",
+      "status": "PASS",
+      "note": "{\"before\":{\"bag\":40,\"crate\":20},\"after\":{\"bag\":39,\"crate\":21}}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "tab": "safe-area",
+      "check": "HUD controls stay inside large safe-area insets",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=218 left=60 moved=158 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=220 left=62 moved=158 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=83 left=0 moved=83 el=pn-scroll"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "chat shows phrase chips (no free-text field by design)",
+      "status": "PASS",
+      "note": "phrases=20"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on a phrase appends a chat line",
+      "status": "PASS",
+      "note": "1 -> 2"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "no overflow (short content)"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "save",
+      "check": "real tap Save shows a long save code",
+      "status": "PASS",
+      "note": "len=45900"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "save",
+      "check": "save code stays inside the menu (no sideways clip)",
+      "status": "PASS",
+      "note": "clip=0 fits=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "save",
+      "check": "Copy button for the save code",
+      "status": "FAIL",
+      "note": "missing (known Lead ask)"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "Open crate chip appears within reach",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap on chip opens the crate sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "sheet fits; close on screen/topmost",
+      "status": "PASS",
+      "note": "{\"fits\":true,\"closeOk\":true}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "touch scroll moves the bag/crate grid",
+      "status": "PASS",
+      "note": "short grid"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap moves a stack into the crate",
+      "status": "PASS",
+      "note": "{\"before\":{\"bag\":40,\"crate\":20},\"after\":{\"bag\":39,\"crate\":21}}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "tab": "safe-area",
+      "check": "HUD controls stay inside large safe-area insets",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "-",
+      "tab": "portrait",
+      "check": "rotate gate shows in portrait and HUD is blocked",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"blocked\":true,\"text\":\"\\n      \\n        \\n        Поверни телефон горизонтально — игра только в альбомной\"}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "-",
+      "tab": "portrait",
+      "check": "landscape restores the HUD",
+      "status": "PASS",
+      "note": "{\"hidden\":true,\"unblocked\":true}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "skills",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "skills",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=217 left=80 moved=137 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "skills",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "controls",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "controls",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=242 left=105 moved=137 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "controls",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "chat",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=120 left=0 moved=120 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "chat",
+      "check": "chat shows phrase chips (no free-text field by design)",
+      "status": "PASS",
+      "note": "phrases=20"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on a phrase appends a chat line",
+      "status": "PASS",
+      "note": "0 -> 1"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "no overflow (short content)"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "save",
+      "check": "real tap Save shows a long save code",
+      "status": "PASS",
+      "note": "len=43972"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "save",
+      "check": "save code stays inside the menu (no sideways clip)",
+      "status": "PASS",
+      "note": "clip=0 fits=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "save",
+      "check": "Copy button for the save code",
+      "status": "FAIL",
+      "note": "missing (known Lead ask)"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "crate",
+      "check": "Open crate chip appears within reach",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap on chip opens the crate sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "crate",
+      "check": "sheet fits; close on screen/topmost",
+      "status": "PASS",
+      "note": "{\"fits\":true,\"closeOk\":true}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "crate",
+      "check": "touch scroll moves the bag/crate grid",
+      "status": "PASS",
+      "note": "short grid"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap moves a stack into the crate",
+      "status": "PASS",
+      "note": "{\"before\":{\"bag\":40,\"crate\":20},\"after\":{\"bag\":39,\"crate\":21}}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "tab": "safe-area",
+      "check": "HUD controls stay inside large safe-area insets",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=256 left=119 moved=137 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=258 left=121 moved=137 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=121 left=0 moved=121 el=pn-scroll"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "chat shows phrase chips (no free-text field by design)",
+      "status": "PASS",
+      "note": "phrases=20"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on a phrase appends a chat line",
+      "status": "PASS",
+      "note": "1 -> 2"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "no overflow (short content)"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "save",
+      "check": "real tap Save shows a long save code",
+      "status": "PASS",
+      "note": "len=45844"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "save",
+      "check": "save code stays inside the menu (no sideways clip)",
+      "status": "PASS",
+      "note": "clip=0 fits=true"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "save",
+      "check": "Copy button for the save code",
+      "status": "FAIL",
+      "note": "missing (known Lead ask)"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "Open crate chip appears within reach",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap on chip opens the crate sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "sheet fits; close on screen/topmost",
+      "status": "PASS",
+      "note": "{\"fits\":true,\"closeOk\":true}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "touch scroll moves the bag/crate grid",
+      "status": "PASS",
+      "note": "short grid"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap moves a stack into the crate",
+      "status": "PASS",
+      "note": "{\"before\":{\"bag\":40,\"crate\":20},\"after\":{\"bag\":39,\"crate\":21}}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "tab": "safe-area",
+      "check": "HUD controls stay inside large safe-area insets",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "-",
+      "tab": "portrait",
+      "check": "rotate gate shows in portrait and HUD is blocked",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"blocked\":true,\"text\":\"\\n      \\n        \\n        Поверни телефон горизонтально — игра только в альбомной\"}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "-",
+      "tab": "portrait",
+      "check": "landscape restores the HUD",
+      "status": "PASS",
+      "note": "{\"hidden\":true,\"unblocked\":true}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "skills",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "skills",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=229 left=98 moved=131 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "skills",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "controls",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "controls",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=254 left=123 moved=131 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "controls",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "chat",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=129 left=0 moved=129 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "chat",
+      "check": "chat shows phrase chips (no free-text field by design)",
+      "status": "PASS",
+      "note": "phrases=20"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on a phrase appends a chat line",
+      "status": "PASS",
+      "note": "0 -> 1"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "chat",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "no overflow (short content)"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "craftmap",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "save",
+      "check": "real tap Save shows a long save code",
+      "status": "PASS",
+      "note": "len=43940"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "save",
+      "check": "save code stays inside the menu (no sideways clip)",
+      "status": "PASS",
+      "note": "clip=0 fits=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "save",
+      "check": "Copy button for the save code",
+      "status": "FAIL",
+      "note": "missing (known Lead ask)"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "crate",
+      "check": "Open crate chip appears within reach",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap on chip opens the crate sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "crate",
+      "check": "sheet fits; close on screen/topmost",
+      "status": "PASS",
+      "note": "{\"fits\":true,\"closeOk\":true}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "crate",
+      "check": "touch scroll moves the bag/crate grid",
+      "status": "PASS",
+      "note": "short grid"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap moves a stack into the crate",
+      "status": "PASS",
+      "note": "{\"before\":{\"bag\":40,\"crate\":20},\"after\":{\"bag\":39,\"crate\":21}}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "crate",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "tab": "safe-area",
+      "check": "HUD controls stay inside large safe-area insets",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=268 left=137 moved=131 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "skills",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=270 left=139 moved=131 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "controls",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=130 left=0 moved=130 el=pn-scroll"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "chat shows phrase chips (no free-text field by design)",
+      "status": "PASS",
+      "note": "phrases=20"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on a phrase appends a chat line",
+      "status": "PASS",
+      "note": "1 -> 2"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "chat",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "real tap on menu entry opens it",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "touch scroll reaches bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "no overflow (short content)"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "craftmap",
+      "check": "real tap on close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "save",
+      "check": "real tap Save shows a long save code",
+      "status": "PASS",
+      "note": "len=45836"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "save",
+      "check": "save code stays inside the menu (no sideways clip)",
+      "status": "PASS",
+      "note": "clip=0 fits=true"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "save",
+      "check": "Copy button for the save code",
+      "status": "FAIL",
+      "note": "missing (known Lead ask)"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "Open crate chip appears within reach",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap on chip opens the crate sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "sheet fits; close on screen/topmost",
+      "status": "PASS",
+      "note": "{\"fits\":true,\"closeOk\":true}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "touch scroll moves the bag/crate grid",
+      "status": "PASS",
+      "note": "short grid"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap moves a stack into the crate",
+      "status": "PASS",
+      "note": "{\"before\":{\"bag\":40,\"crate\":20},\"after\":{\"bag\":39,\"crate\":21}}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "crate",
+      "check": "real tap on close closes the sheet",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "tab": "safe-area",
+      "check": "HUD controls stay inside large safe-area insets",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "-",
+      "tab": "portrait",
+      "check": "rotate gate shows in portrait and HUD is blocked",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"blocked\":true,\"text\":\"\\n      \\n        \\n        Поверни телефон горизонтально — игра только в альбомной\"}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "-",
+      "tab": "portrait",
+      "check": "landscape restores the HUD",
+      "status": "PASS",
+      "note": "{\"hidden\":true,\"unblocked\":true}"
+    }
+  ]
+}

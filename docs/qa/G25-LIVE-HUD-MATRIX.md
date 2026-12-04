@@ -175,3 +175,15 @@ Specs `tests/e2e/g42-combat-modes.spec.ts` and `tests/e2e/g42-minimap-tap.spec.t
 Result combat modes: **180 PASS / 0 FAIL.**
 
 Minimap (v1): **0 PASS / 2 FAIL.** `.minimap-wrap` is `pointer-events: none` while `#hud` is also `pointer-events: none`, so the wrap's own handler never runs. Candidate for Lead (1 line, verified, reverted): `coord/replies/grok/G42-MINIMAP-POINTER-EVENTS.md/.diff`. World v2 already works around this with `#mapV2Open`.
+
+## G43 - long scroll (skills/controls/chat/craftmap), save, crate, portrait, safe-area
+
+Spec `tests/e2e/g43-long-scroll-safe.spec.ts`, evidence `docs/qa/g43-long-scroll-safe.json`, `docs/shots/g43/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU. Real Menu -> entry path (no openPanel as the action under test). Craft/repair/compare/market long scroll already covered by G36/G34/G39.
+
+- skills / controls / chat / craftmap: open, fit, touch scroll, close — PASS. Chat is phrase chips (20) + real tap appends a line; there is no free-text field by design.
+- Save: long code (~43–45k chars) shows and stays inside the menu card (G30 CSS). **FAIL: no Copy button** (unlike Report/Together). Candidate for Lead: `coord/replies/grok/G43-SAVE-COPY-BUTTON.md`.
+- Crate/storage: chip appears in reach, sheet fits, real tap moves a stack, close — PASS.
+- Safe-area (simulated 40/36/34/36 insets): HUD controls stay inside — PASS.
+- Portrait: rotate gate shows and blocks HUD; landscape restores — PASS.
+
+Result: **168 PASS / 6 FAIL** (all 6 = missing save Copy button, every size×lang).
