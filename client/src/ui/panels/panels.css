@@ -100,7 +100,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 .w1-plate { position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 999px; background: rgba(8,14,11,.78); border: 1px solid #f3d27a; color: #fff1c9; font: 700 13px Outfit, system-ui, sans-serif; white-space: nowrap; text-shadow: 0 1px 2px #000; }
 .w1-reason { position: absolute; left: 50%; top: calc(max(6px, env(safe-area-inset-top)) + 44px); transform: translateX(-50%); max-width: min(520px, 60vw); padding: 6px 14px; border-radius: 12px; background: rgba(120,24,20,.9); border: 1px solid #ff9a92; font: 600 14px/1.2 Outfit, system-ui, sans-serif; text-align: center; z-index: 30; }
-.w1-kitbar { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 2px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 16px; background: rgba(10,16,12,.94); border: 1px solid #c4a15a; z-index: 30; }
+.w1-kitbar { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 16px; background: rgba(10,16,12,.94); border: 1px solid #c4a15a; z-index: 30; }
 .w1-kitbar b { font-size: 15px; color: #f3d27a; }
 .w1-kitbar button { min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 700 15px Outfit, system-ui, sans-serif; padding: 4px 14px; }
 .w1-kitbar button[data-w1k="place"] { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
@@ -127,3 +127,5 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .panel .chat-log { flex: 0 0 auto; min-height: min(120px, 30vh); overflow-wrap: anywhere; word-break: break-word; }
 .panel .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .panel .grid .cell { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: clamp(14px, 2.2vw, 20px); }
+
+@media (orientation: landscape) and (max-height: 500px) { .w1-kitbar { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 50px); } }

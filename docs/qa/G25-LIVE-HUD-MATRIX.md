@@ -125,3 +125,13 @@ Result: **72 PASS / 0 FAIL.** Not covered: a vertical swipe that starts on the t
 Spec `tests/e2e/g37-dialog-trade-real-path.spec.ts`, evidence `docs/qa/g37-dialog-trade-real-path.json`, `docs/shots/g37/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU. Real path: villager next to the player, real tap on the Action orb opens the dialog; real tap on every page button (trade, hire, gift, info, quests; peace/war are actions, not pages, not exercised); worst-case content: bag with every item x40, village stock x60 of everything. Checks per page: sheet in viewport, close and footer buttons on screen, topmost, >= 40 px, no sideways clip, touch scroll to the bottom, footer still reachable after scrolling; trade: real taps on +, give, Exchange change the offer and the bag; real tap Back; real tap close; Bag opens right after.
 
 Result: **168 PASS / 0 FAIL.** Side finding (not a layout failure): the gift page lists every bag stack and reaches ~5800 px of scroll with the stress bag (same stack-explosion as the repair list); touch scrolling works but a real bag will never look like this. Not covered: peace/war outcomes, market/exchange board by world object, hire result.
+
+## G38 - construction kit bar vs hotbar and orbs
+
+Spec `tests/e2e/g38-kitbar-overlap.spec.ts`, evidence `docs/qa/g38-kitbar-overlap.json`, `docs/shots/g38/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU, every kit of the Build window (house, warehouse, field, well, workshop, forge, palisade, gate, tower, market, hall, hearth, shrine, pier, ...), armed by real taps. Checks: bar on screen; no overlap with orbs, hotbar, minimap, HUD buttons; buttons topmost and >= 44 px; real tap on rotate and cancel.
+
+- Before: FAIL on every kit checked at 956x440 (EN all 14 kits, RU house): the bar (z 30, bottom 10 px) sat on top of the hotbar and hid all six tool slots while placing; buttons themselves were fine.
+- Fix (`panels.css`, my zone): `.w1-kitbar` raised above the hotbar (`bottom: safe + 56px`, `+50px` in short landscape).
+- After: **336 PASS / 0 FAIL** (3 sizes x EN/RU x all kits).
+
+Not covered: the physical placement on real terrain with camera drag (G03 covers placement by real touch at 956x440), bar while the quest card is open.

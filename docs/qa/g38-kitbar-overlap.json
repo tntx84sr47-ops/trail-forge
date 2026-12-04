@@ -1,0 +1,2442 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "house",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "house",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=385x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "house",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "house",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=421x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "field",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "field",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=459x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "field",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "field",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "well",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "well",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=372x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "well",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "well",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=459x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "forge",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "forge",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "forge",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "forge",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=402x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "gate",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "gate",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=421x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "gate",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "gate",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "tower",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "tower",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=386x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "tower",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "tower",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "market",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "market",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=396x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "market",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "market",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hall",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hall",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=419x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hall",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hall",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=438x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=388x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "pier",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "pier",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=371x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "pier",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "kit": "pier",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "house",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "house",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x62"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "house",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "house",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "field",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "field",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "field",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "field",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "well",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "well",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "well",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "well",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=502x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "market",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "market",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "market",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "market",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=478x63"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "house",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "house",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=385x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "house",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "house",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=421x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "field",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "field",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "field",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "field",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "well",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "well",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=372x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "well",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "well",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "forge",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "forge",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "forge",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "forge",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=402x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "gate",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "gate",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=421x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "gate",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "gate",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "tower",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "tower",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=386x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "tower",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "tower",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "market",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "market",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=396x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "market",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "market",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hall",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hall",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=419x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hall",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hall",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=388x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "pier",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "pier",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=371x62"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "pier",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "kit": "pier",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "house",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "house",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "house",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "house",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "field",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "field",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "field",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "field",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "well",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "well",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=443x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "well",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "well",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=502x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=477x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=449x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=465x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "market",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "market",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "market",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "market",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=442x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=467x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=437x63"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "house",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "house",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=385x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "house",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "house",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=421x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "warehouse",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "field",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "field",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=422x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "field",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "field",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "well",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "well",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=372x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "well",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "well",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=422x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "workshop",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "forge",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "forge",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=422x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "forge",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "forge",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=402x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "palisade",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "gate",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "gate",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=421x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "gate",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "gate",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "tower",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "tower",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=386x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "tower",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "tower",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "market",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "market",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=396x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "market",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "market",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hall",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hall",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=419x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hall",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hall",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=422x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "hearth",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=388x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "shrine",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "pier",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "pier",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=371x62"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "pier",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "kit": "pier",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "house",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "house",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=422x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "house",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "house",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=423x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "warehouse",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "field",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "field",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=425x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "field",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "field",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "well",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "well",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=443x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "well",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "well",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=502x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "workshop",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=477x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "forge",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=449x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "palisade",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=465x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "gate",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=427x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "tower",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "market",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "market",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=426x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "market",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "market",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=442x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hall",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=422x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "hearth",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=467x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "shrine",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "kit bar shows after arming by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "bar fits, no overlap with orbs/hotbar/minimap/HUD buttons, buttons topmost and >= 44px",
+      "status": "PASS",
+      "note": " bar=422x63"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "real tap on rotate rotates",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "kit": "pier",
+      "check": "real tap on cancel hides the bar",
+      "status": "PASS"
+    }
+  ]
+}
