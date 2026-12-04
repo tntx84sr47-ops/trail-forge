@@ -7,6 +7,7 @@ import { PROFILES } from '@shared/profiles.ts';
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
 import ivaJournal from '../../../data/story/journal.json';
 import { ITEMS } from '../data/items';
+import { equipmentIcon, equipmentCondition } from './equipment-art';
 import { gi, ico, esc, itemIco, iconizeText } from './gicon';
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
@@ -2470,8 +2471,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
               .join('')}</div>`
           : '';
         card = `<div class="inv-card">
-          <div class="ic-head"><span class="ic-ico">${ico(ITEMS[sel.id]?.icon ?? '?')}</span><b>${nm(sel.id)}</b> ×${sel.qty}</div>
+          <div class="ic-head"><span class="ic-ico">${equipmentIcon(sel)}</span><b>${nm(sel.id)}</b> ×${sel.qty}</div>
           <p class="muted">${t('inv.kind.' + kind)}${stats}</p>
+          ${equipmentCondition(sel, st.toolDurability)}
           <div class="row">
             ${def.use ? `<button type="button" class="ok" data-use="1">${useLbl}</button>` : ''}
             ${def.gear ? `<button type="button" class="ok" data-wear="1">${t('inv.equip')}</button>` : ''}
@@ -2483,13 +2485,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <div class="inv-gear">${slots
           .map((sl) => {
             const id = st.equipment?.[sl];
-            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? ico(ITEMS[id]?.icon ?? '?') : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
+            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? equipmentIcon({ id, ...st.equipQ?.[sl] }) : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
           })
           .join('')}</div>
         <div class="grid">${st.inventory
           .map(
             (s2, i) =>
-              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${ico(ITEMS[s2.id]?.icon ?? '?')}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
+              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${equipmentIcon(s2)}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
           )
           .join('')}</div>
         ${card}
