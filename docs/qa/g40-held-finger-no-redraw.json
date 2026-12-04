@@ -1,0 +1,18 @@
+{
+  "viewport": "844x390",
+  "rows": [
+    {
+      "check": "window DOM is the same node while the finger is down and the stock changed",
+      "status": "PASS"
+    },
+    {
+      "check": "the held tap still selected the packs tab",
+      "status": "PASS",
+      "note": "packs"
+    },
+    {
+      "check": "after the finger is up a stock change redraws again (not frozen)",
+      "status": "PASS"
+    }
+  ]
+}

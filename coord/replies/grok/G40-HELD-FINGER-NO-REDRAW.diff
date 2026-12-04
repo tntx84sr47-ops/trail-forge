@@ -1,0 +1,23 @@
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+index 44fe1a9..c3c6a4b 100644
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -2423,6 +2423,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
+   let marketHinted = false;
+   let lastExId = '';
+   let e1Sig = '';
++  const panelFingers = new Set<number>();
++  panelEl.addEventListener('pointerdown', (e) => { panelFingers.add(e.pointerId); }, true);
++  for (const ev of ['pointerup', 'pointercancel'] as const) window.addEventListener(ev, (e) => { panelFingers.delete(e.pointerId); }, true);
+   let e1Keep = 0;
+   function renderPanel() {
+     renderPanelInner();
+@@ -3629,7 +3632,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
+       } else if (g.state.panel === 'craft') {
+         tickCraftPanel();
+       } else if (g.state.panel === 'market' || g.state.panel === 'exchange') {
+-        if (e1Sig !== e1Signature(g)) {
++        if (e1Sig !== e1Signature(g) && panelFingers.size === 0) {
+           e1Keep = panelEl.querySelector('.pn-scroll')?.scrollTop ?? 0;
+           renderPanelInner();
+           panelEl.dataset.gen = '';

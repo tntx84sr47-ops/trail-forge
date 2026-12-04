@@ -145,3 +145,10 @@ Spec `tests/e2e/g39-market-near-village.spec.ts`, evidence `docs/qa/g39-market-n
 - After: **78 PASS / 0 FAIL**.
 
 Not covered: two-phone exchange (needs `server/dist/tf2.mjs`, see `e1-market.spec.ts`), physical iPhone.
+
+## G40 - idle windows must not redraw (all PanelId, village, loaded bag)
+
+Specs `tests/e2e/g40-panel-redraw-storm.spec.ts` (26 windows, 844x390, 5 s idle each, counts replacements under `#panel` and scroller identity swaps) and `tests/e2e/g40-held-finger-no-redraw.spec.ts`. Evidence `docs/qa/g40-panel-redraw-storm.json`, `docs/qa/g40-held-finger-no-redraw.json`.
+
+- 24 of 26 windows: 0 redraws in 5 s. `market` and `exchange`: redraws only when a whole unit of village stock changes (the `why` field in the JSON names the diff, e.g. wood 6 -> 8); this is correct data, not a storm, but it happens every few seconds in a living village. The `dialog` window needs a target villager and is covered by G37.
+- Remaining risk: such a redraw while a finger is down breaks that touch. Baseline FAIL with a held finger; candidate guard for Lead in `coord/replies/grok/G40-HELD-FINGER-NO-REDRAW.md/.diff` (6 lines in `hud.ts`), verified 3/3 PASS locally and reverted.

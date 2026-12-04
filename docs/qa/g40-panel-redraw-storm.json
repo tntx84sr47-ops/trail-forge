@@ -1,0 +1,242 @@
+{
+  "viewport": "844x390",
+  "watchMs": 5000,
+  "rows": [
+    {
+      "panel": "inventory",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "craft",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 24,
+      "status": "PASS"
+    },
+    {
+      "panel": "blueprints",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 18,
+      "status": "PASS"
+    },
+    {
+      "panel": "build",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 19,
+      "status": "PASS"
+    },
+    {
+      "panel": "journal",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "album",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":10,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\": -> {\"wood\":4,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "pause",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "menu",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "report",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "whatsnew",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "chat",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 19,
+      "status": "PASS"
+    },
+    {
+      "panel": "parental",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":4,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":6,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "photo",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "science",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 19,
+      "status": "PASS"
+    },
+    {
+      "panel": "controls",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 19,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":6,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":4,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "minigames",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "village",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":4,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":6,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "craftmap",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "travel",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":6,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":8,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "away",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 19,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":8,\"stone\":12,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":8,\"stone\":13,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "skills",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":8,\"stone\":13,\"fiber\":10,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":8,\"stone\":13,\"fiber\":11,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2",
+        "stock: {\"wood\":8,\"stone\":13,\"fiber\":11,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":4,\"stone\":13,\"fiber\":11,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "together",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 19,
+      "status": "PASS"
+    },
+    {
+      "panel": "cart",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS",
+      "why": [
+        "stock: {\"wood\":4,\"stone\":13,\"fiber\":11,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":6,\"stone\":13,\"fiber\":11,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "market",
+      "opened": true,
+      "redraws": 5,
+      "scrollerSwaps": 1,
+      "frames": 20,
+      "status": "FAIL",
+      "why": [
+        "stock: {\"wood\":6,\"stone\":13,\"fiber\":11,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2 -> {\"wood\":8,\"stone\":13,\"fiber\":11,\"food\":40,\"hide\":4,\"tools\":2,\"goods\":3,\"coins\":2"
+      ]
+    },
+    {
+      "panel": "exchange",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 20,
+      "status": "PASS"
+    },
+    {
+      "panel": "hero",
+      "opened": true,
+      "redraws": 0,
+      "scrollerSwaps": 0,
+      "frames": 25,
+      "status": "PASS"
+    }
+  ]
+}
