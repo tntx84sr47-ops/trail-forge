@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {bladePosition} from '../client/src/render/gfx/grass-shape';
+import {bladePosition} from '../client/src/render/gfx/grass-blade';
 describe('T30 tapered grass geometry',()=>{
  it('keeps base at ground, narrows tip, bends and shortens without changing vertex count',()=>{
   expect(bladePosition(0,0,0)).toEqual([0,0,0]);
