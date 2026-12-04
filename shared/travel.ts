@@ -1,4 +1,5 @@
 import type { GameState } from './types.ts';
+import { WORLD_MAP } from './world/map-data.ts';
 
 export interface Signpost {
   id: string;
@@ -44,8 +45,30 @@ export function discoveredPosts(state: GameState): Signpost[] {
   return signposts(state).filter((s) => known.has(s.id));
 }
 
-/** Mark the camp and every village the player has walked up to as open for fast travel. */
+/** T-36 W3: in world v2 a place (POI) counts as found once someone walks this close; the map shows found places only. */
+export const POI_DISCOVER_RADIUS = 45;
+export const poiKey = (id: string): string => `poi:${id}`;
+
+/** v2 only: marks every map POI within reach of the player as `poi:<id>` in `discovered` (family-shared, saved). */
+export function updatePoiDiscovery(state: GameState): string[] {
+  if (state.worldV !== 2) return [];
+  const known = (state.discovered ??= ['camp']);
+  const p = state.player.position;
+  const found: string[] = [];
+  for (const poi of WORLD_MAP.poi) {
+    if (poi.dynamicAnchor) continue;
+    if (Math.hypot(poi.x - p.x, poi.z - p.z) > POI_DISCOVER_RADIUS + (poi.radius ?? 0)) continue;
+    const k = poiKey(poi.id);
+    if (known.includes(k)) continue;
+    known.push(k);
+    found.push(poi.id);
+  }
+  return found;
+}
+
+/** Mark the camp and every village the player has walked up to as open for fast travel (and, in v2, nearby places). */
 export function updateDiscovery(state: GameState): string | null {
+  updatePoiDiscovery(state);
   const known = (state.discovered ??= ['camp']);
   const p = state.player.position;
   for (const s of signposts(state)) {
