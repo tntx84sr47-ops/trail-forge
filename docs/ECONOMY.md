@@ -89,3 +89,27 @@ linear between points, beyond L150 `+150·m(L−149,150)` (bounded +150). Bag: +
 every `data/items.json` id has an explicit weight, checked by `tests/items-e1.test.ts`). No slowdown up to 100 %, then down to .55 at
 150 %; Family floor .75. Load toasts: "heavy" at > 80 % (bag almost full, no slowdown), "overloaded" at > 100 %. Legacy cargo above the
 limit is kept (only slower). Transport/stores tiers from ECONOMY-2 are not in this stage.
+
+## I2 — invariant checker and fuzzer
+
+`shared/invariants.ts` is a read-only pass over every place an item or coin can be: member bags (active + slices), worn gear,
+materials paid into queued crafts, crates (`builds[].store`), parcels, the family store (items, unique rows, coins), ground drops,
+trade packs and village stock/treasury. `checkInvariants(state)` reports: a uid seen twice (`dup_uid`), a unique row with qty ≠ 1,
+durability outside [0, max], a stack with non-finite or ≤ 0 qty, negative coins, worn gear shared by two members or quality without
+an item. `ledger(state)` totals units per item id (plain qty + 1 per unique row), uid → item|grade|maker, and all coins;
+`ledgerDiff(before, after)` of a pure move must be empty (a new uid may appear only when a plain durable stack becomes instances,
+which the unit count proves). `holdings(state, pid)` fingerprints what one member owns. Live rooms: `GET /tf-test/invariants?room`
+(TF_TEST=1 only).
+
+`tests/items-fuzz.test.ts`: 50 seeds × 220 steps (every 5th seed Classic, the rest Family), two members (adult + child) at a village
+with a family crate and a workbench: drop/pick-up, crate put/take (plain + uid), equip/unequip/equipUid/equipTool, exchange
+open/offer/confirm/cancel, family put/take (plain, coins, uid), parcels send/claim, village buy/sell, pack buy/deliver (with travel),
+repair (after random wear), craft queue/cancel, bag moves, disconnect/rejoin, save/load into a new room, and replays of applied txIds.
+After every step: no structural issue; pure moves conserve every unit, uid and coin; a command by one member never changes another
+member's bag, worn gear or coins (except a confirmed exchange); a replayed txId changes nothing; save/load keeps ledger and holdings.
+
+Found and fixed (regressions in `tests/items-i2.test.ts`):
+1. **Worn gear was one set for the whole room.** `equipment`/`equipQ` were not per-member fields, so the child's boots landed in
+   whichever member's fields were on top and the father could unequip them into his bag. Now they are in `SLICE_KEYS`; old rooms keep
+   the shared set with the member on top and everyone else starts with nothing worn (`sliceWorn`, idempotent; nothing deleted).
+2. **Parcel postage vanished** (2 coins burned per parcel). It now pays the village treasury, so coins are conserved.

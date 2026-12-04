@@ -3645,6 +3645,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       // ==== GROK:q1w1 update end ====
       itemsHud.update(g); // ==== ITEMS ==== B3
       itemsUi.update(g); // ==== ITEMS ==== B4
+      if (itemsUi.bagChanged(g)) renderPanel(); // ==== ITEMS ==== I2 bag redraws when the server answers
       const exNow = exchangeOf(g.state, g.state.activeId)?.id ?? '';
       if (exNow && exNow !== lastExId && (g.state.panel === null || g.state.panel === 'pause' || g.state.panel === 'together')) game.command({ type: 'openPanel', panel: 'exchange' });
       lastExId = exNow;

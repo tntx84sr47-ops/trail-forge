@@ -838,6 +838,7 @@ export function parcelSend(
   if (state.coins < POSTAGE || (!urow && itemQty(state.inventory, item) < qty)) return fail(env, pid);
   claimTx(state, cmd.txId);
   state.coins -= POSTAGE;
+  m.stock.coins += POSTAGE; // I2: postage pays the village post, it does not vanish (coins are conserved)
   const parcel: Parcel = { id: nextId(state, 'P'), village: m.id, from: pid, to: cmd.to, item, qty, t: state.simTime };
   if (urow) {
     const r = takeUid(state.inventory, urow.uid!)!;

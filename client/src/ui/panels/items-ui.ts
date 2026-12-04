@@ -199,9 +199,29 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     }
   });
 
+  let bagSig = '';
   return {
     open,
     close,
+    /**
+     * I2: true once when the open bag panel's rows or worn gear changed outside a tap (an online room applies the command on the
+     * server, so the bag must redraw when the answer arrives, not only on the next tap). The caller redraws its panel.
+     */
+    bagChanged(g: Game): boolean {
+      const s = g.state;
+      if (s.panel !== 'inventory') {
+        bagSig = '';
+        return false;
+      }
+      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid]), s.equipment, s.equipQ]);
+      if (!bagSig) {
+        bagSig = next; // just opened: the panel was drawn from this very state
+        return false;
+      }
+      if (next === bagSig) return false;
+      bagSig = next;
+      return true;
+    },
     /** Re-render when the relevant state changed (bag rows, worn gear, level). Cheap signature, no per-frame DOM churn. */
     update(g: Game) {
       if (!view) return;

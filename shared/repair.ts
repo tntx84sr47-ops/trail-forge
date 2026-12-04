@@ -82,7 +82,20 @@ export function allRows(state: GameState): InvStack[] {
   for (const p of mk?.parcels ?? []) if (p.row) out.push(p.row);
   for (const d of state.drops ?? []) if (d.row) out.push(d.row);
   for (const q of Object.values(state.equipQ ?? {})) if (q) out.push({ id: 'x' as ItemId, qty: 1, uid: q.uid, g: q.g, dur: q.dur });
+  for (const sl of Object.values(state.slices ?? {})) for (const q of Object.values(sl.equipQ ?? {})) if (q) out.push({ id: 'x' as ItemId, qty: 1, uid: q.uid, g: q.g, dur: q.dur });
   return out;
+}
+
+/**
+ * I2: worn gear is per member (SLICE_KEYS). Rooms saved before that kept one shared set at the top level; it stays with
+ * the member whose fields are on top, everyone else starts with nothing worn. Nothing is deleted. Idempotent.
+ */
+export function sliceWorn(state: GameState): void {
+  state.equipment ??= {};
+  for (const sl of Object.values(state.slices ?? {})) {
+    const w = sl as { equipment?: GameState['equipment'] };
+    if (!w.equipment || typeof w.equipment !== 'object' || w.equipment === state.equipment) w.equipment = {};
+  }
 }
 
 /** Turn a durable plain stack into unique rows (Standard, full). Returns how many rows were made. */
@@ -115,19 +128,27 @@ export function migrateItems(state: GameState): void {
   state.itemSeq = max;
   explode(state, state.inventory);
   for (const sl of Object.values(state.slices ?? {})) if (sl.inventory) explode(state, sl.inventory);
-  state.equipQ ??= {};
-  for (const [slot, id] of Object.entries(state.equipment ?? {})) {
+  sliceWorn(state);
+  for (const sl of Object.values(state.slices ?? {})) wornInstances(state, sl);
+  wornInstances(state, state);
+  for (const k of Object.keys(state.toolDurability ?? {})) {
+    const v = state.toolDurability[k as ItemId];
+    state.toolDurability[k as ItemId] = Math.max(0, Math.min(100, Number.isFinite(v) ? v! : 100));
+  }
+}
+
+/** Worn gear of one member gets an instance (uid, clamped durability). */
+function wornInstances(state: GameState, w: Pick<GameState, 'equipment' | 'equipQ'>): void {
+  if (w !== state && !Object.values(w.equipment ?? {}).some(Boolean)) return; // nothing worn: leave the slice shape alone
+  w.equipQ ??= {};
+  for (const [slot, id] of Object.entries(w.equipment ?? {})) {
     if (!id) continue;
-    const q = state.equipQ[slot as GearSlot];
-    if (!q) state.equipQ[slot as GearSlot] = { g: 0, dur: itemMax(id), uid: mintUid(state) };
+    const q = w.equipQ[slot as GearSlot];
+    if (!q) w.equipQ[slot as GearSlot] = { g: 0, dur: itemMax(id), uid: mintUid(state) };
     else {
       q.uid ??= mintUid(state);
       q.dur = Math.max(0, Math.min(itemMax(id, q.g), Number.isFinite(q.dur) ? q.dur : itemMax(id, q.g)));
     }
-  }
-  for (const k of Object.keys(state.toolDurability ?? {})) {
-    const v = state.toolDurability[k as ItemId];
-    state.toolDurability[k as ItemId] = Math.max(0, Math.min(100, Number.isFinite(v) ? v! : 100));
   }
 }
 
