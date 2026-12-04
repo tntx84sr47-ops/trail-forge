@@ -1,5 +1,5 @@
 // POWER-1 stylized pilot, no runtime imports. Existing recipe ratios; illustrative costs and economic hours.
-function industrialPilot(seed,mode,hours=480){
+function industrialPilot(seed,mode,hours=480,fuelPrice=380){
  const recipes=[
  {id:"saw",input:{wood:1},output:"plank",qty:2,energy:3,wage:65,cap:12,price:260,wear:1},
  {id:"mill",input:{fiber:2},output:"flour",qty:2,energy:2,wage:45,cap:12,price:210,wear:1},
@@ -37,7 +37,7 @@ function industrialPilot(seed,mode,hours=480){
     const maintenanceCost=Math.ceil(r.wear*prices.repair_kit/60);
     const renewable=remainingWater+manual+remainingFuel,short=Math.max(0,r.energy-renewable);
     const fuelNeeded=Math.ceil(short/12);
-    const fuelCost=fuelNeeded*prices.charcoal;
+    const fuelCost=fuelNeeded*fuelPrice;
     if(short>0&&["manual","water"].includes(mode)){stats.blockedPower++;break}
     if(gross-fee-raw-wage-maintenanceCost-fuelCost<=0){stats.blockedMargin++;break}
     if(cash.households<gross){stats.blockedCash++;break}
@@ -47,7 +47,7 @@ function industrialPilot(seed,mode,hours=480){
     // All checks precede mutations; fuel units purchased/burned only on actual committed batches.
     if(repair){check(buy("repair_kit",1),"repair funding");consume("repair_kit",1);cond[r.id]=Math.min(100,cond[r.id]+60);stats.repair++}
     for(const [g,n] of Object.entries(r.input)){check(buy(g,n),"input funding");consume(g,n)}
-    if(fuelNeeded){check(buy("charcoal",fuelNeeded),"fuel funding");consume("charcoal",fuelNeeded);remainingFuel+=fuelNeeded*12;stats.fuelUnits+=fuelNeeded;stats.fuelEnergy+=fuelNeeded*12}
+    if(fuelNeeded){transfer("firm","supplier",fuelCost);stats.purchases+=fuelCost;inv.charcoal+=fuelNeeded;source.charcoal+=fuelNeeded;consume("charcoal",fuelNeeded);remainingFuel+=fuelNeeded*12;stats.fuelUnits+=fuelNeeded;stats.fuelEnergy+=fuelNeeded*12}
     let e=r.energy;const w=Math.min(e,remainingWater);remainingWater-=w;e-=w;stats.waterUsed+=w;
     const m=Math.min(e,manual);manual-=m;e-=m;check(remainingFuel>=e,"power overdraw");remainingFuel-=e;stats.energyUsed+=r.energy;
     cond[r.id]-=r.wear;transfer("firm","households",wage);stats.wages+=wage;
@@ -79,4 +79,7 @@ function runPowerTests(){
  if(JSON.stringify(industrialPilot(2,"hybrid",20))!==JSON.stringify(industrialPilot(2,"hybrid",20)))throw Error("nondeterministic");
  return rows;
 }
-export {industrialPilot,runPowerTests};
+
+
+function fuelSensitivity(){const rows=[];for(const fuelPrice of [80,160,380])for(const mode of ["hybrid","drought"])for(let seed=1;seed<=5;seed++)rows.push({...industrialPilot(seed,mode,480,fuelPrice),fuelPrice});if(!rows.some(x=>x.fuelUnits>0))throw Error("fuel path never exercised");for(const x of rows)if(x.energyUsed>x.waterAvailable+x.fuelEnergy||x.waterUsed>x.waterAvailable)throw Error("energy invariant");return rows;}
+export {industrialPilot,runPowerTests,fuelSensitivity};
