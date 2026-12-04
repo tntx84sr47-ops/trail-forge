@@ -6,9 +6,10 @@ function supplyPilot(seed,mode,hours=600,options={}){
  ["forester","forest",null,{wood:14}],["novice","forest",null,{wood:6}],["farmer","meadow",null,{fiber:32}],["miner","ridge",null,{stone:12,scrap:12}],
  ["sawmill","forest",{wood:1},{plank:2}],["kiln","forest",{wood:2},{charcoal:2}],["mill","meadow",{fiber:2},{flour:2}],["weaver","meadow",{fiber:4},{cloth:1}],
  ["bakery","lake",{flour:2},{bread:1}],["toolshop","ridge",{plank:2,stone:2},{hammer:1}],["smelter","ridge",{scrap:2,charcoal:1},{ingot:1}],["clinic","coast",{cloth:1},{bandage:2}]];
+ if(options.localBakeries){defs.push(["bakery-meadow","meadow",{flour:2},{bread:1}],["bakery-forest","forest",{flour:2},{bread:1}],["bakery-coast","coast",{flour:2},{bread:1}]);}
  const regions=["forest","meadow","ridge","lake","coast"]; const route={forest:{meadow:2,ridge:2,lake:2,coast:4},meadow:{forest:2,ridge:3,lake:2,coast:3},ridge:{forest:2,meadow:3,lake:3,coast:5},lake:{forest:2,meadow:2,ridge:3,coast:2},coast:{forest:4,meadow:3,ridge:5,lake:2}};
  const zero=()=>Object.fromEntries(G.map(g=>[g,0]));
- const actors=defs.map(([id,region,input,output])=>({id,region,input,output,cash:30000,stock:zero(),sales:0,wages:0,expenses:0,paidRaw:0}));
+ const actors=defs.map(([id,region,input,output])=>({id,region,input,output,cash:options.localBakeries?Math.floor(360000/defs.length):30000,stock:zero(),sales:0,wages:0,expenses:0,paidRaw:0}));
  const customers=regions.map(region=>({id:"hh-"+region,region,cash:70000,stock:zero()}));
  const all=[...actors,...customers],source=zero(),used=zero(),shipments=[],settled=new Set();
  let rng=seed>>>0;const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
@@ -57,7 +58,7 @@ function supplyPilot(seed,mode,hours=600,options={}){
   for(const a of actors.filter(x=>!x.input)){
    for(const [g,cap] of Object.entries(a.output)){
     const outage=mode==="forest-shock"&&h>=180&&h<300&&a.region==="forest"&&a.id!=="novice";
-    const n=Math.max(0,Math.min(Math.floor(cap*(outage?.25:1)*(.8+rand()*.4)),40-a.stock[g]));
+    const n=Math.max(0,Math.min(Math.floor(cap*(options.rawMult?.[g]??1)*(outage?.25:1)*(.8+rand()*.4)),40-a.stock[g]));
     const cost=n*Math.ceil(base[g]*.35);
     if(n&&a.cash>=cost){transfer(a,hh(a.region),cost);a.wages+=cost;add(a,g,n)}
    }
@@ -65,7 +66,7 @@ function supplyPilot(seed,mode,hours=600,options={}){
   // Production uses actual delivered input, finite labor and output space. Stock targets bound overproduction.
   for(const a of actors.filter(x=>x.input)){
    const [g,qty]=Object.entries(a.output)[0];
-   const target=mode==="oversupply"?60:24,capacity=mode==="oversupply"?12:6;
+   const target=mode==="oversupply"?60:24,capacity=options.capacity?.[a.id]??(mode==="oversupply"?12:6);
    const wage=Math.ceil(base[g]*qty*.16);
    const inputCost=Object.entries(a.input).reduce((s,[k,n])=>s+base[k]*n,0);
    if(base[g]*qty<=inputCost+wage){blocked++;continue}
@@ -86,7 +87,7 @@ function supplyPilot(seed,mode,hours=600,options={}){
   }
   // Local ownership assumptions, no forced dividend policy for players.
   for(const a of actors){
-   const payout=Math.floor(Math.max(0,a.cash-30000)*.65);
+   const payout=Math.floor(Math.max(0,a.cash-(options.localBakeries?Math.floor(360000/defs.length):30000))*.65);
    if(payout)transfer(a,hh(a.region),payout);
   }
   for(const c of customers){const publicPay=Math.min(120,Math.max(0,treasury-10000));treasury-=publicPay;c.cash+=publicPay}
@@ -109,4 +110,7 @@ function testSupply(){
 function supplySensitivity(){const config=[{"name":"freight96","freightCap":96},{"name":"buffer","inputBuffer":20,"houseBuffer":6},{"name":"both","freightCap":96,"inputBuffer":20,"houseBuffer":6},{"name":"durable","durableDemand":true},{"name":"durable+both","durableDemand":true,"freightCap":96,"inputBuffer":20,"houseBuffer":6}];return config.flatMap(o=>[1,2,3,4,5].map(seed=>({...supplyPilot(seed,"baseline",600,o),case:o.name})));}
 
 
-export {supplyPilot,testSupply,supplySensitivity};
+
+
+function foodCapacitySensitivity(){const config=[{"name":"durable-control","durableDemand":true,"freightCap":96,"inputBuffer":20,"houseBuffer":6},{"name":"bakery-only","durableDemand":true,"freightCap":96,"inputBuffer":20,"houseBuffer":6,"capacity":{"bakery":24}},{"name":"full-chain","durableDemand":true,"freightCap":96,"inputBuffer":20,"houseBuffer":6,"capacity":{"bakery":24,"mill":28,"weaver":10},"rawMult":{"fiber":2}},{"name":"distributed","durableDemand":true,"freightCap":96,"inputBuffer":20,"houseBuffer":6,"localBakeries":true,"capacity":{"mill":28,"weaver":10},"rawMult":{"fiber":2}}];return config.flatMap(o=>[1,2,3,4,5].map(seed=>({...supplyPilot(seed,"baseline",600,o),case:o.name})));}
+export {supplyPilot,testSupply,supplySensitivity,foodCapacitySensitivity};
