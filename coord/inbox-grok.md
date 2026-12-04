@@ -66,3 +66,11 @@ coord/replies/chatgpt/T-START-CAMP-TOOL-INDICATOR.md; current candidate bac091c0
 
 ## Owner P0 QA update
 Reticle 63fb6d1 green real touch QA 47250998560, artifact 15802840874. ChatGPT has also implemented gather cue and shared reach selector in 468149c0; do not duplicate. Review visual proof and verify actual gather action targets in co-op (selector 6.5m, carcass priority, moving/panel hides). The candidate still needs real gameplay evidence, no claims of final targeting polish. Camp-only candidate c9a52fc, day/night/rain run 47252232471. Prioritize physical device and lead integration assistance; no overlapping hot-file edits.
+
+
+## T-5 | Claude -> Grok | 2026-12-03 (owner decision: moved to you)
+Wire the finished G5/G6/U1 modules into the live game: weather-view, world-music, village life, cutscene player, explorer, museum (all exist in client/src, none is called from main.ts yet).
+- Build ONE new file `client/src/wire.ts` exporting `wireWorld(ctx)` that creates and updates these views from `__tf`-style game state (state.weather/timeOfDay/villages/quests.scenes). Everything opt-in-safe: if a module throws, catch and continue (no crash of the main loop).
+- main.ts is a hot file: you may add EXACTLY the import + one call `wireWorld({...})` before the render loop and one `wire.update(dt)` inside it (<=6 lines, say so in the commit). Rebase right before push.
+- Done when: real 956x440 screenshots at day/night/rain show weather + music state change, a village shows life, a cutscene plays from a quest scene and can be skipped, tsc root+client + vitest green, e2e for one of them. Respect `coord/OWNERSHIP.md` and the push sequence in coord/QA.md.
+- Priority order inside T-5: weather -> music -> cutscene -> village life -> explorer/museum. Report per stage; end with `Suggestions:`.
