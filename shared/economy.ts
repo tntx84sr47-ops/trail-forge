@@ -3,11 +3,14 @@ import economyJson from '../data/economy.json';
 import villagesJson from '../data/villages.json';
 import type { VillageState, VillageStock, StockKey } from './villages/types.ts';
 import { emptyStock } from './villages/types.ts';
+import { basePrices, priceFor } from './villages/catalog.ts';
+import { regionalMul } from './trade-route.ts';
+import { MAX_MARKET_BONUS, SPREAD } from './market.ts';
+import { RECIPES } from './data.ts'; // read only inside functions (market.ts imports this module back)
 
 export type EconKey = keyof typeof economyJson.baseValue;
 
 const BASE = economyJson.baseValue as Record<string, number>;
-const CLAMP = economyJson.priceClamp;
 const REL = economyJson.relationMarkup;
 
 export interface VillageSpec {
@@ -50,25 +53,81 @@ export function demandFor(v: VillageState, key: StockKey): number {
   return Math.max(0.5, projectDemand + scarcity + 1);
 }
 
+/**
+ * E04: one coin catalog for every item id. The seven village trade keys use the counter base (villages/catalog.ts
+ * basePrices, coins); every other item is its relative baseValue (data/economy.json, wood = 1) × COIN_PER_VALUE, anchored
+ * so wood is the same 4 coins in both tables.
+ */
+export const COIN_PER_VALUE = 4;
+const derived = new Map<string, number>();
+export function itemPrice(id: string): number {
+  const counter = (basePrices() as unknown as Record<string, number | undefined>)[id];
+  if (counter !== undefined) return counter;
+  if (BASE[id] !== undefined) return BASE[id]! * COIN_PER_VALUE;
+  return recipePrice(id, new Set());
+}
+/** No listed price: the cheapest recipe's inputs per unit of output (cost price), 1 value unit when nothing makes it. */
+function recipePrice(id: string, path: Set<string>): number {
+  const hit = derived.get(id);
+  if (hit !== undefined) return hit;
+  let best = Infinity;
+  if (!path.has(id)) {
+    path.add(id);
+    for (const r of RECIPES) {
+      if (r.output !== id || !(r.qty > 0)) continue;
+      let c = 0;
+      for (const [k, n] of Object.entries(r.cost)) {
+        const listed = (basePrices() as unknown as Record<string, number | undefined>)[k] ?? (BASE[k] !== undefined ? BASE[k]! * COIN_PER_VALUE : undefined);
+        c += (listed ?? recipePrice(k, path)) * (n ?? 0);
+      }
+      if (c > 0) best = Math.min(best, c / r.qty);
+    }
+    path.delete(id);
+  }
+  const out = Number.isFinite(best) ? best : COIN_PER_VALUE;
+  if (path.size === 0) derived.set(id, out);
+  return out;
+}
+
+/** Crafted goods a village does not stock: it takes them at this share of the catalog price (anti buy → craft → sell loop). */
+export const FENCE = 0.85;
+/** E04: a barter is accepted when what the village gives is worth at most what it gets (was +25 %: with the relation
+ *  discount an A → B → A barter cycle gained ~50 % per round). */
+export const BARTER_FAIR = 1;
+
+/** Relation as a price bonus, capped exactly like the counter's skill bonus (below the spread, so it cannot loop). */
+export function relationBonus(relation: number): number {
+  return Math.max(0, Math.min(MAX_MARKET_BONUS, (Math.max(0, Math.min(100, relation)) / 100) * REL));
+}
+
+/**
+ * E04: coin value of `qty` units in a barter, priced exactly like the village counter (market.ts buyQuote / sellQuote,
+ * unrounded): the same mid price per stock level, the same regional factor, the same spread, walked unit by unit, so a
+ * barter can never beat buying and selling at the counter. `buy` = the village gives, `sell` = the village takes.
+ */
+export function offerValue(v: VillageState, key: string, qty: number, relation = 0, side: 'buy' | 'sell' = 'buy'): number {
+  const n = Math.max(0, Math.floor(qty));
+  const b = relationBonus(relation);
+  const rawStock = (v.stock as unknown as Record<string, number | undefined>)[key];
+  if (typeof rawStock !== 'number') {
+    // Not stocked: the village never gives it; it takes it fenced at the catalog price.
+    return side === 'sell' ? itemPrice(key) * FENCE * (1 - SPREAD) * (1 + b) * n : itemPrice(key) * (1 + SPREAD) * n;
+  }
+  const k = key as StockKey;
+  const mid = (st: number) => priceFor({ ...v.stock, [k]: st }, k as never) * regionalMul(v.id, k);
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += side === 'buy' ? mid(rawStock - 1 - i) : mid(rawStock + i);
+  return side === 'buy' ? sum * (1 + SPREAD) * (1 - b) : sum * (1 - SPREAD) * (1 + b);
+}
+
+/** Coin price of one unit right now (the first unit of `offerValue`); what the barter panel shows per row. */
 export function unitPrice(
   v: VillageState,
   key: string,
   relation = 0,
   side: 'buy' | 'sell' = 'buy',
 ): number {
-  const base = BASE[key] ?? 1;
-  const rawStock = (v.stock as unknown as Record<string, number | undefined>)[key];
-  const inStock = typeof rawStock === 'number';
-  const stockKey = (inStock ? key : 'goods') as StockKey;
-  // Non-stock catalog items (plank, rope, …) price near base — avoids goods-scarcity hyperinflation
-  const stock = inStock ? Math.max(0.5, v.stock[stockKey] ?? 1) : 12;
-  const demand = inStock ? demandFor(v, stockKey) : 1;
-  let mul = demand / stock;
-  mul = Math.max(CLAMP.min, Math.min(CLAMP.max, mul));
-  const relAdj = 1 - Math.max(-1, Math.min(1, relation / 100)) * REL * (side === 'buy' ? 1 : -1);
-  // Selling crafted mid-tier back to villages fences at 85% (anti buy→craft→sell loop)
-  const fence = !inStock && side === 'sell' ? 0.85 : 1;
-  return Math.max(0.1, base * mul * relAdj * fence);
+  return Math.max(0.01, offerValue(v, key, 1, relation, side));
 }
 
 /** Village refuses to sell below 3-day food reserve + project needs. */
@@ -82,9 +141,11 @@ export function sellableAmount(v: VillageState, key: StockKey): number {
   return Math.max(0, Math.floor(stock - reserve));
 }
 
+const plainRow = (r: { uid?: string; g?: number; dur?: number }) => r.uid === undefined && r.g === undefined && r.dur === undefined;
+
 export function applyTrade(
   v: VillageState,
-  playerInv: { id: string; qty: number }[],
+  playerInv: { id: string; qty: number; uid?: string; g?: number; dur?: number }[],
   offer: { give: Partial<Record<string, number>>; take: Partial<Record<string, number>> },
   relation: number,
 ): { ok: boolean; reason?: string; valueGive: number; valueTake: number } {
@@ -92,19 +153,25 @@ export function applyTrade(
   let valueTake = 0;
   for (const [k, qty] of Object.entries(offer.give)) {
     if (!qty) continue;
-    const have = playerInv.find((x) => x.id === k)?.qty ?? 0;
-    if (have < qty) return { ok: false, reason: 'need', valueGive: 0, valueTake: 0 };
-    valueGive += unitPrice(v, k, relation, 'sell') * qty;
+    // E04: only plain rows can be bartered (unique / graded / worn-down items keep their uid; executeTrade's takeItem
+    // removes plain rows only, so counting a uid row here let the player keep the item and still be paid).
+    const have = playerInv.reduce((a, x) => a + (x.id === k && plainRow(x) ? x.qty : 0), 0);
+    if (!Number.isInteger(qty) || qty < 1 || have < qty) return { ok: false, reason: 'need', valueGive: 0, valueTake: 0 };
+    valueGive += offerValue(v, k, qty, relation, 'sell');
   }
   for (const [k, qty] of Object.entries(offer.take)) {
     if (!qty) continue;
     const sk = k as StockKey;
+    if (!Number.isInteger(qty) || qty < 1) return { ok: false, reason: 'need', valueGive: 0, valueTake: 0 };
     if (!(sk in v.stock)) return { ok: false, reason: 'stock', valueGive: 0, valueTake: 0 };
     if (sellableAmount(v, sk) < qty) return { ok: false, reason: 'reserve', valueGive: 0, valueTake: 0 };
-    valueTake += unitPrice(v, k, relation, 'buy') * qty;
+    valueTake += offerValue(v, k, qty, relation, 'buy');
   }
-  // Fair within 25% after relation
-  if (valueTake > valueGive * 1.25 && valueGive > 0) {
+  // An empty offer is not a trade (it used to raise the relation by +2 per confirm).
+  if (valueGive <= 0 && valueTake <= 0) return { ok: false, reason: 'empty', valueGive, valueTake };
+  // E04: the village never gives more than it gets (counter prices, relation bonus capped below the spread)
+  // (before E04 an empty give side skipped this check: goods for nothing, and +2 relation each time)
+  if (valueTake > valueGive * BARTER_FAIR + 1e-9) {
     return { ok: false, reason: 'unfair', valueGive, valueTake };
   }
   return { ok: true, valueGive, valueTake };
