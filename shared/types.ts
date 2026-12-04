@@ -15,6 +15,7 @@ export type GameCommand =
   | { type: 'stopWork' }
   | { type: 'equip'; itemId: ItemId }
   | { type: 'unequip'; slot: GearSlot }
+  | { type: 'repair'; slot?: GearSlot; itemId?: ItemId; index?: number }
   | { type: 'useItem'; itemId: ItemId }
   | { type: 'upgradeTool'; tool: ItemId }
   | { type: 'setCharacter'; id: CharId }

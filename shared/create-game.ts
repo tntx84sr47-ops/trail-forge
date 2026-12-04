@@ -1,7 +1,7 @@
 /** Shared game core — no DOM. */
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { addGraded } from './inventory.ts';
-import { craftDistribution, jobRoll, masteryScore, maxDurability, rollGrade, statMult, QUALITY_GEAR, type Grade } from './quality.ts';
+import { applyWear, repairQuote, craftDistribution, jobRoll, masteryScore, maxDurability, rollGrade, statMult, QUALITY_GEAR, type Grade } from './quality.ts';
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
@@ -766,6 +766,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   function hurtPlayer(dmg: number, toastKey: string) {
     const A = BALANCE.fauna.aggro;
     const armor = Math.min(60, gearStat('armor')) / 100;
+    // T-18: worn armour pieces wear on hits (Family never breaks below 1; hardcore can reach 0, still repairable)
+    for (const q of Object.values(state.equipQ ?? {})) if (q) q.dur = applyWear(q.dur, 1, !isHardcore());
     let d = dmg * (1 - armor);
     const v = state.vitals;
     if (state.familyMode) {
@@ -2135,6 +2137,26 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (gradedRow) state.equipQ[it.gear] = { g: (gradedRow.g ?? 0) as Grade, dur: gradedRow.dur! };
           else delete state.equipQ[it.gear];
           pending.push({ type: 'toast', key: 'toast.equipped' });
+          break;
+        }
+        case 'repair': {
+          // Target: a worn slot or a graded inventory row. Workshop (workbench near) restores fully, otherwise a limited field repair.
+          const row = cmd.slot ? undefined : state.inventory[cmd.index ?? -1] ?? state.inventory.find((r) => r.id === cmd.itemId && r.dur !== undefined);
+          const worn = cmd.slot ? state.equipQ?.[cmd.slot] : undefined;
+          const tgt = worn ?? (row && row.dur !== undefined ? row : undefined);
+          if (!tgt) break;
+          const g = ((worn ? worn.g : row!.g) ?? 0) as Grade;
+          const max = maxDurability(100, g, 1);
+          const cur = worn ? worn.dur : row!.dur!;
+          const quote = repairQuote(cur, max, g, 4, nearStation(state, 'workbench'));
+          if (quote.restore <= 0) break;
+          if (!takeItem(state.inventory, 'scrap' as ItemId, quote.cost)) {
+            pending.push({ type: 'toast', key: 'toast.need' });
+            break;
+          }
+          if (worn) worn.dur = cur + quote.restore;
+          else row!.dur = cur + quote.restore;
+          pending.push({ type: 'toast', key: 'toast.repaired' });
           break;
         }
         case 'unequip': {
