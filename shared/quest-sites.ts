@@ -42,7 +42,6 @@ export function questSites(worldV: 1 | 2 = 1): QuestSite[] {
 
 const SITES: Record<1 | 2, QuestSite[]> = { 1: questSites(1), 2: questSites(2) };
 const isNight = (t: number) => t > 0.85 || t < 0.15;
-const nearVillage = (state: GameState, x: number, z: number) => state.villages.some((v) => Math.hypot(x - v.center.x, z - v.center.z) <= 40 + v.radius * 0.5);
 
 /** A claim belongs to an active step, not to exploration before its chapter.
  * Legacy site:* flags are retained for save compatibility but are not proof of a quest claim. */
@@ -70,24 +69,41 @@ export function activeSites(state: GameState): QuestSite[] {
   });
 }
 
-let nightT = 0;
-let wasNight = false;
-let nightNearVillage = true;
-
-/** Once a second from tickQuests' caller. */
+/** Once a second for sites; night eligibility is checked on each simulation tick.
+ *  Track the actual forest defence step, not an arbitrary village or another game's clock.
+ *  No credit for loading an old save at midnight. Never trust a client signal for a completed night.
+ */
 export function tickQuestSites(state: GameState, dt: number, env: QuestEnv): void {
-  nightT += dt;
-  if (nightT < 1) return;
-  nightT = 0;
+  if(!Number.isFinite(dt)||dt<=0)return;
   const q = ensureQuests(state);
-  if (!Object.keys(q.active).length) return;
+  const t=q.siteNight??=( {elapsed:0,phase:'unknown',qualified:false} );
+  if(!Number.isFinite(t.elapsed)||t.elapsed<0||!['unknown','day','night'].includes(t.phase)){
+    t.elapsed=0;t.phase='unknown';t.qualified=false;
+  }
   const flags = q.flags as Record<string, true>;
   const pos = state.player.position;
-  const night = isNight(state.timeOfDay);
-  if (night && !wasNight) nightNearVillage = true;
-  if (night && !nearVillage(state, pos.x, pos.z)) nightNearVillage = false;
-  if (!night && wasNight && nightNearVillage) emitSignal(state, 'night:survived', env);
-  wasNight = night;
+  const night=isNight(state.timeOfDay);
+  const defending=q.active.ch4_thorn?.step==='night_defense';
+  const forest=state.villages.find(v=>v.id==='forest');
+  // Shared quest: at least one online human must remain in the defence area at every tick.
+  const ids=Object.values(state.players).filter(m=>m.online).map(m=>m.id);
+  const defended=defending&&!!forest&&(ids.length?ids:[state.activeId]).some(id=>{
+    const p=id===state.activeId?pos:state.slices[id]?.player.position;
+    return !!p&&Math.hypot(p.x-forest.center.x,p.z-forest.center.z)<=40+forest.radius*.5;
+  });
+  if(night){
+    if(t.phase!=='night')t.qualified=t.phase==='day'&&defended;
+    else t.qualified=t.qualified===true&&defended;
+    t.phase='night';
+  }else{
+    const survived=t.phase==='night'&&t.qualified===true&&defended;
+    t.phase='day';t.qualified=false;
+    if(survived)emitSignal(state,'night:survived',env);
+  }
+  t.elapsed+=dt;
+  if(t.elapsed<1)return;
+  t.elapsed%=1;
+  if (!Object.keys(q.active).length) return;
   for (const s of activeSites(state)) {
     if (Math.hypot(pos.x - s.x, pos.z - s.z) > s.radius) continue;
     const keys = siteClaims(state, s);
