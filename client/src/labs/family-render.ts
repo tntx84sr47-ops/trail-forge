@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {createHeroStylized,createAdamCompanion,type CharacterRig} from '../actors/character';
+import {createHeroStylized,createAdamCompanion,type CharacterRig,type HeroTextures,type AdamTextures} from '../actors/character';
+import {initAssetLoader,loadTexture} from '../assets/loader';
 import {withFamilyRenderSearch,familyRenderReport} from '../render/gfx/family-render';
 import {destroyFamily,familyVisibleStats,verifyFamilyFactories,verifyFamilySkin} from './family-render-check';
 
@@ -9,7 +10,7 @@ export function mountFamilyRenderLab(){
   const ui=document.querySelector<HTMLElement>('#ui-root');if(ui)ui.hidden=true;
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));initAssetLoader(renderer);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#626f78');
   scene.add(new THREE.HemisphereLight('#fff3da','#34404e',2.1));
   const light=new THREE.DirectionalLight('#ffe1c0',2.8);light.position.set(3,6,5);scene.add(light);
@@ -18,14 +19,14 @@ export function mountFamilyRenderLab(){
   const cam=new THREE.PerspectiveCamera(43,1,.05,100);
   let distance=5,angle=0,mode='',anim='idle',carried=false,disposed=false,raf=0;
   const modes=['','?familylod=low','?familylod=medium','?familylod=high','?familylod=batch'];
-  let rigs:CharacterRig[]=[];
+  let rigs:CharacterRig[]=[];let heroTextures:HeroTextures|undefined,adamTextures:AdamTextures|undefined;
   const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:9999;top:5px;left:5px;right:5px;background:#161c23e8;color:white;padding:7px;font:12px system-ui;display:flex;gap:5px;flex-wrap:wrap;align-items:center';
   document.body.append(panel);
   const status=document.createElement('div');status.style.cssText='flex-basis:100%;white-space:pre-wrap';
   const button=(name:string,run:()=>void)=>{const b=document.createElement('button');b.textContent=name;b.style.minHeight='32px';b.onclick=run;panel.append(b);return b;};
   let frames:number[]=[],last=0,stamp=0;
   function clear(){for(const r of rigs)destroyFamily(r);rigs=[];}
-  function build(){clear();rigs=withFamilyRenderSearch(mode,()=>[createHeroStylized(),createAdamCompanion()]);
+  function build(){clear();rigs=withFamilyRenderSearch(mode,()=>[createHeroStylized(heroTextures),createAdamCompanion(adamTextures)]);
     rigs.forEach((r,i)=>{r.root.position.set(i? .7:-.7,0,0);r.setAnim(anim);r.setCarried?.(i===1&&carried);scene.add(r.root);});
     frames=[];last=0;
   }
@@ -34,6 +35,15 @@ export function mountFamilyRenderLab(){
   button('Rotate',()=>{angle+=Math.PI/4;});
   button('Near / far',()=>{distance=distance===5?10:distance===10?20:5;});
   button('Carry',()=>{carried=!carried;rigs[1]?.setCarried?.(carried);});
+  const textureButton=button('Actual textures',()=>{
+    textureButton.disabled=true;
+    const tex=(file:string)=>loadTexture('./assets/characters/'+file,{priority:'core'});
+    void Promise.all(['jacqueline-portrait.png','jacqueline-shirt.jpg','jacqueline-jeans.jpg','jacqueline-cast.jpg','adam-portrait.png','companion-tee.jpg','companion-trousers.jpg'].map(tex)).then(([face,shirt,jeans,cast,adamFace,adamShirt,pants])=>{
+      if(disposed)return;
+      heroTextures={face:face!,shirt:shirt!,jeans:jeans!,cast:cast!};adamTextures={face:adamFace!,shirt:adamShirt!,pants:pants!};
+      textureButton.textContent='Actual textures loaded';build();
+    }).catch(e=>{if(disposed)return;textureButton.disabled=false;textureButton.textContent='Retry textures';console.warn(e);});
+  });
   const verify=button('Run checks',()=>{try{const result={skin:verifyFamilySkin(),factories:verifyFamilyFactories()};verify.textContent='Checks PASS';console.info('FAMILY CHECK',result);}catch(e){verify.textContent='Checks FAIL';console.error(e);}});
   panel.append(status);
   const resize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();};
