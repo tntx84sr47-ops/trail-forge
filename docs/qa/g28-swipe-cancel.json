@@ -1,0 +1,123 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "844x390",
+      "panel": "dialog",
+      "check": "opens by real Action tap",
+      "ok": true
+    },
+    {
+      "vp": "844x390",
+      "panel": "dialog",
+      "check": "downward swipe (130 px) keeps the dialog open",
+      "ok": true,
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "844x390",
+      "panel": "trade",
+      "check": "trade tab opens by real tap",
+      "ok": true
+    },
+    {
+      "vp": "844x390",
+      "panel": "trade",
+      "check": "downward swipe (130 px) keeps the trade window open",
+      "ok": true,
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "844x390",
+      "panel": "inventory",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 119)",
+      "ok": true,
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "panel": "craft",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 400)",
+      "ok": true,
+      "note": "panel=craft"
+    },
+    {
+      "vp": "844x390",
+      "panel": "build",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 341)",
+      "ok": true,
+      "note": "panel=build"
+    },
+    {
+      "vp": "844x390",
+      "panel": "journal",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 261)",
+      "ok": true,
+      "note": "panel=journal"
+    },
+    {
+      "vp": "844x390",
+      "panel": "skills",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 229)",
+      "ok": true,
+      "note": "panel=skills"
+    },
+    {
+      "vp": "844x390",
+      "panel": "away",
+      "check": "downward swipe (130 px) keeps the window open (not scrollable)",
+      "ok": true,
+      "note": "panel=away"
+    },
+    {
+      "vp": "844x390",
+      "panel": "travel",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 61)",
+      "ok": true,
+      "note": "panel=travel"
+    },
+    {
+      "vp": "844x390",
+      "panel": "market",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 333)",
+      "ok": true,
+      "note": "panel=market"
+    },
+    {
+      "vp": "844x390",
+      "panel": "exchange",
+      "check": "downward swipe (130 px) keeps the window open (not scrollable)",
+      "ok": true,
+      "note": "panel=exchange"
+    },
+    {
+      "vp": "844x390",
+      "panel": "village",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 361)",
+      "ok": true,
+      "note": "panel=village"
+    },
+    {
+      "vp": "844x390",
+      "panel": "cart",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 127)",
+      "ok": true,
+      "note": "panel=cart"
+    },
+    {
+      "vp": "844x390",
+      "panel": "report",
+      "check": "downward swipe (130 px) keeps the window open (not scrollable)",
+      "ok": true,
+      "note": "panel=report"
+    },
+    {
+      "vp": "844x390",
+      "panel": "controls",
+      "check": "downward swipe (130 px) keeps the window open (list scrolled to 254)",
+      "ok": true,
+      "note": "panel=controls"
+    }
+  ]
+}
