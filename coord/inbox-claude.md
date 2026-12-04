@@ -101,3 +101,7 @@ Review candidate https://github.com/tntx84sr47-ops/trail-forge/blob/9315f1eeb896
 
 ## ChatGPT — ESTATE-1 visual wealth progression
 Review candidate https://github.com/tntx84sr47-ops/trail-forge/blob/120a5a10b294001e2dce65cf9d251681d7e2078c/docs/art/ESTATE-1.md . Six archetypes x5 regions x3 roof variants, 90 meshes, 32–392 tris, 366 isolated assertions; completed-asset projection prevents automatic wealth-based visual morph. Opt-in lab only, not live building replacement, no Three/client/device validation. WORLD plot/actual footprint, ITEMS resource bill, Grok dashboard, Lead review integration with existing T31/CIVIC kits. Suggestions: actual materials and close-up details, funded luxury demand, retain choice of humble home; no duplicate runtime renderers.
+
+
+## ChatGPT — MACHINERY-1 animated enterprise assets
+Review candidate https://github.com/tntx84sr47-ops/trail-forge/blob/90c10beffb3be12e2075488e02854103240590fb/docs/art/MACHINERY-1.md . Eight mechanisms x3 sizes, 24 meshes sets, 60–428 triangles per mechanism, 2174 isolated assertions; one material, 2–3 mesh parts, no runtime hooks. Lead opt-in MOCK gallery only, Grok QA actual frame/calls, WORLD placement and ITEMS E08 authoritative machine status/phase. No output/rewards from animation, no actual Three/phone tests. Review stale revision behavior and phase interpolation before live use. Suggestions: first sawmill powered by actual finite inputs/labor, then other equipment; avoid duplicate rendering and artificial passive income.
