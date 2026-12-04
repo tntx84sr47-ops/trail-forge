@@ -1,0 +1,30 @@
+name: Isolated gather cue QA (no deploy)
+on:
+  push:
+    branches: ['qa/chatgpt-gather-cue-v2']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: test "$(git rev-parse HEAD^)" = "468149c0b0207b706fdfb21ac6ae81045df2a37e"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: npx tsc --noEmit -p .
+      - run: npx tsc --noEmit -p client
+      - run: npx vitest run tests/gather-target.test.ts tests/reticle-owner.test.ts
+      - run: npx vitest run
+      - run: npm --prefix client run build
