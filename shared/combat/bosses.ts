@@ -21,9 +21,21 @@ import {
   type MobAttack,
 } from './mobs.ts';
 import type { BossMechanic, HitHow, MechCtx } from './boss-kit.ts';
+import { artelGolem } from './boss-artel-golem.ts';
 import { breakwood } from './boss-breakwood.ts';
 import { captainSoot } from './boss-captain-soot.ts';
+import { darkDeer } from './boss-dark-deer.ts';
+import { hermitCrab } from './boss-hermit-crab.ts';
+import { il } from './boss-il.ts';
+import { lostLightsTurtle } from './boss-lost-lights-turtle.ts';
+import { mirrorKeeper } from './boss-mirror-keeper.ts';
+import { murkGuardian } from './boss-murk-guardian.ts';
+import { pythonKing } from './boss-python-king.ts';
+import { sootMurk } from './boss-soot-murk.ts';
+import { squall } from './boss-squall.ts';
 import { thornQueen } from './boss-thorn-queen.ts';
+import { tinnik } from './boss-tinnik.ts';
+import { whiteElk } from './boss-white-elk.ts';
 
 export interface BossAttack extends MobAttack {
   fromPhase: number;
@@ -67,6 +79,8 @@ export interface BossState {
   hits: number;
   /** Net catches (Captain Soot: three nets finish him). */
   nets?: number;
+  /** Rematch tier (0 = first meeting). */
+  tier?: number;
   /** Per-boss mechanic memory (boss-<id>.ts), plain JSON. */
   m?: Record<string, number | number[]>;
 }
@@ -77,9 +91,21 @@ export const MAX_BOSSES = 2;
 
 /** Per-boss mechanics: one file shared/combat/boss-<id>.ts each, one line here. */
 export const MECHANICS: Record<string, BossMechanic> = {
+  boss_il: il,
+  boss_tinnik: tinnik,
   boss_breakwood: breakwood,
-  boss_captain_soot: captainSoot,
   boss_thorn_queen: thornQueen,
+  boss_murk_guardian: murkGuardian,
+  boss_artel_golem: artelGolem,
+  boss_python_king: pythonKing,
+  boss_hermit_crab: hermitCrab,
+  boss_captain_soot: captainSoot,
+  boss_soot_murk: sootMurk,
+  boss_dark_deer: darkDeer,
+  boss_squall: squall,
+  boss_white_elk: whiteElk,
+  boss_mirror_keeper: mirrorKeeper,
+  boss_lost_lights_turtle: lostLightsTurtle,
 };
 
 function ctxOf(state: GameState, b: BossState, env: CombatEnv, live: MechCtx['live']): MechCtx {
@@ -118,13 +144,18 @@ const ev = (b: BossState, name: string, extra: Partial<Extract<GameEvent, { type
   ...extra,
 });
 
+/** Rematch: each earlier win makes the next meeting 15 % longer (max +45 %); telegraph floors never change. */
+export const REMATCH_STEP = 0.15;
+export const REMATCH_MAX_TIER = 3;
+
 /** Brings a boss into the world (an arena trigger, a quest site or a test). One of each id at a time. */
-export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv): BossState | null {
+export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv, tier = 0): BossState | null {
   const def = BOSS_DEFS[id];
   const list = bossesOf(state);
   if (!def || def.driver === 'story' || list.length >= MAX_BOSSES || list.some((b) => b.id === id && b.mode !== 'calmed' && b.mode !== 'defeated')) return null;
   const c = ensureCombat(state);
-  const bar = state.familyMode ? def.calm : Math.max(def.hp, def.calm);
+  const t = Math.max(0, Math.min(REMATCH_MAX_TIER, Math.floor(tier)));
+  const bar = Math.round((state.familyMode ? def.calm : Math.max(def.hp, def.calm)) * (1 + REMATCH_STEP * t));
   const b: BossState = {
     uid: `b${++c.seq}`,
     id,
@@ -142,9 +173,10 @@ export function spawnBoss(state: GameState, id: string, x: number, z: number, en
     home: { x, z },
     hits: 0,
   };
+  if (t) b.tier = t;
   list.push(b);
   MECHANICS[id]?.init?.(ctxOf(state, b, env, []));
-  env.events.push(ev(b, 'spawn'));
+  env.events.push(ev(b, 'spawn', t ? { how: 'rematch' } : {}));
   return b;
 }
 

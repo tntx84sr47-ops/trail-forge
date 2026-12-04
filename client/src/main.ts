@@ -671,6 +671,9 @@ const camRig = new CameraRig();
 const mobRender = new MobRender(scene, (x, z) => game.heightAt(x, z));
 const dropRender = new DropRender(scene);
 const bossRender = new BossRender(scene, (x, z) => game.heightAt(x, z));
+// ==== COMBAT begin ====
+bossRender.strike.bind((c) => game.command(c));
+// ==== COMBAT end ====
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);
 const animalFear = new Map<string, number>();

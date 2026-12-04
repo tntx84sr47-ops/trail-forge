@@ -12,6 +12,9 @@ import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, mar
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
 import { tickBosses } from './combat/bosses.ts';
 import { tickArenas } from './combat/arenas.ts';
+// ==== COMBAT begin ====
+import { meleeStrike } from './combat/strike.ts';
+// ==== COMBAT end ====
 import {
   ITEMS,
   HOTBAR_TOOLS,
@@ -2426,6 +2429,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           break;
         }
+        // ==== COMBAT begin ====
+        case 'strike':
+          meleeStrike(state, state.activeId, state.player.position, state.player.yaw, playerMeleeDamage(), state.vitals.level, { events: pending, heightAt });
+          break;
+        // ==== COMBAT end ====
         case 'damage': {
           if (cmd.target !== 'jacqueline') break;
           const jac = state.companions.jacqueline;

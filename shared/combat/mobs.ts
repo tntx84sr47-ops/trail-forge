@@ -15,7 +15,8 @@
  */
 import mobsJson from '../../data/mobs.json';
 import { createRng } from '../rng.ts';
-import { hitBossAt, type BossState } from './bosses.ts';
+import { HIT_AMOUNT, hitBossAt, type BossState } from './bosses.ts';
+import type { HitHow } from './boss-kit.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
@@ -310,7 +311,7 @@ function moveToward(m: MobState, tx: number, tz: number, speed: number, dt: numb
 }
 
 /** Calm (Family) or damage (Hardcore) a mob. Returns true when this finished it. */
-export function hurtMob(state: GameState, m: MobState, amount: number, env: CombatEnv, how: 'net' | 'dart' | 'lasso' | 'sling' | 'light'): boolean {
+export function hurtMob(state: GameState, m: MobState, amount: number, env: CombatEnv, how: HitHow): boolean {
   if (m.mode === 'dissolve' || m.mode === 'calmed') return false;
   const def = MOB_DEFS[m.id]!;
   m.bar = Math.max(0, m.bar - amount);
@@ -336,17 +337,18 @@ export function hitMobAt(
   x: number,
   y: number,
   z: number,
-  how: 'net' | 'dart' | 'lasso' | 'sling',
+  how: HitHow,
   env: CombatEnv,
   radius = 1.6,
 ): MobState | BossState | null {
   const c = state.combat;
   if (!c) return null;
+  // Bows, crossbows and melee are Hardcore-only (Family and Classic never harm anyone).
+  if (state.familyMode && (how === 'bow' || how === 'crossbow' || how === 'melee')) return null;
   for (const m of c.mobs) {
     if (m.mode === 'dissolve' || m.mode === 'calmed') continue;
     if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < 2.2) {
-      const amount = how === 'net' ? 45 : how === 'dart' ? 30 : how === 'lasso' ? 25 : 20;
-      hurtMob(state, m, amount, env, how);
+      hurtMob(state, m, HIT_AMOUNT[how] ?? 20, env, how);
       return m;
     }
   }
