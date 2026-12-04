@@ -161,6 +161,7 @@ import { WORLD2_SPAWN_PROVIDER } from './world/spawn-provider-v2.ts';
 setSpawnProvider(WORLD2_SPAWN_PROVIDER); // T-36 A3: delegates by state.worldV (v1 worlds keep V1_PROVIDER as is)
 import { setSpaceProvider } from './combat/space-provider.ts';
 import { WORLD2_SPACES } from './world/spaces.ts';
+import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SPACES.md); v1 keeps V1_SPACES
 // ==== WORLD end ====
 // ==== WORLD begin ====
@@ -1577,6 +1578,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const spd = (bird ? 3.4 : water ? 1.1 : croc ? 0.55 : 0.85) + a.fear;
         a.x += Math.sin(a.yaw) * spd * dt;
         a.z += Math.cos(a.yaw) * spd * dt;
+        keepAnimalInPlay(a, worldV); // ==== WORLD ==== T-36 W10: v2 animals turn back at the play wall
         if (water) {
           const dx = a.x - lake.x;
           const dz = a.z - lake.z;
@@ -1844,7 +1846,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             }
             continue;
           }
-          n.y = heightAt(n.x, n.z);
+          // ==== WORLD begin ==== T-36 W10: v2 nodes are grounded once (shared/world/step-v2.ts); v1 unchanged
+          groundNode(n, heightAt, worldV);
+          // ==== WORLD end ====
         }
       }
       if (P && isHost) {

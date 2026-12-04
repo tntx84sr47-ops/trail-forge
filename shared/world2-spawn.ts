@@ -19,6 +19,7 @@ import type { ResourceKind } from './data.ts';
 import type { AnimalState, MapId, ResourceNode } from './types.ts';
 import { regionAt as polygonRegionAt } from './world/regions.ts';
 import { createHeightContext } from './terrain.ts';
+import { WORLD2_PLAY_HALF } from './world/model.ts';
 import type { World2Model } from './world/index.ts';
 
 export type RegionId = 'lake' | 'forest' | 'meadow' | 'ridge' | 'lighthouse' | 'wild';
@@ -123,7 +124,9 @@ const pickWeighted = (mix: Record<string, number>, u: number): string => {
 
 /** Ground a resource or animal may stand on: dry, in the biome's height band, not on a cliff, outside the lake, camp core and villages. */
 export function okGround(ctx: World2Ctx, x: number, z: number): boolean {
-  const half = ctx.half ?? WORLD2_HALF;
+  // W10 soak: players are walled in at WORLD2_PLAY_HALF (990), so nothing spawns beyond it (was 1088: ~170 nodes and
+  // ~30 animals per world out of reach). Inner positions and the RNG sequence of the cells are unchanged.
+  const half = Math.min(ctx.half ?? WORLD2_HALF, WORLD2_PLAY_HALF + 6);
   if (Math.abs(x) > half - 12 || Math.abs(z) > half - 12) return false;
   if (Math.hypot(x - ctx.lake.x, z - ctx.lake.z) < LAKE_CLEAR_R) return false;
   if (Math.hypot(x - ctx.camp.x, z - ctx.camp.z) < (ctx.coreRadius ?? 110)) return false;
