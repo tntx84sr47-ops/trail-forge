@@ -41,3 +41,6 @@ Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `d
 | T-33 | Region content packs from world-map.json | ChatGPT | queued |
 | T-34 | QUALITY-1 UI + 40 item icons | ChatGPT | queued |
 | T-35 | NPC bible/portraits + vignette resolver | ChatGPT | queued |
+| T-36 | WORLD lane: world v2 from world-map.json (regions, rivers, roads, POIs, map screen, sector culling, v2 default for new worlds); absorbs T-26 | claude3 (branch claude/world-v2) | todo (CLAUDE.md) |
+| T-37 | ITEMS lane: T-18 wear/repair + graded transfers, PROGRESSION-2, T-28 weak spots/weight UI, item UI; absorbs T-18 rest, T-28 rest | claude4 (branch claude/items-progression) | todo (CLAUDE.md) |
+| T-38 | COMBAT lane: B1 stage 2b — 15 boss mechanics, mob tactics, Rust Crew, Hardcore melee, mob network/spawn, Thorn Queen candidate; absorbs T-8 (Claude-B queue closed) | claude5 (branch claude/combat-b1) | todo (CLAUDE.md) |
