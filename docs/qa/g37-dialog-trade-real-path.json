@@ -1,0 +1,1296 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "root",
+      "check": "dialog opens by real tap on Action next to a villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "root",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "root",
+      "check": "page buttons present",
+      "status": "PASS",
+      "note": "trade,hire,gift,info,quests"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=trade"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "trade",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "trade",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=93 left=0 h=269"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "trade",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on + changes the offer",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on Exchange changes the bag",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "hire",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=hire"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "hire",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "hire",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "gift",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=gift"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "gift",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "gift",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=5785 left=889 h=198"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "gift",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "gift",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "info",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=info"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "info",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "info",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "quests",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=quests"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "quests",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "quests",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "root",
+      "check": "real tap on close ends the dialog",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "page": "root",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "root",
+      "check": "dialog opens by real tap on Action next to a villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "root",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "root",
+      "check": "page buttons present",
+      "status": "PASS",
+      "note": "trade,hire,gift,info,quests"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=trade"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "trade",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "trade",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=95 left=0 h=269"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "trade",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on + changes the offer",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on Exchange changes the bag",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "hire",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=hire"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "hire",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "hire",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "gift",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=gift"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "gift",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "gift",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=5791 left=895 h=198"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "gift",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "gift",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "info",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=info"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "info",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "info",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "quests",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=quests"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "quests",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "quests",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "root",
+      "check": "real tap on close ends the dialog",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "page": "root",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "root",
+      "check": "dialog opens by real tap on Action next to a villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "root",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "root",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=8 left=0 h=169"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "root",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "root",
+      "check": "page buttons present",
+      "status": "PASS",
+      "note": "trade,hire,gift,info,quests"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=trade"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "trade",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "trade",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=91 left=0 h=233"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "trade",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on + changes the offer",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on Exchange changes the bag",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "hire",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=hire"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "hire",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "hire",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "gift",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=gift"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "gift",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "gift",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=5814 left=1808 h=169"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "gift",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "gift",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "info",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=info"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "info",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "info",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "quests",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=quests"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "quests",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "quests",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "root",
+      "check": "real tap on close ends the dialog",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "page": "root",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "root",
+      "check": "dialog opens by real tap on Action next to a villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "root",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "root",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=12 left=0 h=169"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "root",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "root",
+      "check": "page buttons present",
+      "status": "PASS",
+      "note": "trade,hire,gift,info,quests"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=trade"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "trade",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "trade",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=93 left=0 h=233"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "trade",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on + changes the offer",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on Exchange changes the bag",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "hire",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=hire"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "hire",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "hire",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "gift",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=gift"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "gift",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "gift",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=5820 left=1814 h=169"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "gift",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "gift",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "info",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=info"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "info",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "info",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "quests",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=quests"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "quests",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "quests",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "root",
+      "check": "real tap on close ends the dialog",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "page": "root",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "root",
+      "check": "dialog opens by real tap on Action next to a villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "root",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "root",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=18 left=1 h=159"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "root",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "root",
+      "check": "page buttons present",
+      "status": "PASS",
+      "note": "trade,hire,gift,info,quests"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=trade"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "trade",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "trade",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=90 left=0 h=222"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "trade",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on + changes the offer",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on Exchange changes the bag",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "trade",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "hire",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=hire"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "hire",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "hire",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "gift",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=gift"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "gift",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "gift",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=5824 left=2098 h=159"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "gift",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "gift",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "info",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=info"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "info",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "info",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "quests",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=quests"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "quests",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "quests",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "root",
+      "check": "real tap on close ends the dialog",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "page": "root",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "root",
+      "check": "dialog opens by real tap on Action next to a villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "root",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "root",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=22 left=1 h=159"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "root",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "root",
+      "check": "page buttons present",
+      "status": "PASS",
+      "note": "trade,hire,gift,info,quests"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=trade"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "trade",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "trade",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=92 left=0 h=222"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "trade",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on + changes the offer",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on Exchange changes the bag",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "trade",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "hire",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=hire"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "hire",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "hire",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=6 left=1 h=159"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "hire",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "hire",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "gift",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=gift"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "gift",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "gift",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=5830 left=2104 h=159"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "gift",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "gift",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "info",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=info"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "info",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "info",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "quests",
+      "check": "real tap opens the page",
+      "status": "PASS",
+      "note": "tab=quests"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "quests",
+      "check": "sheet fits; close and footer buttons on screen, topmost, >= 40px; no sideways clip",
+      "status": "PASS",
+      "note": " hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "quests",
+      "check": "touch scroll reaches the bottom (or moves a full page)",
+      "status": "PASS",
+      "note": "over=6 left=1 h=159"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "quests",
+      "check": "footer still on screen and topmost after scroll",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "quests",
+      "check": "real tap on Back returns to the start page",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "root",
+      "check": "real tap on close ends the dialog",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "page": "root",
+      "check": "Bag opens right after (HUD not blocked)",
+      "status": "PASS"
+    }
+  ]
+}
