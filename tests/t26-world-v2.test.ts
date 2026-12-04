@@ -14,3 +14,13 @@ describe('T-26 world v2 (opt-in)', () => {
     expect(far).toBe(true);
   });
 });
+
+describe('T-26 world v2 content', () => {
+  it('v2 spawns far resources and animals; v1 is unchanged', () => {
+    const v2 = createGame({ seed: 7, worldV: 2 } as never);
+    const v1 = createGame({ seed: 7 } as never);
+    expect(v2.state.resources.some((r) => r.id.startsWith('w2r') && Math.hypot(r.x, r.z) > 500)).toBe(true);
+    expect(v2.state.animals.some((a) => a.id.startsWith('w2a'))).toBe(true);
+    expect(v1.state.resources.some((r) => r.id.startsWith('w2r'))).toBe(false);
+  });
+});

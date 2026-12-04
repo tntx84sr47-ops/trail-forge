@@ -176,6 +176,8 @@ function moveTo(state: GameState, def: QuestDef, step: QuestStep | undefined, en
   const q = ensureQuests(state);
   if (!step) return finishQuest(state, def, env);
   q.active[def.id] = { step: step.id, count: 0, since: state.simTime };
+  // A step whose goal is `scene:<id>` is finished by showing that scene, so the scene must be queued when the step starts.
+  for (const g of goalsOf(step)) if (g.signal?.startsWith('scene:')) queueScene(state, g.signal.slice(6));
   if (!def.mirror && !def.side) toast(env, 'toast.quest_step', { chapter: def.chapter });
 }
 
@@ -192,6 +194,7 @@ export function activate(state: GameState, env: QuestEnv): void {
       continue;
     }
     q.active[def.id] = { step: def.steps[i]!.id, count: 0, since: state.simTime };
+    for (const g of goalsOf(def.steps[i]!)) if (g.signal?.startsWith('scene:')) queueScene(state, g.signal.slice(6));
     if (!def.mirror && !def.side) toast(env, 'toast.quest_start', { chapter: def.chapter });
   }
 }

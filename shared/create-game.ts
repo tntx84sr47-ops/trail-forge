@@ -1,5 +1,6 @@
 /** Shared game core — no DOM. */
 import { tickQuestSites } from './quest-sites.ts';
+import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
 import { moveIn, moveOut, spillTo, migrateBuilds } from './container.ts';
 import { placeKit } from './blueprints.ts';
@@ -283,6 +284,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       seeded.villages.reduce((n, v) => n + v.buildings.length, 0),
     );
     return seeded;
+  }
+
+  /** World v2 only: resources and wildlife over the whole 2.2 km map (T-26 / Grok world2-spawn). No-op for v1. */
+  function addWorld2Content(villages: GameState['villages']): void {
+    if (worldV !== 2) return;
+    const ctx = { seed, mapId, heightAt, camp, lake, villages };
+    state.resources.push(...spawnWorld2Resources(ctx));
+    state.animals.push(...spawnWorld2Animals(ctx));
   }
 
   function spawnResources(): ResourceNode[] {
@@ -628,6 +637,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     const living = spawnLivingWorld();
     state.npcs = living.npcs;
     state.villages = living.villages;
+    addWorld2Content(living.villages);
     // Materialize native builds from village buildings (heights filled)
     state.builds = living.villages.flatMap((v) =>
       v.buildings.map((b) => ({
@@ -2896,6 +2906,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             );
           }
           state.resources = spawnResources();
+          addWorld2Content(state.villages);
           state.nearResourceId = null;
           state.vitals = {
             hp: 100,
