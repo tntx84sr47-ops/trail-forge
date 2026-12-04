@@ -7,6 +7,7 @@ import type { Game } from '@shared/types.ts';
 import { ensureQuests, mainQuest, QUESTS } from '@shared/quests.ts';
 import {
   CHOICE_SIGNAL,
+  skipAction,
   SPEAKER_ICON,
   mainTarget,
   pendingScene,
@@ -103,7 +104,17 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     const game = getGame();
     const el = e.target as HTMLElement;
     const skip = el.closest('[data-q1="skip"]');
-    if (skip) return closeScene(game);
+    if (skip) {
+      const sc = cur ? sceneById(cur.id) : undefined;
+      if (!cur || !sc) return closeScene(game);
+      const act = skipAction(cur.id, sc.lines.length, cur.idx);
+      if (act.kind === 'jump') {
+        cur.idx = act.idx;
+        cardSig = '';
+        renderCard(game);
+      } else if (act.kind === 'close') closeScene(game);
+      return;
+    }
     const ch = el.closest('[data-q1-choice]') as HTMLElement | null;
     if (ch && cur) {
       const sig = CHOICE_SIGNAL[cur.id]?.[ch.dataset.q1Choice!];
@@ -161,7 +172,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       <div class="q1-foot">
         ${choices.map((c) => `<button type="button" class="q1-choice" data-q1-choice="${esc(c.id)}">${esc(c[l])}</button>`).join('')}
         ${choices.length ? '' : `<span class="q1-next">${last ? '✓' : L('Дальше', 'Next')} ▸</span>`}
-        <button type="button" class="q1-skip" data-q1="skip">${L('Пропустить', 'Skip')}</button>
+        ${skipAction(cur.id, sc.lines.length, cur.idx).kind === 'none' ? '' : `<button type="button" class="q1-skip" data-q1="skip">${L('Пропустить', 'Skip')}</button>`}
       </div>`;
   }
 

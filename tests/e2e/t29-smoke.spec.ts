@@ -290,3 +290,37 @@ test('T29-creator: hero creator opens from the menu and a saved look survives a 
   expect(look).toMatchObject({ hairStyle: 'long', topColor: '#c4553a' });
   await browser.close();
 });
+
+test('T29-skip-guard: the mandatory ch15 choice card has no Skip and a tap on the text does not drop it', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await launch(VP);
+  try {
+    await dismissTutorial(page);
+    await page.evaluate(() => {
+      const tf = (window as any).__tf as TF & { game: any };
+      (window as any).__cmds = [];
+      const orig = tf.game.command.bind(tf.game);
+      tf.game.command = (c: any) => {
+        (window as any).__cmds.push(c);
+        return orig(c);
+      };
+      tf.state.quests.scenes.push('ch15_hardcore');
+    });
+    await page.waitForSelector('#q1-scene:not([hidden])', { timeout: 20_000 });
+    // ch15_hardcore is a single line with two choices: the card must not offer Skip next to them
+    await expect(page.locator('#q1-scene .q1-choice')).toHaveCount(2);
+    await expect(page.locator('#q1-scene .q1-skip')).toHaveCount(0);
+    await page.screenshot({ path: 'docs/shots/t29-skipguard-choices-956x440.png' });
+    await tap(cdp, await centerOf(page, '#q1-scene .q1-text'), 70);
+    await page.waitForTimeout(500);
+    await expect(page.locator('#q1-scene')).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__cmds.filter((c: any) => c.type === 'questScene').length)).toBe(0);
+    await tap(cdp, await centerOf(page, '#q1-scene .q1-choice'), 70);
+    await expect.poll(() => page.evaluate(() => (window as any).__tf.state.quests.scenes.includes('ch15_hardcore')), { timeout: 10_000 }).toBe(false);
+    const cmds = await page.evaluate(() => (window as any).__cmds.filter((c: any) => c.type === 'questSignal' || c.type === 'questScene'));
+    expect(cmds.some((c: any) => c.type === 'questSignal' && /^choice:soot_/.test(c.key))).toBe(true);
+    expect(cmds.some((c: any) => c.type === 'questScene' && c.id === 'ch15_hardcore')).toBe(true);
+  } finally {
+    await browser.close();
+  }
+});

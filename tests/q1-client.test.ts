@@ -147,3 +147,17 @@ describe('T-22 Q1 client data', () => {
     expect(sceneDriver(st)).toBe(d);
   });
 });
+
+describe('Skip never discards a mandatory choice (ch15 hardcore)', () => {
+  it('fast-forwards to the choice buttons, then offers no Skip', async () => {
+    const { skipAction, isMandatoryChoice } = await import('../client/src/ui/panels/q1-data.ts');
+    expect(isMandatoryChoice('ch15_hardcore')).toBe(true);
+    const n = sceneById('ch15_hardcore')!.lines.length;
+    expect(skipAction('ch15_hardcore', n, 0)).toEqual(n > 1 ? { kind: 'jump', idx: n - 1 } : { kind: 'none' });
+    expect(skipAction('ch15_hardcore', n, n - 1)).toEqual({ kind: 'none' });
+  });
+  it('an ordinary scene is still skippable', async () => {
+    const { skipAction } = await import('../client/src/ui/panels/q1-data.ts');
+    expect(skipAction('ch3_enter', 4, 0)).toEqual({ kind: 'close' });
+  });
+});

@@ -70,6 +70,16 @@ export const CHOICE_SIGNAL: Record<string, Record<string, string>> = {
   ch15_hardcore: { spare: 'choice:soot_spare', not: 'choice:soot_fight' },
 };
 
+/** A scene whose choice the quest waits for: closing it without picking would stall the chapter for good. */
+export const isMandatoryChoice = (sceneId: string): boolean => !!CHOICE_SIGNAL[sceneId];
+
+/** What the Skip button does on a card: drop the scene, or (mandatory choice) fast-forward to the choice buttons. */
+export function skipAction(sceneId: string, lineCount: number, idx: number): { kind: 'close' } | { kind: 'jump'; idx: number } | { kind: 'none' } {
+  if (!isMandatoryChoice(sceneId)) return { kind: 'close' };
+  const last = Math.max(0, lineCount - 1);
+  return idx < last ? { kind: 'jump', idx: last } : { kind: 'none' };
+}
+
 export const CHAPTER_TITLES: Record<string, Pair> = {
   prologue: { ru: 'Пролог: огонь на перекрёстке', en: 'Prologue: the crossroads lantern' },
   cast_signatures: { ru: 'Подписи на гипсе', en: 'Signatures on the cast' },
