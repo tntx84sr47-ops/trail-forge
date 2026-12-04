@@ -30,7 +30,11 @@ export function registerServiceWorker(sha: string): void {
   const sw = navigator.serviceWorker;
   let reloading = false;
   let silent = false;
+  // P2.4: on the first visit there is no controller yet — the first worker's clients.claim() fires controllerchange
+  // too, and that is not an update: reloading there restarted the game ~20 s into the first session.
+  let claimed = !!sw.controller;
   sw.addEventListener('controllerchange', () => {
+    if (!claimed) return void (claimed = true);
     // the new worker took over after "Update" — load the new game once; a page that is already new just continues
     if (silent || reloading) return;
     reloading = true;

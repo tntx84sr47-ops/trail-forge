@@ -37,31 +37,67 @@ function list() {
     }));
 }
 
+/** One file into the cache, only if the whole body arrived: status ok AND its length equals precache.json's
+ *  (a cut connection can end a 200 early). Two tries. true = cached. */
+async function fetchOne(cache, rel, size) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(abs(rel), { cache: 'no-cache' });
+      if (!res.ok) continue;
+      const buf = await res.arrayBuffer();
+      if (typeof size === 'number' && buf.byteLength !== size) continue;
+      const headers = new Headers(res.headers);
+      headers.delete('content-encoding'); // the body is already decoded
+      headers.delete('content-length');
+      await cache.put(abs(rel), new Response(buf, { status: res.status, statusText: res.statusText, headers }));
+      return true;
+    } catch {
+      /* offline or cut: try again, then report it as failed */
+    }
+  }
+  return false;
+}
+
+/** P2.4: counts what actually got into the cache, not what was attempted. A failed file stays missing and is
+ *  fetched again by the next fill (the next 'warm' or the next install). */
 async function fill(files, groups, limit) {
   const cache = await caches.open(CACHE);
   const todo = [];
   for (const [rel, f] of Object.entries(files)) if (groups.includes(f[2]) && !(await cache.match(abs(rel)))) todo.push(rel);
   let i = 0;
+  let fetched = 0;
+  const failed = [];
   const worker = async () => {
     while (i < todo.length) {
       await yieldToPage();
+      if (i >= todo.length) break; // another worker took the last one while this one waited
       const rel = todo[i++];
-      try {
-        const res = await fetch(abs(rel), { cache: 'no-cache' });
-        if (res.ok) await cache.put(abs(rel), res);
-      } catch {
-        /* offline or gone: next visit */
-      }
+      if (await fetchOne(cache, rel, files[rel][1])) fetched++;
+      else failed.push(rel);
     }
   };
   await Promise.all(Array.from({ length: limit }, worker));
-  return todo.length;
+  return { attempted: todo.length, fetched, failed };
+}
+
+const PREV = './__tf-prev'; // marker in this version's cache: the version it replaced (kept for stale tabs)
+const versionOf = (w) => (w && w.scriptURL ? new URL(w.scriptURL).searchParams.get('v') : null);
+
+/** a file of an older version, for a tab that still runs it (its hashed chunk is gone from the server) */
+async function fromOlder(key) {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith('tf-') || name === CACHE) continue;
+    const hit = await (await caches.open(name)).match(key);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const files = await list();
+      if (!Object.keys(files).length) throw new Error('precache.json missing');
       const cache = await caches.open(CACHE);
       // copy unchanged files from older versions' caches
       for (const key of await caches.keys()) {
@@ -76,20 +112,35 @@ self.addEventListener('install', (event) => {
           if (hit) await cache.put(abs(rel), hit);
         }
       }
-      await cache.add(abs('./')).catch(() => undefined);
-      await fill(files, ['s'], 4);
+      if (!(await cache.match(abs('./'))) && !(await fetchOne(cache, './'))) throw new Error('page');
+      const shell = await fill(files, ['s'], 4);
+      // P2.4: a shell file missing = this version cannot start offline. Reject the install: the browser drops this
+      // worker, the old one keeps control with its whole cache (rollback), and the next visit tries again.
+      if (shell.failed.length) throw new Error(`shell: ${shell.failed.length} missing`);
+      const prev = versionOf(self.registration.active);
+      if (prev && prev !== VERSION) await cache.put(abs(PREV), new Response(prev));
       // first install: take over now; an update waits for the page (see message 'skip')
       if (!self.registration.active) await self.skipWaiting();
-    })().catch(() => undefined),
+    })().catch(async (e) => {
+      listP = null;
+      cacheP = null;
+      await caches.delete(CACHE); // nothing half-made stays behind
+      throw e;
+    }),
   );
 });
 
 self.addEventListener('activate', (event) => {
+  // P2.4: keep the version this one replaced — tabs still running it load their lazy chunks from it (see fromOlder);
+  // anything older goes. Two versions at most.
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tf-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    (async () => {
+      const marker = await (await open()).match(abs(PREV));
+      const keep = marker ? `tf-${await marker.text()}` : null;
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k.startsWith('tf-') && k !== CACHE && k !== keep).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })(),
   );
 });
 
@@ -110,7 +161,7 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
       list()
         .then((files) => fill(files, ['g'], 2))
-        .then((n) => event.source && event.source.postMessage({ type: 'warmed', fetched: n }))
+        .then((r) => event.source && event.source.postMessage({ type: 'warmed', fetched: r.fetched, failed: r.failed.length, attempted: r.attempted }))
         .catch(() => undefined),
     );
   }
@@ -145,17 +196,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // this version's cache first (never another version's), fill on first use
+  // this version's cache first, fill on first use; an older version's copy only when the network cannot give it
+  // (a stale tab's chunk that a deploy removed, or offline)
   const key = url.origin + url.pathname;
   event.respondWith(
     open().then((cache) =>
       cache.match(key).then(
         (hit) =>
           hit ||
-          fetch(req).then((res) => {
-            if (res.ok && (res.type === 'basic' || res.type === 'default')) void cache.put(key, res.clone());
-            return res;
-          }),
+          fetch(req).then(
+            (res) => {
+              if (res.ok && (res.type === 'basic' || res.type === 'default')) {
+                void cache.put(key, res.clone());
+                return res;
+              }
+              return fromOlder(key).then((old) => old || res);
+            },
+            (err) => fromOlder(key).then((old) => old || Promise.reject(err)),
+          ),
       ),
     ),
   );
