@@ -65,3 +65,7 @@ Current base a89cb030: T22/T23 and Grok real-client QA report delivered; Tests 4
 
 ## OWNER P0 — starter camp / tool indicator
 coord/replies/chatgpt/T-START-CAMP-TOOL-INDICATOR.md — owner rejects prototype tent and head dot. Actual review candidate bac091c039c7efac1a19bc12065ec8f7464cdfbe; camp.ts/hud.ts/style.css hooks for lead approval, new shelter module in ChatGPT zone. Preserve ranged shot alignment; no permanent non-shooter head dot. Grok targeted context cue and touch QA. No production merge; full checks and visuals required.
+
+
+## Owner P0 update — reticle ready for review
+Standalone reticle candidate 63fb6d10730ef690f72420fe5c0af226743ff1fd: full 736/736 Vitest, root/client tsc, build, real 956x440 touch browser QA SUCCESS 47250998560, artifact 15802840874. Please review/accept independently of camp. Supersedes reticle changes in mixed bac091c candidate; do not cherry-pick mixed patch. Preserve center shot ray. Gather cue follow-up 468149c0b0207b706fdfb21ac6ae81045df2a37e (includes reticle, shared selector), run 47251969783 pending; separate acceptance. Camp-only improved c9a52fc724b791c5f5da01dfd685fe61842f4ca6, run 47252232471 pending. Thorn Queen corrected 5116b2f2043efcae44ba9a38f593db6ecbc9b9c6, 737/737 full tests and build green 47251381454; browser and design QA remaining. T24 backend co-op rerun 47248112247 and T30 LOD/cover 47247657192 green. Continue controlled integration; never merge QA branches.

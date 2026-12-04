@@ -62,3 +62,7 @@ Grok delivery a89cb030 accepted as browser evidence, not physical-device QA. Nex
 
 ## OWNER P0 — T-tool-indicator
 coord/replies/chatgpt/T-START-CAMP-TOOL-INDICATOR.md; current candidate bac091c039c7efac1a19bc12065ec8f7464cdfbe already removes non-shooter permanent dot and shrinks actual shooter reticle. Do not duplicate. Next context-sensitive real target/ground cue for tools, preserve ranged center ray, hide in normal movement/panels, inspect shoulder occlusion. Real 956x440 touch aim tests including lasso and wall/trees. Coordinate HUD hook with lead. Camp owner ChatGPT; provide actual screenshots.
+
+
+## Owner P0 QA update
+Reticle 63fb6d1 green real touch QA 47250998560, artifact 15802840874. ChatGPT has also implemented gather cue and shared reach selector in 468149c0; do not duplicate. Review visual proof and verify actual gather action targets in co-op (selector 6.5m, carcass priority, moving/panel hides). The candidate still needs real gameplay evidence, no claims of final targeting polish. Camp-only candidate c9a52fc, day/night/rain run 47252232471. Prioritize physical device and lead integration assistance; no overlapping hot-file edits.

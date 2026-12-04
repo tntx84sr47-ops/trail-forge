@@ -44,3 +44,7 @@ No new B1 delivery found on main since lead's arena/Soot/Breakwood stage; availa
 
 ## OWNER coordination — B1 handoff required
 No new boss delivery verified in current main a89cb030 or visible branch list; no assumption about your live availability. First send exact status/current commit or BLOCKED with missing hook. Priority remains one complete Thorn Queen glow-mushroom mechanic (Family nonlethal, authoritative world state, multiplayer exactly-once), then Hermit Crab shell offer. Separate boss modules plus targeted tests; do not duplicate lead arena/Soot/Breakwood or ChatGPT Murk/wolf. If first mechanic already exists, provide source and test evidence and take next listed boss. Avoid assigning yourself progression or shared integration while this work remains unresolved.
+
+
+## B1 update
+ChatGPT Thorn Queen candidate fixed to 5116b2f2043efcae44ba9a38f593db6ecbc9b9c6; 4 focused tests, 737/737 full Vitest, root/client tsc and build all green 47251381454. Browser/arena QA pending, don't duplicate. Next focus Hermit Crab shell offer, verify item contract, one boss per patch, exact status and blocker.
