@@ -53,6 +53,9 @@ export function serializeState(state: GameState): string {
     seed: state.seed,
     mapId: state.mapId,
     score: state.captureScore,
+    // ==== WORLD begin ====
+    ...(state.worldV === 2 ? { worldV: 2 as const } : {}), // T-36 A4: v1 saves stay byte-identical
+    // ==== WORLD end ====
     state: {
       inventory: state.inventory,
       vitals: state.vitals,

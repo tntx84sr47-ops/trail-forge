@@ -159,6 +159,9 @@ import { setSpawnProvider } from './combat/spawn-provider.ts';
 import { WORLD2_SPAWN_PROVIDER } from './world/spawn-provider-v2.ts';
 setSpawnProvider(WORLD2_SPAWN_PROVIDER); // T-36 A3: delegates by state.worldV (v1 worlds keep V1_PROVIDER as is)
 // ==== WORLD end ====
+// ==== WORLD begin ====
+import { saveFitsWorld } from './migrate/world-version.ts';
+// ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 
@@ -2957,6 +2960,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'importSave': {
           const blob = deserializeSave(cmd.code);
+          // ==== WORLD begin ====
+          if (blob && !saveFitsWorld(blob, worldV)) { pending.push({ type: 'toast', key: 'toast.save_invalid' }); break; } // T-36 A4: never load a v1 world into v2 (or back)
+          // ==== WORLD end ====
           if (!blob) {
             pending.push({ type: 'toast', key: 'toast.save_invalid' });
             break;
