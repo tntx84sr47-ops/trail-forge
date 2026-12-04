@@ -20,6 +20,7 @@ import {
 import { createGlbForest, updateForestLod } from './render/glb-forest';
 import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
 import { createSky } from './render/sky';
+import { GraphicsArt } from './render/gfx/runtime';
 import { WeatherFx } from './render/weather';
 import {
   createHeroStylized,
@@ -337,6 +338,7 @@ let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ?
 let undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
+const artGfx = new GraphicsArt({ scene, sky, renderer, game, software: isSoftware, enabled: new URLSearchParams(location.search).get('gfx') === '1' });
 const heroBlob = createBlobShadow();
 const adamBlob = createBlobShadow();
 const jacBlob = createBlobShadow();
@@ -1412,6 +1414,7 @@ function frame(now: number) {
     ssaoPass?.enabled &&
     !/mobile|android|iphone|ipad/i.test(navigator.userAgent)
   );
+  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft);
   composerActive = useComposer;
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
