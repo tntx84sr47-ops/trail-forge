@@ -92,12 +92,16 @@ const fail = (m) => {
   console.log(JSON.stringify(report, null, 2));
   process.exit(1);
 };
-const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader-webgl'] });
+const CHROME = arg('--chrome', process.env.TF_CHROME); // a system Chrome when Playwright's own cannot be downloaded
+const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader-webgl'] });
 const ctx = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const ready = () => page.waitForFunction(() => !!window.__tf, null, { timeout: 120_000 });
+// P2.4: the first install must not reload the game under the player (controllerchange on the first claim)
+let navs = 0;
+page.on('framenavigated', (f) => f === page.mainFrame() && navs++);
 
 // 1. first visit
 const t0 = Date.now();
@@ -143,10 +147,14 @@ report.saveBefore = await readData();
 if (process.argv.includes('--debug')) for (let i = 0; i < 8; i++) { await page.waitForTimeout(15000); console.log(await page.evaluate(async () => ({ core: window.__tfLoad?.coreReady, warmed: window.__tfWarmed, ctl: !!navigator.serviceWorker.controller, keys: await caches.keys(), n: (await (await caches.open((await caches.keys())[0])).keys()).length }))); }
 await page.waitForFunction(() => typeof window.__tfWarmed === 'number', null, { timeout: 240_000 }).catch(() => fail('warm did not finish'));
 report.warmSec = Math.round((Date.now() - t0) / 1000);
+report.firstVisitNavigations = navs;
+if (navs !== 1) fail(`first visit reloaded the game (${navs} navigations)`);
 const inCache = (want) =>
   page.evaluate(async (want) => {
     const keys = await caches.keys();
-    const c = await caches.open(keys.find((k) => k.startsWith('tf-')));
+    // the cache of the version that controls the page (P2.4 keeps the previous one too, for stale tabs)
+    const v = new URL(navigator.serviceWorker.controller.scriptURL).searchParams.get('v');
+    const c = await caches.open(`tf-${v}`);
     const base = new URL('./', location.href).href;
     let have = 0;
     const missing = [];
@@ -182,7 +190,9 @@ await page.waitForFunction((s) => navigator.serviceWorker.controller?.scriptURL.
   report.served = [...served.keys()];
   fail('new worker did not take over');
 });
-report.afterUpdate = await inCache(sg);
+// deploy 2's own list: its renamed chunks replace deploy 1's names
+const sg2 = Object.entries(JSON.parse(fs.readFileSync(path.join(DIST2, 'precache.json'), 'utf8')).files).filter(([, f]) => f[2] !== 'x').map(([k]) => k);
+report.afterUpdate = await inCache(sg2);
 report.saveAfter = await readData();
 if (report.saveAfter.marker !== 'family-world-v1' || report.saveAfter.idbMarker !== 'family-world-v1') fail('save data lost across the update');
 if (report.saveBefore.autosave && !report.saveAfter.autosave) fail('autosave lost across the update');
@@ -193,4 +203,4 @@ console.log(JSON.stringify(report, null, 2));
 await browser.close();
 srv.close();
 fs.rmSync(DIST2, { recursive: true, force: true });
-if (report.afterUpdate.have !== sg.length) process.exit(1);
+if (report.afterUpdate.have !== sg2.length) process.exit(1);
