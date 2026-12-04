@@ -14,7 +14,8 @@ import artJson from '../../../data/art-manifest/mobs.json';
 import { decalFor } from './tele-shape';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
-import { applyFeel, combatFeel, feelEvent } from './feel';
+import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './feel';
+import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
@@ -53,6 +54,9 @@ export class MobRender {
     registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
     registerCombatLayer(this.tele.mesh);
+    // B1 K3: calm marks (Family) follow the drawn creature; one shared DOM layer.
+    bindCalmMarks((uid, text, boss) => calmMarks().add(uid, text, boss));
+    calmMarks().track((uid) => this.views.get(uid)?.group.position ?? null);
     this.field = new FieldRender(this.root, heightAt);
   }
 
@@ -63,6 +67,7 @@ export class MobRender {
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 0.8, z: ev.z };
     const snd = SOUNDS[ev.mob] ?? [];
     if (ev.name === 'telegraph' && ev.shape) {
+      feelStats.telegraphs++;
       const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 1.5, length: ev.length ?? 2 });
       this.tele.spawn({
         shape: ev.shape,
@@ -110,9 +115,10 @@ export class MobRender {
       v.setState(CLIP[m.mode] ?? 'idle');
       v.setMode(state.familyMode ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
-      v.update(dt, cam);
+      v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3: hit-stop (<= 60 ms) on the struck creature
     }
     combatFeel.tick(dt);
+    calmMarks().update(dt, cam);
     this.smooth.keep(alive);
     for (const [uid, v] of this.views) {
       if (alive.has(uid)) continue;
