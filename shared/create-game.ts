@@ -165,6 +165,7 @@ import { WORLD2_SPACES } from './world/spaces.ts';
 import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 import { applyWater2 } from './world/water.ts';
 import { walkPathTick } from './world/walk-v2.ts';
+import { jacFollowPre, jacFollowPost, keepHorsesOnLand } from './world/follow-v2.ts';
 setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SPACES.md); v1 keeps V1_SPACES
 // ==== WORLD end ====
 // ==== WORLD begin ====
@@ -2029,7 +2030,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // Jacqueline AI companion (J1–J2) — until first child login
       {
         const hardcore = !!state.parental.hardcoreUnlocked && !state.familyMode;
+        const jPre = worldV === 2 ? jacFollowPre(state) : null; // ==== WORLD ==== T-36 W4b
         tickJacquelineAi(state, dt, heightAt, hardcore);
+        // ==== WORLD begin ==== T-36 W4b: v2 companions keep to land (routes around rivers; called horses not in water)
+        if (jPre) jacFollowPost(state, jPre, dt, terrainCtx, heightAt);
+        if (worldV === 2) keepHorsesOnLand(state, terrainCtx, heightAt);
+        // ==== WORLD end ====
         // Sync claimed online body pose into companions.jacqueline while she plays
         const jac = state.companions.jacqueline;
         if (jac.controller === 'player' && jac.online && state.player.id === 'jacqueline') {
