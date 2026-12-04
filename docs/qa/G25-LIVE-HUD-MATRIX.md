@@ -89,3 +89,8 @@ Before fix (`docs/qa/g31-long-text-before-fix.json`): 76 PASS, 4 FAIL.
 - Chat at 956x440: the message log was squeezed to ~38 px (about one line of a 12-message log) by the flex panel; touch scroll inside it could not work.
 Fix (`panels.css`): album grid `minmax(0,1fr)` columns with wrapping/hyphenation and a smaller font; chat log `flex: 0 0 auto; min-height: min(120px,30vh)`, wrapping long words.
 After fix: album + chat at 956x440 EN/RU and 844x390 EN/RU: 20+20 PASS, 0 FAIL (`g31-long-text-fix.json`, `g31-long-text-fix844.json`). Journal and report were not re-run after the CSS change (they passed before and the CSS does not touch them). 874x402 not covered by G31.
+
+## G32: title, who is playing, creator, new world, join, settings (real taps, EN/RU, worst-case input)
+
+`tests/e2e/g32-start-ru-long.spec.ts`, `docs/qa/g32-start-screens.json`, `docs/shots/g32/`. 956x440, 874x402, 844x390 x EN/RU; real taps through the screens, 16-character name, 24-character world name, 6-character code; every screen checked for sideways overflow, off-screen buttons, targets under 40 px, clipped text; touch scroll to the bottom of scrollable screens and last button on screen. Result: 60 PASS, 0 FAIL. Nothing to fix. Not covered: keyboard open (no virtual keyboard in emulation), profile screen with many saved profiles, physical iPhone.
+Side finding (not mine, not fixed): `tests/e2e/s1-start.spec.ts` (two phones, restart) fails on current main at "remote hero rig appears" for the second phone (A sees B's rig; B's `remotePlayers()` stays empty, page at 1 fps under SwiftShader with two browsers). Cause not isolated; may be load, may be a regression. Owner: S1/multiplayer client (M1/M2).

@@ -1,0 +1,486 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "title",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "who",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "creator",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "creator",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "creator",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=424"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "new world",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "new world",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "new world",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=432"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "join",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "screen": "settings",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "title",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "who",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=424"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=432"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "join",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "screen": "settings",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "title",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "who",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "creator",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "creator",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "creator",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=386"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "new world",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "new world",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "new world",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=394"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "join",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "screen": "settings",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "title",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "who",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=386"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=394"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "join",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "screen": "settings",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "title",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "who",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "creator",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "creator",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "creator",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=374"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "new world",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "new world",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "new world",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=382"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "join",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "screen": "settings",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "title",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "who",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "creator",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=374"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "new world",
+      "check": "last button on screen after scroll",
+      "status": "PASS",
+      "note": "bottom=382"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "join",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "screen": "settings",
+      "check": "fits, nothing sticks out, targets >= 40px",
+      "status": "PASS",
+      "note": ""
+    }
+  ]
+}

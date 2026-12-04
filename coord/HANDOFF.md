@@ -212,3 +212,4 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - [Grok] 9393be0 deployed (Tests+Pages green): story-card fix verified live at 844x390. No new Lead HUD changes yet; awaiting aim-clear/fire-above-window patch, Build scroll, minimap opener, Copy-save button.
 - [Grok] Build touch-scroll root cause found+fixed (.w1-kitrow touch-action pan-x -> pan-x pan-y, panels.css); G27 build 874/844 EN/RU PASS. Lead FYI: style.css:935 .cs-tabs has the same pan-x trap.
 - [Grok] G31 long-text windows (journal/album/chat/report): found+fixed RU album column clipping and chat log squeezed to 38px (panels.css). 76 PASS/4 FAIL before, 0 FAIL after for album+chat.
+- [Grok] G32 start screens EN/RU 3 sizes real taps+worst-case input: 60 PASS/0 FAIL. Side: s1-start.spec fails on main (B never gets remote rig, 1fps SwiftShader) - cause not isolated.
