@@ -162,6 +162,7 @@ setSpawnProvider(WORLD2_SPAWN_PROVIDER); // T-36 A3: delegates by state.worldV (
 import { setSpaceProvider } from './combat/space-provider.ts';
 import { WORLD2_SPACES } from './world/spaces.ts';
 import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
+import { applyWater2 } from './world/water.ts';
 setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SPACES.md); v1 keeps V1_SPACES
 // ==== WORLD end ====
 // ==== WORLD begin ====
@@ -1480,6 +1481,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (p.velocity.y < 0) p.velocity.y = 0;
         p.grounded = true;
       } else p.grounded = false;
+      // ==== WORLD begin ==== T-36 W5: v2 rivers (swim/ford), bridge decks, Family bank rescue (shared/world/water.ts)
+      if (worldV === 2 && applyWater2(p, v, terrainCtx, dt, SW, isHardcore()) === 'rescued') pending.push({ type: 'toast', key: 'toast.bank_rescue' });
+      // ==== WORLD end ====
 
       // Air: only spent with the head under water; drowning hurts. Family/Classic never kill — auto-surface.
       {
