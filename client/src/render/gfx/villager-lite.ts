@@ -42,8 +42,9 @@ export function createLiteVillager(seed: number, job: string, body: LiteBody = '
   mesh.bind(skeleton);
   mesh.castShadow = false;
   mesh.receiveShadow = false;
-  // Avoid stale rest-pose bounds during wide work motions; village host already distance-culls.
-  mesh.frustumCulled = false;
+  // Conservative all-pose local bound, including tools. No per-frame vertex scan.
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), data.poseRadius);
+  mesh.frustumCulled = true;
   const group = new THREE.Group();
   group.name = 'lite-villager';
   group.add(mesh);
@@ -51,7 +52,7 @@ export function createLiteVillager(seed: number, job: string, body: LiteBody = '
   return {
     group, calls: 1, triangles: data.triangles, headY: data.headY,
     pose(p) {
-      if (disposed) return;
+      if (disposed || ![p.torso,p.head,p.left,p.right,p.legL,p.legR].every(Number.isFinite)) return;
       bones[1]!.rotation.x = p.torso;
       bones[2]!.rotation.y = p.head;
       bones[3]!.rotation.x = p.left;
