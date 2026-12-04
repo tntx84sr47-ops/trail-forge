@@ -14,6 +14,7 @@ import artJson from '../../../data/art-manifest/mobs.json';
 import { decalFor } from './tele-shape';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
+import { applyFeel, combatFeel, feelEvent } from './feel';
 import { FieldRender } from './field-render';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
@@ -57,6 +58,7 @@ export class MobRender {
 
   /** Game events: telegraph decals and voices. */
   handle(ev: GameEvent, state: GameState): void {
+    if (ev.type === 'mob' || (ev.type === 'fx' && ev.name === 'hurt')) feelEvent(ev, state); // B1 C4: hit reaction + light shake
     if (ev.type !== 'mob') return;
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 0.8, z: ev.z };
     const snd = SOUNDS[ev.mob] ?? [];
@@ -104,11 +106,13 @@ export class MobRender {
       const sp = this.smooth.follow(m.uid, m, dt);
       v.group.position.set(sp.x, sp.y, sp.z);
       v.group.rotation.y = sp.yaw;
+      applyFeel(m.uid, v.group);
       v.setState(CLIP[m.mode] ?? 'idle');
       v.setMode(state.familyMode ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
       v.update(dt, cam);
     }
+    combatFeel.tick(dt);
     this.smooth.keep(alive);
     for (const [uid, v] of this.views) {
       if (alive.has(uid)) continue;
