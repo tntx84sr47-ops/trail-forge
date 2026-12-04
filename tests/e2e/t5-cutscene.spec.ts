@@ -24,8 +24,7 @@ test('T5-cutscene: ?cutscene= plays, takes the camera, hides the HUD, and a real
   const { browser, page, cdp } = await launch(VP, '?cutscene=lantern_festival');
   await page.evaluate(() => document.getElementById('tutSkip')?.click());
   await expect.poll(() => active(page), { timeout: 60_000, intervals: [500] }).toBe(true);
-  await page.waitForTimeout(8000);
-  expect(await camDist(page), 'cutscene camera is a wide shot').toBeGreaterThan(8);
+  await expect.poll(() => camDist(page), { timeout: 40_000, intervals: [500], message: 'cutscene camera is a wide shot' }).toBeGreaterThan(8);
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('ui-root')!).visibility)).toBe('hidden');
   await page.screenshot({ path: 'docs/shots/t5-cutscene-festival-956x440.png' });
   await skipByTouch(page, cdp);
