@@ -70,3 +70,7 @@ Result: 628 PASS, 2 FAIL, 0 BLOCKED (844x390 ru `save` not run: the test hit its
 - FAIL `build` at 844x390 EN/RU: touch scroll stops 115/124 px short of the bottom (same as G27, now on the real path).
 - FOUND AND FIXED (panels.css, `.menu-card .save`): "Export save code" printed the whole save (about 42 000 characters) as one unbroken line, scrollWidth 373 185 px, clipped and not selectable. Now wraps, 96 px max height, scrolls, selectable. Still missing: a Copy button (hud.ts, Lead).
 Limits: emulation only; windows that no menu entry opens (dialog, trade, storage, estate, quest, market via world object, title/profile/creator/world selection) are covered only by G27/G28 with command-opened state.
+
+## Deployed check of the story-card fix (exact SHA 9393be0, Pages, Tests and Deploy workflows green)
+
+844x390 on `https://tntx84sr47-ops.github.io/trail-forge/game/`: story card rect 260..584 x 137..290, hotbar top 340, so the card is clear of hotbar, orbs and chapter bar (`docs/shots/g25/deployed-9393be0-story-card-844x390.png`). Emulation, not a physical iPhone.
