@@ -15,6 +15,9 @@ if (new URLSearchParams(location.search).get('gfxlab') === '1') {
 } else if (new URLSearchParams(location.search).get('prlab') === '1') {
   const { mountProgressionLab } = await import('./labs/progression');
   mountProgressionLab();
+} else if (new URLSearchParams(location.search).get('eslab') === '1') {
+  const { mountEstateLab } = await import('./labs/estate');
+  mountEstateLab();
 } else {
   await import('./main');
 }
