@@ -1,0 +1,80 @@
+/* MOBILE-SAFETY candidate. Scoped to opt-in #hud.mobile-safe; never imported by default.
+ * Keep UI skin, item art and game logic. The canvas and actual play gesture surfaces still own touch. */
+#hud.mobile-safe { touch-action: manipulation; }
+#hud.mobile-safe #lookPad,
+#hud.mobile-safe #stickZone,
+#hud.mobile-safe .combat .orb { touch-action: none; }
+#hud.mobile-safe {
+  --ms-top: max(6px, env(safe-area-inset-top));
+  --ms-bottom: max(6px, env(safe-area-inset-bottom));
+  --ms-left: max(8px, env(safe-area-inset-left));
+  --ms-right: max(8px, env(safe-area-inset-right));
+  --ms-height: calc(100vh - var(--ms-top) - var(--ms-bottom));
+  --ms-width: calc(100vw - var(--ms-left) - var(--ms-right));
+}
+@supports (height: 100dvh) {
+  #hud.mobile-safe { --ms-height: calc(100dvh - var(--ms-top) - var(--ms-bottom)); }
+}
+#hud.mobile-safe #panel:not([hidden]):not([data-cmap="1"]):not([data-hero="1"]) {
+  top: var(--ms-top); max-height: var(--ms-height);
+  max-width: var(--ms-width); box-sizing: border-box;
+  /* Centre in the safe width, not the physical display. */
+  left: calc(var(--ms-left) + var(--ms-width) / 2);
+  transform: translateX(-50%);
+}
+#hud.mobile-safe #panel[data-hero="1"]:not([hidden]) {
+  top: var(--ms-top); right: var(--ms-right);
+  max-height: var(--ms-height); max-width: var(--ms-width);
+  box-sizing: border-box;
+}
+#hud.mobile-safe #panel[data-hero="1"] > .hero-sheet {
+  max-height: calc(var(--ms-height) - 20px); min-height: 0;
+}
+#hud.mobile-safe #panel[data-gen="1"]:not([hidden]) {
+  display: flex; flex-direction: column; align-items: stretch !important; overflow: hidden;
+}
+#hud.mobile-safe .pn-head,
+#hud.mobile-safe .dlg-head,
+#hud.mobile-safe .cs-head,
+#hud.mobile-safe .hp-head { flex: 0 0 auto; min-width: 0; }
+#hud.mobile-safe .pn-head h3,
+#hud.mobile-safe .pn-head h1,
+#hud.mobile-safe .dlg-head h3 { min-width: 0; overflow-wrap: anywhere; }
+#hud.mobile-safe .pn-x,
+#hud.mobile-safe .dlg-x,
+#hud.mobile-safe .cm-close,
+#hud.mobile-safe [data-hdone] { flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+#hud.mobile-safe .pn-scroll,
+#hud.mobile-safe .dlg-scroll,
+#hud.mobile-safe .hp-body,
+#hud.mobile-safe .cs-list,
+#hud.mobile-safe .cs-dscroll {
+  min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+  touch-action: pan-y; -webkit-overflow-scrolling: touch;
+}
+#hud.mobile-safe .pn-foot,
+#hud.mobile-safe .dlg-foot,
+#hud.mobile-safe .hp-foot,
+#hud.mobile-safe .cs-dfoot { flex: 0 0 auto; min-width: 0; }
+#hud.mobile-safe .pn-foot,
+#hud.mobile-safe .dlg-foot { flex-wrap: wrap; }
+#hud.mobile-safe .pn-foot button,
+#hud.mobile-safe .dlg-foot button { min-height: 44px; white-space: normal; }
+#hud.mobile-safe .menu { padding: var(--ms-top) var(--ms-right) var(--ms-bottom) var(--ms-left); box-sizing: border-box; }
+#hud.mobile-safe .menu-card.framed { max-height: var(--ms-height); max-width: var(--ms-width); box-sizing: border-box; min-height: 0; }
+#hud.mobile-safe .panel .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+#hud.mobile-safe .panel .cell { min-width: 0; overflow-wrap: anywhere; }
+#hud.mobile-safe .panel .cell small { overflow-wrap: anywhere; white-space: normal; }
+#hud.mobile-safe .mk-nm, #hud.mobile-safe .mk-xcol { min-width: 0; overflow-wrap: anywhere; }
+#hud.mobile-safe .mk-row { flex-wrap: wrap; }
+#hud.mobile-safe .mk-sel select { min-width: 0; max-width: 100%; }
+#hud.mobile-safe .mk-tabs, #hud.mobile-safe .mk-qty { flex-wrap: wrap; }
+#hud.mobile-safe .top-actions > [data-act] { min-width: 44px; min-height: 44px; }
+/* Override the old parent touch-action:none and broad swipe-to-close only after Lead
+ * applies the separate gesture guard. This stylesheet alone does not fix event handlers. */
+#hud.mobile-safe.mobile-combat-managed:not(.layout-edit) #combat .orb[data-ms-placed="1"] {
+  left: var(--ms-x) !important; top: var(--ms-y) !important;
+  right: auto !important; bottom: auto !important;
+  width: var(--ms-w) !important; height: var(--ms-h) !important;
+  transform: none !important; box-sizing: border-box;
+}
