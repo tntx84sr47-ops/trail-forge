@@ -171,9 +171,16 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
     for (let i = 1; i < r.pts.length; i++) roadGrid.add(ri * 4096 + i, r.pts[i - 1]!.x, r.pts[i - 1]!.z, r.pts[i]!.x, r.pts[i]!.z, pad);
   });
 
-  function nearestRiver(x: number, z: number): { river: River; d: number; surface: number } | null {
-    let best: { river: River; d: number; surface: number } | null = null;
-    for (const id of riverGrid.near(x, z)) {
+  // audit B: the per-sample scans write into scratch fields (no object per candidate); the public hits are built
+  // from them only when asked for. Same arithmetic and tie-breaking as before (bit-identical heights).
+  let rvI = -1;
+  let rvD = 0;
+  let rvS = 0;
+  function scanRiver(x: number, z: number): boolean {
+    rvI = -1;
+    const ids = riverGrid.near(x, z);
+    for (let k = 0; k < ids.length; k++) {
+      const id = ids[k]!;
       const r = rivers[id >> 12]!;
       const a = r.pts[(id & 4095) - 1]!;
       const b = r.pts[id & 4095]!;
@@ -182,14 +189,27 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
       const l2 = abx * abx + abz * abz || 1;
       const t = Math.max(0, Math.min(1, ((x - a.x) * abx + (z - a.z) * abz) / l2));
       const d = Math.hypot(x - a.x - abx * t, z - a.z - abz * t);
-      if (d < riverReach(r) && (!best || d < best.d)) best = { river: r, d, surface: a.surface + (b.surface - a.surface) * t };
+      if (d < riverReach(r) && (rvI < 0 || d < rvD)) {
+        rvI = id >> 12;
+        rvD = d;
+        rvS = a.surface + (b.surface - a.surface) * t;
+      }
     }
-    return best;
+    return rvI >= 0;
+  }
+  function nearestRiver(x: number, z: number): { river: River; d: number; surface: number } | null {
+    return scanRiver(x, z) ? { river: rivers[rvI]!, d: rvD, surface: rvS } : null;
   }
 
-  function nearestRoad(x: number, z: number): RoadHit | null {
-    let best: RoadHit | null = null;
-    for (const id of roadGrid.near(x, z)) {
+  let rdI = -1;
+  let rdD = 0;
+  let rdY = 0;
+  let rdW = 0;
+  function scanRoad(x: number, z: number): boolean {
+    rdI = -1;
+    const ids = roadGrid.near(x, z);
+    for (let k = 0; k < ids.length; k++) {
+      const id = ids[k]!;
       const r = roads[id >> 12]!;
       const a = r.pts[(id & 4095) - 1]!;
       const b = r.pts[id & 4095]!;
@@ -200,29 +220,37 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
       const d = Math.hypot(x - a.x - abx * t, z - a.z - abz * t);
       const w = 1 - smoothstep(r.halfWidth, r.halfWidth + Math.max(a.band, b.band), d);
       if (w <= 0) continue;
-      if (!best || w > best.w || (w === best.w && d < best.d)) best = { road: r, d, y: a.y + (b.y - a.y) * t, w };
+      if (rdI < 0 || w > rdW || (w === rdW && d < rdD)) {
+        rdI = id >> 12;
+        rdD = d;
+        rdY = a.y + (b.y - a.y) * t;
+        rdW = w;
+      }
     }
-    return best;
+    return rdI >= 0;
+  }
+  function nearestRoad(x: number, z: number): RoadHit | null {
+    return scanRoad(x, z) ? { road: roads[rdI]!, d: rdD, y: rdY, w: rdW } : null;
   }
 
   const carved = (x: number, z: number): number => {
     const h = levelled(x, z);
-    const rv = nearestRiver(x, z);
-    if (!rv) return h;
-    const reach = riverReach(rv.river);
-    const cut = Math.min(h, channelHeight(rv.river, rv.surface, rv.d));
-    return cut + (h - cut) * smoothstep(reach - 4, reach, rv.d);
+    if (!scanRiver(x, z)) return h;
+    const river = rivers[rvI]!;
+    const reach = riverReach(river);
+    const cut = Math.min(h, channelHeight(river, rvS, rvD));
+    return cut + (h - cut) * smoothstep(reach - 4, reach, rvD);
   };
 
   function heightAt(x: number, z: number): number {
     const h = carved(x, z);
-    const rd = nearestRoad(x, z);
-    if (!rd) return h;
-    if (keepsWater(rd.road.surface)) {
-      const rv = nearestRiver(x, z);
-      if (rv && rv.d < rv.river.width / 2 + 2.5) return h;
+    if (!scanRoad(x, z)) return h;
+    const y = rdY;
+    const w = rdW;
+    if (keepsWater(roads[rdI]!.surface)) {
+      if (scanRiver(x, z) && rvD < rivers[rvI]!.width / 2 + 2.5) return h;
     }
-    return h + (rd.y - h) * rd.w;
+    return h + (y - h) * w;
   }
 
   function riverAt(x: number, z: number): RiverHit | null {
