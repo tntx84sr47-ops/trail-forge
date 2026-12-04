@@ -1,0 +1,13 @@
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+index 44fe1a9..fef26da 100644
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -862,7 +862,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
+     const c = game.state.controls;
+     root.classList.toggle('left-hand', !!c.leftHand);
+     const kid = game.state.childMode;
+-    const scale = c.btnScale * (kid ? 1.25 : 1);
++    const scale = c.btnScale * (kid ? 1.1 : 1);
+     root.classList.toggle('child-mode', kid);
+     if (kid !== lastKid) {
+       lastKid = kid;

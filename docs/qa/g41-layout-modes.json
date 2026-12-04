@@ -1,0 +1,2308 @@
+{
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "HUD controls (14) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.17 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.17 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.96 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.43 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.17 m"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "HUD controls (14) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.10 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.17 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.29 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.60 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.17 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.35 m"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "HUD controls (14) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.94 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "normal",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "EN -> RU"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left-hand",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.17 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.17 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "mode": "left+child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "normal",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "HUD controls (16) on screen, topmost, no overlap",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after bag close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after craft close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "lang chip answers right after menu close",
+      "status": "PASS",
+      "note": "RU -> EN"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.92 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left-hand",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real swipe in the left movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 3.89 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "HUD controls (15) on screen, topmost, no overlap",
+      "status": "FAIL",
+      "note": "orb:crouch overlaps orb:jump circles by 4px; orb:aim overlaps orb:fire circles by 4px; orb:action overlaps orb:party circles by 7px"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap bag opens a window",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on bag close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "craft answers right after bag close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap craft opens a window",
+      "status": "PASS",
+      "note": "craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on craft close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "bag answers right after craft close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap menu opens a window",
+      "status": "PASS",
+      "note": "pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on menu close closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "bag answers right after menu close (lang chip is hidden in child mode)",
+      "status": "PASS",
+      "note": "inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real swipe in the right movement zone moves the player",
+      "status": "PASS",
+      "note": "moved 4.21 m"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "mode": "left+child",
+      "check": "real tap on each hotbar slot selects it (6 slots)",
+      "status": "PASS",
+      "note": "6/6"
+    }
+  ]
+}

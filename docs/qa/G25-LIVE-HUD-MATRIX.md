@@ -152,3 +152,9 @@ Specs `tests/e2e/g40-panel-redraw-storm.spec.ts` (26 windows, 844x390, 5 s idle 
 
 - 25 of 26 windows: 0 redraws in 5 s (committed run; in an earlier run `exchange` also redrew once for the same reason). `market`: redraws only when a whole unit of village stock changes (the `why` field in the JSON names the diff, e.g. wood 6 -> 8); this is correct data, not a storm, but it happens every few seconds in a living village. The `dialog` window needs a target villager and is covered by G37.
 - Remaining risk: such a redraw while a finger is down breaks that touch. Baseline FAIL with a held finger; candidate guard for Lead in `coord/replies/grok/G40-HELD-FINGER-NO-REDRAW.md/.diff` (6 lines in `hud.ts`), verified 3/3 PASS locally and reverted.
+
+## G41 - layout modes: normal, left-hand, child, left-hand + child
+
+Spec `tests/e2e/g41-layout-modes.spec.ts`, evidence `docs/qa/g41-layout-modes.json`, `docs/shots/g41/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU, in a village. Checks: every visible HUD control on screen, topmost, no overlap (circle-aware for orbs); real taps Bag/Craft/Menu open and close; the next button answers right after (lang chip, or Bag/Craft in child mode because the lang chip is hidden there by design); real swipe in the movement zone (left 40%, mirrored for left-hand) moves the player ~3.9 m; real tap on each of the 6 hotbar slots selects it.
+
+Result: **276 PASS / 12 FAIL.** All 12 are one finding: in child mode (orb scale 1.25) Crouch/Jump, Aim/Fire and Action/Party touch targets overlap by 4/4/7 px, at every size and language, with or without left-hand. Normal and left-hand: 0 FAIL. Owner: Lead (`hud.ts`). Candidate (1 line, verified, reverted): `coord/replies/grok/G41-CHILD-ORB-SCALE.md/.diff`.
