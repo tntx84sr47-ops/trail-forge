@@ -1,0 +1,20 @@
+
+
+T-32 metrics @24kHz (variant 0):
+hit-metal: peak=0.230 RMS=0.021 flatness=0.480 tail=-120.0dB
+hit-grass: peak=0.230 RMS=0.024 flatness=0.516 tail=-120.0dB
+pickup: peak=0.230 RMS=0.024 flatness=0.560 tail=-120.0dB
+craft-workbench: peak=0.230 RMS=0.028 flatness=0.633 tail=-120.0dB
+craft-furnace: peak=0.230 RMS=0.031 flatness=0.251 tail=-120.0dB
+craft-campfire: peak=0.230 RMS=0.017 flatness=0.157 tail=-120.0dB
+craft: peak=0.230 RMS=0.015 flatness=0.528 tail=-120.0dB
+build: peak=0.230 RMS=0.019 flatness=0.524 tail=-120.0dB
+build-complete: peak=0.230 RMS=0.016 flatness=0.459 tail=-120.0dB
+door-open: peak=0.230 RMS=0.032 flatness=0.606 tail=-120.0dB
+door-close: peak=0.230 RMS=0.028 flatness=0.508 tail=-120.0dB
+door-lock: peak=0.230 RMS=0.023 flatness=0.465 tail=-120.0dB
+chest: peak=0.230 RMS=0.018 flatness=0.477 tail=-120.0dB
+demolish: peak=0.230 RMS=0.029 flatness=0.555 tail=-120.0dB
+land-soft: peak=0.230 RMS=0.020 flatness=0.319 tail=-120.0dB
+land-hard: peak=0.230 RMS=0.020 flatness=0.325 tail=-120.0dB
+lasso: peak=0.230 RMS=0.021 flatness=0.533 tail=-120.0dB

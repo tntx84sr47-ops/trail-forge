@@ -1,0 +1,11 @@
+const { chromium } = require('/agent/repos/tmp-9d74054ee3be2b81/node_modules/@playwright/test');
+(async()=>{const b=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader-webgl','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:956,height:440},hasTouch:true,isMobile:true});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(['error'].includes(m.type()))errs.push(m.text().slice(0,200))});
+await p.goto('http://127.0.0.1:4863/?world=2&gfx=1&gpu=1',{waitUntil:'domcontentloaded'});
+await p.waitForFunction(()=>!!window.__tf?.goCamp,null,{timeout:180000});await p.waitForTimeout(3000);
+await p.evaluate(()=>{const g=document.getElementById('rotateGate');if(g)g.hidden=true;document.getElementById('hud')?.classList.remove('portrait-blocked');window.__tf.command({type:'setQuality',q:'medium'});window.__tf.goCamp();document.getElementById('tutSkip')?.click();});
+await p.waitForTimeout(12000);
+console.log(await p.evaluate(()=>({q:window.__tf.state.quality,worldV:window.__tf.state.worldV??null,info:(window.__tf.renderer?.info?.render)||null})));
+await p.screenshot({path:'/tmp/qa15/gfx-world2-956x440.png'});
+console.log('errs',JSON.stringify(errs.slice(0,5)));await b.close();})();

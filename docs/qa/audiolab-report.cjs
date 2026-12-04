@@ -1,0 +1,14 @@
+const { chromium } = require('/agent/repos/tmp-9d74054ee3be2b81/node_modules/@playwright/test');
+(async()=>{const b=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader-webgl','--ignore-gpu-blocklist']});const ctx=await b.newContext({viewport:{width:956,height:440},hasTouch:true,isMobile:true});const p=await ctx.newPage();
+await ctx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});
+await p.goto('http://127.0.0.1:4861/?audiolab=1');await p.waitForSelector('#audio-lab');await p.waitForTimeout(2500);
+console.log(await p.evaluate(async()=>{const c=new AudioContext();await c.resume();const a=c.currentTime;await new Promise(r=>setTimeout(r,1500));return {state:c.state,a,b:c.currentTime}}));
+const st=()=>p.evaluate(()=>document.querySelectorAll('#audio-lab [role=status]')[1].textContent);
+const xy=await p.evaluate(()=>{const tb=[...document.querySelectorAll('#audio-lab div')].find(d=>d.textContent.includes('rated')&&[...d.children].some(c=>c.textContent==='Copy report')&&d.style.position==='sticky');const bt=[...tb.querySelectorAll('button')].find(b=>b.textContent==='Copy report');bt.scrollIntoView({block:'center'});const r=bt.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
+const xy2=await p.evaluate(()=>{const tb=[...document.querySelectorAll('#audio-lab div')].filter(d=>d.style.position==='sticky')[0];const bt=[...tb.querySelectorAll('button')].find(b=>b.textContent==='Copy report');const r=bt.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,n:[...document.querySelectorAll('#audio-lab div')].filter(d=>d.style.position==='sticky').length}});
+console.log(JSON.stringify(xy2));
+await p.touchscreen.tap(xy2.x,xy2.y);await p.waitForTimeout(1000);
+console.log('status',await st());
+const rep=await p.evaluate(async()=>{const t=document.querySelector('#audio-lab textarea');if(t)return t.value;try{return await navigator.clipboard.readText()}catch(e){return 'clip-fail '+e.message}});
+require('fs').writeFileSync('/tmp/qa15/audiolab-report.txt',rep);console.log(rep.split('\n').length,'lines');
+await p.screenshot({path:'/tmp/qa15/audiolab-956x440-report.png'});await b.close();})();
