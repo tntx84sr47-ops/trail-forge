@@ -708,7 +708,8 @@ export function createTrees(game: Game, count: number): THREE.Group {
   trunkMesh.instanceMatrix.needsUpdate = true;
   trunkMesh.computeBoundingSphere();
   trunkMesh.frustumCulled = false;
-  group.add(trunkMesh);
+  // The crown meshes were constructed but never attached. Keep the fallback readable while GLBs load.
+  group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
   group.name = 'trees';
   return group;
 }
