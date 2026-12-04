@@ -9,7 +9,7 @@
  *  - everything lives in `state.market.prod` and is saved with the world (restart resumes where it stopped).
  * The first site: sawmill, recipe craft_plank (1 wood → 2 planks, 2 s per unit per worker), so 100 wood → 200 planks.
  */
-import type { GameEvent, GameState } from './types.ts';
+import type { GameEvent, GameState, NpcState } from './types.ts';
 import { RECIPES, type ItemId } from './data.ts';
 import { addItem, itemQty, takeItem } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
@@ -22,16 +22,20 @@ export interface SiteKind {
   outCap: number;
   /** Coins per unit of work, paid to the village treasury as the unit finishes. */
   wage: number;
+  /** E09: village professions that volunteer for this site. */
+  crew: string[];
+  /** E09: work speed by profession (default 1). */
+  skill?: Record<string, number>;
 }
 export const SITE_KINDS: Record<string, SiteKind> = {
-  sawmill: { recipe: 'craft_plank', slots: 2, outCap: 1000, wage: 0.2 },
+  sawmill: { recipe: 'craft_plank', slots: 2, outCap: 1000, wage: 0.2, crew: ['lumberjack', 'builder', 'porter'], skill: { lumberjack: 1.25 } },
 };
 export const MAX_UNITS = 500;
 export const MAX_JOBS = 3; // open jobs per member per site
 /** Longest stretch of sim time one tick catches up (a paused / restarted world never jumps further at once). */
 export const MAX_CATCHUP = 3600;
 
-export type JobState = 'queued' | 'running' | 'blocked';
+export type JobState = 'queued' | 'running' | 'blocked' | 'idle';
 export interface Job {
   id: string;
   site: string;
@@ -40,7 +44,7 @@ export interface Job {
   units: number;
   /** Units finished (inputs consumed, output boxed, wage paid). */
   done: number;
-  /** Seconds of work into the current unit. */
+  /** Work-seconds into the current unit (a faster worker adds more per second). */
   prog: number;
   /** Inputs still reserved for the units not done yet. */
   res: Record<string, number>;
@@ -56,6 +60,8 @@ export interface Prod {
   jobs: Job[];
   /** pid → site → item → qty: finished output waiting to be claimed at the site. */
   box: Record<string, Record<string, Record<string, number>>>;
+  /** E09: wages earned per village worker (a statistic: the coins themselves are in the village treasury). */
+  earn?: Record<string, number>;
 }
 
 export type JobCommand =
@@ -191,6 +197,43 @@ export function jobClaim(state: GameState, env: Env, cmd: Extract<JobCommand, { 
 }
 
 /**
+ * E09: who may work. Adults only (never a child or an elder, by role or profession), not hired by a player, not knocked
+ * out, not hostile. Volunteering is by profession (SiteKind.crew).
+ */
+export function canWork(n: NpcState): boolean {
+  if (n.role === 'child' || n.role === 'elder' || n.profession === 'child' || n.profession === 'elder') return false;
+  return !(n.hiredT > 0) && !(n.knockedOutT > 0) && !n.hostile;
+}
+export interface CrewMember {
+  id: string;
+  profession: string;
+  speed: number;
+}
+/**
+ * E09: the crew of every site with work to do, recomputed each tick (stable order by NPC id, so it is deterministic and
+ * survives save / load). One person works at one site at a time (no double shift); a site gets at most `slots` people.
+ */
+export function crews(state: GameState, sites: Iterable<string>): Map<string, CrewMember[]> {
+  const taken = new Set<string>();
+  const out = new Map<string, CrewMember[]>();
+  for (const site of [...new Set(sites)].sort()) {
+    const si = siteInfo(state, site);
+    if (!si) continue;
+    const list: CrewMember[] = [];
+    const pool = state.npcs
+      .filter((n) => n.villageId === si.v && si.spec.crew.includes(n.profession) && canWork(n) && !taken.has(n.id))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    for (const n of pool) {
+      if (list.length >= si.spec.slots) break;
+      taken.add(n.id);
+      list.push({ id: n.id, profession: n.profession, speed: si.spec.skill?.[n.profession] ?? 1 });
+    }
+    out.set(site, list);
+  }
+  return out;
+}
+
+/**
  * World tick. Per site the first `slots` jobs (FIFO) work; each finished unit consumes its reserved inputs, boxes the
  * output and pays its wage, exactly once. Arithmetic, no per-second loop: a long gap costs the same as a short one.
  */
@@ -203,13 +246,20 @@ export function tickJobs(state: GameState, env: Env): void {
   const bySite = new Map<string, Job[]>();
   for (const j of p.jobs) bySite.set(j.site, [...(bySite.get(j.site) ?? []), j]);
   const finished: Job[] = [];
+  const crewOf = crews(state, bySite.keys());
   for (const [site, jobs] of bySite) {
     const si = siteInfo(state, site);
     if (!si) continue;
     const vil = state.villages.find((x) => x.id === si.v)!;
+    const crew = crewOf.get(site) ?? [];
     for (const [i, j] of jobs.entries()) {
       if (i >= si.spec.slots) {
         j.state = 'queued';
+        continue;
+      }
+      const w = crew[i];
+      if (!w) {
+        j.state = 'idle'; // a slot but nobody to work it (everyone busy, hired, resting): the job just waits
         continue;
       }
       const rec = recipeOf(j.recipe);
@@ -217,7 +267,8 @@ export function tickJobs(state: GameState, env: Env): void {
       const T = unitTime(j.recipe);
       const left = j.units - j.done;
       const room = Math.floor((si.spec.outCap - siteStored(p, site)) / rec.qty);
-      let k = Math.min(left, Math.floor((j.prog + dt) / T));
+      const work = dt * w.speed;
+      let k = Math.min(left, Math.floor((j.prog + work) / T));
       const blocked = k > room;
       k = Math.max(0, Math.min(k, room));
       if (k > 0) {
@@ -227,6 +278,7 @@ export function tickJobs(state: GameState, env: Env): void {
         const pay = wageDue(si.spec, j.units, j.done + k) - wageDue(si.spec, j.units, j.done);
         j.esc -= pay;
         vil.stock.coins += pay;
+        if (pay > 0) (p.earn ??= {})[w.id] = (p.earn[w.id] ?? 0) + pay;
         j.done += k;
       }
       if (j.done >= j.units) {
@@ -239,7 +291,7 @@ export function tickJobs(state: GameState, env: Env): void {
         j.prog = T; // the unit is ready, waiting for room
       } else {
         j.state = 'running';
-        j.prog = k > 0 ? (j.prog + dt) - k * T : j.prog + dt;
+        j.prog = k > 0 ? j.prog + work - k * T : j.prog + work;
       }
     }
   }
@@ -263,7 +315,9 @@ export function jobView(state: GameState, pid: string, site: string) {
     ahead += rest;
     return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)) };
   });
+  const crew = si ? (crews(state, [site]).get(site) ?? []) : [];
   return {
+    crew,
     site: si ? { id: site, kind: si.kind, village: si.v, near: state.activeId === pid ? nearSite(state, si.v) : null, slots: si.spec.slots, outCap: si.spec.outCap, stored: p ? siteStored(p, site) : 0, recipe: si.spec.recipe, wagePerUnit: si.spec.wage } : null,
     jobs: rows,
     box: { ...(p?.box[pid]?.[site] ?? {}) },
