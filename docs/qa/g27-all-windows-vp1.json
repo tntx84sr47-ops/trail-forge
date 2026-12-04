@@ -1,0 +1,2760 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":297,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":822,\"t\":6,\"r\":866,\"b\":46}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":297,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":822,\"t\":6,\"r\":866,\"b\":46}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "touch scroll reaches the bottom",
+      "status": "FAIL",
+      "note": "left=91"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":0,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":595,\"t\":22,\"r\":639,\"b\":66}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=380 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "menu",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":0,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "menu",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "menu",
+      "check": "close control on screen",
+      "status": "FAIL",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "menu",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=380 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "menu",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "menu",
+      "check": "has a close control",
+      "status": "FAIL"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":303}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=294 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":367}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=358 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":379}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=370 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":371}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=238 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":0,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":838,\"t\":6,\"r\":864,\"b\":46}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":170}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=161 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":47,\"t\":6,\"r\":827,\"b\":223}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":770,\"t\":15,\"r\":814,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=214 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":47,\"t\":6,\"r\":827,\"b\":225}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":770,\"t\":15,\"r\":814,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=216 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":488,\"t\":6,\"r\":868,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":499,\"t\":345,\"r\":857,\"b\":389}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=389 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":179}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=170 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":297,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":822,\"t\":6,\"r\":866,\"b\":46}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":297,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":822,\"t\":6,\"r\":866,\"b\":46}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "touch scroll reaches the bottom",
+      "status": "FAIL",
+      "note": "left=100"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":0,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":595,\"t\":22,\"r\":639,\"b\":66}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=380 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":0,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "close control on screen",
+      "status": "FAIL",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=380 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "has a close control",
+      "status": "FAIL"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "touch scroll reaches the bottom",
+      "status": "FAIL",
+      "note": "left=256"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":333}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=324 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":367}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=358 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":379}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=370 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":389}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=254 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":0,\"t\":0,\"r\":874,\"b\":402}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":838,\"t\":6,\"r\":864,\"b\":46}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":172}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=163 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=387 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":47,\"t\":6,\"r\":827,\"b\":224}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":770,\"t\":15,\"r\":814,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=215 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":47,\"t\":6,\"r\":827,\"b\":225}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":770,\"t\":15,\"r\":814,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=216 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":488,\"t\":6,\"r\":868,\"b\":396}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":499,\"t\":345,\"r\":857,\"b\":389}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=389 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "touch scroll reaches the bottom",
+      "status": "PASS",
+      "note": "left=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "window inside viewport",
+      "status": "PASS",
+      "note": "{\"l\":177,\"t\":6,\"r\":697,\"b\":181}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "scrollW-clientW=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "close control on screen",
+      "status": "PASS",
+      "note": "{\"l\":640,\"t\":15,\"r\":684,\"b\":59}"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "footer inside viewport",
+      "status": "PASS",
+      "note": "bottom=172 vh=402"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "close topmost at centre",
+      "status": "PASS"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "real tap on close closes",
+      "status": "PASS",
+      "note": "panel=null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "-",
+      "panel": "-",
+      "check": "no page errors",
+      "status": "PASS",
+      "note": ""
+    }
+  ]
+}
