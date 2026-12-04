@@ -69,6 +69,12 @@ function prep(tex: THREE.Texture) {
  * and named parts (cast, ponytail) that other code looks up.
  */
 export function mergeStatic(root: THREE.Object3D, hips: THREE.Object3D, skip: THREE.Object3D[] = []) {
+  return withFamilyRender(root, hips, skip, () => mergeStaticImpl(root, hips, skip));
+}
+
+import { withFamilyRender } from '../render/gfx/family-render';
+
+function mergeStaticImpl(root: THREE.Object3D, hips: THREE.Object3D, skip: THREE.Object3D[]) {
   root.updateMatrixWorld(true);
   const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.03 });
   const containers: THREE.Object3D[] = [hips];
