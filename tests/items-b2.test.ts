@@ -114,3 +114,26 @@ describe('B2 cohort simulation (novice 1/5, mid 15/30, endgame 150; owner: 150 c
     expect(carryCapacity(1e9)).toBeLessThan(80.01);
   });
 });
+
+describe('B2 old save fixture (real save code from main 0174c11, before ITEMS B1/B2)', () => {
+  it('loads: level/fraction kept, gear becomes full-condition instances, crate untouched, nothing lost', async () => {
+    const fs = await import('node:fs');
+    const code = fs.readFileSync(new URL('./fixtures/items-legacy-save-0174c11.txt', import.meta.url), 'utf8');
+    const g = createGame({ seed: 9 });
+    applySaveBlob(g.state, deserializeSave(code)!);
+    const v = g.state.vitals;
+    expect([v.level, v.xp, v.xpToNext]).toEqual([30, 491, 982]);
+    expect(v.hp).toBe(300);
+    const vests = g.state.inventory.filter((r) => r.id === 'hide_vest');
+    expect(vests.length).toBe(2);
+    for (const r of vests) expect([r.g, r.dur, typeof r.uid]).toEqual([0, 100, 'string']);
+    const bag = g.state.inventory.find((r) => r.id === 'ranger_bag')!;
+    expect([bag.g, bag.dur, typeof bag.uid]).toEqual([3, 77, 'string']);
+    expect(g.state.equipment.feet).toBe('trail_boots');
+    expect(g.state.equipQ!.feet!.dur).toBe(100);
+    const crate = g.state.builds.find((b) => b.uid === 'cx')!;
+    expect(crate.store!.slots).toEqual([{ id: 'wood', qty: 12 }, { id: 'hide_vest', qty: 1 }]);
+    const uids = g.state.inventory.filter((r) => r.uid).map((r) => r.uid);
+    expect(new Set(uids).size).toBe(uids.length);
+  });
+});

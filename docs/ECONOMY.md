@@ -1,4 +1,4 @@
-# PROGRESSION-2 — integrated (ITEMS B2)
+# ECONOMY — PROGRESSION-2 (ITEMS I1 / B2)
 
 Model: `shared/progression.ts`, exact copy of the ChatGPT candidate `PROGRESSION-2-CURVES.patch` (b9f0df4), **not** the old linear 36103bcb.
 XP cost at level L: L=1 → 40; L≥2 → 36+18L+(L−2)(L−1)/2 (convex). Power m(L,k)=(L−1)/(L−1+k) (diminishing, bounded). **No level ceiling.**
