@@ -1,6 +1,8 @@
 import type { MapId } from './types.ts';
 import t2 from '../data/terrain-v2.json';
 import { repairV2Lake } from './lake-profile.ts';
+import { computeStorySites } from './story.ts';
+import { createWorld2Model, type World2Model } from './world/model.ts';
 
 export function hash(n: number): number {
   const x = Math.sin(n * 127.1) * 43758.5453;
@@ -41,6 +43,8 @@ export interface HeightContext {
   lakeRadius: number;
   lake: { x: number; y: number; z: number };
   camp: { x: number; y: number; z: number };
+  /** World v2 only: roads, rivers, regions and authored anchors (shared/world/model.ts); heightAt already includes them. */
+  world2?: World2Model;
 }
 
 /** World v2 (T-26): the 2×2 km map. Large-scale elevation per region (data/world-map.json), local detail from the old noise, camp and lake bowl unchanged. */
@@ -59,11 +63,13 @@ function regionElevation(x: number, z: number, seed: number): number {
   const bg = 0.035;
   let sum = bg * (47 + 18 * fbm(x * 0.0025, z * 0.0025, seed + 23));
   let wsum = bg;
+  // same value for every region: computed once (T-36 perf, identical output)
+  const s0 = Math.min(1, Math.max(0, 0.2 + 0.8 * fbm(x * 0.0035 + 5, z * 0.0035, seed + 11)));
   for (const r of T2_REGIONS) {
     const d = Math.hypot(x - r.centre[0], z - r.centre[1]);
     const w = Math.exp(-((d / (r.rad * 1.15)) ** 2));
     const [lo, hi] = r.elevation;
-    let s = Math.min(1, Math.max(0, 0.2 + 0.8 * fbm(x * 0.0035 + 5, z * 0.0035, seed + 11)));
+    let s = s0;
     // the ridge climbs towards its summit in the north-west
     if (r.id === 'ridge') s = Math.min(1, Math.max(0, 1 - Math.hypot(x + 720, z + 640) / 520)) * 0.75 + s * 0.25;
     sum += w * (lo + (hi - lo) * s);
@@ -76,6 +82,7 @@ export function createHeightContext(seed: number, mapId: MapId, worldV: 1 | 2 = 
   const camp = { x: 0, y: 0, z: 0 };
   const lake = { x: 180, y: 0, z: -120 };
 
+  const e0 = worldV === 2 ? regionElevation(0, 0, seed) : 0;
   const heightAt = (x: number, z: number): number => {
     const dx = x - lake.x;
     const dz = z - lake.z;
@@ -86,7 +93,7 @@ export function createHeightContext(seed: number, mapId: MapId, worldV: 1 | 2 = 
     const florida = mapId === 'florida' ? Math.sin(x * 0.01) * 2 + 1 : 0;
     const base = 8 + rolling + ridges + florida;
     if (worldV === 2) {
-      const e = regionElevation(x, z, seed) - regionElevation(0, 0, seed);
+      const e = regionElevation(x, z, seed) - e0;
       // keep the old rolling detail but small where the land is already shaped by the region
       const detail = rolling * 0.55 + ridges * 0.9;
       // never let the coast sink below the lake plane (a separate sea plane comes later)
@@ -107,5 +114,20 @@ export function createHeightContext(seed: number, mapId: MapId, worldV: 1 | 2 = 
 
   const ctx: HeightContext = { heightAt, waterLevel, lakeRadius, lake, camp };
   // v2 is unreleased/opt-in, so the repaired lake bed (ChatGPT T26-LAKE-CANDIDATE) applies directly; v1 is untouched.
-  return worldV === 2 ? repairV2Lake(ctx, seed) : ctx;
+  return worldV === 2 ? withWorld2(repairV2Lake(ctx, seed), seed, mapId) : ctx;
+}
+
+const W2_CACHE = new Map<string, HeightContext>();
+
+/** T-36: carve rivers and flatten roads from data/world-map.json into the v2 ground. Memoised per seed (client and rules share it). */
+function withWorld2(base: HeightContext, seed: number, mapId: MapId): HeightContext {
+  const key = `${seed}|${mapId}`;
+  const hit = W2_CACHE.get(key);
+  if (hit) return hit;
+  const stream = computeStorySites(base.camp, base.lake, base.heightAt, base.waterLevel).stream;
+  const world2 = createWorld2Model(seed, { baseHeightAt: base.heightAt, lake: base.lake, lakeRadius: base.lakeRadius, waterLevel: base.waterLevel, stream });
+  const ctx: HeightContext = { ...base, heightAt: world2.heightAt, world2 };
+  if (W2_CACHE.size > 6) W2_CACHE.delete(W2_CACHE.keys().next().value!);
+  W2_CACHE.set(key, ctx);
+  return ctx;
 }

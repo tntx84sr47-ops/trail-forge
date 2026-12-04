@@ -1124,6 +1124,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   };
   type TickScope = 'all' | 'world' | 'player';
   const tickScoped = (dt: number, scope: TickScope): void => {
+      // ==== WORLD begin ====
+      if (worldV === 2 && !(dt > 0)) return; // client's first rAF dt can be negative (-6 s on v2 load) = 110 m/s launch; v1 untouched
+      // ==== WORLD end ====
       const W = scope !== 'player';
       const P = scope !== 'world';
       const isHost = !!state.players[state.activeId]?.host;
@@ -1454,7 +1457,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       p.position.x += p.velocity.x * dt;
       p.position.z += p.velocity.z * dt;
       p.position.y += p.velocity.y * dt;
-      const half = 800;
+      // ==== WORLD begin ====
+      const half = worldV === 2 ? 990 : 800; // v2 = WORLD2_PLAY_HALF (shared/world/model.ts)
+      // ==== WORLD end ====
       p.position.x = Math.max(-half, Math.min(half, p.position.x));
       p.position.z = Math.max(-half, Math.min(half, p.position.z));
 
