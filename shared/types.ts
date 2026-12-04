@@ -448,6 +448,7 @@ export const SLICE_KEYS = [
   'panel',
   'dialog',
   'walkTarget',
+  'equipment', 'equipQ', // ==== ITEMS ==== I2: worn gear belongs to one member (was shared by the whole room)
 ] as const;
 export type SliceKey = (typeof SLICE_KEYS)[number];
 export type PlayerSlice = Pick<GameState, SliceKey> & {

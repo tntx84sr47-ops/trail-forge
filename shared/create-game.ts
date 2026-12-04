@@ -1,7 +1,7 @@
 /** Shared game core — no DOM. */
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
-import { armorHit, craftOutput, itemsCommand, itemsTick, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
+import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
 import { gainXpP2, levelPower, normalizeAllExperience } from './progression.ts'; // ==== ITEMS ====
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
@@ -3817,6 +3817,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       markVillageLandmarks(state.villages);
       migrateBuilds(state);
       normalizeAllExperience(state); // ==== ITEMS ==== PROGRESSION-2 legacy fractional progress (room restore)
+      sliceWorn(state); // ==== ITEMS ==== I2 old rooms: every member gets own worn-gear fields
       state.labor.lastWallMs = Date.now();
       for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
       weatherT = parsed.weatherT;

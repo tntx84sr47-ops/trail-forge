@@ -5,6 +5,7 @@ import path from 'node:path';
 import { WebSocketServer } from 'ws';
 import { addItem, type ItemId } from '../../shared/index.ts';
 import { activate, emitSignal, ensureQuests } from '../../shared/quests.ts';
+import { checkInvariants, ledger } from '../../shared/invariants.ts'; // ==== ITEMS ==== I2
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
@@ -29,7 +30,7 @@ const store: Store = {
 
 const hub = new Hub(store);
 await hub.init();
-/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room, /tf-test/quest?room&done=a,b&signal=k&n=1 (T-22: mark quests done / emit one signal), /tf-test/crate?room&id&x&z&access (T-23: drop a crate owned by `id`), /tf-test/builds?room (T-23: placed builds with contents and the change log), /tf-test/res?room&rid&kind&x&z&hp (QA: push a resource node, e.g. a carcass). Never on in production. */
+/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room, /tf-test/quest?room&done=a,b&signal=k&n=1 (T-22: mark quests done / emit one signal), /tf-test/crate?room&id&x&z&access (T-23: drop a crate owned by `id`), /tf-test/builds?room (T-23: placed builds with contents and the change log), /tf-test/res?room&rid&kind&x&z&hp (QA: push a resource node, e.g. a carcass), /tf-test/invariants?room (I2: item/coin invariants + ledger). Never on in production. */
 function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {
   const u = new URL(req.url ?? '/', 'http://x');
   if (!u.pathname.startsWith('/tf-test/')) return false;
@@ -115,6 +116,10 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
     res.end('{"ok":true}');
     return true;
   }
+  if (u.pathname === '/tf-test/invariants') { // ==== ITEMS ==== I2: economy invariants + ledger of the live room
+    res.end(JSON.stringify({ ok: true, issues: checkInvariants(st), ledger: ledger(st) }));
+    return true;
+  } // ==== ITEMS end ====
   if (u.pathname === '/tf-test/builds') {
     res.end(JSON.stringify({ ok: true, builds: st.builds.filter((b) => b.id === 'crate'), log: (st as unknown as { changeLog?: unknown }).changeLog ?? null }));
     return true;
