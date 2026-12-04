@@ -159,6 +159,9 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
         radius=Math.max(radius,chain+local.center.length()+local.radius);
       }
       merged=mergeGeometries(geos,false);
+    }catch{
+      // Unsupported geometry or merge failure leaves the original bucket visible.
+      stats.skipped+=list.length;continue;
     }finally{for(const g of geos)g.dispose();}
     if(!merged){stats.skipped+=list.length;continue;}
     const mesh=new THREE.SkinnedMesh(merged,material);
@@ -167,14 +170,21 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
     mesh.receiveShadow=list[0]!.mesh.receiveShadow;
     mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(),radius+.5);
     mesh.frustumCulled=true;
-    for(let i=0;i<bones.length;i++)parents[i]!.add(bones[i]!);
-    body.add(mesh);
-    body.updateWorldMatrix(true,true);
-    const skeleton=new THREE.Skeleton(bones);
-    mesh.bind(skeleton);
+    let skeleton:THREE.Skeleton|undefined;
+    try{
+      for(let i=0;i<bones.length;i++)parents[i]!.add(bones[i]!);
+      body.add(mesh);
+      body.updateWorldMatrix(true,true);
+      skeleton=new THREE.Skeleton(bones);
+      mesh.bind(skeleton);
+    }catch{
+      mesh.removeFromParent();for(const b of bones)b.removeFromParent();
+      skeleton?.dispose();merged.dispose();stats.skipped+=list.length;continue;
+    }
+    const ownedSkeleton=skeleton;
     let freed=false;
     // Existing disposeRig disposes geometry; also release the bone texture once.
-    const release=()=>{if(freed)return;freed=true;skeleton.dispose();};
+    const release=()=>{if(freed)return;freed=true;ownedSkeleton.dispose();};
     merged.addEventListener('dispose',release);
     for(const x of list)x.mesh.visible=false;
     batches.push({mesh,bones,sources:list,release});
@@ -201,7 +211,9 @@ export function batchFamilyBody(body:THREE.Object3D,exclusions:readonly THREE.Ob
 export function familyRenderSetting(search:string):{tier:FamilyQuality;batch:boolean}|null{
   const value=new URLSearchParams(search).get('familylod');
   if(value==='low'||value==='medium'||value==='high')return{tier:value,batch:false};
-  if(value==='batch')return{tier:'medium',batch:true};
+  if(value==='batch'||value==='medium-batch')return{tier:'medium',batch:true};
+  if(value==='low-batch')return{tier:'low',batch:true};
+  if(value==='high-batch')return{tier:'high',batch:true};
   return null;
 }
 
@@ -211,4 +223,38 @@ export function beginFamilyRender(root:THREE.Object3D,search:string){
   const config=familyRenderSetting(search);
   if(!config)return null;
   return {config,geometry:retessellateFamilyPrimitives(root,config.tier)};
+}
+
+export interface FamilyRenderReport {
+  config:{tier:FamilyQuality;batch:boolean};
+  geometry:FamilyGeometryStats;
+  batch?:FamilyBatchStats;
+}
+const reports=new WeakMap<THREE.Object3D,FamilyRenderReport>();
+const handles=new WeakMap<THREE.Object3D,FamilyBatch>();
+let labSearch:string|undefined;
+/** Scoped synchronous override for tests/gallery; cannot leak into the next factory. */
+export function withFamilyRenderSearch<T>(search:string,create:()=>T):T{
+  const old=labSearch;labSearch=search;
+  try{return create();}finally{labSearch=old;}
+}
+/** One declared factory hook: wrap existing mergeStatic, no animation or game changes. */
+export function withFamilyRender<T>(root:THREE.Object3D,body:THREE.Object3D,skip:readonly THREE.Object3D[],merge:()=>T):T{
+  const search=labSearch??(typeof location==='undefined'?'':location.search);
+  const run=beginFamilyRender(root,search);
+  const value=merge();
+  if(run){
+    const report:FamilyRenderReport={config:run.config,geometry:run.geometry};
+    if(run.config.batch){
+      const handle=batchFamilyBody(body,skip);
+      handles.set(root,handle);report.batch=handle.stats;
+    }
+    reports.set(root,report);
+  }
+  return value;
+}
+export function familyRenderReport(root:THREE.Object3D):FamilyRenderReport|undefined{return reports.get(root);}
+/** Call before existing disposeRig when replacing/removing a companion. No shared maps disposed. */
+export function releaseFamilyRender(root:THREE.Object3D):void{
+  handles.get(root)?.dispose();handles.delete(root);reports.delete(root);
 }
