@@ -1,0 +1,96 @@
+[
+ {
+  "step": "start",
+  "bag": {
+   "wood": 24,
+   "stone": 12,
+   "fiber": 16,
+   "hide": 2,
+   "scrap": 4,
+   "hammer": 1
+  },
+  "drops": 0,
+  "builds": 20,
+  "panel": null
+ },
+ {
+  "step": "pile-on-ground",
+  "bag": {
+   "wood": 24,
+   "stone": 12,
+   "fiber": 16,
+   "hide": 2,
+   "scrap": 4,
+   "hammer": 1
+  },
+  "drops": 1,
+  "builds": 20,
+  "panel": null
+ },
+ {
+  "step": "picked-up",
+  "bag": {
+   "wood": 25,
+   "stone": 12,
+   "fiber": 16,
+   "hide": 2,
+   "scrap": 4,
+   "hammer": 1
+  },
+  "drops": 1,
+  "builds": 20,
+  "panel": null
+ },
+ {
+  "step": "crafted-plank",
+  "bag": {
+   "wood": 39,
+   "stone": 40,
+   "fiber": 40,
+   "hide": 2,
+   "scrap": 4,
+   "hammer": 1,
+   "rope": 40,
+   "plank": 42
+  },
+  "drops": 1,
+  "builds": 20,
+  "panel": "craftmap"
+ },
+ {
+  "step": "crate-built",
+  "bag": {
+   "wood": 36,
+   "stone": 40,
+   "fiber": 40,
+   "hide": 2,
+   "scrap": 4,
+   "hammer": 1,
+   "rope": 40,
+   "plank": 42
+  },
+  "drops": 1,
+  "builds": 21,
+  "panel": "build"
+ },
+ {
+  "step": "stored",
+  "bag": {
+   "stone": 40,
+   "fiber": 40,
+   "hide": 2,
+   "scrap": 4,
+   "hammer": 1,
+   "rope": 40,
+   "plank": 42
+  },
+  "drops": 1,
+  "builds": 21,
+  "panel": null
+ },
+ {
+  "step": "reloaded",
+  "crates": 1,
+  "wood": 36
+ }
+]
