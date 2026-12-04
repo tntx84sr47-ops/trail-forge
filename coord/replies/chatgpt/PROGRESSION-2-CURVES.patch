@@ -1,0 +1,97 @@
+diff --git a/shared/progression.ts b/shared/progression.ts
+new file mode 100644
+--- /dev/null
++++ b/shared/progression.ts
+@@ -0,0 +1,51 @@
++/** PROGRESSION-2 candidate: convex XP cost + concave power. No gameplay level ceiling.
++ * BigInt is local math only; state remains JSON numbers. Numeric guard is not a game cap.
++ */
++const MAX=Number.MAX_SAFE_INTEGER;
++const MAX_BIG=BigInt(MAX);
++export function validLevel(n:number):number{return Number.isSafeInteger(n)&&n>=1?n:1;}
++function safeXp(n:number):number{return Number.isFinite(n)&&n>=0?Math.min(MAX,Math.floor(n)):0;}
++export function legacyRequiredXp(level:number):number{return level===1?40:36+18*level;}
++function costBig(level:number):bigint{
++ const n=BigInt(validLevel(level));
++ return n===1n?40n:36n+18n*n+(n-2n)*(n-1n)/2n;
++}
++function prefixBig(level:number):bigint{
++ const n=BigInt(validLevel(level));
++ return n<=1n?0n:40n+9n*(n-2n)*(n+5n)+(n-2n)*(n-1n)*(n-3n)/6n;
++}
++export function requiredXp(level:number):number{return Number(costBig(level)>MAX_BIG?MAX_BIG:costBig(level));}
++export function xpAtLevel(level:number):number{
++ const n=prefixBig(level);return n>MAX_BIG?Infinity:Number(n);
++}
++export function advanceExperience(level:number,xp:number,award:number){
++ const current=validLevel(level),progress=safeXp(xp),gain=safeXp(award);
++ const sum=prefixBig(current)+BigInt(progress)+BigInt(gain);
++ const total=sum>MAX_BIG?MAX_BIG:sum;
++ let lo=1,hi=2;
++ while(prefixBig(hi)<=total)hi*=2;
++ while(hi-lo>1){const mid=lo+Math.floor((hi-lo)/2);if(prefixBig(mid)<=total)lo=mid;else hi=mid;}
++ return {level:lo,xp:Number(total-prefixBig(lo)),xpToNext:requiredXp(lo)};
++}
++/** Keep level and fraction of next level for known legacy curve saves. Unknown thresholds never mint XP. */
++export function normalizeExperience(v:{level:number;xp:number;xpToNext:number}){
++ const l=validLevel(v.level),next=requiredXp(l),old=legacyRequiredXp(l);
++ let xp=safeXp(v.xp);
++ if(Number.isSafeInteger(old)&&old>0&&v.xpToNext===old&&next!==old&&xp<old){
++  xp=Number(BigInt(xp)*BigInt(next)/BigInt(old));
++ }
++ Object.assign(v,advanceExperience(l,xp,0));
++}
++export function mastery(level:number,k:number):number{
++ const x=validLevel(level)-1;
++ return Number.isFinite(k)&&k>0?x/(x+k):0;
++}
++export function levelPower(level:number){
++ const m26=mastery(level,26),m45=mastery(level,45),m55=mastery(level,55);
++ return {maxHp:100+550*m26,maxStamina:100+400*m26,maxLp:100+400*m26,
++  regenMul:1+1.4*m45,decayMul:1-.65*m45,bagSlots:16+Math.floor(32*m45),
++  gatherBonus:2*m45,gatherSpeed:1+2*m45,gatherYield:1+m55,
++  animalDamage:1+m45,breathSec:20+40*m45,
++  // Proposed arena PvP level-only factors; NOT wired into existing combat.
++  pvpHp:1+.8*m45,pvpDamage:1+.5*m45};
++}
+diff --git a/tests/progression-curves.test.ts b/tests/progression-curves.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/progression-curves.test.ts
+@@ -0,0 +1,36 @@
++import {describe,it,expect} from 'vitest';
++import {advanceExperience,requiredXp,xpAtLevel,normalizeExperience,levelPower} from '../shared/progression.ts';
++describe('PROGRESSION-2 convex XP, diminishing power',()=>{
++ it('keeps early costs and crosses old level ceilings with exact remainder',()=>{
++  expect(requiredXp(1)).toBe(40);expect(requiredXp(2)).toBe(72);
++  for(const n of [3,30,50,150,1000,100000]){
++   expect(xpAtLevel(n+1)-xpAtLevel(n)).toBe(requiredXp(n));
++   expect(advanceExperience(n,requiredXp(n)-1,1)).toEqual({level:n+1,xp:0,xpToNext:requiredXp(n+1)});
++  }
++ });
++ it('preserves legacy fractional progress and is idempotent',()=>{
++  const v={level:30,xp:288,xpToNext:576};
++  normalizeExperience(v);expect(v).toEqual({level:30,xp:491,xpToNext:982});
++  normalizeExperience(v);expect(v).toEqual({level:30,xp:491,xpToNext:982});
++ });
++ it('is convex in XP after level 2 and concave in HP',()=>{
++  for(let l=2;l<1000;l++){
++   expect(requiredXp(l+2)-requiredXp(l+1)).toBeGreaterThan(requiredXp(l+1)-requiredXp(l));
++   expect(levelPower(l+2).maxHp-levelPower(l+1).maxHp).toBeLessThan(levelPower(l+1).maxHp-levelPower(l).maxHp);
++  }
++ });
++ it('veterans are strong but level-derived power has a finite ceiling',()=>{
++  expect(levelPower(30).maxHp).toBe(390);
++  expect(levelPower(150).maxHp).toBeGreaterThan(500);
++  expect(levelPower(150).maxHp/levelPower(15).maxHp).toBeGreaterThan(1.9);
++  const p=levelPower(1000000);
++  expect(p.maxHp).toBeLessThan(650);expect(p.animalDamage).toBeLessThan(2);
++  expect(p.gatherSpeed).toBeLessThan(3);expect(p.gatherYield).toBeLessThan(2);
++  expect(p.pvpHp*p.pvpDamage).toBeLessThan(2.7);
++ });
++ it('handles numeric guard safely and repairs corrupt inputs',()=>{
++  const v=advanceExperience(1,0,Number.MAX_SAFE_INTEGER);
++  expect(v.level).toBeGreaterThan(100000);expect(v.xp).toBeLessThan(v.xpToNext);
++  expect(advanceExperience(NaN,NaN,NaN)).toEqual({level:1,xp:0,xpToNext:40});
++ });
++});
