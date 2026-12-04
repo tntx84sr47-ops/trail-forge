@@ -164,24 +164,25 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     return model;
   };
 
-  function draw(): void {
-    const g = getGame();
-    const w = getModel(g);
-    if (!w) return;
+  // Static layer (ground, regions, water, trails, names, villages, found places) is drawn once per
+  // size / language / discovery change into an offscreen canvas; a frame only blits it and adds the live marks.
+  const base = document.createElement('canvas');
+  let baseKey = '';
+
+  function geometry(w: World2Model) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
-    canvas.style.width = canvas.style.height = `${side}px`;
-    canvas.width = canvas.height = Math.round(side * dpr);
-    const ctx = canvas.getContext('2d')!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const b = w.bounds;
     const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ);
     const k = side / (2 * half);
-    const X = (x: number) => (x + half) * k;
-    const Z = (z: number) => (z + half) * k;
-    title.textContent = L('Карта мира', 'World map');
+    return { dpr, side, k, X: (x: number) => (x + half) * k, Z: (z: number) => (z + half) * k };
+  }
 
-    // ground and regions
+  function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
+    const { dpr, side, k, X, Z } = geo;
+    base.width = base.height = Math.round(side * dpr);
+    const ctx = base.getContext('2d')!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#e9dcb8';
     ctx.fillRect(0, 0, side, side);
     for (const r of regionList()) {
@@ -196,7 +197,6 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    // lake and rivers
     const st = g.state;
     ctx.fillStyle = '#6fa8c8';
     ctx.beginPath();
@@ -211,7 +211,6 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       r.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Z(p.z)) : ctx.moveTo(X(p.x), Z(p.z))));
       ctx.stroke();
     }
-    // trails
     for (const r of w.roads) {
       ctx.strokeStyle = ROAD_COLOR[r.surface] ?? '#9b7448';
       ctx.lineWidth = r.surface === 'bridge_or_ferry' ? 2.5 : 2;
@@ -221,23 +220,27 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    // region names
+    // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `italic 600 ${Math.round(side / 34)}px Georgia, serif`;
+    ctx.font = `italic 600 ${Math.round(side / 36)}px Georgia, serif`;
     ctx.fillStyle = 'rgba(70,50,25,.55)';
     for (const r of regionList()) {
-      const n = REGION_NAME[r.id];
-      if (n) ctx.fillText(L(n[0], n[1]), X(r.centre[0]), Z(r.centre[1]) - side / 40);
+      const n = r.name ?? { ru: REGION_NAME[r.id]?.[0] ?? r.id, en: REGION_NAME[r.id]?.[1] ?? r.id };
+      ctx.fillText(L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40);
     }
-    // places
-    ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
+    // places: only those the family has found (fog of war, `discovered` = poi:<id>)
     for (const p of w.poi) {
+      if (!found.has(p.id)) continue;
       ctx.fillStyle = '#6b4a24';
+      ctx.strokeStyle = '#f6ecd2';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(X(p.x), Z(p.z), 2.5, 0, Math.PI * 2);
+      ctx.arc(X(p.x), Z(p.z), 3.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
+    ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
@@ -257,11 +260,41 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillStyle = '#3d2a14';
       ctx.fillText(n ? L(n[0], n[1]) : v.id, x, z + 14);
     }
-    // camp
     ctx.fillStyle = '#e07b2a';
     star(ctx, X(st.camp.x), Z(st.camp.z), 7);
     ctx.fillStyle = '#3d2a14';
     ctx.fillText(L('Лагерь', 'Camp'), X(st.camp.x), Z(st.camp.z) + 14);
+  }
+
+  function draw(): void {
+    const t0 = performance.now();
+    const g = getGame();
+    const w = getModel(g);
+    if (!w) return;
+    const geo = geometry(w);
+    const { dpr, side, X, Z } = geo;
+    const st = g.state;
+    const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}`;
+    if (key !== baseKey) {
+      const s0 = performance.now();
+      drawStatic(g, w, geo, found);
+      baseKey = key;
+      canvas.dataset.staticMs = (performance.now() - s0).toFixed(2);
+    }
+    canvas.dataset.found = String(found.size);
+    canvas.dataset.lang = getLocale();
+    if (canvas.width !== base.width) {
+      canvas.style.width = canvas.style.height = `${side}px`;
+      canvas.width = canvas.height = base.width;
+    }
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(base, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    title.textContent = L('Карта мира', 'World map');
 
     // quest goal: the same target the quest bar points to (site, village to enter, or the chapter village)
     const t = performance.now() / 1000;
@@ -280,21 +313,27 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
     }
 
-    // members: others as dots, you as an arrow
+    // family: others green when online, grey when offline (offline characters stay in the world, invulnerable)
     ctx.font = `600 ${Math.round(side / 50)}px system-ui`;
     let n = 1;
+    let others = 0;
     for (const [id, m] of Object.entries(st.players ?? {})) {
       if (id === st.activeId) continue;
       const p = st.slices[id]?.player.position;
       if (!p) continue;
       n++;
-      ctx.fillStyle = m.online ? '#2f6fd0' : '#8a8a8a';
+      others++;
+      ctx.fillStyle = m.online ? '#2e9d3a' : '#8a8a8a';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(X(p.x), Z(p.z), 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#1d3a6a';
-      ctx.fillText(L(`Игрок ${n}`, `Player ${n}`), X(p.x), Z(p.z) - 11);
+      ctx.stroke();
+      ctx.fillStyle = m.online ? '#1d5a24' : '#555';
+      ctx.fillText(L(`Игрок ${n}`, `Player ${n}`) + (m.online ? '' : L(' (не в сети)', ' (offline)')), X(p.x), Z(p.z) - 11);
     }
+    canvas.dataset.others = String(others);
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
@@ -316,6 +355,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.fillStyle = '#7a1610';
     ctx.font = `700 ${Math.round(side / 46)}px system-ui`;
     ctx.fillText(L('Вы', 'You'), px, pz + 16);
+    canvas.dataset.ms = (performance.now() - t0).toFixed(2);
   }
 
   const api: MapV2 = {

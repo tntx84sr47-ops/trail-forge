@@ -89,6 +89,27 @@ function modelOf(ctx: World2Ctx): World2Model | null {
 export const PREDATOR_SAFE_GAP = 30;
 const PREDATORS = new Set(['wolf', 'boar']);
 
+/**
+ * Deterministic quota pick: the kind furthest below its share of the mix so far (cells counted, not nodes);
+ * `u` only breaks ties, so the region's kinds follow the table closely however few cells it has.
+ */
+function pickQuota(mix: Record<string, number>, seen: Record<string, number>, u: number): string {
+  const keys = Object.keys(mix);
+  const total = keys.reduce((a, k) => a + mix[k]!, 0);
+  const n = keys.reduce((a, k) => a + (seen[k] ?? 0), 0) + 1;
+  let best = keys[0]!;
+  let bestGap = -Infinity;
+  keys.forEach((k, i) => {
+    const gap = (mix[k]! / total) * n - (seen[k] ?? 0) + ((u + i * 0.618) % 1) * 1e-3;
+    if (gap > bestGap) {
+      bestGap = gap;
+      best = k;
+    }
+  });
+  seen[best] = (seen[best] ?? 0) + 1;
+  return best;
+}
+
 const pickWeighted = (mix: Record<string, number>, u: number): string => {
   const keys = Object.keys(mix);
   const total = keys.reduce((a, k) => a + mix[k]!, 0);
@@ -128,6 +149,8 @@ const P_FAUNA = 0.4;
 
 export function spawnWorld2Resources(ctx: World2Ctx): ResourceNode[] {
   const rng = createRng((ctx.seed ^ 0x2e5c0a11) >>> 0);
+  // T-36 W2: per-region quota so even a small region (the lake: ~15 cells) matches its RESOURCE_MIX share
+  const quota: Partial<Record<RegionId, Record<string, number>>> = {};
   const half = ctx.half ?? WORLD2_HALF;
   const out: ResourceNode[] = [];
   let id = 0;
@@ -143,7 +166,8 @@ export function spawnWorld2Resources(ctx: World2Ctx): ResourceNode[] {
       const cx = -half + (i + jx) * CELL_RES;
       const cz = -half + (j + jz) * CELL_RES;
       if (roll > P_RES || !okGround(ctx, cx, cz)) continue;
-      const kind = pickWeighted(RESOURCE_MIX[regionAt(cx, cz)] as Record<string, number>, kindU) as ResourceKind;
+      const region = regionAt(cx, cz);
+      const kind = pickQuota(RESOURCE_MIX[region] as Record<string, number>, (quota[region] ??= {}), kindU) as ResourceKind;
       const count = kind === 'tree' ? 2 + Math.floor(countU * 4) : 2 + Math.floor(countU * 3);
       const spread = kind === 'stone' ? 2.6 : 3.4;
       const maxHp = PLANTS.resources[kind]?.maxHp ?? 3;
