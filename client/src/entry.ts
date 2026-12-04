@@ -3,6 +3,9 @@ import './style.css';
 if (new URLSearchParams(location.search).get('gfxlab') === '1') {
   const { mountGraphicsLab } = await import('./labs/graphics');
   await mountGraphicsLab();
+} else if (new URLSearchParams(location.search).get('exlab') === '1') {
+  const { mountExchangeLab } = await import('./labs/exchange');
+  mountExchangeLab();
 } else {
   await import('./main');
 }
