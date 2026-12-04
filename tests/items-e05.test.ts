@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { RoomSim } from '../server/world/room-sim.ts';
 import { checkInvariants, ledger, ledgerDiff } from '../shared/invariants.ts';
-import { BOOK_ITEMS, buyReserve, bookDepth, ensureBook, exchangeHubs, feeOn, quoteMarket, type Book } from '../shared/orderbook.ts';
+import { BOOK_ITEMS, buyReserve, bookDepth, ensureBook, exchangeHubs, feeOn, isNpc, quoteMarket, type Book } from '../shared/orderbook.ts';
 import type { GameState } from '../shared/types.ts';
 import { addItem } from '../shared/inventory.ts';
 
@@ -20,6 +20,7 @@ function room(seed = 4): RoomSim {
   r.join('mom', { profile: 'adult', char: 'hero' });
   const s = r.game.state;
   s.familyMode = true;
+  ensureBook(s).npcOff = true; // players-only book here; villages on the book are tests/items-e07
   const hub = exchangeHubs(s)[0]!;
   const v = s.villages.find((x) => x.id === hub)!;
   for (const [i, id] of IDS.entries()) {
@@ -153,10 +154,11 @@ describe('E05 order book', () => {
     for (const id of IDS) r2.join(id, { profile: 'adult', char: 'hero' });
     const s2 = r2.game.state;
     expect(ledgerDiff(L1, ledger(s2))).toEqual([]);
-    expect(ensureBook(s2).orders.length).toBe(1);
+    expect(ensureBook(s2).orders.filter((o) => !isNpc(o.pid)).length).toBe(1);
     const w0 = qty(s2, 'mom', 'wood');
-    for (let i = 0; i < 70 * 20 && ensureBook(s2).orders.length; i++) r2.advance(0.05);
-    expect(ensureBook(s2).orders.length).toBe(0);
+    const players = () => ensureBook(s2).orders.filter((o) => !isNpc(o.pid)); // E07: villages keep their own orders on the book
+    for (let i = 0; i < 70 * 20 && players().length; i++) r2.advance(0.05);
+    expect(players().length).toBe(0);
     expect(ensureBook(s2).box.mom?.[hub(r2)]?.wood).toBe(2); // expired rest is owned at the hub
     expect(qty(s2, 'mom', 'wood')).toBe(w0);
     // claim: far away is refused, at the hub it lands in the bag

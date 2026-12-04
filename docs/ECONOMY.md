@@ -171,3 +171,13 @@ Tests are in `tests/items-e06.test.ts`:
 - a 999-unit order sweeping 10 levels is charged exactly the quote;
 - OHLC, volume and stale/no-liquidity flags;
 - far from the hub the view says so and orders are refused.
+
+## E07 — NPC funded demand on the exchange
+
+Each hub village trades wood and stone on the book as account `npc:<villageId>` (ingot stays players-only), so a solo family always has a counterparty. Nothing is minted: a village bid escrows coins from its own treasury, a village ask escrows goods from its own stock, and fills land back in the treasury / stock (`ledgerDiff` stays empty).
+
+- **Lazy start**: villages stay off the book until a player places the first order (`book.live`); worlds that never use the exchange are unchanged. `book.npcOff` is a switch for players-only books (used by the E05/E06 tests).
+- **Plan** (`npcPlan`, refreshed every `NPC_PERIOD` = 60 s): reference = current mid price; bid = ref·(1−SPREAD/2), ask ≥ bid+1 = ref·(1+SPREAD/2). Target stock = max(reserve, 60 % of cap); the reserve (15 % of cap, more if a building project needs it) is never sold.
+- **One side only**: below target the village only buys (up to 40 per order, up to 25 % of its treasury), above target it only sells its surplus. It never bids and asks the same item at once, so there is no instant buy-low/sell-high cycle; buying stops at the target or the budget (no endless buyback).
+- **Queue priority**: an unchanged plan keeps its order (same price, size within ¾ of the wish, not near expiry); otherwise it is cancelled and replaced. Orders expire after 300 s if the world stops ticking.
+- **Metrics**: `npcMetrics(state)` → per village and item: stock, target, reserve, bid/ask, open qty, last price, `stockout`.

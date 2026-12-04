@@ -22,7 +22,7 @@
 import type { GameEvent, GameState } from './types.ts';
 import type { ItemId } from './data.ts';
 import { addItem, itemQty, takeItem } from './inventory.ts';
-import { acct, claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
+import { acct, claimTx, ensureMarket, MARKET_PAD, midAt, txSeen, villageMarket } from './market.ts';
 import { regionAt } from './world/regions.ts';
 
 export const BOOK_ITEMS = ['wood', 'stone', 'ingot'] as const;
@@ -84,6 +84,12 @@ export interface Book {
   box: Record<string, Record<string, Record<string, number>>>;
   /** Fees taken out of circulation (explicit sink). */
   sunk: number;
+  /** E07: sim time of the last NPC refresh. */
+  npcT?: number;
+  /** E07: villages join the book only once a player has used it (worlds without exchange use are untouched). */
+  live?: boolean;
+  /** E07: villages never trade on this book (world option; the E05/E06 unit tests use it to test a players-only book). */
+  npcOff?: boolean;
 }
 
 export type BookCommand =
@@ -144,14 +150,32 @@ function nearHub(state: GameState, villageId: string): boolean {
   return Math.hypot(m.center.x - p.x, m.center.z - p.z) <= m.radius + MARKET_PAD;
 }
 
-function boxAdd(b: Book, pid: string, v: string, item: string, n: number): void {
+/** E07: a village trades on the book under the account `npc:<villageId>`: its coins are the treasury, its goods the village stock. */
+export const NPC_PREFIX = 'npc:';
+export const isNpc = (pid: string): boolean => pid.startsWith(NPC_PREFIX);
+const npcVillage = (state: GameState, pid: string) => state.villages.find((v) => v.id === pid.slice(NPC_PREFIX.length));
+/** Village stock key for a book item (ingot has none: players only). */
+export const npcKey = (item: string): 'wood' | 'stone' | null => (item === 'wood' || item === 'stone' ? item : null);
+
+function boxAdd(state: GameState, b: Book, pid: string, v: string, item: string, n: number): void {
   if (n <= 0) return;
+  if (isNpc(pid)) {
+    const vil = npcVillage(state, pid);
+    const k = npcKey(item);
+    if (vil && k) vil.stock[k] += n;
+    return;
+  }
   const pv = ((b.box[pid] ??= {})[v] ??= {});
   pv[item] = (pv[item] ?? 0) + n;
 }
 
-/** Coins to a member's wallet (active or slice). */
+/** Coins to a member's wallet (active or slice), or to the village treasury for an NPC account. */
 function pay(state: GameState, pid: string, n: number): void {
+  if (isNpc(pid)) {
+    const vil = npcVillage(state, pid);
+    if (vil) vil.stock.coins += n;
+    return;
+  }
   const a = acct(state, pid);
   if (a) a.coins += n;
 }
@@ -164,7 +188,7 @@ function close(state: GameState, b: Book, o: Order, toBag = false): void {
   } else if (o.qty <= 0) {
     /* fully filled: nothing to return */
   } else if (toBag && o.pid === state.activeId) addItem(state.inventory, o.item as ItemId, o.qty);
-  else boxAdd(b, o.pid, o.v, o.item, o.qty);
+  else boxAdd(state, b, o.pid, o.v, o.item, o.qty);
   o.qty = 0;
   const i = b.orders.indexOf(o);
   if (i >= 0) b.orders.splice(i, 1);
@@ -200,13 +224,27 @@ function settle(state: GameState, b: Book, buy: Order, sell: Order, qty: number,
     pay(state, buy.pid, buy.esc - need);
     buy.esc = need;
   }
-  boxAdd(b, buy.pid, buy.v, buy.item, qty);
+  boxAdd(state, b, buy.pid, buy.v, buy.item, qty);
   b.sunk += feeB + feeS;
   b.seq += 1;
   const f: Fill = { id: `F${b.seq}`, v: buy.v, item: buy.item, price, qty, buyer: buy.pid, seller: sell.pid, maker, gross, feeB, feeS, t: state.simTime };
   b.fills.push(f);
   if (b.fills.length > FILL_KEEP) b.fills.splice(0, b.fills.length - FILL_KEEP);
   return f;
+}
+
+/** Execute an incoming order against the book (price-time priority, maker price). Stops at a self-match. */
+function match(state: GameState, b: Book, o: Order): { filled: number; self: boolean } {
+  let filled = 0;
+  for (let top = best(b, o); top && o.qty > 0; top = best(b, o)) {
+    if (top.pid === o.pid) return { filled, self: true };
+    const q = Math.min(o.qty, top.qty);
+    if (o.side === 'buy') settle(state, b, o, top, q, top.price, 'sell');
+    else settle(state, b, top, o, q, top.price, 'buy');
+    filled += q;
+    if (top.qty <= 0) close(state, b, top);
+  }
+  return { filled, self: false };
 }
 
 /** Place a limit (or IOC) order for the active member at a hub. All checks happen before anything changes. */
@@ -237,25 +275,19 @@ export function orderPlace(state: GameState, env: Env, cmd: Extract<BookCommand,
     return 'need';
   }
   claimTx(state, cmd.txId);
+  if (!b.live && !b.npcOff) npcActivate(state); // first use: the hub villages put up their quotes before this order matches
   if (cmd.side === 'buy') state.coins -= reserve;
   else takeItem(state.inventory, item as ItemId, cmd.qty);
   b.seq += 1;
   const ttl = isInt(cmd.ttl, TTL_MIN, TTL_MAX) ? cmd.ttl : TTL_DEFAULT;
   const o: Order = { id: `O${b.seq}`, seq: b.seq, pid, v: cmd.villageId, item, side: cmd.side, price: cmd.price, qty: cmd.qty, q0: cmd.qty, esc: reserve, gross: 0, fee: 0, t: state.simTime, exp: state.simTime + ttl };
   b.orders.push(o);
-  let filled = 0;
+  const m = match(state, b, o);
+  const filled = m.filled;
   let res: BookResult = 'ok';
-  for (let top = best(b, o); top && o.qty > 0; top = best(b, o)) {
-    if (top.pid === pid) {
-      res = 'self'; // self-match: the newer order is cancelled before it executes
-      toast(env, 'toast.order_self', undefined, pid);
-      break;
-    }
-    const q = Math.min(o.qty, top.qty);
-    if (o.side === 'buy') settle(state, b, o, top, q, top.price, 'sell');
-    else settle(state, b, top, o, q, top.price, 'buy');
-    filled += q;
-    if (top.qty <= 0) close(state, b, top);
+  if (m.self) {
+    res = 'self'; // self-match: the newer order is cancelled before it executes
+    toast(env, 'toast.order_self', undefined, pid);
   }
   const sideCount = b.orders.filter((x) => x.v === o.v && x.item === o.item && x.side === o.side).length;
   if (o.qty <= 0 || cmd.ioc || res === 'self' || sideCount > MAX_SIDE) {
@@ -307,12 +339,13 @@ export function orderClaim(state: GameState, env: Env, cmd: Extract<BookCommand,
 
 /** World tick: expired orders close (refund), with a toast to the owner. */
 export function tickBook(state: GameState, env: Env): void {
+  tickNpc(state);
   const b = (state.market as { book?: Book } | undefined)?.book;
   if (!b?.orders.length) return;
   for (const o of [...b.orders]) {
     if (o.exp > state.simTime) continue;
     close(state, b, o);
-    toast(env, 'toast.order_expired', undefined, o.pid);
+    if (!isNpc(o.pid)) toast(env, 'toast.order_expired', undefined, o.pid);
   }
 }
 
@@ -477,4 +510,120 @@ export function orderFromQuote(view: ExchangeView, limit: number, txId: string):
   const q = view.quote;
   if (!q || q.noLiquidity) return null;
   return { type: 'orderPlace', villageId: view.hub.id, side: q.side, item: view.item, qty: q.qty, price: limit, ioc: true, txId, rev: q.rev, quoteExp: q.exp };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- E07 NPC demand
+
+export const NPC_PERIOD = 60; // sim seconds between village order refreshes
+export const NPC_MAX_ORDER = 40; // units per village order
+export const NPC_TARGET = 0.6; // a village buys only while its stock is below this share of its cap
+export const NPC_BUDGET = 0.25; // share of the treasury one buy order may reserve
+/** Bid below / ask above the village reference price: half the village counter spread (market.ts SPREAD 0.12). A literal, not
+ *  SPREAD / 2: market.ts and orderbook.ts import each other, so a top-level read of SPREAD runs before it is set in the client. */
+export const NPC_EDGE = 0.06;
+export const NPC_TTL = NPC_PERIOD * 5;
+export const NPC_FLOOR = 0.15; // essential stock a village never sells on the exchange (share of its cap), plus its building project
+
+export interface NpcPlan {
+  v: string;
+  item: 'wood' | 'stone';
+  ref: number;
+  bid: number;
+  ask: number;
+  buyQty: number;
+  sellQty: number;
+  stock: number;
+  reserve: number;
+  target: number;
+  treasury: number;
+  /** Stock at or under the essential reserve: the village sells nothing. */
+  stockout: boolean;
+}
+
+/**
+ * What a hub village wants on the book right now: a funded bid below its reference price (only while its stock is below the
+ * target, at most NPC_BUDGET of the treasury — so it never buys back without end) and an ask above it from stock over the
+ * essential reserve. Reference = the same stock-dependent village price the plain market uses.
+ */
+export function npcPlan(state: GameState, v: string, item: 'wood' | 'stone'): NpcPlan | null {
+  const m = villageMarket(state, v);
+  const vil = state.villages.find((x) => x.id === v);
+  if (!m || !vil) return null;
+  // What the village owns, counting its own escrow on the book, so placing an order does not move its own plan.
+  const own = ((state.market as { book?: Book } | undefined)?.book?.orders ?? []).filter((o) => o.pid === NPC_PREFIX + v);
+  const goods = vil.stock[item] + own.filter((o) => o.side === 'sell' && o.item === item).reduce((a, o) => a + o.qty, 0);
+  const treasury = vil.stock.coins + own.filter((o) => o.side === 'buy').reduce((a, o) => a + o.esc, 0);
+  const stock = Math.floor(goods);
+  const reserve = Math.max(m.reserve(item), Math.floor(m.cap * NPC_FLOOR));
+  const ref = midAt(m, item, goods);
+  const bid = Math.max(1, Math.floor(ref * (1 - NPC_EDGE)));
+  const ask = Math.max(bid + 1, Math.ceil(ref * (1 + NPC_EDGE)));
+  const target = Math.max(reserve, Math.floor(m.cap * NPC_TARGET));
+  const budget = Math.floor(Math.max(0, treasury) * NPC_BUDGET);
+  let buyQty = Math.max(0, Math.min(NPC_MAX_ORDER, target - stock));
+  while (buyQty > 0 && buyReserve(buyQty, bid) > budget) buyQty--;
+  // Sells only surplus above the target: the village's working stock (projects, deposits, food chains) is never escrowed.
+  const sellQty = Math.max(0, Math.min(NPC_MAX_ORDER, stock - target));
+  return { v, item, ref, bid, ask, buyQty, sellQty, stock, reserve, target, treasury, stockout: stock <= reserve };
+}
+
+function npcPlace(state: GameState, b: Book, v: string, item: BookItem, side: Side, qty: number, price: number): void {
+  const vil = state.villages.find((x) => x.id === v);
+  const k = npcKey(item);
+  if (!vil || !k || qty <= 0) return;
+  const reserve = side === 'buy' ? buyReserve(qty, price) : 0;
+  if (side === 'buy' ? vil.stock.coins < reserve : vil.stock[k] < qty) return; // funded only
+  if (side === 'buy') vil.stock.coins -= reserve;
+  else vil.stock[k] -= qty;
+  b.seq += 1;
+  const o: Order = { id: `O${b.seq}`, seq: b.seq, pid: NPC_PREFIX + v, v, item, side, price, qty, q0: qty, esc: reserve, gross: 0, fee: 0, t: state.simTime, exp: state.simTime + NPC_TTL };
+  b.orders.push(o);
+  match(state, b, o);
+  if (o.qty <= 0) close(state, b, o);
+}
+
+/** Villages join the book now (first player order, or a test). Idempotent. */
+export function npcActivate(state: GameState): void {
+  const b = ensureBook(state);
+  if (b.live || b.npcOff) return;
+  b.live = true;
+  b.npcT = undefined;
+  tickNpc(state);
+}
+
+/** World tick: every NPC_PERIOD each hub village refreshes its wood / stone orders; an unchanged order keeps its place. */
+export function tickNpc(state: GameState): void {
+  if (!state.villages?.length) return;
+  const b = ensureBook(state);
+  if (!b.live || b.npcOff) return;
+  if (b.npcT !== undefined && state.simTime - b.npcT < NPC_PERIOD) return;
+  b.npcT = state.simTime;
+  for (const v of exchangeHubs(state)) {
+    for (const item of ['wood', 'stone'] as const) {
+      const pl = npcPlan(state, v, item);
+      if (!pl) continue;
+      for (const side of ['buy', 'sell'] as const) {
+        const cur = b.orders.find((o) => o.pid === NPC_PREFIX + v && o.item === item && o.side === side);
+        const want = side === 'buy' ? pl.buyQty : pl.sellQty;
+        const px = side === 'buy' ? pl.bid : pl.ask;
+        // Unchanged price and size within 25 %: keep the order and its queue priority (quotes do not go stale for nothing).
+        if (cur && cur.price === px && want > 0 && cur.qty * 4 >= want * 3 && cur.qty <= want && cur.exp - state.simTime > NPC_PERIOD) continue;
+        if (cur) close(state, b, cur);
+        npcPlace(state, b, v, item, side, want, px);
+      }
+    }
+  }
+}
+
+/** E07 report: per hub and item, the village plan, its resting orders and the last real trade price. */
+export function npcMetrics(state: GameState) {
+  const b = (state.market as { book?: Book } | undefined)?.book;
+  return exchangeHubs(state).flatMap((v) =>
+    (['wood', 'stone'] as const).map((item) => {
+      const pl = npcPlan(state, v, item)!;
+      const last = (b?.fills ?? []).filter((f) => f.v === v && f.item === item).at(-1);
+      const mine = (b?.orders ?? []).filter((o) => o.pid === NPC_PREFIX + v && o.item === item);
+      return { ...pl, resting: mine.map((o) => ({ side: o.side, price: o.price, qty: o.qty })), lastPrice: last?.price ?? null };
+    }),
+  );
 }
