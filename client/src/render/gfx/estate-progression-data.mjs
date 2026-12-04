@@ -65,5 +65,4 @@ function testEstate(){
  const p={goal:"estate",region:"lake",seed:1,width:30,depth:30,assets:[{id:"h",kind:"cottage",stage:"done",x:0,z:0,width:5,depth:6},{id:"s",kind:"store",stage:"foundation",x:8,z:0,width:3,depth:3}]};
  const a=projectEstate(p);ok(a.ok&&a.achieved==="cottage"&&a.visuals.length===1&&a.missing.includes("estate"),"no fake wealth");ok(a.pending[0]==="s","unfinished");ok(JSON.stringify(a.visuals)===JSON.stringify(projectEstate({...p,goal:"cottage"}).visuals),"no morph");ok(JSON.stringify(a)===JSON.stringify(projectEstate({...p,assets:p.assets.slice().reverse()})),"order");ok(!projectEstate({...p,assets:[...p.assets,{...p.assets[0],id:"dup"}]}).ok,"overlap");ok(!projectEstate({...p,width:6}).ok,"bounds");return{checks,models:90,min,max};
 }
-console.log(JSON.stringify(testEstate()));
 export {estateMesh,projectEstate,testEstate};
