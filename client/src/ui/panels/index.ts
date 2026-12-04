@@ -1,0 +1,35 @@
+/**
+ * T-22 + T-23 panels, mounted from the single `GROK:q1w1` block in hud.ts:
+ *   const panels = mountPanels({ root, panelEl, getGame, getProjector }); … panels.update(game) once per render.
+ */
+import type { Game } from '@shared/types.ts';
+import './panels.css';
+import { mountBuildExt } from './build-ext.ts';
+import { mountChapters } from './chapters.ts';
+import { mountCrateUi } from './crate-ui.ts';
+import { mountLandmarkUi } from './landmark-ui.ts';
+import { mountQuestUi, type Projector } from './quest-ui.ts';
+
+export interface PanelsDeps {
+  root: HTMLElement;
+  panelEl: HTMLElement;
+  getGame: () => Game;
+  getProjector: () => Projector | null;
+}
+
+export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
+  const quest = mountQuestUi({ root: d.root, getGame: d.getGame, getProjector: d.getProjector });
+  const chapters = mountChapters(d.panelEl);
+  const crate = mountCrateUi(d.root, d.getGame);
+  const buildExt = mountBuildExt(d.panelEl, d.getGame);
+  const landmarks = mountLandmarkUi(d.root, d.getProjector);
+  return {
+    update(g) {
+      quest.update(g);
+      chapters.update(g);
+      crate.update(g);
+      buildExt.update(g);
+      landmarks.update(g);
+    },
+  };
+}

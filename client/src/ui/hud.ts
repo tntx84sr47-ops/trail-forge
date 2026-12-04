@@ -1,6 +1,7 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { exchangeOf } from '@shared/market.ts';
 import { marketHtml, bindMarket, exchangeHtml, bindExchange, e1Signature, marketHint } from './e1-ui';
+import { mountPanels } from './panels';
 import { mountStoryUi, profilePickerHtml, bindProfilePicker, museumHtml, renderMiniGames } from './o1-ui';
 import { PROFILES } from '@shared/profiles.ts';
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
@@ -312,6 +313,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const childHintEl = root.querySelector('#childHint') as HTMLElement;
   const panelEl = root.querySelector('#panel') as HTMLElement;
   const storyUi = mountStoryUi(root, () => game);
+  // ==== GROK:q1w1 begin ====
+  const q1w1 = mountPanels({ root, panelEl, getGame: () => game, getProjector: () => projector });
+  // ==== GROK:q1w1 end ====
   const storyCardEl = root.querySelector('#storyCard') as HTMLElement;
   const storyPromptEl = root.querySelector('#storyPrompt') as HTMLElement;
   installConsoleCapture();
@@ -3631,6 +3635,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }
       }
       storyUi.update(g);
+      // ==== GROK:q1w1 update begin ====
+      q1w1.update(g);
+      // ==== GROK:q1w1 update end ====
       const exNow = exchangeOf(g.state, g.state.activeId)?.id ?? '';
       if (exNow && exNow !== lastExId && (g.state.panel === null || g.state.panel === 'pause' || g.state.panel === 'together')) game.command({ type: 'openPanel', panel: 'exchange' });
       lastExId = exNow;

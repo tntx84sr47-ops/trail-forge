@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { WebSocketServer } from 'ws';
 import { addItem, type ItemId } from '../../shared/index.ts';
+import { activate, emitSignal, ensureQuests } from '../../shared/quests.ts';
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
@@ -28,7 +29,7 @@ const store: Store = {
 
 const hub = new Hub(store);
 await hub.init();
-/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room. Never on in production. */
+/** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty, /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room, /tf-test/quest?room&done=a,b&signal=k&n=1 (T-22: mark quests done / emit one signal), /tf-test/crate?room&id&x&z&access (T-23: drop a crate owned by `id`), /tf-test/builds?room (T-23: placed builds with contents and the change log). Never on in production. */
 function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {
   const u = new URL(req.url ?? '/', 'http://x');
   if (!u.pathname.startsWith('/tf-test/')) return false;
@@ -48,6 +49,7 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
     body.position.x = x;
     body.position.z = z;
     body.position.y = sim.game.heightAt(x, z) + 1;
+    if (q.has('yaw')) body.yaw = +q.get('yaw')!;
     res.end('{"ok":true}');
     return true;
   }
@@ -84,6 +86,29 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
     const story = JSON.parse(JSON.stringify({ ...st.story, sites: undefined }));
     const online = Object.values(st.players).filter((m) => m.online).map((m) => m.id);
     res.end(JSON.stringify({ ok: true, story, journal: st.journal, online, sites: st.story.sites, hash: sim.stateHash() }));
+    return true;
+  }
+  if (u.pathname === '/tf-test/quest') {
+    const qs = ensureQuests(st);
+    const env = { events: [] };
+    for (const d of (q.get('done') ?? '').split(',').filter(Boolean)) {
+      qs.done[d] = st.simTime;
+      delete qs.active[d];
+    }
+    activate(st, env);
+    if (q.get('signal')) emitSignal(st, q.get('signal')!, env, +(q.get('n') ?? 1));
+    res.end(JSON.stringify({ ok: true, active: qs.active, scenes: qs.scenes, done: Object.keys(qs.done) }));
+    return true;
+  }
+  if (u.pathname === '/tf-test/crate' && st.players[id]) {
+    const x = +(q.get('x') ?? 0);
+    const z = +(q.get('z') ?? 0);
+    st.builds.push({ uid: `tt_${st.builds.length}_${Math.round(x)}`, id: 'crate', mat: 'wood', x, y: sim.game.heightAt(x, z), z, rot: 0, hp: 100, owner: id, access: (q.get('access') ?? 'family') as 'family' });
+    res.end('{"ok":true}');
+    return true;
+  }
+  if (u.pathname === '/tf-test/builds') {
+    res.end(JSON.stringify({ ok: true, builds: st.builds.filter((b) => b.id === 'crate'), log: (st as unknown as { changeLog?: unknown }).changeLog ?? null }));
     return true;
   }
   res.end('{"ok":false}');

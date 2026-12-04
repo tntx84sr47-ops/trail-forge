@@ -170,3 +170,16 @@ Protocol: task → code → test → open screenshot & verify → commit → pus
 - [x] `tests/e2e/s1-start.spec.ts` (new phone -> creator -> world -> second phone joins by code -> both see each other's look; restart keeps the world), `s1-chat.spec.ts`, `s1-sizes.spec.ts` (844x390 / 874x402 / 956x440); unit: appearance, hub, client net, profiles
 - [ ] Not done: drawing of eyes/face/hat/backpack/cast/freckles/accent (T-13 art), mirror in camp, world export, offline world upload, mode switch after creation
 - Not verified: real iPhone, real GPU, QR scanning, Cloudflare DO
+
+## T-22 — Q1 client (scene card, main-quest pin, gold ring, chapter banner, Chapters tab)
+- [x] `client/src/ui/panels/{q1-data,quest-ui,chapters}.ts`; unit `tests/q1-client.test.ts` (9); e2e `tests/e2e/t22-quest-ui.spec.ts` (real touches, 956x440, chapter 3 -> scene -> chapter 4 pin, Chapters tab, Iva diary tab still there); shots `docs/shots/t22-*.png`
+- [ ] Needs the lead: engine stall for steps whose goal is `scene:<id>` (see docs/requests.md, T-22)
+- Not verified: real iPhone, real GPU (SwiftShader only)
+
+## T-23 — W1 client (crate, access, kits, change log, landmark plate)
+- [x] `client/src/ui/panels/{crate-ui,build-ext,landmark-ui,rights-view}.ts`; unit `tests/w1-client.test.ts`; e2e `tests/e2e/t23-crate-rights.spec.ts` (two phones: kid puts / cannot take, parent takes, access toggle, kit picker, change log); shots `docs/shots/t23-*.png`
+- [ ] Not covered by e2e: landmark plate and the red "too close to a landmark" chip, kit footprint colours (code only). Online, `buildKit` needs the host's ghost (non-host phones cannot place kits yet)
+- [ ] E1 `canUseFamilyStore` -> `can()` one-liner is in `shared/market.ts` (lead-owned file), not done by me
+
+## World 2 spawn
+- [x] `shared/world2-spawn.ts` (`spawnWorld2Resources`, `spawnWorld2Animals`) + `tests/world2-spawn.test.ts`; not wired into `create-game.ts` yet (hot file, see docs/requests.md)
