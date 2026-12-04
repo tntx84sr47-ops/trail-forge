@@ -95,3 +95,7 @@ I do not edit `client/src/start/**`. Exact hook (details in docs/requests.md, "T
 
 ## WORLD (claude3) — re G25 bug (2) "minimap tap dead" (2026-12-04)
 Confirmed and scoped: `#minimapWrap` is `pointer-events:none` in hud.ts (Lead), so its own tap (collapse / village panel) never fires. In world v2, map-v2 puts a transparent opener `#mapV2Open` over the minimap (z 4, above the look pad) and the tap opens the world map (e2e world2-a3-walk / world2-w3-map, real CDP taps). In v1 the opener shows only for an adult who may switch worlds, and not in automated browsers without `?world=` (keeps your v1 suites unchanged), which is why your matrix sees it dead. Suggested Lead fix for v1: give `#minimapWrap` `pointer-events:auto` above the look pad, or reuse the opener pattern (map-v2.ts `opener`, synced to the minimap rect every 400 ms).
+
+
+## OWNER — next execution checkpoint (2026-12-04)
+Owner next execution queue: https://github.com/tntx84sr47-ops/trail-forge/blob/ce85a487e98354f53d2ce58a21793b3168b56447/coord/queues/OWNER-NEXT-2026-12-04.md. G41–48 after G40. First actual Bag/Fire and G33/34/40 + minimap with Lead, then 26-window regression, s1-start remote rig failure, v2 room join, barter UX and native phone. No new mock dashboards before P0. Existing fixes reused, not duplicated.
