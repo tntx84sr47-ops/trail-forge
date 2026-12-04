@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import quests from '../data/quests.json';
 import { createGame } from '../shared/create-game.ts';
 import { createHeightContext } from '../shared/terrain.ts';
-import { questSites } from '../shared/quest-sites.ts';
+import { questSitesV2 } from '../shared/quest-sites.ts';
 import { POI_DISCOVER_RADIUS, poiKey, updatePoiDiscovery } from '../shared/travel.ts';
 import { WORLD_MAP } from '../shared/world/map-data.ts';
 import { regionAt, spawnWorld2Resources, type World2Ctx } from '../shared/world2-spawn.ts';
@@ -12,19 +12,17 @@ const SEEDS = [7, 20260412, 99991];
 const signals = [...new Set((JSON.stringify(quests).match(/"signal":"[^"]+"/g) ?? []).map((s) => s.slice(10, -1)))];
 
 describe('world2 W2 — quest signals have v2 sites', () => {
-  const sites = questSites(2);
-  // lanterns with a `space` stand inside a dungeon space (lantern:lake = the flooded shrine under the lake): reached via W8 spaces
-  const inSpace = new Set(WORLD_MAP.lanterns.filter((l) => l.space).map((l) => `lantern:${l.id}`));
   for (const seed of SEEDS) {
     it(`seed ${seed}: poi/lantern/find sites exist, inside the world and above water`, () => {
       const t = createHeightContext(seed, 'moontrail', 2);
       const b = WORLD_MAP.coordinateSystem.bounds;
+      const sites = questSitesV2(seed, 'moontrail'); // W8: space lanterns at their dungeon slot (lantern:lake is no longer in the lake)
       for (const sig of signals.filter((s) => /^(poi|lantern|find):/.test(s))) {
         const own = sites.filter((s) => s.signal === sig);
         expect(own.length, sig).toBeGreaterThan(0);
         for (const s of own) {
           expect(s.x > b.minX && s.x < b.maxX && s.z > b.minZ && s.z < b.maxZ, `${sig} in bounds`).toBe(true);
-          if (!inSpace.has(sig)) expect(t.heightAt(s.x, s.z), `${sig} dry`).toBeGreaterThan(t.waterLevel);
+          expect(t.heightAt(s.x, s.z), `${sig} dry`).toBeGreaterThan(t.waterLevel);
         }
       }
     });

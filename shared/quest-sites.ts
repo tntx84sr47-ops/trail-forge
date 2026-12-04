@@ -6,6 +6,7 @@
 import type { GameState } from './types.ts';
 import worldMap from '../data/world-map.json';
 import { currentStep, emitSignal, ensureQuests, type QuestEnv } from './quests.ts';
+import { spaceSlot, world2Spaces } from './world/spaces.ts';
 
 export interface QuestSite {
   id: string;
@@ -45,6 +46,27 @@ export function questSites(worldV: 1 | 2 = 1): QuestSite[] {
 }
 
 const SITES: Record<1 | 2, QuestSite[]> = { 1: questSites(1), 2: questSites(2) };
+const V2_SITES = new Map<string, QuestSite[]>();
+/** v2 sites of one world: a lantern standing in a dungeon space is at its `lantern:<id>` slot (W8, docs/world/SPACES.md);
+ *  e.g. lantern:lake, authored in the middle of the lake, is inside the flooded shrine near its door. */
+export function questSitesV2(seed: number, mapId: GameState['mapId']): QuestSite[] {
+  const key = `${seed}|${mapId}`;
+  let out = V2_SITES.get(key);
+  if (!out) {
+    const spaces = world2Spaces(seed, mapId).dungeons;
+    out = SITES[2].map((s) => {
+      if (!s.signal.startsWith('lantern:')) return s;
+      for (const d of spaces) {
+        const slot = spaceSlot(d, s.signal);
+        if (slot) return { ...s, x: slot.x, z: slot.z };
+      }
+      return s;
+    });
+    if (V2_SITES.size > 8) V2_SITES.clear();
+    V2_SITES.set(key, out);
+  }
+  return out;
+}
 const isNight = (t: number) => t > 0.85 || t < 0.15;
 
 /** A claim belongs to an active step, not to exploration before its chapter.
@@ -64,7 +86,7 @@ function siteClaims(state: GameState, site: QuestSite): string[] {
 /** Current objective sites only. Never advertise or consume a future chapter's location. */
 export function activeSites(state: GameState): QuestSite[] {
   const q = ensureQuests(state);
-  const sites = SITES[state.worldV === 2 ? 2 : 1];
+  const sites = state.worldV === 2 ? questSitesV2(state.seed, state.mapId) : SITES[1];
   return sites.filter(s => {
     const keys = siteClaims(state, s);
     // Canon currently has one step per site signal. If future simultaneous goals share
