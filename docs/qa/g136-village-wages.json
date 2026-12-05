@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "check": "seeded earn",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"id\":\"n0\",\"profession\":\"lumberjack\",\"village\":\"lakeside\"}"
+    },
+    {
+      "check": "village open",
+      "status": "PASS",
+      "note": "village"
+    },
+    {
+      "check": "wages header RU",
+      "status": "PASS",
+      "note": "Зарплаты рабочих"
+    },
+    {
+      "check": "has wage row",
+      "status": "PASS",
+      "note": "{\"id\":\"n0\",\"prof\":\"lumberjack\",\"coins\":\"7\",\"text\":\"лесоруб · 7 монет\"}"
+    },
+    {
+      "check": "RU profession",
+      "status": "PASS",
+      "note": "лесоруб · 7 монет"
+    }
+  ],
+  "info": {
+    "panel": "village",
+    "title": "Зарплаты рабочих",
+    "count": "1",
+    "row": {
+      "id": "n0",
+      "prof": "lumberjack",
+      "coins": "7",
+      "text": "лесоруб · 7 монет"
+    }
+  },
+  "seeded": {
+    "ok": true,
+    "id": "n0",
+    "profession": "lumberjack",
+    "village": "lakeside"
+  }
+}

@@ -1439,5 +1439,7 @@
   "stance.war": "вражда",
   "hud.season.wet": "Сезон дождей — хороший урожай",
   "hud.season.dry": "Сухой сезон — урожай слабее",
-  "hud.village_near": "нажми карту"
+  "hud.village_near": "нажми карту",
+  "village.wages": "Зарплаты рабочих",
+  "village.wages_none": "Пока нет зарплат с производства"
 }

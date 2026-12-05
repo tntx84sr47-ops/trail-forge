@@ -27,6 +27,7 @@ import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== 
 import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items-ui.ts'; // ==== ITEMS ==== B4 + Grok bag sg
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
+import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
   CRAFT_CATS,
@@ -2727,9 +2728,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           .reverse()
           .map((e) => `<li>${locale === 'ru' ? e.textRu : e.textEn}</li>`)
           .join('');
+        // ==== GROK:vWages begin ====
+        const wagesHtml = villageWagesHtml(game.state, v.id);
+        // ==== GROK:vWages end ====
         panelEl.innerHTML = `<h3>${name} · ${v.tier}</h3>
           <p>${t('village.pop')} ${v.population.length}/${v.housingCap} · ${t('village.morale')} ${Math.round(v.morale)} · ${t('village.food')} ${v.foodDays.toFixed(1)}d · ${t('village.threat')} ${Math.round(v.threat)}</p>
           <div class="v-stocks">${stockBars}</div>
+          ${wagesHtml}
           <h4>${t('village.build')}</h4>${proj}
           <h4>${t('village.relations')}</h4><p class="muted">${rel}</p>
           <h4>${t('village.log')}</h4><ul class="v-log">${log}</ul>

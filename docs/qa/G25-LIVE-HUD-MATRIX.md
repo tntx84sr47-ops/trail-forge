@@ -1025,6 +1025,14 @@ COMBAT ask: child-mode rematch reward toast shows a big material icon. Spec `tes
 
 Result: **1 PASS / 0 FAIL**
 
+## G136 - village wages
+
+ITEMS E08b ask: village panel lists `prod.earn` per worker (profession + coins). Spec `tests/e2e/g136-village-wages.spec.ts`.
+
+- RU lakeside wages @956: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

@@ -1439,5 +1439,7 @@
   "stance.war": "war",
   "hud.season.wet": "Wet season — good harvest",
   "hud.season.dry": "Dry season — weaker harvest",
-  "hud.village_near": "tap map"
+  "hud.village_near": "tap map",
+  "village.wages": "Workers' wages",
+  "village.wages_none": "No production wages yet"
 }
