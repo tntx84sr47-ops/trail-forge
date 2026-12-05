@@ -5,6 +5,7 @@ import { APP, SWIFT } from './helpers/touch';
 
 /**
  * G140: clothing strip — tap slot → tap item to equip (owner ask).
+ * G158: strip lives in Bag mode only — open inventory first.
  */
 test('G140: gear strip equip without bag quest', async () => {
   test.setTimeout(180_000);
@@ -41,7 +42,6 @@ test('G140: gear strip equip without bag quest', async () => {
     const st = tf.state;
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
-    st.panel = null;
     // seed crafted boots in bag (as after craft)
     st.inventory.push({ id: 'trail_boots', qty: 1, g: 1, dur: 100, uid: 'e2e_boots' });
     st.inventory.push({ id: 'cloth_hat', qty: 1, g: 0, dur: 100, uid: 'e2e_hat' });
@@ -51,6 +51,8 @@ test('G140: gear strip equip without bag quest', async () => {
       delete st.equipQ.feet;
       delete st.equipQ.head;
     }
+    // G158: strip is Bag chrome — open inventory
+    tf.command({ type: 'openPanel', panel: 'inventory' });
   });
   await page.waitForTimeout(500);
 

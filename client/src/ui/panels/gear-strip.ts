@@ -1,6 +1,6 @@
 /**
- * G140: always-on clothing strip — tap a slot, tap what to wear.
- * Owner: after crafting clothes, equipping felt like a separate quest (bag → pick → Надеть).
+ * G140 / G158: clothing strip lives in Bag mode only (not on the play HUD).
+ * Play mode: new clothes pulse the bag button — no floating 6-slot chrome over the world.
  */
 import type { Game, GearSlot, InvStack } from '@shared/types.ts';
 import { GEAR, ITEMS, type ItemId } from '@shared/data.ts';
@@ -19,32 +19,15 @@ const SLOT_ICO: Record<GearSlot, string> = {
   bag: '🎒',
 };
 
-const HIDE_PANELS = new Set([
-  'menu',
-  'inventory',
-  'dialog',
-  'hero',
-  'parental',
-  'together',
-  'report',
-  'whatsnew',
-  'chat',
-  'photo',
-  'skills',
-  'science',
-  'controls',
-  'minigames',
-  'away',
-  'journal',
-  'album',
-  'cart',
-  'market',
-  'exchange',
-  'legacy',
-]);
-
 export interface GearStripUi {
   update(game: Game): void;
+}
+
+function pulseBag(root: HTMLElement) {
+  const bag = root.querySelector('[data-act="bag"]') as HTMLElement | null;
+  if (!bag) return;
+  bag.classList.add('tf-bag-pulse');
+  window.setTimeout(() => bag.classList.remove('tf-bag-pulse'), 1200);
 }
 
 function gearOf(id: string): GearSlot | undefined {
@@ -188,14 +171,8 @@ export function mountGearStrip(root: HTMLElement, getGame: () => Game): GearStri
     update(g) {
       const st = g.state;
       const panel = st.panel;
-      if (panel && HIDE_PANELS.has(panel)) {
-        if (!strip.hidden) strip.hidden = true;
-        if (!sheet.hidden) closeSheet();
-        sig = '';
-        return;
-      }
 
-      // Newly crafted / looted clothes in the bag → open that slot's picker
+      // Track bag gear even in play so we can pulse Bag when clothes land
       let gained: GearSlot | null = null;
       for (const slot of GEAR_SLOTS) {
         const n = bagGear(st, slot).length;
@@ -203,7 +180,17 @@ export function mountGearStrip(root: HTMLElement, getGame: () => Game): GearStri
         bagCount[slot] = n;
       }
       bagInit = true;
-      if (gained && !HIDE_PANELS.has(String(panel ?? ''))) {
+
+      // G158: strip is Bag-mode chrome only — never float over the world
+      if (panel !== 'inventory') {
+        if (!strip.hidden) strip.hidden = true;
+        if (!sheet.hidden) closeSheet();
+        if (gained) pulseBag(root);
+        sig = '';
+        return;
+      }
+
+      if (gained) {
         renderSheet(g, gained);
         strip.classList.add('pulse');
         window.setTimeout(() => strip.classList.remove('pulse'), 900);

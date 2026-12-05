@@ -24,7 +24,8 @@ export function mountHeroPlate(root: HTMLElement, getProjector: () => Projector 
 
   return {
     update(g) {
-      if (g.state.panel === 'menu') {
+      // G158: systems chrome wins — no floating plate while any panel/dialog/story is up
+      if (g.state.panel || g.state.dialog || g.state.quests?.scenes?.length) {
         el.hidden = true;
         return;
       }

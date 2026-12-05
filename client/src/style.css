@@ -99,10 +99,13 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
   font-size: 10px; font-style: normal; color: #fff; z-index: 1; text-shadow: 0 1px 2px #000;
 }
 .top-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+/* G158: FPS is debug chrome — only with ?perf=1 (class perf-on) */
 .fps-chip {
+  display: none;
   font-size: 11px; color: rgba(238,243,234,.7); padding: 4px 8px; border-radius: 999px;
   background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1);
 }
+.fps-chip.perf-on { display: inline-flex; align-items: center; }
 .icon-btn, .chip, .menu-card button, .panel button, .recipe, .native-card button {
   pointer-events: auto; border: 1px solid rgba(196,161,90,.35); background: var(--panel);
   color: var(--ink); border-radius: 12px; min-height: 44px; min-width: 44px;

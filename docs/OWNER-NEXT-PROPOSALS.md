@@ -12,7 +12,9 @@ Written 2026-12-05 after owner queue (icons/menus, sound 1/100, clothes/hands, h
 - Chat = bottom-left thin log (Rust) with tab World/Party; never a modal.
 - Toasts = one stack, max 2 visible, icon+one line (already partially there).
 
-**Concrete next slices:** (1) kill emoji from hotbar/orbs → atlas; (2) when any panel open, hide horse-AA + near-dock + hero plate; (3) chat dock 3 lines.
+**Shipped in G158:** gear strip leaves play HUD (Bag-only); panel-open hides horse-AA / near-dock / hero plate / FPS / minimap / hotbar; Rust-style `#tf-chat-dock` (3 lines); FPS only with `?perf=1`.
+
+**Concrete next slices:** (1) kill emoji from hotbar/orbs → atlas (G159); (2) collapse PanelIds into Bag / Map / Social shells (G160); (3) chat dock World/Party tabs.
 
 ## 2. Audio / music (today: ~1/100 of a shipped game)
 
@@ -48,8 +50,9 @@ Written 2026-12-05 after owner queue (icons/menus, sound 1/100, clothes/hands, h
 
 ## Suggested order
 
-1. Gear-on-body + held tools polish (visual trust) — started G157  
-2. Horse bag UI + mounted jump  
-3. HUD mode chrome (one sheet)  
-4. Audio beds + hoof  
-5. ultra quality tier + painted fauna GLBs always near camp  
+1. Icon atlas + no emoji HUD (G159) — continues G158  
+2. Gear-on-body mesh swap (visual trust)  
+3. Horse bag UI + mounted jump  
+4. Audio beds + hoof (owner: sound ~1/100)  
+5. ultra quality tier + free iPhone path (PWA / Capacitor sideload)  
+

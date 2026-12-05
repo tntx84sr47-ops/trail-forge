@@ -292,6 +292,45 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: none;
 }
 
+/* G158: one systems sheet — kill play chrome while any panel is open */
+#hud.panel-open #tf-horse-aa,
+#hud.panel-open #tf-near-dock,
+#hud.panel-open #tf-hero-plate,
+#hud.panel-open #tf-chat-dock,
+#hud.panel-open .fps-chip,
+#hud.panel-open #perfHud,
+#hud.panel-open .minimap-wrap,
+#hud.panel-open .hotbar,
+#hud.panel-open .combat,
+#hud.panel-open .stick-zone,
+#hud.panel-open .look-pad,
+#hud.panel-open #tf-fs-tip,
+#hud.panel-open #tf-spawn-tip,
+#hud.panel-open #tf-mount,
+#hud.panel-open #worldPrompt,
+#hud.panel-open #gatherBar,
+#hud.panel-open #nativeBar,
+#hud.panel-open #thoughtLayer,
+#hud.panel-open #iconTip,
+#hud.panel-open .quest-pin,
+#hud.panel-open #q1-layer,
+#hud.panel-open #w1-landmarks {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* Keep bag/menu chrome reachable above the catcher */
+#hud.panel-open .topbar,
+#hud.panel-open .top-actions {
+  visibility: visible !important;
+}
+/* Clothing strip stays usable inside Bag (inventory) */
+#hud.panel-open #tf-gear,
+#hud.panel-open #tf-gear-sheet {
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 60;
+}
+
 /* G131: village stock rows show item icons (WORLD ask). */
 .v-stock {
   grid-template-columns: 22px minmax(72px, 84px) 1fr 36px;
@@ -429,22 +468,31 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .v-wages-prof { color: #f0d9a0; }
 .v-wages-empty { margin: 2px 0 8px; font-size: 12px; }
 
-/* G140: clothing strip — tap slot → pick what to wear */
+/* G140/G158: clothing strip — Bag mode only (top of inventory sheet) */
 .tf-gear {
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  top: calc(max(6px, env(safe-area-inset-top)) + 4px);
+  top: calc(max(6px, env(safe-area-inset-top)) + 8px);
   transform: translateX(-50%);
-  z-index: 40;
+  z-index: 60;
   display: flex;
   gap: 4px;
   padding: 4px 6px;
   border-radius: 14px;
-  background: rgba(10, 14, 12, .78);
-  border: 1px solid rgba(196, 161, 90, .45);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
-  max-width: min(420px, calc(100vw - 200px));
+  background: rgba(10, 14, 12, .92);
+  border: 1px solid rgba(196, 161, 90, .55);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  max-width: min(420px, calc(100vw - 48px));
+}
+.icon-btn.tf-bag-pulse {
+  animation: tf-bag-pulse 1.1s ease-out;
+  outline: 2px solid #e6c46e;
+  outline-offset: 2px;
+}
+@keyframes tf-bag-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(230, 196, 110, .8); }
+  100% { box-shadow: 0 0 0 12px rgba(230, 196, 110, 0); }
 }
 .tf-gear[hidden] { display: none !important; }
 .tf-gear.pulse { animation: tf-gear-pulse .9s ease-out; }
@@ -567,6 +615,44 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 @media (max-width: 700px) {
   .tf-gear { max-width: calc(100vw - 120px); left: max(8px, env(safe-area-inset-left)); transform: none; }
   .tf-gear-slot small { font-size: 8px; }
+}
+
+/* G158: Rust-style chat dock — 3 lines, left mid (above stick); tap opens chat sheet */
+.tf-chat-dock {
+  pointer-events: auto;
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px);
+  z-index: 22;
+  width: min(260px, 36vw);
+  max-width: 36vw;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(6, 10, 8, .55);
+  color: rgba(238, 243, 234, .92);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 600 12px Outfit, system-ui, sans-serif;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+  backdrop-filter: blur(4px);
+}
+.tf-chat-dock[hidden] { display: none !important; }
+.tf-chat-dock-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: .88;
+}
+.tf-chat-dock-line b { color: #f3d27a; font-weight: 700; margin-right: 4px; }
+.tf-chat-dock-empty { opacity: .55; font-weight: 600; }
+@media (max-width: 700px) {
+  .tf-chat-dock { width: min(180px, 40vw); max-width: 40vw; font-size: 11px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 132px); }
 }
 
 /* G149: near-action dock — Post/Board/Sawmill/Exchange in one column under the top bar */

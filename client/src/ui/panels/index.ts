@@ -37,6 +37,7 @@ import { mountHeroPlate } from './hero-plate.ts';
 import { mountFsTip } from './fs-tip.ts';
 import { mountHorseAaBar } from './horse-aa-bar.ts';
 import { mountSpawnTip } from './spawn-tip.ts';
+import { mountChatDock } from './chat-dock.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -79,6 +80,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const fsTip = mountFsTip(d.root);
   const horseAa = mountHorseAaBar(d.root, d.getGame);
   const spawnTip = mountSpawnTip(d.root, d.getGame);
+  const chatDock = mountChatDock(d.root, d.getGame);
   return {
     update(g) {
       quest.update(g);
@@ -114,6 +116,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       murkTip.update(g);
       xpPulse.update(g);
       gearStrip.update(g);
+      chatDock.update(g);
     },
   };
 }
