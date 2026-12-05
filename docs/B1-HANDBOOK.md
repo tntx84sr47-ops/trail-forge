@@ -9,7 +9,7 @@ COMBAT lane (claude5), audit C, 2026-12-05. What lives where, the rules every ch
 4. **Offline characters are invulnerable and do not count.** Use `live` (bosses) and `playersOf` (mobs). Never pick a target from raw `state.players`.
 5. **The child is never a target in Family or Classic** (`targetable()` in companions.ts). Adam is never a combat member.
 6. **Telegraph minimums:** Family ≥ `FAMILY_MIN_TELE` (1.2 s), Hardcore ≥ `HARDCORE_MIN_TELE` (0.6 s). They are applied in `teleFor` (bosses.ts) and `teleSeconds` (mobs.ts); do not bypass them.
-7. **Rewards come only through quests** (once per world). A rematch pays nothing until the ITEMS loot-grade rule exists. Never grade-4 loot outside it.
+7. **Story rewards come only through quests** (once per world). A rematch at the arena gives each member inside one plain material from ITEMS `rematchMaterials` (shared/loot.ts, `payRematch` in arenas.ts): no coins, no gear, never grade 4, keyed by the saved rematch number (no reroll by reloading).
 8. **Nothing is ever lost.** Stolen items drop where the thief is calmed (`dropLoot`). Knock-outs keep the inventory (hardcore.ts).
 9. RU/EN only for any text. Any new sound must be realistic; existing sounds stay.
 

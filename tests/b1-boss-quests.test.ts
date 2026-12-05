@@ -1,7 +1,7 @@
 /* B1 K10 — boss ↔ quest integration and rewards:
    every boss in data/bosses.json has exactly one `boss:<id>` quest consumer or an explicit `optional` reason (never both,
-   never two consumers); each consumed boss, finished in Family, moves its quest exactly one step; a rematch of a boss
-   whose step is done pays nothing (no coins, no items: there is no boss loot until ITEMS gives the loot-grade rule). */
+   never two consumers); each consumed boss, finished in Family, moves its quest exactly one step; a second finish of a
+   boss whose step is done moves no quest and, outside its arena, pays nothing (the arena rematch reward: b1-rematch-reward). */
 import { describe, it, expect } from 'vitest';
 import bossesJson from '../data/bosses.json';
 import questsJson from '../data/quests.json';
