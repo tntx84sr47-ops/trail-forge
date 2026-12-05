@@ -62,6 +62,7 @@ function setup(seed: number) {
     b.position.y = r.game.heightAt(b.position.x, b.position.z) + 1;
     const bag = inv(s, id);
     bag.push({ id: 'wood', qty: 30 } as InvStack, { id: 'stone', qty: 20 } as InvStack, { id: 'fiber', qty: 20 } as InvStack, { id: 'scrap', qty: 12 } as InvStack);
+    bag.push({ id: 'vegetables', qty: 4, g: 2 } as InvStack, { id: 'vegetables', qty: 3, g: 1 } as InvStack, { id: 'charcoal', qty: 3 } as InvStack); // I9 graded food
     bag.push({ id: 'axe', qty: 1 } as InvStack, { id: 'pick', qty: 1 } as InvStack, { id: 'trail_boots', qty: 1 } as InvStack, { id: 'repair_kit', qty: 2 } as InvStack, { id: 'ranger_bag', qty: 1 } as InvStack);
     if (id === s.activeId) s.coins = 200;
     else s.slices[id]!.coins = 200;
@@ -72,6 +73,7 @@ function setup(seed: number) {
   s.builds.push({ uid: 'fz_crate', id: 'crate', mat: 'wood', x: v.center.x + 1.5, y: r.game.heightAt(v.center.x + 1.5, v.center.z + 1), z: v.center.z + 1, rot: 0, hp: 100, owner: 'dad', access: 'family' } as never);
   s.builds.push({ uid: 'fz_bench', id: 'workbench', mat: 'wood', x: v.center.x - 1.5, y: r.game.heightAt(v.center.x - 1.5, v.center.z - 1), z: v.center.z - 1, rot: 0, hp: 100, owner: 'dad', access: 'family' } as never);
   s.cart = { id: 'fz_cart', x: v.center.x + 0.5, y: r.game.heightAt(v.center.x + 0.5, v.center.z), z: v.center.z, yaw: 0, hitchedHorseId: null, cargo: {} }; // E11b
+  s.farms.push({ id: 'fz_plot', x: v.center.x + 2, z: v.center.z + 1.5, growT: 9999, ready: false } as never); // I9 fertilize target
   r.advance(1.2); // first tick: durable rows become unique instances
   return r;
 }
@@ -91,7 +93,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 37);
+  const k = Math.floor(R() * 41);
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -231,6 +233,30 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
     case 36: { // I5b: refit a random instance (refused unless a workbench is in reach and the item has variants)
       const u = pickUid(s, me, R);
       return u ? any({ type: 'itemRefit', uid: u, sg: ['swift', 'sturdy', 'steady', null][Math.floor(R() * 4)], txId: tx() }) : null;
+    }
+    case 37: { // E08b: start with a quote sent back (right, or stale on purpose)
+      const units = 1 + Math.floor(R() * 8);
+      const wage = Math.ceil(0.2 * units) + (R() < 0.3 ? 1 : 0);
+      return any({ type: 'jobStart', site: `sawmill:${v.id}`, units, quote: { wage, n: units * 2 }, txId: tx() });
+    }
+    case 38: // I9: eat a graded vegetable (or the lowest grade)
+      return any(R() < 0.5 ? { type: 'eatCrop', g: Math.floor(R() * 3) } : { type: 'useItem', itemId: 'vegetables' });
+    case 39: // I9: fertilize the plot next to the village (refused when far / ripe / done / no charcoal)
+      return any({ type: 'farmFertilize' });
+    case 40: { // I9b: move a graded stack through a crate / family store / parcel, both ways (the grade must survive)
+      const c = Math.floor(R() * 5);
+      const crate = s.builds.find((b) => b.uid === 'fz_crate')?.store?.slots ?? [];
+      const fam = (s.market.family as { graded?: InvStack[] }).graded ?? [];
+      const src = c === 3 ? crate : c === 4 ? fam : inv(s, me);
+      const row = src.find((x) => x.id === 'vegetables' && x.g !== undefined && x.uid === undefined);
+      if (!row) return null;
+      const q = Math.min(n, row.qty);
+      const g = R() < 0.1 ? 3 : row.g; // sometimes a grade that is not there: must be refused
+      if (c === 0) return any({ type: 'containerPut', uid: 'fz_crate', item: 'vegetables', qty: q, g, txId: tx() });
+      if (c === 1) return any({ type: 'familyPut', item: 'vegetables', qty: q, g, txId: tx() });
+      if (c === 2) return any({ type: 'parcelSend', villageId: v.id, to: other, item: 'vegetables', qty: q, g, txId: tx() });
+      if (c === 3) return any({ type: 'containerTake', uid: 'fz_crate', item: 'vegetables', qty: q, g, txId: tx() });
+      return any({ type: 'familyTake', item: 'vegetables', qty: q, g, txId: tx() });
     }
     default:
       return null;

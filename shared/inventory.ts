@@ -64,6 +64,39 @@ export function addGraded(inv: InvStack[], id: ItemId, g: 0 | 1 | 2 | 3 | 4, dur
   else inv.push({ id, qty: 1, g });
 }
 
+/** I9b: a graded STACK row (crops): has a grade, no uid, no durability. Merges only with the same id and grade. */
+const stackRow = (r: InvStack, id: string, g: number) => r.id === id && r.g === g && r.uid === undefined && r.dur === undefined;
+export const isGrade = (g: unknown): g is 0 | 1 | 2 | 3 | 4 => typeof g === 'number' && Number.isInteger(g) && g >= 0 && g <= 4;
+export function gradedTotal(inv: readonly InvStack[], id: string, g: number): number {
+  let n = 0;
+  for (const r of inv) if (stackRow(r, id, g)) n += r.qty;
+  return n;
+}
+/** Take `qty` of the graded stack (id, g) across rows; all or nothing. */
+export function takeGradedStack(inv: InvStack[], id: string, g: number, qty: number): boolean {
+  if (!(qty > 0) || gradedTotal(inv, id, g) < qty) return false;
+  let left = qty;
+  for (let i = 0; i < inv.length && left > 0; ) {
+    const r = inv[i]!;
+    if (stackRow(r, id, g)) {
+      const k = Math.min(r.qty, left);
+      r.qty -= k;
+      left -= k;
+      if (r.qty <= 0) {
+        inv.splice(i, 1);
+        continue;
+      }
+    }
+    i++;
+  }
+  return true;
+}
+export function addGradedStack(inv: InvStack[], id: string, g: 0 | 1 | 2 | 3 | 4, qty: number): void {
+  const row = inv.find((r) => stackRow(r, id, g));
+  if (row) row.qty += qty;
+  else inv.push({ id: id as ItemId, qty, g });
+}
+
 // ---- T-18 unique instances (uid) ---------------------------------------------------------------------------------
 
 export const isUnique = (r: InvStack): boolean => r.uid !== undefined;

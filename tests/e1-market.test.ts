@@ -160,6 +160,8 @@ describe('E1 village market on the server', () => {
 describe('E1 trade packs', () => {
   function pair(r: RoomSim): { from: number; to: number; key: TradeKey } {
     const vs = r.game.state.villages;
+    // G141/G143 (owner rule): a pack is only sold when some destination village can pay for it, so fund the treasuries
+    for (const v of vs) v.stock.coins = Math.max(v.stock.coins, 1000);
     for (let f = 0; f < vs.length; f++) {
       for (let t = 0; t < vs.length; t++) {
         if (f === t) continue;

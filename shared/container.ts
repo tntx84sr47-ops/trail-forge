@@ -6,7 +6,7 @@
  */
 import type { GameState, InvStack, PlacedBuild } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
-import { addItem, findUid, itemQty, putUnique, takeItem, takeUid } from './inventory.ts';
+import { addGradedStack, addItem, findUid, gradedTotal, isGrade, itemQty, putUnique, takeGradedStack, takeItem, takeUid } from './inventory.ts';
 import { can, logChange, type Act } from './rights.ts';
 import { claimTx, txSeen } from './market.ts';
 
@@ -160,5 +160,41 @@ export function moveOutUid(state: GameState, uid: string, itemUid: string, txId?
   const moved = takeUid(c.slots, itemUid)!;
   putUnique(state.inventory, moved);
   if (r.b.owner && r.b.owner !== state.activeId) logChange(state, state.activeId, 'take', r.b.id, `${moved.id}#${itemUid}`);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- I9b graded stacks
+
+/** Bag → container for a graded stack (crops): the grade travels with it; merges only with the same id and grade. */
+export function moveInGraded(state: GameState, uid: string, item: string, g: unknown, qty: number, txId?: string): MoveResult {
+  const n = Math.floor(qty);
+  if (!(item in ITEMS) || !(n > 0) || !isGrade(g)) return { ok: false, reason: 'bad_item' };
+  const r = check(state, uid, 'store_put');
+  if ('fail' in r) return r.fail;
+  if (txSeen(state, txId)) return { ok: false, reason: 'dup' };
+  if (gradedTotal(state.inventory, item, g) < n) return { ok: false, reason: 'missing' };
+  const c = storeOf(r.b);
+  const have = gradedTotal(c.slots, item, g);
+  if (have + n > CONTAINER_STACK_MAX || (!have && c.slots.length >= CONTAINER_SLOTS)) return { ok: false, reason: 'full' };
+  claimTx(state, txId);
+  takeGradedStack(state.inventory, item, g, n);
+  addGradedStack(c.slots, item, g, n);
+  if (r.b.owner && r.b.owner !== state.activeId) logChange(state, state.activeId, 'put', r.b.id, `${item}@${g}×${n}`);
+  return { ok: true };
+}
+
+/** Container → bag for a graded stack. */
+export function moveOutGraded(state: GameState, uid: string, item: string, g: unknown, qty: number, txId?: string): MoveResult {
+  const n = Math.floor(qty);
+  if (!(item in ITEMS) || !(n > 0) || !isGrade(g)) return { ok: false, reason: 'bad_item' };
+  const r = check(state, uid, 'store_take');
+  if ('fail' in r) return r.fail;
+  if (txSeen(state, txId)) return { ok: false, reason: 'dup' };
+  const c = storeOf(r.b);
+  if (gradedTotal(c.slots, item, g) < n) return { ok: false, reason: 'missing' };
+  claimTx(state, txId);
+  takeGradedStack(c.slots, item, g, n);
+  addGradedStack(state.inventory, item, g, n);
+  if (r.b.owner && r.b.owner !== state.activeId) logChange(state, state.activeId, 'take', r.b.id, `${item}@${g}×${n}`);
   return { ok: true };
 }

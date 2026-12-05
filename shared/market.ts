@@ -13,7 +13,7 @@ import { tickFreight } from './freight.ts';
 import { resalePayAt } from './resale.ts'; // I7a: a counter item never costs less than a trader pays for it back
 import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
-import { addItem, findUid, itemQty, putUnique, rowsAfter, takeItem, takeUid } from './inventory.ts';
+import { addGradedStack, addItem, findUid, gradedTotal, isGrade, itemQty, putUnique, rowsAfter, takeGradedStack, takeItem, takeUid } from './inventory.ts';
 import { priceFor } from './villages/catalog.ts';
 import { can } from './rights.ts';
 import type { StockKey, VillageStock } from './villages/types.ts';
@@ -106,7 +106,7 @@ export interface MarketState {
   seen: string[];
   packs: Record<string, TradePack>;
   trades: Record<string, Exchange>;
-  family: { coins: number; items: Record<string, number>; uniq?: InvStack[] };
+  family: { coins: number; items: Record<string, number>; uniq?: InvStack[]; /** I9b: graded stacks (crops), grade kept. */ graded?: InvStack[] };
   parcels: Parcel[];
   /** E02: per-member replay guard that outlives the global ring (see claimTx). */
   seenBy?: Record<string, SeenBy>;
@@ -878,7 +878,7 @@ export function familyMove(
   state: GameState,
   env: MarketEnv,
   act: FamilyAct,
-  cmd: { coins?: number; item?: string; qty?: number; txId?: string; uid?: string },
+  cmd: { coins?: number; item?: string; qty?: number; txId?: string; uid?: string; g?: number },
 ): boolean {
   const pid = state.activeId;
   if (!canUseFamilyStore(state, pid, act)) {
@@ -886,6 +886,28 @@ export function familyMove(
     return false;
   }
   const fam = ensureMarket(state).family;
+  if (cmd.g !== undefined) {
+    // I9b: a graded stack (crops) moves with its grade; it never becomes plain in the store or back in the bag
+    const g = cmd.g;
+    const item = String(cmd.item ?? '');
+    const qty = Math.floor(Number(cmd.qty) || 0);
+    if (!isGrade(g) || !(item in ITEMS) || !(qty > 0) || txSeen(state, cmd.txId)) return false;
+    const store = fam.graded ?? [];
+    const from = act === 'put' ? state.inventory : store;
+    const to = act === 'put' ? store : state.inventory;
+    if (gradedTotal(from, item, g) < qty) return fail(env, pid);
+    if (act === 'take' && !gradedTotal(state.inventory, item, g) && state.inventory.length >= (env.bagCap?.(pid) ?? Infinity)) {
+      toast(env, 'toast.bag_full', undefined, pid);
+      return false;
+    }
+    claimTx(state, cmd.txId);
+    takeGradedStack(from, item, g, qty);
+    addGradedStack(to, item, g, qty);
+    if (store.length) fam.graded = store;
+    else delete fam.graded;
+    toast(env, 'toast.family_ok', undefined, pid);
+    return true;
+  }
   if (typeof cmd.uid === 'string') {
     // T-18: one unique item, moved whole. Idempotent by txId; never duplicated.
     if (txSeen(state, cmd.txId)) return false;
@@ -950,10 +972,12 @@ function fail(env: MarketEnv, pid: string): false {
 export function parcelSend(
   state: GameState,
   env: MarketEnv,
-  cmd: { villageId: string; to: string; item: string; qty: number; txId?: string; uid?: string },
+  cmd: { villageId: string; to: string; item: string; qty: number; txId?: string; uid?: string; g?: number },
 ): boolean {
   const pid = state.activeId;
   const m = villageMarket(state, cmd.villageId);
+  const graded = cmd.g !== undefined && cmd.uid === undefined; // I9b: a graded stack travels whole in parcel.row
+  if (graded && !isGrade(cmd.g)) return false;
   const urow = typeof cmd.uid === 'string' ? findUid(state.inventory, cmd.uid) : undefined;
   if (typeof cmd.uid === 'string' && !urow) return fail(env, pid);
   const qty = urow ? 1 : Math.floor(cmd.qty);
@@ -969,7 +993,8 @@ export function parcelSend(
     return false;
   }
   if (txSeen(state, cmd.txId)) return false;
-  if (state.coins < POSTAGE || (!urow && itemQty(state.inventory, item) < qty)) return fail(env, pid);
+  const have = graded ? gradedTotal(state.inventory, item, cmd.g!) : itemQty(state.inventory, item);
+  if (state.coins < POSTAGE || (!urow && have < qty)) return fail(env, pid);
   claimTx(state, cmd.txId);
   state.coins -= POSTAGE;
   m.stock.coins += POSTAGE; // I2: postage pays the village post, it does not vanish (coins are conserved)
@@ -978,6 +1003,9 @@ export function parcelSend(
     const r = takeUid(state.inventory, urow.uid!)!;
     delete r.eq;
     parcel.row = r;
+  } else if (graded) {
+    takeGradedStack(state.inventory, item, cmd.g!, qty);
+    parcel.row = { id: item, qty, g: cmd.g as 0 };
   } else takeItem(state.inventory, item, qty);
   mk.parcels.push(parcel);
   toast(env, 'toast.parcel_sent', undefined, pid);
@@ -1003,7 +1031,8 @@ export function parcelClaim(state: GameState, env: MarketEnv, cmd: { id: string;
   }
   if (!claimTx(state, cmd.txId)) return false;
   mk.parcels.splice(i, 1);
-  if (p.row) putUnique(state.inventory, p.row);
+  if (p.row?.uid !== undefined) putUnique(state.inventory, p.row);
+  else if (p.row && isGrade(p.row.g)) addGradedStack(state.inventory, p.row.id, p.row.g, p.row.qty);
   else addItem(state.inventory, p.item as ItemId, p.qty);
   toast(env, 'toast.parcel_got', undefined, pid);
   return true;

@@ -74,6 +74,10 @@ after every command sequence.
 - **Graded food:** a stack with `g` 0..2 and no uid (`shared/crops.ts` `addCrop`). It merges only with the same grade.
   The core `useItem` takes plain rows only, so graded food is routed through `itemsCommand` (`eatCrop`). Graded stacks
   cannot be sold to a trader: `sellToTrader` counts plain rows only. This is intended, because a harvest must not mint coins.
+- **Moving graded stacks (I9b):** send `g` with `containerPut` / `containerTake`, `familyPut` / `familyTake` or `parcelSend`.
+  - A crate keeps them as graded slots, the family store keeps them in `market.family.graded`, and a parcel carries them in `parcel.row`.
+  - Without `g`, only plain rows move.
+  - The ledger counts them as `id#g`, so a lost or forged grade fails conservation.
 
 ## 4. New state or save fields
 
