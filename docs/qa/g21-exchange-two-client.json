@@ -1,0 +1,21 @@
+{
+  "rows": [
+    {
+      "check": "two clients joined",
+      "status": "PASS",
+      "note": "{\"code\":\"ZCGDE3\",\"A\":\"a731c431\",\"B\":\"49440ad3\"}"
+    },
+    {
+      "check": "A Invite opens exchange",
+      "status": "PASS",
+      "note": "1"
+    },
+    {
+      "check": "swap: A −5 wood +10 coins, B +5 wood −10 coins",
+      "status": "PASS",
+      "note": "{\"woodA0\":34,\"coinsA0\":40,\"woodB0\":24,\"coinsB0\":50,\"after\":{\"woodA\":29,\"coinsA\":50},\"afterB\":{\"woodB\":29,\"coinsB\":40}}"
+    }
+  ],
+  "pass": 3,
+  "fail": 0
+}

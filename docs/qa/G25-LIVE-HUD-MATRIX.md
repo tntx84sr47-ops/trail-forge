@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G21 - two-client P2P exchange
+
+Spec `tests/e2e/g21-exchange-two-client.spec.ts`, evidence `docs/qa/g21-exchange-two-client.json`, `docs/shots/g21/`. Panel `exchange-ui.ts` on `exchangeOpen` / `exchangeOffer` / `exchangeConfirm`. Two browsers + TF_TEST.
+
+- A Invite → both offer (wood/coins) → both Confirm → swap: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
 ## G19 - two-client family store
 
 Spec `tests/e2e/g19-family-two-client.spec.ts`, evidence `docs/qa/g19-family-two-client.json`, `docs/shots/g19/`. Two browsers + TF_TEST server. Emulation 956x440 EN.

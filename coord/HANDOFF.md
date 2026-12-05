@@ -296,3 +296,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G17b child put-only family smoke DONE. e2e g17b-family-child 6/6. Suggestions: Lead GROK hook for trader % on cart sell row; Lead G45 bag; guest profile family store.
 
 - 2026-12-05 | Grok | G19 two-client family store DONE. A Put wood, B Take (adult hello). e2e g19-family-two-client 6/6. Lead hook: coord/replies/grok/G20-CART-TRADER-METER.md. Suggestions: Lead G45 `equipment?.bag` still open in create-game; cart Sell % GROK block; P2P exchange chip.
+
+- 2026-12-05 | Grok | G21 P2P exchange chip DONE. Nearby invite + offer + dual Confirm via exchangeOpen/Offer/Confirm. e2e g21-exchange-two-client 3/3. Suggestions: Lead G45 bag; uid offer rows on exchange sheet; cart Sell % GROK block.
