@@ -32,10 +32,20 @@ function makeBoxes(id:BuildId,size:readonly number[],frame=false):THREE.BufferGe
   else if(id==='bed'){box(0,-h*.27,0,w,h*.46,d);box(0,h*.10,0,w*.94,h*.3,d*.94);box(-w*.45,0,0,w*.1,h,d);}
   else if(id==='pen'){for(const x of [-w*.46,w*.46])for(const z of [-d*.46,d*.46])box(x,0,z,.12,h,.12);for(const y of [-h*.25,h*.25]){for(const z of [-d*.46,d*.46])box(0,y,z,w,.11,.10);for(const x of [-w*.46,w*.46])box(x,y,0,.10,.11,d);}}
   else if(id==='tent') {
-    // two pitched cloth panels, ridge and floor, all within placement bounds
-    const a=w*.46,b=h*.88,l=Math.hypot(a,b),th=Math.atan2(b,a);
-    for(const sign of [-1,1]){const g=new THREE.BoxGeometry(l,.055,d*.94);g.rotateZ(-sign*th);g.translate(sign*a/2,-h/2+b/2,0);list.push(g);}
-    box(0,-h/2+.04,0,w*.94,.08,d*.95);box(0,h*.38,0,.06,.06,d);
+    // G152: real A-frame with depth (roof quads + poles + floor) — not two floating slabs
+    const a=w*.48,b=h*.9,th=Math.atan2(b,a),l=Math.hypot(a,b);
+    for(const sign of [-1,1] as const){
+      const g=new THREE.BoxGeometry(l,.06,d*.96);g.rotateZ(-sign*th);g.translate(sign*a/2,-h/2+b/2,0);list.push(g);
+    }
+    box(0,-h/2+.04,0,w*.94,.08,d*.95); // floor
+    box(0,-h/2+b-.02,0,.07,.07,d*.98); // ridge
+    for(const z of [-d*.42,d*.42]) for(const sign of [-1,1] as const){
+      const p=new THREE.CylinderGeometry(.04,.05,l,8);p.rotateZ(-sign*th);p.translate(sign*a/2,-h/2+b/2,z);list.push(p);
+    }
+    // closed back triangle as thin slab pair
+    for(const sign of [-1,1] as const){
+      const e=new THREE.BoxGeometry(l*.55,.045,d*.08);e.rotateZ(-sign*th);e.translate(sign*a*.28,-h/2+b*.45,-d*.46);list.push(e);
+    }
   }
   else if(id==='cabin') {
     const e=Math.min(.16,w*.08,d*.08),wh=h*.73;box(0,-h/2+.08,0,w,.16,d);
