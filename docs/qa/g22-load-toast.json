@@ -1,0 +1,21 @@
+{
+  "rows": [
+    {
+      "check": "heavy toast after 130 kg stone",
+      "status": "PASS",
+      "note": "{\"step1\":{\"kg\":130},\"heavyToast\":{\"shown\":true,\"text\":\"Heavy · 130/150 kg\"}}"
+    },
+    {
+      "check": "over toast after 180 kg stone",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"text\":\"Overloaded · walk slower\"}"
+    },
+    {
+      "check": "weight bar shows over class",
+      "status": "PASS",
+      "note": "{\"exists\":true,\"over\":true,\"heavy\":false,\"text\":\"180/150 kg\"}"
+    }
+  ],
+  "pass": 3,
+  "fail": 0
+}

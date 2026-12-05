@@ -18,6 +18,7 @@ import { mountParcelUi } from './parcel-ui.ts';
 import { mountFamilyUi } from './family-ui.ts';
 import { mountTraderUi } from './trader-ui.ts';
 import { mountExchangeUi } from './exchange-ui.ts';
+import { mountLoadToast } from './load-toast.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -41,6 +42,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const family = mountFamilyUi(d.root, d.getGame);
   const trader = mountTraderUi(d.root, d.getGame);
   const exch = mountExchangeUi(d.root, d.getGame);
+  const loadToast = mountLoadToast();
   return {
     update(g) {
       quest.update(g);
@@ -57,6 +59,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       family.update(g);
       trader.update(g);
       exch.update(g);
+      loadToast.update(g);
     },
   };
 }

@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G22 - carry load toasts
+
+Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
+
+- 130 kg → Heavy toast; 180 kg → Overloaded toast + wtBar.over: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
 ## G21b - unique uid in P2P exchange
 
 Spec `tests/e2e/g21b-exchange-uid.spec.ts`, evidence `docs/qa/g21b-exchange-uid.json`, `docs/shots/g21/956x440-en-uid-*.png`. Local `addPlayer('p2')`. Emulation 956x440 EN.
