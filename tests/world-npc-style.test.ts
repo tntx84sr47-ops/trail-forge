@@ -3,8 +3,7 @@
  * schedule (pure, no three.js). Visual check: tests/e2e/world-npc-lab.spec.ts (shots before/after).
  */
 import { describe, expect, it } from 'vitest';
-import { npcHash, npcTool } from '../client/src/actors/npc-style.ts';
-import { FIDGETS, fidgetAt } from '../client/src/actors/npc-life.ts';
+import { FIDGETS, fidgetAt, npcHash, npcTool } from '../client/src/actors/npc-style.ts';
 
 describe('N1 villager style', () => {
   it('hash is stable, in [0,1), and differs between ids and salts', () => {
