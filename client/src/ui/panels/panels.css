@@ -355,6 +355,146 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .v-wages-prof { color: #f0d9a0; }
 .v-wages-empty { margin: 2px 0 8px; font-size: 12px; }
 
+/* G140: clothing strip — tap slot → pick what to wear */
+.tf-gear {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  top: calc(max(6px, env(safe-area-inset-top)) + 4px);
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  background: rgba(10, 14, 12, .78);
+  border: 1px solid rgba(196, 161, 90, .45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+  max-width: min(420px, calc(100vw - 200px));
+}
+.tf-gear[hidden] { display: none !important; }
+.tf-gear.pulse { animation: tf-gear-pulse .9s ease-out; }
+@keyframes tf-gear-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(196, 161, 90, .7); }
+  100% { box-shadow: 0 4px 16px rgba(0, 0, 0, .4); }
+}
+.tf-gear-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 52px;
+  padding: 2px 2px 1px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .06);
+  color: #eef3ea;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  touch-action: manipulation;
+  font: 600 9px Outfit, system-ui, sans-serif;
+}
+.tf-gear-slot .gi, .tf-gear-slot img, .tf-gear-slot svg { width: 26px !important; height: 26px !important; }
+.tf-gear-slot small { opacity: .8; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-gear-slot.on { border-color: #c4a15a; background: rgba(196, 161, 90, .18); }
+.tf-gear-slot.has { border-color: rgba(125, 186, 106, .65); }
+.tf-gear-slot.open { border-color: #e6c46e; background: rgba(230, 196, 110, .22); }
+.tf-gear-ph { font-size: 18px; line-height: 1; opacity: .55; }
+.tf-gear-badge {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #7dba6a;
+  color: #102010;
+  font: 700 10px Outfit, system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+}
+.tf-gear-sheet {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  top: calc(max(8px, env(safe-area-inset-top)) + 64px);
+  transform: translateX(-50%);
+  z-index: 55;
+  width: min(420px, calc(100vw - 24px));
+  max-height: min(360px, calc(100vh - 120px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: rgba(12, 16, 14, .96);
+  border: 1px solid #c4a15a;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, .55);
+  color: #eef3ea;
+  font-family: Outfit, system-ui, sans-serif;
+  overflow: hidden;
+}
+.tf-gear-sheet[hidden] { display: none !important; }
+.tf-gear-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+.tf-gear-sheet-head b { font: 700 16px 'Source Serif 4', Georgia, serif; color: #fff1c9; }
+.tf-gear-x {
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: var(--btn, #2b3a2e);
+  color: #eef3ea;
+  font-size: 18px;
+}
+.tf-gear-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 8px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tf-gear-sheet-body h4 { margin: 6px 0 2px; font-size: 13px; color: #f3d27a; }
+.tf-gear-empty { margin: 4px 0; font-size: 13px; opacity: .75; }
+.tf-gear-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06);
+  color: #eef3ea;
+  text-align: left;
+  touch-action: manipulation;
+  font: 600 14px Outfit, system-ui, sans-serif;
+}
+.tf-gear-row.on { border-color: #c4a15a; background: rgba(196, 161, 90, .16); }
+.tf-gear-row-ico { display: grid; place-items: center; }
+.tf-gear-row-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tf-gear-row-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-gear-row-txt small { font-size: 11px; opacity: .8; }
+.tf-gear-row-act { font-size: 12px; font-weight: 700; color: #f3d27a; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .tf-gear { max-width: calc(100vw - 120px); left: max(8px, env(safe-area-inset-left)); transform: none; }
+  .tf-gear-slot small { font-size: 8px; }
+}
+
 /* G139: Mount prompt (tamed horse) + Family murk tip + XP bar pulse */
 .tf-mount {
   pointer-events: auto;
