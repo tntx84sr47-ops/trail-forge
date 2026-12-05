@@ -13,7 +13,11 @@
  * - Pure (no three.js), so root tests can check it. Angles in radians: sRx < 0 raises an arm forward, eRx < 0 bends the
  *   elbow, torsoRX > 0 leans forward, hLx < 0 lifts a thigh, kLx > 0 bends a knee, bodyY < 0 lowers the body.
  */
-import type { PoseVec } from './pose';
+/** The joint targets craftPose writes (same keys as pose.ts PoseVec; kept local so root tests never load three.js). */
+export type PoseVec = Record<
+  'bodyY' | 'torsoY' | 'torsoRX' | 'torsoRY' | 'torsoRZ' | 'headRX' | 'headRY' | 'sLx' | 'sLy' | 'sLz' | 'sRx' | 'sRy' | 'sRz' | 'eLx' | 'eRx' | 'hLx' | 'hLz' | 'hRx' | 'hRz' | 'kLx' | 'kRx' | 'fLx' | 'fRx',
+  number
+>;
 
 export const CRAFT_BEAT = 0.6;
 export const FINISH_SEC = 0.5;

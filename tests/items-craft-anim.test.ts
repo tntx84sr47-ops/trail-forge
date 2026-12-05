@@ -1,13 +1,13 @@
 /**
  * ITEMS OD-2c: craft animation by kind of work. Pure checks on client/src/actors/craft-motion.ts (no three.js import):
  * every recipe has a style, styles are distinct poses, strokes land on the sim's craft beat, the inspect pause and the
- * finish flourish happen when they should, and each style's tool has a shaped mesh.
+ * finish flourish happen when they should, and each style's tool has a shaped mesh. It must not load pose.ts (three.js):
+ * CI installs only root deps, and the Pages job type-checks the root project.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { RECIPES } from '../shared/data.ts';
-import { CRAFT_BEAT, CRAFT_STYLES, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool } from '../client/src/actors/craft-motion.ts';
-import type { PoseVec } from '../client/src/actors/pose.ts';
+import { CRAFT_BEAT, CRAFT_STYLES, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, type PoseVec } from '../client/src/actors/craft-motion.ts';
 
 const KEYS = ['bodyY', 'torsoY', 'torsoRX', 'torsoRY', 'torsoRZ', 'headRX', 'headRY', 'sLx', 'sLy', 'sLz', 'sRx', 'sRy', 'sRz', 'eLx', 'eRx', 'hLx', 'hLz', 'hRx', 'hRz', 'kLx', 'kRx', 'fLx', 'fRx'];
 const blank = () => Object.fromEntries(KEYS.map((k) => [k, 0])) as PoseVec;
