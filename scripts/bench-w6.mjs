@@ -79,7 +79,46 @@ for (const mode of modes) {
   for (const t of flight[mode]) console.log(mode, t.tier, JSON.stringify({ ...t, points: undefined }));
   await page.close();
 }
-const rows = { boot, flight };
+// 3) a 40 s run at 6 m/s (one step per rendered frame, real dt): frame-time distribution, graded vs uniform
+const walk = {};
+for (const mode of modes) {
+  const page = await browser.newPage({ viewport: { width: 956, height: 440 } });
+  await page.goto(`${base}?world=2&gpu=1&ktx=1${q(mode)}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+  await page.waitForFunction(() => window.__tf && window.__tf.state, null, { timeout: 180000 });
+  await page.evaluate(() => document.getElementById('tutSkip')?.click());
+  await page.waitForTimeout(6000);
+  const r = await page.evaluate(
+    () =>
+      new Promise((res) => {
+        const t = window.__tf;
+        const p = t.state.player.position;
+        const x0 = p.x;
+        const z0 = p.z;
+        const ms = [];
+        let last = performance.now();
+        const start = last;
+        let dist = 0;
+        const f = (now) => {
+          const dt = now - last;
+          last = now;
+          ms.push(dt);
+          dist += 6 * Math.min(dt, 250) / 1000;
+          p.x = x0 + dist * 0.92;
+          p.z = z0 + dist * 0.39;
+          t.state.player.yaw = 1.17;
+          if (now - start < 40000) requestAnimationFrame(f);
+          else res({ ms: ms.slice(5), dist, terrain: window.__tfTerrain ?? null });
+        };
+        requestAnimationFrame(f);
+      }),
+  );
+  const a = [...r.ms].sort((x, y) => x - y);
+  const pct = (f) => Math.round(a[Math.min(a.length - 1, Math.floor(f * a.length))]);
+  walk[mode] = { frames: a.length, metres: Math.round(r.dist), p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), max: Math.round(a[a.length - 1]), terrainRebuilds: r.terrain ? r.terrain.builds - 1 : null, terrainPageMaxMs: r.terrain ? Math.round(r.terrain.maxApplyMs * 10) / 10 : null, tier: r.terrain?.tier ?? null };
+  console.log('walk', mode, JSON.stringify(walk[mode]));
+  await page.close();
+}
+const rows = { boot, flight, walk };
 await browser.close();
 server.close();
 let build = '';

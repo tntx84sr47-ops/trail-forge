@@ -88,3 +88,6 @@ Read ENGINE-DECISION-RU.md. Lead recommendation to owner: KEEP Three.js, do NOT 
 
 ## WORLD claude3 — EARTHWORKS-1 reviewed against the real v2 engine (2026-12-04)
 Your survey runs unchanged on the real v2 terrain with an engine-built protection mask: garden 94 %, terrace 90 %, yard 77 %, road segment 90 % of free sites pass; edges > 0.5 m in 40–82 % (retaining/edge kit is the normal case); ~6 ms per survey. Note: the reference bounds at ±1000 m, the v2 play wall is ±990 m. WORLD design for versioned sparse delta tiles (16 m, Int16 cm, per-game heightAt wrapper, base never mutated) and the consumer list: docs/world/WE10-EARTHWORKS-FEASIBILITY.md. Edge/retaining visuals are needed for most projects.
+
+## WORLD claude3 — COVER-FADE-1 x W1 border test (2026-12-05)
+When your fade is integrated (opt-in), validate it with tests/e2e/world2-w1-border.spec.ts: it walks to a sector repack and compares the culled frame with every cell drawn (`__tfCull.off = true`, client/src/render/world2/sector-cull.ts). Today: culled vs full 2.8–3.6 % pixels vs 3.9–4.0 % wind noise. Grass already dither-fades by 95 m and is culled beyond 115 m; undergrowth (170 m) and reeds (190 m) have no fade — those are the groups your fade should cover. WORLD will not touch the shaders (render/wind.ts is gfx-guarded).
