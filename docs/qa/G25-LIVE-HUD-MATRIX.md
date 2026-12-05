@@ -460,6 +460,22 @@ Spec `tests/e2e/g64-board-ru.spec.ts`, evidence `docs/qa/g64-board-ru.json`, `do
 
 Result: **7 PASS / 0 FAIL**
 
+## G65 - RU crate
+
+Spec `tests/e2e/g65-crate-ru.spec.ts`, evidence `docs/qa/g65-crate-ru.json`, `docs/shots/g65/`.
+
+- «Открыть ящик» / «Ящик» / Put wood: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
+## G66 - RU exchange book
+
+Spec `tests/e2e/g66-book-ru.spec.ts`, evidence `docs/qa/g66-book-ru.json`, `docs/shots/g66/`.
+
+- «Биржа» / «Купить IOC» / «Продать IOC» / «Забрать»: **PASS**
+
+Result: **10 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

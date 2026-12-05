@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "crate chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip Открыть ящик",
+      "status": "PASS",
+      "note": "📦 Открыть ящик"
+    },
+    {
+      "check": "sheet Ящик",
+      "status": "PASS",
+      "note": "📦 Ящик"
+    },
+    {
+      "check": "Владелец",
+      "status": "PASS",
+      "note": "Владелец: Вы"
+    },
+    {
+      "check": "В ящике",
+      "status": "PASS",
+      "note": "В ящике 0/12"
+    },
+    {
+      "check": "Сумка",
+      "status": "PASS",
+      "note": "Сумка"
+    },
+    {
+      "check": "Put moves wood",
+      "status": "PASS",
+      "note": "{\"bag\":11,\"crate\":1}"
+    }
+  ],
+  "pass": 8,
+  "fail": 0
+}

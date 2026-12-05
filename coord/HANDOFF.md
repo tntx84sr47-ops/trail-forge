@@ -347,3 +347,7 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G63 RU sawmill DONE. «Пилорама» / «Запустить» wood 12→9. e2e g63-sawmill-ru 8/8. Suggestions: WORLD give?uid; board RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G64 RU work board DONE. «Доска» / «Доска заказов» / «Вывесить» / «Забрать ящик» / «Эскроу». e2e g64-board-ru 7/7. Suggestions: WORLD give?uid; craft/journal RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G65 RU crate DONE. «Открыть ящик» / «Ящик» / «В ящике» / «Сумка» + Put wood. e2e g65-crate-ru 8/8. Suggestions: WORLD give?uid; book RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G66 RU exchange book DONE. «Биржа» / «Купить IOC» / «Продать IOC» / «Лимит» / «Забрать». e2e g66-book-ru 10/10. Suggestions: WORLD give?uid; landmark kitbar RU; L12 if Lead opens GROK.

@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "book chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip Биржа",
+      "status": "PASS",
+      "note": "Биржа"
+    },
+    {
+      "check": "sheet Биржа",
+      "status": "PASS",
+      "note": "📈 Биржа"
+    },
+    {
+      "check": "на хабе / далеко",
+      "status": "PASS",
+      "note": "на хабе · Озёрная"
+    },
+    {
+      "check": "Купить side",
+      "status": "PASS",
+      "note": "Купить"
+    },
+    {
+      "check": "Купить IOC",
+      "status": "PASS",
+      "note": "Купить IOC"
+    },
+    {
+      "check": "Продать IOC",
+      "status": "PASS",
+      "note": "Продать IOC"
+    },
+    {
+      "check": "Лимит",
+      "status": "PASS",
+      "note": "Лимит"
+    },
+    {
+      "check": "Забрать",
+      "status": "PASS",
+      "note": "Забрать"
+    }
+  ],
+  "pass": 10,
+  "fail": 0
+}
