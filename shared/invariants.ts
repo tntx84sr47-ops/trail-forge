@@ -83,6 +83,8 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     }
   }
   for (const b of state.builds ?? []) for (const r of b.store?.slots ?? []) visit(`crate:${b.uid}`, r);
+  // E11b: goods on the cart (cartLoad, freight on the cart) — before, loading the cart looked like goods vanishing
+  for (const [id, n] of Object.entries(state.cart?.cargo ?? {})) if (n) visit('cart', { id: id as never, qty: n });
   const mk = state.market;
   if (mk) {
     for (const p of mk.parcels ?? []) visit(`parcel:${p.id}`, p.row ?? { id: p.item as never, qty: p.qty });

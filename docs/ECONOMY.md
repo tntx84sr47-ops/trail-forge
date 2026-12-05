@@ -417,3 +417,16 @@ lowers the next price, it recovers over 600 s — the same saturation as plain g
 | trail_boots | 4.90 | 4 | 5 | 7 | 9 | 13 | 1 |
 
 (fresh trader price, coins). For scale: E12b solo income ≈ 161 coins/h.
+
+## E11b — freight: road metres, delivery time, the cart
+
+- `frQuote` in world v2 uses real road metres over the trail graph (WORLD `routeLength`, #109); world v1 keeps straight × 1.25.
+  Lakeside → Meadow: 990 m road (straight × 1.25 said 846). It also returns `dur`, a suggested delivery time:
+  600 s + metres / 1.5 m/s, whole minutes, clamped to 5 min … 24 h, and `road` (true when the trail graph was used).
+- `frAccept { cart: true }` loads the goods straight onto the family cart when it stands within 6 m and has room for the whole
+  load (else refused with cart_far / cart_full; the bag path is unchanged). `frDeliver` takes the load from the bag first,
+  then from the cart next to the hauler.
+- Ledger gap closed: goods on the cart were not part of the invariant ledger, so `cartLoad` looked like goods vanishing.
+  The cart's cargo is walked now; the fuzzer drives cartLoad / cartUnload and frAccept with the cart.
+- Fuzzer fix: the replay pool line in tests/items-fuzz.test.ts had its `pool.push(...)` call swallowed by a comment since I2,
+  so txId replays never ran. Fixed: 44 replays on seeds 1–5, all conserve and change nothing.

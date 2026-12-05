@@ -33,7 +33,7 @@ const body = (s: GameState, id: string) => (id === s.activeId ? s.player : s.sli
 /** Commands that only move things around: every unit, unique item and coin must be conserved. */
 const PURE = new Set([
   'dropItem', 'containerPut', 'containerTake', 'equip', 'unequip', 'equipUid', 'equipTool', 'exchangeOpen', 'exchangeOffer',
-  'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel',
+  'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'cartLoad', 'cartUnload',
 ]);
 /** Commands allowed to change what another member owns. */
 const SHARED = new Set(['exchangeConfirm', 'orderPlace']); // a fill pays the member whose resting order it matched
@@ -71,6 +71,7 @@ function setup(seed: number) {
   for (const id of IDS) (id === s.activeId ? s.labor : s.slices[id]!.labor).points = 100;
   s.builds.push({ uid: 'fz_crate', id: 'crate', mat: 'wood', x: v.center.x + 1.5, y: r.game.heightAt(v.center.x + 1.5, v.center.z + 1), z: v.center.z + 1, rot: 0, hp: 100, owner: 'dad', access: 'family' } as never);
   s.builds.push({ uid: 'fz_bench', id: 'workbench', mat: 'wood', x: v.center.x - 1.5, y: r.game.heightAt(v.center.x - 1.5, v.center.z - 1), z: v.center.z - 1, rot: 0, hp: 100, owner: 'dad', access: 'family' } as never);
+  s.cart = { id: 'fz_cart', x: v.center.x + 0.5, y: r.game.heightAt(v.center.x + 0.5, v.center.z), z: v.center.z, yaw: 0, hitchedHorseId: null, cargo: {} }; // E11b
   r.advance(1.2); // first tick: durable rows become unique instances
   return r;
 }
@@ -90,7 +91,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 34);
+  const k = Math.floor(R() * 36);
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -214,7 +215,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
     }
     case 31: {
       const j = ((s.market as { fr?: { jobs: Array<{ id: string; by: string; hauler?: string }> } }).fr?.jobs ?? []).filter((x) => x.by !== me && !x.hauler);
-      return j.length ? any({ type: 'frAccept', id: j[Math.floor(R() * j.length)]!.id, txId: tx() }) : null;
+      return j.length ? any({ type: 'frAccept', id: j[Math.floor(R() * j.length)]!.id, ...(R() < 0.5 ? { cart: true } : {}), txId: tx() }) : null;
     }
     case 32: {
       const j = ((s.market as { fr?: { jobs: Array<{ id: string; hauler?: string }> } }).fr?.jobs ?? []).filter((x) => x.hauler === me);
@@ -224,6 +225,9 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       const j = ((s.market as { fr?: { jobs: Array<{ id: string; by: string }> } }).fr?.jobs ?? []).filter((x) => x.by === me);
       return j.length ? any({ type: 'frCancel', id: j[Math.floor(R() * j.length)]!.id, txId: tx() }) : null;
     }
+    case 34: // E11b: the family cart (no txId: not replayed)
+    case 35:
+      return any({ type: k === 34 ? 'cartLoad' : 'cartUnload', item: ['wood', 'stone', 'fiber'][Math.floor(R() * 3)], qty: 1 + Math.floor(R() * 30) });
     default:
       return null;
   }
@@ -327,7 +331,7 @@ function runSeed(seed: number, steps: number): string[] {
     if (!SHARED.has(cmd.type) && holdings(st, other) !== ho) fail(step, `${me} ${JSON.stringify(cmd)} changed what ${other} owns`);
     issues(step, `${me} ${cmd.type}`);
     const t = (cmd as { txId?: string }).txId;
-    if (t && st.market.seen.includes(t)) pool.push // applied (claimed) commands only: RoomSim answers ok for handled-but-refused ones(Object.assign({ _by: me }, cmd) as GameCommand);
+    if (t && st.market.seen.includes(t)) pool.push(Object.assign({ _by: me }, cmd) as GameCommand); // applied (claimed) commands only: RoomSim answers ok for handled-but-refused ones
   }
   return errs;
 }
