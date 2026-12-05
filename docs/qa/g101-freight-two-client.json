@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined family room",
+      "status": "PASS",
+      "note": "{\"code\":\"Y9SU52\",\"A\":\"9084aaf6\",\"B\":\"9a5f89e5\"}"
+    },
+    {
+      "check": "two villages",
+      "status": "PASS",
+      "note": "{\"from\":\"lakeside\",\"dest\":\"meadow\"}"
+    },
+    {
+      "check": "A freight quote",
+      "status": "PASS",
+      "note": "road 119 m · pay 2¢ · deposit 120¢ · in bag 104 · coins 500"
+    },
+    {
+      "check": "A posted freight",
+      "status": "PASS",
+      "note": "{\"woodA0\":104,\"coinsA0\":500,\"afterPost\":{\"wood\":74,\"coins\":498,\"jobs\":1,\"id\":\"F1\"}}"
+    },
+    {
+      "check": "B took freight",
+      "status": "PASS",
+      "note": "{\"coinsB0\":300,\"afterTake\":{\"wood\":54,\"coins\":180,\"haul\":\"F1\"}}"
+    },
+    {
+      "check": "B delivered",
+      "status": "PASS",
+      "note": "{\"coinsB1\":180,\"afterDel\":{\"wood\":24,\"coins\":302,\"jobs\":0}}"
+    },
+    {
+      "check": "A box at dest has wood",
+      "status": "PASS",
+      "note": "30"
+    }
+  ],
+  "code": "Y9SU52",
+  "from": {
+    "id": "lakeside",
+    "x": 105,
+    "z": -112
+  },
+  "dest": {
+    "id": "meadow",
+    "x": 48,
+    "z": -36
+  },
+  "afterPost": {
+    "wood": 74,
+    "coins": 498,
+    "jobs": 1,
+    "id": "F1"
+  },
+  "afterTake": {
+    "wood": 54,
+    "coins": 180,
+    "haul": "F1"
+  },
+  "afterDel": {
+    "wood": 24,
+    "coins": 302,
+    "jobs": 0
+  },
+  "box": 30,
+  "pass": 7,
+  "fail": 0
+}

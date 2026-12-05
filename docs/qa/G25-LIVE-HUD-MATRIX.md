@@ -740,6 +740,22 @@ Spec `tests/e2e/g100-freight-board-ru.spec.ts`, evidence `docs/qa/g100-freight-b
 
 Result: **11 PASS / 0 FAIL**
 
+## G101 - two-client freight take/deliver
+
+Spec `tests/e2e/g101-freight-two-client.spec.ts`, evidence `docs/qa/g101-freight-two-client.json`, `docs/shots/g101/`. Family room + TF_TEST server (rebuild `build:server` for fr*). Emulation 956x440.
+
+- A board post → B Take (deposit) → B place dest → Deliver → A box wood×30: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
+## G102 - RU freight toast + cancel
+
+Spec `tests/e2e/g102-freight-toast-cancel-ru.spec.ts`, evidence `docs/qa/g102-freight-toast-cancel-ru.json`, `docs/shots/g102/`. Emulation 956x440 RU.
+
+- «Груз выставлен» → Снять → coins back + wood in box + «Груз отменён»: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
