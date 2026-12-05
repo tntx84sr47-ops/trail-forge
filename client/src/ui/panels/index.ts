@@ -31,6 +31,10 @@ import { mountMurkTip } from './murk-tip.ts';
 import { mountXpPulse } from './xp-pulse.ts';
 import { mountGearStrip } from './gear-strip.ts';
 import { mountBuildAim } from './build-aim.ts';
+import { mountNearDock } from './near-dock.ts';
+import { mountHudWallet } from './hud-wallet.ts';
+import { mountHeroPlate } from './hero-plate.ts';
+import { mountFsTip } from './fs-tip.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -67,6 +71,10 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const xpPulse = mountXpPulse(d.root);
   const gearStrip = mountGearStrip(d.root, d.getGame);
   const buildAim = mountBuildAim(d.root, d.getGame);
+  const nearDock = mountNearDock(d.root);
+  const wallet = mountHudWallet(d.root);
+  const heroPlate = mountHeroPlate(d.root, d.getProjector);
+  const fsTip = mountFsTip(d.root);
   return {
     update(g) {
       quest.update(g);
@@ -75,6 +83,9 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       buildExt.update(g);
       landmarks.update(g);
       buildAim.update(g);
+      wallet.update(g);
+      heroPlate.update(g);
+      fsTip.update();
       explorer.update(g);
       sawmill.update(g);
       board.update(g);
@@ -84,6 +95,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       family.update(g);
       trader.update(g);
       exch.update(g);
+      nearDock.update();
       loadToast.update(g);
       steal.update(g);
       gatherProf.update(g);

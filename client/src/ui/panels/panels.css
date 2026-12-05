@@ -569,6 +569,92 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-gear-slot small { font-size: 8px; }
 }
 
+/* G149: near-action dock — Post/Board/Sawmill/Exchange in one column under the top bar */
+.tf-near-dock {
+  pointer-events: none;
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  top: calc(max(8px, env(safe-area-inset-top)) + 56px);
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(200px, 40vw);
+}
+.tf-near-dock > .tf-near-dock-chip,
+.tf-near-dock > button {
+  pointer-events: auto !important;
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  margin: 0;
+  max-width: 100%;
+}
+.tf-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .42);
+  border: 1px solid rgba(232, 195, 122, .45);
+  color: #fff4dc;
+  font: 700 13px Outfit, system-ui, sans-serif;
+  width: fit-content;
+  text-shadow: 0 1px 2px #000;
+}
+.tf-coins b { font-size: 15px; color: #ffe08a; }
+.tf-coins small { font-size: 11px; font-weight: 600; opacity: .85; }
+.tf-coins-sep { opacity: .45; margin: 0 2px; }
+.tf-coins-ico { font-size: 14px; line-height: 1; }
+/* Slim top vitals: HP / STA / level live on the hero plate over the character */
+.vitals.rust-slim .lvl-row,
+.vitals.rust-slim .bar.hp,
+.vitals.rust-slim .bar.sta { display: none !important; }
+#tf-hero-plate.cplate.self {
+  pointer-events: none;
+  position: fixed;
+  z-index: 16;
+  padding: 3px 8px 4px;
+  gap: 2px;
+  background: rgba(12, 18, 14, .72);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  font-size: 11px;
+}
+.cplate.self .cp-hp,
+.cplate.self .cp-sta {
+  display: block;
+  width: 56px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, .5);
+  overflow: hidden;
+}
+.cplate.self .cp-hp s { display: block; height: 100%; background: linear-gradient(90deg, #8b1e1e, #d9544d); text-decoration: none; }
+.cplate.self .cp-sta s { display: block; height: 100%; background: linear-gradient(90deg, #1e5a8b, #4aa0d9); text-decoration: none; }
+.tf-fs-tip {
+  pointer-events: auto;
+  position: fixed;
+  right: max(8px, env(safe-area-inset-right));
+  top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+  z-index: 22;
+  max-width: min(280px, 46vw);
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(196, 161, 90, .55);
+  background: rgba(28, 36, 22, .92);
+  color: #fff4dc;
+  font: 600 12px Outfit, system-ui, sans-serif;
+  text-align: left;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  touch-action: manipulation;
+}
+.tf-fs-tip[hidden] { display: none !important; }
 /* G148: Rust-like piece placement bar + aim hint */
 .tf-piece-bar {
   pointer-events: auto;
@@ -598,8 +684,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-mount {
   pointer-events: auto;
   position: fixed;
-  right: calc(22px + env(safe-area-inset-right));
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 210px);
+  right: calc(88px + env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 168px);
   z-index: 120;
   min-width: 64px;
   min-height: 58px;
