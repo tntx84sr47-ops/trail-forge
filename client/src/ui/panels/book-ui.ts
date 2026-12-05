@@ -208,6 +208,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
           <ul class="asks">${asks || `<li class="tf-book-muted">${L('нет асков', 'no asks')}</li>`}</ul>
           <ul class="bids">${bids || `<li class="tf-book-muted">${L('нет бидов', 'no bids')}</li>`}</ul>
         </div>
+        <ul class="tf-book-fills">${view.last.slice(0, 6).map((f) => `<li>${f.side === 'buy' ? '▲' : '▼'} ${money(f.price)} ×${f.qty}${f.mine ? ` · ${L('вы', 'you')}` : ''}</li>`).join('') || `<li class="tf-book-muted">${L('сделок ещё не было', 'no fills yet')}</li>`}</ul>
         <div class="tf-book-row">
           <button type="button" class="${side === 'buy' ? 'on' : ''}" data-bk="side" data-side="buy">${L('Купить', 'Buy')}</button>
           <button type="button" class="${side === 'sell' ? 'on' : ''}" data-bk="side" data-side="sell">${L('Продать', 'Sell')}</button>
