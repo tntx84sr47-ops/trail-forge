@@ -63,7 +63,7 @@ export function tradeBodyHtml(o: TradeBodyOpts): string {
     const cur = off[side][id] ?? 0;
     return `<div class="tr-row${cur > 0 ? ' on' : ''}" data-barter-row="${side}:${id}">
       <span class="tr-ic">${icon}</span>
-      <span class="tr-nm">${id}<small>×${have} · ${price.toFixed(1)}</small></span>
+      <span class="tr-nm">${t('item.' + id)}<small>×${have} · ${price.toFixed(1)}</small></span>
       <button type="button" class="tr-b" data-tp="${side}:${id}:-1" aria-label="−" ${cur <= 0 ? 'disabled' : ''}>−</button>
       <b class="tr-n">${cur}</b>
       <button type="button" class="tr-b" data-tp="${side}:${id}:1" aria-label="+" ${cur >= have ? 'disabled' : ''}>+</button>

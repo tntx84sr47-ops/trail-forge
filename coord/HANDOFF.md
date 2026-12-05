@@ -448,3 +448,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G108 RU crate uid tile DONE. Offline crate putu/takeu; Отличный on tiles; g/dur/by kept. e2e g108-crate-uid-ru 8/8. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red; compare/odds RU.
 
 - 2026-12-05 | Grok | G109 RU compare+odds DONE. Сравнить (Качество/эта/в деле) + Шансы и уровень (Шансы крафта). e2e g109-compare-odds-ru 7/7. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red.
+
+- 2026-12-05 | Grok | G110 RU barter item names DONE. tradeBodyHtml t(item.id); added item.food/tools/goods EN+RU. e2e g110-barter-item-names-ru 9/9. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red.
