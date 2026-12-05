@@ -56,14 +56,18 @@ describe('K4 signposts, fast travel, horse', () => {
     expect(g.state.player.position.x).toBe(b2.x);
   });
 
-  it('a tamed horse exists from the start and is guaranteed by minute 10; mount whistles it over', () => {
+  it('a tamed horse exists from the start and is guaranteed by minute 10; call then mount nearby', () => {
     const g = game();
     expect(g.state.horses.some((h) => h.tamed)).toBe(true);
     for (const h of g.state.horses) h.tamed = false;
     for (let t = 0; t < 620; t += 1) g.tick(1);
     expect(g.state.horses.some((h) => h.tamed)).toBe(true);
     const horse = g.state.horses.find((h) => h.tamed)!;
+    // G147: mount no longer teleports from afar — whistle with callHorse, then Ride within 4 m
     stand(g, horse.x + 90, horse.z);
+    g.command({ type: 'callHorse' });
+    const near = g.state.horses.find((h) => h.tamed)!;
+    expect(Math.hypot(near.x - g.state.player.position.x, near.z - g.state.player.position.z)).toBeLessThan(4);
     g.command({ type: 'mount' });
     expect(g.state.player.mounted).toBe(true);
   });

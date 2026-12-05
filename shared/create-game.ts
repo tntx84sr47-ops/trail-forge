@@ -2855,32 +2855,29 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'mount': {
-          const h = state.horses.find((x) => x.tamed) ?? state.horses[0];
-          if (!h?.tamed) break;
+          // G147: mount only when next to the horse (no 160 m teleport-whistle — that felt like map-wide Ride)
+          const h = state.horses.find((x) => x.tamed && !x.mounted) ?? state.horses.find((x) => x.tamed);
+          if (!h?.tamed || h.mounted) break;
+          const dd = Math.hypot(h.x - state.player.position.x, h.z - state.player.position.z);
+          if (dd > 4) {
+            pending.push({ type: 'toast', key: 'toast.horse_far' });
+            break;
+          }
           if (state.horses[0] !== h) {
             state.horses.splice(state.horses.indexOf(h), 1);
             state.horses.unshift(h);
           }
-          {
-            // short whistle: a tamed horse within 160 m trots up so nobody runs back for it
-            const pp = state.player.position;
-            const dd = Math.hypot(h.x - pp.x, h.z - pp.z);
-            if (dd > 4 && dd <= HORSE_CALL_MAX) {
-              h.x = pp.x + Math.sin(state.player.yaw) * 2.4;
-              h.z = pp.z + Math.cos(state.player.yaw) * 2.4;
-              h.y = heightAt(h.x, h.z);
-            }
-          }
-          if (Math.hypot(h.x - state.player.position.x, h.z - state.player.position.z) > 4) break;
           h.mounted = true;
           state.player.mounted = true;
           state.player.anim = 'ride_horse';
           break;
         }
         case 'dismount': {
-          const h = state.horses[0];
+          // G147: clear the horse that is actually ridden (not always horses[0])
+          const h = state.horses.find((x) => x.mounted) ?? (state.player.mounted ? state.horses[0] : undefined);
           if (h) h.mounted = false;
           state.player.mounted = false;
+          if (state.player.anim === 'ride_horse') state.player.anim = 'idle';
           break;
         }
         case 'openPanel':

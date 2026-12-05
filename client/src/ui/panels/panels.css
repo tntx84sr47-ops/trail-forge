@@ -593,6 +593,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-mount[hidden] { display: none !important; }
 .tf-mount.pulse { animation: tf-mount-pulse 1.4s ease-in-out infinite; }
 .tf-mount.mounted { border-color: #a8c4f0; background: radial-gradient(circle at 40% 35%, #3a4a5a, #1a222c); }
+.tf-mount.call { border-color: #c9e0a8; background: radial-gradient(circle at 40% 35%, #3f5530, #1c2814); }
 .tf-mount-ico { font-size: 16px; line-height: 1; }
 @keyframes tf-mount-pulse {
   0%, 100% { transform: scale(1); box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
