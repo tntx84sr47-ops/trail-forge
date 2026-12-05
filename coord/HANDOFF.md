@@ -456,3 +456,7 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G112 RU parcel uid DONE. Почта self-send Мастерский axe → Забрать same g/dur/by. e2e g112-parcel-uid-ru 10/10. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red.
 
 - 2026-12-05 | Grok | G113 family empty-copy fix DONE. «Склад пуст» only if plain+uniq empty; g111 re-run 10/10. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red.
+
+- 2026-12-05 | Grok | G114 book order names DONE. Open orders nameOf (Дерево not wood). e2e g114-book-order-names-ru 7/7. Suggestions: Lead parental+controls+photo GROK; L12.
+
+- 2026-12-05 | Grok | G115 market treasury RU DONE. Казна 0 → «нет монет» on sell; fund → gain. Confirms e1-market red root (treasury). e2e g115-market-treasury-ru 6/6. Suggestions: ITEMS fund e1 via /tf-test/stock or assert no_coins; Lead parental+controls+photo GROK; L12.

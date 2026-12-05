@@ -234,7 +234,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
         : view.me.orders
             .map(
               (o) => `<div class="tf-book-ord" data-oid="${esc(o.id)}">
-                <span>${o.side === 'buy' ? '▲' : '▼'} ${esc(o.item)} ${money(o.price)} · ${o.filled}/${o.q0}</span>
+                <span>${o.side === 'buy' ? '▲' : '▼'} ${esc(nameOf(o.item))} ${money(o.price)} · ${o.filled}/${o.q0}</span>
                 <button type="button" data-bk="cancel" data-id="${esc(o.id)}">${L('Снять', 'Cancel')}</button>
               </div>`,
             )

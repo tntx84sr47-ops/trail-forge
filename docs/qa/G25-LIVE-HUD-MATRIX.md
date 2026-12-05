@@ -844,6 +844,22 @@ Result: **10 PASS / 0 FAIL**
 
 Result: **10 PASS / 0 FAIL** (g111 re-run)
 
+## G114 - RU book open-order item names
+
+Spec `tests/e2e/g114-book-order-names-ru.spec.ts`, evidence `docs/qa/g114-book-order-names-ru.json`, `docs/shots/g114/`. `book-ui` open orders use `nameOf(item)`.
+
+- Limit sell wood → order «▼ Дерево … Снять» (not `wood`): **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
+## G115 - RU market treasury / нет монет
+
+Spec `tests/e2e/g115-market-treasury-ru.spec.ts`, evidence `docs/qa/g115-market-treasury-ru.json`, `docs/shots/g115/`. Emulation 956x440 RU. UI for E0 unfunded sell (e1-market red when treasury 0).
+
+- Казна 0 → sell «нет монет»; fund 500 → Продать shows gain: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

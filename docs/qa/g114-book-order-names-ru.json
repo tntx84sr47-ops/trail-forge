@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "book chip",
+      "status": "PASS"
+    },
+    {
+      "check": "sell side present",
+      "status": "PASS"
+    },
+    {
+      "check": "Лимит present",
+      "status": "PASS"
+    },
+    {
+      "check": "open order exists",
+      "status": "PASS",
+      "note": "[\"\\n                ▼ Дерево 1.01 · 0/10\\n                Снять\\n              \"]"
+    },
+    {
+      "check": "order Дерево not wood",
+      "status": "PASS",
+      "note": "\n                ▼ Дерево 1.01 · 0/10\n                Снять\n              "
+    },
+    {
+      "check": "Снять",
+      "status": "PASS",
+      "note": "\n                ▼ Дерево 1.01 · 0/10\n                Снять\n              "
+    }
+  ],
+  "ord": {
+    "rows": [
+      "\n                ▼ Дерево 1.01 · 0/10\n                Снять\n              "
+    ],
+    "text": "📈 Биржа\nна хабе · Озёрная\n✕\nОзёрная\nХребет\n Дерево\n Камень\n Слиток\n\nДеревня на цели по запасу\n\n1.01\n10\nнет бидов\nсделок ещё не было\nКупить\nПродать\n×1\n×10\n×50\nв сумке 20 · монет 200\n\nНет встречных заявок\n\nМои ордера\n▼ Дерево 1.01 · 0/10\nСнять\nЯщик хаба\n\nпусто\n\nКупить IOC\nПродать IOC\nЛимит\nЗабрать"
+  }
+}
