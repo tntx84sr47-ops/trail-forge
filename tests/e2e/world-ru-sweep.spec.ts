@@ -36,6 +36,19 @@ test(`${locale.toUpperCase()} sweep: no raw i18n keys${locale === 'ru' ? ' and n
     const r = await page.evaluate(async (id) => {
       const tf = (window as any).__tf;
       if (id === 'village') tf.goVillageCenter?.('lakeside');
+      if (id === 'dialog') {
+        const n = tf.state.npcs.find((x: any) => x.role !== 'child' && x.profession !== 'child' && !x.hostile);
+        if (n) {
+          tf.state.player.position.x = n.x;
+          tf.state.player.position.z = n.z + 1.5;
+          tf.command({ type: 'openPanel', panel: null });
+          tf.command({ type: 'dialogOpen', npcId: n.id });
+          await new Promise((res) => setTimeout(res, 900));
+          const el = document.getElementById('panel') as HTMLElement;
+          const txt = el.innerText;
+          return { open: tf.state.panel, len: txt.length, words: [...new Set(txt.match(/\b[A-Za-z]{3,}\b/g) ?? [])], dotted: [...new Set(txt.match(/\b[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+\b/g) ?? [])] };
+        }
+      }
       tf.command({ type: 'openPanel', panel: null });
       await new Promise((res) => setTimeout(res, 150));
       tf.command({ type: 'openPanel', panel: id });

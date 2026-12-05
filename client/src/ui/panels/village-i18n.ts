@@ -46,3 +46,18 @@ export function localizeVillage(root: HTMLElement, st: GameState): void {
     set(p, p.textContent!.replace(/([a-z][a-z0-9_-]*):(-?\d+)/g, (_m, id: string, n: string) => `${villageName(id)}: ${n}`));
   });
 }
+
+const STANCES = ['ally', 'peace', 'neutral', 'war'];
+/**
+ * Dialog sheet (hud.ts): the header ends with the NPC's raw profession/role ("Мигрант · lumberjack") and the
+ * village line / relation line end with the raw stance ("… · peace"). RU only; same rules as the village panel.
+ */
+export function localizeDialog(root: HTMLElement): void {
+  if (getLocale() !== 'ru') return;
+  const h = root.querySelector('.dlg-head h3');
+  if (h) set(h, h.textContent!.replace(/ · ([a-z_]+)$/, (m, p: string) => (has(`vprof.${p}`) ? ` · ${t(`vprof.${p}`)}` : m)));
+  root.querySelectorAll('p').forEach((p) => {
+    if (p.children.length) return; // only plain text lines
+    set(p, p.textContent!.replace(/ · ([a-z]+)$/, (m, s: string) => (STANCES.includes(s) ? ` · ${t(`stance.${s}`)}` : m)));
+  });
+}

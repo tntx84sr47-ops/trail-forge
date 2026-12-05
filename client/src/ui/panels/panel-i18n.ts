@@ -6,7 +6,7 @@
 import { t } from '../../i18n';
 import type { GameState } from '@shared/types.ts';
 import { PANEL_I18N_EXACT, PANEL_I18N_PANELS, PANEL_I18N_PREFIX } from './panel-i18n-table';
-import { localizeVillage } from './village-i18n';
+import { localizeDialog, localizeVillage } from './village-i18n';
 
 export function localizePanel(root: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
@@ -44,6 +44,7 @@ export function mountPanelI18n(panelEl: HTMLElement, stateOf: () => GameState): 
     const p = st.panel;
     if (p && PANEL_I18N_PANELS.includes(p)) localizePanel(panelEl);
     if (p === 'village') localizeVillage(panelEl, st);
+    if (p === 'dialog') localizeDialog(panelEl);
   };
   new MutationObserver(run).observe(panelEl, { childList: true, subtree: true });
 }
