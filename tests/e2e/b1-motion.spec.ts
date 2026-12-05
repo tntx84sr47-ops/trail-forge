@@ -95,6 +95,36 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
     p.y = tf.heightAt(p.x, p.z) + 0.1;
   });
   await frames(page, 'boss', 3, 400);
+  // 4) OD-2b stage 2: wind-up and strike follow the attack shape. Frames late in a telegraph and on the strike.
+  const teleShapes: string[] = [];
+  const sideOn = () =>
+    page.evaluate(() => {
+      // hero 9 m from Tinnik, 35° off the camera axis: Tinnik faces the hero, so the camera sees him side-on
+      const tf = (window as any).__tf;
+      const st = tf.state;
+      const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+      const p = st.player.position;
+      const d = Math.PI / 2 + 0.6;
+      p.x = b.x - Math.sin(d) * 9;
+      p.z = b.z - Math.cos(d) * 9;
+      p.y = tf.heightAt(p.x, p.z) + 0.1;
+      tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.3 });
+    });
+  await sideOn();
+  for (let k = 0; k < 2; k++) {
+    const h = await page.waitForFunction(() => {
+      const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+      return b && b.mode === 'telegraph' && b.t > 1.3 ? b.cur : null;
+    }, null, { timeout: 40_000, polling: 30 });
+    const cur = String(await h.jsonValue());
+    teleShapes.push(cur);
+    await page.screenshot({ path: `${DIR}/${TAG}-tele-${k + 1}.png` });
+    await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode === 'attack', null, { timeout: 10_000, polling: 16 });
+    await page.waitForTimeout(90);
+    await page.screenshot({ path: `${DIR}/${TAG}-strike-${k + 1}.png` });
+    await sideOn();
+  }
+  console.log(`OD-2b ${TAG}: telegraphs ${teleShapes.join(',')}`);
   const stats = await page.evaluate(() => {
     const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
     return { mode: b?.mode };

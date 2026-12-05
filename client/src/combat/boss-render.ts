@@ -4,7 +4,8 @@
  */
 import * as THREE from 'three';
 import type { GameEvent, GameState } from '../../../shared/types.ts';
-import type { BossMode } from '../../../shared/combat/bosses.ts';
+import { BOSS_DEFS, type BossMode } from '../../../shared/combat/bosses.ts';
+import { FAMILY_MIN_TELE, HARDCORE_MIN_TELE } from '../../../shared/combat/mobs.ts';
 import { createBossView, type BossView, type BossClip } from '../mobs/boss-view';
 import { Telegraphs } from '../mobs/telegraphs';
 import { a3Player } from '../audio/a3-player';
@@ -20,7 +21,7 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { gentle } from '../../../shared/combat/rules.ts';
-import { Motion, applyBody } from './motion';
+import { Motion, applyBody, type Shape } from './motion';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -126,7 +127,11 @@ export class BossRender {
       v.group.rotation.order = 'YXZ';
       v.group.rotation.y = sp.yaw;
       applyFeel(b.uid, v.group);
-      applyBody(v.group, sp.yaw, this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, ((v.group.userData.motionSize as number) ?? 3) / 3));
+      const bdef = BOSS_DEFS[b.id];
+      const atk = b.cur ? bdef?.attacks.find((x) => x.id === b.cur) : undefined;
+      const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele) : Math.max(HARDCORE_MIN_TELE, atk.teleHC)) : 0;
+      const size = (bdef?.height ?? (v.group.userData.motionSize as number) ?? 3) / 3;
+      applyBody(v.group, sp.yaw, this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur));
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
