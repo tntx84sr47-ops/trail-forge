@@ -601,3 +601,20 @@ The ledger key for a graded stack without uid is now `id#g`. Before, a grade dro
 - `familyMove` and `parcelSend` / `parcelClaim` take an optional `g`.
 - The family store has a new `family.graded` list, covered by the save guard and the invariants.
 - The e1 Family tab lists graded rows with their grade (Put / Take).
+
+## I9c — graded crop stacks in the player exchange; G143 pack binding pinned
+
+**Exchange.**
+- An offer can carry `graded: [{ id, g, qty }]`, one entry per item and grade.
+- `cleanOffer` sums repeated entries and drops junk (an unknown item, an invalid grade, a quantity ≤ 0).
+- `holds` checks `gradedTotal` both when an offer is made and again when both sides confirm.
+- The swap moves the stacks whole with `takeGradedStack` / `addGradedStack`.
+- The bag-capacity check counts a new row only when the receiver has no stack of that grade yet.
+- The e1 exchange window shows each graded bag row with its own stepper and lists offered grades in "You give / They give".
+
+**Pack binding.** G143 (Grok) changed `packBuy`/`packDeliver` in `shared/market.ts`: a pack bought for village A pays only at A. `tests/items-i9c.test.ts` now pins that:
+- delivery at B is refused and moves nothing;
+- delivery at A pays;
+- buying for the same village, an unfunded village or a full village moves nothing;
+- cancel returns the goods and the refund, keeping coins and units conserved;
+- the binding survives save/load.
