@@ -385,10 +385,16 @@
     {
      "id": "night_defense",
      "scene": "ch4_night",
-     "goal": {
-      "signal": "night:survived",
-      "n": 1
-     }
+     "goals": [
+      {
+       "signal": "night:survived",
+       "n": 1
+      },
+      {
+       "signal": "boss:boss_murk_guardian",
+       "n": 1
+      }
+     ]
     },
     {
      "id": "done",
@@ -478,10 +484,16 @@
     {
      "id": "light_maze",
      "scene": "ch6_roots",
-     "goal": {
-      "signal": "puzzle:roots_light",
-      "n": 1
-     }
+     "goals": [
+      {
+       "signal": "puzzle:roots_light",
+       "n": 1
+      },
+      {
+       "signal": "boss:boss_mirror_keeper",
+       "n": 1
+      }
+     ]
     },
     {
      "id": "boss_thorn_queen",
@@ -608,10 +620,16 @@
     {
      "id": "night_of_lanterns",
      "scene": "ch8_night",
-     "goal": {
-      "signal": "event:night_of_lanterns",
-      "n": 1
-     }
+     "goals": [
+      {
+       "signal": "event:night_of_lanterns",
+       "n": 1
+      },
+      {
+       "signal": "boss:boss_lost_lights_turtle",
+       "n": 1
+      }
+     ]
     },
     {
      "id": "meadow_lantern_lit",
@@ -721,10 +739,16 @@
     {
      "id": "storm",
      "scene": "ch10_storm",
-     "goal": {
-      "signal": "event:summit_storm",
-      "n": 1
-     }
+     "goals": [
+      {
+       "signal": "event:summit_storm",
+       "n": 1
+      },
+      {
+       "signal": "boss:boss_white_elk",
+       "n": 1
+      }
+     ]
     },
     {
      "id": "mountain_lantern_lit",
@@ -780,10 +804,16 @@
     {
      "id": "shelter",
      "scene": "ch11_storm",
-     "goal": {
-      "signal": "event:hurricane_survived",
-      "n": 1
-     }
+     "goals": [
+      {
+       "signal": "event:hurricane_survived",
+       "n": 1
+      },
+      {
+       "signal": "boss:boss_squall",
+       "n": 1
+      }
+     ]
     },
     {
      "id": "rebuild",
