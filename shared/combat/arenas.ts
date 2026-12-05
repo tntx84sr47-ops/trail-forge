@@ -8,6 +8,9 @@ import { ensureCombat, playersOf, type CombatEnv } from './mobs.ts';
 import { BOSS_DEFS, bossesOf, spawnBoss } from './bosses.ts';
 
 import { V1_PROVIDER, spawnProvider, type ArenaDef } from './spawn-provider.ts';
+import { rematchMaterials } from '../loot.ts';
+import { addItem } from '../inventory.ts';
+import type { ItemId } from '../data.ts';
 export type { ArenaDef };
 /** v1 arena table (tests / tools); the live game reads spawnProvider().arenas(state). */
 export const ARENAS: readonly ArenaDef[] = V1_PROVIDER.arenas({} as GameState);
@@ -41,6 +44,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
       if ((present.mode === 'calmed' || present.mode === 'defeated') && r.doneAt === undefined) {
         r.doneAt = c.clock;
         r.wins++;
+        if (r.wins >= 2) payRematch(state, a, r.wins - 2, players, env); // K10: the first finish pays through its quest only
       }
       continue;
     }
@@ -48,5 +52,32 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
     const inside = players.filter((p) => Math.hypot(p.pos.x - a.x, p.pos.z - a.z) <= a.radius + ARENA_TRIGGER_MARGIN).length;
     if (!inside) continue;
     if (spawnBoss(state, a.id, a.x, a.z, env, r.wins, inside)) r.doneAt = undefined; // K5: bar scales with the party
+  }
+}
+
+/** K10 encounter tier 0..4 from the boss's chapter (its arena's chapter, else its consumer quest "chN_…"). */
+export function bossTier(a: ArenaDef): number {
+  const q = BOSS_DEFS[a.id]?.quest ?? '';
+  const ch = a.chapter ?? (Number(/^ch(\d+)/.exec(q)?.[1]) || 1);
+  return Math.max(0, Math.min(4, Math.floor(ch / 4)));
+}
+
+/**
+ * K10 rematch reward (ITEMS I11 shared/loot.ts): every online member inside the arena when the boss is calmed / defeated
+ * again gets one plain material (no coins, no gear). The roll is keyed by the saved rematch number, so reloading a save
+ * and fighting again gives the same result (no reroll by reloading); REMATCH_SEC already limits how often it pays.
+ * Family and Classic get it too: calming a boss is the non-violent way.
+ */
+function payRematch(state: GameState, a: ArenaDef, index: number, players: ReturnType<typeof playersOf>, env: CombatEnv): void {
+  const tier = bossTier(a);
+  const reward = rematchMaterials(state.seed ?? 0, a.id, index, tier, tier);
+  for (const p of players) {
+    if (Math.hypot(p.pos.x - a.x, p.pos.z - a.z) > a.radius + ARENA_TRIGGER_MARGIN) continue;
+    const inv = p.id === state.activeId ? state.inventory : state.slices?.[p.id]?.inventory;
+    if (!inv) continue;
+    for (const it of reward.items) {
+      addItem(inv, it.id as ItemId, it.qty);
+      env.events.push({ type: 'toast', key: 'toast.rematch_reward', args: { item: it.id, qty: it.qty }, pid: p.id });
+    }
   }
 }
