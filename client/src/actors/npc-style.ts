@@ -105,3 +105,54 @@ export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
 export function villagerToolShown(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'>): boolean {
   return villagerWork(n) !== null;
 }
+
+/** N3: what the village scene says about villagers this frame (set once per frame by the client). */
+export interface VillagerScene {
+  /** Villager the player is talking to (dialog open), if any. */
+  talkId: string | null;
+  /** Night as the combat lane counts it (dark: < 0.22 or > 0.78 of the day). */
+  night: boolean;
+  /** Deep night (< 0.12 or > 0.9): idle villagers doze. */
+  deep: boolean;
+}
+const scene: VillagerScene = { talkId: null, night: false, deep: false };
+export function setVillagerScene(talkId: string | null | undefined, timeOfDay: number): void {
+  scene.talkId = talkId ?? null;
+  scene.night = timeOfDay < 0.22 || timeOfDay > 0.78;
+  scene.deep = timeOfDay < 0.12 || timeOfDay > 0.9;
+}
+export function villagerScene(): Readonly<VillagerScene> {
+  return scene;
+}
+
+/**
+ * N3 clip with the scene: the one you talk to gestures ('talk'); at night an idle villager sits down by home ('sit'),
+ * in the deep night dozes ('sleep'). Work, walking and carrying are never interrupted.
+ */
+export function villagerClipIn(n: Pick<NpcState, 'id' | 'anim' | 'profession' | 'taskKind' | 'cargo'>, sc: Readonly<VillagerScene> = scene): string {
+  if (sc.talkId && n.id === sc.talkId) return 'talk';
+  const c = villagerClip(n);
+  if (c === 'idle' && !villagerWork(n) && sc.night) return sc.deep ? 'sleep' : 'sit';
+  return c;
+}
+
+/** N3 greeting: a wave lasting GREET_S when the player first comes within GREET_IN m; re-arms beyond GREET_OUT m. */
+export const GREET_IN = 4.5;
+export const GREET_OUT = 9;
+export const GREET_S = 1.4;
+export interface GreetState {
+  armed: boolean;
+  t: number;
+}
+/** Advance the greeting; returns the wave weight 0..1 for this frame. Only idle or sitting villagers wave. */
+export function greetStep(g: GreetState, dist: number, clip: string, dt: number): number {
+  if (dist > GREET_OUT) g.armed = true;
+  if (g.armed && dist < GREET_IN && (clip === 'idle' || clip === 'sit')) {
+    g.armed = false;
+    g.t = GREET_S;
+  }
+  if (g.t <= 0) return 0;
+  g.t = Math.max(0, g.t - dt);
+  const u = 1 - g.t / GREET_S; // 0..1 over the wave
+  return Math.min(1, u * 5, (1 - u) * 5);
+}

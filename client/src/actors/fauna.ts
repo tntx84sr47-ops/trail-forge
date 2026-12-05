@@ -6,7 +6,7 @@ import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
 import { createVillager } from './npc-look'; // ==== WORLD ==== N1
 import { npcLife } from './npc-life'; // ==== WORLD ==== N1
-import { villagerClip, villagerToolShown } from './npc-style'; // ==== WORLD ==== N2
+import { villagerClipIn, villagerToolShown } from './npc-style'; // ==== WORLD ==== N2
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 
@@ -358,7 +358,7 @@ export function createNpcMesh(n: NpcState): THREE.Group {
 
 /** Which animation a villager plays, from the sim task + profession (the sim only says walk/work/idle). */
 export function npcClip(n: NpcState): string {
-  return villagerClip(n); // ==== WORLD ==== N2 (npc-style.ts: fishers / guards no longer chop)
+  return villagerClipIn(n); // ==== WORLD ==== N2/N3 (npc-style.ts: job motions, talk, sit / sleep at night)
 }
 
 export class FaunaView {

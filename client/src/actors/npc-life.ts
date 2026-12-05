@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
-import { fidgetAt, villagerWork, type Fidget } from './npc-style';
+import { fidgetAt, greetStep, villagerWork, type Fidget, type GreetState } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -11,7 +11,9 @@ import { fidgetAt, villagerWork, type Fidget } from './npc-style';
  *  - elders stoop and walk a bit slower in the shoulders; children bounce;
  *  - work (N2): a motion per tool — two-hand diagonal axe, sickle sweep with the other hand gathering, hammer with the
  *    piece held, rod held out with a cast every ~7 s, guard with the staff planted; strikes stay on the Poser's beat;
- *  - walk (N2): elders swing their arms less, children skip.
+ *  - walk (N2): elders swing their arms less, children skip;
+ *  - N3: a wave when the player walks up (once per approach), open-handed talk with nods and a point in a dialog,
+ *    sitting at night and dozing (chin down, slow breath) in the deep night — the clip comes from villagerClipIn.
  * Pure math on the joints; no allocation per frame except the cached temp vector.
  */
 
@@ -36,6 +38,7 @@ interface LifeState {
   fid: number; // eased fidget weight 0..1
   bounce: number;
   lastY?: number;
+  greet: GreetState;
 }
 
 export { FIDGETS, fidgetAt, type Fidget } from './npc-style';
@@ -62,7 +65,7 @@ export function npcLife(
   const look = m.userData.look as Look | undefined;
   const poser = m.userData.poser as Poser | undefined;
   if (!j || !look || !poser) return 0;
-  const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0 });
+  const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0, greet: { armed: true, t: 0 } });
   dt = Math.min(dt, 0.1);
   s.t += dt;
   const P = poser.snapshot();
@@ -72,7 +75,7 @@ export function npcLife(
   // ---- look at the viewer
   let wantYaw = 0;
   let wantPitch = 0;
-  const calm = !work && (anim === 'idle' || anim === 'talk' || anim === 'walk' || anim === 'carry');
+  const calm = !work && (anim === 'idle' || anim === 'talk' || anim === 'walk' || anim === 'carry' || anim === 'sit');
   if (viewer && calm) {
     const dx = viewer.x - n.x;
     const dz = viewer.z - n.z;
@@ -145,6 +148,30 @@ export function npcLife(
   j.body.position.y = baseY + bounce;
   s.lastY = j.body.position.y;
 
+  // ---- N3: greeting wave when the player walks up, dozing at deep night, open-handed talk in a dialog
+  const vd = viewer ? Math.hypot(viewer.x - n.x, viewer.z - n.z) : Infinity;
+  const wave = greetStep(s.greet, vd, anim, dt);
+  if (wave > 0.001 && !work) {
+    const to = (cur: number, v: number) => cur + (v - cur) * wave;
+    // arm straight up at the side, the whole arm rocks from the shoulder (a wave you can read from afar)
+    sRx = to(sRx, 0); sRz = to(sRz, 2.6 + Math.sin(s.t * 9) * 0.25); sRy = to(sRy, 0); eRx = to(eRx, -0.25); // +z lifts this arm outward (probed)
+    headX -= 0.05 * wave;
+  }
+  if (anim === 'sleep') {
+    // chin on the chest, forearms on the knees, slow breathing
+    const br = Math.sin(s.t * 1.1 + look.seed) * 0.02;
+    torsoX = 0.38 + br; headX = 0.55 + br; headY = 0.12;
+    sLx = -0.55; sRx = -0.55; eLx = -1.25; eRx = -1.25; sLz = 0.12; sRz = -0.12;
+  }
+  if (anim === 'talk' && !work) {
+    // both hands speak: palms open toward the listener in turns, now and then a point toward the village
+    const beat = Math.sin(s.t * 2.2 + look.seed);
+    const point = Math.max(0, Math.sin(s.t * 0.37 + look.seed) - 0.75) * 4; // a short point every ~17 s
+    sLx = -0.75 + Math.max(0, -beat) * 0.35; sLy = 0.35; sLz = 0.25; eLx = -1.1 - Math.max(0, -beat) * 0.2;
+    sRx = -0.8 + Math.max(0, beat) * 0.35 - point * 0.6; sRy = -0.35 + point * 0.35; sRz = -0.25 - point * 0.2; eRx = -1.05 + point * 0.8;
+    headX += Math.sin(s.t * 3.1) * 0.04; // nods while speaking
+  }
+
   // ---- walk variety: elders swing their arms less, children skip
   if (anim === 'walk' || anim === 'run') {
     if (look.elder) {
@@ -204,6 +231,8 @@ export function npcLife(
     }
   }
 
+  const seat = m.userData.seat as THREE.Object3D | undefined;
+  if (seat) seat.visible = anim === 'sit' || anim === 'sleep';
   j.head.rotation.set(headX, headY, 0);
   j.torso.rotation.set(torsoX, torsoY, torsoZ);
   j.armL.shoulder.rotation.set(sLx, sLy, sLz);

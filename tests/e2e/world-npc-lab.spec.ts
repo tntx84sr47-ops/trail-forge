@@ -180,6 +180,56 @@ test('villager lab: seven villagers, seven clips, budget kept, arms move', async
   console.log('work', JSON.stringify(work));
   await page.waitForTimeout(200);
   await page.screenshot({ path: `docs/shots/world-npc-work-${SHOT}-956x440.png` });
+  // N3: the one you talk to gestures, a villager waves as you walk up, at night they sit, in the deep night they doze
+  const n3 = await page.evaluate(async () => {
+    const L = (window as any).__npcLab;
+    const F: any = await import('/src/actors/fauna.ts');
+    const S: any = await import('/src/actors/npc-style.ts');
+    const W: any = await import('/src/actors/npc-life.ts');
+    for (const c of [...L.scene.children]) if (c.userData?.poser) c.visible = false;
+    const base = { ...L.cast[0], cargo: null, hostile: false, hiredT: 0, anim: 'idle', taskKind: 'idle' };
+    const who = [
+      { id: 't1', profession: 'trader', gender: 'f', palette: 1, role: 'trader', x: -3.2, scene: { talkId: 't1', t: 0.5 } },
+      { id: 't2', profession: 'farmer', gender: 'm', palette: 0, role: 'migrant', x: -1.1, scene: { talkId: null, t: 0.5 }, greet: true },
+      { id: 't3', profession: 'builder', gender: 'm', palette: 3, role: 'elder', x: 1.1, scene: { talkId: null, t: 0.82 } },
+      { id: 't4', profession: 'farmer', gender: 'f', palette: 2, role: 'migrant', x: 3.2, scene: { talkId: null, t: 0.95 } },
+    ];
+    const items = who.map((w) => {
+      const n = { ...base, ...w, z: 0, yaw: 0 };
+      const m = F.createNpcMesh(n);
+      m.position.set(n.x, 0, 0);
+      m.traverse((o: any) => { if (o.isMesh) o.castShadow = true; });
+      L.scene.add(m);
+      return { n, m, w };
+    });
+    const clips: string[] = [];
+    for (let k = 0; k < 40; k++) {
+      clips.length = 0;
+      for (const { n, m, w } of items) {
+        if (S.setVillagerScene) S.setVillagerScene(w.scene.talkId, w.scene.t);
+        const anim = F.npcClip(n);
+        clips.push(anim);
+        m.userData.poser.setAnim(anim);
+        m.userData.poser.update(1 / 30);
+        // the greeter: the viewer was far, now walks up to 3 m in front of them
+        const viewer = w.greet ? { x: n.x, z: k < 5 ? 20 : 3 } : { x: n.x, z: 4 };
+        W.npcLife(m, n, anim, 1 / 30, viewer);
+      }
+    }
+    if (S.setVillagerScene) S.setVillagerScene(null, 0.5);
+    L.cam.position.set(0, 1.5, 7.4);
+    L.cam.lookAt(0, 0.9, 0);
+    L.renderer.render(L.scene, L.cam);
+    const greeter = items[1]!.m.userData.joints?.armR.shoulder.rotation.z ?? 0;
+    return { clips, greeterArmZ: +greeter.toFixed(2) };
+  });
+  console.log('n3', JSON.stringify(n3));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `docs/shots/world-npc-n3-${SHOT}-956x440.png` });
+  if (SHOT === 'after') {
+    expect(n3.clips).toEqual(['talk', 'idle', 'sit', 'sleep']);
+    expect(n3.greeterArmZ).toBeGreaterThan(1.8); // the right arm is up at the side, waving
+  }
   console.log(JSON.stringify(r));
   expect(r.clips).toEqual(['chop', 'mine', 'hammer', 'harvest', 'carry', 'idle', 'talk']);
   for (const c of r.calls) expect(c).toBeLessThanOrEqual(13); // one merged mesh per joint (+ the tool while working), as before
