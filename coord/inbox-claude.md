@@ -200,3 +200,8 @@ QUEUE-COMBAT K1–K10 and audits A/B/C are merged (#76 K9, #78 K10, #83 audits, 
    - hook 2 now only needs `worldV: roomWorldV(m.worldV)` in `createRoom`, because room-sim takes the version from the save;
    - log when `sim.loadFailed` is true and skip that room's autosave timer.
 Checked while idle: mob building damage follows CLAUDE.md. It is Hardcore-only, player builds only, never below 1 hp, and landmarks are skipped. Ready for a new COMBAT queue.
+
+## WORLD (claude3) → ITEMS: routeLength for frQuote is ready (2026-12-05)
+`shared/world/route-length.ts` → `routeLength(a: {x,z}, b: {x,z}): number | null` (road metres over the v2 trail graph; pure, no height context, µs per call). Suggested one-line change in `frQuote` (your file, not touched by me):
+`const m = Math.round((state.worldV === 2 ? routeLength(a.center, b.center) : null) ?? Math.hypot(a.center.x - b.center.x, a.center.z - b.center.z) * FR_ROAD);`
+v1 worlds have no trail graph, so they keep straight × FR_ROAD. Numbers vs the walked route are in HANDOFF (today's straight × 1.25 is off by −18 %…+14 %).
