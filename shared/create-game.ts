@@ -19,6 +19,7 @@ import { tickDungeons } from './combat/dungeons.ts';
 import { captureHit, tickCapture } from './combat/capture.ts';
 import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
 import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
+import { throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso)
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 // ==== COMBAT end ====
 import {
@@ -2472,6 +2473,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           if (!state.player.aiming && tool !== 'lasso' && tool !== 'dart_rifle' && tool !== 'net_gun') break;
+          if (!throwUse(state, tool, pending)) { state.player.aiming = false; break; } // ==== COMBAT ==== a throw wears a crafted sling/lasso; broken = no throw (Family: still works)
           const p = state.player;
           if (tool === 'lasso') {
             const ahead = forwardOf(p.yaw);
