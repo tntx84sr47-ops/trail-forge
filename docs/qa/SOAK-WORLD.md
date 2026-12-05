@@ -98,3 +98,23 @@ What the soak found and fixed:
 - **`apply` cost grew with the world.** Every commit decoded all tiles again: p95 6.8–9.4 ms at 400–512 tiles, which would be about 20 ms on a phone. `createLiveTerrain` now reuses the decoded tile when its base64 is unchanged, so p95 is about 0.55 ms whatever the size. Hashes and results were identical before and after; the reference-reader check pins it.
 - **The commit flow must refuse a project that would take the delta past `DELTA_MAX_TILES` (512).** Otherwise `sanitizeDelta` would refuse the whole delta on the next load. The soak applies that rule (`tile_budget`), and two seeds reach it after about 220–240 projects.
 - **About 80 % of the refusals are roads.** Walkers keep to trails, and roads are protected. That is the intended rule, so families build beside the trails, not on them.
+
+## Terrain hash memo (2026-12-05): game tick −69 %, same numbers
+
+A CPU profile of the v2 `heightAt` showed that 78 % of its time goes into `hash()`, which is one `Math.sin` per noise lattice corner: 5 fbm × 5 octaves × 4 corners per height. `shared/terrain.ts` now memoises `hash` in a 65,536-slot direct-mapped table keyed by the exact argument, so a hit returns the very value the formula gives.
+- Exactness is pinned by:
+  - the golden height hashes (`tests/world2-audit-b.test.ts`);
+  - the combat determinism audit;
+  - `tests/terrain-hash-memo.test.ts`: 40k arguments, slot collisions, −0, NaN and non-integers, compared with `Object.is`.
+
+| measure (desktop node / SwiftShader page) | before | after |
+|---|---|---|
+| one game tick, v2, 375 animals + 1493 nodes | 4.46 ms | 1.38 ms |
+| `heightAt`, scattered probes | 8.2 µs | 2.0 µs |
+| animal grounding per tick (375 × heightAt) | 3.1 ms | 0.7 ms |
+| world soak tick p50 / p95 / max (seeds 7, 4242, 600 s) | 4.4 / 4.9 / 101 ms | 1.5 / 1.9 / 43 ms |
+| page boot to first frame (prod build, 5 runs, median) | 3.11 s | 3.21 s (noise) |
+| first terrain grid at load | 212 ms | 175 ms |
+
+- **Distant-animal grounding gate:** the owner queue proposed one, pending Lead approval. It is no longer needed. Animal grounding now costs about 0.7 ms per tick with exactly the same game state, so no gameplay change is proposed.
+- The memo uses 1 MB per JS context (page, terrain worker, server process).
