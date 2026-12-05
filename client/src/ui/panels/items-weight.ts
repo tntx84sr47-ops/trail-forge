@@ -7,7 +7,7 @@ import type { Game } from '@shared/types.ts';
 import { TOOL_FOR } from '@shared/data.ts';
 import { playerLoad } from '@shared/weight.ts';
 import { weakSpotHint } from '@shared/gather.ts';
-import { t } from '../../i18n';
+import { getLocale, t } from '../../i18n';
 
 const CSS = `
 .bar.wt i { background: linear-gradient(90deg, #2e5a2a, #6fb35a 55%, #b8e0a0); }
@@ -47,6 +47,7 @@ export function mountItemsWeight(root: HTMLElement) {
   let lastKg = -1;
   let lastCap = -1;
   let lastLoad = '';
+  let lastLoc = '';
 
   return {
     update(g: Game) {
@@ -55,7 +56,10 @@ export function mountItemsWeight(root: HTMLElement) {
       // audit B: compare numbers, not a fresh string every frame
       const kg = Math.round(ld.kg);
       const cap = Math.round(ld.cap);
-      if (kg !== lastKg || cap !== lastCap || ld.load !== lastLoad) {
+      // the locale too: a live RU↔EN switch must relabel the bar (WORLD inbox, g41 RU shot said "HEAVY")
+      const loc = getLocale();
+      if (kg !== lastKg || cap !== lastCap || ld.load !== lastLoad || loc !== lastLoc) {
+        lastLoc = loc;
         lastKg = kg;
         lastCap = cap;
         lastLoad = ld.load;
