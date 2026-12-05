@@ -267,6 +267,14 @@ Spec `tests/e2e/g14-deliver.spec.ts`, evidence `docs/qa/g14-deliver.json`, `docs
 
 Result: **4 PASS / 0 FAIL**
 
+## G14 two-client - A posts, B delivers, A claims
+
+Spec `tests/e2e/g14-two-client.spec.ts`, evidence `docs/qa/g14-two-client.json`, `docs/shots/g14/956x440-en-two-*.png`. Two browsers + TF_TEST server @956x440 EN.
+
+- Join family room → A Post escrow → B Deliver ×5 → A Claim box: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
 ## G11 - pack haul / delivery panel
 
 Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `docs/shots/g11/`. Emulation 956x440 EN. Panel `client/src/ui/panels/pack-ui.ts` on live `packRoutes` / `packBuy` / `packDeliver`.

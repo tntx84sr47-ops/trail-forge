@@ -259,3 +259,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G11 chip dest hint + book Limit resting order. Pack chip shows «Pack → Ridge»; book Limit places non-IOC. e2e g09 8/8 + g11 8/8. Suggestions: world goal pin while hauling; Lead G45/G46.
 
 - 2026-12-05 | Grok | G11b pack haul goal pin + gold ring on dest village (projector). e2e g11 9/9. Optional Lead hook: coord/replies/grok/G11-PACK-GOAL-MARKERS.md. Suggestions: two-socket G14 deliver; Lead G45/G46.
+
+- 2026-12-05 | Grok | G14 two-client DONE: A posts board order, B Deliver×5, A Claim. e2e g14-two-client 5/5 (server TF_TEST). Emulation. Suggestions: Lead G45/G46; physical iPhone haul pin; optional goals.ts pack dest hook.

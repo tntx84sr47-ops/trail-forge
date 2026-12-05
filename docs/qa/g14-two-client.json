@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "check": "two clients joined family room",
+      "status": "PASS",
+      "note": "{\"code\":\"DU5Y29\",\"A\":\"dae47b1b\",\"B\":\"a8ba5c2b\"}"
+    },
+    {
+      "check": "A Post escrows pay",
+      "status": "PASS",
+      "note": "{\"coinsA0\":500,\"posted\":{\"coins\":460,\"n\":1,\"o\":{\"id\":\"W1\",\"by\":\"dae47b1b\",\"v\":\"lakeside\",\"item\":\"wood\",\"qty\":10,\"filled\":0,\"g\":0,\"pay\":4,\"esc\":40,\"t\":68.45,\"exp\":86468.45}}}"
+    },
+    {
+      "check": "B Deliver pays B and fills A box",
+      "status": "PASS",
+      "note": "{\"woodB0\":64,\"coinsB0\":50,\"after\":{\"wood\":59,\"coins\":70,\"filled\":5,\"box\":5}}"
+    },
+    {
+      "check": "A Claim takes wood from box",
+      "status": "PASS",
+      "note": "{\"woodA0\":24,\"claimed\":{\"wood\":29,\"box\":0}}"
+    },
+    {
+      "check": "no page errors",
+      "status": "PASS",
+      "note": ""
+    }
+  ],
+  "code": "DU5Y29",
+  "pass": 5,
+  "fail": 0
+}
