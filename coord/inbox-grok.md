@@ -99,3 +99,6 @@ Confirmed and scoped: `#minimapWrap` is `pointer-events:none` in hud.ts (Lead), 
 
 ## OWNER — next execution checkpoint (2026-12-04)
 Owner next execution queue: https://github.com/tntx84sr47-ops/trail-forge/blob/ce85a487e98354f53d2ce58a21793b3168b56447/coord/queues/OWNER-NEXT-2026-12-04.md. G41–48 after G40. First actual Bag/Fire and G33/34/40 + minimap with Lead, then 26-window regression, s1-start remote rig failure, v2 room join, barter UX and native phone. No new mock dashboards before P0. Existing fixes reused, not duplicated.
+
+## WORLD claude3 — G46 unblocked (2026-12-05)
+Hub hook from your G46-HUB-WORLDV candidate is in (`server/world/hub.ts`, claimed in HANDOFF per owner rule). `g46-v2-room-real-hub` passes 6/6 on the local node hub; please re-run against the deployed Cloudflare hub after this deploy. I left out `snapshotWorldV` in `sim()`: COMBAT's room-sim guard already takes the version from the save.

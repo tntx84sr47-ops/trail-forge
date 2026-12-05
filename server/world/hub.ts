@@ -4,6 +4,7 @@
 import type { GameCommand, GameEvent, Json } from '../../shared/index.ts';
 import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../shared/appearance.ts';
 import { RoomSim } from './room-sim.ts';
+import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
 
 export const PROTOCOL = 2;
@@ -68,6 +69,8 @@ interface Room {
   reports?: ChatReport[];
   /** Removed by the owner: cannot come back with the code. */
   kicked?: string[];
+  /** T-36 W7: world version of the room (absent = v1, every room made before). A saved snapshot still decides in RoomSim. */
+  worldV?: 1 | 2;
 }
 interface Conn {
   sock: Sock;
@@ -193,7 +196,7 @@ export class Hub {
     if (s) return s;
     const saved = await this.store.get('sim:' + code);
     const r = this.rooms[code]!;
-    s = new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved });
+    s = new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved, worldV: r.worldV ?? 1 });
     this.sims.set(code, s);
     return s;
   }
@@ -213,6 +216,7 @@ export class Hub {
       map: r.map ?? 'moontrail',
       seed: roomSeed(r.code),
       hasPin: !!r.pin,
+      worldV: r.worldV ?? 1,
       filter: r.filter !== false,
       companions: { jacqueline: { controller: r.jacBy ? 'player' : 'ai', playerId: r.jacBy ?? null } },
     };
@@ -363,6 +367,7 @@ export class Hub {
           map: m.map === 'florida' ? 'florida' : 'moontrail',
           ...(pin ? { pin: { salt, hash: await pinHash(salt, pin) } } : {}),
           ...(m.temp === true ? { temp: true } : {}),
+          ...(roomWorldV(m.worldV) === 2 ? { worldV: 2 as const } : {}), // v1 room records stay as before
         };
         this.metaDirty = true;
         return this.enter(c, code);
