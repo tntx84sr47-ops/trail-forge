@@ -18,6 +18,7 @@ import { meleeStrike } from './combat/strike.ts';
 import { tickDungeons } from './combat/dungeons.ts';
 import { captureHit, tickCapture } from './combat/capture.ts';
 import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
+import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 // ==== COMBAT end ====
 import {
@@ -3193,6 +3194,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'setProfile':
+          if (!profileGate(state, cmd.profile, Date.now())) { pending.push({ type: 'toast', key: 'toast.pin_need' }); break; } // ==== COMBAT ==== L15 child→adult needs the PIN
           state.parental.profile = cmd.profile;
           break;
         case 'storyAdvance':
@@ -3206,6 +3208,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           questCommand(state, cmd, { events: pending });
           break;
         case 'setPin': {
+          if (!pinChangeGate(state, Date.now())) { pending.push({ type: 'toast', key: 'toast.pin_need' }); break; } // ==== COMBAT ==== L15 changing a PIN needs it
           if (!/^\d{4,6}$/.test(cmd.pin)) {
             pending.push({ type: 'toast', key: 'toast.pin_bad' });
             break;

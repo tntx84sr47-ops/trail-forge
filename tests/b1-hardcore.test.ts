@@ -21,6 +21,7 @@ function familyGame(): Game {
 }
 function hardcoreGame(): Game {
   const g = familyGame();
+  g.command({ type: 'unlockPin', pin: '2468' } as never); // L15: child→adult needs the PIN
   g.command({ type: 'setProfile', profile: 'adult' });
   g.command({ type: 'unlockPin', pin: '2468', action: 'hardcore' } as never);
   g.command({ type: 'setFamily', on: false });
@@ -46,7 +47,9 @@ describe('B1 K7: who may play Hardcore', () => {
 
   it('single player: an adult needs the PIN unlock first; then Hardcore is allowed', () => {
     const g = familyGame();
+    g.command({ type: 'unlockPin', pin: '2468' } as never); // L15: child→adult needs the PIN
     g.command({ type: 'setProfile', profile: 'adult' });
+    g.state.parental.pinOkUntil = 0; // the PIN window ran out: Hardcore still needs its own unlock
     g.command({ type: 'setFamily', on: false });
     expect(g.state.familyMode).toBe(true);
     g.command({ type: 'unlockPin', pin: '2468', action: 'hardcore' } as never);

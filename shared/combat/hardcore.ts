@@ -44,6 +44,25 @@ export function hardcoreGate(state: GameState, playerId?: string): boolean {
   return par.profile === 'adult' && !!par.hardcoreUnlocked && state.player.id !== 'jacqueline';
 }
 
+/**
+ * L15 (owner queue, K7 rules): a child → adult profile switch needs the adult PIN, unlocked within the last 5 minutes
+ * (`unlockPin`; the parental panel has the PIN field). Switching to child is always allowed and drops the Hardcore
+ * unlock (a child never plays Hardcore). `now` comes from the caller (no clocks in combat code, audit A).
+ */
+export function profileGate(state: GameState, to: 'child' | 'adult', now: number): boolean {
+  const par = state.parental;
+  if (to === 'child') {
+    par.hardcoreUnlocked = false;
+    return true;
+  }
+  return par.profile === 'adult' || now <= par.pinOkUntil;
+}
+
+/** L15: changing an existing PIN needs that PIN first (a child cannot overwrite it); the first PIN can be set freely. */
+export function pinChangeGate(state: GameState, now: number): boolean {
+  return !state.parental.pinHash || now <= state.parental.pinOkUntil;
+}
+
 /** PvE only for now: no player ever damages another player (friendly fire off, PvP not live). */
 export function canHurtPlayer(_attacker: string, _target: string): boolean {
   return false;
