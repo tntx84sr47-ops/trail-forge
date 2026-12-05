@@ -60,12 +60,15 @@ test('B1 C4: Hardcore strike — Tinnik reacts and the camera shakes lightly; Fa
       const root = layers.find((l) => l.name === 'b1-bosses');
       const g = root?.children?.find((c: any) => c.type === 'Group' && c.visible && c.children.length > 0);
       const sy = g ? ((g.userData.feelSy ?? g.scale.y) as number) : 1;
-      return sy < 0.995 ? sy : false;
+      return sy < 0.995 ? { sy, tx: (g.userData.feelTx ?? 0) as number, tz: (g.userData.feelTz ?? 0) as number } : false;
     },
     null,
     { timeout: 5_000, polling: 16 },
   );
-  console.log('B1 C4 Tinnik squash scale', await squash.jsonValue());
+  const sq = (await squash.jsonValue()) as { sy: number; tx: number; tz: number };
+  console.log('B1 C4 Tinnik squash scale', sq.sy, 'OD-2b flinch tilt', sq.tx.toFixed(3), sq.tz.toFixed(3));
+  expect(sq.tx).toBeGreaterThan(0.01); // struck from the west (the hero stands at -x): the top tips east, away from the blow
+  expect(Math.abs(sq.tz)).toBeLessThan(sq.tx);
   await page.screenshot({ path: 'docs/shots/b1-hit-reaction-956x440.png' });
   const f1 = await feel(page);
   expect(f1.shakes).toBeGreaterThan(f0.shakes);

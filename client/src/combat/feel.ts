@@ -22,6 +22,8 @@ export interface Reaction {
   dz: number;
   /** Happy hop height (calmed). */
   hop: number;
+  /** OD-2b: flinch — the upper body tips away from the blow by this angle (radians) at the peak. */
+  tilt?: number;
   /** Hit-stop: seconds at the start during which the creature's animation holds still (<= 60 ms). */
   stop: number;
 }
@@ -48,8 +50,11 @@ export interface Body {
   oz: number;
   sy: number;
   sxz: number;
+  /** OD-2b flinch: world-space tilt (radians) of the upper body toward +x / +z, i.e. away from the blow. */
+  tx: number;
+  tz: number;
 }
-const IDLE: Body = { ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1 };
+const IDLE: Body = { ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1, tx: 0, tz: 0 };
 
 export class CombatFeel {
   private readonly reacts = new Map<string, Reaction>();
@@ -82,6 +87,8 @@ export class CombatFeel {
         dx,
         dz,
         hop: 0,
+        // OD-2b: flinch away from the blow; Family a soft sway, a boss barely rocks
+        tilt: (family ? 0.07 : boss ? 0.1 : 0.26) * (this.reduced ? 0.4 : 1),
         stop: this.reduced ? 0 : family ? HIT_STOP.family : HIT_STOP.hardcore,
       });
       return !family && !this.reduced && d <= NEAR_SHAKE ? SHAKE_HIT : null;
@@ -123,6 +130,10 @@ export class CombatFeel {
     b.oz = r.dz * push;
     b.sy = 1 - r.squash * pulse;
     b.sxz = 1 + r.squash * 0.5 * pulse;
+    // flinch: snaps in fast (peak at 30 % of the reaction), eases back
+    const fl = (r.tilt ?? 0) * (u < 0.3 ? Math.sin((Math.PI / 2) * (u / 0.3)) : Math.cos((Math.PI / 2) * ((u - 0.3) / 0.7)));
+    b.tx = r.dx * fl;
+    b.tz = r.dz * fl;
     return b;
   }
 
@@ -152,6 +163,8 @@ export function markFor(ev: GameEvent, family: boolean): string | null {
 export const combatFeel = new CombatFeel();
 let shakeFn: ((amp: number, dur: number) => void) | null = null;
 export const feelStats = {
+  /** OD-2b: boss dust puffs (footfalls, ground strikes). */
+  dust: 0,
   shakes: 0,
   reactions: 0,
   telegraphs: 0,
@@ -201,7 +214,7 @@ export function feelEvent(ev: GameEvent, state: { familyMode?: boolean; parental
   }
 }
 
-const SCRATCH: Body = { ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1 };
+const SCRATCH: Body = { ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1, tx: 0, tz: 0 };
 /** Apply the reaction of `uid` to a creature group whose base pose was just set. */
 export function applyFeel(uid: string, group: { position: { x: number; y: number; z: number }; scale: { set(x: number, y: number, z: number): void }; userData: Record<string, unknown> }): void {
   const b = combatFeel.body(uid, SCRATCH);
@@ -211,4 +224,6 @@ export function applyFeel(uid: string, group: { position: { x: number; y: number
   group.position.z += b.oz;
   group.scale.set(base * b.sxz, base * b.sy, base * b.sxz);
   group.userData.feelSy = b.sy; // the hit reaction alone (OD-2b body motion multiplies the scale afterwards)
+  group.userData.feelTx = b.tx; // OD-2b flinch, turned into the creature's own lean/roll by applyBody
+  group.userData.feelTz = b.tz;
 }

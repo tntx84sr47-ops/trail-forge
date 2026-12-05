@@ -69,6 +69,12 @@ export class BossRender {
     this.strike = new StrikeButton();
   }
 
+  private dustFn: ((kind: 'dust' | 'stone', x: number, y: number, z: number, n: number, scale: number) => void) | null = null;
+  /** OD-2b: boss footfall / ground-strike dust through the shared particle pool (main.ts hook). */
+  bindDust(fn: (kind: 'dust' | 'stone', x: number, y: number, z: number, n: number, scale: number) => void): void {
+    this.dustFn = fn;
+  }
+
   /** B1 C4: light camera shake through the rig (main.ts hook). */
   bindShake(fn: (amp: number, dur: number) => void): void {
     bindCombatShake(fn);
@@ -131,7 +137,17 @@ export class BossRender {
       const atk = b.cur ? bdef?.attacks.find((x) => x.id === b.cur) : undefined;
       const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele) : Math.max(HARDCORE_MIN_TELE, atk.teleHC)) : 0;
       const size = (bdef?.height ?? (v.group.userData.motionSize as number) ?? 3) / 3;
-      applyBody(v.group, sp.yaw, this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur));
+      const pose = this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur);
+      if (pose.dust > 0 && this.dustFn && air < 0.3) {
+        // OD-2b: dust where the feet or the blow meet the ground (Squall in the air raises none)
+        const sn = Math.sin(sp.yaw), cs = Math.cos(sp.yaw);
+        const dx = sp.x + sn * pose.dustFwd - cs * pose.dustSide, dz = sp.z + cs * pose.dustFwd + sn * pose.dustSide;
+        const gy = this.heightAt(dx, dz) + 0.08;
+        this.dustFn('dust', dx, gy, dz, pose.dust, Math.min(2.8, 1.1 + size * 0.5));
+        this.dustFn('stone', dx, gy, dz, Math.ceil(pose.dust / 3), 1.2); // grey grit: readable on sand, where sandy dust vanishes
+        feelStats.dust++;
+      }
+      applyBody(v.group, sp.yaw, pose);
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
