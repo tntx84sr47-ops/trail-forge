@@ -158,7 +158,10 @@ export class RoomSim {
   /** Map a network player id to a game member id (we use the network id directly; the first member becomes host). */
   join(id: string, o: { profile: 'adult' | 'child'; char: CharId }): boolean {
     this.log?.entries.push({ k: 'join', id, profile: o.profile, char: o.char });
-    return this.timed(() => this.joinNow(id, o));
+    const ok = this.timed(() => this.joinNow(id, o));
+    // A stored world that could not be loaded is kept verbatim (load); tell whoever joins instead of a silent fresh world.
+    if (ok && this.unloaded !== null) (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.room_not_loaded' });
+    return ok;
   }
 
   private joinNow(id: string, o: { profile: 'adult' | 'child'; char: CharId }): boolean {
