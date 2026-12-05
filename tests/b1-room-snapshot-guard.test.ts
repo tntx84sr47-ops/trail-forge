@@ -74,3 +74,63 @@ describe('room snapshot guard', () => {
     expect(r.loadProblems).toEqual([]);
   });
 });
+
+describe('a refused snapshot is announced, not silent', () => {
+  const good1 = played(1);
+  it('whoever joins gets the RU/EN toast "world kept safe"; a good snapshot gives none', () => {
+    const s = JSON.parse(good1) as Snap;
+    s.state.labor = null;
+    const r = new RoomSim({ seed: 21, save: JSON.stringify(s) });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    const keys = (r.takeEvents().byPlayer.ann ?? []).map((e) => (e as { key?: string }).key);
+    expect(keys).toContain('toast.room_not_loaded');
+    const ok = new RoomSim({ seed: 21, save: good1 });
+    ok.join('ann', { profile: 'adult', char: 'hero' });
+    expect((ok.takeEvents().byPlayer.ann ?? []).map((e) => (e as { key?: string }).key)).not.toContain('toast.room_not_loaded');
+  });
+
+  it('hub restart with a damaged stored room: logs it, tells the player, and the stored bytes survive the autosave', async () => {
+    const { Hub } = await import('../server/world/hub.ts');
+    const m = new Map<string, string>();
+    const store = { get: async (k: string) => m.get(k), put: async (k: string, v: string) => void m.set(k, v) };
+    let clock = 5_000_000;
+    let seed = 7;
+    const random = (n: number) => Uint8Array.from({ length: n }, () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) >> 16) & 255);
+    const client = (hub: InstanceType<typeof Hub>) => {
+      const msgs: Record<string, unknown>[] = [];
+      const h = hub.accept({ send: (d: string) => msgs.push(JSON.parse(d)), close: () => {} });
+      return { msgs, send: (o: unknown) => h.message(JSON.stringify(o)) };
+    };
+    const hub1 = new Hub(store, { now: () => clock, random });
+    await hub1.init();
+    const dad = client(hub1);
+    await dad.send({ t: 'hello', v: 2, name: 'Dad', profile: 'adult', char: 'hero' });
+    const token = (dad.msgs.find((x) => x.t === 'welcome') as { token: string }).token;
+    await dad.send({ t: 'createRoom', name: 'Family', mode: 'family' });
+    const code = (dad.msgs.find((x) => x.t === 'room') as { room: { code: string } }).room.code;
+    for (let t = 0; t < 1000; t += 50) { clock += 50; await hub1.pump(); }
+    await hub1.save();
+    const s = JSON.parse(m.get('sim:' + code)!) as Snap;
+    s.state.resources = {};
+    const bad = JSON.stringify(s);
+    m.set('sim:' + code, bad);
+
+    const warn: unknown[][] = [];
+    const orig = console.warn;
+    console.warn = (...a: unknown[]) => void warn.push(a);
+    try {
+      const hub2 = new Hub(store, { now: () => clock, random });
+      await hub2.init();
+      const dad2 = client(hub2);
+      await dad2.send({ t: 'hello', v: 2, name: 'Dad', profile: 'adult', char: 'hero', token });
+      for (let t = 0; t < 1000; t += 50) { clock += 50; await hub2.pump(); }
+      await hub2.save();
+      expect(warn.some((a) => String(a.join(' ')).includes('snapshot not loaded'))).toBe(true);
+      const toasts = dad2.msgs.filter((x) => x.t === 'ev').flatMap((x) => (x as { list: { key?: string }[] }).list.map((e) => e.key));
+      expect(toasts).toContain('toast.room_not_loaded');
+      expect(m.get('sim:' + code)).toBe(bad);
+    } finally {
+      console.warn = orig;
+    }
+  });
+});

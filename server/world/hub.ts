@@ -197,6 +197,7 @@ export class Hub {
     const saved = await this.store.get('sim:' + code);
     const r = this.rooms[code]!;
     s = new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved, worldV: r.worldV ?? 1 });
+    if (s.loadFailed) console.warn('[tf2] room', code, 'snapshot not loaded, kept verbatim:', s.loadProblems.join(', ') || 'unreadable'); // COMBAT: snapshot guard (#108)
     this.sims.set(code, s);
     return s;
   }
