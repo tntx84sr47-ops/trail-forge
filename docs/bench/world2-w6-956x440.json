@@ -1,26 +1,26 @@
 {
-  "build": "d552e04 + W6 (this PR)",
+  "build": "a5f3d69 (main after #73)",
   "viewport": "956x440",
   "renderer": "SwiftShader (headless Chromium)",
   "boot": {
     "uniform": {
-      "bootMs": 4735,
+      "bootMs": 4599,
       "runs": [
-        4735,
-        6415,
-        4715
+        4772,
+        4264,
+        4599
       ],
       "terrainLoadMs": null,
       "terrainVerts": 130321
     },
     "graded": {
-      "bootMs": 4002,
+      "bootMs": 3656,
       "runs": [
-        3895,
-        4002,
-        4061
+        3743,
+        3622,
+        3656
       ],
-      "terrainLoadMs": 300,
+      "terrainLoadMs": 234,
       "terrainVerts": 58081
     }
   },
@@ -28,46 +28,46 @@
     "uniform": [
       {
         "tier": "low",
-        "maxTotalMB": 70.8,
-        "maxGlBufMB": 32.9,
+        "maxTotalMB": 70.9,
+        "maxGlBufMB": 33,
         "maxGlTexMB": 35.4,
         "sceneGeoMB": 17.5,
-        "maxTriangles": 325556,
+        "maxTriangles": 324998,
         "maxCalls": 120,
         "points": [
           {
             "name": "camp",
-            "calls": 118,
-            "triangles": 325556,
+            "calls": 117,
+            "triangles": 324998,
             "glBufMB": 31.1,
-            "glTexMB": 16.3
+            "glTexMB": 16
           },
           {
             "name": "forest",
-            "calls": 70,
-            "triangles": 230134,
-            "glBufMB": 31.1,
-            "glTexMB": 27.4
+            "calls": 68,
+            "triangles": 228577,
+            "glBufMB": 31.3,
+            "glTexMB": 26.1
           },
           {
             "name": "lake",
             "calls": 66,
-            "triangles": 280969,
-            "glBufMB": 31.4,
-            "glTexMB": 27.4
+            "triangles": 282161,
+            "glBufMB": 31.5,
+            "glTexMB": 26.1
           },
           {
             "name": "village",
             "calls": 120,
-            "triangles": 259185,
-            "glBufMB": 32.6,
-            "glTexMB": 35.1
+            "triangles": 259157,
+            "glBufMB": 32.7,
+            "glTexMB": 33.7
           },
           {
             "name": "hill",
             "calls": 106,
             "triangles": 298301,
-            "glBufMB": 32.9,
+            "glBufMB": 33,
             "glTexMB": 35.4
           }
         ]
@@ -78,34 +78,34 @@
         "maxGlBufMB": 39,
         "maxGlTexMB": 78.7,
         "sceneGeoMB": 20.7,
-        "maxTriangles": 605549,
+        "maxTriangles": 601072,
         "maxCalls": 136,
         "points": [
           {
             "name": "camp",
             "calls": 136,
-            "triangles": 605549,
+            "triangles": 601072,
             "glBufMB": 37.6,
             "glTexMB": 78.1
           },
           {
             "name": "forest",
             "calls": 79,
-            "triangles": 353880,
+            "triangles": 351705,
             "glBufMB": 37.7,
             "glTexMB": 78.4
           },
           {
             "name": "lake",
             "calls": 80,
-            "triangles": 356774,
+            "triangles": 354606,
             "glBufMB": 37.9,
             "glTexMB": 78.4
           },
           {
             "name": "village",
             "calls": 136,
-            "triangles": 221638,
+            "triangles": 221670,
             "glBufMB": 38.7,
             "glTexMB": 78.6
           },
@@ -124,34 +124,34 @@
         "maxGlBufMB": 51.8,
         "maxGlTexMB": 84.1,
         "sceneGeoMB": 29.7,
-        "maxTriangles": 937966,
-        "maxCalls": 129,
+        "maxTriangles": 901575,
+        "maxCalls": 122,
         "points": [
           {
             "name": "camp",
-            "calls": 129,
-            "triangles": 937966,
+            "calls": 117,
+            "triangles": 901575,
             "glBufMB": 50.9,
             "glTexMB": 84.1
           },
           {
             "name": "forest",
-            "calls": 74,
-            "triangles": 662185,
+            "calls": 73,
+            "triangles": 653771,
             "glBufMB": 50.9,
             "glTexMB": 84.1
           },
           {
             "name": "lake",
-            "calls": 79,
-            "triangles": 637632,
+            "calls": 78,
+            "triangles": 644050,
             "glBufMB": 51.1,
             "glTexMB": 84.1
           },
           {
             "name": "village",
             "calls": 102,
-            "triangles": 361530,
+            "triangles": 361386,
             "glBufMB": 51.5,
             "glTexMB": 84.1
           },
@@ -172,29 +172,29 @@
         "maxGlBufMB": 31.9,
         "maxGlTexMB": 35.4,
         "sceneGeoMB": 16.5,
-        "maxTriangles": 302670,
+        "maxTriangles": 299932,
         "maxCalls": 120,
         "points": [
           {
             "name": "camp",
             "calls": 118,
-            "triangles": 302670,
-            "glBufMB": 30.1,
-            "glTexMB": 18
+            "triangles": 299932,
+            "glBufMB": 30.3,
+            "glTexMB": 19.6
           },
           {
             "name": "forest",
             "calls": 69,
-            "triangles": 206645,
+            "triangles": 204932,
             "glBufMB": 30.3,
-            "glTexMB": 27.7
+            "glTexMB": 29.4
           },
           {
             "name": "lake",
             "calls": 66,
-            "triangles": 260217,
+            "triangles": 258253,
             "glBufMB": 30.5,
-            "glTexMB": 27.7
+            "glTexMB": 29.4
           },
           {
             "name": "village",
@@ -214,84 +214,84 @@
       },
       {
         "tier": "medium",
-        "maxTotalMB": 120,
-        "maxGlBufMB": 37.5,
+        "maxTotalMB": 119.7,
+        "maxGlBufMB": 37.2,
         "maxGlTexMB": 78.7,
-        "sceneGeoMB": 19.2,
-        "maxTriangles": 581836,
+        "sceneGeoMB": 18.3,
+        "maxTriangles": 583035,
         "maxCalls": 136,
         "points": [
           {
             "name": "camp",
             "calls": 136,
-            "triangles": 581836,
+            "triangles": 583035,
             "glBufMB": 36.1,
             "glTexMB": 78.1
           },
           {
             "name": "forest",
             "calls": 79,
-            "triangles": 330020,
+            "triangles": 329564,
             "glBufMB": 36.2,
             "glTexMB": 78.4
           },
           {
             "name": "lake",
-            "calls": 80,
-            "triangles": 332818,
+            "calls": 79,
+            "triangles": 331422,
             "glBufMB": 36.4,
             "glTexMB": 78.4
           },
           {
             "name": "village",
-            "calls": 136,
-            "triangles": 199846,
-            "glBufMB": 37.2,
+            "calls": 102,
+            "triangles": 193090,
+            "glBufMB": 36.9,
             "glTexMB": 78.6
           },
           {
             "name": "hill",
-            "calls": 114,
+            "calls": 113,
             "triangles": 241238,
-            "glBufMB": 37.5,
+            "glBufMB": 37.2,
             "glTexMB": 78.7
           }
         ]
       },
       {
         "tier": "high",
-        "maxTotalMB": 134.1,
-        "maxGlBufMB": 45,
+        "maxTotalMB": 133.8,
+        "maxGlBufMB": 44.7,
         "maxGlTexMB": 84.1,
         "sceneGeoMB": 23.3,
-        "maxTriangles": 804847,
+        "maxTriangles": 761013,
         "maxCalls": 136,
         "points": [
           {
             "name": "camp",
-            "calls": 136,
-            "triangles": 804847,
+            "calls": 121,
+            "triangles": 761013,
             "glBufMB": 43.7,
             "glTexMB": 84.1
           },
           {
             "name": "forest",
             "calls": 73,
-            "triangles": 505609,
+            "triangles": 509847,
             "glBufMB": 43.8,
             "glTexMB": 84.1
           },
           {
             "name": "lake",
-            "calls": 78,
-            "triangles": 497282,
+            "calls": 77,
+            "triangles": 493820,
             "glBufMB": 43.9,
             "glTexMB": 84.1
           },
           {
             "name": "village",
             "calls": 136,
-            "triangles": 224066,
+            "triangles": 223918,
             "glBufMB": 44.7,
             "glTexMB": 84.1
           },
@@ -299,11 +299,35 @@
             "name": "hill",
             "calls": 122,
             "triangles": 294110,
-            "glBufMB": 45,
+            "glBufMB": 44.7,
             "glTexMB": 84.1
           }
         ]
       }
     ]
+  },
+  "walk": {
+    "uniform": {
+      "frames": 65,
+      "metres": 103,
+      "p50": 583,
+      "p95": 733,
+      "p99": 783,
+      "max": 783,
+      "terrainRebuilds": null,
+      "terrainPageMaxMs": null,
+      "tier": null
+    },
+    "graded": {
+      "frames": 77,
+      "metres": 121,
+      "p50": 500,
+      "p95": 633,
+      "p99": 733,
+      "max": 733,
+      "terrainRebuilds": 4,
+      "terrainPageMaxMs": 7.7,
+      "tier": "high"
+    }
   }
 }

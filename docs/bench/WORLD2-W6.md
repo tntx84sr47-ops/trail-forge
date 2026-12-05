@@ -40,6 +40,21 @@ Visual check, viewed:
 - `docs/shots/world2-w6-river-{graded,uniform}-high.png`: the ridge river `ridge_run` (5 m wide) is one continuous stream on the graded mesh. The old grid smoothed most of its channel away and showed separate pools.
 - `world2-w6-view-{graded,uniform}.png`: the low tier at the same spot. There 8 m rows still catch only parts of the river.
 
+## Frame times on a run (added 2026-12-05)
+
+`scripts/bench-w6.mjs` part 3 runs for 40 s at 6 m/s, one step per rendered frame with real dt, on the default tier (high under SwiftShader). It records every frame time:
+
+| | frames | p50 | p95 | p99 | max | terrain rebuilds | terrain page-side max |
+|---|---|---|---|---|---|---|---|
+| uniform | 65 | 583 ms | 733 ms | 783 ms | 783 ms | n/a | n/a |
+| graded | 77 | 500 ms | **633 ms** | 733 ms | 733 ms | 4 | 7.7 ms |
+
+These are SwiftShader numbers: every frame is software rendered (~2 fps), so absolute values say nothing about an iPhone. Same build, same machine:
+- The graded mesh renders frames 14 % faster at p50 and p95.
+- Rebuilds add no visible spike: the worst page-side terrain step is 7.7 ms inside a 500+ ms frame.
+
+A real hitch p95 needs a device run. The `?terrain=uniform` switch makes that an A/B on the phone itself.
+
 ## Honest limits
 
 - **The W6 target "peak GPU memory −25 %" is not reached by terrain work.** The terrain was only about 10 MB of 141 MB.
