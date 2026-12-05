@@ -6,9 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createGame } from '../shared/create-game.ts';
+import { applySaveBlob, deserializeSave, serializeState } from '../shared/save.ts';
 import { itemPrice } from '../shared/economy.ts';
 import { QUALITY_GEAR } from '../shared/quality.ts';
-import { BOSS_GEAR_POOLS, LOOT_CAP, LOOT_POOLS, bossReward, grantBossReward } from '../shared/loot.ts';
+import { BOSS_GEAR_POOLS, BOSS_HOUR_FULL, BOSS_OVER_RATE, LOOT_CAP, LOOT_POOLS, bossPayQuote, bossReward, cleanBossPay, grantBossReward } from '../shared/loot.ts';
 import { checkInvariants } from '../shared/invariants.ts';
 
 const RU = JSON.parse(readFileSync('client/src/i18n/ru.json', 'utf8')) as Record<string, string>;
@@ -29,20 +30,18 @@ function stats(tier: number) {
 }
 
 describe('boss rematch reward', () => {
-  it('table: coins rise with tier and stay commensurate with prices (a top-boss rematch ≈ one good tool)', () => {
+  it('table: coins rise with tier and stay commensurate with prices (a top-boss rematch ≈ a small quest step)', () => {
     const rows = [0, 1, 2, 3, 4].map(stats);
     for (let t = 1; t <= 4; t++) {
       expect(rows[t]!.coins).toBeGreaterThan(rows[t - 1]!.coins);
       expect(rows[t]!.goods).toBeGreaterThan(rows[t - 1]!.goods);
       expect(rows[t]!.gearRate).toBeGreaterThan(rows[t - 1]!.gearRate);
     }
-    expect(rows[0]!.minCoins).toBeGreaterThanOrEqual(13);
-    expect(rows[0]!.coins).toBeGreaterThan(itemPrice('hammer')); // even the first boss pays more than a hammer
-    expect(rows[4]!.coins).toBeGreaterThan(itemPrice('axe')); // a top boss pays more than an axe…
-    expect(rows[4]!.maxCoins).toBeLessThanOrEqual(95); // …but one rematch never beats a big quest reward
-    expect(rows[4]!.coins + rows[4]!.goods + rows[4]!.gearValue).toBeLessThan(300);
-    // REMATCH_SEC = 300 → at most 12 paid rematches per hour per arena; a top boss caps near ~1k coins/h in coins
-    expect(rows[4]!.maxCoins * 12).toBeLessThan(1100);
+    expect(rows[0]!.minCoins).toBeGreaterThanOrEqual(25);
+    expect(rows[0]!.coins).toBeGreaterThan(2 * itemPrice('hammer')); // even the first boss pays two hammers
+    expect(rows[4]!.coins).toBeGreaterThan(3 * itemPrice('saddle')); // a top boss: three saddles…
+    expect(rows[4]!.maxCoins).toBeLessThanOrEqual(220); // …but one rematch stays below a big quest step (300–500)
+    expect(rows[4]!.coins + rows[4]!.goods + rows[4]!.gearValue).toBeLessThan(400);
   });
   it('several DIFFERENT materials from the tier pool, gear only from the tier gear pool (graded, repairable)', () => {
     for (let t = 0; t <= 4; t++)
@@ -84,6 +83,38 @@ describe('boss rematch reward', () => {
     expect(ev.every((e) => e.pid === s.activeId)).toBe(true);
     expect(grantBossReward(s, 'nobody', r, ev as never)).toBe(false);
     expect(checkInvariants(s)).toEqual([]);
+  });
+  it('soft cap: full pay up to BOSS_HOUR_FULL per member per hour, then 25 %; the bucket drains with sim time', () => {
+    let b: { t: number; c: number } | undefined;
+    let paid = 0;
+    for (let i = 0; i < 12; i++) { const q = bossPayQuote(b, i * 300, 200); paid += q.paid; b = q.bucket; } // a T4 rematch every 300 s
+    // 12 × 200 offered in an hour: well below 2400, above the full allowance
+    expect(paid).toBeGreaterThan(BOSS_HOUR_FULL);
+    expect(paid).toBeLessThan(BOSS_HOUR_FULL + 2400 * BOSS_OVER_RATE + 1);
+    // after a quiet hour the bucket is empty again: full pay
+    expect(bossPayQuote(b, 11 * 300 + 3600 * 4, 200).paid).toBe(200);
+    // garbage buckets pay in full and are dropped by the save hook
+    expect(bossPayQuote({ t: NaN, c: 9e9 }, 0, 50).paid).toBe(50);
+    expect(cleanBossPay({ a: { t: 1, c: 2 }, b: { t: 'x', c: 1 }, c: null, d: { t: 1, c: -1 } })).toEqual({ a: { t: 1, c: 2 } });
+  });
+  it('grantBossReward applies the cap per member and the coin toast shows what was paid', () => {
+    const g = createGame({ seed: 4 });
+    const s = g.state;
+    const ev: { key?: string; args?: { coins?: number } }[] = [];
+    const r = { grade: 0 as const, coins: 400, items: [] };
+    const c0 = s.coins;
+    grantBossReward(s, s.activeId, r, ev as never);
+    grantBossReward(s, s.activeId, r, ev as never); // same instant: 200 full + 200 × 25 %
+    expect(s.coins - c0).toBe(400 + 200 + 50);
+    expect(ev.filter((e) => e.key === 'toast.boss_reward').map((e) => e.args?.coins)).toEqual([400, 250]);
+    expect(s.bossPay?.[s.activeId]?.c).toBe(800);
+    // no coins offered (a first finish): no coin toast, bucket untouched
+    grantBossReward(s, s.activeId, { grade: 0, coins: 0, items: [] }, ev as never);
+    expect(ev.filter((e) => e.key === 'toast.boss_reward').length).toBe(2);
+    // the bucket survives save → load
+    const g2 = createGame({ seed: 4 });
+    applySaveBlob(g2.state, deserializeSave(serializeState(s))!);
+    expect(g2.state.bossPay?.[g2.state.activeId]?.c).toBe(800);
   });
   it('toasts exist in RU and EN with short kid texts', () => {
     const keys = ['toast.boss_reward', ...[0, 1, 2, 3].map((g) => `toast.boss_gear_${g}`)];

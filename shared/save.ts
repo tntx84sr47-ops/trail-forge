@@ -72,6 +72,7 @@ export function serializeState(state: GameState): string {
       labor: state.labor,
       equipment: state.equipment,
       equipQ: state.equipQ, itemSeq: state.itemSeq, toolDurability: state.toolDurability, // ==== ITEMS ====
+      bossPay: state.bossPay, // ==== ITEMS ==== OD-1b
       toolLevels: state.toolLevels,
       tradePack: state.tradePack,
       villages: state.villages,

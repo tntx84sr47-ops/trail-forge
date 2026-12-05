@@ -588,6 +588,7 @@ export interface GameState {
   /** T-18: quality grade + durability of the worn piece per slot (absent = Standard, full). */
   equipQ?: Partial<Record<GearSlot, { g: 0 | 1 | 2 | 3 | 4; dur: number; uid?: string; by?: string; sg?: import('./quality.ts').Sidegrade }>>; // ==== ITEMS ==== I5b sg
   itemSeq?: number; // ==== ITEMS ==== T-18 uid counter
+  bossPay?: Record<string, { t: number; c: number }>; // ==== ITEMS ==== OD-1b boss coin bucket per member (simTime, coins)
   /** Tool tier 1..5 (balance.gather.toolTiers): faster and bigger yields. */
   toolLevels: Partial<Record<ItemId, number>>;
   unlockedRecipes: string[];
