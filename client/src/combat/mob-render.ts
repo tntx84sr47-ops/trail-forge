@@ -93,9 +93,12 @@ export class MobRender {
   }
 
   /** Every frame: create, move and retire views to match the world. */
+  private readonly alive = new Set<string>();
+
   update(state: GameState, dt: number, cam: THREE.Camera): void {
     const mobs = state.combat?.mobs ?? [];
-    const alive = new Set<string>();
+    const alive = this.alive; // audit B: one Set reused every frame
+    alive.clear();
     this.lightT -= dt;
     const sources = this.lightT <= 0 ? lightSources(state) : null;
     if (sources) this.lightT = 0.25;

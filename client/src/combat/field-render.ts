@@ -9,6 +9,8 @@ import { NEST_BURN_SEC } from '../../../shared/combat/nests.ts';
 
 const MAX_PATCH = 12;
 const MAX_NEST = 8;
+const NONE = [] as const;
+const EMBER = new THREE.Color(0xffa040);
 const NEST_VIEW_R = 70;
 
 export class FieldRender {
@@ -38,17 +40,20 @@ export class FieldRender {
 
   update(state: GameState, dt: number): void {
     this.t += dt;
-    const webs = ((state.combat as unknown as { webs?: { x: number; z: number; kind: string; t: number }[] } | undefined)?.webs ?? []).slice(0, MAX_PATCH);
-    webs.forEach((w, i) => {
+    // Audit B: no per-frame slice / closure / Color — loop over the first MAX_PATCH webs in place.
+    const all = (state.combat as unknown as { webs?: { x: number; z: number; kind: string; t: number }[] } | undefined)?.webs ?? NONE;
+    const nWebs = Math.min(all.length, MAX_PATCH);
+    for (let i = 0; i < nWebs; i++) {
+      const w = all[i]!;
       this.tmp.position.set(w.x, this.heightAt(w.x, w.z) + 0.04, w.z);
       this.tmp.scale.setScalar(Math.min(1, w.t / 1.5 + 0.3));
       this.tmp.rotation.set(0, 0, 0);
       this.tmp.updateMatrix();
       this.patches.setMatrixAt(i, this.tmp.matrix);
       this.patches.setColorAt(i, this.col.setHex(w.kind === 'web' ? 0xe8eef2 : 0x7fa65a));
-    });
-    this.patches.count = webs.length;
-    this.patches.visible = webs.length > 0;
+    }
+    this.patches.count = nWebs;
+    this.patches.visible = nWebs > 0;
     this.patches.instanceMatrix.needsUpdate = true;
     if (this.patches.instanceColor) this.patches.instanceColor.needsUpdate = true;
 
@@ -65,7 +70,7 @@ export class FieldRender {
       this.tmp.updateMatrix();
       this.nests.setMatrixAt(n, this.tmp.matrix);
       // Dark violet pulse; glowing amber while it burns; grey ash once burnt.
-      this.nests.setColorAt(n, burnt ? this.col.setHex(0xa59a90) : this.col.setHex(0x2d1f3a).lerp(new THREE.Color(0xffa040), q));
+      this.nests.setColorAt(n, burnt ? this.col.setHex(0xa59a90) : this.col.setHex(0x2d1f3a).lerp(EMBER, q));
       n++;
     }
     this.nests.count = n;

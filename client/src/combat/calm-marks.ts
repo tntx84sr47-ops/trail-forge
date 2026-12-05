@@ -72,13 +72,12 @@ export class CalmMarks {
 
   /** Follow each creature and fade; call once per frame. */
   update(dt: number, cam: THREE.Camera): void {
-    const posOf = (uid: string) => this.posOf(uid);
     const w = window.innerWidth;
     const h = window.innerHeight;
     for (let i = this.marks.length - 1; i >= 0; i--) {
       const m = this.marks[i]!;
       m.t -= dt;
-      const p = m.at ?? posOf(m.uid);
+      const p = m.at ?? this.posOf(m.uid);
       if (m.t <= 0 || !p) {
         m.el.remove();
         this.marks.splice(i, 1);

@@ -37,6 +37,10 @@ export class BossStations {
   readonly ring: THREE.InstancedMesh;
   private readonly tmp = new THREE.Object3D();
   private readonly col = new THREE.Color();
+  private readonly col2 = new THREE.Color();
+  private readonly meshes: THREE.InstancedMesh[];
+  /** Audit B: the station list is one array refilled every frame. */
+  private readonly list: Station[] = [];
   private readonly heightAt: (x: number, z: number) => number;
   private t = 0;
   /** Stations drawn last frame (tests / e2e). */
@@ -60,11 +64,13 @@ export class BossStations {
       m.name = m === this.body ? 'b1-stations' : 'b1-station-rings';
       parent.add(m);
     }
+    this.meshes = [this.body, this.ring];
   }
 
   update(state: GameState, dt: number): void {
     this.t += dt;
-    const list: Station[] = [];
+    const list = this.list;
+    list.length = 0;
     for (const b of state.combat?.bosses ?? []) {
       if (b.mode === 'calmed' || b.mode === 'defeated') continue;
       const fn = MECHANICS[b.id]?.stations;
@@ -73,7 +79,8 @@ export class BossStations {
     // B1 K4: dungeon doors near the player and the current room's signs / captives (same 2 instanced meshes).
     for (const s of dungeonStations(state, state.player.position, MAX - list.length)) list.push(s);
     this.shown = list;
-    list.forEach((s, i) => {
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i]!;
       const y = this.heightAt(s.x, s.z);
       const [off, on] = COLORS[s.kind] ?? DEFAULT;
       // Body: grows a little and glows once lit; a soft bob while charging.
@@ -83,15 +90,15 @@ export class BossStations {
       this.tmp.scale.setScalar(s.on ? 1.25 : 0.9 + s.q * 0.3);
       this.tmp.updateMatrix();
       this.body.setMatrixAt(i, this.tmp.matrix);
-      this.body.setColorAt(i, this.col.setHex(s.on ? on : off).lerp(this.col.clone().setHex(on), s.on ? 0 : s.q * 0.6));
+      this.body.setColorAt(i, this.col.setHex(s.on ? on : off).lerp(this.col2.setHex(on), s.on ? 0 : s.q * 0.6));
       // Ring: the press radius; fills in as the charge grows, pulses when lit.
       this.tmp.position.set(s.x, y + 0.05, s.z);
       this.tmp.scale.setScalar(s.on ? 1 + Math.sin(this.t * 3 + i) * 0.04 : 0.35 + s.q * 0.65);
       this.tmp.updateMatrix();
       this.ring.setMatrixAt(i, this.tmp.matrix);
       this.ring.setColorAt(i, this.col.setHex(s.on ? on : 0xb5a2d1));
-    });
-    for (const m of [this.body, this.ring]) {
+    }
+    for (const m of this.meshes) {
       m.count = list.length;
       m.visible = list.length > 0;
       m.instanceMatrix.needsUpdate = true;

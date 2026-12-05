@@ -111,19 +111,19 @@ export class CombatFeel {
   }
 
   /** Current body change of one creature (identity when it is not reacting). */
-  body(uid: string): Body {
+  body(uid: string, out?: Body): Body {
     const r = this.reacts.get(uid);
     if (!r) return IDLE;
     const u = 1 - r.t / r.dur; // 0 → 1
     const pulse = Math.sin(Math.PI * u); // up and back down
     const push = r.push * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u);
-    return {
-      ox: r.dx * push,
-      oy: r.hop * pulse,
-      oz: r.dz * push,
-      sy: 1 - r.squash * pulse,
-      sxz: 1 + r.squash * 0.5 * pulse,
-    };
+    const b = out ?? ({} as Body); // audit B: renderers pass a scratch body (no allocation per frame)
+    b.ox = r.dx * push;
+    b.oy = r.hop * pulse;
+    b.oz = r.dz * push;
+    b.sy = 1 - r.squash * pulse;
+    b.sxz = 1 + r.squash * 0.5 * pulse;
+    return b;
   }
 
   /** True during the hit-stop of `uid`: its animation should not advance this frame. */
@@ -201,9 +201,10 @@ export function feelEvent(ev: GameEvent, state: { familyMode?: boolean; parental
   }
 }
 
+const SCRATCH: Body = { ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1 };
 /** Apply the reaction of `uid` to a creature group whose base pose was just set. */
 export function applyFeel(uid: string, group: { position: { x: number; y: number; z: number }; scale: { set(x: number, y: number, z: number): void }; userData: Record<string, unknown> }): void {
-  const b = combatFeel.body(uid);
+  const b = combatFeel.body(uid, SCRATCH);
   const base = (group.userData.feelBase as number | undefined) ?? 1;
   group.position.x += b.ox;
   group.position.y += b.oy;
