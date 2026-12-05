@@ -80,7 +80,7 @@
     - `terrainLive.ctx.heightAt` is one stable function for the life of the game. The destructured `heightAt`, `game.heightAt` and client samplers therefore see every later `apply` with no reassignment.
     - With no delta it returns exactly the base numbers.
     - The nav grid is keyed by `terrainCtx`; `apply` resets the nav cells under the changed tiles.
-    - The WE10c commit adds `terrainLive.apply(next)` plus `regroundInTiles(state.resources, heightAt, keys)`.
+    - The WE10c commit adds `terrainLive.apply(next)` plus `regroundInTiles(state.resources, heightAt, keys)`. It must refuse a project whose delta would exceed `DELTA_MAX_TILES` (512): the WE10b soak reaches that after about 220 projects (`docs/qa/SOAK-WORLD.md`).
   - **Tried locally:** with A–C applied, full vitest passed (1485, golden heights included). A v2 save carrying a delta loads, and `game.heightAt` returns the terrace while the base context does not. The game steps normally.
     - Ready-made diff: `docs/world/we10b-hooks/WE10B-HOOKS.diff`.
     - Its test: `docs/world/we10b-hooks/we10b-hooks.test.ts.txt`; move it to `tests/` when the hooks land.

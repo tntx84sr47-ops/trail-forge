@@ -65,3 +65,36 @@ How to read the numbers:
 `scripts/ci-like.sh` hides `client/node_modules` and runs the root `tsc` + `vitest`, as the Tests workflow does
 (root dependencies only). The folder is put back even on failure. It catches root tests that import a client file
 pulling in `three`.
+
+## WE10b earthworks soak (WORLD level, before the hooks)
+
+`node scripts/soak-earthworks.mjs` (core: `scripts/soak-earthworks-core.ts`; short run in `tests/world2-we10b-soak.test.ts`). The game does not read deltas yet, so this soak runs the WE10b pieces directly.
+- **Setup:**
+  - live ground from `createLiveTerrain`;
+  - 3 walkers following `findPath` routes at 4 m/s;
+  - every 20 s a random garden (8×6), terrace (20×8) or yard (24×16), raised or lowered (−1.5 … +3 m), 12–40 m from a walker, with up to 5 placement tries;
+  - each project is checked with `footprintProtection`, where the walkers are protected circles;
+  - each project is baked and applied, then all walkers replan.
+- **Invariants checked after every commit:**
+  - heights at every walker are exactly unchanged;
+  - ground outside the changed tiles is exactly unchanged (80 probes);
+  - heights inside the changed tiles equal the reference `withTerrainDelta` reader;
+  - nav answers around the changed tiles equal a brand-new grid;
+  - every replanned route stands on passable cells;
+  - the delta survives a save round-trip through `sanitizeDelta` unchanged;
+  - the same seed gives the same final delta hash (the test runs each seed twice).
+
+Run of 2026-12-05: 5 seeds × 2 simulated hours, about 10 s per seed; raw output in `soak-earthworks.json`.
+
+| seed | commits | tiles (save size) | cut / fill m³ | apply p95 ms | replan p50 / p95 ms | refused: road of all | refused: tile budget | violations |
+|---|---|---|---|---|---|---|---|---|
+| 7 | 259 | 484 (370 KB) | 19974 / 63309 | 0.58 | 1.8 / 7.72 | 721 of 854 | 0 | 0 |
+| 20260412 | 244 | 485 (371 KB) | 18832 / 49803 | 0.56 | 1.74 / 9.73 | 729 of 923 | 0 | 0 |
+| 99991 | 222 | 512 (391 KB) | 18696 / 58328 | 0.54 | 1.82 / 17.14 | 774 of 900 | 45 | 0 |
+| 1 | 196 | 466 (356 KB) | 15655 / 47866 | 0.5 | 2.14 / 15.74 | 862 of 1151 | 0 | 0 |
+| 4242 | 242 | 512 (391 KB) | 25291 / 45493 | 0.56 | 1.77 / 8.29 | 756 of 942 | 9 | 0 |
+
+What the soak found and fixed:
+- **`apply` cost grew with the world.** Every commit decoded all tiles again: p95 6.8–9.4 ms at 400–512 tiles, which would be about 20 ms on a phone. `createLiveTerrain` now reuses the decoded tile when its base64 is unchanged, so p95 is about 0.55 ms whatever the size. Hashes and results were identical before and after; the reference-reader check pins it.
+- **The commit flow must refuse a project that would take the delta past `DELTA_MAX_TILES` (512).** Otherwise `sanitizeDelta` would refuse the whole delta on the next load. The soak applies that rule (`tile_budget`), and two seeds reach it after about 220–240 projects.
+- **About 80 % of the refusals are roads.** Walkers keep to trails, and roads are protected. That is the intended rule, so families build beside the trails, not on them.

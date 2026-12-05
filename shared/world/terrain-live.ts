@@ -26,7 +26,8 @@ interface Compiled {
   z1: number;
 }
 
-function compile(d: TerrainDelta | null | undefined): Compiled | null {
+/** `prev` = the delta compiled last time and its tiles: a tile whose base64 is unchanged is reused, not decoded again. */
+function compile(d: TerrainDelta | null | undefined, prev: { d: TerrainDelta | null; c: Compiled | null } | null = null): Compiled | null {
   if (!d) return null;
   const tiles = new Map<number, Int16Array>();
   let x0 = Infinity;
@@ -34,11 +35,12 @@ function compile(d: TerrainDelta | null | undefined): Compiled | null {
   let x1 = -Infinity;
   let z1 = -Infinity;
   for (const [k, s] of Object.entries(d.tiles)) {
-    const t = decodeTile(s);
     const m = /^(-?\d+),(-?\d+)$/.exec(k);
-    if (!t || !m) continue; // a malformed tile reads as base ground (never throws on a save)
+    if (!m) continue;
     const tx = Number(m[1]);
     const tz = Number(m[2]);
+    const t = prev?.d?.tiles[k] === s ? (prev.c?.tiles.get(tileKey(tx, tz)) ?? decodeTile(s)) : decodeTile(s);
+    if (!t) continue; // a malformed tile reads as base ground (never throws on a save)
     tiles.set(tileKey(tx, tz), t);
     x0 = Math.min(x0, tx * DELTA_TILE);
     z0 = Math.min(z0, tz * DELTA_TILE);
@@ -111,8 +113,8 @@ export function createLiveTerrain(base: HeightContext, delta: TerrainDelta | nul
     apply(next) {
       if (!base.world2 || next.v !== 1 || next.base !== 2 || next.rev <= (cur?.rev ?? 0)) return null;
       const keys = changedTiles(cur, next);
+      comp = compile(next, { d: cur, c: comp }); // before `cur` moves on: reuse only tiles equal in both
       cur = next;
-      comp = compile(next);
       for (const k of keys) {
         const r = tileRect(k);
         navInvalidateRect(ctx, r.x0, r.z0, r.x1, r.z1);
