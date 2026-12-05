@@ -6,7 +6,7 @@ and the test that catches a mistake. Run the checks at the end before you open a
 ## 0. Rules that never change
 
 - **One writer per file.** ITEMS owns `shared/{quality,inventory,craft,weight,gather,balance,skills,economy,market,container,repair,progression}.ts`,
-  its own modules (`orderbook, invariants, production, contracts, freight, resale, sidegrade, professions, crops`),
+  its own modules (`orderbook, invariants, production, contracts, freight, resale, sidegrade, professions, crops, loot, earthworks-bill`),
   `shared/migrate/items-*`, `data/{items,gear,recipes,balance,economy}.json`, `client/src/ui/e1-ui.ts`,
   `client/src/ui/panels/items-*` and `repair-*`. Hot files (`create-game.ts`, `types.ts`, `hud.ts`, `save.ts`, …) get only
   `// ==== ITEMS ====` hook lines, at most 10 per stage, listed in the PR.
