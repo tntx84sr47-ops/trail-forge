@@ -69,6 +69,13 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
         }
       }
       tf.command({ type: 'craft', recipeId: 'craft_campfire' });
+      {
+        const p = g.player.position;
+        for (let i = 0; i < 16 && !tf.game.state.build.canPlace; i++) {
+          tf.command({ type: 'buildGhost', x: p.x + 3 + i, z: p.z + 2 });
+        }
+        tf.command({ type: 'buildPlace' });
+      }
 
       const shoot = () => {
         const prey = g.animals.find((a) => !['crocodile', 'alligator'].includes(a.kind));
@@ -107,6 +114,13 @@ test.describe('first 15 in-game minutes (Playwright)', () => {
       for (let i = 0; i < 8; i++) tf.command({ type: 'craft', recipeId: 'craft_plank' });
       for (let i = 0; i < 4; i++) tf.command({ type: 'craft', recipeId: 'craft_cloth' });
       tf.command({ type: 'craft', recipeId: 'craft_tent' });
+      {
+        const p = g.player.position;
+        for (let i = 0; i < 16 && !tf.game.state.build.canPlace; i++) {
+          tf.command({ type: 'buildGhost', x: p.x + 6 + i, z: p.z + 4 });
+        }
+        tf.command({ type: 'buildPlace' });
+      }
 
       const c = g.camp;
       for (let n = 0; n < 10; n++) {

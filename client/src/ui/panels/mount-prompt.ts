@@ -28,7 +28,6 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game): MountP
   let sig = '';
   let armed = false;
   let lockUntil = 0;
-  let mode: Mode = 'hide';
 
   const doAction = () => {
     const now = performance.now();
@@ -94,7 +93,6 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game): MountP
       if (g.state.panel || g.state.dialog) {
         if (!el.hidden) el.hidden = true;
         sig = '';
-        mode = 'hide';
         return;
       }
       const st = g.state;
@@ -111,7 +109,6 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game): MountP
         if (nearest <= SHOW_R) next = 'ride';
         else if (nearest <= HORSE_CALL_MAX) next = 'call';
       }
-      mode = next;
       if (next === 'hide') {
         if (!el.hidden) el.hidden = true;
         sig = '';

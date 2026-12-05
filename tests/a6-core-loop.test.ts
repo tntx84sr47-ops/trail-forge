@@ -20,6 +20,11 @@ describe('A6 core loop (__tf.state)', () => {
     expect((g.state.inventory.find((i) => i.id === 'wood')?.qty ?? 0)).toBeGreaterThan(0);
 
     g.command({ type: 'craft', recipeId: 'craft_campfire' });
+    expect(g.state.build.selected).toBe('campfire');
+    for (let i = 0; i < 16 && !g.state.build.canPlace; i++) {
+      g.command({ type: 'buildGhost', x: g.state.player.position.x + 4 + i, z: g.state.player.position.z + 2 });
+    }
+    g.command({ type: 'buildPlace' });
     expect(g.state.builds.some((b) => b.id === 'campfire')).toBe(true);
 
     for (let i = 0; i < 8; i++) g.command({ type: 'craft', recipeId: 'craft_plank' });
@@ -33,6 +38,13 @@ describe('A6 core loop (__tf.state)', () => {
     bump('plank', 8);
     bump('cloth', 4);
     g.command({ type: 'craft', recipeId: 'craft_tent' });
+    // G148: craft opens aim mode — pin + Place to finish
+    expect(g.state.build.selected).toBe('tent');
+    g.command({ type: 'buildGhost', x: g.state.player.position.x + 5, z: g.state.player.position.z + 3 });
+    for (let i = 0; i < 16 && !g.state.build.canPlace; i++) {
+      g.command({ type: 'buildGhost', x: g.state.player.position.x + 5 + i, z: g.state.player.position.z + 3 + i * 0.5 });
+    }
+    g.command({ type: 'buildPlace' });
     expect(g.state.builds.some((b) => b.id === 'tent')).toBe(true);
 
     const c = g.state.camp;

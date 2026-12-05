@@ -64,7 +64,7 @@ const LOCAL = new Set([
   'attack',
 ]);
 const BOTH = new Set(['move', 'look', 'jump', 'crouch', 'walkTo', 'hotbar', 'aim']);
-const BUILD = new Set(['buildSelect', 'buildRotate', 'buildCancel', 'setMat']);
+const BUILD = new Set(['buildSelect', 'buildRotate', 'buildCancel', 'buildGhost', 'setMat']);
 
 export function routeOf(type: string): Route {
   if (LOCAL.has(type)) return 'local';

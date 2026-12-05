@@ -11,22 +11,15 @@
 | Cannot cancel | No `packCancel` command | `packCancel` returns goods to source, refunds what source still holds |
 | Panel top cut off by Safari chrome | Sheet centered with `100vh` | Sheet pinned to safe-area top/bottom |
 
-## 2. Construction — wanted: Rust-like placement (OPEN)
+## 2. Construction — Rust-like placement (**G148 DONE**)
 
 **What Viktor wants:** pick a blueprint → ghost on the ground under a finger → rotate → place exactly where he aims.  
-**What we have today:** kit bar + `previewKit` + Place/Confirm (G03 / landmark-ui). Ghost follows build state, not a free finger drag like Rust. Easy to miss; house can feel like it «vanished» (wrong spot, underground, or far from camera).
+**Shipped G148:** craft tent/cabin/campfire opens aim mode (no auto-drop). Finger drag on the look pad pins the ghost (`buildGhost`); green/red; **Поставить** once when valid; ✕ refunds craft materials. Kits keep Place→Confirm; their ghost also pins from the finger.
 
-### Open design questions for Lead / WORLD
-
-1. **Ghost control:** stick+camera aim (current) vs finger drag on the ground (Rust) vs tap-to-move ghost?
-2. **Confirm step:** keep two-tap Place→Confirm, or one Place when green?
-3. **Visibility:** always show a big footprint + height ring; refuse silently is confusing — keep the red why-chip, maybe flash the kit bar.
-4. **Disappeared house:** need a repro (save reload? wrong mat? demolish? LOD?). WORLD: builds in `state.builds` after place; client mesh must stay for player-built kits.
-5. **Interaction with world objects:** Action orb is the only use path for many props; bag items feel «dead» until near a bench/node. ITEMS/Grok: clearer «use / place / equip» on the item card.
-
-### Suggested owner decision (one line)
-
-> Construction ghost = **finger-drag on ground** like Rust, green/red footprint, single Place when valid; Cancel always on the kit bar.
+### Still open
+1. **Disappeared house / tent:** if a placed mesh still vanishes after Place, WORLD LOD/save — repro with `state.builds` dump.
+2. **Bag items feel dead:** clearer use/place/equip on the item card (ITEMS).
+3. **Earthworks preview** when E15 wired.
 
 ## 3. Who owns what next
 

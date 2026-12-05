@@ -103,6 +103,10 @@ describe('A1 hintsFor craft clouds', () => {
       { id: 'stone', qty: 5 },
     ];
     g.command({ type: 'craft', recipeId: 'craft_campfire' });
+    for (let i = 0; i < 16 && !g.state.build.canPlace; i++) {
+      g.command({ type: 'buildGhost', x: g.state.player.position.x + 4 + i, z: g.state.player.position.z + 2 });
+    }
+    g.command({ type: 'buildPlace' });
     expect(goalSatisfied(g.state, 'campfire')).toBe(true);
     expect(defaultGoalId(g.state)).toBe('tent');
   });

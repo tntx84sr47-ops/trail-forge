@@ -32,6 +32,8 @@ export type GameCommand =
   | { type: 'buildRotate' }
   | { type: 'buildPlace' }
   | { type: 'buildCancel' }
+  /** G148: pin the ghost to a ground point (finger drag / tap) — Rust-like aim. */
+  | { type: 'buildGhost'; x: number; z: number }
   | { type: 'buildRepair'; uid: string }
   | { type: 'buildDemolish'; uid: string }
   | { type: 'buildLock'; uid: string; on: boolean }
@@ -540,6 +542,10 @@ export interface GameState {
     ghostY: number;
     ghostZ: number;
     canPlace: boolean;
+    /** G148: when true, ghost stays where the finger aimed (not glued to look direction). */
+    pin: boolean;
+    /** G148: materials already taken by craft — Place is free; Cancel refunds this bag. */
+    craftRefund: Partial<Record<ItemId, number>> | null;
   };
   ward: { on: boolean; upkeepDays: number; radius: number };
   panel: PanelId | null;

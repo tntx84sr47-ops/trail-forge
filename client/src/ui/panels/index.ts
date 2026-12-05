@@ -30,6 +30,7 @@ import { mountMountPrompt } from './mount-prompt.ts';
 import { mountMurkTip } from './murk-tip.ts';
 import { mountXpPulse } from './xp-pulse.ts';
 import { mountGearStrip } from './gear-strip.ts';
+import { mountBuildAim } from './build-aim.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -65,6 +66,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const murkTip = mountMurkTip(d.root);
   const xpPulse = mountXpPulse(d.root);
   const gearStrip = mountGearStrip(d.root, d.getGame);
+  const buildAim = mountBuildAim(d.root, d.getGame);
   return {
     update(g) {
       quest.update(g);
@@ -72,6 +74,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       crate.update(g);
       buildExt.update(g);
       landmarks.update(g);
+      buildAim.update(g);
       explorer.update(g);
       sawmill.update(g);
       board.update(g);

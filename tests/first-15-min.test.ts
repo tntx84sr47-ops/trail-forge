@@ -33,8 +33,16 @@ describe('first-15-min shared scenario', () => {
     }
     expect((game.state.inventory.find((i) => i.id === 'wood')?.qty ?? 0)).toBeGreaterThan(5);
 
-    // Campfire + tent via craft meta.place
+    // Campfire + tent via craft → G148 aim → Place
     game.command({ type: 'craft', recipeId: 'craft_campfire' });
+    expect(game.state.build.selected).toBe('campfire');
+    {
+      const p = game.state.player.position;
+      for (let i = 0; i < 16 && !game.state.build.canPlace; i++) {
+        game.command({ type: 'buildGhost', x: p.x + 3 + i, z: p.z + 2 });
+      }
+      game.command({ type: 'buildPlace' });
+    }
     expect(game.state.builds.some((b) => b.id === 'campfire')).toBe(true);
 
     // Capture for hide (ballistic dart)
@@ -78,6 +86,14 @@ describe('first-15-min shared scenario', () => {
     for (let i = 0; i < 8; i++) game.command({ type: 'craft', recipeId: 'craft_plank' });
     for (let i = 0; i < 4; i++) game.command({ type: 'craft', recipeId: 'craft_cloth' });
     game.command({ type: 'craft', recipeId: 'craft_tent' });
+    expect(game.state.build.selected).toBe('tent');
+    {
+      const p = game.state.player.position;
+      for (let i = 0; i < 16 && !game.state.build.canPlace; i++) {
+        game.command({ type: 'buildGhost', x: p.x + 6 + i, z: p.z + 4 });
+      }
+      game.command({ type: 'buildPlace' });
+    }
     expect(game.state.builds.some((b) => b.id === 'tent')).toBe(true);
 
     // Cabin foundation + door

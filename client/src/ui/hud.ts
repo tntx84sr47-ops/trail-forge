@@ -30,6 +30,7 @@ import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i1
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
 import { bindFullscreenButton } from './fullscreen.ts'; // ==== GROK:fullscreen ====
+import { aimBuildAt, isBuildAiming, setBuildGroundHit } from './panels/build-aim.ts'; // ==== GROK:buildAim ====
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
   CRAFT_CATS,
@@ -127,6 +128,8 @@ export interface HudHandles {
   setCharacter(id: string): void;
   setProjector(fn: (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean }): void;
   setGroundTap(fn: (sx: number, sy: number) => void): void;
+  /** G148: camera→ground probe for Rust-like build ghost drag. */
+  setGroundHit(fn: ((sx: number, sy: number) => { x: number; z: number } | null) | null): void;
   setNet(net: TfClient): void;
   /** Speech bubble of a remote member (4 s). */
   remoteSay(id: string, text: string): void;
@@ -1209,6 +1212,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   });
   lookPad.addEventListener('pointermove', (e) => {
     if (e.pointerId !== lookId) return;
+    // ==== GROK:buildAim begin ====
+    if (isBuildAiming(game)) {
+      aimBuildAt(e.clientX, e.clientY);
+      lastLX = e.clientX;
+      lastLY = e.clientY;
+      return;
+    }
+    // ==== GROK:buildAim end ====
     applyLookDelta(e.clientX, e.clientY);
   });
   let groundTap: (sx: number, sy: number) => void = () => {};
@@ -1216,8 +1227,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const tapEnd = (x: number, y: number) => {
     const st = tapStart;
     tapStart = null;
-    if (!st || !game.state.childMode || game.state.panel) return;
-    if (Math.hypot(x - st.x, y - st.y) < 14) groundTap(x, y);
+    if (!st || game.state.panel) return;
+    if (Math.hypot(x - st.x, y - st.y) >= 14) return;
+    // ==== GROK:buildAim begin ====
+    if (isBuildAiming(game) && aimBuildAt(x, y)) return;
+    // ==== GROK:buildAim end ====
+    if (!game.state.childMode) return;
+    groundTap(x, y);
   };
   const endLook = (e: PointerEvent) => {
     if (e.pointerId === lookId) {
@@ -1254,6 +1270,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const t = e.changedTouches[i]!;
         if (t.identifier !== lookTouchId) continue;
         e.preventDefault();
+        // ==== GROK:buildAim begin ====
+        if (isBuildAiming(game)) {
+          aimBuildAt(t.clientX, t.clientY);
+          lastLX = t.clientX;
+          lastLY = t.clientY;
+          break;
+        }
+        // ==== GROK:buildAim end ====
         applyLookDelta(t.clientX, t.clientY);
         break;
       }
@@ -3629,6 +3653,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     setCharacter() {},
     setGroundTap(fn) {
       groundTap = fn;
+    },
+    setGroundHit(fn) {
+      // ==== GROK:buildAim begin ====
+      setBuildGroundHit(fn);
+      // ==== GROK:buildAim end ====
     },
     setNet(client) {
       net = client;

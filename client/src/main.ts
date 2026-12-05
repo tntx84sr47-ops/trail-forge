@@ -719,7 +719,7 @@ hud.setProjector((x, y, z) => {
   };
 });
 const tapRay = new THREE.Raycaster();
-hud.setGroundTap((sx, sy) => {
+const groundHitAt = (sx: number, sy: number): { x: number; z: number } | null => {
   const cam = camRig.camera;
   cam.updateMatrixWorld();
   tapRay.setFromCamera(
@@ -728,18 +728,24 @@ hud.setGroundTap((sx, sy) => {
   );
   const o = tapRay.ray.origin;
   const d = tapRay.ray.direction;
-  if (d.y > -0.02) return;
+  if (d.y > -0.02) return null;
   let prev = 0;
   for (let t = 1; t < 140; t += 1) {
     const x = o.x + d.x * t;
     const z = o.z + d.z * t;
     if (o.y + d.y * t <= game.heightAt(x, z)) {
       const tt = prev + (t - prev) * 0.5;
-      game.command({ type: 'walkTo', x: o.x + d.x * tt, z: o.z + d.z * tt });
-      return;
+      return { x: o.x + d.x * tt, z: o.z + d.z * tt };
     }
     prev = t;
   }
+  return null;
+};
+hud.setGroundHit(groundHitAt);
+hud.setGroundTap((sx, sy) => {
+  const hit = groundHitAt(sx, sy);
+  if (!hit) return;
+  game.command({ type: 'walkTo', x: hit.x, z: hit.z });
 });
 composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camRig.camera));

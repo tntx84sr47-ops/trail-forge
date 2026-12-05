@@ -593,6 +593,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       ghostY: 0,
       ghostZ: 0,
       canPlace: false,
+      pin: false,
+      craftRefund: null,
     },
     ward: { on: false, upkeepDays: 3, radius: 18 },
     panel: null, // P0.3: start in-world, no menu/trader overlay
@@ -751,24 +753,26 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       pending.push({ type: 'toast', key: FARM_CFG.toastPlant });
     } else if (r.meta?.place) {
+      // G148: craft opens Rust-like placement — finger aims the ghost; Place confirms; Cancel refunds.
       const placeId = r.meta.place;
       const ahead = placeId === 'cabin' ? 4.5 : 2;
-      const px = Math.round(pp.x + f.x * ahead);
-      const pz = Math.round(pp.z + f.z * ahead);
-      state.builds.push({
-        uid: `b${uid++}`,
-        id: placeId,
-        mat: placeId === 'campfire' || placeId === 'furnace' ? 'stone' : 'wood',
-        x: px,
-        y: heightAt(px, pz),
-        z: pz,
-        rot: state.player.yaw,
-      });
-      if (placeId === 'workbench') state.workbenchTier = Math.max(state.workbenchTier, 1) as 1 | 2 | 3;
-      if (placeId === 'workbench_2') state.workbenchTier = Math.max(state.workbenchTier, 2) as 1 | 2 | 3;
-      if (placeId === 'workbench_3') state.workbenchTier = 3;
-      questEmit(state, `build:${placeId}`, { events: pending });
-      pending.push({ type: 'build', id: placeId });
+      const snap = BUILDABLES.find((b) => b.id === placeId)?.snap ?? 1;
+      const px = Math.round((pp.x + f.x * ahead) / snap) * snap;
+      const pz = Math.round((pp.z + f.z * ahead) / snap) * snap;
+      const refund: Partial<Record<ItemId, number>> = {};
+      for (const [k, v] of Object.entries(r.cost)) {
+        if ((v ?? 0) > 0) refund[k as ItemId] = (refund[k as ItemId] ?? 0) + (v ?? 0) * qty;
+      }
+      state.build.selected = placeId;
+      state.build.mat = placeId === 'campfire' || placeId === 'furnace' ? 'stone' : 'wood';
+      state.build.ghostX = px;
+      state.build.ghostZ = pz;
+      state.build.ghostY = heightAt(px, pz);
+      state.build.pin = false;
+      state.build.craftRefund = refund;
+      state.build.canPlace = canPlace(placeId, px, state.build.ghostY, pz, state.build.rot).ok;
+      state.panel = null;
+      pending.push({ type: 'toast', key: 'toast.build_drag' });
     } else if (craftOutput(state, r, qty, seed, pending)) { // ==== ITEMS ==== T-18 station wear + unique durable outputs
     } else if (r.qty > 0) {
       addItem(state.inventory, r.output, r.qty * qty);
@@ -1000,9 +1004,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     const h = heightAt(x, z);
     if (h < waterLevel + 0.5) return { ok: false, reason: 'water' };
     if (!placementSupported(state.builds, id, x, heightAt(x, z), z)) return { ok: false, reason: 'no_support' };
-    for (const [k, v] of Object.entries(buildCost(def, state.build.mat))) {
-      const have = state.inventory.find((i) => i.id === (k as ItemId))?.qty ?? 0;
-      if (have < (v ?? 0)) return { ok: false, reason: 'cost' };
+    // G148: craft already paid — skip bag cost while placing that deploy
+    if (!state.build.craftRefund) {
+      for (const [k, v] of Object.entries(buildCost(def, state.build.mat))) {
+        const have = state.inventory.find((i) => i.id === (k as ItemId))?.qty ?? 0;
+        if (have < (v ?? 0)) return { ok: false, reason: 'cost' };
+      }
     }
     return { ok: true };
   };
@@ -1356,15 +1363,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       }
       if (P && isHost) {
-      // ghost build
+      // ghost build — G148: follow look only until the finger pins a spot (Rust-like)
       if (state.build.selected) {
-        const dist = 3.5;
-        const fGhost = forwardOf(p.yaw);
-        const gx = p.position.x + fGhost.x * dist;
-        const gz = p.position.z + fGhost.z * dist;
-        const snap = BUILDABLES.find((b) => b.id === state.build.selected)?.snap ?? 2;
-        state.build.ghostX = Math.round(gx / snap) * snap;
-        state.build.ghostZ = Math.round(gz / snap) * snap;
+        if (!state.build.pin) {
+          const dist = 3.5;
+          const fGhost = forwardOf(p.yaw);
+          const gx = p.position.x + fGhost.x * dist;
+          const gz = p.position.z + fGhost.z * dist;
+          const snap = BUILDABLES.find((b) => b.id === state.build.selected)?.snap ?? 2;
+          state.build.ghostX = Math.round(gx / snap) * snap;
+          state.build.ghostZ = Math.round(gz / snap) * snap;
+        }
         state.build.ghostY = heightAt(state.build.ghostX, state.build.ghostZ);
         state.build.canPlace = canPlace(
           state.build.selected,
@@ -2628,12 +2637,40 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'buildSelect':
+          // Switching piece drops a pending craft deploy (refund) so materials are not lost silently.
+          if (state.build.craftRefund && cmd.id !== state.build.selected) {
+            for (const [k, v] of Object.entries(state.build.craftRefund)) {
+              if ((v ?? 0) > 0) addItem(state.inventory, k as ItemId, v ?? 0);
+            }
+            state.build.craftRefund = null;
+          }
           state.build.selected = cmd.id;
+          state.build.pin = false;
           state.panel = cmd.id ? 'build' : state.panel;
           break;
         case 'buildRotate':
           state.build.rot = (state.build.rot + Math.PI / 2) % (Math.PI * 2);
           break;
+        case 'buildGhost': {
+          // G148: finger / tap pins the ghost on the ground (snap to piece grid)
+          if (!state.build.selected) break;
+          if (!Number.isFinite(cmd.x) || !Number.isFinite(cmd.z)) break;
+          const snap = BUILDABLES.find((b) => b.id === state.build.selected)?.snap ?? 2;
+          const gx = Math.round(cmd.x / snap) * snap;
+          const gz = Math.round(cmd.z / snap) * snap;
+          const maxR = 14;
+          const pp = state.player.position;
+          if (Math.hypot(gx - pp.x, gz - pp.z) > maxR) {
+            pending.push({ type: 'toast', key: 'toast.build_far' });
+            break;
+          }
+          state.build.ghostX = gx;
+          state.build.ghostZ = gz;
+          state.build.ghostY = heightAt(gx, gz);
+          state.build.pin = true;
+          state.build.canPlace = canPlace(state.build.selected, gx, state.build.ghostY, gz, state.build.rot).ok;
+          break;
+        }
         case 'buildPlace': {
           const b = state.build;
           if (!b.selected || !b.canPlace) {
@@ -2642,7 +2679,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           const def = BUILDABLES.find((x) => x.id === b.selected)!;
-          for (const [k, v] of Object.entries(buildCost(def, b.mat))) takeItem(state.inventory, k as ItemId, v ?? 0);
+          const fromCraft = !!b.craftRefund;
+          if (!fromCraft) {
+            for (const [k, v] of Object.entries(buildCost(def, b.mat))) takeItem(state.inventory, k as ItemId, v ?? 0);
+          } else {
+            b.craftRefund = null;
+          }
           const placed: PlacedBuild = {
             uid: `b${uid++}`,
             id: b.selected,
@@ -2670,10 +2712,20 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           questEmit(state, `build:${placed.id}`, { events: pending });
           pending.push({ type: 'build', id: placed.uid }, { type: 'fx', name: 'place', x: placed.x, y: placed.y, z: placed.z });
+          b.selected = null;
+          b.pin = false;
           break;
         }
         case 'buildCancel':
+          if (state.build.craftRefund) {
+            for (const [k, v] of Object.entries(state.build.craftRefund)) {
+              if ((v ?? 0) > 0) addItem(state.inventory, k as ItemId, v ?? 0);
+            }
+            state.build.craftRefund = null;
+            pending.push({ type: 'toast', key: 'toast.build_refund' });
+          }
           state.build.selected = null;
+          state.build.pin = false;
           break;
         case 'buildRepair': {
           const b = nearBuild(cmd.uid);
