@@ -314,3 +314,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G26 RU cart Sell % DONE. Same GROK:traderMeter; «Продать 10 · 100%» → 67% after sales. e2e g26-cart-trader-meter-ru 3/3. Suggestions: Lead G45 bag; types.ts uid hooks; Family two-client steal-chip-hidden smoke.
 
 - 2026-12-05 | Grok | G28 Family two-client steal hidden DONE. A packBuy; B chip hidden + packSteal no transfer. e2e g28-family-steal-hidden-two-client 5/5. Suggestions: Lead G45 bag; types.ts uid; physical iPhone Hardcore steal.
+
+- 2026-12-05 | Grok | G29 exchange Cancel two-client DONE. A Invite + offers; B Cancel clears trade; bags unchanged. e2e g29-exchange-cancel-two-client 4/4. Suggestions: Lead G45 bag; types.ts uid; TF_TEST give?uid for hub graded-item e2e.

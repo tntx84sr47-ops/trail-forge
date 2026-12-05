@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "check": "two clients joined",
+      "status": "PASS",
+      "note": "{\"code\":\"DGGK5U\",\"A\":\"5cf47321\",\"B\":\"049d6997\"}"
+    },
+    {
+      "check": "A Invite opens exchange",
+      "status": "PASS",
+      "note": "X1"
+    },
+    {
+      "check": "Cancel clears trade on both",
+      "status": "PASS"
+    },
+    {
+      "check": "bags unchanged after Cancel",
+      "status": "PASS",
+      "note": "{\"woodA0\":34,\"coinsA0\":40,\"woodB0\":24,\"coinsB0\":50,\"after\":{\"woodA\":34,\"coinsA\":40},\"afterB\":{\"woodB\":24,\"coinsB\":50}}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

@@ -332,6 +332,14 @@ Spec `tests/e2e/g28-family-steal-hidden-two-client.spec.ts`, evidence `docs/qa/g
 
 Result: **5 PASS / 0 FAIL**
 
+## G29 - exchange Cancel two-client
+
+Spec `tests/e2e/g29-exchange-cancel-two-client.spec.ts`, evidence `docs/qa/g29-exchange-cancel-two-client.json`, `docs/shots/g29/`.
+
+- Invite + offers → B Cancel → trade gone, bags same: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
