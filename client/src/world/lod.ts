@@ -1,10 +1,11 @@
-/** Shared draw-distance budgets (anti pop-in vs draw-call cap). */
-export const RESOURCE_DRAW_DIST = 70;
-export const RESOURCE_DRAW_MAX = 10;
-export const FAUNA_DRAW_DIST_FLY = 90;
-export const FAUNA_DRAW_DIST_GROUND = 70;
-export const FAUNA_DRAW_MAX = 4;
+/** Shared draw-distance budgets (anti pop-in vs draw-call cap).
+ * G157: raised so high-quality play shows a living field (owner: ArcheAge/Rust ceiling). */
+export const RESOURCE_DRAW_DIST = 85;
+export const RESOURCE_DRAW_MAX = 14;
+export const FAUNA_DRAW_DIST_FLY = 110;
+export const FAUNA_DRAW_DIST_GROUND = 90;
+export const FAUNA_DRAW_MAX = 10;
 /** Max meshes (= draw calls) spent on animals in one frame. */
-export const FAUNA_MESH_BUDGET = 22;
-export const BUILD_DRAW_DIST = 90;
-export const BUILD_DRAW_MAX = 10;
+export const FAUNA_MESH_BUDGET = 40;
+export const BUILD_DRAW_DIST = 110;
+export const BUILD_DRAW_MAX = 14;

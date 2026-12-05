@@ -47,9 +47,11 @@ export class AnimalRigMotion {
   private readonly wingL?:THREE.Object3D;private readonly wingR?:THREE.Object3D;private readonly tailRest:number;private readonly headRest:number;
   constructor(root:THREE.Group,kind:string){this.root=root;this.kind=kind;this.legs=root.userData.motionLegs??[];this.head=root.userData.motionHead;this.tail=root.userData.motionTail;this.wingL=root.userData.wingL;this.wingR=root.userData.wingR;this.tailRest=this.tail?.rotation.y??0;this.headRest=this.head?.rotation.y??0;}
   get movementSpeed():number{return this.speed;}
-  update(s:FaunaState,dt:number,distance:number,baseY=s.y):void {
+  /** `speedHint` forces a faster gait (e.g. mounted Dash → gallop) when position deltas are noisy. */
+  update(s:FaunaState,dt:number,distance:number,baseY=s.y,speedHint?:number):void {
     const d=this.have?Math.hypot(s.x-this.x,s.z-this.z):0;const v=dt>0&&d<Math.max(1,dt*18)?d/dt:0;
-    this.speed+=(v-this.speed)*Math.min(1,dt*8);this.vertical+=((this.have&&dt>0?clampY((s.y-this.y)/dt):0)-this.vertical)*Math.min(1,dt*5);
+    const target=Math.max(v,speedHint??0);
+    this.speed+=(target-this.speed)*Math.min(1,dt*8);this.vertical+=((this.have&&dt>0?clampY((s.y-this.y)/dt):0)-this.vertical)*Math.min(1,dt*5);
     this.x=s.x;this.y=s.y;this.z=s.z;this.have=true;
     this.phase+=dt*animalRate(this.kind,this.speed,s.fear??0);
     const tick=this.gate.tick(dt,distance);

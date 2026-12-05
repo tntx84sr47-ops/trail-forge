@@ -605,11 +605,14 @@ export class FaunaView {
         this.group.add(m);
       }
       const motion = faunaMotion(m, 'horse'), distance = Math.hypot(h.x-fx,h.z-fz);
-      motion.update(h, dt, distance);
+      // G157: mounted Dash / fast ride → gallop gait (legs + bob), not a walk slide.
+      const speedHint = h.mounted ? ((h.dashT ?? 0) > 0 ? 7.2 : 5.4) : undefined;
+      motion.update(h, dt, distance, h.y, speedHint);
+      const gaitSpeed = motion.movementSpeed;
       // Prefer Horse.glb for the nearest/ridden mount (8 meshes; reserve budget)
       const enableGlb = distance < 28 && (h.mounted || h.tamed || glbBudget > 0);
       if (enableGlb && glbBudget > 0) glbBudget--;
-      updateFaunaClip(m, 'horse', motion.movementSpeed, dt, enableGlb);
+      updateFaunaClip(m, 'horse', gaitSpeed, dt, enableGlb);
       m.visible = true;
     }
     const alive = new Set(npcs.map((n) => n.id));

@@ -98,6 +98,8 @@ export type GameCommand =
   | { type: 'setProfile'; profile: 'child' | 'adult' }
   | { type: 'storyAdvance' }
   | { type: 'storySkip' }
+  | { type: 'horseBagPut'; item: string; qty: number }
+  | { type: 'horseBagTake'; item: string; qty: number }
   | { type: 'storyChoice'; id: string }
   | { type: 'setControlProfile'; profile: import('./profiles.ts').ProfileId }
   | { type: 'storyMini'; id: string }
@@ -297,6 +299,12 @@ export interface HorseState {
   summoned?: boolean;
   /** Optional display name over the horse. */
   name?: string;
+  /** G157: living mount — hit points (Family never kills the mount). */
+  hp?: number;
+  maxHp?: number;
+  /** G157: saddlebag (weight-capped personal stash on the horse). */
+  bag?: { id: string; qty: number; g?: number }[];
+  bagWeight?: number;
 }
 
 export type NpcJob = 'wander' | 'gather' | 'build' | 'social' | 'rest' | 'hunt' | 'care' | 'home';

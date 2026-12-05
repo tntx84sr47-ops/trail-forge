@@ -41,7 +41,7 @@ import {
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HORSE_CALL_MAX } from './travel.ts';
-import { aaRideMul, ensureHorseAa, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
+import { aaRideMul, ensureHorseAa, horseBagPut, horseBagTake, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
@@ -2960,6 +2960,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           pending.push({ type: 'toast', key: 'toast.horse_dash' });
+          break;
+        }
+        case 'horseBagPut': {
+          const r = horseBagPut(state, cmd.item, cmd.qty);
+          pending.push({ type: 'toast', key: r.ok ? 'toast.horse_bag_put' : r.reason === 'heavy' ? 'toast.horse_bag_heavy' : r.reason === 'full' ? 'toast.horse_bag_full' : 'toast.horse_bag_need' });
+          break;
+        }
+        case 'horseBagTake': {
+          const r = horseBagTake(state, cmd.item, cmd.qty);
+          pending.push({ type: 'toast', key: r.ok ? 'toast.horse_bag_take' : 'toast.horse_bag_need' });
           break;
         }
         case 'horseDismiss': {

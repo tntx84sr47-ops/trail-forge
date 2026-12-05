@@ -9,6 +9,7 @@
 import type { GameState, HorseState } from './types.ts';
 import { HORSE_CALL_MAX } from './travel.ts';
 import { packSpeedMul } from './market.ts';
+import { itemQty, takeItem, addItem } from './inventory.ts';
 
 export type HorseFollowMode = 'follow' | 'stay';
 
@@ -23,6 +24,10 @@ export const AA_HORSE = {
   dashMul: 1.5,
   dashSec: 5,
   dashCd: 30,
+  /** G157 living mount + saddlebag (kg of item weight). */
+  maxHp: 100,
+  bagSlots: 8,
+  bagWeightMax: 40,
 } as const;
 
 export function ensureHorseAa(h: HorseState): void {
@@ -31,6 +36,63 @@ export function ensureHorseAa(h: HorseState): void {
   if (typeof h.dashCd !== 'number') h.dashCd = 0;
   if (typeof h.summoned !== 'boolean') h.summoned = true;
   if (!h.name) h.name = '';
+  if (typeof h.maxHp !== 'number') h.maxHp = AA_HORSE.maxHp;
+  if (typeof h.hp !== 'number') h.hp = h.maxHp;
+  if (!Array.isArray(h.bag)) h.bag = [];
+  if (typeof h.bagWeight !== 'number') h.bagWeight = 0;
+}
+
+/** How full the saddlebag is (0..1). Overweight slows the mount. */
+export function horseBagFill(h: HorseState): number {
+  ensureHorseAa(h);
+  return Math.min(1, (h.bagWeight ?? 0) / AA_HORSE.bagWeightMax);
+}
+
+/** Extra ride mul from bag weight (full bag → ~0.72×). */
+export function horseBagSpeedMul(h: HorseState): number {
+  const fill = horseBagFill(h);
+  return 1 - fill * 0.28;
+}
+
+/** Crude kg per stack unit — tools heavy, mats light. */
+export function horseItemWeight(id: string, qty: number): number {
+  if (/axe|pick|rifle|gun|hammer|sword|spear/.test(id)) return qty * 2.5;
+  if (/ingot|stone|ore|wood|plank/.test(id)) return qty * 1.2;
+  return qty * 0.8;
+}
+
+function reweigh(h: HorseState): void {
+  ensureHorseAa(h);
+  h.bagWeight = (h.bag ?? []).reduce((n, r) => n + horseItemWeight(r.id, r.qty), 0);
+}
+
+/** Move qty of item from the player bag into the horse saddlebag. */
+export function horseBagPut(state: GameState, item: string, qty: number): { ok: boolean; reason?: string } {
+  const h = tamedHorse(state);
+  if (!h) return { ok: false, reason: 'no_horse' };
+  ensureHorseAa(h);
+  const n = Math.floor(qty);
+  if (n <= 0 || itemQty(state.inventory, item) < n) return { ok: false, reason: 'need' };
+  const addW = horseItemWeight(item, n);
+  if ((h.bagWeight ?? 0) + addW > AA_HORSE.bagWeightMax + 0.01) return { ok: false, reason: 'heavy' };
+  if ((h.bag?.length ?? 0) >= AA_HORSE.bagSlots && !h.bag!.some((r) => r.id === item)) return { ok: false, reason: 'full' };
+  if (!takeItem(state.inventory, item, n)) return { ok: false, reason: 'need' };
+  addItem(h.bag!, item, n);
+  reweigh(h);
+  return { ok: true };
+}
+
+/** Move qty of item from the horse saddlebag into the player bag. */
+export function horseBagTake(state: GameState, item: string, qty: number): { ok: boolean; reason?: string } {
+  const h = tamedHorse(state);
+  if (!h?.bag) return { ok: false, reason: 'no_horse' };
+  ensureHorseAa(h);
+  const n = Math.floor(qty);
+  if (n <= 0 || itemQty(h.bag, item) < n) return { ok: false, reason: 'need' };
+  if (!takeItem(h.bag, item, n)) return { ok: false, reason: 'need' };
+  addItem(state.inventory, item, n);
+  reweigh(h);
+  return { ok: true };
 }
 
 export function tamedHorse(state: GameState): HorseState | undefined {
@@ -41,14 +103,14 @@ export function riddenHorse(state: GameState): HorseState | undefined {
   return state.horses.find((h) => h.mounted) ?? (state.player.mounted ? state.horses.find((h) => h.tamed) : undefined);
 }
 
-/** Multiplier applied on top of the walk base when mounted (includes active Dash). */
+/** Multiplier applied on top of the walk base when mounted (includes active Dash + bag drag). */
 export function aaRideMul(state: GameState): number {
   if (!state.player.mounted) return 1;
   const h = riddenHorse(state);
   if (!h) return AA_HORSE.rideMul;
   ensureHorseAa(h);
   const dash = (h.dashT ?? 0) > 0 ? AA_HORSE.dashMul : 1;
-  return AA_HORSE.rideMul * dash;
+  return AA_HORSE.rideMul * dash * horseBagSpeedMul(h);
 }
 
 export function canHorseDash(state: GameState): { ok: boolean; reason?: 'dismounted' | 'cd' | 'pack' | 'no_horse' } {

@@ -68,6 +68,8 @@ export * from './building.ts';
 export * from './trade-route.ts';
 export * from './seasons.ts';
 export * from './audio-plan.ts';
+export * from './horse-aa.ts';
+export * from './spawn-bed.ts';
 export {
   validateChatMessage,
   validateNickname,

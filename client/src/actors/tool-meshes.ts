@@ -28,6 +28,69 @@ const cyl = (r1: number, r2: number, h: number, c: THREE.Material, x = 0, y = 0,
 };
 
 const BUILD: Record<string, () => THREE.Object3D> = {
+  // Hotbar tools — readable silhouettes, not a brown stick for every job.
+  axe: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.02, 0.024, 0.48, mat(WOOD), 0, -0.16, 0.02));
+    const blade = box(0.04, 0.14, 0.18, mat(IRON, 0.65, 0.4), 0.02, -0.38, 0.05);
+    blade.rotation.z = 0.15;
+    g.add(blade);
+    g.add(box(0.02, 0.06, 0.04, mat(IRON, 0.7, 0.35), -0.01, -0.38, 0.05));
+    return g;
+  },
+  pick: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.02, 0.024, 0.5, mat(WOOD), 0, -0.16, 0.02));
+    g.add(box(0.28, 0.05, 0.05, mat(IRON, 0.7, 0.4), 0, -0.4, 0.03));
+    g.add(box(0.05, 0.05, 0.1, mat(IRON, 0.7, 0.35), 0.12, -0.4, 0.06));
+    g.add(box(0.04, 0.04, 0.08, mat(IRON, 0.7, 0.35), -0.12, -0.4, 0.05));
+    return g;
+  },
+  sickle: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.016, 0.02, 0.22, mat(WOOD), 0, -0.04, 0.02));
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.015, 5, 10, Math.PI * 1.15), mat(IRON, 0.7, 0.35));
+    arc.rotation.y = Math.PI / 2;
+    arc.rotation.z = -0.4;
+    arc.position.set(0.02, -0.22, 0.04);
+    g.add(arc);
+    return g;
+  },
+  lasso: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.03, 0.035, 0.16, mat('#c4a574'), 0, -0.02, 0.03));
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 5, 12), mat('#d8c49a'));
+    loop.position.set(0, -0.18, 0.04);
+    loop.rotation.x = 0.5;
+    g.add(loop);
+    return g;
+  },
+  dart_rifle: () => {
+    const g = new THREE.Group();
+    const barrel = cyl(0.028, 0.032, 0.72, mat(DARK_WOOD), 0, 0, 0.22, 8);
+    barrel.rotation.x = Math.PI / 2;
+    g.add(barrel);
+    g.add(box(0.06, 0.08, 0.14, mat(WOOD), 0, -0.06, 0.05));
+    g.add(cyl(0.012, 0.012, 0.08, mat(IRON, 0.6, 0.4), 0, 0.02, 0.55, 6));
+    return g;
+  },
+  net_gun: () => {
+    const g = new THREE.Group();
+    const barrel = cyl(0.03, 0.034, 0.55, mat(WOOD), 0, 0, 0.18, 8);
+    barrel.rotation.x = Math.PI / 2;
+    g.add(barrel);
+    g.add(box(0.1, 0.08, 0.12, mat('#5a6a4a'), 0, -0.06, 0.04));
+    const net = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), mat('#d0d8c8', 0, 0.95));
+    net.position.set(0, 0.02, 0.42);
+    g.add(net);
+    return g;
+  },
+  sling: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.01, 0.01, 0.35, mat('#8a6a40'), 0, -0.1, 0.02, 5));
+    g.add(box(0.08, 0.04, 0.02, mat('#c4a070'), 0, -0.28, 0.02));
+    return g;
+  },
   hammer: () => {
     const g = new THREE.Group();
     g.add(cyl(0.022, 0.026, 0.4, mat(WOOD), 0, -0.13, 0.02));

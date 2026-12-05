@@ -40,18 +40,19 @@ export function profileFor(q: Q, ctx: { software: boolean; saver: boolean; dpr?:
     q,
     soft,
     shadows: !soft,
-    pixelRatio: Math.min(dpr, soft ? 1 : q === 'medium' ? 1.5 : 2),
+    // G157: high aims closer to AA/Rust density (still soft-GL safe on low).
+    pixelRatio: Math.min(dpr, soft ? 1 : q === 'medium' ? 1.75 : 2.5),
     grassDensity: ctx.saver ? 0.4 : 1,
-    grassFade: q === 'high' ? 70 : q === 'medium' ? 52 : 38,
+    grassFade: q === 'high' ? 95 : q === 'medium' ? 60 : 38,
     trample: q !== 'low' && !ctx.saver,
     windSway: !ctx.saver,
     impostors: q !== 'low' && !ctx.saver,
-    treeNear: q === 'low' || ctx.saver ? Infinity : q === 'high' ? 95 : 70,
+    treeNear: q === 'low' || ctx.saver ? Infinity : q === 'high' ? 130 : 80,
     water: ctx.saver || q === 'low' ? 0 : q === 'medium' ? 1 : 2,
     bloom: q === 'high' && !soft,
     atmosphere: q !== 'low' && !ctx.saver,
     groundDetail: q === 'low' || ctx.saver ? 0 : q === 'medium' ? 1 : 2,
-    rainStreaks: ctx.saver ? 0 : q === 'high' ? 900 : q === 'medium' ? 520 : 240,
+    rainStreaks: ctx.saver ? 0 : q === 'high' ? 1400 : q === 'medium' ? 650 : 240,
   };
 }
 

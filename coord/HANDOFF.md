@@ -627,3 +627,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G155 starter A-frame tilt DONE (QA: inverted V / butterfly). roofPanel+poles used atan2(H,HALF_W) from horizontal on a vertical box → eaves flared up. Now atan2(HALF_W,H) from vertical, sign*pitch; panels meet at ridge ~2.16 m, eaves ~0.15 m. e2e g155. Suggestions: painted canvas texture; earthworks preview; T29-skip-guard.
 
 - 2026-12-05 | Grok | G156 creature silhouettes DONE (owner: рожки да ножки / unrecognizable). Rewrote fauna mammal builder (deer/elk/wolf/fox/boar/rabbit/raccoon…): chest-barrel-rump, neck, snout, ears, swept antlers, jointed thigh+shin+hoof; touched_* reuse same meshes. e2e g156. Suggestions: Murk organic art pass for leaper horns; Quaternius GLB more often; earthworks preview.
+
+- 2026-12-05 | Grok | G157 tools+horse living+gfx ceiling DONE (owner queue: hands sticks, horse systems, AA/Rust gfx, UI/audio proposals). Shaped axe/pick/sickle/lasso/rifle/net/sling; horse HP+saddlebag 8/40kg slows when heavy; Dash→gallop gait; raised fauna/build LOD + high DPR/grass/trees. docs/OWNER-NEXT-PROPOSALS.md for UI/audio/ultra. e2e+vitest g157.
