@@ -1,0 +1,168 @@
+{
+  "emulation": true,
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "dialog opens by Action near villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "Trade tab shows barter root",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "uid/graded axe hidden from give list; plain wood shown",
+      "status": "PASS",
+      "note": "{\"rows\":[\"give:wood\",\"give:stone\"],\"hasAxe\":false,\"hasWood\":true}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "unfair offer shows distinct why (not toast.need collapse) and disables Exchange",
+      "status": "PASS",
+      "note": "{\"reason\":\"unfair\",\"text\":\"Village will not take that deal\",\"disabled\":true}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "overpay hint when give ≫ take",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"text\":\"You give much more than you get\"}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "check": "trade DOM idle — no per-tick redraw",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"n\":0,\"first\":\"4286:551\"}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "dialog opens by Action near villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "Trade tab shows barter root",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "uid/graded axe hidden from give list; plain wood shown",
+      "status": "PASS",
+      "note": "{\"rows\":[\"give:wood\",\"give:stone\"],\"hasAxe\":false,\"hasWood\":true}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "unfair offer shows distinct why (not toast.need collapse) and disables Exchange",
+      "status": "PASS",
+      "note": "{\"reason\":\"unfair\",\"text\":\"Деревня так не меняется\",\"disabled\":true}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "overpay hint when give ≫ take",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"text\":\"Вы отдаёте заметно больше, чем получаете\"}"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "check": "trade DOM idle — no per-tick redraw",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"n\":0,\"first\":\"4284:549\"}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "dialog opens by Action near villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "Trade tab shows barter root",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "uid/graded axe hidden from give list; plain wood shown",
+      "status": "PASS",
+      "note": "{\"rows\":[\"give:wood\",\"give:stone\"],\"hasAxe\":false,\"hasWood\":true}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "unfair offer shows distinct why (not toast.need collapse) and disables Exchange",
+      "status": "PASS",
+      "note": "{\"reason\":\"unfair\",\"text\":\"Village will not take that deal\",\"disabled\":true}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "overpay hint when give ≫ take",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"text\":\"You give much more than you get\"}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "check": "trade DOM idle — no per-tick redraw",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"n\":0,\"first\":\"4286:551\"}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "dialog opens by Action near villager",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "Trade tab shows barter root",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "uid/graded axe hidden from give list; plain wood shown",
+      "status": "PASS",
+      "note": "{\"rows\":[\"give:wood\",\"give:stone\"],\"hasAxe\":false,\"hasWood\":true}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "unfair offer shows distinct why (not toast.need collapse) and disables Exchange",
+      "status": "PASS",
+      "note": "{\"reason\":\"unfair\",\"text\":\"Деревня так не меняется\",\"disabled\":true}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "overpay hint when give ≫ take",
+      "status": "PASS",
+      "note": "{\"shown\":true,\"text\":\"Вы отдаёте заметно больше, чем получаете\"}"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "check": "trade DOM idle — no per-tick redraw",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"n\":0,\"first\":\"4284:549\"}"
+    }
+  ],
+  "pass": 24,
+  "fail": 0
+}

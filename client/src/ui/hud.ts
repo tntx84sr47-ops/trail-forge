@@ -2,6 +2,7 @@ import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { exchangeOf } from '@shared/market.ts';
 import { marketHtml, bindMarket, exchangeHtml, bindExchange, e1Signature, marketHint } from './e1-ui';
 import { mountPanels } from './panels';
+import { tradeBodyHtml } from './panels/barter-ui';
 import { mountStoryUi, profilePickerHtml, bindProfilePicker, museumHtml, renderMiniGames } from './o1-ui';
 import { PROFILES } from '@shared/profiles.ts';
 import { t, has, getLocale, setLocale, type Locale } from '../i18n';
@@ -1538,38 +1539,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" data-dt="closed">${t('dialog.bye')}</button>
       </div>`;
     } else if (d.tab === 'trade' && v) {
-      const row = (side: 'give' | 'take', id: string, icon: string, have: number, price: number) => {
-        const cur = d.offer[side][id] ?? 0;
-        return `<div class="tr-row${cur > 0 ? ' on' : ''}">
-          <span class="tr-ic">${icon}</span>
-          <span class="tr-nm">${id}<small>×${have} · ${price.toFixed(1)}</small></span>
-          <button type="button" class="tr-b" data-tp="${side}:${id}:-1" aria-label="−" ${cur <= 0 ? 'disabled' : ''}>−</button>
-          <b class="tr-n">${cur}</b>
-          <button type="button" class="tr-b" data-tp="${side}:${id}:1" aria-label="+" ${cur >= have ? 'disabled' : ''}>+</button>
-        </div>`;
-      };
-      const inv = game.state.inventory
-        .map((s) => row('give', s.id, ico(ITEMS[s.id]?.icon ?? '?'), s.qty, unitPrice(v, s.id, rel, 'sell')))
-        .join('');
-      const stockKeys = ['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods'] as const;
-      const stock = stockKeys
-        .map((k) => {
-          const sell = sellableAmount(v, k);
-          return sell <= 0 ? '' : row('take', k, ico(ITEMS[k]?.icon ?? '📦'), sell, unitPrice(v, k, rel, 'buy'));
-        })
-        .join('');
-      const offer = applyTrade(v, game.state.inventory, d.offer, rel);
-      const fair = offer.ok && offer.valueGive >= offer.valueTake * 0.8;
-      const any = Object.keys(d.offer.give).length + Object.keys(d.offer.take).length > 0;
-      body = `<div class="trade-cols">
-          <div><h4>${t('dialog.bag')}</h4>${inv || '—'}</div>
-          <div><h4>${t('dialog.stock')}</h4>${stock || '—'}</div>
-        </div>
-        <div class="trade-bar">
-          <span class="${fair ? 'ok' : 'bad'}">${offer.valueGive.toFixed(1)} ↔ ${offer.valueTake.toFixed(1)}</span>
-          <button type="button" class="tr-go" data-tc="1" ${offer.ok && any ? '' : 'disabled'}>${t('dialog.exchange')}</button>
-          <button type="button" data-dt="root">${t('dialog.back')}</button>
-        </div>`;
+      // ==== GROK:barter begin ====
+      body = tradeBodyHtml({
+        village: v,
+        inventory: game.state.inventory,
+        offer: d.offer,
+        relation: rel,
+        ico,
+        itemIcon: (id) => ITEMS[id]?.icon ?? (id === 'goods' || id === 'tools' ? '📦' : '?'),
+        t,
+      }) + `<button type="button" data-dt="root">${t('dialog.back')}</button>`;
+      // ==== GROK:barter end ====
     } else if (d.tab === 'hire' && v && n) {
       const cost = hireCostFor(v);
       const elderBlock = isElder(n) || n.role === 'child' || n.profession === 'child';

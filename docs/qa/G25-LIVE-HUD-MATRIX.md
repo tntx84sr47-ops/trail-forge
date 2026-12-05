@@ -221,3 +221,18 @@ Spec `tests/e2e/g46-v2-room-real-hub.spec.ts`, evidence `docs/qa/g46-v2-room-rea
 Candidate (Lead only, `server/world/hub.ts`): `coord/replies/grok/G46-HUB-WORLDV.md/.diff` — `roomWorldV` on create, `worldV` in `roomView`, `RoomSim({ worldV: r.worldV ?? snapshotWorldV(saved) })`.
 
 Result: **2 PASS / 1 FAIL / 2 BLOCKED** (+ diagnosis PASS). Client ready; hub not.
+
+## G47 - barter UI: refuse copy, hide uid, overpay, no redraw (owner queue)
+
+Spec `tests/e2e/g47-barter-ui.spec.ts` + vitest `tests/g47-barter-ui.test.ts`. Evidence `docs/qa/g47-barter-ui.json`, `docs/shots/g47/`. Emulation 956x440 + 844x390 EN/RU. Real Action → Trade.
+
+Shipped in Grok zone: `client/src/ui/panels/barter-ui.ts` wired via `GROK:barter` in hud trade tab; i18n `toast.barter_*` + `dialog.overpay`.
+
+- uid/graded bag rows hidden from give list — PASS
+- unfair offer: distinct why text + Exchange disabled — PASS
+- overpay hint when give ≫ take — PASS
+- idle trade DOM no per-tick rewrite — PASS
+
+Lead still: `dialogTradeConfirm` toast map in create-game (`coord/replies/grok/G47-BARTER-TOAST.*`) so forced confirms match the panel copy.
+
+Result: **24 PASS / 0 FAIL** (e2e) + **4/4** vitest.

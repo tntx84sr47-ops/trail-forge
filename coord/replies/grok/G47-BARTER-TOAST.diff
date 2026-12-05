@@ -1,0 +1,11 @@
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -3557,7 +3557,8 @@
+           }
+           const check = applyTrade(v, state.inventory, state.dialog.offer, rel);
+           if (!check.ok) {
+-            pending.push({ type: 'toast', key: 'toast.need' });
++            // G47: distinct unfair/empty/reserve (Lead). Client mirrors the same map in panels/barter-ui.ts.
++            pending.push({ type: 'toast', key: check.reason === 'unfair' ? 'toast.barter_unfair' : check.reason === 'empty' ? 'toast.barter_empty' : check.reason === 'reserve' ? 'toast.barter_reserve' : check.reason === 'stock' ? 'toast.barter_stock' : 'toast.need' });
+             break;
+           }
