@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
+import { fidgetAt, type Fidget } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -35,20 +36,7 @@ interface LifeState {
   lastY?: number;
 }
 
-export const FIDGETS = ['behind', 'around', 'scratch', 'stretch', 'crossed'] as const;
-export type Fidget = (typeof FIDGETS)[number];
-
-/** Which idle fidget a villager plays at time t (changes every 7–11 s; the gaps between are plain idle). */
-export function fidgetAt(seed: number, t: number): { kind: Fidget | null; w: number } {
-  const period = 7 + (seed % 4);
-  const k = Math.floor((t + seed) / period);
-  const u = (t + seed) / period - k; // 0..1 within this slot
-  // play during the middle 55% of the slot, smooth in/out
-  const w = u < 0.25 || u > 0.8 ? 0 : Math.sin(((u - 0.25) / 0.55) * Math.PI);
-  const pick = Math.abs(Math.sin(k * 12.9898 + seed * 78.233)) * 43758.5453;
-  const i = Math.floor((pick - Math.floor(pick)) * (FIDGETS.length + 1));
-  return { kind: i < FIDGETS.length ? FIDGETS[i]! : null, w };
-}
+export { FIDGETS, fidgetAt, type Fidget } from './npc-style';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 function wrap(a: number) {
