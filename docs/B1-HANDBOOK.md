@@ -24,7 +24,7 @@ COMBAT lane (claude5), audit C, 2026-12-05. What lives where, the rules every ch
    - Hooks: `init`, `tick` (return `'hold'` to pause the attack machine), `hurt` (scale incoming calm; 0 means a shrug event), `strike`, `afterAttack` (`'stagger'`), `speed`, `finish` (`'calmed'` for bosses that are never slain), `stations` (a pure function; the client draws them).
    - Import only from boss-kit.ts and types, so there is no cycle with bosses.ts or mobs.ts.
    - Use `c.hurt()` to change the bar. Never write `b.bar` directly: phases and finish events would be skipped.
-4. **Quest:** either one quest step waits on `boss:<id>` (data/quests.json is the lead's / Q1's file, so propose it like coord/proposals/K10-quests-boss-goals.patch) or the boss carries an `optional` reason. tests/b1-boss-quests.test.ts fails otherwise.
+4. **Quest:** either one quest step waits on `boss:<id>` (data/quests.json is the lead's / Q1's file: add the `boss:` goal as an alternative goal of an existing step and claim it in HANDOFF, as K10 did) or the boss carries an `optional` reason. tests/b1-boss-quests.test.ts fails otherwise.
 5. **Client:**
    - The model and recipe live in `client/src/mobs/**` (art lane, ChatGPT/Grok). `createBossView(id)` returns null until it exists, and boss-render skips the boss.
    - Stations are drawn by `client/src/combat/boss-stations.ts` (color per `kind` in `COLORS`).

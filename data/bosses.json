@@ -258,8 +258,7 @@
   {
    "id": "boss_murk_guardian",
    "driver": "combat",
-   "quest": null,
-   "optional": "open-world guardian until a quest step is approved (proposal: ch4_thorn night_defense, docs/B1.md K10)",
+   "quest": "ch4_thorn",
    "height": 4.2,
    "calm": 900,
    "hp": 2700,
@@ -700,8 +699,7 @@
   {
    "id": "boss_squall",
    "driver": "combat",
-   "quest": null,
-   "optional": "open-world boss until a quest step is approved (proposal: ch11_hurricane shelter)",
+   "quest": "ch11_hurricane",
    "height": 3.5,
    "calm": 750,
    "hp": 2400,
@@ -764,8 +762,7 @@
   {
    "id": "boss_white_elk",
    "driver": "combat",
-   "quest": null,
-   "optional": "open-world boss until a quest step is approved (proposal: ch10_summit storm)",
+   "quest": "ch10_summit",
    "height": 4.6,
    "calm": 800,
    "hp": 2520,
@@ -828,8 +825,7 @@
   {
    "id": "boss_mirror_keeper",
    "driver": "puzzle",
-   "quest": null,
-   "optional": "open-world puzzle until a quest step is approved (proposal: ch6_roots light_maze)",
+   "quest": "ch6_roots",
    "height": 5.6,
    "calm": 240,
    "hp": 0,
@@ -849,8 +845,7 @@
   {
    "id": "boss_lost_lights_turtle",
    "driver": "puzzle",
-   "quest": null,
-   "optional": "open-world puzzle until a quest step is approved (proposal: ch8_fair night_of_lanterns)",
+   "quest": "ch8_fair",
    "height": 4.15,
    "calm": 240,
    "hp": 0,
