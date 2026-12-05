@@ -3576,7 +3576,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           const check = applyTrade(v, state.inventory, state.dialog.offer, rel);
           if (!check.ok) {
-            pending.push({ type: 'toast', key: 'toast.need' });
+            pending.push({ type: 'toast', key: check.reason && check.reason !== 'need' ? `toast.barter_${check.reason}` : 'toast.need' }); // ==== WORLD ==== G47: why, as the barter window says
             break;
           }
           executeTrade(
