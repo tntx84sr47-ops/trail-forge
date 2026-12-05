@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "check": "guest1 non-host adult added",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"uid\":\"u-axe-g25\",\"g\":2,\"dur\":38,\"host\":\"p1\",\"guestHost\":false}"
+    },
+    {
+      "check": "guest familyPut parks axe in uniq",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"inStore\":true,\"g\":2,\"dur\":38,\"by\":\"dad\",\"guestStillHas\":false}"
+    },
+    {
+      "check": "family chip visible on host",
+      "status": "PASS"
+    },
+    {
+      "check": "host sheet lists guest axe for Take",
+      "status": "PASS",
+      "note": "{\"take\":true,\"row\":true,\"text\":\"\\n           Axe · Superior · 38 Superior\\n          Take\\n        \"}"
+    },
+    {
+      "check": "guest familyTake restores same uid/g/dur/by",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"inStore\":false,\"g\":2,\"dur\":38,\"by\":\"dad\",\"inGuest\":true}"
+    }
+  ],
+  "pass": 5,
+  "fail": 0
+}

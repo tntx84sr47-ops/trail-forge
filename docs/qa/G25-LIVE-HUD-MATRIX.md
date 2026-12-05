@@ -308,6 +308,14 @@ Spec `tests/e2e/g20-cart-trader-meter.spec.ts`, evidence `docs/qa/g20-cart-trade
 
 Result: **3 PASS / 0 FAIL**
 
+## G25 - guest family unique uid
+
+Spec `tests/e2e/g25-family-guest-uid.spec.ts`, evidence `docs/qa/g25-family-guest-uid.json`, `docs/shots/g25/`. Local non-host `guest1` + host sheet.
+
+- guest1 familyPut axe → store uniq; host Take row; guest1 familyTake same g/dur/by: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
