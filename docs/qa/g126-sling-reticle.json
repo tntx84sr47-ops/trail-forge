@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "check": "Classic sling Fire visible",
+      "status": "PASS",
+      "note": "{\"reticleHidden\":false,\"fireHidden\":false,\"tool\":\"sling\",\"family\":false}"
+    },
+    {
+      "check": "Classic sling reticle visible",
+      "status": "PASS",
+      "note": "{\"reticleHidden\":false,\"fireHidden\":false,\"tool\":\"sling\",\"family\":false}"
+    },
+    {
+      "check": "Family sling no Fire",
+      "status": "PASS",
+      "note": "{\"reticleHidden\":true,\"fireHidden\":true}"
+    },
+    {
+      "check": "Family sling no reticle",
+      "status": "PASS",
+      "note": "{\"reticleHidden\":true,\"fireHidden\":true}"
+    }
+  ],
+  "classic": {
+    "reticleHidden": false,
+    "fireHidden": false,
+    "tool": "sling",
+    "family": false
+  },
+  "family": {
+    "reticleHidden": true,
+    "fireHidden": true
+  }
+}

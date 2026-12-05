@@ -1,0 +1,56 @@
+{
+  "rows": [
+    {
+      "check": "bag open",
+      "status": "PASS",
+      "note": "{\"panel\":\"inventory\",\"panelOpen\":true}"
+    },
+    {
+      "check": "stick pointer-events none",
+      "status": "PASS",
+      "note": "{\"stick\":\"none\",\"look\":\"none\",\"combat\":\"none\",\"fireVis\":\"hidden\"}"
+    },
+    {
+      "check": "look-pad pointer-events none",
+      "status": "PASS",
+      "note": "{\"stick\":\"none\",\"look\":\"none\",\"combat\":\"none\",\"fireVis\":\"hidden\"}"
+    },
+    {
+      "check": "combat pointer-events none",
+      "status": "PASS",
+      "note": "{\"stick\":\"none\",\"look\":\"none\",\"combat\":\"none\",\"fireVis\":\"hidden\"}"
+    },
+    {
+      "check": "Fire hidden",
+      "status": "PASS",
+      "note": "{\"stick\":\"none\",\"look\":\"none\",\"combat\":\"none\",\"fireVis\":\"hidden\"}"
+    },
+    {
+      "check": "no movement behind bag",
+      "status": "PASS",
+      "note": "moved 0.00"
+    },
+    {
+      "check": "no new shots behind bag",
+      "status": "PASS",
+      "note": "shots 0 -> 0"
+    }
+  ],
+  "pe": {
+    "stick": "none",
+    "look": "none",
+    "combat": "none",
+    "fireVis": "hidden"
+  },
+  "before": {
+    "x": 3.4,
+    "z": 3.2,
+    "shots": 0
+  },
+  "after": {
+    "x": 3.4,
+    "z": 3.2,
+    "shots": 0
+  },
+  "moved": 0
+}

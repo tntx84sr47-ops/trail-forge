@@ -927,6 +927,31 @@ EN twin of G121: every toast.* preview resolves (no raw key) and has no Cyrillic
 
 Result: **1 PASS / 0 FAIL**
 
+
+## G124 - panel-open no steer / no fire
+
+Extends G26: `#hud.panel-open` disables pointer-events on combat, look-pad, stick, stick-zone; Aim/Fire stay hidden. Spec `tests/e2e/g124-panel-open-no-steer.spec.ts`.
+
+- no move / no shot behind bag @956: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
+## G125 - save code preview + Paste
+
+WORLD L12 ask: `#saveBox` shows first 60 chars + length; Copy still uses full `saveCode`; Paste button next to Load from code. Spec `tests/e2e/g125-save-preview-paste.spec.ts`.
+
+- preview + Copy + Paste: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
+## G126 - sling reticle
+
+COMBAT ask: Classic/Hardcore sling shows `#reticle` ring (GROK:slingReticle); Family keeps it hidden. Spec `tests/e2e/g126-sling-reticle.spec.ts`.
+
+- Classic reticle + Family hidden: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

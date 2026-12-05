@@ -1,0 +1,43 @@
+{
+  "rows": [
+    {
+      "check": "save box visible",
+      "status": "PASS",
+      "note": "{\"hidden\":false,\"len\":69}"
+    },
+    {
+      "check": "save code long enough",
+      "status": "PASS",
+      "note": "43380"
+    },
+    {
+      "check": "preview short",
+      "status": "PASS",
+      "note": "eyJ2Ijo0LCJzZWVkIjo0MiwibWFwSWQiOiJtb29udHJhaWwiLCJzY29yZSI6… (43380)"
+    },
+    {
+      "check": "preview starts with code",
+      "status": "PASS",
+      "note": "eyJ2Ijo0LCJzZWVkIjo0MiwibWFwSWQiOiJtb29udHJhaWwiLCJzY29yZSI6… (43380)"
+    },
+    {
+      "check": "preview shows length",
+      "status": "PASS",
+      "note": "eyJ2Ijo0LCJzZWVkIjo0MiwibWFwSWQiOiJtb29udHJhaWwiLCJzY29yZSI6… (43380)"
+    },
+    {
+      "check": "Copy still full code",
+      "status": "PASS"
+    },
+    {
+      "check": "Paste button present",
+      "status": "PASS"
+    }
+  ],
+  "preview": {
+    "hidden": false,
+    "text": "eyJ2Ijo0LCJzZWVkIjo0MiwibWFwSWQiOiJtb29udHJhaWwiLCJzY29yZSI6… (43380)",
+    "fullLen": 43380,
+    "starts": "eyJ2Ijo0LCJzZWVkIjo0MiwibWFwSWQiOiJtb29udHJhaWwiLCJzY29yZSI6"
+  }
+}

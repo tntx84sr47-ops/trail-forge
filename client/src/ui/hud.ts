@@ -3805,6 +3805,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         reticle.style.left = '50%';
         reticle.style.top = '50%';
       }
+      // ==== GROK:slingReticle begin ====
+      if (tool === 'sling' && !g.state.familyMode && !g.state.panel && !g.state.dialog) {
+        reticle.hidden = false;
+        reticle.style.left = '50%';
+        reticle.style.top = '50%';
+      }
+      // ==== GROK:slingReticle end ====
       if (g.state.player.aiming && path.length > 2 && hudProjector) {
         aimPathEl.style.display = 'block';
         const w = window.innerWidth;

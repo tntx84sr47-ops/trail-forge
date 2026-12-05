@@ -22,6 +22,7 @@ import { mountLoadToast } from './load-toast.ts';
 import { mountStealUi } from './steal-ui.ts';
 import { mountGatherProf } from './gather-prof.ts';
 import { mountToastLog } from './toast-log.ts';
+import { mountSaveUi } from './save-ui.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -49,6 +50,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const steal = mountStealUi(d.root, d.getGame);
   const gatherProf = mountGatherProf(d.root);
   const toastLog = mountToastLog(d.root);
+  const saveUi = mountSaveUi(d.root, d.getGame);
   return {
     update(g) {
       quest.update(g);
@@ -69,6 +71,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       steal.update(g);
       gatherProf.update(g);
       toastLog.update();
+      saveUi.update(g);
     },
   };
 }

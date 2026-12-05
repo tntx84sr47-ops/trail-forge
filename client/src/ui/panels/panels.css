@@ -182,11 +182,17 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-board-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-board-go:disabled { opacity: .45; }
 
-/* G26: Aim/Fire must not sit on top of an open panel (behind-bag cell). Hotbar already hides on #hud.panel-open. */
+/* G26: while a panel is open, combat orbs + look/stick must not steal taps (behind-bag / behind-window). */
 #hud.panel-open .combat .orb[data-btn="fire"],
 #hud.panel-open .combat .orb[data-btn="aim"] {
   visibility: hidden;
   pointer-events: none;
+}
+#hud.panel-open .combat,
+#hud.panel-open .look-pad,
+#hud.panel-open .stick,
+#hud.panel-open .stick-zone {
+  pointer-events: none !important;
 }
 
 /* G119 gather profession rank next to the action/gather hint */
