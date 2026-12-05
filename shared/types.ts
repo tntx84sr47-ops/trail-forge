@@ -124,6 +124,7 @@ export type GameCommand =
   | { type: 'villageTrade'; villageId: string; side: 'buy' | 'sell'; key: string; amount: number; txId?: string }
   | { type: 'packBuy'; villageId: string; key: string; txId?: string }
   | { type: 'packDeliver'; txId?: string }
+  | { type: 'packCancel'; txId?: string } // ==== GROK ==== G138 abandon haul
   | { type: 'packSteal'; from: string; txId?: string }
   | { type: 'exchangeOpen'; with: string; txId?: string }
   | { type: 'exchangeOffer'; id: string; items: Record<string, number>; coins: number }

@@ -1442,5 +1442,7 @@
   "hud.village_near": "tap map",
   "village.wages": "Workers' wages",
   "village.wages_none": "No production wages yet",
-  "a11y.calm": "Calm effects (less shake)"
+  "a11y.calm": "Calm effects (less shake)",
+  "toast.pack_cancelled": "Haul cancelled: goods returned, refund {coins}¢",
+  "toast.pack_cancelled.kid": "Bundle returned · got {coins} back"
 }

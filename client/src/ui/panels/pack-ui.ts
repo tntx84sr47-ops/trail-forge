@@ -176,6 +176,13 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
       sig = '';
       return render(g);
     }
+    if (act === 'cancel') {
+      const ok = g.command({ type: 'packCancel', txId: txId(g.state.activeId) });
+      if (!ok) localToast(L('Отменить не вышло', 'Could not cancel the haul'));
+      else localToast(L('Доставка отменена', 'Haul cancelled'));
+      sig = '';
+      return render(g);
+    }
   });
 
   function render(g: Game): void {
@@ -217,28 +224,33 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
             : `<p class="tf-pack-note ok">${L('Готово к сдаче', 'Ready to deliver')} · ${vName(g, to.id)}</p>`;
         deliverBtn = `<button type="button" class="tf-pack-go deliver" data-pk="deliver" ${room && funded ? '' : 'disabled'}>${L('Сдать пак', 'Deliver pack')} · ${pay}¢</button>`;
       }
+      const cancelBtn = `<button type="button" class="tf-pack-go cancel" data-pk="cancel">${L('Отменить доставку', 'Cancel haul')}</button>`;
       body = `
         <div class="tf-pack-have" data-pack="${esc(pack.uid)}">
           ${gi(item)} <b>${esc(nameOf(item))} ×${pack.qty}</b>
           <span>${L('из', 'from')} ${esc(vName(g, pack.from))} · ${L('оплачено', 'paid')} ${pack.paid}¢</span>
         </div>
         ${note}
-        ${deliverBtn}`;
+        ${deliverBtn}
+        ${cancelBtn}
+        <p class="tf-pack-muted">${L('Отмена вернёт товар в деревню-источник и сколько монет у неё ещё осталось от покупки.', 'Cancel returns goods to the source village and refunds what that village still holds.')}</p>`;
     } else if (near) {
       if (!routes.length) {
         body = `<p class="tf-pack-muted">${L('Здесь нет выгодных маршрутов', 'No good routes from here')}</p>`;
       } else {
-        body = `<ul class="tf-pack-routes">${routes
+        // Prefer funded destinations first so the family does not walk into a broke village.
+        const ordered = [...routes].sort((a, b) => Number(b.funded) - Number(a.funded) || b.profit - a.profit);
+        body = `<ul class="tf-pack-routes">${ordered
           .map((r) => {
             const item = STOCK_ITEM[r.key];
-            const can = s.coins >= r.cost;
+            const can = s.coins >= r.cost && r.funded;
             return `<li class="${r.funded ? 'funded' : 'unfunded'}">
               <div>${gi(item)} <b>${esc(nameOf(item))} ×${PACK_UNITS}</b>
                 → ${esc(vName(g, r.to))} · ${r.dist} ${L('м', 'm')}
                 <small>${L('цена', 'cost')} ${r.cost} → ${L('выплата', 'payout')} ${r.payout} (${r.profit >= 0 ? '+' : ''}${r.profit})
-                ${r.funded ? '' : ` · ${L('нет монет у цели', 'dest unfunded')}`}</small>
+                ${r.funded ? '' : ` · ${L('нет монет у цели — не бери', 'dest unfunded — do not take')}`}</small>
               </div>
-              <button type="button" data-pk="buy" data-key="${r.key}" ${can ? '' : 'disabled'}>${L('Взять', 'Buy')} ${PACK_UNITS}</button>
+              <button type="button" data-pk="buy" data-key="${r.key}" ${can ? '' : 'disabled'}>${r.funded ? `${L('Взять', 'Buy')} ${PACK_UNITS}` : L('Нет монет', 'No coins')}</button>
             </li>`;
           })
           .join('')}</ul>`;

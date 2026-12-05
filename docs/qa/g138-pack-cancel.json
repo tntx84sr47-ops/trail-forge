@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "check": "pack bought",
+      "status": "PASS",
+      "note": "{\"pack\":true,\"toCoins\":8,\"fromFiber\":30}"
+    },
+    {
+      "check": "sheet open",
+      "status": "PASS",
+      "note": "{\"top\":10,\"bottom\":430,\"vh\":440,\"xVisible\":true,\"hasCancel\":true,\"note\":\"Village has no coins (8)\",\"hidden\":false}"
+    },
+    {
+      "check": "sheet top on screen",
+      "status": "PASS",
+      "note": "10"
+    },
+    {
+      "check": "sheet bottom on screen",
+      "status": "PASS",
+      "note": "430/440"
+    },
+    {
+      "check": "close X visible",
+      "status": "PASS",
+      "note": "{\"top\":10,\"bottom\":430,\"vh\":440,\"xVisible\":true,\"hasCancel\":true,\"note\":\"Village has no coins (8)\",\"hidden\":false}"
+    },
+    {
+      "check": "Cancel haul button",
+      "status": "PASS"
+    },
+    {
+      "check": "no-coins note",
+      "status": "PASS",
+      "note": "Village has no coins (8)"
+    },
+    {
+      "check": "pack cleared",
+      "status": "PASS",
+      "note": "{\"after\":{\"pack\":false,\"clicked\":true},\"gone\":false}"
+    }
+  ],
+  "seeded": {
+    "pack": true,
+    "toCoins": 8,
+    "fromFiber": 30
+  },
+  "layout": {
+    "top": 10,
+    "bottom": 430,
+    "vh": 440,
+    "xVisible": true,
+    "hasCancel": true,
+    "note": "Village has no coins (8)",
+    "hidden": false
+  },
+  "after": {
+    "pack": false,
+    "clicked": true
+  }
+}

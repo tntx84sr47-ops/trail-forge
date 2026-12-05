@@ -562,6 +562,33 @@ export function packDeliver(state: GameState, env: MarketEnv, cmd: { txId?: stri
   return 'ok';
 }
 
+/**
+ * Owner UX (G138): abandon a haul. Goods go back to the source village; the player is refunded only what that
+ * village still holds from the purchase (no coin mint if the village already spent them).
+ */
+export function packCancel(state: GameState, env: MarketEnv, cmd: { txId?: string } = {}): TradeResult {
+  const pid = state.activeId;
+  const mk = ensureMarket(state);
+  const pack = mk.packs[pid];
+  if (!pack) {
+    toast(env, 'toast.pack_none', undefined, pid);
+    return 'bad';
+  }
+  if (txSeen(state, cmd.txId)) return 'dup';
+  const from = villageMarket(state, pack.from);
+  claimTx(state, cmd.txId);
+  delete mk.packs[pid];
+  let refund = 0;
+  if (from) {
+    from.stock[pack.key] = (from.stock[pack.key] ?? 0) + pack.qty;
+    refund = Math.min(pack.paid, Math.max(0, Math.floor(from.stock.coins)));
+    from.stock.coins -= refund;
+    state.coins += refund;
+  }
+  toast(env, 'toast.pack_cancelled', { coins: refund, item: STOCK_ITEM[pack.key as TradeKey], n: pack.qty }, pid);
+  return 'ok';
+}
+
 /** Hardcore only: take a pack from an adult standing next to you. Family worlds never allow it. */
 export function packSteal(state: GameState, env: MarketEnv, cmd: { from: string; txId?: string }): TradeResult {
   const pid = state.activeId;

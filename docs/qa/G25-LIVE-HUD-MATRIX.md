@@ -1041,6 +1041,14 @@ COMBAT K3 ask: parental a11y checkbox sets `combatFeel.reduced` (plus OS reduce-
 
 Result: **1 PASS / 0 FAIL**
 
+## G138 - pack cancel + safe sheet
+
+Owner iPhone: Pack Haul clipped, no Cancel, broke village. `packCancel` + Cancel button; sheet uses safe-area; unfunded Buy disabled. Spec `tests/e2e/g138-pack-cancel.spec.ts`. Brief `docs/qa/OWNER-UX-BUILD-PACK.md`.
+
+- EN pack stuck → Cancel @956: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

@@ -421,11 +421,35 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-pack-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #c4a15a; background: #3a2e18; color: #f5e6c8; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
 .tf-pack-chip.hauling { background: #5a4518; border-color: #e6c46e; animation: tf-pack-pulse 1.6s ease-in-out infinite; }
 @keyframes tf-pack-pulse { 0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,.5); } 50% { box-shadow: 0 0 0 4px rgba(230,196,110,.35); } }
-.tf-pack { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(560px, 96vw); height: min(400px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(12,10,6,.97); border: 1px solid #c4a15a; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
-.tf-pack-head { flex: none; display: flex; align-items: center; gap: 10px; }
+/* G138: keep Pack haul fully on phone (Safari chrome clips 50%-centered sheets) */
+.tf-pack {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 55;
+  width: min(560px, 96vw);
+  max-height: none;
+  height: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(12,10,6,.97);
+  border: 1px solid #c4a15a;
+  box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  color: var(--ink, #eef3ea);
+  font-family: Outfit, system-ui, sans-serif;
+}
+.tf-pack-head { flex: none; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 1; background: rgba(12,10,6,.97); padding-bottom: 4px; }
 .tf-pack-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e6c46e; }
 .tf-pack-head span { font-size: 13px; opacity: .9; }
 .tf-pack-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-pack-go.cancel { width: 100%; margin-top: 8px; background: #5a2e2e; border-color: #ff9a92; color: #ffe0dc; }
 .tf-pack-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .tf-pack-have { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(196,161,90,.18); border: 1px solid #c4a15a; margin-bottom: 8px; font-size: 15px; }
 .tf-pack-routes { list-style: none; margin: 0; padding: 0; }

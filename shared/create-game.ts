@@ -157,6 +157,7 @@ import {
   initialMarket,
   packBuy,
   packDeliver,
+  packCancel, // ==== GROK ==== G138
   packSpeedMul,
   packSteal,
   parcelClaim,
@@ -3386,6 +3387,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'packDeliver':
           packDeliver(state, marketEnv(), cmd);
+          break;
+        case 'packCancel': // ==== GROK ==== G138 abandon haul
+          packCancel(state, marketEnv(), cmd);
           break;
         case 'packSteal':
           packSteal(state, marketEnv(), cmd);
