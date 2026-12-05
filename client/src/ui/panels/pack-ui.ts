@@ -234,7 +234,7 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
             const can = s.coins >= r.cost;
             return `<li class="${r.funded ? 'funded' : 'unfunded'}">
               <div>${gi(item)} <b>${esc(nameOf(item))} ×${PACK_UNITS}</b>
-                → ${esc(vName(g, r.to))} · ${r.dist}m
+                → ${esc(vName(g, r.to))} · ${r.dist} ${L('м', 'm')}
                 <small>${L('цена', 'cost')} ${r.cost} → ${L('выплата', 'payout')} ${r.payout} (${r.profit >= 0 ? '+' : ''}${r.profit})
                 ${r.funded ? '' : ` · ${L('нет монет у цели', 'dest unfunded')}`}</small>
               </div>
@@ -268,10 +268,18 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
       if (pack) {
         const hint = packDestHint(g, pack);
         chip.textContent = hint ? `${L('Пак', 'Pack')} → ${vName(g, hint.to)}` : L('Пак', 'Pack');
-        chip.title = hint ? `${vName(g, hint.to)} · ${hint.dist}m · ${hint.payout}¢${hint.funded ? '' : ` · ${L('нет монет', 'unfunded')}`}` : '';
+        chip.title = hint
+          ? `${vName(g, hint.to)} · ${hint.dist} ${L('м', 'm')} · ${hint.payout}¢${hint.funded ? '' : ` · ${L('нет монет', 'unfunded')}`}`
+          : '';
+        chip.dataset.to = hint?.to ?? '';
+        chip.dataset.dist = hint ? String(hint.dist) : '';
+        chip.dataset.funded = hint ? (hint.funded ? '1' : '0') : '';
       } else {
         chip.textContent = L('Доставка', 'Haul');
         chip.title = '';
+        chip.dataset.to = '';
+        chip.dataset.dist = '';
+        chip.dataset.funded = '';
       }
       chip.classList.toggle('hauling', !!pack);
       chip.hidden = !(show && sheet.hidden);

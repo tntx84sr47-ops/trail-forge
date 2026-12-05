@@ -396,6 +396,22 @@ Spec `tests/e2e/g56-steal-distance-ru.spec.ts`, evidence `docs/qa/g56-steal-dist
 
 Result: **4 PASS / 0 FAIL**
 
+## G57 - RU pack haul
+
+Spec `tests/e2e/g57-pack-haul-ru.spec.ts`, evidence `docs/qa/g57-pack-haul-ru.json`, `docs/shots/g57/`.
+
+- «Доставка» → buy → «Пак → …»; pin «Сдать пак» + м: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
+## G58 - exchange distance
+
+Spec `tests/e2e/g58-exchange-distance.spec.ts`, evidence `docs/qa/g58-exchange-distance.json`, `docs/shots/g58/`.
+
+- Chip «Trade (1) · 2.5 m»; invite row data-dist: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

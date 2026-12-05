@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "route villages ready",
+      "status": "PASS",
+      "note": "{\"from\":\"lakeside\",\"to\":\"ridge\",\"dist\":229}"
+    },
+    {
+      "check": "haul chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip says Доставка",
+      "status": "PASS",
+      "note": "Доставка"
+    },
+    {
+      "check": "sheet title Доставка паков",
+      "status": "PASS",
+      "note": "🎒 Доставка паков"
+    },
+    {
+      "check": "route lists м not bare m",
+      "status": "PASS",
+      "note": "\n               Камень ×10\n                → Хребет · 229 м\n                цена 209 → выплата 178 (-31)\n               "
+    },
+    {
+      "check": "Buy available",
+      "status": "PASS",
+      "note": "[data-pk=\"buy\"][data-key=\"stone\"]"
+    },
+    {
+      "check": "chip Пак → dest while hauling",
+      "status": "PASS",
+      "note": "{\"chip\":\"Пак → Хребет\",\"to\":\"ridge\"}"
+    },
+    {
+      "check": "pin Сдать пак + м",
+      "status": "PASS",
+      "note": "{\"pinText\":\"Сдать пак · Камень → Хребет\",\"pinDist\":\"229 м\"}"
+    }
+  ],
+  "pass": 9,
+  "fail": 0
+}

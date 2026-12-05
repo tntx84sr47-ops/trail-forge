@@ -26,6 +26,13 @@ function rowLabel(r: InvStack): string {
   return `${nameOf(r.id)} · ${gradeName(g)}${dur}`;
 }
 
+function memberDist(g: Game, id: string): number | null {
+  const me = g.state.player.position;
+  const pos = id === g.state.activeId ? me : g.state.slices[id]?.player.position;
+  if (!pos) return null;
+  return Math.hypot(pos.x - me.x, pos.z - me.z);
+}
+
 export function mountExchangeUi(root: HTMLElement, getGame: () => Game): ExchangeUi {
   ensureItemsCss();
   const chip = document.createElement('button');
@@ -148,12 +155,14 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
 
     if (!x) {
       const rows = cands
-        .map(
-          (id) => `<div class="tf-exch-row">
-            <span><b>${esc(memberName(s, id))}</b> · ≤${EXCHANGE_R}m</span>
+        .map((id) => {
+          const d = memberDist(g, id);
+          const m = d === null ? null : Math.round(d * 10) / 10;
+          return `<div class="tf-exch-row" data-cand="${esc(id)}" data-dist="${m ?? ''}">
+            <span><b>${esc(memberName(s, id))}</b> · ${m !== null ? `${m} ${L('м', 'm')}` : `≤${EXCHANGE_R} ${L('м', 'm')}`}</span>
             <button type="button" data-ex="invite" data-id="${esc(id)}">${L('Пригласить', 'Invite')}</button>
-          </div>`,
-        )
+          </div>`;
+        })
         .join('');
       sheet.innerHTML = `
         <div class="tf-exch-head">
@@ -249,9 +258,21 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
   return {
     update(g) {
       const x = exchangeOf(g.state, g.state.activeId);
-      const n = exchangeCandidates(g.state).length;
+      const cands = exchangeCandidates(g.state);
+      const n = cands.length;
       const show = !!x || n > 0;
-      chip.textContent = x ? L('Обмен…', 'Trading…') : L(`Обмен (${n})`, `Trade (${n})`);
+      let nearM = 0;
+      if (!x && n > 0) {
+        const dists = cands.map((id) => memberDist(g, id)).filter((d): d is number => d !== null);
+        nearM = dists.length ? Math.round(Math.min(...dists) * 10) / 10 : 0;
+      }
+      chip.dataset.n = show && !x ? String(n) : '';
+      chip.dataset.dist = nearM > 0 ? String(nearM) : '';
+      chip.textContent = x
+        ? L('Обмен…', 'Trading…')
+        : nearM > 0
+          ? L(`Обмен (${n}) · ${nearM} м`, `Trade (${n}) · ${nearM} m`)
+          : L(`Обмен (${n})`, `Trade (${n})`);
       chip.classList.toggle('live', !!x);
       chip.hidden = !(show && sheet.hidden);
       if (open) {

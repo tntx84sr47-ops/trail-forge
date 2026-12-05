@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "check": "p2 nearby",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"dist\":2.5}"
+    },
+    {
+      "check": "exchange chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip shows Trade (1) · meters",
+      "status": "PASS",
+      "note": "{\"text\":\"Trade (1) · 2.5 m\",\"dist\":\"2.5\",\"n\":\"1\"}"
+    },
+    {
+      "check": "invite row shows actual distance",
+      "status": "PASS",
+      "note": "{\"exists\":true,\"dist\":\"2.5\",\"text\":\"\\n            Player p2 · 2.5 m\\n            Invite\\n          \"}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}
