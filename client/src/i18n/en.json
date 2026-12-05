@@ -1223,6 +1223,8 @@
   "toast.job_cancelled.kid": "Stopped — your wood is back",
   "toast.job_claimed.kid": "You took your planks",
   "toast.job_limit.kid": "Too many jobs — wait a bit",
+  "toast.job_stale": "The price changed: check the new quote and start again",
+  "toast.job_stale.kid": "The price changed — look again",
   "toast.wo_posted": "Work order posted: {n} {item}, {coins} 🪙 held for the pay",
   "toast.wo_paid": "Delivered {n} {item}: +{coins} 🪙",
   "toast.wo_delivered": "{n} {item} delivered for your work order",
