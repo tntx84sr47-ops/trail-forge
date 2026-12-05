@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "check": "two clients joined family room",
+      "status": "PASS",
+      "note": "{\"code\":\"78RGGD\",\"A\":\"45876f6d\",\"B\":\"93650069\"}"
+    },
+    {
+      "check": "both see Family mode",
+      "status": "PASS",
+      "note": "[true,true]"
+    },
+    {
+      "check": "A (adult) can take",
+      "status": "PASS",
+      "note": "can take"
+    },
+    {
+      "check": "A Put moves wood into shared store",
+      "status": "PASS",
+      "note": "{\"woodA0\":44,\"afterPut\":{\"wood\":39,\"store\":5}}"
+    },
+    {
+      "check": "B (adult) can take",
+      "status": "PASS",
+      "note": "can take"
+    },
+    {
+      "check": "B Take pulls wood from store",
+      "status": "PASS",
+      "note": "{\"woodB0\":24,\"afterTake\":{\"wood\":29,\"store\":0}}"
+    }
+  ],
+  "pass": 6,
+  "fail": 0
+}

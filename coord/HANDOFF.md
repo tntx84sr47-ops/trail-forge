@@ -294,3 +294,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G18 trader price meter DONE. Chip near trader shows worst %; sheet meters traderPriceMul + recovery + Sell via sellToTrader. e2e g18-trader-meter 9/9. G46 BLOCKED header dropped (L14 on main). Suggestions: wire meter into cart/hud sell row (Lead GROK hook); child family put-only smoke; Lead G45 bag.
 
 - 2026-12-05 | Grok | G17b child put-only family smoke DONE. e2e g17b-family-child 6/6. Suggestions: Lead GROK hook for trader % on cart sell row; Lead G45 bag; guest profile family store.
+
+- 2026-12-05 | Grok | G19 two-client family store DONE. A Put wood, B Take (adult hello). e2e g19-family-two-client 6/6. Lead hook: coord/replies/grok/G20-CART-TRADER-METER.md. Suggestions: Lead G45 `equipment?.bag` still open in create-game; cart Sell % GROK block; P2P exchange chip.

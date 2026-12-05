@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G19 - two-client family store
+
+Spec `tests/e2e/g19-family-two-client.spec.ts`, evidence `docs/qa/g19-family-two-client.json`, `docs/shots/g19/`. Two browsers + TF_TEST server. Emulation 956x440 EN.
+
+- A Put wood → B sees store → B Take: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G17b - child put-only on family store
 
 Spec `tests/e2e/g17b-family-child.spec.ts`, evidence `docs/qa/g17b-family-child.json`, `docs/shots/g17/956x440-en-family-child.png`. Emulation 956x440 EN.
