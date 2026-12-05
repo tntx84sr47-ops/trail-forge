@@ -820,6 +820,14 @@ Spec `tests/e2e/g110-barter-item-names-ru.spec.ts`, evidence `docs/qa/g110-barte
 
 Result: **9 PASS / 0 FAIL**
 
+## G111 - RU family store uid
+
+Spec `tests/e2e/g111-family-uid-ru.spec.ts`, evidence `docs/qa/g111-family-uid-ru.json`, `docs/shots/g111/`. Emulation 956x440 RU. Graded axe putu/takeu on family sheet.
+
+- Семейный склад / Отличный / Положить→Взять keeps g/dur/by: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
