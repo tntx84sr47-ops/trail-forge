@@ -165,6 +165,7 @@ function fmt(key: string, args?: Record<string, string | number>, rich = false) 
           ? `${itemIco(shown)} ${esc(itemName(shown))}`.trim()
           : `${ITEMS[shown as keyof typeof ITEMS]?.icon ?? ''} ${itemName(shown)}`.trim();
       } else if (k === 'station') shown = rich ? esc(t('station.' + shown)) : t('station.' + shown);
+      else if (k === 'type' && has('vbt.' + shown)) shown = rich ? esc(t('vbt.' + shown)) : t('vbt.' + shown); // ==== WORLD ==== village building names in toasts
       else if (rich) shown = k === 'icon' ? ico(shown) : esc(shown);
       s = s.replace(`{${k}}`, shown);
     }
