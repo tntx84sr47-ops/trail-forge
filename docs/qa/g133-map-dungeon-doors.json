@@ -1,0 +1,29 @@
+{
+  "rows": [
+    {
+      "check": "map open",
+      "status": "PASS",
+      "note": "{\"doors\":\"8\",\"ids\":\"flooded_shrine,root_caves,old_mines,mangrove_maze,sunken_galleon,soot_fort,the_sink,moon_glade\",\"worldV\":2}"
+    },
+    {
+      "check": "world v2",
+      "status": "PASS",
+      "note": "2"
+    },
+    {
+      "check": "8 doors",
+      "status": "PASS",
+      "note": "8"
+    },
+    {
+      "check": "all dungeon ids",
+      "status": "PASS",
+      "note": "flooded_shrine,root_caves,old_mines,mangrove_maze,sunken_galleon,soot_fort,the_sink,moon_glade"
+    }
+  ],
+  "info": {
+    "doors": "8",
+    "ids": "flooded_shrine,root_caves,old_mines,mangrove_maze,sunken_galleon,soot_fort,the_sink,moon_glade",
+    "worldV": 2
+  }
+}

@@ -1001,6 +1001,14 @@ ITEMS I9 ask: HUD chip under minimap + map-v2 chip show wet/dry harvest hint. Hi
 
 Result: **1 PASS / 0 FAIL**
 
+## G133 - dungeon doors on map
+
+COMBAT K4 ask: map-v2 marks all 8 dungeon doors at W8 positions with RU/EN names. Spec `tests/e2e/g133-map-dungeon-doors.spec.ts`.
+
+- 8 door markers @956 RU world=2: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

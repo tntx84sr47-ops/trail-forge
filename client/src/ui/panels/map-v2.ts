@@ -9,9 +9,22 @@ import { createHeightContext } from '@shared/terrain.ts';
 import { mainTarget } from './q1-data';
 import { regionList, type World2Model } from '@shared/world/index.ts';
 import { trailRoute, type P2 } from '@shared/world/path.ts';
+import { world2Spaces } from '@shared/world/spaces.ts';
 import { getLocale } from '../../i18n';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
+
+/** G133: short door labels for the 8 COMBAT dungeons (map-v2 markers). */
+const DUNGEON_NAME: Record<string, [string, string]> = {
+  flooded_shrine: ['Затопленный храм', 'Flooded Shrine'],
+  root_caves: ['Корневые пещеры', 'Root Caves'],
+  old_mines: ['Старые шахты', 'Old Mines'],
+  mangrove_maze: ['Мангровый лабиринт', 'Mangrove Maze'],
+  sunken_galleon: ['Затонувший галеон', 'Sunken Galleon'],
+  soot_fort: ['Форт Сажи', 'Soot Fort'],
+  the_sink: ['Провал', 'The Sink'],
+  moon_glade: ['Лунная поляна', 'Moon Glade'],
+};
 
 const REGION_NAME: Record<string, [string, string]> = {
   lake: ['Озеро', 'Lake'],
@@ -156,6 +169,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let timer = 0;
   let model: World2Model | null = null;
   let modelKey = '';
+  let doors: { id: string; x: number; z: number }[] = [];
 
   let lakeR = 90;
   const getModel = (g: Game): World2Model | null => {
@@ -165,6 +179,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const c = createHeightContext(g.state.seed, g.state.mapId, 2);
       model = c.world2 ?? null;
       lakeR = c.lakeRadius;
+      // G133: real W8 door circles (not the authored entrance anchors)
+      doors = world2Spaces(g.state.seed, g.state.mapId).dungeons.map((d) => ({ id: d.id, x: d.door.x, z: d.door.z }));
     }
     return model;
   };
@@ -356,6 +372,28 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
       ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
     }
+
+    // G133: COMBAT dungeon doors (8) — purple arch marks so the family can find a run
+    ctx.font = `600 ${Math.round(side / 52)}px system-ui`;
+    for (const d of doors) {
+      const x = X(d.x);
+      const z = Z(d.z);
+      ctx.fillStyle = '#5a3a8a';
+      ctx.strokeStyle = '#e8d8ff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, z, 5, Math.PI, 0);
+      ctx.lineTo(x + 5, z + 5);
+      ctx.lineTo(x - 5, z + 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      const nm = DUNGEON_NAME[d.id];
+      ctx.fillStyle = '#3d2860';
+      ctx.fillText(nm ? L(nm[0], nm[1]) : d.id, x, z + 14);
+    }
+    canvas.dataset.doors = String(doors.length);
+    canvas.dataset.doorIds = doors.map((d) => d.id).join(',');
 
     // family: others green when online, grey when offline (offline characters stay in the world, invulnerable)
     ctx.font = `600 ${Math.round(side / 50)}px system-ui`;
