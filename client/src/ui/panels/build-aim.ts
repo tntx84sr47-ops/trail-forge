@@ -90,7 +90,7 @@ export function mountBuildAim(root: HTMLElement, getG: () => Game): BuildAimUi {
       bRot.textContent = `⟳ ${L('Повернуть', 'Rotate')}`;
       hint.textContent = b.pin
         ? L('Контур на земле — «Поставить» или тяните снова', 'Ghost on the ground — Place or drag again')
-        : L('Как в Rust: тяните палец по земле, чтобы выбрать место', 'Like Rust: drag on the ground to choose the spot');
+        : L('Как в выживалках: тяните палец по земле, чтобы выбрать место', 'Like Rust: drag on the ground to choose the spot');
       hint.classList.toggle('ok', !!b.canPlace);
       hint.classList.toggle('bad', !b.canPlace);
     },

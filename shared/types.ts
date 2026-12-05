@@ -56,6 +56,8 @@ export type GameCommand =
   | { type: 'horseDash' }
   /** G150 ArcheAge: dismiss / unsummon the tamed horse. */
   | { type: 'horseDismiss' }
+  /** G153: claim nearest bed/tent as Rust-like sleeping bag (respawn). */
+  | { type: 'claimSpawn' }
   | { type: 'setQuality'; q: Quality }
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
   | { type: 'setFamily'; on: boolean }
@@ -564,6 +566,8 @@ export interface GameState {
     craftRefund: Partial<Record<ItemId, number>> | null;
   };
   ward: { on: boolean; upkeepDays: number; radius: number };
+  /** G153: Rust-like sleeping bag — knock-out wakes here (bed/tent). Absent = starter camp. */
+  spawnBed?: import('./spawn-bed.ts').SpawnBed;
   panel: PanelId | null;
   journal: string[];
   /** O1: world-level story progress (shared by the whole family, not a per-player slice). */

@@ -205,7 +205,7 @@ export function mountBuildExt(panelEl: HTMLElement, getGame: () => Game): BuildE
     // G145: discoverability tip — pick kit → close sheet → green ghost → Place → Confirm
     box.innerHTML = `
       <p class="w1-note tf-build-tip" id="tf-build-tip" data-g145="1">${L(
-        'Как в Rust: выберите деталь или набор → закройте панель → тяните палец по земле (зелёный/красный контур) → «Поставить». Крафт палатки/хижины тоже открывает этот режим.',
+        'Как в выживалках: выберите деталь или набор → закройте панель → тяните палец по земле (зелёный/красный контур) → «Поставить». Крафт палатки/хижины тоже открывает этот режим.',
         'Like Rust: pick a piece or kit → close the sheet → drag on the ground (green/red ghost) → Place. Crafting a tent/cabin opens the same aim mode.',
       )}</p>
       <h4>${L('Постройки целиком', 'Whole structures')}</h4>

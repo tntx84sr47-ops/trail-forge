@@ -8,16 +8,17 @@
  *   `parental.hardcoreUnlocked`); Jacqueline / child profiles never. `hardcoreGate` is that check (create-game hook).
  *
  * Knock-out (Hardcore only; Family / Classic never lose health below the safe floor)
- * - 0 health = knocked out, not dead: back at camp with 30 % health. Nothing is dropped and nothing is destroyed —
- *   bag, worn gear and broken gear stay exactly as they were (broken gear is always repairable, CLAUDE.md).
+ * - 0 health = knocked out, not dead: wake at sleeping bag / bed / tent if claimed (G153), else starter camp, 30 % HP.
+ *   Nothing is dropped and nothing is destroyed — bag, worn gear and broken gear stay (repairable, CLAUDE.md).
  * - The spot is remembered in `combat.downs[pid]` (x, z, cause, count) for a later loot-run design; until Viktor decides
  *   (coord/inbox-claude.md), the safe fallback is "keep everything".
- * - 5 s respawn shield: no damage right after waking at camp (no knock-out loops at a camp under attack).
+ * - 5 s respawn shield: no damage right after waking (no knock-out loops at a camp under attack).
  * - Offline characters are invulnerable (mobs.ts `playersOf` skips them; `knockOut` refuses them too).
  * - PvE only: players never hurt each other (`canHurtPlayer` is false; PvP formulas are not live).
  */
 import type { GameEvent, GameState, Vec3 } from '../types.ts';
 import { ensureCombat } from './mobs.ts';
+import { respawnAt } from '../spawn-bed.ts'; // ==== GROK:spawnBed ====
 
 export const KO_HP = 0.3;
 export const RESPAWN_SHIELD = 5;
@@ -95,9 +96,12 @@ export function knockOut(
   const d = downs(state);
   d[pid] = { x: pos.x, z: pos.z, cause, n: (d[pid]?.n ?? 0) + 1 };
   vitals.hp = Math.max(1, vitals.maxHp * KO_HP);
-  pos.x = state.camp.x;
-  pos.z = state.camp.z + 4;
+  // ==== GROK:spawnBed begin ====
+  const wake = respawnAt(state);
+  pos.x = wake.x;
+  pos.z = wake.z;
   pos.y = heightAt(pos.x, pos.z) + 1;
+  // ==== GROK:spawnBed end ====
   (ks(state).shield ??= {})[pid] = RESPAWN_SHIELD;
   events.push({ type: 'toast', key: toastKey, pid });
   events.push({ type: 'fx', name: `ko:${cause}`, x: d[pid]!.x, y: heightAt(d[pid]!.x, d[pid]!.z) + 1, z: d[pid]!.z });

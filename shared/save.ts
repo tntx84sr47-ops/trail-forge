@@ -69,6 +69,7 @@ export function serializeState(state: GameState): string {
       album: state.album,
       captureScore: state.captureScore,
       ward: state.ward,
+      ...(state.spawnBed ? { spawnBed: state.spawnBed } : {}), // ==== GROK:spawnBed ====
       labor: state.labor,
       equipment: state.equipment,
       equipQ: state.equipQ, itemSeq: state.itemSeq, toolDurability: state.toolDurability, // ==== ITEMS ====
@@ -178,6 +179,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.journal) state.journal = [...partial.journal];
   if (partial.album) state.album = [...partial.album];
   if (partial.ward) state.ward = { ...state.ward, ...partial.ward };
+  if (partial.spawnBed) state.spawnBed = clone(partial.spawnBed); else delete state.spawnBed; // ==== GROK:spawnBed ====
   if (partial.equipment) state.equipment = clone(partial.equipment);
   if (partial.toolLevels) state.toolLevels = { ...state.toolLevels, ...partial.toolLevels };
   if (partial.labor) {

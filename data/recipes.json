@@ -298,6 +298,24 @@
     }
   },
   {
+    "id": "craft_sleeping_bag",
+    "output": "wood",
+    "qty": 0,
+    "cost": {
+      "cloth": 3,
+      "fiber": 4
+    },
+    "meta": {
+      "place": "bed",
+      "station": "none",
+      "goalId": "bed",
+      "time": 3,
+      "unlock": "start",
+      "cat": "build",
+      "icon": "🛏️"
+    }
+  },
+  {
     "id": "craft_tent",
     "output": "wood",
     "qty": 0,

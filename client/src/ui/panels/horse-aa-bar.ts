@@ -50,16 +50,26 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         bar.hidden = true;
         return;
       }
+      // G153: never cover quest choice cards / toasts while a story scene is up
+      if (g.state.quests?.scenes?.length) {
+        bar.hidden = true;
+        return;
+      }
       const h = tamedHorse(g.state);
       if (!h) {
         bar.hidden = true;
         return;
       }
       ensureHorseAa(h);
-      bar.hidden = false;
       const mounted = !!g.state.player.mounted;
       const p = g.state.player.position;
       const d = Math.hypot(h.x - p.x, h.z - p.z);
+      // Only when mounted or next to a summoned horse (COMBAT: was covering toasts/choices)
+      if (!mounted && (!h.summoned || d > 14)) {
+        bar.hidden = true;
+        return;
+      }
+      bar.hidden = false;
       const dash = canHorseDash(g.state);
       const next = [
         getLocale(),

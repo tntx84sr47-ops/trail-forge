@@ -42,6 +42,7 @@ import {
 import { addItem, takeItem, itemQty } from './inventory.ts';
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HORSE_CALL_MAX } from './travel.ts';
 import { aaRideMul, ensureHorseAa, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
+import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
@@ -813,9 +814,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       noteKnockOut(state, state.activeId, state.player.position.x, state.player.position.z, 'fauna'); // ==== COMBAT ==== K7
       v.hp = Math.max(1, v.maxHp * 0.3);
       const p = state.player.position;
-      p.x = state.camp.x;
-      p.z = state.camp.z + 4;
+      // ==== GROK:spawnBed begin ==== Rust bag / else starter camp
+      const wake = respawnAt(state);
+      p.x = wake.x;
+      p.z = wake.z;
       p.y = heightAt(p.x, p.z) + 1;
+      // ==== GROK:spawnBed end ====
       pending.push({ type: 'toast', key: 'toast.knocked_out' });
     }
   }
@@ -2721,6 +2725,13 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (placed.id === 'cart') {
             state.cart = { id: placed.uid, x: placed.x, y: placed.y, z: placed.z, yaw: placed.rot, hitchedHorseId: null };
           }
+          // ==== GROK:spawnBed begin ====
+          if (claimSpawnFromBuild(state, placed)) {
+            pending.push({ type: 'toast', key: 'toast.spawn_bag' });
+          } else if (placed.id === 'cabin') {
+            pending.push({ type: 'toast', key: 'toast.spawn_base' });
+          }
+          // ==== GROK:spawnBed end ====
           questEmit(state, `build:${placed.id}`, { events: pending });
           pending.push({ type: 'build', id: placed.uid }, { type: 'fx', name: 'place', x: placed.x, y: placed.y, z: placed.z });
           b.selected = null;
@@ -2771,8 +2782,18 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z }, { type: 'toast', key: 'toast.demolished' });
           spillTo(state.inventory, b);
           logChange(state, state.activeId, 'demolish', b.id, b.owner && b.owner !== state.activeId ? `owner ${b.owner}` : undefined);
+          // ==== GROK:spawnBed begin ====
+          if (clearSpawnIfBuild(state, b.uid)) pending.push({ type: 'toast', key: 'toast.spawn_cleared' });
+          // ==== GROK:spawnBed end ====
           removeBuild(b.uid);
           settleStructures();
+          break;
+        }
+        case 'claimSpawn': {
+          // ==== GROK:spawnBed begin ====
+          const bag = claimNearestSpawn(state);
+          pending.push({ type: 'toast', key: bag ? 'toast.spawn_bag' : 'toast.spawn_need' });
+          // ==== GROK:spawnBed end ====
           break;
         }
         case 'buildLock': {
@@ -2952,6 +2973,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           h.summoned = false;
           h.follow = 'stay';
+          h.dashT = 0;
           pending.push({ type: 'toast', key: 'toast.horse_dismiss' });
           break;
         }

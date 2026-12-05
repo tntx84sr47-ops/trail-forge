@@ -655,14 +655,14 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   touch-action: manipulation;
 }
 .tf-fs-tip[hidden] { display: none !important; }
-/* G150: ArcheAge mount control bar */
+/* G150/G153: ArcheAge mount bar — below toast stack (toasts z~28–70; bar only near horse) */
 .tf-horse-aa {
   pointer-events: auto;
   position: fixed;
   left: 50%;
   bottom: calc(max(10px, env(safe-area-inset-bottom)) + 78px);
   transform: translateX(-50%);
-  z-index: 125;
+  z-index: 60;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -690,6 +690,26 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-horse-aa button.hot { background: #5a3a18; border-color: #e6c46e; color: #fff4dc; }
 .tf-horse-aa button:disabled { opacity: .4; }
 .tf-horse-aa button[data-ha="dismiss"] { min-width: 44px; }
+
+/* G153: sleeping-mat respawn tip */
+.tf-spawn-tip {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 132px);
+  transform: translateX(-50%);
+  z-index: 120;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(196, 161, 90, .5);
+  background: rgba(18, 24, 18, .88);
+  color: #f3ead6;
+  font: 700 14px Outfit, system-ui, sans-serif;
+  touch-action: manipulation;
+}
+.tf-spawn-tip[hidden] { display: none !important; }
+.tf-spawn-tip.on { border-color: #7dba6a; color: #d8f0c8; }
 
 /* G148: Rust-like piece placement bar + aim hint */
 .tf-piece-bar {

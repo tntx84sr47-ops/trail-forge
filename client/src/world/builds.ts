@@ -29,7 +29,12 @@ function makeBoxes(id:BuildId,size:readonly number[],frame=false):THREE.BufferGe
   else if(id==='stairs'){for(let i=0;i<5;i++){const top=h*(i+1)/5;box(0,-h/2+top/2,-d/2+d*(i+.5)/5,w,top,d/5);}}
   else if(id==='crate'){box(0,0,0,w*.91,h*.90,d*.91);box(0,h*.43,0,w,h*.14,d);box(0,-h*.43,0,w,h*.14,d);}
   else if(id==='workbench'||id==='workbench_2'||id==='workbench_3'){box(0,h*.38,0,w,h*.24,d);for(const x of [-w*.38,w*.38])for(const z of [-d*.35,d*.35])box(x,-h*.1,z,w*.1,h*.8,d*.12);}
-  else if(id==='bed'){box(0,-h*.27,0,w,h*.46,d);box(0,h*.10,0,w*.94,h*.3,d*.94);box(-w*.45,0,0,w*.1,h,d);}
+  else if(id==='bed'){
+    // G153: sleeping mat (Rust bag) — flat roll + thin pad, not a tall bunk
+    box(0,-h*.35,0,w*.98,h*.22,d*.98);
+    box(0,-h*.12,0,w*.9,h*.18,d*.88);
+    const roll=new THREE.CylinderGeometry(h*.28,h*.28,d*.92,10);roll.rotateZ(Math.PI/2);roll.translate(-w*.38,h*.05,0);list.push(roll);
+  }
   else if(id==='pen'){for(const x of [-w*.46,w*.46])for(const z of [-d*.46,d*.46])box(x,0,z,.12,h,.12);for(const y of [-h*.25,h*.25]){for(const z of [-d*.46,d*.46])box(0,y,z,w,.11,.10);for(const x of [-w*.46,w*.46])box(x,y,0,.10,.11,d);}}
   else if(id==='tent') {
     // G152: real A-frame with depth (roof quads + poles + floor) — not two floating slabs
