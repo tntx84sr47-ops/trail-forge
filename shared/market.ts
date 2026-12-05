@@ -9,6 +9,7 @@
 import { tickBook } from './orderbook.ts';
 import { tickJobs } from './production.ts';
 import { tickContracts } from './contracts.ts';
+import { tickFreight } from './freight.ts';
 import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
 import { addItem, findUid, itemQty, putUnique, rowsAfter, takeItem, takeUid } from './inventory.ts';
@@ -162,6 +163,7 @@ export function ensureMarket(state: GameState): MarketState {
     ...((m as { prod?: unknown }).prod ? { prod: (m as { prod?: unknown }).prod } : {}), // E08: never drop reserved inputs / wages
     ...((m as { wo?: unknown }).wo ? { wo: (m as { wo?: unknown }).wo } : {}), // E10: never drop work-order escrow
     ...(m.trader && typeof m.trader === 'object' ? { trader: m.trader } : {}), // E12b: keep trader saturation (no price reset)
+    ...((m as { fr?: unknown }).fr ? { fr: (m as { fr?: unknown }).fr } : {}), // E11: never drop freight escrow / goods
   };
   (state as { market: MarketState }).market = out;
   return out;
@@ -767,6 +769,7 @@ export function tickMarket(state: GameState, env: MarketEnv): void {
   tickBook(state, { events: env.events }); // E05: expired exchange orders refund
   tickJobs(state, { events: env.events }); // E08: production sites work
   tickContracts(state, { events: env.events }); // E10: expired work orders refund
+  tickFreight(state, { events: env.events }); // E11: expired freight offers / late carries settle
   for (const x of Object.values(mk.trades)) {
     const A = acct(state, x.a);
     const B = acct(state, x.b);

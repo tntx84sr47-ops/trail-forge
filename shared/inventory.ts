@@ -18,6 +18,34 @@ export function takeItem(inv: InvStack[], id: ItemId, qty: number): boolean {
   return true;
 }
 
+/** ITEMS E11: all plain units of `id` across every plain row (takeItem / itemQty see only the first row). */
+export function plainTotal(inv: readonly InvStack[], id: string): number {
+  let n = 0;
+  for (const r of inv) if (r.id === id && plain(r)) n += r.qty;
+  return n;
+}
+
+/** ITEMS E11: take `qty` plain units across ALL plain rows; all or nothing. (A bag can hold two plain rows of one item, e.g.
+ *  after moving items between slots; checking the total and then takeItem from the first row duplicated goods.) */
+export function takePlain(inv: InvStack[], id: string, qty: number): boolean {
+  if (!(qty > 0) || plainTotal(inv, id) < qty) return false;
+  let left = qty;
+  for (let i = 0; i < inv.length && left > 0; ) {
+    const r = inv[i]!;
+    if (r.id === id && plain(r)) {
+      const k = Math.min(r.qty, left);
+      r.qty -= k;
+      left -= k;
+      if (r.qty <= 0) {
+        inv.splice(i, 1);
+        continue;
+      }
+    }
+    i++;
+  }
+  return true;
+}
+
 export function itemQty(inv: InvStack[], id: ItemId): number {
   return inv.find((r) => r.id === id && plain(r))?.qty ?? 0;
 }

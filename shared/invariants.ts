@@ -16,6 +16,7 @@ import { RECIPES } from './data.ts';
 import type { Book } from './orderbook.ts';
 import type { Prod } from './production.ts';
 import type { WoState } from './contracts.ts';
+import type { FrState } from './freight.ts';
 
 export interface Issue {
   kind: 'dup_uid' | 'bad_dur' | 'bad_qty' | 'bad_coins' | 'uniq_qty' | 'worn_mismatch';
@@ -118,6 +119,14 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
       else visit(`wobox:${pid}:${v}`, { id: id as never, qty: n });
     }
     for (const [pid, vs] of Object.entries(wo.ubox)) for (const [v, rows] of Object.entries(vs)) for (const r of rows) visit(`wobox:${pid}:${v}`, r);
+  }
+  // E11 freight: pay + collateral held, goods waiting at the start village until a hauler takes them (then they are in a bag).
+  const fr = (mk as { fr?: FrState } | undefined)?.fr;
+  if (fr) {
+    for (const j of fr.jobs) {
+      coin(`fr:${j.id}`, j.esc);
+      if (j.goods > 0) visit(`fr:${j.id}`, { id: j.item as never, qty: j.goods });
+    }
   }
   for (const d of state.drops ?? []) visit(`drop:${d.id}`, d.row ?? { id: d.item as never, qty: d.qty });
   for (const v of state.villages ?? []) {

@@ -338,3 +338,22 @@ Effect in the soak (100 h × 5 seeds; 0 invariant violations, 0 loops; net coins
 | mature, all coins/h | 931 | 255 |
 
 A natural ceiling emerges per item without any budget. Even selling non-stop, the traders pay at most `rate × base × 60 / 600 s` per item, which for wood is about 324 coins per hour of play. Small sales hardly notice: 10 sticks fetch about 93 % of the fresh price.
+
+## E11 — freight between villages (courier contracts)
+
+`shared/freight.ts`, state in `market.fr` (saved with the world). **No teleport**: goods travel only in a real player's bag, with real weight, and someone has to walk them there.
+
+| Command | Rules |
+|---|---|
+| `frPost {from, dest, item, qty ≤ 999, pay, col?, to?, dur?, ttl?}` | at `from`; plain goods from the bag (taken across all plain rows); **pay and goods escrowed at once**; `col` = the collateral asked of the hauler (0 is fine in a family); `to` = the only member who may take it (a chore for a child); `dur` = time to deliver once taken (5 min … 24 h of play time, default 1 h); `ttl` = how long the offer stays up (10 min … 7 days); ≤ 5 per member |
+| `frAccept {id}` | at `from`, never by the poster; the collateral is escrowed; **the goods go into the hauler's bag** (bag-full safe); the delivery clock starts |
+| `frDeliver {id}` | by the hauler, at `dest`, with the goods in the bag; the goods go to the poster's box at `dest` (the E10 board box, claimed with `woClaim`); the hauler gets the pay **and** the collateral back |
+| `frCancel {id}` | poster only, only while nobody took it: pay back, goods to the poster's box at `from` |
+| expiry (world tick, also offline) | an offer nobody took closes like a cancel; **a late carry** closes in the poster's favour (pay back + the collateral); the hauler keeps the goods (nothing is ever deleted) |
+
+- `frQuote(state, from, dest, item, qty)` → road metres (straight × 1.25), suggested pay (0.05 coin per kg per 100 m) and suggested collateral (the goods' counter value). It is a hint for the post dialog: the poster sets the pay.
+- `frView(state, pid, village)` is the board read model: offers leaving this village (with `canTake`), what I carry (time left, `canDeliver` here), what I posted.
+- Ledger: escrow `fr:<id>` (pay + collateral) and the goods held until pickup. The I2 fuzzer sends `frPost / frAccept / frDeliver / frCancel`, including replays.
+- Not yet: durable / graded goods (they keep their uid; use work orders or the family store); NPC haulers; cart cargo; a route length from the WORLD path API (the quote uses straight × 1.25 so it works for v1 and v2 worlds alike).
+
+**Bug found by the fuzzer and fixed (also in E10):** `takeItem` / `itemQty` only see the **first** plain row of an item. A bag can hold two plain rows of one item (for example after moving items between slots). Code that checked the total across rows and then called `takeItem` took nothing while still crediting the escrow or box, and the goods were duplicated. That affected E10 `woDeliver` and my first freight draft. New `takePlain()` / `plainTotal()` in `shared/inventory.ts` take across all plain rows, all or nothing. There is a regression test in `tests/items-e11.test.ts`.
