@@ -1,0 +1,197 @@
+[
+  {
+    "seed": 7,
+    "seconds": 7200,
+    "commits": 259,
+    "refused": {
+      "waterline": 49,
+      "road": 721,
+      "arena": 2,
+      "dungeon": 1,
+      "river": 46,
+      "camp": 5,
+      "lake": 9,
+      "village": 15,
+      "poi": 5,
+      "player": 1
+    },
+    "tiles": 484,
+    "bytes": 378993,
+    "cut": 19974,
+    "fill": 63309,
+    "applyMs": {
+      "p50": 0.33,
+      "p95": 0.58,
+      "max": 1.53
+    },
+    "replanMs": {
+      "p50": 1.8,
+      "p95": 7.72,
+      "max": 315.47
+    },
+    "walked": [
+      28790,
+      28793,
+      28797
+    ],
+    "violations": {},
+    "examples": {},
+    "hash": "9245f845"
+  },
+  {
+    "seed": 20260412,
+    "seconds": 7200,
+    "commits": 244,
+    "refused": {
+      "road": 729,
+      "village": 18,
+      "river": 81,
+      "waterline": 51,
+      "poi": 8,
+      "lake": 24,
+      "camp": 5,
+      "player": 4,
+      "arena": 3
+    },
+    "tiles": 485,
+    "bytes": 379603,
+    "cut": 18832,
+    "fill": 49803,
+    "applyMs": {
+      "p50": 0.31,
+      "p95": 0.56,
+      "max": 2.19
+    },
+    "replanMs": {
+      "p50": 1.74,
+      "p95": 9.73,
+      "max": 307.94
+    },
+    "walked": [
+      28789,
+      28788,
+      28789
+    ],
+    "violations": {},
+    "examples": {},
+    "hash": "231ad37d"
+  },
+  {
+    "seed": 99991,
+    "seconds": 7200,
+    "commits": 222,
+    "refused": {
+      "road": 774,
+      "poi": 10,
+      "village": 13,
+      "lake": 20,
+      "arena": 1,
+      "camp": 2,
+      "river": 29,
+      "player": 4,
+      "tile_budget": 45,
+      "outside": 2
+    },
+    "tiles": 512,
+    "bytes": 400860,
+    "cut": 18696,
+    "fill": 58328,
+    "applyMs": {
+      "p50": 0.31,
+      "p95": 0.54,
+      "max": 0.89
+    },
+    "replanMs": {
+      "p50": 1.82,
+      "p95": 17.14,
+      "max": 390.37
+    },
+    "walked": [
+      28785,
+      28780,
+      28791
+    ],
+    "violations": {},
+    "examples": {},
+    "hash": "f0bbf55f"
+  },
+  {
+    "seed": 1,
+    "seconds": 7200,
+    "commits": 196,
+    "refused": {
+      "road": 862,
+      "waterline": 124,
+      "village": 38,
+      "poi": 19,
+      "river": 85,
+      "lake": 13,
+      "arena": 1,
+      "camp": 2,
+      "dungeon": 4,
+      "player": 3
+    },
+    "tiles": 466,
+    "bytes": 364888,
+    "cut": 15655,
+    "fill": 47866,
+    "applyMs": {
+      "p50": 0.28,
+      "p95": 0.5,
+      "max": 0.99
+    },
+    "replanMs": {
+      "p50": 2.14,
+      "p95": 15.74,
+      "max": 721.81
+    },
+    "walked": [
+      28789,
+      28791,
+      28795
+    ],
+    "violations": {},
+    "examples": {},
+    "hash": "5417a9ce"
+  },
+  {
+    "seed": 4242,
+    "seconds": 7200,
+    "commits": 242,
+    "refused": {
+      "road": 756,
+      "poi": 15,
+      "village": 23,
+      "river": 51,
+      "lake": 34,
+      "waterline": 44,
+      "camp": 6,
+      "player": 2,
+      "arena": 1,
+      "dungeon": 1,
+      "tile_budget": 9
+    },
+    "tiles": 512,
+    "bytes": 400809,
+    "cut": 25291,
+    "fill": 45493,
+    "applyMs": {
+      "p50": 0.3,
+      "p95": 0.56,
+      "max": 1.25
+    },
+    "replanMs": {
+      "p50": 1.77,
+      "p95": 8.29,
+      "max": 235.24
+    },
+    "walked": [
+      28787,
+      28793,
+      28794
+    ],
+    "violations": {},
+    "examples": {},
+    "hash": "091f9505"
+  }
+]
