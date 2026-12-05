@@ -183,6 +183,7 @@ setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SP
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
 import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
 import { runEarthwork } from './world/earthworks-hook.ts'; // T-36 WE10c
+import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -199,6 +200,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   const terrainBase = createHeightContext(seed, mapId, worldV); // ==== WORLD ==== T-36 WE10c: kept for the earthworks bill
   const terrainLive = createLiveTerrain(terrainBase); // ==== WORLD ==== T-36 WE10b: base + earthworks
   const terrainCtx = terrainLive.ctx; // ==== WORLD ==== heightAt is one stable function; exactly the base without earthworks
+  const villagerWetAt = villagerWet(terrainCtx); // ==== WORLD ==== T-36 villagers keep dry feet (v2)
   let { heightAt, waterLevel, lake, camp } = terrainCtx;
 
   const mapAnimals = ANIMALS[mapId];
@@ -1696,6 +1698,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           playerPos: p.position,
           simTime: state.simTime,
           toast: (key, args) => pending.push({ type: 'toast', key, args }),
+          wet: villagerWetAt, // ==== WORLD ==== T-36 villagers keep dry feet (v2)
         },
         villageSeqs,
       );
@@ -4027,6 +4030,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           playerPos: state.player.position,
           simTime: state.simTime,
           toast: (key, args) => pending.push({ type: 'toast', key, args }),
+          wet: villagerWetAt, // ==== WORLD ==== T-36 villagers keep dry feet (v2)
         },
         villageSeqs,
       );

@@ -24,6 +24,7 @@ import type {
 import { STOCK_KEYS, emptyStock, stockSum } from './types.ts';
 import { vbNameRu } from './building-names.ts';
 import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rights.ts';
+import { DETOUR_YAWS } from '../world/npc-water.ts';
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -33,6 +34,8 @@ export interface VillageTickCtx {
   playerPos: { x: number; z: number };
   simTime: number;
   toast: (key: string, args?: Record<string, string | number>) => void;
+  /** T-36: lake / river water deeper than a splash; villagers steer around it (absent: no check). */
+  wet?: ((x: number, z: number) => boolean) | null;
 }
 
 const VISIBLE_NPC_CAP = 40;
@@ -534,12 +537,42 @@ function tickNpcNear(
   }
   if (n.hiredT > 0) return; // handled by host game for player helpers
 
+  // T-36: someone standing in the water with nowhere to go (spawned there in old v1 worlds) walks out toward the
+  // centre — only when the centre is dry (some v1 seeds put a whole village in the lake: left as it is)
+  if (ctx.wet && v && Math.hypot(n.tx - n.x, n.tz - n.z) <= 0.6 && ctx.wet(n.x, n.z) && !ctx.wet(v.center.x, v.center.z)) {
+    n.tx = v.center.x;
+    n.tz = v.center.z;
+  }
   const dx = n.tx - n.x;
   const dz = n.tz - n.z;
   const dist = Math.hypot(dx, dz);
   if (dist > 0.6) {
     const spd = n.profession === 'child' ? 1.3 : n.profession === 'elder' ? 0.85 : n.cargo ? 1.05 : 1.35;
-    n.yaw = Math.atan2(dx, dz);
+    const want = Math.atan2(dx, dz);
+    let yaw: number | null = want;
+    if (ctx.wet && !ctx.wet(n.x, n.z)) {
+      // keep dry feet: straight on, else the smallest turn that stays on land (walks along the shore)
+      yaw = null;
+      for (const off of DETOUR_YAWS) {
+        const a = want + off;
+        if (!ctx.wet(n.x + Math.sin(a) * spd * Math.max(dt, 0.25), n.z + Math.cos(a) * spd * Math.max(dt, 0.25))) {
+          yaw = a;
+          break;
+        }
+      }
+    }
+    if (yaw === null) {
+      // water all around ahead: give the errand up here; the next decision picks a new one
+      n.tx = n.x;
+      n.tz = n.z;
+      if (n.taskKind === 'goto_resource' || n.taskKind === 'harvest') {
+        n.taskKind = 'idle';
+        n.taskTargetId = null;
+      }
+      n.anim = 'idle';
+      return;
+    }
+    n.yaw = yaw;
     n.x += Math.sin(n.yaw) * spd * dt;
     n.z += Math.cos(n.yaw) * spd * dt;
     n.anim = 'walk';
