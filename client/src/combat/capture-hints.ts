@@ -32,3 +32,16 @@ export function showCaptureHint(name: string, x: number, y: number, z: number, b
   captureHintStats.shown++;
   captureHintStats.last = name;
 }
+
+/** B1 K9: Jacqueline's guard order (the HUD toggle covers follow / wait with the existing toasts). */
+const JAC: Record<string, [string, string]> = {
+  'jac:guard': ['Жаклин сторожит это место', 'Jacqueline guards this spot'],
+};
+export function jacHintText(name: string, ru: boolean): string | null {
+  const h = JAC[name];
+  return h ? (ru ? h[0] : h[1]) : null;
+}
+export function showJacHint(name: string, banner: DungeonBanner): void {
+  const t = jacHintText(name, getLocale() === 'ru');
+  if (t) banner.say(t);
+}

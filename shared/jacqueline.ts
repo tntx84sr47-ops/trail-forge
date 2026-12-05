@@ -4,7 +4,7 @@ import { forwardOf, rightOf } from './math.ts';
 import type { CharId, GameState } from './types.ts';
 
 export type JacController = 'ai' | 'player';
-export type JacMode = 'follow' | 'wait';
+export type JacMode = 'follow' | 'wait' | 'guard'; // B1 K9: guard = stay and keep the spot calm (shared/combat/companions.ts)
 
 export interface JacquelineState {
   /** Seconds into her current gathering pull (timed helper gathering). */
@@ -154,7 +154,7 @@ export function tickJacquelineAi(
   }
   j.invulnerable = true; // AI companion never takes damage
 
-  if (j.mode === 'wait') {
+  if (j.mode === 'wait' || j.mode === 'guard') {
     j.anim = 'idle';
     j.helping = false;
     j.y = heightAt(j.x, j.z);

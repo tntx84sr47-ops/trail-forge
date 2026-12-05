@@ -14,7 +14,7 @@ import type { BossAttack, BossDef, BossState } from './bosses.ts';
 import type { CombatEnv, Pl } from './mobs.ts';
 
 /** Every way a boss can be hit. melee/bow/crossbow exist only in Hardcore (no gunpowder, no firearms anywhere). */
-export type HitHow = 'net' | 'dart' | 'lasso' | 'sling' | 'light' | 'melee' | 'bow' | 'crossbow' | 'mech';
+export type HitHow = 'net' | 'dart' | 'lasso' | 'sling' | 'light' | 'melee' | 'bow' | 'crossbow' | 'mech' | 'soothe';
 
 export interface MechCtx {
   state: GameState;
