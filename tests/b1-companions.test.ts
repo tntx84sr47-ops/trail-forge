@@ -64,6 +64,7 @@ describe('B1 K9: Jacqueline orders', () => {
 
   it('Hardcore: she does not fight (no calming help) and hides behind the hero', () => {
     const g = world();
+    g.command({ type: 'unlockPin', pin: '2468' } as never); // L15: child→adult needs the PIN
     g.command({ type: 'setProfile', profile: 'adult' });
     g.command({ type: 'unlockPin', pin: '2468', action: 'hardcore' } as never);
     g.command({ type: 'setFamily', on: false });
