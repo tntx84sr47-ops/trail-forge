@@ -11,6 +11,7 @@ import { QUALITY_GEAR, GRADE_EFFECT, cumulative, type Grade } from '@shared/qual
 import { craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
 import { levelPower, requiredXp } from '@shared/progression.ts';
 import { carryCapacity } from '@shared/weight.ts';
+import { canResell, resaleQuote, traderNear } from '@shared/resale.ts';
 import { esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
@@ -18,7 +19,7 @@ import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
 
 export { itemIcon } from './items-art.ts';
 
-type View = { kind: 'repair'; sel: string | null } | { kind: 'compare'; uid: string } | { kind: 'odds' };
+type View = { kind: 'repair'; sel: string | null } | { kind: 'compare'; uid: string } | { kind: 'odds' } | { kind: 'sell'; uid: string };
 
 const CSS = `
 #itemsOv { position: fixed; inset: 0; z-index: 200; pointer-events: auto; display: grid; place-items: center; background: rgba(6,10,8,.55);
@@ -43,6 +44,10 @@ const CSS = `
 .od-in { font-size: 11px; opacity: .8; }
 .lv-tab { display: grid; grid-template-columns: 1fr auto auto; gap: 3px 10px; font-size: 12px; }
 .lv-tab b { text-align: right; }
+.sl-box { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.sl-box .sl-pay { font-size: 22px; font-weight: 700; color: #f2cf6b; }
+.sl-box button[data-items-sell-ok] { min-height: 44px; padding: 0 22px; border-radius: 12px; font: 700 15px Outfit, sans-serif; background: #e8bd68; color: #1b1406; border: 0; }
+.sl-box small { opacity: .75; max-width: 420px; }
 `;
 
 const nm = (id: string) => t('item.' + id);
@@ -58,10 +63,12 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
   const bar = durable ? durBar(sel.dur!, max) : legacy !== undefined ? durBar(legacy, 100) : '';
   const cmp = sel.uid ? `<button type="button" data-items-compare="${esc(sel.uid)}">${esc(t('items.compare'))}</button>` : '';
   const rep = durable || legacy !== undefined ? `<button type="button" data-items-repair="${sel.uid ? 'u:' + esc(sel.uid) : ''}">${esc(t('items.repair'))}</button>` : '';
+  // I7a: graded / durable items can be sold to a trader nearby (asks again before selling)
+  const sell = canResell(sel) && traderNear(st) ? `<button type="button" data-items-sell="${esc(sel.uid!)}">💰 ${esc(t('items.sell'))} · ${resaleQuote(st, sel)}</button>` : '';
   return `<div class="ix-card" data-items-card>
     <div class="ix-row">${itemIcon(sel, 48)}${itemIcon(sel, 24)}${gradeChip(sel)} ${by}</div>
     ${bar}
-    <div class="ix-btns">${rep}${cmp}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
+    <div class="ix-btns">${rep}${cmp}${sell}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
   </div>`;
 }
 
@@ -76,6 +83,19 @@ export function compareWith(st: GameState, a: InvStack): Pick<InvStack, 'id' | '
   if (inHand && inHand.uid !== a.uid) return inHand;
   return st.inventory.find((r) => r.id === a.id && r.uid && r.uid !== a.uid) ?? null;
 }
+
+function sellHtml(st: GameState, uid: string): string {
+  const row = st.inventory.find((r) => r.uid === uid);
+  if (!canResell(row)) return `<p class="hint">—</p>`;
+  const pay = resaleQuote(st, row);
+  const ok = pay >= 1 && traderNear(st)
+    ? `<span class="sl-pay">${esc(t('items.sell_for'))}: ${pay} 🪙</span><button type="button" data-items-sell-ok="${esc(uid)}">${esc(t('items.sell_confirm').replace('{coins}', String(pay)))}</button>`
+    : `<p class="hint">${esc(t('items.sell_none'))}</p>`;
+  return `<div class="sl-box" data-items-sellbox><div class="ix-row">${itemIcon(row, 48)}${gradeChip(row)}</div>${row.dur !== undefined ? durBar(row.dur, rowMax(row)) : ''}${ok}<small>${esc(t('items.sell_note'))}</small></div>`;
+}
+
+let sellN = 0;
+const sellTx = () => `sl-${Date.now().toString(36)}-${(sellN++).toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
 function compareHtml(st: GameState, uid: string): string {
   const a = st.inventory.find((r) => r.uid === uid);
@@ -160,6 +180,9 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     if (view.kind === 'repair') {
       title.textContent = t('items.repair_title');
       view.sel = renderRepair(body, g, view.sel);
+    } else if (view.kind === 'sell') {
+      title.textContent = t('items.sell_title');
+      body.innerHTML = sellHtml(g.state, view.uid);
     } else if (view.kind === 'compare') {
       title.textContent = t('items.compare');
       body.innerHTML = compareHtml(g.state, view.uid);
@@ -180,7 +203,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   };
 
   root.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok]') as HTMLElement | null;
     if (!el) {
       if (e.target === ov) close();
       return;
@@ -189,6 +212,11 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     if (el.dataset.itemsClose !== undefined) close();
     else if (el.dataset.itemsRepair !== undefined) open({ kind: 'repair', sel: el.dataset.itemsRepair || null });
     else if (el.dataset.itemsCompare) open({ kind: 'compare', uid: el.dataset.itemsCompare });
+    else if (el.dataset.itemsSell) open({ kind: 'sell', uid: el.dataset.itemsSell });
+    else if (el.dataset.itemsSellOk) {
+      getGame().command({ type: 'sellUid', uid: el.dataset.itemsSellOk, txId: sellTx() } as never);
+      close();
+    }
     else if (el.dataset.itemsOdds !== undefined) open({ kind: 'odds' });
     else if (el.dataset.rpTarget && view?.kind === 'repair') {
       view.sel = el.dataset.rpTarget;

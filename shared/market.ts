@@ -10,6 +10,7 @@ import { tickBook } from './orderbook.ts';
 import { tickJobs } from './production.ts';
 import { tickContracts } from './contracts.ts';
 import { tickFreight } from './freight.ts';
+import { resalePayAt } from './resale.ts'; // I7a: a counter item never costs less than a trader pays for it back
 import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
 import { addItem, findUid, itemQty, putUnique, rowsAfter, takeItem, takeUid } from './inventory.ts';
@@ -287,7 +288,9 @@ export function buyQuote(m: VillageMarket, key: TradeKey, n: number, bonus = 0):
   for (let i = 0; i < n; i++) sum += midAt(m, key, s - 1 - i);
   // ITEMS E12: never below what a wandering trader pays for the same units on its wish day (E12 soak: a village flooded with
   // wood sold 10 for 8 coins, a trader paid 13 — buy at the counter, sell to the trader, repeat). Floor AFTER the discount.
-  return Math.max(1, Math.ceil(sum * (1 + SPREAD) * (1 - bonus)), traderPay(STOCK_ITEM[key], n, n) + 1);
+  const id = STOCK_ITEM[key];
+  const back = Math.max(traderPay(id, n, n), resalePayAt({ id, g: 0 }, 0) * n); // I7a: a bought hammer becomes a Standard instance
+  return Math.max(1, Math.ceil(sum * (1 + SPREAD) * (1 - bonus)), back + 1);
 }
 
 /** What the village pays for `n` units now. */
