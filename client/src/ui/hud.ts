@@ -3651,6 +3651,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         }, (window as unknown as { __tfBannerMs?: number }).__tfBannerMs ?? 3000);
         return;
       }
+      // ==== GROK:rematchIco begin ====
+      if (rawKey === 'toast.rematch_reward' && game.state.childMode && args && 'item' in args) {
+        const id = String(args.item);
+        const qty = args.qty ?? 1;
+        pushToast(
+          `<span class="tf-rematch-ico" aria-hidden="true">${itemIco(id)}</span><span class="tf-rematch-txt">${esc(t(key)).replace('{item}', itemName(id)).replace('{qty}', String(qty))}</span>`,
+          4000,
+          true,
+        );
+        return;
+      }
+      // ==== GROK:rematchIco end ====
       pushToast(fmt(key, args, true), 3000, true);
     },
     showErrorReportToast() {

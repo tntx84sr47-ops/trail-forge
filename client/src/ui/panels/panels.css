@@ -340,6 +340,26 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   bottom: -36px;
 }
 
+/* G135: kid rematch reward — big material icon (COMBAT ask) */
+.toast-item .tf-rematch-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4em;
+  height: 2.4em;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.toast-item .tf-rematch-ico .gi,
+.toast-item .tf-rematch-ico img,
+.toast-item .tf-rematch-ico svg {
+  width: 2.2em !important;
+  height: 2.2em !important;
+}
+.toast-item .tf-rematch-txt {
+  vertical-align: middle;
+}
+
 /* G09/G10 live exchange book */
 .tf-book-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #7aa7e6; background: #243a5a; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
 .tf-book { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(640px, 96vw); height: min(440px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(8,12,18,.97); border: 1px solid #7aa7e6; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }

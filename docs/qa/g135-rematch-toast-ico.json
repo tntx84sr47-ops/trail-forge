@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "check": "inject drainEvents",
+      "status": "PASS"
+    },
+    {
+      "check": "toast shown",
+      "status": "PASS",
+      "note": "{\"html\":\"<span class=\\\"tf-rematch-ico\\\" aria-hidden=\\\"true\\\"><img class=\\\"gi\\\" src=\\\"/icons/wood.png\\\" alt=\\\"\\\" draggable=\\\"false\\\" decoding=\\\"async\\\" data-gi=\\\"wood\\\"></span><span class=\\\"tf-rematch-txt\\\">Молодец! Дерево ×2</span>\",\"text\":\"Молодец! Дерево ×2\",\"hasIco\":true,\"icoH\":31}"
+    },
+    {
+      "check": "big ico class",
+      "status": "PASS",
+      "note": "<span class=\"tf-rematch-ico\" aria-hidden=\"true\"><img class=\"gi\" src=\"/icons/wood.png\" alt=\"\" draggable=\"false\" decoding=\"async\" data-gi=\"wood\"></span><span class=\"tf-rematch-txt\">Молодец! Дерево ×2</span>"
+    },
+    {
+      "check": "ico tall enough",
+      "status": "PASS",
+      "note": "31"
+    },
+    {
+      "check": "RU kid copy",
+      "status": "PASS",
+      "note": "Молодец! Дерево ×2"
+    }
+  ],
+  "toast": {
+    "html": "<span class=\"tf-rematch-ico\" aria-hidden=\"true\"><img class=\"gi\" src=\"/icons/wood.png\" alt=\"\" draggable=\"false\" decoding=\"async\" data-gi=\"wood\"></span><span class=\"tf-rematch-txt\">Молодец! Дерево ×2</span>",
+    "text": "Молодец! Дерево ×2",
+    "hasIco": true,
+    "icoH": 31
+  }
+}

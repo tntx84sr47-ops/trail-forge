@@ -1017,6 +1017,14 @@ WORLD ask: within 40 m of a village, chip under minimap shows name + tap hint. S
 
 Result: **1 PASS / 0 FAIL**
 
+## G135 - kid rematch toast icon
+
+COMBAT ask: child-mode rematch reward toast shows a big material icon. Spec `tests/e2e/g135-rematch-toast-ico.spec.ts`.
+
+- RU kid rematch wood icon @956: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
