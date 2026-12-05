@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
-import { fidgetAt, type Fidget } from './npc-style';
+import { fidgetAt, villagerWork, type Fidget } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -9,7 +9,9 @@ import { fidgetAt, type Fidget } from './npc-style';
  *  - looks at the player: the head (and a little of the torso) turns toward a player within 7 m while idle, talking or walking;
  *  - idle fidgets per villager, chosen from its seed and time: hands behind the back, look around, scratch head, stretch, arms crossed;
  *  - elders stoop and walk a bit slower in the shoulders; children bounce;
- *  - work: weight shifts between strokes (hips roll, head follows the tool).
+ *  - work (N2): a motion per tool — two-hand diagonal axe, sickle sweep with the other hand gathering, hammer with the
+ *    piece held, rod held out with a cast every ~7 s, guard with the staff planted; strikes stay on the Poser's beat;
+ *  - walk (N2): elders swing their arms less, children skip.
  * Pure math on the joints; no allocation per frame except the cached temp vector.
  */
 
@@ -51,7 +53,7 @@ function wrap(a: number) {
  */
 export function npcLife(
   m: THREE.Object3D,
-  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'>,
+  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind'>>,
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
@@ -65,11 +67,12 @@ export function npcLife(
   s.t += dt;
   const P = poser.snapshot();
   const k = 1 - Math.exp(-dt / 0.25);
+  const work = n.anim ? villagerWork(n as Pick<NpcState, 'anim' | 'profession' | 'taskKind'>) : null;
 
   // ---- look at the viewer
   let wantYaw = 0;
   let wantPitch = 0;
-  const calm = anim === 'idle' || anim === 'talk' || anim === 'walk' || anim === 'carry';
+  const calm = !work && (anim === 'idle' || anim === 'talk' || anim === 'walk' || anim === 'carry');
   if (viewer && calm) {
     const dx = viewer.x - n.x;
     const dz = viewer.z - n.z;
@@ -87,7 +90,7 @@ export function npcLife(
 
   // ---- idle fidgets (only while really idle and not looking at someone)
   const forced = m.userData.forceFidget as Fidget | undefined; // lab / tests
-  const f = anim !== 'idle' ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
+  const f = anim !== 'idle' || work ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
   const fw = f.kind && Math.abs(s.look) < 0.25 ? f.w : 0;
   s.fid += (fw - s.fid) * k;
   const w = s.fid;
@@ -128,7 +131,13 @@ export function npcLife(
     torsoX += 0.16;
     headX -= 0.12;
   }
-  const bounce = look.child && (anim === 'idle' || anim === 'talk') ? Math.max(0, Math.sin(s.t * 5 + look.seed)) * 0.025 : 0;
+  const bounce = !look.child
+    ? 0
+    : anim === 'idle' || anim === 'talk'
+      ? Math.max(0, Math.sin(s.t * 5 + look.seed)) * 0.025
+      : anim === 'walk' || anim === 'run'
+        ? Math.abs(Math.sin(poser.phase)) * 0.05 // a skip in every step
+        : 0;
   // the Poser / grounding own body.y; add the bounce on top without stacking on frames the Poser skipped (LOD gate)
   const by = j.body.position.y;
   const baseY = s.lastY !== undefined && Math.abs(by - s.lastY) < 1e-9 ? by - s.bounce : by;
@@ -136,11 +145,63 @@ export function npcLife(
   j.body.position.y = baseY + bounce;
   s.lastY = j.body.position.y;
 
-  // ---- work: weight shift and eyes on the tool
-  if (anim === 'chop' || anim === 'mine' || anim === 'hammer' || anim === 'harvest') {
+  // ---- walk variety: elders swing their arms less, children skip
+  if (anim === 'walk' || anim === 'run') {
+    if (look.elder) {
+      sLx *= 0.45;
+      sRx *= 0.45;
+      eLx = Math.min(eLx, -0.35);
+      eRx = Math.min(eRx, -0.35);
+    }
+  }
+
+  // ---- N2 work motions per tool (strike peaks where the Poser's sin(phase) = -1, so the chips stay in sync)
+  if (work) {
     const ph = poser.phase;
-    torsoZ += Math.sin(ph * 0.5) * 0.05;
-    headX += 0.1 + Math.max(0, -Math.sin(ph)) * 0.12;
+    const w = Math.sin(ph);
+    const strike = Math.max(0, -w);
+    const tt = ((1 - w) / 2) ** 2 * (3 - 2 * ((1 - w) / 2)); // 0 = wound up, 1 = hit (smoothstep)
+    const mix = (a: number, b: number) => a + (b - a) * tt;
+    if (work === 'axe') {
+      // two hands on the haft, diagonal swing: over the right shoulder → down across to the left
+      torsoY = mix(-0.55, 0.32);
+      torsoX = mix(-0.12, 0.5);
+      sRx = mix(-2.7, -0.95); sRy = mix(0, -0.2); sRz = mix(-0.35, 0.3); eRx = mix(-0.9, -0.3);
+      sLx = mix(-2.5, -0.9); sLy = 0.9; sLz = mix(-0.2, -0.05); eLx = mix(-1.1, -0.55);
+      headX = 0.12 + strike * 0.18; headY = mix(-0.3, 0.15);
+    } else if (work === 'sickle') {
+      // bent over the row: the left hand gathers the stalks, the right sweeps the sickle under them
+      torsoX = 0.6 + strike * 0.06;
+      sLx = -1.25 + Math.sin(ph + 1.2) * 0.12; sLy = 0.3; eLx = -0.35;
+      sRx = -1.05; sRy = Math.sin(ph) * 0.85 - 0.15; sRz = -0.1; eRx = -0.45;
+      headX = 0.25;
+    } else if (work === 'hammer') {
+      // the left hand steadies the piece; the right keeps the Poser's short strokes
+      sLx = -0.95; sLy = 0.55; sLz = 0.05; eLx = -1.35;
+      headX = 0.2 + strike * 0.1;
+      torsoZ += Math.sin(ph * 0.5) * 0.04;
+    } else if (work === 'pick') {
+      torsoZ += Math.sin(ph * 0.5) * 0.05;
+      headX = 0.15 + strike * 0.15;
+    } else if (work === 'fish') {
+      // rod held out in both hands, a cast every ~7 s (wind back over the shoulder, flick forward), small bob between
+      const c = ((s.t + look.seed) % 7) / 7;
+      const back = c < 0.1 ? c / 0.1 : c < 0.16 ? 1 - (c - 0.1) / 0.06 : 0;
+      const bob = Math.sin(s.t * 1.3) * 0.05;
+      // forearm ~35° below horizontal → the rod (along the forearm frame's +z) points out over the water, tip up
+      sRx = -0.45 - back * 1.9 + bob; sRz = -0.1; eRx = -0.2 - back * 0.4;
+      sLx = -0.55 - back * 1.3 + bob; sLy = 0.65; eLx = -0.7;
+      torsoX = 0.05 - back * 0.12; headX = 0.12;
+    } else if (work === 'guard') {
+      // staff planted upright in the right hand, slow look around the yard, weight shifting
+      sRx = -0.3; sRz = -0.12; eRx = -1.27; sRy = 0;
+      sLx = 0.05; sLz = 0.12; eLx = -0.2;
+      headY += Math.sin(s.t * 0.45 + look.seed) * 0.6;
+      torsoZ += Math.sin(s.t * 0.3) * 0.03;
+    } else {
+      torsoZ += Math.sin(ph * 0.5) * 0.05;
+      headX = 0.1 + strike * 0.12;
+    }
   }
 
   j.head.rotation.set(headX, headY, 0);

@@ -57,3 +57,51 @@ export function fidgetAt(seed: number, t: number): { kind: Fidget | null; w: num
   const i = Math.floor((pick - Math.floor(pick)) * (FIDGETS.length + 1));
   return { kind: i < FIDGETS.length ? FIDGETS[i]! : null, w };
 }
+
+export type VillagerWork = 'axe' | 'pick' | 'hammer' | 'sickle' | 'fish' | 'guard' | 'skin';
+
+/** N2: which work motion a working villager shows (null when not working). Tasks win over professions. */
+export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'>): VillagerWork | null {
+  if (n.anim === 'build') return 'hammer';
+  if (n.anim !== 'work') return null;
+  if (n.taskKind === 'build') return 'hammer';
+  if (n.taskKind === 'farm') return 'sickle';
+  switch (n.profession) {
+    case 'lumberjack':
+      return 'axe';
+    case 'mason':
+      return 'pick';
+    case 'builder':
+      return 'hammer';
+    case 'forager':
+    case 'farmer':
+      return 'sickle';
+    case 'fisher':
+      return 'fish';
+    case 'guard':
+      return 'guard';
+    case 'hunter':
+      return 'skin';
+    default:
+      return 'axe';
+  }
+}
+
+/** Shared-Poser clip for a villager. Fishing and guard duty stand (the alive layer moves the arms); the rest swing. */
+export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind' | 'cargo'>): string {
+  if (n.anim === 'fight') return 'fight';
+  const w = villagerWork(n);
+  if (w) return w === 'axe' ? 'chop' : w === 'pick' ? 'mine' : w === 'hammer' ? 'hammer' : w === 'fish' || w === 'guard' ? 'idle' : 'harvest';
+  if (n.anim === 'walk') {
+    if (n.cargo) return 'carry';
+    if (n.profession === 'child') return 'run';
+    return 'walk';
+  }
+  if (n.taskKind === 'trade' || n.taskKind === 'care') return 'talk';
+  return 'idle';
+}
+
+/** Whether the work tool is in the hand (hidden meshes cost no draw call). */
+export function villagerToolShown(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'>): boolean {
+  return villagerWork(n) !== null;
+}

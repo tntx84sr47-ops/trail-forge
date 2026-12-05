@@ -3,7 +3,7 @@
  * schedule (pure, no three.js). Visual check: tests/e2e/world-npc-lab.spec.ts (shots before/after).
  */
 import { describe, expect, it } from 'vitest';
-import { FIDGETS, fidgetAt, npcHash, npcTool } from '../client/src/actors/npc-style.ts';
+import { FIDGETS, fidgetAt, npcHash, npcTool, villagerClip, villagerToolShown, villagerWork } from '../client/src/actors/npc-style.ts';
 
 describe('N1 villager style', () => {
   it('hash is stable, in [0,1), and differs between ids and salts', () => {
@@ -43,5 +43,28 @@ describe('N1 villager style', () => {
     const a = Array.from({ length: 40 }, (_, i) => fidgetAt(3.1, i * 2).kind).join();
     const b = Array.from({ length: 40 }, (_, i) => fidgetAt(57.9, i * 2).kind).join();
     expect(a).not.toBe(b);
+  });
+  it('N2 work motions: each job its own; fishers and guards stand (no chopping), tools only while working', () => {
+    const n = (profession: string, anim = 'work', taskKind = 'gather', cargo: unknown = null) => ({ profession, anim, taskKind, cargo }) as never;
+    expect(villagerWork(n('lumberjack'))).toBe('axe');
+    expect(villagerWork(n('mason'))).toBe('pick');
+    expect(villagerWork(n('farmer'))).toBe('sickle');
+    expect(villagerWork(n('fisher'))).toBe('fish');
+    expect(villagerWork(n('guard'))).toBe('guard');
+    expect(villagerWork(n('hunter'))).toBe('skin');
+    expect(villagerWork(n('fisher', 'work', 'build'))).toBe('hammer');
+    expect(villagerWork(n('lumberjack', 'walk'))).toBeNull();
+    expect(villagerClip(n('lumberjack'))).toBe('chop');
+    expect(villagerClip(n('mason'))).toBe('mine');
+    expect(villagerClip(n('builder'))).toBe('hammer');
+    expect(villagerClip(n('farmer'))).toBe('harvest');
+    expect(villagerClip(n('fisher'))).toBe('idle');
+    expect(villagerClip(n('guard'))).toBe('idle');
+    expect(villagerClip(n('porter', 'walk', 'haul', { resource: 'wood', amount: 2 }))).toBe('carry');
+    expect(villagerClip(n('child', 'walk', 'idle'))).toBe('run');
+    expect(villagerClip(n('trader', 'idle', 'trade'))).toBe('talk');
+    expect(villagerClip(n('farmer', 'idle', 'idle'))).toBe('idle');
+    expect(villagerToolShown(n('fisher'))).toBe(true);
+    expect(villagerToolShown(n('fisher', 'idle', 'idle'))).toBe(false);
   });
 });

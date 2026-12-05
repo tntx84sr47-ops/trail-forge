@@ -133,6 +133,53 @@ test('villager lab: seven villagers, seven clips, budget kept, arms move', async
     await page.waitForTimeout(200);
     await page.screenshot({ path: `docs/shots/world-npc-lab-fidgets-${SHOT}-956x440.png` });
   }
+  // N2: work motions per tool + walk variety, mid-swing (rebuilt villagers so the gear matches the job)
+  const work = await page.evaluate(async () => {
+    const L = (window as any).__npcLab;
+    const F: any = await import('/src/actors/fauna.ts');
+    const S: any = await import('/src/actors/npc-style.ts').catch(() => null);
+    for (const m of L.meshes) m.visible = false;
+    const base = { ...L.cast[0], cargo: null, hostile: false, hiredT: 0 };
+    const jobs = [
+      { id: 'w1', profession: 'lumberjack', anim: 'work', taskKind: 'gather', gender: 'm', palette: 0, role: 'migrant' },
+      { id: 'w2', profession: 'farmer', anim: 'work', taskKind: 'farm', gender: 'f', palette: 3, role: 'migrant' },
+      { id: 'w3', profession: 'builder', anim: 'work', taskKind: 'build', gender: 'm', palette: 1, role: 'migrant' },
+      { id: 'w4', profession: 'fisher', anim: 'work', taskKind: 'gather', gender: 'm', palette: 2, role: 'migrant' },
+      { id: 'w5', profession: 'guard', anim: 'work', taskKind: 'gather', gender: 'f', palette: 1, role: 'migrant' },
+      { id: 'w6', profession: 'elder', anim: 'walk', taskKind: 'idle', gender: 'm', palette: 2, role: 'elder' },
+      { id: 'w7', profession: 'child', anim: 'walk', taskKind: 'idle', gender: 'f', palette: 0, role: 'child' },
+    ];
+    const W: any = await import('/src/actors/npc-life.ts');
+    const items = jobs.map((jb, i) => {
+      const n = { ...base, ...jb, x: (i - 3) * 1.35, z: 0, yaw: 0.45 };
+      const m = F.createNpcMesh(n);
+      m.position.set(n.x, 0, 0);
+      m.rotation.y = n.yaw;
+      m.traverse((o: any) => { if (o.isMesh) o.castShadow = true; });
+      L.scene.add(m);
+      return { n, m };
+    });
+    L.viewer.set(0, 1.6, 80);
+    const clips = items.map(({ n }) => F.npcClip(n));
+    const tools = items.map(({ n }) => (S?.villagerToolShown ? S.villagerToolShown(n) : ['chop', 'mine', 'hammer', 'harvest'].includes(F.npcClip(n))));
+    for (let k = 0; k < 75; k++) {
+      for (const { n, m } of items) {
+        const anim = F.npcClip(n);
+        m.userData.poser.setAnim(anim);
+        if (anim === 'walk' || anim === 'run') { m.position.z += (1 / 30) * 0.6; }
+        m.userData.poser.update(1 / 30);
+        m.userData.tool.visible = tools[items.findIndex((x) => x.n === n)];
+        W.npcLife(m, n, anim, 1 / 30, L.viewer);
+      }
+    }
+    L.cam.position.set(0, 1.7, 9.6);
+    L.cam.lookAt(0, 0.95, 1);
+    L.renderer.render(L.scene, L.cam);
+    return { clips, tools };
+  });
+  console.log('work', JSON.stringify(work));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `docs/shots/world-npc-work-${SHOT}-956x440.png` });
   console.log(JSON.stringify(r));
   expect(r.clips).toEqual(['chop', 'mine', 'hammer', 'harvest', 'carry', 'idle', 'talk']);
   for (const c of r.calls) expect(c).toBeLessThanOrEqual(13); // one merged mesh per joint (+ the tool while working), as before
