@@ -1,8 +1,10 @@
 import type { GameState } from './types.ts';
+import { sanitizeXp, type ProfXp } from './professions.ts';
 
 export const SKILL_BRANCHES = ['builder', 'tracker', 'trader', 'farmer'] as const;
 export type SkillBranch = (typeof SKILL_BRANCHES)[number];
-export type SkillRanks = Record<SkillBranch, number>;
+/** K7 points per branch; `xp` = I8 profession experience (earned by doing, kept on respec — shared/professions.ts). */
+export type SkillRanks = Record<SkillBranch, number> & { xp?: ProfXp };
 export const SKILL_MAX_RANK = 5;
 export const FAMILY_IDS = ['hero', 'jacqueline'] as const;
 
@@ -24,6 +26,8 @@ export function sanitizeSkills(raw: unknown): Record<string, SkillRanks> {
       const n = Number(r[b]);
       out[id]![b] = Number.isFinite(n) ? Math.max(0, Math.min(SKILL_MAX_RANK, Math.floor(n))) : 0;
     }
+    const xp = sanitizeXp((r as { xp?: unknown }).xp);
+    if (xp) out[id]!.xp = xp;
   }
   return out;
 }

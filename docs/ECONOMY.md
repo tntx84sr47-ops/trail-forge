@@ -486,3 +486,19 @@ the repair material (wood for tools, hide for leather gear; `economy.json` → `
 every variant (resale ignores `sg`), so refits mint no coins. Condition keeps its share of the new max, rounded **down**: a
 refit never repairs, and refit ping-pong can only lose a point (tested over 30 refits). A broken item stays broken.
 Saves: `sg` rides on the row / `equipQ[slot]`; an unknown value from a foreign save loads as the plain item (items-save-guard).
+
+## I8 — professions learned by doing
+
+`shared/professions.ts`. Five professions per family member, on top of the K7 skill points: smith (crafting `tools`),
+tailor (crafting `clothes`), woodcutter (trees), miner (stone, scrap), forager (fiber). One experience point per crafted item /
+gathered unit of the member's own work; nothing is earned by itself, by hired helpers or offline (no child labour, no
+micromanagement). Ranks 0..5 at 10 / 35 / 90 / 180 / 300 xp, capped (finite). Stored in `state.skills[member].xp`.
+
+| Profession | Effect per rank | Where |
+|---|---|---|
+| smith / tailor | the craft-odds profession input (weight .45) = max(K7 builder / tracker rank, profession rank) | repair.ts craftMastery |
+| woodcutter / miner / forager | +5 % gather speed for that resource only (rank 5 = +25 %) | create-game gather loop hook |
+
+Economy: no new coins or items — faster gathering of one resource and better odds for one craft family, both bounded at rank 5
+and equal to what K7 points already give, so the I7b soak bounds hold. Respec (`resetSkills`) refunds the K7 points as before
+and keeps profession experience (earned, never lost).

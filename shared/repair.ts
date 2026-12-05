@@ -23,6 +23,7 @@ import { claimTx, txSeen } from './market.ts';
 import { unlockFromBuilds } from './craft.ts';
 import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
+import { craftProf, profGain, profRank } from './professions.ts';
 import { moveInUid, moveOutUid } from './container.ts';
 import { playerLoad, type Load } from './weight.ts';
 import {
@@ -297,12 +298,14 @@ export function bestWorkbench(state: GameState): PlacedBuild | undefined {
 /** Character level that counts as "max" for craft mastery (owner: 75 % Legendary at all maxima). */
 export const CRAFT_LEVEL_FULL = 30;
 
-/** Mastery inputs of the active player for a recipe (profession = builder rank for tools, tracker rank for clothes). */
+/** Mastery inputs of the active player for a recipe (profession = max(builder | tracker rank, smith | tailor rank), I8). */
 export function craftMastery(state: GameState, r: Recipe): { s: number; cap: Grade; tier: number; condition: number } {
   const wb = bestWorkbench(state);
   const tier = wb ? stationTier(wb) : 0;
   const ranks = state.skills?.[state.player.id] ?? { builder: 0, tracker: 0 };
-  const prof = (r.meta?.cat === 'clothes' ? ranks.tracker : ranks.builder) ?? 0;
+  // I8: the learned profession (smith / tailor) counts when it is higher than the K7 branch — nobody loses odds
+  const cp = craftProf(r);
+  const prof = Math.max((r.meta?.cat === 'clothes' ? ranks.tracker : ranks.builder) ?? 0, cp ? profRank(state, cp) : 0);
   const condition = wb ? stationDur(wb) / stationMax(wb) : 1;
   const s = masteryScore({
     profession: Math.min(1, prof / 5),
@@ -331,7 +334,12 @@ export function craftOutput(state: GameState, r: Recipe, qty: number, seed: numb
     wear(h, stationMax(st), 1, st.id, events);
     st.sdur = h.dur;
   }
-  if (!(r.qty > 0) || !isDurable(r.output)) return false;
+  // I8: crafting tools / clothes trains smith / tailor (after the roll, so a rank-up helps the next craft)
+  const learn = () => profGain(state, craftProf(r), Math.max(1, (r.qty > 0 ? r.qty : 1) * qty), events);
+  if (!(r.qty > 0) || !isDurable(r.output)) {
+    learn();
+    return false;
+  }
   const q = QUALITY_GEAR.has(r.output);
   const dist = q ? craftOdds(state, r).dist : null;
   const job = `${r.id}:${Math.floor(state.simTime * 10)}:${state.craftSeq ?? 0}`;
@@ -341,6 +349,7 @@ export function craftOutput(state: GameState, r: Recipe, qty: number, seed: numb
     if (q) events.push({ type: 'toast', key: 'toast.crafted_grade', args: { item: r.output, grade: g } });
   }
   state.craftSeq = (state.craftSeq ?? 0) + 1;
+  learn();
   return true;
 }
 
