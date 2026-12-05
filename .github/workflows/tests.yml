@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # a started run always finishes; only the newest waiting commit runs next (frequent direct pushes left main unverified for hours)
 jobs:
   vitest:
     runs-on: ubuntu-latest
