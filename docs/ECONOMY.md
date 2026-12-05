@@ -226,3 +226,17 @@ A site's worker slots are filled by real village NPCs (`production.ts crews()`),
 - **Offline family**: jobs run on while the owner is away (the room only pauses when it is empty), the box waits, claim after coming back. Catch-up is at most `MAX_CATCHUP` (1 h) of work per tick, on the persisted site clock.
 - `jobView(...).crew` lists the current crew (id, profession, speed).
 - Not in E09: housing / commute (WORLD WE05), NPCs walking to the sawmill (living-village sim), shifts by time of day.
+
+## E10 — player work orders (contracts)
+
+`shared/contracts.ts`, state in `market.wo` (saved with the world). A work order is "bring N `item` (grade ≥ G) to `village`, P coins each".
+
+| Command | Rules |
+|---|---|
+| `woPost {villageId, item, qty ≤ 999, pay ≤ 9999, g?, to?, ttl?}` | at the village; the **whole pay (qty × pay) is escrowed** (no credit, no leverage); `g > 0` only for durable/graded items; `to` names the only member who may deliver (a chore for a child); TTL 10 min … 7 days (default 1 day); ≤ 5 open per member |
+| `woDeliver {id, qty \| uids}` | at the order's village, never by the poster; plain goods from plain bag rows; durable/graded goods as exact unique items (grade ≥ G, not broken) that **keep their uid**; partial delivery ok; each unit paid from the escrow at once; goods go to the poster's box at that village |
+| `woCancel {id}` | poster only: the unspent escrow comes back; delivered goods stay the poster's |
+| expiry (world tick) | same as cancel, also while the poster is offline (coins to their slice) |
+| `woClaim {villageId}` | the box (plain + unique rows) to the bag, bag-full safe |
+
+A delivery gives **no XP and no skill**: those come only from the real gathering / crafting that made the goods. The ledger counts escrow and boxes (unique rows by uid); the I2 fuzzer sends work-order commands. `woView(state, pid, village)` is the board read model (Grok G14): open orders, `mine` / `forMe` / `open` flags, how many I could deliver now, my box.

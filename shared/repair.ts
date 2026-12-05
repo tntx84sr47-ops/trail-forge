@@ -15,6 +15,7 @@
  */
 import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { jobCancel, jobClaim, jobStart } from './production.ts';
+import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
@@ -442,7 +443,8 @@ export type ItemsCommand =
   | { type: 'dropItem'; uid: string; txId?: string }
   | { type: 'containerPut' | 'containerTake'; uid: string; item: string; qty: number; itemUid?: string; txId?: string }
   | import('./orderbook.ts').BookCommand
-  | import('./production.ts').JobCommand;
+  | import('./production.ts').JobCommand
+  | import('./contracts.ts').WoCommand;
 
 export interface ItemsEnv {
   events: GameEvent[];
@@ -497,6 +499,14 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return jobCancel(state, env, cmd as never) === 'ok';
     case 'jobClaim':
       return jobClaim(state, env, cmd as never) === 'ok';
+    case 'woPost':
+      return woPost(state, env, cmd as never) === 'ok';
+    case 'woDeliver':
+      return woDeliver(state, env, cmd as never) === 'ok';
+    case 'woCancel':
+      return woCancel(state, env, cmd as never) === 'ok';
+    case 'woClaim':
+      return woClaim(state, env, cmd as never) === 'ok';
     case 'repair':
     case 'repairItem':
       return doRepair(state, cmd as RepairTargetRef & { txId?: string }, env.events);

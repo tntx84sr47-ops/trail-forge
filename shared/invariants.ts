@@ -15,6 +15,7 @@ import type { Grade } from './quality.ts';
 import { RECIPES } from './data.ts';
 import type { Book } from './orderbook.ts';
 import type { Prod } from './production.ts';
+import type { WoState } from './contracts.ts';
 
 export interface Issue {
   kind: 'dup_uid' | 'bad_dur' | 'bad_qty' | 'bad_coins' | 'uniq_qty' | 'worn_mismatch';
@@ -107,6 +108,16 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
       coin(`job:${j.id}`, j.esc);
     }
     for (const [pid, sites] of Object.entries(prod.box)) for (const [site, items] of Object.entries(sites)) for (const [id, n] of Object.entries(items)) visit(`site:${pid}:${site}`, { id: id as never, qty: n });
+  }
+  // E10 work orders: escrowed pay, delivered goods waiting for the poster (plain and exact unique rows).
+  const wo = (mk as { wo?: WoState } | undefined)?.wo;
+  if (wo) {
+    for (const o of wo.orders) coin(`wo:${o.id}`, o.esc);
+    for (const [pid, vs] of Object.entries(wo.box)) for (const [v, items] of Object.entries(vs)) for (const [id, n] of Object.entries(items)) {
+      if (id === 'coins') coin(`wobox:${pid}:${v}`, n);
+      else visit(`wobox:${pid}:${v}`, { id: id as never, qty: n });
+    }
+    for (const [pid, vs] of Object.entries(wo.ubox)) for (const [v, rows] of Object.entries(vs)) for (const r of rows) visit(`wobox:${pid}:${v}`, r);
   }
   for (const d of state.drops ?? []) visit(`drop:${d.id}`, d.row ?? { id: d.item as never, qty: d.qty });
   for (const v of state.villages ?? []) {
