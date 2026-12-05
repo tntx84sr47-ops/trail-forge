@@ -90,6 +90,7 @@ export function createGradedTerrainGeometry(
   if (worker) worker.onmessage = (e: MessageEvent<Built>) => void inbox.push(e.data);
   /** WE10b: newest earthworks delta not yet sent (sent when no build or morph is in flight, so the morph starts from what is shown). */
   let deltaOut: TerrainDelta | null = null;
+  let seenRev = 0; // WE10c: the last earthworks revision handed to the worker
   geo.addEventListener('dispose', () => worker?.terminate());
 
   let morphFrom: Float32Array | null = null;
@@ -102,6 +103,11 @@ export function createGradedTerrainGeometry(
     const dt = Math.min(0.1, (now - lastTick) / 1000);
     if (now - lastTick < 4) return; // several render passes per frame
     lastTick = now;
+    const ed = game.state.terrainDelta; // WE10c: a committed earthwork (or a loaded one) reaches the drawn ground here
+    if (ed && ed.rev > seenRev) {
+      seenRev = ed.rev;
+      deltaOut = ed;
+    }
     const t1 = performance.now();
     if (inbox.length) {
       const b: Built = inbox.shift()!;

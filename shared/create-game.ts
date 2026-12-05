@@ -182,6 +182,7 @@ setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SP
 // ==== WORLD begin ====
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
 import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
+import { runEarthwork } from './world/earthworks-hook.ts'; // T-36 WE10c
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -195,7 +196,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   let rng = createRng(seed);
   /** Isolated village PRNG so living-economy stays decoupled from world gameplay RNG. */
   let villageRng = createRng(seed ^ 0x51a11a6e);
-  const terrainLive = createLiveTerrain(createHeightContext(seed, mapId, worldV)); // ==== WORLD ==== T-36 WE10b: base + earthworks
+  const terrainBase = createHeightContext(seed, mapId, worldV); // ==== WORLD ==== T-36 WE10c: kept for the earthworks bill
+  const terrainLive = createLiveTerrain(terrainBase); // ==== WORLD ==== T-36 WE10b: base + earthworks
   const terrainCtx = terrainLive.ctx; // ==== WORLD ==== heightAt is one stable function; exactly the base without earthworks
   let { heightAt, waterLevel, lake, camp } = terrainCtx;
 
@@ -3671,6 +3673,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           else bag[cmd.itemId] = cmd.qty;
           break;
         }
+        case 'earthwork': runEarthwork(state, terrainBase, terrainLive, cmd, pending); break; // ==== WORLD ==== T-36 WE10c
         case 'dialogTradeConfirm': {
           if (!state.dialog) break;
           const v = state.villages.find((x) => x.id === state.dialog!.villageId);

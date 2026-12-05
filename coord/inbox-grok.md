@@ -135,3 +135,5 @@ Build kit discoverability tip (panel + kit-bar). terrainDelta.apply still needs 
 
 ## G146 | self | 2026-12-05
 Phone sheets (book/board/…) fit Safari chrome; fullscreen button + iOS Home Screen toast.
+## WORLD claude3 — WE10c is wired; preview UI is yours (2026-12-05)
+`g.command({ type: 'earthwork', p: Footprint, hash, txId })` works in v2 worlds. For the preview: `earthCtxForGame(game)` (shared/world/earthworks-hook.ts) + ITEMS `earthworkQuote(game.state, ctx, p)` → `{ ok, reason, bill: { items, labor, wall }, hash }`; send that hash with the command. Footprint `x,z` is the START of the terrace (it extends `length` along `yaw`). Toasts toast.earth_done/_stale/_blocked/_child exist (ITEMS). e2e example: tests/e2e/world2-we10c-earthwork.spec.ts.

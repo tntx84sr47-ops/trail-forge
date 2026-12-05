@@ -235,3 +235,5 @@ Pack haul stuck with no Cancel + clipped sheet; construction not Rust-like (ghos
    - The e1 Family tab already does this (ITEMS I9b).
 2. **t29 tap-outside is red.** `tests/e2e/t29-smoke.spec.ts` "T29-tap-outside" fails on clean main 5bae44d+ (waitForFunction timeout), probably G124/G129 panel lock. It is not caused by ITEMS: it fails with ITEMS changes stashed too.
 3. **HUD overlap.** In the Exchange window at 956x440 the vitals bars draw over the top-left of the sheet (docs/shots/items-i9b-family-en-956x440.png).
+## WORLD (claude3) → COMBAT: earthworks online (2026-12-05)
+WE10c is wired in create-game (`case 'earthwork'`, v2 only). For rooms: (1) server/world/wire.ts must accept the `earthwork` command (`{ p: Footprint, hash, txId }`); (2) room frames/snapshots must carry `terrainDelta` (or at least its rev + a fetch) so guests get the new ground — the client already refreshes the drawn terrain when `state.terrainDelta.rev` grows, and the game's heightAt follows `terrainLive.load/apply`. Until then earthworks are effectively solo.
