@@ -3697,6 +3697,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       if (aimEl) aimEl.hidden = !ranged;
       if (fireEl) fireEl.hidden = !ranged;
+      if (tool === 'sling' && !g.state.familyMode) { if (aimEl) aimEl.hidden = false; if (fireEl) fireEl.hidden = false; } // ==== COMBAT ==== the sling aims in Classic/Hardcore (shared aim rule), never in Family
       const talkN = talkableNative(g);
       const ico = root.querySelector('#actionIco');
       const cap = root.querySelector('#actionCap') as HTMLElement | null;
@@ -3784,6 +3785,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       labText.textContent = `${Math.round(g.state.labor.points)}/${Math.round(g.state.labor.max)}`; // ==== ITEMS ====
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       aimBtn.style.display = ranged ? 'grid' : 'none';
+      if (tool === 'sling' && !g.state.familyMode) aimBtn.style.display = 'grid'; // ==== COMBAT ==== sling Aim in Classic/Hardcore (the centre dot shows where the stone flies)
       // Crosshair at the predicted impact point whenever a ranged tool is in hand (owner: "see where you shoot")
       const path = g.state.aimPath;
       const shooter = tool === 'dart_rifle' || tool === 'net_gun';
