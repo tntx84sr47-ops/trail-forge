@@ -3,7 +3,7 @@
  * schedule (pure, no three.js). Visual check: tests/e2e/world-npc-lab.spec.ts (shots before/after).
  */
 import { describe, expect, it } from 'vitest';
-import { FIDGETS, fidgetAt, npcHash, npcTool, villagerClip, villagerToolShown, villagerWork } from '../client/src/actors/npc-style.ts';
+import { FIDGETS, GREET_IN, GREET_OUT, GREET_S, fidgetAt, greetStep, npcHash, npcTool, setVillagerScene, villagerClip, villagerClipIn, villagerScene, villagerToolShown, villagerWork } from '../client/src/actors/npc-style.ts';
 
 describe('N1 villager style', () => {
   it('hash is stable, in [0,1), and differs between ids and salts', () => {
@@ -66,5 +66,39 @@ describe('N1 villager style', () => {
     expect(villagerClip(n('farmer', 'idle', 'idle'))).toBe('idle');
     expect(villagerToolShown(n('fisher'))).toBe(true);
     expect(villagerToolShown(n('fisher', 'idle', 'idle'))).toBe(false);
+  });
+  it('N3 scene: the one you talk to gestures; at night idle villagers sit, in the deep night doze; work and walking go on', () => {
+    const n = (id: string, profession: string, anim = 'idle', taskKind = 'idle') => ({ id, profession, anim, taskKind, cargo: null }) as never;
+    setVillagerScene('n1', 0.5);
+    expect(villagerClipIn(n('n1', 'farmer'))).toBe('talk');
+    expect(villagerClipIn(n('n2', 'farmer'))).toBe('idle');
+    setVillagerScene(null, 0.82);
+    expect(villagerScene().night).toBe(true);
+    expect(villagerClipIn(n('n2', 'farmer'))).toBe('sit');
+    expect(villagerClipIn(n('n2', 'lumberjack', 'work', 'gather'))).toBe('chop');
+    expect(villagerClipIn(n('n2', 'farmer', 'walk'))).toBe('walk');
+    expect(villagerClipIn(n('n3', 'fisher', 'work', 'gather'))).toBe('idle'); // fishing at night stays fishing
+    setVillagerScene(null, 0.95);
+    expect(villagerClipIn(n('n2', 'farmer'))).toBe('sleep');
+    setVillagerScene(null, 0.05);
+    expect(villagerClipIn(n('n2', 'farmer'))).toBe('sleep');
+    setVillagerScene(undefined, 0.3);
+    expect(villagerClipIn(n('n2', 'farmer'))).toBe('idle');
+    expect(villagerScene().talkId).toBeNull();
+  });
+  it('N3 greeting: one wave per approach, only when idle or sitting, smooth in and out', () => {
+    const g = { armed: true, t: 0 };
+    expect(greetStep(g, GREET_OUT + 5, 'idle', 0.1)).toBe(0);
+    const ws: number[] = [];
+    for (let i = 0; i < 30; i++) ws.push(greetStep(g, GREET_IN - 1, 'idle', 0.1));
+    expect(Math.max(...ws)).toBe(1);
+    expect(ws[ws.length - 1]).toBe(0); // over after GREET_S
+    expect(ws.filter((w) => w > 0).length).toBeLessThanOrEqual(Math.ceil(GREET_S / 0.1) + 1);
+    // standing near does not wave again; walking away and back re-arms
+    for (let i = 0; i < 20; i++) expect(greetStep(g, GREET_IN - 1, 'idle', 0.1)).toBe(0);
+    greetStep(g, GREET_OUT + 1, 'idle', 0.1);
+    expect(Math.max(...Array.from({ length: 10 }, () => greetStep(g, 2, 'sit', 0.1)))).toBeGreaterThan(0.9);
+    const busy = { armed: true, t: 0 };
+    for (let i = 0; i < 10; i++) expect(greetStep(busy, 2, 'chop', 0.1)).toBe(0);
   });
 });

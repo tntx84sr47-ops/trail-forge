@@ -305,6 +305,11 @@ export function createVillager(n: NpcState): THREE.Group {
   sack.visible = false;
   torsoP.add(log, rock, sack);
 
+  // N3: a stump to sit on at night (outside the merged rig, hidden until the villager sits: no draw call by day)
+  const seat = mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.46, 9), '#6b4a2e', 0, 0.23 * scale, -0.12 * scale);
+  seat.visible = false;
+  seat.name = 'npc-seat';
+  g.add(seat);
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [tool, log, rock, sack]);
@@ -322,6 +327,7 @@ export function createVillager(n: NpcState): THREE.Group {
   g.userData.hips = hips;
   g.userData.tool = tool;
   g.userData.toolKind = toolKind;
+  g.userData.seat = seat;
   g.userData.cargoMeshes = { log, rock, sack };
   g.userData.joints = { body, torso: torsoP, head: headP, armL, armR, legL, legR };
   g.userData.look = { child, elder, female, seed: h1 * 100 };
