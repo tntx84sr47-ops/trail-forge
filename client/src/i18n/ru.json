@@ -1489,5 +1489,15 @@
   "village.wages_none": "Пока нет зарплат с производства",
   "a11y.calm": "Спокойные эффекты (меньше тряски)",
   "toast.pack_cancelled": "Доставка отменена: товар возвращён, возврат {coins}¢",
-  "toast.pack_cancelled.kid": "Свёрток вернули · тебе {coins}"
+  "toast.pack_cancelled.kid": "Свёрток вернули · тебе {coins}",
+  "toast.boss_reward": "Награда за повторную встречу с боссом: {coins} монет",
+  "toast.boss_reward.kid": "Ура! Монетки: {coins}",
+  "toast.boss_gear_0": "Трофей босса: {item} — обычный",
+  "toast.boss_gear_0.kid": "Трофей: {item}!",
+  "toast.boss_gear_1": "Трофей босса: {item} — хороший",
+  "toast.boss_gear_1.kid": "Трофей: {item}!",
+  "toast.boss_gear_2": "Трофей босса: {item} — отличный",
+  "toast.boss_gear_2.kid": "Трофей: {item}!",
+  "toast.boss_gear_3": "Трофей босса: {item} — мастерский",
+  "toast.boss_gear_3.kid": "Трофей: {item}!"
 }

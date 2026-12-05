@@ -45,6 +45,7 @@ const DYNAMIC: Record<string, string[]> = {
   'prof.fx.': ['smith', 'tailor', 'gather'].map((k) => `prof.fx.${k}`),
   'market.': [],
   'toast.crop_': CROP_GRADES.map((g) => `toast.crop_${g}`),
+  'toast.boss_gear_': [0, 1, 2, 3].map((g) => `toast.boss_gear_${g}`),
   'toast.fert_': ['far', 'ready', 'done', 'ok'].map((k) => `toast.fert_${k}`),
   'toast.prof_up_': PROFESSIONS.map((p) => `toast.prof_up_${p}`),
   'toast.refit_': [...SIDEGRADES, 'plain', 'bench', 'same'].map((k) => `toast.refit_${k}`),

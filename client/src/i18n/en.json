@@ -1489,5 +1489,15 @@
   "village.wages_none": "No production wages yet",
   "a11y.calm": "Calm effects (less shake)",
   "toast.pack_cancelled": "Haul cancelled: goods returned, refund {coins}¢",
-  "toast.pack_cancelled.kid": "Bundle returned · got {coins} back"
+  "toast.pack_cancelled.kid": "Bundle returned · got {coins} back",
+  "toast.boss_reward": "Boss rematch reward: {coins} coins",
+  "toast.boss_reward.kid": "Hooray! Coins: {coins}",
+  "toast.boss_gear_0": "Boss trophy: {item} (Common)",
+  "toast.boss_gear_0.kid": "Trophy: {item}!",
+  "toast.boss_gear_1": "Boss trophy: {item} (Good)",
+  "toast.boss_gear_1.kid": "Trophy: {item}!",
+  "toast.boss_gear_2": "Boss trophy: {item} (Excellent)",
+  "toast.boss_gear_2.kid": "Trophy: {item}!",
+  "toast.boss_gear_3": "Boss trophy: {item} (Masterwork)",
+  "toast.boss_gear_3.kid": "Trophy: {item}!"
 }
