@@ -4,7 +4,8 @@ import { Poser } from './pose';
 import { dynamicPart, faunaMotion, legPivot, quadParts, finishQuadHead } from './animal-rig';
 import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
-import { joint, into, mergeStatic } from './character';
+import { createVillager } from './npc-look'; // ==== WORLD ==== N1
+import { npcLife } from './npc-life'; // ==== WORLD ==== N1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 
@@ -349,144 +350,9 @@ export function createHorseMesh(): THREE.Group {
   return g;
 }
 
-const nativePalettes = [
-  { skin: '#e0b898', cloth: '#6a3a1a', hair: '#1a120c', accent: '#c4a15a' },
-  { skin: '#c9956a', cloth: '#2f4a3a', hair: '#2a1a10', accent: '#8a4a2a' },
-  { skin: '#f0d0b0', cloth: '#f2efe8', hair: '#d8c8a0', accent: '#4a6a8a' },
-  { skin: '#b07a4a', cloth: '#5a2a1a', hair: '#0e0a08', accent: '#d4543a' },
-];
-
+/** WORLD N1: villagers are built by actors/npc-look.ts (face, clothes, profession gear, ~same draw calls). */
 export function createNpcMesh(n: NpcState): THREE.Group {
-  const g = new THREE.Group();
-  const pal = nativePalettes[n.palette % nativePalettes.length];
-  const scale = n.role === 'child' ? 0.62 : n.role === 'elder' ? 0.92 : 1;
-  const hips = new THREE.Group();
-  hips.scale.setScalar(scale);
-  const skin = M(pal.skin);
-  const cloth = M(pal.cloth);
-  const hairMat = M(pal.hair);
-  const dark = M('#3a2a1a');
-
-  // Compact NPC with a real joint hierarchy: hip -> knee, shoulder -> elbow (14 meshes)
-  const body = new THREE.Group();
-  const HIP: [number, number, number] = [0, 0.9, 0];
-  const torsoP = joint(body, HIP);
-  const headP = joint(torsoP, [0, 1.5, 0], HIP);
-  const torso = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.45, 6, 10), cloth));
-  torso.position.y = 1.15;
-  const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), skin));
-  head.position.y = 1.58;
-  const hair = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), hairMat));
-  hair.position.y = 1.62;
-  hair.scale.set(1.05, n.gender === 'f' ? 0.75 : 1.0, 1.1);
-  const pelvis = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), cloth));
-  pelvis.position.y = 0.88;
-  pelvis.scale.set(1.1, 0.45, 0.85);
-  into(torsoP, torso);
-  into(headP, head, hair);
-
-  const mkLeg = (x: number) => {
-    const hipAbs: [number, number, number] = [x, 0.86, 0];
-    const kneeAbs: [number, number, number] = [x, 0.46, 0];
-    const hp = joint(body, hipAbs);
-    const kp = joint(hp, kneeAbs, hipAbs);
-    const thigh = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 5, 8), dark));
-    thigh.position.set(x, 0.66, 0);
-    const shin = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.3, 5, 8), dark));
-    shin.position.set(x, 0.23, 0);
-    into(hp, thigh);
-    into(kp, shin);
-    return { hip: hp, knee: kp };
-  };
-  const mkArm = (x: number) => {
-    const shAbs: [number, number, number] = [x, 1.4, 0];
-    const elAbs: [number, number, number] = [x, 1.12, 0];
-    const sp = joint(torsoP, shAbs, HIP);
-    const ep = joint(sp, elAbs, shAbs);
-    const upper = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.18, 5, 8), skin));
-    upper.position.set(x, 1.26, 0);
-    const fore = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.22, 5, 8), skin));
-    fore.position.set(x, 0.96, 0.01);
-    into(sp, upper);
-    into(ep, fore);
-    return { shoulder: sp, elbow: ep };
-  };
-  const legL = mkLeg(-0.1);
-  const legR = mkLeg(0.1);
-  const armL = mkArm(-0.31);
-  const armR = mkArm(0.31);
-
-  if (n.role === 'hunter') {
-    const spear = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 8, 1), M('#8a6a40')));
-    spear.position.set(0.35, 1.0, 0.06);
-    const tip = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 8), M('#c0c4c8')));
-    tip.position.set(0.35, 1.78, 0.06);
-    into(armR.elbow, spear, tip);
-  }
-  if (n.role === 'trader') {
-    const basket = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.28, 14, 1), M('#a07840')));
-    basket.position.set(-0.35, 1.0, 0.1);
-    const lid = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), M('#8a6840')));
-    lid.position.set(-0.35, 1.16, 0.1);
-    lid.scale.set(1, 0.35, 1);
-    into(armL.elbow, basket, lid);
-  }
-  if (n.role === 'rancher') {
-    const hat = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 16, 1), dark));
-    hat.position.y = 1.74;
-    const brim = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 8, 24), dark));
-    brim.rotation.x = Math.PI / 2;
-    brim.position.y = 1.7;
-    into(headP, hat, brim);
-  }
-
-  // Work props, shown only when relevant (hidden meshes cost no draw call)
-  const tool = new THREE.Group();
-  const toolStick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 6, 1), M('#6a4a2a'));
-  toolStick.position.y = -0.1;
-  const toolHead = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.07), M('#8a8d92'));
-  toolHead.position.y = 0.26;
-  tool.add(toolStick, toolHead);
-  tool.position.set(0, -0.22, 0.06);
-  tool.rotation.x = Math.PI / 2;
-  tool.visible = false;
-  armR.elbow.add(tool);
-  const log = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.9, 8, 1), M('#7a5230'));
-  log.rotation.z = Math.PI / 2;
-  log.position.set(-0.05, 1.5, -0.05);
-  log.visible = false;
-  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), M('#8d8f94'));
-  rock.position.set(-0.05, 1.55, -0.02);
-  rock.visible = false;
-  const sack = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), M('#b8a070'));
-  sack.position.set(-0.05, 1.5, -0.12);
-  sack.scale.set(1, 1.15, 0.9);
-  sack.visible = false;
-  torsoP.add(log, rock, sack);
-  log.position.y -= 0.9;
-  rock.position.y -= 0.9;
-  sack.position.y -= 0.9;
-
-  for (const m of [head, hair]) m.castShadow = false;
-  for (const m of [torso, pelvis]) m.castShadow = true;
-  body.add(pelvis);
-  hips.add(body);
-  g.add(hips);
-  const tint = mergeStatic(g, body, [tool, log, rock, sack]);
-  tint.color.set('#ffffff');
-  g.userData.torsoMat = tint;
-  g.userData.baseCloth = '#ffffff';
-  g.userData.role = n.role;
-  g.userData.mood = n.mood;
-  g.userData.hips = hips;
-  g.userData.tool = tool;
-  g.userData.cargoMeshes = { log, rock, sack };
-  g.userData.poser = new Poser(
-    { body, torso: torsoP, torsoY: 0.9, head: headP, armL, armR, legL, legR },
-    g,
-    { stride: 2.8 },
-  );
-  return g;
+  return createVillager(n);
 }
 
 /** Which animation a villager plays, from the sim task + profession (the sim only says walk/work/idle). */
@@ -657,6 +523,7 @@ export class FaunaView {
         poser.setAnim(anim);
         const before = poser.phase;
         poser.update(Math.min(dt, 0.1));
+        npcLife(m, n, anim, dt, focus); // ==== WORLD ==== N1 look at player, idle fidgets, age
         const tool = m.userData.tool as THREE.Object3D;
         tool.visible = anim === 'chop' || anim === 'mine' || anim === 'hammer' || anim === 'harvest';
         const cm = m.userData.cargoMeshes as { log: THREE.Object3D; rock: THREE.Object3D; sack: THREE.Object3D };

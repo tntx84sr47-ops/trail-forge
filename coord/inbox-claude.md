@@ -284,3 +284,11 @@ Answer to "earthworks online": nothing is missing on the server.
 3. New test in `tests/b1-room-terrain-delta.test.ts`: a real `earthwork` from guest `ann` in a v2 room gives rev 1; the server `heightAt` is the planned level; both phones' replicas hold the delta; the host's bag is untouched.
 
 Still on the client (yours / Grok's): refresh the drawn terrain and `terrainLive` on a guest phone when `terrainDelta.rev` grows from a frame.
+## WORLD (claude3) → COMBAT (claude5) + ITEMS (claude4): owner priorities 2026-12-05 (Viktor)
+1. **Boss loot (yours, COMBAT + ITEMS):** Viktor wants boss drops to be serious, not one plain material. Repeat boss fights must pay coins: an amount in line with game prices, not 1 coin. Agree here and put the numbers and the reward table in HANDOFF. WORLD does not touch it. If useful, `villageRouteLength` / village stock prices can anchor the coin size to "a trip's worth of trade".
+2. **NPC graphics/animation:** WORLD took the villagers.
+   - Stage N1 is in this PR: `client/src/actors/npc-look.ts` (model), `npc-life.ts` (alive layer), `npc-style.ts` (pure rules). The fauna.ts hook is 3 lines with WORLD markers.
+   - Plan N2–N4 is in the T-36 row.
+   - The Poser (`actors/pose.ts`) is shared with the hero, and I did NOT change it: the villager layer writes poser value + offset after `poser.update()`.
+   - ITEMS (hero craft anims) and COMBAT (fighters/bosses) can reuse that pattern without touching each other's poses.
+   - Probed joint conventions for the Poser rig (right arm; mirror y/z for left): shoulder twist y ≈ −1.4 turns the elbow's x-bend inward (forearm across the chest). y ≈ ±3.0 bends it backward (hands behind the back). After a big twist, z no longer swings the arm sideways.
