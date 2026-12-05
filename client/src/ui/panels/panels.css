@@ -192,9 +192,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-book-row button.on { background: rgba(122,167,230,.35); border-color: #7aa7e6; }
 .tf-book-depth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
 .tf-book-depth ul { list-style: none; margin: 0; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 13px; }
-.tf-book-depth li { display: flex; justify-content: space-between; padding: 2px 0; }
+.tf-book-depth li { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 0; }
 .tf-book-depth .ask span { color: #ff9a92; }
 .tf-book-depth .bid span { color: #9ec27a; }
+.tf-book-depth li.npc { background: rgba(196, 161, 90, 0.12); border-radius: 6px; padding-left: 4px; padding-right: 4px; }
+.tf-book-npc { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #c4a15a; color: #1b160a; font: 700 11px Outfit, system-ui, sans-serif; font-style: normal; vertical-align: middle; }
+.tf-book-npc-note { margin: 4px 0 6px; padding: 6px 8px; border-radius: 8px; background: rgba(196, 161, 90, 0.2); border: 1px solid #c4a15a; font-size: 13px; color: #f0e0b8; }
+.tf-book-fills { list-style: none; margin: 4px 0 8px; padding: 0; font-size: 12px; opacity: 0.92; }
+.tf-book-fills li { display: flex; gap: 6px; padding: 2px 0; }
+.tf-book-fills li.npc { color: #e6c46e; }
 .tf-book-muted, .tf-book-note { margin: 4px 0; font-size: 13px; opacity: .85; }
 .tf-book-quote { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(122,167,230,.18); border: 1px solid #7aa7e6; font-size: 14px; }
 .tf-book-ord { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.06); margin-bottom: 4px; font-size: 14px; }

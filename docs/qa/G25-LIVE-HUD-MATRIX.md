@@ -259,6 +259,22 @@ Spec `tests/e2e/g14-work-board.spec.ts`, evidence `docs/qa/g14-work-board.json`,
 
 Result: **4 PASS / 0 FAIL**
 
+## G14 deliver - open-order Deliver control
+
+Spec `tests/e2e/g14-deliver.spec.ts`, evidence `docs/qa/g14-deliver.json`, `docs/shots/g14/956x440-en-board-deliver.png`. Emulation 956x440 EN. Order attributed to a second member so the active player sees Deliver (two-member RoomSim rules remain in `tests/items-e10`).
+
+- Chip → Deliver ×5: wood↓, coins↑, poster box +5, filled=5: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
+## G15 - village NPC badge on exchange book
+
+Spec `tests/e2e/g15-npc-badge.spec.ts`, evidence `docs/qa/g15-npc-badge.json`, `docs/shots/g15/`. Emulation 956x440 EN. Panel marks `npc:<hub>` depth levels and shows E07 plan note.
+
+- Wake book → NPC bids → chip → «village» badge + buy plan note: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G09/G10 - live exchange book (exchangeView)
 
 Spec `tests/e2e/g09-exchange-book.spec.ts`, evidence `docs/qa/g09-exchange-book.json`, `docs/shots/g09/`. Emulation 956x440 EN. Panel `client/src/ui/panels/book-ui.ts` on ITEMS `exchangeView` / `orderFromQuote` / BookCommand (no mock lab).

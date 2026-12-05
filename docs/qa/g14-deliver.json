@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "check": "posted then reattributed to other member",
+      "status": "PASS",
+      "note": "{\"coins\":160,\"wood\":30,\"orders\":1,\"id\":\"W1\",\"by\":\"poster-adult\",\"esc\":40}"
+    },
+    {
+      "check": "board chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "Deliver control shown for open order",
+      "status": "PASS"
+    },
+    {
+      "check": "Deliver moves wood, pays deliverer, fills poster box",
+      "status": "PASS",
+      "note": "{\"setup\":{\"coins\":160,\"wood\":30,\"orders\":1,\"id\":\"W1\",\"by\":\"poster-adult\",\"esc\":40},\"after\":{\"coins\":180,\"wood\":25,\"filled\":5,\"left\":5,\"boxWood\":5,\"orders\":1}}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

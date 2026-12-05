@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "check": "E07 NPC bids present after wake",
+      "status": "PASS",
+      "note": "{\"hub\":\"lakeside\",\"npcBids\":1,\"bidQty\":11}"
+    },
+    {
+      "check": "exchange chip visible at hub",
+      "status": "PASS"
+    },
+    {
+      "check": "sheet open with village plan note",
+      "status": "PASS",
+      "note": "{\"open\":true,\"badges\":[\"village\"],\"plan\":\"buy\",\"npcRows\":1,\"html\":\"\\n      <div class=\\\"tf-book-head\\\">\\n        <h3>📈 Exchange</h3>\\n        <span class=\\\"ok\\\">at hub · Lakeside</span>\\n        <button type=\\\"button\\\" class=\\\"tf-book-x\\\" data-bk=\\\"x\\\" aria-label=\\\"close\\\">✕</button>\\n      </div>\\n      <div class=\\\"tf-book-scroll\\\">\\n        <div class=\\\"tf-book-row\\\"><button type=\\\"button\\\" class=\\\"on\\\" data-bk=\\\"hub\\\" data-id=\\\"lakeside\\\">Lakeside</button><button type=\\\"button\\\" class=\\\"\\\" da\"}"
+    },
+    {
+      "check": "depth shows village badge",
+      "status": "PASS",
+      "note": "[\"village\"]"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

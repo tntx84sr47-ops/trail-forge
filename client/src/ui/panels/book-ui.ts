@@ -1,15 +1,18 @@
 /**
- * G09/G10: live Trail Exchange panel on ITEMS exchangeView (E06) + BookCommand.
+ * G09/G10/G15: live Trail Exchange panel on ITEMS exchangeView (E06) + BookCommand.
  * Near a hub: depth, quote, IOC Buy/Sell via orderFromQuote, cancel open orders, claim hub box.
+ * G15: badge «деревня» on depth levels and fills that come from npc:<village> (E07).
  * No client price authority — quotes come only from exchangeView.
  */
-import type { Game } from '@shared/types.ts';
+import type { Game, GameState } from '@shared/types.ts';
 import {
   BOOK_ITEMS,
   type BookItem,
   type Side,
+  NPC_PREFIX,
   exchangeHubs,
   exchangeView,
+  npcMetrics,
   orderFromQuote,
 } from '@shared/orderbook.ts';
 import { gi } from '../gicon';
@@ -20,6 +23,34 @@ export interface BookUi {
 }
 
 const money = (hundredths: number): string => (hundredths / 100).toFixed(2);
+
+/** Qty at a depth price that belongs to the hub village NPC account (replicated book; display only). */
+function npcQtyAt(state: GameState, hub: string, item: BookItem, side: Side, price: number): number {
+  const orders = (state.market as { book?: { orders?: Array<{ v: string; item: string; side: Side; price: number; qty: number; pid: string }> } } | undefined)?.book
+    ?.orders;
+  if (!orders) return 0;
+  let n = 0;
+  for (const o of orders) {
+    if (o.v === hub && o.item === item && o.side === side && o.price === price && o.qty > 0 && o.pid.startsWith(NPC_PREFIX)) n += o.qty;
+  }
+  return n;
+}
+
+function levelLine(
+  state: GameState,
+  hub: string,
+  item: BookItem,
+  side: Side,
+  l: { price: number; qty: number },
+  cls: string,
+): string {
+  const npc = npcQtyAt(state, hub, item, side, l.price);
+  const badge =
+    npc > 0
+      ? `<em class="tf-book-npc" title="${L('Заявка деревни', 'Village order')}">${L('деревня', 'village')}${npc < l.qty ? ` ${npc}` : ''}</em>`
+      : '';
+  return `<li class="${cls}${npc > 0 ? ' npc' : ''}"><span>${money(l.price)}</span><b>${l.qty}${badge}</b></li>`;
+}
 
 export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
   const chip = document.createElement('button');
@@ -136,6 +167,10 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     if (!view.hub.isHub) {
       // still show, but note
     }
+    const npcSig = (g.state.market as { book?: { orders?: Array<{ pid: string; qty: number; price: number; side: Side; item: string; v: string }> } } | undefined)?.book
+      ?.orders?.filter((o) => o.v === hub && o.item === item && o.pid.startsWith(NPC_PREFIX))
+      .map((o) => `${o.side}:${o.price}:${o.qty}`)
+      .join('|');
     const next = JSON.stringify({
       hub,
       item,
@@ -147,18 +182,21 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
       quote: view.quote,
       last: view.last.slice(0, 5),
       near: view.hub.near,
+      npcSig,
     });
     if (next === sig) return;
     sig = next;
 
-    const asks = view.depth.asks
-      .slice(0, 5)
-      .map((l) => `<li class="ask"><span>${money(l.price)}</span><b>${l.qty}</b></li>`)
-      .join('');
-    const bids = view.depth.bids
-      .slice(0, 5)
-      .map((l) => `<li class="bid"><span>${money(l.price)}</span><b>${l.qty}</b></li>`)
-      .join('');
+    const asks = view.depth.asks.slice(0, 5).map((l) => levelLine(g.state, hub, item, 'sell', l, 'ask')).join('');
+    const bids = view.depth.bids.slice(0, 5).map((l) => levelLine(g.state, hub, item, 'buy', l, 'bid')).join('');
+    const plan = npcMetrics(g.state).find((m) => m.v === hub && m.item === item);
+    const villageNote = !plan
+      ? ''
+      : plan.buyQty > 0
+        ? `<p class="tf-book-npc-note" data-npc-plan="buy">${L('Деревня покупает', 'Village is buying')} ${gi(item)} · ≤${plan.buyQty} · ${L('цель запаса', 'stock target')} ${plan.target}</p>`
+        : plan.sellQty > 0
+          ? `<p class="tf-book-npc-note" data-npc-plan="sell">${L('Деревня продаёт', 'Village is selling')} ${gi(item)} · ≤${plan.sellQty}</p>`
+          : `<p class="tf-book-muted" data-npc-plan="flat">${L('Деревня на цели по запасу', 'Village stock on target')}</p>`;
     const q = view.quote;
     const qLine = !q
       ? ''
@@ -204,11 +242,21 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
         <div class="tf-book-row">${BOOK_ITEMS.map(
           (id) => `<button type="button" class="${id === item ? 'on' : ''}" data-bk="item" data-id="${id}">${gi(id)} ${esc(nameOf(id))}</button>`,
         ).join('')}</div>
+        ${villageNote}
         <div class="tf-book-depth">
           <ul class="asks">${asks || `<li class="tf-book-muted">${L('нет асков', 'no asks')}</li>`}</ul>
           <ul class="bids">${bids || `<li class="tf-book-muted">${L('нет бидов', 'no bids')}</li>`}</ul>
         </div>
-        <ul class="tf-book-fills">${view.last.slice(0, 6).map((f) => `<li>${f.side === 'buy' ? '▲' : '▼'} ${money(f.price)} ×${f.qty}${f.mine ? ` · ${L('вы', 'you')}` : ''}</li>`).join('') || `<li class="tf-book-muted">${L('сделок ещё не было', 'no fills yet')}</li>`}</ul>
+        <ul class="tf-book-fills">${view.last
+          .slice(0, 6)
+          .map((f) => {
+            const fill = ((g.state.market as { book?: { fills?: Array<{ id: string; buyer: string; seller: string }> } } | undefined)?.book?.fills ?? []).find(
+              (x) => x.id === f.id,
+            );
+            const vil = !!(fill && (fill.buyer.startsWith(NPC_PREFIX) || fill.seller.startsWith(NPC_PREFIX)));
+            return `<li class="${vil ? 'npc' : ''}">${f.side === 'buy' ? '▲' : '▼'} ${money(f.price)} ×${f.qty}${f.mine ? ` · ${L('вы', 'you')}` : ''}${vil ? ` · <em class="tf-book-npc">${L('деревня', 'village')}</em>` : ''}</li>`;
+          })
+          .join('') || `<li class="tf-book-muted">${L('сделок ещё не было', 'no fills yet')}</li>`}</ul>
         <div class="tf-book-row">
           <button type="button" class="${side === 'buy' ? 'on' : ''}" data-bk="side" data-side="buy">${L('Купить', 'Buy')}</button>
           <button type="button" class="${side === 'sell' ? 'on' : ''}" data-bk="side" data-side="sell">${L('Продать', 'Sell')}</button>
