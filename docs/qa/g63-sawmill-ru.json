@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "sawmill chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip Пилорама",
+      "status": "PASS",
+      "note": "Пилорама"
+    },
+    {
+      "check": "sheet Пилорама",
+      "status": "PASS",
+      "note": "🪚 Пилорама"
+    },
+    {
+      "check": "recipe дерево → доски",
+      "status": "PASS",
+      "note": "1 дерево → 2 доски · плата 0.2"
+    },
+    {
+      "check": "Start Запустить",
+      "status": "PASS",
+      "note": "Запустить ×3"
+    },
+    {
+      "check": "Claim Забрать",
+      "status": "PASS",
+      "note": "Забрать"
+    },
+    {
+      "check": "Start consumes wood",
+      "status": "PASS",
+      "note": "{\"wood\":9}"
+    }
+  ],
+  "pass": 8,
+  "fail": 0
+}

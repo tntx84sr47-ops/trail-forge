@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "board chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip Доска",
+      "status": "PASS",
+      "note": "Доска"
+    },
+    {
+      "check": "sheet Доска заказов",
+      "status": "PASS",
+      "note": "📋 Доска заказов · Озёрная"
+    },
+    {
+      "check": "Post Вывесить",
+      "status": "PASS",
+      "note": "Вывесить"
+    },
+    {
+      "check": "Claim Забрать ящик",
+      "status": "PASS",
+      "note": "Забрать ящик"
+    },
+    {
+      "check": "Эскроу copy",
+      "status": "PASS",
+      "note": "Доски заказов пуста | Эскроу: 20 · монет 200"
+    }
+  ],
+  "pass": 7,
+  "fail": 0
+}

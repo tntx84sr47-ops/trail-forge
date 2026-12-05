@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "family chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip Семья",
+      "status": "PASS",
+      "note": "Семья"
+    },
+    {
+      "check": "sheet Семейный склад",
+      "status": "PASS",
+      "note": "🏠 Семейный склад"
+    },
+    {
+      "check": "hint можно брать",
+      "status": "PASS",
+      "note": "можно брать"
+    },
+    {
+      "check": "Put Положить",
+      "status": "PASS",
+      "note": "Положить ×5"
+    },
+    {
+      "check": "Put moves wood",
+      "status": "PASS",
+      "note": "{\"wood\":15,\"store\":5}"
+    },
+    {
+      "check": "Take Взять",
+      "status": "PASS",
+      "note": "Взять ×5"
+    },
+    {
+      "check": "Take returns wood",
+      "status": "PASS",
+      "note": "{\"wood\":20,\"store\":0}"
+    }
+  ],
+  "pass": 9,
+  "fail": 0
+}

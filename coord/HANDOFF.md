@@ -341,3 +341,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G60 RU parcel post DONE. «Почта» / «марка 2¢» / «Отправить» → chip «Почта · 1». e2e g60-parcel-ru 9/9. Suggestions: WORLD give?uid; RU trader recovery.
 
 - 2026-12-05 | Grok | G61 RU trader recovery DONE. «Торговец 67% · ~41 мин». e2e g61-trader-recovery-ru 5/5. Suggestions: WORLD give?uid; family RU chip; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G62 RU family store DONE. Chip «Семья» → sheet «Семейный склад» Put/Take wood. e2e g62-family-ru 9/9. Suggestions: WORLD give?uid; sawmill RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G63 RU sawmill DONE. «Пилорама» / «Запустить» wood 12→9. e2e g63-sawmill-ru 8/8. Suggestions: WORLD give?uid; board RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G64 RU work board DONE. «Доска» / «Доска заказов» / «Вывесить» / «Забрать ящик» / «Эскроу». e2e g64-board-ru 7/7. Suggestions: WORLD give?uid; craft/journal RU; L12 if Lead opens GROK.

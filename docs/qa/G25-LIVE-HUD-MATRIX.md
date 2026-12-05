@@ -436,6 +436,30 @@ Spec `tests/e2e/g61-trader-recovery-ru.spec.ts`, evidence `docs/qa/g61-trader-re
 
 Result: **5 PASS / 0 FAIL**
 
+## G62 - RU family store
+
+Spec `tests/e2e/g62-family-ru.spec.ts`, evidence `docs/qa/g62-family-ru.json`, `docs/shots/g62/`.
+
+- Chip «Семья» → «Семейный склад» Put/Take: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
+## G63 - RU sawmill
+
+Spec `tests/e2e/g63-sawmill-ru.spec.ts`, evidence `docs/qa/g63-sawmill-ru.json`, `docs/shots/g63/`.
+
+- «Пилорама» / «Запустить» wood 12→9: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
+## G64 - RU work board
+
+Spec `tests/e2e/g64-board-ru.spec.ts`, evidence `docs/qa/g64-board-ru.json`, `docs/shots/g64/`.
+
+- «Доска» / «Доска заказов» / «Вывесить» / «Эскроу»: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
