@@ -17,7 +17,8 @@ export class StrideClock{
   reset():void{this.previous=-1;this.gait='idle';this.horsePhase=0;}
   tick(p:PoseSample|undefined,gait:Gait,dt:number,speed:number):boolean{
     if(gait==='idle'){this.reset();return false;}
-    if(gait==='horse')this.horsePhase+=Math.max(0,dt)*Math.max(0,speed)*4.5;
+    // G159: Dash/gallop (>7 m/s) denser hoof cadence so the mount reads as living audio
+  if(gait==='horse')this.horsePhase+=Math.max(0,dt)*Math.max(0,speed)*(speed>7?6.2:4.5);
     const phase=gait==='horse'?this.horsePhase:p?.phase;
     if(phase===undefined||!Number.isFinite(phase)){this.reset();return false;}
     const beat=Math.floor(phase/Math.PI);

@@ -5,18 +5,20 @@
 import type { Game, GearSlot, InvStack } from '@shared/types.ts';
 import { GEAR, ITEMS, type ItemId } from '@shared/data.ts';
 import { getLocale, t } from '../../i18n';
+import { gi } from '../gicon.ts';
 import { itemIcon } from './items-art.ts';
 import { esc } from './text.ts';
 
 export const GEAR_SLOTS: GearSlot[] = ['head', 'chest', 'legs', 'hands', 'feet', 'bag'];
 
-const SLOT_ICO: Record<GearSlot, string> = {
-  head: '🧢',
-  chest: '🦺',
-  legs: '👖',
-  hands: '🧤',
-  feet: '🥾',
-  bag: '🎒',
+/** G159: painted placeholders — no emoji in Bag chrome */
+const SLOT_PH: Record<GearSlot, string> = {
+  head: 'cloth_hat',
+  chest: 'hide_vest',
+  legs: 'hide_pants',
+  hands: 'leather_gloves',
+  feet: 'trail_boots',
+  bag: 'ranger_bag',
 };
 
 export interface GearStripUi {
@@ -206,7 +208,9 @@ export function mountGearStrip(root: HTMLElement, getGame: () => Game): GearStri
         const id = st.equipment?.[slot];
         const bagN = bagCount[slot] ?? 0;
         const label = t('slot.' + slot);
-        const ico = id ? itemIcon({ id, ...st.equipQ?.[slot] }, 32) : `<span class="tf-gear-ph">${SLOT_ICO[slot]}</span>`;
+        const ico = id
+          ? itemIcon({ id, ...st.equipQ?.[slot] }, 32)
+          : `<span class="tf-gear-ph">${gi(SLOT_PH[slot]) || '＋'}</span>`;
         const badge = !id && bagN > 0 ? `<i class="tf-gear-badge">${bagN}</i>` : '';
         return `<button type="button" class="tf-gear-slot ${id ? 'on' : ''} ${bagN && !id ? 'has' : ''} ${openSlot === slot ? 'open' : ''}" data-slot="${slot}" title="${esc(label)}" aria-label="${esc(label)}">${ico}${badge}<small>${esc(label)}</small></button>`;
       }).join('');

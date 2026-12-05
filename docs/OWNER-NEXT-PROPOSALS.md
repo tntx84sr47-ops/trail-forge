@@ -48,11 +48,16 @@ Written 2026-12-05 after owner queue (icons/menus, sound 1/100, clothes/hands, h
 - PBR kit for cloth/leather/metal; LODs for villages; wetness on groundDetail 2.
 - Soft-GL path must stay playable — never raise low/saver with high.
 
+## Free iPhone (no $99 Apple Developer needed to play your own build)
+
+Already in the client: `manifest.webmanifest` + `pwa.ts` (Add to Home Screen on Safari). Open the live Pages link in Safari → Share → На экран «Домой». That is a free installable web app. Capacitor/TestFlight only if you want App Store later.
+
 ## Suggested order
 
-1. Icon atlas + no emoji HUD (G159) — continues G158  
+1. Icon atlas + no emoji HUD (G159 started: gear strip placeholders → painted gi)  
 2. Gear-on-body mesh swap (visual trust)  
 3. Horse bag UI + mounted jump  
-4. Audio beds + hoof (owner: sound ~1/100)  
-5. ultra quality tier + free iPhone path (PWA / Capacitor sideload)  
+4. Audio presence: beds louder + Dash whoosh (hoof cadence already phase-driven when mounted)  
+5. ultra quality tier  
+
 
