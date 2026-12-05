@@ -3,6 +3,8 @@
  * Owner decision: at max mastery the final unlocked grade 4 (Legendary) is EXACTLY 75 %.
  * Tech tier, quality grade and durability are independent. Integration into InvStack/containers/E1 is a separate step.
  */
+import itemsJson from '../data/items.json';
+
 export const GRADES = ['standard', 'fine', 'superior', 'masterwork', 'legendary'] as const;
 export type Grade = 0 | 1 | 2 | 3 | 4;
 export type Dist = [number, number, number, number, number]; // percent, sums to 100
@@ -119,5 +121,25 @@ export function repairQuote(dur: number, max: number, grade: Grade, baseCost: nu
   return { restore, cost: restore === 0 ? 0 : Math.max(1, Math.ceil((restore / max) * unit)), field: !workshop };
 }
 
-/** First slice of quality-enabled craftable gear. */
-export const QUALITY_GEAR: ReadonlySet<string> = new Set(['axe', 'pick', 'trail_boots', 'ranger_bag']);
+/** ITEMS I5: per-item quality settings, authored in data/items.json (`quality: {enabled, maxGrade, durability}`). */
+export interface QualitySpec {
+  enabled: boolean;
+  /** Highest grade this item can roll (the recipe tier cap still applies on top). */
+  maxGrade: Grade;
+  /** Base max durability at Standard grade, tier 1. */
+  durability: number;
+}
+const SPECS: Record<string, QualitySpec> = {};
+for (const [id, def] of Object.entries(itemsJson.items as Record<string, { quality?: Partial<QualitySpec> }>)) {
+  const q = def.quality;
+  if (!q || typeof q !== 'object') continue;
+  SPECS[id] = {
+    enabled: q.enabled === true,
+    maxGrade: Math.max(0, Math.min(4, Math.floor(Number(q.maxGrade ?? 4)))) as Grade,
+    durability: Math.max(1, Math.floor(Number(q.durability ?? 100))),
+  };
+}
+export const qualitySpec = (id: string): QualitySpec | undefined => SPECS[id];
+
+/** Quality-enabled craftable gear, from data (I5 rollout: tools, clothes, saddle; first slice was axe, pick, boots, bag). */
+export const QUALITY_GEAR: ReadonlySet<string> = new Set(Object.keys(SPECS).filter((id) => SPECS[id]!.enabled));

@@ -357,3 +357,35 @@ A natural ceiling emerges per item without any budget. Even selling non-stop, th
 - Not yet: durable / graded goods (they keep their uid; use work orders or the family store); NPC haulers; cart cargo; a route length from the WORLD path API (the quote uses straight × 1.25 so it works for v1 and v2 worlds alike).
 
 **Bug found by the fuzzer and fixed (also in E10):** `takeItem` / `itemQty` only see the **first** plain row of an item. A bag can hold two plain rows of one item (for example after moving items between slots). Code that checked the total across rows and then called `takeItem` took nothing while still crediting the escrow or box, and the goods were duplicated. That affected E10 `woDeliver` and my first freight draft. New `takePlain()` / `plainTotal()` in `shared/inventory.ts` take across all plain rows, all or nothing. There is a regression test in `tests/items-e11.test.ts`.
+
+## I5 — quality rollout (data-driven)
+
+Quality is authored per item in `data/items.json`:
+
+```json
+"hide_vest": { "id": "hide_vest", "quality": { "enabled": true, "maxGrade": 4, "durability": 100 }, … }
+```
+
+- `enabled`: crafting rolls a grade (Standard … Legendary) with the mastery odds (QUALITY-1). Otherwise the item is made Standard.
+- `maxGrade`: the highest grade this item may roll. It can only **lower** the recipe tier cap (`min(4, tier + 1)`).
+- `durability`: base max durability at Standard, tier 1 (it was hard-coded: 100, saddle 150).
+- `QUALITY_GEAR`, `baseDurability` and the craft cap are now derived from this data (`shared/quality.ts qualitySpec`).
+
+Rollout:
+- **First slice** (unchanged): axe, pick, trail_boots, ranger_bag.
+- **I5** adds: hammer, cloth_hat, hide_vest, hide_pants, leather_gloves, saddle.
+- Every one of them was already a durable item, so the durable set, old saves and repair are unchanged. Old plain rows become Standard with full durability (the existing migration), and nothing is lost in Family.
+
+Not rolled out, with the reason:
+- **sickle**: durable, but it has **no recipe** (the validator found this). It is authored `enabled: false` until a recipe exists.
+- **sling, lasso**: not durable today. Giving them wear needs a use hook in the COMBAT / capture code, so it is a COMBAT handshake.
+- **workbenches**: buildings with their own station durability (`sdur`), not inventory items. Graded buildings need a build-quality design first.
+- **bows / crossbows / melee weapons**: not ITEMS catalog items (COMBAT data). There are **no firearms**: the validator refuses quality for any id that looks like a gun, rifle, dart or powder weapon.
+- **Authored sidegrades** (speed vs durability vs stamina for the first 4 items): new item ids need icons, art and RU/EN names, so they are a separate stage (I5b). There will be no random affixes.
+
+`tests/items-i5.test.ts` checks:
+- the whole catalog: sane specs; enabled ⇒ single-stack, durable, craftable, never a firearm;
+- the durable set did not grow; the old base durability and tier caps are pinned;
+- for **every enabled recipe**, the odds sum to 100, are never negative, have nothing above the cap, and are monotone in mastery, with exactly 75 % Legendary at full mastery where the cap is 4;
+- a crafted vest is unique, graded and has grade-scaled durability;
+- old plain rows migrate to Standard with full durability.
