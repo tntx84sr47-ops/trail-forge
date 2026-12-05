@@ -197,3 +197,15 @@ Per window: screenshot, fits + close topmost, touch hit→state (tab/phrase/scro
 Result: **551 PASS / 1 FAIL / 24 BLOCKED.**
 - BLOCKED (4 panels × 3 sizes × EN/RU = 24): `menu` (title-screen; in-world Menu opens pause), `village` (minimap tap dead in v1, G42), `blueprints` (no Menu/HUD entry; shares craft renderer), `minigames` (`#menuMini` hidden unless `controlProfile.miniGames`).
 - FAIL (1): 844x390 RU report — touch scroll did not move on a second attempt (over=268). Same check PASSed on the other five report cells; SwiftShader flaky on the shortest sheet.
+
+## G45 - s1-start remote rig isolation (owner queue)
+
+Spec `tests/e2e/g45-s1-remote-rig.spec.ts`, evidence `docs/qa/g45-s1-remote-rig.json`, `docs/shots/g45/`. Emulation (SwiftShader), two real Chromium clients + local `server/dist/tf2.mjs`.
+
+**Root cause (not 1fps SwiftShader):** join, mutual members, appearance codes, poses both ways, and room restart all PASS. Host always sees the guest remote rig. Guest often never does because an uncaught `TypeError: Cannot read properties of undefined (reading 'bag')` in `shared/create-game.ts` `tickScoped` (`state.equipment.bag`) kills the guest `requestAnimationFrame(frame)` as soon as OnlineSim replaces `game.tick`. Poses keep arriving on the socket, but `remotePlayers.sync` never runs again. Guest empty rAF stays ~60 fps; host game loop ~3–5 fps.
+
+**Shipped (Grok zone / shared ≤20 lines):** `shared/weight.ts` `playerLoad` uses `state.equipment?.bag` so the HUD weight bar cannot throw the same way on a joiner slice.
+
+**Lead (hot file, verified then reverted):** `coord/replies/grok/G45-EQUIPMENT-BAG-UNDEF.diff` — one optional chain in `create-game.ts`. With that applied locally: both remote snapshots PASS and diagnosis "two-client join AND remote rigs both visible". Without it (this commit baseline): B remote FAIL, diagnosis "guest frame dies on state.equipment.bag".
+
+Result (weight guard only, create-game unrepaired): **join/poses/restart PASS; B remote rig FAIL until Lead applies the candidate.**

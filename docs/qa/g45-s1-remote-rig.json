@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "stage": "A title loads",
+      "status": "PASS",
+      "ms": 456
+    },
+    {
+      "stage": "A creates room and enters world",
+      "status": "PASS",
+      "note": "code=V7ZHP4 map=florida",
+      "ms": 9036
+    },
+    {
+      "stage": "B joins room by code",
+      "status": "PASS",
+      "note": "room=V7ZHP4 nick=Ева",
+      "ms": 53128
+    },
+    {
+      "stage": "wire members mutual with appearance codes",
+      "status": "PASS",
+      "note": "{\"a\":\"1060030000101000\",\"b\":\"1120000000101000\"}",
+      "ms": 862
+    },
+    {
+      "stage": "B render/game heightAt keeps being called (frame loop alive)",
+      "status": "FAIL",
+      "note": "{\"syncGroundCalls\":0,\"sceneAdds\":[],\"errors\":[],\"snapN\":0,\"lastIds\":[],\"gameFrames\":1,\"tfHeightAt\":0,\"patchedGame\":true,\"patchProbe\":1}"
+    },
+    {
+      "stage": "A has pose for B (net.poseOf)",
+      "status": "PASS",
+      "note": "{\"pose\":{\"x\":3.2,\"y\":9.3,\"z\":5.6},\"member\":{\"id\":\"5449cf06\",\"char\":\"hero\",\"app\":\"1120000000101000\",\"online\":true}}",
+      "ms": 98659
+    },
+    {
+      "stage": "B has pose for A (net.poseOf)",
+      "status": "PASS",
+      "note": "{\"pose\":{\"x\":3.2,\"y\":9.22,\"z\":3.6},\"member\":{\"id\":\"6b73f84f\",\"char\":\"hero\",\"app\":\"1060030000101000\",\"online\":true}}"
+    },
+    {
+      "stage": "A remotePlayers snapshot sees B (visible rig)",
+      "status": "PASS",
+      "note": "{\"snap\":{\"id\":\"5449cf06\",\"char\":\"hero\",\"app\":\"1120000000101000\",\"scale\":0.78,\"x\":3.2,\"y\":8.3,\"z\":5.6,\"sleeping\":false},\"fps\":{\"frames\":520,\"elapsed\":153,\"fps\":3.4,\"avgDt\":264},\"dbg\":{\"syncGroundCalls\":0,\"sceneAdds\":[],\"errors\":[],\"snapN\":1,\"lastIds\":[\"5449cf06\"],\"gameFrames\":6126,\"tfHeightAt\":0,\"patchedGame\":true,\"patchProbe\":1}}"
+    },
+    {
+      "stage": "B remotePlayers snapshot sees A (visible rig)",
+      "status": "FAIL",
+      "note": "{\"snap\":null,\"fps\":{\"frames\":5921,\"elapsed\":98.7,\"fps\":60.01,\"avgDt\":17},\"dbg\":{\"syncGroundCalls\":0,\"sceneAdds\":[],\"errors\":[],\"snapN\":0,\"lastIds\":[],\"gameFrames\":1,\"tfHeightAt\":0,\"patchedGame\":true,\"patchProbe\":1}}"
+    },
+    {
+      "stage": "SwiftShader fps on A during wait is above 0.5",
+      "status": "PASS",
+      "note": "{\"frames\":520,\"elapsed\":153,\"fps\":3.4,\"avgDt\":264}"
+    },
+    {
+      "stage": "SwiftShader fps on B during wait is above 0.5",
+      "status": "PASS",
+      "note": "{\"frames\":5921,\"elapsed\":98.7,\"fps\":60.01,\"avgDt\":17}"
+    },
+    {
+      "stage": "diagnosis: guest frame dies on state.equipment.bag (not SwiftShader fps)",
+      "status": "PASS",
+      "note": "TypeError: Cannot read properties of undefined (reading 'bag')\n    at tickScoped (http://127.0.0.1:4851/@fs/agent/repos/tmp-9d74054ee3be2b81/shared/create-game.ts?t=1796433528530:1538:231)\n    at Object.playerTick (http://127.0.0.1:4851/@fs"
+    },
+    {
+      "stage": "after server restart Continue restores room with 2 members",
+      "status": "PASS",
+      "note": "{\"code\":\"V7ZHP4\",\"n\":2}"
+    }
+  ],
+  "port": 3887,
+  "query": "?title=1&gpu=1&server=ws://127.0.0.1:3887/tf-ws"
+}

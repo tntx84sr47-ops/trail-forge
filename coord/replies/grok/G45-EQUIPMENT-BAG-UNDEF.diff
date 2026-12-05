@@ -1,0 +1,5 @@
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -1425,7 +1425,7 @@
+-      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
++      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment?.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());

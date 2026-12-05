@@ -60,7 +60,7 @@ export function loadSpeedMul(weight: number, cap: number, family = true): number
 /** B3: the player's current load — the same capacity the movement code uses (level + equipped ranger bag by grade/condition). */
 export function playerLoad(state: GameState): { kg: number; cap: number; load: Load; speed: number } {
   const q = state.equipQ?.bag;
-  const bag = state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(q?.g ?? 0, 1, q?.dur ?? 1)) : 0;
+  const bag = state.equipment?.bag === 'ranger_bag' ? bagCarryKg(1, statMult(q?.g ?? 0, 1, q?.dur ?? 1)) : 0;
   const kg = inventoryWeight(state.inventory);
   const cap = carryCapacity(state.vitals.level, bag);
   const hard = !!state.parental?.hardcoreUnlocked && !state.familyMode;
