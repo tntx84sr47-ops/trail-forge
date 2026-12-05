@@ -28,6 +28,7 @@
   },
   "priceClamp": { "min": 0.3, "max": 3 },
   "relationMarkup": 0.2,
+  "trader": { "rate": 0.9, "halfUnits": 60, "recoverSec": 600 },
   "foodPerCapitaDay": 1.0,
   "toolWearDay": 0.15,
   "buildingUpkeepDay": 0.4
