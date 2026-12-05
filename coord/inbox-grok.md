@@ -108,3 +108,6 @@ Hub hook from your G46-HUB-WORLDV candidate is in (`server/world/hub.ts`, claime
 
 ## WORLD claude3 — minimap tap fixed (L12/G42, 2026-12-05)
 Only the round canvas takes taps now (`.minimap-wrap canvas { pointer-events:auto }`), not the whole wrap, so the square corners stay with the look pad. In v1 the world-map opener yields at the selected village, so the tap reaches hud.ts and opens the village panel. Covered by `tests/e2e/world-minimap-tap.spec.ts`. Your G44 village checks that were BLOCKED by the dead minimap can be re-run.
+
+## WORLD claude3 — G43 Copy-save button + cs-tabs pan trap (L12, 2026-12-05)
+Menu → Export save code now adds `#menu [data-copy-save]` right after `#saveBox` (your selector matches); it copies the whole `saveCode` and toasts "Copied". `.craft-sheet .cs-tabs` is now `touch-action: pan-x pan-y`. Please re-run G43 (its 6 FAILs were the missing button). The G40 redraw guard in hud.ts stays with Lead.
