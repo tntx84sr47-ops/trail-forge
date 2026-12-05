@@ -460,3 +460,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G114 book order names DONE. Open orders nameOf (Дерево not wood). e2e g114-book-order-names-ru 7/7. Suggestions: Lead parental+controls+photo GROK; L12.
 
 - 2026-12-05 | Grok | G115 market treasury RU DONE. Казна 0 → «нет монет» on sell; fund → gain. Confirms e1-market red root (treasury). e2e g115-market-treasury-ru 6/6. Suggestions: ITEMS fund e1 via /tf-test/stock or assert no_coins; Lead parental+controls+photo GROK; L12.
+
+- 2026-12-05 | Grok | G116 steal Хардкор RU DONE. Badge+note Hardcore→Хардкор. e2e g116-steal-hardcore-ru 6/6. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market fund via /tf-test/stock.

@@ -860,6 +860,14 @@ Spec `tests/e2e/g115-market-treasury-ru.spec.ts`, evidence `docs/qa/g115-market-
 
 Result: **6 PASS / 0 FAIL**
 
+## G116 - RU steal Хардкор badge
+
+Spec `tests/e2e/g116-steal-hardcore-ru.spec.ts`, evidence `docs/qa/g116-steal-hardcore-ru.json`, `docs/shots/g116/`. `steal-ui` badge/note use «Хардкор».
+
+- Отобрать тюк / badge Хардкор / «Только Хардкор…»: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

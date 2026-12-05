@@ -110,12 +110,12 @@ export function mountStealUi(root: HTMLElement, getGame: () => Game): StealUi {
     sheet.innerHTML = `
       <div class="tf-steal-head">
         <h3>⚠ ${L('Отобрать тюк', 'Steal pack')}</h3>
-        <span>${L('Hardcore', 'Hardcore')}</span>
+        <span>${L('Хардкор', 'Hardcore')}</span>
         <button type="button" class="tf-steal-x" data-st="x" aria-label="close">✕</button>
       </div>
       <div class="tf-steal-scroll">
         <p class="tf-steal-note">${L(
-          'Только Hardcore. В Family отобрать нельзя. Нужен взрослый рядом (≤2.5 м).',
+          'Только Хардкор. В Family отобрать нельзя. Нужен взрослый рядом (≤2.5 м).',
           'Hardcore only. Family never allows this. Need an adult within 2.5 m.',
         )}</p>
         ${rows}

@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "steal chip",
+      "status": "PASS"
+    },
+    {
+      "check": "sheet open",
+      "status": "PASS"
+    },
+    {
+      "check": "title Отобрать тюк",
+      "status": "PASS",
+      "note": "⚠ Отобрать тюк"
+    },
+    {
+      "check": "badge Хардкор",
+      "status": "PASS",
+      "note": "Хардкор"
+    },
+    {
+      "check": "note Только Хардкор",
+      "status": "PASS",
+      "note": "Только Хардкор. В Family отобрать нельзя. Нужен взрослый рядом (≤2.5 м)."
+    }
+  ],
+  "sheet": {
+    "open": true,
+    "badge": "Хардкор",
+    "note": "Только Хардкор. В Family отобрать нельзя. Нужен взрослый рядом (≤2.5 м).",
+    "h": "⚠ Отобрать тюк"
+  }
+}
