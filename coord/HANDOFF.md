@@ -587,3 +587,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G142 T29 tap-outside DONE. GROK:panelLock swallows only live `.combat .orb`; `#hud`/root catcher closes Craft/Bag/Pause. e2e t29-smoke 6/6 + g124 1/1 (SwiftShader). Suggestions: bind packBuy to chosen dest id; loadFailed room mark when hub exposes flag; earthworks bill preview when E15 wired; wire terrainDelta.apply when mesh applyDelta exposed.
 
 - 2026-12-05 | Grok | G143 packBuy binds chosen dest DONE. TradePack.to + packBuy.to; Deliver refuses wrong village (toast.pack_wrong_dest); pack-ui/e1 pass data-to; unbound legacy Buy unchanged (G141). e2e g143 + vitest g143/g141/g138. Suggestions: loadFailed room mark (hub roomView flag); earthworks bill preview when E15 wired; wire terrainDelta.apply when mesh applyDelta exposed.
+
+- 2026-12-05 | Grok | G144 loadFailed room mark DONE. hub roomView.loadFailed; NetRoom + Together #tf-room-load-failed banner (RU/EN). e2e g144 + vitest g144. Suggestions: earthworks bill preview when E15 wired; wire terrainDelta.apply when mesh applyDelta exposed; kit-bar tip for Build (OWNER-UX).

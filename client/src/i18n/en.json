@@ -436,6 +436,7 @@
   "together.leave": "Leave room",
   "together.mode_family": "Mode: Family",
   "together.mode_hardcore": "Mode: Hardcore",
+  "together.load_failed": "This world's save could not be loaded. It is kept safe and not overwritten — you are in a fresh world for now. Contact support to restore.",
   "together.connecting": "Connecting…",
   "together.no_link": "Cannot reach the server. You keep playing alone.",
   "together.hint": "Create a room, tap Share and send the link to your family. They open it and land in your world. Or give them the 6-letter code.",

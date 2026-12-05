@@ -35,6 +35,8 @@ export interface NetRoom {
   hasPin?: boolean;
   /** Word filter on (default). */
   filter?: boolean;
+  /** Stored world could not be loaded — kept verbatim; room runs a fresh copy (COMBAT / G144). */
+  loadFailed?: boolean;
   companions: { jacqueline: { controller: 'ai' | 'player'; playerId: string | null; firstLoginAt: number | null } };
   members: NetMember[];
 }

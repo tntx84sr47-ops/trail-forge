@@ -126,3 +126,6 @@ FIXED T29-tap-outside: GROK:panelLock no longer ignores `#hud`/root world taps (
 
 ## G143 | self | 2026-12-05
 packBuy binds chosen destination id (TradePack.to). UI Buy passes data-to; Deliver only at that village.
+
+## G144 | self | 2026-12-05
+Together panel marks rooms whose stored world was kept (loadFailed) — hub roomView flag + banner.

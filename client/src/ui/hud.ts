@@ -3097,8 +3097,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           room.companions?.jacqueline?.controller === 'ai' &&
           !!meNow &&
           (room.host !== n!.playerId || meNow.char === 'jacqueline');
+        // ==== GROK:loadFailed begin ====
+        const loadFailBanner = room.loadFailed
+          ? `<p class="tg-err" id="tf-room-load-failed" data-load-failed="1">${t('together.load_failed')}</p>`
+          : '';
+        // ==== GROK:loadFailed end ====
         panelEl.innerHTML = `<h3>${t('together.title')}</h3>
           ${statusLine}
+          ${loadFailBanner}
           <p class="tg-label">${t('together.your_code')}</p>
           <div class="tg-codebig" id="tgCodeBig">${room.code}</div>
           <button type="button" class="tg-big tg-share" data-tg="share">${t('together.share')}</button>

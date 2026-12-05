@@ -225,6 +225,8 @@ export class Hub {
       hasPin: !!r.pin,
       worldV: r.worldV ?? 1,
       filter: r.filter !== false,
+      // G144 / COMBAT: client Together mark when the stored world was kept, not loaded
+      loadFailed: !!sim?.loadFailed,
       companions: { jacqueline: { controller: r.jacBy ? 'player' : 'ai', playerId: r.jacBy ?? null } },
     };
   }
