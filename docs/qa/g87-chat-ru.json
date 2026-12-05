@@ -1,0 +1,58 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "panel chat",
+      "status": "PASS"
+    },
+    {
+      "check": "Чат",
+      "status": "PASS",
+      "note": "Чат"
+    },
+    {
+      "check": "Ник",
+      "status": "PASS",
+      "note": "Ник\n          СледопытЖаклинАдамЛунаБубликИскательРейнджерДруг\n        "
+    },
+    {
+      "check": "phrases present",
+      "status": "PASS",
+      "note": "10"
+    },
+    {
+      "check": "phrases RU",
+      "status": "PASS",
+      "note": "Привет!|Иду к тебе|Нужна помощь|Смотри сюда|Готово|Спасибо|Подожди|Красиво!"
+    },
+    {
+      "check": "nicks RU",
+      "status": "PASS",
+      "note": "8/8"
+    }
+  ],
+  "chat": {
+    "h": "Чат",
+    "nickLb": "Ник\n          СледопытЖаклинАдамЛунаБубликИскательРейнджерДруг\n        ",
+    "phrases": [
+      "Привет!",
+      "Иду к тебе",
+      "Нужна помощь",
+      "Смотри сюда",
+      "Готово",
+      "Спасибо",
+      "Подожди",
+      "Красиво!"
+    ],
+    "cyr": 10,
+    "phraseN": 10,
+    "nickCyr": 8,
+    "nickN": 8,
+    "panel": "chat"
+  },
+  "pass": 7,
+  "fail": 0
+}

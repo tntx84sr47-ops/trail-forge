@@ -389,3 +389,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G85 RU science+report DONE. «Наука тропы» nodes; «Сообщить о проблеме» actions. e2e g85-science-report-ru 9/9. Suggestions: Lead parental+controls; WORLD give?uid; L12.
 
 - 2026-12-05 | Grok | G86 RU whatsnew/album/help DONE. «Что нового» / «Альбом» / help.body. e2e g86-whatsnew-album-ru 7/7. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G87 RU chat DONE. «Чат»/«Ник» + RU phrases/nicks. e2e g87-chat-ru 7/7. Suggestions: Lead parental+controls; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G88 RU craft DONE. «Крафт» + tabs (Все/Можно/Инструменты…). e2e g88-craft-ru 5/5. Suggestions: Lead parental+controls; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G89 RU craftmap+minigames DONE. «Поиск…»/«Центр»/«Все станки»; «Маленькие игры»+«Картинки, без слов». e2e g89-craftmap-minigames-ru 9/9. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; inventory/hero RU.

@@ -1,0 +1,71 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "panel craftmap",
+      "status": "PASS"
+    },
+    {
+      "check": "search placeholder",
+      "status": "PASS",
+      "note": "Поиск…"
+    },
+    {
+      "check": "Центр",
+      "status": "PASS",
+      "note": "Центр"
+    },
+    {
+      "check": "Все станки",
+      "status": "PASS",
+      "note": "Все станки|руками (без станка)|костёр|верстак|печь|Все категории|Инструменты|Одежда"
+    },
+    {
+      "check": "craftmap Cyrillic",
+      "status": "PASS"
+    },
+    {
+      "check": "panel minigames",
+      "status": "PASS"
+    },
+    {
+      "check": "Маленькие игры or O1",
+      "status": "PASS",
+      "note": "Маленькие игры"
+    },
+    {
+      "check": "Картинки без слов",
+      "status": "PASS",
+      "note": "Картинки, без слов"
+    }
+  ],
+  "cmap": {
+    "panel": "craftmap",
+    "search": "Поиск…",
+    "center": "Центр",
+    "hasAllStations": true,
+    "hasHand": true,
+    "optsSample": [
+      "Все станки",
+      "руками (без станка)",
+      "костёр",
+      "верстак",
+      "печь",
+      "Все категории",
+      "Инструменты",
+      "Одежда"
+    ],
+    "cyr": true
+  },
+  "mini": {
+    "h": "Маленькие игры",
+    "text": "Маленькие игры\n✕\n✨\nСветлячки\nКоснись каждого светлячка\n×0\n🌱\nОгород\nПолей три ростка\n×0\n🐶\nПитомец\nПогладь друга три раза\n×0\n🖍️\nСолнышко Адама\nСоедини точки по порядку\n×0\nЗакрыть\nКартинки, без слов\n✨\n🌱\n🐾",
+    "g6": "Картинки, без слов",
+    "panel": "minigames"
+  },
+  "pass": 9,
+  "fail": 0
+}

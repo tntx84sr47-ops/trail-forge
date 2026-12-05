@@ -628,6 +628,30 @@ Spec `tests/e2e/g86-whatsnew-album-ru.spec.ts`, evidence `docs/qa/g86-whatsnew-a
 
 Result: **7 PASS / 0 FAIL**
 
+## G87 - RU chat
+
+Spec `tests/e2e/g87-chat-ru.spec.ts`, evidence `docs/qa/g87-chat-ru.json`, `docs/shots/g87/`.
+
+- «Чат» / «Ник» / RU phrases: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
+## G88 - RU craft
+
+Spec `tests/e2e/g88-craft-ru.spec.ts`, evidence `docs/qa/g88-craft-ru.json`, `docs/shots/g88/`.
+
+- «Крафт» + RU tabs: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
+## G89 - RU craftmap + minigames
+
+Spec `tests/e2e/g89-craftmap-minigames-ru.spec.ts`, evidence `docs/qa/g89-craftmap-minigames-ru.json`, `docs/shots/g89/`.
+
+- craftmap filters + «Маленькие игры»: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
