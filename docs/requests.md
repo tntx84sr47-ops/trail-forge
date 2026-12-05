@@ -55,3 +55,36 @@
   - On v2, with ~1500 nodes, that is ~38 µs → ~1.3 µs per step.
   - create-game's prompt and hired-worker loops already use it (#this PR).
   - **Done** (COMBAT claude5, 2026-12-05): Jacqueline's help scan uses `nearResources` (`tests/b1-room-restart.test.ts`: she still gathers on a v2 world).
+- T-36 WE10b earthworks hooks (WORLD → Lead; hot files), 2026-12-05. Everything else is merged and tested, but not wired:
+  - shared: `terrain-delta.ts`, `terrain-live.ts`, `path.ts` `navInvalidateRect`, `sanitizeDelta`;
+  - client: `terrain-builder.ts`, worker `{ type: 'delta' }`, `createGradedTerrainGeometry(...).applyDelta`.
+
+  **Hooks A–C (6 lines + 2 imports in hot files) are inert:** nothing writes `state.terrainDelta` until the WE10c command exists (ITEMS E15 bill, COMBAT frame field, Grok preview UI), so every world plays exactly as today. Golden heights and v1 saves stay byte-identical: the field is never written when empty.
+  - **A. `shared/types.ts`**, in `GameState` next to `worldV` (1 line). `SaveBlob.state` is `Partial<GameState>`, so it is covered too.
+    ```ts
+    terrainDelta?: import('./world/terrain-delta.ts').TerrainDelta | null; // ==== WORLD ==== T-36 WE10b
+    ```
+  - **B. `shared/save.ts`**, WORLD block (2 lines):
+    ```ts
+    // serializeState, inside state: { ... }
+    ...(state.terrainDelta ? { terrainDelta: state.terrainDelta } : {}),
+    // applySaveBlob (import sanitizeDelta from './world/terrain-delta.ts')
+    if (partial.terrainDelta) state.terrainDelta = sanitizeDelta(partial.terrainDelta);
+    ```
+  - **C. `shared/create-game.ts`** (3 lines + 1 import). Line 189 becomes two lines, and one goes after the save is applied (~line 3970, after both branches):
+    ```ts
+    const terrainLive = createLiveTerrain(createHeightContext(seed, mapId, worldV)); // ==== WORLD ==== T-36 WE10b
+    const terrainCtx = terrainLive.ctx;
+    if (worldV === 2 && state.terrainDelta) terrainLive.apply(state.terrainDelta); // ==== WORLD ==== T-36 WE10b
+    ```
+    - `terrainLive.ctx.heightAt` is one stable function for the life of the game. The destructured `heightAt`, `game.heightAt` and client samplers therefore see every later `apply` with no reassignment.
+    - With no delta it returns exactly the base numbers.
+    - The nav grid is keyed by `terrainCtx`; `apply` resets the nav cells under the changed tiles.
+    - The WE10c commit adds `terrainLive.apply(next)` plus `regroundInTiles(state.resources, heightAt, keys)`.
+  - **Tried locally:** with A–C applied, full vitest passed (1485, golden heights included). A v2 save carrying a delta loads, and `game.heightAt` returns the terrace while the base context does not. The game steps normally.
+    - Ready-made diff: `docs/world/we10b-hooks/WE10B-HOOKS.diff`.
+    - Its test: `docs/world/we10b-hooks/we10b-hooks.test.ts.txt`; move it to `tests/` when the hooks land.
+    - Imports go at the end of the import block, not the top as in the raw diff.
+  - **D. Later, with WE10c:**
+    - whoever receives the earthworks frame on the client calls `terrain.applyDelta(delta)`; `render/terrain.ts` (WORLD) will expose it.
+    - **Vegetation owners (`render/glb-forest.ts`, `render/rocks.ts`, grass):** re-place what stands inside the changed tiles, or refuse earthworks over trees. The keys come from `changedTiles(prev, next)`, and the rectangles from `tileRect`.
