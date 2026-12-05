@@ -218,10 +218,14 @@ function packsHtml(game: GameApi, here: string | undefined): string {
   if (pack) {
     const from = villageMarket(s, pack.from);
     const to = here ? villageMarket(s, here) : null;
+    const bound = pack.to ? villageMarket(s, pack.to) : null;
     let deliver = '';
-    if (!to) deliver = `<p class="mk-note">${esc(t('market.none'))}</p>`;
+    if (!to) deliver = `<p class="mk-note">${esc(bound ? fill(t('market.pack_go_to'), { to: loc(bound.name) }) : t('market.none'))}</p>`;
     else if (from && to.id === from.id) deliver = `<p class="mk-note">${esc(t('market.pack_from_here'))}</p>`;
-    else if (from) {
+    else if (pack.to && to.id !== pack.to) {
+      // G143: wrong village for a bound pack
+      deliver = `<p class="mk-note">${esc(fill(t('market.pack_wrong_dest'), { to: bound ? loc(bound.name) : pack.to }))}</p><button type="button" class="mk-b big buy" data-pd="1" disabled>${esc(fill(t('market.pack_deliver'), { n: 0 }))}</button>`;
+    } else if (from) {
       const pay = Math.floor(packPayout(from, to, pack.key, pack.qty) * (1 + marketBonus(s, hasCartNear(s, s.activeId) ? 0.05 : 0)));
       const room = to.stock[pack.key] + pack.qty <= to.cap;
       const paid = villageCanPay(to, pay);
@@ -229,8 +233,14 @@ function packsHtml(game: GameApi, here: string | undefined): string {
       deliver = `<button type="button" class="mk-b big buy" data-pd="1"${room && paid ? '' : ' disabled'}>${esc(fill(t('market.pack_deliver'), { n: pay }))}</button>${why ? `<p class="mk-note">${esc(why)}</p>` : ''}`;
     }
     parts.push(
-      `<div class="mk-card"><span class="mk-ic">${itemIcon(STOCK_ITEM[pack.key])}</span><span class="mk-nm"><b>${esc(
-        fill(t('market.pack_have'), { good: nm(STOCK_ITEM[pack.key]), n: pack.qty, from: from ? loc(from.name) : '?', paid: pack.paid }),
+      `<div class="mk-card" data-pack-to="${esc(pack.to ?? '')}"><span class="mk-ic">${itemIcon(STOCK_ITEM[pack.key])}</span><span class="mk-nm"><b>${esc(
+        fill(t('market.pack_have'), {
+          good: nm(STOCK_ITEM[pack.key]),
+          n: pack.qty,
+          from: from ? loc(from.name) : '?',
+          paid: pack.paid,
+          to: bound ? ` → ${loc(bound.name)}` : '',
+        }),
       )}</b></span></div>${deliver}`,
     );
   } else if (here) {
@@ -309,7 +319,8 @@ export function bindMarket(panel: HTMLElement, game: GameApi, rerender: () => vo
       game.command({ type: 'villageTrade', villageId: near.id, side: d.mb ? 'buy' : 'sell', key: (d.mb ?? d.ms)!, amount: ui.qty, txId: tx(game) });
     } else if (d.pb) {
       const near = marketNear(s);
-      if (near) game.command({ type: 'packBuy', villageId: near.id, key: d.pb, txId: tx(game) });
+      // G143: data-to binds Buy to the route's destination village
+      if (near) game.command({ type: 'packBuy', villageId: near.id, key: d.pb, to: d.to || undefined, txId: tx(game) });
     } else if (d.pd) game.command({ type: 'packDeliver', txId: tx(game) });
     else if (d.ps) game.command({ type: 'packSteal', from: d.ps, txId: tx(game) });
     else if (d.psend) {

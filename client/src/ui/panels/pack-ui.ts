@@ -29,20 +29,27 @@ function vName(g: Game, id: string): string {
   return n ? L(n.ru, n.en) : id;
 }
 
-/** Best delivery village for a pack already on the back (source stock no longer matters). */
-function packDestHint(g: Game, pack: { key: string; from: string; qty: number }): { to: string; dist: number; payout: number; funded: boolean } | null {
+/** Best delivery village for a pack already on the back (source stock no longer matters). Prefer bound `to`. */
+function packDestHint(
+  g: Game,
+  pack: { key: string; from: string; qty: number; to?: string },
+): { to: string; dist: number; payout: number; funded: boolean } | null {
   const from = villageMarket(g.state, pack.from);
   if (!from) return null;
+  const one = (vid: string) => {
+    const to = villageMarket(g.state, vid);
+    if (!to || vid === pack.from) return null;
+    const dist = Math.hypot(from.center.x - to.center.x, from.center.z - to.center.z);
+    if (dist < PACK_MIN_DIST) return null;
+    const payout = Math.floor(packPayout(from, to, pack.key as TradeKey, pack.qty));
+    return { to: vid, dist: Math.round(dist), payout, funded: to.stock.coins >= payout };
+  };
+  // G143: Buy locked a destination — pin / ring / chip follow that village only
+  if (pack.to) return one(pack.to);
   let best: { to: string; dist: number; payout: number; funded: boolean } | null = null;
   for (const v of g.state.villages) {
-    if (v.id === pack.from) continue;
-    const to = villageMarket(g.state, v.id);
-    if (!to) continue;
-    const dist = Math.hypot(from.center.x - to.center.x, from.center.z - to.center.z);
-    if (dist < PACK_MIN_DIST) continue;
-    const payout = Math.floor(packPayout(from, to, pack.key as TradeKey, pack.qty));
-    const funded = to.stock.coins >= payout;
-    const row = { to: v.id, dist: Math.round(dist), payout, funded };
+    const row = one(v.id);
+    if (!row) continue;
     if (
       !best ||
       Number(row.funded) > Number(best.funded) ||
@@ -164,14 +171,15 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
     if (act === 'buy') {
       const near = marketNear(g.state);
       const key = el.dataset.key as TradeKey;
+      const to = el.dataset.to || undefined;
       if (!near || !key) return;
-      // G141: button already greys unfunded rows; refuse anyway if the route lost funding
-      const route = packRoutes(g.state, near.id, 8).find((r) => r.key === key);
+      // G141/G143: button already greys unfunded rows; refuse anyway if the chosen dest lost funding
+      const route = packRoutes(g.state, near.id, 8).find((r) => r.key === key && (!to || r.to === to));
       if (route && !route.funded) {
         localToast(L('У деревни нет монет', 'Village has no coins'));
         return;
       }
-      const ok = g.command({ type: 'packBuy', villageId: near.id, key, txId: txId(g.state.activeId) });
+      const ok = g.command({ type: 'packBuy', villageId: near.id, key, to, txId: txId(g.state.activeId) });
       if (!ok) localToast(L('Пак не взят', 'Could not buy the pack'));
       sig = '';
       return render(g);
@@ -198,7 +206,7 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
     const near = marketNear(s);
     const routes = near && !pack ? packRoutes(s, near.id, 5) : [];
     const next = JSON.stringify({
-      pack: pack ? { key: pack.key, from: pack.from, paid: pack.paid, qty: pack.qty } : null,
+      pack: pack ? { key: pack.key, from: pack.from, to: pack.to ?? null, paid: pack.paid, qty: pack.qty } : null,
       near: near?.id ?? null,
       coins: s.coins,
       routes: routes.map((r) => [r.to, r.key, r.cost, r.payout, r.funded, r.profit]),
@@ -212,12 +220,18 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
       const from = villageMarket(s, pack.from);
       const to = near;
       const item = STOCK_ITEM[pack.key as TradeKey];
+      const bound = pack.to ? vName(g, pack.to) : '';
       let deliverBtn = '';
       let note = '';
       if (!to) {
-        note = `<p class="tf-pack-muted">${L('Идите на другой рынок, чтобы сдать', 'Reach another market to deliver')}</p>`;
+        note = bound
+          ? `<p class="tf-pack-muted">${L('Идите в', 'Go to')} ${esc(bound)}</p>`
+          : `<p class="tf-pack-muted">${L('Идите на другой рынок, чтобы сдать', 'Reach another market to deliver')}</p>`;
       } else if (from && to.id === from.id) {
         note = `<p class="tf-pack-muted">${L('Нужен другой посёлок (не откуда взяли)', 'Need a different village than the source')}</p>`;
+      } else if (pack.to && to.id !== pack.to) {
+        note = `<p class="tf-pack-note bad">${L('Этот пак только для', 'This pack is only for')} ${esc(bound)}</p>`;
+        deliverBtn = `<button type="button" class="tf-pack-go deliver" data-pk="deliver" disabled>${L('Сдать пак', 'Deliver pack')}</button>`;
       } else if (from) {
         const bonus = Math.min(0.5, hasCartNear(s, s.activeId) ? 0.1 : 0);
         const pay = Math.floor(packPayout(from, to, pack.key as TradeKey, pack.qty) * (1 + bonus));
@@ -232,9 +246,9 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
       }
       const cancelBtn = `<button type="button" class="tf-pack-go cancel" data-pk="cancel">${L('Отменить доставку', 'Cancel haul')}</button>`;
       body = `
-        <div class="tf-pack-have" data-pack="${esc(pack.uid)}">
+        <div class="tf-pack-have" data-pack="${esc(pack.uid)}" data-to="${esc(pack.to ?? '')}">
           ${gi(item)} <b>${esc(nameOf(item))} ×${pack.qty}</b>
-          <span>${L('из', 'from')} ${esc(vName(g, pack.from))} · ${L('оплачено', 'paid')} ${pack.paid}¢</span>
+          <span>${L('из', 'from')} ${esc(vName(g, pack.from))}${bound ? ` → ${esc(bound)}` : ''} · ${L('оплачено', 'paid')} ${pack.paid}¢</span>
         </div>
         ${note}
         ${deliverBtn}
@@ -256,7 +270,7 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
                 <small>${L('цена', 'cost')} ${r.cost} → ${L('выплата', 'payout')} ${r.payout} (${r.profit >= 0 ? '+' : ''}${r.profit})
                 ${r.funded ? '' : ` · ${L('нет монет у цели — не бери', 'dest unfunded — do not take')}`}</small>
               </div>
-              <button type="button" data-pk="buy" data-key="${r.key}" ${can ? '' : 'disabled'}>${r.funded ? `${L('Взять', 'Buy')} ${PACK_UNITS}` : L('Нет монет', 'No coins')}</button>
+              <button type="button" data-pk="buy" data-key="${r.key}" data-to="${esc(r.to)}" ${can ? '' : 'disabled'}>${r.funded ? `${L('Взять', 'Buy')} ${PACK_UNITS}` : L('Нет монет', 'No coins')}</button>
             </li>`;
           })
           .join('')}</ul>`;

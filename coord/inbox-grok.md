@@ -123,3 +123,6 @@ WORLD ask done: g81/g97/g99 now assert RU bodies (panel-i18n). Also bag sg chip 
 
 ## G142 | self | 2026-12-05
 FIXED T29-tap-outside: GROK:panelLock no longer ignores `#hud`/root world taps (catcher). Only live `.combat .orb` still swallows. Stick/look stay pe:none under `.panel-open`.
+
+## G143 | self | 2026-12-05
+packBuy binds chosen destination id (TradePack.to). UI Buy passes data-to; Deliver only at that village.

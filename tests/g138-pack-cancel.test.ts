@@ -43,6 +43,7 @@ describe('G138 packCancel', () => {
   it('unblocks a player stuck at a broke destination', () => {
     const { g, s, from, to } = haulGame();
     const env = { events: [] as { type: string; key?: string }[] };
+    // G143: unbound Buy (no `to`) — walk to a broke village and Cancel
     packBuy(s, env as never, { villageId: from.id, key: 'fiber', txId: 'a' });
     s.player.position.x = to.center.x;
     s.player.position.z = to.center.z;

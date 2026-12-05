@@ -64,6 +64,8 @@ export interface TradePack {
   key: TradeKey;
   qty: number;
   from: string;
+  /** G143: village id chosen at Buy — Deliver only pays here. */
+  to?: string;
   paid: number;
   t0: number;
 }
@@ -489,7 +491,13 @@ export function packHasFundedDest(state: GameState, fromId: string, key: TradeKe
   return packRoutes(state, fromId, 32).some((r) => r.key === key && r.funded);
 }
 
-export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: string; key: string; txId?: string }): TradeResult {
+/** G143: best funded destination for a good from `fromId`, or null. */
+export function packBestFundedDest(state: GameState, fromId: string, key: TradeKey): string | null {
+  const r = packRoutes(state, fromId, 32).find((row) => row.key === key && row.funded);
+  return r?.to ?? null;
+}
+
+export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: string; key: string; to?: string; txId?: string }): TradeResult {
   const pid = state.activeId;
   const m = villageMarket(state, cmd.villageId);
   const key = cmd.key as TradeKey;
@@ -512,8 +520,23 @@ export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: stri
     toast(env, 'toast.market_stock', undefined, pid);
     return 'stock';
   }
-  // G141: do not load a pack when no destination village can pay (owner: broke villages must not take orders)
-  if (!packHasFundedDest(state, m.id, key)) {
+  // G143: UI passes `to` to lock Deliver; legacy callers stay unbound but still need some funded dest (G141).
+  const wantTo = typeof cmd.to === 'string' && cmd.to ? cmd.to : null;
+  if (wantTo) {
+    const destM = villageMarket(state, wantTo);
+    if (!destM || wantTo === m.id || dist(m.center, destM.center) < PACK_MIN_DIST) {
+      toast(env, 'toast.pack_same', undefined, pid);
+      return 'bad';
+    }
+    if (destM.stock[key] + PACK_UNITS > destM.cap) {
+      toast(env, 'toast.market_full', undefined, pid);
+      return 'full';
+    }
+    if (!villageCanPay(destM, packPayout(m, destM, key))) {
+      toast(env, 'toast.pack_no_dest_coins', undefined, pid);
+      return 'need';
+    }
+  } else if (!packHasFundedDest(state, m.id, key)) {
     toast(env, 'toast.pack_no_dest_coins', undefined, pid);
     return 'need';
   }
@@ -527,7 +550,15 @@ export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: stri
   state.labor.points -= PACK_LP;
   m.stock[key] -= PACK_UNITS;
   m.stock.coins += cost;
-  mk.packs[pid] = { uid: nextId(state, 'K'), key, qty: PACK_UNITS, from: m.id, paid: cost, t0: state.simTime };
+  mk.packs[pid] = {
+    uid: nextId(state, 'K'),
+    key,
+    qty: PACK_UNITS,
+    from: m.id,
+    ...(wantTo ? { to: wantTo } : {}),
+    paid: cost,
+    t0: state.simTime,
+  };
   toast(env, 'toast.pack_loaded', { n: PACK_UNITS, coins: cost, item: STOCK_ITEM[key] }, pid);
   return 'ok';
 }
@@ -548,6 +579,11 @@ export function packDeliver(state: GameState, env: MarketEnv, cmd: { txId?: stri
   }
   if (!from || to.id === from.id || dist(from.center, to.center) < PACK_MIN_DIST) {
     toast(env, 'toast.pack_same', undefined, pid);
+    return 'bad';
+  }
+  // G143: a pack bought for a chosen village may only be delivered there
+  if (pack.to && to.id !== pack.to) {
+    toast(env, 'toast.pack_wrong_dest', undefined, pid);
     return 'bad';
   }
   if (to.stock[pack.key] + pack.qty > to.cap) {
