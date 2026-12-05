@@ -25,6 +25,7 @@ import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
 import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
 import { craftProf, profGain, profRank } from './professions.ts';
+import { gainXpP2 } from './progression.ts';
 import { moveInUid, moveOutUid } from './container.ts';
 import { playerLoad, type Load } from './weight.ts';
 import {
@@ -335,8 +336,15 @@ export function craftOutput(state: GameState, r: Recipe, qty: number, seed: numb
     wear(h, stationMax(st), 1, st.id, events);
     st.sdur = h.dur;
   }
-  // I8: crafting tools / clothes trains smith / tailor (after the roll, so a rank-up helps the next craft)
-  const learn = () => profGain(state, craftProf(r), Math.max(1, (r.qty > 0 ? r.qty : 1) * qty), events);
+  // I8: crafting trains a profession (after the roll, so a rank-up helps the next craft)
+  // G139: also grant character XP — craft never called gainXp before, so the XP bar looked stuck
+  const units = Math.max(1, (r.qty > 0 ? r.qty : 1) * qty);
+  const learn = () => {
+    profGain(state, craftProf(r), units, events);
+    const xp = Math.max(4, 3 * units + (r.meta?.labor ?? 0));
+    gainXpP2(state, xp, events);
+    events.push({ type: 'toast', key: 'toast.xp_earn', args: { n: xp } });
+  };
   if (!(r.qty > 0) || !isDurable(r.output)) {
     learn();
     return false;

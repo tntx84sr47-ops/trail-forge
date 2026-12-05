@@ -36,7 +36,8 @@ describe('I8 profession data', () => {
     expect(rankFromXp(1e9)).toBe(5);
     expect(craftProf(rec('craft_axe'))).toBe('smith');
     expect(craftProf(rec('craft_trail_boots'))).toBe('tailor');
-    expect(craftProf(rec('craft_bread'))).toBeUndefined();
+    expect(craftProf(rec('craft_bread'))).toBe('forager');
+    expect(craftProf(rec('craft_plank'))).toBe('smith');
     expect(GATHER_PROF).toEqual({ tree: 'woodcutter', stone: 'miner', scrap: 'miner', fiber: 'forager' });
   });
 });

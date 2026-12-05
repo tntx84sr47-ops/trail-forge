@@ -355,6 +355,66 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .v-wages-prof { color: #f0d9a0; }
 .v-wages-empty { margin: 2px 0 8px; font-size: 12px; }
 
+/* G139: Mount prompt (tamed horse) + Family murk tip + XP bar pulse */
+.tf-mount {
+  pointer-events: auto;
+  position: fixed;
+  right: calc(22px + env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 210px);
+  z-index: 120;
+  min-width: 64px;
+  min-height: 58px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #e8c37a;
+  background: radial-gradient(circle at 40% 35%, #6a4a28, #2e1c0e);
+  color: #fff4dc;
+  font: 700 13px Outfit, system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tf-mount[hidden] { display: none !important; }
+.tf-mount.pulse { animation: tf-mount-pulse 1.4s ease-in-out infinite; }
+.tf-mount.mounted { border-color: #a8c4f0; background: radial-gradient(circle at 40% 35%, #3a4a5a, #1a222c); }
+.tf-mount-ico { font-size: 16px; line-height: 1; }
+@keyframes tf-mount-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+  50% { transform: scale(1.06); box-shadow: 0 0 14px rgba(232, 195, 122, .55); }
+}
+
+.tf-murk-tip {
+  pointer-events: none;
+  position: fixed;
+  left: 50%;
+  top: calc(max(10px, env(safe-area-inset-top)) + 72px);
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(28, 12, 36, .88);
+  border: 1px solid rgba(180, 120, 220, .55);
+  color: #f3e6ff;
+  font: 600 13px/1.25 Outfit, system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+  box-shadow: 0 4px 18px rgba(40, 10, 50, .45);
+}
+.tf-murk-tip[hidden] { display: none !important; }
+.tf-murk-tip-ico { margin-right: 6px; }
+
+#hud .bar.xp.xp-pulse i {
+  transition: width .2s ease-out;
+  box-shadow: 0 0 10px rgba(240, 210, 120, .85);
+}
+#hud .bar.xp.xp-pulse {
+  outline: 1px solid rgba(243, 210, 122, .7);
+  outline-offset: 1px;
+}
+
 /* G135: kid rematch reward — big material icon (COMBAT ask) */
 .toast-item .tf-rematch-ico {
   display: inline-flex;

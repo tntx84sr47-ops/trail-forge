@@ -26,6 +26,9 @@ import { mountVillageNear } from './village-near.ts';
 import { mountCalmToggle } from './calm-toggle.ts';
 import { mountToastLog } from './toast-log.ts';
 import { mountSaveUi } from './save-ui.ts';
+import { mountMountPrompt } from './mount-prompt.ts';
+import { mountMurkTip } from './murk-tip.ts';
+import { mountXpPulse } from './xp-pulse.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -57,6 +60,9 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const calmToggle = mountCalmToggle();
   const toastLog = mountToastLog(d.root);
   const saveUi = mountSaveUi(d.root, d.getGame);
+  const mountPrompt = mountMountPrompt(d.root, d.getGame);
+  const murkTip = mountMurkTip(d.root);
+  const xpPulse = mountXpPulse(d.root);
   return {
     update(g) {
       quest.update(g);
@@ -81,6 +87,9 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       calmToggle.update();
       toastLog.update();
       saveUi.update(g);
+      mountPrompt.update(g);
+      murkTip.update(g);
+      xpPulse.update(g);
     },
   };
 }

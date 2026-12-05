@@ -33,7 +33,11 @@ export const GATHER_PROF: Readonly<Record<string, Profession>> = { tree: 'woodcu
 /** Which profession a recipe trains and benefits from (by its category). */
 export function craftProf(r: Pick<Recipe, 'meta'> | undefined): Profession | undefined {
   const cat = r?.meta?.cat;
-  return cat === 'tools' ? 'smith' : cat === 'clothes' ? 'tailor' : undefined;
+  // G139: materials/build also train the smith; food trains the forager — owner saw zero XP on most crafts.
+  if (cat === 'tools' || cat === 'materials' || cat === 'build') return 'smith';
+  if (cat === 'clothes') return 'tailor';
+  if (cat === 'food') return 'forager';
+  return undefined;
 }
 
 export function rankFromXp(xp: number): number {
