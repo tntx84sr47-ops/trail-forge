@@ -53,6 +53,7 @@ import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { seasonFor, stormBoost, photoTarget } from './seasons.ts';
 import { traderQuote, traderSold } from './economy.ts'; // ==== ITEMS ==== E12
+import { saveErrorKey } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import {
   GATHER_LP,
   CART_CAPACITY,
@@ -3002,6 +3003,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           // ==== WORLD begin ====
           if (blob && !saveFitsWorld(blob, worldV)) { pending.push({ type: 'toast', key: 'toast.save_invalid' }); break; } // T-36 A4: never load a v1 world into v2 (or back)
           // ==== WORLD end ====
+          if (!blob) { pending.push({ type: 'toast', key: saveErrorKey(cmd.code) }); break; } // ==== ITEMS ==== I10 say why
           if (!blob) {
             pending.push({ type: 'toast', key: 'toast.save_invalid' });
             break;
