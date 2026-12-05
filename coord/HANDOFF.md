@@ -630,4 +630,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-05 | Grok | G157 tools+horse living+gfx ceiling DONE (owner queue: hands sticks, horse systems, AA/Rust gfx, UI/audio proposals). Shaped axe/pick/sickle/lasso/rifle/net/sling; horse HP+saddlebag 8/40kg slows when heavy; Dash→gallop gait; raised fauna/build LOD + high DPR/grass/trees. docs/OWNER-NEXT-PROPOSALS.md for UI/audio/ultra. e2e+vitest g157.
 
-- 2026-12-05 | Grok | G158 HUD declutter DONE (owner: icons/menus/chat/popups junk vs top games). Analysis canvas; gear strip Bag-only (+bag pulse on craft); panel-open hides horse/near/plate/FPS/minimap/hotbar; #tf-chat-dock 3 lines; FPS only ?perf=1. e2e g158 + g140. Next: G159 icon atlas; audio; PWA/iPhone.
+- 2026-12-05 | Grok | G158 HUD declutter DONE (owner: icons/menus/chat/popups junk vs top games). Analysis canvas; gear strip Bag-only (+bag pulse on craft); panel-open hides horse/near/plate/FPS/minimap/hotbar/orbs; #tf-chat-dock 3 lines; FPS only ?perf=1. e2e g158 + g140.
+- 2026-12-05 | Grok | G159 painted gear placeholders + gallop hoof denser DONE. Empty slots use gi() not emoji; horse StrideClock ×6.2 above 7 m/s. Free iPhone = Safari Add to Home Screen (PWA already). e2e g140. Next: gear-on-body meshes; horse jump/bag UI; audio beds louder; ultra.
