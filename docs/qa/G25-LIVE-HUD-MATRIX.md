@@ -292,6 +292,14 @@ Spec `tests/e2e/g16-two-client.spec.ts`, evidence `docs/qa/g16-two-client.json`,
 
 Result: **4 PASS / 0 FAIL**
 
+## G16b - unique uid parcels
+
+Spec `tests/e2e/g16-uid-parcel.spec.ts`, evidence `docs/qa/g16-uid-parcel.json`, `docs/shots/g16/956x440-en-uid-*.png`. Emulation 956x440 EN.
+
+- Send graded axe uid → Claim restores same uid/g/dur: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
 ## G16 - village post / parcels
 
 Spec `tests/e2e/g16-parcel-post.spec.ts`, evidence `docs/qa/g16-parcel-post.json`, `docs/shots/g16/`. Emulation 956x440 EN. Panel `parcel-ui.ts` on `parcelSend` / `parcelClaim`.

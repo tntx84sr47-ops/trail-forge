@@ -261,6 +261,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-parcel-row.item { justify-content: space-between; padding: 8px; border-radius: 10px; background: rgba(255,255,255,.05); }
 .tf-parcel-row button { min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 13px; }
 .tf-parcel-row button.on { background: rgba(138,164,200,.35); border-color: #8aa4c8; }
+.tf-parcel-row button.uid { border-color: #c4a15a; }
 .tf-parcel-muted { margin: 4px 0; font-size: 13px; opacity: .85; }
 .tf-parcel-foot { flex: none; }
 .tf-parcel-go { width: 100%; min-height: 48px; border-radius: 10px; border: 1px solid #8aa4c8; background: #243a5a; color: #e8f0ff; font: 700 14px Outfit, system-ui, sans-serif; }

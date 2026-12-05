@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "check": "post chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "unique axe listed",
+      "status": "PASS"
+    },
+    {
+      "check": "Send moves uid into parcel with grade/dur",
+      "status": "PASS",
+      "note": "{\"coins\":48,\"inBag\":false,\"parcel\":{\"id\":\"P1\",\"uid\":\"u-axe-g16\",\"g\":2,\"dur\":40,\"item\":\"axe\"},\"claimShown\":true}"
+    },
+    {
+      "check": "Claim control shown for uid parcel",
+      "status": "PASS"
+    },
+    {
+      "check": "Claim restores same uid grade dur",
+      "status": "PASS",
+      "note": "{\"row\":{\"uid\":\"u-axe-g16\",\"g\":2,\"dur\":40,\"id\":\"axe\",\"by\":\"smith\"},\"waiting\":0}"
+    }
+  ],
+  "pass": 5,
+  "fail": 0
+}

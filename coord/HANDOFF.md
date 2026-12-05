@@ -267,3 +267,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G16 village post panel DONE. Send/Claim parcels near market (POSTAGE→treasury). e2e g16-parcel-post 5/5, tsc clean. Emulation. Suggestions: two-client parcel A→B; Lead G45/G46; unique uid parcel send buttons.
 
 - 2026-12-05 | Grok | G16 two-client parcel A→B DONE. e2e g16-two-client 4/4. Suggestions: Lead G45/G46; uid parcel send; physical iPhone post chip stack.
+
+- 2026-12-05 | Grok | G16b unique uid parcels on post panel. Send/claim keeps uid/g/dur/by. e2e g16-uid-parcel 5/5. Lead hook: coord/replies/grok/G16-PARCEL-UID-TYPES.md. Suggestions: Lead G45 create-game equipment?.bag; types.ts uid field.

@@ -1,11 +1,12 @@
 /**
  * G16: village parcel post — send/claim via parcelSend / parcelClaim / parcelsFor (E1).
- * Chip near a market (or when parcels wait for you). Postage POSTAGE coins → village treasury.
+ * Plain stacks and unique uid rows (grade/dur kept). Postage POSTAGE → village treasury.
  */
-import type { Game, GameState } from '@shared/types.ts';
+import type { Game, GameState, InvStack } from '@shared/types.ts';
 import { POSTAGE, marketNear, parcelsFor } from '@shared/market.ts';
 import { itemQty } from '@shared/inventory.ts';
 import { gi } from '../gicon';
+import { ensureItemsCss, gradeChip, gradeName } from './items-art.ts';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 
 export interface ParcelUi {
@@ -23,13 +24,24 @@ function who(state: GameState, id: string): string {
 function bagKinds(state: GameState): { id: string; qty: number }[] {
   const m = new Map<string, number>();
   for (const r of state.inventory) {
-    if (r.uid) continue; // unique rows: send via uid buttons separately
+    if (r.uid) continue;
     m.set(r.id, (m.get(r.id) ?? 0) + r.qty);
   }
   return [...m.entries()].map(([id, qty]) => ({ id, qty })).sort((a, b) => a.id.localeCompare(b.id));
 }
 
+function bagUniq(state: GameState): InvStack[] {
+  return state.inventory.filter((r) => !!r.uid).slice(0, 24);
+}
+
+function rowLabel(r: InvStack): string {
+  const g = r.g ?? 0;
+  const dur = r.dur !== undefined ? ` · ${r.dur}` : '';
+  return `${nameOf(r.id)} · ${gradeName(g)}${dur}`;
+}
+
 export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi {
+  ensureItemsCss();
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.id = 'tf-parcel-chip';
@@ -46,6 +58,7 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
   let to = '';
   let item = 'wood';
   let qty = 5;
+  let uid: string | null = null;
   let sig = '';
 
   const close = () => {
@@ -74,11 +87,20 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
     }
     if (act === 'item') {
       item = el.dataset.id || item;
+      uid = null;
+      sig = '';
+      return render(g);
+    }
+    if (act === 'uid') {
+      uid = el.dataset.id || null;
+      const row = g.state.inventory.find((r) => r.uid === uid);
+      if (row) item = row.id;
       sig = '';
       return render(g);
     }
     if (act === 'qty') {
       qty = Math.max(1, Math.min(50, Number(el.dataset.n) || qty));
+      uid = null;
       sig = '';
       return render(g);
     }
@@ -92,15 +114,12 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
         localToast(L('Выберите получателя', 'Pick a recipient'));
         return;
       }
-      const ok = g.command({
-        type: 'parcelSend',
-        villageId: near.id,
-        to,
-        item,
-        qty,
-        txId: txId(g.state.activeId),
-      });
+      const cmd = uid
+        ? ({ type: 'parcelSend', villageId: near.id, to, item, qty: 1, uid, txId: txId(g.state.activeId) } as never)
+        : { type: 'parcelSend' as const, villageId: near.id, to, item, qty, txId: txId(g.state.activeId) };
+      const ok = g.command(cmd);
       if (!ok) localToast(L('Посылка не ушла', 'Parcel not sent'));
+      else uid = null;
       sig = '';
       return render(g);
     }
@@ -119,7 +138,9 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
     const people = Object.keys(s.players).filter((id) => s.players[id]?.profile !== undefined);
     if (!people.includes(to)) to = people.find((id) => id !== s.activeId) ?? people[0] ?? s.activeId;
     const kinds = bagKinds(s);
-    if (!kinds.some((k) => k.id === item)) item = kinds[0]?.id ?? 'wood';
+    const uniq = bagUniq(s);
+    if (uid && !uniq.some((r) => r.uid === uid)) uid = null;
+    if (!uid && !kinds.some((k) => k.id === item)) item = kinds[0]?.id ?? uniq[0]?.id ?? 'wood';
     const waitingHere = near ? parcelsFor(s, s.activeId, near.id) : [];
     const waitingAll = parcelsFor(s, s.activeId);
     const elsewhere = waitingAll.length - waitingHere.length;
@@ -128,15 +149,19 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
       to,
       item,
       qty,
+      uid,
       coins: s.coins,
       kinds,
-      waiting: waitingAll.map((p) => [p.id, p.village, p.item, p.qty, p.from]),
+      uniq: uniq.map((r) => [r.uid, r.id, r.g, r.dur]),
+      waiting: waitingAll.map((p) => [p.id, p.village, p.item, p.qty, p.from, p.row?.uid, p.row?.g, p.row?.dur]),
     });
     if (next === sig) return;
     sig = next;
 
     const have = itemQty(s.inventory, item as never);
-    const canSend = !!(near && to && item && s.coins >= POSTAGE && have >= qty);
+    const canSend = uid
+      ? !!(near && to && s.coins >= POSTAGE && uniq.some((r) => r.uid === uid))
+      : !!(near && to && item && s.coins >= POSTAGE && have >= qty);
 
     const peopleRow =
       people.length === 0
@@ -149,24 +174,32 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
             .join('')}</div>`;
 
     const itemsRow =
-      kinds.length === 0
+      kinds.length === 0 && uniq.length === 0
         ? `<p class="tf-parcel-muted">${L('Сумка пуста', 'Bag is empty')}</p>`
         : `<div class="tf-parcel-row">${kinds
-            .slice(0, 12)
+            .slice(0, 10)
             .map(
               (k) =>
-                `<button type="button" class="${k.id === item ? 'on' : ''}" data-pv="item" data-id="${esc(k.id)}">${gi(k.id)} ${esc(nameOf(k.id))} ×${k.qty}</button>`,
+                `<button type="button" class="${!uid && k.id === item ? 'on' : ''}" data-pv="item" data-id="${esc(k.id)}">${gi(k.id)} ${esc(nameOf(k.id))} ×${k.qty}</button>`,
+            )
+            .join('')}${uniq
+            .map(
+              (r) =>
+                `<button type="button" class="uid ${r.uid === uid ? 'on' : ''}" data-pv="uid" data-id="${esc(r.uid!)}">${gi(r.id)} ${esc(rowLabel(r))}</button>`,
             )
             .join('')}</div>`;
 
     const list = waitingHere.length
       ? waitingHere
-          .map(
-            (p) => `<div class="tf-parcel-row item" data-parcel="${esc(p.id)}">
-              <span>${gi(p.item)} <b>${esc(nameOf(p.item))} ×${p.qty}</b> · ${esc(who(s, p.from))}</span>
+          .map((p) => {
+            const detail = p.row
+              ? `${gi(p.row.id)} <b>${esc(rowLabel(p.row))}</b> ${gradeChip(p.row)}`
+              : `${gi(p.item)} <b>${esc(nameOf(p.item))} ×${p.qty}</b>`;
+            return `<div class="tf-parcel-row item" data-parcel="${esc(p.id)}" data-uid="${esc(p.row?.uid ?? '')}">
+              <span>${detail} · ${esc(who(s, p.from))}</span>
               <button type="button" data-pv="claim" data-id="${esc(p.id)}">${L('Забрать', 'Claim')}</button>
-            </div>`,
-          )
+            </div>`;
+          })
           .join('')
       : `<p class="tf-parcel-muted">${L('Здесь нет ваших посылок', 'No parcels for you here')}</p>`;
 
@@ -176,6 +209,14 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
           return n ? L(n.ru, n.en) : near.id;
         })()
       : L('далеко', 'far');
+
+    const qtyRow = uid
+      ? `<p class="tf-parcel-muted">${L('Уникальный предмет · 1 шт.', 'Unique item · qty 1')} · ${L('монет', 'coins')} ${s.coins}</p>`
+      : `<div class="tf-parcel-row">
+          <span>${L('кол-во', 'qty')}</span>
+          ${[1, 5, 10].map((n) => `<button type="button" class="${qty === n ? 'on' : ''}" data-pv="qty" data-n="${n}">${n}</button>`).join('')}
+          <span>${L('монет', 'coins')} ${s.coins} · ${L('в сумке', 'have')} ${have}</span>
+        </div>`;
 
     sheet.innerHTML = `
       <div class="tf-parcel-head">
@@ -188,11 +229,7 @@ export function mountParcelUi(root: HTMLElement, getGame: () => Game): ParcelUi 
         ${peopleRow}
         <h4>${L('Что отправить', 'Send')}</h4>
         ${itemsRow}
-        <div class="tf-parcel-row">
-          <span>${L('кол-во', 'qty')}</span>
-          ${[1, 5, 10].map((n) => `<button type="button" class="${qty === n ? 'on' : ''}" data-pv="qty" data-n="${n}">${n}</button>`).join('')}
-          <span>${L('монет', 'coins')} ${s.coins} · ${L('в сумке', 'have')} ${have}</span>
-        </div>
+        ${qtyRow}
         <h4>${L('Ждут здесь', 'Waiting here')}</h4>
         ${list}
         ${elsewhere > 0 ? `<p class="tf-parcel-muted">${L('Ещё в других деревнях', 'Also waiting elsewhere')}: ${elsewhere}</p>` : ''}
