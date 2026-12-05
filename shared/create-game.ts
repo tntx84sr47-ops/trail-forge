@@ -20,6 +20,7 @@ import { captureHit, tickCapture } from './combat/capture.ts';
 import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
 import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
 import { throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso)
+import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 // ==== COMBAT end ====
 import {
@@ -1257,6 +1258,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
         pr.z += pr.vz * dt;
+        if (pr.sling) { if (slingStone(state, pr, { events: pending, heightAt }) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== a stone: sling hit, scares animals, never captures
         let hit = !!hitMobAt(state, pr.x, pr.y, pr.z, pr.kind === 'net' ? 'net' : 'dart', { events: pending, heightAt });
         if (!hit) for (const a of state.animals) {
           if (a.dead) continue;
@@ -2500,6 +2502,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.projectiles.push({
             id: `prj${uid++}`,
             kind: tool === 'net_gun' ? 'net' : 'dart',
+            ...(tool === 'sling' ? { sling: 1 as const } : {}), // ==== COMBAT ==== sling stone
             x: sf.x,
             y: sf.y,
             z: sf.z,
