@@ -14,7 +14,7 @@
  */
 import type { HeightContext } from '../terrain.ts';
 import { navInvalidateRect } from './path.ts';
-import { decodeTile, DELTA_POSTS, DELTA_TILE, type TerrainDelta } from './terrain-delta.ts';
+import { decodeTile, DELTA_POSTS, DELTA_TILE, sanitizeDelta, type TerrainDelta } from './terrain-delta.ts';
 
 const tileKey = (tx: number, tz: number) => (tx + 4096) * 8192 + (tz + 4096);
 
@@ -97,6 +97,13 @@ export interface LiveTerrain {
    * Returns the changed tile keys; the nav cells under them are already reset.
    */
   apply(next: TerrainDelta): string[] | null;
+  /**
+   * Whole-world load (a save opened, a save code imported, a room snapshot restored): take this delta, or none,
+   * whatever its rev, because the save IS the world. The input is untrusted and goes through `sanitizeDelta`; a
+   * malformed delta or one for another world version leaves the base ground. Returns the changed tile keys; the nav
+   * cells under them are reset.
+   */
+  load(d: unknown): string[];
 }
 
 export function createLiveTerrain(base: HeightContext, delta: TerrainDelta | null | undefined = null): LiveTerrain {
@@ -114,6 +121,19 @@ export function createLiveTerrain(base: HeightContext, delta: TerrainDelta | nul
       if (!base.world2 || next.v !== 1 || next.base !== 2 || next.rev <= (cur?.rev ?? 0)) return null;
       const keys = changedTiles(cur, next);
       comp = compile(next, { d: cur, c: comp }); // before `cur` moves on: reuse only tiles equal in both
+      cur = next;
+      for (const k of keys) {
+        const r = tileRect(k);
+        navInvalidateRect(ctx, r.x0, r.z0, r.x1, r.z1);
+      }
+      return keys;
+    },
+    load(d) {
+      const clean = base.world2 ? sanitizeDelta(d) : null;
+      // keep the caller's object when it was already clean (same bytes), so `delta` stays the state's own object
+      const next = clean && JSON.stringify(clean) === JSON.stringify(d) ? (d as TerrainDelta) : clean;
+      const keys = changedTiles(cur, next);
+      comp = compile(next, { d: cur, c: comp });
       cur = next;
       for (const k of keys) {
         const r = tileRect(k);

@@ -467,6 +467,7 @@ export interface GameState {
   seed: number;
   mapId: MapId;
   worldV?: 1 | 2;
+  terrainDelta?: import('./world/terrain-delta.ts').TerrainDelta | null; // ==== WORLD ==== T-36 WE10b earthworks (absent = none)
   timeOfDay: number;
   weather: 'clear' | 'rain' | 'storm' | 'fog';
   wind: number;

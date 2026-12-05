@@ -71,6 +71,27 @@ describe('WE10b live terrain (pure, not wired)', () => {
     expect(changedTiles(a, b).every((k) => a.tiles[k] !== b.tiles[k])).toBe(true);
   });
 
+  it('load: a whole save replaces the delta whatever its rev (older copy, none at all), v1 deltas never', () => {
+    const p = freeSite(8, 6);
+    const a = bakeProject(base, emptyDelta(), p).delta;
+    const b = bakeProject(base, a, { ...p, x: p.x + 40, startY: base(p.x + 43, p.z + 9) }).delta;
+    const live = createLiveTerrain(c, null);
+    live.apply(b);
+    const ref = withTerrainDelta(base, a);
+    expect(live.load(a)).toEqual(changedTiles(b, a)); // an older copy of the world: back to rev 1
+    expect(live.delta).toBe(a);
+    for (let k = 0; k < 200; k++) {
+      const x = p.x - 10 + (k % 20) * 3.1;
+      const z = p.z - 10 + Math.floor(k / 20) * 3.3;
+      expect(live.ctx.heightAt(x, z)).toBe(ref(x, z));
+    }
+    expect(live.load(null)).toEqual(Object.keys(a.tiles).sort());
+    expect(live.delta).toBeNull();
+    expect(live.ctx.heightAt(p.x + 3, p.z + 3)).toBe(base(p.x + 3, p.z + 3));
+    expect(live.load({ ...a, base: 1 as 2 })).toEqual([]);
+    expect(live.delta).toBeNull();
+  });
+
   it('nav cells under changed tiles are re-evaluated: same answers and routes as a fresh grid', () => {
     const p = freeSite(20, 12);
     const live = createLiveTerrain(c, null);

@@ -173,6 +173,7 @@ setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SP
 // ==== WORLD end ====
 // ==== WORLD begin ====
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
+import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -186,7 +187,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   let rng = createRng(seed);
   /** Isolated village PRNG so living-economy stays decoupled from world gameplay RNG. */
   let villageRng = createRng(seed ^ 0x51a11a6e);
-  const terrainCtx = createHeightContext(seed, mapId, worldV);
+  const terrainLive = createLiveTerrain(createHeightContext(seed, mapId, worldV)); // ==== WORLD ==== T-36 WE10b: base + earthworks
+  const terrainCtx = terrainLive.ctx; // ==== WORLD ==== heightAt is one stable function; exactly the base without earthworks
   let { heightAt, waterLevel, lake, camp } = terrainCtx;
 
   const mapAnimals = ANIMALS[mapId];
@@ -3005,6 +3007,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const lastWall = blob.state?.labor?.lastWallMs;
           const laborBefore = blob.state?.labor?.points ?? 0;
           applySaveBlob(state, blob);
+          terrainLive.load(worldV === 2 ? state.terrainDelta : null); // ==== WORLD ==== T-36 WE10b
           state.saveCode = cmd.code;
           if (!cmd.silent) pending.push({ type: 'toast', key: 'toast.save_loaded' });
           const awaySec = typeof lastWall === 'number' ? (Date.now() - lastWall) / 1000 : 0;
@@ -3851,6 +3854,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const target = state as unknown as Record<string, unknown>;
       for (const k of Object.keys(target)) delete target[k];
       Object.assign(target, parsed.state);
+      terrainLive.load(worldV === 2 ? state.terrainDelta : null); // ==== WORLD ==== T-36 WE10b: room snapshot ground
       ensureStory(state, computeStorySites(camp, lake, heightAt, waterLevel));
       ensureQuests(state);
       markVillageLandmarks(state.villages);
@@ -3972,6 +3976,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     } else if (typeof opts.save === 'object') {
       applySaveBlob(state, opts.save as Parameters<typeof applySaveBlob>[1]);
     }
+    terrainLive.load(worldV === 2 ? state.terrainDelta : null); // ==== WORLD ==== T-36 WE10b
   }
   repairAccidentalJacquelineClaim(state, heightAt);
 

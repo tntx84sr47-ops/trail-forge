@@ -89,3 +89,12 @@
   - **D. Later, with WE10c:**
     - whoever receives the earthworks frame on the client calls `terrain.applyDelta(delta)`; `render/terrain.ts` (WORLD) will expose it.
     - **Vegetation owners (`render/glb-forest.ts`, `render/rocks.ts`, grass):** re-place what stands inside the changed tiles, or refuse earthworks over trees. The keys come from `changedTiles(prev, next)`, and the rectangles from `tileRect`.
+
+  - **Done by WORLD itself (2026-12-05), 10 hook lines inside WORLD markers.** CLAUDE.md allows up to 10 lines per stage in a lane's own block, and the owner asked lanes to pick the work themselves.
+    - Placement:
+      - `types.ts`: 1 line;
+      - `save.ts`: 3 lines (the import at the end of the import block);
+      - `create-game.ts`: 6 lines (an import in the WORLD import block, `terrainLive`/`terrainCtx`, and `terrainLive.load(...)` after the initial save load, after `importSave` and in `deserialize` for room snapshots).
+    - `load` is a whole-world load: any rev, untrusted input cleaned through `sanitizeDelta`. Loading an older copy, or a copy without earthworks, therefore puts that world's ground back. `apply` (newer revs only) stays for WE10c commits.
+    - Tests: `tests/world2-we10b-hooks.test.ts`.
+    - Still open for WE10c: the commit command (ITEMS bill, refuse past `DELTA_MAX_TILES`); the frame field on the online client calling `apply` (COMBAT room-sim / Grok client); the terrain `applyDelta`; vegetation (D).
