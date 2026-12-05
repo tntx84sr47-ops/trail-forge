@@ -5,7 +5,8 @@
  *
  *  - `createLiveTerrain(base, delta)` returns a HeightContext of its own (same water, lake, camp and world2 as the
  *    base) whose heightAt is base + delta. The base context and its golden heights are never touched. With no tiles
- *    the heightAt IS the base heightAt (same function, same numbers).
+ *    it returns exactly the base numbers. `ctx.heightAt` is ONE stable function for the life of the game: whoever
+ *    copied it (the game's destructured `heightAt`, `game.heightAt`, client samplers) sees every later `apply`.
  *  - The delta is compiled to numeric tile keys, so a height read inside earthworks costs one Map lookup and a
  *    bilinear step, and a read outside every tile costs one bounding-box test (no string building per call).
  *  - `apply(next)` swaps in a newer delta (rev must grow), returns the keys of the tiles that changed and resets the
@@ -100,11 +101,8 @@ export function createLiveTerrain(base: HeightContext, delta: TerrainDelta | nul
   const baseHeight = base.heightAt;
   let cur: TerrainDelta | null = delta && delta.base === 2 && base.world2 ? delta : null;
   let comp = compile(cur);
-  const withDelta = (x: number, z: number) => {
-    const h = baseHeight(x, z);
-    return comp ? h + compiledAt(comp, x, z) : h;
-  };
-  const ctx: HeightContext = { ...base, heightAt: comp ? withDelta : baseHeight };
+  const heightAt = (x: number, z: number) => (comp ? baseHeight(x, z) + compiledAt(comp, x, z) : baseHeight(x, z));
+  const ctx: HeightContext = { ...base, heightAt };
   return {
     ctx,
     get delta() {
@@ -115,7 +113,6 @@ export function createLiveTerrain(base: HeightContext, delta: TerrainDelta | nul
       const keys = changedTiles(cur, next);
       cur = next;
       comp = compile(next);
-      ctx.heightAt = comp ? withDelta : baseHeight;
       for (const k of keys) {
         const r = tileRect(k);
         navInvalidateRect(ctx, r.x0, r.z0, r.x1, r.z1);

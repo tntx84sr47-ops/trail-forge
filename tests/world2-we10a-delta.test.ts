@@ -11,6 +11,8 @@ import {
   withTerrainDelta,
   type Footprint,
   type ProtectWorld,
+  sanitizeDelta,
+  DELTA_MAX_TILES,
 } from '../shared/world/terrain-delta.ts';
 
 const c = createHeightContext(42, 'moontrail', 2);
@@ -137,5 +139,22 @@ describe('WE10a terrain delta tiles', () => {
     const river = c.world2!.rivers[0]!;
     const q = river.pts[Math.floor(river.pts.length / 2)]!;
     expect(['river', 'waterline', 'road', 'bridge', 'lake']).toContain(footprintProtection({ ...free, x: q.x - 5, z: q.z - 2 }, world));
+  });
+});
+
+describe('WE10b sanitizeDelta (save / frame input)', () => {
+  it('keeps a good delta, drops bad tiles, refuses bad envelopes, never throws', () => {
+    const p = freeSite();
+    const d = bakeProject(base, emptyDelta(), p, 2).delta;
+    expect(sanitizeDelta(JSON.parse(JSON.stringify(d)))).toEqual(d);
+    const good = Object.values(d.tiles)[0]!;
+    const dirty = { ...d, tiles: { ...d.tiles, 'x,1': good, '999,0': good, '1,2': 'AAAA', '3,4': 7, '-0,5': good } };
+    const clean = sanitizeDelta(dirty)!;
+    expect(Object.keys(clean.tiles).sort()).toEqual([...Object.keys(d.tiles), '0,5'].sort());
+    for (const bad of [null, 1, 'x', [], { ...d, v: 2 }, { ...d, base: 1 }, { ...d, rev: -1 }, { ...d, rev: 1.5 }, { ...d, tiles: [] }, { ...d, tiles: null }])
+      expect(sanitizeDelta(bad)).toBeNull();
+    const huge: Record<string, string> = {};
+    for (let k = 0; k <= DELTA_MAX_TILES; k++) huge[`${k % 60},${Math.floor(k / 60)}`] = good;
+    expect(sanitizeDelta({ ...d, tiles: huge })).toBeNull();
   });
 });

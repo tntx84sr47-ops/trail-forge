@@ -19,10 +19,16 @@ function freeSite(len = 20, wid = 8): Footprint {
 }
 
 describe('WE10b live terrain (pure, not wired)', () => {
-  it('no delta: the very same heightAt, base context untouched', () => {
+  it('no delta: exactly the base numbers, base context untouched; heightAt is one stable function', () => {
     const live = createLiveTerrain(c, null);
-    expect(live.ctx.heightAt).toBe(base);
-    expect(createLiveTerrain(c, emptyDelta()).ctx.heightAt).toBe(base);
+    for (let k = 0; k < 300; k++) expect(live.ctx.heightAt(k * 6.1 - 900, 870 - k * 5.3)).toBe(base(k * 6.1 - 900, 870 - k * 5.3));
+    const e = createLiveTerrain(c, emptyDelta());
+    expect(e.ctx.heightAt(12.5, -40.25)).toBe(base(12.5, -40.25));
+    const held = live.ctx.heightAt; // e.g. game.heightAt captured before a commit
+    const pp = freeSite();
+    live.apply(bakeProject(base, emptyDelta(), { ...pp, startY: pp.startY + 2 }).delta);
+    expect(live.ctx.heightAt).toBe(held);
+    expect(held(pp.x + Math.sin(pp.yaw) * 5, pp.z + Math.cos(pp.yaw) * 5)).toBeCloseTo(pp.startY + 2, 1);
     expect(live.ctx).not.toBe(c);
     expect(live.ctx.world2).toBe(c.world2);
     // a v1 context never takes a delta
@@ -30,7 +36,7 @@ describe('WE10b live terrain (pure, not wired)', () => {
     const p = freeSite();
     const d = bakeProject(base, emptyDelta(), p).delta;
     const l1 = createLiveTerrain(v1, d);
-    expect(l1.ctx.heightAt).toBe(v1.heightAt);
+    expect(l1.ctx.heightAt(p.x + 3, p.z + 3)).toBe(v1.heightAt(p.x + 3, p.z + 3));
     expect(l1.apply(d)).toBeNull();
   });
 

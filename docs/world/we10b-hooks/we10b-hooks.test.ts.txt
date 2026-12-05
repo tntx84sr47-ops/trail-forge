@@ -1,0 +1,21 @@
+import { it, expect } from 'vitest';
+import { createGame } from '../shared/create-game.ts';
+import { createHeightContext } from '../shared/terrain.ts';
+import { bakeProject, emptyDelta } from '../shared/world/terrain-delta.ts';
+import { serializeState } from '../shared/save.ts';
+it('hooks', () => {
+  const c = createHeightContext(42, 'moontrail', 2);
+  const g0 = createGame({ seed: 42, worldV: 2 });
+  const s0 = serializeState(g0.state);
+  expect(s0.includes('terrainDelta')).toBe(false);
+  const p = { x: 300, z: 300, yaw: 0, length: 10, width: 8, startY: c.heightAt(300, 300) + 2, grade: 0, crossfall: 0 };
+  const d = bakeProject(c.heightAt, emptyDelta(), p).delta;
+  g0.state.terrainDelta = d;
+  const s1 = serializeState(g0.state);
+  const g1 = createGame({ seed: 42, worldV: 2, save: s1 } as never);
+  expect(g1.state.terrainDelta).toEqual(d);
+  expect(g1.heightAt(300, 305)).toBeCloseTo(p.startY, 1);
+  expect(c.heightAt(300, 305)).not.toBeCloseTo(p.startY, 1);
+  for (let k = 0; k < 30; k++) g1.step();
+  expect(Number.isFinite(g1.state.player.position.y)).toBe(true);
+});

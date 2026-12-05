@@ -312,3 +312,29 @@ export function footprintProtection(p: Footprint, w: ProtectWorld, blend = 2, ex
     }
   return null;
 }
+
+/** Max tiles a world may hold (about 50 large projects; ~400 KB as base64). A longer list is refused, not cut. */
+export const DELTA_MAX_TILES = 512;
+
+/**
+ * WE10b: a delta from a save or a network frame (untrusted) as a clean TerrainDelta, or null. Keeps only well-formed
+ * "tx,tz" keys inside the play square whose tile decodes; refuses wrong versions, a bad rev and oversize deltas.
+ * Never throws, so a damaged save still loads (with its base ground).
+ */
+export function sanitizeDelta(raw: unknown): TerrainDelta | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as { v?: unknown; base?: unknown; rev?: unknown; tiles?: unknown };
+  if (r.v !== 1 || r.base !== 2 || typeof r.rev !== 'number' || !Number.isInteger(r.rev) || r.rev < 0) return null;
+  if (!r.tiles || typeof r.tiles !== 'object' || Array.isArray(r.tiles)) return null;
+  const entries = Object.entries(r.tiles as Record<string, unknown>);
+  if (entries.length > DELTA_MAX_TILES) return null;
+  const lim = Math.ceil(WORLD2_PLAY_HALF / DELTA_TILE);
+  const tiles: Record<string, string> = {};
+  for (const [k, s] of entries) {
+    const m = /^(-?\d{1,3}),(-?\d{1,3})$/.exec(k);
+    if (!m || Math.abs(Number(m[1])) > lim || Math.abs(Number(m[2])) > lim) continue;
+    if (typeof s !== 'string' || !decodeTile(s)) continue;
+    tiles[`${Number(m[1])},${Number(m[2])}`] = s;
+  }
+  return { v: 1, base: 2, rev: r.rev, tiles };
+}
