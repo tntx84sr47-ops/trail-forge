@@ -3,6 +3,7 @@ import type { GearSlot } from '@shared/types.ts';
 
 /**
  * G161: worn equipment as readable body meshes (not wardrobe-only / not invisible).
+ * Chunkier silhouettes so hat / vest / bag / boots / axe read at play camera distance.
  * Sockets live on the adult hero; callers clear + attach clones per equip change.
  */
 const MAT = new Map<string, THREE.MeshStandardMaterial>();
@@ -13,25 +14,28 @@ const mat = (c: string, metal = 0, rough = 0.78) => {
   return m;
 };
 
-const CLOTH = '#6b8cae';
-const HIDE = '#8a5a38';
+const CLOTH = '#5f84a8';
+const CLOTH_DK = '#3d5a78';
+const HIDE = '#9a6640';
 const HIDE_DK = '#5c3a24';
-const LEATHER = '#7a4e2e';
-const BOOT = '#3d2a1c';
-const SOLE = '#1e1610';
-const STRAP = '#c4a574';
+const HIDE_LT = '#b88258';
+const LEATHER = '#8a5530';
+const BOOT = '#2e1e14';
+const SOLE = '#12100c';
+const STRAP = '#d4b078';
+const LINING = '#c8b090';
 
 const box = (w: number, h: number, d: number, c: THREE.Material, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), c);
   m.position.set(x, y, z);
   return m;
 };
-const cyl = (rTop: number, rBot: number, h: number, c: THREE.Material, x = 0, y = 0, z = 0, seg = 10) => {
+const cyl = (rTop: number, rBot: number, h: number, c: THREE.Material, x = 0, y = 0, z = 0, seg = 12) => {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), c);
   m.position.set(x, y, z);
   return m;
 };
-const ball = (r: number, c: THREE.Material, x = 0, y = 0, z = 0, seg = 10) => {
+const ball = (r: number, c: THREE.Material, x = 0, y = 0, z = 0, seg = 12) => {
   const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.max(6, (seg * 0.75) | 0)), c);
   m.position.set(x, y, z);
   return m;
@@ -39,69 +43,109 @@ const ball = (r: number, c: THREE.Material, x = 0, y = 0, z = 0, seg = 10) => {
 
 /** Grade 0–4: slight metal tint on buckles / trim */
 function trim(grade = 0) {
-  if (grade >= 3) return mat('#d4b45a', 0.55, 0.35);
-  if (grade >= 1) return mat('#9a8a6a', 0.35, 0.45);
-  return mat(STRAP, 0.15, 0.55);
+  if (grade >= 3) return mat('#e8c85a', 0.65, 0.32);
+  if (grade >= 1) return mat('#b0a078', 0.4, 0.42);
+  return mat(STRAP, 0.18, 0.52);
 }
 
 const BUILD: Record<string, (grade?: number) => THREE.Object3D> = {
+  // Wide-brim trail hat — reads as a hat from third-person, not a scalp blob
   cloth_hat: (g = 0) => {
     const root = new THREE.Group();
-    root.add(cyl(0.17, 0.18, 0.08, mat(CLOTH), 0, 0.14, 0));
-    root.add(ball(0.175, mat(CLOTH), 0, 0.2, 0, 12));
-    const brim = cyl(0.24, 0.25, 0.02, mat('#5a7a96'), 0, 0.1, 0.02, 12);
+    root.add(cyl(0.2, 0.22, 0.1, mat(CLOTH), 0, 0.16, 0, 14));
+    root.add(ball(0.2, mat(CLOTH), 0, 0.24, 0, 14));
+    // Broad brim (front slightly longer)
+    const brim = cyl(0.32, 0.34, 0.025, mat(CLOTH_DK), 0, 0.11, 0.03, 16);
     root.add(brim);
-    root.add(box(0.06, 0.02, 0.04, trim(g), 0, 0.12, 0.18));
+    // Band + buckle
+    root.add(cyl(0.21, 0.21, 0.035, mat(HIDE_DK), 0, 0.13, 0, 14));
+    root.add(box(0.07, 0.03, 0.05, trim(g), 0, 0.13, 0.22));
+    // Feather / tag so it is not a plain dome
+    const feather = box(0.03, 0.16, 0.02, mat('#d8c8a0'), 0.18, 0.28, -0.02);
+    feather.rotation.z = -0.45;
+    root.add(feather);
     return root;
   },
+  // Open-front hide vest with collar, belt, and shoulder pads
   hide_vest: (g = 0) => {
     const root = new THREE.Group();
-    // Open front vest over the tee — clear chest silhouette
-    root.add(box(0.34, 0.42, 0.2, mat(HIDE), 0, 0.34, 0.02));
-    root.add(box(0.1, 0.36, 0.04, mat(HIDE_DK), -0.12, 0.34, 0.12));
-    root.add(box(0.1, 0.36, 0.04, mat(HIDE_DK), 0.12, 0.34, 0.12));
-    root.add(box(0.32, 0.04, 0.05, trim(g), 0, 0.16, 0.12)); // belt
-    root.add(box(0.04, 0.04, 0.03, trim(g), 0.02, 0.16, 0.15)); // buckle
-    // shoulder caps
-    root.add(box(0.12, 0.06, 0.1, mat(HIDE), -0.2, 0.52, 0));
-    root.add(box(0.12, 0.06, 0.1, mat(HIDE), 0.2, 0.52, 0));
+    // Back panel
+    root.add(box(0.38, 0.48, 0.08, mat(HIDE), 0, 0.36, -0.1));
+    // Front flaps (open gap down the middle)
+    root.add(box(0.14, 0.44, 0.07, mat(HIDE_LT), -0.12, 0.34, 0.14));
+    root.add(box(0.14, 0.44, 0.07, mat(HIDE), 0.12, 0.34, 0.14));
+    // Collar
+    root.add(box(0.36, 0.06, 0.16, mat(HIDE_DK), 0, 0.58, 0.02));
+    // Belt + buckle
+    root.add(box(0.36, 0.055, 0.08, mat(HIDE_DK), 0, 0.14, 0.12));
+    root.add(box(0.05, 0.05, 0.04, trim(g), 0.02, 0.14, 0.17));
+    // Shoulder caps
+    root.add(box(0.14, 0.08, 0.14, mat(HIDE_DK), -0.22, 0.56, 0));
+    root.add(box(0.14, 0.08, 0.14, mat(HIDE_DK), 0.22, 0.56, 0));
+    // Side lacings
+    for (const sx of [-1, 1]) {
+      root.add(box(0.02, 0.28, 0.02, mat(STRAP), sx * 0.2, 0.34, 0.16));
+    }
     return root;
   },
+  // Hide chaps / pants overlay — two thick legs + belt
   hide_pants: (g = 0) => {
     const root = new THREE.Group();
-    // Single overlay hung from hips — thick hide panels + belt
-    root.add(cyl(0.13, 0.11, 0.55, mat(HIDE), -0.07, -0.28, 0.02, 10));
-    root.add(cyl(0.13, 0.11, 0.55, mat(HIDE), 0.07, -0.28, 0.02, 10));
-    root.add(box(0.32, 0.05, 0.16, mat(HIDE_DK), 0, -0.02, 0.02));
-    root.add(box(0.08, 0.03, 0.04, trim(g), 0.1, -0.02, 0.1));
+    root.add(cyl(0.15, 0.12, 0.62, mat(HIDE), -0.09, -0.3, 0.03, 12));
+    root.add(cyl(0.15, 0.12, 0.62, mat(HIDE_LT), 0.09, -0.3, 0.03, 12));
+    // Hip belt
+    root.add(box(0.36, 0.07, 0.2, mat(HIDE_DK), 0, -0.01, 0.03));
+    root.add(box(0.06, 0.04, 0.05, trim(g), 0.12, -0.01, 0.12));
+    // Knee patches
+    root.add(box(0.1, 0.1, 0.06, mat(HIDE_DK), -0.09, -0.42, 0.1));
+    root.add(box(0.1, 0.1, 0.06, mat(HIDE_DK), 0.09, -0.42, 0.1));
     return root;
   },
   leather_gloves: (g = 0) => {
     const root = new THREE.Group();
-    root.add(cyl(0.055, 0.048, 0.12, mat(LEATHER), 0, -0.02, 0, 8));
-    root.add(ball(0.052, mat(LEATHER), 0, -0.09, 0.01, 8));
-    root.add(box(0.04, 0.015, 0.03, trim(g), 0, 0.04, 0.04));
+    // Cuff + hand + fingers stub — reads as a glove, not a wrist band
+    root.add(cyl(0.06, 0.055, 0.1, mat(LEATHER), 0, 0.02, 0, 10));
+    root.add(ball(0.058, mat(LEATHER), 0, -0.08, 0.015, 10));
+    root.add(box(0.08, 0.04, 0.06, mat(HIDE_DK), 0, -0.12, 0.04)); // knuckles
+    root.add(box(0.05, 0.02, 0.04, trim(g), 0, 0.06, 0.05));
     return root;
   },
   trail_boots: (g = 0) => {
     const root = new THREE.Group();
-    const shaft = cyl(0.07, 0.075, 0.16, mat(BOOT), 0, 0.1, 0, 10);
-    root.add(shaft);
-    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.12, 4, 8), mat(BOOT));
+    // Tall shaft
+    root.add(cyl(0.08, 0.085, 0.22, mat(BOOT), 0, 0.14, 0, 12));
+    // Toe box
+    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.14, 4, 10), mat(BOOT));
     shoe.rotation.x = Math.PI / 2;
-    shoe.position.set(0, 0.05, 0.08);
+    shoe.position.set(0, 0.055, 0.1);
     root.add(shoe);
-    root.add(box(0.12, 0.03, 0.26, mat(SOLE), 0, 0.01, 0.07));
-    root.add(box(0.05, 0.02, 0.03, trim(g), 0, 0.12, 0.06));
+    // Thick sole + heel
+    root.add(box(0.14, 0.04, 0.3, mat(SOLE), 0, 0.01, 0.08));
+    root.add(box(0.12, 0.05, 0.08, mat(SOLE), 0, 0.03, -0.04));
+    // Lace plate
+    root.add(box(0.06, 0.1, 0.03, mat(LINING), 0, 0.16, 0.08));
+    root.add(box(0.04, 0.025, 0.035, trim(g), 0, 0.2, 0.09));
     return root;
   },
+  // Full backpack — big enough to read behind the shoulders
   ranger_bag: (g = 0) => {
     const root = new THREE.Group();
-    root.add(box(0.28, 0.34, 0.14, mat(HIDE), 0, 0.32, -0.24));
-    root.add(box(0.22, 0.06, 0.04, mat(HIDE_DK), 0, 0.5, -0.3));
-    root.add(box(0.04, 0.28, 0.03, trim(g), -0.1, 0.32, -0.1)); // strap
-    root.add(box(0.04, 0.28, 0.03, trim(g), 0.1, 0.32, -0.1));
-    root.add(box(0.1, 0.08, 0.06, mat(HIDE_DK), 0, 0.22, -0.32)); // pouch
+    // Main pack body
+    root.add(box(0.34, 0.42, 0.2, mat(HIDE), 0, 0.34, -0.28));
+    // Lid flap
+    root.add(box(0.3, 0.08, 0.22, mat(HIDE_DK), 0, 0.56, -0.3));
+    // Bedroll on top
+    const roll = cyl(0.07, 0.07, 0.32, mat(CLOTH_DK), 0, 0.66, -0.28, 10);
+    roll.rotation.z = Math.PI / 2;
+    root.add(roll);
+    // Shoulder straps
+    root.add(box(0.05, 0.36, 0.04, trim(g), -0.12, 0.34, -0.08));
+    root.add(box(0.05, 0.36, 0.04, trim(g), 0.12, 0.34, -0.08));
+    // Side pouches
+    root.add(box(0.1, 0.14, 0.1, mat(HIDE_LT), -0.22, 0.28, -0.26));
+    root.add(box(0.1, 0.14, 0.1, mat(HIDE_LT), 0.22, 0.28, -0.26));
+    // Buckle on flap
+    root.add(box(0.05, 0.04, 0.03, trim(g), 0, 0.5, -0.4));
     return root;
   },
 };

@@ -82,18 +82,33 @@ test('G161: gear on body + shaped held tool', async () => {
   rec('gear meshes on hero', info.gearNames.length >= 6, JSON.stringify(info.gearNames));
   rec('held tool mesh', info.toolNames.some((n: string) => n.includes('axe')) || info.axeParts >= 3, JSON.stringify(info.toolNames));
 
-  // Orbit-ish: move player near camp and screenshot
+  // Showcase: clear HUD, park companions, face hero for a readable gear shot
   await page.evaluate(() => {
     const tf = (window as any).__tf;
     const st = tf.state;
-    st.player.position.x = 2;
-    st.player.position.z = 4;
-    st.player.yaw = 3.4;
+    st.player.position.x = 0;
+    st.player.position.z = 6;
+    st.player.yaw = Math.PI * 0.15;
+    st.player.pitch = -0.12;
     st.cameraMode = 'third';
+    if (st.companion) {
+      st.companion.x = 80;
+      st.companion.z = 80;
+    }
+    if (st.companions?.jacqueline) {
+      st.companions.jacqueline.x = 80;
+      st.companions.jacqueline.z = 80;
+    }
+    tf.turnHeroAround?.(true);
+    const style = document.createElement('style');
+    style.textContent =
+      '#hud .topbar,#hud .combat,#hud .hotbar,#hud .minimap-wrap,#tf-chat-dock,#tf-horse-aa,#q1-layer,#toastStack,.quest-pin,#hud .stick-wrap{visibility:hidden!important}';
+    document.head.appendChild(style);
   });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(700);
   await page.screenshot({ path: 'docs/shots/g161/gear-body-956x440.png', fullPage: false });
-  rec('screenshot', true, 'docs/shots/g161/gear-body-956x440.png');
+  await page.screenshot({ path: 'docs/shots/g161/gear-showcase-956x440.png', fullPage: false });
+  rec('screenshot', true, 'docs/shots/g161/gear-showcase-956x440.png');
 
   writeFileSync(
     'docs/qa/G161-LIVE-GEAR-MATRIX.md',
