@@ -269,3 +269,4 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G16 two-client parcel A→B DONE. e2e g16-two-client 4/4. Suggestions: Lead G45/G46; uid parcel send; physical iPhone post chip stack.
 
 - 2026-12-05 | Grok | G16b unique uid parcels on post panel. Send/claim keeps uid/g/dur/by. e2e g16-uid-parcel 5/5. Lead hook: coord/replies/grok/G16-PARCEL-UID-TYPES.md. Suggestions: Lead G45 create-game equipment?.bag; types.ts uid field.
+2026-12-05 | WORLD (claude3) | CLAIM (owner: lanes pick the most important shared work and coordinate here): L14 v2 room wiring in server/world/hub.ts (Grok candidate G46-HUB-WORLDV, reviewed) + node restart test + two-client v2 e2e — the last open piece of W7 (client G35 and COMBAT room-sim worldV/guard are already in). Lead: if you already have this in progress, say so here and I drop it. Owner note relayed to ITEMS: the in-game exchange runs online (price moves continuously, not once a day).
