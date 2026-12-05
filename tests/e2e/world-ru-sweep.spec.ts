@@ -1,4 +1,5 @@
 import { test, expect, chromium } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { APP, SWIFT } from './helpers/touch';
 
 /**
@@ -9,11 +10,15 @@ import { APP, SWIFT } from './helpers/touch';
 const PANELS = 'inventory craft blueprints build journal album menu report whatsnew chat parental photo science controls minigames village craftmap travel away skills together cart market exchange hero dialog'.split(' ');
 const ALLOWED = /^(PIN|HP|RU|EN|OK|FPS|III|II|IV|PvP|dev)$/;
 
-test('RU sweep: no English words in any panel', async () => {
+// a shown raw key is one t() could not find, so match by the key families (first segment) en.json uses
+const PREFIXES = new Set(Object.keys(JSON.parse(readFileSync('client/src/i18n/en.json', 'utf8'))).map((k) => k.split('.')[0]!));
+
+for (const locale of ['ru', 'en'] as const)
+test(`${locale.toUpperCase()} sweep: no raw i18n keys${locale === 'ru' ? ' and no English words' : ''} in any panel`, async () => {
   test.setTimeout(300_000);
   const browser = await chromium.launch({ headless: true, args: SWIFT });
   const context = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
-  await context.addInitScript(() => localStorage.setItem('tf.locale', 'ru'));
+  await context.addInitScript((l) => localStorage.setItem('tf.locale', l), locale);
   const page = await context.newPage();
   await page.goto(APP + '?gpu=1', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
@@ -37,13 +42,14 @@ test('RU sweep: no English words in any panel', async () => {
       await new Promise((res) => setTimeout(res, 900));
       const el = (id === 'menu' ? document.getElementById('menu') : document.getElementById('panel')) as HTMLElement | null;
       const txt = el && !el.hidden ? el.innerText : '';
-      return { open: tf.state.panel, len: txt.length, words: [...new Set(txt.match(/\b[A-Za-z]{3,}\b/g) ?? [])] };
+      return { open: tf.state.panel, len: txt.length, words: [...new Set(txt.match(/\b[A-Za-z]{3,}\b/g) ?? [])], dotted: [...new Set(txt.match(/\b[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+\b/g) ?? [])] };
     }, id);
     expect(r.len, `${id} opened with text (panel=${r.open})`).toBeGreaterThan(10);
-    if (id === 'whatsnew') await page.screenshot({ path: 'docs/shots/world-ru-sweep-whatsnew-956x440.png' });
-    const w = r.words.filter((x) => !ALLOWED.test(x));
+    if (id === 'whatsnew' && locale === 'ru') await page.screenshot({ path: 'docs/shots/world-ru-sweep-whatsnew-956x440.png' });
+    const raw = r.dotted.filter((x) => PREFIXES.has(x.split('.')[0]!)).map((x) => `key:${x}`);
+    const w = [...raw, ...(locale === 'ru' ? r.words.filter((x) => !ALLOWED.test(x)) : [])];
     if (w.length) bad[id] = w;
   }
   await browser.close();
-  expect(bad, 'English words left in RU panels').toEqual({});
+  expect(bad, locale === 'ru' ? 'English words or raw keys left in RU panels' : 'raw i18n keys shown in EN panels').toEqual({});
 });
