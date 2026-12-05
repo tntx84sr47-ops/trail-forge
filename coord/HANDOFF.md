@@ -427,3 +427,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-05 | Grok | G99 controls EN gap documented. Panel opens; h3 still Controls; body EN. Candidate already G83-CONTROLS-RU-BODY.md. e2e g99-controls-title-ru 5/5. Suggestions: Lead GROK:controls+parental+photo; WORLD give?uid; L12.
 
+
+- 2026-12-05 | Grok | G100 freight board tab DONE (ITEMS E11 ask). board-ui Заказы|Груз; frQuote hints; post escrow wood+pay → «Мои грузы»/Снять. e2e g100-freight-board-ru 11/11 (+ g64 7/7). Suggestions: Lead parental+controls+photo GROK; WORLD give?uid; two-client frAccept/frDeliver e2e; L12.

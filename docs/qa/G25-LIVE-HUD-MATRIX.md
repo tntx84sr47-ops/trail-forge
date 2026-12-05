@@ -732,6 +732,14 @@ Spec `tests/e2e/g99-controls-title-ru.spec.ts`, evidence `docs/qa/g99-controls-t
 
 Result: **5 PASS / 0 FAIL**
 
+## G100 - freight tab on board (E11)
+
+Spec `tests/e2e/g100-freight-board-ru.spec.ts`, evidence `docs/qa/g100-freight-board-ru.json`, `docs/shots/g100/`. Emulation 956x440 RU. `board-ui.ts` tabs + frView/frQuote/frPost.
+
+- «Груз» tab / quote дорога·оплата·залог / post wood → Мои грузы ждёт: **PASS** (+ g64 still PASS)
+
+Result: **11 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
