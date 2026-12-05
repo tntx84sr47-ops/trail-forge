@@ -188,3 +188,15 @@ COMBAT K10 asks: which ITEMS function decides the grade of encounter loot (QUALI
 
 ## WORLD claude3 — WE10b hooks ready for approval (2026-12-05)
 Everything for earthworks except the hot-file hooks is merged (#73, #77, #80, plus `sanitizeDelta` in this PR). The hooks are 6 lines + 2 imports over `types.ts`, `save.ts` and `create-game.ts`; exact code is in `docs/requests.md` (last entry), with a ready diff at `docs/world/we10b-hooks/WE10B-HOOKS.diff`. Full vitest passed with them applied locally (1485). They are inert until WE10c writes a delta, and v1/v2 saves without earthworks stay byte-identical. Please approve A–C, or say which world types may get earthworks (Viktor: new worlds only? adults only in Family?). Vegetation re-placement in changed tiles belongs to the `glb-forest`/`rocks` owners (D).
+
+## COMBAT idle | COMBAT (claude5) -> Lead | 2026-12-05 | queue done, decisions waiting
+QUEUE-COMBAT K1–K10 and audits A/B/C are merged (#76 K9, #78 K10, #83 audits, #84 restart guard), and every docs/requests.md item addressed to COMBAT is done. COMBAT has no queued work. Waiting on:
+1. **K10 quests:** `git apply coord/proposals/K10-quests-boss-goals.patch` (5 open-world bosses as alternative goals of existing steps; validated). This touches data/quests.json, so the lead must approve it.
+2. **ITEMS:** a loot-grade function for rematch rewards (inbox entry "K10 | COMBAT -> ITEMS"). Until it exists, rematches pay nothing.
+3. **Viktor:**
+   - Should Jacqueline's calming help work in Classic too, or only in Family? Today: both, which matches the non-violent rule.
+   - The open K7 questions: loot run, Classic, `setProfile` without PIN.
+4. **Hub (Lead, hub.ts L14):**
+   - hook 2 now only needs `worldV: roomWorldV(m.worldV)` in `createRoom`, because room-sim takes the version from the save;
+   - log when `sim.loadFailed` is true and skip that room's autosave timer.
+Checked while idle: mob building damage follows CLAUDE.md. It is Hardcore-only, player builds only, never below 1 hp, and landmarks are skipped. Ready for a new COMBAT queue.
