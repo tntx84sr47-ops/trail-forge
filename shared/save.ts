@@ -6,6 +6,7 @@ import { isProfileId } from './profiles.ts';
 import { migrateStory } from './story.ts';
 import { ensureMarket } from './market.ts';
 import { applyItemsSave } from './migrate/items-save.ts'; // ==== ITEMS ====
+import { guardSaveBlob } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import { loadDungeons, saveDungeons } from './combat/dungeons.ts'; // ==== COMBAT ====
 import { sanitizeDelta } from './world/terrain-delta.ts'; // ==== WORLD ==== T-36 WE10b
 
@@ -141,6 +142,7 @@ export function deserializeSave(code: string): SaveBlob | null {
     const raw = decodeSaveCode(code.trim());
     const parsed = JSON.parse(raw) as SaveBlob;
     if (!parsed || typeof parsed.v !== 'number') return null;
+    if (!guardSaveBlob(parsed)) return null; // ==== ITEMS ==== I10 drop wrong-typed fields before they reach applySaveBlob
     return migrateSave(parsed);
   } catch {
     return null;
