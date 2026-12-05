@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { MAX_MOBS } from '../shared/combat/mobs.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
+import { downs } from '../shared/combat/hardcore.ts';
 
 type V = { hp: number };
 type P = { position: { x: number; y: number; z: number } };
@@ -57,5 +58,50 @@ describe('B1 K8 on the v2 world', () => {
     expect(nightMinutesWithMobs / nightMinutes).toBeGreaterThanOrEqual(0.5);
     expect(minAnimals).toBeGreaterThanOrEqual(Math.floor(animals0 * 0.5));
     expect(minHp).toBeGreaterThan(0);
+  }, 600_000);
+
+  it('30-minute Hardcore soak, v2 room: the night Murk finds members in the dark (K8b prowl); knock-outs keep every item; an offline member is never touched', async () => {
+    const r = new RoomSim({ seed: 17, worldV: 2, hardcore: true });
+    const ids = ['ann', 'bob', 'max'];
+    ids.forEach((id) => r.join(id, { profile: 'adult', char: 'hero' }));
+    const st = r.game.state;
+    expect(st.familyMode).toBe(false);
+    type Slice = { player: P; vitals: V; inventory: unknown; equipment: unknown };
+    const member = (id: string) => (id === st.activeId ? { player: st.player as P, vitals: st.vitals as V, inventory: st.inventory, equipment: st.equipment } : (st.slices![id] as unknown as Slice));
+    // Every item id and count, plus worn gear (ITEMS tags a starting tool with grade / dur / uid lazily: not a change).
+    const bag = (id: string) => JSON.stringify({ inv: (member(id).inventory as Array<{ id: string; qty: number }>).map((it) => `${it.id}×${it.qty}`), eq: member(id).equipment });
+    const bags0 = Object.fromEntries(ids.map((id) => [id, bag(id)]));
+    const kos: Record<string, number> = {};
+    let maxMobs = 0, maxSnap = '';
+    for (let s = 0; s < 30 * 60; s++) {
+      if (s === 600) {
+        r.leave('max'); // sleeps where it stands, in the dark
+        maxSnap = JSON.stringify({ pos: member('max').player.position, hp: member('max').vitals.hp });
+      }
+      ids.forEach((id, i) => {
+        if (id === 'max' && s >= 600) return;
+        // walk out for a minute, then stand still in the dark
+        const a = i * 2.1;
+        r.command(id, s < 60 ? { type: 'move', x: Math.sin(a), z: Math.cos(a) } : { type: 'move', x: 0, z: 0 });
+      });
+      r.advance(1);
+      const out = r.takeEvents();
+      for (const [pid, list] of Object.entries(out.byPlayer)) for (const e of list) if (e.type === 'toast' && (e as { key: string }).key === 'toast.knocked_out') kos[pid] = (kos[pid] ?? 0) + 1;
+      maxMobs = Math.max(maxMobs, st.combat?.mobs?.length ?? 0);
+      for (const id of ids) {
+        const m = member(id);
+        expect(Number.isFinite(m.player.position.x) && Number.isFinite(m.player.position.z)).toBe(true);
+        expect(m.vitals.hp).toBeGreaterThan(0);
+      }
+      if (s > 600) expect(JSON.stringify({ pos: member('max').player.position, hp: member('max').vitals.hp })).toBe(maxSnap);
+      if (s % 60 === 59) await new Promise((res) => setImmediate(res));
+    }
+    console.log(`B1 K8b v2 Hardcore soak 30 min: max mobs ${maxMobs}, knock-outs ${JSON.stringify(kos)}, downs ${JSON.stringify(downs(st))}`);
+    expect(maxMobs).toBeLessThanOrEqual(MAX_MOBS);
+    expect((kos.ann ?? 0) + (kos.bob ?? 0)).toBeGreaterThan(0); // before K8b: 0 (nobody was ever found)
+    expect(kos.max ?? 0).toBe(0);
+    // Respawned at the camp, members are not hunted again (fire light): at most one knock-out per member here.
+    for (const id of ids) expect(kos[id] ?? 0).toBeLessThanOrEqual(1);
+    for (const id of ids) expect(bag(id)).toBe(bags0[id]);
   }, 600_000);
 });
