@@ -4,7 +4,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { GATHER_PROF, PROF_GATHER, profRank, type Profession } from '@shared/professions.ts';
-import { t } from '../../i18n';
+import { getLocale, t } from '../../i18n';
 import { esc } from './text.ts';
 
 const ICON: Record<Profession, string> = {
@@ -50,7 +50,8 @@ export function mountGatherProf(root: HTMLElement): GatherProfUi {
       }
       const rank = profRank(g.state, p);
       const pct = Math.round(rank * PROF_GATHER * 100);
-      const next = `${p}:${rank}:${n.kind}`;
+      // ITEMS I11: locale must be in the cache key or a live RU↔EN switch keeps the old words
+      const next = `${getLocale()}:${p}:${rank}:${n.kind}`;
       if (next === sig && !el.hidden) return;
       sig = next;
       el.hidden = false;

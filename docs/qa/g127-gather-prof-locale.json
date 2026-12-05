@@ -1,0 +1,21 @@
+{
+  "rows": [
+    {
+      "check": "badge visible",
+      "status": "PASS",
+      "note": "🪓Woodcutter · rank 3/5 · +15%"
+    },
+    {
+      "check": "label changed on lang tap",
+      "status": "PASS",
+      "note": "{\"first\":\"🪓Woodcutter · rank 3/5 · +15%\",\"second\":\"🪓Лесоруб · ранг 3/5 · +15%\"}"
+    },
+    {
+      "check": "switched script",
+      "status": "PASS",
+      "note": "🪓Лесоруб · ранг 3/5 · +15%"
+    }
+  ],
+  "first": "🪓Woodcutter · rank 3/5 · +15%",
+  "second": "🪓Лесоруб · ранг 3/5 · +15%"
+}

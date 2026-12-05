@@ -952,6 +952,15 @@ COMBAT ask: Classic/Hardcore sling shows `#reticle` ring (GROK:slingReticle); Fa
 
 Result: **1 PASS / 0 FAIL**
 
+## G127 - sawmill jobQuote + gather-prof locale + e1 stock slack
+
+ITEMS E08b/I11/audit asks: sawmill foot shows `jobQuote` (wood −N, coins −W, planks +2N, ETA; Start sends `quote:{wage,n}`; need greys Start); gather-prof cache key includes `getLocale()`; e1-market stock assert `> stock0` (village consume during slow e2e). Specs `tests/e2e/g127-sawmill-quote.spec.ts`, `tests/e2e/g127-gather-prof-locale.spec.ts`.
+
+- quote + Start + need @956 EN: **PASS**
+- gather-prof live RU↔EN: **PASS**
+
+Result: **2 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

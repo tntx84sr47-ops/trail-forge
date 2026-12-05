@@ -3,7 +3,7 @@
  * queue / ETA / crew / Start / Cancel / Claim. Commands go through shared production via ItemsCommand.
  */
 import type { Game } from '@shared/types.ts';
-import { jobView, sitesOf } from '@shared/production.ts';
+import { jobQuote, jobView, sitesOf } from '@shared/production.ts';
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 
@@ -67,8 +67,25 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
       return render(g);
     }
     if (act === 'start') {
-      const r = g.command({ type: 'jobStart', site: openSite, units, txId: txId(g.state.activeId) });
-      if (!r) localToast(L('Не удалось запустить пилораму', 'Could not start the sawmill job'));
+      const q = jobQuote(g.state, openSite, units);
+      const r = g.command({
+        type: 'jobStart',
+        site: openSite,
+        units,
+        quote: { wage: q.wage, n: q.out.n },
+        txId: txId(g.state.activeId),
+      });
+      if (!r) {
+        const why =
+          q.reason === 'far'
+            ? L('Подойди ближе к пилораме', 'Get closer to the sawmill')
+            : q.reason === 'limit'
+              ? L('Слишком много твоих заказов', 'Too many of your jobs here')
+              : q.reason === 'need'
+                ? L('Нужны дерево и монеты по смете', 'Need wood and coins for the quote')
+                : L('Не удалось запустить пилораму', 'Could not start the sawmill job');
+        localToast(why);
+      }
       sig = '';
       return render(g);
     }
@@ -92,18 +109,38 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
     if (!site || !site.near) return close();
     const wood = g.state.inventory.filter((r) => r.id === 'wood' && r.uid === undefined && r.g === undefined && r.dur === undefined).reduce((a, r) => a + r.qty, 0);
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
+    const q = jobQuote(g.state, openSite, units);
     const next = [
       openSite,
       units,
       wood,
       site.stored,
       boxN,
+      q.ok,
+      q.reason ?? '',
+      q.wage,
+      q.out.n,
+      q.eta,
+      q.crew,
       view.jobs.map((j) => `${j.id}:${j.state}:${j.done}/${j.units}:${j.eta}`).join(','),
       view.crew.map((c) => c.id + c.profession).join(','),
       L('x', 'x'),
     ].join('|');
     if (next === sig) return;
     sig = next;
+    const why =
+      q.reason === 'far'
+        ? L('далеко', 'too far')
+        : q.reason === 'need'
+          ? L('нужны ресурсы', 'need resources')
+          : q.reason === 'limit'
+            ? L('лимит заказов', 'job limit')
+            : q.reason === 'bad'
+              ? L('нельзя', 'not allowed')
+              : '';
+    const quoteLine = `${gi('wood')} −${q.inputs.wood ?? units} · ${L('монеты', 'coins')} −${q.wage} · ${gi(q.out.item || 'plank')} +${q.out.n} · ETA ~${q.eta}s${
+      q.crew === 0 ? ` · ${L('ждёт бригаду', 'waits for crew')}` : ''
+    }${why ? ` · ${why}` : ''}`;
     const crew =
       view.crew.length === 0
         ? `<p class="tf-site-note">${L('Ждём работников деревни…', 'Waiting for village workers…')}</p>`
@@ -156,7 +193,8 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
           ${[1, 3, 10].map((n) => `<button type="button" class="${units === n ? 'on' : ''}" data-sm="u" data-n="${n}">${n}</button>`).join('')}
           <span>${L('в сумке', 'in bag')} ${wood} ${gi('wood')}</span>
         </div>
-        <button type="button" class="tf-site-go" data-sm="start" ${wood < units ? 'disabled' : ''}>${L('Запустить', 'Start')} ×${units}</button>
+        <p class="tf-site-muted" data-sm-quote="1">${quoteLine}</p>
+        <button type="button" class="tf-site-go" data-sm="start" ${q.ok ? '' : 'disabled'} title="${esc(why)}">${L('Запустить', 'Start')} ×${units}</button>
         <button type="button" class="tf-site-go claim" data-sm="claim" ${boxN <= 0 ? 'disabled' : ''}>${L('Забрать', 'Claim')}</button>
       </div>`;
   }

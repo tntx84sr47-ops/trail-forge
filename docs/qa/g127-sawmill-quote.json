@@ -1,0 +1,55 @@
+{
+  "rows": [
+    {
+      "check": "sawmill chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "quote shows wood −3",
+      "status": "PASS",
+      "note": " −3 · coins −1 ·  +6 · ETA ~5s"
+    },
+    {
+      "check": "quote shows coins wage",
+      "status": "PASS",
+      "note": " −3 · coins −1 ·  +6 · ETA ~5s"
+    },
+    {
+      "check": "quote shows planks +6",
+      "status": "PASS",
+      "note": " −3 · coins −1 ·  +6 · ETA ~5s"
+    },
+    {
+      "check": "quote shows ETA",
+      "status": "PASS",
+      "note": " −3 · coins −1 ·  +6 · ETA ~5s"
+    },
+    {
+      "check": "Start enabled with wood+coins",
+      "status": "PASS",
+      "note": "{\"q\":\" −3 · coins −1 ·  +6 · ETA ~5s\",\"startEnabled\":true,\"startText\":\"Start ×3\"}"
+    },
+    {
+      "check": "Start reserves wood and wage via quote",
+      "status": "PASS",
+      "note": "{\"before\":{\"wood\":12,\"coins\":50,\"jobs\":0},\"after\":{\"wood\":9,\"coins\":49,\"jobs\":1,\"esc\":1,\"units\":3,\"outHint\":6}}"
+    },
+    {
+      "check": "job escrow matches quote wage",
+      "status": "PASS",
+      "note": "{\"wood\":9,\"coins\":49,\"jobs\":1,\"esc\":1,\"units\":3,\"outHint\":6}"
+    },
+    {
+      "check": "need greys Start",
+      "status": "PASS",
+      "note": "{\"q\":\" −3 · coins −1 ·  +6 · ETA ~5s · need resources\",\"disabled\":true,\"title\":\"need resources\"}"
+    },
+    {
+      "check": "need reason on quote",
+      "status": "PASS",
+      "note": " −3 · coins −1 ·  +6 · ETA ~5s · need resources"
+    }
+  ],
+  "pass": 10,
+  "fail": 0
+}
