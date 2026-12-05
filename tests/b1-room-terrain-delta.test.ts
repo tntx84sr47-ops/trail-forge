@@ -7,6 +7,11 @@ import { RoomSim } from '../server/world/room-sim.ts';
 import { applyWire } from '../server/world/wire.ts';
 import { DELTA_POSTS, decodeTile, emptyDelta, encodeTile, type TerrainDelta } from '../shared/world/terrain-delta.ts';
 import type { Json } from '../shared/index.ts';
+import { addItem } from '../shared/inventory.ts';
+import { EW, earthCircles, earthworkQuote, edgeSurvey } from '../shared/earthworks-bill.ts';
+import { earthCtxForGame } from '../shared/world/earthworks-hook.ts';
+import { footprintProtection, type Footprint } from '../shared/world/terrain-delta.ts';
+import { createHeightContext } from '../shared/terrain.ts';
 
 const td = (j: Json): TerrainDelta | undefined => (j as unknown as { terrainDelta?: TerrainDelta }).terrainDelta;
 
@@ -60,5 +65,55 @@ describe('earthworks over the room wire', () => {
     const back = new RoomSim({ seed: 11, save: r.save() });
     expect(back.loadFailed).toBe(false);
     expect(back.game.state.terrainDelta).toEqual(d);
+  });
+
+  it('WORLD ask (inbox 2026-12-05): a real `earthwork` command from a guest member is accepted by the room; the server ground and every phone follow', () => {
+    const SEED = 42;
+    const r = new RoomSim({ seed: SEED, worldV: 2 });
+    r.join('host', { profile: 'adult', char: 'hero' });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    const reps: Record<string, Json> = { host: r.addViewer('host').state as Json, ann: r.addViewer('ann').state as Json };
+    const step = () => {
+      r.advance(0.25);
+      r.takeEvents();
+      for (const id of Object.keys(reps)) {
+        const w = r.frame(id);
+        if (w) reps[id] = applyWire(reps[id]!, w);
+      }
+    };
+    step();
+    // ann's own bag pays the bill (slice inventory)
+    const st = r.game.state;
+    const annInv = st.activeId === 'ann' ? st.inventory : st.slices.ann!.inventory;
+    const annLabor = st.activeId === 'ann' ? st.labor : st.slices.ann!.labor;
+    addItem(annInv, 'stone' as never, 500);
+    addItem(annInv, 'plank' as never, 300);
+    if (!annInv.some((x) => x.id === 'pick')) annInv.push({ id: 'pick' as never, qty: 1 });
+    annLabor.points = 200;
+    const base = createHeightContext(SEED, 'moontrail', 2);
+    const ctx = earthCtxForGame(r.game)!;
+    let p: Footprint | null = null;
+    for (let z = -600; z <= 600 && !p; z += 37)
+      for (let x = -600; x <= 600 && !p; x += 41) {
+        const c: Footprint = { x, z, yaw: 0.3, length: 20, width: 8, startY: Math.round((base.heightAt(x, z) + 0.5) * 100) / 100, grade: 0, crossfall: 0 };
+        if (footprintProtection(c, ctx.protect, EW.blend, earthCircles(st))) continue;
+        if (edgeSurvey(base.heightAt, { ...c, startY: base.heightAt(x, z) }).maxStep < 0.4) p = c;
+      }
+    expect(p).toBeTruthy();
+    // the quote hash covers the ground and the footprint (the bill itself is checked against ann's bag when her command runs)
+    const bagOf = (id: string) => (st.activeId === id ? st.inventory : st.slices[id]!.inventory);
+    const stoneOf = (id: string) => bagOf(id).filter((x) => x.id === 'stone').reduce((n, x) => n + x.qty, 0);
+    const annStone0 = stoneOf('ann');
+    const hostStone0 = stoneOf('host');
+    const h0 = r.game.heightAt(p!.x, p!.z);
+    const hash = earthworkQuote(st, earthCtxForGame(r.game)!, p!).hash!;
+    r.command('ann', { type: 'earthwork', p: p!, hash, txId: 'room-ew-1' } as never);
+    for (let k = 0; k < 4; k++) step();
+    expect(st.terrainDelta?.rev).toBe(1);
+    expect(Math.abs(r.game.heightAt(p!.x, p!.z) - p!.startY)).toBeLessThan(0.05);
+    expect(r.game.heightAt(p!.x, p!.z)).not.toBe(h0);
+    for (const id of Object.keys(reps)) expect(td(reps[id]!)).toEqual(st.terrainDelta);
+    expect(stoneOf('host')).toBe(hostStone0); // the guest's own bag paid
+    expect(stoneOf('ann')).toBeLessThanOrEqual(annStone0);
   });
 });
