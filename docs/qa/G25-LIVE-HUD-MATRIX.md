@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G16 - village post / parcels
+
+Spec `tests/e2e/g16-parcel-post.spec.ts`, evidence `docs/qa/g16-parcel-post.json`, `docs/shots/g16/`. Emulation 956x440 EN. Panel `parcel-ui.ts` on `parcelSend` / `parcelClaim`.
+
+- Chip → Send to self (postage 2) → Claim returns wood: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
 ## G15 - village NPC badge on exchange book
 
 Spec `tests/e2e/g15-npc-badge.spec.ts`, evidence `docs/qa/g15-npc-badge.json`, `docs/shots/g15/`. Emulation 956x440 EN. Panel marks `npc:<hub>` depth levels and shows E07 plan note.

@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "check": "post chip visible at market",
+      "status": "PASS"
+    },
+    {
+      "check": "chip opens post sheet",
+      "status": "PASS"
+    },
+    {
+      "check": "Send pays postage and parks parcel",
+      "status": "PASS",
+      "note": "{\"setup\":{\"coins\":100,\"wood\":20,\"pid\":\"p1\",\"village\":\"lakeside\"},\"sent\":{\"coins\":98,\"wood\":15,\"waiting\":1,\"id\":\"P1\"}}"
+    },
+    {
+      "check": "Claim control listed",
+      "status": "PASS"
+    },
+    {
+      "check": "Claim returns wood to bag",
+      "status": "PASS",
+      "note": "{\"wood\":20,\"waiting\":0,\"coins\":98}"
+    }
+  ],
+  "pass": 5,
+  "fail": 0
+}
