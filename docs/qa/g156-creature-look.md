@@ -1,9 +1,9 @@
 # G156 creature look
 
-- PASS deer_4_leg_pivots — {"legPivots":4,"meshCount":25,"size":{"x":2.1,"y":2.03,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
-- PASS deer_has_head_tail — {"legPivots":4,"meshCount":25,"size":{"x":2.1,"y":2.03,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
-- PASS deer_no_upright_horn_sticks — {"legPivots":4,"meshCount":25,"size":{"x":2.1,"y":2.03,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
-- PASS deer_readable_height — {"x":2.1,"y":2.03,"z":0.67}
+- PASS deer_4_leg_pivots — {"legPivots":4,"meshCount":23,"size":{"x":2.1,"y":2.02,"z":0.69},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS deer_has_head_tail — {"legPivots":4,"meshCount":23,"size":{"x":2.1,"y":2.02,"z":0.69},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS deer_no_upright_horn_sticks — {"legPivots":4,"meshCount":23,"size":{"x":2.1,"y":2.02,"z":0.69},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS deer_readable_height — {"x":2.1,"y":2.02,"z":0.69}
 - PASS wolf_4_leg_pivots — {"legPivots":4,"meshCount":21,"size":{"x":2.69,"y":1.77,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
 - PASS wolf_has_head_tail — {"legPivots":4,"meshCount":21,"size":{"x":2.69,"y":1.77,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
 - PASS wolf_no_upright_horn_sticks — {"legPivots":4,"meshCount":21,"size":{"x":2.69,"y":1.77,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}

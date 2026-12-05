@@ -158,19 +158,15 @@ function buildAnimalMesh(kind: string): THREE.Group {
       const reach = opts.elk ? 0.55 : 0.42;
       for (const side of [-1, 1] as const) {
         const beam = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.022 * s, 0.032 * s, reach * s, 4), antlerC));
-        beam.position.set(0.55 * s * L, 1.35 * s * T, side * 0.06 * s);
-        // Sweep back and out — never upright white sticks
-        beam.rotation.z = -0.85;
-        beam.rotation.y = side * 0.55;
+        // Root on the skull, beam runs BACK and OUT (almost horizontal) — never a vertical spike.
+        beam.position.set(0.52 * s * L, 1.28 * s * T, side * 0.07 * s);
+        beam.rotation.z = -1.25;
+        beam.rotation.y = side * 0.75;
         g.add(beam);
         const tine = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.012 * s, 0.018 * s, 0.2 * s * (opts.elk ? 1.2 : 1), 4), antlerC));
-        tine.position.set(
-          0.55 * s * L + Math.cos(-0.85) * reach * s * 0.3,
-          1.35 * s * T + Math.sin(0.55) * reach * s * 0.55,
-          side * 0.14 * s,
-        );
-        tine.rotation.z = -1.15;
-        tine.rotation.y = side * 0.25;
+        tine.position.set(0.42 * s * L, 1.42 * s * T, side * 0.22 * s);
+        tine.rotation.z = -0.55;
+        tine.rotation.y = side * 0.35;
         g.add(tine);
       }
     }
