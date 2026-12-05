@@ -1,0 +1,26 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined Hardcore room",
+      "status": "PASS",
+      "note": "{\"code\":\"2W2AKU\",\"A\":\"6b2ede8b\",\"B\":\"9bdbfd4b\"}"
+    },
+    {
+      "check": "Hardcore rules (Family off)",
+      "status": "PASS",
+      "note": "[{\"fam\":false,\"hc\":false},{\"fam\":false,\"hc\":false}]"
+    },
+    {
+      "check": "A bought wood pack",
+      "status": "PASS",
+      "note": "{\"uid\":\"K1\",\"key\":\"wood\",\"qty\":10,\"from\":\"lakeside\",\"paid\":34,\"t0\":23.35}"
+    },
+    {
+      "check": "B Steal takes A pack",
+      "status": "PASS",
+      "note": "{\"mine\":{\"key\":\"wood\",\"qty\":10},\"aHas\":false}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

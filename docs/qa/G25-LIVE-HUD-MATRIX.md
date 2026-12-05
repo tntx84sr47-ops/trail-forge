@@ -292,6 +292,14 @@ Spec `tests/e2e/g23-pack-steal.spec.ts`, evidence `docs/qa/g23-pack-steal.json`,
 
 Result: **4 PASS / 0 FAIL**
 
+## G24 - two-client Hardcore pack steal
+
+Spec `tests/e2e/g24-pack-steal-two-client.spec.ts`, evidence `docs/qa/g24-pack-steal-two-client.json`, `docs/shots/g24/`. Two browsers + TF_TEST Hardcore room.
+
+- A buys wood pack → B Steal chip takes A pack: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
