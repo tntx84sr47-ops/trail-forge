@@ -210,4 +210,5 @@ export function applyFeel(uid: string, group: { position: { x: number; y: number
   group.position.y += b.oy;
   group.position.z += b.oz;
   group.scale.set(base * b.sxz, base * b.sy, base * b.sxz);
+  group.userData.feelSy = b.sy; // the hit reaction alone (OD-2b body motion multiplies the scale afterwards)
 }

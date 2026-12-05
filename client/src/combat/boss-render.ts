@@ -20,6 +20,7 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { gentle } from '../../../shared/combat/rules.ts';
+import { Motion, applyBody } from './motion';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -41,6 +42,10 @@ export class BossRender {
   private readonly tele: Telegraphs;
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
+  /** OD-2b: body motion (heavy gait while approaching, rear-back, lunge, wobble, phase rear-up, settle / fall). */
+  readonly motion = new Motion();
+  private readonly box = new THREE.Box3();
+  private readonly boxSize = new THREE.Vector3();
   private readonly root = new THREE.Group();
   private readonly heightAt: (x: number, z: number) => number;
   readonly stations: BossStations;
@@ -107,6 +112,10 @@ export class BossRender {
         v = nv;
         this.views.set(b.uid, v);
         this.root.add(v.group);
+        // OD-2b: motion amplitudes follow the boss's real height (measured once)
+        v.group.updateMatrixWorld(true);
+        this.box.setFromObject(v.group).getSize(this.boxSize);
+        v.group.userData.motionSize = Number.isFinite(this.boxSize.y) && this.boxSize.y > 0 ? this.boxSize.y : 3;
       }
       // Squall circles in the air between attacks (b.m.air from boss-squall.ts).
       const air = typeof b.m?.air === 'number' ? b.m.air : 0;
@@ -114,14 +123,18 @@ export class BossRender {
       v.group.userData.lift = lift + (air * 4 - lift) * Math.min(1, dt * 3);
       const sp = this.smooth.follow(b.uid, b, dt);
       v.group.position.set(sp.x, sp.y + (v.group.userData.lift as number), sp.z);
+      v.group.rotation.order = 'YXZ';
       v.group.rotation.y = sp.yaw;
       applyFeel(b.uid, v.group);
+      applyBody(v.group, sp.yaw, this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, ((v.group.userData.motionSize as number) ?? 3) / 3));
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
       v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3: hit-stop (<= 60 ms) on the struck creature
     }
+    this.motion.sweep();
+    this.motion.tick(dt);
     this.smooth.keep(alive);
     for (const [uid, v] of this.views) {
       if (alive.has(uid)) continue;

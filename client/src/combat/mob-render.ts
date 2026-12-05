@@ -18,6 +18,7 @@ import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './fe
 import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
 import { gentle } from '../../../shared/combat/rules.ts';
+import { Motion, applyBody } from './motion';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
   (artJson as { mobs: { id: string; soundIds: string[] }[] }).mobs.map((m) => [m.id, m.soundIds]),
@@ -43,6 +44,8 @@ export class MobRender {
   private readonly tele: Telegraphs;
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
+  /** OD-2b: body motion (leg clip by real speed, lean, bank, hop, rear-back, lunge, wobble, settle). */
+  readonly motion = new Motion();
   private readonly root = new THREE.Group();
   private lightT = 0;
   private readonly heightAt: (x: number, z: number) => number;
@@ -114,13 +117,18 @@ export class MobRender {
       }
       const sp = this.smooth.follow(m.uid, m, dt);
       v.group.position.set(sp.x, sp.y, sp.z);
+      v.group.rotation.order = 'YXZ';
       v.group.rotation.y = sp.yaw;
       applyFeel(m.uid, v.group);
-      v.setState(CLIP[m.mode] ?? 'idle');
+      const body = this.motion.step(m.uid, 'mob', m.mode, sp.x, sp.z, sp.yaw, dt);
+      applyBody(v.group, sp.yaw, body);
+      v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
       v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3: hit-stop (<= 60 ms) on the struck creature
     }
+    this.motion.sweep();
+    this.motion.tick(dt);
     combatFeel.tick(dt);
     calmMarks().update(dt, cam);
     this.smooth.keep(alive);

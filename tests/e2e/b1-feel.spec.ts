@@ -29,7 +29,7 @@ const tinnikScale = (page: Page) =>
     const layers = (window as any).__tfB1.layers() as any[];
     const root = layers.find((l) => l.name === 'b1-bosses');
     const g = root?.children?.find((c: any) => c.type === 'Group' && c.visible && c.children.length > 0);
-    return g ? (g.scale.y as number) : 1;
+    return g ? ((g.userData.feelSy ?? g.scale.y) as number) : 1; // hit reaction only, not the OD-2b breathing
   });
 
 test('B1 C4: Hardcore strike — Tinnik reacts and the camera shakes lightly; Family blows never shake', async () => {
@@ -59,7 +59,8 @@ test('B1 C4: Hardcore strike — Tinnik reacts and the camera shakes lightly; Fa
       const layers = (window as any).__tfB1.layers() as any[];
       const root = layers.find((l) => l.name === 'b1-bosses');
       const g = root?.children?.find((c: any) => c.type === 'Group' && c.visible && c.children.length > 0);
-      return g && g.scale.y < 0.995 ? g.scale.y : false;
+      const sy = g ? ((g.userData.feelSy ?? g.scale.y) as number) : 1;
+      return sy < 0.995 ? sy : false;
     },
     null,
     { timeout: 5_000, polling: 16 },
