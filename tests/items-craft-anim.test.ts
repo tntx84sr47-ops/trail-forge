@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { RECIPES } from '../shared/data.ts';
-import { CRAFT_BEAT, CRAFT_STYLES, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, type PoseVec } from '../client/src/actors/craft-motion.ts';
+import { CRAFT_BEAT, CRAFT_STYLES, FLASH_SEC, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, flashFor, type PoseVec } from '../client/src/actors/craft-motion.ts';
 
 const KEYS = ['bodyY', 'torsoY', 'torsoRX', 'torsoRY', 'torsoRZ', 'headRX', 'headRY', 'sLx', 'sLy', 'sLz', 'sRx', 'sRy', 'sRz', 'eLx', 'eRx', 'hLx', 'hLz', 'hRx', 'hRz', 'kLx', 'kRx', 'fLx', 'fRx'];
 const blank = () => Object.fromEntries(KEYS.map((k) => [k, 0])) as PoseVec;
@@ -72,5 +72,17 @@ describe('OD-2c craft motion', () => {
       if (s === 'twist') expect(tool).toBeNull();
       else expect(src).toContain(`  ${tool}: () =>`);
     }
+  });
+  it('stage 2: repair / refit toasts start a short gesture (hammer taps; stitches for clothes; whetstone for tools)', () => {
+    expect(flashFor({ type: 'toast', key: 'toast.repaired', args: { item: 'axe' } })).toEqual({ style: 'forge', dur: FLASH_SEC, tool: 'hammer' });
+    expect(flashFor({ type: 'toast', key: 'toast.refit_sturdy', args: { item: 'hide_vest' } })?.style).toBe('sew');
+    expect(flashFor({ type: 'toast', key: 'toast.refit_swift', args: { item: 'axe' } })?.style).toBe('scrape');
+    // refusals and other toasts play nothing
+    for (const key of ['toast.refit_bench', 'toast.refit_same', 'toast.need', 'toast.eat']) expect(flashFor({ type: 'toast', key })).toBeNull();
+    expect(flashFor({ type: 'craftHit' })).toBeNull();
+    // the gesture is a few beats long and ends with the finish look
+    expect(FLASH_SEC).toBeGreaterThan(2);
+    expect(FLASH_SEC).toBeLessThan(4);
+    expect(craftBeat(FLASH_SEC - 0.01, FLASH_SEC).finish).toBeGreaterThan(0.95);
   });
 });

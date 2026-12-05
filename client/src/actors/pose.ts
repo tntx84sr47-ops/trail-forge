@@ -3,7 +3,7 @@ import { Grounding, isGait, animationGround } from './grounding';
 import { PoseGate } from './animal-motion';
 import { CharacterMotion } from './character-motion';
 import type { MotionEvent } from './action-motion';
-import { craftPose, type CraftStyle } from './craft-motion'; // ==== ITEMS ==== OD-2c
+import { craftPose, flashFor, type CraftFlash, type CraftStyle } from './craft-motion'; // ==== ITEMS ==== OD-2c
 
 /**
  * Joint-driven humanoid animation shared by the hero, Jacqueline, Adam and villagers.
@@ -73,13 +73,17 @@ export class Poser {
     this.motion = new CharacterMotion(j, root, opts.stride === 3 ? 'toddler' : opts.stiffKneeL ? 'child' : 'adult');
   }
 
-  impact(ev: MotionEvent, tool?: string | null) { if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes
+  impact(ev: MotionEvent, tool?: string | null) { const fl = flashFor(ev as never); if (fl) { this.flash = fl; this.flashT = 0; return; } if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes; repair / refit gesture
   setWork(t: number, cycle: number, craft: number) { this.motion.work(t, cycle, this.craftStyle ? -1 : craft); }
   // ==== ITEMS begin ==== OD-2c: per-recipe craft pose (forge / sew / carve / twist / cook / grind / scrape / build)
   private craftStyle: CraftStyle | null = null;
   private craftProg = 0;
   private craftDur = 0;
   setCraft(style: CraftStyle | null, progress = 0, duration = 0) { this.craftStyle = style; this.craftProg = progress; this.craftDur = duration; }
+  /** OD-2c stage 2: the repair / refit gesture playing (null when none); the rig shows `flashTool()` while it plays. */
+  private flash: CraftFlash | null = null;
+  private flashT = 0;
+  flashTool(): string | null | undefined { return this.flash ? this.flash.tool : undefined; }
   // ==== ITEMS end ====
 
   setCarried(on: boolean) {
@@ -95,6 +99,7 @@ export class Poser {
   update(dt: number) {
     dt = Math.min(dt, 0.1);
     this.t += dt;
+    if (this.flash && (this.flashT += dt) >= this.flash.dur) this.flash = null; // ==== ITEMS ==== OD-2c
     const p = this.root.position;
     if (this.haveLast && dt > 0) {
       const v = Math.hypot(p.x - this.last.x, p.z - this.last.z) / dt;
@@ -160,7 +165,9 @@ export class Poser {
       T.eLx = -0.15;
       T.eRx = -0.15;
     };
-    if (this.carry) {
+    if (this.flash && !this.carry && (a === 'idle' || a === 'interact' || a === 'talk')) {
+      craftPose(T, this.flash.style, this.flashT, this.flash.dur, this.t); // ==== ITEMS ==== OD-2c repair / refit gesture
+    } else if (this.carry) {
       const w = Math.sin(this.t * 3.1);
       T.hLx = -0.55 + w * 0.08;
       T.hRx = -0.55 - w * 0.08;

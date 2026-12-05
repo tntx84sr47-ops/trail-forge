@@ -1241,7 +1241,7 @@ function frame(now: number) {
   { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); } // ==== ITEMS ==== OD-2c
   character.setSlots?.(p.slots);
   // crafting: the hero holds a hammer while the craft queue runs
-  const tool = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft
+  const tool = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
   if (tool !== toolPulse) {
     toolPulse = tool || '';
     character.holdTool(tool);
