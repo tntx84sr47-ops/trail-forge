@@ -397,7 +397,7 @@ no use at all. Now `sellUid {uid, txId}` (shared/resale.ts, routed by itemsComma
 8 m: pay = cost value × trader rate (0.9) × grade value × condition, at the online trader price of that item id (every sale
 lowers the next price, it recovers over 600 s — the same saturation as plain goods). Data: `data/economy.json` `resale`.
 
-- grade value `[1, 1.25, 1.6, 2.1, 3]`; condition = 0.4 + 0.6 × dur/max (broken still sells unless its inputs are worth < 1 coin).
+- grade value `[1, 1.25, 1.6, 2.1, 3]` (I7a; **lowered in I7b to `[1, 1.2, 1.45, 1.75, 2.2]`**, see below); condition = 0.4 + 0.6 × dur/max (broken still sells unless its inputs are worth < 1 coin).
 - Standard at full condition = what the inputs pay sold raw: crafting alone mints nothing; a better grade is paid for.
 - Counter floor: `buyQuote` never sells a counter item (the hammer) for less than a trader pays back for it as a Standard
   instance (tested at the lowest flooded-stock price and the maximum bonus) → no counter → trader loop.
@@ -416,7 +416,7 @@ lowers the next price, it recovers over 600 s — the same saturation as plain g
 | saddle | 13.15 | 11 | 14 | 18 | 24 | 35 | 4 |
 | trail_boots | 4.90 | 4 | 5 | 7 | 9 | 13 | 1 |
 
-(fresh trader price, coins). For scale: E12b solo income ≈ 161 coins/h.
+(fresh trader price, coins, I7a values — superseded by the I7b table). For scale: E12b solo income ≈ 161 coins/h.
 
 ## E11b — freight: road metres, delivery time, the cart
 
@@ -430,3 +430,41 @@ lowers the next price, it recovers over 600 s — the same saturation as plain g
   The cart's cargo is walked now; the fuzzer drives cartLoad / cartUnload and frAccept with the cart.
 - Fuzzer fix: the replay pool line in tests/items-fuzz.test.ts had its `pool.push(...)` call swallowed by a comment since I2,
   so txId replays never ran. Fixed: 44 replays on seeds 1–5, all conserve and change nothing.
+
+## I7b — economy soak with graded resale (and the tuning it led to)
+
+`node scripts/soak-economy.mjs --hours 200 --seeds 7,99991,4242 --scenarios solo,mixed,crafter,master` (raw:
+`docs/economy/i7b-soak-200h.json`). New scenarios, one player each:
+- **mixed** (control): an hour of gathering as a MODEL (wood G, stone G/2, scrap G/6, hide G/8, fiber G/4), sold raw;
+- **crafter**: the same mix, crafted into quality gear at the village workbench (axe, pick, boots, vest, hat, bag, saddle, up
+  to 6 each per hour), all sold with `sellUid`, leftovers sold raw — grades as the real odds give them (no mastery training);
+- **master**: as crafter, but every piece forced to Legendary — an upper bound above real full mastery (75 % Legendary).
+Crafting time is not modelled (instant), so crafter / master are upper bounds on throughput too.
+
+| Scenario | coins/h (3 seeds) | vs mixed | graded sold (200 h) | violations |
+|---|---|---|---|---|
+| solo (E12b baseline, wood + stone only) | 161 | — | — | 0 |
+| mixed (control) | 276 | 1.00 | — | 0 |
+| crafter | 312–313 | 1.13 | 4801 (73 % Standard, 15 % Fine, 12 % Superior) | 0 |
+| master (all Legendary) | 402 | 1.46 | 4801 | 0 |
+
+With the I7a values (Legendary × 3) master made 492/h (1.78 × the same raw mix) in a 24 h probe. **Tuned**: grade value
+`[1, 1.2, 1.45, 1.75, 2.2]` — a crafter at the very top earns about 1.5 × a gatherer of the same materials, a beginner about
+1.1 ×; the novice gatherer is untouched (161/h). Part of the crafter's gain is not the grade at all: selling seven different
+items spreads the per-item trader saturation (selling one raw good floods its price faster). No zero-input loop (selling needs
+materials; the counter floor covers the resale price); CPI and treasuries as in E12.
+
+Prices now (fresh trader, coins):
+
+| Item | cost value | Standard | Fine | Superior | Masterwork | Legendary | Standard broken |
+|---|---|---|---|---|---|---|---|
+| axe | 8.60 | 7 | 9 | 11 | 13 | 17 | 3 |
+| cloth_hat | 3.00 | 2 | 3 | 3 | 4 | 5 | 1 |
+| hammer | 3.60 | 3 | 3 | 4 | 5 | 7 | 1 |
+| hide_pants | 5.00 | 4 | 5 | 6 | 7 | 9 | 1 |
+| hide_vest | 6.75 | 6 | 7 | 8 | 10 | 13 | 2 |
+| leather_gloves | 1.85 | 1 | 1 | 2 | 2 | 3 | 0 (refused, kept) |
+| pick | 10.00 | 9 | 10 | 13 | 15 | 19 | 3 |
+| ranger_bag | 11.50 | 10 | 12 | 15 | 18 | 22 | 4 |
+| saddle | 13.15 | 11 | 14 | 17 | 20 | 26 | 4 |
+| trail_boots | 4.90 | 4 | 5 | 6 | 7 | 9 | 1 |

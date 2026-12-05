@@ -20,8 +20,8 @@ import { checkInvariants, ledger } from '../shared/invariants.ts';
 import { exchangeHubs } from '../shared/orderbook.ts';
 import type { GameState } from '../shared/types.ts';
 
-export type Scenario = 'none' | 'solo' | 'coop' | 'oversupply' | 'whale' | 'stress' | 'mature';
-export const SCENARIOS: Scenario[] = ['none', 'solo', 'coop', 'oversupply', 'whale', 'stress', 'mature'];
+export type Scenario = 'none' | 'solo' | 'coop' | 'oversupply' | 'whale' | 'stress' | 'mature' | 'mixed' | 'crafter' | 'master';
+export const SCENARIOS: Scenario[] = ['none', 'solo', 'coop', 'oversupply', 'whale', 'stress', 'mature', 'mixed', 'crafter', 'master'];
 
 export interface EconOpts {
   seed: number;
@@ -45,7 +45,9 @@ export interface EconReport {
   /** Result toasts of player commands, by key (why trades failed or went through). */
   outcomes: Record<string, number>;
   /** Coins paid by the wandering traders (a faucet: they pay baseValue × 0.9 for any amount) vs. by village counters. */
-  sources: { trader: number; counter: number };
+  sources: { trader: number; counter: number; resale: number };
+  /** I7b (crafter / master): graded items crafted and sold, by grade 0..4. */
+  graded: { crafted: number; sold: number; byGrade: number[] };
   /** Village-hour-keys where buying 10 units at the counter (best relation) costs less than a trader pays for them (wish
    *  bonus included): a deterministic zero-input coin loop if > 0. */
   arbitrage: number;
@@ -85,7 +87,7 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
   const G = o.gatherPerHour ?? 240;
   const r = new RoomSim({ seed: o.seed });
   const players: string[] = [];
-  const n = { none: 0, solo: 1, stress: 1, coop: 3, oversupply: 3, whale: 2, mature: 3 }[o.scenario];
+  const n = { none: 0, solo: 1, stress: 1, coop: 3, oversupply: 3, whale: 2, mature: 3, mixed: 1, crafter: 1, master: 1 }[o.scenario];
   for (let i = 0; i < n; i++) {
     const id = ['p1', 'p2', 'p3'][i]!;
     r.join(id, { profile: i === 2 ? 'child' : 'adult', char: 'hero' } as never);
@@ -113,7 +115,8 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
   let villageHours = 0;
   const fill = { ok: 0, sent: 0 };
   const outcomes: Record<string, number> = {};
-  const sources = { trader: 0, counter: 0 };
+  const sources = { trader: 0, counter: 0, resale: 0 };
+  const graded = { crafted: 0, sold: 0, byGrade: [0, 0, 0, 0, 0] };
   let arbitrage = 0;
   const traders = s.npcs.filter((x) => x.role === 'trader');
   const mill = { running: 0, blocked: 0, idle: 0, empty: 0, n: 0 };
@@ -138,6 +141,7 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
     const dc = acc(s, pid).coins - c0;
     if (dc > 0 && c.type === 'sellToTrader') sources.trader += dc;
     else if (dc > 0 && c.type === 'villageTrade') sources.counter += dc;
+    else if (dc > 0 && c.type === 'sellUid') sources.resale += dc;
   };
   const at = (pid: string, vid: string) => {
     const v = s.villages.find((x) => x.id === vid)!;
@@ -190,6 +194,42 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
             sellAll(pid, vid, 'wood');
           }
           break;
+        case 'mixed': // I7b control: the crafter's gathering mix, sold raw to the counter and the trader (no crafting)
+        case 'crafter': // I7b: gathers the same hour, crafts quality gear at the village workbench, sells it all to a trader
+        case 'master': { // I7b upper bound: as crafter, but every piece comes out Legendary (full mastery, 75 % → 100 %)
+          addItem(a.inventory, 'wood' as never, G); // MODEL: an hour of gathering, mixed
+          addItem(a.inventory, 'stone' as never, Math.floor(G / 2));
+          addItem(a.inventory, 'scrap' as never, Math.floor(G / 6));
+          addItem(a.inventory, 'hide' as never, Math.floor(G / 8));
+          addItem(a.inventory, 'fiber' as never, Math.floor(G / 4));
+          if (o.scenario === 'mixed') {
+            for (const k of ['wood', 'stone'] as TradeKey[]) sellAll(pid, vid, k);
+            for (const k of ['wood', 'stone', 'scrap', 'hide', 'fiber']) toTrader(pid, k);
+            break;
+          }
+          const bench = s.builds.find((b) => /workbench/.test(b.id));
+          if (bench) r.place(pid, bench.x + 1, bench.z);
+          const uids0 = new Set(a.inventory.filter((x) => x.uid).map((x) => x.uid));
+          for (const rid of ['craft_axe', 'craft_pick', 'craft_trail_boots', 'craft_hide_vest', 'craft_cloth_hat', 'craft_ranger_bag', 'craft_saddle'])
+            for (let k = 0; k < 6; k++) cmd(pid, { type: 'craft', recipeId: rid });
+          const made = a.inventory.filter((x) => x.uid && !uids0.has(x.uid));
+          for (const x of made) {
+            if (o.scenario === 'master') x.g = 4;
+            graded.crafted++;
+            graded.byGrade[x.g ?? 0]!++;
+          }
+          const t = traders[0];
+          if (t) {
+            r.place(pid, t.x, t.z);
+            for (const x of a.inventory.filter((y) => y.uid && y.id !== 'hammer')) {
+              const c0 = a.coins;
+              cmd(pid, { type: 'sellUid', uid: x.uid });
+              if (a.coins > c0) graded.sold++;
+            }
+          }
+          for (const k of ['wood', 'stone', 'scrap', 'hide', 'fiber']) toTrader(pid, k);
+          break;
+        }
         case 'mature': {
           addItem(a.inventory, 'wood' as never, G);
           addItem(a.inventory, 'stone' as never, Math.floor(G / 2));
@@ -286,7 +326,8 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
     stockout,
     fill,
     outcomes,
-    sources: { trader: Math.round(sources.trader), counter: Math.round(sources.counter) },
+    sources: { trader: Math.round(sources.trader), counter: Math.round(sources.counter), resale: Math.round(sources.resale) },
+    graded,
     arbitrage,
     sawmill: (() => {
       const f = (x: number) => (mill.n ? Math.round((x / mill.n) * 1000) / 1000 : 0);
