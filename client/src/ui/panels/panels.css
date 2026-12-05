@@ -324,3 +324,4 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-exch-status { font-size: 13px; opacity: .9; }
 .tf-exch-status.ok { color: #9ec27a; font-weight: 700; }
 @media (max-width: 520px) { .tf-exch-cols { grid-template-columns: 1fr; } }
+.tf-exch-row.uid { border: 1px solid rgba(196,161,90,.35); }

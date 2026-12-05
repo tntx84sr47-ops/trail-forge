@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G21b - unique uid in P2P exchange
+
+Spec `tests/e2e/g21b-exchange-uid.spec.ts`, evidence `docs/qa/g21b-exchange-uid.json`, `docs/shots/g21/956x440-en-uid-*.png`. Local `addPlayer('p2')`. Emulation 956x440 EN.
+
+- Invite → + unique axe → Confirm both → p2 has same uid/g/dur/by: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G21 - two-client P2P exchange
 
 Spec `tests/e2e/g21-exchange-two-client.spec.ts`, evidence `docs/qa/g21-exchange-two-client.json`, `docs/shots/g21/`. Panel `exchange-ui.ts` on `exchangeOpen` / `exchangeOffer` / `exchangeConfirm`. Two browsers + TF_TEST.

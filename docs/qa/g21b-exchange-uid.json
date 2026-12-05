@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "check": "local p2 added near player",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"uid\":\"u-axe-g21b\",\"g\":3,\"dur\":44,\"me\":\"p1\"}"
+    },
+    {
+      "check": "exchange chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "Invite opens trade with p2",
+      "status": "PASS",
+      "note": "1"
+    },
+    {
+      "check": "unique axe listed in offer UI",
+      "status": "PASS"
+    },
+    {
+      "check": "offer includes uid with grade snapshot",
+      "status": "PASS",
+      "note": "{\"uids\":[\"u-axe-g21b\"],\"view\":[{\"uid\":\"u-axe-g21b\",\"id\":\"axe\",\"g\":3,\"dur\":44,\"by\":\"mom\"}],\"offerText\":\"Axe·g3/44\"}"
+    },
+    {
+      "check": "confirm moves axe to p2 with grade/dur/by",
+      "status": "PASS",
+      "note": "{\"trades\":0,\"inMe\":false,\"inP2\":true,\"g\":3,\"dur\":44,\"by\":\"mom\"}"
+    }
+  ],
+  "pass": 6,
+  "fail": 0
+}

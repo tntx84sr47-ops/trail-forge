@@ -1,10 +1,10 @@
 /**
- * G21: nearby P2P exchange chip — exchangeCandidates / exchangeOpen / Offer / Confirm / Cancel.
- * Chip when a player is in range or an exchange is open; sheet for invite + offers.
+ * G21/G21b: nearby P2P exchange chip — exchangeCandidates / Open / Offer (plain + uid) / Confirm / Cancel.
  */
-import type { Game } from '@shared/types.ts';
+import type { Game, InvStack } from '@shared/types.ts';
 import { exchangeCandidates, exchangeOf, partnerOf, EXCHANGE_R } from '@shared/market.ts';
 import { gi } from '../gicon';
+import { ensureItemsCss, gradeChip, gradeName } from './items-art.ts';
 import { L, esc, localToast, nameOf, memberName, txId } from './text.ts';
 
 export interface ExchangeUi {
@@ -20,7 +20,14 @@ function bagPlain(g: Game): { id: string; qty: number }[] {
   return [...m.entries()].map(([id, qty]) => ({ id, qty })).sort((a, b) => a.id.localeCompare(b.id));
 }
 
+function rowLabel(r: InvStack): string {
+  const g = r.g ?? 0;
+  const dur = r.dur !== undefined ? ` · ${r.dur}` : '';
+  return `${nameOf(r.id)} · ${gradeName(g)}${dur}`;
+}
+
 export function mountExchangeUi(root: HTMLElement, getGame: () => Game): ExchangeUi {
+  ensureItemsCss();
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.id = 'tf-exch-chip';
@@ -97,6 +104,19 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
       sig = '';
       return render(g);
     }
+    if (act === 'uid') {
+      const x = exchangeOf(g.state, g.state.activeId);
+      if (!x) return;
+      const me = g.state.activeId;
+      const mine = x.offer[me] ?? { coins: 0, items: {} };
+      const uid = el.dataset.id!;
+      const on = Number(el.dataset.d) > 0;
+      let uids = [...(mine.uids ?? [])].filter((u) => u !== uid);
+      if (on) uids.push(uid);
+      g.command({ type: 'exchangeOffer', id: x.id, items: { ...mine.items }, coins: mine.coins, uids } as never);
+      sig = '';
+      return render(g);
+    }
   });
 
   function render(g: Game): void {
@@ -106,6 +126,7 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
     const cands = exchangeCandidates(s);
     if (!x && cands.length === 0) return close();
 
+    const bagU = s.inventory.filter((r) => !!r.uid);
     const next = JSON.stringify({
       x: x
         ? {
@@ -120,6 +141,7 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
       cands,
       coins: s.coins,
       bag: bagPlain(g),
+      bagU: bagU.map((r) => [r.uid, r.g, r.dur]),
     });
     if (next === sig) return;
     sig = next;
@@ -150,6 +172,7 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
     const other = partnerOf(x, me);
     const mine = x.offer[me] ?? { coins: 0, items: {} };
     const theirs = x.offer[other] ?? { coins: 0, items: {} };
+    const mineUids = mine.uids ?? [];
     const kinds = bagPlain(g)
       .map((k) => {
         const cur = mine.items[k.id] ?? 0;
@@ -161,11 +184,24 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
         </div>`;
       })
       .join('');
-    const offerChip = (items: Record<string, number>, coins: number) => {
-      const parts = Object.entries(items)
+    const uniqRows = bagU
+      .map((r) => {
+        const on = mineUids.includes(r.uid!);
+        return `<div class="tf-exch-row uid" data-bag-uid="${esc(r.uid!)}">
+          <span>${gi(r.id)} <b>${esc(rowLabel(r))}</b> ${gradeChip(r)}</span>
+          <button type="button" data-ex="uid" data-id="${esc(r.uid!)}" data-d="${on ? -1 : 1}">${on ? '−' : '+'}</button>
+        </div>`;
+      })
+      .join('');
+
+    const offerChip = (o: { items: Record<string, number>; coins: number; view?: Array<{ uid: string; id: string; g?: number; dur?: number }> }) => {
+      const parts = Object.entries(o.items)
         .filter(([, q]) => q > 0)
         .map(([id, q]) => `${nameOf(id)}×${q}`);
-      if (coins > 0) parts.push(`${coins}🪙`);
+      for (const r of o.view ?? []) {
+        parts.push(`${nameOf(r.id)}·g${r.g ?? 0}${r.dur !== undefined ? `/${r.dur}` : ''}`);
+      }
+      if (o.coins > 0) parts.push(`${o.coins}🪙`);
       return parts.length ? esc(parts.join(', ')) : L('ничего', 'nothing');
     };
     const iOk = !!x.ok[me];
@@ -181,7 +217,7 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
         <div class="tf-exch-cols">
           <div>
             <h4>${L('Вы отдаёте', 'You give')}</h4>
-            <p class="tf-exch-offer" data-side="mine">${offerChip(mine.items, mine.coins)}</p>
+            <p class="tf-exch-offer" data-side="mine">${offerChip(mine)}</p>
             <div class="tf-exch-row">
               <span>${gi('coins') || '🪙'} ${s.coins}</span>
               <button type="button" data-ex="coin" data-d="-5" ${mine.coins > 0 ? '' : 'disabled'}>−5</button>
@@ -189,10 +225,11 @@ export function mountExchangeUi(root: HTMLElement, getGame: () => Game): Exchang
               <button type="button" data-ex="coin" data-d="5" ${mine.coins + 5 <= s.coins ? '' : 'disabled'}>+5</button>
             </div>
             ${kinds}
+            ${uniqRows ? `<h4>${L('Уникальные', 'Uniques')}</h4>${uniqRows}` : ''}
           </div>
           <div>
             <h4>${esc(memberName(s, other))}</h4>
-            <p class="tf-exch-offer" data-side="theirs">${offerChip(theirs.items, theirs.coins)}</p>
+            <p class="tf-exch-offer" data-side="theirs">${offerChip(theirs)}</p>
             <p class="tf-exch-status ${theyOk ? 'ok' : ''}">${
               iOk
                 ? L('Ждём их…', 'Waiting for them…')
