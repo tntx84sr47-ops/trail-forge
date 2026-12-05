@@ -519,3 +519,22 @@ over the world seed, the plot id and its harvest count.
 Eating: hunger 30 × [1, 1.25, 1.5]; Excellent also heals 10 hp. No new vitals. Spoilage did not exist and was not added.
 Vegetables have no trader price, so they mint no coins. Saves: graded rows and the plot `fert` / `hv` fields round-trip;
 older plots without them work as before.
+
+## E08b — quote before a production job (OWNER-NEXT E08/E09 review)
+
+Review of E08/E09 against OWNER-NEXT. Already in place: funded jobs (inputs reserved and the wage escrowed at start),
+`slots`-limited FIFO, output capacity that blocks without deleting, cancel refunds, save/load and catch-up (`MAX_CATCHUP`)
+determinism, adults-only volunteer crews (no child or elder, no double shift), finite speed by profession. Gaps closed:
+
+- `jobQuote(state, site, units)` (`shared/production.ts`) is pure. It returns `inputs`, `have`, `wage`, `out {item, n}`,
+  `crew`, `queued`, a rough `eta` and `ok` / `reason` (`bad | far | need | limit`). 100 wood gives 200 planks for 20 coins.
+- `jobStart` takes exactly what the quote says. A client that sends the quote back (`quote: { wage, n }`) is refused with
+  `toast.job_stale` if the numbers changed meanwhile. Nothing moves and the txId is not spent. Old clients without a quote
+  still work.
+- Inputs count every plain bag row (`plainTotal` / `takePlain`), so split wood stacks no longer refuse a job. Graded or
+  durable rows are never used as inputs.
+- Tests (`tests/items-e08b.test.ts`) check:
+  - quote = take;
+  - a refused or stale start leaves the ledger unchanged;
+  - 1 s ticks, 7 s ticks and one 3600 s catch-up end in the same state;
+  - no plank appears in a box without its wood leaving a job, and coins only move from the owner to the village.

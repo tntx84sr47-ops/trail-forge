@@ -11,7 +11,7 @@
  */
 import type { GameEvent, GameState, NpcState } from './types.ts';
 import { RECIPES, type ItemId } from './data.ts';
-import { addItem, itemQty, takeItem } from './inventory.ts';
+import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
 
 export interface SiteKind {
@@ -65,10 +65,10 @@ export interface Prod {
 }
 
 export type JobCommand =
-  | { type: 'jobStart'; site: string; units: number; txId?: string }
+  | { type: 'jobStart'; site: string; units: number; txId?: string; quote?: { wage: number; n: number } }
   | { type: 'jobCancel'; id: string; txId?: string }
   | { type: 'jobClaim'; site: string; txId?: string };
-export type JobResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'full';
+export type JobResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'full' | 'stale';
 
 interface Env {
   events: GameEvent[];
@@ -119,6 +119,55 @@ export function siteStored(p: Prod, site: string): number {
   return n;
 }
 
+/**
+ * E08 "only after quote": exactly what a job of `units` would take and give, before anything moves. Pure over state, so the
+ * panel can show it every frame and the server computes the same numbers. Inputs count every plain bag row (split stacks
+ * too; graded or durable rows are never used as inputs). `eta` is rough: the work of the job at the speed of the worker
+ * its slot would get, without the wait of a queued job (`queued`).
+ */
+export interface JobQuote {
+  ok: boolean;
+  reason?: 'bad' | 'far' | 'need' | 'limit';
+  units: number;
+  /** item → qty reserved from the bag at start. */
+  inputs: Record<string, number>;
+  /** item → plain qty in the bag now. */
+  have: Record<string, number>;
+  /** Coins escrowed at start, paid to the village as units finish. */
+  wage: number;
+  out: { item: string; n: number };
+  /** Adults available for this site now (0 = the job waits until someone is free). */
+  crew: number;
+  queued: boolean;
+  eta: number;
+}
+export function jobQuote(state: GameState, site: string, units: number): JobQuote {
+  const si = siteInfo(state, site);
+  const rec = si ? recipeOf(si.spec.recipe) : undefined;
+  const u = Number.isInteger(units) ? units : 0;
+  const inputs: Record<string, number> = {};
+  const have: Record<string, number> = {};
+  for (const [k, n] of Object.entries(rec?.cost ?? {})) {
+    inputs[k] = (n ?? 0) * Math.max(0, u);
+    have[k] = plainTotal(state.inventory, k);
+  }
+  const wage = si ? wageFor(si.spec, Math.max(0, u)) : 0;
+  const out = { item: rec?.output ?? '', n: (rec?.qty ?? 0) * Math.max(0, u) };
+  const q: JobQuote = { ok: false, units: u, inputs, have, wage, out, crew: 0, queued: false, eta: 0 };
+  if (!si || !rec || !(rec.qty > 0) || u < 1 || u > MAX_UNITS) return { ...q, reason: 'bad' };
+  const p = (state.market as { prod?: Prod } | undefined)?.prod;
+  const ahead = (p?.jobs ?? []).filter((j) => j.site === site).length;
+  const crew = crews(state, [site]).get(site) ?? [];
+  const w = crew[Math.min(ahead, crew.length - 1)];
+  q.crew = crew.length;
+  q.queued = ahead >= si.spec.slots;
+  q.eta = Math.ceil((u * unitTime(rec.id)) / (w?.speed ?? 1));
+  if (!nearSite(state, si.v)) return { ...q, reason: 'far' };
+  if ((p?.jobs ?? []).filter((j) => j.pid === state.activeId && j.site === site).length >= MAX_JOBS) return { ...q, reason: 'limit' };
+  if (state.coins < wage || Object.keys(inputs).some((k) => have[k]! < inputs[k]!)) return { ...q, reason: 'need' };
+  return { ...q, ok: true };
+}
+
 export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { type: 'jobStart' }>): JobResult {
   const pid = state.activeId;
   const si = siteInfo(state, cmd.site);
@@ -126,28 +175,26 @@ export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { 
   if (!si || typeof units !== 'number' || !Number.isInteger(units) || units < 1 || units > MAX_UNITS) return 'bad';
   const rec = recipeOf(si.spec.recipe);
   if (!rec || !(rec.qty > 0)) return 'bad';
-  if (!nearSite(state, si.v)) {
-    toast(env, 'toast.market_far', undefined, pid);
-    return 'far';
-  }
   if (txSeen(state, cmd.txId)) return 'dup';
+  const q = jobQuote(state, cmd.site, units);
+  // a client that showed a quote sends it back: if the price or the output changed meanwhile, nothing moves
+  if (cmd.quote && (cmd.quote.wage !== q.wage || cmd.quote.n !== q.out.n)) {
+    toast(env, 'toast.job_stale', undefined, pid);
+    return 'stale';
+  }
+  if (!q.ok) {
+    if (q.reason === 'far') toast(env, 'toast.market_far', undefined, pid);
+    else if (q.reason === 'limit') toast(env, 'toast.job_limit', { n: MAX_JOBS }, pid);
+    else toast(env, 'toast.need', undefined, pid);
+    return q.reason ?? 'bad';
+  }
   const p = ensureProd(state);
-  if (p.jobs.filter((j) => j.pid === pid && j.site === cmd.site).length >= MAX_JOBS) {
-    toast(env, 'toast.job_limit', { n: MAX_JOBS }, pid);
-    return 'limit';
-  }
-  const need = Object.entries(rec.cost).map(([k, n]) => [k, (n ?? 0) * units] as const);
-  const wage = wageFor(si.spec, units);
-  if (state.coins < wage || need.some(([k, n]) => itemQty(state.inventory, k as ItemId) < n)) {
-    toast(env, 'toast.need', undefined, pid);
-    return 'need';
-  }
   claimTx(state, cmd.txId);
-  for (const [k, n] of need) takeItem(state.inventory, k as ItemId, n);
-  state.coins -= wage;
+  for (const [k, n] of Object.entries(q.inputs)) takePlain(state.inventory, k as ItemId, n);
+  state.coins -= q.wage;
   p.seq += 1;
-  p.jobs.push({ id: `J${p.seq}`, site: cmd.site, pid, recipe: rec.id, units, done: 0, prog: 0, res: Object.fromEntries(need), esc: wage, state: 'queued', t: state.simTime });
-  toast(env, 'toast.job_started', { n: units * rec.qty, item: rec.output }, pid);
+  p.jobs.push({ id: `J${p.seq}`, site: cmd.site, pid, recipe: rec.id, units, done: 0, prog: 0, res: { ...q.inputs }, esc: q.wage, state: 'queued', t: state.simTime });
+  toast(env, 'toast.job_started', { n: q.out.n, item: rec.output }, pid);
   return 'ok';
 }
 

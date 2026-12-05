@@ -1223,6 +1223,8 @@
   "toast.job_cancelled.kid": "Остановили — дерево вернулось",
   "toast.job_claimed.kid": "Ты забрал свои доски",
   "toast.job_limit.kid": "Слишком много заказов — подожди",
+  "toast.job_stale": "Цена изменилась: посмотри новый расчёт и запусти снова",
+  "toast.job_stale.kid": "Цена поменялась — посмотри ещё раз",
   "toast.wo_posted": "Заказ на работу размещён: {n} {item}, {coins} 🪙 отложено на оплату",
   "toast.wo_paid": "Сдано {n} {item}: +{coins} 🪙",
   "toast.wo_delivered": "По вашему заказу сдано {n} {item}",
