@@ -508,6 +508,14 @@ Spec `tests/e2e/g70-quest-pin-ru.spec.ts`, evidence `docs/qa/g70-quest-pin-ru.js
 
 Result: **9 PASS / 0 FAIL**
 
+## G71 - RU world map
+
+Spec `tests/e2e/g71-map-ru.spec.ts`, evidence `docs/qa/g71-map-ru.json`, `docs/shots/g71/`.
+
+- opener/title «Карта мира», canvas lang=ru (?world=2): **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

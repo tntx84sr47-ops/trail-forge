@@ -359,3 +359,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G69 RU build access DONE. «Постройки целиком» / «Кто может пользоваться» / «Только я|Семья|Все». e2e g69-build-ru 12/12. Suggestions: WORLD give?uid; quest pin RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G70 RU quest HUD DONE. Scene «Дальше»/«Пропустить»; pin «Гл. 3» · «м»; banner «Глава 4». e2e g70-quest-pin-ru 9/9. Suggestions: WORLD give?uid; explorer/minigames RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G71 RU world map DONE. ?world=2 opener/title «Карта мира», canvas lang=ru. e2e g71-map-ru 6/6. Suggestions: WORLD give?uid; explorer RU labels (Hold to exit); L12 if Lead opens GROK.

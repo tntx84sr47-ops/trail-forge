@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "worldV 2",
+      "status": "PASS"
+    },
+    {
+      "check": "opener Карта мира",
+      "status": "PASS",
+      "note": "Карта мира"
+    },
+    {
+      "check": "map open",
+      "status": "PASS",
+      "note": "Карта мира✕↩ Наш мир v1"
+    },
+    {
+      "check": "Карта мира title",
+      "status": "PASS",
+      "note": "Карта мира✕↩ Наш мир v1"
+    },
+    {
+      "check": "canvas lang ru",
+      "status": "PASS",
+      "note": "ru"
+    }
+  ],
+  "map": {
+    "open": true,
+    "title": "Карта мира✕↩ Наш мир v1",
+    "texts": [
+      "Карта мира✕↩ Наш мир v1"
+    ],
+    "lang": "ru"
+  },
+  "pass": 6,
+  "fail": 0
+}
