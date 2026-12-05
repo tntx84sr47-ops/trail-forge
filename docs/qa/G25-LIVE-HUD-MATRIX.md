@@ -556,6 +556,30 @@ Spec `tests/e2e/g76-join-ru.spec.ts`, evidence `docs/qa/g76-join-ru.json`, `docs
 
 Result: **4 PASS / 0 FAIL**
 
+## G77 - RU creator
+
+Spec `tests/e2e/g77-creator-ru.spec.ts`, evidence `docs/qa/g77-creator-ru.json`, `docs/shots/g77/`.
+
+- «Создай своего героя» + field labels + Готово: **PASS**
+
+Result: **20 PASS / 0 FAIL**
+
+## G78 - RU wardrobe
+
+Spec `tests/e2e/g78-wardrobe-ru.spec.ts`, evidence `docs/qa/g78-wardrobe-ru.json`, `docs/shots/g78/`.
+
+- Menu «Шкаф» → title «Шкаф», name locked: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
+## G79 - RU profiles
+
+Spec `tests/e2e/g79-profiles-ru.spec.ts`, evidence `docs/qa/g79-profiles-ru.json`, `docs/shots/g79/`.
+
+- «Кто играет…» / Папа·Жаклин·Адам·Гость: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

@@ -371,3 +371,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G75 RU who/new-world DONE. «Кто играет…»/«Создай своего героя»/«Семья»/«Лунная тропа»/«Начать». e2e g75-new-world-ru 8/8. Suggestions: WORLD give?uid; join RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G76 RU join DONE. «Присоединиться к семье»/«Код из 6 букв». e2e g76-join-ru 4/4. Suggestions: WORLD give?uid; wardrobe RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G77 RU creator DONE. «Создай своего героя» + field labels + Случайно/Отменить/Готово. e2e g77-creator-ru 20/20. Suggestions: WORLD give?uid; wardrobe RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G78 RU wardrobe DONE. Menu «Шкаф» → title «Шкаф», name locked, Готово. e2e g78-wardrobe-ru 7/7. Suggestions: WORLD give?uid; profiles RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G79 RU profiles DONE. «Кто играет…» / Играть / Папа·Жаклин·Адам·Гость. e2e g79-profiles-ru 8/8. Suggestions: WORLD give?uid; parental RU; L12 if Lead opens GROK.

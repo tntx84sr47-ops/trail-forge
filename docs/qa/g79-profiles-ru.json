@@ -1,0 +1,70 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "Кто играет",
+      "status": "PASS",
+      "note": "Кто играет на этом телефоне?"
+    },
+    {
+      "check": "Играть",
+      "status": "PASS",
+      "note": "Играть|Изменить|✕"
+    },
+    {
+      "check": "Гость kind",
+      "status": "PASS",
+      "note": "Гость"
+    },
+    {
+      "check": "Папа",
+      "status": "PASS",
+      "note": "Папа"
+    },
+    {
+      "check": "Жаклин",
+      "status": "PASS",
+      "note": "Жаклин"
+    },
+    {
+      "check": "Адам",
+      "status": "PASS",
+      "note": "Адам"
+    },
+    {
+      "check": "Гость preset",
+      "status": "PASS",
+      "note": "Гость"
+    }
+  ],
+  "who": {
+    "h": "Кто играет на этом телефоне?",
+    "presets": {
+      "dad": "Папа",
+      "jacqueline": "Жаклин",
+      "adam": "Адам",
+      "guest": "Гость",
+      "other": "Другое имя"
+    },
+    "play": "Играть",
+    "btns": [
+      "Играть",
+      "Изменить",
+      "✕"
+    ],
+    "kind": "Гость",
+    "newProfile": "+ Новый игрок"
+  },
+  "presets": {
+    "dad": "Папа",
+    "jacqueline": "Жаклин",
+    "adam": "Адам",
+    "guest": "Гость",
+    "other": "Другое имя"
+  },
+  "pass": 8,
+  "fail": 0
+}
