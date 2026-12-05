@@ -182,6 +182,13 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-board-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-board-go:disabled { opacity: .45; }
 
+/* G26: Aim/Fire must not sit on top of an open panel (behind-bag cell). Hotbar already hides on #hud.panel-open. */
+#hud.panel-open .combat .orb[data-btn="fire"],
+#hud.panel-open .combat .orb[data-btn="aim"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* G119 gather profession rank next to the action/gather hint */
 .tf-gather-prof {
   pointer-events: none;

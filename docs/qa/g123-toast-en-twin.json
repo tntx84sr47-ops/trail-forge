@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "check": "locale EN",
+      "status": "PASS"
+    },
+    {
+      "check": "preview 272 toast.* keys",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check": "no Cyrillic in EN toasts",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "check": "live EN toast logged",
+      "status": "PASS",
+      "note": "Family mode: capture tools only — no lethal strikes."
+    },
+    {
+      "check": "live EN toast no Cyrillic",
+      "status": "PASS",
+      "note": "Family mode: capture tools only — no lethal strikes."
+    }
+  ],
+  "preview": {
+    "n": 272,
+    "missing": [],
+    "cyrillic": []
+  },
+  "entries": [
+    "Family mode: capture tools only — no lethal strikes."
+  ]
+}

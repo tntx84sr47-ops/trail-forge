@@ -107,6 +107,20 @@ describe('T-22 Q1 client data', () => {
     expect(mainTarget(st)!.def.chapter).toBe(4);
   });
 
+  it('K10: open-world boss alternatives name the boss on the step ("…or calm the Murk Guardian")', () => {
+    const st = fresh();
+    upTo(st, 'prologue', 'ch1_bridge', 'ch2_net', 'ch3_shrine');
+    emitSignal(st, 'enter:forest', env());
+    emitSignal(st, 'craft:light_lamp', env());
+    emitSignal(st, 'nest:burn', env(), 4);
+    emitSignal(st, 'build:sawmill', env());
+    expect(mainQuest(st)?.step).toBe('night_defense');
+    const night = mainTarget(st)!.step;
+    expect(stepText(night, ctx('en'))).toMatch(/Survive the night.*or calm the Murk Guardian/i);
+    expect(stepText(night, ctx('ru'))).toMatch(/Пережить ночь.*или успокоить Страж Хмари/i);
+    expect(stepText(night, ctx('en'))).not.toMatch(/boss_murk|boss murk/);
+  });
+
   it('a step that waits on scene:<id> shows that scene itself, once (engine queues only finished steps)', () => {
     const st = fresh();
     upTo(st, 'prologue', 'ch1_bridge', 'ch2_net', 'ch3_shrine');

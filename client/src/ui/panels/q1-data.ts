@@ -130,6 +130,12 @@ const PLACES: Record<string, Pair> = {
   boss_captain_soot: { ru: 'Капитан Сажа', en: 'Captain Soot' },
   boss_soot_murk: { ru: 'Сажа и Морок', en: 'Soot and the Murk' },
   boss_dark_deer: { ru: 'Тёмный олень', en: 'the dark deer' },
+  /** K10 open-world alternatives (COMBAT): shown on the pin as "…or calm …". */
+  boss_murk_guardian: { ru: 'Страж Хмари', en: 'the Murk Guardian' },
+  boss_mirror_keeper: { ru: 'Хранитель Зеркал', en: 'the Mirror Keeper' },
+  boss_lost_lights_turtle: { ru: 'Черепаха потерянных огней', en: 'the Lost Lights Turtle' },
+  boss_white_elk: { ru: 'Белый олень', en: 'the White Elk' },
+  boss_squall: { ru: 'Шквал', en: 'Squall' },
   night_of_lanterns: { ru: 'Ночь фонарей', en: 'Night of Lanterns' },
   summit_storm: { ru: 'буря на вершине', en: 'the summit storm' },
   hurricane_survived: { ru: 'ураган', en: 'the hurricane' },
@@ -201,11 +207,26 @@ export function goalText(g: QuestGoal, c: ObjectiveCtx): string {
 
 const goalsOf = (s: QuestStep): QuestGoal[] => s.goals ?? (s.goal ? [s.goal] : []);
 
-/** What the player does now on this step (goals joined with "or"). */
+/** Short alt line for a boss goal after the primary objective (K10). */
+function bossAlt(g: QuestGoal, c: ObjectiveCtx): string {
+  const id = g.signal.slice('boss:'.length);
+  const name = place(id, c.loc);
+  return c.loc === 'ru' ? `успокоить ${name}` : `calm ${name}`;
+}
+
+/** What the player does now on this step (goals joined with "or"; boss alternatives read as "…or calm X"). */
 export function stepText(step: QuestStep, c: ObjectiveCtx): string {
   const gs = goalsOf(step).filter((g) => !g.signal.startsWith('scene:'));
   const use = gs.length ? gs : goalsOf(step);
-  return Array.from(new Set(use.map((g) => goalText(g, c)))).join(c.loc === 'ru' ? ' или ' : ' or ');
+  const parts: string[] = [];
+  const seen = new Set<string>();
+  use.forEach((g, i) => {
+    const text = i > 0 && g.signal.startsWith('boss:') ? bossAlt(g, c) : goalText(g, c);
+    if (seen.has(text)) return;
+    seen.add(text);
+    parts.push(text);
+  });
+  return parts.join(c.loc === 'ru' ? ' или ' : ' or ');
 }
 
 export const titleOf = (id: string, loc: Loc): string => CHAPTER_TITLES[id]?.[loc] ?? id;

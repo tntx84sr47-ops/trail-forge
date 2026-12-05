@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "check": "pin visible",
+      "status": "PASS",
+      "note": "Гл. 4 · Шипы Леса — Пережить ночь у села или успокоить Страж Хмари"
+    },
+    {
+      "check": "pin has Murk / Страж Хмари alt",
+      "status": "PASS",
+      "note": "Гл. 4 · Шипы Леса — Пережить ночь у села или успокоить Страж Хмари"
+    },
+    {
+      "check": "pin has no raw boss_ id",
+      "status": "PASS",
+      "note": "Гл. 4 · Шипы Леса — Пережить ночь у села или успокоить Страж Хмари"
+    },
+    {
+      "check": "bag open + panel-open",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"tag\":\"look-pad\",\"vis\":\"hidden\",\"panelOpen\":true,\"panel\":\"inventory\"}"
+    },
+    {
+      "check": "Fire not topmost / hidden while bag open",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"tag\":\"look-pad\",\"vis\":\"hidden\",\"panelOpen\":true,\"panel\":\"inventory\"}"
+    }
+  ],
+  "pin": "Гл. 4 · Шипы Леса — Пережить ночь у села или успокоить Страж Хмари",
+  "behind": {
+    "ok": true,
+    "tag": "look-pad",
+    "vis": "hidden",
+    "panelOpen": true,
+    "panel": "inventory"
+  }
+}

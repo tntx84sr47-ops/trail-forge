@@ -910,6 +910,23 @@ WORLD ask: toast log hook feeds the Latin-word check. `mountToastLog` → `windo
 
 Result: **1 PASS / 0 FAIL**
 
+
+## G122 - K10 boss alt on quest pin + G26 Fire under bag
+
+Quest pin/chapters name open-world boss alternatives ("…или успокоить Страж Хмари"). `#hud.panel-open` hides Aim/Fire orbs (G26 behind-bag). Spec `tests/e2e/g122-quest-boss-alt-pin.spec.ts` + vitest q1-client K10.
+
+- pin Murk alt + Fire hidden under bag: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
+## G123 - EN toast preview twin
+
+EN twin of G121: every toast.* preview resolves (no raw key) and has no Cyrillic; live family-safe toast logged. Spec `tests/e2e/g123-toast-en-twin.spec.ts`.
+
+- preview 272 + live EN: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
