@@ -18,7 +18,7 @@ import { itemMax } from './repair.ts';
 import type { Grade } from './quality.ts';
 
 const R = (economyJson as { resale?: { gradeValue?: number[]; condMin?: number; range?: number } }).resale ?? {};
-export const GRADE_VALUE: readonly number[] = R.gradeValue ?? [1, 1.25, 1.6, 2.1, 3];
+export const GRADE_VALUE: readonly number[] = R.gradeValue ?? [1, 1.2, 1.45, 1.75, 2.2];
 export const COND_MIN = R.condMin ?? 0.4;
 export const RESALE_RANGE = R.range ?? 8;
 

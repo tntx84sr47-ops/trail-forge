@@ -158,8 +158,9 @@ describe('E12 economic soak (short gate; the long run is scripts/soak-economy.mj
       const r = await soakEconomy({ seed: 3, scenario, hours: 12 });
       expect(r.violations, `${scenario}: ${r.firstViolation}`).toBe(0);
       expect(r.arbitrage, scenario).toBe(0);
-      // the counter, exchange, jobs and work orders move coins; only the trader creates them (quests are not simulated)
-      expect(r.net.coins, scenario).toBe(r.sources.trader);
+      // the counter, exchange, jobs and work orders move coins; only the trader creates them (quests are not simulated) —
+      // raw goods (sellToTrader) and, since I7a, graded items (sellUid)
+      expect(r.net.coins, scenario).toBe(r.sources.trader + r.sources.resale);
       expect(Number.isFinite(r.cpi.end) && r.cpi.end > 0, scenario).toBe(true);
       expect(r.treasury.min, scenario).toBeGreaterThanOrEqual(0);
     }
