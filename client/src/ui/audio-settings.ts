@@ -23,7 +23,7 @@ export function mountAudioSettings(el:HTMLElement,game:Game):void{
     const input=document.createElement('input');input.type='range';input.min='0';input.max=String(max*100);input.step='1';input.value=String(Math.round(Math.min(max,value)*100));input.setAttribute('aria-label',name);input.style.cssText='grid-column:1/-1;width:100%;min-height:28px;accent-color:#bd9959;';
     out.value=input.value+'%';input.addEventListener('input',()=>{out.value=input.value+'%';onInput(Number(input.value)/100);});label.append(span,out,input);section.append(label);return input;
   };
-  const master=addRange(tr('Master','Общая громкость'),game.state.audio.master,v=>updateMaster(v,game.state.audio.muted),inQuietHours(game.state.parental)?.25:1);
+  const master=addRange(tr('Master','Общая громкость'),game.state.audio.master,v=>updateMaster(v,game.state.audio.muted),inQuietHours(game.state.parental)?.45:1);
   const controls:readonly [keyof AudioMix,string,string][]=[['music','Music','Музыка'],['effects','Effects','Эффекты'],['ambience','Ambience','Окружение']];
   for(const [key,en,ru]of controls)addRange(tr(en,ru),mix[key],v=>{mix[key]=v;audioEngine.setMix(mix.effects,mix.music,mix.ambience);saveMix(mix);});
   const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:8px;';

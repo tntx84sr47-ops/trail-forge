@@ -23,14 +23,15 @@ export function ambiencePlan(
   const day = isDay(timeOfDay);
   const wet = weather === 'rain' || weather === 'storm';
   const beds: Record<BedName, number> = { wind: 0, rain: 0, water: 0, birds: 0, night: 0, frogs: 0, cicadas: 0 };
-  beds.wind = weather === 'storm' ? 0.5 : weather === 'fog' ? 0.14 : 0.2;
-  beds.water = nearWater ? 0.3 : 0.07;
-  if (wet) beds.rain = weather === 'storm' ? 0.55 : 0.34;
-  if (day && !wet) beds.birds = weather === 'fog' ? 0.12 : 0.28;
-  if (!day) beds.night = wet ? 0.04 : 0.24;
+  // G160: presence pass — beds were ~0.2 then ×0.5 on the bus (unhearable vs top games)
+  beds.wind = weather === 'storm' ? 0.72 : weather === 'fog' ? 0.28 : 0.42;
+  beds.water = nearWater ? 0.55 : 0.16;
+  if (wet) beds.rain = weather === 'storm' ? 0.82 : 0.58;
+  if (day && !wet) beds.birds = weather === 'fog' ? 0.28 : 0.52;
+  if (!day) beds.night = wet ? 0.12 : 0.48;
   if (mapId === 'florida') {
-    if (!day && !wet) beds.frogs = season === 'wet' ? 0.3 : 0.12;
-    if (day && !wet && season === 'dry') beds.cicadas = 0.14;
+    if (!day && !wet) beds.frogs = season === 'wet' ? 0.52 : 0.28;
+    if (day && !wet && season === 'dry') beds.cicadas = 0.34;
   }
   const track = wet ? 2 : day ? 0 : 1;
   return { beds, track };

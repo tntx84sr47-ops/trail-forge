@@ -13,7 +13,8 @@ export const CROSSFADE_SEC=4;
 export function phrasePlan(seed:number,index:number):{duration:number;pause:number;notes:number[]}{
   const scale=[0,2,4,7,9];const notes:number[]=[];
   for(let i=0;i<48;i++)notes.push(scale[Math.floor(random(seed,index,i+2)*scale.length)]!);
-  return {duration:40+Math.floor(random(seed,index,0)*51),pause:30+Math.floor(random(seed,index,1)*31),notes};
+  // G160: was 40–90s phrase then 30–60s silence (~half the session muted)
+  return {duration:28+Math.floor(random(seed,index,0)*28),pause:8+Math.floor(random(seed,index,1)*13),notes};
 }
 export function musicMood(c:MusicContext):Mood{
   const night=c.timeOfDay<.22||c.timeOfDay>.78;
@@ -37,7 +38,7 @@ const BASE:Record<Mood,number>={day:261.63,sunset:233.08,night:220,storm:196,wat
 export function chordRoot(seed:number,index:number,mood:Mood,bar:number):number{
  const progress=PROGRESSIONS[mood][Math.floor(random(seed,index,81)*4)]!;return progress[bar%progress.length]!;
 }
-const LEVEL:Record<Mood,number>={day:.82,sunset:.80,night:.5,storm:.45,water:.72,warm:.82,focus:.60,tension:.32};
+export const LEVEL:Record<Mood,number>={day:.95,sunset:.92,night:.72,storm:.68,water:.88,warm:.95,focus:.78,tension:.55};
 /** Audio-clock sequencer; timing and score depend only on seed and phrase index.
  * The renderer is bounded by the shared voice pool. It may drop notes under load. */
 export class MusicDirector{

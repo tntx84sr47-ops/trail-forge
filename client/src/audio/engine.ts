@@ -79,7 +79,8 @@ export class AudioEngine {
     if(SOUNDS[n][0]<=.12)return this.store(n,v,false,synthesize(n,v));
     void this.request(n,v,false,true);return null;
   }
-  private target():number{return this.muted?0:Math.min(this.master,this.quiet?.25:1);}
+  // G160: quiet hours soft-cap was 0.25 (inaudible world); 0.45 still respects parental quiet
+  private target():number{return this.muted?0:Math.min(this.master,this.quiet?.45:1);}
   configure(master:number,muted:boolean,quiet:boolean,battery:boolean,hardcore:boolean,adult=hardcore):void{
     const before=this.target();this.master=clampVolume(master,this.master);this.muted=muted;this.quiet=quiet;this.hardcore=hardcore;this.adult=adult;if(!adult)this.voices.stopName('low-hp-heartbeat');
     if(battery&&!this.battery){for(const n of SOUND_NAMES)if(n.startsWith('music-pad-')){const b=this.buffers.get(n);if(b)b.length=1;}}this.battery=battery;this.voices.setLimit((battery?4:8)-this.bedCount);if(!hardcore){this.voices.stopName('animal-wolf');this.voices.stopName('music-pad-tension');}const next=this.target();
@@ -112,11 +113,11 @@ export class AudioEngine {
   setWildlifeBed(kind:'birds'|'night'|'cicadas'|null,level:number):void{
     const c=this.ctx;if(!c||!this.ambience)return;
     if(this.battery||this.muted||!kind||level<.008){this.wildlife?.stop();return;}
-    if(this.wildlife?.kind===kind){if(Math.abs(level-this.wildlife.level)>.002){this.wildlife.level=level;this.wildlife.gain.gain.setTargetAtTime(level*.65,c.currentTime,.35);}return;}
+    if(this.wildlife?.kind===kind){if(Math.abs(level-this.wildlife.level)>.002){this.wildlife.level=level;this.wildlife.gain.gain.setTargetAtTime(level*.95,c.currentTime,.35);}return;}
     this.wildlife?.stop();const name:SoundName=kind==='birds'?'animal-bird':kind==='night'?'bed-night':'bed-cicadas';
     const buf=this.wildlifeBuffers.get(kind);if(!buf){void this.prepareBed(kind);return;}
     if(!this.voices.reserve(name,0,c.currentTime))return;
-    const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;src.loop=true;g.gain.value=0;src.connect(g).connect(this.ambience);g.gain.setTargetAtTime(level*.65,c.currentTime,.35);
+    const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;src.loop=true;g.gain.value=0;src.connect(g).connect(this.ambience);g.gain.setTargetAtTime(level*.95,c.currentTime,.35);
     const stop=()=>{try{src.stop();}catch{}src.disconnect();g.disconnect();};
     this.wildlife={kind,gain:g,level,stop:()=>{this.voices.stopVoice(evict);}};
     const evict=()=>{this.wildlife=null;stop();};this.voices.add({name,priority:0,started:c.currentTime,ends:Infinity,stop:evict});src.start();

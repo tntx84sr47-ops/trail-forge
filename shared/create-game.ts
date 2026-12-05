@@ -1325,8 +1325,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         state.parental.lastBreakRemindAt = Date.now();
         pending.push({ type: 'toast', key: 'toast.break_time' });
       }
-      if (inQuietHours(state.parental) && state.audio.master > 0.25) {
-        state.audio.master = 0.25;
+      // G160: quiet soft-cap raised with engine (.45) — was .25 and killed the world bed
+      if (inQuietHours(state.parental) && state.audio.master > 0.45) {
+        state.audio.master = 0.45;
       }
 
       // Luna pet AI

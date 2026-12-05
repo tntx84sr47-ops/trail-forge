@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {phrasePlan,musicMood,MusicDirector,CROSSFADE_SEC,type MusicSink} from '../client/src/audio/music';
 describe('A1 deterministic adaptive music',()=>{
   it('same seed and phrase yield the same sequence and bounded duration/pause',()=>{
-    for(let i=0;i<40;i++){const a=phrasePlan(21,i);expect(a).toEqual(phrasePlan(21,i));expect(a.duration).toBeGreaterThanOrEqual(40);expect(a.duration).toBeLessThanOrEqual(90);expect(a.pause).toBeGreaterThanOrEqual(30);expect(a.pause).toBeLessThanOrEqual(60);}
+    for(let i=0;i<40;i++){const a=phrasePlan(21,i);expect(a).toEqual(phrasePlan(21,i));expect(a.duration).toBeGreaterThanOrEqual(28);expect(a.duration).toBeLessThanOrEqual(56);expect(a.pause).toBeGreaterThanOrEqual(8);expect(a.pause).toBeLessThanOrEqual(21);}
     expect(phrasePlan(21,0).notes).not.toEqual(phrasePlan(22,0).notes);expect(CROSSFADE_SEC).toBe(4);
   });
   it('tension only under adult Hardcore context',()=>{

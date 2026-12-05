@@ -13,6 +13,7 @@ export class Sfx {
   private animalAt=0;private quiet=true;private quietAt=-Infinity;private reduced=false;private feelInstalled=false;
   private nextDoors=0;private readonly openDoors=new Map<string,boolean>();private readonly buildStages=new Map<string,string|undefined>();
   private previousQueue=-1;private queueShrank=false;private completedCraft=false;
+  private previousDashT=0;
   unlockOnGesture():void{
     audioEngine.unlockOnGesture();if(this.feelInstalled)return;this.feelInstalled=true;installFeelBridge();
     if(typeof matchMedia==='function'){const m=matchMedia('(prefers-reduced-motion: reduce)');this.reduced=m.matches;const change=(e:MediaQueryListEvent)=>{this.reduced=e.matches;};if(m.addEventListener)m.addEventListener('change',change);else m.addListener(change);}
@@ -25,14 +26,17 @@ export class Sfx {
     screenFeel.configure(st.batterySaver,this.reduced);haptics.configure(st.batterySaver,this.reduced,st.a11y.vibrate);screenFeel.update(dt);
     if(this.queueShrank&&!this.completedCraft)this.play('queue-cancel');
     let queue=0;for(const q of st.craftQueue)queue+=q.qty;this.queueShrank=this.previousQueue>=0&&queue<this.previousQueue;this.previousQueue=queue;this.completedCraft=false;
+    const dashT=st.horses.find((h)=>h.tamed)?.dashT??0;
     if(this.initialized){
       if(st.vitals.level>this.previousLevel){this.play('level-up');haptics.pulse('level');}
       if(st.player.anim==='jump'&&this.previousAnim!=='jump')this.play('jump');
       if(!st.player.inWater&&this.previousWater)this.play('water-exit');
       if(st.player.mounted&&!this.previousMounted){this.play('horse-mount');this.play('horse-snort');}
+      // G160: Dash whoosh when dashT arms (ArcheAge-style mount punch)
+      if(dashT>0&&this.previousDashT<=0)this.play('horse-dash');
       if(st.panel!==this.previousPanel)this.play(st.panel?(this.previousPanel?'ui-tab':'ui-open'):'ui-close');
     }
-    this.initialized=true;this.previousLevel=st.vitals.level;this.previousAnim=st.player.anim;this.previousWater=st.player.inWater;this.previousMounted=st.player.mounted;this.previousPanel=st.panel;
+    this.initialized=true;this.previousLevel=st.vitals.level;this.previousAnim=st.player.anim;this.previousWater=st.player.inWater;this.previousMounted=st.player.mounted;this.previousPanel=st.panel;this.previousDashT=dashT;
     const now=audioEngine.ctx?.currentTime??0;
     if(now>=this.nextDoors&&now>0){this.nextDoors=now+.25;
       for(const b of st.builds){

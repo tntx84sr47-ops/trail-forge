@@ -23,6 +23,7 @@ export const SOUNDS = {
   'hoof-grass':[.20,140,70,.52], 'hoof-sand':[.21,120,60,.75], 'hoof-stone':[.15,520,180,.32],
   'hoof-wood':[.18,270,100,.25], 'hoof-water':[.28,340,100,.9], 'hoof-mud':[.24,110,50,.82],
   'horse-mount':[.28,270,100,.65], 'horse-snort':[.48,170,95,.83],
+  'horse-dash':[.55,90,420,.88],
   'ui-click':[.085,520,760,.02], 'ui-open':[.15,330,550,.02], 'ui-close':[.15,550,330,.02],
   'ui-tab':[.095,660,780,.02], 'ui-error':[.23,330,240,.03], 'ui-toast':[.20,440,550,.03], 'pickup':[.16,660,990,.02],
   'queue-empty':[.18,260,360,.06], 'roof-rain':[.24,330,120,.92], 'thunder':[2.4,55,32,.96],
@@ -45,7 +46,14 @@ export function soundPriority(n:SoundName):number {
   return 2;
 }
 export function soundGain(n:SoundName):number {
-  return n==='low-hp-heartbeat'?.16:n==='thunder'?.16:n.startsWith('music-')?.14:n.startsWith('animal-')||n.startsWith('bed-')?.30:n.startsWith('step-')||n.startsWith('hoof-')?.40:.68;
+  // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
+  if(n==='low-hp-heartbeat')return .22;
+  if(n==='thunder')return .28;
+  if(n==='horse-dash')return .88;
+  if(n.startsWith('music-'))return .42;
+  if(n.startsWith('animal-')||n.startsWith('bed-'))return .55;
+  if(n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('horse-'))return .62;
+  return .82;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
   const [seconds,frequency,endFrequency,noise,notes]=SOUNDS[name] as Recipe;

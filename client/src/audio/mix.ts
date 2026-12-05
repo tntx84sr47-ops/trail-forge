@@ -1,6 +1,6 @@
 export interface AudioMix{effects:number;music:number;ambience:number}
 export const MIX_KEY='tf_audio_mix';
-export const DEFAULT_MIX:Readonly<AudioMix>={effects:1,music:.7,ambience:.8};
+export const DEFAULT_MIX:Readonly<AudioMix>={effects:1,music:.92,ambience:1};
 export function clampVolume(v:unknown,fallback:number):number{return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):fallback;}
 export function parseMix(raw:string|null):AudioMix{
   try{const x=raw?JSON.parse(raw):{};return {effects:clampVolume(x?.effects,DEFAULT_MIX.effects),music:clampVolume(x?.music,DEFAULT_MIX.music),ambience:clampVolume(x?.ambience,DEFAULT_MIX.ambience)};}catch{return {...DEFAULT_MIX};}

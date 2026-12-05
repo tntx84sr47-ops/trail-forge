@@ -26,7 +26,7 @@ export class Ambience {
     audioEngine.reserveBeds(this.beds.size);
   }
   setMaster(v:number):void{audioEngine.setMaster(v);}
-  setEnabled(on:boolean):void{if(on===this.enabled)return;this.enabled=on;audioEngine.setMuted(!on);const c=audioEngine.ctx;if(c)for(const [k,g]of this.beds)g.gain.setTargetAtTime(on?this.targets[k]*.5:0,c.currentTime,.08);}
+  setEnabled(on:boolean):void{if(on===this.enabled)return;this.enabled=on;audioEngine.setMuted(!on);const c=audioEngine.ctx;if(c)for(const [k,g]of this.beds)g.gain.setTargetAtTime(on?this.targets[k]*.92:0,c.currentTime,.08);}
   /** T-5: while the G6 stem music plays, the procedural director stays silent (never both). */
   setWorldMusic(on:boolean):void{this.worldMusic=on;if(on)this.musicDirector.stop(audioEngine);else if(this.musicWanted)this.musicDirector.start();}
   async startMusic(track=0):Promise<void>{this.musicWanted=true;this.musicTrack=((track%3)+3)%3;this.musicDirector.start();}
@@ -36,7 +36,7 @@ export class Ambience {
     audioEngine.updateClock();
     if(now>=this.thunderAt){this.thunderAt=Infinity;audioEngine.play('thunder',undefined,this.thunderGain);}
     if(now>=this.nextPlan){this.nextPlan=now+.25;const plan=ambiencePlan(args.mapId,args.weather,args.timeOfDay,args.season,args.nearWater);
-      for(const k of BED_NAMES){const dawn=args.timeOfDay>.19&&args.timeOfDay<.36,dusk=args.timeOfDay>.70&&args.timeOfDay<.86;const v=k==='wind'?Math.min(.85,plan.beds[k]*this.windHeight):k==='birds'&&dawn?Math.min(.5,plan.beds[k]*1.35):k==='cicadas'&&dusk&&args.mapId==='florida'&&args.weather==='clear'?Math.max(.16,plan.beds[k]):plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.5,now,1.2);}}
+      for(const k of BED_NAMES){const dawn=args.timeOfDay>.19&&args.timeOfDay<.36,dusk=args.timeOfDay>.70&&args.timeOfDay<.86;const v=k==='wind'?Math.min(.95,plan.beds[k]*this.windHeight):k==='birds'&&dawn?Math.min(.78,plan.beds[k]*1.35):k==='cicadas'&&dusk&&args.mapId==='florida'&&args.weather==='clear'?Math.max(.28,plan.beds[k]):plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.92,now,1.2);}}
       if(plan.track!==this.musicTrack)this.musicTrack=plan.track;
       const wildlife=this.targets.cicadas>.01&&args.timeOfDay>.70?'cicadas':this.targets.birds>.01?'birds':this.targets.night>.01?'night':this.targets.cicadas>.01?'cicadas':null;audioEngine.setWildlifeBed(wildlife,wildlife?this.targets[wildlife]:0);
     }
