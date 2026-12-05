@@ -3343,6 +3343,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.parental.profile = cmd.profile;
           break;
         case 'storyAdvance':
+        case 'storySkip':
         case 'storyChoice':
         case 'setControlProfile':
         case 'storyMini':

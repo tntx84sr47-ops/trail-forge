@@ -95,6 +95,7 @@ export interface CastQuest {
 
 export type StoryCommand =
   | { type: 'storyAdvance' }
+  | { type: 'storySkip' }
   | { type: 'storyChoice'; id: string }
   | { type: 'setControlProfile'; profile: ProfileId }
   | { type: 'storyMini'; id: string };
@@ -581,6 +582,24 @@ function advanceCard(state: GameState, env: StoryEnv): void {
   finish(state, c.after, env);
 }
 
+/**
+ * One-tap skip: close a plain card (run `after`), or jump to the choice buttons on a
+ * mandatory-choice card. Never picks a choice for the player.
+ */
+function skipCard(state: GameState, env: StoryEnv): void {
+  const st = state.story;
+  const c = st.card;
+  if (!c || !drives(state, c)) return;
+  c.t = state.simTime;
+  if (c.choices.length) {
+    const last = Math.max(0, c.lines.length - 1);
+    if (c.idx < last) c.idx = last;
+    return;
+  }
+  st.card = null;
+  finish(state, c.after, env);
+}
+
 const castCount = (st: StoryState): number => (st.cast.marta ? 1 : 0) + (st.cast.fisher ? 1 : 0) + (castAdam(st) ? 1 : 0);
 
 function castToast(state: GameState, env: StoryEnv): void {
@@ -678,6 +697,9 @@ export function storyCommand(state: GameState, cmd: { type: string }, env: Story
   switch (c.type) {
     case 'storyAdvance':
       advanceCard(state, env);
+      return true;
+    case 'storySkip':
+      skipCard(state, env);
       return true;
     case 'storyChoice':
       pickChoice(state, c.id);

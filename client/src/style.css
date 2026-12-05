@@ -1209,25 +1209,34 @@ html, body { height: 100%; position: fixed; inset: 0; }
    and the zoom sticks (game shows only a magnified corner). 16px stops the auto-zoom. */
 input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, textarea { font-size: max(16px, 1em) !important; }
 
-/* O1: story card, action prompt, profile cards, museum, little games */
+/* O1: cinematic lower-third story card (not a gold RPG dialog box) */
 .story-card {
   pointer-events: auto; position: absolute; z-index: 9; left: 50%; transform: translateX(-50%);
-  bottom: max(66px, calc(env(safe-area-inset-bottom) + 58px)); width: min(520px, 58vw);
-  padding: 10px 14px 10px; border-radius: 14px; background: rgba(18, 22, 30, .92);
-  border: 1px solid rgba(196, 161, 90, .55); color: var(--ink); touch-action: manipulation;
+  bottom: max(58px, calc(env(safe-area-inset-bottom) + 50px)); width: min(640px, 92vw);
+  padding: 14px 18px 12px; border-radius: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(6, 10, 14, .55) 18%, rgba(6, 10, 14, .88) 100%);
+  border: 0; border-top: 1px solid rgba(255, 255, 255, .12); color: #f4f1ea;
+  box-shadow: none; touch-action: manipulation; backdrop-filter: blur(6px);
 }
 .story-card[hidden], .story-prompt[hidden] { display: none; }
-.sc-who { display: flex; align-items: center; gap: 8px; font: 700 15px Outfit, sans-serif; }
-.sc-who i { margin-left: auto; font-style: normal; opacity: .6; font-size: 13px; }
-.sc-ico { font-size: 20px; }
-.sc-text { margin: 6px 0 4px; font: 500 15px/1.35 Outfit, sans-serif; max-height: 4.2em; overflow: auto; }
+.sc-who { display: flex; align-items: center; gap: 8px; font: 650 13px/1 Outfit, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .9; }
+.sc-who b { font-weight: 650; color: #d9e6df; }
+.sc-who i { margin-left: auto; font-style: normal; opacity: .45; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.sc-ico { font-size: 18px; }
+.sc-text { margin: 8px 0 6px; font: 500 17px/1.4 'Source Serif 4', Georgia, serif; max-height: 4.6em; overflow: auto; color: #f7f4ec; }
 .sc-watch { opacity: 0.75; font-weight: 500; }
 .story-card.watch { pointer-events: none; }
-.sc-next { display: block; text-align: right; font: 700 14px Outfit, sans-serif; color: var(--accent); min-height: 24px; }
-.sc-choices { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.sc-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; min-height: 28px; }
+.sc-next { margin-right: auto; font: 650 13px Outfit, sans-serif; color: #9ec9b8; letter-spacing: .02em; }
+.sc-skip {
+  min-height: 40px; padding: 6px 14px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06);
+  color: #e8efe9; font: 600 13px Outfit, sans-serif; cursor: pointer;
+}
+.sc-choices { display: flex; gap: 8px; flex: 1 1 auto; flex-wrap: wrap; }
 .sc-choices button {
-  flex: 1 1 140px; min-height: 44px; border-radius: 10px; border: 1px solid var(--accent);
-  background: rgba(196, 161, 90, .18); color: var(--ink); font: 700 14px Outfit, sans-serif;
+  flex: 1 1 140px; min-height: 44px; border-radius: 8px; border: 1px solid rgba(158, 201, 184, .55);
+  background: rgba(158, 201, 184, .14); color: #f4f1ea; font: 650 14px Outfit, sans-serif;
 }
 .story-prompt {
   pointer-events: auto; position: absolute; z-index: 8; left: 50%; transform: translateX(-50%);

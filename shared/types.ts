@@ -97,6 +97,7 @@ export type GameCommand =
   | { type: 'invMove'; from: number; to: number }
   | { type: 'setProfile'; profile: 'child' | 'adult' }
   | { type: 'storyAdvance' }
+  | { type: 'storySkip' }
   | { type: 'storyChoice'; id: string }
   | { type: 'setControlProfile'; profile: import('./profiles.ts').ProfileId }
   | { type: 'storyMini'; id: string }

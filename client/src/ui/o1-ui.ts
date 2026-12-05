@@ -48,6 +48,11 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
     getGame().command(c);
   };
   card.addEventListener('click', (e) => {
+    const skip = (e.target as HTMLElement).closest('[data-story="skip"]');
+    if (skip) {
+      cmd({ type: 'storySkip' });
+      return;
+    }
     const b = (e.target as HTMLElement).closest('[data-choice]') as HTMLElement | null;
     if (b) {
       cmd({ type: 'storyChoice', id: b.dataset.choice! });
@@ -75,8 +80,16 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
           cardSig = sig;
           const last = c.idx >= c.lines.length - 1;
           const choices = mine && last && c.choices.length ? `<div class="sc-choices">${c.choices.map((x) => `<button type="button" data-choice="${x.id}">${esc(t(x.key))}</button>`).join('')}</div>` : '';
-          const next = !mine ? `<span class="sc-next sc-watch">${esc(t('story.watching'))}</span>` : choices ? '' : `<span class="sc-next">${last ? '✓' : t('story.continue')} ▸</span>`;
-          card.innerHTML = `<div class="sc-who"><span class="sc-ico">${lineWho(c).icon}</span><b>${esc(lineWho(c).name)}</b><i>${c.idx + 1}/${c.lines.length}</i></div><p class="sc-text">${esc(t(c.lines[c.idx]!))}</p>${choices}${next}`;
+          const canSkip = mine && !(c.choices.length && last);
+          const next = !mine
+            ? `<span class="sc-next sc-watch">${esc(t('story.watching'))}</span>`
+            : choices
+              ? ''
+              : `<span class="sc-next">${last ? '✓' : t('story.continue')} ▸</span>`;
+          const skipBtn = canSkip
+            ? `<button type="button" class="sc-skip" data-story="skip">${esc(t('story.skip'))}</button>`
+            : '';
+          card.innerHTML = `<div class="sc-who"><span class="sc-ico">${lineWho(c).icon}</span><b>${esc(lineWho(c).name)}</b><i>${c.idx + 1}/${c.lines.length}</i></div><p class="sc-text">${esc(t(c.lines[c.idx]!))}</p><div class="sc-foot">${choices}${next}${skipBtn}</div>`;
           card.classList.toggle('watch', !mine);
         }
         card.hidden = false;

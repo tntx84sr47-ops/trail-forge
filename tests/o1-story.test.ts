@@ -66,6 +66,33 @@ describe('O1 story slice', () => {
     expect(storyTargets(g.state).map((t) => t.id)).toEqual(['lantern']);
   });
 
+  it('storySkip closes a plain card and still runs after (lantern lit)', () => {
+    const g = createGame({ seed: 5 });
+    const S = g.state.story.sites;
+    stand(g, S.lantern);
+    g.command({ type: 'action' });
+    expect(g.state.story.card?.speaker).toBe('narrator');
+    expect((g.state.story.card?.lines.length ?? 0) > 1).toBe(true);
+    g.command({ type: 'storySkip' });
+    expect(g.state.story.card).toBeNull();
+    expect(g.state.story.lanternLit).toBe(true);
+    expect(g.state.story.step).toBe('iva');
+  });
+
+  it('storySkip on a choice card jumps to the last line and does not pick', () => {
+    const g = createGame({ seed: 5 });
+    prologue(g);
+    const S = g.state.story.sites;
+    stand(g, S.marta);
+    g.command({ type: 'action' });
+    expect(g.state.story.card).toBeTruthy();
+    g.command({ type: 'storySkip' });
+    expect(g.state.story.card).toBeTruthy();
+    expect(g.state.story.card!.idx).toBe(g.state.story.card!.lines.length - 1);
+    expect(g.state.story.card!.choices.map((c) => c.id)).toEqual(['bridge', 'deal']);
+    expect(g.state.story.path).toBeNull();
+  });
+
   it('prologue: lantern -> Iva page -> mistlings; fawn shows up twice; museum + diary filled', () => {
     const g = createGame({ seed: 5 });
     const S = g.state.story.sites;
