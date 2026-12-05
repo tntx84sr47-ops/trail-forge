@@ -14,6 +14,11 @@
  */
 
 export type Kind = 'mob' | 'boss';
+/** Hit shape of the attack being wound up / struck (data/bosses.json, data/mobs.json): circle = slam around itself,
+ *  cone = sweep in front, strip = charge along a line. '' = unknown (generic pose). */
+export type Shape = '' | 'circle' | 'cone' | 'strip';
+/** Murk creatures that drift instead of walking (stage 2). */
+export const FLOATERS: ReadonlySet<string> = new Set(['mist_wisp', 'murk_swarm', 'light_eater']);
 export interface BodyPose {
   /** Leg clip for mobs ('idle' | 'walk' | 'run'); null = keep the mode's clip. */
   clip: 'idle' | 'walk' | 'run' | null;
@@ -25,6 +30,8 @@ export interface BodyPose {
   /** Radians: lean forward (+) / back (−) around the local x axis; roll (bank) around the local z axis. */
   lean: number;
   roll: number;
+  /** Radians: twist around the vertical axis on top of the facing (a sweep winds back, then swings through). */
+  yawOff: number;
   /** Squash and stretch multipliers. */
   sxz: number;
   sy: number;
@@ -43,7 +50,11 @@ interface Rec {
   t: number;
   seed: number;
   seen: boolean;
+  /** Last drawn pose (eased toward the target, so mode changes never snap). */
+  p: [number, number, number, number, number, number, number];
 }
+/** Pose easing rate (1/s): fast enough for a 0.3 s strike, slow enough to hide mode switches. */
+export const EASE_RATE = 16;
 
 /** Mob leg-speed references (m/s) at which the shader walk / run cycles look right. */
 export const WALK_REF = 1.4;
@@ -57,7 +68,7 @@ const ease = (f: number): number => Math.sin(Math.PI * clamp(f, 0, 1));
 
 export class Motion {
   private readonly recs = new Map<string, Rec>();
-  private readonly out: BodyPose = { clip: null, clipSpeed: 1, dy: 0, fwd: 0, lean: 0, roll: 0, sxz: 1, sy: 1, speed: 0 };
+  private readonly out: BodyPose = { clip: null, clipSpeed: 1, dy: 0, fwd: 0, lean: 0, roll: 0, yawOff: 0, sxz: 1, sy: 1, speed: 0 };
   private clock = 0;
 
   /** Call once per frame before the creatures' step. */
@@ -67,14 +78,16 @@ export class Motion {
 
   /**
    * One creature, one frame. `x, z, yaw` = its drawn (smoothed) pose; `mode` = its rule mode (MobMode / BossMode);
-   * `size` ≈ its height in metres (amplitudes scale with it). The returned object is shared: read it at once.
+   * `size` ≈ its height in metres (amplitudes scale with it). `shape` = the current attack's hit shape and `teleDur`
+   * its wind-up time (s), so the pose builds over the real telegraph; `float` = a Murk drifter (no legs).
+   * The returned object is shared: read it at once.
    */
-  step(uid: string, kind: Kind, mode: string, x: number, z: number, yaw: number, dt: number, size = 1): BodyPose {
+  step(uid: string, kind: Kind, mode: string, x: number, z: number, yaw: number, dt: number, size = 1, shape: Shape = '', teleDur = 0, float = false): BodyPose {
     let r = this.recs.get(uid);
     if (!r) {
       let h = 0;
       for (let i = 0; i < uid.length; i++) h = (h * 31 + uid.charCodeAt(i)) | 0;
-      r = { x, z, yaw, speed: 0, yawRate: 0, gait: 0, mode, t: 0, seed: (h >>> 0) % 1000 / 159, seen: true };
+      r = { x, z, yaw, speed: 0, yawRate: 0, gait: 0, mode, t: 0, seed: (h >>> 0) % 1000 / 159, seen: true, p: [0, 0, 0, 0, 0, 1, 1] };
       this.recs.set(uid, r);
     }
     r.seen = true;
@@ -106,12 +119,19 @@ export class Motion {
     o.fwd = 0;
     o.lean = 0;
     o.roll = 0;
+    o.yawOff = 0;
     // idle breathing (every creature, every mode unless replaced below)
     const breath = Math.sin(tm * (kind === 'boss' ? 1.4 : 2.2));
     o.sy = 1 + 0.018 * breath;
     o.sxz = 1 - 0.009 * breath;
     const moving = s > WALK_MIN;
-    if (kind === 'mob') {
+    if (float && mode !== 'calmed' && mode !== 'dissolve' && mode !== 'sleep') {
+      // Murk drifters hover and sway; they glide on purpose (no leg clip), tilting into their drift
+      o.dy += 0.3 * amp + Math.sin(tm * 1.7) * 0.1 * amp;
+      o.roll += Math.sin(tm * 1.1) * 0.08;
+      o.lean += clamp(s / RUN_REF, 0, 1) * 0.25;
+      o.sy *= 1 + 0.05 * Math.sin(tm * 2.6);
+    } else if (kind === 'mob') {
       const legs = mode === 'idle' || mode === 'notice' || mode === 'recover' || mode === 'approach' || mode === 'flee';
       if (legs && moving) {
         const run = mode === 'approach' || mode === 'flee' || s >= RUN_FROM;
@@ -119,7 +139,7 @@ export class Motion {
         o.clipSpeed = clamp(s / (run ? RUN_REF : WALK_REF), 0.4, 2.6);
       } else if (legs && (mode === 'approach' || mode === 'flee')) o.clip = 'idle'; // standing: no running on the spot
     }
-    if (moving && mode !== 'calmed' && mode !== 'defeated' && mode !== 'dissolve' && mode !== 'sleep') {
+    if (moving && !float && mode !== 'calmed' && mode !== 'defeated' && mode !== 'dissolve' && mode !== 'sleep') {
       const sp = clamp(s / (kind === 'boss' ? 3 : RUN_REF), 0, 1.4);
       const step = Math.abs(Math.sin(r.gait));
       o.dy += (kind === 'boss' ? -0.05 * amp * (1 - step) : 0.04 * amp * step) * sp; // bosses dip on each heavy footfall
@@ -140,21 +160,62 @@ export class Motion {
         break;
       }
       case 'telegraph': {
-        // gather: rear back and crouch, tremble as the strike nears
-        const f = clamp(t / (kind === 'boss' ? 1.2 : 0.8), 0, 1);
-        o.lean -= (kind === 'boss' ? 0.16 : 0.2) * f;
-        o.sy *= 1 - 0.07 * f;
-        o.sxz *= 1 + 0.05 * f;
-        o.roll += Math.sin(tm * 38) * 0.025 * f * f;
+        const f = clamp(t / (teleDur > 0 ? teleDur : kind === 'boss' ? 1.2 : 0.8), 0, 1);
+        const shake = Math.sin(tm * 38) * 0.025 * f * f;
+        if (shape === 'circle') {
+          // slam: rise tall, lean back, hold up high
+          o.dy += 0.22 * amp * f;
+          o.lean -= 0.12 * f;
+          o.sy *= 1 + 0.09 * f;
+          o.sxz *= 1 - 0.03 * f;
+        } else if (shape === 'cone') {
+          // sweep: wind the body back to one side and crouch
+          o.yawOff -= 0.55 * f;
+          o.lean -= 0.08 * f;
+          o.sy *= 1 - 0.05 * f;
+        } else if (shape === 'strip') {
+          // charge: drop low, head down, paw the ground
+          o.lean += 0.22 * f;
+          o.sy *= 1 - 0.12 * f;
+          o.sxz *= 1 + 0.06 * f;
+          o.dy += Math.abs(Math.sin(tm * 13)) * 0.03 * amp * f;
+        } else {
+          // gather: rear back and crouch
+          o.lean -= (kind === 'boss' ? 0.16 : 0.2) * f;
+          o.sy *= 1 - 0.07 * f;
+          o.sxz *= 1 + 0.05 * f;
+        }
+        o.roll += shake;
         break;
       }
       case 'attack': {
-        // explode forward, then settle
-        const f = t / (kind === 'boss' ? 0.45 : 0.3);
+        const dur = shape === 'strip' ? 0.5 : kind === 'boss' ? 0.45 : 0.3;
+        const f = t / dur;
         if (f < 1) {
-          o.fwd += (kind === 'boss' ? 0.5 : 0.35) * amp * ease(f);
-          o.lean += 0.28 * ease(f);
-          o.sy *= 1 + 0.06 * ease(f);
+          const e = ease(f);
+          if (shape === 'circle') {
+            // come down hard from the raised pose and squash on impact
+            const down = clamp(f * 2.5, 0, 1);
+            o.dy += 0.22 * amp * (1 - down) - 0.1 * amp * e;
+            o.lean += 0.18 * e;
+            o.sy *= 1 - 0.13 * e;
+            o.sxz *= 1 + 0.09 * e;
+          } else if (shape === 'cone') {
+            // swing through from the wound-back side
+            const sw = f * f * (3 - 2 * f);
+            o.yawOff += -0.55 + 1.2 * sw - 0.65 * clamp((f - 0.7) / 0.3, 0, 1);
+            o.lean += 0.14 * e;
+            o.fwd += 0.15 * amp * e;
+          } else if (shape === 'strip') {
+            // burst forward along the line
+            o.fwd += (kind === 'boss' ? 1.1 : 0.7) * amp * e;
+            o.lean += 0.32 * e;
+            o.sy *= 1 - 0.06 * e;
+          } else {
+            o.fwd += (kind === 'boss' ? 0.5 : 0.35) * amp * e;
+            o.lean += 0.28 * e;
+            o.sy *= 1 + 0.06 * e;
+          }
         }
         break;
       }
@@ -201,6 +262,15 @@ export class Motion {
       default:
         break;
     }
+    const k = dt > 0 ? 1 - Math.exp(-dt * EASE_RATE) : 1;
+    const q = r.p;
+    o.dy = q[0] += (o.dy - q[0]) * k;
+    o.fwd = q[1] += (o.fwd - q[1]) * k;
+    o.lean = q[2] += (o.lean - q[2]) * k;
+    o.roll = q[3] += (o.roll - q[3]) * k;
+    o.yawOff = q[4] += (o.yawOff - q[4]) * k;
+    o.sxz = q[5] += (o.sxz - q[5]) * k;
+    o.sy = q[6] += (o.sy - q[6]) * k;
     return o;
   }
 
@@ -219,13 +289,14 @@ export class Motion {
 
 /** Apply a pose to an Object3D-like group whose yaw and base scale are already set (rotation order must be 'YXZ'). */
 export function applyBody(
-  g: { position: { x: number; y: number; z: number }; rotation: { x: number; z: number }; scale: { x: number; y: number; z: number } },
+  g: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number }; scale: { x: number; y: number; z: number } },
   yaw: number,
   p: BodyPose,
 ): void {
   g.position.x += Math.sin(yaw) * p.fwd;
   g.position.z += Math.cos(yaw) * p.fwd;
   g.position.y += p.dy;
+  g.rotation.y += p.yawOff;
   g.rotation.x = p.lean;
   g.rotation.z = p.roll;
   g.scale.x *= p.sxz;

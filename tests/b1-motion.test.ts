@@ -1,16 +1,16 @@
 // OD-2b (COMBAT, claude5): body motion for mobs and bosses (client/src/combat/motion.ts, no three.js import).
 import { describe, it, expect } from 'vitest';
-import { Motion, RUN_REF, WALK_REF } from '../client/src/combat/motion.ts';
+import { Motion, RUN_REF, WALK_REF, type Shape } from '../client/src/combat/motion.ts';
 
 const DT = 1 / 60;
 /** Drive one creature along +z at `speed` m/s for `sec` seconds in `mode`; returns the last pose (copied). */
-function drive(m: Motion, uid: string, kind: 'mob' | 'boss', mode: string, speed: number, sec: number, size = 1, z0 = 0) {
+function drive(m: Motion, uid: string, kind: 'mob' | 'boss', mode: string, speed: number, sec: number, size = 1, z0 = 0, shape: Shape = '', tele = 0, float = false) {
   let z = z0;
-  let p = m.step(uid, kind, mode, 0, z, 0, 0, size);
+  let p = m.step(uid, kind, mode, 0, z, 0, 0, size, shape, tele, float);
   for (let t = 0; t < sec; t += DT) {
     m.tick(DT);
     z += speed * DT;
-    p = m.step(uid, kind, mode, 0, z, 0, DT, size);
+    p = m.step(uid, kind, mode, 0, z, 0, DT, size, shape, tele, float);
   }
   return { ...p, z };
 }
@@ -103,5 +103,48 @@ describe('OD-2b body motion', () => {
     m.sweep();
     m.sweep();
     expect(m.size).toBe(0);
+  });
+
+  it('stage 2: the wind-up follows the attack shape — circle rises tall, cone winds back to the side, strip drops low', () => {
+    const circle = drive(new Motion(), 'c1', 'boss', 'telegraph', 0, 1.5, 2, 0, 'circle', 1.5);
+    const cone = drive(new Motion(), 'c2', 'boss', 'telegraph', 0, 1.5, 2, 0, 'cone', 1.5);
+    const strip = drive(new Motion(), 'c3', 'boss', 'telegraph', 0, 1.5, 2, 0, 'strip', 1.5);
+    expect(circle.dy).toBeGreaterThan(0.3);
+    expect(circle.sy).toBeGreaterThan(1.04);
+    expect(cone.yawOff).toBeLessThan(-0.4);
+    expect(strip.sy).toBeLessThan(0.93);
+    expect(strip.lean).toBeGreaterThan(0.15);
+    // the pose builds over the real telegraph time: halfway through a 2 s wind-up it is about half done
+    const half = drive(new Motion(), 'c4', 'boss', 'telegraph', 0, 1, 2, 0, 'cone', 2);
+    expect(half.yawOff).toBeGreaterThan(-0.4);
+    expect(half.yawOff).toBeLessThan(-0.15);
+  });
+
+  it('stage 2: the strike follows the shape — circle slams down and squashes, cone swings through, strip bursts forward', () => {
+    const m = new Motion();
+    drive(m, 's1', 'boss', 'telegraph', 0, 1.2, 2, 0, 'circle', 1.2);
+    const slam = drive(m, 's1', 'boss', 'attack', 0, 0.22, 2, 0, 'circle', 1.2);
+    expect(slam.sy).toBeLessThan(0.97);
+    const m2 = new Motion();
+    drive(m2, 's2', 'boss', 'telegraph', 0, 1.2, 2, 0, 'cone', 1.2);
+    const swing = drive(m2, 's2', 'boss', 'attack', 0, 0.3, 2, 0, 'cone', 1.2);
+    expect(swing.yawOff).toBeGreaterThan(0.1);
+    const dash = drive(new Motion(), 's3', 'boss', 'attack', 0, 0.25, 2, 0, 'strip', 1);
+    expect(dash.fwd).toBeGreaterThan(1);
+  });
+
+  it('stage 2: poses ease — switching attack → recover does not snap back in one frame', () => {
+    const m = new Motion();
+    const a = drive(m, 'e', 'boss', 'attack', 0, 0.2, 2, 0, 'strip', 1);
+    m.tick(DT);
+    const b = m.step('e', 'boss', 'recover', 0, a.z, 0, DT, 2, 'strip', 1);
+    expect(b.fwd).toBeGreaterThan(a.fwd * 0.6);
+  });
+
+  it('stage 2: Murk drifters hover and sway with no leg clip, even when moving', () => {
+    const p = drive(new Motion(), 'f', 'mob', 'approach', 3, 2, 1, 0, 'cone', 1.2, true);
+    expect(p.clip).toBeNull();
+    expect(p.dy).toBeGreaterThan(0.15);
+    expect(p.lean).toBeGreaterThan(0.1);
   });
 });
