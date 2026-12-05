@@ -21,6 +21,7 @@ import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
 import { unlockFromBuilds } from './craft.ts';
+import { sellUid } from './resale.ts';
 import { moveInUid, moveOutUid } from './container.ts';
 import { playerLoad, type Load } from './weight.ts';
 import {
@@ -451,7 +452,8 @@ export type ItemsCommand =
   | import('./orderbook.ts').BookCommand
   | import('./production.ts').JobCommand
   | import('./contracts.ts').WoCommand
-  | import('./freight.ts').FrCommand;
+  | import('./freight.ts').FrCommand
+  | import('./resale.ts').SellUidCommand;
 
 export interface ItemsEnv {
   events: GameEvent[];
@@ -522,6 +524,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return frDeliver(state, env, cmd as never) === 'ok';
     case 'frCancel':
       return frCancel(state, env, cmd as never) === 'ok';
+    case 'sellUid':
+      return sellUid(state, cmd as never, env.events);
     case 'repair':
     case 'repairItem':
       return doRepair(state, cmd as RepairTargetRef & { txId?: string }, env.events);

@@ -389,3 +389,31 @@ Not rolled out, with the reason:
 - for **every enabled recipe**, the odds sum to 100, are never negative, have nothing above the cap, and are monotone in mastery, with exactly 75 % Legendary at full mastery where the cap is 4;
 - a crafted vest is unique, graded and has grade-scaled durability;
 - old plain rows migrate to Standard with full durability.
+
+## I7a — traders buy graded / durable items
+
+Before I7a only plain rows could be sold (`sellToTrader` sees plain rows only), so a spare or low-grade axe, vest or saddle had
+no use at all. Now `sellUid {uid, txId}` (shared/resale.ts, routed by itemsCommand) sells one unique bag row to a trader within
+8 m: pay = cost value × trader rate (0.9) × grade value × condition, at the online trader price of that item id (every sale
+lowers the next price, it recovers over 600 s — the same saturation as plain goods). Data: `data/economy.json` `resale`.
+
+- grade value `[1, 1.25, 1.6, 2.1, 3]`; condition = 0.4 + 0.6 × dur/max (broken still sells unless its inputs are worth < 1 coin).
+- Standard at full condition = what the inputs pay sold raw: crafting alone mints nothing; a better grade is paid for.
+- Counter floor: `buyQuote` never sells a counter item (the hammer) for less than a trader pays back for it as a Standard
+  instance (tested at the lowest flooded-stock price and the maximum bonus) → no counter → trader loop.
+- Worn / held gear must be taken off first; trade packs are not sold here; selling is always the player's choice (confirm overlay).
+
+| Item | cost value | Standard | Fine | Superior | Masterwork | Legendary | Standard broken |
+|---|---|---|---|---|---|---|---|
+| axe | 8.60 | 7 | 9 | 12 | 16 | 23 | 3 |
+| cloth_hat | 3.00 | 2 | 3 | 4 | 5 | 8 | 1 |
+| hammer | 3.60 | 3 | 4 | 5 | 6 | 9 | 1 |
+| hide_pants | 5.00 | 4 | 5 | 7 | 9 | 13 | 1 |
+| hide_vest | 6.75 | 6 | 7 | 9 | 12 | 18 | 2 |
+| leather_gloves | 1.85 | 1 | 2 | 2 | 3 | 4 | 0 (refused, kept) |
+| pick | 10.00 | 9 | 11 | 14 | 18 | 27 | 3 |
+| ranger_bag | 11.50 | 10 | 12 | 16 | 21 | 31 | 4 |
+| saddle | 13.15 | 11 | 14 | 18 | 24 | 35 | 4 |
+| trail_boots | 4.90 | 4 | 5 | 7 | 9 | 13 | 1 |
+
+(fresh trader price, coins). For scale: E12b solo income ≈ 161 coins/h.
