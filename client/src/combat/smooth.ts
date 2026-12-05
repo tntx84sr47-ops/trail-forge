@@ -24,9 +24,17 @@ export class Smoother {
   follow(key: number | string, target: Pose, dt: number): Pose {
     const p = this.poses.get(key);
     if (!p || Math.hypot(target.x - p.x, target.z - p.z) > SNAP_DIST || dt <= 0) {
-      const fresh = { x: target.x, y: target.y, z: target.z, yaw: target.yaw };
-      this.poses.set(key, fresh);
-      return fresh;
+      // Audit B: a snap (or a frozen frame, dt 0) reuses the body's pose object — no allocation per frame.
+      if (!p) {
+        const fresh = { x: target.x, y: target.y, z: target.z, yaw: target.yaw };
+        this.poses.set(key, fresh);
+        return fresh;
+      }
+      p.x = target.x;
+      p.y = target.y;
+      p.z = target.z;
+      p.yaw = target.yaw;
+      return p;
     }
     const k = 1 - Math.exp(-EASE_RATE * Math.min(dt, 0.25));
     p.x += (target.x - p.x) * k;

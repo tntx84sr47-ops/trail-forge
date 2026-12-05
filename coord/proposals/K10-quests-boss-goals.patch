@@ -1,0 +1,170 @@
+K10 proposal for lead review (COMBAT, claude5, 2026-12-05) — apply with: git apply coord/proposals/K10-quests-boss-goals.patch
+Only `boss:` goal lines in data/quests.json (+ the matching `quest`/`optional` fields in data/bosses.json, COMBAT's file).
+Each boss is an ALTERNATIVE goal of an existing step (a step completes on any of its goals), so today's path still works:
+  Murk Guardian -> ch4_thorn night_defense | Mirror Keeper -> ch6_roots light_maze | Lost Lights Turtle -> ch8_fair night_of_lanterns
+  White Elk -> ch10_summit storm | Squall -> ch11_hurricane shelter
+Validated locally: with the patch applied tests/b1-boss-quests + Q1 quest tests pass (55/55).
+
+diff --git a/data/bosses.json b/data/bosses.json
+index c97926b..1cedccd 100644
+--- a/data/bosses.json
++++ b/data/bosses.json
+@@ -258,8 +258,7 @@
+   {
+    "id": "boss_murk_guardian",
+    "driver": "combat",
+-   "quest": null,
+-   "optional": "open-world guardian until a quest step is approved (proposal: ch4_thorn night_defense, docs/B1.md K10)",
++   "quest": "ch4_thorn",
+    "height": 4.2,
+    "calm": 900,
+    "hp": 2700,
+@@ -700,8 +699,7 @@
+   {
+    "id": "boss_squall",
+    "driver": "combat",
+-   "quest": null,
+-   "optional": "open-world boss until a quest step is approved (proposal: ch11_hurricane shelter)",
++   "quest": "ch11_hurricane",
+    "height": 3.5,
+    "calm": 750,
+    "hp": 2400,
+@@ -764,8 +762,7 @@
+   {
+    "id": "boss_white_elk",
+    "driver": "combat",
+-   "quest": null,
+-   "optional": "open-world boss until a quest step is approved (proposal: ch10_summit storm)",
++   "quest": "ch10_summit",
+    "height": 4.6,
+    "calm": 800,
+    "hp": 2520,
+@@ -828,8 +825,7 @@
+   {
+    "id": "boss_mirror_keeper",
+    "driver": "puzzle",
+-   "quest": null,
+-   "optional": "open-world puzzle until a quest step is approved (proposal: ch6_roots light_maze)",
++   "quest": "ch6_roots",
+    "height": 5.6,
+    "calm": 240,
+    "hp": 0,
+@@ -849,8 +845,7 @@
+   {
+    "id": "boss_lost_lights_turtle",
+    "driver": "puzzle",
+-   "quest": null,
+-   "optional": "open-world puzzle until a quest step is approved (proposal: ch8_fair night_of_lanterns)",
++   "quest": "ch8_fair",
+    "height": 4.15,
+    "calm": 240,
+    "hp": 0,
+diff --git a/data/quests.json b/data/quests.json
+index 3065a75..eae113c 100644
+--- a/data/quests.json
++++ b/data/quests.json
+@@ -385,10 +385,16 @@
+     {
+      "id": "night_defense",
+      "scene": "ch4_night",
+-     "goal": {
+-      "signal": "night:survived",
+-      "n": 1
+-     }
++     "goals": [
++      {
++       "signal": "night:survived",
++       "n": 1
++      },
++      {
++       "signal": "boss:boss_murk_guardian",
++       "n": 1
++      }
++     ]
+     },
+     {
+      "id": "done",
+@@ -478,10 +484,16 @@
+     {
+      "id": "light_maze",
+      "scene": "ch6_roots",
+-     "goal": {
+-      "signal": "puzzle:roots_light",
+-      "n": 1
+-     }
++     "goals": [
++      {
++       "signal": "puzzle:roots_light",
++       "n": 1
++      },
++      {
++       "signal": "boss:boss_mirror_keeper",
++       "n": 1
++      }
++     ]
+     },
+     {
+      "id": "boss_thorn_queen",
+@@ -608,10 +620,16 @@
+     {
+      "id": "night_of_lanterns",
+      "scene": "ch8_night",
+-     "goal": {
+-      "signal": "event:night_of_lanterns",
+-      "n": 1
+-     }
++     "goals": [
++      {
++       "signal": "event:night_of_lanterns",
++       "n": 1
++      },
++      {
++       "signal": "boss:boss_lost_lights_turtle",
++       "n": 1
++      }
++     ]
+     },
+     {
+      "id": "meadow_lantern_lit",
+@@ -721,10 +739,16 @@
+     {
+      "id": "storm",
+      "scene": "ch10_storm",
+-     "goal": {
+-      "signal": "event:summit_storm",
+-      "n": 1
+-     }
++     "goals": [
++      {
++       "signal": "event:summit_storm",
++       "n": 1
++      },
++      {
++       "signal": "boss:boss_white_elk",
++       "n": 1
++      }
++     ]
+     },
+     {
+      "id": "mountain_lantern_lit",
+@@ -780,10 +804,16 @@
+     {
+      "id": "shelter",
+      "scene": "ch11_storm",
+-     "goal": {
+-      "signal": "event:hurricane_survived",
+-      "n": 1
+-     }
++     "goals": [
++      {
++       "signal": "event:hurricane_survived",
++       "n": 1
++      },
++      {
++       "signal": "boss:boss_squall",
++       "n": 1
++      }
++     ]
+     },
+     {
+      "id": "rebuild",

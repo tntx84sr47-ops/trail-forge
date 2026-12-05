@@ -7,6 +7,8 @@ import type { GameState } from '../../../shared/types.ts';
 import { getLocale } from '../i18n';
 import { gentle } from '../../../shared/combat/rules.ts';
 
+const NONE = [] as const;
+
 export const STRIKE_SHOW_R = 4;
 const LABEL = { ru: 'Удар', en: 'Strike' } as const;
 
@@ -58,11 +60,10 @@ export class StrikeButton {
     const p = state.player?.position;
     let show = false;
     if (!gentle(state) && p) {
+      // Audit B: plain loops (no per-frame closures).
       const c = state.combat;
-      const close = (x: number, z: number, r: number) => Math.hypot(x - p.x, z - p.z) <= r;
-      show =
-        !!c?.mobs?.some((m) => m.mode !== 'calmed' && m.mode !== 'dissolve' && close(m.x, m.z, STRIKE_SHOW_R)) ||
-        !!c?.bosses?.some((b) => b.mode !== 'calmed' && b.mode !== 'defeated' && close(b.x, b.z, STRIKE_SHOW_R + 2));
+      for (const m of c?.mobs ?? NONE) if (m.mode !== 'calmed' && m.mode !== 'dissolve' && Math.hypot(m.x - p.x, m.z - p.z) <= STRIKE_SHOW_R) { show = true; break; }
+      if (!show) for (const b of c?.bosses ?? NONE) if (b.mode !== 'calmed' && b.mode !== 'defeated' && Math.hypot(b.x - p.x, b.z - p.z) <= STRIKE_SHOW_R + 2) { show = true; break; }
     }
     if (this.el.hidden === show) this.el.hidden = !show;
     const label = LABEL[getLocale()] ?? LABEL.en;

@@ -92,9 +92,12 @@ export class BossRender {
     if (id) a3Player.play(id, { position: pos });
   }
 
+  private readonly alive = new Set<string>();
+
   update(state: GameState, dt: number, cam: THREE.Camera): void {
     const bosses = state.combat?.bosses ?? [];
-    const alive = new Set<string>();
+    const alive = this.alive; // audit B: one Set reused every frame
+    alive.clear();
     for (const b of bosses) {
       alive.add(b.uid);
       let v = this.views.get(b.uid);
