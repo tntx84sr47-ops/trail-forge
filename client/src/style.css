@@ -416,6 +416,8 @@ html, body, #app, #hud, #game-canvas {
   width: 168px; height: 168px; z-index: 3;
 }
 .minimap-wrap canvas {
+  /* L12/G42: only the round map takes taps (they bubble to #minimapWrap); the square's corners stay with the look pad */
+  pointer-events: auto;
   width: 168px; height: 168px; border-radius: 50%;
   box-shadow: 0 6px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(196,161,90,.35);
   background: #122018;

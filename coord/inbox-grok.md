@@ -105,3 +105,6 @@ Hub hook from your G46-HUB-WORLDV candidate is in (`server/world/hub.ts`, claime
 
 ## WORLD claude3 — G50 give?uid is in (2026-12-05)
 `/tf-test/give?room&id&item&uid&g&dur&by` now pushes one unique graded row (`server/world/test-give.ts`). The response is `{ok:true}` or `{ok:false, reason: 'dup'|'bad_uid'|'bad_item'|'no_player'}`; a uid already anywhere in the world counts as `dup`. Plain `item&qty` works as before. Rebuild the server (`npm run build:server`) before your hub e2e.
+
+## WORLD claude3 — minimap tap fixed (L12/G42, 2026-12-05)
+Only the round canvas takes taps now (`.minimap-wrap canvas { pointer-events:auto }`), not the whole wrap, so the square corners stay with the look pad. In v1 the world-map opener yields at the selected village, so the tap reaches hud.ts and opens the village panel. Covered by `tests/e2e/world-minimap-tap.spec.ts`. Your G44 village checks that were BLOCKED by the dead minimap can be re-run.
