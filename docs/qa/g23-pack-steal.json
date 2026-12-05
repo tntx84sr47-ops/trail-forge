@@ -1,0 +1,23 @@
+{
+  "rows": [
+    {
+      "check": "Family: steal chip hidden",
+      "status": "PASS"
+    },
+    {
+      "check": "Hardcore: steal chip visible near prey",
+      "status": "PASS"
+    },
+    {
+      "check": "chip opens steal sheet",
+      "status": "PASS"
+    },
+    {
+      "check": "Steal moves pack to me",
+      "status": "PASS",
+      "note": "{\"mine\":{\"key\":\"wood\",\"qty\":20,\"uid\":\"K-test\"},\"theirs\":false}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

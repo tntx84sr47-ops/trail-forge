@@ -325,3 +325,16 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-exch-status.ok { color: #9ec27a; font-weight: 700; }
 @media (max-width: 520px) { .tf-exch-cols { grid-template-columns: 1fr; } }
 .tf-exch-row.uid { border: 1px solid rgba(196,161,90,.35); }
+
+/* G23 Hardcore pack steal */
+.tf-steal-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 372px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #d08070; background: #3a1e1a; color: #f5d0c8; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+.tf-steal { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(480px, 96vw); height: min(320px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(18,8,8,.97); border: 1px solid #d08070; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
+.tf-steal-head { flex: none; display: flex; align-items: center; gap: 10px; }
+.tf-steal-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e8a090; }
+.tf-steal-head span { font-size: 13px; opacity: .9; }
+.tf-steal-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-steal-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.tf-steal-note { margin: 4px 0 8px; font-size: 13px; opacity: .9; }
+.tf-steal-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 14px; }
+.tf-steal-row span { flex: 1; min-width: 120px; }
+.tf-steal-row button { min-height: 44px; padding: 4px 12px; border-radius: 8px; border: 1px solid #d08070; background: #5a2a22; color: #f5d0c8; font-size: 14px; font-weight: 700; }

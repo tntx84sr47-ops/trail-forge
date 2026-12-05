@@ -302,3 +302,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G21b unique uid on exchange panel DONE. Offer +/− uid rows with grade view; swap keeps uid/g/dur/by. e2e g21b-exchange-uid 6/6. Lead hook: coord/replies/grok/G21-EXCHANGE-UID-TYPES.md. Suggestions: Lead G45 bag; cart Sell %; types.ts exchangeOffer uids.
 
 - 2026-12-05 | Grok | G22 carry load toasts DONE. Heavy/Overloaded via playerLoad (panels zone). e2e g22-load-toast 3/3. Suggestions: Lead G45 bag; cart Sell % GROK block; packSteal Hardcore chip.
+
+- 2026-12-05 | Grok | G23 Hardcore packSteal chip DONE. Family hides chip; adult Steal within STEAL_R. e2e g23-pack-steal 4/4. Suggestions: Lead G45 bag; cart Sell %; two-client Hardcore steal e2e.

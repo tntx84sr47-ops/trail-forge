@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G23 - Hardcore pack steal
+
+Spec `tests/e2e/g23-pack-steal.spec.ts`, evidence `docs/qa/g23-pack-steal.json`, `docs/shots/g23/`. Panel `steal-ui.ts` on `packSteal` / `STEAL_R`.
+
+- Family: chip hidden; Hardcore adult Steal takes nearby pack: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
