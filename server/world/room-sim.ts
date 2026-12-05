@@ -161,6 +161,7 @@ export class RoomSim {
     const ok = this.timed(() => this.joinNow(id, o));
     // A stored world that could not be loaded is kept verbatim (load); tell whoever joins instead of a silent fresh world.
     if (ok && this.unloaded !== null) (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.room_not_loaded' });
+    else if (ok && this.restoredFrom !== null) (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.room_restored' });
     return ok;
   }
 
@@ -415,6 +416,8 @@ export class RoomSim {
   /** True when the save passed in could not be loaded (the hub may warn; save() keeps the original bytes). */
   /** Snapshot paths that made the load refuse (shape guard), for the hub log; empty when it loaded or failed otherwise. */
   loadProblems: string[] = [];
+  /** Set by the hub (room-backup.ts) when the stored world was damaged and this room was opened from backup slot N. */
+  restoredFrom: number | null = null;
 
   /**
    * Restore a room snapshot, or keep it verbatim. A damaged snapshot (wrong-typed containers, see snapshot-guard.ts) is

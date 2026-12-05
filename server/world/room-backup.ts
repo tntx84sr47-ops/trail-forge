@@ -1,0 +1,75 @@
+/* COMBAT — room backups and automatic restore (follow-up to the snapshot guard, #108 / #115).
+ * The hub autosaves every room as `sim:<code>` every 10 s. A damaged snapshot is kept verbatim (never overwritten) but the
+ * room then ran a fresh world. Now:
+ *  - at most once per BACKUP_EVERY_MS of hub time, a room that loaded fine copies its snapshot into a ring of
+ *    BACKUP_SLOTS backups `simbak:<code>:0..2` (0 = newest). A room whose stored world was refused never backs up, so
+ *    a fresh stand-in world can never push the good copies out;
+ *  - when the stored world is refused, the room tries the backups newest-first and opens the first one that loads. The
+ *    damaged bytes are first copied to `simbad:<code>:<time>` (nothing is ever lost), and everyone who joins hears
+ *    "restored from a backup copy" (RoomSim.restoredFrom → toast.room_restored).
+ * The store is the hub's (Cloudflare: chunked Durable Object storage, so big v2 snapshots are fine). */
+import type { Store } from './hub.ts';
+import type { RoomSim } from './room-sim.ts';
+
+export const BACKUP_SLOTS = 3;
+export const BACKUP_EVERY_MS = 60 * 60 * 1000;
+
+export const backupKey = (code: string, i: number): string => `simbak:${code}:${i}`;
+const timeKey = (code: string): string => `simbak:${code}:t`;
+export const damagedKey = (code: string, now: number): string => `simbad:${code}:${now}`;
+
+export class RoomBackups {
+  /** Last backup time per room (hub clock); read from the store once per room. */
+  private last = new Map<string, number>();
+  constructor(
+    private readonly store: Store,
+    private readonly now: () => number,
+  ) {}
+
+  /** After an autosave: copy the room into the backup ring when the last copy is old enough. True when it did. */
+  async maybeBackup(code: string, sim: RoomSim): Promise<boolean> {
+    if (sim.loadFailed) return false;
+    const now = this.now();
+    let t = this.last.get(code);
+    if (t === undefined) {
+      const raw = await this.store.get(timeKey(code));
+      t = raw !== undefined && Number.isFinite(Number(raw)) ? Number(raw) : -Infinity;
+      this.last.set(code, t);
+    }
+    if (now - t < BACKUP_EVERY_MS) return false;
+    for (let i = BACKUP_SLOTS - 1; i > 0; i--) {
+      const older = await this.store.get(backupKey(code, i - 1));
+      if (older !== undefined) await this.store.put(backupKey(code, i), older);
+    }
+    await this.store.put(backupKey(code, 0), sim.save());
+    await this.store.put(timeKey(code), String(now));
+    this.last.set(code, now);
+    return true;
+  }
+
+  /**
+   * Build the room from its stored snapshot; if that is refused, from the newest backup that loads (the damaged bytes are
+   * kept under `simbad:`). `make` builds a RoomSim from a snapshot with the room's settings.
+   */
+  async open(code: string, saved: string | undefined, make: (save: string | undefined) => RoomSim): Promise<RoomSim> {
+    const sim = make(saved);
+    if (!sim.loadFailed || saved === undefined) return sim;
+    for (let i = 0; i < BACKUP_SLOTS; i++) {
+      const copy = await this.store.get(backupKey(code, i));
+      if (copy === undefined || copy === saved) continue;
+      const restored = make(copy);
+      if (restored.loadFailed) continue;
+      await this.store.put(damagedKey(code, this.now()), saved);
+      restored.restoredFrom = i;
+      return restored;
+    }
+    return sim;
+  }
+
+  /** A deleted room takes its backups with it (damaged copies stay for support). */
+  async drop(code: string): Promise<void> {
+    this.last.delete(code);
+    for (let i = 0; i < BACKUP_SLOTS; i++) await this.store.del?.(backupKey(code, i));
+    await this.store.del?.(timeKey(code));
+  }
+}
