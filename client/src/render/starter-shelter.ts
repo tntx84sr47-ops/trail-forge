@@ -60,11 +60,15 @@ function bake(parts: THREE.Mesh[], material: THREE.Material, project = false): T
 }
 
 function roofPanel(sign: number): THREE.BufferGeometry {
-  // Thick A-frame slab with real Z-depth (old bug was XY planes → zero depth)
-  const roofLen = Math.hypot(HALF_W, H);
-  const th = Math.atan2(H, HALF_W);
+  // Thick A-frame slab with real Z-depth (old bug was XY planes → zero depth).
+  // Box starts vertical along Y; pitch = angle FROM VERTICAL so eaves go out and
+  // the ridge meets at the top. G152 used atan2(H, HALF_W) (from horizontal) with
+  // the wrong sign → inverted V / butterfly roof.
+  const roofLen = Math.hypot(HALF_W, H) + 0.08; // slight ground overlap
+  const pitch = Math.atan2(HALF_W, H);
   const slab = new THREE.BoxGeometry(0.08, roofLen, D * 0.98, 1, 1, 1);
-  slab.rotateZ(sign * -th);
+  // Left (sign=-1): tip toward +X → rotateZ(-pitch); right: tip toward -X → +pitch.
+  slab.rotateZ(sign * pitch);
   slab.translate(sign * (HALF_W / 2), H / 2, 0);
   return slab;
 }
@@ -124,7 +128,8 @@ export function createStarterShelter(): THREE.Group {
   const poleMat = paintedMaterial('log_wall', 0xe5c8a8, false);
   const ropeMat = new THREE.MeshStandardMaterial({ color: 0x6a4a28, roughness: 0.95 });
 
-  const roofAngle = Math.atan2(H, HALF_W);
+  // Match roofPanel: angle from vertical so poles lean inward to the ridge.
+  const pitch = Math.atan2(HALF_W, H);
 
   const wallL = new THREE.Mesh(roofPanel(-1), cloth);
   wallL.name = 'tent-wall-l';
@@ -156,7 +161,7 @@ export function createStarterShelter(): THREE.Group {
       const len = Math.hypot(HALF_W, H) + 0.1;
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, len, 8), poleMat);
       p.position.set(sign * (HALF_W / 2), H / 2, z);
-      p.rotation.z = sign * -roofAngle;
+      p.rotation.z = sign * pitch;
       poles.push(p);
     }
     const knot = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 6, 12), ropeMat);

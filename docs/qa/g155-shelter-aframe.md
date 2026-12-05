@@ -1,0 +1,5 @@
+# G155 shelter A-frame
+
+- PASS ridge_above_eaves — {"ridgeY":2.1651745268017653,"eaveY":0.1500896895406072,"ridgeL":2.1651745268017653,"eaveL":0.1500896895406072}
+- PASS panels_near_ground — {"lowL":-0.0553467757999897,"lowR":-0.0553467757999897}
+- PASS ridge_is_peak — {"highL":2.2053468227386475,"highR":2.2053468227386475,"ridgeY":2.1651745268017653}
