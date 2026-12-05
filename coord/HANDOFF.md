@@ -446,3 +446,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G107 RU repair overlay DONE. Bag→axe→Починить: Починка/полевая/Цена/Отличный; confirm 18→65 dur, uid/g/by kept. e2e g107-repair-ru 11/11. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red; compare/odds RU continuous.
 
 - 2026-12-05 | Grok | G108 RU crate uid tile DONE. Offline crate putu/takeu; Отличный on tiles; g/dur/by kept. e2e g108-crate-uid-ru 8/8. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red; compare/odds RU.
+
+- 2026-12-05 | Grok | G109 RU compare+odds DONE. Сравнить (Качество/эта/в деле) + Шансы и уровень (Шансы крафта). e2e g109-compare-odds-ru 7/7. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red.

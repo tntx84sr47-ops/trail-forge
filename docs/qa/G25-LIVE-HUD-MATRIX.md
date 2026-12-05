@@ -804,6 +804,14 @@ Spec `tests/e2e/g108-crate-uid-ru.spec.ts`, evidence `docs/qa/g108-crate-uid-ru.
 
 Result: **8 PASS / 0 FAIL**
 
+## G109 - RU compare + odds overlays
+
+Spec `tests/e2e/g109-compare-odds-ru.spec.ts`, evidence `docs/qa/g109-compare-odds-ru.json`, `docs/shots/g109/`. Emulation 956x440 RU. Bag → Сравнить / Шансы и уровень.
+
+- Compare Качество/эта/в деле; odds «Шансы крафта» + grade %: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
