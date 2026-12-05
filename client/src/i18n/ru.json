@@ -102,7 +102,7 @@
   "toast.native_defeat": "Туземец повержен — добыча у вас",
   "toast.native_raid": "Грабёж! Деревня в ярости",
   "toast.native_routed": "Вас отбросили к лагерю",
-  "toast.village_built": "{name} достроила {type}",
+  "toast.village_built": "{name} достроила: {type}",
   "toast.village_tier": "{name} стала: {tier}",
   "toast.village_caravan": "Караван {from} → {to}",
   "toast.village_raid": "{from} напал на {to}",

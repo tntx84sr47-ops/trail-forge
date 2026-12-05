@@ -22,6 +22,7 @@ import type {
   VillageTier,
 } from './types.ts';
 import { STOCK_KEYS, emptyStock, stockSum } from './types.ts';
+import { vbNameRu } from './building-names.ts';
 import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rights.ts';
 
 export interface VillageTickCtx {
@@ -222,7 +223,7 @@ function startProject(v: VillageState, type: VillageBuildingType, ctx: VillageTi
   v.buildings.push(b);
   const need = { ...costForStage('plan'), ...costForStage('foundation'), ...costForStage('frame') };
   v.project = { type, buildingId: id, need, delivered: emptyStock() };
-  pushEvent(v, ctx.simTime, 'project', `${v.name.ru} планирует ${type}`, `${v.name.en} plans ${type}`);
+  pushEvent(v, ctx.simTime, 'project', `${v.name.ru} планирует: ${vbNameRu(type)}`, `${v.name.en} plans ${type}`);
 }
 
 function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, dt: number) {
@@ -278,7 +279,7 @@ function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, d
       b.stage = 'done';
       b.progress = 1;
       b.hp = b.maxHp;
-      pushEvent(v, ctx.simTime, 'built', `${v.name.ru} достроила ${b.type}`, `${v.name.en} finished ${b.type}`);
+      pushEvent(v, ctx.simTime, 'built', `${v.name.ru} достроила: ${vbNameRu(b.type)}`, `${v.name.en} finished ${b.type}`);
       ctx.toast('toast.village_built', { name: v.name.ru, type: b.type });
       v.project = null;
       v.buildRestT = BUILD_REST_SEC;

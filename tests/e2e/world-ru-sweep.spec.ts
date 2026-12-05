@@ -31,6 +31,11 @@ test(`${locale.toUpperCase()} sweep: no raw i18n keys${locale === 'ru' ? ' and n
     if (tf.state.quests?.scenes) tf.state.quests.scenes.length = 0;
     if (tf.state.story) tf.state.story.card = null;
   });
+  // every toast shown during the sweep is collected too (they vanish in ~3 s, so a MutationObserver keeps them)
+  await page.evaluate(() => {
+    const seen: string[] = ((window as any).__sweepToasts = []);
+    new MutationObserver(() => document.querySelectorAll('.toast-item').forEach((e) => seen.includes(e.textContent!) || seen.push(e.textContent!))).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
   const bad: Record<string, string[]> = {};
   for (const id of PANELS) {
     const r = await page.evaluate(async (id) => {
@@ -63,6 +68,9 @@ test(`${locale.toUpperCase()} sweep: no raw i18n keys${locale === 'ru' ? ' and n
     const w = [...raw, ...(locale === 'ru' ? r.words.filter((x) => !ALLOWED.test(x)) : [])];
     if (w.length) bad[id] = w;
   }
+  const toasts: string[] = await page.evaluate(() => (window as any).__sweepToasts);
+  const tw = [...new Set(toasts.flatMap((x) => [...(x.match(/\b[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+\b/g) ?? []).filter((d) => PREFIXES.has(d.split('.')[0]!)).map((d) => `key:${d}`), ...(locale === 'ru' ? (x.match(/\b[A-Za-z]{3,}\b/g) ?? []).filter((w) => !ALLOWED.test(w)) : [])]))];
+  if (tw.length) bad.toasts = tw;
   await browser.close();
   expect(bad, locale === 'ru' ? 'English words or raw keys left in RU panels' : 'raw i18n keys shown in EN panels').toEqual({});
 });
