@@ -20,6 +20,7 @@ import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
+import { unlockFromBuilds } from './craft.ts';
 import { moveInUid, moveOutUid } from './container.ts';
 import { playerLoad, type Load } from './weight.ts';
 import {
@@ -595,7 +596,7 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
 
 // ---------------------------------------------------------------------------------------------------------------- tick
 
-const riding = new WeakMap<GameState, { x: number; z: number; m: number; t: number; load?: Load }>();
+const riding = new WeakMap<GameState, { x: number; z: number; m: number; t: number; load?: Load; nb?: number }>();
 /**
  * Per-player tick: saddle wear by distance ridden (1 point per 25 m) and its comfort bonus (stamina while riding, by grade);
  * plain durable rows that arrived through old code paths become unique instances (once a second).
@@ -606,6 +607,15 @@ export function itemsTick(state: GameState, dt: number, events: GameEvent[]): vo
   if (!r) {
     migrateItems(state); // first tick of this state: uid counter above every existing uid
     riding.set(state, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0, load: playerLoad(state).load }));
+    unlockFromBuilds(state); // I6: a loaded world re-derives its opened recipes silently
+    r.nb = state.builds?.length ?? 0;
+  }
+  // I6: a new station (workbench, furnace) opens its recipes at once
+  const nb = state.builds?.length ?? 0;
+  if (nb !== r.nb) {
+    r.nb = nb;
+    const opened = unlockFromBuilds(state);
+    if (opened.length) events.push({ type: 'toast', key: 'toast.recipes_unlocked', args: { n: opened.length } });
   }
   r.t += dt;
   if (r.t >= 1) {

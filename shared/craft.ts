@@ -40,6 +40,29 @@ export function recipeLocked(state: GameState, r: Recipe): boolean {
   return !state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
 }
 
+/** ITEMS I6: does a placed build satisfy the recipe's unlock ('workbench' is met by workbench, workbench_2, …)? */
+const meets = (buildId: string, unlock: string): boolean => buildId === unlock || buildId.startsWith(`${unlock}_`);
+
+/**
+ * ITEMS I6: recipes with `unlock: <station>` open once such a station stands in the world. Before I6 nothing ever added to
+ * `unlockedRecipes`, so the furnace, ingot, brick, cabin, door lock and workbench 2 could never be crafted (the I6 graph audit
+ * found it). Not saved: on load it is derived again from the builds. Returns the newly opened recipe ids.
+ */
+export function unlockFromBuilds(state: GameState): string[] {
+  const builds = state.builds ?? [];
+  if (!builds.length) return [];
+  const out: string[] = [];
+  for (const r of RECIPES) {
+    const u = r.meta?.unlock ?? 'start';
+    if (u === 'start' || state.unlockedRecipes.includes(r.id)) continue;
+    if (builds.some((b) => meets(b.id, u))) {
+      state.unlockedRecipes.push(r.id);
+      out.push(r.id);
+    }
+  }
+  return out;
+}
+
 /** How many times the player can afford this recipe right now (materials + labor), capped by batch size. */
 export function craftMaxQty(state: GameState, r: Recipe): number {
   let n = recipeSingle(r) ? 1 : CRAFT_BATCH_MAX;

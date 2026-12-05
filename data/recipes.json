@@ -347,7 +347,7 @@
       "station": "workbench",
       "goalId": "cabin",
       "time": 12,
-      "unlock": "workbench",
+      "unlock": "furnace",
       "cat": "build",
       "icon": "🏠"
     }
