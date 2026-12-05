@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "check": "stood near village",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"id\":\"lakeside\",\"name\":\"Озёрная\"}"
+    },
+    {
+      "check": "badge visible",
+      "status": "PASS",
+      "note": "{\"text\":\"🏘Озёрная · нажми карту\",\"id\":\"lakeside\"}"
+    },
+    {
+      "check": "village id",
+      "status": "PASS",
+      "note": "{\"badge\":{\"text\":\"🏘Озёрная · нажми карту\",\"id\":\"lakeside\"},\"near\":{\"ok\":true,\"id\":\"lakeside\",\"name\":\"Озёрная\"}}"
+    },
+    {
+      "check": "RU hint",
+      "status": "PASS",
+      "note": "🏘Озёрная · нажми карту"
+    },
+    {
+      "check": "hidden away from village",
+      "status": "PASS"
+    }
+  ],
+  "badge": {
+    "text": "🏘Озёрная · нажми карту",
+    "id": "lakeside"
+  },
+  "near": {
+    "ok": true,
+    "id": "lakeside",
+    "name": "Озёрная"
+  }
+}

@@ -1438,5 +1438,6 @@
   "stance.neutral": "neutral",
   "stance.war": "war",
   "hud.season.wet": "Wet season — good harvest",
-  "hud.season.dry": "Dry season — weaker harvest"
+  "hud.season.dry": "Dry season — weaker harvest",
+  "hud.village_near": "tap map"
 }

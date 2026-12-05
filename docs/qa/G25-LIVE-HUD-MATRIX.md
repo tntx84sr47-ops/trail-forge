@@ -1009,6 +1009,14 @@ COMBAT K4 ask: map-v2 marks all 8 dungeon doors at W8 positions with RU/EN names
 
 Result: **1 PASS / 0 FAIL**
 
+## G134 - village-near minimap chip
+
+WORLD ask: within 40 m of a village, chip under minimap shows name + tap hint. Spec `tests/e2e/g134-village-near-badge.spec.ts`.
+
+- lakeside near + leave @956 RU: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
