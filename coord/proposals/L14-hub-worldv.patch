@@ -1,0 +1,151 @@
+L14 candidate for WORLD (claude3, who claimed L14 first) from COMBAT (claude5), 2026-12-05 — take it or drop it.
+Apply: git apply coord/proposals/L14-hub-worldv.patch   (server/world/hub.ts hooks + tests/l14-hub-worldv.test.ts)
+Verified on main ae30e78^: tsc x2, vitest 190/1499, e2e g46-v2-room-real-hub ALL PASS on the real hub, b1-coop-boss/b1-hardcore-gate/t29-smoke 8/8.
+Note: the G46 .diff is malformed (hunk headers); this patch applies the same 5 hooks + skips autosave for loadFailed sims.
+
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 53fa770..667ddb2 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -4,6 +4,7 @@
+ import type { GameCommand, GameEvent, Json } from '../../shared/index.ts';
+ import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../shared/appearance.ts';
+ import { RoomSim } from './room-sim.ts';
++import { roomWorldV } from '../../shared/migrate/world-version.ts'; // L14 / T-36 W7: online v2 rooms
+ import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
+ 
+ export const PROTOCOL = 2;
+@@ -68,6 +69,8 @@ interface Room {
+   reports?: ChatReport[];
+   /** Removed by the owner: cannot come back with the code. */
+   kicked?: string[];
++  /** T-36 W7: world version chosen at creation (absent = v1). A saved world always keeps its own version (room-sim). */
++  worldV?: 1 | 2;
+ }
+ interface Conn {
+   sock: Sock;
+@@ -193,7 +196,8 @@ export class Hub {
+     if (s) return s;
+     const saved = await this.store.get('sim:' + code);
+     const r = this.rooms[code]!;
+-    s = new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved });
++    s = new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved, worldV: r.worldV ?? 1 });
++    if (s.loadFailed) console.warn(`[hub] room ${code}: saved world did not load; it is kept untouched (autosave skipped)`);
+     this.sims.set(code, s);
+     return s;
+   }
+@@ -213,6 +217,7 @@ export class Hub {
+       map: r.map ?? 'moontrail',
+       seed: roomSeed(r.code),
+       hasPin: !!r.pin,
++      worldV: r.worldV ?? 1,
+       filter: r.filter !== false,
+       companions: { jacqueline: { controller: r.jacBy ? 'player' : 'ai', playerId: r.jacBy ?? null } },
+     };
+@@ -363,6 +368,7 @@ export class Hub {
+           map: m.map === 'florida' ? 'florida' : 'moontrail',
+           ...(pin ? { pin: { salt, hash: await pinHash(salt, pin) } } : {}),
+           ...(m.temp === true ? { temp: true } : {}),
++          ...(roomWorldV(m.worldV) === 2 ? { worldV: 2 as const } : {}),
+         };
+         this.metaDirty = true;
+         return this.enter(c, code);
+@@ -549,7 +555,7 @@ export class Hub {
+     for (const code of [...this.dirty]) {
+       this.dirty.delete(code);
+       const sim = this.sims.get(code);
+-      if (sim) await this.store.put('sim:' + code, sim.save());
++      if (sim && !sim.loadFailed) await this.store.put('sim:' + code, sim.save()); // a world that did not load is never overwritten
+     }
+   }
+ 
+diff --git a/tests/l14-hub-worldv.test.ts b/tests/l14-hub-worldv.test.ts
+new file mode 100644
+index 0000000..7215bf9
+--- /dev/null
++++ b/tests/l14-hub-worldv.test.ts
+@@ -0,0 +1,84 @@
++/* L14 / T-36 W7 — the hub honours createRoom.worldV (G46 candidate, applied by COMBAT on Viktor's "take the most
++   important work" decision): a default room stays v1, a "Big world v2" room is v2 in roomView and in its sim, it comes
++   back as v2 after a server restart (same store, new Hub), and a stored world that cannot be loaded is never overwritten. */
++import { describe, it, expect } from 'vitest';
++import { Hub, PROTOCOL, type Store } from '../server/world/hub.ts';
++
++function memStore(): Store & { m: Map<string, string> } {
++  const m = new Map<string, string>();
++  return { m, get: async (k) => m.get(k), put: async (k, v) => void m.set(k, v), del: async (k) => void m.delete(k) };
++}
++let clock = 9_000_000;
++const rnd = (() => {
++  let s = 4242;
++  return (n: number) => Uint8Array.from({ length: n }, () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) >> 16) & 255);
++})();
++function client(hub: Hub) {
++  const msgs: Record<string, unknown>[] = [];
++  const h = hub.accept({ send: (d) => msgs.push(JSON.parse(d)), close: () => {} });
++  return {
++    send: (o: unknown) => h.message(JSON.stringify(o)),
++    take: (t: string) => {
++      const i = msgs.findIndex((m) => m.t === t);
++      return i >= 0 ? msgs.splice(i, 1)[0]! : null;
++    },
++    close: h.close,
++  };
++}
++type RoomMsg = { room: { code: string; worldV: number } };
++async function create(hub: Hub, extra: Record<string, unknown>) {
++  const c = client(hub);
++  await c.send({ t: 'hello', v: PROTOCOL, name: 'Dad', profile: 'adult', char: 'hero' });
++  await c.send({ t: 'createRoom', mode: 'family', name: 'F', ...extra });
++  return { c, room: (c.take('room') as RoomMsg).room };
++}
++const simOf = (hub: Hub, code: string) => (hub as unknown as { sims: Map<string, { game: { state: { worldV?: number } }; loadFailed: boolean }> }).sims.get(code)!;
++
++describe('L14: online rooms keep their world version', () => {
++  it('default create → v1; worldV 2 → v2 in roomView and in the sim; junk worldV → v1', async () => {
++    const hub = new Hub(memStore(), { now: () => clock, random: rnd });
++    await hub.init();
++    const a = await create(hub, {});
++    expect(a.room.worldV).toBe(1);
++    expect(simOf(hub, a.room.code).game.state.worldV ?? 1).toBe(1);
++    const b = await create(hub, { worldV: 2 });
++    expect(b.room.worldV).toBe(2);
++    expect(simOf(hub, b.room.code).game.state.worldV).toBe(2);
++    const c = await create(hub, { worldV: 'huge' });
++    expect(c.room.worldV).toBe(1);
++  });
++
++  it('a v2 room comes back as v2 after a server restart; a world that does not load is never overwritten', async () => {
++    const store = memStore();
++    const hub = new Hub(store, { now: () => clock, random: rnd });
++    await hub.init();
++    const { c, room } = await create(hub, { worldV: 2 });
++    await hub.save();
++    const saved = store.m.get('sim:' + room.code)!;
++    expect(JSON.parse(saved).state.worldV).toBe(2);
++    c.close();
++    // restart: same store, new hub
++    const hub2 = new Hub(store, { now: () => clock, random: rnd });
++    await hub2.init();
++    const back = client(hub2);
++    await back.send({ t: 'hello', v: PROTOCOL, name: 'Dad', profile: 'adult', char: 'hero' });
++    await back.send({ t: 'joinRoom', code: room.code });
++    expect((back.take('room') as RoomMsg).room.worldV).toBe(2);
++    expect(simOf(hub2, room.code).game.state.worldV).toBe(2);
++    back.close();
++    // a corrupt stored world: the room opens on a fresh sim, but the stored bytes are never replaced
++    store.m.set('sim:' + room.code, '{"state":');
++    const hub3 = new Hub(store, { now: () => clock, random: rnd });
++    await hub3.init();
++    const k = client(hub3);
++    await k.send({ t: 'hello', v: PROTOCOL, name: 'Dad', profile: 'adult', char: 'hero' });
++    await k.send({ t: 'joinRoom', code: room.code });
++    expect(simOf(hub3, room.code).loadFailed).toBe(true);
++    for (let t = 0; t < 1000; t += 50) {
++      clock += 50;
++      await hub3.pump();
++    }
++    await hub3.save();
++    expect(store.m.get('sim:' + room.code)).toBe('{"state":');
++  });
++});
