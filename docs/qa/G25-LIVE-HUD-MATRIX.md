@@ -604,6 +604,30 @@ Spec `tests/e2e/g82-together-ru.spec.ts`, evidence `docs/qa/g82-together-ru.json
 
 Result: **4 PASS / 0 FAIL**
 
+## G84 - RU skills
+
+Spec `tests/e2e/g84-skills-ru.spec.ts`, evidence `docs/qa/g84-skills-ru.json`, `docs/shots/g84/`.
+
+- «Навыки» / branches / «Забрать все очки назад»: **PASS**
+
+Result: **10 PASS / 0 FAIL**
+
+## G85 - RU science + report
+
+Spec `tests/e2e/g85-science-report-ru.spec.ts`, evidence `docs/qa/g85-science-report-ru.json`, `docs/shots/g85/`.
+
+- «Наука тропы» + report actions: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
+## G86 - RU whatsnew / album / help
+
+Spec `tests/e2e/g86-whatsnew-album-ru.spec.ts`, evidence `docs/qa/g86-whatsnew-album-ru.json`, `docs/shots/g86/`.
+
+- «Что нового» / «Альбом» / help.body: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

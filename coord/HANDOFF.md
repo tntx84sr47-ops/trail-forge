@@ -383,3 +383,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G81 RU parental title DONE. «Семья и PIN»/«Профиль»; body still EN. Candidate: coord/replies/grok/G81-PARENTAL-RU-BODY.md. e2e g81-parental-ru 6/6. Suggestions: Lead GROK:parental block; controls RU body; WORLD give?uid.
 
 - 2026-12-05 | Grok | G82 RU together DONE. «Играть вместе» + RU share copy. e2e g82-together-ru 4/4. Candidate controls: G83-CONTROLS-RU-BODY.md. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G84 RU skills DONE. «Навыки» / Строитель·Следопыт·Торговец·Фермер / «Забрать все очки назад». e2e g84-skills-ru 10/10. Suggestions: Lead parental+controls; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G85 RU science+report DONE. «Наука тропы» nodes; «Сообщить о проблеме» actions. e2e g85-science-report-ru 9/9. Suggestions: Lead parental+controls; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G86 RU whatsnew/album/help DONE. «Что нового» / «Альбом» / help.body. e2e g86-whatsnew-album-ru 7/7. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; L12.
