@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "steal chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "RU chip has Отобрать + meters",
+      "status": "PASS",
+      "note": "{\"text\":\"Отобрать · 1.4 м\",\"dist\":\"1.4\"}"
+    },
+    {
+      "check": "RU sheet row shows м",
+      "status": "PASS",
+      "note": "{\"text\":\"\\n           Игрок p2 · Дерево ×8 · 1.4 м\\n          Отобрать\\n        \",\"dist\":\"1.4\"}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

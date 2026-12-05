@@ -12,7 +12,7 @@
     {
       "check": "Sell % drops after sales",
       "status": "PASS",
-      "note": "{\"label1\":\"Sell 10 · 60%\",\"mul1\":60,\"mul0\":\"100\"}"
+      "note": "{\"label1\":\"Sell 10 · 60% · ~44 min\",\"mul1\":60,\"mul0\":\"100\"}"
     }
   ],
   "pass": 3,

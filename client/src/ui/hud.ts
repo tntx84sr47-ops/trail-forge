@@ -17,7 +17,7 @@ import { saveFilePayload, codeFromSaveText } from '@shared/save.ts';
 import { nearestSignpost, signposts } from '@shared/travel.ts';
 import { phraseKey } from '@shared/chat.ts';
 import { CART_CAPACITY, CART_REACH, cargoCount, traderWish } from '@shared/trade-route.ts';
-import { traderPriceMul } from '@shared/economy.ts'; // ==== GROK:traderMeter ====
+import { traderPriceMul, traderSat, TRADER_RECOVER_SEC } from '@shared/economy.ts'; // ==== GROK:traderMeter ====
 import { DAY_SEC } from '@shared/building.ts';
 import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building.ts';
 import { roomLink, type TfClient, type NetMember } from '../net/tf-client.ts';
@@ -3088,7 +3088,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
               // ==== GROK:traderMeter begin ====
               if (!trader) return '';
               const pct = Math.round(traderPriceMul(game.state, g) * 100);
-              return `<button type="button" data-st="${g}" data-mul="${pct}" ${inBag > 0 ? '' : 'disabled'}>${g === wish ? '★ ' : ''}${t('cart.sell')} · ${pct}%</button>`;
+              const sat = traderSat(game.state, g);
+              const recMin = sat > 0.5 ? Math.max(1, Math.ceil((TRADER_RECOVER_SEC * Math.log(sat / 0.5)) / 60)) : 0;
+              const rec = recMin > 0 ? ` · ~${recMin} ${getLocale() === 'ru' ? 'мин' : 'min'}` : '';
+              return `<button type="button" data-st="${g}" data-mul="${pct}" data-rec="${recMin || ''}" ${inBag > 0 ? '' : 'disabled'}>${g === wish ? '★ ' : ''}${t('cart.sell')} · ${pct}%${rec}</button>`;
               // ==== GROK:traderMeter end ====
             })()}
           </div>`;

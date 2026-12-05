@@ -372,6 +372,30 @@ Spec `tests/e2e/g53-trader-recovery-chip.spec.ts`, evidence `docs/qa/g53-trader-
 
 Result: **4 PASS / 0 FAIL**
 
+## G54 - cart Sell recovery hint
+
+Spec `tests/e2e/g54-cart-recovery.spec.ts`, evidence `docs/qa/g54-cart-recovery.json`, `docs/shots/g54/`. GROK:traderMeter.
+
+- Fresh «Sell · 100%»; after sales «60% · ~44 min»: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
+## G55 - exchange A Cancel two-client
+
+Spec `tests/e2e/g55-exchange-a-cancel-two-client.spec.ts`, evidence `docs/qa/g55-exchange-a-cancel-two-client.json`, `docs/shots/g55/`. Mirror of G29.
+
+- A Cancel clears trade; bags unchanged: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
+## G56 - RU steal distance
+
+Spec `tests/e2e/g56-steal-distance-ru.spec.ts`, evidence `docs/qa/g56-steal-distance-ru.json`, `docs/shots/g56/`.
+
+- «Отобрать · 1.4 м»; sheet row «· 1.4 м»: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

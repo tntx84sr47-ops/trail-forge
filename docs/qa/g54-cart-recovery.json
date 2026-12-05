@@ -1,0 +1,20 @@
+{
+  "rows": [
+    {
+      "check": "trader + cart near player",
+      "status": "PASS"
+    },
+    {
+      "check": "fresh Sell is % only",
+      "status": "PASS",
+      "note": "{\"text\":\"Sell 10 · 100%\",\"mul\":\"100\",\"rec\":\"\"}"
+    },
+    {
+      "check": "Sell shows recovery after saturation",
+      "status": "PASS",
+      "note": "{\"fresh\":{\"text\":\"Sell 10 · 100%\",\"mul\":\"100\",\"rec\":\"\"},\"sat\":{\"text\":\"Sell 10 · 60% · ~44 min\",\"mul\":\"60\",\"rec\":\"44\"}}"
+    }
+  ],
+  "pass": 3,
+  "fail": 0
+}

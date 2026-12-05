@@ -324,3 +324,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G52 steal distance DONE. Chip «Steal · 1.2 m»; sheet row data-dist. e2e g52-steal-distance 3/3 (+ g23 still 4/4). Suggestions: Lead G45 bag; TF_TEST give?uid; physical iPhone steal.
 
 - 2026-12-05 | Grok | G53 trader recovery on chip DONE. After sale chip «Trader 67% · ~41 min» (data-mul/data-rec). e2e g53-trader-recovery-chip 4/4 (+ g18 9/9). Suggestions: Lead G45 bag; TF_TEST give?uid; cart Sell recovery hint.
+
+- 2026-12-05 | Grok | G54 cart Sell recovery DONE. GROK:traderMeter adds ~N min after sat; data-rec. e2e g54-cart-recovery 3/3 (+ g20 3/3). Suggestions: Lead G45 bag; TF_TEST give?uid; A Cancel exchange e2e.
+
+- 2026-12-05 | Grok | G55 exchange A Cancel two-client DONE. Mirror of G29; bags unchanged. e2e g55-exchange-a-cancel-two-client 4/4. Suggestions: Lead G45 bag; TF_TEST give?uid; RU steal chip meters.
+
+- 2026-12-05 | Grok | G56 RU steal distance DONE. Chip «Отобрать · 1.4 м»; sheet «… · 1.4 м». e2e g56-steal-distance-ru 4/4. Suggestions: Lead G45 bag; TF_TEST give?uid; pack haul RU chip.

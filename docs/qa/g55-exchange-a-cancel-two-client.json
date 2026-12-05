@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "check": "two clients joined",
+      "status": "PASS",
+      "note": "{\"code\":\"BXWC5D\",\"A\":\"b15e2ee0\",\"B\":\"5d9ead4f\"}"
+    },
+    {
+      "check": "A Invite opens exchange",
+      "status": "PASS",
+      "note": "X1"
+    },
+    {
+      "check": "A Cancel clears trade both sides",
+      "status": "PASS"
+    },
+    {
+      "check": "bags unchanged after A Cancel",
+      "status": "PASS",
+      "note": "{\"snap\":{\"woodA\":34,\"coinsA\":40},\"snapB\":{\"woodB\":24,\"coinsB\":50},\"after\":{\"woodA\":34,\"coinsA\":40},\"afterB\":{\"woodB\":24,\"coinsB\":50}}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

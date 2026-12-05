@@ -101,7 +101,7 @@ export function mountStealUi(root: HTMLElement, getGame: () => Game): StealUi {
         const p = packs[id]!;
         const m = Math.round(dist * 10) / 10;
         return `<div class="tf-steal-row" data-from="${esc(id)}" data-dist="${m}">
-          <span>${gi(p.key)} <b>${esc(memberName(s, id))}</b> · ${esc(nameOf(p.key))} ×${p.qty} · ${m} m</span>
+          <span>${gi(p.key)} <b>${esc(memberName(s, id))}</b> · ${esc(nameOf(p.key))} ×${p.qty} · ${m} ${L('м', 'm')}</span>
           <button type="button" data-st="steal" data-id="${esc(id)}">${L('Отобрать', 'Steal')}</button>
         </div>`;
       })
