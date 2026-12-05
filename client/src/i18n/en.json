@@ -1247,5 +1247,7 @@
   "toast.fr_expired.kid": "Nobody came: everything is back",
   "toast.fr_late.kid": "The carrier was late: you keep the coins",
   "toast.fr_late_hauler.kid": "Too late this time",
-  "toast.fr_limit.kid": "Too many deliveries at once"
+  "toast.fr_limit.kid": "Too many deliveries at once",
+  "toast.recipes_unlocked": "New recipes unlocked: {n}",
+  "toast.recipes_unlocked.kid": "New things to make!"
 }

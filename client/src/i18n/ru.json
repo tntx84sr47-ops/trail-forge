@@ -1247,5 +1247,7 @@
   "toast.fr_expired.kid": "Никто не пришёл: всё вернулось",
   "toast.fr_late.kid": "Носильщик опоздал: монеты у тебя",
   "toast.fr_late_hauler.kid": "В этот раз не успел",
-  "toast.fr_limit.kid": "Слишком много доставок сразу"
+  "toast.fr_limit.kid": "Слишком много доставок сразу",
+  "toast.recipes_unlocked": "Открыты новые рецепты: {n}",
+  "toast.recipes_unlocked.kid": "Можно сделать новое!"
 }
