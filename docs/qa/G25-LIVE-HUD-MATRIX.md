@@ -828,6 +828,14 @@ Spec `tests/e2e/g111-family-uid-ru.spec.ts`, evidence `docs/qa/g111-family-uid-r
 
 Result: **9 PASS / 0 FAIL**
 
+## G112 - RU parcel uid
+
+Spec `tests/e2e/g112-parcel-uid-ru.spec.ts`, evidence `docs/qa/g112-parcel-uid-ru.json`, `docs/shots/g112/`. Emulation 956x440 RU. Self-send graded axe at village post.
+
+- Почта / Мастерский row / Отправить · 2¢ / Забрать keeps g/dur/by: **PASS**
+
+Result: **10 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

@@ -1,0 +1,68 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "at village",
+      "status": "PASS",
+      "note": "{\"vid\":\"lakeside\"}"
+    },
+    {
+      "check": "Почта chip",
+      "status": "PASS"
+    },
+    {
+      "check": "sheet Почта",
+      "status": "PASS",
+      "note": "✉️ Почта"
+    },
+    {
+      "check": "uid row Отличный/Мастерский",
+      "status": "PASS",
+      "note": " Топор · Мастерский · 61"
+    },
+    {
+      "check": "Отправить",
+      "status": "PASS",
+      "note": "Отправить · 2¢"
+    },
+    {
+      "check": "Send removed bag uid",
+      "status": "PASS",
+      "note": "{\"gone\":true,\"claim\":\"Забрать\",\"row\":\"\\n               Топор · Мастерский · 61 Мастерский · Вы\\n              Забрать\\n            \",\"coins\":38}"
+    },
+    {
+      "check": "waiting Отличный/Мастерский",
+      "status": "PASS",
+      "note": "\n               Топор · Мастерский · 61 Мастерский · Вы\n              Забрать\n            "
+    },
+    {
+      "check": "Забрать",
+      "status": "PASS",
+      "note": "Забрать"
+    },
+    {
+      "check": "Claim keeps g/dur/by",
+      "status": "PASS",
+      "note": "{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g112\",\"g\":3,\"dur\":61,\"by\":\"bob\"}"
+    }
+  ],
+  "afterSend": {
+    "gone": true,
+    "claim": "Забрать",
+    "row": "\n               Топор · Мастерский · 61 Мастерский · Вы\n              Забрать\n            ",
+    "coins": 38
+  },
+  "afterClaim": {
+    "axe": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g112",
+      "g": 3,
+      "dur": 61,
+      "by": "bob"
+    }
+  }
+}

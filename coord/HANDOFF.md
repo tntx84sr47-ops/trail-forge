@@ -452,3 +452,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G110 RU barter item names DONE. tradeBodyHtml t(item.id); added item.food/tools/goods EN+RU. e2e g110-barter-item-names-ru 9/9. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red.
 
 - 2026-12-05 | Grok | G111 RU family uid DONE. Положить/Взять graded axe; Отличный; g/dur/by kept. e2e g111-family-uid-ru 9/9. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red; parcel uid RU.
+
+- 2026-12-05 | Grok | G112 RU parcel uid DONE. Почта self-send Мастерский axe → Забрать same g/dur/by. e2e g112-parcel-uid-ru 10/10. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red.
