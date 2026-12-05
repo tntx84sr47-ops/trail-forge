@@ -1,0 +1,144 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "parental Семья и PIN",
+      "status": "PASS",
+      "note": "Семья и PIN"
+    },
+    {
+      "check": "journal Журнал",
+      "status": "PASS",
+      "note": "Журнал"
+    },
+    {
+      "check": "album Альбом",
+      "status": "PASS",
+      "note": "Альбом"
+    },
+    {
+      "check": "chat Чат",
+      "status": "PASS",
+      "note": "Чат"
+    },
+    {
+      "check": "wardrobe Шкаф",
+      "status": "PASS",
+      "note": "Шкаф"
+    },
+    {
+      "check": "controls Управление",
+      "status": "PASS",
+      "note": "Управление"
+    },
+    {
+      "check": "science Наука тропы",
+      "status": "PASS",
+      "note": "Наука тропы"
+    },
+    {
+      "check": "photo Фоторежим",
+      "status": "PASS",
+      "note": "Фоторежим"
+    },
+    {
+      "check": "skills Навыки",
+      "status": "PASS",
+      "note": "Навыки"
+    },
+    {
+      "check": "together Играть вместе",
+      "status": "PASS",
+      "note": "Играть вместе"
+    },
+    {
+      "check": "cart Телега и торговля",
+      "status": "PASS",
+      "note": "Телега и торговля"
+    },
+    {
+      "check": "market Рынок",
+      "status": "PASS",
+      "note": "Рынок"
+    },
+    {
+      "check": "exchange Обмен",
+      "status": "PASS",
+      "note": "Обмен"
+    },
+    {
+      "check": "report Сообщить о проблеме",
+      "status": "PASS",
+      "note": "Сообщить о проблеме"
+    },
+    {
+      "check": "whatsnew Что нового",
+      "status": "PASS",
+      "note": "Что нового"
+    },
+    {
+      "check": "help Помощь",
+      "status": "PASS",
+      "note": "Помощь"
+    },
+    {
+      "check": "save Код сохранения",
+      "status": "PASS",
+      "note": "Код сохранения"
+    },
+    {
+      "check": "resume Продолжить",
+      "status": "PASS",
+      "note": "Продолжить"
+    },
+    {
+      "check": "craft Крафт",
+      "status": "PASS",
+      "note": "Крафт"
+    },
+    {
+      "check": "build Стройка",
+      "status": "PASS",
+      "note": "Стройка"
+    }
+  ],
+  "labels": {
+    "resume": "Продолжить",
+    "together": "Играть вместе",
+    "report": "Сообщить о проблеме",
+    "whatsnew": "Что нового",
+    "chat": "Чат",
+    "parental": "Семья и PIN",
+    "photo": "Фоторежим",
+    "cart": "Телега и торговля",
+    "market": "Рынок",
+    "exchange": "Обмен",
+    "skills": "Навыки",
+    "science": "Наука тропы",
+    "controls": "Управление",
+    "craft": "Крафт",
+    "craftmap": "Карта крафта",
+    "hero": "Персонаж",
+    "wardrobe": "Шкаф",
+    "build": "Стройка",
+    "view": "Вид",
+    "mount": "Седло",
+    "crouch": "Присесть",
+    "carry": "Адам",
+    "pet-feed": "🐾 Луна покормлена",
+    "legacy": "Вышка отлова",
+    "pets-legacy": "Питомцы / Адам",
+    "journal": "Журнал",
+    "album": "Альбом",
+    "help": "Помощь",
+    "save": "Код сохранения",
+    "savefile": "Скачать файл сохранения",
+    "loadfile": "Загрузить файл сохранения",
+    "loadcode": "Загрузить по коду"
+  },
+  "pass": 21,
+  "fail": 0
+}

@@ -1,0 +1,43 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "menu Семья и PIN",
+      "status": "PASS",
+      "note": "Семья и PIN"
+    },
+    {
+      "check": "panel parental",
+      "status": "PASS",
+      "note": "parental"
+    },
+    {
+      "check": "h3 Семья и PIN",
+      "status": "PASS",
+      "note": "Семья и PIN"
+    },
+    {
+      "check": "Профиль label",
+      "status": "PASS",
+      "note": "Семья и PIN\n✕\nПрофиль\nchild\nadult\nPIN\nSet PIN\nUnlock\nBreak min\nQuiet\n–\nCo-op sea"
+    },
+    {
+      "check": "known EN body present",
+      "status": "PASS",
+      "note": "Set PIN"
+    }
+  ],
+  "panel": {
+    "h": "Семья и PIN",
+    "body": "Семья и PIN\n✕\nПрофиль\nchild\nadult\nPIN\nSet PIN\nUnlock\nBreak min\nQuiet\n–\nCo-op seat\nparent\nchild\nHelper: goal\nHelper: gift\nAck break\n contrast\n one-hand\n colorblind\n vibrate\ntext \n\nInbox: —\n\nЗакрыть",
+    "hasSetPin": true,
+    "hasUnlock": true,
+    "profile": true,
+    "panel": "parental"
+  },
+  "pass": 6,
+  "fail": 0
+}

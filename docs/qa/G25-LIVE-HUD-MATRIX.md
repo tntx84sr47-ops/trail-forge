@@ -580,6 +580,30 @@ Spec `tests/e2e/g79-profiles-ru.spec.ts`, evidence `docs/qa/g79-profiles-ru.json
 
 Result: **8 PASS / 0 FAIL**
 
+## G80 - RU pause menu
+
+Spec `tests/e2e/g80-menu-ru.spec.ts`, evidence `docs/qa/g80-menu-ru.json`, `docs/shots/g80/`.
+
+- 20 menu entries RU (Семья и PIN, Журнал, Шкаф, …): **PASS**
+
+Result: **21 PASS / 0 FAIL**
+
+## G81 - RU parental title
+
+Spec `tests/e2e/g81-parental-ru.spec.ts`, evidence `docs/qa/g81-parental-ru.json`, `docs/shots/g81/`. Candidate `coord/replies/grok/G81-PARENTAL-RU-BODY.md` (EN body).
+
+- Title «Семья и PIN»; EN body documented: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
+## G82 - RU together
+
+Spec `tests/e2e/g82-together-ru.spec.ts`, evidence `docs/qa/g82-together-ru.json`, `docs/shots/g82/`.
+
+- «Играть вместе» + RU body: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

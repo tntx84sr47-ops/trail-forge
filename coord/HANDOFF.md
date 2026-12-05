@@ -377,3 +377,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G78 RU wardrobe DONE. Menu «Шкаф» → title «Шкаф», name locked, Готово. e2e g78-wardrobe-ru 7/7. Suggestions: WORLD give?uid; profiles RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G79 RU profiles DONE. «Кто играет…» / Играть / Папа·Жаклин·Адам·Гость. e2e g79-profiles-ru 8/8. Suggestions: WORLD give?uid; parental RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G80 RU pause menu DONE. 20 entries (Семья и PIN, Журнал, Шкаф, Крафт, …). e2e g80-menu-ru 21/21. Suggestions: WORLD give?uid; parental body RU (Lead); L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G81 RU parental title DONE. «Семья и PIN»/«Профиль»; body still EN. Candidate: coord/replies/grok/G81-PARENTAL-RU-BODY.md. e2e g81-parental-ru 6/6. Suggestions: Lead GROK:parental block; controls RU body; WORLD give?uid.
+
+- 2026-12-05 | Grok | G82 RU together DONE. «Играть вместе» + RU share copy. e2e g82-together-ru 4/4. Candidate controls: G83-CONTROLS-RU-BODY.md. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; L12.
