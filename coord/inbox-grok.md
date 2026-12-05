@@ -129,3 +129,6 @@ packBuy binds chosen destination id (TradePack.to). UI Buy passes data-to; Deliv
 
 ## G144 | self | 2026-12-05
 Together panel marks rooms whose stored world was kept (loadFailed) — hub roomView flag + banner.
+
+## G145 | self | 2026-12-05
+Build kit discoverability tip (panel + kit-bar). terrainDelta.apply still needs Lead/WORLD hooks.

@@ -103,6 +103,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 .w1-plate { position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 999px; background: rgba(8,14,11,.78); border: 1px solid #f3d27a; color: #fff1c9; font: 700 13px Outfit, system-ui, sans-serif; white-space: nowrap; text-shadow: 0 1px 2px #000; }
 .w1-reason { position: absolute; left: 50%; top: calc(max(6px, env(safe-area-inset-top)) + 44px); transform: translateX(-50%); max-width: min(520px, 60vw); padding: 6px 14px; border-radius: 12px; background: rgba(120,24,20,.9); border: 1px solid #ff9a92; font: 600 14px/1.2 Outfit, system-ui, sans-serif; text-align: center; z-index: 30; }
+.tf-kitbar-tip { pointer-events: none; position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 118px); transform: translateX(-50%); max-width: min(92vw, 420px); padding: 8px 12px; border-radius: 12px; background: rgba(12, 18, 14, .92); border: 1px solid rgba(196, 161, 90, .55); color: #f0e6c8; font: 600 13px/1.35 Outfit, system-ui, sans-serif; text-align: center; z-index: 31; }
+.tf-build-tip { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: rgba(196, 161, 90, .12); border: 1px solid rgba(196, 161, 90, .35); color: #e8d9a8; font: 600 13px/1.35 Outfit, system-ui, sans-serif; }
 .w1-kitbar { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 16px; background: rgba(10,16,12,.94); border: 1px solid #c4a15a; z-index: 30; }
 .w1-kitbar b { font-size: 15px; color: #f3d27a; }
 .w1-kitbar button { min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 700 15px Outfit, system-ui, sans-serif; padding: 4px 14px; }
@@ -131,7 +133,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .panel .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .panel .grid .cell { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: clamp(14px, 2.2vw, 20px); }
 
-@media (orientation: landscape) and (max-height: 500px) { .w1-kitbar { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 50px); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .w1-kitbar { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 50px); }
+  .tf-kitbar-tip { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 108px); font-size: 12px; }
+}
 
 /* G13 sawmill site panel */
 .tf-site-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 92px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #3f6b3a; color: #f2f7ec; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }

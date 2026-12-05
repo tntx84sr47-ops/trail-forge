@@ -202,7 +202,12 @@ export function mountBuildExt(panelEl: HTMLElement, getGame: () => Game): BuildE
     const keepRow = box.querySelector('.w1-kitrow')?.scrollLeft ?? 0;
     const cost = armed ? blueprintCost(armed, mat) : {};
     const afford = Object.entries(cost).every(([k, v]) => have(g, k) >= (v ?? 0));
+    // G145: discoverability tip — pick kit → close sheet → green ghost → Place → Confirm
     box.innerHTML = `
+      <p class="w1-note tf-build-tip" id="tf-build-tip" data-g145="1">${L(
+        'Как строить: выберите набор → закройте панель (тап по миру) → зелёный контур на земле → «Поставить», потом «Подтвердить». Красный контур — место занято или круто.',
+        'How to build: pick a kit → close the sheet (tap the world) → green outline on the ground → Place, then Confirm. Red outline means blocked or too steep.',
+      )}</p>
       <h4>${L('Постройки целиком', 'Whole structures')}</h4>
       <div class="w1-kitrow">${BLUEPRINT_IDS.map((id) => `<button type="button" class="w1-kit${armed === id ? ' on' : ''}" data-w1-kit="${id}"><b>${esc(kitName(id))}</b><small>${BLUEPRINTS[id]!.length} ${L('дет.', 'pcs')}</small></button>`).join('')}</div>
       ${
@@ -212,9 +217,9 @@ export function mountBuildExt(panelEl: HTMLElement, getGame: () => Game): BuildE
                 .map(([k, v]) => `<span class="${have(g, k) >= (v ?? 0) ? 'ok' : 'lack'}">${gi(k)}${have(g, k)}/${v}</span>`)
                 .join('')}</div>
               <div class="w1-kitbtns"><button type="button" class="w1-place${afford ? '' : ' lack'}" data-w1-place>${L('Поставить', 'Place')} ${esc(kitName(armed))}</button><button type="button" data-w1-rot>⟳ ${L('Повернуть', 'Rotate')}</button></div>
-              <small class="w1-note">${L('Контур покажет, где встанет постройка. Красный — нельзя.', 'The outline shows where it will stand. Red means no.')}</small>
+              <small class="w1-note">${L('Закройте панель — снизу появится полоска «Поставить». Контур на земле: зелёный можно, красный нельзя.', 'Close the sheet — a Place bar appears at the bottom. Ground outline: green OK, red no.')}</small>
             </div>`
-          : `<small class="w1-note">${L('Выберите набор — потом подойдите к месту.', 'Pick a kit, then walk to the spot.')}</small>`
+          : `<small class="w1-note">${L('Выберите набор — потом закройте панель и подойдите к месту.', 'Pick a kit, then close the sheet and walk to the spot.')}</small>`
       }
       <h4>${L('Кто что делал', 'Who did what')}</h4>
       <ul class="w1-log">${log.length ? log.map((e) => logLine(g, e)).join('') : `<li class="none">${L('Пока ничего', 'Nothing yet')}</li>`}</ul>`;

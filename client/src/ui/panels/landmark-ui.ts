@@ -40,6 +40,7 @@ export function mountLandmarkUi(root: HTMLElement, getProjector: () => Projector
   layer.innerHTML = `
     <canvas id="w1-foot" class="w1-footprint" hidden></canvas>
     <div id="w1-reason" class="w1-reason" hidden></div>
+    <div id="tf-kitbar-tip" class="tf-kitbar-tip" hidden data-g145="1"></div>
     <div id="w1-kitbar" class="w1-kitbar" hidden>
       <b></b>
       <small class="w1-kitcost"></small>
@@ -52,6 +53,7 @@ export function mountLandmarkUi(root: HTMLElement, getProjector: () => Projector
   const canvas = layer.querySelector('#w1-foot') as HTMLCanvasElement;
   const reason = layer.querySelector('#w1-reason') as HTMLElement;
   const bar = layer.querySelector('#w1-kitbar') as HTMLElement;
+  const kitTip = layer.querySelector('#tf-kitbar-tip') as HTMLElement;
   const barName = bar.querySelector('b') as HTMLElement;
   const barCost = bar.querySelector('.w1-kitcost') as HTMLElement;
   const [bPlace, bBack, bRot] = Array.from(bar.querySelectorAll('button')) as HTMLButtonElement[];
@@ -63,6 +65,12 @@ export function mountLandmarkUi(root: HTMLElement, getProjector: () => Projector
   let confirmUntil = 0;
   let cw = 0;
   let ch = 0;
+  let kitTipShown = false;
+  try {
+    kitTipShown = sessionStorage.getItem('tf.kitbarTip') === '1';
+  } catch {
+    /* ignore */
+  }
 
   bar.addEventListener('click', (e) => {
     const k = (e.target as HTMLElement).closest('[data-w1k]') as HTMLElement | null;
@@ -208,6 +216,22 @@ export function mountLandmarkUi(root: HTMLElement, getProjector: () => Projector
 
       const showBar = !!kit && !st.panel;
       bar.hidden = !showBar;
+      // G145: one-session tip above the kit bar so Place→Confirm is obvious
+      if (showBar && !kitTipShown) {
+        kitTip.hidden = false;
+        kitTip.textContent = L(
+          'Зелёный контур — можно. «Поставить», затем «Подтвердить». ✕ отменяет.',
+          'Green outline — OK. Place, then Confirm. ✕ cancels.',
+        );
+        kitTipShown = true;
+        try {
+          sessionStorage.setItem('tf.kitbarTip', '1');
+        } catch {
+          /* ignore */
+        }
+      } else if (!showBar) {
+        kitTip.hidden = true;
+      }
       if (showBar) {
         const confirming = !!confirmKey;
         barName.innerHTML = esc(kitName(kit!));
