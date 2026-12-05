@@ -6,6 +6,29 @@ export function listNicknames(locale: 'ru' | 'en'): string[] {
   return chatJson.nicknames[locale] ?? chatJson.nicknames.en;
 }
 
+/** First catalog nick for the locale (RU «Следопыт», EN «Trailhand»). */
+export function defaultNickname(locale: 'ru' | 'en'): string {
+  return listNicknames(locale)[0] ?? 'Trailhand';
+}
+
+/**
+ * Keep a catalog nick when the UI language flips: Trailhand ↔ Следопыт by index.
+ * Free names (owner 2026-12-03) and unknown strings stay as-is.
+ */
+export function localizeNickname(name: string, locale: 'ru' | 'en'): string {
+  const n = (name || '').trim();
+  if (!n) return defaultNickname(locale);
+  const here = listNicknames(locale);
+  if (here.includes(n)) return n;
+  const en = listNicknames('en');
+  const ru = listNicknames('ru');
+  const i = en.indexOf(n);
+  if (locale === 'ru' && i >= 0 && ru[i]) return ru[i]!;
+  const j = ru.indexOf(n);
+  if (locale === 'en' && j >= 0 && en[j]) return en[j]!;
+  return n;
+}
+
 export function listPhrases(locale: 'ru' | 'en'): string[] {
   return chatJson.phrases[locale] ?? chatJson.phrases.en;
 }

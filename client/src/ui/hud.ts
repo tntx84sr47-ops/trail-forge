@@ -55,6 +55,7 @@ import {
   listPhrases,
   listEmoji,
   listNicknames,
+  localizeNickname,
   hintsFor,
   LOCAL_PLAYER_ID,
   pickLine,
@@ -1020,9 +1021,22 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   langBtn.onclick = () => {
     const next: Locale = getLocale() === 'ru' ? 'en' : 'ru';
     setLocale(next);
+    // ==== GROK:ruNick begin ====
+    {
+      const nick = localizeNickname(game.state.nickname, next);
+      if (nick !== game.state.nickname) game.command({ type: 'setNickname', name: nick });
+    }
+    // ==== GROK:ruNick end ====
     applyI18n();
     applyTutStep();
   };
+  // ==== GROK:ruNick begin ====
+  // WORLD ask: RU nameplate must not keep the EN default «Trailhand».
+  {
+    const nick = localizeNickname(game.state.nickname, getLocale());
+    if (nick !== game.state.nickname) game.command({ type: 'setNickname', name: nick });
+  }
+  // ==== GROK:ruNick end ====
   // A double tap on a window's ✕ must not leak its second tap to the HUD button under the ✕.
   let panelClosedAt = -1e9;
   document.addEventListener(

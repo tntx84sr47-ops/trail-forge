@@ -977,6 +977,14 @@ Tap on stick/look/combat shield no longer closes the bag (tap-outside) and then 
 
 Result: **78 PASS / 0 FAIL**
 
+## G130 - RU default nick Следопыт
+
+WORLD ask: catalog nick remaps by index on locale (Trailhand ↔ Следопыт). Cold boot RU + live lang flip. Spec `tests/e2e/g130-ru-nick.spec.ts`.
+
+- cold boot + lang flip: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

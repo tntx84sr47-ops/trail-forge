@@ -74,9 +74,12 @@ export {
   listPhrases,
   listEmoji,
   listNicknames,
+  defaultNickname,
+  localizeNickname,
   phraseKey,
   phraseFromKey,
 } from './chat.ts';
+
 export {
   defaultParental,
   hashPin,

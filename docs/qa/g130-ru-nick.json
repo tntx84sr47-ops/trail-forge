@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "check": "cold boot locale RU",
+      "status": "PASS",
+      "note": "{\"nick\":\"Следопыт\",\"lang\":\"ru\"}"
+    },
+    {
+      "check": "cold boot nick Следопыт",
+      "status": "PASS",
+      "note": "Следопыт"
+    },
+    {
+      "check": "EN flip → Trailhand",
+      "status": "PASS",
+      "note": "Trailhand"
+    },
+    {
+      "check": "RU flip back → Следопыт",
+      "status": "PASS",
+      "note": "Следопыт"
+    }
+  ],
+  "boot": {
+    "nick": "Следопыт",
+    "lang": "ru"
+  },
+  "en": "Trailhand",
+  "back": "Следопыт",
+  "pass": 4
+}
