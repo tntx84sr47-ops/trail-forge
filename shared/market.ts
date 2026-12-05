@@ -75,6 +75,8 @@ export interface Offer {
   items: Record<string, number>;
   /** T-18: unique items offered by uid (grade, durability, maker travel with them). */
   uids?: string[];
+  /** I9c: graded stacks offered (crops); the grade travels with them. */
+  graded?: Array<{ id: string; g: number; qty: number }>;
   /** B4: display snapshot of the offered unique rows, so the partner sees grade / condition before confirming (not authoritative). */
   view?: Array<{ uid: string; id: string; g?: number; dur?: number; by?: string }>;
 }
@@ -667,7 +669,7 @@ export function packSteal(state: GameState, env: MarketEnv, cmd: { from: string;
 
 // ---------------------------------------------------------------- player exchange
 
-function cleanOffer(raw: { items?: Record<string, number>; coins?: number; uids?: unknown }): Offer {
+function cleanOffer(raw: { items?: Record<string, number>; coins?: number; uids?: unknown; graded?: unknown }): Offer {
   const items: Record<string, number> = {};
   let kinds = 0;
   for (const [id, q] of Object.entries(raw.items ?? {})) {
@@ -680,6 +682,20 @@ function cleanOffer(raw: { items?: Record<string, number>; coins?: number; uids?
   if (Array.isArray(raw.uids)) {
     const uids = [...new Set(raw.uids.filter((u): u is string => typeof u === 'string'))].slice(0, EXCHANGE_MAX_KINDS);
     if (uids.length) out.uids = uids;
+  }
+  if (Array.isArray(raw.graded)) {
+    // I9c: one entry per (item, grade), summed; junk dropped
+    const m = new Map<string, { id: string; g: number; qty: number }>();
+    for (const e of raw.graded as Array<{ id?: unknown; g?: unknown; qty?: unknown }>) {
+      const id = typeof e?.id === 'string' ? e.id : '';
+      const n = Math.floor(Number(e?.qty));
+      if (!(id in ITEMS) || !isGrade(e?.g) || !(n > 0)) continue;
+      const k = `${id}#${e.g}`;
+      const cur = m.get(k);
+      if (cur) cur.qty = Math.min(9999, cur.qty + n);
+      else if (m.size < EXCHANGE_MAX_KINDS) m.set(k, { id, g: e.g, qty: Math.min(9999, n) });
+    }
+    if (m.size) out.graded = [...m.values()];
   }
   return out;
 }
@@ -741,10 +757,13 @@ function holds(a: Acct, o: Offer): boolean {
   if (a.coins < o.coins) return false;
   for (const [id, q] of Object.entries(o.items)) if (itemQty(a.inventory, id as ItemId) < q) return false;
   for (const u of o.uids ?? []) if (!findUid(a.inventory, u)) return false;
+  for (const e of o.graded ?? []) if (gradedTotal(a.inventory, e.id, e.g) < e.qty) return false;
   return true;
 }
+/** New bag rows a graded offer would open for the receiver (an existing stack of the same grade takes it in). */
+const gradedNewRows = (inv: readonly InvStack[], gs: Offer['graded']) => (gs ?? []).filter((e) => gradedTotal(inv, e.id, e.g) === 0).length;
 
-export function exchangeOffer(state: GameState, env: MarketEnv, cmd: { id: string; items?: Record<string, number>; coins?: number; uids?: string[] }): boolean {
+export function exchangeOffer(state: GameState, env: MarketEnv, cmd: { id: string; items?: Record<string, number>; coins?: number; uids?: string[]; graded?: unknown }): boolean {
   const pid = state.activeId;
   const x = state.market?.trades?.[cmd.id];
   if (!x || (x.a !== pid && x.b !== pid)) return false;
@@ -798,8 +817,8 @@ export function exchangeConfirm(state: GameState, env: MarketEnv, cmd: { id: str
   const ua = oa.uids ?? [];
   const ub = ob.uids ?? [];
   if (
-    rowsAfter(A.inventory, Object.keys(ob.items), oa.items, ub.length, ua) > capA ||
-    rowsAfter(B.inventory, Object.keys(oa.items), ob.items, ua.length, ub) > capB
+    rowsAfter(A.inventory, Object.keys(ob.items), oa.items, ub.length + gradedNewRows(A.inventory, ob.graded), ua) > capA ||
+    rowsAfter(B.inventory, Object.keys(oa.items), ob.items, ua.length + gradedNewRows(B.inventory, oa.graded), ub) > capB
   )
     return fail('toast.bag_full');
   for (const [id, q] of Object.entries(oa.items)) {
@@ -809,6 +828,15 @@ export function exchangeConfirm(state: GameState, env: MarketEnv, cmd: { id: str
   for (const [id, q] of Object.entries(ob.items)) {
     takeItem(B.inventory, id as ItemId, q);
     addItem(A.inventory, id as ItemId, q);
+  }
+  // I9c: graded stacks keep their grade
+  for (const e of oa.graded ?? []) {
+    takeGradedStack(A.inventory, e.id, e.g, e.qty);
+    addGradedStack(B.inventory, e.id, e.g as 0, e.qty);
+  }
+  for (const e of ob.graded ?? []) {
+    takeGradedStack(B.inventory, e.id, e.g, e.qty);
+    addGradedStack(A.inventory, e.id, e.g as 0, e.qty);
   }
   // Unique items move whole: uid, grade, durability and maker are kept; an active-tool flag is cleared.
   const movedA = ua.map((u) => takeUid(A.inventory, u)!);

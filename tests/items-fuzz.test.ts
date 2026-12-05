@@ -129,7 +129,9 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       if (!x) return null;
       const p = pickPlain(s, me, R);
       const u = pickUid(s, me, R);
-      return any({ type: 'exchangeOffer', id: x.id, items: p ? { [p.id]: Math.min(n, p.qty) } : {}, coins: Math.floor(R() * 20), uids: u && R() < 0.6 ? [u] : [] });
+      const gr = inv(s, me).find((q) => q.id === 'vegetables' && q.g !== undefined && q.uid === undefined); // I9c
+      const graded = gr && R() < 0.5 ? [{ id: gr.id, g: R() < 0.1 ? 3 : gr.g, qty: Math.min(n, gr.qty + (R() < 0.1 ? 5 : 0)) }] : undefined;
+      return any({ type: 'exchangeOffer', id: x.id, items: p && p.g === undefined ? { [p.id]: Math.min(n, p.qty) } : {}, coins: Math.floor(R() * 20), uids: u && R() < 0.6 ? [u] : [], ...(graded ? { graded } : {}) });
     }
     case 8: {
       const x = exchangeOf(s, me);

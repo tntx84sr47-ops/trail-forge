@@ -393,10 +393,11 @@ function uniqRows(state: GameState, inOffer: readonly string[], attr: string, la
     .join('');
 }
 
-function offerList(items: Record<string, number>, coins: number, view: Offer['view'] = []): string {
+function offerList(items: Record<string, number>, coins: number, view: Offer['view'] = [], graded: Offer['graded'] = []): string {
   const rows = Object.entries(items)
     .filter(([, q]) => q > 0)
     .map(([id, q]) => `<span class="mk-chipv">${itemIcon(id)} ${esc(nm(id))} ×${q}</span>`);
+  for (const e of graded ?? []) rows.push(`<span class="mk-chipv" data-xgv="${esc(e.id)}|${e.g}">${itemIcon(e.id)} ${esc(nm(e.id))} · ${esc(t('items.crop.' + Math.min(2, e.g)))} ×${e.qty}</span>`);
   for (const r of view ?? []) rows.push(uniqChip(r));
   if (coins > 0) rows.push(`<span class="mk-chipv">${gi('coins') || '🪙'} ${coins}</span>`);
   return rows.join('') || `<span class="mk-note">${esc(t('exch.nothing'))}</span>`;
@@ -417,6 +418,16 @@ function openExchangeHtml(game: GameApi, x: NonNullable<ReturnType<typeof exchan
         <span class="mk-step"><button type="button" class="mk-b" data-xi="${esc(k.id)}" data-d="-1"${cur > 0 ? '' : ' disabled'}>−</button><b>${cur}</b><button type="button" class="mk-b" data-xi="${esc(k.id)}" data-d="1"${canAdd ? '' : ' disabled'}>+</button></span></div>`;
     })
     .join('');
+  // I9c: graded crop stacks in the bag, each grade its own stepper
+  const gRows = s.inventory
+    .filter((r) => r.uid === undefined && r.dur === undefined && r.g !== undefined && r.qty > 0)
+    .map((r) => {
+      const cur = mine.graded?.find((e) => e.id === r.id && e.g === r.g)?.qty ?? 0;
+      const key = `${esc(r.id)}|${r.g}`;
+      return `<div class="mk-row"><span class="mk-ic">${itemIcon(r.id)}</span><span class="mk-nm"><b>${esc(nm(r.id))}</b><small>${esc(t('items.crop.' + Math.min(2, r.g ?? 0)))} · ${r.qty}</small></span>
+        <span class="mk-step"><button type="button" class="mk-b" data-xg="${key}" data-d="-1"${cur > 0 ? '' : ' disabled'}>−</button><b>${cur}</b><button type="button" class="mk-b" data-xg="${key}" data-d="1"${cur < r.qty ? '' : ' disabled'}>+</button></span></div>`;
+    })
+    .join('');
   const coinRow = `<div class="mk-row"><span class="mk-ic">${gi('coins') || '🪙'}</span><span class="mk-nm"><b>${esc(t('exch.coins'))}</b><small>${s.coins}</small></span>
     <span class="mk-step"><button type="button" class="mk-b" data-xc="-5"${mine.coins > 0 ? '' : ' disabled'}>−5</button><b>${mine.coins}</b><button type="button" class="mk-b" data-xc="5"${mine.coins + 5 <= s.coins ? '' : ' disabled'}>+5</button></span></div>`;
   const iOk = !!x.ok[me];
@@ -427,8 +438,8 @@ function openExchangeHtml(game: GameApi, x: NonNullable<ReturnType<typeof exchan
       ? esc(fill(t('exch.they_ok'), { who: who(s, other) }))
       : esc(t('exch.waiting'));
   return `<div class="mk-xwrap">
-    <div class="mk-xcol"><h4 class="mk-h">${esc(t('exch.you_give'))}</h4><div class="mk-offer">${offerList(mine.items, mine.coins, mine.view)}</div>${coinRow}${rows}${uniqRows(s, mine.uids ?? [], 'data-xu', (on) => (on ? '−' : '+'))}</div>
-    <div class="mk-xcol"><h4 class="mk-h">${esc(fill(t('exch.they_give'), { who: who(s, other) }))}</h4><div class="mk-offer">${offerList(theirs.items, theirs.coins, theirs.view)}</div>
+    <div class="mk-xcol"><h4 class="mk-h">${esc(t('exch.you_give'))}</h4><div class="mk-offer">${offerList(mine.items, mine.coins, mine.view, mine.graded)}</div>${coinRow}${rows}${gRows}${uniqRows(s, mine.uids ?? [], 'data-xu', (on) => (on ? '−' : '+'))}</div>
+    <div class="mk-xcol"><h4 class="mk-h">${esc(fill(t('exch.they_give'), { who: who(s, other) }))}</h4><div class="mk-offer">${offerList(theirs.items, theirs.coins, theirs.view, theirs.graded)}</div>
       <p class="mk-status${theyOk ? ' ok' : ''}">${theyOk ? '✓ ' : ''}${status}</p>
       <div class="mk-xact"><button type="button" class="mk-b big buy" data-xok="${esc(x.id)}" data-rev="${x.rev}"${iOk ? ' disabled' : ''}>${esc(t('exch.confirm'))}</button>
       <button type="button" class="mk-b big" data-xno="${esc(x.id)}">${esc(t('exch.cancel'))}</button></div></div>
@@ -490,15 +501,25 @@ export function bindExchange(panel: HTMLElement, game: GameApi, rerender: () => 
       const items = { ...mine.items };
       items[d.xi] = Math.max(0, (items[d.xi] ?? 0) + Number(d.d));
       if (!items[d.xi]) delete items[d.xi];
-      game.command({ type: 'exchangeOffer', id: x.id, items, coins: mine.coins, uids: mine.uids } as never);
+      game.command({ type: 'exchangeOffer', id: x.id, items, coins: mine.coins, uids: mine.uids, graded: mine.graded } as never);
+    } else if (d.xg && x) {
+      // I9c: a graded stack (Good / Excellent vegetables) in the offer, grade kept
+      const mine = x.offer[s.activeId] ?? { coins: 0, items: {} };
+      const [id, gs] = d.xg.split('|');
+      const g = Number(gs);
+      const graded = (mine.graded ?? []).map((e) => ({ ...e }));
+      const cur = graded.find((e) => e.id === id && e.g === g);
+      if (cur) cur.qty = Math.max(0, cur.qty + Number(d.d));
+      else if (Number(d.d) > 0) graded.push({ id: id!, g, qty: 1 });
+      game.command({ type: 'exchangeOffer', id: x.id, items: { ...mine.items }, coins: mine.coins, uids: mine.uids, graded: graded.filter((e) => e.qty > 0) } as never);
     } else if (d.xc && x) {
       const mine = x.offer[s.activeId] ?? { coins: 0, items: {} };
-      game.command({ type: 'exchangeOffer', id: x.id, items: { ...mine.items }, coins: Math.max(0, mine.coins + Number(d.xc)), uids: mine.uids } as never);
+      game.command({ type: 'exchangeOffer', id: x.id, items: { ...mine.items }, coins: Math.max(0, mine.coins + Number(d.xc)), uids: mine.uids, graded: mine.graded } as never);
     } else if (d.xu && x) {
       const mine = x.offer[s.activeId] ?? { coins: 0, items: {} };
       const uids = (mine.uids ?? []).filter((u) => u !== d.xu);
       if (Number(d.d) > 0) uids.push(d.xu);
-      game.command({ type: 'exchangeOffer', id: x.id, items: { ...mine.items }, coins: mine.coins, uids } as never);
+      game.command({ type: 'exchangeOffer', id: x.id, items: { ...mine.items }, coins: mine.coins, uids, graded: mine.graded } as never);
     } else if (d.fpu) game.command({ type: 'familyPut', uid: d.fpu, txId: tx(game) } as never);
     else if (d.ftu) game.command({ type: 'familyTake', uid: d.ftu, txId: tx(game) } as never);
     else if (d.xok) game.command({ type: 'exchangeConfirm', id: d.xok, rev: Number(d.rev) });
