@@ -106,6 +106,8 @@ export interface MarketState {
   parcels: Parcel[];
   /** E02: per-member replay guard that outlives the global ring (see claimTx). */
   seenBy?: Record<string, SeenBy>;
+  /** E12b: units of each item sold to wandering traders recently, world-wide (economy.ts traderSat / traderSold). */
+  trader?: Record<string, { s: number; t: number }>;
 }
 
 /** E02: the member's last SEEN_PER txIds and the newest client time of any id pushed out of that window. */
@@ -159,6 +161,7 @@ export function ensureMarket(state: GameState): MarketState {
     ...(m.seenBy && typeof m.seenBy === 'object' ? { seenBy: m.seenBy } : {}), // E02: keep the replay guard
     ...((m as { prod?: unknown }).prod ? { prod: (m as { prod?: unknown }).prod } : {}), // E08: never drop reserved inputs / wages
     ...((m as { wo?: unknown }).wo ? { wo: (m as { wo?: unknown }).wo } : {}), // E10: never drop work-order escrow
+    ...(m.trader && typeof m.trader === 'object' ? { trader: m.trader } : {}), // E12b: keep trader saturation (no price reset)
   };
   (state as { market: MarketState }).market = out;
   return out;

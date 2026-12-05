@@ -306,7 +306,7 @@ Every run checks `checkInvariants` every hour: conservation, no negative or non-
 
 ### Findings for decisions (not tuned: no owner decision yet)
 
-- **The wandering trader is the only coin faucet that matters** (quests aside, not simulated). It pays `baseValue × 0.9` for any amount, forever. In the runs it supplied ≥ 99.9 % of all new coins. Village counters pay almost nothing over 1000 h: village treasuries start at ~60 coins **in total** and earn coins only when players buy. Gathering income is therefore linear and uncapped: whatever you bring the trader, you get. Options for Viktor:
+- **[Resolved by E12b below: online trader price]** **The wandering trader is the only coin faucet that matters** (quests aside, not simulated). It pays `baseValue × 0.9` for any amount, forever. In the runs it supplied ≥ 99.9 % of all new coins. Village counters pay almost nothing over 1000 h: village treasuries start at ~60 coins **in total** and earn coins only when players buy. Gathering income is therefore linear and uncapped: whatever you bring the trader, you get. Options for Viktor:
   - (a) keep it (simple, kind to kids);
   - (b) a daily trader budget per trader (e.g. 300 coins/day) that refills, with the rest going to the villages;
   - (c) diminishing pay for the same item on the same day.
@@ -314,3 +314,27 @@ Every run checks `checkInvariants` every hour: conservation, no negative or non-
 - **Deflation is built into the village simulation, not caused by players.** CPI ends at about 0.61–0.66 even with nobody playing, because wood/stone stocks rise to cap and prices fall. Then it stays flat for the rest of the 1000 h: no runaway inflation or deflation in any scenario.
 - **Food is almost never for sale at a counter** (100 % of village-hours in every scenario, also with no players). Villages keep a reserve of 3 food per resident and eat the rest, so families get food from hunting, fishing and farming, not from the market. That is the village simulation's balance; I am reporting it to its owner, not tuning it.
 - **75 % Legendary at full mastery** has no coin effect to soak. Quality never prices into coin creation: the counter trades raw keys, the trader and the exchange take plain rows only, and graded goods move only player-to-player through work orders, which conserve coins. Its economic effect is on durability and repair (E1/B1), which this soak does not model.
+
+## E12b — wandering traders as an online market (owner decision)
+
+Viktor's answer to the E12 finding "the trader faucet has no cap": **no daily budget and no daily price**. The market works online: every unit sold lowers the price at once, and the price recovers gradually.
+
+- Price of the next unit = `baseValue × 0.9 / (1 + s / 60)` (`data/economy.json → trader`):
+  - `s` is how many units of that item were sold to traders recently, **world-wide**: all traders are one market, so walking to the next trader does not reset it;
+  - at `s = 60` the price is half.
+- `s` fades continuously with play time (`simTime`): `s × exp(−Δt / 600 s)`. That is about 7 minutes to recover half, and nearly full in 30 min. There are no daily steps (a game day is only 120 s).
+- A batch is priced unit by unit down the curve, then the total is rounded down. Selling in parts at the same moment therefore never pays more, and a sale worth < 1 coin is still refused with the goods kept (E12).
+- The daily-wish bonus (×1.5 on up to 10 units per trader per day) still applies on top.
+- The state lives in `market.trader` (saved with the world, kept on a market rebuild). `traderPriceMul(state, item)` gives the current factor for a UI meter.
+- The counter's floor (E12 loop fix) uses the **best** trader price (fresh market, wish day), so the counter → trader loop stays closed.
+
+Effect in the soak (100 h × 5 seeds; 0 invariant violations, 0 loops; net coins still equal trader pay):
+
+| scenario | before (no cap) | E12b |
+|---|---|---|
+| solo, novice coins/h | 349 | 161 |
+| coop, all coins/h | 1039 | 264 |
+| oversupply (4× wood dump), all coins/h | 2596 | 207 |
+| mature, all coins/h | 931 | 255 |
+
+A natural ceiling emerges per item without any budget. Even selling non-stop, the traders pay at most `rate × base × 60 / 600 s` per item, which for wood is about 324 coins per hour of play. Small sales hardly notice: 10 sticks fetch about 93 % of the fresh price.

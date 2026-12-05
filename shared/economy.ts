@@ -5,7 +5,8 @@ import type { VillageState, VillageStock, StockKey } from './villages/types.ts';
 import { emptyStock } from './villages/types.ts';
 import { basePrices, priceFor } from './villages/catalog.ts';
 import { regionalMul, TRADER_WISH_BONUS } from './trade-route.ts';
-import { MAX_MARKET_BONUS, SPREAD } from './market.ts';
+import { MAX_MARKET_BONUS, SPREAD, ensureMarket } from './market.ts';
+import type { GameState } from './types.ts';
 import { RECIPES } from './data.ts'; // read only inside functions (market.ts imports this module back)
 
 export type EconKey = keyof typeof economyJson.baseValue;
@@ -237,22 +238,70 @@ export function emptyOffer(): { give: Partial<Record<string, number>>; take: Par
   return { give: {}, take: {} };
 }
 
-/** ITEMS E12: share of the base value a wandering trader pays. */
-export const TRADER_RATE = 0.9;
+// ---------------------------------------------------------------- wandering traders (E12 / E12b)
+
+const TRADER = (economyJson as { trader?: { rate?: number; halfUnits?: number; recoverSec?: number } }).trader ?? {};
+/** Share of the base value a wandering trader pays on a fresh market. */
+export const TRADER_RATE = TRADER.rate ?? 0.9;
+/** E12b (owner: an online market, the price moves with every unit sold): at `TRADER_HALF_UNITS` recently sold units of one item
+ *  the traders pay half. */
+export const TRADER_HALF_UNITS = TRADER.halfUnits ?? 60;
+/** E12b: "recently sold" fades continuously, exp(-dt / TRADER_RECOVER_SEC) of play time (simTime; a game day is only 120 s). */
+export const TRADER_RECOVER_SEC = TRADER.recoverSec ?? 600;
+
+/** Saturation entry of one item, world-wide (all traders are one market: walking to the next trader does not reset it). */
+export interface TraderSat {
+  s: number;
+  t: number;
+}
 
 /**
- * ITEMS E12: coins a wandering trader pays for `n` units of `id`, `bonusN` of them at the daily-wish bonus. Rounded DOWN for the
- * whole batch: floor(a) + floor(b) <= floor(a + b), so selling one unit at a time never pays more than selling the batch
- * (the old max(1, round(...)) paid 1 coin per plank sold singly, 2× its value). A sale worth less than 1 coin pays 0: the
- * caller refuses it and keeps the goods.
+ * Coins traders pay for `n` units of `id` when `s` units were sold recently; the first `bonusN` units at the daily-wish bonus.
+ * Every unit lowers the price of the next one (price × 1 / (1 + s / HALF)); the batch total is rounded DOWN, so selling in parts
+ * at the same moment never pays more than the batch (floor(a) + floor(b) <= floor(a + b)). Worth < 1 coin → 0: refused.
  */
-export function traderPay(id: string, n: number, bonusN = 0): number {
-  const k = Math.max(0, Math.floor(n));
+export function traderPayAt(id: string, n: number, bonusN: number, s: number): number {
+  const k = Math.max(0, Math.min(1e5, Math.floor(n)));
   const b = Math.max(0, Math.min(k, Math.floor(bonusN)));
   if (!k) return 0;
   const base = baseValueOf(id) * TRADER_RATE;
-  // + 1e-9: 0.9 * 10 must floor to 9, not 8.999…
-  return Math.floor(base * (k - b) + base * TRADER_WISH_BONUS * b + 1e-9);
+  const s0 = Number.isFinite(s) && s > 0 ? s : 0;
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += (base * (i < b ? TRADER_WISH_BONUS : 1)) / (1 + (s0 + i) / TRADER_HALF_UNITS);
+  // + 1e-9: exact sums such as 9.0 must not floor to 8
+  return Math.floor(sum + 1e-9);
+}
+
+/** The best a trader ever pays (fresh market): the counter's price floor (buyQuote) uses this, so no counter → trader loop. */
+export function traderPay(id: string, n: number, bonusN = 0): number {
+  return traderPayAt(id, n, bonusN, 0);
+}
+
+/** Units of `id` sold to traders "recently" (faded to now). */
+export function traderSat(state: GameState, id: string): number {
+  const e = (state as { market?: { trader?: Record<string, TraderSat> } }).market?.trader?.[id];
+  if (!e || !Number.isFinite(e.s) || e.s <= 0) return 0;
+  const dt = Math.max(0, (state.simTime ?? 0) - (Number.isFinite(e.t) ? e.t : 0));
+  return e.s * Math.exp(-dt / TRADER_RECOVER_SEC);
+}
+
+/** What traders pay right now. */
+export function traderQuote(state: GameState, id: string, n: number, bonusN = 0): number {
+  return traderPayAt(id, n, bonusN, traderSat(state, id));
+}
+
+/** Book a sale: the next unit is cheaper at once. Call only when the sale went through. */
+export function traderSold(state: GameState, id: string, n: number): void {
+  const m = ensureMarket(state) as { trader?: Record<string, TraderSat> };
+  const tr = (m.trader ??= {});
+  const s = traderSat(state, id) + Math.max(0, Math.floor(n));
+  if (s < 0.01) delete tr[id];
+  else tr[id] = { s, t: state.simTime ?? 0 };
+}
+
+/** Price factor now (1 = fresh market), for a UI meter. */
+export function traderPriceMul(state: GameState, id: string): number {
+  return 1 / (1 + traderSat(state, id) / TRADER_HALF_UNITS);
 }
 
 export function cloneStock(s: VillageStock): VillageStock {
