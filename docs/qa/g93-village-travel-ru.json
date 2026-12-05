@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "panel village",
+      "status": "PASS"
+    },
+    {
+      "check": "village stats RU",
+      "status": "PASS",
+      "note": "Озёрная · camp\n✕\n\nнаселение 10/10 · мораль 67 · еда 13.0d · угроза 12\n\nwood\n28\nstone\n12\nfiber\n10\nfood\n41\nhide\n4\ntools\n2\ngoods\n3\ncoins\n20\nСтройка\nwarehouse · frame (20%)\nнужно: wood:10 fiber:6\nОтношени"
+    },
+    {
+      "check": "Стройка/Отношения/Журнал",
+      "status": "PASS",
+      "note": "Озёрная · camp\n✕\n\nнаселение 10/10 · мораль 67 · еда 13.0d · угроза 12\n\nwood\n28\nstone\n12\nfiber\n10\nfood\n41\nhide\n4\ntools\n2\ngoods\n3\ncoins\n20\nСтройка\nwarehouse · frame (20%)\nнужно: wood:10 fiber:6\nОтношени"
+    },
+    {
+      "check": "deliver/gift RU",
+      "status": "PASS",
+      "note": "+доставить дерево|подарок еды"
+    },
+    {
+      "check": "panel travel",
+      "status": "PASS"
+    },
+    {
+      "check": "Указатель",
+      "status": "PASS",
+      "note": "Указатель"
+    },
+    {
+      "check": "Идти or locked RU",
+      "status": "PASS",
+      "note": "{\"go\":[\"Идти\"],\"locked\":[\"Ещё не были — дойдите один раз\",\"Ещё не были — дойдите один раз\",\"Ещё не были — дойдите один раз\",\"Ещё не были — дойдите один раз\"]}"
+    },
+    {
+      "check": "unit м",
+      "status": "PASS",
+      "note": "📍 Лагерь7 мИдти|🔒 ???Ещё не были — дойдите один раз|🔒 ???Ещё не были — дойдите один раз"
+    }
+  ],
+  "village": {
+    "h": "Озёрная · camp",
+    "body": "Озёрная · camp\n✕\n\nнаселение 10/10 · мораль 67 · еда 13.0d · угроза 12\n\nwood\n28\nstone\n12\nfiber\n10\nfood\n41\nhide\n4\ntools\n2\ngoods\n3\ncoins\n20\nСтройка\nwarehouse · frame (20%)\nнужно: wood:10 fiber:6\nОтношения\n\nplayer:10 · lakeside:100 · meadow:25 · ridge:-20\n\nЖурнал\nОзёрная основана\n+доставить дерево\nподарок еды\nЗакрыть",
+    "deliver": "+доставить дерево",
+    "gift": "подарок еды",
+    "panel": "village"
+  },
+  "travel": {
+    "h": "Указатель",
+    "go": [
+      "Идти"
+    ],
+    "locked": [
+      "Ещё не были — дойдите один раз",
+      "Ещё не были — дойдите один раз",
+      "Ещё не были — дойдите один раз",
+      "Ещё не были — дойдите один раз"
+    ],
+    "rowsTxt": [
+      "📍 Лагерь7 мИдти",
+      "🔒 ???Ещё не были — дойдите один раз",
+      "🔒 ???Ещё не были — дойдите один раз",
+      "🔒 ???Ещё не были — дойдите один раз",
+      "🔒 ???Ещё не были — дойдите один раз"
+    ],
+    "panel": "travel"
+  },
+  "pass": 9,
+  "fail": 0
+}

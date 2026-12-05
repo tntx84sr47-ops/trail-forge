@@ -652,6 +652,46 @@ Spec `tests/e2e/g89-craftmap-minigames-ru.spec.ts`, evidence `docs/qa/g89-craftm
 
 Result: **9 PASS / 0 FAIL**
 
+## G90 - RU inventory
+
+Spec `tests/e2e/g90-inventory-ru.spec.ts`, evidence `docs/qa/g90-inventory-ru.json`, `docs/shots/g90/`. Emulation 956x440 RU.
+
+- «Рюкзак» / Защита·Тепло·Ячейки / slots / pick hint / item names / craft card: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
+## G91 - RU hero
+
+Spec `tests/e2e/g91-hero-ru.spec.ts`, evidence `docs/qa/g91-hero-ru.json`, `docs/shots/g91/`. Emulation 956x440 RU.
+
+- «Ваш персонаж» / Пол·Рост·Телосложение / Мужчина|Женщина / «Готово»: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
+## G92 - RU market
+
+Spec `tests/e2e/g92-market-ru.spec.ts`, evidence `docs/qa/g92-market-ru.json`, `docs/shots/g92/`. Emulation 956x440 RU near lakeside.
+
+- «Рынок деревни» / монет / Товары·вьюки·Посылки / Купить·Продать: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
+## G93 - RU village + travel
+
+Spec `tests/e2e/g93-village-travel-ru.spec.ts`, evidence `docs/qa/g93-village-travel-ru.json`, `docs/shots/g93/`. Emulation 956x440 RU.
+
+- village население/мораль/еда + deliver/gift; «Указатель» / «Идти» / locked: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
+## G94 - RU away
+
+Spec `tests/e2e/g94-away-ru.spec.ts`, evidence `docs/qa/g94-away-ru.json`, `docs/shots/g94/`. Emulation 956x440 RU. Fixture `state.away`; framed close «Закрыть».
+
+- «Пока тебя не было» / when / farms wait / cap / Закрыть: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

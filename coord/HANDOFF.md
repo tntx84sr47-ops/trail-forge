@@ -395,3 +395,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G88 RU craft DONE. «Крафт» + tabs (Все/Можно/Инструменты…). e2e g88-craft-ru 5/5. Suggestions: Lead parental+controls; WORLD give?uid; L12.
 
 - 2026-12-05 | Grok | G89 RU craftmap+minigames DONE. «Поиск…»/«Центр»/«Все станки»; «Маленькие игры»+«Картинки, без слов». e2e g89-craftmap-minigames-ru 9/9. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; inventory/hero RU.
+
+- 2026-12-05 | Grok | G90 RU inventory DONE. «Рюкзак»/Защита·Тепло·Ячейки/slots/hint/Дерево·Топор·Мясо + Крафт card. e2e g90-inventory-ru 9/9. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G91 RU hero DONE. «Ваш персонаж»/Пол·Рост·Телосложение/Мужчина|Женщина/Готово. e2e g91-hero-ru 8/8. Suggestions: Lead parental+controls; WORLD give?uid; market RU.
+
+- 2026-12-05 | Grok | G92 RU market DONE. «Рынок деревни»/монет/Товары·вьюки·Посылки/Купить·Продать. e2e g92-market-ru 6/6. Suggestions: Lead parental+controls; WORLD give?uid; village/travel RU.
+
+- 2026-12-05 | Grok | G93 RU village+travel DONE. население/мораль/еда + доставить дерево; «Указатель»/Идти/locked. e2e g93-village-travel-ru 9/9. Suggestions: Lead parental+controls; WORLD give?uid; away RU.
+
+- 2026-12-05 | Grok | G94 RU away DONE. «Пока тебя не было»/when/грядки/cap; framed «Закрыть». e2e g94-away-ru 6/6. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; L12; cart/exchange title RU if gaps.
