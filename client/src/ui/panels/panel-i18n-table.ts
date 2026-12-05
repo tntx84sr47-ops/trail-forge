@@ -31,10 +31,17 @@ export const PANEL_I18N_EXACT: Readonly<Record<string, string>> = {
   vibrate: 'parental.a11y_vibrate',
   text: 'parental.a11y_text',
   '📷 Snap': 'photo.snap',
+  plain: 'photo.frame_plain',
+  oak: 'photo.frame_oak',
+  moon: 'photo.frame_moon',
+  trail: 'photo.frame_trail',
+  native: 'album.tag_native',
+  invasive: 'album.tag_invasive',
+  protected: 'album.tag_protected',
 };
 export const PANEL_I18N_PREFIX: Readonly<Record<string, string>> = {
   'Inbox:': 'parental.inbox',
   'Stickers:': 'photo.stickers',
 };
 /** Panels whose body is localized this way (others are left untouched). */
-export const PANEL_I18N_PANELS: readonly string[] = ['controls', 'parental', 'photo'];
+export const PANEL_I18N_PANELS: readonly string[] = ['controls', 'parental', 'photo', 'album'];

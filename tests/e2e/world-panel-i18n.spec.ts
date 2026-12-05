@@ -65,6 +65,32 @@ test('controls / parental / photo panels: RU text in RU, English kept in EN, bin
     expect(ph).toContain('Снимок');
     expect(ph).toContain('Наклейки:');
     expect(ph).not.toMatch(EN_WORDS);
+    expect(ph).toContain('дуб');
+    expect(await panelText(page, 'album')).not.toMatch(/\b(native|invasive|protected)\b/);
+    // village panel: tier, stock rows, project, relations and days in words; its buttons still work
+    await page.evaluate(() => (window as any).__tf.goVillageCenter('lakeside'));
+    await page.waitForTimeout(600);
+    const vt = await panelText(page, 'village');
+    expect(vt).toContain('дерево');
+    expect(vt).toContain('дн.');
+    expect(vt).not.toMatch(/\b(camp|hamlet|wood|stone|fiber|coins|warehouse|frame|player|lakeside)\b|\dd\b/);
+    const w0 = await page.evaluate(() => (window as any).__tf.state.villages.find((v: any) => v.id === (window as any).__tf.state.selectedVillageId)?.stock.wood ?? -1);
+    await page.evaluate(() => {
+      const inv = (window as any).__tf.state.inventory as { id: string; qty: number }[];
+      const row = inv.find((i) => i.id === 'wood');
+      if (row) row.qty = 20;
+      else inv.push({ id: 'wood', qty: 20 });
+    });
+    await page.evaluate(() => document.querySelector('#panel [data-vd]')!.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(300);
+    await tap(cdp, await centerOf(page, '#panel [data-vd]'), 70);
+    await page.waitForTimeout(500);
+    const w1 = await page.evaluate(() => (window as any).__tf.state.villages.find((v: any) => v.id === (window as any).__tf.state.selectedVillageId)?.stock.wood ?? -1);
+    expect(w1, 'deliver wood still works after the RU rewrite').toBeGreaterThan(w0);
+    expect((await page.evaluate(() => (document.getElementById('panel') as HTMLElement).innerText))).not.toMatch(/\b(wood|warehouse|camp)\b/);
+    await page.evaluate(() => document.querySelector('#panel .pn-scroll')?.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: 'docs/shots/world-panel-i18n-village-ru-956x440.png' });
     await browser.close();
   }
   {
@@ -72,6 +98,9 @@ test('controls / parental / photo panels: RU text in RU, English kept in EN, bin
     expect(await panelText(page, 'controls')).toContain('Look sense');
     expect(await panelText(page, 'parental')).toContain('Set PIN');
     expect(await panelText(page, 'photo')).toContain('Snap');
+    await page.evaluate(() => (window as any).__tf.goVillageCenter('lakeside'));
+    await page.waitForTimeout(600);
+    expect(await panelText(page, 'village')).toMatch(/\bwood\b/); // English keeps hud's own words
     await browser.close();
   }
 });

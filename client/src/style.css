@@ -310,7 +310,7 @@ html, body, #app, #hud, #game-canvas {
 #hud.layout-edit .orb { outline: 1px dashed rgba(196,161,90,.7); cursor: grab; }
 #hud.layout-edit .orb:active { cursor: grabbing; }
 .v-stocks { display: grid; gap: 4px; margin: 8px 0; }
-.v-stock { display: grid; grid-template-columns: 56px 1fr 36px; gap: 6px; align-items: center; font-size: 12px; }
+.v-stock { display: grid; grid-template-columns: 84px 1fr 36px; /* RU names ("инструменты") need ~80px at 12px */ gap: 6px; align-items: center; font-size: 12px; }
 .v-stock i { display: block; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #c4a15a, #7aa0c8); }
 .v-proj { padding: 8px; border-radius: 10px; background: rgba(0,0,0,.28); margin-bottom: 8px; }
 .v-log { margin: 0; padding-left: 18px; font-size: 12px; max-height: 120px; overflow: auto; }

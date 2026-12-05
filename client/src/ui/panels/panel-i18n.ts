@@ -4,7 +4,9 @@
  * labels and `[data-i18n]` elements, never values, ids or listeners, so every binder in hud.ts keeps working.
  */
 import { t } from '../../i18n';
+import type { GameState } from '@shared/types.ts';
 import { PANEL_I18N_EXACT, PANEL_I18N_PANELS, PANEL_I18N_PREFIX } from './panel-i18n-table';
+import { localizeVillage } from './village-i18n';
 
 export function localizePanel(root: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
@@ -35,11 +37,13 @@ export function localizePanel(root: HTMLElement): void {
   }
 }
 
-/** Watches #panel; `panelOf()` names the open panel (game.state.panel). */
-export function mountPanelI18n(panelEl: HTMLElement, panelOf: () => string | null | undefined): void {
+/** Watches #panel; `stateOf()` gives the game state (the open panel is `state.panel`). */
+export function mountPanelI18n(panelEl: HTMLElement, stateOf: () => GameState): void {
   const run = () => {
-    const p = panelOf();
+    const st = stateOf();
+    const p = st.panel;
     if (p && PANEL_I18N_PANELS.includes(p)) localizePanel(panelEl);
+    if (p === 'village') localizeVillage(panelEl, st);
   };
   new MutationObserver(run).observe(panelEl, { childList: true, subtree: true });
 }
