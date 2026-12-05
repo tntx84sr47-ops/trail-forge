@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "check": "village panel open",
+      "status": "PASS",
+      "note": "village"
+    },
+    {
+      "check": "stock rows present",
+      "status": "PASS",
+      "note": "8"
+    },
+    {
+      "check": "wood row has icon",
+      "status": "PASS",
+      "note": "{\"vk\":\"wood\",\"name\":\"дерево\",\"hasIco\":true}"
+    },
+    {
+      "check": "RU wood name",
+      "status": "PASS",
+      "note": "дерево"
+    }
+  ],
+  "info": {
+    "open": "village",
+    "stocks": [
+      {
+        "vk": "wood",
+        "name": "дерево",
+        "hasIco": true
+      },
+      {
+        "vk": "stone",
+        "name": "камень",
+        "hasIco": true
+      },
+      {
+        "vk": "fiber",
+        "name": "волокно",
+        "hasIco": true
+      },
+      {
+        "vk": "food",
+        "name": "еда",
+        "hasIco": true
+      },
+      {
+        "vk": "hide",
+        "name": "шкура",
+        "hasIco": true
+      },
+      {
+        "vk": "tools",
+        "name": "инструменты",
+        "hasIco": true
+      },
+      {
+        "vk": "goods",
+        "name": "товары",
+        "hasIco": true
+      },
+      {
+        "vk": "coins",
+        "name": "монеты",
+        "hasIco": true
+      }
+    ]
+  }
+}

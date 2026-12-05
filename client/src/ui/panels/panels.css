@@ -218,6 +218,26 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: none;
 }
 
+/* G131: village stock rows show item icons (WORLD ask). */
+.v-stock {
+  grid-template-columns: 22px minmax(72px, 84px) 1fr 36px;
+}
+.v-stock-ico {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  font-style: normal;
+  line-height: 1;
+}
+.v-stock-ico img,
+.v-stock-ico svg {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
 /* G119 gather profession rank next to the action/gather hint */
 .tf-gather-prof {
   pointer-events: none;

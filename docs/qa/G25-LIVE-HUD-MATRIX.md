@@ -985,6 +985,14 @@ WORLD ask: catalog nick remaps by index on locale (Trailhand ↔ Следопы�
 
 Result: **1 PASS / 0 FAIL**
 
+## G131 - village stock icons
+
+WORLD ask: village stock rows show `itemIco` next to names (`data-vk` keeps RU localize). Spec `tests/e2e/g131-village-stock-icons.spec.ts`.
+
+- RU village stock icons @956: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

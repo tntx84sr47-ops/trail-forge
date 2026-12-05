@@ -28,7 +28,8 @@ export function localizeVillage(root: HTMLElement, st: GameState): void {
   const stats = root.querySelector('p'); // the stats line is the panel's first paragraph (the frame wraps h3 in .pn-head)
   if (stats) set(stats, stats.textContent!.replace(/(\d+(?:\.\d+)?)d\b/, `$1 ${t('village.days')}`));
   root.querySelectorAll('.v-stock span').forEach((s) => {
-    const k = s.textContent!.trim();
+    const el = s as HTMLElement;
+    const k = (el.dataset.vk || el.textContent || '').trim();
     if (STOCK.has(k)) set(s, stockName(k));
   });
   const proj = root.querySelector('.v-proj');

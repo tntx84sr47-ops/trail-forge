@@ -2699,7 +2699,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const stockBars = (['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods', 'coins'] as const)
           .map((k) => {
             const pct = Math.round((v.stock[k] / Math.max(1, v.stockCap)) * 100);
-            return `<div class="v-stock"><span>${k}</span><i style="width:${Math.min(100, pct)}%"></i><b>${Math.round(v.stock[k])}</b></div>`;
+            // ==== GROK:vStockIco begin ====
+            return `<div class="v-stock"><em class="v-stock-ico" aria-hidden="true">${itemIco(k) || '·'}</em><span data-vk="${k}">${k}</span><i style="width:${Math.min(100, pct)}%"></i><b>${Math.round(v.stock[k])}</b></div>`;
+            // ==== GROK:vStockIco end ====
           })
           .join('');
         const proj = v.project
