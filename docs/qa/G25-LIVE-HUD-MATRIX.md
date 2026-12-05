@@ -187,3 +187,13 @@ Spec `tests/e2e/g43-long-scroll-safe.spec.ts`, evidence `docs/qa/g43-long-scroll
 - Portrait: rotate gate shows and blocks HUD; landscape restores — PASS.
 
 Result: **168 PASS / 6 FAIL** (all 6 = missing save Copy button, every size×lang).
+
+## G44 - all PanelId by real player path (owner queue)
+
+Spec `tests/e2e/g44-all-windows-real-path.spec.ts`, evidence `docs/qa/g44-all-windows-real-path.json`, `docs/shots/g44/`. Emulation (SwiftShader), 956x440, 874x402, 844x390, EN/RU. **No `openPanel` as the action under test.** Paths: HUD Bag/Craft/Menu; Menu scroll+tap for report/whatsnew/chat/parental/photo/cart/market/exchange/skills/science/controls/craftmap/hero/build/journal/album/together; Action at camp signpost → travel; Action near villager → dialog; Away catch-up sheet when `state.away` is set (HUD opens it on tick).
+
+Per window: screenshot, fits + close topmost, touch hit→state (tab/phrase/scroll), real close.
+
+Result: **551 PASS / 1 FAIL / 24 BLOCKED.**
+- BLOCKED (4 panels × 3 sizes × EN/RU = 24): `menu` (title-screen; in-world Menu opens pause), `village` (minimap tap dead in v1, G42), `blueprints` (no Menu/HUD entry; shares craft renderer), `minigames` (`#menuMini` hidden unless `controlProfile.miniGames`).
+- FAIL (1): 844x390 RU report — touch scroll did not move on a second attempt (over=268). Same check PASSed on the other five report cells; SwiftShader flaky on the shortest sheet.

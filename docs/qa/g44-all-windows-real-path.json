@@ -1,0 +1,4612 @@
+{
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 69"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craft",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craft",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craft",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "craft -> craft via all"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craft",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "pause",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "pause",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "pause",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 115"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "pause",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "menu",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "title-screen panel; in-world Menu opens pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=report"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 30 over=209"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "report",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=whatsnew"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "chat -> chat via Hi!"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "chat",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "parental",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=parental"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "parental",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "parental",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "parental",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "photo",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=photo"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "photo",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "photo",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "photo -> photo via snap"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "photo",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "cart",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=cart"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "cart",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "cart",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 77"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "cart",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "market",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=market"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "market",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "market",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "market -> market via goods"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "market",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=exchange"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "exchange -> exchange via mk-tab on"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "skills",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "skills",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "skills",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "science",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=science"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "science",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "science",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "science",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "controls",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "controls",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "controls",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "hero",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=hero"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "hero",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "hero",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 171 over=710"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "hero",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "build",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=build"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "build",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "build",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "build",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=journal"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "journal",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=album"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "album",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "together",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=together"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "together",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "together",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "together",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "travel",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=travel"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "travel",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "travel",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "travel",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "dialog -> dialog via trade"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "away",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=away"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "away",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "away",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 38"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "away",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "village",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "minimap tap dead in v1 (G42); no other opener"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "no Menu/HUD entry; shares craft renderer"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "menuMini hidden unless controlProfile.miniGames"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 71"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craft"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "craft -> craft via all"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 115"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "title-screen panel; in-world Menu opens pause"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=report"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 25 over=218"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "report",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=whatsnew"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "chat -> chat via \u041f\u0440\u0438\u0432\u0435\u0442!"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=parental"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=photo"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "photo -> photo via snap"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=cart"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 81"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "market",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=market"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "market",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "market",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "market -> market via goods"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "market",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=exchange"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "exchange -> exchange via mk-tab on"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "science",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=science"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "science",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "science",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "science",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=hero"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 170 over=781"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "build",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=build"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "build",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "build",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "build",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=journal"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 127"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=album"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 117"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "album",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "together",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=together"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "together",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "together",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 26"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "together",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=travel"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "dialog -> dialog via trade"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "away",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=away"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "away",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "away",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 53"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "away",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "village",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "minimap tap dead in v1 (G42); no other opener"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "no Menu/HUD entry; shares craft renderer"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "menuMini hidden unless controlProfile.miniGames"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 107"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "craft -> craft via all"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craft",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 98"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "pause",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "menu",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "title-screen panel; in-world Menu opens pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=report"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 23 over=222"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "report",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=whatsnew"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "chat -> chat via Hi!"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "chat",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=parental"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "parental",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=photo"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "photo -> photo via snap"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "photo",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=cart"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "cart",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=market"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "market -> market via goods"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "market",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=exchange"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "exchange -> exchange via mk-tab on"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "skills",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=science"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "science",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "controls",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=hero"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 150 over=748"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "hero",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=build"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "build",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=journal"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "journal",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=album"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "album",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=together"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 28"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "together",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=travel"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "travel",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "dialog -> dialog via trade"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=away"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 76"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "away",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "village",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "minimap tap dead in v1 (G42); no other opener"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "no Menu/HUD entry; shares craft renderer"
+    },
+    {
+      "vp": "874x402",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "menuMini hidden unless controlProfile.miniGames"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 109"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craft"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "craft -> craft via all"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 98"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "title-screen panel; in-world Menu opens pause"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=report"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 4 over=256"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "report",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=whatsnew"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "chat -> chat via \u041f\u0440\u0438\u0432\u0435\u0442!"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=parental"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=photo"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "photo -> photo via snap"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=cart"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=market"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "market -> market via goods"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "market",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=exchange"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "exchange -> exchange via mk-tab on"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=science"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "science",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=hero"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 149 over=819"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=build"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "build",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=journal"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=album"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 110"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "album",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=together"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 52"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "together",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=travel"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "dialog -> dialog via trade"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=away"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 91"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "away",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "village",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "minimap tap dead in v1 (G42); no other opener"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "no Menu/HUD entry; shares craft renderer"
+    },
+    {
+      "vp": "874x402",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "menuMini hidden unless controlProfile.miniGames"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "inventory",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craft",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craft",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craft",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "craft -> craft via all"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craft",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "pause",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "pause",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "pause",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 93"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "pause",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "menu",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "title-screen panel; in-world Menu opens pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=report"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 16 over=234"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "report",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=whatsnew"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "whatsnew",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "chat -> chat via Hi!"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "chat",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "parental",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=parental"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "parental",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "parental",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "parental",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "photo",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=photo"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "photo",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "photo",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "photo -> photo via snap"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "photo",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "cart",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=cart"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "cart",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "cart",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "cart",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "market",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=market"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "market",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "market",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "market -> market via goods"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "market",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=exchange"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "exchange -> exchange via mk-tab on"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "exchange",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "skills",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "skills",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "skills",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "science",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=science"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "science",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "science",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "science",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "controls",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "controls",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "controls",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "craftmap",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "hero",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=hero"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "hero",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "hero",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 143 over=760"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "hero",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "build",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=build"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "build",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "build",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "build",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=journal"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "journal",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=album"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "album",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "together",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=together"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "together",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "together",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 40"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "together",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "travel",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=travel"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "travel",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "travel",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "travel",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "dialog -> dialog via trade"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "dialog",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "away",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=away"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "away",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "away",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 88"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "away",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "village",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "minimap tap dead in v1 (G42); no other opener"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "blueprints",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "no Menu/HUD entry; shares craft renderer"
+    },
+    {
+      "vp": "844x390",
+      "lang": "en",
+      "panel": "minigames",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "menuMini hidden unless controlProfile.miniGames"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "inventory",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craft"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "craft -> craft via all"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craft",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 93"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "pause",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "menu",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "title-screen panel; in-world Menu opens pause"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=report"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "FAIL",
+      "note": "scroll 0 -> 0 over=268"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "report",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=whatsnew"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "whatsnew",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=chat"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "chat -> chat via \u041f\u0440\u0438\u0432\u0435\u0442!"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "chat",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=parental"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "parental",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=photo"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "photo -> photo via snap"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "photo",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=cart"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "cart",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "market",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=market"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "market",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "market",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "market -> market via goods"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "market",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=exchange"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "exchange -> exchange via mk-tab on"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "exchange",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=skills"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "skills",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "science",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=science"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "science",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "science",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "science",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=controls"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "controls",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=craftmap"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "craftmap",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=hero"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 143 over=831"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "hero",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "build",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=build"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "build",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "build",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "build",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=journal"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "journal",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=album"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 104"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "album",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "together",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=together"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "together",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "together",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 64"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "together",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=travel"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "no secondary control / short content"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "travel",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=dialog"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "dialog -> dialog via trade"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "dialog",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "away",
+      "check": "opens by real player path",
+      "status": "PASS",
+      "note": "panel=away"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "away",
+      "check": "window fits; close on screen/topmost; no sideways clip",
+      "status": "PASS",
+      "note": "hz=0 "
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "away",
+      "check": "touch hit inside window keeps/advances real state",
+      "status": "PASS",
+      "note": "scroll 0 -> 103"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "away",
+      "check": "real tap on close/resume closes it",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "village",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "minimap tap dead in v1 (G42); no other opener"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "blueprints",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "no Menu/HUD entry; shares craft renderer"
+    },
+    {
+      "vp": "844x390",
+      "lang": "ru",
+      "panel": "minigames",
+      "check": "real player path exists",
+      "status": "BLOCKED",
+      "note": "menuMini hidden unless controlProfile.miniGames"
+    }
+  ]
+}
