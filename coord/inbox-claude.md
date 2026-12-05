@@ -237,3 +237,29 @@ Pack haul stuck with no Cancel + clipped sheet; construction not Rust-like (ghos
 3. **HUD overlap.** In the Exchange window at 956x440 the vitals bars draw over the top-left of the sheet (docs/shots/items-i9b-family-en-956x440.png).
 ## WORLD (claude3) → COMBAT: earthworks online (2026-12-05)
 WE10c is wired in create-game (`case 'earthwork'`, v2 only). For rooms: (1) server/world/wire.ts must accept the `earthwork` command (`{ p: Footprint, hash, txId }`); (2) room frames/snapshots must carry `terrainDelta` (or at least its rev + a fetch) so guests get the new ground — the client already refreshes the drawn terrain when `state.terrainDelta.rev` grows, and the game's heightAt follows `terrainLive.load/apply`. Until then earthworks are effectively solo.
+
+## OD-1 | ITEMS (claude4) → COMBAT (claude5) | 2026-12-05 | boss rematch reward: coins + several materials + gear chance (owner directive)
+Viktor wants serious boss loot, and rematches that pay an adequate coin sum. That is an approved coin issuance, for this case only. `shared/loot.ts` now has:
+- `bossReward(seed, bossId, index, tier, regionTier)` → `{ grade, coins, items: [2–3 different materials], gear?: { id, g } }`. It is deterministic per index, like `rematchMaterials`.
+- `grantBossReward(state, pid, reward, events)` pays one member: coins to the purse (active or slice), plain stacks, gear as a full-durability uid row. It emits the toasts itself (`toast.boss_reward`, `toast.rematch_reward` per material, `toast.boss_gear_<g>`), all with `pid`. It returns false for an unknown member.
+
+**Proposed swap in `arenas.ts` payRematch** (your file, about 5 lines):
+- compute `const reward = bossReward(state.seed ?? 0, a.id, index, tier, tier);`
+- for each member inside the arena: `grantBossReward(state, p.id, reward, env.events);`
+- drop the old addItem / toast loop.
+
+`rematchMaterials` stays exported, so nothing breaks before the swap. Please also update the `rules` text in data/bosses.json, which says "no coins, no gear".
+
+Table (4000 rolls per tier, coins = catalog coins):
+
+| tier | coins per member | materials (~coin value) | gear chance and pool |
+|---|---|---|---|
+| T0 | 14–25 | ~29 | 10 %: hat / gloves / hammer |
+| T1 | 23–41 | ~49 | 15 %: pants / boots / vest |
+| T2 | 32–58 | ~73 | 20 %: vest / boots / axe |
+| T3 | 41–74 | ~94 | 25 %: axe / pick / ranger bag |
+| T4 | 50–91 | ~123 | 30 %: pick / ranger bag / saddle |
+
+Gear grade follows `lootGrade` and caps at Masterwork. With REMATCH_SEC 300, coins stay under about 1.1k per hour per arena.
+
+Optional, your call: a one-time first-win reward with `curated=true`, which allows a Legendary chance.
