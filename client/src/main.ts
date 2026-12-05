@@ -80,6 +80,7 @@ import { cullVegetation, cullStats } from './render/world2/sector-cull';
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
+import { craftStyle, craftTool } from './actors/craft-motion'; // ==== ITEMS ==== OD-2c
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -1237,9 +1238,10 @@ function frame(now: number) {
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   character.setAnim(p.anim);
   character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
+  { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); } // ==== ITEMS ==== OD-2c
   character.setSlots?.(p.slots);
   // crafting: the hero holds a hammer while the craft queue runs
-  const tool = p.anim === 'craft' ? 'hammer' : game.state.hotbar[game.state.hotbarIndex];
+  const tool = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft
   if (tool !== toolPulse) {
     toolPulse = tool || '';
     character.holdTool(tool);

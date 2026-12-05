@@ -1,0 +1,76 @@
+/**
+ * ITEMS OD-2c: craft animation by kind of work. Pure checks on client/src/actors/craft-motion.ts (no three.js import):
+ * every recipe has a style, styles are distinct poses, strokes land on the sim's craft beat, the inspect pause and the
+ * finish flourish happen when they should, and each style's tool has a shaped mesh.
+ */
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { RECIPES } from '../shared/data.ts';
+import { CRAFT_BEAT, CRAFT_STYLES, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool } from '../client/src/actors/craft-motion.ts';
+import type { PoseVec } from '../client/src/actors/pose.ts';
+
+const KEYS = ['bodyY', 'torsoY', 'torsoRX', 'torsoRY', 'torsoRZ', 'headRX', 'headRY', 'sLx', 'sLy', 'sLz', 'sRx', 'sRy', 'sRz', 'eLx', 'eRx', 'hLx', 'hLz', 'hRx', 'hRz', 'kLx', 'kRx', 'fLx', 'fRx'];
+const blank = () => Object.fromEntries(KEYS.map((k) => [k, 0])) as PoseVec;
+const pose = (style: (typeof CRAFT_STYLES)[number], p: number, d = 600) => { const T = blank(); craftPose(T, style, p, d, 0); return T; };
+const dist = (a: PoseVec, b: PoseVec) => Math.sqrt(KEYS.reduce((s, k) => s + ((a as never)[k] - (b as never)[k]) ** 2, 0));
+
+describe('OD-2c craft motion', () => {
+  it('every recipe maps to a style; the mapping is not one style for everything', () => {
+    const used = new Set<string>();
+    for (const r of RECIPES) {
+      const s = craftStyle(r.id);
+      expect(CRAFT_STYLES).toContain(s);
+      used.add(s);
+    }
+    expect(used.size).toBeGreaterThanOrEqual(6);
+    expect(craftStyle('craft_axe')).toBe('forge');
+    expect(craftStyle('craft_hide_vest')).toBe('sew');
+    expect(craftStyle('craft_rope')).toBe('twist');
+    expect(craftStyle('craft_bread')).toBe('cook');
+    expect(craftStyle(undefined)).toBe('build');
+  });
+  it('styles are distinct poses and all joint targets are finite', () => {
+    const P = CRAFT_STYLES.map((s) => pose(s, 1.0));
+    for (const T of P) for (const k of KEYS) expect(Number.isFinite((T as never)[k])).toBe(true);
+    for (let i = 0; i < P.length; i++)
+      for (let j = i + 1; j < P.length; j++)
+        if (!(CRAFT_STYLES[i] === 'forge' && CRAFT_STYLES[j] === 'build')) expect(dist(P[i]!, P[j]!)).toBeGreaterThan(0.4);
+    // seated / kneeling work lowers the body; forging stands
+    expect(pose('sew', 1).bodyY).toBeLessThan(-0.3);
+    expect(pose('forge', 1).bodyY).toBeGreaterThan(-0.15);
+  });
+  it('the stroke lands on the beat: wind-up peaks before contact, the hit pulse peaks at the beat end (craftHit time)', () => {
+    const top = craftBeat(CRAFT_BEAT * 1.72, 600);
+    const contact = craftBeat(CRAFT_BEAT * 1.999, 600);
+    expect(top.wind).toBeGreaterThan(0.95);
+    expect(contact.hit).toBeGreaterThan(0.95);
+    expect(contact.wind).toBeLessThan(0.05);
+    // the hammer arm is high at the top of the wind-up and low at contact
+    expect(pose('forge', CRAFT_BEAT * 1.72).sRx).toBeLessThan(pose('forge', CRAFT_BEAT * 1.999).sRx - 1.2);
+  });
+  it('inspect pause every 5th beat, finish flourish only in the last half second, both smooth', () => {
+    const n = INSPECT_EVERY - 1;
+    expect(craftBeat(CRAFT_BEAT * (n + 0.5), 600).inspect).toBeCloseTo(1, 5);
+    expect(craftBeat(CRAFT_BEAT * (n + 1.5), 600).inspect).toBe(0);
+    expect(craftBeat(10, 20).finish).toBe(0);
+    expect(craftBeat(19.99, 20).finish).toBeGreaterThan(0.99);
+    expect(craftBeat(0.8, 0.9).finish).toBe(0); // very short jobs skip the flourish
+    // no jumps: sampling every 1/60 s never moves a joint target more than 0.35 rad
+    for (const s of CRAFT_STYLES) {
+      let prev = pose(s, 0, 30);
+      for (let p = 1 / 60; p < 30; p += 1 / 60) {
+        const cur = pose(s, p, 30);
+        for (const k of KEYS) expect(Math.abs((cur as never)[k] - (prev as never)[k])).toBeLessThan(0.35);
+        prev = cur;
+      }
+    }
+  });
+  it('each style holds a shaped tool (or bare hands for rope)', () => {
+    const src = readFileSync('client/src/actors/tool-meshes.ts', 'utf8');
+    for (const s of CRAFT_STYLES) {
+      const tool = craftTool(s);
+      if (s === 'twist') expect(tool).toBeNull();
+      else expect(src).toContain(`  ${tool}: () =>`);
+    }
+  });
+});

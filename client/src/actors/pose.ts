@@ -3,6 +3,7 @@ import { Grounding, isGait, animationGround } from './grounding';
 import { PoseGate } from './animal-motion';
 import { CharacterMotion } from './character-motion';
 import type { MotionEvent } from './action-motion';
+import { craftPose, type CraftStyle } from './craft-motion'; // ==== ITEMS ==== OD-2c
 
 /**
  * Joint-driven humanoid animation shared by the hero, Jacqueline, Adam and villagers.
@@ -72,8 +73,14 @@ export class Poser {
     this.motion = new CharacterMotion(j, root, opts.stride === 3 ? 'toddler' : opts.stiffKneeL ? 'child' : 'adult');
   }
 
-  impact(ev: MotionEvent, tool?: string | null) { this.motion.event(ev, tool); }
-  setWork(t: number, cycle: number, craft: number) { this.motion.work(t, cycle, craft); }
+  impact(ev: MotionEvent, tool?: string | null) { if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes
+  setWork(t: number, cycle: number, craft: number) { this.motion.work(t, cycle, this.craftStyle ? -1 : craft); }
+  // ==== ITEMS begin ==== OD-2c: per-recipe craft pose (forge / sew / carve / twist / cook / grind / scrape / build)
+  private craftStyle: CraftStyle | null = null;
+  private craftProg = 0;
+  private craftDur = 0;
+  setCraft(style: CraftStyle | null, progress = 0, duration = 0) { this.craftStyle = style; this.craftProg = progress; this.craftDur = duration; }
+  // ==== ITEMS end ====
 
   setCarried(on: boolean) {
     this.carry = on;
@@ -243,6 +250,8 @@ export class Poser {
         T.eLx = -1.2;
         T.torsoRY = w * 0.35;
       }
+    } else if (a === 'craft' && this.craftStyle) {
+      craftPose(T, this.craftStyle, this.craftProg, this.craftDur, this.t); // ==== ITEMS ==== OD-2c
     } else if (a === 'craft') {
       // crafting on the knee: left hand holds the piece, right hand hammers it; body bobs with each stroke
       const w = Math.sin(ph);
