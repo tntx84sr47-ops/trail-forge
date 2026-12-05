@@ -23,7 +23,7 @@ export const COND_MIN = R.condMin ?? 0.4;
 export const RESALE_RANGE = R.range ?? 8;
 
 /** What the price needs to know about a row. */
-export type ResaleRow = { id: string; g?: number; dur?: number };
+export type ResaleRow = { id: string; g?: number; dur?: number; sg?: string };
 
 export type SellUidCommand = { type: 'sellUid'; uid: string; txId?: string };
 
@@ -32,7 +32,7 @@ export const costValue = (id: string): number => itemPrice(id) / COIN_PER_VALUE;
 
 /** Condition share of the price: COND_MIN when broken, 1 at full durability. */
 export function condShare(row: ResaleRow): number {
-  const max = itemMax(row.id, Math.max(0, Math.min(4, Math.floor(row.g ?? 0))) as Grade);
+  const max = itemMax(row.id, Math.max(0, Math.min(4, Math.floor(row.g ?? 0))) as Grade, row.sg);
   const d = row.dur === undefined ? max : Math.max(0, Math.min(max, row.dur));
   return COND_MIN + (1 - COND_MIN) * (max > 0 ? d / max : 1);
 }

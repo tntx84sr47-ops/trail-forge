@@ -241,7 +241,7 @@ export interface InvStack {
   /** T-18: current durability of a unique durable item (qty is then 1). Absent = full / not durable. */
   dur?: number;
   /** ==== ITEMS begin ==== T-18: unique instance id, maker id, active tool instance flag. ==== ITEMS end ==== */
-  uid?: string; by?: string; eq?: 1;
+  uid?: string; by?: string; eq?: 1; sg?: import('./quality.ts').Sidegrade; // ==== ITEMS ==== I5b refit
 }
 
 export interface AnimalState {
@@ -562,7 +562,7 @@ export interface GameState {
   /** Worn equipment (Rust-like clothing/armor). */
   equipment: Partial<Record<GearSlot, ItemId>>;
   /** T-18: quality grade + durability of the worn piece per slot (absent = Standard, full). */
-  equipQ?: Partial<Record<GearSlot, { g: 0 | 1 | 2 | 3 | 4; dur: number; uid?: string; by?: string }>>;
+  equipQ?: Partial<Record<GearSlot, { g: 0 | 1 | 2 | 3 | 4; dur: number; uid?: string; by?: string; sg?: import('./quality.ts').Sidegrade }>>; // ==== ITEMS ==== I5b sg
   itemSeq?: number; // ==== ITEMS ==== T-18 uid counter
   /** Tool tier 1..5 (balance.gather.toolTiers): faster and bigger yields. */
   toolLevels: Partial<Record<ItemId, number>>;

@@ -91,7 +91,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 36);
+  const k = Math.floor(R() * 37);
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -228,6 +228,10 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
     case 34: // E11b: the family cart (no txId: not replayed)
     case 35:
       return any({ type: k === 34 ? 'cartLoad' : 'cartUnload', item: ['wood', 'stone', 'fiber'][Math.floor(R() * 3)], qty: 1 + Math.floor(R() * 30) });
+    case 36: { // I5b: refit a random instance (refused unless a workbench is in reach and the item has variants)
+      const u = pickUid(s, me, R);
+      return u ? any({ type: 'itemRefit', uid: u, sg: ['swift', 'sturdy', 'steady', null][Math.floor(R() * 4)], txId: tx() }) : null;
+    }
     default:
       return null;
   }
