@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "Картинки, без слов",
+      "status": "PASS",
+      "note": "Картинки, без слов"
+    },
+    {
+      "check": "Питомец aria",
+      "status": "PASS",
+      "note": "Светлячки|Садик|Питомец"
+    },
+    {
+      "check": "Светлячки aria",
+      "status": "PASS",
+      "note": "Светлячки|Садик|Питомец"
+    },
+    {
+      "check": "Садик aria",
+      "status": "PASS",
+      "note": "Светлячки|Садик|Питомец"
+    },
+    {
+      "check": "Погладить",
+      "status": "PASS"
+    },
+    {
+      "check": "Покормить",
+      "status": "PASS"
+    },
+    {
+      "check": "Удержите выход",
+      "status": "PASS"
+    }
+  ],
+  "pass": 8,
+  "fail": 0
+}

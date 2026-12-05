@@ -361,3 +361,7 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G70 RU quest HUD DONE. Scene «Дальше»/«Пропустить»; pin «Гл. 3» · «м»; banner «Глава 4». e2e g70-quest-pin-ru 9/9. Suggestions: WORLD give?uid; explorer/minigames RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G71 RU world map DONE. ?world=2 opener/title «Карта мира», canvas lang=ru. e2e g71-map-ru 6/6. Suggestions: WORLD give?uid; explorer RU labels (Hold to exit); L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G72 RU explorer DONE. Fixed g6 aria L(); panel «Картинки, без слов» / «Питомец»; game «Погладить»/«Покормить»/«Удержите выход». e2e g72-explorer-ru 8/8. Suggestions: WORLD give?uid; garden/fireflies RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G73 RU explorer garden/fireflies DONE. «Семечко»/«Полить»/«Ещё раз»/«Светлячок». e2e g73-explorer-garden-ru 7/7. Suggestions: WORLD give?uid; start/title RU; L12 if Lead opens GROK.

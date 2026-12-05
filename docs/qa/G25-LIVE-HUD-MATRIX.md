@@ -516,6 +516,22 @@ Spec `tests/e2e/g71-map-ru.spec.ts`, evidence `docs/qa/g71-map-ru.json`, `docs/s
 
 Result: **6 PASS / 0 FAIL**
 
+## G72 - RU explorer pet
+
+Spec `tests/e2e/g72-explorer-ru.spec.ts`, evidence `docs/qa/g72-explorer-ru.json`, `docs/shots/g72/`. Fix in `client/src/g6/explorer.ts` + `explorer-ui.ts`.
+
+- «Картинки, без слов» / «Погладить» / «Удержите выход»: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
+## G73 - RU explorer garden/fireflies
+
+Spec `tests/e2e/g73-explorer-garden-ru.spec.ts`, evidence `docs/qa/g73-explorer-garden-ru.json`, `docs/shots/g73/`.
+
+- «Семечко» / «Полить» / «Ещё раз» / «Светлячок»: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

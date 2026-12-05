@@ -55,9 +55,14 @@ export function mountExplorerUi(panelEl: HTMLElement, getGame: () => Game): Expl
       const row = document.createElement('div');
       row.id = 'g6-explorer';
       row.className = 'g6-explorer';
+      const label: Record<ExplorerId, string> = {
+        fireflies: L('Светлячки', 'Fireflies'),
+        garden: L('Садик', 'Garden'),
+        pet: L('Питомец', 'Pet'),
+      };
       row.innerHTML =
         `<small>${L('Картинки, без слов', 'Picture games, no words')}</small>` +
-        EXPLORER_IDS.map((id) => `<button type="button" data-g6x="${id}" aria-label="${id}">${ICON[id]}</button>`).join('');
+        EXPLORER_IDS.map((id) => `<button type="button" data-g6x="${id}" aria-label="${label[id]}">${ICON[id]}</button>`).join('');
       row.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest('[data-g6x]') as HTMLElement | null;
         if (b) void start(b.dataset.g6x as ExplorerId);

@@ -1,0 +1,35 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "Семечко",
+      "status": "PASS"
+    },
+    {
+      "check": "exit on garden",
+      "status": "PASS"
+    },
+    {
+      "check": "Полить",
+      "status": "PASS"
+    },
+    {
+      "check": "Ещё раз",
+      "status": "PASS"
+    },
+    {
+      "check": "Светлячок x3",
+      "status": "PASS",
+      "note": "3"
+    },
+    {
+      "check": "exit on fireflies",
+      "status": "PASS"
+    }
+  ],
+  "pass": 7,
+  "fail": 0
+}
