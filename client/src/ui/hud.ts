@@ -318,7 +318,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const childHintEl = root.querySelector('#childHint') as HTMLElement;
   const panelEl = root.querySelector('#panel') as HTMLElement;
   // ==== WORLD begin ==== L-i18n (G81/G83/G97): controls / parental / photo bodies get RU text after hud draws them
-  mountPanelI18n(panelEl, () => game.state.panel);
+  mountPanelI18n(panelEl, () => game.state);
   // ==== WORLD end ====
   const storyUi = mountStoryUi(root, () => game);
   // ==== GROK:q1w1 begin ====
