@@ -300,6 +300,14 @@ Spec `tests/e2e/g24-pack-steal-two-client.spec.ts`, evidence `docs/qa/g24-pack-s
 
 Result: **4 PASS / 0 FAIL**
 
+## G20 - cart Sell trader %
+
+Spec `tests/e2e/g20-cart-trader-meter.spec.ts`, evidence `docs/qa/g20-cart-trader-meter.json`, `docs/shots/g20/`. GROK:traderMeter in hud cart Sell row.
+
+- Sell · 100% near fresh trader; after 4×10 stone → 60%: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

@@ -306,3 +306,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G23 Hardcore packSteal chip DONE. Family hides chip; adult Steal within STEAL_R. e2e g23-pack-steal 4/4. Suggestions: Lead G45 bag; cart Sell %; two-client Hardcore steal e2e.
 
 - 2026-12-05 | Grok | G24 two-client Hardcore packSteal DONE. A packBuy wood → B Steal chip takes pack (Family off, adult hello). e2e g24-pack-steal-two-client 4/4. Suggestions: Lead G45 `equipment?.bag`; cart Sell % GROK:traderMeter; types.ts uid on family/exchangeOffer.
+
+- 2026-12-05 | Grok | G20 cart Sell % DONE. GROK:traderMeter in hud cart row shows traderPriceMul next to Sell; drops after sales. e2e g20-cart-trader-meter 3/3. Suggestions: Lead G45 bag; types.ts uid on family/exchangeOffer; guest-profile family store smoke.
