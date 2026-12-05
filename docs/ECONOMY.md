@@ -502,3 +502,20 @@ micromanagement). Ranks 0..5 at 10 / 35 / 90 / 180 / 300 xp, capped (finite). St
 Economy: no new coins or items — faster gathering of one resource and better odds for one craft family, both bounded at rank 5
 and equal to what K7 points already give, so the I7b soak bounds hold. Respec (`resetSkills`) refunds the K7 points as before
 and keeps profession experience (earned, never lost).
+
+## I9 — crop and food quality
+
+`shared/crops.ts`. A farm harvest still gives its fiber exactly as before (`plants.json` → `farm`), so every recipe and the
+trade pack are untouched. On top of it come 2 vegetables (🥕, new food item, weight 0.5) on a graded stack, `g` 0..2 =
+Standard / Good / Excellent. Graded stacks merge only with the same grade.
+
+Grade odds come from the harvester's score `s = 0.12 × own K7 farmer rank + 0.3 if fertilized + season`. The season term is
++0.1 in the Florida wet season and −0.1 in the dry one; the dry malus is 0 in Family, and other maps have no seasons. The
+odds are `Excellent = 0.6 s²` and `Good = min(1 − Excellent, 0.2 + 0.5 s)`, and Standard is the rest. They sum to 1 and are
+monotone in s (tested); a novice on bare soil can never roll Excellent. Fertilizer is 1 charcoal (wood ash) on a growing,
+unfertilized plot in reach. It lasts until that plot's next harvest, so it is a sink. The roll is deterministic: `jobRoll`
+over the world seed, the plot id and its harvest count.
+
+Eating: hunger 30 × [1, 1.25, 1.5]; Excellent also heals 10 hp. No new vitals. Spoilage did not exist and was not added.
+Vegetables have no trader price, so they mint no coins. Saves: graded rows and the plot `fert` / `hv` fields round-trip;
+older plots without them work as before.

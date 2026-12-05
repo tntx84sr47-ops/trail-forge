@@ -57,6 +57,7 @@ import { traderQuote, traderSold } from './economy.ts'; // ==== ITEMS ==== E12
 import { saveErrorKey } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import { sgEffect, sgStamina } from './sidegrade.ts'; // ==== ITEMS ==== I5b
 import { profGather, profGatherMul } from './professions.ts'; // ==== ITEMS ==== I8
+import { cropHarvest } from './crops.ts'; // ==== ITEMS ==== I9
 import {
   GATHER_LP,
   CART_CAPACITY,
@@ -2255,6 +2256,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               ready.ready = false;
               ready.growT = FARM_CFG.growSeconds * (1 - skillEffects(state).farmCut);
               addItem(state.inventory, FARM_CFG.yieldItem as ItemId, FARM_CFG.yieldQty);
+              cropHarvest(state, ready, pending); // ==== ITEMS ==== I9 graded vegetables
               gainXp(6);
               pending.push({ type: 'toast', key: 'toast.farm_harvest', args: { qty: FARM_CFG.yieldQty } });
               break;

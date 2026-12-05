@@ -13,6 +13,7 @@ import { levelPower, requiredXp } from '@shared/progression.ts';
 import { carryCapacity } from '@shared/weight.ts';
 import { canResell, resaleQuote, traderNear } from '@shared/resale.ts';
 import { canRefit, refitQuote } from '@shared/sidegrade.ts';
+import { CROP_HP, CROP_HUNGER, CROP_HUNGER_MULT, CROP_ITEM, FERTILIZER, fertTarget } from '@shared/crops.ts';
 import { esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
@@ -64,6 +65,10 @@ const nm = (id: string) => t('item.' + id);
 /** Extra lines for the bag's selected-item card: grade frame + name, durability bar, maker, and the three action buttons. */
 export function itemsCard(sel: InvStack | undefined, st: GameState): string {
   const general = `<div class="ix-btns" data-items-general><button type="button" data-items-repair="">🔧 ${esc(t('items.repair'))}</button><button type="button" data-items-odds>${esc(t('items.details'))}</button></div>`;
+  // I9: graded vegetables (crop grade + eat that grade), charcoal as fertilizer next to a growing plot
+  if (sel?.id === CROP_ITEM) return cropCard(sel);
+  if (sel?.id === FERTILIZER && fertTarget(st).plot)
+    return `<div class="ix-card" data-items-card><div class="ix-btns"><button type="button" data-items-fert>🌱 ${esc(t('items.fert'))}</button></div><small>${esc(t('items.fert_hint'))}</small></div>${general}`;
   if (!sel || (!isGraded(sel) && !isDurable(sel.id))) return general;
   const durable = sel.dur !== undefined;
   const max = rowMax(sel);
@@ -103,6 +108,15 @@ function sellHtml(st: GameState, uid: string): string {
     ? `<span class="sl-pay">${esc(t('items.sell_for'))}: ${pay} 🪙</span><button type="button" data-items-sell-ok="${esc(uid)}">${esc(t('items.sell_confirm').replace('{coins}', String(pay)))}</button>`
     : `<p class="hint">${esc(t('items.sell_none'))}</p>`;
   return `<div class="sl-box" data-items-sellbox><div class="ix-row">${itemIcon(row, 48)}${gradeChip(row)}</div>${row.dur !== undefined ? durBar(row.dur, rowMax(row)) : ''}${ok}<small>${esc(t('items.sell_note'))}</small></div>`;
+}
+
+const CROP_COLORS = ['#c9c9c9', '#7fd37a', '#f2cf6b'];
+function cropCard(r: InvStack): string {
+  const g = Math.max(0, Math.min(2, r.g ?? 0));
+  const n = Math.round(CROP_HUNGER * CROP_HUNGER_MULT[g]!);
+  const fx = CROP_HP[g] ? t('items.crop_fx_hp').replace('{n}', String(n)).replace('{hp}', String(CROP_HP[g])) : t('items.crop_fx').replace('{n}', String(n));
+  return `<div class="ix-card" data-items-card data-crop="${g}"><div class="ix-row"><span class="ix-sg" style="border-color:${CROP_COLORS[g]};color:${CROP_COLORS[g]}">${esc(t('items.crop.' + g))}</span><small>${esc(fx)}</small></div>
+    <div class="ix-btns"><button type="button" data-items-eat="${g}">🥕 ${esc(t('items.crop_eat'))}</button></div></div>`;
 }
 
 /** I5b: variant name (per-item override, e.g. a swift bag is "Roomy"). */
@@ -256,7 +270,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   };
 
   root.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok],[data-items-refit],[data-items-refit-ok]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok],[data-items-refit],[data-items-refit-ok],[data-items-eat],[data-items-fert]') as HTMLElement | null;
     if (!el) {
       if (e.target === ov) close();
       return;
@@ -267,6 +281,8 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     else if (el.dataset.itemsCompare) open({ kind: 'compare', uid: el.dataset.itemsCompare });
     else if (el.dataset.itemsSell) open({ kind: 'sell', uid: el.dataset.itemsSell });
     else if (el.dataset.itemsRefit) open({ kind: 'refit', uid: el.dataset.itemsRefit });
+    else if (el.dataset.itemsEat !== undefined) getGame().command({ type: 'eatCrop', g: Number(el.dataset.itemsEat) } as never);
+    else if (el.dataset.itemsFert !== undefined) getGame().command({ type: 'farmFertilize' } as never);
     else if (el.dataset.itemsRefitOk) {
       const [uid, sg] = el.dataset.itemsRefitOk.split('|');
       getGame().command({ type: 'itemRefit', uid, sg: sg || null, txId: sellTx() } as never);

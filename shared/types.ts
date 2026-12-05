@@ -391,6 +391,7 @@ export interface FarmPlot {
   z: number;
   growT: number;
   ready: boolean;
+  fert?: 1; hv?: number; // ==== ITEMS ==== I9 fertilized until the next harvest, harvest count (crop roll)
 }
 
 /** A gathered item lying on the ground: it pops out of the node and must be picked up (walk over it). */
