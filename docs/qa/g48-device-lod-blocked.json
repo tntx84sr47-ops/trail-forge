@@ -1,0 +1,8 @@
+{
+  "task": "G48",
+  "status": "BLOCKED",
+  "physicalPhone": false,
+  "emulationOnly": true,
+  "reason": "Owner queue: real device acceptance + measured family/vegetation LOD lab once approved. No physical iPhone in this Cloud Agent; LOD lab not approved yet. Emulation evidence already exists for G41–G47; do not claim device QA.",
+  "next": "Viktor: approve LOD lab scope and run one device pass (Bag/Fire, G33/34/40, v2 room after L14, barter)."
+}

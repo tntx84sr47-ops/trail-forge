@@ -244,3 +244,4 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - [Grok] G45: isolated s1-start remote-rig miss — guest frame dies on state.equipment.bag in create-game tickScoped (not SwiftShader). Shipped weight.ts ?.bag; Lead candidate coord/replies/grok/G45-EQUIPMENT-BAG-UNDEF.* (verified both rigs with local apply then reverted).
 - [Grok] G46: real hub probe — default create/join stays v1 PASS; Big world v2 create BLOCKED (hub ignores worldV). Client G35 ready. Lead L14 candidate coord/replies/grok/G46-HUB-WORLDV.*
 - [Grok] G47: barter UI — hide uid rows, distinct unfair/empty/reserve why, overpay hint, no redraw; 24 PASS e2e + 4 vitest. Lead toast map candidate G47-BARTER-TOAST.*
+- [Grok] G48 BLOCKED: no physical device here; LOD lab waits owner approval. Emulation G41–G47 must not be called device QA.

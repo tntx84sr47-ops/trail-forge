@@ -236,3 +236,7 @@ Shipped in Grok zone: `client/src/ui/panels/barter-ui.ts` wired via `GROK:barter
 Lead still: `dialogTradeConfirm` toast map in create-game (`coord/replies/grok/G47-BARTER-TOAST.*`) so forced confirms match the panel copy.
 
 Result: **24 PASS / 0 FAIL** (e2e) + **4/4** vitest.
+
+## G48 - real device acceptance + LOD lab (owner queue)
+
+**BLOCKED.** No physical iPhone in this agent; family/vegetation LOD lab waits on owner approval. Emulation (SwiftShader) evidence for G41–G47 must not be labeled as device QA. See `docs/qa/g48-device-lod-blocked.json`.
