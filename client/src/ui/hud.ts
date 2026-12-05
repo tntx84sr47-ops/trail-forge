@@ -1441,6 +1441,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           const box = menuEl.querySelector('#saveBox') as HTMLElement;
           box.hidden = false;
           box.textContent = game.state.saveCode;
+          // ==== WORLD begin ==== L12/G43: a 40k save code cannot be selected by touch, so give it a Copy button
+          if (!box.nextElementSibling?.matches('[data-copy-save]')) box.insertAdjacentHTML('afterend', `<button type="button" data-copy-save>${t('menu.copy_save')}</button>`);
+          (box.nextElementSibling as HTMLElement).onclick = async () => { if (await copyText(game.state.saveCode)) pushToast(t('report.copied'), 1600); };
+          // ==== WORLD end ====
         }
         if (m === 'savefile') {
           const f = saveFilePayload(game.state);
