@@ -46,6 +46,8 @@ export interface BossDef {
   id: string;
   driver: 'combat' | 'story' | 'puzzle';
   quest: string | null;
+  /** K10: why the boss has no `boss:<id>` quest step (open-world or story-driven). */
+  optional?: string;
   height: number;
   calm: number;
   hp: number;
