@@ -551,3 +551,35 @@ determinism, adults-only volunteer crews (no child or elder, no double shift), f
   - gives one plain material from the tier pool (hide / fiber / wood … ingot / leather / cloth);
   - the amount is (4 + 2·tier) coin-equivalents × the grade bonus (1–1.5), so at most about 19 coin-equivalents;
   - it gives no coins and no gear. How often a rematch pays stays the arena rematch time.
+
+## E15 — earthworks bill, escrow and commit (WE10c, not wired yet)
+
+`shared/earthworks-bill.ts` is pure and uses WORLD's delta engine. Nothing in the game calls it until a hook passes the game's live terrain (`EarthCtx`).
+
+**Bill** (`EW` constants):
+
+| What | Cost |
+|---|---|
+| Moving earth (cut + fill) | labor ⌈0.25 × m³⌉, at least 1 |
+| Fill beyond the cut | 1 stone per 2 m³ |
+| Each metre of edge more than 0.5 m from the ground around it (a retaining wall) | 2 stone + 1 plank |
+| Tool | a pick in the bag (not used up) |
+
+- Spare cut soil is spread, so digging never makes an item.
+- No coins move.
+
+**Limits:**
+- world v2 only;
+- an adult member only (by the member profile, not the phone's parental default);
+- size up to 24 × 16 m, grade 12 % or less, crossfall 5 % or less, edge step 3 m or less;
+- `DELTA_MAX_TILES`;
+- WORLD protection, plus every member online or offline, builds, farms and resource nodes.
+
+**Quote:** returns `ok`/`reason`, the bill and a hash over (rev, footprint, bill).
+
+**Commit:** one transaction.
+- A different hash means `stale`; a replayed tx means `dup`. Both move nothing.
+- Then it takes the items and labor, writes `state.terrainDelta` (rev + 1) and calls `ctx.apply` (WORLD re-grounding and nav reset).
+- There is no undo. A reversal is a new funded project, so dig + fill back costs twice and never pays.
+
+**Open for Viktor / Lead at wiring:** existing family worlds, or new worlds only.
