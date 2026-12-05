@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G16 two-client - A sends, B claims
+
+Spec `tests/e2e/g16-two-client.spec.ts`, evidence `docs/qa/g16-two-client.json`, `docs/shots/g16/956x440-en-two-*.png`. Two browsers + TF_TEST server.
+
+- Join → A Send to B → B Claim wood: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G16 - village post / parcels
 
 Spec `tests/e2e/g16-parcel-post.spec.ts`, evidence `docs/qa/g16-parcel-post.json`, `docs/shots/g16/`. Emulation 956x440 EN. Panel `parcel-ui.ts` on `parcelSend` / `parcelClaim`.

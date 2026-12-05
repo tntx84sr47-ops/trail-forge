@@ -265,3 +265,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G14 board shows E07 npcMetrics strip (wood/stone buy/sell/target/reserve). e2e g14-work-board 5/5. Suggestions: Lead G45/G46; parcel haul panel next.
 
 - 2026-12-05 | Grok | G16 village post panel DONE. Send/Claim parcels near market (POSTAGE→treasury). e2e g16-parcel-post 5/5, tsc clean. Emulation. Suggestions: two-client parcel A→B; Lead G45/G46; unique uid parcel send buttons.
+
+- 2026-12-05 | Grok | G16 two-client parcel A→B DONE. e2e g16-two-client 4/4. Suggestions: Lead G45/G46; uid parcel send; physical iPhone post chip stack.

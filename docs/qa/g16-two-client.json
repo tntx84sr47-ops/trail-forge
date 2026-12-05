@@ -1,0 +1,27 @@
+{
+  "rows": [
+    {
+      "check": "two clients joined",
+      "status": "PASS",
+      "note": "{\"code\":\"YEJZBF\",\"A\":\"35975d91\",\"B\":\"f7d4b611\"}"
+    },
+    {
+      "check": "A Send parks parcel for B",
+      "status": "PASS",
+      "note": "{\"coinsA0\":100,\"woodA0\":54,\"sent\":{\"coins\":98,\"wood\":49,\"n\":1}}"
+    },
+    {
+      "check": "B Claim receives wood",
+      "status": "PASS",
+      "note": "{\"woodB0\":24,\"got\":{\"wood\":29,\"waiting\":0}}"
+    },
+    {
+      "check": "no page errors",
+      "status": "PASS",
+      "note": ""
+    }
+  ],
+  "code": "YEJZBF",
+  "pass": 4,
+  "fail": 0
+}
