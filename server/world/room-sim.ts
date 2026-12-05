@@ -10,6 +10,7 @@ import { combatWire, roundWire, type WireDiff } from './wire.ts';
 import { interestView } from '../../shared/world/interest.ts';
 import { ensureCombat } from '../../shared/combat/mobs.ts';
 import { snapshotWorldV } from '../../shared/migrate/world-version.ts'; // T-36 W7 restart guard
+import { snapshotProblems } from './snapshot-guard.ts'; // ITEMS I10 suggestion: refuse damaged room snapshots
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -89,7 +90,8 @@ export interface ReplayResult {
 export const PROBE_CMDS = 20;
 
 export class RoomSim {
-  readonly game: Game;
+  /** Replaced only in the constructor, when a snapshot throws half-way through loading (see load). */
+  game: Game;
   private acc = 0;
   private hostId: string | null = null;
   /** True while the pre-created seed host slot has not been taken by a real member. */
@@ -118,7 +120,7 @@ export class RoomSim {
     this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV }));
     this.timed(() => {
       // A save that does not load keeps its bytes: save() hands them back instead of the fresh world (never overwrite).
-      if (opts.save && this.game.deserialize(opts.save) === false) this.unloaded = opts.save;
+      if (opts.save) this.load(opts.save, () => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV }));
       // B1 K7: the room mode sets the rules every time the room loads. A Family room is always Family (it used to stay on
       // the createGame default `familyMode: false`); a Hardcore room (adults + PIN, server/world/hub.ts) is Hardcore.
       this.game.state.familyMode = !opts.hardcore;
@@ -408,6 +410,37 @@ export class RoomSim {
   }
 
   /** True when the save passed in could not be loaded (the hub may warn; save() keeps the original bytes). */
+  /** Snapshot paths that made the load refuse (shape guard), for the hub log; empty when it loaded or failed otherwise. */
+  loadProblems: string[] = [];
+
+  /**
+   * Restore a room snapshot, or keep it verbatim. A damaged snapshot (wrong-typed containers, see snapshot-guard.ts) is
+   * refused before it touches the game; one that still throws while loading leaves a fresh world in place. Either way
+   * save() hands the original bytes back, so the stored family world is never overwritten.
+   */
+  private load(save: string, fresh: () => Game): void {
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(save);
+    } catch {
+      parsed = null;
+    }
+    if (parsed !== null) {
+      const tmpl = (JSON.parse(this.game.serialize()) as { state: Record<string, unknown> }).state;
+      this.loadProblems = snapshotProblems(parsed, tmpl);
+      if (this.loadProblems.length) {
+        this.unloaded = save;
+        return;
+      }
+    }
+    try {
+      if (this.game.deserialize(save) === false) this.unloaded = save;
+    } catch {
+      this.unloaded = save;
+      this.game = fresh();
+    }
+  }
+
   get loadFailed(): boolean {
     return this.unloaded !== null;
   }
