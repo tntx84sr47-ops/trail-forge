@@ -22,6 +22,8 @@ import { isDurable } from './repair.ts';
 import { woBoxPut } from './contracts.ts';
 import { itemPrice } from './economy.ts';
 import { unitWeight } from './weight.ts';
+import { routeLength } from './world/route-length.ts';
+import { CART_CAPACITY, CART_REACH, cargoCount } from './trade-route.ts';
 
 export const FR_MAX_OPEN = 5; // open offers + carries posted by one member
 export const FR_MAX_QTY = 999;
@@ -36,6 +38,9 @@ export const FR_DUR_MAX = 86_400;
 export const FR_ROAD = 1.25;
 /** Suggested pay: coins per kg per 100 m of road (a quote; the poster sets the pay). */
 export const FR_RATE = 0.05;
+/** E11b: suggested time to deliver = FR_DUR_PAD + road metres / FR_WALK (a loaded walk with stops), clamped. */
+export const FR_WALK = 1.5;
+export const FR_DUR_PAD = 600;
 
 export interface FreightJob {
   id: string;
@@ -66,7 +71,7 @@ export interface FrState {
 
 export type FrCommand =
   | { type: 'frPost'; from: string; dest: string; item: string; qty: number; pay: number; col?: number; to?: string; dur?: number; ttl?: number; txId?: string }
-  | { type: 'frAccept'; id: string; txId?: string }
+  | { type: 'frAccept'; id: string; cart?: boolean; txId?: string }
   | { type: 'frDeliver'; id: string; txId?: string }
   | { type: 'frCancel'; id: string; txId?: string };
 export type FrResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'self' | 'full';
@@ -89,6 +94,14 @@ export function ensureFr(state: GameState): FrState {
   return mk.fr;
 }
 
+/** The (family) cart within reach of the active player. */
+function cartNear(state: GameState) {
+  const c = state.cart;
+  if (!c) return null;
+  const p = state.player.position;
+  return Math.hypot(c.x - p.x, c.z - p.z) <= CART_REACH ? c : null;
+}
+
 function near(state: GameState, v: string): boolean {
   const m = villageMarket(state, v);
   if (!m) return false;
@@ -97,13 +110,16 @@ function near(state: GameState, v: string): boolean {
 }
 
 /** A price hint for the post dialog: road metres, suggested pay and collateral (the goods' counter value). */
-export function frQuote(state: GameState, from: string, dest: string, item: string, qty: number): { m: number; pay: number; col: number } | null {
+export function frQuote(state: GameState, from: string, dest: string, item: string, qty: number): { m: number; pay: number; col: number; dur: number; road: boolean } | null {
   const a = villageMarket(state, from);
   const b = villageMarket(state, dest);
   if (!a || !b || from === dest || !(qty >= 1)) return null;
-  const m = Math.round(Math.hypot(a.center.x - b.center.x, a.center.z - b.center.z) * FR_ROAD);
+  // E11b: real road metres over the trail graph in world v2 (WORLD routeLength); world v1 keeps straight × FR_ROAD
+  const road = state.worldV === 2 ? routeLength(a.center, b.center) : null;
+  const m = Math.round(road ?? Math.hypot(a.center.x - b.center.x, a.center.z - b.center.z) * FR_ROAD);
   const kg = unitWeight(item) * qty;
-  return { m, pay: Math.max(1, Math.ceil((kg * m * FR_RATE) / 100)), col: Math.max(0, Math.ceil(itemPrice(item) * qty)) };
+  const dur = Math.max(FR_DUR_MIN, Math.min(FR_DUR_MAX, Math.ceil((FR_DUR_PAD + m / FR_WALK) / 60) * 60));
+  return { m, pay: Math.max(1, Math.ceil((kg * m * FR_RATE) / 100)), col: Math.max(0, Math.ceil(itemPrice(item) * qty)), dur, road: road !== null };
 }
 
 export function frPost(state: GameState, env: Env, cmd: Extract<FrCommand, { type: 'frPost' }>): FrResult {
@@ -157,15 +173,24 @@ export function frAccept(state: GameState, env: Env, cmd: Extract<FrCommand, { t
     toast(env, 'toast.need', undefined, pid);
     return 'need';
   }
+  // E11b: straight onto the family cart when asked and it stands next to the hauler with room for the whole load
+  const cart = cmd.cart ? cartNear(state) : null;
+  if (cmd.cart && (!cart || CART_CAPACITY - cargoCount(cart) < j.goods)) {
+    toast(env, cart ? 'toast.cart_full' : 'toast.cart_far', undefined, pid);
+    return 'full';
+  }
   const cap = env.bagCap?.() ?? Infinity;
-  if (!state.inventory.some((r) => r.id === j.item && plainRow(r)) && state.inventory.length >= cap) {
+  if (!cart && !state.inventory.some((r) => r.id === j.item && plainRow(r)) && state.inventory.length >= cap) {
     toast(env, 'toast.bag_full', undefined, pid);
     return 'full';
   }
   claimTx(state, cmd.txId);
   state.coins -= j.col;
   j.esc += j.col;
-  addItem(state.inventory, j.item as ItemId, j.goods);
+  if (cart) {
+    cart.cargo = cart.cargo ?? {};
+    cart.cargo[j.item] = (cart.cargo[j.item] ?? 0) + j.goods;
+  } else addItem(state.inventory, j.item as ItemId, j.goods);
   j.goods = 0;
   j.hauler = pid;
   j.due = state.simTime + j.dur;
@@ -184,11 +209,21 @@ export function frDeliver(state: GameState, env: Env, cmd: Extract<FrCommand, { 
     return 'far';
   }
   if (txSeen(state, cmd.txId)) return 'dup';
-  if (plainQty(state.inventory, j.item) < j.qty) {
+  // E11b: the load may be in the bag, on the cart next to the hauler, or split between them (bag first)
+  const cart = cartNear(state);
+  const inBag = plainQty(state.inventory, j.item);
+  const onCart = cart?.cargo?.[j.item] ?? 0;
+  if (inBag + onCart < j.qty) {
     toast(env, 'toast.need', undefined, pid);
     return 'need';
   }
-  if (!takePlain(state.inventory, j.item, j.qty)) return 'need';
+  const fromBag = Math.min(inBag, j.qty);
+  if (fromBag > 0 && !takePlain(state.inventory, j.item, fromBag)) return 'need';
+  if (j.qty > fromBag) {
+    const left = (cart!.cargo![j.item] ?? 0) - (j.qty - fromBag);
+    if (left > 0) cart!.cargo![j.item] = left;
+    else delete cart!.cargo![j.item];
+  }
   claimTx(state, cmd.txId);
   woBoxPut(state, j.by, j.dest, j.item, j.qty);
   state.coins += j.esc;
