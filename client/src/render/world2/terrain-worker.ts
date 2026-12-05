@@ -1,44 +1,41 @@
 /**
- * T-36 W6 — builds the graded v2 terrain grid off the main thread (see ./terrain-graded.ts).
- * Messages in:  { type: 'init', seed, mapId, tier, half }  then  { type: 'build', id, cx, cz }.
+ * T-36 W6 — builds the graded v2 terrain grid off the main thread (see ./terrain-graded.ts, ./terrain-builder.ts).
+ * Messages in:  { type: 'init', seed, mapId, tier, half, last?, delta? }, { type: 'build', id, cx, cz },
+ *               { type: 'delta', id, delta } (WE10b: earthworks; rebuilds at the current centre when tiles changed).
  * Messages out: { type: 'built', id, mesh, from, ms, hits, misses } (typed arrays transferred).
  * The worker keeps the last grid it sent, so `from` (old surface under the new vertices) matches what the page shows.
  */
 import { createHeightContext } from '@shared/terrain.ts';
 import type { MapId } from '@shared/types.ts';
-import { buildGraded, GRADED_BANDS, morphFrom, SampleCache, type GradedMesh, type Sampler, type Tier } from './terrain-graded';
+import type { TerrainDelta } from '@shared/world/terrain-delta.ts';
+import type { GradedMesh, Tier } from './terrain-graded';
+import { createGradedBuilder, type GradedBuilder } from './terrain-builder';
 
-let sampler: Sampler | null = null;
-let cache: SampleCache | null = null;
-let tier: Tier = 'medium';
-let half = 1100;
-let last: GradedMesh | null = null;
+let builder: GradedBuilder | null = null;
 
 type In =
-  | { type: 'init'; seed: number; mapId: MapId; tier: Tier; half: number; last?: GradedMesh }
-  | { type: 'build'; id: number; cx: number; cz: number };
+  | { type: 'init'; seed: number; mapId: MapId; tier: Tier; half: number; last?: GradedMesh; delta?: TerrainDelta | null }
+  | { type: 'build'; id: number; cx: number; cz: number }
+  | { type: 'delta'; id: number; delta: TerrainDelta };
+
+function send(id: number, cx: number, cz: number): void {
+  const t0 = performance.now();
+  const { mesh, from, hits, misses } = builder!.build(cx, cz);
+  const ms = performance.now() - t0;
+  const transfer: ArrayBuffer[] = [mesh.pos.buffer, mesh.nor.buffer, mesh.uv.buffer, mesh.splat.buffer, mesh.tint.buffer, mesh.xs.buffer, mesh.zs.buffer];
+  if (from) transfer.push(from.buffer);
+  (self as unknown as Worker).postMessage({ type: 'built', id, mesh, from, ms, hits, misses }, transfer);
+}
 
 self.onmessage = (e: MessageEvent<In>) => {
   const m = e.data;
   if (m.type === 'init') {
-    const c = createHeightContext(m.seed, m.mapId, 2);
-    sampler = { heightAt: c.heightAt, regionAt: (x, z) => c.world2!.regionAt(x, z), waterLevel: c.waterLevel, lake: c.lake };
-    cache = new SampleCache(sampler);
-    tier = m.tier;
-    half = m.half;
-    last = m.last ?? null;
+    builder = createGradedBuilder(createHeightContext(m.seed, m.mapId, 2), m.tier, m.half, m.last ?? null, m.delta ?? null);
     return;
   }
-  if (!sampler || !cache) return;
-  const t0 = performance.now();
-  const h0 = cache.hits;
-  const m0 = cache.misses;
-  const mesh = buildGraded(GRADED_BANDS[tier], m.cx, m.cz, half, cache, sampler);
-  const from = last ? morphFrom(last, mesh) : null;
-  // keep our own copy of xs/zs/pos for the next morph; the rest goes over
-  last = { ...mesh, pos: mesh.pos.slice(), xs: mesh.xs.slice(), zs: mesh.zs.slice() };
-  const ms = performance.now() - t0;
-  const transfer: ArrayBuffer[] = [mesh.pos.buffer, mesh.nor.buffer, mesh.uv.buffer, mesh.splat.buffer, mesh.tint.buffer, mesh.xs.buffer, mesh.zs.buffer];
-  if (from) transfer.push(from.buffer);
-  (self as unknown as Worker).postMessage({ type: 'built', id: m.id, mesh, from, ms, hits: cache.hits - h0, misses: cache.misses - m0 }, transfer);
+  if (!builder) return;
+  if (m.type === 'build') return send(m.id, m.cx, m.cz);
+  const keys = builder.applyDelta(m.delta);
+  const c = builder.centre();
+  if (keys && keys.length && c) send(m.id, c.cx, c.cz);
 };
