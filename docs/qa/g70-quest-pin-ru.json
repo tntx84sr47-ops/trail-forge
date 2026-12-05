@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "scene open",
+      "status": "PASS",
+      "note": "Вот и приехали. Лагерь будет здесь. Колышек, правда, уже реш"
+    },
+    {
+      "check": "Дальше",
+      "status": "PASS",
+      "note": "Дальше ▸"
+    },
+    {
+      "check": "Пропустить",
+      "status": "PASS",
+      "note": "Пропустить"
+    },
+    {
+      "check": "RU dialog",
+      "status": "PASS",
+      "note": "Вот и приехали. Лагерь будет здесь. Колышек, правда, уже решил жить набок."
+    },
+    {
+      "check": "pin shown",
+      "status": "PASS",
+      "note": "Гл. 3 · Лунный грот — Дойти: Лунный грот panel=null"
+    },
+    {
+      "check": "Гл.",
+      "status": "PASS",
+      "note": "Гл. 3 · Лунный грот — Дойти: Лунный грот"
+    },
+    {
+      "check": "м dist",
+      "status": "PASS",
+      "note": "89 м"
+    },
+    {
+      "check": "banner Глава/новая",
+      "status": "PASS",
+      "note": "Глава 4 · Шипы Лесановая глава"
+    }
+  ],
+  "pass": 9,
+  "fail": 0
+}

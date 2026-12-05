@@ -1,0 +1,48 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "Дневник",
+      "status": "PASS",
+      "note": "Дневник"
+    },
+    {
+      "check": "Главы",
+      "status": "PASS",
+      "note": "Главы"
+    },
+    {
+      "check": "Трофеи",
+      "status": "PASS",
+      "note": "Трофеи 2/22"
+    },
+    {
+      "check": "chapters listed",
+      "status": "PASS",
+      "note": "19"
+    },
+    {
+      "check": "Глава/Пролог",
+      "status": "PASS",
+      "note": "✓Пролог · Пролог: огонь на перекрёсткепройдено"
+    },
+    {
+      "check": "пройдено",
+      "status": "PASS"
+    },
+    {
+      "check": "закрыто",
+      "status": "PASS"
+    },
+    {
+      "check": "Трофеи tab still RU",
+      "status": "PASS",
+      "note": "Трофеи 2/22"
+    }
+  ],
+  "pass": 9,
+  "fail": 0
+}

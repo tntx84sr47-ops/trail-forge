@@ -353,3 +353,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G66 RU exchange book DONE. «Биржа» / «Купить IOC» / «Продать IOC» / «Лимит» / «Забрать». e2e g66-book-ru 10/10. Suggestions: WORLD give?uid; landmark kitbar RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G67 RU kitbar DONE. Build→house → «Поставить» / «Повернуть» / «Цена:» / «Дом». e2e g67-kitbar-ru 6/6. Suggestions: WORLD give?uid; rights/quest RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G68 RU journal tabs DONE. «Дневник» / «Главы» / «Трофеи» + «пройдено»/«закрыто». e2e g68-journal-ru 9/9. Suggestions: WORLD give?uid; build access RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G69 RU build access DONE. «Постройки целиком» / «Кто может пользоваться» / «Только я|Семья|Все». e2e g69-build-ru 12/12. Suggestions: WORLD give?uid; quest pin RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G70 RU quest HUD DONE. Scene «Дальше»/«Пропустить»; pin «Гл. 3» · «м»; banner «Глава 4». e2e g70-quest-pin-ru 9/9. Suggestions: WORLD give?uid; explorer/minigames RU; L12 if Lead opens GROK.

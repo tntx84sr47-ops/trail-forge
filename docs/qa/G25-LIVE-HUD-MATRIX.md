@@ -484,6 +484,30 @@ Spec `tests/e2e/g67-kitbar-ru.spec.ts`, evidence `docs/qa/g67-kitbar-ru.json`, `
 
 Result: **6 PASS / 0 FAIL**
 
+## G68 - RU journal tabs
+
+Spec `tests/e2e/g68-journal-ru.spec.ts`, evidence `docs/qa/g68-journal-ru.json`, `docs/shots/g68/`.
+
+- «Дневник» / «Главы» / «Трофеи» + «пройдено»: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
+## G69 - RU build access
+
+Spec `tests/e2e/g69-build-ru.spec.ts`, evidence `docs/qa/g69-build-ru.json`, `docs/shots/g69/`.
+
+- «Постройки целиком» / «Только я|Семья|Все»: **PASS**
+
+Result: **12 PASS / 0 FAIL**
+
+## G70 - RU quest HUD
+
+Spec `tests/e2e/g70-quest-pin-ru.spec.ts`, evidence `docs/qa/g70-quest-pin-ru.json`, `docs/shots/g70/`.
+
+- «Дальше» / «Пропустить» / pin «Гл.» · «м» / banner «Глава»: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
