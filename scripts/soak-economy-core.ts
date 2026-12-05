@@ -49,6 +49,9 @@ export interface EconReport {
   /** Village-hour-keys where buying 10 units at the counter (best relation) costs less than a trader pays for them (wish
    *  bonus included): a deterministic zero-input coin loop if > 0. */
   arbitrage: number;
+  /** Sawmill sites the players use, sampled every 60 s: share of samples with a job running / blocked (storage full) / idle
+   *  (no crew) / no job at all. */
+  sawmill: { running: number; blocked: number; idle: number; empty: number };
   /** Coins per hour earned by the first player (a novice who only gathers and sells). */
   noviceIncome: number;
   /** Largest share of all coins held by one account (players + villages). */
@@ -113,6 +116,8 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
   const sources = { trader: 0, counter: 0 };
   let arbitrage = 0;
   const traders = s.npcs.filter((x) => x.role === 'trader');
+  const mill = { running: 0, blocked: 0, idle: 0, empty: 0, n: 0 };
+  const millSites = o.scenario === 'mature' ? [...new Set(players.map((_, i) => `sawmill:${hubs[i % hubs.length]}`))] : [];
   let tx = 0;
   let violations = 0;
   let firstViolation: string | undefined;
@@ -248,6 +253,17 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
       tickVillages(s, STEP, { heightAt: ctxH.heightAt, rng, familyMode: true, hardcore: false, playerPos: { x: 1e9, z: 1e9 }, simTime: s.simTime, toast: () => {} }, seqs);
       tickMarket(s, env);
       events.length = 0;
+      if (millSites.length && (t + STEP) % 60 === 0) {
+        const jobs = (s.market as { prod?: { jobs: { site: string; state: string }[] } }).prod?.jobs ?? [];
+        for (const site of millSites) {
+          const st = jobs.filter((j) => j.site === site).map((j) => j.state);
+          mill.n++;
+          if (st.includes('running')) mill.running++;
+          else if (st.includes('blocked')) mill.blocked++;
+          else if (st.length) mill.idle++;
+          else mill.empty++;
+        }
+      }
       if (++steps % yieldEvery === 0) await new Promise((ok) => setTimeout(ok, 0));
     }
   }
@@ -272,6 +288,10 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
     outcomes,
     sources: { trader: Math.round(sources.trader), counter: Math.round(sources.counter) },
     arbitrage,
+    sawmill: (() => {
+      const f = (x: number) => (mill.n ? Math.round((x / mill.n) * 1000) / 1000 : 0);
+      return { running: f(mill.running), blocked: f(mill.blocked), idle: f(mill.idle), empty: f(mill.empty) };
+    })(),
     noviceIncome: players[0] && o.hours ? (acc(s, players[0]).coins - novice0) / o.hours : 0,
     concentration: total ? Math.max(...all) / total : 0,
     net: { coins: Math.round((L1.coins - L0.coins) * 100) / 100, units },
