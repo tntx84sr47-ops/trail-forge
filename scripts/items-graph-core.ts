@@ -40,6 +40,7 @@ export const RAW_SOURCES: Record<string, string[]> = (() => {
   add('hide', 'node:carcass'); // create-game: carcass every 3rd unit
   add('meat', 'capture'); // create-game: captured animal → meat + hide
   add('hide', 'capture');
+  add('vegetables', 'farm'); // I9 crops.ts cropHarvest (graded)
   for (const id of ['scrap', 'fiber', 'hide', 'meat', 'wood']) add(id, 'native'); // create-game lootNative / calm gifts
   for (const id of ['wood', 'stone', 'fiber', 'meat', 'hide', 'hammer', 'scrap']) add(id, 'village counter'); // market STOCK_ITEM
   return out;

@@ -26,6 +26,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | meat | node:carcass, capture, native, village counter | animals | animals | animals | animals | animals | animals |
 | scrap | node:scrap, native, village counter | 0.6 | 0.4 | 1 | 1.6 | 3 | 0.8 |
 | stone | node:stone, village counter | 1 | 1 | 1 | 6 | 1 | 2 |
+| vegetables | farm | village | village | village | village | village | village |
 | wood | node:tree, native, village counter | 2 | 7 | 1.2 | 1 | 1.6 | 2 |
 
 ## Items
@@ -65,6 +66,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | stone | start | raw | craft_brick, craft_hammer, craft_campfire, craft_furnace, craft_workbench_2 |
 | trade_pack | workbench | craft_trade_pack (4 plank + 2 rope + 1 leather → 1; workbench) | trade runs (deliver for coins) |
 | trail_boots | start | craft_trail_boots (2 hide + 1 scrap → 1; none) | — |
+| vegetables | start | raw | own use |
 | water_skin | start | craft_water (1 leather → 1; none) | own use |
 | wood | start | raw | craft_plank, craft_charcoal, craft_campfire, craft_axe, craft_pick |
 

@@ -23,6 +23,7 @@ import { claimTx, txSeen } from './market.ts';
 import { unlockFromBuilds } from './craft.ts';
 import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
+import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
 import { craftProf, profGain, profRank } from './professions.ts';
 import { moveInUid, moveOutUid } from './container.ts';
 import { playerLoad, type Load } from './weight.ts';
@@ -467,7 +468,8 @@ export type ItemsCommand =
   | import('./contracts.ts').WoCommand
   | import('./freight.ts').FrCommand
   | import('./resale.ts').SellUidCommand
-  | import('./sidegrade.ts').RefitCommand;
+  | import('./sidegrade.ts').RefitCommand
+  | import('./crops.ts').CropCommand;
 
 export interface ItemsEnv {
   events: GameEvent[];
@@ -544,6 +546,13 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return sellUid(state, cmd as never, env.events);
     case 'itemRefit':
       return itemRefit(state, cmd as never, env.events);
+    case 'farmFertilize':
+      return farmFertilize(state, env.events);
+    case 'eatCrop':
+      return eatCrop(state, cmd.g, env.events);
+    case 'useItem':
+      if (cmd.itemId !== CROP_ITEM) return undefined;
+      return eatCrop(state, cmd.g, env.events);
     case 'repair':
     case 'repairItem':
       return doRepair(state, cmd as RepairTargetRef & { txId?: string }, env.events);

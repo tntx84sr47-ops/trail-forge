@@ -169,6 +169,14 @@
       "icon": "🍚",
       "stack": 30
     },
+    "vegetables": {
+      "id": "vegetables",
+      "icon": "🥕",
+      "stack": 20,
+      "use": {
+        "hunger": 30
+      }
+    },
     "bread": {
       "id": "bread",
       "icon": "🍞",
