@@ -90,6 +90,12 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game): MountP
 
   return {
     update(g) {
+      // G150: ArcheAge bar owns tamed-horse controls
+      if (g.state.horses.some((h) => h.tamed)) {
+        if (!el.hidden) el.hidden = true;
+        sig = '';
+        return;
+      }
       if (g.state.panel || g.state.dialog) {
         if (!el.hidden) el.hidden = true;
         sig = '';

@@ -41,6 +41,7 @@ import {
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HORSE_CALL_MAX } from './travel.ts';
+import { aaRideMul, ensureHorseAa, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
 import { nearStation, nextPinnedGoal } from './hints.ts';
@@ -1445,7 +1446,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.points = Math.min(state.labor.max, state.labor.points + dt * (1 / 6));
       state.labor.lastWallMs = nowWall;
 
-      const speedMul = (p.mounted ? 1.85 : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
+      // ==== GROK:horseAa begin ==== rideMul ≈ ArcheAge 9 m/s; Dash stacks while dashT > 0
+      const speedMul = (p.mounted ? aaRideMul(state) : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
+      // ==== GROK:horseAa end ====
       const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
       const SW = BALANCE.swim;
       const swimNow = !!p.swimming && !p.mounted;
@@ -1543,7 +1546,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
 
       if (p.mounted) {
-        const h = state.horses[0];
+        const h = state.horses.find((x) => x.mounted) ?? state.horses[0];
         if (h) {
           h.x = p.position.x;
           h.z = p.position.z;
@@ -1551,6 +1554,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           h.yaw = p.yaw;
         }
       }
+      // ==== GROK:horseAa begin ====
+      if (isHost) tickHorseAa(state, dt, heightAt);
+      // ==== GROK:horseAa end ====
 
       }
       if (W) {
@@ -2897,19 +2903,62 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'callHorse': {
+          // G150 ArcheAge: summon / whistle — horse appears beside you (within call range)
           const h = state.horses.find((x) => x.tamed);
           if (!h) break;
+          ensureHorseAa(h);
           const p = state.player.position;
-          if (Math.hypot(h.x - p.x, h.z - p.z) > HORSE_CALL_MAX) break;
-          h.x = p.x + Math.sin(state.player.yaw) * 2.6;
-          h.z = p.z + Math.cos(state.player.yaw) * 2.6;
-          h.y = heightAt(h.x, h.z);
+          const far = Math.hypot(h.x - p.x, h.z - p.z) > HORSE_CALL_MAX && h.summoned;
+          if (far) {
+            pending.push({ type: 'toast', key: 'toast.horse_far' });
+            break;
+          }
+          if (!summonHorseNear(state, heightAt)) {
+            pending.push({ type: 'toast', key: 'toast.horse_far' });
+            break;
+          }
+          pending.push({ type: 'toast', key: 'toast.horse_summon' });
+          break;
+        }
+        case 'horseMode': {
+          const h = state.horses.find((x) => x.tamed);
+          if (!h) break;
+          ensureHorseAa(h);
+          h.follow = cmd.mode === 'stay' ? 'stay' : 'follow';
+          pending.push({ type: 'toast', key: cmd.mode === 'stay' ? 'toast.horse_stay' : 'toast.horse_follow' });
+          break;
+        }
+        case 'horseDash': {
+          if (!startHorseDash(state)) {
+            pending.push({ type: 'toast', key: 'toast.horse_dash_no' });
+            break;
+          }
+          pending.push({ type: 'toast', key: 'toast.horse_dash' });
+          break;
+        }
+        case 'horseDismiss': {
+          const h = state.horses.find((x) => x.tamed);
+          if (!h) break;
+          ensureHorseAa(h);
+          if (h.mounted || state.player.mounted) {
+            h.mounted = false;
+            state.player.mounted = false;
+            if (state.player.anim === 'ride_horse') state.player.anim = 'idle';
+          }
+          h.summoned = false;
+          h.follow = 'stay';
+          pending.push({ type: 'toast', key: 'toast.horse_dismiss' });
           break;
         }
         case 'mount': {
-          // G147: mount only when next to the horse (no 160 m teleport-whistle — that felt like map-wide Ride)
+          // G147/G150: mount only when next to the summoned horse (ArcheAge: summon then mount)
           const h = state.horses.find((x) => x.tamed && !x.mounted) ?? state.horses.find((x) => x.tamed);
           if (!h?.tamed || h.mounted) break;
+          ensureHorseAa(h);
+          if (!h.summoned) {
+            pending.push({ type: 'toast', key: 'toast.horse_dismiss' });
+            break;
+          }
           const dd = Math.hypot(h.x - state.player.position.x, h.z - state.player.position.z);
           if (dd > 4) {
             pending.push({ type: 'toast', key: 'toast.horse_far' });
@@ -2927,7 +2976,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'dismount': {
           // G147: clear the horse that is actually ridden (not always horses[0])
           const h = state.horses.find((x) => x.mounted) ?? (state.player.mounted ? state.horses[0] : undefined);
-          if (h) h.mounted = false;
+          if (h) {
+            ensureHorseAa(h);
+            h.mounted = false;
+            h.dashT = 0;
+          }
           state.player.mounted = false;
           if (state.player.anim === 'ride_horse') state.player.anim = 'idle';
           break;

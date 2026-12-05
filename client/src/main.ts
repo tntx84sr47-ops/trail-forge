@@ -1306,7 +1306,9 @@ function frame(now: number) {
   fadeIfOccluding(adam.root, camRig.camera.position, character.root.position);
   if (jacq.root.visible) fadeIfOccluding(jacq.root, camRig.camera.position, character.root.position);
 
-  fauna.sync(game.state.animals, game.state.horses, game.state.npcs, dt, p.position);
+  // ==== GROK:horseAa begin ==== hide dismissed (unsummoned) mounts like ArcheAge
+  fauna.sync(game.state.animals, game.state.horses.filter((h) => h.summoned !== false), game.state.npcs, dt, p.position);
+  // ==== GROK:horseAa end ====
   storyWorld.update(dt, game, camRig.camera, scene);
   for (const a of game.state.animals) {
     const before = animalFear.get(a.id) ?? 0;

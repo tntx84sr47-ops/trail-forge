@@ -50,6 +50,12 @@ export type GameCommand =
   | { type: 'walkTo'; x: number; z: number }
   | { type: 'serverJacqueline'; online: boolean; x?: number; y?: number; z?: number; yaw?: number }
   | { type: 'callHorse' }
+  /** G150 ArcheAge: Follow / Stay while the horse is on foot. */
+  | { type: 'horseMode'; mode: 'follow' | 'stay' }
+  /** G150 ArcheAge: Dash +50% speed for a few seconds while mounted. */
+  | { type: 'horseDash' }
+  /** G150 ArcheAge: dismiss / unsummon the tamed horse. */
+  | { type: 'horseDismiss' }
   | { type: 'setQuality'; q: Quality }
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
   | { type: 'setFamily'; on: boolean }
@@ -278,6 +284,15 @@ export interface HorseState {
   yaw: number;
   mounted: boolean;
   tamed: boolean;
+  /** G150 ArcheAge follow mode when dismounted. */
+  follow?: 'follow' | 'stay';
+  /** Seconds of Dash left / cooldown left. */
+  dashT?: number;
+  dashCd?: number;
+  /** false = dismissed (unsummoned); callHorse summons again. */
+  summoned?: boolean;
+  /** Optional display name over the horse. */
+  name?: string;
 }
 
 export type NpcJob = 'wander' | 'gather' | 'build' | 'social' | 'rest' | 'hunt' | 'care' | 'home';

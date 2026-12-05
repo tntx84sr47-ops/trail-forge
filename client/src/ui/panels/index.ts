@@ -35,6 +35,7 @@ import { mountNearDock } from './near-dock.ts';
 import { mountHudWallet } from './hud-wallet.ts';
 import { mountHeroPlate } from './hero-plate.ts';
 import { mountFsTip } from './fs-tip.ts';
+import { mountHorseAaBar } from './horse-aa-bar.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -75,6 +76,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const wallet = mountHudWallet(d.root);
   const heroPlate = mountHeroPlate(d.root, d.getProjector);
   const fsTip = mountFsTip(d.root);
+  const horseAa = mountHorseAaBar(d.root, d.getGame);
   return {
     update(g) {
       quest.update(g);
@@ -104,6 +106,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       calmToggle.update();
       toastLog.update();
       saveUi.update(g);
+      horseAa.update(g);
       mountPrompt.update(g);
       murkTip.update(g);
       xpPulse.update(g);
