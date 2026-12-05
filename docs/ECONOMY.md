@@ -538,3 +538,16 @@ determinism, adults-only volunteer crews (no child or elder, no double shift), f
   - a refused or stale start leaves the ledger unchanged;
   - 1 s ticks, 7 s ticks and one 3600 s catch-up end in the same state;
   - no plank appears in a box without its wood leaving a job, and coins only move from the owner to the village.
+
+## I11 — encounter loot grade (COMBAT K10) and rematch materials
+
+`shared/loot.ts`, pure and deterministic; COMBAT calls it, and ITEMS owns the numbers.
+
+- `lootGrade(seed, encounterId, index, tier, regionTier, curated = false)`:
+  - the odds are `craftDistribution(s)` with `s = 0.4·tier/4 + 0.2·regionTier/4`, so the maximum is 0.6;
+  - the ceiling is Masterwork (3). Legendary is possible only for `curated` one-time rewards, at about 20 % at the top, while a master crafter gets 75 %;
+  - the roll is `jobRoll(seed, 'loot:'+id, index)`. The caller passes a saved counter, such as the rematch number, so reloading never rerolls.
+- `rematchMaterials(...)`:
+  - gives one plain material from the tier pool (hide / fiber / wood … ingot / leather / cloth);
+  - the amount is (4 + 2·tier) coin-equivalents × the grade bonus (1–1.5), so at most about 19 coin-equivalents;
+  - it gives no coins and no gear. How often a rematch pays stays the arena rematch time.

@@ -22,7 +22,7 @@ const PANELS = [
   'client/src/ui/e1-ui.ts',
 ];
 const MODULES = [
-  ...'repair resale sidegrade crops professions market orderbook production contracts freight economy container inventory quality craft gather weight skills invariants progression'
+  ...'repair resale sidegrade crops professions loot market orderbook production contracts freight economy container inventory quality craft gather weight skills invariants progression'
     .split(' ')
     .map((f) => `shared/${f}.ts`),
   ...readdirSync('shared/migrate').filter((f) => f.startsWith('items-')).map((f) => `shared/migrate/${f}`),
