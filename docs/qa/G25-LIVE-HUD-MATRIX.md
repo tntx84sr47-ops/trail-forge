@@ -836,6 +836,14 @@ Spec `tests/e2e/g112-parcel-uid-ru.spec.ts`, evidence `docs/qa/g112-parcel-uid-r
 
 Result: **10 PASS / 0 FAIL**
 
+## G113 - family store empty copy with uid
+
+`family-ui.ts`: «Склад пуст» only when plain+uniq both empty (was false-positive next to graded rows). Re-check via `g111-family-uid-ru` (+ assert no «Склад пуст» after putu).
+
+- uid-only store shows axe, not empty: **PASS**
+
+Result: **10 PASS / 0 FAIL** (g111 re-run)
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

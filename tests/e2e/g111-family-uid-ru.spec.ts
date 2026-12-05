@@ -92,6 +92,7 @@ test('G111: RU family store uid Put/Take', async () => {
   });
   rec('Put into family uniq', afterPut.gone && !!afterPut.u && afterPut.u.g === 2 && afterPut.u.dur === 48, JSON.stringify(afterPut.u));
   rec('store Отличный', /Отличный/.test(afterPut.storeTxt), afterPut.storeTxt.slice(0, 200));
+  rec('no false Склад пуст', !/Склад пуст/.test(afterPut.storeTxt), afterPut.storeTxt.slice(0, 200));
   rec('Взять uid', /Взять/.test(afterPut.take), afterPut.take);
   await page.screenshot({ path: 'docs/shots/g111/956x440-ru-family-uid-put.png' });
 

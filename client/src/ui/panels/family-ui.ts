@@ -122,18 +122,15 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
       <button type="button" data-fm="take" data-what="coins" data-n="5" ${canTake && f.coins >= 5 ? '' : 'disabled'}>${L('Взять', 'Take')} 5</button>
     </div>`;
 
-    const storePlain =
-      stored.length === 0
-        ? `<p class="tf-family-muted">${L('Склад пуст', 'Store is empty')}</p>`
-        : stored
-            .map(([id, q]) => {
-              const n = Math.min(qty, q);
-              return `<div class="tf-family-row">
+    const storePlain = stored
+      .map(([id, q]) => {
+        const n = Math.min(qty, q);
+        return `<div class="tf-family-row">
                 <span>${gi(id)} <b>${esc(nameOf(id))} ×${q}</b></span>
                 <button type="button" data-fm="take" data-what="${esc(id)}" data-n="${n}" ${canTake && n > 0 ? '' : 'disabled'}>${L('Взять', 'Take')} ×${n}</button>
               </div>`;
-            })
-            .join('');
+      })
+      .join('');
 
     const storeUniq = uniq
       .map(
@@ -143,6 +140,11 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
         </div>`,
       )
       .join('');
+
+    const storeBody =
+      stored.length === 0 && uniq.length === 0
+        ? `<p class="tf-family-muted">${L('Склад пуст', 'Store is empty')}</p>`
+        : `${storePlain}${storeUniq}`;
 
     const bagPlain =
       kinds.length === 0
@@ -179,7 +181,7 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
           ${[1, 5, 10].map((n) => `<button type="button" class="${qty === n ? 'on' : ''}" data-fm="qty" data-n="${n}">${n}</button>`).join('')}
         </div>
         <h4>${L('На складе', 'In store')}</h4>
-        ${storePlain}${storeUniq}
+        ${storeBody}
         <h4>${L('Ваша сумка', 'Your bag')}</h4>
         ${bagPlain}${bagUniqHtml}
       </div>`;
