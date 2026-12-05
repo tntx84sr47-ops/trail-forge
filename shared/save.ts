@@ -7,6 +7,7 @@ import { migrateStory } from './story.ts';
 import { ensureMarket } from './market.ts';
 import { applyItemsSave } from './migrate/items-save.ts'; // ==== ITEMS ====
 import { loadDungeons, saveDungeons } from './combat/dungeons.ts'; // ==== COMBAT ====
+import { sanitizeDelta } from './world/terrain-delta.ts'; // ==== WORLD ==== T-36 WE10b
 
 export const SAVE_VERSION = 4;
 export const MIN_SAVE_VERSION = 1;
@@ -58,6 +59,7 @@ export function serializeState(state: GameState): string {
     ...(state.worldV === 2 ? { worldV: 2 as const } : {}), // T-36 A4: v1 saves stay byte-identical
     // ==== WORLD end ====
     state: {
+      ...(state.terrainDelta ? { terrainDelta: state.terrainDelta } : {}), // ==== WORLD ==== T-36 WE10b: saved only when present
       inventory: state.inventory,
       vitals: state.vitals,
       builds: state.builds,
@@ -165,6 +167,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   const partial = blob.state;
   if (!partial) return;
   const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+  if (partial.terrainDelta) state.terrainDelta = sanitizeDelta(partial.terrainDelta); else delete state.terrainDelta; // ==== WORLD ==== T-36 WE10b
   if (partial.inventory) state.inventory = clone(partial.inventory);
   if (partial.vitals) Object.assign(state.vitals, partial.vitals);
   if (partial.builds) state.builds = clone(partial.builds);
