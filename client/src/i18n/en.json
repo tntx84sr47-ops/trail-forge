@@ -1436,5 +1436,7 @@
   "stance.ally": "ally",
   "stance.peace": "peace",
   "stance.neutral": "neutral",
-  "stance.war": "war"
+  "stance.war": "war",
+  "hud.season.wet": "Wet season — good harvest",
+  "hud.season.dry": "Dry season — weaker harvest"
 }

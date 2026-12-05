@@ -145,7 +145,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     font: '15px/1.4 system-ui',
     color: '#3d2a14',
   } satisfies Partial<CSSStyleDeclaration>);
-  frame.append(canvas, title, close, toV1, card);
+  // G132: Florida season chip on the open world map (ITEMS I9)
+  const seasonChip = document.createElement('div');
+  seasonChip.id = 'mapV2Season';
+  seasonChip.hidden = true;
+  frame.append(canvas, title, seasonChip, close, toV1, card);
   layer.append(frame);
   root.append(layer);
 
@@ -297,6 +301,19 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     title.textContent = L('Карта мира', 'World map');
+    // G132 Florida season — same copy as the HUD chip under the minimap
+    if (st.mapId === 'florida') {
+      const wet = st.season === 'wet';
+      seasonChip.hidden = false;
+      seasonChip.classList.toggle('dry', !wet);
+      seasonChip.dataset.season = wet ? 'wet' : 'dry';
+      seasonChip.textContent = wet
+        ? L('Сезон дождей — хороший урожай', 'Wet season — good harvest')
+        : L('Сухой сезон — урожай слабее', 'Dry season — weaker harvest');
+    } else {
+      seasonChip.hidden = true;
+      seasonChip.removeAttribute('data-season');
+    }
 
     // quest goal: the same target the quest bar points to (site, village to enter, or the chapter village)
     const t = performance.now() / 1000;

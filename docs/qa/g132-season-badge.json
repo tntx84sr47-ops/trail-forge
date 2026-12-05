@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "check": "florida wet seeded",
+      "status": "PASS",
+      "note": "{\"mapId\":\"florida\",\"season\":\"wet\"}"
+    },
+    {
+      "check": "wet badge visible",
+      "status": "PASS",
+      "note": "{\"text\":\"🌧Сезон дождей — хороший урожай\",\"season\":\"wet\"}"
+    },
+    {
+      "check": "wet dataset",
+      "status": "PASS",
+      "note": "{\"text\":\"🌧Сезон дождей — хороший урожай\",\"season\":\"wet\"}"
+    },
+    {
+      "check": "wet RU copy",
+      "status": "PASS",
+      "note": "🌧Сезон дождей — хороший урожай"
+    },
+    {
+      "check": "dry seeded",
+      "status": "PASS",
+      "note": "{\"season\":\"dry\",\"simTime\":721}"
+    },
+    {
+      "check": "dry badge visible",
+      "status": "PASS",
+      "note": "{\"text\":\"☀Сухой сезон — урожай слабее\",\"season\":\"dry\"}"
+    },
+    {
+      "check": "dry RU copy",
+      "status": "PASS",
+      "note": "☀Сухой сезон — урожай слабее"
+    },
+    {
+      "check": "hidden on moontrail",
+      "status": "PASS",
+      "note": "{\"moon\":\"moontrail\",\"hidden\":true}"
+    }
+  ],
+  "wetBadge": {
+    "text": "🌧Сезон дождей — хороший урожай",
+    "season": "wet"
+  },
+  "dryBadge": {
+    "text": "☀Сухой сезон — урожай слабее",
+    "season": "dry"
+  },
+  "wet": {
+    "mapId": "florida",
+    "season": "wet"
+  },
+  "dry": {
+    "season": "dry",
+    "simTime": 721
+  },
+  "moon": "moontrail"
+}

@@ -993,6 +993,14 @@ WORLD ask: village stock rows show `itemIco` next to names (`data-vk` keeps RU l
 
 Result: **1 PASS / 0 FAIL**
 
+## G132 - Florida season badge
+
+ITEMS I9 ask: HUD chip under minimap + map-v2 chip show wet/dry harvest hint. Hidden on Moontrail. Spec `tests/e2e/g132-season-badge.spec.ts`.
+
+- wet + dry + moontrail hide @956 RU: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

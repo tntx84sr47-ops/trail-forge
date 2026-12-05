@@ -1436,5 +1436,7 @@
   "stance.ally": "союз",
   "stance.peace": "мир",
   "stance.neutral": "нейтралитет",
-  "stance.war": "вражда"
+  "stance.war": "вражда",
+  "hud.season.wet": "Сезон дождей — хороший урожай",
+  "hud.season.dry": "Сухой сезон — урожай слабее"
 }
