@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "p2 nearby",
+      "status": "PASS"
+    },
+    {
+      "check": "exchange chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "RU chip Обмен + м",
+      "status": "PASS",
+      "note": "{\"text\":\"Обмен (1) · 3.1 м\",\"dist\":\"3.1\",\"n\":\"1\"}"
+    },
+    {
+      "check": "RU invite row м + Пригласить",
+      "status": "PASS",
+      "note": "{\"exists\":true,\"dist\":\"3.1\",\"text\":\"\\n            Игрок p2 · 3.1 м\\n            Пригласить\\n          \",\"invite\":\"Пригласить\"}"
+    }
+  ],
+  "pass": 5,
+  "fail": 0
+}

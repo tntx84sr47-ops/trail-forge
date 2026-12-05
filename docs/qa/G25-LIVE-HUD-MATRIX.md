@@ -412,6 +412,30 @@ Spec `tests/e2e/g58-exchange-distance.spec.ts`, evidence `docs/qa/g58-exchange-d
 
 Result: **4 PASS / 0 FAIL**
 
+## G59 - RU exchange distance
+
+Spec `tests/e2e/g59-exchange-distance-ru.spec.ts`, evidence `docs/qa/g59-exchange-distance-ru.json`, `docs/shots/g59/`.
+
+- «Обмен (1) · 3.1 м»; Пригласить row: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
+## G60 - RU parcel post
+
+Spec `tests/e2e/g60-parcel-ru.spec.ts`, evidence `docs/qa/g60-parcel-ru.json`, `docs/shots/g60/`.
+
+- «Почта» → send → «Почта · 1»: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
+## G61 - RU trader recovery
+
+Spec `tests/e2e/g61-trader-recovery-ru.spec.ts`, evidence `docs/qa/g61-trader-recovery-ru.json`, `docs/shots/g61/`.
+
+- «Торговец 67% · ~41 мин»: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

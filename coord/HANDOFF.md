@@ -335,3 +335,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G57 RU pack haul DONE. «Доставка» / «Пак → Хребет» / pin «Сдать пак» + м; routes use м. e2e g57-pack-haul-ru 9/9. Suggestions: WORLD TF_TEST give?uid; RU exchange distance; L12 minimap if Lead opens GROK block.
 
 - 2026-12-05 | Grok | G58 exchange distance DONE. Chip «Trade (1) · 2.5 m»; invite row data-dist. e2e g58-exchange-distance 4/4 (+ g21b 6/6). Suggestions: WORLD TF_TEST give?uid; RU exchange distance; drop G45 bag (COMBAT closed).
+
+- 2026-12-05 | Grok | G59 RU exchange distance DONE. «Обмен (1) · 3.1 м» + Пригласить. e2e g59-exchange-distance-ru 5/5. Suggestions: WORLD give?uid; RU parcel post; RU trader recovery.
+
+- 2026-12-05 | Grok | G60 RU parcel post DONE. «Почта» / «марка 2¢» / «Отправить» → chip «Почта · 1». e2e g60-parcel-ru 9/9. Suggestions: WORLD give?uid; RU trader recovery.
+
+- 2026-12-05 | Grok | G61 RU trader recovery DONE. «Торговец 67% · ~41 мин». e2e g61-trader-recovery-ru 5/5. Suggestions: WORLD give?uid; family RU chip; L12 if Lead opens GROK.

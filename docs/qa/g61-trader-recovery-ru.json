@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "trader near",
+      "status": "PASS"
+    },
+    {
+      "check": "trader chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "fresh Торговец 100%",
+      "status": "PASS",
+      "note": "{\"text\":\"Торговец 100%\",\"mul\":\"100\",\"rec\":\"\"}"
+    },
+    {
+      "check": "RU chip % · мин",
+      "status": "PASS",
+      "note": "{\"text\":\"Торговец 67% · ~41 мин\",\"mul\":\"67\",\"rec\":\"41\",\"hidden\":false}"
+    }
+  ],
+  "pass": 5,
+  "fail": 0
+}

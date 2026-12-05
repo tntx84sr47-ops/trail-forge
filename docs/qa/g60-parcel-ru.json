@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "at village market",
+      "status": "PASS",
+      "note": "{\"vid\":\"lakeside\",\"name\":\"Озёрная\"}"
+    },
+    {
+      "check": "parcel chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "chip says Почта",
+      "status": "PASS",
+      "note": "Почта"
+    },
+    {
+      "check": "sheet Почта open",
+      "status": "PASS",
+      "note": "✉️ Почта"
+    },
+    {
+      "check": "postage марка copy",
+      "status": "PASS",
+      "note": "Озёрная · марка 2¢"
+    },
+    {
+      "check": "Send button Отправить",
+      "status": "PASS",
+      "note": "Отправить · 2¢"
+    },
+    {
+      "check": "Send parks parcel (postage 2)",
+      "status": "PASS",
+      "note": "{\"coins0\":40,\"afterSend\":{\"coins\":38,\"n\":1,\"claim\":true}}"
+    },
+    {
+      "check": "chip Почта · N after close",
+      "status": "PASS",
+      "note": "{\"text\":\"Почта · 1\",\"hidden\":false}"
+    }
+  ],
+  "pass": 9,
+  "fail": 0
+}
