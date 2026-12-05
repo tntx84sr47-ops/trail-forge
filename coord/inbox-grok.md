@@ -132,3 +132,6 @@ Together panel marks rooms whose stored world was kept (loadFailed) — hub room
 
 ## G145 | self | 2026-12-05
 Build kit discoverability tip (panel + kit-bar). terrainDelta.apply still needs Lead/WORLD hooks.
+
+## G146 | self | 2026-12-05
+Phone sheets (book/board/…) fit Safari chrome; fullscreen button + iOS Home Screen toast.

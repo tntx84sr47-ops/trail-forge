@@ -591,3 +591,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G144 loadFailed room mark DONE. hub roomView.loadFailed; NetRoom + Together #tf-room-load-failed banner (RU/EN). e2e g144 + vitest g144. Suggestions: earthworks bill preview when E15 wired; wire terrainDelta.apply when mesh applyDelta exposed; kit-bar tip for Build (OWNER-UX).
 
 - 2026-12-05 | Grok | G145 Build kit tip DONE (OWNER-UX). #tf-build-tip in Build kits + one-session #tf-kitbar-tip above Place bar (close sheet → green ghost → Place → Confirm). e2e g145. terrainDelta.apply still BLOCKED (needs Game.applyTerrainDelta + render/terrain.applyDelta). Suggestions: Lead expose game.applyTerrainDelta; WORLD render/terrain.applyDelta; earthworks bill preview when E15 wired.
+
+- 2026-12-05 | Grok | G146 Board/Book phone fit + fullscreen DONE. tf-book/board/site/crate + market mk-sheet pin to safe-area (no Safari clip); ⛶ fullscreen (iOS → toast Add to Home Screen). e2e g146 844×360. Suggestions: PWA install prompt chip; visualViewport jump for Jump orb under Safari tabs.

@@ -16,6 +16,8 @@
   "toast.level_up": "Уровень {level}: +{hp} ❤️ +{sta} ⚡ +{lp} LP",
   "toast.level_slot": "+1 🎒",
   "ui.close": "Закрыть",
+  "ui.fullscreen": "Во весь экран",
+  "toast.fullscreen_ios": "На iPhone полный экран: Поделиться → На экран «Домой», затем открыть «Тропу Рубежа» с иконки (вкладки Safari скроются).",
   "toast.bag_full": "Рюкзак полон — освободи слот",
   "char.hero": "Вы",
   "char.jacqueline": "Жаклин",

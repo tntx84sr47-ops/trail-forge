@@ -29,6 +29,7 @@ import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
+import { bindFullscreenButton } from './fullscreen.ts'; // ==== GROK:fullscreen ====
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
   CRAFT_CATS,
@@ -220,6 +221,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" class="icon-btn" data-act="craft" title="craft">${gi('hammer')}</button>
         <button type="button" class="icon-btn" data-act="bag" title="bag">${gi('bag')}</button>
         <button type="button" class="icon-btn" data-act="menu" title="menu">☰</button>
+        <button type="button" class="chip tiny" data-act="fs" data-i18n-aria="ui.fullscreen" title="fullscreen" aria-pressed="false">⛶</button>
         <button type="button" class="chip tiny" data-act="lang">EN</button>
       </div>
     </header>
@@ -837,7 +839,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
   const minimapCtx = minimap.getContext('2d')!;
   const langBtn = root.querySelector('[data-act="lang"]') as HTMLButtonElement;
+  const fsBtn = root.querySelector('[data-act="fs"]') as HTMLButtonElement;
   const aimBtn = root.querySelector('[data-btn="aim"]') as HTMLButtonElement;
+  // ==== GROK:fullscreen begin ====
+  bindFullscreenButton(fsBtn, (key) => pushToast(t(key), 5200));
+  // ==== GROK:fullscreen end ====
 
   function applyI18n() {
     root.querySelectorAll('[data-i18n]').forEach((el) => {

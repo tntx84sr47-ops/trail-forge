@@ -110,6 +110,7 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 }
 .icon-btn { width: 48px; font-size: 20px; }
 .chip.tiny { padding: 0 10px; min-width: 44px; }
+.chip.tiny[data-act="fs"].on { background: rgba(196,161,90,.45); border-color: rgba(230,196,110,.9); color: #fff7e0; }
 
 /* Portrait phones: force landscape play */
 .rotate-gate {
@@ -1277,8 +1278,29 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 /* the story prompt owns the Action button while a story target is in reach */
 #hud.story-near #worldPrompt { display: none; }
 
-/* E1: village market and exchange windows */
-.panel:has(.mk-sheet) { width: min(780px, 96vw); z-index: 40; background: rgba(16, 24, 18, .98); }
+/* E1: village market and exchange windows — G146 phone fit (Safari chrome) */
+.panel:has(.mk-sheet) {
+  width: min(780px, 96vw);
+  z-index: 40;
+  background: rgba(16, 24, 18, .98);
+  top: max(6px, env(safe-area-inset-top, 0px));
+  bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  max-height: none;
+  height: auto;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.panel:has(.mk-sheet) > .mk-sheet {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin-bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 .mk-sheet { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .mk-wallet { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 .mk-wallet .gi { width: 22px; height: 22px; }

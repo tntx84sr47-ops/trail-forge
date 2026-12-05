@@ -16,6 +16,8 @@
   "toast.level_up": "Level {level}: +{hp} ❤️ +{sta} ⚡ +{lp} LP",
   "toast.level_slot": "+1 🎒",
   "ui.close": "Close",
+  "ui.fullscreen": "Full screen",
+  "toast.fullscreen_ios": "For true full screen on iPhone: Share → Add to Home Screen, then open Trail Frontier from the icon (Safari tabs hide).",
   "toast.bag_full": "Backpack is full — free a slot",
   "char.hero": "You",
   "char.jacqueline": "Jacqueline",
