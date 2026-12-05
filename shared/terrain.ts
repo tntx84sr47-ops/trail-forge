@@ -4,9 +4,23 @@ import { repairV2Lake } from './lake-profile.ts';
 import { computeStorySites } from './story.ts';
 import { createWorld2Model, type World2Model } from './world/model.ts';
 
+/**
+ * Lattice hash of the value noise. `Math.sin` dominates terrain cost (~78 % of a v2 heightAt: 5 fbm x 5 octaves x 4
+ * corners). T-36 perf: a direct-mapped memo keyed by the EXACT argument, so a hit returns the very value the formula
+ * gives (bit-identical; the golden height hashes in tests/world2-audit-b.test.ts pin it). Neighbouring samples (an
+ * animal that moved 10 cm, the next nav cell or mesh vertex) reuse most lattice corners.
+ */
+const HASH_BITS = 16;
+const HASH_KEYS = new Float64Array(1 << HASH_BITS).fill(NaN); // NaN never equals a key: empty slots always miss
+const HASH_VALS = new Float64Array(1 << HASH_BITS);
 export function hash(n: number): number {
+  const i = Math.imul(n | 0, 0x9e3779b1) >>> (32 - HASH_BITS);
+  if (HASH_KEYS[i] === n) return HASH_VALS[i]!;
   const x = Math.sin(n * 127.1) * 43758.5453;
-  return x - Math.floor(x);
+  const v = x - Math.floor(x);
+  HASH_KEYS[i] = n;
+  HASH_VALS[i] = v;
+  return v;
 }
 
 export function noise2(x: number, z: number, seed: number): number {
