@@ -1,0 +1,334 @@
+import * as THREE from 'three';
+import { Poser } from './pose';
+import { joint, into, mergeStatic } from './character';
+import type { NpcState } from '@shared/index.ts';
+import { npcHash, npcTool, type NpcTool } from './npc-style';
+
+/**
+ * WORLD N1 — village people that read as people. Same joint skeleton and draw-call budget as the old capsule villager
+ * (one merged mesh per joint, ~12 calls), but built from shaped parts:
+ *  - a face (eyes, brows, nose, mouth, ears), a neck, hair by gender/age (short, bun, braid, beard for older men, grey for elders);
+ *  - a tunic that narrows at the waist and flares over the hips, belt with pouch, sleeves and cuffs, hands, trousers, boots;
+ *  - work clothes and the right tool per profession (axe, pick, hammer, sickle, fishing rod, staff, spear, basket, apron, hats).
+ * Every villager gets a stable variation from its id (tunic shade, trouser colour, hair style), so a village is not clones.
+ * No firearms, no blades beyond work tools (owner rules). Only plain colours: everything merges into vertex colours.
+ */
+
+export const NPC_PALETTES = [
+  { skin: '#e0b898', cloth: '#6a3a1a', hair: '#1a120c', accent: '#c4a15a' },
+  { skin: '#c9956a', cloth: '#2f4a3a', hair: '#2a1a10', accent: '#8a4a2a' },
+  { skin: '#f0d0b0', cloth: '#e8e2d4', hair: '#d8c8a0', accent: '#4a6a8a' },
+  { skin: '#b07a4a', cloth: '#5a2a1a', hair: '#0e0a08', accent: '#d4543a' },
+];
+const TROUSERS = ['#3a2e24', '#2f3440', '#4a3f2c', '#3b3a30'];
+const BOOTS = ['#3a2616', '#2a1c12', '#4a321e'];
+
+const cache = new Map<string, THREE.MeshStandardMaterial>();
+function M(c: string): THREE.MeshStandardMaterial {
+  let m = cache.get(c);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0.03 });
+    cache.set(c, m);
+  }
+  return m;
+}
+function shade(hex: string, k: number): string {
+  const c = new THREE.Color(hex);
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  c.setHSL(hsl.h, hsl.s, Math.min(0.92, Math.max(0.06, hsl.l * k)));
+  return '#' + c.getHexString();
+}
+function mesh(geo: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0): THREE.Mesh {
+  const m = new THREE.Mesh(geo, M(color));
+  m.position.set(x, y, z);
+  m.castShadow = false;
+  m.receiveShadow = false;
+  return m;
+}
+function lathe(profile: [number, number][], seg = 14): THREE.LatheGeometry {
+  return new THREE.LatheGeometry(
+    profile.map(([r, y]) => new THREE.Vector2(r, y)),
+    seg,
+  );
+}
+
+/** Tool group in the right forearm's local frame (elbow pivot): the grip sits in the hand, the head points forward/up. */
+function makeTool(kind: NpcTool, handY: number): THREE.Group {
+  const g = new THREE.Group();
+  const wood = '#7a5432';
+  const iron = '#8e9298';
+  if (kind === 'axe') {
+    g.add(mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.72, 7), wood, 0, 0.22, 0));
+    const blade = mesh(new THREE.BoxGeometry(0.035, 0.13, 0.16), iron, 0, 0.52, 0.07);
+    const edge = mesh(new THREE.BoxGeometry(0.02, 0.17, 0.04), '#c4c8cc', 0, 0.52, 0.16);
+    g.add(blade, edge);
+  } else if (kind === 'pick') {
+    g.add(mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.74, 7), wood, 0, 0.23, 0));
+    const head = mesh(new THREE.CylinderGeometry(0.018, 0.03, 0.46, 6), iron, 0, 0.56, 0);
+    head.rotation.x = Math.PI / 2;
+    g.add(head);
+  } else if (kind === 'hammer') {
+    g.add(mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.42, 7), wood, 0, 0.1, 0));
+    g.add(mesh(new THREE.BoxGeometry(0.07, 0.07, 0.16), iron, 0, 0.3, 0.02));
+  } else if (kind === 'sickle') {
+    g.add(mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.2, 6), wood, 0, 0.02, 0));
+    const blade = mesh(new THREE.TorusGeometry(0.1, 0.012, 5, 12, Math.PI * 1.2), '#b8bcc2', 0, 0.2, 0.06);
+    blade.rotation.y = Math.PI / 2;
+    g.add(blade);
+  } else if (kind === 'rod') {
+    g.add(mesh(new THREE.CylinderGeometry(0.008, 0.02, 1.6, 6), '#9a7a4a', 0, 0.7, 0));
+  } else if (kind === 'staff') {
+    g.add(mesh(new THREE.CylinderGeometry(0.026, 0.028, 1.6, 7), wood, 0, 0.35, 0));
+  } else if (kind === 'knife') {
+    g.add(mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.1, 6), wood, 0, 0, 0));
+    g.add(mesh(new THREE.BoxGeometry(0.012, 0.16, 0.03), '#c4c8cc', 0, 0.12, 0));
+  }
+  // grip at the hand, shaft forward: the elbow frame's -y runs down the forearm
+  g.position.set(0, handY, 0.04);
+  g.rotation.x = Math.PI / 2;
+  g.name = 'npc-tool';
+  return g;
+}
+
+/**
+ * Build a villager: returns the same contract FaunaView expects from createNpcMesh —
+ * userData.{torsoMat, baseCloth, role, mood, hips, tool, cargoMeshes, poser} — plus userData.joints and userData.look for npc-life.
+ */
+export function createVillager(n: NpcState): THREE.Group {
+  const g = new THREE.Group();
+  const pal = NPC_PALETTES[((n.palette % NPC_PALETTES.length) + NPC_PALETTES.length) % NPC_PALETTES.length]!;
+  const child = n.role === 'child' || n.profession === 'child';
+  const elder = n.role === 'elder' || n.profession === 'elder';
+  const female = n.gender === 'f';
+  // G6 village extras pass a partial NpcState (no id): vary them by palette instead
+  const key = typeof n.id === 'string' ? n.id : `extra${n.palette ?? 0}`;
+  const h1 = npcHash(key, 1);
+  const h2 = npcHash(key, 2);
+  const h3 = npcHash(key, 3);
+  const scale = child ? 0.62 : elder ? 0.92 : 1;
+  const hips = new THREE.Group();
+  hips.scale.setScalar(scale);
+
+  const skin = pal.skin;
+  const cloth = shade(pal.cloth, 0.85 + h1 * 0.35);
+  const clothDark = shade(cloth, 0.72);
+  const accent = pal.accent;
+  const hair = elder ? (h2 < 0.5 ? '#cfcac0' : '#a8a49a') : pal.hair;
+  const trousers = TROUSERS[Math.floor(h2 * TROUSERS.length)]!;
+  const boots = BOOTS[Math.floor(h3 * BOOTS.length)]!;
+
+  const body = new THREE.Group();
+  const HIP: [number, number, number] = [0, 0.9, 0];
+  const torsoP = joint(body, HIP);
+  const NECK: [number, number, number] = [0, 1.5, 0];
+  const headP = joint(torsoP, NECK, HIP);
+
+  // ---- torso: tunic (waist → chest → shoulders), skirt flare over the hips, belt with pouch, collar
+  const tunic = mesh(
+    lathe(female
+      ? [[0.0, 0.66], [0.25, 0.66], [0.22, 0.8], [0.17, 0.95], [0.165, 1.02], [0.19, 1.2], [0.2, 1.3], [0.18, 1.41], [0.09, 1.48], [0.0, 1.49]]
+      : [[0.0, 0.7], [0.23, 0.7], [0.205, 0.82], [0.18, 0.95], [0.185, 1.05], [0.205, 1.22], [0.215, 1.33], [0.19, 1.42], [0.09, 1.48], [0.0, 1.49]]),
+    cloth,
+  );
+  tunic.scale.set(1, 1, 0.74);
+  const belt = mesh(new THREE.TorusGeometry(0.172, 0.022, 6, 18), '#4a3220', 0, 0.97, 0);
+  belt.rotation.x = Math.PI / 2;
+  belt.scale.set(1, 0.74, 1);
+  const buckle = mesh(new THREE.BoxGeometry(0.05, 0.04, 0.02), '#b89a5a', 0, 0.97, 0.13);
+  const pouch = mesh(new THREE.BoxGeometry(0.08, 0.09, 0.05), '#5a3e26', -0.13, 0.92, 0.08);
+  const collar = mesh(new THREE.TorusGeometry(0.075, 0.02, 6, 14), clothDark, 0, 1.47, 0.01);
+  collar.rotation.x = Math.PI / 2;
+  const hem = mesh(new THREE.TorusGeometry(female ? 0.245 : 0.225, 0.016, 5, 20), clothDark, 0, female ? 0.67 : 0.71, 0);
+  hem.rotation.x = Math.PI / 2;
+  hem.scale.set(1, 0.74, 1);
+  into(torsoP, tunic, belt, buckle, pouch, collar, hem);
+
+  // ---- head: neck, egg-shaped head, face, ears, hair
+  const headParts: THREE.Object3D[] = [];
+  headParts.push(mesh(new THREE.CylinderGeometry(0.052, 0.06, 0.12, 8), skin, 0, 1.53, 0));
+  const head = mesh(new THREE.SphereGeometry(0.15, 16, 12), skin, 0, 1.66, 0.005);
+  head.scale.set(0.93, 1.06, 0.98);
+  headParts.push(head);
+  const eye = '#20160f';
+  headParts.push(mesh(new THREE.SphereGeometry(0.019, 6, 5), eye, -0.05, 1.675, 0.133), mesh(new THREE.SphereGeometry(0.019, 6, 5), eye, 0.05, 1.675, 0.133));
+  const browC = elder ? '#d8d4cc' : shade(pal.hair, 1.1);
+  headParts.push(mesh(new THREE.BoxGeometry(0.055, 0.012, 0.02), browC, -0.05, 1.712, 0.134), mesh(new THREE.BoxGeometry(0.055, 0.012, 0.02), browC, 0.05, 1.712, 0.134));
+  const nose = mesh(new THREE.ConeGeometry(0.024, 0.065, 6), shade(skin, 0.9), 0, 1.645, 0.15);
+  nose.rotation.x = Math.PI / 2;
+  headParts.push(nose);
+  headParts.push(mesh(new THREE.BoxGeometry(0.05, 0.011, 0.012), shade(skin, 0.62), 0, 1.6, 0.135));
+  for (const sx of [-1, 1]) {
+    const ear = mesh(new THREE.SphereGeometry(0.034, 6, 5), shade(skin, 0.94), sx * 0.142, 1.66, -0.005);
+    ear.scale.set(0.45, 1, 0.75);
+    headParts.push(ear);
+  }
+  const cap = mesh(new THREE.SphereGeometry(0.162, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.56), hair, 0, 1.675, -0.012);
+  cap.rotation.x = -0.32;
+  headParts.push(cap);
+  const style = female ? (h3 < 0.4 ? 'braid' : h3 < 0.75 ? 'bun' : 'long') : child ? 'short' : h3 < 0.5 ? 'short' : 'shaggy';
+  if (style === 'bun') headParts.push(mesh(new THREE.SphereGeometry(0.07, 10, 8), hair, 0, 1.73, -0.14));
+  if (style === 'braid') {
+    headParts.push(mesh(new THREE.SphereGeometry(0.11, 10, 8), hair, 0, 1.62, -0.09));
+    for (let i = 0; i < 4; i++) headParts.push(mesh(new THREE.SphereGeometry(0.045 - i * 0.004, 8, 6), hair, 0, 1.5 - i * 0.075, -0.15 - i * 0.01));
+  }
+  if (style === 'long') {
+    const back = mesh(new THREE.CapsuleGeometry(0.11, 0.2, 4, 10), hair, 0, 1.52, -0.08);
+    back.scale.set(1.15, 1, 0.6);
+    headParts.push(back);
+  }
+  if (style === 'shaggy') {
+    const back = mesh(new THREE.SphereGeometry(0.15, 10, 8), hair, 0, 1.6, -0.06);
+    back.scale.set(1.05, 0.7, 0.9);
+    headParts.push(back);
+  }
+  const bearded = !female && !child && (elder || h1 > 0.62);
+  if (bearded) {
+    const beard = mesh(new THREE.SphereGeometry(0.1, 10, 8, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), hair, 0, 1.62, 0.06);
+    beard.scale.set(1, elder ? 1.4 : 1.05, 0.9);
+    headParts.push(beard);
+  }
+  // headwear by profession / role
+  const prof = n.profession;
+  if (prof === 'lumberjack') {
+    const knit = mesh(new THREE.SphereGeometry(0.168, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), h2 < 0.5 ? '#a8322a' : '#3f5a7a', 0, 1.69, -0.01);
+    knit.scale.set(1, 1.15, 1);
+    headParts.push(knit, mesh(new THREE.SphereGeometry(0.035, 6, 5), '#e8e2d4', 0, 1.88, -0.01));
+  } else if (prof === 'farmer' || n.role === 'rancher') {
+    const straw = n.role === 'rancher' ? '#4a3220' : '#d6bc6a';
+    headParts.push(mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.1, 14), straw, 0, 1.8, 0));
+    headParts.push(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.018, 18), straw, 0, 1.75, 0));
+  } else if (prof === 'forager') {
+    const hood = mesh(new THREE.SphereGeometry(0.19, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.62), accent, 0, 1.66, -0.04);
+    hood.rotation.x = -0.45;
+    headParts.push(hood);
+  } else if (prof === 'guard') {
+    headParts.push(mesh(new THREE.SphereGeometry(0.17, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), '#6a6e74', 0, 1.69, 0));
+  } else if (prof === 'fisher') {
+    const brim = mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.05, 14), '#c8b070', 0, 1.79, -0.01);
+    headParts.push(brim, mesh(new THREE.SphereGeometry(0.15, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.5), '#c8b070', 0, 1.77, -0.01));
+  }
+  into(headP, ...headParts);
+  if (child) headP.scale.setScalar(1.18);
+
+  // ---- arms: shoulder cap + sleeve on the upper arm, cuff + forearm + hand on the elbow
+  const SH_X = 0.27;
+  const mkArm = (sx: number) => {
+    const shAbs: [number, number, number] = [sx * SH_X, 1.39, 0];
+    const elAbs: [number, number, number] = [sx * (SH_X + 0.02), 1.12, 0];
+    const sp = joint(torsoP, shAbs, HIP);
+    const ep = joint(sp, elAbs, shAbs);
+    const capS = mesh(new THREE.SphereGeometry(0.075, 10, 8), cloth, sx * SH_X, 1.385, 0);
+    const sleeve = mesh(new THREE.CapsuleGeometry(0.062, 0.17, 4, 9), cloth, sx * (SH_X + 0.01), 1.255, 0);
+    into(sp, capS, sleeve);
+    const cuff = mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.06, 9), clothDark, sx * (SH_X + 0.02), 1.08, 0.005);
+    const fore = mesh(new THREE.CapsuleGeometry(0.046, 0.16, 4, 8), skin, sx * (SH_X + 0.02), 0.97, 0.01);
+    const hand = mesh(new THREE.SphereGeometry(0.052, 9, 7), skin, sx * (SH_X + 0.02), 0.85, 0.02);
+    hand.scale.set(0.8, 1.1, 0.95);
+    into(ep, cuff, fore, hand);
+    return { shoulder: sp, elbow: ep, handAbsY: 0.85, x: sx * (SH_X + 0.02) };
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+
+  // ---- legs: trousers, boots with a toe
+  const mkLeg = (sx: number) => {
+    const x = sx * 0.1;
+    const hipAbs: [number, number, number] = [x, 0.86, 0];
+    const kneeAbs: [number, number, number] = [x, 0.46, 0];
+    const hp = joint(body, hipAbs);
+    const kp = joint(hp, kneeAbs, hipAbs);
+    into(hp, mesh(new THREE.CapsuleGeometry(0.083, 0.26, 4, 9), trousers, x, 0.66, 0));
+    const shin = mesh(new THREE.CapsuleGeometry(0.068, 0.22, 4, 8), trousers, x, 0.3, 0);
+    const shaft = mesh(new THREE.CylinderGeometry(0.074, 0.07, 0.17, 9), boots, x, 0.1, 0);
+    const foot = mesh(new THREE.SphereGeometry(0.075, 9, 7), boots, x, 0.04, 0.045);
+    foot.scale.set(0.95, 0.55, 1.65);
+    const cuffB = mesh(new THREE.TorusGeometry(0.074, 0.014, 5, 12), shade(boots, 1.3), x, 0.185, 0);
+    cuffB.rotation.x = Math.PI / 2;
+    into(kp, shin, shaft, foot, cuffB);
+    return { hip: hp, knee: kp };
+  };
+  const legL = mkLeg(-1);
+  const legR = mkLeg(1);
+
+  // ---- profession body gear
+  const gear: THREE.Object3D[] = [];
+  if (prof === 'mason' || prof === 'builder' || n.taskKind === 'build') {
+    const apron = mesh(new THREE.BoxGeometry(0.27, 0.5, 0.02), prof === 'mason' ? '#6b4a2e' : '#8a6a44', 0, 0.98, 0.145);
+    apron.rotation.x = -0.06;
+    gear.push(apron, mesh(new THREE.BoxGeometry(0.2, 0.03, 0.02), '#5a3e26', 0, 1.36, 0.15));
+  }
+  if (prof === 'forager' || prof === 'porter') {
+    const basket = mesh(lathe([[0, 0], [0.13, 0], [0.16, 0.1], [0.17, 0.3], [0.165, 0.31], [0, 0.31]], 12), '#a07840', 0, 0.98, -0.25);
+    gear.push(basket, mesh(new THREE.TorusGeometry(0.16, 0.012, 4, 14), '#7a5830', 0, 1.29, -0.25));
+    for (const sx of [-1, 1]) gear.push(mesh(new THREE.BoxGeometry(0.03, 0.42, 0.02), '#5a3e26', sx * 0.12, 1.18, 0.0));
+  }
+  if (n.role === 'trader' || prof === 'trader') {
+    const strap = mesh(new THREE.BoxGeometry(0.035, 0.62, 0.02), '#5a3e26', 0, 1.18, 0.135);
+    strap.rotation.z = 0.62;
+    gear.push(strap, mesh(new THREE.BoxGeometry(0.2, 0.17, 0.08), accent, 0.17, 0.9, 0.06));
+    const scarf = mesh(new THREE.TorusGeometry(0.08, 0.03, 6, 12), accent, 0, 1.45, 0.01);
+    scarf.rotation.x = Math.PI / 2;
+    gear.push(scarf);
+  }
+  if (n.role === 'hunter' || prof === 'hunter') {
+    const quiver = mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.45, 8), '#6b4a2e', 0.08, 1.15, -0.2);
+    quiver.rotation.z = -0.4;
+    gear.push(quiver);
+    for (let i = 0; i < 3; i++) gear.push(mesh(new THREE.ConeGeometry(0.018, 0.06, 4), '#d8d0c0', 0.15 + i * 0.02, 1.42 - i * 0.01, -0.2));
+  }
+  if (prof === 'guard') {
+    const vest = mesh(new THREE.BoxGeometry(0.36, 0.34, 0.27), '#5a4a38', 0, 1.22, 0);
+    gear.push(vest);
+  }
+  if (elder) gear.push(mesh(new THREE.BoxGeometry(0.42, 0.18, 0.04), shade(accent, 0.8), 0, 1.36, -0.13)); // shawl
+  if (gear.length) into(torsoP, ...gear);
+  if (n.role === 'hunter') {
+    const spear = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 7), '#8a6a40', armR.x, 0.95, 0.06);
+    const tip = mesh(new THREE.ConeGeometry(0.035, 0.13, 6), '#a8acb0', armR.x, 1.75, 0.06); // hunting spear, held upright
+    into(armR.elbow, spear, tip);
+  }
+
+  // ---- work props shown only when relevant (hidden meshes cost no draw call)
+  const toolKind = npcTool(n);
+  const tool = makeTool(toolKind ?? 'axe', -(1.12 - armR.handAbsY));
+  tool.position.x = 0;
+  tool.visible = false;
+  armR.elbow.add(tool);
+  const log = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.9, 9), '#7a5230', -0.05, 0.6, -0.05);
+  log.rotation.z = Math.PI / 2;
+  log.visible = false;
+  const rock = mesh(new THREE.DodecahedronGeometry(0.2, 0), '#8d8f94', -0.05, 0.65, -0.02);
+  rock.visible = false;
+  const sack = mesh(new THREE.SphereGeometry(0.2, 9, 7), '#b8a070', -0.05, 0.6, -0.12);
+  sack.scale.set(1, 1.15, 0.9);
+  sack.visible = false;
+  torsoP.add(log, rock, sack);
+
+  hips.add(body);
+  g.add(hips);
+  const tint = mergeStatic(g, body, [tool, log, rock, sack]);
+  tint.color.set('#ffffff');
+  g.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) {
+      o.castShadow = o.parent === torsoP || o.parent === headP;
+      o.receiveShadow = false;
+    }
+  });
+  g.userData.torsoMat = tint;
+  g.userData.baseCloth = '#ffffff';
+  g.userData.role = n.role;
+  g.userData.mood = n.mood;
+  g.userData.hips = hips;
+  g.userData.tool = tool;
+  g.userData.toolKind = toolKind;
+  g.userData.cargoMeshes = { log, rock, sack };
+  g.userData.joints = { body, torso: torsoP, head: headP, armL, armR, legL, legR };
+  g.userData.look = { child, elder, female, seed: h1 * 100 };
+  g.userData.poser = new Poser(
+    { body, torso: torsoP, torsoY: 0.9, head: headP, armL, armR, legL, legR },
+    g,
+    { stride: child ? 3.6 : 2.8 },
+  );
+  return g;
+}
