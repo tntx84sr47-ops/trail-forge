@@ -112,6 +112,14 @@ export class SampleCache {
     this.max = max;
     this.data = new Float32Array(Math.min(max, 65536) * 7);
   }
+  /** WE10b: forget the samples of lattice points inside the rectangle (+1 m: normals read the neighbours). */
+  dropRect(x0: number, z0: number, x1: number, z1: number): number {
+    let n = 0;
+    for (let x = Math.round(Math.min(x0, x1)) - 1; x <= Math.round(Math.max(x0, x1)) + 1; x++)
+      for (let z = Math.round(Math.min(z0, z1)) - 1; z <= Math.round(Math.max(z0, z1)) + 1; z++)
+        if (this.map.delete((x + 4096) * 8192 + (z + 4096))) n++;
+    return n;
+  }
   /** Returns an offset into `data` holding the 7 values. */
   get(x: number, z: number): number {
     const key = (Math.round(x) + 4096) * 8192 + (Math.round(z) + 4096);
