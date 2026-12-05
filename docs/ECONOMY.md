@@ -240,3 +240,77 @@ A site's worker slots are filled by real village NPCs (`production.ts crews()`),
 | `woClaim {villageId}` | the box (plain + unique rows) to the bag, bag-full safe |
 
 A delivery gives **no XP and no skill**: those come only from the real gathering / crafting that made the goods. The ledger counts escrow and boxes (unique rows by uid); the I2 fuzzer sends work-order commands. `woView(state, pid, village)` is the board read model (Grok G14): open orders, `mine` / `forMe` / `open` flags, how many I could deliver now, my box.
+
+## E12 — economic soak (1000 sim hours × 5 seeds × 7 scenarios)
+
+`scripts/soak-economy-core.ts` runs the economy only — village simulation (`tickVillages`), counter market, exchange with
+village orders, sawmill jobs, work orders (`tickMarket`) — on a 2 s clock, about 2.5 min per 1000 sim hours. Scripted
+players act **only through real commands** (`RoomSim.command`: `villageTrade`, `sellToTrader`, `orderPlace`, `jobStart`,
+`woPost`, …). Movement, combat, quests and rendering are not simulated. Player gathering is a **model**: 240 wood + 120
+stone per player per hour put in the bag. Income numbers scale with that guess, so read them as relative (where coins
+come from), not as a promise of absolute pay.
+
+```
+node scripts/soak-economy.mjs                         # the full run below (~1.3 h); raw reports: docs/economy/e12-soak-1000h.json
+node scripts/soak-economy.mjs --hours 48 --seeds 1,2 --scenarios solo,mature --json out.json
+```
+
+The runner exits 1 if any run breaks an invariant or finds a zero-input coin loop. `tests/items-e12.test.ts` is the CI gate: every scenario, 12 hours, invariants 0, loops 0, and coins created only at the trader.
+
+| Scenario | Players |
+|---|---|
+| none | nobody acts; the world runs on its own |
+| solo | 1 adult gathers, sells at the counter, sends the overflow to a trader, buys food |
+| coop | 3 players (one of them a child) do the same at different villages |
+| oversupply | 3 players dump 4× wood into one village |
+| whale | 1 player with 1 000 000 coins buys 50 of every key each hour; 1 gatherer |
+| stress | solo, with every village treasury at 0 |
+| mature | 3 players on the exchange (sell wood, IOC stone buys), sawmill jobs, work orders for planks among themselves |
+
+Every run checks `checkInvariants` every hour: conservation, no negative or non-finite values, escrow matches. It also measures:
+
+- **CPI**: the basket of 7 keys × all villages at mid price, as end ÷ start.
+- **Village treasuries.**
+- **Stockout**: the share of village-hours a key cannot be bought.
+- **Trade fill**: commands that changed coins or bag ÷ commands sent.
+- **Novice income**: the first player's coins per hour.
+- **Top coin share**: one account's share of all coins (players + villages).
+- **Coin sources**: the trader vs the counter, plus the ledger's net change.
+- **Zero-input loop probe**: is buying 10 at any counter (best relation) cheaper than a trader pays for them (wish bonus included)?
+
+### Results
+
+| scenario | seeds | CPI end (min) | treasury start→end (min) | novice coins/h | coins in /h: trader · counter | trade fill | top coin share | stockout (village-hours) | invariants · loops |
+|---|---|---|---|---|---|---|---|---|---|
+| none | 5 | 0.62–0.66 (0.61–0.65) | 57→53–60 (53–60) | 0 | 0 · 0.00 | 0% | 41–60% | food 100%, goods 0–74% | 0 · 0 |
+| solo | 5 | 0.64–0.65 (0.64–0.65) | 57→36–69 (36–57) | 349 | 349 · 0.04–0.09 | 18% | 100% | food 100%, goods 0–25% | 0 · 0 |
+| coop | 5 | 0.61–0.66 (0.61–0.65) | 57→12–100 (12–60) | 349 | 1039 · 0.12–0.19 | 18% | 34% | food 100%, goods 0–74% | 0 · 0 |
+| oversupply | 5 | 0.62–0.66 (0.61–0.65) | 57→37–44 (37–44) | 868 | 2596 · 0.02 | 5% | 33% | food 100%, goods 0–74% | 0 · 0 |
+| whale | 5 | 0.66–0.71 (0.62–0.66) | 57→158257–220038 (53–60) | -220–-158 | 0 · 0.00–0.01 | 0% | 78–84% | stone 0%, fiber 0%, food 100%, hide 0%, goods 0–74% | 0 · 0 |
+| stress | 5 | 0.62–0.66 (0.61–0.65) | 0→12–24 (0) | 349 | 349 · 0.04–0.06 | 18% | 100% | food 100%, goods 0–74% | 0 · 0 |
+| mature | 5 | 0.63–0.66 (0.62–0.65) | 57→23836–24087 (47–53) | 245 | 931 · 0.00–0.01 | 28% | 39% | food 100%, goods 0–49% | 0 · 0 |
+
+1000 sim hours per run, 35 runs, seeds 7, 20260412, 99991, 1, 4242. **Invariant violations: 0. Zero-input coin loops: 0.** In every run the ledger's net coin change equals exactly what traders paid, so every other path moves coins without creating them.
+
+- Mature: village treasuries grow to ~24 000. That is the players' own coins flowing to villages as sawmill wages and exchange buys, not new money.
+- Whale: treasuries grow to ~160–220 k, which is the whale's money.
+- Trade fill is low (5–28 %) because village stocks sit at cap ("the market is full") and treasuries are empty. Overflow goes to the trader.
+- **Sawmill** (mature, extra run of 5 seeds × 100 h, sampled every 60 s):
+  - Utilization is 1.7 % running, 0 % blocked, 0 % waiting for a crew. The players order about 120 units per hour, while a full crew saws about 3600 units per hour, so use is limited by demand, not capacity.
+  - Margin at trader prices: 40 wood (worth 36 coins) + 8 wage → 80 planks (worth 39 coins), so about −5. The sawmill saves time for building; it is not a money maker. That fits the "no zero-input positive loops" rule.
+
+### Found and fixed (the soak's evidence)
+
+1. **Selling to a trader one unit at a time paid twice the value.** The trader paid `max(1, round(value))` per sale: 10 planks sold singly = 10 coins, in one batch = 5. One wood makes 2 planks in 2 s at no station, so this doubled the faucet (2 coins vs 0.9 per wood). Now `traderPay()` (shared/economy.ts) floors the **batch** value: floor(a) + floor(b) ≤ floor(a + b), so splitting never pays more. A sale worth < 1 coin is refused and **the goods stay in the bag** (`toast.trader_small`, RU/EN). The hook in create-game is 2 lines.
+2. **Counter → trader loop.** A village flooded with wood (stock at cap) sold 10 wood for 8 coins with the best relation. A trader paid 9 for them, or 13 on its wood-wish day. That loop needs no gathering at all, only village production. Now `buyQuote` never goes below `traderPay(item, n, n) + 1`, the trader's wish-day price, applied after relation discounts. Selling to a village is unchanged. With the fix the probe finds 0 loops in every run.
+
+### Findings for decisions (not tuned: no owner decision yet)
+
+- **The wandering trader is the only coin faucet that matters** (quests aside, not simulated). It pays `baseValue × 0.9` for any amount, forever. In the runs it supplied ≥ 99.9 % of all new coins. Village counters pay almost nothing over 1000 h: village treasuries start at ~60 coins **in total** and earn coins only when players buy. Gathering income is therefore linear and uncapped: whatever you bring the trader, you get. Options for Viktor:
+  - (a) keep it (simple, kind to kids);
+  - (b) a daily trader budget per trader (e.g. 300 coins/day) that refills, with the rest going to the villages;
+  - (c) diminishing pay for the same item on the same day.
+- **Village treasuries never grow on their own**, so the village counter cannot buy from players in practice ("the village has no coins" most of the time). A small coin income for villages from their own production would make the counter a real outlet. That would be a new faucet, so it needs a number.
+- **Deflation is built into the village simulation, not caused by players.** CPI ends at about 0.61–0.66 even with nobody playing, because wood/stone stocks rise to cap and prices fall. Then it stays flat for the rest of the 1000 h: no runaway inflation or deflation in any scenario.
+- **Food is almost never for sale at a counter** (100 % of village-hours in every scenario, also with no players). Villages keep a reserve of 3 food per resident and eat the rest, so families get food from hunting, fishing and farming, not from the market. That is the village simulation's balance; I am reporting it to its owner, not tuning it.
+- **75 % Legendary at full mastery** has no coin effect to soak. Quality never prices into coin creation: the counter trades raw keys, the trader and the exchange take plain rows only, and graded goods move only player-to-player through work orders, which conserve coins. Its economic effect is on durability and repair (E1/B1), which this soak does not model.

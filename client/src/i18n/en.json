@@ -1222,5 +1222,7 @@
   "toast.wo_claimed.kid": "You took the things for your task",
   "toast.wo_expired.kid": "Time is up for your task — coins are back",
   "toast.wo_limit.kid": "Too many tasks at once",
-  "toast.wo_grade.kid": "That item is not good enough for this task"
+  "toast.wo_grade.kid": "That item is not good enough for this task",
+  "toast.trader_small": "The trader will not pay for so little: bring more",
+  "toast.trader_small.kid": "Bring the trader a bit more"
 }
