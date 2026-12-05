@@ -265,7 +265,7 @@ export function woView(state: GameState, pid: string, villageId: string) {
       const can = woUnique(o.item)
         ? inv.filter((r) => r.id === o.item && r.uid !== undefined && (r.g ?? 0) >= o.g && (r.dur ?? 1) > 0).length
         : inv.reduce((s, r) => s + (r.id === o.item && plainRow(r) ? r.qty : 0), 0);
-      return { id: o.id, item: o.item, left, qty: o.qty, g: o.g, pay: o.pay, exp: o.exp, mine: o.by === pid, forMe: o.to === pid, open: o.to === undefined || o.to === pid, canDeliver: o.by !== pid && (o.to === undefined || o.to === pid) ? Math.min(left, can) : 0 };
+      return { id: o.id, item: o.item, left, filled: o.filled, qty: o.qty, g: o.g, pay: o.pay, exp: o.exp, mine: o.by === pid, forMe: o.to === pid, open: o.to === undefined || o.to === pid, canDeliver: o.by !== pid && (o.to === undefined || o.to === pid) ? Math.min(left, can) : 0 };
     });
   return { orders, box: { ...(w?.box[pid]?.[villageId] ?? {}) }, uniq: (w?.ubox[pid]?.[villageId] ?? []).map((r) => ({ uid: r.uid, id: r.id, g: r.g ?? 0, dur: r.dur })) };
 }
