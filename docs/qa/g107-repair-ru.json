@@ -1,0 +1,63 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "card Починить",
+      "status": "PASS",
+      "note": "Починить"
+    },
+    {
+      "check": "overlay open",
+      "status": "PASS"
+    },
+    {
+      "check": "title Починка",
+      "status": "PASS",
+      "note": "Починка"
+    },
+    {
+      "check": "mode полевая",
+      "status": "PASS",
+      "note": "Топор\nОтличный\nв рюкзаке\n18/130\nТопор Отличный\nПолевая починка (ремнабор): до 50%\n18/130 → 65/130\n65/130\nЦена:\n Металлолом 20/4\n Дерево 20/2\n Полевой ремнабор 2/1\nПочинить\n\nКачество, мастер и сама вещ"
+    },
+    {
+      "check": "Цена",
+      "status": "PASS",
+      "note": "Цена:"
+    },
+    {
+      "check": "где в рюкзаке",
+      "status": "PASS",
+      "note": "в рюкзаке"
+    },
+    {
+      "check": "grade Отличный",
+      "status": "PASS",
+      "note": "Отличный"
+    },
+    {
+      "check": "confirm Починить enabled",
+      "status": "PASS",
+      "note": "confirm=Починить disabled=false"
+    },
+    {
+      "check": "repair raised dur",
+      "status": "PASS",
+      "note": "before=18 after=65"
+    },
+    {
+      "check": "uid/g/by kept",
+      "status": "PASS",
+      "note": "{\"dur\":65,\"g\":2,\"uid\":\"u-axe-g107\",\"by\":\"bob\"}"
+    }
+  ],
+  "after": {
+    "dur": 65,
+    "g": 2,
+    "uid": "u-axe-g107",
+    "by": "bob"
+  }
+}

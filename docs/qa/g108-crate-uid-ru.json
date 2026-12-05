@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "sheet open Ящик",
+      "status": "PASS",
+      "note": "📦 Ящик"
+    },
+    {
+      "check": "bag uid tile Отличный",
+      "status": "PASS",
+      "note": "Отличный1Топор · Отличный · 55"
+    },
+    {
+      "check": "putu tile present",
+      "status": "PASS"
+    },
+    {
+      "check": "Put moved uid into crate",
+      "status": "PASS",
+      "note": "{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g108\",\"g\":2,\"dur\":55,\"by\":\"bob\"}"
+    },
+    {
+      "check": "crate tile Отличный",
+      "status": "PASS",
+      "note": "В ящике 1/12\n          Отличный1Топор · Отличный · 55\n          \n        "
+    },
+    {
+      "check": "takeu tile present",
+      "status": "PASS"
+    },
+    {
+      "check": "Take restored uid bag",
+      "status": "PASS",
+      "note": "{\"axe\":{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g108\",\"g\":2,\"dur\":55,\"by\":\"bob\"},\"left\":0}"
+    }
+  ],
+  "afterPut": {
+    "gone": true,
+    "slot": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g108",
+      "g": 2,
+      "dur": 55,
+      "by": "bob"
+    },
+    "crateTxt": "В ящике 1/12\n          Отличный1Топор · Отличный · 55\n          \n        "
+  },
+  "afterTake": {
+    "axe": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g108",
+      "g": 2,
+      "dur": 55,
+      "by": "bob"
+    },
+    "left": 0
+  }
+}

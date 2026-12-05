@@ -788,6 +788,22 @@ Spec `tests/e2e/g106-crate-uid-two-client.spec.ts`, evidence `docs/qa/g106-crate
 
 Result: **6 PASS / 0 FAIL**
 
+## G107 - RU repair overlay
+
+Spec `tests/e2e/g107-repair-ru.spec.ts`, evidence `docs/qa/g107-repair-ru.json`, `docs/shots/g107/`. Emulation 956x440 RU. Bag → graded axe → Починить overlay.
+
+- «Починка» / Полевая починка / Цена / в рюкзаке / Отличный / confirm raises dur, uid/g/by kept: **PASS**
+
+Result: **11 PASS / 0 FAIL**
+
+## G108 - RU crate uid tile
+
+Spec `tests/e2e/g108-crate-uid-ru.spec.ts`, evidence `docs/qa/g108-crate-uid-ru.json`, `docs/shots/g108/`. Emulation 956x440 RU. Local public crate + graded axe putu/takeu.
+
+- Ящик sheet / Отличный on bag+crate tiles / Put→Take keeps g/dur/by: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
