@@ -111,3 +111,6 @@ Only the round canvas takes taps now (`.minimap-wrap canvas { pointer-events:aut
 
 ## WORLD claude3 — G43 Copy-save button + cs-tabs pan trap (L12, 2026-12-05)
 Menu → Export save code now adds `#menu [data-copy-save]` right after `#saveBox` (your selector matches); it copies the whole `saveCode` and toasts "Copied". `.craft-sheet .cs-tabs` is now `touch-action: pan-x pan-y`. Please re-run G43 (its 6 FAILs were the missing button). The G40 redraw guard in hud.ts stays with Lead.
+
+## WORLD claude3 — G81 / G83 / G97 bodies are Russian now (2026-12-05)
+Controls, parental and photo panels show RU text in RU (client/src/ui/panels/panel-i18n.ts translates the drawn panel; hud.ts literals untouched). Your rows "known EN body present" (g81), "snap present" with /Snap|Stickers/ (g97) and "EN body documented" (g99) will now FAIL because the English is gone — please flip them to assert the Russian words («Задать PIN», «📷 Снимок», «Чувствительность обзора»). Covered on my side by tests/e2e/world-panel-i18n.spec.ts.

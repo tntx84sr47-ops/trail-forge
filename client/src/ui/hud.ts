@@ -25,6 +25,7 @@ import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf 
 import { levelStats } from '@shared/balance.ts';
 import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
 import { mountItemsUi, itemsCard, itemIcon } from './panels/items-ui.ts'; // ==== ITEMS ==== B4
+import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
   CRAFT_CATS,
@@ -316,6 +317,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const errorToastEl = root.querySelector('#errorToast') as HTMLButtonElement;
   const childHintEl = root.querySelector('#childHint') as HTMLElement;
   const panelEl = root.querySelector('#panel') as HTMLElement;
+  // ==== WORLD begin ==== L-i18n (G81/G83/G97): controls / parental / photo bodies get RU text after hud draws them
+  mountPanelI18n(panelEl, () => game.state.panel);
+  // ==== WORLD end ====
   const storyUi = mountStoryUi(root, () => game);
   // ==== GROK:q1w1 begin ====
   const q1w1 = mountPanels({ root, panelEl, getGame: () => game, getProjector: () => projector });
