@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "check": "trader near player",
+      "status": "PASS"
+    },
+    {
+      "check": "trader chip visible",
+      "status": "PASS"
+    },
+    {
+      "check": "fresh chip near 100% without recovery",
+      "status": "PASS",
+      "note": "{\"text\":\"Trader 100%\",\"mul\":\"100\",\"rec\":\"\"}"
+    },
+    {
+      "check": "saturated chip shows % and recovery min",
+      "status": "PASS",
+      "note": "{\"text\":\"Trader 67% · ~41 min\",\"mul\":\"67\",\"rec\":\"41\",\"hidden\":false}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

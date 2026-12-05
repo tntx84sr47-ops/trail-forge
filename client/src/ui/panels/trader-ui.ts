@@ -144,9 +144,20 @@ export function mountTraderUi(root: HTMLElement, getGame: () => Game): TraderUi 
       const trader = nearTrader(g);
       const show = !!trader;
       if (trader) {
-        const sample = GOODS.map((id) => traderPriceMul(g.state, id));
-        const worst = Math.round(Math.min(...sample) * 100);
-        chip.textContent = L(`Торговец ${worst}%`, `Trader ${worst}%`);
+        const sample = GOODS.map((id) => ({ id, mul: traderPriceMul(g.state, id), sat: traderSat(g.state, id) }));
+        const worst = sample.reduce((a, b) => (b.mul < a.mul ? b : a));
+        const pct = Math.round(worst.mul * 100);
+        const recoverMin =
+          worst.sat > 0.5 ? Math.ceil((TRADER_RECOVER_SEC * Math.log(worst.sat / 0.5)) / 60) : 0;
+        chip.dataset.mul = String(pct);
+        chip.dataset.rec = recoverMin > 0 ? String(Math.max(1, recoverMin)) : '';
+        chip.textContent =
+          recoverMin > 0
+            ? L(`Торговец ${pct}% · ~${Math.max(1, recoverMin)} мин`, `Trader ${pct}% · ~${Math.max(1, recoverMin)} min`)
+            : L(`Торговец ${pct}%`, `Trader ${pct}%`);
+      } else {
+        chip.dataset.mul = '';
+        chip.dataset.rec = '';
       }
       chip.hidden = !(show && sheet.hidden);
       if (open) {

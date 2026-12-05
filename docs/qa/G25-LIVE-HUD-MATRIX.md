@@ -364,6 +364,14 @@ Spec `tests/e2e/g52-steal-distance.spec.ts`, evidence `docs/qa/g52-steal-distanc
 
 Result: **3 PASS / 0 FAIL**
 
+## G53 - trader recovery on chip
+
+Spec `tests/e2e/g53-trader-recovery-chip.spec.ts`, evidence `docs/qa/g53-trader-recovery-chip.json`, `docs/shots/g53/`.
+
+- Fresh 100%; after Sell «Trader 67% · ~41 min»: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

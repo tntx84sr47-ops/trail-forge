@@ -322,3 +322,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G51 RU load toast DONE. «Тяжело · кг» / «Перегруз · шаг медленнее». e2e g51-load-toast-ru 3/3. Suggestions: Lead G45 bag; steal distance on chip.
 
 - 2026-12-05 | Grok | G52 steal distance DONE. Chip «Steal · 1.2 m»; sheet row data-dist. e2e g52-steal-distance 3/3 (+ g23 still 4/4). Suggestions: Lead G45 bag; TF_TEST give?uid; physical iPhone steal.
+
+- 2026-12-05 | Grok | G53 trader recovery on chip DONE. After sale chip «Trader 67% · ~41 min» (data-mul/data-rec). e2e g53-trader-recovery-chip 4/4 (+ g18 9/9). Suggestions: Lead G45 bag; TF_TEST give?uid; cart Sell recovery hint.
