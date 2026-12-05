@@ -217,27 +217,135 @@ function buildAnimalMesh(kind: string): THREE.Group {
   return g;
 }
 
+/**
+ * Trail horse silhouette from docs/art/turnarounds/horse.jpg —
+ * bay coat, white blaze, black mane/tail, western saddle + bags.
+ * Intentionally chunky so third-person camp cam never reads “barrel + sticks”.
+ */
 export function createHorseMesh(): THREE.Group {
   const g = new THREE.Group();
-  const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 1.0, 9, 17), M(0x6b4a32)));
-  body.rotation.z = Math.PI / 2;
-  body.position.y = 1.15;
-  const neck = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.75, 14), M(0x6b4a32)));
-  neck.position.set(0.6, 1.55, 0);
-  neck.rotation.z = -0.55;
-  const head = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.24, 3, 3, 3), M(0x5a3a28)));
-  head.position.set(1.0, 1.85, 0);
-  const mane = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.08, 3, 3, 3), M(0x2a1a10)));
-  mane.position.set(0.55, 1.75, 0);
-  for (const x of [-0.25, 0.25]) {
-    for (const z of [-0.22, 0.22]) {
-      const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.95, 10), M(0x3a2a1a)));
-      leg.position.set(x, 0.48, z);
-      legPivot(g, leg, .95, (x > 0 ? 0 : 2) + (z > 0 ? 0 : 1));
-    }
-  }
-  g.add(body, neck, head, mane);
-  g.userData.motionHead = head;
+  const bay = M(0x8a5533);
+  const bayDeep = M(0x6a3e24);
+  const dark = M(0x1a120c);
+  const leather = M(0x6b4228, 0.65);
+  const blanketC = M(0x3d4a3a);
+  const blaze = M(0xf5efe6);
+  const hoof = M(0x14100c);
+
+  // Body volume: chest → barrel → rump (overlapping spheres = horse, not one capsule)
+  const chest = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.48, 14, 12), bay));
+  chest.scale.set(1.05, 1.0, 0.92);
+  chest.position.set(0.38, 1.28, 0);
+  const withers = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), bay));
+  withers.scale.set(0.85, 0.7, 0.95);
+  withers.position.set(0.15, 1.48, 0);
+  const barrel = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.7, 8, 14), bayDeep));
+  barrel.rotation.z = Math.PI / 2;
+  barrel.position.set(-0.08, 1.22, 0);
+  const belly = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), bayDeep));
+  belly.scale.set(1.35, 0.75, 0.9);
+  belly.position.set(-0.05, 1.05, 0);
+  const rump = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), bay));
+  rump.scale.set(1.0, 0.95, 0.95);
+  rump.position.set(-0.62, 1.28, 0);
+
+  // Arched neck + head group
+  const neck = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 0.78, 12), bay));
+  neck.position.set(0.72, 1.72, 0);
+  neck.rotation.z = -0.7;
+  const headG = new THREE.Group();
+  headG.position.set(1.12, 2.05, 0);
+  const skull = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), bay));
+  skull.scale.set(1.2, 1.0, 0.9);
+  const jaw = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), bayDeep));
+  jaw.scale.set(1.3, 0.7, 0.85);
+  jaw.position.set(0.1, -0.1, 0);
+  const muzzle = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.11, 0.36, 10), bay));
+  muzzle.rotation.z = Math.PI / 2;
+  muzzle.position.set(0.28, -0.05, 0);
+  const nose = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), dark));
+  nose.position.set(0.46, -0.04, 0);
+  const blazeMesh = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.045, 2, 2, 2), blaze));
+  blazeMesh.position.set(0.14, 0.1, 0);
+  const earL = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.18, 6), bay));
+  const earR = earL.clone();
+  earL.position.set(0.0, 0.22, 0.1);
+  earR.position.set(0.0, 0.22, -0.1);
+  earL.rotation.set(0.15, 0, 0.2);
+  earR.rotation.set(-0.15, 0, 0.2);
+  const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), dark));
+  const eyeR = eyeL.clone();
+  eyeL.position.set(0.12, 0.04, 0.14);
+  eyeR.position.set(0.12, 0.04, -0.14);
+  headG.add(skull, jaw, muzzle, nose, blazeMesh, earL, earR, eyeL, eyeR);
+
+  // Black mane crest + forelock + full tail
+  const mane = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.55, 6, 10), dark));
+  mane.rotation.z = -0.7;
+  mane.position.set(0.55, 1.92, 0);
+  const maneFlare = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.14, 2, 2, 2), dark));
+  maneFlare.position.set(0.5, 1.82, 0);
+  maneFlare.rotation.z = -0.55;
+  const forelock = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.1, 2, 2, 2), dark));
+  forelock.position.set(1.05, 2.18, 0);
+  const tail = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.7, 6, 10), dark));
+  tail.position.set(-1.05, 1.05, 0);
+  tail.rotation.z = 0.55;
+  dynamicPart(g, tail);
+  g.userData.motionTail = tail;
+
+  // Thick jointed legs (thigh → gaskin → cannon → hoof)
+  const placeLeg = (x: number, z: number, idx: number, hind: boolean) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, 1.12, z);
+    const thighR = hind ? 0.12 : 0.11;
+    const thigh = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(thighR, hind ? 0.32 : 0.28, 5, 8), bay));
+    thigh.position.y = -0.24;
+    const mid = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.22, 5, 8), bayDeep));
+    mid.position.y = -0.55;
+    const cannon = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.28, 5, 8), bayDeep));
+    cannon.position.y = -0.85;
+    const foot = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.1, 8), hoof));
+    foot.position.y = -1.08;
+    pivot.add(thigh, mid, cannon, foot);
+    g.add(pivot);
+    dynamicPart(g, pivot);
+    const legs = (g.userData.motionLegs ??= []) as THREE.Object3D[];
+    legs[idx] = pivot;
+  };
+  placeLeg(0.4, 0.22, 0, false);
+  placeLeg(0.4, -0.22, 1, false);
+  placeLeg(-0.5, 0.24, 2, true);
+  placeLeg(-0.5, -0.24, 3, true);
+
+  // Western trail tack (turnaround)
+  const blanket = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.58, 2, 2, 2), blanketC));
+  blanket.position.set(-0.05, 1.55, 0);
+  const saddle = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.42, 2, 2, 2), leather));
+  saddle.position.set(0.02, 1.66, 0);
+  const pommel = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), leather));
+  pommel.position.set(0.22, 1.78, 0);
+  const cantle = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.4, 2, 2, 2), leather));
+  cantle.position.set(-0.24, 1.78, 0);
+  const breast = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 6, 16, Math.PI), leather));
+  breast.rotation.x = Math.PI / 2;
+  breast.position.set(0.35, 1.15, 0);
+  const bagL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.2, 2, 2, 2), M(0x4a3020)));
+  const bagR = bagL.clone();
+  bagL.position.set(-0.45, 1.4, 0.32);
+  bagR.position.set(-0.45, 1.4, -0.32);
+  const bedroll = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 10), M(0x5a6a4a)));
+  bedroll.rotation.z = Math.PI / 2;
+  bedroll.position.set(-0.55, 1.72, 0);
+
+  g.add(
+    chest, withers, barrel, belly, rump, neck, headG,
+    mane, maneFlare, forelock,
+    blanket, saddle, pommel, cantle, breast, bagL, bagR, bedroll,
+  );
+  g.userData.motionHead = headG;
+  dynamicPart(g, headG);
+  g.scale.setScalar(1.08);
   return g;
 }
 
@@ -467,12 +575,15 @@ export class FaunaView {
         this.animals.delete(id);
       }
     }
+    // Keep the ridden mount visible under the hero (ride_horse lifts bodyY ~0.5 expecting a horse).
     const nearHorses = horses
-      .filter((h) => !h.mounted)
       .map((h) => ({ h, d: Math.hypot(h.x - fx, h.z - fz) }))
-      // a rigged horse is about 8 meshes; beyond 45 m it is a speck, and two of them blow the hill vantage past 150 calls
+      // Quaternius Horse.glb ≈ 8 draw calls; beyond 45 m it is a speck
       .filter((x) => x.d < 45)
-      .sort((a, b) => a.d - b.d)
+      .sort((a, b) => {
+        if (a.h.mounted !== b.h.mounted) return a.h.mounted ? -1 : 1;
+        return a.d - b.d;
+      })
       .slice(0, 2);
     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
     for (const [id, m] of this.horses) {
@@ -490,8 +601,9 @@ export class FaunaView {
       }
       const motion = faunaMotion(m, 'horse'), distance = Math.hypot(h.x-fx,h.z-fz);
       motion.update(h, dt, distance);
-      const enableGlb = glbBudget > 0 && distance < 18;
-      if (enableGlb) glbBudget--;
+      // Prefer Horse.glb for the nearest/ridden mount (8 meshes; reserve budget)
+      const enableGlb = distance < 28 && (h.mounted || h.tamed || glbBudget > 0);
+      if (enableGlb && glbBudget > 0) glbBudget--;
       updateFaunaClip(m, 'horse', motion.movementSpeed, dt, enableGlb);
       m.visible = true;
     }

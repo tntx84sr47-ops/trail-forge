@@ -6,7 +6,9 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
  * Only one nearby model may be enabled by FaunaView, and only if it fits the mesh budget. */
 const MODELS:Record<string,{file:string;height:number}>={
   deer:{file:'Deer',height:1.20},elk:{file:'Stag',height:1.50},stag:{file:'Stag',height:1.50},
-  fox:{file:'Fox',height:.76},horse:{file:'Horse',height:2.02},
+  fox:{file:'Fox',height:.76},
+  // Horse.glb (Quaternius, untextured) still reads as a brown barrel at camp cam —
+  // trail horse uses the procedural createHorseMesh (bay+blaze+saddle) until a painted GLB lands.
 };
 const loader=new GLTFLoader();
 const sources=new Map<string,Promise<GLTF|null>>();
@@ -35,8 +37,9 @@ function load(root:THREE.Group,kind:string,slot:Slot):void{
     if(!gltf){slot.failed=true;return;}
     let meshCalls=0;gltf.scene.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh)meshCalls+=Array.isArray(m.material)?Math.max(1,m.geometry.groups.length):1;});
     const selected=selectClipNames(gltf.animations.map(a=>a.name));
-    // More expensive models or missing usable locomotion remain procedural.
-    if(meshCalls===0||meshCalls>3||!selected.idle||!selected.walk){slot.failed=true;return;}
+    // Quaternius Horse is 8 submeshes (body+tack); deer/fox stay ≤3. Missing locomotion → procedural.
+    const maxMeshes=kind==='horse'?10:3;
+    if(meshCalls===0||meshCalls>maxMeshes||!selected.idle||!selected.walk){slot.failed=true;return;}
     if(!root.parent)return;
     const g=clone(gltf.scene);g.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(g);
     const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<.01){slot.failed=true;return;}
