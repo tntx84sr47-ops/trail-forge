@@ -71,16 +71,136 @@ function buildAnimalMesh(kind: string): THREE.Group {
   // Slightly oversized so herds read from third-person distance
   g.scale.setScalar(1.35);
 
-  const quad = (bodyC: number, scale = 1, _legs = 4) => {
-    // Body + head only (2 draw calls) — silhouette reads at third-person distance
-    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 0.7 * scale, 5, 8), M(bodyC)));
-    body.rotation.z = Math.PI / 2;
-    body.position.y = 0.7 * scale;
-    const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 10, 8), M(bodyC)));
-    head.position.set(0.55 * scale, 0.85 * scale, 0);
-    g.add(body, head);
-    quadParts(g, body, head, scale);
-    return { body, head };
+  /** Recognizable mammal: chest+barrel+rump, neck, head+snout, ears, tail, jointed legs. */
+  const mammal = (opts: {
+    coat: number;
+    belly?: number;
+    scale?: number;
+    long?: number;
+    tall?: number;
+    snout?: number;
+    earH?: number;
+    earSpread?: number;
+    bushyTail?: boolean;
+    antlers?: boolean;
+    elk?: boolean;
+    tusks?: boolean;
+    mask?: number;
+    eye?: number;
+  }) => {
+    const s = opts.scale ?? 1;
+    const coat = M(opts.coat);
+    const belly = M(opts.belly ?? opts.coat);
+    const dark = M(0x2a2218);
+    const antlerC = M(0xc4a574);
+    const L = opts.long ?? 1;
+    const T = opts.tall ?? 1;
+    // Keep segments low: touched_* creatures must stay ≤1500 tris after G7 bake+overlays.
+    const chest = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.26 * s, 8, 6), coat));
+    chest.scale.set(1.05 * L, 0.95 * T, 0.9);
+    chest.position.set(0.22 * s * L, 0.72 * s * T, 0);
+    const barrel = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.24 * s * T, 0.55 * s * L, 3, 6), coat));
+    barrel.rotation.z = Math.PI / 2;
+    barrel.position.set(-0.05 * s, 0.68 * s * T, 0);
+    const rump = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.25 * s, 8, 6), coat));
+    rump.scale.set(0.95, 0.9 * T, 0.95);
+    rump.position.set(-0.42 * s * L, 0.7 * s * T, 0);
+    const under = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.2 * s, 7, 5), belly));
+    under.scale.set(1.4 * L, 0.7, 0.85);
+    under.position.set(0, 0.52 * s * T, 0);
+    const neck = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.08 * s, 0.14 * s, 0.38 * s * T, 6), coat));
+    neck.position.set(0.42 * s * L, 0.95 * s * T, 0);
+    neck.rotation.z = -0.55;
+    const head = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.16 * s, 8, 6), coat));
+    head.position.set(0.62 * s * L, 1.12 * s * T, 0);
+    head.scale.set(1.05, 0.95, 0.9);
+    const snoutLen = (opts.snout ?? 0.22) * s;
+    const snout = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.05 * s, 0.09 * s, snoutLen, 6), coat));
+    snout.rotation.z = Math.PI / 2;
+    snout.position.set(0.62 * s * L + snoutLen * 0.45, 1.05 * s * T, 0);
+    const nose = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.045 * s, 5, 4), dark));
+    nose.position.set(0.62 * s * L + snoutLen * 0.85, 1.04 * s * T, 0);
+    const eyeC = M(opts.eye ?? 0xd4c840);
+    const eyeL = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.035 * s, 5, 4), eyeC));
+    const eyeR = eyeL.clone();
+    eyeL.position.set(0.7 * s * L, 1.16 * s * T, 0.09 * s);
+    eyeR.position.set(0.7 * s * L, 1.16 * s * T, -0.09 * s);
+    g.add(chest, barrel, rump, under, neck, head, snout, nose, eyeL, eyeR);
+
+    const earH = (opts.earH ?? 0.14) * s;
+    const earSpread = (opts.earSpread ?? 0.08) * s;
+    for (const side of [-1, 1]) {
+      const ear = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.045 * s, earH, 5), coat));
+      ear.position.set(0.58 * s * L, 1.22 * s * T + earH * 0.35, side * earSpread);
+      ear.rotation.z = side * 0.15;
+      ear.rotation.x = side * 0.2;
+      g.add(ear);
+    }
+    if (opts.mask != null) {
+      const mask = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.12 * s, 7, 5), M(opts.mask)));
+      mask.scale.set(0.9, 0.55, 1.1);
+      mask.position.set(0.68 * s * L, 1.1 * s * T, 0);
+      g.add(mask);
+    }
+    if (opts.tusks) {
+      for (const side of [-1, 1]) {
+        const tusk = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.025 * s, 0.16 * s, 5), M(0xf0e8d8)));
+        tusk.rotation.z = Math.PI / 2 + side * 0.35;
+        tusk.rotation.y = side * 0.4;
+        tusk.position.set(0.78 * s * L, 0.98 * s * T, side * 0.1 * s);
+        g.add(tusk);
+      }
+      const ridge = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.55 * s * L, 0.08 * s, 0.06 * s, 1, 1, 1), dark));
+      ridge.position.set(-0.05 * s, 0.88 * s * T, 0);
+      g.add(ridge);
+    }
+    if (opts.antlers) {
+      const reach = opts.elk ? 0.55 : 0.42;
+      for (const side of [-1, 1] as const) {
+        const beam = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.022 * s, 0.032 * s, reach * s, 4), antlerC));
+        beam.position.set(0.55 * s * L, 1.35 * s * T, side * 0.06 * s);
+        // Sweep back and out — never upright white sticks
+        beam.rotation.z = -0.85;
+        beam.rotation.y = side * 0.55;
+        g.add(beam);
+        const tine = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.012 * s, 0.018 * s, 0.2 * s * (opts.elk ? 1.2 : 1), 4), antlerC));
+        tine.position.set(
+          0.55 * s * L + Math.cos(-0.85) * reach * s * 0.3,
+          1.35 * s * T + Math.sin(0.55) * reach * s * 0.55,
+          side * 0.14 * s,
+        );
+        tine.rotation.z = -1.15;
+        tine.rotation.y = side * 0.25;
+        g.add(tine);
+      }
+    }
+    const tailLen = (opts.bushyTail ? 0.55 : 0.35) * s;
+    const tail = addShadow(
+      new THREE.Mesh(
+        opts.bushyTail
+          ? new THREE.ConeGeometry(0.12 * s, tailLen, 6)
+          : new THREE.CylinderGeometry(0.03 * s, 0.05 * s, tailLen, 5),
+        opts.bushyTail && opts.coat === 0xc45a28 ? M(0xe8e0d8) : coat,
+      ),
+    );
+    if (opts.bushyTail) {
+      tail.rotation.z = Math.PI / 2 + 0.35;
+      tail.position.set(-0.55 * s * L - tailLen * 0.25, 0.78 * s * T, 0);
+    } else {
+      tail.rotation.z = Math.PI / 2 + 0.5;
+      tail.position.set(-0.55 * s * L, 0.72 * s * T, 0);
+    }
+    g.add(tail);
+    dynamicPart(g, tail);
+    g.userData.motionTail = tail;
+
+    quadParts(g, barrel, head, s, {
+      thick: opts.tusks ? 0.085 : 0.072,
+      stanceX: 0.34 * L,
+      stanceZ: 0.15,
+      bodyY: 0.62 * s * T,
+    });
+    return { body: barrel, head };
   };
 
   // Florida lizards / small critters — compact quads (not cubes)
@@ -110,35 +230,79 @@ function buildAnimalMesh(kind: string): THREE.Group {
       bobcat: 0xc4a060,
     };
     const scale = kind.includes('anolis') || kind === 'gecko' || kind === 'skink' ? 0.35 : kind === 'iguana' ? 0.7 : 0.85;
-    quad(colors[kind] ?? 0x6a7a50, scale, kind === 'gopher_tortoise' ? 4 : 4);
+    mammal({
+      coat: colors[kind] ?? 0x6a7a50,
+      scale,
+      long: kind === 'otter' ? 1.15 : 0.9,
+      tall: kind === 'bobcat' ? 1.05 : 0.85,
+      snout: kind === 'raccoon' ? 0.14 : 0.16,
+      earH: kind === 'bobcat' ? 0.12 : 0.1,
+      bushyTail: kind === 'raccoon' || kind === 'bobcat' || kind === 'opossum',
+      mask: kind === 'raccoon' ? 0x1a1a1a : undefined,
+    });
   } else if (kind === 'deer' || kind === 'elk') {
-    const s = kind === 'elk' ? 1.25 : 1;
-    const { head } = quad(0x9a6b3f, s);
-    const ant = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.55 * s, 9), M(0xd8c4a0)));
-    ant.position.copy(head.position).add(new THREE.Vector3(0.05, 0.35 * s, 0.12));
-    const ant2 = ant.clone();
-    ant2.position.z *= -1;
-    g.add(ant, ant2);
+    mammal({
+      coat: 0x9a6b3f,
+      belly: 0xd4c4a0,
+      scale: kind === 'elk' ? 1.2 : 1,
+      long: kind === 'elk' ? 1.15 : 1,
+      tall: kind === 'elk' ? 1.15 : 1.05,
+      snout: 0.2,
+      earH: 0.12,
+      antlers: true,
+      elk: kind === 'elk',
+    });
   } else if (kind === 'boar') {
-    const { head } = quad(0x4a3a30, 0.9);
-    const tusk = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.18, 9), M(0xf0e8d8)));
-    tusk.rotation.z = Math.PI / 2;
-    tusk.position.copy(head.position).add(new THREE.Vector3(0.2, -0.05, 0.1));
-    g.add(tusk, tusk.clone().translateZ(-0.2));
+    mammal({
+      coat: 0x4a3a30,
+      belly: 0x5a4a38,
+      scale: 0.95,
+      long: 1.05,
+      tall: 0.85,
+      snout: 0.28,
+      earH: 0.1,
+      tusks: true,
+    });
   } else if (kind === 'wolf') {
-    quad(0x6a6a72, 0.95);
+    mammal({
+      coat: 0x6a6a72,
+      belly: 0x9a9aa0,
+      scale: 1.0,
+      long: 1.1,
+      tall: 1.0,
+      snout: 0.28,
+      earH: 0.16,
+      earSpread: 0.1,
+      bushyTail: true,
+      eye: 0xc8a040,
+    });
   } else if (kind === 'fox') {
-    const { head } = quad(0xc45a28, 0.7);
-    const ear = addShadow(new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 7), M(0xc45a28)));
-    ear.position.copy(head.position).add(new THREE.Vector3(0, 0.2, 0.08));
-    g.add(ear, ear.clone().translateZ(-0.16));
+    mammal({
+      coat: 0xc45a28,
+      belly: 0xf0e8d8,
+      scale: 0.72,
+      long: 1.05,
+      tall: 0.9,
+      snout: 0.24,
+      earH: 0.16,
+      earSpread: 0.09,
+      bushyTail: true,
+      eye: 0xd4a020,
+    });
   } else if (kind === 'frog') {
-    quad(0x78904a, 0.28);
+    mammal({ coat: 0x78904a, scale: 0.32, long: 0.7, tall: 0.55, snout: 0.08, earH: 0.02 });
   } else if (kind === 'rabbit') {
-    const { head } = quad(0xd8c8b0, 0.4, 2);
-    const ear = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.22, 5, 10), M(0xd8c8b0)));
-    ear.position.copy(head.position).add(new THREE.Vector3(0, 0.2, 0.05));
-    g.add(ear, ear.clone().translateZ(-0.1));
+    mammal({
+      coat: 0xd8c8b0,
+      belly: 0xf5efe6,
+      scale: 0.42,
+      long: 0.75,
+      tall: 0.7,
+      snout: 0.1,
+      earH: 0.28,
+      earSpread: 0.06,
+      bushyTail: false,
+    });
   } else if (kind === 'bird' || kind === 'ibis' || kind === 'heron' || kind === 'pelican' || kind === 'flamingo' || kind === 'peacock' || kind === 'spoonbill' || kind === 'crane' || kind === 'osprey') {
     const colors: Record<string, number> = {
       bird: 0x334455,
@@ -208,13 +372,8 @@ function buildAnimalMesh(kind: string): THREE.Group {
     dynamicPart(g, tail); g.userData.motionTail = tail;
     g.userData.shore = true;
     g.scale.setScalar(1.15);
-  } else if (kind === 'iguana' || kind === 'anolis' || kind === 'gecko') {
-    const body = addShadow(new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 7, 14), M(kind === 'iguana' ? 0x4a8a3a : 0x6aaa4a)));
-    body.rotation.z = Math.PI / 2;
-    body.position.y = 0.12;
-    g.add(body);
   } else {
-    quad(0x8a6a45, 1);
+    mammal({ coat: 0x8a6a45, scale: 1, long: 1, tall: 1, snout: 0.2, earH: 0.12 });
   }
   return g;
 }

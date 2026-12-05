@@ -18,7 +18,10 @@ export function faunaEyes(id:TouchedId):XYZ[]{
  if(id==='touched_gator')return [[.72,.38,.14],[.72,.38,-.14]]; // actual eyes already in source mesh
  if(id==='touched_raven')return [[.13,.91,.163],[.13,.91,-.163]];
  if(id==='touched_pike'||id==='touched_eel')return [[.204,.286,.094],[.204,.286,-.094]];
- const s=id==='touched_wolf'?.95:id==='touched_boar'?.9:.85;
- return [[.683*s,.903*s,.167*s],[.683*s,.903*s,-.167*s]];
+ // Match createAnimalMesh mammal eye sockets (+X forward, before root 1.35 scale).
+ const s=id==='touched_wolf'?1:id==='touched_boar'?.95:.85;
+ const L=id==='touched_wolf'?1.1:id==='touched_boar'?1.05:.9;
+ const T=id==='touched_wolf'?1:id==='touched_boar'?.85:.85;
+ return [[.7*s*L,1.16*s*T,.09*s],[.7*s*L,1.16*s*T,-.09*s]];
 }
 export function touchedHeight(id:TouchedId,h:number):number{return h*(id==='touched_eel'?.65:1);}

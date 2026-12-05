@@ -9,11 +9,34 @@ export function legPivot(g:THREE.Group,m:THREE.Mesh,length:number,index:number):
   m.position.set(0,-length/2,0);g.remove(m);pivot.add(m);g.add(pivot);dynamicPart(g,m);
   const legs=(g.userData.motionLegs??=[]) as THREE.Object3D[];legs[index]=pivot;return pivot;
 }
-/** Low-poly quad additions: actual four legs, head pivot, and existing body remains baked. */
-export function quadParts(g:THREE.Group,body:THREE.Mesh,head:THREE.Mesh,scale:number):void {
-  const h=.48*scale;const geo=new THREE.CylinderGeometry(.055*scale,.045*scale,h,5);const material=body.material;
-  const pos=[[.28,.15],[.28,-.15],[-.30,.15],[-.30,-.15]];
-  for(let i=0;i<4;i++){const m=new THREE.Mesh(geo,material);m.position.set(pos[i]![0]!*scale,h/2,pos[i]![1]!*scale);legPivot(g,m,h,i);}
+/**
+ * Four readable legs (thigh + shin + hoof), not single stick cylinders.
+ * Positions are +X-forward body space: front/back × left/right.
+ */
+export function quadParts(g:THREE.Group,body:THREE.Mesh,head:THREE.Mesh,scale:number,opts?:{thick?:number;stanceX?:number;stanceZ?:number;bodyY?:number}):void {
+  const thick=(opts?.thick??.07)*scale;
+  const sx=(opts?.stanceX??.32)*scale;
+  const sz=(opts?.stanceZ??.16)*scale;
+  const bodyY=opts?.bodyY??(.55*scale);
+  const thighH=.26*scale,shinH=.24*scale,hoofH=.06*scale;
+  const mat=body.material;
+  const slots:[[number,number],[number,number],[number,number],[number,number]]=[[sx,sz],[sx,-sz],[-sx,sz],[-sx,-sz]];
+  for(let i=0;i<4;i++){
+    const [lx,lz]=slots[i]!;
+    const pivot=new THREE.Group();
+    pivot.position.set(lx,bodyY,lz);
+    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(thick*1.15,thick*.95,thighH,5),mat);
+    thigh.position.y=-thighH/2;
+    const shin=new THREE.Mesh(new THREE.CylinderGeometry(thick*.85,thick*.7,shinH,5),mat);
+    shin.position.y=-(thighH+shinH/2);
+    const hoof=new THREE.Mesh(new THREE.SphereGeometry(thick*1.05,5,4),mat);
+    hoof.scale.set(1.1,.55,1.35);
+    hoof.position.y=-(thighH+shinH+hoofH*.35);
+    pivot.add(thigh,shin,hoof);
+    g.add(pivot);
+    dynamicPart(g,thigh);dynamicPart(g,shin);dynamicPart(g,hoof);
+    const legs=(g.userData.motionLegs??=[]) as THREE.Object3D[];legs[i]=pivot;
+  }
   dynamicPart(g,head);g.userData.motionHead=head;
 }
 export interface FaunaState {x:number;y:number;z:number;yaw:number;fear?:number;anim?:string}

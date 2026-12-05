@@ -625,3 +625,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G154 story skip + cinematic cards DONE (owner: long boring 90s story). storySkip closes plain cards / jumps to choice; O1 «Пропустить»; lower-third story+q1 (no gold RPG box); cutscene bars softer. G153 bag/base already live. e2e+vitest g154. Suggestions: earthworks preview UI; T29-skip-guard; painted canvas on tent.
 
 - 2026-12-05 | Grok | G155 starter A-frame tilt DONE (QA: inverted V / butterfly). roofPanel+poles used atan2(H,HALF_W) from horizontal on a vertical box → eaves flared up. Now atan2(HALF_W,H) from vertical, sign*pitch; panels meet at ridge ~2.16 m, eaves ~0.15 m. e2e g155. Suggestions: painted canvas texture; earthworks preview; T29-skip-guard.
+
+- 2026-12-05 | Grok | G156 creature silhouettes DONE (owner: рожки да ножки / unrecognizable). Rewrote fauna mammal builder (deer/elk/wolf/fox/boar/rabbit/raccoon…): chest-barrel-rump, neck, snout, ears, swept antlers, jointed thigh+shin+hoof; touched_* reuse same meshes. e2e g156. Suggestions: Murk organic art pass for leaper horns; Quaternius GLB more often; earthworks preview.

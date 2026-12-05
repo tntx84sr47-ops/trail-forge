@@ -1,0 +1,21 @@
+# G156 creature look
+
+- PASS deer_4_leg_pivots — {"legPivots":4,"meshCount":25,"size":{"x":2.1,"y":2.03,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS deer_has_head_tail — {"legPivots":4,"meshCount":25,"size":{"x":2.1,"y":2.03,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS deer_no_upright_horn_sticks — {"legPivots":4,"meshCount":25,"size":{"x":2.1,"y":2.03,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS deer_readable_height — {"x":2.1,"y":2.03,"z":0.67}
+- PASS wolf_4_leg_pivots — {"legPivots":4,"meshCount":21,"size":{"x":2.69,"y":1.77,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS wolf_has_head_tail — {"legPivots":4,"meshCount":21,"size":{"x":2.69,"y":1.77,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS wolf_no_upright_horn_sticks — {"legPivots":4,"meshCount":21,"size":{"x":2.69,"y":1.77,"z":0.67},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS wolf_readable_height — {"x":2.69,"y":1.77,"z":0.67}
+- PASS fox_4_leg_pivots — {"legPivots":4,"meshCount":21,"size":{"x":1.85,"y":1.22,"z":0.48},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS fox_has_head_tail — {"legPivots":4,"meshCount":21,"size":{"x":1.85,"y":1.22,"z":0.48},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS fox_no_upright_horn_sticks — {"legPivots":4,"meshCount":21,"size":{"x":1.85,"y":1.22,"z":0.48},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS fox_readable_height — {"x":1.85,"y":1.22,"z":0.48}
+- PASS boar_4_leg_pivots — {"legPivots":4,"meshCount":23,"size":{"x":2.15,"y":1.51,"z":0.68},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS boar_has_head_tail — {"legPivots":4,"meshCount":23,"size":{"x":2.15,"y":1.51,"z":0.68},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS boar_no_upright_horn_sticks — {"legPivots":4,"meshCount":23,"size":{"x":2.15,"y":1.51,"z":0.68},"uprightCone":0,"hasHead":true,"hasTail":true}
+- PASS boar_readable_height — {"x":2.15,"y":1.51,"z":0.68}
+- PASS touched_wolf_tris_le_1500 — 1010
+- PASS touched_boar_tris_le_1500 — 1050
+- PASS touched_raccoon_tris_le_1500 — 1066
