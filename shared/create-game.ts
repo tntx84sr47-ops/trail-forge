@@ -2267,7 +2267,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           // Gather from nearest matching resource node in front/around player
           if ((tool === 'axe' || tool === 'pick' || tool === 'sickle') && !state.player.work) {
             let nodeD = Infinity;
-            for (const n of state.resources) {
+            for (const n of nearResources(state.resources, p.x, p.z, BALANCE.fauna.meleeRange)) { // ==== WORLD ==== T-36 W9b: only min(meleeRange, nodeD) is used
               if (n.hp > 0 && toolFits(n.kind, tool)) nodeD = Math.min(nodeD, Math.hypot(n.x - p.x, n.z - p.z));
             }
             if (meleeAnimal(tool, nodeD)) break;
@@ -2278,7 +2278,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             const kindPriority = (k: ResourceKind) => (k === 'carcass' ? -1 : k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
             let best: ResourceNode | null = null;
             let bestScore = Infinity;
-            for (const n of state.resources) {
+            for (const n of nearResources(state.resources, p.x, p.z, 6.5)) { // ==== WORLD ==== T-36 W9b: grid, same order/result
               if (n.hp <= 0) continue;
               if (!gatherKinds.includes(n.kind)) continue;
               const d = Math.hypot(n.x - p.x, n.z - p.z);

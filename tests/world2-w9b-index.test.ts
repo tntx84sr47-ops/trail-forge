@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { nearResources } from '../shared/world/resource-index.ts';
 import { TOOL_FOR } from '../shared/data.ts';
+import { BALANCE } from '../shared/balance.ts';
 import type { ResourceNode } from '../shared/types.ts';
 type ResourceKind = ResourceNode['kind'];
 
@@ -45,6 +46,32 @@ function jac(list: readonly Node[], x: number, z: number): string | null {
   return null;
 }
 
+/** The gather loop when a tool swings (best kind priority, then distance, within 6.5 m; carcass first). */
+const gatherPriority = (k: ResourceKind) => (k === 'carcass' ? -1 : k === 'stone' ? 0 : k === 'scrap' ? 2 : 1);
+function gather(list: readonly Node[], tool: string, px: number, pz: number): string | null {
+  let best: Node | null = null;
+  let bestScore = Infinity;
+  for (const n of list) {
+    if (n.hp <= 0) continue;
+    if (TOOL_FOR[n.kind] !== tool) continue;
+    const d = Math.hypot(n.x - px, n.z - pz);
+    if (d > 6.5) continue;
+    const score = gatherPriority(n.kind) * 100 + d;
+    if (score < bestScore) {
+      bestScore = score;
+      best = n;
+    }
+  }
+  return best?.id ?? null;
+}
+/** The 'is a node closer than the animal' test before a melee swing: only min(meleeRange, nearest node) is used. */
+const MELEE = BALANCE.fauna.meleeRange;
+function nodeD(list: readonly Node[], tool: string, px: number, pz: number): number {
+  let d = Infinity;
+  for (const n of list) if (n.hp > 0 && TOOL_FOR[n.kind] === tool) d = Math.min(d, Math.hypot(n.x - px, n.z - pz));
+  return Math.min(MELEE, d);
+}
+
 describe('W9b nearResources: exactly the full scan', () => {
   const g = createGame({ seed: 7, worldV: 2 } as never);
   const st = g.state as unknown as { resources: Node[] };
@@ -66,6 +93,8 @@ describe('W9b nearResources: exactly the full scan', () => {
         expect(nearRes(nearResources(arr, x, z, 7.5), tool, x, z), `prompt ${q}`).toBe(want);
         expect(worker(nearResources(arr, x, z, 30), x, z), `worker ${q}`).toBe(worker(arr, x, z));
         expect(jac(nearResources(arr, x, z, 3.5), x, z), `jac ${q}`).toBe(jac(arr, x, z));
+        expect(gather(nearResources(arr, x, z, 6.5), tool, x, z), `gather ${q}`).toBe(gather(arr, tool, x, z));
+        expect(nodeD(nearResources(arr, x, z, MELEE), tool, x, z), `melee ${q}`).toBe(nodeD(arr, tool, x, z));
         if (want) found++;
       }
       // change the array the ways the game does: push a carcass next to a node, then remove a node with filter
