@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "check": "dialog opens",
+      "status": "PASS"
+    },
+    {
+      "check": "footer visible",
+      "status": "PASS",
+      "note": "{\"text\":\"вы даёте 18 · просите 5\",\"values\":\"18.0:5.5\"}"
+    },
+    {
+      "check": "RU give/ask wording",
+      "status": "PASS",
+      "note": "вы даёте 18 · просите 5"
+    },
+    {
+      "check": "no raw ↔ decimal pair as primary",
+      "status": "PASS",
+      "note": "вы даёте 18 · просите 5"
+    }
+  ],
+  "foot": {
+    "text": "вы даёте 18 · просите 5",
+    "values": "18.0:5.5"
+  },
+  "pass": 4
+}

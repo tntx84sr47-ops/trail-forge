@@ -236,6 +236,7 @@
   "dialog.stock": "Склад деревни",
   "dialog.offer": "Предложение",
   "dialog.exchange": "Обменять",
+  "dialog.give_ask": "вы даёте {g} · просите {a}",
   "dialog.overpay": "Вы отдаёте заметно больше, чем получаете",
   "dialog.hire_offer": "{days} дня за {amount} {key}",
   "dialog.hire_have": "У вас {n}",

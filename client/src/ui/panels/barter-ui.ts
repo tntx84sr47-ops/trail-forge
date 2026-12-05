@@ -94,7 +94,16 @@ export function tradeBodyHtml(o: TradeBodyOpts): string {
       <div><h4>${t('dialog.stock')}</h4>${stock || '—'}</div>
     </div>
     <div class="trade-bar">
-      <span class="${fair ? 'ok' : 'bad'}" data-barter-values="${check.valueGive.toFixed(1)}:${check.valueTake.toFixed(1)}">${check.valueGive.toFixed(1)} ↔ ${check.valueTake.toFixed(1)}</span>
+      <span class="${fair ? 'ok' : 'bad'}" data-barter-values="${check.valueGive.toFixed(1)}:${check.valueTake.toFixed(1)}" data-barter-footer="1">${barterFooterLabel(t, check.valueGive, check.valueTake)}</span>
       <button type="button" class="tr-go" data-tc="1" ${check.ok && any ? '' : 'disabled'}>${t('dialog.exchange')}</button>
     </div>${why}`;
+}
+
+/** WORLD G47 ask: «51.2 ↔ 2.7» → «you give 51 · ask 3» (whole coins). */
+export function barterFooterLabel(t: (key: string) => string, give: number, take: number): string {
+  const g = Math.round(give);
+  const a = Math.round(take);
+  const raw = t('dialog.give_ask');
+  if (raw === 'dialog.give_ask') return `${g} ↔ ${a}`;
+  return raw.replace('{g}', String(g)).replace('{a}', String(a));
 }

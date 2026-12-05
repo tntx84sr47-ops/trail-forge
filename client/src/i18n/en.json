@@ -236,6 +236,7 @@
   "dialog.stock": "Village stock",
   "dialog.offer": "Offer",
   "dialog.exchange": "Exchange",
+  "dialog.give_ask": "you give {g} · ask {a}",
   "dialog.overpay": "You give much more than you get",
   "dialog.hire_offer": "{days} days for {amount} {key}",
   "dialog.hire_have": "You have {n}",

@@ -961,6 +961,14 @@ ITEMS E08b/I11/audit asks: sawmill foot shows `jobQuote` (wood −N, coins −W,
 
 Result: **2 PASS / 0 FAIL**
 
+## G128 - barter footer give/ask
+
+WORLD G47 ask: trade-bar shows `dialog.give_ask` («вы даёте N · просите M» / «you give N · ask M») instead of decimals ↔. Spec `tests/e2e/g128-barter-footer.spec.ts`.
+
+- RU footer wording @956: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

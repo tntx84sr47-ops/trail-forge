@@ -4,6 +4,7 @@ import {
   barterRefuseToast,
   barterOverpay,
   barterGiveQty,
+  barterFooterLabel,
   tradeBodyHtml,
 } from '../client/src/ui/panels/barter-ui.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
@@ -57,5 +58,15 @@ describe('G47 barter-ui', () => {
     expect(html).toContain('data-barter-row="give:wood"');
     expect(html).not.toContain('data-barter-row="give:axe"');
     expect(html).toMatch(/data-barter-why="unfair"|data-barter-why="reserve"|data-barter-why="need"/);
+    expect(html).toContain('data-barter-footer="1"');
+  });
+
+  it('footer says give/ask whole values (WORLD G47 ask)', () => {
+    expect(barterFooterLabel((k) => (k === 'dialog.give_ask' ? 'you give {g} · ask {a}' : k), 51.2, 2.7)).toBe(
+      'you give 51 · ask 3',
+    );
+    expect(barterFooterLabel((k) => (k === 'dialog.give_ask' ? 'вы даёте {g} · просите {a}' : k), 51.2, 2.7)).toBe(
+      'вы даёте 51 · просите 3',
+    );
   });
 });
