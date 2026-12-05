@@ -16,6 +16,7 @@ import { mountBookUi } from './book-ui.ts';
 import { mountPackUi } from './pack-ui.ts';
 import { mountParcelUi } from './parcel-ui.ts';
 import { mountFamilyUi } from './family-ui.ts';
+import { mountTraderUi } from './trader-ui.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -37,6 +38,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const pack = mountPackUi(d.root, d.getGame, d.getProjector);
   const parcel = mountParcelUi(d.root, d.getGame);
   const family = mountFamilyUi(d.root, d.getGame);
+  const trader = mountTraderUi(d.root, d.getGame);
   return {
     update(g) {
       quest.update(g);
@@ -51,6 +53,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       pack.update(g);
       parcel.update(g);
       family.update(g);
+      trader.update(g);
     },
   };
 }

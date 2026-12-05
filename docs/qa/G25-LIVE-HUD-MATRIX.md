@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G18 - wandering trader price meter
+
+Spec `tests/e2e/g18-trader-meter.spec.ts`, evidence `docs/qa/g18-trader-meter.json`, `docs/shots/g18/`. Emulation 956x440 EN. Panel `trader-ui.ts` on `traderPriceMul` / `traderQuote` / `sellToTrader` (ITEMS E12b).
+
+- Chip near trader → meter 100% → Sell ×30 stone → meter drops + recovery hint → second batch pays less: **PASS**
+
+Result: **9 PASS / 0 FAIL**
+
 ## G17 - family shared store
 
 Spec `tests/e2e/g17-family-store.spec.ts`, evidence `docs/qa/g17-family-store.json`, `docs/shots/g17/`. Emulation 956x440 EN. Panel `family-ui.ts` on `familyPut` / `familyTake` (plain + coins + uid).

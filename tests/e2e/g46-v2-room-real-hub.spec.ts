@@ -8,7 +8,7 @@ import { SWIFT, APP, tap, centerOf } from './helpers/touch';
 
 /**
  * G46: real hub create/join for world v1 vs v2. Client G35 already sends worldV:2; this hits server/dist/tf2.mjs
- * (not a fake WebSocket). BLOCKED while hub ignores createRoom.worldV (Lead L14 / G46-HUB-WORLDV candidate).
+ * (not a fake WebSocket). L14 hub worldV is on main — unblocked.
  * Emulation only — not a physical iPhone.
  */
 const PORT = 3891;

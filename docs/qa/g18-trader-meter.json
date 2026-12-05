@@ -1,0 +1,48 @@
+{
+  "rows": [
+    {
+      "check": "trader found near player",
+      "status": "PASS"
+    },
+    {
+      "check": "trader chip visible near trader",
+      "status": "PASS"
+    },
+    {
+      "check": "chip shows price %",
+      "status": "PASS",
+      "note": "Trader 100%"
+    },
+    {
+      "check": "chip opens trader sheet",
+      "status": "PASS"
+    },
+    {
+      "check": "stone meter starts near 100%",
+      "status": "PASS",
+      "note": "100"
+    },
+    {
+      "check": "first Sell pays coins",
+      "status": "PASS",
+      "note": "{\"paid\":26,\"mul\":67,\"recText\":\"rec. ~41 min\",\"have\":30}"
+    },
+    {
+      "check": "after sale meter drops below 100%",
+      "status": "PASS",
+      "note": "{\"paid\":26,\"mul\":67,\"recText\":\"rec. ~41 min\",\"have\":30}"
+    },
+    {
+      "check": "recovery hint shown",
+      "status": "PASS",
+      "note": "rec. ~41 min"
+    },
+    {
+      "check": "second 30-stone sale pays less than first",
+      "status": "PASS",
+      "note": "{\"first\":26,\"second\":18}"
+    }
+  ],
+  "pass": 9,
+  "fail": 0
+}
