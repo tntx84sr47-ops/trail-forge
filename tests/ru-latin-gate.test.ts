@@ -18,7 +18,7 @@ function files(dir: string): string[] {
   });
 }
 
-describe('RU text has no English words', () => {
+describe('RU / EN text gate', () => {
   it('client/src/i18n/ru.json values', () => {
     const ru = JSON.parse(readFileSync('client/src/i18n/ru.json', 'utf8')) as Record<string, string>;
     const bad = Object.entries(ru).filter(([k, v]) => typeof v === 'string' && !v.startsWith('@canon') && !KEY_HINTS.has(k) && latin(v).length);
@@ -41,6 +41,25 @@ describe('RU text has no English words', () => {
       n++;
     }
     expect(n).toBeGreaterThan(5);
+    expect(bad).toEqual([]);
+  });
+
+  it('EN side: no Cyrillic in en.json or data "en" strings; every data ru/en pair is complete', () => {
+    const cyr = /[А-Яа-яЁё]/;
+    const en = JSON.parse(readFileSync('client/src/i18n/en.json', 'utf8')) as Record<string, string>;
+    expect(Object.entries(en).filter(([, v]) => typeof v === 'string' && cyr.test(v))).toEqual([]);
+    const bad: string[] = [];
+    const walk = (o: unknown, path: string) => {
+      if (Array.isArray(o)) o.forEach((v, i) => walk(v, `${path}[${i}]`));
+      else if (o && typeof o === 'object') {
+        const r = o as Record<string, unknown>;
+        if ('en' in r !== 'ru' in r) bad.push(`${path}: only ${'en' in r ? 'en' : 'ru'}`);
+        if (typeof r.ru === 'string' && !r.ru.trim()) bad.push(`${path}: empty ru`);
+        if (typeof r.en === 'string' && cyr.test(r.en)) bad.push(`${path}.en: ${r.en.slice(0, 80)}`);
+        for (const [k, v] of Object.entries(r)) walk(v, `${path}.${k}`);
+      }
+    };
+    for (const f of files('data')) walk(JSON.parse(readFileSync(f, 'utf8')), f);
     expect(bad).toEqual([]);
   });
 });
