@@ -146,6 +146,7 @@ describe('G05 search, filters and sort', () => {
   it('categories', () => {
     expect(categoryOf('axe')).toBe('tools');
     expect(categoryOf('bread')).toBe('food');
+    expect(categoryOf('vegetables')).toBe('food'); // I9 crop food
     expect(categoryOf('hide_vest')).toBe('gear');
     expect(categoryOf('wood')).toBe('materials');
     expect(visibleRows(rows, filt({ cat: 'tools' }), 'en').map((r) => r.itemId)).toEqual(['axe']);

@@ -3,11 +3,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { APP, SWIFT, centerOf, tap } from './helpers/touch';
 
 /**
- * G81: RU parental — menu/panel title «Семья и PIN» (+ «Профиль» if localized).
- * Body still has EN placeholders (Set PIN / Unlock) — Lead candidate filed.
+ * G81 / G118: RU parental — title «Семья и PIN» + body (WORLD panel-i18n).
  * Emulation 956x440 RU.
  */
-test('G81: RU parental panel title', async () => {
+test('G81: RU parental panel title and body', async () => {
   test.setTimeout(300_000);
   mkdirSync('docs/shots/g81', { recursive: true });
   mkdirSync('docs/qa', { recursive: true });
@@ -53,29 +52,40 @@ test('G81: RU parental panel title', async () => {
 
   await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), '[data-m="parental"]');
   await tap(cdp, await centerOf(page, '[data-m="parental"]'), 80);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(700);
 
-  // Fallback open
-  const open = await page.evaluate(() => (window as any).__tf.state.panel === 'parental');
-  if (!open) {
+  if ((await page.evaluate(() => (window as any).__tf.state.panel)) !== 'parental') {
     await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'parental' }));
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(500);
   }
+
+  // Wait for WORLD panel-i18n rewrite
+  await page.waitForFunction(() => {
+    const body = document.getElementById('panel')?.innerText ?? '';
+    return /Задать PIN|Открыть/.test(body) && !/Set PIN|Unlock/.test(body);
+  }, null, { timeout: 15_000 }).catch(() => null);
 
   const panel = await page.evaluate(() => {
     const root = document.getElementById('panel') || document.querySelector('.panel');
     const h = root?.querySelector('h3')?.textContent ?? '';
-    const body = root?.innerText?.slice(0, 400) ?? '';
-    const hasSetPin = /Set PIN/.test(body);
-    const hasUnlock = /Unlock/.test(body);
-    const profile = /Профиль|Profile/.test(body);
-    return { h, body, hasSetPin, hasUnlock, profile, panel: (window as any).__tf.state.panel };
+    const body = root?.innerText?.slice(0, 800) ?? '';
+    return {
+      h,
+      body,
+      hasSetPinRu: /Задать PIN/.test(body),
+      hasUnlockRu: /Открыть/.test(body),
+      hasQuiet: /Тихие часы/.test(body),
+      hasEn: /Set PIN|Unlock|Quiet|Break min/.test(body),
+      profile: /Профиль|Profile/.test(body),
+      panel: (window as any).__tf.state.panel,
+    };
   });
   rec('panel parental', panel.panel === 'parental', String(panel.panel));
   rec('h3 Семья и PIN', /Семья и PIN/.test(panel.h), panel.h);
   rec('Профиль label', panel.profile, panel.body.slice(0, 80));
-  // Document known EN body (not a fail — Lead owns hud parental body)
-  rec('known EN body present', panel.hasSetPin || panel.hasUnlock, panel.hasSetPin ? 'Set PIN' : panel.hasUnlock ? 'Unlock' : 'localized?');
+  rec('body Задать PIN', panel.hasSetPinRu, panel.body.slice(0, 120));
+  rec('body Открыть / Тихие часы', panel.hasUnlockRu || panel.hasQuiet, panel.body.slice(0, 160));
+  rec('no EN Set PIN/Unlock', !panel.hasEn, panel.hasEn ? 'EN left' : 'ok');
   await page.screenshot({ path: 'docs/shots/g81/956x440-ru-parental.png' });
 
   writeFileSync(

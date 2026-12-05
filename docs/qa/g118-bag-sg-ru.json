@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "panel inventory",
+      "status": "PASS"
+    },
+    {
+      "check": "data-items-sg on bag cell",
+      "status": "PASS",
+      "note": "{\"hasSg\":true,\"sg\":\"swift\",\"text\":\"1Топор Быстрый\",\"panel\":\"inventory\"}"
+    },
+    {
+      "check": "sg label visible",
+      "status": "PASS",
+      "note": "1Топор Быстрый"
+    },
+    {
+      "check": "vegetables in bag",
+      "status": "PASS"
+    }
+  ],
+  "bag": {
+    "hasSg": true,
+    "sg": "swift",
+    "text": "1Топор Быстрый",
+    "panel": "inventory"
+  }
+}

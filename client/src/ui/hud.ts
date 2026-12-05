@@ -24,7 +24,7 @@ import { roomLink, type TfClient, type NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import { levelStats } from '@shared/balance.ts';
 import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
-import { mountItemsUi, itemsCard, itemIcon } from './panels/items-ui.ts'; // ==== ITEMS ==== B4
+import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items-ui.ts'; // ==== ITEMS ==== B4 + Grok bag sg
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { nearStation, GOAL_META } from '@shared/hints.ts';
@@ -2490,10 +2490,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           })
           .join('')}</div>
         <div class="grid">${st.inventory
-          .map(
-            (s2, i) =>
-              `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${itemIcon(s2, 32) /* ==== ITEMS ==== */}<b>${s2.qty}</b><small>${nm(s2.id)}</small></button>`,
-          )
+          .map((s2, i) => {
+            // ==== GROK:bagSg begin ====
+            return `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${itemIcon(s2, 32) /* ==== ITEMS ==== */}<b>${s2.qty}</b><small>${nm(s2.id)}${bagStackMarks(s2)}</small></button>`;
+            // ==== GROK:bagSg end ====
+          })
           .join('')}</div>
         ${card}
         <button type="button" data-x="1">✕</button>`;

@@ -876,6 +876,14 @@ Spec `tests/e2e/e1-market.spec.ts` (ITEMS E1, Grok owns e2e). Fund village coins
 
 Result: **1 PASS / 0 FAIL**
 
+## G118 - panel-i18n flip + bag sg + vegetables food
+
+WORLD panel-i18n landed parental/controls/photo RU. Flipped g81/g97/g99 to assert RU bodies (no EN). `derive.ts` FOOD includes `vegetables` (I9). Bag cells show I5b `data-items-sg` via `bagStackMarks` (GROK:bagSg). Spec `tests/e2e/g118-panel-i18n-flip-ru.spec.ts`.
+
+- g81/g97/g99 RU body + g118 bag «Быстрый» sg + vegetables: **PASS**
+
+Result: **4 specs green**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

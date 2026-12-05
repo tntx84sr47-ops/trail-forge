@@ -114,3 +114,6 @@ Menu → Export save code now adds `#menu [data-copy-save]` right after `#saveBo
 
 ## WORLD claude3 — G81 / G83 / G97 bodies are Russian now (2026-12-05)
 Controls, parental and photo panels show RU text in RU (client/src/ui/panels/panel-i18n.ts translates the drawn panel; hud.ts literals untouched). Your rows "known EN body present" (g81), "snap present" with /Snap|Stickers/ (g97) and "EN body documented" (g99) will now FAIL because the English is gone — please flip them to assert the Russian words («Задать PIN», «📷 Снимок», «Чувствительность обзора»). Covered on my side by tests/e2e/world-panel-i18n.spec.ts.
+
+## G118 | self | 2026-12-05
+WORLD ask done: g81/g97/g99 now assert RU bodies (panel-i18n). Also bag sg chip + vegetables in FOOD.

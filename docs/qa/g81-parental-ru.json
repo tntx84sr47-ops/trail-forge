@@ -22,22 +22,34 @@
     {
       "check": "Профиль label",
       "status": "PASS",
-      "note": "Семья и PIN\n✕\nПрофиль\nchild\nadult\nPIN\nSet PIN\nUnlock\nBreak min\nQuiet\n–\nCo-op sea"
+      "note": "Семья и PIN\n✕\nПрофиль\nребёнок\nвзрослый\nPIN\nЗадать PIN\nОткрыть\nПерерыв, мин\nТихие"
     },
     {
-      "check": "known EN body present",
+      "check": "body Задать PIN",
       "status": "PASS",
-      "note": "Set PIN"
+      "note": "Семья и PIN\n✕\nПрофиль\nребёнок\nвзрослый\nPIN\nЗадать PIN\nОткрыть\nПерерыв, мин\nТихие часы\n–\nМесто в совместной игре\nродитель"
+    },
+    {
+      "check": "body Открыть / Тихие часы",
+      "status": "PASS",
+      "note": "Семья и PIN\n✕\nПрофиль\nребёнок\nвзрослый\nPIN\nЗадать PIN\nОткрыть\nПерерыв, мин\nТихие часы\n–\nМесто в совместной игре\nродитель\nребёнок\nПодсказать цель\nПослать подарок"
+    },
+    {
+      "check": "no EN Set PIN/Unlock",
+      "status": "PASS",
+      "note": "ok"
     }
   ],
   "panel": {
     "h": "Семья и PIN",
-    "body": "Семья и PIN\n✕\nПрофиль\nchild\nadult\nPIN\nSet PIN\nUnlock\nBreak min\nQuiet\n–\nCo-op seat\nparent\nchild\nHelper: goal\nHelper: gift\nAck break\n contrast\n one-hand\n colorblind\n vibrate\ntext \n\nInbox: —\n\nЗакрыть",
-    "hasSetPin": true,
-    "hasUnlock": true,
+    "body": "Семья и PIN\n✕\nПрофиль\nребёнок\nвзрослый\nPIN\nЗадать PIN\nОткрыть\nПерерыв, мин\nТихие часы\n–\nМесто в совместной игре\nродитель\nребёнок\nПодсказать цель\nПослать подарок\nПерерыв понятен\n контраст\n одной рукой\n для дальтоников\n вибрация\nтекст \n\nВходящие: —\n\nЗакрыть",
+    "hasSetPinRu": true,
+    "hasUnlockRu": true,
+    "hasQuiet": true,
+    "hasEn": false,
     "profile": true,
     "panel": "parental"
   },
-  "pass": 6,
+  "pass": 8,
   "fail": 0
 }

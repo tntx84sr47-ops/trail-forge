@@ -14,19 +14,27 @@
       "note": "Фоторежим"
     },
     {
-      "check": "snap present",
+      "check": "Снимок",
       "status": "PASS",
-      "note": "📷 Snap"
+      "note": "📷 Снимок"
+    },
+    {
+      "check": "Наклейки",
+      "status": "PASS",
+      "note": "Фоторежим\n✕\nпростая\nдуб\nлуна\nтропа\n🌲\n🐴\n🌙\n⭐\n🏕️\n🦋\n\nНаклейки: —\n\n📷 Снимок\n✕\nЗакрыть"
+    },
+    {
+      "check": "no EN Snap/Stickers",
+      "status": "PASS",
+      "note": "Фоторежим\n✕\nпростая\nдуб\nлуна\nтропа\n🌲\n🐴\n🌙\n⭐\n🏕️\n🦋\n\nНаклейки: —\n\n📷 Снимок\n✕\nЗакрыть"
     }
   ],
   "photo": {
     "h": "Фоторежим",
-    "snap": "📷 Snap",
-    "hint": "Stickers: —",
+    "snap": "📷 Снимок",
     "panel": "photo",
-    "text": "Фоторежим\n✕\nplain\noak\nmoon\ntrail\n🌲\n🐴\n🌙\n⭐\n🏕️\n🦋\n\nStickers: —\n\n📷 Snap\n✕\nЗакрыть"
+    "text": "Фоторежим\n✕\nпростая\nдуб\nлуна\nтропа\n🌲\n🐴\n🌙\n⭐\n🏕️\n🦋\n\nНаклейки: —\n\n📷 Снимок\n✕\nЗакрыть"
   },
-  "note": "photo body Snap/Stickers still EN — Lead GROK:photo candidate",
-  "pass": 4,
+  "pass": 6,
   "fail": 0
 }

@@ -125,10 +125,14 @@ export function sgName(id: string, sg: Sidegrade | undefined): string {
   const v = t(k);
   return v !== k ? v : t(`items.sg.${sg ?? 'plain'}`);
 }
-const sgChip = (r: InvStack) => {
+/** I5b: variant chip — used on the item card and (via bagStackMarks) bag cells. */
+export const sgChip = (r: InvStack) => {
   const sg = sgOf(r.id, r.sg);
   return sg ? ` <span class="ix-sg" data-items-sg="${sg}">${esc(sgName(r.id, sg))}</span>` : '';
 };
+
+/** Compact marks for a bag cell (hud.ts can append after itemIcon). Grade name is already in the icon aria; sg is visible. */
+export const bagStackMarks = (r: InvStack): string => sgChip(r);
 const pct = (f: number, lowerIsBetter = false) => {
   const d = Math.round((f - 1) * 100);
   return d === 0 ? '' : `<span class="${(d > 0) !== lowerIsBetter ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}%</span>`;

@@ -21,7 +21,7 @@ export const unitsOf = (rows: readonly StRow[]): number => rows.reduce((n, r) =>
 
 export type Category = 'all' | 'materials' | 'tools' | 'gear' | 'food';
 export const CATEGORIES: Category[] = ['all', 'materials', 'tools', 'gear', 'food'];
-const FOOD = new Set(['meat', 'bread', 'flour', 'jerky', 'feed', 'water_skin', 'bandage']);
+const FOOD = new Set(['meat', 'bread', 'flour', 'jerky', 'feed', 'water_skin', 'bandage', 'vegetables']);
 const GEAR = new Set(['cloth_hat', 'hide_vest', 'hide_pants', 'leather_gloves', 'trail_boots', 'ranger_bag']);
 export function categoryOf(itemId: string): Exclude<Category, 'all'> {
   if (ITEM_DEFS[itemId]?.tool) return 'tools';
