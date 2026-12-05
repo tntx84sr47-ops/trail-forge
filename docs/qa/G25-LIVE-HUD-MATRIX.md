@@ -250,3 +250,11 @@ Spec `tests/e2e/g13-sawmill-panel.spec.ts`, evidence `docs/qa/g13-sawmill-panel.
 - Team → Guard sets `jacqueline.mode=guard`: **PASS**
 
 Result: **7 PASS / 0 FAIL**
+
+## G14 - village work-order board (woView)
+
+Spec `tests/e2e/g14-work-board.spec.ts`, evidence `docs/qa/g14-work-board.json`, `docs/shots/g14/`. Emulation 956x440 EN.
+
+- Board chip near village → sheet from `woView` → Post (escrow) → Cancel (refund): **PASS**
+
+Result: **4 PASS / 0 FAIL**

@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "check": "board chip visible near village",
+      "status": "PASS"
+    },
+    {
+      "check": "chip opens work board",
+      "status": "PASS"
+    },
+    {
+      "check": "Post escrows pay and lists order",
+      "status": "PASS",
+      "note": "{\"coins\":160,\"orders\":1,\"esc\":40,\"item\":\"plank\",\"row\":true}"
+    },
+    {
+      "check": "Cancel refunds escrow",
+      "status": "PASS",
+      "note": "{\"coins\":200,\"orders\":0}"
+    }
+  ],
+  "pass": 4,
+  "fail": 0
+}

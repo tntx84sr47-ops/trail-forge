@@ -11,6 +11,7 @@ import { mountExplorerUi } from './explorer-ui.ts';
 import { mountLandmarkUi } from './landmark-ui.ts';
 import { mountQuestUi, type Projector } from './quest-ui.ts';
 import { mountSawmillUi } from './sawmill-ui.ts';
+import { mountBoardUi } from './board-ui.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -27,6 +28,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const landmarks = mountLandmarkUi(d.root, d.getProjector);
   const explorer = mountExplorerUi(d.panelEl, d.getGame);
   const sawmill = mountSawmillUi(d.root, d.getGame);
+  const board = mountBoardUi(d.root, d.getGame);
   return {
     update(g) {
       quest.update(g);
@@ -36,6 +38,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       landmarks.update(g);
       explorer.update(g);
       sawmill.update(g);
+      board.update(g);
     },
   };
 }
