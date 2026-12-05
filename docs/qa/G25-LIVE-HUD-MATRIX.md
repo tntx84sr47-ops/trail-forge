@@ -901,6 +901,15 @@ ITEMS E11b ask: board freight quote posts `dur` and shows `~N min`; offers get *
 
 Result: **1 PASS / 0 FAIL**
 
+
+## G121 - toast RU sweep gate
+
+WORLD ask: toast log hook feeds the Latin-word check. `mountToastLog` → `window.__tfToastLog` (live #toast/#toastStack/#pn-toast + preview of toast.* via t()). Spec `tests/e2e/g121-toast-ru-sweep.spec.ts`.
+
+- live toasts + preview 272 toast.* keys RU: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
