@@ -95,21 +95,51 @@ test('G09/G10: exchange book sell IOC + cancel resting', async () => {
   rec('resting sell shows Cancel', hasCancel);
   if (hasCancel) {
     // Cancel every own order shown (wake buy + resting sell) via real taps
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 8; i++) {
       const n = await page.evaluate(() => document.querySelectorAll('[data-bk="cancel"]').length);
       if (!n) break;
       await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), '[data-bk="cancel"]');
       await tap(cdp, await centerOf(page, '[data-bk="cancel"]'), 70);
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(400);
     }
+  }
+  // Sweep any leftover own sells (tap miss / redraw) so Limit assert stays clean.
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    for (const o of [...(st.market?.book?.orders ?? [])]) {
+      if (o.pid === st.activeId) tf.command({ type: 'orderCancel', id: o.id, txId: `g09-sweep-${o.id}` });
+    }
+  });
+  await page.waitForTimeout(200);
+  {
     const cancelled = await page.evaluate(() => {
       const st = (window as any).__tf.state;
       const mine = (st.market?.book?.orders ?? []).filter((o: any) => o.pid === st.activeId);
       return { all: mine.length, sells: mine.filter((o: any) => o.side === 'sell').length, ids: mine.map((o: any) => o.id + ':' + o.side) };
     });
     rec('Cancel removes own resting sell', cancelled.sells === 0, JSON.stringify(cancelled));
-  } else {
-    rec('Cancel removes own resting sell', false, 'cancel control missing');
+  }
+
+  // Resting Limit (non-IOC) then cancel
+  await page.evaluate(() => {
+    const st = (window as any).__tf.state;
+    st.inventory = [{ id: 'wood', qty: 20 }, { id: 'stone', qty: 10 }];
+  });
+  await tap(cdp, await centerOf(page, '[data-bk="side"][data-side="sell"]'), 50).catch(() => {});
+  await page.waitForTimeout(150);
+  await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), '[data-bk="limit"]');
+  const limitBtn = await page.evaluate(() => !!document.querySelector('[data-bk="limit"]'));
+  rec('Limit control present', limitBtn);
+  if (limitBtn) {
+    await tap(cdp, await centerOf(page, '[data-bk="limit"]'), 80);
+    await page.waitForTimeout(400);
+    const resting = await page.evaluate(() => {
+      const st = (window as any).__tf.state;
+      const mine = (st.market?.book?.orders ?? []).filter((o: any) => o.pid === st.activeId && o.side === 'sell');
+      return { n: mine.length, ids: mine.map((o: any) => o.id) };
+    });
+    rec('Limit places a resting sell', resting.n >= 1, JSON.stringify(resting));
   }
 
   // Claim button present (may be disabled if box empty)

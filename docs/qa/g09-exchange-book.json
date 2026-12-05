@@ -24,11 +24,20 @@
       "note": "{\"all\":0,\"sells\":0,\"ids\":[]}"
     },
     {
+      "check": "Limit control present",
+      "status": "PASS"
+    },
+    {
+      "check": "Limit places a resting sell",
+      "status": "PASS",
+      "note": "{\"n\":1,\"ids\":[\"O10\"]}"
+    },
+    {
       "check": "Claim control present on panel",
       "status": "PASS",
       "note": "{\"present\":true,\"disabled\":false}"
     }
   ],
-  "pass": 6,
+  "pass": 8,
   "fail": 0
 }

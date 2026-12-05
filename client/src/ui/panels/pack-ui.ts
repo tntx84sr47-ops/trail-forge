@@ -5,6 +5,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import {
+  PACK_MIN_DIST,
   PACK_UNITS,
   STOCK_ITEM,
   type TradeKey,
@@ -24,6 +25,31 @@ export interface PackUi {
 function vName(g: Game, id: string): string {
   const n = villageMarket(g.state, id)?.name;
   return n ? L(n.ru, n.en) : id;
+}
+
+/** Best delivery village for a pack already on the back (source stock no longer matters). */
+function packDestHint(g: Game, pack: { key: string; from: string; qty: number }): { to: string; dist: number; payout: number; funded: boolean } | null {
+  const from = villageMarket(g.state, pack.from);
+  if (!from) return null;
+  let best: { to: string; dist: number; payout: number; funded: boolean } | null = null;
+  for (const v of g.state.villages) {
+    if (v.id === pack.from) continue;
+    const to = villageMarket(g.state, v.id);
+    if (!to) continue;
+    const dist = Math.hypot(from.center.x - to.center.x, from.center.z - to.center.z);
+    if (dist < PACK_MIN_DIST) continue;
+    const payout = Math.floor(packPayout(from, to, pack.key as TradeKey, pack.qty));
+    const funded = to.stock.coins >= payout;
+    const row = { to: v.id, dist: Math.round(dist), payout, funded };
+    if (
+      !best ||
+      Number(row.funded) > Number(best.funded) ||
+      (row.funded === best.funded && (row.payout > best.payout || (row.payout === best.payout && row.dist < best.dist)))
+    ) {
+      best = row;
+    }
+  }
+  return best;
 }
 
 export function mountPackUi(root: HTMLElement, getGame: () => Game): PackUi {
@@ -165,7 +191,14 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game): PackUi {
       const pack = g.state.market.packs[g.state.activeId];
       const near = marketNear(g.state);
       const show = !!(pack || near);
-      chip.textContent = pack ? L('Пак', 'Pack') : L('Доставка', 'Haul');
+      if (pack) {
+        const hint = packDestHint(g, pack);
+        chip.textContent = hint ? `${L('Пак', 'Pack')} → ${vName(g, hint.to)}` : L('Пак', 'Pack');
+        chip.title = hint ? `${vName(g, hint.to)} · ${hint.dist}m · ${hint.payout}¢${hint.funded ? '' : ` · ${L('нет монет', 'unfunded')}`}` : '';
+      } else {
+        chip.textContent = L('Доставка', 'Haul');
+        chip.title = '';
+      }
       chip.classList.toggle('hauling', !!pack);
       chip.hidden = !(show && sheet.hidden);
       if (open) {

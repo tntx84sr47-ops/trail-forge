@@ -90,9 +90,17 @@ test('G11: pack haul buy → deliver between villages', async () => {
   const bought = await page.evaluate(() => {
     const st = (window as any).__tf.state;
     const p = st.market?.packs?.[st.activeId];
-    return { has: !!p, key: p?.key, from: p?.from, coins: st.coins, chip: document.getElementById('tf-pack-chip')?.textContent };
+    // Close sheet so the haul chip is visible with destination hint.
+    document.querySelector('[data-pk="x"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return { has: !!p, key: p?.key, from: p?.from, coins: st.coins };
+  });
+  await page.waitForTimeout(400);
+  const chipHint = await page.evaluate(() => {
+    const c = document.getElementById('tf-pack-chip');
+    return { text: c?.textContent ?? '', hidden: !!c?.hidden, title: c?.title ?? '' };
   });
   rec('Buy loads a pack on the player', bought.has && bought.from === setup.from, JSON.stringify(bought));
+  rec('haul chip shows destination hint', !chipHint.hidden && chipHint.text.includes('→'), JSON.stringify(chipHint));
   await page.screenshot({ path: 'docs/shots/g11/956x440-en-pack-hauling.png' });
 
   // Walk to destination market

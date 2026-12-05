@@ -144,6 +144,28 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
       sig = '';
       return render(g);
     }
+    if (act === 'limit') {
+      // Resting limit at ±1 tick from top of book (or last quote), not IOC — G10 place path.
+      const view = exchangeView(g.state, g.state.activeId, hub, item, { side, qty });
+      const top = side === 'buy' ? view.depth.bids[0]?.price ?? view.depth.asks[0]?.price : view.depth.asks[0]?.price ?? view.depth.bids[0]?.price;
+      const px = Math.max(1, (top ?? lastQuoteLimit ?? 100) + (side === 'buy' ? -1 : 1));
+      if (side === 'sell' && view.me.have < qty) {
+        localToast(L('Не хватает товара', 'Not enough goods'));
+        return;
+      }
+      const ok = g.command({
+        type: 'orderPlace',
+        villageId: hub,
+        side,
+        item,
+        qty,
+        price: px,
+        txId: txId(g.state.activeId),
+      });
+      if (!ok) localToast(L('Лимит отклонён', 'Limit order rejected'));
+      sig = '';
+      return render(g);
+    }
     if (act === 'cancel') {
       g.command({ type: 'orderCancel', id: el.dataset.id!, txId: txId(g.state.activeId) });
       sig = '';
@@ -272,9 +294,9 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
       <div class="tf-book-foot">
         <button type="button" class="tf-book-go buy" data-bk="buy" ${far ? 'disabled' : ''}>${L('Купить IOC', 'Buy IOC')}</button>
         <button type="button" class="tf-book-go sell" data-bk="sell" ${far ? 'disabled' : ''}>${L('Продать IOC', 'Sell IOC')}</button>
+        <button type="button" class="tf-book-go limit" data-bk="limit" ${far ? 'disabled' : ''}>${L('Лимит', 'Limit')}</button>
         <button type="button" class="tf-book-go claim" data-bk="claim" ${far || boxN <= 0 ? 'disabled' : ''}>${L('Забрать', 'Claim')}</button>
       </div>`;
-    void lastQuoteLimit;
   }
 
   return {

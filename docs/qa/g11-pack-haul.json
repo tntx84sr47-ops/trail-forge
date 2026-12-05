@@ -21,7 +21,12 @@
     {
       "check": "Buy loads a pack on the player",
       "status": "PASS",
-      "note": "{\"has\":true,\"key\":\"stone\",\"from\":\"lakeside\",\"coins\":4791,\"chip\":\"Pack\"}"
+      "note": "{\"has\":true,\"key\":\"stone\",\"from\":\"lakeside\",\"coins\":4791}"
+    },
+    {
+      "check": "haul chip shows destination hint",
+      "status": "PASS",
+      "note": "{\"text\":\"Pack → Ridge\",\"hidden\":false,\"title\":\"Ridge · 229m · 178¢\"}"
     },
     {
       "check": "Deliver control ready at dest",
@@ -31,7 +36,7 @@
     {
       "check": "Deliver clears pack and pays coins",
       "status": "PASS",
-      "note": "{\"bought\":{\"has\":true,\"key\":\"stone\",\"from\":\"lakeside\",\"coins\":4791,\"chip\":\"Pack\"},\"done\":{\"pack\":null,\"coins\":4969}}"
+      "note": "{\"bought\":{\"has\":true,\"key\":\"stone\",\"from\":\"lakeside\",\"coins\":4791},\"done\":{\"pack\":null,\"coins\":4969}}"
     }
   ],
   "setup": {
@@ -41,6 +46,6 @@
     "coins": 5000,
     "woodFrom": 36
   },
-  "pass": 7,
+  "pass": 8,
   "fail": 0
 }

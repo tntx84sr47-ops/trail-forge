@@ -210,6 +210,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-book-go.buy { background: #3a5a40; border-color: #9ec27a; }
 .tf-book-go.sell { background: #5a3a3a; border-color: #ff9a92; }
 .tf-book-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
+.tf-book-go.limit { background: #2a3548; border-color: #8aa4c8; font-size: 13px; }
 .tf-book-go:disabled { opacity: .45; }
 
 /* G11 pack haul / delivery */
