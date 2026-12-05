@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "check": "exchange chip visible at hub",
+      "status": "PASS",
+      "note": "{\"hub\":\"lakeside\",\"coins\":498,\"wood\":40,\"npcBids\":1,\"bidQty\":11}"
+    },
+    {
+      "check": "chip opens exchange sheet",
+      "status": "PASS"
+    },
+    {
+      "check": "Sell IOC spends wood and pays coins (NPC bid fill)",
+      "status": "PASS",
+      "note": "{\"setup\":{\"hub\":\"lakeside\",\"coins\":498,\"wood\":40,\"npcBids\":1,\"bidQty\":11},\"afterSell\":{\"wood\":30,\"coins\":606,\"mineSell\":0,\"mineSellQty\":0}}"
+    },
+    {
+      "check": "resting sell shows Cancel",
+      "status": "PASS"
+    },
+    {
+      "check": "Cancel removes own resting sell",
+      "status": "PASS",
+      "note": "{\"all\":0,\"sells\":0,\"ids\":[]}"
+    },
+    {
+      "check": "Claim control present on panel",
+      "status": "PASS",
+      "note": "{\"present\":true,\"disabled\":false}"
+    }
+  ],
+  "pass": 6,
+  "fail": 0
+}

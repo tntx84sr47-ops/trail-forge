@@ -258,3 +258,14 @@ Spec `tests/e2e/g14-work-board.spec.ts`, evidence `docs/qa/g14-work-board.json`,
 - Board chip near village → sheet from `woView` → Post (escrow) → Cancel (refund): **PASS**
 
 Result: **4 PASS / 0 FAIL**
+
+## G09/G10 - live exchange book (exchangeView)
+
+Spec `tests/e2e/g09-exchange-book.spec.ts`, evidence `docs/qa/g09-exchange-book.json`, `docs/shots/g09/`. Emulation 956x440 EN. Panel `client/src/ui/panels/book-ui.ts` on ITEMS `exchangeView` / `orderFromQuote` / BookCommand (no mock lab).
+
+- Hub chip → sheet with depth + quote: **PASS**
+- Sell IOC into NPC bid (E07): wood down, coins up: **PASS**
+- Resting sell Cancel: **PASS**
+- Claim control present: **PASS**
+
+Result: **6 PASS / 0 FAIL**

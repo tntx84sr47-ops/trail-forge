@@ -1,0 +1,243 @@
+/**
+ * G09/G10: live Trail Exchange panel on ITEMS exchangeView (E06) + BookCommand.
+ * Near a hub: depth, quote, IOC Buy/Sell via orderFromQuote, cancel open orders, claim hub box.
+ * No client price authority — quotes come only from exchangeView.
+ */
+import type { Game } from '@shared/types.ts';
+import {
+  BOOK_ITEMS,
+  type BookItem,
+  type Side,
+  exchangeHubs,
+  exchangeView,
+  orderFromQuote,
+} from '@shared/orderbook.ts';
+import { gi } from '../gicon';
+import { L, esc, localToast, nameOf, txId } from './text.ts';
+
+export interface BookUi {
+  update(game: Game): void;
+}
+
+const money = (hundredths: number): string => (hundredths / 100).toFixed(2);
+
+export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.id = 'tf-book-chip';
+  chip.className = 'tf-book-chip';
+  chip.hidden = true;
+  const sheet = document.createElement('div');
+  sheet.id = 'tf-book';
+  sheet.className = 'tf-book';
+  sheet.hidden = true;
+  sheet.setAttribute('role', 'dialog');
+  root.append(chip, sheet);
+
+  let open = false;
+  let hub = '';
+  let item: BookItem = 'wood';
+  let side: Side = 'buy';
+  let qty = 10;
+  let sig = '';
+  let lastQuoteLimit: number | null = null;
+
+  const close = () => {
+    open = false;
+    sheet.hidden = true;
+    sig = '';
+  };
+
+  chip.addEventListener('click', () => {
+    const g = getGame();
+    const hubs = exchangeHubs(g.state);
+    hub = hubs.find((h) => exchangeView(g.state, g.state.activeId, h, item).hub.near) ?? hubs[0] ?? '';
+    if (!hub) return;
+    open = true;
+    sheet.hidden = false;
+    sig = '';
+    render(g);
+  });
+
+  sheet.addEventListener('click', (ev) => {
+    const el = (ev.target as HTMLElement).closest('[data-bk]') as HTMLElement | null;
+    if (!el) return;
+    const g = getGame();
+    const act = el.dataset.bk!;
+    if (act === 'x') return close();
+    if (act === 'hub') {
+      hub = el.dataset.id || hub;
+      sig = '';
+      return render(g);
+    }
+    if (act === 'item') {
+      item = (el.dataset.id as BookItem) || item;
+      sig = '';
+      return render(g);
+    }
+    if (act === 'side') {
+      side = el.dataset.side === 'sell' ? 'sell' : 'buy';
+      sig = '';
+      return render(g);
+    }
+    if (act === 'qty') {
+      qty = Math.max(1, Math.min(200, Number(el.dataset.n) || qty));
+      sig = '';
+      return render(g);
+    }
+    if (act === 'buy' || act === 'sell') {
+      side = act;
+      const view = exchangeView(g.state, g.state.activeId, hub, item, { side, qty });
+      const q = view.quote;
+      if (!q || q.noLiquidity || q.filled <= 0) {
+        localToast(L('Нет ликвидности по этой цене', 'No liquidity at this quote'));
+        sig = '';
+        return render(g);
+      }
+      // IOC limit that covers the quoted fill (prices are hundredths).
+      const asks = view.depth.asks.map((l) => l.price);
+      const bids = view.depth.bids.map((l) => l.price);
+      const lim =
+        side === 'buy'
+          ? Math.max(q.best ?? 1, Math.ceil(q.gross / Math.max(1, q.filled)) + 1, ...(asks.length ? asks : [1]))
+          : Math.max(1, Math.min(q.best ?? 1, Math.floor(q.gross / Math.max(1, q.filled)) || 1, ...(bids.length ? bids : [1])));
+      lastQuoteLimit = lim;
+      const cmd = orderFromQuote(view, lim, txId(g.state.activeId));
+      if (!cmd) {
+        localToast(L('Котировка устарела', 'Quote went stale'));
+        sig = '';
+        return render(g);
+      }
+      const ok = g.command(cmd);
+      if (!ok) localToast(L('Ордер отклонён', 'Order rejected'));
+      sig = '';
+      return render(g);
+    }
+    if (act === 'cancel') {
+      g.command({ type: 'orderCancel', id: el.dataset.id!, txId: txId(g.state.activeId) });
+      sig = '';
+      return render(g);
+    }
+    if (act === 'claim') {
+      g.command({ type: 'orderClaim', villageId: hub, txId: txId(g.state.activeId) });
+      sig = '';
+      return render(g);
+    }
+  });
+
+  function render(g: Game): void {
+    if (!open || !hub) return;
+    const hubs = exchangeHubs(g.state);
+    if (!hubs.includes(hub)) {
+      hub = hubs[0] ?? '';
+      if (!hub) return close();
+    }
+    const view = exchangeView(g.state, g.state.activeId, hub, item, { side, qty });
+    if (!view.hub.isHub) {
+      // still show, but note
+    }
+    const next = JSON.stringify({
+      hub,
+      item,
+      side,
+      qty,
+      rev: view.rev,
+      depth: view.depth,
+      me: view.me,
+      quote: view.quote,
+      last: view.last.slice(0, 5),
+      near: view.hub.near,
+    });
+    if (next === sig) return;
+    sig = next;
+
+    const asks = view.depth.asks
+      .slice(0, 5)
+      .map((l) => `<li class="ask"><span>${money(l.price)}</span><b>${l.qty}</b></li>`)
+      .join('');
+    const bids = view.depth.bids
+      .slice(0, 5)
+      .map((l) => `<li class="bid"><span>${money(l.price)}</span><b>${l.qty}</b></li>`)
+      .join('');
+    const q = view.quote;
+    const qLine = !q
+      ? ''
+      : q.noLiquidity || q.filled <= 0
+        ? `<p class="tf-book-note">${L('Нет встречных заявок', 'No opposing liquidity')}</p>`
+        : `<p class="tf-book-quote" data-quote="${q.side}">${q.side === 'buy' ? L('Купить', 'Buy') : L('Продать', 'Sell')}
+            ${q.filled}/${q.qty} · VWAP ${money(q.vwap)} · ${L('к оплате', 'net')} ${money(q.net)}
+            ${q.slippage ? ` · slip ${q.slippage.toFixed?.(1) ?? q.slippage}` : ''}</p>`;
+
+    const orders =
+      view.me.orders.length === 0
+        ? `<p class="tf-book-muted">${L('Своих ордеров нет', 'No open orders')}</p>`
+        : view.me.orders
+            .map(
+              (o) => `<div class="tf-book-ord" data-oid="${esc(o.id)}">
+                <span>${o.side === 'buy' ? '▲' : '▼'} ${esc(o.item)} ${money(o.price)} · ${o.filled}/${o.q0}</span>
+                <button type="button" data-bk="cancel" data-id="${esc(o.id)}">${L('Снять', 'Cancel')}</button>
+              </div>`,
+            )
+            .join('');
+
+    const boxN = Object.values(view.me.box).reduce((a, n) => a + n, 0);
+    const box = Object.entries(view.me.box)
+      .map(([id, n]) => `${gi(id)} ${esc(nameOf(id))} ×${n}`)
+      .join(' · ');
+    const hubName = view.hub.name ? L(view.hub.name.ru, view.hub.name.en) : hub;
+    const far = !view.hub.near;
+
+    sheet.innerHTML = `
+      <div class="tf-book-head">
+        <h3>📈 ${L('Биржа', 'Exchange')}</h3>
+        <span class="${far ? 'bad' : 'ok'}">${far ? L('далеко', 'far') : L('на хабе', 'at hub')} · ${esc(hubName)}</span>
+        <button type="button" class="tf-book-x" data-bk="x" aria-label="close">✕</button>
+      </div>
+      <div class="tf-book-scroll">
+        <div class="tf-book-row">${hubs
+          .map((h) => {
+            const n = exchangeView(g.state, g.state.activeId, h, item).hub.name;
+            const label = n ? L(n.ru, n.en) : h;
+            return `<button type="button" class="${h === hub ? 'on' : ''}" data-bk="hub" data-id="${esc(h)}">${esc(label)}</button>`;
+          })
+          .join('')}</div>
+        <div class="tf-book-row">${BOOK_ITEMS.map(
+          (id) => `<button type="button" class="${id === item ? 'on' : ''}" data-bk="item" data-id="${id}">${gi(id)} ${esc(nameOf(id))}</button>`,
+        ).join('')}</div>
+        <div class="tf-book-depth">
+          <ul class="asks">${asks || `<li class="tf-book-muted">${L('нет асков', 'no asks')}</li>`}</ul>
+          <ul class="bids">${bids || `<li class="tf-book-muted">${L('нет бидов', 'no bids')}</li>`}</ul>
+        </div>
+        <div class="tf-book-row">
+          <button type="button" class="${side === 'buy' ? 'on' : ''}" data-bk="side" data-side="buy">${L('Купить', 'Buy')}</button>
+          <button type="button" class="${side === 'sell' ? 'on' : ''}" data-bk="side" data-side="sell">${L('Продать', 'Sell')}</button>
+          ${[1, 10, 50].map((n) => `<button type="button" class="${qty === n ? 'on' : ''}" data-bk="qty" data-n="${n}">×${n}</button>`).join('')}
+          <span>${L('в сумке', 'bag')} ${view.me.have} · ${L('монет', 'coins')} ${view.me.coins}</span>
+        </div>
+        ${qLine}
+        <h4>${L('Мои ордера', 'My orders')}</h4>
+        ${orders}
+        <h4>${L('Ящик хаба', 'Hub box')}</h4>
+        <p>${box || L('пусто', 'empty')}</p>
+      </div>
+      <div class="tf-book-foot">
+        <button type="button" class="tf-book-go buy" data-bk="buy" ${far ? 'disabled' : ''}>${L('Купить IOC', 'Buy IOC')}</button>
+        <button type="button" class="tf-book-go sell" data-bk="sell" ${far ? 'disabled' : ''}>${L('Продать IOC', 'Sell IOC')}</button>
+        <button type="button" class="tf-book-go claim" data-bk="claim" ${far || boxN <= 0 ? 'disabled' : ''}>${L('Забрать', 'Claim')}</button>
+      </div>`;
+    void lastQuoteLimit;
+  }
+
+  return {
+    update(g) {
+      const hubs = exchangeHubs(g.state);
+      const near = hubs.some((h) => exchangeView(g.state, g.state.activeId, h, item).hub.near);
+      chip.textContent = L('Биржа', 'Exchange');
+      chip.hidden = !(near && sheet.hidden);
+      if (open) {
+        if (!hubs.length) close();
+        else render(g);
+      }
+    },
+  };
+}
