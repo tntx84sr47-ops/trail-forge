@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G17 - family shared store
+
+Spec `tests/e2e/g17-family-store.spec.ts`, evidence `docs/qa/g17-family-store.json`, `docs/shots/g17/`. Emulation 956x440 EN. Panel `family-ui.ts` on `familyPut` / `familyTake` (plain + coins + uid).
+
+- Chip in Family mode → Put wood → Take wood → Put/Take unique axe with grade/dur: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G16 two-client - A sends, B claims
 
 Spec `tests/e2e/g16-two-client.spec.ts`, evidence `docs/qa/g16-two-client.json`, `docs/shots/g16/956x440-en-two-*.png`. Two browsers + TF_TEST server.

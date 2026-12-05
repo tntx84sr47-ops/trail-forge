@@ -266,3 +266,20 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-parcel-foot { flex: none; }
 .tf-parcel-go { width: 100%; min-height: 48px; border-radius: 10px; border: 1px solid #8aa4c8; background: #243a5a; color: #e8f0ff; font: 700 14px Outfit, system-ui, sans-serif; }
 .tf-parcel-go:disabled { opacity: .45; }
+
+/* G17 family store */
+.tf-family-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 260px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #2a3a28; color: #e8f5e0; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+.tf-family { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(560px, 96vw); height: min(440px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(8,14,10,.97); border: 1px solid #9ec27a; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
+.tf-family-head { flex: none; display: flex; align-items: center; gap: 10px; }
+.tf-family-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #c8e0a8; }
+.tf-family-head span { font-size: 13px; opacity: .9; }
+.tf-family-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-family-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.tf-family-scroll h4 { margin: 8px 0 4px; font-size: 15px; color: #9ec27a; }
+.tf-family-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 14px; }
+.tf-family-row span { flex: 1; min-width: 120px; }
+.tf-family-row button { min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 13px; }
+.tf-family-row button.on { background: rgba(158,194,122,.35); border-color: #9ec27a; }
+.tf-family-row.uid { border: 1px solid rgba(196,161,90,.35); }
+.tf-family-muted { margin: 4px 0; font-size: 13px; opacity: .85; }
+.tf-family-row button:disabled { opacity: .45; }

@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "check": "family chip visible in Family mode",
+      "status": "PASS"
+    },
+    {
+      "check": "chip opens family sheet",
+      "status": "PASS"
+    },
+    {
+      "check": "Put moves wood into store",
+      "status": "PASS",
+      "note": "{\"wood\":15,\"store\":5}"
+    },
+    {
+      "check": "Take returns wood to bag",
+      "status": "PASS",
+      "note": "{\"wood\":20,\"store\":0}"
+    },
+    {
+      "check": "Put unique axe into store",
+      "status": "PASS",
+      "note": "{\"inBag\":false,\"inStore\":true,\"g\":3}"
+    },
+    {
+      "check": "Take unique axe back with grade",
+      "status": "PASS",
+      "note": "{\"inBag\":true,\"inStore\":false,\"g\":3,\"dur\":55}"
+    }
+  ],
+  "pass": 6,
+  "fail": 0
+}
