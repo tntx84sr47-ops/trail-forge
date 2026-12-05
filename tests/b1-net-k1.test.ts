@@ -17,6 +17,10 @@ function room(n = 3) {
   const r = new RoomSim({ seed: 11 });
   IDS.slice(0, n).forEach((id, i) => expect(r.join(id, { profile: i === 1 ? 'child' : 'adult', char: i === 1 ? 'jacqueline' : 'hero' })).toBe(true));
   r.game.state.timeOfDay = 0.5;
+  // K9: Jacqueline would help calm the fight; this test measures bytes of a long fight
+  const p0 = r.game.state.player.position;
+  Object.assign(r.game.state.companions.jacqueline, { mode: 'wait', x: p0.x - 15, z: p0.z - 15 });
+  r.game.state.pet.task = 'idle';
   return r;
 }
 const pos = (r: RoomSim, id: string) => r.game.playerView(id)!.player.position;

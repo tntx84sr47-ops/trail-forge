@@ -105,6 +105,7 @@ describe('B1 stage 1: Family — nobody gets hurt', () => {
     g.state.familyMode = true;
     g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
     const p = goDark(g);
+    Object.assign(g.state.companions.jacqueline, { mode: 'wait', x: p.x - 15, z: p.z - 15 }); // K9: no help from Jacqueline here
     const hp0 = g.state.vitals.hp;
     const m = spawnMob(g.state, 'shadow_leaper', p.x + 3, p.z, env(g))!;
     m.yaw = -Math.PI / 2;

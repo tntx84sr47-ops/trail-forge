@@ -22,6 +22,7 @@ import { tickZones } from './spawner.ts';
 import { tickNests } from './nests.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 import { knockOut, shielded } from './hardcore.ts';
+import { targetable } from './companions.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
 
@@ -285,6 +286,7 @@ export function strikePlayer(
   env: CombatEnv,
   mk: (name: string, extra: { pid: string }) => GameEvent,
 ): void {
+  if (!targetable(state, p.id)) return; // K9: the child is never hit in Family / Classic
   const c = ensureCombat(state);
   if (gentle(state)) {
     p.vitals.stamina = Math.max(0, p.vitals.stamina - fatigue);
@@ -493,7 +495,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
         // K8: regrouping mobs head home and ignore players; mobs away from home walk back before wandering.
         const busy = homeStep(m, def, dt, (x, z, sp) => moveToward(m, x, z, sp, dt, env));
         const seen = regrouping(m) ? undefined : awake
-          .filter((p) => perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
+          .filter((p) => targetable(state, p.id) && perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
           .sort((a, b) => Math.hypot(a.pos.x - m.x, a.pos.z - m.z) - Math.hypot(b.pos.x - m.x, b.pos.z - m.z))[0];
         if (seen) {
           m.target = seen.id;

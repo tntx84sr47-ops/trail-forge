@@ -37,6 +37,7 @@ import { thornQueen } from './boss-thorn-queen.ts';
 import { tinnik } from './boss-tinnik.ts';
 import { whiteElk } from './boss-white-elk.ts';
 import { gentle } from './rules.ts';
+import { targetable } from './companions.ts';
 
 export interface BossAttack extends MobAttack {
   fromPhase: number;
@@ -262,11 +263,17 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
     const live = players.filter((p) => !(c.rest[p.id]! > 0));
     let near: (typeof players)[number] | null = null;
     let nd = Infinity;
+    let tgt: (typeof players)[number] | null = null; // K9: who the boss goes for (never a child in Family / Classic)
+    let td = Infinity;
     for (const p of live) {
       const d = Math.hypot(p.pos.x - b.x, p.pos.z - b.z);
       if (d < nd) {
         nd = d;
         near = p;
+      }
+      if (d < td && targetable(state, p.id)) {
+        td = d;
+        tgt = p;
       }
     }
     const inArena = near && Math.hypot(near.pos.x - b.home.x, near.pos.z - b.home.z) <= def.arena;
@@ -295,8 +302,13 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
     }
     const list2 = attacksFor(def, b.phase);
     const cur = b.cur ? def.attacks.find((a) => a.id === b.cur) : undefined;
-    if (b.mode === 'idle' || b.mode === 'approach') {
+    if ((b.mode === 'idle' || b.mode === 'approach') && !tgt) {
+      // K9: only a child is here (Family / Classic): the boss stays put and waits to be calmed
+      if (b.mode === 'approach') setMode(b, 'idle');
+    } else if (b.mode === 'idle' || b.mode === 'approach') {
       if (b.mode === 'idle') setMode(b, 'approach');
+      const near = tgt!;
+      const nd = td;
       const a = list2[b.next % list2.length]!;
       if (nd > a.range * 0.9) step(b, near.pos.x, near.pos.z, def.walk * (b.phase === 3 ? 1.25 : 1) * (mech?.speed && ctx ? mech.speed(ctx) : 1), dt, env);
       else {

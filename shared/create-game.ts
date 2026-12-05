@@ -18,6 +18,7 @@ import { meleeStrike } from './combat/strike.ts';
 import { tickDungeons } from './combat/dungeons.ts';
 import { captureHit, tickCapture } from './combat/capture.ts';
 import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
+import { orderGuard, tickCompanions } from './combat/companions.ts';
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -1634,6 +1635,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       tickDungeons(state, dt, { events: pending, heightAt }); // ==== COMBAT ==== K4 dungeon runs
       tickCapture(state, dt, { events: pending }); // ==== COMBAT ==== K6 capture states
       tickHardcore(state, dt); // ==== COMBAT ==== K7 respawn shield
+      tickCompanions(state, dt, { events: pending, heightAt }); // ==== COMBAT ==== K9 companions help calm / retreat
       tickBosses(state, dt, { events: pending, heightAt });
       tickLandmarks(state, dt);
       for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
@@ -2417,6 +2419,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'jacquelineOrder': {
           const jac = state.companions.jacqueline;
           if (jac.controller !== 'ai') break;
+          if (cmd.mode === 'guard') { orderGuard(state, pending); break; } // ==== COMBAT ==== K9 guard order (RU/EN banner)
           jac.mode = cmd.mode;
           pending.push({
             type: 'toast',

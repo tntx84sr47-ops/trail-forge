@@ -72,7 +72,7 @@ export type GameCommand =
   | { type: 'craftCancel'; index: number }
   | { type: 'setCraftMapGoal'; recipeId: string }
   | { type: 'toggleCarryAdam' }
-  | { type: 'jacquelineOrder'; mode: 'follow' | 'wait' }
+  | { type: 'jacquelineOrder'; mode: 'follow' | 'wait' | 'guard' } // ==== COMBAT ==== K9 guard order
   | { type: 'claimJacqueline' }
   | { type: 'plantFarm' }
   | { type: 'snapAnimal' }
