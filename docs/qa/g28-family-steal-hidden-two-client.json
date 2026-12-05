@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined Family room",
+      "status": "PASS",
+      "note": "{\"code\":\"W84RLL\",\"A\":\"16b3244c\",\"B\":\"f911cac4\"}"
+    },
+    {
+      "check": "both see Family mode",
+      "status": "PASS",
+      "note": "[true,true]"
+    },
+    {
+      "check": "B sees A wood pack",
+      "status": "PASS",
+      "note": "{\"uid\":\"K1\",\"key\":\"wood\",\"qty\":10,\"from\":\"lakeside\",\"paid\":34,\"t0\":24.7}"
+    },
+    {
+      "check": "B steal chip hidden in Family",
+      "status": "PASS",
+      "note": "{\"exists\":true,\"hidden\":true}"
+    },
+    {
+      "check": "packSteal refused in Family",
+      "status": "PASS",
+      "note": "{\"before\":true,\"aStill\":true,\"bHas\":false}"
+    }
+  ],
+  "pass": 5,
+  "fail": 0
+}

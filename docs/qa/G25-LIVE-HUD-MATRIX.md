@@ -324,6 +324,14 @@ Spec `tests/e2e/g26-cart-trader-meter-ru.spec.ts`, evidence `docs/qa/g26-cart-tr
 
 Result: **3 PASS / 0 FAIL**
 
+## G28 - Family two-client steal hidden
+
+Spec `tests/e2e/g28-family-steal-hidden-two-client.spec.ts`, evidence `docs/qa/g28-family-steal-hidden-two-client.json`, `docs/shots/g28/`. Inverse of G24.
+
+- A hauls wood pack; B steal chip hidden; packSteal no-op: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.
