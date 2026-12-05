@@ -96,6 +96,10 @@ describe('craft queue rules', () => {
     g.command({ type: 'craftQueue', recipeId: 'craft_workbench', qty: 5 } as never);
     expect(s.craftQueue[0].qty).toBe(1); // placeables are one at a time
     run(g, 4.2);
+    // G148 (Rust-like placement): the finished craft opens the placement ghost, already paid; Place confirms
+    expect(s.build.selected).toBe('workbench');
+    expect(s.build.craftRefund).toBeTruthy();
+    g.command({ type: 'buildPlace' } as never);
     const wb = s.builds.find((b: any) => b.id === 'workbench');
     expect(wb).toBeTruthy();
     expect(wb.z - p0.z).toBeGreaterThan(1);
