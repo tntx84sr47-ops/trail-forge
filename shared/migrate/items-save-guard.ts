@@ -10,6 +10,7 @@
  */
 import { decodeSaveCode, MIN_SAVE_VERSION, SAVE_VERSION } from '../save.ts';
 import { createGame } from '../create-game.ts';
+import { sgOf } from '../quality.ts';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -72,6 +73,7 @@ export function guardSaveBlob(blob: unknown): GuardReport | null {
   for (const k of BOOLS) if (st[k] !== undefined && typeof st[k] !== 'boolean') drop(k);
   if (isObj(st.vitals)) for (const [k, v] of Object.entries(st.vitals)) if (!isNum(v)) delete st.vitals[k];
   if (isObj(st.equipQ)) for (const [k, v] of Object.entries(st.equipQ)) if (!isObj(v)) (delete st.equipQ[k], dropped.push(`equipQ.${k}`));
+  if (isObj(st.equipQ) && isObj(st.equipment)) for (const [k, v] of Object.entries(st.equipQ)) if (isObj(v) && v.sg !== undefined && !sgOf(String(st.equipment[k]), v.sg)) delete v.sg;
   for (const k of ['toolDurability', 'toolLevels'])
     if (isObj(st[k])) for (const [t, v] of Object.entries(st[k] as Obj)) if (!isNum(v)) delete (st[k] as Obj)[t];
   if (isObj(st.equipment)) for (const [k, v] of Object.entries(st.equipment)) if (typeof v !== 'string') delete st.equipment[k];
@@ -234,6 +236,7 @@ function guardRow(r: Obj, dropped: string[]): boolean {
   }
   r.qty = Math.max(0, Math.floor(r.qty as number));
   for (const k of ['g', 'dur', 'max']) if (r[k] !== undefined && !isNum(r[k])) delete r[k];
+  if (r.sg !== undefined && !sgOf(String(r.id), r.sg)) delete r.sg; // I5b: unknown / foreign variant → plain item
   return (r.qty as number) > 0 || r.uid !== undefined;
 }
 

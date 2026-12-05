@@ -6,12 +6,13 @@
  * RU/EN through i18n. Styling pass: ChatGPT later.
  */
 import type { Game, GameState, InvStack, GearSlot } from '@shared/types.ts';
-import { GEAR, RECIPES, type Recipe } from '@shared/data.ts';
-import { QUALITY_GEAR, GRADE_EFFECT, cumulative, type Grade } from '@shared/quality.ts';
+import { GEAR, ITEMS, RECIPES, type Recipe } from '@shared/data.ts';
+import { QUALITY_GEAR, GRADE_EFFECT, cumulative, sgOf, sgSpec, sidegradesOf, type Grade, type Sidegrade } from '@shared/quality.ts';
 import { craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
 import { levelPower, requiredXp } from '@shared/progression.ts';
 import { carryCapacity } from '@shared/weight.ts';
 import { canResell, resaleQuote, traderNear } from '@shared/resale.ts';
+import { canRefit, refitQuote } from '@shared/sidegrade.ts';
 import { esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
@@ -19,7 +20,7 @@ import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
 
 export { itemIcon } from './items-art.ts';
 
-type View = { kind: 'repair'; sel: string | null } | { kind: 'compare'; uid: string } | { kind: 'odds' } | { kind: 'sell'; uid: string };
+type View = { kind: 'repair'; sel: string | null } | { kind: 'compare'; uid: string } | { kind: 'odds' } | { kind: 'sell'; uid: string } | { kind: 'refit'; uid: string };
 
 const CSS = `
 #itemsOv { position: fixed; inset: 0; z-index: 200; pointer-events: auto; display: grid; place-items: center; background: rgba(6,10,8,.55);
@@ -48,6 +49,14 @@ const CSS = `
 .sl-box .sl-pay { font-size: 22px; font-weight: 700; color: #f2cf6b; }
 .sl-box button[data-items-sell-ok] { min-height: 44px; padding: 0 22px; border-radius: 12px; font: 700 15px Outfit, sans-serif; background: #e8bd68; color: #1b1406; border: 0; }
 .sl-box small { opacity: .75; max-width: 420px; }
+.ix-sg { padding: 1px 8px; border-radius: 999px; background: rgba(140,200,255,.16); border: 1px solid rgba(140,200,255,.4); font-size: 12px; }
+.rf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.rf-opt { display: grid; gap: 4px; align-content: start; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.rf-opt.cur { border-color: #8cc8ff; }
+.rf-opt b { font-size: 14px; }
+.rf-opt .up { color: #9fe08a; } .rf-opt .dn { color: #f0a08a; }
+.rf-opt button { min-height: 44px; border-radius: 10px; font-weight: 700; }
+.rf-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
 `;
 
 const nm = (id: string) => t('item.' + id);
@@ -65,10 +74,12 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
   const rep = durable || legacy !== undefined ? `<button type="button" data-items-repair="${sel.uid ? 'u:' + esc(sel.uid) : ''}">${esc(t('items.repair'))}</button>` : '';
   // I7a: graded / durable items can be sold to a trader nearby (asks again before selling)
   const sell = canResell(sel) && traderNear(st) ? `<button type="button" data-items-sell="${esc(sel.uid!)}">💰 ${esc(t('items.sell'))} · ${resaleQuote(st, sel)}</button>` : '';
+  // I5b: authored variants (swift / sturdy / steady), set at a workbench
+  const refit = canRefit(sel) ? `<button type="button" data-items-refit="${esc(sel.uid!)}">⚒ ${esc(t('items.refit'))}</button>` : '';
   return `<div class="ix-card" data-items-card>
-    <div class="ix-row">${itemIcon(sel, 48)}${itemIcon(sel, 24)}${gradeChip(sel)} ${by}</div>
+    <div class="ix-row">${itemIcon(sel, 48)}${itemIcon(sel, 24)}${gradeChip(sel)}${sgChip(sel)} ${by}</div>
     ${bar}
-    <div class="ix-btns">${rep}${cmp}${sell}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
+    <div class="ix-btns">${rep}${cmp}${refit}${sell}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
   </div>`;
 }
 
@@ -92,6 +103,45 @@ function sellHtml(st: GameState, uid: string): string {
     ? `<span class="sl-pay">${esc(t('items.sell_for'))}: ${pay} 🪙</span><button type="button" data-items-sell-ok="${esc(uid)}">${esc(t('items.sell_confirm').replace('{coins}', String(pay)))}</button>`
     : `<p class="hint">${esc(t('items.sell_none'))}</p>`;
   return `<div class="sl-box" data-items-sellbox><div class="ix-row">${itemIcon(row, 48)}${gradeChip(row)}</div>${row.dur !== undefined ? durBar(row.dur, rowMax(row)) : ''}${ok}<small>${esc(t('items.sell_note'))}</small></div>`;
+}
+
+/** I5b: variant name (per-item override, e.g. a swift bag is "Roomy"). */
+export function sgName(id: string, sg: Sidegrade | undefined): string {
+  const k = `items.sg.${id}.${sg ?? 'plain'}`;
+  const v = t(k);
+  return v !== k ? v : t(`items.sg.${sg ?? 'plain'}`);
+}
+const sgChip = (r: InvStack) => {
+  const sg = sgOf(r.id, r.sg);
+  return sg ? ` <span class="ix-sg" data-items-sg="${sg}">${esc(sgName(r.id, sg))}</span>` : '';
+};
+const pct = (f: number, lowerIsBetter = false) => {
+  const d = Math.round((f - 1) * 100);
+  return d === 0 ? '' : `<span class="${(d > 0) !== lowerIsBetter ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}%</span>`;
+};
+function refitHtml(st: GameState, uid: string): string {
+  const row = st.inventory.find((r) => r.uid === uid);
+  if (!canRefit(row)) return `<p class="hint">—</p>`;
+  const cur = sgOf(row.id, row.sg);
+  const fx = (ITEMS[row.id] as { gear?: string } | undefined)?.gear === 'bag' ? 'carry' : (ITEMS[row.id] as { gear?: string } | undefined)?.gear ? 'move' : 'speed';
+  const opts: (Sidegrade | null)[] = [null, ...sidegradesOf(row.id)];
+  const cards = opts.map((sg) => {
+    const f = sgSpec(row.id, sg);
+    const q = refitQuote(st, uid, sg);
+    const lines = [
+      [t('items.fx.' + fx), pct(f.effect)],
+      [t('items.fx.dur'), pct(f.durability)],
+      [t('items.fx.stamina'), pct(f.stamina, true)],
+    ].filter(([, v]) => v).map(([k, v]) => `<span>${esc(k!)} ${v}</span>`).join('');
+    const isCur = (sg ?? undefined) === cur;
+    const cost = q ? Object.entries(q.cost).map(([id, n]) => `${n} ${(ITEMS as Record<string, { icon?: string }>)[id]?.icon ?? ''}`).join(' + ') : '';
+    const why = q && !q.ok && q.reason === 'bench' ? t('items.refit_need_bench') : q && !q.ok && q.reason === 'need' ? t('items.refit_need') : '';
+    const btn = isCur
+      ? `<small>✓ ${esc(t('items.refit_now'))}</small>`
+      : `<button type="button" data-items-refit-ok="${esc(uid)}|${sg ?? ''}" ${q?.ok ? '' : 'disabled'}>⚒ ${esc(t('items.refit'))} · ${cost}</button>${why ? `<small>${esc(why)}</small>` : ''}`;
+    return `<div class="rf-opt${isCur ? ' cur' : ''}" data-rf="${sg ?? 'plain'}"><b>${esc(sgName(row.id, sg ?? undefined))}</b>${lines || '<span>—</span>'}${q && !isCur ? `<small>${esc(t('items.fx.dur'))}: ${q.dur}/${q.max}</small>` : ''}${btn}</div>`;
+  }).join('');
+  return `<div data-items-refitbox><div class="rf-top">${itemIcon(row, 48)}${gradeChip(row)}${sgChip(row)}${row.dur !== undefined ? durBar(row.dur, rowMax(row)) : ''}</div><div class="rf-grid">${cards}</div><small class="hint">${esc(t('items.refit_note'))}</small></div>`;
 }
 
 let sellN = 0;
@@ -183,6 +233,9 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     } else if (view.kind === 'sell') {
       title.textContent = t('items.sell_title');
       body.innerHTML = sellHtml(g.state, view.uid);
+    } else if (view.kind === 'refit') {
+      title.textContent = t('items.refit_title');
+      body.innerHTML = refitHtml(g.state, view.uid);
     } else if (view.kind === 'compare') {
       title.textContent = t('items.compare');
       body.innerHTML = compareHtml(g.state, view.uid);
@@ -203,7 +256,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   };
 
   root.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok],[data-items-refit],[data-items-refit-ok]') as HTMLElement | null;
     if (!el) {
       if (e.target === ov) close();
       return;
@@ -213,6 +266,12 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     else if (el.dataset.itemsRepair !== undefined) open({ kind: 'repair', sel: el.dataset.itemsRepair || null });
     else if (el.dataset.itemsCompare) open({ kind: 'compare', uid: el.dataset.itemsCompare });
     else if (el.dataset.itemsSell) open({ kind: 'sell', uid: el.dataset.itemsSell });
+    else if (el.dataset.itemsRefit) open({ kind: 'refit', uid: el.dataset.itemsRefit });
+    else if (el.dataset.itemsRefitOk) {
+      const [uid, sg] = el.dataset.itemsRefitOk.split('|');
+      getGame().command({ type: 'itemRefit', uid, sg: sg || null, txId: sellTx() } as never);
+      render();
+    }
     else if (el.dataset.itemsSellOk) {
       getGame().command({ type: 'sellUid', uid: el.dataset.itemsSellOk, txId: sellTx() } as never);
       close();
@@ -241,7 +300,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
         bagSig = '';
         return false;
       }
-      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid]), s.equipment, s.equipQ]);
+      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid, r.sg]), s.equipment, s.equipQ]);
       if (!bagSig) {
         bagSig = next; // just opened: the panel was drawn from this very state
         return false;
@@ -254,7 +313,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     update(g: Game) {
       if (!view) return;
       const s = g.state;
-      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid]), s.equipQ, s.vitals.level, s.vitals.xp, s.builds.length]);
+      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid, r.sg]), s.equipQ, s.vitals.level, s.vitals.xp, s.builds.length]);
       if (next !== sig) {
         sig = next;
         render();

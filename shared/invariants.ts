@@ -35,7 +35,7 @@ export interface Ledger {
 
 interface Worn {
   equipment?: Partial<Record<GearSlot, string>>;
-  equipQ?: Partial<Record<GearSlot, { g: number; dur: number; uid?: string; by?: string }>>;
+  equipQ?: Partial<Record<GearSlot, { g: number; dur: number; uid?: string; by?: string; sg?: import('./quality.ts').Sidegrade }>>;
 }
 
 /** Each member with the fields that are theirs (top level for the active member, the slice for everyone else). */
@@ -76,7 +76,7 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     for (const [slot, id] of Object.entries(eq ?? {})) {
       if (!id) continue;
       const q = m.worn.equipQ?.[slot as GearSlot];
-      visit(`worn:${m.id}:${slot}`, q ? { id: id as never, qty: 1, uid: q.uid, g: q.g as Grade, dur: q.dur, by: q.by } : { id: id as never, qty: 1 });
+      visit(`worn:${m.id}:${slot}`, q ? { id: id as never, qty: 1, uid: q.uid, g: q.g as Grade, dur: q.dur, by: q.by, sg: q.sg } : { id: id as never, qty: 1 });
     }
     for (const slot of Object.keys(m.worn.equipQ ?? {})) {
       if (issues && m.worn.equipQ?.[slot as GearSlot] && !eq?.[slot as GearSlot]) issues.push({ kind: 'worn_mismatch', where: `worn:${m.id}:${slot}`, detail: 'quality without an item' });
@@ -189,7 +189,7 @@ export function checkInvariants(state: GameState): Issue[] {
       if (prev) issues.push({ kind: 'dup_uid', where: w, detail: `${r.id}#${r.uid} also in ${prev}` });
       where.set(r.uid, w);
       if (r.dur !== undefined) {
-        const max = itemMax(r.id, (r.g ?? 0) as Grade);
+        const max = itemMax(r.id, (r.g ?? 0) as Grade, r.sg);
         if (!Number.isFinite(r.dur) || r.dur < -EPS || r.dur > max + EPS) issues.push({ kind: 'bad_dur', where: w, detail: `${r.id}#${r.uid} dur ${r.dur}/${max}` });
       }
     },

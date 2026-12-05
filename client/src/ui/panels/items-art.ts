@@ -82,4 +82,4 @@ export function durBar(dur: number, max: number): string {
   return `<div class="it-dur ${w}" role="meter" aria-label="${esc(t('items.durability'))}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.round(dur)}"><i style="width:${(f * 100).toFixed(1)}%"></i><em>${Math.round(dur)}/${max}</em></div>`;
 }
 
-export const rowMax = (r: Row): number => itemMax(r.id, gradeOf(r));
+export const rowMax = (r: Row): number => itemMax(r.id, gradeOf(r), (r as { sg?: string }).sg);

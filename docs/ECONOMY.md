@@ -468,3 +468,21 @@ Prices now (fresh trader, coins):
 | ranger_bag | 11.50 | 10 | 12 | 15 | 18 | 22 | 4 |
 | saddle | 13.15 | 11 | 14 | 17 | 20 | 26 | 4 |
 | trail_boots | 4.90 | 4 | 5 | 6 | 7 | 9 | 1 |
+
+## I5b — authored sidegrades (refit at a workbench)
+
+Queue I5: "authored sidegrades (speed vs durability vs stamina) for the first 4 items only; no random affixes". Implemented as a
+variant on the same row (`sg`), not new item ids (no new art, no new loot): `data/items.json` → `sidegrades` on axe, pick,
+trail_boots, ranger_bag; code in `shared/sidegrade.ts`, factors read by `shared/quality.ts` `sgSpec`.
+
+| Variant | effect (tool speed / walk speed / bag carry) | durability (max) | stamina (gather / sprint) | items |
+|---|---|---|---|---|
+| swift ("Roomy" for the bag) | ×1.12 | ×0.75 | — | all four |
+| sturdy | ×0.92 | ×1.40 | — | all four |
+| steady | ×0.96 | — | ×0.70 | axe, pick, boots (a bag uses no stamina) |
+
+Economy: every variant is one gain for at least one cost (tested), so no variant is an upgrade. A refit costs 3 scrap + 2 of
+the repair material (wood for tools, hide for leather gear; `economy.json` → `refit`) — a sink only. The trader pays the same for
+every variant (resale ignores `sg`), so refits mint no coins. Condition keeps its share of the new max, rounded **down**: a
+refit never repairs, and refit ping-pong can only lose a point (tested over 30 refits). A broken item stays broken.
+Saves: `sg` rides on the row / `equipQ[slot]`; an unknown value from a foreign save loads as the plain item (items-save-guard).

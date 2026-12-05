@@ -11,6 +11,7 @@
     "axe": {
       "id": "axe",
       "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 }, "steady": { "effect": 0.96, "stamina": 0.7 } },
       "icon": "🪓",
       "stack": 1,
       "tool": true,
@@ -19,6 +20,7 @@
     "pick": {
       "id": "pick",
       "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 }, "steady": { "effect": 0.96, "stamina": 0.7 } },
       "icon": "⛏️",
       "stack": 1,
       "tool": true,
@@ -224,6 +226,7 @@
     "trail_boots": {
       "id": "trail_boots",
       "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 }, "steady": { "effect": 0.96, "stamina": 0.7 } },
       "icon": "🥾",
       "stack": 1,
       "gear": "feet"
@@ -231,6 +234,7 @@
     "ranger_bag": {
       "id": "ranger_bag",
       "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 } },
       "icon": "🎒",
       "stack": 1,
       "gear": "bag"

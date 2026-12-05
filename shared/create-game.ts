@@ -55,6 +55,7 @@ import { createRng } from './rng.ts';
 import { seasonFor, stormBoost, photoTarget } from './seasons.ts';
 import { traderQuote, traderSold } from './economy.ts'; // ==== ITEMS ==== E12
 import { saveErrorKey } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
+import { sgEffect, sgStamina } from './sidegrade.ts'; // ==== ITEMS ==== I5b
 import {
   GATHER_LP,
   CART_CAPACITY,
@@ -708,7 +709,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     for (const [slot, id] of Object.entries(state.equipment ?? {})) {
       if (!id) continue;
       const q = state.equipQ?.[slot as GearSlot];
-      n += (GEAR[id]?.[key] ?? 0) * (q ? statMult(q.g, 1, q.dur) : 1);
+      n += (GEAR[id]?.[key] ?? 0) * (q ? statMult(q.g, 1, q.dur) * sgEffect(id, q.sg) : 1); // ==== ITEMS ==== I5b variant
     }
     return n;
   }
@@ -1403,7 +1404,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const lvl = levelStats(v.level);
       const moving = Math.hypot(moveX, moveZ) > 0.15;
       if (p.sprinting && moving && !p.mounted) {
-        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * (1 - skillEffects(state).staminaCut) * dt);
+        if (v.stamina > 0) v.stamina = Math.max(0, v.stamina - BALANCE.stamina.sprintPerSec * (1 - skillEffects(state).staminaCut) * dt * sgStamina(state, 'sprint')); // ==== ITEMS ==== I5b steady boots
         else p.sprinting = false;
       } else {
         v.stamina = Math.min(
@@ -1974,7 +1975,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                   w.total += items;
                 }
                 gainXp(units * ((G.xpPerUnit as Record<string, number>)[w.kind] ?? 1));
-                state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle);
+                state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle * sgStamina(state, tool)); // ==== ITEMS ==== I5b steady tool
                 pending.push({ type: 'fx', name: 'gather', x: node.x, y: node.y + 1, z: node.z });
                 pending.push({ type: 'gatherHit', kind: w.kind, item: drop.id, qty: Math.max(1, items), x: node.x, y: node.y + 1, z: node.z, felled: node.hp <= 0 });
                 if (w.kind === 'tree') pending.push({ type: 'chop', x: node.x, z: node.z });

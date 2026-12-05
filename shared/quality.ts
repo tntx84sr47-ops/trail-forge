@@ -143,3 +143,31 @@ export const qualitySpec = (id: string): QualitySpec | undefined => SPECS[id];
 
 /** Quality-enabled craftable gear, from data (I5 rollout: tools, clothes, saddle; first slice was axe, pick, boots, bag). */
 export const QUALITY_GEAR: ReadonlySet<string> = new Set(Object.keys(SPECS).filter((id) => SPECS[id]!.enabled));
+
+/**
+ * ITEMS I5b: authored sidegrades — a refit at a workbench trades one stat for another (shared/sidegrade.ts). No random affixes,
+ * no new item ids: the row keeps its id, grade and maker and gains `sg`. Authored in data/items.json (`sidegrades`), only for
+ * the first-slice items. A missing factor is 1. `effect` = tool speed / boots mobility / bag carry, `durability` = max condition,
+ * `stamina` = stamina used while gathering (tools) or sprinting (boots).
+ */
+export type Sidegrade = 'swift' | 'sturdy' | 'steady';
+export const SIDEGRADES: readonly Sidegrade[] = ['swift', 'sturdy', 'steady'];
+export interface SidegradeSpec { effect: number; durability: number; stamina: number }
+const SG: Record<string, Partial<Record<Sidegrade, SidegradeSpec>>> = {};
+for (const [id, def] of Object.entries(itemsJson.items as Record<string, { sidegrades?: Record<string, Partial<SidegradeSpec>> }>)) {
+  const s = def.sidegrades;
+  if (!s || typeof s !== 'object') continue;
+  for (const k of SIDEGRADES) {
+    const v = s[k];
+    if (!v || typeof v !== 'object') continue;
+    const f = (x: unknown) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Number(x) : 1);
+    (SG[id] ??= {})[k] = { effect: f(v.effect), durability: f(v.durability), stamina: f(v.stamina) };
+  }
+}
+const ONE: SidegradeSpec = { effect: 1, durability: 1, stamina: 1 };
+/** Sidegrades authored for an item (empty when it has none). */
+export const sidegradesOf = (id: string): Sidegrade[] => SIDEGRADES.filter((k) => SG[id]?.[k]);
+/** A row's sidegrade if it is valid for its item, else undefined (unknown keys from old/foreign saves count as none). */
+export const sgOf = (id: string, sg: unknown): Sidegrade | undefined => (typeof sg === 'string' && SG[id]?.[sg as Sidegrade] ? (sg as Sidegrade) : undefined);
+/** Factors of a sidegrade (all 1 when none). */
+export const sgSpec = (id: string, sg: unknown): SidegradeSpec => SG[id]?.[sgOf(id, sg)!] ?? ONE;

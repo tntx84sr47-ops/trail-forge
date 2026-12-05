@@ -22,6 +22,7 @@ import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
 import { unlockFromBuilds } from './craft.ts';
 import { sellUid } from './resale.ts';
+import { itemRefit } from './sidegrade.ts';
 import { moveInUid, moveOutUid } from './container.ts';
 import { playerLoad, type Load } from './weight.ts';
 import {
@@ -35,7 +36,9 @@ import {
   wearState,
   QUALITY_GEAR,
   qualitySpec,
+  sgSpec,
   type Grade,
+  type Sidegrade,
 } from './quality.ts';
 import type { GameEvent, GameState, GearSlot, InvStack, PlacedBuild } from './types.ts';
 
@@ -51,7 +54,8 @@ export function baseDurability(id: string): number {
   return 100;
 }
 export const isDurable = (id: string): boolean => DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle' || QUALITY_GEAR.has(id);
-export const itemMax = (id: string, g: Grade = 0): number => maxDurability(baseDurability(id), g, 1);
+/** Max condition of an item: base × grade × sidegrade (I5b `sg`, e.g. sturdy ×1.4). */
+export const itemMax = (id: string, g: Grade = 0, sg?: unknown): number => Math.max(1, Math.round(maxDurability(baseDurability(id), g, 1) * sgSpec(id, sg).durability));
 
 /** Stations: max durability grows with tier. */
 const STATIONS: Record<string, number> = { workbench: 1, workbench_2: 2, workbench_3: 3 };
@@ -185,7 +189,7 @@ function wornInstances(state: GameState, w: Pick<GameState, 'equipment' | 'equip
     if (!q) w.equipQ[slot as GearSlot] = { g: 0, dur: itemMax(id), uid: mintUid(state) };
     else {
       q.uid ??= mintUid(state);
-      q.dur = Math.max(0, Math.min(itemMax(id, q.g), Number.isFinite(q.dur) ? q.dur : itemMax(id, q.g)));
+      q.dur = Math.max(0, Math.min(itemMax(id, q.g, q.sg), Number.isFinite(q.dur) ? q.dur : itemMax(id, q.g, q.sg)));
     }
   }
 }
@@ -211,9 +215,9 @@ export const toolInstance = (state: GameState, tool: string): InvStack | undefin
   state.inventory.find((r) => r.id === tool && r.eq === 1 && r.uid !== undefined);
 
 /** Current durability holder of a hotbar tool: the crafted instance, or the starting tool (state.toolDurability). */
-function toolHolder(state: GameState, tool: string): { h: WearHolder; max: number; g: Grade; commit: () => void } | null {
+function toolHolder(state: GameState, tool: string): { h: WearHolder; max: number; g: Grade; fx?: number; commit: () => void } | null {
   const inst = toolInstance(state, tool);
-  if (inst) return { h: inst as WearHolder, max: itemMax(tool, (inst.g ?? 0) as Grade), g: (inst.g ?? 0) as Grade, commit: () => {} };
+  if (inst) return { h: inst as WearHolder, max: itemMax(tool, (inst.g ?? 0) as Grade, inst.sg), g: (inst.g ?? 0) as Grade, fx: sgSpec(tool, inst.sg).effect, commit: () => {} };
   if (!DURABLE_TOOLS.has(tool) || !(tool in (state.toolDurability ?? {}))) return null;
   const h = { dur: state.toolDurability[tool as ItemId] ?? 100 };
   return { h, max: 100, g: 0, commit: () => (state.toolDurability[tool as ItemId] = h.dur) };
@@ -238,7 +242,7 @@ export function toolCycle(state: GameState, tool: string | null | undefined, eve
   }
   wear(t.h, t.max, 1, tool, events);
   t.commit();
-  return { speed: GRADE_EFFECT[t.g]!, yield: 1 };
+  return { speed: GRADE_EFFECT[t.g]! * (t.fx ?? 1), yield: 1 };
 }
 
 /** A melee hit with the held tool. Returns 0 when the tool is broken (caller then uses bare-hands damage), else 1. */
@@ -257,7 +261,7 @@ export function armorHit(state: GameState, events: GameEvent[]): void {
   for (const [slot, q] of Object.entries(state.equipQ ?? {})) {
     const id = state.equipment[slot as GearSlot];
     if (!q || !id || slot === 'bag') continue;
-    wear(q, itemMax(id, q.g), 1, id, events);
+    wear(q, itemMax(id, q.g, q.sg), 1, id, events);
   }
 }
 
@@ -378,7 +382,7 @@ function resolve(state: GameState, ref: RepairTargetRef): Target | null {
     const q = state.equipQ?.[ref.slot];
     const id = state.equipment[ref.slot];
     if (!q || !id) return null;
-    return { item: id, grade: q.g, h: q, max: itemMax(id, q.g), commit: () => {}, station: false };
+    return { item: id, grade: q.g, h: q, max: itemMax(id, q.g, q.sg), commit: () => {}, station: false };
   }
   let row: InvStack | undefined;
   if (ref.uid) row = findUid(state.inventory, ref.uid);
@@ -386,7 +390,7 @@ function resolve(state: GameState, ref: RepairTargetRef): Target | null {
   else if (ref.itemId) row = state.inventory.find((r) => r.id === ref.itemId && r.dur !== undefined);
   if (row && row.dur !== undefined) {
     const g = (row.g ?? 0) as Grade;
-    return { item: row.id, grade: g, h: row as WearHolder, max: itemMax(row.id, g), commit: () => {}, station: false };
+    return { item: row.id, grade: g, h: row as WearHolder, max: itemMax(row.id, g, row.sg), commit: () => {}, station: false };
   }
   const tool = ref.tool ?? (ref.itemId && DURABLE_TOOLS.has(ref.itemId) ? ref.itemId : undefined);
   if (tool && DURABLE_TOOLS.has(tool) && !toolInstance(state, tool)) {
@@ -396,7 +400,7 @@ function resolve(state: GameState, ref: RepairTargetRef): Target | null {
   if (tool) {
     const inst = toolInstance(state, tool)!;
     const g = (inst.g ?? 0) as Grade;
-    return { item: tool, grade: g, h: inst as WearHolder, max: itemMax(tool, g), commit: () => {}, station: false };
+    return { item: tool, grade: g, h: inst as WearHolder, max: itemMax(tool, g, inst.sg), commit: () => {}, station: false };
   }
   return null;
 }
@@ -453,16 +457,18 @@ export type ItemsCommand =
   | import('./production.ts').JobCommand
   | import('./contracts.ts').WoCommand
   | import('./freight.ts').FrCommand
-  | import('./resale.ts').SellUidCommand;
+  | import('./resale.ts').SellUidCommand
+  | import('./sidegrade.ts').RefitCommand;
 
 export interface ItemsEnv {
   events: GameEvent[];
   bagCap: () => number;
 }
 
-function wornRow(id: ItemId, q: { g: Grade; dur: number; uid?: string; by?: string }, state: GameState): InvStack {
+function wornRow(id: ItemId, q: { g: Grade; dur: number; uid?: string; by?: string; sg?: Sidegrade }, state: GameState): InvStack {
   const row: InvStack = { id, qty: 1, g: q.g, dur: q.dur, uid: q.uid ?? mintUid(state) };
   if (q.by) row.by = q.by;
+  if (q.sg) row.sg = q.sg; // I5b: the refit stays with the item
   return row;
 }
 
@@ -475,8 +481,9 @@ function equipRow(state: GameState, env: ItemsEnv, row: InvStack): boolean {
   if (prev) state.inventory.push(wornRow(prev, prevQ ?? { g: 0, dur: itemMax(prev) }, state));
   state.equipment[slot] = row.id;
   state.equipQ ??= {};
-  const q: { g: Grade; dur: number; uid?: string; by?: string } = { g: (row.g ?? 0) as Grade, dur: row.dur ?? itemMax(row.id, (row.g ?? 0) as Grade), uid: row.uid };
+  const q: { g: Grade; dur: number; uid?: string; by?: string; sg?: Sidegrade } = { g: (row.g ?? 0) as Grade, dur: row.dur ?? itemMax(row.id, (row.g ?? 0) as Grade, row.sg), uid: row.uid };
   if (row.by) q.by = row.by;
+  if (row.sg) q.sg = row.sg;
   state.equipQ[slot] = q;
   env.events.push({ type: 'toast', key: 'toast.equipped' });
   return true;
@@ -526,6 +533,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return frCancel(state, env, cmd as never) === 'ok';
     case 'sellUid':
       return sellUid(state, cmd as never, env.events);
+    case 'itemRefit':
+      return itemRefit(state, cmd as never, env.events);
     case 'repair':
     case 'repairItem':
       return doRepair(state, cmd as RepairTargetRef & { txId?: string }, env.events);
