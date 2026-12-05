@@ -316,3 +316,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G28 Family two-client steal hidden DONE. A packBuy; B chip hidden + packSteal no transfer. e2e g28-family-steal-hidden-two-client 5/5. Suggestions: Lead G45 bag; types.ts uid; physical iPhone Hardcore steal.
 
 - 2026-12-05 | Grok | G29 exchange Cancel two-client DONE. A Invite + offers; B Cancel clears trade; bags unchanged. e2e g29-exchange-cancel-two-client 4/4. Suggestions: Lead G45 bag; types.ts uid; TF_TEST give?uid for hub graded-item e2e.
+
+- 2026-12-05 | Grok | G50 family coins two-client DONE. A Put 5 coins → B Take. e2e g50-family-coins-two-client 3/3. Lead hook: coord/replies/grok/G50-TF-TEST-GIVE-UID.md. Suggestions: Lead merge give?uid; G45 bag; types.ts uid.
+
+- 2026-12-05 | Grok | G51 RU load toast DONE. «Тяжело · кг» / «Перегруз · шаг медленнее». e2e g51-load-toast-ru 3/3. Suggestions: Lead G45 bag; steal distance on chip.
+
+- 2026-12-05 | Grok | G52 steal distance DONE. Chip «Steal · 1.2 m»; sheet row data-dist. e2e g52-steal-distance 3/3 (+ g23 still 4/4). Suggestions: Lead G45 bag; TF_TEST give?uid; physical iPhone steal.

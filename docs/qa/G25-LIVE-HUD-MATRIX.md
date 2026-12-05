@@ -340,6 +340,30 @@ Spec `tests/e2e/g29-exchange-cancel-two-client.spec.ts`, evidence `docs/qa/g29-e
 
 Result: **4 PASS / 0 FAIL**
 
+## G50 - family coins two-client
+
+Spec `tests/e2e/g50-family-coins-two-client.spec.ts`, evidence `docs/qa/g50-family-coins-two-client.json`, `docs/shots/g50/`.
+
+- A Put 5 coins → B Take 5: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
+## G51 - RU load toast
+
+Spec `tests/e2e/g51-load-toast-ru.spec.ts`, evidence `docs/qa/g51-load-toast-ru.json`, `docs/shots/g51/`.
+
+- «Тяжело · 130/150 кг» → «Перегруз · шаг медленнее»: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
+## G52 - steal distance on chip
+
+Spec `tests/e2e/g52-steal-distance.spec.ts`, evidence `docs/qa/g52-steal-distance.json`, `docs/shots/g52/`. `steal-ui.ts` chip + row meters.
+
+- Chip «Steal · 1.2 m»; sheet row data-dist: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

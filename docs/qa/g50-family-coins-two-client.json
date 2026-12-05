@@ -1,0 +1,21 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined family room",
+      "status": "PASS",
+      "note": "{\"code\":\"N8ML6S\",\"A\":\"7976639a\",\"B\":\"b86d42cb\"}"
+    },
+    {
+      "check": "A Put 5 coins into family",
+      "status": "PASS",
+      "note": "{\"coinsA0\":40,\"afterPut\":{\"coins\":35,\"fam\":5}}"
+    },
+    {
+      "check": "B Take 5 coins from family",
+      "status": "PASS",
+      "note": "{\"coinsB0\":40,\"afterTake\":{\"coins\":45,\"fam\":0}}"
+    }
+  ],
+  "pass": 3,
+  "fail": 0
+}

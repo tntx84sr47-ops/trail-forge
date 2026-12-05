@@ -11,21 +11,29 @@ export interface StealUi {
   update(game: Game): void;
 }
 
-function nearPrey(s: GameState): string[] {
+function preyDist(s: GameState, id: string): number | null {
+  const pos = id === s.activeId ? s.player.position : s.slices[id]?.player.position;
+  if (!pos) return null;
+  return Math.hypot(pos.x - s.player.position.x, pos.z - s.player.position.z);
+}
+
+/** Nearby adult haulers within STEAL_R (+0.5 m chip slack), nearest first. */
+function nearPrey(s: GameState): { id: string; dist: number }[] {
   if (s.familyMode) return [];
   const me = s.players[s.activeId];
   if (!me || me.profile !== 'adult') return [];
   if (s.market?.packs?.[s.activeId]) return [];
   const packs = s.market?.packs ?? {};
-  const out: string[] = [];
+  const out: { id: string; dist: number }[] = [];
   for (const id of Object.keys(packs)) {
     if (id === s.activeId) continue;
     const vic = s.players[id];
     if (!vic?.online || vic.profile !== 'adult') continue;
-    const pos = id === s.activeId ? s.player.position : s.slices[id]?.player.position;
-    if (!pos) continue;
-    if (Math.hypot(pos.x - s.player.position.x, pos.z - s.player.position.z) <= STEAL_R + 0.5) out.push(id);
+    const d = preyDist(s, id);
+    if (d === null || d > STEAL_R + 0.5) continue;
+    out.push({ id, dist: d });
   }
+  out.sort((a, b) => a.dist - b.dist);
   return out;
 }
 
@@ -82,17 +90,18 @@ export function mountStealUi(root: HTMLElement, getGame: () => Game): StealUi {
     if (prey.length === 0) return close();
     const packs = s.market?.packs ?? {};
     const next = JSON.stringify({
-      prey: prey.map((id) => [id, packs[id]?.key, packs[id]?.qty]),
+      prey: prey.map((p) => [p.id, packs[p.id]?.key, packs[p.id]?.qty, Math.round(p.dist * 10) / 10]),
       mine: !!packs[s.activeId],
     });
     if (next === sig) return;
     sig = next;
 
     const rows = prey
-      .map((id) => {
+      .map(({ id, dist }) => {
         const p = packs[id]!;
-        return `<div class="tf-steal-row" data-from="${esc(id)}">
-          <span>${gi(p.key)} <b>${esc(memberName(s, id))}</b> · ${esc(nameOf(p.key))} ×${p.qty}</span>
+        const m = Math.round(dist * 10) / 10;
+        return `<div class="tf-steal-row" data-from="${esc(id)}" data-dist="${m}">
+          <span>${gi(p.key)} <b>${esc(memberName(s, id))}</b> · ${esc(nameOf(p.key))} ×${p.qty} · ${m} m</span>
           <button type="button" data-st="steal" data-id="${esc(id)}">${L('Отобрать', 'Steal')}</button>
         </div>`;
       })
@@ -117,7 +126,13 @@ export function mountStealUi(root: HTMLElement, getGame: () => Game): StealUi {
     update(g) {
       const prey = nearPrey(g.state);
       const show = !g.state.familyMode && prey.length > 0;
-      chip.textContent = L(`Отобрать (${prey.length})`, `Steal (${prey.length})`);
+      const nearM = prey[0] ? Math.round(prey[0].dist * 10) / 10 : 0;
+      chip.textContent =
+        prey.length === 1
+          ? L(`Отобрать · ${nearM} м`, `Steal · ${nearM} m`)
+          : L(`Отобрать (${prey.length}) · ${nearM} м`, `Steal (${prey.length}) · ${nearM} m`);
+      chip.dataset.dist = show ? String(nearM) : '';
+      chip.dataset.n = show ? String(prey.length) : '';
       chip.hidden = !(show && sheet.hidden);
       if (open) {
         if (!show) close();
