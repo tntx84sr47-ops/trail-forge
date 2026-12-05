@@ -316,6 +316,14 @@ Spec `tests/e2e/g25-family-guest-uid.spec.ts`, evidence `docs/qa/g25-family-gues
 
 Result: **5 PASS / 0 FAIL**
 
+## G26 - RU cart Sell trader %
+
+Spec `tests/e2e/g26-cart-trader-meter-ru.spec.ts`, evidence `docs/qa/g26-cart-trader-meter-ru.json`, `docs/shots/g26/`.
+
+- «Продать 10 · 100%» → after sales 67%: **PASS**
+
+Result: **3 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

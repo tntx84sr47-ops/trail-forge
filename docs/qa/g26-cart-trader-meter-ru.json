@@ -1,0 +1,21 @@
+{
+  "rows": [
+    {
+      "check": "trader + cart near player (RU)",
+      "status": "PASS",
+      "note": "{\"tid\":\"n7\",\"lang\":\"ru\",\"ls\":\"ru\"}"
+    },
+    {
+      "check": "RU Sell label has Cyrillic + %",
+      "status": "PASS",
+      "note": "{\"label0\":\"Продать 10 · 100%\",\"mul0\":100}"
+    },
+    {
+      "check": "RU Sell % drops after sales",
+      "status": "PASS",
+      "note": "{\"label1\":\"Продать 10 · 67%\",\"mul1\":67,\"mul0\":100}"
+    }
+  ],
+  "pass": 3,
+  "fail": 0
+}
