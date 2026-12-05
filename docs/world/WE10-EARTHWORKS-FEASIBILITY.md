@@ -103,7 +103,8 @@ There is no undo after commit; a reversal is a new funded project (EARTHWORKS-1 
     - `apply(next)` accepts only a newer rev of a v2 delta, so a replayed or stale frame can never roll the ground back. It returns the changed tiles and resets the nav cells under them (`navInvalidateRect` in `path.ts`); routes then equal those on a fresh grid (test).
     - `regroundInTiles` puts nodes and builds back on the ground inside changed tiles.
     - On the client, `SampleCache.dropRect` forgets the mesh samples there, so the next graded rebuild picks up the new ground.
-    - What is left for the hooks: create-game uses `live.ctx` instead of `terrainCtx`; the frame field calls `apply`; the client posts changed tiles to the terrain worker.
+    - Client half: `client/src/render/world2/terrain-builder.ts` holds the worker's terrain state, pure and tested from the root. The worker takes `{ type: 'delta' }` and rebuilds at the current centre when tiles changed. The page exposes `applyDelta(d)` from `createGradedTerrainGeometry`; it posts the delta only when no build or morph is in flight, and applies grids strictly in order. So the morph raises or lowers the ground from exactly what is shown, over 0.6 s.
+    - What is left for the hooks: create-game uses `live.ctx` instead of `terrainCtx`; the frame field calls `apply`; whoever receives the frame calls `applyDelta` on the terrain geometry.
 - **WE10c (ITEMS E15, Grok G20/G21, COMBAT for room broadcast):** escrow and bill, preview UI, the `earthwork` command and its frame field.
 - Start with **one small terrace or garden**, as EARTHWORKS-1 suggests; roads only after junction rules with the authored trail graph exist. Player roads would also need nav costs: today only `roadAt` gives road cost 0.45.
 

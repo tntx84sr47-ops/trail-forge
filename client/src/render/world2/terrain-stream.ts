@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import type { World2Model } from '@shared/world/index.ts';
+import type { TerrainDelta } from '@shared/world/terrain-delta.ts';
 import { buildGraded, GRADED_BANDS, gradedIndex, SampleCache, snapCentre, snapOf, type GradedMesh, type Tier } from './terrain-graded';
 
 /**
@@ -48,7 +49,7 @@ export function createGradedTerrainGeometry(
   w2: World2Model,
   quality: Tier,
   half: number,
-): { geo: THREE.BufferGeometry; attach: (mesh: THREE.Mesh) => void } {
+): { geo: THREE.BufferGeometry; attach: (mesh: THREE.Mesh) => void; applyDelta: (d: TerrainDelta) => void } {
   const bands = GRADED_BANDS[quality];
   const snap = snapOf(bands);
   const t0 = performance.now();
@@ -84,8 +85,11 @@ export function createGradedTerrainGeometry(
     worker = null; // no worker: the first grid stays (it still covers the whole world, coarser far from the start)
   }
   let reqId = 0;
-  let inbox: Built | null = null;
-  if (worker) worker.onmessage = (e: MessageEvent<Built>) => (inbox = e.data);
+  // one grid applied per tick, in order (each `from` is the grid before it, so none may be skipped)
+  const inbox: Built[] = [];
+  if (worker) worker.onmessage = (e: MessageEvent<Built>) => void inbox.push(e.data);
+  /** WE10b: newest earthworks delta not yet sent (sent when no build or morph is in flight, so the morph starts from what is shown). */
+  let deltaOut: TerrainDelta | null = null;
   geo.addEventListener('dispose', () => worker?.terminate());
 
   let morphFrom: Float32Array | null = null;
@@ -99,10 +103,9 @@ export function createGradedTerrainGeometry(
     if (now - lastTick < 4) return; // several render passes per frame
     lastTick = now;
     const t1 = performance.now();
-    if (inbox) {
-      const b: Built = inbox;
-      inbox = null;
-      terrainLodStats.pending = false;
+    if (inbox.length) {
+      const b: Built = inbox.shift()!;
+      terrainLodStats.pending = inbox.length > 0;
       const m = b.mesh;
       cx = m.cx;
       cz = m.cz;
@@ -136,6 +139,12 @@ export function createGradedTerrainGeometry(
     terrainLodStats.morphing = !!morphFrom;
     terrainLodStats.maxApplyMs = Math.max(terrainLodStats.maxApplyMs, performance.now() - t1);
     if (!worker || terrainLodStats.pending || morphFrom) return;
+    if (deltaOut) {
+      // the worker rebuilds at the current centre only if tiles changed; no reply otherwise, so do not wait for one
+      worker.postMessage({ type: 'delta', id: ++reqId, delta: deltaOut });
+      deltaOut = null;
+      return;
+    }
     const cam = camera.getWorldPosition(TMP);
     if (Math.max(Math.abs(cam.x - cx), Math.abs(cam.z - cz)) <= snap) return;
     terrainLodStats.pending = true;
@@ -146,6 +155,9 @@ export function createGradedTerrainGeometry(
     geo,
     attach(mesh) {
       mesh.onBeforeRender = (_r, _s, camera) => tick(camera);
+    },
+    applyDelta(d) {
+      deltaOut = d;
     },
   };
 }
