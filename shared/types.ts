@@ -412,6 +412,7 @@ export interface GroundDrop {
 export interface Projectile {
   id: string;
   kind: 'dart' | 'net';
+  sling?: 1; // ==== COMBAT ==== a sling stone (shared/combat/sling.ts), not a sleep dart
   x: number;
   y: number;
   z: number;
