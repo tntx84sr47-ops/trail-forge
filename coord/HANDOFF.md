@@ -405,3 +405,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G93 RU village+travel DONE. население/мораль/еда + доставить дерево; «Указатель»/Идти/locked. e2e g93-village-travel-ru 9/9. Suggestions: Lead parental+controls; WORLD give?uid; away RU.
 
 - 2026-12-05 | Grok | G94 RU away DONE. «Пока тебя не было»/when/грядки/cap; framed «Закрыть». e2e g94-away-ru 6/6. Suggestions: Lead parental+controls GROK blocks; WORLD give?uid; L12; cart/exchange title RU if gaps.
+
+- 2026-12-05 | Grok | G95 RU cart shell DONE. «Телега и торговля»/none·trader/Дерево·Камень/сумка·телега. e2e g95-cart-shell-ru 6/6. Suggestions: Lead parental+controls+photo GROK; WORLD give?uid.
+
+- 2026-12-05 | Grok | G96 RU exchange shell DONE. «Обмен»/Игроки·Семейный склад/hint·none/family-only. e2e g96-exchange-shell-ru 6/6. Suggestions: Lead parental+controls+photo; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G97 RU photo title DONE. «Фоторежим»; Snap/Stickers still EN. Candidate: coord/replies/grok/G97-PHOTO-RU-BODY.md. e2e g97-photo-ru 4/4. Suggestions: Lead GROK:photo + parental+controls; WORLD give?uid; L12.

@@ -692,6 +692,30 @@ Spec `tests/e2e/g94-away-ru.spec.ts`, evidence `docs/qa/g94-away-ru.json`, `docs
 
 Result: **6 PASS / 0 FAIL**
 
+## G95 - RU cart shell
+
+Spec `tests/e2e/g95-cart-shell-ru.spec.ts`, evidence `docs/qa/g95-cart-shell-ru.json`, `docs/shots/g95/`. Emulation 956x440 RU. Sell % covered by G26.
+
+- «Телега и торговля» / none·trader hints / Дерево·Камень / сумка·телега: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
+## G96 - RU exchange shell
+
+Spec `tests/e2e/g96-exchange-shell-ru.spec.ts`, evidence `docs/qa/g96-exchange-shell-ru.json`, `docs/shots/g96/`. Emulation 956x440 RU. Distance chip covered by G59.
+
+- «Обмен» / Игроки·Семейный склад / hint·none / family-only note: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
+## G97 - RU photo title
+
+Spec `tests/e2e/g97-photo-ru.spec.ts`, evidence `docs/qa/g97-photo-ru.json`, `docs/shots/g97/`. Emulation 956x440 RU. Body Snap/Stickers still EN — candidate `coord/replies/grok/G97-PHOTO-RU-BODY.md`.
+
+- «Фоторежим» title + Snap control present: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

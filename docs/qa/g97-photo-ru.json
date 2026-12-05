@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "panel photo",
+      "status": "PASS"
+    },
+    {
+      "check": "Фоторежим",
+      "status": "PASS",
+      "note": "Фоторежим"
+    },
+    {
+      "check": "snap present",
+      "status": "PASS",
+      "note": "📷 Snap"
+    }
+  ],
+  "photo": {
+    "h": "Фоторежим",
+    "snap": "📷 Snap",
+    "hint": "Stickers: —",
+    "panel": "photo",
+    "text": "Фоторежим\n✕\nplain\noak\nmoon\ntrail\n🌲\n🐴\n🌙\n⭐\n🏕️\n🦋\n\nStickers: —\n\n📷 Snap\n✕\nЗакрыть"
+  },
+  "note": "photo body Snap/Stickers still EN — Lead GROK:photo candidate",
+  "pass": 4,
+  "fail": 0
+}
