@@ -6,6 +6,7 @@ import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
 import { createVillager } from './npc-look'; // ==== WORLD ==== N1
 import { npcLife } from './npc-life'; // ==== WORLD ==== N1
+import { villagerClip, villagerToolShown } from './npc-style'; // ==== WORLD ==== N2
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 
@@ -357,24 +358,7 @@ export function createNpcMesh(n: NpcState): THREE.Group {
 
 /** Which animation a villager plays, from the sim task + profession (the sim only says walk/work/idle). */
 export function npcClip(n: NpcState): string {
-  if (n.anim === 'fight') return 'fight';
-  if (n.anim === 'build') return 'hammer';
-  if (n.anim === 'work') {
-    if (n.taskKind === 'build') return 'hammer';
-    if (n.taskKind === 'farm') return 'harvest';
-    if (n.profession === 'lumberjack') return 'chop';
-    if (n.profession === 'mason') return 'mine';
-    if (n.profession === 'builder') return 'hammer';
-    if (n.profession === 'forager' || n.profession === 'farmer') return 'harvest';
-    return 'chop';
-  }
-  if (n.anim === 'walk') {
-    if (n.cargo) return 'carry';
-    if (n.profession === 'child') return 'run';
-    return 'walk';
-  }
-  if (n.taskKind === 'trade' || n.taskKind === 'care') return 'talk';
-  return 'idle';
+  return villagerClip(n); // ==== WORLD ==== N2 (npc-style.ts: fishers / guards no longer chop)
 }
 
 export class FaunaView {
@@ -525,7 +509,7 @@ export class FaunaView {
         poser.update(Math.min(dt, 0.1));
         npcLife(m, n, anim, dt, focus); // ==== WORLD ==== N1 look at player, idle fidgets, age
         const tool = m.userData.tool as THREE.Object3D;
-        tool.visible = anim === 'chop' || anim === 'mine' || anim === 'hammer' || anim === 'harvest';
+        tool.visible = villagerToolShown(n); // ==== WORLD ==== N2 rod / staff too
         const cm = m.userData.cargoMeshes as { log: THREE.Object3D; rock: THREE.Object3D; sack: THREE.Object3D };
         const res = n.cargo?.resource;
         cm.log.visible = res === 'wood';
