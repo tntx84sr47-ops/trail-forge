@@ -261,3 +261,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G11b pack haul goal pin + gold ring on dest village (projector). e2e g11 9/9. Optional Lead hook: coord/replies/grok/G11-PACK-GOAL-MARKERS.md. Suggestions: two-socket G14 deliver; Lead G45/G46.
 
 - 2026-12-05 | Grok | G14 two-client DONE: A posts board order, B Deliver×5, A Claim. e2e g14-two-client 5/5 (server TF_TEST). Emulation. Suggestions: Lead G45/G46; physical iPhone haul pin; optional goals.ts pack dest hook.
+
+- 2026-12-05 | Grok | G14 board shows E07 npcMetrics strip (wood/stone buy/sell/target/reserve). e2e g14-work-board 5/5. Suggestions: Lead G45/G46; parcel haul panel next.

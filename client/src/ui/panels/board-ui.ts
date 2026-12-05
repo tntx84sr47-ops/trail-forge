@@ -5,6 +5,7 @@
 import type { Game } from '@shared/types.ts';
 import { woView } from '@shared/contracts.ts';
 import { villageMarket } from '@shared/market.ts';
+import { exchangeHubs, npcMetrics } from '@shared/orderbook.ts';
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 
@@ -122,6 +123,8 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
     const view = woView(g.state, g.state.activeId, openV);
     const vName = g.state.villages.find((x) => x.id === openV)?.name;
     const title = vName ? (vName.ru && L(vName.ru, vName.en)) || openV : openV;
+    const hub = exchangeHubs(g.state).includes(openV);
+    const npc = hub ? npcMetrics(g.state).filter((m) => m.v === openV) : [];
     const next = JSON.stringify({
       openV,
       postItem,
@@ -131,9 +134,25 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
       orders: view.orders,
       box: view.box,
       uniq: view.uniq,
+      npc: npc.map((m) => [m.item, m.buyQty, m.sellQty, m.stockout, m.stock, m.target]),
     });
     if (next === sig) return;
     sig = next;
+    const npcStrip =
+      npc.length === 0
+        ? ''
+        : `<div class="tf-board-npc" data-npc-strip="1">${npc
+            .map((m) => {
+              const want =
+                m.buyQty > 0
+                  ? `${L('покупает', 'buying')} ≤${m.buyQty}`
+                  : m.sellQty > 0
+                    ? `${L('продаёт', 'selling')} ≤${m.sellQty}`
+                    : L('на цели', 'on target');
+              const warn = m.stockout ? ` · ${L('резерв', 'reserve')}` : '';
+              return `<span>${gi(m.item)} ${esc(nameOf(m.item))}: ${want}${warn} · ${m.stock}/${m.target}</span>`;
+            })
+            .join('')}</div>`;
     const orders =
       view.orders.length === 0
         ? `<p class="tf-board-muted">${L('Доски заказов пуста', 'The board is empty')}</p>`
@@ -166,6 +185,7 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
         <button type="button" class="tf-board-x" data-wo="x" aria-label="close">✕</button>
       </div>
       <div class="tf-board-scroll">
+        ${npcStrip}
         <h4>${L('Заказы', 'Orders')}</h4>
         ${orders}
         <h4>${L('Ваш ящик', 'Your box')}</h4>

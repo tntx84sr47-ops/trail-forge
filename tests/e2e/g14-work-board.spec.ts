@@ -44,6 +44,11 @@ test('G14: work board post → cancel via real taps', async () => {
   await page.waitForTimeout(400);
   const open = await page.evaluate(() => !document.getElementById('tf-board')?.hidden);
   rec('chip opens work board', open);
+  const npcStrip = await page.evaluate(() => {
+    const el = document.querySelector('[data-npc-strip]');
+    return { present: !!el, text: el?.textContent?.slice(0, 120) ?? '' };
+  });
+  rec('hub board shows village NPC stock strip', npcStrip.present && /wood|stone|Wood|Stone|дерев|buying|selling|target|покупа|прода|цели/i.test(npcStrip.text), JSON.stringify(npcStrip));
   await page.screenshot({ path: 'docs/shots/g14/956x440-en-board-open.png' });
 
   // default post plank ×10 ×2 = 20 escrow; bump pay to 4 via tap if needed — defaults are qty10 pay2 = 20
