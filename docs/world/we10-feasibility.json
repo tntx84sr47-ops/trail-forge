@@ -1,0 +1,136 @@
+{
+  "seed": 42,
+  "step": 40,
+  "shapes": {
+    "garden": {
+      "kind": "terrace",
+      "length": 8,
+      "width": 6
+    },
+    "terrace": {
+      "kind": "terrace",
+      "length": 20,
+      "width": 8
+    },
+    "yard": {
+      "kind": "yard",
+      "length": 24,
+      "width": 16
+    },
+    "road": {
+      "kind": "road",
+      "length": 40,
+      "width": 4
+    }
+  },
+  "garden": {
+    "sites": 2124,
+    "ok": 2004,
+    "okPct": 94.4,
+    "edgeReviewPct": 39.6,
+    "earthMovedM3": {
+      "p50": 6.2,
+      "p90": 18.2
+    },
+    "rejected": {
+      "protected:road": 26,
+      "protected:poi": 10,
+      "protected:arena": 5,
+      "protected:waterline": 71,
+      "protected:river": 6,
+      "protected:lake": 2
+    },
+    "byRegion": {
+      "ridge": "441/448",
+      "meadow": "578/601",
+      "forest": "133/139",
+      "lighthouse": "578/650",
+      "lake": "274/286"
+    }
+  },
+  "terrace": {
+    "sites": 2124,
+    "ok": 1901,
+    "okPct": 89.5,
+    "edgeReviewPct": 66.1,
+    "earthMovedM3": {
+      "p50": 33,
+      "p90": 88.3
+    },
+    "rejected": {
+      "protected:road": 56,
+      "earthwork-depth-limit": 24,
+      "protected:arena": 16,
+      "protected:waterline": 107,
+      "protected:poi": 7,
+      "protected:village": 2,
+      "protected:river": 10,
+      "protected:lake": 1
+    },
+    "byRegion": {
+      "ridge": "423/448",
+      "meadow": "564/601",
+      "forest": "111/139",
+      "lighthouse": "535/650",
+      "lake": "268/286"
+    }
+  },
+  "yard": {
+    "sites": 2124,
+    "ok": 1626,
+    "okPct": 76.6,
+    "edgeReviewPct": 81.9,
+    "earthMovedM3": {
+      "p50": 113.4,
+      "p90": 292.3
+    },
+    "rejected": {
+      "earthwork-depth-limit": 178,
+      "protected:road": 85,
+      "protected:arena": 15,
+      "protected:waterline": 183,
+      "protected:poi": 12,
+      "protected:village": 2,
+      "protected:river": 20,
+      "protected:dungeon": 2,
+      "protected:lake": 1
+    },
+    "byRegion": {
+      "ridge": "287/448",
+      "meadow": "541/601",
+      "forest": "91/139",
+      "lighthouse": "463/650",
+      "lake": "244/286"
+    }
+  },
+  "road": {
+    "sites": 2124,
+    "ok": 1910,
+    "okPct": 89.9,
+    "edgeReviewPct": 56.4,
+    "earthMovedM3": {
+      "p50": 29.5,
+      "p90": 69.2
+    },
+    "rejected": {
+      "protected:road": 70,
+      "protected:arena": 10,
+      "earthwork-depth-limit": 11,
+      "protected:village": 4,
+      "protected:poi": 6,
+      "protected:waterline": 99,
+      "protected:river": 11,
+      "protected:camp": 1,
+      "protected:lake": 1,
+      "protected:dungeon": 1
+    },
+    "byRegion": {
+      "ridge": "434/448",
+      "meadow": "561/601",
+      "forest": "112/139",
+      "lighthouse": "540/650",
+      "lake": "263/286"
+    }
+  },
+  "surveyMs": 6.06
+}
