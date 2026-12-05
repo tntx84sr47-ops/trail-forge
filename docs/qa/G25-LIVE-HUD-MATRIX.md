@@ -476,6 +476,14 @@ Spec `tests/e2e/g66-book-ru.spec.ts`, evidence `docs/qa/g66-book-ru.json`, `docs
 
 Result: **10 PASS / 0 FAIL**
 
+## G67 - RU kitbar
+
+Spec `tests/e2e/g67-kitbar-ru.spec.ts`, evidence `docs/qa/g67-kitbar-ru.json`, `docs/shots/g67/`.
+
+- «Поставить» / «Повернуть» / «Цена:» / «Дом»: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

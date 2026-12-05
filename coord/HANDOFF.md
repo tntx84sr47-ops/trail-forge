@@ -351,3 +351,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G65 RU crate DONE. «Открыть ящик» / «Ящик» / «В ящике» / «Сумка» + Put wood. e2e g65-crate-ru 8/8. Suggestions: WORLD give?uid; book RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G66 RU exchange book DONE. «Биржа» / «Купить IOC» / «Продать IOC» / «Лимит» / «Забрать». e2e g66-book-ru 10/10. Suggestions: WORLD give?uid; landmark kitbar RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G67 RU kitbar DONE. Build→house → «Поставить» / «Повернуть» / «Цена:» / «Дом». e2e g67-kitbar-ru 6/6. Suggestions: WORLD give?uid; rights/quest RU; L12 if Lead opens GROK.

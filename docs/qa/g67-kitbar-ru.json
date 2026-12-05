@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "build kits listed",
+      "status": "PASS",
+      "note": "house"
+    },
+    {
+      "check": "kitbar shown",
+      "status": "PASS"
+    },
+    {
+      "check": "Поставить",
+      "status": "PASS",
+      "note": "Поставить"
+    },
+    {
+      "check": "Повернуть",
+      "status": "PASS",
+      "note": "⟳ Повернуть"
+    },
+    {
+      "check": "Цена",
+      "status": "PASS",
+      "note": "Цена: 55 Дерево"
+    },
+    {
+      "check": "kit name present",
+      "status": "PASS",
+      "note": "Дом"
+    }
+  ],
+  "kit": "house",
+  "pass": 7,
+  "fail": 0
+}
