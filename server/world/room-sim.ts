@@ -143,6 +143,7 @@ export class RoomSim {
    * it against a virtual clock — start + tick × 50 ms — so a replay is bit-identical. Live rooms keep the real clock.
    */
   private timed<T>(fn: () => T): T {
+    this.epoch++; // every state change goes through here: the shared frame state (curState) is rebuilt after it
     if (this.clock0 === null) return fn();
     const real = Date.now;
     const base = this.clock0;
@@ -259,6 +260,7 @@ export class RoomSim {
     body.position.z = z;
     body.position.y = this.game.heightAt(x, z) + 1;
     if (yaw !== undefined) body.yaw = yaw;
+    this.epoch++;
     return true;
   }
 
@@ -329,9 +331,27 @@ export class RoomSim {
   /** B1 C3: send the compact combat section (tests flip it off to measure the saving). */
   static compactCombat = true;
 
+  /** Bumped by every state change (timed(), place); `invalidate()` for code that edits `game.state` directly (tests). */
+  private epoch = 0;
+  private curCache: { epoch: number; tick: number; compact: boolean; cur: { [k: string]: Json } } | null = null;
+
+  /** Drop the shared frame state after editing `game.state` directly (outside RoomSim's methods). */
+  invalidate(): void {
+    this.epoch++;
+  }
+
+  /**
+   * The wire form of the whole world, built once per state change and shared by every viewer's frame. It used to be
+   * rebuilt for each viewer (serialize + parse + round): 4 players on a v2 world spent ~24 of 30 ms per emission on it.
+   * Viewers never mutate it (interestView / viewFor copy what they change; diffJson only reads).
+   */
   private curState(): { [k: string]: Json } {
+    const tick = this.game.state.tickNo;
+    const c = this.curCache;
+    if (c && c.epoch === this.epoch && c.tick === tick && c.compact === RoomSim.compactCombat) return c.cur;
     const cur = roundWire(JSON.parse(this.game.serialize()).state as Json) as { [k: string]: Json };
     if (RoomSim.compactCombat && cur.combat) cur.combat = combatWire(cur.combat)!;
+    this.curCache = { epoch: this.epoch, tick, compact: RoomSim.compactCombat, cur };
     return cur;
   }
 
