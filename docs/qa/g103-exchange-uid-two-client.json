@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined",
+      "status": "PASS",
+      "note": "{\"code\":\"GGRDEP\",\"A\":\"db8993f1\",\"B\":\"defadff7\"}"
+    },
+    {
+      "check": "give?uid ok",
+      "status": "PASS",
+      "note": "{\"ok\":true}"
+    },
+    {
+      "check": "A bag has graded axe",
+      "status": "PASS",
+      "note": "{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g103\",\"g\":3,\"dur\":44,\"by\":\"mom\"}"
+    },
+    {
+      "check": "Invite opens trade",
+      "status": "PASS"
+    },
+    {
+      "check": "A offer includes uid snapshot",
+      "status": "PASS",
+      "note": "{\"coins\":0,\"items\":{},\"uids\":[\"u-axe-g103\"],\"view\":[{\"uid\":\"u-axe-g103\",\"id\":\"axe\",\"g\":3,\"dur\":44,\"by\":\"mom\"}]}"
+    },
+    {
+      "check": "A no longer has uid",
+      "status": "PASS"
+    },
+    {
+      "check": "B has same uid/g/dur",
+      "status": "PASS",
+      "note": "{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g103\",\"g\":3,\"dur\":44,\"by\":\"mom\"}"
+    }
+  ],
+  "code": "GGRDEP",
+  "give": {
+    "ok": true
+  },
+  "axeA": {
+    "id": "axe",
+    "qty": 1,
+    "uid": "u-axe-g103",
+    "g": 3,
+    "dur": 44,
+    "by": "mom"
+  },
+  "offered": {
+    "coins": 0,
+    "items": {},
+    "uids": [
+      "u-axe-g103"
+    ],
+    "view": [
+      {
+        "uid": "u-axe-g103",
+        "id": "axe",
+        "g": 3,
+        "dur": 44,
+        "by": "mom"
+      }
+    ]
+  },
+  "axeB": {
+    "id": "axe",
+    "qty": 1,
+    "uid": "u-axe-g103",
+    "g": 3,
+    "dur": 44,
+    "by": "mom"
+  },
+  "pass": 7,
+  "fail": 0
+}

@@ -756,6 +756,14 @@ Spec `tests/e2e/g102-freight-toast-cancel-ru.spec.ts`, evidence `docs/qa/g102-fr
 
 Result: **8 PASS / 0 FAIL**
 
+## G103 - two-client exchange uid (give?uid)
+
+Spec `tests/e2e/g103-exchange-uid-two-client.spec.ts`, evidence `docs/qa/g103-exchange-uid-two-client.json`, `docs/shots/g103/`. Family room + TF_TEST `give?uid` (WE10b). Emulation 956x440.
+
+- give axe uid/g/dur → Invite → offer uid → both Confirm → B same uid/g/dur/by: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

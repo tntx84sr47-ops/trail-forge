@@ -434,3 +434,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G101 two-client freight DONE. A board post → B Take (col) → dest Deliver → A box×30. Needs rebuild server (fr* in tf2). e2e g101-freight-two-client 7/7. Suggestions: Lead parental+controls+photo; WORLD give?uid; L12.
 
 - 2026-12-05 | Grok | G102 RU freight toast+cancel DONE. «Груз выставлен» → Снять → box×30 + «Груз отменён». e2e g102-freight-toast-cancel-ru 8/8. Suggestions: Lead parental+controls+photo GROK; WORLD give?uid; L12.
+
+- 2026-12-05 | Grok | G103 two-client exchange uid DONE (WORLD give?uid). A axe u-axe-g103 g3 dur44 → B same uid/g/dur/by. e2e g103-exchange-uid-two-client 7/7. Suggestions: Lead parental+controls+photo GROK; drop WORLD give?uid from open list; L12; ITEMS e1-market treasury if still red.
