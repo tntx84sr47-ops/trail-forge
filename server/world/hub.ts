@@ -4,6 +4,7 @@
 import type { GameCommand, GameEvent, Json } from '../../shared/index.ts';
 import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../shared/appearance.ts';
 import { RoomSim } from './room-sim.ts';
+import { RoomBackups } from './room-backup.ts'; // COMBAT: backup ring + automatic restore
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
 
@@ -104,6 +105,7 @@ export class Hub {
   private lastSave = 0;
   private lastChat = new Map<string, number>();
   private readonly now: () => number;
+  private readonly backups: RoomBackups;
   private readonly rnd: (n: number) => Uint8Array;
   private readonly phraseOk: (k: string) => boolean;
 
@@ -111,6 +113,7 @@ export class Hub {
     this.now = opts.now ?? (() => Date.now());
     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
+    this.backups = new RoomBackups(store, this.now);
   }
 
   async init() {
@@ -159,6 +162,7 @@ export class Hub {
     this.sims.delete(code);
     this.dirty.delete(code);
     await this.store.del?.('sim:' + code);
+    await this.backups.drop(code); // COMBAT: backups go with the room
   }
 
   private hex(n: number) {
@@ -196,7 +200,9 @@ export class Hub {
     if (s) return s;
     const saved = await this.store.get('sim:' + code);
     const r = this.rooms[code]!;
-    s = new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save: saved, worldV: r.worldV ?? 1 });
+    // COMBAT room-backup.ts: a damaged stored world opens from the newest good backup (the damaged bytes are kept)
+    s = await this.backups.open(code, saved, (save) => new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save, worldV: r.worldV ?? 1 }));
+    if (s.restoredFrom !== null) console.warn('[tf2] room', code, 'restored from backup', s.restoredFrom);
     if (s.loadFailed) console.warn('[tf2] room', code, 'snapshot not loaded, kept verbatim:', s.loadProblems.join(', ') || 'unreadable'); // COMBAT: snapshot guard (#108)
     this.sims.set(code, s);
     return s;
@@ -556,6 +562,7 @@ export class Hub {
       this.dirty.delete(code);
       const sim = this.sims.get(code);
       if (sim) await this.store.put('sim:' + code, sim.save());
+      if (sim) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts)
     }
   }
 

@@ -114,6 +114,7 @@ describe('a refused snapshot is announced, not silent', () => {
     s.state.resources = {};
     const bad = JSON.stringify(s);
     m.set('sim:' + code, bad);
+    for (const k of [...m.keys()]) if (k.startsWith('simbak:')) m.delete(k); // no good copy to restore from (room-backup.ts)
 
     const warn: unknown[][] = [];
     const orig = console.warn;
