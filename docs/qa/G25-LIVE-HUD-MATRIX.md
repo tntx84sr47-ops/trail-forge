@@ -240,3 +240,13 @@ Result: **24 PASS / 0 FAIL** (e2e) + **4/4** vitest.
 ## G48 - real device acceptance + LOD lab (owner queue)
 
 **BLOCKED.** No physical iPhone in this agent; family/vegetation LOD lab waits on owner approval. Emulation (SwiftShader) evidence for G41–G47 must not be labeled as device QA. See `docs/qa/g48-device-lod-blocked.json`.
+
+## G13 - sawmill panel + toast/crate + Guard (post G48)
+
+Spec `tests/e2e/g13-sawmill-panel.spec.ts`, evidence `docs/qa/g13-sawmill-panel.json`, `docs/shots/g13/`. Emulation 956x440 EN.
+
+- Sawmill chip near village → sheet from `jobView` → Start ×3 → Claim 6 planks: **PASS**
+- Toast stack z-index above Open-crate chip; crate chip moved to the right: **PASS**
+- Team → Guard sets `jacqueline.mode=guard`: **PASS**
+
+Result: **7 PASS / 0 FAIL**

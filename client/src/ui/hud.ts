@@ -266,8 +266,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </button>
       <button type="button" class="orb party" data-btn="party" data-i18n="btn.party">Team</button>
       <div id="partyMenu" class="party-menu" hidden>
+        <!-- ==== GROK:party begin ==== -->
         <button type="button" data-party="adam" data-i18n="btn.carry">Adam</button>
         <button type="button" data-party="jac-order" data-i18n="btn.jac_come">Come</button>
+        <button type="button" data-party="jac-guard" data-i18n="btn.jac_guard">Guard</button>
+        <!-- ==== GROK:party end ==== -->
       </div>
     </div>
 
@@ -1271,6 +1274,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const jac = game.state.companions.jacqueline;
       game.command({ type: 'jacquelineOrder', mode: jac.mode === 'follow' ? 'wait' : 'follow' });
     }
+    // ==== GROK:party begin ====
+    if (act === 'jac-guard') game.command({ type: 'jacquelineOrder', mode: 'guard' });
+    // ==== GROK:party end ====
     partyMenu.hidden = true;
   });
 
@@ -3659,6 +3665,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (orderBtn && jac.controller === 'ai') {
           orderBtn.textContent = jac.mode === 'follow' ? t('btn.jac_wait') : t('btn.jac_come');
         }
+        // ==== GROK:party begin ====
+        const guardBtn = partyMenu.querySelector('[data-party="jac-guard"]') as HTMLButtonElement | null;
+        if (guardBtn && jac.controller === 'ai') {
+          guardBtn.classList.toggle('on', jac.mode === 'guard');
+          guardBtn.textContent = t('btn.jac_guard');
+        }
+        // ==== GROK:party end ====
         const partyBtn = root.querySelector('[data-btn="party"]') as HTMLElement | null;
         if (partyBtn) partyBtn.hidden = g.state.player.id === 'jacqueline' && jac.online;
       }

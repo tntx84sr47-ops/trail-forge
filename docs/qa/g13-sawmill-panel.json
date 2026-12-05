@@ -1,0 +1,38 @@
+{
+  "rows": [
+    {
+      "check": "sawmill chip visible near village",
+      "status": "PASS"
+    },
+    {
+      "check": "chip opens sawmill sheet",
+      "status": "PASS"
+    },
+    {
+      "check": "toast-stack z-index above crate chip",
+      "status": "PASS",
+      "note": "{\"tsz\":28,\"cz\":8,\"crateRight\":true}"
+    },
+    {
+      "check": "Start reserves wood and enqueues job",
+      "status": "PASS",
+      "note": "{\"jobs\":1,\"wood\":9}"
+    },
+    {
+      "check": "Claim moves 6 planks into bag once",
+      "status": "PASS",
+      "note": "{\"plank\":6,\"box\":null,\"jobs\":0}"
+    },
+    {
+      "check": "Team menu opens",
+      "status": "PASS"
+    },
+    {
+      "check": "Guard order sets jacqueline mode=guard",
+      "status": "PASS",
+      "note": "guard"
+    }
+  ],
+  "pass": 7,
+  "fail": 0
+}
