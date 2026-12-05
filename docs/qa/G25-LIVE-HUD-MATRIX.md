@@ -532,6 +532,30 @@ Spec `tests/e2e/g73-explorer-garden-ru.spec.ts`, evidence `docs/qa/g73-explorer-
 
 Result: **7 PASS / 0 FAIL**
 
+## G74 - RU title / settings
+
+Spec `tests/e2e/g74-title-ru.spec.ts`, evidence `docs/qa/g74-title-ru.json`, `docs/shots/g74/`.
+
+- «Новый мир» / «Присоединиться к семье» / «Настройки» / «Язык»: **PASS**
+
+Result: **10 PASS / 0 FAIL**
+
+## G75 - RU who / new world
+
+Spec `tests/e2e/g75-new-world-ru.spec.ts`, evidence `docs/qa/g75-new-world-ru.json`, `docs/shots/g75/`.
+
+- «Кто играет…» / «Семья» / «Лунная тропа» / «Начать»: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
+## G76 - RU join
+
+Spec `tests/e2e/g76-join-ru.spec.ts`, evidence `docs/qa/g76-join-ru.json`, `docs/shots/g76/`.
+
+- «Присоединиться к семье» / «Код из 6 букв»: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

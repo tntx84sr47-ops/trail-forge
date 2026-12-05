@@ -365,3 +365,9 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G72 RU explorer DONE. Fixed g6 aria L(); panel «Картинки, без слов» / «Питомец»; game «Погладить»/«Покормить»/«Удержите выход». e2e g72-explorer-ru 8/8. Suggestions: WORLD give?uid; garden/fireflies RU; L12 if Lead opens GROK.
 
 - 2026-12-05 | Grok | G73 RU explorer garden/fireflies DONE. «Семечко»/«Полить»/«Ещё раз»/«Светлячок». e2e g73-explorer-garden-ru 7/7. Suggestions: WORLD give?uid; start/title RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G74 RU title/settings DONE. «Новый мир»/«Присоединиться к семье»/«Настройки»/«Язык». e2e g74-title-ru 10/10. Suggestions: WORLD give?uid; new-world RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G75 RU who/new-world DONE. «Кто играет…»/«Создай своего героя»/«Семья»/«Лунная тропа»/«Начать». e2e g75-new-world-ru 8/8. Suggestions: WORLD give?uid; join RU; L12 if Lead opens GROK.
+
+- 2026-12-05 | Grok | G76 RU join DONE. «Присоединиться к семье»/«Код из 6 букв». e2e g76-join-ru 4/4. Suggestions: WORLD give?uid; wardrobe RU; L12 if Lead opens GROK.

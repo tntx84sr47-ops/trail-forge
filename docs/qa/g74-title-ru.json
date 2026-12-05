@@ -1,0 +1,71 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS",
+      "note": "ru"
+    },
+    {
+      "check": "brand Trail Frontier",
+      "status": "PASS",
+      "note": "Trail Frontier"
+    },
+    {
+      "check": "subtitle RU",
+      "status": "PASS",
+      "note": "Семейное приключение на Лунной тропе"
+    },
+    {
+      "check": "Новый мир",
+      "status": "PASS",
+      "note": "Новый мир"
+    },
+    {
+      "check": "Присоединиться к семье",
+      "status": "PASS",
+      "note": "Присоединиться к семье"
+    },
+    {
+      "check": "Настройки",
+      "status": "PASS",
+      "note": "Настройки"
+    },
+    {
+      "check": "settings title Настройки",
+      "status": "PASS",
+      "note": "Настройки"
+    },
+    {
+      "check": "Язык",
+      "status": "PASS",
+      "note": "Язык"
+    },
+    {
+      "check": "Показать код игрока",
+      "status": "PASS",
+      "note": "Показать код игрока"
+    },
+    {
+      "check": "Добавить игрока по коду",
+      "status": "PASS",
+      "note": "Добавить игрока по коду"
+    }
+  ],
+  "copy": {
+    "logo": "Trail Frontier",
+    "sub": "Семейное приключение на Лунной тропе",
+    "neu": "Новый мир",
+    "join": "Присоединиться к семье",
+    "set": "Настройки",
+    "cont": null,
+    "lang": "ru"
+  },
+  "settings": {
+    "h": "Настройки",
+    "lang": "Язык",
+    "exportBtn": "Показать код игрока",
+    "importBtn": "Добавить игрока по коду"
+  },
+  "pass": 10,
+  "fail": 0
+}
