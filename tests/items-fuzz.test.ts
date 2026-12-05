@@ -33,7 +33,7 @@ const body = (s: GameState, id: string) => (id === s.activeId ? s.player : s.sli
 /** Commands that only move things around: every unit, unique item and coin must be conserved. */
 const PURE = new Set([
   'dropItem', 'containerPut', 'containerTake', 'equip', 'unequip', 'equipUid', 'equipTool', 'exchangeOpen', 'exchangeOffer',
-  'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim',
+  'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel',
 ]);
 /** Commands allowed to change what another member owns. */
 const SHARED = new Set(['exchangeConfirm', 'orderPlace']); // a fill pays the member whose resting order it matched
@@ -90,7 +90,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 30);
+  const k = Math.floor(R() * 34);
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -207,6 +207,23 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
     }
     case 29:
       return any({ type: 'woClaim', villageId: v.id, txId: tx() });
+    case 30: { // E11 freight
+      const vs = s.villages.filter((x) => x.id !== v.id);
+      const dest = vs[Math.floor(R() * vs.length)]!.id;
+      return any({ type: 'frPost', from: v.id, dest, item: ['wood', 'stone', 'axe'][Math.floor(R() * 3)], qty: n, pay: 1 + Math.floor(R() * 5), col: Math.floor(R() * 8), ...(R() < 0.1 ? { dur: 300 } : {}), txId: tx() });
+    }
+    case 31: {
+      const j = ((s.market as { fr?: { jobs: Array<{ id: string; by: string; hauler?: string }> } }).fr?.jobs ?? []).filter((x) => x.by !== me && !x.hauler);
+      return j.length ? any({ type: 'frAccept', id: j[Math.floor(R() * j.length)]!.id, txId: tx() }) : null;
+    }
+    case 32: {
+      const j = ((s.market as { fr?: { jobs: Array<{ id: string; hauler?: string }> } }).fr?.jobs ?? []).filter((x) => x.hauler === me);
+      return j.length ? any({ type: 'frDeliver', id: j[Math.floor(R() * j.length)]!.id, txId: tx() }) : null;
+    }
+    case 33: {
+      const j = ((s.market as { fr?: { jobs: Array<{ id: string; by: string }> } }).fr?.jobs ?? []).filter((x) => x.by === me);
+      return j.length ? any({ type: 'frCancel', id: j[Math.floor(R() * j.length)]!.id, txId: tx() }) : null;
+    }
     default:
       return null;
   }
@@ -288,7 +305,7 @@ function runSeed(seed: number, steps: number): string[] {
       r.command(who, c as GameCommand);
       const d = ledgerDiff(a, ledger(r.game.state));
       if (d.length) fail(step, `replay ${c.type} changed ledger: ${d.join(', ')}`);
-      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim'].includes(c.type))
+      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel'].includes(c.type))
         fail(step, `replay ${JSON.stringify(c)} changed state: ${jsonDiff(JSON.parse(before0), r.toJson()).slice(0, 4).join('; ')}`);
       continue;
     }

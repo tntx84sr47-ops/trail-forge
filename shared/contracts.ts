@@ -9,7 +9,7 @@
  */
 import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
-import { addItem, putUnique, takeItem, takeUid } from './inventory.ts';
+import { addItem, putUnique, takePlain, takeUid } from './inventory.ts';
 import { acct, claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
 import { isDurable } from './repair.ts';
 
@@ -160,7 +160,8 @@ export function woDeliver(state: GameState, env: Env, cmd: Extract<WoCommand, { 
       if (moved) dst.push({ ...moved, qty: 1 });
     }
   } else {
-    takeItem(state.inventory, o.item as ItemId, n);
+    // E11: across all plain rows (takeItem sees only the first; checking the sum and then takeItem duplicated goods)
+    if (!takePlain(state.inventory, o.item, n)) return 'need';
     const box = ((w.box[o.by] ??= {})[o.v] ??= {});
     box[o.item] = (box[o.item] ?? 0) + n;
   }
@@ -175,6 +176,13 @@ export function woDeliver(state: GameState, env: Env, cmd: Extract<WoCommand, { 
     toast(env, 'toast.wo_done', { item: o.item }, o.by);
   }
   return 'ok';
+}
+
+/** E11: put plain goods (or 'coins') into a member's box at a village; claimed with woClaim (one box per village). */
+export function woBoxPut(state: GameState, pid: string, v: string, item: string, n: number): void {
+  if (!(n > 0)) return;
+  const box = ((ensureWo(state).box[pid] ??= {})[v] ??= {});
+  box[item] = (box[item] ?? 0) + n;
 }
 
 /** The rest of the escrow back to the poster (also offline: their slice). */

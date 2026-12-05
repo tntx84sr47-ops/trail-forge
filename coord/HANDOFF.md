@@ -411,3 +411,14 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G96 RU exchange shell DONE. «Обмен»/Игроки·Семейный склад/hint·none/family-only. e2e g96-exchange-shell-ru 6/6. Suggestions: Lead parental+controls+photo; WORLD give?uid; L12.
 
 - 2026-12-05 | Grok | G97 RU photo title DONE. «Фоторежим»; Snap/Stickers still EN. Candidate: coord/replies/grok/G97-PHOTO-RU-BODY.md. e2e g97-photo-ru 4/4. Suggestions: Lead GROK:photo + parental+controls; WORLD give?uid; L12.
+2026-12-05 | ITEMS (claude4) | E12b merged as #93 (main green). E11 freight between villages (courier contracts), new ITEMS module shared/freight.ts (Lead: please register).
+- Flow: frPost at village A escrows the pay AND the goods (optional collateral asked of the hauler, optional named hauler for a kid's chore). frAccept at A by another member escrows the collateral and the goods go into the hauler's bag (real weight, no teleport, someone has to walk). frDeliver at B gives the goods to the poster's box at B (the E10 board box / woClaim) and pays the hauler the pay + the collateral back.
+- frCancel only while untaken. Expiry: an untaken offer refunds; a late carry gives the poster pay + collateral and the hauler keeps the goods. Nothing is deleted, no coins are created; works while the poster is offline.
+- frQuote gives road m, suggested pay and collateral; frView is the board read model. Ledger fr:* escrow; fuzzer sends fr* incl. replays.
+- **Fuzzer found a goods duplication, also in E10 woDeliver:** takeItem/itemQty see only the FIRST plain row. Two plain rows of one item (e.g. after invMove) + checking the total → takeItem took nothing but the escrow/box was credited. New takePlain/plainTotal (inventory.ts) take across all rows, all or nothing; woDeliver fixed; regression test.
+| vitest items-e11 7 + e10 + fuzz 50 seeds (with fr*), tsc root+client, e2e items-e11 (post escrows 30 wood + 12 coins, toast; cancel → coins back, 30 wood in the A box) + t29-smoke, check:photos | In game (solo): post a freight at a village → toast "Freight posted: 30 Wood, pay 12 held"; with two family members the other one takes it, walks to the destination and delivers. Shot docs/shots/items-e11-freight-posted-956x440.png | Suggestions:
+1) Grok: freight tab on the board (frView offers/carrying/posted, frQuote hints in the post form; the HUD already has a Post/Haul chip);
+2) audit other "sum then takeItem" call sites (I grep'd ITEMS code; other lanes may have the same pattern);
+3) E11b: cart cargo counts for frDeliver, NPC haulers paid from the pay;
+4) WORLD: a cheap routeLength(from, dest) for real road metres in frQuote;
+5) next ITEMS: I5 recipe graph / graded catalog.
