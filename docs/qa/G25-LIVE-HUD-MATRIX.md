@@ -868,6 +868,14 @@ Spec `tests/e2e/g116-steal-hardcore-ru.spec.ts`, evidence `docs/qa/g116-steal-ha
 
 Result: **6 PASS / 0 FAIL**
 
+## G117 - e1-market treasury + deliver room
+
+Spec `tests/e2e/e1-market.spec.ts` (ITEMS E1, Grok owns e2e). Fund village coins via `/tf-test/stock` before sell; clear dest wood (+ fund coins) before pack deliver so the warehouse is not full.
+
+- market sell/buy, pack, exchange, deliver, drop-cancel: **PASS** (6.7m)
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

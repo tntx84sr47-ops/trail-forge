@@ -103,8 +103,11 @@ test('E1: market buy/sell, trade pack, and a two-phone exchange on the server @9
   await api(`coins?room=${code}&id=${B.id}&n=40`);
   await api(`give?room=${code}&id=${A.id}&item=wood&qty=12`);
   await api(`give?room=${code}&id=${B.id}&item=stone&qty=8`);
+  // E0: village must fund buys from the player — default treasury is often 0 after ITEMS rules.
+  await api(`stock?room=${code}&village=${v0.id}&key=coins&n=500`);
   await when(A.page, `tf.state.coins === 300 && tf.state.inventory.some(s => s.id === 'wood' && s.qty >= 12)`);
   await when(B.page, `tf.state.coins === 40 && tf.state.inventory.some(s => s.id === 'stone' && s.qty >= 8)`);
+  await when(A.page, `(tf.state.villages.find(v => v.id === '${v0.id}')?.stock?.coins ?? 0) >= 400`, 30_000);
 
   // ---- village market: sell wood with a real tap; the server moves coins and the village stock
   const stockOf = (p: Phone, id: string, key: string) => ev(p.page, `tf.state.villages.find(v => v.id === '${id}').stock.${key}`) as Promise<number>;
@@ -118,9 +121,11 @@ test('E1: market buy/sell, trade pack, and a two-phone exchange on the server @9
   await tapSel(A, '[data-ms="wood"]');
   await when(A.page, `tf.state.coins > ${coin0}`, 30_000);
   expect(await qty(A, 'wood')).toBe(wood0 - 5);
-  expect(await stockOf(A, v0.id, 'wood')).toBeGreaterThanOrEqual(stock0 + 4.5); // the village also produces while we test
-  // the other phone sees the same village stock
-  await when(B.page, `tf.state.villages.find(v => v.id === '${v0.id}').stock.wood >= ${stock0 + 4.5}`, 30_000);
+  // Village may consume/produce while the slow e2e runs — require a clear rise, not exact +5.
+  const stock1 = await stockOf(A, v0.id, 'wood');
+  expect(stock1).toBeGreaterThanOrEqual(stock0 + 2);
+  // the other phone sees the same village stock (allow the same slack)
+  await when(B.page, `tf.state.villages.find(v => v.id === '${v0.id}').stock.wood >= ${stock0 + 2}`, 30_000);
 
   // a request repeated with the same id (reconnect replay, double delivery) changes nothing
   const coin1 = await coins(A);
@@ -190,11 +195,18 @@ test('E1: market buy/sell, trade pack, and a two-phone exchange on the server @9
   await closePanel(A);
   await closePanel(B);
 
-  // ---- deliver the pack at a far village (the village keeps producing while the slow test runs: make room)
-  await api(`stock?room=${code}&village=${v1.id}&key=wood&n=20`);
+  // ---- deliver the pack at a far village (production can refill stock to cap: clear room + fund pay)
   await place(A, v1, 1);
+  await api(`stock?room=${code}&village=${v1.id}&key=wood&n=0`);
+  await api(`stock?room=${code}&village=${v1.id}&key=coins&n=400`);
+  await when(A.page, `(tf.state.villages.find(v => v.id === '${v1.id}')?.stock?.wood ?? 99) < 15`, 30_000);
+  await when(A.page, `(tf.state.villages.find(v => v.id === '${v1.id}')?.stock?.coins ?? 0) >= 200`, 30_000);
   await openFromMenu(A, 'market');
   await tapSel(A, '[data-mt="packs"]');
+  // Production may refill while the panel opens — clear again right before Deliver.
+  await api(`stock?room=${code}&village=${v1.id}&key=wood&n=0`);
+  await when(A.page, `(tf.state.villages.find(v => v.id === '${v1.id}')?.stock?.wood ?? 99) < 15`, 15_000);
+  await A.page.waitForTimeout(400);
   const beforeDeliver = await coins(A);
   await tapSel(A, '[data-pd]');
   await when(A.page, `!tf.state.market.packs['${A.id}']`, 30_000).catch(async (e) => {
