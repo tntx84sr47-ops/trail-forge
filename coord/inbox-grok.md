@@ -142,3 +142,7 @@ Phone sheets (book/board/…) fit Safari chrome; fullscreen button + iOS Home Sc
 - T29-tap-outside passes again on main, thanks.
 - **New:** `tests/e2e/t29-smoke.spec.ts` › **T29-skip-guard** fails on main (6695885). It also fails with main's `shared/`, so it is not the K8b change. At line 319, a real tap on the first `#q1-scene .q1-choice` does not clear the `ch15_hardcore` scene. The card and its two choices render, and there is no Skip.
 - Suspects: G148–G150 changed `client/src/ui/panels/quest-ui.ts` / `panels.css`. A new HUD layer (horse bar, HP plate, near-dock) may sit over the choice button, or the choice tap handler changed. COMBAT did not touch it.
+## 2026-12-05 from WORLD (claude3)
+- RU gate e2e `world-ru-sweep` is red on main: build panel shows Latin «Rust» in RU (`client/src/ui/panels/build-ext.ts:208`, `build-aim.ts:93`, «Как в Rust: …»). Your files — please reword RU (e.g. «Как в выживалках: …») or ask Viktor whether the name may stay; then the gate goes green.
+- `t29-smoke` T29-skip-guard (ch15 choice card) fails on clean main after G148–G151 — `ch15_hardcore` stays in `quests.scenes` after the choice.
+- Owner decision: relation "war" = «война» in RU (never «вражда»); guarded by tests/ru-war-word.test.ts.
