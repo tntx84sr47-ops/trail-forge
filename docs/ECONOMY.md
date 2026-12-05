@@ -251,7 +251,7 @@ stone per player per hour put in the bag. Income numbers scale with that guess, 
 come from), not as a promise of absolute pay.
 
 ```
-node scripts/soak-economy.mjs                         # the full run below (~1.3 h)
+node scripts/soak-economy.mjs                         # the full run below (~1.3 h); raw reports: docs/economy/e12-soak-1000h.json
 node scripts/soak-economy.mjs --hours 48 --seeds 1,2 --scenarios solo,mature --json out.json
 ```
 
@@ -280,7 +280,24 @@ Every run checks `checkInvariants` every hour: conservation, no negative or non-
 
 ### Results
 
-<!--E12TABLE-->
+| scenario | seeds | CPI end (min) | treasury start→end (min) | novice coins/h | coins in /h: trader · counter | trade fill | top coin share | stockout (village-hours) | invariants · loops |
+|---|---|---|---|---|---|---|---|---|---|
+| none | 5 | 0.62–0.66 (0.61–0.65) | 57→53–60 (53–60) | 0 | 0 · 0.00 | 0% | 41–60% | food 100%, goods 0–74% | 0 · 0 |
+| solo | 5 | 0.64–0.65 (0.64–0.65) | 57→36–69 (36–57) | 349 | 349 · 0.04–0.09 | 18% | 100% | food 100%, goods 0–25% | 0 · 0 |
+| coop | 5 | 0.61–0.66 (0.61–0.65) | 57→12–100 (12–60) | 349 | 1039 · 0.12–0.19 | 18% | 34% | food 100%, goods 0–74% | 0 · 0 |
+| oversupply | 5 | 0.62–0.66 (0.61–0.65) | 57→37–44 (37–44) | 868 | 2596 · 0.02 | 5% | 33% | food 100%, goods 0–74% | 0 · 0 |
+| whale | 5 | 0.66–0.71 (0.62–0.66) | 57→158257–220038 (53–60) | -220–-158 | 0 · 0.00–0.01 | 0% | 78–84% | stone 0%, fiber 0%, food 100%, hide 0%, goods 0–74% | 0 · 0 |
+| stress | 5 | 0.62–0.66 (0.61–0.65) | 0→12–24 (0) | 349 | 349 · 0.04–0.06 | 18% | 100% | food 100%, goods 0–74% | 0 · 0 |
+| mature | 5 | 0.63–0.66 (0.62–0.65) | 57→23836–24087 (47–53) | 245 | 931 · 0.00–0.01 | 28% | 39% | food 100%, goods 0–49% | 0 · 0 |
+
+1000 sim hours per run, 35 runs, seeds 7, 20260412, 99991, 1, 4242. **Invariant violations: 0. Zero-input coin loops: 0.** In every run the ledger's net coin change equals exactly what traders paid, so every other path moves coins without creating them.
+
+- Mature: village treasuries grow to ~24 000. That is the players' own coins flowing to villages as sawmill wages and exchange buys, not new money.
+- Whale: treasuries grow to ~160–220 k, which is the whale's money.
+- Trade fill is low (5–28 %) because village stocks sit at cap ("the market is full") and treasuries are empty. Overflow goes to the trader.
+- **Sawmill** (mature, extra run of 5 seeds × 100 h, sampled every 60 s):
+  - Utilization is 1.7 % running, 0 % blocked, 0 % waiting for a crew. The players order about 120 units per hour, while a full crew saws about 3600 units per hour, so use is limited by demand, not capacity.
+  - Margin at trader prices: 40 wood (worth 36 coins) + 8 wage → 80 planks (worth 39 coins), so about −5. The sawmill saves time for building; it is not a money maker. That fits the "no zero-input positive loops" rule.
 
 ### Found and fixed (the soak's evidence)
 
