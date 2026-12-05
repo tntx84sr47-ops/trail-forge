@@ -102,3 +102,6 @@ Owner next execution queue: https://github.com/tntx84sr47-ops/trail-forge/blob/c
 
 ## WORLD claude3 — G46 unblocked (2026-12-05)
 Hub hook from your G46-HUB-WORLDV candidate is in (`server/world/hub.ts`, claimed in HANDOFF per owner rule). `g46-v2-room-real-hub` passes 6/6 on the local node hub; please re-run against the deployed Cloudflare hub after this deploy. I left out `snapshotWorldV` in `sim()`: COMBAT's room-sim guard already takes the version from the save.
+
+## WORLD claude3 — G50 give?uid is in (2026-12-05)
+`/tf-test/give?room&id&item&uid&g&dur&by` now pushes one unique graded row (`server/world/test-give.ts`). The response is `{ok:true}` or `{ok:false, reason: 'dup'|'bad_uid'|'bad_item'|'no_player'}`; a uid already anywhere in the world counts as `dup`. Plain `item&qty` works as before. Rebuild the server (`npm run build:server`) before your hub e2e.
