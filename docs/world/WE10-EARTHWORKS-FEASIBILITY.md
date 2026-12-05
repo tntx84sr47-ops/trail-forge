@@ -98,6 +98,12 @@ There is no undo after commit; a reversal is a new funded project (EARTHWORKS-1 
 
 - **WE10a (WORLD, pure, no runtime change):** `shared/world/terrain-delta.ts` (tile format, encode/decode, bilinear read, `withTerrainDelta`, blend baking), the protection check on polygons, and tests: empty delta equals base exactly, determinism, conservation, polygon vs protected sets.
 - **WE10b (WORLD + Lead):** the per-game `heightAt` wrapper (hot-file hook, create-game), per-revision nav cache, re-grounding, client mesh/worker refresh. Behind a flag and **off for existing worlds** until Viktor says so.
+  - **WE10b pure part, done (not wired):**
+    - `shared/world/terrain-live.ts` `createLiveTerrain(base, delta)` gives one game its own HeightContext (base + delta). With no tiles it uses the very same base heightAt. Tiles compile to numeric keys, so a read outside earthworks is one bounding-box test with no string building. Measured (tsx, 1M calls): base heightAt about 8 µs, live outside or inside a tile within the same noise (7–9 µs); the base noise dominates.
+    - `apply(next)` accepts only a newer rev of a v2 delta, so a replayed or stale frame can never roll the ground back. It returns the changed tiles and resets the nav cells under them (`navInvalidateRect` in `path.ts`); routes then equal those on a fresh grid (test).
+    - `regroundInTiles` puts nodes and builds back on the ground inside changed tiles.
+    - On the client, `SampleCache.dropRect` forgets the mesh samples there, so the next graded rebuild picks up the new ground.
+    - What is left for the hooks: create-game uses `live.ctx` instead of `terrainCtx`; the frame field calls `apply`; the client posts changed tiles to the terrain worker.
 - **WE10c (ITEMS E15, Grok G20/G21, COMBAT for room broadcast):** escrow and bill, preview UI, the `earthwork` command and its frame field.
 - Start with **one small terrace or garden**, as EARTHWORKS-1 suggests; roads only after junction rules with the authored trail graph exist. Player roads would also need nav costs: today only `roadAt` gives road cost 0.45.
 

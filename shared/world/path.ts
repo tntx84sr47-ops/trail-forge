@@ -97,6 +97,28 @@ function heightOf(g: NavGrid, i: number): number {
   return h;
 }
 
+/**
+ * WE10b: forget the cached heights and costs of every cell overlapping the rectangle (grown by one cell, because a
+ * cell's cost reads its 4 neighbours' heights). Use after the context's heightAt changed there (earthworks). Cells are
+ * re-evaluated lazily on the next search, so the result equals a fresh grid. Returns the number of cells reset.
+ */
+export function navInvalidateRect(c: HeightContext, x0: number, z0: number, x1: number, z1: number): number {
+  const g = grids.get(c);
+  if (!g) return 0;
+  const a = cellOf(Math.min(x0, x1) - NAV_CELL, Math.min(z0, z1) - NAV_CELL);
+  const b = cellOf(Math.max(x0, x1) + NAV_CELL, Math.max(z0, z1) + NAV_CELL);
+  let n = 0;
+  for (let iz = Math.floor(a / N); iz <= Math.floor(b / N); iz++)
+    for (let ix = a % N; ix <= b % N; ix++) {
+      const i = iz * N + ix;
+      g.h[i] = NaN;
+      g.cost[i] = NaN;
+      g.wet[i] = 0;
+      n++;
+    }
+  return n;
+}
+
 /** Inside a bridge deck rectangle grown by `pad` (coarse cells rarely hit a narrow deck exactly). */
 export function nearBridge(c: HeightContext, x: number, z: number, pad = BRIDGE_PAD): boolean {
   const w = c.world2;
