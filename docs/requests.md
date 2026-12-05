@@ -49,7 +49,9 @@
   - **Latent data-loss path.** The RoomSim constructor ignores `this.game.deserialize(opts.save)` returning `false`. A v2 snapshot loaded without `worldV`, which is today's `hub.sim()`, gives a fresh v1 world, and the next autosave (`store.put('sim:' + code, sim.save())`) overwrites the v2 world. The same happens to a v1 snapshot loaded with `worldV: 2`. No v2 room exists yet, because `createRoom` has no `worldV`, so nothing has been lost.
   - **Requested 1-line guard in room-sim, so the version always comes from the save when there is one:** `const worldV = opts.save ? snapshotWorldV(opts.save) : (opts.worldV ?? 1);`, used for `this.v2` and `createGame`. `snapshotWorldV` is in `shared/migrate/world-version.ts`.
   - With that guard, hub hook 2 only needs `worldV: roomWorldV(m.worldV)` in `createRoom` and `worldV: r.worldV ?? 1` in `roomView()`.
+  - **Done** (COMBAT claude5, 2026-12-05): the guard is in room-sim. A save that fails to load is also kept verbatim: `save()` returns the original bytes and `loadFailed` is true, so an autosave never overwrites it. Tested in `tests/b1-room-restart.test.ts`.
 - T-36 W9b (WORLD → owner of `shared/jacqueline.ts`), 2026-12-04. `shared/world/resource-index.ts` `nearResources(arr, x, z, r)` returns the possible nodes within r **in array order**, so the same loop gives the same result (`tests/world2-w9b-index.test.ts` covers Jacqueline's loop too).
   - Jacqueline's help scan (`for (const n of state.resources)` before the `n.kind !== 'fiber'` test) can become `for (const n of nearResources(state.resources, j.x, j.z, 3.5))`.
   - On v2, with ~1500 nodes, that is ~38 µs → ~1.3 µs per step.
   - create-game's prompt and hired-worker loops already use it (#this PR).
+  - **Done** (COMBAT claude5, 2026-12-05): Jacqueline's help scan uses `nearResources` (`tests/b1-room-restart.test.ts`: she still gathers on a v2 world).

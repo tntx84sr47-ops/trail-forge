@@ -9,6 +9,7 @@ import { onGameEvent as questOnEvent } from '../../shared/quests.ts';
 import { combatWire, roundWire, type WireDiff } from './wire.ts';
 import { interestView } from '../../shared/world/interest.ts';
 import { ensureCombat } from '../../shared/combat/mobs.ts';
+import { snapshotWorldV } from '../../shared/migrate/world-version.ts'; // T-36 W7 restart guard
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -104,14 +105,20 @@ export class RoomSim {
   private readonly clock0: number | null;
   /** T-36 W9: the room was built as world v2 (the hub passes worldV); frames then use the interest policy. */
   private readonly v2: boolean;
+  /** The snapshot passed in when it could not be loaded (corrupt / unknown version): kept verbatim, never overwritten. */
+  private unloaded: string | null = null;
 
   constructor(opts: RoomSimOpts = {}) {
     this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
-    this.v2 = opts.worldV === 2;
+    // T-36 W7 restart guard: with a save, the world version always comes from the save (a v2 world loaded as v1 would
+    // be replaced by a fresh v1 world and then autosaved over — family worlds must never be lost).
+    const worldV: 1 | 2 = opts.save ? snapshotWorldV(opts.save) : (opts.worldV ?? 1);
+    this.v2 = worldV === 2;
     this.log = opts.record ? { v: 1, opts: { ...opts, record: false, clock0: this.clock0! }, entries: [], hashes: {} } : null;
-    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV: opts.worldV ?? 1 }));
+    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV }));
     this.timed(() => {
-      if (opts.save) this.game.deserialize(opts.save);
+      // A save that does not load keeps its bytes: save() hands them back instead of the fresh world (never overwrite).
+      if (opts.save && this.game.deserialize(opts.save) === false) this.unloaded = opts.save;
       // B1 K7: the room mode sets the rules every time the room loads. A Family room is always Family (it used to stay on
       // the createGame default `familyMode: false`); a Hardcore room (adults + PIN, server/world/hub.ts) is Hardcore.
       this.game.state.familyMode = !opts.hardcore;
@@ -400,7 +407,13 @@ export class RoomSim {
     return v ? hashJson(v.base) : null;
   }
 
+  /** True when the save passed in could not be loaded (the hub may warn; save() keeps the original bytes). */
+  get loadFailed(): boolean {
+    return this.unloaded !== null;
+  }
+
   save(): string {
+    if (this.unloaded !== null) return this.unloaded; // the original snapshot stays as it was (see constructor)
     return this.game.serialize();
   }
 

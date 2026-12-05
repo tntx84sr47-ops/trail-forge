@@ -2,6 +2,7 @@
 import { addItem, takeItem } from './inventory.ts';
 import { forwardOf, rightOf } from './math.ts';
 import type { CharId, GameState } from './types.ts';
+import { nearResources } from './world/resource-index.ts'; // W9b: grid lookup (same order as the array)
 
 export type JacController = 'ai' | 'player';
 export type JacMode = 'follow' | 'wait' | 'guard'; // B1 K9: guard = stay and keep the spot calm (shared/combat/companions.ts)
@@ -223,7 +224,7 @@ export function tickJacquelineAi(
 
   // Help: gather fiber/berries nearby into player pack
   let helped = false;
-  for (const n of state.resources) {
+  for (const n of nearResources(state.resources, j.x, j.z, 3.5)) {
     if (n.hp <= 0) continue;
     if (n.kind !== 'fiber') continue;
     const d = Math.hypot(n.x - j.x, n.z - j.z);
