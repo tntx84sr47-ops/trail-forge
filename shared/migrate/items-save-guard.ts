@@ -23,7 +23,7 @@ const STR_LISTS = ['journal', 'album', 'discovered'];
 /** Records (object). `NULLABLE` may also be null. */
 const OBJECTS = [
   'vitals', 'ward', 'labor', 'equipment', 'equipQ', 'toolDurability', 'toolLevels', 'traderSales', 'skills', 'companion',
-  'companions', 'parental', 'heroLook', 'market', 'quests', 'story', 'combat', 'player', 'terrainDelta',
+  'companions', 'parental', 'heroLook', 'market', 'quests', 'story', 'combat', 'player', 'terrainDelta', 'bossPay',
 ];
 const NULLABLE = ['tradePack', 'cart', 'activeQuest', 'selectedVillageId'];
 const NUMBERS = ['simTime', 'coins', 'captureScore', 'itemSeq'];

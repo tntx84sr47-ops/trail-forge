@@ -25,11 +25,11 @@
  * prices". This is the APPROVED coin issuance for boss rematches (the only exception to "do not raise trader issuance").
  * Sized against the coin catalog (economy.ts itemPrice: hammer 14, axe 34, pick 40, ranger_bag 46, saddle 53) and quest
  * rewards (80–400):
- *  - coins: (15 + 10·tier) × grade bonus × 0.9..1.1 jitter → tier 0 ≈ 15–20, tier 4 ≈ 50–80 (a rematch of a top boss ≈
- *    one good tool; ~5 rematches ≈ one quest reward);
+ *  - coins: (30 + 25·tier) × grade bonus × 0.9..1.1 jitter → tier 0 ≈ 27–50, tier 4 ≈ 117–215 (OD-1b, raised on COMBAT's
+ *    request: a top-boss rematch ≈ a small quest step); a per-member soft cap (bossPayQuote: 600/h full, then 25 %);
  *  - materials: 2 (tier 0–1) or 3 (tier 2–4) DIFFERENT pool materials sharing (8 + 4·tier) value units × grade bonus
  *    (tier 0 ≈ 32 coins of goods, tier 4 ≈ 100–150);
- *  - gear: chance 10 % + 5 %·tier of one graded item from the tier's gear pool (grade = the roll, cap Masterwork), minted
+ *  - gear: chance 20 % + 7.5 %·tier of one graded item from the tier's gear pool (grade = the roll, cap Masterwork), minted
  *    as a durable uid instance like a crafted one. Crafting stays the road to Legendary.
  * Every member inside the arena gets their own reward (family co-op is the point). REMATCH_SEC (300 s) still limits how
  * often one arena pays. Deterministic per (seed, boss, index): reloading cannot reroll.
@@ -80,11 +80,37 @@ export function rematchMaterials(seed: number, encounterId: string, index: numbe
 
 // ---------------------------------------------------------------------------------------------- boss reward (owner)
 
-export const BOSS_COIN_BASE = 15;
-export const BOSS_COIN_PER_TIER = 10;
+export const BOSS_COIN_BASE = 30;
+export const BOSS_COIN_PER_TIER = 25;
 export const BOSS_MAT_BASE = 8;
 export const BOSS_MAT_PER_TIER = 4;
-export const BOSS_GEAR_CHANCE = (tier: number): number => 0.1 + 0.05 * clampTier(tier);
+export const BOSS_GEAR_CHANCE = (tier: number): number => 0.2 + 0.075 * clampTier(tier);
+/**
+ * OD-1b soft cap (COMBAT asked for higher coins + a cap): a leaky bucket per member. Boss coins pay in full while the
+ * bucket holds less than BOSS_HOUR_FULL; it drains BOSS_HOUR_FULL per hour of sim time; coins above it pay
+ * BOSS_OVER_RATE. A game day is only 120 s (building.ts DAY_SEC), so the window is an hour, not a day.
+ */
+export const BOSS_HOUR_FULL = 600;
+export const BOSS_OVER_RATE = 0.25;
+/** Coins actually paid for `coins` offered to a bucket at `now`; returns the new bucket too. Pure. */
+export function bossPayQuote(bucket: { t: number; c: number } | undefined, now: number, coins: number) {
+  const n = Math.max(0, Math.floor(Number(coins) || 0));
+  const t = Number.isFinite(now) ? now : 0;
+  const c0 = bucket && Number.isFinite(bucket.c) && Number.isFinite(bucket.t) ? Math.max(0, bucket.c - Math.max(0, t - bucket.t) * (BOSS_HOUR_FULL / 3600)) : 0;
+  const full = Math.max(0, Math.min(n, BOSS_HOUR_FULL - c0));
+  const paid = Math.round(full + (n - full) * BOSS_OVER_RATE);
+  return { paid, bucket: { t, c: c0 + n } };
+}
+/** Save hook: keep only well-formed buckets. */
+export function cleanBossPay(v: unknown): Record<string, { t: number; c: number }> {
+  const out: Record<string, { t: number; c: number }> = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const [k, b] of Object.entries(v as Record<string, unknown>)) {
+    const o = b as { t?: unknown; c?: unknown } | null;
+    if (o && typeof o.t === 'number' && typeof o.c === 'number' && Number.isFinite(o.t) && Number.isFinite(o.c) && o.c >= 0) out[k] = { t: o.t, c: o.c };
+  }
+  return out;
+}
 /** Gear pools by tier: only QUALITY_GEAR ids (graded, repairable, never deleted). */
 export const BOSS_GEAR_POOLS: readonly (readonly string[])[] = [
   ['cloth_hat', 'leather_gloves', 'hammer'],
@@ -136,13 +162,17 @@ export function grantBossReward(state: GameState, pid: string, r: BossReward, ev
   const sl = active ? null : state.slices?.[pid];
   const inv = active ? state.inventory : sl?.inventory;
   if (!inv) return false;
+  let coins = 0;
   if (r.coins > 0) {
-    if (active) state.coins += r.coins;
-    else sl!.coins = (sl!.coins ?? 0) + r.coins;
+    const q = bossPayQuote(state.bossPay?.[pid], state.simTime ?? 0, r.coins);
+    (state.bossPay ??= {})[pid] = q.bucket;
+    coins = q.paid;
+    if (active) state.coins += coins;
+    else sl!.coins = (sl!.coins ?? 0) + coins;
   }
   for (const it of r.items) addItem(inv, it.id as ItemId, it.qty);
   if (r.gear) inv.push({ id: r.gear.id as ItemId, qty: 1, g: r.gear.g, dur: itemMax(r.gear.id, r.gear.g), uid: mintUid(state), by: pid });
-  events.push({ type: 'toast', key: 'toast.boss_reward', args: { coins: r.coins }, pid });
+  if (r.coins > 0) events.push({ type: 'toast', key: 'toast.boss_reward', args: { coins }, pid });
   for (const it of r.items) events.push({ type: 'toast', key: 'toast.rematch_reward', args: { item: it.id, qty: it.qty }, pid });
   if (r.gear) events.push({ type: 'toast', key: `toast.boss_gear_${r.gear.g}`, args: { item: r.gear.id }, pid });
   return true;

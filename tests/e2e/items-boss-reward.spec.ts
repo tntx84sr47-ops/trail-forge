@@ -39,7 +39,7 @@ test('OD-1: boss rematch reward lands in the bag (coins + materials + trophy)', 
   }, loot);
   expect(res.ok).toBe(true);
   expect(res.gained).toBe(res.r.coins);
-  expect(res.r.coins).toBeGreaterThanOrEqual(50);
+  expect(res.r.coins).toBeGreaterThanOrEqual(117);
   expect(res.r.items.length).toBe(3);
   await openBag();
   await page.screenshot({ path: 'docs/shots/items-od1-boss-after-956x440.png' });
