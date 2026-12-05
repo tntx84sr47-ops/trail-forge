@@ -272,8 +272,9 @@ Result: **4 PASS / 0 FAIL**
 Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `docs/shots/g11/`. Emulation 956x440 EN. Panel `client/src/ui/panels/pack-ui.ts` on live `packRoutes` / `packBuy` / `packDeliver`.
 
 - Chip at market → Buy pack → teleport to other village → Deliver pays coins: **PASS**
+- Haul chip `Pack → Ridge` + bottom goal pin toward dest: **PASS**
 
-Result: **7 PASS / 0 FAIL**
+Result: **9 PASS / 0 FAIL**
 
 ## G15 - village NPC badge on exchange book
 

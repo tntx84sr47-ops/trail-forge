@@ -257,3 +257,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G11 pack haul panel DONE. `pack-ui.ts` chip at market / while hauling; Buy from packRoutes, Deliver at another village via packBuy/packDeliver. e2e g11-pack-haul 7/7, tsc clean. Emulation only. Suggestions: (1) goal marker to best funded dest while hauling; (2) Lead G45 bag guest crash; (3) physical iPhone on pack chip with board/book stack.
 
 - 2026-12-05 | Grok | G11 chip dest hint + book Limit resting order. Pack chip shows «Pack → Ridge»; book Limit places non-IOC. e2e g09 8/8 + g11 8/8. Suggestions: world goal pin while hauling; Lead G45/G46.
+
+- 2026-12-05 | Grok | G11b pack haul goal pin + gold ring on dest village (projector). e2e g11 9/9. Optional Lead hook: coord/replies/grok/G11-PACK-GOAL-MARKERS.md. Suggestions: two-socket G14 deliver; Lead G45/G46.

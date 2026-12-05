@@ -1,6 +1,7 @@
 /**
  * G11: pack haul / delivery panel on live packRoutes + packBuy/packDeliver (E1).
  * Chip near a market (routes) or while carrying a pack; Buy from here, Deliver at another village.
+ * While hauling: bottom pin + gold ring on the best funded destination (projector), no hot-file hooks.
  * Prices and funding come only from shared/market — no client quote authority.
  */
 import type { Game } from '@shared/types.ts';
@@ -16,6 +17,7 @@ import {
   villageMarket,
 } from '@shared/market.ts';
 import { gi } from '../gicon';
+import type { Projector } from './quest-ui.ts';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 
 export interface PackUi {
@@ -52,7 +54,7 @@ function packDestHint(g: Game, pack: { key: string; from: string; qty: number })
   return best;
 }
 
-export function mountPackUi(root: HTMLElement, getGame: () => Game): PackUi {
+export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector: () => Projector | null = () => null): PackUi {
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.id = 'tf-pack-chip';
@@ -63,10 +65,82 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game): PackUi {
   sheet.className = 'tf-pack';
   sheet.hidden = true;
   sheet.setAttribute('role', 'dialog');
-  root.append(chip, sheet);
+  const pin = document.createElement('div');
+  pin.id = 'tf-pack-pin';
+  pin.className = 'tf-pack-pin';
+  pin.hidden = true;
+  pin.innerHTML = `<span class="tf-pack-pin-arrow">▲</span><span class="tf-pack-pin-text"></span><span class="tf-pack-pin-dist"></span>`;
+  const ring = document.createElement('div');
+  ring.id = 'tf-pack-ring';
+  ring.className = 'tf-pack-ring';
+  ring.hidden = true;
+  ring.innerHTML = `<i class="tf-pack-ring-ico">🎒</i>`;
+  root.append(chip, sheet, pin, ring);
+  const pinArrow = pin.querySelector('.tf-pack-pin-arrow') as HTMLElement;
+  const pinText = pin.querySelector('.tf-pack-pin-text') as HTMLElement;
+  const pinDist = pin.querySelector('.tf-pack-pin-dist') as HTMLElement;
+  const ringIco = ring.querySelector('.tf-pack-ring-ico') as HTMLElement;
 
   let open = false;
   let sig = '';
+
+  function renderGoal(g: Game): void {
+    const pack = g.state.market.packs[g.state.activeId];
+    if (!pack || g.state.panel || !sheet.hidden) {
+      pin.hidden = true;
+      ring.hidden = true;
+      return;
+    }
+    const hint = packDestHint(g, pack);
+    const dest = hint && villageMarket(g.state, hint.to);
+    if (!hint || !dest) {
+      pin.hidden = true;
+      ring.hidden = true;
+      return;
+    }
+    const item = STOCK_ITEM[pack.key as TradeKey];
+    pinText.textContent = `${L('Сдать пак', 'Deliver pack')} · ${nameOf(item)} → ${vName(g, hint.to)}${hint.funded ? '' : ` (${L('нет монет', 'unfunded')})`}`;
+    const p = g.state.player.position;
+    const dist = Math.hypot(dest.center.x - p.x, dest.center.z - p.z);
+    pinDist.textContent = `${Math.round(dist)} ${L('м', 'm')}`;
+    pin.hidden = false;
+    pin.dataset.to = hint.to;
+    pin.dataset.funded = hint.funded ? '1' : '0';
+    const pr = getProjector();
+    if (!pr) {
+      pinArrow.style.visibility = 'hidden';
+      ring.hidden = true;
+      return;
+    }
+    const gy = g.heightAt(dest.center.x, dest.center.z);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const s0 = pr(dest.center.x, gy + 0.4, dest.center.z);
+    let dx = s0.sx - W / 2;
+    let dy = s0.sy - H / 2;
+    if (s0.behind) {
+      dx = -dx;
+      dy = -dy;
+      if (Math.abs(dx) < 1) dx = 1;
+    }
+    pinArrow.style.visibility = 'visible';
+    pinArrow.style.transform = `rotate(${(Math.atan2(dy, dx) * 180) / Math.PI + 90}deg)`;
+    const inside = !s0.behind && s0.sx > 20 && s0.sx < W - 20 && s0.sy > 22 && s0.sy < H - 24;
+    if (!inside || dist < 4) {
+      ring.hidden = true;
+      return;
+    }
+    const rr = Math.max(8, dest.radius * 0.55);
+    const ex = pr(dest.center.x + rr, gy + 0.2, dest.center.z);
+    const ez = pr(dest.center.x, gy + 0.2, dest.center.z + rr);
+    const rpx = Math.max(18, Math.min(160, Math.max(Math.hypot(ex.sx - s0.sx, ex.sy - s0.sy), Math.hypot(ez.sx - s0.sx, ez.sy - s0.sy))));
+    ring.hidden = false;
+    ringIco.textContent = '🎒';
+    ring.style.left = `${s0.sx}px`;
+    ring.style.top = `${s0.sy}px`;
+    ring.style.width = `${rpx * 2}px`;
+    ring.style.height = `${rpx * 0.8}px`;
+  }
 
   const close = () => {
     open = false;
@@ -205,6 +279,7 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game): PackUi {
         if (!pack && !near) close();
         else render(g);
       }
+      renderGoal(g);
     },
   };
 }

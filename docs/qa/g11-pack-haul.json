@@ -29,6 +29,11 @@
       "note": "{\"text\":\"Pack → Ridge\",\"hidden\":false,\"title\":\"Ridge · 229m · 178¢\"}"
     },
     {
+      "check": "haul goal pin visible toward dest",
+      "status": "PASS",
+      "note": "{\"visible\":true,\"to\":\"ridge\",\"text\":\"Deliver pack · Stone → Ridge\",\"dist\":\"229 m\"}"
+    },
+    {
       "check": "Deliver control ready at dest",
       "status": "PASS",
       "note": "{\"present\":true,\"disabled\":false,\"note\":\"Ready to deliver · Ridge\"}"
@@ -46,6 +51,6 @@
     "coins": 5000,
     "woodFrom": 36
   },
-  "pass": 8,
+  "pass": 9,
   "fail": 0
 }

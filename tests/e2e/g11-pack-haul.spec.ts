@@ -101,6 +101,16 @@ test('G11: pack haul buy → deliver between villages', async () => {
   });
   rec('Buy loads a pack on the player', bought.has && bought.from === setup.from, JSON.stringify(bought));
   rec('haul chip shows destination hint', !chipHint.hidden && chipHint.text.includes('→'), JSON.stringify(chipHint));
+  const pin = await page.evaluate(() => {
+    const el = document.getElementById('tf-pack-pin');
+    return {
+      visible: !!el && !el.hidden,
+      to: el?.dataset.to ?? null,
+      text: el?.querySelector('.tf-pack-pin-text')?.textContent ?? '',
+      dist: el?.querySelector('.tf-pack-pin-dist')?.textContent ?? '',
+    };
+  });
+  rec('haul goal pin visible toward dest', pin.visible && pin.to === setup.to && /Deliver|Сдать/.test(pin.text), JSON.stringify(pin));
   await page.screenshot({ path: 'docs/shots/g11/956x440-en-pack-hauling.png' });
 
   // Walk to destination market

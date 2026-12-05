@@ -32,7 +32,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const sawmill = mountSawmillUi(d.root, d.getGame);
   const board = mountBoardUi(d.root, d.getGame);
   const book = mountBookUi(d.root, d.getGame);
-  const pack = mountPackUi(d.root, d.getGame);
+  const pack = mountPackUi(d.root, d.getGame, d.getProjector);
   return {
     update(g) {
       quest.update(g);
