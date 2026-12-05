@@ -438,3 +438,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G103 two-client exchange uid DONE (WORLD give?uid). A axe u-axe-g103 g3 dur44 → B same uid/g/dur/by. e2e g103-exchange-uid-two-client 7/7. Suggestions: Lead parental+controls+photo GROK; drop WORLD give?uid from open list; L12; ITEMS e1-market treasury if still red.
 
 - 2026-12-05 | Grok | G104 family uid two-client DONE. give?uid axe → A Putu → B Takeu same g/dur/by. e2e g104-family-uid-two-client 4/4. Suggestions: Lead parental+controls+photo GROK; parcel uid two-client; L12; ITEMS e1-market if still red.
+
+- 2026-12-05 | Grok | G105 parcel uid two-client DONE. give?uid axe → A Send → B Claim same g/dur/by. e2e g105-parcel-uid-two-client 4/4. Suggestions: Lead parental+controls+photo; crate uid UI; L12; ITEMS e1-market if still red.

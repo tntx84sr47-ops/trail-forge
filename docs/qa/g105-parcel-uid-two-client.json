@@ -1,0 +1,62 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined",
+      "status": "PASS",
+      "note": "{\"code\":\"ZLNCN4\",\"A\":\"dc3029c0\",\"B\":\"d3ebc6c1\"}"
+    },
+    {
+      "check": "give?uid ok",
+      "status": "PASS",
+      "note": "{\"ok\":true}"
+    },
+    {
+      "check": "A Send parks uid parcel",
+      "status": "PASS",
+      "note": "{\"coinsA0\":50,\"sent\":{\"coins\":48,\"gone\":true,\"parcel\":{\"id\":\"P1\",\"village\":\"lakeside\",\"from\":\"dc3029c0\",\"to\":\"d3ebc6c1\",\"item\":\"axe\",\"qty\":1,\"t\":77.1,\"row\":{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g105\",\"g\":4,\"dur\":33,\"by\":\"sis\"}}}}"
+    },
+    {
+      "check": "B Claim same uid/g/dur/by",
+      "status": "PASS",
+      "note": "{\"axe\":{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g105\",\"g\":4,\"dur\":33,\"by\":\"sis\"},\"waiting\":0}"
+    }
+  ],
+  "code": "ZLNCN4",
+  "give": {
+    "ok": true
+  },
+  "sent": {
+    "coins": 48,
+    "gone": true,
+    "parcel": {
+      "id": "P1",
+      "village": "lakeside",
+      "from": "dc3029c0",
+      "to": "d3ebc6c1",
+      "item": "axe",
+      "qty": 1,
+      "t": 77.1,
+      "row": {
+        "id": "axe",
+        "qty": 1,
+        "uid": "u-axe-g105",
+        "g": 4,
+        "dur": 33,
+        "by": "sis"
+      }
+    }
+  },
+  "got": {
+    "axe": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g105",
+      "g": 4,
+      "dur": 33,
+      "by": "sis"
+    },
+    "waiting": 0
+  },
+  "pass": 4,
+  "fail": 0
+}
