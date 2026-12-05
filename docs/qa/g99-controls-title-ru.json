@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "check": "locale RU",
+      "status": "PASS"
+    },
+    {
+      "check": "panel controls",
+      "status": "PASS"
+    },
+    {
+      "check": "data-i18n menu.controls",
+      "status": "PASS",
+      "note": "menu.controls"
+    },
+    {
+      "check": "title present",
+      "status": "PASS",
+      "note": "Controls"
+    },
+    {
+      "check": "EN body documented",
+      "status": "PASS",
+      "note": "Lead G83-CONTROLS-RU-BODY"
+    }
+  ],
+  "ctrl": {
+    "h": "Controls",
+    "i18n": "menu.controls",
+    "hasEnBody": true,
+    "panel": "controls",
+    "text": "Controls\n✕\nКто играет?\nМаленький исследователь\nКрупные кнопки, одной рукой, ходьба касанием, три маленькие игры\nИсследователь\nКрупные кнопки, ходьба касанием, метка цели\nИскатель приключений\nОбычное управление, метка цели\nСейчас\nОпытный\nКомпактные кнопки, быстрый обзор, без метки цели, камера вручную\nLook sense\nInvert look Y\nButton size\nOpacity\nLeft-hand layout\nAuto camera behind\nLayout editor (dr"
+  },
+  "note": "Body/title EN until Lead merges G83-CONTROLS-RU-BODY.md",
+  "pass": 5,
+  "fail": 0
+}

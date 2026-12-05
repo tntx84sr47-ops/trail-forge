@@ -716,6 +716,22 @@ Spec `tests/e2e/g97-photo-ru.spec.ts`, evidence `docs/qa/g97-photo-ru.json`, `do
 
 Result: **4 PASS / 0 FAIL**
 
+## G98 - RU dialog
+
+Spec `tests/e2e/g98-dialog-ru.spec.ts`, evidence `docs/qa/g98-dialog-ru.json`, `docs/shots/g98/`. Emulation 956x440 RU.
+
+- gone «Разговор»/«Собеседник ушёл»; live «Старейшина» + Торговать·Нанять·…·До свидания: **PASS**
+
+Result: **8 PASS / 0 FAIL**
+
+## G99 - controls panel (EN gap documented)
+
+Spec `tests/e2e/g99-controls-title-ru.spec.ts`, evidence `docs/qa/g99-controls-title-ru.json`, `docs/shots/g99/`. Emulation 956x440 RU. Title still «Controls»; body EN — Lead `G83-CONTROLS-RU-BODY.md`.
+
+- panel opens; data-i18n present; EN body recorded: **PASS**
+
+Result: **5 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

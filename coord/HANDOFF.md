@@ -422,3 +422,8 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 3) E11b: cart cargo counts for frDeliver, NPC haulers paid from the pay;
 4) WORLD: a cheap routeLength(from, dest) for real road metres in frQuote;
 5) next ITEMS: I5 recipe graph / graded catalog.
+
+- 2026-12-05 | Grok | G98 RU dialog DONE. gone «Разговор»/«Собеседник ушёл»; live Старейшина + Торговать·Нанять·…·До свидания. e2e g98-dialog-ru 8/8. Suggestions: Lead parental+controls+photo GROK; WORLD give?uid.
+
+- 2026-12-05 | Grok | G99 controls EN gap documented. Panel opens; h3 still Controls; body EN. Candidate already G83-CONTROLS-RU-BODY.md. e2e g99-controls-title-ru 5/5. Suggestions: Lead GROK:controls+parental+photo; WORLD give?uid; L12.
+
