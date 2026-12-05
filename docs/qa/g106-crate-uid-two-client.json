@@ -1,0 +1,63 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined",
+      "status": "PASS",
+      "note": "{\"code\":\"6Y8M34\",\"A\":\"b6c779c9\",\"B\":\"afd9b494\"}"
+    },
+    {
+      "check": "crate spawned",
+      "status": "PASS",
+      "note": "{\"ok\":true}"
+    },
+    {
+      "check": "crate uid known",
+      "status": "PASS",
+      "note": "tt_20_107"
+    },
+    {
+      "check": "give?uid ok",
+      "status": "PASS",
+      "note": "{\"ok\":true}"
+    },
+    {
+      "check": "A Put uid into crate",
+      "status": "PASS",
+      "note": "{\"gone\":true,\"slot\":{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g106\",\"g\":1,\"dur\":70,\"by\":\"bob\"}}"
+    },
+    {
+      "check": "B Take uid from crate",
+      "status": "PASS",
+      "note": "{\"axe\":{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g106\",\"g\":1,\"dur\":70,\"by\":\"bob\"},\"left\":0}"
+    }
+  ],
+  "code": "6Y8M34",
+  "crateUid": "tt_20_107",
+  "give": {
+    "ok": true
+  },
+  "afterPut": {
+    "gone": true,
+    "slot": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g106",
+      "g": 1,
+      "dur": 70,
+      "by": "bob"
+    }
+  },
+  "afterTake": {
+    "axe": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g106",
+      "g": 1,
+      "dur": 70,
+      "by": "bob"
+    },
+    "left": 0
+  },
+  "pass": 6,
+  "fail": 0
+}

@@ -780,6 +780,14 @@ Spec `tests/e2e/g105-parcel-uid-two-client.spec.ts`, evidence `docs/qa/g105-parc
 
 Result: **4 PASS / 0 FAIL**
 
+## G106 - two-client crate uid
+
+Spec `tests/e2e/g106-crate-uid-two-client.spec.ts`, evidence `docs/qa/g106-crate-uid-two-client.json`, `docs/shots/g106/`. Family room + TF_TEST `crate` + `give?uid` + crate-ui putu/takeu (`itemUid`). Emulation 956x440. Open via `tf:crate` (chip gated by panel/story online).
+
+- A Put graded axe into public crate → B Take same uid/g/dur/by: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

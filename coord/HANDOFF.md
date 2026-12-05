@@ -440,3 +440,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G104 family uid two-client DONE. give?uid axe → A Putu → B Takeu same g/dur/by. e2e g104-family-uid-two-client 4/4. Suggestions: Lead parental+controls+photo GROK; parcel uid two-client; L12; ITEMS e1-market if still red.
 
 - 2026-12-05 | Grok | G105 parcel uid two-client DONE. give?uid axe → A Send → B Claim same g/dur/by. e2e g105-parcel-uid-two-client 4/4. Suggestions: Lead parental+controls+photo; crate uid UI; L12; ITEMS e1-market if still red.
+
+- 2026-12-05 | Grok | G106 crate uid two-client DONE. crate-ui putu/takeu (itemUid tiles); give?uid axe → A Put → B Take same g/dur/by. Open tf:crate (chip gated online). e2e g106-crate-uid-two-client 6/6. Suggestions: Lead parental+controls+photo GROK; L12; ITEMS e1-market if still red; next RU continuous or hub polish.
