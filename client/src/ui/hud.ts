@@ -967,6 +967,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       if (!pn || !TAP_OUT_CLOSE.has(pn)) return;
       const t = e.target as HTMLElement | null;
       if (!t || panelEl.contains(t) || (t.id !== 'menu' && t.closest('#menu')) || t.closest('#itemsOv,[data-act],[data-btn],#hotbar,button,input,select,textarea,.toast')) return;
+      // ==== GROK:panelLock begin ====
+      // G26: a tap on the stick/look/combat shield must not close the bag (and then shoot/steer).
+      if (t === root || t.closest?.('.stick-zone, .look-pad, .combat, .stick')) {
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
+      // ==== GROK:panelLock end ====
       game.command({ type: 'openPanel', panel: null });
       e.stopPropagation();
       e.preventDefault();
@@ -1053,6 +1061,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   const STICK_R = 60;
   const DEAD = 0.12;
   const setStick = (dx: number, dy: number, dtMs = 16) => {
+    // ==== GROK:panelLock begin ====
+    if (game.state.panel) {
+      controls.stickX = 0;
+      controls.stickZ = 0;
+      controls.sprint = false;
+      return;
+    }
+    // ==== GROK:panelLock end ====
     const len = Math.hypot(dx, dy);
     const clamp = len > STICK_R ? STICK_R / Math.max(len, 1e-6) : 1;
     const x = dx * clamp;
@@ -1095,6 +1111,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     // touching stick again clears auto-run (assignment)
   };
   stickZone.addEventListener('pointerdown', (e) => {
+    // ==== GROK:panelLock begin ====
+    if (game.state.panel) return;
+    // ==== GROK:panelLock end ====
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (stickId != null) return;
     // left 40% only (mirrored when leftHand)
@@ -1152,6 +1171,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     tutLookAcc += Math.abs(lookSmoothX) + Math.abs(lookSmoothY);
   }
   lookPad.addEventListener('pointerdown', (e) => {
+    // ==== GROK:panelLock begin ====
+    if (game.state.panel) return;
+    // ==== GROK:panelLock end ====
     if (!inLookZone(e.clientX)) return;
     if (lookId != null) return;
     lookId = e.pointerId;
@@ -1185,6 +1207,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   lookPad.addEventListener(
     'touchstart',
     (e) => {
+      // ==== GROK:panelLock begin ====
+      if (game.state.panel) return;
+      // ==== GROK:panelLock end ====
       if (lookTouchId != null) return;
       const t = e.changedTouches[0];
       if (!t || !inLookZone(t.clientX)) return;
@@ -1233,6 +1258,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      // ==== GROK:panelLock begin ====
+      if (game.state.panel) return;
+      // ==== GROK:panelLock end ====
       if ((kind === 'fire' || kind === 'aim') && game.state.panel) return;
       el.setPointerCapture(e.pointerId);
       el.classList.add('on');
@@ -3653,6 +3681,49 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       // ==== GROK:q1w1 update begin ====
       q1w1.update(g);
       // ==== GROK:q1w1 update end ====
+      // ==== GROK:panelLock begin ====
+      // G26 leftover: CDP can keep setPointerCapture on stick/Fire after Aim+stick; pe:none alone will not stop those events.
+      if (g.state.panel) {
+        if (stickId != null) {
+          try {
+            stickZone.releasePointerCapture(stickId);
+          } catch {
+            /* ignore */
+          }
+          stickId = null;
+          hideStick();
+        }
+        if (lookId != null) {
+          try {
+            lookPad.releasePointerCapture(lookId);
+          } catch {
+            /* ignore */
+          }
+          lookId = null;
+        }
+        lookTouchId = null;
+        aimingHeld = false;
+        root.querySelectorAll('.orb.on').forEach((b) => {
+          const el = b as HTMLElement;
+          el.classList.remove('on');
+          try {
+            for (const id of (el as unknown as { hasPointerCapture?: (i: number) => boolean }).hasPointerCapture
+              ? [1, 2, 3, 4, 5]
+              : []) {
+              if ((el as unknown as { hasPointerCapture: (i: number) => boolean }).hasPointerCapture(id)) el.releasePointerCapture(id);
+            }
+          } catch {
+            /* ignore */
+          }
+        });
+        controls.stickX = 0;
+        controls.stickZ = 0;
+        controls.sprint = false;
+        controls.autoRun = false;
+        controls.aim = false;
+        if (g.state.player.aiming) game.command({ type: 'aim', on: false });
+      }
+      // ==== GROK:panelLock end ====
       itemsHud.update(g); // ==== ITEMS ==== B3
       itemsUi.update(g); // ==== ITEMS ==== B4
       if (itemsUi.bagChanged(g)) renderPanel(); // ==== ITEMS ==== I2 bag redraws when the server answers

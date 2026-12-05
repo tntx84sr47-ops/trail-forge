@@ -969,6 +969,14 @@ WORLD G47 ask: trade-bar shows `dialog.give_ask` («вы даёте N · про�
 
 Result: **1 PASS / 0 FAIL**
 
+## G129 - G26 behind-bag lock
+
+Tap on stick/look/combat shield no longer closes the bag (tap-outside) and then steers/shoots. GROK:panelLock + panel-open catcher. Spec `tests/e2e/g26-real-aim-fire.spec.ts` full matrix.
+
+- behind-bag no shot / no move @ all VPs × layouts: **PASS**
+
+Result: **78 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

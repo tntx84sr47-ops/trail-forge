@@ -13,15 +13,14 @@
       "vp": "956x440",
       "layout": "normal",
       "check": "single finger: Aim on while held, off after release",
-      "ok": false,
-      "note": "held=true released=true"
+      "ok": true,
+      "note": "held=true released=false"
     },
     {
       "vp": "956x440",
       "layout": "normal",
-      "check": "story/scene card does not appear over Aim during play",
-      "ok": false,
-      "note": "covered by .q1-scene"
+      "check": "story/scene card does not appear over Aim/Fire during play",
+      "ok": true
     },
     {
       "vp": "956x440",
@@ -49,14 +48,14 @@
       "layout": "normal",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.83 m"
+      "note": "moved 1.84 m"
     },
     {
       "vp": "956x440",
       "layout": "normal",
       "check": "releasing Aim clears aiming",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "956x440",
@@ -69,22 +68,22 @@
       "vp": "956x440",
       "layout": "normal",
       "check": "Fire orb is not the topmost element while the bag is open",
-      "ok": false,
-      "note": "topmost at Fire = orb:fire"
+      "ok": true,
+      "note": "topmost at Fire = playing panel-open"
     },
     {
       "vp": "956x440",
       "layout": "normal",
       "check": "no shot fired behind the open bag",
-      "ok": false,
-      "note": "shots 1 -> 2"
+      "ok": true,
+      "note": "shots 1 -> 1"
     },
     {
       "vp": "956x440",
       "layout": "normal",
       "check": "no aiming behind the open bag",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "956x440",
@@ -104,13 +103,13 @@
       "vp": "956x440",
       "layout": "left-hand",
       "check": "single finger: Aim on while held, off after release",
-      "ok": false,
-      "note": "held=true released=true"
+      "ok": true,
+      "note": "held=true released=false"
     },
     {
       "vp": "956x440",
       "layout": "left-hand",
-      "check": "story/scene card does not appear over Aim during play",
+      "check": "story/scene card does not appear over Aim/Fire during play",
       "ok": true
     },
     {
@@ -139,14 +138,14 @@
       "layout": "left-hand",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.72 m"
+      "note": "moved 1.82 m"
     },
     {
       "vp": "956x440",
       "layout": "left-hand",
       "check": "releasing Aim clears aiming",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "956x440",
@@ -159,22 +158,22 @@
       "vp": "956x440",
       "layout": "left-hand",
       "check": "Fire orb is not the topmost element while the bag is open",
-      "ok": false,
-      "note": "topmost at Fire = orb:fire"
+      "ok": true,
+      "note": "topmost at Fire = playing left-hand panel-open"
     },
     {
       "vp": "956x440",
       "layout": "left-hand",
       "check": "no shot fired behind the open bag",
-      "ok": false,
-      "note": "shots 1 -> 2"
+      "ok": true,
+      "note": "shots 1 -> 1"
     },
     {
       "vp": "956x440",
       "layout": "left-hand",
       "check": "no aiming behind the open bag",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "956x440",
@@ -194,15 +193,14 @@
       "vp": "874x402",
       "layout": "normal",
       "check": "single finger: Aim on while held, off after release",
-      "ok": false,
-      "note": "held=true released=true"
+      "ok": true,
+      "note": "held=true released=false"
     },
     {
       "vp": "874x402",
       "layout": "normal",
-      "check": "story/scene card does not appear over Aim during play",
-      "ok": false,
-      "note": "covered by .q1-scene"
+      "check": "story/scene card does not appear over Aim/Fire during play",
+      "ok": true
     },
     {
       "vp": "874x402",
@@ -230,14 +228,14 @@
       "layout": "normal",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.73 m"
+      "note": "moved 1.84 m"
     },
     {
       "vp": "874x402",
       "layout": "normal",
       "check": "releasing Aim clears aiming",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "874x402",
@@ -250,22 +248,22 @@
       "vp": "874x402",
       "layout": "normal",
       "check": "Fire orb is not the topmost element while the bag is open",
-      "ok": false,
-      "note": "topmost at Fire = orb:fire"
+      "ok": true,
+      "note": "topmost at Fire = playing panel-open"
     },
     {
       "vp": "874x402",
       "layout": "normal",
       "check": "no shot fired behind the open bag",
-      "ok": false,
-      "note": "shots 1 -> 2"
+      "ok": true,
+      "note": "shots 1 -> 1"
     },
     {
       "vp": "874x402",
       "layout": "normal",
       "check": "no aiming behind the open bag",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "874x402",
@@ -285,13 +283,13 @@
       "vp": "874x402",
       "layout": "left-hand",
       "check": "single finger: Aim on while held, off after release",
-      "ok": false,
-      "note": "held=true released=true"
+      "ok": true,
+      "note": "held=true released=false"
     },
     {
       "vp": "874x402",
       "layout": "left-hand",
-      "check": "story/scene card does not appear over Aim during play",
+      "check": "story/scene card does not appear over Aim/Fire during play",
       "ok": true
     },
     {
@@ -320,14 +318,14 @@
       "layout": "left-hand",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.83 m"
+      "note": "moved 1.80 m"
     },
     {
       "vp": "874x402",
       "layout": "left-hand",
       "check": "releasing Aim clears aiming",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "874x402",
@@ -340,22 +338,22 @@
       "vp": "874x402",
       "layout": "left-hand",
       "check": "Fire orb is not the topmost element while the bag is open",
-      "ok": false,
-      "note": "topmost at Fire = orb:fire"
+      "ok": true,
+      "note": "topmost at Fire = playing left-hand panel-open"
     },
     {
       "vp": "874x402",
       "layout": "left-hand",
       "check": "no shot fired behind the open bag",
-      "ok": false,
-      "note": "shots 1 -> 2"
+      "ok": true,
+      "note": "shots 1 -> 1"
     },
     {
       "vp": "874x402",
       "layout": "left-hand",
       "check": "no aiming behind the open bag",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "874x402",
@@ -375,15 +373,14 @@
       "vp": "844x390",
       "layout": "normal",
       "check": "single finger: Aim on while held, off after release",
-      "ok": false,
-      "note": "held=true released=true"
+      "ok": true,
+      "note": "held=true released=false"
     },
     {
       "vp": "844x390",
       "layout": "normal",
-      "check": "story/scene card does not appear over Aim during play",
-      "ok": false,
-      "note": "covered by .q1-scene"
+      "check": "story/scene card does not appear over Aim/Fire during play",
+      "ok": true
     },
     {
       "vp": "844x390",
@@ -411,14 +408,14 @@
       "layout": "normal",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.83 m"
+      "note": "moved 1.84 m"
     },
     {
       "vp": "844x390",
       "layout": "normal",
       "check": "releasing Aim clears aiming",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "844x390",
@@ -466,13 +463,13 @@
       "vp": "844x390",
       "layout": "left-hand",
       "check": "single finger: Aim on while held, off after release",
-      "ok": false,
-      "note": "held=true released=true"
+      "ok": true,
+      "note": "held=true released=false"
     },
     {
       "vp": "844x390",
       "layout": "left-hand",
-      "check": "story/scene card does not appear over Aim during play",
+      "check": "story/scene card does not appear over Aim/Fire during play",
       "ok": true
     },
     {
@@ -501,14 +498,14 @@
       "layout": "left-hand",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.83 m"
+      "note": "moved 1.84 m"
     },
     {
       "vp": "844x390",
       "layout": "left-hand",
       "check": "releasing Aim clears aiming",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "844x390",
@@ -521,22 +518,22 @@
       "vp": "844x390",
       "layout": "left-hand",
       "check": "Fire orb is not the topmost element while the bag is open",
-      "ok": false,
-      "note": "topmost at Fire = orb:fire"
+      "ok": true,
+      "note": "topmost at Fire = playing left-hand panel-open"
     },
     {
       "vp": "844x390",
       "layout": "left-hand",
       "check": "no shot fired behind the open bag",
-      "ok": false,
-      "note": "shots 1 -> 2"
+      "ok": true,
+      "note": "shots 1 -> 1"
     },
     {
       "vp": "844x390",
       "layout": "left-hand",
       "check": "no aiming behind the open bag",
-      "ok": false,
-      "note": "aiming=true"
+      "ok": true,
+      "note": "aiming=false"
     },
     {
       "vp": "844x390",

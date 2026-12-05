@@ -186,13 +186,36 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 #hud.panel-open .combat .orb[data-btn="fire"],
 #hud.panel-open .combat .orb[data-btn="aim"] {
   visibility: hidden;
-  pointer-events: none;
+  pointer-events: none !important;
 }
 #hud.panel-open .combat,
 #hud.panel-open .look-pad,
 #hud.panel-open .stick,
 #hud.panel-open .stick-zone {
   pointer-events: none !important;
+}
+/* Full-bleed catcher above stick/look/combat so CDP touches cannot fall through to canvas fire paths. */
+#hud.panel-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: auto;
+  background: transparent;
+}
+#hud.panel-open #panel {
+  z-index: 8;
+  pointer-events: auto;
+}
+#hud.panel-open .topbar,
+#hud.panel-open .top-actions {
+  z-index: 9;
+  pointer-events: auto;
+}
+#hud.panel-open .toast-stack,
+#hud.panel-open .toast {
+  z-index: 10;
+  pointer-events: none;
 }
 
 /* G119 gather profession rank next to the action/gather hint */
