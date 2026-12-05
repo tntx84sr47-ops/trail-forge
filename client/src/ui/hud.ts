@@ -971,8 +971,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const t = e.target as HTMLElement | null;
       if (!t || panelEl.contains(t) || (t.id !== 'menu' && t.closest('#menu')) || t.closest('#itemsOv,[data-act],[data-btn],#hotbar,button,input,select,textarea,.toast')) return;
       // ==== GROK:panelLock begin ====
-      // G26: a tap on the stick/look/combat shield must not close the bag (and then shoot/steer).
-      if (t === root || t.closest?.('.stick-zone, .look-pad, .combat, .stick')) {
+      // G142: G129 ignored root + stick/look/combat — those layers cover the world, so T29 tap-outside never closed.
+      // Under .panel-open stick/look are pe:none and Fire/Aim are hidden; the ::after catcher receives the tap as #hud (root).
+      // A short world tap on root must close. Only swallow if a live combat orb somehow still got the event.
+      if (t.closest?.('.combat .orb')) {
         e.stopPropagation();
         e.preventDefault();
         return;
