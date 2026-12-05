@@ -44,15 +44,21 @@ export function mountItemsWeight(root: HTMLElement) {
   chip.id = 'weakChip';
   chip.hidden = true;
   root.appendChild(chip);
-  let last = '';
+  let lastKg = -1;
+  let lastCap = -1;
+  let lastLoad = '';
 
   return {
     update(g: Game) {
       const s = g.state;
       const ld = playerLoad(s);
-      const sig = `${Math.round(ld.kg)}|${Math.round(ld.cap)}|${ld.load}`;
-      if (sig !== last) {
-        last = sig;
+      // audit B: compare numbers, not a fresh string every frame
+      const kg = Math.round(ld.kg);
+      const cap = Math.round(ld.cap);
+      if (kg !== lastKg || cap !== lastCap || ld.load !== lastLoad) {
+        lastKg = kg;
+        lastCap = cap;
+        lastLoad = ld.load;
         fill.style.width = `${Math.max(0, Math.min(100, (ld.kg / ld.cap) * 100))}%`;
         text.textContent = `${Math.round(ld.kg)}/${Math.round(ld.cap)} ${t('hud.kg')}`;
         bar.classList.toggle('heavy', ld.load === 'heavy');

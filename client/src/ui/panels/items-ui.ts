@@ -13,6 +13,7 @@ import { levelPower, requiredXp } from '@shared/progression.ts';
 import { carryCapacity } from '@shared/weight.ts';
 import { canResell, resaleQuote, traderNear } from '@shared/resale.ts';
 import { canRefit, refitQuote } from '@shared/sidegrade.ts';
+import { HASH0, hashInto, hashRows } from './items-sig.ts';
 import { CROP_HP, CROP_HUNGER, CROP_HUNGER_MULT, CROP_ITEM, FERTILIZER, fertTarget } from '@shared/crops.ts';
 import { esc } from '../gicon';
 import { t } from '../../i18n';
@@ -235,16 +236,17 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   const ov = document.createElement('div');
   ov.id = 'itemsOv';
   ov.hidden = true;
-  ov.innerHTML = `<div class="io-box" role="dialog" aria-modal="true"><div class="io-head"><h3></h3><button type="button" class="io-x" data-items-close aria-label="close">✕</button></div><div class="io-body"></div></div>`;
+  ov.innerHTML = `<div class="io-box" role="dialog" aria-modal="true"><div class="io-head"><h3></h3><button type="button" class="io-x" data-items-close>✕</button></div><div class="io-body"></div></div>`;
   root.appendChild(ov);
   const title = ov.querySelector('h3') as HTMLElement;
   const body = ov.querySelector('.io-body') as HTMLElement;
   let view: View | null = null;
-  let sig = '';
+  let sig = -1;
 
   const render = () => {
     const g = getGame();
     if (!view) return;
+    ov.querySelector('[data-items-close]')?.setAttribute('aria-label', t('ui.close')); // audit A: RU/EN, follows the language
     if (view.kind === 'repair') {
       title.textContent = t('items.repair_title');
       view.sel = renderRepair(body, g, view.sel);
@@ -265,7 +267,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   const open = (v: View) => {
     view = v;
     ov.hidden = false;
-    sig = '';
+    sig = -1;
     render();
   };
   const close = () => {
@@ -306,7 +308,9 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     }
   });
 
-  let bagSig = '';
+  let bagSig = -1;
+  /** Audit B: allocation-free signatures (was a JSON string of the whole bag every frame). */
+  const bagHash = (s: GameState) => hashInto(hashInto(hashRows(HASH0, s.inventory), s.equipment), s.equipQ);
   return {
     open,
     close,
@@ -317,11 +321,11 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     bagChanged(g: Game): boolean {
       const s = g.state;
       if (s.panel !== 'inventory') {
-        bagSig = '';
+        bagSig = -1;
         return false;
       }
-      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid, r.sg]), s.equipment, s.equipQ]);
-      if (!bagSig) {
+      const next = bagHash(s);
+      if (bagSig === -1) {
         bagSig = next; // just opened: the panel was drawn from this very state
         return false;
       }
@@ -333,7 +337,8 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     update(g: Game) {
       if (!view) return;
       const s = g.state;
-      const next = JSON.stringify([s.inventory.map((r) => [r.id, r.qty, r.g, r.dur, r.uid, r.sg]), s.equipQ, s.vitals.level, s.vitals.xp, s.builds.length]);
+      let next = hashInto(hashRows(HASH0, s.inventory), s.equipQ);
+      next = hashInto(hashInto(hashInto(next, s.vitals.level), s.vitals.xp), s.builds.length);
       if (next !== sig) {
         sig = next;
         render();

@@ -41,6 +41,7 @@ import {
 } from '@shared/market.ts';
 import { getLocale } from '../i18n';
 import { itemQty } from '@shared/inventory.ts';
+import { HASH0, hashInto } from './panels/items-sig.ts';
 
 type MarketTab = 'goods' | 'packs' | 'parcels';
 type ExchangeTab = 'players' | 'family';
@@ -91,26 +92,26 @@ export function e1Signature(game: GameApi): string {
   const s = game.state;
   const near = marketNear(s);
   const mk = s.market;
+  // Audit B: checked every frame while the market is open — an allocation-free hash (was a JSON string of all of it).
+  let h = HASH0;
+  h = hashInto(h, s.panel);
+  h = hashInto(h, ui.mTab);
+  h = hashInto(h, ui.xTab);
+  h = hashInto(h, ui.qty);
+  h = hashInto(h, s.coins);
+  h = hashInto(h, s.inventory);
+  h = hashInto(h, s.activeId);
+  h = hashInto(h, near?.id);
   // village stock grows by fractions every tick: only whole units are shown, so only whole units may redraw the window
-  const whole = near ? Object.fromEntries(Object.entries(near.stock).map(([k, v]) => [k, Math.floor(Number(v))])) : null;
-  return JSON.stringify([
-    s.panel,
-    ui.mTab,
-    ui.xTab,
-    ui.qty,
-    s.coins,
-    s.inventory,
-    s.activeId,
-    near?.id,
-    whole,
-    mk?.packs?.[s.activeId],
-    mk?.trades,
-    mk?.family,
-    mk?.parcels,
-    Object.keys(s.players),
-    exchangeCandidates(s),
-    s.player.mounted,
-  ]);
+  if (near) for (const k in near.stock) h = hashInto(hashInto(h, k), Math.floor(Number((near.stock as unknown as Record<string, number>)[k])));
+  h = hashInto(h, mk?.packs?.[s.activeId]);
+  h = hashInto(h, mk?.trades);
+  h = hashInto(h, mk?.family);
+  h = hashInto(h, mk?.parcels);
+  for (const k in s.players) h = hashInto(h, k);
+  h = hashInto(h, exchangeCandidates(s));
+  h = hashInto(h, s.player.mounted);
+  return h.toString(36);
 }
 
 function tabs<T extends string>(cur: T, list: Array<[T, string]>, attr: string): string {
