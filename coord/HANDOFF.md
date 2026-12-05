@@ -634,3 +634,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | G159 painted gear placeholders + gallop hoof denser DONE. Empty slots use gi() not emoji; horse StrideClock ×6.2 above 7 m/s. Free iPhone = Safari Add to Home Screen (PWA already). e2e g140. Next: gear-on-body meshes; horse jump/bag UI; audio beds louder; ultra.
 
 - 2026-12-05 | Grok | G160 audio presence DONE (owner: sound/music 1/100). Root: beds×0.5, musicGain 0.14, 30–60s phrase silence, G6×0.45, quiet-cap 0.25. Fix: louder beds/bus/wildlife, pad 0.42, pauses 8–20s, G6×0.78, quiet 0.45, horse-dash whoosh. Canvas audio teardown. vitest g160 + audio-*. Next: G161 spot loops (fire/village/shore).
+
+- 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.
