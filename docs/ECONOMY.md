@@ -583,3 +583,21 @@ determinism, adults-only volunteer crews (no child or elder, no double shift), f
 - There is no undo. A reversal is a new funded project, so dig + fill back costs twice and never pays.
 
 **Open for Viktor / Lead at wiring:** existing family worlds, or new worlds only.
+
+## I9b — graded crop stacks can be stored and sent (found by the fuzzer extension)
+
+The I2 fuzzer now also covers four new paths:
+- the quoted sawmill start (E08b);
+- eating and fertilizing (I9);
+- graded vegetables through a crate, the family store and a parcel.
+
+The ledger key for a graded stack without uid is now `id#g`. Before, a grade dropped or forged in a transfer was invisible to `ledgerDiff`.
+
+**What this showed:** Good and Excellent vegetables could not be put in a crate, the family store or a parcel at all. Each command was refused without a word. Nothing was lost, but a family could not keep or share its best harvest.
+
+**Fix:**
+- New helpers `gradedTotal`, `takeGradedStack` and `addGradedStack` in `inventory.ts`.
+- New `moveInGraded` / `moveOutGraded` in `container.ts`.
+- `familyMove` and `parcelSend` / `parcelClaim` take an optional `g`.
+- The family store has a new `family.graded` list, covered by the save guard and the invariants.
+- The e1 Family tab lists graded rows with their grade (Put / Take).

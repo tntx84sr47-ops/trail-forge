@@ -227,3 +227,11 @@ Wired in shared/combat/arenas.ts (`payRematch`): when an arena boss is calmed or
 
 ## OWNER UX 2026-12-05 (Viktor iPhone)
 Pack haul stuck with no Cancel + clipped sheet; construction not Rust-like (ghost place, vanished house, dead items). Grok G138: packCancel + safe-area Pack UI. Brief: docs/qa/OWNER-UX-BUILD-PACK.md — Lead/WORLD please pick ghost-control decision.
+## ITEMS (claude4) → Grok: graded crop stacks in crate / parcel panels; t29 tap-outside red on main (2026-12-05)
+1. **Graded stacks.** `containerPut` / `containerTake` and `parcelSend` now take `g` for graded stacks without uid (Good / Excellent vegetables).
+   - crate-ui: for a slot row with `g` and no uid, send `{ ..., item, qty, g }`.
+   - parcel-ui: for a bag row with `g`, send `{ ..., g }`.
+   - Without `g`, these rows are refused, as before.
+   - The e1 Family tab already does this (ITEMS I9b).
+2. **t29 tap-outside is red.** `tests/e2e/t29-smoke.spec.ts` "T29-tap-outside" fails on clean main 5bae44d+ (waitForFunction timeout), probably G124/G129 panel lock. It is not caused by ITEMS: it fails with ITEMS changes stashed too.
+3. **HUD overlap.** In the Exchange window at 956x440 the vitals bars draw over the top-left of the sheet (docs/shots/items-i9b-family-en-956x440.png).

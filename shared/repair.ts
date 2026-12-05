@@ -26,7 +26,7 @@ import { itemRefit } from './sidegrade.ts';
 import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
 import { craftProf, profGain, profRank } from './professions.ts';
 import { gainXpP2 } from './progression.ts';
-import { moveInUid, moveOutUid } from './container.ts';
+import { moveInGraded, moveInUid, moveOutGraded, moveOutUid } from './container.ts';
 import { playerLoad, type Load } from './weight.ts';
 import {
   GRADE_EFFECT,
@@ -470,7 +470,7 @@ export type ItemsCommand =
   | { type: 'equipTool'; uid: string; off?: boolean }
   | { type: 'equipUid'; uid: string }
   | { type: 'dropItem'; uid: string; txId?: string }
-  | { type: 'containerPut' | 'containerTake'; uid: string; item: string; qty: number; itemUid?: string; txId?: string }
+  | { type: 'containerPut' | 'containerTake'; uid: string; item: string; qty: number; itemUid?: string; g?: number; txId?: string }
   | import('./orderbook.ts').BookCommand
   | import('./production.ts').JobCommand
   | import('./contracts.ts').WoCommand
@@ -516,9 +516,11 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
   switch (cmd.type) {
     case 'containerPut':
     case 'containerTake': {
-      if (typeof cmd.itemUid !== 'string') return undefined;
-      const fn = cmd.type === 'containerPut' ? moveInUid : moveOutUid;
-      const r = fn(state, String(cmd.uid), cmd.itemUid, cmd.txId as string | undefined);
+      if (typeof cmd.itemUid !== 'string' && cmd.g === undefined) return undefined;
+      const r =
+        typeof cmd.itemUid === 'string'
+          ? (cmd.type === 'containerPut' ? moveInUid : moveOutUid)(state, String(cmd.uid), cmd.itemUid, cmd.txId as string | undefined)
+          : (cmd.type === 'containerPut' ? moveInGraded : moveOutGraded)(state, String(cmd.uid), String(cmd.item), cmd.g, Number(cmd.qty), cmd.txId as string | undefined); // I9b graded stacks
       if ('reason' in r && r.reason !== 'dup') env.events.push({ type: 'toast', key: r.reason === 'denied' ? 'toast.locked' : r.reason === 'full' ? 'toast.container_full' : 'toast.need' });
       return r.ok;
     }

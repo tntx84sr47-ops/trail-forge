@@ -90,6 +90,7 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     for (const p of mk.parcels ?? []) visit(`parcel:${p.id}`, p.row ?? { id: p.item as never, qty: p.qty });
     for (const [id, n] of Object.entries(mk.family?.items ?? {})) visit('family', { id: id as never, qty: n });
     for (const r of mk.family?.uniq ?? []) visit('family', r);
+    for (const r of mk.family?.graded ?? []) visit('family', r);
     coin('family', mk.family?.coins ?? 0);
     for (const [pid, pk] of Object.entries(mk.packs ?? {})) visit(`pack:${pid}`, { id: STOCK_ITEM[pk.key as TradeKey] ?? pk.key, qty: pk.qty } as InvStack);
   }
@@ -143,7 +144,9 @@ export function ledger(state: GameState): Ledger {
   walk(
     state,
     (_w, r) => {
-      out.units[r.id] = (out.units[r.id] ?? 0) + (r.uid !== undefined ? 1 : r.qty);
+      // graded stacks without uid (I9 crops) count per grade, so a transfer that drops or forges the grade is caught
+      const key = r.uid === undefined && r.g !== undefined ? `${r.id}#${r.g}` : r.id;
+      out.units[key] = (out.units[key] ?? 0) + (r.uid !== undefined ? 1 : r.qty);
       if (r.uid !== undefined) out.uniq[r.uid] = `${r.id}|${r.g ?? 0}|${r.by ?? ''}`;
     },
     (_w, n) => {

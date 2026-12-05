@@ -451,7 +451,9 @@ function familyHtml(game: GameApi): string {
             `<div class="mk-row"><span class="mk-ic">${itemIcon(id)}</span><span class="mk-nm"><b>${esc(nm(id))} ×${q}</b></span><button type="button" class="mk-b sell" data-ft="${esc(id)}"${canTake ? '' : ' disabled'}>${esc(t('fam.take'))}</button></div>`,
         )
         .join('')
-    : `<p class="mk-note">${esc(t('fam.empty'))}</p>`;
+    : (f.uniq?.length || (f as { graded?: unknown[] }).graded?.length)
+      ? ''
+      : `<p class="mk-note">${esc(t('fam.empty'))}</p>`;
   const bag = bagKinds(s)
     .map(
       (k) =>
@@ -463,7 +465,12 @@ function familyHtml(game: GameApi): string {
     .map((r) => `<div class="mk-row"><span class="mk-ic">${artIcon(r, 32)}</span><span class="mk-nm"><b>${esc(nm(r.id))}</b><small>${gradeChip(r)}${r.dur !== undefined ? ` ${Math.round(r.dur)}/${rowMax(r)}` : ''}</small></span><button type="button" class="mk-b sell" data-ftu="${esc(r.uid!)}"${canTake ? '' : ' disabled'}>${esc(t('fam.take'))}</button></div>`)
     .join('');
   const bagU = uniqRows(s, [], 'data-fpu', () => t('fam.put'));
-  return `${qtyChips()}<p class="mk-note">${esc(canTake ? t('fam.hint') : t('fam.adults_only'))}</p>${coins}<h4 class="mk-h">${esc(t('fam.stored'))}</h4>${inStore}${storedU}<h4 class="mk-h">${esc(t('fam.bag'))}</h4>${bag}${bagU}`;
+  // I9b: graded crop stacks (Good / Excellent vegetables) keep their grade in the store
+  const gradedRow = (r: { id: string; qty: number; g?: number }, attr: string, label: string, ok: boolean) =>
+    `<div class="mk-row"><span class="mk-ic">${itemIcon(r.id)}</span><span class="mk-nm"><b>${esc(nm(r.id))} ×${r.qty}</b><small>${esc(t('items.crop.' + Math.min(2, r.g ?? 0)))}</small></span><button type="button" class="mk-b ${attr === 'data-ftg' ? 'sell' : 'buy'}" ${attr}="${esc(r.id)}|${r.g ?? 0}"${ok ? '' : ' disabled'}>${esc(label)}</button></div>`;
+  const storedG = ((f as { graded?: { id: string; qty: number; g?: number }[] }).graded ?? []).map((r) => gradedRow(r, 'data-ftg', t('fam.take'), canTake)).join('');
+  const bagG = s.inventory.filter((r) => r.uid === undefined && r.dur === undefined && r.g !== undefined && r.qty > 0).map((r) => gradedRow(r, 'data-fpg', t('fam.put'), true)).join('');
+  return `${qtyChips()}<p class="mk-note">${esc(canTake ? t('fam.hint') : t('fam.adults_only'))}</p>${coins}<h4 class="mk-h">${esc(t('fam.stored'))}</h4>${inStore}${storedU}${storedG}<h4 class="mk-h">${esc(t('fam.bag'))}</h4>${bag}${bagU}${bagG}`;
 }
 
 export function bindExchange(panel: HTMLElement, game: GameApi, rerender: () => void): void {
@@ -496,7 +503,13 @@ export function bindExchange(panel: HTMLElement, game: GameApi, rerender: () => 
     else if (d.ftu) game.command({ type: 'familyTake', uid: d.ftu, txId: tx(game) } as never);
     else if (d.xok) game.command({ type: 'exchangeConfirm', id: d.xok, rev: Number(d.rev) });
     else if (d.xno) game.command({ type: 'exchangeCancel', id: d.xno });
-    else if (d.fp) game.command(familyCmd('familyPut', d.fp, game));
+    else if (d.fpg || d.ftg) {
+      const [item, gs] = (d.fpg ?? d.ftg)!.split('|');
+      const g = Number(gs);
+      const from = d.fpg ? s.inventory : ((s.market.family as { graded?: InvStack[] }).graded ?? []);
+      const have = from.reduce((a, r) => a + (r.id === item && r.g === g && r.uid === undefined && r.dur === undefined ? r.qty : 0), 0);
+      game.command({ type: d.fpg ? 'familyPut' : 'familyTake', item, qty: Math.max(1, Math.min(ui.qty, have)), g, txId: tx(game) } as never);
+    } else if (d.fp) game.command(familyCmd('familyPut', d.fp, game));
     else if (d.ft) game.command(familyCmd('familyTake', d.ft, game));
     else return;
     rerender();
