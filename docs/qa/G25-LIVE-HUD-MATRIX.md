@@ -284,6 +284,14 @@ Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `
 
 Result: **9 PASS / 0 FAIL**
 
+## G17b - child put-only on family store
+
+Spec `tests/e2e/g17b-family-child.spec.ts`, evidence `docs/qa/g17b-family-child.json`, `docs/shots/g17/956x440-en-family-child.png`. Emulation 956x440 EN.
+
+- Child chip → «put only» → Put wood OK → Take disabled / familyTake no-op: **PASS**
+
+Result: **6 PASS / 0 FAIL**
+
 ## G18 - wandering trader price meter
 
 Spec `tests/e2e/g18-trader-meter.spec.ts`, evidence `docs/qa/g18-trader-meter.json`, `docs/shots/g18/`. Emulation 956x440 EN. Panel `trader-ui.ts` on `traderPriceMul` / `traderQuote` / `sellToTrader` (ITEMS E12b).

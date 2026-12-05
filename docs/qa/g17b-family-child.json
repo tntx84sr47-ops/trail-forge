@@ -1,0 +1,33 @@
+{
+  "rows": [
+    {
+      "check": "family chip visible for child",
+      "status": "PASS"
+    },
+    {
+      "check": "sheet says put only",
+      "status": "PASS",
+      "note": "put only"
+    },
+    {
+      "check": "all Take buttons disabled for child",
+      "status": "PASS"
+    },
+    {
+      "check": "Put wood enabled",
+      "status": "PASS"
+    },
+    {
+      "check": "child Put moves wood into store",
+      "status": "PASS",
+      "note": "{\"wood\":10,\"store\":5}"
+    },
+    {
+      "check": "child familyTake leaves store untouched",
+      "status": "PASS",
+      "note": "{\"stoneBag\":0,\"stoneStore\":8,\"beforeStone\":8}"
+    }
+  ],
+  "pass": 6,
+  "fail": 0
+}
