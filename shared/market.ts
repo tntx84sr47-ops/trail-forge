@@ -16,7 +16,7 @@ import { priceFor } from './villages/catalog.ts';
 import { can } from './rights.ts';
 import type { StockKey, VillageStock } from './villages/types.ts';
 import { regionalMul, CARAVAN_BONUS, CART_REACH } from './trade-route.ts';
-import { sellableAmount } from './economy.ts';
+import { sellableAmount, traderPay } from './economy.ts';
 import { skillEffects } from './skills.ts';
 
 export const TRADE_KEYS = ['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods'] as const;
@@ -280,7 +280,9 @@ export function buyQuote(m: VillageMarket, key: TradeKey, n: number, bonus = 0):
   let sum = 0;
   const s = m.stock[key];
   for (let i = 0; i < n; i++) sum += midAt(m, key, s - 1 - i);
-  return Math.max(1, Math.ceil(sum * (1 + SPREAD) * (1 - bonus)));
+  // ITEMS E12: never below what a wandering trader pays for the same units on its wish day (E12 soak: a village flooded with
+  // wood sold 10 for 8 coins, a trader paid 13 — buy at the counter, sell to the trader, repeat). Floor AFTER the discount.
+  return Math.max(1, Math.ceil(sum * (1 + SPREAD) * (1 - bonus)), traderPay(STOCK_ITEM[key], n, n) + 1);
 }
 
 /** What the village pays for `n` units now. */

@@ -4,7 +4,7 @@ import villagesJson from '../data/villages.json';
 import type { VillageState, VillageStock, StockKey } from './villages/types.ts';
 import { emptyStock } from './villages/types.ts';
 import { basePrices, priceFor } from './villages/catalog.ts';
-import { regionalMul } from './trade-route.ts';
+import { regionalMul, TRADER_WISH_BONUS } from './trade-route.ts';
 import { MAX_MARKET_BONUS, SPREAD } from './market.ts';
 import { RECIPES } from './data.ts'; // read only inside functions (market.ts imports this module back)
 
@@ -235,6 +235,24 @@ export function craftLoopProfit(
 
 export function emptyOffer(): { give: Partial<Record<string, number>>; take: Partial<Record<string, number>> } {
   return { give: {}, take: {} };
+}
+
+/** ITEMS E12: share of the base value a wandering trader pays. */
+export const TRADER_RATE = 0.9;
+
+/**
+ * ITEMS E12: coins a wandering trader pays for `n` units of `id`, `bonusN` of them at the daily-wish bonus. Rounded DOWN for the
+ * whole batch: floor(a) + floor(b) <= floor(a + b), so selling one unit at a time never pays more than selling the batch
+ * (the old max(1, round(...)) paid 1 coin per plank sold singly, 2× its value). A sale worth less than 1 coin pays 0: the
+ * caller refuses it and keeps the goods.
+ */
+export function traderPay(id: string, n: number, bonusN = 0): number {
+  const k = Math.max(0, Math.floor(n));
+  const b = Math.max(0, Math.min(k, Math.floor(bonusN)));
+  if (!k) return 0;
+  const base = baseValueOf(id) * TRADER_RATE;
+  // + 1e-9: 0.9 * 10 must floor to 9, not 8.999…
+  return Math.floor(base * (k - b) + base * TRADER_WISH_BONUS * b + 1e-9);
 }
 
 export function cloneStock(s: VillageStock): VillageStock {

@@ -41,7 +41,7 @@ describe('K7 skills and roles', () => {
         g.state.skills.jacqueline!.trader = 4;
       }
       const v = g.state.villages[0]!;
-      v.stock.wood = 200;
+      v.stock.wood = 80; // E12: at 200 wood sits on the trader price floor, where no discount applies
       g.state.coins = 1000;
       g.state.player.position.x = v.center.x;
       g.state.player.position.z = v.center.z;

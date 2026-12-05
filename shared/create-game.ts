@@ -50,13 +50,12 @@ import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { seasonFor, stormBoost, photoTarget } from './seasons.ts';
-import { baseValueOf } from './economy.ts';
+import { traderPay } from './economy.ts'; // ==== ITEMS ==== E12
 import {
   GATHER_LP,
   CART_CAPACITY,
   CART_REACH,
   CARAVAN_BONUS,
-  TRADER_WISH_BONUS,
   cargoCount,
   traderWish,
 } from './trade-route.ts';
@@ -3161,8 +3160,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const rec = state.traderSales[trader.id]?.day === day ? state.traderSales[trader.id]! : { day, n: 0 };
           const wish = traderWish(trader.id, day) === id;
           const bonusN = wish ? Math.max(0, Math.min(n, 10 - rec.n)) : 0;
-          const base = baseValueOf(id) * 0.9;
-          const coins = Math.max(1, Math.round(base * (n - bonusN) + base * TRADER_WISH_BONUS * bonusN));
+          const coins = traderPay(id, n, bonusN); // ==== ITEMS ==== E12 floor per batch: selling singly never pays more
+          if (coins < 1) { pending.push({ type: 'toast', key: 'toast.trader_small' }); break; } // ==== ITEMS ==== E12 keep goods
           takeItem(state.inventory, id, n);
           state.coins += coins;
           rec.n += bonusN;
