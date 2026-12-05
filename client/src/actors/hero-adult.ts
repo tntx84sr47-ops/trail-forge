@@ -6,6 +6,7 @@ import { Poser } from './pose';
 import type { Appearance } from '@shared/appearance.ts';
 import { applyAppearance, registerAppearanceAnchors } from './appearance/index.ts';
 import { shapedToolMesh } from './tool-meshes'; // ==== ITEMS ==== OD-2c
+import { applyWornGear, type GearSockets } from './gear-meshes.ts'; // G161 worn clothes
 
 /**
  * Bake static meshes into one mesh per material under each animated pivot
@@ -368,10 +369,41 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
   }
   bakeStatic(root, [body, torso, head, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
 
+  // G161: gear sockets after bake so worn clothes stay swappable (not merged into body)
+  const gearSock: GearSockets = {
+    hat: new THREE.Group(),
+    vest: new THREE.Group(),
+    pants: new THREE.Group(),
+    gloveL: new THREE.Group(),
+    gloveR: new THREE.Group(),
+    bootL: new THREE.Group(),
+    bootR: new THREE.Group(),
+    bag: new THREE.Group(),
+  };
+  gearSock.hat.name = 'gear-hat';
+  gearSock.vest.name = 'gear-vest';
+  gearSock.pants.name = 'gear-pants';
+  gearSock.gloveL.name = 'gear-glove-l';
+  gearSock.gloveR.name = 'gear-glove-r';
+  gearSock.bootL.name = 'gear-boot-l';
+  gearSock.bootR.name = 'gear-boot-r';
+  gearSock.bag.name = 'gear-bag';
+  head.add(gearSock.hat);
+  torso.add(gearSock.vest);
+  torso.add(gearSock.bag);
+  body.add(gearSock.pants);
+  gearSock.pants.position.y = HIP_Y;
+  armL.elbow.add(gearSock.gloveL);
+  gearSock.gloveL.position.set(0, -foreLen - 0.02, 0);
+  armR.elbow.add(gearSock.gloveR);
+  gearSock.gloveR.position.set(0, -foreLen - 0.02, 0);
+  legL.foot.add(gearSock.bootL);
+  legR.foot.add(gearSock.bootR);
+
   function makeToolMesh(kind: string | null) {
     while (tool.children.length) tool.remove(tool.children[0]);
     if (!kind) return;
-    const shaped = shapedToolMesh(kind); // ==== ITEMS ==== OD-2c shaped hammer / needle / knife / spoon / pestle / scraper
+    const shaped = shapedToolMesh(kind); // ==== ITEMS ==== OD-2c / G161 shaped props
     if (shaped) return void tool.add(shaped); // ==== ITEMS ====
     const long = kind.includes('rifle') || kind.includes('gun');
     const mesh = new THREE.Mesh(
@@ -381,6 +413,13 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
     if (long) mesh.position.set(0, 0.0, 0.22);
     else mesh.position.set(0, -0.1, 0.05);
     tool.add(mesh);
+  }
+
+  function wearGear(
+    equipment: Parameters<NonNullable<CharacterRig['wearGear']>>[0],
+    grades?: Parameters<NonNullable<CharacterRig['wearGear']>>[1],
+  ) {
+    applyWornGear(gearSock, equipment, grades);
   }
 
   const poser = new Poser(
@@ -403,6 +442,7 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
     setSlots() {},
     setAnim: (name) => poser.setAnim(name),
     holdTool: makeToolMesh,
+    wearGear,
     setCarried: (on) => poser.setCarried(on),
     setVisibleBody(v) {
       body.visible = v;

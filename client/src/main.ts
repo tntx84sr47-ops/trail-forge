@@ -929,6 +929,8 @@ function rebuildHero() {
   character.id = game.state.player.id;
   if (game.state.player.id === 'hero') character.root.scale.multiplyScalar(bodyScale);
   character.setSlots?.(game.state.player.slots);
+  gearPulse = '';
+  toolPulse = '';
   scene.add(character.root);
 }
 
@@ -1056,6 +1058,7 @@ let fpsWall = performance.now();
 let lastFps = 0;
 let last = performance.now();
 let toolPulse = '';
+let gearPulse = '';
 let lastAudioMuted = game.state.audio.muted;
 let lastAudioMaster = game.state.audio.master;
 let lastFrameAt = 0;
@@ -1248,6 +1251,36 @@ function frame(now: number) {
     toolPulse = tool || '';
     character.holdTool(tool);
     adam.holdTool(game.state.companion.helping ? tool : null);
+  }
+  // G161: worn clothes / bag on the adult hero body
+  if (character.wearGear) {
+    const eq = game.state.equipment;
+    const q = game.state.equipQ;
+    const nextGear = [
+      eq?.head ?? '',
+      eq?.chest ?? '',
+      eq?.legs ?? '',
+      eq?.hands ?? '',
+      eq?.feet ?? '',
+      eq?.bag ?? '',
+      q?.head?.g ?? '',
+      q?.chest?.g ?? '',
+      q?.legs?.g ?? '',
+      q?.hands?.g ?? '',
+      q?.feet?.g ?? '',
+      q?.bag?.g ?? '',
+    ].join('|');
+    if (nextGear !== gearPulse) {
+      gearPulse = nextGear;
+      character.wearGear(eq, {
+        head: q?.head?.g,
+        chest: q?.chest?.g,
+        legs: q?.legs?.g,
+        hands: q?.hands?.g,
+        feet: q?.feet?.g,
+        bag: q?.bag?.g,
+      });
+    }
   }
   character.update(dt, camRig.camera);
   character.setVisibleBody(game.state.cameraMode !== 'first');

@@ -135,18 +135,79 @@ const BUILD: Record<string, () => THREE.Object3D> = {
     g.add(box(0.16, 0.05, 0.012, mat('#b9bcbf', 0.7, 0.4), 0, -0.18, 0.02));
     return g;
   },
+  // G161: held resources / utility — readable props, not a brown stick
+  wood: () => {
+    const g = new THREE.Group();
+    const log = cyl(0.05, 0.055, 0.42, mat(WOOD), 0, -0.12, 0.04, 8);
+    log.rotation.z = Math.PI / 2;
+    g.add(log);
+    g.add(cyl(0.048, 0.048, 0.02, mat('#c4a878'), 0.2, -0.12, 0.04, 8));
+    return g;
+  },
+  stone: () => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.DodecahedronGeometry(0.08, 0), mat('#8a8e92', 0.15, 0.9)));
+    g.children[0]!.position.set(0, -0.08, 0.04);
+    return g;
+  },
+  rope: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.04, 0.04, 0.14, mat('#c4a574'), 0, -0.04, 0.03, 8));
+    g.add(cyl(0.035, 0.035, 0.14, mat('#a88854'), 0.02, -0.04, 0.05, 8));
+    return g;
+  },
+  water_skin: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.05, 0.045, 0.2, mat('#6a4a32'), 0, -0.08, 0.03, 8));
+    g.add(cyl(0.02, 0.02, 0.06, mat('#8a6a4a'), 0, 0.04, 0.03, 6));
+    return g;
+  },
+  bandage: () => {
+    const g = new THREE.Group();
+    g.add(box(0.1, 0.04, 0.06, mat('#e8e0d0'), 0, -0.04, 0.03));
+    g.add(box(0.02, 0.045, 0.065, mat('#c9452f'), 0, -0.04, 0.03));
+    return g;
+  },
+  scrap: () => {
+    const g = new THREE.Group();
+    g.add(box(0.1, 0.02, 0.08, mat(IRON, 0.7, 0.4), 0, -0.05, 0.03));
+    g.add(box(0.06, 0.03, 0.05, mat('#6a7076', 0.6, 0.5), 0.02, -0.08, 0.04));
+    return g;
+  },
+  meat: () => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 7, 6), mat('#a85848', 0, 0.95)));
+    g.children[0]!.position.set(0, -0.08, 0.03);
+    g.children[0]!.scale.set(1.2, 0.7, 0.9);
+    return g;
+  },
+  hide: () => {
+    const g = new THREE.Group();
+    g.add(box(0.16, 0.02, 0.2, mat('#8a5a38'), 0, -0.06, 0.03));
+    g.add(box(0.12, 0.015, 0.16, mat('#6a4028'), 0, -0.05, 0.04));
+    return g;
+  },
+  fiber: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.035, 0.04, 0.18, mat('#c4b878'), 0, -0.06, 0.03, 7));
+    return g;
+  },
 };
 
 const BUILT = new Map<string, THREE.Object3D>();
 export function shapedToolMesh(kind: string | null | undefined): THREE.Object3D | null {
   const f = kind ? BUILD[kind] : undefined;
   if (!f || !kind) return null;
-  const hit = BUILT.get(kind);
-  if (hit) return hit;
-  const g = f();
-  BUILT.set(kind, g);
-  g.name = `tool:${kind}`;
-  g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
-  return g;
+  let proto = BUILT.get(kind);
+  if (!proto) {
+    proto = f();
+    proto.name = `tool:${kind}`;
+    proto.traverse((o) => {
+      (o as THREE.Mesh).castShadow = true;
+    });
+    BUILT.set(kind, proto);
+  }
+  // Clone so hero + Adam can both hold the same kind without stealing the mesh
+  return proto.clone(true);
 }
 export const SHAPED_TOOLS = Object.keys(BUILD);

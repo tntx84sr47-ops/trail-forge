@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Poser } from './pose';
+import { shapedToolMesh } from './tool-meshes.ts';
 
 export type HeroId = 'hero' | 'jacqueline';
 export type CompanionId = 'adam';
@@ -27,6 +28,8 @@ export interface CharacterRig {
   update(dt: number, camera?: THREE.Camera): void;
   setVisibleBody(visible: boolean): void;
   holdTool(kind: string | null): void;
+  /** G161: show worn equipment meshes on body (adult hero). */
+  wearGear?(equipment: Partial<Record<'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag', string | undefined>>, grades?: Partial<Record<'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag', number | undefined>>): void;
   setCarried?(on: boolean): void;
   setSlots?(slots: { shirt: string; pants: string; hair: string; accent: string }): void;
   /** Joint animation driver (hierarchical rigs) */
@@ -177,7 +180,9 @@ export function createHeroCompact(textures?: HeroTextures): CharacterRig {
     holdTool(kind) {
       while (tool.children.length) tool.remove(tool.children[0]!);
       if (!kind) return;
-      tool.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.08), M(0x6a4a2a)));
+      const shaped = shapedToolMesh(kind);
+      if (shaped) tool.add(shaped);
+      else tool.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.08), M(0x6a4a2a)));
     },
     setVisibleBody(v) {
       hips.visible = v;
@@ -530,6 +535,11 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   function makeToolMesh(kind: string | null) {
     while (tool.children.length) tool.remove(tool.children[0]);
     if (!kind) return;
+    const shaped = shapedToolMesh(kind);
+    if (shaped) {
+      tool.add(shaped);
+      return;
+    }
     const long = kind.includes('rifle') || kind.includes('gun');
     const mesh = new THREE.Mesh(
       long ? new THREE.BoxGeometry(0.07, 0.07, 0.75) : new THREE.BoxGeometry(0.09, 0.5, 0.09),
@@ -749,7 +759,9 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
     holdTool(kind) {
       while (tool.children.length) tool.remove(tool.children[0]);
       if (!kind) return;
-      tool.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.08), M(0x6a4a2a)));
+      const shaped = shapedToolMesh(kind);
+      if (shaped) tool.add(shaped);
+      else tool.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.08), M(0x6a4a2a)));
     },
     setVisibleBody(v) {
       hips.visible = v;

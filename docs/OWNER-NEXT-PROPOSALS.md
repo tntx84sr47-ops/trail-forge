@@ -30,7 +30,10 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 ## 3. Clothes + held tools
 
-**Shipped G157:** shaped hand tools. **Still:** worn hat/vest/boots body meshes; grade tint; off-hand lantern.
+**Shipped G157:** shaped hand tools (axe/pick/…).  
+**Shipped G161:** worn gear on adult hero body (`cloth_hat` / `hide_vest` / `hide_pants` / `leather_gloves` / `trail_boots` / `ranger_bag`) + more held props (wood/stone/rope/water_skin/…) + tool mesh clones for hero+Adam. Grade tint on buckles.
+
+**Still:** off-hand lantern; finer cloth LODs; Jacqueline/Adam wardrobe gear sockets.
 
 ## 4. Horse as a living mount
 
@@ -48,8 +51,8 @@ Safari → Share → Add to Home Screen (`manifest.webmanifest` + `pwa.ts`). No 
 
 ## Suggested order
 
-1. Listen to G160 at camp + Dash (owner ear check)  
-2. G161 spot loops (biggest “alive world” jump after mix)  
-3. Gear-on-body meshes  
-4. Horse jump + bag UI  
-5. ultra + recorded music stems  
+1. Owner eye-check G161 clothes + axe in hand (third person)  
+2. G162 audio spot loops (fire / village / shore) — was queued as G161 audio  
+3. Horse jump + bag UI  
+4. ultra + recorded music stems  
+5. Off-hand lantern + Jac/Adam gear sockets  
