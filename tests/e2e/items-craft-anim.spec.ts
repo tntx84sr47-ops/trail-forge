@@ -8,7 +8,7 @@ import { launch } from './helpers/touch';
  * rig, fixed light and camera); `null` is the old generic pose for the before/after report. Shots 956x440.
  */
 const VP = { width: 956, height: 440 };
-type Lab = { set(s: string | null, p: number, d?: number): void; frames(n: number): Promise<void> };
+type Lab = { set(s: string | null, p: number, d?: number): void; gesture(k: string, item: string, at: number): void; frames(n: number): Promise<void> };
 const SHOTS: [string, string | null, number, number?][] = [
   ['before-strike', null, 1.0], ['before-raise', null, 1.38],
   ['forge', 'forge', 1.0], ['forge-hit', 'forge', 1.19], ['sew', 'sew', 1.1], ['carve', 'carve', 1.18],
@@ -42,6 +42,24 @@ test('OD-2c: craft pose per kind of work (before / after on the real hero rig)',
   expect(forge.names).toEqual(['tool:hammer']);
   expect(forge.knee).toBeLessThan(0.8);
   await page.evaluate(() => { (window as unknown as { __tf: G }).__tf.state.craftQueue.length = 0; });
+  await page.waitForTimeout(600);
+  // a real repair in the game: the hero takes the hammer and works the piece for a moment, then lets go
+  const rep = await page.evaluate(async () => {
+    const tf = (window as unknown as { __tf: G & { command(c: unknown): void } }).__tf;
+    const st = tf.state;
+    st.toolDurability.axe = 1;
+    st.inventory.push({ id: 'repair_kit', qty: 1 });
+    const d0 = st.toolDurability.axe;
+    tf.command({ type: 'repairItem', tool: 'axe', txId: 'od2c-rep' });
+    await new Promise((r) => setTimeout(r, 700));
+    const during = { names: tf.rigInfo().hero.names.filter((n) => n.startsWith('tool:')), anim: tf.joints('hero').anim, shoulder: tf.joints('hero').angles?.armRShoulder?.[0] ?? 0 };
+    return { repaired: st.toolDurability.axe > d0, during };
+  });
+  expect(rep.repaired).toBe(true);
+  expect(rep.during.names).toEqual(['tool:hammer']);
+  await page.waitForTimeout(3500);
+  const later = await page.evaluate(() => (window as unknown as { __tf: G }).__tf.rigInfo().hero.names.filter((n) => n.startsWith('tool:')));
+  expect(later).not.toContain('tool:needle');
   await page.evaluate(async () => {
     const m = await import(/* @vite-ignore */ '/src/actors/craft-lab.ts');
     (window as unknown as { __lab: Lab }).__lab = m.mountCraftLab();
@@ -52,6 +70,18 @@ test('OD-2c: craft pose per kind of work (before / after on the real hero rig)',
       lab.set(s as string | null, pr as number, (du as number | undefined) ?? 600);
       await lab.frames(2);
     }, [style, p, d] as const);
+    await page.screenshot({ path: `docs/shots/items-od2c-${name}-956x440.png` });
+  }
+  // stage 2: repair / refit gestures (instant in the sim, shown as a short piece of work)
+  for (const [name, key, item, at] of [
+    ['repair', 'toast.repaired', 'axe', 1.0], ['repair-done', 'toast.repaired', 'axe', 2.75],
+    ['refit-clothes', 'toast.refit_sturdy', 'cloth_hat', 1.1], ['refit-tool', 'toast.refit_swift', 'axe', 1.2],
+  ] as const) {
+    await page.evaluate(async ([k, it, t]) => {
+      const lab = (window as unknown as { __lab: Lab }).__lab;
+      lab.gesture(k as string, it as string, t as number);
+      await lab.frames(1);
+    }, [key, item, at] as const);
     await page.screenshot({ path: `docs/shots/items-od2c-${name}-956x440.png` });
   }
   // the lab rendered on a real WebGL canvas (the shots are not of an empty page)

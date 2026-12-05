@@ -11,6 +11,8 @@ import { craftTool, type CraftStyle } from './craft-motion';
  */
 export function mountCraftLab(): {
   set(style: CraftStyle | null, progress: number, duration?: number): void;
+  /** play the repair / refit gesture of a toast (`toast.repaired`, `toast.refit_<sg>`) and stop `at` seconds into it */
+  gesture(key: string, item: string, at: number): void;
   frames(n: number): Promise<void>;
 } {
   const host = document.createElement('div');
@@ -44,7 +46,9 @@ export function mountCraftLab(): {
   let progress = 0;
   let duration = 600;
   rig.setAnim('craft');
+  let gestureMode = false;
   const step = (dt: number) => {
+    if (gestureMode) { rig.update(0, camera); renderer.render(scene, camera); return; }
     rig.poser?.setCraft(style, progress, duration);
     rig.poser?.setWork(-1, 1, style ? -1 : progress);
     rig.update(dt, camera);
@@ -53,12 +57,25 @@ export function mountCraftLab(): {
   };
   return {
     set(s, p, d = 600) {
+      gestureMode = false;
+      rig.setAnim('craft');
       style = s;
       progress = p;
       duration = d;
       rig.holdTool(s ? craftTool(s) : 'stick');
       // settle the eased pose without wall-clock frames (headless GL is slow)
       for (let i = 0; i < 40; i++) step(1 / 30);
+    },
+    gesture(key, item, at) {
+      gestureMode = true;
+      style = null;
+      rig.setAnim('idle');
+      rig.poser?.setCraft(null);
+      rig.poser?.impact({ type: 'toast', key, args: { item } } as never);
+      rig.holdTool(rig.poser?.flashTool() ?? null);
+      bench.visible = key === 'toast.repaired';
+      for (let t = 0; t < at; t += 1 / 30) { rig.update(1 / 30, camera); }
+      renderer.render(scene, camera);
     },
     frames: (n) => new Promise((res) => { let k = n; const f = () => { step(1 / 30); if (--k <= 0) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }),
   };

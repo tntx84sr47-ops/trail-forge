@@ -166,3 +166,24 @@ export function craftPose(T: PoseVec, style: CraftStyle, progress: number, durat
     T.headRX += (-0.28 - T.headRX) * k; T.headRY *= 1 - k; T.torsoRX += (-0.05 - T.torsoRX) * k; T.torsoRY *= 1 - k;
   }
 }
+
+// -------------------------------------------------------------------------- OD-2c stage 2: repair / refit gestures
+
+/**
+ * Repair and refit are instant in the sim (one toast). The hero still shows the work: a short timed gesture played on
+ * that toast with the same poses — repair = a few hammer taps on the piece + the finish look; refit of clothes = a few
+ * stitches; refit of a tool = whetstone / scraper strokes. Length = FLASH_BEATS beats + the finish.
+ */
+export const FLASH_BEATS = 4;
+export const FLASH_SEC = FLASH_BEATS * CRAFT_BEAT + FINISH_SEC;
+export type CraftFlash = { style: CraftStyle; dur: number; tool: string | null };
+export function flashFor(ev: { type: string; key?: string; args?: Record<string, unknown> }): CraftFlash | null {
+  if (ev.type !== 'toast' || !ev.key) return null;
+  const item = String(ev.args?.item ?? '');
+  let style: CraftStyle | null = null;
+  if (ev.key === 'toast.repaired') style = 'forge';
+  else if (ev.key.startsWith('toast.refit_') && ev.key !== 'toast.refit_bench' && ev.key !== 'toast.refit_same') {
+    style = craftStyle(`craft_${item}`) === 'sew' ? 'sew' : 'scrape';
+  }
+  return style ? { style, dur: FLASH_SEC, tool: craftTool(style) } : null;
+}
