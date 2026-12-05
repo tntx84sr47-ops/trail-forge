@@ -25,6 +25,7 @@ import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf 
 import { levelStats } from '@shared/balance.ts';
 import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
 import { mountItemsUi, itemsCard, itemIcon } from './panels/items-ui.ts'; // ==== ITEMS ==== B4
+import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
@@ -3151,6 +3152,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <div class="skill-family"><b>${t('skills.family')}</b>${fam.map((f) => `<span>${f}</span>`).join('')}</div>
         <button type="button" class="skill-reset" data-reset="1">${t('skills.reset')}</button>
         <button type="button" data-x="1">✕</button>`;
+      panelEl.querySelector('.skill-list')?.insertAdjacentHTML('afterend', professionsHtml(game.state)); // ==== ITEMS ==== I8 professions
       panelEl.querySelectorAll<HTMLElement>('[data-skill]').forEach((b) =>
         b.addEventListener('click', () => {
           game.command({ type: 'spendSkill', branch: b.dataset.skill as 'builder' });

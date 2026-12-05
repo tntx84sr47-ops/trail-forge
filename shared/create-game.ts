@@ -56,6 +56,7 @@ import { seasonFor, stormBoost, photoTarget } from './seasons.ts';
 import { traderQuote, traderSold } from './economy.ts'; // ==== ITEMS ==== E12
 import { saveErrorKey } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import { sgEffect, sgStamina } from './sidegrade.ts'; // ==== ITEMS ==== I5b
+import { profGather, profGatherMul } from './professions.ts'; // ==== ITEMS ==== I8
 import {
   GATHER_LP,
   CART_CAPACITY,
@@ -1921,7 +1922,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             finishWork(true);
           } else {
             // Builder skill (K7) makes each cycle faster.
-            w.t += dt * (1 + skillEffects(state).gather);
+            w.t += dt * (1 + skillEffects(state).gather) * profGatherMul(state, w.kind); // ==== ITEMS ==== I8 profession, this resource only
             w.sinceHold += dt;
             if (w.t >= w.cycle) {
               w.t -= w.cycle;
@@ -1975,6 +1976,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                   w.total += items;
                 }
                 gainXp(units * ((G.xpPerUnit as Record<string, number>)[w.kind] ?? 1));
+                profGather(state, w.kind, units, pending); // ==== ITEMS ==== I8 learn by doing
                 state.vitals.stamina = Math.max(0, state.vitals.stamina - BALANCE.stamina.gather * w.cycle * sgStamina(state, tool)); // ==== ITEMS ==== I5b steady tool
                 pending.push({ type: 'fx', name: 'gather', x: node.x, y: node.y + 1, z: node.z });
                 pending.push({ type: 'gatherHit', kind: w.kind, item: drop.id, qty: Math.max(1, items), x: node.x, y: node.y + 1, z: node.z, felled: node.hp <= 0 });
@@ -2824,7 +2826,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
         case 'resetSkills': {
           const me = state.player.id;
-          if (me in state.skills) state.skills[me] = { builder: 0, tracker: 0, trader: 0, farmer: 0 };
+          if (me in state.skills) state.skills[me] = { builder: 0, tracker: 0, trader: 0, farmer: 0, ...(state.skills[me]!.xp ? { xp: state.skills[me]!.xp } : {}) }; // ==== ITEMS ==== I8 respec keeps earned profession xp
           break;
         }
         case 'setChildMode':
