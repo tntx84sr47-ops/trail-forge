@@ -209,3 +209,15 @@ Spec `tests/e2e/g45-s1-remote-rig.spec.ts`, evidence `docs/qa/g45-s1-remote-rig.
 **Lead (hot file, verified then reverted):** `coord/replies/grok/G45-EQUIPMENT-BAG-UNDEF.diff` — one optional chain in `create-game.ts`. With that applied locally: both remote snapshots PASS and diagnosis "two-client join AND remote rigs both visible". Without it (this commit baseline): B remote FAIL, diagnosis "guest frame dies on state.equipment.bag".
 
 Result (weight guard only, create-game unrepaired): **join/poses/restart PASS; B remote rig FAIL until Lead applies the candidate.**
+
+## G46 - real hub v2 room create/join (owner queue)
+
+Spec `tests/e2e/g46-v2-room-real-hub.spec.ts`, evidence `docs/qa/g46-v2-room-real-hub.json`, `docs/shots/g46/`. Emulation (SwiftShader), real `server/dist/tf2.mjs` (not a fake WebSocket).
+
+- Default adult create + guest join: **PASS** — `state.worldV=1`, `netStoredWorldV=1`, hub `room.worldV` absent (treated as v1). Old rooms stay.
+- Adult "Big world v2" create: client G35 sends `createRoom {worldV:2}`, but hub ignores the field → `room.worldV=null`, host still boots **v1**. **BLOCKED** on Lead L14 hub hook.
+- Guest v2 join: **BLOCKED** until hub returns `worldV:2`.
+
+Candidate (Lead only, `server/world/hub.ts`): `coord/replies/grok/G46-HUB-WORLDV.md/.diff` — `roomWorldV` on create, `worldV` in `roomView`, `RoomSim({ worldV: r.worldV ?? snapshotWorldV(saved) })`.
+
+Result: **2 PASS / 1 FAIL / 2 BLOCKED** (+ diagnosis PASS). Client ready; hub not.

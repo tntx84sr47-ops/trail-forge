@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "stage": "default create boots worldV 1 (old rooms stay)",
+      "status": "PASS",
+      "note": "{\"roomWorldV\":null,\"stateWorldV\":1,\"netStoredWorldV\":1,\"code\":\"P898N6\",\"members\":1}"
+    },
+    {
+      "stage": "guest join of default room stays worldV 1",
+      "status": "PASS",
+      "note": "{\"roomWorldV\":null,\"stateWorldV\":1,\"netStoredWorldV\":1,\"code\":\"P898N6\",\"members\":2}"
+    },
+    {
+      "stage": "hub returns room.worldV=2 after Big world v2 create",
+      "status": "BLOCKED",
+      "note": "hub ignores createRoom.worldV — Lead L14 candidate coord/replies/grok/G46-HUB-WORLDV.*; probe={\"roomWorldV\":null,\"stateWorldV\":1,\"netStoredWorldV\":1,\"code\":\"XTB6Q5\",\"members\":1}"
+    },
+    {
+      "stage": "host boots state.worldV=2 from roomView",
+      "status": "FAIL",
+      "note": "{\"roomWorldV\":null,\"stateWorldV\":1,\"netStoredWorldV\":1,\"code\":\"XTB6Q5\",\"members\":1}"
+    },
+    {
+      "stage": "guest join shares worldV 2",
+      "status": "BLOCKED",
+      "note": "skipped until hub returns worldV:2"
+    },
+    {
+      "stage": "diagnosis: client G35 ready; hub hook missing (not client)",
+      "status": "PASS",
+      "note": "createRoom with worldV:2 still yields room.worldV=null state.worldV=1"
+    }
+  ],
+  "port": 3891,
+  "note": "Emulation; physical phone not claimed"
+}
