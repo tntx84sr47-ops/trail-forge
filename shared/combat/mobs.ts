@@ -23,6 +23,7 @@ import { tickNests } from './nests.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 import { knockOut, shielded } from './hardcore.ts';
 import { targetable } from './companions.ts';
+import { prowlStep } from './prowl.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
 
@@ -503,8 +504,8 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
           env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
           if (tac?.onNotice && tc) tac.onNotice({ ...tc, target: seen });
           alertPack(c.mobs, m, seen.id, env, (o) => setMode(o, 'notice')); // K8: the pack notices together
-        } else if (!busy) {
-          // Wander slowly around home.
+        } else if (!busy && !prowlStep(state, m, def, awake, sources, dt, env)) {
+          // Wander slowly around home (K8b: Hardcore night Murk prowls toward members instead, prowl.ts).
           const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
           moveToward(m, m.home.x + Math.cos(a) * 4, m.home.z + Math.sin(a) * 4, def.walk * 0.5, dt, env);
         }
