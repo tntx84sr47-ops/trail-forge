@@ -450,8 +450,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     if (e.target === layer) api.close();
   });
-  // v2 only: a transparent button laid exactly over the minimap opens this map. The minimap itself is
-  // pointer-events:none (the look pad owns the right side), so this is the one tappable spot; v1 never shows it.
+  // A transparent button laid exactly over the minimap opens this map: always in v2, in v1 only for the host who may
+  // switch worlds and not at a village (there the minimap's own tap opens the village panel). Only the round minimap
+  // canvas takes taps (style.css); the square's corners stay with the look pad.
   const opener = document.createElement('button');
   opener.type = 'button';
   opener.id = 'mapV2Open';
@@ -477,7 +478,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const mm = document.getElementById('minimapWrap');
     const hud = document.getElementById('hud');
     const g = getGame();
-    const show = !!mm && (g.state.worldV === 2 || canSwitch()) && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
+    // v1: at the selected village the minimap's own tap opens the village panel (hud.ts, same 40 m rule), so yield to it
+    const sv = g.state.worldV === 2 ? undefined : g.state.villages.find((x) => x.id === g.state.selectedVillageId);
+    const atVillage = !!sv && Math.hypot(sv.center.x - g.state.player.position.x, sv.center.z - g.state.player.position.z) < 40;
+    const show = !!mm && (g.state.worldV === 2 || (canSwitch() && !atVillage)) && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
     opener.style.display = show ? 'block' : 'none';
     if (!show || !mm) return;
     const r = mm.getBoundingClientRect();
