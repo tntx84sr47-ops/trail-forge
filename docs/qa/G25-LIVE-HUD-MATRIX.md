@@ -764,6 +764,14 @@ Spec `tests/e2e/g103-exchange-uid-two-client.spec.ts`, evidence `docs/qa/g103-ex
 
 Result: **7 PASS / 0 FAIL**
 
+## G104 - two-client family store uid
+
+Spec `tests/e2e/g104-family-uid-two-client.spec.ts`, evidence `docs/qa/g104-family-uid-two-client.json`, `docs/shots/g104/`. Family room + `give?uid` + putu/takeu. Emulation 956x440.
+
+- A Put graded axe → B Take same uid/g/dur/by: **PASS**
+
+Result: **4 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

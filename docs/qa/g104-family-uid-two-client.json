@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "check": "two adults joined family",
+      "status": "PASS",
+      "note": "{\"code\":\"NWCXA8\",\"A\":\"de4d4018\",\"B\":\"693bffb7\"}"
+    },
+    {
+      "check": "give?uid ok",
+      "status": "PASS",
+      "note": "{\"ok\":true}"
+    },
+    {
+      "check": "A Put uid into family",
+      "status": "PASS",
+      "note": "{\"gone\":true,\"store\":{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g104\",\"g\":2,\"dur\":55,\"by\":\"dad\"}}"
+    },
+    {
+      "check": "B Take uid from family",
+      "status": "PASS",
+      "note": "{\"axe\":{\"id\":\"axe\",\"qty\":1,\"uid\":\"u-axe-g104\",\"g\":2,\"dur\":55,\"by\":\"dad\"},\"storeN\":0}"
+    }
+  ],
+  "code": "NWCXA8",
+  "give": {
+    "ok": true
+  },
+  "afterPut": {
+    "gone": true,
+    "store": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g104",
+      "g": 2,
+      "dur": 55,
+      "by": "dad"
+    }
+  },
+  "afterTake": {
+    "axe": {
+      "id": "axe",
+      "qty": 1,
+      "uid": "u-axe-g104",
+      "g": 2,
+      "dur": 55,
+      "by": "dad"
+    },
+    "storeN": 0
+  },
+  "pass": 4,
+  "fail": 0
+}
