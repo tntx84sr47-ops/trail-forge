@@ -1221,6 +1221,8 @@
   "market.no_coins": "This village has only {coins} 🪙 — it can't pay for the pack yet",
   "market.no_coins_short": "no coins",
   "market.route_unfunded": "destination can't pay right now",
+  "toast.pack_no_dest_coins": "No village can pay for this pack — don't take it",
+  "toast.pack_no_dest_coins.kid": "Villages have no coins — leave the pack",
   "market.treasury": "Village treasury: {coins} 🪙 — it pays for what you sell from this",
   "toast.job_started": "Sawmill job started: {n} {item} when done",
   "toast.job_done": "Your job is done: {n} {item} wait at the site",

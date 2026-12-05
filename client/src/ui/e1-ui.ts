@@ -237,12 +237,13 @@ function packsHtml(game: GameApi, here: string | undefined): string {
     const routes = packRoutes(s, here, 4);
     if (!routes.length) parts.push(`<p class="mk-note">${esc(t('market.pack_none_here'))}</p>`);
     for (const r of routes) {
-      const can = s.coins >= r.cost;
+      // G141: same rule as pack-ui — no Buy when the destination village cannot pay
+      const can = s.coins >= r.cost && r.funded;
       parts.push(
-        `<div class="mk-row"><span class="mk-ic">${itemIcon(STOCK_ITEM[r.key])}</span><span class="mk-nm"><b>${esc(
+        `<div class="mk-row${r.funded ? '' : ' unfunded'}"><span class="mk-ic">${itemIcon(STOCK_ITEM[r.key])}</span><span class="mk-nm"><b>${esc(
           routeLine(game, r),
         )}</b>${r.funded ? '' : `<small>${esc(t('market.route_unfunded'))}</small>`}</span><button type="button" class="mk-b buy" data-pb="${r.key}" data-to="${r.to}"${can ? '' : ' disabled'}>${esc(
-          fill(t('market.pack_buy'), { n: PACK_UNITS }),
+          r.funded ? fill(t('market.pack_buy'), { n: PACK_UNITS }) : t('market.no_coins_short'),
         )}</button></div>`,
       );
     }

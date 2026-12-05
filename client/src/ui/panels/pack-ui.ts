@@ -165,6 +165,12 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
       const near = marketNear(g.state);
       const key = el.dataset.key as TradeKey;
       if (!near || !key) return;
+      // G141: button already greys unfunded rows; refuse anyway if the route lost funding
+      const route = packRoutes(g.state, near.id, 8).find((r) => r.key === key);
+      if (route && !route.funded) {
+        localToast(L('У деревни нет монет', 'Village has no coins'));
+        return;
+      }
       const ok = g.command({ type: 'packBuy', villageId: near.id, key, txId: txId(g.state.activeId) });
       if (!ok) localToast(L('Пак не взят', 'Could not buy the pack'));
       sig = '';

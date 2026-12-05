@@ -86,6 +86,9 @@ describe('E0 funded pack delivery', () => {
     village(r, f).stock.wood = 60;
     village(r, t).stock.wood = 10;
     st(r).coins = 500;
+    // G141: buy is refused unless some destination can pay — fund others, then drain `t` for the delivery check
+    for (const v of st(r).villages) if (v !== village(r, f) && v !== village(r, t)) v.stock.coins = 50_000;
+    village(r, t).stock.coins = 50_000;
     goto(r, f);
     r.command('dad', { type: 'packBuy', villageId: village(r, f).id, key: 'wood', txId: 'pb' });
     const pack = st(r).market.packs.dad!;

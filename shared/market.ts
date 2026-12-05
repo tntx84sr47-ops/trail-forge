@@ -484,6 +484,11 @@ function nextId(state: GameState, prefix: string): string {
   return `${prefix}${m.seq}`;
 }
 
+/** G141: at least one other village can pay the pack payout for this good right now. */
+export function packHasFundedDest(state: GameState, fromId: string, key: TradeKey): boolean {
+  return packRoutes(state, fromId, 32).some((r) => r.key === key && r.funded);
+}
+
 export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: string; key: string; txId?: string }): TradeResult {
   const pid = state.activeId;
   const m = villageMarket(state, cmd.villageId);
@@ -506,6 +511,11 @@ export function packBuy(state: GameState, env: MarketEnv, cmd: { villageId: stri
   if (m.stock[key] - m.reserve(key) < PACK_UNITS) {
     toast(env, 'toast.market_stock', undefined, pid);
     return 'stock';
+  }
+  // G141: do not load a pack when no destination village can pay (owner: broke villages must not take orders)
+  if (!packHasFundedDest(state, m.id, key)) {
+    toast(env, 'toast.pack_no_dest_coins', undefined, pid);
+    return 'need';
   }
   const cost = buyQuote(m, key, PACK_UNITS, marketBonus(state));
   if (state.coins < cost) {

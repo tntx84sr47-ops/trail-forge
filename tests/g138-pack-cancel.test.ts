@@ -14,6 +14,8 @@ function haulGame() {
   from.stock.coins = 0;
   to.stock.coins = 5; // too poor to pay a delivery
   to.stock.fiber = 0;
+  // G141: packBuy needs some other village funded (not the broke dest we walk to)
+  for (const v of s.villages) if (v.id !== from.id && v.id !== to.id) v.stock.coins = 50_000;
   s.player.position.x = from.center.x;
   s.player.position.z = from.center.z;
   s.selectedVillageId = from.id;
