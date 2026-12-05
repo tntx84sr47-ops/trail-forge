@@ -20,6 +20,7 @@ import { mountTraderUi } from './trader-ui.ts';
 import { mountExchangeUi } from './exchange-ui.ts';
 import { mountLoadToast } from './load-toast.ts';
 import { mountStealUi } from './steal-ui.ts';
+import { mountGatherProf } from './gather-prof.ts';
 
 export interface PanelsDeps {
   root: HTMLElement;
@@ -45,6 +46,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const exch = mountExchangeUi(d.root, d.getGame);
   const loadToast = mountLoadToast();
   const steal = mountStealUi(d.root, d.getGame);
+  const gatherProf = mountGatherProf(d.root);
   return {
     update(g) {
       quest.update(g);
@@ -63,6 +65,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       exch.update(g);
       loadToast.update(g);
       steal.update(g);
+      gatherProf.update(g);
     },
   };
 }

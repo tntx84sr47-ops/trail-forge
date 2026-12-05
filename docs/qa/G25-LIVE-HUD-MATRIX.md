@@ -884,6 +884,23 @@ WORLD panel-i18n landed parental/controls/photo RU. Flipped g81/g97/g99 to asser
 
 Result: **4 specs green**
 
+
+## G119 - gather profession rank badge
+
+ITEMS I8 ask: while near a gather node, `#tf-gather-prof` shows profession + rank (+speed %). Mounted via panels (no Lead gatherBar rewrite). Spec `tests/e2e/g119-gather-prof-badge.spec.ts`.
+
+- gather woodcutter rank badge RU: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
+## G120 - freight ~min + Take onto cart
+
+ITEMS E11b ask: board freight quote posts `dur` and shows `~N min`; offers get **На телегу / Take onto cart** when the family cart is in reach (`frAccept { cart: true }`). Spec `tests/e2e/g120-freight-dur-cart.spec.ts`.
+
+- quote ~min + take onto cart (wood on cart): **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

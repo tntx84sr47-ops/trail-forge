@@ -8,8 +8,18 @@ import { woView } from '@shared/contracts.ts';
 import { frQuote, frView } from '@shared/freight.ts';
 import { villageMarket } from '@shared/market.ts';
 import { exchangeHubs, npcMetrics } from '@shared/orderbook.ts';
+import { CART_CAPACITY, CART_REACH, cargoCount } from '@shared/trade-route.ts';
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
+
+/** Family cart next to the player with room for `need` more units (E11b). */
+function cartCanTake(g: Game, need: number): boolean {
+  const c = g.state.cart;
+  if (!c || !(need > 0)) return false;
+  const p = g.state.player.position;
+  if (Math.hypot(c.x - p.x, c.z - p.z) > CART_REACH) return false;
+  return CART_CAPACITY - cargoCount(c) >= need;
+}
 
 export interface BoardUi {
   update(game: Game): void;
@@ -86,6 +96,11 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
     frCol = q.col;
   }
 
+  function qDur(g: Game): number | undefined {
+    if (!openV || !frDest) return undefined;
+    return frQuote(g.state, openV, frDest, frItem, frQty)?.dur;
+  }
+
   chip.addEventListener('click', () => {
     const g = getGame();
     const v = nearestVillage(g);
@@ -145,14 +160,20 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
           qty: frQty,
           pay: frPay,
           col: frCol,
+          dur: qDur(g),
           txId: txId(g.state.activeId),
         });
         if (!ok) localToast(L('Не удалось выставить груз', 'Could not post the freight'));
         sig = '';
         return render(g);
       }
-      if (act === 'take') {
-        const ok = g.command({ type: 'frAccept', id: el.dataset.id!, txId: txId(g.state.activeId) });
+      if (act === 'take' || act === 'takeCart') {
+        const ok = g.command({
+          type: 'frAccept',
+          id: el.dataset.id!,
+          cart: act === 'takeCart' || undefined,
+          txId: txId(g.state.activeId),
+        });
         if (!ok) localToast(L('Взять груз не вышло', 'Could not take the freight'));
         sig = '';
         return render(g);
@@ -307,8 +328,13 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
         : view.offers
             .map((o) => {
               const tag = o.forMe ? L('вам', 'for you') : L('открыт', 'open');
+              const cartOk = o.canTake && cartCanTake(g, o.qty);
               const act = o.canTake
-                ? `<button type="button" data-fr="take" data-id="${esc(o.id)}">${L('Взять', 'Take')}${o.col ? ` · ${o.col}¢` : ''}</button>`
+                ? `<button type="button" data-fr="take" data-id="${esc(o.id)}">${L('Взять', 'Take')}${o.col ? ` · ${o.col}¢` : ''}</button>${
+                    cartOk
+                      ? `<button type="button" data-fr="takeCart" data-id="${esc(o.id)}">${L('На телегу', 'Take onto cart')}${o.col ? ` · ${o.col}¢` : ''}</button>`
+                      : ''
+                  }`
                 : `<span class="tf-board-muted">${o.mine ? L('ваш пост', 'your post') : L('нужен залог', 'need deposit')}</span>`;
               return `<div class="tf-board-row" data-fr-row="${esc(o.id)}">
                 <div>${gi(o.item)} <b>${esc(nameOf(o.item))}</b> ×${o.qty} → ${esc(vLabel(g, o.dest))} · ${o.pay}¢
@@ -371,7 +397,7 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
       </div>
       <p class="tf-board-muted" data-fr-quote="1">${
         q
-          ? `${L('дорога', 'road')} ${q.m} ${L('м', 'm')} · ${L('оплата', 'pay')} ${frPay}¢ · ${L('залог', 'deposit')} ${frCol}¢ · ${L('в сумке', 'in bag')} ${bag}`
+          ? `${L('дорога', 'road')} ${q.m} ${L('м', 'm')} · ~${Math.round(q.dur / 60)} ${L('мин', 'min')} · ${L('оплата', 'pay')} ${frPay}¢ · ${L('залог', 'deposit')} ${frCol}¢ · ${L('в сумке', 'in bag')} ${bag}`
           : L('Выбери пункт назначения', 'Pick a destination')
       } · ${L('монет', 'coins')} ${g.state.coins}</p>`,
       foot: `<div class="tf-board-foot">
@@ -389,6 +415,9 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
     const title = vName ? (vName.ru && L(vName.ru, vName.en)) || openV : openV;
     const hub = exchangeHubs(g.state).includes(openV);
     const npc = hub ? npcMetrics(g.state).filter((m) => m.v === openV) : [];
+    const cart = g.state.cart;
+    const cartNear =
+      !!cart && Math.hypot(cart.x - g.state.player.position.x, cart.z - g.state.player.position.z) <= CART_REACH;
     const next = JSON.stringify({
       openV,
       tab,
@@ -407,6 +436,8 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
       frOffers: fr.offers,
       frCarry: fr.carrying,
       frPosted: fr.posted,
+      cartNear,
+      cartFree: cartNear ? CART_CAPACITY - cargoCount(cart!) : 0,
       npc: npc.map((m) => [m.item, m.buyQty, m.sellQty, m.stockout, m.stock, m.target]),
     });
     if (next === sig) return;

@@ -1,0 +1,45 @@
+{
+  "rows": [
+    {
+      "check": "world v2",
+      "status": "PASS",
+      "note": "{\"worldV\":2,\"v\":\"lakeside\"}"
+    },
+    {
+      "check": "quote has road metres",
+      "status": "PASS",
+      "note": "road 990 m · ~21 min · pay 12¢ · deposit 120¢ · in bag 80 · coins 500"
+    },
+    {
+      "check": "quote has ~min time",
+      "status": "PASS",
+      "note": "road 990 m · ~21 min · pay 12¢ · deposit 120¢ · in bag 80 · coins 500"
+    },
+    {
+      "check": "seeded offer",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"id\":\"F1\",\"from\":\"lakeside\",\"dest\":\"meadow\"}"
+    },
+    {
+      "check": "Take button",
+      "status": "PASS"
+    },
+    {
+      "check": "Take onto cart button",
+      "status": "PASS",
+      "note": "📋 Freight · Lakeside\n✕\nOrders\nFreight\nFreights here\n Wood ×10 → Meadow · 5¢ open · 60 min\nTake\nTake onto cart\nPost freight\n Wood\n Stone\n Fiber\n Planks\nqty\n10\n30\n50\nto\nMeadow\nRidge\nForest Edge\n\nroad 990 m · ~21 min · pay 12¢ · deposit 120¢ · in bag 80 · coins 500\n\nPost freight"
+    },
+    {
+      "check": "wood on cart after take",
+      "status": "PASS",
+      "note": "10"
+    }
+  ],
+  "quote": "road 990 m · ~21 min · pay 12¢ · deposit 120¢ · in bag 80 · coins 500",
+  "seeded": {
+    "ok": true,
+    "id": "F1",
+    "from": "lakeside",
+    "dest": "meadow"
+  }
+}

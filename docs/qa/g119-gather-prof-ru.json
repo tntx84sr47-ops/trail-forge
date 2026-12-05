@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "check": "near tree seeded",
+      "status": "PASS",
+      "note": "{\"ok\":true,\"kind\":\"tree\",\"id\":\"r0\"}"
+    },
+    {
+      "check": "badge visible",
+      "status": "PASS",
+      "note": "{\"text\":\"🪓Лесоруб · ранг 3/5 · +15%\",\"prof\":\"woodcutter\",\"rank\":\"3\"}"
+    },
+    {
+      "check": "woodcutter rank 3",
+      "status": "PASS",
+      "note": "{\"text\":\"🪓Лесоруб · ранг 3/5 · +15%\",\"prof\":\"woodcutter\",\"rank\":\"3\"}"
+    },
+    {
+      "check": "RU label",
+      "status": "PASS",
+      "note": "🪓Лесоруб · ранг 3/5 · +15%"
+    }
+  ],
+  "badge": {
+    "text": "🪓Лесоруб · ранг 3/5 · +15%",
+    "prof": "woodcutter",
+    "rank": "3"
+  },
+  "setup": {
+    "ok": true,
+    "kind": "tree",
+    "id": "r0"
+  }
+}
