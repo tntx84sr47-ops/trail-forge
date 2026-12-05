@@ -690,6 +690,7 @@ const bossRender = new BossRender(scene, (x, z) => game.heightAt(x, z));
 // ==== COMBAT begin ====
 bossRender.strike.bind((c) => game.command(c));
 bossRender.bindShake((amp, dur) => camRig.shake(amp, dur));
+bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k));
 // ==== COMBAT end ====
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);

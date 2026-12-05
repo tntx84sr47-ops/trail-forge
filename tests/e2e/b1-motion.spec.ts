@@ -94,7 +94,10 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
     p.z = b.z - Math.cos(best) * 14;
     p.y = tf.heightAt(p.x, p.z) + 0.1;
   });
+  const dust0 = await page.evaluate(() => (window as any).__tfB1.feel.dust as number);
   await frames(page, 'boss', 3, 400);
+  const dust1 = await page.evaluate(() => (window as any).__tfB1.feel.dust as number);
+  console.log(`OD-2b ${TAG}: boss dust puffs while walking ${dust1 - dust0}`);
   // 4) OD-2b stage 2: wind-up and strike follow the attack shape. Frames late in a telegraph and on the strike.
   const teleShapes: string[] = [];
   const sideOn = () =>
@@ -110,6 +113,24 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
       p.y = tf.heightAt(p.x, p.z) + 0.1;
       tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.3 });
     });
+  // dust: hero steps 16 m away (side-on), Tinnik walks over; frame just after a footfall puff
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+    const p = st.player.position;
+    const d = Math.PI / 2 + 0.6;
+    p.x = b.x - Math.sin(d) * 16;
+    p.z = b.z - Math.cos(d) * 16;
+    p.y = tf.heightAt(p.x, p.z) + 0.1;
+    tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.3 });
+  });
+  const dA = await page.evaluate(() => (window as any).__tfB1.feel.dust as number);
+  if (typeof dA === 'number') await page.waitForFunction((n) => ((window as any).__tfB1.feel.dust as number) >= n + 2, dA, { timeout: 15_000, polling: 16 });
+  else await page.waitForTimeout(1500); // code without boss dust (before shots)
+  await page.waitForTimeout(120);
+  await page.screenshot({ path: `${DIR}/${TAG}-dust.png` });
+  if (process.env.TF_DEBUG) console.log('fx', JSON.stringify(await page.evaluate(() => { const s = (window as any).__tf.fxStats(); return { p: s.particles, a: s.active, b: s.budget }; })));
   await sideOn();
   for (let k = 0; k < 2; k++) {
     const h = await page.waitForFunction(() => {
@@ -125,6 +146,27 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
     await sideOn();
   }
   console.log(`OD-2b ${TAG}: telegraphs ${teleShapes.join(',')}`);
+  // 5) ground strikes throw dust: phase 3 unlocks Tinnik's strip / circle attacks; frame just after such a strike
+  await page.evaluate(() => {
+    const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+    b.phase = 3;
+  });
+  await sideOn();
+  let slam = '';
+  for (let k = 0; k < 4 && !slam; k++) {
+    const h = await page.waitForFunction(() => {
+      const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+      return b && b.mode === 'attack' ? b.cur : null;
+    }, null, { timeout: 40_000, polling: 16 });
+    const cur = String(await h.jsonValue());
+    if (cur !== 'mud_slam') {
+      slam = cur;
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: `${DIR}/${TAG}-slam.png` });
+    } else await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode !== 'attack', null, { timeout: 5_000 });
+    await sideOn();
+  }
+  console.log(`OD-2b ${TAG}: ground strike ${slam}`);
   const stats = await page.evaluate(() => {
     const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
     return { mode: b?.mode };

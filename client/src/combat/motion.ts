@@ -37,6 +37,12 @@ export interface BodyPose {
   sy: number;
   /** Measured ground speed (m/s), for tests and stats. */
   speed: number;
+  /** OD-2b: dust to kick up this frame (particle count, 0 = none) — boss footfalls and ground strikes. */
+  dust: number;
+  /** Where the dust goes, in metres forward of the body (a slam lands in front, a footfall under it). */
+  dustFwd: number;
+  /** …and metres to the right (a footfall lands under the left or the right foot in turn). */
+  dustSide: number;
 }
 
 interface Rec {
@@ -68,7 +74,7 @@ const ease = (f: number): number => Math.sin(Math.PI * clamp(f, 0, 1));
 
 export class Motion {
   private readonly recs = new Map<string, Rec>();
-  private readonly out: BodyPose = { clip: null, clipSpeed: 1, dy: 0, fwd: 0, lean: 0, roll: 0, yawOff: 0, sxz: 1, sy: 1, speed: 0 };
+  private readonly out: BodyPose = { clip: null, clipSpeed: 1, dy: 0, fwd: 0, lean: 0, roll: 0, yawOff: 0, sxz: 1, sy: 1, speed: 0, dust: 0, dustFwd: 0, dustSide: 0 };
   private clock = 0;
 
   /** Call once per frame before the creatures' step. */
@@ -101,7 +107,8 @@ export class Motion {
     r.x = x;
     r.z = z;
     r.yaw = yaw;
-    if (mode !== r.mode) {
+    const entered = mode !== r.mode;
+    if (entered) {
       r.mode = mode;
       r.t = 0;
     } else r.t += dt;
@@ -111,8 +118,12 @@ export class Motion {
     const tm = this.clock + r.seed;
     // gait phase advances with the distance covered (feet do not skate)
     const stride = kind === 'boss' ? 1.1 * amp : 0.55 + 0.25 * amp;
+    const foot0 = Math.floor(r.gait / Math.PI);
     r.gait += (s * dt) / stride * Math.PI;
     o.speed = s;
+    o.dust = 0;
+    o.dustFwd = 0;
+    o.dustSide = 0;
     o.clip = null;
     o.clipSpeed = 1;
     o.dy = 0;
@@ -147,6 +158,17 @@ export class Motion {
       o.roll += Math.sin(r.gait) * (kind === 'boss' ? 0.045 : 0.03) * sp;
       o.roll += clamp(-r.yawRate * 0.06, -0.22, 0.22) * clamp(s / 2, 0, 1); // bank into turns
       if (mode === 'flee') o.lean += 0.08;
+      // a boss's heavy footfall (the lowest point of the dip) kicks up a little dust
+      if (kind === 'boss' && Math.floor(r.gait / Math.PI) > foot0) {
+        o.dust = Math.round(6 + 3 * amp * Math.min(1, sp));
+        o.dustSide = (Math.floor(r.gait / Math.PI) % 2 === 0 ? 0.35 : -0.35) * amp;
+        o.dustFwd = 0.25 * amp;
+      }
+    }
+    // a boss's ground strike throws a cloud where it lands
+    if (kind === 'boss' && entered && mode === 'attack' && (shape === 'circle' || shape === 'strip')) {
+      o.dust = Math.round((shape === 'circle' ? 10 : 6) + 3 * amp);
+      o.dustFwd = (shape === 'circle' ? 0.9 : 1.4) * amp;
     }
     const t = r.t;
     switch (mode) {
@@ -289,16 +311,20 @@ export class Motion {
 
 /** Apply a pose to an Object3D-like group whose yaw and base scale are already set (rotation order must be 'YXZ'). */
 export function applyBody(
-  g: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number }; scale: { x: number; y: number; z: number } },
+  g: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number }; scale: { x: number; y: number; z: number }; userData?: Record<string, unknown> },
   yaw: number,
   p: BodyPose,
 ): void {
+  // OD-2b flinch (feel.ts): a world-space tilt away from the blow → forward lean + side roll in the creature's frame
+  const tx = (g.userData?.feelTx as number | undefined) ?? 0;
+  const tz = (g.userData?.feelTz as number | undefined) ?? 0;
+  const s = Math.sin(yaw), c = Math.cos(yaw);
   g.position.x += Math.sin(yaw) * p.fwd;
   g.position.z += Math.cos(yaw) * p.fwd;
   g.position.y += p.dy;
   g.rotation.y += p.yawOff;
-  g.rotation.x = p.lean;
-  g.rotation.z = p.roll;
+  g.rotation.x = p.lean + tx * s + tz * c; // along forward (sin yaw, cos yaw): top tips forward
+  g.rotation.z = p.roll - tx * c + tz * s; // along the right side (−cos yaw, sin yaw): YXZ +z tips the top to the right
   g.scale.x *= p.sxz;
   g.scale.y *= p.sy;
   g.scale.z *= p.sxz;

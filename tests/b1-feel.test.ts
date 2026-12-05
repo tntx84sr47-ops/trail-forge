@@ -17,7 +17,7 @@ describe('B1 C4: hit reaction', () => {
     expect(b.ox).toBeGreaterThan(0.05); // away from me (+x)
     expect(Math.abs(b.oz)).toBeLessThan(1e-6);
     f.tick(0.3);
-    expect(f.body('u1')).toEqual({ ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1 });
+    expect(f.body('u1')).toEqual({ ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1, tx: 0, tz: 0 });
     expect(f.reacting()).toBe(0);
   });
 
@@ -109,4 +109,36 @@ describe('B1 K3: hit-stop, reduce motion, calm marks', () => {
     expect(markFor(calmed, false)).toBe('💤'); // Dark Deer / White Elk are calmed even in Hardcore
     expect(markFor({ type: 'fx', name: 'hurt', x: 0, y: 0, z: 0 } as GameEvent, true)).toBe(null);
   });
+
+describe('OD-2b: directional flinch', () => {
+  const peak = (family: boolean, type: 'mob' | 'boss', x: number, z: number, reduced = false) => {
+    const f = new CombatFeel();
+    f.reduced = reduced;
+    f.onEvent(hit(type, x, z), family, me);
+    f.tick(0.26 * 0.3); // the flinch peaks at 30 % of the reaction
+    const b = f.body('u1');
+    return { tx: b.tx, tz: b.tz };
+  };
+  it('the struck creature tips away from the blow, then straightens', () => {
+    const a = peak(false, 'mob', 2, 0); // I stand at -x of it: it tips toward +x
+    expect(a.tx).toBeGreaterThan(0.2);
+    expect(Math.abs(a.tz)).toBeLessThan(1e-6);
+    const b = peak(false, 'mob', 0, -3); // I stand at +z of it: it tips toward -z
+    expect(b.tz).toBeLessThan(-0.2);
+    const f = new CombatFeel();
+    f.onEvent(hit('mob', 2), false, me);
+    f.tick(0.27);
+    expect(f.body('u1').tx).toBe(0);
+  });
+  it('Family is a soft sway, a boss barely rocks, reduce motion is smaller still', () => {
+    const hc = peak(false, 'mob', 2, 0).tx;
+    const fam = peak(true, 'mob', 2, 0).tx;
+    const boss = peak(false, 'boss', 2, 0).tx;
+    const red = peak(false, 'mob', 2, 0, true).tx;
+    expect(fam).toBeGreaterThan(0);
+    expect(fam).toBeLessThan(0.08);
+    expect(boss).toBeLessThan(hc / 2);
+    expect(red).toBeLessThan(hc / 2);
+  });
+});
 });

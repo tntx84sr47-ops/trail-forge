@@ -1,6 +1,6 @@
 // OD-2b (COMBAT, claude5): body motion for mobs and bosses (client/src/combat/motion.ts, no three.js import).
 import { describe, it, expect } from 'vitest';
-import { Motion, RUN_REF, WALK_REF, type Shape } from '../client/src/combat/motion.ts';
+import { Motion, RUN_REF, WALK_REF, applyBody, type Shape } from '../client/src/combat/motion.ts';
 
 const DT = 1 / 60;
 /** Drive one creature along +z at `speed` m/s for `sec` seconds in `mode`; returns the last pose (copied). */
@@ -146,5 +146,49 @@ describe('OD-2b body motion', () => {
     expect(p.clip).toBeNull();
     expect(p.dy).toBeGreaterThan(0.15);
     expect(p.lean).toBeGreaterThan(0.1);
+  });
+
+  it('flinch: the world-space tilt from feel.ts becomes lean + roll that tip the top away from the blow at any heading', () => {
+    for (const yaw of [0, 1.2, -2.5]) {
+      const g = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: yaw, z: 0 }, scale: { x: 1, y: 1, z: 1 }, userData: { feelTx: 0.2, feelTz: -0.1 } as Record<string, unknown> };
+      const pose = new Motion().step('t', 'mob', 'idle', 0, 0, yaw, 0);
+      const lean0 = pose.lean, roll0 = pose.roll;
+      applyBody(g, yaw, pose);
+      // small angles (YXZ): the top moves by lean * forward + roll * right
+      const l = g.rotation.x - lean0, r = g.rotation.z - roll0;
+      const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw), rz = Math.sin(yaw);
+      expect(l * fx + r * rx).toBeCloseTo(0.2, 6);
+      expect(l * fz + r * rz).toBeCloseTo(-0.1, 6);
+    }
+  });
+
+  it('dust: a walking boss kicks up a puff on each heavy footfall (none standing, none for mobs); a ground strike throws a cloud in front', () => {
+    const count = (kind: 'mob' | 'boss', speed: number) => {
+      const m = new Motion();
+      let n = 0, z = 0;
+      for (let i = 0; i < 180; i++) {
+        z += speed * DT;
+        m.tick(DT);
+        if (m.step('d', kind, 'approach', 0, z, 0, DT, 2).dust > 0) n++;
+      }
+      return n;
+    };
+    const walk = count('boss', 2); // 6 m in 3 s, stride 1.1 × size 2 = 2.2 m per π → ~2.7 footfalls
+    expect(walk).toBeGreaterThanOrEqual(2);
+    expect(walk).toBeLessThanOrEqual(4);
+    expect(count('boss', 0)).toBe(0);
+    expect(count('mob', 3)).toBe(0);
+    const m = new Motion();
+    drive(m, 'sl', 'boss', 'telegraph', 0, 1, 2, 0, 'circle', 1);
+    m.tick(DT);
+    const hit = m.step('sl', 'boss', 'attack', 0, 0, 0, DT, 2, 'circle', 1);
+    expect(hit.dust).toBeGreaterThanOrEqual(12);
+    expect(hit.dustFwd).toBeGreaterThan(1);
+    m.tick(DT);
+    expect(m.step('sl', 'boss', 'attack', 0, 0, 0, DT, 2, 'circle', 1).dust).toBe(0); // once per strike
+    const m2 = new Motion();
+    drive(m2, 'cn', 'boss', 'telegraph', 0, 1, 2, 0, 'cone', 1);
+    m2.tick(DT);
+    expect(m2.step('cn', 'boss', 'attack', 0, 0, 0, DT, 2, 'cone', 1).dust).toBe(0); // a sweep through the air raises none
   });
 });
