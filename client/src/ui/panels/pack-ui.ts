@@ -1,0 +1,177 @@
+/**
+ * G11: pack haul / delivery panel on live packRoutes + packBuy/packDeliver (E1).
+ * Chip near a market (routes) or while carrying a pack; Buy from here, Deliver at another village.
+ * Prices and funding come only from shared/market — no client quote authority.
+ */
+import type { Game } from '@shared/types.ts';
+import {
+  PACK_UNITS,
+  STOCK_ITEM,
+  type TradeKey,
+  hasCartNear,
+  marketNear,
+  packPayout,
+  packRoutes,
+  villageMarket,
+} from '@shared/market.ts';
+import { gi } from '../gicon';
+import { L, esc, localToast, nameOf, txId } from './text.ts';
+
+export interface PackUi {
+  update(game: Game): void;
+}
+
+function vName(g: Game, id: string): string {
+  const n = villageMarket(g.state, id)?.name;
+  return n ? L(n.ru, n.en) : id;
+}
+
+export function mountPackUi(root: HTMLElement, getGame: () => Game): PackUi {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.id = 'tf-pack-chip';
+  chip.className = 'tf-pack-chip';
+  chip.hidden = true;
+  const sheet = document.createElement('div');
+  sheet.id = 'tf-pack';
+  sheet.className = 'tf-pack';
+  sheet.hidden = true;
+  sheet.setAttribute('role', 'dialog');
+  root.append(chip, sheet);
+
+  let open = false;
+  let sig = '';
+
+  const close = () => {
+    open = false;
+    sheet.hidden = true;
+    sig = '';
+  };
+
+  chip.addEventListener('click', () => {
+    open = true;
+    sheet.hidden = false;
+    sig = '';
+    render(getGame());
+  });
+
+  sheet.addEventListener('click', (ev) => {
+    const el = (ev.target as HTMLElement).closest('[data-pk]') as HTMLElement | null;
+    if (!el) return;
+    const g = getGame();
+    const act = el.dataset.pk!;
+    if (act === 'x') return close();
+    if (act === 'buy') {
+      const near = marketNear(g.state);
+      const key = el.dataset.key as TradeKey;
+      if (!near || !key) return;
+      const ok = g.command({ type: 'packBuy', villageId: near.id, key, txId: txId(g.state.activeId) });
+      if (!ok) localToast(L('Пак не взят', 'Could not buy the pack'));
+      sig = '';
+      return render(g);
+    }
+    if (act === 'deliver') {
+      const ok = g.command({ type: 'packDeliver', txId: txId(g.state.activeId) });
+      if (!ok) localToast(L('Сдать пак не вышло', 'Could not deliver the pack'));
+      sig = '';
+      return render(g);
+    }
+  });
+
+  function render(g: Game): void {
+    if (!open) return;
+    const s = g.state;
+    const pack = s.market.packs[s.activeId];
+    const near = marketNear(s);
+    const routes = near && !pack ? packRoutes(s, near.id, 5) : [];
+    const next = JSON.stringify({
+      pack: pack ? { key: pack.key, from: pack.from, paid: pack.paid, qty: pack.qty } : null,
+      near: near?.id ?? null,
+      coins: s.coins,
+      routes: routes.map((r) => [r.to, r.key, r.cost, r.payout, r.funded, r.profit]),
+      labor: s.labor?.points,
+    });
+    if (next === sig) return;
+    sig = next;
+
+    let body = '';
+    if (pack) {
+      const from = villageMarket(s, pack.from);
+      const to = near;
+      const item = STOCK_ITEM[pack.key as TradeKey];
+      let deliverBtn = '';
+      let note = '';
+      if (!to) {
+        note = `<p class="tf-pack-muted">${L('Идите на другой рынок, чтобы сдать', 'Reach another market to deliver')}</p>`;
+      } else if (from && to.id === from.id) {
+        note = `<p class="tf-pack-muted">${L('Нужен другой посёлок (не откуда взяли)', 'Need a different village than the source')}</p>`;
+      } else if (from) {
+        const bonus = Math.min(0.5, hasCartNear(s, s.activeId) ? 0.1 : 0);
+        const pay = Math.floor(packPayout(from, to, pack.key as TradeKey, pack.qty) * (1 + bonus));
+        const room = to.stock[pack.key as TradeKey] + pack.qty <= to.cap;
+        const funded = to.stock.coins >= pay;
+        note = !room
+          ? `<p class="tf-pack-note bad">${L('На складе нет места', 'Village stock is full')}</p>`
+          : !funded
+            ? `<p class="tf-pack-note bad">${L('У деревни нет монет', 'Village has no coins')} (${Math.floor(to.stock.coins)})</p>`
+            : `<p class="tf-pack-note ok">${L('Готово к сдаче', 'Ready to deliver')} · ${vName(g, to.id)}</p>`;
+        deliverBtn = `<button type="button" class="tf-pack-go deliver" data-pk="deliver" ${room && funded ? '' : 'disabled'}>${L('Сдать пак', 'Deliver pack')} · ${pay}¢</button>`;
+      }
+      body = `
+        <div class="tf-pack-have" data-pack="${esc(pack.uid)}">
+          ${gi(item)} <b>${esc(nameOf(item))} ×${pack.qty}</b>
+          <span>${L('из', 'from')} ${esc(vName(g, pack.from))} · ${L('оплачено', 'paid')} ${pack.paid}¢</span>
+        </div>
+        ${note}
+        ${deliverBtn}`;
+    } else if (near) {
+      if (!routes.length) {
+        body = `<p class="tf-pack-muted">${L('Здесь нет выгодных маршрутов', 'No good routes from here')}</p>`;
+      } else {
+        body = `<ul class="tf-pack-routes">${routes
+          .map((r) => {
+            const item = STOCK_ITEM[r.key];
+            const can = s.coins >= r.cost;
+            return `<li class="${r.funded ? 'funded' : 'unfunded'}">
+              <div>${gi(item)} <b>${esc(nameOf(item))} ×${PACK_UNITS}</b>
+                → ${esc(vName(g, r.to))} · ${r.dist}m
+                <small>${L('цена', 'cost')} ${r.cost} → ${L('выплата', 'payout')} ${r.payout} (${r.profit >= 0 ? '+' : ''}${r.profit})
+                ${r.funded ? '' : ` · ${L('нет монет у цели', 'dest unfunded')}`}</small>
+              </div>
+              <button type="button" data-pk="buy" data-key="${r.key}" ${can ? '' : 'disabled'}>${L('Взять', 'Buy')} ${PACK_UNITS}</button>
+            </li>`;
+          })
+          .join('')}</ul>`;
+      }
+    } else {
+      body = `<p class="tf-pack-muted">${L('Подойдите к рынку деревни', 'Stand at a village market')}</p>`;
+    }
+
+    const here = near ? vName(g, near.id) : L('в пути', 'en route');
+    sheet.innerHTML = `
+      <div class="tf-pack-head">
+        <h3>🎒 ${L('Доставка паков', 'Pack haul')}</h3>
+        <span>${esc(here)} · ${L('монет', 'coins')} ${s.coins}</span>
+        <button type="button" class="tf-pack-x" data-pk="x" aria-label="close">✕</button>
+      </div>
+      <div class="tf-pack-scroll">${body}</div>
+      <div class="tf-pack-foot">
+        <p class="tf-pack-muted">${L('10 ед. товара · пешком медленнее, верхом/телега быстрее', '10 units · foot is slow; mount/cart is faster')}</p>
+      </div>`;
+  }
+
+  return {
+    update(g) {
+      const pack = g.state.market.packs[g.state.activeId];
+      const near = marketNear(g.state);
+      const show = !!(pack || near);
+      chip.textContent = pack ? L('Пак', 'Pack') : L('Доставка', 'Haul');
+      chip.classList.toggle('hauling', !!pack);
+      chip.hidden = !(show && sheet.hidden);
+      if (open) {
+        if (!pack && !near) close();
+        else render(g);
+      }
+    },
+  };
+}

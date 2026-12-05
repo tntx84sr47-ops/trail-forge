@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "check": "two villages far enough for a pack route",
+      "status": "PASS",
+      "note": "{\"from\":\"lakeside\",\"to\":\"ridge\",\"dist\":229,\"coins\":5000,\"woodFrom\":36}"
+    },
+    {
+      "check": "haul chip visible at market",
+      "status": "PASS"
+    },
+    {
+      "check": "chip opens pack sheet",
+      "status": "PASS"
+    },
+    {
+      "check": "Buy control available",
+      "status": "PASS",
+      "note": "[data-pk=\"buy\"][data-key=\"stone\"]"
+    },
+    {
+      "check": "Buy loads a pack on the player",
+      "status": "PASS",
+      "note": "{\"has\":true,\"key\":\"stone\",\"from\":\"lakeside\",\"coins\":4791,\"chip\":\"Pack\"}"
+    },
+    {
+      "check": "Deliver control ready at dest",
+      "status": "PASS",
+      "note": "{\"present\":true,\"disabled\":false,\"note\":\"Ready to deliver · Ridge\"}"
+    },
+    {
+      "check": "Deliver clears pack and pays coins",
+      "status": "PASS",
+      "note": "{\"bought\":{\"has\":true,\"key\":\"stone\",\"from\":\"lakeside\",\"coins\":4791,\"chip\":\"Pack\"},\"done\":{\"pack\":null,\"coins\":4969}}"
+    }
+  ],
+  "setup": {
+    "from": "lakeside",
+    "to": "ridge",
+    "dist": 229,
+    "coins": 5000,
+    "woodFrom": 36
+  },
+  "pass": 7,
+  "fail": 0
+}

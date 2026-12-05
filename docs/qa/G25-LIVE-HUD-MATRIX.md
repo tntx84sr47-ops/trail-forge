@@ -267,6 +267,14 @@ Spec `tests/e2e/g14-deliver.spec.ts`, evidence `docs/qa/g14-deliver.json`, `docs
 
 Result: **4 PASS / 0 FAIL**
 
+## G11 - pack haul / delivery panel
+
+Spec `tests/e2e/g11-pack-haul.spec.ts`, evidence `docs/qa/g11-pack-haul.json`, `docs/shots/g11/`. Emulation 956x440 EN. Panel `client/src/ui/panels/pack-ui.ts` on live `packRoutes` / `packBuy` / `packDeliver`.
+
+- Chip at market → Buy pack → teleport to other village → Deliver pays coins: **PASS**
+
+Result: **7 PASS / 0 FAIL**
+
 ## G15 - village NPC badge on exchange book
 
 Spec `tests/e2e/g15-npc-badge.spec.ts`, evidence `docs/qa/g15-npc-badge.json`, `docs/shots/g15/`. Emulation 956x440 EN. Panel marks `npc:<hub>` depth levels and shows E07 plan note.
