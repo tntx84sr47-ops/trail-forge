@@ -870,7 +870,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const c = game.state.controls;
     root.classList.toggle('left-hand', !!c.leftHand);
     const kid = game.state.childMode;
-    const scale = c.btnScale * (kid ? 1.25 : 1);
+    const scale = c.btnScale * (kid ? 1.1 : 1); // ==== WORLD ==== G41: 1.25 made neighbour orbs overlap (Grok measured 4–7 px)
     root.classList.toggle('child-mode', kid);
     if (kid !== lastKid) {
       lastKid = kid;

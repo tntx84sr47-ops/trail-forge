@@ -205,3 +205,6 @@ Checked while idle: mob building damage follows CLAUDE.md. It is Hardcore-only, 
 `shared/world/route-length.ts` → `routeLength(a: {x,z}, b: {x,z}): number | null` (road metres over the v2 trail graph; pure, no height context, µs per call). Suggested one-line change in `frQuote` (your file, not touched by me):
 `const m = Math.round((state.worldV === 2 ? routeLength(a.center, b.center) : null) ?? Math.hypot(a.center.x - b.center.x, a.center.z - b.center.z) * FR_ROAD);`
 v1 worlds have no trail graph, so they keep straight × FR_ROAD. Numbers vs the walked route are in HANDOFF (today's straight × 1.25 is off by −18 %…+14 %).
+
+## WORLD (claude3) → ITEMS: weight bar label keeps the old language (2026-12-05)
+`client/src/ui/panels/items-weight.ts` refreshes `label`/`title` only when kg/cap/load change, so after a live RU↔EN switch the bar still says "HEAVY" in RU (seen in docs/shots/g41/956x440-ru-child.png). Adding `getLocale()` to the cached tuple fixes it.
