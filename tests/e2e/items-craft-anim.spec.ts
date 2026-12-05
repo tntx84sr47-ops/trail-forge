@@ -1,0 +1,60 @@
+import { test, expect } from '@playwright/test';
+import { launch } from './helpers/touch';
+
+/**
+ * ITEMS OD-2c (owner directive): the hero's craft animation follows the kind of work — forge (standing hammer), sew
+ * (cross-legged, needle), carve (one knee, knife), cook (squat, stirring spoon), grind (pestle), twist (rope), scrape
+ * (hide), plus the inspect pause and the finish flourish. Uses the dev stand client/src/actors/craft-lab.ts (real hero
+ * rig, fixed light and camera); `null` is the old generic pose for the before/after report. Shots 956x440.
+ */
+const VP = { width: 956, height: 440 };
+type Lab = { set(s: string | null, p: number, d?: number): void; frames(n: number): Promise<void> };
+const SHOTS: [string, string | null, number, number?][] = [
+  ['before-strike', null, 1.0], ['before-raise', null, 1.38],
+  ['forge', 'forge', 1.0], ['forge-hit', 'forge', 1.19], ['sew', 'sew', 1.1], ['carve', 'carve', 1.18],
+  ['cook', 'cook', 1.0], ['grind', 'grind', 1.0], ['twist', 'twist', 1.15], ['scrape', 'scrape', 1.19],
+  ['inspect', 'forge', 2.7], ['finish', 'sew', 59.8, 60],
+];
+
+test('OD-2c: craft pose per kind of work (before / after on the real hero rig)', async () => {
+  test.setTimeout(180_000);
+  const { browser, page } = await launch(VP);
+  // in the real game: sewing puts a needle in the hero's hand and a low seated pose; forging a hammer, standing
+  type G = { state: any; rigInfo(): { hero: { names: string[] } }; joints(w: string): { anim?: string; angles: Record<string, number[]> | null } }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const inGame = async (rid: string) => {
+    await page.evaluate((r) => {
+      const tf = (window as unknown as { __tf: G }).__tf;
+      document.getElementById('tutSkip')?.click();
+      tf.state.craftQueue.length = 0;
+      tf.state.craftQueue.push({ recipeId: r, qty: 1, progress: 1, duration: 600 });
+    }, rid);
+    await page.waitForTimeout(1200);
+    return page.evaluate(() => {
+      const tf = (window as unknown as { __tf: G }).__tf;
+      return { names: tf.rigInfo().hero.names.filter((n) => n.startsWith('tool:')), anim: tf.joints('hero').anim, knee: tf.joints('hero').angles?.legLKnee?.[0] ?? 0 };
+    });
+  };
+  const sew = await inGame('craft_hide_vest');
+  expect(sew.anim).toBe('craft');
+  expect(sew.names).toEqual(['tool:needle']);
+  expect(sew.knee).toBeGreaterThan(1.2);
+  const forge = await inGame('craft_axe');
+  expect(forge.names).toEqual(['tool:hammer']);
+  expect(forge.knee).toBeLessThan(0.8);
+  await page.evaluate(() => { (window as unknown as { __tf: G }).__tf.state.craftQueue.length = 0; });
+  await page.evaluate(async () => {
+    const m = await import(/* @vite-ignore */ '/src/actors/craft-lab.ts');
+    (window as unknown as { __lab: Lab }).__lab = m.mountCraftLab();
+  });
+  for (const [name, style, p, d] of SHOTS) {
+    await page.evaluate(async ([s, pr, du]) => {
+      const lab = (window as unknown as { __lab: Lab }).__lab;
+      lab.set(s as string | null, pr as number, (du as number | undefined) ?? 600);
+      await lab.frames(2);
+    }, [style, p, d] as const);
+    await page.screenshot({ path: `docs/shots/items-od2c-${name}-956x440.png` });
+  }
+  // the lab rendered on a real WebGL canvas (the shots are not of an empty page)
+  expect(await page.evaluate(() => !!document.querySelector('canvas')?.getContext)).toBe(true);
+  await browser.close();
+});

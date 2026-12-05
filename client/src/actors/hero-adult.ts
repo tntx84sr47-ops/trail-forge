@@ -5,6 +5,7 @@ import type { CharacterRig } from './character';
 import { Poser } from './pose';
 import type { Appearance } from '@shared/appearance.ts';
 import { applyAppearance, registerAppearanceAnchors } from './appearance/index.ts';
+import { shapedToolMesh } from './tool-meshes'; // ==== ITEMS ==== OD-2c
 
 /**
  * Bake static meshes into one mesh per material under each animated pivot
@@ -370,6 +371,8 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
   function makeToolMesh(kind: string | null) {
     while (tool.children.length) tool.remove(tool.children[0]);
     if (!kind) return;
+    const shaped = shapedToolMesh(kind); // ==== ITEMS ==== OD-2c shaped hammer / needle / knife / spoon / pestle / scraper
+    if (shaped) return void tool.add(shaped); // ==== ITEMS ====
     const long = kind.includes('rifle') || kind.includes('gun');
     const mesh = new THREE.Mesh(
       long ? new THREE.BoxGeometry(0.07, 0.07, 0.75) : new THREE.BoxGeometry(0.07, 0.5, 0.07),
