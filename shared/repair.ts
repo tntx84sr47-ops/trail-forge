@@ -32,6 +32,7 @@ import {
   rollGrade,
   wearState,
   QUALITY_GEAR,
+  qualitySpec,
   type Grade,
 } from './quality.ts';
 import type { GameEvent, GameState, GearSlot, InvStack, PlacedBuild } from './types.ts';
@@ -42,10 +43,12 @@ import type { GameEvent, GameState, GearSlot, InvStack, PlacedBuild } from './ty
 export const DURABLE_TOOLS: ReadonlySet<string> = new Set(['axe', 'pick', 'sickle', 'hammer']);
 /** Base max durability per durable item id (grade multiplies it, see quality.ts GRADE_DURABILITY). */
 export function baseDurability(id: string): number {
+  const q = qualitySpec(id); // I5: authored in data/items.json
+  if (q) return q.durability;
   if (id === 'saddle') return 150;
   return 100;
 }
-export const isDurable = (id: string): boolean => DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle';
+export const isDurable = (id: string): boolean => DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle' || QUALITY_GEAR.has(id);
 export const itemMax = (id: string, g: Grade = 0): number => maxDurability(baseDurability(id), g, 1);
 
 /** Stations: max durability grows with tier. */
@@ -301,7 +304,8 @@ export function craftMastery(state: GameState, r: Recipe): { s: number; cap: Gra
     level: Math.min(1, (state.vitals.level - 1) / (CRAFT_LEVEL_FULL - 1)),
     condition,
   });
-  return { s, cap: Math.min(4, Math.max(1, tier) + 1) as Grade, tier, condition };
+  // I5: the item's own maxGrade (data) can only lower the tier cap
+  return { s, cap: Math.min(4, Math.max(1, tier) + 1, qualitySpec(r.output)?.maxGrade ?? 4) as Grade, tier, condition };
 }
 
 /** Exact odds (percent per grade) the player would get right now for this recipe — for the UI "chances" view. */
