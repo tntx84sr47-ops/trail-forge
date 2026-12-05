@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "check": "checkbox present",
+      "status": "PASS",
+      "note": "{\"has\":true,\"checked\":false,\"label\":\" Спокойные эффекты (меньше тряски)\",\"reduced\":false}"
+    },
+    {
+      "check": "RU label",
+      "status": "PASS",
+      "note": " Спокойные эффекты (меньше тряски)"
+    },
+    {
+      "check": "starts off (no OS reduce)",
+      "status": "PASS",
+      "note": "false"
+    },
+    {
+      "check": "reduced on",
+      "status": "PASS",
+      "note": "{\"reduced\":true,\"stored\":\"1\",\"checked\":true}"
+    },
+    {
+      "check": "persisted",
+      "status": "PASS",
+      "note": "1"
+    },
+    {
+      "check": "reduced off",
+      "status": "PASS",
+      "note": "{\"reduced\":false,\"stored\":\"0\"}"
+    }
+  ],
+  "before": {
+    "has": true,
+    "checked": false,
+    "label": " Спокойные эффекты (меньше тряски)",
+    "reduced": false
+  },
+  "after": {
+    "reduced": true,
+    "stored": "1",
+    "checked": true
+  },
+  "off": {
+    "reduced": false,
+    "stored": "0"
+  }
+}

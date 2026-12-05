@@ -1033,6 +1033,14 @@ ITEMS E08b ask: village panel lists `prod.earn` per worker (profession + coins).
 
 Result: **1 PASS / 0 FAIL**
 
+## G137 - calm effects toggle
+
+COMBAT K3 ask: parental a11y checkbox sets `combatFeel.reduced` (plus OS reduce-motion). Spec `tests/e2e/g137-calm-effects.spec.ts`.
+
+- RU parental toggle @956: **PASS**
+
+Result: **1 PASS / 0 FAIL**
+
 ## G22 - carry load toasts
 
 Spec `tests/e2e/g22-load-toast.spec.ts`, evidence `docs/qa/g22-load-toast.json`, `docs/shots/g22/`. `load-toast.ts` on `playerLoad`.

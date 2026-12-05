@@ -28,6 +28,7 @@ import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
+import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
 import { nearStation, GOAL_META } from '@shared/hints.ts';
 import {
   CRAFT_CATS,
@@ -2943,6 +2944,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <label><input type="checkbox" id="a-onehand" ${game.state.a11y.oneHand ? 'checked' : ''}/> one-hand</label>
           <label><input type="checkbox" id="a-cb" ${game.state.a11y.colorblind ? 'checked' : ''}/> colorblind</label>
           <label><input type="checkbox" id="a-vib" ${game.state.a11y.vibrate ? 'checked' : ''}/> vibrate</label>
+          <!-- ==== GROK:calmFx begin ==== -->
+          <label><input type="checkbox" id="a-calm" ${calmEffectsOn() ? 'checked' : ''}/> ${t('a11y.calm')}</label>
+          <!-- ==== GROK:calmFx end ==== -->
           <label>text <input id="a-scale" type="range" min="85" max="140" value="${Math.round(game.state.a11y.textScale * 100)}"/></label>
         </div>
         <p class="hint">Inbox: ${game.state.coop.helperInbox.map((h) => h.kind + ':' + h.payload).join(', ') || '—'}</p>
@@ -2996,6 +3000,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       panelEl.querySelector('#a-vib')!.addEventListener('change', (e) => {
         game.command({ type: 'setA11y', key: 'vibrate', value: (e.target as HTMLInputElement).checked });
       });
+      // ==== GROK:calmFx begin ====
+      panelEl.querySelector('#a-calm')!.addEventListener('change', (e) => {
+        setCalmEffects((e.target as HTMLInputElement).checked);
+      });
+      // ==== GROK:calmFx end ====
       panelEl.querySelector('#a-scale')!.addEventListener('input', (e) => {
         game.command({ type: 'setA11y', key: 'textScale', value: Number((e.target as HTMLInputElement).value) / 100 });
       });

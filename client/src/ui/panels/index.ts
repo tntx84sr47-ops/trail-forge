@@ -23,6 +23,7 @@ import { mountStealUi } from './steal-ui.ts';
 import { mountGatherProf } from './gather-prof.ts';
 import { mountSeasonBadge } from './season-badge.ts';
 import { mountVillageNear } from './village-near.ts';
+import { mountCalmToggle } from './calm-toggle.ts';
 import { mountToastLog } from './toast-log.ts';
 import { mountSaveUi } from './save-ui.ts';
 
@@ -53,6 +54,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const gatherProf = mountGatherProf(d.root);
   const seasonBadge = mountSeasonBadge(d.root);
   const villageNear = mountVillageNear(d.root);
+  const calmToggle = mountCalmToggle();
   const toastLog = mountToastLog(d.root);
   const saveUi = mountSaveUi(d.root, d.getGame);
   return {
@@ -76,6 +78,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       gatherProf.update(g);
       seasonBadge.update(g);
       villageNear.update(g);
+      calmToggle.update();
       toastLog.update();
       saveUi.update(g);
     },

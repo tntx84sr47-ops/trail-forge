@@ -1441,5 +1441,6 @@
   "hud.season.dry": "Dry season — weaker harvest",
   "hud.village_near": "tap map",
   "village.wages": "Workers' wages",
-  "village.wages_none": "No production wages yet"
+  "village.wages_none": "No production wages yet",
+  "a11y.calm": "Calm effects (less shake)"
 }
