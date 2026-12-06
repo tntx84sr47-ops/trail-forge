@@ -151,7 +151,8 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 9. ~~G181–G183~~ chat net map · phone contrast · horse hay **DONE**  
 10. ~~G184~~ knife + jump dedicated icons **DONE**  
 11. ~~G185~~ pack vs saddlebag (trade_pack ≠ saddlebag) **DONE**  
-12. **G186** optional normals / next OWNER polish — next
+12. ~~G186~~ terrain splat layer normals (high/ultra rock+sand) **DONE**  
+13. **G187** gallop blend / next OWNER polish — next
 
 ---
 

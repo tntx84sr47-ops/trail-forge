@@ -10,6 +10,7 @@ import type { World2Model } from '@shared/world/index.ts';
 import { bakeGround, REGION_GROUND, SDF_PER_M, SURFACE_STEP } from './world2/ground-bake';
 import { createGradedTerrainGeometry } from './world2/terrain-stream';
 import { createRiverMeshes } from './world2/rivers-mesh';
+import { wantExtraTerrainNormals } from './terrain-normals.ts';
 
 const SIZE = 1600;
 const SIZE_V2 = 2200;
@@ -94,6 +95,10 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
   const sandMap = loadRepeat('./assets/ground/sand_diff.jpg', 64);
   const grassNor = loadNor('./assets/ground/grass_meadow_nor.jpg', florida ? 150 : 130);
   const dirtNor = loadNor('./assets/ground/dirt_nor.jpg', 52);
+  // G186: rock/sand normals only on high/ultra (LOD budget); dirtNor always (cheap dirt paths)
+  const extraNor = wantExtraTerrainNormals(quality);
+  const rockNor = extraNor ? loadNor('./assets/ground/rock_nor.jpg', 48) : null;
+  const sandNor = extraNor ? loadNor('./assets/ground/sand_nor.jpg', 64) : null;
 
   const mat = new THREE.MeshStandardMaterial({
     map: grassMap,
@@ -138,6 +143,10 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     shader.uniforms.uRock = { value: rockMap };
     shader.uniforms.uSand = { value: sandMap };
     shader.uniforms.uDirtNor = { value: dirtNor };
+    // G186: stand-in when rock/sand maps are not loaded (shader gates on uDetail ≥ 2)
+    const flatNor = grassNor;
+    shader.uniforms.uRockNor = { value: rockNor ?? flatNor };
+    shader.uniforms.uSandNor = { value: sandNor ?? flatNor };
     shader.uniforms.uWet = fx.wet;
     shader.uniforms.uDetail = fx.groundDetail;
     shader.uniforms.uWaterY = { value: game.waterLevel };
@@ -180,6 +189,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         uniform sampler2D uRock;
         uniform sampler2D uSand;
         uniform sampler2D uDirtNor;
+        uniform sampler2D uRockNor;
+        uniform sampler2D uSandNor;
         uniform float uWet;
         uniform float uDetail;
         uniform float uWaterY;
@@ -188,6 +199,11 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         varying vec3 vTfPos;
         varying vec3 vTfN;
         float tfWetK;
+        // G186: splat blend weights for normal_fragment_maps (set in map_fragment)
+        float tfNwG = 1.0;
+        float tfNwD = 0.0;
+        float tfNwR = 0.0;
+        float tfNwS = 0.0;
         float tfHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float tfNoise(vec2 p) {
           vec2 i = floor(p); vec2 f = fract(p);
@@ -319,6 +335,34 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         if (lumF < 0.006) col = vec3(0.42, 0.55, 0.28);
         vec4 diffuseColor0 = vec4(col, opacity);
         diffuseColor = diffuseColor0;
+        // G186: feed splat weights into the normal blend
+        tfNwG = b4.x; tfNwD = b4.y; tfNwR = b4.z; tfNwS = b4.w;
+        `,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `
+        #ifdef USE_NORMALMAP
+        {
+          vec2 nWp = vTfPos.xz;
+          vec3 nG = texture2D(normalMap, nWp / 7.0).xyz * 2.0 - 1.0;
+          vec3 nD = texture2D(uDirtNor, nWp / 6.0).xyz * 2.0 - 1.0;
+          vec3 nR = nG;
+          vec3 nS = nG;
+          // groundDetail ≥ 2 (high/ultra): rock + sand layer normals
+          if (uDetail > 1.5) {
+            nR = texture2D(uRockNor, nWp / 9.0).xyz * 2.0 - 1.0;
+            nS = texture2D(uSandNor, nWp / 7.0).xyz * 2.0 - 1.0;
+          }
+          vec3 mapN = normalize(nG * max(tfNwG, 0.0) + nD * max(tfNwD, 0.0) + nR * max(tfNwR, 0.0) + nS * max(tfNwS, 0.0));
+          mapN.xy *= normalScale;
+          #ifdef USE_TANGENT
+          normal = normalize( tbn * mapN );
+          #else
+          normal = perturbNormal2Arb( -vViewPosition, normal, mapN, faceDirection );
+          #endif
+        }
+        #endif
         `,
       )
       .replace(

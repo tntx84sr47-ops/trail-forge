@@ -55,7 +55,8 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 **Shipped G168:** hunger/stamina + Hardcore mount damage.  
 **Shipped G183:** `hay` preferred horse feed (meat/fiber/hide/wood remain fallbacks).  
-**Still:** pack vs saddlebag split; gallop animation blend polish.
+**Shipped G185:** trade_pack rejected from saddlebag; UI «Седельная сумка» ≠ market pack burden.  
+**Still:** gallop animation blend polish.
 
 ## 5. Graphics → ArcheAge / Rust
 
@@ -68,7 +69,7 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 **Serious next:**
 1. ~~Horse hunger/stamina + Hardcore mount damage~~ **G168**
 2. ~~Post contrast~~ **G170** / phone **G182**
-3. **Normal maps** — optional when LOD budget allows.
+3. ~~**Normal maps**~~ **G186** — splat dirt always; rock/sand nors on high/ultra (`groundDetail≥2`).
 
 Studio: `docs/STUDIO.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`.
 
@@ -78,5 +79,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G185~~ **DONE**  
-2. **G186** optional normals / next OWNER polish
+1. ~~Phase B + G173–G186~~ **DONE**  
+2. **G187** gallop blend / next OWNER polish
