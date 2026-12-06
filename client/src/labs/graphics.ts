@@ -15,6 +15,7 @@ import {dismissBoot} from '../ui/art';
 import {fx} from '../render/fx';
 import {installHeightFog} from '../render/atmosphere';
 import {GFX_TOUR_MS,gfxTourOffset,gfxTourSpot,gfxTourCell} from './gfx-tour-model.mjs';
+import {gfxTourSummary,gfxTourCompare, type GfxFrameSample, type GfxTourSummary} from './gfx-tour-audit.mjs';
 export async function mountGraphicsLab(){
  const canvas=document.querySelector<HTMLCanvasElement>('#game-canvas')!,ui=document.querySelector<HTMLElement>('#ui-root');if(ui)ui.hidden=true;
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -30,12 +31,14 @@ export async function mountGraphicsLab(){
  let after=true,idx=0,night=false,weather:'clear'|'rain'='clear',ctx={scene,sky,renderer,game,software:false,enabled:true},gfx=new GraphicsArt(ctx);
  const spots=pickSpots(game),panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:6px;left:6px;background:#1e2528ed;color:#fff;padding:8px;display:flex;gap:6px;flex-wrap:wrap;font:12px system-ui';
  document.body.append(panel);const button=(t:string,f:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;panel.append(b);return b;};
- let ms:number[]=[],last=0,labelAt=0,revision=0,tour=false,tourStart=0,tourElapsed=0;
- function reset(){ms=[];last=0;revision++;}
+ let ms:number[]=[],last=0,labelAt=0,revision=0,tour=false,tourStart=0,tourElapsed=0,tourRecorded=false;
+ let tourSamples:GfxFrameSample[]=[],tourRecords:{before:GfxTourSummary|null;after:GfxTourSummary|null}={before:null,after:null};
+ const tourKey=()=>[spots[idx]?.name,night?'night':'day',weather,innerWidth,innerHeight].join('|');
+ function reset(){ms=[];last=0;revision++;tourRecorded=false;tourSamples=[];}
  const toggle=button('After',()=>{after=!after;toggle.textContent=after?'After':'Before';ctx.enabled=after;nextGraphics.value=after?1:0;if(after){gfx.dispose();gfx=new GraphicsArt(ctx);}tourStart=0;tourElapsed=0;reset();});
- button('Next view',()=>{idx=(idx+1)%spots.length;tourStart=0;tourElapsed=0;reset();});
- const tourButton=button('Tour: off',()=>{tour=!tour;tourStart=0;tourElapsed=0;tourButton.textContent=tour?'Tour: on':'Tour: off';reset();});button('Day/night',()=>{night=!night;tourStart=0;tourElapsed=0;reset();});button('Rain/clear',()=>{weather=weather==='rain'?'clear':'rain';tourStart=0;tourElapsed=0;reset();});const status=document.createElement('span');panel.append(status);
- function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,art.tiers.medium.dpr));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();}
+ button('Next view',()=>{idx=(idx+1)%spots.length;tourStart=0;tourElapsed=0;tourRecords={before:null,after:null};reset();});
+ const tourButton=button('Tour: off',()=>{tour=!tour;tourStart=0;tourElapsed=0;tourButton.textContent=tour?'Tour: on':'Tour: off';reset();});button('Day/night',()=>{night=!night;tourStart=0;tourElapsed=0;tourRecords={before:null,after:null};reset();});button('Rain/clear',()=>{weather=weather==='rain'?'clear':'rain';tourStart=0;tourElapsed=0;tourRecords={before:null,after:null};reset();});const status=document.createElement('span');panel.append(status);
+ function resize(){tourRecords={before:null,after:null};tourStart=0;tourElapsed=0;reset();renderer.setPixelRatio(Math.min(devicePixelRatio,art.tiers.medium.dpr));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();}
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;setGrassFade(52,77);resize();addEventListener('resize',resize);
  function frame(now:number){if(last&&now>last){ms.push(now-last);if(ms.length>180)ms.shift();}last=now;const anchor=spots[idx]!;
  if(tour&&tourStart===0)tourStart=now||.001;
@@ -48,8 +51,13 @@ export async function mountGraphicsLab(){
  // Both modes use same objects, camera and pixel ratio. Restore baseline shadow/frustum/fog on Before.
  if(after)gfx.frame(terrain,water,hero.root.position,'medium',false,grass);else {setGrassArt(grass,false);const c=sky.sun.shadow.camera; c.left=c.bottom=-28;c.right=c.top=28;c.updateProjectionMatrix();sky.sun.shadow.bias=-.0003;sky.sun.shadow.normalBias=.035;if(sky.sun.shadow.mapSize.x!==2048){sky.sun.shadow.map?.dispose();sky.sun.shadow.map=null;sky.sun.shadow.mapSize.set(2048,2048);}const cover=scene.getObjectByName('gfx-near-ground');if(cover)cover.visible=false;}
  updateWind(now/1000,.3,weather,true);renderer.render(scene,cam);
+ if(tour&&!tourRecorded){
+  const dt=ms[ms.length-1];
+  if(dt&&dt>0&&dt<=250)tourSamples.push({progress:tourElapsed/GFX_TOUR_MS,ms:dt,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
+  if(tourElapsed>=GFX_TOUR_MS){tourRecords[after?'after':'before']=gfxTourSummary(tourKey(),tourSamples);tourRecorded=true;}
+ }
  if(now-labelAt>500){labelAt=now;const mean=ms.reduce((a,b)=>a+b,0)/Math.max(1,ms.length),p95=[...ms].sort((a,b)=>a-b)[Math.max(0,Math.floor(ms.length*.95)-1)]??0;const cover=scene.getObjectByName('gfx-near-ground') as THREE.InstancedMesh|undefined;
- status.textContent=s.name+(tour?' tour '+Math.round(tourElapsed/GFX_TOUR_MS*100)+'%':'')+' '+(mean?Math.round(1000/mean):0)+' fps / p95 '+p95.toFixed(1)+' ms / '+renderer.info.render.calls+' calls';(window as unknown as {__tfGfxLab:unknown}).__tfGfxLab={after,spot:s.name,night,weather,revision,forestReady,forestInstances,tour,tourElapsed,tourProgress:tourElapsed/GFX_TOUR_MS,tourCell:gfxTourCell(s.px,s.pz),tourPosition:[s.px,s.pz],coverInstances:cover?.visible?cover.count:0,p95,frames:ms.length,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};}
+ status.textContent=s.name+(tour?' tour '+Math.round(tourElapsed/GFX_TOUR_MS*100)+'%':'')+' '+(mean?Math.round(1000/mean):0)+' fps / p95 '+p95.toFixed(1)+' ms / '+renderer.info.render.calls+' calls';(window as unknown as {__tfGfxLab:unknown}).__tfGfxLab={after,spot:s.name,night,weather,revision,forestReady,forestInstances,tour,tourElapsed,tourProgress:tourElapsed/GFX_TOUR_MS,tourCell:gfxTourCell(s.px,s.pz),tourPosition:[s.px,s.pz],coverInstances:cover?.visible?cover.count:0,tourRecords,tourComparison:gfxTourCompare(tourRecords.before,tourRecords.after),p95,frames:ms.length,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};}
  requestAnimationFrame(frame);}
  dismissBoot();afterFirstFrame();requestAnimationFrame(frame);
 }
