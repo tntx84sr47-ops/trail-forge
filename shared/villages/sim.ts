@@ -456,6 +456,34 @@ function passiveProduce(v: VillageState, npcs: NpcState[], dt: number) {
   );
 }
 
+/** W-C2c: taskTargetId of a villager sitting down for a while ('rest:<seat>'); the client draws them seated. */
+export const REST = 'rest:';
+
+/** Where the seats are: round a finished hearth, else round the village middle. */
+export function restCentre(v: VillageState): { x: number; z: number; r: number } {
+  const h = v.buildings.find((b) => b.type === 'hearth' && b.stage === 'done');
+  return h ? { x: h.x, z: h.z, r: 2.1 } : { x: v.center.x, z: v.center.z, r: 3.6 };
+}
+
+const REST_SEATS = 9;
+function restSeat(n: NpcState, v: VillageState, members: NpcState[], ctx: VillageTickCtx): { i: number; x: number; z: number } | null {
+  const c = restCentre(v);
+  const solids = villageSolids(v);
+  const taken = new Set(members.filter((o) => o !== n && String(o.taskTargetId ?? '').startsWith(REST)).map((o) => o.taskTargetId));
+  let h = 0;
+  for (let k = 0; k < n.id.length; k++) h = (h * 31 + n.id.charCodeAt(k)) >>> 0;
+  for (let k = 0; k < REST_SEATS; k++) {
+    const i = (h + k) % REST_SEATS;
+    if (taken.has(`${REST}${i}`)) continue;
+    const a = (i / REST_SEATS) * Math.PI * 2;
+    const x = c.x + Math.sin(a) * c.r;
+    const z = c.z + Math.cos(a) * c.r;
+    if (ctx.wet?.(x, z) || solids.at(x, z) >= 0) continue;
+    return { i, x, z };
+  }
+  return null;
+}
+
 /** One villager's job decision (W-C2b): the context every leaf of VILLAGER_TREE (brain.ts) reads. */
 export interface JobCtx {
   n: NpcState;
@@ -472,7 +500,7 @@ export interface JobCtx {
  * same rng draws in the same order). Each returns true when it decided this villager's errand (the tree stops there),
  * false to pass on to the next branch.
  */
-export type JobLeaf = 'Busy' | 'DayErrand' | 'Child' | 'Elder' | 'Carry' | 'Build' | 'Guard' | 'Fisher' | 'Food' | 'Gather' | 'Trade' | 'Idle';
+export type JobLeaf = 'Busy' | 'DayErrand' | 'Child' | 'Elder' | 'Carry' | 'Build' | 'Guard' | 'Fisher' | 'Food' | 'Gather' | 'Trade' | 'Rest' | 'Idle';
 
 export const JOB_LEAVES: Record<JobLeaf, (J: JobCtx) => boolean> = {
   Busy(J) {
@@ -640,6 +668,28 @@ export const JOB_LEAVES: Record<JobLeaf, (J: JobCtx) => boolean> = {
       return true;
     }
     return false;
+  },
+  /**
+   * W-C2c natural idle: someone with nothing to do may sit down for a while on a seat round the hearth (or round
+   * the village middle when there is none) instead of standing about. 35 % at a council to sit, 85 % to stay seated
+   * (councils run every 8 s: about 50 s on average), one villager per seat, dry and outside the houses.
+   */
+  Rest(J) {
+    const { n, v, members, ctx } = J;
+    const resting = String(n.taskTargetId ?? '').startsWith(REST);
+    if (resting && Math.hypot(n.tx - n.x, n.tz - n.z) > 0.7) return true; // still on the way to the seat
+    if (ctx.rng.next() >= (resting ? 0.85 : 0.35)) {
+      if (resting) n.taskTargetId = null; // stands up
+      return false;
+    }
+    if (resting) return true;
+    const seat = restSeat(n, v, members, ctx);
+    if (!seat) return false;
+    n.taskKind = 'idle';
+    n.taskTargetId = `${REST}${seat.i}`;
+    n.tx = seat.x;
+    n.tz = seat.z;
+    return true;
   },
   Idle(J) {
     const { n, v, ctx } = J;
@@ -888,6 +938,10 @@ function tickNpcNear(
   }
 
   n.anim = 'idle';
+  if (String(n.taskTargetId ?? '').startsWith(REST)) {
+    const c = restCentre(v); // W-C2c: seated facing the hearth / the middle (the circle talks)
+    n.yaw = Math.atan2(c.x - n.x, c.z - n.z);
+  }
 }
 
 function foodTick(v: VillageState, dt: number) {
