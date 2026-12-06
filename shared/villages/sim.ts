@@ -25,6 +25,7 @@ import { STOCK_KEYS, emptyStock, stockSum } from './types.ts';
 import { vbNameRu } from './building-names.ts';
 import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rights.ts';
 import { DETOUR_YAWS, shoreSpots, waterYaw } from '../world/npc-water.ts';
+import { yardKindOf, yardSpot } from '../world/village-yard.ts';
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -242,6 +243,7 @@ function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, d
     builder.tx = b.x;
     builder.tz = b.z;
     builder.taskKind = 'build';
+    builder.taskTargetId = b.id; // T-36 N6: work has a target (QA air-work flag)
     builder.anim = 'walk';
     return;
   }
@@ -271,6 +273,7 @@ function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, d
   }
   builder.anim = 'build';
   builder.taskKind = 'build';
+  builder.taskTargetId = b.id;
   b.progress = Math.min(1, b.progress + dt * 0.22);
   if (b.progress >= 1) {
     // spend stage materials from delivered
@@ -455,6 +458,7 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       const b = v.buildings.find((x) => x.id === v.project!.buildingId);
       if (b) {
         n.taskKind = 'build';
+        n.taskTargetId = b.id;
         n.tx = b.x;
         n.tz = b.z;
         continue;
@@ -471,8 +475,8 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
     // T-36 N5: a fisher goes to the water's edge and fishes there. The food is the passive per-fisher income
     // (passiveProduce), so the errand itself yields nothing. No water near: the old errands.
     if (n.profession === 'fisher' && ctx.wet) {
-      // already fishing at a spot: stay there (no hopping along the shore between casts)
-      if (n.taskKind === 'yard' && n.taskTargetId === SHORE && Math.hypot(n.tx - n.x, n.tz - n.z) <= 0.6) continue;
+      // already going to or fishing at a spot: keep it (no re-pick on the way, no hopping between casts)
+      if (n.taskKind === 'yard' && n.taskTargetId === SHORE) continue;
       const spots = shoreSpots(ctx.wet, v.center.x, v.center.z);
       if (spots.length) {
         const s = spots[Math.floor(ctx.rng.next() * spots.length)]!;
@@ -491,11 +495,13 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       const field = v.buildings.find((b) => b.type === 'field' && b.stage === 'done');
       if (field && n.profession === 'farmer') {
         n.taskKind = 'farm';
+        n.taskTargetId = field.id;
         n.tx = field.x;
         n.tz = field.z;
         continue;
       }
       n.taskKind = 'goto_resource';
+      n.taskTargetId = null; // no node: ends idle on arrival (never a stale target)
       n.tx = v.center.x + (ctx.rng.next() - 0.5) * 40;
       n.tz = v.center.z + (ctx.rng.next() - 0.5) * 40;
       continue;
@@ -527,10 +533,12 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       // Nothing within a sane walk: work the village's own stockpile instead of marching across the map
       n.taskKind = 'yard';
       n.taskTargetId = `yard:${want}`;
+      // T-36 N6: around the village's fixed yard spot for this kind (the client draws the block / stone / bundle)
+      const spot = yardSpot(v, yardKindOf(n.taskTargetId), ctx.wet ?? undefined);
       const a = ctx.rng.next() * Math.PI * 2;
-      const rr = 3 + ctx.rng.next() * 5;
-      n.tx = v.center.x + Math.cos(a) * rr;
-      n.tz = v.center.z + Math.sin(a) * rr;
+      const rr = 1.3 + ctx.rng.next() * 0.5;
+      n.tx = spot.x + Math.cos(a) * rr;
+      n.tz = spot.z + Math.sin(a) * rr;
       continue;
     }
     if (n.profession === 'trader') {
@@ -614,6 +622,7 @@ function tickNpcNear(
       n.taskKind = 'idle';
       n.taskTargetId = null;
       n.workT = 0;
+      n.anim = 'idle'; // T-36 N6: never a frame of 'work' with nothing to work on
       return;
     }
     n.anim = 'work';
@@ -636,6 +645,7 @@ function tickNpcNear(
       n.cargo = { resource: gy.key, amount: (n.cargo?.amount ?? 0) + amt };
       n.loads = (n.loads ?? 0) + 1;
       n.taskTargetId = null;
+      n.anim = 'idle'; // T-36 N6: the node is down; walking on next frame
       if (n.loads < LOADS_PER_TRIP) {
         const want = node.kind;
         const next = state.resources
@@ -690,7 +700,11 @@ function tickNpcNear(
       return;
     }
     n.anim = 'work';
-    if (!(n.workT && n.workT > 0)) n.workT = WORK_MIN_S + ctx.rng.next() * (WORK_MAX_S - WORK_MIN_S);
+    if (!(n.workT && n.workT > 0)) {
+      n.workT = WORK_MIN_S + ctx.rng.next() * (WORK_MAX_S - WORK_MIN_S);
+      const spot = yardSpot(v, yardKindOf(n.taskTargetId), ctx.wet ?? undefined); // T-36 N6: face the pile, not the air
+      n.yaw = Math.atan2(spot.x - n.x, spot.z - n.z);
+    }
     n.workT -= dt;
     if (n.workT <= 0) {
       n.workT = -1.5;

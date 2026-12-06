@@ -4,9 +4,9 @@ import { Poser } from './pose';
 import { dynamicPart, faunaMotion, legPivot, quadParts, finishQuadHead } from './animal-rig';
 import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
-import { createVillager } from './npc-look'; // ==== WORLD ==== N1
+import { createVillager, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6
 import { npcLife } from './npc-life'; // ==== WORLD ==== N1
-import { villagerClipIn, villagerToolShown } from './npc-style'; // ==== WORLD ==== N2
+import { villagerClipIn, pickShownVillagers, villagerDrawCap, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 import { haptics } from '../feel/haptics.ts';
@@ -633,12 +633,7 @@ export class FaunaView {
         this.npcs.delete(id);
       }
     }
-    const nearNpcs = npcs
-      .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
-      .filter((x) => x.d < 80)
-      .sort((a, b) => a.d - b.d)
-      .slice(0, Math.max(1, 3 - Math.min(2, this.pressure)))
-      .map((x) => x.n);
+    const nearNpcs = pickShownVillagers(npcs.map((n) => ({ id: n.id, n, d: Math.hypot(n.x - fx, n.z - fz) })), new Set(this.npcs.keys()), villagerDrawCap(this.pressure)).map((x) => x.n); // ==== WORLD ==== N6: was the 1–3 nearest (pop = "teleport")
     const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {
       if (!nearNpcIds.has(id)) {
@@ -650,6 +645,7 @@ export class FaunaView {
       let m = this.npcs.get(n.id);
       if (!m) {
         m = createNpcMesh(n);
+        m.visible = false; // ==== WORLD ==== N6: the first frame takes the sim yaw as is
         this.npcs.set(n.id, m);
         this.group.add(m);
       }
@@ -659,7 +655,7 @@ export class FaunaView {
         (m.userData.hips as THREE.Group).scale.setScalar(scale);
       }
       m.position.set(n.x, n.y, n.z);
-      m.rotation.y = n.yaw;
+      m.rotation.y = m.visible ? turnToward(m.rotation.y, n.yaw, dt) : n.yaw; // ==== WORLD ==== N6 no instant spins
       m.visible = true;
 
       // Hostile / hired read on cloth color
@@ -683,8 +679,7 @@ export class FaunaView {
           this.greetPings.push({ x: n.x, y: n.y, z: n.z });
           haptics.pulse('liveops');
         }
-        const tool = m.userData.tool as THREE.Object3D;
-        tool.visible = villagerToolShown(n); // ==== WORLD ==== N2 rod / staff too
+        syncVillagerProps(m, n); // ==== WORLD ==== N2/N6: the work's tool, the yard pile in front
         const cm = m.userData.cargoMeshes as { log: THREE.Object3D; rock: THREE.Object3D; sack: THREE.Object3D };
         const res = n.cargo?.resource;
         cm.log.visible = res === 'wood';
