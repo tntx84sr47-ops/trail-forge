@@ -44,6 +44,7 @@ import { itemQty } from '@shared/inventory.ts';
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { isHarvestTradeKey } from '@shared/liveops/seasonal-market.ts';
+import { packDestGuide } from '@shared/pack-dest-guide.ts';
 import { HASH0, hashInto } from './panels/items-sig.ts';
 
 type MarketTab = 'goods' | 'packs' | 'parcels';
@@ -116,6 +117,8 @@ export function e1Signature(game: GameApi): string {
   h = hashInto(h, s.player.mounted);
   // G226: harvest banner / row tint must refresh when the calendar flips
   h = hashInto(h, seasonalBias(Date.now(), s.mapId).harvest ? 1 : 0);
+  // G229: deliver-ready pulse on packs tab
+  h = hashInto(h, packDestGuide(s)?.phase ?? '');
   return h.toString(36);
 }
 
@@ -244,7 +247,9 @@ function packsHtml(game: GameApi, here: string | undefined): string {
       const room = to.stock[pack.key] + pack.qty <= to.cap;
       const paid = villageCanPay(to, pay);
       const why = !room ? t('market.pack_full') : !paid ? fill(t('market.no_coins'), { coins: Math.floor(to.stock.coins) }) : '';
-      deliver = `<button type="button" class="mk-b big buy" data-pd="1"${room && paid ? '' : ' disabled'}>${esc(fill(t('market.pack_deliver'), { n: pay }))}</button>${why ? `<p class="mk-note">${esc(why)}</p>` : ''}`;
+      // G229: pulse Deliver when haul phase is ready at this market
+      const ready = packDestGuide(s)?.phase === 'ready' && room && paid;
+      deliver = `<button type="button" class="mk-b big buy${ready ? ' ready' : ''}" data-pd="1"${room && paid ? '' : ' disabled'}${ready ? ' data-haul-ready="1"' : ''}>${esc(fill(t('market.pack_deliver'), { n: pay }))}</button>${why ? `<p class="mk-note">${esc(why)}</p>` : ''}`;
     }
     parts.push(
       `<div class="mk-card" data-pack-to="${esc(pack.to ?? '')}"><span class="mk-ic">${itemIcon(STOCK_ITEM[pack.key])}</span><span class="mk-nm"><b>${esc(

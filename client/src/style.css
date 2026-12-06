@@ -1356,6 +1356,18 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .mk-b.buy { background: rgba(80,150,90,.45); border-color: rgba(130,210,140,.7); }
 .mk-b.sell { background: rgba(190,140,60,.4); border-color: rgba(230,190,110,.7); }
 .mk-b.big { flex: 1 1 0; min-height: 48px; }
+/* G229: Deliver pulse when haul is in the ready pad */
+.mk-b.big.ready {
+  animation: mk-deliver-ready 0.9s ease-in-out infinite;
+  box-shadow: 0 0 0 0 rgba(130, 210, 140, 0);
+}
+@keyframes mk-deliver-ready {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(130, 210, 140, 0); filter: brightness(1); }
+  50% { box-shadow: 0 0 0 4px rgba(130, 210, 140, 0.4); filter: brightness(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-b.big.ready { animation: none; }
+}
 .mk-b:disabled { opacity: .4; }
 .mk-step { display: flex; align-items: center; gap: 6px; }
 .mk-step .mk-b { min-width: 44px; padding: 4px 8px; }
