@@ -2319,3 +2319,7 @@ html[data-desk="1"] .ui-scale-row { display: flex; }
 /* LEAD PC input: gamepad hint strip under open windows */
 #padHint { display: none; position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 60; padding: 3px 12px; border-radius: 10px; background: rgba(20, 16, 10, 0.85); color: #ffe6b0; font: 600 12px/1.3 system-ui, sans-serif; white-space: pre; pointer-events: none; }
 html[data-input="pad"] #padHint.on { display: block; }
+
+/* LEAD PC input: rebindable pad buttons on the keys screen */
+.kp-padkey { display: inline-flex; gap: 6px; align-items: center; margin: 2px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(196, 161, 90, 0.5); background: rgba(0, 0, 0, 0.35); color: inherit; font: inherit; cursor: pointer; }
+.kp-padkey.kp-on { background: rgba(196, 161, 90, 0.35); }

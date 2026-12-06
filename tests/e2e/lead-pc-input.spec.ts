@@ -325,3 +325,33 @@ test('gamepad in a window: D-pad moves the focus ring, right on a slider changes
   expect(await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.state.panel)).toBeNull();
   await browser.close();
 });
+
+test('gamepad rebinding: click a slot, press a pad button, the owner swaps, it is saved and used', async () => {
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    (window as unknown as { __pad: { axes: number[]; down: number[] } }).__pad = { axes: [0, 0, 0, 0], down: [] };
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => {
+        const p = (window as unknown as { __pad: { axes: number[]; down: number[] } }).__pad;
+        return [{ connected: true, mapping: 'standard', axes: p.axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: p.down.includes(i), value: p.down.includes(i) ? 1 : 0 })) }];
+      },
+    });
+    (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: 'controls' });
+  });
+  await page.waitForSelector('#cKeys');
+  await page.click('#cKeys');
+  await page.waitForSelector('.kp-padkey[data-pa="jump"]');
+  await page.click('.kp-padkey[data-pa="jump"]');
+  await page.evaluate(() => ((window as unknown as { __pad: { down: number[] } }).__pad.down = [5])); // RB
+  await page.waitForTimeout(300);
+  await page.evaluate(() => ((window as unknown as { __pad: { down: number[] } }).__pad.down = []));
+  await page.waitForTimeout(150);
+  expect(await page.locator('.kp-padkey[data-pa="jump"] b').innerText()).toBe('RB');
+  expect(await page.locator('.kp-padkey[data-pa="hotbarNext"] b').innerText()).toBe('A');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tf-pad-bindings') || '{}'));
+  expect(saved.jump).toBe(5);
+  expect(saved.hotbarNext).toBe(0);
+  await page.screenshot({ path: 'docs/shots/lead-pc-padrebind-956x440.png' });
+  await browser.close();
+});

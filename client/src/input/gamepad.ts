@@ -3,7 +3,7 @@
  * Pure helpers (deadzone, response curve, edge detection) so they can be unit tested; the DOM polling lives in
  * pc-input.ts. Left stick = move, right stick = look, buttons per PAD_BUTTONS in bindings.ts, Start = pause.
  */
-import { PAD_BUTTONS, PAD_PAUSE_BUTTON, type ActionId } from './bindings.ts';
+import { PAD_BUTTONS, PAD_PAUSE_BUTTON, type ActionId, type PadTable } from './bindings.ts';
 
 export interface PadSnapshot {
   axes: readonly number[];
@@ -47,10 +47,9 @@ export interface PadFrame {
   active: boolean;
 }
 
-const ACTION_BUTTONS = Object.entries(PAD_BUTTONS) as [ActionId, number][];
 
 /** prev = button states of the previous frame (mutated to the current ones). */
-export function readPad(snap: PadSnapshot, prev: boolean[], dt: number, prevStick: { dir: string | null } = { dir: null }): PadFrame {
+export function readPad(snap: PadSnapshot, prev: boolean[], dt: number, prevStick: { dir: string | null } = { dir: null }, table: PadTable = PAD_BUTTONS): PadFrame {
   const down = (i: number): boolean => {
     const b = snap.buttons[i];
     return !!b && (b.pressed || b.value > 0.5);
@@ -65,7 +64,7 @@ export function readPad(snap: PadSnapshot, prev: boolean[], dt: number, prevStic
     if (d && !prev[100 + i]) edges.push(i);
     prev[100 + i] = d;
   }
-  for (const [action, idx] of ACTION_BUTTONS) {
+  for (const [action, idx] of Object.entries(table) as [ActionId, number][]) {
     const now = down(idx);
     if (now && !prev[idx]) pressed.push(action);
     if (!now && prev[idx]) released.push(action);

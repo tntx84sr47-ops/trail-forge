@@ -79,3 +79,29 @@ describe('PC bindings', () => {
     expect(keyLabelFor(defaultBindings(), 'interact')).toBe('E');
   });
 });
+
+import { PAD_BUTTONS as PADB, normalizePad, rebindPad } from '../client/src/input/bindings.ts';
+describe('rebindable pad table', () => {
+  it('defaults round-trip and garbage falls back', () => {
+    expect(normalizePad(null)).toEqual(PADB);
+    expect(normalizePad({ jump: 99, aim: 'x' })).toEqual(PADB);
+  });
+  it('a button owned by another action swaps, nothing is ever doubled', () => {
+    const r = rebindPad({ ...PADB }, 'jump', 2); // jump A -> X, interact had X
+    expect(r.ok).toBe(true);
+    expect(r.swapped).toBe('interact');
+    expect(r.table.jump).toBe(2);
+    expect(r.table.interact).toBe(0);
+    const vals = Object.values(r.table);
+    expect(new Set(vals).size).toBe(vals.length);
+  });
+  it('Start is reserved and unknown actions are refused', () => {
+    expect(rebindPad({ ...PADB }, 'jump', 9).ok).toBe(false);
+    expect(rebindPad({ ...PADB }, 'hotbar1', 3).ok).toBe(false);
+  });
+  it('a saved table with duplicates keeps one owner per button', () => {
+    const t = normalizePad({ jump: 5, hotbarNext: 5 });
+    const vals = Object.values(t);
+    expect(new Set(vals).size).toBe(vals.length);
+  });
+});

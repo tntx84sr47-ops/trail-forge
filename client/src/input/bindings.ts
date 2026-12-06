@@ -71,7 +71,7 @@ export const DEFAULT_KEYS: KeyTable = {
   skills: ['KeyK', null],
 };
 
-/** Standard-mapping gamepad buttons (Xbox / PlayStation layout by index). Fixed in this version. */
+/** Default standard-mapping gamepad buttons (Xbox / PlayStation layout by index). The player can change them: loadPad(). */
 export const PAD_BUTTONS: Partial<Record<ActionId, number>> = {
   jump: 0, // A / Cross
   crouch: 1, // B / Circle
@@ -237,4 +237,73 @@ export function codeLabel(code: string | null): string {
 /** First bound key of an action as a label, for tooltips ("Press E to use"). */
 export function keyLabelFor(b: Bindings, action: ActionId): string {
   return codeLabel(b.keys[action][0] ?? b.keys[action][1]);
+}
+
+// ---- gamepad button table (rebindable) ----
+export type PadTable = Partial<Record<ActionId, number>>;
+const PAD_KEY = 'tf-pad-bindings';
+
+function validButton(n: unknown): n is number {
+  return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 15 && n !== PAD_PAUSE_BUTTON;
+}
+
+/** Merge a saved pad table over the defaults. Only actions that have a default pad button are accepted; duplicates dropped. */
+export function normalizePad(raw: unknown): PadTable {
+  const out: PadTable = { ...PAD_BUTTONS };
+  if (!raw || typeof raw !== 'object') return out;
+  const src = raw as Record<string, unknown>;
+  const used = new Set<number>();
+  const merged: PadTable = {};
+  for (const a of Object.keys(PAD_BUTTONS) as ActionId[]) {
+    const v = src[a];
+    if (validButton(v) && !used.has(v)) {
+      merged[a] = v;
+      used.add(v);
+    }
+  }
+  // actions with no valid saved value keep their default only when that button is free
+  for (const a of Object.keys(PAD_BUTTONS) as ActionId[]) {
+    if (merged[a] !== undefined) continue;
+    const d = PAD_BUTTONS[a]!;
+    if (!used.has(d)) {
+      merged[a] = d;
+      used.add(d);
+    }
+  }
+  return merged;
+}
+
+export function loadPad(storage?: StorageLike): PadTable {
+  try {
+    const st = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+    const raw = st?.getItem(PAD_KEY);
+    return raw ? normalizePad(JSON.parse(raw)) : { ...PAD_BUTTONS };
+  } catch {
+    return { ...PAD_BUTTONS };
+  }
+}
+
+export function savePad(t: PadTable, storage?: StorageLike): void {
+  try {
+    const st = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+    st?.setItem(PAD_KEY, JSON.stringify(t));
+  } catch {
+    /* session only */
+  }
+}
+
+/** Give `button` to `action`. The action that owned it swaps to the old button of `action`, so every action keeps one. */
+export function rebindPad(t: PadTable, action: ActionId, button: number): { ok: boolean; table: PadTable; swapped: ActionId | null } {
+  if (!validButton(button) || t[action] === undefined) return { ok: false, table: t, swapped: null };
+  const next: PadTable = { ...t };
+  const old = t[action]!;
+  let swapped: ActionId | null = null;
+  for (const a of Object.keys(next) as ActionId[]) {
+    if (a !== action && next[a] === button) {
+      next[a] = old;
+      swapped = a;
+    }
+  }
+  next[action] = button;
+  return { ok: true, table: next, swapped };
 }

@@ -4,7 +4,7 @@
  * Reads the current bindings, so a rebind updates the badges at once.
  */
 import { t } from '../i18n';
-import { PAD_BUTTONS, codeLabel, loadBindings, type ActionId } from './bindings.ts';
+import { codeLabel, loadBindings, loadPad, type ActionId } from './bindings.ts';
 
 const BTN_ACTION: Record<string, ActionId> = {
   action: 'interact',
@@ -28,6 +28,7 @@ export function installKeyBadges(root: HTMLElement): void {
   }
   const refresh = () => {
     const b = loadBindings();
+    const padT = loadPad();
     root.querySelectorAll<HTMLElement>('[data-btn]').forEach((el) => {
       const a = BTN_ACTION[el.dataset.btn ?? ''];
       if (!a) return;
@@ -39,7 +40,7 @@ export function installKeyBadges(root: HTMLElement): void {
         el.appendChild(badge);
       }
       const key = codeLabel(b.keys[a][0] ?? b.keys[a][1]);
-      const pad = PAD_BUTTONS[a] !== undefined ? PAD_NAMES[PAD_BUTTONS[a]!] : undefined;
+      const pad = padT[a] !== undefined ? PAD_NAMES[padT[a]!] : undefined;
       badge.dataset.key = key;
       badge.dataset.pad = pad ?? '';
       badge.textContent = document.documentElement.dataset.input === 'pad' && pad ? pad : key;

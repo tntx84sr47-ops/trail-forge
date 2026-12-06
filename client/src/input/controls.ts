@@ -1,7 +1,7 @@
-import { buildLookup, loadBindings, type ActionId, type Bindings } from './bindings.ts';
+import { buildLookup, loadBindings, loadPad, type ActionId, type Bindings, type PadTable } from './bindings.ts';
 import { ActionRouter, type RouterDeps } from './dispatch.ts';
 import { pickPad, readPad } from './gamepad.ts';
-import { PadNav, type Dir } from './pad-nav.ts';
+import { PadNav, padCapture, type Dir } from './pad-nav.ts';
 
 export interface ControlState {
   moveX: number;
@@ -64,6 +64,7 @@ export class DesktopInput {
   private padPrev: boolean[] = [];
   private padStick: { dir: string | null } = { dir: null };
   private nav = new PadNav();
+  private padTable: PadTable = loadPad();
   private navPanel: string | null = null;
   private lastPoll = performance.now();
   private lastLockLoss = 0;
@@ -107,7 +108,10 @@ export class DesktopInput {
     window.addEventListener('pointermove', (e) => this.onPointerMove(e));
     canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
     document.addEventListener('pointerlockchange', () => this.onLockChange());
-    window.addEventListener('tf-bindings-changed', () => this.setBindings(loadBindings()));
+    window.addEventListener('tf-bindings-changed', () => {
+      this.setBindings(loadBindings());
+      this.padTable = loadPad();
+    });
   }
 
   /** Bindings changed in the settings screen. */
@@ -262,7 +266,11 @@ export class DesktopInput {
       this.router.setAnalogMove(0, 0);
       return;
     }
-    const f = readPad(pad, this.padPrev, dt, this.padStick);
+    if (padCapture.on) {
+      this.router.setAnalogMove(0, 0);
+      return;
+    }
+    const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
     if (f.active && this.mode !== 'pad') this.setMode('pad');
     if (this.mode !== 'pad') return;
     if (f.pausePressed) this.deps.command({ type: 'openPanel', panel: this.deps.panel() ? null : 'pause' });

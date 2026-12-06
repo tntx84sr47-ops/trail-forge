@@ -1638,5 +1638,7 @@
   "tutorial.k3": "↘ {use} or left click — chop / gather",
   "tutorial.k4": "↑ {bag} — bag",
   "keys.padhint": "A  Select    B  Back    D-pad / stick  Move",
-  "keys.uiscale": "UI size"
+  "keys.uiscale": "UI size",
+  "keys.padpress": "Press a pad button (Start cancels)",
+  "keys.padswap": "{action} moved to the button you replaced"
 }

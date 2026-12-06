@@ -138,3 +138,6 @@ export class PadNav {
     return true;
   }
 }
+
+/** Set while the keys screen waits for a gamepad button: DesktopInput then leaves the pad alone. */
+export const padCapture = { on: false };

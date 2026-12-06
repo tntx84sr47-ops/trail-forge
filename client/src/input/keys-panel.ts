@@ -4,10 +4,15 @@
  * says so. Saves to localStorage and tells DesktopInput through the 'tf-bindings-changed' window event.
  */
 import { t } from '../i18n';
+import { padCapture } from './pad-nav.ts';
 import {
   ACTIONS,
   PAD_BUTTONS,
+  PAD_PAUSE_BUTTON,
   codeLabel,
+  loadPad,
+  rebindPad,
+  savePad,
   defaultBindings,
   loadBindings,
   rebind,
@@ -40,6 +45,9 @@ function esc(s: string): string {
 
 export function mountKeysPanel(host: HTMLElement, onBack: () => void): void {
   let b = loadBindings();
+  let pt = loadPad();
+  let padListen: ActionId | null = null;
+  let padTimer = 0;
   let listening: { action: ActionId; slot: Slot } | null = null;
   let note = '';
   let stopListen: (() => void) | null = null;
@@ -60,8 +68,11 @@ export function mountKeysPanel(host: HTMLElement, onBack: () => void): void {
         .join('');
       return `<div class="kp-row"><span class="kp-name">${esc(t('keys.act.' + a))}</span>${cells}</div>`;
     }).join('');
-    const pad = (Object.entries(PAD_BUTTONS) as [ActionId, number][])
-      .map(([a, i]) => `<span class="kp-pad"><b>${esc(PAD_NAMES[i] ?? String(i))}</b> ${esc(t('keys.act.' + a))}</span>`)
+    const pad = (Object.keys(PAD_BUTTONS) as ActionId[])
+      .map((a) => {
+        const on = padListen === a;
+        return `<button type="button" class="kp-padkey${on ? ' kp-on' : ''}" data-pa="${a}"><b>${esc(on ? t('keys.padpress') : PAD_NAMES[pt[a] ?? PAD_BUTTONS[a]!] ?? '?')}</b> ${esc(t('keys.act.' + a))}</button>`;
+      })
       .join('');
     host.innerHTML = `<h3>${esc(t('keys.title'))}</h3>
       <p class="kp-hint">${esc(t('keys.hint'))}</p>
@@ -74,9 +85,14 @@ export function mountKeysPanel(host: HTMLElement, onBack: () => void): void {
     host.querySelectorAll<HTMLElement>('.kp-key').forEach((el) =>
       el.addEventListener('click', () => begin(el.dataset.a as ActionId, Number(el.dataset.s) as Slot)),
     );
+    host.querySelectorAll<HTMLElement>('.kp-padkey').forEach((el) =>
+      el.addEventListener('click', () => beginPad(el.dataset.pa as ActionId)),
+    );
     host.querySelector('#kpReset')?.addEventListener('click', () => {
       cancel();
       note = '';
+      pt = { ...PAD_BUTTONS };
+      savePad(pt);
       commit(defaultBindings());
       render();
     });
@@ -87,6 +103,10 @@ export function mountKeysPanel(host: HTMLElement, onBack: () => void): void {
   }
 
   function cancel() {
+    if (padTimer) window.clearInterval(padTimer);
+    padTimer = 0;
+    padListen = null;
+    padCapture.on = false;
     stopListen?.();
     stopListen = null;
     listening = null;
@@ -103,6 +123,44 @@ export function mountKeysPanel(host: HTMLElement, onBack: () => void): void {
       commit(r.bindings);
     }
     render();
+  }
+
+  /** Wait for the next gamepad button press (buttons already held when listening starts are ignored). Start cancels. */
+  function beginPad(action: ActionId) {
+    cancel();
+    padListen = action;
+    padCapture.on = true;
+    note = '';
+    render();
+    const held = new Set<number>();
+    const read = (): readonly (Gamepad | null)[] => (navigator.getGamepads ? Array.from(navigator.getGamepads()) : []);
+    for (const g of read()) g?.buttons.forEach((bt, i) => bt.pressed && held.add(i));
+    padTimer = window.setInterval(() => {
+      for (const g of read()) {
+        if (!g) continue;
+        for (let i = 0; i < Math.min(16, g.buttons.length); i++) {
+          const down = g.buttons[i]!.pressed;
+          if (!down) held.delete(i);
+          else if (!held.has(i)) {
+            if (i === PAD_PAUSE_BUTTON) {
+              cancel();
+              render();
+              return;
+            }
+            const r = rebindPad(pt, action, i);
+            cancel();
+            if (r.ok) {
+              pt = r.table;
+              savePad(pt);
+              note = r.swapped ? t('keys.padswap').replace('{action}', t('keys.act.' + r.swapped)) : '';
+              window.dispatchEvent(new CustomEvent('tf-bindings-changed'));
+            }
+            render();
+            return;
+          }
+        }
+      }
+    }, 40);
   }
 
   function begin(action: ActionId, slot: Slot) {
