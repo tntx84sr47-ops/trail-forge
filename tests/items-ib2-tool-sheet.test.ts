@@ -48,4 +48,13 @@ describe('I-B2 tool stat sheet', () => {
     expect(s.upgrade).toBeNull();
     expect(s.level).toBe(1);
   });
+
+  it('next level: what the next upgrade gives, none at max level', () => {
+    const s1 = toolSheet('axe', { level: 1 });
+    expect(s1.next).toEqual({ speed: toolTier(2).speed, yieldBonus: toolTier(2).yield });
+    let top = 1;
+    while (upgradeCost(top)) top++;
+    expect(toolSheet('axe', { level: top }).next).toBeNull();
+    expect(toolSheet('bread').next).toBeNull();
+  });
 });

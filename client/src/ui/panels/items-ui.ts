@@ -21,7 +21,7 @@ import { CROP_HP, CROP_HUNGER, CROP_HUNGER_MULT, CROP_ITEM, FERTILIZER, fertTarg
 import { esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
-import { mountItemsPc } from './items-pc.ts';
+import { mountItemsPc, toolSheetLines, tipCtx } from './items-pc.ts';
 import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
 
 export { itemIcon } from './items-art.ts';
@@ -44,6 +44,8 @@ const CSS = `
 .ix-up { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; }
 .ix-up button { min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
 .ix-up button:disabled { opacity: .5; }
+.ix-sheet { margin-top: 6px; font-size: 13px; line-height: 1.35; opacity: .92; }
+.ix-sheet .k { opacity: .75; }
 .ix-piece { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .ix-piece .it-dur { width: 96px !important; min-width: 0; margin: 0; }
 .ix-up .ix-cost { display: inline-flex; gap: 2px; align-items: center; font-size: 12px; }
@@ -95,10 +97,17 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
   const refit = canRefit(sel) ? `<button type="button" data-items-refit="${esc(sel.uid!)}">⚒ ${esc(t('items.refit'))}</button>` : '';
   return `<div class="ix-card" data-items-card>
     <div class="ix-row">${itemIcon(sel, 48)}${itemIcon(sel, 24)}${gradeChip(sel)}${sgChip(sel)} ${by}</div>
-    ${bar}
+    ${bar}${sheetHtml(sel, st)}
     <div class="ix-btns">${rep}${cmp}${refit}${sell}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
     ${upgradeHtml(sel, st)}
   </div>${tackHtml(sel, st)}`;
+}
+
+/** I-B2b: the tool stat sheet on the touch item card (same lines as the PC tooltip). */
+function sheetHtml(sel: InvStack, st: GameState): string {
+  if (!(ITEMS[sel.id] as { tool?: boolean } | undefined)?.tool) return '';
+  const lines = toolSheetLines(sel, tipCtx(st, sel.id));
+  return lines.length ? `<div class="ix-sheet" data-items-sheet>${lines.map((l) => `<div>${l}</div>`).join('')}</div>` : '';
 }
 
 /**
