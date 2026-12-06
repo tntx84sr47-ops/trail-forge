@@ -1451,6 +1451,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <input type="range" id="vol" min="0" max="100" value="${Math.round(game.state.audio.master * 100)}" />
           <input type="checkbox" id="mute" ${game.state.audio.muted ? 'checked' : ''}/> mute
         </label>
+        <p class="hint" style="margin:0 0 8px;opacity:.8">${getLocale() === 'ru' ? 'Микшер: Общая · Музыка · Мир · Эффекты' : 'Mix: Master · Music · World · SFX'}</p>
         <button data-m="journal">${t('menu.journal')}</button>
         <button data-m="album">${t('menu.album')}</button>
         <button data-m="help">${t('menu.help')}</button>

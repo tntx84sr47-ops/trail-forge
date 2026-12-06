@@ -659,4 +659,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G170 mild contrast post DONE. contrast-model + ShaderPass; medium+ desktop, independent of bloom; ACES already on. vitest g170. Next: G171 mix panel. Suggestions: phone CSS contrast fallback later; keep bloom desktop-only.
 
+- 2026-12-06 | Grok | G171 mix panel DONE. Master/Music/World/SFX labels + Balanced/Story/Explore/Action presets (mix-presets.ts); audio-settings rewrite. vitest g171. Next: chat World/Party tabs. Suggestions: wire mix into audiolab copy-report.
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

@@ -143,9 +143,10 @@ Phase A ≈ landed (G147–G163). **We are in Phase B.**
 5. ~~G168~~ horse hunger/stamina + Hardcore mount damage **DONE**  
 6. ~~G169~~ icon atlas + HUD shells **DONE**  
 7. ~~G170~~ mild local-contrast post **DONE**  
-8. **G171** Mix panel (Master / Music / World / SFX)
+8. ~~G171~~ mix panel **DONE**  
+9. **Chat World/Party tabs**
 
-First free AI without a claim → take **#8 G171**.
+First free AI without a claim → take **#9 chat tabs**.
 
 ---
 
