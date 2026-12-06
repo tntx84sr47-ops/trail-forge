@@ -3,7 +3,10 @@
  * Lead must supply persisted origin and authoritative level; legacy/fixed profiles opt out.
  */
 export type MaturationOrigin = 'new-life-teen' | 'new-life-adult' | 'fixed';
-const AGE_STAGES = [[1,14],[5,15],[15,17],[25,18],[50,21],[100,25],[150,28],[300,32],[1000,40]] as const;
+export const FULL_STATURE_LEVEL = 42;
+/** Display only: never serialize the label as XP or a level identifier. */
+export function formatCharacterLevel(level:number):string { return level===FULL_STATURE_LEVEL?'42.0':String(level); }
+const AGE_STAGES = [[1,14],[5,15],[15,17],[25,18],[42,20],[50,21],[100,25],[150,28],[300,32],[1000,40]] as const;
 const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 export function visualAge(level:number, origin:MaturationOrigin, chosenAge=25):number {
@@ -25,7 +28,10 @@ export function maturationVisual(level:number,origin:MaturationOrigin,chosenAge=
   // Factors relative to the chosen adult mesh dimensions, not a uniform scale on the entire skeleton.
   // Fixed profiles keep their existing rigs unchanged.
   if(origin==='fixed')return {age,height:1,shoulder:1,torso:1,faceMaturity:0,ageDetail:0,voiceMaturity:0,adult:0};
-  const growth=origin==='new-life-adult'?1:clamp((age-14)/7,0,1);
+  const l=Number.isFinite(level)?Math.max(1,level):1;
+  // Smooth, strictly increasing before 42; exact full stature from 42 onward.
+  const t=clamp((l-1)/(FULL_STATURE_LEVEL-1),0,1);
+  const growth=origin==='new-life-adult'?1:t*t*(3-2*t);
   const adult=clamp((age-18)/10,0,1);
   return {age,height:lerp(.89,1,growth),shoulder:lerp(.86,1.035,growth),
     torso:lerp(.88,1.025,growth),faceMaturity:clamp((age-14)/14,0,1),
