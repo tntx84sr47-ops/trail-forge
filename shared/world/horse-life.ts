@@ -57,7 +57,25 @@ export interface HorseIdentity {
 export interface HorseLifeState {
   v: 1;
   ids: Record<string, HorseIdentity>;
+  /** H1b village stables (shared/world/stables.ts), placed once. */
+  stables?: StableRec[];
 }
+
+export interface StableRec {
+  id: string;
+  villageId: string;
+  x: number;
+  z: number;
+  /** Facing of the open side (the gate), radians; forward = (sin yaw, cos yaw). */
+  yaw: number;
+  cap: number;
+  /** Hay in hand: food units bought from the village and not eaten yet (0..1+). */
+  owed: number;
+  /** Food units bought from the village so far. */
+  fed?: number;
+}
+
+export const STABLE_CAP_DEFAULT = 3;
 
 /** Archetype ranges. Speed / stamina multipliers come from data/horses.json. */
 export const ARCHETYPES: Record<
@@ -262,6 +280,8 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
   const ids = (raw as { ids?: unknown }).ids;
   if (!ids || typeof ids !== 'object') return undefined;
   const out: HorseLifeState = { v: 1, ids: {} };
+  const st = sanitizeStables((raw as { stables?: unknown }).stables);
+  if (st.length) out.stables = st;
   const num = (x: unknown, lo: number, hi: number, d: number) =>
     typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
   const str = (x: unknown) => (typeof x === 'string' && x.length < 80 ? x : null);
@@ -290,6 +310,28 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
       },
       stable: str(v.stable),
     };
+  }
+  return out;
+}
+
+/** Saved stables (bad entries dropped; missing ones are placed again on the next tick). */
+export function sanitizeStables(raw: unknown): StableRec[] {
+  if (!Array.isArray(raw)) return [];
+  const out: StableRec[] = [];
+  const fin = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
+  for (const s of raw as Partial<StableRec>[]) {
+    if (!s || typeof s.id !== 'string' || typeof s.villageId !== 'string' || !fin(s.x) || !fin(s.z) || !fin(s.yaw)) continue;
+    if (out.some((q) => q.id === s.id) || out.length >= 8) continue;
+    out.push({
+      id: s.id.slice(0, 60),
+      villageId: s.villageId.slice(0, 60),
+      x: s.x!,
+      z: s.z!,
+      yaw: s.yaw!,
+      cap: fin(s.cap) ? Math.max(1, Math.min(8, Math.floor(s.cap!))) : STABLE_CAP_DEFAULT,
+      owed: fin(s.owed) ? Math.max(0, Math.min(5, s.owed!)) : 0,
+      ...(fin(s.fed) ? { fed: Math.max(0, Math.floor(s.fed!)) } : {}),
+    });
   }
   return out;
 }

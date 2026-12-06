@@ -98,6 +98,7 @@ import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felle
 import { RockBurst } from './physics/rock-burst'; // ==== WORLD ==== W-C3b mined-out rocks burst (three-pinata)
 import { setHorseCoatSource } from './render/world2/horse-coat'; // ==== WORLD ==== WQ3 H1a
 import { CrocRipples } from './render/world2/croc-ripple'; // ==== WORLD ==== croc dives
+import { StableView } from './render/world2/stables-mesh'; // ==== WORLD ==== WQ3 H1b
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
@@ -394,6 +395,7 @@ const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== 
 const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
+const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
 const wallChunks = new WallChunks(); scene.add(wallChunks.group); (window as unknown as { __tfWallChunks?: unknown }).__tfWallChunks = wallChunks.stats; // ==== WORLD ==== W-C3c
 let grass = createGrass(
@@ -1536,6 +1538,7 @@ function frame(now: number) {
   rockBurst.update(dt, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== W-C3b
   wallChunks.update(game.state, dt, (x, z) => game.heightAt(x, z), game.state.player.position); // ==== WORLD ==== W-C3c
   crocRipples.update(game.state.animals, game.waterLevel, dt); // ==== WORLD ==== a ring on the water where a croc slips in
+  stableView.update(game.state, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== WQ3 H1b village stables
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
