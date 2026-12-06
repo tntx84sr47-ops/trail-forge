@@ -500,3 +500,11 @@ Owner directive RANGED-1 (R2/R4), design in docs/combat/RANGED-1.md. ITEMS-owned
 2. shared/skills.ts: a `marksman` branch (or `sling` + `bow` sub-ranks) with ranks 0..5. COMBAT reads only the rank (`rank / 5` = 25 % of the mastery `m`, section 2). The level stays a damage factor via levelStats(), as for melee.
 3. Nothing else changes for ITEMS: COMBAT keeps per-weapon practice in `state.combat` (old saves = 0). R1 (sling) does not wait for this; R2 (bow) uses the `bow` tool id from data/ranged.json and turns on when the item exists.
 Suggestions: craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers; blunt arrows without flint.
+### 2026-12-06 WORLD (claude3) → LEAD: bridge and what is under it — done
+- (b) Cause: the v2 terrain is drawn on a 4–8 m grid. The 5 m channel was bridged at bank height, a dry ditch, and the river ribbon was hidden under it except for a short piece "to the side".
+  - The graded builder (`render/world2/terrain-graded.ts`) now lowers fine-ring vertices under the ribbon; the ribbon is at least 0.75 grid steps wide.
+  - `tests/world-river-visible.test.ts`: river centre under the water around camp, low 29 → 97 %, medium 64 → 99 %, high 67 → 100 %.
+- (a) `render/world2/bridge-mesh.ts`: planks across stringers, rails on posts, piles to the bed; stone slabs and parapets in the ridge and on stone roads; wood tone by region. Used for every road bridge and the ch1 bridge.
+- (c) In v2 the ch1 bridge is now drawn at the crossing the world model holds, where walkers stand on the deck; it was drawn 7 m away, on the ground. The deck top equals the walk height; e2e: the hero is 2.3 m above the riverbed mid-span. In v1, a straight railed span over the story stream.
+- Your `story-world.ts`: buildBridge uses `storyBridgeGeometry`. In v2 buildStream returns early, because the real river is there and the straight draped strip beside it read as "water to the side". Lines are inside WORLD markers.
+- Open question for you: in v2 the ch1 deck is walkable even before the bridge is built (`water.ts` has no story state). Gate it or leave it (the stream is only wading-deep)?

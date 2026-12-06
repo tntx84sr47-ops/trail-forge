@@ -8,6 +8,7 @@ import type { Game, GameEvent } from '@shared/types.ts';
 import { bakeNpc } from './bake';
 import { ilClip, ilProgress } from '@shared/story.ts';
 import type { BossView } from '../mobs/boss-view';
+import { storyBridgeGeometry } from '../render/world2/bridge-mesh'; // ==== WORLD ==== ch1 bridge
 
 type Npc = { group: THREE.Object3D; setState(a: string): void; update(dt: number, camera: THREE.Camera): void; dispose(): void };
 type Deer = { group: THREE.Group; setState(c: 'walk' | 'wait' | 'happy'): void; update(dt: number): void; dispose?(): void };
@@ -83,7 +84,7 @@ export function createStoryWorld(scene: THREE.Scene, game: Game): StoryWorld {
   const bridgeGroup = new THREE.Group();
   bridgeGroup.visible = false;
   root.add(bridgeGroup);
-  const plankMat = new THREE.MeshStandardMaterial({ color: 0x9a7448, roughness: 0.85 });
+  const plankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }); // ==== WORLD ==== colours come from the bridge mesh
   const ferry = new THREE.Group();
   ferry.visible = false;
   root.add(ferry);
@@ -119,6 +120,7 @@ export function createStoryWorld(scene: THREE.Scene, game: Game): StoryWorld {
   };
 
   const buildStream = (): void => {
+    if (game.state.worldV === 2) return; // ==== WORLD ==== v2: the real river runs here (a draped strip beside it read as water to the side)
     const s = game.state.story.sites.stream;
     const seg = 24;
     const pos: number[] = [];
@@ -146,17 +148,9 @@ export function createStoryWorld(scene: THREE.Scene, game: Game): StoryWorld {
   };
 
   const buildBridge = (): void => {
-    const s = game.state.story.sites.stream;
-    const n = 7;
-    for (let i = 0; i < n; i++) {
-      const k = (i - (n - 1) / 2) * 0.7;
-      const x = s.x - s.dz * k;
-      const z = s.z + s.dx * k;
-      const p = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.62), plankMat);
-      p.position.set(x, game.heightAt(x, z) + 0.28, z);
-      p.rotation.y = -Math.atan2(s.dz, s.dx);
-      bridgeGroup.add(p);
-    }
+    // ==== WORLD begin ==== a real span (planks, rails, piles) over the stream, at the deck walkers stand on (was 7 planks laid on the ground)
+    bridgeGroup.add(new THREE.Mesh(storyBridgeGeometry(game.state, (x, z) => game.heightAt(x, z)), plankMat));
+    // ==== WORLD end ====
     bridgeGroup.visible = true;
   };
 
