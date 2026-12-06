@@ -425,7 +425,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 391. ~~G580~~ Eat/door presence **DONE**
 392. ~~G581~~ Travel/ui presence **DONE**
 393. ~~G582~~ Level/build-complete presence **DONE**
-394. **G583** Next Phase D polish — next
+394. ~~G583~~ Phone skill-family CSS **DONE**
+395. ~~G584~~ Phone recipe.miss CSS **DONE**
+396. ~~G585~~ Phone cell.picked CSS **DONE**
+397. ~~G586~~ Phone hint-craft.ready CSS **DONE**
+398. ~~G587~~ Phone net-banner.solo CSS **DONE**
+399. ~~G588~~ Splash presence **DONE**
+400. ~~G589~~ Jump/land presence **DONE**
+401. ~~G590~~ Queue-cue presence **DONE**
+402. ~~G591~~ Hit materials presence **DONE**
+403. ~~G592~~ Build place presence **DONE**
+404. **G593** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

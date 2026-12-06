@@ -534,6 +534,10 @@ html, body, #app, #hud, #game-canvas {
   .hb i { font-size: 11px; right: 3px; bottom: 1px; opacity: .85; }
 }
 .panel .cell.picked { outline: 2px solid var(--accent); background: rgba(196,161,90,.18); }
+/* G585: phone — picked inventory cell clearer outline */
+@media (max-width: 420px) {
+  .panel .cell.picked { outline-width: 3px; background: rgba(196,161,90,.24); }
+}
 .inv-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
 /* G516: phone — inventory hint compact under panel header */
 @media (max-width: 420px) {
@@ -746,6 +750,13 @@ html, body, #app, #hud, #game-canvas {
   .need-miss, .need-ok { font-size: 12px; }
 }
 .hint-craft.ready { outline: 1px solid #7dba6a; }
+/* G586: phone — ready craft hint chip pops more */
+@media (max-width: 420px) {
+  .hint-craft.ready {
+    outline-width: 2px;
+    background: rgba(125,186,106,.35);
+  }
+}
 .tutorial[data-place="bag"] { right: max(56px, env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
 .tutorial {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
@@ -776,6 +787,10 @@ html, body, #app, #hud, #game-canvas {
   .panel .grid .cell { min-height: 58px; font-size: 20px; padding: 8px 4px; }
 }
 .recipe.miss { opacity: .55; border-color: var(--bad); }
+/* G584: phone — recipe miss/locked stay readable */
+@media (max-width: 420px) {
+  .recipe.miss, .recipe.locked { font-size: 12px; opacity: .6; }
+}
 
 .menu {
   pointer-events: auto; position: absolute; inset: 0; display: grid; place-items: center;
@@ -1382,6 +1397,12 @@ button.squish { scale: .9; }
 }
 .skill-family { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.3); display: flex; flex-direction: column; gap: 4px; font-size: calc(14px * var(--text-scale)); }
 .skill-reset { min-height: 44px; }
+/* G583: phone — skill points / family / reset compact */
+@media (max-width: 420px) {
+  .skill-points { font-size: calc(16px * var(--text-scale)); margin: 2px 0 6px; }
+  .skill-family { margin: 8px 0; padding: 8px 10px; font-size: calc(13px * var(--text-scale)); }
+  .skill-reset { min-height: 44px; font-size: 13px; }
+}
 
 /* M1/M2 multiplayer */
 .net-banner {
@@ -1799,6 +1820,14 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .fps-big[data-level="ok"] { color: #ffd76a; border-color: #d9a932; }
 .fps-big[data-level="bad"] { color: #ff9a8a; border-color: #d9503a; }
 .net-banner.solo { pointer-events: auto; min-height: 44px; display: flex; align-items: center; font-size: 15px; background: rgba(120, 40, 20, .92); color: #fff; border-color: #ff9a6a; cursor: pointer; }
+/* G587: phone — solo net banner thumb-tall */
+@media (max-width: 420px) {
+  .net-banner.solo {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+}
 .tg-share { background: #2f8f4e; color: #fff; font-weight: 800; }
 .menu-together { background: #2f8f4e; color: #fff; font-weight: 800; min-height: 48px; }
 @media (max-height: 430px) {

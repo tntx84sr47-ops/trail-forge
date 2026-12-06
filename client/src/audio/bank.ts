@@ -116,26 +116,26 @@ export function soundGain(n:SoundName):number {
   if(n==='eat'||n==='drink')return .94;
   // G289/G579: demolish crash presence
   if(n==='demolish')return .94;
-  // G290/G512/G529: place-build thud presence
-  if(n==='build')return .92;
+  // G290/G512/G529/G592: place-build thud presence
+  if(n==='build')return .94;
   // G292/G581: travel sting presence (region arrive)
   if(n==='travel')return .94;
   // G293/G510/G580: door / chest furniture presence
   if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .94;
-  // G294/G490: water splash / exit presence
-  if(n==='splash'||n==='water-exit')return .92;
-  // G295/G491: jump / hard land presence
-  if(n==='jump'||n==='land-hard')return .92;
-  // G297/G492: craft queue full / cancel presence
-  if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .92;
-  // G298/G471: soft land / swim stroke presence (match hard-land tier)
-  if(n==='land-soft'||n==='swim')return .92;
+  // G294/G490/G588: water splash / exit presence
+  if(n==='splash'||n==='water-exit')return .94;
+  // G295/G491/G589: jump / hard land presence
+  if(n==='jump'||n==='land-hard')return .94;
+  // G297/G492/G590: craft queue full / cancel presence
+  if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .94;
+  // G298/G471/G589: soft land / swim stroke presence (match hard-land tier)
+  if(n==='land-soft'||n==='swim')return .94;
   // G300/G581: ui-error denial presence (locked/need/bag-full)
   if(n==='ui-error')return .94;
-  // G305/G519: gather hit wood/stone/metal presence (pairs with hit haptic)
-  if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .9;
-  // G306/G461/G462/G519: soft-surface / water hit presence (above hard materials)
-  if(n==='hit-grass'||n==='hit-water')return .92;
+  // G305/G519/G591: gather hit wood/stone/metal presence (pairs with hit haptic)
+  if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .92;
+  // G306/G461/G462/G519/G591: soft-surface / water hit presence (above hard materials)
+  if(n==='hit-grass'||n==='hit-water')return .94;
   // G307/G472/G579: station craft cues presence (pairs with craft haptic)
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .94;
   // G314/G497/G581: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)

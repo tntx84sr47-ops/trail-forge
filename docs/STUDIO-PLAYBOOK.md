@@ -534,7 +534,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 391. ~~G580~~ eat/door presence **DONE**  
 392. ~~G581~~ travel/ui presence **DONE**  
 393. ~~G582~~ level/build-complete presence **DONE**  
-394. **G583** next Phase D polish — next
+394. ~~G583~~ phone skill-family CSS **DONE**  
+395. ~~G584~~ phone recipe.miss CSS **DONE**  
+396. ~~G585~~ phone cell.picked CSS **DONE**  
+397. ~~G586~~ phone hint-craft.ready CSS **DONE**  
+398. ~~G587~~ phone net-banner.solo CSS **DONE**  
+399. ~~G588~~ splash presence **DONE**  
+400. ~~G589~~ jump/land presence **DONE**  
+401. ~~G590~~ queue-cue presence **DONE**  
+402. ~~G591~~ hit materials presence **DONE**  
+403. ~~G592~~ build place presence **DONE**  
+404. **G593** next Phase D polish — next
 
 ---
 

@@ -1486,3 +1486,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G581 DONE. travel/ui-error/ui-chrome soundGain 0.94. vitest g581. Next: G582.
 
 - 2026-12-06 | Grok | G582 DONE. level-up/build-complete soundGain 0.98. vitest g582. Next: G583.
+
+- 2026-12-06 | Grok | G583 DONE. Phone skill-family/reset. vitest g583. Next: G584.
+
+- 2026-12-06 | Grok | G584 DONE. Phone recipe.miss/locked. vitest g584. Next: G585.
+
+- 2026-12-06 | Grok | G585 DONE. Phone cell.picked outline. vitest g585. Next: G586.
+
+- 2026-12-06 | Grok | G586 DONE. Phone hint-craft.ready. vitest g586. Next: G587.
+
+- 2026-12-06 | Grok | G587 DONE. Phone net-banner.solo. vitest g587. Next: G588.
+
+- 2026-12-06 | Grok | G588 DONE. splash/water-exit soundGain 0.94. vitest g588. Next: G589.
+
+- 2026-12-06 | Grok | G589 DONE. jump/land/swim soundGain 0.94. vitest g589. Next: G590.
+
+- 2026-12-06 | Grok | G590 DONE. queue cues soundGain 0.94. vitest g590. Next: G591.
+
+- 2026-12-06 | Grok | G591 DONE. hit-wood 0.92 / hit-grass 0.94. vitest g591. Next: G592.
+
+- 2026-12-06 | Grok | G592 DONE. build soundGain 0.94. vitest g592. Next: G593.
