@@ -1,0 +1,131 @@
+/**
+ * B1 K11 — boss encounter rules (pure: no three.js, no DOM, no audio; the root vitest imports it).
+ *
+ * - Boss music: which boss's phase music should play for this phone. It starts within MUSIC_ON_R of an active boss,
+ *   keeps playing to MUSIC_OFF_R (hysteresis, so walking at the edge does not flicker), follows the phase and stops
+ *   when the boss is calmed / defeated / gone. The tracks are the existing A3 `boss_<id>_music_1..3`, played through
+ *   client/src/audio/a3-music.ts `BossMusic` (written for B1, never called before K11).
+ * - Name card: the first time this phone meets a boss (per boss id, per session), a RU/EN title line.
+ * - Entrance roar: the first time a met boss turns to approach, it rears up (the motion's phase pose) for ROAR_SEC.
+ */
+export const MUSIC_ON_R = 35;
+export const MUSIC_OFF_R = 50;
+export const ROAR_SEC = 0.9;
+
+/** For tests / e2e (`__tfB1.encounter`). */
+export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0 };
+
+export interface EncounterBoss {
+  uid: string;
+  id: string;
+  x: number;
+  z: number;
+  mode: string;
+  phase: number;
+}
+
+/** Bosses that are no longer a fight: their music stops (the victory / calm sound plays instead). */
+export const quiet = (mode: string): boolean => mode === 'calmed' || mode === 'defeated';
+
+export interface MusicPick {
+  uid: string;
+  id: string;
+  phase: 1 | 2 | 3;
+}
+
+/** The boss whose music should play now (null: none). `current` is the uid playing so far. */
+export function pickMusic(bosses: readonly EncounterBoss[], me: { x: number; z: number }, current: string | null): MusicPick | null {
+  const pick = (b: EncounterBoss): MusicPick => ({ uid: b.uid, id: b.id, phase: (b.phase >= 3 ? 3 : b.phase >= 2 ? 2 : 1) as 1 | 2 | 3 });
+  if (current) {
+    const b = bosses.find((x) => x.uid === current);
+    if (b && !quiet(b.mode) && Math.hypot(b.x - me.x, b.z - me.z) <= MUSIC_OFF_R) return pick(b);
+  }
+  let best: EncounterBoss | null = null;
+  let bd = MUSIC_ON_R;
+  for (const b of bosses) {
+    if (quiet(b.mode)) continue;
+    const d = Math.hypot(b.x - me.x, b.z - me.z);
+    if (d <= bd) {
+      bd = d;
+      best = b;
+    }
+  }
+  return best ? pick(best) : null;
+}
+
+/** Title-card names (RU / EN), from the story canon (journal, q1 names). */
+export const BOSS_TITLES: Readonly<Record<string, readonly [string, string]>> = {
+  boss_il: ['Ил, старый сом', 'Il, the old catfish'],
+  boss_tinnik: ['Тинник, хозяин тины', 'Tinnik, keeper of the mud'],
+  boss_breakwood: ['Дух Бурелома', 'The Breakwood spirit'],
+  boss_thorn_queen: ['Королева Шипов', 'The Thorn Queen'],
+  boss_murk_guardian: ['Страж Хмари', 'The Murk Guardian'],
+  boss_artel_golem: ['Голем Артели', 'The Crew golem'],
+  boss_python_king: ['Король питонов', 'The Python King'],
+  boss_hermit_crab: ['Краб-отшельник', 'The hermit crab'],
+  boss_captain_soot: ['Капитан Сажа', 'Captain Soot'],
+  boss_soot_murk: ['Сажа и Морок', 'Soot and the Murk'],
+  boss_dark_deer: ['Тёмный олень', 'The dark deer'],
+  boss_squall: ['Шквал', 'Squall'],
+  boss_white_elk: ['Белый олень', 'The White Elk'],
+  boss_mirror_keeper: ['Хранитель Зеркал', 'The Mirror Keeper'],
+  boss_lost_lights_turtle: ['Черепаха потерянных огней', 'The Lost Lights Turtle'],
+};
+
+/**
+ * The title line for a first meeting. Family / Classic say what to do (calm), Hardcore only names the boss —
+ * the game never asks a child to fight.
+ */
+export function titleLine(id: string, ru: boolean, gentle: boolean): string {
+  const t = BOSS_TITLES[id];
+  const name = t ? (ru ? t[0] : t[1]) : id;
+  if (!gentle) return name;
+  return ru ? `${name} — успокой его вместе` : `${name} — calm it together`;
+}
+
+/**
+ * Per-phone encounter memory: which bosses this phone has met (name card shown) and which still owe their entrance
+ * roar. `step` returns what to show this frame; pure apart from its own sets.
+ */
+export class Encounters {
+  private readonly met = new Set<string>();
+  private readonly roared = new Set<string>();
+  private readonly roar = new Map<string, number>();
+  private readonly starts = new Set<string>();
+
+  /** Call once per boss per frame. Returns the boss id to announce now (name card), else null. */
+  meet(b: EncounterBoss, me: { x: number; z: number }): string | null {
+    if (this.met.has(b.id) || quiet(b.mode)) return null;
+    if (Math.hypot(b.x - me.x, b.z - me.z) > MUSIC_ON_R) return null;
+    this.met.add(b.id);
+    return b.id;
+  }
+
+  /** The mode the body motion should play: 'phase' (rear-up roar) during the entrance, else the boss's own mode. */
+  motionMode(b: EncounterBoss, dt: number): string {
+    let left = this.roar.get(b.uid);
+    if (left === undefined && this.met.has(b.id) && !this.roared.has(b.uid) && b.mode === 'approach') {
+      this.roared.add(b.uid);
+      this.starts.add(b.uid);
+      left = ROAR_SEC;
+    }
+    if (left === undefined) return b.mode;
+    left -= dt;
+    if (left <= 0 || b.mode !== 'approach') {
+      this.roar.delete(b.uid);
+      return b.mode;
+    }
+    this.roar.set(b.uid, left);
+    return 'phase';
+  }
+
+  /** True once, on the frame the entrance roar starts (to play the boss's existing phase-change sound). */
+  takeRoarStart(uid: string): boolean {
+    return this.starts.delete(uid);
+  }
+
+  /** Forget bosses that left (their uid can come back as a new spawn). */
+  keep(alive: ReadonlySet<string>): void {
+    for (const uid of this.roar.keys()) if (!alive.has(uid)) this.roar.delete(uid);
+  }
+}

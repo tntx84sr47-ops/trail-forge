@@ -24,6 +24,10 @@ import { showCaptureHint, showJacHint } from './capture-hints';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
+import { BossMusic } from '../audio/a3-music';
+import { audioEngine } from '../audio/engine';
+import { Encounters, encounterStats, pickMusic, titleLine } from './boss-encounter';
+import { getLocale } from '../i18n';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -56,6 +60,11 @@ export class BossRender {
   readonly strike: StrikeButton;
   /** B1 K4: dungeon room banner (DOM). */
   readonly banner = new DungeonBanner();
+  /** B1 K11: name card, entrance roar and boss music by phase (existing A3 tracks through a3-music BossMusic). */
+  private readonly enc = new Encounters();
+  private readonly music = new BossMusic();
+  private musicUid: string | null = null;
+  private musicKey = '';
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -151,7 +160,21 @@ export class BossRender {
       const atk = b.cur ? bdef?.attacks.find((x) => x.id === b.cur) : undefined;
       const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele) : Math.max(HARDCORE_MIN_TELE, atk.teleHC)) : 0;
       const size = (bdef?.height ?? (v.group.userData.motionSize as number) ?? 3) / 3;
-      const pose = this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
+      // B1 K11: first meeting → RU/EN name card; the first approach after it → an entrance roar (rear-up + phase sound)
+      const me = state.player.position;
+      if (this.enc.meet(b, me)) {
+        const line = titleLine(b.id, getLocale() === 'ru', gentle(state));
+        this.banner.say(line);
+        encounterStats.cards++;
+        encounterStats.lastCard = line;
+      }
+      const bodyMode = this.enc.motionMode(b, dt);
+      if (this.enc.takeRoarStart(b.uid)) {
+        encounterStats.roars++;
+        const roar = (SOUNDS[b.id] ?? []).find((x) => x.endsWith('_phase_change') && isA3(x));
+        if (roar && isA3(roar)) a3Player.play(roar, { position: { x: sp.x, y: sp.y + 1.5, z: sp.z } });
+      }
+      const pose = this.motion.step(b.uid, 'boss', bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
       if (pose.dust > 0 && this.dustFn && air < 0.3) {
         // OD-2b: dust where the feet or the blow meet the ground (Squall in the air raises none)
         const sn = Math.sin(sp.yaw), cs = Math.cos(sp.yaw);
@@ -178,6 +201,20 @@ export class BossRender {
     }
     this.motion.sweep();
     this.motion.tick(dt);
+    this.enc.keep(alive);
+    // B1 K11: boss music by phase — only on a change (BossMusic.sync prepares and layers the tracks itself)
+    const pick = pickMusic(bosses, state.player.position, this.musicUid);
+    const key = pick ? `${pick.id}:${pick.phase}` : '';
+    // BossMusic remembers the boss/phase even when nothing could play: wait until audio is unlocked (first tap)
+    const audible = audioEngine.ctx?.state === 'running';
+    if (key !== this.musicKey && (audible || !pick)) {
+      this.musicKey = key;
+      this.musicUid = pick?.uid ?? null;
+      if (pick) void this.music.sync(pick.id, pick.phase, state.seed);
+      else this.music.stop();
+      encounterStats.music = key;
+      encounterStats.musicChanges++;
+    }
     this.smooth.keep(alive);
     for (const [uid, v] of this.views) {
       if (alive.has(uid)) continue;
@@ -195,6 +232,7 @@ export class BossRender {
   }
 
   dispose(): void {
+    this.music.stop();
     for (const v of this.views.values()) v.dispose();
     this.views.clear();
     this.stations.dispose();
