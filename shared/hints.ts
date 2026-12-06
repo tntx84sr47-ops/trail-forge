@@ -183,7 +183,7 @@ export function hintsFor(state: GameState, playerId: string, locale: 'ru' | 'en'
     if (labor > 0 && state.labor.points < labor) continue;
     const icon = recipeIcon(r);
     const gid = r.meta?.goalId as ProgressionGoalId | undefined;
-    const label = gid ? labelOf(gid) : recipeOutputId(r);
+    const label = gid && GOAL_META[gid] ? labelOf(gid) : recipeOutputId(r); // ==== ITEMS ==== I-C1: craft_sleeping_bag goalId "bed" has no GOAL_META (crashed the HUD)
     craftable.push({ recipeId: r.id, id: r.meta?.goalId ?? r.output, icon, label });
   }
 

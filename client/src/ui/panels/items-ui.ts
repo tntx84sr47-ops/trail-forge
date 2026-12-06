@@ -44,6 +44,11 @@ const CSS = `
 .ix-up { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; }
 .ix-up button { min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
 .ix-up button:disabled { opacity: .5; }
+/* I-C1: the Bag-mode clothing strip (gear-strip.ts, fixed at the top) covered the Backpack title and close button:
+   the backpack window starts below the strip while it is shown. */
+#hud:has(#tf-gear:not([hidden])) #panel:has(.inv-sum) {
+  top: calc(max(6px, env(safe-area-inset-top)) + 80px) !important; bottom: auto !important; transform: translateX(-50%) !important;
+  max-height: calc(100dvh - max(6px, env(safe-area-inset-top)) - 80px - max(8px, env(safe-area-inset-bottom))) !important; }
 .ix-sheet { margin-top: 6px; font-size: 13px; line-height: 1.35; opacity: .92; }
 .ix-sheet .k { opacity: .75; }
 .ix-piece { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
