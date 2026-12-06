@@ -115,8 +115,10 @@ export function e1Signature(game: GameApi): string {
   for (const k in s.players) h = hashInto(h, k);
   h = hashInto(h, exchangeCandidates(s));
   h = hashInto(h, s.player.mounted);
-  // G226: harvest banner / row tint must refresh when the calendar flips
-  h = hashInto(h, seasonalBias(Date.now(), s.mapId).harvest ? 1 : 0);
+  // G226/G230: liveops banner bits must refresh when the calendar flips
+  const biasSig = seasonalBias(Date.now(), s.mapId);
+  h = hashInto(h, biasSig.harvest ? 1 : 0);
+  h = hashInto(h, biasSig.lanternWeek ? 1 : 0);
   // G229: deliver-ready pulse on packs tab
   h = hashInto(h, packDestGuide(s)?.phase ?? '');
   return h.toString(36);
@@ -168,9 +170,9 @@ function goodsHtml(game: GameApi, villageId: string): string {
   const bias = seasonalBias(Date.now(), s.mapId);
   const liveops = seasonalLiveopsChip(bias);
   const locChip = getLocale() === 'ru' ? 'ru' : 'en';
-  const harvestNote =
-    liveops?.kind === 'harvest'
-      ? `<p class="mk-liveops harvest" data-liveops="harvest">${esc(liveopsChipText(liveops, locChip))}</p>`
+  const liveopsNote =
+    liveops?.kind === 'harvest' || liveops?.kind === 'lantern'
+      ? `<p class="mk-liveops ${liveops.kind}" data-liveops="${liveops.kind}">${esc(liveopsChipText(liveops, locChip))}</p>`
       : '';
   const rows = marketRows(s, villageId)
     .map((r) => {
@@ -197,7 +199,7 @@ function goodsHtml(game: GameApi, villageId: string): string {
     })
     .join('');
   const treasury = `<p class="mk-note" data-treasury>${esc(fill(t('market.treasury'), { coins: Math.floor(m.stock.coins) }))}</p>`; // ITEMS E0
-  return `${qtyChips()}${harvestNote}<p class="mk-note">${esc(fill(t('market.fee'), { n: Math.round(SPREAD * 100) }))}</p>${treasury}${rows}`;
+  return `${qtyChips()}${liveopsNote}<p class="mk-note">${esc(fill(t('market.fee'), { n: Math.round(SPREAD * 100) }))}</p>${treasury}${rows}`;
 }
 
 function routeLine(game: GameApi, r: ReturnType<typeof packRoutes>[number]): string {

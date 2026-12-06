@@ -774,3 +774,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G228 DONE. HapticReason horse + Sfx.pulse on living warn edge. vitest g228. Next: G229.
 
 - 2026-12-06 | Grok | G229 DONE. Market Deliver button ready pulse from packDestGuide; e1Signature phase bit. vitest g229. Next: G230.
+
+- 2026-12-06 | Grok | G230 DONE. Market goods lantern-week liveops banner + CSS; e1Signature lantern bit. vitest g230. Next: G231.

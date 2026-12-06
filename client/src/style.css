@@ -1336,6 +1336,12 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   border: 1px solid rgba(160, 200, 90, .55);
   color: #e8f8c8;
 }
+/* G230: lantern week presence in the market (ambience cue, not quote mul) */
+.mk-liveops.lantern {
+  background: rgba(180, 140, 60, .22);
+  border: 1px solid rgba(220, 180, 90, .55);
+  color: #fff1c9;
+}
 .mk-row.harvest {
   background: rgba(120, 160, 60, .12);
   border: 1px solid rgba(160, 200, 90, .28);

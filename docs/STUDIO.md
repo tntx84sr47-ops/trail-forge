@@ -72,7 +72,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 38. ~~G227~~ Living-mount warn chip pulse **DONE**
 39. ~~G228~~ Living-mount warn haptic **DONE**
 40. ~~G229~~ Market Deliver ready pulse **DONE**
-41. **G230** Next Phase D polish — next
+41. ~~G230~~ Market lantern-week banner **DONE**
+42. **G231** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
