@@ -6,7 +6,8 @@ Updated 2026-12-05 after owner: UI junk vs top games + **sound/music at 1/100**.
 
 **Shipped G158–G159:** Bag-only gear strip; panel-open clears play chrome; chat dock 3 lines; FPS `?perf=1`; painted gear placeholders.
 
-**Still open:** full icon atlas for orbs/hotbar; PanelIds → Play/Bag/Map/Social shells; chat World/Party tabs.
+**Shipped G169:** hotbar/orbs via `icon-atlas.ts` (painted gi, no emoji); PanelIds → bag/map/social/system shells (`data-shell`).  
+**Still open:** chat World/Party tabs; more dedicated knife/jump PNGs (aliases for now).
 
 ## 2. Audio / music (was ~1/100)
 

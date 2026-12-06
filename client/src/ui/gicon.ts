@@ -16,7 +16,15 @@ const PNG = new Set(
   ).split(' '),
 );
 /** Ids that differ from the picture's file name. */
-const ALIAS: Record<string, string> = { door_lock: 'door' };
+const ALIAS: Record<string, string> = {
+  door_lock: 'door',
+  // G169: tool aliases until dedicated painted icons land
+  knife: 'sickle',
+  spoon: 'wood',
+  pestle: 'stone',
+  scraper: 'scrap',
+  needle: 'bandage',
+};
 const EXTRA = new Set(['fist', 'talk', 'horse', 'recipe', 'spark', 'heart', 'bolt', 'bag', 'star', 'tent', 'campfire', 'mount', 'pin', 'map']);
 
 const emojiToId = new Map<string, string>();

@@ -281,6 +281,32 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   z-index: 8;
   pointer-events: auto;
 }
+/* G169: panel shells — subtle rim so Bag/Map/Social/System read as families */
+#panel[data-shell='bag'] .pn-card,
+#panel[data-shell='bag'] .dialog-sheet {
+  box-shadow: 0 0 0 1px rgba(180, 150, 90, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+#panel[data-shell='map'] .pn-card {
+  box-shadow: 0 0 0 1px rgba(90, 140, 170, 0.4), 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+#panel[data-shell='social'] .pn-card,
+#panel[data-shell='social'] .dialog-sheet {
+  box-shadow: 0 0 0 1px rgba(140, 110, 170, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+#panel[data-shell='system'] .pn-card {
+  box-shadow: 0 0 0 1px rgba(120, 130, 120, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+.hotbar .hb .gi,
+.hotbar .hb .it-ico {
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+.hotbar .hb-empty,
+.hotbar .hb-miss {
+  opacity: 0.45;
+  font: 700 16px Outfit, sans-serif;
+}
 #hud.panel-open .topbar,
 #hud.panel-open .top-actions {
   z-index: 9;

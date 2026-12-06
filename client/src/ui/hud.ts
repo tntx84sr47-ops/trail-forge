@@ -9,6 +9,7 @@ import { t, has, getLocale, setLocale, type Locale } from '../i18n';
 import ivaJournal from '../../../data/story/journal.json';
 import { ITEMS } from '../data/items';
 import { gi, ico, esc, itemIco, iconizeText } from './gicon';
+import { hotbarIconHtml, orbIconHtml, panelShell } from './icon-atlas'; // G169
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
 import { buildablePic, recipePic, recipePicId, recipeWipPic } from './building-art';
@@ -269,7 +270,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim" hidden></button>
       <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
       <button type="button" class="orb attack" data-btn="action" data-i18n-aria="btn.action" aria-label="Action">
-        <span class="orb-ico" id="actionIco">${gi('fist')}</span>
+        <span class="orb-ico" id="actionIco">${orbIconHtml('action')}</span>
         <span class="orb-cap" id="actionCap" hidden></span>
         <svg class="orb-ring" viewBox="0 0 84 84" aria-hidden="true"><circle id="actionRing" cx="42" cy="42" r="36" /></svg>
       </button>
@@ -2518,6 +2519,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
     panelEl.dataset.hero = p === 'hero' ? '1' : '';
     panelEl.dataset.craft = p === 'craft' || p === 'blueprints' ? '1' : '';
+    // G169: Play/Bag/Map/Social/System chrome shells
+    const shell = panelShell(p);
+    if (shell) panelEl.dataset.shell = shell;
+    else delete panelEl.dataset.shell;
+    root.dataset.shell = shell ?? '';
     root.classList.toggle('craft-open', p === 'craft' || p === 'blueprints');
     if (!p || p === 'menu' || p === 'pause') {
       panelEl.hidden = true;
@@ -3289,10 +3295,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const sig = `${game.state.hotbar.join(',')}|${game.state.hotbarIndex}`;
     if (!force && sig === lastHotbarSig) return;
     lastHotbarSig = sig;
+    // G169: atlas icons (itemIco / grade frame), never raw emoji in the hotbar
     hotbarEl.innerHTML = game.state.hotbar
       .map((id, i) => {
         const on = i === game.state.hotbarIndex ? 'on' : '';
-        return `<button type="button" class="hb ${on}" data-h="${i}">${id ? ico(ITEMS[id].icon) : '·'}<i>${i + 1}</i></button>`;
+        const q = id ? game.state.inventory.find((s) => s.id === id) : null;
+        return `<button type="button" class="hb ${on}" data-h="${i}">${hotbarIconHtml(id, q)}<i>${i + 1}</i></button>`;
       })
       .join('');
     hotbarEl.querySelectorAll('[data-h]').forEach((b) => {

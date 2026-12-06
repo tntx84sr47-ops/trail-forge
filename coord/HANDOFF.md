@@ -655,4 +655,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G168 horse living DONE (studio goal). stamina+hunger drain/regen; Dash costs stamina; living mul slows; feed meat/fiber/hide/wood; Hardcore can down+dismount, Family floors HP=1; mounted hits go to horse. vitest g168. Next: icon atlas/HUD shells. Suggestions: hay item id later; show feed picker if several foods.
 
+- 2026-12-06 | Grok | G169 icon atlas + HUD shells DONE. icon-atlas.ts: PANEL_SHELL bag/map/social/system, hotbarIconHtml/orbIconHtml; hud hotbar uses atlas; data-shell chrome; knife→sickle aliases. vitest g169. Next: G170 post contrast. Suggestions: chat World/Party tabs; paint knife/jump icons.
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.
