@@ -7,6 +7,7 @@
  * ride ~9 m/s, pack slows hard; whistle/summon then mount nearby.
  */
 import type { GameState, HorseState } from './types.ts';
+import { ITEMS, type ItemId } from './data.ts';
 import { HORSE_CALL_MAX } from './travel.ts';
 import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';
@@ -68,13 +69,19 @@ function reweigh(h: HorseState): void {
   h.bagWeight = (h.bag ?? []).reduce((n, r) => n + horseItemWeight(r.id, r.qty), 0);
 }
 
+function isItemId(item: string): item is ItemId {
+  return Object.hasOwn(ITEMS, item);
+}
+
 /** Move qty of item from the player bag into the horse saddlebag. */
 export function horseBagPut(state: GameState, item: string, qty: number): { ok: boolean; reason?: string } {
   const h = tamedHorse(state);
   if (!h) return { ok: false, reason: 'no_horse' };
   ensureHorseAa(h);
   const n = Math.floor(qty);
-  if (n <= 0 || itemQty(state.inventory, item) < n) return { ok: false, reason: 'need' };
+  if (!isItemId(item) || !Number.isSafeInteger(n) || n <= 0 || itemQty(state.inventory, item) < n) {
+    return { ok: false, reason: 'need' };
+  }
   const addW = horseItemWeight(item, n);
   if ((h.bagWeight ?? 0) + addW > AA_HORSE.bagWeightMax + 0.01) return { ok: false, reason: 'heavy' };
   if ((h.bag?.length ?? 0) >= AA_HORSE.bagSlots && !h.bag!.some((r) => r.id === item)) return { ok: false, reason: 'full' };
@@ -90,7 +97,9 @@ export function horseBagTake(state: GameState, item: string, qty: number): { ok:
   if (!h?.bag) return { ok: false, reason: 'no_horse' };
   ensureHorseAa(h);
   const n = Math.floor(qty);
-  if (n <= 0 || itemQty(h.bag, item) < n) return { ok: false, reason: 'need' };
+  if (!isItemId(item) || !Number.isSafeInteger(n) || n <= 0 || itemQty(h.bag, item) < n) {
+    return { ok: false, reason: 'need' };
+  }
   if (!takeItem(h.bag, item, n)) return { ok: false, reason: 'need' };
   addItem(state.inventory, item, n);
   reweigh(h);

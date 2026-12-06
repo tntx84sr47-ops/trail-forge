@@ -303,7 +303,7 @@ export interface HorseState {
   hp?: number;
   maxHp?: number;
   /** G157: saddlebag (weight-capped personal stash on the horse). */
-  bag?: { id: string; qty: number; g?: number }[];
+  bag?: InvStack[];
   bagWeight?: number;
 }
 

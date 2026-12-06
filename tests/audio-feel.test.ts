@@ -15,6 +15,9 @@ describe('A1 feel, preferences and safety',()=>{
     const e=new AudioEngine();e.reserveBeds(3);e.configure(1,false,false,false,false);expect(e.voices.limit+e.continuousVoices).toBe(8);e.configure(1,false,false,true,false);expect(e.voices.limit+e.continuousVoices).toBe(4);
   });
   it('validates persisted bus gains and does not persist master/mute in mix',()=>{
-    expect(parseMix('bad json')).toEqual(DEFAULT_MIX);expect(parseMix('{"effects":5,"music":-2,"ambience":"bad","master":0.5}')).toEqual({effects:1,music:0,ambience:.8});
+    expect(parseMix('bad json')).toEqual(DEFAULT_MIX);
+    expect(parseMix('{"effects":5,"music":-2,"ambience":"bad","master":0.5}')).toEqual({
+      effects:1,music:0,ambience:DEFAULT_MIX.ambience,
+    });
   });
 });
