@@ -76,8 +76,8 @@ export function soundGain(n:SoundName):number {
   if(n==='thunder')return .58;
   // G479/G561: horse dash whoosh presence
   if(n==='horse-dash')return .94;
-  // G299/G478/G520/G569: telegraph stings a notch louder for phone combat readability
-  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .9;
+  // G299/G478/G520/G569/G632: telegraph stings a notch louder for phone combat readability
+  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .92;
   // G220/G500/G558: haul approach stings a notch above default SFX so near/ready reads on phone
   if(n==='pack-near'||n==='pack-ready')return .96;
   // G235/G489/G561: villager wave hello a bit louder under the compressor (WORLD N3)
@@ -148,8 +148,8 @@ export function soundGain(n:SoundName):number {
   if(n==='spot-shore')return .76;
   // G404/G538/G609: campfire spot a notch above generic diegetic spots
   if(n==='spot-fire')return .76;
-  // G318/G550: diegetic spot ambience presence under compressor
-  if(n.startsWith('spot-'))return .7;
+  // G318/G550/G628: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .72;
   // G460/G539/G551/G618: bed cicadas a notch above bed-night floor
   if(n==='bed-cicadas')return .8;
   // G319/G551/G618: night bed cicada/chirp presence under compressor
@@ -200,19 +200,20 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-deer')return .78;
   // G499/G552/G620: animal-small a notch above fauna floor
   if(n==='animal-small')return .76;
-  // G323/G562: fauna call presence under compressor
-  if(n.startsWith('animal-'))return .72;
+  // G323/G562/G630: fauna call presence under compressor
+  if(n.startsWith('animal-'))return .74;
   // G324/G518/G611: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .76;
-  // G337/G571: music pads a notch louder under the compressor (leads stay above)
-  if(n.startsWith('music-pad-'))return .56;
+  // G337/G571/G629: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .58;
   // G338/G528/G611: hoof presence under compressor (still below step + living-mount specials)
   if(n.startsWith('hoof-'))return .74;
   // G341/G532/G612: generic horse-* floor above hoof (specials stay louder via early returns)
   if(n.startsWith('horse-'))return .76;
   // G193/G572: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .5;
-  return .82;
+  // G631: default toast / untagged SFX floor under compressor
+  return .84;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
   const [seconds,frequency,endFrequency,noise,notes]=SOUNDS[name] as Recipe;

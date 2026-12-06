@@ -100,6 +100,10 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 }
 .lvl-row { font-size: 12px; color: rgba(238,243,234,.88); }
 .lvl-row b { color: var(--accent); font-size: 14px; }
+/* G624: phone — level number readable beside vitals */
+@media (max-width: 420px) {
+  .lvl-row b { font-size: 13px; }
+}
 .bar {
   position: relative; height: 14px; border-radius: 999px; overflow: hidden;
   background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.14);
@@ -238,6 +242,11 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 @media (max-width: 420px) {
   .hint-miss { font-size: 11px; }
   .hint-craft { width: 28px; height: 28px; font-size: 15px; }
+}
+/* G623: phone — craft hint empty/ok contrast */
+@media (max-width: 420px) {
+  .hint-empty { opacity: .55; }
+  .hint-ok { font-weight: 700; }
 }
 .goal-only { font-size: 18px; line-height: 1; }
 /* G545: phone — goal-only glyph clears cloud chrome */
@@ -1453,6 +1462,12 @@ button.squish { scale: .9; }
 .presence-tri.lg { position: static; display: inline-block; transform: none; border-left-width: 9px; border-right-width: 9px; border-bottom-width: 16px; flex: none; }
 .presence-tri.lg.online { border-bottom-color: #3dcf7a; }
 .presence-tri.lg.offline { border-bottom-color: #8a9488; opacity: .8; }
+/* G627: phone — legend presence triangle compact */
+@media (max-width: 420px) {
+  .presence-tri.lg {
+    border-left-width: 7px; border-right-width: 7px; border-bottom-width: 13px;
+  }
+}
 .speech-bubble.remote { transform: translate(-50%, -100%); }
 .tg-hint, .tg-status, .tg-err, .tg-label { margin: 6px 0; font-size: 15px; }
 .tg-status { color: #ffd98a; }
@@ -2071,11 +2086,21 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   .mk-best { font-size: 12px; }
 }
 .mk-ic .gi { width: 32px; height: 32px; }
+/* G626: phone — market icon glyph compact */
+@media (max-width: 420px) {
+  .mk-ic .gi { width: 28px; height: 28px; }
+}
 .mk-nm { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .mk-nm small { opacity: .7; font-size: 12px; }
 .mk-tr { font-style: normal; font-size: 12px; font-weight: 700; }
 .mk-tr.up { color: #ff9a7a; }
 .mk-tr.down { color: #8fe0a0; }
+/* G625: phone — market name / trend denser */
+@media (max-width: 420px) {
+  .mk-nm { font-size: 13px; }
+  .mk-nm small { font-size: 11px; }
+  .mk-tr { font-size: 11px; }
+}
 .mk-b { min-height: 44px; min-width: 76px; padding: 4px 10px; border-radius: 10px; font-weight: 700; line-height: 1.1; background: rgba(255,255,255,.1); color: var(--ink); border: 1px solid rgba(255,255,255,.2); }
 .mk-b small { font-size: 12px; font-weight: 600; opacity: .85; }
 /* G603: phone — market action buttons denser */

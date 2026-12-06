@@ -1566,3 +1566,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G621 DONE. music-melody/percussion soundGain 0.72. vitest g621. Next: G622.
 
 - 2026-12-06 | Grok | G622 DONE. thunder 0.58 / heartbeat 0.5. vitest g622. Next: G623.
+
+- 2026-12-06 | Grok | G623 DONE. Phone hint-empty/ok contrast. vitest g623. Next: G624.
+
+- 2026-12-06 | Grok | G624 DONE. Phone lvl-row denser. vitest g624. Next: G625.
+
+- 2026-12-06 | Grok | G625 DONE. Phone mk-nm/tr denser. vitest g625. Next: G626.
+
+- 2026-12-06 | Grok | G626 DONE. Phone mk-ic compact. vitest g626. Next: G627.
+
+- 2026-12-06 | Grok | G627 DONE. Phone presence-tri.lg compact. vitest g627. Next: G628.
+
+- 2026-12-06 | Grok | G628 DONE. spot-* floor soundGain 0.72. vitest g628. Next: G629.
+
+- 2026-12-06 | Grok | G629 DONE. music-pad-* floor soundGain 0.58. vitest g629. Next: G630.
+
+- 2026-12-06 | Grok | G630 DONE. animal-* floor soundGain 0.74. vitest g630. Next: G631.
+
+- 2026-12-06 | Grok | G631 DONE. ui-toast / default SFX floor 0.84. vitest g631. Next: G632.
+
+- 2026-12-06 | Grok | G632 DONE. tele-* soundGain 0.92. vitest g632. Next: G633.

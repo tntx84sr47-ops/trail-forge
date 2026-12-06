@@ -574,7 +574,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 431. ~~G620~~ animal-small presence **DONE**  
 432. ~~G621~~ music lead presence **DONE**  
 433. ~~G622~~ thunder/heartbeat presence **DONE**  
-434. **G623** next Phase D polish — next
+434. ~~G623~~ phone hint-empty/ok CSS **DONE**  
+435. ~~G624~~ phone lvl-row CSS **DONE**  
+436. ~~G625~~ phone mk-nm/tr CSS **DONE**  
+437. ~~G626~~ phone mk-ic CSS **DONE**  
+438. ~~G627~~ phone presence-tri.lg CSS **DONE**  
+439. ~~G628~~ spot floor presence **DONE**  
+440. ~~G629~~ music-pad floor presence **DONE**  
+441. ~~G630~~ animal floor presence **DONE**  
+442. ~~G631~~ ui-toast floor presence **DONE**  
+443. ~~G632~~ telegraph presence **DONE**  
+444. **G633** next Phase D polish — next
 
 ---
 
