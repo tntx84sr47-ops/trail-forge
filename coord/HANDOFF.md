@@ -1072,3 +1072,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G374 DONE. village raid/war liveops haptic. vitest g374. Next: G375.
 
 - 2026-12-06 | Grok | G375 DONE. new_game toast level haptic. vitest g375. Next: G376.
+
+- 2026-12-06 | Grok | G376 DONE. Phone/short travel panel clears vitals (signpost). vitest g376. Next: G377.
+
+- 2026-12-06 | Grok | G377 DONE. #panel z-index 10 so pn-x beats bag. vitest g377. Next: G378.
+
+- 2026-12-06 | Grok | G378 DONE. Phone ≤420px travel-row compact. vitest g378. Next: G379.
+
+- 2026-12-06 | Grok | G379 DONE. water-exit edge hit haptic. vitest g379. Next: G380.
+
+- 2026-12-06 | Grok | G380 DONE. animal-wolf soundGain 0.78. vitest g380. Next: G381.

@@ -157,6 +157,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-melody'||n==='music-percussion')return .62;
   // G353: fear call above fauna floor
   if(n==='animal-fear')return .78;
+  // G380: wolf howl above fauna floor (night travel fantasy)
+  if(n==='animal-wolf')return .78;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)

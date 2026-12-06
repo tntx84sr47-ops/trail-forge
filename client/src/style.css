@@ -795,6 +795,38 @@ button.squish { scale: .9; }
 .travel-row b { font-size: 18px; }
 .travel-row i { font-style: normal; background: var(--ok, #5fae5a); color: #08130a; padding: 8px 16px; border-radius: 10px; }
 .travel-row.locked { opacity: .55; grid-template-columns: 1fr auto; }
+/* G376/G377: phone / short landscape — travel (signpost) clears vitals + bag so pn-x stays tappable */
+@media (max-width: 420px), (max-height: 500px) {
+  #hud.panel-open #panel {
+    z-index: 10;
+  }
+  .panel[data-gen="1"] {
+    top: max(52px, calc(env(safe-area-inset-top) + 44px));
+    max-height: calc(100dvh - 64px - env(safe-area-inset-bottom));
+    width: min(520px, 96vw);
+    padding: 8px 10px;
+  }
+  .panel[data-gen="1"] .pn-head h3 {
+    font-size: 16px;
+  }
+  .panel[data-gen="1"] .pn-x {
+    min-width: 48px;
+    min-height: 48px;
+    position: relative;
+    z-index: 2;
+  }
+}
+/* G378: phone — travel rows compact for thumb reach */
+@media (max-width: 420px) {
+  .travel-row {
+    min-height: 48px;
+    padding: 8px 10px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .travel-row b { font-size: 15px; }
+  .travel-row i { padding: 6px 12px; }
+}
 
 /* K5 child mode: only HP/stamina in the HUD, larger hints and toasts */
 #hud.child-mode .lvl-row,

@@ -13,7 +13,9 @@ describe('G323 animal presence gain', () => {
 
   it('raises animals under compressor but below bed floor', () => {
     expect(soundGain('animal-deer')).toBeGreaterThanOrEqual(0.68);
-    expect(soundGain('animal-wolf')).toBe(soundGain('animal-deer'));
+    expect(soundGain('animal-bird')).toBe(soundGain('animal-deer'));
+    // G380: wolf sits above the generic fauna floor
+    expect(soundGain('animal-wolf')).toBeGreaterThan(soundGain('animal-deer'));
     expect(soundGain('bed-night')).toBeGreaterThan(soundGain('animal-deer'));
   });
 });

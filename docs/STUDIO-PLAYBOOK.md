@@ -327,7 +327,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 184. ~~G373~~ native toast haptic **DONE**  
 185. ~~G374~~ village raid toast haptic **DONE**  
 186. ~~G375~~ new-game toast haptic **DONE**  
-187. **G376** next Phase D polish — next
+187. ~~G376~~ phone travel panel CSS **DONE**  
+188. ~~G377~~ panel z-index over bag **DONE**  
+189. ~~G378~~ phone travel-row CSS **DONE**  
+190. ~~G379~~ water-exit haptic **DONE**  
+191. ~~G380~~ wolf presence **DONE**  
+192. **G381** next Phase D polish — next
 
 ---
 

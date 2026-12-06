@@ -45,7 +45,8 @@ export class Sfx {
     if(this.initialized){
       if(st.vitals.level>this.previousLevel){this.play('level-up');haptics.pulse('level');}
       if(st.player.anim==='jump'&&this.previousAnim!=='jump')this.play('jump');
-      if(!st.player.inWater&&this.previousWater)this.play('water-exit');
+      // G379: water exit sting + soft hit haptic
+      if(!st.player.inWater&&this.previousWater){this.play('water-exit');haptics.pulse('hit');}
       // G357: water enter splash + soft hit haptic
       if(st.player.inWater&&!this.previousWater){this.play('splash');haptics.pulse('hit');}
       // G248: mount edge thud + soft horse haptic (pairs with G244/G245 gains)
