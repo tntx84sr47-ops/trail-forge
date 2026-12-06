@@ -120,6 +120,8 @@ export function soundGain(n:SoundName):number {
   if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .88;
   // G294: water splash / exit presence
   if(n==='splash'||n==='water-exit')return .88;
+  // G295: jump / hard land presence
+  if(n==='jump'||n==='land-hard')return .88;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

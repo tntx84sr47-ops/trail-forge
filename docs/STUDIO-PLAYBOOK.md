@@ -246,7 +246,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 103. ~~G292~~ travel presence gain **DONE**  
 104. ~~G293~~ door/chest presence gain **DONE**  
 105. ~~G294~~ splash/water-exit presence gain **DONE**  
-106. **G295** next Phase D polish — next
+106. ~~G295~~ jump/land-hard presence gain **DONE**  
+107. **G296** next Phase D polish — next
 
 ---
 
