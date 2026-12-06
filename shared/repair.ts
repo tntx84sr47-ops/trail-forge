@@ -22,6 +22,7 @@ import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
 import { unlockFromBuilds } from './craft.ts';
 import { craftCancel, craftEnqueue, craftMove } from './craft-queue.ts';
+import { horseBagPutItems, horseBagTakeItems, horseFeedItems, migrateSaddlebags } from './horse-feed.ts';
 import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
 import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
@@ -581,6 +582,12 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return craftCancel(state, cmd.index, env.events); // IQ1 exact refund, finished units kept
     case 'craftMove':
       return craftMove(state, cmd.index, cmd.to); // IQ1 reorder
+    case 'horseFeed':
+      return horseFeedItems(state, cmd.item, env.events); // IQ1b plant fodder only, own nourishment each
+    case 'horseBagPut':
+      return horseBagPutItems(state, cmd.item, cmd.qty, env.events); // IQ1b saddlebag in the player's kg
+    case 'horseBagTake':
+      return horseBagTakeItems(state, cmd.item, cmd.qty, env.events);
     case 'equip': {
       const id = cmd.itemId as ItemId;
       const slot = (ITEMS[id] as { gear?: GearSlot } | undefined)?.gear;
@@ -657,6 +664,7 @@ export function itemsTick(state: GameState, dt: number, events: GameEvent[]): vo
     migrateItems(state); // first tick of this state: uid counter above every existing uid
     riding.set(state, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0, load: playerLoad(state).load }));
     unlockFromBuilds(state); // I6: a loaded world re-derives its opened recipes silently
+    migrateSaddlebags(state); // IQ1b: saddlebags weighed in the player's kg (old saves: once, nothing removed)
     r.nb = state.builds?.length ?? 0;
   }
   // I6: a new station (workbench, furnace) opens its recipes at once

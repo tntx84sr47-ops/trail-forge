@@ -7,6 +7,7 @@ import { migrateItems } from '../repair.ts';
 import { normalizeAllExperience } from '../progression.ts';
 import { cleanBossPay } from '../loot.ts';
 import { cleanCraftQueue } from '../craft-queue.ts';
+import { migrateSaddlebags, restoreSaddlebags } from '../horse-feed.ts';
 
 export function applyItemsSave(state: GameState, partial: Partial<GameState>, clone: <T>(v: T) => T): void {
   if (partial.equipQ && typeof partial.equipQ === 'object') state.equipQ = clone(partial.equipQ);
@@ -16,5 +17,7 @@ export function applyItemsSave(state: GameState, partial: Partial<GameState>, cl
   if (partial.bossPay && typeof partial.bossPay === 'object') state.bossPay = cleanBossPay(clone(partial.bossPay)); // OD-1b
   state.craftQueue = cleanCraftQueue(clone(partial.craftQueue ?? [])); // IQ1: the queue comes from the save (none saved = empty)
   migrateItems(state);
+  restoreSaddlebags(state, partial.horses); // IQ1b: the saddlebag was lost on every reload (only `tamed` came back)
+  migrateSaddlebags(state); // IQ1b: saddlebags in the player's kg, nothing removed
   normalizeAllExperience(state); // PROGRESSION-2: legacy level/fraction kept (30 288/576 → 491/982), never minted
 }

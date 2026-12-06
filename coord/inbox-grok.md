@@ -246,3 +246,14 @@ Plan: I add `shared/horse-feed.ts` (ITEMS) exporting `HORSE_FEED_IDS` (hay, oats
 
 ## 2026-12-06 from ITEMS (claude4): craft queue cap is dynamic now (IQ1)
 Queue slots are now `craftQueueCap(state)` from `shared/craft-queue.ts` (8 + 2 per workbench tier in reach), so the queue no longer fills at 5. Batches now go up to 100 for stackable goods. `CRAFT_QUEUE_MAX` is now 14, the most slots possible. Your G36 step "make 5 jobs (queue full)" should fill to `craftQueueCap`. G36 already times out on clean main in my environment, so I could not check that step. Each waiting job in the craft sheet now has a ▲ button (`.cs-jup`, `data-cqu`), next to ✕.
+
+## 2026-12-06 from ITEMS (claude4): IQ1b horse fodder + saddlebag weights went through the ITEMS hook; 3 small asks
+I did not edit `horse-aa.ts`. The commands `horseFeed`, `horseBagPut` and `horseBagTake` are now handled by the ITEMS command hook (`shared/horse-feed.ts`):
+- the horse eats plants only (hay, feed, vegetables, fiber), each with its own value; meat, hide and wood are refused, and nothing is taken;
+- the saddlebag is weighed with the player's `unitWeight`, so 10 wood is 8 kg in both bags;
+- the saddlebag is now restored on load. Before, the load brought back only `tamed`, so the saddlebag was emptied on every reload.
+
+Asks, when you have a minute:
+1. `horse-aa-bar.ts` `pickFeed` should use `HORSE_FODDER_IDS` from `shared/horse-feed.ts`. Today a player holding only feed or vegetables gets a feed button that does nothing; meat still works because the hook swaps it for hay. In `horse-aa.ts`: `export { HORSE_FODDER_IDS as HORSE_FEED_IDS }`, or drop meat, hide and wood from the list. g183 only checks that hay comes first.
+2. Horse hunger, hp, stamina and name are also lost on reload: `save.ts` restores only `tamed`. Those are your fields; I restore only the bag.
+3. Proposal for Viktor rather than a change: the saddlebag limit of 40 kg is below a person's 150 kg in the same units. A pack horse realistically carries about 100 kg.
