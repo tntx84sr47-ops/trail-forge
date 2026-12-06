@@ -42,6 +42,9 @@ cd client && npm run dev  # :4851, then: npx playwright test tests/e2e/<file>.sp
 
 Hot files (`shared/create-game.ts`, `shared/types.ts`, `shared/index.ts`, `shared/save.ts`, `client/src/main.ts`, `client/src/ui/hud.ts`): logic goes in your own new module; in hot files add only hook lines inside your block `// ==== <LANE> begin/end ====`, max 10 lines per stage, listed in the PR. Never reformat, re-indent or reorder imports.
 
+## Open-source first (owner decision 2026-12-06)
+Before building any system, scan GitHub/npm/CC0 for a proven solution and adopt it behind a thin adapter; record every candidate in `docs/oss/REGISTRY.md`. Licence allowlist, size and offline rules: `docs/OPEN-SOURCE-FIRST.md`. New dependencies = their own PR.
+
 ## Workflow
 1. Work in stages; each stage = one PR to main, small enough to merge the same day. Do the whole queue without waiting for confirmation.
 2. Merge checklist: `git fetch origin main && git rebase origin/main` → full checks above → e2e for your lane + `tests/e2e/t29-smoke.spec.ts` → 956x440 screenshots in `docs/shots/` → squash-merge the PR (if the API refuses, leave the PR green and write "READY TO MERGE #n" in HANDOFF; Viktor merges from his phone).
