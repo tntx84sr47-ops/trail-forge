@@ -645,7 +645,6 @@
   "station.workbench_2": "верстак 2 ур.",
   "station.furnace": "печь",
   "toast.crafted_grade": "Создано: {item} — качество {grade} (0 обычное … 4 легендарное)",
-  "toast.repaired": "Починено",
   "toast.equipped": "Надето",
   "toast.unequipped": "Снято",
   "toast.used": "Готово",
@@ -889,7 +888,7 @@
   "toast.mp_child_unsafe.kid": "Не для детей",
   "toast.collapse.kid": "Часть упала",
   "toast.locked.kid": "Закрыто. Это не твоё",
-  "toast.repaired.kid": "Починено!",
+  "toast.repaired.kid": "Починено",
   "toast.demolished.kid": "Разобрано. Вещи вернулись",
   "toast.lock_on.kid": "Закрыто",
   "toast.lock_off.kid": "Открыто",
@@ -917,7 +916,6 @@
   "toast.bank_rescue.kid": "Воздух кончился. Ты на берегу",
   "toast.drowned.kid": "Фух! Ты проснулся в лагере",
   "toast.crafted_grade.kid": "Готово: {item}, качество {grade}",
-  "toast.repaired.kid": "Починено",
   "toast.equipped.kid": "Надето",
   "toast.unequipped.kid": "Снято",
   "toast.used.kid": "Готово",
@@ -1638,5 +1636,6 @@
   "tutorial.k1": "↙ {move} — идти",
   "tutorial.k2": "↗ Двигай мышью — осмотрись",
   "tutorial.k3": "↘ {use} или левая кнопка мыши — рубить / собирать",
-  "tutorial.k4": "↑ {bag} — сумка"
+  "tutorial.k4": "↑ {bag} — сумка",
+  "keys.padhint": "A  Выбрать    B  Назад    Крестовина / стик  Двигаться"
 }

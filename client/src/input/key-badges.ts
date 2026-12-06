@@ -46,6 +46,16 @@ export function installKeyBadges(root: HTMLElement): void {
     });
   };
   refresh();
+  // footer strip under an open window while a gamepad is the active device
+  const strip = document.createElement('div');
+  strip.id = 'padHint';
+  strip.setAttribute('aria-hidden', 'true');
+  strip.textContent = t('keys.padhint');
+  root.appendChild(strip);
+  const panelEl = root.querySelector<HTMLElement>('#panel');
+  const syncStrip = () => strip.classList.toggle('on', !!panelEl && !panelEl.hidden);
+  if (panelEl) new MutationObserver(syncStrip).observe(panelEl, { attributes: true, attributeFilter: ['hidden'] });
+  syncStrip();
   window.addEventListener('tf-bindings-changed', refresh);
   new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-input'] });
 

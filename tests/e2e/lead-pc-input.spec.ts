@@ -309,6 +309,7 @@ test('gamepad in a window: D-pad moves the focus ring, right on a slider changes
   expect(await page.locator('#cSense.pad-focus').count(), 'slider reached with the D-pad').toBe(1);
   await press(15); // right: slider up
   expect(Number(await page.locator('#cSense').inputValue())).toBeGreaterThan(Number(before));
+  expect(await page.locator('#padHint').isVisible(), 'pad hint strip under the window').toBe(true);
   await page.screenshot({ path: 'docs/shots/lead-pc-padnav-956x440.png' });
   await press(1); // B closes
   await page.waitForTimeout(200);
