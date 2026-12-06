@@ -24,6 +24,29 @@ coord/QA.md: *"COMBAT CQ3 P1: functional gear diversity and skill roles with ITE
 - The crossbow stays Hardcore-only.
 - Shot: docs/shots/cq3-weapon-grade-956x440.png.
 
-## Stage 2 (planned)
-- A measured level × grade table: Hardcore boss time at L1 / 10 / 30 / 60 × common / legendary, with a guard that high level plus legendary never trivialises a boss (lower bound in seconds).
+## Stage 2 — measured level × grade (Hardcore, solo, dodging 60 %, mean of 3 seeds; tests/cq3-level-grade.test.ts)
+Level factor (`meleeLevelMul`, read from PROGRESSION-2 `levelStats`): ×1.00 at L1, ×2.03 at L10, ×3.11 at L30, ×3.78 at L60, ×4.17 at L100. The gain per level falls at every step, so the growth is diminishing, not linear.
+
+| boss | L1 common, s | L1 legendary, s | L60 common, s | L60 legendary, s |
+|---|---|---|---|---|
+| boss_tinnik | 149 | 131 | 36 | 26 |
+| boss_breakwood | 172 | 155 | 44 | 36 |
+| boss_thorn_queen | 195 | 157 | 46 | 37 |
+| boss_murk_guardian | 379 | 306 | 96 | 81 |
+| boss_artel_golem | 132 | 113 | 30 | 26 |
+| boss_python_king | 176 | 156 | 41 | 36 |
+| boss_squall | 237 | 190 | 54 | 49 |
+
+**Verdict:**
+- A legendary weapon saves 10–25 %. It helps but never decides.
+- Level matters most early. At L60 with a legendary axe every fighting boss still takes 26 s or more.
+- No inflation fix is needed.
+
+**Guards:**
+- the per-level gain falls at every step;
+- L100 is less than ×1.15 of L60;
+- legendary takes at least 75 % of the common time;
+- L60 legendary takes at least 20 s.
+
+## Stage 3 (planned)
 - With ITEMS: tool roles (axe = stagger, hammer = armour break, bow = range), and grade on the ITEMS tool sheet (`weaponInfo(id, hardcore, gradeMul)` is ready).

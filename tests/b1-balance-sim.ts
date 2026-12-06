@@ -37,6 +37,8 @@ export interface Cohort {
   /** CQ3 (optional Jacqueline): the AI Jacqueline follows the first member and soothes (companions.ts tick). Default: not ticked
    *  (every K5 number is the no-Jacqueline baseline). */
   jacqueline?: boolean;
+  /** CQ3-2: the first member holds a crafted axe of this grade (0..4); default: the starter axe (= common). */
+  axeGrade?: number;
 }
 export interface FightResult {
   id: string;
@@ -77,6 +79,13 @@ function setup(c: Cohort): { g: Game; ids: string[]; env: { events: GameEvent[];
     v.level = c.level;
     v.maxHp = v.hp = L.maxHp;
     v.maxStamina = v.stamina = L.maxStamina;
+  }
+  if (c.axeGrade !== undefined) {
+    st.inventory = st.inventory.filter((r) => r.id !== 'axe' || r.uid === undefined);
+    st.inventory.push({ id: 'axe', qty: 1, uid: 990001, g: c.axeGrade, dur: 1e6, eq: 1 } as never);
+    const k = st.hotbar.indexOf('axe' as never);
+    st.hotbarIndex = k >= 0 ? k : 0;
+    if (k < 0) st.hotbar[0] = 'axe' as never;
   }
   return { g, ids, env: { events: [], heightAt: g.heightAt } };
 }
