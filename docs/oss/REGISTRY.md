@@ -85,3 +85,4 @@
 | 2026-12-06 | COMBAT | dodge feedback (C-B1j) | (pattern) "perfect dodge" feedback as in action games; no library | n/a | 0 | READ | one rules event + one banner line through the existing DungeonBanner; nothing to adopt |
 | 2026-12-06 | ITEMS | stable supplies: which items a stable takes (I-H1) | — (a table of our own HORSE_FODDER and water skin values) | — | 0 new | REJECT (nothing to adopt) | a 2-row lookup over our own data; no library fits |
 | 2026-12-06 | WORLD | lake shoreline for croc beds | (none) own ray march along heightAt per direction, 720 cached directions | n/a | 0 | REJECT | navmesh/edge-extraction libraries (recast-navigation-js, marching squares) would be heavier than a 1D march over the existing heightAt; same result on server and client |
+| 2026-12-06 | ITEMS | phone polish of the Backpack window (I-C1a) | — (one CSS rule in our own panel stylesheet) | — | 0 new | REJECT (nothing to adopt) | layout fix, no library |
