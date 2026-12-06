@@ -251,7 +251,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 108. ~~G297~~ queue cue presence gain **DONE**  
 109. ~~G298~~ land-soft/swim presence gain **DONE**  
 110. ~~G299~~ telegraph sting presence **DONE**  
-111. **G300** next Phase D polish — next
+111. ~~G300~~ ui-error presence gain **DONE**  
+112. **G301** next Phase D polish — next
 
 ---
 

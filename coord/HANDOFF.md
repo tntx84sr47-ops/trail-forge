@@ -918,3 +918,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G298 DONE. land-soft/swim soundGain 0.85. vitest g298. Next: G299.
 
 - 2026-12-06 | Grok | G299 DONE. tele-* soundGain 0.82. vitest g299. Next: G300.
+
+- 2026-12-06 | Grok | G300 DONE. ui-error soundGain 0.9. vitest g300. Next: G301.
