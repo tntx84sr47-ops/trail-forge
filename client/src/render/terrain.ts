@@ -342,8 +342,10 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
       .replace(
         '#include <normal_fragment_maps>',
         `
-        #ifdef USE_NORMALMAP
+        #ifdef USE_NORMALMAP_TANGENTSPACE
         {
+          // WORLD W-A2: three r15x+ builds \`tbn\` in normal_fragment_begin and dropped perturbNormal2Arb; calling it failed
+          // to compile, the whole ground vanished and only the background and floating grass were left (owner's "blue world")
           vec2 nWp = vTfPos.xz;
           vec3 nG = texture2D(normalMap, nWp / 7.0).xyz * 2.0 - 1.0;
           vec3 nD = texture2D(uDirtNor, nWp / 6.0).xyz * 2.0 - 1.0;
@@ -356,11 +358,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
           }
           vec3 mapN = normalize(nG * max(tfNwG, 0.0) + nD * max(tfNwD, 0.0) + nR * max(tfNwR, 0.0) + nS * max(tfNwS, 0.0));
           mapN.xy *= normalScale;
-          #ifdef USE_TANGENT
           normal = normalize( tbn * mapN );
-          #else
-          normal = perturbNormal2Arb( -vViewPosition, normal, mapN, faceDirection );
-          #endif
         }
         #endif
         `,
@@ -1060,4 +1058,24 @@ export function createBlobShadow(): THREE.Mesh {
   m.name = 'blob-shadow';
   m.renderOrder = 1;
   return m;
+}
+
+/**
+ * WORLD W-A2: the ground must never vanish. If the terrain's shader failed to compile or link on this device (driver,
+ * three.js upgrade, a bad patch), swap in a plain lit green material so the player still stands on visible ground
+ * instead of the sky colour with grass floating in it. Cheap: one property lookup per frame, checked once per program.
+ */
+const terrainChecked = new WeakSet<object>();
+export function ensureTerrainVisible(renderer: THREE.WebGLRenderer, mesh: THREE.Mesh): boolean {
+  const mat = mesh.material as THREE.Material;
+  if (!mat || mat.userData?.tfFallback) return false;
+  const prog = (renderer.properties.get(mat) as { currentProgram?: { diagnostics?: { runnable: boolean } } }).currentProgram;
+  if (!prog || terrainChecked.has(prog)) return false;
+  terrainChecked.add(prog);
+  if (prog.diagnostics?.runnable !== false) return false;
+  console.warn('terrain shader failed to compile: plain ground fallback');
+  const fb = new THREE.MeshLambertMaterial({ color: 0x6f8f4a });
+  fb.userData.tfFallback = true;
+  mesh.material = fb;
+  return true;
 }

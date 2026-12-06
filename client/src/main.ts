@@ -84,6 +84,7 @@ import { createContrastPass, setContrastStrength } from './render/contrast-pass.
 import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 // ==== WORLD begin ====
 import { cullVegetation, cullStats } from './render/world2/sector-cull';
+import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
@@ -1568,6 +1569,7 @@ function frame(now: number) {
   // ==== WORLD begin ====
   cullVegetation(camRig.camera, [grass, trees, undergrowth, reeds]);
   (window as unknown as { __tfCull?: typeof cullStats }).__tfCull = cullStats;
+  ensureTerrainVisible(renderer, terrain); // W-A2: a terrain shader that failed to compile falls back to plain ground
   // ==== WORLD end ====
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
