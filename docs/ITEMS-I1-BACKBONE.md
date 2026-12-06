@@ -42,6 +42,24 @@ Armour stays on the tier-1 scale; COMBAT owns armour balance. All gear is graded
 piece. Craft poses: thread uses twist, strap uses carve, resin uses cook, waxed leather and canvas use scrape, rivets
 use forge, and the gear uses sew.
 
+## Stage 2 — tool upgrades (live)
+| id | from | at | used by |
+|---|---|---|---|
+| iron_rod | 1 ingot → 2 | furnace | tool levels 3, 4, 5 |
+| iron_sheet | 2 ingots → 1 | furnace | tool levels 4, 5 |
+
+Axe, pick and sickle levels (speed ×1 → ×2.5, extra yield up to +60 %) are now reachable: the bag card of a gather tool shows
+the next level's cost and an Upgrade button (`shared/tool-upgrade.ts`, ITEMS command hook). Before, no screen sent the
+command, and the core counted materials over all rows but took them from the first row only, so split stacks gave a free
+level. Now the take is all-or-nothing, and levels 3+ need a working workbench in reach.
+
+| level | cost |
+|---|---|
+| 2 | 20 wood, 10 stone (unchanged) |
+| 3 | 6 plank, 10 stone, 2 iron rod, 2 strap, 1 resin |
+| 4 | 3 iron rod, 1 iron sheet, 8 rivet, 3 strap, 5 hide |
+| 5 | 4 iron rod, 2 iron sheet, 16 rivet, 2 waxed leather, 2 resin |
+
 ## Candidate families — decisions
 | family (count) | decision |
 |---|---|
@@ -54,8 +72,8 @@ use forge, and the gear uses sew.
 | structure, home, workshop, furniture, farming, fishing, provisions, care, craft | I6 and I7 with WORLD; the items arrive together with the station or system that uses them |
 
 ## Next stages (proposals)
-1. **Tools (I2):** sheet and rod from ingots; a field pick and a felling axe with real trade-offs (speed against
-   durability against stamina); repair costs that use rivets and straps.
+1. **Tools (I2, rest):** a field pick and a felling axe with real trade-offs (speed against durability against stamina);
+   repair costs that use rivets and straps.
 2. **With WORLD:** oak and pine trees and copper and tin ore nodes, so that wood species and bronze become real choices
    tied to regions.
 3. **Tack (IQ3):** bridle, harness and pack saddle from strap, rivet and canvas.

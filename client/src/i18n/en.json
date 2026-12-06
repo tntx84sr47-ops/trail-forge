@@ -1567,5 +1567,13 @@
   "craft.desc.canvas_coat": "Warmest coat for wind and rain, lighter than a hide vest.",
   "craft.desc.field_hat": "Wide brim against sun and rain. Warmer than a cloth hat.",
   "craft.desc.work_gloves": "Waxed gloves for hard work. Warm, tough, easy to repair.",
-  "craft.desc.canvas_pack": "Riveted canvas pack: 6 extra bag slots."
+  "craft.desc.canvas_pack": "Riveted canvas pack: 6 extra bag slots.",
+  "item.iron_rod": "Iron rod",
+  "item.iron_sheet": "Iron sheet",
+  "craft.desc.iron_rod": "Two rods drawn from one ingot. Tool shafts, bands and fittings.",
+  "craft.desc.iron_sheet": "Hammered from two ingots. Blades and tool heads for upgrades.",
+  "items.upgrade": "Upgrade to level {lv}",
+  "items.upgrade_max": "Top level",
+  "toast.upgrade_bench": "Tool upgrades from level 3 need a workbench nearby",
+  "toast.upgrade_bench.kid": "Build a workbench to upgrade more"
 }

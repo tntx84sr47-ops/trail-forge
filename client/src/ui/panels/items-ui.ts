@@ -8,7 +8,8 @@
 import type { Game, GameState, InvStack, GearSlot } from '@shared/types.ts';
 import { GEAR, ITEMS, RECIPES, type Recipe } from '@shared/data.ts';
 import { QUALITY_GEAR, GRADE_EFFECT, cumulative, sgOf, sgSpec, sidegradesOf, type Grade, type Sidegrade } from '@shared/quality.ts';
-import { craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
+import { benchInReach, craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
+import { upgradeQuote } from '@shared/tool-upgrade.ts';
 import { levelPower, requiredXp } from '@shared/progression.ts';
 import { carryCapacity } from '@shared/weight.ts';
 import { canResell, resaleQuote, traderNear } from '@shared/resale.ts';
@@ -37,6 +38,11 @@ const CSS = `
 .ix-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ix-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .ix-btns button { min-height: 36px; }
+.ix-up { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; }
+.ix-up button { min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
+.ix-up button:disabled { opacity: .5; }
+.ix-up .ix-cost { display: inline-flex; gap: 2px; align-items: center; font-size: 12px; }
+.ix-up .ix-cost.miss { color: #e88a7a; }
 .cmp { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 10px; align-items: center; }
 .cmp .hd { display: grid; justify-items: center; gap: 4px; }
 .cmp .better { color: #9fe08a; font-weight: 700; }
@@ -86,7 +92,20 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
     <div class="ix-row">${itemIcon(sel, 48)}${itemIcon(sel, 24)}${gradeChip(sel)}${sgChip(sel)} ${by}</div>
     ${bar}
     <div class="ix-btns">${rep}${cmp}${refit}${sell}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
+    ${upgradeHtml(sel, st)}
   </div>`;
+}
+
+/** IQ2 stage 2: a gather tool's next level — cost (missing parts in red) and the Upgrade button; levels 3+ at a workbench. */
+function upgradeHtml(sel: InvStack, st: GameState): string {
+  const q = upgradeQuote(st, sel.id, benchInReach);
+  if (!q) return sel.id === 'axe' || sel.id === 'pick' || sel.id === 'sickle' ? `<div class="ix-up"><small>${esc(t('items.upgrade_max'))}</small></div>` : '';
+  const cost = Object.entries(q.cost)
+    .map(([id, n]) => `<span class="ix-cost${q.missing.includes(id) ? ' miss' : ''}">${itemIcon({ id, qty: n } as InvStack, 24)}${n}</span>`)
+    .join('');
+  const ok = !q.missing.length && q.benchOk;
+  const why = !q.benchOk ? `<small>${esc(t('toast.upgrade_bench'))}</small>` : '';
+  return `<div class="ix-up" data-items-upbox><button type="button" data-items-upgrade="${esc(q.tool)}" ${ok ? '' : 'disabled'}>⬆ ${esc(t('items.upgrade').replace('{lv}', String(q.next)))}</button>${cost}${why}</div>`;
 }
 
 /** The instance this one is compared against: worn gear of the same slot, the tool in hand, or another instance of the same id. */
@@ -276,7 +295,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   };
 
   root.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok],[data-items-refit],[data-items-refit-ok],[data-items-eat],[data-items-fert]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok],[data-items-refit],[data-items-refit-ok],[data-items-eat],[data-items-fert],[data-items-upgrade]') as HTMLElement | null;
     if (!el) {
       if (e.target === ov) close();
       return;
@@ -289,6 +308,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     else if (el.dataset.itemsRefit) open({ kind: 'refit', uid: el.dataset.itemsRefit });
     else if (el.dataset.itemsEat !== undefined) getGame().command({ type: 'eatCrop', g: Number(el.dataset.itemsEat) } as never);
     else if (el.dataset.itemsFert !== undefined) getGame().command({ type: 'farmFertilize' } as never);
+    else if (el.dataset.itemsUpgrade) getGame().command({ type: 'upgradeTool', tool: el.dataset.itemsUpgrade } as never);
     else if (el.dataset.itemsRefitOk) {
       const [uid, sg] = el.dataset.itemsRefitOk.split('|');
       getGame().command({ type: 'itemRefit', uid, sg: sg || null, txId: sellTx() } as never);

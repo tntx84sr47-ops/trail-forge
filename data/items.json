@@ -439,6 +439,16 @@
       "icon": "🧳",
       "stack": 1,
       "gear": "bag"
+    },
+    "iron_rod": {
+      "id": "iron_rod",
+      "icon": "🥢",
+      "stack": 40
+    },
+    "iron_sheet": {
+      "id": "iron_sheet",
+      "icon": "🔲",
+      "stack": 40
     }
   }
 }

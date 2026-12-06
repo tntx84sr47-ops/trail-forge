@@ -18,6 +18,7 @@ import recipesJson from '../data/recipes.json';
 import itemsJson from '../data/items.json';
 import gearJson from '../data/gear.json';
 import plantsJson from '../data/plants.json';
+import balanceJson from '../data/balance.json';
 
 type Recipe = { id: string; output: string; qty: number; cost: Record<string, number>; meta?: Record<string, unknown> };
 const RECIPES = recipesJson as unknown as Recipe[];
@@ -89,9 +90,17 @@ export const CODE_SINKS: Record<string, string> = {
   repair_kit: 'repair',
 };
 
+/** Items spent on gather-tool levels (data/balance.json gather.toolUpgradeCost, shared/tool-upgrade.ts): id → levels. */
+export const UPGRADE_SINKS: Record<string, number[]> = (() => {
+  const out: Record<string, number[]> = {};
+  const costs = (balanceJson as unknown as { gather: { toolUpgradeCost: (Record<string, number> | null)[] } }).gather.toolUpgradeCost;
+  costs.forEach((c, lv) => { for (const id of Object.keys(c ?? {})) (out[id] ??= []).push(lv + 1); });
+  return out;
+})();
+
 export function audit() {
   const R = reach();
-  const consumed = new Set(RECIPES.flatMap((r) => Object.keys(r.cost)));
+  const consumed = new Set([...RECIPES.flatMap((r) => Object.keys(r.cost)), ...Object.keys(UPGRADE_SINKS)]);
   const producedBy = new Map<string, Recipe[]>();
   for (const r of RECIPES) if (crafts(r)) producedBy.set(r.output, [...(producedBy.get(r.output) ?? []), r]);
 
@@ -224,6 +233,7 @@ export function renderGraphMd(): string {
     if (RAW_SOURCES[id]) by.unshift('raw');
     const used = RECIPES.filter((r) => id in r.cost).map((r) => r.id);
     if (CODE_SINKS[id]) used.push(CODE_SINKS[id]!);
+    if (UPGRADE_SINKS[id]) used.push(`tool level ${UPGRADE_SINKS[id]!.join('/')}`);
     const t = a.tier.get(id);
     L.push(`| ${id} | ${t === undefined ? '—' : TIER_NAME[t]} | ${by.join('<br>') || '—'} | ${used.join(', ') || (ITEMS[id]?.tool || ITEMS[id]?.use || id in GEAR ? 'own use' : '—')} |`);
   }

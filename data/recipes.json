@@ -794,5 +794,35 @@
       "unlock": "furnace",
       "cat": "clothes"
     }
+  },
+  {
+    "id": "craft_iron_rod",
+    "output": "iron_rod",
+    "qty": 2,
+    "cost": {
+      "ingot": 1
+    },
+    "meta": {
+      "station": "furnace",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "materials"
+    }
+  },
+  {
+    "id": "craft_iron_sheet",
+    "output": "iron_sheet",
+    "qty": 1,
+    "cost": {
+      "ingot": 2
+    },
+    "meta": {
+      "station": "furnace",
+      "time": 6,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "materials"
+    }
   }
 ]
