@@ -15,7 +15,7 @@
  */
 import { spendMarksman } from './skills.ts';
 import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
-import { lotBuy, lotCancel, lotClaim, lotList } from './orderbook-lots.ts';
+import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } from './orderbook-lots.ts';
 import { jobCancel, jobClaim, jobStart } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
 import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
@@ -549,6 +549,12 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return lotCancel(state, env, cmd as never) === 'ok';
     case 'lotClaim':
       return lotClaim(state, env, cmd as never) === 'ok';
+    case 'lotReq':
+      return lotReq(state, env, cmd as never) === 'ok';
+    case 'lotReqCancel':
+      return lotReqCancel(state, env, cmd as never) === 'ok';
+    case 'lotWatch':
+      return lotWatch(state, env, cmd as never) === 'ok';
     case 'jobStart':
       return jobStart(state, env, cmd as never) === 'ok';
     case 'jobCancel':

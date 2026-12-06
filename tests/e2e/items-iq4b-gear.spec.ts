@@ -80,3 +80,55 @@ test('IQ4b: Gear tab — list, buy from another member, take to bag (956x440, EN
   expect(errs).toEqual([]);
   await browser.close();
 });
+
+test('IQ4c: Want to buy — a request fills from a matching lot, a resting one cancels with a refund, ★ watch (956x440)', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await launch(VP);
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.evaluate(() => localStorage.setItem('tf.uiTier', 'full'));
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const s = tf.state;
+    if (s.story) s.story.card = null;
+    for (let i = 0; i < 70; i++) tf.game.tick(1);
+    const hubId: string = Object.keys(s.market?.book?.car ?? {})[0] ?? s.villages[0].id;
+    const v = s.villages.find((x: { id: string }) => x.id === hubId);
+    s.player.position.x = v.center.x;
+    s.player.position.z = v.center.z;
+    s.player.position.y = tf.game.heightAt(v.center.x, v.center.z) + 1;
+    s.coins = 400;
+    s.slices.kid = { ...(s.slices.kid ?? {}), coins: 0, inventory: [] };
+    s.market.book.lots = [{ id: 'L9101', pid: 'kid', v: hubId, row: { id: 'pick', qty: 1, g: 3, dur: 60, uid: 'U-e2e-p3', by: 'kid' }, price: 80, t: s.simTime, exp: s.simTime + 7200 }];
+  });
+  await page.waitForSelector('#tf-book-chip', { state: 'visible', timeout: 30_000 });
+  await tapSel(page, cdp, '#tf-book-chip');
+  await tapSel(page, cdp, '[data-bk="item"][data-id="gear"]');
+  // any Superior+ pickaxe up to 120 → fills from the 80 lot at once (80 + 1 fee)
+  await page.selectOption('select[data-gear-want="item"]', 'pick');
+  await page.selectOption('select[data-gear-want="g"]', '2');
+  await page.fill('input[data-gear-want="price"]', '120');
+  await tapSel(page, cdp, '[data-bk="gearreq"]');
+  await expect.poll(async () => (await st(page)).coins).toBe(400 - 81);
+  await expect(page.locator('[data-gear="box"]')).toContainText('Pickaxe');
+  // a Legendary axe up to 50: nobody sells one → the request rests (50 + 1 held), Cancel gives it back
+  await page.selectOption('select[data-gear-want="item"]', 'axe');
+  await page.selectOption('select[data-gear-want="g"]', '4');
+  await page.fill('input[data-gear-want="price"]', '50');
+  await tapSel(page, cdp, '[data-bk="gearreq"]');
+  await expect.poll(async () => (await st(page)).coins).toBe(400 - 81 - 51);
+  await expect(page.locator('[data-gear="reqs"] [data-bk="gearreqcancel"]')).toHaveCount(1);
+  // ★ the axe
+  await tapSel(page, cdp, '[data-bk="gearwatch"]');
+  await expect.poll(async () => (await st(page)).market.book.watch?.[(await st(page)).activeId] ?? []).toEqual(['axe']);
+  await expect(page.locator('[data-bk="gearwatch"]')).toHaveText('★');
+  await page.evaluate(() => (document.querySelector('[data-gear="reqs"]') as HTMLElement).scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: 'docs/shots/items-iq4c-want-956x440.png' });
+  await tapSel(page, cdp, '[data-gear="reqs"] [data-bk="gearreqcancel"]');
+  await expect.poll(async () => (await st(page)).coins).toBe(400 - 81);
+  expect(errs).toEqual([]);
+  await browser.close();
+});

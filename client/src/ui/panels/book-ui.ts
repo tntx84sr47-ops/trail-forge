@@ -19,7 +19,7 @@ import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 import { exchangeWhy } from './items-exchange.ts'; // ITEMS I-A1
 import { keepBookScroll, liteBackBtn, liteClick, liteSheetHtml, uiTier } from './items-lite-trade.ts'; // ITEMS I-A2 LITE window
-import { GEAR, gearClick, gearSheetHtml, gearTabBtn } from './items-gear-lots.ts'; // ITEMS IQ4b gear lots
+import { GEAR, gearChange, gearClick, gearSheetHtml, gearTabBtn } from './items-gear-lots.ts'; // ITEMS IQ4b gear lots
 
 export interface BookUi {
   update(game: Game): void;
@@ -93,6 +93,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     render(g);
   });
 
+  for (const t of ['input', 'change']) sheet.addEventListener(t, (ev) => gearChange(ev.target as HTMLElement) && ((sig = ''), render(getGame()))); // ITEMS IQ4c
   sheet.addEventListener('click', (ev) => {
     const el = (ev.target as HTMLElement).closest('[data-bk]') as HTMLElement | null;
     if (!el) return;

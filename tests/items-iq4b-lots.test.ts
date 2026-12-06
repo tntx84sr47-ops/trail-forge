@@ -117,3 +117,80 @@ describe('IQ4b gear lots', () => {
     expect(lotsView(g3.state, g3.state.activeId, hub)).toMatchObject({ lots: [], box: [], recent: [] });
   });
 });
+
+describe('IQ4c gear buy requests and watchlist', () => {
+  const req = (r: RoomSim, pid: string, hub: string, item: string, minG: number, price: number, txId: string) =>
+    r.command(pid, { type: 'lotReq', villageId: hub, item, minG, price, txId } as never);
+
+  it('a resting request fills when a matching lot is listed (at the request price), escrow and fees add up', () => {
+    const { r, s, hub } = room();
+    bag(s, 'dad').push({ id: 'axe' as never, qty: 1, g: 0, dur: 30, uid: 'U-std' });
+    const l0 = ledger(s);
+    // the kid (at the other hub) asks for any Superior+ axe up to 150
+    expect(req(r, 'kid', hub, 'axe', 2, 150, 'q1')).toMatchObject({ ok: true });
+    req(r, 'kid', hub, 'axe', 2, 150, 'q1'); // replay
+    expect(lb(s).lotReqs).toHaveLength(1);
+    expect(acct(s, 'kid')!.coins).toBe(500 - 150 - feeOn(150));
+    expect(lotsView(s, 'dad', hub).reqs[0]).toMatchObject({ item: 'axe', minG: 2, price: 150, mine: false });
+    // a Standard axe does not fill it
+    r.command('dad', { type: 'lotList', villageId: hub, uid: 'U-std', price: 20, txId: 'q2' } as never);
+    expect(lb(s).lotReqs).toHaveLength(1);
+    // the Epic axe at 100 fills it — at 150 (the request was there first)
+    r.command('dad', { type: 'lotList', villageId: hub, uid: AXE.uid, price: 100, txId: 'q3' } as never);
+    expect(lb(s).lotReqs).toHaveLength(0);
+    expect(acct(s, 'kid')!.coins).toBe(500 - 150 - feeOn(150));
+    expect(acct(s, 'dad')!.coins).toBe(100 + 150 - feeOn(150));
+    expect(lotsView(s, 'kid', hub).box.map((x) => x.uid)).toEqual([AXE.uid]);
+    expect(lb(s).lots!.map((l) => l.row.uid)).toEqual(['U-std']);
+    expect(ledgerDiff(l0, ledger(s))).toEqual([]);
+    expect(checkInvariants(s)).toEqual([]);
+  });
+
+  it('a new request fills from the cheapest matching lot at its price and refunds the rest; never from own lots', () => {
+    const { r, s, hub } = room();
+    bag(s, 'dad').push({ id: 'axe' as never, qty: 1, g: 4, dur: 50, uid: 'U-leg' });
+    r.command('dad', { type: 'lotList', villageId: hub, uid: 'U-leg', price: 90, txId: 'n1' } as never);
+    r.command('dad', { type: 'lotList', villageId: hub, uid: AXE.uid, price: 60, txId: 'n2' } as never);
+    // the seller's own request never takes his lots
+    acct(s, 'dad')!.coins = 1000;
+    req(r, 'dad', hub, 'axe', 0, 200, 'n3');
+    expect(lb(s).lots).toHaveLength(2);
+    expect(r.command('dad', { type: 'lotReqCancel', id: lb(s).lotReqs![0]!.id, txId: 'n4' } as never)).toMatchObject({ ok: true });
+    expect(acct(s, 'dad')!.coins).toBe(1000);
+    // the kid asks for Superior+ ≤ 100: the 60 one (grade 3) is cheapest
+    req(r, 'kid', hub, 'axe', 2, 100, 'n5');
+    expect(acct(s, 'kid')!.coins).toBe(500 - 60 - feeOn(60));
+    expect(lb(s).lots!.map((l) => l.row.uid)).toEqual(['U-leg']);
+    expect(lb(s).lotReqs).toHaveLength(0);
+    expect(checkInvariants(s)).toEqual([]);
+  });
+
+  it('expiry refunds the whole escrow; bad items / grades refused; open lots + requests share the cap', () => {
+    const { r, s, hub } = room();
+    expect(req(r, 'kid', hub, 'wood', 0, 5, 'b1').ok).toBe(false); // not gear
+    expect(req(r, 'kid', hub, 'axe', 5, 5, 'b2').ok).toBe(false);
+    expect(req(r, 'kid', hub, 'axe', 0, 9999, 'b3').ok).toBe(false); // not enough coins
+    r.command('kid', { type: 'lotReq', villageId: hub, item: 'pick', minG: 1, price: 40, ttl: 60, txId: 'b4' } as never);
+    for (let i = 0; i < 90 * 20; i++) r.advance(0.05);
+    expect(lb(s).lotReqs).toHaveLength(0);
+    expect(acct(s, 'kid')!.coins).toBe(500);
+    let ok = 0;
+    for (let i = 0; i < LOT_MAX_OPEN + 2; i++) if (req(r, 'kid', hub, 'axe', 0, 1, `cap${i}`).ok) ok++;
+    expect(ok).toBe(LOT_MAX_OPEN);
+    expect(checkInvariants(s)).toEqual([]);
+  });
+
+  it('watchlist: ★ an item, a toast to the watcher (not the seller) when one is listed; un-★ stops it', () => {
+    const { r, s, hub } = room();
+    expect(r.command('kid', { type: 'lotWatch', item: 'axe', on: true } as never)).toMatchObject({ ok: true });
+    expect(r.command('kid', { type: 'lotWatch', item: 'wood', on: true } as never).ok).toBe(false);
+    expect(lotsView(s, 'kid', hub).watch).toEqual(['axe']);
+    r.takeEvents();
+    r.command('dad', { type: 'lotList', villageId: hub, uid: AXE.uid, price: 70, txId: 'w1' } as never);
+    const out = r.takeEvents();
+    expect((out.byPlayer.kid ?? []).some((e) => (e as { key?: string }).key === 'toast.lot_watch')).toBe(true);
+    expect((out.byPlayer.dad ?? []).some((e) => (e as { key?: string }).key === 'toast.lot_watch')).toBe(false);
+    r.command('kid', { type: 'lotWatch', item: 'axe', on: false } as never);
+    expect(lotsView(s, 'kid', hub).watch).toEqual([]);
+  });
+});
