@@ -790,3 +790,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G236 DONE. seasonal-chime gain 0.9 + minimap tf-liveops pulse CSS. vitest g236. Next: G237.
 
 - 2026-12-06 | Grok | G237 DONE. #mapV2Liveops kind pulse (shared tf-liveops-pulse). vitest g237. Next: G238.
+
+- 2026-12-06 | Grok | G238 DONE. pack-load/pack-deliver soundGain 0.9. vitest g238. Next: G239.
