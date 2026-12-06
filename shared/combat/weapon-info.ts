@@ -6,6 +6,7 @@
  */
 import { RANGED } from './ranged.ts';
 import { MELEE_COOLDOWN, MELEE_REACH } from './strike.ts';
+import { maxReach } from './ballistics.ts';
 
 /** create-game.ts playerMeleeDamage, by tool (others: 6, bare hands). */
 export const MELEE_TOOL: Readonly<Record<string, number>> = { axe: 18, pick: 18, hammer: 14, sickle: 10, lasso: 8, sling: 8 };
@@ -32,7 +33,7 @@ export function weaponInfo(tool: string | null | undefined, hardcore: boolean): 
   const r = tool ? RANGED[tool] : undefined;
   if (r) {
     if ((tool === 'bow' || tool === 'crossbow') && !hardcore) return null;
-    return { kind: 'ranged', hit: r.hit, reach: tool === 'lasso' ? 5 : AIM_REACH, pace: r.reload, draw: r.draw, speed: r.speed };
+    return { kind: 'ranged', hit: r.hit, reach: tool === 'lasso' ? 5 : Math.min(AIM_REACH, maxReach(tool!, r.speed)), pace: r.reload, draw: r.draw, speed: r.speed }; // C-B3: a thrown net falls short of the 35 m dot
   }
   if (!hardcore) return null;
   return { kind: 'melee', hit: (tool && MELEE_TOOL[tool]) || MELEE_BARE, reach: MELEE_REACH, pace: MELEE_COOLDOWN, draw: 0, speed: 0 };

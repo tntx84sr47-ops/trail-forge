@@ -450,6 +450,7 @@ export interface Projectile {
   id: string;
   kind: 'dart' | 'net';
   sling?: 1; // ==== COMBAT ==== a sling stone (shared/combat/sling.ts), not a sleep dart
+  tool?: string; // ==== COMBAT ==== C-B3 the tool that shot it (drag / wind from data/ranged.json; absent = legacy)
   x: number;
   y: number;
   z: number;

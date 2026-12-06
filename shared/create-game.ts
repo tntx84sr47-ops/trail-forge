@@ -21,6 +21,7 @@ import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/har
 import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
 import { throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso)
 import { rangedAim, rangedCanFire, rangedShot, rangedSpeed } from './combat/ranged.ts'; // ==== COMBAT ==== P0-4 ranged use time
+import { aimVelocity, ballisticOf, stepFlight } from './combat/ballistics.ts'; // ==== COMBAT ==== C-B3
 import { aimFoeAt } from './combat/aim-target.ts'; // ==== COMBAT ==== P0-5 reticle on every foe
 import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { orderGuard, tickCompanions } from './combat/companions.ts';
@@ -1093,6 +1094,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     dy /= d;
     dz /= d;
     const T = d / speed;
+    if (speed > 0) { const v = aimVelocity(m, tgt, speed, ballisticOf(equipped()), state.wind); return { x: m.x, y: m.y, z: m.z, vx: v.x, vy: v.y, vz: v.z }; } // ==== COMBAT ==== C-B3 drag + wind + gravity solved onto the dot
     return { x: m.x, y: m.y, z: m.z, vx: dx * speed + state.wind * 1.8, vy: dy * speed + 4.9 * T, vz: dz * speed };
   };
   const nearBuild = (uid: string, reach = 4.5): PlacedBuild | null => {
@@ -1241,11 +1243,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const step = 0.05;
         for (let t = 0; t < 1.6; t += step) {
           path.push({ x, y, z });
-          vx += state.wind * 0.6 * step;
-          vy -= 9.8 * step;
-          x += vx * step;
-          y += vy * step;
-          z += vz * step;
+          ({ x, y, z, vx, vy, vz } = stepFlight({ x, y, z, vx, vy, vz }, ballisticOf(tool), state.wind, step)); // ==== COMBAT ==== C-B3
           if (y < heightAt(x, z) + 0.2) break;
           // Stop at the first animal the dart would hit, so the crosshair shows it is on target
           const tgt = state.animals.find(
@@ -1287,11 +1285,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       for (let i = state.projectiles.length - 1; i >= 0; i--) {
         const pr = state.projectiles[i]!;
         pr.life -= dt;
-        pr.vx += state.wind * 0.6 * dt;
-        pr.vy -= 9.8 * dt;
-        pr.x += pr.vx * dt;
-        pr.y += pr.vy * dt;
-        pr.z += pr.vz * dt;
+        stepFlight(pr, ballisticOf(pr.tool), state.wind, dt); // ==== COMBAT ==== C-B3 per-tool drag / wind (no tool = legacy)
         if (pr.sling) { if (slingStone(state, pr, { events: pending, heightAt }) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== a stone: sling hit, scares animals, never captures
         let hit = !!hitMobAt(state, pr.x, pr.y, pr.z, pr.kind === 'net' ? 'net' : 'dart', { events: pending, heightAt });
         if (!hit) for (const a of state.animals) {
@@ -2556,13 +2550,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             id: `prj${uid++}`,
             kind: tool === 'net_gun' ? 'net' : 'dart',
             ...(tool === 'sling' ? { sling: 1 as const } : {}), // ==== COMBAT ==== sling stone
+            ...(tool ? { tool } : {}), // ==== COMBAT ==== C-B3 ballistics of this tool
             x: sf.x,
             y: sf.y,
             z: sf.z,
             vx: sf.vx,
             vy: sf.vy,
             vz: sf.vz,
-            life: 2.8,
+            life: ballisticOf(tool).life, // ==== COMBAT ==== C-B3
             trail: state.aimPath.slice(),
           });
           state.player.anim = tool === 'net_gun' ? 'throw_net' : 'aim_dart';

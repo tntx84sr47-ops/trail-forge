@@ -104,6 +104,11 @@ async function aimAndFire(page: Page, cdp: Parameters<typeof touch>[0], n: numbe
   await page.waitForTimeout(350);
   const aimingHeld = await page.evaluate(() => (window as unknown as W).__tf.state.player.aiming as boolean);
   for (let k = 0; k < n; k++) {
+    // P0-4: a sling must be drawn (data/ranged.json draw 0.35 s) before Fire, so finger 1 holds Aim again before each tap
+    if (k > 0) {
+      await touch(cdp, 'touchStart', [aim]);
+      await page.waitForTimeout(700);
+    } else await page.waitForTimeout(400);
     await touch(cdp, 'touchStart', [aim, fire]);
     await page.waitForTimeout(70);
     await touch(cdp, 'touchEnd', [aim]);
