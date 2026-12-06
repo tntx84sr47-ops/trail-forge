@@ -107,7 +107,7 @@ export function liteSheetHtml(g: Game, hub: string, item: BookItem): string {
     <div class="tf-book-head" data-lite>
       <h3>🛒 ${L('Торговля', 'Trade')}</h3>
       <span class="${lq.near ? 'ok' : 'bad'}">${esc(hubName)}</span>
-      <button type="button" class="tf-book-x" data-bk="x" aria-label="close">✕</button>
+      <button type="button" class="tf-book-x" data-bk="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
     </div>
     <div class="tf-book-scroll">
       <div class="tf-book-row">${hubs}</div>
