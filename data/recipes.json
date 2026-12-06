@@ -246,6 +246,21 @@
     }
   },
   {
+    "id": "craft_hay",
+    "output": "hay",
+    "qty": 2,
+    "cost": {
+      "fiber": 4
+    },
+    "meta": {
+      "station": "none",
+      "time": 20,
+      "tier": "goods",
+      "unlock": "start",
+      "cat": "food"
+    }
+  },
+  {
     "id": "craft_feed",
     "output": "feed",
     "qty": 4,
