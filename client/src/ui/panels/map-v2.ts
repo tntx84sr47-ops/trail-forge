@@ -10,6 +10,7 @@ import { mainTarget } from './q1-data';
 import { regionList, type World2Model } from '@shared/world/index.ts';
 import { trailRoute, type P2 } from '@shared/world/path.ts';
 import { world2Spaces } from '@shared/world/spaces.ts';
+import { packDestMapPoint } from '@shared/pack-dest-guide.ts';
 import { getLocale } from '../../i18n';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -371,6 +372,22 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillStyle = '#b38600';
       ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
       ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
+    }
+
+    // G199: trade-pack haul destination (ArcheAge travel fantasy)
+    const haul = packDestMapPoint(st);
+    canvas.dataset.haul = haul ? `${haul.to}|${Math.round(haul.x)},${Math.round(haul.z)}` : '';
+    if (haul) {
+      const x = X(haul.x);
+      const z = Z(haul.z);
+      ctx.strokeStyle = '#c4a15a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(x, z, 12 + 2 * Math.sin(t * 3), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#f3d27a';
+      ctx.font = `700 ${Math.round(side / 44)}px system-ui`;
+      ctx.fillText(L('Груз', 'Pack'), x, z - 20);
     }
 
     // G133: COMBAT dungeon doors (8) — purple arch marks so the family can find a run

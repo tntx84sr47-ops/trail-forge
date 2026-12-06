@@ -50,3 +50,15 @@ export function packDestChipText(guide: PackDestGuide, locale: 'ru' | 'en'): str
   if (locale === 'ru') return `Груз → ${guide.to} ${guide.card} ${m}м`;
   return `Pack → ${guide.to} ${guide.card} ${m}m`;
 }
+
+/** World point of the locked haul village (map marker), or null. */
+export function packDestMapPoint(
+  state: GameState,
+  pid: string = state.activeId,
+): { x: number; z: number; to: string } | null {
+  const pack = state.market?.packs?.[pid];
+  if (!pack?.to) return null;
+  const v = state.villages.find((x) => x.id === pack.to);
+  if (!v) return null;
+  return { x: v.center.x, z: v.center.z, to: pack.to };
+}

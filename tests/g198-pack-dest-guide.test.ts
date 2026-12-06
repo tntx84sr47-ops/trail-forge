@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { ensureMarket } from '../shared/market.ts';
-import { compassCard, packDestChipText, packDestGuide } from '../shared/pack-dest-guide.ts';
+import { compassCard, packDestChipText, packDestGuide, packDestMapPoint } from '../shared/pack-dest-guide.ts';
 
 describe('G198 pack destination guide', () => {
   it('maps deltas to 8-way compass cards', () => {
@@ -39,5 +39,9 @@ describe('G198 pack destination guide', () => {
     expect(packDestChipText(guide, 'ru')).toMatch(/^Груз → /);
     expect(packDestChipText(guide, 'en')).toContain('E');
     expect(packDestChipText(guide, 'en')).toContain('30m');
+    const pt = packDestMapPoint(g.state)!;
+    expect(pt.to).toBe(dest.id);
+    expect(pt.x).toBe(dest.center.x);
+    expect(pt.z).toBe(dest.center.z);
   });
 });
