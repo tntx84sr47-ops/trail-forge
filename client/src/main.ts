@@ -1394,6 +1394,8 @@ function frame(now: number) {
   // ==== WORLD end ====
   // ==== GROK:horseAa begin ==== hide dismissed (unsummoned) mounts like ArcheAge
   fauna.sync(game.state.animals, game.state.horses.filter((h) => h.summoned !== false), game.state.npcs, dt, p.position);
+  // G207: soft hello when a villager starts waving (Claude N3 ask)
+  for (const g of fauna.drainGreetPings()) sfx.play('npc-greet', g);
   // ==== GROK:horseAa end ====
   storyWorld.update(dt, game, camRig.camera, scene);
   for (const a of game.state.animals) {

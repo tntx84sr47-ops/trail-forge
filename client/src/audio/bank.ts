@@ -52,6 +52,8 @@ export const SOUNDS = {
   // G205: trade-pack load / deliver (travel fantasy)
   'pack-load':[.38,220,120,.55],
   'pack-deliver':[.62,392,523,.05,[0,4,7,12]],
+  // G207: soft villager hello when they wave (quiet foley)
+  'npc-greet':[.28,380,260,.12,[0,3]],
 } as const satisfies Record<string,Recipe>;
 export type SoundName=keyof typeof SOUNDS;
 export const SOUND_NAMES=Object.keys(SOUNDS) as SoundName[];

@@ -143,6 +143,8 @@ export const GREET_S = 1.4;
 export interface GreetState {
   armed: boolean;
   t: number;
+  /** G207: set when a wave just armed; consume via takeGreetStarted. */
+  started?: boolean;
 }
 /** Advance the greeting; returns the wave weight 0..1 for this frame. Only idle or sitting villagers wave. */
 export function greetStep(g: GreetState, dist: number, clip: string, dt: number): number {
@@ -150,9 +152,17 @@ export function greetStep(g: GreetState, dist: number, clip: string, dt: number)
   if (g.armed && dist < GREET_IN && (clip === 'idle' || clip === 'sit')) {
     g.armed = false;
     g.t = GREET_S;
+    g.started = true;
   }
   if (g.t <= 0) return 0;
   g.t = Math.max(0, g.t - dt);
   const u = 1 - g.t / GREET_S; // 0..1 over the wave
   return Math.min(1, u * 5, (1 - u) * 5);
+}
+
+/** G207: one-shot edge when a villager starts waving (for soft greet SFX). */
+export function takeGreetStarted(g: GreetState): boolean {
+  if (!g.started) return false;
+  g.started = false;
+  return true;
 }

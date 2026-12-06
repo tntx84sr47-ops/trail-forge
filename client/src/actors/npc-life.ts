@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
-import { fidgetAt, greetStep, villagerWork, type Fidget, type GreetState } from './npc-style';
+import { fidgetAt, greetStep, takeGreetStarted, villagerWork, type Fidget, type GreetState } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -151,6 +151,7 @@ export function npcLife(
   // ---- N3: greeting wave when the player walks up, dozing at deep night, open-handed talk in a dialog
   const vd = viewer ? Math.hypot(viewer.x - n.x, viewer.z - n.z) : Infinity;
   const wave = greetStep(s.greet, vd, anim, dt);
+  const greetStarted = takeGreetStarted(s.greet);
   if (wave > 0.001 && !work) {
     const to = (cur: number, v: number) => cur + (v - cur) * wave;
     // arm straight up at the side, the whole arm rocks from the shoulder (a wave you can read from afar)
@@ -239,5 +240,5 @@ export function npcLife(
   j.armR.shoulder.rotation.set(sRx, sRy, sRz);
   j.armL.elbow.rotation.x = eLx;
   j.armR.elbow.rotation.x = eRx;
-  return s.look;
+  return { look: s.look, greetStarted };
 }

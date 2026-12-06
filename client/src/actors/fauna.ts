@@ -521,8 +521,18 @@ export class FaunaView {
   private animals = new Map<string, THREE.Group>();
   private horses = new Map<string, THREE.Group>();
   private npcs = new Map<string, THREE.Group>();
+  /** G207: villager wave starts this frame (drained by main → SFX). */
+  private greetPings: { x: number; z: number }[] = [];
   /** 0..3: raised by the draw-call governor to thin out NPCs/animals when the frame is over budget */
   pressure = 0;
+
+  /** Consume pending villager-greet positions (soft hello SFX). */
+  drainGreetPings(): { x: number; z: number }[] {
+    if (!this.greetPings.length) return [];
+    const q = this.greetPings;
+    this.greetPings = [];
+    return q;
+  }
 
   eachBody(cb: (g: THREE.Group, x: number, y: number, z: number, h: number) => void): void {
     for (const m of this.npcs.values()) cb(m, m.position.x, m.position.y, m.position.z, 1.85);
@@ -665,7 +675,9 @@ export class FaunaView {
         poser.setAnim(anim);
         const before = poser.phase;
         poser.update(Math.min(dt, 0.1));
-        npcLife(m, n, anim, dt, focus); // ==== WORLD ==== N1 look at player, idle fidgets, age
+        const life = npcLife(m, n, anim, dt, focus); // ==== WORLD ==== N1 look at player, idle fidgets, age
+        // G207: soft greet SFX when a villager starts waving
+        if (life.greetStarted) this.greetPings.push({ x: n.x, z: n.z });
         const tool = m.userData.tool as THREE.Object3D;
         tool.visible = villagerToolShown(n); // ==== WORLD ==== N2 rod / staff too
         const cm = m.userData.cargoMeshes as { log: THREE.Object3D; rock: THREE.Object3D; sack: THREE.Object3D };
