@@ -3,6 +3,9 @@
  * Every net catch counts; the third one finishes the chase whatever the bar says (Family: he gives up, calmed;
  * Hardcore: defeated, then the quest asks spare/fight). From phase 2 he runs to the next wall post between
  * attacks, so the family has to corner him.
+ * CQ2-e: a grounded person — sabre sweep, step lunge and a weighted net he throws up to 7 m from phase 1 (light: 14
+ * fatigue / 6 health; it tangles more than it hurts). Nets on both sides. Soot in the Murk (boss-soot-murk.ts) keeps the
+ * light rescue; they no longer share an attack list.
  */
 import { mem, num, ring, type BossMechanic } from './boss-kit.ts';
 import type { BossState } from './bosses.ts';

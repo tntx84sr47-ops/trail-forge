@@ -105,7 +105,7 @@ This touches quests.ts and data/story, which are outside COMBAT. Proposal only.
 | touched_pike / touched_eel (**done, CQ2-c**: `tactics.ts` roles `ambush` / `skirt`; tests/cq2c-pike-eel.test.ts; the matrix no longer lists them) | both water-only, both strip attacks, the same calm 45 | **pike** = ambush from weed beds: still until you wade close, one fast lunge, then it flees to deep water. **eel** = night only, follows the shoreline, a short shock zone, never lunges. In REAL-1 water the eel is optional (tropical) |
 | boss_murk_guardian / murk_swarm | the same "light scatters it" answer | in grounded worlds both are already absent (step A). In legacy worlds: the guardian needs *crossing* lights (two angles), while the swarm answers smoke |
 | boss_dark_deer / boss_white_elk (**done, CQ2-d**: tests/cq2d-white-elk.test.ts; the matrix no longer lists them) | the same attacks (antler_sweep, hoof_wave, moon_call) | the elk becomes a grounded calm encounter (stillness and crouching, no moon); the deer keeps the moon pools. Rename the elk's attack ids `bugle` / `stamp` with art and audio |
-| boss_captain_soot / boss_soot_murk | the same attack list | captain = nets and walls (grounded); soot_murk = the light rescue (fantasy, legacy only) |
+| boss_captain_soot / boss_soot_murk (**done, CQ2-e**: tests/cq2e-captain-soot.test.ts; the matrix no longer lists them) | the same attack list | captain = nets and walls (grounded); soot_murk = the light rescue (fantasy, legacy only) |
 | mirror_keeper / lost_lights_turtle | two "carry light" puzzles | legacy only; not in REAL-1 |
 
 ### CQ2-c as built (pike / eel)
@@ -132,6 +132,20 @@ This touches quests.ts and data/story, which are outside COMBAT. Proposal only.
   - tests/b1-bosses.test.ts maps the renamed ids until the art carries them.
 - e2e `tests/e2e/cq2d-white-elk.spec.ts` (Family, real Crouch tap: +26 calm in 3 s).
   - Shot `docs/shots/cq2d-white-elk-bugle-956x440.png`: the bugle ring around the hero. The elk itself is mostly behind a tree; only its pale legs show.
+
+### CQ2-e as built (Captain Soot)
+
+- Attacks: sabre_sweep (cone, phase 1), step_lunge (strip, phase 2), and **net_cast** in place of `command`.
+  - net_cast is a weighted net thrown up to 7 m: a circle where you stand, from phase 1.
+  - It is light: 14 fatigue / 6 health, where command was 28 / 24. It tangles more than it hurts.
+- The wall posts and the three-net-catches finish are unchanged.
+- A standing player now sees the sabre and the net within 20 s (Family and Hardcore).
+- Soot in the Murk is unchanged: the light rescue, and it keeps `command`.
+- Old saves caught mid-telegraph with `command` drop it and walk on.
+- Art ids: FYI to ChatGPT in `coord/inbox-chatgpt.md`; tests/b1-bosses.test.ts maps `command → net_cast` for the captain.
+- e2e `tests/e2e/cq2e-captain-soot.spec.ts`. Shot `docs/shots/cq2e-captain-net-956x440.png`: the captain (red coat, hat) behind the hero and the net ring around the hero.
+
+After CQ2-c/d/e the matrix lists only two look-alike pairs. Both are legacy fantasy content, left as they are while new fantasy content is postponed (REAL-1): murk_guardian / murk_swarm and mirror_keeper / lost_lights_turtle.
 
 ## 5. Grounded threats in REAL-1 (no new content, existing defs)
 
