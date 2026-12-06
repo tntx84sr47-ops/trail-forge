@@ -17,6 +17,7 @@ test('G15: NPC village badge on exchange depth', async () => {
   };
 
   const { browser, page, cdp } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => localStorage.setItem('tf.uiTier', 'full')); // ITEMS I-A2: this spec checks the FULL exchange (touch emulation is LITE by default)
   await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();
     const st = (window as any).__tf.state;

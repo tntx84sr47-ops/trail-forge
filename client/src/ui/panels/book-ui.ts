@@ -18,6 +18,7 @@ import {
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 import { exchangeWhy } from './items-exchange.ts'; // ITEMS I-A1
+import { liteBackBtn, liteClick, liteSheetHtml, uiTier } from './items-lite-trade.ts'; // ITEMS I-A2 LITE window
 
 export interface BookUi {
   update(game: Game): void;
@@ -97,6 +98,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     const g = getGame();
     const act = el.dataset.bk!;
     if (act === 'x') return close();
+    if (act === 'lite') return (liteClick(g, hub, item, el), (sig = ''), render(g)); // ITEMS I-A2
     if (act === 'hub') {
       hub = el.dataset.id || hub;
       sig = '';
@@ -207,8 +209,10 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
       near: view.hub.near,
       npcSig,
     });
-    if (next === sig) return;
-    sig = next;
+    const lite = uiTier() === 'lite'; // ITEMS I-A2: touch-only phone (or saved choice) gets the simple window
+    if (next + lite === sig) return;
+    sig = next + lite;
+    if (lite) return void (sheet.innerHTML = liteSheetHtml(g, hub, item)); // ITEMS I-A2
 
     const asks = view.depth.asks.slice(0, 5).map((l) => levelLine(g.state, hub, item, 'sell', l, 'ask')).join('');
     const bids = view.depth.bids.slice(0, 5).map((l) => levelLine(g.state, hub, item, 'buy', l, 'bid')).join('');
@@ -252,6 +256,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
       <div class="tf-book-head">
         <h3>📈 ${L('Биржа', 'Exchange')}</h3>
         <span class="${far ? 'bad' : 'ok'}">${far ? L('далеко', 'far') : L('на хабе', 'at hub')} · ${esc(hubName)}</span>
+        ${liteBackBtn()}<!-- ITEMS I-A2 -->
         <button type="button" class="tf-book-x" data-bk="x" aria-label="close">✕</button>
       </div>
       <div class="tf-book-scroll">

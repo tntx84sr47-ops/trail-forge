@@ -29,6 +29,7 @@ test('G146: book sheet fits short phone + fullscreen control', async () => {
   });
   const page = await context.newPage();
   await page.goto(APP + '?gpu=1', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => localStorage.setItem('tf.uiTier', 'full')); // ITEMS I-A2: this spec checks the FULL exchange (touch emulation is LITE by default)
   await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
   await page.waitForTimeout(700);
 
