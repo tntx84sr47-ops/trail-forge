@@ -243,7 +243,8 @@
     1
    ],
    "notes": "Charges in a line; hits a tree = stunned.",
-   "role": "charge"
+   "role": "charge",
+   "turns": true
   },
   {
    "id": "touched_raven",
@@ -568,7 +569,8 @@
     1,
     1
    ],
-   "role": "brawler"
+   "role": "brawler",
+   "turns": true
   },
   {
    "id": "artel_archer",

@@ -6,7 +6,7 @@
  * fear, tactic `pre` hooks and Family rules (calm bar, stamina only, rest) stay in tickMobs and rules.ts, so Family and
  * Classic stay non-violent whatever a tree says. `ensureCombat(state).bt` lists the mob ids on the tree (unset =
  * BT_DEFAULT). New behaviour is added here as branches, not as more switch cases:
- * - C-B1c take turns (WaitTurn, mobs with `turns` in data/mobs.json): at most 1 mob (Family / Classic) or 2 (Hardcore)
+ * - C-B1c/d take turns (WaitTurn, mobs with `turns` in data/mobs.json: wolf, boar, Rust Crew thug): at most 1 mob (Family / Classic) or 2 (Hardcore)
  *   winds up or strikes at one player at a time; the rest circle just outside reach.
  */
 import { makeBrain, type Brain } from "./bt.ts";
@@ -54,8 +54,8 @@ export const MOB_TREE = `root {
   }
 }`;
 
-/** Mob ids on the tree when a world has no `combat.bt` (C-B1c: wolves take turns). `bt = []` = all on the switch. */
-export const BT_DEFAULT: readonly string[] = ['touched_wolf'];
+/** Mob ids on the tree when a world has no `combat.bt` (C-B1c wolves, C-B1d boars + thugs take turns). `bt = []` = all on the switch. */
+export const BT_DEFAULT: readonly string[] = ['touched_wolf', 'touched_boar', 'artel_thug'];
 
 let brain: Brain<ModeCtx> | null = null;
 
