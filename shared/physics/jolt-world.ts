@@ -15,10 +15,17 @@ const LAYER_MOVING = 1;
 const NUM_LAYERS = 2;
 
 let joltPromise: Promise<J> | null = null;
+let joltModule: J | null = null;
 /** Loads the WASM once per process (browser tab or Node server). */
 export function loadJolt(): Promise<J> {
-  joltPromise ??= import('jolt-physics/wasm-compat').then((m) => (m.default as unknown as () => Promise<J>)());
+  joltPromise ??= import('jolt-physics/wasm-compat')
+    .then((m) => (m.default as unknown as () => Promise<J>)())
+    .then((J) => (joltModule = J));
   return joltPromise;
+}
+/** True once loadJolt() has finished: createPhysWorldSync may then be used. */
+export function joltLoaded(): boolean {
+  return joltModule !== null;
 }
 
 export interface CharacterState {
@@ -63,7 +70,16 @@ interface Char {
 }
 
 export async function createPhysWorld(maxBodies = 4096): Promise<PhysWorld> {
-  const Jolt = await loadJolt();
+  return buildWorld(await loadJolt(), maxBodies);
+}
+
+/** The same world without waiting, once joltLoaded() (a server room that must step physics from tick 0). */
+export function createPhysWorldSync(maxBodies = 4096): PhysWorld {
+  if (!joltModule) throw new Error('Jolt not loaded yet (await loadJolt())');
+  return buildWorld(joltModule, maxBodies);
+}
+
+function buildWorld(Jolt: J, maxBodies: number): PhysWorld {
   const own: J[] = []; // long-lived Jolt objects destroyed on dispose (in reverse order)
   const keep = <T>(o: T): T => {
     own.push(o);

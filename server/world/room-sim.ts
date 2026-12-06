@@ -12,6 +12,7 @@ import { ensureCombat } from '../../shared/combat/mobs.ts';
 import { snapshotWorldV } from '../../shared/migrate/world-version.ts'; // T-36 W7 restart guard
 import { snapshotProblems } from './snapshot-guard.ts'; // ITEMS I10 suggestion: refuse damaged room snapshots
 import { mayJoin, setPvpRoom, setTier, tierOf, type DeviceTier } from '../../shared/combat/tiers.ts';
+import { createRoomPhys, type RoomPhys } from '../../shared/physics/room-phys.ts'; // ==== WORLD W-A3d (one line) ====
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -52,6 +53,8 @@ export interface RoomSimOpts {
   clock0?: number;
   /** C-A2: a PvP room (none yet): LITE (touch-only phone) players can never join it. */
   pvp?: boolean;
+  /** ==== WORLD W-A3d: Jolt collision pass after every step (shared/physics/room-phys.ts); off by default. ==== */
+  phys?: boolean;
 }
 
 export interface OutEvents {
@@ -112,6 +115,8 @@ export class RoomSim {
   private readonly v2: boolean;
   /** The snapshot passed in when it could not be loaded (corrupt / unknown version): kept verbatim, never overwritten. */
   private unloaded: string | null = null;
+  /** ==== WORLD W-A3d: the Jolt collision pass (opts.phys), else null. ==== */
+  readonly phys: RoomPhys | null;
 
   constructor(opts: RoomSimOpts = {}) {
     this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
@@ -133,6 +138,7 @@ export class RoomSim {
       else delete cs.hc;
       setPvpRoom(this.game.state, !!opts.pvp); // C-A2 device tiers
     });
+    this.phys = opts.phys ? createRoomPhys(() => this.game) : null; // ==== WORLD W-A3d ====
     const members = Object.values(this.game.state.players);
     this.hostId = members.find((m) => m.host)?.id ?? null;
     this.seedFree = this.hostId === SEED_HOST && members.length === 1;
@@ -248,7 +254,10 @@ export class RoomSim {
   private runSteps(n: number) {
     const t0 = this.game.state.tickNo;
     this.timed(() => {
-      for (let i = 0; i < n; i++) this.game.step();
+      for (let i = 0; i < n; i++) {
+        this.game.step();
+        this.phys?.afterStep(TICK_DT); // ==== WORLD W-A3d ====
+      }
       this.flush(null);
     });
     if (this.log && n > 0) {
