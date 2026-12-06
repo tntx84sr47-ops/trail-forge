@@ -684,7 +684,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 541. ~~G730~~ spot floor presence **DONE**  
 542. ~~G731~~ music-pad floor presence **DONE**  
 543. ~~G732~~ net/lasso/dart presence **DONE**  
-544. **G733** next Phase D polish — next
+544. ~~G733~~ phone cs-actions CSS **DONE**  
+545. ~~G734~~ phone cs-qty max CSS **DONE**  
+546. ~~G735~~ phone tf-book-head CSS **DONE**  
+547. ~~G736~~ phone tf-pack-pin-arrow CSS **DONE**  
+548. ~~G737~~ phone tf-pack-pin-text CSS **DONE**  
+549. ~~G738~~ thunder/heartbeat presence **DONE**  
+550. ~~G739~~ music lead presence **DONE**  
+551. ~~G740~~ tension pad presence **DONE**  
+552. ~~G741~~ travel pads presence **DONE**  
+553. ~~G742~~ pickup presence **DONE**  
+554. **G743** next Phase D polish — next
 
 ---
 

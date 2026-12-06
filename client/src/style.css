@@ -1716,6 +1716,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .craft-sheet .cs-qty { display: flex; align-items: center; gap: 6px; }
 .craft-sheet .cs-qty button { min-width: 40px; min-height: 34px; height: 34px; border-radius: 9px; font-size: 16px; }
 .craft-sheet .cs-qty button[data-q="max"] { flex: 1 1 auto; font-size: 12px; }
+/* G734: phone — craft qty max denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-qty button[data-q="max"] { font-size: 11px; }
+}
 .craft-sheet .cs-qty b { min-width: 34px; text-align: center; font-size: 15px; }
 /* G685: phone — craft qty stepper denser */
 @media (max-width: 420px) {
@@ -1729,6 +1733,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
   .craft-sheet .cs-why { font-size: 11px; }
 }
 .craft-sheet .cs-actions { display: flex; gap: 6px; }
+/* G733: phone — craft action row denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-actions { gap: 4px; }
+}
 .craft-sheet .cs-make {
   flex: 1 1 auto; min-height: 46px; border-radius: 12px; font: 700 15px Outfit, sans-serif; color: #fff;
   background: linear-gradient(180deg, #4f8a57, #2f5d37); border: 1px solid #8fd08f; box-shadow: 0 3px 0 #1d3b22;

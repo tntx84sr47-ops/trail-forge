@@ -575,7 +575,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 541. ~~G730~~ Spot floor presence **DONE**
 542. ~~G731~~ Music-pad floor presence **DONE**
 543. ~~G732~~ Net/lasso/dart presence **DONE**
-544. **G733** Next Phase D polish — next
+544. ~~G733~~ Phone cs-actions CSS **DONE**
+545. ~~G734~~ Phone cs-qty max CSS **DONE**
+546. ~~G735~~ Phone tf-book-head CSS **DONE**
+547. ~~G736~~ Phone tf-pack-pin-arrow CSS **DONE**
+548. ~~G737~~ Phone tf-pack-pin-text CSS **DONE**
+549. ~~G738~~ Thunder/heartbeat presence **DONE**
+550. ~~G739~~ Music lead presence **DONE**
+551. ~~G740~~ Tension pad presence **DONE**
+552. ~~G741~~ Travel pads presence **DONE**
+553. ~~G742~~ Pickup presence **DONE**
+554. **G743** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
