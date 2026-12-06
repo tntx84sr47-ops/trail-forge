@@ -2325,3 +2325,10 @@ html[data-input="pad"] #padHint.on { display: block; }
 /* LEAD PC input: rebindable pad buttons on the keys screen */
 .kp-padkey { display: inline-flex; gap: 6px; align-items: center; margin: 2px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(196, 161, 90, 0.5); background: rgba(0, 0, 0, 0.35); color: inherit; font: inherit; cursor: pointer; }
 .kp-padkey.kp-on { background: rgba(196, 161, 90, 0.35); }
+
+/* LEAD: mount bar on a short landscape phone (956x440): one row of buttons instead of two, so it covers less of the view */
+@media (max-height: 520px) {
+  .tf-horse-aa { max-width: min(700px, calc(100vw - 24px)); gap: 4px; padding: 4px 6px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 72px); }
+  .tf-horse-aa button { min-width: 58px; padding: 4px 8px; font-size: 12px; }
+  .tf-horse-aa-vitals { padding: 0 4px 2px; font-size: 11px; gap: 6px; }
+}

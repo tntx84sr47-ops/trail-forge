@@ -16,7 +16,7 @@ export function dashButtonLabel(
     if (opts.reason === 'stamina') return ru ? `Вын −${AA_HORSE.staminaDashCost}` : `Sta −${AA_HORSE.staminaDashCost}`;
     if (opts.reason === 'pack') return ru ? 'Груз' : 'Pack';
     if (opts.reason === 'downed') return ru ? 'Ранен' : 'Hurt';
-    if (opts.reason === 'dismounted') return ru ? 'Сядь' : 'Mount';
+    if (opts.reason === 'dismounted') return ru ? 'Рывок' : 'Dash'; // LEAD: was 'Mount', a second Mount button next to the real one; the greyed Dash is enough
   }
   return ru ? 'Рывок' : 'Dash';
 }
