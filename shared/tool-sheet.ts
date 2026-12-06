@@ -9,10 +9,11 @@
  * What a grade changes is stated, not guessed: for gathering tools the grade raises durability (and resale value); it does not
  * change gathering speed — speed and yield come from the tool level (upgrades). Gear grades scale gear stats (quality.ts).
  */
-import { TOOL_FOR, type ResourceKind } from './data.ts';
+import { GEAR, TOOL_FOR, type ResourceKind } from './data.ts';
 import { toolTier, upgradeCost } from './gather.ts';
 import { isDurable, itemMax } from './repair.ts';
-import { GRADE_DURABILITY, type Grade } from './quality.ts';
+import { GRADE_DURABILITY, statMult, type Grade } from './quality.ts';
+import { sgEffect } from './sidegrade.ts';
 import { unitWeight } from './weight.ts';
 import { weaponInfo, type WeaponInfo } from './combat/weapon-info.ts';
 
@@ -50,4 +51,33 @@ export function toolSheet(id: string, opts: { level?: number; g?: number; sg?: s
     fight: weaponInfo(id, !!opts.hardcore),
     upgrade: kinds.length ? upgradeCost(level) : null,
   };
+}
+
+// ==== I-B2c: wearable gear sheet — what each grade gives (the same formula as create-game gearStat) ====
+
+export type GearKey = 'armor' | 'warmth' | 'mobility' | 'bagSlots';
+export const GEAR_KEYS: readonly GearKey[] = ['armor', 'warmth', 'mobility', 'bagSlots'];
+export interface GearSheet {
+  id: string;
+  grade: Grade;
+  /** Worn but broken: gives nothing until repaired (never deleted). */
+  broken: boolean;
+  /** Each stat the item has: the value now (grade × variant × condition) and at every grade (full condition, same variant). */
+  stats: { key: GearKey; now: number; byGrade: number[] }[];
+}
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** null when the item is not wearable gear. Mirrors create-game gearStat: base × statMult(grade, 1, dur) × sgEffect. */
+export function gearSheet(id: string, opts: { g?: number; dur?: number; sg?: string } = {}): GearSheet | null {
+  const def = GEAR[id] as Partial<Record<GearKey, number>> | undefined;
+  if (!def) return null;
+  const grade = Math.max(0, Math.min(4, Math.floor(opts.g ?? 0))) as Grade;
+  const dur = opts.dur ?? 1;
+  const sg = sgEffect(id, opts.sg);
+  const stats = GEAR_KEYS.filter((k) => (def[k] ?? 0) !== 0).map((key) => {
+    const base = def[key]!;
+    return { key, now: r1(base * statMult(grade, 1, dur) * sg), byGrade: GRADE_DURABILITY.map((_, gi) => r1(base * statMult(gi as Grade, 1, 1) * sg)) };
+  });
+  return { id, grade, broken: dur <= 0, stats };
 }

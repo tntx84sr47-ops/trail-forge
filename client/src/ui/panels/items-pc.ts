@@ -8,7 +8,7 @@
  */
 import type { Game, InvStack } from '@shared/types.ts';
 import { itemTip, type ItemTip } from '@shared/item-tip.ts';
-import { toolSheet } from '@shared/tool-sheet.ts';
+import { gearSheet, toolSheet, type GearKey } from '@shared/tool-sheet.ts';
 import type { GameState } from '@shared/types.ts';
 import { contentsOf } from '@shared/container.ts';
 import { gradeName } from './items-art.ts';
@@ -42,6 +42,27 @@ const KIND: Record<ItemTip['kind'], [string, string]> = {
 
 /** Tooltip context from the state: tool levels (upgrades) and whether this world fights (Hardcore). */
 export type TipCtx = { level?: number; hardcore?: boolean };
+
+const GEAR_LBL: Record<GearKey, [string, string, string]> = {
+  armor: ['🛡', 'Броня', 'Armor'],
+  warmth: ['🔥', 'Тепло', 'Warmth'],
+  mobility: ['🥾', 'Ходьба', 'Mobility'],
+  bagSlots: ['🎒', 'Места', 'Slots'],
+};
+
+/** I-B2c: what a wearable gives now and at every grade (broken gear gives nothing until repaired). */
+export function gearSheetLines(row: { id: string; g?: number; dur?: number; sg?: string }): string[] {
+  const sh = gearSheet(row.id, { g: row.g, dur: row.dur, sg: row.sg });
+  if (!sh || !sh.stats.length) return [];
+  const n = (v: number) => L(String(v).replace('.', ','), String(v));
+  const out = sh.stats.map((s) => {
+    const [ic, ru, en] = GEAR_LBL[s.key];
+    const pct = s.key === 'armor' ? '%' : '';
+    return `${ic} ${L(ru, en)} ${s.key === 'armor' ? '' : '+'}${n(s.now)}${pct} <span class="k">(${L('по качеству', 'by quality')}: ${s.byGrade.map(n).join(' / ')})</span>`;
+  });
+  if (sh.broken) out.push(`<span class="k">${L('Сломано — не даёт бонусов, пока не починишь', 'Broken — gives nothing until repaired')}</span>`);
+  return out;
+}
 
 /**
  * I-B2 stat sheet lines (shared by the PC tooltip and the touch item card): gathering by tool level and what the next level
@@ -89,6 +110,7 @@ export function tipHtml(row: Pick<InvStack, 'id' | 'qty'> & { g?: number; dur?: 
     if (parts) lines.push(parts);
   }
   if (t.kind === 'tool') lines.push(...toolSheetLines(row, ctx)); // I-B2 stat sheet
+  else lines.push(...gearSheetLines(row)); // I-B2c: wearables by grade (empty for non-gear)
   if (t.use) {
     const u = t.use;
     const parts = [u.hunger ? `🍖 +${u.hunger}` : '', u.thirst ? `💧 +${u.thirst}` : '', u.hp ? `❤ +${u.hp}` : ''].filter(Boolean).join(' · ');

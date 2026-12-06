@@ -58,3 +58,23 @@ describe('I-B2 tool stat sheet', () => {
     expect(toolSheet('bread').next).toBeNull();
   });
 });
+
+describe('I-B2c gear sheet by grade', () => {
+  it('mirrors create-game gearStat: base × statMult × variant; every grade listed and growing; broken gives nothing', async () => {
+    const { gearSheet } = await import('../shared/tool-sheet.ts');
+    const { GEAR } = await import('../shared/data.ts');
+    const { statMult } = await import('../shared/quality.ts');
+    const id = Object.keys(GEAR).find((k) => ((GEAR as Record<string, { armor?: number }>)[k]!.armor ?? 0) > 0)!;
+    const base = (GEAR as Record<string, { armor?: number }>)[id]!.armor!;
+    const s = gearSheet(id, { g: 3, dur: 20 })!;
+    const armor = s.stats.find((x) => x.key === 'armor')!;
+    expect(armor.now).toBeCloseTo(base * statMult(3, 1, 20), 1);
+    expect(armor.byGrade.length).toBe(5);
+    for (let i = 1; i < 5; i++) expect(armor.byGrade[i]!).toBeGreaterThanOrEqual(armor.byGrade[i - 1]!);
+    expect(armor.byGrade[0]).toBeCloseTo(base, 1);
+    const broken = gearSheet(id, { g: 3, dur: 0 })!;
+    expect(broken.broken).toBe(true);
+    expect(broken.stats.find((x) => x.key === 'armor')!.now).toBe(0);
+    expect(gearSheet('axe')).toBeNull();
+  });
+});

@@ -21,7 +21,7 @@ import { CROP_HP, CROP_HUNGER, CROP_HUNGER_MULT, CROP_ITEM, FERTILIZER, fertTarg
 import { esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
-import { mountItemsPc, toolSheetLines, tipCtx } from './items-pc.ts';
+import { gearSheetLines, mountItemsPc, toolSheetLines, tipCtx } from './items-pc.ts';
 import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
 
 export { itemIcon } from './items-art.ts';
@@ -83,7 +83,7 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
   if (sel?.id === CROP_ITEM) return cropCard(sel);
   if (sel?.id === FERTILIZER && fertTarget(st).plot)
     return `<div class="ix-card" data-items-card><div class="ix-btns"><button type="button" data-items-fert>🌱 ${esc(t('items.fert'))}</button></div><small>${esc(t('items.fert_hint'))}</small></div>${general}`;
-  if (!sel || (!isGraded(sel) && !isDurable(sel.id))) return general;
+  if (!sel || (!isGraded(sel) && !isDurable(sel.id))) return (sel ? sheetHtml(sel, st) : '') + general; // I-B2c: plain wearables still show what they give
   const durable = sel.dur !== undefined;
   const max = rowMax(sel);
   const by = sel.by ? `<small>${esc(t('items.made_by'))}: ${esc(sel.by)}</small>` : '';
@@ -103,10 +103,9 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
   </div>${tackHtml(sel, st)}`;
 }
 
-/** I-B2b: the tool stat sheet on the touch item card (same lines as the PC tooltip). */
+/** I-B2b/c: the tool or gear stat sheet on the touch item card (same lines as the PC tooltip). */
 function sheetHtml(sel: InvStack, st: GameState): string {
-  if (!(ITEMS[sel.id] as { tool?: boolean } | undefined)?.tool) return '';
-  const lines = toolSheetLines(sel, tipCtx(st, sel.id));
+  const lines = (ITEMS[sel.id] as { tool?: boolean } | undefined)?.tool ? toolSheetLines(sel, tipCtx(st, sel.id)) : gearSheetLines(sel); // I-B2c: wearables
   return lines.length ? `<div class="ix-sheet" data-items-sheet>${lines.map((l) => `<div>${l}</div>`).join('')}</div>` : '';
 }
 
