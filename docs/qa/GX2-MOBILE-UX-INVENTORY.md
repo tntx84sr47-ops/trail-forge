@@ -82,8 +82,8 @@ Per window: open via real UI (not only `__tf.command`), scroll to footer, close,
 | Chip stack consolidation (book/pack/trader/exch/steal + site/board/parcel/family) | DONE |
 | Docks/center (crate, chat, near, horse AA/bag, spawn, kit, toast, mount) | DONE |
 | Craft ✕ viewport clip on short landscape (opacity-only enter) | DONE |
-| CDP panel matrix 956×440 (8 panels) | PASS — `scripts/gx2-panel-matrix.mjs` |
-| Remaining sheet safe-inset migration / portrait / RU | NEXT |
+| CDP panel matrix 956×440 / 844×390 / 390×844 (8 panels ×3) | PASS 24/24 — `scripts/gx2-panel-matrix.mjs` |
+| Remaining sheet safe-inset migration / RU locale pass | NEXT |
 | Lead HUD hooks if needed | PENDING |
 
 ## Suggestions
