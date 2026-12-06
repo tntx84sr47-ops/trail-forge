@@ -1506,3 +1506,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G591 DONE. hit-wood 0.92 / hit-grass 0.94. vitest g591. Next: G592.
 
 - 2026-12-06 | Grok | G592 DONE. build soundGain 0.94. vitest g592. Next: G593.
+
+- 2026-12-06 | Grok | G593 DONE. Phone gather-hp thicker. vitest g593. Next: G594.
+
+- 2026-12-06 | Grok | G594 DONE. Phone mk-tab denser. vitest g594. Next: G595.
+
+- 2026-12-06 | Grok | G595 DONE. Phone mk-chip thumb-safe. vitest g595. Next: G596.
+
+- 2026-12-06 | Grok | G596 DONE. Phone skill-txt denser. vitest g596. Next: G597.
+
+- 2026-12-06 | Grok | G597 DONE. Phone mk-wallet compact. vitest g597. Next: G598.
+
+- 2026-12-06 | Grok | G598 DONE. pickup soundGain 0.92. vitest g598. Next: G599.
+
+- 2026-12-06 | Grok | G599 DONE. net/lasso/dart soundGain 0.92. vitest g599. Next: G600.
+
+- 2026-12-06 | Grok | G600 DONE. thunder 0.54 / heartbeat 0.46. vitest g600. Next: G601.
+
+- 2026-12-06 | Grok | G601 DONE. music-pad-tension soundGain 0.66. vitest g601. Next: G602.
+
+- 2026-12-06 | Grok | G602 DONE. travel pads 0.62 / day 0.6. vitest g602. Next: G603.

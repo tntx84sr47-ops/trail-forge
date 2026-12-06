@@ -70,10 +70,10 @@ export function soundPriority(n:SoundName):number {
 }
 export function soundGain(n:SoundName):number {
   // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
-  // G345/G480/G522/G570: low-HP heartbeat presence under compressor (still soft)
-  if(n==='low-hp-heartbeat')return .42;
-  // G342/G481/G521/G570: thunder sting presence under compressor
-  if(n==='thunder')return .5;
+  // G345/G480/G522/G570/G600: low-HP heartbeat presence under compressor (still soft)
+  if(n==='low-hp-heartbeat')return .46;
+  // G342/G481/G521/G570/G600: thunder sting presence under compressor
+  if(n==='thunder')return .54;
   // G479/G561: horse dash whoosh presence
   if(n==='horse-dash')return .94;
   // G299/G478/G520/G569: telegraph stings a notch louder for phone combat readability
@@ -100,16 +100,16 @@ export function soundGain(n:SoundName):number {
   if(n==='capture')return .94;
   // G276/G582: level-up fanfare presence on phone
   if(n==='level-up')return .98;
-  // G277/G278/G511: net / lasso / dart throw presence (pairs with capture)
-  if(n==='net'||n==='lasso'||n==='dart')return .9;
+  // G277/G278/G511/G599: net / lasso / dart throw presence (pairs with capture)
+  if(n==='net'||n==='lasso'||n==='dart')return .92;
   // G280/G579: craft complete presence (pairs with craft haptic)
   if(n==='craft')return .94;
   // G281/G579: tree-fall thud presence (pairs with tree haptic)
   if(n==='tree-fall')return .94;
   // G283/G512/G529/G582: build-complete chime presence (above place thud)
   if(n==='build-complete')return .98;
-  // G284/G529: world pickup ping presence
-  if(n==='pickup')return .9;
+  // G284/G529/G598: world pickup ping presence
+  if(n==='pickup')return .92;
   // G287/G579: player hurt sting presence
   if(n==='hurt')return .94;
   // G288/G509/G580: eat / drink toast presence
@@ -154,16 +154,16 @@ export function soundGain(n:SoundName):number {
   if(n==='bed-cicadas')return .78;
   // G319/G551: night bed cicada/chirp presence under compressor
   if(n.startsWith('bed-'))return .74;
-  // G352/G541: tension pad above day/night pads for combat readability
-  if(n==='music-pad-tension')return .64;
-  // G359/G548: warm/sunset pads a notch above day floor
-  if(n==='music-pad-warm'||n==='music-pad-sunset')return .6;
-  // G372/G548: focus/water/rain pads a notch above day floor
-  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .6;
-  // G403/G548: night pad a notch above day floor (campfire travel)
-  if(n==='music-pad-night')return .6;
-  // G453/G549: day pad a hair above generic pad floor (travel readability)
-  if(n==='music-pad-day')return .58;
+  // G352/G541/G601: tension pad above day/night pads for combat readability
+  if(n==='music-pad-tension')return .66;
+  // G359/G548/G602: warm/sunset pads a notch above day floor
+  if(n==='music-pad-warm'||n==='music-pad-sunset')return .62;
+  // G372/G548/G602: focus/water/rain pads a notch above day floor
+  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .62;
+  // G403/G548/G602: night pad a notch above day floor (campfire travel)
+  if(n==='music-pad-night')return .62;
+  // G453/G549/G602: day pad a hair above generic pad floor (travel readability)
+  if(n==='music-pad-day')return .6;
   // G320/G482/G530/G568: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .7;
   // G353/G542: fear call above fauna floor

@@ -435,7 +435,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 401. ~~G590~~ Queue-cue presence **DONE**
 402. ~~G591~~ Hit materials presence **DONE**
 403. ~~G592~~ Build place presence **DONE**
-404. **G593** Next Phase D polish — next
+404. ~~G593~~ Phone gather-hp CSS **DONE**
+405. ~~G594~~ Phone mk-tab CSS **DONE**
+406. ~~G595~~ Phone mk-chip CSS **DONE**
+407. ~~G596~~ Phone skill-txt CSS **DONE**
+408. ~~G597~~ Phone mk-wallet CSS **DONE**
+409. ~~G598~~ Pickup presence **DONE**
+410. ~~G599~~ Net/lasso/dart presence **DONE**
+411. ~~G600~~ Thunder/heartbeat presence **DONE**
+412. ~~G601~~ Tension pad presence **DONE**
+413. ~~G602~~ Travel pads presence **DONE**
+414. **G603** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -692,6 +692,10 @@ html, body, #app, #hud, #game-canvas {
 .gather-hp i {
   display: block; height: 100%; background: linear-gradient(90deg, #6aaa48, #c4a15a); font-style: normal;
 }
+/* G593: phone — gather HP bar thicker for glanceability */
+@media (max-width: 420px) {
+  .gather-hp { height: 8px; margin-top: 5px; }
+}
 /* G395: phone — gather card clears look pad / orbs */
 @media (max-width: 420px) {
   .gather-bar {
@@ -1383,6 +1387,12 @@ button.squish { scale: .9; }
 .skill-txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .skill-txt b { font-size: calc(18px * var(--text-scale)); }
 .skill-txt small { font-size: calc(13px * var(--text-scale)); opacity: .85; line-height: 1.25; }
+/* G596: phone — skill text denser beside plus */
+@media (max-width: 420px) {
+  .skill-txt { gap: 2px; }
+  .skill-txt b { font-size: calc(16px * var(--text-scale)); }
+  .skill-txt small { font-size: calc(12px * var(--text-scale)); }
+}
 .skill-pips { display: flex; gap: 5px; }
 .skill-pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
 .skill-pips i.on { background: var(--accent); }
@@ -1964,12 +1974,27 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .mk-sheet { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .mk-wallet { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 .mk-wallet .gi { width: 22px; height: 22px; }
+/* G597: phone — market wallet compact */
+@media (max-width: 420px) {
+  .mk-wallet { gap: 4px; font-size: 13px; }
+  .mk-wallet .gi { width: 18px; height: 18px; }
+}
 .mk-tabs { display: flex; gap: 6px; }
 .mk-tab { flex: 1 1 0; min-height: 44px; border-radius: 10px; font-weight: 700; background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid rgba(255,255,255,.14); }
 .mk-tab.on { background: rgba(196,161,90,.35); border-color: rgba(196,161,90,.8); }
+/* G594: phone — market tabs denser */
+@media (max-width: 420px) {
+  .mk-tabs { gap: 4px; }
+  .mk-tab { min-height: 44px; font-size: 12px; border-radius: 9px; }
+}
 .mk-qty { display: flex; align-items: center; gap: 6px; }
 .mk-chip { min-width: 52px; min-height: 44px; border-radius: 10px; font-weight: 800; background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid rgba(255,255,255,.14); }
 .mk-chip.on { background: rgba(120,190,110,.4); border-color: rgba(150,220,140,.9); }
+/* G595: phone — market qty chips thumb-safe */
+@media (max-width: 420px) {
+  .mk-qty { gap: 4px; }
+  .mk-chip { min-width: 48px; min-height: 44px; font-size: 13px; border-radius: 9px; }
+}
 .mk-note { margin: 2px 0; opacity: .8; font-size: 13px; line-height: 1.3; }
 /* G507: phone — market note compact */
 @media (max-width: 420px) {

@@ -544,7 +544,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 401. ~~G590~~ queue-cue presence **DONE**  
 402. ~~G591~~ hit materials presence **DONE**  
 403. ~~G592~~ build place presence **DONE**  
-404. **G593** next Phase D polish — next
+404. ~~G593~~ phone gather-hp CSS **DONE**  
+405. ~~G594~~ phone mk-tab CSS **DONE**  
+406. ~~G595~~ phone mk-chip CSS **DONE**  
+407. ~~G596~~ phone skill-txt CSS **DONE**  
+408. ~~G597~~ phone mk-wallet CSS **DONE**  
+409. ~~G598~~ pickup presence **DONE**  
+410. ~~G599~~ net/lasso/dart presence **DONE**  
+411. ~~G600~~ thunder/heartbeat presence **DONE**  
+412. ~~G601~~ tension pad presence **DONE**  
+413. ~~G602~~ travel pads presence **DONE**  
+414. **G603** next Phase D polish — next
 
 ---
 
