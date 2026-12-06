@@ -61,11 +61,13 @@ export function fidgetAt(seed: number, t: number): { kind: Fidget | null; w: num
 export type VillagerWork = 'axe' | 'pick' | 'hammer' | 'sickle' | 'fish' | 'guard' | 'skin';
 
 /** N2: which work motion a working villager shows (null when not working). Tasks win over professions. */
-export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'>): VillagerWork | null {
+export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): VillagerWork | null {
   if (n.anim === 'build') return 'hammer';
   if (n.anim !== 'work') return null;
   if (n.taskKind === 'build') return 'hammer';
   if (n.taskKind === 'farm') return 'sickle';
+  const yard = villagerYardProp(n);
+  if (yard) return yard === 'tree' ? 'axe' : yard === 'stone' ? 'pick' : 'sickle'; // N6: the tool fits the pile
   switch (n.profession) {
     case 'lumberjack':
       return 'axe';
@@ -88,7 +90,7 @@ export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
 }
 
 /** Shared-Poser clip for a villager. Fishing and guard duty stand (the alive layer moves the arms); the rest swing. */
-export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind' | 'cargo'>): string {
+export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind' | 'cargo'> & { taskTargetId?: string | null }): string {
   if (n.anim === 'fight') return 'fight';
   const w = villagerWork(n);
   if (w) return w === 'axe' ? 'chop' : w === 'pick' ? 'mine' : w === 'hammer' ? 'hammer' : w === 'fish' || w === 'guard' ? 'idle' : 'harvest';
@@ -102,7 +104,7 @@ export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
 }
 
 /** Whether the work tool is in the hand (hidden meshes cost no draw call). */
-export function villagerToolShown(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'>): boolean {
+export function villagerToolShown(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): boolean {
   return villagerWork(n) !== null;
 }
 
@@ -165,4 +167,61 @@ export function takeGreetStarted(g: GreetState): boolean {
   if (!g.started) return false;
   g.started = false;
   return true;
+}
+
+/**
+ * N6: the pile a yard worker works at — drawn in front of them so nobody swings at thin air. Shown once they are at
+ * the yard (working or in the short pause between cycles), not while walking there.
+ */
+export function villagerYardProp(n: Pick<NpcState, 'anim' | 'taskKind'> & { taskTargetId?: string | null }): 'tree' | 'stone' | 'fiber' | null {
+  if (n.taskKind !== 'yard' || n.anim === 'walk') return null;
+  const t = String(n.taskTargetId ?? '');
+  if (!t.startsWith('yard:')) return null;
+  const k = t.slice(5);
+  return k === 'stone' ? 'stone' : k === 'fiber' ? 'fiber' : 'tree';
+}
+
+/** Which tool mesh a villager holds now: the work's tool when working, else their own (npcTool at creation). */
+export function villagerToolNow(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): NpcTool {
+  const w = villagerWork(n);
+  if (!w) return null;
+  return w === 'axe' ? 'axe' : w === 'pick' ? 'pick' : w === 'hammer' ? 'hammer' : w === 'sickle' ? 'sickle' : w === 'fish' ? 'rod' : w === 'guard' ? 'staff' : 'knife';
+}
+
+/**
+ * N6: which villagers get a mesh. The old rule drew the `cap` nearest every frame, so when two villagers walked past
+ * each other at the edge of the set one vanished and another popped up ("teleports"). Now the count stays within `cap`
+ * (the frame's 150-call budget, t5-village) but a villager already shown keeps its place until it is past 80 m or a
+ * newcomer is nearer by more than SWAP_M (or 35 % of the distance, close up), so ranks shuffling never flicker and
+ * the one right in front of you is always drawn.
+ */
+export const SWAP_M = 4;
+export function pickShownVillagers<T extends { id: string; d: number }>(list: readonly T[], shown: ReadonlySet<string>, cap: number): T[] {
+  const near = list.filter((x) => x.d < 80);
+  const out = near.filter((x) => shown.has(x.id)).sort((a, b) => a.d - b.d);
+  const fresh = near.filter((x) => !shown.has(x.id)).sort((a, b) => a.d - b.d);
+  while (out.length > cap) out.pop(); // the budget shrank (pressure): drop the farthest
+  for (const c of fresh) {
+    if (out.length < cap) {
+      out.push(c);
+      continue;
+    }
+    const far = out.reduce((m, x, i) => (x.d > out[m]!.d ? i : m), 0);
+    if (c.d + Math.min(SWAP_M, out[far]!.d * 0.35) < out[far]!.d) out[far] = c; // close up the margin shrinks
+    else break; // fresh is sorted: nobody further down is nearer
+  }
+  return out;
+}
+
+/** How many villagers to draw at a render pressure level (0 = full budget; same as before N6: the frame budget). */
+export function villagerDrawCap(pressure: number): number {
+  return pressure <= 0 ? 3 : pressure === 1 ? 2 : 1;
+}
+
+/** N6: turn a drawn yaw toward the sim yaw at up to `rate` rad/s (no instant spins on arrival). */
+export function turnToward(cur: number, want: number, dt: number, rate = 7): number {
+  let d = want - cur;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  const step = rate * Math.max(0, dt);
+  return Math.abs(d) <= step ? want : cur + Math.sign(d) * step;
 }

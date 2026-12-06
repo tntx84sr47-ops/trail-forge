@@ -66,8 +66,8 @@ test('villager lab: seven villagers, seven clips, budget kept, arms move', async
     for (const m of meshes) {
       let k = 0;
       let t = 0;
-      m.traverse((o: any) => {
-        if (!o.isMesh || !o.visible) return;
+      m.traverseVisible((o: any) => { // what three.js draws: a hidden group's meshes cost nothing (N6 spare tools, yard pile)
+        if (!o.isMesh) return;
         k++;
         const g = o.geometry;
         t += (g.index ? g.index.count : g.attributes.position.count) / 3;

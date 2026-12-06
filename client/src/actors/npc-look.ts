@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
 import { joint, into, mergeStatic } from './character';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
-import { npcHash, npcTool, type NpcTool } from './npc-style';
+import { npcHash, npcTool, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
 
 /**
  * WORLD N1 — village people that read as people. Same joint skeleton and draw-call budget as the old capsule villager
@@ -39,6 +40,27 @@ function shade(hex: string, k: number): string {
   c.setHSL(hsl.h, hsl.s, Math.min(0.92, Math.max(0.06, hsl.l * k)));
   return '#' + c.getHexString();
 }
+const propMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+/** N6: a small prop group as ONE mesh (vertex colours, shared material): a yard pile costs a single draw call. */
+function flattenProp(g: THREE.Object3D): THREE.Object3D {
+  g.updateMatrixWorld(true);
+  const geos: THREE.BufferGeometry[] = [];
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const geo = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld);
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+    const col = (m.material as THREE.MeshStandardMaterial).color;
+    const n = geo.attributes.position!.count;
+    const arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    geos.push(geo);
+  });
+  const merged = geos.length ? mergeGeometries(geos, false) : null;
+  return merged ? new THREE.Mesh(merged, propMat) : g;
+}
+
 function mesh(geo: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0): THREE.Mesh {
   const m = new THREE.Mesh(geo, M(color));
   m.position.set(x, y, z);
@@ -295,6 +317,16 @@ export function createVillager(n: NpcState): THREE.Group {
   tool.position.x = 0;
   tool.visible = false;
   armR.elbow.add(tool);
+  // N6: the other work tools, hidden until the work needs them (a porter splitting logs holds an axe, not a sack)
+  const tools: Partial<Record<Exclude<NpcTool, null>, THREE.Group>> = { [toolKind ?? 'axe']: tool };
+  for (const k of ['axe', 'pick', 'sickle', 'hammer'] as const) {
+    if (tools[k]) continue;
+    const t = makeTool(k, -(1.12 - armR.handAbsY));
+    t.position.x = 0;
+    t.visible = false;
+    armR.elbow.add(t);
+    tools[k] = t;
+  }
   const log = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.9, 9), '#7a5230', -0.05, 0.6, -0.05);
   log.rotation.z = Math.PI / 2;
   log.visible = false;
@@ -310,9 +342,35 @@ export function createVillager(n: NpcState): THREE.Group {
   seat.visible = false;
   seat.name = 'npc-seat';
   g.add(seat);
+  // N6: the yard pile in front of a yard worker (outside the rig, hidden unless working the yard: no draw call)
+  const yardProps: Record<'tree' | 'stone' | 'fiber', THREE.Object3D> = {
+    tree: new THREE.Group(),
+    stone: new THREE.Group(),
+    fiber: new THREE.Group(),
+  };
+  yardProps.tree.add(mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.42, 10), '#6b4a2e', 0, 0.21, 0));
+  const split = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.34, 8), '#a07a4a', 0, 0.59, 0);
+  yardProps.tree.add(split);
+  const pile = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 7), '#7a5230', 0.45, 0.08, 0.1);
+  pile.rotation.z = Math.PI / 2;
+  pile.rotation.y = 0.5;
+  yardProps.tree.add(pile);
+  const boulder = mesh(new THREE.DodecahedronGeometry(0.32, 0), '#8d8f94', 0, 0.26, 0);
+  boulder.scale.set(1.2, 0.8, 1);
+  yardProps.stone.add(boulder, mesh(new THREE.BoxGeometry(0.26, 0.16, 0.2), '#a3a5aa', 0.42, 0.08, 0.12));
+  const sheaf = mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.5, 8), '#c2a868', 0, 0.25, 0);
+  yardProps.fiber.add(sheaf, mesh(new THREE.TorusGeometry(0.17, 0.025, 5, 12), '#7a5a30', 0, 0.3, 0));
+  (yardProps.fiber.children[1] as THREE.Mesh).rotation.x = Math.PI / 2;
+  for (const k of Object.keys(yardProps) as (keyof typeof yardProps)[]) yardProps[k] = flattenProp(yardProps[k]); // 1 draw call each
+  for (const pr of Object.values(yardProps)) {
+    pr.position.set(0, 0, 0.82 * scale); // in front, at tool reach
+    pr.visible = false;
+    pr.name = 'npc-yard';
+    g.add(pr);
+  }
   hips.add(body);
   g.add(hips);
-  const tint = mergeStatic(g, body, [tool, log, rock, sack]);
+  const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
   tint.color.set('#ffffff');
   g.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
@@ -328,6 +386,8 @@ export function createVillager(n: NpcState): THREE.Group {
   g.userData.tool = tool;
   g.userData.toolKind = toolKind;
   g.userData.seat = seat;
+  g.userData.tools = tools;
+  g.userData.yardProps = yardProps;
   g.userData.cargoMeshes = { log, rock, sack };
   g.userData.joints = { body, torso: torsoP, head: headP, armL, armR, legL, legR };
   g.userData.look = { child, elder, female, seed: h1 * 100 };
@@ -337,4 +397,17 @@ export function createVillager(n: NpcState): THREE.Group {
     { stride: child ? 3.6 : 2.8 },
   );
   return g;
+}
+
+/** N6: show the tool the current work needs and the yard pile in front of a yard worker. Called once per frame. */
+export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villagerToolNow>[0]): void {
+  const want = villagerToolNow(n);
+  const tools = m.userData.tools as Partial<Record<string, THREE.Object3D>> | undefined;
+  const own = m.userData.tool as THREE.Object3D;
+  if (tools) for (const t of Object.values(tools)) if (t) t.visible = false;
+  own.visible = false;
+  if (want) (tools?.[want] ?? own).visible = true;
+  const props = m.userData.yardProps as Record<string, THREE.Object3D> | undefined;
+  const yp = villagerYardProp(n);
+  if (props) for (const k of Object.keys(props)) props[k]!.visible = k === yp;
 }
