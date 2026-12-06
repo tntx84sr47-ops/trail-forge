@@ -85,8 +85,8 @@ export class Sfx {
     else if(ev.type==='capture')haptics.pulse('capture');
     // G251/G252: haul load / deliver / sold / cancel toast → pack haptic
     else if(ev.type==='toast'&&(ev.key==='toast.pack_loaded'||ev.key==='toast.pack_delivered'||ev.key==='toast.pack_sold'||ev.key==='toast.pack_cancelled'))haptics.pulse('pack');
-    // G253/G254: living-mount feed / hurt / summon / dismiss / ready toast → horse haptic
-    else if(ev.type==='toast'&&(ev.key==='toast.horse_fed'||ev.key==='toast.horse_fed_full'||ev.key==='toast.horse_hurt'||ev.key==='toast.horse_downed'||ev.key==='toast.horse_summon'||ev.key==='toast.horse_ready'||ev.key==='toast.horse_dismiss'))haptics.pulse('horse');
+    // G253/G254/G263: living-mount care / summon / mode toast → horse haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.horse_fed'||ev.key==='toast.horse_fed_full'||ev.key==='toast.horse_hurt'||ev.key==='toast.horse_downed'||ev.key==='toast.horse_summon'||ev.key==='toast.horse_ready'||ev.key==='toast.horse_dismiss'||ev.key==='toast.horse_follow'||ev.key==='toast.horse_stay'))haptics.pulse('horse');
     // G259: seasonal liveops toast → soft calendar haptic with chime
     else if(ev.type==='toast'&&ev.key==='toast.seasonal')haptics.pulse('liveops');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');

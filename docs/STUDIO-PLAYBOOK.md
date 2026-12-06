@@ -214,7 +214,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 71. ~~G260~~ villager wave greet haptic **DONE**  
 72. ~~G261~~ phone gear wardrobe CSS **DONE**  
 73. ~~G262~~ phone q1-pin CSS **DONE**  
-74. **G263** next Phase D polish — next
+74. ~~G263~~ horse follow/stay toast haptic **DONE**  
+75. **G264** next Phase D polish — next
 
 ---
 

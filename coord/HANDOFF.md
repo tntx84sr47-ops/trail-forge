@@ -844,3 +844,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G261 DONE. Phone ≤420px .tf-gear wardrobe strip. vitest g261. Next: G262.
 
 - 2026-12-06 | Grok | G262 DONE. Phone ≤420px .q1-pin gutter fix. vitest g262. Next: G263.
+
+- 2026-12-06 | Grok | G263 DONE. Horse follow/stay toast haptic. vitest g263. Next: G264.
