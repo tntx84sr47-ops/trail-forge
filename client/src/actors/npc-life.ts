@@ -50,9 +50,12 @@ function wrap(a: number) {
   return a;
 }
 
+/** G250: look yaw + whether a greet wave just armed (for npc-greet SFX). */
+export type NpcLifeResult = { look: number; greetStarted: boolean };
+
 /**
  * Apply the alive layer to one villager group built by createVillager. `viewer` is the player (or camera) position.
- * Returns the yaw the head turned (radians) for tests.
+ * Returns head look yaw (radians) and a one-shot greetStarted edge for audio.
  */
 export function npcLife(
   m: THREE.Object3D,
@@ -60,11 +63,11 @@ export function npcLife(
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
-): number {
+): NpcLifeResult {
   const j = m.userData.joints as Joints | undefined;
   const look = m.userData.look as Look | undefined;
   const poser = m.userData.poser as Poser | undefined;
-  if (!j || !look || !poser) return 0;
+  if (!j || !look || !poser) return { look: 0, greetStarted: false };
   const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0, greet: { armed: true, t: 0 } });
   dt = Math.min(dt, 0.1);
   s.t += dt;
