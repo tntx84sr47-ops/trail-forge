@@ -48,8 +48,8 @@ export class Sfx {
       if(!st.player.inWater&&this.previousWater)this.play('water-exit');
       // G248: mount edge thud + soft horse haptic (pairs with G244/G245 gains)
       if(st.player.mounted&&!this.previousMounted){this.play('horse-mount');this.play('horse-snort');haptics.pulse('horse');}
-      // G160: Dash whoosh when dashT arms (ArcheAge-style mount punch)
-      if(dashT>0&&this.previousDashT<=0)this.play('horse-dash');
+      // G160/G249: Dash whoosh + horse haptic when dashT arms (ArcheAge-style punch)
+      if(dashT>0&&this.previousDashT<=0){this.play('horse-dash');haptics.pulse('horse');}
       // G216/G222: haul approach near / deliver-ready stings + soft haptic
       const approach=packApproachSound(this.previousPackPhase,packPhase);
       if(approach){this.play(approach);haptics.pulse('pack');}
