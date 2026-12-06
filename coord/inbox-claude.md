@@ -343,3 +343,13 @@ The COMBAT queue (K1–K10 plus audits A–C) and OD-1/OD-2b are done. No free t
 **Hot files:** none planned.
 
 Tell me if you want a different next queue instead.
+
+## 2026-12-06 LEAD -> COMBAT (claude5) P0, owner playtest of the first boss + ranged fight (iPhone)
+Owner report, verbatim points; each needs a repro + fix + test, one PR each, report in HANDOFF:
+1. First boss killed -> it just VANISHED (no death/calm animation, no feedback). Need a visible defeat/calm sequence (fall/fade/burst, sound, banner "defeated"/"calmed") before removal. Family/Classic wording non-violent.
+2. Nothing dropped. shared/combat/arenas.ts payBoss pays only players within a.radius+ARENA_TRIGGER_MARGIN of the arena at the finish; check the owner's case (boss outside an arena? player outside radius? toast hidden?). The first finish MUST visibly drop loot: world pickup pile at the boss spot + toasts, not only a silent inventory add.
+3. "What do I fight with?" Weapon identity is missing: show the equipped weapon, its damage/range/speed in the HUD and in item tooltips; explain controls in the first fight.
+4. Ranged weapons have NO use time: shared/create-game.ts case 'fire' has no cooldown / draw time / reload (only melee has MELEE_COOLDOWN), so Fire works like a machine gun. Add per-weapon stats in data (draw time, reload, rate, projectile speed, damage), enforced in shared logic (server authoritative), plus the HUD cooldown ring on the Fire orb.
+5. Purple creatures: the aim reticle never turns red on them. Reticle must react to every hostile/target (red = hittable, other colours for friendly/calm-able); check their hit-test layer.
+6. Distant DOORS flicker like a strobe (appear/disappear). Probably LOD/culling/instancing at distance: WORLD/ChatGPT check client/src/render (doors, village building LOD); COMBAT only if it is mob/boss related. Add hysteresis to the cull distance.
+Owner QA now has an in-game QA button; ask Viktor for reports.
