@@ -20,14 +20,22 @@
  *    and keeps the last FILL_KEEP fills.
  */
 import type { GameEvent, GameState } from './types.ts';
-import type { ItemId } from './data.ts';
+import { RECIPES, type ItemId } from './data.ts';
 import { addItem, itemQty, takeItem } from './inventory.ts';
-import { acct, claimTx, ensureMarket, MARKET_PAD, midAt, txSeen, villageMarket } from './market.ts';
+import { acct, claimTx, ensureMarket, MARKET_PAD, midAt, TRADE_KEYS, txSeen, villageMarket, type TradeKey } from './market.ts';
 import { regionAt } from './world/regions.ts';
 import { baseValueOf } from './economy.ts';
+import economyJson from '../data/economy.json';
 
-export const BOOK_ITEMS = ['wood', 'stone', 'ingot'] as const;
-export type BookItem = (typeof BOOK_ITEMS)[number];
+/**
+ * IQ4a: the goods on the exchange come from a catalog (data/economy.json `book`: id → [caravan load, caravan cap]) — plain
+ * stackable goods only. Was wood / stone / ingot; now also plank, fiber, hide, leather, rope, cloth, charcoal.
+ */
+const BOOK_CATALOG: Record<string, [number, number]> = Object.fromEntries(
+  Object.entries((economyJson as { book?: Record<string, unknown> }).book ?? {}).filter(([k, v]) => !k.startsWith('_') && Array.isArray(v)) as [string, [number, number]][],
+);
+export const BOOK_ITEMS: readonly string[] = Object.freeze(Object.keys(BOOK_CATALOG));
+export type BookItem = string;
 export type Side = 'buy' | 'sell';
 
 export const FEE_BP = 100; // 1 % per side, in basis points
@@ -678,11 +686,12 @@ export function npcMetrics(state: GameState) {
  */
 export const CARAVAN = {
   every: 300,
-  load: { wood: 30, stone: 30, ingot: 5 } as Record<BookItem, number>,
+  load: Object.fromEntries(BOOK_ITEMS.map((k) => [k, BOOK_CATALOG[k]![0]])) as Record<BookItem, number>,
   /** Arrivals fill a pool up to this; bought from players it may hold up to twice this (then it stops bidding). */
-  cap: { wood: 60, stone: 60, ingot: 10 } as Record<BookItem, number>,
-  coins: 300,
-  coinCap: 600,
+  cap: Object.fromEntries(BOOK_ITEMS.map((k) => [k, BOOK_CATALOG[k]![1]])) as Record<BookItem, number>,
+  /** IQ4a: coins scale with the catalog (100 / 200 per good: the old three goods kept their 300 / 600). */
+  coins: 100 * BOOK_ITEMS.length,
+  coinCap: 200 * BOOK_ITEMS.length,
   askMul: 1.25,
   bidMul: 0.8,
   maxBid: 30,
@@ -693,11 +702,53 @@ export const CARAVAN = {
  * already escrowed, so both quote from the same number); ingot from the wood reference × the value ratio.
  */
 export function caravanRef(state: GameState, v: string, item: BookItem): number | null {
-  if (item === 'ingot') {
-    const wood = npcPlan(state, v, 'wood');
-    return wood ? Math.max(1, Math.round(wood.ref * (baseValueOf('ingot') / baseValueOf('wood')))) : null;
+  if (item === 'wood' || item === 'stone') return npcPlan(state, v, item)?.ref ?? null;
+  // IQ4a: goods the village counter trades (fiber, hide) quote from that village's own mid, so the caravan's ×1.25 / ×0.8
+  // stays outside the counter's spread (no loop between them); every other good from the wood mid × the value ratio.
+  const m = villageMarket(state, v);
+  const vil = state.villages.find((x) => x.id === v);
+  if (m && vil && (TRADE_KEYS as readonly string[]).includes(item)) return Math.max(1, Math.round(midAt(m, item as TradeKey, vil.stock[item as TradeKey])));
+  const wood = npcPlan(state, v, 'wood');
+  return wood ? Math.max(1, Math.round(wood.ref * (baseValueOf(item) / baseValueOf('wood')))) : null;
+}
+
+/** The caravan's ask per good at a hub: ref × askMul, at least 2, never below the village's own ask (wood / stone). */
+export function caravanAsks(state: GameState, v: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const item of BOOK_ITEMS) {
+    const ref = caravanRef(state, v, item);
+    if (!ref) continue;
+    const pl = item === 'wood' || item === 'stone' ? npcPlan(state, v, item) : null;
+    out[item] = Math.max(2, Math.ceil(ref * CARAVAN.askMul), pl ? pl.ask : 0);
   }
-  return npcPlan(state, v, item)?.ref ?? null;
+  return out;
+}
+
+/** Recipes made only from exchange goods into an exchange good (plank, charcoal, rope, leather, cloth …). */
+export const BOOK_RECIPES = RECIPES.filter(
+  (r) => r.qty > 0 && BOOK_ITEMS.includes(r.output) && Object.keys(r.cost).length > 0 && Object.keys(r.cost).every((k) => BOOK_ITEMS.includes(k)),
+);
+
+/**
+ * IQ4a: the cheapest way to get one unit of each good from caravan asks — buy it, or buy the inputs and craft it (chains
+ * too, to a fixed point). A caravan bid above this would pay a buy → craft → sell loop; tickCaravan caps its bids here.
+ */
+export function craftCost(asks: Record<string, number>): Record<string, number> {
+  const cost: Record<string, number> = { ...asks };
+  for (let pass = 0; pass < BOOK_ITEMS.length; pass++) {
+    let changed = false;
+    for (const r of BOOK_RECIPES) {
+      let sum = 0;
+      for (const [k, n] of Object.entries(r.cost)) sum += (cost[k] ?? Infinity) * (n as number);
+      const unit = sum / r.qty;
+      if (unit < (cost[r.output] ?? Infinity)) {
+        cost[r.output] = unit;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  return cost;
 }
 
 /** Arrivals (refill up to the cap, minted explicitly) and the caravan's asks / bids at every hub. */
@@ -720,16 +771,19 @@ function tickCaravan(state: GameState, b: Book): void {
       b.carMint.coins += coins;
       c.next = c.next + CARAVAN.every > state.simTime ? c.next + CARAVAN.every : state.simTime + CARAVAN.every; // long gap: no backlog of caravans
     }
-    // Coins for bids are shared evenly by the three goods (before, wood took them all and ingot had no bid).
+    // Coins for bids are shared evenly by the catalog goods (before, wood took them all and ingot had no bid).
     const purse = c.coins + b.orders.filter((o) => o.pid === CAR_PREFIX + v && o.side === 'buy').reduce((a, o) => a + o.esc, 0);
     const share = Math.floor(purse / BOOK_ITEMS.length);
+    const asks = caravanAsks(state, v);
+    const craft = craftCost(asks);
     for (const item of BOOK_ITEMS) {
       const ref = caravanRef(state, v, item);
-      if (!ref) continue;
+      const ask = asks[item];
+      if (!ref || ask === undefined) continue;
       // Never better than the village's own quotes (bid at most its bid, ask at least its ask): no cross, no loop between them.
-      const pl = item === 'ingot' ? null : npcPlan(state, v, item);
-      const ask = Math.max(2, Math.ceil(ref * CARAVAN.askMul), pl ? pl.ask : 0);
-      const bid = Math.max(1, Math.min(ask - 1, Math.floor(ref * CARAVAN.bidMul), pl ? pl.bid : Infinity));
+      // IQ4a: and never above what the good costs to make from caravan goods (buy → craft → sell never pays).
+      const pl = item === 'wood' || item === 'stone' ? npcPlan(state, v, item) : null;
+      const bid = Math.max(1, Math.min(ask - 1, Math.floor(ref * CARAVAN.bidMul), pl ? pl.bid : Infinity, Math.floor(craft[item] ?? Infinity)));
       for (const side of ['sell', 'buy'] as const) {
         const px = side === 'sell' ? ask : bid;
         const cur = resting(item, side);

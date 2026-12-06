@@ -46,12 +46,13 @@ describe('E05 order book', () => {
     const r = room();
     const s = r.game.state;
     expect(exchangeHubs(s).length).toBe(2);
-    expect(BOOK_ITEMS).toEqual(['wood', 'stone', 'ingot']);
+    expect(BOOK_ITEMS.slice(0, 3)).toEqual(['wood', 'stone', 'ingot']); // IQ4a: + plank, fiber, hide … from data/economy.json `book`
+    expect(BOOK_ITEMS).not.toContain('food');
     const before = JSON.stringify([ledger(s), book(r).orders]);
     const nonHub = s.villages.find((v) => !exchangeHubs(s).includes(v.id))?.id ?? 'nope';
     for (const c of [
       { villageId: nonHub, side: 'buy', item: 'wood', qty: 1, price: 1 },
-      { villageId: hub(r), side: 'buy', item: 'hide', qty: 1, price: 1 },
+      { villageId: hub(r), side: 'buy', item: 'food', qty: 1, price: 1 }, // not a book good (hide is one since IQ4a)
       { villageId: hub(r), side: 'buy', item: 'wood', qty: 0, price: 1 },
       { villageId: hub(r), side: 'buy', item: 'wood', qty: 1000, price: 1 },
       { villageId: hub(r), side: 'buy', item: 'wood', qty: 1, price: 1.5 },
