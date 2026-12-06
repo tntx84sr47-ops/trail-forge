@@ -878,6 +878,14 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   margin: 0;
   max-width: 100%;
 }
+/* G257: phone — near-action dock clears the top vitals strip */
+@media (max-width: 420px) {
+  .tf-near-dock {
+    top: calc(max(6px, env(safe-area-inset-top)) + 48px);
+    max-width: min(148px, 36vw);
+    gap: 4px;
+  }
+}
 .tf-coins {
   display: inline-flex;
   align-items: center;
