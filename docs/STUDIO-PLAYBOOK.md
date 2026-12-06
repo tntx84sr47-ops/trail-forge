@@ -634,7 +634,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 491. ~~G680~~ bed floor presence **DONE**  
 492. ~~G681~~ deer/lizard/bird presence **DONE**  
 493. ~~G682~~ animal-small presence **DONE**  
-494. **G683** next Phase D polish — next
+494. ~~G683~~ phone cs-empty CSS **DONE**  
+495. ~~G684~~ phone cs-hero CSS **DONE**  
+496. ~~G685~~ phone cs-qty CSS **DONE**  
+497. ~~G686~~ phone cs-qlabel CSS **DONE**  
+498. ~~G687~~ phone tf-book-ord CSS **DONE**  
+499. ~~G688~~ tension pad presence **DONE**  
+500. ~~G689~~ travel pads presence **DONE**  
+501. ~~G690~~ step floor presence **DONE**  
+502. ~~G691~~ hoof floor presence **DONE**  
+503. ~~G692~~ horse floor presence **DONE**  
+504. **G693** next Phase D polish — next
 
 ---
 

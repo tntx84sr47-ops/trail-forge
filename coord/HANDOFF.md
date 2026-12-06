@@ -1688,3 +1688,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G681 DONE. deer/lizard/bird 0.82; wetland 0.84 / threat 0.86. vitest g681. Next: G682.
 
 - 2026-12-06 | Grok | G682 DONE. animal-small soundGain 0.8. vitest g682. Next: G683.
+
+- 2026-12-06 | Grok | G683 DONE. Phone cs-empty denser. vitest g683. Next: G684.
+
+- 2026-12-06 | Grok | G684 DONE. Phone cs-hero compact. vitest g684. Next: G685.
+
+- 2026-12-06 | Grok | G685 DONE. Phone cs-qty denser. vitest g685. Next: G686.
+
+- 2026-12-06 | Grok | G686 DONE. Phone cs-qlabel denser. vitest g686. Next: G687.
+
+- 2026-12-06 | Grok | G687 DONE. Phone tf-book-ord denser. vitest g687. Next: G688.
+
+- 2026-12-06 | Grok | G688 DONE. music-pad-tension soundGain 0.7. vitest g688. Next: G689.
+
+- 2026-12-06 | Grok | G689 DONE. travel pads warm 0.66 / day 0.64. vitest g689. Next: G690.
+
+- 2026-12-06 | Grok | G690 DONE. step-* floor soundGain 0.8. vitest g690. Next: G691.
+
+- 2026-12-06 | Grok | G691 DONE. hoof-* floor soundGain 0.78. vitest g691. Next: G692.
+
+- 2026-12-06 | Grok | G692 DONE. horse-* floor soundGain 0.8. vitest g692. Next: G693.

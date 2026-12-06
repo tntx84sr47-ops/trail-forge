@@ -154,16 +154,16 @@ export function soundGain(n:SoundName):number {
   if(n==='bed-cicadas')return .84;
   // G319/G551/G618/G640/G680: night bed cicada/chirp presence under compressor
   if(n.startsWith('bed-'))return .8;
-  // G352/G541/G601/G651: tension pad above day/night pads for combat readability
-  if(n==='music-pad-tension')return .68;
-  // G359/G548/G602/G652: warm/sunset pads a notch above day floor
-  if(n==='music-pad-warm'||n==='music-pad-sunset')return .64;
-  // G372/G548/G602/G652: focus/water/rain pads a notch above day floor
-  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .64;
-  // G403/G548/G602/G652: night pad a notch above day floor (campfire travel)
-  if(n==='music-pad-night')return .64;
-  // G453/G549/G602/G652: day pad a hair above generic pad floor (travel readability)
-  if(n==='music-pad-day')return .62;
+  // G352/G541/G601/G651/G688: tension pad above day/night pads for combat readability
+  if(n==='music-pad-tension')return .7;
+  // G359/G548/G602/G652/G689: warm/sunset pads a notch above day floor
+  if(n==='music-pad-warm'||n==='music-pad-sunset')return .66;
+  // G372/G548/G602/G652/G689: focus/water/rain pads a notch above day floor
+  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .66;
+  // G403/G548/G602/G652/G689: night pad a notch above day floor (campfire travel)
+  if(n==='music-pad-night')return .66;
+  // G453/G549/G602/G652/G689: day pad a hair above generic pad floor (travel readability)
+  if(n==='music-pad-day')return .64;
   // G320/G482/G530/G568/G621/G641/G679: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .76;
   // G353/G542/G610/G650/G681: fear call above fauna floor
@@ -202,14 +202,14 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-small')return .8;
   // G323/G562/G630/G670: fauna call presence under compressor
   if(n.startsWith('animal-'))return .76;
-  // G324/G518/G611/G658: footstep presence above hoof floor (mounted stays quieter)
-  if(n.startsWith('step-'))return .78;
+  // G324/G518/G611/G658/G690: footstep presence above hoof floor (mounted stays quieter)
+  if(n.startsWith('step-'))return .8;
   // G337/G571/G629/G662: music pads a notch louder under the compressor (leads stay above)
   if(n.startsWith('music-pad-'))return .6;
-  // G338/G528/G611/G659: hoof presence under compressor (still below step + living-mount specials)
-  if(n.startsWith('hoof-'))return .76;
-  // G341/G532/G612/G660: generic horse-* floor above hoof (specials stay louder via early returns)
-  if(n.startsWith('horse-'))return .78;
+  // G338/G528/G611/G659/G691: hoof presence under compressor (still below step + living-mount specials)
+  if(n.startsWith('hoof-'))return .78;
+  // G341/G532/G612/G660/G692: generic horse-* floor above hoof (specials stay louder via early returns)
+  if(n.startsWith('horse-'))return .8;
   // G193/G572: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .5;
   // G631/G672: default toast / untagged SFX floor under compressor
