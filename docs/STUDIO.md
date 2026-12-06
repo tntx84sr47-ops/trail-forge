@@ -33,8 +33,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 
 ### Phase D (active)
 1. ~~G190~~ Building atlas impostors (canvas silhouette cross-quad) **DONE**
-2. **G191** Horse stamina / Dash HUD read (living mount chrome) — next
-3. **G192** Harvest/seasonal market stock hooks
+2. ~~G191~~ Horse stamina / Dash HUD read **DONE**
+3. **G192** Harvest/seasonal market stock hooks — next
 4. **G193** Quiet-hours / mix presence audit pass 2
 5. **G194** Remote hero wearGear sync (wardrobe on peers)
 

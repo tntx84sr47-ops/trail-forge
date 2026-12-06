@@ -3,6 +3,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { AA_HORSE, HORSE_FEED_IDS, canHorseDash, ensureHorseAa, tamedHorse } from '@shared/horse-aa.ts';
+import { dashButtonLabel, stamWarnForDash } from '@shared/horse-dash-hud.ts';
 import { itemQty } from '@shared/inventory.ts';
 import { getLocale, t } from '../../i18n';
 import { L, esc } from './text.ts';
@@ -125,6 +126,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         Math.round(h.dashCd ?? 0),
         Math.round(h.dashT ?? 0),
         dash.ok ? 1 : 0,
+        dash.reason ?? '',
         d < AA_HORSE.mountRange ? 1 : 0,
         Math.round(hp),
         Math.round(stam),
@@ -141,7 +143,11 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       hpFill.style.width = `${Math.round(pct * 100)}%`;
       hpLabel.textContent = L(`HP ${Math.round(hp)}`, `HP ${Math.round(hp)}`);
       stamFill.style.width = `${Math.round((stam / AA_HORSE.maxStamina) * 100)}%`;
-      stamLabel.textContent = L('Вын', 'Sta');
+      const stamWarn = stamWarnForDash(stam);
+      stamLabel.textContent = stamWarn
+        ? L(`Вын −${AA_HORSE.staminaDashCost}`, `Sta −${AA_HORSE.staminaDashCost}`)
+        : L('Вын', 'Sta');
+      stamFill.parentElement?.classList.toggle('warn', stamWarn);
       hungerFill.style.width = `${Math.round((hunger / AA_HORSE.maxHunger) * 100)}%`;
       hungerLabel.textContent = L('Голод', 'Food');
       bagLabel.textContent = L(
@@ -157,14 +163,15 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       bMode.disabled = mounted || !h.summoned;
       bMode.classList.toggle('on', h.follow === 'follow');
       const cd = Math.ceil(h.dashCd ?? 0);
-      bDash.textContent =
-        (h.dashT ?? 0) > 0
-          ? L('Рывок!', 'Dash!')
-          : cd > 0
-            ? L(`Рывок ${cd}с`, `Dash ${cd}s`)
-            : L('Рывок', 'Dash');
+      const loc = getLocale() === 'ru' ? 'ru' : 'en';
+      // G191: Dash label names the block reason (stamina / pack / hurt)
+      bDash.textContent = dashButtonLabel(
+        { dashT: h.dashT ?? 0, cdSec: cd, ok: dash.ok, reason: dash.reason },
+        loc,
+      );
       bDash.disabled = !dash.ok;
       bDash.classList.toggle('hot', (h.dashT ?? 0) > 0);
+      bDash.classList.toggle('warn', !dash.ok && dash.reason === 'stamina');
       bFeed.textContent = L('Корм', 'Feed');
       bFeed.disabled = !food;
       bBag.textContent = L('Седло', 'Saddle'); // G185: saddlebag ≠ trade pack

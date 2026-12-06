@@ -821,6 +821,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-horse-aa button.on { background: rgba(196, 161, 90, .35); border-color: #c4a15a; color: #fff1c9; }
 .tf-horse-aa button.hot { background: #5a3a18; border-color: #e6c46e; color: #fff4dc; }
+.tf-horse-aa button.warn { border-color: #c07040; color: #f0c8a0; }
 .tf-horse-aa button:disabled { opacity: .4; }
 .tf-horse-aa button[data-ha="dismiss"] { min-width: 44px; }
 .tf-horse-aa-vitals {
@@ -848,6 +849,9 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-horse-aa-hp.stam > i {
   background: linear-gradient(90deg, #2a4a6a, #5a9fd4);
+}
+.tf-horse-aa-hp.stam.warn > i {
+  background: linear-gradient(90deg, #8a5030, #d09050);
 }
 .tf-horse-aa-hp.hunger > i {
   background: linear-gradient(90deg, #5a4a28, #c4a050);

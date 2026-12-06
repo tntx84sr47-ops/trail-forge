@@ -694,3 +694,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G189 DONE + Phase C closed. seasonalBias → ambience storm/lantern, dusk lantern extend, one-shot toast.seasonal; STUDIO Phase D G190–G194. vitest g189. Next: G190 building atlas impostors.
 
 - 2026-12-06 | Grok | G190 DONE. Canvas silhouette atlas + cross-quad far LOD (box fallback headless); triangleBudget far=4. vitest g190. Next: G191 horse stamina/Dash HUD.
+
+- 2026-12-06 | Grok | G191 DONE. Dash button labels stamina/pack/hurt; stam bar warn under Dash cost. vitest g191. Next: G192 harvest/seasonal market.

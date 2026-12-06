@@ -80,5 +80,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 ## Suggested order (studio-driven)
 
 1. ~~Phase B + C (G173–G189)~~ **DONE**  
-2. ~~G190~~ building atlas impostors **DONE**  
-3. **Phase D** G191 horse Dash HUD → G192 seasonal market → G193 mix audit
+2. ~~G190–G191~~ building impostors + Dash/stamina HUD **DONE**  
+3. **Phase D** G192 seasonal market → G193 mix audit → G194 remote wearGear
