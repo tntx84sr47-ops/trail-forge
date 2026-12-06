@@ -61,8 +61,10 @@ describe('C-B1 mob behaviour tree', () => {
   it('default: wolves on the tree, the rest on the switch; the flag is per mob id and lives in the saved combat state', () => {
     const g = createGame({ seed: 1 });
     expect(ensureCombat(g.state).bt).toBeUndefined();
-    expect(BT_DEFAULT).toEqual(['touched_wolf', 'touched_boar', 'artel_thug']);
-    for (const id of BT_DEFAULT) expect(MOB_DEFS[id]!.turns).toBe(true);
+    // C-B1i: exactly the turn-takers run on the tree (WaitTurn is a tree-only branch)
+    const turners = Object.keys(MOB_DEFS).filter((id) => MOB_DEFS[id]!.turns).sort();
+    expect([...BT_DEFAULT].sort()).toEqual(turners);
+    expect(turners).toHaveLength(11);
     ensureCombat(g.state).bt = ['touched_wolf'];
     expect(JSON.parse(JSON.stringify(g.state.combat)).bt).toEqual(['touched_wolf']);
   });
@@ -199,6 +201,18 @@ describe('C-B1 mob behaviour tree', () => {
     expect(fam.maxAt).toBeLessThanOrEqual(1);
     expect(hc.maxAt).toBeLessThanOrEqual(2);
     expect(fam.tele).toBeGreaterThanOrEqual(5);
+  });
+
+  it('C-B1i: a dungeon-style melee pack (spiders, beetles, bats, wisps, raccoons, ravens, scouts, slugs) takes turns too', async () => {
+    const mix = ['harvestman_spider', 'ore_beetle', 'cave_bat', 'mist_wisp', 'touched_raccoon', 'touched_raven', 'artel_scout', 'murk_slug'] as const;
+    const off = await pack(true, [], 8, 30, mix);
+    const fam = await pack(true, [...mix], 8, 30, mix);
+    const hc = await pack(false, [...mix], 8, 30, mix);
+    console.log('C-B1i melee pack:', JSON.stringify({ off, fam, hc }));
+    expect(off.maxAt).toBeGreaterThanOrEqual(2);
+    expect(fam.maxAt).toBeLessThanOrEqual(1);
+    expect(hc.maxAt).toBeLessThanOrEqual(2);
+    expect(fam.tele).toBeGreaterThanOrEqual(3); // they still get their turns
   });
 
   it('C-B1e: `wt` marks a waiting mob in the saved state and on the wire, and clears once its turn comes', async () => {

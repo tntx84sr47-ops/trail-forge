@@ -31,7 +31,8 @@
    ],
    "spawn": "night",
    "notes": "Circles the player, drains stamina; dissolves in light.",
-   "role": "circle"
+   "role": "circle",
+   "turns": true
   },
   {
    "id": "shadow_leaper",
@@ -123,7 +124,8 @@
     3
    ],
    "notes": "Slow; leaves a slowing trail.",
-   "role": "slime"
+   "role": "slime",
+   "turns": true
   },
   {
    "id": "murk_guardian",
@@ -274,7 +276,8 @@
     3
    ],
    "notes": "Steals items (stage 2).",
-   "role": "steal"
+   "role": "steal",
+   "turns": true
   },
   {
    "id": "touched_raccoon",
@@ -305,7 +308,8 @@
    ],
    "spawn": "night",
    "notes": "Opens chests at night; locks stop it (W1).",
-   "role": "raid"
+   "role": "raid",
+   "turns": true
   },
   {
    "id": "touched_pike",
@@ -422,7 +426,8 @@
     6
    ],
    "notes": "Wakes on running noise.",
-   "role": "swoop"
+   "role": "swoop",
+   "turns": true
   },
   {
    "id": "ore_beetle",
@@ -450,7 +455,8 @@
    "pack": [
     1,
     3
-   ]
+   ],
+   "turns": true
   },
   {
    "id": "murk_mole",
@@ -510,7 +516,8 @@
     2
    ],
    "notes": "Webs slow; fire burns them.",
-   "role": "web"
+   "role": "web",
+   "turns": true
   },
   {
    "id": "artel_scout",
@@ -540,7 +547,8 @@
     1
    ],
    "notes": "Calls help; Family: 'sleepy', sits down.",
-   "role": "scout"
+   "role": "scout",
+   "turns": true
   },
   {
    "id": "artel_thug",

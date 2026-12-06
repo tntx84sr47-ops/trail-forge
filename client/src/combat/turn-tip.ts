@@ -8,6 +8,14 @@ const LINES: Record<string, [string, string]> = {
   touched_wolf: ['Волки нападают по очереди — отойди, пока один замахивается', 'Wolves take turns — step back while one winds up'],
   touched_boar: ['Кабаны нападают по очереди — отойди, пока один разгоняется', 'Boars take turns — step back while one winds up'],
   artel_thug: ['Громилы бьют по очереди — отойди, пока один замахивается', 'Thugs take turns — step back while one winds up'],
+  mist_wisp: ['Туманные огоньки нападают по очереди — отойди, пока один готовится', 'Mist wisps take turns — step back while one winds up'],
+  murk_slug: ['Слизни нападают по очереди — отойди, пока один готовится', 'Slugs take turns — step back while one winds up'],
+  touched_raven: ['Вороны нападают по очереди — отойди, пока одна готовится', 'Ravens take turns — step back while one winds up'],
+  touched_raccoon: ['Еноты нападают по очереди — отойди, пока один готовится', 'Raccoons take turns — step back while one winds up'],
+  cave_bat: ['Летучие мыши нападают по очереди — отойди, пока одна готовится', 'Bats take turns — step back while one winds up'],
+  ore_beetle: ['Жуки нападают по очереди — отойди, пока один готовится', 'Beetles take turns — step back while one winds up'],
+  harvestman_spider: ['Пауки нападают по очереди — отойди, пока один готовится', 'Spiders take turns — step back while one winds up'],
+  artel_scout: ['Разведчики бьют по очереди — отойди, пока один замахивается', 'Scouts take turns — step back while one winds up'],
 };
 export const MAX_TIPS = 2;
 export const GAP_SEC = 120;

@@ -54,8 +54,14 @@ export const MOB_TREE = `root {
   }
 }`;
 
-/** Mob ids on the tree when a world has no `combat.bt` (C-B1c wolves, C-B1d boars + thugs take turns). `bt = []` = all on the switch. */
-export const BT_DEFAULT: readonly string[] = ['touched_wolf', 'touched_boar', 'artel_thug'];
+/**
+ * Mob ids on the tree when a world has no `combat.bt` (C-B1c wolves, C-B1d boars + thugs, C-B1i the melee pack mobs:
+ * every `"turns": true` mob, since WaitTurn lives only on the tree). `bt = []` = all on the switch.
+ */
+export const BT_DEFAULT: readonly string[] = [
+  'touched_wolf', 'touched_boar', 'artel_thug',
+  'mist_wisp', 'murk_slug', 'touched_raven', 'touched_raccoon', 'cave_bat', 'ore_beetle', 'harvestman_spider', 'artel_scout',
+];
 
 let brain: Brain<ModeCtx> | null = null;
 
