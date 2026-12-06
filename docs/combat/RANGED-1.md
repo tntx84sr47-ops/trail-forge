@@ -32,7 +32,7 @@ RANGED-1 adds the four things that make it feel like a skill: **charge, spread, 
 
 ```
 practice = p / (p + 40)      p = practice points: +1 per hit on a creature or target, +0.25 per released shot
-rank     = sling / bow branch rank 0..5 (R4, ITEMS skills.ts; 0 until it exists)
+rank     = marksman rank 0..5 (R4, ITEMS skills.ts `rangedRank`; 0 for old saves)
 m        = min(1, 0.75 · practice + 0.25 · rank / 5)
 ```
 
@@ -217,6 +217,9 @@ COMBAT line in main.ts):
 Requested in coord/inbox-claude.md (R0), and claimed by ITEMS in #282: a marksman branch with ranks 0..5. COMBAT already takes the rank:
 `masteryOf(state, pid, tool, rank)` gives the rank 25 % of m. Until the branch exists the call sites pass 0, so practice
 alone tops out at m = 0.75. The level stays a damage-only factor through levelStats(), as for melee.
+*Done (R4 wiring by ITEMS #290):* `masteryOf` now reads `rangedRank(state, pid, tool)` by default, so every call
+site (release, draw, aim assist, the client loop and bow) feels a learned rank: rank 5 alone gives m = 0.25, and with full
+practice m reaches 1. Ranged practice is saved with the world since CQ2b (#289). Test: tests/r4-marksman-mastery.test.ts.
 
 **R5 measured — done.**
 
