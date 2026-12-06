@@ -16,11 +16,16 @@ import { exchangeWhy } from './items-exchange.ts';
 const KEY = 'tf.uiTier';
 type Tier = 'lite' | 'full';
 
-/** The UI tier: the player's saved choice, else the device tier (touch-only phone = LITE). */
+/**
+ * The UI tier: the player's saved choice, else the device tier (touch-only phone = LITE). A browser under automation
+ * (navigator.webdriver: Playwright) without a saved choice is FULL, so the team's touch-emulated e2e keep testing the full
+ * panels; LITE specs set localStorage 'tf.uiTier' = 'lite'.
+ */
 export function uiTier(): Tier {
   try {
     const v = localStorage.getItem(KEY);
     if (v === 'lite' || v === 'full') return v;
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return 'full';
   } catch {
     /* no storage */
   }
@@ -32,6 +37,14 @@ export function setUiTier(t: Tier): void {
   } catch {
     /* no storage */
   }
+  applyTierClass();
+}
+
+/** I-A2b: <html class="tf-lite"> on LITE, so ITEMS CSS can simplify the shared panels (craft list) without hot-file edits. */
+export function applyTierClass(): void {
+  if (typeof document === 'undefined') return;
+  ensureCss();
+  document.documentElement.classList.toggle('tf-lite', uiTier() === 'lite');
 }
 
 let qty = 1;
@@ -47,6 +60,10 @@ const CSS = `
 .tf-lt-go:disabled { opacity: .45; }
 .tf-lt-why { margin: 0; font-size: 13px; color: #ffcf9a; }
 .tf-lt-mode { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid #7aa7e6; background: #243a5a; color: #e8f0ff; font: 700 13px Outfit, system-ui, sans-serif; }
+/* I-A2b LITE craft list: only "All" and "Can make" tabs, no locked recipes, no recipe map */
+html.tf-lite .craft-sheet .cs-tab:not([data-ctab="all"]):not([data-ctab="can"]) { display: none; }
+html.tf-lite .craft-sheet .cs-tile.locked:not(.sel) { display: none; }
+html.tf-lite .craft-sheet .cs-map { display: none; }
 @media (max-height: 480px) { .tf-lt-go { min-height: 44px; font-size: 15px; } .tf-lt-px { font-size: 19px; } .tf-lt-card { padding: 8px; gap: 4px; } }
 `;
 function ensureCss(): void {
@@ -142,3 +159,5 @@ export function liteClick(g: Game, hub: string, item: BookItem, el: HTMLElement)
 export function liteBackBtn(): string {
   return `<button type="button" class="tf-lt-mode" data-bk="lite" data-op="simple">${L('Просто', 'Simple')}</button>`;
 }
+
+applyTierClass(); // I-A2b: set once when the exchange panel module loads (startup)
