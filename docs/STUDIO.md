@@ -43,7 +43,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 10. ~~G182~~ Phone CSS contrast fallback **DONE**
 11. ~~G183~~ Horse hay feed item **DONE**
 12. ~~G184~~ Knife + jump dedicated icons **DONE**
-13. **G185** Pack vs saddlebag · optional normals — next
+13. ~~G185~~ Pack vs saddlebag (trade_pack ≠ седельная сумка) **DONE**
+14. **G186** Optional normals / next OWNER polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -4,6 +4,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { AA_HORSE, ensureHorseAa, horseItemWeight, tamedHorse } from '@shared/horse-aa.ts';
+import { canPutInSaddlebag, hasTradePackBurden } from '@shared/horse-pack-split.ts';
 import { getLocale } from '../../i18n';
 import { L, esc } from './text.ts';
 
@@ -110,17 +111,21 @@ export function mountHorseBagSheet(root: HTMLElement, getGame: () => Game): Hors
       if (next === sig) return;
       sig = next;
 
-      titleEl.textContent = L('Сумка лошади', 'Horse bag');
+      // G185: saddlebag (personal) — trade pack is a separate hauler load
+      titleEl.textContent = L('Седельная сумка', 'Saddlebag');
+      const packNote = hasTradePackBurden(g.state)
+        ? L(' · груз на вас (не в сумку)', ' · pack on you (not in bag)')
+        : '';
       meterEl.textContent = L(
-        `${w.toFixed(1)} / ${AA_HORSE.bagWeightMax} кг · ${slots}/${AA_HORSE.bagSlots}`,
-        `${w.toFixed(1)} / ${AA_HORSE.bagWeightMax} kg · ${slots}/${AA_HORSE.bagSlots}`,
+        `${w.toFixed(1)} / ${AA_HORSE.bagWeightMax} кг · ${slots}/${AA_HORSE.bagSlots}${packNote}`,
+        `${w.toFixed(1)} / ${AA_HORSE.bagWeightMax} kg · ${slots}/${AA_HORSE.bagSlots}${packNote}`,
       );
       youLabel.textContent = L('У вас', 'You');
-      horseLabel.textContent = L('На лошади', 'On horse');
-      const inv = g.state.inventory.filter((i) => (i.qty ?? 0) > 0);
+      horseLabel.textContent = L('В седельной сумке', 'In saddlebag');
+      const inv = g.state.inventory.filter((i) => (i.qty ?? 0) > 0 && canPutInSaddlebag(i.id));
       youEl.innerHTML = inv.length
         ? inv.map((i) => row(i.id, i.qty, 'put')).join('')
-        : `<p class="tf-horse-bag-empty">${L('Пусто', 'Empty')}</p>`;
+        : `<p class="tf-horse-bag-empty">${L('Пусто (груз сюда нельзя)', 'Empty (no pack here)')}</p>`;
       const bag = h.bag ?? [];
       horseEl.innerHTML = bag.length
         ? bag.map((i) => row(i.id, i.qty, 'take')).join('')

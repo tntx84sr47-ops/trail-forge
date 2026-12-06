@@ -10,6 +10,7 @@ import type { GameState, HorseState, ItemId } from './types.ts';
 import { HORSE_CALL_MAX } from './travel.ts';
 import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';
+import { canPutInSaddlebag } from './horse-pack-split.ts';
 
 export type HorseFollowMode = 'follow' | 'stay';
 
@@ -90,6 +91,8 @@ export function horseBagPut(state: GameState, item: string, qty: number): { ok: 
   const h = tamedHorse(state);
   if (!h) return { ok: false, reason: 'no_horse' };
   ensureHorseAa(h);
+  // G185: trade packs are hauler burden — never stash in the saddlebag
+  if (!canPutInSaddlebag(item)) return { ok: false, reason: 'pack' };
   const n = Math.floor(qty);
   const id = item as ItemId;
   if (n <= 0 || itemQty(state.inventory, id) < n) return { ok: false, reason: 'need' };

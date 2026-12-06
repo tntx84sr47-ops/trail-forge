@@ -682,3 +682,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G184 DONE: knife.svg + jump.svg; orb jump uses jump; hay→feed alias. vitest g184. Next: G185 pack vs saddlebag / normals.
 
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.
+
+- 2026-12-06 | Grok | G185 DONE. trade_pack blocked from horseBagPut (reason pack); saddlebag UI copy; horse-pack-split helpers; vitest g185. Next: G186 optional normals / OWNER polish.

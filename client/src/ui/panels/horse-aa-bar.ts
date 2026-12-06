@@ -167,7 +167,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       bDash.classList.toggle('hot', (h.dashT ?? 0) > 0);
       bFeed.textContent = L('Корм', 'Feed');
       bFeed.disabled = !food;
-      bBag.textContent = L('Сумка', 'Bag');
+      bBag.textContent = L('Седло', 'Saddle'); // G185: saddlebag ≠ trade pack
       bBag.classList.toggle('on', bagSheet.open);
       void esc;
       void t;

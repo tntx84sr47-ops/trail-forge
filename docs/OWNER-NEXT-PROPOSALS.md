@@ -78,5 +78,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G184~~ **DONE**  
-2. **G185** pack vs saddlebag · optional normals
+1. ~~Phase B + G173–G185~~ **DONE**  
+2. **G186** optional normals / next OWNER polish
