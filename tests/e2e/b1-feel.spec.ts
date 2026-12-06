@@ -52,22 +52,36 @@ test('B1 C4: Hardcore strike — Tinnik reacts and the camera shakes lightly; Fa
   });
   await page.waitForFunction(() => !(document.getElementById('b1Strike') as HTMLButtonElement).hidden, null, { timeout: 10_000 });
   const f0 = await feel(page);
-  await tap(cdp, await centerOf(page, '#b1Strike'));
-  // The reaction lasts ~0.26 s: catch the squash while it plays.
-  const squash = await page.waitForFunction(
-    () => {
+  // The reaction lasts ~0.26 s, a few frames on a slow test machine: record every frame in the page, not by polling.
+  await page.evaluate(() => {
+    const rec = { minSy: 1, tx: 0, tz: 0, frames: 0 };
+    (window as any).__od2bRec = rec;
+    const t0 = performance.now();
+    const f = () => {
       const layers = (window as any).__tfB1.layers() as any[];
       const root = layers.find((l) => l.name === 'b1-bosses');
       const g = root?.children?.find((c: any) => c.type === 'Group' && c.visible && c.children.length > 0);
-      const sy = g ? ((g.userData.feelSy ?? g.scale.y) as number) : 1;
-      return sy < 0.995 ? { sy, tx: (g.userData.feelTx ?? 0) as number, tz: (g.userData.feelTz ?? 0) as number } : false;
-    },
-    null,
-    { timeout: 5_000, polling: 16 },
-  );
-  const sq = (await squash.jsonValue()) as { sy: number; tx: number; tz: number };
-  console.log('B1 C4 Tinnik squash scale', sq.sy, 'OD-2b flinch tilt', sq.tx.toFixed(3), sq.tz.toFixed(3));
-  expect(sq.tx).toBeGreaterThan(0.01); // struck from the west (the hero stands at -x): the top tips east, away from the blow
+      if (g) {
+        rec.frames++;
+        rec.minSy = Math.min(rec.minSy, (g.userData.feelSy ?? g.scale.y) as number);
+        const tx = (g.userData.feelTx ?? 0) as number;
+        if (Math.abs(tx) > Math.abs(rec.tx)) {
+          rec.tx = tx;
+          rec.tz = (g.userData.feelTz ?? 0) as number;
+        }
+      }
+      if (performance.now() - t0 < 3000) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  await tap(cdp, await centerOf(page, '#b1Strike'));
+  await page.waitForFunction(() => (window as any).__od2bRec.minSy < 0.995, null, { timeout: 3_000 });
+  await page.waitForTimeout(400);
+  const sq = (await page.evaluate(() => ({ ...(window as any).__od2bRec }))) as { minSy: number; tx: number; tz: number; frames: number };
+  console.log('B1 C4 Tinnik squash scale', sq.minSy.toFixed(3), 'OD-2b flinch tilt', sq.tx.toFixed(3), sq.tz.toFixed(3), 'frames', sq.frames);
+  // OD-2b flinch, struck from the west (the hero stands at -x): the top tips east, away from the blow. The peak may fall
+  // between two frames, so only the direction is strict.
+  expect(sq.tx).toBeGreaterThan(0.005);
   expect(Math.abs(sq.tz)).toBeLessThan(sq.tx);
   await page.screenshot({ path: 'docs/shots/b1-hit-reaction-956x440.png' });
   const f1 = await feel(page);
