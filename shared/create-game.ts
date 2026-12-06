@@ -64,6 +64,7 @@ import { sgEffect, sgStamina } from './sidegrade.ts'; // ==== ITEMS ==== I5b
 import { profGather, profGatherMul } from './professions.ts'; // ==== ITEMS ==== I8
 import { stepDrops } from './drop-physics.ts'; // ==== ITEMS ==== I-B1 physical drops
 import { cropHarvest } from './crops.ts'; // ==== ITEMS ==== I9
+import { preferItemsToast } from './items-toasts.ts'; // ==== ITEMS ==== I-B2e
 import {
   GATHER_LP,
   CART_CAPACITY,
@@ -795,6 +796,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { type: 'craft', item: outId, icon, qty: r.qty > 0 ? r.qty * qty : 1, x: pp.x, y: pp.y + 0.6, z: pp.z },
       { type: 'toast', key: toastKey, args: { item: outId, qty: r.qty > 0 ? r.qty * qty : 1 } },
     );
+    preferItemsToast(pending, 0); // ==== ITEMS ==== I-B2e grade toast instead of a duplicate "Made: X" (HUD shows 2 toasts)
     if (r.output === 'trade_pack' && r.qty > 0) {
       state.tradePack = { packed: true, value: 40 + (r.meta?.labor ?? 0) };
       pending.push({ type: 'toast', key: 'toast.pack_ready' });
@@ -2309,6 +2311,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               cropHarvest(state, ready, pending); // ==== ITEMS ==== I9 graded vegetables
               gainXp(6);
               pending.push({ type: 'toast', key: 'toast.farm_harvest', args: { qty: FARM_CFG.yieldQty } });
+              preferItemsToast(pending, 0); // ==== ITEMS ==== I-B2e one harvest toast: vegetable grade + fiber
               break;
             }
             const nearPen = state.builds.find(
