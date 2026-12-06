@@ -234,7 +234,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 91. ~~G280~~ craft presence gain **DONE**  
 92. ~~G281~~ tree-fall presence gain **DONE**  
 93. ~~G282~~ phone coins CSS **DONE**  
-94. **G283** next Phase D polish — next
+94. ~~G283~~ build-complete presence gain **DONE**  
+95. **G284** next Phase D polish — next
 
 ---
 

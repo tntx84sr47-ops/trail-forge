@@ -884,3 +884,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G281 DONE. tree-fall soundGain 0.9. vitest g281. Next: G282.
 
 - 2026-12-06 | Grok | G282 DONE. Phone ≤420px .tf-coins compact. vitest g282. Next: G283.
+
+- 2026-12-06 | Grok | G283 DONE. build-complete soundGain 0.9. vitest g283. Next: G284.
