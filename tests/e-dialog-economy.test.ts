@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { craftQueueCap } from '../shared/craft-queue.ts';
 import {
   createGame,
   itemQty,
@@ -319,16 +320,18 @@ describe('E7 craft queue + intermediates', () => {
     expect(itemQty(g.state.inventory, 'plank')).toBeGreaterThanOrEqual(2);
   });
 
-  it('queue max 5 and cancel refunds', () => {
+  it('queue cap (IQ1: 8 + 2 per bench tier in reach) and cancel refunds', () => {
     const g = fresh();
     g.state.inventory = [{ id: 'wood', qty: 50 }];
-    for (let i = 0; i < 5; i++) g.command({ type: 'craftQueue', recipeId: 'craft_plank', qty: 1 });
-    expect(g.state.craftQueue.length).toBe(5);
+    const cap = craftQueueCap(g.state);
+    expect(cap).toBeGreaterThanOrEqual(8);
+    for (let i = 0; i < cap; i++) g.command({ type: 'craftQueue', recipeId: 'craft_plank', qty: 1 });
+    expect(g.state.craftQueue.length).toBe(cap);
     g.command({ type: 'craftQueue', recipeId: 'craft_plank', qty: 1 });
-    expect(g.state.craftQueue.length).toBe(5);
+    expect(g.state.craftQueue.length).toBe(cap);
     const woodBefore = itemQty(g.state.inventory, 'wood');
-    g.command({ type: 'craftCancel', index: 4 });
-    expect(g.state.craftQueue.length).toBe(4);
+    g.command({ type: 'craftCancel', index: cap - 1 });
+    expect(g.state.craftQueue.length).toBe(cap - 1);
     expect(itemQty(g.state.inventory, 'wood')).toBeGreaterThan(woodBefore);
   });
 

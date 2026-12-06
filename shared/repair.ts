@@ -21,6 +21,7 @@ import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
 import { unlockFromBuilds } from './craft.ts';
+import { craftCancel, craftEnqueue, craftMove } from './craft-queue.ts';
 import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
 import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
@@ -477,7 +478,8 @@ export type ItemsCommand =
   | import('./freight.ts').FrCommand
   | import('./resale.ts').SellUidCommand
   | import('./sidegrade.ts').RefitCommand
-  | import('./crops.ts').CropCommand;
+  | import('./crops.ts').CropCommand
+  | import('./craft-queue.ts').CraftMoveCommand;
 
 export interface ItemsEnv {
   events: GameEvent[];
@@ -569,10 +571,16 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
     case 'craft':
     case 'craftQueue': {
       const r = RECIPES.find((x) => x.id === cmd.recipeId);
-      if (!stationBroken(state, r)) return undefined;
-      env.events.push({ type: 'toast', key: 'toast.station_broken' });
-      return false;
+      if (stationBroken(state, r)) {
+        env.events.push({ type: 'toast', key: 'toast.station_broken' });
+        return false;
+      }
+      return cmd.type === 'craftQueue' ? craftEnqueue(state, cmd, env.events) : undefined; // IQ1 scalable queue + reservation
     }
+    case 'craftCancel':
+      return craftCancel(state, cmd.index, env.events); // IQ1 exact refund, finished units kept
+    case 'craftMove':
+      return craftMove(state, cmd.index, cmd.to); // IQ1 reorder
     case 'equip': {
       const id = cmd.itemId as ItemId;
       const slot = (ITEMS[id] as { gear?: GearSlot } | undefined)?.gear;

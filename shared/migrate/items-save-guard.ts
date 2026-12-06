@@ -17,7 +17,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /** Lists of records (each entry must be an object). */
-const OBJ_LISTS = ['inventory', 'builds', 'farms', 'villages', 'caravans', 'raids', 'npcs', 'horses'];
+const OBJ_LISTS = ['inventory', 'builds', 'farms', 'villages', 'caravans', 'raids', 'npcs', 'horses', 'craftQueue'];
 /** Lists of ids. */
 const STR_LISTS = ['journal', 'album', 'discovered'];
 /** Records (object). `NULLABLE` may also be null. */

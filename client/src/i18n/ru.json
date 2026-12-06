@@ -1541,5 +1541,9 @@
   "toast.boss_gear_2": "Трофей босса: {item} — отличный",
   "toast.boss_gear_2.kid": "Трофей: {item}!",
   "toast.boss_gear_3": "Трофей босса: {item} — мастерский",
-  "toast.boss_gear_3.kid": "Трофей: {item}!"
+  "toast.boss_gear_3.kid": "Трофей: {item}!",
+  "toast.craft_cancelled": "Крафт отменён, материалы возвращены: {n} шт.",
+  "toast.craft_cancelled.kid": "Отменили. Всё вернули",
+  "craft.queue_up": "Выше в очереди",
+  "craft.queue_slots": "{n}/{max}"
 }

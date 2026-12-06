@@ -1541,5 +1541,9 @@
   "toast.boss_gear_2": "Boss trophy: {item} (Excellent)",
   "toast.boss_gear_2.kid": "Trophy: {item}!",
   "toast.boss_gear_3": "Boss trophy: {item} (Masterwork)",
-  "toast.boss_gear_3.kid": "Trophy: {item}!"
+  "toast.boss_gear_3.kid": "Trophy: {item}!",
+  "toast.craft_cancelled": "Craft cancelled, materials back for {n}",
+  "toast.craft_cancelled.kid": "Cancelled. You got it all back",
+  "craft.queue_up": "Move up the queue",
+  "craft.queue_slots": "{n}/{max}"
 }

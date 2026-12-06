@@ -1,15 +1,18 @@
-import { ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
-import { itemQty } from './inventory.ts';
+import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
+import { plainTotal } from './inventory.ts';
+import { QUALITY_GEAR } from './quality.ts';
 import type { GameState } from './types.ts';
 
 /** Craft menu tabs, in display order. */
 export const CRAFT_CATS = ['tools', 'clothes', 'food', 'build', 'materials'] as const;
 export type CraftCat = (typeof CRAFT_CATS)[number];
 
-/** Max jobs waiting in the craft queue. */
-export const CRAFT_QUEUE_MAX = 5;
-/** Max batch size of one craft job. */
+/** The most jobs the craft queue can ever hold (IQ1: 8 slots + 2 per workbench tier in reach, see craft-queue.ts). */
+export const CRAFT_QUEUE_MAX = 14;
+/** Max batch of a durable output (tools, clothes, saddles: each unit is its own graded row). */
 export const CRAFT_BATCH_MAX = 20;
+/** IQ1: max batch of stackable goods (planks, cloth, food, ingots…). */
+export const CRAFT_BATCH_STACK = 100;
 
 /** What the recipe really makes: a placed object (campfire), a farm plot, or an item id. */
 export function recipeOutputId(r: Recipe): string {
@@ -63,12 +66,23 @@ export function unlockFromBuilds(state: GameState): string[] {
   return out;
 }
 
+/** IQ1: does the recipe make durable units (each its own graded row with condition) rather than a stack? */
+const DURABLE_OUT = new Set(['axe', 'pick', 'sickle', 'hammer', 'saddle']);
+export function recipeDurable(r: Recipe): boolean {
+  const out = recipeOutputId(r);
+  return DURABLE_OUT.has(out) || out in GEAR || QUALITY_GEAR.has(out);
+}
+/** IQ1: largest batch one job may hold. */
+export function craftBatchCap(r: Recipe): number {
+  return recipeSingle(r) ? 1 : recipeDurable(r) ? CRAFT_BATCH_MAX : CRAFT_BATCH_STACK;
+}
+
 /** How many times the player can afford this recipe right now (materials + labor), capped by batch size. */
 export function craftMaxQty(state: GameState, r: Recipe): number {
-  let n = recipeSingle(r) ? 1 : CRAFT_BATCH_MAX;
+  let n = craftBatchCap(r);
   for (const [id, need] of Object.entries(r.cost)) {
     if (!need) continue;
-    n = Math.min(n, Math.floor(itemQty(state.inventory, id as ItemId) / need));
+    n = Math.min(n, Math.floor(plainTotal(state.inventory, id) / need)); // IQ1: every plain row counts
   }
   const labor = r.meta?.labor ?? 0;
   if (labor > 0) n = Math.min(n, Math.floor(state.labor.points / labor));

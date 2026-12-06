@@ -74,6 +74,7 @@ export function serializeState(state: GameState): string {
       equipment: state.equipment,
       equipQ: state.equipQ, itemSeq: state.itemSeq, toolDurability: state.toolDurability, // ==== ITEMS ====
       bossPay: state.bossPay, // ==== ITEMS ==== OD-1b
+      ...(state.craftQueue?.length ? { craftQueue: state.craftQueue } : {}), // ==== ITEMS ==== IQ1 queued jobs keep their reserved materials
       toolLevels: state.toolLevels,
       tradePack: state.tradePack,
       villages: state.villages,
