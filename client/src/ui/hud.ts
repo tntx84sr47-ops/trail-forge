@@ -1350,6 +1350,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     };
     el.addEventListener('pointerup', endBtn);
     el.addEventListener('pointercancel', endBtn);
+    el.addEventListener('lostpointercapture', endBtn);
   });
   partyMenu.addEventListener('pointerdown', (e) => {
     e.preventDefault();

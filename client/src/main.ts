@@ -1183,6 +1183,8 @@ function frame(now: number) {
       game.command({ type: 'jump' });
       hud.controls.jump = deskState.jump = false;
     }
+    // A window opened by Action (signpost, dialog...) hides the orb under the finger; the browser may never send pointerup, and a stuck hold re-opened the window every frame.
+    if (game.state.panel) hud.controls.actionHold = false;
     if (hud.controls.action || hud.controls.actionHold || deskState.action) {
       game.command({ type: 'action' });
       hud.controls.action = deskState.action = false;
