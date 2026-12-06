@@ -15,7 +15,7 @@ describe('G226 market harvest banner', () => {
     expect(src).toMatch(/liveops\?\.kind === 'harvest'/);
     expect(src).toMatch(/isHarvestTradeKey/);
     expect(src).toMatch(/data-harvest/);
-    expect(src).toMatch(/seasonalBias\(Date\.now\(\),\s*s\.mapId\)\.harvest/);
+    expect(src).toMatch(/biasSig\.harvest/);
   });
 
   it('ships harvest banner / row CSS', () => {
