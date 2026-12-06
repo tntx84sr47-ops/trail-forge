@@ -564,7 +564,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 421. ~~G610~~ wetland/threat fauna presence **DONE**  
 422. ~~G611~~ step/hoof presence **DONE**  
 423. ~~G612~~ horse floor presence **DONE**  
-424. **G613** next Phase D polish — next
+424. ~~G613~~ phone mk-best CSS **DONE**  
+425. ~~G614~~ phone mk-status CSS **DONE**  
+426. ~~G615~~ phone mk-xact CSS **DONE**  
+427. ~~G616~~ phone travel-list CSS **DONE**  
+428. ~~G617~~ phone skill-list CSS **DONE**  
+429. ~~G618~~ bed floor presence **DONE**  
+430. ~~G619~~ deer/lizard/bird presence **DONE**  
+431. ~~G620~~ animal-small presence **DONE**  
+432. ~~G621~~ music lead presence **DONE**  
+433. ~~G622~~ thunder/heartbeat presence **DONE**  
+434. **G623** next Phase D polish — next
 
 ---
 

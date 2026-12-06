@@ -1546,3 +1546,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G611 DONE. step 0.76 / hoof 0.74. vitest g611. Next: G612.
 
 - 2026-12-06 | Grok | G612 DONE. horse-* floor soundGain 0.76. vitest g612. Next: G613.
+
+- 2026-12-06 | Grok | G613 DONE. Phone mk-best compact. vitest g613. Next: G614.
+
+- 2026-12-06 | Grok | G614 DONE. Phone mk-status denser. vitest g614. Next: G615.
+
+- 2026-12-06 | Grok | G615 DONE. Phone mk-xact gap. vitest g615. Next: G616.
+
+- 2026-12-06 | Grok | G616 DONE. Phone travel-list denser. vitest g616. Next: G617.
+
+- 2026-12-06 | Grok | G617 DONE. Phone skill-list gap. vitest g617. Next: G618.
+
+- 2026-12-06 | Grok | G618 DONE. bed floor 0.76 / cicadas 0.8. vitest g618. Next: G619.
+
+- 2026-12-06 | Grok | G619 DONE. deer/lizard/bird soundGain 0.78. vitest g619. Next: G620.
+
+- 2026-12-06 | Grok | G620 DONE. animal-small soundGain 0.76. vitest g620. Next: G621.
+
+- 2026-12-06 | Grok | G621 DONE. music-melody/percussion soundGain 0.72. vitest g621. Next: G622.
+
+- 2026-12-06 | Grok | G622 DONE. thunder 0.58 / heartbeat 0.5. vitest g622. Next: G623.
