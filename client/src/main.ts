@@ -53,6 +53,7 @@ import { mountShell, openCreator } from './start/start-ui';
 import { mountS1Ui } from './ui/s1-ui';
 import { BODY_SCALE, decodeAppearance, defaultAppearance, encodeAppearance, bodyKind, toHeroLook } from '@shared/appearance.ts';
 import { RemotePlayers } from './net/remote-players';
+import { applyGearLodRoot, gearLodLevel } from './actors/gear-lod.ts';
 import { phraseFromKey } from '@shared/index.ts';
 import { defaultHeroLook } from '@shared/hero-look.ts';
 import { setLocale, getLocale } from './i18n';
@@ -1334,6 +1335,13 @@ function frame(now: number) {
   }
   adam.update(dt, camRig.camera);
   adam.setVisibleBody(true);
+  // G188: companion gear LOD vs camera (local hero stays full)
+  {
+    const cam = camRig.camera.position;
+    const ax = adam.root.position.x;
+    const az = adam.root.position.z;
+    applyGearLodRoot(adam.root, gearLodLevel(Math.hypot(ax - cam.x, az - cam.z)));
+  }
   adam.root.updateMatrixWorld(true);
 
   // Jacqueline: AI companion until first login; then hidden while she is the player body
@@ -1349,6 +1357,10 @@ function frame(now: number) {
     jacq.setAnim(jacSleeping ? 'idle' : jac.anim);
     jacq.update(dt, camRig.camera);
     jacq.setVisibleBody(true);
+    {
+      const cam = camRig.camera.position;
+      applyGearLodRoot(jacq.root, gearLodLevel(Math.hypot(jac.x - cam.x, jac.z - cam.z)));
+    }
     jacq.root.updateMatrixWorld(true);
     jacBlob.visible = true;
     jacBlob.position.set(jac.x, jac.y + 0.03, jac.z);

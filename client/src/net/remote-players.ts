@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CharacterRig } from '../actors/character';
+import { applyGearLodRoot, gearLodLevel } from '../actors/gear-lod.ts';
 import type { TfClient } from './tf-client';
 import { BODY_SCALE, bodyKind, decodeAppearance, type Appearance } from '../../../shared/appearance.ts';
 
@@ -83,6 +84,9 @@ export class RemotePlayers {
         rig.setAnim(sleeping ? 'idle' : pose.anim);
         rig.update(dt, camera);
         rig.setVisibleBody(true);
+        // G188: peel fine gear beyond HERO_GEAR_FULL_DIST
+        const cam = camera.position;
+        applyGearLodRoot(rig.root, gearLodLevel(Math.hypot(pose.x - cam.x, pose.z - cam.z)));
         rig.root.updateMatrixWorld(true);
         blob.visible = true;
         blob.position.set(pose.x, gy + 0.03, pose.z);

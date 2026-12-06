@@ -45,7 +45,7 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 **Shipped G178:** off-hand night lantern on adult hero (left fist; skips while rifle/gun out).  
 **Shipped G179:** Jac stylized + Adam wearGear sockets (scaled meshes).  
-**Still:** finer cloth LODs.
+**Shipped G188:** gear LOD — full ≤25 m, peel gloves/bag ≤60 m, far keeps vest+pants.
 
 ## 4. Horse as a living mount
 
@@ -79,5 +79,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G187~~ **DONE**  
-2. **G188** next OWNER polish (audio presence / HUD / liveops)
+1. ~~Phase B + G173–G188~~ **DONE**  
+2. **G189** next OWNER polish / Phase C closeout

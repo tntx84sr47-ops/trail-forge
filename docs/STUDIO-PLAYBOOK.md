@@ -153,7 +153,8 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 11. ~~G185~~ pack vs saddlebag (trade_pack ≠ saddlebag) **DONE**  
 12. ~~G186~~ terrain splat layer normals (high/ultra rock+sand) **DONE**  
 13. ~~G187~~ gallop blend (soft gait mix + GLB fade) **DONE**  
-14. **G188** next OWNER polish — next
+14. ~~G188~~ worn gear LOD (≤25 full / ≤60 mid) **DONE**  
+15. **G189** Phase C closeout / next polish — next
 
 ---
 
