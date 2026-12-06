@@ -217,7 +217,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 74. ~~G263~~ horse follow/stay toast haptic **DONE**  
 75. ~~G264~~ phone q1-scene CSS **DONE**  
 76. ~~G265~~ phone q1-banner CSS **DONE**  
-77. **G266** next Phase D polish — next
+77. ~~G266~~ phone q1-reading CSS **DONE**  
+78. **G267** next Phase D polish — next
 
 ---
 

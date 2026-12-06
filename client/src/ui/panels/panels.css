@@ -40,6 +40,18 @@
 @keyframes q1-banner { 0% { opacity: 0; transform: translate(-50%, -8px); } 15%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 
 .q1-reading { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(8,14,11,.82); border: 1px solid rgba(255,255,255,.2); font: 600 15px Outfit, system-ui, sans-serif; }
+/* G266: phone — reading pill clears look pad / home indicator */
+@media (max-width: 420px) {
+  .q1-reading {
+    max-width: min(320px, calc(100vw - 24px));
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 8px);
+    padding: 6px 12px;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 
 .q1-scene { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 88px); transform: translateX(-50%); width: min(680px, calc(100vw - 48px)); min-width: 280px; max-height: calc(100vh - 160px); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 14px 18px 12px; border-radius: 0; background: linear-gradient(180deg, transparent 0%, rgba(6, 10, 14, .55) 18%, rgba(6, 10, 14, .9) 100%); border: 0; border-top: 1px solid rgba(255,255,255,.12); box-shadow: none; backdrop-filter: blur(6px); z-index: 50; cursor: pointer; touch-action: manipulation; color: #f4f1ea; }
 /* G264: phone — quest scene card clears look pad / orbs */
