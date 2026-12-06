@@ -106,4 +106,15 @@ describe('GX2 mobile UX tokens', () => {
     expect(doc).toMatch(/PanelId → shell/);
     expect(doc).toMatch(/--tf-touch/);
   });
+
+  it('wires Q1 pin/scene/reading and pack-pin to shared bottoms', () => {
+    const root = readFileSync('client/src/style.css', 'utf8');
+    const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
+    expect(root).toMatch(/--tf-q1-pin:/);
+    expect(root).toMatch(/--tf-q1-scene:/);
+    expect(css).toMatch(/\.q1-pin\s*\{[^}]*bottom:\s*var\(--tf-q1-pin\)/);
+    expect(css).toMatch(/\.q1-scene\s*\{[^}]*bottom:\s*var\(--tf-q1-scene\)/);
+    expect(css).toMatch(/\.q1-reading\s*\{[^}]*bottom:\s*var\(--tf-q1-reading\)/);
+    expect(css).toMatch(/\.tf-pack-pin\s*\{[^}]*bottom:\s*var\(--tf-pack-pin\)/);
+  });
 });

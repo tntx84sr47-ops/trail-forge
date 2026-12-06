@@ -85,8 +85,8 @@ Per window: open via real UI (not only `__tf.command`), scroll to footer, close,
 | CDP panel matrix 956×440 / 844×390 / 390×844 (8 panels ×3) | PASS 24/24 — `scripts/gx2-panel-matrix.mjs` |
 | Full-bleed sheets on `--tf-sheet-top/bottom` (site/board/book/pack/crate + phone family/trader/exch/steal/parcel/gear) | DONE |
 | RU locale panel matrix 956×440 | PASS 8/8 — `scripts/gx2-panel-matrix-ru.mjs` |
-| Q1 pin/scene tip offsets still hard-coded | NEXT (optional) |
-| Lead HUD hooks if needed | PENDING |
+| Q1 pin/scene/reading + pack-pin bottoms tokenized | DONE |
+| Package status | READY for Lead review (feature branch) |
 
 ## Suggestions
 

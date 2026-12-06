@@ -44,6 +44,15 @@
   /* Full-bleed / phone sheet insets (GX2) */
   --tf-sheet-top: var(--tf-safe-top);
   --tf-sheet-bottom: var(--tf-safe-bottom);
+  /* Story / quest HUD bottoms */
+  --tf-q1-pin: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 50px);
+  --tf-q1-pin-phone: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 96px);
+  --tf-q1-scene: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 88px);
+  --tf-q1-scene-phone: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 72px);
+  --tf-q1-reading: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 4px);
+  --tf-q1-reading-phone: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 8px);
+  --tf-pack-pin: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 86px);
+  --tf-pack-pin-phone: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 118px);
   /* Named chip rows (desktop defaults; phone overrides below) */
   --tf-chip-r0: calc(var(--tf-safe-bottom) + 148px); /* book */
   --tf-chip-r1: calc(var(--tf-safe-bottom) + 204px); /* pack */
