@@ -760,3 +760,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G221 DONE. pack-ui chip/pin/ring near/ready from packDestGuide; Deliver copy + CSS. vitest g221. Next: G222.
 
 - 2026-12-06 | Grok | G222 DONE. HapticReason pack + Sfx.pulse on haul near/ready. vitest g222. Next: G223.
+
+- 2026-12-06 | Grok | G223 DONE. livingWarnSound edge → horse-snort; Sfx tracks living warn flags. vitest g223. Next: G224.

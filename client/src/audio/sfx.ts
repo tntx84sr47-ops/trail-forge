@@ -1,5 +1,7 @@
 import type {GameEvent,GameState} from '@shared/types.ts';
 import {inQuietHours} from '@shared/parental.ts';
+import {AA_HORSE} from '@shared/horse-aa.ts';
+import {hungerWarn,livingSlowWarn,livingWarnSound} from '@shared/horse-living-hud.ts';
 import {packApproachSound,packDestGuide,type PackDestPhase} from '@shared/pack-dest-guide.ts';
 import {audioEngine,type Point} from './engine';
 import {SOUNDS,type SoundName} from './bank';
@@ -17,6 +19,8 @@ export class Sfx {
   private previousDashT=0;
   /** G216: last haul approach phase (null = no pack / no dest). */
   private previousPackPhase:PackDestPhase|null=null;
+  /** G223: last living-mount warn flags. */
+  private previousLivingWarn:{hungerLow:boolean;slow:boolean}|null=null;
   unlockOnGesture():void{
     audioEngine.unlockOnGesture();if(this.feelInstalled)return;this.feelInstalled=true;installFeelBridge();
     if(typeof matchMedia==='function'){const m=matchMedia('(prefers-reduced-motion: reduce)');this.reduced=m.matches;const change=(e:MediaQueryListEvent)=>{this.reduced=e.matches;};if(m.addEventListener)m.addEventListener('change',change);else m.addListener(change);}
@@ -29,8 +33,15 @@ export class Sfx {
     screenFeel.configure(st.batterySaver,this.reduced);haptics.configure(st.batterySaver,this.reduced,st.a11y.vibrate);screenFeel.update(dt);
     if(this.queueShrank&&!this.completedCraft)this.play('queue-cancel');
     let queue=0;for(const q of st.craftQueue)queue+=q.qty;this.queueShrank=this.previousQueue>=0&&queue<this.previousQueue;this.previousQueue=queue;this.completedCraft=false;
-    const dashT=st.horses.find((h)=>h.tamed)?.dashT??0;
+    const tamed=st.horses.find((h)=>h.tamed);
+    const dashT=tamed?.dashT??0;
     const packPhase=packDestGuide(st)?.phase??null;
+    const livingWarn=tamed
+      ?{
+        hungerLow:hungerWarn(tamed.hunger??AA_HORSE.maxHunger,tamed.maxHunger??AA_HORSE.maxHunger),
+        slow:livingSlowWarn(tamed),
+      }
+      :{hungerLow:false,slow:false};
     if(this.initialized){
       if(st.vitals.level>this.previousLevel){this.play('level-up');haptics.pulse('level');}
       if(st.player.anim==='jump'&&this.previousAnim!=='jump')this.play('jump');
@@ -41,9 +52,12 @@ export class Sfx {
       // G216/G222: haul approach near / deliver-ready stings + soft haptic
       const approach=packApproachSound(this.previousPackPhase,packPhase);
       if(approach){this.play(approach);haptics.pulse('pack');}
+      // G223: living-mount hungry / slowed edge snort
+      const living=livingWarnSound(this.previousLivingWarn,livingWarn);
+      if(living)this.play(living);
       if(st.panel!==this.previousPanel)this.play(st.panel?(this.previousPanel?'ui-tab':'ui-open'):'ui-close');
     }
-    this.initialized=true;this.previousLevel=st.vitals.level;this.previousAnim=st.player.anim;this.previousWater=st.player.inWater;this.previousMounted=st.player.mounted;this.previousPanel=st.panel;this.previousDashT=dashT;this.previousPackPhase=packPhase;
+    this.initialized=true;this.previousLevel=st.vitals.level;this.previousAnim=st.player.anim;this.previousWater=st.player.inWater;this.previousMounted=st.player.mounted;this.previousPanel=st.panel;this.previousDashT=dashT;this.previousPackPhase=packPhase;this.previousLivingWarn=livingWarn;
     const now=audioEngine.ctx?.currentTime??0;
     if(now>=this.nextDoors&&now>0){this.nextDoors=now+.25;
       for(const b of st.builds){

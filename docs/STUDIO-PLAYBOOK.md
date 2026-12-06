@@ -174,7 +174,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 31. ~~G220~~ pack chip pulse + approach gain **DONE**  
 32. ~~G221~~ pack-ui near/ready phase chrome **DONE**  
 33. ~~G222~~ pack approach haptic **DONE**  
-34. **G223** next Phase D polish — next
+34. ~~G223~~ living-mount warn edge snort **DONE**  
+35. **G224** next Phase D polish — next
 
 ---
 

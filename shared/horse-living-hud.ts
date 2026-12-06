@@ -34,3 +34,16 @@ export function livingWarnChipText(
   if (opts.hungerLow) return ru ? 'Голодна' : 'Hungry';
   return ru ? 'Медленнее' : 'Slowed';
 }
+
+/**
+ * G223: one-shot when living-mount warn first arms (hunger low or slowed).
+ * Leaving warn is silent; holding warn is silent.
+ */
+export function livingWarnSound(
+  prev: { hungerLow: boolean; slow: boolean } | null,
+  next: { hungerLow: boolean; slow: boolean },
+): 'horse-snort' | null {
+  const was = prev ?? { hungerLow: false, slow: false };
+  if ((!was.hungerLow && next.hungerLow) || (!was.slow && next.slow)) return 'horse-snort';
+  return null;
+}
