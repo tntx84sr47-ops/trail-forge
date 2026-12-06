@@ -1,5 +1,6 @@
 /** Trail Frontier multiplayer client (protocol v2 with v1 fallback, docs/MULTIPLAYER.md). No DOM/THREE: testable with a fake socket. */
 import { applyWireInPlace, type Any, type WireFrame } from './replica';
+import { deviceTier } from '../combat/device-tier'; // ==== COMBAT ==== C-A2
 
 export interface NetPose {
   x: number;
@@ -478,6 +479,7 @@ export class TfClient {
         char: id.char,
         app: id.app,
         guest: id.guest === true ? true : undefined,
+        tier: deviceTier(), // ==== COMBAT ==== C-A2 device tier (touch-only phone = lite: never PvP)
         token: this.o.storage.getItem('tf_token') || undefined,
       });
     };
