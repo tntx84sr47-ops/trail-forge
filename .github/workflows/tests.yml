@@ -16,4 +16,6 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Match Pages: Vitest imports Three.js and models from client/src/.
+      - run: npm --prefix client ci
       - run: npx vitest run
