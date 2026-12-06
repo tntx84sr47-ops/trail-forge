@@ -53,7 +53,7 @@ test('G126: sling shows reticle in Classic', async () => {
     const fire = document.querySelector('[data-btn="fire"]') as HTMLElement | null;
     return { reticleHidden: !!r?.hidden, fireHidden: !!fire?.hidden };
   });
-  rec('Family sling no Fire', family.fireHidden, JSON.stringify(family));
+  rec('Family sling Fire visible (COMBAT RANGED-1: the sling spins in Family, stagger + calm only)', !family.fireHidden, JSON.stringify(family));
   rec('Family sling no reticle', family.reticleHidden, JSON.stringify(family));
 
   await page.evaluate(() => {

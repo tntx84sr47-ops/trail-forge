@@ -737,6 +737,7 @@ bossRender.strike.bind((c) => game.command(c));
 bossRender.bindShake((amp, dur) => camRig.shake(amp, dur));
 bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k));
 bossRender.bindSteps((name, pos) => sfx.play(name as Parameters<Sfx['play']>[0], pos), () => game.waterLevel);
+bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld); // RANGED-1 R1 hold Fire = spin
 // ==== COMBAT end ====
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);

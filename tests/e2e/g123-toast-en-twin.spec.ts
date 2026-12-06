@@ -69,7 +69,7 @@ test('G123: EN toast.* preview — no raw keys, no Cyrillic', async () => {
     const tf = (window as any).__tf;
     const st = tf.state;
     st.familyMode = true;
-    st.hotbar = ['sling', null, null, null, null];
+    st.hotbar = ['axe', null, null, null, null]; // COMBAT RANGED-1: the sling is allowed in Family now; the axe still gets the family-safe toast
     st.hotbarIndex = 0;
     tf.command({ type: 'fire' });
   });

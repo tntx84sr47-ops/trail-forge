@@ -26,6 +26,7 @@ import { targetable } from './companions.ts';
 import { prowlStep } from './prowl.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
+import rangedJson from '../../data/ranged.json';
 import { brainStep, BT_DEFAULT } from './mob-brain.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
@@ -119,6 +120,8 @@ export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
 );
 export const MOB_IDS = Object.keys(MOB_DEFS);
 
+/** RANGED-1: seconds a Family sling stone staggers a mob (data/ranged.json charge.sling.familyStagger). */
+export const SLING_STAGGER: number = rangedJson.charge.sling.familyStagger;
 export const FAMILY_MIN_TELE = 1.2;
 export const HARDCORE_MIN_TELE = 0.6;
 export const REST_SECONDS = 10;
@@ -349,6 +352,7 @@ export function hurtMob(state: GameState, m: MobState, amount: number, env: Comb
     return true;
   }
   if (how === 'net' || how === 'lasso') setMode(m, 'stagger');
+  else if (how === 'sling' && state.familyMode && m.mode !== 'stagger') { setMode(m, 'stagger'); m.t = 1.6 - SLING_STAGGER; } // RANGED-1: a stone staggers (Family)
   else if (how === 'dart' && gentle(state)) setMode(m, 'sleep');
   return false;
 }
@@ -362,6 +366,7 @@ export function hitMobAt(
   how: HitHow,
   env: CombatEnv,
   radius = 1.6,
+  amount?: number,
 ): MobState | BossState | null {
   const c = state.combat;
   if (!c) return null;
@@ -370,11 +375,11 @@ export function hitMobAt(
   for (const m of c.mobs) {
     if (m.mode === 'dissolve' || m.mode === 'calmed') continue;
     if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < 2.2) {
-      hurtMob(state, m, HIT_AMOUNT[how] ?? 20, env, how);
+      hurtMob(state, m, amount ?? HIT_AMOUNT[how] ?? 20, env, how);
       return m;
     }
   }
-  return hitBossAt(state, x, y, z, how, env, radius);
+  return hitBossAt(state, x, y, z, how, env, radius, amount);
 }
 
 function nightSpawn(state: GameState, c: CombatState, dt: number, env: CombatEnv, players: Pl[], sources: Light[]): void {

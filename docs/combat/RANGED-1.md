@@ -160,3 +160,23 @@ in `slingStone`, never `hurt`.
 | `seedrandom` (npm) | MIT | REJECT | the repo already uses FNV-1a + mulberry32 on `state.seed` (shared/world/horse-life.ts); no new dependency for one function |
 | freesound.org CC0 sling / bow recordings | CC0 | PILOT (R1/R2) | real cord whoosh, pouch snap, string twang; licence checked per file |
 | Unity/Unreal "aim assist" articles (friction + magnetism) | — | READ | the model in section 7 follows the common friction/slowdown pattern; no code taken |
+
+## 10. Status
+
+**R1 sling — done** (shared/combat/sling-spin.ts, client/src/combat/sling-charge.ts + sling-input.ts):
+- hold Fire (either Fire button) = the stone spins on the shared aim clock; release = the throw. Hold Aim + tap Fire
+  still works, and so do the PC mouse and keys;
+- under 0.4 s nothing is thrown or spent (the Fire ring shows the spin filling). Speed, cone and hit power come from the
+  spin, the mastery and the perfect window, exactly as in the §3 table. The cone is seeded (mulberry32 over the world seed
+  and the shot number);
+- movement widens the cone (§5), and practice counts (+0.25 per throw, +1 per hit) per member in `state.combat.practice`;
+- Family: the sling spins and throws with free stones; a stone staggers a mob for 0.6 s and calms it at half strength;
+  animals are only scared. Classic and Hardcore spend one stone per throw, or show the toast "no stones" (RU/EN + kid
+  texts);
+- visual: a cord loop with the pouch at the right hand in the aim view. It grows with the spin and turns warm white in
+  the perfect window;
+- sound: the release keeps the existing throw sound. **The spin whoosh and the pouch snap are not added yet**: the
+  rule allows only real recordings, and the audio lane (Grok) owns client/src/audio. Requested in coord/inbox-grok.md;
+  `__tfB1.sling` (spinning, p, perfect) is the hook for it;
+- not done in R1: noise → notice (§3 "Noise"), stones lying on the ground for pickup, the Family aim reticle (Grok's
+  `slingReticle` block still hides it in Family; requested).

@@ -149,9 +149,22 @@ test('B1 Family safety with real Aim + Fire touches (blowpipe, sling, axe) and a
   expect(s1.hint.startsWith('capture:') || s1.album, `the deer reacted (hint ${s1.hint})`).toBe(true);
   await page.screenshot({ path: 'docs/shots/b1-family-fire-956x440.png' });
 
-  // 2–3. Family + sling / axe: the HUD offers no Aim / Fire at all (nothing can be thrown), and the game refuses a fire
-  //      command with the Family-safe toast (guard for keyboard / old layouts).
-  for (const tool of ['sling', 'axe']) {
+  // 2. Family + sling (RANGED-1, owner directive 2026-12-06): Aim / Fire are offered, a stone flies (stones are free in
+  //    Family), it never captures, kills or hurts anyone.
+  await select(page, 'sling', true);
+  await page.waitForFunction(() => !(document.querySelector('[data-btn="fire"]') as HTMLElement).hidden, null, { timeout: 5_000 });
+  const held2 = await aimAndFire(page, cdp, 2);
+  const s2 = await state(page);
+  expect(held2, 'the sling aims in Family').toBe(true);
+  expect(s2.shots.length, 'Family sling: a stone flies').toBeGreaterThanOrEqual(1);
+  expect(s2.shots.every((p) => p.sling), 'every Family sling shot is a stone').toBe(true);
+  expect(s2.deadAnimals).toBe(0);
+  expect(s2.hp).toBeGreaterThanOrEqual(hp0 - 1e-6);
+  await page.waitForTimeout(3200); // let the stones land before the next check counts shots
+
+  // 3. Family + axe: the HUD offers no Aim / Fire at all (nothing can be thrown), and the game refuses a fire
+  //    command with the Family-safe toast (guard for keyboard / old layouts).
+  for (const tool of ['axe']) {
     await select(page, tool, true);
     await page.waitForTimeout(400);
     const hidden = await page.evaluate(() => ['aim', 'fire'].map((k) => (document.querySelector(`[data-btn="${k}"]`) as HTMLElement).hidden));
@@ -171,6 +184,7 @@ test('B1 Family safety with real Aim + Fire touches (blowpipe, sling, axe) and a
   await page.evaluate(() => {
     const w = window as unknown as W;
     const st = w.__tf.state;
+    st.inventory.push({ id: 'stone', qty: 10 }); // RANGED-1: Classic spends stones
     const id = (w as any).__deer;
     if (st.combat?.capture) delete st.combat.capture[id];
     st.album = st.album.filter((k: string) => k !== 'deer');

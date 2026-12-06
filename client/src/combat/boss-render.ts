@@ -14,6 +14,7 @@ import { playTelegraphSting } from '../audio/telegraph-stings';
 import artJson from '../../../data/art-manifest/bosses.json';
 import { BossStations } from './boss-stations';
 import { StrikeButton } from './strike-button';
+import { SlingCharge } from './sling-charge';
 import { decalFor } from './tele-shape';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
@@ -66,6 +67,8 @@ export class BossRender {
   readonly stations: BossStations;
   /** Hardcore melee button (covers mobs too). */
   readonly strike: StrikeButton;
+  /** RANGED-1 R1: hold Fire to spin the sling (main.ts binds commands + fireHeld). */
+  readonly sling: SlingCharge;
   /** B1 K4: dungeon room banner (DOM). */
   readonly banner = new DungeonBanner();
   /** C-B1h: Family tip the first time a pack takes turns on the player. */
@@ -97,6 +100,7 @@ export class BossRender {
     calmMarks().track((uid) => this.views.get(uid)?.group.position ?? null);
     this.stations = new BossStations(this.root, heightAt);
     this.strike = new StrikeButton();
+    this.sling = new SlingCharge(scene);
   }
 
   private dustFn: ((kind: FxKind, x: number, y: number, z: number, n: number, scale: number) => void) | null = null;
@@ -264,6 +268,7 @@ export class BossRender {
     this.banner.update(dt);
     this.strike.update(state, dt);
     this.fireRing.update(state);
+    this.sling.update(state, cam);
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.dodge.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
@@ -299,6 +304,7 @@ export class BossRender {
     this.banner.dispose();
     this.strike.dispose();
     this.fireRing.dispose();
+    this.sling.dispose();
     this.weaponChip.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
