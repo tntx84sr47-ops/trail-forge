@@ -1426,3 +1426,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G551 DONE. bed floor 0.74 / cicadas 0.78. vitest g551. Next: G552.
 
 - 2026-12-06 | Grok | G552 DONE. animal-small soundGain 0.74. vitest g552. Next: G553.
+
+- 2026-12-06 | Grok | G553 DONE. Phone perf-hud compact. vitest g553. Next: G554.
+
+- 2026-12-06 | Grok | G554 DONE. Phone orb-ico fit. vitest g554. Next: G555.
+
+- 2026-12-06 | Grok | G555 DONE. Phone stick-ring contrast. vitest g555. Next: G556.
+
+- 2026-12-06 | Grok | G556 DONE. Phone inv-hot tight. vitest g556. Next: G557.
+
+- 2026-12-06 | Grok | G557 DONE. Phone error-toast denser. vitest g557. Next: G558.
+
+- 2026-12-06 | Grok | G558 DONE. pack-near/ready soundGain 0.96. vitest g558. Next: G559.
+
+- 2026-12-06 | Grok | G559 DONE. seasonal-chime soundGain 0.96. vitest g559. Next: G560.
+
+- 2026-12-06 | Grok | G560 DONE. pack-load/deliver soundGain 0.96. vitest g560. Next: G561.
+
+- 2026-12-06 | Grok | G561 DONE. horse-dash/mount/care/greet soundGain 0.94. vitest g561. Next: G562.
+
+- 2026-12-06 | Grok | G562 DONE. animal-* floor soundGain 0.72. vitest g562. Next: G563.

@@ -395,7 +395,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 361. ~~G550~~ Spot floor presence **DONE**
 362. ~~G551~~ Bed floor presence **DONE**
 363. ~~G552~~ Animal-small presence **DONE**
-364. **G553** Next Phase D polish — next
+364. ~~G553~~ Phone perf-hud CSS **DONE**
+365. ~~G554~~ Phone orb-ico CSS **DONE**
+366. ~~G555~~ Phone stick-ring CSS **DONE**
+367. ~~G556~~ Phone inv-hot CSS **DONE**
+368. ~~G557~~ Phone error-toast CSS **DONE**
+369. ~~G558~~ Pack-near presence **DONE**
+370. ~~G559~~ Seasonal-chime presence **DONE**
+371. ~~G560~~ Pack-load presence **DONE**
+372. ~~G561~~ Horse-dash presence **DONE**
+373. ~~G562~~ Animal floor presence **DONE**
+374. **G563** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

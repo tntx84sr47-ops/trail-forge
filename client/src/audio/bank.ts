@@ -74,26 +74,26 @@ export function soundGain(n:SoundName):number {
   if(n==='low-hp-heartbeat')return .38;
   // G342/G481/G521: thunder sting presence under compressor
   if(n==='thunder')return .46;
-  // G479: horse dash whoosh presence
-  if(n==='horse-dash')return .92;
+  // G479/G561: horse dash whoosh presence
+  if(n==='horse-dash')return .94;
   // G299/G478/G520: telegraph stings a notch louder for phone combat readability
   if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .88;
-  // G220/G500: haul approach stings a notch above default SFX so near/ready reads on phone
-  if(n==='pack-near'||n==='pack-ready')return .94;
-  // G235/G489: villager wave hello a bit louder under the compressor (WORLD N3)
-  if(n==='npc-greet')return .92;
-  // G236/G488: seasonal liveops toast chime presence on phone
-  if(n==='seasonal-chime')return .94;
-  // G238/G502: pack load/deliver travel fantasy presence
-  if(n==='pack-load'||n==='pack-deliver')return .94;
+  // G220/G500/G558: haul approach stings a notch above default SFX so near/ready reads on phone
+  if(n==='pack-near'||n==='pack-ready')return .96;
+  // G235/G489/G561: villager wave hello a bit louder under the compressor (WORLD N3)
+  if(n==='npc-greet')return .94;
+  // G236/G488/G559: seasonal liveops toast chime presence on phone
+  if(n==='seasonal-chime')return .96;
+  // G238/G502/G560: pack load/deliver travel fantasy presence
+  if(n==='pack-load'||n==='pack-deliver')return .96;
   // G239/G508: abandon haul undo thud presence
   if(n==='pack-cancel')return .92;
-  // G241/G242/G501: living-mount feed/hurt above generic horse-*
-  if(n==='horse-feed'||n==='horse-hurt')return .92;
-  // G244: mount/dismiss thud presence (edge mount + toast.horse_dismiss)
-  if(n==='horse-mount')return .92;
-  // G245: summon / living-warn snort presence (toast.horse_summon + warn edge)
-  if(n==='horse-snort')return .92;
+  // G241/G242/G501/G561: living-mount feed/hurt above generic horse-*
+  if(n==='horse-feed'||n==='horse-hurt')return .94;
+  // G244/G561: mount/dismiss thud presence (edge mount + toast.horse_dismiss)
+  if(n==='horse-mount')return .94;
+  // G245/G561: summon / living-warn snort presence (toast.horse_summon + warn edge)
+  if(n==='horse-snort')return .94;
   // G273: quest goal / skill ding presence on phone
   if(n==='goal'||n==='skill-point')return .92;
   // G275: net/lasso capture sting presence
@@ -200,8 +200,8 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-deer')return .76;
   // G499/G552: animal-small a notch above fauna floor
   if(n==='animal-small')return .74;
-  // G323: fauna call presence under compressor
-  if(n.startsWith('animal-'))return .7;
+  // G323/G562: fauna call presence under compressor
+  if(n.startsWith('animal-'))return .72;
   // G324/G518: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .74;
   // G337: music pads a notch louder under the compressor (leads stay above)

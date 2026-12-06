@@ -504,7 +504,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 361. ~~G550~~ spot floor presence **DONE**  
 362. ~~G551~~ bed floor presence **DONE**  
 363. ~~G552~~ animal-small presence **DONE**  
-364. **G553** next Phase D polish — next
+364. ~~G553~~ phone perf-hud CSS **DONE**  
+365. ~~G554~~ phone orb-ico CSS **DONE**  
+366. ~~G555~~ phone stick-ring CSS **DONE**  
+367. ~~G556~~ phone inv-hot CSS **DONE**  
+368. ~~G557~~ phone error-toast CSS **DONE**  
+369. ~~G558~~ pack-near presence **DONE**  
+370. ~~G559~~ seasonal-chime presence **DONE**  
+371. ~~G560~~ pack-load presence **DONE**  
+372. ~~G561~~ horse-dash presence **DONE**  
+373. ~~G562~~ animal floor presence **DONE**  
+374. **G563** next Phase D polish — next
 
 ---
 
