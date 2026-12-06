@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { ResourceNode } from '@shared/index.ts';
 import { loadTreeTemplate } from '../render/glb-forest.ts';
 import { loadModelKit, modelKitReady, rockGeometry, rockMaterial } from '../render/models.ts';
+import { burstNodes } from '../physics/rock-burst'; // ==== WORLD ==== W-C3b
 import { RESOURCE_DRAW_DIST, RESOURCE_DRAW_MAX } from './lod.ts';
 
 function M(c: number | string, rough = 0.9) {
@@ -126,7 +127,8 @@ export class ResourceView {
       const s = THREE.MathUtils.lerp(m.scale.x || 1, targetScale, Math.min(1, dt * 6));
       m.scale.setScalar(Math.max(0.08, s));
       m.position.set(n.x, n.y, n.z);
-      m.visible = !depleted || s > 0.12;
+      m.visible = (!depleted || s > 0.12) && !(depleted && burstNodes.has(n.id)); // ==== WORLD ==== W-C3b: a burst rock is gone at once
+      if (!depleted) burstNodes.delete(n.id); // ==== WORLD ==== W-C3b: respawned
       if (nearId === n.id && !depleted) {
         m.position.y = n.y + Math.sin(this.pulse * 6) * 0.04;
       }

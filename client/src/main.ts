@@ -87,6 +87,7 @@ import { cullVegetation, cullStats } from './render/world2/sector-cull';
 import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
 import { createHeroPhys, physFlag } from './physics/hero-phys'; // ==== WORLD ==== W-A3
 import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felled trees
+import { RockBurst } from './physics/rock-burst'; // ==== WORLD ==== W-C3b mined-out rocks burst (three-pinata)
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
@@ -380,6 +381,7 @@ let water = createWater(game, sky);
 const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== WORLD ==== W-A3 (off without ?phys=1)
 (window as unknown as { __tfPhys?: unknown }).__tfPhys = heroPhys.stats; // ==== WORLD ==== W-A3
 const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
+const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
 let grass = createGrass(
   game,
   isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
@@ -1213,6 +1215,7 @@ function frame(now: number) {
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
     actionFx.handle(ev, game);
     storyWorld.handle(ev);
+    rockBurst.handle(ev, (x, z) => game.state.resources.find((r) => r.hp <= 0 && Math.hypot(r.x - x, r.z - z) < 0.5)?.id ?? null); // ==== WORLD ==== W-C3b
     mobRender.handle(ev, game.state);
     { const wt = wire.toastFor(ev); if (wt) hud.toast(wt.key, wt.args); }
     bossRender.handle(ev, game.state);
@@ -1458,6 +1461,7 @@ function frame(now: number) {
   bossRender.update(game.state, dt, camRig.camera);
   dropRender.update(game.state, now / 1000);
   logRender.update(game.state); // ==== WORLD ==== W-C1
+  rockBurst.update(dt, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== W-C3b
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
