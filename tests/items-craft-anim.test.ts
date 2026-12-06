@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { RECIPES } from '../shared/data.ts';
-import { CRAFT_BEAT, CRAFT_STYLES, FLASH_SEC, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, fellPose, FELL_SEC, isFelled, flashFor, gatherPose, gatherTool, GATHER_KINDS, isGatherKind, type PoseVec } from '../client/src/actors/craft-motion.ts';
+import { CRAFT_BEAT, CRAFT_STYLES, FLASH_SEC, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, fellPose, FELL_SEC, isFelled, flashFor, gatherPose, gatherTool, GATHER_KINDS, isGatherKind, mealFor, mealPose, mealTool, MEAL_SEC, type PoseVec } from '../client/src/actors/craft-motion.ts';
 
 const KEYS = ['bodyY', 'torsoY', 'torsoRX', 'torsoRY', 'torsoRZ', 'headRX', 'headRY', 'sLx', 'sLy', 'sLz', 'sRx', 'sRy', 'sRz', 'eLx', 'eRx', 'hLx', 'hLz', 'hRx', 'hRz', 'kLx', 'kRx', 'fLx', 'fRx'];
 const blank = () => Object.fromEntries(KEYS.map((k) => [k, 0])) as PoseVec;
@@ -123,5 +123,30 @@ describe('OD-2c craft motion', () => {
     for (const k of KEYS) { expect(Math.abs((a as never)[k])).toBeLessThan(0.35); expect(Math.abs((z as never)[k])).toBeLessThan(0.35); }
     let prev = a;
     for (let t = 1 / 60; t <= FELL_SEC; t += 1 / 60) { const c = blank(); fellPose(c, t); for (const k of KEYS) expect(Math.abs((c as never)[k] - (prev as never)[k])).toBeLessThan(0.35); prev = c; }
+  });
+  it('stage 5: eating and drinking play a hand-to-mouth gesture with the real prop', () => {
+    expect(mealFor({ type: 'toast', key: 'toast.eat' })).toBe('eat');
+    expect(mealFor({ type: 'toast', key: 'toast.drink' })).toBe('drink');
+    expect(mealFor({ type: 'toast', key: 'toast.repaired' })).toBe(null);
+    expect(mealFor({ type: 'gatherHit' })).toBe(null);
+    expect(mealTool('eat')).toBe('meat');
+    expect(mealTool('drink')).toBe('water_skin');
+    const meshes = readFileSync(new URL('../client/src/actors/tool-meshes.ts', import.meta.url), 'utf8');
+    expect(meshes).toMatch(/meat/);
+    expect(meshes).toMatch(/water_skin/);
+    // second bite: the hand is at the mouth; mid-drink: the arm is up and the head tipped back
+    const bite = blank(); mealPose(bite, 'eat', ((1 + 0.55 / 2) / 3) * MEAL_SEC);
+    expect(bite.eRx).toBeLessThan(-1.8);
+    expect(bite.sRx).toBeLessThan(-1.0);
+    const sip = blank(); mealPose(sip, 'drink', 0.5 * MEAL_SEC);
+    expect(sip.headRX).toBeLessThan(-0.35);
+    expect(sip.sRx).toBeLessThan(-1.4);
+    expect(sip.eLx).toBeLessThan(-1.0); // the free hand on the hip
+    for (const k of ['eat', 'drink'] as const) {
+      const a = blank(); mealPose(a, k, 0); const z = blank(); mealPose(z, k, MEAL_SEC);
+      for (const key of KEYS) { expect(Math.abs((a as never)[key])).toBeLessThan(0.35); expect(Math.abs((z as never)[key])).toBeLessThan(0.35); }
+      let prev = a;
+      for (let t = 1 / 60; t <= MEAL_SEC; t += 1 / 60) { const c = blank(); mealPose(c, k, t); for (const key of KEYS) expect(Math.abs((c as never)[key] - (prev as never)[key])).toBeLessThan(0.35); prev = c; }
+    }
   });
 });

@@ -3,7 +3,7 @@ import { Grounding, isGait, animationGround } from './grounding';
 import { PoseGate } from './animal-motion';
 import { CharacterMotion } from './character-motion';
 import type { MotionEvent } from './action-motion';
-import { craftPose, fellPose, FELL_SEC, flashFor, gatherPose, gatherTool, isFelled, isGatherKind, type CraftFlash, type CraftStyle, type GatherKind } from './craft-motion'; // ==== ITEMS ==== OD-2c
+import { craftPose, fellPose, FELL_SEC, flashFor, mealFor, mealPose, mealTool, MEAL_SEC, type MealKind, gatherPose, gatherTool, isFelled, isGatherKind, type CraftFlash, type CraftStyle, type GatherKind } from './craft-motion'; // ==== ITEMS ==== OD-2c
 
 /**
  * Joint-driven humanoid animation shared by the hero, Jacqueline, Adam and villagers.
@@ -73,7 +73,7 @@ export class Poser {
     this.motion = new CharacterMotion(j, root, opts.stride === 3 ? 'toddler' : opts.stiffKneeL ? 'child' : 'adult');
   }
 
-  impact(ev: MotionEvent, tool?: string | null) { const fl = flashFor(ev as never); if (fl) { this.flash = fl; this.flashT = 0; return; } if (isFelled(ev as never)) { this.fellT = 0; return; } if (this.gatherKind && ev.type === 'gatherHit') return; if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes; repair / refit gesture
+  impact(ev: MotionEvent, tool?: string | null) { const fl = flashFor(ev as never); if (fl) { this.flash = fl; this.flashT = 0; return; } if (isFelled(ev as never)) { this.fellT = 0; return; } const ml = mealFor(ev); if (ml) { this.meal = ml; this.mealT = 0; return; } if (this.gatherKind && ev.type === 'gatherHit') return; if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes; repair / refit gesture
   setWork(t: number, cycle: number, craft: number) { this.workT = t; this.workCycle = cycle; this.motion.work(this.gatherKind || this.fellT >= 0 ? -1 : t, cycle, this.craftStyle ? -1 : craft); }
   // ==== ITEMS begin ==== OD-2c: per-recipe craft pose (forge / sew / carve / twist / cook / grind / scrape / build)
   private craftStyle: CraftStyle | null = null;
@@ -83,11 +83,14 @@ export class Poser {
   /** OD-2c stage 2: the repair / refit gesture playing (null when none); the rig shows `flashTool()` while it plays. */
   private flash: CraftFlash | null = null;
   private flashT = 0;
-  flashTool(): string | null | undefined { return this.flash ? this.flash.tool : this.gatherKind && this.workT >= 0 ? gatherTool(this.gatherKind) : undefined; }
+  flashTool(): string | null | undefined { return this.meal ? mealTool(this.meal) : this.flash ? this.flash.tool : this.gatherKind && this.workT >= 0 ? gatherTool(this.gatherKind) : undefined; }
   /** OD-2c stage 3: what is being gathered (fiber / scrap / carcass get their own pose; trees and stone keep theirs). */
   private gatherKind: GatherKind | null = null;
   /** OD-2c stage 4: seconds since a tree fell (-1 = not playing). */
   private fellT = -1;
+  /** OD-2c stage 5: eating / drinking with the prop in hand. */
+  private meal: MealKind | null = null;
+  private mealT = 0;
   private workT = -1;
   private workCycle = 1;
   setGather(kind: string | null | undefined) { this.gatherKind = isGatherKind(kind) ? kind : null; }
@@ -108,6 +111,7 @@ export class Poser {
     this.t += dt;
     if (this.flash && (this.flashT += dt) >= this.flash.dur) this.flash = null; // ==== ITEMS ==== OD-2c
     if (this.fellT >= 0 && (this.fellT += dt) >= FELL_SEC) this.fellT = -1; // ==== ITEMS ==== OD-2c felled
+    if (this.meal && (this.mealT += dt) >= MEAL_SEC) this.meal = null; // ==== ITEMS ==== OD-2c eat / drink
     const p = this.root.position;
     if (this.haveLast && dt > 0) {
       const v = Math.hypot(p.x - this.last.x, p.z - this.last.z) / dt;
@@ -173,7 +177,10 @@ export class Poser {
       T.eLx = -0.15;
       T.eRx = -0.15;
     };
-    if (this.fellT >= 0 && !this.carry && (a === 'idle' || a === 'swing_axe' || a === 'chop')) {
+    if (this.meal && !this.carry && (a === 'idle' || a === 'interact' || a === 'talk' || a === 'walk')) {
+      mealPose(T, this.meal, this.mealT); // ==== ITEMS ==== OD-2c eat / drink
+      if (a === 'walk') { const sw = Math.sin(this.phase) * 0.5; T.hLx = sw; T.hRx = -sw; T.kLx = Math.max(0, -Math.cos(this.phase - 0.6)) * 0.8; T.kRx = Math.max(0, Math.cos(this.phase - 0.6)) * 0.8; }
+    } else if (this.fellT >= 0 && !this.carry && (a === 'idle' || a === 'swing_axe' || a === 'chop')) {
       fellPose(T, this.fellT); // ==== ITEMS ==== OD-2c a tree falls
     } else if (this.gatherKind && this.workT >= 0 && !this.carry && (a === 'use_tool' || a === 'harvest' || a === 'swing_axe' || a === 'chop' || a === 'swing_pick' || a === 'mine')) {
       gatherPose(T, this.gatherKind, this.workT, this.workCycle); // ==== ITEMS ==== OD-2c gather by resource
