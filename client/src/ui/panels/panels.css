@@ -1198,6 +1198,16 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-spawn-tip[hidden] { display: none !important; }
 .tf-spawn-tip.on { border-color: #7dba6a; color: #d8f0c8; }
+/* G255: phone — sleeping-mat tip clears AA bar / look pad */
+@media (max-width: 420px) {
+  .tf-spawn-tip {
+    max-width: min(360px, calc(100vw - 24px));
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 108px);
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
 
 /* G148: Rust-like piece placement bar + aim hint */
 .tf-piece-bar {
