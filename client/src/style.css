@@ -1589,10 +1589,18 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .craft-sheet .cs-st { margin-left: 6px; color: #9fe0a0; }
 .craft-sheet .cs-map, .craft-sheet .pn-x { min-width: 44px; min-height: 40px; border-radius: 10px; font-size: 18px; }
 .craft-sheet .cs-tabs { display: flex; gap: 6px; overflow-x: auto; flex: 0 0 auto; padding-bottom: 2px; scrollbar-width: none; touch-action: pan-x pan-y; }
+/* G813: phone — craft tabs denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-tabs { gap: 4px; padding-bottom: 1px; }
+}
 .craft-sheet .cs-tabs::-webkit-scrollbar { display: none; }
 .craft-sheet .cs-tab {
   flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(196,161,90,.3);
   background: rgba(255,255,255,.05); color: var(--ink); font: 600 13px Outfit, sans-serif; white-space: nowrap;
+}
+/* G814: phone — craft tab chip denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-tab { min-height: 34px; padding: 0 10px; font-size: 12px; }
 }
 .craft-sheet .cs-tab.on { background: linear-gradient(180deg, #c4a15a, #94753a); color: #1d150a; border-color: #e0c27e; }
 .craft-sheet .cs-tab b { margin-left: 2px; }
@@ -1617,6 +1625,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
   min-height: 82px; padding: 6px 4px 5px; border-radius: 12px; color: var(--ink);
   background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
   border: 1px solid rgba(255,255,255,.1); font: 600 11px Outfit, sans-serif; transition: transform .12s, border-color .12s;
+}
+/* G815: phone — craft tile denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-tile { min-height: 74px; padding: 4px 3px 4px; border-radius: 10px; gap: 1px; }
 }
 .craft-sheet .cs-tile .cs-ico { font-size: 28px; line-height: 1.1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
 .craft-sheet .cs-tile .cs-nm { max-width: 100%; line-height: 1.15; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -1811,7 +1823,8 @@ html, body { height: 100%; position: fixed; inset: 0; }
   }
   /* G747: phone — craft make CTA denser */
   .craft-sheet .cs-make { min-height: 44px; font-size: 15px; border-radius: 11px; }
-  .craft-sheet .cs-tab { min-height: 40px; }
+  /* G814: phone — craft tab chip denser (keeps cascade after sheet stack) */
+  .craft-sheet .cs-tab { min-height: 34px; padding: 0 10px; font-size: 12px; }
 }
 /* G637: phone — craft tile icon denser in cloud sheets */
 @media (max-width: 420px) {
@@ -1925,6 +1938,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 /* R9: painted building pictures */
 .bpic { object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .craft-sheet .cs-tile .cs-tpic { width: 48px; height: 40px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+/* G816: phone — craft tile pic denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-tile .cs-tpic { width: 42px; height: 34px; }
+}
 .craft-sheet .cs-hero.pic { width: auto; height: auto; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 12px; }
 .craft-sheet .cs-hero .cs-hpic { width: 112px; height: 84px; margin-left: 6px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
 .craft-sheet .cs-job .cs-jpic { width: 34px; height: 26px; display: block; }
@@ -2053,6 +2070,10 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .sc-who i { margin-left: auto; font-style: normal; opacity: .45; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .sc-ico { font-size: 18px; }
 .sc-text { margin: 8px 0 6px; font: 500 17px/1.4 'Source Serif 4', Georgia, serif; max-height: 4.6em; overflow: auto; color: #f7f4ec; }
+/* G817: phone — story card text denser */
+@media (max-width: 420px) {
+  .sc-text { margin: 6px 0 4px; font-size: 15px; line-height: 1.35; max-height: 4.2em; }
+}
 .sc-watch { opacity: 0.75; font-weight: 500; }
 .story-card.watch { pointer-events: none; }
 .sc-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; min-height: 28px; }

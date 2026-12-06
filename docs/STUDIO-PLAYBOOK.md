@@ -764,7 +764,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 621. ~~G810~~ animal-small presence **DONE**  
 622. ~~G811~~ step floor presence **DONE**  
 623. ~~G812~~ hoof / horse floor presence **DONE**  
-624. **G813** next Phase D polish — next
+624. ~~G813~~ phone cs-tabs CSS **DONE**  
+625. ~~G814~~ phone cs-tab CSS **DONE**  
+626. ~~G815~~ phone cs-tile CSS **DONE**  
+627. ~~G816~~ phone cs-tpic CSS **DONE**  
+628. ~~G817~~ phone sc-text CSS **DONE**  
+629. ~~G818~~ roof/village presence **DONE**  
+630. ~~G819~~ shore/fire spot presence **DONE**  
+631. ~~G820~~ spot floor presence **DONE**  
+632. ~~G821~~ music-pad floor presence **DONE**  
+633. ~~G822~~ motion SFX presence **DONE**  
+634. **G823** next Phase D polish — next
 
 ---
 

@@ -655,7 +655,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 621. ~~G810~~ Animal-small presence **DONE**
 622. ~~G811~~ Step floor presence **DONE**
 623. ~~G812~~ Hoof / horse floor presence **DONE**
-624. **G813** Next Phase D polish — next
+624. ~~G813~~ Phone cs-tabs CSS **DONE**
+625. ~~G814~~ Phone cs-tab CSS **DONE**
+626. ~~G815~~ Phone cs-tile CSS **DONE**
+627. ~~G816~~ Phone cs-tpic CSS **DONE**
+628. ~~G817~~ Phone sc-text CSS **DONE**
+629. ~~G818~~ Roof/village presence **DONE**
+630. ~~G819~~ Shore/fire spot presence **DONE**
+631. ~~G820~~ Spot floor presence **DONE**
+632. ~~G821~~ Music-pad floor presence **DONE**
+633. ~~G822~~ Motion SFX presence **DONE**
+634. **G823** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

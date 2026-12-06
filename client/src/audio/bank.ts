@@ -122,14 +122,14 @@ export function soundGain(n:SoundName):number {
   if(n==='travel')return .98;
   // G293/G510/G580/G783: door / chest furniture presence (match craft)
   if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .98;
-  // G294/G490/G588: water splash / exit presence
-  if(n==='splash'||n==='water-exit')return .94;
-  // G295/G491/G589: jump / hard land presence
-  if(n==='jump'||n==='land-hard')return .94;
-  // G297/G492/G590: craft queue full / cancel presence
-  if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .94;
-  // G298/G471/G589: soft land / swim stroke presence (match hard-land tier)
-  if(n==='land-soft'||n==='swim')return .94;
+  // G294/G490/G588/G822: water splash / exit presence
+  if(n==='splash'||n==='water-exit')return .96;
+  // G295/G491/G589/G822: jump / hard land presence
+  if(n==='jump'||n==='land-hard')return .96;
+  // G297/G492/G590/G822: craft queue full / cancel presence (match jump tier)
+  if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .96;
+  // G298/G471/G589/G822: soft land / swim stroke presence (match hard-land tier)
+  if(n==='land-soft'||n==='swim')return .96;
   // G300/G581/G783: ui-error denial presence (locked/need/bag-full; match goal)
   if(n==='ui-error')return .98;
   // G305/G519/G591: gather hit wood/stone/metal presence (pairs with hit haptic)
@@ -140,16 +140,16 @@ export function soundGain(n:SoundName):number {
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .98;
   // G314/G497/G581/G783: UI chrome click/open/close/tab presence (match ui-error/goal)
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .98;
-  // G315/G498/G531/G608/G638/G668/G698/G728/G758/G789: roof rain ambience presence under compressor
-  if(n==='roof-rain')return .9;
-  // G351/G531/G608/G638/G668/G698/G728/G758/G789: village spot a notch above other diegetic spots
-  if(n==='spot-village')return .9;
-  // G394/G538/G609/G639/G669/G699/G729/G759/G790: shore spot a notch above generic diegetic spots
-  if(n==='spot-shore')return .88;
-  // G404/G538/G609/G639/G669/G699/G729/G759/G790: campfire spot a notch above generic diegetic spots
-  if(n==='spot-fire')return .88;
-  // G318/G550/G628/G661/G700/G730/G760/G791: diegetic spot ambience presence under compressor
-  if(n.startsWith('spot-'))return .82;
+  // G315/G498/G531/G608/G638/G668/G698/G728/G758/G789/G818: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .92;
+  // G351/G531/G608/G638/G668/G698/G728/G758/G789/G818: village spot a notch above other diegetic spots
+  if(n==='spot-village')return .92;
+  // G394/G538/G609/G639/G669/G699/G729/G759/G790/G819: shore spot a notch above generic diegetic spots
+  if(n==='spot-shore')return .9;
+  // G404/G538/G609/G639/G669/G699/G729/G759/G790/G819: campfire spot a notch above generic diegetic spots
+  if(n==='spot-fire')return .9;
+  // G318/G550/G628/G661/G700/G730/G760/G791/G820: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .84;
   // G460/G539/G551/G618/G640/G680/G710/G748/G778/G808: bed cicadas a notch above bed-night floor
   if(n==='bed-cicadas')return .92;
   // G319/G551/G618/G640/G680/G710/G748/G778/G808: night bed cicada/chirp presence under compressor
@@ -204,8 +204,8 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('animal-'))return .76;
   // G324/G518/G611/G658/G690/G720/G751/G781/G811: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .88;
-  // G337/G571/G629/G662/G701/G731/G761/G792: music pads a notch louder under the compressor (leads stay above)
-  if(n.startsWith('music-pad-'))return .68;
+  // G337/G571/G629/G662/G701/G731/G761/G792/G821: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .7;
   // G338/G528/G611/G659/G691/G721/G752/G782/G812: hoof presence under compressor (still below step + living-mount specials)
   if(n.startsWith('hoof-'))return .86;
   // G341/G532/G612/G660/G692/G722/G752/G782/G812: generic horse-* floor above hoof (specials stay louder via early returns)

@@ -1948,3 +1948,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G811 DONE. step-* floor soundGain 0.88. vitest g811. Next: G812.
 
 - 2026-12-06 | Grok | G812 DONE. hoof 0.86 / horse floor 0.88. vitest g812. Next: G813.
+
+- 2026-12-06 | Grok | G813 DONE. Phone cs-tabs denser. vitest g813. Next: G814.
+
+- 2026-12-06 | Grok | G814 DONE. Phone cs-tab denser. vitest g814. Next: G815.
+
+- 2026-12-06 | Grok | G815 DONE. Phone cs-tile denser. vitest g815. Next: G816.
+
+- 2026-12-06 | Grok | G816 DONE. Phone cs-tpic denser. vitest g816. Next: G817.
+
+- 2026-12-06 | Grok | G817 DONE. Phone sc-text denser. vitest g817. Next: G818.
+
+- 2026-12-06 | Grok | G818 DONE. roof-rain/spot-village soundGain 0.92. vitest g818. Next: G819.
+
+- 2026-12-06 | Grok | G819 DONE. spot-shore/fire soundGain 0.9. vitest g819. Next: G820.
+
+- 2026-12-06 | Grok | G820 DONE. spot-* floor soundGain 0.84. vitest g820. Next: G821.
+
+- 2026-12-06 | Grok | G821 DONE. music-pad-* floor soundGain 0.7. vitest g821. Next: G822.
+
+- 2026-12-06 | Grok | G822 DONE. splash/jump/land/swim/queue soundGain 0.96. vitest g822. Next: G823.
