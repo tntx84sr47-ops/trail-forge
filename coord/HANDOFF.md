@@ -1648,3 +1648,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G661 DONE. spot-* floor soundGain 0.74. vitest g661. Next: G662.
 
 - 2026-12-06 | Grok | G662 DONE. music-pad-* floor soundGain 0.6. vitest g662. Next: G663.
+
+- 2026-12-06 | Grok | G663 DONE. Phone tf-book-npc denser. vitest g663. Next: G664.
+
+- 2026-12-06 | Grok | G664 DONE. Phone tf-book-npc-note denser. vitest g664. Next: G665.
+
+- 2026-12-06 | Grok | G665 DONE. Phone tf-book-quote denser. vitest g665. Next: G666.
+
+- 2026-12-06 | Grok | G666 DONE. Phone cs-title denser. vitest g666. Next: G667.
+
+- 2026-12-06 | Grok | G667 DONE. Phone cs-badge denser. vitest g667. Next: G668.
+
+- 2026-12-06 | Grok | G668 DONE. roof-rain/spot-village soundGain 0.82. vitest g668. Next: G669.
+
+- 2026-12-06 | Grok | G669 DONE. spot-shore/fire soundGain 0.8. vitest g669. Next: G670.
+
+- 2026-12-06 | Grok | G670 DONE. animal-* floor soundGain 0.76. vitest g670. Next: G671.
+
+- 2026-12-06 | Grok | G671 DONE. tele-* soundGain 0.94. vitest g671. Next: G672.
+
+- 2026-12-06 | Grok | G672 DONE. ui-toast / default SFX floor 0.86. vitest g672. Next: G673.

@@ -1705,6 +1705,11 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-book-depth li.npc { background: rgba(196, 161, 90, 0.12); border-radius: 6px; padding-left: 4px; padding-right: 4px; }
 .tf-book-npc { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #c4a15a; color: #1b160a; font: 700 11px Outfit, system-ui, sans-serif; font-style: normal; vertical-align: middle; }
 .tf-book-npc-note { margin: 4px 0 6px; padding: 6px 8px; border-radius: 8px; background: rgba(196, 161, 90, 0.2); border: 1px solid #c4a15a; font-size: 13px; color: #f0e0b8; }
+/* G663/G664: phone — book NPC chip/note denser */
+@media (max-width: 420px) {
+  .tf-book-npc { font-size: 10px; padding: 1px 5px; margin-left: 4px; }
+  .tf-book-npc-note { font-size: 12px; padding: 5px 7px; }
+}
 .tf-book-fills { list-style: none; margin: 4px 0 8px; padding: 0; font-size: 12px; opacity: 0.92; }
 .tf-book-fills li { display: flex; gap: 6px; padding: 2px 0; }
 .tf-book-fills li.npc { color: #e6c46e; }
@@ -1730,6 +1735,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-book-head h3 { font-size: 16px; }
   .tf-book-go { min-height: 44px; font-size: 13px; }
   .tf-book-depth { grid-template-columns: 1fr; }
+}
+/* G665: phone — book quote denser under compressor chrome */
+@media (max-width: 420px) {
+  .tf-book-quote { font-size: 13px; padding: 6px 8px; }
 }
 
 /* G11 pack haul / delivery */
