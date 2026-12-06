@@ -2,9 +2,9 @@
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/index.ts';
 import type { GameEvent } from '../shared/types.ts';
-import { ensureCombat, spawnMob, MOB_IDS } from '../shared/combat/mobs.ts';
+import { ensureCombat, spawnMob, MOB_IDS, MOB_DEFS, MODE_STEPS, TURN_RING, turnLimit, reachOf, playersOf, lightSources, type ModeCtx } from '../shared/combat/mobs.ts';
 import { hashJson } from '../shared/multi.ts';
-import { mobBrain, MOB_TREE } from '../shared/combat/mob-brain.ts';
+import { mobBrain, MOB_TREE, BT_DEFAULT } from '../shared/combat/mob-brain.ts';
 import { makeBrain } from '../shared/combat/bt.ts';
 
 const MIX = ['touched_wolf', 'touched_boar', 'artel_thug', 'artel_archer', 'touched_raven', 'cave_bat', 'mist_wisp', 'shadow_leaper'];
@@ -43,11 +43,14 @@ describe('C-B1 mob behaviour tree', () => {
     ['family', true],
     ['hardcore', false],
     ['hardcore', true],
-  ] as const)('%s (night=%s): tree on every mob id = the switch, every second for 40 s', async (mode, night) => {
-    const a = await fight(mode, undefined, night);
+  ] as const)('%s (night=%s): tree on every mob id = the switch, every second for 40 s (take-turns off)', async (mode, night) => {
+    const turns = MOB_DEFS.touched_wolf!.turns;
+    MOB_DEFS.touched_wolf!.turns = false; // the one tree-only branch; everything else must match the switch exactly
+    const a = await fight(mode, [], night);
     const s0 = mobBrain().steps;
     const b = await fight(mode, [...MOB_IDS], night);
     expect(mobBrain().steps - s0).toBeGreaterThan(16 * 400); // the tree really drove the mobs
+    MOB_DEFS.touched_wolf!.turns = turns;
     expect(b.hashes).toEqual(a.hashes);
     expect(b.events).toBe(a.events);
     // the fight really went through the main modes (not an idle-only run)
@@ -55,9 +58,10 @@ describe('C-B1 mob behaviour tree', () => {
     expect(mobBrain().leaks).toBe(0);
   });
 
-  it('off by default; the flag is per mob id and lives in the saved combat state', () => {
+  it('default: wolves on the tree, the rest on the switch; the flag is per mob id and lives in the saved combat state', () => {
     const g = createGame({ seed: 1 });
     expect(ensureCombat(g.state).bt).toBeUndefined();
+    expect(BT_DEFAULT).toEqual(['touched_wolf']);
     ensureCombat(g.state).bt = ['touched_wolf'];
     expect(JSON.parse(JSON.stringify(g.state.combat)).bt).toEqual(['touched_wolf']);
   });
@@ -109,5 +113,77 @@ describe('C-B1 mob behaviour tree', () => {
     const w = makeBrain<object>(`root { wait [5000] }`, {}, () => 0, () => 0.05);
     w.step({});
     expect(w.leaks).toBe(1);
+  });
+
+  /** A wolf pack around a player who stands still; counts wolves winding up / biting at once. */
+  async function pack(family: boolean, bt: string[], n = 5, secs = 30) {
+    const g = createGame({ seed: 12 });
+    g.command({ type: 'setFamily', on: family });
+    if (!family) g.state.parental.hardcoreUnlocked = true;
+    g.state.timeOfDay = 0.5;
+    const c = ensureCombat(g.state);
+    c.bt = bt;
+    c.mobs = [];
+    const p = g.state.player.position;
+    const env = { events: [] as GameEvent[], heightAt: g.heightAt };
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const m = spawnMob(g.state, 'touched_wolf', p.x + Math.sin(a) * 5, p.z + Math.cos(a) * 5, env);
+      if (m) m.home = { x: p.x, z: p.z };
+    }
+    let maxAt = 0;
+    let tele = 0;
+    let waitRing = Infinity;
+    for (let k = 0; k < secs * 20; k++) {
+      if (k % 100 === 0) await new Promise<void>((r) => setImmediate(r));
+      g.tick(0.05);
+      for (const e of g.drainEvents() as { type: string; name?: string }[]) if (e.type === 'mob' && e.name === 'telegraph') tele++;
+      const pp = g.state.player.position;
+      const busy = c.mobs.filter((m) => m.target && (m.mode === 'telegraph' || m.mode === 'attack'));
+      maxAt = Math.max(maxAt, busy.length);
+      if (busy.length >= turnLimit(g.state))
+        for (const m of c.mobs) if (m.mode === 'approach') waitRing = Math.min(waitRing, Math.hypot(m.x - pp.x, m.z - pp.z));
+    }
+    return { maxAt, tele, waitRing, wolves: c.mobs.length };
+  }
+
+  it('C-B1c Family: wolves take turns — never two winding up / biting at once (switch: a pile-on); they still bite', async () => {
+    const off = await pack(true, []);
+    const on = await pack(true, ['touched_wolf']);
+    console.log('C-B1c Family:', JSON.stringify({ off, on }));
+    expect(off.maxAt).toBeGreaterThanOrEqual(2);
+    expect(on.maxAt).toBeLessThanOrEqual(1);
+    expect(on.tele).toBeGreaterThanOrEqual(5); // not passive: the turns go round
+  });
+
+  it('C-B1c Hardcore: at most two at once', async () => {
+    const on = await pack(false, ['touched_wolf']);
+    console.log('C-B1c Hardcore:', JSON.stringify(on));
+    expect(on.maxAt).toBeLessThanOrEqual(2);
+    expect(on.tele).toBeGreaterThanOrEqual(5);
+  });
+
+  it('C-B1c: a wolf in reach while another winds up circles between reach and reach + ring, facing the player; free slot → it bites', () => {
+    const g = createGame({ seed: 3 });
+    g.command({ type: 'setFamily', on: true });
+    const c = ensureCombat(g.state);
+    c.mobs = [];
+    const p = g.state.player.position;
+    const env = { events: [] as GameEvent[], heightAt: g.heightAt };
+    const a = spawnMob(g.state, 'touched_wolf', p.x + 1.5, p.z, env)!;
+    const b = spawnMob(g.state, 'touched_wolf', p.x, p.z + 1.4, env)!;
+    const me = playersOf(g.state)[0]!;
+    a.target = b.target = me.id;
+    a.mode = 'telegraph';
+    b.mode = 'approach';
+    const def = MOB_DEFS.touched_wolf!;
+    const ctx = (): ModeCtx => ({ state: g.state, c, m: b, def, env, dt: 0.05, awake: [me], sources: lightSources(g.state), target: me, tac: undefined, tc: null, busy: false });
+    for (let i = 0; i < 60; i++) expect(MODE_STEPS.waitTurn(ctx())).toBe(true);
+    const d = Math.hypot(b.x - p.x, b.z - p.z);
+    expect(d).toBeGreaterThan(reachOf(def) + 0.5); // outside the bite
+    expect(d).toBeLessThanOrEqual(reachOf(def) + TURN_RING); // inside the ring (further out the tree chases in again)
+    expect(Math.abs(Math.atan2(Math.sin(b.yaw - Math.atan2(p.x - b.x, p.z - b.z)), Math.cos(b.yaw - Math.atan2(p.x - b.x, p.z - b.z))))).toBeLessThan(0.01);
+    a.mode = 'recover'; // the slot frees
+    expect(MODE_STEPS.waitTurn(ctx())).toBe(false);
   });
 });

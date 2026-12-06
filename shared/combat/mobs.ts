@@ -26,7 +26,7 @@ import { targetable } from './companions.ts';
 import { prowlStep } from './prowl.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
-import { brainStep } from './mob-brain.ts';
+import { brainStep, BT_DEFAULT } from './mob-brain.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
 export type TelegraphShape = 'circle' | 'cone' | 'strip';
@@ -58,6 +58,8 @@ export interface MobDef {
   spawn?: string;
   /** B1 2b C2 tactic (shared/combat/tactics.ts). */
   role?: string;
+  /** C-B1c: takes turns at the target (behaviour-tree mobs only, mob-brain.ts). */
+  turns?: boolean;
 }
 export type MobMode =
   | 'idle'
@@ -106,7 +108,7 @@ export interface CombatState {
   spawnT: number;
   /** B1 stage 2: active bosses (shared/combat/bosses.ts). */
   bosses?: import('./bosses.ts').BossState[];
-  /** C-B1: mob ids whose main step runs on the behaviour tree (mob-brain.ts) instead of the switch; off by default. */
+  /** C-B1: mob ids whose main step runs on the behaviour tree (mob-brain.ts) instead of the switch (unset = BT_DEFAULT). */
   bt?: string[];
 }
 
@@ -495,7 +497,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
       : null;
     if (tac?.pre && tc && tac.pre(tc)) continue;
     const x: ModeCtx = { state, c, m, def, env, dt, awake, sources, target, tac, tc, busy: false };
-    if (c.bt?.includes(m.id)) brainStep(x); // C-B1: behaviour tree (mob-brain.ts), same steps
+    if ((c.bt ?? BT_DEFAULT).includes(m.id)) brainStep(x); // C-B1: behaviour tree (mob-brain.ts)
     else fsmStep(x);
   }
 }
@@ -588,8 +590,7 @@ export const MODE_STEPS = {
     if (!target) return false;
     const d = Math.hypot(target.pos.x - m.x, target.pos.z - m.z);
     const a = def.attack;
-    const reach = a.shape === 'circle' ? a.range : Math.min(a.range, Math.max(a.radius, a.length) * 0.9);
-    if (d > reach) return false;
+    if (d > reachOf(def)) return false;
     m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
     // Cones and strips start at the mob; a circle lands where the target stood when the wind-up began
     // (step out of it before the telegraph ends).
@@ -609,6 +610,25 @@ export const MODE_STEPS = {
       angle: a.angle,
       dur: teleSeconds(state, def),
     });
+    return true;
+  },
+  /**
+   * C-B1c take turns (tree only, mobs with `turns`): in reach while TURN_LIMIT others already wind up or strike at the
+   * same player → circle just outside reach, facing them, until a slot frees (Family/Classic 1, Hardcore 2).
+   */
+  waitTurn(x: ModeCtx): boolean {
+    const { state, c, m, def, dt, env, target } = x;
+    if (!def.turns || !target) return false;
+    const reach = reachOf(def);
+    if (Math.hypot(target.pos.x - m.x, target.pos.z - m.z) > reach + TURN_RING) return false;
+    let busy = 0;
+    for (const o of c.mobs) if (o !== m && o.target === target.id && (o.mode === 'telegraph' || o.mode === 'attack')) busy++;
+    if (busy < turnLimit(state)) return false;
+    const side = m.uid.charCodeAt(m.uid.length - 1) % 2 ? 1 : -1;
+    const ang = Math.atan2(m.x - target.pos.x, m.z - target.pos.z) + side * 0.7;
+    const r = reach + TURN_RING;
+    moveToward(m, target.pos.x + Math.sin(ang) * (r + 0.8), target.pos.z + Math.cos(ang) * (r + 0.8), def.walk * 0.8, dt, env);
+    m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
     return true;
   },
   /** Close in: run when far, walk when near. */
@@ -640,6 +660,17 @@ export const MODE_STEPS = {
     if (x.m.t > x.def.attack.recover) setMode(x.m, x.target ? 'approach' : 'idle');
   },
 };
+
+/** How close a mob must be to start its wind-up: a cone or strip must reach; a circle is thrown at range. */
+export function reachOf(def: MobDef): number {
+  const a = def.attack;
+  return a.shape === 'circle' ? a.range : Math.min(a.range, Math.max(a.radius, a.length) * 0.9);
+}
+
+/** C-B1c: waiting mobs circle this far outside their reach. */
+export const TURN_RING = 1.2;
+/** C-B1c: how many mobs may wind up / strike at one player at once (Family and Classic 1, Hardcore 2). */
+export const turnLimit = (state: GameState): number => (gentle(state) ? 1 : 2);
 
 /** The B1 state machine: one main step per mode. */
 function fsmStep(x: ModeCtx): void {
