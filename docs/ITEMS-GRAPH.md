@@ -7,7 +7,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 
 ## Audit
 
-- recipes craftable from the starter bag: 37 of 37
+- recipes craftable from the starter bag: 38 of 38
 - unreachable recipes: none
 - unobtainable ingredients: none
 - dead ends: none
@@ -39,10 +39,10 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | bread | start | craft_bread (2 flour → 1; campfire) | own use |
 | brick | furnace | craft_brick (2 stone → 2; furnace) | craft_cabin |
 | charcoal | start | craft_charcoal (2 wood → 2; campfire) | craft_ingot |
-| cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_tent |
+| cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_sleeping_bag, craft_tent |
 | cloth_hat | start | craft_cloth_hat (4 fiber → 1; none) | — |
 | feed | start | craft_feed (2 fiber + 1 meat → 4; none) | horses (feed) |
-| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_seed, craft_farm_plot, craft_feed, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit |
+| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_seed, craft_farm_plot, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit |
 | flour | start | craft_flour (2 fiber → 2; none) | craft_bread |
 | hammer | start | raw<br>craft_hammer (2 plank + 2 stone → 1; none) | own use |
 | hide | start | raw | craft_leather, craft_hide_vest, craft_trail_boots, craft_ranger_bag, craft_hide_pants, craft_saddle |
@@ -76,6 +76,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 |---|---|---|---|---|---|
 | craft_farm_plot | farm plot | none | start | 2 plank + 2 fiber | start |
 | craft_campfire | campfire | none | start | 3 wood + 2 stone | start |
+| craft_sleeping_bag | bed | none | start | 3 cloth + 4 fiber | start |
 | craft_tent | tent | none | start | 6 plank + 4 cloth | start |
 | craft_workbench | workbench | none | start | 4 plank + 2 scrap | start |
 | craft_cabin | cabin | workbench | furnace | 20 plank + 8 brick + 4 leather | furnace |

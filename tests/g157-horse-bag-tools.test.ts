@@ -33,6 +33,21 @@ describe('G157 horse bag + living mount', () => {
     expect(itemQty(g.state.inventory, 'wood')).toBeGreaterThanOrEqual(5);
   });
 
+  it('leaves both bags unchanged when a transfer quantity is not finite', () => {
+    const g = createGame({ seed: 7 });
+    const h = g.state.horses[0]!;
+    h.tamed = true;
+    addItem(g.state.inventory, 'wood', 2);
+    expect(horseBagPut(g.state, 'wood', 1).ok).toBe(true);
+    const wood = itemQty(g.state.inventory, 'wood');
+    const bagWeight = h.bagWeight;
+    expect(horseBagPut(g.state, 'wood', NaN).ok).toBe(false);
+    expect(horseBagTake(g.state, 'wood', NaN).ok).toBe(false);
+    expect(itemQty(g.state.inventory, 'wood')).toBe(wood);
+    expect(h.bag).toEqual([{ id: 'wood', qty: 1 }]);
+    expect(h.bagWeight).toBe(bagWeight);
+  });
+
   it('refuses overweight puts', () => {
     const g = createGame({ seed: 8 });
     const h = g.state.horses[0]!;
