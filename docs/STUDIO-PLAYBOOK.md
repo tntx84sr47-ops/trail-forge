@@ -484,7 +484,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 341. ~~G530~~ music lead presence **DONE**  
 342. ~~G531~~ roof/village presence **DONE**  
 343. ~~G532~~ horse floor presence **DONE**  
-344. **G533** next Phase D polish — next
+344. ~~G533~~ phone hb qty CSS **DONE**  
+345. ~~G534~~ phone pn-foot CSS **DONE**  
+346. ~~G535~~ phone fps-chip CSS **DONE**  
+347. ~~G536~~ phone need-chip CSS **DONE**  
+348. ~~G537~~ phone cmap-costs CSS **DONE**  
+349. ~~G538~~ shore/fire spot presence **DONE**  
+350. ~~G539~~ bed-cicadas presence **DONE**  
+351. ~~G540~~ deer/lizard/bird presence **DONE**  
+352. ~~G541~~ tension pad presence **DONE**  
+353. ~~G542~~ fear/wolf/croc presence **DONE**  
+354. **G543** next Phase D polish — next
 
 ---
 

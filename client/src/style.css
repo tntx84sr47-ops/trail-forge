@@ -143,6 +143,10 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
   background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1);
 }
 .fps-chip.perf-on { display: inline-flex; align-items: center; }
+/* G535: phone — FPS chip compact beside top actions */
+@media (max-width: 420px) {
+  .fps-chip { font-size: 10px; padding: 3px 6px; }
+}
 .icon-btn, .chip, .menu-card button, .panel button, .recipe, .native-card button {
   pointer-events: auto; border: 1px solid rgba(196,161,90,.35); background: var(--panel);
   color: var(--ink); border-radius: 12px; min-height: 44px; min-width: 44px;
@@ -467,6 +471,10 @@ html, body, #app, #hud, #game-canvas {
   .hotbar { gap: 5px; bottom: max(8px, env(safe-area-inset-bottom)); }
   .hb { width: 46px; height: 46px; border-radius: 11px; font-size: 17px; }
 }
+/* G533: phone — hotbar qty badge readable */
+@media (max-width: 420px) {
+  .hb i { font-size: 11px; right: 3px; bottom: 1px; opacity: .85; }
+}
 .panel .cell.picked { outline: 2px solid var(--accent); background: rgba(196,161,90,.18); }
 .inv-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
 /* G516: phone — inventory hint compact under panel header */
@@ -659,6 +667,10 @@ html, body, #app, #hud, #game-canvas {
 .tutorial .tut-skip { pointer-events: auto; margin-left: 8px; }
 .need-miss { color: #e07060; font-weight: 700; }
 .need-ok { color: #9ccc7a; }
+/* G536: phone — craft need chips readable */
+@media (max-width: 420px) {
+  .need-miss, .need-ok { font-size: 12px; }
+}
 .hint-craft.ready { outline: 1px solid #7dba6a; }
 .tutorial[data-place="bag"] { right: max(56px, env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
 .tutorial {
@@ -817,6 +829,11 @@ html, body, #app, #hud, #game-canvas {
 }
 .cmap-card-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
 .cmap-costs { margin: 4px 0 6px; padding-left: 16px; max-height: 4.5em; overflow: auto; }
+/* G537: phone — craftmap card costs denser */
+@media (max-width: 420px) {
+  .cmap-card-top { gap: 4px 8px; }
+  .cmap-costs { margin: 2px 0 4px; padding-left: 12px; max-height: 3.6em; font-size: 11px; }
+}
 .cmap-actions { margin-top: 4px; position: sticky; bottom: 0; background: rgba(8,12,10,.96); padding-top: 4px; }
 @media (orientation: landscape) and (max-height: 500px) {
   .panel { max-height: 78vh; top: 6%; width: min(520px, 94vw); }
@@ -1128,6 +1145,13 @@ html, body, #app, #hud, #game-canvas {
 .pn-foot { flex: 0 0 auto; display: flex; gap: 8px; justify-content: flex-end; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.14); }
 .pn-foot button { min-height: 44px; min-width: 104px; }
 .pn-foot:empty { display: none; }
+/* G534: phone — panel foot / close stay thumb-safe */
+@media (max-width: 420px) {
+  .pn-foot { gap: 6px; padding-top: 4px; }
+  .pn-foot button { min-width: 88px; font-size: 13px; }
+  .pn-x { min-width: 44px; min-height: 44px; }
+  .pn-scroll { gap: 6px; padding: 2px 0; }
+}
 .menu-card.framed { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); overflow: hidden; padding: 10px 16px; gap: 6px; }
 .menu-card.framed .pn-head h1 { font-size: 24px; }
 .menu-card.framed .pn-foot { flex-direction: column; align-items: stretch; }

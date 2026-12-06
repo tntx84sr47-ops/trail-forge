@@ -1386,3 +1386,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G531 DONE. roof-rain/spot-village soundGain 0.76. vitest g531. Next: G532.
 
 - 2026-12-06 | Grok | G532 DONE. horse-* floor soundGain 0.74. vitest g532. Next: G533.
+
+- 2026-12-06 | Grok | G533 DONE. Phone hb qty badge. vitest g533. Next: G534.
+
+- 2026-12-06 | Grok | G534 DONE. Phone pn-foot/close thumb-safe. vitest g534. Next: G535.
+
+- 2026-12-06 | Grok | G535 DONE. Phone fps-chip compact. vitest g535. Next: G536.
+
+- 2026-12-06 | Grok | G536 DONE. Phone need chips readable. vitest g536. Next: G537.
+
+- 2026-12-06 | Grok | G537 DONE. Phone cmap-costs denser. vitest g537. Next: G538.
+
+- 2026-12-06 | Grok | G538 DONE. spot-shore/fire soundGain 0.74. vitest g538. Next: G539.
+
+- 2026-12-06 | Grok | G539 DONE. bed-cicadas soundGain 0.76. vitest g539. Next: G540.
+
+- 2026-12-06 | Grok | G540 DONE. deer/lizard/bird 0.76 + wetland fauna 0.78. vitest g540. Next: G541.
+
+- 2026-12-06 | Grok | G541 DONE. music-pad-tension soundGain 0.64. vitest g541. Next: G542.
+
+- 2026-12-06 | Grok | G542 DONE. fear/wolf/croc soundGain 0.8. vitest g542. Next: G543.
