@@ -78,8 +78,9 @@ Per window: open via real UI (not only `__tf.command`), scroll to footer, close,
 | Slice | Status |
 |-------|--------|
 | Inventory of PanelId + overlays | DONE (this doc) |
-| CSS tokens + wire core chrome | IN PROGRESS |
-| Chip stack consolidation | NEXT |
+| CSS tokens + wire core chrome | DONE |
+| Chip stack consolidation (book/pack/trader/exch/steal + site/board/parcel/family) | DONE |
+| Remaining overlays (crate/w1/near-dock) | NEXT |
 | Populated-state CDP pass | PENDING |
 | Lead HUD hooks if needed | PENDING |
 

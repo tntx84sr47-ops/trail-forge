@@ -304,14 +304,14 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 
 /* G13 sawmill site panel */
-.tf-site-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 92px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #3f6b3a; color: #f2f7ec; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
-/* G268: phone — sawmill/site chip clears look pad / orbs */
+.tf-site-chip { pointer-events: auto; position: fixed; left: var(--tf-safe-left); bottom: var(--tf-chip-l1); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #3f6b3a; color: #f2f7ec; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G268/GX2: phone — sawmill/site chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-site-chip {
     min-height: 40px;
     padding: 4px 12px;
     font-size: 13px;
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 168px);
+    bottom: var(--tf-chip-l1);
     max-width: min(160px, 42vw);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -374,14 +374,14 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 
 /* G14 village work-order board */
-.tf-board-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #e6c46e; background: #5a4a2a; color: #fff1c9; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
-/* G304: phone — board chip clears look pad / orbs */
+.tf-board-chip { pointer-events: auto; position: fixed; left: var(--tf-safe-left); bottom: var(--tf-chip-l2); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #e6c46e; background: #5a4a2a; color: #fff1c9; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G304/GX2: phone — board chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-board-chip {
     min-height: 40px;
     padding: 4px 12px;
     font-size: 13px;
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 118px);
+    bottom: var(--tf-chip-l2);
     max-width: min(160px, 42vw);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1649,14 +1649,14 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 
 /* G09/G10 live exchange book */
-.tf-book-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #7aa7e6; background: #243a5a; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
-/* G633/G784: phone — exchange book chip clears look pad / orbs */
+.tf-book-chip { pointer-events: auto; position: fixed; right: var(--tf-safe-right); bottom: var(--tf-chip-r0); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #7aa7e6; background: #243a5a; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G633/G784/GX2: phone — exchange book chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-book-chip {
     min-height: 36px;
     padding: 3px 10px;
     font-size: 12px;
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px);
+    bottom: var(--tf-chip-r0);
     max-width: min(160px, 42vw);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1911,15 +1911,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 
 /* G16 village post / parcels */
-.tf-parcel-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #8aa4c8; background: #2a3548; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+.tf-parcel-chip { pointer-events: auto; position: fixed; left: var(--tf-safe-left); bottom: var(--tf-chip-l3); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #8aa4c8; background: #2a3548; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
 .tf-parcel-chip.waiting { background: #3a4a68; border-color: #c4a15a; }
-/* G285: phone — parcel chip clears look pad / orbs */
+/* G285/GX2: phone — parcel chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-parcel-chip {
     min-height: 40px;
     padding: 4px 12px;
     font-size: 13px;
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 168px);
+    bottom: var(--tf-chip-l3);
     max-width: min(160px, 42vw);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1960,14 +1960,14 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-parcel-go:disabled { opacity: .45; }
 
 /* G17 family store */
-.tf-family-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 260px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #2a3a28; color: #e8f5e0; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
-/* G310/G785: phone — family chip clears look pad / orbs */
+.tf-family-chip { pointer-events: auto; position: fixed; left: var(--tf-safe-left); bottom: var(--tf-chip-l4); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #2a3a28; color: #e8f5e0; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G310/G785/GX2: phone — family chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-family-chip {
     min-height: 36px;
     padding: 3px 10px;
     font-size: 12px;
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 216px);
+    bottom: var(--tf-chip-l4);
     max-width: min(160px, 42vw);
     overflow: hidden;
     text-overflow: ellipsis;

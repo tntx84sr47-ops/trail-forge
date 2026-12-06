@@ -54,12 +54,17 @@ describe('GX2 mobile UX tokens', () => {
     expect(css).toMatch(/\.dlg-x\s*\{[^}]*min-width:\s*var\(--tf-touch\)/);
   });
 
-  it('wires right-edge chips to shared chip stack tokens', () => {
+  it('wires edge chips to shared chip stack tokens', () => {
     const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
+    expect(css).toMatch(/\.tf-book-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-r0\)/);
     expect(css).toMatch(/\.tf-pack-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-r1\)/);
     expect(css).toMatch(/\.tf-trader-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-r2\)/);
     expect(css).toMatch(/\.tf-exch-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-r3\)/);
     expect(css).toMatch(/\.tf-steal-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-r4\)/);
+    expect(css).toMatch(/\.tf-site-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-l1\)/);
+    expect(css).toMatch(/\.tf-board-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-l2\)/);
+    expect(css).toMatch(/\.tf-parcel-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-l3\)/);
+    expect(css).toMatch(/\.tf-family-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-l4\)/);
   });
 
   it('maps every PanelId to a HUD shell', () => {
