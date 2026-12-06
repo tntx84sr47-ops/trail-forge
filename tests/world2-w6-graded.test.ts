@@ -16,7 +16,7 @@ import {
 const HALF = 1100;
 const TIERS: Tier[] = ['low', 'medium', 'high'];
 /** Old uniform v2 grid: (seg + 1)^2 vertices, seg = 160 / 240 / 360. */
-const OLD_VERTS: Record<Tier, number> = { low: 161 ** 2, medium: 241 ** 2, high: 361 ** 2 };
+const OLD_VERTS: Record<Tier, number> = { low: 161 ** 2, medium: 241 ** 2, high: 361 ** 2, ultra: 361 ** 2 };
 
 const ctx = createHeightContext(42, 'moontrail', 2);
 const sampler: Sampler = { heightAt: ctx.heightAt, regionAt: (x, z) => ctx.world2!.regionAt(x, z), waterLevel: ctx.waterLevel, lake: ctx.lake };

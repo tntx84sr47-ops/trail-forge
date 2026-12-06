@@ -6,7 +6,8 @@
  * Refs (behaviour only, no IP): ArcheAge mount Dash +50%/5s CD30; Follow modes;
  * ride ~9 m/s, pack slows hard; whistle/summon then mount nearby.
  */
-import type { GameState, HorseState, ItemId } from './types.ts';
+import type { GameState, HorseState } from './types.ts';
+import type { ItemId } from './data.ts';
 import { HORSE_CALL_MAX } from './travel.ts';
 import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';

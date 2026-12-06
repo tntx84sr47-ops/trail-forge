@@ -20,6 +20,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # root tsc follows imports into client/ (three, vite types)
+      - run: npm --prefix client ci
       # Tests run in tests.yml and locally before every push; a slow CI test must never block the phone's build.
       - run: npx tsc --noEmit && npx vite build && node scripts/stage-client-game.mjs
       - uses: actions/upload-pages-artifact@v3

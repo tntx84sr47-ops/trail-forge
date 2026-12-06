@@ -9,7 +9,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": [
-      "vitest/globals"
+      "vitest/globals",
+      "vite/client"
     ],
     "baseUrl": ".",
     "paths": {
@@ -18,6 +19,9 @@
       ],
       "@data/*": [
         "data/*"
+      ],
+      "three": [
+        "client/node_modules/@types/three"
       ]
     }
   },

@@ -19,6 +19,13 @@ export type Tier = 'low' | 'medium' | 'high' | 'ultra';
 
 /** Rows/columns on each side of the centre, per quality tier. Each must reach 2 x half (camera at the world edge). */
 export const GRADED_BANDS: Record<Tier, readonly Band[]> = {
+  // 'ultra' shares the 'high' rings (Record<Tier> had no entry: GRADED_BANDS.ultra was undefined at runtime).
+  ultra: [
+    { step: 4, count: 24 },
+    { step: 8, count: 24 },
+    { step: 16, count: 24 },
+    { step: 32, count: 48 },
+  ],
   high: [
     { step: 4, count: 24 },
     { step: 8, count: 24 },

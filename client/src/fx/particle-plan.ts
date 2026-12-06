@@ -1,5 +1,5 @@
 /** G4 pure budget and emission contracts. Strip pool reserves 40 of the total. */
-export type Quality='low'|'medium'|'high';
+export type Quality='low'|'medium'|'high'|'ultra';
 export const MAX_PARTICLES=1500;
 export const STRIP_RESERVE=40;
 export function particleBudget(quality:Quality,battery=false):number{return battery||quality==='low'?200:quality==='medium'?600:1500;}
