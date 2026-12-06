@@ -3,10 +3,16 @@
   "weapons": {
     "dart_rifle": { "draw": 0, "reload": 1.2, "speed": 26, "hit": 30, "drag": 0.12, "wind": 0.8, "life": 2.8 },
     "net_gun": { "draw": 0, "reload": 2.4, "speed": 18, "hit": 45, "drag": 0.3, "wind": 1.2, "life": 2.8 },
-    "sling": { "draw": 0.35, "reload": 1.0, "speed": 26, "hit": 20, "drag": 0.03, "wind": 0.15, "life": 2.8 },
+    "sling": { "draw": 0.4, "reload": 1.0, "speed": 26, "hit": 20, "drag": 0.03, "wind": 0.15, "life": 2.8 },
     "lasso": { "draw": 0, "reload": 1.5, "speed": 0, "hit": 25, "drag": 0, "wind": 0, "life": 0 },
     "bow": { "draw": 0.6, "reload": 0.9, "speed": 40, "hit": 32, "drag": 0.06, "wind": 0.35, "life": 3.2 },
     "crossbow": { "draw": 0, "reload": 2.6, "speed": 55, "hit": 44, "drag": 0.04, "wind": 0.2, "life": 3.0 }
+  },
+  "charge": {
+    "_doc": "RANGED-1 (docs/combat/RANGED-1.md): hold-to-charge tools. sling: spin seconds min..full, launch speed v0 + dv * p * (0.6 + 0.4 m), spread half-cone deg spread0 - spreadDrop * m, perfect window after perfectFrom s every loop s, width w0 + wm * m; perfect = speed x perfSpeed, spread x perfSpread. move: spread x (1 + pen * v / vAim), pen per mode. mastery: practice points / (points + k), hit +1, release +0.25.",
+    "sling": { "min": 0.4, "full": 1.4, "v0": 14, "dv": 16, "spread0": 4, "spreadDrop": 3, "loop": 0.35, "perfectFrom": 0.9, "w0": 0.06, "wm": 0.06, "perfSpeed": 1.1, "perfSpread": 0.5, "familyCalm": 0.5, "familyStagger": 0.6 },
+    "move": { "vAim": 2.1, "family": 0.35, "classic": 0.35, "hardcore": 0.6 },
+    "mastery": { "k": 40, "hit": 1, "release": 0.25, "practiceShare": 0.75 }
   },
   "aimAssist": {
     "gamepad": { "cone": 0.06, "slow": 0.55 },

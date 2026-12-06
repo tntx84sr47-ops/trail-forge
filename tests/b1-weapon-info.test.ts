@@ -27,7 +27,7 @@ describe('LEAD P0-3: what the held weapon does', () => {
   });
   it('RU / EN lines: gentle worlds say calm, Hardcore says damage; RU decimals with a comma', () => {
     expect(weaponLine('Духовая трубка', weaponInfo('dart_rifle', false)!, true, false)).toBe('Духовая трубка · успокоение 30 · 35 м · 26 м/с · перезарядка 1,2 с');
-    expect(weaponLine('Sling', weaponInfo('sling', true)!, false, true)).toBe('Sling · damage 20 · 35 m · 26 m/s · draw 0.35 s · reload 1 s');
+    expect(weaponLine('Sling', weaponInfo('sling', true)!, false, true)).toBe('Sling · damage 20 · 35 m · 26 m/s · draw 0.4 s · reload 1 s');
     expect(weaponLine('Axe', weaponInfo('axe', true)!, false, true)).toBe('Axe · damage 18 · 2.6 m · pace 0.6 s');
   });
 });

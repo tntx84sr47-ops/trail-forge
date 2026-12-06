@@ -38,6 +38,12 @@ const now = (state: GameState) => state.simTime ?? 0;
 /** Launch speed of a tool's projectile (m/s); 26 for unknown tools (the old default). */
 export const rangedSpeed = (tool: string | null | undefined): number => (tool && RANGED[tool]?.speed) || 26;
 
+/** Seconds the current Aim / spin / draw has been held (-1: not aiming). RANGED-1. */
+export function rangedHeld(state: GameState, pid = state.activeId): number {
+  const c = clockOf(state, pid);
+  return c.aimAt < 0 ? -1 : now(state) - c.aimAt;
+}
+
 /** `aim` command: remember when the draw started. */
 export function rangedAim(state: GameState, on: boolean): void {
   const c = clockOf(state);

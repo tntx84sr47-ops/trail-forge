@@ -451,6 +451,8 @@ export interface Projectile {
   kind: 'dart' | 'net';
   sling?: 1; // ==== COMBAT ==== a sling stone (shared/combat/sling.ts), not a sleep dart
   tool?: string; // ==== COMBAT ==== C-B3 the tool that shot it (drag / wind from data/ranged.json; absent = legacy)
+  pw?: number; // ==== COMBAT ==== RANGED-1 hit multiplier (spin, mastery)
+  owner?: string; // ==== COMBAT ==== RANGED-1 who threw it (practice)
   x: number;
   y: number;
   z: number;

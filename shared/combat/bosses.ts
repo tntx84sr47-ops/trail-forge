@@ -237,6 +237,7 @@ export function hitBossAt(
   how: HitHow,
   env: CombatEnv,
   radius = 1.6,
+  amount?: number,
 ): BossState | null {
   const list = state.combat?.bosses;
   if (!list) return null;
@@ -244,7 +245,7 @@ export function hitBossAt(
     if (b.mode === 'calmed' || b.mode === 'defeated') continue;
     const def = BOSS_DEFS[b.id]!;
     if (Math.hypot(b.x - x, b.z - z) < radius + def.height * 0.45 && Math.abs(b.y + def.height * 0.5 - y) < def.height * 0.7 + 1.2) {
-      hurtBoss(state, b, HIT_AMOUNT[how] ?? 20, env, how);
+      hurtBoss(state, b, amount ?? HIT_AMOUNT[how] ?? 20, env, how);
       return b;
     }
   }
