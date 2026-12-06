@@ -1768,3 +1768,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G721 DONE. hoof-* floor soundGain 0.8. vitest g721. Next: G722.
 
 - 2026-12-06 | Grok | G722 DONE. horse-* floor soundGain 0.82. vitest g722. Next: G723.
+
+- 2026-12-06 | Grok | G723 DONE. Phone tf-book-foot denser. vitest g723. Next: G724.
+
+- 2026-12-06 | Grok | G724 DONE. Phone tf-book-go.limit denser. vitest g724. Next: G725.
+
+- 2026-12-06 | Grok | G725 DONE. Phone cs-go denser. vitest g725. Next: G726.
+
+- 2026-12-06 | Grok | G726 DONE. Phone cs-ci denser. vitest g726. Next: G727.
+
+- 2026-12-06 | Grok | G727 DONE. Phone cs-cn denser. vitest g727. Next: G728.
+
+- 2026-12-06 | Grok | G728 DONE. roof-rain/spot-village soundGain 0.86. vitest g728. Next: G729.
+
+- 2026-12-06 | Grok | G729 DONE. spot-shore/fire soundGain 0.84. vitest g729. Next: G730.
+
+- 2026-12-06 | Grok | G730 DONE. spot-* floor soundGain 0.78. vitest g730. Next: G731.
+
+- 2026-12-06 | Grok | G731 DONE. music-pad-* floor soundGain 0.64. vitest g731. Next: G732.
+
+- 2026-12-06 | Grok | G732 DONE. net/lasso/dart 0.94; capture/goal/skill-point 0.96. vitest g732. Next: G733.

@@ -674,7 +674,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 531. ~~G720~~ step floor presence **DONE**  
 532. ~~G721~~ hoof floor presence **DONE**  
 533. ~~G722~~ horse floor presence **DONE**  
-534. **G723** next Phase D polish — next
+534. ~~G723~~ phone tf-book-foot CSS **DONE**  
+535. ~~G724~~ phone tf-book-go.limit CSS **DONE**  
+536. ~~G725~~ phone cs-go CSS **DONE**  
+537. ~~G726~~ phone cs-ci CSS **DONE**  
+538. ~~G727~~ phone cs-cn CSS **DONE**  
+539. ~~G728~~ roof/village presence **DONE**  
+540. ~~G729~~ shore/fire presence **DONE**  
+541. ~~G730~~ spot floor presence **DONE**  
+542. ~~G731~~ music-pad floor presence **DONE**  
+543. ~~G732~~ net/lasso/dart presence **DONE**  
+544. **G733** next Phase D polish — next
 
 ---
 

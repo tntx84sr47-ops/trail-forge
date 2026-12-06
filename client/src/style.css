@@ -1691,6 +1691,11 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .craft-sheet .cs-costs li.no { box-shadow: inset 3px 0 0 #d9544d; }
 .craft-sheet .cs-ci { font-size: 16px; text-align: center; }
 .craft-sheet .cs-cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* G726/G727: phone — craft cost icon/name denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-ci { font-size: 14px; }
+  .craft-sheet .cs-cn { font-size: 11px; }
+}
 .craft-sheet .cs-costs li.ok .cs-cq { color: #9fe0a0; }
 .craft-sheet .cs-costs li.no .cs-cq { color: #ff8a7a; }
 .craft-sheet .cs-src { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
@@ -1699,6 +1704,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
   .craft-sheet .cs-src { font-size: 10px; }
 }
 .craft-sheet .cs-go { grid-column: 2 / -1; justify-self: start; min-height: 30px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; background: rgba(196,161,90,.2); color: #f1dfb2; border: 1px solid rgba(196,161,90,.45); }
+/* G725: phone — craft cost go denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-go { min-height: 28px; height: 28px; font-size: 11px; padding: 0 8px; }
+}
 .craft-sheet .cs-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); }
 /* G716: phone — craft meta row denser */
 @media (max-width: 420px) {

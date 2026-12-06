@@ -1750,11 +1750,19 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-book-foot { flex: none; display: flex; gap: 8px; }
 .tf-book-go { flex: 1; min-height: 48px; border-radius: 10px; border: 1px solid #7aa7e6; background: #243a5a; color: #e8f0ff; font: 700 14px Outfit, system-ui, sans-serif; }
+/* G723: phone — book foot gap denser */
+@media (max-width: 420px) {
+  .tf-book-foot { gap: 6px; }
+}
 .tf-book-go.buy { background: #3a5a40; border-color: #9ec27a; }
 .tf-book-go.sell { background: #5a3a3a; border-color: #ff9a92; }
 .tf-book-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-book-go.limit { background: #2a3548; border-color: #8aa4c8; font-size: 13px; }
 .tf-book-go:disabled { opacity: .45; }
+/* G724: phone — book limit CTA denser */
+@media (max-width: 420px) {
+  .tf-book-go.limit { font-size: 12px; }
+}
 /* G321: phone — order book sheet compact padding */
 @media (max-width: 420px) {
   .tf-book {
