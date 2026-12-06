@@ -128,3 +128,22 @@ export function haulRouteNeedsRefresh(
   if (cached.gx !== ends.to.x || cached.gz !== ends.to.z) return true;
   return Math.hypot(ends.from.x - cached.px, ends.from.z - cached.pz) > moveM;
 }
+
+/**
+ * G208: clamp a minimap point to the disc edge so far haul dests stay as a rim arrow.
+ * (mx,my) is already in heading-up screen space; (cx,cy) is the disc center.
+ */
+export function clampToMinimapEdge(
+  mx: number,
+  my: number,
+  cx: number,
+  cy: number,
+  edgeR: number,
+): { x: number; y: number; onEdge: boolean } {
+  const dx = mx - cx;
+  const dy = my - cy;
+  const d = Math.hypot(dx, dy);
+  if (d <= edgeR || d < 1e-6) return { x: mx, y: my, onEdge: false };
+  const s = edgeR / d;
+  return { x: cx + dx * s, y: cy + dy * s, onEdge: true };
+}
