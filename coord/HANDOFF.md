@@ -910,3 +910,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G294 DONE. splash/water-exit soundGain 0.88. vitest g294. Next: G295.
 
 - 2026-12-06 | Grok | G295 DONE. jump/land-hard soundGain 0.88. vitest g295. Next: G296.
+
+- 2026-12-06 | Grok | G296 DONE. Phone ≤420px hero plate compact. vitest g296. Next: G297.

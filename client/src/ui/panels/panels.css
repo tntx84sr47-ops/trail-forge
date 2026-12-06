@@ -1084,6 +1084,18 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .cplate.self .cp-hp s { display: block; height: 100%; background: linear-gradient(90deg, #8b1e1e, #d9544d); text-decoration: none; }
 .cplate.self .cp-sta s { display: block; height: 100%; background: linear-gradient(90deg, #1e5a8b, #4aa0d9); text-decoration: none; }
+/* G296: phone — hero nameplate bars stay readable over the character */
+@media (max-width: 420px) {
+  #tf-hero-plate.cplate.self {
+    padding: 2px 6px 3px;
+    font-size: 10px;
+  }
+  .cplate.self .cp-hp,
+  .cplate.self .cp-sta {
+    width: 48px;
+    height: 3px;
+  }
+}
 .tf-fs-tip {
   pointer-events: auto;
   position: fixed;
