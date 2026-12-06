@@ -114,7 +114,8 @@ export class Sfx {
     else if(ev.type==='toast'&&ev.key==='toast.craft_queued')haptics.pulse('craft');
     // G344: denial toasts → hit haptic (pairs with ui-error)
     else if(ev.type==='toast'&&(ev.key==='toast.bag_full'||ev.key==='toast.need'||ev.key==='toast.locked'||ev.key==='toast.craft_locked'||ev.key==='toast.craft_station'||ev.key==='toast.craft_queue_full'))haptics.pulse('hit');
-    else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
+    // G355: hard land → hit haptic (pairs with land-hard sting)
+    else if(ev.type==='land'&&!ev.soft){screenFeel.trigger('land');haptics.pulse('hit');}
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.

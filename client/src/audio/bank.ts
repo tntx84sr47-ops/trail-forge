@@ -141,12 +141,18 @@ export function soundGain(n:SoundName):number {
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .85;
   // G315: roof rain ambience presence under compressor
   if(n==='roof-rain')return .72;
+  // G351: village spot a notch above other diegetic spots
+  if(n==='spot-village')return .74;
   // G318: diegetic spot ambience presence under compressor
   if(n.startsWith('spot-'))return .68;
   // G319: night bed cicada/chirp presence under compressor
   if(n.startsWith('bed-'))return .72;
+  // G352: tension pad above day/night pads for combat readability
+  if(n==='music-pad-tension')return .62;
   // G320: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .62;
+  // G353: fear call above fauna floor
+  if(n==='animal-fear')return .78;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)

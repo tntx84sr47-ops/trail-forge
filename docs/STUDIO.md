@@ -193,7 +193,12 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 159. ~~G348~~ Horse bag toast haptic **DONE**
 160. ~~G349~~ Panel edge haptic **DONE**
 161. ~~G350~~ Panel UI chrome haptic **DONE**
-162. **G351** Next Phase D polish — next
+162. ~~G351~~ Spot-village presence **DONE**
+163. ~~G352~~ Tension pad presence **DONE**
+164. ~~G353~~ Animal-fear presence **DONE**
+165. ~~G354~~ Phone menu-save CSS **DONE**
+166. ~~G355~~ Hard land haptic **DONE**
+167. **G356** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

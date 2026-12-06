@@ -302,7 +302,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 159. ~~G348~~ horse bag toast haptic **DONE**  
 160. ~~G349~~ panel edge haptic **DONE**  
 161. ~~G350~~ panel UI chrome haptic **DONE**  
-162. **G351** next Phase D polish — next
+162. ~~G351~~ spot-village presence **DONE**  
+163. ~~G352~~ tension pad presence **DONE**  
+164. ~~G353~~ animal-fear presence **DONE**  
+165. ~~G354~~ phone menu-save CSS **DONE**  
+166. ~~G355~~ hard land haptic **DONE**  
+167. **G356** next Phase D polish — next
 
 ---
 

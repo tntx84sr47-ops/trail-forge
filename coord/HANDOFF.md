@@ -1021,3 +1021,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G349 DONE. panel edge hit haptic. vitest g349. Next: G350.
 
 - 2026-12-06 | Grok | G350 DONE. panel ui-open/tab/close + haptic. vitest g350. Next: G351.
+
+- 2026-12-06 | Grok | G351 DONE. spot-village soundGain 0.74. vitest g351. Next: G352.
+
+- 2026-12-06 | Grok | G352 DONE. music-pad-tension soundGain 0.62. vitest g352. Next: G353.
+
+- 2026-12-06 | Grok | G353 DONE. animal-fear soundGain 0.78. vitest g353. Next: G354.
+
+- 2026-12-06 | Grok | G354 DONE. Phone ≤420px menu save compact. vitest g354. Next: G355.
+
+- 2026-12-06 | Grok | G355 DONE. hard land hit haptic. vitest g355. Next: G356.
