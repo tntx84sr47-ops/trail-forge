@@ -88,6 +88,7 @@ import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
 import { createHeroPhys, physFlag } from './physics/hero-phys'; // ==== WORLD ==== W-A3
 import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felled trees
 import { RockBurst } from './physics/rock-burst'; // ==== WORLD ==== W-C3b mined-out rocks burst (three-pinata)
+import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
@@ -382,6 +383,7 @@ const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== 
 (window as unknown as { __tfPhys?: unknown }).__tfPhys = heroPhys.stats; // ==== WORLD ==== W-A3
 const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
+const wallChunks = new WallChunks(); scene.add(wallChunks.group); (window as unknown as { __tfWallChunks?: unknown }).__tfWallChunks = wallChunks.stats; // ==== WORLD ==== W-C3c
 let grass = createGrass(
   game,
   isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
@@ -1462,6 +1464,7 @@ function frame(now: number) {
   dropRender.update(game.state, now / 1000);
   logRender.update(game.state); // ==== WORLD ==== W-C1
   rockBurst.update(dt, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== W-C3b
+  wallChunks.update(game.state, dt, (x, z) => game.heightAt(x, z), game.state.player.position); // ==== WORLD ==== W-C3c
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
