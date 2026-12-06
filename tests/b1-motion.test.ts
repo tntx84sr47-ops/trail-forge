@@ -1,6 +1,7 @@
 // OD-2b (COMBAT, claude5): body motion for mobs and bosses (client/src/combat/motion.ts, no three.js import).
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { Motion, RUN_REF, WALK_REF, applyBody, type Shape } from '../client/src/combat/motion.ts';
+import { BOSS_STYLE, Motion, RUN_REF, WALK_REF, applyBody, type BossStyle, type Shape } from '../client/src/combat/motion.ts';
 
 const DT = 1 / 60;
 /** Drive one creature along +z at `speed` m/s for `sec` seconds in `mode`; returns the last pose (copied). */
@@ -190,5 +191,87 @@ describe('OD-2b body motion', () => {
     drive(m2, 'cn', 'boss', 'telegraph', 0, 1, 2, 0, 'cone', 1);
     m2.tick(DT);
     expect(m2.step('cn', 'boss', 'attack', 0, 0, 0, DT, 2, 'cone', 1).dust).toBe(0); // a sweep through the air raises none
+  });
+
+  describe('stage 4: boss signature motion', () => {
+    /** Walk a boss (size 2) at 2 m/s for 3 s; min/max of each channel over the last 2 s. */
+    const walk = (style: BossStyle, mode = 'approach', speed = 2, shape: Shape = '', tele = 0) => {
+      const m = new Motion();
+      const st = { dyMin: 9, dyMax: -9, yawMin: 9, yawMax: -9, rollAbs: 0, syMin: 9, syMax: -9 };
+      let z = 0;
+      for (let i = 0; i < 180; i++) {
+        z += speed * DT;
+        m.tick(DT);
+        const p = m.step('w', 'boss', mode, 0, z, 0, DT, 2, shape, tele, false, style);
+        if (i < 60) continue;
+        st.dyMin = Math.min(st.dyMin, p.dy); st.dyMax = Math.max(st.dyMax, p.dy);
+        st.yawMin = Math.min(st.yawMin, p.yawOff); st.yawMax = Math.max(st.yawMax, p.yawOff);
+        st.rollAbs = Math.max(st.rollAbs, Math.abs(p.roll));
+        st.syMin = Math.min(st.syMin, p.sy); st.syMax = Math.max(st.syMax, p.sy);
+      }
+      return st;
+    };
+    const base = walk('');
+    it('every fighting boss in data/bosses.json has a style; puzzle bosses need none', () => {
+      const data = JSON.parse(readFileSync('data/bosses.json', 'utf8'));
+      const list = (Array.isArray(data) ? data : data.bosses ?? Object.values(data)) as { id: string; attacks?: unknown[] }[];
+      const fighters = list.filter((b) => b && Array.isArray(b.attacks) && b.attacks.length > 0).map((b) => b.id);
+      expect(fighters.length).toBeGreaterThanOrEqual(13);
+      for (const id of fighters) expect(BOSS_STYLE[id], id).toBeTruthy();
+    });
+    it('Squall beats its wings (stretch pulses), even while hovering in place', () => {
+      const w = walk('flyer', 'idle', 0);
+      expect(w.syMax - w.syMin).toBeGreaterThan(0.08);
+    });
+    it('Python weaves its body from side to side while moving', () => {
+      const w = walk('serpent');
+      expect(w.yawMax - w.yawMin).toBeGreaterThan(0.2);
+      expect(base.yawMax - base.yawMin).toBeLessThan(0.02);
+    });
+    it('the crab walks sideways and spins its shell on the strip strike', () => {
+      expect(walk('crab').yawMin).toBeGreaterThan(0.5);
+      const m = new Motion();
+      m.step('c', 'boss', 'telegraph', 0, 0, 0, DT, 2, 'strip', 1, false, 'crab');
+      m.tick(DT);
+      let mid = 0;
+      for (let i = 0; i < 30; i++) {
+        m.tick(DT);
+        const p = m.step('c', 'boss', 'attack', 0, 0, 0, DT, 2, 'strip', 1, false, 'crab');
+        if (i === 14) mid = p.yawOff;
+      }
+      expect(Math.abs(mid)).toBeGreaterThan(2); // ~half a turn into the spin
+      // the turn ends at a full 2π (looks like no turn): recover must not unwind the long way
+      m.tick(DT);
+      const after = m.step('c', 'boss', 'recover', 0, 0, 0, DT, 2, 'strip', 1, false, 'crab');
+      expect(Math.abs(after.yawOff)).toBeLessThan(0.5);
+    });
+    it('the deer prance higher than a plain gait; golems stomp lower and stiffer; the Thorn Queen glides', () => {
+      expect(walk('stag').dyMax).toBeGreaterThan(base.dyMax + 0.1);
+      const g = walk('golem');
+      expect(g.dyMin).toBeLessThan(base.dyMin - 0.05);
+      expect(g.rollAbs).toBeLessThan(base.rollAbs * 0.6);
+      expect(walk('regal').dyMin).toBeGreaterThan(base.dyMin + 0.03);
+    });
+    it('Captain Soot swaggers; Tinnik jiggles and melts down on "sink"', () => {
+      expect(walk('swagger').rollAbs).toBeGreaterThan(base.rollAbs + 0.05);
+      const b = walk('blob');
+      expect(b.syMax - b.syMin).toBeGreaterThan(base.syMax - base.syMin + 0.03);
+      const m = new Motion();
+      m.step('t', 'boss', 'telegraph', 0, 0, 0, DT, 2, 'circle', 1, false, 'blob');
+      let low = 9, lowPlain = 9;
+      const m2 = new Motion();
+      m2.step('t', 'boss', 'telegraph', 0, 0, 0, DT, 2, 'circle', 1);
+      for (let i = 0; i < 27; i++) {
+        m.tick(DT);
+        m2.tick(DT);
+        low = Math.min(low, m.step('t', 'boss', 'attack', 0, 0, 0, DT, 2, 'circle', 1, false, 'blob').dy);
+        lowPlain = Math.min(lowPlain, m2.step('t', 'boss', 'attack', 0, 0, 0, DT, 2, 'circle', 1).dy);
+      }
+      expect(low).toBeLessThan(lowPlain - 0.15);
+    });
+    it('calmed bosses drop their signature (they settle the same calm way)', () => {
+      const a = walk('flyer', 'calmed', 0), b = walk('', 'calmed', 0);
+      expect(a.syMax).toBeCloseTo(b.syMax, 6);
+    });
   });
 });

@@ -22,7 +22,7 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { gentle } from '../../../shared/combat/rules.ts';
-import { Motion, applyBody, type Shape } from './motion';
+import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -139,7 +139,7 @@ export class BossRender {
       const atk = b.cur ? bdef?.attacks.find((x) => x.id === b.cur) : undefined;
       const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele) : Math.max(HARDCORE_MIN_TELE, atk.teleHC)) : 0;
       const size = (bdef?.height ?? (v.group.userData.motionSize as number) ?? 3) / 3;
-      const pose = this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur);
+      const pose = this.motion.step(b.uid, 'boss', b.mode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
       if (pose.dust > 0 && this.dustFn && air < 0.3) {
         // OD-2b: dust where the feet or the blow meet the ground (Squall in the air raises none)
         const sn = Math.sin(sp.yaw), cs = Math.cos(sp.yaw);

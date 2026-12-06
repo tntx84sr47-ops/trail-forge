@@ -72,6 +72,115 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
 const ease = (f: number): number => Math.sin(Math.PI * clamp(f, 0, 1));
 
+/** OD-2b stage 4: each boss moves in its own way on top of the shared poses (view only). */
+export type BossStyle = '' | 'flyer' | 'serpent' | 'crab' | 'stag' | 'golem' | 'regal' | 'swagger' | 'blob';
+export const BOSS_STYLE: Readonly<Record<string, BossStyle>> = {
+  boss_squall: 'flyer', // wing beat, swoops into its dive
+  boss_python_king: 'serpent', // body weaves, coils before the strike
+  boss_il: 'serpent',
+  boss_hermit_crab: 'crab', // scuttles sideways, shell spin
+  boss_dark_deer: 'stag', // prances, lowers the antlers to sweep
+  boss_white_elk: 'stag',
+  boss_artel_golem: 'golem', // stiff, very heavy steps, machine judder
+  boss_breakwood: 'golem',
+  boss_murk_guardian: 'golem',
+  boss_thorn_queen: 'regal', // glides, slow regal sway
+  boss_captain_soot: 'swagger', // shoulder swagger, long step-lunge
+  boss_soot_murk: 'swagger',
+  boss_tinnik: 'blob', // mud jiggle, sinks into the ground on 'sink'
+};
+
+/**
+ * Adds a boss's signature motion to the pose `o` (before easing). Returns an extra spin (radians) that is added after
+ * easing: a full turn must not be eased back the long way.
+ */
+function signature(o: BodyPose, st: BossStyle, mode: string, t: number, tm: number, s: number, gait: number, amp: number, shape: Shape, teleDur: number): number {
+  const moving = s > WALK_MIN && mode !== 'calmed' && mode !== 'defeated';
+  const sp = Math.min(1, s / 3);
+  const tf = mode === 'telegraph' ? clamp(t / (teleDur > 0 ? teleDur : 1.2), 0, 1) : 0;
+  const af = mode === 'attack' ? clamp(t / (shape === 'strip' ? 0.5 : 0.45), 0, 1) : 0;
+  const ae = mode === 'attack' ? ease(af) : 0;
+  const foot = 1 - Math.abs(Math.sin(gait)); // 1 at a footfall
+  let spin = 0;
+  if (mode === 'calmed' || mode === 'defeated' || mode === 'sleep') return 0;
+  switch (st) {
+    case 'flyer': {
+      const beat = Math.sin(tm * 7);
+      o.sy *= 1 + 0.06 * beat;
+      o.sxz *= 1 - 0.04 * beat;
+      o.dy += 0.06 * amp * Math.max(0, beat);
+      o.roll += Math.sin(tm * 1.3) * 0.07;
+      if (shape === 'strip') o.lean += 0.3 * tf + 0.35 * ae; // tips into the dive
+      break;
+    }
+    case 'serpent': {
+      o.roll += Math.sin(tm * 2.1 + gait) * 0.09;
+      o.yawOff += Math.sin(tm * 2.1 + gait + 1.2) * (moving ? 0.17 : 0.06);
+      if (shape === 'cone') {
+        // coil: squeeze down and widen, a quick rattle before the lash
+        o.sy *= 1 - 0.12 * tf;
+        o.sxz *= 1 + 0.09 * tf;
+        o.yawOff += Math.sin(tm * 11) * 0.07 * tf;
+      }
+      break;
+    }
+    case 'crab': {
+      if (moving) {
+        o.yawOff += 0.9 * sp; // walks sideways
+        o.dy += Math.abs(Math.sin(gait * 2)) * 0.04 * amp * sp;
+        o.roll *= 0.4;
+      }
+      if (shape === 'strip' && mode === 'attack') spin = Math.PI * 2 * af * af * (3 - 2 * af); // shell spin
+      if (shape === 'cone') o.yawOff -= 0.25 * tf; // claw raised wide
+      break;
+    }
+    case 'stag': {
+      if (moving) {
+        o.dy += Math.abs(Math.sin(gait)) * 0.08 * amp * sp; // prance
+        o.lean -= 0.05 * sp; // head held high
+      }
+      if (shape === 'cone') o.lean += 0.3 * tf + 0.15 * ae; // antlers lowered for the sweep
+      break;
+    }
+    case 'golem': {
+      o.roll *= 0.35;
+      if (moving) o.dy -= 0.05 * amp * foot * sp; // heavier footfalls
+      if (mode === 'telegraph') o.roll += (Math.sin(tm * 55) > 0 ? 1 : -1) * 0.014 * tf; // machine judder
+      break;
+    }
+    case 'regal': {
+      if (moving) o.dy += 0.04 * amp * foot * sp; // glides: cancels most of the footfall dip
+      o.roll *= 0.5;
+      o.yawOff += Math.sin(tm * 0.8) * 0.07;
+      if (shape === 'circle') o.sy *= 1 + 0.06 * tf; // rises to release the spores
+      break;
+    }
+    case 'swagger': {
+      if (moving) {
+        o.roll += Math.sin(gait) * 0.11 * sp;
+        o.yawOff += Math.sin(gait) * 0.09 * sp;
+      }
+      if (shape === 'strip') o.fwd += 0.35 * amp * ae; // long step-lunge
+      break;
+    }
+    case 'blob': {
+      const j = moving ? Math.cos(gait * 2) * sp : Math.sin(tm * 3) * 0.4;
+      o.sy *= 1 + 0.05 * j;
+      o.sxz *= 1 - 0.035 * j;
+      if (shape === 'circle') {
+        // 'sink': melts down into the mud
+        o.dy -= 0.15 * amp * ae;
+        o.sy *= 1 - 0.1 * ae;
+        o.sxz *= 1 + 0.1 * ae;
+      }
+      break;
+    }
+    default:
+      break;
+  }
+  return spin;
+}
+
 export class Motion {
   private readonly recs = new Map<string, Rec>();
   private readonly out: BodyPose = { clip: null, clipSpeed: 1, dy: 0, fwd: 0, lean: 0, roll: 0, yawOff: 0, sxz: 1, sy: 1, speed: 0, dust: 0, dustFwd: 0, dustSide: 0 };
@@ -88,7 +197,7 @@ export class Motion {
    * its wind-up time (s), so the pose builds over the real telegraph; `float` = a Murk drifter (no legs).
    * The returned object is shared: read it at once.
    */
-  step(uid: string, kind: Kind, mode: string, x: number, z: number, yaw: number, dt: number, size = 1, shape: Shape = '', teleDur = 0, float = false): BodyPose {
+  step(uid: string, kind: Kind, mode: string, x: number, z: number, yaw: number, dt: number, size = 1, shape: Shape = '', teleDur = 0, float = false, style: BossStyle = ''): BodyPose {
     let r = this.recs.get(uid);
     if (!r) {
       let h = 0;
@@ -284,6 +393,7 @@ export class Motion {
       default:
         break;
     }
+    const spin = style ? signature(o, style, mode, t, tm, s, r.gait, amp, shape, teleDur) : 0;
     const k = dt > 0 ? 1 - Math.exp(-dt * EASE_RATE) : 1;
     const q = r.p;
     o.dy = q[0] += (o.dy - q[0]) * k;
@@ -293,6 +403,7 @@ export class Motion {
     o.yawOff = q[4] += (o.yawOff - q[4]) * k;
     o.sxz = q[5] += (o.sxz - q[5]) * k;
     o.sy = q[6] += (o.sy - q[6]) * k;
+    o.yawOff += spin;
     return o;
   }
 
