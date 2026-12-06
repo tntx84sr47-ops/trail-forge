@@ -100,7 +100,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 66. ~~G255~~ Phone spawn-tip CSS **DONE**
 67. ~~G256~~ Phone season + village-near CSS **DONE**
 68. ~~G257~~ Phone near-dock CSS **DONE**
-69. **G258** Next Phase D polish — next
+69. ~~G258~~ Phone chat-dock CSS **DONE**
+70. **G259** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -209,7 +209,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 66. ~~G255~~ phone spawn-tip CSS **DONE**  
 67. ~~G256~~ phone season + village-near CSS **DONE**  
 68. ~~G257~~ phone near-dock CSS **DONE**  
-69. **G258** next Phase D polish — next
+69. ~~G258~~ phone chat-dock CSS **DONE**  
+70. **G259** next Phase D polish — next
 
 ---
 

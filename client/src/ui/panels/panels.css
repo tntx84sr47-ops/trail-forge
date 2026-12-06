@@ -853,6 +853,16 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 @media (max-width: 700px) {
   .tf-chat-dock { width: min(180px, 40vw); max-width: 40vw; font-size: 11px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 132px); }
 }
+/* G258: phone — chat peek clears look pad / orbs */
+@media (max-width: 420px) {
+  .tf-chat-dock {
+    width: min(148px, 36vw);
+    max-width: 36vw;
+    font-size: 10px;
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 118px);
+    padding: 6px 8px;
+  }
+}
 
 /* G149: near-action dock — Post/Board/Sawmill/Exchange in one column under the top bar */
 .tf-near-dock {
