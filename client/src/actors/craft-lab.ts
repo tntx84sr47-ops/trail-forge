@@ -15,6 +15,8 @@ export function mountCraftLab(): {
   gesture(key: string, item: string, at: number): void;
   /** gather pose: `kind` = fiber / scrap / carcass (or null + `anim` for the old generic pose), pinned at cycle time `t` */
   gather(kind: string | null, anim: string, t: number, cycle: number, tool: string): void;
+  /** a tree just fell: play the felled reaction and stop `at` seconds into it (`at` < 0: the old pose, no reaction) */
+  felled(at: number): void;
   frames(n: number): Promise<void>;
 } {
   const host = document.createElement('div');
@@ -88,6 +90,19 @@ export function mountCraftLab(): {
       rig.holdTool(tool);
       bench.visible = false;
       for (let i = 0; i < 40; i++) { rig.poser?.setWork(t, cycle, -1); rig.update(1 / 30, camera); }
+      renderer.render(scene, camera);
+    },
+    felled(at) {
+      gestureMode = true;
+      style = null;
+      rig.poser?.setCraft(null);
+      rig.poser?.setGather(null);
+      rig.setAnim('idle');
+      rig.holdTool('axe');
+      bench.visible = false;
+      if (at >= 0) rig.poser?.impact({ type: 'gatherHit', kind: 'tree', felled: true } as never);
+      const n = Math.max(1, Math.round(Math.max(at, 1) * 30));
+      for (let i = 0; i < n; i++) rig.update(1 / 30, camera);
       renderer.render(scene, camera);
     },
     frames: (n) => new Promise((res) => { let k = n; const f = () => { step(1 / 30); if (--k <= 0) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }),

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { RECIPES } from '../shared/data.ts';
-import { CRAFT_BEAT, CRAFT_STYLES, FLASH_SEC, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, flashFor, gatherPose, gatherTool, GATHER_KINDS, isGatherKind, type PoseVec } from '../client/src/actors/craft-motion.ts';
+import { CRAFT_BEAT, CRAFT_STYLES, FLASH_SEC, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, fellPose, FELL_SEC, isFelled, flashFor, gatherPose, gatherTool, GATHER_KINDS, isGatherKind, type PoseVec } from '../client/src/actors/craft-motion.ts';
 
 const KEYS = ['bodyY', 'torsoY', 'torsoRX', 'torsoRY', 'torsoRZ', 'headRX', 'headRY', 'sLx', 'sLy', 'sLz', 'sRx', 'sRy', 'sRz', 'eLx', 'eRx', 'hLx', 'hLz', 'hRx', 'hRz', 'kLx', 'kRx', 'fLx', 'fRx'];
 const blank = () => Object.fromEntries(KEYS.map((k) => [k, 0])) as PoseVec;
@@ -108,5 +108,20 @@ describe('OD-2c craft motion', () => {
         prev = cur;
       }
     }
+  });
+  it('stage 4: a felled tree starts the watch-and-wipe reaction; other hits do not', () => {
+    expect(isFelled({ type: 'gatherHit', kind: 'tree', felled: true })).toBe(true);
+    expect(isFelled({ type: 'gatherHit', kind: 'tree', felled: false })).toBe(false);
+    expect(isFelled({ type: 'gatherHit', kind: 'stone', felled: true })).toBe(false);
+    const watch = blank(); fellPose(watch, 0.6);
+    const wipe = blank(); fellPose(wipe, 1.45);
+    expect(watch.headRX).toBeLessThan(-0.4); // looking up at the falling trunk
+    expect(watch.sLx).toBeLessThan(-1.8); // a hand over the eyes
+    expect(wipe.eLx).toBeLessThan(-1.5); // the forearm over the brow
+    // starts and ends at rest, no jumps
+    const a = blank(); fellPose(a, 0); const z = blank(); fellPose(z, FELL_SEC);
+    for (const k of KEYS) { expect(Math.abs((a as never)[k])).toBeLessThan(0.35); expect(Math.abs((z as never)[k])).toBeLessThan(0.35); }
+    let prev = a;
+    for (let t = 1 / 60; t <= FELL_SEC; t += 1 / 60) { const c = blank(); fellPose(c, t); for (const k of KEYS) expect(Math.abs((c as never)[k] - (prev as never)[k])).toBeLessThan(0.35); prev = c; }
   });
 });

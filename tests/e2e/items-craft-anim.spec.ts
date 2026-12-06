@@ -8,7 +8,7 @@ import { launch } from './helpers/touch';
  * rig, fixed light and camera); `null` is the old generic pose for the before/after report. Shots 956x440.
  */
 const VP = { width: 956, height: 440 };
-type Lab = { set(s: string | null, p: number, d?: number): void; gesture(k: string, item: string, at: number): void; gather(k: string | null, anim: string, t: number, c: number, tool: string): void; frames(n: number): Promise<void> };
+type Lab = { set(s: string | null, p: number, d?: number): void; gesture(k: string, item: string, at: number): void; gather(k: string | null, anim: string, t: number, c: number, tool: string): void; felled(at: number): void; frames(n: number): Promise<void> };
 const SHOTS: [string, string | null, number, number?][] = [
   ['before-strike', null, 1.0], ['before-raise', null, 1.38],
   ['forge', 'forge', 1.0], ['forge-hit', 'forge', 1.19], ['sew', 'sew', 1.1], ['carve', 'carve', 1.18],
@@ -95,6 +95,15 @@ test('OD-2c: craft pose per kind of work (before / after on the real hero rig)',
       lab.gather(k as string | null, a as string, tt as number, 1.2, tl as string);
       await lab.frames(1);
     }, [kind, anim, t, tool] as const);
+    await page.screenshot({ path: `docs/shots/items-od2c-${name}-956x440.png` });
+  }
+  // stage 4: a tree falls — the hero watches it go down, then wipes the brow (before: he just stood)
+  for (const [name, at] of [['felled-before', -1], ['felled-watch', 0.6], ['felled-wipe', 1.45]] as const) {
+    await page.evaluate(async (t) => {
+      const lab = (window as unknown as { __lab: Lab }).__lab;
+      lab.felled(t);
+      await lab.frames(1);
+    }, at);
     await page.screenshot({ path: `docs/shots/items-od2c-${name}-956x440.png` });
   }
   // the lab rendered on a real WebGL canvas (the shots are not of an empty page)

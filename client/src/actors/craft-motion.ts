@@ -234,3 +234,29 @@ export function gatherPose(T: PoseVec, kind: GatherKind, t: number, cycle: numbe
     }
   }
 }
+
+// ------------------------------------------------------------------------- OD-2c stage 4: a tree falls (felled)
+
+/**
+ * When the last cycle fells a tree (gatherHit with `felled`), the hero does not just freeze: the axe drops to the side,
+ * the body leans back, a hand shades the eyes while he watches the trunk go down, then wipes the brow. FELL_SEC long;
+ * plays while idle or still in the chop pose (the work ends with the node).
+ */
+export const FELL_SEC = 1.9;
+export const isFelled = (ev: { type: string; felled?: unknown; kind?: unknown }): boolean => ev.type === 'gatherHit' && ev.felled === true && ev.kind === 'tree';
+
+export function fellPose(T: PoseVec, t: number): void {
+  const x = clamp01((Number(t) || 0) / FELL_SEC);
+  const watch = ease(x / 0.15) * (1 - ease((x - 0.6) / 0.15)); // look up, hand over the eyes
+  const wipe = ease((x - 0.62) / 0.12) * (1 - ease((x - 0.88) / 0.12)); // wipe the brow
+  const sway = Math.sin(x * Math.PI * 3) * 0.04 * watch;
+  T.torsoRX = -0.14 * watch + 0.08 * wipe;
+  T.torsoRY = 0.12 * watch + sway;
+  T.headRX = -0.5 * watch + 0.15 * wipe;
+  T.hLx = -0.12 * watch; T.hRx = 0.18 * watch; T.kLx = 0.15 * watch; T.kRx = 0.1;
+  // right hand: the axe hangs at the side
+  T.sRx = -0.15; T.sRz = -0.1; T.eRx = -0.25;
+  // left hand: shade the eyes, then the forearm passes over the forehead
+  T.sLx = -2.05 * watch - 1.9 * wipe; T.eLx = -1.95 * watch - 2.0 * wipe; T.sLz = 0.15 - 0.35 * watch - 0.2 * wipe;
+  T.sLy = -0.25 * wipe * Math.sin(x * Math.PI * 10);
+}
