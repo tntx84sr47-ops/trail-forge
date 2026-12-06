@@ -277,7 +277,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 134. ~~G323~~ animal presence **DONE**  
 135. ~~G324~~ step presence **DONE**  
 136. ~~G325~~ eat/drink toast haptic **DONE**  
-137. **G326** next Phase D polish — next
+137. ~~G326~~ capture toast haptic **DONE**  
+138. ~~G327~~ travel toast haptic **DONE**  
+139. ~~G328~~ craft toast haptic **DONE**  
+140. ~~G329~~ phone site sheet CSS **DONE**  
+141. ~~G330~~ phone board sheet CSS **DONE**  
+142. **G331** next Phase D polish — next
 
 ---
 

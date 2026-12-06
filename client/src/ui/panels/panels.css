@@ -324,6 +324,17 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-site-go { flex: 1; min-height: 48px; border-radius: 10px; border: 1px solid #9ec27a; background: #3f6b3a; color: #f2f7ec; font: 700 15px Outfit, system-ui, sans-serif; }
 .tf-site-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-site-go:disabled { opacity: .45; }
+/* G329: phone — sawmill/site sheet compact padding */
+@media (max-width: 420px) {
+  .tf-site {
+    width: min(100vw - 8px, 560px);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-site-head h3 { font-size: 16px; }
+  .tf-site-go { min-height: 44px; font-size: 13px; }
+}
 
 /* G14 village work-order board */
 .tf-board-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #e6c46e; background: #5a4a2a; color: #fff1c9; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
@@ -386,6 +397,18 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-board-go { flex: 1; min-height: 48px; border-radius: 10px; border: 1px solid #c4a15a; background: #5a4a2a; color: #fff1c9; font: 700 15px Outfit, system-ui, sans-serif; }
 .tf-board-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-board-go:disabled { opacity: .45; }
+/* G330: phone — village board sheet compact padding */
+@media (max-width: 420px) {
+  .tf-board {
+    width: min(100vw - 8px, 600px);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-board-head h3 { font-size: 16px; }
+  .tf-board-go { min-height: 44px; font-size: 13px; }
+  .tf-board-tabs button { min-height: 40px; font-size: 13px; }
+}
 
 /* G26: while a panel is open, combat orbs + look/stick must not steal taps (behind-bag / behind-window). */
 #hud.panel-open .combat .orb[data-btn="fire"],

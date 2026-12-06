@@ -93,6 +93,12 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.dialog_quest_done'||ev.key==='toast.skill_up'))haptics.pulse('level');
     // G325: eat / drink toast → soft hit haptic with consume stings
     else if(ev.type==='toast'&&(ev.key==='toast.eat'||ev.key==='toast.drink'))haptics.pulse('hit');
+    // G326: capture toast → capture haptic (pairs with net/lasso sting)
+    else if(ev.type==='toast'&&ev.key==='toast.capture')haptics.pulse('capture');
+    // G327: travel arrived toast → pack haptic (region arrive travel fantasy)
+    else if(ev.type==='toast'&&ev.key==='toast.travel_arrived')haptics.pulse('pack');
+    // G328: craft done / crafted toast → craft haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.craft_done'||ev.key==='toast.crafted'||ev.key==='toast.crafted_grade'))haptics.pulse('craft');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }

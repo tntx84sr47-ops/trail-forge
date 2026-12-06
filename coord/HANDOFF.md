@@ -970,3 +970,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G324 DONE. step-* soundGain 0.72. vitest g324. Next: G325.
 
 - 2026-12-06 | Grok | G325 DONE. eat/drink toast hit haptic. vitest g325. Next: G326.
+
+- 2026-12-06 | Grok | G326 DONE. capture toast capture haptic. vitest g326. Next: G327.
+
+- 2026-12-06 | Grok | G327 DONE. travel_arrived toast pack haptic. vitest g327. Next: G328.
+
+- 2026-12-06 | Grok | G328 DONE. craft_done/crafted toast craft haptic. vitest g328. Next: G329.
+
+- 2026-12-06 | Grok | G329 DONE. Phone ≤420px site sheet compact. vitest g329. Next: G330.
+
+- 2026-12-06 | Grok | G330 DONE. Phone ≤420px board sheet compact. vitest g330. Next: G331.
