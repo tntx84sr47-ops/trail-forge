@@ -17,6 +17,8 @@ export function eventSound(e:GameEvent,tool?:string|null):SoundName|null{
       case 'toast.craft_locked':case 'toast.craft_station':case 'toast.need':case 'toast.locked':case 'toast.bag_full':return 'ui-error';
       case 'toast.lock_on':case 'toast.lock_off':return 'door-lock';case 'toast.eat':return 'eat';case 'toast.drink':return 'drink';case 'toast.skill_up':return 'skill-point';case 'toast.dialog_quest_done':return 'goal';case 'toast.lasso':return 'lasso';
       case 'toast.horse_dash':return 'horse-dash';
+      case 'toast.horse_fed':case 'toast.horse_fed_full':return 'horse-feed';
+      case 'toast.horse_hurt':case 'toast.horse_downed':return 'horse-hurt';
       case 'toast.capture':case 'toast.gathered':case 'toast.gather_cleared':case 'toast.demolished':case 'toast.travel_arrived':case 'toast.level_up':return null;
       default:return 'ui-toast';
     }

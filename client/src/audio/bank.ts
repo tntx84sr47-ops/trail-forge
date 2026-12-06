@@ -24,6 +24,9 @@ export const SOUNDS = {
   'hoof-wood':[.18,270,100,.25], 'hoof-water':[.28,340,100,.9], 'hoof-mud':[.24,110,50,.82],
   'horse-mount':[.28,270,100,.65], 'horse-snort':[.48,170,95,.83],
   'horse-dash':[.55,90,420,.88],
+  // G201: living-mount feed / hurt stings (PCM; horse-* gains via soundGain)
+  'horse-feed':[.34,200,95,.68],
+  'horse-hurt':[.30,360,140,.2],
   'ui-click':[.085,520,760,.02], 'ui-open':[.15,330,550,.02], 'ui-close':[.15,550,330,.02],
   'ui-tab':[.095,660,780,.02], 'ui-error':[.23,330,240,.03], 'ui-toast':[.20,440,550,.03], 'pickup':[.16,660,990,.02],
   'queue-empty':[.18,260,360,.06], 'roof-rain':[.24,330,120,.92], 'thunder':[2.4,55,32,.96],
