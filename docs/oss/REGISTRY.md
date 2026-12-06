@@ -81,3 +81,5 @@
 | 2026-12-06 | ITEMS | ledger coverage for village building projects (I-B2g) | — (one line in our own invariant pass) | — | — | REJECT (nothing to adopt) | our own conservation rules |
 | 2026-12-06 | WORLD | unique horses: deterministic identity roll (WQ3 H1a) | seedrandom (davidbau) | MIT | ~1.5 KB gzip | REJECT | an identity needs one 32-bit stream per horse; the repo already uses an FNV-1a hash (village-day idHash) + mulberry32 in 10 lines. A dependency would add nothing |
 | 2026-12-06 | WORLD | horse coats / genetics (WQ3 H1a, for H3 breeding) | equine coat-colour genetics references (Extension / E, Agouti / A loci) | n/a (facts) | 0 | READ | H1a picks coats per archetype. For H3 breeding, E/A loci plus grey/roan/tobiano dominants give bay/black/chestnut/grey/roan/piebald from two parents with simple Mendelian rolls. No library needed; record the loci in the identity |
+
+| 2026-12-06 | COMBAT | dodge feedback (C-B1j) | (pattern) "perfect dodge" feedback as in action games; no library | n/a | 0 | READ | one rules event + one banner line through the existing DungeonBanner; nothing to adopt |

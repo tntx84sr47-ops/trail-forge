@@ -650,6 +650,11 @@ export const MODE_STEPS = {
     env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
     if (tac?.onStrike && tc) tac.onStrike(tc);
     for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env, tc);
+    // C-B1j: the target stepped out of the wind-up just in time (still close, but outside the shape) = a dodge
+    const tg = x.target;
+    if (tg && !inShape(m, def.attack, tg.pos.x, tg.pos.z) && Math.hypot(tg.pos.x - m.x, tg.pos.z - m.z) < reachOf(def) + DODGE_NEAR) {
+      env.events.push({ type: 'mob', name: 'dodged', uid: m.uid, mob: m.id, x: tg.pos.x, z: tg.pos.z, yaw: m.yaw, how: tg.id });
+    }
   },
   attack(x: ModeCtx): void {
     const { m, tac, tc } = x;
@@ -670,6 +675,9 @@ export function reachOf(def: MobDef): number {
   const a = def.attack;
   return a.shape === 'circle' ? a.range : Math.min(a.range, Math.max(a.radius, a.length) * 0.9);
 }
+
+/** C-B1j: a target outside the strike shape but within reach + this (m) at the strike has dodged it. */
+export const DODGE_NEAR = 3;
 
 /** C-B1c: waiting mobs circle this far outside their reach. */
 export const TURN_RING = 1.2;
