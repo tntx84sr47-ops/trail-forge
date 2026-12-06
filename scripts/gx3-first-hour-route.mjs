@@ -454,8 +454,7 @@ async function runLocale(lang) {
   await browser.close();
 }
 
-await runLocale('en');
-await runLocale('ru');
+const ONLY = process.env.GX3_ONLY || '';
 
 /** Family child (Jacqueline) profile: hardcore disabled, tutorial child keys, soft-pin still works. */
 async function runFamilyChild() {
@@ -604,8 +603,137 @@ async function runResume() {
   await browser.close();
 }
 
-await runFamilyChild();
-await runResume();
+/** C12 live: Family blowpipe Aim+Fire until deer alerts/calms/album (ACTION = Aim/Fire taps). */
+async function runCapture() {
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const context = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  await context.addInitScript(() => {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+      localStorage.setItem('tf.locale', 'en');
+    } catch {
+      /* ignore */
+    }
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  try {
+    await page.goto(`${APP}?title=0&gpu=1`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await waitTf(page);
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => {
+      document.getElementById('tutSkip')?.click();
+      const gate = document.getElementById('rotateGate');
+      if (gate) gate.hidden = true;
+      window.__tf?.goCamp?.();
+      window.__tf?.command?.({ type: 'setQuality', q: 'low' });
+    });
+    await page.evaluate(() => {
+      const t = window.__tf;
+      const st = t.state;
+      st.familyMode = true;
+      st.parental = st.parental || {};
+      st.parental.hardcoreUnlocked = false;
+      const deer = st.animals.find((a) => a.kind === 'deer') ?? st.animals[0];
+      const px0 = st.player.position.x;
+      const pz0 = st.player.position.z;
+      const at = (yaw) => ({
+        x: px0 + Math.sin(yaw) * 12 + -Math.cos(yaw) * 0.75,
+        z: pz0 + Math.cos(yaw) * 12 + Math.sin(yaw) * 0.75,
+      });
+      let yaw = 0;
+      let bestRough = Infinity;
+      for (let k = 0; k < 24; k++) {
+        const y = (k / 24) * Math.PI * 2;
+        const q = at(y);
+        let rough = Math.abs(t.game.heightAt(q.x, q.z) - t.game.heightAt(px0, pz0));
+        if (rough < bestRough) {
+          bestRough = rough;
+          yaw = y;
+        }
+      }
+      st.player.yaw = yaw;
+      const { x: dx, z: dz } = at(yaw);
+      for (const a of st.animals) {
+        if (a !== deer) {
+          a.x += 400;
+          a.z += 400;
+        }
+      }
+      deer.dead = false;
+      const pin = () => {
+        const py = st.player.position.y;
+        const gy = t.game.heightAt(dx, dz);
+        deer.x = dx;
+        deer.z = dz;
+        deer.y = gy;
+        const r = 12 + 2.3;
+        st.player.pitch = Math.asin(Math.max(-0.5, Math.min(0.5, (py + 1.55 + 0.4 - (gy + 1.0)) / r)));
+      };
+      pin();
+      window.__gx3Pin = window.setInterval(pin, 20);
+      st.hotbar[0] = 'dart_rifle';
+      st.hotbarIndex = 0;
+    });
+    await page.waitForTimeout(500);
+    // ACTION UNDER TEST — tap Aim then Fire (not __tf.command aim)
+    const aimVis = await page.evaluate(() => {
+      const a = document.querySelector('[data-btn="aim"]');
+      return !!a && !a.hidden && a.getBoundingClientRect().width > 0;
+    });
+    if (!aimVis) {
+      rec('C12-capture-live', 'BLOCKED', 'Aim hidden');
+    } else {
+      await tap(cdp, await centerOf(page, '[data-btn="aim"]'), 100);
+      await page.waitForTimeout(400);
+      const seen = new Set();
+      let album = false;
+      for (let taps = 0; taps < 28 && !album; taps++) {
+        const before = await page.evaluate(() => window.__tfB1?.capture?.shown ?? 0);
+        await tap(cdp, await centerOf(page, '[data-btn="fire"]'), 80);
+        await page
+          .waitForFunction(
+            (b) => (window.__tfB1?.capture?.shown ?? 0) > b || (window.__tf?.state?.album || []).includes('deer'),
+            before,
+            { timeout: 15_000 },
+          )
+          .catch(() => undefined);
+        const s = await page.evaluate(() => ({
+          last: window.__tfB1?.capture?.last ?? '',
+          album: (window.__tf?.state?.album || []).includes('deer'),
+        }));
+        if (s.last) seen.add(s.last);
+        album = s.album;
+        if (s.last === 'capture:calm' || s.last === 'capture:almost') {
+          await shot(page, 'gx3-capture-calm.png');
+        }
+        await page.waitForTimeout(300);
+      }
+      await shot(page, 'gx3-capture-end.png');
+      const note = `seen=${[...seen].join(',')||'none'} album=${album}`;
+      if (album && (seen.has('capture:alert') || seen.has('capture:calm'))) rec('C12-capture-live', 'PASS', note);
+      else if (seen.size) rec('C12-capture-live', 'FAIL', note);
+      else rec('C12-capture-live', 'BLOCKED', note);
+    }
+  } catch (e) {
+    rec('C12-capture-live', 'FAIL', String(e).slice(0, 180));
+  }
+  await browser.close();
+}
+
+if (!ONLY || ONLY === 'all') {
+  await runLocale('en');
+  await runLocale('ru');
+  await runFamilyChild();
+  await runResume();
+  await runCapture();
+} else if (ONLY === 'capture') {
+  await runCapture();
+} else if (ONLY === 'family') {
+  await runFamilyChild();
+  await runResume();
+}
 
 writeFileSync(`${OUT}/gx3-route.json`, JSON.stringify(results, null, 2));
 console.log('\nSUMMARY', JSON.stringify(results, null, 2));

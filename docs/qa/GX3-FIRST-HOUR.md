@@ -81,7 +81,8 @@ See `docs/qa/gx3-route.json` (copied from `/opt/cursor/artifacts/gx3-route.json`
 | C0 family child Hardcore locked | PASS |
 | C3 family child campfire pin | PASS |
 | C14 title Continue resume | PASS |
+| C12 live capture calm | PASS |
 
 ## Package status
 
-IN PROGRESS on `cursor/gx3-first-hour-d20c` — EN/RU route + Family/child + Continue resume green; C7b campfire place BLOCKED→GX4. Next: live capture calm evidence. Do not merge to main until Lead clears with GX1/GX2.
+READY for Lead review on `cursor/gx3-first-hour-d20c` — EN/RU first-hour + Family/child + Continue resume + live capture calm PASS; C7b campfire place BLOCKED→GX4. Do not merge to main until Lead clears with GX1/GX2.

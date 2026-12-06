@@ -2,7 +2,7 @@
   {
     "id": "C0-entry-en",
     "status": "PASS",
-    "note": "title→dad→offline",
+    "note": "title\u2192dad\u2192offline",
     "ms": 4792
   },
   {
@@ -26,7 +26,7 @@
   {
     "id": "C6-pickup-en",
     "status": "PASS",
-    "note": "wood 24→25",
+    "note": "wood 24\u219225",
     "ms": 30827
   },
   {
@@ -74,7 +74,7 @@
   {
     "id": "C0-entry-ru",
     "status": "PASS",
-    "note": "title→dad→offline",
+    "note": "title\u2192dad\u2192offline",
     "ms": 69758
   },
   {
@@ -98,7 +98,7 @@
   {
     "id": "C6-pickup-ru",
     "status": "PASS",
-    "note": "wood 24→25",
+    "note": "wood 24\u219225",
     "ms": 95569
   },
   {
@@ -146,7 +146,7 @@
   {
     "id": "C0-family-child-hardcore",
     "status": "PASS",
-    "note": "{\"disabled\":true,\"text\":\"Hardcore — survival rules (adults only)\"}",
+    "note": "{\"disabled\":true,\"text\":\"Hardcore \u2014 survival rules (adults only)\"}",
     "ms": 131635
   },
   {
@@ -160,5 +160,11 @@
     "status": "PASS",
     "note": "wood restored=77",
     "ms": 160779
+  },
+  {
+    "id": "C12-capture-live",
+    "status": "PASS",
+    "note": "seen=capture:alert,capture:calm album=true",
+    "ms": 363028
   }
 ]
