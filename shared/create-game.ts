@@ -21,6 +21,7 @@ import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/har
 import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
 import { throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso)
 import { rangedAim, rangedCanFire, rangedShot, rangedSpeed } from './combat/ranged.ts'; // ==== COMBAT ==== P0-4 ranged use time
+import { aimFoeAt } from './combat/aim-target.ts'; // ==== COMBAT ==== P0-5 reticle on every foe
 import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 // ==== COMBAT end ====
@@ -1076,7 +1077,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       const qx = cam.x + dir.x * r;
       const qy = cam.y + dir.y * r;
       const qz = cam.z + dir.z * r;
-      if (heightAt(qx, qz) > qy || state.animals.some((a) => Math.abs(a.x - qx) < 1.2 && Math.abs(a.z - qz) < 1.2 && qy > heightAt(a.x, a.z) && qy < heightAt(a.x, a.z) + 2)) {
+      if (heightAt(qx, qz) > qy || aimFoeAt(state, qx, qy, qz, 1.2) || state.animals.some((a) => Math.abs(a.x - qx) < 1.2 && Math.abs(a.z - qz) < 1.2 && qy > heightAt(a.x, a.z) && qy < heightAt(a.x, a.z) + 2)) { // ==== COMBAT ==== P0-5 the dot stops on mobs / bosses
         tgt = { x: qx, y: qy, z: qz };
         break;
       }
@@ -1248,9 +1249,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const tgt = state.animals.find(
             (a) => !a.dead && Math.hypot(a.x - x, a.z - z) < 1.6 && Math.abs(a.y + 0.6 - y) < 1.8,
           );
-          if (tgt) {
+          const foe = tgt ? null : aimFoeAt(state, x, y, z); // ==== COMBAT ==== P0-5 mobs (purple Murk kin) and bosses turn the reticle red too
+          if (tgt || foe) { // ==== COMBAT ==== P0-5
             path.push({ x, y, z });
-            aimTargetId = tgt.id;
+            aimTargetId = tgt?.id ?? foe; // ==== COMBAT ==== P0-5
             break;
           }
         }
