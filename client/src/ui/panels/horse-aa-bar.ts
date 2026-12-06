@@ -4,6 +4,7 @@
 import type { Game } from '@shared/types.ts';
 import { AA_HORSE, HORSE_FEED_IDS, canHorseDash, ensureHorseAa, tamedHorse } from '@shared/horse-aa.ts';
 import { dashButtonLabel, stamWarnForDash } from '@shared/horse-dash-hud.ts';
+import { packBurdenChipText, packBurdenHud } from '@shared/horse-pack-split.ts';
 import { itemQty } from '@shared/inventory.ts';
 import { getLocale, t } from '../../i18n';
 import { L, esc } from './text.ts';
@@ -28,6 +29,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       <span data-ha="hunger-label"></span>
       <div class="tf-horse-aa-hp hunger"><i data-ha="hunger-fill"></i></div>
       <span data-ha="bag-label"></span>
+      <span class="tf-horse-aa-pack" data-ha="pack" hidden></span>
     </div>
     <button type="button" data-ha="summon"></button>
     <button type="button" data-ha="ride"></button>
@@ -51,6 +53,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
   const hungerFill = bar.querySelector('[data-ha="hunger-fill"]') as HTMLElement;
   const hungerLabel = bar.querySelector('[data-ha="hunger-label"]') as HTMLElement;
   const bagLabel = bar.querySelector('[data-ha="bag-label"]') as HTMLElement;
+  const packChip = bar.querySelector('[data-ha="pack"]') as HTMLElement;
   const pickFeed = (g: Game) => HORSE_FEED_IDS.find((id) => itemQty(g.state.inventory, id) > 0);
 
   bar.addEventListener('click', (e) => {
@@ -118,6 +121,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       const hunger = Math.max(0, h.hunger ?? AA_HORSE.maxHunger);
       const food = pickFeed(g);
       const bagW = Math.round((h.bagWeight ?? 0) * 10);
+      const packHud = packBurdenHud(g.state);
       const next = [
         getLocale(),
         mounted ? 1 : 0,
@@ -134,6 +138,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         food ?? '',
         bagW,
         bagSheet.open ? 1 : 0,
+        packHud?.sig ?? '',
       ].join('|');
       if (next === sig) return;
       sig = next;
@@ -154,6 +159,14 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} кг`,
         `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} kg`,
       );
+      // G195: trade-pack haul chip (≠ saddlebag kg) — shows destination, blocks Dash
+      if (packHud) {
+        packChip.hidden = false;
+        packChip.textContent = packBurdenChipText(packHud, getLocale() === 'ru' ? 'ru' : 'en');
+      } else {
+        packChip.hidden = true;
+        packChip.textContent = '';
+      }
 
       bSum.textContent = h.summoned ? L('Позвать', 'Summon') : L('Призвать', 'Summon');
       bSum.disabled = !!h.summoned && d <= AA_HORSE.mountRange + 0.5 && !mounted;

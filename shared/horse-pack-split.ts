@@ -1,6 +1,7 @@
 /**
  * G185: ArcheAge-style split — saddlebag (personal mount stash) ≠ trade pack (haul burden).
  * Trade packs live on the player / market.packs and block Dash; they never go in the horse bag.
+ * G195: HUD chip copy for the active haul.
  */
 import type { GameState } from './types.ts';
 
@@ -21,4 +22,36 @@ export function hasTradePackBurden(state: GameState, pid: string = state.activeI
 export function canPutInSaddlebag(id: string | null | undefined): boolean {
   if (!id) return false;
   return !isTradePackItem(id);
+}
+
+export type PackBurdenHud = {
+  key: string;
+  qty: number;
+  from: string;
+  to: string | null;
+  /** Stable sig for UI dirty-check. */
+  sig: string;
+};
+
+/** Snapshot of the hauler's trade pack for mount/travel chrome. */
+export function packBurdenHud(
+  state: GameState,
+  pid: string = state.activeId,
+): PackBurdenHud | null {
+  const pack = state.market?.packs?.[pid];
+  if (!pack) return null;
+  const to = pack.to ?? null;
+  return {
+    key: pack.key,
+    qty: pack.qty,
+    from: pack.from,
+    to,
+    sig: `${pack.uid}|${pack.key}|${pack.qty}|${pack.from}|${to ?? ''}`,
+  };
+}
+
+/** Short chip text: «Груз → lakeside» / «Pack → lakeside». */
+export function packBurdenChipText(hud: PackBurdenHud, locale: 'ru' | 'en'): string {
+  const dest = hud.to ?? '…';
+  return locale === 'ru' ? `Груз → ${dest}` : `Pack → ${dest}`;
 }

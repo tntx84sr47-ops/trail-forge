@@ -146,7 +146,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 3. ~~G192~~ harvest seasonal market quotes (food/fiber) **DONE**  
 4. ~~G193~~ quiet-hours soft-cap + presence pass 2 **DONE**  
 5. ~~G194~~ remote hero wearGear sync (slice wardrobe) **DONE**  
-6. **G195** next Phase D polish — next
+6. ~~G195~~ trade-pack burden chip on mount HUD **DONE**  
+7. **G196** next Phase D polish — next
 
 ---
 

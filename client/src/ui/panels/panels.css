@@ -856,6 +856,19 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-horse-aa-hp.hunger > i {
   background: linear-gradient(90deg, #5a4a28, #c4a050);
 }
+/* G195: trade-pack burden chip on the mount vitals row */
+.tf-horse-aa-pack {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(196, 161, 90, .55);
+  background: rgba(90, 58, 24, .55);
+  color: #f3d27a;
+  font: 700 11px Outfit, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.tf-horse-aa-pack[hidden] { display: none !important; }
 .tf-horse-bag {
   pointer-events: auto;
   position: fixed;
