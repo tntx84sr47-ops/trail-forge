@@ -54,6 +54,7 @@ import { mountS1Ui } from './ui/s1-ui';
 import { BODY_SCALE, decodeAppearance, defaultAppearance, encodeAppearance, bodyKind, toHeroLook } from '@shared/appearance.ts';
 import { RemotePlayers } from './net/remote-players';
 import { applyGearLodRoot, gearLodLevel } from './actors/gear-lod.ts';
+import { seasonalBias, seasonalHeadlineText } from '@shared/liveops/seasonal-bias.ts';
 import { phraseFromKey } from '@shared/index.ts';
 import { defaultHeroLook } from '@shared/hero-look.ts';
 import { setLocale, getLocale } from './i18n';
@@ -1266,9 +1267,14 @@ function frame(now: number) {
     character.holdTool(tool);
     adam.holdTool(game.state.companion.helping ? tool : null);
   }
-  // G178: off-hand lantern at night (adult hero)
+  // G178/G189: off-hand lantern at night (adult hero); lantern_week extends dusk
+  const liveopsBias = seasonalBias(Date.now(), game.state.mapId);
   if (character.holdOffhand) {
-    const wantLantern = shouldHoldOffhandLantern({ timeOfDay: game.state.timeOfDay, rightTool: tool });
+    const wantLantern = shouldHoldOffhandLantern({
+      timeOfDay: game.state.timeOfDay,
+      rightTool: tool,
+      lanternWeek: liveopsBias.lanternWeek,
+    });
     const nextOff = wantLantern ? OFFHAND_LANTERN : '';
     if (nextOff !== offhandPulse) {
       offhandPulse = nextOff;
@@ -1578,13 +1584,25 @@ function frame(now: number) {
   {
     const st = game.state;
     const sp = st.player.position;
-    ambience.sync({
-      mapId: st.mapId,
-      weather: st.weather,
-      timeOfDay: st.timeOfDay,
-      season: st.season,
-      nearWater: game.heightAt(sp.x, sp.z) < game.waterLevel + 4,
-    });
+    {
+      const bias = seasonalBias(Date.now(), st.mapId);
+      ambience.sync({
+        mapId: st.mapId,
+        weather: st.weather,
+        timeOfDay: st.timeOfDay,
+        season: st.season,
+        nearWater: game.heightAt(sp.x, sp.z) < game.waterLevel + 4,
+        stormBias: bias.stormBias,
+        lanternWeek: bias.lanternWeek,
+      });
+      // G189: one-shot seasonal headline toast per browser session
+      if (bias.headline && !sessionStorage.getItem('tf_seasonal_toast')) {
+        sessionStorage.setItem('tf_seasonal_toast', bias.headline.id);
+        hud.toast('toast.seasonal', {
+          title: seasonalHeadlineText(bias.headline, getLocale() === 'ru' ? 'ru' : 'en'),
+        });
+      }
+    }
     const moved = Math.hypot(sp.x - stepLast.x, sp.z - stepLast.z);
     stepLast.x = sp.x;
     stepLast.z = sp.z;

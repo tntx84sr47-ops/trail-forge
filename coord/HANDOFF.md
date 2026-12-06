@@ -690,3 +690,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G187 DONE. Soft gaitWeights walk/trot/gallop blend in animal-motion; longer GLB crossFade into/out of gallop; mounted non-Dash hint 4.0 (trot band). vitest g187. Next: G188 OWNER polish.
 
 - 2026-12-06 | Grok | G188 DONE. Wired HERO_GEAR_FULL_DIST: gearLodLevel 0/1/2 peels gloves+bag then hat+boots on remotes + Jac/Adam; vest+pants stay. vitest g188. Next: G189 Phase C closeout / polish.
+
+- 2026-12-06 | Grok | G189 DONE + Phase C closed. seasonalBias → ambience storm/lantern, dusk lantern extend, one-shot toast.seasonal; STUDIO Phase D G190–G194. vitest g189. Next: G190 building atlas impostors.

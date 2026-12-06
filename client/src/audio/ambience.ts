@@ -14,7 +14,7 @@ const SPOTS:readonly [SpotName,SoundName,number][]=[
   ['village','spot-village',1.8],
   ['shore','spot-shore',1.1],
 ];
-type World={mapId:'moontrail'|'florida';weather:'clear'|'rain'|'storm'|'fog';timeOfDay:number;season:'wet'|'dry';nearWater:boolean};
+type World={mapId:'moontrail'|'florida';weather:'clear'|'rain'|'storm'|'fog';timeOfDay:number;season:'wet'|'dry';nearWater:boolean;/** G189 liveops */stormBias?:number;lanternWeek?:boolean};
 export class Ambience {
   private enabled=true;private unlocked=false;private musicWanted=false;private musicTrack=-1;
   private readonly beds=new Map<BedName,GainNode>();private targets:Record<BedName,number>={wind:0,rain:0,water:0,birds:0,night:0,frogs:0,cicadas:0};
@@ -26,6 +26,8 @@ export class Ambience {
   private readonly surfaceProbe:SurfaceProbe={x:0,z:0,inWater:false,height:0,waterLevel:0,slope:0,weather:'clear',builds:[]};
   private spotGains:Record<SpotName,number>={fire:0,village:0,shore:0};
   private readonly nextSpot=[0,0,0];
+  /** G189: soft liveops biases from seasonal calendar */
+  private stormBias=0;private lanternWeek=false;
   get log():string[]{return audioEngine.log;}
   async ensure():Promise<void>{await audioEngine.ensure();const c=audioEngine.ctx;if(!c||this.unlocked)return;this.unlocked=true;audioEngine.reserveBeds(3);
     for(const [name,freq,type] of [['wind',420,'lowpass'],['rain',7000,'lowpass'],['water',650,'bandpass']] as const){
@@ -42,10 +44,15 @@ export class Ambience {
   previewMusic(hardcore:boolean):void{this.liveMusic=false;this.musicContext.hardcore=hardcore;this.musicDirector.preview(audioEngine);this.musicWanted=true;}
   sync(args:World):void{
     const c=audioEngine.ctx;if(!this.enabled||!this.unlocked||!c||c.state!=='running')return;const now=c.currentTime;
+    this.stormBias=Math.max(0,Math.min(1,args.stormBias??0));
+    this.lanternWeek=!!args.lanternWeek;
     audioEngine.updateClock();
     if(now>=this.thunderAt){this.thunderAt=Infinity;audioEngine.play('thunder',undefined,this.thunderGain);}
     if(now>=this.nextPlan){this.nextPlan=now+.25;const plan=ambiencePlan(args.mapId,args.weather,args.timeOfDay,args.season,args.nearWater);
-      for(const k of BED_NAMES){const dawn=args.timeOfDay>.19&&args.timeOfDay<.36,dusk=args.timeOfDay>.70&&args.timeOfDay<.86;const v=k==='wind'?Math.min(.95,plan.beds[k]*this.windHeight):k==='birds'&&dawn?Math.min(.78,plan.beds[k]*1.35):k==='cicadas'&&dusk&&args.mapId==='florida'&&args.weather==='clear'?Math.max(.28,plan.beds[k]):plan.beds[k];if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.92,now,1.2);}}
+      for(const k of BED_NAMES){const dawn=args.timeOfDay>.19&&args.timeOfDay<.36,dusk=args.timeOfDay>.70&&args.timeOfDay<.86;let v=k==='wind'?Math.min(.95,plan.beds[k]*this.windHeight):k==='birds'&&dawn?Math.min(.78,plan.beds[k]*1.35):k==='cicadas'&&dusk&&args.mapId==='florida'&&args.weather==='clear'?Math.max(.28,plan.beds[k]):plan.beds[k];
+        // G189: storm_watch calendar soft-lifts rain/wind beds
+        if(this.stormBias>0&&(k==='rain'||k==='wind'))v=Math.min(.95,v+this.stormBias*(k==='rain'?.35:.18));
+        if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.92,now,1.2);}}
       if(plan.track!==this.musicTrack)this.musicTrack=plan.track;
       const wildlife=this.targets.cicadas>.01&&args.timeOfDay>.70?'cicadas':this.targets.birds>.01?'birds':this.targets.night>.01?'night':this.targets.cicadas>.01?'cicadas':null;audioEngine.setWildlifeBed(wildlife,wildlife?this.targets[wildlife]:0);
     }
@@ -83,6 +90,8 @@ export class Ambience {
         campX:st.camp.x,campZ:st.camp.z,
         fires,villages,nearWater:mc.nearWater,shoreDist:shoreBand,
       });
+      // G189: lantern week — campfires read louder on the ambience bus
+      if(this.lanternWeek)this.spotGains.fire=Math.min(1,this.spotGains.fire+.22);
       // Shore also lifts the water bed slightly so the lake reads by ear
       if(this.spotGains.shore>.05){
         const boost=Math.min(.95,this.targets.water+.22*this.spotGains.shore);

@@ -184,6 +184,7 @@
   "toast.pack_ready": "Trade pack ready — deliver to a trader",
   "toast.pack_already": "You already carry a trade pack",
   "toast.pack_none": "No trade pack to sell",
+  "toast.seasonal": "Event: {title}",
   "toast.pack_far": "Get closer to a trader to sell",
   "toast.pack_sold": "Sold pack for {value} score",
   "toast.drink": "You drink",

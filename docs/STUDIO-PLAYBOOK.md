@@ -128,33 +128,24 @@ IF BLOCKED:
 |-------|-------------------------|
 | **A** Playable slice | Camp↔village, horse, gear readable, PWA, audio not silent |
 | **B** Rust×AA weight | Cleared G163–G172 |
-| **C** Live product | Telegraph language, stems, dialogue duck, rooms, seasonal |
+| **C** Live product | Cleared G173–G189 |
+| **D** Depth + retention | Seasonal hooks, travel fantasy, phone polish |
 
-Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
+Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 
 ---
 
 ## 8. Current ordered backlog (studio lead)
 
-### Phase B (cleared)
-1. ~~G164–G172~~ **DONE**
+### Phase C (cleared)
+1. ~~G173–G189~~ **DONE**
 
-### Phase C
-1. ~~G173~~ telegraph shape stings **DONE**  
-2. ~~G174~~ recorded stems scaffold + procedural fallback **DONE**  
-3. ~~G175~~ dialogue duck under story cards **DONE**  
-4. ~~G176~~ rooms / join path hardening **DONE**  
-5. ~~G177~~ seasonal calendar + join throttle **DONE**  
-6. ~~G178~~ off-hand night lantern (hero) **DONE**  
-7. ~~G180~~ join resume (pending until ack + stale tf_room) **DONE**  
-8. ~~G179~~ Jac/Adam worn gear sockets **DONE**  
-9. ~~G181–G183~~ chat net map · phone contrast · horse hay **DONE**  
-10. ~~G184~~ knife + jump dedicated icons **DONE**  
-11. ~~G185~~ pack vs saddlebag (trade_pack ≠ saddlebag) **DONE**  
-12. ~~G186~~ terrain splat layer normals (high/ultra rock+sand) **DONE**  
-13. ~~G187~~ gallop blend (soft gait mix + GLB fade) **DONE**  
-14. ~~G188~~ worn gear LOD (≤25 full / ≤60 mid) **DONE**  
-15. **G189** Phase C closeout / next polish — next
+### Phase D
+1. **G190** building atlas impostors — next  
+2. **G191** horse stamina / Dash HUD read  
+3. **G192** harvest/seasonal market stock hooks  
+4. **G193** quiet-hours / mix presence audit pass 2  
+5. **G194** remote hero wearGear sync
 
 ---
 

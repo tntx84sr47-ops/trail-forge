@@ -79,5 +79,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G188~~ **DONE**  
-2. **G189** next OWNER polish / Phase C closeout
+1. ~~Phase B + C (G173–G189)~~ **DONE**  
+2. **Phase D** G190 building impostors → G191 horse Dash HUD → G192 seasonal market

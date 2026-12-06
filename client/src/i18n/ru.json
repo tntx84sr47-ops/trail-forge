@@ -184,6 +184,7 @@
   "toast.pack_ready": "Груз упакован — отвезите торговцу",
   "toast.pack_already": "У вас уже есть торговый груз",
   "toast.pack_none": "Нет груза для продажи",
+  "toast.seasonal": "Событие: {title}",
   "toast.pack_far": "Подойдите ближе к торговцу",
   "toast.pack_sold": "Продано за {value} очков",
   "toast.drink": "Вы пьёте",
