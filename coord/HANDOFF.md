@@ -742,3 +742,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G212 DONE. Three-free CI modules (impostor layout, lod budget, mat-spec, gear/tool ids); vitest g161/165/166/178/179/188/190 load without client three. Next: G213. Suggestions: add root vitest alias three→client/node_modules for mesh clone tests.
 
 - 2026-12-06 | Grok | G213 DONE. toast.horse_dismiss → horse-mount; follow/stay → ui-tab. vitest g213. Next: G214.
+
+- 2026-12-06 | Grok | G214 DONE. vitest alias three→client/node_modules/three; g179 mesh suites run when client three present. vitest g214. Next: G215.

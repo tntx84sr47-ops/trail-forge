@@ -1,19 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 
-/** G212: skip mesh attach tests when root CI has no client three. */
-async function hasThree(): Promise<boolean> {
-  try {
-    await import('three');
-    return true;
-  } catch {
-    return false;
-  }
-}
+/** G212/G214: mesh suites need client three (root CI may not install it). */
+const threeOk = existsSync(path.resolve('client/node_modules/three/package.json'));
 
-describe('G179 Jac/Adam gear sockets', async () => {
-  const three = await hasThree();
-
-  it.skipIf(!three)('stylized Jac and Adam expose wearGear', async () => {
+describe('G179 Jac/Adam gear sockets', () => {
+  it.skipIf(!threeOk)('stylized Jac and Adam expose wearGear', async () => {
     const { createAdamCompanion, createHeroStylized } = await import('../client/src/actors/character.ts');
     const jac = createHeroStylized();
     const adam = createAdamCompanion();
@@ -29,7 +22,7 @@ describe('G179 Jac/Adam gear sockets', async () => {
     expect(adamHat!.children.length).toBeGreaterThan(0);
   });
 
-  it.skipIf(!three)('attachCompanionGear scales Adam sockets', async () => {
+  it.skipIf(!threeOk)('attachCompanionGear scales Adam sockets', async () => {
     const { createAdamCompanion, createHeroStylized } = await import('../client/src/actors/character.ts');
     const { makeGearSockets, attachCompanionGear } = await import('../client/src/actors/companion-gear.ts');
     const socks = makeGearSockets();
@@ -42,8 +35,7 @@ describe('G179 Jac/Adam gear sockets', async () => {
     expect(socks.bag.parent).toBe(torso);
   });
 
-  it('records that mesh gear tests need client three (G212)', async () => {
-    // Always runs in root CI — documents the skip contract above
-    expect(typeof three).toBe('boolean');
+  it('documents client-three gate for mesh attach', () => {
+    expect(typeof threeOk).toBe('boolean');
   });
 });

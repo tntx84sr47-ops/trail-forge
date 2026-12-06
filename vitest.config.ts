@@ -49,6 +49,9 @@ export default defineConfig({
     alias: {
       '@shared': path.resolve(__dirname, 'shared'),
       '@data': path.resolve(__dirname, 'data'),
+      // G214: root vitest has no three; prefer client install when present (CI without client/nm still skips mesh suites)
+      three: path.resolve(__dirname, 'client/node_modules/three'),
     },
   },
 });
+

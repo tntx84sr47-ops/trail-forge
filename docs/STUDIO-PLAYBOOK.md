@@ -165,7 +165,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 22. ~~G211~~ hay CI reds **DONE**  
 23. ~~G212~~ three-free CI vitest modules **DONE**  
 24. ~~G213~~ horse dismiss/mode audio **DONE**  
-25. **G214** next Phase D polish — next
+25. ~~G214~~ vitest three alias **DONE**  
+26. **G215** next Phase D polish — next
 
 ---
 
