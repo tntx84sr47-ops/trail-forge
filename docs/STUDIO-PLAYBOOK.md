@@ -152,7 +152,8 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 10. ~~G184~~ knife + jump dedicated icons **DONE**  
 11. ~~G185~~ pack vs saddlebag (trade_pack ≠ saddlebag) **DONE**  
 12. ~~G186~~ terrain splat layer normals (high/ultra rock+sand) **DONE**  
-13. **G187** gallop blend / next OWNER polish — next
+13. ~~G187~~ gallop blend (soft gait mix + GLB fade) **DONE**  
+14. **G188** next OWNER polish — next
 
 ---
 

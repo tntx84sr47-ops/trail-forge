@@ -56,7 +56,7 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 **Shipped G168:** hunger/stamina + Hardcore mount damage.  
 **Shipped G183:** `hay` preferred horse feed (meat/fiber/hide/wood remain fallbacks).  
 **Shipped G185:** trade_pack rejected from saddlebag; UI «Седельная сумка» ≠ market pack burden.  
-**Still:** gallop animation blend polish.
+**Shipped G187:** soft walk/trot/gallop leg blend + longer GLB gallop crossfade.
 
 ## 5. Graphics → ArcheAge / Rust
 
@@ -79,5 +79,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G186~~ **DONE**  
-2. **G187** gallop blend / next OWNER polish
+1. ~~Phase B + G173–G187~~ **DONE**  
+2. **G188** next OWNER polish (audio presence / HUD / liveops)

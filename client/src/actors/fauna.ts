@@ -605,8 +605,8 @@ export class FaunaView {
         this.group.add(m);
       }
       const motion = faunaMotion(m, 'horse'), distance = Math.hypot(h.x-fx,h.z-fz);
-      // G157: mounted Dash / fast ride → gallop gait (legs + bob), not a walk slide.
-      const speedHint = h.mounted ? ((h.dashT ?? 0) > 0 ? 7.2 : 5.4) : undefined;
+      // G157/G187: mounted ride → trot/gallop; Dash nudges into gallop blend band (>4.8)
+      const speedHint = h.mounted ? ((h.dashT ?? 0) > 0 ? 7.2 : 4.0) : undefined;
       motion.update(h, dt, distance, h.y, speedHint);
       const gaitSpeed = motion.movementSpeed;
       // Prefer Horse.glb for the nearest/ridden mount (8 meshes; reserve budget)

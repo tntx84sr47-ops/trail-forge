@@ -63,7 +63,13 @@ export function updateFaunaClip(root:THREE.Group,kind:string,speed:number,dt:num
   const r=s.rig;show(r,true);
   const gait:ClipGait=speed<.18?'idle':speed<2?'walk':speed<4.8?'trot':'gallop';
   const next=r.actions[gait]??r.actions.walk??r.actions.idle;if(!next)return;
-  if(next!==r.active){next.reset().setEffectiveWeight(1).play();if(r.active)r.active.crossFadeTo(next,.25,false);r.active=next;}
+  if(next!==r.active){
+    // G187: longer fade into/out of gallop so Dash does not pop the clip
+    const fade=gait==='gallop'||r.active===r.actions.gallop?.45:.28;
+    next.reset().setEffectiveWeight(1).play();
+    if(r.active)r.active.crossFadeTo(next,fade,false);
+    r.active=next;
+  }
   next.setEffectiveTimeScale(gait==='idle'?1:Math.max(.65,Math.min(1.65,speed/(gait==='walk'?1.2:gait==='trot'?3:5.5))));
   r.mixer.update(Math.min(.15,Math.max(0,dt)));
 }

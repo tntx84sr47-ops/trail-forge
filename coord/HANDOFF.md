@@ -686,3 +686,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G185 DONE. trade_pack blocked from horseBagPut (reason pack); saddlebag UI copy; horse-pack-split helpers; vitest g185. Next: G186 optional normals / OWNER polish.
 
 - 2026-12-06 | Grok | G186 DONE. Splat-blend dirt/rock/sand normals (rock+sand load+sample on high/ultra / groundDetail≥2); terrain-normals helpers; vitest g186. Next: G187 gallop blend / OWNER polish.
+
+- 2026-12-06 | Grok | G187 DONE. Soft gaitWeights walk/trot/gallop blend in animal-motion; longer GLB crossFade into/out of gallop; mounted non-Dash hint 4.0 (trot band). vitest g187. Next: G188 OWNER polish.

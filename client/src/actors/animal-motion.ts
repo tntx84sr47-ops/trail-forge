@@ -4,6 +4,21 @@ export function quadGait(speed:number):QuadGait{return speed<.18?'idle':speed<2?
 // FL, FR, HL, HR; walk LH→LF→RH→RF, diagonal trot, right-lead gallop.
 const WALK=[.25,.75,0,.5],TROT=[0,.5,.5,0],GALLOP=[.68,.82,0,.15];
 export function legOffset(gait:QuadGait,index:number):number{return (gait==='walk'?WALK:gait==='trot'?TROT:GALLOP)[index]??0;}
+/**
+ * G187: soft mix across walk→trot→gallop so Dash on/off does not snap leg phase.
+ * Weights sum to ≤1; idle is residual when speed is near 0.
+ */
+export function gaitWeights(speed:number):{walk:number;trot:number;gallop:number}{
+  const gallop=smooth((speed-4.2)/1.4);
+  const trot=smooth((speed-1.6)/1.2)*(1-gallop);
+  const walk=smooth((speed-.12)/.9)*(1-trot-gallop);
+  return {walk,trot,gallop};
+}
+/** Blended phase offset (0..1) for leg index under current speed. */
+export function blendedLegOffset(speed:number,index:number):number{
+  const w=gaitWeights(speed);
+  return (WALK[index]??0)*w.walk+(TROT[index]??0)*w.trot+(GALLOP[index]??0)*w.gallop;
+}
 export interface AnimalSample {bob:number;pitch:number;roll:number;wing:number;tail:number;head:number;leg0:number;leg1:number;leg2:number;leg3:number}
 export function freshAnimalSample():AnimalSample{return {bob:0,pitch:0,roll:0,wing:0,tail:0,head:0,leg0:0,leg1:0,leg2:0,leg3:0};}
 export const BIRDS=new Set(['bird','ibis','heron','pelican','flamingo','peacock','spoonbill','crane','osprey']);
@@ -24,13 +39,16 @@ export function sampleAnimal(out:AnimalSample,kind:string,phase:number,speed:num
   }
   if(WATER.has(kind)){out.tail=s*(kind==='manatee'?.24:.55);out.pitch=.06*s;out.roll=.025*Math.cos(a);out.bob=.035*s;return out;}
   if(kind==='frog'||kind==='rabbit'){const h=Math.max(0,Math.sin(a));out.bob=h*h*(kind==='frog'?.17:.22)*move;out.pitch=.13*Math.cos(a)*move;out.leg0=out.leg1=.4*s*move;out.leg2=out.leg3=-.6*s*move;return out;}
-  const gait=quadGait(speed),reptile=REPTILES.has(kind);const amp=(reptile?.27:gait==='gallop'?.85:gait==='trot'?.53:.37)*move;
-  if(gait!=='idle'){
-    out.leg0=Math.sin(a-legOffset(gait,0)*2*Math.PI)*amp;out.leg1=Math.sin(a-legOffset(gait,1)*2*Math.PI)*amp;
-    out.leg2=Math.sin(a-legOffset(gait,2)*2*Math.PI)*amp;out.leg3=Math.sin(a-legOffset(gait,3)*2*Math.PI)*amp;
+  const reptile=REPTILES.has(kind);
+  const gw=gaitWeights(speed);
+  const amp=(reptile?.27:.37*gw.walk+.53*gw.trot+.85*gw.gallop)*move;
+  if(move>0.02){
+    out.leg0=Math.sin(a-blendedLegOffset(speed,0)*2*Math.PI)*amp;out.leg1=Math.sin(a-blendedLegOffset(speed,1)*2*Math.PI)*amp;
+    out.leg2=Math.sin(a-blendedLegOffset(speed,2)*2*Math.PI)*amp;out.leg3=Math.sin(a-blendedLegOffset(speed,3)*2*Math.PI)*amp;
   }
-  out.bob=(reptile?.014:gait==='gallop'?.12:.045)*Math.abs(Math.sin(a))*move;out.roll=(reptile?.06:.035)*s*move;out.tail=(reptile?.38:.14)*s*move;
-  out.pitch=(gait==='gallop'?.10:.025)*s*move;out.head+=alert*.08*Math.sin(a*2);return out;
+  const bobBase=reptile?.014:.045*gw.walk+.07*gw.trot+.12*gw.gallop;
+  out.bob=bobBase*Math.abs(Math.sin(a))*move;out.roll=(reptile?.06:.035)*s*move;out.tail=(reptile?.38:.14)*s*move;
+  out.pitch=(.025*gw.walk+.05*gw.trot+.10*gw.gallop)*s*move;out.head+=alert*.08*Math.sin(a*2);return out;
 }
 export class PoseGate{
   private elapsed=0;private credit=0;
