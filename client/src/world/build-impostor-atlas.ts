@@ -1,26 +1,21 @@
 /**
  * G190: cheap far building impostors — canvas silhouette atlas + cross-quad
  * (same idea as tree impostors, no WebGL bake required).
+ * G212: key/layout helpers live in build-impostor-layout.ts (three-free).
  */
 import * as THREE from 'three';
+import {
+  IMPOSTOR_COLS as COLS,
+  IMPOSTOR_KEYS as KEYS,
+  IMPOSTOR_ROWS as ROWS,
+  IMPOSTOR_TILE as TILE,
+  impostorAtlasLayout,
+  impostorKeyFor,
+  type ImpostorKey,
+} from './build-impostor-layout.ts';
 
-const KEYS = [
-  'house',
-  'warehouse',
-  'market',
-  'hall',
-  'workshop',
-  'forge',
-  'tower',
-  'hearth',
-  'field',
-  'default',
-] as const;
-export type ImpostorKey = (typeof KEYS)[number];
-
-const TILE = 64;
-const COLS = 5;
-const ROWS = 2;
+export type { ImpostorKey };
+export { impostorAtlasLayout, impostorKeyFor };
 
 const FILL: Record<ImpostorKey, string> = {
   house: '#d8b98a',
@@ -99,11 +94,6 @@ function uvFor(key: ImpostorKey): { offset: THREE.Vector2; repeat: THREE.Vector2
   };
 }
 
-export function impostorKeyFor(type: string | undefined): ImpostorKey {
-  if (type && (KEYS as readonly string[]).includes(type)) return type as ImpostorKey;
-  return 'default';
-}
-
 function materialFor(key: ImpostorKey): THREE.MeshBasicMaterial {
   let m = mats.get(key);
   if (m) return m;
@@ -149,9 +139,4 @@ export function createAtlasFarImpostor(size: [number, number, number], type?: st
     }
   });
   return g;
-}
-
-/** Vitest / node: atlas cell count and key resolve without DOM canvas when skipped. */
-export function impostorAtlasLayout(): { keys: readonly ImpostorKey[]; cols: number; rows: number; tile: number } {
-  return { keys: KEYS, cols: COLS, rows: ROWS, tile: TILE };
 }

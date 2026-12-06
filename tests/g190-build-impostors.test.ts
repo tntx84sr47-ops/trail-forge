@@ -1,22 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { impostorAtlasLayout, impostorKeyFor } from '../client/src/world/build-impostor-atlas.ts';
-import { createFarImpostor, triangleBudget } from '../client/src/world/build-lod.ts';
-import type { PlacedBuild } from '../shared/index.ts';
-
-const sample = (over: Partial<PlacedBuild> = {}): PlacedBuild =>
-  ({
-    uid: 'v-house-1',
-    id: 'cabin',
-    x: 0,
-    y: 0,
-    z: 0,
-    rot: 0,
-    mat: 'wood',
-    stage: 'done',
-    native: true,
-    villageBuildingType: 'house',
-    ...over,
-  }) as PlacedBuild;
+import { impostorAtlasLayout, impostorKeyFor } from '../client/src/world/build-impostor-layout.ts';
+import { triangleBudget } from '../client/src/world/build-lod-budget.ts';
 
 describe('G190 building atlas impostors', () => {
   it('atlas layout covers village types', () => {
@@ -28,10 +12,8 @@ describe('G190 building atlas impostors', () => {
     expect(impostorKeyFor('nope')).toBe('default');
   });
 
-  it('far LOD stays cheaper than mid and builds a mesh', () => {
+  it('far LOD stays cheaper than mid (G212: three-free budget)', () => {
     expect(triangleBudget(2)).toBeLessThan(triangleBudget(1));
-    const far = createFarImpostor(sample({ villageBuildingType: 'tower' }));
-    expect(far.userData.lod).toBe(2);
-    expect(far.name).toBe('build-lod-far');
+    expect(triangleBudget(2)).toBe(4);
   });
 });

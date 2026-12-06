@@ -3,7 +3,7 @@
  * Full detail inside HERO_GEAR_FULL_DIST; peel gloves/bag then hat/boots farther out.
  */
 import type * as THREE from 'three';
-import { HERO_GEAR_FULL_DIST } from '../world/build-lod.ts';
+import { HERO_GEAR_FULL_DIST } from '../world/build-lod-budget.ts';
 
 export type GearLod = 0 | 1 | 2;
 

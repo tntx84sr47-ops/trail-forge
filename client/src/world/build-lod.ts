@@ -7,19 +7,23 @@ import type { PlacedBuild } from '@shared/index.ts';
 import type { VillageBuildingType } from '@shared/villages/types.ts';
 import { BUILDABLES } from '../data/buildables';
 import { createAtlasFarImpostor } from './build-impostor-atlas.ts';
+import {
+  BUILD_LOD_MID,
+  BUILD_LOD_NEAR,
+  HERO_GEAR_FULL_DIST,
+  buildLodLevel,
+  triangleBudget,
+  type BuildLod,
+} from './build-lod-budget.ts';
 
-export const BUILD_LOD_NEAR = 40;
-export const BUILD_LOD_MID = 80;
-/** Hero / worn gear stay full detail inside this range (consumers). */
-export const HERO_GEAR_FULL_DIST = 25;
-
-export type BuildLod = 0 | 1 | 2;
-
-export function buildLodLevel(dist: number): BuildLod {
-  if (dist <= BUILD_LOD_NEAR) return 0;
-  if (dist <= BUILD_LOD_MID) return 1;
-  return 2;
-}
+export {
+  BUILD_LOD_MID,
+  BUILD_LOD_NEAR,
+  HERO_GEAR_FULL_DIST,
+  buildLodLevel,
+  triangleBudget,
+};
+export type { BuildLod };
 
 const SIZE: Record<string, [number, number, number]> = {
   house: [3.8, 2.9, 3.2],
@@ -111,7 +115,3 @@ export function createFarImpostor(b: PlacedBuild): THREE.Object3D {
   return mesh;
 }
 
-export function triangleBudget(level: BuildLod): number {
-  // Approximate: full cottage ~80–200 tris · mid ~24 · far atlas cross-quad 4
-  return level === 0 ? 160 : level === 1 ? 24 : 4;
-}

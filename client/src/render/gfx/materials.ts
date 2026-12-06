@@ -4,18 +4,12 @@
  */
 import * as THREE from 'three';
 import { art } from './model.ts';
+import { MAT_KINDS, matSpec, type MatKind } from './mat-spec.ts';
 
-export type MatKind = keyof typeof art.materials;
+export type { MatKind };
+export { MAT_KINDS, matSpec };
 
 const CACHE = new Map<string, THREE.MeshStandardMaterial>();
-
-export function matSpec(kind: MatKind): { roughness: number; metalness: number } {
-  const s = art.materials[kind] as { roughness?: number; metalness?: number; wetRoughness?: number };
-  return {
-    roughness: s.roughness ?? 0.8,
-    metalness: s.metalness ?? 0,
-  };
-}
 
 /** Shared MeshStandardMaterial keyed by kind+color (+ optional wet). */
 export function matFor(kind: MatKind, color: string, wet = false): THREE.MeshStandardMaterial {
@@ -30,5 +24,3 @@ export function matFor(kind: MatKind, color: string, wet = false): THREE.MeshSta
   }
   return m;
 }
-
-export const MAT_KINDS = Object.keys(art.materials) as MatKind[];

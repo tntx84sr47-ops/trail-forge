@@ -231,4 +231,4 @@ export function shapedToolMesh(kind: string | null | undefined): THREE.Object3D 
   // Clone so hero + Adam can both hold the same kind without stealing the mesh
   return proto.clone(true);
 }
-export const SHAPED_TOOLS = Object.keys(BUILD);
+export { SHAPED_TOOLS } from './tool-shaped-ids.ts'; // G212: CI-safe id list

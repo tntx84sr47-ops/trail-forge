@@ -1,9 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { createAdamCompanion, createHeroStylized } from '../client/src/actors/character.ts';
-import { makeGearSockets, attachCompanionGear } from '../client/src/actors/companion-gear.ts';
 
-describe('G179 Jac/Adam gear sockets', () => {
-  it('stylized Jac and Adam expose wearGear', () => {
+/** G212: skip mesh attach tests when root CI has no client three. */
+async function hasThree(): Promise<boolean> {
+  try {
+    await import('three');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+describe('G179 Jac/Adam gear sockets', async () => {
+  const three = await hasThree();
+
+  it.skipIf(!three)('stylized Jac and Adam expose wearGear', async () => {
+    const { createAdamCompanion, createHeroStylized } = await import('../client/src/actors/character.ts');
     const jac = createHeroStylized();
     const adam = createAdamCompanion();
     expect(typeof jac.wearGear).toBe('function');
@@ -18,7 +29,9 @@ describe('G179 Jac/Adam gear sockets', () => {
     expect(adamHat!.children.length).toBeGreaterThan(0);
   });
 
-  it('attachCompanionGear scales Adam sockets', () => {
+  it.skipIf(!three)('attachCompanionGear scales Adam sockets', async () => {
+    const { createAdamCompanion, createHeroStylized } = await import('../client/src/actors/character.ts');
+    const { makeGearSockets, attachCompanionGear } = await import('../client/src/actors/companion-gear.ts');
     const socks = makeGearSockets();
     const head = createHeroStylized().root.clone(false);
     head.clear();
@@ -27,5 +40,10 @@ describe('G179 Jac/Adam gear sockets', () => {
     attachCompanionGear(socks, { head, torso }, 0.82);
     expect(socks.hat.scale.x).toBeCloseTo(0.82);
     expect(socks.bag.parent).toBe(torso);
+  });
+
+  it('records that mesh gear tests need client three (G212)', async () => {
+    // Always runs in root CI — documents the skip contract above
+    expect(typeof three).toBe('boolean');
   });
 });

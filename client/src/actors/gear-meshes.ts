@@ -214,4 +214,4 @@ export function applyWornGear(
   attach(sockets.bag, bag, gr.bag, BUILD[bag!] ?? (() => new THREE.Group()));
 }
 
-export const WORN_GEAR_IDS = Object.keys(BUILD);
+export { WORN_GEAR_IDS } from './gear-worn-ids.ts'; // G212: CI-safe id list

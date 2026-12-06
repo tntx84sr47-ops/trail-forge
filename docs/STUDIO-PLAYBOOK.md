@@ -163,7 +163,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 20. ~~G209~~ pack cancel + horse summon audio **DONE**  
 21. ~~G210~~ phone liveops chip CSS **DONE**  
 22. ~~G211~~ hay CI reds **DONE**  
-23. **G212** next Phase D polish — next
+23. ~~G212~~ three-free CI vitest modules **DONE**  
+24. **G213** next Phase D polish — next
 
 ---
 

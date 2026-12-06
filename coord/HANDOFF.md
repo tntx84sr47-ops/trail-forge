@@ -738,3 +738,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G210 DONE. Phone ≤420px .tf-liveops compact CSS. vitest g210. Next: G211.
 
 - 2026-12-06 | Grok | G211 DONE. Hay CI reds: hay.svg + WEIGHT_TABLE.hay 0.35 + item.hay EN/RU. vitest g25/items-e1/items-audit. Next: G212. Suggestions: extract three-free gear LOD helpers so CI without client/node_modules loads g161/g165–190.
+
+- 2026-12-06 | Grok | G212 DONE. Three-free CI modules (impostor layout, lod budget, mat-spec, gear/tool ids); vitest g161/165/166/178/179/188/190 load without client three. Next: G213. Suggestions: add root vitest alias three→client/node_modules for mesh clone tests.
