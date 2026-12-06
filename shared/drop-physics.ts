@@ -24,7 +24,7 @@ export const DROP_PHYS = {
   toss: 0.45, // s — first touchdown at the drop's target spot
   lift: 0.15, // m — pile centre above the ground
   bounce: 0.35, // vertical restitution
-  friction: 0.55, // horizontal speed kept per bounce
+  friction: 0, // horizontal speed kept per bounce: 0 = a pile lands exactly where it was tossed and only hops (predictable spots)
   slide: 6, // 1/s — ground friction while sliding
   restSpeed: 0.35, // m/s — below this on the ground it rests
   maxFlight: 3, // s — anything still moving after this rests where it is
