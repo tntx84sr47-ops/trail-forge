@@ -4,7 +4,7 @@ import { remoteGearOf } from '../shared/remote-gear.ts';
 
 describe('G194 remote wearGear from state slices', () => {
   it('reads activeId equipment from the top-level fields', () => {
-    const g = createGame({ seed: 'g194a', mapId: 'moontrail' });
+    const g = createGame({ seed: 194, mapId: 'moontrail' });
     g.state.equipment = { head: 'cloth_hat', chest: 'hide_vest' };
     g.state.equipQ = { head: { g: 2, dur: 1 } };
     const gear = remoteGearOf(g.state, g.state.activeId)!;
@@ -15,7 +15,7 @@ describe('G194 remote wearGear from state slices', () => {
   });
 
   it('reads peer equipment from slices', () => {
-    const g = createGame({ seed: 'g194b', mapId: 'moontrail' });
+    const g = createGame({ seed: 195, mapId: 'moontrail' });
     const peer = 'peer_1';
     g.state.slices[peer] = {
       ...(g.state.slices[peer] ?? {}),
