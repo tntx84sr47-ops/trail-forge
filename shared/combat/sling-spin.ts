@@ -16,6 +16,7 @@ import type { GameEvent, GameState } from '../types.ts';
 import { ensureCombat } from './mobs.ts';
 import { gentle } from './rules.ts';
 import { rangedHeld } from './ranged.ts';
+import { rangedRank } from '../skills.ts'; // ITEMS R-I2 (COMBAT asked ITEMS to pass the marksman rank, #287)
 
 export const SLING = rangedJson.charge.sling;
 export const MOVE = rangedJson.charge.move;
@@ -45,8 +46,8 @@ export function addPractice(state: GameState, pid: string, tool: string, pts: nu
   row[tool] = (row[tool] ?? 0) + pts;
 }
 
-/** Mastery m ∈ [0, 1] of a tool. `rank` = the ITEMS skill rank 0..5 (R4), 0 until skills.ts has the branch. */
-export function masteryOf(state: GameState, pid: string, tool: string, rank = 0): number {
+/** Mastery m ∈ [0, 1] of a tool. `rank` = the ITEMS marksman rank 0..5 (R4, shared/skills.ts rangedRank; ITEMS R-I2). */
+export function masteryOf(state: GameState, pid: string, tool: string, rank = rangedRank(state, pid, tool)): number {
   const p = practiceOf(state, pid, tool);
   const practice = p / (p + MASTERY.k);
   return Math.min(1, MASTERY.practiceShare * practice + (1 - MASTERY.practiceShare) * (Math.max(0, Math.min(5, rank)) / 5));

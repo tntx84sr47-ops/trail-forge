@@ -60,6 +60,8 @@ describe('RANGED-1 R-I2 marksman', () => {
     expect(rangedRank(g.state, pid, 'sling')).toBe(5);
     expect(rangedRank(g.state, pid, 'axe')).toBe(0);
     expect(masteryOf(g.state, pid, 'bow', rangedRank(g.state, pid, 'bow'))).toBeCloseTo(0.25, 9);
+    expect(masteryOf(g.state, pid, 'bow')).toBeCloseTo(0.25, 9); // every COMBAT call site gets the rank by default
+    expect(masteryOf(g.state, pid, 'sling')).toBeCloseTo(0.25, 9);
     const g2 = createGame({ seed: 21 });
     applySaveBlob(g2.state, deserializeSave(serializeState(g.state))!);
     expect(rangedRank(g2.state, g2.state.activeId, 'bow')).toBe(5);
