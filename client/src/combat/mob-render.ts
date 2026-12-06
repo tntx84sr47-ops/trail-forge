@@ -20,6 +20,7 @@ import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
 import { ShotRender } from './shot-render';
 import { WaitVoices, WAIT_GAIN } from './wait-voice';
+import { Glances } from './glance';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 
@@ -57,6 +58,8 @@ export class MobRender {
   readonly shots: ShotRender;
   /** C-B1f: soft sounds of creatures waiting their turn. */
   private readonly waitVoices = new WaitVoices();
+  /** C-B1g: waiting creatures glance at the pack-mate that is biting. */
+  private readonly glances = new Glances();
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -115,6 +118,7 @@ export class MobRender {
     this.lightT -= dt;
     const sources = this.lightT <= 0 ? lightSources(state) : null;
     if (sources) this.lightT = 0.25;
+    this.glances.tick(mobs, dt);
     for (const m of mobs) {
       alive.add(m.uid);
       let v = this.views.get(m.uid);
@@ -132,6 +136,7 @@ export class MobRender {
       applyFeel(m.uid, v.group);
       const def = MOB_DEFS[m.id];
       const body = this.motion.step(m.uid, 'mob', m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
+      body.yawOff += this.glances.get(m.uid);
       applyBody(v.group, sp.yaw, body);
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');

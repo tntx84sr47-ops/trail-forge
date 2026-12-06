@@ -70,3 +70,5 @@
 | 2026-12-06 | WORLD | cosmetic destruction: rocks / wall chunks (W-C3a) | three-pinata 2.0.1 (github.com/dgreenheck/three-pinata) | MIT | 15.9 KB gzip (es build 63 KB) | ADOPT | Voronoi 3D / 2.5D fracture, seeded (same seed = same pieces, checked), 9–29 ms per mesh on desktop Node: pieces are made once per shape in idle time behind client/src/physics/fracture.ts. Client-only (three peer). Measured in docs/qa/WC3-FRACTURE.md |
 
 | 2026-12-06 | COMBAT | waiting-creature sounds (C-B1f) | howler.js | MIT | ~10 KB gz | REJECT | the game already has its own Web Audio engine, VoicePool and A3 player with policy gates (Family/restricted); a second audio layer would bypass them. The schedule is ~60 lines of plain code |
+
+| 2026-12-06 | COMBAT | creature glance / look-at (C-B1g) | three.js Object3D.lookAt + MathUtils.damp (already a dependency) | MIT | 0 | READ | the creature views are shader-animated merged meshes (no head bone in this lane), so the glance is a body yaw offset; the easing is the same exponential damp as MathUtils.damp, kept pure so root tests run without three |
