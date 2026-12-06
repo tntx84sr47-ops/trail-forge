@@ -6,6 +6,7 @@ import type { Q } from '../quality';
 import {applyWind} from '../wind';
 import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
+import {GROUND_COVER_MAX_INSTANCES,groundCoverCap,groundCoverSamples,groundCoverCells} from './ground-cover-layout.mjs';
 
 const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
@@ -63,7 +64,7 @@ class GroundCover {
    pos.push(-x,0,-z,x,0,z,x*.42+.035,.24,z*.42+.025,-x,0,-z,x*.42+.035,.24,z*.42+.025,-x*.42+.035,.24,-z*.42+.025,-x*.42+.035,.24,-z*.42+.025,x*.42+.035,.24,z*.42+.025,.10,.40,.075);uv.push(0,0,1,0,.7,.6,0,0,.7,.6,.3,.6,.3,.6,.7,.6,.5,1);}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
   const m=new THREE.MeshStandardMaterial({color:0x74834f,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});
-  this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  this.mesh=new THREE.InstancedMesh(g,m,GROUND_COVER_MAX_INSTANCES);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
   this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';return;}
@@ -73,10 +74,14 @@ class GroundCover {
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
   const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
-  const cap=q==='ultra'?12000:q==='high'?8000:4800,d=this.dummy;let n=0;
-  for(let i=-span;i<=span&&n<cap;i++)for(let j=-span;j<=span&&n<cap;j++){
+  const cap=groundCoverCap(q),d=this.dummy;let n=0;
+  // Centre-out rings avoid row-major bias; sparse outer clumps preserve all compass directions.
+  for(const [i,j] of groundCoverCells(span)){
+   if(n>=cap)break;
    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
-   for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
+   const cellDistance=Math.hypot((ix+.5)*2-mx,(iz+.5)*2-mz);
+   const perCell=groundCoverSamples(q,cellDistance,radius);
+   for(let k=0;k<perCell&&n<cap;k++){
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
     if(Math.hypot(x-mx,z-mz)>radius||Math.hypot(x-st.camp.x,z-st.camp.z)<12||Math.hypot(x-st.lake.x,z-st.lake.z)<96||nearRoads.some(r=>pointSegmentDistance(x,z,...r)<3)||nearbyBuilds.some(b=>Math.hypot(x-b.x,z-b.z)<2.7)||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<14))continue;
     const y=game.heightAt(x,z);
