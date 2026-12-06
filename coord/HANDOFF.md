@@ -1908,3 +1908,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G791 DONE. spot-* floor soundGain 0.82. vitest g791. Next: G792.
 
 - 2026-12-06 | Grok | G792 DONE. music-pad-* floor soundGain 0.68. vitest g792. Next: G793.
+
+- 2026-12-06 | Grok | G793 DONE. Phone tf-family-muted denser. vitest g793. Next: G794.
+
+- 2026-12-06 | Grok | G794 DONE. Phone tf-family-x denser. vitest g794. Next: G795.
+
+- 2026-12-06 | Grok | G795 DONE. Phone tf-exch-cols denser. vitest g795. Next: G796.
+
+- 2026-12-06 | Grok | G796 DONE. Phone tf-steal-x denser. vitest g796. Next: G797.
+
+- 2026-12-06 | Grok | G797 DONE. Phone tf-book-quote denser. vitest g797. Next: G798.
+
+- 2026-12-06 | Grok | G798 DONE. thunder 0.7 / heartbeat 0.62. vitest g798. Next: G799.
+
+- 2026-12-06 | Grok | G799 DONE. music-melody/percussion soundGain 0.84. vitest g799. Next: G800.
+
+- 2026-12-06 | Grok | G800 DONE. music-pad-tension soundGain 0.78. vitest g800. Next: G801.
+
+- 2026-12-06 | Grok | G801 DONE. travel pads warm 0.74 / day 0.72. vitest g801. Next: G802.
+
+- 2026-12-06 | Grok | G802 DONE. ui-toast floor soundGain 0.9. vitest g802. Next: G803.

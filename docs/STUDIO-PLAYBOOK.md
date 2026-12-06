@@ -744,7 +744,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 601. ~~G790~~ shore/fire spot presence **DONE**  
 602. ~~G791~~ spot floor presence **DONE**  
 603. ~~G792~~ music-pad floor presence **DONE**  
-604. **G793** next Phase D polish — next
+604. ~~G793~~ phone tf-family-muted CSS **DONE**  
+605. ~~G794~~ phone tf-family-x CSS **DONE**  
+606. ~~G795~~ phone tf-exch-cols CSS **DONE**  
+607. ~~G796~~ phone tf-steal-x CSS **DONE**  
+608. ~~G797~~ phone tf-book-quote CSS **DONE**  
+609. ~~G798~~ thunder/heartbeat presence **DONE**  
+610. ~~G799~~ music lead presence **DONE**  
+611. ~~G800~~ tension pad presence **DONE**  
+612. ~~G801~~ travel pads presence **DONE**  
+613. ~~G802~~ ui toast floor presence **DONE**  
+614. **G803** next Phase D polish — next
 
 ---
 

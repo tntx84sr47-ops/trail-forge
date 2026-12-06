@@ -1781,7 +1781,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 /* G665: phone — book quote denser under compressor chrome */
 @media (max-width: 420px) {
-  .tf-book-quote { font-size: 13px; padding: 6px 8px; }
+  /* G797: phone — book quote denser */
+  .tf-book-quote { font-size: 12px; padding: 5px 7px; }
 }
 
 /* G11 pack haul / delivery */
@@ -2014,7 +2015,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-family-row button.on { background: rgba(158,194,122,.35); border-color: #9ec27a; }
 .tf-family-row.uid { border: 1px solid rgba(196,161,90,.35); }
 .tf-family-muted { margin: 4px 0; font-size: 13px; opacity: .85; }
+/* G793: phone — family muted denser */
+@media (max-width: 420px) {
+  .tf-family-muted { margin: 2px 0; font-size: 12px; }
+}
 .tf-family-row button:disabled { opacity: .45; }
+/* G794: phone — family close denser */
+@media (max-width: 420px) {
+  .tf-family-x { min-width: 44px; min-height: 44px; font-size: 18px; }
+}
 
 /* G18 trader price meter */
 .tf-trader-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 260px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #c4a15a; background: #3a2e18; color: #f5e6c8; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
@@ -2138,6 +2147,11 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-exch-row button:disabled, .tf-exch-ok:disabled { opacity: .45; }
 .tf-exch-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tf-exch-cols h4 { margin: 0 0 6px; font-size: 14px; color: #8aa4c8; }
+/* G795: phone — exch cols denser */
+@media (max-width: 420px) {
+  .tf-exch-cols { gap: 8px; }
+  .tf-exch-cols h4 { margin: 0 0 4px; font-size: 13px; }
+}
 .tf-exch-offer { margin: 0 0 8px; padding: 8px; border-radius: 8px; background: rgba(0,0,0,.25); font-size: 13px; min-height: 36px; }
 /* G776: phone — exch offer denser */
 @media (max-width: 420px) {
@@ -2192,6 +2206,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-steal-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e8a090; }
 .tf-steal-head span { font-size: 13px; opacity: .9; }
 .tf-steal-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+/* G796: phone — steal close denser */
+@media (max-width: 420px) {
+  .tf-steal-x { min-width: 44px; min-height: 44px; font-size: 18px; }
+}
 .tf-steal-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .tf-steal-note { margin: 4px 0 8px; font-size: 13px; opacity: .9; }
 /* G774: phone — steal note denser */
