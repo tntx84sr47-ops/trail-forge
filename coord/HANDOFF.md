@@ -1266,3 +1266,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G471 DONE. land-soft/swim soundGain 0.88. vitest g471. Next: G472.
 
 - 2026-12-06 | Grok | G472 DONE. craft-station soundGain 0.9. vitest g472. Next: G473.
+
+- 2026-12-06 | Grok | G473 DONE. Phone reticle larger. vitest g473. Next: G474.
+
+- 2026-12-06 | Grok | G474 DONE. Phone sp-bar thicker. vitest g474. Next: G475.
+
+- 2026-12-06 | Grok | G475 DONE. Phone pet/mini-done. vitest g475. Next: G476.
+
+- 2026-12-06 | Grok | G476 DONE. Phone q1-ring readable. vitest g476. Next: G477.
+
+- 2026-12-06 | Grok | G477 DONE. Phone q1-pin arrow/text. vitest g477. Next: G478.
+
+- 2026-12-06 | Grok | G478 DONE. tele sting soundGain 0.86. vitest g478. Next: G479.
+
+- 2026-12-06 | Grok | G479 DONE. horse-dash soundGain 0.92. vitest g479. Next: G480.
+
+- 2026-12-06 | Grok | G480 DONE. low-hp-heartbeat soundGain 0.34. vitest g480. Next: G481.
+
+- 2026-12-06 | Grok | G481 DONE. thunder soundGain 0.42. vitest g481. Next: G482.
+
+- 2026-12-06 | Grok | G482 DONE. music lead soundGain 0.66. vitest g482. Next: G483.

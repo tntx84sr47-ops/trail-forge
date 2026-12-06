@@ -70,13 +70,14 @@ export function soundPriority(n:SoundName):number {
 }
 export function soundGain(n:SoundName):number {
   // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
-  // G345: low-HP heartbeat presence under compressor (still soft)
-  if(n==='low-hp-heartbeat')return .28;
-  // G342: thunder sting presence under compressor
-  if(n==='thunder')return .38;
-  if(n==='horse-dash')return .88;
-  // G299: telegraph stings a notch louder for phone combat readability
-  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .82;
+  // G345/G480: low-HP heartbeat presence under compressor (still soft)
+  if(n==='low-hp-heartbeat')return .34;
+  // G342/G481: thunder sting presence under compressor
+  if(n==='thunder')return .42;
+  // G479: horse dash whoosh presence
+  if(n==='horse-dash')return .92;
+  // G299/G478: telegraph stings a notch louder for phone combat readability
+  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .86;
   // G220: haul approach stings a notch above default SFX so near/ready reads on phone
   if(n==='pack-near'||n==='pack-ready')return .9;
   // G235: villager wave hello a bit louder under the compressor (WORLD N3)
@@ -163,8 +164,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-pad-night')return .58;
   // G453: day pad a hair above generic pad floor (travel readability)
   if(n==='music-pad-day')return .56;
-  // G320: music melody / percussion above pad floor
-  if(n==='music-melody'||n==='music-percussion')return .62;
+  // G320/G482: music melody / percussion above pad floor
+  if(n==='music-melody'||n==='music-percussion')return .66;
   // G353: fear call above fauna floor
   if(n==='animal-fear')return .78;
   // G380: wolf howl above fauna floor (night travel fantasy)

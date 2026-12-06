@@ -315,7 +315,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 281. ~~G470~~ Phone tg-join CSS **DONE**
 282. ~~G471~~ Soft land/swim presence **DONE**
 283. ~~G472~~ Craft-station presence **DONE**
-284. **G473** Next Phase D polish — next
+284. ~~G473~~ Phone reticle CSS **DONE**
+285. ~~G474~~ Phone sp-bar CSS **DONE**
+286. ~~G475~~ Phone pet/mini-done CSS **DONE**
+287. ~~G476~~ Phone q1-ring CSS **DONE**
+288. ~~G477~~ Phone q1-pin text CSS **DONE**
+289. ~~G478~~ Tele sting presence **DONE**
+290. ~~G479~~ Horse-dash presence **DONE**
+291. ~~G480~~ Heartbeat presence **DONE**
+292. ~~G481~~ Thunder presence **DONE**
+293. ~~G482~~ Music lead presence **DONE**
+294. **G483** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -15,6 +15,7 @@ describe('G299 telegraph presence gain', () => {
     expect(soundGain('tele-circle')).toBeGreaterThanOrEqual(0.8);
     expect(soundGain('tele-cone')).toBe(soundGain('tele-circle'));
     expect(soundGain('tele-strip')).toBe(soundGain('tele-circle'));
-    expect(soundGain('tele-circle')).toBe(soundGain('ui-toast'));
+    // G478: tele sits above the ui-toast floor
+    expect(soundGain('tele-circle')).toBeGreaterThan(soundGain('ui-toast'));
   });
 });

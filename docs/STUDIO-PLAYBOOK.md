@@ -424,7 +424,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 281. ~~G470~~ phone tg-join CSS **DONE**  
 282. ~~G471~~ soft land/swim presence **DONE**  
 283. ~~G472~~ craft-station presence **DONE**  
-284. **G473** next Phase D polish — next
+284. ~~G473~~ phone reticle CSS **DONE**  
+285. ~~G474~~ phone sp-bar CSS **DONE**  
+286. ~~G475~~ phone pet/mini-done CSS **DONE**  
+287. ~~G476~~ phone q1-ring CSS **DONE**  
+288. ~~G477~~ phone q1-pin text CSS **DONE**  
+289. ~~G478~~ tele sting presence **DONE**  
+290. ~~G479~~ horse-dash presence **DONE**  
+291. ~~G480~~ heartbeat presence **DONE**  
+292. ~~G481~~ thunder presence **DONE**  
+293. ~~G482~~ music lead presence **DONE**  
+294. **G483** next Phase D polish — next
 
 ---
 

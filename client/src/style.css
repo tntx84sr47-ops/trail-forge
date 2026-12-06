@@ -467,6 +467,11 @@ html, body, #app, #hud, #game-canvas {
   position: absolute; left: 50%; top: 46%; width: 14px; height: 14px; margin: -7px; border: 2px solid #fff;
   border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px #000;
 }
+/* G473: phone — reticle a touch larger for aim readability */
+@media (max-width: 420px) {
+  .reticle { width: 18px; height: 18px; margin: -9px; }
+  .reticle.aiming { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+}
 .native-bar {
   pointer-events: auto; position: absolute; left: 50%; top: 12%; transform: translateX(-50%);
   width: min(420px, 92vw); z-index: 5;
@@ -1571,6 +1576,10 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .sp-phase { font-size: 13px; opacity: .9; }
 .sp-bar { display: block; height: 8px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
 .sp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #7ad0c4, #c4a15a); }
+/* G474: phone — story progress bar thicker */
+@media (max-width: 420px) {
+  .sp-bar { height: 10px; }
+}
 .story-prompt[data-working="1"] { border-color: #7ad0c4; }
 .profile-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
 .profile-picker h4, .museum h4 { grid-column: 1 / -1; margin: 0; font-size: 15px; }
@@ -1606,6 +1615,11 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .pet-hearts { position: absolute; bottom: 8px; font-size: 22px; }
 .mini-done { display: grid; gap: 8px; justify-items: center; }
 .mini-done button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--accent); background: rgba(196,161,90,.2); color: var(--ink); font-weight: 700; }
+/* G475: phone — pet hearts / mini-done clear hotbar */
+@media (max-width: 420px) {
+  .pet-hearts { bottom: max(12px, env(safe-area-inset-bottom)); font-size: 20px; }
+  .mini-done button { min-height: 48px; width: min(100%, 280px); }
+}
 /* the story prompt owns the Action button while a story target is in reach */
 #hud.story-near #worldPrompt { display: none; }
 

@@ -16,10 +16,18 @@
     gap: 6px;
   }
   .q1-pin-dist { font-size: 12px; }
+  /* G477: phone — quest pin arrow/text stay legible */
+  .q1-pin-arrow { width: 16px; height: 16px; font-size: 14px; line-height: 16px; }
+  .q1-pin-text { font-size: 12px; -webkit-line-clamp: 2; }
 }
 
 .q1-ring { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid #f3d27a; background: rgba(243,210,122,.14); box-shadow: 0 0 16px 3px rgba(243,210,122,.8), inset 0 0 16px rgba(243,210,122,.55); animation: q1-pulse 1.6s ease-in-out infinite; }
 .q1-ring-ico { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -4px); font-style: normal; font-size: 22px; filter: drop-shadow(0 2px 3px #000); }
+/* G476: phone — quest ring stroke readable without blowout */
+@media (max-width: 420px) {
+  .q1-ring { border-width: 3px; box-shadow: 0 0 12px 2px rgba(243,210,122,.7), inset 0 0 10px rgba(243,210,122,.45); }
+  .q1-ring-ico { font-size: 20px; }
+}
 @keyframes q1-pulse { 0%, 100% { opacity: .95; } 50% { opacity: .55; } }
 
 .q1-banner { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 22px; border-radius: 16px; background: rgba(8,14,11,.86); border: 1px solid #c4a15a; text-align: center; }
