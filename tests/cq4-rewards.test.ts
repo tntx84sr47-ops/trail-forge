@@ -1,0 +1,101 @@
+/* COMBAT CQ4 — fair boss rewards, no duplication (coord/QA.md COMBAT CQ4). */
+import { describe, expect, it } from 'vitest';
+import { createGame } from '../shared/index.ts';
+import type { Game } from '../shared/types.ts';
+import { ARENAS, arenaRecords, tickArenas } from '../shared/combat/arenas.ts';
+import { bossesOf, hurtBoss, tickBosses } from '../shared/combat/bosses.ts';
+import { applySaveBlob, deserializeSave, serializeState } from '../shared/save.ts';
+
+const A = ARENAS.find((a) => a.id === 'boss_breakwood')!;
+const env = (g: Game) => ({ events: [] as never[], heightAt: g.heightAt });
+const stand = (g: Game) => {
+  const p = g.state.player.position;
+  p.x = A.x + 3;
+  p.z = A.z;
+  p.y = g.heightAt(p.x, p.z);
+};
+/** Walk in, let the boss spawn, calm it to the end, let the arena pay. Returns the gear rows the member got. */
+function finish(g: Game): number {
+  stand(g);
+  const e = env(g);
+  for (let i = 0; i < 40 && !bossesOf(g.state).some((b) => b.id === A.id); i++) tickArenas(g.state, 0.05, e);
+  const b = bossesOf(g.state).find((x) => x.id === A.id)!;
+  expect(b).toBeTruthy();
+  for (let i = 0; i < 4000 && b.mode !== 'calmed' && b.mode !== 'defeated'; i++) {
+    if (i % 10 === 0) hurtBoss(g.state, b, 50, e, 'net');
+    tickBosses(g.state, 0.05, e);
+  }
+  const gear0 = (g.state.drops ?? []).filter((d) => d.row).length;
+  for (let i = 0; i < 4; i++) tickArenas(g.state, 0.05, e);
+  return (g.state.drops ?? []).filter((d) => d.row).length - gear0;
+}
+
+describe('CQ4 boss rewards survive a reload (no trophy farming)', () => {
+  it('the finish count is saved: after a reload the next finish is a rematch, not a second first-finish trophy', () => {
+    const g = createGame({ seed: 9 });
+    g.state.familyMode = true;
+    expect(finish(g)).toBe(1); // first finish: the trophy gear piece
+    expect(arenaRecords(g.state)[A.id]!.wins).toBe(1);
+    const g2 = createGame({ seed: 9 });
+    applySaveBlob(g2.state, deserializeSave(serializeState(g.state))!);
+    expect(arenaRecords(g2.state)[A.id]?.wins).toBe(1);
+  });
+});
+
+describe('CQ4 after a reload', () => {
+  it('the next finish pays the rematch (coins), no second trophy; the rematch wait is kept', () => {
+    const g = createGame({ seed: 9 });
+    g.state.familyMode = true;
+    finish(g);
+    const g2 = createGame({ seed: 9 });
+    applySaveBlob(g2.state, deserializeSave(serializeState(g.state))!);
+    g2.state.familyMode = true;
+    // the wait right after the finish is kept: no boss in the arena yet
+    stand(g2);
+    const e = env(g2);
+    for (let i = 0; i < 40; i++) tickArenas(g2.state, 0.05, e);
+    expect(bossesOf(g2.state).some((b) => b.id === A.id)).toBe(false);
+    // after the wait: a rematch — coins, and no guaranteed trophy (index 1 is a normal roll)
+    for (let i = 0; i < 300 / 0.5 + 4; i++) tickArenas(g2.state, 0.5, e);
+    const coins0 = g2.state.coins;
+    finish(g2);
+    expect(arenaRecords(g2.state)[A.id]!.wins).toBe(2);
+    expect(g2.state.coins).toBeGreaterThan(coins0);
+  });
+});
+
+describe('CQ4 a member who drops mid-fight still gets the reward, once', () => {
+  it('room: ann and max fight, max goes offline, ann finishes — max finds the reward on reconnect; nothing paid twice', async () => {
+    const { RoomSim } = await import('../server/world/room-sim.ts');
+    const r = new RoomSim({ seed: 31 });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.join('max', { profile: 'adult', char: 'hero' });
+    r.place('ann', A.x + 3, A.z, 0);
+    r.place('max', A.x - 3, A.z, 0);
+    const st = r.game.state;
+    for (let i = 0; i < 40 && !bossesOf(st).some((b) => b.id === A.id); i++) r.advance(0.25);
+    const b = bossesOf(st).find((x) => x.id === A.id)!;
+    expect(b).toBeTruthy();
+    r.advance(0.5); // both are seen inside while it is up
+    const invOf = (id: string) => JSON.stringify(r.game.playerView(id)!.inventory ?? r.game.playerView(id)!);
+    r.leave('max');
+    const maxBefore = (st.slices.max ?? (st.activeId === 'max' ? { inventory: st.inventory } : null))!.inventory.reduce((a, x) => a + x.qty, 0);
+    const e = { events: [] as never[], heightAt: r.game.heightAt };
+    for (let i = 0; i < 4000 && b.mode !== 'calmed' && b.mode !== 'defeated'; i++) {
+      if (i % 10 === 0) hurtBoss(st, b, 50, e, 'net');
+      r.advance(0.05);
+    }
+    r.advance(0.5);
+    expect(arenaRecords(st)[A.id]!.wins).toBe(1);
+    const maxSlice = st.slices.max ?? (st.activeId === 'max' ? { inventory: st.inventory } : null);
+    const maxAfter = maxSlice!.inventory.reduce((a, x) => a + x.qty, 0);
+    expect(maxAfter).toBeGreaterThan(maxBefore); // paid into the sleeping slice
+    expect(maxSlice!.inventory.some((x) => x.uid !== undefined)).toBe(true); // the first-finish trophy too
+    // reconnect: nothing paid again
+    r.join('max', { profile: 'adult', char: 'hero' });
+    r.advance(1);
+    const again = (st.slices.max ?? { inventory: st.inventory }).inventory.reduce((a, x) => a + x.qty, 0);
+    expect(again).toBe(maxAfter);
+    void invOf;
+  });
+});

@@ -314,7 +314,8 @@ export function dungeonSignals(): string[] {
 
 /** Save: checkpoints, wins and earned signals only (a reload resumes at the checkpoint; nothing live is saved).
  * Undefined when no dungeon was ever entered, so older saves stay byte-identical. */
-type Extra = { practice?: Record<string, Record<string, number>>; grounded?: boolean; shots?: number };
+type Extra = { practice?: Record<string, Record<string, number>>; grounded?: boolean; shots?: number; arenas?: Record<string, { w: number; cd?: number }> };
+type ArenaRec = { wins: number; doneAt?: number };
 /** CQ2b: the small combat records outside dungeons that a reload must keep (old saves: none). */
 function saveCombatExtra(state: GameState): Extra | undefined {
   const c = state.combat as Extra | undefined;
@@ -322,6 +323,16 @@ function saveCombatExtra(state: GameState): Extra | undefined {
   if (c?.practice && Object.keys(c.practice).length) out.practice = c.practice;
   if (c?.grounded) out.grounded = true;
   if (c?.shots) out.shots = c.shots;
+  // CQ4: boss finishes (the reward index: first finish = trophy, later = rematch coins) and the rematch wait survive a
+  // reload — before, a reload reset them and the next finish paid the first-finish trophy again
+  const cc = state.combat as (Extra & { arenas?: Record<string, ArenaRec>; clock?: number }) | undefined;
+  const ar: Record<string, { w: number; cd?: number }> = {};
+  for (const [id, r] of Object.entries(cc?.arenas ?? {})) {
+    if (!r?.wins) continue;
+    const cd = r.doneAt === undefined ? 0 : Math.max(0, REMATCH_SEC - ((cc?.clock ?? 0) - r.doneAt));
+    ar[id] = cd > 0 ? { w: r.wins, cd: Math.round(cd) } : { w: r.wins };
+  }
+  if (Object.keys(ar).length) out.arenas = ar;
   return Object.keys(out).length ? out : undefined;
 }
 function loadCombatExtra(state: GameState, saved: unknown): void {
@@ -338,6 +349,17 @@ function loadCombatExtra(state: GameState, saved: unknown): void {
   }
   if (s.grounded === true) into.grounded = true;
   if (Number(s.shots) > 0) into.shots = Math.floor(Number(s.shots));
+  if (s.arenas && typeof s.arenas === 'object') {
+    const c = into as unknown as CombatState & { arenas?: Record<string, ArenaRec>; clock?: number };
+    const recs = (c.arenas ??= {});
+    for (const [id, r] of Object.entries(s.arenas).slice(0, 64)) {
+      const w = Math.floor(Number(r?.w));
+      if (!(w > 0)) continue;
+      const cd = Math.max(0, Math.min(REMATCH_SEC, Number(r?.cd) || 0));
+      // still waiting: doneAt in the past of the (restarted) combat clock so that the wait left is `cd`
+      recs[id] = cd > 0 ? { wins: Math.min(1e6, w), doneAt: (c.clock ?? 0) - (REMATCH_SEC - cd) } : { wins: Math.min(1e6, w) };
+    }
+  }
 }
 
 export function saveDungeons(state: GameState): GameState['combat'] {

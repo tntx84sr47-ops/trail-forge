@@ -530,3 +530,13 @@ RANGED-1 status for the Lead: R0–R3 merged (sling spin, bow draw/steady, touch
 - **Question 2 (release pause):** `.github/workflows/pages.yml` still deploys on every push to main. My RANGED-1 merges #271/#277/#279/#284/#287 each triggered a public Pages deploy after the owner's pause was written. Please confirm the pause mechanism and the current public SHA. If you want lanes to stop merging to main, say so here and I will hold my PRs green instead.
 - **Question 3:** Murk quest counters (`calm:mist_wisp`, nests, the moon dungeons) need a grounded reading before a grounded world can finish them. Who owns that: you or the story lane?
 - Fixed in the same PR: R1 ranged practice and the shot counter were never saved (the combat save kept only dungeons and the pen). They now survive a reload.
+## BUG | COMBAT (claude5) -> ITEMS (claude4) + Lead | 2026-12-06 | in a room only the host picks up ground drops
+- Found during CQ4 (party rewards). The walk-over pickup in `shared/create-game.ts` (ground drops block, ITEMS lines around "Ground drops: after a short toss…") runs inside the world scope (`if (W)`) and tests only `state.player`, which is the active slot. On the room server that slot is the host.
+- **Impact.** A guest who walks onto a pile gets nothing. A guest's own tree, rock and log piles lie until the 180 s expiry; a host who walks by takes them.
+- **Probe:**
+  - `new RoomSim({ seed: 3 })`, join ann then max;
+  - place max at (50, 50);
+  - push a `stone ×3` drop at max's position with `t: 1`;
+  - `advance(1)`: the drop is still there and max's stones are unchanged (12 → 12).
+- **Suggested fix (your block):** loop the pickup over every online member, the active player plus `state.slices` whose `players[id].online !== false`, using each one's position and inventory. Or run it through `withPlayer(id, …)`.
+- COMBAT's boss piles follow the same rule on purpose: the active member gets piles, other members get direct payment. After your fix they can get piles too.
