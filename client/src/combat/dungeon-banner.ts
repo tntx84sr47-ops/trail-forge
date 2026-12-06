@@ -59,7 +59,7 @@ export class DungeonBanner {
   }
 
   /** Show a ready line (B1 K6 capture hints reuse the same banner). */
-  say(text: string): void {
+  say(text: string, sec = 2.6): void {
     if (!this.el) {
       this.el = document.createElement('div');
       this.el.id = 'b1DungeonBanner';
@@ -73,7 +73,7 @@ export class DungeonBanner {
     }
     this.el.textContent = text;
     this.el.style.opacity = '1';
-    this.t = 2.6;
+    this.t = sec;
     bannerStats.shown++;
     bannerStats.last = text;
   }

@@ -28,6 +28,10 @@ import { BossMusic } from '../audio/a3-music';
 import { audioEngine } from '../audio/engine';
 import { Encounters, encounterStats, pickMusic, titleLine } from './boss-encounter';
 import { getLocale } from '../i18n';
+import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
+
+/** Particle kinds the boss view emits (a subset of the shared particle plan). */
+type FxKind = 'dust' | 'stone' | 'star' | 'firefly' | 'smoke' | 'spark';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -65,6 +69,8 @@ export class BossRender {
   private readonly music = new BossMusic();
   private musicUid: string | null = null;
   private musicKey = '';
+  /** LEAD P0-1: finish banner, bursts and the sink-away before the shared removal (never a pop). */
+  private readonly fin = new Finishes();
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -80,9 +86,9 @@ export class BossRender {
     this.strike = new StrikeButton();
   }
 
-  private dustFn: ((kind: 'dust' | 'stone', x: number, y: number, z: number, n: number, scale: number) => void) | null = null;
+  private dustFn: ((kind: FxKind, x: number, y: number, z: number, n: number, scale: number) => void) | null = null;
   /** OD-2b: boss footfall / ground-strike dust through the shared particle pool (main.ts hook). */
-  bindDust(fn: (kind: 'dust' | 'stone', x: number, y: number, z: number, n: number, scale: number) => void): void {
+  bindDust(fn: (kind: FxKind, x: number, y: number, z: number, n: number, scale: number) => void): void {
     this.dustFn = fn;
   }
 
@@ -193,6 +199,20 @@ export class BossRender {
         }
       }
       applyBody(v.group, sp.yaw, pose);
+      const fs = this.fin.step(b.uid, b.mode, b.t);
+      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) {
+        const line = finishLine(b.id, getLocale() === 'ru', b.mode);
+        this.banner.say(line, 4.5);
+        finishStats.banners++;
+        finishStats.last = line;
+      }
+      if (fs.burst) this.finishBurst(fs.burst, b.mode === 'calmed', sp.x, sp.z, size);
+      if (fs.scale < 1) {
+        finishStats.fading++;
+        v.group.scale.multiplyScalar(Math.max(0.001, fs.scale));
+        v.group.position.y -= (1 - fs.scale) * 0.6 * size;
+      }
+      v.group.visible = fs.scale > 0.01;
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
@@ -202,6 +222,7 @@ export class BossRender {
     this.motion.sweep();
     this.motion.tick(dt);
     this.enc.keep(alive);
+    this.fin.keep(alive);
     // B1 K11: boss music by phase — only on a change (BossMusic.sync prepares and layers the tracks itself)
     const pick = pickMusic(bosses, state.player.position, this.musicUid);
     const key = pick ? `${pick.id}:${pick.phase}` : '';
@@ -225,6 +246,23 @@ export class BossRender {
     this.banner.update(dt);
     this.strike.update(state, dt);
     this.tele.update(dt);
+  }
+
+  /** LEAD P0-1: calmed → stars and fireflies; defeated → dust and smoke (the shared particle pool). */
+  private finishBurst(stage: FinishBurst, calm: boolean, x: number, z: number, size: number): void {
+    if (!this.dustFn) return;
+    finishStats.bursts++;
+    const y = this.heightAt(x, z) + 0.1;
+    const k = Math.min(2.8, 1 + size * 0.5);
+    const n = stage === 'end' ? 14 : 26;
+    if (calm) {
+      this.dustFn('star', x, y + 1.2 * size, z, n, k);
+      this.dustFn('firefly', x, y + 0.6 * size, z, Math.ceil(n / 2), k);
+    } else {
+      this.dustFn('dust', x, y, z, n, k * 1.3);
+      this.dustFn('smoke', x, y + 0.5 * size, z, Math.ceil(n / 2), k);
+      if (stage === 'start') this.dustFn('stone', x, y, z, 8, 1.2);
+    }
   }
 
   get count(): number {
