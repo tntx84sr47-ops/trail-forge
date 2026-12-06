@@ -24,10 +24,10 @@ function loadNor(url: string, rep = 48): THREE.Texture {
 }
 
 /** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */
-export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high'): THREE.Mesh {
+export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | 'ultra'): THREE.Mesh {
   const v2 = game.state.worldV === 2;
   const size = v2 ? SIZE_V2 : SIZE;
-  const seg = (quality === 'high' ? 180 : quality === 'medium' ? 120 : 80) * (v2 ? 2 : 1);
+  const seg = (quality === 'ultra' ? 220 : quality === 'high' ? 180 : quality === 'medium' ? 120 : 80) * (v2 ? 2 : 1);
   // T-36 W6: v2 uses one graded mesh that follows the camera (world2/terrain-stream.ts); `?terrain=uniform` = old grid
   const w2g: World2Model | undefined = v2 ? createHeightContext(game.state.seed, game.state.mapId, 2).world2 : undefined;
   const graded = w2g && !/[?&]terrain=uniform/.test(globalThis.location?.search ?? '') ? createGradedTerrainGeometry(game, w2g, quality, size / 2) : null;
@@ -935,16 +935,16 @@ export function createReeds(game: Game, count: number): THREE.Group {
 }
 
 /** Bushes, flowers, rocks, fallen logs — undergrowth that sells the forest. */
-export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'): THREE.Group {
+export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high' | 'ultra'): THREE.Group {
   const group = new THREE.Group();
   group.name = 'undergrowth';
   const camp = game.state.camp;
   const lake = game.state.lake;
-  const bushN = quality === 'high' ? 520 : quality === 'medium' ? 220 : 72;
-  const flowerN = quality === 'high' ? 1050 : quality === 'medium' ? 380 : 96;
-  const rockN = quality === 'high' ? 185 : quality === 'medium' ? 92 : 34;
-  const logN = quality === 'high' ? 58 : quality === 'medium' ? 26 : 10;
-  const fernN = quality === 'high' ? 220 : quality === 'medium' ? 90 : 0;
+  const bushN = quality === 'ultra' ? 780 : quality === 'high' ? 520 : quality === 'medium' ? 220 : 72;
+  const flowerN = quality === 'ultra' ? 1600 : quality === 'high' ? 1050 : quality === 'medium' ? 380 : 96;
+  const rockN = quality === 'ultra' ? 260 : quality === 'high' ? 185 : quality === 'medium' ? 92 : 34;
+  const logN = quality === 'ultra' ? 80 : quality === 'high' ? 58 : quality === 'medium' ? 26 : 10;
+  const fernN = quality === 'ultra' ? 320 : quality === 'high' ? 220 : quality === 'medium' ? 90 : 0;
 
   const bushGeo = new THREE.SphereGeometry(0.55, 7, 5);
   const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d7a38, roughness: 0.95 });

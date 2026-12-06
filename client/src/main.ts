@@ -334,8 +334,10 @@ function applyQuality() {
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
   sky.sun.shadow.radius = p.atmosphere ? 4.5 : 2.5;
   sky.sun.shadow.blurSamples = p.atmosphere ? 16 : 8;
-  baseExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : 1.2;
-  const pixelRatio = graphicsRequested(location.search) ? Math.min(p.pixelRatio, artDirection.tiers[p.soft ? 'low' : q].dpr) : p.pixelRatio;
+  baseExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : q === 'ultra' ? 1.22 : 1.2;
+  const tierKey = (p.soft ? 'low' : q) as keyof typeof artDirection.tiers;
+  const artTier = artDirection.tiers[tierKey] ?? artDirection.tiers.high;
+  const pixelRatio = graphicsRequested(location.search) ? Math.min(p.pixelRatio, artTier.dpr) : p.pixelRatio;
   renderer.setPixelRatio(pixelRatio);
   if (graphicsRequested(location.search)) composer?.setPixelRatio(pixelRatio);
   if (ssaoPass) ssaoPass.enabled = p.bloom && !!composer && !!bloomPass;
@@ -355,10 +357,10 @@ let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
 let grass = createGrass(
   game,
-  isSoftware ? 5000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
+  isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
 );
 let trees = createTrees(game, isSoftware ? 40 : 80); // procedural placeholder until Quaternius GLB loads
-let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
+let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'ultra' ? 1100 : game.state.quality === 'high' ? 700 : 400);
 let undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
@@ -374,7 +376,7 @@ function treeColliderRoot(): THREE.Object3D {
 
 async function upgradeForest() {
   // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
-  const count = isSoftware ? 70 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
+  const count = isSoftware ? 70 : game.state.quality === 'ultra' ? 220 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
   try {
     const next = await createGlbForest(game, count, renderer);
     scene.remove(trees);
@@ -901,10 +903,10 @@ function rebuildWorld() {
   water = createWater(game, sky);
   grass = createGrass(
     game,
-    isSoftware ? 5000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
+    isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
   );
   trees = createTrees(game, isSoftware ? 40 : 80);
-  reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'high' ? 700 : 400);
+  reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'ultra' ? 1100 : game.state.quality === 'high' ? 700 : 400);
   undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
   camp = createCampProps(game);
   scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
@@ -1487,7 +1489,7 @@ function frame(now: number) {
   const useComposer = !!(
     !graphicsRequested(location.search) && // New lighting is direct-only until matched device QA.
     composer &&
-    game.state.quality === 'high' &&
+    (game.state.quality === 'high' || game.state.quality === 'ultra') &&
     !bench &&
     !isSoftware &&
     !game.state.batterySaver &&

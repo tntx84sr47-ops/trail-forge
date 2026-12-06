@@ -15,7 +15,7 @@ export interface Band {
   step: number;
   count: number;
 }
-export type Tier = 'low' | 'medium' | 'high';
+export type Tier = 'low' | 'medium' | 'high' | 'ultra';
 
 /** Rows/columns on each side of the centre, per quality tier. Each must reach 2 x half (camera at the world edge). */
 export const GRADED_BANDS: Record<Tier, readonly Band[]> = {

@@ -3486,7 +3486,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'setBatterySaver':
           state.batterySaver = cmd.on;
-          if (cmd.on && state.quality === 'high') state.quality = 'medium';
+          if (cmd.on && (state.quality === 'high' || state.quality === 'ultra')) state.quality = 'medium';
           break;
         case 'scienceUnlock': {
           if (state.scienceUnlocked.includes(cmd.nodeId)) break;

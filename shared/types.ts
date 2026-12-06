@@ -187,7 +187,7 @@ export type PanelId =
   | 'exchange'
   | 'hero'
   | 'dialog';
-export type Quality = 'low' | 'medium' | 'high';
+export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
 /** Events carry an optional owner (`pid`) so a multi-player server can route toasts to the right member. */
 export type GameEvent = GameEventBase & { pid?: string };

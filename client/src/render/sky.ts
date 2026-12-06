@@ -12,7 +12,7 @@ export interface SkyRig {
   uniforms: Record<string, THREE.IUniform>;
   /** where the visible sun (or moon at night) is, 180 m from the camera */
   celestial: THREE.Vector3;
-  update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high', weather?: 'clear' | 'rain' | 'storm' | 'fog'): void;
+  update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high' | 'ultra', weather?: 'clear' | 'rain' | 'storm' | 'fog'): void;
 }
 
 
@@ -259,7 +259,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     panoramaActive: () => (skyMat.uniforms.panoOn as { value: number }).value > 0.5,
     uniforms: skyMat.uniforms,
     celestial,
-    update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' = 'high', weather = 'clear') {
+    update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' | 'ultra' = 'high', weather = 'clear') {
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;
       const sx = Math.cos(angle) * sunDist;
@@ -370,7 +370,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
         cm.color.set(sunset ? 0xffd0b0 : stormK > 0.4 ? 0x9aa4b8 : 0xf2f6fa);
       }
 
-      const showRays = quality === 'high' && day > 0.35 && day < 0.95;
+      const showRays = (quality === 'high' || quality === 'ultra') && day > 0.35 && day < 0.95;
       for (let i = 0; i < shafts.length; i++) {
         const shaft = shafts[i]!;
         shaft.visible = showRays;

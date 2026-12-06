@@ -1,11 +1,11 @@
 /**
- * G1 quality: one place for what each tier costs and for the governors that move between tiers.
+ * G1/G163 quality: one place for what each tier costs and for the governors that move between tiers.
  * - `profileFor` turns (tier, software, battery saver) into the knobs the renderer modules read.
- * - `AutoQuality` is the frame-time governor (pure, unit tested).
+ * - `AutoQuality` is the frame-time governor (pure, unit tested). Ceiling stays `high` — **ultra is manual**.
  * - `DrawGovernor` is the old shadow/fauna draw-call governor, moved out of main.ts unchanged in behaviour.
- * - `getGfxMode`/`setGfxMode` keep the player's choice (auto / low / medium / high) on this device only.
+ * - `getGfxMode`/`setGfxMode` keep the player's choice (auto / low / medium / high / ultra) on this device only.
  */
-export type Q = 'low' | 'medium' | 'high';
+export type Q = 'low' | 'medium' | 'high' | 'ultra';
 export type GfxMode = Q | 'auto';
 
 export interface Profile {
@@ -31,42 +31,53 @@ export interface Profile {
   /** terrain: second texture scale, macro colour noise, wet sand, triplanar rock */
   groundDetail: 0 | 1 | 2;
   rainStreaks: number;
+  /** G163: contact / soft shadow feel (ultra only; consumers may ignore) */
+  contactShadow: boolean;
 }
 
 export function profileFor(q: Q, ctx: { software: boolean; saver: boolean; dpr?: number }): Profile {
   const soft = ctx.software || q === 'low' || ctx.saver;
   const dpr = ctx.dpr ?? 2;
+  const ultra = q === 'ultra' && !soft;
+  const highish = q === 'high' || ultra;
+  let pr = 1;
+  if (!soft) {
+    if (ultra) pr = Math.min(dpr, 2);
+    else if (q === 'high') pr = Math.min(dpr, 2.5);
+    else if (q === 'medium') pr = Math.min(dpr, 1.75);
+  }
   return {
     q,
     soft,
     shadows: !soft,
-    // G157: high aims closer to AA/Rust density (still soft-GL safe on low).
-    pixelRatio: Math.min(dpr, soft ? 1 : q === 'medium' ? 1.75 : 2.5),
+    // G157/G163: high ~AA density; ultra locks DPR≤2 with farther grass/trees (AA travel feel).
+    pixelRatio: pr,
     grassDensity: ctx.saver ? 0.4 : 1,
-    grassFade: q === 'high' ? 95 : q === 'medium' ? 60 : 38,
+    grassFade: ultra ? 150 : q === 'high' ? 95 : q === 'medium' ? 60 : 38,
     trample: q !== 'low' && !ctx.saver,
     windSway: !ctx.saver,
     impostors: q !== 'low' && !ctx.saver,
-    treeNear: q === 'low' || ctx.saver ? Infinity : q === 'high' ? 130 : 80,
+    treeNear: q === 'low' || ctx.saver ? Infinity : ultra ? 210 : q === 'high' ? 130 : 80,
     water: ctx.saver || q === 'low' ? 0 : q === 'medium' ? 1 : 2,
-    bloom: q === 'high' && !soft,
+    bloom: highish && !soft,
     atmosphere: q !== 'low' && !ctx.saver,
     groundDetail: q === 'low' || ctx.saver ? 0 : q === 'medium' ? 1 : 2,
-    rainStreaks: ctx.saver ? 0 : q === 'high' ? 1400 : q === 'medium' ? 650 : 240,
+    rainStreaks: ctx.saver ? 0 : ultra ? 2200 : q === 'high' ? 1400 : q === 'medium' ? 650 : 240,
+    contactShadow: ultra,
   };
 }
 
-const ORDER: Q[] = ['low', 'medium', 'high'];
+const ORDER: Q[] = ['low', 'medium', 'high', 'ultra'];
 export const stepDown = (q: Q): Q => ORDER[Math.max(0, ORDER.indexOf(q) - 1)]!;
-export const stepUp = (q: Q): Q => ORDER[Math.min(2, ORDER.indexOf(q) + 1)]!;
+export const stepUp = (q: Q): Q => ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(q) + 1)]!;
 
 const MODE_KEY = 'tf_gfx';
 export function getGfxMode(): GfxMode {
   try {
     const url = new URLSearchParams(location.search).get('q');
-    if (url === 'low' || url === 'medium' || url === 'high') return url;
+    if (url === 'low' || url === 'medium' || url === 'high' || url === 'ultra') return url;
     const v = localStorage.getItem(MODE_KEY);
-    return v === 'low' || v === 'medium' || v === 'high' ? v : 'auto';
+    return v === 'low' || v === 'medium' || v === 'high' || v === 'ultra' ? v : 'auto';
   } catch {
     return 'auto';
   }
@@ -93,6 +104,7 @@ export const AUTO_DEFAULTS: AutoOpts = { slowMs: 20, fastMs: 18, windowMs: 5000,
  * Frame-time governor. Feed it every frame; it answers with a new tier when one is due.
  * Down: the mean frame over a full 5 s window is > 20 ms. Up: at most once a minute, and never above a
  * ceiling that is lowered whenever a step up is followed by a step down within 30 s (no ping-pong).
+ * Default ceiling is **high** — ultra is opt-in from the menu / `?q=ultra`.
  */
 export class AutoQuality {
   private readonly o: AutoOpts;
@@ -128,7 +140,7 @@ export class AutoQuality {
     this.reset(now);
     if (mean === 0) return null;
     if (mean > this.o.slowMs && q !== 'low') {
-      if (now - this.lastUpAt < 30_000) this.ceiling = stepDown(q);
+      if (now - this.lastUpAt < 30_000) this.ceiling = stepDown(q === 'ultra' ? 'high' : q);
       this.lastChange = now;
       return stepDown(q);
     }

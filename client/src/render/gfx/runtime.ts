@@ -68,14 +68,15 @@ class GroundCover {
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
   this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';return;}
   const cx=Math.floor(p.x/12),cz=Math.floor(p.z/12),st=game.state;
-  const radius=art.tiers[q].grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
+  const tier=art.tiers[q]??art.tiers.high;
+  const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
   const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
-  const cap=q==='high'?8000:4800,d=this.dummy;let n=0;
+  const cap=q==='ultra'?12000:q==='high'?8000:4800,d=this.dummy;let n=0;
   for(let i=-span;i<=span&&n<cap;i++)for(let j=-span;j<=span&&n<cap;j++){
    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
-   for(let k=0;k<(q==='high'?12:8)&&n<cap;k++){
+   for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
     if(Math.hypot(x-mx,z-mz)>radius||Math.hypot(x-st.camp.x,z-st.camp.z)<12||Math.hypot(x-st.lake.x,z-st.lake.z)<96||nearRoads.some(r=>pointSegmentDistance(x,z,...r)<3)||nearbyBuilds.some(b=>Math.hypot(x-b.x,z-b.z)<2.7)||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<14))continue;
     const y=game.heightAt(x,z);

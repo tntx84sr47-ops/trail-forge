@@ -1443,6 +1443,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             <option value="low">${t('menu.quality.low')}</option>
             <option value="medium">${t('menu.quality.medium')}</option>
             <option value="high">${t('menu.quality.high')}</option>
+            <option value="ultra">${t('menu.quality.ultra')}</option>
           </select>
         </label>
         <label class="row">${t('menu.sound') || 'Sound'}

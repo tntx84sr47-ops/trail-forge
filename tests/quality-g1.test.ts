@@ -15,15 +15,17 @@ describe('G1 quality profiles', () => {
     const lo = profileFor('low', { software: false, saver: false, dpr: 3 });
     const md = profileFor('medium', { software: false, saver: false, dpr: 3 });
     const hi = profileFor('high', { software: false, saver: false, dpr: 3 });
-    expect([lo.shadows, md.shadows, hi.shadows]).toEqual([false, true, true]);
-    expect([lo.pixelRatio, md.pixelRatio, hi.pixelRatio]).toEqual([1, 1.5, 2]);
-    expect([lo.grassFade, md.grassFade, hi.grassFade]).toEqual([38, 52, 70]);
-    expect([lo.treeNear, md.treeNear, hi.treeNear]).toEqual([Infinity, 70, 95]);
+    const ul = profileFor('ultra', { software: false, saver: false, dpr: 3 });
+    expect([lo.shadows, md.shadows, hi.shadows, ul.shadows]).toEqual([false, true, true, true]);
+    expect([lo.pixelRatio, md.pixelRatio, hi.pixelRatio, ul.pixelRatio]).toEqual([1, 1.75, 2.5, 2]);
+    expect([lo.grassFade, md.grassFade, hi.grassFade, ul.grassFade]).toEqual([38, 60, 95, 150]);
+    expect([lo.treeNear, md.treeNear, hi.treeNear, ul.treeNear]).toEqual([Infinity, 80, 130, 210]);
     expect([lo.trample, md.trample, hi.trample]).toEqual([false, true, true]);
     expect([lo.water, md.water, hi.water]).toEqual([0, 1, 2]);
     expect([lo.impostors, md.impostors, hi.impostors]).toEqual([false, true, true]);
-    expect([lo.bloom, md.bloom, hi.bloom]).toEqual([false, false, true]);
+    expect([lo.bloom, md.bloom, hi.bloom, ul.bloom]).toEqual([false, false, true, true]);
     expect([lo.atmosphere, md.atmosphere, hi.atmosphere]).toEqual([false, true, true]);
+    expect(ul.contactShadow).toBe(true);
   });
 
   it('battery saver and software GL drop to the cheap path whatever the tier', () => {
@@ -42,8 +44,10 @@ describe('G1 quality profiles', () => {
 
   it('steps are clamped', () => {
     expect(stepDown('low')).toBe('low');
-    expect(stepUp('high')).toBe('high');
+    expect(stepUp('ultra')).toBe('ultra');
+    expect(stepUp('high')).toBe('ultra');
     expect(stepDown('high')).toBe('medium');
+    expect(stepDown('ultra')).toBe('high');
   });
 });
 

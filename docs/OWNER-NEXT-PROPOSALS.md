@@ -45,23 +45,24 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 ## 5. Graphics → ArcheAge / Rust
 
-**Shipped G157 budgets.** Owner wants AA/Rust ceiling — see graphics canvas this run.
+**Shipped G157 budgets.** **Shipped G163 `ultra`:** menu + `?q=ultra`; grass fade 150 m; tree near 210 m; rain 2200; contactShadow flag; shadow span 96; auto governor still caps at `high`.
 
-**Serious next (raise quality limits):**
-1. **`ultra` tier** — DPR 2, shadows 2048, grass/tree draw distances ×1.6, SSAO-lite or contact shadows.
-2. **Material pass** — PBR roughness/metal maps on cloth, iron tools, hide, bark (stop flat MeshStandard colors).
-3. **Village / camp LODs** — mid meshes at 40 m, impostors 80 m; keep hero/gear full detail to 25 m.
-4. **Wetness + time-of-day** — rain darkens ground + specular; golden hour / blue hour graded fog.
-5. **Post** — mild ACES tonemap + local contrast (not bloom spam).
+**Serious next:**
+1. **Material pass** — PBR roughness/metal maps on cloth, iron tools, hide, bark.
+2. **Village / camp LODs** — mid 40 m, impostors 80 m; hero/gear full to 25 m.
+3. **Wetness + time-of-day** — rain darkens ground; golden/blue hour fog.
+4. **Post** — mild ACES tonemap + local contrast (not bloom spam).
+
+Studio charter: `docs/STUDIO.md` (investor mode).
 
 ## Free iPhone (no Apple $99)
 
 Already a **PWA**: Safari → Share → **На экран «Домой»**. `manifest.webmanifest` + service worker. Plays full-screen without App Store. No paid developer account required to install *your own* web app this way.
 
-## Suggested order
+## Suggested order (studio-driven)
 
-1. Owner eye-check G161 clothes + axe in hand (third person)  
-2. G162 audio spot loops (fire / village / shore) — was queued as G161 audio  
-3. Horse jump + bag UI  
-4. ultra + recorded music stems  
-5. Off-hand lantern + Jac/Adam gear sockets  
+1. Diegetic audio spots (fire / village / shore)  
+2. PBR materials + village LODs  
+3. Horse hunger/stamina + Hardcore mount damage  
+4. Recorded music stems  
+5. Off-hand lantern + Jac/Adam gear sockets 

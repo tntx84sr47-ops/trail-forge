@@ -92,6 +92,27 @@
       "textureResidentMiB": 240,
       "visibleTriangles": 550000,
       "drawCalls": 180
+    },
+    "ultra": {
+      "targetFps": 60,
+      "dpr": 2,
+      "shadowMap": 2048,
+      "shadowSpan": 96,
+      "shadowCasters": 96,
+      "grassPerM2": 7,
+      "grassNear": 64,
+      "grassFadeEnd": 150,
+      "treeLod": [
+        64,
+        160,
+        420
+      ],
+      "water": 2,
+      "ao": "baked+contact",
+      "bloom": "optionalQuarterRes",
+      "textureResidentMiB": 320,
+      "visibleTriangles": 800000,
+      "drawCalls": 220
     }
   },
   "materials": {

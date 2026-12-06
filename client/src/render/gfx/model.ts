@@ -17,7 +17,8 @@ export function fogTarget(weather:string,dawn:number) {
   return d*(1+.45*clamp(dawn));
 }
 export function shadowSettings(q:Q,soft:boolean) {
-  const t=art.tiers[soft?'low':q];
+  const key=(soft?'low':q) as keyof typeof art.tiers;
+  const t=art.tiers[key]??art.tiers.high;
   return {size:t.shadowMap||1024,span:t.shadowSpan||48,enabled:!soft&&q!=='low',bias:art.common.shadowBias,normalBias:art.common.shadowNormalBias};
 }
 export function terrainWeights(grass:number,dirt:number,rock:number,sand:number,dry:number):number[]{
