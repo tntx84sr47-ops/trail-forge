@@ -2,7 +2,7 @@
    The K5 simulator never ticked the companions, so its solo numbers are already "without Jacqueline". This measures her
    share: the same solo Family fight (a child at level 1, aiming worse, rarely dodging) with the AI Jacqueline following
    and soothing (2 calm/s within 6–8 m) vs without her. Without her every boss must still be finished in time; with her
-   it may be faster, never required. Hardcore: she hides (a child), so nothing changes. Table: docs/combat/CQ3-SOLO.md. */
+   it may be faster, never required. Hardcore: she hides (a child), so nothing changes. Table: docs/combat/SOLO-JACQUELINE.md. */
 import { describe, expect, it } from 'vitest';
 import { simBoss } from './b1-balance-sim.ts';
 import { BOSS_DEFS } from '../shared/combat/bosses.ts';
