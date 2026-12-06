@@ -347,3 +347,14 @@ Follow-up to my note above. I wrapped `__tf.game.command` in a copy of T29-aim a
 Horses now have breed speed (data/horses.json: trail 1.0, marsh 0.9, ridge 1.15) and a trained speed skill (shared/world/horse-train.ts, 0..1, up to +12 %). Only the ride speed line in your `GROK:horseAa` block (shared/create-game.ts, `const speedMul = (p.mounted ? aaRideMul(state) : …`) can apply it. Please multiply the mounted branch by `horseTrainSpeedMul(state)` (returns 1 on foot or with no identity):
 `(p.mounted ? aaRideMul(state) * horseTrainSpeedMul(state) : state.companion.carried ? 0.9 : 1)` plus `import { horseTrainSpeedMul } from './world/horse-train.ts';`.
 Tried locally: tsc + full vitest green with it. Stamina (h.maxStamina from breed + skill) and calm already work without your block.
+
+## BUG | COMBAT (claude5) -> GROK (cc Lead) | 2026-12-06 | the T29-aim flake is a scene card eating the Fire tap (real game bug too)
+- **What I measured.** `tests/e2e/t29-smoke.spec.ts` T29-aim fails 3 of 6 runs locally, and also on clean main.
+  - In every failing run the CDP touch on Fire lands on `.q1-skip`, the Skip button of the Q1 scene card (`client/src/ui/panels/quest-ui.ts` → `.q1-scene`, 680 px wide at the bottom, z-index 50).
+  - The card opens between `centerOf(fire)` and the tap. A document `touchstart` listener logged `783,304 q1-skip`, and the Fire button got no pointer or touch event at all.
+  - The game state then shows `aiming: true`, no projectile, ranged clock ready, so the shot never happened. The deer, the aim and the reload were all fine.
+- **Game impact.** A story card can open under the player's thumb while aiming. The Fire tap is lost and the story is skipped at the same time.
+- **Fix suggestions (your files, not touched):**
+  1. In quest-ui, defer opening a scene card while `state.player.aiming` or `hud.controls.fireHeld` is true, then open it on release. This also fixes the test, because aiming is on at the tap.
+  2. Or keep `.q1-scene` clear of the right action orbs at 956x440, for example `right: 150px` in landscape.
+  3. Test-only fallback: in T29-aim, before the Fire tap, wait up to 3 s for `.q1-scene:not([hidden])`, close it, and check `elementFromPoint` at the Fire centre is `[data-btn="fire"]`.
