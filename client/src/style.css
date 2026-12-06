@@ -1348,6 +1348,12 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   border: 1px solid rgba(120, 180, 210, .55);
   color: #dff4ff;
 }
+/* G233: generic calendar headline event in the market */
+.mk-liveops.event {
+  background: rgba(120, 90, 160, .22);
+  border: 1px solid rgba(180, 150, 210, .55);
+  color: #f0e4ff;
+}
 .mk-row.harvest {
   background: rgba(120, 160, 60, .12);
   border: 1px solid rgba(160, 200, 90, .28);

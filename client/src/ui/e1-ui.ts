@@ -120,6 +120,7 @@ export function e1Signature(game: GameApi): string {
   h = hashInto(h, biasSig.harvest ? 1 : 0);
   h = hashInto(h, biasSig.lanternWeek ? 1 : 0);
   h = hashInto(h, biasSig.stormBias > 0 ? 1 : 0);
+  h = hashInto(h, biasSig.headline?.id ?? '');
   // G229: deliver-ready pulse on packs tab
   h = hashInto(h, packDestGuide(s)?.phase ?? '');
   return h.toString(36);
@@ -171,9 +172,8 @@ function goodsHtml(game: GameApi, villageId: string): string {
   const bias = seasonalBias(Date.now(), s.mapId);
   const liveops = seasonalLiveopsChip(bias);
   const locChip = getLocale() === 'ru' ? 'ru' : 'en';
-  // G231: storm watch joins harvest/lantern market banners
-  const liveopsNote =
-    liveops?.kind === 'harvest' || liveops?.kind === 'lantern' || liveops?.kind === 'storm'
+  // G231/G233: harvest / lantern / storm / headline event market banners
+  const liveopsNote = liveops
       ? `<p class="mk-liveops ${liveops.kind}" data-liveops="${liveops.kind}">${esc(liveopsChipText(liveops, locChip))}</p>`
       : '';
   const rows = marketRows(s, villageId)

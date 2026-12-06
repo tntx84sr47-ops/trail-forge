@@ -9,7 +9,7 @@ import { liveopsChipText, seasonalLiveopsChip } from '../shared/liveops/seasonal
 describe('G231 market storm banner', () => {
   it('wires storm liveops into e1 goods HTML + signature', () => {
     const src = readFileSync('client/src/ui/e1-ui.ts', 'utf8');
-    expect(src).toMatch(/liveops\?\.kind === 'storm'/);
+    expect(src).toMatch(/const liveopsNote = liveops/);
     expect(src).toMatch(/biasSig\.stormBias/);
   });
 
