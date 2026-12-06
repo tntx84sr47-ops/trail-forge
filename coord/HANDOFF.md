@@ -750,3 +750,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G216 DONE. packApproachSound + pack-near/pack-ready bank; Sfx.sync plays on haul phase enter. vitest g216. Next: G217.
 
 - 2026-12-06 | Grok | G217 DONE. Phone ≤420px #mapV2Liveops compact CSS; top:32 when season hidden. vitest g217. Next: G218.
+
+- 2026-12-06 | Grok | G218 DONE. packHaulMapAccent near/ready ring + labels; map-v2 dataset.haulPhase + brighter trail. vitest g218. Next: G219.

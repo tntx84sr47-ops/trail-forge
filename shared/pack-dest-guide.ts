@@ -130,6 +130,48 @@ export function haulRouteNeedsRefresh(
 }
 
 /**
+ * G218: world-map haul ring accent from approach phase (pulse faster near, solid when ready).
+ */
+export type PackHaulMapAccent = {
+  r: number;
+  lineW: number;
+  stroke: string;
+  labelRu: string;
+  labelEn: string;
+};
+
+export function packHaulMapAccent(
+  phase: PackDestPhase | null | undefined,
+  tSec: number,
+): PackHaulMapAccent {
+  if (phase === 'ready') {
+    return {
+      r: 16,
+      lineW: 3.5,
+      stroke: '#e8b84a',
+      labelRu: 'Сдать',
+      labelEn: 'Deliver',
+    };
+  }
+  if (phase === 'near') {
+    return {
+      r: 13 + 3 * Math.sin(tSec * 5),
+      lineW: 3,
+      stroke: '#d4a020',
+      labelRu: 'Близко',
+      labelEn: 'Near',
+    };
+  }
+  return {
+    r: 12 + 2 * Math.sin(tSec * 3),
+    lineW: 2.5,
+    stroke: '#c4a15a',
+    labelRu: 'Груз',
+    labelEn: 'Pack',
+  };
+}
+
+/**
  * G216: one-shot approach sting when haul phase first enters near or ready.
  * travel→near → pack-near; *→ready (first time) → pack-ready; leaving ready/near is silent.
  */

@@ -12,7 +12,9 @@ import { trailRoute, type P2 } from '@shared/world/path.ts';
 import { world2Spaces } from '@shared/world/spaces.ts';
 import {
   haulRouteNeedsRefresh,
+  packDestGuide,
   packDestMapPoint,
+  packHaulMapAccent,
   packHaulRouteEnds,
 } from '@shared/pack-dest-guide.ts';
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
@@ -403,10 +405,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
     }
 
-    // G199/G204: trade-pack haul destination + trail path (ArcheAge travel fantasy)
+    // G199/G204/G218: trade-pack haul destination + trail; ring accents near/ready
     const haul = packDestMapPoint(st);
+    const haulGuide = packDestGuide(st);
+    const haulPhase = haulGuide?.phase ?? '';
     const haulEnds = packHaulRouteEnds(st);
     canvas.dataset.haul = haul ? `${haul.to}|${Math.round(haul.x)},${Math.round(haul.z)}` : '';
+    canvas.dataset.haulPhase = haulPhase;
     if (haulEnds && haulRouteNeedsRefresh(haulRoute, haulEnds)) {
       const r0 = performance.now();
       const pts = trailRoute(
@@ -422,31 +427,38 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (!haulEnds) haulRoute = null;
     canvas.dataset.haulRoute = haulRoute ? String(haulRoute.pts.length) : '0';
     if (haulRoute) {
+      const nearish = haulPhase === 'near' || haulPhase === 'ready';
       ctx.save();
-      ctx.setLineDash([5, 6]);
+      ctx.setLineDash(nearish ? [4, 4] : [5, 6]);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(243, 210, 122, 0.85)';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = nearish ? 'rgba(232, 184, 74, 0.95)' : 'rgba(243, 210, 122, 0.85)';
+      ctx.lineWidth = nearish ? 5 : 4;
       ctx.beginPath();
       haulRoute.pts.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Z(q.z)) : ctx.moveTo(X(q.x), Z(q.z))));
       ctx.stroke();
-      ctx.strokeStyle = '#a87830';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = nearish ? '#c49028' : '#a87830';
+      ctx.lineWidth = nearish ? 2.5 : 2;
       ctx.stroke();
       ctx.restore();
     }
     if (haul) {
       const x = X(haul.x);
       const z = Z(haul.z);
-      ctx.strokeStyle = '#c4a15a';
-      ctx.lineWidth = 2.5;
+      const accent = packHaulMapAccent(haulGuide?.phase, t);
+      ctx.strokeStyle = accent.stroke;
+      ctx.lineWidth = accent.lineW;
       ctx.beginPath();
-      ctx.arc(x, z, 12 + 2 * Math.sin(t * 3), 0, Math.PI * 2);
+      ctx.arc(x, z, accent.r, 0, Math.PI * 2);
       ctx.stroke();
+      if (haulPhase === 'ready') {
+        ctx.beginPath();
+        ctx.arc(x, z, 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.fillStyle = '#f3d27a';
       ctx.font = `700 ${Math.round(side / 44)}px system-ui`;
-      ctx.fillText(L('Груз', 'Pack'), x, z - 20);
+      ctx.fillText(L(accent.labelRu, accent.labelEn), x, z - 20);
     }
 
     // G133: COMBAT dungeon doors (8) — purple arch marks so the family can find a run
