@@ -7,7 +7,8 @@
  * build fires to be safe") describes the intended night.
  *
  * Rule (Hardcore only; Family and Classic keep the calm idle wander):
- * - Only the night spawn kinds (mist wisp, shadow leaper, murk swarm), not zone mobs, only at night, only while idle.
+ * - Only the night spawn kinds (mist wisp, shadow leaper, murk swarm; in a grounded world their swaps raccoon, wolf,
+ *   bat — CQ2b), not zone mobs, only at night, only while idle.
  * - The mob drifts toward the nearest awake, targetable member within PROWL_R, at PROWL_PACE × its walk speed,
  *   and its home moves with it (so the territory leash does not pull it back).
  * - It stops at the edge of fire light: where the light (fires, camp, villages, lit lanterns; not the hand lantern)
@@ -20,8 +21,14 @@ import type { GameState } from '../types.ts';
 import { isNight, lightAt, moveToward, type CombatEnv, type MobDef, type MobState, type Pl } from './mobs.ts';
 import { gentle } from './rules.ts';
 import { targetable } from './companions.ts';
+import { GROUNDED_SWAP, isGrounded } from './grounded.ts';
 
 export const PROWL_KINDS: ReadonlySet<string> = new Set(['mist_wisp', 'shadow_leaper', 'murk_swarm']);
+/** CQ2b: in a grounded world the night spawner sends these instead (raccoon, wolf, bat); they prowl the same way. */
+export const GROUNDED_PROWL_KINDS: ReadonlySet<string> = new Set(
+  [...PROWL_KINDS].map((id) => GROUNDED_SWAP[id]).filter((id): id is string => !!id),
+);
+const prowls = (state: GameState, id: string): boolean => PROWL_KINDS.has(id) || (isGrounded(state) && GROUNDED_PROWL_KINDS.has(id));
 export const PROWL_R = 60;
 export const PROWL_NEAR = 6;
 export const PROWL_PACE = 0.6;
@@ -39,7 +46,7 @@ export function prowlStep(
   dt: number,
   env: CombatEnv,
 ): boolean {
-  if (gentle(state) || m.zone || !PROWL_KINDS.has(m.id) || !isNight(state)) return false;
+  if (gentle(state) || m.zone || !prowls(state, m.id) || !isNight(state)) return false;
   // Fire light only: the hand lantern (k < 1, centred on members) must not stop the approach.
   const fire = sources.filter((s) => (s.k ?? 1) >= 1);
   let best: Pl | null = null;
