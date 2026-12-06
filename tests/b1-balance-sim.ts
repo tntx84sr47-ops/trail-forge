@@ -7,7 +7,7 @@
    every melee cooldown with an axe (Hardcore, 18 base). A knocked-out member walks back for 20 s with 30 % health.
    Deterministic: one seeded RNG for the dodge rolls. */
 import { createGame, levelStats } from '../shared/index.ts';
-import type { Game, GameEvent } from '../shared/types.ts';
+import type { Game, GameEvent, GameState } from '../shared/types.ts';
 import { BOSS_DEFS, MECHANICS, hurtBoss, spawnBoss, tickBosses, type BossState } from '../shared/combat/bosses.ts';
 import { MOB_DEFS, hurtMob, inShapeAt, spawnMob, tickMobs, type MobState } from '../shared/combat/mobs.ts';
 import { MELEE_COOLDOWN, meleeStrike } from '../shared/combat/strike.ts';
@@ -27,6 +27,12 @@ export interface Cohort {
   aim?: number;
   /** Hardcore: share of melee cooldowns actually used (moving, dodging, looking). Default 0.7. */
   tempo?: number;
+  /** CQ2: called after every tick with the state and that tick's events (encounter matrix telemetry). */
+  observe?: (state: GameState, events: readonly GameEvent[]) => void;
+  /** CQ2: fight at night (timeOfDay 0.95) — night creatures dissolve in daylight. */
+  night?: boolean;
+  /** CQ2: play the largest pack of a mob instead of the smallest. */
+  bigPack?: boolean;
 }
 export interface FightResult {
   id: string;
@@ -58,7 +64,7 @@ function setup(c: Cohort): { g: Game; ids: string[]; env: { events: GameEvent[];
   const st = g.state;
   st.familyMode = c.mode === 'family';
   st.parental.hardcoreUnlocked = !st.familyMode; // K7: Hardcore = Family off + unlock
-  st.timeOfDay = 0.5;
+  st.timeOfDay = c.night ? 0.95 : 0.5;
   for (let i = 1; i < c.members; i++) g.addPlayer(IDS[i]!, { profile: 'adult', char: 'hero' });
   const ids = [st.activeId, ...IDS.slice(1, c.members)];
   const L = levelStats(c.level);
@@ -125,7 +131,7 @@ export function simMob(id: string, c: Cohort): FightResult {
   const st = g.state;
   const p0 = st.player.position;
   const def = MOB_DEFS[id]!;
-  const n = Math.max(1, def.pack?.[0] ?? 1);
+  const n = Math.max(1, (c.bigPack ? def.pack?.[1] : def.pack?.[0]) ?? 1);
   const mobs: MobState[] = [];
   for (let i = 0; i < n; i++) {
     const m = spawnMob(st, id, p0.x + FIGHT_AT + i, p0.z + i * 0.7, env);
@@ -240,6 +246,7 @@ function run(
       if ((e.type === 'boss' || e.type === 'mob') && (e as { name: string }).name === 'rest') res.rests++;
       if (e.type === 'toast' && e.key === 'toast.knocked_out') kos.add((e as { pid?: string }).pid ?? '');
     }
+    c.observe?.(st, env.events);
     env.events.length = 0;
     // Hardcore: health lost and knock-outs (strikePlayer carries a knocked-out member to camp at 30 %).
     ids.forEach((id, k) => {

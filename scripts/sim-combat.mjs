@@ -4,13 +4,13 @@
    Usage: node scripts/sim-combat.mjs [--seed N]
    Cell: seconds to calm / defeat (∞ = not finished in 15 min); Hardcore adds knock-outs (KO) and health lost. */
 import { build } from 'esbuild';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const root = resolve(import.meta.dirname, '..');
-const out = join(mkdtempSync(join(tmpdir(), 'tf-sim-')), 'sim.mjs');
+mkdirSync(join(root, 'node_modules', '.cache'), { recursive: true });
+const out = join(mkdtempSync(join(root, 'node_modules', '.cache', 'tf-sim-')) /* inside the repo: bundled imports (mistreevous) resolve */, 'sim.mjs');
 await build({
   stdin: { contents: `export * from './tests/b1-balance-sim.ts';`, resolveDir: root, loader: 'ts' },
   bundle: true,

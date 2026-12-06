@@ -7,12 +7,12 @@
    The TS sources are bundled with esbuild (as `npm run build:server` does) into a temp file, then imported. */
 import { build } from 'esbuild';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const root = resolve(import.meta.dirname, '..');
-const out = join(mkdtempSync(join(tmpdir(), 'tf-replay-')), 'replay.mjs');
+mkdirSync(join(root, 'node_modules', '.cache'), { recursive: true });
+const out = join(mkdtempSync(join(root, 'node_modules', '.cache', 'tf-replay-')) /* inside the repo: bundled imports (mistreevous) resolve */, 'replay.mjs');
 await build({
   stdin: {
     contents: `export { RoomSim } from './server/world/room-sim.ts';\nexport { scriptedFight } from './tests/b1-fights.ts';`,
