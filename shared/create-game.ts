@@ -191,6 +191,7 @@ import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
 import { runEarthwork, syncLiveTerrain } from './world/earthworks-hook.ts'; // T-36 WE10c, WE10d
 import { isAbed } from './world/village-day.ts'; // T-36 WQ2
 import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
+import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -1515,6 +1516,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // ==== LEAD begin ==== finished village buildings are solid for the player too (shared/world/player-solids.ts)
       pushOutOfSolids(p.position, state.villages);
       // ==== LEAD end ====
+      // ==== WORLD begin ==== W-A4: never stuck > 2 s (embedded in a footprint / trunk / rock → nearest free spot)
+      unstickTick(p, Math.hypot(p.velocity.x, p.velocity.z) * dt, dt, { villages: state.villages, resources: state.resources, heightAt, wet: villagerWetAt, half });
+      // ==== WORLD end ====
 
       const ground = heightAt(p.position.x, p.position.z);
       const foot = p.crouching ? 0.7 : 1.0;

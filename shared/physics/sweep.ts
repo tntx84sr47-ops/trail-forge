@@ -12,6 +12,7 @@
 import type { Game } from '../index.ts';
 import { SOLID_R } from '../world/village-solids.ts';
 import type { PhysWorld } from './jolt-world.ts';
+import { nudgeSerial } from '../world/unstick.ts';
 
 const WIN = 160;
 const CELL = 1;
@@ -41,6 +42,8 @@ interface Track {
   staticT: number;
   staticSig: string;
   last: { x: number; z: number } | null;
+  /** unstick nudges seen (W-A4): a new one re-places the capsule. */
+  nudge: number;
 }
 
 export interface Sweeper {
@@ -110,7 +113,7 @@ export function createSweeper(world: PhysWorld): Sweeper {
       const foot = p.crouching ? 0.7 : 1.0;
       let t = tracks.get(id);
       if (!t) {
-        t = { hf: 0, statics: [], cx: Number.NaN, cz: Number.NaN, staticT: 0, staticSig: '', last: null };
+        t = { hf: 0, statics: [], cx: Number.NaN, cz: Number.NaN, staticT: 0, staticSig: '', last: null, nudge: nudgeSerial(p) };
         tracks.set(id, t);
         world.addCharacter(id, pos.x, pos.y - foot + 0.05, pos.z);
       }
@@ -128,7 +131,9 @@ export function createSweeper(world: PhysWorld): Sweeper {
       // riding or swimming: the game's own rules; just keep the capsule with the character
       const free = !p.mounted && !p.swimming && !p.inWater;
       const last = t.last;
-      if (!last || !free || Math.hypot(pos.x - last.x, pos.z - last.z) > TELEPORT_M) {
+      const nudged = nudgeSerial(p) !== t.nudge;
+      t.nudge = nudgeSerial(p);
+      if (!last || !free || nudged || Math.hypot(pos.x - last.x, pos.z - last.z) > TELEPORT_M) {
         world.setCharacterPosition(id, pos.x, pos.y - foot + 0.05, pos.z);
         t.last = { x: pos.x, z: pos.z };
         return;
