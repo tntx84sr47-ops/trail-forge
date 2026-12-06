@@ -88,6 +88,8 @@ export function soundGain(n:SoundName):number {
   if(n==='horse-feed'||n==='horse-hurt')return .88;
   // G244: mount/dismiss thud presence (edge mount + toast.horse_dismiss)
   if(n==='horse-mount')return .88;
+  // G245: summon / living-warn snort presence (toast.horse_summon + warn edge)
+  if(n==='horse-snort')return .88;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

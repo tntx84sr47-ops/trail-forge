@@ -11,7 +11,7 @@ describe('G244 horse-mount presence gain', () => {
 
   it('raises horse-mount above generic horse-* / toast floor', () => {
     expect(soundGain('horse-mount')).toBeGreaterThanOrEqual(0.85);
-    expect(soundGain('horse-mount')).toBeGreaterThan(soundGain('horse-snort'));
+    expect(soundGain('horse-mount')).toBe(soundGain('horse-snort'));
     expect(soundGain('horse-mount')).toBe(soundGain('horse-feed'));
     expect(soundGain('horse-mount')).toBeGreaterThan(soundGain('ui-toast'));
   });
