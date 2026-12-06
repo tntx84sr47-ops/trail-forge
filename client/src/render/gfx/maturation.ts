@@ -25,7 +25,7 @@ export function maturationVisual(level:number,origin:MaturationOrigin,chosenAge=
   // Factors relative to the chosen adult mesh dimensions, not a uniform scale on the entire skeleton.
   // Fixed profiles keep their existing rigs unchanged.
   if(origin==='fixed')return {age,height:1,shoulder:1,torso:1,faceMaturity:0,ageDetail:0,voiceMaturity:0,adult:0};
-  const growth=clamp((age-14)/7,0,1);
+  const growth=origin==='new-life-adult'?1:clamp((age-14)/7,0,1);
   const adult=clamp((age-18)/10,0,1);
   return {age,height:lerp(.89,1,growth),shoulder:lerp(.86,1.035,growth),
     torso:lerp(.88,1.025,growth),faceMaturity:clamp((age-14)/14,0,1),
