@@ -13,12 +13,13 @@ import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { rangedHeld } from '../../../shared/combat/ranged.ts';
 import { SLING, inPerfect, masteryOf, spinCharge } from '../../../shared/combat/sling-spin.ts';
+import { drawFrac, isBow, steadiness } from '../../../shared/combat/bow-draw.ts';
 import { registerCombatLayer } from './layers';
 import { slingInput, type Cmd } from './sling-input';
 
 
 /** For tests / e2e (`__tfB1.sling`). */
-export const slingStats = { spinning: false, p: 0, perfect: false, throws: 0, spins: 0, frames: 0 };
+export const slingStats = { spinning: false, p: 0, perfect: false, throws: 0, spins: 0, frames: 0, drawing: false, d: 0, steady: 1, looses: 0 };
 
 const SEG = 40;
 
@@ -29,6 +30,9 @@ export class SlingCharge {
   private readonly group = new THREE.Group();
   private readonly cord: THREE.LineLoop;
   private readonly pouch: THREE.Mesh;
+  private readonly bow = new THREE.Group();
+  private readonly bowString: THREE.Line;
+  private readonly stringMat = new THREE.LineBasicMaterial({ color: 0xe8dcc0 });
   private readonly fwd = new THREE.Vector3();
   private readonly right = new THREE.Vector3();
   private readonly cordMat = new THREE.LineBasicMaterial({ color: 0x8a6a44, transparent: true, opacity: 0.85 });
@@ -43,6 +47,23 @@ export class SlingCharge {
     this.group.name = 'combat:sling';
     scene.add(this.group);
     registerCombatLayer(this.group);
+    // R2 bow: a wooden arc (limbs) and a string pulled back to the nock point
+    const limb: number[] = [];
+    for (let i = 0; i <= 16; i++) {
+      const a = -0.9 + (1.8 * i) / 16;
+      limb.push(0, (Math.sin(a) / Math.sin(0.9)) * 0.15, ((Math.cos(a) - Math.cos(0.9)) / (1 - Math.cos(0.9))) * 0.03); // +z = towards the target
+    }
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(limb, 3));
+    this.bow.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x6b4423 })));
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    this.bowString = new THREE.Line(sg, this.stringMat);
+    this.bow.add(this.bowString);
+    this.bow.visible = false;
+    this.bow.name = 'combat:bow';
+    scene.add(this.bow);
+    registerCombatLayer(this.bow);
   }
 
   /** main.ts hook: how to send commands and whether a Fire button is held. */
@@ -53,16 +74,18 @@ export class SlingCharge {
 
   update(state: GameState, cam?: THREE.Camera): void {
     const tool = state.hotbar[state.hotbarIndex];
-    const sling = tool === 'sling';
+    const sling = tool === 'sling' || isBow(tool); // RANGED-1: both charge on hold
     const held = this.held();
     const cmds = slingInput(this.prev, held, sling, state.player.aiming, !!state.panel);
     for (const c of cmds) {
       if (c.type === 'aim' && c.on) slingStats.spins++;
-      if (c.type === 'fire') slingStats.throws++;
+      if (c.type === 'fire') { if (isBow(tool)) slingStats.looses++; else slingStats.throws++; }
       this.command?.(c);
     }
     this.prev = held && sling;
-    const t = sling && state.player.aiming ? rangedHeld(state) : -1;
+    const held2 = sling && state.player.aiming ? rangedHeld(state) : -1;
+    this.updateBow(state, isBow(tool) ? held2 : -1, cam);
+    const t = isBow(tool) ? -1 : held2;
     slingStats.spinning = t >= 0;
     this.group.visible = t >= 0;
     if (t < 0) {
@@ -103,7 +126,37 @@ export class SlingCharge {
     this.cordMat.opacity = perfect ? 1 : 0.6 + 0.3 * p;
   }
 
+  /** R2: the drawn bow in front of the camera (left hand), the string pulled back by the draw; warm when steady, red when shaking. */
+  private updateBow(state: GameState, t: number, cam?: THREE.Camera): void {
+    slingStats.drawing = t >= 0;
+    this.bow.visible = t >= 0 && !!cam;
+    if (t < 0 || !cam) {
+      slingStats.d = 0;
+      slingStats.steady = 1;
+      return;
+    }
+    const m = masteryOf(state, state.activeId, 'bow');
+    const d = drawFrac(t, m);
+    const st = steadiness(t, m);
+    slingStats.d = d;
+    slingStats.steady = st;
+    cam.getWorldDirection(this.fwd);
+    this.right.set(-this.fwd.z, 0, this.fwd.x).normalize();
+    this.bow.position.copy(cam.position).addScaledVector(this.fwd, 0.6).addScaledVector(this.right, -0.16);
+    this.bow.position.y -= 0.08;
+    this.bow.lookAt(this.bow.position.x + this.fwd.x, this.bow.position.y + this.fwd.y, this.bow.position.z + this.fwd.z);
+    // a little tremble when the arm shakes
+    if (st > 1) this.bow.position.y += Math.sin(t * 40) * 0.004 * (st - 1) * 4;
+    const arr = (this.bowString.geometry.getAttribute('position') as THREE.BufferAttribute).array as Float32Array;
+    const top = 0.15;
+    arr.set([0, top, 0, 0, 0, -0.11 * d, 0, -top, 0]); // the nock pulled back towards the archer
+    this.bowString.geometry.getAttribute('position').needsUpdate = true;
+    this.stringMat.color.setHex(st > 1.02 ? 0xff6a50 : st < 0.56 ? 0xfff6d8 : 0xe8dcc0);
+  }
+
   dispose(): void {
+    this.bow.removeFromParent();
+    this.stringMat.dispose();
     this.group.removeFromParent();
     this.cord.geometry.dispose();
     this.cordMat.dispose();

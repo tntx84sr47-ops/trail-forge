@@ -27,6 +27,7 @@ import { aimVelocity, ballisticOf, stepFlight, trunkHit } from './combat/ballist
 import { aimFoeAt } from './combat/aim-target.ts'; // ==== COMBAT ==== P0-5 reticle on every foe
 import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { slingHasStone, slingSpread, slingThrow } from './combat/sling-spin.ts'; // ==== COMBAT ==== RANGED-1 R1 sling spin
+import { bowArrow, bowLoose, isBow } from './combat/bow-draw.ts'; // ==== COMBAT ==== RANGED-1 R2 bow
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 // ==== COMBAT end ====
 import {
@@ -1301,6 +1302,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         stepFlight(pr, ballisticOf(pr.tool), state.wind, dt); // ==== COMBAT ==== C-B3 per-tool drag / wind (no tool = legacy)
         if (trunkHit(state, pr, dt, heightAt, pending)) { state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== C-B2a tree trunks stop shots
         if (pr.sling) { if (slingStone(state, pr, { events: pending, heightAt }) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== a stone: sling hit, scares animals, never captures
+        if (pr.tool === 'bow') { if (bowArrow(state, pr, { events: pending, heightAt }) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== RANGED-1 R2 an arrow: blunt (gentle) / harm (Hardcore), never captures
         let hit = !!hitMobAt(state, pr.x, pr.y, pr.z, pr.kind === 'net' ? 'net' : 'dart', { events: pending, heightAt });
         if (!hit) for (const a of state.animals) {
           if (a.dead) continue;
@@ -2527,7 +2529,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'aim': {
           const tool = equipped();
           const okAim =
-            tool === 'dart_rifle' || tool === 'net_gun' || tool === 'sling'; // ==== COMBAT ==== RANGED-1: the sling spins in Family too (stagger + calm only)
+            tool === 'dart_rifle' || tool === 'net_gun' || tool === 'sling' || isBow(tool); // ==== COMBAT ==== RANGED-1: sling + bow in every mode (gentle: stagger + calm only)
           state.player.aiming = cmd.on && okAim;
           rangedAim(state, state.player.aiming); // ==== COMBAT ==== P0-4 draw clock
           if (state.player.aiming) state.player.anim = tool === 'dart_rifle' ? 'aim_dart' : 'throw_net';
@@ -2536,7 +2538,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         }
         case 'fire': {
           const tool = equipped();
-          if (state.familyMode && tool && !FAMILY_CAPTURE_TOOLS.includes(tool) && tool !== 'sling') { // ==== COMBAT ==== RANGED-1 sling = scare / stagger / calm
+          if (state.familyMode && tool && !FAMILY_CAPTURE_TOOLS.includes(tool) && tool !== 'sling' && !isBow(tool)) { // ==== COMBAT ==== RANGED-1 sling / blunt arrows = scare / stagger / calm
             pending.push({ type: 'toast', key: 'toast.family_safe' });
             break;
           }
@@ -2545,6 +2547,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (tool === 'sling' && !slingHasStone(state, pending)) { state.player.aiming = false; break; } // ==== COMBAT ==== RANGED-1 stones (Family: free)
           if (!throwUse(state, tool, pending)) { state.player.aiming = false; break; } // ==== COMBAT ==== a throw wears a crafted sling/lasso; broken = no throw (Family: still works)
           const sling1 = tool === 'sling' ? slingThrow(state, pending) : null; // ==== COMBAT ==== RANGED-1 spin -> speed, cone, power
+          const bow1 = isBow(tool) ? bowLoose(state, pending) : null; if (isBow(tool) && !bow1) break; // ==== COMBAT ==== RANGED-1 R2 draw -> loose (under 0.3 / no arrows: nothing spent)
           rangedShot(state, tool); // ==== COMBAT ==== P0-4 the reload starts
           const p = state.player;
           if (tool === 'lasso') {
@@ -2566,14 +2569,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           // Ballistic dart/net with gravity + wind (not hitscan)
-          const speed = sling1 ? sling1.speed : rangedSpeed(tool); // ==== COMBAT ==== P0-4 data/ranged.json; RANGED-1 sling speed from the spin
+          const speed = sling1 ? sling1.speed : bow1 ? bow1.speed : rangedSpeed(tool); // ==== COMBAT ==== P0-4 data/ranged.json; RANGED-1 sling speed from the spin
           const sf = shotFrom(speed);
-          if (sling1) slingSpread(state, sf, sling1); // ==== COMBAT ==== RANGED-1 seeded cone (mastery, movement)
+          if (sling1 || bow1) slingSpread(state, sf, (sling1 ?? bow1)!); // ==== COMBAT ==== RANGED-1 seeded cone (mastery, movement, steadiness)
           state.projectiles.push({
             id: `prj${uid++}`,
             kind: tool === 'net_gun' ? 'net' : 'dart',
             ...(tool === 'sling' ? { sling: 1 as const } : {}), // ==== COMBAT ==== sling stone
-            ...(sling1 ? { pw: sling1.mul, owner: state.activeId } : {}), // ==== COMBAT ==== RANGED-1 power + thrower (practice)
+            ...(sling1 || bow1 ? { pw: (sling1 ?? bow1)!.mul, owner: state.activeId } : {}), // ==== COMBAT ==== RANGED-1 power + thrower (practice)
             ...(tool ? { tool } : {}), // ==== COMBAT ==== C-B3 ballistics of this tool
             x: sf.x,
             y: sf.y,

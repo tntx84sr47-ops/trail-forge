@@ -180,3 +180,19 @@ in `slingStone`, never `hurt`.
   `__tfB1.sling` (spinning, p, perfect) is the hook for it;
 - not done in R1: noise → notice (§3 "Noise"), stones lying on the ground for pickup, the Family aim reticle (Grok's
   `slingReticle` block still hides it in Family; requested).
+
+**R2 short bow — done** (shared/combat/bow-draw.ts; client visual in client/src/combat/sling-charge.ts):
+- hold Fire = nock and draw, release = loose. Full draw takes 0.9 s at m 0 and 0.5 s at m 1. A loose under 0.3 of
+  the draw puts the arrow back (nothing spent; the gate is `draw` 0.15 s in data/ranged.json, then d ≥ 0.3);
+- holding at full draw steadies the cone to ×0.5 over 0.8 s. After 2.5 s + 1.5 s × m the arm shakes (+0.4/s, up to
+  ×1.5). Speed, cone and power follow the §4 table. The cone is seeded like the sling's, and moving widens it (§5);
+- Hardcore: arrows harm mobs and bosses (`rangedHit`, amount = 32 × d × (0.7 + 0.6 m) × …) and stick in bodies (C-B2c);
+- Family / Classic: blunt arrows calm a mob (Family: stagger + 0.6×, through the gentle sling path). Animals are only
+  scared in every mode (hunting = owner decision);
+- quiver: `blunt_arrow` (gentle) / `arrow` (Hardcore), spent only once ITEMS has the items; until then, and always in
+  Family, it is free. Toast `toast.no_arrows` (RU/EN + kid);
+- visual: a small bow at the left hand in the aim view. The string is pulled back by the draw; it turns warm white when
+  steady and red with a tremble when the arm shakes;
+- **waiting on ITEMS:** the `bow` item (until then nobody can put a bow in the hotbar in a normal game; the e2e puts it in
+  directly), `arrow`, `blunt_arrow`, icons. Requested in coord/inbox-claude.md. Sound: the existing throw sound plays on
+  the loose; a real CC0 string twang is requested from Grok (fx `bow:loose`).
