@@ -188,7 +188,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 45. ~~G234~~ phone market liveops CSS **DONE**  
 46. ~~G235~~ npc-greet presence gain **DONE**  
 47. ~~G236~~ liveops chime gain + minimap pulse **DONE**  
-48. **G237** next Phase D polish — next
+48. ~~G237~~ map-v2 liveops pulse **DONE**  
+49. **G238** next Phase D polish — next
 
 ---
 
