@@ -1054,3 +1054,21 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G366 DONE. Phone ≤420px panel chat-log compact. vitest g366. Next: G367.
 - 2026-12-06 | Claude (lead) | OWNER BUG fixed: Action near a signpost opened the travel window while the finger was still on Action; the orb is hidden under .panel-open and the browser never delivered pointerup, so actionHold stayed true and re-opened the window every frame (no button could close it; owner phone screenshot IMG_1315). Fix: main.ts clears actionHold while any panel is open; hud.ts also ends the hold on lostpointercapture. Regression: tests/e2e/l11-action-hold-signpost.spec.ts (red before, green after, 874x402 real touch). Not fixed: the Signpost window title sits under the HUD stat bars (z-order) and its pn-x is covered by the bag icon at 874x402. Suggestions: Grok re-check other windows opened by a held Action (dialog, trade) and the signpost layout.
+
+- 2026-12-06 | Grok | G367 DONE. farm plant/ready/harvest craft haptic. vitest g367. Next: G368.
+
+- 2026-12-06 | Grok | G368 DONE. ward/family_safe liveops haptic. vitest g368. Next: G369.
+
+- 2026-12-06 | Grok | G369 DONE. adam/jac companion pack haptic. vitest g369. Next: G370.
+
+- 2026-12-06 | Grok | G370 DONE. village trade/deliver pack haptic. vitest g370. Next: G371.
+
+- 2026-12-06 | Grok | G371 DONE. barter/cant_place/labor hit haptic. vitest g371. Next: G372.
+
+- 2026-12-06 | Grok | G372 DONE. music-pad-focus/water/rain soundGain 0.58. vitest g372. Next: G373.
+
+- 2026-12-06 | Grok | G373 DONE. native hit/defeat toast haptics. vitest g373. Next: G374.
+
+- 2026-12-06 | Grok | G374 DONE. village raid/war liveops haptic. vitest g374. Next: G375.
+
+- 2026-12-06 | Grok | G375 DONE. new_game toast level haptic. vitest g375. Next: G376.

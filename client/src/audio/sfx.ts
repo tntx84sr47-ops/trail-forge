@@ -134,6 +134,23 @@ export class Sfx {
     else if(ev.type==='toast'&&ev.key==='toast.rematch_reward')haptics.pulse('capture');
     // G365: save loaded / ready toast → level haptic
     else if(ev.type==='toast'&&(ev.key==='toast.saved'||ev.key==='toast.save_loaded'))haptics.pulse('level');
+    // G367: farm plant/ready/harvest toast → craft haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.farm_plant'||ev.key==='toast.farm_ready'||ev.key==='toast.farm_harvest'))haptics.pulse('craft');
+    // G368: ward / family-safe toast → liveops haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.ward_on'||ev.key==='toast.family_safe'))haptics.pulse('liveops');
+    // G369: Adam / Jac companion toasts → pack haptic (family travel)
+    else if(ev.type==='toast'&&(ev.key==='toast.adam_carry'||ev.key==='toast.adam_down'||ev.key==='toast.adam_far'||ev.key==='toast.jac_follow'||ev.key==='toast.jac_wait'||ev.key==='toast.jac_firstlogin'||ev.key==='toast.jac_play'||ev.key==='toast.jac_already'||ev.key==='toast.jac_no_hardcore'))haptics.pulse('pack');
+    // G370: village trade/deliver/gift/peace toast → pack haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.village_trade'||ev.key==='toast.village_deliver'||ev.key==='toast.village_gift'||ev.key==='toast.village_peace'||ev.key==='toast.village_built'||ev.key==='toast.village_tier'||ev.key==='toast.village_caravan'))haptics.pulse('pack');
+    // G371: barter deny / cant_place / labor_low → hit haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.barter_unfair'||ev.key==='toast.barter_empty'||ev.key==='toast.barter_reserve'||ev.key==='toast.barter_stock'||ev.key==='toast.cant_place'||ev.key==='toast.labor_low'||ev.key==='toast.gather_far'))haptics.pulse('hit');
+    // G373: native combat toast → hit / capture
+    else if(ev.type==='toast'&&(ev.key==='toast.native_hit'||ev.key==='toast.native_hostile'||ev.key==='toast.native_raid'||ev.key==='toast.native_routed'))haptics.pulse('hit');
+    else if(ev.type==='toast'&&(ev.key==='toast.native_defeat'||ev.key==='toast.native_trade'||ev.key==='toast.native_hire'||ev.key==='toast.native_gift'||ev.key==='toast.native_care'))haptics.pulse('capture');
+    // G374: village raid/war toast → liveops haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.village_raid'||ev.key==='toast.village_raid_repel'||ev.key==='toast.village_war'))haptics.pulse('liveops');
+    // G375: new_game toast → level haptic
+    else if(ev.type==='toast'&&ev.key==='toast.new_game')haptics.pulse('level');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}

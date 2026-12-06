@@ -318,7 +318,16 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 175. ~~G364~~ rematch toast haptic **DONE**  
 176. ~~G365~~ save toast haptic **DONE**  
 177. ~~G366~~ phone panel chat CSS **DONE**  
-178. **G367** next Phase D polish — next
+178. ~~G367~~ farm toast haptic **DONE**  
+179. ~~G368~~ ward/family toast haptic **DONE**  
+180. ~~G369~~ companion toast haptic **DONE**  
+181. ~~G370~~ village trade toast haptic **DONE**  
+182. ~~G371~~ barter deny toast haptic **DONE**  
+183. ~~G372~~ focus/water/rain pad presence **DONE**  
+184. ~~G373~~ native toast haptic **DONE**  
+185. ~~G374~~ village raid toast haptic **DONE**  
+186. ~~G375~~ new-game toast haptic **DONE**  
+187. **G376** next Phase D polish — next
 
 ---
 

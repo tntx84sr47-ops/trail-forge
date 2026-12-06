@@ -209,7 +209,16 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 175. ~~G364~~ Rematch toast haptic **DONE**
 176. ~~G365~~ Save toast haptic **DONE**
 177. ~~G366~~ Phone panel chat CSS **DONE**
-178. **G367** Next Phase D polish — next
+178. ~~G367~~ Farm toast haptic **DONE**
+179. ~~G368~~ Ward/family toast haptic **DONE**
+180. ~~G369~~ Companion toast haptic **DONE**
+181. ~~G370~~ Village trade toast haptic **DONE**
+182. ~~G371~~ Barter deny toast haptic **DONE**
+183. ~~G372~~ Focus/water/rain pad presence **DONE**
+184. ~~G373~~ Native toast haptic **DONE**
+185. ~~G374~~ Village raid toast haptic **DONE**
+186. ~~G375~~ New-game toast haptic **DONE**
+187. **G376** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -80,5 +80,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 ## Suggested order (studio-driven)
 
 1. ~~Phase B + C (G173–G189)~~ **DONE**  
-2. ~~G190–G366~~ Phase D travel/audio/liveops + haul near-ready + living-mount feel + village/trade phone chrome **DONE**  
-3. **Phase D** G367 next polish — next
+2. ~~G190–G375~~ Phase D travel/audio/liveops + haul near-ready + living-mount feel + village/trade phone chrome **DONE**  
+3. **Phase D** G376 next polish — next

@@ -151,6 +151,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-pad-tension')return .62;
   // G359: warm/sunset pads a notch above day floor
   if(n==='music-pad-warm'||n==='music-pad-sunset')return .58;
+  // G372: focus/water/rain pads a notch above day floor
+  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .58;
   // G320: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .62;
   // G353: fear call above fauna floor
