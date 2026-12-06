@@ -153,7 +153,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 10. ~~G199~~ pack dest map marker **DONE**  
 11. ~~G200~~ phone pack-chip + mount CSS **DONE**  
 12. ~~G201~~ horse feed/hurt audio **DONE**  
-13. **G202** next Phase D polish — next
+13. ~~G202~~ seasonal toast chime **DONE**  
+14. **G203** next Phase D polish — next
 
 ---
 

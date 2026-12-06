@@ -47,6 +47,8 @@ export const SOUNDS = {
   'tele-circle':[.42,180,90,.55],
   'tele-cone':[.36,620,280,.28,[0,5]],
   'tele-strip':[.55,140,420,.62],
+  // G202: seasonal liveops toast (soft chime, not generic ui-toast)
+  'seasonal-chime':[.55,392,523,.04,[0,4,7]],
 } as const satisfies Record<string,Recipe>;
 export type SoundName=keyof typeof SOUNDS;
 export const SOUND_NAMES=Object.keys(SOUNDS) as SoundName[];
