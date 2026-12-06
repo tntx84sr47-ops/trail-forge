@@ -38,6 +38,7 @@ import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
+import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
@@ -2577,7 +2578,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const def = ITEMS[sel.id] as { tool?: boolean; gear?: string; use?: { hunger?: number; thirst?: number; hp?: number } };
         const kind = def.gear ? 'gear' : def.tool ? 'tool' : def.use ? 'food' : 'res';
         const useLbl = def.use?.hp ? t('inv.heal') : def.use?.thirst ? t('inv.drink') : t('inv.eat');
-        const g = def.gear ? GEAR[sel.id] : undefined;
+        const g = def.gear ? (itemTip(sel).gear ?? GEAR[sel.id]) : undefined; // ==== ITEMS ==== I-C5 graded, bag slots floored (what works)
         const stats = g ? ` · 🛡 ${g.armor ?? 0}%${g.warmth ? ` · 🔥 +${g.warmth}` : ''}${g.bagSlots ? ` · 🎒 +${g.bagSlots}` : ''}` : '';
         const hot = def.tool
           ? `<div class="inv-slots"><span>${t('inv.to_hotbar')}</span>${st.hotbar

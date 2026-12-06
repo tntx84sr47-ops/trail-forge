@@ -93,3 +93,4 @@
 
 | 2026-12-06 | COMBAT | encounter / behaviour matrix (CQ2a) | (method) telemetry over the real sim, same as the K5 balance sim; no library | n/a | 0 | READ | game-analytics SDKs (e.g. GameAnalytics) are online services, rejected by the offline rule; a 150-line observer over the deterministic sim does it |
 | 2026-12-06 | ITEMS | mastery curve proof (I-C3) | — (deterministic replay of our own craft path; no simulation library needed) | — | 0 new | REJECT (nothing to adopt) | uses our jobRoll/craftOdds |
+| 2026-12-06 | ITEMS | gear UI honesty: bag slots shown floored (I-C5) | — (display rule in our own sheet) | — | 0 new | REJECT (nothing to adopt) | one formatting rule |

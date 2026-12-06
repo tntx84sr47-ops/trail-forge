@@ -8,6 +8,7 @@ import { unitWeight } from './weight.ts';
 import { isDurable, itemMax } from './repair.ts';
 import { wearState, type Grade, type WearState } from './quality.ts';
 import type { InvStack } from './types.ts';
+import { gearSheet, type GearKey } from './tool-sheet.ts';
 
 export interface ItemTip {
   id: string;
@@ -46,8 +47,15 @@ export function itemTip(row: Pick<InvStack, 'id' | 'qty'> & { g?: number; dur?: 
     dur,
     max,
     wear: dur !== null && max ? wearState(dur, max) : null,
-    gear: g ? { slot: g.slot, armor: g.armor ?? 0, warmth: g.warmth ?? 0, bagSlots: g.bagSlots ?? 0, mobility: g.mobility ?? 0 } : null,
+    gear: g ? gearNow(row, g) : null,
     use: def.use ? { hunger: def.use.hunger ?? 0, thirst: def.use.thirst ?? 0, hp: def.use.hp ?? 0 } : null,
     quick: def.use ? 'use' : kind === 'gear' ? 'equip' : def.tool ? 'hotbar' : null,
   };
+}
+
+/** I-C5: what this piece gives now (grade × variant × condition, broken = nothing; bag slots floored), as gearSheet shows it. */
+function gearNow(row: { id: string; g?: number; dur?: number; sg?: string }, g: { slot: string; armor?: number; warmth?: number; bagSlots?: number; mobility?: number }) {
+  const sh = gearSheet(row.id, { g: row.g, dur: row.dur, sg: row.sg });
+  const v = (k: GearKey, base = 0) => sh?.stats.find((x) => x.key === k)?.now ?? base;
+  return { slot: g.slot, armor: v('armor'), warmth: v('warmth'), bagSlots: v('bagSlots'), mobility: v('mobility') };
 }
