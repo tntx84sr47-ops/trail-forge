@@ -1001,3 +1001,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G340 DONE. build_refund/far/drag toast hit haptic. vitest g340. Next: G341.
 2026-12-06 | COMBAT (claude5) | OD-2b stage 5: big and distinctive mobs move in their own way, reusing the boss styles at their own size. Raven and bat flap; pike, eel and gator weave; ore beetle and spider scuttle sideways; the boar and the Murk Guardian stomp stiffly; the Murk slug jiggles; the shadow leaper bounds; Artel thugs and drovers swagger. Drifters keep their hover. MOB_STYLE table in client/src/combat/motion.ts, view only | vitest full run green (1963), b1-motion 23 (+2), tsc root + client; e2e b1-boss-styles (+ mob scene), b1-motion, b1-feel, b1-coop-boss; t29-smoke: T29-aim also red on main (Grok noted) | Walk past an ore beetle in a cave: it scuttles sideways at you. A boar trots stiffly and a gator weaves. Shot docs/shots/od2b-mob-styles-before-after.png | Suggestions: 1) style-specific sounds (beetle click on footfalls, boar snort on the wind-up) from the existing A3 bank; 2) WORLD: the same table could drive village animals (chickens = flyer hop, cows = golem); 3) a small per-mob size/scale field in data/mobs.json would let the styles scale with the real body size.
+
+- 2026-12-06 | Grok | G341 DONE. horse-* floor soundGain 0.72. vitest g341. Next: G342.
+
+- 2026-12-06 | Grok | G342 DONE. thunder soundGain 0.38. vitest g342. Next: G343.
+
+- 2026-12-06 | Grok | G343 DONE. craft_queued toast craft haptic. vitest g343. Next: G344.
+
+- 2026-12-06 | Grok | G344 DONE. denial toasts hit haptic. vitest g344. Next: G345.
+
+- 2026-12-06 | Grok | G345 DONE. low-hp-heartbeat soundGain 0.28. vitest g345. Next: G346.

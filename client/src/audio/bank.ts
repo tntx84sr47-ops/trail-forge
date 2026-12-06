@@ -70,8 +70,10 @@ export function soundPriority(n:SoundName):number {
 }
 export function soundGain(n:SoundName):number {
   // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
-  if(n==='low-hp-heartbeat')return .22;
-  if(n==='thunder')return .28;
+  // G345: low-HP heartbeat presence under compressor (still soft)
+  if(n==='low-hp-heartbeat')return .28;
+  // G342: thunder sting presence under compressor
+  if(n==='thunder')return .38;
   if(n==='horse-dash')return .88;
   // G299: telegraph stings a notch louder for phone combat readability
   if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .82;
@@ -153,9 +155,10 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('music-pad-'))return .55;
   // G338: hoof presence under compressor (still below step + living-mount specials)
   if(n.startsWith('hoof-'))return .7;
+  // G341: generic horse-* floor above hoof (specials stay louder via early returns)
+  if(n.startsWith('horse-'))return .72;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
-  if(n.startsWith('horse-'))return .65;
   return .82;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {

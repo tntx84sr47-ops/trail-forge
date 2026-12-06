@@ -109,6 +109,10 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.lock_on'||ev.key==='toast.lock_off'))haptics.pulse('hit');
     // G340: build place feedback toasts → hit haptic
     else if(ev.type==='toast'&&(ev.key==='toast.build_refund'||ev.key==='toast.build_far'||ev.key==='toast.build_drag'))haptics.pulse('hit');
+    // G343: craft queued toast → craft haptic
+    else if(ev.type==='toast'&&ev.key==='toast.craft_queued')haptics.pulse('craft');
+    // G344: denial toasts → hit haptic (pairs with ui-error)
+    else if(ev.type==='toast'&&(ev.key==='toast.bag_full'||ev.key==='toast.need'||ev.key==='toast.locked'||ev.key==='toast.craft_locked'||ev.key==='toast.craft_station'||ev.key==='toast.craft_queue_full'))haptics.pulse('hit');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }

@@ -292,7 +292,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 149. ~~G338~~ hoof presence **DONE**  
 150. ~~G339~~ phone XP pulse CSS **DONE**  
 151. ~~G340~~ build toast haptic **DONE**  
-152. **G341** next Phase D polish — next
+152. ~~G341~~ horse floor presence **DONE**  
+153. ~~G342~~ thunder presence **DONE**  
+154. ~~G343~~ craft queued haptic **DONE**  
+155. ~~G344~~ denial toast haptic **DONE**  
+156. ~~G345~~ heartbeat presence **DONE**  
+157. **G346** next Phase D polish — next
 
 ---
 
