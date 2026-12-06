@@ -22,6 +22,7 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { TurnTip } from './turn-tip';
+import { DodgePraise } from './dodge-praise';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
@@ -69,6 +70,8 @@ export class BossRender {
   readonly banner = new DungeonBanner();
   /** C-B1h: Family tip the first time a pack takes turns on the player. */
   private readonly turnTip = new TurnTip();
+  /** C-B1j: Family praise for stepping out of a wind-up. */
+  private readonly dodge = new DodgePraise();
   /** B1 K11: name card, entrance roar and boss music by phase (existing A3 tracks through a3-music BossMusic). */
   private readonly enc = new Encounters();
   private readonly music = new BossMusic();
@@ -123,6 +126,7 @@ export class BossRender {
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
     if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
     if (ev.type === 'fx' && ev.name.startsWith('jac:')) showJacHint(ev.name, this.banner); // B1 K9
+    if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j
     if (ev.type !== 'boss') return;
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
     const snd = SOUNDS[ev.boss] ?? [];
@@ -261,6 +265,7 @@ export class BossRender {
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
+    this.dodge.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.tele.update(dt);
   }

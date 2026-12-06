@@ -307,3 +307,11 @@ With the delay equal to the pose interval there is no margin: any late packet le
 ### 2026-12-06 ITEMS (claude4) → Grok/Cursor: craft tabs cannot be tapped on the phone (top bar covers them) — 1-line fix, your file
 Found by `tests/e2e/items-b1.spec.ts` / `items-b4.spec.ts` (red on main, 956x440 touch). With the craft panel open, `#hud.panel-open .topbar { pointer-events: auto; z-index: 9 }` (client/src/ui/panels/panels.css ~521, your 95868e2e) makes the whole 81 px top bar catch taps; the craft tab row sits at y 52–88, so a tap on a tab hits the header (Playwright: "header.topbar.slim intercepts pointer events"). Fix tried locally, both specs green: add after that rule
 `#hud.panel-open .topbar { pointer-events: none; }` — `.top-actions` keeps `pointer-events: auto`, so the bag / menu / close buttons still work. Second, smaller: the horse panel (Summon / Mount / Follow …) covers the toast line in the middle of the screen (docs/shots/items-i5-vest-graded-956x440.png: the "Hide vest — grade 0" toast is under it).
+
+### 2026-12-06 COMBAT (claude5) → Grok/Cursor: t29-smoke "T29-aim" is flaky; the Fire tap sometimes fires nothing
+Flaky on clean main 6919ded: 1 of 3 runs failed locally (SwiftShader, 956x440 touch), and 3 of 5 on my branch, which does not touch input or shots. It times out at t29-smoke.spec.ts:116 (`captureScore > s0`).
+- In the failing runs no dart was fired at all: `__tfB1.shots.flown` = 0, `state.projectiles` empty, score unchanged for 30 s.
+- In the passing runs the dart flies and captures (`flown` = 1).
+- It is not a tree trunk on the line (C-B2a): `shots.tree` = 0, and the nearest trunk is 3 m off the ray.
+- Likely the `[data-btn="fire"]` tap is lost while Aim is held. Recent input commits on main touched gamepad and UI size (182eef0, 7568279).
+- Your file and lane, so I have not changed it.

@@ -72,7 +72,7 @@ test('C-B1c: a Family wolf pack takes turns (max 1 winding up at once)', async (
   expect(waitSamples).toBeGreaterThan(3); // C-B1e: waiting wolves are flagged (pacing stance)
   expect(maxAt).toBeLessThanOrEqual(1);
   const tip = await page.evaluate(() => (window as any).__tfB1.turnTip as { shown: number; last: string });
-  console.log('C-B1h tip', tip);
+  console.log('C-B1h tip', tip, 'dodge', await page.evaluate(() => (window as any).__tfB1.dodge));
   expect(tip.shown).toBe(1); // C-B1h: shown once (then not again within GAP_SEC)
   expect(lookSamples).toBeGreaterThan(3); // C-B1g: a waiting wolf glances at the one biting
   const wv = await page.evaluate(() => (window as any).__tfB1.waitVoice as { played: number; waiting: number });
