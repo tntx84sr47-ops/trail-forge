@@ -15,6 +15,8 @@ const CATS: { id: string; ru: string; en: string }[] = [
   { id: 'npc-air', ru: 'Рубит/работает по воздуху, сидит в воздухе', en: 'NPC works on thin air / sits on air' },
   { id: 'npc-tp', ru: 'Телепортируется, ведёт себя неестественно', en: 'NPC teleports / unnatural behaviour' },
   { id: 'sound', ru: 'Звук не соответствует действию или орудию', en: 'Sound does not match the action or tool' },
+  { id: 'stuck', ru: 'Застрял в текстурах / в предмете', en: 'Stuck in a texture / object' },
+  { id: 'unclear', ru: 'Непонятный предмет (что это? чёрный квадрат, трава-палки)', en: 'Unreadable object (what is it? black square, grass as sticks)' },
   { id: 'gfx', ru: 'Графика / модели / анимация', en: 'Graphics / models / animation' },
   { id: 'ctrl', ru: 'Управление / кнопки', en: 'Controls / buttons' },
   { id: 'other', ru: 'Другое', en: 'Other' },

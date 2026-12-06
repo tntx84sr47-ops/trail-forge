@@ -353,3 +353,7 @@ Owner report, verbatim points; each needs a repro + fix + test, one PR each, rep
 5. Purple creatures: the aim reticle never turns red on them. Reticle must react to every hostile/target (red = hittable, other colours for friendly/calm-able); check their hit-test layer.
 6. Distant DOORS flicker like a strobe (appear/disappear). Probably LOD/culling/instancing at distance: WORLD/ChatGPT check client/src/render (doors, village building LOD); COMBAT only if it is mob/boss related. Add hysteresis to the cull distance.
 Owner QA now has an in-game QA button; ask Viktor for reports.
+
+## 2026-12-06 LEAD: owner playtest, world/art readability (ask WORLD claude3 + ChatGPT art)
+- Hero often gets STUCK in textures/objects. WORLD: collision audit (trees, rocks, buildings, props, terrain seams); a safe auto-unstick (after ~2 s of input with no movement, nudge to the nearest free spot) and a regression test with the QA flag data. The QA button now has 'Stuck' and 'Unreadable object' categories with player position, send reports to Lead.
+- Objects are unreadable: cannot tell a suitcase from a crocodile, a rock from a black square; grass looks like sticks. ChatGPT art: silhouette/colour pass on animals, rocks, props, grass (readable at phone size 956x440), no black placeholder quads; list the offenders from reports. Missing/failed asset must show a clearly visible fallback (never a black square).
