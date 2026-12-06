@@ -494,7 +494,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 351. ~~G540~~ deer/lizard/bird presence **DONE**  
 352. ~~G541~~ tension pad presence **DONE**  
 353. ~~G542~~ fear/wolf/croc presence **DONE**  
-354. **G543** next Phase D polish — next
+354. ~~G543~~ phone hint-miss CSS **DONE**  
+355. ~~G544~~ phone presence-badge CSS **DONE**  
+356. ~~G545~~ phone goal-only CSS **DONE**  
+357. ~~G546~~ phone tut-skip CSS **DONE**  
+358. ~~G547~~ phone cmap-actions CSS **DONE**  
+359. ~~G548~~ travel pads presence **DONE**  
+360. ~~G549~~ day pad presence **DONE**  
+361. ~~G550~~ spot floor presence **DONE**  
+362. ~~G551~~ bed floor presence **DONE**  
+363. ~~G552~~ animal-small presence **DONE**  
+364. **G553** next Phase D polish — next
 
 ---
 

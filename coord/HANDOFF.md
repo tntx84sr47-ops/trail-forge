@@ -1406,3 +1406,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G541 DONE. music-pad-tension soundGain 0.64. vitest g541. Next: G542.
 
 - 2026-12-06 | Grok | G542 DONE. fear/wolf/croc soundGain 0.8. vitest g542. Next: G543.
+
+- 2026-12-06 | Grok | G543 DONE. Phone hint-miss/craft. vitest g543. Next: G544.
+
+- 2026-12-06 | Grok | G544 DONE. Phone presence-badge. vitest g544. Next: G545.
+
+- 2026-12-06 | Grok | G545 DONE. Phone goal-only glyph. vitest g545. Next: G546.
+
+- 2026-12-06 | Grok | G546 DONE. Phone tut-skip thumb-tall. vitest g546. Next: G547.
+
+- 2026-12-06 | Grok | G547 DONE. Phone cmap-actions thumb-safe. vitest g547. Next: G548.
+
+- 2026-12-06 | Grok | G548 DONE. travel pads soundGain 0.6. vitest g548. Next: G549.
+
+- 2026-12-06 | Grok | G549 DONE. music-pad-day soundGain 0.58. vitest g549. Next: G550.
+
+- 2026-12-06 | Grok | G550 DONE. spot-* floor soundGain 0.7. vitest g550. Next: G551.
+
+- 2026-12-06 | Grok | G551 DONE. bed floor 0.74 / cicadas 0.78. vitest g551. Next: G552.
+
+- 2026-12-06 | Grok | G552 DONE. animal-small soundGain 0.74. vitest g552. Next: G553.

@@ -234,7 +234,16 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 .hint-empty { opacity: .45; }
 .hint-miss { opacity: .85; font-size: 10px; }
 .hint-ok { color: #2a7a3a; }
+/* G543: phone — craft hint miss/ok readable in cloud */
+@media (max-width: 420px) {
+  .hint-miss { font-size: 11px; }
+  .hint-craft { width: 28px; height: 28px; font-size: 15px; }
+}
 .goal-only { font-size: 18px; line-height: 1; }
+/* G545: phone — goal-only glyph clears cloud chrome */
+@media (max-width: 420px) {
+  .goal-only { font-size: 16px; }
+}
 /* Chat speech — different shape from craft cloud; fades via state.until */
 .speech-bubble {
   position: absolute; transform: translate(-50%, -100%);
@@ -268,6 +277,13 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 .presence-badge {
   position: absolute; transform: translate(-50%, -100%);
   font-size: 14px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.55));
+}
+/* G544: phone — presence badge readable over characters */
+@media (max-width: 420px) {
+  .presence-badge { font-size: 13px; }
+  .presence-tri {
+    border-left-width: 6px; border-right-width: 6px; border-bottom-width: 10px;
+  }
 }
 
 html, body, #app, #hud, #game-canvas {
@@ -415,6 +431,12 @@ html, body, #app, #hud, #game-canvas {
 .tut-skip {
   margin-left: 10px; border: 1px solid rgba(255,255,255,.28); background: rgba(0,0,0,.35);
   color: var(--ink); border-radius: 999px; padding: 4px 10px; font: 600 12px Outfit, sans-serif;
+}
+/* G546: phone — tutorial skip stays thumb-tall */
+@media (max-width: 420px) {
+  .tut-skip {
+    min-height: 36px; padding: 6px 12px; font-size: 12px; margin-left: 6px;
+  }
 }
 .perf-hud {
   position: absolute; left: max(8px, env(safe-area-inset-left));
@@ -835,6 +857,14 @@ html, body, #app, #hud, #game-canvas {
   .cmap-costs { margin: 2px 0 4px; padding-left: 12px; max-height: 3.6em; font-size: 11px; }
 }
 .cmap-actions { margin-top: 4px; position: sticky; bottom: 0; background: rgba(8,12,10,.96); padding-top: 4px; }
+/* G547: phone — craftmap sticky actions thumb-safe */
+@media (max-width: 420px) {
+  .cmap-actions {
+    padding-top: 6px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  .cmap-actions button { min-height: 44px; font-size: 13px; }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   .panel { max-height: 78vh; top: 6%; width: min(520px, 94vw); }
   .craftmap-sheet { max-height: min(74vh, 300px); }

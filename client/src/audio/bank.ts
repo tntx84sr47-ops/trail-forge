@@ -148,22 +148,22 @@ export function soundGain(n:SoundName):number {
   if(n==='spot-shore')return .74;
   // G404/G538: campfire spot a notch above generic diegetic spots
   if(n==='spot-fire')return .74;
-  // G318: diegetic spot ambience presence under compressor
-  if(n.startsWith('spot-'))return .68;
-  // G460/G539: bed cicadas a notch above bed-night floor
-  if(n==='bed-cicadas')return .76;
-  // G319: night bed cicada/chirp presence under compressor
-  if(n.startsWith('bed-'))return .72;
+  // G318/G550: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .7;
+  // G460/G539/G551: bed cicadas a notch above bed-night floor
+  if(n==='bed-cicadas')return .78;
+  // G319/G551: night bed cicada/chirp presence under compressor
+  if(n.startsWith('bed-'))return .74;
   // G352/G541: tension pad above day/night pads for combat readability
   if(n==='music-pad-tension')return .64;
-  // G359: warm/sunset pads a notch above day floor
-  if(n==='music-pad-warm'||n==='music-pad-sunset')return .58;
-  // G372: focus/water/rain pads a notch above day floor
-  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .58;
-  // G403: night pad a notch above day floor (campfire travel)
-  if(n==='music-pad-night')return .58;
-  // G453: day pad a hair above generic pad floor (travel readability)
-  if(n==='music-pad-day')return .56;
+  // G359/G548: warm/sunset pads a notch above day floor
+  if(n==='music-pad-warm'||n==='music-pad-sunset')return .6;
+  // G372/G548: focus/water/rain pads a notch above day floor
+  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .6;
+  // G403/G548: night pad a notch above day floor (campfire travel)
+  if(n==='music-pad-night')return .6;
+  // G453/G549: day pad a hair above generic pad floor (travel readability)
+  if(n==='music-pad-day')return .58;
   // G320/G482/G530: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .68;
   // G353/G542: fear call above fauna floor
@@ -198,8 +198,8 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-bird')return .76;
   // G454/G540: deer call a notch above fauna floor (forest travel)
   if(n==='animal-deer')return .76;
-  // G499: animal-small a notch above fauna floor
-  if(n==='animal-small')return .72;
+  // G499/G552: animal-small a notch above fauna floor
+  if(n==='animal-small')return .74;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324/G518: footstep presence above hoof floor (mounted stays quieter)

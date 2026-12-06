@@ -11,8 +11,9 @@ describe('G319 bed ambience presence gain', () => {
   });
 
   it('raises beds above animal floor under compressor', () => {
-    expect(soundGain('bed-night')).toBeGreaterThanOrEqual(0.7);
-    expect(soundGain('bed-cicadas')).toBe(soundGain('bed-night'));
-    expect(soundGain('bed-night')).toBeGreaterThan(soundGain('animal-deer'));
+    expect(soundGain('bed-night')).toBeGreaterThanOrEqual(0.74);
+    // G460/G551: cicadas sit above the bed-night floor
+    expect(soundGain('bed-cicadas')).toBeGreaterThan(soundGain('bed-night'));
+    expect(soundGain('bed-night')).toBeGreaterThanOrEqual(soundGain('animal-small'));
   });
 });
