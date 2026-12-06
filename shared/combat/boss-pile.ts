@@ -21,12 +21,13 @@ export const PILE_RING = 2.4;
  * Tosses `r.items` and `r.gear` out of the boss at (x, z) for player `pid`. Returns the number of piles.
  * `heightAt` grounds every pile.
  */
-export function dropBossPile(state: GameState, pid: string, r: BossReward, x: number, z: number, heightAt: (x: number, z: number) => number, events: GameEvent[]): number {
+export function dropBossPile(state: GameState, pid: string, r: BossReward, x: number, z: number, heightAt: (x: number, z: number) => number, events: GameEvent[], tag = ''): number {
   const drops = (state.drops ??= []);
   const n = r.items.length + (r.gear ? 1 : 0);
   if (!n) return 0;
   const fy = heightAt(x, z) + 2;
-  const tick = state.tickNo ?? 0;
+  // CQ4: the boss id in the pile id — two bosses finished on the same tick gave the same `bp<tick>_<i>` ids
+  const tick = `${state.tickNo ?? 0}${tag ? `_${tag}` : ''}`;
   const at = (i: number) => {
     const a = (i / n) * Math.PI * 2 + 0.4;
     const px = x + Math.cos(a) * PILE_RING, pz = z + Math.sin(a) * PILE_RING;
