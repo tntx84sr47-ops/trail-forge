@@ -65,6 +65,19 @@ describe('GX2 mobile UX tokens', () => {
     expect(css).toMatch(/\.tf-board-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-l2\)/);
     expect(css).toMatch(/\.tf-parcel-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-l3\)/);
     expect(css).toMatch(/\.tf-family-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-l4\)/);
+    expect(css).toMatch(/\.w1-crate-chip\s*\{[^}]*bottom:\s*var\(--tf-chip-crate\)/);
+  });
+
+  it('wires docks and center overlays to shared tokens', () => {
+    const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
+    expect(css).toMatch(/\.tf-chat-dock\s*\{[\s\S]*?bottom:\s*var\(--tf-dock-chat\)/);
+    expect(css).toMatch(/\.tf-near-dock\s*\{[\s\S]*?top:\s*var\(--tf-dock-near-top\)/);
+    expect(css).toMatch(/\.tf-horse-aa\s*\{[\s\S]*?bottom:\s*var\(--tf-center-aa\)/);
+    expect(css).toMatch(/\.tf-horse-bag\s*\{[\s\S]*?bottom:\s*var\(--tf-center-bag\)/);
+    expect(css).toMatch(/\.tf-spawn-tip\s*\{[\s\S]*?bottom:\s*var\(--tf-center-spawn\)/);
+    expect(css).toMatch(/\.w1-kitbar\s*\{[\s\S]*?bottom:\s*var\(--tf-center-kit\)/);
+    expect(css).toMatch(/\.pn-toast\s*\{[\s\S]*?bottom:\s*var\(--tf-center-toast\)/);
+    expect(css).toMatch(/\.tf-mount\s*\{[\s\S]*?bottom:\s*var\(--tf-mount-bottom\)/);
   });
 
   it('maps every PanelId to a HUD shell', () => {

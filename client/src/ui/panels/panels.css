@@ -98,14 +98,14 @@
 .q1-ch small { display: block; font-size: 13px; opacity: .85; line-height: 1.3; }
 
 /* G47 follow-up / ITEMS: keep Open-crate chip off the toast strip (toasts sit centered above the hotbar). */
-.w1-crate-chip { pointer-events: auto; position: fixed; left: auto; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 92px); transform: none; z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #e6c46e; background: #c4a15a; color: #1b160a; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
-/* G267: phone — crate open chip clears look pad / orbs */
+.w1-crate-chip { pointer-events: auto; position: fixed; left: auto; right: var(--tf-safe-right); bottom: var(--tf-chip-crate); transform: none; z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #e6c46e; background: #c4a15a; color: #1b160a; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G267/GX2: phone — crate open chip clears look pad / orbs */
 @media (max-width: 420px) {
   .w1-crate-chip {
     min-height: 40px;
     padding: 4px 12px;
     font-size: 13px;
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 168px);
+    bottom: var(--tf-chip-crate);
     max-width: min(160px, 42vw);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -119,8 +119,8 @@
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  top: max(8px, env(safe-area-inset-top, 0px));
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  top: var(--tf-safe-top);
+  bottom: var(--tf-safe-bottom);
   transform: translateX(-50%);
   z-index: 55;
   width: min(760px, 96vw);
@@ -205,27 +205,27 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 .w1-plate { position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 999px; background: rgba(8,14,11,.78); border: 1px solid #f3d27a; color: #fff1c9; font: 700 13px Outfit, system-ui, sans-serif; white-space: nowrap; text-shadow: 0 1px 2px #000; }
 .w1-reason { position: absolute; left: 50%; top: calc(max(6px, env(safe-area-inset-top)) + 44px); transform: translateX(-50%); max-width: min(520px, 60vw); padding: 6px 14px; border-radius: 12px; background: rgba(120,24,20,.9); border: 1px solid #ff9a92; font: 600 14px/1.2 Outfit, system-ui, sans-serif; text-align: center; z-index: 30; }
-.tf-kitbar-tip { pointer-events: none; position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 118px); transform: translateX(-50%); max-width: min(92vw, 420px); padding: 8px 12px; border-radius: 12px; background: rgba(12, 18, 14, .92); border: 1px solid rgba(196, 161, 90, .55); color: #f0e6c8; font: 600 13px/1.35 Outfit, system-ui, sans-serif; text-align: center; z-index: 31; }
-/* G271: phone — kit tip sits above the compact kitbar */
+.tf-kitbar-tip { pointer-events: none; position: absolute; left: 50%; bottom: var(--tf-center-kit-tip); transform: translateX(-50%); max-width: min(92vw, 420px); padding: 8px 12px; border-radius: 12px; background: rgba(12, 18, 14, .92); border: 1px solid rgba(196, 161, 90, .55); color: #f0e6c8; font: 600 13px/1.35 Outfit, system-ui, sans-serif; text-align: center; z-index: 31; }
+/* G271/GX2: phone — kit tip sits above the compact kitbar */
 @media (max-width: 420px) {
   .tf-kitbar-tip {
     max-width: min(92vw, 340px);
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 96px);
+    bottom: var(--tf-center-kit-tip);
     padding: 6px 10px;
     font-size: 12px;
   }
 }
 .tf-build-tip { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: rgba(196, 161, 90, .12); border: 1px solid rgba(196, 161, 90, .35); color: #e8d9a8; font: 600 13px/1.35 Outfit, system-ui, sans-serif; }
-.w1-kitbar { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 16px; background: rgba(10,16,12,.94); border: 1px solid #c4a15a; z-index: 30; }
+.w1-kitbar { pointer-events: auto; position: absolute; left: 50%; bottom: var(--tf-center-kit); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 16px; background: rgba(10,16,12,.94); border: 1px solid #c4a15a; z-index: 30; }
 .w1-kitbar b { font-size: 15px; color: #f3d27a; }
 .w1-kitbar button { min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 700 15px Outfit, system-ui, sans-serif; padding: 4px 14px; }
 .w1-kitbar button[data-w1k="place"] { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
-/* G269: phone — build kit bar clears look pad */
+/* G269/GX2: phone — build kit bar clears look pad */
 @media (max-width: 420px) {
   .w1-kitbar {
     gap: 4px;
     padding: 4px 6px;
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 48px);
+    bottom: var(--tf-center-kit);
     max-width: calc(100vw - 12px);
   }
   .w1-kitbar b { font-size: 13px; }
@@ -241,12 +241,12 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .w1-kitcost { max-width: 34vw; font: 600 12px/1.15 Outfit, system-ui, sans-serif; color: #d9e2d0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .w1-kitbar button[data-w1k="place"].lack { opacity: .5; }
 
-.pn-toast { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px); transform: translateX(-50%); z-index: 70; max-width: min(560px, 80vw); padding: 10px 16px; border-radius: 12px; background: rgba(8,14,11,.94); border: 1px solid rgba(255,255,255,.25); font: 600 16px Outfit, system-ui, sans-serif; color: var(--ink, #eef3ea); pointer-events: none; text-align: center; }
-/* G270: phone — panel toast clears look pad */
+.pn-toast { position: fixed; left: 50%; bottom: var(--tf-center-toast); transform: translateX(-50%); z-index: 70; max-width: min(560px, 80vw); padding: 10px 16px; border-radius: 12px; background: rgba(8,14,11,.94); border: 1px solid rgba(255,255,255,.25); font: 600 16px Outfit, system-ui, sans-serif; color: var(--ink, #eef3ea); pointer-events: none; text-align: center; }
+/* G270/GX2: phone — panel toast clears look pad */
 @media (max-width: 420px) {
   .pn-toast {
     max-width: min(340px, calc(100vw - 24px));
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    bottom: var(--tf-center-toast);
     padding: 8px 12px;
     font-size: 14px;
   }
@@ -1042,8 +1042,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-chat-dock {
   pointer-events: auto;
   position: fixed;
-  left: max(8px, env(safe-area-inset-left));
-  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px);
+  left: max(8px, env(safe-area-inset-left, 0px));
+  bottom: var(--tf-dock-chat);
   z-index: 22;
   width: min(260px, 36vw);
   max-width: 36vw;
@@ -1073,15 +1073,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-chat-dock-line b { color: #f3d27a; font-weight: 700; margin-right: 4px; }
 .tf-chat-dock-empty { opacity: .55; font-weight: 600; }
 @media (max-width: 700px) {
-  .tf-chat-dock { width: min(180px, 40vw); max-width: 40vw; font-size: 11px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 132px); }
+  .tf-chat-dock { width: min(180px, 40vw); max-width: 40vw; font-size: 11px; bottom: var(--tf-dock-chat); }
 }
-/* G258: phone — chat peek clears look pad / orbs */
+/* G258/GX2: phone — chat peek clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-chat-dock {
     width: min(148px, 36vw);
     max-width: 36vw;
     font-size: 10px;
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 118px);
+    bottom: var(--tf-dock-chat);
     padding: 6px 8px;
   }
 }
@@ -1090,8 +1090,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-near-dock {
   pointer-events: none;
   position: fixed;
-  left: max(8px, env(safe-area-inset-left));
-  top: calc(max(8px, env(safe-area-inset-top)) + 56px);
+  left: max(8px, env(safe-area-inset-left, 0px));
+  top: var(--tf-dock-near-top);
   z-index: 18;
   display: flex;
   flex-direction: column;
@@ -1110,10 +1110,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   margin: 0;
   max-width: 100%;
 }
-/* G257: phone — near-action dock clears the top vitals strip */
+/* G257/GX2: phone — near-action dock clears the top vitals strip */
 @media (max-width: 420px) {
   .tf-near-dock {
-    top: calc(max(6px, env(safe-area-inset-top)) + 48px);
+    top: var(--tf-dock-near-top);
     max-width: min(148px, 36vw);
     gap: 4px;
   }
@@ -1217,7 +1217,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 78px);
+  bottom: var(--tf-center-aa);
   transform: translateX(-50%);
   z-index: 60;
   display: flex;
@@ -1364,7 +1364,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
     max-width: calc(100vw - 12px);
     gap: 4px;
     padding: 4px 6px;
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 70px);
+    bottom: var(--tf-center-aa);
   }
   .tf-horse-aa-vitals {
     flex-wrap: wrap;
@@ -1387,7 +1387,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px);
+  bottom: var(--tf-center-bag);
   transform: translateX(-50%);
   z-index: 62;
   width: min(520px, calc(100vw - 20px));
@@ -1457,7 +1457,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-horse-bag {
     width: min(100vw - 12px, 520px);
     max-height: min(38vh, 280px);
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 118px);
+    bottom: var(--tf-center-bag);
     padding: 8px 10px;
     font-size: 12px;
   }
@@ -1476,7 +1476,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 132px);
+  bottom: var(--tf-center-spawn);
   transform: translateX(-50%);
   z-index: 120;
   min-height: 44px;
@@ -1494,7 +1494,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 @media (max-width: 420px) {
   .tf-spawn-tip {
     max-width: min(360px, calc(100vw - 24px));
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 108px);
+    bottom: var(--tf-center-spawn);
     min-height: 40px;
     padding: 6px 12px;
     font-size: 13px;
@@ -1510,7 +1510,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: none;
   position: fixed;
   left: 50%;
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 118px);
+  bottom: var(--tf-center-aim);
   transform: translateX(-50%);
   z-index: 125;
   max-width: min(420px, calc(100vw - 24px));
@@ -1531,7 +1531,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   right: calc(88px + env(safe-area-inset-right));
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 168px);
+  bottom: var(--tf-mount-bottom);
   z-index: 120;
   min-width: 64px;
   min-height: 58px;
@@ -1564,7 +1564,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
     padding: 6px 10px;
     font-size: 11px;
     right: calc(72px + env(safe-area-inset-right));
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 148px);
+    bottom: var(--tf-mount-bottom);
   }
   .tf-mount-ico { font-size: 14px; }
 }
