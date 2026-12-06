@@ -14,6 +14,7 @@ import {initAssetLoader,afterFirstFrame} from '../assets/loader';
 import {dismissBoot} from '../ui/art';
 import {fx} from '../render/fx';
 import {installHeightFog} from '../render/atmosphere';
+import {graphicsDeviceProfile} from './device-profile.mjs';
 export async function mountGraphicsLab(){
  const canvas=document.querySelector<HTMLCanvasElement>('#game-canvas')!,ui=document.querySelector<HTMLElement>('#ui-root');if(ui)ui.hidden=true;
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -27,12 +28,13 @@ export async function mountGraphicsLab(){
  const grass=createGrass(game,28000);
  scene.add(terrain,water,grass,forest,createReeds(game,400),createUndergrowth(game,'medium'),createCampProps(game),hero.root);
  let after=true,idx=0,night=false,weather:'clear'|'rain'='clear',ctx={scene,sky,renderer,game,software:false,enabled:true},gfx=new GraphicsArt(ctx);
+ const device=graphicsDeviceProfile(navigator.userAgent,navigator.platform,navigator.maxTouchPoints,innerWidth,innerHeight,devicePixelRatio);
  const spots=pickSpots(game),panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:6px;left:6px;background:#1e2528ed;color:#fff;padding:8px;display:flex;gap:6px;flex-wrap:wrap;font:12px system-ui';
  document.body.append(panel);const button=(t:string,f:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;panel.append(b);return b;};
  let ms:number[]=[],last=0,labelAt=0,revision=0;
  function reset(){ms=[];last=0;revision++;}
  const toggle=button('After',()=>{after=!after;toggle.textContent=after?'After':'Before';ctx.enabled=after;nextGraphics.value=after?1:0;if(after){gfx.dispose();gfx=new GraphicsArt(ctx);}reset();});
- button('Next view',()=>{idx=(idx+1)%spots.length;reset();});button('Day/night',()=>{night=!night;reset();});button('Rain/clear',()=>{weather=weather==='rain'?'clear':'rain';reset();});const status=document.createElement('span');panel.append(status);
+ button('Next view',()=>{idx=(idx+1)%spots.length;reset();});button('Day/night',()=>{night=!night;reset();});button('Rain/clear',()=>{weather=weather==='rain'?'clear':'rain';reset();});const status=document.createElement('span');panel.append(status);const tag=document.createElement('span');tag.textContent=device.os+' · '+device.browser;panel.append(tag);
  function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,art.tiers.medium.dpr));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();}
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;setGrassFade(52,77);resize();addEventListener('resize',resize);
  function frame(now:number){if(last&&now>last){ms.push(now-last);if(ms.length>180)ms.shift();}last=now;const s=spots[idx]!;placeOnSpot(game,s,cam);hero.root.position.set(s.px,game.heightAt(s.px,s.pz),s.pz);hero.root.rotation.y=s.heading;hero.setAnim('idle');hero.update(1/60,cam);
@@ -42,7 +44,7 @@ export async function mountGraphicsLab(){
  // Both modes use same objects, camera and pixel ratio. Restore baseline shadow/frustum/fog on Before.
  if(after)gfx.frame(terrain,water,hero.root.position,'medium',false,grass);else {setGrassArt(grass,false);const c=sky.sun.shadow.camera; c.left=c.bottom=-28;c.right=c.top=28;c.updateProjectionMatrix();sky.sun.shadow.bias=-.0003;sky.sun.shadow.normalBias=.035;if(sky.sun.shadow.mapSize.x!==2048){sky.sun.shadow.map?.dispose();sky.sun.shadow.map=null;sky.sun.shadow.mapSize.set(2048,2048);}const cover=scene.getObjectByName('gfx-near-ground');if(cover)cover.visible=false;}
  updateWind(now/1000,.3,weather,true);renderer.render(scene,cam);
- if(now-labelAt>500){labelAt=now;const mean=ms.reduce((a,b)=>a+b,0)/Math.max(1,ms.length),p95=[...ms].sort((a,b)=>a-b)[Math.max(0,Math.floor(ms.length*.95)-1)]??0;status.textContent=s.name+' '+(mean?Math.round(1000/mean):0)+' fps / p95 '+p95.toFixed(1)+' ms / '+renderer.info.render.calls+' calls';(window as unknown as {__tfGfxLab:unknown}).__tfGfxLab={after,spot:s.name,night,weather,revision,forestReady,forestInstances,p95,frames:ms.length,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};}
+ if(now-labelAt>500){labelAt=now;const mean=ms.reduce((a,b)=>a+b,0)/Math.max(1,ms.length),p95=[...ms].sort((a,b)=>a-b)[Math.max(0,Math.floor(ms.length*.95)-1)]??0;status.textContent=s.name+' '+(mean?Math.round(1000/mean):0)+' fps / p95 '+p95.toFixed(1)+' ms / '+renderer.info.render.calls+' calls';(window as unknown as {__tfGfxLab:unknown}).__tfGfxLab={device,after,spot:s.name,night,weather,revision,forestReady,forestInstances,p95,frames:ms.length,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};}
  requestAnimationFrame(frame);}
  dismissBoot();afterFirstFrame();requestAnimationFrame(frame);
 }
