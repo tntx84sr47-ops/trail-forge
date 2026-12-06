@@ -856,6 +856,9 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-horse-aa-hp.hunger > i {
   background: linear-gradient(90deg, #5a4a28, #c4a050);
 }
+.tf-horse-aa-hp.hunger.warn > i {
+  background: linear-gradient(90deg, #8a4020, #e09040);
+}
 /* G195: trade-pack burden chip on the mount vitals row */
 .tf-horse-aa-pack {
   flex: none;
@@ -869,6 +872,18 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   white-space: nowrap;
 }
 .tf-horse-aa-pack[hidden] { display: none !important; }
+/* G197: living-mount hunger/slow chip */
+.tf-horse-aa-live {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(224, 144, 64, .65);
+  background: rgba(90, 40, 16, .6);
+  color: #f0c090;
+  font: 700 11px Outfit, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.tf-horse-aa-live[hidden] { display: none !important; }
 .tf-horse-bag {
   pointer-events: auto;
   position: fixed;

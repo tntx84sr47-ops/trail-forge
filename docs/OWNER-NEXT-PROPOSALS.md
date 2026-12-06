@@ -80,5 +80,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 ## Suggested order (studio-driven)
 
 1. ~~Phase B + C (G173–G189)~~ **DONE**  
-2. ~~G190–G196~~ impostors · Dash · harvest · quiet · remote gear · pack chip · red-test cleanup **DONE**  
-3. **Phase D** G197 living-mount warn HUD — next
+2. ~~G190–G197~~ impostors · Dash · harvest · quiet · remote gear · pack chip · reds · living-mount warn **DONE**  
+3. **Phase D** G198 next polish — next
