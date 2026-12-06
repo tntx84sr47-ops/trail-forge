@@ -4,6 +4,9 @@
  *   each / total, grade and condition, gear armour / warmth / bag slots, food effect, and what a right click does.
  * - Right click on a bag cell: quick use — eat / drink / heal, wear, or put a tool on the first free hotbar slot.
  * - Crate (crate-ui.ts): Shift + click moves the whole stack; drag a tile to the other column to move the whole stack.
+ * - I-C4 Saddlebag (horse-bag-sheet.ts): the same, both ways; putting in moves as much of the stack as the horse can carry.
+ * - I-C4 the bag / craft / market buttons show their bound key in the hover title ("Backpack (Tab / I)"), read from the
+ *   current bindings at hover time, so a rebind shows at once.
  * Reads only the replicated state and sends the same commands the buttons send. Mounted from items-ui.ts (no hot-file lines).
  */
 import type { Game, InvStack } from '@shared/types.ts';
@@ -11,6 +14,10 @@ import { itemTip, type ItemTip } from '@shared/item-tip.ts';
 import { gearSheet, toolSheet, type GearKey } from '@shared/tool-sheet.ts';
 import type { GameState } from '@shared/types.ts';
 import { contentsOf } from '@shared/container.ts';
+import { tamedHorse } from '@shared/horse-aa.ts';
+import { saddlebagFits } from '@shared/horse-feed.ts';
+import { itemQty } from '@shared/inventory.ts';
+import { codeLabel, loadBindings, type ActionId } from '../../input/bindings.ts';
 import { gradeName } from './items-art.ts';
 import { L, esc, localToast, nameOf } from './text.ts';
 
@@ -141,6 +148,11 @@ function rowOf(g: Game, el: HTMLElement): Row | null {
     const q = (st as { equipQ?: Record<string, { g?: number; dur?: number; sg?: string }> }).equipQ?.[sl as string] ?? {};
     return { id, qty: 1, ...q };
   }
+  if (el.dataset.hb === 'put' || el.dataset.hb === 'take') {
+    const id = el.dataset.id ?? '';
+    const qty = el.dataset.hb === 'take' ? itemQty(tamedHorse(st)?.bag ?? [], id as never) : itemQty(st.inventory, id as never);
+    return id ? { id: id as Row['id'], qty: Math.max(1, qty) } : null;
+  }
   const putu = el.dataset.w1Putu;
   if (putu) return st.inventory.find((r) => r.uid === putu) ?? null;
   const takeu = el.dataset.w1Takeu;
@@ -156,7 +168,7 @@ function rowOf(g: Game, el: HTMLElement): Row | null {
   return null;
 }
 
-const TIP_SEL = '[data-inv],[data-gear],[data-w1-put],[data-w1-take],[data-w1-putu],[data-w1-takeu]';
+const TIP_SEL = '[data-inv],[data-gear],[data-w1-put],[data-w1-take],[data-w1-putu],[data-w1-takeu],#tf-horse-bag [data-hb="put"],#tf-horse-bag [data-hb="take"]';
 const CRATE_TILE = '[data-w1-put],[data-w1-take],[data-w1-putu],[data-w1-takeu]';
 
 /** One tile of the crate sheet moved as a whole stack: switch "per tap" to All, tap, switch back. */
@@ -171,6 +183,48 @@ function moveAll(tile: HTMLElement): void {
   setTimeout(() => (document.querySelector(`#w1-crate [data-w1-qty="${prev}"]`) as HTMLElement | null)?.click(), 0);
 }
 let shiftPass = false;
+
+/** I-C4: hover titles with the bound key. Selector → [action, RU, EN]. */
+const KEY_TITLES: [string, ActionId, string, string][] = [
+  ['[data-act="bag"]', 'inventory', 'Рюкзак', 'Backpack'],
+  ['[data-act="craft"]', 'craft', 'Крафт', 'Craft'],
+  ['[data-m="craft"]', 'craft', 'Крафт', 'Craft'],
+  ['[data-m="market"]', 'market', 'Рынок', 'Market'],
+];
+const KEY_TITLE_SEL = KEY_TITLES.map((k) => k[0]).join(',');
+
+/** "Tab / I" for an action from the current bindings ('' when unbound). */
+export function boundKeys(a: ActionId, keys: Record<string, [string | null, string | null]> = loadBindings().keys): string {
+  return (keys[a] ?? [null, null]).filter((c): c is string => !!c).map((c) => codeLabel(c)).join(' / ');
+}
+
+/** The title a key-hinted button gets, e.g. "Backpack (Tab / I)". */
+export function keyTitle(el: Element, keys?: Record<string, [string | null, string | null]>): string | null {
+  const k = KEY_TITLES.find(([sel]) => el.matches(sel));
+  if (!k) return null;
+  const key = boundKeys(k[1], keys);
+  return key ? `${L(k[2], k[3])} (${key})` : L(k[2], k[3]);
+}
+
+/** I-C4 saddlebag: how many of a tile's stack one "whole stack" move carries (taking: the whole row; putting: what fits). */
+export function saddlebagStackQty(st: GameState, mode: 'put' | 'take', id: string): number {
+  return mode === 'take' ? itemQty(tamedHorse(st)?.bag ?? [], id as never) : saddlebagFits(st, id);
+}
+
+const HB_TILE = '#tf-horse-bag [data-hb="put"],#tf-horse-bag [data-hb="take"]';
+
+/** Click a saddlebag tile as a whole-stack move (the sheet's own handler sends the command with data-qty). */
+function moveAllSaddlebag(g: Game, tile: HTMLElement): void {
+  const mode = tile.dataset.hb as 'put' | 'take';
+  const n = saddlebagStackQty(g.state, mode, tile.dataset.id ?? '');
+  if (n <= 0) return void localToast(L('Лошадь больше не унесёт', 'The horse cannot carry more'));
+  const prev = tile.dataset.qty ?? '1';
+  tile.dataset.qty = String(n);
+  shiftPass = true;
+  tile.click();
+  shiftPass = false;
+  tile.dataset.qty = prev;
+}
 
 export function mountItemsPc(getGame: () => Game): void {
   if (typeof document === 'undefined' || document.getElementById('tf-tip')) return;
@@ -196,7 +250,7 @@ export function mountItemsPc(getGame: () => Game): void {
         if (!row) return hideTip();
         tip.innerHTML =
           tipHtml(row, tipCtx(getGame().state, row.id)) +
-          (el.matches(CRATE_TILE) ? `<div class="q">${L('Shift+клик или перетащить — вся стопка', 'Shift+click or drag — whole stack')}</div>` : '');
+          (el.matches(CRATE_TILE) || el.matches(HB_TILE) ? `<div class="q">${L('Shift+клик или перетащить — вся стопка', 'Shift+click or drag — whole stack')}</div>` : '');
         tipEl = el;
         tip.hidden = false;
       }
@@ -211,6 +265,18 @@ export function mountItemsPc(getGame: () => Game): void {
   );
   document.addEventListener('pointerdown', hideTip, true);
   document.addEventListener('scroll', hideTip, true);
+
+  // I-C4: bound key in the hover title of bag / craft / market (read at hover time: rebinds and language show at once)
+  document.addEventListener(
+    'pointerover',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = (e.target as HTMLElement | null)?.closest?.(KEY_TITLE_SEL) as HTMLElement | null;
+      const t = el && keyTitle(el);
+      if (el && t) el.title = t;
+    },
+    true,
+  );
 
   // right click: quick use from the bag
   document.addEventListener(
@@ -243,6 +309,12 @@ export function mountItemsPc(getGame: () => Game): void {
     'click',
     (e) => {
       if (shiftPass || !e.shiftKey || suppressClick) return;
+      const hb = (e.target as HTMLElement | null)?.closest?.(HB_TILE) as HTMLElement | null;
+      if (hb) {
+        e.stopPropagation();
+        e.preventDefault();
+        return moveAllSaddlebag(getGame(), hb);
+      }
       const tile = (e.target as HTMLElement | null)?.closest?.(CRATE_TILE) as HTMLElement | null;
       if (!tile || !tile.closest('#w1-crate')) return;
       e.stopPropagation();
@@ -259,6 +331,8 @@ export function mountItemsPc(getGame: () => Game): void {
     'pointerdown',
     (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const hb = (e.target as HTMLElement | null)?.closest?.(HB_TILE) as HTMLElement | null;
+      if (hb) return void (drag = { tile: hb, col: hb.closest('.tf-horse-bag-col'), x: e.clientX, y: e.clientY, ghost: null, id: e.pointerId });
       const tile = (e.target as HTMLElement | null)?.closest?.(CRATE_TILE) as HTMLElement | null;
       if (!tile || !tile.closest('#w1-crate')) return;
       drag = { tile, col: tile.closest('.w1-col'), x: e.clientX, y: e.clientY, ghost: null, id: e.pointerId };
@@ -289,8 +363,12 @@ export function mountItemsPc(getGame: () => Game): void {
       drag = null;
       if (!d.ghost) return;
       d.ghost.remove();
-      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.w1-col');
-      if (over && d.col && over !== d.col && d.tile.isConnected) moveAll(d.tile);
+      const saddle = d.tile.matches(HB_TILE);
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(saddle ? '.tf-horse-bag-col' : '.w1-col');
+      if (over && d.col && over !== d.col && d.tile.isConnected) {
+        if (saddle) moveAllSaddlebag(getGame(), d.tile);
+        else moveAll(d.tile);
+      }
       suppressClick = true; // the click that ends the drag is not a tap
       setTimeout(() => (suppressClick = false), 0);
     },
@@ -300,7 +378,7 @@ export function mountItemsPc(getGame: () => Game): void {
   document.addEventListener(
     'click',
     (e) => {
-      if (suppressClick && !shiftPass && (e.target as HTMLElement | null)?.closest?.('#w1-crate')) {
+      if (suppressClick && !shiftPass && (e.target as HTMLElement | null)?.closest?.('#w1-crate,#tf-horse-bag')) {
         e.stopPropagation();
         e.preventDefault();
       }

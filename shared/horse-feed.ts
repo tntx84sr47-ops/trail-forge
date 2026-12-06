@@ -96,6 +96,22 @@ export function horseBagPutItems(state: GameState, item: unknown, qty: unknown, 
   return true;
 }
 
+/**
+ * ITEMS I-C4 — how many of `id` one "whole stack" move into the saddlebag carries: the plain stack in the bag, cut to what
+ * the horse can still carry by the same rules horseBagPutItems checks (player kg table, pack-saddle caps, slot count).
+ * 0 = nothing fits / not allowed. Used by the PC Shift+click / drag in the saddlebag sheet.
+ */
+export function saddlebagFits(state: GameState, id: string): number {
+  const h = tamedHorse(state);
+  if (!h || !canPutInSaddlebag(id)) return 0;
+  const have = plainTotal(state.inventory, id as ItemId);
+  const cap = saddlebagCaps(h);
+  if ((h.bag?.length ?? 0) >= cap.slots && !(h.bag ?? []).some((r) => r.id === id)) return 0;
+  const u = unitWeight(id);
+  if (!(u > 0)) return have;
+  return Math.max(0, Math.min(have, Math.floor((cap.kg + 0.01 - saddlebagKg(h)) / u)));
+}
+
 /** Saddlebag → player bag. */
 export function horseBagTakeItems(state: GameState, item: unknown, qty: unknown, events: GameEvent[]): boolean {
   const h = tamedHorse(state);
