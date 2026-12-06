@@ -16,12 +16,18 @@ describe('crocodiles flee into the water, not over land', () => {
     const outward = Math.atan2(croc.z - lake.z, croc.x - lake.x);
     p.position.x = croc.x + Math.cos(outward) * 1.2; // beside the croc: it bites, then flees
     p.position.z = croc.z + Math.sin(outward) * 1.2;
+    // WORLD (owner request via LEAD): the croc suns right at the waterline, so the dash over the bank is short
+    const { shoreR } = await import('../shared/world/croc-shore.ts');
+    const env = { lake, lakeRadius: ctx.lakeRadius, waterLevel: ctx.waterLevel, heightAt: ctx.heightAt };
+    expect(r0 - shoreR(env, outward), 'its bed is on the bank at the water, not 50 m up').toBeLessThan(4);
+    expect(ctx.heightAt(croc.x, croc.z) - ctx.waterLevel, 'its bed is at most ~1.5 m above the water').toBeLessThan(1.5);
     let sawRun = false;
+    let runTicks = 0;
     let swimTicks = 0;
     let rMin = r0;
     for (let i = 0; i < 500; i++) {
       g.tick(0.1);
-      if (croc.anim === 'run') sawRun = true;
+      if (croc.anim === 'run') { sawRun = true; runTicks++; }
       if (croc.anim === 'swim') {
         swimTicks++;
         expect(croc.y, 'low in the water: below the surface').toBeLessThan(ctx.waterLevel);
@@ -29,7 +35,8 @@ describe('crocodiles flee into the water, not over land', () => {
       rMin = Math.min(rMin, rOf());
     }
     expect(sawRun, 'it dashed over the bank').toBe(true);
-    expect(rMin, 'it went toward the water').toBeLessThan(r0 - 30);
+    expect(runTicks, 'a short dash: in the water within ~3 s').toBeLessThan(30);
+    expect(rMin, 'it swam out toward the middle').toBeLessThan(r0 - 10);
     expect(swimTicks, 'and stayed in it for a while (>= 10 s)').toBeGreaterThan(100);
     // the person leaves: it comes home on foot, slowly
     p.position.x = lake.x + 500;
@@ -41,6 +48,7 @@ describe('crocodiles flee into the water, not over land', () => {
     }
     expect(ranAfter, 'no sprinting over land on the way home').toBe(false);
     expect(croc.fear).toBe(0);
-    expect(rOf()).toBeGreaterThan(85);
+    expect(rOf() - shoreR(env, Math.atan2(croc.z - lake.z, croc.x - lake.x)), 'back on its bank').toBeGreaterThan(-1);
+    expect(ctx.heightAt(croc.x, croc.z) - ctx.waterLevel, 'and still right by the water').toBeLessThan(2);
   });
 });
