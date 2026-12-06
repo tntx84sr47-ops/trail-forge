@@ -294,6 +294,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 /* G158: one systems sheet — kill play chrome while any panel is open */
 #hud.panel-open #tf-horse-aa,
+#hud.panel-open #tf-horse-bag,
 #hud.panel-open #tf-near-dock,
 #hud.panel-open #tf-hero-plate,
 #hud.panel-open #tf-chat-dock,
@@ -776,6 +777,98 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-horse-aa button.hot { background: #5a3a18; border-color: #e6c46e; color: #fff4dc; }
 .tf-horse-aa button:disabled { opacity: .4; }
 .tf-horse-aa button[data-ha="dismiss"] { min-width: 44px; }
+.tf-horse-aa-vitals {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 4px;
+  font: 600 12px Outfit, system-ui, sans-serif;
+  color: #dce6d6;
+}
+.tf-horse-aa-hp {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .45);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+.tf-horse-aa-hp > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #6a3030, #c45a4a);
+}
+.tf-horse-bag {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px);
+  transform: translateX(-50%);
+  z-index: 62;
+  width: min(520px, calc(100vw - 20px));
+  max-height: min(42vh, 320px);
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(12, 16, 12, .88);
+  border: 1px solid rgba(196, 161, 90, .5);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .45);
+  color: #eef3ea;
+  font: 600 13px Outfit, system-ui, sans-serif;
+}
+.tf-horse-bag[hidden] { display: none !important; }
+.tf-horse-bag-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.tf-horse-bag-head strong { flex: 1; font-size: 14px; }
+.tf-horse-bag-head span { opacity: .85; font-size: 12px; }
+.tf-horse-bag-head button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: #2b3a2e;
+  color: #eef3ea;
+}
+.tf-horse-bag-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tf-horse-bag-label {
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .7;
+  margin-bottom: 4px;
+}
+.tf-horse-bag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tf-horse-bag-list button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: #243028;
+  color: #eef3ea;
+  text-align: left;
+  touch-action: manipulation;
+}
+.tf-horse-bag-list button small { opacity: .75; font-weight: 500; }
+.tf-horse-bag-empty { margin: 8px 0; opacity: .55; font-weight: 500; }
 
 /* G153: sleeping-mat respawn tip */
 .tf-spawn-tip {

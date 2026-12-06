@@ -37,17 +37,26 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 ## 4. Horse as a living mount
 
-**Shipped:** HP, saddlebag, Dash→gallop, denser hoof (G159), Dash whoosh (G160).
+**Shipped:** HP, saddlebag (8 slots / 40 kg), Dash→gallop, denser hoof (G159), Dash whoosh (G160).
 
-**Still:** mounted jump; bag UI sheet; hunger/stamina; Hardcore damage only; pack vs saddlebag.
+**Shipped G162:** mounted jump (vy 8.6); **Сумка** sheet (put/take + weight meter); HP bar on mount chrome.
 
-## 5. Graphics → AA / Rust
+**Still:** hunger/stamina meters; Hardcore-only mount damage; pack vs saddlebag split; gallop animation blend polish.
 
-**Shipped G157 budgets.** **Still:** `ultra` tier, PBR cloth/metal, village LODs, wetness.
+## 5. Graphics → ArcheAge / Rust
 
-## Free iPhone
+**Shipped G157 budgets.** Owner wants AA/Rust ceiling — see graphics canvas this run.
 
-Safari → Share → Add to Home Screen (`manifest.webmanifest` + `pwa.ts`). No $99 needed to play your own build.
+**Serious next (raise quality limits):**
+1. **`ultra` tier** — DPR 2, shadows 2048, grass/tree draw distances ×1.6, SSAO-lite or contact shadows.
+2. **Material pass** — PBR roughness/metal maps on cloth, iron tools, hide, bark (stop flat MeshStandard colors).
+3. **Village / camp LODs** — mid meshes at 40 m, impostors 80 m; keep hero/gear full detail to 25 m.
+4. **Wetness + time-of-day** — rain darkens ground + specular; golden hour / blue hour graded fog.
+5. **Post** — mild ACES tonemap + local contrast (not bloom spam).
+
+## Free iPhone (no Apple $99)
+
+Already a **PWA**: Safari → Share → **На экран «Домой»**. `manifest.webmanifest` + service worker. Plays full-screen without App Store. No paid developer account required to install *your own* web app this way.
 
 ## Suggested order
 

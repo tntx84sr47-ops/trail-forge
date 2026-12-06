@@ -28,6 +28,8 @@ export const AA_HORSE = {
   maxHp: 100,
   bagSlots: 8,
   bagWeightMax: 40,
+  /** G162: mounted vault impulse is applied in create-game; this is the documented height cue. */
+  jumpVy: 8.6,
 } as const;
 
 export function ensureHorseAa(h: HorseState): void {

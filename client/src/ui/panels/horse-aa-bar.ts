@@ -1,28 +1,44 @@
 /**
- * G150: ArcheAge-style mount control bar — Summon, Mount/Dismount, Follow/Stay, Dash.
+ * G150/G162: ArcheAge-style mount bar — Summon, Mount, Follow/Stay, Dash, Bag, HP.
  */
 import type { Game } from '@shared/types.ts';
 import { AA_HORSE, canHorseDash, ensureHorseAa, tamedHorse } from '@shared/horse-aa.ts';
 import { getLocale, t } from '../../i18n';
 import { L, esc } from './text.ts';
+import { mountHorseBagSheet } from './horse-bag-sheet.ts';
 
 export interface HorseAaBarUi {
   update(game: Game): void;
 }
 
 export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAaBarUi {
+  const bagSheet = mountHorseBagSheet(root, getGame);
   const bar = document.createElement('div');
   bar.id = 'tf-horse-aa';
   bar.className = 'tf-horse-aa';
   bar.hidden = true;
   bar.innerHTML = `
+    <div class="tf-horse-aa-vitals" data-ha="vitals" hidden>
+      <span data-ha="hp-label"></span>
+      <div class="tf-horse-aa-hp"><i data-ha="hp-fill"></i></div>
+      <span data-ha="bag-label"></span>
+    </div>
     <button type="button" data-ha="summon"></button>
     <button type="button" data-ha="ride"></button>
     <button type="button" data-ha="mode"></button>
     <button type="button" data-ha="dash"></button>
+    <button type="button" data-ha="bag"></button>
     <button type="button" data-ha="dismiss" title="x">✕</button>`;
   root.appendChild(bar);
-  const [bSum, bRide, bMode, bDash] = Array.from(bar.querySelectorAll('button')) as HTMLButtonElement[];
+  const bSum = bar.querySelector('[data-ha="summon"]') as HTMLButtonElement;
+  const bRide = bar.querySelector('[data-ha="ride"]') as HTMLButtonElement;
+  const bMode = bar.querySelector('[data-ha="mode"]') as HTMLButtonElement;
+  const bDash = bar.querySelector('[data-ha="dash"]') as HTMLButtonElement;
+  const bBag = bar.querySelector('[data-ha="bag"]') as HTMLButtonElement;
+  const vitals = bar.querySelector('[data-ha="vitals"]') as HTMLElement;
+  const hpFill = bar.querySelector('[data-ha="hp-fill"]') as HTMLElement;
+  const hpLabel = bar.querySelector('[data-ha="hp-label"]') as HTMLElement;
+  const bagLabel = bar.querySelector('[data-ha="bag-label"]') as HTMLElement;
 
   bar.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest('[data-ha]') as HTMLElement | null;
@@ -40,7 +56,11 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       ensureHorseAa(h);
       g.command({ type: 'horseMode', mode: h.follow === 'stay' ? 'follow' : 'stay' });
     } else if (act === 'dash') g.command({ type: 'horseDash' });
-    else if (act === 'dismiss') g.command({ type: 'horseDismiss' });
+    else if (act === 'bag') bagSheet.setOpen(!bagSheet.open);
+    else if (act === 'dismiss') {
+      bagSheet.setOpen(false);
+      g.command({ type: 'horseDismiss' });
+    }
   });
 
   let sig = '';
@@ -48,16 +68,19 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
     update(g) {
       if (g.state.panel || g.state.dialog) {
         bar.hidden = true;
+        bagSheet.setOpen(false);
         return;
       }
       // G153: never cover quest choice cards / toasts while a story scene is up
       if (g.state.quests?.scenes?.length) {
         bar.hidden = true;
+        bagSheet.setOpen(false);
         return;
       }
       const h = tamedHorse(g.state);
       if (!h) {
         bar.hidden = true;
+        bagSheet.setOpen(false);
         return;
       }
       ensureHorseAa(h);
@@ -67,10 +90,15 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       // Only when mounted or next to a summoned horse (COMBAT: was covering toasts/choices)
       if (!mounted && (!h.summoned || d > 14)) {
         bar.hidden = true;
+        bagSheet.setOpen(false);
         return;
       }
       bar.hidden = false;
+      bagSheet.update(g);
       const dash = canHorseDash(g.state);
+      const hp = Math.max(0, h.hp ?? AA_HORSE.maxHp);
+      const maxHp = h.maxHp ?? AA_HORSE.maxHp;
+      const bagW = Math.round((h.bagWeight ?? 0) * 10);
       const next = [
         getLocale(),
         mounted ? 1 : 0,
@@ -80,9 +108,21 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         Math.round(h.dashT ?? 0),
         dash.ok ? 1 : 0,
         d < AA_HORSE.mountRange ? 1 : 0,
+        Math.round(hp),
+        bagW,
+        bagSheet.open ? 1 : 0,
       ].join('|');
       if (next === sig) return;
       sig = next;
+
+      vitals.hidden = false;
+      const pct = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+      hpFill.style.width = `${Math.round(pct * 100)}%`;
+      hpLabel.textContent = L(`HP ${Math.round(hp)}`, `HP ${Math.round(hp)}`);
+      bagLabel.textContent = L(
+        `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} кг`,
+        `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} kg`,
+      );
 
       bSum.textContent = h.summoned ? L('Позвать', 'Summon') : L('Призвать', 'Summon');
       bSum.disabled = !!h.summoned && d <= AA_HORSE.mountRange + 0.5 && !mounted;
@@ -100,6 +140,8 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
             : L('Рывок', 'Dash');
       bDash.disabled = !dash.ok;
       bDash.classList.toggle('hot', (h.dashT ?? 0) > 0);
+      bBag.textContent = L('Сумка', 'Bag');
+      bBag.classList.toggle('on', bagSheet.open);
       void esc;
       void t;
     },

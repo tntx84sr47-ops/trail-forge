@@ -1486,8 +1486,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         else if (wantJump) p.velocity.y = SW.riseSpeed;
         else p.velocity.y = Math.max(-1.5, Math.min(1.5, (surfaceY - p.position.y) * 2.2));
       } else {
-        if (wantJump && p.grounded && !p.crouching && !p.mounted) {
-          p.velocity.y = 6.2;
+        // G162: mounted jump (horse vault) — higher impulse than on foot; crouch still blocks
+        if (wantJump && p.grounded && !p.crouching) {
+          p.velocity.y = p.mounted ? 8.6 : 6.2;
           p.grounded = false;
         }
         p.velocity.y -= 18 * dt;
