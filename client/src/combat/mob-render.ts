@@ -18,6 +18,7 @@ import { registerCombatLayer } from './layers';
 import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './feel';
 import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
+import { ShotRender } from './shot-render';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 
@@ -51,6 +52,8 @@ export class MobRender {
   private lightT = 0;
   private readonly heightAt: (x: number, z: number) => number;
   readonly field: FieldRender;
+  /** C-B2a: shots in flight and shafts stuck in trees / the ground. */
+  readonly shots: ShotRender;
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -63,11 +66,13 @@ export class MobRender {
     bindCalmMarks((uid, text, boss) => calmMarks().add(uid, text, boss));
     calmMarks().track((uid) => this.views.get(uid)?.group.position ?? null);
     this.field = new FieldRender(this.root, heightAt);
+    this.shots = new ShotRender(this.root, heightAt);
   }
 
   /** Game events: telegraph decals and voices. */
   handle(ev: GameEvent, state: GameState): void {
     if (ev.type === 'mob' || (ev.type === 'fx' && ev.name === 'hurt')) feelEvent(ev, state); // B1 C4: hit reaction + light shake
+    this.shots.handle(ev);
     if (ev.type !== 'mob') return;
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 0.8, z: ev.z };
     const snd = SOUNDS[ev.mob] ?? [];
@@ -141,6 +146,7 @@ export class MobRender {
       this.views.delete(uid);
     }
     this.field.update(state, dt);
+    this.shots.update(state, dt);
     this.tele.update(dt);
   }
 
@@ -152,6 +158,7 @@ export class MobRender {
     for (const v of this.views.values()) v.dispose();
     this.views.clear();
     this.field.dispose();
+    this.shots.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
   }

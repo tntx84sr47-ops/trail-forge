@@ -268,6 +268,7 @@ describe('hunger warmth fatigue', () => {
 describe('capture', () => {
   it('dart capture adds score', () => {
     const g = fresh();
+    g.state.resources = g.state.resources.filter((r) => r.kind !== 'tree'); // C-B2a: trunks stop darts (this dart flies ~27 m past a tree)
     const a = g.state.animals[0]!;
     g.state.player.position.x = a.x - 3;
     g.state.player.position.z = a.z;

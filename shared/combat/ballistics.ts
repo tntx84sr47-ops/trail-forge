@@ -12,6 +12,7 @@
  * Projectiles without a `tool` (old saves, mid-flight) keep the legacy numbers (no drag, wind 0.6).
  */
 import rangedJson from '../../data/ranged.json';
+import type { GameEvent, GameState, Projectile } from '../types.ts';
 
 export const GRAVITY = 9.8;
 
@@ -209,4 +210,61 @@ export function maxReach(tool: string, speed: number): number {
   const r = Math.floor(best);
   reachCache.set(key, r);
   return r;
+}
+
+/**
+ * C-B2a: tree trunks stop darts, arrows, bolts and stones: 0.22 m = the drawn bark at chest height (client trunks are
+ * 0.16–0.26 m), so a stuck shaft sits in the wood; mob bodies keep mob-physics' wider 0.35 m. Up to 5.5 m high.
+ */
+export const TRUNK_R = 0.22;
+export const TRUNK_H = 5.5;
+
+/**
+ * C-B2a: did the projectile's last step (from where it was `dt` ago to where it is now) cross a living tree trunk?
+ * On a hit, the projectile is moved onto the bark facing the shot and an fx event is pushed: `stick` for darts / arrows /
+ * bolts (the client leaves the shaft in the wood for a few seconds), `knock` for a sling stone, `snag` for a net.
+ * Felled trees (hp ≤ 0) let shots through. Deterministic (state only).
+ */
+export function trunkHit(
+  state: Pick<GameState, 'resources'>,
+  pr: Projectile,
+  dt: number,
+  heightAt: (x: number, z: number) => number,
+  events: GameEvent[],
+): boolean {
+  const x0 = pr.x - pr.vx * dt;
+  const z0 = pr.z - pr.vz * dt;
+  const sx = pr.x - x0;
+  const sz = pr.z - z0;
+  const len2 = sx * sx + sz * sz;
+  if (len2 < 1e-9) return false;
+  let best = 2;
+  let hitR: (typeof state.resources)[number] | null = null;
+  const minX = Math.min(x0, pr.x) - TRUNK_R;
+  const maxX = Math.max(x0, pr.x) + TRUNK_R;
+  const minZ = Math.min(z0, pr.z) - TRUNK_R;
+  const maxZ = Math.max(z0, pr.z) + TRUNK_R;
+  for (const r of state.resources) {
+    if (r.kind !== 'tree' || r.hp <= 0 || r.x < minX || r.x > maxX || r.z < minZ || r.z > maxZ) continue;
+    // first contact of the segment with the trunk circle: |p0 + s·u − c| = R
+    const fx = x0 - r.x;
+    const fz = z0 - r.z;
+    const b = fx * sx + fz * sz;
+    const c = fx * fx + fz * fz - TRUNK_R * TRUNK_R;
+    const disc = b * b - len2 * c;
+    if (disc < 0) continue;
+    const u = c <= 0 ? 0 : (-b - Math.sqrt(disc)) / len2;
+    if (u < 0 || u > 1 || u >= best) continue;
+    const y = pr.y - pr.vy * dt * (1 - u);
+    const g = heightAt(r.x, r.z);
+    if (y < g - 0.2 || y > g + TRUNK_H) continue;
+    best = u;
+    hitR = r;
+  }
+  if (!hitR) return false;
+  pr.x = x0 + sx * best;
+  pr.z = z0 + sz * best;
+  pr.y -= pr.vy * dt * (1 - best);
+  events.push({ type: 'fx', name: pr.sling ? 'knock' : pr.kind === 'net' ? 'snag' : 'stick', x: pr.x, y: pr.y, z: pr.z });
+  return true;
 }

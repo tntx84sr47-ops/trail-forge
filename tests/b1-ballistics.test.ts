@@ -65,6 +65,7 @@ describe('C-B3 ballistics', () => {
 
   it('in game: a storm-wind dart fired on the dot hits a deer 18 m away; the projectile carries its tool', () => {
     const g = createGame({ seed: 1 });
+    g.state.resources = g.state.resources.filter((r) => r.kind !== 'tree'); // C-B2a: trunks stop darts; this shot needs a clear line
     g.state.wind = 1.2;
     const prey = g.state.animals.find((a) => !a.dead)!;
     const p = g.state.player;
