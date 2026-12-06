@@ -161,7 +161,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 18. ~~G207~~ villager greet audio **DONE**  
 19. ~~G208~~ minimap haul arrow **DONE**  
 20. ~~G209~~ pack cancel + horse summon audio **DONE**  
-21. **G210** next Phase D polish — next
+21. ~~G210~~ phone liveops chip CSS **DONE**  
+22. **G211** next Phase D polish — next
 
 ---
 

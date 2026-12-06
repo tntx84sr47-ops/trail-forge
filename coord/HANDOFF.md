@@ -734,3 +734,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G208 DONE. clampToMinimapEdge + haul chevron/dot on heading-up minimap. vitest g208. Next: G209.
 
 - 2026-12-06 | Grok | G209 DONE. pack-cancel bank; toast.pack_cancelled + horse_summon/ready → eventSound. vitest g209. Next: G210.
+
+- 2026-12-06 | Grok | G210 DONE. Phone ≤420px .tf-liveops compact CSS. vitest g210. Next: G211.

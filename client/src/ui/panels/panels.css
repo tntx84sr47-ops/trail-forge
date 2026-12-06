@@ -455,6 +455,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   color: #f0e0ff;
 }
 .tf-liveops[hidden] { display: none !important; }
+/* G210: phone — tighter liveops chip so it clears the look pad */
+@media (max-width: 420px) {
+  .tf-liveops {
+    top: -18px;
+    max-width: min(160px, 42vw);
+    padding: 2px 8px;
+    font-size: 9px;
+  }
+}
 
 /* G132 Florida season chip under the minimap (ITEMS I9) */
 .tf-season {
