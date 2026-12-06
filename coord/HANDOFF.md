@@ -892,3 +892,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G285 DONE. Phone ≤420px .tf-parcel-chip compact. vitest g285. Next: G286.
 
 - 2026-12-06 | Grok | G286 DONE. Phone ≤420px .tf-parcel sheet. vitest g286. Next: G287.
+
+- 2026-12-06 | Grok | G287 DONE. hurt soundGain 0.9. vitest g287. Next: G288.

@@ -238,7 +238,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 95. ~~G284~~ pickup presence gain **DONE**  
 96. ~~G285~~ phone parcel-chip CSS **DONE**  
 97. ~~G286~~ phone parcel sheet CSS **DONE**  
-98. **G287** next Phase D polish — next
+98. ~~G287~~ hurt presence gain **DONE**  
+99. **G288** next Phase D polish — next
 
 ---
 
