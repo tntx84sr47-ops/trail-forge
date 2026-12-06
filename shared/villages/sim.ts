@@ -26,6 +26,7 @@ import { vbNameRu } from './building-names.ts';
 import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rights.ts';
 import { DETOUR_YAWS, shoreSpots, waterYaw } from '../world/npc-water.ts';
 import { yardKindOf, yardSpot } from '../world/village-yard.ts';
+import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-solids.ts';
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -46,6 +47,8 @@ const WORK_NEAR_M = 25;
 const WORK_MAX_TRIP_M = 45;
 const WORK_MIN_S = 4;
 const WORK_MAX_S = 8;
+const YARD_PROFS: ReadonlySet<string> = new Set(['lumberjack', 'mason', 'forager', 'porter', 'builder']);
+const BUILD_AT_M = 1.7; // T-36 WQ1: a builder stands at the wall, not in the middle (finished, it would be inside)
 const SHORE = 'shore'; // T-36 N5: taskTargetId of a fisher's 'yard' errand at the water's edge (no yield)
 const LOADS_PER_TRIP = 3;
 const AGG_EVERY = 60;
@@ -240,8 +243,9 @@ function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, d
   }
   const dist = Math.hypot(builder.x - b.x, builder.z - b.z);
   if (dist > 2.2) {
-    builder.tx = b.x;
-    builder.tz = b.z;
+    const a = Math.atan2(builder.x - b.x, builder.z - b.z); // T-36 WQ1: work at the wall on the side they come from
+    builder.tx = b.x + Math.sin(a) * BUILD_AT_M;
+    builder.tz = b.z + Math.cos(a) * BUILD_AT_M;
     builder.taskKind = 'build';
     builder.taskTargetId = b.id; // T-36 N6: work has a target (QA air-work flag)
     builder.anim = 'walk';
@@ -274,6 +278,7 @@ function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, d
   builder.anim = 'build';
   builder.taskKind = 'build';
   builder.taskTargetId = b.id;
+  if (dist > 0.3) builder.yaw = Math.atan2(b.x - builder.x, b.z - builder.z); // face the work
   b.progress = Math.min(1, b.progress + dt * 0.22);
   if (b.progress >= 1) {
     // spend stage materials from delivered
@@ -459,8 +464,9 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       if (b) {
         n.taskKind = 'build';
         n.taskTargetId = b.id;
-        n.tx = b.x;
-        n.tz = b.z;
+        const a = Math.atan2(n.x - b.x, n.z - b.z);
+        n.tx = b.x + Math.sin(a) * BUILD_AT_M;
+        n.tz = b.z + Math.cos(a) * BUILD_AT_M;
         continue;
       }
     }
@@ -577,23 +583,31 @@ function tickNpcNear(
   const dx = n.tx - n.x;
   const dz = n.tz - n.z;
   const dist = Math.hypot(dx, dz);
-  if (dist > 0.6) {
+  // T-36 WQ1: finished buildings are solid for villagers; a target inside one is reached at its edge
+  const solids = v ? villageSolids(v) : null;
+  if (dist > (solids ? arriveRadius(solids, n.tx, n.tz) : 0.6)) {
     const spd = n.profession === 'child' ? 1.3 : n.profession === 'elder' ? 0.85 : n.cargo ? 1.05 : 1.35;
     const want = Math.atan2(dx, dz);
     let yaw: number | null = want;
-    if (ctx.wet && !ctx.wet(n.x, n.z)) {
-      // keep dry feet: straight on, else the smallest turn that stays on land (walks along the shore)
+    const dryNow = !!ctx.wet && !ctx.wet(n.x, n.z);
+    const freeNow = !!solids && solids.list.length > 0 && solids.at(n.x, n.z) < 0; // inside one already: walk out freely
+    if (dryNow || freeNow) {
+      // keep dry feet and go round houses: straight on, else the smallest turn that stays clear (walks along the shore)
+      const step = spd * Math.max(dt, 0.25);
+      const look = Math.min(SOLID_LOOK_M, dist);
       yaw = null;
       for (const off of DETOUR_YAWS) {
         const a = want + off;
-        if (!ctx.wet(n.x + Math.sin(a) * spd * Math.max(dt, 0.25), n.z + Math.cos(a) * spd * Math.max(dt, 0.25))) {
-          yaw = a;
-          break;
-        }
+        const sx = Math.sin(a);
+        const cz = Math.cos(a);
+        if (dryNow && ctx.wet!(n.x + sx * step, n.z + cz * step)) continue;
+        if (freeNow && (solids!.at(n.x + sx * step, n.z + cz * step) >= 0 || solids!.at(n.x + sx * look, n.z + cz * look) >= 0)) continue;
+        yaw = a;
+        break;
       }
     }
     if (yaw === null) {
-      // water all around ahead: give the errand up here; the next decision picks a new one
+      // water or walls all around ahead: give the errand up here; the next decision picks a new one
       n.tx = n.x;
       n.tz = n.z;
       if (n.taskKind === 'goto_resource' || n.taskKind === 'harvest') {
@@ -708,7 +722,15 @@ function tickNpcNear(
     n.workT -= dt;
     if (n.workT <= 0) {
       n.workT = -1.5;
-      const want = (n.taskTargetId ?? 'yard:tree').slice(5);
+      const want = String(n.taskTargetId ?? 'yard:tree').slice(5);
+      if (!YARD_PROFS.has(n.profession)) {
+        // T-36 WQ1: the village gave them another trade meanwhile (a forager became the fisher): free them at once,
+        // instead of hoping the council lands in the 1.5 s pause (it often never did)
+        n.taskKind = 'idle';
+        n.taskTargetId = null;
+        n.workT = 0;
+        n.anim = 'idle';
+      }
       const gy = gatherYield(want === 'stone' ? 'stone' : want === 'fiber' ? 'fiber' : 'tree');
       addStock(v, gy.key, Math.max(1, Math.round(gy.amount * 0.5 * productionMul(v.id, gy.key))));
     }

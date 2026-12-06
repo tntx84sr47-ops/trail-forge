@@ -197,6 +197,7 @@ export function villagerToolNow(n: Pick<NpcState, 'anim' | 'profession' | 'taskK
  */
 export const SWAP_M = 4;
 export function pickShownVillagers<T extends { id: string; d: number }>(list: readonly T[], shown: ReadonlySet<string>, cap: number): T[] {
+  if (!(cap > 0)) return [];
   const near = list.filter((x) => x.d < 80);
   const out = near.filter((x) => shown.has(x.id)).sort((a, b) => a.d - b.d);
   const fresh = near.filter((x) => !shown.has(x.id)).sort((a, b) => a.d - b.d);
@@ -213,9 +214,9 @@ export function pickShownVillagers<T extends { id: string; d: number }>(list: re
   return out;
 }
 
-/** How many villagers to draw at a render pressure level (0 = full budget; same as before N6: the frame budget). */
+/** How many villagers get the full animated rig at a render pressure level (0 = full budget). */
 export function villagerDrawCap(pressure: number): number {
-  return pressure <= 0 ? 3 : pressure === 1 ? 2 : 1;
+  return pressure <= 0 ? 3 : pressure === 1 ? 2 : 1; // as before N6, + far one-mesh villagers (npc-look villagerFarCap)
 }
 
 /** N6: turn a drawn yaw toward the sim yaw at up to `rate` rad/s (no instant spins on arrival). */
@@ -224,4 +225,9 @@ export function turnToward(cur: number, want: number, dt: number, rate = 7): num
   d = Math.atan2(Math.sin(d), Math.cos(d));
   const step = rate * Math.max(0, dt);
   return Math.abs(d) <= step ? want : cur + Math.sign(d) * step;
+}
+
+/** WQ1: rank for the full rig: working villagers count 5 m nearer, so the one swinging a tool keeps its animation. */
+export function villagerRankDist(n: Pick<NpcState, 'anim'>, d: number): number {
+  return n.anim === 'work' || n.anim === 'build' ? Math.max(0, d - 5) : d;
 }

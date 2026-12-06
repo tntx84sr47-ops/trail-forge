@@ -3,7 +3,7 @@ import { Poser } from './pose';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
-import { npcHash, npcTool, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
+import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
 
 /**
  * WORLD N1 — village people that read as people. Same joint skeleton and draw-call budget as the old capsule villager
@@ -45,16 +45,20 @@ const propMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 
 function flattenProp(g: THREE.Object3D): THREE.Object3D {
   g.updateMatrixWorld(true);
   const geos: THREE.BufferGeometry[] = [];
-  g.traverse((o) => {
+  g.traverseVisible((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     const geo = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld);
-    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
-    const col = (m.material as THREE.MeshStandardMaterial).color;
-    const n = geo.attributes.position!.count;
-    const arr = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
-    geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    const mat = m.material as THREE.MeshStandardMaterial;
+    const keep = mat.vertexColors && geo.attributes.color ? geo.attributes.color : null; // merged rig parts carry their colours
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal' && !(k === 'color' && keep)) geo.deleteAttribute(k);
+    if (!keep) {
+      const col = mat.color;
+      const n = geo.attributes.position!.count;
+      const arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    } else if (keep.itemSize !== 3) return;
     geos.push(geo);
   });
   const merged = geos.length ? mergeGeometries(geos, false) : null;
@@ -410,4 +414,65 @@ export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villag
   const props = m.userData.yardProps as Record<string, THREE.Object3D> | undefined;
   const yp = villagerYardProp(n);
   if (props) for (const k of Object.keys(props)) props[k]!.visible = k === yp;
+}
+
+// ---- WQ1 stage 2: far villagers. The frame budget allows only 3 full rigs (~10 calls each); beyond them, up to 3 more
+// villagers are drawn as ONE static mesh each (same look, rest pose, a small walking bob), so a village reads as
+// inhabited and nobody pops into existence at 15 m. Geometry is shared per look (role, gender, palette, profession).
+const farGeo = new Map<string, THREE.BufferGeometry>();
+function farLookKey(n: NpcState): string {
+  return `${n.role}|${n.gender}|${n.palette}|${n.profession}|${String(n.id ?? '').length % 4}`;
+}
+function farMeshFor(n: NpcState): THREE.Mesh {
+  const key = farLookKey(n);
+  let geo = farGeo.get(key);
+  if (!geo) {
+    const full = createVillager(n);
+    const flat = flattenProp(full) as THREE.Mesh;
+    geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
+    full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
+    if (farGeo.size > 64) farGeo.clear();
+    farGeo.set(key, geo);
+  }
+  const m = new THREE.Mesh(geo, propMat);
+  m.name = 'npc-far';
+  return m;
+}
+
+/** Far villager cap at a render pressure level. */
+export function villagerFarCap(pressure: number): number {
+  return pressure <= 0 ? 3 : pressure === 1 ? 1 : 0;
+}
+
+const farSets = new WeakMap<THREE.Object3D, { shown: Map<string, THREE.Mesh>; t: number }>();
+/**
+ * Draws the next nearest villagers (after the full rigs in `fullIds`) as one-mesh figures, with the same hysteresis
+ * as the full set. Call once per frame from the fauna sync.
+ */
+export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[], fullIds: ReadonlySet<string>, fx: number, fz: number, dt: number, pressure: number): void {
+  let st = farSets.get(group);
+  if (!st) farSets.set(group, (st = { shown: new Map(), t: 0 }));
+  st.t += dt;
+  const cand = npcs.filter((n) => !fullIds.has(n.id)).map((n) => ({ id: n.id, n, d: Math.hypot(n.x - fx, n.z - fz) }));
+  const pick = pickShownVillagers(cand, new Set(st.shown.keys()), villagerFarCap(pressure));
+  const keep = new Set(pick.map((x) => x.id));
+  for (const [id, m] of st.shown) {
+    if (keep.has(id)) continue;
+    group.remove(m);
+    st.shown.delete(id);
+  }
+  for (const { n } of pick) {
+    let m = st.shown.get(n.id);
+    if (!m) {
+      m = farMeshFor(n);
+      if (n.role === 'child') m.scale.setScalar(0.62);
+      else if (n.role === 'elder') m.scale.setScalar(0.92);
+      st.shown.set(n.id, m);
+      group.add(m);
+      m.rotation.y = n.yaw;
+    }
+    const bob = n.anim === 'walk' ? Math.abs(Math.sin(st.t * 8 + n.x)) * 0.05 : 0;
+    m.position.set(n.x, n.y + bob, n.z);
+    m.rotation.y = turnToward(m.rotation.y, n.yaw, dt);
+  }
 }
