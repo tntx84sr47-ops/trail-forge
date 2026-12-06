@@ -104,6 +104,8 @@ export function soundGain(n:SoundName):number {
   if(n==='tree-fall')return .9;
   // G283: build-complete chime presence
   if(n==='build-complete')return .9;
+  // G284: world pickup ping presence
+  if(n==='pickup')return .88;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;
