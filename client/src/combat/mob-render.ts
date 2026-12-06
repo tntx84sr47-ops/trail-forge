@@ -19,6 +19,7 @@ import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './fe
 import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
 import { ShotRender } from './shot-render';
+import { WaitVoices, WAIT_GAIN } from './wait-voice';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 
@@ -54,6 +55,8 @@ export class MobRender {
   readonly field: FieldRender;
   /** C-B2a: shots in flight and shafts stuck in trees / the ground. */
   readonly shots: ShotRender;
+  /** C-B1f: soft sounds of creatures waiting their turn. */
+  private readonly waitVoices = new WaitVoices();
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -147,6 +150,9 @@ export class MobRender {
     }
     this.field.update(state, dt);
     this.shots.update(state, dt);
+    for (const c of this.waitVoices.tick(mobs, dt, gentle(state))) {
+      if (isA3(c.id)) a3Player.play(c.id, { position: { x: c.x, y: this.heightAt(c.x, c.z) + 0.6, z: c.z }, gain: WAIT_GAIN });
+    }
     this.tele.update(dt);
   }
 

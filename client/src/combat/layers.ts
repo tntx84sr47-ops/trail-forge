@@ -15,6 +15,7 @@ import { captureHintStats } from './capture-hints';
 import { DUNGEON_DEFS, doorAt, roomAt, stationAt } from '../../../shared/combat/dungeons.ts';
 import { spaceProvider } from '../../../shared/combat/space-provider.ts';
 import { shotStats } from './shot-model';
+import { waitVoiceStats } from './wait-voice';
 
 export const combatLayers: THREE.Object3D[] = [];
 
@@ -31,5 +32,5 @@ function dungeonGeometry(id: string, state: GameState) {
 
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats };
 }
