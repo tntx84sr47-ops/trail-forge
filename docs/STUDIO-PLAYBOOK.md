@@ -146,7 +146,8 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 4. ~~G176~~ rooms / join path hardening **DONE**  
 5. ~~G177~~ seasonal calendar + join throttle **DONE**  
 6. ~~G178~~ off-hand night lantern (hero) **DONE**  
-7. **G179** Jac/Adam worn gear sockets — next
+7. ~~G180~~ join resume (pending until ack + stale tf_room) **DONE**  
+8. **G179** Jac/Adam worn gear sockets — next
 
 ---
 

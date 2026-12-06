@@ -402,9 +402,20 @@ export class TfClient {
   private flushPending(): void {
     if (!this.pending) return;
     const p = this.pending;
-    this.pending = null;
-    if (p.t === 'createRoom') this.rawSend({ t: 'createRoom', mode: p.mode, name: p.opts.name ?? this.o.identity().name, map: p.opts.map, pin: p.opts.pin, ...(p.opts.temp ? { temp: true } : {}), ...(p.opts.worldV === 2 ? { worldV: 2 } : {}) });
-    else this.rawSend({ t: 'joinRoom', code: p.code });
+    // G180: keep join pending until room/error so a drop before ack re-sends on reconnect.
+    // createRoom clears immediately — re-flush would spawn a second orphan world.
+    if (p.t === 'createRoom') {
+      this.pending = null;
+      this.rawSend({
+        t: 'createRoom',
+        mode: p.mode,
+        name: p.opts.name ?? this.o.identity().name,
+        map: p.opts.map,
+        pin: p.opts.pin,
+        ...(p.opts.temp ? { temp: true } : {}),
+        ...(p.opts.worldV === 2 ? { worldV: 2 } : {}),
+      });
+    } else this.rawSend({ t: 'joinRoom', code: p.code });
   }
 
   private rawSend(m: Record<string, unknown>): void {
@@ -587,11 +598,21 @@ export class TfClient {
         this.attempt = 0;
         this.setStatus('online');
         this.flushPending();
+        // G180: offline resume with stale tf_room — server cleared p.room (deleted/kicked);
+        // welcome alone never emits no_room, so re-join (or get terminal error + clear).
+        if (!this.pending && !this.room) {
+          const stored = normalizeCode(this.o.storage.getItem('tf_room') ?? '');
+          if (ROOM_CODE_RE.test(stored)) {
+            this.pending = { t: 'joinRoom', code: stored };
+            this.flushPending();
+          }
+        }
         break;
       case 'room': {
         const room = m.room as NetRoom;
         const first = !this.room || this.room.code !== room.code;
         this.room = room;
+        this.pending = null;
         this.o.storage.setItem('tf_room', room.code);
         if (first) this.buffers.clear();
         this.emit({ k: 'room', room });
