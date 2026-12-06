@@ -105,6 +105,12 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
   .lvl-row { font-size: 11px; }
 }
 .top-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+/* G451: phone — top actions stay tappable beside brand */
+@media (max-width: 420px) {
+  .top-actions { gap: 6px; }
+  .icon-btn { width: 44px; min-width: 44px; min-height: 44px; font-size: 18px; }
+  .brand { font-size: clamp(15px, 4.2vw, 20px); }
+}
 /* G158: FPS is debug chrome — only with ?perf=1 (class perf-on) */
 .fps-chip {
   display: none;
@@ -308,6 +314,15 @@ html, body, #app, #hud, #game-canvas {
 .party-menu button {
   pointer-events: auto; border: 0; border-radius: 8px; padding: 8px 10px;
   background: rgba(255,255,255,.08); color: var(--ink); font: 600 12px Outfit, sans-serif; text-align: left;
+}
+/* G452: phone — party menu compact above hotbar */
+@media (max-width: 420px) {
+  .party-menu {
+    min-width: 110px;
+    padding: 5px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .party-menu button { min-height: 40px; padding: 8px 9px; font-size: 12px; }
 }
 .orb.on { border-color: var(--ok); filter: brightness(1.08); }
 .orb.latched { border-color: var(--accent); }

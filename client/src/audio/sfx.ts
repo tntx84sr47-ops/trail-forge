@@ -234,6 +234,15 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.trader_paid'||ev.key==='toast.trader_small'||ev.key==='toast.upkeep_paid'||ev.key==='toast.upkeep_full'||ev.key==='toast.room_restored'||ev.key==='toast.access_set'))haptics.pulse('pack');
     else if(ev.type==='toast'&&(ev.key==='toast.room_not_loaded'||ev.key==='toast.skill_no'))haptics.pulse('hit');
     else if(ev.type==='toast'&&ev.key==='toast.skill_point')haptics.pulse('level');
+    // G445: combat / survival toast → hit / capture
+    else if(ev.type==='toast'&&(ev.key==='toast.bitten'||ev.key==='toast.drowned'||ev.key==='toast.knocked_out'||ev.key==='toast.collapse'||ev.key==='toast.out_of_breath'||ev.key==='toast.animal_down'))haptics.pulse('hit');
+    else if(ev.type==='toast'&&(ev.key==='toast.carcass'||ev.key==='toast.bank_rescue'))haptics.pulse('capture');
+    // G446: inventory / equip / wear toast → craft / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.equipped'||ev.key==='toast.unequipped'||ev.key==='toast.used'||ev.key==='toast.repaired'||ev.key==='toast.kit_placed'||ev.key==='toast.recipes_unlocked'))haptics.pulse('craft');
+    else if(ev.type==='toast'&&(ev.key==='toast.dropped'||ev.key==='toast.item_broke'||ev.key==='toast.container_full'||ev.key==='toast.decayed'||ev.key==='toast.station_broken'||ev.key==='toast.wear10'||ev.key==='toast.wear25'))haptics.pulse('hit');
+    // G447: meta / parental / chat toast → level / hit / liveops
+    else if(ev.type==='toast'&&(ev.key==='toast.file_saved'||ev.key==='toast.goal_set'||ev.key==='toast.helper_sent'||ev.key==='toast.level_slot'||ev.key==='toast.science'||ev.key==='toast.resold'||ev.key==='toast.landmark_near'))haptics.pulse('level');
+    else if(ev.type==='toast'&&(ev.key==='toast.chat_blocked'||ev.key==='toast.nick_bad'||ev.key==='toast.no_support'||ev.key==='toast.quiet'||ev.key==='toast.fullscreen_ios'||ev.key==='toast.error_report'||ev.key==='toast.break_time'))haptics.pulse('hit');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}

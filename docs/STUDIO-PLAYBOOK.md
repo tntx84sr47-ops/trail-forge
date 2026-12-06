@@ -396,7 +396,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 253. ~~G442~~ flamingo presence **DONE**  
 254. ~~G443~~ pelican presence **DONE**  
 255. ~~G444~~ ibis presence **DONE**  
-256. **G445** next Phase D polish — next
+256. ~~G445~~ survival toast haptic **DONE**  
+257. ~~G446~~ inventory toast haptic **DONE**  
+258. ~~G447~~ meta toast haptic **DONE**  
+259. ~~G448~~ spoonbill presence **DONE**  
+260. ~~G449~~ lizard presence **DONE**  
+261. ~~G450~~ bird presence **DONE**  
+262. ~~G451~~ phone top-actions CSS **DONE**  
+263. ~~G452~~ phone party-menu CSS **DONE**  
+264. ~~G453~~ day pad presence **DONE**  
+265. ~~G454~~ deer presence **DONE**  
+266. **G455** next Phase D polish — next
 
 ---
 

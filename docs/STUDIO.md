@@ -287,7 +287,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 253. ~~G442~~ Flamingo presence **DONE**
 254. ~~G443~~ Pelican presence **DONE**
 255. ~~G444~~ Ibis presence **DONE**
-256. **G445** Next Phase D polish — next
+256. ~~G445~~ Survival toast haptic **DONE**
+257. ~~G446~~ Inventory toast haptic **DONE**
+258. ~~G447~~ Meta toast haptic **DONE**
+259. ~~G448~~ Spoonbill presence **DONE**
+260. ~~G449~~ Lizard presence **DONE**
+261. ~~G450~~ Bird presence **DONE**
+262. ~~G451~~ Phone top-actions CSS **DONE**
+263. ~~G452~~ Phone party-menu CSS **DONE**
+264. ~~G453~~ Day pad presence **DONE**
+265. ~~G454~~ Deer presence **DONE**
+266. **G455** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

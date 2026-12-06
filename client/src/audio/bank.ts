@@ -159,6 +159,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .58;
   // G403: night pad a notch above day floor (campfire travel)
   if(n==='music-pad-night')return .58;
+  // G453: day pad a hair above generic pad floor (travel readability)
+  if(n==='music-pad-day')return .56;
   // G320: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .62;
   // G353: fear call above fauna floor
@@ -185,6 +187,14 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-pelican')return .76;
   // G444: ibis call a notch above fauna floor (marsh)
   if(n==='animal-ibis')return .76;
+  // G448: spoonbill call a notch above fauna floor (marsh)
+  if(n==='animal-spoonbill')return .76;
+  // G449: lizard rustle a notch above fauna floor
+  if(n==='animal-lizard')return .74;
+  // G450: bird chirp a notch above fauna floor
+  if(n==='animal-bird')return .74;
+  // G454: deer call a notch above fauna floor (forest travel)
+  if(n==='animal-deer')return .74;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)

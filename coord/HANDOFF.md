@@ -1210,3 +1210,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G443 DONE. animal-pelican soundGain 0.76. vitest g443. Next: G444.
 
 - 2026-12-06 | Grok | G444 DONE. animal-ibis soundGain 0.76. vitest g444. Next: G445.
+
+- 2026-12-06 | Grok | G445 DONE. Survival toast hit/capture. vitest g445. Next: G446.
+
+- 2026-12-06 | Grok | G446 DONE. Inventory equip/wear haptics. vitest g446. Next: G447.
+
+- 2026-12-06 | Grok | G447 DONE. Meta/parental toast haptics. vitest g447. Next: G448.
+
+- 2026-12-06 | Grok | G448 DONE. animal-spoonbill soundGain 0.76. vitest g448. Next: G449.
+
+- 2026-12-06 | Grok | G449 DONE. animal-lizard soundGain 0.74. vitest g449. Next: G450.
+
+- 2026-12-06 | Grok | G450 DONE. animal-bird soundGain 0.74. vitest g450. Next: G451.
+
+- 2026-12-06 | Grok | G451 DONE. Phone top-actions tappable. vitest g451. Next: G452.
+
+- 2026-12-06 | Grok | G452 DONE. Phone party-menu compact. vitest g452. Next: G453.
+
+- 2026-12-06 | Grok | G453 DONE. music-pad-day soundGain 0.56. vitest g453. Next: G454.
+
+- 2026-12-06 | Grok | G454 DONE. animal-deer soundGain 0.74. vitest g454. Next: G455.
