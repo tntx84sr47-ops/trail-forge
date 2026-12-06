@@ -17,12 +17,13 @@ import {
 } from '@shared/orderbook.ts';
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
+import { exchangeWhy } from './items-exchange.ts'; // ITEMS I-A1
 
 export interface BookUi {
   update(game: Game): void;
 }
 
-const money = (hundredths: number): string => (hundredths / 100).toFixed(2);
+const money = (coins: number): string => (Number.isInteger(coins) ? String(coins) : coins.toFixed(2)); // ITEMS I-A1: book prices are whole coins (was ÷100: wood at 4 showed 0.04)
 
 /** Qty at a depth price that belongs to the hub village NPC account (replicated book; display only). */
 function npcQtyAt(state: GameState, hub: string, item: BookItem, side: Side, price: number): number {
@@ -121,7 +122,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
       const view = exchangeView(g.state, g.state.activeId, hub, item, { side, qty });
       const q = view.quote;
       if (!q || q.noLiquidity || q.filled <= 0) {
-        localToast(L('Нет ликвидности по этой цене', 'No liquidity at this quote'));
+        localToast(exchangeWhy(view, side)); // ITEMS I-A1: say why (was a bare 'No liquidity at this quote')
         sig = '';
         return render(g);
       }
@@ -223,7 +224,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     const qLine = !q
       ? ''
       : q.noLiquidity || q.filled <= 0
-        ? `<p class="tf-book-note">${L('Нет встречных заявок', 'No opposing liquidity')}</p>`
+        ? `<p class="tf-book-note" data-why>${esc(exchangeWhy(view, q.side))}</p>` // ITEMS I-A1
         : `<p class="tf-book-quote" data-quote="${q.side}">${q.side === 'buy' ? L('Купить', 'Buy') : L('Продать', 'Sell')}
             ${q.filled}/${q.qty} · VWAP ${money(q.vwap)} · ${L('к оплате', 'net')} ${money(q.net)}
             ${q.slippage ? ` · slip ${q.slippage.toFixed?.(1) ?? q.slippage}` : ''}</p>`;

@@ -103,6 +103,11 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     }
     for (const [pid, hubs] of Object.entries(book.box)) for (const [v, items] of Object.entries(hubs)) for (const [id, n] of Object.entries(items)) visit(`box:${pid}:${v}`, { id: id as never, qty: n });
     coin('sink:fees', book.sunk);
+    // I-A1 caravans: goods and coins in their pools (what they brought in is subtracted in ledger(), see carMint).
+    for (const [v, c] of Object.entries(book.car ?? {})) {
+      for (const [id, n] of Object.entries(c.goods)) if (n) visit(`caravan:${v}`, { id: id as never, qty: n });
+      coin(`caravan:${v}`, c.coins);
+    }
   }
   // E08 production: inputs reserved by jobs, wages held for unfinished units, output waiting at the site.
   const prod = (mk as { prod?: Prod } | undefined)?.prod;
@@ -153,6 +158,12 @@ export function ledger(state: GameState): Ledger {
       out.coins += n;
     },
   );
+  // I-A1: caravans are an explicit source — what they brought into the world is not a mint by a move.
+  const mint = (state.market as { book?: Book } | undefined)?.book?.carMint;
+  if (mint) {
+    out.coins -= mint.coins;
+    for (const [id, n] of Object.entries(mint.goods)) if (n) out.units[id] = (out.units[id] ?? 0) - n;
+  }
   return out;
 }
 

@@ -41,7 +41,7 @@ describe('E07 NPC funded demand', () => {
     const r = room();
     const s = r.game.state;
     tickNpc(s);
-    expect(ensureBook(s).orders.length).toBe(0); // nobody used the exchange yet: villages stay out
+    expect(ensureBook(s).orders.filter((o) => isNpc(o.pid)).length).toBe(0); // nobody used the exchange yet: villages stay out (I-A1: caravans quote anyway)
     for (const v of exchangeHubs(s)) {
       const vil = s.villages.find((x) => x.id === v)!;
       vil.stock.wood = Math.floor(vil.stockCap * 0.9); // surplus to sell
@@ -64,7 +64,7 @@ describe('E07 NPC funded demand', () => {
       }
       expect(npcOrders(s, v).length).toBeGreaterThan(0);
     }
-    expect(ensureBook(s).orders.every((o) => !isNpc(o.pid) || o.item !== 'ingot')).toBe(true); // ingot: players only
+    expect(ensureBook(s).orders.every((o) => !isNpc(o.pid) || o.item !== 'ingot')).toBe(true); // ingot: villages never quote it (I-A1: caravans do)
     expect(checkInvariants(s)).toEqual([]);
   });
 

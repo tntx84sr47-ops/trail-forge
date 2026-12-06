@@ -49,7 +49,7 @@ describe('E08 production jobs (sawmill)', () => {
     const s = r.game.state;
     const v = s.villages[0]!;
     const L0 = ledger(s);
-    const t0 = v.stock.coins;
+    const t0 = v.stock.coins + ((s.market as { book?: { orders: { pid: string; side: string; esc: number }[] } }).book?.orders ?? []).filter((o) => o.pid === `npc:${v.id}` && o.side === 'buy').reduce((a, o) => a + o.esc, 0);
     const w0 = wood(s, 'dad');
     const c0 = acc(s, 'dad').coins;
     expect(start(r, 'dad', 100)).toBeTruthy();
@@ -61,7 +61,9 @@ describe('E08 production jobs (sawmill)', () => {
     }
     expect(ensureProd(s).jobs.length).toBe(0);
     expect(jobView(s, 'dad', site(s)).box).toEqual({ plank: 200 });
-    expect(v.stock.coins - t0).toBeGreaterThanOrEqual(20); // the wage (the village also trades on its own)
+    // the wage (the village also trades on its own; I-A1: from the first minute, so count its funded bids on the book too)
+    const esc = (x: GameState) => ((x.market as { book?: { orders: { pid: string; side: string; esc: number }[] } }).book?.orders ?? []).filter((o) => o.pid === `npc:${v.id}` && o.side === 'buy').reduce((a, o) => a + o.esc, 0);
+    expect(v.stock.coins + esc(s) - t0).toBeGreaterThanOrEqual(20);
     claim(r, 'dad');
     expect(planks(s, 'dad')).toBe(200);
     for (let i = 0; i < 200; i++) r.advance(0.05);
