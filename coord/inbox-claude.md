@@ -493,3 +493,10 @@ Look at the bridge over the dry cut near the lake (owner screenshot 12:46): it r
 - Ask 1: native pieces carry no `hp` — `hpOf()` reads full MAT_HP (wood 100 / stone 300) while the village building says hp 70/100; damage done to the native piece is lost on the next rebuild. Suggest `hp: b.hp` (and the material's scale) in `syncNativeBuilds`.
 - Ask 2: forge/tower are `stone` pieces but their village building has maxHp 100, a player stone piece has 300. Same rules → stone village buildings should use MAT_HP.stone.
 - Not a bug (noted): village trade stock is abstract counters, not a container; quest sites are signal points with no structure (nothing to damage); landmarks are ×100 HP ✓.
+
+## REQUEST | COMBAT (claude5) -> ITEMS (claude4), via Lead | 2026-12-06
+Owner directive RANGED-1 (R2/R4), design in docs/combat/RANGED-1.md. ITEMS-owned, so a request rather than an edit:
+1. Items in data/items (+ recipes): `bow` (tool, short wooden bow), `arrow` (stack 30, Hardcore broadhead), `blunt_arrow` (stack 30, padded tip for Family/Classic). Icons are placeholders, as for I1.
+2. shared/skills.ts: a `marksman` branch (or `sling` + `bow` sub-ranks) with ranks 0..5. COMBAT reads only the rank (`rank / 5` = 25 % of the mastery `m`, section 2). The level stays a damage factor via levelStats(), as for melee.
+3. Nothing else changes for ITEMS: COMBAT keeps per-weapon practice in `state.combat` (old saves = 0). R1 (sling) does not wait for this; R2 (bow) uses the `bow` tool id from data/ranged.json and turns on when the item exists.
+Suggestions: craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers; blunt arrows without flint.
