@@ -21,6 +21,8 @@ export interface ToolSheet {
   /** Tool level (1–5, upgrades) and what it gives when gathering; null when the item gathers nothing. */
   level: number;
   gather: { kinds: ResourceKind[]; speed: number; yieldBonus: number } | null;
+  /** What the next level gives (null at max level or for non-gathering items). */
+  next: { speed: number; yieldBonus: number } | null;
   /** Durability: the max at this grade and at every grade (so a player sees what a better grade gives). */
   durability: { max: number; byGrade: number[] } | null;
   grade: Grade;
@@ -41,6 +43,7 @@ export function toolSheet(id: string, opts: { level?: number; g?: number; sg?: s
     id,
     level,
     gather: kinds.length ? { kinds, speed: tier.speed, yieldBonus: tier.yield } : null,
+    next: kinds.length && upgradeCost(level) ? { speed: toolTier(level + 1).speed, yieldBonus: toolTier(level + 1).yield } : null,
     durability: durable ? { max: itemMax(id, grade, opts.sg), byGrade: GRADE_DURABILITY.map((_, gi) => itemMax(id, gi as Grade, opts.sg)) } : null,
     grade,
     weightKg: unitWeight(id),
