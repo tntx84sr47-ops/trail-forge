@@ -85,6 +85,7 @@ import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js
 // ==== WORLD begin ====
 import { cullVegetation, cullStats } from './render/world2/sector-cull';
 import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
+import { createHeroPhys, physFlag } from './physics/hero-phys'; // ==== WORLD ==== W-A3
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
@@ -375,6 +376,8 @@ scene.add(weather.group);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
+const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== WORLD ==== W-A3 (off without ?phys=1)
+(window as unknown as { __tfPhys?: unknown }).__tfPhys = heroPhys.stats; // ==== WORLD ==== W-A3
 let grass = createGrass(
   game,
   isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
@@ -1194,6 +1197,7 @@ function frame(now: number) {
     else if (prevHudAim) game.command({ type: 'aim', on: false });
     prevHudAim = hud.controls.aim;
     game.tick(dt);
+    heroPhys.update(dt); // ==== WORLD ==== W-A3 ?phys=1: Jolt keeps the hero out of walls, trunks and rocks
   }
 
   deskState.moveX = deskState.moveZ = 0;
