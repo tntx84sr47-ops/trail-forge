@@ -16,11 +16,15 @@ import { sellableAmount, traderPay } from '../shared/economy.ts';
 import { buyQuote, MAX_MARKET_BONUS } from '../shared/market.ts';
 import { TRADER_WISHES } from '../shared/trade-route.ts';
 import { addItem, itemQty } from '../shared/inventory.ts';
-import { checkInvariants, ledger } from '../shared/invariants.ts';
+import { checkInvariants, ledger, ledgerDiff } from '../shared/invariants.ts';
 import { exchangeHubs } from '../shared/orderbook.ts';
 import type { GameState } from '../shared/types.ts';
 
-export type Scenario = 'none' | 'solo' | 'coop' | 'oversupply' | 'whale' | 'stress' | 'mature' | 'mixed' | 'crafter' | 'master';
+export type Scenario = 'none' | 'solo' | 'coop' | 'oversupply' | 'whale' | 'stress' | 'mature' | 'mixed' | 'crafter' | 'master' | FamilyScenario;
+/** I-C7 Family-world patterns: everyone joined but nobody acts; a wasteful player who buys and dumps back at a loss; a
+ *  child who sells everything and buys nothing; a child who buys everything and sells nothing. */
+export type FamilyScenario = 'fam_absent' | 'fam_waste' | 'fam_sellall' | 'fam_buyall';
+export const FAMILY_SCENARIOS: FamilyScenario[] = ['fam_absent', 'fam_waste', 'fam_sellall', 'fam_buyall'];
 export const SCENARIOS: Scenario[] = ['none', 'solo', 'coop', 'oversupply', 'whale', 'stress', 'mature', 'mixed', 'crafter', 'master'];
 
 export interface EconOpts {
@@ -62,6 +66,11 @@ export interface EconReport {
   net: { coins: number; units: Record<string, number> };
   violations: number;
   firstViolation?: string;
+  /** I-C7: lowest / highest mid price per trade key over all villages and hours (never 0, never infinite). */
+  priceRange: Record<string, { min: number; max: number }>;
+  /** I-C7: counter trades (player ⇄ village) that changed the ledger: goods or coins minted or destroyed by a trade. */
+  minted: number;
+  firstMint?: string;
   /** Wall-clock ms for the run. */
   ms: number;
 }
@@ -87,7 +96,7 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
   const G = o.gatherPerHour ?? 240;
   const r = new RoomSim({ seed: o.seed });
   const players: string[] = [];
-  const n = { none: 0, solo: 1, stress: 1, coop: 3, oversupply: 3, whale: 2, mature: 3, mixed: 1, crafter: 1, master: 1 }[o.scenario];
+  const n = { none: 0, solo: 1, stress: 1, coop: 3, oversupply: 3, whale: 2, mature: 3, mixed: 1, crafter: 1, master: 1, fam_absent: 3, fam_waste: 1, fam_sellall: 1, fam_buyall: 1 }[o.scenario];
   for (let i = 0; i < n; i++) {
     const id = ['p1', 'p2', 'p3'][i]!;
     r.join(id, { profile: i === 2 ? 'child' : 'adult', char: 'hero' } as never);
@@ -98,6 +107,7 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
   s.familyMode = true;
   if (o.scenario === 'stress') for (const v of s.villages) v.stock.coins = 0;
   if (o.scenario === 'whale') acc(s, players[0]!).coins = 1_000_000;
+  if (o.scenario === 'fam_buyall' || o.scenario === 'fam_waste') acc(s, players[0]!).coins = 100_000; // pocket money that never runs dry
   const hubs = exchangeHubs(s);
   const ctxH = createHeightContext(o.seed, s.mapId, (s as { worldV?: 1 | 2 }).worldV ?? 1);
   const rng = createRng(o.seed ^ 0x51a11a6e);
@@ -126,7 +136,22 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
   let firstViolation: string | undefined;
   const novice0 = players[0] ? acc(s, players[0]).coins : 0;
 
+  let minted = 0;
+  let firstMint: string | undefined;
+  const priceRange: Record<string, { min: number; max: number }> = {};
   const cmd = (pid: string, c: Record<string, unknown>) => {
+    const counter = c.type === 'villageTrade';
+    const La = counter ? ledger(s) : null;
+    cmd0(pid, c);
+    if (La) {
+      const d = ledgerDiff(La, ledger(s));
+      if (d.length) {
+        minted++;
+        firstMint ??= `${JSON.stringify(c)}: ${d.join(', ')}`;
+      }
+    }
+  };
+  const cmd0 = (pid: string, c: Record<string, unknown>) => {
     fill.sent++;
     const c0 = acc(s, pid).coins;
     const before = JSON.stringify([c0, acc(s, pid).inventory.length]);
@@ -230,6 +255,23 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
           for (const k of ['wood', 'stone', 'scrap', 'hide', 'fiber']) toTrader(pid, k);
           break;
         }
+        case 'fam_absent': // joined, never acts (the world must keep itself sane)
+          break;
+        case 'fam_waste': // buys a bit of everything, then dumps it straight back at a loss (churn through the spread)
+          for (const k of TRADE_KEYS) {
+            cmd(pid, { type: 'villageTrade', villageId: vid, side: 'buy', key: k, amount: 10 });
+            sellAll(pid, vid, k);
+          }
+          break;
+        case 'fam_sellall': // a child who gathers and sells everything, buys nothing
+          addItem(a.inventory, 'wood' as never, G);
+          addItem(a.inventory, 'stone' as never, Math.floor(G / 2));
+          addItem(a.inventory, 'fiber' as never, Math.floor(G / 4));
+          for (const k of TRADE_KEYS) sellAll(pid, vid, k);
+          break;
+        case 'fam_buyall': // a child who buys everything on offer, sells nothing
+          for (const k of TRADE_KEYS) cmd(pid, { type: 'villageTrade', villageId: vid, side: 'buy', key: k, amount: 50 });
+          break;
         case 'mature': {
           addItem(a.inventory, 'wood' as never, G);
           addItem(a.inventory, 'stone' as never, Math.floor(G / 2));
@@ -263,6 +305,16 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
     treasury.min = Math.min(treasury.min, tr);
     for (const v of vs) {
       const m = villageMarket(s, v.id)!;
+      for (const k of TRADE_KEYS) {
+        const mid = midAt(m, k, m.stock[k]);
+        const pr = (priceRange[k] ??= { min: mid, max: mid });
+        pr.min = Math.min(pr.min, mid);
+        pr.max = Math.max(pr.max, mid);
+        if (!(mid > 0) || !Number.isFinite(mid)) {
+          violations++;
+          firstViolation ??= `h${h}: price ${k} at ${v.id} = ${mid}`;
+        }
+      }
       for (const k of TRADE_KEYS) {
         // buy 10 at the counter with the best relation, sell all 10 to a trader that wishes for them (if it can)
         const wish = (TRADER_WISHES as readonly string[]).includes(STOCK_ITEM[k]) ? 10 : 0;
@@ -338,6 +390,9 @@ export async function soakEconomy(o: EconOpts): Promise<EconReport> {
     net: { coins: Math.round((L1.coins - L0.coins) * 100) / 100, units },
     violations,
     firstViolation,
+    priceRange,
+    minted,
+    firstMint,
     ms: Date.now() - t0,
   };
 }
