@@ -6,6 +6,9 @@ import type { Q } from '../quality';
 import {applyWind} from '../wind';
 import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
+import {GROUND_COVER_MAX_INSTANCES,groundCoverCap,groundCoverSamples,groundCoverCells,groundCoverCacheKey} from './ground-cover-layout.mjs';
+import {groundCoverRegion,groundCoverStyle} from './ground-cover-style.mjs';
+import {nearCoverFadeBounds,injectNearCoverFade} from './ground-cover-fade-model.mjs';
 
 const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
@@ -52,41 +55,65 @@ function snap(sun:THREE.DirectionalLight){
  delta.copy(v1).multiplyScalar(Math.round(x/step)*step-x).addScaledVector(v2,Math.round(z/step)*step-z);
  sun.position.add(delta);p.add(delta);
 }
+/** Keep near-cover radial fade separate from the shared (farther) grass wind fade. */
+function installNearCoverFade(m:THREE.MeshStandardMaterial,range:{value:THREE.Vector2}):void{
+ const original=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=function(shader,renderer){
+  original.call(this,shader,renderer);
+  const fragment=injectNearCoverFade(shader.fragmentShader);
+  if(fragment===shader.fragmentShader)return;
+  shader.uniforms.uTfCoverEdge=range;
+  shader.fragmentShader=fragment;
+ };
+ m.customProgramCacheKey=()=>key+'|tf-near-cover-edge-v1';m.needsUpdate=true;
+}
 const roadNodes=new Map(world.trailGraph.nodes.map(n=>[n.id,n]));
 const roads=world.trailGraph.edges.map(e=>{const a=roadNodes.get(e.a)!,b=roadNodes.get(e.b)!;return [a.x,a.z,b.x,b.z] as const;});
 /** Cosmetic, deterministic clumps. Exact world-v2 road masks; conservative build and settlement clearance. */
 class GroundCover {
- readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();
+ readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();private readonly edge={value:new THREE.Vector2(15,27)};
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
   for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.035,z=Math.sin(a)*.035;
    pos.push(-x,0,-z,x,0,z,x*.42+.035,.24,z*.42+.025,-x,0,-z,x*.42+.035,.24,z*.42+.025,-x*.42+.035,.24,-z*.42+.025,-x*.42+.035,.24,-z*.42+.025,x*.42+.035,.24,z*.42+.025,.10,.40,.075);uv.push(0,0,1,0,.7,.6,0,0,.7,.6,.3,.6,.3,.6,.7,.6,.5,1);}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
-  const m=new THREE.MeshStandardMaterial({color:0x74834f,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});
-  this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // Instance colours supply subtle regional variety using one existing PBR material.
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});installNearCoverFade(m,this.edge);
+  this.mesh=new THREE.InstancedMesh(g,m,GROUND_COVER_MAX_INSTANCES);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
   this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';return;}
   const cx=Math.floor(p.x/12),cz=Math.floor(p.z/12),st=game.state;
   const tier=art.tiers[q]??art.tiers.high;
   const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
+  const [fadeStart,fadeEnd]=nearCoverFadeBounds(radius);this.edge.value.set(fadeStart,fadeEnd);
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
-  const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
+  const key=groundCoverCacheKey(st.seed,st.mapId,st.worldV,q,cx,cz,st.terrainDelta?.rev,nearbyBuilds);if(this.key===key)return;this.key=key;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
-  const cap=q==='ultra'?12000:q==='high'?8000:4800,d=this.dummy;let n=0;
-  for(let i=-span;i<=span&&n<cap;i++)for(let j=-span;j<=span&&n<cap;j++){
+  const cap=groundCoverCap(q),d=this.dummy;let n=0;
+  // Centre-out rings avoid row-major bias; sparse outer clumps preserve all compass directions.
+  for(const [i,j] of groundCoverCells(span)){
+   if(n>=cap)break;
    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
-   for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
+   const region=groundCoverRegion(world.regions,st.mapId,ix*2+1,iz*2+1);
+   const cellDistance=Math.hypot((ix+.5)*2-mx,(iz+.5)*2-mz);
+   const perCell=groundCoverSamples(q,cellDistance,radius);
+   for(let k=0;k<perCell&&n<cap;k++){
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
     if(Math.hypot(x-mx,z-mz)>radius||Math.hypot(x-st.camp.x,z-st.camp.z)<12||Math.hypot(x-st.lake.x,z-st.lake.z)<96||nearRoads.some(r=>pointSegmentDistance(x,z,...r)<3)||nearbyBuilds.some(b=>Math.hypot(x-b.x,z-b.z)<2.7)||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<14))continue;
     const y=game.heightAt(x,z);
-    // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
-    if((st.worldV!==2&&y<game.waterLevel+.35)||Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
-    const scale=.65+.6*cellRandom(ix,iz,k*7+2,st.seed);
-    d.position.set(x,y,z);d.rotation.set(0,cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2,0);d.scale.setScalar(scale);d.updateMatrix();this.mesh.setMatrixAt(n++,d.matrix);
+    // Keep the legacy water/slope masks; avoid global water assumptions on world-v2.
+    const slope=Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5));
+    if((st.worldV!==2&&y<game.waterLevel+.35)||slope>.6)continue;
+    const scale=.65+.6*cellRandom(ix,iz,k*7+2,st.seed),look=groundCoverStyle(region,ix,iz,k,st.seed,slope);
+    d.position.set(x,y,z);
+    d.rotation.set(look.tiltX,cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2,look.tiltZ);
+    d.scale.set(scale*look.width,scale*look.height,scale*look.width);
+    d.updateMatrix();this.mesh.setMatrixAt(n,d.matrix);this.mesh.setColorAt(n++,this.tint.setHex(look.color));
    }
   }
   this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;
+  if(this.mesh.instanceColor)this.mesh.instanceColor.needsUpdate=true;
  }
  dispose(){this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();}
 }
