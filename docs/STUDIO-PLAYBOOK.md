@@ -170,7 +170,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 27. ~~G216~~ pack approach near/ready audio **DONE**  
 28. ~~G217~~ phone map-v2 liveops CSS **DONE**  
 29. ~~G218~~ map haul near/ready accent **DONE**  
-30. **G219** next Phase D polish — next
+30. ~~G219~~ minimap haul near/ready style **DONE**  
+31. **G220** next Phase D polish — next
 
 ---
 

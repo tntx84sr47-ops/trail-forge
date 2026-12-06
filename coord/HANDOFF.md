@@ -752,3 +752,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G217 DONE. Phone ≤420px #mapV2Liveops compact CSS; top:32 when season hidden. vitest g217. Next: G218.
 
 - 2026-12-06 | Grok | G218 DONE. packHaulMapAccent near/ready ring + labels; map-v2 dataset.haulPhase + brighter trail. vitest g218. Next: G219.
+
+- 2026-12-06 | Grok | G219 DONE. packMinimapHaulStyle near/ready size/color; minimap.dataset.haulPhase + ready double-ring. vitest g219. Next: G220.

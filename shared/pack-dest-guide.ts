@@ -172,6 +172,25 @@ export function packHaulMapAccent(
 }
 
 /**
+ * G219: minimap haul marker/chevron size + color from approach phase.
+ */
+export function packMinimapHaulStyle(phase: PackDestPhase | null | undefined): {
+  fill: string;
+  stroke: string;
+  r: number;
+  tip: number;
+  wing: number;
+} {
+  if (phase === 'ready') {
+    return { fill: '#ffe08a', stroke: '#c49028', r: 5.5, tip: 8, wing: 5.5 };
+  }
+  if (phase === 'near') {
+    return { fill: '#f6d060', stroke: '#b88620', r: 4.8, tip: 7.5, wing: 5.2 };
+  }
+  return { fill: '#f3d27a', stroke: '#a87830', r: 4, tip: 7, wing: 5 };
+}
+
+/**
  * G216: one-shot approach sting when haul phase first enters near or ready.
  * travel→near → pack-near; *→ready (first time) → pack-ready; leaving ready/near is silent.
  */

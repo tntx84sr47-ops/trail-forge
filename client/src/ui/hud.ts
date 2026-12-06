@@ -1,6 +1,11 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { exchangeOf } from '@shared/market.ts';
-import { clampToMinimapEdge, packDestMapPoint } from '@shared/pack-dest-guide.ts';
+import {
+  clampToMinimapEdge,
+  packDestGuide,
+  packDestMapPoint,
+  packMinimapHaulStyle,
+} from '@shared/pack-dest-guide.ts';
 import { marketHtml, bindMarket, exchangeHtml, bindExchange, e1Signature, marketHint } from './e1-ui';
 import { mountPanels } from './panels';
 import { tradeBodyHtml } from './panels/barter-ui';
@@ -3581,30 +3586,45 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
     }
 
-    // G208: haul destination — marker or rim chevron (travel fantasy)
+    // G208/G219: haul destination — marker or rim chevron; near/ready brighten
     const haul = packDestMapPoint(g.state);
+    const haulPhase = packDestGuide(g.state)?.phase ?? '';
+    minimap.dataset.haulPhase = haulPhase;
     if (haul) {
       const raw = toMap(haul.x, haul.z);
       const edge = clampToMinimapEdge(raw.x, raw.y, cx, cy, w * 0.42);
-      ctx.fillStyle = '#f3d27a';
-      ctx.strokeStyle = '#a87830';
-      ctx.lineWidth = 1.5;
+      const style = packMinimapHaulStyle(haulPhase || null);
+      ctx.fillStyle = style.fill;
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = haulPhase === 'ready' ? 2 : 1.5;
       if (edge.onEdge) {
         const ang = Math.atan2(edge.y - cy, edge.x - cx);
-        const tip = 7;
         ctx.beginPath();
-        ctx.moveTo(edge.x + Math.cos(ang) * tip, edge.y + Math.sin(ang) * tip);
-        ctx.lineTo(edge.x + Math.cos(ang + 2.4) * 5, edge.y + Math.sin(ang + 2.4) * 5);
-        ctx.lineTo(edge.x + Math.cos(ang - 2.4) * 5, edge.y + Math.sin(ang - 2.4) * 5);
+        ctx.moveTo(edge.x + Math.cos(ang) * style.tip, edge.y + Math.sin(ang) * style.tip);
+        ctx.lineTo(
+          edge.x + Math.cos(ang + 2.4) * style.wing,
+          edge.y + Math.sin(ang + 2.4) * style.wing,
+        );
+        ctx.lineTo(
+          edge.x + Math.cos(ang - 2.4) * style.wing,
+          edge.y + Math.sin(ang - 2.4) * style.wing,
+        );
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.arc(edge.x, edge.y, 4, 0, Math.PI * 2);
+        ctx.arc(edge.x, edge.y, style.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        if (haulPhase === 'ready') {
+          ctx.beginPath();
+          ctx.arc(edge.x, edge.y, style.r + 2.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
+    } else {
+      minimap.dataset.haulPhase = '';
     }
 
     // player arrow (always center, facing up)
