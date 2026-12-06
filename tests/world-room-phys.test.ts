@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { RoomSim } from '../server/world/room-sim.ts';
-import { preloadRoomPhys } from '../shared/physics/room-phys.ts';
+import { createRoomPhys, preloadRoomPhys } from '../shared/physics/room-phys.ts';
+import { createPhysWorldSync } from '../shared/physics/jolt-world.ts';
 
 type R = InstanceType<typeof RoomSim>;
 const bodyOf = (r: R, id: string) => (id === r.game.state.activeId ? r.game.state.player : r.game.state.slices[id]!.player);
@@ -99,4 +100,52 @@ describe('room server on Jolt (opts.phys)', () => {
     expect(res.ok, `first bad tick ${res.firstBad}`).toBe(true);
     r.phys!.dispose();
   }, 60_000);
+
+  // W-A3e (COMBAT requests): a Jolt throw never breaks the room's tick; a world can be shared with mob physics
+  it('a Jolt throw mid-pass turns physics off and the room keeps ticking', async () => {
+    await preloadRoomPhys();
+    const r = new RoomSim({ seed: 7, phys: true });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.advance(0.3);
+    const w = r.phys!.world!;
+    expect(w).toBeTruthy();
+    w.moveCharacter = () => {
+      throw new Error('Aborted(OOM)');
+    };
+    const t0 = r.game.state.timeOfDay;
+    r.command('ann', { type: 'move', x: 0, z: 1 });
+    expect(() => r.advance(1)).not.toThrow();
+    expect(r.phys!.stats.error).toContain('OOM');
+    expect(r.phys!.stats.ready).toBe(false);
+    expect(r.phys!.world, 'the dead world is dropped').toBeNull();
+    expect(r.game.state.timeOfDay).not.toBe(t0);
+    expect(() => r.advance(1), 'later steps skip the pass').not.toThrow();
+    r.phys!.dispose();
+  }, 30_000);
+
+  it('opts.world: the pass uses (and never disposes) a world it was given', async () => {
+    await preloadRoomPhys();
+    const shared = createPhysWorldSync();
+    let disposed = 0;
+    const real = shared.dispose.bind(shared);
+    shared.dispose = () => {
+      disposed++;
+      real();
+    };
+    const r = new RoomSim({ seed: 7 });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    const phys = createRoomPhys(() => r.game, { world: shared });
+    let seen: unknown = null;
+    phys.onReady((w) => (seen = w));
+    expect(phys.world).toBe(shared);
+    expect(seen).toBe(shared);
+    for (let i = 0; i < 10; i++) {
+      r.advance(0.05);
+      phys.afterStep(0.05);
+    }
+    expect(phys.stats.members).toBe(1);
+    phys.dispose();
+    expect(disposed, 'the owner disposes it, not the pass').toBe(0);
+    real();
+  }, 30_000);
 });
