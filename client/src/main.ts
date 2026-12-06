@@ -97,6 +97,20 @@ const ambience = new Ambience();
 const sfx = new Sfx();
 sfx.unlockOnGesture();
 const audioLabMode = new URLSearchParams(location.search).get('audiolab') === '1'; if (audioLabMode) void import('./audio/lab').then(m => m.mountAudioLab(sfx, ambience, getLocale()));
+// GX1: opt-in QA tester panel (?qa=1). ChatGPT owns labs/qa-tester.ts; Lead hook here.
+if (new URLSearchParams(location.search).get('qa') === '1') {
+  void import('./labs/qa-tester').then((m) =>
+    m.mountQaTester(typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev', () => {
+      const st = (window as unknown as { __tf?: { state?: { quality?: string; player?: { position?: { x: number; y: number; z: number } } } } }).__tf?.state;
+      const pos = st?.player?.position;
+      return {
+        quality: st?.quality ?? new URLSearchParams(location.search).get('gfx'),
+        player: pos ? { x: pos.x, y: pos.y, z: pos.z } : null,
+        viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+      };
+    }),
+  );
+}
 // AudioLab owns its preview gestures; do not start game music behind it.
 if (!audioLabMode) window.addEventListener(
   'pointerdown',

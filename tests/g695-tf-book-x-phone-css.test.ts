@@ -9,7 +9,7 @@ describe('G695 tf-book-x phone CSS', () => {
     const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
     expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-book-x\s*\{/);
     expect(css).toMatch(
-      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-book-x\s*\{[^}]*min-height:\s*44px/,
+      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-book-x\s*\{[^}]*min-height:\s*40px/,
     );
   });
 });

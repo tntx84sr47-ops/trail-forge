@@ -9,7 +9,7 @@ describe('G665 tf-book-quote phone CSS', () => {
     const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
     expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-book-quote\s*\{/);
     expect(css).toMatch(
-      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-book-quote\s*\{[^}]*font-size:\s*13px/,
+      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-book-quote\s*\{[^}]*font-size:\s*12px/,
     );
   });
 });

@@ -78,14 +78,14 @@ export function soundGain(n:SoundName):number {
   if(n==='horse-dash')return .94;
   // G299/G478/G520/G569/G632/G671: telegraph stings a notch louder for phone combat readability
   if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .94;
-  // G220/G500/G558: haul approach stings a notch above default SFX so near/ready reads on phone
-  if(n==='pack-near'||n==='pack-ready')return .96;
+  // G220/G500/G558/GX1: haul approach stings above craft tier so near/ready reads on phone
+  if(n==='pack-near'||n==='pack-ready')return 1;
   // G235/G489/G561: villager wave hello a bit louder under the compressor (WORLD N3)
   if(n==='npc-greet')return .94;
-  // G236/G488/G559: seasonal liveops toast chime presence on phone
-  if(n==='seasonal-chime')return .96;
-  // G238/G502/G560: pack load/deliver travel fantasy presence
-  if(n==='pack-load'||n==='pack-deliver')return .96;
+  // G236/G488/G559/GX1: seasonal liveops toast chime above craft/capture tier
+  if(n==='seasonal-chime')return 1;
+  // G238/G502/G560/GX1: pack load/deliver travel fantasy presence (match pack-near)
+  if(n==='pack-load'||n==='pack-deliver')return 1;
   // G239/G508/G580/G783: abandon haul undo thud presence (match craft/eat)
   if(n==='pack-cancel')return .98;
   // G241/G242/G501/G561: living-mount feed/hurt above generic horse-*

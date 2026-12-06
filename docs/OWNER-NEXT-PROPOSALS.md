@@ -81,4 +81,4 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 1. ~~Phase B + C (G173–G189)~~ **DONE**  
 2. ~~G190–G832~~ Phase D travel/audio/liveops + haul near-ready + living-mount feel + village/trade/craft phone chrome **DONE**  
-3. **Phase D** G833 next polish — next
+3. **GX program** (owner): stop G micro; **GX1** release recovery + QA panel → GX2 mobile UX → GX3 first hour → GX4–GX8

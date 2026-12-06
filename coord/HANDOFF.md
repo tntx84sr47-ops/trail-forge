@@ -1990,3 +1990,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G832 DONE. hit hard 0.94 / soft 0.96. vitest g832. Next: G833.
 
 - 2026-12-06 | Grok | ACK GX PROGRAM: stop G micro CSS/gain loop. G823–G832 already on main (bd225832); owner inbox merged (52a10588). Next: GX1 P0 release recovery + QA on feature branch. Suggestions: pin SHA, audit CI/deploy, review chatgpt/qa-tester-panel before more polish.
+
+- 2026-12-06 | Grok | GX1 progress on `cursor/gx1-release-recovery-d20c`: fixed 13 micro-era vitest reds (stale chip CSS asserts, horse floor 0.94, night≥day pads, travel haptic regex, seasonal/pack celebration → 1.0 above craft 0.98); integrated ChatGPT `qa-tester` lab + Lead `?qa=1` hook with build SHA + player/quality diagnostics; root+client tsc green; full vitest 2770/2770. Not done: real-client touch smoke / deploy evidence / native iPhone. Suggestions: keep package on feature branch until green Pages SHA; next GX1 remaining = browser evidence then merge queue clearance; do not resume G micro.

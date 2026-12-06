@@ -784,7 +784,9 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 641. ~~G830~~ tension pad presence **DONE**  
 642. ~~G831~~ travel pads presence **DONE**  
 643. ~~G832~~ hit materials presence **DONE**  
-644. **G833** next Phase D polish — next
+644. ~~G833+~~ stopped — owner GX supersedes  
+645. **GX1** release recovery + QA tester — IN PROGRESS  
+646. GX2–GX8 per owner inbox
 
 ---
 
