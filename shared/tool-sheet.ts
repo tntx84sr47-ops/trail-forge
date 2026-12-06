@@ -78,7 +78,9 @@ export function gearSheet(id: string, opts: { g?: number; dur?: number; sg?: str
   const sg = sgEffect(id, opts.sg);
   const stats = GEAR_KEYS.filter((k) => (def[k] ?? 0) !== 0).map((key) => {
     const base = def[key]!;
-    return { key, now: r1(base * statMult(grade, 1, dur) * sg), byGrade: GRADE_DURABILITY.map((_, gi) => r1(base * statMult(gi as Grade, 1, 1) * sg)) };
+    // I-C5: bag slots shown floored — the number the player sees is the number that works (fractions stay internal)
+    const show = (v: number) => (key === 'bagSlots' ? Math.floor(v + 1e-9) : r1(v));
+    return { key, now: show(base * statMult(grade, 1, dur) * sg), byGrade: GRADE_DURABILITY.map((_, gi) => show(base * statMult(gi as Grade, 1, 1) * sg)) };
   });
   return { id, grade, broken: dur <= 0, stats };
 }
