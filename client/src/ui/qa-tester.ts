@@ -60,7 +60,7 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
   btn.id = 'qaBtn';
   btn.textContent = 'QA';
   btn.setAttribute('aria-label', 'QA');
-  btn.style.cssText = 'position:fixed;left:max(6px,env(safe-area-inset-left));top:60%;z-index:60;pointer-events:auto;min-width:44px;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(20,26,30,.72);color:#e8f0e0;font:700 12px system-ui;touch-action:manipulation;opacity:.8';
+  btn.style.cssText = 'position:fixed;right:36%;top:max(6px,env(safe-area-inset-top));z-index:60;pointer-events:auto;min-width:44px;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(20,26,30,.72);color:#e8f0e0;font:700 12px system-ui;touch-action:manipulation;opacity:.8';
   const ov = document.createElement('div');
   ov.id = 'qaOverlay';
   ov.hidden = true;
