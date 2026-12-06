@@ -43,6 +43,7 @@ describe.each([1, 2] as const)('fishers at the shore (world v%i)', (V) => {
     let wetSteps = 0;
     const spotsUsed = new Set<string>();
     for (let i = 0; i < 3 * 60 * 10; i++) {
+      g.state.weather = 'clear'; // W-C2: a fair day (a storm sends everyone under the eaves: its own test in world-village-day)
       g.tick(0.1);
       for (const n of g.state.npcs) {
         if (n.villageId !== v.id || n.profession !== 'fisher') continue;

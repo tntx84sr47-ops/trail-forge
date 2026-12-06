@@ -236,14 +236,34 @@ function startProject(v: VillageState, type: VillageBuildingType, ctx: VillageTi
 }
 
 function advanceBuild(v: VillageState, builder: NpcState, ctx: VillageTickCtx, dt: number) {
-  if (!v.project) return;
+  // W-C2: the project is over (finished by another builder, or gone): stand idle until the next decision, not 'walk' in place
+  const done = () => {
+    builder.taskKind = 'idle';
+    builder.taskTargetId = null;
+    builder.tx = builder.x;
+    builder.tz = builder.z;
+    builder.anim = 'idle';
+    // standing inside the house they just finished: step out past its wall first
+    const s = villageSolids(v);
+    const i = s.at(builder.x, builder.z);
+    if (i >= 0) {
+      const c = s.list[i]!;
+      const a = Math.atan2(builder.x - c.x, builder.z - c.z);
+      builder.tx = c.x + Math.sin(a) * (c.r + 0.7);
+      builder.tz = c.z + Math.cos(a) * (c.r + 0.7);
+    }
+  };
+  if (!v.project) return done();
   const b = v.buildings.find((x) => x.id === v.project!.buildingId);
   if (!b || b.stage === 'done') {
     v.project = null;
-    return;
+    return done();
   }
   const dist = Math.hypot(builder.x - b.x, builder.z - b.z);
-  if (dist > 2.2) {
+  // W-C2: a builder who reached the spot at the wall builds there. The walk "arrives" up to 0.6 m short of a spot 1.7 m
+  // out (more next to another house), so a plain 2.2 m check left them walking in place for minutes with no progress.
+  const atSpot = Math.hypot(builder.tx - builder.x, builder.tz - builder.z) <= 0.75 && dist <= BUILD_AT_M + 2.5;
+  if (dist > 2.2 && !atSpot) {
     const a = Math.atan2(builder.x - b.x, builder.z - b.z); // T-36 WQ1: work at the wall on the side they come from
     builder.tx = b.x + Math.sin(a) * BUILD_AT_M;
     builder.tz = b.z + Math.cos(a) * BUILD_AT_M;
@@ -534,9 +554,12 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       const want =
         kindPref ??
         (stockDeficit(v, 'wood') >= stockDeficit(v, 'stone') ? 'tree' : 'stone');
+      // W-C2: one villager per node where possible (three on one tree: two stood chopping air when the third felled it)
+      const solids = villageSolids(v);
+      const taken = new Set(members.filter((o) => o !== n && (o.taskKind === 'goto_resource' || o.taskKind === 'harvest')).map((o) => o.taskTargetId));
       const ranked = resources
-        .filter((r) => r.hp > 0 && r.kind === want)
-        .map((r) => ({ r, d: Math.hypot(r.x - n.x, r.z - n.z) }))
+        .filter((r) => r.hp > 0 && r.kind === want && !(solids && solids.at(r.x, r.z) >= 0)) // W-C2: not one inside a house's footprint (reached only at the wall, 2 m off: chopping air)
+        .map((r) => ({ r, d: Math.hypot(r.x - n.x, r.z - n.z) + (taken.has(r.id) ? 12 : 0) }))
         .sort((a, b) => a.d - b.d);
       const pick = ranked.find((x) => x.d <= WORK_NEAR_M) ?? ranked.find((x) => x.d <= WORK_MAX_TRIP_M);
       if (pick) {
@@ -595,7 +618,8 @@ function tickNpcNear(
   const dist = Math.hypot(dx, dz);
   // T-36 WQ1: finished buildings are solid for villagers; a target inside one is reached at its edge
   const solids = v ? villageSolids(v) : null;
-  if (dist > (solids ? arriveRadius(solids, n.tx, n.tz) : 0.6)) {
+  const arrive = solids ? arriveRadius(solids, n.tx, n.tz) : 0.6;
+  if (dist > (n.taskKind === 'build' && arrive <= 0.6 ? 0.3 : arrive)) { // W-C2: a builder walks right up to the wall spot (≤ 2 m from the middle)
     const spd = n.profession === 'child' ? 1.3 : n.profession === 'elder' ? 0.85 : n.cargo ? 1.05 : 1.35;
     const want = Math.atan2(dx, dz);
     let yaw: number | null = want;
@@ -644,7 +668,7 @@ function tickNpcNear(
 
   if (n.taskKind === 'goto_resource' || n.taskKind === 'harvest') {
     const node = state.resources.find((r) => r.id === n.taskTargetId && r.hp > 0);
-    if (!node) {
+    if (!node || Math.hypot(node.x - n.x, node.z - n.z) > 1.6) { // W-C2: out of an axe's reach = no work there
       n.taskKind = 'idle';
       n.taskTargetId = null;
       n.workT = 0;
@@ -1183,6 +1207,8 @@ export function tickVillages(state: GameState, dt: number, ctx: VillageTickCtx, 
         visible++;
         tickNpcNear(n, v, state, ctx, dt);
       }
+      // W-C2: whoever was working a node another villager felled later this tick stops now (no frame of air-chopping)
+      for (const n of members) if (n.anim === 'work' && n.taskKind === 'harvest' && !state.resources.some((r) => r.id === n.taskTargetId && r.hp > 0)) n.anim = 'idle';
       growthTick(v, state.npcs, ctx, npcIdSeq, dt);
     } else if (v.aggregateT <= 0) {
       v.aggregateT = AGG_EVERY;
