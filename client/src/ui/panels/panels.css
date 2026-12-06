@@ -31,6 +31,19 @@
 .q1-reading { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(8,14,11,.82); border: 1px solid rgba(255,255,255,.2); font: 600 15px Outfit, system-ui, sans-serif; }
 
 .q1-scene { pointer-events: auto; position: absolute; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 88px); transform: translateX(-50%); width: min(680px, calc(100vw - 48px)); min-width: 280px; max-height: calc(100vh - 160px); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 14px 18px 12px; border-radius: 0; background: linear-gradient(180deg, transparent 0%, rgba(6, 10, 14, .55) 18%, rgba(6, 10, 14, .9) 100%); border: 0; border-top: 1px solid rgba(255,255,255,.12); box-shadow: none; backdrop-filter: blur(6px); z-index: 50; cursor: pointer; touch-action: manipulation; color: #f4f1ea; }
+/* G264: phone — quest scene card clears look pad / orbs */
+@media (max-width: 420px) {
+  .q1-scene {
+    width: min(100vw - 16px, 680px);
+    min-width: 0;
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 72px);
+    max-height: calc(100vh - 140px);
+    padding: 10px 12px 10px;
+    gap: 4px;
+  }
+  .q1-text { font-size: 15px; max-height: 4.2em; }
+  .q1-choice, .q1-skip { min-height: 40px; font-size: 13px; padding: 5px 12px; }
+}
 .q1-who { display: flex; align-items: center; gap: 8px; font: 650 13px/1 Outfit, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .9; }
 .q1-who b { color: #d9e6df; font-weight: 650; }
 .q1-who i { margin-left: auto; font-style: normal; opacity: .45; font-size: 12px; text-transform: none; letter-spacing: 0; }
