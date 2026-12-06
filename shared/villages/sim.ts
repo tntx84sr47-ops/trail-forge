@@ -24,7 +24,7 @@ import type {
 import { STOCK_KEYS, emptyStock, stockSum } from './types.ts';
 import { vbNameRu } from './building-names.ts';
 import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rights.ts';
-import { DETOUR_YAWS } from '../world/npc-water.ts';
+import { DETOUR_YAWS, shoreSpots, waterYaw } from '../world/npc-water.ts';
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -45,6 +45,7 @@ const WORK_NEAR_M = 25;
 const WORK_MAX_TRIP_M = 45;
 const WORK_MIN_S = 4;
 const WORK_MAX_S = 8;
+const SHORE = 'shore'; // T-36 N5: taskTargetId of a fisher's 'yard' errand at the water's edge (no yield)
 const LOADS_PER_TRIP = 3;
 const AGG_EVERY = 60;
 const DAY_SEC = 120; // game day length for foodDays math
@@ -329,7 +330,12 @@ function stockDeficit(v: VillageState, key: StockKey): number {
   return Math.max(0, SOFT_STOCK[key] - (v.stock[key] ?? 0));
 }
 
-function rebalanceProfessions(v: VillageState, members: NpcState[], rng: Rng) {
+/** T-36 N5: the village has a dry shore spot within reach (cached per village centre). */
+function villageShore(v: VillageState, ctx: VillageTickCtx): boolean {
+  return !!ctx.wet && shoreSpots(ctx.wet, v.center.x, v.center.z).length > 0;
+}
+
+function rebalanceProfessions(v: VillageState, members: NpcState[], rng: Rng, shore = false) {
   const flexible = members.filter(
     (n) => n.profession !== 'child' && n.profession !== 'elder' && n.hiredT <= 0 && !n.cargo,
   );
@@ -369,6 +375,7 @@ function rebalanceProfessions(v: VillageState, members: NpcState[], rng: Rng) {
     pushMany('porter', 1);
   }
   if (v.threat > 50) pushMany('guard', 1);
+  if (shore && nFlex >= 4) pushMany('fisher', 1); // T-36 N5: a village by the water keeps one fisher (+1.6 food/day)
   while (want.length < nFlex) {
     const top = ranked[0]?.k ?? 'wood';
     want.push(top === 'food' ? 'farmer' : top === 'stone' ? 'mason' : top === 'fiber' ? 'forager' : 'lumberjack');
@@ -417,7 +424,7 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
   const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0);
   if (!members.length) return;
 
-  rebalanceProfessions(v, members, ctx.rng);
+  rebalanceProfessions(v, members, ctx.rng, villageShore(v, ctx));
 
   openProject(v, ctx, idSeq);
 
@@ -458,6 +465,22 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
         n.taskKind = 'guard';
         n.tx = v.center.x + (ctx.rng.next() - 0.5) * v.radius;
         n.tz = v.center.z + (ctx.rng.next() - 0.5) * v.radius;
+        continue;
+      }
+    }
+    // T-36 N5: a fisher goes to the water's edge and fishes there. The food is the passive per-fisher income
+    // (passiveProduce), so the errand itself yields nothing. No water near: the old errands.
+    if (n.profession === 'fisher' && ctx.wet) {
+      // already fishing at a spot: stay there (no hopping along the shore between casts)
+      if (n.taskKind === 'yard' && n.taskTargetId === SHORE && Math.hypot(n.tx - n.x, n.tz - n.z) <= 0.6) continue;
+      const spots = shoreSpots(ctx.wet, v.center.x, v.center.z);
+      if (spots.length) {
+        const s = spots[Math.floor(ctx.rng.next() * spots.length)]!;
+        n.taskKind = 'yard';
+        n.taskTargetId = SHORE;
+        n.tx = s.x;
+        n.tz = s.z;
+        n.workT = 0;
         continue;
       }
     }
@@ -632,6 +655,31 @@ function tickNpcNear(
       n.tx = v.center.x;
       n.tz = v.center.z;
     }
+    return;
+  }
+
+  if (n.taskKind === 'yard' && n.taskTargetId === SHORE) {
+    if ((n.workT ?? 0) < 0) {
+      n.anim = 'idle';
+      n.workT = Math.min(0, (n.workT ?? 0) + dt);
+      return;
+    }
+    if (!(n.workT && n.workT > 0)) {
+      const yaw = ctx.wet ? waterYaw(ctx.wet, n.x, n.z) : null;
+      if (yaw === null) {
+        // not at the water after all (errand cut short on the way): no fishing on dry land
+        n.taskKind = 'idle';
+        n.taskTargetId = null;
+        n.workT = 0;
+        n.anim = 'idle';
+        return;
+      }
+      n.yaw = yaw;
+      n.workT = WORK_MIN_S + ctx.rng.next() * (WORK_MAX_S - WORK_MIN_S); // one cast-and-reel, the same 4–8 s beat as other work
+    }
+    n.anim = 'work';
+    n.workT -= dt;
+    if (n.workT <= 0) n.workT = -2; // a short break to rebait, then the next decision
     return;
   }
 
@@ -984,6 +1032,7 @@ function aggregateVillage(v: VillageState, state: GameState, ctx: VillageTickCtx
     v,
     state.npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0),
     ctx.rng,
+    villageShore(v, ctx),
   );
   openProject(v, ctx, idSeq);
   if (v.project) {
