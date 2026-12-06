@@ -308,7 +308,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         // Wet dark sand at the waterline (darkens and gets glossy), plus rain wetness everywhere.
         float shoreWet = (1.0 - smoothstep(uWaterY + 0.05, uWaterY + 0.9 + nMid * 0.35, vTfPos.y)) * (1.0 - steep);
         tfWetK = clamp(max(shoreWet * (0.4 + 0.6 * b4.w + 0.3 * b4.y), uWet * (0.55 + 0.45 * (b4.y + b4.w))), 0.0, 1.0);
-        col *= 1.0 - 0.42 * tfWetK;
+        // G167: stronger rain soak darken (wetness-model groundDarken ~0.55)
+        col *= 1.0 - 0.55 * tfWetK;
 
         // Far ground melts into the fog colour and loses its fine contrast.
         float lumC = tfLum(col);
@@ -323,7 +324,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.3, tfWetK);`,
+        roughnessFactor = mix(roughnessFactor, 0.42, tfWetK);`,
       );
     (mat as THREE.MeshStandardMaterial & { userData: { shader?: unknown } }).userData.shader = shader;
   };

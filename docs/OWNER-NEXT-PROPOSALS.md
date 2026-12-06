@@ -48,11 +48,12 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 **Shipped G157 budgets.** **Shipped G163 `ultra`.** **Shipped G165 PBR.** **Shipped G166 LODs:** buildings full ≤40 m, mid silhouette ≤80 m, far box ≤160 m; draw max 28; `HERO_GEAR_FULL_DIST=25`.
 
+**Shipped G167:** stronger gold + blue hour grade, fogMul, rain soak/dry + fog dew, wet darken 0.55 / roughness 0.42.
+
 **Serious next:**
-1. **Wetness + time-of-day** — rain darkens ground; golden/blue hour fog (G167).
+1. Horse hunger/stamina + Hardcore mount damage.
 2. **Post** — mild ACES tonemap + local contrast (not bloom spam).
-3. **Normal maps** — optional when LOD budget allows (still ChatGPT table `normalScale`).
-4. Horse hunger/stamina + Hardcore mount damage.
+3. **Normal maps** — optional when LOD budget allows.
 
 Studio: `docs/STUDIO.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`.
 

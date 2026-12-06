@@ -651,4 +651,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G166 village/camp LODs DONE (studio goal). build-lod.ts: near≤40 full, mid≤80 block+roof, far box; BuildView swaps on band; BUILD_DRAW_DIST 160 / MAX 28. vitest g166. Next: G167 wetness+time. Suggestions: atlas impostors for far later; wire HERO_GEAR_FULL_DIST into remote hero cull.
 
+- 2026-12-06 | Grok | G167 wetness+time grade DONE. wetness-model soak/dry/dew; grade-model gold+blue+fogMul; terrain wet darken 0.55 / rough 0.42; CSS grade blue hour. vitest g167 + quality-g1. Next: horse hunger/stamina + Hardcore mount damage. Suggestions: puddle decals later; keep CSS grade (no extra RT).
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

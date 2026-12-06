@@ -1395,7 +1395,8 @@ function frame(now: number) {
     const f = scene.fog as THREE.FogExp2;
     // Lighter fog so mid/far forest isn't clipped to black mush on phone
     f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0018 : game.state.weather === 'rain' ? 0.0013 : 0.00085;
-    if (atmosphereOn()) f.density *= 1 + 0.9 * timeGrade(game.state.timeOfDay, game.state.weather).dawn;
+    // G167: dawn mist + blue hour + wet air via timeGrade.fogMul
+    if (atmosphereOn()) f.density *= timeGrade(game.state.timeOfDay, game.state.weather).fogMul;
   }
   updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
   {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 import { lightningEnvelope } from './lightning-model.ts';
+import { rainWetTarget, wetApproach } from './wetness-model.ts';
 
 export { lightningEnvelope } from './lightning-model.ts';
 
@@ -116,9 +117,8 @@ export class WeatherFx {
   update(dt: number, weather: string, cam: THREE.Vector3, wind: number, rainbowT = 0, streaks = 520) {
     const rainTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.65 : 0;
     fx.rain.value += (rainTarget - fx.rain.value) * Math.min(1, dt * 1.5);
-    // Soaks quickly, dries over a couple of minutes.
-    const wetTarget = rainTarget > 0 ? 1 : 0;
-    fx.wet.value += (wetTarget - fx.wet.value) * Math.min(1, dt * (wetTarget > fx.wet.value ? 0.12 : 0.012));
+    // G167: soak fast, dry slow; fog leaves dew; see wetness-model.ts
+    fx.wet.value = wetApproach(fx.wet.value, rainWetTarget(weather), dt);
     this.lightningT += dt;
     fx.flash.value = this.flash;
     this.rain.visible = fx.rain.value > 0.02 && streaks > 0;
