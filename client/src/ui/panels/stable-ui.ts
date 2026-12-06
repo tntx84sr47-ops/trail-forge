@@ -11,6 +11,7 @@ import { BREED, breedBlock, pregnancyOf, type BreedBlock } from '@shared/world/h
 import { gameDay } from '@shared/world/horse-life.ts';
 import { L, esc, loc, memberName, txId } from './text.ts';
 import { HMARKET, listingOf } from '@shared/world/horse-market.ts';
+import { leadOf } from '@shared/world/horse-lead.ts';
 
 export interface StableUi {
   update(game: Game): void;
@@ -114,6 +115,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     if (act === 'x') return close();
     const g = getGame();
     if (act === 'in' || act === 'out') g.command({ type: 'stable', op: act, horseId: el.dataset.id });
+    // H5b: the whole string on your rope into free stalls, one fee each
+    if (act === 'inall') for (const id of (el.dataset.ids ?? '').split(',').filter(Boolean)) g.command({ type: 'stable', op: 'in', horseId: id });
     if (act === 'breed' && el.dataset.mare && el.dataset.sire) g.command({ type: 'horseBreed', mare: el.dataset.mare, sire: el.dataset.sire });
     const hid = el.dataset.id;
     if (hid && (act === 'p-' || act === 'p+')) {
@@ -152,6 +155,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       JSON.stringify(g.state.horseLife?.market ?? []),
       [...ask].join(','),
       [...studAsk].join(','),
+      leadOf(g.state).join(','),
       JSON.stringify(g.state.horseLife?.studs ?? []),
       JSON.stringify(g.state.horseLife?.preg?.map((p) => p.mare) ?? []),
       inside.map((h) => {
@@ -244,6 +248,16 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
           <small>${pair.block ? esc(L(...BLOCK[pair.block])) : L(`жеребёнок родится через ${BREED.gestationDays} дн.`, `the foal is born in ${BREED.gestationDays} days`)}</small>
           <button type="button" data-st="breed" data-mare="${esc(pair.m.id)}" data-sire="${esc(pair.s.id)}" ${pair.block ? 'disabled' : ''}>${L('Свести', 'Breed')}${pairFee ? ` · ${pairFee} ${L('монет', 'coins')}` : ''}</button></div>`
       : '';
+    // H5b: your roped horses that can go in here now (as many as there are free stalls)
+    const roped = leadOf(g.state)
+      .map((id) => leadCandidate(g.state, s, id))
+      .filter((h): h is HorseState => !!h)
+      .slice(0, Math.max(0, s.cap - inside.length));
+    const allBlock = g.state.player.mounted ? L('сначала спешься', 'get down first') : (g.state.coins ?? 0) < STABLE.fee * roped.length ? L(`нужно ${STABLE.fee * roped.length} монет`, `need ${STABLE.fee * roped.length} coins`) : '';
+    const allBtn =
+      roped.length > 1
+        ? `<button type="button" class="tf-site-go" data-st="inall" data-ids="${esc(roped.map((h) => h.id).join(','))}" ${allBlock ? 'disabled' : ''}>${L('Завести всех', 'Lead all in')} (${roped.length}) · ${STABLE.fee * roped.length} ${L('монет', 'coins')}${allBlock ? ` (${allBlock})` : ''}</button>`
+        : '';
     const candLine = cand
       ? `<div class="tf-stable-row" data-cand="${esc(cand.id)}">${horseLine(g, cand)}</div>`
       : `<p class="tf-site-muted">${L('Приведи свою лошадь к воротам (до 14 м).', 'Bring your horse to the gate (within 14 m).')}</p>`;
@@ -263,6 +277,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       </div>
       <div class="tf-site-foot">
         <button type="button" class="tf-site-go" data-st="in" ${cand && !block ? `data-id="${esc(cand.id)}"` : 'disabled'} title="${esc(why)}">${L('Завести', 'Lead in')} · ${STABLE.fee} ${L('монет', 'coins')}${why ? ` (${why})` : ''}</button>
+        ${allBtn}
       </div>`;
   }
 
