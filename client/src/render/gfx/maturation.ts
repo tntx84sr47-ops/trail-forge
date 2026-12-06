@@ -11,7 +11,7 @@ export function visualAge(level:number, origin:MaturationOrigin, chosenAge=25):n
   const base=Number.isFinite(chosenAge)?clamp(chosenAge,2,85):25;
   if(origin==='fixed')return base;
   let age:number=14;
-  const end=AGE_STAGES[AGE_STAGES.length-1];
+  const end=AGE_STAGES[AGE_STAGES.length-1]!;
   if(l>=end[0])age=end[1]+5*(1-Math.exp(-(l-end[0])/1800));
   else for(let i=1;i<AGE_STAGES.length;i++){
     const a=AGE_STAGES[i-1]!,b=AGE_STAGES[i]!;
