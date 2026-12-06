@@ -20,6 +20,8 @@ export function eventSound(e:GameEvent,tool?:string|null):SoundName|null{
       case 'toast.horse_fed':case 'toast.horse_fed_full':return 'horse-feed';
       case 'toast.horse_hurt':case 'toast.horse_downed':return 'horse-hurt';
       case 'toast.seasonal':return 'seasonal-chime';
+      case 'toast.pack_loaded':return 'pack-load';
+      case 'toast.pack_delivered':case 'toast.pack_sold':return 'pack-deliver';
       case 'toast.capture':case 'toast.gathered':case 'toast.gather_cleared':case 'toast.demolished':case 'toast.travel_arrived':case 'toast.level_up':return null;
       default:return 'ui-toast';
     }

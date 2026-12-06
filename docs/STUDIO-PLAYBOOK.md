@@ -156,7 +156,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 13. ~~G202~~ seasonal toast chime **DONE**  
 14. ~~G203~~ pack near/ready chip **DONE**  
 15. ~~G204~~ map haul trail route **DONE**  
-16. **G205** next Phase D polish — next
+16. ~~G205~~ pack load/deliver audio **DONE**  
+17. **G206** next Phase D polish — next
 
 ---
 

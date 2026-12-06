@@ -723,3 +723,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G203 DONE. packDestPhase travel/near/ready; chip «Deliver pack!» + near/ready CSS on mount haul. vitest g203. Next: G204.
 
 - 2026-12-06 | Grok | G204 DONE. packHaulRouteEnds + haulRouteNeedsRefresh; map-v2 dashed trail to haul dest (dataset.haulRoute). vitest g204. Next: G205.
+
+- 2026-12-06 | Grok | G205 DONE. pack-load / pack-deliver bank; toast.pack_loaded|delivered|sold → eventSound. vitest g205. Next: G206.

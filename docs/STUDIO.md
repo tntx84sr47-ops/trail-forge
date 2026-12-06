@@ -47,7 +47,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 13. ~~G202~~ Seasonal toast chime **DONE**
 14. ~~G203~~ Pack near/ready approach chip **DONE**
 15. ~~G204~~ Map trail route to pack dest **DONE**
-16. **G205** Next Phase D polish — next
+16. ~~G205~~ Pack load/deliver audio **DONE**
+17. **G206** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
