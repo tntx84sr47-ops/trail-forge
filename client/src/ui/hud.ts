@@ -36,6 +36,7 @@ import { levelStats } from '@shared/balance.ts';
 import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
 import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items-ui.ts'; // ==== ITEMS ==== B4 + Grok bag sg
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
+import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
@@ -2311,7 +2312,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const laborRow = labor
       ? `<li class="${st.labor.points >= labor ? 'ok' : 'no'}"><span class="cs-ci">💪</span><span class="cs-cn">${t('hud.labor')}</span><b class="cs-cq">${Math.floor(st.labor.points)}/${labor}</b></li>`
       : '';
-    const queueFull = st.craftQueue.length >= CRAFT_QUEUE_MAX;
+    const queueFull = st.craftQueue.length >= Math.min(CRAFT_QUEUE_MAX, craftQueueCap(st)); // ==== ITEMS ==== IQ1 slots by bench tier
     const lockWhat = LOCK_NEEDS[String(sel.r.meta?.unlock)] ?? String(sel.r.meta?.unlock ?? '');
     const reason = sel.locked
       ? fmt('craft.cant.locked', { what: `${GOAL_META[lockWhat as keyof typeof GOAL_META]?.icon ?? ''} ${itemName(lockWhat)}` })
@@ -2358,7 +2359,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
     const queue = st.craftQueue.length
       ? `<div class="cs-queue">
-          <span class="cs-qlabel">${t('craft.queue')}</span>
+          <span class="cs-qlabel">${t('craft.queue')}${queueSlotsHtml(st) /* ==== ITEMS ==== IQ1 */}</span>
           ${st.craftQueue
             .map((j, i) => {
               const r = RECIPES.find((x) => x.id === j.recipeId);
@@ -2370,6 +2371,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
                 <span class="cs-jico">${i === 0 ? recipeWipPic(j.recipeId, 'cs-jpic') || ic : ic}</span>
                 <span class="cs-jtx"><b>${nm} ×${j.qty}</b><em class="cs-jleft">${i === 0 ? fmt('craft.queue_left', { s: left }) : '…'}</em></span>
                 <i class="cs-jbar" style="width:${pct}%"></i>
+                ${queueUpHtml(i) /* ==== ITEMS ==== IQ1 reorder */}
                 <button type="button" class="cs-jx" data-cqx="${i}" aria-label="cancel">✕</button>
               </div>`;
             })
@@ -2453,6 +2455,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         renderCraftPanel();
       }),
     );
+    wireQueueUp(panelEl, (c) => game.command(c), renderCraftPanel); // ==== ITEMS ==== IQ1
     if (focusScroll) {
       focusScroll = false;
       panelEl.querySelector('.cs-tile.sel')?.scrollIntoView({ block: 'nearest' });
