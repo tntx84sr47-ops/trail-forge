@@ -76,7 +76,7 @@ describe('CQ2 encounter matrix', () => {
       'boss_dark_deer,boss_white_elk',
       'boss_lost_lights_turtle,boss_mirror_keeper',
       'murk_guardian,murk_swarm',
-      'touched_eel,touched_pike',
+      // touched_eel,touched_pike split in CQ2-c (tests/cq2c-pike-eel.test.ts)
     ]);
   });
 });

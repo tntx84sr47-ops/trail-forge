@@ -10,6 +10,8 @@
  * - dig (mole): digs under wooden foundations (Hardcore: damage through applyBuildingDamage; Family: only a mound).
  * - web (spider) / slime (slug): sticky patches that halve walking speed; fire and strong light burn them.
  * - circle (mist wisp), leap (shadow leaper), swoop (bat), fire_seek (light eater).
+ * - ambush (pike, CQ2-c): still in the weeds, creeps in, one real lunge, then off to deep water for a while.
+ * - skirt (eel, CQ2-c): slides along beside you at arm's length, then a short shock zone; it never lunges.
  * - Rust Crew: scout calls the crew (Family: then sits down sleepy, never attacks), archer keeps 15–25 m, arsonist
  *   goes for walls (Hardcore: burns; Family: soot only), drover leads tamed horses away (calm him → horse stays).
  * Family / Classic never take health from anyone: tactics only change where and when mobs attack.
@@ -142,6 +144,18 @@ function rush(c: TacCtx, dist: number, trees: boolean): 'stagger' | void {
   }
 }
 
+/** CQ2-c pike: beyond this (m) it lies still or creeps; inside it closes and lunges. */
+export const AMBUSH_NEAR = 4;
+/** CQ2-c pike: creep speed as a share of its walk (a still fish edging closer). */
+export const AMBUSH_CREEP = 0.4;
+/** CQ2-c pike: seconds it swims off to deep water after a lunge (no second strike at once). */
+export const PIKE_DEEP = 3;
+/** CQ2-c pike: lunge length (m). */
+export const PIKE_LUNGE = 2.5;
+/** CQ2-c eel: it slides beside you at this distance (m) for SKIRT_SEC before the shock. */
+export const SKIRT_R = 2.6;
+export const SKIRT_SEC = 2.5;
+
 export const TACTICS: Record<string, Tactic> = {
   flank: {
     goal(c, t) {
@@ -181,6 +195,41 @@ export const TACTICS: Record<string, Tactic> = {
     attackDur: 0.35,
     attackStep: (c) => rush(c, 1.5, false),
     onStrike: (c) => void (mk(c.m).dash = 0),
+  },
+  ambush: {
+    attackDur: 0.3,
+    pre(c) {
+      const left = kNum(c.m, 'deep');
+      if (left <= 0 || c.m.mode === 'attack') return false;
+      mk(c.m).deep = Math.max(0, left - c.dt);
+      if (c.target) c.move(c.target.pos.x, c.target.pos.z, c.def.run, true);
+      if (left - c.dt <= 0) {
+        c.m.target = null;
+        c.mode('idle');
+        ev(c, c.m, 'deep');
+      }
+      return true;
+    },
+    // Still in the weeds: beyond AMBUSH_NEAR it only edges closer, slowly and facing you
+    goal: (c, t, d) => (d > AMBUSH_NEAR ? { x: t.pos.x, z: t.pos.z, speed: c.def.walk * AMBUSH_CREEP, hold: true } : null),
+    attackStep: (c) => rush(c, kNum(c.m, 'lunge') || PIKE_LUNGE, false),
+    onStrike(c) {
+      const k = mk(c.m);
+      k.dash = 0;
+      k.deep = PIKE_DEEP;
+      // the lunge stops at the target (snaps short of you), never through you
+      const t = c.target;
+      k.lunge = t ? Math.min(PIKE_LUNGE, Math.max(0.5, hyp(t.pos.x, t.pos.z, c.m.x, c.m.z) - 0.6)) : PIKE_LUNGE;
+    },
+  },
+  skirt: {
+    goal(c, t, d) {
+      if (d > SKIRT_R + 3 || kNum(c.m, 'skirt') > SKIRT_SEC) return null;
+      mk(c.m).skirt = kNum(c.m, 'skirt') + c.dt;
+      const a = Math.atan2(c.m.x - t.pos.x, c.m.z - t.pos.z) + c.dt * 0.6;
+      return { x: t.pos.x + Math.sin(a) * SKIRT_R, z: t.pos.z + Math.cos(a) * SKIRT_R, speed: c.def.walk, hold: true };
+    },
+    onStrike: (c) => void (mk(c.m).skirt = 0),
   },
   circle: {
     goal(c, t, d) {

@@ -338,7 +338,8 @@
     1,
     1
    ],
-   "notes": "Water only."
+   "notes": "Water only. CQ2-c ambush: lies still in the weeds and creeps in, one real 2.5 m lunge, then 3 s off to deep water.",
+   "role": "ambush"
   },
   {
    "id": "touched_gator",
@@ -381,11 +382,11 @@
    "lightFear": 0.7,
    "attack": {
     "id": "shock",
-    "shape": "strip",
-    "radius": 1.6,
+    "shape": "circle",
+    "radius": 2.0,
     "length": 2.5,
     "angle": 1.0471975511965976,
-    "range": 2.4,
+    "range": 1.2,
     "fatigue": 14,
     "dmg": 10,
     "tele": 1.4,
@@ -396,7 +397,8 @@
     1,
     1
    ],
-   "notes": "Water only; zaps."
+   "notes": "Water only; zaps. CQ2-c skirt: slides beside you at 2.6 m, then a short 2 m shock zone around where you stand (it is inside it too); never lunges.",
+   "role": "skirt"
   },
   {
    "id": "cave_bat",
