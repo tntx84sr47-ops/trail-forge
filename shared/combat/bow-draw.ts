@@ -20,6 +20,7 @@ import { rangedHeld } from './ranged.ts';
 import { gentle } from './rules.ts';
 import { MASTERY, SHOT_H, SHOT_R, STONE_FEAR_ARROW, addPractice, masteryOf, moveSpread, sweepHit } from './sling-spin.ts';
 import { rangedHit } from './strike.ts';
+import { heldGradeMul } from './gear-grade.ts';
 
 export const BOW = rangedJson.charge.bow;
 
@@ -102,6 +103,7 @@ export function bowLoose(state: GameState, events: GameEvent[]): BowRelease | nu
     return null;
   }
   spendArrow(state);
+  rel.mul *= heldGradeMul(state, 'bow'); // CQ3: a better bow hits harder (ITEMS grade effect)
   addPractice(state, pid, 'bow', MASTERY.release);
   events.push({ type: 'fx', name: 'bow:loose', x: p.position.x, y: p.position.y + 1.5, z: p.position.z, d: Math.round(rel.d * 100) / 100, pid } as GameEvent);
   return rel;

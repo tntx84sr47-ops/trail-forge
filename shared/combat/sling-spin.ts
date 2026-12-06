@@ -16,7 +16,8 @@ import type { GameEvent, GameState } from '../types.ts';
 import { ensureCombat } from './mobs.ts';
 import { gentle } from './rules.ts';
 import { rangedHeld } from './ranged.ts';
-import { rangedRank } from '../skills.ts'; // ITEMS R-I2 (COMBAT asked ITEMS to pass the marksman rank, #287)
+import { rangedRank } from '../skills.ts';
+import { heldGradeMul } from './gear-grade.ts'; // ITEMS R-I2 (COMBAT asked ITEMS to pass the marksman rank, #287)
 
 export const SLING = rangedJson.charge.sling;
 export const MOVE = rangedJson.charge.move;
@@ -189,6 +190,7 @@ export function slingThrow(state: GameState, events: GameEvent[]): SlingRelease 
   const pid = state.activeId;
   const p = state.player;
   const rel = slingRelease(state, pid, rangedHeld(state), Math.hypot(p.velocity.x, p.velocity.z));
+  rel.mul *= heldGradeMul(state, 'sling'); // CQ3: a better sling throws harder (ITEMS grade effect)
   spendStone(state);
   addPractice(state, pid, 'sling', MASTERY.release);
   events.push({ type: 'fx', name: 'sling:release', x: p.position.x, y: p.position.y + 1.6, z: p.position.z, p: Math.round(rel.p * 100) / 100, perfect: rel.perfect ? 1 : 0, pid } as GameEvent);

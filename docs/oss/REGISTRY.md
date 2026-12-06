@@ -118,3 +118,4 @@
 | 2026-12-06 | COMBAT | party rewards / reconnect (CQ4-1) | Colyseus (room state, reconnection) | MIT | n/a (server framework) | READ | patterns only (allowReconnection window); our RoomSim already does authority, replay and offline invulnerability |
 | 2026-12-06 | COMBAT | drop ids / reconnect guards (CQ4-2) | (none) | — | 0 | READ | no library; unique ids by composition |
 | 2026-12-06 | ITEMS | exchange goods catalog + craft-loop guard (IQ4a) | (none; hft order-book libs e.g. npm 'orderbook', 'nodejs-order-book' MIT) | MIT | — | READ | our shared/orderbook.ts already has funded price-time matching, escrow, fees; the change is a data catalog and a 40-line craft-cost cap — no dependency |
+| 2026-12-06 | COMBAT | weapon grade in combat (CQ3-1) | (none; ITEMS quality.ts effectMult) | — | 0 | READ | RPG item-stat libs (e.g. npm rpg-item-generators) not needed: the grade table already exists in ITEMS |

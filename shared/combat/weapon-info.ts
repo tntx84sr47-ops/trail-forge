@@ -29,14 +29,17 @@ export interface WeaponInfo {
 }
 
 /** What the held tool does in a fight; null = nothing (gentle worlds without a ranged tool). */
-export function weaponInfo(tool: string | null | undefined, hardcore: boolean): WeaponInfo | null {
+export function weaponInfo(tool: string | null | undefined, hardcore: boolean, gradeMul = 1): WeaponInfo | null {
   const r = tool ? RANGED[tool] : undefined;
+  // CQ3: the held weapon's grade (gear-grade.ts heldGradeMul) scales melee, sling and bow hits — shown here too
+  const graded = (v: number) => Math.round(v * gradeMul);
   if (r) {
-    if ((tool === 'bow' || tool === 'crossbow') && !hardcore) return null;
-    return { kind: 'ranged', hit: r.hit, reach: tool === 'lasso' ? 5 : Math.min(AIM_REACH, maxReach(tool!, r.speed)), pace: r.reload, draw: r.draw, speed: r.speed }; // C-B3: a thrown net falls short of the 35 m dot
+    if (tool === 'crossbow' && !hardcore) return null; // RANGED-1: the bow (blunt arrows) works in every mode; the crossbow is Hardcore
+    const hit = tool === 'sling' || tool === 'bow' ? graded(r.hit) : r.hit;
+    return { kind: 'ranged', hit, reach: tool === 'lasso' ? 5 : Math.min(AIM_REACH, maxReach(tool!, r.speed)), pace: r.reload, draw: r.draw, speed: r.speed }; // C-B3: a thrown net falls short of the 35 m dot
   }
   if (!hardcore) return null;
-  return { kind: 'melee', hit: (tool && MELEE_TOOL[tool]) || MELEE_BARE, reach: MELEE_REACH, pace: MELEE_COOLDOWN, draw: 0, speed: 0 };
+  return { kind: 'melee', hit: graded((tool && MELEE_TOOL[tool]) || MELEE_BARE), reach: MELEE_REACH, pace: MELEE_COOLDOWN, draw: 0, speed: 0 };
 }
 
 /** One RU / EN line for the HUD chip: "Духовая трубка · успокоение 30 · 35 м · 26 м/с · перезарядка 1,2 с". */

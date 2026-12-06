@@ -38,7 +38,7 @@ describe('I-B2 tool stat sheet', () => {
   it('fight stats follow the mode: gentle worlds show no melee damage, Hardcore matches weaponInfo', () => {
     expect(toolSheet('axe', { hardcore: false }).fight).toBeNull();
     expect(toolSheet('axe', { hardcore: true }).fight).toEqual(weaponInfo('axe', true));
-    expect(toolSheet('bow', { hardcore: false }).fight).toBeNull(); // no bow damage in Family / Classic
+    expect(toolSheet('bow', { hardcore: false }).fight).toEqual(weaponInfo('bow', false)); // COMBAT CQ3: blunt arrows calm in Family / Classic (RANGED-1), shown as calm, never damage
     for (const id of ['sling', 'lasso']) expect(toolSheet(id, { hardcore: false }).fight).toEqual(weaponInfo(id, false));
   });
 
