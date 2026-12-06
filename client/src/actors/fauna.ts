@@ -9,6 +9,7 @@ import { npcLife } from './npc-life'; // ==== WORLD ==== N1
 import { villagerClipIn, villagerToolShown } from './npc-style'; // ==== WORLD ==== N2
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
+import { haptics } from '../feel/haptics.ts';
 
 function M(c: number | string, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
@@ -677,7 +678,11 @@ export class FaunaView {
         poser.update(Math.min(dt, 0.1));
         const life = npcLife(m, n, anim, dt, focus); // ==== WORLD ==== N1 look at player, idle fidgets, age
         // G207: soft greet SFX when a villager starts waving
-        if (life.greetStarted) this.greetPings.push({ x: n.x, y: n.y, z: n.z });
+        // G260: soft liveops haptic with the wave hello (pairs with npc-greet SFX)
+        if (life.greetStarted) {
+          this.greetPings.push({ x: n.x, y: n.y, z: n.z });
+          haptics.pulse('liveops');
+        }
         const tool = m.userData.tool as THREE.Object3D;
         tool.visible = villagerToolShown(n); // ==== WORLD ==== N2 rod / staff too
         const cm = m.userData.cargoMeshes as { log: THREE.Object3D; rock: THREE.Object3D; sack: THREE.Object3D };

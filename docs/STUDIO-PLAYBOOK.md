@@ -211,7 +211,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 68. ~~G257~~ phone near-dock CSS **DONE**  
 69. ~~G258~~ phone chat-dock CSS **DONE**  
 70. ~~G259~~ seasonal liveops toast haptic **DONE**  
-71. **G260** next Phase D polish — next
+71. ~~G260~~ villager wave greet haptic **DONE**  
+72. **G261** next Phase D polish — next
 
 ---
 

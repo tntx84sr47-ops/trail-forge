@@ -838,3 +838,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G258 DONE. Phone ≤420px .tf-chat-dock compact. vitest g258. Next: G259.
 
 - 2026-12-06 | Grok | G259 DONE. Seasonal liveops toast haptic. vitest g259. Next: G260.
+
+- 2026-12-06 | Grok | G260 DONE. Villager wave liveops haptic with greet ping. vitest g260. Next: G261.
