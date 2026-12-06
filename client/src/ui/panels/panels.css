@@ -1370,6 +1370,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   color: #d8ffd0;
 }
 /* G240: phone — pack pin must not use desktop (100vw-440) gutter math */
+/* G243: phone — compact haul chip so it clears look/orbs */
 @media (max-width: 420px) {
   .tf-pack-pin {
     width: min(360px, calc(100vw - 24px));
@@ -1379,6 +1380,16 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
     gap: 6px;
   }
   .tf-pack-pin-dist { font-size: 12px; }
+  .tf-pack-chip {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 13px;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 168px);
+    max-width: min(200px, 48vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 .tf-pack-ring.near { border-color: #f0c864; box-shadow: 0 0 16px 3px rgba(240, 200, 100, .65), inset 0 0 14px rgba(240, 200, 100, .4); }
 .tf-pack-ring.ready {
