@@ -25,6 +25,8 @@ export interface CrocEnv {
   lakeRadius: number;
   waterLevel: number;
   heightAt: (x: number, z: number) => number;
+  /** WORLD: the real shoreline radius in direction `ang` (atan2(dz, dx)); absent = the old fixed ring. */
+  shoreAt?: (env: CrocEnv, ang: number) => number;
 }
 
 /** fear >= 1: fleeing / hiding in the water. fear = HOME: wading and walking back to the sunning ring. 0: calm. */
@@ -56,7 +58,7 @@ export function stepCroc(a: CrocLike, px: number, pz: number, dt: number, env: C
 
   if (a.fear === HOME) {
     // going home: walk (never run) back out to the sunning ring
-    if (rl >= SHORE_R - 2) {
+    if (rl >= (env.shoreAt ? env.shoreAt(env, Math.atan2(-toLakeZ, -toLakeX)) + 1 : SHORE_R - 2)) {
       a.fear = 0;
       return false;
     }

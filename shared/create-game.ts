@@ -196,6 +196,7 @@ import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry f
 import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
 import { fellTree, stepLogs, logWalkers, pickLog, logPile } from './world/logs-game.ts'; // W-C1 tree felling
 import { tickHorseLife } from './world/horse-life.ts'; // WQ3 H1a horse identities
+import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -309,9 +310,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     for (const bed of crocBeds) {
       for (let i = 0; i < bed.n; i++) {
         const ang = bed.ang + (i - bed.n / 2) * 0.12;
-        const r = 90 + (i % 3) * 2.5;
-        const x = lake.x + Math.cos(ang) * r;
-        const z = lake.z + Math.sin(ang) * r;
+        const { x, z } = crocBed({ lake, lakeRadius: terrainCtx.lakeRadius, waterLevel, heightAt }, ang, i % 3); // ==== WORLD ==== crocs sun right at the waterline
         out.push({
           id: `a${id++}`,
           kind: mid === 'florida' && i % 2 === 0 ? 'alligator' : 'crocodile',
@@ -1605,7 +1604,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           continue;
         }
         // ==== LEAD begin ==== a bitten/scared crocodile goes into the water and swims off, never runs over land (shared/croc-flee.ts)
-        if (a.fear > 0 && isCrocKind(a.kind) && stepCroc(a, state.player.position.x, state.player.position.z, dt, { lake, lakeRadius: terrainCtx.lakeRadius, waterLevel, heightAt })) continue;
+        if (a.fear > 0 && isCrocKind(a.kind) && stepCroc(a, state.player.position.x, state.player.position.z, dt, { lake, lakeRadius: terrainCtx.lakeRadius, waterLevel, heightAt, shoreAt: (e, ang) => shoreR(e, ang) })) continue; // shoreAt: WORLD
         // ==== LEAD end ====
         {
           const AG = BALANCE.fauna.aggro;
@@ -1666,15 +1665,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           a.y = heightAt(lake.x + 40, lake.z) - 0.6;
         } else if (croc) {
           // Stay on the wet shore fringe near reed beds
-          const dx = a.x - lake.x;
-          const dz = a.z - lake.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 88 || dist > 102) {
-            const ang = Math.atan2(dz, dx);
-            a.x = lake.x + Math.cos(ang) * 94;
-            a.z = lake.z + Math.sin(ang) * 94;
-            a.yaw = ang + Math.PI;
-          }
+          keepOnBank(a, { lake, lakeRadius: terrainCtx.lakeRadius, waterLevel, heightAt }); // ==== WORLD ==== the real bank, pushed back (was a jump to r 94)
           a.y = heightAt(a.x, a.z);
         } else if (bird) {
           // keep altitude low enough to sit in the third-person frame
