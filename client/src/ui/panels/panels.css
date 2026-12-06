@@ -2126,7 +2126,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-exch-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tf-exch-cols h4 { margin: 0 0 6px; font-size: 14px; color: #8aa4c8; }
 .tf-exch-offer { margin: 0 0 8px; padding: 8px; border-radius: 8px; background: rgba(0,0,0,.25); font-size: 13px; min-height: 36px; }
+/* G776: phone — exch offer denser */
+@media (max-width: 420px) {
+  .tf-exch-offer { margin: 0 0 6px; padding: 6px; font-size: 12px; min-height: 32px; }
+}
 .tf-exch-status { font-size: 13px; opacity: .9; }
+/* G777: phone — exch status denser */
+@media (max-width: 420px) {
+  .tf-exch-status { font-size: 12px; }
+}
 .tf-exch-status.ok { color: #9ec27a; font-weight: 700; }
 @media (max-width: 520px) { .tf-exch-cols { grid-template-columns: 1fr; } }
 .tf-exch-row.uid { border: 1px solid rgba(196,161,90,.35); }
@@ -2163,11 +2171,24 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-steal-row button { min-height: 44px; font-size: 13px; }
 }
 .tf-steal-head { flex: none; display: flex; align-items: center; gap: 10px; }
+/* G773: phone — steal head denser */
+@media (max-width: 420px) {
+  .tf-steal-head { gap: 8px; }
+  .tf-steal-head span { font-size: 12px; }
+}
 .tf-steal-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e8a090; }
 .tf-steal-head span { font-size: 13px; opacity: .9; }
 .tf-steal-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 .tf-steal-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .tf-steal-note { margin: 4px 0 8px; font-size: 13px; opacity: .9; }
+/* G774: phone — steal note denser */
+@media (max-width: 420px) {
+  .tf-steal-note { margin: 2px 0 6px; font-size: 12px; }
+}
 .tf-steal-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 14px; }
+/* G775: phone — steal row denser */
+@media (max-width: 420px) {
+  .tf-steal-row { gap: 4px; margin-bottom: 4px; padding: 4px 6px; font-size: 13px; }
+}
 .tf-steal-row span { flex: 1; min-width: 120px; }
 .tf-steal-row button { min-height: 44px; padding: 4px 12px; border-radius: 8px; border: 1px solid #d08070; background: #5a2a22; color: #f5d0c8; font-size: 14px; font-weight: 700; }

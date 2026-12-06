@@ -1868,3 +1868,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G771 DONE. travel pads warm 0.72 / day 0.7. vitest g771. Next: G772.
 
 - 2026-12-06 | Grok | G772 DONE. pickup 0.96 / build 0.98. vitest g772. Next: G773.
+
+- 2026-12-06 | Grok | G773 DONE. Phone tf-steal-head denser. vitest g773. Next: G774.
+
+- 2026-12-06 | Grok | G774 DONE. Phone tf-steal-note denser. vitest g774. Next: G775.
+
+- 2026-12-06 | Grok | G775 DONE. Phone tf-steal-row denser. vitest g775. Next: G776.
+
+- 2026-12-06 | Grok | G776 DONE. Phone tf-exch-offer denser. vitest g776. Next: G777.
+
+- 2026-12-06 | Grok | G777 DONE. Phone tf-exch-status denser. vitest g777. Next: G778.
+
+- 2026-12-06 | Grok | G778 DONE. bed 0.86 / cicadas 0.9. vitest g778. Next: G779.
+
+- 2026-12-06 | Grok | G779 DONE. deer/lizard/bird 0.88; wetland 0.9 / threat 0.92. vitest g779. Next: G780.
+
+- 2026-12-06 | Grok | G780 DONE. animal-small soundGain 0.86. vitest g780. Next: G781.
+
+- 2026-12-06 | Grok | G781 DONE. step-* floor soundGain 0.86. vitest g781. Next: G782.
+
+- 2026-12-06 | Grok | G782 DONE. hoof 0.84 / horse floor 0.86. vitest g782. Next: G783.
