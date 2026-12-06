@@ -297,7 +297,15 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 263. ~~G452~~ Phone party-menu CSS **DONE**
 264. ~~G453~~ Day pad presence **DONE**
 265. ~~G454~~ Deer presence **DONE**
-266. **G455** Next Phase D polish — next
+266. ~~G455~~ Phone menu-card CSS **DONE**
+267. ~~G456~~ Phone cplate/wtag CSS **DONE**
+268. ~~G457~~ Phone edge-tag CSS **DONE**
+269. ~~G458~~ Phone presence-name CSS **DONE**
+270. ~~G459~~ Phone net-banner CSS **DONE**
+271. ~~G460~~ Bed cicadas presence **DONE**
+272. ~~G461~~ Hit-grass presence **DONE**
+273. ~~G462~~ Hit-water presence **DONE**
+274. **G463** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -406,7 +406,15 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 263. ~~G452~~ phone party-menu CSS **DONE**  
 264. ~~G453~~ day pad presence **DONE**  
 265. ~~G454~~ deer presence **DONE**  
-266. **G455** next Phase D polish — next
+266. ~~G455~~ phone menu-card CSS **DONE**  
+267. ~~G456~~ phone cplate/wtag CSS **DONE**  
+268. ~~G457~~ phone edge-tag CSS **DONE**  
+269. ~~G458~~ phone presence-name CSS **DONE**  
+270. ~~G459~~ phone net-banner CSS **DONE**  
+271. ~~G460~~ bed cicadas presence **DONE**  
+272. ~~G461~~ hit-grass presence **DONE**  
+273. ~~G462~~ hit-water presence **DONE**  
+274. **G463** next Phase D polish — next
 
 ---
 

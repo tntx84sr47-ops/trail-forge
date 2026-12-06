@@ -1230,3 +1230,19 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G453 DONE. music-pad-day soundGain 0.56. vitest g453. Next: G454.
 
 - 2026-12-06 | Grok | G454 DONE. animal-deer soundGain 0.74. vitest g454. Next: G455.
+
+- 2026-12-06 | Grok | G455 DONE. Phone menu-card safe viewport. vitest g455. Next: G456.
+
+- 2026-12-06 | Grok | G456 DONE. Phone cplate/wtag compact. vitest g456. Next: G457.
+
+- 2026-12-06 | Grok | G457 DONE. Phone edge-tag compact. vitest g457. Next: G458.
+
+- 2026-12-06 | Grok | G458 DONE. Phone presence-name readable. vitest g458. Next: G459.
+
+- 2026-12-06 | Grok | G459 DONE. Phone net-banner clears notch. vitest g459. Next: G460.
+
+- 2026-12-06 | Grok | G460 DONE. bed-cicadas soundGain 0.74. vitest g460. Next: G461.
+
+- 2026-12-06 | Grok | G461 DONE. hit-grass soundGain 0.9. vitest g461. Next: G462.
+
+- 2026-12-06 | Grok | G462 DONE. hit-water soundGain 0.9. vitest g462. Next: G463.

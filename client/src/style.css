@@ -594,6 +594,17 @@ html, body, #app, #hud, #game-canvas {
 }
 .menu-card h1 { font-family: 'Source Serif 4', Georgia, serif; margin: 0; font-size: 32px; }
 .menu-card .row { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+/* G455: phone — menu card fills safe viewport */
+@media (max-width: 420px) {
+  .menu-card {
+    width: min(100vw - 12px, 420px);
+    max-height: calc(100dvh - 16px - env(safe-area-inset-bottom));
+    padding: 14px 14px;
+    border-radius: 14px;
+    gap: 8px;
+  }
+  .menu-card h1 { font-size: 26px; }
+}
 .menu.family, #hud.family .orb { filter: saturate(0.85) brightness(1.05); }
 #hud:not(.playing) .stick, #hud:not(.playing) .combat, #hud:not(.playing) .hotbar, #hud:not(.playing) .look-pad, #hud:not(.playing) .minimap-wrap { opacity: .12; pointer-events: none; }
 
@@ -848,11 +859,21 @@ html, body, #app, #hud, #game-canvas {
   background: rgba(20, 30, 24, .78); color: #eef3ea; border: 1px solid rgba(255,255,255,.18);
 }
 .wtag.ai::before { content: '🤝 '; font-size: 11px; }
+/* G456: phone — character plate / world tag compact */
+@media (max-width: 420px) {
+  .cplate { font-size: 9px; padding: 1px 5px 2px; }
+  .cplate .cp-hp { width: 36px; }
+  .wtag { font-size: 11px; padding: 2px 7px; }
+}
 .edge-tag {
   position: absolute; transform: translateY(-50%); margin-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); white-space: nowrap;
   padding: 7px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.1;
   background: rgba(20, 30, 24, .82); color: #eef3ea; border: 1px solid rgba(255,255,255,.28);
   box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+/* G457: phone — edge tags clear safe insets */
+@media (max-width: 420px) {
+  .edge-tag { padding: 6px 9px; font-size: 12px; }
 }
 .edge-tag.goal { background: rgba(120, 80, 10, .88); border-color: #f0c14a; color: #fff6d8; }
 .edge-tag.real { border-color: #3dcf7a; }
@@ -1057,11 +1078,23 @@ button.squish { scale: .9; }
   background: rgba(40, 30, 20, .88); color: #ffd98a; border: 1px solid #c79b3a; pointer-events: none;
 }
 .net-banner[hidden] { display: none; }
+/* G459: phone — net banner clears notch */
+@media (max-width: 420px) {
+  .net-banner {
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+}
 .presence-name {
   position: absolute; transform: translate(-50%, 2px); font-size: 12px; font-weight: 700; white-space: nowrap;
   color: #eaffef; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none;
 }
 .presence-name.offline { color: #b8c0b6; }
+/* G458: phone — presence name readable without crowding plate */
+@media (max-width: 420px) {
+  .presence-name { font-size: 11px; }
+}
 .presence-tri.lg { position: static; display: inline-block; transform: none; border-left-width: 9px; border-right-width: 9px; border-bottom-width: 16px; flex: none; }
 .presence-tri.lg.online { border-bottom-color: #3dcf7a; }
 .presence-tri.lg.offline { border-bottom-color: #8a9488; opacity: .8; }

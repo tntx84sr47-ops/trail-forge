@@ -133,8 +133,8 @@ export function soundGain(n:SoundName):number {
   if(n==='ui-error')return .9;
   // G305: gather hit wood/stone/metal presence (pairs with hit haptic)
   if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .88;
-  // G306: soft-surface / water hit presence
-  if(n==='hit-grass'||n==='hit-water')return .85;
+  // G306/G461/G462: soft-surface / water hit presence (raised for gather feel)
+  if(n==='hit-grass'||n==='hit-water')return .9;
   // G307: station craft cues presence (pairs with craft haptic)
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .88;
   // G314: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
@@ -149,6 +149,8 @@ export function soundGain(n:SoundName):number {
   if(n==='spot-fire')return .72;
   // G318: diegetic spot ambience presence under compressor
   if(n.startsWith('spot-'))return .68;
+  // G460: bed cicadas a notch above bed-night floor
+  if(n==='bed-cicadas')return .74;
   // G319: night bed cicada/chirp presence under compressor
   if(n.startsWith('bed-'))return .72;
   // G352: tension pad above day/night pads for combat readability
