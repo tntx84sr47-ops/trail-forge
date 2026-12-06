@@ -52,6 +52,9 @@ export interface HorseIdentity {
   care: HorseCare;
   /** Stable id while registered (H1b); null otherwise. */
   stable: string | null;
+  /** H3 parents (absent for horses of the wild / the first generation). */
+  sire?: string | null;
+  dam?: string | null;
 }
 
 export interface HorseLifeState {
@@ -63,6 +66,19 @@ export interface HorseLifeState {
   trust?: Record<string, TrustRec>;
   /** H2b skills of owned horses (shared/world/horse-train.ts). */
   train?: Record<string, TrainRec>;
+  /** H3 foals on the way (shared/world/horse-breed.ts), rolled once at breeding. */
+  preg?: Pregnancy[];
+  /** H3 game day of each mare's last foal. */
+  bred?: Record<string, number>;
+}
+
+export interface Pregnancy {
+  mare: string;
+  sire: string;
+  /** Game day the foal is born. */
+  due: number;
+  /** The foal, rolled once (born set at birth). */
+  foal: HorseIdentity;
 }
 
 export interface TrainRec {
@@ -143,7 +159,7 @@ export const HORSE_LIFE = {
 } as const;
 
 /** mulberry32 over a 32-bit seed. */
-function stream(seed: number): () => number {
+export function stream(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -155,9 +171,9 @@ function stream(seed: number): () => number {
 }
 
 const ARCH_ORDER: HorseArchetype[] = ['trail', 'marsh', 'ridge'];
-const TEMPERS: HorseTemper[] = ['calm', 'curious', 'shy', 'bold'];
-const COATS: HorseCoat[] = ['bay', 'chestnut', 'black', 'grey', 'dun', 'palomino', 'roan', 'piebald'];
-const MARKS: HorseMarking[] = ['none', 'none', 'star', 'blaze', 'socks'];
+export const TEMPERS: HorseTemper[] = ['calm', 'curious', 'shy', 'bold'];
+export const COATS: HorseCoat[] = ['bay', 'chestnut', 'black', 'grey', 'dun', 'palomino', 'roan', 'piebald'];
+export const MARKS: HorseMarking[] = ['none', 'none', 'star', 'blaze', 'socks'];
 
 const pick = <T>(r: () => number, xs: readonly T[]): T => xs[Math.min(xs.length - 1, Math.floor(r() * xs.length))]!;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -306,6 +322,22 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
   if (tr) out.trust = tr;
   const tn = sanitizeTrain((raw as { train?: unknown }).train);
   if (tn) out.train = tn;
+  if (Array.isArray((raw as { preg?: unknown }).preg)) {
+    const preg: Pregnancy[] = [];
+    for (const q of (raw as { preg: unknown[] }).preg) {
+      const x = q as Partial<Pregnancy>;
+      if (!x || typeof x.mare !== 'string' || typeof x.sire !== 'string' || typeof x.due !== 'number' || !Number.isFinite(x.due)) continue;
+      const f = sanitizeHorseLife({ ids: { [String(x.foal?.id ?? '')]: x.foal } })?.ids[String(x.foal?.id ?? '')];
+      if (f) preg.push({ mare: x.mare, sire: x.sire, due: x.due, foal: f });
+    }
+    if (preg.length) out.preg = preg;
+  }
+  const bred = (raw as { bred?: unknown }).bred;
+  if (bred && typeof bred === 'object' && !Array.isArray(bred)) {
+    const b: Record<string, number> = {};
+    for (const [k, v] of Object.entries(bred as Record<string, unknown>)) if (k.length <= 80 && typeof v === 'number' && Number.isFinite(v)) b[k] = v;
+    if (Object.keys(b).length) out.bred = b;
+  }
   const num = (x: unknown, lo: number, hi: number, d: number) =>
     typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
   const str = (x: unknown) => (typeof x === 'string' && x.length < 80 ? x : null);
@@ -333,6 +365,8 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
         rest: num(v.care?.rest, 0, 100, 100),
       },
       stable: str(v.stable),
+      ...(str(v.sire) ? { sire: str(v.sire) } : {}),
+      ...(str(v.dam) ? { dam: str(v.dam) } : {}),
     };
   }
   return out;
@@ -381,4 +415,9 @@ export function sanitizeTrain(raw: unknown): Record<string, TrainRec> | undefine
     out[k] = { speed: n(v.speed, 1), stamina: n(v.stamina, 1), calm: n(v.calm, 1), km: n(v.km, 1e6) };
   }
   return Object.keys(out).length ? out : undefined;
+}
+
+/** A 32-bit seed from a string and a salt (for rolls that must never change on reload). */
+export function hashSeed(s: string, salt: number): number {
+  return Math.floor(idHash(s, salt) * 4294967296);
 }

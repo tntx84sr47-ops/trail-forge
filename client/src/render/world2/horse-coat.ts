@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import type { GameState, HorseState } from '@shared/index.ts';
-import { rollIdentity, type HorseCoat, type HorseIdentity } from '@shared/world/horse-life.ts';
+import { horseAgeYears, rollIdentity, type HorseCoat, type HorseIdentity } from '@shared/world/horse-life.ts';
 
 /** body, deep body / lower legs, mane + tail. */
 const COAT_RGB: Record<HorseCoat, [number, number, number]> = {
@@ -23,12 +23,12 @@ const COAT_RGB: Record<HorseCoat, [number, number, number]> = {
 const WHITE = 0xf3eee4;
 const TACK = new Set([0x6b4228, 0x3d4a3a, 0x4a3020, 0x5a6a4a]);
 
-let source: (() => Pick<GameState, 'seed' | 'horseLife'>) | null = null;
+let source: (() => Pick<GameState, 'seed' | 'horseLife' | 'simTime'>) | null = null;
 /** What was painted last per horse (e2e reads it as window.__tfHorseCoat). */
 export const horseCoatStats: { painted: number; shown: Record<string, string> } = { painted: 0, shown: {} };
 if (typeof window !== 'undefined') (window as unknown as { __tfHorseCoat?: unknown }).__tfHorseCoat = horseCoatStats;
 /** main.ts: where identities come from. */
-export function setHorseCoatSource(fn: () => Pick<GameState, 'seed' | 'horseLife'>): void {
+export function setHorseCoatSource(fn: () => Pick<GameState, 'seed' | 'horseLife' | 'simTime'>): void {
   source = fn;
 }
 
@@ -87,7 +87,11 @@ export function horseIdentityFor(h: HorseState): HorseIdentity | null {
 export function paintHorse(g: THREE.Group, h: HorseState): void {
   const id = horseIdentityFor(h);
   if (!id) return;
-  const key = `${id.coat}|${id.marking}|${id.height}|${id.build}|${h.tamed ? 1 : 0}`;
+  // H3: foals are small and grow up over their first years (full size at 3)
+  const st = source?.();
+  const years = st ? horseAgeYears(st, id) : 5;
+  const grow = Math.min(1, 0.55 + 0.15 * years);
+  const key = `${id.coat}|${id.marking}|${id.height}|${id.build}|${h.tamed ? 1 : 0}|${grow}`;
   if (g.userData.coatKey === key) return;
   g.userData.coatKey = key;
   horseCoatStats.painted++;
@@ -109,7 +113,16 @@ export function paintHorse(g: THREE.Group, h: HorseState): void {
     }
     c.material = (sock ? c.userData.sockMat : (c.userData.baseMat ?? c.material)) as THREE.Material;
   }
-  for (const t of p.tack) t.visible = !!h.tamed;
-  const s = p.baseScale * (id.height / 1.55);
+  for (const t of p.tack) t.visible = !!h.tamed && grow >= 1;
+  const s = p.baseScale * (id.height / 1.55) * grow;
   g.scale.set(s, s, s * (0.92 + id.build * 0.16));
+}
+
+/**
+ * How many horses fauna.ts draws: the 2 nearest as before, but up to 5 when you stand at a stable (within 24 m of
+ * its centre), so a stable with three or four horses and a foal does not look half empty.
+ */
+export function horseDrawCap(x: number, z: number): number {
+  const st = source?.();
+  return st?.horseLife?.stables?.some((s) => Math.hypot(s.x - x, s.z - z) < 24) ? 5 : 2;
 }
