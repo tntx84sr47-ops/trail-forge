@@ -804,3 +804,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G242 DONE. horse-hurt soundGain 0.88 (with horse-feed). vitest g242. Next: G243.
 
 - 2026-12-06 | Grok | G243 DONE. Phone ≤420px .tf-pack-chip compact. vitest g243. Next: G244.
+
+- 2026-12-06 | Grok | G244 DONE. horse-mount soundGain 0.88 (mount/dismiss). vitest g244. Next: G245.
