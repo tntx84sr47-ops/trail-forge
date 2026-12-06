@@ -252,7 +252,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 109. ~~G298~~ land-soft/swim presence gain **DONE**  
 110. ~~G299~~ telegraph sting presence **DONE**  
 111. ~~G300~~ ui-error presence gain **DONE**  
-112. **G301** next Phase D polish — next
+112. ~~G301~~ phone gear-sheet CSS **DONE**  
+113. ~~G302~~ phone family sheet CSS **DONE**  
+114. ~~G303~~ phone trader sheet CSS **DONE**  
+115. ~~G304~~ phone board-chip CSS **DONE**  
+116. ~~G305~~ hit wood/stone/metal presence **DONE**  
+117. ~~G306~~ hit grass/water presence **DONE**  
+118. ~~G307~~ craft station presence **DONE**  
+119. ~~G308~~ phone exch sheet CSS **DONE**  
+120. ~~G309~~ phone steal sheet CSS **DONE**  
+121. ~~G310~~ phone family-chip CSS **DONE**  
+122. **G311** next Phase D polish — next
 
 ---
 

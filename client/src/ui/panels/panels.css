@@ -327,6 +327,19 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 /* G14 village work-order board */
 .tf-board-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #e6c46e; background: #5a4a2a; color: #fff1c9; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G304: phone — board chip clears look pad / orbs */
+@media (max-width: 420px) {
+  .tf-board-chip {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 13px;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 118px);
+    max-width: min(160px, 42vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 /* G146: phone-safe Board sheet */
 .tf-board {
   pointer-events: auto;
@@ -943,6 +956,22 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-gear-row-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tf-gear-row-txt small { font-size: 11px; opacity: .8; }
 .tf-gear-row-act { font-size: 12px; font-weight: 700; color: #f3d27a; white-space: nowrap; }
+/* G301: phone — gear wardrobe sheet uses safe insets */
+@media (max-width: 420px) {
+  .tf-gear-sheet {
+    width: min(100vw - 8px, 420px);
+    top: max(6px, env(safe-area-inset-top));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    max-height: none;
+    height: auto;
+    transform: translateX(-50%);
+    border-radius: 12px;
+  }
+  .tf-gear-sheet-head { padding: 6px 8px; }
+  .tf-gear-sheet-head b { font-size: 14px; }
+  .tf-gear-sheet-body { padding: 6px 8px 10px; gap: 4px; }
+  .tf-gear-row { min-height: 44px; padding: 4px 6px; font-size: 13px; }
+}
 
 @media (max-width: 700px) {
   .tf-gear { max-width: calc(100vw - 120px); left: max(8px, env(safe-area-inset-left)); transform: none; }
@@ -1733,7 +1762,35 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 /* G17 family store */
 .tf-family-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 260px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #2a3a28; color: #e8f5e0; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G310: phone — family chip clears look pad / orbs */
+@media (max-width: 420px) {
+  .tf-family-chip {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 13px;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 216px);
+    max-width: min(160px, 42vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 .tf-family { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(560px, 96vw); height: min(440px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(8,14,10,.97); border: 1px solid #9ec27a; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
+/* G302: phone — family sheet uses safe insets */
+@media (max-width: 420px) {
+  .tf-family {
+    width: min(100vw - 8px, 560px);
+    height: min(calc(100vh - 12px), 440px);
+    top: max(6px, env(safe-area-inset-top));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-family-head h3 { font-size: 16px; }
+  .tf-family-row button { min-height: 44px; font-size: 12px; }
+}
 .tf-family-head { flex: none; display: flex; align-items: center; gap: 10px; }
 .tf-family-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #c8e0a8; }
 .tf-family-head span { font-size: 13px; opacity: .9; }
@@ -1751,6 +1808,21 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 /* G18 trader price meter */
 .tf-trader-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 260px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #c4a15a; background: #3a2e18; color: #f5e6c8; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
 .tf-trader { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(560px, 96vw); height: min(460px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(14,12,8,.97); border: 1px solid #c4a15a; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
+/* G303: phone — trader sheet uses safe insets */
+@media (max-width: 420px) {
+  .tf-trader {
+    width: min(100vw - 8px, 560px);
+    height: min(calc(100vh - 12px), 460px);
+    top: max(6px, env(safe-area-inset-top));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-trader-head h3 { font-size: 16px; }
+  .tf-trader-row button { min-height: 44px; font-size: 12px; }
+}
 .tf-trader-head { flex: none; display: flex; align-items: center; gap: 10px; }
 .tf-trader-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e6c46e; }
 .tf-trader-head span { font-size: 13px; opacity: .9; }
@@ -1771,6 +1843,21 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-exch-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 316px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #8aa4c8; background: #1e2a3a; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
 .tf-exch-chip.live { background: #3a4a68; border-color: #c4a15a; }
 .tf-exch { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(620px, 96vw); height: min(460px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(8,12,18,.97); border: 1px solid #8aa4c8; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
+/* G308: phone — P2P exchange sheet uses safe insets */
+@media (max-width: 420px) {
+  .tf-exch {
+    width: min(100vw - 8px, 620px);
+    height: min(calc(100vh - 12px), 460px);
+    top: max(6px, env(safe-area-inset-top));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-exch-head h3 { font-size: 16px; }
+  .tf-exch-row button, .tf-exch-ok { min-height: 44px; font-size: 12px; }
+}
 .tf-exch-head { flex: none; display: flex; align-items: center; gap: 10px; }
 .tf-exch-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #a8c4e8; }
 .tf-exch-head span { font-size: 13px; opacity: .9; }
@@ -1793,6 +1880,21 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 /* G23 Hardcore pack steal */
 .tf-steal-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 372px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #d08070; background: #3a1e1a; color: #f5d0c8; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
 .tf-steal { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(480px, 96vw); height: min(320px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(18,8,8,.97); border: 1px solid #d08070; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
+/* G309: phone — pack-steal sheet uses safe insets */
+@media (max-width: 420px) {
+  .tf-steal {
+    width: min(100vw - 8px, 480px);
+    height: min(calc(100vh - 12px), 320px);
+    top: max(6px, env(safe-area-inset-top));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-steal-head h3 { font-size: 16px; }
+  .tf-steal-row button { min-height: 44px; font-size: 13px; }
+}
 .tf-steal-head { flex: none; display: flex; align-items: center; gap: 10px; }
 .tf-steal-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e8a090; }
 .tf-steal-head span { font-size: 13px; opacity: .9; }

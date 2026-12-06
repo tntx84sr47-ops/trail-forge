@@ -143,7 +143,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 109. ~~G298~~ Land-soft/swim presence gain **DONE**
 110. ~~G299~~ Telegraph sting presence **DONE**
 111. ~~G300~~ UI-error presence gain **DONE**
-112. **G301** Next Phase D polish — next
+112. ~~G301~~ Phone gear-sheet CSS **DONE**
+113. ~~G302~~ Phone family sheet CSS **DONE**
+114. ~~G303~~ Phone trader sheet CSS **DONE**
+115. ~~G304~~ Phone board-chip CSS **DONE**
+116. ~~G305~~ Hit wood/stone/metal presence **DONE**
+117. ~~G306~~ Hit grass/water presence **DONE**
+118. ~~G307~~ Craft station presence **DONE**
+119. ~~G308~~ Phone exch sheet CSS **DONE**
+120. ~~G309~~ Phone steal sheet CSS **DONE**
+121. ~~G310~~ Phone family-chip CSS **DONE**
+122. **G311** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

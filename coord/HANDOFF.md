@@ -920,3 +920,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G299 DONE. tele-* soundGain 0.82. vitest g299. Next: G300.
 
 - 2026-12-06 | Grok | G300 DONE. ui-error soundGain 0.9. vitest g300. Next: G301.
+
+- 2026-12-06 | Grok | G301 DONE. Phone ≤420px gear-sheet safe insets. vitest g301. Next: G302.
+
+- 2026-12-06 | Grok | G302 DONE. Phone ≤420px family sheet safe insets. vitest g302. Next: G303.
+
+- 2026-12-06 | Grok | G303 DONE. Phone ≤420px trader sheet safe insets. vitest g303. Next: G304.
+
+- 2026-12-06 | Grok | G304 DONE. Phone ≤420px board chip compact. vitest g304. Next: G305.
+
+- 2026-12-06 | Grok | G305 DONE. hit-wood/stone/metal soundGain 0.88. vitest g305. Next: G306.
+
+- 2026-12-06 | Grok | G306 DONE. hit-grass/water soundGain 0.85. vitest g306. Next: G307.
+
+- 2026-12-06 | Grok | G307 DONE. craft-workbench/furnace/campfire soundGain 0.88. vitest g307. Next: G308.
+
+- 2026-12-06 | Grok | G308 DONE. Phone ≤420px exch sheet safe insets. vitest g308. Next: G309.
+
+- 2026-12-06 | Grok | G309 DONE. Phone ≤420px steal sheet safe insets. vitest g309. Next: G310.
+
+- 2026-12-06 | Grok | G310 DONE. Phone ≤420px family chip compact. vitest g310. Next: G311.
