@@ -21,3 +21,20 @@
 
 ## Report schema (manual chip required)
 `{commit, device: {os,browser,viewport,dpr,chip}, mode: 'before'|'after', scene, tier, p95Ms, calls, triangles, screenshot}`.
+
+## Confirmed owner MacBook — Apple M2, 8 GB unified memory
+- **Verified hardware supplied by the owner:** Apple M2, 8 GB RAM. Do not label it Pro, infer GPU-core count or guess the precise Air model without further evidence.
+- **Primary browser:** Safari on macOS; compare both at the same `main` **published Pages build SHA**. Browser UA can say `Intel Mac OS X` on an M2; use Apple's About This Mac for the actual chip.
+- **Medium tier target:** p95 ≤16.7 ms (~60 fps), subject to measuring the real GPU and scene. **High tier target:** p95 ≤22.2 ms (~45 fps) with an aspirational 16.7 ms. `Ultra` is experimental and must never be required for usability. These are engineering targets, **not observed FPS**.
+- **Long-run acceptance:** 15–20 minute world traversal with camp → dense forest → shoreline → village → constructions and no increasing hitch rate, frozen inputs or sustained browser memory growth. 8 GB is **unified memory** shared by system/apps/GPU; WebGL GPU-memory estimates do not equal actual macOS memory use.
+- **Before each test:** plug in power or record battery mode, close high-load browser tabs, disable Low Power Mode if present, note macOS version and display scaling. Run fixed-size Safari window for comparable `window.__tfBench` records. Repeat one complete bench cycle after a fresh reload (don't mix warm and cold assets).
+- **Distinct phone gate:** a beautiful or fast M2 screenshot does not replace the 956×440 iPhone visual/touch/thermal evidence. Target iPhone p95 ≤33.3 ms for 30 fps on Medium until measured device capacity justifies stricter budgets.
+- **Reporting:** annotate `chip='Apple M2'`, `memoryGB=8`, `os='macOS'`, `browser='Safari'`, `batteryMode`, `buildSHA`, and a real screenshot reference. Never fabricate numbers.
+
+### Minimal scorecard
+| Test | M2 8 GB MacBook | iPhone |
+| --- | --- | --- |
+| Five fixed camera spots | `?bench=1` Medium/High, p95, calls, triangles | `?bench=1` Low/Medium, p95, calls, triangles |
+| Biome/foliage shader | `?gfxlab=1` day/night/rain A/B | Same and screen recording |
+| World durability | 15–20 minute play, memory trend | 15–20 minute play, heat/input/battery |
+| Exact feature coverage | All inventory/mount/build/map/crafting | All buttons and touch interactions |
