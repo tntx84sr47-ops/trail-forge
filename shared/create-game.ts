@@ -2,6 +2,7 @@
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
+import { reattachNativeStores } from './npc-storage.ts'; // ==== ITEMS ==== I-C2
 import { gainXpP2, levelPower, normalizeAllExperience } from './progression.ts'; // ==== ITEMS ====
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
@@ -1728,6 +1729,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         },
         villageSeqs,
       );
+      reattachNativeStores(state); // ==== ITEMS ==== I-C2 village crates keep their contents across the native rebuild
       // Fill heights for synced native builds
       for (const b of state.builds) {
         if (b.native) b.y = heightAt(b.x, b.z);

@@ -9,6 +9,7 @@ import { ITEMS, type ItemId } from './data.ts';
 import { addGradedStack, addItem, findUid, gradedTotal, isGrade, itemQty, putUnique, takeGradedStack, takeItem, takeUid } from './inventory.ts';
 import { can, logChange, type Act } from './rights.ts';
 import { claimTx, txSeen } from './market.ts';
+import { nativeStoreOf } from './npc-storage.ts';
 
 export interface Container {
   slots: InvStack[];
@@ -60,6 +61,7 @@ function check(state: GameState, uid: string, act: Act): { b: PlacedBuild } | { 
   const p = state.player.position;
   if (Math.hypot(b.x - p.x, b.z - p.z) > CONTAINER_REACH) return { fail: { ok: false, reason: 'far' } };
   if (!can(state, state.activeId, act, b)) return { fail: { ok: false, reason: 'denied' } };
+  if (b.native) b.store = nativeStoreOf(state, b) ?? b.store; // I-C2: a village crate keeps its contents on the village building
   return { b };
 }
 
