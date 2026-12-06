@@ -10,6 +10,7 @@ import { BOSS_DEFS, bossesOf, spawnBoss } from './bosses.ts';
 import { V1_PROVIDER, spawnProvider, type ArenaDef } from './spawn-provider.ts';
 import { BOSS_GEAR_POOLS, bossReward, grantBossReward } from '../loot.ts';
 import { jobRoll } from '../quality.ts';
+import { dropBossPile, keepBossPiles } from './boss-pile.ts';
 import type { GameEvent } from '../types.ts';
 export type { ArenaDef };
 /** v1 arena table (tests / tools); the live game reads spawnProvider().arenas(state). */
@@ -33,6 +34,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
   const c = ensureCombat(state) as ReturnType<typeof ensureCombat> & { clock?: number };
   c.clock = (c.clock ?? 0) + dt;
   const rec = arenaRecords(state);
+  keepBossPiles(state); // LEAD P0-2: boss loot on the ground waits for its player
   const live = bossesOf(state);
   const players = playersOf(state);
   for (const a of spawnProvider().arenas(state)) {
@@ -44,7 +46,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
       if ((present.mode === 'calmed' || present.mode === 'defeated') && r.doneAt === undefined) {
         r.doneAt = c.clock;
         r.wins++;
-        payBoss(state, a, r.wins - 1, players, env); // OD-1: loot every finish; coins on rematches (first: via its quest)
+        payBoss(state, a, r.wins - 1, players, env, present); // OD-1: loot every finish; coins on rematches (first: via its quest)
       }
       continue;
     }
@@ -69,7 +71,7 @@ export function bossTier(a: ArenaDef): number {
  * pays no coins here (its quest step pays them, 80–500); every roll is keyed by the saved finish number (no reroll on
  * reload). Family and Classic get it too: calming a boss is the non-violent way.
  */
-function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnType<typeof playersOf>, env: CombatEnv): void {
+function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnType<typeof playersOf>, env: CombatEnv, at: { x: number; z: number }): void {
   const tier = bossTier(a);
   const seed = state.seed ?? 0;
   const reward = bossReward(seed, a.id, index, tier, tier);
@@ -83,7 +85,14 @@ function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnTy
   for (const p of players) {
     if (Math.hypot(p.pos.x - a.x, p.pos.z - a.z) > a.radius + ARENA_TRIGGER_MARGIN) continue;
     const ev: GameEvent[] = [];
-    grantBossReward(state, p.id, reward, ev);
+    if (p.id === state.activeId) {
+      // LEAD P0-2: this phone's player sees the loot fall out of the boss — materials and gear lie at its spot (walk over to
+      // pick up; the gear row never expires), coins go to the purse; the same toasts tell what lies there.
+      grantBossReward(state, p.id, { ...reward, items: [], gear: undefined }, ev);
+      for (const it of reward.items) ev.push({ type: 'toast', key: 'toast.rematch_reward', args: { item: it.id, qty: it.qty }, pid: p.id } as GameEvent);
+      if (reward.gear) ev.push({ type: 'toast', key: `toast.boss_gear_${reward.gear.g}`, args: { item: reward.gear.id }, pid: p.id } as GameEvent);
+      dropBossPile(state, p.id, reward, at.x, at.z, env.heightAt, ev);
+    } else grantBossReward(state, p.id, reward, ev);
     // The phone shows the last two toasts: materials first, then gear, then coins, so coins and gear stay readable.
     // The coin toast reads "for meeting the boss again": not on the first finish (no coins there).
     const isCoins = (e: GameEvent) => e.type === 'toast' && (e as { key: string }).key === 'toast.boss_reward';

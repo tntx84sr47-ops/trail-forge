@@ -25,7 +25,7 @@ function run(seed: number, id: string, times: number, family = true) {
   if (!family) g.state.parental.hardcoreUnlocked = true;
   const a = ARENAS.find((x) => x.id === id)!;
   go(g, a.x + a.radius, a.z);
-  const after: { items: number; coins: number; inv: ReturnType<typeof rows>; toasts: { key: string; args?: Record<string, unknown> }[] }[] = [];
+  const after: { items: number; coins: number; inv: ReturnType<typeof rows>; pile: ReturnType<typeof rows>; toasts: { key: string; args?: Record<string, unknown> }[] }[] = [];
   for (let n = 0; n < times; n++) {
     let b;
     for (let i = 0; i < REMATCH_SEC * 10 + 40 && !(b = bossesOf(g.state).find((x) => x.id === id && x.mode !== 'calmed' && x.mode !== 'defeated')); i++) {
@@ -41,7 +41,7 @@ function run(seed: number, id: string, times: number, family = true) {
       g.tick(0.1);
       for (const e of g.drainEvents()) if (e.type === 'toast') toasts.push(e as never);
     }
-    after.push({ items: count(g) - items0, coins: g.state.coins, inv: rows(g), toasts });
+    after.push({ items: count(g) - items0, coins: g.state.coins, inv: rows(g), pile: (g.state.drops ?? []).filter((d) => d.row).map((d) => JSON.parse(JSON.stringify(d.row))), toasts });
   }
   return { g, a, after };
 }
@@ -63,7 +63,8 @@ describe('K10 rematch reward', () => {
       if (gearT) {
         const id = String(gearT.args!.item);
         expect(BOSS_GEAR_POOLS[tier]).toContain(id);
-        const row = after[k]!.inv.filter((x) => x.id === id && x.uid).pop()!;
+        // LEAD P0-2: this phone's gear lies in the boss pile until walked over (a whole row with its uid)
+        const row = [...after[k]!.inv, ...after[k]!.pile].filter((x) => x.id === id && x.uid).pop()!;
         expect(row.g).toBeLessThanOrEqual(3);
         expect(row.dur).toBe(itemMax(id, row.g as 0));
       }
