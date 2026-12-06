@@ -260,3 +260,43 @@ export function fellPose(T: PoseVec, t: number): void {
   T.sLx = -2.05 * watch - 1.9 * wipe; T.eLx = -1.95 * watch - 2.0 * wipe; T.sLz = 0.15 - 0.35 * watch - 0.2 * wipe;
   T.sLy = -0.25 * wipe * Math.sin(x * Math.PI * 10);
 }
+
+// ------------------------------------------------------------------------------- OD-2c stage 5: eat / drink
+
+/**
+ * Eating and drinking used one generic "hand to the face" arc with an empty hand. Now, on `toast.eat` / `toast.drink`:
+ *  - eat   — the food (meat prop) in the right hand, three bites: hand to the mouth, a small head dip, then chewing nods
+ *            while the hand lowers; the left hand rests;
+ *  - drink — the waterskin rises to the mouth, the head tips back for a few swallows, then it comes down; the left hand
+ *            on the hip.
+ */
+export const MEAL_SEC = 2.4;
+export type MealKind = 'eat' | 'drink';
+export function mealFor(ev: { type: string; key?: string }): MealKind | null {
+  return ev.type === 'toast' && ev.key === 'toast.eat' ? 'eat' : ev.type === 'toast' && ev.key === 'toast.drink' ? 'drink' : null;
+}
+export const mealTool = (k: MealKind): string => (k === 'eat' ? 'meat' : 'water_skin');
+
+export function mealPose(T: PoseVec, kind: MealKind, t: number): void {
+  const x = clamp01((Number(t) || 0) / MEAL_SEC);
+  const inOut = ease(x / 0.12) * (1 - ease((x - 0.88) / 0.12)); // into the gesture and back to rest
+  T.torsoY += Math.sin(t * 2) * 0.006;
+  if (kind === 'eat') {
+    // three bites, each: up to the mouth (bite), down a little while chewing
+    const b = (x * 3) % 1;
+    const up = Math.sin(Math.PI * clamp01(b / 0.55)) * inOut;
+    const chew = Math.sin(clamp01((b - 0.45) / 0.55) * Math.PI * 4) * 0.05 * inOut;
+    T.sRx = -0.55 * inOut - 0.75 * up; T.eRx = -0.9 * inOut - 1.15 * up; T.sRz = 0.05 * inOut + 0.3 * up;
+    T.sLx = -0.15 * inOut; T.eLx = -0.4 * inOut; T.sLz = 0.1 * inOut;
+    T.headRX = 0.12 * up + chew; T.torsoRX = 0.05 * inOut;
+    T.hLx = -0.05 * inOut; T.hRx = 0.05 * inOut;
+  } else {
+    // lift, tip back and swallow, lower
+    const lift = ease(x / 0.22) * (1 - ease((x - 0.8) / 0.15));
+    const swallow = Math.sin(clamp01((x - 0.25) / 0.5) * Math.PI * 5) * 0.04 * lift;
+    T.sRx = -0.4 * inOut - 1.25 * lift; T.eRx = -0.6 * inOut - 1.45 * lift; T.sRz = 0.05 * inOut + 0.32 * lift;
+    T.headRX = -0.45 * lift + swallow; T.torsoRX = -0.1 * lift;
+    T.sLx = 0.1 * inOut; T.sLz = 0.5 * inOut; T.eLx = -1.25 * inOut; // hand on the hip
+    T.hLx = -0.08 * inOut; T.hRx = 0.12 * inOut; T.kLx = 0.1 * inOut;
+  }
+}
