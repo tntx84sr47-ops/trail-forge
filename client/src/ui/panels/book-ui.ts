@@ -19,6 +19,7 @@ import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 import { exchangeWhy } from './items-exchange.ts'; // ITEMS I-A1
 import { keepBookScroll, liteBackBtn, liteClick, liteSheetHtml, uiTier } from './items-lite-trade.ts'; // ITEMS I-A2 LITE window
+import { GEAR, gearClick, gearSheetHtml, gearTabBtn } from './items-gear-lots.ts'; // ITEMS IQ4b gear lots
 
 export interface BookUi {
   update(game: Game): void;
@@ -98,6 +99,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     const g = getGame();
     const act = el.dataset.bk!;
     if (act === 'x') return close();
+    if (act.startsWith('gear')) return (gearClick(g, hub, el, sheet), (sig = ''), render(g)); // ITEMS IQ4b
     if (act === 'lite') return (liteClick(g, hub, item, el), (sig = ''), render(g)); // ITEMS I-A2
     if (act === 'hub') {
       hub = el.dataset.id || hub;
@@ -193,6 +195,16 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
       hub = hubs[0] ?? '';
       if (!hub) return close();
     }
+    if (item === GEAR) {
+      // ITEMS IQ4b: the Gear tab (unique items as lots); typed prices survive a repaint
+      const html = gearSheetHtml(g, hub, liteBackBtn());
+      if (html === sig) return;
+      const typed = Array.from(sheet.querySelectorAll<HTMLInputElement>('input[data-gear-price]')).map((x) => [x.dataset.gearPrice, x.value] as const);
+      sig = html;
+      sheet.innerHTML = html;
+      for (const [u, val] of typed) sheet.querySelectorAll<HTMLInputElement>('input[data-gear-price]').forEach((x) => x.dataset.gearPrice === u && (x.value = val));
+      return;
+    }
     const view = exchangeView(g.state, g.state.activeId, hub, item, { side, qty });
     if (!view.hub.isHub) {
       // still show, but note
@@ -274,7 +286,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
           .join('')}</div>
         <div class="tf-book-row tf-book-goods">${BOOK_ITEMS.map(
           (id) => `<button type="button" class="${id === item ? 'on' : ''}" data-bk="item" data-id="${id}">${gi(id)} ${esc(nameOf(id))}</button>`,
-        ).join('')}</div>
+        ).join('')}${gearTabBtn(item)}</div>
         ${villageNote}
         <div class="tf-book-depth">
           <ul class="asks">${asks || `<li class="tf-book-muted">${L('нет асков', 'no asks')}</li>`}</ul>

@@ -14,6 +14,7 @@ import { STOCK_ITEM, TRADE_KEYS, type TradeKey } from './market.ts';
 import type { Grade } from './quality.ts';
 import { RECIPES } from './data.ts';
 import type { Book } from './orderbook.ts';
+import type { LotBook } from './orderbook-lots.ts';
 import type { Prod } from './production.ts';
 import type { WoState } from './contracts.ts';
 import type { FrState } from './freight.ts';
@@ -109,6 +110,10 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     }
     for (const [pid, hubs] of Object.entries(book.box)) for (const [v, items] of Object.entries(hubs)) for (const [id, n] of Object.entries(items)) visit(`box:${pid}:${v}`, { id: id as never, qty: n });
     coin('sink:fees', book.sunk);
+    // IQ4b gear lots: the listed item rests on the book; bought / returned items wait in a gear box at the hub.
+    const lb = book as LotBook;
+    for (const l of lb.lots ?? []) visit(`lot:${l.id}`, l.row);
+    for (const [pid, hubs] of Object.entries(lb.lotBox ?? {})) for (const [v, rows] of Object.entries(hubs)) for (const r of rows) visit(`lotbox:${pid}:${v}`, r);
     // I-A1 caravans: goods and coins in their pools (what they brought in is subtracted in ledger(), see carMint).
     for (const [v, c] of Object.entries(book.car ?? {})) {
       for (const [id, n] of Object.entries(c.goods)) if (n) visit(`caravan:${v}`, { id: id as never, qty: n });

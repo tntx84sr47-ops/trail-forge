@@ -7,6 +7,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { BOOK_ITEMS, exchangeHubs, exchangeView, type BookItem } from '@shared/orderbook.ts';
+import { gearTabBtn } from './items-gear-lots.ts'; // IQ4b
 import { liteQuote, liteTradeCmds, type LiteSide } from '@shared/lite-trade.ts';
 import { deviceTier } from '../../combat/device-tier';
 import { gi } from '../gicon';
@@ -158,7 +159,7 @@ export function liteSheetHtml(g: Game, hub: string, item: BookItem): string {
       <div class="tf-book-row">${hubs}</div>
       <div class="tf-book-row tf-book-goods">${BOOK_ITEMS.map(
         (id) => `<button type="button" class="${id === item ? 'on' : ''}" data-bk="item" data-id="${id}">${gi(id)} ${esc(nameOf(id))}</button>`,
-      ).join('')}</div>
+      ).join('')}${gearTabBtn(item)}</div>
       <div class="tf-book-row">
         ${[1, 10].map((n) => `<button type="button" class="${qty === n ? 'on' : ''}" data-bk="lite" data-op="qty" data-n="${n}">×${n}</button>`).join('')}
         <span>${L('в сумке', 'bag')} ${lq.have} · ${L('монет', 'coins')} ${lq.coins}</span>
