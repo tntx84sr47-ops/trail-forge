@@ -21,6 +21,7 @@ import { applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelS
 import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
+import { TurnTip } from './turn-tip';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
@@ -66,6 +67,8 @@ export class BossRender {
   readonly strike: StrikeButton;
   /** B1 K4: dungeon room banner (DOM). */
   readonly banner = new DungeonBanner();
+  /** C-B1h: Family tip the first time a pack takes turns on the player. */
+  private readonly turnTip = new TurnTip();
   /** B1 K11: name card, entrance roar and boss music by phase (existing A3 tracks through a3-music BossMusic). */
   private readonly enc = new Encounters();
   private readonly music = new BossMusic();
@@ -258,6 +261,7 @@ export class BossRender {
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
+    this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.tele.update(dt);
   }
 

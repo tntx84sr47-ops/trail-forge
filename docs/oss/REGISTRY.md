@@ -72,3 +72,4 @@
 | 2026-12-06 | COMBAT | waiting-creature sounds (C-B1f) | howler.js | MIT | ~10 KB gz | REJECT | the game already has its own Web Audio engine, VoicePool and A3 player with policy gates (Family/restricted); a second audio layer would bypass them. The schedule is ~60 lines of plain code |
 
 | 2026-12-06 | COMBAT | creature glance / look-at (C-B1g) | three.js Object3D.lookAt + MathUtils.damp (already a dependency) | MIT | 0 | READ | the creature views are shader-animated merged meshes (no head bone in this lane), so the glance is a body yaw offset; the easing is the same exponential damp as MathUtils.damp, kept pure so root tests run without three |
+| 2026-12-06 | COMBAT | contextual tutorial tips (C-B1h) | driver.js | MIT | ~5 KB gz | REJECT | a step-by-step tour library with element highlights; this needs one banner line on a gameplay trigger, which the existing DungeonBanner already shows (priority, RU/EN). Nothing to adopt |
