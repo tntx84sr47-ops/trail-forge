@@ -62,6 +62,7 @@ import { traderQuote, traderSold } from './economy.ts'; // ==== ITEMS ==== E12
 import { saveErrorKey } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import { sgEffect, sgStamina } from './sidegrade.ts'; // ==== ITEMS ==== I5b
 import { profGather, profGatherMul } from './professions.ts'; // ==== ITEMS ==== I8
+import { stepDrops } from './drop-physics.ts'; // ==== ITEMS ==== I-B1 physical drops
 import { cropHarvest } from './crops.ts'; // ==== ITEMS ==== I9
 import {
   GATHER_LP,
@@ -1264,6 +1265,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (W) {
       // Ground drops: after a short toss the player picks them up by walking over them (bag space permitting).
       if (state.drops?.length) {
+        stepDrops(state, dt, heightAt); // ==== ITEMS ==== I-B1 toss, bounce, settle, merge (server-authoritative, pickup unchanged)
         for (let i = state.drops.length - 1; i >= 0; i--) {
           const d = state.drops[i]!;
           d.t += dt;
