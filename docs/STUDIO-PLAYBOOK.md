@@ -524,7 +524,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 381. ~~G570~~ thunder/heartbeat presence **DONE**  
 382. ~~G571~~ music-pad floor presence **DONE**  
 383. ~~G572~~ music floor presence **DONE**  
-384. **G573** next Phase D polish — next
+384. ~~G573~~ phone v-proj CSS **DONE**  
+385. ~~G574~~ phone dlg-line CSS **DONE**  
+386. ~~G575~~ phone rel-bar CSS **DONE**  
+387. ~~G576~~ phone skill-card CSS **DONE**  
+388. ~~G577~~ phone away-ok CSS **DONE**  
+389. ~~G578~~ goal/capture presence **DONE**  
+390. ~~G579~~ craft/hurt presence **DONE**  
+391. ~~G580~~ eat/door presence **DONE**  
+392. ~~G581~~ travel/ui presence **DONE**  
+393. ~~G582~~ level/build-complete presence **DONE**  
+394. **G583** next Phase D polish — next
 
 ---
 

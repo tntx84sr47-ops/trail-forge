@@ -1466,3 +1466,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G571 DONE. music-pad-* floor soundGain 0.56. vitest g571. Next: G572.
 
 - 2026-12-06 | Grok | G572 DONE. music-* floor soundGain 0.5. vitest g572. Next: G573.
+
+- 2026-12-06 | Grok | G573 DONE. Phone v-proj/log denser. vitest g573. Next: G574.
+
+- 2026-12-06 | Grok | G574 DONE. Phone dlg-line/opts denser. vitest g574. Next: G575.
+
+- 2026-12-06 | Grok | G575 DONE. Phone rel-bar thicker. vitest g575. Next: G576.
+
+- 2026-12-06 | Grok | G576 DONE. Phone skill-card/plus. vitest g576. Next: G577.
+
+- 2026-12-06 | Grok | G577 DONE. Phone away-ok/cap. vitest g577. Next: G578.
+
+- 2026-12-06 | Grok | G578 DONE. goal/skill/capture soundGain 0.94. vitest g578. Next: G579.
+
+- 2026-12-06 | Grok | G579 DONE. craft/hurt/demolish/tree/stations soundGain 0.94. vitest g579. Next: G580.
+
+- 2026-12-06 | Grok | G580 DONE. eat/door/pack-cancel soundGain 0.94. vitest g580. Next: G581.
+
+- 2026-12-06 | Grok | G581 DONE. travel/ui-error/ui-chrome soundGain 0.94. vitest g581. Next: G582.
+
+- 2026-12-06 | Grok | G582 DONE. level-up/build-complete soundGain 0.98. vitest g582. Next: G583.

@@ -505,6 +505,12 @@ html, body, #app, #hud, #game-canvas {
 .v-proj { padding: 8px; border-radius: 10px; background: rgba(0,0,0,.28); margin-bottom: 8px; }
 .v-log { margin: 0; padding-left: 18px; font-size: 12px; max-height: 120px; overflow: auto; }
 .muted { opacity: .75; font-size: 12px; }
+/* G573: phone — village project / log denser */
+@media (max-width: 420px) {
+  .v-proj { padding: 6px; margin-bottom: 6px; border-radius: 9px; }
+  .v-log { font-size: 11px; max-height: 96px; padding-left: 16px; }
+  .muted { font-size: 11px; }
+}
 
 .hotbar {
   pointer-events: auto; position: absolute; left: 50%; transform: translateX(-50%);
@@ -836,6 +842,16 @@ html, body, #app, #hud, #game-canvas {
 }
 .dialog-sheet .rel-fill {
   display: block; height: 100%; background: linear-gradient(90deg, #d4543a, #c4a15a, #6aaa48); font-style: normal;
+}
+/* G574: phone — dialog lines / options denser */
+@media (max-width: 420px) {
+  .dialog-sheet { font-size: 12px; }
+  .dialog-sheet .dlg-line { margin: 6px 0; }
+  .dialog-sheet .dlg-opts { gap: 6px; }
+}
+/* G575: phone — relationship bar thicker for glanceability */
+@media (max-width: 420px) {
+  .dialog-sheet .rel-bar { height: 10px; margin: 4px 0 8px; }
 }
 .trade-grid {
   display: grid; grid-template-columns: 1fr minmax(110px, 28%) 1fr; gap: 8px; align-items: start;
@@ -1338,6 +1354,11 @@ button.squish { scale: .9; }
 .away-row b { font-size: calc(17px * var(--text-scale)); font-weight: 700; }
 .away-cap { opacity: .7; font-size: calc(13px * var(--text-scale)); }
 .away-ok { min-height: 52px; font-size: calc(20px * var(--text-scale)); font-weight: 800; }
+/* G577: phone — away return CTA / captions compact */
+@media (max-width: 420px) {
+  .away-cap { font-size: calc(12px * var(--text-scale)); }
+  .away-ok { min-height: 48px; font-size: calc(17px * var(--text-scale)); }
+}
 
 .skill-points { font-size: calc(18px * var(--text-scale)); font-weight: 800; margin: 4px 0 8px; color: var(--accent); }
 .skill-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1352,6 +1373,13 @@ button.squish { scale: .9; }
 .skill-pips i.on { background: var(--accent); }
 .skill-plus { min-width: 56px; min-height: 56px; font-size: 26px; font-weight: 900; border-radius: 14px; }
 .skill-plus:disabled { opacity: .35; }
+/* G576: phone — skill cards / plus stay thumb-friendly */
+@media (max-width: 420px) {
+  .skill-card { gap: 8px; padding: 8px; border-radius: 12px; }
+  .skill-ico { font-size: 28px; }
+  .skill-pips i { width: 14px; height: 14px; }
+  .skill-plus { min-width: 48px; min-height: 48px; font-size: 22px; border-radius: 12px; }
+}
 .skill-family { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.3); display: flex; flex-direction: column; gap: 4px; font-size: calc(14px * var(--text-scale)); }
 .skill-reset { min-height: 44px; }
 
