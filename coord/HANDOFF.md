@@ -1526,3 +1526,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G601 DONE. music-pad-tension soundGain 0.66. vitest g601. Next: G602.
 
 - 2026-12-06 | Grok | G602 DONE. travel pads 0.62 / day 0.6. vitest g602. Next: G603.
+
+- 2026-12-06 | Grok | G603 DONE. Phone mk-b denser. vitest g603. Next: G604.
+
+- 2026-12-06 | Grok | G604 DONE. Phone mk-step/sel. vitest g604. Next: G605.
+
+- 2026-12-06 | Grok | G605 DONE. Phone mk-xwrap/chipv. vitest g605. Next: G606.
+
+- 2026-12-06 | Grok | G606 DONE. Phone center-dot larger. vitest g606. Next: G607.
+
+- 2026-12-06 | Grok | G607 DONE. Phone craft-queue denser. vitest g607. Next: G608.
+
+- 2026-12-06 | Grok | G608 DONE. roof-rain/spot-village soundGain 0.78. vitest g608. Next: G609.
+
+- 2026-12-06 | Grok | G609 DONE. spot-shore/fire soundGain 0.76. vitest g609. Next: G610.
+
+- 2026-12-06 | Grok | G610 DONE. wetland fauna 0.8 / threat 0.82. vitest g610. Next: G611.
+
+- 2026-12-06 | Grok | G611 DONE. step 0.76 / hoof 0.74. vitest g611. Next: G612.
+
+- 2026-12-06 | Grok | G612 DONE. horse-* floor soundGain 0.76. vitest g612. Next: G613.

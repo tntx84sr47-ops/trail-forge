@@ -445,7 +445,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 411. ~~G600~~ Thunder/heartbeat presence **DONE**
 412. ~~G601~~ Tension pad presence **DONE**
 413. ~~G602~~ Travel pads presence **DONE**
-414. **G603** Next Phase D polish — next
+414. ~~G603~~ Phone mk-b CSS **DONE**
+415. ~~G604~~ Phone mk-step CSS **DONE**
+416. ~~G605~~ Phone mk-xwrap CSS **DONE**
+417. ~~G606~~ Phone center-dot CSS **DONE**
+418. ~~G607~~ Phone craft-queue CSS **DONE**
+419. ~~G608~~ Roof/village presence **DONE**
+420. ~~G609~~ Shore/fire spot presence **DONE**
+421. ~~G610~~ Wetland/threat fauna presence **DONE**
+422. ~~G611~~ Step/hoof presence **DONE**
+423. ~~G612~~ Horse floor presence **DONE**
+424. **G613** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

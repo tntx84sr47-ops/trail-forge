@@ -554,7 +554,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 411. ~~G600~~ thunder/heartbeat presence **DONE**  
 412. ~~G601~~ tension pad presence **DONE**  
 413. ~~G602~~ travel pads presence **DONE**  
-414. **G603** next Phase D polish — next
+414. ~~G603~~ phone mk-b CSS **DONE**  
+415. ~~G604~~ phone mk-step CSS **DONE**  
+416. ~~G605~~ phone mk-xwrap CSS **DONE**  
+417. ~~G606~~ phone center-dot CSS **DONE**  
+418. ~~G607~~ phone craft-queue CSS **DONE**  
+419. ~~G608~~ roof/village presence **DONE**  
+420. ~~G609~~ shore/fire spot presence **DONE**  
+421. ~~G610~~ wetland/threat fauna presence **DONE**  
+422. ~~G611~~ step/hoof presence **DONE**  
+423. ~~G612~~ horse floor presence **DONE**  
+424. **G613** next Phase D polish — next
 
 ---
 
