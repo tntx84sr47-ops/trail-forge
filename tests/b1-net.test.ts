@@ -158,7 +158,7 @@ describe('B1 C3: client smoothing of server poses', () => {
     const s = new Smoother();
     expect(s.follow(1, { x: 0, y: 0, z: 0, yaw: 3.1 }, 0.016)).toEqual({ x: 0, y: 0, z: 0, yaw: 3.1 });
     const p = s.follow(1, { x: 1, y: 0, z: 0, yaw: -3.1 }, 0.05);
-    expect(p.x).toBeGreaterThan(0.3);
+    expect(p.x).toBeGreaterThan(0.1); // C-B4: drawn a quarter sample interval behind (tests/b1-smooth.test.ts)
     expect(p.x).toBeLessThan(1);
     expect(Math.abs(p.yaw)).toBeGreaterThan(3.09); // through pi, not through zero
     for (let i = 0; i < 30; i++) s.follow(1, { x: 1, y: 0, z: 0, yaw: -3.1 }, 0.05);

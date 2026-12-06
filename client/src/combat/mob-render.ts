@@ -117,7 +117,7 @@ export class MobRender {
         this.views.set(m.uid, v);
         this.root.add(v.group);
       }
-      const sp = this.smooth.follow(m.uid, m, dt);
+      const sp = this.smooth.follow(m.uid, m, dt, state.tickNo); // C-B4: a new frame at the same spot = it stopped
       v.group.position.set(sp.x, sp.y, sp.z);
       v.group.rotation.order = 'YXZ';
       v.group.rotation.y = sp.yaw;
