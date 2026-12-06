@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { RECIPES } from '../shared/data.ts';
-import { CRAFT_BEAT, CRAFT_STYLES, FLASH_SEC, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, flashFor, type PoseVec } from '../client/src/actors/craft-motion.ts';
+import { CRAFT_BEAT, CRAFT_STYLES, FLASH_SEC, INSPECT_EVERY, craftBeat, craftPose, craftStyle, craftTool, flashFor, gatherPose, gatherTool, GATHER_KINDS, isGatherKind, type PoseVec } from '../client/src/actors/craft-motion.ts';
 
 const KEYS = ['bodyY', 'torsoY', 'torsoRX', 'torsoRY', 'torsoRZ', 'headRX', 'headRY', 'sLx', 'sLy', 'sLz', 'sRx', 'sRy', 'sRz', 'eLx', 'eRx', 'hLx', 'hLz', 'hRx', 'hRz', 'kLx', 'kRx', 'fLx', 'fRx'];
 const blank = () => Object.fromEntries(KEYS.map((k) => [k, 0])) as PoseVec;
@@ -84,5 +84,29 @@ describe('OD-2c craft motion', () => {
     expect(FLASH_SEC).toBeGreaterThan(2);
     expect(FLASH_SEC).toBeLessThan(4);
     expect(craftBeat(FLASH_SEC - 0.01, FLASH_SEC).finish).toBeGreaterThan(0.95);
+  });
+  it('stage 3: fiber / scrap / carcass get their own gather pose and tool; trees and stone keep the chop / pick swing', () => {
+    expect(GATHER_KINDS.map(gatherTool)).toEqual(['sickle', 'pick', 'knife']);
+    expect(isGatherKind('tree')).toBe(false);
+    expect(isGatherKind('stone')).toBe(false);
+    const P = GATHER_KINDS.map((k) => { const T = blank(); gatherPose(T, k, 0.6, 1.2); return T; });
+    for (const T of P) for (const k of KEYS) expect(Number.isFinite((T as never)[k])).toBe(true);
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) expect(dist(P[i]!, P[j]!)).toBeGreaterThan(0.4);
+    // all three work low (crouch / kneel), the carcass is never an overhead chop
+    for (const T of P) expect(T.bodyY).toBeLessThan(-0.25);
+    for (let t = 0; t < 1.2; t += 0.05) { const T = blank(); gatherPose(T, 'carcass', t, 1.2); expect(T.sRx).toBeGreaterThan(-1.3); }
+    // the sickle is out to the side at the top of the swing and across at contact (gatherHit at the cycle end)
+    const top = blank(); gatherPose(top, 'fiber', 0.72 * 1.2, 1.2);
+    const hit = blank(); gatherPose(hit, 'fiber', 1.199, 1.2);
+    expect(top.sRz).toBeLessThan(hit.sRz - 0.6);
+    // smooth through the cycle and its wrap
+    for (const k of GATHER_KINDS) {
+      let prev = blank(); gatherPose(prev, k, 0, 1.2);
+      for (let t = 1 / 60; t < 3.6; t += 1 / 60) {
+        const cur = blank(); gatherPose(cur, k, t % 1.2, 1.2);
+        for (const key of KEYS) expect(Math.abs((cur as never)[key] - (prev as never)[key])).toBeLessThan(0.35);
+        prev = cur;
+      }
+    }
   });
 });

@@ -13,6 +13,8 @@ export function mountCraftLab(): {
   set(style: CraftStyle | null, progress: number, duration?: number): void;
   /** play the repair / refit gesture of a toast (`toast.repaired`, `toast.refit_<sg>`) and stop `at` seconds into it */
   gesture(key: string, item: string, at: number): void;
+  /** gather pose: `kind` = fiber / scrap / carcass (or null + `anim` for the old generic pose), pinned at cycle time `t` */
+  gather(kind: string | null, anim: string, t: number, cycle: number, tool: string): void;
   frames(n: number): Promise<void>;
 } {
   const host = document.createElement('div');
@@ -75,6 +77,17 @@ export function mountCraftLab(): {
       rig.holdTool(rig.poser?.flashTool() ?? null);
       bench.visible = key === 'toast.repaired';
       for (let t = 0; t < at; t += 1 / 30) { rig.update(1 / 30, camera); }
+      renderer.render(scene, camera);
+    },
+    gather(kind, anim, t, cycle, tool) {
+      gestureMode = true;
+      style = null;
+      rig.poser?.setCraft(null);
+      rig.setAnim(anim);
+      rig.poser?.setGather(kind);
+      rig.holdTool(tool);
+      bench.visible = false;
+      for (let i = 0; i < 40; i++) { rig.poser?.setWork(t, cycle, -1); rig.update(1 / 30, camera); }
       renderer.render(scene, camera);
     },
     frames: (n) => new Promise((res) => { let k = n; const f = () => { step(1 / 30); if (--k <= 0) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }),

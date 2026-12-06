@@ -187,3 +187,50 @@ export function flashFor(ev: { type: string; key?: string; args?: Record<string,
   }
   return style ? { style, dur: FLASH_SEC, tool: craftTool(style) } : null;
 }
+
+// ------------------------------------------------------------------------------ OD-2c stage 3: gather by resource
+
+/**
+ * Gathering used two generic poses: fiber and scrap shared one "pull with both hands" bend, and a carcass got the same
+ * overhead axe chop as a tree. Now (trees and stone keep their chop / pick swings):
+ *  - fiber   — crouched, the left hand gathers a bundle, the sickle sweeps across from the right on the cycle;
+ *  - scrap   — on one knee, short pick-taps into the heap, a glance at what came loose;
+ *  - carcass — kneeling at the hide, left hand holds it, the knife draws back towards the body (hide / meat).
+ * The cycle is the sim's work cycle (WorkState t / cycle); contact (gatherHit, sound) at its end, like the craft beat.
+ */
+export const GATHER_KINDS = ['fiber', 'scrap', 'carcass'] as const;
+export type GatherKind = (typeof GATHER_KINDS)[number];
+export const isGatherKind = (k: unknown): k is GatherKind => GATHER_KINDS.includes(k as GatherKind);
+export function gatherTool(kind: GatherKind): string { return kind === 'fiber' ? 'sickle' : kind === 'scrap' ? 'pick' : 'knife'; }
+
+export function gatherPose(T: PoseVec, kind: GatherKind, t: number, cycle: number): void {
+  const c = Math.max(0.1, Number(cycle) || 1);
+  const u = clamp01((Number(t) || 0) / c);
+  const w = u < 0.72 ? ease(u / 0.72) : 1 - ease((u - 0.72) / 0.28);
+  const h = Math.max(ease((u - 0.8) / 0.2), 1 - ease(u / 0.15));
+  switch (kind) {
+    case 'fiber': {
+      T.bodyY = -0.3; T.hLx = -0.95; T.hRx = -0.75; T.kLx = 1.25; T.kRx = 1.05; T.hLz = 0.15; T.hRz = -0.15;
+      T.torsoRX = 0.55 + 0.06 * h; T.torsoRY = 0.25 * w - 0.3 * h;
+      T.sLx = -1.0 - 0.15 * h; T.eLx = -0.35; T.sLz = -0.1;
+      T.sRx = -0.85 - 0.2 * w; T.sRz = -0.65 * w + 0.35 * h; T.eRx = -0.5 - 0.3 * w;
+      T.headRX = 0.3; T.headRY = -0.1 * w;
+      break;
+    }
+    case 'scrap': {
+      T.bodyY = -0.36; T.hLx = -1.45; T.kLx = 1.45; T.hRx = 0.1; T.kRx = 1.65;
+      T.torsoRX = 0.45 + 0.12 * h - 0.08 * w;
+      T.sRx = -0.8 - 1.0 * w + 0.15 * h; T.eRx = -0.5 - 0.6 * w; T.sLx = -0.75; T.eLx = -0.7; T.sLz = 0.15;
+      T.headRX = 0.35 - 0.15 * ease((u - 0.05) / 0.2) * (1 - ease((u - 0.4) / 0.2)); T.headRY = 0.2 * (1 - ease(u / 0.4));
+      break;
+    }
+    case 'carcass': {
+      T.bodyY = -0.44; T.hLx = -1.5; T.hRx = -1.5; T.kLx = 1.95; T.kRx = 1.95;
+      T.torsoRX = 0.5 + 0.06 * w;
+      T.sLx = -0.8; T.eLx = -0.55; T.sLz = 0.12;
+      T.sRx = -1.0 + 0.25 * w; T.eRx = -0.6 - 0.9 * h; T.sRz = -0.15;
+      T.headRX = 0.38;
+      break;
+    }
+  }
+}

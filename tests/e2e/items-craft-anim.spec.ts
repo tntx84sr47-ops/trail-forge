@@ -8,7 +8,7 @@ import { launch } from './helpers/touch';
  * rig, fixed light and camera); `null` is the old generic pose for the before/after report. Shots 956x440.
  */
 const VP = { width: 956, height: 440 };
-type Lab = { set(s: string | null, p: number, d?: number): void; gesture(k: string, item: string, at: number): void; frames(n: number): Promise<void> };
+type Lab = { set(s: string | null, p: number, d?: number): void; gesture(k: string, item: string, at: number): void; gather(k: string | null, anim: string, t: number, c: number, tool: string): void; frames(n: number): Promise<void> };
 const SHOTS: [string, string | null, number, number?][] = [
   ['before-strike', null, 1.0], ['before-raise', null, 1.38],
   ['forge', 'forge', 1.0], ['forge-hit', 'forge', 1.19], ['sew', 'sew', 1.1], ['carve', 'carve', 1.18],
@@ -82,6 +82,19 @@ test('OD-2c: craft pose per kind of work (before / after on the real hero rig)',
       lab.gesture(k as string, it as string, t as number);
       await lab.frames(1);
     }, [key, item, at] as const);
+    await page.screenshot({ path: `docs/shots/items-od2c-${name}-956x440.png` });
+  }
+  // stage 3: gather by resource (before = the old generic poses for the same work)
+  for (const [name, kind, anim, t, tool] of [
+    ['gather-before-fiber', null, 'use_tool', 0.9, 'sickle'], ['gather-fiber', 'fiber', 'use_tool', 0.9, 'sickle'],
+    ['gather-before-carcass', null, 'swing_axe', 0.9, 'axe'], ['gather-carcass', 'carcass', 'swing_axe', 1.0, 'knife'],
+    ['gather-scrap', 'scrap', 'use_tool', 0.85, 'pick'],
+  ] as const) {
+    await page.evaluate(async ([k, a, tt, tl]) => {
+      const lab = (window as unknown as { __lab: Lab }).__lab;
+      lab.gather(k as string | null, a as string, tt as number, 1.2, tl as string);
+      await lab.frames(1);
+    }, [kind, anim, t, tool] as const);
     await page.screenshot({ path: `docs/shots/items-od2c-${name}-956x440.png` });
   }
   // the lab rendered on a real WebGL canvas (the shots are not of an empty page)
