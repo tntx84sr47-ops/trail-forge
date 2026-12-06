@@ -315,3 +315,9 @@ Owner: weak spot stays as designed but is implemented/shown only when aiming con
 
 ## 2026-12-06 LEAD: weak spot design addition (owner, still PARKED)
 The crack/weak point on the node pulses. Its colour and whether it is active decide the bonus: active (bright green/gold, pulse peak) while aimed at = +25% bonus; inactive (dim/grey or red) = no bonus. Pulse phase must be deterministic from node id + game tick so server and client agree. Open for ITEMS when un-parked: reconcile with current WEAK_YIELD 1.5 / WEAK_SPEED 1.25 (owner said 25%; ask Viktor whether the 25% replaces both).
+
+## 2026-12-06 LEAD: weak spot FINAL SPEC (owner, still PARKED until controls/art improve)
+- NO direction hints (remove hud.weak_spot_left/right logic when un-parked). The player finds the spot visually (pulsing crack on the node, colour/active state as in the previous note).
+- Bonus while hitting an ACTIVE weak spot: gather speed +17.5% (WEAK_SPEED 1.175). The x1.5 yield bonus is REMOVED.
+- Instead: a chance that the yield comes out as the NEXT tier/level of the resource right away (e.g. ore/wood one tier up). Chance value is a balance.json knob; lead default proposal 10%, owner to confirm.
+- Server and client agree: spot position from node id, pulse phase from node id + tick, tier roll from the seeded gather RNG.
