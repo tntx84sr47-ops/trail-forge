@@ -223,12 +223,15 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
     const pack = s.market.packs[s.activeId];
     const near = marketNear(s);
     const routes = near && !pack ? packRoutes(s, near.id, 5) : [];
+    const haulPhase = pack ? packDestGuide(s)?.phase ?? 'travel' : null;
     const next = JSON.stringify({
       pack: pack ? { key: pack.key, from: pack.from, to: pack.to ?? null, paid: pack.paid, qty: pack.qty } : null,
       near: near?.id ?? null,
       coins: s.coins,
       routes: routes.map((r) => [r.to, r.key, r.cost, r.payout, r.funded, r.profit]),
       labor: s.labor?.points,
+      // G232: redraw when haul phase hits ready for Deliver pulse
+      haulPhase,
     });
     if (next === sig) return;
     sig = next;
@@ -255,12 +258,13 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
         const pay = Math.floor(packPayout(from, to, pack.key as TradeKey, pack.qty) * (1 + bonus));
         const room = to.stock[pack.key as TradeKey] + pack.qty <= to.cap;
         const funded = to.stock.coins >= pay;
+        const ready = haulPhase === 'ready' && room && funded;
         note = !room
           ? `<p class="tf-pack-note bad">${L('На складе нет места', 'Village stock is full')}</p>`
           : !funded
             ? `<p class="tf-pack-note bad">${L('У деревни нет монет', 'Village has no coins')} (${Math.floor(to.stock.coins)})</p>`
             : `<p class="tf-pack-note ok">${L('Готово к сдаче', 'Ready to deliver')} · ${vName(g, to.id)}</p>`;
-        deliverBtn = `<button type="button" class="tf-pack-go deliver" data-pk="deliver" ${room && funded ? '' : 'disabled'}>${L('Сдать пак', 'Deliver pack')} · ${pay}¢</button>`;
+        deliverBtn = `<button type="button" class="tf-pack-go deliver${ready ? ' ready' : ''}" data-pk="deliver"${ready ? ' data-haul-ready="1"' : ''} ${room && funded ? '' : 'disabled'}>${L('Сдать пак', 'Deliver pack')} · ${pay}¢</button>`;
       }
       const cancelBtn = `<button type="button" class="tf-pack-go cancel" data-pk="cancel">${L('Отменить доставку', 'Cancel haul')}</button>`;
       body = `

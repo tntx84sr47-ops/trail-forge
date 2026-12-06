@@ -183,7 +183,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 40. ~~G229~~ market Deliver ready pulse **DONE**  
 41. ~~G230~~ market lantern-week banner **DONE**  
 42. ~~G231~~ market storm-watch banner **DONE**  
-43. **G232** next Phase D polish — next
+43. ~~G232~~ pack-ui Deliver ready pulse **DONE**  
+44. **G233** next Phase D polish — next
 
 ---
 
