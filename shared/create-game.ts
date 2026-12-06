@@ -20,6 +20,7 @@ import { captureHit, tickCapture } from './combat/capture.ts';
 import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
 import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
 import { throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso)
+import { rangedAim, rangedCanFire, rangedShot, rangedSpeed } from './combat/ranged.ts'; // ==== COMBAT ==== P0-4 ranged use time
 import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 // ==== COMBAT end ====
@@ -1225,7 +1226,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (state.player.aiming || equipped() === 'dart_rifle' || equipped() === 'net_gun') {
         let aimTargetId: string | null = null;
         const tool = equipped();
-        const speed = tool === 'net_gun' ? 18 : 26;
+        const speed = rangedSpeed(tool); // ==== COMBAT ==== P0-4 data/ranged.json (net 18, dart/sling 26)
         const sf = shotFrom(speed);
         let x = sf.x;
         let y = sf.y;
@@ -2506,6 +2507,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const okAim =
             tool === 'dart_rifle' || tool === 'net_gun' || (!state.familyMode && tool === 'sling');
           state.player.aiming = cmd.on && okAim;
+          rangedAim(state, state.player.aiming); // ==== COMBAT ==== P0-4 draw clock
           if (state.player.aiming) state.player.anim = tool === 'dart_rifle' ? 'aim_dart' : 'throw_net';
           if (!state.player.aiming && equipped() !== 'dart_rifle' && equipped() !== 'net_gun') state.aimPath = [];
           break;
@@ -2517,7 +2519,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           if (!state.player.aiming && tool !== 'lasso' && tool !== 'dart_rifle' && tool !== 'net_gun') break;
+          if (!rangedCanFire(state, tool, pending)) break; // ==== COMBAT ==== P0-4 reload / draw (nothing spent)
           if (!throwUse(state, tool, pending)) { state.player.aiming = false; break; } // ==== COMBAT ==== a throw wears a crafted sling/lasso; broken = no throw (Family: still works)
+          rangedShot(state, tool); // ==== COMBAT ==== P0-4 the reload starts
           const p = state.player;
           if (tool === 'lasso') {
             const ahead = forwardOf(p.yaw);
@@ -2538,7 +2542,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           // Ballistic dart/net with gravity + wind (not hitscan)
-          const speed = tool === 'net_gun' ? 18 : 26;
+          const speed = rangedSpeed(tool); // ==== COMBAT ==== P0-4 data/ranged.json (net 18, dart/sling 26)
           const sf = shotFrom(speed);
           state.projectiles.push({
             id: `prj${uid++}`,

@@ -1,0 +1,11 @@
+{
+  "_doc": "LEAD P0-4 (COMBAT): per-weapon use time for thrown / shot tools, enforced in shared/combat/ranged.ts. draw = seconds the Aim must be held before Fire (0 = instant), reload = seconds after a shot before the next one, speed = projectile launch speed (m/s), hit = calm (Family/Classic) or damage (Hardcore) per hit on a boss (shared/combat/bosses.ts HIT_AMOUNT). No gunpowder, no firearms: dart_rifle is the blowpipe, net_gun the throwing net. bow / crossbow are Hardcore-only, ready for the ITEMS weapons.",
+  "weapons": {
+    "dart_rifle": { "draw": 0, "reload": 1.2, "speed": 26, "hit": 30 },
+    "net_gun": { "draw": 0, "reload": 2.4, "speed": 18, "hit": 45 },
+    "sling": { "draw": 0.35, "reload": 1.0, "speed": 26, "hit": 20 },
+    "lasso": { "draw": 0, "reload": 1.5, "speed": 0, "hit": 25 },
+    "bow": { "draw": 0.6, "reload": 0.9, "speed": 40, "hit": 32 },
+    "crossbow": { "draw": 0, "reload": 2.6, "speed": 55, "hit": 44 }
+  }
+}
