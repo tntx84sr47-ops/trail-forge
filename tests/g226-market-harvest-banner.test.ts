@@ -11,7 +11,8 @@ describe('G226 market harvest banner', () => {
   it('wires liveops harvest into e1 goods HTML', () => {
     const src = readFileSync('client/src/ui/e1-ui.ts', 'utf8');
     expect(src).toMatch(/seasonalLiveopsChip/);
-    expect(src).toMatch(/mk-liveops harvest/);
+    expect(src).toMatch(/mk-liveops \$\{liveops\.kind\}/);
+    expect(src).toMatch(/liveops\?\.kind === 'harvest'/);
     expect(src).toMatch(/isHarvestTradeKey/);
     expect(src).toMatch(/data-harvest/);
     expect(src).toMatch(/seasonalBias\(Date\.now\(\),\s*s\.mapId\)\.harvest/);
