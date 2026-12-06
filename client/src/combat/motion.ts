@@ -90,6 +90,23 @@ export const BOSS_STYLE: Readonly<Record<string, BossStyle>> = {
   boss_tinnik: 'blob', // mud jiggle, sinks into the ground on 'sink'
 };
 
+/** OD-2b stage 5: big and distinctive mobs reuse the boss styles at their own (smaller) size. Drifters keep their hover. */
+export const MOB_STYLE: Readonly<Record<string, BossStyle>> = {
+  touched_raven: 'flyer',
+  cave_bat: 'flyer',
+  touched_pike: 'serpent',
+  touched_eel: 'serpent',
+  touched_gator: 'serpent',
+  ore_beetle: 'crab',
+  harvestman_spider: 'crab',
+  touched_boar: 'golem', // stocky, heavy-footed
+  murk_guardian: 'golem',
+  murk_slug: 'blob',
+  shadow_leaper: 'stag', // bounds along
+  artel_thug: 'swagger',
+  artel_drover: 'swagger',
+};
+
 /**
  * Adds a boss's signature motion to the pose `o` (before easing). Returns an extra spin (radians) that is added after
  * easing: a full turn must not be eased back the long way.
