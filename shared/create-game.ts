@@ -200,7 +200,7 @@ import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry f
 import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
 import { fellTree, stepLogs, logWalkers, pickLog, logPile } from './world/logs-game.ts'; // W-C1 tree felling
 import { tickHorseLife } from './world/horse-life.ts'; // WQ3 H1a horse identities
-import { stableAction, tickStables } from './world/stables.ts'; // WQ3 H1b village stables
+import { stableAction, stableCommand, tickStables } from './world/stables.ts'; // WQ3 H1b village stables (H1c panel command)
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
 // ==== WORLD end ====
 
@@ -2188,6 +2188,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (playerId !== state.activeId) return withPlayer(playerId, () => api.command(cmd, playerId));
       }
       { const ir = itemsCommand(state, cmd as never, { events: pending, bagCap }); if (ir !== undefined) return ir; } // ==== ITEMS ====
+      if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
       switch (cmd.type) {
         case 'move':
           walkDriven = false;
