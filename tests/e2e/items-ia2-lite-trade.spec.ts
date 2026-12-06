@@ -20,11 +20,11 @@ async function tapSel(page: Page, cdp: unknown, sel: string) {
   await page.waitForTimeout(350);
 }
 
-test('I-A2: LITE trade window on a touch phone — one price per side, one-tap buy / sell, Full ↔ Simple', async () => {
+test('I-A2: LITE trade window (one price per side, one-tap buy / sell, Full ↔ Simple) and LITE craft list', async () => {
   test.setTimeout(240_000);
   const { browser, page, cdp } = await launch(VP);
   await page.evaluate(() => {
-    localStorage.removeItem('tf.uiTier');
+    localStorage.setItem('tf.uiTier', 'lite'); // a real touch-only phone is LITE by default; automation is FULL unless asked
     document.getElementById('tutSkip')?.click();
     setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
     const tf = (window as unknown as { __tf: TF }).__tf;
@@ -68,5 +68,25 @@ test('I-A2: LITE trade window on a touch phone — one price per side, one-tap b
   expect(await page.evaluate(() => localStorage.getItem('tf.uiTier'))).toBe('full');
   await tapSel(page, cdp, '[data-bk="lite"][data-op="simple"]');
   expect(await page.locator('#tf-book [data-lite]').count()).toBe(1);
+  await tapSel(page, cdp, '[data-bk="x"]');
+
+  // I-A2b LITE craft list: only "All" / "Can make" tabs, no locked recipes, no recipe map
+  await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: 'craft' }));
+  await page.waitForSelector('.craft-sheet .cs-tab', { timeout: 15_000 });
+  await page.waitForTimeout(400);
+  const vis = (sel: string) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => (e as HTMLElement).offsetParent !== null).length, sel);
+  expect(await vis('.craft-sheet .cs-tab')).toBe(2);
+  expect(await vis('.craft-sheet .cs-tile.locked:not(.sel)')).toBe(0);
+  expect(await vis('.craft-sheet .cs-map')).toBe(0);
+  expect(await vis('.craft-sheet .cs-tile')).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/items-ia2b-lite-craft-956x440.png' });
+  // FULL keeps everything
+  await page.evaluate(() => {
+    localStorage.setItem('tf.uiTier', 'full');
+    document.documentElement.classList.remove('tf-lite');
+  });
+  await page.waitForTimeout(300);
+  expect(await vis('.craft-sheet .cs-tab')).toBeGreaterThan(2);
+  await page.screenshot({ path: 'docs/shots/items-ia2b-full-craft-956x440.png' });
   await browser.close();
 });
