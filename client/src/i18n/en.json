@@ -1540,5 +1540,6 @@
   "toast.boss_gear_2": "Boss trophy: {item} (Excellent)",
   "toast.boss_gear_2.kid": "Trophy: {item}!",
   "toast.boss_gear_3": "Boss trophy: {item} (Masterwork)",
-  "toast.boss_gear_3.kid": "Trophy: {item}!"
+  "toast.boss_gear_3.kid": "Trophy: {item}!",
+  "item.hay": "Hay"
 }

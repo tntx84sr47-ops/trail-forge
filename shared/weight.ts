@@ -15,6 +15,7 @@ const W: Record<string, number> = {
   feed: 0.5, plank: 0.65, rope: 0.4, leather: 0.6, charcoal: 0.3, ingot: 1.2, cloth: 0.2, flour: 0.5, bread: 0.3, vegetables: 0.5, jerky: 0.15, brick: 2, bone: 0.4,
   axe: 2, pick: 2.5, sickle: 0.6, dart_rifle: 3, net_gun: 3.5, lasso: 0.7, sling: 0.3, hammer: 1.5,
   cloth_hat: 0.2, hide_vest: 1.5, hide_pants: 1, leather_gloves: 0.3, trail_boots: 1, ranger_bag: 1, saddle: 6, repair_kit: 0.8,
+  hay: 0.2, // a bundle of dry grass (horse feed, G183): a bit heavier than fiber
 };
 /** Explicit weights (audit: every item id in data/items.json must be listed; tests/items-e1 checks it). */
 export const WEIGHT_TABLE: Readonly<Record<string, number>> = W;
