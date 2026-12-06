@@ -48,7 +48,7 @@ for (const tier of ['full', 'lite'] as const) {
     await tapSel(page, cdp, '#tf-book-chip');
     await page.waitForSelector('.tf-book-goods button', { timeout: 15_000 });
     const box = (await rowBox(page))!;
-    expect(box.n).toBe(10);
+    expect(box.n).toBe(11); // 10 goods + IQ4b ⚔ Gear
     expect(box.tops).toBe(1); // one line, not wrapped
     expect(box.sw).toBeGreaterThan(box.cw); // it scrolls sideways
     await tapSel(page, cdp, '[data-bk="item"][data-id="charcoal"]');

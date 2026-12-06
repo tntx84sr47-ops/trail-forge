@@ -26,6 +26,7 @@ import { acct, claimTx, ensureMarket, MARKET_PAD, midAt, TRADE_KEYS, txSeen, vil
 import { regionAt } from './world/regions.ts';
 import { baseValueOf } from './economy.ts';
 import economyJson from '../data/economy.json';
+import { tickLots } from './orderbook-lots.ts';
 
 /**
  * IQ4a: the goods on the exchange come from a catalog (data/economy.json `book`: id → [caravan load, caravan cap]) — plain
@@ -377,6 +378,7 @@ export function orderClaim(state: GameState, env: Env, cmd: Extract<BookCommand,
 /** World tick: expired orders close (refund), with a toast to the owner. */
 export function tickBook(state: GameState, env: Env): void {
   tickNpc(state);
+  tickLots(state, env); // IQ4b gear lots expire back to the seller's gear box
   const b = (state.market as { book?: Book } | undefined)?.book;
   if (!b?.orders.length) return;
   for (const o of [...b.orders]) {
