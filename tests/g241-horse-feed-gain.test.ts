@@ -1,0 +1,16 @@
+/**
+ * G241: horse-feed presence gain bump.
+ */
+import { describe, it, expect } from 'vitest';
+import { SOUNDS, soundGain } from '../client/src/audio/bank';
+import { eventSound } from '../client/src/audio/events';
+
+describe('G241 horse-feed gain', () => {
+  it('boosts horse-feed above generic horse-* and ui-toast', () => {
+    expect('horse-feed' in SOUNDS).toBe(true);
+    expect(eventSound({ type: 'toast', key: 'toast.horse_fed' })).toBe('horse-feed');
+    expect(soundGain('horse-feed')).toBeGreaterThanOrEqual(0.85);
+    expect(soundGain('horse-feed')).toBeGreaterThan(soundGain('horse-snort'));
+    expect(soundGain('horse-feed')).toBeGreaterThan(soundGain('ui-toast'));
+  });
+});

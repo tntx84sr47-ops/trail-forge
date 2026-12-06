@@ -798,3 +798,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G239 DONE. pack-cancel soundGain 0.88. vitest g239. Next: G240.
 
 - 2026-12-06 | Grok | G240 DONE. Phone ≤420px .tf-pack-pin width (100vw-24) + lift. vitest g240. Next: G241.
+
+- 2026-12-06 | Grok | G241 DONE. horse-feed soundGain 0.88 (above horse-* 0.65). vitest g241. Next: G242.
