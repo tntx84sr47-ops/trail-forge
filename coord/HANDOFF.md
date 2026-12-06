@@ -1326,3 +1326,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G501 DONE. horse-feed/hurt soundGain 0.92. vitest g501. Next: G502.
 
 - 2026-12-06 | Grok | G502 DONE. pack-load/deliver soundGain 0.94. vitest g502. Next: G503.
+
+- 2026-12-06 | Grok | G503 DONE. Phone topbar notch gap/padding. vitest g503. Next: G504.
+
+- 2026-12-06 | Grok | G504 DONE. Phone look-pad shares stick zone. vitest g504. Next: G505.
+
+- 2026-12-06 | Grok | G505 DONE. Phone zoom-reset clears hotbar. vitest g505. Next: G506.
+
+- 2026-12-06 | Grok | G506 DONE. Phone trade-mid readable. vitest g506. Next: G507.
+
+- 2026-12-06 | Grok | G507 DONE. Phone mk-note compact. vitest g507. Next: G508.
+
+- 2026-12-06 | Grok | G508 DONE. pack-cancel soundGain 0.92. vitest g508. Next: G509.
+
+- 2026-12-06 | Grok | G509 DONE. eat/drink soundGain 0.92. vitest g509. Next: G510.
+
+- 2026-12-06 | Grok | G510 DONE. door/chest soundGain 0.92. vitest g510. Next: G511.
+
+- 2026-12-06 | Grok | G511 DONE. net/lasso/dart soundGain 0.9. vitest g511. Next: G512.
+
+- 2026-12-06 | Grok | G512 DONE. build 0.9 / build-complete 0.94. vitest g512. Next: G513.

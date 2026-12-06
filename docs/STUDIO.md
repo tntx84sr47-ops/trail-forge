@@ -345,7 +345,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 311. ~~G500~~ Pack-near presence **DONE**
 312. ~~G501~~ Horse-care presence **DONE**
 313. ~~G502~~ Pack-load presence **DONE**
-314. **G503** Next Phase D polish — next
+314. ~~G503~~ Phone topbar CSS **DONE**
+315. ~~G504~~ Phone look-pad CSS **DONE**
+316. ~~G505~~ Phone zoom-reset CSS **DONE**
+317. ~~G506~~ Phone trade-mid CSS **DONE**
+318. ~~G507~~ Phone mk-note CSS **DONE**
+319. ~~G508~~ Pack-cancel presence **DONE**
+320. ~~G509~~ Eat/drink presence **DONE**
+321. ~~G510~~ Door/chest presence **DONE**
+322. ~~G511~~ Net/lasso/dart presence **DONE**
+323. ~~G512~~ Build place/complete presence **DONE**
+324. **G513** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

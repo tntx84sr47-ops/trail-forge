@@ -63,11 +63,27 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 }
 .zoom-reset[hidden] { display: none !important; }
 .zoom-reset span { font-weight: 500; font-size: 12px; opacity: .8; }
+/* G505: phone — zoom reset clears hotbar */
+@media (max-width: 420px) {
+  .zoom-reset {
+    bottom: max(72px, calc(env(safe-area-inset-bottom) + 56px));
+    padding: 9px 14px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+}
 
 .topbar.slim {
   pointer-events: auto; display: flex; justify-content: space-between; align-items: flex-start;
   padding: calc(6px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
   gap: 12px;
+}
+/* G503: phone — topbar gap/padding for notch */
+@media (max-width: 420px) {
+  .topbar.slim {
+    gap: 8px;
+    padding: calc(4px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  }
 }
 .brand-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .brand {
@@ -265,6 +281,11 @@ html, body, #app, #hud, #game-canvas {
 .look-pad {
   pointer-events: auto; position: absolute; top: 0; bottom: 0; left: 40%; right: 0; z-index: 2;
   touch-action: none;
+}
+/* G504: phone — look pad shares width with stick zone */
+@media (max-width: 420px) {
+  .look-pad { left: 42%; }
+  #hud.left-hand .look-pad { right: 42%; left: 0; }
 }
 
 /* Thumb-arc combat cluster (safe-area aware) */
@@ -690,6 +711,11 @@ html, body, #app, #hud, #game-canvas {
 .trade-mid { text-align: center; font-size: 12px; }
 .trade-mid .ok { color: #7dba6a; font-weight: 700; }
 .trade-mid .bad { color: #d4543a; font-weight: 700; }
+/* G506: phone — trade mid column readable */
+@media (max-width: 420px) {
+  .trade-mid { font-size: 11px; }
+  .trade-grid { gap: 6px; }
+}
 .craft-queue { margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
 .cq-row {
   display: grid; grid-template-columns: 1fr 80px 28px; gap: 6px; align-items: center; font-size: 12px;
@@ -1714,6 +1740,11 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .mk-chip { min-width: 52px; min-height: 44px; border-radius: 10px; font-weight: 800; background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid rgba(255,255,255,.14); }
 .mk-chip.on { background: rgba(120,190,110,.4); border-color: rgba(150,220,140,.9); }
 .mk-note { margin: 2px 0; opacity: .8; font-size: 13px; line-height: 1.3; }
+/* G507: phone — market note compact */
+@media (max-width: 420px) {
+  .mk-note { font-size: 12px; line-height: 1.25; }
+  .mk-h { font-size: 13px; }
+}
 /* G226: harvest liveops banner + crop row tint in the village market */
 .mk-liveops {
   margin: 2px 0;

@@ -86,8 +86,8 @@ export function soundGain(n:SoundName):number {
   if(n==='seasonal-chime')return .94;
   // G238/G502: pack load/deliver travel fantasy presence
   if(n==='pack-load'||n==='pack-deliver')return .94;
-  // G239: abandon haul undo thud presence
-  if(n==='pack-cancel')return .88;
+  // G239/G508: abandon haul undo thud presence
+  if(n==='pack-cancel')return .92;
   // G241/G242/G501: living-mount feed/hurt above generic horse-*
   if(n==='horse-feed'||n==='horse-hurt')return .92;
   // G244: mount/dismiss thud presence (edge mount + toast.horse_dismiss)
@@ -95,33 +95,33 @@ export function soundGain(n:SoundName):number {
   // G245: summon / living-warn snort presence (toast.horse_summon + warn edge)
   if(n==='horse-snort')return .92;
   // G273: quest goal / skill ding presence on phone
-  if(n==='goal'||n==='skill-point')return .9;
+  if(n==='goal'||n==='skill-point')return .92;
   // G275: net/lasso capture sting presence
-  if(n==='capture')return .9;
+  if(n==='capture')return .92;
   // G276: level-up fanfare presence on phone
-  if(n==='level-up')return .92;
-  // G277/G278: net / lasso / dart throw presence (pairs with capture)
-  if(n==='net'||n==='lasso'||n==='dart')return .88;
+  if(n==='level-up')return .96;
+  // G277/G278/G511: net / lasso / dart throw presence (pairs with capture)
+  if(n==='net'||n==='lasso'||n==='dart')return .9;
   // G280: craft complete presence (pairs with craft haptic)
-  if(n==='craft')return .9;
+  if(n==='craft')return .92;
   // G281: tree-fall thud presence (pairs with tree haptic)
-  if(n==='tree-fall')return .9;
-  // G283: build-complete chime presence
-  if(n==='build-complete')return .9;
+  if(n==='tree-fall')return .92;
+  // G283/G512: build-complete chime presence (above place thud)
+  if(n==='build-complete')return .94;
   // G284: world pickup ping presence
   if(n==='pickup')return .88;
   // G287: player hurt sting presence
-  if(n==='hurt')return .9;
-  // G288: eat / drink toast presence
-  if(n==='eat'||n==='drink')return .88;
+  if(n==='hurt')return .92;
+  // G288/G509: eat / drink toast presence
+  if(n==='eat'||n==='drink')return .92;
   // G289: demolish crash presence
-  if(n==='demolish')return .9;
-  // G290: place-build thud presence
-  if(n==='build')return .88;
+  if(n==='demolish')return .92;
+  // G290/G512: place-build thud presence
+  if(n==='build')return .9;
   // G292: travel sting presence (region arrive)
-  if(n==='travel')return .9;
-  // G293: door / chest furniture presence
-  if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .88;
+  if(n==='travel')return .92;
+  // G293/G510: door / chest furniture presence
+  if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .92;
   // G294/G490: water splash / exit presence
   if(n==='splash'||n==='water-exit')return .92;
   // G295/G491: jump / hard land presence
@@ -131,15 +131,15 @@ export function soundGain(n:SoundName):number {
   // G298/G471: soft land / swim stroke presence (match hard-land tier)
   if(n==='land-soft'||n==='swim')return .92;
   // G300: ui-error denial presence (locked/need/bag-full)
-  if(n==='ui-error')return .9;
+  if(n==='ui-error')return .92;
   // G305: gather hit wood/stone/metal presence (pairs with hit haptic)
   if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .88;
   // G306/G461/G462: soft-surface / water hit presence (raised for gather feel)
   if(n==='hit-grass'||n==='hit-water')return .9;
   // G307/G472: station craft cues presence (pairs with craft haptic)
-  if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .9;
+  if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .92;
   // G314/G497: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
-  if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .9;
+  if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .92;
   // G315/G498: roof rain ambience presence under compressor
   if(n==='roof-rain')return .74;
   // G351: village spot a notch above other diegetic spots

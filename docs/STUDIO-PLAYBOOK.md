@@ -454,7 +454,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 311. ~~G500~~ pack-near presence **DONE**  
 312. ~~G501~~ horse-care presence **DONE**  
 313. ~~G502~~ pack-load presence **DONE**  
-314. **G503** next Phase D polish — next
+314. ~~G503~~ phone topbar CSS **DONE**  
+315. ~~G504~~ phone look-pad CSS **DONE**  
+316. ~~G505~~ phone zoom-reset CSS **DONE**  
+317. ~~G506~~ phone trade-mid CSS **DONE**  
+318. ~~G507~~ phone mk-note CSS **DONE**  
+319. ~~G508~~ pack-cancel presence **DONE**  
+320. ~~G509~~ eat/drink presence **DONE**  
+321. ~~G510~~ door/chest presence **DONE**  
+322. ~~G511~~ net/lasso/dart presence **DONE**  
+323. ~~G512~~ build place/complete presence **DONE**  
+324. **G513** next Phase D polish — next
 
 ---
 

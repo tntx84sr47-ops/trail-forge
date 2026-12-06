@@ -11,7 +11,8 @@ describe('G283 build-complete presence gain', () => {
 
   it('raises build-complete above the default toast floor', () => {
     expect(soundGain('build-complete')).toBeGreaterThanOrEqual(0.88);
-    expect(soundGain('build-complete')).toBe(soundGain('craft'));
+    // G512: complete chime sits above craft ding
+    expect(soundGain('build-complete')).toBeGreaterThan(soundGain('craft'));
     expect(soundGain('build-complete')).toBeGreaterThan(soundGain('ui-toast'));
   });
 });

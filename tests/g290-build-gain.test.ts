@@ -11,7 +11,8 @@ describe('G290 build presence gain', () => {
 
   it('raises build above the default toast floor', () => {
     expect(soundGain('build')).toBeGreaterThanOrEqual(0.85);
-    expect(soundGain('build')).toBe(soundGain('pickup'));
+    // G512: place thud sits above pickup ping
+    expect(soundGain('build')).toBeGreaterThan(soundGain('pickup'));
     expect(soundGain('build')).toBeGreaterThan(soundGain('ui-toast'));
     expect(soundGain('build-complete')).toBeGreaterThan(soundGain('build'));
   });
