@@ -252,7 +252,16 @@ window.onerror = () => {
 };
 window.addEventListener('unhandledrejection', () => hud.showErrorReportToast());
 const deskState = createControlState();
-const desktop = new DesktopInput(canvas, deskState);
+// ==== LEAD begin ==== PC input: keyboard/mouse(pointer lock)/gamepad, remappable (client/src/input/*)
+const desktop = new DesktopInput(canvas, deskState, {
+  command: (c) => game.command(c),
+  panel: () => game.state.panel,
+  hotbarIndex: () => game.state.hotbarIndex,
+  hotbarCount: () => game.state.hotbar.length,
+  mounted: () => !!game.state.player.mounted,
+  aiming: () => !!game.state.player.aiming,
+});
+// ==== LEAD end ====
 
 /** Expose early so headless evidence shots can open panels even if GL init retries. */
 (window as unknown as { __tf: { state: typeof game.state; command: (cmd: unknown) => void; tick: typeof game.tick } }).__tf = {
@@ -1040,33 +1049,7 @@ document.addEventListener('visibilitychange', () => {
 fitSoon();
 applyQuality();
 
-window.addEventListener('keydown', (e) => {
-  if (e.code.startsWith('Digit')) {
-    const n = Number(e.code.replace('Digit', ''));
-    if (n >= 1 && n <= 6) game.command({ type: 'hotbar', slot: n - 1 });
-  }
-  if (e.code === 'Tab') {
-    e.preventDefault();
-    game.command({ type: 'openPanel', panel: game.state.panel === 'inventory' ? null : 'inventory' });
-  }
-  if (e.code === 'KeyB') {
-    game.command({ type: 'openPanel', panel: 'build' });
-    game.command({ type: 'buildSelect', id: 'foundation' });
-  }
-  if (e.code === 'KeyF') game.command({ type: 'aim', on: true });
-  if (e.code === 'KeyR') {
-    if (game.state.player.mounted) game.command({ type: 'dismount' });
-    else game.command({ type: 'mount' });
-  }
-  if (e.code === 'KeyG') game.command({ type: 'toggleCarryAdam' });
-  if (e.code === 'Escape') game.command({ type: 'openPanel', panel: game.state.panel ? null : 'pause' });
-});
-window.addEventListener('keyup', (e) => {
-  if (e.code === 'KeyF') {
-    game.command({ type: 'aim', on: false });
-    game.command({ type: 'fire' });
-  }
-});
+// (hotkeys moved to client/src/input: bindings.ts / dispatch.ts / controls.ts)
 
 let yaw = game.state.player.yaw;
 let pitch = game.state.player.pitch;

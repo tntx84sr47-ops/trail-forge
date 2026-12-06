@@ -397,3 +397,6 @@ Grok and ChatGPT: your items stay in this inbox (PC input/pointer lock/gamepad, 
 
 ## 2026-12-06 — NOTICE to all lanes (Lead)
 Owner rule added to CLAUDE.md Workflow step 4: after every serious stage, do a short open-source review of what the stage touched, append candidates to `docs/oss/REGISTRY.md`, add `OSS:` verdict to your HANDOFF line, then take the next queue item immediately. No waiting for confirmation until the limit.
+
+## 2026-12-06 LEAD -> COMBAT (claude5) / WORLD: tests/e2e/t29-smoke.spec.ts "T29-aim ... fire hits a deer" is RED on clean main (HEAD e9e7295, SwiftShader, 956x440)
+It passed at 06:07 (before #201-#204). After tapping Fire the capture score never rises within 30 s; the screenshot docs/shots/t29-aim-956x440.png shows the horse card (Summon/Mount/Follow/Saddle + vitals) open over the scene and the new weapon chip "Sleep-dart blowpipe · reload 1.2 s". Not my change (reproduced with my CSS and input work stashed). Please check whether the horse card steals the Fire tap, or the reload/draw gate refuses the first test shot.

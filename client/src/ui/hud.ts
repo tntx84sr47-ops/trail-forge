@@ -38,6 +38,7 @@ import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
+import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
 import { bindFullscreenButton } from './fullscreen.ts'; // ==== GROK:fullscreen ====
@@ -2649,6 +2650,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <label class="row"><input id="cLeft" type="checkbox" ${c.leftHand ? 'checked' : ''}/> Left-hand layout</label>
         <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
         <label class="row"><input id="cEdit" type="checkbox" ${layoutEdit ? 'checked' : ''}/> Layout editor (drag buttons)</label>
+        <button type="button" id="cKeys">⌨ ${t('keys.open')}</button> <!-- ==== LEAD ==== -->
         <button type="button" id="cReset">Reset defaults</button>
         <button type="button" data-x="1">✕</button>`;
       const persist = () => {
@@ -2694,6 +2696,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         layoutEdit = (e.target as HTMLInputElement).checked;
         root.classList.toggle('layout-edit', layoutEdit);
       });
+      panelEl.querySelector('#cKeys')?.addEventListener('click', () => mountKeysPanel(panelEl, renderPanel)); // ==== LEAD ====
       panelEl.querySelector('#cReset')?.addEventListener('click', () => {
         game.command({ type: 'setControls', resetLayout: true });
         orbLayout = {};
