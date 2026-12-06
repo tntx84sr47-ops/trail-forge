@@ -108,3 +108,37 @@ describe('CQ2b save: combat extras survive a reload', () => {
     expect(practiceOf(g3.state, g3.state.activeId, 'sling')).toBe(0);
   });
 });
+
+describe('CQ2b grounded night prowl (Hardcore)', () => {
+  const hc = (grounded: boolean) => {
+    const g = createGame({ seed: 7 });
+    g.command({ type: 'setFamily', on: true });
+    g.command({ type: 'unlockPin', pin: '2468' } as never);
+    g.command({ type: 'setProfile', profile: 'adult' });
+    g.command({ type: 'unlockPin', pin: '2468', action: 'hardcore' } as never);
+    g.command({ type: 'setFamily', on: false });
+    setGrounded(g.state, grounded);
+    const st = g.state;
+    st.timeOfDay = 0.9;
+    st.player.position.x = st.camp.x + 150;
+    st.player.position.z = st.camp.z + 150;
+    st.player.position.y = g.heightAt(st.player.position.x, st.player.position.z);
+    ensureCombat(st).spawnT = -1e9;
+    return g;
+  };
+  const closes = async (grounded: boolean, id: string) => {
+    const { spawnMob, tickMobs } = await import('../shared/combat/mobs.ts');
+    const g = hc(grounded);
+    const p = g.state.player.position;
+    const e = { events: [] as never[], heightAt: g.heightAt };
+    const m = spawnMob(g.state, id, p.x + 30, p.z, e)!;
+    for (let t = 0; t < 30; t += 0.05) tickMobs(g.state, 0.05, e);
+    return Math.hypot(m.x - p.x, m.z - p.z);
+  };
+  it('the night swap (wolf) closes in from 30 m in a grounded world, like the Murk it replaces', async () => {
+    expect(await closes(true, 'touched_wolf')).toBeLessThan(20);
+  });
+  it('without the flag a wolf keeps its old territory behaviour (unchanged)', async () => {
+    expect(await closes(false, 'touched_wolf')).toBeGreaterThan(20);
+  });
+});

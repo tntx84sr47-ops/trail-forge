@@ -116,7 +116,7 @@ This touches quests.ts and data/story, which are outside COMBAT. Proposal only.
   - a raven steals from an open bag.
 - Night:
   - a raccoon raids an unlocked chest;
-  - wolves wait at the edge of the fire light (`prowl.ts` already does this for the Murk kinds; extend `PROWL_KINDS` to touched_wolf in grounded worlds, a later stage).
+  - wolves wait at the edge of the fire light (`prowl.ts` already does this for the Murk kinds; done in CQ2b-2: in a grounded world the night swaps raccoon / wolf / bat prowl like the Murk they replace, Hardcore only, never into fire light).
 - People:
   - the artel crew on the coast: scouts, archers and arsonists against walls. They are nonmagical, and Family uses the existing calm/"sleepy" path.
 - Family and Classic stay non-violent (calm / capture / defeat). Killing only in Hardcore.
