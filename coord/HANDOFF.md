@@ -826,3 +826,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G252 DONE. Pack cancel toast haptic. vitest g252. Next: G253.
 
 - 2026-12-06 | Grok | G253 DONE. Horse feed/hurt toast haptic. vitest g253. Next: G254.
+
+- 2026-12-06 | Grok | G254 DONE. Horse summon/ready/dismiss toast haptic. vitest g254. Next: G255.

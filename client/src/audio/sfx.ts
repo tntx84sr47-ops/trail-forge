@@ -85,8 +85,8 @@ export class Sfx {
     else if(ev.type==='capture')haptics.pulse('capture');
     // G251/G252: haul load / deliver / sold / cancel toast → pack haptic
     else if(ev.type==='toast'&&(ev.key==='toast.pack_loaded'||ev.key==='toast.pack_delivered'||ev.key==='toast.pack_sold'||ev.key==='toast.pack_cancelled'))haptics.pulse('pack');
-    // G253: living-mount feed / hurt toast → horse haptic
-    else if(ev.type==='toast'&&(ev.key==='toast.horse_fed'||ev.key==='toast.horse_fed_full'||ev.key==='toast.horse_hurt'||ev.key==='toast.horse_downed'))haptics.pulse('horse');
+    // G253/G254: living-mount feed / hurt / summon / dismiss / ready toast → horse haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.horse_fed'||ev.key==='toast.horse_fed_full'||ev.key==='toast.horse_hurt'||ev.key==='toast.horse_downed'||ev.key==='toast.horse_summon'||ev.key==='toast.horse_ready'||ev.key==='toast.horse_dismiss'))haptics.pulse('horse');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }
