@@ -12,6 +12,7 @@ import { BOSS_DEFS, MECHANICS, hurtBoss, spawnBoss, tickBosses, type BossState }
 import { MOB_DEFS, hurtMob, inShapeAt, spawnMob, tickMobs, type MobState } from '../shared/combat/mobs.ts';
 import { MELEE_COOLDOWN, meleeStrike } from '../shared/combat/strike.ts';
 import { createRng } from '../shared/rng.ts';
+import { tickCompanions } from '../shared/combat/companions.ts';
 
 export type Mode = 'family' | 'hardcore';
 export interface Cohort {
@@ -33,6 +34,9 @@ export interface Cohort {
   night?: boolean;
   /** CQ2: play the largest pack of a mob instead of the smallest. */
   bigPack?: boolean;
+  /** CQ3 (optional Jacqueline): the AI Jacqueline follows the first member and soothes (companions.ts tick). Default: not ticked
+   *  (every K5 number is the no-Jacqueline baseline). */
+  jacqueline?: boolean;
 }
 export interface FightResult {
   id: string;
@@ -241,6 +245,16 @@ function run(
     st.simTime += DT;
     tickMobs(st, DT, env);
     tickBosses(st, DT, env);
+    if (c.jacqueline) {
+      // CQ3: she follows the first member at 3 m, on the far side from the target
+      const j = st.companions.jacqueline;
+      const p0 = bodyOf(g, ids[0]!).p.position;
+      const d = Math.hypot(p0.x - tg.x, p0.z - tg.z) || 1;
+      j.mode = 'follow';
+      j.x = p0.x + ((p0.x - tg.x) / d) * 3;
+      j.z = p0.z + ((p0.z - tg.z) / d) * 3;
+      tickCompanions(st, DT, env);
+    }
     const kos = new Set<string>();
     for (const e of env.events) {
       if ((e.type === 'boss' || e.type === 'mob') && (e as { name: string }).name === 'rest') res.rests++;
