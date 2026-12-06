@@ -1714,6 +1714,11 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-book-fills li { display: flex; gap: 6px; padding: 2px 0; }
 .tf-book-fills li.npc { color: #e6c46e; }
 .tf-book-muted, .tf-book-note { margin: 4px 0; font-size: 13px; opacity: .85; }
+/* G677: phone — book fills / muted note denser */
+@media (max-width: 420px) {
+  .tf-book-fills { font-size: 11px; margin: 3px 0 6px; }
+  .tf-book-muted, .tf-book-note { font-size: 12px; }
+}
 .tf-book-quote { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(122,167,230,.18); border: 1px solid #7aa7e6; font-size: 14px; }
 .tf-book-ord { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.06); margin-bottom: 4px; font-size: 14px; }
 .tf-book-ord button { margin-left: auto; min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); }

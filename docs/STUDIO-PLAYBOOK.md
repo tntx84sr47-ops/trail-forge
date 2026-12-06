@@ -624,7 +624,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 481. ~~G670~~ animal floor presence **DONE**  
 482. ~~G671~~ telegraph presence **DONE**  
 483. ~~G672~~ ui-toast floor presence **DONE**  
-484. **G673** next Phase D polish — next
+484. ~~G673~~ phone cs-desc CSS **DONE**  
+485. ~~G674~~ phone cs-costs CSS **DONE**  
+486. ~~G675~~ phone cs-q CSS **DONE**  
+487. ~~G676~~ phone cs-dot CSS **DONE**  
+488. ~~G677~~ phone tf-book-fills CSS **DONE**  
+489. ~~G678~~ thunder/heartbeat presence **DONE**  
+490. ~~G679~~ music lead presence **DONE**  
+491. ~~G680~~ bed floor presence **DONE**  
+492. ~~G681~~ deer/lizard/bird presence **DONE**  
+493. ~~G682~~ animal-small presence **DONE**  
+494. **G683** next Phase D polish — next
 
 ---
 
