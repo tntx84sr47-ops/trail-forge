@@ -177,6 +177,7 @@ import { setSpaceProvider } from './combat/space-provider.ts';
 import { WORLD2_SPACES } from './world/spaces.ts';
 import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 import { applyWater2 } from './world/water.ts';
+import { pushOutOfSolids } from './world/player-solids.ts'; // ==== LEAD ====
 import { walkPathTick } from './world/walk-v2.ts';
 import { jacFollowPre, jacFollowPost, keepHorsesOnLand } from './world/follow-v2.ts';
 import { nearResources } from './world/resource-index.ts';
@@ -1515,6 +1516,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // ==== WORLD end ====
       p.position.x = Math.max(-half, Math.min(half, p.position.x));
       p.position.z = Math.max(-half, Math.min(half, p.position.z));
+      // ==== LEAD begin ==== finished village buildings are solid for the player too (shared/world/player-solids.ts)
+      pushOutOfSolids(p.position, state.villages);
+      // ==== LEAD end ====
 
       const ground = heightAt(p.position.x, p.position.z);
       const foot = p.crouching ? 0.7 : 1.0;
