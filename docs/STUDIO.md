@@ -122,7 +122,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 88. ~~G277~~ Net/lasso presence gain **DONE**
 89. ~~G278~~ Dart presence gain **DONE**
 90. ~~G279~~ Phone explorer tiles CSS **DONE**
-91. **G280** Next Phase D polish — next
+91. ~~G280~~ Craft presence gain **DONE**
+92. **G281** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

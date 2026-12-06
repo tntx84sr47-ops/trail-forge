@@ -98,6 +98,8 @@ export function soundGain(n:SoundName):number {
   if(n==='level-up')return .92;
   // G277/G278: net / lasso / dart throw presence (pairs with capture)
   if(n==='net'||n==='lasso'||n==='dart')return .88;
+  // G280: craft complete presence (pairs with craft haptic)
+  if(n==='craft')return .9;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

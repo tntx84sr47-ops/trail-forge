@@ -878,3 +878,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G278 DONE. dart soundGain 0.88 (throw tier). vitest g278. Next: G279.
 
 - 2026-12-06 | Grok | G279 DONE. Phone ≤420px .g6-explorer tiles. vitest g279. Next: G280.
+
+- 2026-12-06 | Grok | G280 DONE. craft soundGain 0.9. vitest g280. Next: G281.

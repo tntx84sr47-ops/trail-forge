@@ -231,7 +231,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 88. ~~G277~~ net/lasso presence gain **DONE**  
 89. ~~G278~~ dart presence gain **DONE**  
 90. ~~G279~~ phone explorer tiles CSS **DONE**  
-91. **G280** next Phase D polish — next
+91. ~~G280~~ craft presence gain **DONE**  
+92. **G281** next Phase D polish — next
 
 ---
 
