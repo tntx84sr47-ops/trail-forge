@@ -325,7 +325,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 291. ~~G480~~ Heartbeat presence **DONE**
 292. ~~G481~~ Thunder presence **DONE**
 293. ~~G482~~ Music lead presence **DONE**
-294. **G483** Next Phase D polish — next
+294. ~~G483~~ Phone brand-block CSS **DONE**
+295. ~~G484~~ Phone orb-cap CSS **DONE**
+296. ~~G485~~ Phone cq-row CSS **DONE**
+297. ~~G486~~ Phone gather-hold CSS **DONE**
+298. ~~G487~~ Phone cmap-filters CSS **DONE**
+299. ~~G488~~ Seasonal-chime presence **DONE**
+300. ~~G489~~ Npc-greet presence **DONE**
+301. ~~G490~~ Splash presence **DONE**
+302. ~~G491~~ Jump/land presence **DONE**
+303. ~~G492~~ Queue-cue presence **DONE**
+304. **G493** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

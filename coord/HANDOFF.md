@@ -1286,3 +1286,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G481 DONE. thunder soundGain 0.42. vitest g481. Next: G482.
 
 - 2026-12-06 | Grok | G482 DONE. music lead soundGain 0.66. vitest g482. Next: G483.
+
+- 2026-12-06 | Grok | G483 DONE. Phone brand-block tight. vitest g483. Next: G484.
+
+- 2026-12-06 | Grok | G484 DONE. Phone orb-cap readable. vitest g484. Next: G485.
+
+- 2026-12-06 | Grok | G485 DONE. Phone cq-row denser. vitest g485. Next: G486.
+
+- 2026-12-06 | Grok | G486 DONE. Phone gather-hold compact. vitest g486. Next: G487.
+
+- 2026-12-06 | Grok | G487 DONE. Phone cmap-filters wrap. vitest g487. Next: G488.
+
+- 2026-12-06 | Grok | G488 DONE. seasonal-chime soundGain 0.94. vitest g488. Next: G489.
+
+- 2026-12-06 | Grok | G489 DONE. npc-greet soundGain 0.92. vitest g489. Next: G490.
+
+- 2026-12-06 | Grok | G490 DONE. splash/water-exit soundGain 0.92. vitest g490. Next: G491.
+
+- 2026-12-06 | Grok | G491 DONE. jump/land-hard soundGain 0.92. vitest g491. Next: G492.
+
+- 2026-12-06 | Grok | G492 DONE. queue cues soundGain 0.92. vitest g492. Next: G493.

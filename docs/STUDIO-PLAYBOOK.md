@@ -434,7 +434,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 291. ~~G480~~ heartbeat presence **DONE**  
 292. ~~G481~~ thunder presence **DONE**  
 293. ~~G482~~ music lead presence **DONE**  
-294. **G483** next Phase D polish — next
+294. ~~G483~~ phone brand-block CSS **DONE**  
+295. ~~G484~~ phone orb-cap CSS **DONE**  
+296. ~~G485~~ phone cq-row CSS **DONE**  
+297. ~~G486~~ phone gather-hold CSS **DONE**  
+298. ~~G487~~ phone cmap-filters CSS **DONE**  
+299. ~~G488~~ seasonal-chime presence **DONE**  
+300. ~~G489~~ npc-greet presence **DONE**  
+301. ~~G490~~ splash presence **DONE**  
+302. ~~G491~~ jump/land presence **DONE**  
+303. ~~G492~~ queue-cue presence **DONE**  
+304. **G493** next Phase D polish — next
 
 ---
 

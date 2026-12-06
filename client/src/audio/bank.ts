@@ -80,10 +80,10 @@ export function soundGain(n:SoundName):number {
   if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .86;
   // G220: haul approach stings a notch above default SFX so near/ready reads on phone
   if(n==='pack-near'||n==='pack-ready')return .9;
-  // G235: villager wave hello a bit louder under the compressor (WORLD N3)
-  if(n==='npc-greet')return .88;
-  // G236: seasonal liveops toast chime presence on phone
-  if(n==='seasonal-chime')return .9;
+  // G235/G489: villager wave hello a bit louder under the compressor (WORLD N3)
+  if(n==='npc-greet')return .92;
+  // G236/G488: seasonal liveops toast chime presence on phone
+  if(n==='seasonal-chime')return .94;
   // G238: pack load/deliver travel fantasy presence
   if(n==='pack-load'||n==='pack-deliver')return .9;
   // G239: abandon haul undo thud presence
@@ -122,14 +122,14 @@ export function soundGain(n:SoundName):number {
   if(n==='travel')return .9;
   // G293: door / chest furniture presence
   if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .88;
-  // G294: water splash / exit presence
-  if(n==='splash'||n==='water-exit')return .88;
-  // G295: jump / hard land presence
-  if(n==='jump'||n==='land-hard')return .88;
-  // G297: craft queue full / cancel presence
-  if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .88;
-  // G298/G471: soft land / swim stroke presence
-  if(n==='land-soft'||n==='swim')return .88;
+  // G294/G490: water splash / exit presence
+  if(n==='splash'||n==='water-exit')return .92;
+  // G295/G491: jump / hard land presence
+  if(n==='jump'||n==='land-hard')return .92;
+  // G297/G492: craft queue full / cancel presence
+  if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .92;
+  // G298/G471: soft land / swim stroke presence (match hard-land tier)
+  if(n==='land-soft'||n==='swim')return .92;
   // G300: ui-error denial presence (locked/need/bag-full)
   if(n==='ui-error')return .9;
   // G305: gather hit wood/stone/metal presence (pairs with hit haptic)
