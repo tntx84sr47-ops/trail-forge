@@ -6,6 +6,7 @@ import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
 import { createVillager, syncFarVillagers, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
 import { npcLife } from './npc-life'; // ==== WORLD ==== N1
+import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
@@ -547,6 +548,7 @@ export class FaunaView {
     let glbBudget = this.pressure === 0 ? 1 : 0;
     const fx = focus?.x ?? 0;
     const fz = focus?.z ?? 0;
+    npcs = npcs.filter((n) => !isAbed(n)); // ==== WORLD ==== WQ2: villagers asleep indoors are not drawn
     const animalKeep = new Set<string>();
     const rankedAnimals = animals
       .map((a) => ({

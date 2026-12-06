@@ -27,6 +27,7 @@ import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rig
 import { DETOUR_YAWS, shoreSpots, waterYaw } from '../world/npc-water.ts';
 import { yardKindOf, yardSpot } from '../world/village-yard.ts';
 import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-solids.ts';
+import { applyDayErrand, tickDayErrand } from '../world/village-day.ts'; // T-36 WQ2 the villagers' day
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -405,6 +406,13 @@ function rebalanceProfessions(v: VillageState, members: NpcState[], rng: Rng, sh
   unassigned.forEach((n, i) => {
     n.profession = pool[i % Math.max(1, pool.length)] ?? 'lumberjack';
   });
+  // T-36 WQ2: the fisher must not hang on the shuffle (the day's errands change how often the rng is drawn): if the
+  // wish list was longer than the village, take one from a trade that has two (not mid-cycle), so the fisher always exists
+  if (shore && nFlex >= 4 && !flexible.some((n) => n.profession === 'fisher')) {
+    const count = (p: string) => flexible.filter((n) => n.profession === p).length;
+    const spare = flexible.find((n) => n.profession !== 'builder' && n.profession !== 'guard' && count(n.profession) >= 2 && !((n.workT ?? 0) > 0));
+    if (spare) spare.profession = 'fisher';
+  }
 }
 
 /** Passive craft from assigned workers — keeps stock ≥ consumption even when nodes are busy. */
@@ -427,7 +435,7 @@ function passiveProduce(v: VillageState, npcs: NpcState[], dt: number) {
   );
 }
 
-function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }) {
+function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }, tod = 0.38) {
   recomputeCaps(v);
   const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0);
   if (!members.length) return;
@@ -438,6 +446,8 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
 
   for (const n of members) {
     if ((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0) continue;
+    if (applyDayErrand(n, v, tod, ctx.wet)) continue; // T-36 WQ2: water at dawn, meals, supper, bed (guards keep watch)
+    if (String(n.taskTargetId ?? '').startsWith('day:')) n.taskTargetId = null; // the errand's time is over
     if (n.profession === 'child') {
       n.taskKind = 'child_play';
       n.tx = v.center.x + (ctx.rng.next() - 0.5) * 8;
@@ -629,6 +639,8 @@ function tickNpcNear(
     n.anim = 'idle';
     return;
   }
+
+  if (tickDayErrand(n, v, dt)) return; // T-36 WQ2: at the well / hearth / in bed
 
   if (n.taskKind === 'goto_resource' || n.taskKind === 'harvest') {
     const node = state.resources.find((r) => r.id === n.taskTargetId && r.hp > 0);
@@ -1151,7 +1163,7 @@ export function tickVillages(state: GameState, dt: number, ctx: VillageTickCtx, 
     if (near) {
       if (v.councilT <= 0) {
         v.councilT = COUNCIL_EVERY;
-        assignCouncil(v, state.npcs, state.resources, ctx, buildIdSeq);
+        assignCouncil(v, state.npcs, state.resources, ctx, buildIdSeq, state.timeOfDay ?? 0.38);
       }
       const members = state.npcs.filter((n) => n.villageId === v.id);
       for (const n of members) {
