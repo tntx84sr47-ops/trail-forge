@@ -280,13 +280,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </div>
     </div>
     <div class="look-pad" id="lookPad"></div>
+      <button type="button" class="orb fire fire2 fire2-left" data-btn="fire2" hidden data-i18n="btn.fire">Fire</button> <!-- ==== LEAD ==== second Fire on the left: the right thumb stays on the look pad while the left hand runs and fires -->
 
     <div class="combat" id="combat">
       <button type="button" class="orb crouch" data-btn="crouch" data-i18n="btn.crouch">Crouch</button>
       <button type="button" class="orb jump" data-btn="jump" data-i18n="btn.jump"></button>
       <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim" hidden></button>
       <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
-      <button type="button" class="orb fire fire2" data-btn="fire2" hidden data-i18n="btn.fire">Fire</button> <!-- ==== LEAD ==== second Fire on the left: the right thumb stays on the look pad while the left hand runs and fires -->
       <button type="button" class="orb attack" data-btn="action" data-i18n-aria="btn.action" aria-label="Action">
         <span class="orb-ico" id="actionIco">${orbIconHtml('action')}</span>
         <span class="orb-cap" id="actionCap" hidden></span>
