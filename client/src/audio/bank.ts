@@ -84,8 +84,8 @@ export function soundGain(n:SoundName):number {
   if(n==='pack-load'||n==='pack-deliver')return .9;
   // G239: abandon haul undo thud presence
   if(n==='pack-cancel')return .88;
-  // G241: living-mount feed sting above generic horse-* (hungry Feed! cue)
-  if(n==='horse-feed')return .88;
+  // G241/G242: living-mount feed/hurt above generic horse-*
+  if(n==='horse-feed'||n==='horse-hurt')return .88;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

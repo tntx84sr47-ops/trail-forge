@@ -193,7 +193,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 50. ~~G239~~ pack cancel presence gain **DONE**  
 51. ~~G240~~ phone pack-pin CSS **DONE**  
 52. ~~G241~~ horse-feed presence gain **DONE**  
-53. **G242** next Phase D polish — next
+53. ~~G242~~ horse-hurt presence gain **DONE**  
+54. **G243** next Phase D polish — next
 
 ---
 
