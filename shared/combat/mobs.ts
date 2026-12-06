@@ -95,6 +95,8 @@ export interface MobState {
   k?: Record<string, number | string>;
   /** Spawned by a zone (spawner.ts); despawns when nobody is near. */
   zone?: string;
+  /** C-B1e: waiting for its turn at the target this tick (tree WaitTurn); the client draws a pacing, cautious stance. */
+  wt?: 1;
 }
 
 export interface CombatState {
@@ -443,6 +445,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
       continue;
     }
     m.t += dt;
+    if (m.wt) delete m.wt; // C-B1e: set again by WaitTurn while it still waits
     // The Murk melts in daylight too; animals and people only react to fires and lanterns.
     const light = lightAt(state, m.x, m.z, sources, def.kind === 'murk' && !m.k?.dg); // K4: dungeon rooms are indoors (no daylight)
     // Finished mobs leave the world.
@@ -629,6 +632,7 @@ export const MODE_STEPS = {
     const r = reach + TURN_RING;
     moveToward(m, target.pos.x + Math.sin(ang) * (r + 0.8), target.pos.z + Math.cos(ang) * (r + 0.8), def.walk * 0.8, dt, env);
     m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
+    m.wt = 1;
     return true;
   },
   /** Close in: run when far, walk when near. */

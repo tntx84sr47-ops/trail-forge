@@ -128,7 +128,7 @@ export class MobRender {
       v.group.rotation.y = sp.yaw;
       applyFeel(m.uid, v.group);
       const def = MOB_DEFS[m.id];
-      const body = this.motion.step(m.uid, 'mob', m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '');
+      const body = this.motion.step(m.uid, 'mob', m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
       applyBody(v.group, sp.yaw, body);
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
