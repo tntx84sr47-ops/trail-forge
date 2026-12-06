@@ -356,7 +356,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 213. ~~G402~~ job toast haptic **DONE**  
 214. ~~G403~~ night pad presence **DONE**  
 215. ~~G404~~ fire spot presence **DONE**  
-216. **G405** next Phase D polish — next
+216. ~~G405~~ phone speech-bubble CSS **DONE**  
+217. ~~G406~~ phone toast CSS **DONE**  
+218. ~~G407~~ dialog toast haptic **DONE**  
+219. ~~G408~~ exchange toast haptic **DONE**  
+220. ~~G409~~ order toast haptic **DONE**  
+221. ~~G410~~ freight toast haptic **DONE**  
+222. ~~G411~~ tool toast haptic **DONE**  
+223. ~~G412~~ quest toast haptic **DONE**  
+224. ~~G413~~ frog presence **DONE**  
+225. ~~G414~~ manatee presence **DONE**  
+226. **G415** next Phase D polish — next
 
 ---
 

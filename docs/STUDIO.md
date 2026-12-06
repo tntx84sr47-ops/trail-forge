@@ -247,7 +247,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 213. ~~G402~~ Job toast haptic **DONE**
 214. ~~G403~~ Night pad presence **DONE**
 215. ~~G404~~ Fire spot presence **DONE**
-216. **G405** Next Phase D polish — next
+216. ~~G405~~ Phone speech-bubble CSS **DONE**
+217. ~~G406~~ Phone toast CSS **DONE**
+218. ~~G407~~ Dialog toast haptic **DONE**
+219. ~~G408~~ Exchange toast haptic **DONE**
+220. ~~G409~~ Order toast haptic **DONE**
+221. ~~G410~~ Freight toast haptic **DONE**
+222. ~~G411~~ Tool toast haptic **DONE**
+223. ~~G412~~ Quest toast haptic **DONE**
+224. ~~G413~~ Frog presence **DONE**
+225. ~~G414~~ Manatee presence **DONE**
+226. **G415** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

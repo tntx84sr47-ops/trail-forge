@@ -1130,3 +1130,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G403 DONE. music-pad-night soundGain 0.58. vitest g403. Next: G404.
 
 - 2026-12-06 | Grok | G404 DONE. spot-fire soundGain 0.72. vitest g404. Next: G405.
+
+- 2026-12-06 | Grok | G405 DONE. Phone speech-bubble compact. vitest g405. Next: G406.
+
+- 2026-12-06 | Grok | G406 DONE. Phone toast clears vitals. vitest g406. Next: G407.
+
+- 2026-12-06 | Grok | G407 DONE. Dialog diplomacy toast haptics. vitest g407. Next: G408.
+
+- 2026-12-06 | Grok | G408 DONE. Exchange toast pack/hit. vitest g408. Next: G409.
+
+- 2026-12-06 | Grok | G409 DONE. Order toast pack/hit. vitest g409. Next: G410.
+
+- 2026-12-06 | Grok | G410 DONE. Freight toast pack/hit. vitest g410. Next: G411.
+
+- 2026-12-06 | Grok | G411 DONE. Tool wear/upgrade haptic. vitest g411. Next: G412.
+
+- 2026-12-06 | Grok | G412 DONE. Quest progress level haptic. vitest g412. Next: G413.
+
+- 2026-12-06 | Grok | G413 DONE. animal-frog soundGain 0.76. vitest g413. Next: G414.
+
+- 2026-12-06 | Grok | G414 DONE. animal-manatee soundGain 0.76. vitest g414. Next: G415.

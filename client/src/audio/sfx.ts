@@ -169,6 +169,24 @@ export class Sfx {
     // G402: job board toast → pack / hit
     else if(ev.type==='toast'&&(ev.key==='toast.job_claimed'||ev.key==='toast.job_started'||ev.key==='toast.job_done'||ev.key==='toast.job_cancelled'))haptics.pulse('pack');
     else if(ev.type==='toast'&&(ev.key==='toast.job_blocked'||ev.key==='toast.job_limit'||ev.key==='toast.job_stale'))haptics.pulse('hit');
+    // G407: dialog diplomacy / quest toast → pack / hit / level
+    else if(ev.type==='toast'&&(ev.key==='toast.dialog_peace'||ev.key==='toast.dialog_ally'||ev.key==='toast.dialog_quest'||ev.key==='toast.dialog_child'||ev.key==='toast.dialog_elder'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.dialog_peace_fail'||ev.key==='toast.dialog_ally_fail'||ev.key==='toast.dialog_no_quest'||ev.key==='toast.dialog_war_block'))haptics.pulse('hit');
+    else if(ev.type==='toast'&&ev.key==='toast.dialog_war')haptics.pulse('liveops');
+    // G408: player exchange toast → pack / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.exch_opened'||ev.key==='toast.exch_invited'||ev.key==='toast.exch_done'||ev.key==='toast.exch_changed'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.exch_busy'||ev.key==='toast.exch_far'||ev.key==='toast.exch_failed'||ev.key==='toast.exch_cancelled'))haptics.pulse('hit');
+    // G409: market order toast → pack / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.order_placed'||ev.key==='toast.order_claimed'||ev.key==='toast.order_filled'||ev.key==='toast.order_closed'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.order_cancelled'||ev.key==='toast.order_expired'||ev.key==='toast.order_limit'||ev.key==='toast.order_self'||ev.key==='toast.order_stale'))haptics.pulse('hit');
+    // G410: freight contract toast → pack / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.fr_accepted'||ev.key==='toast.fr_done'||ev.key==='toast.fr_paid'||ev.key==='toast.fr_picked'||ev.key==='toast.fr_posted'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.fr_cancelled'||ev.key==='toast.fr_expired'||ev.key==='toast.fr_late'||ev.key==='toast.fr_late_hauler'||ev.key==='toast.fr_limit'))haptics.pulse('hit');
+    // G411: tool wear / upgrade toast → hit / craft
+    else if(ev.type==='toast'&&(ev.key==='toast.tool_broke'||ev.key==='toast.tool_broken'||ev.key==='toast.tool_broken_family'||ev.key==='toast.tool_too_weak'||ev.key==='toast.tool_weak'||ev.key==='toast.tool_max'))haptics.pulse('hit');
+    else if(ev.type==='toast'&&ev.key==='toast.tool_upgraded')haptics.pulse('craft');
+    // G412: quest start/step/reward toast → level haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.quest_start'||ev.key==='toast.quest_step'||ev.key==='toast.quest_done'||ev.key==='toast.quest_reward'))haptics.pulse('level');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}
