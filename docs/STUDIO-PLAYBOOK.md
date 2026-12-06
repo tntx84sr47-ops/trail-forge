@@ -210,7 +210,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 67. ~~G256~~ phone season + village-near CSS **DONE**  
 68. ~~G257~~ phone near-dock CSS **DONE**  
 69. ~~G258~~ phone chat-dock CSS **DONE**  
-70. **G259** next Phase D polish — next
+70. ~~G259~~ seasonal liveops toast haptic **DONE**  
+71. **G260** next Phase D polish — next
 
 ---
 
