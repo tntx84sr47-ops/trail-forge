@@ -1170,3 +1170,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G423 DONE. Profession-up level haptic. vitest g423. Next: G424.
 
 - 2026-12-06 | Grok | G424 DONE. animal-osprey soundGain 0.76. vitest g424. Next: G425.
+
+- 2026-12-06 | Grok | G425 DONE. Phone stick thumb size. vitest g425. Next: G426.
+
+- 2026-12-06 | Grok | G426 DONE. Phone combat clears hotbar. vitest g426. Next: G427.
+
+- 2026-12-06 | Grok | G427 DONE. Fertilizer toast craft/hit. vitest g427. Next: G428.
+
+- 2026-12-06 | Grok | G428 DONE. Earthworks toast craft/hit. vitest g428. Next: G429.
+
+- 2026-12-06 | Grok | G429 DONE. Pack lost/stolen/deny leftovers. vitest g429. Next: G430.
+
+- 2026-12-06 | Grok | G430 DONE. Season wet/dry liveops haptic. vitest g430. Next: G431.
+
+- 2026-12-06 | Grok | G431 DONE. Family store pack/hit. vitest g431. Next: G432.
+
+- 2026-12-06 | Grok | G432 DONE. animal-crane soundGain 0.76. vitest g432. Next: G433.
+
+- 2026-12-06 | Grok | G433 DONE. animal-heron soundGain 0.76. vitest g433. Next: G434.
+
+- 2026-12-06 | Grok | G434 DONE. animal-peacock soundGain 0.76. vitest g434. Next: G435.

@@ -203,6 +203,20 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.pin_bad'||ev.key==='toast.pin_wrong'||ev.key==='toast.pin_need'))haptics.pulse('hit');
     // G423: profession up toast → level haptic
     else if(ev.type==='toast'&&(ev.key==='toast.prof_up_forager'||ev.key==='toast.prof_up_miner'||ev.key==='toast.prof_up_smith'||ev.key==='toast.prof_up_tailor'||ev.key==='toast.prof_up_woodcutter'))haptics.pulse('level');
+    // G427: fertilizer toast → craft / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.fert_ok'||ev.key==='toast.fert_ready'||ev.key==='toast.fert_done'))haptics.pulse('craft');
+    else if(ev.type==='toast'&&ev.key==='toast.fert_far')haptics.pulse('hit');
+    // G428: earthworks toast → craft / hit
+    else if(ev.type==='toast'&&ev.key==='toast.earth_done')haptics.pulse('craft');
+    else if(ev.type==='toast'&&(ev.key==='toast.earth_blocked'||ev.key==='toast.earth_child'||ev.key==='toast.earth_stale'))haptics.pulse('hit');
+    // G429: pack lost/stolen/deny leftovers → pack / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.pack_lost'||ev.key==='toast.pack_stolen'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.pack_wrong_dest'||ev.key==='toast.pack_same'||ev.key==='toast.pack_no_dest_coins'||ev.key==='toast.pack_steal_family'))haptics.pulse('hit');
+    // G430: season change toast → liveops haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.season_wet'||ev.key==='toast.season_dry'))haptics.pulse('liveops');
+    // G431: family store / deny toast → pack / hit
+    else if(ev.type==='toast'&&ev.key==='toast.family_ok')haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.family_denied'||ev.key==='toast.family_no_kill'))haptics.pulse('hit');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}

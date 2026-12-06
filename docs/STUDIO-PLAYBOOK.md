@@ -376,7 +376,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 233. ~~G422~~ PIN toast haptic **DONE**  
 234. ~~G423~~ profession toast haptic **DONE**  
 235. ~~G424~~ osprey presence **DONE**  
-236. **G425** next Phase D polish — next
+236. ~~G425~~ phone stick CSS **DONE**  
+237. ~~G426~~ phone combat CSS **DONE**  
+238. ~~G427~~ fertilizer toast haptic **DONE**  
+239. ~~G428~~ earthworks toast haptic **DONE**  
+240. ~~G429~~ pack leftover haptic **DONE**  
+241. ~~G430~~ season toast haptic **DONE**  
+242. ~~G431~~ family store haptic **DONE**  
+243. ~~G432~~ crane presence **DONE**  
+244. ~~G433~~ heron presence **DONE**  
+245. ~~G434~~ peacock presence **DONE**  
+246. **G435** next Phase D polish — next
 
 ---
 

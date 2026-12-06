@@ -237,6 +237,11 @@ html, body, #app, #hud, #game-canvas {
   position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
   border-radius: 50%; background: rgba(238,243,234,.92); box-shadow: 0 4px 16px rgba(0,0,0,.35);
 }
+/* G425: phone — stick fits thumb without crowding hotbar */
+@media (max-width: 420px) {
+  .stick { width: 112px; height: 112px; }
+  .knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+}
 .look-pad {
   pointer-events: auto; position: absolute; top: 0; bottom: 0; left: 40%; right: 0; z-index: 2;
   touch-action: none;
@@ -249,6 +254,15 @@ html, body, #app, #hud, #game-canvas {
   bottom: max(34px, env(safe-area-inset-bottom));
   width: 200px; height: 200px; z-index: 6;
   --btn-scale: 1;
+}
+/* G426: phone — combat cluster clears hotbar */
+@media (max-width: 420px) {
+  .combat {
+    width: 188px;
+    height: 188px;
+    bottom: max(40px, calc(env(safe-area-inset-bottom) + 8px));
+    right: max(10px, env(safe-area-inset-right));
+  }
 }
 #hud.left-hand .combat {
   right: auto; left: max(16px, env(safe-area-inset-left));

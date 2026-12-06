@@ -267,7 +267,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 233. ~~G422~~ PIN toast haptic **DONE**
 234. ~~G423~~ Profession toast haptic **DONE**
 235. ~~G424~~ Osprey presence **DONE**
-236. **G425** Next Phase D polish — next
+236. ~~G425~~ Phone stick CSS **DONE**
+237. ~~G426~~ Phone combat CSS **DONE**
+238. ~~G427~~ Fertilizer toast haptic **DONE**
+239. ~~G428~~ Earthworks toast haptic **DONE**
+240. ~~G429~~ Pack leftover haptic **DONE**
+241. ~~G430~~ Season toast haptic **DONE**
+242. ~~G431~~ Family store haptic **DONE**
+243. ~~G432~~ Crane presence **DONE**
+244. ~~G433~~ Heron presence **DONE**
+245. ~~G434~~ Peacock presence **DONE**
+246. **G435** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

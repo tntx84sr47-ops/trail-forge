@@ -173,6 +173,12 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-manatee')return .76;
   // G424: osprey cry a notch above fauna floor (coast travel)
   if(n==='animal-osprey')return .76;
+  // G432: crane call a notch above fauna floor (wetland)
+  if(n==='animal-crane')return .76;
+  // G433: heron call a notch above fauna floor (shore)
+  if(n==='animal-heron')return .76;
+  // G434: peacock call a notch above fauna floor (village)
+  if(n==='animal-peacock')return .76;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)
