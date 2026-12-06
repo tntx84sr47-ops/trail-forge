@@ -1,10 +1,11 @@
 /**
- * C-B2a — draws shots in flight and shafts stuck in trees / the ground (model: shot-model.ts). Instanced meshes, ≤ 4
+ * C-B2a — draws shots in flight and shafts stuck in trees / the ground (C-B2c: and in creatures, Hardcore only) (model: shot-model.ts). Instanced meshes, ≤ 4
  * draw calls; owned by MobRender (no main.ts lines).
  */
 import * as THREE from 'three';
 import type { GameEvent, GameState } from '../../../shared/types.ts';
-import { ShotModel, SHAFT, shotStats, type ShotKind } from './shot-model';
+import { ShotModel, SHAFT, shotStats, type Creature, type ShotKind } from './shot-model';
+import { gentle } from '../../../shared/combat/rules.ts';
 
 const MAX = 48;
 const WOOD = new THREE.Color(0x8a6a3a);
@@ -46,13 +47,46 @@ export class ShotRender {
     if (ev.type === 'fx' && ev.name === 'stick') this.model.stickAt(ev.x, ev.y, ev.z);
   }
 
-  update(state: GameState, dt: number): void {
+  /**
+   * `drawn(uid)`: where a creature is drawn now (MobRender's smoothed view), so a shaft stuck in it (C-B2c, Hardcore)
+   * sits on the body you see; creatures it does not draw fall back to their rules position.
+   */
+  update(state: GameState, dt: number, drawn: (uid: string) => { x: number; y: number; z: number; yaw: number } | null = () => null): void {
     const mobs = state.combat?.mobs ?? [];
-    const near = (x: number, z: number) =>
-      mobs.some((m) => Math.hypot(m.x - x, m.z - z) < 1.8) ||
-      (state.combat?.bosses ?? []).some((b) => Math.hypot(b.x - x, b.z - z) < 4) ||
-      state.animals.some((a) => !a.dead && Math.hypot(a.x - x, a.z - z) < 1.8);
-    this.model.update(state.projectiles ?? [], dt, this.heightAt, near, state.wind ?? 0);
+    const bosses = state.combat?.bosses ?? [];
+    const pose = (uid: string, x: number, y: number, z: number, yaw: number, r: number, h: number): Creature => {
+      const d = drawn(uid);
+      return d ? { uid, x: d.x, y: d.y, z: d.z, yaw: d.yaw, r, h } : { uid, x, y, z, yaw, r, h };
+    };
+    // the nearest creature within reach of the spot a shot vanished at (mob 1.8 m, boss 4 m, animal 1.8 m)
+    const near = (x: number, z: number): Creature | null => {
+      let best: Creature | null = null;
+      let bd = Infinity;
+      for (const m of mobs) {
+        const d = Math.hypot(m.x - x, m.z - z);
+        if (d < 1.8 && d < bd) (bd = d), (best = pose(m.uid, m.x, m.y, m.z, m.yaw, 0.45, 1.2));
+      }
+      for (const b of bosses) {
+        const d = Math.hypot(b.x - x, b.z - z) - 2.2;
+        if (d < 1.8 && d < bd) (bd = d), (best = pose(b.uid, b.x, b.y, b.z, b.yaw, 1.4, 2.6));
+      }
+      for (const a of state.animals) {
+        if (a.dead) continue;
+        const d = Math.hypot(a.x - x, a.z - z);
+        if (d < 1.8 && d < bd) (bd = d), (best = pose(a.id, a.x, a.y, a.z, a.yaw, 0.5, 1.3));
+      }
+      return best;
+    };
+    const bodyAt = (uid: string): Creature | null => {
+      const m = mobs.find((q) => q.uid === uid);
+      if (m) return m.mode === 'dissolve' ? null : pose(uid, m.x, m.y, m.z, m.yaw, 0.45, 1.2);
+      const b = bosses.find((q) => q.uid === uid);
+      if (b) return pose(uid, b.x, b.y, b.z, b.yaw, 1.4, 2.6);
+      const a = state.animals.find((q) => q.id === uid && !q.dead);
+      return a ? pose(uid, a.x, a.y, a.z, a.yaw, 0.5, 1.3) : null;
+    };
+    // C-B2c: shafts stick in bodies only in Hardcore (adults); Family / Classic creatures walk off clean
+    this.model.update(state.projectiles ?? [], dt, this.heightAt, near, state.wind ?? 0, !gentle(state), bodyAt);
     let ns = 0;
     let nst = 0;
     let nn = 0;
