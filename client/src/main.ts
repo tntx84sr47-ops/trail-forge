@@ -1259,7 +1259,7 @@ function frame(now: number) {
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   character.setAnim(p.anim);
   character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
-  { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); } // ==== ITEMS ==== OD-2c
+  { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); character.poser?.setGather(p.work?.kind); } // ==== ITEMS ==== OD-2c
   character.setSlots?.(p.slots);
   // crafting: the hero holds a hammer while the craft queue runs
   const tool = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture

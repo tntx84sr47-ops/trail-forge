@@ -3,7 +3,7 @@ import { Grounding, isGait, animationGround } from './grounding';
 import { PoseGate } from './animal-motion';
 import { CharacterMotion } from './character-motion';
 import type { MotionEvent } from './action-motion';
-import { craftPose, flashFor, type CraftFlash, type CraftStyle } from './craft-motion'; // ==== ITEMS ==== OD-2c
+import { craftPose, flashFor, gatherPose, gatherTool, isGatherKind, type CraftFlash, type CraftStyle, type GatherKind } from './craft-motion'; // ==== ITEMS ==== OD-2c
 
 /**
  * Joint-driven humanoid animation shared by the hero, Jacqueline, Adam and villagers.
@@ -73,8 +73,8 @@ export class Poser {
     this.motion = new CharacterMotion(j, root, opts.stride === 3 ? 'toddler' : opts.stiffKneeL ? 'child' : 'adult');
   }
 
-  impact(ev: MotionEvent, tool?: string | null) { const fl = flashFor(ev as never); if (fl) { this.flash = fl; this.flashT = 0; return; } if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes; repair / refit gesture
-  setWork(t: number, cycle: number, craft: number) { this.motion.work(t, cycle, this.craftStyle ? -1 : craft); }
+  impact(ev: MotionEvent, tool?: string | null) { const fl = flashFor(ev as never); if (fl) { this.flash = fl; this.flashT = 0; return; } if (this.gatherKind && ev.type === 'gatherHit') return; if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes; repair / refit gesture
+  setWork(t: number, cycle: number, craft: number) { this.workT = t; this.workCycle = cycle; this.motion.work(this.gatherKind ? -1 : t, cycle, this.craftStyle ? -1 : craft); }
   // ==== ITEMS begin ==== OD-2c: per-recipe craft pose (forge / sew / carve / twist / cook / grind / scrape / build)
   private craftStyle: CraftStyle | null = null;
   private craftProg = 0;
@@ -83,7 +83,12 @@ export class Poser {
   /** OD-2c stage 2: the repair / refit gesture playing (null when none); the rig shows `flashTool()` while it plays. */
   private flash: CraftFlash | null = null;
   private flashT = 0;
-  flashTool(): string | null | undefined { return this.flash ? this.flash.tool : undefined; }
+  flashTool(): string | null | undefined { return this.flash ? this.flash.tool : this.gatherKind && this.workT >= 0 ? gatherTool(this.gatherKind) : undefined; }
+  /** OD-2c stage 3: what is being gathered (fiber / scrap / carcass get their own pose; trees and stone keep theirs). */
+  private gatherKind: GatherKind | null = null;
+  private workT = -1;
+  private workCycle = 1;
+  setGather(kind: string | null | undefined) { this.gatherKind = isGatherKind(kind) ? kind : null; }
   // ==== ITEMS end ====
 
   setCarried(on: boolean) {
@@ -165,7 +170,9 @@ export class Poser {
       T.eLx = -0.15;
       T.eRx = -0.15;
     };
-    if (this.flash && !this.carry && (a === 'idle' || a === 'interact' || a === 'talk')) {
+    if (this.gatherKind && this.workT >= 0 && !this.carry && (a === 'use_tool' || a === 'harvest' || a === 'swing_axe' || a === 'chop' || a === 'swing_pick' || a === 'mine')) {
+      gatherPose(T, this.gatherKind, this.workT, this.workCycle); // ==== ITEMS ==== OD-2c gather by resource
+    } else if (this.flash && !this.carry && (a === 'idle' || a === 'interact' || a === 'talk')) {
       craftPose(T, this.flash.style, this.flashT, this.flash.dur, this.t); // ==== ITEMS ==== OD-2c repair / refit gesture
     } else if (this.carry) {
       const w = Math.sin(this.t * 3.1);
