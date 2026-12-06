@@ -56,8 +56,9 @@ test('ITEMS-B3: weak-spot chop with real touch, load bar visible and clear of th
   for (let i = 0; i < 3; i++)
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^(Skip|Пропустить)$/.test(b.textContent?.trim() ?? '') && b.offsetParent)?.click()); // story card, not part of this test
   await page.waitForTimeout(400);
-  await expect(page.locator('#weakChip')).toBeVisible();
-  await expect(page.locator('#weakChip')).toHaveAttribute('data-on', '1');
+  // Owner 2026-12-06 (lead 32c95fb): the weak-spot HUD chip is parked behind WEAK_SPOT_HINT_ON = false; the mechanic stays.
+  // While parked the chip must stay hidden; the chop below still hits the weak spot (state.player.work.weak).
+  await expect(page.locator('#weakChip')).toBeHidden();
 
   const action = await centerOf(page, '[data-btn="action"]');
   await touch(cdp, 'touchStart', [{ ...action, id: 1 }]);
