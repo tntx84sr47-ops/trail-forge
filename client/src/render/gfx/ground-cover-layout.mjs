@@ -23,3 +23,15 @@ export function* groundCoverCells(span) {
     for(let z=-r+1;z<=r-1;z++){yield [-r,z];yield [r,z];}
   }
 }
+
+
+/**
+ * The guest's terrain delta arrives over the room replica and is applied to
+ * game.heightAt separately. Its revision is part of the cover cache key, so
+ * replanted ground never leaves static clumps floating at the old elevation.
+ * Keep this pure and backwards-compatible with worlds without earthworks.
+ */
+export function groundCoverCacheKey(seed,mapId,worldV,tier,cx,cz,terrainRev,builds=[]) {
+  const rev=Number.isSafeInteger(terrainRev)&&terrainRev>=0?terrainRev:0;
+  return [seed,mapId,worldV,tier,cx,cz,rev,...builds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');
+}

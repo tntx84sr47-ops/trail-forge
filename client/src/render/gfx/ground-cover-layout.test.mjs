@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {GROUND_COVER_MAX_INSTANCES,groundCoverCap,groundCoverSamples,groundCoverCells} from './ground-cover-layout.mjs';
+import {GROUND_COVER_MAX_INSTANCES,groundCoverCap,groundCoverSamples,groundCoverCells,groundCoverCacheKey} from './ground-cover-layout.mjs';
 
 test('max tier cap does not exceed the allocated instance buffer',()=>{
   assert.equal(GROUND_COVER_MAX_INSTANCES,12000);
@@ -43,4 +43,17 @@ test('each unmasked tier fits the budget with visible cover in all four outer qu
     assert.ok(total>groundCoverCap(tier)*.7,tier+' cover under-filled');
     assert.equal(directions.size,4,tier+' outer quadrant missing');
   }
+});
+
+test('earthworks revision invalidates stationary cover, while stable snapshots keep their instance placement',()=>{
+  const make=(rev,builds=[])=>groundCoverCacheKey(11,'moontrail',2,'high',3,-4,rev,builds);
+  const rev0=make(0),rev1=make(1),rev2=make(2);
+  assert.equal(rev0,make(undefined));
+  assert.equal(rev1,make(1));
+  assert.notEqual(rev0,rev1);
+  assert.notEqual(rev1,rev2);
+  assert.notEqual(make(2),make(2,[{uid:'hut',x:2,z:4}]));
+  assert.notEqual(make(2,[{uid:'hut',x:2,z:4}]),make(2,[{uid:'hut',x:3,z:4}]));
+  assert.equal(make(NaN),rev0);
+  assert.equal(make(-2),rev0);
 });

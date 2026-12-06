@@ -6,7 +6,7 @@ import type { Q } from '../quality';
 import {applyWind} from '../wind';
 import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
-import {GROUND_COVER_MAX_INSTANCES,groundCoverCap,groundCoverSamples,groundCoverCells} from './ground-cover-layout.mjs';
+import {GROUND_COVER_MAX_INSTANCES,groundCoverCap,groundCoverSamples,groundCoverCells,groundCoverCacheKey} from './ground-cover-layout.mjs';
 import {groundCoverRegion,groundCoverStyle} from './ground-cover-style.mjs';
 
 const terrainHooked=new WeakSet<THREE.Material>();
@@ -74,7 +74,7 @@ class GroundCover {
   const tier=art.tiers[q]??art.tiers.high;
   const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
-  const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
+  const key=groundCoverCacheKey(st.seed,st.mapId,st.worldV,q,cx,cz,st.terrainDelta?.rev,nearbyBuilds);if(this.key===key)return;this.key=key;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
   const cap=groundCoverCap(q),d=this.dummy;let n=0;
   // Centre-out rings avoid row-major bias; sparse outer clumps preserve all compass directions.
