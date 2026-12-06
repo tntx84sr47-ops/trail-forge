@@ -282,7 +282,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 139. ~~G328~~ craft toast haptic **DONE**  
 140. ~~G329~~ phone site sheet CSS **DONE**  
 141. ~~G330~~ phone board sheet CSS **DONE**  
-142. **G331** next Phase D polish — next
+142. ~~G331~~ demolish toast haptic **DONE**  
+143. ~~G332~~ level-up toast haptic **DONE**  
+144. ~~G333~~ gather toast haptic **DONE**  
+145. ~~G334~~ phone crate sheet CSS **DONE**  
+146. ~~G335~~ phone pack sheet CSS **DONE**  
+147. **G336** next Phase D polish — next
 
 ---
 

@@ -173,7 +173,12 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 139. ~~G328~~ Craft toast haptic **DONE**
 140. ~~G329~~ Phone site sheet CSS **DONE**
 141. ~~G330~~ Phone board sheet CSS **DONE**
-142. **G331** Next Phase D polish — next
+142. ~~G331~~ Demolish toast haptic **DONE**
+143. ~~G332~~ Level-up toast haptic **DONE**
+144. ~~G333~~ Gather toast haptic **DONE**
+145. ~~G334~~ Phone crate sheet CSS **DONE**
+146. ~~G335~~ Phone pack sheet CSS **DONE**
+147. **G336** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

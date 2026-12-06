@@ -980,3 +980,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G329 DONE. Phone ≤420px site sheet compact. vitest g329. Next: G330.
 
 - 2026-12-06 | Grok | G330 DONE. Phone ≤420px board sheet compact. vitest g330. Next: G331.
+
+- 2026-12-06 | Grok | G331 DONE. demolished toast tree haptic. vitest g331. Next: G332.
+
+- 2026-12-06 | Grok | G332 DONE. level_up toast level haptic. vitest g332. Next: G333.
+
+- 2026-12-06 | Grok | G333 DONE. gathered/gather_cleared toast hit haptic. vitest g333. Next: G334.
+
+- 2026-12-06 | Grok | G334 DONE. Phone ≤420px crate sheet compact. vitest g334. Next: G335.
+
+- 2026-12-06 | Grok | G335 DONE. Phone ≤420px pack haul sheet compact. vitest g335. Next: G336.

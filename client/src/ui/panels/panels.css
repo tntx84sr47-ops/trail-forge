@@ -130,6 +130,17 @@
   color: var(--ink, #eef3ea);
   font-family: Outfit, system-ui, sans-serif;
 }
+/* G334: phone — crate sheet compact padding */
+@media (max-width: 420px) {
+  .w1-crate {
+    width: min(100vw - 8px, 760px);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .w1-head h3 { font-size: 16px; }
+  .w1-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); grid-auto-rows: 56px; gap: 4px; }
+}
 .w1-head { flex: none; display: flex; align-items: center; gap: 10px; }
 .w1-head h3 { margin: 0; font: 600 20px 'Source Serif 4', Georgia, serif; color: #fff1c9; }
 .w1-owner { font-size: 14px; opacity: .85; }
@@ -1776,6 +1787,17 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-pack-note.bad { background: rgba(255,154,146,.15); color: #ffb4ae; }
 .tf-pack-muted { margin: 4px 0; font-size: 13px; opacity: .85; }
 .tf-pack-foot { flex: none; }
+/* G335: phone — pack haul sheet compact padding */
+@media (max-width: 420px) {
+  .tf-pack {
+    width: min(100vw - 8px, 560px);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-pack-head h3 { font-size: 16px; }
+  .tf-pack-routes button, .tf-pack-go { min-height: 44px; font-size: 13px; }
+}
 
 /* G16 village post / parcels */
 .tf-parcel-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #8aa4c8; background: #2a3548; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }

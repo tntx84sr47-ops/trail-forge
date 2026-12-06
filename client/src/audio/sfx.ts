@@ -99,6 +99,12 @@ export class Sfx {
     else if(ev.type==='toast'&&ev.key==='toast.travel_arrived')haptics.pulse('pack');
     // G328: craft done / crafted toast → craft haptic
     else if(ev.type==='toast'&&(ev.key==='toast.craft_done'||ev.key==='toast.crafted'||ev.key==='toast.crafted_grade'))haptics.pulse('craft');
+    // G331: demolished toast → tree haptic (heavy crash)
+    else if(ev.type==='toast'&&ev.key==='toast.demolished')haptics.pulse('tree');
+    // G332: level-up toast → level haptic (pairs with vitals edge fanfare)
+    else if(ev.type==='toast'&&ev.key==='toast.level_up')haptics.pulse('level');
+    // G333: gather toast → hit haptic (pairs with gatherHit sting)
+    else if(ev.type==='toast'&&(ev.key==='toast.gathered'||ev.key==='toast.gather_cleared'))haptics.pulse('hit');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }
