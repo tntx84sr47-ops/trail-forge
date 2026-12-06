@@ -43,6 +43,7 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
     p.y = tf.heightAt(p.x, p.z) + 0.1;
     tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.3 });
   }, [T.x, T.z]);
+  await page.mouse.click(30, 16); // a real pointerdown on the inert title unlocks audio (OD-2b stage 6 footfall sounds)
   await page.waitForTimeout(1500);
   const wolves = (mode: string, dx: number, home: number, cross = 0) =>
     page.evaluate(
@@ -130,6 +131,13 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
   else await page.waitForTimeout(1500); // code without boss dust (before shots)
   await page.waitForTimeout(120);
   await page.screenshot({ path: `${DIR}/${TAG}-dust.png` });
+  if (typeof dA === 'number') {
+    // OD-2b stage 6: each footfall also plays the existing hoof sound of the ground under it
+    const snd = await page.evaluate(() => ({ steps: (window as any).__tfB1.feel.steps as number, log: ((window as any).__tf.fxStats().sounds as string[]).filter((x) => x.startsWith('hoof-')) }));
+    console.log(`OD-2b ${TAG}: boss footfall sounds ${snd.steps}, engine log ${snd.log.join(',')}`);
+    expect(snd.steps).toBeGreaterThanOrEqual(2);
+    expect(snd.log.length).toBeGreaterThanOrEqual(1); // the audio engine really played a hoof sound (voices may drop some)
+  }
   if (process.env.TF_DEBUG) console.log('fx', JSON.stringify(await page.evaluate(() => { const s = (window as any).__tf.fxStats(); return { p: s.particles, a: s.active, b: s.budget }; })));
   await sideOn();
   for (let k = 0; k < 2; k++) {

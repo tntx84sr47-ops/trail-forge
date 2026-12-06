@@ -23,6 +23,7 @@ import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
+import { clientSurface } from '../audio/env';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -74,6 +75,17 @@ export class BossRender {
   /** OD-2b: boss footfall / ground-strike dust through the shared particle pool (main.ts hook). */
   bindDust(fn: (kind: 'dust' | 'stone', x: number, y: number, z: number, n: number, scale: number) => void): void {
     this.dustFn = fn;
+  }
+
+  private stepFn: ((name: string, pos: { x: number; y: number; z: number }) => void) | null = null;
+  private waterLevel: () => number = () => -1e9;
+  /**
+   * OD-2b: a boss's heavy footfall plays the existing realistic hoof sound of the surface under that foot
+   * (hoof-grass / sand / mud / stone / wood / water). No new sound files (main.ts hook).
+   */
+  bindSteps(play: (name: string, pos: { x: number; y: number; z: number }) => void, waterLevel: () => number): void {
+    this.stepFn = play;
+    this.waterLevel = waterLevel;
   }
 
   /** B1 C4: light camera shake through the rig (main.ts hook). */
@@ -148,6 +160,14 @@ export class BossRender {
         this.dustFn('dust', dx, gy, dz, pose.dust, Math.min(2.8, 1.1 + size * 0.5));
         this.dustFn('stone', dx, gy, dz, Math.ceil(pose.dust / 3), 1.2); // grey grit: readable on sand, where sandy dust vanishes
         feelStats.dust++;
+        if (this.stepFn && pose.dustSide !== 0) {
+          // a footfall (strikes have no side offset): the hoof sound of the ground under that foot
+          const wl = this.waterLevel();
+          const slope = Math.max(Math.abs(this.heightAt(dx + 1, dz) - gy + 0.08), Math.abs(this.heightAt(dx, dz + 1) - gy + 0.08));
+          const surf = clientSurface({ x: dx, z: dz, inWater: gy - 0.08 < wl, height: gy - 0.08, waterLevel: wl, slope, weather: state.weather ?? 'clear', builds: state.builds ?? [] });
+          this.stepFn(`hoof-${surf}`, { x: dx, y: gy, z: dz });
+          feelStats.steps++;
+        }
       }
       applyBody(v.group, sp.yaw, pose);
       v.setMode(gentle(state) ? 'family' : 'hardcore');
