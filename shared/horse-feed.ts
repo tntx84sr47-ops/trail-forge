@@ -19,6 +19,7 @@ import { AA_HORSE, ensureHorseAa, tamedHorse } from './horse-aa.ts';
 import { canPutInSaddlebag } from './horse-pack-split.ts';
 import { addItem, plainTotal, takePlain, takeItem, itemQty } from './inventory.ts';
 import { unitWeight } from './weight.ts';
+import { saddlebagCaps } from './horse-tack.ts';
 import type { ItemId } from './data.ts';
 import type { GameEvent, GameState, HorseState } from './types.ts';
 
@@ -85,8 +86,9 @@ export function horseBagPutItems(state: GameState, item: unknown, qty: unknown, 
   const n = Math.floor(Number(qty));
   if (!canPutInSaddlebag(id)) return bagToast(events, 'toast.horse_bag_need'), false;
   if (!(n > 0) || plainTotal(state.inventory, id) < n) return bagToast(events, 'toast.horse_bag_need'), false;
-  if ((h.bagWeight ?? 0) + unitWeight(id) * n > AA_HORSE.bagWeightMax + 0.01) return bagToast(events, 'toast.horse_bag_heavy'), false;
-  if ((h.bag?.length ?? 0) >= AA_HORSE.bagSlots && !h.bag!.some((r) => r.id === id)) return bagToast(events, 'toast.horse_bag_full'), false;
+  const cap = saddlebagCaps(h); // IQ3: a pack saddle raises the limits
+  if ((h.bagWeight ?? 0) + unitWeight(id) * n > cap.kg + 0.01) return bagToast(events, 'toast.horse_bag_heavy'), false;
+  if ((h.bag?.length ?? 0) >= cap.slots && !h.bag!.some((r) => r.id === id)) return bagToast(events, 'toast.horse_bag_full'), false;
   if (!takePlain(state.inventory, id, n)) return bagToast(events, 'toast.horse_bag_need'), false;
   addItem(h.bag!, id as ItemId, n);
   reweighSaddlebag(h);

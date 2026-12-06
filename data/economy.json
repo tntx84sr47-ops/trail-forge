@@ -27,7 +27,9 @@
     "canvas": 4.7,
     "rivet": 0.22,
     "iron_rod": 0.9,
-    "iron_sheet": 3.6
+    "iron_sheet": 3.6,
+    "pack_saddle": 17,
+    "horse_blanket": 7.2
   },
   "tiers": {
     "raw": ["wood", "stone", "fiber", "food", "hide", "scrap", "meat"],

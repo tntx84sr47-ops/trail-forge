@@ -1577,5 +1577,22 @@
   "items.upgrade": "Upgrade to level {lv}",
   "items.upgrade_max": "Top level",
   "toast.upgrade_bench": "Tool upgrades from level 3 need a workbench nearby",
-  "toast.upgrade_bench.kid": "Build a workbench to upgrade more"
+  "toast.upgrade_bench.kid": "Build a workbench to upgrade more",
+  "item.pack_saddle": "Pack saddle",
+  "item.horse_blanket": "Horse blanket",
+  "craft.desc.pack_saddle": "Wooden frame with canvas panniers: the horse carries 12 stacks and 70 kg instead of 8 and 40.",
+  "craft.desc.horse_blanket": "Wool blanket under the saddle: your horse gets hungry more slowly and gets its breath back faster.",
+  "items.tack_on": "Put on the horse",
+  "items.tack_off": "Take off",
+  "items.tack_title": "Horse tack",
+  "toast.tack_on": "{item} is on your horse",
+  "toast.tack_off": "{item} is back in your bag",
+  "toast.tack_near": "Stand next to your horse (dismounted)",
+  "toast.tack_has": "Your horse already wears one",
+  "toast.tack_unload": "Unload the saddlebag first: without the pack saddle it holds 8 stacks and 40 kg",
+  "toast.tack_on.kid": "{item} is on your horse!",
+  "toast.tack_off.kid": "{item} is in your bag",
+  "toast.tack_near.kid": "Go to your horse",
+  "toast.tack_has.kid": "Horse has one already",
+  "toast.tack_unload.kid": "Take things out of the horse bag first"
 }
