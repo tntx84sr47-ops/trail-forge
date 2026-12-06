@@ -61,7 +61,7 @@ Size (gzip) and phone cold start, WASM loading offline/PWA, determinism between 
 Measured by Lead on this VM (2-core x86, Node 22; NOT an iPhone — phone numbers come from the pilot):
 | | Jolt 1.1.2 (MIT) | Rapier 0.21.0 deterministic (Apache-2.0) |
 |---|---|---|
-| Largest file we would ship | wasm-compat.js 3.24 MB (fits the 4.2 MB rule); or 2.03 MB .wasm + 0.97 MB glue | compat .mjs 4.37 MB (BREAKS the 4.2 MB rule); non-compat 3.1 MB .wasm + 0.34 MB glue |
+| Largest file we would ship (download size; NOT limited by the 4.2 MB repo rule: npm packages and dist/ are not committed) | wasm-compat.js 3.24 MB; or 2.03 MB .wasm + 0.97 MB glue | compat .mjs 4.37 MB; non-compat 3.1 MB .wasm + 0.34 MB glue |
 | wasm gzip | 0.75 MB | 1.18 MB |
 | Init | ~85 ms | ~65 ms |
 | 200 falling boxes, ms/step | 0.37 | 0.41 |
