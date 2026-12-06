@@ -1,15 +1,25 @@
 /**
  * G198: ArcheAge-style haul compass — bearing + distance to the locked pack destination.
+ * G203: near / ready phases when approaching the deliver zone.
  */
+import { MARKET_PAD } from './market.ts';
 import type { GameState } from './types.ts';
 
 const CARDS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 export type CompassCard = (typeof CARDS)[number];
 
+/** travel = en route; near = closing in; ready = inside market pad (can Deliver). */
+export type PackDestPhase = 'travel' | 'near' | 'ready';
+
+/** Approach band outside the deliver radius (multiplies village radius+pad). */
+export const PACK_NEAR_MUL = 2.5;
+
 export type PackDestGuide = {
   to: string;
   distM: number;
   card: CompassCard;
+  /** G203: approach phase for chip copy / CSS. */
+  phase: PackDestPhase;
   /** Stable UI dirty-check. */
   sig: string;
 };
@@ -20,6 +30,14 @@ export function compassCard(dx: number, dz: number): CompassCard {
   const ang = Math.atan2(dx, -dz);
   const idx = Math.round((((ang + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4))) % 8;
   return CARDS[idx]!;
+}
+
+/** Deliver / near / travel phase from distance vs village radius. */
+export function packDestPhaseOf(distM: number, villageRadius: number): PackDestPhase {
+  const readyR = villageRadius + MARKET_PAD;
+  if (distM <= readyR) return 'ready';
+  if (distM <= readyR * PACK_NEAR_MUL) return 'near';
+  return 'travel';
 }
 
 /** Guide toward the pack's locked village center, or null if no pack / no dest / unknown village. */
@@ -36,27 +54,36 @@ export function packDestGuide(
   const dz = v.center.z - p.z;
   const distM = Math.hypot(dx, dz);
   const card = compassCard(dx, dz);
+  const phase = packDestPhaseOf(distM, v.radius);
   return {
     to: pack.to,
     distM,
     card,
-    sig: `${pack.to}|${card}|${Math.round(distM)}`,
+    phase,
+    sig: `${pack.to}|${card}|${Math.round(distM)}|${phase}`,
   };
 }
 
-/** Short chip: «Груз → lakeside NE 240м» / «Pack → lakeside NE 240m». */
+/** Short chip: travel / near / ready copy for the haul. */
 export function packDestChipText(
   guide: PackDestGuide,
   locale: 'ru' | 'en',
   opts?: { phone?: boolean },
 ): string {
+  const ru = locale === 'ru';
+  // G203: ready to Deliver at market
+  if (guide.phase === 'ready') return ru ? 'Сдать груз!' : 'Deliver pack!';
+  if (guide.phase === 'near') {
+    const m = Math.round(guide.distM);
+    if (opts?.phone) return ru ? `Близко ${m}м` : `Near ${m}m`;
+    return ru ? `Близко → ${guide.to} ${m}м` : `Near → ${guide.to} ${m}m`;
+  }
   const m = Math.round(guide.distM);
   // G200: phone omits village id — compass + meters fit the narrow mount bar
   if (opts?.phone) {
-    return locale === 'ru' ? `Груз ${guide.card} ${m}м` : `Pack ${guide.card} ${m}m`;
+    return ru ? `Груз ${guide.card} ${m}м` : `Pack ${guide.card} ${m}m`;
   }
-  if (locale === 'ru') return `Груз → ${guide.to} ${guide.card} ${m}м`;
-  return `Pack → ${guide.to} ${guide.card} ${m}m`;
+  return ru ? `Груз → ${guide.to} ${guide.card} ${m}м` : `Pack → ${guide.to} ${guide.card} ${m}m`;
 }
 
 /** True when the mount chrome should use the compact phone chip. */

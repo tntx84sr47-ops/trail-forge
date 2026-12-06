@@ -872,6 +872,16 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   white-space: nowrap;
 }
 .tf-horse-aa-pack[hidden] { display: none !important; }
+/* G203: approaching / ready to Deliver */
+.tf-horse-aa-pack.near {
+  border-color: rgba(240, 200, 100, .75);
+  color: #ffe9a8;
+}
+.tf-horse-aa-pack.ready {
+  border-color: rgba(120, 200, 120, .8);
+  background: rgba(40, 90, 40, .65);
+  color: #d8ffd0;
+}
 /* G197: living-mount hunger/slow chip */
 .tf-horse-aa-live {
   flex: none;

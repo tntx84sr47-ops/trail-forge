@@ -12,7 +12,8 @@ const guide: PackDestGuide = {
   to: 'lakeside',
   distM: 240.4,
   card: 'NE',
-  sig: 'lakeside|NE|240',
+  phase: 'travel',
+  sig: 'lakeside|NE|240|travel',
 };
 
 describe('G200 pack chip phone polish', () => {

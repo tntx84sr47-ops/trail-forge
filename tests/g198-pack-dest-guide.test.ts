@@ -29,16 +29,19 @@ describe('G198 pack destination guide', () => {
       paid: 4,
       t0: 0,
     };
-    g.state.player.position.x = dest.center.x - 30;
+    // Stay outside near/ready bands so travel chip copy is asserted
+    const far = Math.max(200, (dest.radius + 12) * 3);
+    g.state.player.position.x = dest.center.x - far;
     g.state.player.position.z = dest.center.z;
     const guide = packDestGuide(g.state)!;
     expect(guide.to).toBe(dest.id);
     expect(guide.card).toBe('E');
-    expect(guide.distM).toBeCloseTo(30, 0);
+    expect(guide.phase).toBe('travel');
+    expect(guide.distM).toBeCloseTo(far, 0);
     expect(packDestChipText(guide, 'en')).toMatch(/^Pack → /);
     expect(packDestChipText(guide, 'ru')).toMatch(/^Груз → /);
     expect(packDestChipText(guide, 'en')).toContain('E');
-    expect(packDestChipText(guide, 'en')).toContain('30m');
+    expect(packDestChipText(guide, 'en')).toContain(`${Math.round(far)}m`);
     const pt = packDestMapPoint(g.state)!;
     expect(pt.to).toBe(dest.id);
     expect(pt.x).toBe(dest.center.x);

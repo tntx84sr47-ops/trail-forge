@@ -190,9 +190,13 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         packChip.textContent = destGuide
           ? packDestChipText(destGuide, loc, { phone })
           : packBurdenChipText(packHud, loc);
+        // G203: near / ready styling on the haul chip
+        packChip.classList.toggle('near', destGuide?.phase === 'near');
+        packChip.classList.toggle('ready', destGuide?.phase === 'ready');
       } else {
         packChip.hidden = true;
         packChip.textContent = '';
+        packChip.classList.remove('near', 'ready');
       }
       // G197: living-mount chip when hungry / slowed (travel fantasy)
       if (liveTxt) {

@@ -719,3 +719,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G201 DONE. horse-feed / horse-hurt bank stings; toast.horse_fed|fed_full|hurt|downed → eventSound. vitest g201. Next: G202.
 
 - 2026-12-06 | Grok | G202 DONE. seasonal-chime bank + toast.seasonal → eventSound (liveops presence). vitest g202. Next: G203.
+
+- 2026-12-06 | Grok | G203 DONE. packDestPhase travel/near/ready; chip «Deliver pack!» + near/ready CSS on mount haul. vitest g203. Next: G204.
