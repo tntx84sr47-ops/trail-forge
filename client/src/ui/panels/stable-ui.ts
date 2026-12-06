@@ -6,6 +6,7 @@
 import type { Game, HorseState } from '@shared/types.ts';
 import { ARCHETYPES, horseAgeYears, horseIdentity, horseName, horseStage, type HorseStage } from '@shared/world/horse-life.ts';
 import { leadCandidate, STABLE, stableAtGate, stabledHorses, stableInBlock } from '@shared/world/stables.ts';
+import { horseTrain } from '@shared/world/horse-train.ts';
 import { L, esc, loc, memberName } from './text.ts';
 
 export interface StableUi {
@@ -38,7 +39,10 @@ function horseLine(game: Game, h: HorseState): string {
   const yrs = horseAgeYears(game.state, id);
   const st = STAGE[horseStage(yrs)];
   const c = horseCare(game, h);
+  const tr = horseTrain(game.state, h);
+  const pc = (x: number) => `${Math.round(x * 100)}%`;
   return `<b>${esc(horseName(id, lang))}</b> <small>${esc(ARCHETYPES[id.arch][lang])} · ${Math.floor(yrs)} ${L('г.', 'y')} · ${L(st[0], st[1])}</small>
+    <small class="tf-stable-skills" data-skills="1">${L('скорость', 'speed')} ${pc(tr.speed)} · ${L('выносливость', 'stamina')} ${pc(tr.stamina)} · ${L('спокойствие', 'calm')} ${pc(tr.calm)}</small>
     <span class="tf-stable-bars">${bar(L('еда', 'food'), c.food)}${bar(L('вода', 'water'), c.water)}${bar(L('уход', 'groom'), c.groom)}${bar(L('отдых', 'rest'), c.rest)}</span>`;
 }
 
@@ -50,6 +54,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     .tf-stable-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 4px; font-size: 14px; }
     .tf-stable-row.empty { opacity: .6; }
     .tf-stable-row small { opacity: .8; }
+    .tf-stable-skills { flex: 1 1 100%; font-size: 12px; }
     .tf-stable-row em { margin-left: auto; font-style: normal; opacity: .75; }
     .tf-stable-row button { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid #e0b87a; background: #6b4f2e; color: #fff4e2; font-weight: 700; }
     .tf-stable-bars { display: flex; gap: 4px; flex: 1 1 100%; }
@@ -117,7 +122,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       block ?? '',
       inside.map((h) => {
         const c = horseCare(g, h);
-        return `${h.id}:${Math.round(c.food / 5)}${Math.round(c.water / 5)}${Math.round(c.groom / 5)}${Math.round(c.rest / 5)}`;
+        const tr = horseTrain(g.state, h);
+        return `${h.id}:${Math.round(c.food / 5)}${Math.round(c.water / 5)}${Math.round(c.groom / 5)}${Math.round(c.rest / 5)}:${Math.round(tr.speed * 100)}.${Math.round(tr.stamina * 100)}.${Math.round(tr.calm * 100)}`;
       }).join(','),
     ].join('|');
     if (next === sig) return;
