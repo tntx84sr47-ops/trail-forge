@@ -12,7 +12,7 @@ import {
 import { createGame } from '../shared/create-game.ts';
 
 function game() {
-  const g = createGame({ seed: 'g168', mapId: 'moontrail' });
+  const g = createGame({ seed: 168, mapId: 'moontrail' });
   const h = g.state.horses.find((x) => x.tamed)!;
   ensureHorseAa(h);
   h.summoned = true;

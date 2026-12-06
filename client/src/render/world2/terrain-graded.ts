@@ -19,6 +19,15 @@ export type Tier = 'low' | 'medium' | 'high' | 'ultra';
 
 /** Rows/columns on each side of the centre, per quality tier. Each must reach 2 x half (camera at the world edge). */
 export const GRADED_BANDS: Record<Tier, readonly Band[]> = {
+  // Ultra is manual only: 2m near-camera ground without exceeding the old 361x361 grid.
+  // Each boundary aligns with the next coarser lattice: 48/144/336/736/2272m.
+  ultra: [
+    { step: 2, count: 24 },
+    { step: 4, count: 24 },
+    { step: 8, count: 24 },
+    { step: 16, count: 25 },
+    { step: 32, count: 48 },
+  ],
   high: [
     { step: 4, count: 24 },
     { step: 8, count: 24 },
