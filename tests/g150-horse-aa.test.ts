@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
-import { AA_HORSE, aaRideMul, canHorseDash, ensureHorseAa } from '../shared/horse-aa.ts';
+import { AA_HORSE, aaRideMul, canHorseDash, ensureHorseAa, horseLivingMul } from '../shared/horse-aa.ts';
 
 describe('G150 ArcheAge horse', () => {
   it('follow mode walks the horse toward the player; stay does not', () => {
@@ -40,7 +40,9 @@ describe('G150 ArcheAge horse', () => {
     expect(canHorseDash(g.state).ok).toBe(true);
     g.command({ type: 'horseDash' });
     expect(h.dashT).toBeGreaterThan(4);
-    expect(aaRideMul(g.state)).toBeCloseTo(AA_HORSE.rideMul * AA_HORSE.dashMul, 5);
+    // G168 living-mount simulation: Dash drains stamina immediately, lowering ride speed.
+    expect(h.stamina).toBeLessThan(AA_HORSE.maxStamina);
+    expect(aaRideMul(g.state)).toBeCloseTo(AA_HORSE.rideMul * AA_HORSE.dashMul * horseLivingMul(h), 5);
     expect(canHorseDash(g.state).ok).toBe(false);
   });
 

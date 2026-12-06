@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Hub, type Store } from '../server/world/hub.ts';
+import { Hub, JOIN_MIN_GAP_MS, type Store } from '../server/world/hub.ts';
 import { cleanText, maskText } from '../server/world/chat.ts';
 import { defaultAppearance, encodeAppearance, sanitizeAppearance } from '../shared/index.ts';
 
@@ -83,8 +83,11 @@ describe('S1 world: appearance, map, PIN', () => {
     await a.hello('A');
     await a.send({ t: 'createRoom', name: 'H', mode: 'hardcore' });
     expect(a.last('error')).toMatchObject({ k: 'pin_needed' });
+    // Invalid attempts still consume the G177 anti-spam throttle; advance the test clock.
+    clock += JOIN_MIN_GAP_MS;
     await a.send({ t: 'createRoom', name: 'H', mode: 'hardcore', pin: '12' });
     expect(a.last('error')).toMatchObject({ k: 'pin_format' });
+    clock += JOIN_MIN_GAP_MS;
     await a.send({ t: 'createRoom', name: 'H', mode: 'hardcore', pin: '4821' });
     const code = a.last('room')!.room.code;
     expect(a.last('room')!.room.hasPin).toBe(true);
