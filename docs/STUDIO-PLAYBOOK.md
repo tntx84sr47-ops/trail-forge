@@ -199,7 +199,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 56. ~~G245~~ horse-snort presence gain **DONE**  
 57. ~~G246~~ horse cue gain test floor **DONE**  
 58. ~~G247~~ phone horse-bag CSS **DONE**  
-59. **G248** next Phase D polish — next
+59. ~~G248~~ mount-edge horse haptic **DONE**  
+60. **G249** next Phase D polish — next
 
 ---
 

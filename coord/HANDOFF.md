@@ -812,3 +812,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G246 DONE. Align g241/g242 vs hoof floor after snort bump. vitest g246. Next: G247.
 
 - 2026-12-06 | Grok | G247 DONE. Phone ≤420px .tf-horse-bag compact. vitest g247. Next: G248.
+
+- 2026-12-06 | Grok | G248 DONE. Mount-edge horse haptic with mount/snort. vitest g248. Next: G249.
