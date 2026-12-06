@@ -45,6 +45,7 @@ function horseLine(game: Game, h: HorseState): string {
 export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi {
   const style = document.createElement('style');
   style.textContent = `
+    #tf-stable[hidden], #tf-stable-chip[hidden] { display: none !important; } /* .tf-site sets display:flex, which beats [hidden] */
     #tf-stable-chip { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); background: #6b4f2e; border-color: #e0b87a; }
     .tf-stable-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 4px; font-size: 14px; }
     .tf-stable-row.empty { opacity: .6; }
