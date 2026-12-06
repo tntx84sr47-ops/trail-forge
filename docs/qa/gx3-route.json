@@ -1,0 +1,146 @@
+[
+  {
+    "id": "C0-entry-en",
+    "status": "PASS",
+    "note": "title→dad→offline",
+    "ms": 4904
+  },
+  {
+    "id": "C2-tutorial-en",
+    "status": "PASS",
+    "note": "",
+    "ms": 18229
+  },
+  {
+    "id": "C3-goal-pin-en",
+    "status": "PASS",
+    "note": "goal=campfire pins=0",
+    "ms": 18604
+  },
+  {
+    "id": "C5-gather-en",
+    "status": "PASS",
+    "note": "pile drops=1",
+    "ms": 29229
+  },
+  {
+    "id": "C6-pickup-en",
+    "status": "PASS",
+    "note": "wood 24→25",
+    "ms": 32553
+  },
+  {
+    "id": "C7-craft-open-en",
+    "status": "PASS",
+    "note": "",
+    "ms": 36308
+  },
+  {
+    "id": "C9-story-en",
+    "status": "PASS",
+    "note": "lanternLit=true",
+    "ms": 47518
+  },
+  {
+    "id": "C7b-campfire-en",
+    "status": "BLOCKED",
+    "note": "craft UI path did not place (may need build aim)",
+    "ms": 57664
+  },
+  {
+    "id": "C10-village-en",
+    "status": "PASS",
+    "note": "dialog open via Action",
+    "ms": 61891
+  },
+  {
+    "id": "C11-trade-en",
+    "status": "PASS",
+    "note": "tab=trade",
+    "ms": 65043
+  },
+  {
+    "id": "C12-capture-hud-en",
+    "status": "PASS",
+    "note": "{\"aim\":true,\"fire\":true}",
+    "ms": 66604
+  },
+  {
+    "id": "C14-save-en",
+    "status": "PASS",
+    "note": "{\"ok\":true,\"via\":\"autosave\"}",
+    "ms": 67103
+  },
+  {
+    "id": "C0-entry-ru",
+    "status": "PASS",
+    "note": "title→dad→offline",
+    "ms": 72025
+  },
+  {
+    "id": "C2-tutorial-ru",
+    "status": "PASS",
+    "note": "",
+    "ms": 85234
+  },
+  {
+    "id": "C3-goal-pin-ru",
+    "status": "PASS",
+    "note": "goal=campfire pins=0",
+    "ms": 85635
+  },
+  {
+    "id": "C5-gather-ru",
+    "status": "PASS",
+    "note": "pile drops=1",
+    "ms": 95851
+  },
+  {
+    "id": "C6-pickup-ru",
+    "status": "PASS",
+    "note": "wood 24→25",
+    "ms": 98898
+  },
+  {
+    "id": "C7-craft-open-ru",
+    "status": "PASS",
+    "note": "",
+    "ms": 102669
+  },
+  {
+    "id": "C9-story-ru",
+    "status": "PASS",
+    "note": "lanternLit=true",
+    "ms": 113791
+  },
+  {
+    "id": "C7b-campfire-ru",
+    "status": "BLOCKED",
+    "note": "craft UI path did not place (may need build aim)",
+    "ms": 123370
+  },
+  {
+    "id": "C10-village-ru",
+    "status": "PASS",
+    "note": "dialog open via Action",
+    "ms": 127876
+  },
+  {
+    "id": "C11-trade-ru",
+    "status": "PASS",
+    "note": "tab=trade",
+    "ms": 130908
+  },
+  {
+    "id": "C12-capture-hud-ru",
+    "status": "PASS",
+    "note": "{\"aim\":true,\"fire\":true}",
+    "ms": 132463
+  },
+  {
+    "id": "C14-save-ru",
+    "status": "PASS",
+    "note": "{\"ok\":true,\"via\":\"autosave\"}",
+    "ms": 132769
+  }
+]

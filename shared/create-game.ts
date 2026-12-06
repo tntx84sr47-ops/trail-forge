@@ -45,7 +45,7 @@ import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTa
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
-import { nearStation, nextPinnedGoal } from './hints.ts';
+import { defaultGoalId, nearStation, nextPinnedGoal } from './hints.ts';
 import { recipeIcon, recipeOutputId, recipeSingle, recipeTime, CRAFT_QUEUE_MAX, CRAFT_BATCH_MAX } from './craft.ts';
 import { BALANCE, levelStats } from './balance.ts';
 import type { GearSlot } from './types.ts';
@@ -2583,7 +2583,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.craftGoalId = cmd.goalId;
           break;
         case 'cycleCraftGoal':
-          state.craftGoalId = nextPinnedGoal(state);
+          // GX3: first tap pins the implied first-hour goal (campfire); later taps walk the list.
+          // Previously nextPinnedGoal skipped past the default and left new players without a wood/stone pin.
+          state.craftGoalId = state.craftGoalId ? nextPinnedGoal(state) : defaultGoalId(state);
           break;
         case 'setCraftMapGoal': {
           state.craftGoalId = cmd.recipeId;

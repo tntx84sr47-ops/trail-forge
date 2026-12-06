@@ -115,10 +115,12 @@ describe('A1 hintsFor craft clouds', () => {
     const g = createGame({ seed: 1 });
     g.state.craftGoalId = null;
     g.command({ type: 'cycleCraftGoal' });
-    expect(g.state.craftGoalId).toBeTruthy();
+    // GX3: first cycle pins the implied default (campfire), does not skip to tent
+    expect(g.state.craftGoalId).toBe('campfire');
     const first = g.state.craftGoalId;
     g.command({ type: 'cycleCraftGoal' });
     expect(g.state.craftGoalId).not.toBe(first);
+    expect(g.state.craftGoalId).toBe('tent');
     expect((PROGRESSION_GOALS as readonly string[]).includes(String(g.state.craftGoalId))).toBe(true);
   });
 

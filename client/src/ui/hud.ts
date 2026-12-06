@@ -373,6 +373,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     tutDismissed = true;
     tutVisible = false;
     tutorialEl.hidden = true;
+    // GX3: pin the first homestead goal so wood/stone world markers appear after onboarding.
+    if (!game.state.craftGoalId) game.command({ type: 'setCraftGoal', goalId: 'campfire' });
   }
   function applyTutStep() {
     const step = tutSteps[Math.min(tutIdx, tutSteps.length - 1)]!;

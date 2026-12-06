@@ -138,6 +138,8 @@ test('H11: world markers only for a real goal (quest village / pinned craft reso
     const tf = (window as any).__tf;
     tf.goVillageCenter('lakeside');
     tf.state.inventory.length = 0;
+    // GX3 tutorial dismiss soft-pins campfire; clear it so this case still proves "no pin → no markers".
+    tf.command({ type: 'setCraftGoal', goalId: null });
   });
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => ({ q: (window as any).__tf.state.activeQuest, g: (window as any).__tf.state.craftGoalId }))).toEqual({ q: null, g: null });
@@ -198,6 +200,7 @@ test('H11: world markers only for a real goal (quest village / pinned craft reso
     const tf = (window as any).__tf;
     tf.goCamp();
     tf.state.inventory.length = 0;
+    tf.command({ type: 'setCraftGoal', goalId: null });
   });
   await page.waitForTimeout(800);
   expect((await markers()).pins + (await markers()).edges).toBe(0);

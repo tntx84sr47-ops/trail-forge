@@ -2002,3 +2002,7 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | GX2 `b7e0520f`+: multi-viewport panel matrix PASS 24/24 (956×440, 844×390, 390×844 × 8 panels). Suggestions: RU locale matrix next; family/trader/exch full-bleed sheets onto `--tf-safe-*`.
 
 - 2026-12-06 | Grok | GX2 continues: `--tf-sheet-top/bottom` for site/board/book/pack/crate + phone family/trader/exch/steal/parcel/gear; RU panel matrix PASS 8/8 (`scripts/gx2-panel-matrix-ru.mjs`, titles like Управление/Чат). Suggestions: optional Q1 pin/scene token pass; freeze package for Lead review with GX1.
+
+- 2026-12-06 | Grok | GX2 frozen `864e8c0b` (Q1 pin/scene/reading + pack-pin bottoms tokenized). GX3 started on `cursor/gx3-first-hour-d20c`: checkpoint map `docs/qa/GX3-FIRST-HOUR.md`; fixed first-hour dead end — `cycleCraftGoal` from null now pins campfire (was skipping to tent) + tutorial dismiss soft-pins campfire for wood/stone markers; route harness `scripts/gx3-first-hour-route.mjs` (real CDP actions). Suggestions: Lead review GX1+GX2; continue GX3 village/trade/capture/resume legs + EN/RU evidence on this branch.
+
+- 2026-12-06 | Grok | GX3 EN+RU route evidence: C0/C2/C3/C5/C6/C7/C9/C10/C11/C12/C14 PASS; C7b campfire place BLOCKED (build-aim → GX4). Artifacts `docs/qa/gx3-route.json` + `/opt/cursor/artifacts/gx3-*.png`. Next: Family/child twin + title Continue resume + live capture calm. Suggestions: Lead merge GX1 for Pages; keep GX3 off main.
