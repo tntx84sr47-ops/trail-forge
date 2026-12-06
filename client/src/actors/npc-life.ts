@@ -240,5 +240,6 @@ export function npcLife(
   j.armR.shoulder.rotation.set(sRx, sRy, sRz);
   j.armL.elbow.rotation.x = eLx;
   j.armR.elbow.rotation.x = eRx;
-  return { look: s.look, greetStarted };
+  m.userData.greetStarted = greetStarted; // G207 hook; retain the public numeric yaw return
+  return s.look;
 }
