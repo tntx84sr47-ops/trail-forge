@@ -112,6 +112,8 @@ export function soundGain(n:SoundName):number {
   if(n==='eat'||n==='drink')return .88;
   // G289: demolish crash presence
   if(n==='demolish')return .9;
+  // G290: place-build thud presence
+  if(n==='build')return .88;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

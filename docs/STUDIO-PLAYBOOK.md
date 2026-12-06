@@ -241,7 +241,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 98. ~~G287~~ hurt presence gain **DONE**  
 99. ~~G288~~ eat/drink presence gain **DONE**  
 100. ~~G289~~ demolish presence gain **DONE**  
-101. **G290** next Phase D polish — next
+101. ~~G290~~ build place presence gain **DONE**  
+102. **G291** next Phase D polish — next
 
 ---
 
