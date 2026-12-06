@@ -154,52 +154,52 @@ export function soundGain(n:SoundName):number {
   if(n==='bed-cicadas')return .82;
   // G319/G551/G618/G640: night bed cicada/chirp presence under compressor
   if(n.startsWith('bed-'))return .78;
-  // G352/G541/G601: tension pad above day/night pads for combat readability
-  if(n==='music-pad-tension')return .66;
-  // G359/G548/G602: warm/sunset pads a notch above day floor
-  if(n==='music-pad-warm'||n==='music-pad-sunset')return .62;
-  // G372/G548/G602: focus/water/rain pads a notch above day floor
-  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .62;
-  // G403/G548/G602: night pad a notch above day floor (campfire travel)
-  if(n==='music-pad-night')return .62;
-  // G453/G549/G602: day pad a hair above generic pad floor (travel readability)
-  if(n==='music-pad-day')return .6;
+  // G352/G541/G601/G651: tension pad above day/night pads for combat readability
+  if(n==='music-pad-tension')return .68;
+  // G359/G548/G602/G652: warm/sunset pads a notch above day floor
+  if(n==='music-pad-warm'||n==='music-pad-sunset')return .64;
+  // G372/G548/G602/G652: focus/water/rain pads a notch above day floor
+  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .64;
+  // G403/G548/G602/G652: night pad a notch above day floor (campfire travel)
+  if(n==='music-pad-night')return .64;
+  // G453/G549/G602/G652: day pad a hair above generic pad floor (travel readability)
+  if(n==='music-pad-day')return .62;
   // G320/G482/G530/G568/G621/G641: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .74;
-  // G353/G542/G610: fear call above fauna floor
-  if(n==='animal-fear')return .82;
-  // G380/G542/G610: wolf howl above fauna floor (night travel fantasy)
-  if(n==='animal-wolf')return .82;
-  // G393/G542/G610: crocodile growl above fauna floor
-  if(n==='animal-crocodile')return .82;
-  // G413/G540b/G610: frog croak a notch above forest fauna (shore night)
-  if(n==='animal-frog')return .8;
-  // G414/G540b/G610: manatee call a notch above forest fauna (calm water)
-  if(n==='animal-manatee')return .8;
-  // G424/G540b/G610: osprey cry a notch above forest fauna (coast travel)
-  if(n==='animal-osprey')return .8;
-  // G432/G540b/G610: crane call a notch above forest fauna (wetland)
-  if(n==='animal-crane')return .8;
-  // G433/G540b/G610: heron call a notch above forest fauna (shore)
-  if(n==='animal-heron')return .8;
-  // G434/G540b/G610: peacock call a notch above forest fauna (village)
-  if(n==='animal-peacock')return .8;
-  // G442/G540b/G610: flamingo call a notch above forest fauna (wetland)
-  if(n==='animal-flamingo')return .8;
-  // G443/G540b/G610: pelican call a notch above forest fauna (shore)
-  if(n==='animal-pelican')return .8;
-  // G444/G540b/G610: ibis call a notch above forest fauna (marsh)
-  if(n==='animal-ibis')return .8;
-  // G448/G540b/G610: spoonbill call a notch above forest fauna (marsh)
-  if(n==='animal-spoonbill')return .8;
-  // G449/G540/G619: lizard rustle a notch above fauna floor
-  if(n==='animal-lizard')return .78;
-  // G450/G540/G619: bird chirp a notch above fauna floor
-  if(n==='animal-bird')return .78;
-  // G454/G540/G619: deer call a notch above fauna floor (forest travel)
-  if(n==='animal-deer')return .78;
-  // G499/G552/G620: animal-small a notch above fauna floor
-  if(n==='animal-small')return .76;
+  // G353/G542/G610/G650: fear call above fauna floor
+  if(n==='animal-fear')return .84;
+  // G380/G542/G610/G650: wolf howl above fauna floor (night travel fantasy)
+  if(n==='animal-wolf')return .84;
+  // G393/G542/G610/G650: crocodile growl above fauna floor
+  if(n==='animal-crocodile')return .84;
+  // G413/G540b/G610/G650: frog croak a notch above forest fauna (shore night)
+  if(n==='animal-frog')return .82;
+  // G414/G540b/G610/G650: manatee call a notch above forest fauna (calm water)
+  if(n==='animal-manatee')return .82;
+  // G424/G540b/G610/G650: osprey cry a notch above forest fauna (coast travel)
+  if(n==='animal-osprey')return .82;
+  // G432/G540b/G610/G650: crane call a notch above forest fauna (wetland)
+  if(n==='animal-crane')return .82;
+  // G433/G540b/G610/G650: heron call a notch above forest fauna (shore)
+  if(n==='animal-heron')return .82;
+  // G434/G540b/G610/G650: peacock call a notch above forest fauna (village)
+  if(n==='animal-peacock')return .82;
+  // G442/G540b/G610/G650: flamingo call a notch above forest fauna (wetland)
+  if(n==='animal-flamingo')return .82;
+  // G443/G540b/G610/G650: pelican call a notch above forest fauna (shore)
+  if(n==='animal-pelican')return .82;
+  // G444/G540b/G610/G650: ibis call a notch above forest fauna (marsh)
+  if(n==='animal-ibis')return .82;
+  // G448/G540b/G610/G650: spoonbill call a notch above forest fauna (marsh)
+  if(n==='animal-spoonbill')return .82;
+  // G449/G540/G619/G648: lizard rustle a notch above fauna floor
+  if(n==='animal-lizard')return .8;
+  // G450/G540/G619/G648: bird chirp a notch above fauna floor
+  if(n==='animal-bird')return .8;
+  // G454/G540/G619/G648: deer call a notch above fauna floor (forest travel)
+  if(n==='animal-deer')return .8;
+  // G499/G552/G620/G649: animal-small a notch above fauna floor
+  if(n==='animal-small')return .78;
   // G323/G562/G630: fauna call presence under compressor
   if(n.startsWith('animal-'))return .74;
   // G324/G518/G611: footstep presence above hoof floor (mounted stays quieter)

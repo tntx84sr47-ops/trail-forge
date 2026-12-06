@@ -1606,3 +1606,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G641 DONE. music-melody/percussion soundGain 0.74. vitest g641. Next: G642.
 
 - 2026-12-06 | Grok | G642 DONE. thunder 0.6 / heartbeat 0.52. vitest g642. Next: G643.
+
+- 2026-12-06 | Grok | G643 DONE. Phone icon-btn .gi compact. vitest g643. Next: G644.
+
+- 2026-12-06 | Grok | G644 DONE. Phone hb .gi denser. vitest g644. Next: G645.
+
+- 2026-12-06 | Grok | G645 DONE. Phone cell .gi denser. vitest g645. Next: G646.
+
+- 2026-12-06 | Grok | G646 DONE. Phone wp-ico .gi compact. vitest g646. Next: G647.
+
+- 2026-12-06 | Grok | G647 DONE. Phone cs-make/goal/map .gi denser. vitest g647. Next: G648.
+
+- 2026-12-06 | Grok | G648 DONE. deer/lizard/bird soundGain 0.8. vitest g648. Next: G649.
+
+- 2026-12-06 | Grok | G649 DONE. animal-small soundGain 0.78. vitest g649. Next: G650.
+
+- 2026-12-06 | Grok | G650 DONE. wetland fauna 0.82 / threat 0.84. vitest g650. Next: G651.
+
+- 2026-12-06 | Grok | G651 DONE. music-pad-tension soundGain 0.68. vitest g651. Next: G652.
+
+- 2026-12-06 | Grok | G652 DONE. travel pads warm 0.64 / day 0.62. vitest g652. Next: G653.

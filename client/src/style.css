@@ -1724,16 +1724,36 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .gi { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.28em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .orb-ico .gi { width: 40px; height: 40px; vertical-align: middle; }
 .wp-ico .gi { width: 30px; height: 30px; vertical-align: middle; }
+/* G646: phone — world-prompt glyph compact */
+@media (max-width: 420px) {
+  .wp-ico .gi { width: 26px; height: 26px; }
+}
 .cs-hero .gi, .ic-ico .gi { width: 38px; height: 38px; }
 .cell .gi { width: 30px; height: 30px; display: block; margin: 0 auto 2px; }
+/* G645: phone — inventory cell glyph denser */
+@media (max-width: 420px) {
+  .cell .gi { width: 26px; height: 26px; }
+}
 .hb .gi { width: 28px; height: 28px; vertical-align: middle; }
+/* G644: phone — hotbar glyph denser */
+@media (max-width: 420px) {
+  .hb .gi { width: 24px; height: 24px; }
+}
 .toast-item .gi { width: 1.3em; height: 1.3em; }
 /* G636: phone — toast glyph a notch larger for glanceability */
 @media (max-width: 420px) {
   .toast-item .gi { width: 1.45em; height: 1.45em; }
 }
 .icon-btn .gi { width: 28px; height: 28px; vertical-align: middle; }
+/* G643: phone — top-action icon glyphs compact */
+@media (max-width: 420px) {
+  .icon-btn .gi { width: 24px; height: 24px; }
+}
 .cs-make .gi, .cs-goal .gi, .cs-map .gi { width: 22px; height: 22px; vertical-align: middle; }
+/* G647: phone — craft make/goal/map glyphs denser */
+@media (max-width: 420px) {
+  .cs-make .gi, .cs-goal .gi, .cs-map .gi { width: 20px; height: 20px; }
+}
 .craft-chip .gi { width: 16px; height: 16px; }
 
 #fire-glow {

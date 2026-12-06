@@ -594,7 +594,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 451. ~~G640~~ bed floor presence **DONE**  
 452. ~~G641~~ music lead presence **DONE**  
 453. ~~G642~~ thunder/heartbeat presence **DONE**  
-454. **G643** next Phase D polish — next
+454. ~~G643~~ phone icon-btn gi CSS **DONE**  
+455. ~~G644~~ phone hb gi CSS **DONE**  
+456. ~~G645~~ phone cell gi CSS **DONE**  
+457. ~~G646~~ phone wp-ico gi CSS **DONE**  
+458. ~~G647~~ phone cs-make gi CSS **DONE**  
+459. ~~G648~~ deer/lizard/bird presence **DONE**  
+460. ~~G649~~ animal-small presence **DONE**  
+461. ~~G650~~ wetland/threat fauna presence **DONE**  
+462. ~~G651~~ tension pad presence **DONE**  
+463. ~~G652~~ travel pads presence **DONE**  
+464. **G653** next Phase D polish — next
 
 ---
 

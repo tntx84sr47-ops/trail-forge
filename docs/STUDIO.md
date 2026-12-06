@@ -485,7 +485,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 451. ~~G640~~ Bed floor presence **DONE**
 452. ~~G641~~ Music lead presence **DONE**
 453. ~~G642~~ Thunder/heartbeat presence **DONE**
-454. **G643** Next Phase D polish — next
+454. ~~G643~~ Phone icon-btn gi CSS **DONE**
+455. ~~G644~~ Phone hb gi CSS **DONE**
+456. ~~G645~~ Phone cell gi CSS **DONE**
+457. ~~G646~~ Phone wp-ico gi CSS **DONE**
+458. ~~G647~~ Phone cs-make gi CSS **DONE**
+459. ~~G648~~ Deer/lizard/bird presence **DONE**
+460. ~~G649~~ Animal-small presence **DONE**
+461. ~~G650~~ Wetland/threat fauna presence **DONE**
+462. ~~G651~~ Tension pad presence **DONE**
+463. ~~G652~~ Travel pads presence **DONE**
+464. **G653** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
