@@ -38,9 +38,9 @@ export class Sfx {
       if(st.player.mounted&&!this.previousMounted){this.play('horse-mount');this.play('horse-snort');}
       // G160: Dash whoosh when dashT arms (ArcheAge-style mount punch)
       if(dashT>0&&this.previousDashT<=0)this.play('horse-dash');
-      // G216: haul approach near / deliver-ready stings
+      // G216/G222: haul approach near / deliver-ready stings + soft haptic
       const approach=packApproachSound(this.previousPackPhase,packPhase);
-      if(approach)this.play(approach);
+      if(approach){this.play(approach);haptics.pulse('pack');}
       if(st.panel!==this.previousPanel)this.play(st.panel?(this.previousPanel?'ui-tab':'ui-open'):'ui-close');
     }
     this.initialized=true;this.previousLevel=st.vitals.level;this.previousAnim=st.player.anim;this.previousWater=st.player.inWater;this.previousMounted=st.player.mounted;this.previousPanel=st.panel;this.previousDashT=dashT;this.previousPackPhase=packPhase;

@@ -1,5 +1,13 @@
-export type HapticReason='hit'|'craft'|'tree'|'capture'|'level';
-const PATTERNS:Record<HapticReason,number|number[]>={hit:12,craft:[12,24,18],tree:[18,30,12],capture:[12,25,12,25,18],level:[16,30,20]};
+export type HapticReason='hit'|'craft'|'tree'|'capture'|'level'|'pack';
+const PATTERNS:Record<HapticReason,number|number[]>={
+  hit:12,
+  craft:[12,24,18],
+  tree:[18,30,12],
+  capture:[12,25,12,25,18],
+  level:[16,30,20],
+  // G222: soft double-tap when haul enters near / ready
+  pack:[10,40,14],
+};
 export function hapticAllowed(battery:boolean,reduced:boolean,enabled:boolean,supported:boolean):boolean{return !battery&&!reduced&&enabled&&supported;}
 export class Haptics{
   private battery=false;private reduced=false;private enabled=false;private last=-Infinity;
