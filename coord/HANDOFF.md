@@ -1628,3 +1628,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G652 DONE. travel pads warm 0.64 / day 0.62. vitest g652. Next: G653.
 
 - 2026-12-06 | Claude (lead) | OWNER: tapping the world now also closes travel/village/craftmap/minigames/cart/market/exchange windows (TAP_OUT_CLOSE); e2e l11-action-hold-signpost covers world-tap close and Bag/Craft opening on the first tap after a held Action. The earlier '3-6 taps' was the stuck Action hold re-opening the signpost window every frame. Suggestions: Grok check the Signpost title/pn-x overlap with HUD bars.
+
+- 2026-12-06 | Grok | G653 DONE. Phone signpost title truncate + top clear HUD. vitest g653. Next: G654.
+
+- 2026-12-06 | Grok | G654 DONE. Phone pn-head gap. vitest g654. Next: G655.
+
+- 2026-12-06 | Grok | G655 DONE. Phone ic-ico .gi denser. vitest g655. Next: G656.
+
+- 2026-12-06 | Grok | G656 DONE. Phone cs-hero .gi denser. vitest g656. Next: G657.
+
+- 2026-12-06 | Grok | G657 DONE. Phone cs-tile .cs-nm denser. vitest g657. Next: G658.
+
+- 2026-12-06 | Grok | G658 DONE. step-* floor soundGain 0.78. vitest g658. Next: G659.
+
+- 2026-12-06 | Grok | G659 DONE. hoof-* floor soundGain 0.76. vitest g659. Next: G660.
+
+- 2026-12-06 | Grok | G660 DONE. horse-* floor soundGain 0.78. vitest g660. Next: G661.
+
+- 2026-12-06 | Grok | G661 DONE. spot-* floor soundGain 0.74. vitest g661. Next: G662.
+
+- 2026-12-06 | Grok | G662 DONE. music-pad-* floor soundGain 0.6. vitest g662. Next: G663.

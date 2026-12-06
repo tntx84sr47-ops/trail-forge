@@ -495,7 +495,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 461. ~~G650~~ Wetland/threat fauna presence **DONE**
 462. ~~G651~~ Tension pad presence **DONE**
 463. ~~G652~~ Travel pads presence **DONE**
-464. **G653** Next Phase D polish — next
+464. ~~G653~~ Phone signpost pn-head CSS **DONE**
+465. ~~G654~~ Phone pn-head gap CSS **DONE**
+466. ~~G655~~ Phone ic-ico gi CSS **DONE**
+467. ~~G656~~ Phone cs-hero gi CSS **DONE**
+468. ~~G657~~ Phone cs-tile nm CSS **DONE**
+469. ~~G658~~ Step floor presence **DONE**
+470. ~~G659~~ Hoof floor presence **DONE**
+471. ~~G660~~ Horse floor presence **DONE**
+472. ~~G661~~ Spot floor presence **DONE**
+473. ~~G662~~ Music-pad floor presence **DONE**
+474. **G663** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

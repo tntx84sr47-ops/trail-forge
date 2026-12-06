@@ -1269,6 +1269,10 @@ html, body, #app, #hud, #game-canvas {
 .pn-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pn-head h3, .pn-head h1 { margin: 0; }
 .pn-x { min-width: 44px; min-height: 44px; font-size: 20px; line-height: 1; }
+/* G654: phone — panel head gap so title and ✕ do not collide */
+@media (max-width: 420px) {
+  .pn-head { gap: 10px; }
+}
 .pn-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
 .pn-foot { flex: 0 0 auto; display: flex; gap: 8px; justify-content: flex-end; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.14); }
 .pn-foot button { min-height: 44px; min-width: 104px; }
@@ -1350,6 +1354,19 @@ button.squish { scale: .9; }
     min-height: 48px;
     position: relative;
     z-index: 2;
+  }
+}
+/* G653: phone — signpost/generic panel title truncates so pn-x clears HUD bars */
+@media (max-width: 420px), (max-height: 500px) {
+  .panel[data-gen="1"] {
+    top: max(58px, calc(env(safe-area-inset-top) + 48px));
+    max-height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  }
+  .panel[data-gen="1"] .pn-head h3 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 /* G378: phone — travel rows compact for thumb reach */
@@ -1699,6 +1716,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 @media (max-width: 420px) {
   .craft-sheet .cs-tile .cs-ico { font-size: 24px; }
 }
+/* G657: phone — craft tile name denser under icon */
+@media (max-width: 420px) {
+  .craft-sheet .cs-tile .cs-nm { font-size: 11px; }
+}
 
 /* craft-in-progress chip on the HUD 🔨 button when the menu is closed */
 .icon-btn[data-act="craft"] { position: relative; overflow: visible; }
@@ -1729,6 +1750,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
   .wp-ico .gi { width: 26px; height: 26px; }
 }
 .cs-hero .gi, .ic-ico .gi { width: 38px; height: 38px; }
+/* G655/G656: phone — craft hero + inv card glyphs denser */
+@media (max-width: 420px) {
+  .cs-hero .gi, .ic-ico .gi { width: 32px; height: 32px; }
+}
 .cell .gi { width: 30px; height: 30px; display: block; margin: 0 auto 2px; }
 /* G645: phone — inventory cell glyph denser */
 @media (max-width: 420px) {

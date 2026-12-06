@@ -604,7 +604,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 461. ~~G650~~ wetland/threat fauna presence **DONE**  
 462. ~~G651~~ tension pad presence **DONE**  
 463. ~~G652~~ travel pads presence **DONE**  
-464. **G653** next Phase D polish — next
+464. ~~G653~~ phone signpost pn-head CSS **DONE**  
+465. ~~G654~~ phone pn-head gap CSS **DONE**  
+466. ~~G655~~ phone ic-ico gi CSS **DONE**  
+467. ~~G656~~ phone cs-hero gi CSS **DONE**  
+468. ~~G657~~ phone cs-tile nm CSS **DONE**  
+469. ~~G658~~ step floor presence **DONE**  
+470. ~~G659~~ hoof floor presence **DONE**  
+471. ~~G660~~ horse floor presence **DONE**  
+472. ~~G661~~ spot floor presence **DONE**  
+473. ~~G662~~ music-pad floor presence **DONE**  
+474. **G663** next Phase D polish — next
 
 ---
 

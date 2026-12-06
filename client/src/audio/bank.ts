@@ -148,8 +148,8 @@ export function soundGain(n:SoundName):number {
   if(n==='spot-shore')return .78;
   // G404/G538/G609/G639: campfire spot a notch above generic diegetic spots
   if(n==='spot-fire')return .78;
-  // G318/G550/G628: diegetic spot ambience presence under compressor
-  if(n.startsWith('spot-'))return .72;
+  // G318/G550/G628/G661: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .74;
   // G460/G539/G551/G618/G640: bed cicadas a notch above bed-night floor
   if(n==='bed-cicadas')return .82;
   // G319/G551/G618/G640: night bed cicada/chirp presence under compressor
@@ -202,14 +202,14 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-small')return .78;
   // G323/G562/G630: fauna call presence under compressor
   if(n.startsWith('animal-'))return .74;
-  // G324/G518/G611: footstep presence above hoof floor (mounted stays quieter)
-  if(n.startsWith('step-'))return .76;
-  // G337/G571/G629: music pads a notch louder under the compressor (leads stay above)
-  if(n.startsWith('music-pad-'))return .58;
-  // G338/G528/G611: hoof presence under compressor (still below step + living-mount specials)
-  if(n.startsWith('hoof-'))return .74;
-  // G341/G532/G612: generic horse-* floor above hoof (specials stay louder via early returns)
-  if(n.startsWith('horse-'))return .76;
+  // G324/G518/G611/G658: footstep presence above hoof floor (mounted stays quieter)
+  if(n.startsWith('step-'))return .78;
+  // G337/G571/G629/G662: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .6;
+  // G338/G528/G611/G659: hoof presence under compressor (still below step + living-mount specials)
+  if(n.startsWith('hoof-'))return .76;
+  // G341/G532/G612/G660: generic horse-* floor above hoof (specials stay louder via early returns)
+  if(n.startsWith('horse-'))return .78;
   // G193/G572: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .5;
   // G631: default toast / untagged SFX floor under compressor
