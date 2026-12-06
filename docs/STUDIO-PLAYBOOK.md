@@ -191,7 +191,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 48. ~~G237~~ map-v2 liveops pulse **DONE**  
 49. ~~G238~~ pack load/deliver presence gain **DONE**  
 50. ~~G239~~ pack cancel presence gain **DONE**  
-51. **G240** next Phase D polish — next
+51. ~~G240~~ phone pack-pin CSS **DONE**  
+52. **G241** next Phase D polish — next
 
 ---
 
