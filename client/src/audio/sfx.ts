@@ -56,7 +56,8 @@ export class Sfx {
       // G223/G228: living-mount hungry / slowed edge snort + soft haptic
       const living=livingWarnSound(this.previousLivingWarn,livingWarn);
       if(living){this.play(living);haptics.pulse('horse');}
-      if(st.panel!==this.previousPanel)this.play(st.panel?(this.previousPanel?'ui-tab':'ui-open'):'ui-close');
+      // G349/G350: panel open / tab / close → soft hit haptic with UI chrome
+      if(st.panel!==this.previousPanel){this.play(st.panel?(this.previousPanel?'ui-tab':'ui-open'):'ui-close');haptics.pulse('hit');}
     }
     this.initialized=true;this.previousLevel=st.vitals.level;this.previousAnim=st.player.anim;this.previousWater=st.player.inWater;this.previousMounted=st.player.mounted;this.previousPanel=st.panel;this.previousDashT=dashT;this.previousPackPhase=packPhase;this.previousLivingWarn=livingWarn;
     const now=audioEngine.ctx?.currentTime??0;
@@ -83,10 +84,10 @@ export class Sfx {
     if(ev.type==='gatherHit'){if(ev.kind==='tree'&&ev.felled){this.play('tree-fall',pos);screenFeel.trigger('tree');haptics.pulse('tree');}else haptics.pulse('hit');}
     else if(ev.type==='craft'){this.completedCraft=true;haptics.pulse('craft');}
     else if(ev.type==='capture')haptics.pulse('capture');
-    // G251/G252: haul load / deliver / sold / cancel toast → pack haptic
-    else if(ev.type==='toast'&&(ev.key==='toast.pack_loaded'||ev.key==='toast.pack_delivered'||ev.key==='toast.pack_sold'||ev.key==='toast.pack_cancelled'))haptics.pulse('pack');
-    // G253/G254/G263/G272: living-mount care / summon / mode / dash toast → horse haptic
-    else if(ev.type==='toast'&&(ev.key==='toast.horse_fed'||ev.key==='toast.horse_fed_full'||ev.key==='toast.horse_hurt'||ev.key==='toast.horse_downed'||ev.key==='toast.horse_summon'||ev.key==='toast.horse_ready'||ev.key==='toast.horse_dismiss'||ev.key==='toast.horse_follow'||ev.key==='toast.horse_stay'||ev.key==='toast.horse_dash'))haptics.pulse('horse');
+    // G251/G252/G347: haul load / deliver / sold / cancel / already/none/far toast → pack haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.pack_loaded'||ev.key==='toast.pack_delivered'||ev.key==='toast.pack_sold'||ev.key==='toast.pack_cancelled'||ev.key==='toast.pack_already'||ev.key==='toast.pack_none'||ev.key==='toast.pack_far'||ev.key==='toast.pack_ready'))haptics.pulse('pack');
+    // G253/G254/G263/G272/G348: living-mount care / summon / mode / dash / bag / far toast → horse haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.horse_fed'||ev.key==='toast.horse_fed_full'||ev.key==='toast.horse_hurt'||ev.key==='toast.horse_downed'||ev.key==='toast.horse_summon'||ev.key==='toast.horse_ready'||ev.key==='toast.horse_dismiss'||ev.key==='toast.horse_follow'||ev.key==='toast.horse_stay'||ev.key==='toast.horse_dash'||ev.key==='toast.horse_far'||ev.key==='toast.horse_feed_bad'||ev.key==='toast.horse_dash_no'||ev.key==='toast.horse_bag_put'||ev.key==='toast.horse_bag_take'||ev.key==='toast.horse_bag_heavy'||ev.key==='toast.horse_bag_full'||ev.key==='toast.horse_bag_need'))haptics.pulse('horse');
     // G259: seasonal liveops toast → soft calendar haptic with chime
     else if(ev.type==='toast'&&ev.key==='toast.seasonal')haptics.pulse('liveops');
     // G274: quest done / skill-up toast → level haptic with goal/skill dings
@@ -95,8 +96,8 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.eat'||ev.key==='toast.drink'))haptics.pulse('hit');
     // G326: capture toast → capture haptic (pairs with net/lasso sting)
     else if(ev.type==='toast'&&ev.key==='toast.capture')haptics.pulse('capture');
-    // G327: travel arrived toast → pack haptic (region arrive travel fantasy)
-    else if(ev.type==='toast'&&ev.key==='toast.travel_arrived')haptics.pulse('pack');
+    // G327/G346: travel arrived / signpost open toast → pack haptic (travel fantasy)
+    else if(ev.type==='toast'&&(ev.key==='toast.travel_arrived'||ev.key==='toast.travel_open'))haptics.pulse('pack');
     // G328: craft done / crafted toast → craft haptic
     else if(ev.type==='toast'&&(ev.key==='toast.craft_done'||ev.key==='toast.crafted'||ev.key==='toast.crafted_grade'))haptics.pulse('craft');
     // G331: demolished toast → tree haptic (heavy crash)

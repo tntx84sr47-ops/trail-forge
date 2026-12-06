@@ -1011,3 +1011,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G344 DONE. denial toasts hit haptic. vitest g344. Next: G345.
 
 - 2026-12-06 | Grok | G345 DONE. low-hp-heartbeat soundGain 0.28. vitest g345. Next: G346.
+
+- 2026-12-06 | Grok | G346 DONE. travel_open toast pack haptic. vitest g346. Next: G347.
+
+- 2026-12-06 | Grok | G347 DONE. pack_already/none/far/ready toast pack haptic. vitest g347. Next: G348.
+
+- 2026-12-06 | Grok | G348 DONE. horse bag/far toast horse haptic. vitest g348. Next: G349.
+
+- 2026-12-06 | Grok | G349 DONE. panel edge hit haptic. vitest g349. Next: G350.
+
+- 2026-12-06 | Grok | G350 DONE. panel ui-open/tab/close + haptic. vitest g350. Next: G351.

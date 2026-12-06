@@ -188,7 +188,12 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 154. ~~G343~~ Craft queued haptic **DONE**
 155. ~~G344~~ Denial toast haptic **DONE**
 156. ~~G345~~ Heartbeat presence **DONE**
-157. **G346** Next Phase D polish — next
+157. ~~G346~~ Travel-open toast haptic **DONE**
+158. ~~G347~~ Pack deny/ready toast haptic **DONE**
+159. ~~G348~~ Horse bag toast haptic **DONE**
+160. ~~G349~~ Panel edge haptic **DONE**
+161. ~~G350~~ Panel UI chrome haptic **DONE**
+162. **G351** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

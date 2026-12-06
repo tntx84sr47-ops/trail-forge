@@ -297,7 +297,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 154. ~~G343~~ craft queued haptic **DONE**  
 155. ~~G344~~ denial toast haptic **DONE**  
 156. ~~G345~~ heartbeat presence **DONE**  
-157. **G346** next Phase D polish — next
+157. ~~G346~~ travel-open toast haptic **DONE**  
+158. ~~G347~~ pack deny/ready toast haptic **DONE**  
+159. ~~G348~~ horse bag toast haptic **DONE**  
+160. ~~G349~~ panel edge haptic **DONE**  
+161. ~~G350~~ panel UI chrome haptic **DONE**  
+162. **G351** next Phase D polish — next
 
 ---
 
