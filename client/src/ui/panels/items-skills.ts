@@ -5,6 +5,7 @@
  */
 import type { GameState } from '@shared/types.ts';
 import { PROFESSIONS, PROF_GATHER, profProgress, type Profession } from '@shared/professions.ts';
+import { SKILL_MAX_RANK, ranksOf, skillPointsFree } from '@shared/skills.ts';
 import { t } from '../../i18n';
 import { esc } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
@@ -29,6 +30,20 @@ function effect(p: Profession, rank: number): string {
   return t('prof.fx.gather').replace('{n}', String(Math.round(rank * PROF_GATHER * 100)));
 }
 
+/**
+ * RANGED-1 R-I2: the marksman card (sling + bow), drawn like hud's skill cards; its `data-skill="marksman"` button uses
+ * hud's own spendSkill binding (the ITEMS command hook spends the point). +5 % of the ranged mastery per rank.
+ */
+export function marksmanCardHtml(st: GameState): string {
+  const me = st.player.id;
+  if (!(me in st.skills)) return '';
+  const r = ranksOf(st, me).marksman ?? 0;
+  const free = skillPointsFree(st, me);
+  const can = free > 0 && r < SKILL_MAX_RANK;
+  const pips = Array.from({ length: SKILL_MAX_RANK }, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('');
+  return `<div class="skill-list" data-items-marksman><div class="skill-card" data-branch="marksman"><span class="skill-ico">🎯</span><div class="skill-txt"><b>${esc(t('skills.branch.marksman'))}</b><small>${esc(t('skills.desc.marksman').replace('{n}', String(r * 5)))}</small><div class="skill-pips">${pips}</div></div><button type="button" class="skill-plus" data-skill="marksman" ${can ? '' : 'disabled'}>${r >= SKILL_MAX_RANK ? esc(t('skills.max')) : '+'}</button></div></div>`;
+}
+
 export function professionsHtml(st: GameState): string {
   ensureItemsCss('items-skills-css', CSS);
   const cards = PROFESSIONS.map((p) => {
@@ -37,5 +52,5 @@ export function professionsHtml(st: GameState): string {
     const lvl = pr.next === null ? t('skills.max') : `${pr.xp}/${pr.next}`;
     return `<div class="prof-card" data-prof="${p}" data-rank="${pr.rank}"><span class="pi">${ICON[p]}</span><b>${esc(t('prof.' + p))} · ${esc(t('prof.rank'))} ${pr.rank}/5</b><div class="prof-bar"><i style="width:${pct}%"></i></div><small>${esc(lvl)} · ${esc(effect(p, pr.rank))}</small></div>`;
   }).join('');
-  return `<div class="prof-box" data-items-profs><h4>${esc(t('prof.title'))}</h4><small>${esc(t('prof.note'))}</small><div class="prof-list">${cards}</div></div>`;
+  return `${marksmanCardHtml(st)}<div class="prof-box" data-items-profs><h4>${esc(t('prof.title'))}</h4><small>${esc(t('prof.note'))}</small><div class="prof-list">${cards}</div></div>`;
 }
