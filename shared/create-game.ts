@@ -21,7 +21,7 @@ import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/har
 import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
 import { throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso)
 import { rangedAim, rangedCanFire, rangedShot, rangedSpeed } from './combat/ranged.ts'; // ==== COMBAT ==== P0-4 ranged use time
-import { aimVelocity, ballisticOf, stepFlight } from './combat/ballistics.ts'; // ==== COMBAT ==== C-B3
+import { aimVelocity, ballisticOf, stepFlight, trunkHit } from './combat/ballistics.ts'; // ==== COMBAT ==== C-B3, C-B2a
 import { aimFoeAt } from './combat/aim-target.ts'; // ==== COMBAT ==== P0-5 reticle on every foe
 import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { orderGuard, tickCompanions } from './combat/companions.ts';
@@ -1289,6 +1289,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const pr = state.projectiles[i]!;
         pr.life -= dt;
         stepFlight(pr, ballisticOf(pr.tool), state.wind, dt); // ==== COMBAT ==== C-B3 per-tool drag / wind (no tool = legacy)
+        if (trunkHit(state, pr, dt, heightAt, pending)) { state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== C-B2a tree trunks stop shots
         if (pr.sling) { if (slingStone(state, pr, { events: pending, heightAt }) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== a stone: sling hit, scares animals, never captures
         let hit = !!hitMobAt(state, pr.x, pr.y, pr.z, pr.kind === 'net' ? 'net' : 'dart', { events: pending, heightAt });
         if (!hit) for (const a of state.animals) {
