@@ -59,10 +59,11 @@ export function soundGain(n:SoundName):number {
   if(n==='thunder')return .28;
   if(n==='horse-dash')return .88;
   if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .7;
-  if(n.startsWith('music-'))return .42;
-  if(n.startsWith('spot-'))return .5;
-  if(n.startsWith('animal-')||n.startsWith('bed-'))return .55;
-  if(n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('horse-'))return .62;
+  // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
+  if(n.startsWith('music-'))return .48;
+  if(n.startsWith('spot-'))return .58;
+  if(n.startsWith('animal-')||n.startsWith('bed-'))return .62;
+  if(n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('horse-'))return .65;
   return .82;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {

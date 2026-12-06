@@ -144,8 +144,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 1. ~~G190~~ building atlas impostors **DONE**  
 2. ~~G191~~ horse stamina / Dash HUD read **DONE**  
 3. ~~G192~~ harvest seasonal market quotes (food/fiber) **DONE**  
-4. **G193** quiet-hours / mix presence audit pass 2 — next  
-5. **G194** remote hero wearGear sync
+4. ~~G193~~ quiet-hours soft-cap + presence pass 2 **DONE**  
+5. **G194** remote hero wearGear sync — next
 
 ---
 

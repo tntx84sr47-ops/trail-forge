@@ -80,5 +80,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 ## Suggested order (studio-driven)
 
 1. ~~Phase B + C (G173–G189)~~ **DONE**  
-2. ~~G190–G192~~ impostors · Dash HUD · harvest market quotes **DONE**  
-3. **Phase D** G193 mix audit → G194 remote wearGear
+2. ~~G190–G193~~ impostors · Dash HUD · harvest market · quiet presence **DONE**  
+3. **Phase D** G194 remote wearGear sync — next

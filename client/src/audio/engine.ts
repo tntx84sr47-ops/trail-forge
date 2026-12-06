@@ -1,6 +1,7 @@
 import {type BedLoop} from './material';
 import {SpaceMixer} from './space';
 import {PEAK_LIMIT,SOUND_NAMES,SOUNDS,synthesize,soundGain,soundPriority,type SoundName} from './bank';
+import {quietTargetMaster} from './quiet-cap.ts';
 import {VoicePool} from './voices';
 import type {Environment} from './env';
 import {readMix,clampVolume,type AudioMix} from './mix';
@@ -80,8 +81,8 @@ export class AudioEngine {
     if(SOUNDS[n][0]<=.12)return this.store(n,v,false,synthesize(n,v));
     void this.request(n,v,false,true);return null;
   }
-  // G160: quiet hours soft-cap was 0.25 (inaudible world); 0.45 still respects parental quiet
-  private target():number{return this.muted?0:Math.min(this.master,this.quiet?.45:1);}
+  // G160/G193: quiet soft-cap (see quiet-cap.ts) — parental quiet must stay audible
+  private target():number{return quietTargetMaster({master:this.master,muted:this.muted,quiet:this.quiet});}
   configure(master:number,muted:boolean,quiet:boolean,battery:boolean,hardcore:boolean,adult=hardcore):void{
     const before=this.target();this.master=clampVolume(master,this.master);this.muted=muted;this.quiet=quiet;this.hardcore=hardcore;this.adult=adult;if(!adult)this.voices.stopName('low-hp-heartbeat');
     if(battery&&!this.battery){for(const n of SOUND_NAMES)if(n.startsWith('music-pad-')){const b=this.buffers.get(n);if(b)b.length=1;}}this.battery=battery;this.voices.setLimit((battery?4:8)-this.bedCount);if(!hardcore){this.voices.stopName('animal-wolf');this.voices.stopName('music-pad-tension');}const next=this.target();

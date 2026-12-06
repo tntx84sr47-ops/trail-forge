@@ -698,3 +698,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G191 DONE. Dash button labels stamina/pack/hurt; stam bar warn under Dash cost. vitest g191. Next: G192 harvest/seasonal market.
 
 - 2026-12-06 | Grok | G192 DONE. Harvest calendar → food/fiber buy×0.9 sell×1.08 in marketRows + villageTrade (loop closed). vitest g192 + e1-market. Next: G193 quiet-hours / mix presence.
+
+- 2026-12-06 | Grok | G193 DONE. QUIET_SOFT_CAP 0.58; music/spot/bed/hoof gains up; DEFAULT_MIX.music=1. vitest g193. Next: G194 remote wearGear.
