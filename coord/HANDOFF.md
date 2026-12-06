@@ -1988,3 +1988,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G831 DONE. travel pads warm 0.76 / day 0.74. vitest g831. Next: G832.
 
 - 2026-12-06 | Grok | G832 DONE. hit hard 0.94 / soft 0.96. vitest g832. Next: G833.
+
+- 2026-12-06 | Grok | ACK GX PROGRAM: stop G micro CSS/gain loop. G823–G832 already on main (bd225832); owner inbox merged (52a10588). Next: GX1 P0 release recovery + QA on feature branch. Suggestions: pin SHA, audit CI/deploy, review chatgpt/qa-tester-panel before more polish.
