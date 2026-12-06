@@ -28,6 +28,7 @@ import { DETOUR_YAWS, shoreSpots, waterYaw } from '../world/npc-water.ts';
 import { yardKindOf, yardSpot } from '../world/village-yard.ts';
 import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-solids.ts';
 import { applyDayErrand, dayErrand, tickDayErrand, type Weather } from '../world/village-day.ts'; // T-36 WQ2 the villagers' day, weather
+import { jobBrain } from './brain.ts'; // W-C2b villagers' job decisions on a behaviour tree
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -455,25 +456,48 @@ function passiveProduce(v: VillageState, npcs: NpcState[], dt: number) {
   );
 }
 
-function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }, tod = 0.38, weather: Weather = 'clear') {
-  recomputeCaps(v);
-  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0);
-  if (!members.length) return;
+/** One villager's job decision (W-C2b): the context every leaf of VILLAGER_TREE (brain.ts) reads. */
+export interface JobCtx {
+  n: NpcState;
+  v: VillageState;
+  members: NpcState[];
+  resources: ResourceNode[];
+  ctx: VillageTickCtx;
+  tod: number;
+  weather: Weather;
+}
 
-  rebalanceProfessions(v, members, ctx.rng, villageShore(v, ctx));
+/**
+ * W-C2b — the leaves of the villagers' job tree, in the order the hand-written chain ran them (bit-identical: the
+ * same rng draws in the same order). Each returns true when it decided this villager's errand (the tree stops there),
+ * false to pass on to the next branch.
+ */
+export type JobLeaf = 'Busy' | 'DayErrand' | 'Child' | 'Elder' | 'Carry' | 'Build' | 'Guard' | 'Fisher' | 'Food' | 'Gather' | 'Trade' | 'Idle';
 
-  openProject(v, ctx, idSeq);
-
-  for (const n of members) {
-    if ((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0) continue;
-    if (applyDayErrand(n, v, tod, ctx.wet, weather)) continue; // T-36 WQ2: water at dawn, meals, supper, bed (guards keep watch)
+export const JOB_LEAVES: Record<JobLeaf, (J: JobCtx) => boolean> = {
+  Busy(J) {
+    const { n } = J;
+    if ((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0) return true;
+    return false;
+  },
+  DayErrand(J) {
+    const { n, v, ctx, tod, weather } = J;
+    if (applyDayErrand(n, v, tod, ctx.wet, weather)) return true; // T-36 WQ2: water at dawn, meals, supper, bed (guards keep watch)
     if (String(n.taskTargetId ?? '').startsWith('day:')) n.taskTargetId = null; // the errand's time is over
+    return false;
+  },
+  Child(J) {
+    const { n, v, ctx } = J;
     if (n.profession === 'child') {
       n.taskKind = 'child_play';
       n.tx = v.center.x + (ctx.rng.next() - 0.5) * 8;
       n.tz = v.center.z + (ctx.rng.next() - 0.5) * 8;
-      continue;
+      return true;
     }
+    return false;
+  },
+  Elder(J) {
+    const { n, members } = J;
     if (n.profession === 'elder') {
       n.taskKind = 'care';
       const child = members.find((c) => c.profession === 'child');
@@ -481,14 +505,22 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
         n.tx = child.x;
         n.tz = child.z;
       }
-      continue;
+      return true;
     }
+    return false;
+  },
+  Carry(J) {
+    const { n, v } = J;
     if (n.cargo && !(n.taskKind === 'goto_resource' && (n.loads ?? 0) < LOADS_PER_TRIP)) {
       n.taskKind = 'carry_stock';
       n.tx = v.center.x;
       n.tz = v.center.z;
-      continue;
+      return true;
     }
+    return false;
+  },
+  Build(J) {
+    const { n, v } = J;
     if (n.profession === 'builder' && v.project) {
       const b = v.buildings.find((x) => x.id === v.project!.buildingId);
       if (b) {
@@ -497,22 +529,30 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
         const a = Math.atan2(n.x - b.x, n.z - b.z);
         n.tx = b.x + Math.sin(a) * BUILD_AT_M;
         n.tz = b.z + Math.cos(a) * BUILD_AT_M;
-        continue;
+        return true;
       }
     }
+    return false;
+  },
+  Guard(J) {
+    const { n, v, ctx } = J;
     if (n.profession === 'guard' || (v.threat > 55 && stockDeficit(v, 'food') < 10)) {
       if (n.profession === 'guard' || ctx.rng.next() < 0.2) {
         n.taskKind = 'guard';
         n.tx = v.center.x + (ctx.rng.next() - 0.5) * v.radius;
         n.tz = v.center.z + (ctx.rng.next() - 0.5) * v.radius;
-        continue;
+        return true;
       }
     }
     // T-36 N5: a fisher goes to the water's edge and fishes there. The food is the passive per-fisher income
     // (passiveProduce), so the errand itself yields nothing. No water near: the old errands.
+    return false;
+  },
+  Fisher(J) {
+    const { n, v, ctx } = J;
     if (n.profession === 'fisher' && ctx.wet) {
       // already going to or fishing at a spot: keep it (no re-pick on the way, no hopping between casts)
-      if (n.taskKind === 'yard' && n.taskTargetId === SHORE) continue;
+      if (n.taskKind === 'yard' && n.taskTargetId === SHORE) return true;
       const spots = shoreSpots(ctx.wet, v.center.x, v.center.z);
       if (spots.length) {
         const s = spots[Math.floor(ctx.rng.next() * spots.length)]!;
@@ -521,9 +561,13 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
         n.tx = s.x;
         n.tz = s.z;
         n.workT = 0;
-        continue;
+        return true;
       }
     }
+    return false;
+  },
+  Food(J) {
+    const { n, v, ctx } = J;
     if (
       (stockDeficit(v, 'food') > 6 || v.foodDays < 4) &&
       (n.profession === 'farmer' || n.profession === 'hunter' || n.profession === 'fisher')
@@ -534,14 +578,18 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
         n.taskTargetId = field.id;
         n.tx = field.x;
         n.tz = field.z;
-        continue;
+        return true;
       }
       n.taskKind = 'goto_resource';
       n.taskTargetId = null; // no node: ends idle on arrival (never a stale target)
       n.tx = v.center.x + (ctx.rng.next() - 0.5) * 40;
       n.tz = v.center.z + (ctx.rng.next() - 0.5) * 40;
-      continue;
+      return true;
     }
+    return false;
+  },
+  Gather(J) {
+    const { n, v, members, resources, ctx } = J;
     const kindPref =
       n.profession === 'lumberjack'
         ? 'tree'
@@ -567,7 +615,7 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
         n.taskTargetId = pick.r.id;
         n.tx = pick.r.x;
         n.tz = pick.r.z;
-        continue;
+        return true;
       }
       // Nothing within a sane walk: work the village's own stockpile instead of marching across the map
       n.taskKind = 'yard';
@@ -578,19 +626,40 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
       const rr = 1.3 + ctx.rng.next() * 0.5;
       n.tx = spot.x + Math.cos(a) * rr;
       n.tz = spot.z + Math.sin(a) * rr;
-      continue;
+      return true;
     }
+    return false;
+  },
+  Trade(J) {
+    const { n, v } = J;
     if (n.profession === 'trader') {
       n.taskKind = 'trade';
       const market = v.buildings.find((b) => b.type === 'market');
       n.tx = market ? market.x : v.center.x;
       n.tz = market ? market.z : v.center.z;
-      continue;
+      return true;
     }
+    return false;
+  },
+  Idle(J) {
+    const { n, v, ctx } = J;
     n.taskKind = 'idle';
     n.tx = v.center.x + (ctx.rng.next() - 0.5) * 10;
     n.tz = v.center.z + (ctx.rng.next() - 0.5) * 10;
-  }
+    return true;
+  },
+};
+
+function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }, tod = 0.38, weather: Weather = 'clear') {
+  recomputeCaps(v);
+  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0);
+  if (!members.length) return;
+
+  rebalanceProfessions(v, members, ctx.rng, villageShore(v, ctx));
+
+  openProject(v, ctx, idSeq);
+
+  for (const n of members) jobBrain().step({ n, v, members, resources, ctx, tod, weather }); // W-C2b: VILLAGER_TREE (mistreevous)
 }
 
 function tickNpcNear(
