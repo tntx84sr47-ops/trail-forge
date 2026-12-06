@@ -16,7 +16,6 @@ Family mobile game (father, 9-year-old daughter, toddler) in the style of Rust +
 - NPC villages, storages and chests follow the same building rules and materials as players; quest locations take damage but have very high durability.
 - No photos of real people in the repo (`npm run check:photos`).
 - Existing sounds stay; any NEW sound must be realistic.
-- Every file committed to the repo ≤ 4.2 MB (patch/attachment limit for the ChatGPT/Cursor lanes). npm dependencies and the built game (`dist/`, deployed by CI) are not committed, so this rule does not apply to them.
 - Item quality: 75% Legendary at full mastery (owner decision); broken gear is always repairable, never deleted.
 
 ## Setup and checks

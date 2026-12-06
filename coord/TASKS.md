@@ -1,7 +1,7 @@
 # TASKS
 
 Lead: Claude. Story canon: Claude Doc «Trail Frontier — сюжет, квесты, данжи, боссы, мобы» + `data/story/*.json`.
-Rules: patch files ≤4.2 MB; no edits in `.github/workflows/` (copy lives in `docs/workflows/`); every hand-off = tsc + vitest + e2e green.
+Rules: no edits in `.github/workflows/` (copy lives in `docs/workflows/`); every hand-off = tsc + vitest + e2e green.
 
 | ID | Task | Owner | Status |
 |----|------|-------|--------|

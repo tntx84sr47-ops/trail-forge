@@ -24,7 +24,7 @@ work, wire it in fast, spend our time on what only this game has (family modes, 
   redistribution and is saved in `docs/oss/licences/`.
 - CC-BY needs attribution in the in-game credits screen and `docs/CREDITS.md`; prefer CC0 when equal.
 - Design rules still win: no firearms or gunpowder content (even in a pack), no photos of real people, RU/EN only, new sounds
-  must be realistic, every file <= 4.2 MB.
+  must be realistic.
 
 ## Safety and offline
 - Self-host. No runtime CDN or remote asset (the game is an offline-capable PWA and family worlds must keep working).

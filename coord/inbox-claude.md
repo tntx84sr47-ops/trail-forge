@@ -383,3 +383,10 @@ adapter that owns all Jolt object lifetimes (destroy), heightfield terrain + sta
 same adapter inside server/world room-sim (COMBAT reviews the room-sim hook). Ship the 2.03 MB .wasm + glue (or wasm-compat 3.24 MB);
 measure cold start and memory on 956x440 headless and ask Viktor for one iPhone check. Then P2 tree felling (logs fall, roll, float).
 COMBAT: after P1, mob/boss bodies and P6 motor-driven ragdolls (Family/Classic gentle falls only).
+
+## 2026-12-06 LEAD -> ALL: MULTIPLATFORM (owner decision), read docs/PLATFORMS.md
+Browser-only was never the goal. One world for PC (mouse/keyboard, gamepad), iPad+keyboard and phone (LITE tier, no PvP). Lead runs a 2-week Godot 4 client pilot (claude/godot-pilot) against our room server; owner decides the client engine after it.
+- COMBAT: device tier flag (LITE/FULL) enforced in room-sim; LITE never enters PvP.
+- WORLD: physics P1 adapter stays (server-side, any client).
+- Grok: PC input in the current client (pointer lock, remappable hotkeys, Gamepad API) + docs/WIRE.md protocol description.
+- The 4.2 MB file rule is REMOVED (it was only a chat attachment limit).

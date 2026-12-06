@@ -8,7 +8,7 @@
 | 2026-12-06 | Lead | touch stick | nipplejs | verify | ? | EVALUATE (Grok) | only if clearly better than our stick |
 | 2026-12-06 | Lead | character controller kits | three-player-controller, BVHEcctrl | UNKNOWN | ? | READ-ONLY reference | licence not verified; no code copied until verified (BVHEcctrl is react-three-fiber) |
 | 2026-12-06 | Lead | NPC behaviour/steering | Yuka (github.com/mugen87/yuka) | MIT | ~1 MB unpacked, tree-shakable (measure) | PILOT (WORLD/COMBAT) | FSM, goals, steering, perception, navmesh; last push early 2025: keep behind adapter |
-| 2026-12-06 | Lead | dynamic physics | Rapier JS 0.21.0 | Apache-2.0 (npm) | wasm 3.1 MB / 1.18 MB gzip; compat .mjs 4.37 MB (repo rule does not apply to npm deps) | FALLBACK | deterministic out of the box; rigid only; high memory in Lead bench |
+| 2026-12-06 | Lead | dynamic physics | Rapier JS 0.21.0 | Apache-2.0 (npm) | wasm 3.1 MB / 1.18 MB gzip; compat .mjs 4.37 MB | FALLBACK | deterministic out of the box; rigid only; high memory in Lead bench |
 | 2026-12-06 | Lead | multiplayer framework | Colyseus (colyseus.io) | MIT | n/a | REJECTED as replacement | own room server + Cloudflare already ships; borrow delta sync/prediction ideas |
 | 2026-12-06 | Lead | dialogue scripting | inkjs (github.com/inkle/inkjs) | MIT | measure | LATER | only if story volume outgrows JSON |
 | 2026-12-06 | Lead | tree variety | EZ-Tree (github.com/dgreenheck/ez-tree) | MIT | measure | OPTIONAL (ART) | seeded, LODs, GLB export |
