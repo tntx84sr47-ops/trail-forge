@@ -16,4 +16,6 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # The root tests import modules using client-only Three.js dependencies.
+      - run: npm --prefix client ci
       - run: npx vitest run
