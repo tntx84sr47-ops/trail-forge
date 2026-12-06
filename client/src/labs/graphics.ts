@@ -55,7 +55,7 @@ export async function mountGraphicsLab(){
  updateWind(now/1000,.3,weather,true);renderer.render(scene,cam);
  if(tour&&!tourRecorded){
   const dt=ms[ms.length-1];
-  if(dt&&dt>0&&dt<=250)tourSamples.push({progress:tourElapsed/GFX_TOUR_MS,ms:dt,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
+  if(dt&&dt>0)tourSamples.push({progress:tourElapsed/GFX_TOUR_MS,ms:dt,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles});
   if(tourElapsed>=GFX_TOUR_MS){tourRecords[after?'after':'before']=gfxTourSummary(tourKey(),tourSamples);tourRecorded=true;}
  }
  if(now-labelAt>500){labelAt=now;const mean=ms.reduce((a,b)=>a+b,0)/Math.max(1,ms.length),p95=[...ms].sort((a,b)=>a-b)[Math.max(0,Math.floor(ms.length*.95)-1)]??0;const cover=scene.getObjectByName('gfx-near-ground') as THREE.InstancedMesh|undefined;
