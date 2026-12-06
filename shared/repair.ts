@@ -13,6 +13,7 @@
  * Unique durable items live as bag rows `{id, qty:1, uid, g, dur, by?, eq?}`. `eq:1` marks the active instance of a hotbar tool.
  * Worn gear lives in `state.equipQ[slot]` with the same uid. Old saves are migrated by `migrateItems` (full condition, Standard).
  */
+import { spendMarksman } from './skills.ts';
 import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { jobCancel, jobClaim, jobStart } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
@@ -588,6 +589,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       }
       return cmd.type === 'craftQueue' ? craftEnqueue(state, cmd, env.events) : undefined; // IQ1 scalable queue + reservation
     }
+    case 'spendSkill':
+      return cmd.branch === 'marksman' ? spendMarksman(state, (key) => env.events.push({ type: 'toast', key })) : undefined; // RANGED-1 R-I2
     case 'craftCancel':
       return craftCancel(state, cmd.index, env.events); // IQ1 exact refund, finished units kept
     case 'craftMove':
