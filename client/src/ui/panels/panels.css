@@ -967,11 +967,28 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-horse-aa-pack.near {
   border-color: rgba(240, 200, 100, .75);
   color: #ffe9a8;
+  animation: tf-pack-near-pulse 1.2s ease-in-out infinite;
 }
 .tf-horse-aa-pack.ready {
   border-color: rgba(120, 200, 120, .8);
   background: rgba(40, 90, 40, .65);
   color: #d8ffd0;
+  animation: tf-pack-ready-pulse 0.9s ease-in-out infinite;
+}
+/* G220: haul chip presence when approaching / ready to Deliver */
+@keyframes tf-pack-near-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+@keyframes tf-pack-ready-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(120, 200, 120, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(120, 200, 120, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-horse-aa-pack.near,
+  .tf-horse-aa-pack.ready {
+    animation: none;
+  }
 }
 /* G197: living-mount hunger/slow chip */
 .tf-horse-aa-live {
