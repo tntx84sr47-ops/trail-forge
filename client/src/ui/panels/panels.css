@@ -6,6 +6,17 @@
 .q1-pin-arrow { flex: none; width: 18px; height: 18px; text-align: center; color: #f3d27a; font-size: 15px; line-height: 18px; transition: transform .12s linear; }
 .q1-pin-text { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .q1-pin-dist { flex: none; color: #f3d27a; font-weight: 700; }
+/* G262: phone — quest pin must not use desktop (100vw-420) gutter math */
+@media (max-width: 420px) {
+  .q1-pin {
+    width: min(360px, calc(100vw - 24px));
+    bottom: calc(max(6px, env(safe-area-inset-bottom)) + 96px);
+    font-size: 12px;
+    padding: 3px 8px;
+    gap: 6px;
+  }
+  .q1-pin-dist { font-size: 12px; }
+}
 
 .q1-ring { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 4px solid #f3d27a; background: rgba(243,210,122,.14); box-shadow: 0 0 16px 3px rgba(243,210,122,.8), inset 0 0 16px rgba(243,210,122,.55); animation: q1-pulse 1.6s ease-in-out infinite; }
 .q1-ring-ico { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -4px); font-style: normal; font-size: 22px; filter: drop-shadow(0 2px 3px #000); }
