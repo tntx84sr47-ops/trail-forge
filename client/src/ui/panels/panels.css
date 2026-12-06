@@ -2295,4 +2295,17 @@ html[data-input="pad"] .look-pad {
 .kbd-badge { display: none; position: absolute; right: -2px; bottom: -4px; min-width: 18px; padding: 0 4px; height: 16px; line-height: 16px; text-align: center; border-radius: 5px; background: rgba(0, 0, 0, 0.78); border: 1px solid rgba(255, 217, 138, 0.8); color: #ffe9a8; font: 700 10px Outfit, system-ui, sans-serif; pointer-events: none; z-index: 2; }
 html[data-input="kbm"] .kbd-badge,
 html[data-input="pad"] .kbd-badge { display: block; }
-.pc-hint-card { position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 40px); transform: translateX(-50%); z-index: 30; max-width: min(420px, 80vw); padding: 8px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.78); border: 1px solid rgba(196, 161, 90, 0.5); color: #fff1c9; font: 600 13px Outfit, system-ui, sans-serif; pointer-events: none; }
+.pc-hint-card { position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 84px); transform: translateX(-50%); z-index: 30; max-width: min(420px, 80vw); padding: 8px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.78); border: 1px solid rgba(196, 161, 90, 0.5); color: #fff1c9; font: 600 13px Outfit, system-ui, sans-serif; pointer-events: none; }
+
+/* LEAD desktop: the HUD was drawn for a ~956 px phone; on a monitor everything is tiny. Scale the whole HUD layer.
+   <html data-desk="1"> is set by key-badges.ts when the primary pointer is not a finger (phone, iPad keep their exact
+   touch geometry). */
+@media (min-width: 1200px) and (min-height: 700px) {
+  html[data-desk="1"] #hud { zoom: 1.25; }
+}
+@media (min-width: 1500px) and (min-height: 800px) {
+  html[data-desk="1"] #hud { zoom: 1.5; }
+}
+@media (min-width: 2200px) and (min-height: 1200px) {
+  html[data-desk="1"] #hud { zoom: 2; }
+}

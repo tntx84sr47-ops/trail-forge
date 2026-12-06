@@ -211,3 +211,65 @@ test('key badges: hidden on touch, show E / Space / RMB / LMB with the keyboard,
   await page.screenshot({ path: 'docs/shots/lead-pc-badges-956x440.png' });
   await browser.close();
 });
+
+test('PC tutorial talks keys and mouse, and walks on when the player walks and looks', async () => {
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    try { localStorage.removeItem('tf-bindings'); } catch { /* */ }
+    (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: null });
+  });
+  const txt = () => page.evaluate(() => document.querySelector('.tutorial [data-i18n]')?.textContent ?? '');
+  expect(await txt()).toContain('stick');
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(250);
+  expect(await txt()).toMatch(/W A S D|mouse/); // PC wording (it may already have moved on to the mouse step)
+  await page.waitForTimeout(1500);
+  await page.keyboard.up('KeyW');
+  expect(await txt()).toContain('mouse');
+  // turn the hero (what a mouse look ends up as in the sim; the real mouse path is covered by the mouse test)
+  await page.evaluate(() => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const y = tf.state.player.yaw;
+    for (let i = 1; i <= 6; i++) tf.command({ type: 'look', yaw: y + i * 0.2, pitch: 0 });
+  });
+  await page.waitForTimeout(600);
+  expect(await txt()).toMatch(/left click/);
+  await browser.close();
+});
+
+test('desktop: the HUD is scaled 1.5x at 1920x1080 (?desk=1) and the phone geometry is untouched', async () => {
+  test.setTimeout(240_000);
+  const { chromium } = await import('@playwright/test');
+  const { SWIFT, APP } = await import('./helpers/touch');
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const open = async (q: string, w: number, h: number) => {
+    const page = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
+    await page.goto(APP + q, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !!(window as unknown as { __tf?: { goCamp?: unknown } }).__tf?.goCamp, null, { timeout: 90_000 });
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      document.getElementById('rotateGate')?.setAttribute('hidden', '');
+      const tf = (window as unknown as { __tf: { command: (c: unknown) => void; goCamp: () => void } }).__tf;
+      tf.command({ type: 'setQuality', q: 'low' });
+      tf.goCamp();
+      tf.command({ type: 'openPanel', panel: null });
+    });
+    return page;
+  };
+  const big = await open('?desk=1', 1920, 1080);
+  expect(await big.evaluate(() => getComputedStyle(document.getElementById('hud')!).zoom)).toBe('1.5');
+  // nothing of the HUD falls off the screen: the menu buttons and the orbs stay inside the viewport
+  const inside = await big.evaluate(() =>
+    ['[data-btn="action"]', '[data-btn="jump"]', '#minimapWrap'].map((s) => {
+      const r = document.querySelector(s)!.getBoundingClientRect();
+      return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+    }),
+  );
+  expect(inside).toEqual([true, true, true]);
+  await big.screenshot({ path: 'docs/shots/lead-pc-desktop-1920x1080.png' });
+  const phone = await open('?desk=0', 1920, 1080);
+  expect(await phone.evaluate(() => getComputedStyle(document.getElementById('hud')!).zoom)).toBe('1');
+  const small = await open('?desk=1', 956, 440);
+  expect(await small.evaluate(() => getComputedStyle(document.getElementById('hud')!).zoom)).toBe('1');
+  await browser.close();
+});

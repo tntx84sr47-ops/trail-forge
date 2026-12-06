@@ -1634,5 +1634,9 @@
   "keys.act.build": "Build",
   "keys.act.journal": "Journal",
   "keys.act.skills": "Skills",
-  "keys.capture_hint": "Click the game to take the mouse and look around. Esc gives it back."
+  "keys.capture_hint": "Click the game to take the mouse and look around. Esc gives it back.",
+  "tutorial.k1": "↙ {move} — move",
+  "tutorial.k2": "↗ Move the mouse — look around",
+  "tutorial.k3": "↘ {use} or left click — chop / gather",
+  "tutorial.k4": "↑ {bag} — bag"
 }

@@ -39,7 +39,7 @@ import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
-import { installKeyBadges } from '../input/key-badges.ts'; // ==== LEAD ====
+import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
 import { bindFullscreenButton } from './fullscreen.ts'; // ==== GROK:fullscreen ====
@@ -384,7 +384,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const step = tutSteps[Math.min(tutIdx, tutSteps.length - 1)]!;
     const key = game.state.childMode ? step.key.replace('tutorial.', 'tutorial.c') : step.key;
     tutSpan.setAttribute('data-i18n', key);
-    tutSpan.textContent = t(key);
+    tutSpan.textContent = (!game.state.childMode && pcTutorialText(tutIdx)) || t(key); // ==== LEAD ==== PC wording (keys, mouse)
+    pcTutorialReset();
     tutArrowEl.textContent = step.arrow;
     tutorialEl.dataset.place = step.place;
   }
@@ -401,6 +402,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   });
   tutSkip.addEventListener('click', dismissTutorial);
   applyTutStep();
+  onInputModeChange(applyTutStep); // ==== LEAD ====
   const toastStack = root.querySelector('#toastStack') as HTMLElement;
   const worldPrompt = root.querySelector('#worldPrompt') as HTMLElement;
   const levelBanner = root.querySelector('#levelBanner') as HTMLElement;
@@ -4072,10 +4074,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       if (g.state.away && g.state.panel === null) g.command({ type: 'openPanel', panel: 'away' });
       root.classList.toggle('family', g.state.familyMode);
       root.classList.toggle('playing', g.state.panel !== 'menu');
+      const pcProg = pcTutorialProgress(Math.hypot(g.state.player.velocity.x, g.state.player.velocity.z), g.state.player.yaw); // ==== LEAD ====
       if (!tutDismissed) {
         if (g.state.captureScore > 0) dismissTutorial();
-        else if (tutIdx === 0 && Math.hypot(controls.stickX, controls.stickZ) > 0.35) advanceTutorial(0);
-        else if (tutIdx === 1 && tutLookAcc > 0.5) advanceTutorial(1);
+        else if (tutIdx === 0 && (Math.hypot(controls.stickX, controls.stickZ) > 0.35 || pcProg.moved)) advanceTutorial(0); // ==== LEAD ====
+        else if (tutIdx === 1 && (tutLookAcc > 0.5 || pcProg.looked)) advanceTutorial(1);
         else if (tutIdx === 3 && g.state.panel === 'inventory') advanceTutorial(3);
       }
       tutVisible = !tutDismissed && g.state.panel === null;
