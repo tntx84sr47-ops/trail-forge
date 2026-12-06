@@ -113,6 +113,7 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     // IQ4b gear lots: the listed item rests on the book; bought / returned items wait in a gear box at the hub.
     const lb = book as LotBook;
     for (const l of lb.lots ?? []) visit(`lot:${l.id}`, l.row);
+    for (const r of lb.lotReqs ?? []) coin(`lotreq:${r.id}`, r.esc); // IQ4c buy-request escrow
     for (const [pid, hubs] of Object.entries(lb.lotBox ?? {})) for (const [v, rows] of Object.entries(hubs)) for (const r of rows) visit(`lotbox:${pid}:${v}`, r);
     // I-A1 caravans: goods and coins in their pools (what they brought in is subtracted in ledger(), see carMint).
     for (const [v, c] of Object.entries(book.car ?? {})) {

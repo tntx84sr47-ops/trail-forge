@@ -168,7 +168,7 @@ function deepGuard(st: Obj, mapId: string | undefined, dropped: string[]): void 
 
 /** The market (ITEMS) starts empty in a fresh world, so its entry shapes are listed here (shared/market.ts MarketState). */
 const MARKET_LISTS: [string, 'obj' | 'str'][] = [
-  ['parcels', 'obj'], ['seen', 'str'], ['family.uniq', 'obj'], ['family.graded', 'obj'], ['book.orders', 'obj'], ['book.lots', 'obj'], ['book.lotFills', 'obj'], ['prod.jobs', 'obj'], ['wo.orders', 'obj'], ['fr.jobs', 'obj'],
+  ['parcels', 'obj'], ['seen', 'str'], ['family.uniq', 'obj'], ['family.graded', 'obj'], ['book.orders', 'obj'], ['book.lots', 'obj'], ['book.lotFills', 'obj'], ['book.lotReqs', 'obj'], ['prod.jobs', 'obj'], ['wo.orders', 'obj'], ['fr.jobs', 'obj'],
 ];
 const MARKET_MAPS = ['book.lotBox', 'packs', 'trades', 'seenBy', 'trader', 'wo.box', 'family.items'];
 function at(o: Obj, path: string): [Obj, string] | null {

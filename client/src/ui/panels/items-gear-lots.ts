@@ -8,12 +8,16 @@ import type { Game } from '@shared/types.ts';
 import { BOOK_ITEMS, exchangeHubs, exchangeView } from '@shared/orderbook.ts';
 import { lotsView } from '@shared/orderbook-lots.ts';
 import { itemPrice } from '@shared/economy.ts';
-import { itemMax } from '@shared/repair.ts';
+import { isDurable, itemMax } from '@shared/repair.ts';
+import { ITEMS } from '@shared/data.ts';
 import { gi } from '../gicon';
 import { L, esc, nameOf, txId } from './text.ts';
-import { gradeChip } from './items-art.ts';
+import { gradeChip, gradeName } from './items-art.ts';
 
 export const GEAR = 'gear';
+/** IQ4c: every unique-able item (tools, clothes, saddles) — the "Want to buy" picker. */
+const WANTABLE = Object.keys(ITEMS).filter((id) => isDurable(id));
+let want = { item: WANTABLE[0] ?? 'axe', minG: 0, price: 0 };
 
 const CSS = `
 .tf-gear-list { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -27,6 +31,13 @@ const CSS = `
 .tf-gear-list li input { width: 64px; min-height: 36px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: #10161f; color: #fff; font-size: 14px; text-align: right; }
 .tf-gear-h { margin: 6px 0 4px; font: 600 14px Outfit, system-ui, sans-serif; color: #cfe0ff; }
 .tf-gear-note { margin: 0 0 6px; font-size: 12px; color: #b8c4d6; }
+.tf-gear-want { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
+.tf-gear-want select, .tf-gear-want input { min-height: 40px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); background: #10161f; color: #fff; font-size: 14px; padding: 0 6px; }
+.tf-gear-want input { width: 72px; text-align: right; }
+.tf-gear-want button { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: #24405e; color: #eef3ea; font: 700 13px Outfit, system-ui, sans-serif; }
+.tf-gear-want button.star { min-width: 44px; font-size: 18px; background: #2a2f3a; }
+.tf-gear-want button.star.on { color: #ffd34d; border-color: #ffd34d; }
+.tf-gear-list li .star { color: #ffd34d; }
 `;
 function ensureCss(): void {
   if (typeof document === 'undefined' || document.getElementById('tf-gear-css')) return;
@@ -59,7 +70,7 @@ export function gearSheetHtml(g: Game, hub: string, headExtra: string): string {
   const near = hv.near;
   const lots = v.lots
     .map(
-      (l) => `<li data-lot="${esc(l.id)}">${gi(l.item)}<span class="nm">${esc(nameOf(l.item))}</span>${gradeChip({ id: l.item, g: l.g, dur: l.dur })}
+      (l) => `<li data-lot="${esc(l.id)}">${gi(l.item)}<span class="nm">${v.watch.includes(l.item) ? '<b class="star">★</b> ' : ''}${esc(nameOf(l.item))}</span>${gradeChip({ id: l.item, g: l.g, dur: l.dur })}
         <span class="cond">${cond(l.item, l.g, l.dur)}</span><span class="px">${l.price}🪙</span>
         ${
           l.mine
@@ -74,6 +85,21 @@ export function gearSheetHtml(g: Game, hub: string, headExtra: string): string {
         <span class="cond">${cond(r.item, r.g, r.dur)}</span>
         <input type="number" inputmode="numeric" min="1" max="9999" value="${suggestPrice(r.item, r.g)}" data-gear-price="${esc(r.uid)}" aria-label="${L('Цена', 'Price')}">
         <button type="button" data-bk="gearlist" data-uid="${esc(r.uid)}" ${near ? '' : 'disabled'}>${L('Выставить', 'List')}</button></li>`,
+    )
+    .join('');
+  if (!want.price) want.price = suggestPrice(want.item, want.minG);
+  const starOn = v.watch.includes(want.item);
+  const wantHtml = `<div class="tf-gear-want">
+      <select data-gear-want="item" aria-label="${L('Предмет', 'Item')}">${WANTABLE.map((id) => `<option value="${id}" ${id === want.item ? 'selected' : ''}>${esc(nameOf(id))}</option>`).join('')}</select>
+      <select data-gear-want="g" aria-label="${L('Грейд не ниже', 'Grade at least')}">${[0, 1, 2, 3, 4].map((gr) => `<option value="${gr}" ${gr === want.minG ? 'selected' : ''}>≥ ${esc(gradeName(gr))}</option>`).join('')}</select>
+      <input type="number" inputmode="numeric" min="1" max="9999" value="${want.price}" data-gear-want="price" aria-label="${L('Цена не выше', 'Price at most')}">
+      <button type="button" data-bk="gearreq">${L('Хочу купить', 'Ask to buy')}</button>
+      <button type="button" class="star ${starOn ? 'on' : ''}" data-bk="gearwatch" aria-pressed="${starOn}" aria-label="${L('Следить', 'Watch')}">${starOn ? '★' : '☆'}</button>
+    </div>`;
+  const reqs = v.reqs
+    .map(
+      (r) => `<li data-req="${esc(r.id)}">${gi(r.item)}<span class="nm">${esc(nameOf(r.item))}</span><span class="cond">≥ ${esc(gradeName(r.minG))}</span><span class="px">≤ ${r.price}🪙</span>
+        ${r.mine ? `<button type="button" class="cancel" data-bk="gearreqcancel" data-id="${esc(r.id)}">${L('Снять', 'Cancel')}</button>` : ''}</li>`,
     )
     .join('');
   const box = v.box.map((r) => `<li>${gi(r.item)}<span class="nm">${esc(nameOf(r.item))}</span>${gradeChip({ id: r.item, g: r.g, dur: r.dur })}<span class="cond">${cond(r.item, r.g, r.dur)}</span></li>`).join('');
@@ -102,10 +128,28 @@ export function gearSheetHtml(g: Game, hub: string, headExtra: string): string {
              <div class="tf-book-row"><button type="button" data-bk="gearclaim" ${near ? '' : 'disabled'}>${L('Забрать в сумку', 'Take to bag')}</button>${near ? '' : `<span>${L('нужно прийти в хаб', 'come to the hub')}</span>`}</div>`
           : ''
       }
+      <h4 class="tf-gear-h">${L('Хочу купить', 'Want to buy')}</h4>
+      ${wantHtml}
+      <p class="tf-gear-note">${L('Монеты держатся, пока не найдётся подходящий лот; ★ — сообщим, когда такую вещь выставят.', 'Coins are held until a matching lot appears; ★ — we tell you when one is listed.')}</p>
+      ${reqs ? `<ul class="tf-gear-list" data-gear="reqs">${reqs}</ul>` : ''}
       <h4 class="tf-gear-h">${L('Продать из сумки', 'Sell from your bag')}</h4>
       <ul class="tf-gear-list" data-gear="sell">${sell || `<li class="tf-book-muted">${L('Нет инструментов и снаряжения в сумке', 'No tools or gear in your bag')}</li>`}</ul>
       ${recent ? `<h4 class="tf-gear-h">${L('Недавние продажи', 'Recent sales')}</h4><ul class="tf-gear-list" data-gear="recent">${recent}</ul>` : ''}
     </div>`;
+}
+
+/** IQ4c: the "Want to buy" picker changed (input / change events). True when the window must repaint (new item or grade). */
+export function gearChange(el: HTMLElement): boolean {
+  const k = el.dataset?.gearWant;
+  if (!k) return false;
+  const val = (el as HTMLInputElement).value;
+  if (k === 'price') {
+    want.price = Math.max(1, Math.min(9999, Math.round(Number(val) || 1)));
+    return false;
+  }
+  if (k === 'item') want = { item: val, minG: want.minG, price: suggestPrice(val, want.minG) };
+  else want = { ...want, minG: Math.max(0, Math.min(4, Number(val) || 0)), price: suggestPrice(want.item, Math.max(0, Math.min(4, Number(val) || 0))) };
+  return true;
 }
 
 /** Taps inside the Gear tab. Returns true when it handled the tap. */
@@ -114,6 +158,17 @@ export function gearClick(g: Game, hub: string, el: HTMLElement, sheet: HTMLElem
   const tx = txId(g.state.activeId);
   if (act === 'gearbuy') return (g.command({ type: 'lotBuy', id: el.dataset.id, txId: tx } as never), true);
   if (act === 'gearcancel') return (g.command({ type: 'lotCancel', id: el.dataset.id, txId: tx } as never), true);
+  const pick = (k: string): string | undefined => (sheet.querySelector(`[data-gear-want="${k}"]`) as HTMLInputElement | null)?.value;
+  if (act === 'gearreq' || act === 'gearwatch') {
+    const item = pick('item') ?? want.item;
+    want = { item, minG: Math.max(0, Math.min(4, Number(pick('g')) || 0)), price: Math.max(1, Math.min(9999, Math.round(Number(pick('price')) || 1))) };
+    if (act === 'gearwatch') {
+      const on = !lotsView(g.state, g.state.activeId, hub).watch.includes(item);
+      g.command({ type: 'lotWatch', item, on } as never);
+    } else g.command({ type: 'lotReq', villageId: hub, item, minG: want.minG, price: want.price, txId: tx } as never);
+    return true;
+  }
+  if (act === 'gearreqcancel') return (g.command({ type: 'lotReqCancel', id: el.dataset.id, txId: tx } as never), true);
   if (act === 'gearclaim') return (g.command({ type: 'lotClaim', villageId: hub, txId: tx } as never), true);
   if (act === 'gearlist') {
     const uid = el.dataset.uid!;
