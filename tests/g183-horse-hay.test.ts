@@ -7,7 +7,7 @@ describe('G183 horse hay feed', () => {
   it('registers hay as preferred feed and consumes it', () => {
     expect(HORSE_FEED_IDS[0]).toBe('hay');
     expect(ITEMS.hay).toBeTruthy();
-    const g = createGame({ seed: 'g183', mapId: 'moontrail' });
+    const g = createGame({ seed: 183, mapId: 'moontrail' });
     const h = g.state.horses.find((x) => x.tamed)!;
     ensureHorseAa(h);
     h.summoned = true;

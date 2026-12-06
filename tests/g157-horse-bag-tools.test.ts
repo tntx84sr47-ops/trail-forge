@@ -43,4 +43,22 @@ describe('G157 horse bag + living mount', () => {
     expect(r.ok).toBe(false);
     expect(r.reason).toBe('heavy');
   });
+
+  it('refuses invalid ids and non-finite transfer amounts without corrupting inventories', () => {
+    const g = createGame({ seed: 9 });
+    const h = g.state.horses[0]!;
+    h.tamed = true;
+    ensureHorseAa(h);
+    addItem(g.state.inventory, 'wood', 4);
+    expect(horseBagPut(g.state, '__proto__', 1).reason).toBe('bad_item');
+    expect(horseBagPut(g.state, 'wood', Number.NaN).ok).toBe(false);
+    expect(horseBagPut(g.state, 'wood', Infinity).ok).toBe(false);
+    expect(itemQty(g.state.inventory, 'wood')).toBe(4);
+    expect(horseBagPut(g.state, 'wood', 2).ok).toBe(true);
+    expect(horseBagTake(g.state, 'wood', Number.NaN).ok).toBe(false);
+    expect(horseBagTake(g.state, 'wood', Infinity).ok).toBe(false);
+    expect(itemQty(h.bag!, 'wood')).toBe(2);
+    expect(itemQty(g.state.inventory, 'wood')).toBe(2);
+  });
+
 });

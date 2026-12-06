@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AutoQuality, DrawGovernor, profileFor, stepDown, stepUp } from '../client/src/render/quality.ts';
+import { AutoQuality, DrawGovernor, profileFor, stepDown, stepUp, type Q } from '../client/src/render/quality.ts';
 
 const run = (a: AutoQuality, q: 'low' | 'medium' | 'high', from: number, to: number, ms: number) => {
   let out: string | null = null;
@@ -68,7 +68,7 @@ describe('G1 auto quality', () => {
   it('goes up at most once a minute and only after smooth windows', () => {
     const a = new AutoQuality();
     const ups: number[] = [];
-    let q: 'low' | 'medium' | 'high' = 'low';
+    let q: Q = 'low';
     for (let t = 0; t <= 130_000; t += 16) {
       const r = a.frame(t, 16, q);
       if (r) {
@@ -83,7 +83,7 @@ describe('G1 auto quality', () => {
 
   it('a step up that fails within 30 s sets a ceiling so it does not ping-pong', () => {
     const a = new AutoQuality();
-    let q: 'low' | 'medium' | 'high' = 'medium';
+    let q: Q = 'medium';
     // smooth for 61 s → up to high
     let t = 0;
     for (; t <= 61_000; t += 16) {
