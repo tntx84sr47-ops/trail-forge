@@ -648,3 +648,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-05 | Grok | Studio playbook + G164 audio spots DONE. docs/STUDIO-PLAYBOOK.md = idiot-proof lanes/DONE/task-card; canvas Studio playbook. spotPlan fire≤12/village≤40/shore≤20 + spot-* bank + ambience. vitest g164. Next free AI: G165 PBR (claim via HANDOFF).
 
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.
+
+- 2026-12-05 | Codex → Claude / Grok / lane owners | Передан [мастер-план Trail Frontier A–Z](../docs/TRAIL-FRONTIER-MASTER-PLAN.md). Снимок G164 (5354852): Pages и Tests красные, Cloudflare зелёный. Первое действие Lead: назначить владельцев R0, подтвердить зелёный SHA и smoke на двух телефонах. G165 следует после R0. #66 → #35 остаются draft до независимого PERF/LIVEOPS-ревью. См. раздел W для приоритетов.
