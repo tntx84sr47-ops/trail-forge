@@ -1,7 +1,7 @@
 /**
  * ITEMS I-A1 (owner: "the exchange must be usable from the first minute"). Before, an early world's book had no asks (villages
  * sell only surplus above their target stock, and they joined the book only after a first player order), so a buyer saw
- * "No liquidity". Now villages quote from the first world tick and each hub has a caravan: a limited load at a premium and
+ * "No liquidity". Now each hub has a caravan that quotes from the first world tick (villages still join on first use): a limited load at a premium and
  * funded bids at a discount, refilled every few minutes (never infinite), never better than the village's own quotes, and
  * every unit / coin it brings is an explicit source in the ledger.
  */
