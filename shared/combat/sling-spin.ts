@@ -20,6 +20,11 @@ import { rangedHeld } from './ranged.ts';
 export const SLING = rangedJson.charge.sling;
 export const MOVE = rangedJson.charge.move;
 export const MASTERY = rangedJson.charge.mastery;
+/** RANGED-1 R5: how close (m, horizontal) a new stone or arrow must pass a creature's centre to hit it. The old 1.6 m
+ *  reach (kept for legacy stones without `pw`) made every shot hit, so the cone and mastery did not matter. */
+export const SHOT_R: number = rangedJson.charge.hitRadius;
+/** Vertical reach (m) around a creature's chest for new stones and arrows (other shots: 2.2). */
+export const SHOT_H: number = rangedJson.charge.hitHeight;
 /** Fear an arrow gives an animal it hits (same as a stone: it runs away). */
 export const STONE_FEAR_ARROW = 3;
 
@@ -195,4 +200,19 @@ export function slingSpread(state: GameState, sf: { vx: number; vy: number; vz: 
   sf.vx = v.x;
   sf.vy = v.y;
   sf.vz = v.z;
+}
+
+/**
+ * RANGED-1 R5: a fast stone or arrow moves 1.5–2 m per 50 ms tick, more than the hit zone. Test the points along the
+ * path flown this tick (from the position dt ago, by its velocity, to now) every 0.25 m; the first point that hits
+ * wins. `test` gets each point and returns true on a hit. Without dt (old callers) only the current point is tested.
+ */
+export function sweepHit(pr: { x: number; y: number; z: number; vx: number; vy: number; vz: number }, dt: number, test: (x: number, y: number, z: number) => boolean): boolean {
+  const len = Math.hypot(pr.vx, pr.vy, pr.vz) * Math.max(0, dt);
+  const n = Math.max(1, Math.ceil(len / 0.25));
+  for (let i = n - 1; i >= 0; i--) {
+    const k = (dt * i) / n;
+    if (test(pr.x - pr.vx * k, pr.y - pr.vy * k, pr.z - pr.vz * k)) return true;
+  }
+  return false;
 }

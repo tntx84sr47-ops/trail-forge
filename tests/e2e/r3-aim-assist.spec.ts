@@ -1,5 +1,5 @@
 /* COMBAT RANGED-1 R3 — touch aim assist at 956x440 (Classic, blowpipe).
-   1) friction: a slow look swipe sweeps the dot across a creature; frames with look ×0.6 are counted;
+   1) friction: a slow look swipe sweeps the dot across a creature (from ~6° left to ~6° right); frames with look ×0.6 are counted;
    2) run-and-shoot: a finger keeps Fire held with the dot on the creature: the blowpipe refires by itself at its reload
       cadence (more than one dart from one hold). Shot: docs/shots/r3-aim-assist-956x440.png (dot on the creature). */
 import { test, expect } from '@playwright/test';
@@ -34,8 +34,9 @@ test('R3: friction near a target + hold Fire refires on target (touch)', async (
       m.z = p.z + rz + fz * 12;
       m.y = tf.heightAt(m.x, m.z);
       // pitch the camera so its ray meets the creature's chest (the AI keeps it on the ground; slopes differ)
-      const camY = p.y + 1.95;
-      const pitch = Math.atan2(camY - (m.y + 0.6), 14.3);
+      // aim.ts aimCamera: y = head (1.55) + 0.4 + sin(pitch) * 2.3 (boom); the ray then dips by the pitch over 14.3 m
+      let pitch = st.player.pitch;
+      for (let k = 0; k < 4; k++) pitch = Math.atan2(p.y + 1.95 + Math.sin(pitch) * 2.3 - (m.y + 0.6), 14.3);
       if (Math.abs(pitch - st.player.pitch) > 0.01) tf.command({ type: 'look', yaw: st.player.yaw, pitch });
       m.mode = 'idle';
       m.bar = 9999;
@@ -63,9 +64,14 @@ test('R3: friction near a target + hold Fire refires on target (touch)', async (
   const f0 = await page.evaluate(() => (window as any).__tfB1.sling.frictionFrames as number);
   const pad = { x: VP.width * 0.62, y: VP.height * 0.35 };
   await touch(cdp, 'touchStart', [{ ...pad, id: 3 }]);
-  for (let i = 0; i < 30; i++) {
-    await touch(cdp, 'touchMove', [{ x: pad.x + (i < 15 ? -i : i - 30) * 2, y: pad.y, id: 3 }]);
+  // turn ~6° left of the creature, then sweep slowly right across it to ~6° past it
+  for (let i = 1; i <= 7; i++) {
+    await touch(cdp, 'touchMove', [{ x: pad.x - i * 2, y: pad.y, id: 3 }]);
     await page.waitForTimeout(30);
+  }
+  for (let i = 1; i <= 14; i++) {
+    await touch(cdp, 'touchMove', [{ x: pad.x - 14 + i * 2, y: pad.y, id: 3 }]);
+    await page.waitForTimeout(60);
   }
   await touch(cdp, 'touchEnd', []);
   const f1 = await page.evaluate(() => (window as any).__tfB1.sling.frictionFrames as number);

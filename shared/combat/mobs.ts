@@ -367,6 +367,8 @@ export function hitMobAt(
   env: CombatEnv,
   radius = 1.6,
   amount?: number,
+  /** Vertical reach around the chest (m). RANGED-1 R5: new stones / arrows pass 0.9; everything else keeps 2.2. */
+  vtol = 2.2,
 ): MobState | BossState | null {
   const c = state.combat;
   if (!c) return null;
@@ -374,7 +376,7 @@ export function hitMobAt(
   if (gentle(state) && (how === 'bow' || how === 'crossbow' || how === 'melee')) return null;
   for (const m of c.mobs) {
     if (m.mode === 'dissolve' || m.mode === 'calmed') continue;
-    if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < 2.2) {
+    if (Math.hypot(m.x - x, m.z - z) < radius && Math.abs(m.y + 0.6 - y) < vtol) {
       hurtMob(state, m, amount ?? HIT_AMOUNT[how] ?? 20, env, how);
       return m;
     }
