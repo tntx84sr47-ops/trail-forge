@@ -631,6 +631,26 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .minimap-wrap:not(:has(.tf-season:not([hidden]))) .tf-village-near {
   bottom: -36px;
 }
+/* G256: phone — tighter season + village chips under the minimap */
+@media (max-width: 420px) {
+  .tf-season {
+    max-width: min(150px, 40vw);
+    padding: 2px 8px;
+    font-size: 9px;
+    bottom: -30px;
+  }
+  .tf-village-near {
+    max-width: min(150px, 40vw);
+    padding: 2px 8px;
+    font-size: 9px;
+  }
+  .minimap-wrap:has(.tf-season:not([hidden])) .tf-village-near {
+    bottom: -48px;
+  }
+  .minimap-wrap:not(:has(.tf-season:not([hidden]))) .tf-village-near {
+    bottom: -30px;
+  }
+}
 
 /* G136: village worker wages (ITEMS E08b) */
 .v-wages {

@@ -830,3 +830,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G254 DONE. Horse summon/ready/dismiss toast haptic. vitest g254. Next: G255.
 
 - 2026-12-06 | Grok | G255 DONE. Phone ≤420px .tf-spawn-tip compact. vitest g255. Next: G256.
+
+- 2026-12-06 | Grok | G256 DONE. Phone ≤420px .tf-season + .tf-village-near. vitest g256. Next: G257.

@@ -207,7 +207,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 64. ~~G253~~ horse feed/hurt toast haptic **DONE**  
 65. ~~G254~~ horse summon/dismiss toast haptic **DONE**  
 66. ~~G255~~ phone spawn-tip CSS **DONE**  
-67. **G256** next Phase D polish — next
+67. ~~G256~~ phone season + village-near CSS **DONE**  
+68. **G257** next Phase D polish — next
 
 ---
 
