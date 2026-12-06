@@ -990,3 +990,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G334 DONE. Phone ≤420px crate sheet compact. vitest g334. Next: G335.
 
 - 2026-12-06 | Grok | G335 DONE. Phone ≤420px pack haul sheet compact. vitest g335. Next: G336.
+
+- 2026-12-06 | Grok | G336 DONE. lock_on/off toast hit haptic. vitest g336. Next: G337.
+
+- 2026-12-06 | Grok | G337 DONE. music-pad-* soundGain 0.55. vitest g337. Next: G338.
+
+- 2026-12-06 | Grok | G338 DONE. hoof-* soundGain 0.7. vitest g338. Next: G339.
+
+- 2026-12-06 | Grok | G339 DONE. Phone ≤420px XP pulse compact. vitest g339. Next: G340.
+
+- 2026-12-06 | Grok | G340 DONE. build_refund/far/drag toast hit haptic. vitest g340. Next: G341.

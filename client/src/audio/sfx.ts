@@ -105,6 +105,10 @@ export class Sfx {
     else if(ev.type==='toast'&&ev.key==='toast.level_up')haptics.pulse('level');
     // G333: gather toast → hit haptic (pairs with gatherHit sting)
     else if(ev.type==='toast'&&(ev.key==='toast.gathered'||ev.key==='toast.gather_cleared'))haptics.pulse('hit');
+    // G336: lock on/off toast → hit haptic (pairs with door-lock sting)
+    else if(ev.type==='toast'&&(ev.key==='toast.lock_on'||ev.key==='toast.lock_off'))haptics.pulse('hit');
+    // G340: build place feedback toasts → hit haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.build_refund'||ev.key==='toast.build_far'||ev.key==='toast.build_drag'))haptics.pulse('hit');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }

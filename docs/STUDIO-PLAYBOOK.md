@@ -287,7 +287,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 144. ~~G333~~ gather toast haptic **DONE**  
 145. ~~G334~~ phone crate sheet CSS **DONE**  
 146. ~~G335~~ phone pack sheet CSS **DONE**  
-147. **G336** next Phase D polish — next
+147. ~~G336~~ lock toast haptic **DONE**  
+148. ~~G337~~ music pad presence **DONE**  
+149. ~~G338~~ hoof presence **DONE**  
+150. ~~G339~~ phone XP pulse CSS **DONE**  
+151. ~~G340~~ build toast haptic **DONE**  
+152. **G341** next Phase D polish — next
 
 ---
 

@@ -149,9 +149,13 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .72;
+  // G337: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .55;
+  // G338: hoof presence under compressor (still below step + living-mount specials)
+  if(n.startsWith('hoof-'))return .7;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
-  if(n.startsWith('hoof-')||n.startsWith('horse-'))return .65;
+  if(n.startsWith('horse-'))return .65;
   return .82;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
