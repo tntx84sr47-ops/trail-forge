@@ -100,6 +100,7 @@ import { setHorseCoatSource } from './render/world2/horse-coat'; // ==== WORLD =
 import { CrocRipples } from './render/world2/croc-ripple'; // ==== WORLD ==== croc dives
 import { StableView } from './render/world2/stables-mesh'; // ==== WORLD ==== WQ3 H1b
 import { mountStableUi } from './ui/panels/stable-ui'; // ==== WORLD ==== WQ3 H1c
+import { mountHorseTrustUi } from './ui/panels/horse-trust-ui'; // ==== WORLD ==== WQ3 H2a
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
@@ -398,6 +399,7 @@ setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look li
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
 const stableUi = mountStableUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H1c stable panel
+const horseTrustUi = mountHorseTrustUi(uiRoot); // ==== WORLD ==== WQ3 H2a wild horse trust card
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
 const wallChunks = new WallChunks(); scene.add(wallChunks.group); (window as unknown as { __tfWallChunks?: unknown }).__tfWallChunks = wallChunks.stats; // ==== WORLD ==== W-C3c
 let grass = createGrass(
@@ -1544,6 +1546,7 @@ function frame(now: number) {
   crocRipples.update(game.state.animals, game.waterLevel, dt); // ==== WORLD ==== a ring on the water where a croc slips in
   stableView.update(game.state, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== WQ3 H1b village stables
   stableUi.update(game); // ==== WORLD ==== WQ3 H1c
+  horseTrustUi.update(game); // ==== WORLD ==== WQ3 H2a
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);

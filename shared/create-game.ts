@@ -201,6 +201,7 @@ import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
 import { fellTree, stepLogs, logWalkers, pickLog, logPile } from './world/logs-game.ts'; // W-C1 tree felling
 import { tickHorseLife } from './world/horse-life.ts'; // WQ3 H1a horse identities
 import { stableAction, stableCommand, tickStables } from './world/stables.ts'; // WQ3 H1b village stables (H1c panel command)
+import { horseTreat, tickHorseTrust } from './world/horse-trust.ts'; // WQ3 H2a wild horses won by trust
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
 // ==== WORLD end ====
 
@@ -1596,7 +1597,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       // ==== GROK:horseAa begin ====
       if (isHost) tickHorseAa(state, dt, heightAt);
-      if (isHost) { tickHorseLife(state, dt); tickStables(state, dt, { heightAt, waterLevel }); } // ==== WORLD ==== WQ3 H1a/H1b: identities, owners, herds, care, stables
+      if (isHost) { tickHorseLife(state, dt); tickStables(state, dt, { heightAt, waterLevel }); tickHorseTrust(state, dt, pending); } // ==== WORLD ==== WQ3 H1a/H1b: identities, owners, herds, care, stables
       // ==== GROK:horseAa end ====
 
       }
@@ -2250,6 +2251,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           if (!state.dialog && pickLog(state, (q) => (state.inventory.some((r) => r.id === 'wood') || state.inventory.length < bagCap() ? (addItem(state.inventory, 'wood', q), true) : false), pending)) break; // ==== WORLD ==== W-C1
           if (!state.dialog && stableAction(state, pending, heightAt)) break; // ==== WORLD ==== WQ3 H1b: lead your horse in / out at a stable gate
+          if (!state.dialog && horseTreat(state, pending)) break; // ==== WORLD ==== WQ3 H2a: hay / feed from the hand to a wild horse
           const hiredNear = state.npcs.some(
             (n) => n.hiredT > 0 && Math.hypot(n.x - p.x, n.z - p.z) < 9,
           );

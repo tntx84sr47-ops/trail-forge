@@ -59,6 +59,15 @@ export interface HorseLifeState {
   ids: Record<string, HorseIdentity>;
   /** H1b village stables (shared/world/stables.ts), placed once. */
   stables?: StableRec[];
+  /** H2a trust of wild horses (shared/world/horse-trust.ts); won horses leave the map. */
+  trust?: Record<string, TrustRec>;
+}
+
+export interface TrustRec {
+  /** 0..100; at 100 the horse is yours. */
+  v: number;
+  /** Game day of the last hand-offered treat (−1 = never). */
+  fed: number;
 }
 
 export interface StableRec {
@@ -282,6 +291,8 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
   const out: HorseLifeState = { v: 1, ids: {} };
   const st = sanitizeStables((raw as { stables?: unknown }).stables);
   if (st.length) out.stables = st;
+  const tr = sanitizeTrust((raw as { trust?: unknown }).trust);
+  if (tr) out.trust = tr;
   const num = (x: unknown, lo: number, hi: number, d: number) =>
     typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
   const str = (x: unknown) => (typeof x === 'string' && x.length < 80 ? x : null);
@@ -334,4 +345,15 @@ export function sanitizeStables(raw: unknown): StableRec[] {
     });
   }
   return out;
+}
+
+/** Saved trust (bad entries dropped; never restored as full: winning a horse happens in play). */
+export function sanitizeTrust(raw: unknown): Record<string, TrustRec> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, TrustRec> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, Partial<TrustRec>>)) {
+    if (k.length > 80 || !v || typeof v.v !== 'number' || !Number.isFinite(v.v)) continue;
+    out[k] = { v: Math.max(0, Math.min(99.9, v.v)), fed: typeof v.fed === 'number' && Number.isFinite(v.fed) ? Math.floor(v.fed) : -1 };
+  }
+  return Object.keys(out).length ? out : undefined;
 }
