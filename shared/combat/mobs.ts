@@ -26,6 +26,7 @@ import { targetable } from './companions.ts';
 import { prowlStep } from './prowl.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
+import { brainStep } from './mob-brain.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
 export type TelegraphShape = 'circle' | 'cone' | 'strip';
@@ -105,6 +106,8 @@ export interface CombatState {
   spawnT: number;
   /** B1 stage 2: active bosses (shared/combat/bosses.ts). */
   bosses?: import('./bosses.ts').BossState[];
+  /** C-B1: mob ids whose main step runs on the behaviour tree (mob-brain.ts) instead of the switch; off by default. */
+  bt?: string[];
 }
 
 export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
@@ -491,101 +494,177 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
       ? { state, m, def, env, dt, awake, sources, target, move: (x, z, sp, away) => moveToward(m, x, z, sp, dt, env, away), mode: (md) => setMode(m, md) }
       : null;
     if (tac?.pre && tc && tac.pre(tc)) continue;
-    switch (m.mode) {
-      case 'idle': {
-        // K8: regrouping mobs head home and ignore players; mobs away from home walk back before wandering.
-        const busy = homeStep(m, def, dt, (x, z, sp) => moveToward(m, x, z, sp, dt, env));
-        const seen = regrouping(m) ? undefined : awake
-          .filter((p) => targetable(state, p.id) && perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
-          .sort((a, b) => Math.hypot(a.pos.x - m.x, a.pos.z - m.z) - Math.hypot(b.pos.x - m.x, b.pos.z - m.z))[0];
-        if (seen) {
-          m.target = seen.id;
-          setMode(m, 'notice');
-          env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
-          if (tac?.onNotice && tc) tac.onNotice({ ...tc, target: seen });
-          alertPack(c.mobs, m, seen.id, env, (o) => setMode(o, 'notice')); // K8: the pack notices together
-        } else if (!busy && !prowlStep(state, m, def, awake, sources, dt, env)) {
-          // Wander slowly around home (K8b: Hardcore night Murk prowls toward members instead, prowl.ts).
-          const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
-          moveToward(m, m.home.x + Math.cos(a) * 4, m.home.z + Math.sin(a) * 4, def.walk * 0.5, dt, env);
-        }
-        break;
-      }
-      case 'notice':
-        if (!target) setMode(m, 'idle');
-        else {
-          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
-          if (m.t > 0.6) setMode(m, 'approach');
-        }
-        break;
-      case 'approach': {
-        if (overLeash(m, (o) => setMode(o, 'idle'))) break; // K8: territory — no chase past the leash
-        if (!target) {
-          m.target = null;
-          setMode(m, 'idle');
-          break;
-        }
-        const d = Math.hypot(target.pos.x - m.x, target.pos.z - m.z);
-        if (d > def.sight * 1.8) {
-          m.target = null;
-          setMode(m, 'idle');
-          break;
-        }
-        // Tactics may send the mob somewhere else first (flank, orbit, keep distance).
-        const goal = tac?.goal && tc ? tac.goal(tc, target, d) : null;
-        if (goal?.hold) {
-          moveToward(m, goal.x, goal.z, goal.speed, dt, env, !!goal.away);
-          break;
-        }
-        // A cone or strip must actually reach the target; a circle is thrown/landed at range.
-        const a0 = def.attack;
-        const reach = a0.shape === 'circle' ? a0.range : Math.min(a0.range, Math.max(a0.radius, a0.length) * 0.9);
-        if (d <= reach) {
-          m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
-          const a = def.attack;
-          // Cones and strips start at the mob; a circle lands where the target stood when the wind-up began
-          // (step out of it before the telegraph ends).
-          m.aim = a.shape === 'circle' ? { x: target.pos.x, z: target.pos.z, yaw: m.yaw } : { x: m.x, z: m.z, yaw: m.yaw };
-          setMode(m, 'telegraph');
-          env.events.push({
-            type: 'mob',
-            name: 'telegraph',
-            uid: m.uid,
-            mob: m.id,
-            x: m.aim.x,
-            z: m.aim.z,
-            yaw: m.yaw,
-            shape: a.shape,
-            radius: a.radius,
-            length: a.length,
-            angle: a.angle,
-            dur: teleSeconds(state, def),
-          });
-          break;
-        }
-        moveToward(m, target.pos.x, target.pos.z, d > 8 ? def.run : def.walk, dt, env);
-        break;
-      }
-      case 'telegraph':
-        if (m.t >= teleSeconds(state, def)) {
-          setMode(m, 'attack');
-          env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
-          if (tac?.onStrike && tc) tac.onStrike(tc);
-          for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env, tc);
-        }
-        break;
-      case 'attack':
-        if (tac?.attackStep && tc && tac.attackStep(tc) === 'stagger') {
-          setMode(m, 'stagger');
-          m.t = -1.4; // stunned 3 s (stagger ends at 1.6)
-          break;
-        }
-        if (m.t > (tac?.attackDur ?? 0.35)) setMode(m, 'recover');
-        break;
-      case 'recover':
-        if (m.t > def.attack.recover) setMode(m, target ? 'approach' : 'idle');
-        break;
+    const x: ModeCtx = { state, c, m, def, env, dt, awake, sources, target, tac, tc, busy: false };
+    if (c.bt?.includes(m.id)) brainStep(x); // C-B1: behaviour tree (mob-brain.ts), same steps
+    else fsmStep(x);
+  }
+}
+
+/** One mob's context for its main mode step: shared by the switch below and the C-B1 behaviour tree (mob-brain.ts). */
+export interface ModeCtx {
+  state: GameState;
+  c: CombatState;
+  m: MobState;
+  def: MobDef;
+  env: CombatEnv;
+  dt: number;
+  awake: Pl[];
+  sources: Light[];
+  target: Pl | null;
+  tac: (typeof TACTICS)[string] | undefined;
+  tc: TacCtx | null;
+  /** Idle: the mob is walking back home this tick (set by homeStep). */
+  busy: boolean;
+}
+
+/**
+ * The main mode steps as small named pieces (C-B1). Booleans: true = this step handled the tick. The switch in
+ * fsmStep and the behaviour tree in mob-brain.ts call exactly these, so both give bit-identical rooms.
+ */
+export const MODE_STEPS = {
+  /** K8: mobs away from home walk back before wandering. */
+  homeStep(x: ModeCtx): void {
+    const { m, def, dt, env } = x;
+    x.busy = homeStep(m, def, dt, (tx, tz, sp) => moveToward(m, tx, tz, sp, dt, env));
+  },
+  /** Idle: the nearest perceived player becomes the target (K8: regrouping mobs ignore players; the pack notices together). */
+  noticeSeen(x: ModeCtx): boolean {
+    const { state, c, m, env, awake, sources, tac, tc } = x;
+    if (regrouping(m)) return false;
+    const seen = awake
+      .filter((p) => targetable(state, p.id) && perceives(state, m, p, lightAt(state, p.pos.x, p.pos.z, sources)))
+      .sort((a, b) => Math.hypot(a.pos.x - m.x, a.pos.z - m.z) - Math.hypot(b.pos.x - m.x, b.pos.z - m.z))[0];
+    if (!seen) return false;
+    m.target = seen.id;
+    setMode(m, 'notice');
+    env.events.push({ type: 'mob', name: 'notice', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+    if (tac?.onNotice && tc) tac.onNotice({ ...tc, target: seen });
+    alertPack(c.mobs, m, seen.id, env, (o) => setMode(o, 'notice'));
+    return true;
+  },
+  /** K8b: Hardcore night Murk prowls toward members (prowl.ts). */
+  prowl(x: ModeCtx): boolean {
+    return prowlStep(x.state, x.m, x.def, x.awake, x.sources, x.dt, x.env);
+  },
+  /** Wander slowly around home. */
+  wander(x: ModeCtx): void {
+    const { m, def, dt, env } = x;
+    const a = Math.sin(m.t * 0.4 + m.uid.length) * Math.PI;
+    moveToward(m, m.home.x + Math.cos(a) * 4, m.home.z + Math.sin(a) * 4, def.walk * 0.5, dt, env);
+  },
+  /** Notice: face the target for 0.6 s, then approach. */
+  notice(x: ModeCtx): void {
+    const { m, target } = x;
+    if (!target) setMode(m, 'idle');
+    else {
+      m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
+      if (m.t > 0.6) setMode(m, 'approach');
     }
+  },
+  /** K8: territory — no chase past the leash. */
+  leash(x: ModeCtx): boolean {
+    return overLeash(x.m, (o) => setMode(o, 'idle'));
+  },
+  /** The target is gone or far out of sight: give up. */
+  dropLost(x: ModeCtx): boolean {
+    const { m, def, target } = x;
+    if (target && Math.hypot(target.pos.x - m.x, target.pos.z - m.z) <= def.sight * 1.8) return false;
+    m.target = null;
+    setMode(m, 'idle');
+    return true;
+  },
+  /** Tactics may send the mob somewhere else first (flank, orbit, keep distance). */
+  tacticHold(x: ModeCtx): boolean {
+    const { m, target, tac, tc, dt, env } = x;
+    if (!target || !tac?.goal || !tc) return false;
+    const goal = tac.goal(tc, target, Math.hypot(target.pos.x - m.x, target.pos.z - m.z));
+    if (!goal?.hold) return false;
+    moveToward(m, goal.x, goal.z, goal.speed, dt, env, !!goal.away);
+    return true;
+  },
+  /** In reach: fix the aim and start the telegraph (a cone or strip must reach; a circle is thrown at range). */
+  windUp(x: ModeCtx): boolean {
+    const { state, m, def, env, target } = x;
+    if (!target) return false;
+    const d = Math.hypot(target.pos.x - m.x, target.pos.z - m.z);
+    const a = def.attack;
+    const reach = a.shape === 'circle' ? a.range : Math.min(a.range, Math.max(a.radius, a.length) * 0.9);
+    if (d > reach) return false;
+    m.yaw = Math.atan2(target.pos.x - m.x, target.pos.z - m.z);
+    // Cones and strips start at the mob; a circle lands where the target stood when the wind-up began
+    // (step out of it before the telegraph ends).
+    m.aim = a.shape === 'circle' ? { x: target.pos.x, z: target.pos.z, yaw: m.yaw } : { x: m.x, z: m.z, yaw: m.yaw };
+    setMode(m, 'telegraph');
+    env.events.push({
+      type: 'mob',
+      name: 'telegraph',
+      uid: m.uid,
+      mob: m.id,
+      x: m.aim.x,
+      z: m.aim.z,
+      yaw: m.yaw,
+      shape: a.shape,
+      radius: a.radius,
+      length: a.length,
+      angle: a.angle,
+      dur: teleSeconds(state, def),
+    });
+    return true;
+  },
+  /** Close in: run when far, walk when near. */
+  chase(x: ModeCtx): void {
+    const { m, def, dt, env, target } = x;
+    if (!target) return;
+    const d = Math.hypot(target.pos.x - m.x, target.pos.z - m.z);
+    moveToward(m, target.pos.x, target.pos.z, d > 8 ? def.run : def.walk, dt, env);
+  },
+  /** The telegraph ends: strike everyone inside the shape (Family: stamina only, rules.ts). */
+  telegraph(x: ModeCtx): void {
+    const { state, m, def, env, awake, tac, tc } = x;
+    if (m.t < teleSeconds(state, def)) return;
+    setMode(m, 'attack');
+    env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
+    if (tac?.onStrike && tc) tac.onStrike(tc);
+    for (const p of awake) if (inShape(m, def.attack, p.pos.x, p.pos.z)) hitPlayer(state, m, def, p, env, tc);
+  },
+  attack(x: ModeCtx): void {
+    const { m, tac, tc } = x;
+    if (tac?.attackStep && tc && tac.attackStep(tc) === 'stagger') {
+      setMode(m, 'stagger');
+      m.t = -1.4; // stunned 3 s (stagger ends at 1.6)
+      return;
+    }
+    if (m.t > (tac?.attackDur ?? 0.35)) setMode(m, 'recover');
+  },
+  recover(x: ModeCtx): void {
+    if (x.m.t > x.def.attack.recover) setMode(x.m, x.target ? 'approach' : 'idle');
+  },
+};
+
+/** The B1 state machine: one main step per mode. */
+function fsmStep(x: ModeCtx): void {
+  const S = MODE_STEPS;
+  switch (x.m.mode) {
+    case 'idle':
+      S.homeStep(x);
+      if (!S.noticeSeen(x) && !x.busy && !S.prowl(x)) S.wander(x);
+      break;
+    case 'notice':
+      S.notice(x);
+      break;
+    case 'approach':
+      if (S.leash(x) || S.dropLost(x) || S.tacticHold(x) || S.windUp(x)) break;
+      S.chase(x);
+      break;
+    case 'telegraph':
+      S.telegraph(x);
+      break;
+    case 'attack':
+      S.attack(x);
+      break;
+    case 'recover':
+      S.recover(x);
+      break;
   }
 }
 
