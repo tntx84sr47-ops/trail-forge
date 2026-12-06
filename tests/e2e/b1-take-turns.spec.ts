@@ -44,26 +44,29 @@ test('C-B1c: a Family wolf pack takes turns (max 1 winding up at once)', async (
   let tele = 0;
   let shot = false;
   let waitSamples = 0;
+  let lookSamples = 0;
   for (let i = 0; i < 100; i++) {
     const s = await page.evaluate(() => {
       const st = (window as any).__tf.state;
       (document.querySelector('[data-q1="skip"]') as HTMLElement | null)?.click(); // story cards would cover the pack
       if (st.quests?.scenes) st.quests.scenes.length = 0;
       const ms = (window as any).__tf.state.combat.mobs.filter((m: any) => String(m.uid).startsWith('cb1c_'));
-      return { busy: ms.filter((m: any) => m.mode === 'telegraph' || m.mode === 'attack').length, tele: ms.filter((m: any) => m.mode === 'telegraph').length, appr: ms.filter((m: any) => m.mode === 'approach').length, wt: ms.filter((m: any) => m.wt).length };
+      return { busy: ms.filter((m: any) => m.mode === 'telegraph' || m.mode === 'attack').length, tele: ms.filter((m: any) => m.mode === 'telegraph').length, appr: ms.filter((m: any) => m.mode === 'approach').length, wt: ms.filter((m: any) => m.wt).length, look: (window as any).__tfB1.glance?.looking ?? 0 };
     });
     maxAt = Math.max(maxAt, s.busy);
     if (s.tele) tele++;
     if (s.wt) waitSamples++;
+    if (s.look) lookSamples++;
     if (!shot && i > 20 && s.tele === 1 && s.wt >= 1) {
       await page.screenshot({ path: 'docs/shots/cb1c-take-turns-956x440.png' });
       shot = true;
     }
     await page.waitForTimeout(100);
   }
-  console.log('C-B1c e2e', { maxAt, teleSamples: tele, waitSamples, shot });
+  console.log('C-B1c e2e', { maxAt, teleSamples: tele, waitSamples, lookSamples, shot });
   expect(waitSamples).toBeGreaterThan(3); // C-B1e: waiting wolves are flagged (pacing stance)
   expect(maxAt).toBeLessThanOrEqual(1);
+  expect(lookSamples).toBeGreaterThan(3); // C-B1g: a waiting wolf glances at the one biting
   const wv = await page.evaluate(() => (window as any).__tfB1.waitVoice as { played: number; waiting: number });
   console.log('C-B1f waiting sounds', wv);
   expect(wv.played).toBeGreaterThanOrEqual(1); // C-B1f: a waiting wolf breathes (Family) now and then
