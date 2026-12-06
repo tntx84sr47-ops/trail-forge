@@ -8,7 +8,7 @@
  */
 import type { NpcState } from '../types.ts';
 import type { VillageBuilding, VillageState } from '../villages/types.ts';
-import { SOLID_R } from './village-solids.ts';
+import { SOLID_R, villageSolids } from './village-solids.ts';
 import { shoreSpots } from './npc-water.ts';
 
 /** No well yet: water is fetched from the shore if it is this close to the village centre. */
@@ -84,8 +84,43 @@ export function hearthSeat(n: Pick<NpcState, 'id'>, v: VillageState): { x: numbe
   return { x: h.x + Math.sin(a) * r, z: h.z + Math.cos(a) * r };
 }
 
+export type Weather = 'clear' | 'rain' | 'storm' | 'fog';
+
+/** WQ2 stage 2: buildings with a roof edge to stand under. */
+const ROOFED: ReadonlySet<string> = new Set(['house', 'hall', 'market', 'warehouse', 'workshop']);
+/** Who waits out plain rain under the eaves (the rest keep working in it, as people do). */
+const RAIN_SHELTER: ReadonlySet<string> = new Set(['child', 'elder', 'trader']);
+
+/**
+ * A dry spot under the eaves of the roofed building nearest to the villager: just outside the wall (radius + 0.75 m),
+ * clear of other buildings and of water, the same spot for the same villager. Null when the village has no roof yet.
+ */
+export function eavesSpot(
+  n: Pick<NpcState, 'id' | 'x' | 'z'>,
+  v: VillageState,
+  wet?: ((x: number, z: number) => boolean) | null,
+): { b: VillageBuilding; x: number; z: number } | null {
+  const roofs = v.buildings
+    .filter((b) => b.stage === 'done' && ROOFED.has(b.type))
+    .sort((a, b) => Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z));
+  const solids = villageSolids(v);
+  for (const b of roofs.slice(0, 3)) {
+    const r = (SOLID_R[b.type] ?? 2.3) + 0.75; // arrival stops up to 0.6 m short: still outside the wall
+    const a0 = idHash(n.id, 61) * Math.PI * 2;
+    for (let k = 0; k < 12; k++) {
+      const a = a0 + k * (Math.PI / 6);
+      const x = b.x + Math.sin(a) * r;
+      const z = b.z + Math.cos(a) * r;
+      if (solids.at(x, z) >= 0) continue;
+      if (wet && wet(x, z)) continue;
+      return { b, x, z };
+    }
+  }
+  return null;
+}
+
 export interface DayErrand {
-  kind: 'sleep' | 'supper' | 'meal' | 'water';
+  kind: 'sleep' | 'supper' | 'meal' | 'water' | 'eaves';
   /** 'day:<kind>:<place id>' */
   target: string;
   x: number;
@@ -101,6 +136,7 @@ export function dayErrand(
   v: VillageState,
   tod: number,
   wet?: ((x: number, z: number) => boolean) | null,
+  weather: Weather = 'clear',
 ): DayErrand | null {
   if (n.profession === 'guard') return null;
   const t = ((tod % 1) + 1) % 1;
@@ -111,6 +147,17 @@ export function dayErrand(
     if (home) return { kind: 'sleep', target: `day:sleep:${home.id}`, x: home.x, z: home.z };
     const s = hearthSeat(n, v); // no roof yet: they sleep by the fire (the client's night 'sleep' clip)
     return { kind: 'supper', target: 'day:supper:hearth', x: s.x, z: s.z };
+  }
+  // WQ2 stage 2: a storm sends everyone near the village under a roof edge (outdoor work stops: lightning, the fisher
+  // leaves the shore); plain rain only those with nothing pressing, and meals are eaten under the eaves, not at the fire.
+  // Far out (> 45 m) they carry on: the shower is over before they would get back.
+  const near = Math.hypot(n.x - v.center.x, n.z - v.center.z) <= ERRAND_NEAR_M;
+  if (near && (weather === 'storm' || weather === 'rain')) {
+    const mealTime = t >= DUSK_FROM || (t >= NOON_FROM && t < NOON_TO + MEAL_LEN && idHash(n.id, 47) < MEAL_SHARE);
+    if (weather === 'storm' || RAIN_SHELTER.has(n.profession) || mealTime) {
+      const e = eavesSpot(n, v, wet);
+      if (e) return { kind: 'eaves', target: `day:eaves:${e.b.id}`, x: e.x, z: e.z };
+    }
   }
   if (t >= DUSK_FROM) {
     // far out (a fisher at a distant shore): they stay at it until bedtime rather than walk back for supper
@@ -163,9 +210,15 @@ export function isDayErrand(n: Pick<NpcState, 'taskTargetId'>): boolean {
  * Council side: put the errand on the villager. Returns true if the day decided (the caller skips the trade logic).
  * A sleeper already in bed in the same house stays there.
  */
-export function applyDayErrand(n: NpcState, v: VillageState, tod: number, wet?: ((x: number, z: number) => boolean) | null): boolean {
+export function applyDayErrand(
+  n: NpcState,
+  v: VillageState,
+  tod: number,
+  wet?: ((x: number, z: number) => boolean) | null,
+  weather: Weather = 'clear',
+): boolean {
   if (n.cargo) return false;
-  const e = dayErrand(n, v, tod, wet);
+  const e = dayErrand(n, v, tod, wet, weather);
   if (!e) return false;
   if (e.kind === 'sleep' && n.taskTargetId === `day:abed:${e.target.slice(10)}`) return true;
   if (n.taskTargetId === e.target && n.taskKind === 'idle') return true; // already on it (keeps the seat, no re-walk)
@@ -203,6 +256,15 @@ export function tickDayErrand(n: NpcState, v: VillageState, dt: number): boolean
     n.tx = b.x;
     n.tz = b.z;
     n.taskTargetId = `day:abed:${b.id}`;
+    n.anim = 'idle';
+    return true;
+  }
+  if (kind === 'eaves') {
+    const b = v.buildings.find((x) => x.id === place);
+    if (b && (n.workT ?? 0) === 0) {
+      n.yaw = Math.atan2(n.x - b.x, n.z - b.z); // back to the wall, watching the rain
+      n.workT = -0.01; // turned once; the next council moves them on when the weather clears
+    }
     n.anim = 'idle';
     return true;
   }

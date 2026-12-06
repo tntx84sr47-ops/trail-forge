@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
-import { dayErrand, dayPhase, hearthSeat, homeOf, isAbed } from '../shared/world/village-day.ts';
+import { dayErrand, dayPhase, eavesSpot, hearthSeat, homeOf, isAbed } from '../shared/world/village-day.ts';
+import { villageSolids } from '../shared/world/village-solids.ts';
 import { villagerAtMeal, villagerClipIn, villagerToolNow, villagerWork } from '../client/src/actors/npc-style.ts';
 
 const vil = {
@@ -96,6 +97,7 @@ describe('village day', () => {
     const last = new Map<string, { x: number; z: number }>();
     // ~1.1 days of game time (a day is ~286 s)
     for (let i = 0; i < 3200; i++) {
+      g.state.weather = 'clear'; // the clear-weather day (weather: its own test below)
       g.tick(0.1);
       const tod = g.state.timeOfDay;
       const ms = members();
@@ -126,4 +128,65 @@ describe('village day', () => {
     expect(jumps).toBe(0);
     if (V === 1) expect(waterSeen).toBeGreaterThan(0);
   }, 180_000);
+
+  it('weather: a storm sends everyone near under the eaves, rain only the idle and meals; far out and guards carry on', () => {
+    const at = (x: number, z: number) => ({ id: 'q1', profession: 'farmer', x, z }) as never;
+    // storm at work time: a farmer near the village goes under a roof edge
+    const e = dayErrand(at(3, 3), vil, 0.35, null, 'storm')!;
+    expect(e.kind).toBe('eaves');
+    expect(['day:eaves:h1', 'day:eaves:h2']).toContain(e.target);
+    const b = (vil as any).buildings.find((x: any) => `day:eaves:${x.id}` === e.target);
+    const d = Math.hypot(e.x - b.x, e.z - b.z);
+    expect(d).toBeGreaterThan(2.3);
+    expect(d).toBeLessThan(3.3);
+    expect(villageSolids(vil).at(e.x, e.z)).toBe(-1);
+    // nearest roof: standing by h2 → under h2
+    expect(dayErrand(at(-7, 0), vil, 0.35, null, 'storm')!.target).toBe('day:eaves:h2');
+    // plain rain: the farmer keeps working, the child and the trader shelter
+    expect(dayErrand(at(3, 3), vil, 0.35, null, 'rain')).toBeNull();
+    expect(dayErrand({ id: 'c1', profession: 'child', x: 3, z: 3 } as never, vil, 0.35, null, 'rain')!.kind).toBe('eaves');
+    expect(dayErrand({ id: 't1', profession: 'trader', x: 3, z: 3 } as never, vil, 0.35, null, 'rain')!.kind).toBe('eaves');
+    // supper in the rain: under the eaves, not at the open fire
+    expect(dayErrand(at(3, 3), vil, 0.8, null, 'rain')!.kind).toBe('eaves');
+    // far out, guards, night: unchanged
+    expect(dayErrand(at(80, 0), vil, 0.35, null, 'storm')).toBeNull();
+    expect(dayErrand({ id: 'g', profession: 'guard', x: 3, z: 3 } as never, vil, 0.35, null, 'storm')).toBeNull();
+    expect(dayErrand(at(3, 3), vil, 0.95, null, 'storm')!.kind).toBe('sleep');
+    // no roof yet: nowhere to shelter, carry on
+    const bare = { id: 'b', center: { x: 0, z: 0 }, buildings: [{ id: 'f', type: 'hearth', stage: 'done', x: 0, z: 0 }] } as never;
+    expect(eavesSpot(at(3, 3), bare)).toBeNull();
+    expect(dayErrand(at(3, 3), bare, 0.35, null, 'storm')).toBeNull();
+  });
+
+  it.each([1, 2] as const)('world v%i: a storm empties the yards to the eaves, clear weather sends them back to work', (V) => {
+    const g = createGame({ seed: 42, worldV: V });
+    const v = g.state.villages[0]!;
+    g.state.player.position.x = v.center.x + 6;
+    g.state.player.position.z = v.center.z + 6;
+    g.state.timeOfDay = 0.3;
+    const near = () =>
+      g.state.npcs.filter((n) => n.villageId === v.id && n.profession !== 'guard' && Math.hypot(n.x - v.center.x, n.z - v.center.z) <= 45);
+    for (let i = 0; i < 300; i++) g.tick(0.1); // settle into the working day
+    let sheltered = 0;
+    let inside = 0;
+    for (let i = 0; i < 300; i++) {
+      g.state.weather = 'storm';
+      g.state.timeOfDay = 0.32;
+      g.tick(0.1);
+      for (const n of near()) if (villageSolids(v).at(n.x, n.z) >= 0 && !isAbed(n) && n.anim !== "walk") inside++; // nobody stands in a wall (walking out of one is fine)
+    }
+    const ns = near();
+    sheltered = ns.filter((n) => String(n.taskTargetId).startsWith('day:eaves:') && n.anim === 'idle').length;
+    expect(sheltered / Math.max(1, ns.length), `${sheltered}/${ns.length} under the eaves after 30 s of storm`).toBeGreaterThan(0.6);
+    expect(ns.some((n) => n.anim === 'work' && !String(n.taskTargetId).startsWith('day:'))).toBe(false);
+    expect(inside).toBe(0);
+    let back = 0;
+    for (let i = 0; i < 300; i++) {
+      g.state.weather = 'clear';
+      g.state.timeOfDay = 0.33;
+      g.tick(0.1);
+    }
+    back = near().filter((n) => String(n.taskTargetId ?? '').startsWith('day:eaves:')).length;
+    expect(back, 'nobody left waiting under the eaves once it cleared').toBe(0);
+  }, 120_000);
 });
