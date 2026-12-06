@@ -83,8 +83,8 @@ export class Sfx {
     if(ev.type==='gatherHit'){if(ev.kind==='tree'&&ev.felled){this.play('tree-fall',pos);screenFeel.trigger('tree');haptics.pulse('tree');}else haptics.pulse('hit');}
     else if(ev.type==='craft'){this.completedCraft=true;haptics.pulse('craft');}
     else if(ev.type==='capture')haptics.pulse('capture');
-    // G251: haul load / deliver / sold toast → pack haptic (pairs with approach edge)
-    else if(ev.type==='toast'&&(ev.key==='toast.pack_loaded'||ev.key==='toast.pack_delivered'||ev.key==='toast.pack_sold'))haptics.pulse('pack');
+    // G251/G252: haul load / deliver / sold / cancel toast → pack haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.pack_loaded'||ev.key==='toast.pack_delivered'||ev.key==='toast.pack_sold'||ev.key==='toast.pack_cancelled'))haptics.pulse('pack');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }
