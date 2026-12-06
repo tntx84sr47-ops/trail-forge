@@ -124,6 +124,8 @@ export function soundGain(n:SoundName):number {
   if(n==='jump'||n==='land-hard')return .88;
   // G297: craft queue full / cancel presence
   if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .88;
+  // G298: soft land / swim stroke presence
+  if(n==='land-soft'||n==='swim')return .85;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

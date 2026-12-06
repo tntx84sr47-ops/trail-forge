@@ -914,3 +914,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G296 DONE. Phone ≤420px hero plate compact. vitest g296. Next: G297.
 
 - 2026-12-06 | Grok | G297 DONE. queue-full/cancel/empty soundGain 0.88. vitest g297. Next: G298.
+
+- 2026-12-06 | Grok | G298 DONE. land-soft/swim soundGain 0.85. vitest g298. Next: G299.
