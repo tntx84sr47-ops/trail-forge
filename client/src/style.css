@@ -98,6 +98,12 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
   position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
   font-size: 10px; font-style: normal; color: #fff; z-index: 1; text-shadow: 0 1px 2px #000;
 }
+/* G435: phone — vitals readable without crowding brand */
+@media (max-width: 420px) {
+  .vitals { width: min(220px, 58vw); gap: 3px; }
+  .bar { height: 13px; }
+  .lvl-row { font-size: 11px; }
+}
 .top-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 /* G158: FPS is debug chrome — only with ?perf=1 (class perf-on) */
 .fps-chip {
@@ -283,6 +289,15 @@ html, body, #app, #hud, #game-canvas {
 .orb.fire { width: 60px; height: 60px; right: 36px; bottom: 140px; border-color: rgba(217,84,77,.6); }
 .orb.crouch { width: 52px; height: 52px; right: 148px; bottom: 48px; font-size: 11px; }
 .orb.party { width: 54px; height: 54px; right: 8px; bottom: 8px; font-size: 11px; }
+/* G436: phone — combat orbs stay tappable without overlapping hotbar */
+@media (max-width: 420px) {
+  .orb.attack { width: 78px; height: 78px; right: 4px; bottom: 48px; }
+  .orb.jump { width: 58px; height: 58px; right: 92px; bottom: 6px; }
+  .orb.skill { width: 56px; height: 56px; right: 96px; bottom: 78px; }
+  .orb.fire { width: 56px; height: 56px; right: 28px; bottom: 128px; }
+  .orb.crouch { width: 48px; height: 48px; right: 136px; bottom: 44px; }
+  .orb.party { width: 50px; height: 50px; }
+}
 .party-menu {
   position: absolute; right: 68px; bottom: 8px; z-index: 7;
   display: flex; flex-direction: column; gap: 4px;

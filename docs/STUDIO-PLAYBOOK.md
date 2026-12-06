@@ -386,7 +386,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 243. ~~G432~~ crane presence **DONE**  
 244. ~~G433~~ heron presence **DONE**  
 245. ~~G434~~ peacock presence **DONE**  
-246. **G435** next Phase D polish — next
+246. ~~G435~~ phone vitals CSS **DONE**  
+247. ~~G436~~ phone orbs CSS **DONE**  
+248. ~~G437~~ refit toast haptic **DONE**  
+249. ~~G438~~ save-error haptic **DONE**  
+250. ~~G439~~ MP gate haptic **DONE**  
+251. ~~G440~~ spawn/crop/repair haptic **DONE**  
+252. ~~G441~~ trader/skill haptic **DONE**  
+253. ~~G442~~ flamingo presence **DONE**  
+254. ~~G443~~ pelican presence **DONE**  
+255. ~~G444~~ ibis presence **DONE**  
+256. **G445** next Phase D polish — next
 
 ---
 

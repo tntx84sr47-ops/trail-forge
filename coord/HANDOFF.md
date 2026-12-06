@@ -1190,3 +1190,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G433 DONE. animal-heron soundGain 0.76. vitest g433. Next: G434.
 
 - 2026-12-06 | Grok | G434 DONE. animal-peacock soundGain 0.76. vitest g434. Next: G435.
+
+- 2026-12-06 | Grok | G435 DONE. Phone vitals readable. vitest g435. Next: G436.
+
+- 2026-12-06 | Grok | G436 DONE. Phone combat orbs tappable. vitest g436. Next: G437.
+
+- 2026-12-06 | Grok | G437 DONE. Refit toast craft/hit. vitest g437. Next: G438.
+
+- 2026-12-06 | Grok | G438 DONE. Save-error hit haptic. vitest g438. Next: G439.
+
+- 2026-12-06 | Grok | G439 DONE. MP gate hit haptic. vitest g439. Next: G440.
+
+- 2026-12-06 | Grok | G440 DONE. Spawn/crop/load/repair haptics. vitest g440. Next: G441.
+
+- 2026-12-06 | Grok | G441 DONE. Trader/upkeep/skill/access haptics. vitest g441. Next: G442.
+
+- 2026-12-06 | Grok | G442 DONE. animal-flamingo soundGain 0.76. vitest g442. Next: G443.
+
+- 2026-12-06 | Grok | G443 DONE. animal-pelican soundGain 0.76. vitest g443. Next: G444.
+
+- 2026-12-06 | Grok | G444 DONE. animal-ibis soundGain 0.76. vitest g444. Next: G445.

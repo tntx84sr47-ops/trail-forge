@@ -179,6 +179,12 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-heron')return .76;
   // G434: peacock call a notch above fauna floor (village)
   if(n==='animal-peacock')return .76;
+  // G442: flamingo call a notch above fauna floor (wetland)
+  if(n==='animal-flamingo')return .76;
+  // G443: pelican call a notch above fauna floor (shore)
+  if(n==='animal-pelican')return .76;
+  // G444: ibis call a notch above fauna floor (marsh)
+  if(n==='animal-ibis')return .76;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)

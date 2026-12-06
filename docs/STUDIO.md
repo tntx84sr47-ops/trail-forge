@@ -277,7 +277,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 243. ~~G432~~ Crane presence **DONE**
 244. ~~G433~~ Heron presence **DONE**
 245. ~~G434~~ Peacock presence **DONE**
-246. **G435** Next Phase D polish — next
+246. ~~G435~~ Phone vitals CSS **DONE**
+247. ~~G436~~ Phone orbs CSS **DONE**
+248. ~~G437~~ Refit toast haptic **DONE**
+249. ~~G438~~ Save-error haptic **DONE**
+250. ~~G439~~ MP gate haptic **DONE**
+251. ~~G440~~ Spawn/crop/repair haptic **DONE**
+252. ~~G441~~ Trader/skill haptic **DONE**
+253. ~~G442~~ Flamingo presence **DONE**
+254. ~~G443~~ Pelican presence **DONE**
+255. ~~G444~~ Ibis presence **DONE**
+256. **G445** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

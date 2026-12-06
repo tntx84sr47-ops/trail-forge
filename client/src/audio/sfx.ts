@@ -217,6 +217,23 @@ export class Sfx {
     // G431: family store / deny toast → pack / hit
     else if(ev.type==='toast'&&ev.key==='toast.family_ok')haptics.pulse('pack');
     else if(ev.type==='toast'&&(ev.key==='toast.family_denied'||ev.key==='toast.family_no_kill'))haptics.pulse('hit');
+    // G437: refit toast → craft / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.refit_swift'||ev.key==='toast.refit_sturdy'||ev.key==='toast.refit_steady'||ev.key==='toast.refit_plain'))haptics.pulse('craft');
+    else if(ev.type==='toast'&&(ev.key==='toast.refit_bench'||ev.key==='toast.refit_same'))haptics.pulse('hit');
+    // G438: save error toast → hit haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.save_err_cut'||ev.key==='toast.save_err_decode'||ev.key==='toast.save_err_empty'||ev.key==='toast.save_err_future'||ev.key==='toast.save_err_old'||ev.key==='toast.save_invalid'))haptics.pulse('hit');
+    // G439: multiplayer gate toast → hit haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.mp_child_unsafe'||ev.key==='toast.mp_hardcore_adults_only'||ev.key==='toast.mp_host_only'||ev.key==='toast.mp_offline'||ev.key==='toast.mp_unknown_player'))haptics.pulse('hit');
+    // G440: spawn / crop / load / repair toast
+    else if(ev.type==='toast'&&(ev.key==='toast.spawn_bag'||ev.key==='toast.spawn_base'||ev.key==='toast.spawn_cleared'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&ev.key==='toast.spawn_need')haptics.pulse('hit');
+    else if(ev.type==='toast'&&(ev.key==='toast.crop_excellent'||ev.key==='toast.crop_good'||ev.key==='toast.crop_standard'))haptics.pulse('craft');
+    else if(ev.type==='toast'&&(ev.key==='toast.load_heavy'||ev.key==='toast.load_over'||ev.key==='toast.repair_need_kit'))haptics.pulse('hit');
+    else if(ev.type==='toast'&&ev.key==='toast.repair_full')haptics.pulse('craft');
+    // G441: trader / upkeep / room / skill / access toast
+    else if(ev.type==='toast'&&(ev.key==='toast.trader_paid'||ev.key==='toast.trader_small'||ev.key==='toast.upkeep_paid'||ev.key==='toast.upkeep_full'||ev.key==='toast.room_restored'||ev.key==='toast.access_set'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.room_not_loaded'||ev.key==='toast.skill_no'))haptics.pulse('hit');
+    else if(ev.type==='toast'&&ev.key==='toast.skill_point')haptics.pulse('level');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}
