@@ -92,6 +92,8 @@ export function soundGain(n:SoundName):number {
   if(n==='horse-snort')return .88;
   // G273: quest goal / skill ding presence on phone
   if(n==='goal'||n==='skill-point')return .9;
+  // G275: net/lasso capture sting presence
+  if(n==='capture')return .9;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;
