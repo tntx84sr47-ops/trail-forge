@@ -11,6 +11,7 @@
 import { earthworkCommit, type EarthCommand, type EarthCtx } from '../earthworks-bill.ts';
 import { createHeightContext, type HeightContext } from '../terrain.ts';
 import type { Game, GameEvent, GameState } from '../types.ts';
+import { sanitizeDelta, type TerrainDelta } from './terrain-delta.ts';
 import { regroundInTiles, type LiveTerrain } from './terrain-live.ts';
 
 function ctxOf(base: HeightContext, heightAt: (x: number, z: number) => number): EarthCtx {
@@ -41,4 +42,23 @@ export function earthCtxForGame(game: Game): EarthCtx | null {
   if (s.worldV !== 2) return null;
   const base = createHeightContext(s.seed, s.mapId, 2);
   return base.world2 ? ctxOf(base, (x, z) => game.heightAt(x, z)) : null;
+}
+
+/**
+ * Guest phones: a room frame replaces `state.terrainDelta` (online-sim's linkReplica) but nothing told the game's live
+ * terrain, so the guest walked, built and placed nodes on the old ground until a reload. Called once per tick: when the
+ * state holds a delta with a higher rev than the live one, sanitize it (frames are untrusted input; a damaged one is refused whole), apply it and
+ * re-ground what stands in the changed tiles. A lower rev is ignored here (a whole-world snapshot goes through `load`).
+ * Cheap when nothing changed: two property reads. Returns the changed tile keys (empty when nothing moved).
+ */
+export function syncLiveTerrain(state: GameState, live: LiveTerrain): string[] {
+  const d = (state as { terrainDelta?: TerrainDelta | null }).terrainDelta;
+  if (state.worldV !== 2 || !d || d === live.delta || !(d.rev > (live.delta?.rev ?? 0))) return [];
+  const clean = sanitizeDelta(d);
+  // a frame with a tile sanitize had to drop is refused whole: applying the rest would flatten the dropped tiles
+  if (clean && Object.keys(clean.tiles).length !== Object.keys((d as { tiles?: object }).tiles ?? {}).length) return [];
+  const keys = clean ? live.apply(clean) : null;
+  if (!keys) return [];
+  regroundInTiles(state.resources, live.ctx.heightAt, keys);
+  return keys;
 }

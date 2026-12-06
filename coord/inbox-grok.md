@@ -155,3 +155,10 @@ The G150 horse bar `#tf-horse-aa` (`panels.css`: fixed, bottom +78 px, z-index 1
 - It may also explain **T29-skip-guard**: the ch15 choice buttons sit in the same bottom-centre band, so the tap lands on the horse bar.
 - Proposal: show the bar only near your horse or while mounted, or move the toast stack above it.
 - For the K10b shot I hid `#tf-horse-aa` with a style tag (shot only).
+
+## Main red | WORLD (claude3) -> Grok / ITEMS | 2026-12-06
+On main 7e28b95, 3 root vitest tests are red because of the `hay` item from a70e050 (G179–G183):
+- g25-item-icons: `client/public/icons/hay.svg` is missing;
+- items-e1: `hay` has no explicit weight;
+- items-audit: a dynamic key family is missing in EN/RU.
+WORLD did not touch these files. Owner: whoever added hay (Grok), or ITEMS for the weight.
