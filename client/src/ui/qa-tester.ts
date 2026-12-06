@@ -144,7 +144,7 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
     ov.innerHTML = `<div style="width:min(560px,94vw);max-height:92vh;overflow:auto;background:#1b2428;border:1px solid #567;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
       <b>${R ? 'Что не так?' : 'What is wrong?'} · ${info.sha}</b>
       <div id="qaCats" style="display:flex;flex-wrap:wrap;gap:6px">${CATS.map((c) => `<button type="button" data-qc="${c.id}" style="min-height:40px;padding:0 10px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;touch-action:manipulation">${R ? c.ru : c.en}</button>`).join('')}</div>
-      <details><summary style="min-height:44px;cursor:pointer">${R?'Чек-лист проверки':'Test checklist'}</summary><div id="qaChecks"></div></details>
+      <details open><summary style="min-height:44px;cursor:pointer">${R?'Чек-лист проверки':'Test checklist'}</summary><div id="qaChecks"></div></details>
       <textarea id="qaNote" rows="3" placeholder="${R ? 'Что именно видно/слышно (необязательно)' : 'What exactly (optional)'}" style="width:100%;border-radius:8px;border:1px solid #567;background:#10171a;color:inherit;padding:6px;font:14px system-ui"></textarea>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" data-qa="copy" style="flex:1;min-height:44px;border-radius:10px;border:0;background:#3a7d44;color:#fff;font-weight:700;touch-action:manipulation">${R ? 'Скопировать отчёт' : 'Copy report'}</button>
@@ -154,12 +154,13 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
         <button type="button" data-qa="close" style="min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;touch-action:manipulation">✕</button>
       </div></div>`;
     const checkRoot=ov.querySelector('#qaChecks')!;
+    const markCount=document.createElement('p');markCount.textContent=(R?'Сохранено отметок: ':'Saved annotations: ')+marks.length;checkRoot.after(markCount);
     for(const [id,rus,eng] of checkItems){
       const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;align-items:center;margin:4px 0';
       const label=document.createElement('span');label.textContent=R?rus:eng;label.style.flex='1';row.append(label);
       for(const [state,glyph,caption] of [['pass','✓',R?'Работает':'Pass'],['fail','✕',R?'Ошибка':'Fail'],['untested','–',R?'Не проверено':'Untested']] as const){
         const b=document.createElement('button');b.type='button';b.textContent=glyph;b.dataset.check=id;b.dataset.value=state;b.setAttribute('aria-label',label.textContent+': '+caption);b.style.cssText='min-width:44px;min-height:44px;border-radius:8px';
-        b.setAttribute('aria-pressed',String((checks[id]??'untested')===state));if((checks[id]??'untested')===state)b.style.background='#59765b';row.append(b);
+        b.setAttribute('aria-pressed',String((checks[id]??'untested')===state));if((checks[id]??'untested')===state)b.style.background=state==='fail'?'#943b3b':state==='pass'?'#35694e':'#555';row.append(b);
       }checkRoot.append(row);
     }
     const note=ov.querySelector('#qaNote') as HTMLTextAreaElement;note.value=draft;note.addEventListener('input',()=>{draft=note.value;persist();});
@@ -176,7 +177,7 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
     const id=el.dataset.check;const value=el.dataset.value as Check|undefined;
     if(id&&value&&checkItems.some(x=>x[0]===id)&&['pass','fail','untested'].includes(value)){
       checks[id]=value;
-      for(const b of ov.querySelectorAll<HTMLElement>('[data-check]'))if(b.dataset.check===id){const on=b.dataset.value===value;b.setAttribute('aria-pressed',String(on));b.style.background=on?'#59765b':'';}
+      for(const b of ov.querySelectorAll<HTMLElement>('[data-check]'))if(b.dataset.check===id){const on=b.dataset.value===value;b.setAttribute('aria-pressed',String(on));b.style.background=on?(value==='fail'?'#943b3b':value==='pass'?'#35694e':'#555'):'';}
       if(!persist())toast(ru()?'Память заполнена — экспортируйте JSON':'Storage full — export JSON');
       return;
     }
@@ -211,6 +212,7 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
       if (shot) downloadBlob(shot.blob, `trail-frontier-qa-${Date.now()}.jpg`);
     }
   });
+  for(const name of ['pointerdown','pointerup','pointermove','touchstart','touchend','touchmove','keydown','keyup','wheel','contextmenu'])ov.addEventListener(name,e=>e.stopPropagation());
   btn.addEventListener('click', () => (ov.hidden ? open() : close()));
   return () => {
     disposed=true;markerClose?.();
