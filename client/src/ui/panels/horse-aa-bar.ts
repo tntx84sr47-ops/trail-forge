@@ -223,7 +223,8 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       bDash.disabled = !dash.ok;
       bDash.classList.toggle('hot', (h.dashT ?? 0) > 0);
       bDash.classList.toggle('warn', !dash.ok && dash.reason === 'stamina');
-      bFeed.textContent = L('Корм', 'Feed');
+      // G224: hungry Feed reads as the action cue (paired with pulse CSS)
+      bFeed.textContent = hungLow && food ? L('Корми!', 'Feed!') : L('Корм', 'Feed');
       bFeed.disabled = !food;
       bFeed.classList.toggle('warn', hungLow && !!food);
       bBag.textContent = L('Седло', 'Saddle'); // G185: saddlebag ≠ trade pack

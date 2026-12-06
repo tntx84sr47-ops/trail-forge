@@ -913,6 +913,18 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-horse-aa button.on { background: rgba(196, 161, 90, .35); border-color: #c4a15a; color: #fff1c9; }
 .tf-horse-aa button.hot { background: #5a3a18; border-color: #e6c46e; color: #fff4dc; }
 .tf-horse-aa button.warn { border-color: #c07040; color: #f0c8a0; }
+/* G224: hungry Feed pulse so the living-mount cue is tappable on phone */
+.tf-horse-aa button[data-ha="feed"].warn {
+  animation: tf-horse-feed-pulse 1.1s ease-in-out infinite;
+  background: rgba(120, 64, 32, .55);
+}
+@keyframes tf-horse-feed-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 144, 64, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(224, 144, 64, 0.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-horse-aa button[data-ha="feed"].warn { animation: none; }
+}
 .tf-horse-aa button:disabled { opacity: .4; }
 .tf-horse-aa button[data-ha="dismiss"] { min-width: 44px; }
 .tf-horse-aa-vitals {
