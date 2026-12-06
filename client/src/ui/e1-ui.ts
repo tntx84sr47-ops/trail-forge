@@ -41,6 +41,9 @@ import {
 } from '@shared/market.ts';
 import { getLocale } from '../i18n';
 import { itemQty } from '@shared/inventory.ts';
+import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
+import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
+import { isHarvestTradeKey } from '@shared/liveops/seasonal-market.ts';
 import { HASH0, hashInto } from './panels/items-sig.ts';
 
 type MarketTab = 'goods' | 'packs' | 'parcels';
@@ -111,6 +114,8 @@ export function e1Signature(game: GameApi): string {
   for (const k in s.players) h = hashInto(h, k);
   h = hashInto(h, exchangeCandidates(s));
   h = hashInto(h, s.player.mounted);
+  // G226: harvest banner / row tint must refresh when the calendar flips
+  h = hashInto(h, seasonalBias(Date.now(), s.mapId).harvest ? 1 : 0);
   return h.toString(36);
 }
 
@@ -156,6 +161,14 @@ function goodsHtml(game: GameApi, villageId: string): string {
   const m = villageMarket(s, villageId)!;
   const bonus = marketBonus(s);
   const n = ui.qty;
+  // G226: liveops harvest banner + tint crop rows (quotes already G192)
+  const bias = seasonalBias(Date.now(), s.mapId);
+  const liveops = seasonalLiveopsChip(bias);
+  const locChip = getLocale() === 'ru' ? 'ru' : 'en';
+  const harvestNote =
+    liveops?.kind === 'harvest'
+      ? `<p class="mk-liveops harvest" data-liveops="harvest">${esc(liveopsChipText(liveops, locChip))}</p>`
+      : '';
   const rows = marketRows(s, villageId)
     .map((r) => {
       const buyCost = buyQuote(m, r.key, n, bonus);
@@ -171,7 +184,8 @@ function goodsHtml(game: GameApi, villageId: string): string {
           : pct <= -8
             ? `<i class="mk-tr down">▼ ${esc(t('market.cheap'))}</i>`
             : '';
-      return `<div class="mk-row" data-k="${r.key}">
+      const harvestRow = bias.harvest && isHarvestTradeKey(r.key) ? ' harvest' : '';
+      return `<div class="mk-row${harvestRow}" data-k="${r.key}"${harvestRow ? ' data-harvest="1"' : ''}>
         <span class="mk-ic">${itemIcon(r.item)}</span>
         <span class="mk-nm"><b>${esc(nm(r.item))}</b><small>${esc(t('market.stock'))} ${r.stock} · ${esc(t('market.have'))} ${have}</small>${trend}</span>
         <button type="button" class="mk-b buy" data-mb="${r.key}"${canBuy ? '' : ' disabled'}>${esc(t('market.buy'))} ×${n}<br><small>${buyCost}</small></button>
@@ -180,7 +194,7 @@ function goodsHtml(game: GameApi, villageId: string): string {
     })
     .join('');
   const treasury = `<p class="mk-note" data-treasury>${esc(fill(t('market.treasury'), { coins: Math.floor(m.stock.coins) }))}</p>`; // ITEMS E0
-  return `${qtyChips()}<p class="mk-note">${esc(fill(t('market.fee'), { n: Math.round(SPREAD * 100) }))}</p>${treasury}${rows}`;
+  return `${qtyChips()}${harvestNote}<p class="mk-note">${esc(fill(t('market.fee'), { n: Math.round(SPREAD * 100) }))}</p>${treasury}${rows}`;
 }
 
 function routeLine(game: GameApi, r: ReturnType<typeof packRoutes>[number]): string {

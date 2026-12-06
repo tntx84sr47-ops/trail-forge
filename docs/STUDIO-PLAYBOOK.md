@@ -177,7 +177,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 34. ~~G223~~ living-mount warn edge snort **DONE**  
 35. ~~G224~~ hungry Feed! pulse **DONE**  
 36. ~~G225~~ phone map-v2 season CSS **DONE**  
-37. **G226** next Phase D polish — next
+37. ~~G226~~ market harvest liveops banner **DONE**  
+38. **G227** next Phase D polish — next
 
 ---
 

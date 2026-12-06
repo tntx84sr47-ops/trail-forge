@@ -68,7 +68,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 34. ~~G223~~ Living-mount warn edge snort **DONE**
 35. ~~G224~~ Hungry Feed! pulse **DONE**
 36. ~~G225~~ Phone map-v2 season CSS **DONE**
-37. **G226** Next Phase D polish — next
+37. ~~G226~~ Market harvest liveops banner **DONE**
+38. **G227** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

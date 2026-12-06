@@ -766,3 +766,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G224 DONE. Hungry Feed! pulse CSS on mount bar; reduced-motion safe. vitest g224. Next: G225.
 
 - 2026-12-06 | Grok | G225 DONE. Phone ≤420px #mapV2Season compact with liveops stack. vitest g225. Next: G226.
+
+- 2026-12-06 | Grok | G226 DONE. Market goods harvest liveops banner + food/fiber row tint; e1Signature harvest bit. vitest g226. Next: G227.
