@@ -274,6 +274,16 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
     padding: 6px 8px;
   }
 }
+/* G366: phone — chat log in panel stays readable without blowing the sheet */
+@media (max-width: 420px) {
+  .panel .chat-log {
+    min-height: min(88px, 22vh);
+    font-size: 12px;
+  }
+  .panel .grid .cell {
+    font-size: clamp(12px, 3.2vw, 16px);
+  }
+}
 
 /* G31: chat log collapsed to ~38px in the flex panel; album grid columns grew past the window with long RU names. */
 .panel .chat-log { flex: 0 0 auto; min-height: min(120px, 30vh); overflow-wrap: anywhere; word-break: break-word; }

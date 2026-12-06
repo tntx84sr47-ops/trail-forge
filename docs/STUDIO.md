@@ -198,7 +198,18 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 164. ~~G353~~ Animal-fear presence **DONE**
 165. ~~G354~~ Phone menu-save CSS **DONE**
 166. ~~G355~~ Hard land haptic **DONE**
-167. **G356** Next Phase D polish — next
+167. ~~G356~~ Lightning fx haptic **DONE**
+168. ~~G357~~ Water enter haptic **DONE**
+169. ~~G358~~ Soft land haptic **DONE**
+170. ~~G359~~ Warm/sunset pad presence **DONE**
+171. ~~G360~~ Lasso toast haptic **DONE**
+172. ~~G361~~ Miss toast haptic **DONE**
+173. ~~G362~~ XP earn toast haptic **DONE**
+174. ~~G363~~ Fatigue toast haptic **DONE**
+175. ~~G364~~ Rematch toast haptic **DONE**
+176. ~~G365~~ Save toast haptic **DONE**
+177. ~~G366~~ Phone panel chat CSS **DONE**
+178. **G367** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

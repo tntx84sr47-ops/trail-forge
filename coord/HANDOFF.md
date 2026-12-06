@@ -1031,3 +1031,25 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G354 DONE. Phone ≤420px menu save compact. vitest g354. Next: G355.
 
 - 2026-12-06 | Grok | G355 DONE. hard land hit haptic. vitest g355. Next: G356.
+
+- 2026-12-06 | Grok | G356 DONE. lightning fx liveops haptic. vitest g356. Next: G357.
+
+- 2026-12-06 | Grok | G357 DONE. water enter splash + hit haptic. vitest g357. Next: G358.
+
+- 2026-12-06 | Grok | G358 DONE. soft land hit haptic. vitest g358. Next: G359.
+
+- 2026-12-06 | Grok | G359 DONE. music-pad-warm/sunset soundGain 0.58. vitest g359. Next: G360.
+
+- 2026-12-06 | Grok | G360 DONE. lasso toast capture haptic. vitest g360. Next: G361.
+
+- 2026-12-06 | Grok | G361 DONE. miss toast hit haptic. vitest g361. Next: G362.
+
+- 2026-12-06 | Grok | G362 DONE. xp_earn toast level haptic. vitest g362. Next: G363.
+
+- 2026-12-06 | Grok | G363 DONE. fatigue toast hit haptic. vitest g363. Next: G364.
+
+- 2026-12-06 | Grok | G364 DONE. rematch_reward toast capture haptic. vitest g364. Next: G365.
+
+- 2026-12-06 | Grok | G365 DONE. saved/save_loaded toast level haptic. vitest g365. Next: G366.
+
+- 2026-12-06 | Grok | G366 DONE. Phone ≤420px panel chat-log compact. vitest g366. Next: G367.

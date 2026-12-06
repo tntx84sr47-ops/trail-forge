@@ -46,6 +46,8 @@ export class Sfx {
       if(st.vitals.level>this.previousLevel){this.play('level-up');haptics.pulse('level');}
       if(st.player.anim==='jump'&&this.previousAnim!=='jump')this.play('jump');
       if(!st.player.inWater&&this.previousWater)this.play('water-exit');
+      // G357: water enter splash + soft hit haptic
+      if(st.player.inWater&&!this.previousWater){this.play('splash');haptics.pulse('hit');}
       // G248: mount edge thud + soft horse haptic (pairs with G244/G245 gains)
       if(st.player.mounted&&!this.previousMounted){this.play('horse-mount');this.play('horse-snort');haptics.pulse('horse');}
       // G160/G249: Dash whoosh + horse haptic when dashT arms (ArcheAge-style punch)
@@ -116,7 +118,22 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.bag_full'||ev.key==='toast.need'||ev.key==='toast.locked'||ev.key==='toast.craft_locked'||ev.key==='toast.craft_station'||ev.key==='toast.craft_queue_full'))haptics.pulse('hit');
     // G355: hard land → hit haptic (pairs with land-hard sting)
     else if(ev.type==='land'&&!ev.soft){screenFeel.trigger('land');haptics.pulse('hit');}
-    else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
+    // G358: soft land → soft hit haptic
+    else if(ev.type==='land'&&ev.soft)haptics.pulse('hit');
+    // G356: lightning fx → liveops haptic with thunder screen feel
+    else if(ev.type==='fx'&&ev.name==='lightning'){screenFeel.trigger('thunder');haptics.pulse('liveops');}
+    // G360: lasso toast → capture haptic (pairs with lasso sting)
+    else if(ev.type==='toast'&&ev.key==='toast.lasso')haptics.pulse('capture');
+    // G361: miss toast → soft hit haptic
+    else if(ev.type==='toast'&&ev.key==='toast.miss')haptics.pulse('hit');
+    // G362: XP earn toast → level haptic
+    else if(ev.type==='toast'&&ev.key==='toast.xp_earn')haptics.pulse('level');
+    // G363: fatigue toast → hit haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.fatigue'||ev.key==='toast.fatigue_rest'))haptics.pulse('hit');
+    // G364: rematch reward toast → capture haptic (loot sting)
+    else if(ev.type==='toast'&&ev.key==='toast.rematch_reward')haptics.pulse('capture');
+    // G365: save loaded / ready toast → level haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.saved'||ev.key==='toast.save_loaded'))haptics.pulse('level');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}

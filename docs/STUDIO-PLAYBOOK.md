@@ -307,7 +307,18 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 164. ~~G353~~ animal-fear presence **DONE**  
 165. ~~G354~~ phone menu-save CSS **DONE**  
 166. ~~G355~~ hard land haptic **DONE**  
-167. **G356** next Phase D polish — next
+167. ~~G356~~ lightning fx haptic **DONE**  
+168. ~~G357~~ water enter haptic **DONE**  
+169. ~~G358~~ soft land haptic **DONE**  
+170. ~~G359~~ warm/sunset pad presence **DONE**  
+171. ~~G360~~ lasso toast haptic **DONE**  
+172. ~~G361~~ miss toast haptic **DONE**  
+173. ~~G362~~ XP earn toast haptic **DONE**  
+174. ~~G363~~ fatigue toast haptic **DONE**  
+175. ~~G364~~ rematch toast haptic **DONE**  
+176. ~~G365~~ save toast haptic **DONE**  
+177. ~~G366~~ phone panel chat CSS **DONE**  
+178. **G367** next Phase D polish — next
 
 ---
 
