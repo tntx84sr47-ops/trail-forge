@@ -12,3 +12,8 @@
 | 2026-12-06 | Lead | multiplayer framework | Colyseus (colyseus.io) | MIT | n/a | REJECTED as replacement | own room server + Cloudflare already ships; borrow delta sync/prediction ideas |
 | 2026-12-06 | Lead | dialogue scripting | inkjs (github.com/inkle/inkjs) | MIT | measure | LATER | only if story volume outgrows JSON |
 | 2026-12-06 | Lead | tree variety | EZ-Tree (github.com/dgreenheck/ez-tree) | MIT | measure | OPTIONAL (ART) | seeded, LODs, GLB export |
+| 2026-12-06 | Lead | NPC behaviour trees | mistreevous (github.com/nikkorn/mistreevous) | MIT | measure | PILOT (WORLD) | JSON/DSL trees + visual editor |
+| 2026-12-06 | Lead | LOD flicker | three.js LOD hysteresis (built in) | MIT (ours) | 0 | USE NOW (WORLD/ChatGPT) | owner: doors strobe in the distance |
+| 2026-12-06 | Lead | far trees | octahedral impostors, InstancedMesh2, 100kTrees | UNKNOWN | ? | READ | licence check before any copy |
+| 2026-12-06 | Lead | net smoothing | @geckos.io/snapshot-interpolation | UNKNOWN | ? | READ/EVALUATE | |
+| 2026-12-06 | Lead | ECS | bitECS | MPL-2.0 | ~5 kb | LATER | unmodified dependency only |

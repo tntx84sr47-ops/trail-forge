@@ -35,3 +35,23 @@ Each pilot ends with a row in docs/oss/REGISTRY.md: adopted, or rejected with th
 ## Risks to check in every pilot
 Size (gzip) and phone cold start, WASM loading offline/PWA, determinism between server and client, licence text saved, and that
 `shared/` still imports no browser code. Maintenance: Yuka's last push was early 2025, so wrap it and keep the adapter thin.
+
+## Round 2 (owner: look at everything useful, commercial use OK) — 2026-12-06
+### How we may use code (owner question)
+- MIT / BSD / Apache / ISC / zlib / CC0: we may use, copy, MODIFY and sell. Only condition: keep the author's copyright + licence text
+  (Apache: also its NOTICE file). Editing does not change that. Put the text in `docs/oss/licences/<name>.txt` and a CREDITS row.
+- "Read and reimplement our way" is the default mode: ideas, algorithms and architecture are free to learn from any licence.
+  If we copy or closely port a file (even rewritten line by line), it counts as a copy: keep the notice.
+- GPL / AGPL / LGPL / non-commercial / no licence: read for ideas only, never copy or port code.
+- MPL-2.0: OK as an unmodified dependency; if we edit its files, those files stay MPL and their source must be published.
+
+### Additions to the needs map
+| Area | Candidate | Licence (seen) | Use |
+|---|---|---|---|
+| NPC brains readable by non-programmers | mistreevous: behaviour trees in TS for Node + browser, JSON or small DSL, in-browser visual editor | MIT | PILOT with Yuka: trees decide "what" (chop, carry, rest), Yuka steering does "how to walk" |
+| Distant doors/houses flicker (owner report) | three.js `LOD.addLevel(object, distance, hysteresis)` already has a hysteresis argument | three.js MIT (already ours) | FIX NOW: WORLD/ChatGPT use hysteresis on village/building LOD and any custom cull |
+| Many trees far away on phones | octahedral impostors + InstancedMesh2 with BVH culling (forum demo: 200k trees, aimed at mobile); 100kTrees instanced-LOD source | not verified | READ for technique; adopt only after licence check |
+| Grass that reads as grass, not sticks | instanced grass techniques (al-ro grass, keaukraine vegetation, MIT source) | MIT where stated | READ + reimplement in render/world2 grass |
+| Smooth remote players/mobs between server frames | @geckos.io/snapshot-interpolation (snapshot/entity interpolation, vault, optional typed-array compression) | not verified | READ / maybe adopt in client net layer (COMBAT/Grok) |
+| Data-oriented entity store for thousands of NPCs/mobs | bitECS (~5 kb, Node + browser, serialisation) | MPL-2.0 (latest) | LATER, dependency only, unmodified; not now (our state shape is fine) |
+| Dynamic physics | Rapier | Apache-2.0 | LATER (see above) |

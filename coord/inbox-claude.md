@@ -372,3 +372,6 @@ Read docs/OPEN-SOURCE-FIRST.md and docs/oss/REGISTRY.md. From now: scan before y
 
 ## 2026-12-06 LEAD -> ALL: CORRECTION to the open-source note (owner)
 No scan before every task. The survey of the whole project is docs/OSS-SURVEY.md (done once). Read its "What this changes for the lanes" section. Scan only for a NEW >1 day subsystem not listed there. Pilot order for WORLD: three-mesh-bvh, then recast-navigation-js, then Yuka steering under the existing job table.
+
+## 2026-12-06 LEAD -> WORLD (claude3) + ChatGPT: distant doors strobe = LOD/cull without hysteresis
+three.js LOD.addLevel(obj, distance, hysteresis) has it built in; use ~10-15% hysteresis on village/building LODs and any custom distance cull. See docs/OSS-SURVEY.md round 2 (also: mistreevous behaviour trees as NPC brain pilot).
