@@ -2014,3 +2014,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | GX4 started on `cursor/gx4-construction-estate-d20c`: `build.placeReason` + piece-bar invalid copy + water/overlap toasts; shelter route PASS (campfire+tent Place via piece bar). Doc `docs/qa/GX4-CONSTRUCTION-ESTATE.md`. Next: repair/storage estate + earthworks quote UI (v2). Suggestions: Lead review GX1–GX3; WORLD confirm earthworks HUD hooks.
 
 - 2026-12-06 | Grok | GX4 repair quote on build near-card (1 mat cost on Repair button) + route C-repair PASS. Tip `2cc737c5`+.
+
+- 2026-12-06 | Grok | GX4 tip `9fc71de4`: placeReason+shelter Place PASS; repair button quotes 1-mat cost (hud). Shelter route C-repair BLOCKED (build panel DOM empty after long aim session — early-session probe PASS). Suggestions: Lead review GX1–GX4 packages; Grok next GX5 inventory/economy or finish GX4 earthworks UI.

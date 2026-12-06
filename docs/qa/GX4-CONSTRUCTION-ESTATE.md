@@ -38,4 +38,4 @@
 
 ## Package status
 
-IN PROGRESS — placeReason + shelter Place + repair cost quote on build panel. Next: crate storage estate pass, earthworks quote panel (v2). Coordinate WORLD on earthworks UI hooks.
+READY for Lead review on tip branch — placeReason + shelter Place (campfire/tent) PASS; repair cost quote on build card (unit + early-session); late-route repair open still BLOCKED (panel DOM flake after long aim session). Next optional: crate storage estate, earthworks quote UI (v2).
