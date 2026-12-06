@@ -144,3 +144,52 @@ describe('CQ4 boss pile ids', () => {
     expect(ids.every((id) => id.startsWith('bp'))).toBe(true); // keepBossPiles still holds them
   });
 });
+
+describe('CQ4-3 Hardcore party drops out', () => {
+  it('everyone offline mid-run: the run pauses at the last checkpoint room; offline members are never hurt by the boss', async () => {
+    const { RoomSim } = await import('../server/world/room-sim.ts');
+    const { spaceProvider } = await import('../shared/combat/space-provider.ts');
+    const { doorAt, dungeonRecords } = await import('../shared/combat/dungeons.ts');
+    const r = new RoomSim({ seed: 43, hardcore: true });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.join('max', { profile: 'adult', char: 'hero' });
+    const st = r.game.state;
+    const d = spaceProvider().dungeons(st)[0]!;
+    const door = doorAt(d);
+    r.place('ann', door.x, door.z, 0);
+    r.place('max', door.x + 1, door.z, 0);
+    r.advance(0.5);
+    const rec = dungeonRecords(st)[d.id]!;
+    expect(rec.run).toBe(true);
+    rec.cp = 1; // the last checkpoint room reached
+    rec.room = 3; // further on, not yet a checkpoint
+    r.invalidate();
+    r.leave('ann');
+    r.leave('max');
+    // nobody online pauses the room clock; ann returns far from the dungeon, so the party is away
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.place('ann', door.x + 400, door.z + 400, 0); // ann comes back far away: the party is not at the dungeon
+    for (let i = 0; i < 10 * 4; i++) r.advance(0.25);
+    expect(rec.run).toBe(false);
+    expect(rec.room).toBe(1); // Hardcore falls back to the checkpoint
+  });
+
+  it('a member offline next to an attacking boss loses no health (offline = invulnerable)', async () => {
+    const { RoomSim } = await import('../server/world/room-sim.ts');
+    const r = new RoomSim({ seed: 47, hardcore: true });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.join('max', { profile: 'adult', char: 'hero' });
+    r.place('ann', A.x + 3, A.z, 0);
+    r.place('max', A.x - 2, A.z, 0);
+    const st = r.game.state;
+    for (let i = 0; i < 40 && !bossesOf(st).some((b) => b.id === A.id); i++) r.advance(0.25);
+    expect(bossesOf(st).some((b) => b.id === A.id)).toBe(true);
+    r.leave('max');
+    const hp0 = (st.slices.max ?? { vitals: st.vitals }).vitals.hp;
+    for (let i = 0; i < 30 * 4; i++) {
+      r.place('ann', A.x + 30, A.z, 0); // ann keeps her distance; the boss can only reach the sleeping max
+      r.advance(0.25);
+    }
+    expect((st.slices.max ?? { vitals: st.vitals }).vitals.hp).toBe(hp0);
+  });
+});
