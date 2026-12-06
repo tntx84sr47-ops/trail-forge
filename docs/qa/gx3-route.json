@@ -3,144 +3,162 @@
     "id": "C0-entry-en",
     "status": "PASS",
     "note": "title→dad→offline",
-    "ms": 4904
+    "ms": 4792
   },
   {
     "id": "C2-tutorial-en",
     "status": "PASS",
     "note": "",
-    "ms": 18229
+    "ms": 17601
   },
   {
     "id": "C3-goal-pin-en",
     "status": "PASS",
     "note": "goal=campfire pins=0",
-    "ms": 18604
+    "ms": 18011
   },
   {
     "id": "C5-gather-en",
     "status": "PASS",
     "note": "pile drops=1",
-    "ms": 29229
+    "ms": 27916
   },
   {
     "id": "C6-pickup-en",
     "status": "PASS",
     "note": "wood 24→25",
-    "ms": 32553
+    "ms": 30827
   },
   {
     "id": "C7-craft-open-en",
     "status": "PASS",
     "note": "",
-    "ms": 36308
+    "ms": 34201
   },
   {
     "id": "C9-story-en",
     "status": "PASS",
     "note": "lanternLit=true",
-    "ms": 47518
+    "ms": 45064
   },
   {
     "id": "C7b-campfire-en",
     "status": "BLOCKED",
     "note": "craft UI path did not place (may need build aim)",
-    "ms": 57664
+    "ms": 55384
   },
   {
     "id": "C10-village-en",
     "status": "PASS",
     "note": "dialog open via Action",
-    "ms": 61891
+    "ms": 60030
   },
   {
     "id": "C11-trade-en",
     "status": "PASS",
     "note": "tab=trade",
-    "ms": 65043
+    "ms": 62831
   },
   {
     "id": "C12-capture-hud-en",
     "status": "PASS",
     "note": "{\"aim\":true,\"fire\":true}",
-    "ms": 66604
+    "ms": 64461
   },
   {
     "id": "C14-save-en",
     "status": "PASS",
     "note": "{\"ok\":true,\"via\":\"autosave\"}",
-    "ms": 67103
+    "ms": 64784
   },
   {
     "id": "C0-entry-ru",
     "status": "PASS",
     "note": "title→dad→offline",
-    "ms": 72025
+    "ms": 69758
   },
   {
     "id": "C2-tutorial-ru",
     "status": "PASS",
     "note": "",
-    "ms": 85234
+    "ms": 83028
   },
   {
     "id": "C3-goal-pin-ru",
     "status": "PASS",
     "note": "goal=campfire pins=0",
-    "ms": 85635
+    "ms": 83247
   },
   {
     "id": "C5-gather-ru",
     "status": "PASS",
     "note": "pile drops=1",
-    "ms": 95851
+    "ms": 92894
   },
   {
     "id": "C6-pickup-ru",
     "status": "PASS",
     "note": "wood 24→25",
-    "ms": 98898
+    "ms": 95569
   },
   {
     "id": "C7-craft-open-ru",
     "status": "PASS",
     "note": "",
-    "ms": 102669
+    "ms": 99367
   },
   {
     "id": "C9-story-ru",
     "status": "PASS",
     "note": "lanternLit=true",
-    "ms": 113791
+    "ms": 110420
   },
   {
     "id": "C7b-campfire-ru",
     "status": "BLOCKED",
     "note": "craft UI path did not place (may need build aim)",
-    "ms": 123370
+    "ms": 120897
   },
   {
     "id": "C10-village-ru",
     "status": "PASS",
     "note": "dialog open via Action",
-    "ms": 127876
+    "ms": 125358
   },
   {
     "id": "C11-trade-ru",
     "status": "PASS",
     "note": "tab=trade",
-    "ms": 130908
+    "ms": 128217
   },
   {
     "id": "C12-capture-hud-ru",
     "status": "PASS",
     "note": "{\"aim\":true,\"fire\":true}",
-    "ms": 132463
+    "ms": 129760
   },
   {
     "id": "C14-save-ru",
     "status": "PASS",
     "note": "{\"ok\":true,\"via\":\"autosave\"}",
-    "ms": 132769
+    "ms": 130167
+  },
+  {
+    "id": "C0-family-child-hardcore",
+    "status": "PASS",
+    "note": "{\"disabled\":true,\"text\":\"Hardcore — survival rules (adults only)\"}",
+    "ms": 131635
+  },
+  {
+    "id": "C3-family-child-pin",
+    "status": "PASS",
+    "note": "{\"childMode\":true,\"familyMode\":false,\"goal\":\"campfire\",\"profile\":\"child\"}",
+    "ms": 141080
+  },
+  {
+    "id": "C14-resume",
+    "status": "PASS",
+    "note": "wood restored=77",
+    "ms": 160779
   }
 ]

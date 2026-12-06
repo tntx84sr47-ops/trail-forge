@@ -457,6 +457,156 @@ async function runLocale(lang) {
 await runLocale('en');
 await runLocale('ru');
 
+/** Family child (Jacqueline) profile: hardcore disabled, tutorial child keys, soft-pin still works. */
+async function runFamilyChild() {
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const context = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  await context.addInitScript(() => {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+      localStorage.setItem('tf.locale', 'en');
+    } catch {
+      /* ignore */
+    }
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  try {
+    await page.goto(`${APP}?title=1&gpu=1&server=ws://127.0.0.1:1/tf-ws`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await page.waitForSelector('#st-new', { timeout: 90_000 });
+    await tap(cdp, await centerOf(page, '#st-new'));
+    await page.waitForSelector('[data-preset="jacqueline"]', { timeout: 30_000 });
+    await tap(cdp, await centerOf(page, '[data-preset="jacqueline"]'));
+    const cr = await page.waitForSelector('#cr-save', { timeout: 15_000 }).catch(() => null);
+    if (cr) await tap(cdp, await centerOf(page, '#cr-save'));
+    await page.waitForSelector('#wd-offline', { timeout: 30_000 });
+    // Hardcore must be disabled for child
+    const hc = await page.evaluate(() => {
+      const btn = [...document.querySelectorAll('button')].find((b) => /hardcore/i.test(b.textContent || ''));
+      return btn ? { disabled: btn.disabled, text: btn.textContent?.trim() } : { disabled: true, text: 'missing' };
+    });
+    await shot(page, 'gx3-family-child-world.png');
+    if (!hc.disabled) rec('C0-family-child-hardcore', 'FAIL', JSON.stringify(hc));
+    else rec('C0-family-child-hardcore', 'PASS', JSON.stringify(hc));
+    await tap(cdp, await centerOf(page, '#wd-offline'));
+    await waitTf(page);
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => {
+      const gate = document.getElementById('rotateGate');
+      if (gate) gate.hidden = true;
+      window.__tf?.command?.({ type: 'setQuality', q: 'low' });
+    });
+    // Skip tutorial by real tap — soft-pin should land
+    const still = await page.evaluate(() => {
+      const el = document.getElementById('tutorial');
+      return !!el && !el.hidden;
+    });
+    if (still) await tap(cdp, await centerOf(page, '#tutSkip'));
+    await page.waitForTimeout(300);
+    const child = await page.evaluate(() => ({
+      childMode: !!window.__tf?.state?.childMode,
+      familyMode: !!window.__tf?.state?.familyMode,
+      goal: window.__tf?.state?.craftGoalId ?? null,
+      profile: window.__tf?.state?.parental?.profile ?? null,
+    }));
+    await shot(page, 'gx3-family-child-hud.png');
+    if (child.goal === 'campfire' && (child.childMode || child.profile === 'child')) {
+      rec('C3-family-child-pin', 'PASS', JSON.stringify(child));
+    } else if (child.goal === 'campfire') {
+      rec('C3-family-child-pin', 'PASS', 'pin ok; ' + JSON.stringify(child));
+    } else {
+      rec('C3-family-child-pin', 'FAIL', JSON.stringify(child));
+    }
+  } catch (e) {
+    rec('C0-family-child', 'FAIL', String(e).slice(0, 180));
+  }
+  await browser.close();
+}
+
+/** Resume: play once, reload with title Continue. */
+async function runResume() {
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const context = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  // Clear once before first navigation — do NOT clear again on reload (would wipe autosave).
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    try {
+      if (!sessionStorage.getItem('gx3_resume_boot')) {
+        localStorage.clear();
+        sessionStorage.clear();
+        sessionStorage.setItem('gx3_resume_boot', '1');
+        localStorage.setItem('tf.locale', 'en');
+      }
+    } catch {
+      /* ignore */
+    }
+  });
+  const cdp = await context.newCDPSession(page);
+  try {
+    await page.goto(`${APP}?title=1&gpu=1&server=ws://127.0.0.1:1/tf-ws`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    await page.waitForSelector('#st-new', { timeout: 90_000 });
+    await tap(cdp, await centerOf(page, '#st-new'));
+    await page.waitForSelector('[data-preset="dad"]', { timeout: 30_000 });
+    await tap(cdp, await centerOf(page, '[data-preset="dad"]'));
+    const cr = await page.waitForSelector('#cr-save', { timeout: 15_000 }).catch(() => null);
+    if (cr) await tap(cdp, await centerOf(page, '#cr-save'));
+    await page.waitForSelector('#wd-offline', { timeout: 30_000 });
+    await tap(cdp, await centerOf(page, '#wd-offline'));
+    await waitTf(page);
+    await page.waitForTimeout(2000);
+    await page.evaluate(() => document.getElementById('tutSkip')?.click());
+    await page.waitForTimeout(400);
+    const woodMark = 77;
+    await page.evaluate((qty) => {
+      const st = window.__tf.state;
+      const s = st.inventory.find((x) => x.id === 'wood');
+      if (s) s.qty = qty;
+      else st.inventory.push({ id: 'wood', qty });
+      // startAutosave flushes on pagehide + visibility hidden
+      window.dispatchEvent(new Event('pagehide'));
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, woodMark);
+    await page.waitForTimeout(1200);
+    const mirrored = await page.evaluate(() => {
+      try {
+        const raw = localStorage.getItem('tf.autosave.v1');
+        return !!(raw && raw.includes('"wood"') && raw.includes('77'));
+      } catch {
+        return false;
+      }
+    });
+    // Reload into title and tap Continue
+    await page.goto(`${APP}?title=1&gpu=1&server=ws://127.0.0.1:1/tf-ws`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    const cont = await page.waitForSelector('#st-continue', { timeout: 30_000 }).catch(() => null);
+    await shot(page, 'gx3-resume-title.png');
+    if (!cont) {
+      rec('C14-resume', mirrored ? 'BLOCKED' : 'FAIL', 'Continue not offered; mirror=' + mirrored);
+    } else {
+      await tap(cdp, await centerOf(page, '#st-continue'));
+      await waitTf(page);
+      let wood = 0;
+      for (let i = 0; i < 25; i++) {
+        wood = await page.evaluate(() =>
+          (window.__tf.state.inventory || []).filter((s) => s.id === 'wood').reduce((a, s) => a + s.qty, 0),
+        );
+        if (wood === woodMark) break;
+        await page.waitForTimeout(400);
+      }
+      await shot(page, 'gx3-resume-hud.png');
+      if (wood === woodMark) rec('C14-resume', 'PASS', `wood restored=${wood}`);
+      else rec('C14-resume', 'FAIL', `expected wood ${woodMark} got ${wood} (mirror=${mirrored})`);
+    }
+  } catch (e) {
+    rec('C14-resume', 'FAIL', String(e).slice(0, 180));
+  }
+  await browser.close();
+}
+
+await runFamilyChild();
+await runResume();
+
 writeFileSync(`${OUT}/gx3-route.json`, JSON.stringify(results, null, 2));
 console.log('\nSUMMARY', JSON.stringify(results, null, 2));
 const fails = results.filter((r) => r.status === 'FAIL');

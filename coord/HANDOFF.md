@@ -2006,3 +2006,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | GX2 frozen `864e8c0b` (Q1 pin/scene/reading + pack-pin bottoms tokenized). GX3 started on `cursor/gx3-first-hour-d20c`: checkpoint map `docs/qa/GX3-FIRST-HOUR.md`; fixed first-hour dead end — `cycleCraftGoal` from null now pins campfire (was skipping to tent) + tutorial dismiss soft-pins campfire for wood/stone markers; route harness `scripts/gx3-first-hour-route.mjs` (real CDP actions). Suggestions: Lead review GX1+GX2; continue GX3 village/trade/capture/resume legs + EN/RU evidence on this branch.
 
 - 2026-12-06 | Grok | GX3 EN+RU route evidence: C0/C2/C3/C5/C6/C7/C9/C10/C11/C12/C14 PASS; C7b campfire place BLOCKED (build-aim → GX4). Artifacts `docs/qa/gx3-route.json` + `/opt/cursor/artifacts/gx3-*.png`. Next: Family/child twin + title Continue resume + live capture calm. Suggestions: Lead merge GX1 for Pages; keep GX3 off main.
+
+- 2026-12-06 | Grok | GX3 Family/child + Continue resume PASS (wood 77 restored). Tip follows. C7b place still BLOCKED→GX4. Suggestions: Lead GX1/GX2 review; next live capture calm on GX3 branch.
