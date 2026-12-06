@@ -452,11 +452,21 @@
     },
     "pack_saddle": {
       "id": "pack_saddle",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 160
+      },
       "icon": "🧺",
       "stack": 1
     },
     "horse_blanket": {
       "id": "horse_blanket",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 120
+      },
       "icon": "🧣",
       "stack": 1
     }

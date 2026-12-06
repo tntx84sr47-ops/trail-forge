@@ -70,7 +70,13 @@ Code: `shared/horse-tack.ts`, through the ITEMS command hook (`horseTackOn {item
 comes off only next to your own horse, on foot. The item moves between the bag and the horse, so nothing is created or
 lost. The pack saddle only comes off when the saddlebag fits the plain limits again. Tack is saved with the horse
 (`h.tack`) and restored on load. The bag card shows "Put on the horse" for a selected piece and lists what the horse wears,
-each with a "Take off" button. Not yet: tack wear and grades, and visible tack on the horse model (WORLD / ChatGPT).
+each with a "Take off" button. Stage 2: tack is a graded, repairable instance like the riding saddle (`quality` in data/items.json: pack saddle 160,
+blanket 120 condition at Standard). The exact bag row (grade, condition, uid, maker) goes on the horse and comes back.
+The grade scales the bonus over a bare horse (Standard ×1 … Legendary ×1.22: a Legendary pack saddle gives 13 stacks /
+77 kg). Tack wears by distance ridden: the pack saddle loses 1 point per 25 m, twice as fast under a full load; the
+blanket loses 1 point per 40 m. Broken tack gives no bonus and is never deleted: take it off and repair it in the bag.
+Stage-1 tack on a horse became a Standard instance at full condition. Prices: a Standard piece sells for no more than its
+inputs (`tests/items-i7.test.ts`). Not yet: visible tack on the horse model (WORLD / ChatGPT).
 
 ## Candidate families — decisions
 | family (count) | decision |
