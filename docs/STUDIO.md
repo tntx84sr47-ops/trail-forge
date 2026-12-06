@@ -25,6 +25,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 - **B — Rust×AA weight:** in progress (ultra shipped; spots → PBR → LOD → wetness; mount hunger)
 - **C — Live product:** rooms, seasonal, recorded stems
 
+> **Сверка фазы B, 5 декабря:** ближайший эталон — [«Огонь у Тихой»](TRAIL-FRONTIER-STARTER-AREA.md). До G165 сначала закрываем R0, проверяем блокинг, обе сюжетные ветки и управление. Привязка к фазе, адресное предложение после поставки и недельная игровая сверка — [мастер-план, §R](TRAIL-FRONTIER-MASTER-PLAN.md#r-цикл-улучшения).
+
 ## Backlog (take top item)
 
 1. ~~G163 ultra~~ **DONE**
