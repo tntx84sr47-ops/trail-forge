@@ -9,7 +9,8 @@ describe('G202 seasonal chime', () => {
   it('maps toast.seasonal to seasonal-chime in the bank', () => {
     expect('seasonal-chime' in SOUNDS).toBe(true);
     expect(eventSound({ type: 'toast', key: 'toast.seasonal' })).toBe('seasonal-chime');
-    // unrelated toast still uses the soft UI ping
-    expect(eventSound({ type: 'toast', key: 'toast.horse_summon' })).toBe('ui-toast');
+    // G209: horse summon is its own snort — not the soft UI ping
+    expect(eventSound({ type: 'toast', key: 'toast.horse_summon' })).toBe('horse-snort');
+    expect(eventSound({ type: 'toast', key: 'toast.gathered' })).toBeNull();
   });
 });
