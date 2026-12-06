@@ -183,7 +183,7 @@ setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SP
 // ==== WORLD begin ====
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
 import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
-import { runEarthwork } from './world/earthworks-hook.ts'; // T-36 WE10c
+import { runEarthwork, syncLiveTerrain } from './world/earthworks-hook.ts'; // T-36 WE10c, WE10d
 import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
 // ==== WORLD end ====
 
@@ -1163,6 +1163,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
   const tickScoped = (dt: number, scope: TickScope): void => {
       // ==== WORLD begin ====
       if (worldV === 2 && !(dt > 0)) return; // client's first rAF dt can be negative (-6 s on v2 load) = 110 m/s launch; v1 untouched
+      if (worldV === 2) syncLiveTerrain(state, terrainLive); // T-36 WE10d: guest phone takes the room's newer ground
       // ==== WORLD end ====
       const W = scope !== 'player';
       const P = scope !== 'world';
