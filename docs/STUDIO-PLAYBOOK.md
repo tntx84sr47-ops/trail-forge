@@ -366,7 +366,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 223. ~~G412~~ quest toast haptic **DONE**  
 224. ~~G413~~ frog presence **DONE**  
 225. ~~G414~~ manatee presence **DONE**  
-226. **G415** next Phase D polish — next
+226. ~~G415~~ phone child-hint CSS **DONE**  
+227. ~~G416~~ phone world-prompt CSS **DONE**  
+228. ~~G417~~ phone hotbar CSS **DONE**  
+229. ~~G418~~ work-order toast haptic **DONE**  
+230. ~~G419~~ boss toast haptic **DONE**  
+231. ~~G420~~ B1 thief toast haptic **DONE**  
+232. ~~G421~~ photo toast haptic **DONE**  
+233. ~~G422~~ PIN toast haptic **DONE**  
+234. ~~G423~~ profession toast haptic **DONE**  
+235. ~~G424~~ osprey presence **DONE**  
+236. **G425** next Phase D polish — next
 
 ---
 

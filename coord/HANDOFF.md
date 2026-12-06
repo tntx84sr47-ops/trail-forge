@@ -1150,3 +1150,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G413 DONE. animal-frog soundGain 0.76. vitest g413. Next: G414.
 
 - 2026-12-06 | Grok | G414 DONE. animal-manatee soundGain 0.76. vitest g414. Next: G415.
+
+- 2026-12-06 | Grok | G415 DONE. Phone child-hint clears hotbar. vitest g415. Next: G416.
+
+- 2026-12-06 | Grok | G416 DONE. Phone world-prompt compact. vitest g416. Next: G417.
+
+- 2026-12-06 | Grok | G417 DONE. Phone hotbar thumb reach. vitest g417. Next: G418.
+
+- 2026-12-06 | Grok | G418 DONE. Work-order toast pack/hit. vitest g418. Next: G419.
+
+- 2026-12-06 | Grok | G419 DONE. Boss reward capture haptic. vitest g419. Next: G420.
+
+- 2026-12-06 | Grok | G420 DONE. B1 thief hit/capture haptic. vitest g420. Next: G421.
+
+- 2026-12-06 | Grok | G421 DONE. Photo toast capture/hit. vitest g421. Next: G422.
+
+- 2026-12-06 | Grok | G422 DONE. PIN toast level/hit. vitest g422. Next: G423.
+
+- 2026-12-06 | Grok | G423 DONE. Profession-up level haptic. vitest g423. Next: G424.
+
+- 2026-12-06 | Grok | G424 DONE. animal-osprey soundGain 0.76. vitest g424. Next: G425.

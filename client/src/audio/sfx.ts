@@ -187,6 +187,22 @@ export class Sfx {
     else if(ev.type==='toast'&&ev.key==='toast.tool_upgraded')haptics.pulse('craft');
     // G412: quest start/step/reward toast → level haptic
     else if(ev.type==='toast'&&(ev.key==='toast.quest_start'||ev.key==='toast.quest_step'||ev.key==='toast.quest_done'||ev.key==='toast.quest_reward'))haptics.pulse('level');
+    // G418: work-order toast → pack / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.wo_posted'||ev.key==='toast.wo_claimed'||ev.key==='toast.wo_delivered'||ev.key==='toast.wo_done'||ev.key==='toast.wo_paid'||ev.key==='toast.wo_grade'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.wo_cancelled'||ev.key==='toast.wo_expired'||ev.key==='toast.wo_limit'))haptics.pulse('hit');
+    // G419: boss reward toast → capture haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.boss_reward'||ev.key==='toast.boss_gear_0'||ev.key==='toast.boss_gear_1'||ev.key==='toast.boss_gear_2'||ev.key==='toast.boss_gear_3'))haptics.pulse('capture');
+    // G420: B1 thief toast → hit / capture
+    else if(ev.type==='toast'&&(ev.key==='toast.b1_steal'||ev.key==='toast.b1_steal_crate'||ev.key==='toast.b1_dig'))haptics.pulse('hit');
+    else if(ev.type==='toast'&&ev.key==='toast.b1_drop')haptics.pulse('capture');
+    // G421: photo toast → capture / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.photo_new'||ev.key==='toast.photo_again'))haptics.pulse('capture');
+    else if(ev.type==='toast'&&(ev.key==='toast.photo_none'||ev.key==='toast.photo_only'))haptics.pulse('hit');
+    // G422: PIN toast → level / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.pin_set'||ev.key==='toast.pin_ok'))haptics.pulse('level');
+    else if(ev.type==='toast'&&(ev.key==='toast.pin_bad'||ev.key==='toast.pin_wrong'||ev.key==='toast.pin_need'))haptics.pulse('hit');
+    // G423: profession up toast → level haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.prof_up_forager'||ev.key==='toast.prof_up_miner'||ev.key==='toast.prof_up_smith'||ev.key==='toast.prof_up_tailor'||ev.key==='toast.prof_up_woodcutter'))haptics.pulse('level');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}
