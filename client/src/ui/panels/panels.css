@@ -223,6 +223,19 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 /* G13 sawmill site panel */
 .tf-site-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 92px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #3f6b3a; color: #f2f7ec; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G268: phone — sawmill/site chip clears look pad / orbs */
+@media (max-width: 420px) {
+  .tf-site-chip {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 13px;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 168px);
+    max-width: min(160px, 42vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 /* G146: phone-safe sawmill / site sheet */
 .tf-site {
   pointer-events: auto;
