@@ -182,3 +182,32 @@ test('keys screen: rebind Jump to Z, the old owner of a taken key is told, Reset
   expect(await page.locator('.kp-key[data-a="jump"][data-s="1"]').textContent()).toBe('—');
   await browser.close();
 });
+
+test('key badges: hidden on touch, show E / Space / RMB / LMB with the keyboard, follow a rebind, one-time mouse hint', async () => {
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    try { localStorage.removeItem('tf-bindings'); localStorage.removeItem('tf-pc-hint'); } catch { /* */ }
+    (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: null });
+  });
+  const vis = (sel: string) => page.evaluate((s) => { const e = document.querySelector(s) as HTMLElement | null; return e ? getComputedStyle(e).display : 'none'; }, sel);
+  expect(await vis('[data-btn="jump"] .kbd-badge')).toBe('none');
+  await page.keyboard.press('KeyW');
+  await page.waitForTimeout(400);
+  expect(await vis('[data-btn="jump"] .kbd-badge')).toBe('block');
+  expect(await page.locator('[data-btn="jump"] .kbd-badge').textContent()).toBe('Space');
+  expect(await page.locator('[data-btn="action"] .kbd-badge').textContent()).toBe('E');
+  expect(await page.locator('[data-btn="aim"] .kbd-badge').first().textContent()).toBe('RMB');
+  expect(await page.locator('[data-btn="fire"] .kbd-badge').first().textContent()).toBe('LMB');
+  expect(await page.locator('.pc-hint-card').count()).toBe(1);
+  // rebind Jump slot 0 through the bindings table: the badge follows
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage.getItem('tf-bindings') || 'null') ?? { keys: {} };
+    b.keys.jump = ['KeyZ', null];
+    localStorage.setItem('tf-bindings', JSON.stringify(b));
+    window.dispatchEvent(new CustomEvent('tf-bindings-changed'));
+  });
+  await page.waitForTimeout(200);
+  expect(await page.locator('[data-btn="jump"] .kbd-badge').textContent()).toBe('Z');
+  await page.screenshot({ path: 'docs/shots/lead-pc-badges-956x440.png' });
+  await browser.close();
+});

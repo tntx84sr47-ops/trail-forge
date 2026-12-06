@@ -39,6 +39,7 @@ import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
+import { installKeyBadges } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
 import { bindFullscreenButton } from './fullscreen.ts'; // ==== GROK:fullscreen ====
@@ -1065,6 +1066,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   // ==== GROK:ruNick end ====
   // ==== LEAD begin ====
   installTouchRescue(); // buttons tapped while another finger holds the stick
+  installKeyBadges(root); // PC: key-cap badges on the orbs (keyboard / gamepad only)
   installQaTester(parent, game, { sha: typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev', version: typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0' }); // in-game QA button
   // ==== LEAD end ====
   // A double tap on a window's ✕ must not leak its second tap to the HUD button under the ✕.

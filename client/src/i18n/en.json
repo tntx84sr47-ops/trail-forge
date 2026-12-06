@@ -1633,5 +1633,6 @@
   "keys.act.craft": "Craft",
   "keys.act.build": "Build",
   "keys.act.journal": "Journal",
-  "keys.act.skills": "Skills"
+  "keys.act.skills": "Skills",
+  "keys.capture_hint": "Click the game to take the mouse and look around. Esc gives it back."
 }

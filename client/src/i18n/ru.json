@@ -1633,5 +1633,6 @@
   "keys.act.craft": "Крафт",
   "keys.act.build": "Стройка",
   "keys.act.journal": "Дневник",
-  "keys.act.skills": "Навыки"
+  "keys.act.skills": "Навыки",
+  "keys.capture_hint": "Кликни по игре, чтобы взять мышь и осматриваться. ⎋ вернёт курсор."
 }
