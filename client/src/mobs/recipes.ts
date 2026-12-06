@@ -41,7 +41,9 @@ export function recipe(id:MobId):Recipe {
  default:{const role=id.slice(6),big=role==='thug',arch=role==='archer',fire=role==='arsonist',drover=role==='drover';height=big?2.03:1.8;const w=big?.76:.55;add('oval',0,.98,0,w,.72,.39,R);add('oval',0,1.48,.02,.47,.49,.44,C,6);add('box',0,1.23,.2,w*.9,.12,.09,B);for(const x of [-1,1]){add('oval',x*w*.67,.99,0,.21,.65,.22,R,x<0?3:4);add('box',x*.14,.36,0,.22,.64,.26,B,x<0?1:2);add('box',x*.14,.085,.09,.26,.17,.37,'#403229',x<0?1:2);add('oval',x*.105,1.5,.23,.075,.075,.035,B,6);add('box',x*.105,1.56,.24,.12,.035,.04,B,6,2,0,0,x*.25);add('box',x*w*.62,1.22,0,.24,.23,.32,'#88766a',x<0?3:4,2);}add('oval',0,1.75,.01,.75,.23,.65,B,6,1);add('cone',0,1.94,0,.48,.42,.48,R,6,1);add('box',0,1.76,0,.51,.18,.51,'#80736a',6,2);add('box',0,1.03,.24,w,.45,.12,'#80736a',0,2);if(arch){add('oval',.48,.94,.18,.12,.78,.28,B,4,2);}else if(fire){add('oval',0,.96,-.36,.45,.6,.45,B);add('box',.46,.65,.1,.11,.55,.11,B,4,2);add('oval',.46,.98,.1,.2,.23,.2,'#d99844',4,2,1);}else{add('box',.46,.65,.1,.1,big?.72:.52,.09,B,4,2);add('box',.46,1,.1,big?.35:.18,.12,.15,'#958b7e',4,2);}if(drover)add('oval',-.43,.75,.15,.3,.37,.27,'#bf975c',3);eyes=[0,1.5,.23];break;}
  }
  if(isTouched(id))reuse=TOUCHED[id];
- if(id.startsWith('touched_'))for(let i=0;i<3;i++)add('oval',0,.12+i*.04,-.72-i*.28,.22+i*.12,.20,.38,L,7,0,0);
+ // The raccoon's striped oval tail already reads at 24 px; its shared touched renderer
+ // adds three wisps separately, so omit redundant recipe wisps (1660 → 1468 tris).
+ if(id.startsWith('touched_')&&id!=='touched_raccoon')for(let i=0;i<3;i++)add('oval',0,.12+i*.04,-.72-i*.28,.22+i*.12,.20,.38,L,7,0,0);
  if(id==='artel_drover'){height=2.84;eyes=[0,2.50,.145];}
  const shape=id.includes('swarm')||id.includes('guardian')||id.includes('slug')?'circle':id.includes('pike')||id.includes('eel')||id.includes('archer')?'strip':'cone';
  return {height,parts:murkArt(id)??artelArt(id)??undergroundArt(id)??parts,sockets:{eyes,mouth:[0,eyes[1]-.12,eyes[2]],tail:[0,height*.25,-.6],weak_point:[0,height*.65,.25]},telegraph:{shape,radius:1.6,length:2.5,angle:Math.PI/3},swarm,reuse};

@@ -6,7 +6,8 @@
  * Refs (behaviour only, no IP): ArcheAge mount Dash +50%/5s CD30; Follow modes;
  * ride ~9 m/s, pack slows hard; whistle/summon then mount nearby.
  */
-import type { GameState, HorseState, ItemId } from './types.ts';
+import type { GameState, HorseState } from './types.ts';
+import { ITEMS, type ItemId } from './data.ts';
 import { HORSE_CALL_MAX } from './travel.ts';
 import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';
@@ -93,9 +94,10 @@ export function horseBagPut(state: GameState, item: string, qty: number): { ok: 
   ensureHorseAa(h);
   // G185: trade packs are hauler burden — never stash in the saddlebag
   if (!canPutInSaddlebag(item)) return { ok: false, reason: 'pack' };
+  if (!Object.hasOwn(ITEMS, item)) return { ok: false, reason: 'bad_item' };
   const n = Math.floor(qty);
   const id = item as ItemId;
-  if (n <= 0 || itemQty(state.inventory, id) < n) return { ok: false, reason: 'need' };
+  if (!Number.isSafeInteger(n) || n <= 0 || itemQty(state.inventory, id) < n) return { ok: false, reason: 'need' };
   const addW = horseItemWeight(item, n);
   if ((h.bagWeight ?? 0) + addW > AA_HORSE.bagWeightMax + 0.01) return { ok: false, reason: 'heavy' };
   if ((h.bag?.length ?? 0) >= AA_HORSE.bagSlots && !h.bag!.some((r) => r.id === item)) return { ok: false, reason: 'full' };
@@ -110,9 +112,10 @@ export function horseBagTake(state: GameState, item: string, qty: number): { ok:
   const h = tamedHorse(state);
   if (!h?.bag) return { ok: false, reason: 'no_horse' };
   ensureHorseAa(h);
+  if (!Object.hasOwn(ITEMS, item)) return { ok: false, reason: 'bad_item' };
   const n = Math.floor(qty);
   const id = item as ItemId;
-  if (n <= 0 || itemQty(h.bag, id) < n) return { ok: false, reason: 'need' };
+  if (!Number.isSafeInteger(n) || n <= 0 || itemQty(h.bag, id) < n) return { ok: false, reason: 'need' };
   if (!takeItem(h.bag, id, n)) return { ok: false, reason: 'need' };
   addItem(state.inventory, id, n);
   reweigh(h);
