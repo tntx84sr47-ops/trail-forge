@@ -4,9 +4,9 @@ import { Poser } from './pose';
 import { dynamicPart, faunaMotion, legPivot, quadParts, finishQuadHead } from './animal-rig';
 import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
-import { createVillager, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6
+import { createVillager, syncFarVillagers, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
 import { npcLife } from './npc-life'; // ==== WORLD ==== N1
-import { villagerClipIn, pickShownVillagers, villagerDrawCap, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6
+import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 import { haptics } from '../feel/haptics.ts';
@@ -633,8 +633,9 @@ export class FaunaView {
         this.npcs.delete(id);
       }
     }
-    const nearNpcs = pickShownVillagers(npcs.map((n) => ({ id: n.id, n, d: Math.hypot(n.x - fx, n.z - fz) })), new Set(this.npcs.keys()), villagerDrawCap(this.pressure)).map((x) => x.n); // ==== WORLD ==== N6: was the 1–3 nearest (pop = "teleport")
+    const nearNpcs = pickShownVillagers(npcs.map((n) => ({ id: n.id, n, d: villagerRankDist(n, Math.hypot(n.x - fx, n.z - fz)) })), new Set(this.npcs.keys()), villagerDrawCap(this.pressure)).map((x) => x.n); // ==== WORLD ==== N6: was the 1–3 nearest (pop = "teleport")
     const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
+    syncFarVillagers(this.group, npcs, nearNpcIds, fx, fz, dt, this.pressure); // ==== WORLD ==== WQ1: 1-mesh villagers beyond the 3 full rigs
     for (const [id, m] of this.npcs) {
       if (!nearNpcIds.has(id)) {
         this.group.remove(m);

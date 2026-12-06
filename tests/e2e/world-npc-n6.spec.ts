@@ -58,9 +58,12 @@ test('real village: a yard worker and the villagers around', async () => {
     document.head.appendChild(st);
     await new Promise((res) => setTimeout(res, 400));
     const near = tf.state.npcs.filter((n: any) => Math.hypot(n.x - p.x, n.z - p.z) < 80).length;
-    return { near, worker: { anim: w.anim, task: w.taskTargetId, prof: w.profession } };
+    let far = 0;
+    let full = 0;
+    tf.scene.traverseVisible((o: any) => { if (o.name === 'npc-far') far++; if (o.userData?.poser && o.userData?.yardProps) full++; });
+    return { near, far, full, worker: { anim: w.anim, task: w.taskTargetId, prof: w.profession } };
   }, { ...r, before: SHOT === 'before' });
-  await page.screenshot({ path: `docs/shots/world-npc-n6-${SHOT}-956x440.png` });
+  await page.screenshot({ path: `docs/shots/${process.env.SHOTNAME ?? 'world-npc-n6'}-${SHOT}-956x440.png` });
   console.log(JSON.stringify({ r, info }));
   await browser.close();
 });
