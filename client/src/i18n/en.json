@@ -487,6 +487,7 @@
   "together.err.kicked": "The owner removed you from the world.",
   "together.err.pin_needed": "Owner PIN required.",
   "together.err.pin_format": "PIN is 4 digits.",
+  "together.err.join_slow": "Wait a second and try again.",
   "net.banner_solo": "No connection. Tap to play alone",
   "net.banner": "Offline, reconnecting",
   "net.sleeping": "asleep",

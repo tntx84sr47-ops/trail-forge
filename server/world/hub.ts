@@ -19,6 +19,8 @@ const POSE_MS = 100; // poses 10 Hz
 const MAX_MSG = 8 * 1024;
 const MSG_PER_SEC = 60;
 const SAVE_EVERY_MS = 10_000;
+/** G177: min gap between createRoom/joinRoom attempts per player (light anti-cheat). */
+export const JOIN_MIN_GAP_MS = 1500;
 
 export interface Sock {
   send(data: string): void;
@@ -104,6 +106,8 @@ export class Hub {
   private lastPose = 0;
   private lastSave = 0;
   private lastChat = new Map<string, number>();
+  /** G177: light anti-cheat — join/create spam throttle per player. */
+  private lastJoin = new Map<string, number>();
   private readonly now: () => number;
   private readonly backups: RoomBackups;
   private readonly rnd: (n: number) => Uint8Array;
@@ -364,6 +368,7 @@ export class Hub {
     const p = this.players[c.pid]!;
     switch (m.t) {
       case 'createRoom': {
+        if (!this.allowJoinAttempt(p.id)) return this.send(c, { t: 'error', k: 'join_slow' });
         const mode = m.mode === 'hardcore' ? 'hardcore' : 'family';
         if (mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
         const pin = m.pin === undefined || m.pin === null ? '' : String(m.pin);
@@ -400,6 +405,7 @@ export class Hub {
         return this.send(c, { t: 'roomDeleted', code });
       }
       case 'joinRoom':
+        if (!this.allowJoinAttempt(p.id)) return this.send(c, { t: 'error', k: 'join_slow' });
         return this.enter(c, String(m.code ?? '').toUpperCase().trim());
       case 'leaveRoom':
         return this.leave(c, p);
@@ -519,6 +525,15 @@ export class Hub {
       case 'ping':
         return this.send(c, { t: 'pong', at: this.now() });
     }
+  }
+
+  /** G177: true if this player may create/join now; records the attempt when allowed. */
+  private allowJoinAttempt(pid: string): boolean {
+    const t = this.now();
+    const prev = this.lastJoin.get(pid) ?? 0;
+    if (t - prev < JOIN_MIN_GAP_MS) return false;
+    this.lastJoin.set(pid, t);
+    return true;
   }
 
   /** Drive the simulation and the outgoing streams. Call every ~20–50 ms. */

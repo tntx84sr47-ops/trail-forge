@@ -487,6 +487,7 @@
   "together.err.kicked": "Владелец убрал вас из мира.",
   "together.err.pin_needed": "Нужен PIN владельца.",
   "together.err.pin_format": "PIN — 4 цифры.",
+  "together.err.join_slow": "Подождите секунду и попробуйте снова.",
   "net.banner_solo": "Нет связи. Нажмите, чтобы играть одному",
   "net.banner": "Оффлайн, переподключаюсь",
   "net.sleeping": "спит",

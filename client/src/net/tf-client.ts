@@ -673,7 +673,8 @@ export class TfClient {
           m.k === 'pin_needed' ||
           m.k === 'pin_format' ||
           m.k === 'join_failed' ||
-          m.k === 'bad_code'
+          m.k === 'bad_code' ||
+          m.k === 'join_slow'
         )
           this.pending = null;
         if (m.k === 'no_room') {

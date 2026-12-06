@@ -124,6 +124,7 @@ const ERRORS: Record<string, () => string> = {
   bad_code: () => L('Код мира — 6 букв и цифр', 'World code is 6 letters and digits'),
   pin_needed: () => L('Нужен PIN владельца', 'Owner PIN required'),
   pin_format: () => L('PIN — 4 цифры', 'PIN is 4 digits'),
+  join_slow: () => L('Подождите секунду и попробуйте снова', 'Wait a second and try again'),
   timeout: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
   unreachable: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
 };

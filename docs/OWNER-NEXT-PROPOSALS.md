@@ -34,7 +34,7 @@ Updated 2026-12-05 after owner: UI junk vs top games + **sound/music at 1/100**.
 3. ~~Recorded stems scaffold~~ **G174**
 4. ~~Dialogue duck~~ **G175**
 5. ~~Rooms / join path hardening~~ **G176**
-6. Seasonal / light anti-cheat (G177).
+6. ~~Seasonal / light anti-cheat~~ **G177**
 
 Target stack: Bed → Spot → Action → Score → UI (never invert).
 
@@ -74,6 +74,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G176~~ **DONE**  
-2. **G177** seasonal / light anti-cheat  
-3. Off-hand lantern + Jac/Adam gear sockets
+1. ~~Phase B + G173–G177~~ **DONE**  
+2. **G178** Off-hand lantern + Jac/Adam gear sockets
