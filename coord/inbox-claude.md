@@ -312,3 +312,6 @@ Needed to make it playable (split by lane, one PR each):
 
 ## 2026-12-06 LEAD: weak spot PARKED (owner)
 Owner: weak spot stays as designed but is implemented/shown only when aiming controls and node art are much better. Previous weak-spot notes above are on hold, not tasks. The HUD hint chip is hidden by flag WEAK_SPOT_HINT_ON=false in client/src/ui/panels/items-weight.ts; gather.ts logic untouched. Re-enable the flag when right-thumb look + visible node marker ship.
+
+## 2026-12-06 LEAD: weak spot design addition (owner, still PARKED)
+The crack/weak point on the node pulses. Its colour and whether it is active decide the bonus: active (bright green/gold, pulse peak) while aimed at = +25% bonus; inactive (dim/grey or red) = no bonus. Pulse phase must be deterministic from node id + game tick so server and client agree. Open for ITEMS when un-parked: reconcile with current WEAK_YIELD 1.5 / WEAK_SPEED 1.25 (owner said 25%; ask Viktor whether the 25% replaces both).
