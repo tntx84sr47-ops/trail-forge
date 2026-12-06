@@ -168,7 +168,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 25. ~~G214~~ vitest three alias **DONE**  
 26. ~~G215~~ map-v2 liveops chip **DONE**  
 27. ~~G216~~ pack approach near/ready audio **DONE**  
-28. **G217** next Phase D polish — next
+28. ~~G217~~ phone map-v2 liveops CSS **DONE**  
+29. **G218** next Phase D polish — next
 
 ---
 

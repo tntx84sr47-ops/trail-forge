@@ -548,6 +548,18 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   color: #3a244a;
 }
 #mapV2Liveops[hidden] { display: none !important; }
+/* G217: phone — tighter map liveops; sit under season or at season slot when season hidden */
+@media (max-width: 420px) {
+  #mapV2Liveops {
+    top: 58px;
+    max-width: min(180px, 55%);
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+  #mapV2:not(:has(#mapV2Season:not([hidden]))) #mapV2Liveops {
+    top: 32px;
+  }
+}
 
 /* G134 village-within-40m chip under the minimap (WORLD ask) */
 .tf-village-near {
