@@ -15,10 +15,27 @@ Godot 4.5+ (MIT), GDScript, the compatibility renderer (runs on iPhone/iPad GPUs
   - touch: left half is a floating stick (push far = sprint), right half drags the camera, round button bottom-right = jump.
 - HUD in RU or EN (by the OS language).
 
+## Live room (W-B2)
+`scripts/net.gd` speaks the room protocol of docs/WIRE.md (wire v2) and nothing else:
+- hello, then createRoom or joinRoom;
+- snap, then frames (del/set paths), and 10 Hz poses;
+- `move` / `look` / `jump` sent as room commands.
+
+The server moves the hero; this client follows its pose. The other players get a figure with their name above it.
+
+The terrain comes from an export for the room's seed (`room.seed`, `room.worldV`): `npx tsx scripts/godot-export.mts <seed> <worldV> [outDir]`. Without one, the HUD names the command to run.
+```bash
+npm run build:server && PORT=3861 node server/dist/tf2.mjs           # room server
+godot --path godot -- --server=ws://127.0.0.1:3861/tf-ws --join=ABC234 --world=/tmp/out/world-v1-s<seed>
+GODOT=/path/to/godot npx playwright test tests/e2e/world-wb2-crossplay.spec.ts   # web + Godot in one room, shots
+```
+
 ## Run
 ```bash
+godot --headless --path godot --import               # once, and after adding a script class
 godot --path godot                                   # play (Godot 4.5+ on PATH)
 godot --headless --path godot --script res://tests/test_walk.gd   # physics test, exit 0 = pass
+godot --headless --path godot --script res://tests/test_wire.gd   # wire frame apply test
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver opengl3 --path godot -- --shot=/tmp/a.png --frames=40 --at=22,-62 --yaw=-2.5
 godot --path godot -- --bench=10                     # FPS JSON
 ```
@@ -33,5 +50,4 @@ More options are listed at the top of `scripts/main.gd`: `--world`, `--at`, `--y
 - Software GL (Mesa llvmpipe, CPU only), 1920×1080: 7.5 FPS mean, 6.7 FPS 1 % low. This is not a device number; the W-B3 FPS table comes from real exports.
 
 ## Next
-- W-B2: join a live room through docs/WIRE.md instead of a static export.
 - W-B3: Windows and iOS exports, plus the FPS table.

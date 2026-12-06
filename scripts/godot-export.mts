@@ -1,6 +1,6 @@
 /**
  * WORLD W-B1: export a world from shared/ (the same rules the web client and the room server use) for the Godot pilot.
- * Run: npx tsx scripts/godot-export.mts [seed=42] [worldV=1]
+ * Run: npx tsx scripts/godot-export.mts [seed=42] [worldV=1] [outDir=godot/data]
  * Writes godot/data/world-v<V>-s<seed>.json (meta, lake, trees, rocks, buildings, spawn) and
  *        godot/data/height-v<V>-s<seed>.bin (little-endian uint16 heights, row-major z then x, h = min + q·step).
  * The Godot client (godot/scripts/world.gd) rebuilds terrain, water, trees, rocks and houses from these two files.
@@ -80,8 +80,9 @@ if (isMain) {
   const seed = Number(process.argv[2] ?? 42);
   const worldV = Number(process.argv[3] ?? 1) === 2 ? 2 : 1;
   const { meta, bin } = exportWorld(seed, worldV);
-  const base = `godot/data/${'world'}-v${worldV}-s${seed}`;
+  const out = (process.argv[4] ?? 'godot/data').replace(/\/+$/, '');
+  const base = `${out}/world-v${worldV}-s${seed}`;
   writeFileSync(`${base}.json`, JSON.stringify(meta));
-  writeFileSync(`godot/data/height-v${worldV}-s${seed}.bin`, bin);
+  writeFileSync(`${out}/height-v${worldV}-s${seed}.bin`, bin);
   console.log(`${base}.json: ${meta.n}² heights (${(bin.length / 1024).toFixed(0)} KB), ${meta.trees.length} trees + ${meta.deco.length} deco, ${meta.rocks.length} rocks, ${meta.buildings.length} buildings, water ${meta.waterLevel.toFixed(2)}, lake r ${meta.lakeRadius}`);
 }
