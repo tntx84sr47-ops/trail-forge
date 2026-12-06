@@ -64,6 +64,9 @@ test('C-B1c: a Family wolf pack takes turns (max 1 winding up at once)', async (
   console.log('C-B1c e2e', { maxAt, teleSamples: tele, waitSamples, shot });
   expect(waitSamples).toBeGreaterThan(3); // C-B1e: waiting wolves are flagged (pacing stance)
   expect(maxAt).toBeLessThanOrEqual(1);
+  const wv = await page.evaluate(() => (window as any).__tfB1.waitVoice as { played: number; waiting: number });
+  console.log('C-B1f waiting sounds', wv);
+  expect(wv.played).toBeGreaterThanOrEqual(1); // C-B1f: a waiting wolf breathes (Family) now and then
   expect(tele).toBeGreaterThan(3);
   await browser.close();
 });
