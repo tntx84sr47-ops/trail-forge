@@ -1,0 +1,61 @@
+/**
+ * LEAD P0-3 — weapon identity (pure; for the HUD chip and, later, the ITEMS tooltips).
+ * One answer to "what does my equipped thing do in a fight": ranged tools from data/ranged.json (calm or damage per hit,
+ * reach of the aim dot, launch speed, reload, draw); in Hardcore any held tool also swings in melee (create-game
+ * playerMeleeDamage values, mirrored here and checked against the source by a test; reach and pace from strike.ts).
+ */
+import { RANGED } from './ranged.ts';
+import { MELEE_COOLDOWN, MELEE_REACH } from './strike.ts';
+
+/** create-game.ts playerMeleeDamage, by tool (others: 6, bare hands). */
+export const MELEE_TOOL: Readonly<Record<string, number>> = { axe: 18, pick: 18, hammer: 14, sickle: 10, lasso: 8, sling: 8 };
+export const MELEE_BARE = 6;
+/** The aim dot's reach (create-game shotFrom: first hit on the camera ray, else 35 m). */
+export const AIM_REACH = 35;
+
+export interface WeaponInfo {
+  kind: 'ranged' | 'melee';
+  /** Calm (gentle worlds) or damage (Hardcore) per hit. */
+  hit: number;
+  /** Reach in metres. */
+  reach: number;
+  /** Seconds between uses. */
+  pace: number;
+  /** Seconds the Aim is held before Fire (ranged). */
+  draw: number;
+  /** Launch speed m/s (ranged; 0 = none). */
+  speed: number;
+}
+
+/** What the held tool does in a fight; null = nothing (gentle worlds without a ranged tool). */
+export function weaponInfo(tool: string | null | undefined, hardcore: boolean): WeaponInfo | null {
+  const r = tool ? RANGED[tool] : undefined;
+  if (r) {
+    if ((tool === 'bow' || tool === 'crossbow') && !hardcore) return null;
+    return { kind: 'ranged', hit: r.hit, reach: tool === 'lasso' ? 5 : AIM_REACH, pace: r.reload, draw: r.draw, speed: r.speed };
+  }
+  if (!hardcore) return null;
+  return { kind: 'melee', hit: (tool && MELEE_TOOL[tool]) || MELEE_BARE, reach: MELEE_REACH, pace: MELEE_COOLDOWN, draw: 0, speed: 0 };
+}
+
+/** One RU / EN line for the HUD chip: "Духовая трубка · успокоение 30 · 35 м · 26 м/с · перезарядка 1,2 с". */
+export function weaponLine(name: string, w: WeaponInfo, ru: boolean, hardcore: boolean): string {
+  const n = (v: number) => (ru ? String(v).replace('.', ',') : String(v));
+  const hitWord = hardcore ? (ru ? 'урон' : 'damage') : ru ? 'успокоение' : 'calm';
+  const parts = [name, `${hitWord} ${w.hit}`, `${n(w.reach)} ${ru ? 'м' : 'm'}`];
+  if (w.speed > 0) parts.push(`${w.speed} ${ru ? 'м/с' : 'm/s'}`);
+  if (w.draw > 0) parts.push(`${ru ? 'натяжение' : 'draw'} ${n(w.draw)} ${ru ? 'с' : 's'}`);
+  parts.push(`${w.kind === 'melee' ? (ru ? 'темп' : 'pace') : ru ? 'перезарядка' : 'reload'} ${n(w.pace)} ${ru ? 'с' : 's'}`);
+  return parts.join(' · ');
+}
+
+/** LEAD P0-3: the first-fight controls hint (RU / EN). Family / Classic: how to calm; Hardcore: Strike, Fire, dodge. */
+export function firstFightHint(ru: boolean, isGentle: boolean): string {
+  if (isGentle)
+    return ru
+      ? 'Существо рядом: возьми духовую трубку или сеть, наведи прицел (он краснеет) и жми «Огонь» — так его успокаивают'
+      : 'A creature is near: take the blowpipe or the net, aim until the ring turns red and tap Fire — that calms it';
+  return ru
+    ? 'Бой: «Удар» — вплотную, «Огонь» — выстрел, когда прицел красный. Круг на земле — отойди в сторону!'
+    : 'Fight: Strike up close, Fire when the ring is red. A circle on the ground — step out of it!';
+}
