@@ -34,6 +34,7 @@ const body = (s: GameState, id: string) => (id === s.activeId ? s.player : s.sli
 const PURE = new Set([
   'dropItem', 'containerPut', 'containerTake', 'equip', 'unequip', 'equipUid', 'equipTool', 'exchangeOpen', 'exchangeOffer',
   'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'cartLoad', 'cartUnload',
+  'horseBagPut', 'horseBagTake', 'horseTackOn', 'horseTackOff', // I-C6
 ]);
 /** Commands allowed to change what another member owns. */
 const SHARED = new Set(['exchangeConfirm', 'orderPlace']); // a fill pays the member whose resting order it matched
@@ -73,6 +74,10 @@ function setup(seed: number) {
   s.builds.push({ uid: 'fz_crate', id: 'crate', mat: 'wood', x: v.center.x + 1.5, y: r.game.heightAt(v.center.x + 1.5, v.center.z + 1), z: v.center.z + 1, rot: 0, hp: 100, owner: 'dad', access: 'family' } as never);
   s.builds.push({ uid: 'fz_bench', id: 'workbench', mat: 'wood', x: v.center.x - 1.5, y: r.game.heightAt(v.center.x - 1.5, v.center.z - 1), z: v.center.z - 1, rot: 0, hp: 100, owner: 'dad', access: 'family' } as never);
   s.cart = { id: 'fz_cart', x: v.center.x + 0.5, y: r.game.heightAt(v.center.x + 0.5, v.center.z), z: v.center.z, yaw: 0, hitchedHorseId: null, cargo: {} }; // E11b
+  // I-C6: a tamed horse at the village and a broken pack saddle in the active bag (saddlebag + tack moves)
+  const hz = s.horses[0];
+  if (hz) Object.assign(hz, { tamed: true, summoned: true, x: v.center.x + 0.8, z: v.center.z - 0.8 });
+  s.inventory.push({ id: 'pack_saddle', qty: 1, g: 2, dur: 0 } as InvStack);
   s.farms.push({ id: 'fz_plot', x: v.center.x + 2, z: v.center.z + 1.5, growT: 9999, ready: false } as never); // I9 fertilize target
   r.advance(1.2); // first tick: durable rows become unique instances
   return r;
@@ -93,7 +98,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 41);
+  const k = Math.floor(R() * 42);
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -259,6 +264,13 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       if (c === 2) return any({ type: 'parcelSend', villageId: v.id, to: other, item: 'vegetables', qty: q, g, txId: tx() });
       if (c === 3) return any({ type: 'containerTake', uid: 'fz_crate', item: 'vegetables', qty: q, g, txId: tx() });
       return any({ type: 'familyTake', item: 'vegetables', qty: q, g, txId: tx() });
+    }
+    case 41: { // I-C6: saddlebag put / take (plain goods; graded pieces must be refused) and tack on / off (broken saddle too)
+      const c = Math.floor(R() * 4);
+      if (c === 0) return any({ type: 'horseBagPut', item: ['wood', 'stone', 'fiber', 'axe', 'pack_saddle'][Math.floor(R() * 5)], qty: n });
+      if (c === 1) return any({ type: 'horseBagTake', item: ['wood', 'stone', 'fiber'][Math.floor(R() * 3)], qty: n });
+      if (c === 2) return any({ type: 'horseTackOn', item: 'pack_saddle', uid: pickUid(s, 'pack_saddle', R) });
+      return any({ type: 'horseTackOff', slot: 'pack' });
     }
     default:
       return null;

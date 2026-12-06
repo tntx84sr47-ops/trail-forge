@@ -83,6 +83,12 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     }
   }
   for (const b of state.builds ?? []) for (const r of b.store?.slots ?? []) visit(`crate:${b.uid}`, r);
+  // I-C6: the horse saddlebag and worn tack (pack saddle, blanket) hold items too — before, putting wood in the saddlebag
+  // looked like wood vanishing, and a broken saddle on the horse was outside the uid / durability checks.
+  for (const h of (state.horses ?? []) as { id: string; bag?: InvStack[]; tack?: Record<string, InvStack | string | undefined> }[]) {
+    for (const r of h.bag ?? []) visit(`horse:${h.id}`, r);
+    for (const [slot, r] of Object.entries(h.tack ?? {})) if (r) visit(`tack:${h.id}:${slot}`, typeof r === 'string' ? { id: r as never, qty: 1 } : r);
+  }
   // E11b: goods on the cart (cartLoad, freight on the cart) — before, loading the cart looked like goods vanishing
   for (const [id, n] of Object.entries(state.cart?.cargo ?? {})) if (n) visit('cart', { id: id as never, qty: n });
   const mk = state.market;
