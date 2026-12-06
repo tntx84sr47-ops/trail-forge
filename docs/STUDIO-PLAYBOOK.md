@@ -754,7 +754,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 611. ~~G800~~ tension pad presence **DONE**  
 612. ~~G801~~ travel pads presence **DONE**  
 613. ~~G802~~ ui toast floor presence **DONE**  
-614. **G803** next Phase D polish — next
+614. ~~G803~~ phone tf-trader-x CSS **DONE**  
+615. ~~G804~~ phone tf-exch-x CSS **DONE**  
+616. ~~G805~~ phone tf-exch-ok CSS **DONE**  
+617. ~~G806~~ phone tf-trader-meter CSS **DONE**  
+618. ~~G807~~ phone tf-book-x CSS **DONE**  
+619. ~~G808~~ bed floor / cicadas presence **DONE**  
+620. ~~G809~~ deer/lizard/bird + wetland/threat presence **DONE**  
+621. ~~G810~~ animal-small presence **DONE**  
+622. ~~G811~~ step floor presence **DONE**  
+623. ~~G812~~ hoof / horse floor presence **DONE**  
+624. **G813** next Phase D polish — next
 
 ---
 

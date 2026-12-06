@@ -645,7 +645,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 611. ~~G800~~ Tension pad presence **DONE**
 612. ~~G801~~ Travel pads presence **DONE**
 613. ~~G802~~ UI toast floor presence **DONE**
-614. **G803** Next Phase D polish — next
+614. ~~G803~~ Phone tf-trader-x CSS **DONE**
+615. ~~G804~~ Phone tf-exch-x CSS **DONE**
+616. ~~G805~~ Phone tf-exch-ok CSS **DONE**
+617. ~~G806~~ Phone tf-trader-meter CSS **DONE**
+618. ~~G807~~ Phone tf-book-x CSS **DONE**
+619. ~~G808~~ Bed floor / cicadas presence **DONE**
+620. ~~G809~~ Deer/lizard/bird + wetland/threat presence **DONE**
+621. ~~G810~~ Animal-small presence **DONE**
+622. ~~G811~~ Step floor presence **DONE**
+623. ~~G812~~ Hoof / horse floor presence **DONE**
+624. **G813** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

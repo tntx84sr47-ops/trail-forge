@@ -1928,3 +1928,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G801 DONE. travel pads warm 0.74 / day 0.72. vitest g801. Next: G802.
 
 - 2026-12-06 | Grok | G802 DONE. ui-toast floor soundGain 0.9. vitest g802. Next: G803.
+
+- 2026-12-06 | Grok | G803 DONE. Phone tf-trader-x denser. vitest g803. Next: G804.
+
+- 2026-12-06 | Grok | G804 DONE. Phone tf-exch-x denser. vitest g804. Next: G805.
+
+- 2026-12-06 | Grok | G805 DONE. Phone tf-exch-ok denser. vitest g805. Next: G806.
+
+- 2026-12-06 | Grok | G806 DONE. Phone tf-trader-meter denser. vitest g806. Next: G807.
+
+- 2026-12-06 | Grok | G807 DONE. Phone tf-book-x denser. vitest g807. Next: G808.
+
+- 2026-12-06 | Grok | G808 DONE. bed 0.88 / cicadas 0.92. vitest g808. Next: G809.
+
+- 2026-12-06 | Grok | G809 DONE. deer/lizard/bird 0.9; wetland 0.92 / threat 0.94. vitest g809. Next: G810.
+
+- 2026-12-06 | Grok | G810 DONE. animal-small soundGain 0.88. vitest g810. Next: G811.
+
+- 2026-12-06 | Grok | G811 DONE. step-* floor soundGain 0.88. vitest g811. Next: G812.
+
+- 2026-12-06 | Grok | G812 DONE. hoof 0.86 / horse floor 0.88. vitest g812. Next: G813.
