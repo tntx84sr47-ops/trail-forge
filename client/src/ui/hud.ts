@@ -2816,13 +2816,22 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const mine = game.state.builds
         .filter((b) => isPlayerBuilt(b) && Math.hypot(b.x - me.x, b.z - me.z) <= 4.5)
         .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
+      const nearFull = mine ? maxHp(mine.mat) * (mine.landmark ? 100 : 1) : 0;
+      const nearHp = mine ? hpOf(mine) : 0;
+      const nearNeedRepair = !!mine && nearHp < nearFull - 0.01;
+      const repairCostId = mine ? (mine.mat === 'wood' ? 'wood' : mine.mat === 'stone' ? 'stone' : 'scrap') : 'wood';
+      const repairHave = mine ? (game.state.inventory.find((s) => s.id === repairCostId)?.qty ?? 0) : 0;
+      // GX4: quote the 1-mat repair cost on the button so Place/Repair is never a blind tap.
+      const repairLabel = nearNeedRepair
+        ? `${t('build.repair')} · 1 ${t('mat.' + repairCostId)}${repairHave < 1 ? ' ✗' : ''}`
+        : t('build.repair');
       const nearHtml = mine
         ? `<div class="build-near" data-uid="${mine.uid}">
             <b>${t('build.near')}: ${mine.id} · ${t('mat.' + mine.mat)}</b>
-            <div class="bar hp"><i style="width:${Math.round((hpOf(mine) / maxHp(mine.mat)) * 100)}%"></i></div>
-            <small>${t('build.hp')}: ${Math.ceil(hpOf(mine))}/${maxHp(mine.mat)}${mine.locked ? ' 🔒' : ''}</small>
+            <div class="bar hp"><i style="width:${Math.round((nearHp / Math.max(1, nearFull)) * 100)}%"></i></div>
+            <small>${t('build.hp')}: ${Math.ceil(nearHp)}/${Math.ceil(nearFull)}${mine.locked ? ' 🔒' : ''}</small>
             <div class="row">
-              <button data-bn="repair">${t('build.repair')}</button>
+              <button data-bn="repair" ${nearNeedRepair ? '' : 'disabled'} class="${nearNeedRepair && repairHave < 1 ? 'lack' : ''}">${repairLabel}</button>
               ${LOCKABLE.has(mine.id) ? `<button data-bn="lock">${t(mine.locked ? 'build.unlock' : 'build.lock')}</button>` : ''}
               ${OPENABLE.has(mine.id) ? `<button data-bn="toggle">${t('build.open')}</button>` : ''}
               <button data-bn="demolish">${t('build.demolish')}</button>

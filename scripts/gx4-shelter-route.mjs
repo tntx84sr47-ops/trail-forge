@@ -150,6 +150,50 @@ if (!bad.can && bad.reason === 'overlap' && /occupied|занято|Cannot|нел
   rec('C-invalid-reason-ui', 'FAIL', JSON.stringify(bad));
 }
 
+// Repair quote on build panel (GX4): damage campfire, open build, tap repair with cost on button
+try {
+  await page.evaluate(() => {
+    const tf = window.__tf;
+    const fire = tf.state.builds.find((b) => b.id === 'campfire');
+    if (!fire) return;
+    fire.hp = Math.max(1, (fire.hp ?? 20) * 0.2);
+    tf.state.player.position.x = fire.x + 1;
+    tf.state.player.position.z = fire.z + 1;
+    tf.state.player.position.y = fire.y + 1;
+    const s = tf.state.inventory.find((x) => x.id === 'stone');
+    if (s) s.qty = Math.max(s.qty, 5);
+    else tf.state.inventory.push({ id: 'stone', qty: 5 });
+  });
+  await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: 'build' }));
+  await page.waitForSelector('.build-near [data-bn="repair"]', { timeout: 10_000 });
+  await page.waitForTimeout(200);
+  const quote = await page.evaluate(() => {
+    const btn = document.querySelector('[data-bn="repair"]');
+    return { text: btn?.textContent?.trim() ?? '', disabled: !!(btn && btn.disabled) };
+  });
+  await page.screenshot({ path: `${OUT}/gx4-repair-quote.png` });
+  if (/1/.test(quote.text) && !quote.disabled) {
+    const hp0 = await page.evaluate(() => {
+      const f = window.__tf.state.builds.find((b) => b.id === 'campfire');
+      return f?.hp ?? 0;
+    });
+    await tap(cdp, await centerOf(page, '[data-bn="repair"]'));
+    await page.waitForTimeout(400);
+    const hp1 = await page.evaluate(() => {
+      const f = window.__tf.state.builds.find((b) => b.id === 'campfire');
+      return f?.hp ?? 0;
+    });
+    await page.screenshot({ path: `${OUT}/gx4-repaired.png` });
+    if (hp1 > hp0) rec('C-repair', 'PASS', `hp ${hp0}→${hp1}; ${quote.text}`);
+    else rec('C-repair', 'FAIL', `hp ${hp0}→${hp1}; ${quote.text}`);
+  } else {
+    rec('C-repair', 'FAIL', JSON.stringify(quote));
+  }
+  await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: null }));
+} catch (e) {
+  rec('C-repair', 'FAIL', String(e).slice(0, 160));
+}
+
 writeFileSync(`${OUT}/gx4-route.json`, JSON.stringify(results, null, 2));
 console.log(JSON.stringify(results, null, 2));
 await browser.close();

@@ -38,4 +38,4 @@
 
 ## Package status
 
-IN PROGRESS — reason surfacing + shelter route. Next: repair/storage estate pass, earthworks quote panel (v2), large-build reconnect. Coordinate WORLD on earthworks UI hooks.
+IN PROGRESS — placeReason + shelter Place + repair cost quote on build panel. Next: crate storage estate pass, earthworks quote panel (v2). Coordinate WORLD on earthworks UI hooks.

@@ -23,5 +23,10 @@
     "id": "C-invalid-reason-ui",
     "status": "PASS",
     "note": "reason ok; {\"can\":false,\"reason\":\"overlap\",\"costText\":\"Paid by craft\"}"
+  },
+  {
+    "id": "C-repair",
+    "status": "FAIL",
+    "note": "TimeoutError: page.waitForSelector: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('.build-near [data-bn=\"repair\"]') to be visible\n"
   }
 ]

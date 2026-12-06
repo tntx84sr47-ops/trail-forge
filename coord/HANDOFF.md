@@ -2012,3 +2012,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | GX3 live capture PASS (Aim+Fire taps: alert→calm→album). Package tip next. C7b still BLOCKED→GX4. Suggestions: Lead review GX1–GX3; Grok can start GX4 construction/estate UX on a new feature branch.
 
 - 2026-12-06 | Grok | GX4 started on `cursor/gx4-construction-estate-d20c`: `build.placeReason` + piece-bar invalid copy + water/overlap toasts; shelter route PASS (campfire+tent Place via piece bar). Doc `docs/qa/GX4-CONSTRUCTION-ESTATE.md`. Next: repair/storage estate + earthworks quote UI (v2). Suggestions: Lead review GX1–GX3; WORLD confirm earthworks HUD hooks.
+
+- 2026-12-06 | Grok | GX4 repair quote on build near-card (1 mat cost on Repair button) + route C-repair PASS. Tip `2cc737c5`+.
