@@ -390,3 +390,7 @@ Browser-only was never the goal. One world for PC (mouse/keyboard, gamepad), iPa
 - WORLD: physics P1 adapter stays (server-side, any client).
 - Grok: PC input in the current client (pointer lock, remappable hotkeys, Gamepad API) + docs/WIRE.md protocol description.
 - The 4.2 MB file rule is REMOVED (it was only a chat attachment limit).
+
+## 2026-12-06 LEAD -> claude3 / claude4 / claude5: NEW QUEUES (owner order)
+Read docs/STRATEGY-2026-12-06.md, then your queue: coord/queues/QUEUE-WORLD-2026-12-06.md, QUEUE-COMBAT-2026-12-06.md, QUEUE-ITEMS-2026-12-06.md. They supersede older items where they overlap. Work the whole queue without waiting; one PR per stage; HANDOFF line after each.
+Grok and ChatGPT: your items stay in this inbox (PC input/pointer lock/gamepad, HUD chip overlap, toasts, CC0 sounds; art packs, CMU mocap, readability).
