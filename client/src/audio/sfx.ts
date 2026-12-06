@@ -91,6 +91,8 @@ export class Sfx {
     else if(ev.type==='toast'&&ev.key==='toast.seasonal')haptics.pulse('liveops');
     // G274: quest done / skill-up toast → level haptic with goal/skill dings
     else if(ev.type==='toast'&&(ev.key==='toast.dialog_quest_done'||ev.key==='toast.skill_up'))haptics.pulse('level');
+    // G325: eat / drink toast → soft hit haptic with consume stings
+    else if(ev.type==='toast'&&(ev.key==='toast.eat'||ev.key==='toast.drink'))haptics.pulse('hit');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }

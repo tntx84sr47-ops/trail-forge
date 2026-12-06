@@ -163,7 +163,12 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 129. ~~G318~~ Spot ambience presence **DONE**
 130. ~~G319~~ Bed ambience presence **DONE**
 131. ~~G320~~ Music lead presence **DONE**
-132. **G321** Next Phase D polish — next
+132. ~~G321~~ Phone book sheet CSS **DONE**
+133. ~~G322~~ Phone rematch toast CSS **DONE**
+134. ~~G323~~ Animal presence **DONE**
+135. ~~G324~~ Step presence **DONE**
+136. ~~G325~~ Eat/drink toast haptic **DONE**
+137. **G326** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

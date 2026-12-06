@@ -145,10 +145,13 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('bed-'))return .72;
   // G320: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .62;
+  // G323: fauna call presence under compressor
+  if(n.startsWith('animal-'))return .7;
+  // G324: footstep presence above hoof floor (mounted stays quieter)
+  if(n.startsWith('step-'))return .72;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
-  if(n.startsWith('animal-'))return .62;
-  if(n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('horse-'))return .65;
+  if(n.startsWith('hoof-')||n.startsWith('horse-'))return .65;
   return .82;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {

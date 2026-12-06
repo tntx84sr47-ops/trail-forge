@@ -272,7 +272,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 129. ~~G318~~ spot ambience presence **DONE**  
 130. ~~G319~~ bed ambience presence **DONE**  
 131. ~~G320~~ music lead presence **DONE**  
-132. **G321** next Phase D polish — next
+132. ~~G321~~ phone book sheet CSS **DONE**  
+133. ~~G322~~ phone rematch toast CSS **DONE**  
+134. ~~G323~~ animal presence **DONE**  
+135. ~~G324~~ step presence **DONE**  
+136. ~~G325~~ eat/drink toast haptic **DONE**  
+137. **G326** next Phase D polish — next
 
 ---
 

@@ -1565,6 +1565,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   width: 2.2em !important;
   height: 2.2em !important;
 }
+/* G322: phone — rematch toast reward icon compact */
+@media (max-width: 420px) {
+  .toast-item .tf-rematch-ico {
+    width: 1.8em;
+    height: 1.8em;
+    margin-right: 6px;
+  }
+  .toast-item .tf-rematch-txt { font-size: 13px; }
+}
 .toast-item .tf-rematch-txt {
   vertical-align: middle;
 }
@@ -1627,6 +1636,18 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-book-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-book-go.limit { background: #2a3548; border-color: #8aa4c8; font-size: 13px; }
 .tf-book-go:disabled { opacity: .45; }
+/* G321: phone — order book sheet compact padding */
+@media (max-width: 420px) {
+  .tf-book {
+    width: min(100vw - 8px, 640px);
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tf-book-head h3 { font-size: 16px; }
+  .tf-book-go { min-height: 44px; font-size: 13px; }
+  .tf-book-depth { grid-template-columns: 1fr; }
+}
 
 /* G11 pack haul / delivery */
 .tf-pack-pin { pointer-events: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(6px, env(safe-area-inset-bottom)) + 86px); z-index: 8; width: min(420px, calc(100vw - 440px)); box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 10px; border-radius: 14px; background: rgba(18,12,4,.82); border: 1px solid rgba(196,161,90,.65); font: 600 13px/1.15 Outfit, system-ui, sans-serif; text-shadow: 0 1px 2px #000; color: #f5e6c8; }

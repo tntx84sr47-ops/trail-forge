@@ -960,3 +960,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G319 DONE. bed-* soundGain 0.72. vitest g319. Next: G320.
 
 - 2026-12-06 | Grok | G320 DONE. music-melody/percussion soundGain 0.62. vitest g320. Next: G321.
+
+- 2026-12-06 | Grok | G321 DONE. Phone ≤420px order book compact. vitest g321. Next: G322.
+
+- 2026-12-06 | Grok | G322 DONE. Phone ≤420px rematch toast icon. vitest g322. Next: G323.
+
+- 2026-12-06 | Grok | G323 DONE. animal-* soundGain 0.7. vitest g323. Next: G324.
+
+- 2026-12-06 | Grok | G324 DONE. step-* soundGain 0.72. vitest g324. Next: G325.
+
+- 2026-12-06 | Grok | G325 DONE. eat/drink toast hit haptic. vitest g325. Next: G326.
