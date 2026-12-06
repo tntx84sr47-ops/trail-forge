@@ -95,7 +95,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 61. ~~G250~~ G207 npcLife result + greet Point **DONE**
 62. ~~G251~~ Pack load/deliver toast haptic **DONE**
 63. ~~G252~~ Pack cancel toast haptic **DONE**
-64. **G253** Next Phase D polish — next
+64. ~~G253~~ Horse feed/hurt toast haptic **DONE**
+65. **G254** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
