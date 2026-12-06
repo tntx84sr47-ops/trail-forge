@@ -144,9 +144,9 @@ Phase A ≈ landed (G147–G163). **We are in Phase B.**
 6. ~~G169~~ icon atlas + HUD shells **DONE**  
 7. ~~G170~~ mild local-contrast post **DONE**  
 8. ~~G171~~ mix panel **DONE**  
-9. **Chat World/Party tabs**
+9. ~~G172~~ chat World/Party tabs **DONE**
 
-First free AI without a claim → take **#9 chat tabs**.
+Phase B ordered list cleared. First free AI: claim a Phase C seed or owner follow-up via HANDOFF.
 
 ---
 

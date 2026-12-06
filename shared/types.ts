@@ -115,7 +115,7 @@ export type GameCommand =
   | { type: 'setBreakMinutes'; minutes: number }
   | { type: 'setQuietHours'; start: number; end: number }
   | { type: 'ackBreak' }
-  | { type: 'chatSend'; text: string }
+  | { type: 'chatSend'; text: string; ch?: 'world' | 'party' }
   | { type: 'setNickname'; name: string }
   | { type: 'petCommand'; act: 'follow' | 'fetch' | 'find' | 'help' | 'feed' | 'walk' }
   | { type: 'helperSend'; kind: 'goal' | 'gift'; payload: string }
@@ -681,7 +681,8 @@ export interface GameState {
     pinOkUntil: number;
   };
   nickname: string;
-  chatLog: { from: string; text: string; t: number }[];
+  /** G172: ch world = everyone · party = family/local party */
+  chatLog: { from: string; text: string; t: number; ch?: 'world' | 'party' }[];
   pet: {
     id: 'luna' | 'bagel';
     x: number;

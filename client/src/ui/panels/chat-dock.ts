@@ -36,7 +36,7 @@ export function mountChatDock(root: HTMLElement, getGame: () => Game): ChatDockU
         return;
       }
       const lines = (st.chatLog ?? []).slice(-3);
-      const next = `${getLocale()}|${lines.map((m) => `${m.from}:${m.text}`).join('¦')}`;
+      const next = `${getLocale()}|${lines.map((m) => `${m.ch ?? 'world'}:${m.from}:${m.text}`).join('¦')}`;
       if (next === sig && !dock.hidden) return;
       sig = next;
       dock.hidden = false;
@@ -44,8 +44,12 @@ export function mountChatDock(root: HTMLElement, getGame: () => Game): ChatDockU
         dock.innerHTML = `<span class="tf-chat-dock-empty">${esc(t('chat.dock_hint'))}</span>`;
         return;
       }
+      // G172: channel tag W/P
       dock.innerHTML = lines
-        .map((m) => `<span class="tf-chat-dock-line"><b>${esc(m.from)}</b> ${esc(m.text)}</span>`)
+        .map((m) => {
+          const tag = m.ch === 'party' ? 'P' : 'W';
+          return `<span class="tf-chat-dock-line"><i class="tf-chat-ch">${tag}</i> <b>${esc(m.from)}</b> ${esc(m.text)}</span>`;
+        })
         .join('');
     },
   };

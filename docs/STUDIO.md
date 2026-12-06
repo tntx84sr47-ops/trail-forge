@@ -36,7 +36,9 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 7. ~~Icon atlas / HUD shells~~ **DONE (G169)**
 8. ~~G170 Mild local-contrast post~~ **DONE**
 9. ~~G171 Mix panel~~ **DONE**
-10. **Chat World/Party tabs** — *next*
+10. ~~Chat World/Party tabs~~ **DONE (G172)**
+
+**Phase B listed backlog: cleared.** Next investor-mode queue → Phase C seeds (rooms / recorded stems) or new OWNER asks.
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

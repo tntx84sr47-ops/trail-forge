@@ -3441,7 +3441,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             pending.push({ type: 'toast', key: 'toast.chat_blocked' });
             break;
           }
-          state.chatLog.push({ from: state.nickname, text, t: Date.now() });
+          // G172: World (default) vs Party channel
+          const ch = cmd.ch === 'party' ? 'party' : 'world';
+          state.chatLog.push({ from: state.nickname, text, t: Date.now(), ch });
           state.speechBubble = { text, from: state.nickname, until: Date.now() + 4000 };
           if (state.chatLog.length > 40) state.chatLog.shift();
           break;

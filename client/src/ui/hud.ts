@@ -10,6 +10,7 @@ import ivaJournal from '../../../data/story/journal.json';
 import { ITEMS } from '../data/items';
 import { gi, ico, esc, itemIco, iconizeText } from './gicon';
 import { hotbarIconHtml, orbIconHtml, panelShell } from './icon-atlas'; // G169
+import { filterChatLog, chatTabLabel } from './panels/chat-tabs'; // G172
 import { RECIPES } from '../data/recipes';
 import { BUILDABLES } from '../data/buildables';
 import { buildablePic, recipePic, recipePicId, recipeWipPic } from './building-art';
@@ -2934,24 +2935,36 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const phrases = listPhrases(loc);
       const emoji = listEmoji();
       const nicks = listNicknames(loc);
+      // G172: World / Party tabs
+      const tab = (panelEl.dataset.chatTab === 'party' ? 'party' : 'world') as 'world' | 'party';
+      const lines = filterChatLog(game.state.chatLog, tab).slice(-12);
+      const ru = loc === 'ru';
+      panelEl.dataset.chatTab = tab;
       panelEl.innerHTML = `<h3>${t('menu.chat')}</h3>
+        <div class="chat-tabs row" role="tablist">
+          <button type="button" role="tab" data-chat-tab="world" aria-selected="${tab === 'world'}" class="${tab === 'world' ? 'on' : ''}">${chatTabLabel('world', ru)}</button>
+          <button type="button" role="tab" data-chat-tab="party" aria-selected="${tab === 'party'}" class="${tab === 'party' ? 'on' : ''}">${chatTabLabel('party', ru)}</button>
+        </div>
         <label>${t('menu.nick') || 'Nick'}
           <select id="nick">${nicks.map((n) => `<option ${n === game.state.nickname ? 'selected' : ''}>${n}</option>`).join('')}</select>
         </label>
-        <div class="chat-log">${game.state.chatLog
-          .slice(-12)
-          .map((m) => `<div><b>${m.from}</b>: ${m.text}</div>`)
-          .join('')}</div>
+        <div class="chat-log">${lines.map((m) => `<div><b>${m.from}</b>: ${m.text}</div>`).join('') || `<p class="hint">${ru ? 'Пока тихо в этом канале' : 'Quiet on this channel'}</p>`}</div>
         <div class="row phrases">${phrases.map((ph) => `<button data-ph="${ph}">${ph}</button>`).join('')}</div>
         <div class="row emoji">${emoji.map((em) => `<button data-ph="${em}">${em}</button>`).join('')}</div>
         <button data-x="1">✕</button>`;
       panelEl.querySelector('#nick')!.addEventListener('change', (e) => {
         game.command({ type: 'setNickname', name: (e.target as HTMLSelectElement).value });
       });
+      panelEl.querySelectorAll('[data-chat-tab]').forEach((b) =>
+        b.addEventListener('click', () => {
+          panelEl.dataset.chatTab = (b as HTMLElement).dataset.chatTab === 'party' ? 'party' : 'world';
+          renderPanel();
+        }),
+      );
       panelEl.querySelectorAll('[data-ph]').forEach((b) =>
         b.addEventListener('click', () => {
           const text = (b as HTMLElement).dataset.ph!;
-          game.command({ type: 'chatSend', text });
+          game.command({ type: 'chatSend', text, ch: tab });
           const key = phraseKey(text, getLocale() === 'en' ? 'en' : 'ru');
           if (key && net?.room) net.say(key);
           renderPanel();
