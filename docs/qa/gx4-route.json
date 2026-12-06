@@ -27,6 +27,6 @@
   {
     "id": "C-repair",
     "status": "FAIL",
-    "note": "TimeoutError: page.waitForSelector: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('.build-near [data-bn=\"repair\"]') to be visible\n"
+    "note": "TimeoutError: page.waitForFunction: Timeout 15000ms exceeded."
   }
 ]

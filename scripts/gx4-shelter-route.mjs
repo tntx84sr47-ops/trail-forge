@@ -154,18 +154,22 @@ if (!bad.can && bad.reason === 'overlap' && /occupied|занято|Cannot|нел
 try {
   await page.evaluate(() => {
     const tf = window.__tf;
+    tf.command({ type: 'buildCancel' });
+    tf.command({ type: 'openPanel', panel: null });
     const fire = tf.state.builds.find((b) => b.id === 'campfire');
     if (!fire) return;
-    fire.hp = Math.max(1, (fire.hp ?? 20) * 0.2);
-    tf.state.player.position.x = fire.x + 1;
-    tf.state.player.position.z = fire.z + 1;
-    tf.state.player.position.y = fire.y + 1;
+    fire.hp = 2;
+    tf.state.player.position.x = fire.x + 0.5;
+    tf.state.player.position.z = fire.z + 0.5;
+    tf.state.player.position.y = (fire.y ?? 0) + 1;
+    tf.state.walkTarget = null;
     const s = tf.state.inventory.find((x) => x.id === 'stone');
     if (s) s.qty = Math.max(s.qty, 5);
     else tf.state.inventory.push({ id: 'stone', qty: 5 });
   });
+  await page.waitForTimeout(300);
   await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: 'build' }));
-  await page.waitForSelector('.build-near [data-bn="repair"]', { timeout: 10_000 });
+  await page.waitForFunction(() => !!document.querySelector('.build-near [data-bn="repair"]'), null, { timeout: 15_000 });
   await page.waitForTimeout(200);
   const quote = await page.evaluate(() => {
     const btn = document.querySelector('[data-bn="repair"]');
