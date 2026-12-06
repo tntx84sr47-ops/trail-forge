@@ -186,6 +186,7 @@ setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SP
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
 import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
 import { runEarthwork, syncLiveTerrain } from './world/earthworks-hook.ts'; // T-36 WE10c, WE10d
+import { isAbed } from './world/village-day.ts'; // T-36 WQ2
 import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
 // ==== WORLD end ====
 
@@ -1854,6 +1855,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         let nearCand: string | null = null;
         let nearCandD = Infinity;
         for (const n of state.npcs) {
+          if (isAbed(n)) continue; // ==== WORLD ==== WQ2 asleep indoors: no talk through the wall
           const d = Math.hypot(n.x - p.position.x, n.z - p.position.z);
           if (d < nearCandD) {
             nearCandD = d;
@@ -1880,7 +1882,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       } else if (state.nearNativeId) {
         const prev = state.npcs.find((x) => x.id === state.nearNativeId);
         const pd = prev ? Math.hypot(prev.x - p.position.x, prev.z - p.position.z) : Infinity;
-        if (pd <= 6) {
+        if (pd <= 6 && !isAbed(prev!)) { // ==== WORLD ==== WQ2 (gone to bed: let go)
           state.nearNativeId = prev!.id;
         } else {
           state.nearNativeId = nearCandD <= 4.5 ? nearCand : null;

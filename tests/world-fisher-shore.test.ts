@@ -38,6 +38,7 @@ describe.each([1, 2] as const)('fishers at the shore (world v%i)', (V) => {
     const far = g.state.villages.filter((x) => !shoreSpots(wet, x.center.x, x.center.z).length);
     g.state.player.position.x = v.center.x + 6;
     g.state.player.position.z = v.center.z + 6;
+    g.state.timeOfDay = 0.2; // WQ2: a working day (the 3 minutes would otherwise run into supper and bedtime)
     let fishing = 0;
     let wetSteps = 0;
     const spotsUsed = new Set<string>();

@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { arriveRadius, SOLID_R, villageSolids } from '../shared/world/village-solids.ts';
+import { isAbed } from '../shared/world/village-day.ts';
 
 describe('village solids', () => {
   it('only finished buildings of solid types; walkable fields, piers, palisades, gates; edge arrival', () => {
@@ -44,7 +45,7 @@ describe('village solids', () => {
         g.tick(0.1);
         for (const n of g.state.npcs) {
           const v = g.state.villages.find((x) => x.id === n.villageId);
-          if (!v || Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z) > 80) continue;
+          if (!v || isAbed(n) || Math.hypot(n.x - g.state.player.position.x, n.z - g.state.player.position.z) > 80) continue; // WQ2: in bed indoors is meant
           total++;
           if (villageSolids(v).at(n.x, n.z) >= 0) inside++;
           if (n.anim === 'build' && n.taskTargetId) {

@@ -58,7 +58,7 @@ export function fidgetAt(seed: number, t: number): { kind: Fidget | null; w: num
   return { kind: i < FIDGETS.length ? FIDGETS[i]! : null, w };
 }
 
-export type VillagerWork = 'axe' | 'pick' | 'hammer' | 'sickle' | 'fish' | 'guard' | 'skin';
+export type VillagerWork = 'axe' | 'pick' | 'hammer' | 'sickle' | 'fish' | 'guard' | 'skin' | 'draw';
 
 /** N2: which work motion a working villager shows (null when not working). Tasks win over professions. */
 export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): VillagerWork | null {
@@ -66,6 +66,7 @@ export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
   if (n.anim !== 'work') return null;
   if (n.taskKind === 'build') return 'hammer';
   if (n.taskKind === 'farm') return 'sickle';
+  if (String(n.taskTargetId ?? '').startsWith('day:water:')) return 'draw'; // WQ2: drawing water at the well, empty hands
   const yard = villagerYardProp(n);
   if (yard) return yard === 'tree' ? 'axe' : yard === 'stone' ? 'pick' : 'sickle'; // N6: the tool fits the pile
   switch (n.profession) {
@@ -93,7 +94,7 @@ export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
 export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind' | 'cargo'> & { taskTargetId?: string | null }): string {
   if (n.anim === 'fight') return 'fight';
   const w = villagerWork(n);
-  if (w) return w === 'axe' ? 'chop' : w === 'pick' ? 'mine' : w === 'hammer' ? 'hammer' : w === 'fish' || w === 'guard' ? 'idle' : 'harvest';
+  if (w) return w === 'axe' ? 'chop' : w === 'pick' ? 'mine' : w === 'hammer' ? 'hammer' : w === 'fish' || w === 'guard' ? 'idle' : 'harvest'; // 'draw' bends over the well like 'harvest'
   if (n.anim === 'walk') {
     if (n.cargo) return 'carry';
     if (n.profession === 'child') return 'run';
@@ -105,7 +106,7 @@ export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
 
 /** Whether the work tool is in the hand (hidden meshes cost no draw call). */
 export function villagerToolShown(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): boolean {
-  return villagerWork(n) !== null;
+  return villagerToolNow(n) !== null; // WQ2: 'draw' (water at the well) works with empty hands
 }
 
 /** N3: what the village scene says about villagers this frame (set once per frame by the client). */
@@ -131,9 +132,10 @@ export function villagerScene(): Readonly<VillagerScene> {
  * N3 clip with the scene: the one you talk to gestures ('talk'); at night an idle villager sits down by home ('sit'),
  * in the deep night dozes ('sleep'). Work, walking and carrying are never interrupted.
  */
-export function villagerClipIn(n: Pick<NpcState, 'id' | 'anim' | 'profession' | 'taskKind' | 'cargo'>, sc: Readonly<VillagerScene> = scene): string {
+export function villagerClipIn(n: Pick<NpcState, 'id' | 'anim' | 'profession' | 'taskKind' | 'cargo'> & { taskTargetId?: string | null }, sc: Readonly<VillagerScene> = scene): string {
   if (sc.talkId && n.id === sc.talkId) return 'talk';
   const c = villagerClip(n);
+  if (c === 'idle' && villagerAtMeal(n)) return 'sit'; // WQ2: meals and supper are eaten sitting round the hearth
   if (c === 'idle' && !villagerWork(n) && sc.night) return sc.deep ? 'sleep' : 'sit';
   return c;
 }
@@ -185,7 +187,7 @@ export function villagerYardProp(n: Pick<NpcState, 'anim' | 'taskKind'> & { task
 export function villagerToolNow(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): NpcTool {
   const w = villagerWork(n);
   if (!w) return null;
-  return w === 'axe' ? 'axe' : w === 'pick' ? 'pick' : w === 'hammer' ? 'hammer' : w === 'sickle' ? 'sickle' : w === 'fish' ? 'rod' : w === 'guard' ? 'staff' : 'knife';
+  return w === 'axe' ? 'axe' : w === 'pick' ? 'pick' : w === 'hammer' ? 'hammer' : w === 'sickle' ? 'sickle' : w === 'fish' ? 'rod' : w === 'guard' ? 'staff' : w === 'draw' ? null : 'knife';
 }
 
 /**
@@ -230,4 +232,11 @@ export function turnToward(cur: number, want: number, dt: number, rate = 7): num
 /** WQ1: rank for the full rig: working villagers count 5 m nearer, so the one swinging a tool keeps its animation. */
 export function villagerRankDist(n: Pick<NpcState, 'anim'>, d: number): number {
   return n.anim === 'work' || n.anim === 'build' ? Math.max(0, d - 5) : d;
+}
+
+/** WQ2: seated at the hearth for a meal or supper (the sim's day errand, arrived). */
+export function villagerAtMeal(n: Pick<NpcState, 'anim'> & { taskTargetId?: string | null }): boolean {
+  if (n.anim !== 'idle') return false;
+  const t = String(n.taskTargetId ?? '');
+  return t.startsWith('day:meal:') || t.startsWith('day:supper:');
 }
