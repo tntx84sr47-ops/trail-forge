@@ -193,8 +193,8 @@ in `slingStone`, never `hurt`.
   Family, it is free. Toast `toast.no_arrows` (RU/EN + kid);
 - visual: a small bow at the left hand in the aim view. The string is pulled back by the draw; it turns warm white when
   steady and red with a tremble when the arm shakes;
-- **waiting on ITEMS:** the `bow` item (until then nobody can put a bow in the hotbar in a normal game; the e2e puts it in
-  directly), `arrow`, `blunt_arrow`, icons. Requested in coord/inbox-claude.md. Sound: the existing throw sound plays on
+- ITEMS shipped `bow`, `arrow` and `blunt_arrow` with workbench recipes in R-I1 (#286; broadheads are Hardcore-only).
+  The bow is live, and the quiver now counts and spends arrows outside Family. Sound: the existing throw sound plays on
   the loose; a real CC0 string twang is requested from Grok (fx `bow:loose`).
 
 **R3 touch aim assist — done** (shared/combat/aim-assist.ts; client hooks in client/src/combat/sling-charge.ts and one
@@ -212,3 +212,48 @@ COMBAT line in main.ts):
 - (d) tap-to-mark: not done (optional in the directive). Proposed for later, after a playtest of (a) and (b);
 - setting: on by default for touch, through the data file. A per-player on/off switch would need a field in the
   controls settings (shared/types.ts and the settings panel, other lanes): proposed, not added.
+
+**R4 sling / bow skill tree — request (ITEMS-owned).** shared/skills.ts belongs to ITEMS, so COMBAT does not edit it.
+Requested in coord/inbox-claude.md (R0), and claimed by ITEMS in #282: a marksman branch with ranks 0..5. COMBAT already takes the rank:
+`masteryOf(state, pid, tool, rank)` gives the rank 25 % of m. Until the branch exists the call sites pass 0, so practice
+alone tops out at m = 0.75. The level stays a damage-only factor through levelStats(), as for melee.
+
+**R5 measured — done.**
+
+*Hit-zone change found by the measurement.* The old stone reach was 1.6 m around the creature's centre and ±2.2 m in
+height, so every shot hit at every mastery and the cone did not matter. New stones and arrows now need to pass within
+0.6 m (horizontal) and ±0.9 m (height) of the creature's chest: `charge.hitRadius` / `hitHeight` in data/ranged.json.
+They are tested along the path flown during the tick, because a stone moves 1.5 m and an arrow 2 m per 50 ms tick and
+skipped over the narrower zone without it. Old stones in flight (no `pw`) keep the old reach. Bosses keep their
+size-based reach.
+
+*Hit rates in the real game* (tests/r5-ranged-numbers.ts; createGame + fire + tick; a creature pinned on the dot; 30
+shots each; "moving" = strafing at aiming speed; m from practice only; cone = mean horizontal deviation of the launch):
+
+| tool | release | dist | m 0 still | m 0 moving | m 0.375 still | m 0.375 moving | m 0.75 still | m 0.75 moving |
+|---|---|---|---|---|---|---|---|---|
+| sling | full spin | 15 m | 27/30 (1.16°) | 22/30 (1.60°) | 30/30 (0.91°) | 27/30 (1.23°) | 30/30 (0.62°) | 30/30 (0.81°) |
+| sling | full spin | 25 m | 17/30 (1.23°) | 14/30 (1.68°) | 21/30 (0.94°) | 17/30 (1.28°) | 29/30 (0.60°) | 24/30 (0.81°) |
+| bow | at full draw | 25 m | 22/30 (0.86°) | 17/30 (1.18°) | 27/30 (0.66°) | 21/30 (0.90°) | 30/30 (0.39°) | 30/30 (0.53°) |
+| bow | at full draw | 35 m | 16/30 (0.89°) | 13/30 (1.21°) | 20/30 (0.68°) | 16/30 (0.92°) | 29/30 (0.40°) | 25/30 (0.54°) |
+| bow | held steady | 35 m | 28/30 (0.44°) | 21/30 (0.61°) | 30/30 (0.34°) | 27/30 (0.46°) | 30/30 (0.21°) | 30/30 (0.28°) |
+
+Pinned in tests/r5-ranged-numbers.test.ts:
+- m 0.75 hits ≥ 1.5× m 0 at long range (sling 25 m: 17 → 29; bow 35 m: 16 → 29);
+- the cone narrows and hits never drop as m grows;
+- moving widens the cone, costs hits and never blocks;
+- a steady bow beats a quick loose.
+
+Compared with the §3/§4 targets, the 15 m numbers are kinder: the real hit zone is a whole body, not a 0.9 m disc. The
+mastery gap shows from 25 m. If the owner wants mastery to show at short range too, `hitRadius` 0.45 is the one knob.
+
+*Three fingers on the phone layout* (tests/e2e/r5-three-finger.spec.ts, 956x440, Family, sling):
+- finger 1 holds the stick (the hero strafes), finger 2 tracks a creature walking side to side at 2 m/s 12 m away,
+  finger 3 holds Fire;
+- the stone spins, aim assist lets it go in the perfect window when the dot is on the creature, and it spins again;
+- logged runs (14 s per pass): 2–3 throws per pass, 0–1 hits at mastery 0 and 1–4 hit events at mastery 0.75, with
+  the dot on the creature 30–50 % of the time. In e2e the finger tracking dominates and the counts change from run to
+  run, so the per-mastery numbers come from the table above. The e2e asserts throws ≥ 2 and at least one hit;
+- shot: docs/shots/r5-three-finger-956x440.png;
+- **found:** the left Fire button (fire2) sits under the stick zone at 956x440. The hit test at its centre returns
+  `#stickZone`, so a touch there moves the hero instead of firing. The e2e uses the right Fire; reported to the Lead.

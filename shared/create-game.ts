@@ -1302,8 +1302,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         pr.life -= dt;
         stepFlight(pr, ballisticOf(pr.tool), state.wind, dt); // ==== COMBAT ==== C-B3 per-tool drag / wind (no tool = legacy)
         if (trunkHit(state, pr, dt, heightAt, pending)) { state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== C-B2a tree trunks stop shots
-        if (pr.sling) { if (slingStone(state, pr, { events: pending, heightAt }) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== a stone: sling hit, scares animals, never captures
-        if (pr.tool === 'bow') { if (bowArrow(state, pr, { events: pending, heightAt }) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== RANGED-1 R2 an arrow: blunt (gentle) / harm (Hardcore), never captures
+        if (pr.sling) { if (slingStone(state, pr, { events: pending, heightAt }, dt) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== a stone: sling hit, scares animals, never captures
+        if (pr.tool === 'bow') { if (bowArrow(state, pr, { events: pending, heightAt }, dt) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== RANGED-1 R2 an arrow: blunt (gentle) / harm (Hardcore), never captures
         let hit = !!hitMobAt(state, pr.x, pr.y, pr.z, pr.kind === 'net' ? 'net' : 'dart', { events: pending, heightAt });
         if (!hit) for (const a of state.animals) {
           if (a.dead) continue;

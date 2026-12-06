@@ -18,7 +18,7 @@ import { HIT_AMOUNT } from './bosses.ts';
 import { hitMobAt, type CombatEnv } from './mobs.ts';
 import { rangedHeld } from './ranged.ts';
 import { gentle } from './rules.ts';
-import { MASTERY, STONE_FEAR_ARROW, addPractice, masteryOf, moveSpread } from './sling-spin.ts';
+import { MASTERY, SHOT_H, SHOT_R, STONE_FEAR_ARROW, addPractice, masteryOf, moveSpread, sweepHit } from './sling-spin.ts';
 import { rangedHit } from './strike.ts';
 
 export const BOW = rangedJson.charge.bow;
@@ -112,22 +112,24 @@ export function bowLoose(state: GameState, events: GameEvent[]): BowRelease | nu
  * mob or boss; Hardcore: the arrow harms it (rangedHit). Animals are only scared, in every mode (hunting = owner
  * decision). True = it hit something (remove it).
  */
-export function bowArrow(state: GameState, pr: Projectile, env: CombatEnv): boolean {
+export function bowArrow(state: GameState, pr: Projectile, env: CombatEnv, dt = 0): boolean {
   const amount = (HIT_AMOUNT.bow ?? 32) * (pr.pw ?? 1);
-  const hit = gentle(state) ? hitMobAt(state, pr.x, pr.y, pr.z, 'sling', env, 1.6, amount) : rangedHit(state, pr.x, pr.y, pr.z, 'bow', env, amount);
-  if (hit) {
-    if (pr.owner) addPractice(state, pr.owner, 'bow', MASTERY.hit);
-    return true;
-  }
-  for (const a of state.animals) {
-    if (a.dead) continue;
-    if (Math.hypot(a.x - pr.x, a.z - pr.z) < 1.4 && Math.abs(a.y + 0.6 - pr.y) < 1.6) {
-      a.fear = Math.max(a.fear, STONE_FEAR_ARROW);
+  return sweepHit(pr, dt, (x, y, z) => {
+    const hit = gentle(state) ? hitMobAt(state, x, y, z, 'sling', env, SHOT_R, amount, SHOT_H) : rangedHit(state, x, y, z, 'bow', env, amount, SHOT_R, SHOT_H);
+    if (hit) {
       if (pr.owner) addPractice(state, pr.owner, 'bow', MASTERY.hit);
       return true;
     }
-  }
-  return false;
+    for (const a of state.animals) {
+      if (a.dead) continue;
+      if (Math.hypot(a.x - x, a.z - z) < SHOT_R + 0.1 && Math.abs(a.y + 0.6 - y) < 1.6) {
+        a.fear = Math.max(a.fear, STONE_FEAR_ARROW);
+        if (pr.owner) addPractice(state, pr.owner, 'bow', MASTERY.hit);
+        return true;
+      }
+    }
+    return false;
+  });
 }
 
 /** Is this held tool the bow? (string test: `bow` is not an ItemId until ITEMS adds the item) */
