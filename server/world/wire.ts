@@ -90,6 +90,7 @@ export function combatWire(c: Json | undefined): Json | undefined {
     pickNum(m, ['bar', 'barMax'], int, o);
     const k = m.k as { [k: string]: Json } | undefined;
     if (k && typeof k.loot === 'string') o.k = { loot: k.loot };
+    if (m.wt) o.wt = 1; // C-B1e: waiting its turn (drawn as a pacing stance)
     return o;
   });
   const bosses = Array.isArray(src.bosses) ? (src.bosses as { [k: string]: Json }[]) : null;

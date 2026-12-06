@@ -312,4 +312,27 @@ describe('OD-2b body motion', () => {
     const { SOUNDS } = await import('../client/src/audio/bank.ts');
     for (const surf of ['grass', 'sand', 'stone', 'wood', 'water', 'mud']) expect(Object.prototype.hasOwnProperty.call(SOUNDS, `hoof-${surf}`), surf).toBe(true);
   });
+
+  it('C-B1e: a mob waiting its turn paces at a walk (not a run), crouched and leaning back, swaying', () => {
+    const run = new Motion();
+    const wait = new Motion();
+    let rp = null as null | ReturnType<Motion['step']>;
+    let wp = null as null | ReturnType<Motion['step']>;
+    let sway = 0;
+    let swayMin = 0;
+    for (let f = 0; f < 90; f++) {
+      const x = f * (1.4 / 60); // 1.4 m/s sideways pacing
+      run.tick(1 / 60);
+      wait.tick(1 / 60);
+      rp = { ...run.step('a', 'mob', 'approach', x, 0, 0, 1 / 60) };
+      wp = { ...wait.step('a', 'mob', 'approach', x, 0, 0, 1 / 60, 1, '', 0, false, '', true) };
+      sway = Math.max(sway, wp.roll);
+      swayMin = Math.min(swayMin, wp.roll);
+    }
+    expect(rp!.clip).toBe('run');
+    expect(wp!.clip).toBe('walk');
+    expect(wp!.lean).toBeLessThan(rp!.lean - 0.1);
+    expect(wp!.sy).toBeLessThan(0.97);
+    expect(sway - swayMin).toBeGreaterThan(0.05);
+  });
 });

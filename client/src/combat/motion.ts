@@ -212,9 +212,10 @@ export class Motion {
    * One creature, one frame. `x, z, yaw` = its drawn (smoothed) pose; `mode` = its rule mode (MobMode / BossMode);
    * `size` ≈ its height in metres (amplitudes scale with it). `shape` = the current attack's hit shape and `teleDur`
    * its wind-up time (s), so the pose builds over the real telegraph; `float` = a Murk drifter (no legs).
-   * The returned object is shared: read it at once.
+   * `waiting` (C-B1e, rules `wt`): the creature waits its turn at the target — it paces at a walk, crouched and leaning
+   * back with a slow sway, so a child can see it is not coming yet. The returned object is shared: read it at once.
    */
-  step(uid: string, kind: Kind, mode: string, x: number, z: number, yaw: number, dt: number, size = 1, shape: Shape = '', teleDur = 0, float = false, style: BossStyle = ''): BodyPose {
+  step(uid: string, kind: Kind, mode: string, x: number, z: number, yaw: number, dt: number, size = 1, shape: Shape = '', teleDur = 0, float = false, style: BossStyle = '', waiting = false): BodyPose {
     let r = this.recs.get(uid);
     if (!r) {
       let h = 0;
@@ -271,7 +272,7 @@ export class Motion {
     } else if (kind === 'mob') {
       const legs = mode === 'idle' || mode === 'notice' || mode === 'recover' || mode === 'approach' || mode === 'flee';
       if (legs && moving) {
-        const run = mode === 'approach' || mode === 'flee' || s >= RUN_FROM;
+        const run = waiting ? s >= RUN_FROM : mode === 'approach' || mode === 'flee' || s >= RUN_FROM; // C-B1e: a waiting mob paces
         o.clip = run ? 'run' : 'walk';
         o.clipSpeed = clamp(s / (run ? RUN_REF : WALK_REF), 0.4, 2.6);
       } else if (legs && (mode === 'approach' || mode === 'flee')) o.clip = 'idle'; // standing: no running on the spot
@@ -295,6 +296,13 @@ export class Motion {
     if (kind === 'boss' && entered && mode === 'attack' && (shape === 'circle' || shape === 'strip')) {
       o.dust = Math.round((shape === 'circle' ? 10 : 6) + 3 * amp);
       o.dustFwd = (shape === 'circle' ? 0.9 : 1.4) * amp;
+    }
+    if (waiting && kind === 'mob' && mode === 'approach') {
+      // C-B1e waiting its turn: crouched, weight back, head low, a slow pacing sway
+      o.lean -= 0.12;
+      o.sy *= 0.93;
+      o.sxz *= 1.03;
+      o.roll += Math.sin(tm * 2.4) * 0.05;
     }
     const t = r.t;
     switch (mode) {

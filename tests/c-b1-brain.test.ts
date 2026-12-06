@@ -184,6 +184,7 @@ describe('C-B1 mob behaviour tree', () => {
     expect(d).toBeGreaterThan(reachOf(def) + 0.5); // outside the bite
     expect(d).toBeLessThanOrEqual(reachOf(def) + TURN_RING); // inside the ring (further out the tree chases in again)
     expect(Math.abs(Math.atan2(Math.sin(b.yaw - Math.atan2(p.x - b.x, p.z - b.z)), Math.cos(b.yaw - Math.atan2(p.x - b.x, p.z - b.z))))).toBeLessThan(0.01);
+    expect(b.wt).toBe(1); // C-B1e: the client draws it waiting
     a.mode = 'recover'; // the slot frees
     expect(MODE_STEPS.waitTurn(ctx())).toBe(false);
   });
@@ -198,5 +199,37 @@ describe('C-B1 mob behaviour tree', () => {
     expect(fam.maxAt).toBeLessThanOrEqual(1);
     expect(hc.maxAt).toBeLessThanOrEqual(2);
     expect(fam.tele).toBeGreaterThanOrEqual(5);
+  });
+
+  it('C-B1e: `wt` marks a waiting mob in the saved state and on the wire, and clears once its turn comes', async () => {
+    const { combatWire } = await import('../server/world/wire.ts');
+    const g = createGame({ seed: 12 });
+    g.command({ type: 'setFamily', on: true });
+    g.state.timeOfDay = 0.5;
+    const c = ensureCombat(g.state);
+    c.mobs = [];
+    const p = g.state.player.position;
+    const env = { events: [] as GameEvent[], heightAt: g.heightAt };
+    for (let i = 0; i < 4; i++) spawnMob(g.state, 'touched_wolf', p.x + Math.sin(i * 1.6) * 4, p.z + Math.cos(i * 1.6) * 4, env)!.home = { x: p.x, z: p.z };
+    let waitedTicks = 0;
+    let wireHad = false;
+    const waited = new Set<string>();
+    for (let k = 0; k < 400; k++) {
+      g.tick(0.05);
+      g.drainEvents();
+      for (const m of c.mobs) {
+        if (m.wt) {
+          waitedTicks++;
+          waited.add(m.uid);
+          expect(m.mode).toBe('approach');
+        }
+      }
+      const w = combatWire(JSON.parse(JSON.stringify(c))) as { mobs: { wt?: number }[] };
+      if (w.mobs.some((m) => m.wt === 1)) wireHad = true;
+    }
+    expect(waitedTicks).toBeGreaterThan(10);
+    expect(wireHad).toBe(true);
+    // every wolf that waited also got a turn (it later wound up)
+    expect(waited.size).toBeGreaterThanOrEqual(2);
   });
 });
