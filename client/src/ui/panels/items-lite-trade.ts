@@ -1,0 +1,144 @@
+/**
+ * ITEMS I-A2 — LITE trade window inside the exchange sheet (book-ui.ts calls it through two hook lines).
+ * A touch-only phone (COMBAT C-A2 deviceTier) sees one Buy and one Sell price per item, ×1 / ×10, big buttons, and why a side
+ * is not possible. No depth, fills, limits or hub box: each tap is the FULL path (IOC bound to the quote + claim), so prices,
+ * fees, caravans and villages are exactly the same (shared/lite-trade.ts). "Full exchange" switches to the FULL sheet on this
+ * device (saved), and FULL has a "Simple" button back.
+ */
+import type { Game } from '@shared/types.ts';
+import { BOOK_ITEMS, exchangeHubs, exchangeView, type BookItem } from '@shared/orderbook.ts';
+import { liteQuote, liteTradeCmds, type LiteSide } from '@shared/lite-trade.ts';
+import { deviceTier } from '../../combat/device-tier';
+import { gi } from '../gicon';
+import { L, esc, localToast, nameOf, txId } from './text.ts';
+import { exchangeWhy } from './items-exchange.ts';
+
+const KEY = 'tf.uiTier';
+type Tier = 'lite' | 'full';
+
+/** The UI tier: the player's saved choice, else the device tier (touch-only phone = LITE). */
+export function uiTier(): Tier {
+  try {
+    const v = localStorage.getItem(KEY);
+    if (v === 'lite' || v === 'full') return v;
+  } catch {
+    /* no storage */
+  }
+  return deviceTier();
+}
+export function setUiTier(t: Tier): void {
+  try {
+    localStorage.setItem(KEY, t);
+  } catch {
+    /* no storage */
+  }
+}
+
+let qty = 1;
+
+const CSS = `
+.tf-lt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0; }
+.tf-lt-card { border-radius: 12px; padding: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); display: flex; flex-direction: column; gap: 6px; }
+.tf-lt-card h4 { margin: 0 !important; font: 700 15px Outfit, system-ui, sans-serif; color: #e8f0ff !important; }
+.tf-lt-px { font: 800 22px Outfit, system-ui, sans-serif; color: #ffe2a0; }
+.tf-lt-px small { font-size: 13px; font-weight: 600; color: #cfd8e6; }
+.tf-lt-go { min-height: 52px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); font: 800 17px Outfit, system-ui, sans-serif; color: #fff; touch-action: manipulation; }
+.tf-lt-go.buy { background: #2f6b3f; } .tf-lt-go.sell { background: #7a3434; }
+.tf-lt-go:disabled { opacity: .45; }
+.tf-lt-why { margin: 0; font-size: 13px; color: #ffcf9a; }
+.tf-lt-mode { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid #7aa7e6; background: #243a5a; color: #e8f0ff; font: 700 13px Outfit, system-ui, sans-serif; }
+@media (max-height: 480px) { .tf-lt-go { min-height: 44px; font-size: 15px; } .tf-lt-px { font-size: 19px; } .tf-lt-card { padding: 8px; gap: 4px; } }
+`;
+function ensureCss(): void {
+  if (document.getElementById('tf-lt-css')) return;
+  const st = document.createElement('style');
+  st.id = 'tf-lt-css';
+  st.textContent = CSS;
+  document.head.append(st);
+}
+
+function whyText(g: Game, hub: string, item: BookItem, s: LiteSide): string {
+  switch (s.why) {
+    case 'coins':
+      return L('Не хватает монет', 'Not enough coins');
+    case 'goods':
+      return L(`В сумке нет: ${nameOf(item)}`, `No ${nameOf(item)} in the bag`);
+    case 'far':
+      return L('Подойдите к рынку деревни', 'Walk to the village market');
+    default:
+      return exchangeWhy(exchangeView(g.state, g.state.activeId, hub, item), s.side);
+  }
+}
+
+function card(g: Game, hub: string, item: BookItem, s: LiteSide): string {
+  const buy = s.side === 'buy';
+  const title = buy ? L(`Купить ${nameOf(item)}`, `Buy ${nameOf(item)}`) : L(`Продать ${nameOf(item)}`, `Sell ${nameOf(item)}`);
+  const price = s.filled
+    ? `<div class="tf-lt-px">${s.unit} <small>${L('монет за 1', 'coins each')}</small></div>`
+    : `<div class="tf-lt-px">—</div>`;
+  const label = s.filled
+    ? buy
+      ? L(`Купить ×${s.filled} за ${s.total}`, `Buy ×${s.filled} for ${s.total}`)
+      : L(`Продать ×${s.filled} за ${s.total}`, `Sell ×${s.filled} for ${s.total}`)
+    : buy
+      ? L('Купить', 'Buy')
+      : L('Продать', 'Sell');
+  return `<div class="tf-lt-card" data-lt-side="${s.side}">
+    <h4>${gi(item)} ${esc(title)}</h4>
+    ${price}
+    <button type="button" class="tf-lt-go ${s.side}" data-bk="lite" data-op="${s.side}" ${s.ok ? '' : 'disabled'}>${esc(label)}</button>
+    ${s.ok ? '' : `<p class="tf-lt-why" data-why>${esc(whyText(g, hub, item, s))}</p>`}
+  </div>`;
+}
+
+/** The LITE sheet body (same .tf-book frame, hub / item tabs and ✕ reuse book-ui's data-bk handlers). */
+export function liteSheetHtml(g: Game, hub: string, item: BookItem): string {
+  ensureCss();
+  const lq = liteQuote(g.state, g.state.activeId, hub, item, qty);
+  const v0 = exchangeView(g.state, g.state.activeId, hub, item);
+  const hubName = v0.hub.name ? L(v0.hub.name.ru, v0.hub.name.en) : hub;
+  const hubs = exchangeHubs(g.state)
+    .map((h) => {
+      const n = exchangeView(g.state, g.state.activeId, h, item).hub.name;
+      return `<button type="button" class="${h === hub ? 'on' : ''}" data-bk="hub" data-id="${esc(h)}">${esc(n ? L(n.ru, n.en) : h)}</button>`;
+    })
+    .join('');
+  return `
+    <div class="tf-book-head" data-lite>
+      <h3>🛒 ${L('Торговля', 'Trade')}</h3>
+      <span class="${lq.near ? 'ok' : 'bad'}">${esc(hubName)}</span>
+      <button type="button" class="tf-book-x" data-bk="x" aria-label="close">✕</button>
+    </div>
+    <div class="tf-book-scroll">
+      <div class="tf-book-row">${hubs}</div>
+      <div class="tf-book-row">${BOOK_ITEMS.map(
+        (id) => `<button type="button" class="${id === item ? 'on' : ''}" data-bk="item" data-id="${id}">${gi(id)} ${esc(nameOf(id))}</button>`,
+      ).join('')}</div>
+      <div class="tf-book-row">
+        ${[1, 10].map((n) => `<button type="button" class="${qty === n ? 'on' : ''}" data-bk="lite" data-op="qty" data-n="${n}">×${n}</button>`).join('')}
+        <span>${L('в сумке', 'bag')} ${lq.have} · ${L('монет', 'coins')} ${lq.coins}</span>
+      </div>
+      <div class="tf-lt-cards">${card(g, hub, item, lq.buy)}${card(g, hub, item, lq.sell)}</div>
+      <div class="tf-book-row"><button type="button" class="tf-lt-mode" data-bk="lite" data-op="full">${L('Полная биржа ▸', 'Full exchange ▸')}</button></div>
+    </div>`;
+}
+
+/** A tap on a data-bk="lite" control. Returns true when the sheet should re-render. */
+export function liteClick(g: Game, hub: string, item: BookItem, el: HTMLElement): void {
+  const op = el.dataset.op;
+  if (op === 'qty') qty = Math.max(1, Math.min(10, Number(el.dataset.n) || 1));
+  else if (op === 'full') setUiTier('full');
+  else if (op === 'simple') setUiTier('lite');
+  else if (op === 'buy' || op === 'sell') {
+    const cmds = liteTradeCmds(g.state, g.state.activeId, hub, item, op, qty, () => txId(g.state.activeId));
+    if (!cmds) return localToast(exchangeWhy(exchangeView(g.state, g.state.activeId, hub, item), op));
+    const ok = g.command(cmds[0]);
+    if (!ok) return localToast(L('Цена изменилась — посмотрите ещё раз', 'The price changed — have another look'));
+    g.command(cmds[1]);
+  }
+}
+
+/** The FULL sheet's way back to the simple window (one button in book-ui's header). */
+export function liteBackBtn(): string {
+  return `<button type="button" class="tf-lt-mode" data-bk="lite" data-op="simple">${L('Просто', 'Simple')}</button>`;
+}

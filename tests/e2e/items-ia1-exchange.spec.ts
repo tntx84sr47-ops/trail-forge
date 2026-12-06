@@ -21,6 +21,7 @@ async function tapSel(page: Page, cdp: unknown, sel: string) {
 test('I-A1: exchange usable from minute one; empty side explained', async () => {
   test.setTimeout(240_000);
   const { browser, page, cdp } = await launch(VP);
+  await page.evaluate(() => localStorage.setItem('tf.uiTier', 'full')); // ITEMS I-A2: I-A1 checks the FULL sheet; LITE has its own spec
   const hub = await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();
     setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
