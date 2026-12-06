@@ -18,7 +18,7 @@ import {
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 import { exchangeWhy } from './items-exchange.ts'; // ITEMS I-A1
-import { liteBackBtn, liteClick, liteSheetHtml, uiTier } from './items-lite-trade.ts'; // ITEMS I-A2 LITE window
+import { keepBookScroll, liteBackBtn, liteClick, liteSheetHtml, uiTier } from './items-lite-trade.ts'; // ITEMS I-A2 LITE window
 
 export interface BookUi {
   update(game: Game): void;
@@ -182,6 +182,11 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
   });
 
   function render(g: Game): void {
+    const keep = keepBookScroll(sheet); // ITEMS IQ4a: the goods row keeps its sideways scroll across repaints
+    paint(g);
+    keep();
+  }
+  function paint(g: Game): void {
     if (!open || !hub) return;
     const hubs = exchangeHubs(g.state);
     if (!hubs.includes(hub)) {
@@ -267,7 +272,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
             return `<button type="button" class="${h === hub ? 'on' : ''}" data-bk="hub" data-id="${esc(h)}">${esc(label)}</button>`;
           })
           .join('')}</div>
-        <div class="tf-book-row">${BOOK_ITEMS.map(
+        <div class="tf-book-row tf-book-goods">${BOOK_ITEMS.map(
           (id) => `<button type="button" class="${id === item ? 'on' : ''}" data-bk="item" data-id="${id}">${gi(id)} ${esc(nameOf(id))}</button>`,
         ).join('')}</div>
         ${villageNote}

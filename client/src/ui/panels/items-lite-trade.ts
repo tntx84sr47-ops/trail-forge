@@ -47,6 +47,30 @@ export function applyTierClass(): void {
   document.documentElement.classList.toggle('tf-lite', uiTier() === 'lite');
 }
 
+/**
+ * IQ4a: the exchange window repaints its HTML when the book changes; keep the goods row's sideways scroll and the sheet's
+ * scroll across a repaint (else the 10-good row jumps back to wood under the finger), and bring a newly picked good into view.
+ */
+export function keepBookScroll(sheet: HTMLElement): () => void {
+  const row0 = sheet.querySelector<HTMLElement>('.tf-book-goods');
+  const body0 = sheet.querySelector<HTMLElement>('.tf-book-scroll');
+  const left = row0?.scrollLeft ?? 0;
+  const top = body0?.scrollTop ?? 0;
+  const pick0 = row0?.querySelector<HTMLElement>('button.on')?.dataset.id;
+  return () => {
+    const row = sheet.querySelector<HTMLElement>('.tf-book-goods');
+    const body = sheet.querySelector<HTMLElement>('.tf-book-scroll');
+    if (row && row !== row0) row.scrollLeft = left;
+    if (body && body !== body0) body.scrollTop = top;
+    const on = row?.querySelector<HTMLElement>('button.on');
+    if (row && on && on.dataset.id !== pick0) {
+      const r = row.getBoundingClientRect();
+      const b = on.getBoundingClientRect();
+      if (b.left < r.left || b.right > r.right) row.scrollLeft += b.left + b.width / 2 - (r.left + r.width / 2);
+    }
+  };
+}
+
 let qty = 1;
 
 const CSS = `
@@ -64,6 +88,10 @@ const CSS = `
 html.tf-lite .craft-sheet .cs-tab:not([data-ctab="all"]):not([data-ctab="can"]) { display: none; }
 html.tf-lite .craft-sheet .cs-tile.locked:not(.sel) { display: none; }
 html.tf-lite .craft-sheet .cs-map { display: none; }
+/* IQ4a: 10 exchange goods — one swipeable row instead of three wrapped rows (full and LITE exchange) */
+.tf-book-row.tf-book-goods { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tf-book-row.tf-book-goods::-webkit-scrollbar { display: none; }
+.tf-book-row.tf-book-goods button { flex: 0 0 auto; white-space: nowrap; }
 @media (max-height: 480px) { .tf-lt-go { min-height: 44px; font-size: 15px; } .tf-lt-px { font-size: 19px; } .tf-lt-card { padding: 8px; gap: 4px; } }
 `;
 function ensureCss(): void {
@@ -128,7 +156,7 @@ export function liteSheetHtml(g: Game, hub: string, item: BookItem): string {
     </div>
     <div class="tf-book-scroll">
       <div class="tf-book-row">${hubs}</div>
-      <div class="tf-book-row">${BOOK_ITEMS.map(
+      <div class="tf-book-row tf-book-goods">${BOOK_ITEMS.map(
         (id) => `<button type="button" class="${id === item ? 'on' : ''}" data-bk="item" data-id="${id}">${gi(id)} ${esc(nameOf(id))}</button>`,
       ).join('')}</div>
       <div class="tf-book-row">

@@ -43,5 +43,6 @@
   "resale": { "gradeValue": [1, 1.2, 1.45, 1.75, 2.2], "condMin": 0.4, "range": 8 },
   "foodPerCapitaDay": 1.0,
   "toolWearDay": 0.15,
-  "buildingUpkeepDay": 0.4
+  "buildingUpkeepDay": 0.4,
+  "book": {"_doc": "ITEMS IQ4a: goods on the regional exchange (shared/orderbook.ts BOOK_ITEMS). [caravan load per arrival, caravan pool cap]. Plain stackable goods only.", "wood": [30, 60], "stone": [30, 60], "ingot": [5, 10], "plank": [30, 60], "fiber": [30, 60], "hide": [10, 20], "leather": [8, 16], "rope": [10, 20], "cloth": [8, 16], "charcoal": [20, 40]}
 }
