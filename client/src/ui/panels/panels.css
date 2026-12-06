@@ -419,6 +419,43 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-gather-prof[hidden] { display: none !important; }
 .tf-gather-prof-ico { margin-right: 4px; }
 
+/* G206: calendar liveops chip above the minimap */
+.tf-liveops {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  z-index: 4;
+  max-width: min(200px, 48vw);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(28, 36, 18, .86);
+  border: 1px solid rgba(180, 200, 90, .55);
+  color: #eef8c8;
+  font: 600 10px Outfit, system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+.tf-liveops.lantern {
+  background: rgba(40, 28, 12, .88);
+  border-color: rgba(220, 170, 80, .6);
+  color: #ffe9b8;
+}
+.tf-liveops.storm {
+  background: rgba(16, 24, 40, .88);
+  border-color: rgba(120, 160, 210, .55);
+  color: #d8e8ff;
+}
+.tf-liveops.event {
+  background: rgba(32, 22, 40, .88);
+  border-color: rgba(180, 140, 210, .5);
+  color: #f0e0ff;
+}
+.tf-liveops[hidden] { display: none !important; }
+
 /* G132 Florida season chip under the minimap (ITEMS I9) */
 .tf-season {
   pointer-events: none;

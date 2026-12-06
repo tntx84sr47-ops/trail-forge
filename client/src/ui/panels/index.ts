@@ -22,6 +22,7 @@ import { mountLoadToast } from './load-toast.ts';
 import { mountStealUi } from './steal-ui.ts';
 import { mountGatherProf } from './gather-prof.ts';
 import { mountSeasonBadge } from './season-badge.ts';
+import { mountLiveopsBadge } from './liveops-badge.ts';
 import { mountVillageNear } from './village-near.ts';
 import { mountCalmToggle } from './calm-toggle.ts';
 import { mountToastLog } from './toast-log.ts';
@@ -65,6 +66,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const steal = mountStealUi(d.root, d.getGame);
   const gatherProf = mountGatherProf(d.root);
   const seasonBadge = mountSeasonBadge(d.root);
+  const liveopsBadge = mountLiveopsBadge(d.root);
   const villageNear = mountVillageNear(d.root);
   const calmToggle = mountCalmToggle();
   const toastLog = mountToastLog(d.root);
@@ -106,6 +108,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       steal.update(g);
       gatherProf.update(g);
       seasonBadge.update(g);
+      liveopsBadge.update(g);
       villageNear.update(g);
       calmToggle.update();
       toastLog.update();
