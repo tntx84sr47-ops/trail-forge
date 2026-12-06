@@ -267,7 +267,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 124. ~~G313~~ phone steal-chip CSS **DONE**  
 125. ~~G314~~ UI chrome presence **DONE**  
 126. ~~G315~~ roof-rain presence **DONE**  
-127. **G316** next Phase D polish — next
+127. ~~G316~~ phone murk-tip CSS **DONE**  
+128. ~~G317~~ phone mount-orb CSS **DONE**  
+129. ~~G318~~ spot ambience presence **DONE**  
+130. ~~G319~~ bed ambience presence **DONE**  
+131. ~~G320~~ music lead presence **DONE**  
+132. **G321** next Phase D polish — next
 
 ---
 

@@ -139,10 +139,15 @@ export function soundGain(n:SoundName):number {
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .85;
   // G315: roof rain ambience presence under compressor
   if(n==='roof-rain')return .72;
+  // G318: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .68;
+  // G319: night bed cicada/chirp presence under compressor
+  if(n.startsWith('bed-'))return .72;
+  // G320: music melody / percussion above pad floor
+  if(n==='music-melody'||n==='music-percussion')return .62;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
-  if(n.startsWith('spot-'))return .58;
-  if(n.startsWith('animal-')||n.startsWith('bed-'))return .62;
+  if(n.startsWith('animal-'))return .62;
   if(n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('horse-'))return .65;
   return .82;
 }

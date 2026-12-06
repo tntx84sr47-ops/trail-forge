@@ -950,3 +950,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G314 DONE. ui-click/open/close/tab soundGain 0.85. vitest g314. Next: G315.
 
 - 2026-12-06 | Grok | G315 DONE. roof-rain soundGain 0.72. vitest g315. Next: G316.
+
+- 2026-12-06 | Grok | G316 DONE. Phone ≤420px murk tip compact. vitest g316. Next: G317.
+
+- 2026-12-06 | Grok | G317 DONE. Phone ≤420px mount orb compact. vitest g317. Next: G318.
+
+- 2026-12-06 | Grok | G318 DONE. spot-* soundGain 0.68. vitest g318. Next: G319.
+
+- 2026-12-06 | Grok | G319 DONE. bed-* soundGain 0.72. vitest g319. Next: G320.
+
+- 2026-12-06 | Grok | G320 DONE. music-melody/percussion soundGain 0.62. vitest g320. Next: G321.

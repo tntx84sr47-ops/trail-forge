@@ -1496,6 +1496,18 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   0%, 100% { transform: scale(1); box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
   50% { transform: scale(1.06); box-shadow: 0 0 14px rgba(232, 195, 122, .55); }
 }
+/* G317: phone — mount orb clears AA bar / look pad */
+@media (max-width: 420px) {
+  .tf-mount {
+    min-width: 52px;
+    min-height: 48px;
+    padding: 6px 10px;
+    font-size: 11px;
+    right: calc(72px + env(safe-area-inset-right));
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 148px);
+  }
+  .tf-mount-ico { font-size: 14px; }
+}
 
 .tf-murk-tip {
   pointer-events: none;
@@ -1517,6 +1529,16 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-murk-tip[hidden] { display: none !important; }
 .tf-murk-tip-ico { margin-right: 6px; }
+/* G316: phone — murk tip clears gear strip / safe top */
+@media (max-width: 420px) {
+  .tf-murk-tip {
+    top: calc(max(6px, env(safe-area-inset-top)) + 56px);
+    max-width: min(100vw - 16px, 420px);
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+}
 
 #hud .bar.xp.xp-pulse i {
   transition: width .2s ease-out;
