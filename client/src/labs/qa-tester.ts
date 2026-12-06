@@ -8,12 +8,13 @@ const sections = {
   'Прогресс': ['Квесты','Сохранение','Повторный вход','Мультиплеер'],
 } as const;
 type Status = 'pass' | 'fail' | 'untested';
-type Session = { checks: Record<string, Status>; notes: string };
+type Issue = { time: string; severity: string; description: string; diagnostics: Record<string, unknown> };
+type Session = { checks: Record<string, Status>; notes: string; issues?: Issue[] };
 export function mountQaTester(build = 'unknown', diagnostics: () => Record<string, unknown> = () => ({})): (() => void) | undefined {
   if (new URLSearchParams(location.search).get('qa') !== '1') return;
   const key = 'tf.qa.v1.' + build;
   let session: Session = {checks:{},notes:''};
-  try { const raw = localStorage.getItem(key); if(raw) { const parsed = JSON.parse(raw); if(parsed && typeof parsed.notes === 'string' && parsed.checks && typeof parsed.checks === 'object') session = parsed; } } catch { /* storage unavailable */ }
+  try { const raw = localStorage.getItem(key); if(raw) { const parsed = JSON.parse(raw); if(parsed && typeof parsed.notes === 'string' && parsed.checks && typeof parsed.checks === 'object' && !Array.isArray(parsed.checks)) session = {...parsed,issues:Array.isArray(parsed.issues)?parsed.issues:[]}; } } catch { /* storage unavailable */ }
   const errors: string[] = [];
   const addError = (value: unknown) => { errors.push(String(value).slice(0,500)); if(errors.length > 30) errors.shift(); };
   const onError = (e: ErrorEvent) => addError(e.message);
@@ -25,6 +26,7 @@ export function mountQaTester(build = 'unknown', diagnostics: () => Record<strin
   raf=requestAnimationFrame(frame);
   const save = () => { try { localStorage.setItem(key, JSON.stringify(session)); } catch { /* private mode */ } };
   const host = document.createElement('div');
+  host.id = 'tf-qa-tester';
   host.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 8px);right:calc(env(safe-area-inset-right, 0px) + 8px);z-index:2147483647;max-width:calc(100vw - 24px);';
   const root=host.attachShadow({mode:'open'});
   const style=document.createElement('style');
@@ -41,11 +43,17 @@ export function mountQaTester(build = 'unknown', diagnostics: () => Record<strin
   const rows=document.createElement('div');
   const note=document.createElement('textarea');note.placeholder='Ошибка: действия, ожидание, результат';note.setAttribute('aria-label','Неожиданные ошибки');note.value=session.notes;note.addEventListener('input',()=>{session.notes=note.value;save();});
   const status=document.createElement('p');status.setAttribute('role','status');
+  const severity=document.createElement('select');severity.setAttribute('aria-label','Серьёзность ошибки');
+  for(const [id,label] of [['blocker','Блокирует игру'],['major','Серьёзная ошибка'],['minor','Небольшой дефект'],['suggestion','Предложение']]){const o=document.createElement('option');o.value=id;o.textContent=label;severity.append(o);}
+  const issueCount=document.createElement('p');
+  const refreshIssues=()=>{issueCount.textContent='Зарегистрировано проблем: '+(session.issues?.length??0);};
+  const addIssue=button('Записать проблему',()=>{const description=note.value.trim();if(!description){status.textContent='Опишите проблему';return;}let snapshot:Record<string,unknown>={};try{snapshot=JSON.parse(JSON.stringify(diagnostics()));}catch{ /* optional snapshot */ }(session.issues??=[]).push({time:new Date().toISOString(),severity:severity.value,description,diagnostics:snapshot});note.value='';session.notes='';save();refreshIssues();status.textContent='Проблема записана';});
+  refreshIssues();
   const report=()=>{
     const checks=Object.entries(sections).flatMap(([group,items])=>items.map((name,i)=>({group,name,status:session.checks[group+':'+i]??'untested'})));
     const sorted=[...frames].sort((a,b)=>a-b);
     let extra: Record<string,unknown>={};try{extra=diagnostics();}catch{ /* optional diagnostics */ }
-    return JSON.stringify({build,date:new Date().toISOString(),viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},device:navigator.userAgent,quality:new URLSearchParams(location.search).get('gfx'),fps:frames.length?Math.round(1000/(frames.reduce((a,b)=>a+b,0)/frames.length)):null,p95ms:sorted.length?Math.round(sorted[Math.ceil(sorted.length*.95)-1]*10)/10:null,diagnostics:extra,checks,notes:session.notes,errors:[...errors]},null,2);
+    return JSON.stringify({build,date:new Date().toISOString(),viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},device:navigator.userAgent,quality:new URLSearchParams(location.search).get('gfx'),fps:frames.length?Math.round(1000/(frames.reduce((a,b)=>a+b,0)/frames.length)):null,p95ms:sorted.length?Math.round(sorted[Math.ceil(sorted.length*.95)-1]*10)/10:null,diagnostics:extra,checks,issues:session.issues??[],notes:session.notes,errors:[...errors]},null,2);
   };
   const copy=button('Копировать',()=>{void (async()=>{try{await navigator.clipboard.writeText(report());status.textContent='Отчёт скопирован';}catch{status.textContent='Буфер недоступен — используйте экспорт';}})();});
   const download=button('JSON',()=>{const url=URL.createObjectURL(new Blob([report()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='trail-frontier-qa.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
@@ -58,7 +66,7 @@ export function mountQaTester(build = 'unknown', diagnostics: () => Record<strin
     summary.textContent='✓ '+all.filter(s=>s==='pass').length+' / ✕ '+all.filter(s=>s==='fail').length+' / – '+all.filter(s=>s==='untested').length;
   }
   select.addEventListener('change',render);
-  panel.append(header,summary,select,rows,note,copy,download,status);root.append(toggle,panel);
+  panel.append(header,summary,select,rows,note,severity,addIssue,issueCount,copy,download,status);root.append(toggle,panel);
   // Keep controls from leaking into document-level bubbling game input handlers.
   for(const name of ['pointerdown','pointerup','pointermove','touchstart','touchend','click','keydown','keyup','wheel','contextmenu'])host.addEventListener(name,e=>e.stopPropagation());
   document.body.append(host);render();
