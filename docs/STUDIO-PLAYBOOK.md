@@ -332,7 +332,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 189. ~~G378~~ phone travel-row CSS **DONE**  
 190. ~~G379~~ water-exit haptic **DONE**  
 191. ~~G380~~ wolf presence **DONE**  
-192. **G381** next Phase D polish — next
+192. ~~G381~~ phone dialog sheet CSS **DONE**  
+193. ~~G382~~ phone dlg-x CSS **DONE**  
+194. ~~G383~~ phone trade-cols CSS **DONE**  
+195. ~~G384~~ phone trade-bar CSS **DONE**  
+196. ~~G385~~ phone level-banner CSS **DONE**  
+197. **G386** next Phase D polish — next
 
 ---
 

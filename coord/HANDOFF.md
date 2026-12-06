@@ -1082,3 +1082,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G379 DONE. water-exit edge hit haptic. vitest g379. Next: G380.
 
 - 2026-12-06 | Grok | G380 DONE. animal-wolf soundGain 0.78. vitest g380. Next: G381.
+
+- 2026-12-06 | Grok | G381 DONE. Phone/short dialog sheet clears vitals. vitest g381. Next: G382.
+
+- 2026-12-06 | Grok | G382 DONE. Phone dlg-x 48px tappable. vitest g382. Next: G383.
+
+- 2026-12-06 | Grok | G383 DONE. Phone trade-cols stack 1fr. vitest g383. Next: G384.
+
+- 2026-12-06 | Grok | G384 DONE. Phone trade-bar wrap. vitest g384. Next: G385.
+
+- 2026-12-06 | Grok | G385 DONE. Phone level-banner compact. vitest g385. Next: G386.
