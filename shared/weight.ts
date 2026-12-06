@@ -12,7 +12,7 @@ import type { GameState } from './types.ts';
 
 const W: Record<string, number> = {
   wood: 0.8, stone: 1, fiber: 0.1, meat: 0.8, hide: 1, scrap: 0.4, seed_fiber: 0.02, bandage: 0.05, water_skin: 1, trade_pack: 8,
-  feed: 0.5, plank: 0.65, rope: 0.4, leather: 0.6, charcoal: 0.3, ingot: 1.2, cloth: 0.2, flour: 0.5, bread: 0.3, vegetables: 0.5, jerky: 0.15, brick: 2, bone: 0.4,
+  feed: 0.5, hay: 0.35, plank: 0.65, rope: 0.4, leather: 0.6, charcoal: 0.3, ingot: 1.2, cloth: 0.2, flour: 0.5, bread: 0.3, vegetables: 0.5, jerky: 0.15, brick: 2, bone: 0.4,
   axe: 2, pick: 2.5, sickle: 0.6, dart_rifle: 3, net_gun: 3.5, lasso: 0.7, sling: 0.3, hammer: 1.5,
   cloth_hat: 0.2, hide_vest: 1.5, hide_pants: 1, leather_gloves: 0.3, trail_boots: 1, ranger_bag: 1, saddle: 6, repair_kit: 0.8,
 };

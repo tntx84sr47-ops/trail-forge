@@ -736,3 +736,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G209 DONE. pack-cancel bank; toast.pack_cancelled + horse_summon/ready → eventSound. vitest g209. Next: G210.
 
 - 2026-12-06 | Grok | G210 DONE. Phone ≤420px .tf-liveops compact CSS. vitest g210. Next: G211.
+
+- 2026-12-06 | Grok | G211 DONE. Hay CI reds: hay.svg + WEIGHT_TABLE.hay 0.35 + item.hay EN/RU. vitest g25/items-e1/items-audit. Next: G212. Suggestions: extract three-free gear LOD helpers so CI without client/node_modules loads g161/g165–190.
