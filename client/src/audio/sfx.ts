@@ -89,6 +89,8 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.horse_fed'||ev.key==='toast.horse_fed_full'||ev.key==='toast.horse_hurt'||ev.key==='toast.horse_downed'||ev.key==='toast.horse_summon'||ev.key==='toast.horse_ready'||ev.key==='toast.horse_dismiss'||ev.key==='toast.horse_follow'||ev.key==='toast.horse_stay'||ev.key==='toast.horse_dash'))haptics.pulse('horse');
     // G259: seasonal liveops toast → soft calendar haptic with chime
     else if(ev.type==='toast'&&ev.key==='toast.seasonal')haptics.pulse('liveops');
+    // G274: quest done / skill-up toast → level haptic with goal/skill dings
+    else if(ev.type==='toast'&&(ev.key==='toast.dialog_quest_done'||ev.key==='toast.skill_up'))haptics.pulse('level');
     else if(ev.type==='land'&&!ev.soft)screenFeel.trigger('land');
     else if(ev.type==='fx'&&ev.name==='lightning')screenFeel.trigger('thunder');
   }
