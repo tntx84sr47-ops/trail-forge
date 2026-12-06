@@ -2,9 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { createHeightContext } from '../shared/terrain.ts';
 
 /**
- * T-36 audit B — terrain heights are frozen: family worlds must never change under them. Golden FNV hashes of 20 000
- * random samples per world (heightAt; v2 also roadAt / riverAt), recorded before the audit-B allocation refactor
- * (regionElevation precomputed fields, allocation-free river/road scans in shared/world/model.ts).
+ * Family worlds must not shift. Preserve the original bitwise signatures on the Linux x64 reference runner.
+ * Elsewhere, hash the same samples at millimetre resolution to tolerate differences in floating-point library results.
  */
 const GOLDEN: Record<string, string> = {
   '1|moontrail|v2': 'b63cb770|13e27d36',
@@ -13,17 +12,26 @@ const GOLDEN: Record<string, string> = {
   '7|florida|v1': 'b189eb25|811c9dc5',
   '99|florida|v2': 'f6416b2d|4eb1c001',
 };
-const fnv = (h: number, v: number) => {
+// Derived from the unchanged G165 terrain implementation, not from candidate terrain changes.
+const MILLIMETRE_GOLDEN: Record<string, string> = {
+  '1|moontrail|v2': 'b73f6001|f6dbb48b',
+  '20260412|moontrail|v2': 'a56c9853|6c87ba16',
+  '7|moontrail|v1': '9845734a|811c9dc5',
+  '7|florida|v1': 'b02f09c7|811c9dc5',
+  '99|florida|v2': '7ad67b38|8cd6a35',
+};
+const bitwise = process.platform === 'linux' && process.arch === 'x64';
+const fnvWord = (h: number, word: number) => Math.imul(h ^ word, 16777619) >>> 0;
+const fnvBits = (h: number, v: number) => {
   const u = new Uint32Array(new Float64Array([v]).buffer);
-  for (const w of u) {
-    h ^= w;
-    h = Math.imul(h, 16777619) >>> 0;
-  }
+  for (const w of u) h = fnvWord(h, w);
   return h;
 };
+const fnv = bitwise ? fnvBits : (h: number, v: number) => fnvWord(h, Math.round(v * 1000));
+const expected = bitwise ? GOLDEN : MILLIMETRE_GOLDEN;
 
-describe('audit B — terrain is bit-identical to the recorded worlds', () => {
-  for (const key of Object.keys(GOLDEN)) {
+describe('audit B — terrain matches the recorded worlds', () => {
+  for (const key of Object.keys(expected)) {
     it(key, () => {
       const [seedS, map, vS] = key.split('|') as [string, 'moontrail' | 'florida', string];
       const seed = Number(seedS);
@@ -46,7 +54,7 @@ describe('audit B — terrain is bit-identical to the recorded worlds', () => {
           r = fnv(r, rd ? rd.d + rd.y * 3 + rd.w * 7 + rd.road.halfWidth : -1);
           r = fnv(r, rv ? rv.d + rv.surface * 3 + rv.depth * 7 : -1);
         }
-      expect(`${h.toString(16)}|${r.toString(16)}`).toBe(GOLDEN[key]);
+      expect(`${h.toString(16)}|${r.toString(16)}`).toBe(expected[key]);
     });
   }
 });

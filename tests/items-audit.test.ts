@@ -138,10 +138,19 @@ describe('Audit B — per-frame signatures without allocations', () => {
       for (let i = 0; i < 20000; i++) f();
       return (performance.now() - t0) / 20000;
     };
-    const tOld = Math.min(time(old), time(old));
-    const tNew = Math.min(time(now), time(now));
-    console.log(`[audit B] bag signature per frame: JSON ${(tOld * 1000).toFixed(2)} µs → hash ${(tNew * 1000).toFixed(2)} µs`);
-    expect(tNew).toBeLessThan(tOld);
+    const ratios: number[] = [];
+    for (let i = 0; i < 7; i++) {
+      if (i % 2 === 0) {
+        const tOld = time(old);
+        ratios.push(time(now) / tOld);
+      } else {
+        const tNew = time(now);
+        ratios.push(tNew / time(old));
+      }
+    }
+    const median = ratios.sort((a, b) => a - b)[3]!;
+    console.log(`[audit B] median paired hash/JSON time: ${median.toFixed(2)}`);
+    expect(median).toBeLessThan(1);
   });
   it('no JSON.stringify left in the per-frame paths of the ITEMS panels', () => {
     for (const f of ['client/src/ui/panels/items-ui.ts', 'client/src/ui/panels/items-weight.ts']) expect(src(f).includes('JSON.stringify'), f).toBe(false);
