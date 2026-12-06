@@ -88,6 +88,7 @@ import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
 import { createHeroPhys, physFlag } from './physics/hero-phys'; // ==== WORLD ==== W-A3
 import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felled trees
 import { RockBurst } from './physics/rock-burst'; // ==== WORLD ==== W-C3b mined-out rocks burst (three-pinata)
+import { setHorseCoatSource } from './render/world2/horse-coat'; // ==== WORLD ==== WQ3 H1a
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
@@ -382,6 +383,7 @@ let water = createWater(game, sky);
 const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== WORLD ==== W-A3 (off without ?phys=1)
 (window as unknown as { __tfPhys?: unknown }).__tfPhys = heroPhys.stats; // ==== WORLD ==== W-A3
 const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
+setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
 const wallChunks = new WallChunks(); scene.add(wallChunks.group); (window as unknown as { __tfWallChunks?: unknown }).__tfWallChunks = wallChunks.stats; // ==== WORLD ==== W-C3c
 let grass = createGrass(

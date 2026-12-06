@@ -9,6 +9,7 @@ import { npcLife } from './npc-life'; // ==== WORLD ==== N1
 import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
+import { paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 import { haptics } from '../feel/haptics.ts';
 
@@ -627,6 +628,7 @@ export class FaunaView {
       if (enableGlb && glbBudget > 0) glbBudget--;
       updateFaunaClip(m, 'horse', gaitSpeed, dt, enableGlb);
       m.visible = true;
+      paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
     }
     const alive = new Set(npcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {

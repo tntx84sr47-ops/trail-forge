@@ -508,6 +508,7 @@ export interface GameState {
   worldV?: 1 | 2;
   terrainDelta?: import('./world/terrain-delta.ts').TerrainDelta | null; // ==== WORLD ==== T-36 WE10b earthworks (absent = none)
   logs?: import('./world/logs.ts').FelledLog[]; // ==== WORLD ==== W-C1 felled trees until picked up (absent = none)
+  horseLife?: import('./world/horse-life.ts').HorseLifeState; // ==== WORLD ==== WQ3 H1a unique horses (absent = rolled on first tick)
   timeOfDay: number;
   weather: 'clear' | 'rain' | 'storm' | 'fog';
   wind: number;
