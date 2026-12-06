@@ -32,6 +32,10 @@ Tests: tests/cq4-rewards.test.ts, 3 tests, all red without the fixes:
   - A reload resumes at the room reached.
 - **Boss pile ids (fixed).** A pile id now carries the boss (`bp<tick>_<boss>_<i>`), so two bosses finished on the same tick no longer share ids. The `bp` prefix stays, so `keepBossPiles` still holds them.
 
+## Stage 3 (guards)
+- **Hardcore, the whole party drops mid-run:** the run pauses and falls back to the last checkpoint room. Members who come back elsewhere do not resume it.
+- **Hardcore, a member offline next to an attacking boss:** no health lost (offline = invulnerable, CLAUDE.md).
+
 ## Next stages (planned)
 - Duplicate pickup races on the server: one drop, two members, the same tick (after the ITEMS fix above).
 - An e2e on two pages (a G45-style rig) once the headless tests are green.
