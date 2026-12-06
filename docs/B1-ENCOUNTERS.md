@@ -37,12 +37,12 @@ encounter winding up or striking in the same tick. "Waited" = time some creature
 |  | H | 3 | calmed×3 | 1.9 s | cone 3 | 3 | 0 | flee | 2 | — | 0 / 0 |
 | touched_raccoon 🌙 | F | 2 | calmed×2 | 1.6 s | cone 2 | 2 | 0 | flee | 1 | — | 0 |
 |  | H | 2 | calmed×2 | 2.5 s | cone 2 | 2 | 0 | flee | 1 | — | 0 / 0 |
-| touched_pike | F | 1 | calmed | 0.1 s | strip 6 | 6 | 0 | — | 1 | — | 0 |
-|  | H | 1 | calmed | 1.3 s | strip 8 | 8 | 0 | — | 1 | — | 0 / 0 |
+| touched_pike | F | 1 | calmed | 0.1 s | strip 1 | 1 | 0 | — | 1 | — | 0 |
+|  | H | 1 | calmed | 1.3 s | strip 1 | 1 | 0 | — | 1 | — | 0 / 0 |
 | touched_gator | F | 1 | calmed | 10.8 s | cone 4 | 4 | 0 | — | 1 | — | 0 |
 |  | H | 1 | calmed | 4.4 s | cone 5 | 5 | 1 | — | 1 | — | 0 / 0 |
-| touched_eel | F | 1 | calmed | 0.1 s | strip 6 | 5 | 0 | — | 1 | — | 0 |
-|  | H | 1 | calmed | 1.3 s | strip 7 | 7 | 0 | — | 1 | — | 0 / 0 |
+| touched_eel | F | 1 | calmed | 0.1 s | circle 3 | 3 | 0 | — | 1 | — | 0 |
+|  | H | 1 | calmed | 1.3 s | circle 3 | 3 | 0 | — | 1 | — | 0 / 0 |
 | cave_bat | F | 6 | calmed×6 | 18.3 s | cone 9 | 8 | 0 | flee, calmed | 1 | 10.8 s | 0 |
 |  | H | 6 | calmed×6 | 4.4 s | cone 22 | 20 | 0 | flee | 2 | 3.1 s | 3 / 0 |
 | ore_beetle | F | 3 | calmed×3 | 18.3 s | cone 7 | 7 | 0 | flee | 1 | 8.4 s | 0 |
@@ -100,7 +100,6 @@ encounter winding up or striking in the same tick. "Waited" = time some creature
 Fingerprint = kind, role or driver, attacks seen, flee / stagger / sleep seen, pack size, takes turns.
 
 - murk_guardian, murk_swarm
-- touched_pike, touched_eel
 - boss_captain_soot, boss_soot_murk
 - boss_dark_deer, boss_white_elk
 - boss_mirror_keeper, boss_lost_lights_turtle
