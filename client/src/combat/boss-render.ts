@@ -164,7 +164,7 @@ export class BossRender {
       const air = typeof b.m?.air === 'number' ? b.m.air : 0;
       const lift = (v.group.userData.lift ?? 0) as number;
       v.group.userData.lift = lift + (air * 4 - lift) * Math.min(1, dt * 3);
-      const sp = this.smooth.follow(b.uid, b, dt);
+      const sp = this.smooth.follow(b.uid, b, dt, state.tickNo); // C-B4: a new frame at the same spot = it stopped
       v.group.position.set(sp.x, sp.y + (v.group.userData.lift as number), sp.z);
       v.group.rotation.order = 'YXZ';
       v.group.rotation.y = sp.yaw;
