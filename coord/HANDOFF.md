@@ -696,3 +696,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G190 DONE. Canvas silhouette atlas + cross-quad far LOD (box fallback headless); triangleBudget far=4. vitest g190. Next: G191 horse stamina/Dash HUD.
 
 - 2026-12-06 | Grok | G191 DONE. Dash button labels stamina/pack/hurt; stam bar warn under Dash cost. vitest g191. Next: G192 harvest/seasonal market.
+
+- 2026-12-06 | Grok | G192 DONE. Harvest calendar → food/fiber buy×0.9 sell×1.08 in marketRows + villageTrade (loop closed). vitest g192 + e1-market. Next: G193 quiet-hours / mix presence.

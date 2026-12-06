@@ -20,6 +20,7 @@ import type { StockKey, VillageStock } from './villages/types.ts';
 import { regionalMul, CARAVAN_BONUS, CART_REACH } from './trade-route.ts';
 import { sellableAmount, traderPay } from './economy.ts';
 import { skillEffects } from './skills.ts';
+import { applySeasonalQuote, seasonalQuoteMulAt } from './liveops/seasonal-market.ts';
 
 export const TRADE_KEYS = ['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods'] as const;
 export type TradeKey = (typeof TRADE_KEYS)[number];
@@ -316,20 +317,24 @@ export interface QuoteRow {
   buyable: number;
 }
 
-export function marketRows(state: GameState, villageId: string): QuoteRow[] {
+export function marketRows(state: GameState, villageId: string, nowMs = Date.now()): QuoteRow[] {
   const m = villageMarket(state, villageId);
   if (!m) return [];
   const b = marketBonus(state);
+  const mapId = state.mapId === 'florida' ? 'florida' : 'moontrail';
   return TRADE_KEYS.map((key) => {
     const stock = Math.floor(m.stock[key]);
     const base = priceFor({ ...m.stock, [key]: 40 }, key) * regionalMul(m.id, key as StockKey);
     const mid = midAt(m, key, m.stock[key]);
+    // G192: harvest festival soft-adjusts food/fiber board prices
+    const buy = applySeasonalQuote(buyQuote(m, key, 1, b), seasonalQuoteMulAt(nowMs, mapId, key, 'buy'));
+    const sell = applySeasonalQuote(sellQuote(m, key, 1, b), seasonalQuoteMulAt(nowMs, mapId, key, 'sell'));
     return {
       key,
       item: STOCK_ITEM[key],
       stock,
-      buy: buyQuote(m, key, 1, b),
-      sell: sellQuote(m, key, 1, b),
+      buy,
+      sell,
       trend: base > 0 ? Math.round((mid / base - 1) * 100) / 100 : 0,
       buyable: Math.max(0, stock - m.reserve(key)),
     };
@@ -366,13 +371,18 @@ export function villageTrade(
     return 'far';
   }
   if (txSeen(state, cmd.txId)) return 'dup';
+  const mapId = state.mapId === 'florida' ? 'florida' : 'moontrail';
+  const nowMs = Date.now();
   if (cmd.side === 'buy') {
     const avail = Math.max(0, Math.floor(m.stock[key]) - m.reserve(key));
     if (avail < n) {
       toast(env, 'toast.market_stock', undefined, state.activeId);
       return 'stock';
     }
-    const cost = buyQuote(m, key, n, marketBonus(state));
+    const cost = applySeasonalQuote(
+      buyQuote(m, key, n, marketBonus(state)),
+      seasonalQuoteMulAt(nowMs, mapId, key, 'buy'),
+    );
     if (state.coins < cost) {
       toast(env, 'toast.need', undefined, state.activeId);
       return 'need';
@@ -394,7 +404,10 @@ export function villageTrade(
   n = Math.min(n, room);
   // ITEMS E0/I2: the village pays from its own treasury. Quote and check BEFORE taking goods or claiming the tx: a village that
   // cannot pay changes nothing (no goods, coins, relations or tx), and the same txId can be retried after it earns money.
-  const gain = sellQuote(m, key, n, marketBonus(state, caravan));
+  const gain = applySeasonalQuote(
+    sellQuote(m, key, n, marketBonus(state, caravan)),
+    seasonalQuoteMulAt(nowMs, mapId, key, 'sell'),
+  );
   if (!villageCanPay(m, gain)) {
     toast(env, 'toast.market_no_coins', { coins: Math.floor(m.stock.coins) }, state.activeId);
     return 'need';
