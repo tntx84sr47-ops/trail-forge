@@ -228,7 +228,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 85. ~~G274~~ quest/skill toast haptic **DONE**  
 86. ~~G275~~ capture presence gain **DONE**  
 87. ~~G276~~ level-up presence gain **DONE**  
-88. **G277** next Phase D polish — next
+88. ~~G277~~ net/lasso presence gain **DONE**  
+89. **G278** next Phase D polish — next
 
 ---
 
