@@ -772,6 +772,7 @@ export interface CreateGameOpts {
   mapId?: MapId;
   save?: unknown;
   heroLook?: Partial<import('./hero-look.ts').HeroLook>;
+  economy?: Partial<import('./economy-hooks.ts').EconomyHooks>; // ==== ITEMS ==== I-C8 injectable economy hooks (default = online)
 }
 
 export interface SaveBlob {
