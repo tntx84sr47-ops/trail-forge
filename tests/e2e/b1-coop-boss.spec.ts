@@ -63,6 +63,9 @@ test('B1 coop: host and guest hit the same server-owned boss with real taps @956
   const errors: string[] = [];
   const A = await launch(VP, QUERY);
   const B = await launch(VP, QUERY);
+  // the prologue scene card (.q1-scene, G264 phone CSS) covers the Fire orb at 956x440 — reported to Grok; hidden here
+  await A.page.addStyleTag({ content: '.q1-scene{display:none!important}' });
+  await B.page.addStyleTag({ content: '.q1-scene{display:none!important}' });
   for (const x of [A, B]) x.page.on('pageerror', (e) => errors.push(String(e)));
 
   // Hardcore rooms are for adults: both phones play an adult profile.

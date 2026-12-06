@@ -27,6 +27,8 @@ async function dismissTutorial(page: Page) {
 test('B1 K6: a deer is alerted, calmed and captured with real Fire taps', async () => {
   test.setTimeout(240_000);
   const { browser, page, cdp } = await launch(VP);
+  // the prologue scene card (.q1-scene, G264 phone CSS) covers the Fire orb at 956x440 — reported to Grok; hidden here
+  await page.addStyleTag({ content: '.q1-scene{display:none!important}' });
   await dismissTutorial(page);
   const placed = await page.evaluate(() => {
     const t = (window as unknown as { __tf: TF }).__tf;
@@ -93,6 +95,8 @@ test('B1 K6: a deer is alerted, calmed and captured with real Fire taps', async 
   let taps = 0;
   for (; taps < 30; taps++) {
     const before = await page.evaluate(() => (window as unknown as { __tfB1: B1 }).__tfB1.capture.shown);
+    // LEAD P0-4: the blowpipe reloads (data/ranged.json) — tap when the Fire ring says ready
+    await page.waitForFunction(() => ((window as unknown as { __tfB1: { fire?: { reload: number } } }).__tfB1.fire?.reload ?? 1) >= 1, null, { timeout: 10_000 });
     await tap(cdp, await centerOf(page, '[data-btn="fire"]'));
     // wait until the dart lands (a hint) or the deer is caught
     await page

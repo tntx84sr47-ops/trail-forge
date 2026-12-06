@@ -30,6 +30,7 @@ import { Encounters, encounterStats, pickMusic, titleLine } from './boss-encount
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { FireRing } from './fire-ring';
+import { WeaponChip } from './weapon-chip';
 
 /** Particle kinds the boss view emits (a subset of the shared particle plan). */
 type FxKind = 'dust' | 'stone' | 'star' | 'firefly' | 'smoke' | 'spark';
@@ -72,8 +73,11 @@ export class BossRender {
   private musicKey = '';
   /** LEAD P0-1: finish banner, bursts and the sink-away before the shared removal (never a pop). */
   private readonly fin = new Finishes();
+  private readonly finishWait = new Map<string, string>();
   /** LEAD P0-4: reload / draw ring on the Fire orb. */
   private readonly fireRing = new FireRing();
+  /** LEAD P0-3: held weapon's numbers + the first-fight controls hint. */
+  private readonly weaponChip = new WeaponChip();
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -203,11 +207,14 @@ export class BossRender {
       }
       applyBody(v.group, sp.yaw, pose);
       const fs = this.fin.step(b.uid, b.mode, b.t);
-      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) {
-        const line = finishLine(b.id, getLocale() === 'ru', b.mode);
-        this.banner.say(line, 4.5);
+      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode));
+      const wait = this.finishWait.get(b.uid);
+      if (wait && !this.banner.blocks(2)) {
+        // the finish line waits while a dungeon line is up ("cleared" carries the dungeon's name) — never replaces it
+        this.finishWait.delete(b.uid);
+        this.banner.say(wait, 4.5);
         finishStats.banners++;
-        finishStats.last = line;
+        finishStats.last = wait;
       }
       if (fs.burst) this.finishBurst(fs.burst, b.mode === 'calmed', sp.x, sp.z, size);
       if (fs.scale < 1) {
@@ -226,6 +233,7 @@ export class BossRender {
     this.motion.tick(dt);
     this.enc.keep(alive);
     this.fin.keep(alive);
+    for (const uid of this.finishWait.keys()) if (!alive.has(uid)) this.finishWait.delete(uid);
     // B1 K11: boss music by phase — only on a change (BossMusic.sync prepares and layers the tracks itself)
     const pick = pickMusic(bosses, state.player.position, this.musicUid);
     const key = pick ? `${pick.id}:${pick.phase}` : '';
@@ -249,6 +257,7 @@ export class BossRender {
     this.banner.update(dt);
     this.strike.update(state, dt);
     this.fireRing.update(state);
+    this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.tele.update(dt);
   }
 
@@ -281,6 +290,7 @@ export class BossRender {
     this.banner.dispose();
     this.strike.dispose();
     this.fireRing.dispose();
+    this.weaponChip.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
   }

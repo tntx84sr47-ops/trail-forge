@@ -30,6 +30,9 @@ const FREED: [string, string] = ['Пленник свободен', 'A captive i
 
 export const bannerStats = { shown: 0, last: '' };
 
+/** 0 = the first-fight hint, 1 = name cards / finish / capture hints, 2 = dungeon lines (never replaced by the others' waits). */
+export type BannerPrio = 0 | 1 | 2;
+
 export class DungeonBanner {
   private el: HTMLDivElement | null = null;
   private t = 0;
@@ -55,11 +58,11 @@ export class DungeonBanner {
 
   show(name: string, family: boolean): void {
     const text = DungeonBanner.text(name, family, getLocale() === 'ru');
-    if (text) this.say(text);
+    if (text) this.say(text, 2.6, 2);
   }
 
   /** Show a ready line (B1 K6 capture hints reuse the same banner). */
-  say(text: string, sec = 2.6): void {
+  say(text: string, sec = 2.6, prio: BannerPrio = 1): void {
     if (!this.el) {
       this.el = document.createElement('div');
       this.el.id = 'b1DungeonBanner';
@@ -74,9 +77,17 @@ export class DungeonBanner {
     this.el.textContent = text;
     this.el.style.opacity = '1';
     this.t = sec;
+    this.prio = prio;
     bannerStats.shown++;
     bannerStats.last = text;
   }
+
+  /** True while a line of priority >= `prio` is on screen (lower lines wait for it: LEAD P0-1 finish, P0-3 hint). */
+  blocks(prio: BannerPrio): boolean {
+    return this.t > 0 && this.prio >= prio;
+  }
+
+  private prio: BannerPrio = 1;
 
   update(dt: number): void {
     if (!this.el || this.t <= 0) return;

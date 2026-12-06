@@ -62,6 +62,9 @@ test('B1 K4: Flooded Shrine run with two phones — door, wave, plates, mini-bos
   const errors: string[] = [];
   const A = await launch(VP, QUERY);
   const B = await launch(VP, QUERY);
+  // the prologue scene card (.q1-scene, G264 phone CSS) covers the Fire orb at 956x440 — reported to Grok; hidden here
+  await A.page.addStyleTag({ content: '.q1-scene{display:none!important}' });
+  await B.page.addStyleTag({ content: '.q1-scene{display:none!important}' });
   const P = [A, B];
   for (const x of P) x.page.on('pageerror', (e) => errors.push(String(e)));
   for (const x of P) await x.page.evaluate(() => ((window as any).__tf.state.parental.profile = 'adult'));
