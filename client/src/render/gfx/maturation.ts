@@ -17,13 +17,14 @@ export function visualAge(level:number, origin:MaturationOrigin, chosenAge=25):n
     const a=AGE_STAGES[i-1]!,b=AGE_STAGES[i]!;
     if(l<=b[0]){age=lerp(a[1],b[1],(l-a[0])/(b[0]-a[0]));break;}
   }
-  return origin==='new-life-adult'?base+(Math.max(base,45)-base)*clamp((age-14)/31,0,1):age;
+  const adultBase=Math.max(18,base);
+  return origin==='new-life-adult'?adultBase+(Math.max(adultBase,45)-adultBase)*clamp((age-14)/31,0,1):age;
 }
 export function maturationVisual(level:number,origin:MaturationOrigin,chosenAge=25){
   const age=visualAge(level,origin,chosenAge);
   // Factors relative to the chosen adult mesh dimensions, not a uniform scale on the entire skeleton.
   // Fixed profiles keep their existing rigs unchanged.
-  if(origin==='fixed')return {age,height:1,shoulder:1,torso:1,faceMaturity:0,ageDetail:0,voiceMaturity:0};
+  if(origin==='fixed')return {age,height:1,shoulder:1,torso:1,faceMaturity:0,ageDetail:0,voiceMaturity:0,adult:0};
   const growth=clamp((age-14)/7,0,1);
   const adult=clamp((age-18)/10,0,1);
   return {age,height:lerp(.89,1,growth),shoulder:lerp(.86,1.035,growth),
