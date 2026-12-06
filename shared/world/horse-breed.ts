@@ -23,10 +23,13 @@ import {
   horseStage,
   hashSeed,
   stream,
+  studFee,
   type HorseIdentity,
   type Pregnancy,
 } from './horse-life.ts';
 import { stableGate, stables, stabledHorses } from './stables.ts';
+import { acct } from '../market.ts';
+import { woBoxPut } from '../contracts.ts';
 
 export type { Pregnancy };
 
@@ -42,7 +45,7 @@ export const BREED = {
 /** The breeding command (stable panel). */
 export type BreedCommand = { type: 'horseBreed'; mare: string; sire: string };
 
-export type BreedBlock = 'sex' | 'owner' | 'age' | 'related' | 'rest' | 'pregnant' | 'care' | 'stable' | 'mounted';
+export type BreedBlock = 'sex' | 'owner' | 'age' | 'related' | 'rest' | 'pregnant' | 'care' | 'stable' | 'mounted' | 'coins';
 
 const parentsOf = (ids: Record<string, HorseIdentity>, id: string): string[] => {
   const x = ids[id];
@@ -77,7 +80,9 @@ export function breedBlock(state: GameState, mare: HorseState, sire: HorseState)
   const m = horseIdentity(state, mare);
   const s = horseIdentity(state, sire);
   if (m.sex !== 'mare' || s.sex !== 'stallion') return 'sex';
-  if (!mare.tamed || !sire.tamed || !m.owner || m.owner !== s.owner || m.owner !== state.activeId) return 'owner';
+  // H4b: the mare is yours; the stallion is yours or offered at stud by its owner
+  const fee = s.owner === state.activeId ? 0 : studFee(state, sire.id);
+  if (!mare.tamed || !sire.tamed || !m.owner || m.owner !== state.activeId || fee === null) return 'owner';
   if (horseStage(horseAgeYears(state, m)) !== 'adult' || horseStage(horseAgeYears(state, s)) !== 'adult') return 'age';
   if (horsesRelated(state, mare.id, sire.id)) return 'related';
   if (pregnancyOf(state, mare.id)) return 'pregnant';
@@ -86,6 +91,7 @@ export function breedBlock(state: GameState, mare: HorseState, sire: HorseState)
   if (!m.stable || m.stable !== s.stable || !ids[mare.id] || !ids[sire.id]) return 'stable';
   if (mare.mounted || sire.mounted) return 'mounted';
   if (careLow(state, mare) || careLow(state, sire)) return 'care';
+  if (fee > 0 && (state.coins ?? 0) < fee) return 'coins';
   return null;
 }
 
@@ -135,8 +141,18 @@ export function breedHorses(state: GameState, events: GameEvent[], mareId: strin
   if (!mare || !sire) return false;
   const block = breedBlock(state, mare, sire);
   if (block) {
-    events.push({ type: 'toast', key: `toast.horse_breed_${block}` });
+    events.push({ type: 'toast', key: `toast.horse_breed_${block}`, ...(block === 'coins' ? { args: { n: studFee(state, sire.id) ?? 0 } } : {}) });
     return false;
+  }
+  // H4b stud fee: the mare's owner pays the stallion's owner, in the same step as the breeding
+  const sOwner = horseIdentity(state, sire).owner!;
+  const fee = sOwner === state.activeId ? 0 : studFee(state, sire.id) ?? 0;
+  if (fee > 0) {
+    state.coins -= fee;
+    const to = acct(state, sOwner);
+    if (to) to.coins += fee;
+    else woBoxPut(state, sOwner, stables(state).find((q) => q.id === horseIdentity(state, mare).stable)?.villageId ?? '', 'coins', fee);
+    events.push({ type: 'toast', key: 'toast.hmarket_stud_paid', args: { n: fee }, pid: sOwner });
   }
   const day = Math.floor(gameDay(state));
   const foalId = `foal-${mare.id}-${day}`;

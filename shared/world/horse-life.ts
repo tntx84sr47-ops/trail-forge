@@ -72,6 +72,20 @@ export interface HorseLifeState {
   bred?: Record<string, number>;
   /** H4a horses for sale at stables (shared/world/horse-market.ts). */
   market?: HorseListing[];
+  /** H4b stallions offered at stud (fee paid by the mare's owner to the stallion's owner). */
+  studs?: StudRec[];
+}
+
+export interface StudRec {
+  horse: string;
+  owner: string;
+  fee: number;
+}
+
+/** Stud fee of a stallion offered by its current owner (null = not at stud). */
+export function studFee(state: GameState, horseId: string): number | null {
+  const r = state.horseLife?.studs?.find((q) => q.horse === horseId);
+  return r && state.horseLife?.ids[horseId]?.owner === r.owner ? r.fee : null;
 }
 
 export interface HorseListing {
@@ -354,6 +368,16 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
       mk.push({ horse: x.horse, seller: x.seller, price: Math.round(x.price), stable: x.stable, at: typeof x.at === 'number' && Number.isFinite(x.at) ? x.at : 0 });
     }
     if (mk.length) out.market = mk;
+  }
+  if (Array.isArray((raw as { studs?: unknown }).studs)) {
+    const sd: StudRec[] = [];
+    for (const q of (raw as { studs: unknown[] }).studs) {
+      const x = q as Partial<StudRec>;
+      if (!x || typeof x.horse !== 'string' || typeof x.owner !== 'string' || x.horse.length > 80 || x.owner.length > 80) continue;
+      if (typeof x.fee !== 'number' || !Number.isFinite(x.fee) || x.fee < 1 || sd.some((m) => m.horse === x.horse)) continue;
+      sd.push({ horse: x.horse, owner: x.owner, fee: Math.round(x.fee) });
+    }
+    if (sd.length) out.studs = sd;
   }
   const bred = (raw as { bred?: unknown }).bred;
   if (bred && typeof bred === 'object' && !Array.isArray(bred)) {

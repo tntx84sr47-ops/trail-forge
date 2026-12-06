@@ -4,7 +4,7 @@
  * take yours out. Commands go through `{ type: 'stable' }` (shared/world/stables.ts stableCommand), so the host decides.
  */
 import type { Game, HorseState } from '@shared/types.ts';
-import { ARCHETYPES, horseAgeYears, horseIdentity, horseName, horseStage, type HorseStage } from '@shared/world/horse-life.ts';
+import { ARCHETYPES, horseAgeYears, horseIdentity, horseName, horseStage, studFee, type HorseStage } from '@shared/world/horse-life.ts';
 import { leadCandidate, STABLE, stableAtGate, stabledHorses, stableInBlock } from '@shared/world/stables.ts';
 import { horseTrain } from '@shared/world/horse-train.ts';
 import { BREED, breedBlock, pregnancyOf, type BreedBlock } from '@shared/world/horse-breed.ts';
@@ -90,6 +90,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
   let sig = '';
   /** H4a asking price being set per own horse (steppers), default 40. */
   const ask = new Map<string, number>();
+  /** H4b stud fee being set per own stallion, default 30. */
+  const studAsk = new Map<string, number>();
   let chipSig = '';
 
   const close = (): void => {
@@ -119,6 +121,12 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       ask.set(hid, Math.max(HMARKET.minPrice, Math.min(HMARKET.maxPrice, v)));
     }
     if (hid && act === 'list') g.command({ type: 'horseList', horse: hid, price: ask.get(hid) ?? listingOf(g.state, hid)?.price ?? 40, txId: txId(g.state.activeId) });
+    if (hid && (act === 's-' || act === 's+')) {
+      const v = (studAsk.get(hid) ?? studFee(g.state, hid) ?? 30) + (act === 's+' ? 10 : -10);
+      studAsk.set(hid, Math.max(HMARKET.minPrice, Math.min(HMARKET.maxStud, v)));
+    }
+    if (hid && act === 'stud') g.command({ type: 'horseStud', horse: hid, fee: studAsk.get(hid) ?? 30, txId: txId(g.state.activeId) });
+    if (hid && act === 'unstud') g.command({ type: 'horseStud', horse: hid, fee: null, txId: txId(g.state.activeId) });
     if (hid && act === 'unlist') g.command({ type: 'horseUnlist', horse: hid, txId: txId(g.state.activeId) });
     if (hid && act === 'buy') g.command({ type: 'horseBuy', horse: hid, price: Number(el.dataset.price), txId: txId(g.state.activeId) });
     sig = '';
@@ -143,6 +151,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       Math.floor(gameDay(g.state)),
       JSON.stringify(g.state.horseLife?.market ?? []),
       [...ask].join(','),
+      [...studAsk].join(','),
+      JSON.stringify(g.state.horseLife?.studs ?? []),
       JSON.stringify(g.state.horseLife?.preg?.map((p) => p.mare) ?? []),
       inside.map((h) => {
         const c = horseCare(g, h);
@@ -177,10 +187,25 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
           ? `<span class="tf-stable-sale" data-sale="offer">${L('продаётся', 'for sale')} · ${lst.price} ${coin}</span>
              <button type="button" data-st="buy" data-id="${hidE}" data-price="${lst.price}" ${(g.state.coins ?? 0) < lst.price ? 'disabled' : ''}>${L('Купить', 'Buy')}</button>`
           : '';
+      // H4b: your adult stallion — fee steppers + Offer at stud / Stop
+      const hId = horseIdentity(g.state, h);
+      const fee = studFee(g.state, h.id);
+      const stud =
+        mine && hId.sex === 'stallion' && horseStage(horseAgeYears(g.state, hId)) === 'adult'
+          ? fee !== null
+            ? `<span class="tf-stable-sale" data-stud="on">${L('для случки', 'at stud')} · ${fee} ${coin}</span>
+               <button type="button" data-st="unstud" data-id="${hidE}">${L('Убрать', 'Stop')}</button>`
+            : `<span class="tf-stable-sale"><button type="button" data-st="s-" data-id="${hidE}" aria-label="-10">−</button>
+               <b data-studask="${hidE}">${studAsk.get(h.id) ?? 30}</b> ${coin}
+               <button type="button" data-st="s+" data-id="${hidE}" aria-label="+10">+</button></span>
+               <button type="button" data-st="stud" data-id="${hidE}">${L('Для случки', 'Offer at stud')}</button>`
+          : !mine && fee !== null
+            ? `<span class="tf-stable-sale" data-stud="offer">${L('для случки', 'at stud')} · ${fee} ${coin}</span>`
+            : '';
       rows.push(`<div class="tf-stable-row" data-stall="${i}" data-horse="${hidE}">${horseLine(g, h)}
         <em>${esc(owner ? memberName(g.state, owner) : '—')}</em>
         ${mine ? `<button type="button" data-st="out" data-id="${hidE}">${L('Вывести', 'Take out')}</button>` : ''}
-        ${sale}</div>`);
+        ${sale}${stud}</div>`);
     }
     const why =
       block === 'dismount'
@@ -193,7 +218,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     // breeding: the first own mare × stallion pair here that can breed, else the first pair with its reason
     const ownHere = inside.filter((h) => horseIdentity(g.state, h).owner === me);
     const mares = ownHere.filter((h) => horseIdentity(g.state, h).sex === 'mare');
-    const sires = ownHere.filter((h) => horseIdentity(g.state, h).sex === 'stallion');
+    // H4b: your stallions, and other members' stallions offered at stud here
+    const sires = inside.filter((h) => horseIdentity(g.state, h).sex === 'stallion' && (horseIdentity(g.state, h).owner === me || studFee(g.state, h.id) !== null));
     let pair: { m: HorseState; s: HorseState; block: BreedBlock | null } | null = null;
     for (const m of mares) for (const s2 of sires) {
       const b = breedBlock(g.state, m, s2);
@@ -201,7 +227,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     }
     const BLOCK: Record<BreedBlock, [string, string]> = {
       sex: ['нужны кобыла и жеребец', 'needs a mare and a stallion'],
-      owner: ['обе лошади должны быть твоими', 'both horses must be yours'],
+      owner: ['кобыла твоя, жеребец твой или для случки', 'the mare must be yours, the stallion yours or at stud'],
       age: ['обе должны быть взрослыми (не старше 15)', 'both must be adults (not seniors)'],
       related: ['они родственники', 'they are related'],
       rest: ['кобыла отдыхает после жеребёнка', 'the mare is resting after a foal'],
@@ -209,12 +235,14 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       care: ['сначала накорми, напои и почисти обеих', 'feed, water and groom both first'],
       stable: ['обе должны стоять в этой конюшне', 'both must stand in this stable'],
       mounted: ['сначала спешься', 'get down first'],
+      coins: ['не хватает монет на случку', 'not enough coins for the stud fee'],
     };
+    const pairFee = pair && horseIdentity(g.state, pair.s).owner !== me ? studFee(g.state, pair.s.id) ?? 0 : 0;
     const nm = (h: HorseState) => esc(horseName(horseIdentity(g.state, h), loc()));
     const breedHtml = pair
       ? `<h4>${L('Жеребёнок', 'Foal')}</h4><div class="tf-stable-row" data-breed="1">${nm(pair.m)} × ${nm(pair.s)}
           <small>${pair.block ? esc(L(...BLOCK[pair.block])) : L(`жеребёнок родится через ${BREED.gestationDays} дн.`, `the foal is born in ${BREED.gestationDays} days`)}</small>
-          <button type="button" data-st="breed" data-mare="${esc(pair.m.id)}" data-sire="${esc(pair.s.id)}" ${pair.block ? 'disabled' : ''}>${L('Свести', 'Breed')}</button></div>`
+          <button type="button" data-st="breed" data-mare="${esc(pair.m.id)}" data-sire="${esc(pair.s.id)}" ${pair.block ? 'disabled' : ''}>${L('Свести', 'Breed')}${pairFee ? ` · ${pairFee} ${L('монет', 'coins')}` : ''}</button></div>`
       : '';
     const candLine = cand
       ? `<div class="tf-stable-row" data-cand="${esc(cand.id)}">${horseLine(g, cand)}</div>`
