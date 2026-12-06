@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Poser } from './pose';
 import { shapedToolMesh } from './tool-meshes.ts';
+import { attachCompanionGear, makeGearSockets, wearCompanionGear } from './companion-gear.ts';
 
 export type HeroId = 'hero' | 'jacqueline';
 export type CompanionId = 'adam';
@@ -534,6 +535,18 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   );
   faceBillboard?.userData && (faceBillboard.userData.followHead = headP);
 
+  // G179: Jacqueline stylized wardrobe sockets (hat/vest/bag/…)
+  const gearSock = makeGearSockets();
+  attachCompanionGear(gearSock, {
+    head: headP,
+    torso: torsoP,
+    body: hips,
+    elbowL: armLJ.elbow,
+    elbowR: armRJ.elbow,
+    footL: legLJ.foot,
+    footR: legRJ.foot,
+  }, 0.95);
+
   function makeToolMesh(kind: string | null) {
     while (tool.children.length) tool.remove(tool.children[0]);
     if (!kind) return;
@@ -559,6 +572,7 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
     setAnim: (name) => poser.setAnim(name),
     setCarried: (on) => poser.setCarried(on),
     holdTool: makeToolMesh,
+    wearGear: (eq, grades) => wearCompanionGear(gearSock, eq, grades),
     poser,
     setVisibleBody(v) {
       hips.visible = v;
@@ -749,6 +763,17 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
     root,
     { stride: 3.0 },
   );
+  // G179: Adam wardrobe sockets (smaller scale)
+  const gearSock = makeGearSockets();
+  attachCompanionGear(gearSock, {
+    head: headP,
+    torso: torsoP,
+    body: hips,
+    elbowL: armLJ.elbow,
+    elbowR: armRJ.elbow,
+    footL: legLJ.foot,
+    footR: legRJ.foot,
+  }, 0.82);
   const headC = new THREE.Vector3();
 
   return {
@@ -757,6 +782,7 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
     setSlots() {},
     setAnim: (name) => poser.setAnim(name),
     setCarried: (on) => poser.setCarried(on),
+    wearGear: (eq, grades) => wearCompanionGear(gearSock, eq, grades),
     poser,
     holdTool(kind) {
       while (tool.children.length) tool.remove(tool.children[0]);

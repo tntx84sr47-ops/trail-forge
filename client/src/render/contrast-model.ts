@@ -20,3 +20,13 @@ export function applyContrast(rgb: readonly [number, number, number], strength: 
   const f = (c: number) => pivot + (c - pivot) * (1 + s);
   return [f(rgb[0]), f(rgb[1]), f(rgb[2])];
 }
+
+/**
+ * G182: phone CSS fallback when ShaderPass contrast is skipped (mobile UA).
+ * Returns a CSS `contrast()` multiplier (1 = off).
+ */
+export function contrastCssFilter(strength: number): number {
+  const s = Math.min(0.25, Math.max(0, strength));
+  if (s <= 0) return 1;
+  return 1 + s * 0.85;
+}

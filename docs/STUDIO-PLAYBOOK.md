@@ -147,7 +147,9 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 5. ~~G177~~ seasonal calendar + join throttle **DONE**  
 6. ~~G178~~ off-hand night lantern (hero) **DONE**  
 7. ~~G180~~ join resume (pending until ack + stale tf_room) **DONE**  
-8. **G179** Jac/Adam worn gear sockets — next
+8. ~~G179~~ Jac/Adam worn gear sockets **DONE**  
+9. ~~G181–G183~~ chat net map · phone contrast · horse hay **DONE**  
+10. **G184** remaining polish (icons / pack split / normals) — next
 
 ---
 

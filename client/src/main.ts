@@ -76,7 +76,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { contrastStrength } from './render/contrast-model.ts'; // G170
+import { contrastCssFilter, contrastStrength } from './render/contrast-model.ts'; // G170 / G182
 import { createContrastPass, setContrastStrength } from './render/contrast-pass.ts';
 import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 // ==== WORLD begin ====
@@ -1294,14 +1294,18 @@ function frame(now: number) {
     ].join('|');
     if (nextGear !== gearPulse) {
       gearPulse = nextGear;
-      character.wearGear(eq, {
+      const grades = {
         head: q?.head?.g,
         chest: q?.chest?.g,
         legs: q?.legs?.g,
         hands: q?.hands?.g,
         feet: q?.feet?.g,
         bag: q?.bag?.g,
-      });
+      };
+      character.wearGear(eq, grades);
+      // G179: Jac AI + Adam show the same wardrobe meshes on their sockets
+      jacq.wearGear?.(eq, grades);
+      adam.wearGear?.(eq, grades);
     }
   }
   character.update(dt, camRig.camera);
@@ -1516,8 +1520,18 @@ function frame(now: number) {
     ssaoPass?.enabled &&
     !mobileUa
   );
-  const wantContrast =
-    contrastStrength(game.state.quality, gfx.p.soft) > 0 && !isSoftware && !game.state.batterySaver && !mobileUa;
+  const cStr = contrastStrength(game.state.quality, gfx.p.soft);
+  const wantContrast = cStr > 0 && !isSoftware && !game.state.batterySaver && !mobileUa;
+  // G182: phone skips ShaderPass — CSS contrast on the canvas instead
+  const phoneContrast = mobileUa && cStr > 0 && !game.state.batterySaver;
+  const canvasEl = renderer.domElement;
+  if (phoneContrast) {
+    canvasEl.style.filter = `contrast(${contrastCssFilter(cStr)})`;
+    canvasEl.classList.add('tf-phone-contrast');
+  } else {
+    canvasEl.style.filter = '';
+    canvasEl.classList.remove('tf-phone-contrast');
+  }
   const useComposer = !!(
     !graphicsRequested(location.search) &&
     composer &&

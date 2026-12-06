@@ -38,7 +38,11 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 5. ~~G177~~ Seasonal calendar + join throttle **DONE**
 6. ~~G178~~ Off-hand night lantern (hero) **DONE**
 7. ~~G180~~ Join resume: keep pending + stale tf_room re-join **DONE**
-8. **G179** Jac/Adam worn gear sockets — next
+8. ~~G179~~ Jac/Adam worn gear sockets **DONE**
+9. ~~G181~~ Chat World/Party ↔ net all/family **DONE**
+10. ~~G182~~ Phone CSS contrast fallback **DONE**
+11. ~~G183~~ Horse hay feed item **DONE**
+12. **G184** Remaining polish (knife/jump icons, pack vs saddlebag, normals) — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -677,4 +677,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G180 DONE (rooms audit follow-up). Join pending kept until room/error (reconnect re-sends); welcome with stale tf_room re-joins / no_room clears storage. vitest g180. Next: G179 Jac/Adam gear.
 
+- 2026-12-06 | Grok | G179 Jac/Adam wearGear sockets DONE; G181 chat world/party↔all/family; G182 phone CSS contrast; G183 hay feed. vitest g179/181/182/183. Next: G184 polish (icons/pack/normals).
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

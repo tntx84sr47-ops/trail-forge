@@ -44,7 +44,8 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 **Shipped G161:** worn gear on adult hero body (`cloth_hat` / `hide_vest` / `hide_pants` / `leather_gloves` / `trail_boots` / `ranger_bag`) + more held props (wood/stone/rope/water_skin/…) + tool mesh clones for hero+Adam. Grade tint on buckles.
 
 **Shipped G178:** off-hand night lantern on adult hero (left fist; skips while rifle/gun out).  
-**Still:** finer cloth LODs; Jacqueline/Adam wardrobe gear sockets (G179).
+**Shipped G179:** Jac stylized + Adam wearGear sockets (scaled meshes).  
+**Still:** finer cloth LODs.
 
 ## 4. Horse as a living mount
 
@@ -53,6 +54,7 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 **Shipped G162:** mounted jump (vy 8.6); **Сумка** sheet (put/take + weight meter); HP bar on mount chrome.
 
 **Shipped G168:** hunger/stamina + Hardcore mount damage.  
+**Shipped G183:** `hay` preferred horse feed (meat/fiber/hide/wood remain fallbacks).  
 **Still:** pack vs saddlebag split; gallop animation blend polish.
 
 ## 5. Graphics → ArcheAge / Rust
@@ -62,9 +64,10 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 **Shipped G167:** stronger gold + blue hour grade, fogMul, rain soak/dry + fog dew, wet darken 0.55 / roughness 0.42.
 
 **Shipped G170:** mild local-contrast post (desktop medium+).  
+**Shipped G182:** phone CSS `contrast()` fallback when ShaderPass is skipped.  
 **Serious next:**
 1. ~~Horse hunger/stamina + Hardcore mount damage~~ **G168**
-2. ~~Post contrast~~ **G170**
+2. ~~Post contrast~~ **G170** / phone **G182**
 3. **Normal maps** — optional when LOD budget allows.
 
 Studio: `docs/STUDIO.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`.
@@ -75,5 +78,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G178~~ **DONE**  
-2. **G179** Jac/Adam worn gear sockets
+1. ~~Phase B + G173–G183~~ **DONE**  
+2. **G184** knife/jump icons · pack vs saddlebag · normals

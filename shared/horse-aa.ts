@@ -42,7 +42,8 @@ export const AA_HORSE = {
 } as const;
 
 /** Items the mount will eat from the player bag. */
-export const HORSE_FEED_IDS = ['meat', 'fiber', 'hide', 'wood'] as const;
+/** G183: hay is the proper mount feed; meat/fiber/hide/wood remain fallbacks. */
+export const HORSE_FEED_IDS = ['hay', 'meat', 'fiber', 'hide', 'wood'] as const;
 
 export function ensureHorseAa(h: HorseState): void {
   if (h.follow !== 'follow' && h.follow !== 'stay') h.follow = 'follow';

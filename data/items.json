@@ -10,8 +10,25 @@
   "items": {
     "axe": {
       "id": "axe",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
-      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 }, "steady": { "effect": 0.96, "stamina": 0.7 } },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
+      "sidegrades": {
+        "swift": {
+          "effect": 1.12,
+          "durability": 0.75
+        },
+        "sturdy": {
+          "effect": 0.92,
+          "durability": 1.4
+        },
+        "steady": {
+          "effect": 0.96,
+          "stamina": 0.7
+        }
+      },
       "icon": "🪓",
       "stack": 1,
       "tool": true,
@@ -19,8 +36,25 @@
     },
     "pick": {
       "id": "pick",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
-      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 }, "steady": { "effect": 0.96, "stamina": 0.7 } },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
+      "sidegrades": {
+        "swift": {
+          "effect": 1.12,
+          "durability": 0.75
+        },
+        "sturdy": {
+          "effect": 0.92,
+          "durability": 1.4
+        },
+        "steady": {
+          "effect": 0.96,
+          "stamina": 0.7
+        }
+      },
       "icon": "⛏️",
       "stack": 1,
       "tool": true,
@@ -28,7 +62,11 @@
     },
     "sickle": {
       "id": "sickle",
-      "quality": { "enabled": false, "maxGrade": 4, "durability": 100 },
+      "quality": {
+        "enabled": false,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🌾",
       "stack": 1,
       "tool": true,
@@ -64,7 +102,11 @@
     },
     "hammer": {
       "id": "hammer",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🔨",
       "stack": 1,
       "tool": true,
@@ -205,51 +247,101 @@
     },
     "cloth_hat": {
       "id": "cloth_hat",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🧢",
       "stack": 1,
       "gear": "head"
     },
     "hide_vest": {
       "id": "hide_vest",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🦺",
       "stack": 1,
       "gear": "chest"
     },
     "hide_pants": {
       "id": "hide_pants",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "👖",
       "stack": 1,
       "gear": "legs"
     },
     "leather_gloves": {
       "id": "leather_gloves",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🧤",
       "stack": 1,
       "gear": "hands"
     },
     "trail_boots": {
       "id": "trail_boots",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
-      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 }, "steady": { "effect": 0.96, "stamina": 0.7 } },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
+      "sidegrades": {
+        "swift": {
+          "effect": 1.12,
+          "durability": 0.75
+        },
+        "sturdy": {
+          "effect": 0.92,
+          "durability": 1.4
+        },
+        "steady": {
+          "effect": 0.96,
+          "stamina": 0.7
+        }
+      },
       "icon": "🥾",
       "stack": 1,
       "gear": "feet"
     },
     "ranger_bag": {
       "id": "ranger_bag",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 100 },
-      "sidegrades": { "swift": { "effect": 1.12, "durability": 0.75 }, "sturdy": { "effect": 0.92, "durability": 1.4 } },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
+      "sidegrades": {
+        "swift": {
+          "effect": 1.12,
+          "durability": 0.75
+        },
+        "sturdy": {
+          "effect": 0.92,
+          "durability": 1.4
+        }
+      },
       "icon": "🎒",
       "stack": 1,
       "gear": "bag"
     },
     "saddle": {
       "id": "saddle",
-      "quality": { "enabled": true, "maxGrade": 4, "durability": 150 },
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 150
+      },
       "icon": "🐴",
       "stack": 1
     },
@@ -257,6 +349,11 @@
       "id": "repair_kit",
       "icon": "🪡",
       "stack": 10
+    },
+    "hay": {
+      "id": "hay",
+      "icon": "🌾",
+      "stack": 40
     }
   }
 }

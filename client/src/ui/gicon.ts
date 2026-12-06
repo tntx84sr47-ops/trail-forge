@@ -10,7 +10,7 @@ const PNG = new Set(
     // dart_rifle / net_gun: their painted PNGs show a rifle and a pistol (no firearms, CLAUDE.md) — the SVG blowpipe and
     // throwing net are used until the art lane repaints them
     'axe pick lasso hide_vest hide_pants bandage bone bread brick cabin campfire charcoal cloth cloth_hat crate door farm_plot feed fiber flour ' +
-    'furnace hammer hide ingot jerky leather leather_gloves meat plank ranger_bag rope scrap seed_fiber sickle sling ' +
+    'furnace hammer hay hide ingot jerky leather leather_gloves meat plank ranger_bag rope scrap seed_fiber sickle sling ' +
     'stone tent trade_pack trail_boots water_skin wood workbench workbench_2 ' +
     'air food heart labor skill_builder skill_craft skill_farmer skill_hunter skill_survival skill_trader stamina warmth water xp'
   ).split(' '),

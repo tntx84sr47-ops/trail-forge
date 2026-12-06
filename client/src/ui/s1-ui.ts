@@ -3,6 +3,7 @@
 import './s1-ui.css';
 import { tx, L } from '../start/start-ui';
 import { roomLink, type ChatLine, type ChatReportRow, type NetMember, type TfClient } from '../net/tf-client';
+import { toNetChat } from '../net/chat-channel.ts';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -201,7 +202,11 @@ export function mountS1Ui(o: { parent: HTMLElement; net: TfClient; store: Pick<S
     const text = input.value.trim();
     if (!text) return;
     if (whisperTo) net.sendChat(text, 'whisper', whisperTo);
-    else net.sendChat(text, tab === 'family' && !iAmGuest() ? 'family' : 'all');
+    else {
+      // G181: World/Party HUD language → net all/family
+      const hud = tab === 'family' && !iAmGuest() ? 'party' : 'world';
+      net.sendChat(text, toNetChat(hud));
+    }
     input.value = '';
   };
   const openChat = () => {
