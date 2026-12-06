@@ -1650,12 +1650,12 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 /* G09/G10 live exchange book */
 .tf-book-chip { pointer-events: auto; position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #7aa7e6; background: #243a5a; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
-/* G633: phone — exchange book chip clears look pad / orbs */
+/* G633/G784: phone — exchange book chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-book-chip {
-    min-height: 40px;
-    padding: 4px 12px;
-    font-size: 13px;
+    min-height: 36px;
+    padding: 3px 10px;
+    font-size: 12px;
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 148px);
     max-width: min(160px, 42vw);
     overflow: hidden;
@@ -1960,12 +1960,12 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 /* G17 family store */
 .tf-family-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 260px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #2a3a28; color: #e8f5e0; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
-/* G310: phone — family chip clears look pad / orbs */
+/* G310/G785: phone — family chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-family-chip {
-    min-height: 40px;
-    padding: 4px 12px;
-    font-size: 13px;
+    min-height: 36px;
+    padding: 3px 10px;
+    font-size: 12px;
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 216px);
     max-width: min(160px, 42vw);
     overflow: hidden;
@@ -1990,12 +1990,25 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-family-row button { min-height: 44px; font-size: 12px; }
 }
 .tf-family-head { flex: none; display: flex; align-items: center; gap: 10px; }
+/* G786: phone — family head denser */
+@media (max-width: 420px) {
+  .tf-family-head { gap: 8px; }
+  .tf-family-head span { font-size: 12px; }
+}
 .tf-family-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #c8e0a8; }
 .tf-family-head span { font-size: 13px; opacity: .9; }
 .tf-family-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 .tf-family-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .tf-family-scroll h4 { margin: 8px 0 4px; font-size: 15px; color: #9ec27a; }
+/* G787: phone — family scroll h4 denser */
+@media (max-width: 420px) {
+  .tf-family-scroll h4 { margin: 6px 0 3px; font-size: 14px; }
+}
 .tf-family-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 14px; }
+/* G788: phone — family row denser */
+@media (max-width: 420px) {
+  .tf-family-row { gap: 4px; margin-bottom: 4px; padding: 4px 6px; font-size: 13px; }
+}
 .tf-family-row span { flex: 1; min-width: 120px; }
 .tf-family-row button { min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 13px; }
 .tf-family-row button.on { background: rgba(158,194,122,.35); border-color: #9ec27a; }

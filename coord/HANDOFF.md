@@ -1888,3 +1888,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G781 DONE. step-* floor soundGain 0.86. vitest g781. Next: G782.
 
 - 2026-12-06 | Grok | G782 DONE. hoof 0.84 / horse floor 0.86. vitest g782. Next: G783.
+
+- 2026-12-06 | Grok | G783 DONE. Restored capture/goal equality (craft/travel/ui 0.98; level-up/build-complete 1.0). vitest g783+g578/g579/g581/g582. Next: G784.
+
+- 2026-12-06 | Grok | G784 DONE. Phone tf-book-chip denser. vitest g784. Next: G785.
+
+- 2026-12-06 | Grok | G785 DONE. Phone tf-family-chip denser. vitest g785. Next: G786.
+
+- 2026-12-06 | Grok | G786 DONE. Phone tf-family-head denser. vitest g786. Next: G787.
+
+- 2026-12-06 | Grok | G787 DONE. Phone tf-family-scroll h4 denser. vitest g787. Next: G788.
+
+- 2026-12-06 | Grok | G788 DONE. Phone tf-family-row denser. vitest g788. Next: G789.
+
+- 2026-12-06 | Grok | G789 DONE. roof-rain/spot-village soundGain 0.9. vitest g789. Next: G790.
+
+- 2026-12-06 | Grok | G790 DONE. spot-shore/fire soundGain 0.88. vitest g790. Next: G791.
+
+- 2026-12-06 | Grok | G791 DONE. spot-* floor soundGain 0.82. vitest g791. Next: G792.
+
+- 2026-12-06 | Grok | G792 DONE. music-pad-* floor soundGain 0.68. vitest g792. Next: G793.

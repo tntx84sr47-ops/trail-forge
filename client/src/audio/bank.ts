@@ -86,8 +86,8 @@ export function soundGain(n:SoundName):number {
   if(n==='seasonal-chime')return .96;
   // G238/G502/G560: pack load/deliver travel fantasy presence
   if(n==='pack-load'||n==='pack-deliver')return .96;
-  // G239/G508/G580: abandon haul undo thud presence
-  if(n==='pack-cancel')return .94;
+  // G239/G508/G580/G783: abandon haul undo thud presence (match craft/eat)
+  if(n==='pack-cancel')return .98;
   // G241/G242/G501/G561: living-mount feed/hurt above generic horse-*
   if(n==='horse-feed'||n==='horse-hurt')return .94;
   // G244/G561: mount/dismiss thud presence (edge mount + toast.horse_dismiss)
@@ -98,30 +98,30 @@ export function soundGain(n:SoundName):number {
   if(n==='goal'||n==='skill-point')return .98;
   // G275/G578/G732/G762: net/lasso capture sting presence (above throw tools)
   if(n==='capture')return .98;
-  // G276/G582: level-up fanfare presence on phone
-  if(n==='level-up')return .98;
+  // G276/G582/G783: level-up fanfare presence on phone (above goal/capture tier)
+  if(n==='level-up')return 1;
   // G277/G278/G511/G599/G732/G762: net / lasso / dart throw presence (pairs with capture)
   if(n==='net'||n==='lasso'||n==='dart')return .96;
-  // G280/G579: craft complete presence (pairs with craft haptic)
-  if(n==='craft')return .94;
-  // G281/G579: tree-fall thud presence (pairs with tree haptic)
-  if(n==='tree-fall')return .94;
-  // G283/G512/G529/G582: build-complete chime presence (above place thud)
-  if(n==='build-complete')return .98;
+  // G280/G579/G783: craft complete presence (pairs with craft haptic; match capture)
+  if(n==='craft')return .98;
+  // G281/G579/G783: tree-fall thud presence (pairs with tree haptic; match craft)
+  if(n==='tree-fall')return .98;
+  // G283/G512/G529/G582/G783: build-complete chime presence (above place thud + craft tier)
+  if(n==='build-complete')return 1;
   // G284/G529/G598/G742/G772: world pickup ping presence
   if(n==='pickup')return .96;
-  // G287/G579: player hurt sting presence
-  if(n==='hurt')return .94;
-  // G288/G509/G580: eat / drink toast presence
-  if(n==='eat'||n==='drink')return .94;
-  // G289/G579: demolish crash presence
-  if(n==='demolish')return .94;
+  // G287/G579/G783: player hurt sting presence (match craft)
+  if(n==='hurt')return .98;
+  // G288/G509/G580/G783: eat / drink toast presence (match craft)
+  if(n==='eat'||n==='drink')return .98;
+  // G289/G579/G783: demolish crash presence (match craft)
+  if(n==='demolish')return .98;
   // G290/G512/G529/G592/G742/G772: place-build thud presence (above pickup)
   if(n==='build')return .98;
-  // G292/G581: travel sting presence (region arrive)
-  if(n==='travel')return .94;
-  // G293/G510/G580: door / chest furniture presence
-  if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .94;
+  // G292/G581/G783: travel sting presence (region arrive; match goal)
+  if(n==='travel')return .98;
+  // G293/G510/G580/G783: door / chest furniture presence (match craft)
+  if(n==='door-open'||n==='door-close'||n==='door-lock'||n==='chest')return .98;
   // G294/G490/G588: water splash / exit presence
   if(n==='splash'||n==='water-exit')return .94;
   // G295/G491/G589: jump / hard land presence
@@ -130,26 +130,26 @@ export function soundGain(n:SoundName):number {
   if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .94;
   // G298/G471/G589: soft land / swim stroke presence (match hard-land tier)
   if(n==='land-soft'||n==='swim')return .94;
-  // G300/G581: ui-error denial presence (locked/need/bag-full)
-  if(n==='ui-error')return .94;
+  // G300/G581/G783: ui-error denial presence (locked/need/bag-full; match goal)
+  if(n==='ui-error')return .98;
   // G305/G519/G591: gather hit wood/stone/metal presence (pairs with hit haptic)
   if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .92;
   // G306/G461/G462/G519/G591: soft-surface / water hit presence (above hard materials)
   if(n==='hit-grass'||n==='hit-water')return .94;
-  // G307/G472/G579: station craft cues presence (pairs with craft haptic)
-  if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .94;
-  // G314/G497/G581: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
-  if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .94;
-  // G315/G498/G531/G608/G638/G668/G698/G728/G758: roof rain ambience presence under compressor
-  if(n==='roof-rain')return .88;
-  // G351/G531/G608/G638/G668/G698/G728/G758: village spot a notch above other diegetic spots
-  if(n==='spot-village')return .88;
-  // G394/G538/G609/G639/G669/G699/G729/G759: shore spot a notch above generic diegetic spots
-  if(n==='spot-shore')return .86;
-  // G404/G538/G609/G639/G669/G699/G729/G759: campfire spot a notch above generic diegetic spots
-  if(n==='spot-fire')return .86;
-  // G318/G550/G628/G661/G700/G730/G760: diegetic spot ambience presence under compressor
-  if(n.startsWith('spot-'))return .8;
+  // G307/G472/G579/G783: station craft cues presence (pairs with craft haptic; match craft)
+  if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .98;
+  // G314/G497/G581/G783: UI chrome click/open/close/tab presence (match ui-error/goal)
+  if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .98;
+  // G315/G498/G531/G608/G638/G668/G698/G728/G758/G789: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .9;
+  // G351/G531/G608/G638/G668/G698/G728/G758/G789: village spot a notch above other diegetic spots
+  if(n==='spot-village')return .9;
+  // G394/G538/G609/G639/G669/G699/G729/G759/G790: shore spot a notch above generic diegetic spots
+  if(n==='spot-shore')return .88;
+  // G404/G538/G609/G639/G669/G699/G729/G759/G790: campfire spot a notch above generic diegetic spots
+  if(n==='spot-fire')return .88;
+  // G318/G550/G628/G661/G700/G730/G760/G791: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .82;
   // G460/G539/G551/G618/G640/G680/G710/G748/G778: bed cicadas a notch above bed-night floor
   if(n==='bed-cicadas')return .9;
   // G319/G551/G618/G640/G680/G710/G748/G778: night bed cicada/chirp presence under compressor
@@ -204,8 +204,8 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('animal-'))return .76;
   // G324/G518/G611/G658/G690/G720/G751/G781: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .86;
-  // G337/G571/G629/G662/G701/G731/G761: music pads a notch louder under the compressor (leads stay above)
-  if(n.startsWith('music-pad-'))return .66;
+  // G337/G571/G629/G662/G701/G731/G761/G792: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .68;
   // G338/G528/G611/G659/G691/G721/G752/G782: hoof presence under compressor (still below step + living-mount specials)
   if(n.startsWith('hoof-'))return .84;
   // G341/G532/G612/G660/G692/G722/G752/G782: generic horse-* floor above hoof (specials stay louder via early returns)

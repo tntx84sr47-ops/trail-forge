@@ -734,7 +734,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 591. ~~G780~~ animal-small presence **DONE**  
 592. ~~G781~~ step floor presence **DONE**  
 593. ~~G782~~ hoof / horse floor presence **DONE**  
-594. **G783** next Phase D polish — next
+594. ~~G783~~ capture/goal tier equality restore **DONE**  
+595. ~~G784~~ phone tf-book-chip CSS **DONE**  
+596. ~~G785~~ phone tf-family-chip CSS **DONE**  
+597. ~~G786~~ phone tf-family-head CSS **DONE**  
+598. ~~G787~~ phone tf-family-scroll h4 CSS **DONE**  
+599. ~~G788~~ phone tf-family-row CSS **DONE**  
+600. ~~G789~~ roof/village presence **DONE**  
+601. ~~G790~~ shore/fire spot presence **DONE**  
+602. ~~G791~~ spot floor presence **DONE**  
+603. ~~G792~~ music-pad floor presence **DONE**  
+604. **G793** next Phase D polish — next
 
 ---
 
