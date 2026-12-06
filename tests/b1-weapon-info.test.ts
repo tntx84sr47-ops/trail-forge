@@ -13,7 +13,9 @@ describe('LEAD P0-3: what the held weapon does', () => {
     const net = weaponInfo('net_gun', false)!.reach; // C-B3: drag — a thrown net falls short of the 35 m dot
     expect(net).toBeGreaterThan(15);
     expect(net).toBeLessThan(35);
-    expect(weaponInfo('bow', false)).toBeNull();
+    expect(weaponInfo('bow', false)!.kind).toBe('ranged'); // RANGED-1: blunt arrows in every mode
+    expect(weaponInfo('crossbow', false)).toBeNull();
+    expect(weaponInfo('axe', true, 1.22)!.hit).toBe(22); // CQ3: grade-scaled (18 × 1.22)
     expect(weaponInfo('bow', true)!.kind).toBe('ranged');
   });
   it('melee only in Hardcore, with the create-game tool damage (checked against the source)', () => {

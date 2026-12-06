@@ -80,3 +80,42 @@ test('P0-3: the held weapon shows its numbers; the first creature near brings th
   await page.waitForFunction(() => document.getElementById('b1WeaponChip')?.hidden === true, null, { timeout: 5_000 });
   await browser.close();
 });
+
+test('CQ3: a legendary axe shows its grade in the chip (damage 22); the sling and bow show in Family too', async () => {
+  test.setTimeout(120_000);
+  const { browser, page } = await launch(VP);
+  await page.addStyleTag({ content: '#q1-scene,.q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    if (st.quests?.scenes) st.quests.scenes.length = 0;
+    if (st.story) st.story.card = null;
+    st.timeOfDay = 0.5;
+    st.combat.mobs.length = 0;
+    st.familyMode = false;
+    st.parental.hardcoreUnlocked = true;
+    st.inventory = st.inventory.filter((r: any) => r.id !== 'axe' || r.uid === undefined);
+    st.inventory.push({ id: 'axe', qty: 1, uid: 777001, g: 4, dur: 200, eq: 1 });
+    tf.command({ type: 'hotbar', slot: st.hotbar.indexOf('axe') });
+    tf.command({ type: 'look', yaw: 0, pitch: 0.2 });
+  });
+  await slugAt(page, 5);
+  await page.waitForFunction(() => (document.getElementById('b1WeaponChip')?.textContent ?? '').includes('damage'), null, { timeout: 8_000 });
+  const axe = await chip(page);
+  console.log('CQ3 Hardcore legendary axe chip:', axe);
+  expect(axe).toContain('damage 22');
+  await page.screenshot({ path: 'docs/shots/cq3-weapon-grade-956x440.png' });
+  // Family: sling in hand → the chip shows its calm (RANGED-1: the sling throws in every mode)
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    st.familyMode = true;
+    st.combat.mobs.length = 0;
+    if (!st.hotbar.includes('sling')) tf.command({ type: 'setHotbarItem', slot: 4, itemId: 'sling' });
+    tf.command({ type: 'hotbar', slot: st.hotbar.indexOf('sling') });
+  });
+  await page.waitForFunction(() => (document.getElementById('b1WeaponChip')?.textContent ?? '').includes('calm'), null, { timeout: 8_000 });
+  console.log('CQ3 Family sling chip:', await chip(page));
+  await browser.close();
+});

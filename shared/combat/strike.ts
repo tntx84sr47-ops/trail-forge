@@ -4,13 +4,14 @@
  *
  * A swing hits the nearest mob or boss within 2.6 m (bosses: + their size) in a 120° arc in front of the player,
  * at most once per 0.6 s per player. Damage = the tool's melee value (create-game playerMeleeDamage) × a level
- * factor taken only from levelStats() (ITEMS lane owns progression; we only read it).
+ * factor taken only from levelStats() (ITEMS lane owns progression; we only read it) × the weapon grade (CQ3, gear-grade.ts).
  */
 import type { GameState } from '../types.ts';
 import { levelStats } from '../balance.ts';
 import { BOSS_DEFS, hurtBoss, type BossState } from './bosses.ts';
 import { ensureCombat, hitMobAt, hurtMob, type CombatEnv, type MobState } from './mobs.ts';
 import { gentle } from './rules.ts';
+import { heldGradeMul } from './gear-grade.ts';
 
 export const MELEE_REACH = 2.6;
 export const MELEE_COS = Math.cos(Math.PI / 3);
@@ -63,7 +64,8 @@ export function meleeStrike(
   }
   env.events.push({ type: 'fx', name: 'swing', x: pos.x, y: (pos.y ?? 0) + 1, z: pos.z, pid });
   if (!best) return 'miss';
-  const amount = toolDamage * meleeLevelMul(level);
+  // CQ3: × the held weapon's grade (ITEMS effectMult, ≤ ×1.22); the active member is the striker (create-game withPlayer)
+  const amount = toolDamage * meleeLevelMul(level) * (pid === state.activeId ? heldGradeMul(state, state.hotbar[state.hotbarIndex]) : 1);
   if ('phase' in best) hurtBoss(state, best, amount, env, 'melee');
   else hurtMob(state, best, amount, env, 'melee');
   return best;
