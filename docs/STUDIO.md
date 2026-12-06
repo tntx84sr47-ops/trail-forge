@@ -32,8 +32,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 1. ~~G173–G189~~ **DONE** (telegraph → stems → duck → rooms → lantern → gear → chat → hay → icons → pack/saddlebag → normals → gallop → gear LOD → seasonal bias)
 
 ### Phase D (active)
-1. **G190** Building atlas impostors (far LOD draw cheap)
-2. **G191** Horse stamina / Dash HUD read (living mount chrome)
+1. ~~G190~~ Building atlas impostors (canvas silhouette cross-quad) **DONE**
+2. **G191** Horse stamina / Dash HUD read (living mount chrome) — next
 3. **G192** Harvest/seasonal market stock hooks
 4. **G193** Quiet-hours / mix presence audit pass 2
 5. **G194** Remote hero wearGear sync (wardrobe on peers)

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { PlacedBuild } from '@shared/index.ts';
 import type { VillageBuildingType } from '@shared/villages/types.ts';
 import { BUILDABLES } from '../data/buildables';
+import { createAtlasFarImpostor } from './build-impostor-atlas.ts';
 
 export const BUILD_LOD_NEAR = 40;
 export const BUILD_LOD_MID = 80;
@@ -89,9 +90,17 @@ export function createMidBuilding(b: PlacedBuild): THREE.Object3D {
   return g;
 }
 
-/** Far LOD: single tinted box (impostor stand-in until atlas). */
+/** Far LOD: G190 atlas cross-quad (falls back to tinted box without DOM canvas). */
 export function createFarImpostor(b: PlacedBuild): THREE.Object3D {
-  const [w, h, d] = dims(b);
+  const size = dims(b);
+  if (typeof document !== 'undefined') {
+    try {
+      return createAtlasFarImpostor(size, b.villageBuildingType);
+    } catch {
+      /* vitest / headless: box fallback */
+    }
+  }
+  const [w, h, d] = size;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w * 0.95, h * 0.9, d * 0.95), mat(tint(b), 0.95));
   mesh.position.y = h * 0.45;
   mesh.name = 'build-lod-far';
@@ -103,6 +112,6 @@ export function createFarImpostor(b: PlacedBuild): THREE.Object3D {
 }
 
 export function triangleBudget(level: BuildLod): number {
-  // Approximate: full cottage ~80–200 tris · mid ~24 · far 12
-  return level === 0 ? 160 : level === 1 ? 24 : 12;
+  // Approximate: full cottage ~80–200 tris · mid ~24 · far atlas cross-quad 4
+  return level === 0 ? 160 : level === 1 ? 24 : 4;
 }
