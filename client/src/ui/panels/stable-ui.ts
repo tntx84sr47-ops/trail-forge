@@ -7,6 +7,8 @@ import type { Game, HorseState } from '@shared/types.ts';
 import { ARCHETYPES, horseAgeYears, horseIdentity, horseName, horseStage, type HorseStage } from '@shared/world/horse-life.ts';
 import { leadCandidate, STABLE, stableAtGate, stabledHorses, stableInBlock } from '@shared/world/stables.ts';
 import { horseTrain } from '@shared/world/horse-train.ts';
+import { BREED, breedBlock, pregnancyOf, type BreedBlock } from '@shared/world/horse-breed.ts';
+import { gameDay } from '@shared/world/horse-life.ts';
 import { L, esc, loc, memberName } from './text.ts';
 
 export interface StableUi {
@@ -41,7 +43,10 @@ function horseLine(game: Game, h: HorseState): string {
   const c = horseCare(game, h);
   const tr = horseTrain(game.state, h);
   const pc = (x: number) => `${Math.round(x * 100)}%`;
+  const pg = pregnancyOf(game.state, h.id);
+  const foalIn = pg ? Math.max(1, Math.ceil(pg.due - gameDay(game.state))) : 0;
   return `<b>${esc(horseName(id, lang))}</b> <small>${esc(ARCHETYPES[id.arch][lang])} · ${Math.floor(yrs)} ${L('г.', 'y')} · ${L(st[0], st[1])}</small>
+    ${pg ? `<small class="tf-stable-skills" data-preg="1">🍼 ${L(`жеребёнок через ${foalIn} дн.`, `foal in ${foalIn} d`)}</small>` : ''}
     <small class="tf-stable-skills" data-skills="1">${L('скорость', 'speed')} ${pc(tr.speed)} · ${L('выносливость', 'stamina')} ${pc(tr.stamina)} · ${L('спокойствие', 'calm')} ${pc(tr.calm)}</small>
     <span class="tf-stable-bars">${bar(L('еда', 'food'), c.food)}${bar(L('вода', 'water'), c.water)}${bar(L('уход', 'groom'), c.groom)}${bar(L('отдых', 'rest'), c.rest)}</span>`;
 }
@@ -56,6 +61,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     .tf-stable-row small { opacity: .8; }
     .tf-stable-skills { flex: 1 1 100%; font-size: 12px; }
     .tf-stable-row em { margin-left: auto; font-style: normal; opacity: .75; }
+    .tf-stable-row button:disabled { opacity: .45; }
     .tf-stable-row button { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid #e0b87a; background: #6b4f2e; color: #fff4e2; font-weight: 700; }
     .tf-stable-bars { display: flex; gap: 4px; flex: 1 1 100%; }
     .tf-stable-bar { position: relative; flex: 1; height: 16px; border-radius: 8px; background: rgba(255,255,255,.1); overflow: hidden; font-size: 11px; }
@@ -101,6 +107,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     if (act === 'x') return close();
     const g = getGame();
     if (act === 'in' || act === 'out') g.command({ type: 'stable', op: act, horseId: el.dataset.id });
+    if (act === 'breed' && el.dataset.mare && el.dataset.sire) g.command({ type: 'horseBreed', mare: el.dataset.mare, sire: el.dataset.sire });
     sig = '';
     render(g);
   });
@@ -120,6 +127,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       g.state.coins ?? 0,
       cand?.id ?? '',
       block ?? '',
+      Math.floor(gameDay(g.state)),
+      JSON.stringify(g.state.horseLife?.preg?.map((p) => p.mare) ?? []),
       inside.map((h) => {
         const c = horseCare(g, h);
         const tr = horseTrain(g.state, h);
@@ -149,6 +158,32 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
           : block === 'fee'
             ? L(`нужно ${STABLE.fee} монет`, `need ${STABLE.fee} coins`)
             : '';
+    // breeding: the first own mare × stallion pair here that can breed, else the first pair with its reason
+    const ownHere = inside.filter((h) => horseIdentity(g.state, h).owner === me);
+    const mares = ownHere.filter((h) => horseIdentity(g.state, h).sex === 'mare');
+    const sires = ownHere.filter((h) => horseIdentity(g.state, h).sex === 'stallion');
+    let pair: { m: HorseState; s: HorseState; block: BreedBlock | null } | null = null;
+    for (const m of mares) for (const s2 of sires) {
+      const b = breedBlock(g.state, m, s2);
+      if (!pair || (pair.block && !b)) pair = { m, s: s2, block: b };
+    }
+    const BLOCK: Record<BreedBlock, [string, string]> = {
+      sex: ['нужны кобыла и жеребец', 'needs a mare and a stallion'],
+      owner: ['обе лошади должны быть твоими', 'both horses must be yours'],
+      age: ['обе должны быть взрослыми (не старше 15)', 'both must be adults (not seniors)'],
+      related: ['они родственники', 'they are related'],
+      rest: ['кобыла отдыхает после жеребёнка', 'the mare is resting after a foal'],
+      pregnant: ['кобыла уже ждёт жеребёнка', 'the mare is already expecting'],
+      care: ['сначала накорми, напои и почисти обеих', 'feed, water and groom both first'],
+      stable: ['обе должны стоять в этой конюшне', 'both must stand in this stable'],
+      mounted: ['сначала спешься', 'get down first'],
+    };
+    const nm = (h: HorseState) => esc(horseName(horseIdentity(g.state, h), loc()));
+    const breedHtml = pair
+      ? `<h4>${L('Жеребёнок', 'Foal')}</h4><div class="tf-stable-row" data-breed="1">${nm(pair.m)} × ${nm(pair.s)}
+          <small>${pair.block ? esc(L(...BLOCK[pair.block])) : L(`жеребёнок родится через ${BREED.gestationDays} дн.`, `the foal is born in ${BREED.gestationDays} days`)}</small>
+          <button type="button" data-st="breed" data-mare="${esc(pair.m.id)}" data-sire="${esc(pair.s.id)}" ${pair.block ? 'disabled' : ''}>${L('Свести', 'Breed')}</button></div>`
+      : '';
     const candLine = cand
       ? `<div class="tf-stable-row" data-cand="${esc(cand.id)}">${horseLine(g, cand)}</div>`
       : `<p class="tf-site-muted">${L('Приведи свою лошадь к воротам (до 14 м).', 'Bring your horse to the gate (within 14 m).')}</p>`;
@@ -162,6 +197,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
         <p class="tf-site-muted">${L('В стойле лошадь поят, кормят сеном и чистят. Плата деревне', 'In a stall the horse gets water, hay and a brush. Fee to the village')}: ${STABLE.fee} ${L('монет', 'coins')}.</p>
         <h4>${L('Стойла', 'Stalls')}</h4>
         ${rows.join('')}
+        ${breedHtml}
         <h4>${L('Твоя лошадь рядом', 'Your horse nearby')}</h4>
         ${candLine}
       </div>

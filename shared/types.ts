@@ -158,6 +158,7 @@ export type GameCommand =
   // ==== COMBAT end ====
   | import('./earthworks-bill.ts').EarthCommand // ==== WORLD ==== T-36 WE10c (ITEMS bill, v2 only)
   | import('./world/stables.ts').StableCommand // ==== WORLD ==== WQ3 H1c stable panel
+  | import('./world/horse-breed.ts').BreedCommand // ==== WORLD ==== WQ3 H3 breeding
   ;
 
 export type PanelId =

@@ -9,7 +9,7 @@ import { npcLife } from './npc-life'; // ==== WORLD ==== N1
 import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
-import { paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a
+import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 import { haptics } from '../feel/haptics.ts';
 
@@ -603,7 +603,7 @@ export class FaunaView {
         if (a.h.mounted !== b.h.mounted) return a.h.mounted ? -1 : 1;
         return a.d - b.d;
       })
-      .slice(0, 2);
+      .slice(0, horseDrawCap(fx, fz)); // ==== WORLD ==== WQ3 H3: 2 as before, all horses of a stable when you stand at it
     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
     for (const [id, m] of this.horses) {
       if (!horseKeep.has(id)) {

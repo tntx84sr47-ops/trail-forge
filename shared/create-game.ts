@@ -203,6 +203,7 @@ import { tickHorseLife } from './world/horse-life.ts'; // WQ3 H1a horse identiti
 import { stableAction, stableCommand, tickStables } from './world/stables.ts'; // WQ3 H1b village stables (H1c panel command)
 import { horseTreat, tickHorseTrust } from './world/horse-trust.ts'; // WQ3 H2a wild horses won by trust
 import { tickHorseTrain } from './world/horse-train.ts'; // WQ3 H2b horses learn by doing
+import { breedHorses, tickHorseBreed } from './world/horse-breed.ts'; // WQ3 H3 breeding, foals
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
 // ==== WORLD end ====
 
@@ -1598,7 +1599,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       // ==== GROK:horseAa begin ====
       if (isHost) tickHorseAa(state, dt, heightAt);
-      if (isHost) { tickHorseLife(state, dt); tickStables(state, dt, { heightAt, waterLevel }); tickHorseTrust(state, dt, pending); tickHorseTrain(state, dt, pending); } // ==== WORLD ==== WQ3 H1a/H1b: identities, owners, herds, care, stables
+      if (isHost) { tickHorseLife(state, dt); tickStables(state, dt, { heightAt, waterLevel }); tickHorseTrust(state, dt, pending); tickHorseTrain(state, dt, pending); tickHorseBreed(state, pending, heightAt); } // ==== WORLD ==== WQ3 H1a/H1b: identities, owners, herds, care, stables
       // ==== GROK:horseAa end ====
 
       }
@@ -2191,6 +2192,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       { const ir = itemsCommand(state, cmd as never, { events: pending, bagCap }); if (ir !== undefined) return ir; } // ==== ITEMS ====
       if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
+      if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding
       switch (cmd.type) {
         case 'move':
           walkDriven = false;
