@@ -8,6 +8,7 @@ import { activate, emitSignal, ensureQuests } from '../../shared/quests.ts';
 import { checkInvariants, ledger } from '../../shared/invariants.ts'; // ==== ITEMS ==== I2
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 import { testGive } from './test-give.ts';
+import { preloadRoomPhys } from '../../shared/physics/room-phys.ts'; // ==== COMBAT ==== C-A4
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
 fs.mkdirSync(dir, { recursive: true });
@@ -29,7 +30,11 @@ const store: Store = {
   },
 };
 
-const hub = new Hub(store);
+// ==== COMBAT ==== C-A4 stage 2: TF_PHYS=1 puts every room on Jolt (players: WORLD W-A3d, mobs/bosses: C-A4); Jolt is
+// preloaded so each room is physical from tick 0 (bit-identical replays). Off by default.
+const physOn = process.env.TF_PHYS === '1';
+if (physOn) await preloadRoomPhys();
+const hub = new Hub(store, physOn ? { room: { phys: true, mobPhys: true } } : {});
 await hub.init();
 /** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty[&uid&g&dur&by], /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room, /tf-test/quest?room&done=a,b&signal=k&n=1 (T-22: mark quests done / emit one signal), /tf-test/crate?room&id&x&z&access (T-23: drop a crate owned by `id`), /tf-test/builds?room (T-23: placed builds with contents and the change log), /tf-test/res?room&rid&kind&x&z&hp (QA: push a resource node, e.g. a carcass), /tf-test/invariants?room (I2: item/coin invariants + ledger). Never on in production. */
 function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {

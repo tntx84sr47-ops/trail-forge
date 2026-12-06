@@ -149,4 +149,20 @@ describe('C-A4 mob physics', () => {
     expect(r.ok).toBe(true);
     sim.dispose();
   });
+
+  it('if Jolt fails mid-step (WASM heap full), mob physics switches itself off and the rules keep moving the mob', async () => {
+    const { g, st, p } = world();
+    const w = mob(st, 'm1', p.x + 4, p.z, g.heightAt);
+    const phys = await MobPhysics.create();
+    stepRules(phys, st, g.heightAt, [[w, 2, 0]]);
+    (phys as unknown as { world: { moveCharacter: () => never } }).world.moveCharacter = () => {
+      throw new Error('Aborted(OOM)');
+    };
+    const x0 = w.x;
+    expect(() => stepRules(phys, st, g.heightAt, [[w, 2, 0]])).not.toThrow();
+    expect(phys.broken).toBe(true);
+    stepRules(phys, st, g.heightAt, [[w, 2, 0]]);
+    expect(w.x).toBeGreaterThan(x0 + 0.15); // rules motion kept
+    phys.dispose();
+  });
 });

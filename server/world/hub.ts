@@ -4,6 +4,8 @@
 import type { GameCommand, GameEvent, Json } from '../../shared/index.ts';
 import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../shared/appearance.ts';
 import { RoomSim } from './room-sim.ts';
+import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
+import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { RoomBackups } from './room-backup.ts'; // COMBAT: backup ring + automatic restore
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
@@ -36,6 +38,8 @@ export interface HubOpts {
   now?: () => number;
   random?: (n: number) => Uint8Array;
   phraseOk?: (key: string) => boolean;
+  /** ==== COMBAT ==== C-A4 stage 2: physics for every room this hub opens (node-server TF_PHYS=1); off by default. */
+  room?: Pick<RoomSimOpts, 'phys' | 'mobPhys'>;
 }
 
 interface Player {
@@ -112,6 +116,7 @@ export class Hub {
   private lastJoin = new Map<string, number>();
   private readonly now: () => number;
   private readonly backups: RoomBackups;
+  private readonly roomOpts: Pick<RoomSimOpts, 'phys' | 'mobPhys'>; // ==== COMBAT ==== C-A4
   private readonly rnd: (n: number) => Uint8Array;
   private readonly phraseOk: (k: string) => boolean;
 
@@ -120,6 +125,7 @@ export class Hub {
     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
     this.backups = new RoomBackups(store, this.now);
+    this.roomOpts = opts.room ?? {}; // ==== COMBAT ==== C-A4
   }
 
   async init() {
@@ -165,6 +171,7 @@ export class Hub {
     }
     for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
     delete this.rooms[code];
+    this.sims.get(code)?.dispose(); // ==== COMBAT ==== C-A4 frees the room's physics worlds
     this.sims.delete(code);
     this.dirty.delete(code);
     await this.store.del?.('sim:' + code);
@@ -207,7 +214,7 @@ export class Hub {
     const saved = await this.store.get('sim:' + code);
     const r = this.rooms[code]!;
     // COMBAT room-backup.ts: a damaged stored world opens from the newest good backup (the damaged bytes are kept)
-    s = await this.backups.open(code, saved, (save) => new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save, worldV: r.worldV ?? 1 }));
+    s = await this.backups.open(code, saved, (save) => new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save, worldV: r.worldV ?? 1, ...physOptsFor(this.sims.values(), this.roomOpts) })); // ==== COMBAT ==== C-A4 physics opts (capped)
     if (s.restoredFrom !== null) console.warn('[tf2] room', code, 'restored from backup', s.restoredFrom);
     if (s.loadFailed) console.warn('[tf2] room', code, 'snapshot not loaded, kept verbatim:', s.loadProblems.join(', ') || 'unreadable'); // COMBAT: snapshot guard (#108)
     this.sims.set(code, s);
@@ -592,7 +599,7 @@ export class Hub {
   }
 
   stats() {
-    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length };
+    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length }; // ==== COMBAT ==== C-A4 physRooms
   }
 }
 

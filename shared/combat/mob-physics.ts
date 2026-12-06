@@ -104,6 +104,20 @@ export class MobPhysics implements PhysHook {
 
   /** Call after a rules step of `dt` seconds: sweeps the step's motion through the physics world and writes it back. */
   apply(state: GameState, dt: number, heightAt: (x: number, z: number) => number): void {
+    if (this.broken) return;
+    try {
+      this.applyStep(state, dt, heightAt);
+    } catch (e) {
+      // Jolt aborted (e.g. its WASM heap is full): stop sweeping, keep the rules' motion; the room never breaks
+      this.broken = true;
+      console.warn('[mob-physics] disabled for this room:', String((e as Error)?.message ?? e));
+    }
+  }
+
+  /** True once Jolt failed in this room (rules-only from then on). */
+  broken = false;
+
+  private applyStep(state: GameState, dt: number, heightAt: (x: number, z: number) => number): void {
     const players = playersOf(state);
     if (!players.length || dt <= 0) return;
     this.slideWindow(state, players, heightAt);

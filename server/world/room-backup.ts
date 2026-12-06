@@ -58,9 +58,13 @@ export class RoomBackups {
       const copy = await this.store.get(backupKey(code, i));
       if (copy === undefined || copy === saved) continue;
       const restored = make(copy);
-      if (restored.loadFailed) continue;
+      if (restored.loadFailed) {
+        restored.dispose(); // C-A4: a discarded attempt frees its physics worlds
+        continue;
+      }
       await this.store.put(damagedKey(code, this.now()), saved);
       restored.restoredFrom = i;
+      sim.dispose(); // C-A4: the damaged room's sim is replaced
       return restored;
     }
     return sim;
