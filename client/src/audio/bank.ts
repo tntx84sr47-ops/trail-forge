@@ -73,7 +73,8 @@ export function soundGain(n:SoundName):number {
   if(n==='low-hp-heartbeat')return .22;
   if(n==='thunder')return .28;
   if(n==='horse-dash')return .88;
-  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .7;
+  // G299: telegraph stings a notch louder for phone combat readability
+  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .82;
   // G220: haul approach stings a notch above default SFX so near/ready reads on phone
   if(n==='pack-near'||n==='pack-ready')return .9;
   // G235: villager wave hello a bit louder under the compressor (WORLD N3)
