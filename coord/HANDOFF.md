@@ -770,3 +770,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G226 DONE. Market goods harvest liveops banner + food/fiber row tint; e1Signature harvest bit. vitest g226. Next: G227.
 
 - 2026-12-06 | Grok | G227 DONE. Living-mount Hungry/Slowed chip pulse CSS (reduced-motion safe). vitest g227. Next: G228.
+
+- 2026-12-06 | Grok | G228 DONE. HapticReason horse + Sfx.pulse on living warn edge. vitest g228. Next: G229.

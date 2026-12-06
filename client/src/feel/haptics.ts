@@ -1,4 +1,4 @@
-export type HapticReason='hit'|'craft'|'tree'|'capture'|'level'|'pack';
+export type HapticReason='hit'|'craft'|'tree'|'capture'|'level'|'pack'|'horse';
 const PATTERNS:Record<HapticReason,number|number[]>={
   hit:12,
   craft:[12,24,18],
@@ -7,6 +7,8 @@ const PATTERNS:Record<HapticReason,number|number[]>={
   level:[16,30,20],
   // G222: soft double-tap when haul enters near / ready
   pack:[10,40,14],
+  // G228: soft nudge when living-mount hunger/slow first arms
+  horse:[8,50,12],
 };
 export function hapticAllowed(battery:boolean,reduced:boolean,enabled:boolean,supported:boolean):boolean{return !battery&&!reduced&&enabled&&supported;}
 export class Haptics{

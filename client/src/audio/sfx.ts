@@ -52,9 +52,9 @@ export class Sfx {
       // G216/G222: haul approach near / deliver-ready stings + soft haptic
       const approach=packApproachSound(this.previousPackPhase,packPhase);
       if(approach){this.play(approach);haptics.pulse('pack');}
-      // G223: living-mount hungry / slowed edge snort
+      // G223/G228: living-mount hungry / slowed edge snort + soft haptic
       const living=livingWarnSound(this.previousLivingWarn,livingWarn);
-      if(living)this.play(living);
+      if(living){this.play(living);haptics.pulse('horse');}
       if(st.panel!==this.previousPanel)this.play(st.panel?(this.previousPanel?'ui-tab':'ui-open'):'ui-close');
     }
     this.initialized=true;this.previousLevel=st.vitals.level;this.previousAnim=st.player.anim;this.previousWater=st.player.inWater;this.previousMounted=st.player.mounted;this.previousPanel=st.panel;this.previousDashT=dashT;this.previousPackPhase=packPhase;this.previousLivingWarn=livingWarn;

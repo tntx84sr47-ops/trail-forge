@@ -179,7 +179,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 36. ~~G225~~ phone map-v2 season CSS **DONE**  
 37. ~~G226~~ market harvest liveops banner **DONE**  
 38. ~~G227~~ living-mount warn chip pulse **DONE**  
-39. **G228** next Phase D polish — next
+39. ~~G228~~ living-mount warn haptic **DONE**  
+40. **G229** next Phase D polish — next
 
 ---
 
