@@ -45,3 +45,8 @@ Owner decides after the pilot: move the client to Godot, or stay on three.js wit
 - Engine-neutral wire protocol doc (`docs/WIRE.md`) so a second client can join.
 - Physics P1 server adapter in shared/physics (Node) — needed by any client.
 - PC input in the current client: keyboard+mouse with pointer lock and remappable hotkeys, gamepad support.
+
+## How offline single-player can work in Godot (Lead research 2026-12-06)
+Plan A (tested first in the pilot): GodotJS (github.com/godotjs/GodotJS) runs TypeScript inside Godot 4 with V8 / QuickJS / JavaScriptCore; our shared/ rules run in the client as they do in the browser today. Risks: project says "usable but still under testing"; JavaScriptCore needs iOS 18+; on iOS V8 must run without JIT (or use JavaScriptCore/QuickJS). Licence to verify.
+Plan B (if A is unstable): we embed QuickJS ourselves as a small GDExtension that only runs shared/ (no Godot API binding), talking to the Godot scene through a narrow message interface (same messages as the network protocol).
+If both fail -> stop Godot work and ask the owner. Options to present then: (1) Unity or Unreal + PuerTS (Tencent, TypeScript runtime for Unity/Unreal on iOS/Android/Windows/macOS; open licence, verify), (2) three.js client in native shells (desktop app + iOS app), (3) Godot online-only with offline mode left to the web client.
