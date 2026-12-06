@@ -245,7 +245,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 102. ~~G291~~ phone fs-tip CSS **DONE**  
 103. ~~G292~~ travel presence gain **DONE**  
 104. ~~G293~~ door/chest presence gain **DONE**  
-105. **G294** next Phase D polish — next
+105. ~~G294~~ splash/water-exit presence gain **DONE**  
+106. **G295** next Phase D polish — next
 
 ---
 
