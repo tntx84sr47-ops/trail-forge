@@ -93,7 +93,7 @@ export function horseBagPut(state: GameState, item: string, qty: number): { ok: 
   if (!Object.hasOwn(ITEMS, item)) return { ok: false, reason: 'bad_item' };
   const n = Math.floor(qty);
   const id = item as ItemId;
-  if (n <= 0 || itemQty(state.inventory, id) < n) return { ok: false, reason: 'need' };
+  if (!Number.isSafeInteger(n) || n <= 0 || itemQty(state.inventory, id) < n) return { ok: false, reason: 'need' };
   const addW = horseItemWeight(item, n);
   if ((h.bagWeight ?? 0) + addW > AA_HORSE.bagWeightMax + 0.01) return { ok: false, reason: 'heavy' };
   if ((h.bag?.length ?? 0) >= AA_HORSE.bagSlots && !h.bag!.some((r) => r.id === item)) return { ok: false, reason: 'full' };
@@ -111,7 +111,7 @@ export function horseBagTake(state: GameState, item: string, qty: number): { ok:
   if (!Object.hasOwn(ITEMS, item)) return { ok: false, reason: 'bad_item' };
   const n = Math.floor(qty);
   const id = item as ItemId;
-  if (n <= 0 || itemQty(h.bag, id) < n) return { ok: false, reason: 'need' };
+  if (!Number.isSafeInteger(n) || n <= 0 || itemQty(h.bag, id) < n) return { ok: false, reason: 'need' };
   if (!takeItem(h.bag, id, n)) return { ok: false, reason: 'need' };
   addItem(state.inventory, id, n);
   reweigh(h);
