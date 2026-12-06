@@ -127,16 +127,16 @@ export function soundGain(n:SoundName):number {
   if(n==='jump'||n==='land-hard')return .88;
   // G297: craft queue full / cancel presence
   if(n==='queue-full'||n==='queue-cancel'||n==='queue-empty')return .88;
-  // G298: soft land / swim stroke presence
-  if(n==='land-soft'||n==='swim')return .85;
+  // G298/G471: soft land / swim stroke presence
+  if(n==='land-soft'||n==='swim')return .88;
   // G300: ui-error denial presence (locked/need/bag-full)
   if(n==='ui-error')return .9;
   // G305: gather hit wood/stone/metal presence (pairs with hit haptic)
   if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .88;
   // G306/G461/G462: soft-surface / water hit presence (raised for gather feel)
   if(n==='hit-grass'||n==='hit-water')return .9;
-  // G307: station craft cues presence (pairs with craft haptic)
-  if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .88;
+  // G307/G472: station craft cues presence (pairs with craft haptic)
+  if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .9;
   // G314: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .85;
   // G315: roof rain ambience presence under compressor

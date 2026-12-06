@@ -1246,3 +1246,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G461 DONE. hit-grass soundGain 0.9. vitest g461. Next: G462.
 
 - 2026-12-06 | Grok | G462 DONE. hit-water soundGain 0.9. vitest g462. Next: G463.
+
+- 2026-12-06 | Grok | G463 DONE. Phone craftmap-sheet stage. vitest g463. Next: G464.
+
+- 2026-12-06 | Grok | G464 DONE. Phone native-bar clears vitals. vitest g464. Next: G465.
+
+- 2026-12-06 | Grok | G465 DONE. Phone goal-marker compact. vitest g465. Next: G466.
+
+- 2026-12-06 | Grok | G466 DONE. Phone icon-tip clears brand. vitest g466. Next: G467.
+
+- 2026-12-06 | Grok | G467 DONE. Phone legend tighter. vitest g467. Next: G468.
+
+- 2026-12-06 | Grok | G468 DONE. Phone panel grid 3-col. vitest g468. Next: G469.
+
+- 2026-12-06 | Grok | G469 DONE. Phone market sheet full-bleed. vitest g469. Next: G470.
+
+- 2026-12-06 | Grok | G470 DONE. Phone tg-join thumb controls. vitest g470. Next: G471.
+
+- 2026-12-06 | Grok | G471 DONE. land-soft/swim soundGain 0.88. vitest g471. Next: G472.
+
+- 2026-12-06 | Grok | G472 DONE. craft-station soundGain 0.9. vitest g472. Next: G473.

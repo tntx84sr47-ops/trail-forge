@@ -471,6 +471,13 @@ html, body, #app, #hud, #game-canvas {
   pointer-events: auto; position: absolute; left: 50%; top: 12%; transform: translateX(-50%);
   width: min(420px, 92vw); z-index: 5;
 }
+/* G464: phone — native bar clears brand / vitals */
+@media (max-width: 420px) {
+  .native-bar {
+    top: max(12%, calc(env(safe-area-inset-top) + 56px));
+    width: min(100vw - 12px, 420px);
+  }
+}
 .native-card {
   background: rgba(12,18,14,.88); border: 1px solid rgba(196,161,90,.4); border-radius: 14px;
   padding: 10px 12px; color: var(--ink);
@@ -581,6 +588,11 @@ html, body, #app, #hud, #game-canvas {
 }
 .panel .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .panel .cell { background: rgba(255,255,255,.06); border-radius: 10px; padding: 10px; text-align: center; }
+/* G468: phone — inventory grid denser 3-col */
+@media (max-width: 420px) {
+  .panel .grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .panel .grid .cell { min-height: 58px; font-size: 20px; padding: 8px 4px; }
+}
 .recipe.miss { opacity: .55; border-color: var(--bad); }
 
 .menu {
@@ -669,6 +681,13 @@ html, body, #app, #hud, #game-canvas {
   touch-action: none; width: 100%; height: 100%; min-height: 140px;
 }
 .craftmap-sheet.has-card .cmap-view { min-height: 100px; }
+/* G463: phone — craft map sheet fills panel without tiny stage */
+@media (max-width: 420px) {
+  .craftmap-sheet { max-height: min(78dvh, 420px); gap: 4px; }
+  .cmap-stage { min-height: 160px; border-radius: 10px; }
+  .cmap-view { min-height: 160px; }
+  .cmap-card { font-size: 12px; padding: 8px 9px; max-height: 42%; }
+}
 .cm-node rect { fill: rgba(30,36,28,.92); stroke: rgba(196,161,90,.45); }
 .cm-node.cm-ready rect { stroke: #6aaa48; fill: rgba(40,60,36,.95); }
 .cm-node.cm-need rect { stroke: #c4a15a; fill: rgba(50,42,28,.95); }
@@ -886,6 +905,13 @@ html, body, #app, #hud, #game-canvas {
 .goal-marker .gm-l { font-size: 14px; }
 .goal-marker .gm-d { font-size: 13px; color: #ffe18a; }
 .goal-marker .gm-a { font-size: 12px; color: #f0c14a; }
+/* G465: phone — goal marker compact */
+@media (max-width: 420px) {
+  .goal-marker { padding: 3px 8px 2px; border-radius: 10px; }
+  .goal-marker .gm-l { font-size: 12px; }
+  .goal-marker .gm-d { font-size: 11px; }
+  .goal-marker .gm-a { font-size: 11px; }
+}
 .icon-tip {
   position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 9;
   max-width: min(420px, 82vw); padding: 10px 14px; border-radius: 12px; pointer-events: none;
@@ -893,10 +919,24 @@ html, body, #app, #hud, #game-canvas {
   box-shadow: 0 4px 16px rgba(0,0,0,.4);
 }
 .icon-tip[hidden] { display: none; }
+/* G466: phone — icon tip clears brand */
+@media (max-width: 420px) {
+  .icon-tip {
+    top: max(14%, calc(env(safe-area-inset-top) + 48px));
+    max-width: min(360px, 88vw);
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
 .legend { margin-top: 10px; text-align: left; }
 .legend h4 { margin: 6px 0; }
 .legend .lg-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
 .legend .lg-i { flex: 0 0 120px; display: flex; justify-content: center; align-items: center; min-height: 28px; }
+/* G467: phone — legend rows stack tighter */
+@media (max-width: 420px) {
+  .legend .lg-row { gap: 8px; margin: 5px 0; font-size: 12px; }
+  .legend .lg-i { flex-basis: 88px; min-height: 24px; }
+}
 .legend .lg { position: static !important; transform: none !important; display: inline-flex; }
 .legend i.presence-tri.lg { display: inline-block; }
 .legend .goal-marker.lg { flex-direction: column; }
@@ -1109,6 +1149,12 @@ button.squish { scale: .9; }
 .tg-code {
   flex: 1.4; min-width: 0; font-size: 26px; letter-spacing: .25em; text-align: center; text-transform: uppercase;
   font-weight: 800; border-radius: 10px; border: 2px solid var(--accent, #7bd88f); background: rgba(0,0,0,.35); color: #fff;
+}
+/* G470: phone — telegram join controls thumb-sized */
+@media (max-width: 420px) {
+  .tg-big { min-height: 48px; font-size: 16px; margin: 6px 0; }
+  .tg-code { font-size: 22px; letter-spacing: .18em; min-height: 48px; }
+  .tg-join { gap: 6px; }
 }
 .tg-codebig {
   text-align: center; font-size: 46px; font-weight: 900; letter-spacing: .22em; padding: 10px 0;
@@ -1576,6 +1622,18 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+/* G469: phone — market sheet full-bleed safe */
+@media (max-width: 420px) {
+  .panel:has(.mk-sheet) {
+    width: min(100vw - 8px, 420px);
+    top: max(4px, env(safe-area-inset-top, 0px));
+    bottom: max(4px, env(safe-area-inset-bottom, 0px));
+    padding: 8px 10px;
+  }
+  .mk-sheet { font-size: 13px; gap: 5px; }
+  .mk-tab { min-height: 44px; font-size: 13px; }
+  .mk-chip { min-width: 48px; }
 }
 .panel:has(.mk-sheet) > .mk-sheet {
   flex: 1 1 auto;

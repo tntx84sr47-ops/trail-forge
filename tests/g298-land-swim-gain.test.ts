@@ -14,6 +14,7 @@ describe('G298 land-soft / swim presence gain', () => {
     expect(soundGain('land-soft')).toBeGreaterThanOrEqual(0.82);
     expect(soundGain('swim')).toBe(soundGain('land-soft'));
     expect(soundGain('land-soft')).toBeGreaterThan(soundGain('ui-toast'));
-    expect(soundGain('land-hard')).toBeGreaterThan(soundGain('land-soft'));
+    // G471: soft land matches hard-land tier
+    expect(soundGain('land-hard')).toBe(soundGain('land-soft'));
   });
 });

@@ -305,7 +305,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 271. ~~G460~~ Bed cicadas presence **DONE**
 272. ~~G461~~ Hit-grass presence **DONE**
 273. ~~G462~~ Hit-water presence **DONE**
-274. **G463** Next Phase D polish — next
+274. ~~G463~~ Phone craftmap CSS **DONE**
+275. ~~G464~~ Phone native-bar CSS **DONE**
+276. ~~G465~~ Phone goal-marker CSS **DONE**
+277. ~~G466~~ Phone icon-tip CSS **DONE**
+278. ~~G467~~ Phone legend CSS **DONE**
+279. ~~G468~~ Phone panel-grid CSS **DONE**
+280. ~~G469~~ Phone market sheet CSS **DONE**
+281. ~~G470~~ Phone tg-join CSS **DONE**
+282. ~~G471~~ Soft land/swim presence **DONE**
+283. ~~G472~~ Craft-station presence **DONE**
+284. **G473** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

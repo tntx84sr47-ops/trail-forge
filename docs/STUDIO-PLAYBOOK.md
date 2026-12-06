@@ -414,7 +414,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 271. ~~G460~~ bed cicadas presence **DONE**  
 272. ~~G461~~ hit-grass presence **DONE**  
 273. ~~G462~~ hit-water presence **DONE**  
-274. **G463** next Phase D polish — next
+274. ~~G463~~ phone craftmap CSS **DONE**  
+275. ~~G464~~ phone native-bar CSS **DONE**  
+276. ~~G465~~ phone goal-marker CSS **DONE**  
+277. ~~G466~~ phone icon-tip CSS **DONE**  
+278. ~~G467~~ phone legend CSS **DONE**  
+279. ~~G468~~ phone panel-grid CSS **DONE**  
+280. ~~G469~~ phone market sheet CSS **DONE**  
+281. ~~G470~~ phone tg-join CSS **DONE**  
+282. ~~G471~~ soft land/swim presence **DONE**  
+283. ~~G472~~ craft-station presence **DONE**  
+284. **G473** next Phase D polish — next
 
 ---
 
