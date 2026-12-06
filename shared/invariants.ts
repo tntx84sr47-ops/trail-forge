@@ -5,7 +5,7 @@
  *  - every stack has a finite positive quantity; nobody holds negative or non-finite coins;
  *  - worn gear belongs to exactly one member;
  *  - `ledger()` totals units per item id (plain qty + one per unique row) and coins over players, worn gear, crates,
- *    parcels, the family store, ground drops, felled logs, trade packs, village stock and materials paid into queued crafts, so `ledgerDiff(before, after)` of a pure
+ *    parcels, the family store, ground drops, felled logs, trade packs, village stock, village building projects (paid in, not yet built) and materials paid into queued crafts, so `ledgerDiff(before, after)` of a pure
  *    move is empty. Exchanges are not escrow (offered goods stay in the bag until both confirm), so they need no line.
  */
 import type { GameState, GearSlot, InvStack } from './types.ts';
@@ -141,6 +141,9 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
   for (const l of (state as { logs?: { id: string; qty: number }[] }).logs ?? []) if (l.qty > 0) visit(`log:${l.id}`, { id: 'wood' as never, qty: l.qty });
   for (const v of state.villages ?? []) {
     for (const k of TRADE_KEYS) if (v.stock[k]) visit(`village:${v.id}`, { id: STOCK_ITEM[k], qty: v.stock[k] });
+    // I-B2g: materials paid into the current building project are held until a stage is built (that build is the sink).
+    const paid = v.project?.delivered as Partial<Record<TradeKey, number>> | undefined;
+    if (paid) for (const k of TRADE_KEYS) if ((paid[k] ?? 0) > 0) visit(`project:${v.id}`, { id: STOCK_ITEM[k], qty: paid[k]! });
     coin(`village:${v.id}`, v.stock.coins);
   }
 }

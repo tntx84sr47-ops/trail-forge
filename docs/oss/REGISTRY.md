@@ -78,3 +78,4 @@
 
 | 2026-12-06 | COMBAT | melee pack attack slots (C-B1i) | (pattern) attack-token / "kung-fu circle" slots as in Doom 2016 / Batman GDC talks | n/a | 0 | READ | the token idea is what WaitTurn already does (turnLimit slots per target); no library needed. Data-only extension to 8 more mobs |
 | 2026-12-06 | WORLD | natural idle: villagers sit down by day (W-C2c) | mistreevous lotto node vs a leaf using the village rng | MIT | 0 new | READ | a `lotto` node would draw from mistreevous' random (wired to the village rng in bt.ts), but its weights are fixed in MDSL. The stay/sit odds depend on state (seated or not), so they live in the leaf. One rng draw, deterministic |
+| 2026-12-06 | ITEMS | ledger coverage for village building projects (I-B2g) | — (one line in our own invariant pass) | — | — | REJECT (nothing to adopt) | our own conservation rules |

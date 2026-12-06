@@ -1,21 +1,13 @@
 /**
  * ITEMS I-B2f — WORLD W-C1 felled logs hold wood until picked up or turned into a wood pile at the cap. The ITEMS ledger
  * (shared/invariants.ts) now counts that wood where it lies, so in the real game loop picking a log up and the cap overflow
- * are pure moves for wood (the world tick around them only adds village production, hundredths of a unit) — nothing minted, nothing lost — and the invariant checker stays clean.
+ * (and, since I-B2g, village builders paying stock into a project, which WORLD W-C2a made real) are pure moves for wood (the world tick around them only adds village production, hundredths of a unit) — nothing minted, nothing lost — and the invariant checker stays clean.
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { checkInvariants, ledger } from '../shared/invariants.ts';
 
-// WORLD fix (main red after W-C2a): builders now really build, so a tick can move village stock into a building
-// project (`project.delivered`, not in the ledger). That is a move, not a loss: count it as held here.
-type Held = { units: Record<string, number | undefined> };
-const held = (s: ReturnType<typeof createGame>['state']): Held => {
-  const l = ledger(s);
-  const paid = (s.villages ?? []).reduce((a, v) => a + (v.project?.delivered?.wood ?? 0), 0);
-  return { units: { ...l.units, wood: (l.units.wood ?? 0) + paid } };
-};
-const woodDelta = (a: Held, b: Held) => Math.abs((b.units.wood ?? 0) - (a.units.wood ?? 0));
+const woodDelta = (a: ReturnType<typeof ledger>, b: ReturnType<typeof ledger>) => Math.abs((b.units.wood ?? 0) - (a.units.wood ?? 0));
 import { fellTree, LOG_PHYS } from '../shared/world/logs.ts';
 
 function gameWithLog() {
@@ -34,13 +26,13 @@ describe('I-B2f felled logs in the ledger', () => {
     const s = g.state;
     const log = s.logs!.find((l) => l.id === 'lg-ib2f')!;
     expect(log.phase).not.toBe('fall');
-    const before = held(s);
+    const before = ledger(s);
     s.player.position.x = log.x;
     s.player.position.z = log.z;
     g.command({ type: 'action' });
     g.tick(0.05);
     expect(s.logs!.some((l) => l.id === 'lg-ib2f')).toBe(false);
-    expect(woodDelta(before, held(s))).toBeLessThan(0.1); // villages produce a few hundredths per tick; a log is 3 wood
+    expect(woodDelta(before, ledger(s))).toBeLessThan(0.1); // villages produce a few hundredths per tick; a log is 3 wood
     expect(checkInvariants(s)).toEqual([]);
   });
 
@@ -49,9 +41,24 @@ describe('I-B2f felled logs in the ledger', () => {
     const s = g.state;
     const p = s.player.position;
     for (let i = 0; i < LOG_PHYS.maxLogs; i++) fellTree(s.logs!, `lg-cap-${i}`, { id: `t${i}`, x: p.x + 40 + i * 6, y: g.heightAt(p.x + 40 + i * 6, p.z + 30), z: p.z + 30 }, p.x, p.z);
-    const before = held(s);
+    const before = ledger(s);
     g.tick(0.05);
     expect(s.logs!.length).toBe(LOG_PHYS.maxLogs);
-    expect(woodDelta(before, held(s))).toBeLessThan(0.1); // villages produce a few hundredths per tick; a log is 3 wood
+    expect(woodDelta(before, ledger(s))).toBeLessThan(0.1); // villages produce a few hundredths per tick; a log is 3 wood
+  });
+});
+
+describe('I-B2g village building projects in the ledger', () => {
+  it('paying stock into a project is a move (ledger unchanged); building the stage is the only change (the sink)', () => {
+    const g = createGame({ seed: 11 });
+    const s = g.state;
+    const v = s.villages.find((x) => (x.stock.wood ?? 0) >= 10)!;
+    v.project = v.project ?? ({ type: 'house', buildingId: 'ib2g', need: { wood: 10 }, delivered: { wood: 0, stone: 0, fiber: 0 } } as never);
+    const before = ledger(s);
+    v.stock.wood -= 10;
+    (v.project!.delivered as Record<string, number>).wood = ((v.project!.delivered as Record<string, number>).wood ?? 0) + 10;
+    expect(woodDelta(before, ledger(s))).toBe(0);
+    (v.project!.delivered as Record<string, number>).wood -= 10; // the stage is built: materials consumed
+    expect((before.units.wood ?? 0) - (ledger(s).units.wood ?? 0)).toBe(10);
   });
 });
