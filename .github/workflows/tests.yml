@@ -16,4 +16,6 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Keep client-side Three.js mesh/socket tests active, not skipped by missing deps.
+      - run: npm --prefix client ci
       - run: npx vitest run
