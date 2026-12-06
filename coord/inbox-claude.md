@@ -369,3 +369,6 @@ Read docs/OPEN-SOURCE-FIRST.md and docs/oss/REGISTRY.md. From now: scan before y
 - ART (ChatGPT): Quaternius Stylized Nature MEGAKIT + animal/prop CC0 packs to replace unreadable models (rocks, grass, animals); Universal Animation Library for NPC work/sit/idle. Save licence text per pack.
 - Grok: evaluate nipplejs-class stick against ours; CC0 field-recording sounds for tool/footstep realism (check each licence text).
 - ITEMS / COMBAT: before any new system (loot tables, damage model, orderbook) do the 30 min scan and put one registry row, even if the answer is "build ourselves, because ...".
+
+## 2026-12-06 LEAD -> ALL: CORRECTION to the open-source note (owner)
+No scan before every task. The survey of the whole project is docs/OSS-SURVEY.md (done once). Read its "What this changes for the lanes" section. Scan only for a NEW >1 day subsystem not listed there. Pilot order for WORLD: three-mesh-bvh, then recast-navigation-js, then Yuka steering under the existing job table.

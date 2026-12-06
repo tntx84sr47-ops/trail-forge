@@ -5,7 +5,8 @@ of the same or better quality exists, and adopt it behind a thin adapter. This i
 work, wire it in fast, spend our time on what only this game has (family modes, story, economy, villages).
 
 ## The rule (every lane, every stage)
-1. **Scan first (30 min max).** Before any task that builds a system (collision, pathfinding, animation, foliage, UI widget,
+0. **The survey is done once**: see `docs/OSS-SURVEY.md`. Do not rescan per task. Scan only when a NEW subsystem (>~1 day of work) is not covered there.
+1. **Scan first for new subsystems (30 min max).** Before any task that builds a system (collision, pathfinding, animation, foliage, UI widget,
    audio, netcode, assets), search GitHub / npm / CC0 libraries. Write the result in `docs/oss/REGISTRY.md` (one row per candidate,
    including the rejected ones, so nobody repeats the search).
 2. **Adopt if it fits.** Fit = solves >=80% of the need, licence OK, size OK, runs on iPhone Safari and in Node (shared code),
