@@ -50,4 +50,4 @@ Before building any system, scan GitHub/npm/CC0 for a proven solution and adopt 
 3. One merge at a time: if a Pages deploy is running on main, wait; after merging, the Pages deploy and Tests must go green, and red is fixed by you before anything else. Never `--force` push to main.
 4. After each serious stage (owner rule 2026-12-06): do a short open-source review for what that stage touched (GitHub/npm/CC0, licence allowlist), add every candidate to `docs/oss/REGISTRY.md` (date | lane | area | project | licence | size | ADOPT/PILOT/READ/REJECT | note) and put the verdict in your HANDOFF line (`OSS:`). Then take the next task of your queue at once, without waiting, until the limit.
 5. After each stage: one line at the END of `coord/HANDOFF.md` (append-only): date | lane | what | tests | how the owner sees it in the game | `Suggestions:` 1–5 ideas. Update only your own row in `coord/TASKS.md`.
-5. Do not invent facts about the repo: read the code/docs; if unsure, say so in the PR.
+6. Do not invent facts about the repo: read the code/docs; if unsure, say so in the PR.

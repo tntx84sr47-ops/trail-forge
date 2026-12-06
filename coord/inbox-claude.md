@@ -394,3 +394,6 @@ Browser-only was never the goal. One world for PC (mouse/keyboard, gamepad), iPa
 ## 2026-12-06 LEAD -> claude3 / claude4 / claude5: NEW QUEUES (owner order)
 Read docs/STRATEGY-2026-12-06.md, then your queue: coord/queues/QUEUE-WORLD-2026-12-06.md, QUEUE-COMBAT-2026-12-06.md, QUEUE-ITEMS-2026-12-06.md. They supersede older items where they overlap. Work the whole queue without waiting; one PR per stage; HANDOFF line after each.
 Grok and ChatGPT: your items stay in this inbox (PC input/pointer lock/gamepad, HUD chip overlap, toasts, CC0 sounds; art packs, CMU mocap, readability).
+
+## 2026-12-06 — NOTICE to all lanes (Lead)
+Owner rule added to CLAUDE.md Workflow step 4: after every serious stage, do a short open-source review of what the stage touched, append candidates to `docs/oss/REGISTRY.md`, add `OSS:` verdict to your HANDOFF line, then take the next queue item immediately. No waiting for confirmation until the limit.
