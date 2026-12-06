@@ -36,7 +36,9 @@
     "typescript": "5.8",
     "vite": "^8.4.0",
     "vitest": "^3.2.7",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.170.0",
+    "three": "^0.187.0",
+    "@types/three": "^0.187.0"
   },
   "dependencies": {
     "ws": "^8.23.1"
