@@ -10,6 +10,9 @@ describe('LEAD P0-3: what the held weapon does', () => {
     const w = weaponInfo('dart_rifle', false)!;
     expect(w).toMatchObject({ kind: 'ranged', hit: RANGED.dart_rifle!.hit, pace: RANGED.dart_rifle!.reload, speed: 26, reach: 35 });
     expect(weaponInfo('lasso', false)!.reach).toBe(5);
+    const net = weaponInfo('net_gun', false)!.reach; // C-B3: drag — a thrown net falls short of the 35 m dot
+    expect(net).toBeGreaterThan(15);
+    expect(net).toBeLessThan(35);
     expect(weaponInfo('bow', false)).toBeNull();
     expect(weaponInfo('bow', true)!.kind).toBe('ranged');
   });
