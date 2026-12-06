@@ -19,12 +19,13 @@ Updated 2026-12-05 after owner: UI junk vs top games + **sound/music at 1/100**.
 - Quiet soft-cap 0.45; **Dash whoosh** (`horse-dash`)
 - Canvas: [Audio teardown](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/26bd5f1b-4fec-40c6-a2a3-719b8d1f77d0)
 
+**Shipped G164 diegetic spots:** `spotPlan` fire≤12 / village≤40 / shore≤20; `spot-fire|village|shore` on ambience bus; shore lifts water bed.
+
 **Serious next (in order):**
-1. **G161 diegetic spots** — campfire crackle ≤12 m, village murmur ≤40 m, shore lap ≤20 m (teach place by ear).
-2. **G162 telegraph language** — one sting per boss wind-up shape + craft-style hits (forge/sew/cook already have recipes; map styles).
-3. **G163 mix panel** — Master / Music / World / SFX sliders (buses already exist) + audiolab presets.
-4. **Recorded stems** — keep G6 WorldMusic path; replace thin procedural pads with 2–3 real stems per biome; procedural = offline fallback.
-5. **Dialogue duck** — already partial (`musicDuck` / menuDuck); duck SFX under story cards harder so VO/text reads.
+1. **Telegraph language** — one sting per boss wind-up shape + craft-style hits.
+2. **Mix panel** — Master / Music / World / SFX sliders + audiolab presets.
+3. **Recorded stems** — 2–3 real stems per biome; procedural = offline fallback.
+4. **Dialogue duck** — duck SFX under story cards harder so VO/text reads.
 
 Target stack: Bed → Spot → Action → Score → UI (never invert).
 

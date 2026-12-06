@@ -36,6 +36,10 @@ export const SOUNDS = {
   'music-melody':[1.4,440,440,.01], 'music-percussion':[.24,135,65,.72],
   'bed-night':[.18,3100,2800,.05,[0,0]], 'bed-cicadas':[.4,4100,3950,.5],
   'low-hp-heartbeat':[.9,65,52,.2],
+  // G164 diegetic spots (loop-ish one-shots, ambience bus)
+  'spot-fire':[1.2,90,160,.92],
+  'spot-village':[.55,280,220,.35,[0,2,0]],
+  'spot-shore':[1.4,380,140,.88],
 } as const satisfies Record<string,Recipe>;
 export type SoundName=keyof typeof SOUNDS;
 export const SOUND_NAMES=Object.keys(SOUNDS) as SoundName[];
@@ -51,6 +55,7 @@ export function soundGain(n:SoundName):number {
   if(n==='thunder')return .28;
   if(n==='horse-dash')return .88;
   if(n.startsWith('music-'))return .42;
+  if(n.startsWith('spot-'))return .5;
   if(n.startsWith('animal-')||n.startsWith('bed-'))return .55;
   if(n.startsWith('step-')||n.startsWith('hoof-')||n.startsWith('horse-'))return .62;
   return .82;

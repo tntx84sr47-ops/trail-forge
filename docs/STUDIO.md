@@ -1,42 +1,38 @@
 # Studio charter — investor mode
 
-**You:** fund + approve phase exits.  
-**Studio (this agent + peer AIs you assign):** own lanes, backlog, infrastructure, shipping.
+**You (investor):** fund + approve **phase exits** only.  
+**Studio:** owns backlog, lanes, shipping. Do not wait for a ping every 2 minutes.
+
+Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are a new AI).
 
 ## North star
 
-**Rust survival weight × ArcheAge travel/mount fantasy**, max readable quality, **free iPhone via PWA** (Safari → Home Screen). Not an App Store tax product unless you later fund Apple Developer.
+**Rust survival weight × ArcheAge travel/mount fantasy**, readable on phone, **free iPhone via PWA** (Safari → Home Screen).
 
 ## Lanes
 
 | Lane | Owns |
 |------|------|
-| WORLD | Terrain, villages, travel, horse, map |
+| WORLD | Terrain, villages, travel, horse sim, map |
 | ITEMS | Craft, gear, economy, bags, progression |
 | COMBAT | Creatures, bosses, telegraphs |
 | CLIENT | 3D, audio, HUD, PWA, performance |
 | LIVEOPS | Save, rooms, telemetry, QA gates |
 
-Peer AIs plug in via `coord/HANDOFF.md` + `docs/OWNER-NEXT-PROPOSALS.md` — **named lane**, not parallel rewrites of `main`.
-
-## How you stop pinging every 2 minutes
-
-1. North star stays locked (this file). Genre flips need an explicit investor note.
-2. Studio ships vertical slices with tests + shots; pushes `main`.
-3. You approve **phase exits** only (see Investor brief canvas), not every mesh.
-4. Extra AIs get a lane + HANDOFF row — same backlog, one source of truth.
-
 ## Phases
 
-- **A — Playable slice:** camp↔village, living horse, readable gear, PWA, audio presence. *(largely landed G147–G162)*
-- **B — Rust weight + AA travel:** ultra→PBR→LOD→wetness; mount hunger; Hardcore mount risk; pack logistics.
-- **C — Live product:** rooms, light anti-cheat, seasonal content, recorded stems.
+- **A — Playable slice:** mostly landed (G147–G163)
+- **B — Rust×AA weight:** in progress (ultra shipped; spots → PBR → LOD → wetness; mount hunger)
+- **C — Live product:** rooms, seasonal, recorded stems
 
-## Current studio backlog (CLIENT lead)
+## Backlog (take top item)
 
-1. **G163 ultra** quality tier (manual; auto caps at high)
-2. Diegetic audio spots (fire / village / shore)
-3. PBR materials + village LODs
-4. Horse hunger/stamina; Hardcore mount damage
+1. ~~G163 ultra~~ **DONE**
+2. ~~G164 diegetic audio spots~~ **DONE**
+3. **G165** PBR materials — *next*
+4. G166 Village/camp LODs
+5. G167 Wetness + time grade
+6. Horse hunger/stamina + Hardcore mount damage
 
-Canvases: [Graphics AA/Rust](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/305e12fc-965e-4217-8245-4c8e69dabc95) · [Investor brief](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/df78a024-a77e-4631-b8ee-d3dccff47528)
+Ops: `docs/STUDIO-PLAYBOOK.md` · [Studio playbook canvas](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)  
+Graphics: [AA/Rust](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/305e12fc-965e-4217-8245-4c8e69dabc95) · Investor: [brief](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/df78a024-a77e-4631-b8ee-d3dccff47528)

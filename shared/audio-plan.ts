@@ -68,3 +68,50 @@ export function stepInterval(speed: number, crouching: boolean): number | null {
 }
 
 export const STEP_GAIN: Record<Surface, number> = { grass: 0.16, sand: 0.14, stone: 0.2, wood: 0.22, water: 0.2 };
+
+/** G164: diegetic place spots — teach camp / village / shore by ear (distance falloff 0..1). */
+export type SpotName = 'fire' | 'village' | 'shore';
+
+export const SPOT_RANGE = { fire: 12, village: 40, shore: 20 } as const;
+
+function falloff(dist: number, range: number): number {
+  if (dist >= range) return 0;
+  const t = 1 - dist / range;
+  return t * t; // ease-out so the edge is soft
+}
+
+export interface SpotProbe {
+  x: number;
+  z: number;
+  /** Camp / hearth position (always a fire candidate). */
+  campX: number;
+  campZ: number;
+  /** Placed campfires (and similar). */
+  fires: readonly { x: number; z: number }[];
+  /** Village centres. */
+  villages: readonly { x: number; z: number }[];
+  /** True when the player is near open water (lake/river/shore band). */
+  nearWater: boolean;
+  /** Metres into the shore band when nearWater (0 = dry edge, larger = deeper/wetter). Optional. */
+  shoreDist?: number;
+}
+
+/** Pure gains for fire / village / shore beds. Unit-tested; client only plays them. */
+export function spotPlan(p: SpotProbe): Record<SpotName, number> {
+  let fireD = Math.hypot(p.x - p.campX, p.z - p.campZ);
+  for (const f of p.fires) {
+    const d = Math.hypot(p.x - f.x, p.z - f.z);
+    if (d < fireD) fireD = d;
+  }
+  let villageD = Infinity;
+  for (const v of p.villages) {
+    const d = Math.hypot(p.x - v.x, p.z - v.z);
+    if (d < villageD) villageD = d;
+  }
+  const shoreD = p.nearWater ? Math.min(SPOT_RANGE.shore, p.shoreDist ?? 0) : SPOT_RANGE.shore;
+  return {
+    fire: falloff(fireD, SPOT_RANGE.fire),
+    village: falloff(villageD, SPOT_RANGE.village),
+    shore: p.nearWater ? falloff(shoreD, SPOT_RANGE.shore) : 0,
+  };
+}

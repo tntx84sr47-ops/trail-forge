@@ -643,6 +643,8 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-05 | Grok | G162 horse living mount DONE (owner: gallop/jump + bag weight + HP). Mounted jump vy 8.6; Сумка sheet put/take; HP+kg on AA bar; Dash still = gallop. Graphics AA/Rust roadmap in OWNER-NEXT + canvas. Free iPhone = existing PWA (Safari → Home Screen). e2e+vitest g162.
 
-- 2026-12-05 | Grok | Investor mode + G163 ultra DONE. docs/STUDIO.md north star (Rust×AA, PWA, lanes, phase exits). Ultra tier in menu/?q=ultra: farther grass/trees, contactShadow, graphics-direction ultra row; auto still caps high. vitest g163 + quality-g1. Next: audio spots; PBR; village LODs.
+- 2026-12-05 | Grok | Investor mode + G163 ultra DONE. docs/STUDIO.md north star (Rust×AA, PWA, lanes, phase exits). Ultra tier in menu/?q=ultra: farther grass/trees, contactShadow, graphics-direction ultra row; auto still caps high. vitest g163 + quality-g1.
+
+- 2026-12-05 | Grok | Studio playbook + G164 audio spots DONE. docs/STUDIO-PLAYBOOK.md = idiot-proof lanes/DONE/task-card; canvas Studio playbook. spotPlan fire≤12/village≤40/shore≤20 + spot-* bank + ambience. vitest g164. Next free AI: G165 PBR (claim via HANDOFF).
 
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

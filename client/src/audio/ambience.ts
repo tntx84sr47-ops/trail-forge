@@ -1,4 +1,4 @@
-import {ambiencePlan,type BedName,type Surface} from '@shared/audio-plan.ts';
+import {ambiencePlan,spotPlan,SPOT_RANGE,type BedName,type SpotName,type Surface} from '@shared/audio-plan.ts';
 import {audioEngine} from './engine';
 import type {SoundName} from './bank';
 import type {Game} from '@shared/types.ts';
@@ -7,6 +7,12 @@ import {StrideClock,gaitFor,gaitGain,stepSound,type PoseSample} from './steps';
 import {MusicDirector,musicMood,type MusicContext} from './music';
 const BED_NAMES:BedName[]=['wind','rain','water','birds','night','frogs','cicadas'];
 const SPARSE:readonly [BedName,SoundName,number][]=[['frogs','animal-frog',2]];
+/** G164: place spots → one-shot names + min gap (s) when gain > 0.05 */
+const SPOTS:readonly [SpotName,SoundName,number][]=[
+  ['fire','spot-fire',0.85],
+  ['village','spot-village',1.8],
+  ['shore','spot-shore',1.1],
+];
 type World={mapId:'moontrail'|'florida';weather:'clear'|'rain'|'storm'|'fog';timeOfDay:number;season:'wet'|'dry';nearWater:boolean};
 export class Ambience {
   private enabled=true;private unlocked=false;private musicWanted=false;private musicTrack=-1;
@@ -17,6 +23,8 @@ export class Ambience {
   private readonly stride=new StrideClock();private phaseDriven=false;private nextEnv=0;private env:Environment='field';private roofRainAt=0;private windHeight=1;private thunderAt=Infinity;private lowHpAt=0;private thunderGain=0;
   private readonly filters=new Map<BedName,BiquadFilterNode>();
   private readonly surfaceProbe:SurfaceProbe={x:0,z:0,inWater:false,height:0,waterLevel:0,slope:0,weather:'clear',builds:[]};
+  private spotGains:Record<SpotName,number>={fire:0,village:0,shore:0};
+  private readonly nextSpot=[0,0,0];
   get log():string[]{return audioEngine.log;}
   async ensure():Promise<void>{await audioEngine.ensure();const c=audioEngine.ctx;if(!c||this.unlocked)return;this.unlocked=true;audioEngine.reserveBeds(3);
     for(const [name,freq,type] of [['wind',420,'lowpass'],['rain',7000,'lowpass'],['water',650,'bandpass']] as const){
@@ -63,6 +71,28 @@ export class Ambience {
       mc.nearFire=(st.camp.x-p.position.x)**2+(st.camp.z-p.position.z)**2<8**2;
       if(!mc.nearFire)for(const b of st.builds)if(b.id==='campfire'&&(b.x-p.position.x)**2+(b.z-p.position.z)**2<8**2){mc.nearFire=true;break;}
       this.setEnvironment(environmentAt(p.position,st.builds,st.resources,mc.nearWater),st.batterySaver);
+      // G164 diegetic spots
+      const fires=st.builds.filter((b)=>b.id==='campfire').map((b)=>({x:b.x,z:b.z}));
+      const villages=st.villages.map((v)=>({x:v.center.x,z:v.center.z}));
+      const shoreBand=mc.nearWater?Math.max(0,game.waterLevel+2-game.heightAt(p.position.x,p.position.z)):SPOT_RANGE.shore;
+      this.spotGains=spotPlan({
+        x:p.position.x,z:p.position.z,
+        campX:st.camp.x,campZ:st.camp.z,
+        fires,villages,nearWater:mc.nearWater,shoreDist:shoreBand,
+      });
+      // Shore also lifts the water bed slightly so the lake reads by ear
+      if(this.spotGains.shore>.05){
+        const boost=Math.min(.95,this.targets.water+.22*this.spotGains.shore);
+        this.targets.water=boost;
+        this.beds.get('water')?.gain.setTargetAtTime(boost*.92,now,.35);
+      }
+    }
+    for(let i=0;i<SPOTS.length;i++){
+      const [spot,name,gap]=SPOTS[i]!;
+      const g=this.spotGains[spot];
+      if(g<.05||now<this.nextSpot[i]!)continue;
+      this.nextSpot[i]=now+gap*(.85+Math.random()*.35);
+      audioEngine.play(name,undefined,Math.min(.9,.25+.55*g),'ambience');
     }
     if(this.env==='inside'&&(st.weather==='rain'||st.weather==='storm')&&now>=this.roofRainAt&&now>0){this.roofRainAt=now+1.2;audioEngine.play('roof-rain',undefined,.45,'ambience');}
     if(!this.phaseDriven||(!p.grounded&&gait!=='swim'&&gait!=='horse')){this.stride.reset();return;}
@@ -74,9 +104,10 @@ export class Ambience {
   footstep(surface:Surface='grass'):void{if(this.phaseDriven)return;const now=audioEngine.ctx?.currentTime??0;if(!this.enabled||now-this.lastFoot<.18)return;this.lastFoot=now;audioEngine.play(`step-${surface}`);}
   click():void{if(this.enabled)audioEngine.play('ui-click');}
   thunder(distance:number):void{if(this.enabled&&audioEngine.ctx){const at=audioEngine.ctx.currentTime+Math.min(4,Math.max(0,distance)/80);if(at<this.thunderAt){this.thunderAt=at;this.thunderGain=Math.max(.08,1-distance/220);}}}
-  probe():{beds:Partial<Record<BedName,number>>;track:number;seen:string[];running:boolean;voices:number;music:ReturnType<MusicDirector['probe']>}{
+  probe():{beds:Partial<Record<BedName,number>>;spots:Partial<Record<SpotName,number>>;track:number;seen:string[];running:boolean;voices:number;music:ReturnType<MusicDirector['probe']>}{
     const beds:Partial<Record<BedName,number>>={};for(const k of BED_NAMES)if(this.targets[k]>.001)beds[k]=+this.targets[k].toFixed(3);
+    const spots:Partial<Record<SpotName,number>>={};for(const k of ['fire','village','shore'] as SpotName[])if(this.spotGains[k]>.001)spots[k]=+this.spotGains[k].toFixed(3);
     const c=audioEngine.ctx;if(c)audioEngine.voices.prune(c.currentTime);
-    return {beds,track:this.musicTrack,seen:[...new Set(audioEngine.log)],running:!!c&&c.state==='running'&&this.enabled,voices:audioEngine.voices.active.length+audioEngine.continuousVoices,music:this.musicDirector.probe(c?.currentTime??0)};
+    return {beds,spots,track:this.musicTrack,seen:[...new Set(audioEngine.log)],running:!!c&&c.state==='running'&&this.enabled,voices:audioEngine.voices.active.length+audioEngine.continuousVoices,music:this.musicDirector.probe(c?.currentTime??0)};
   }
 }
