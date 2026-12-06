@@ -18,6 +18,9 @@ var wish := Vector2.ZERO
 var sprint := false
 ## True while a script drives `wish` (tests, --walk screenshots): TfInput leaves wish / sprint alone.
 var scripted := false
+## W-B2: in a live room the server moves the hero; this client only follows its pose (net_target, feet position).
+var net_driven := false
+var net_target := Vector3.INF
 var want_jump := false
 var cam: Camera3D
 var arm: SpringArm3D
@@ -45,11 +48,31 @@ func _ready() -> void:
 	arm.add_child(cam)
 
 
+## A drawn-only figure for another player in the room (same body, a name above it).
+static func make_avatar(label: String) -> Node3D:
+	var n := Node3D.new()
+	var h := TfHero.new()
+	h._build_body_into(n, Color(0.75, 0.33, 0.25))
+	h.free()
+	var l := Label3D.new()
+	l.text = label
+	l.position.y = 2.25
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.font_size = 48
+	l.outline_size = 10
+	n.add_child(l)
+	return n
+
+
 func _build_body() -> void:
+	_build_body_into(self, Color(0.32, 0.47, 0.72))
+
+
+func _build_body_into(target: Node3D, shirt_color: Color) -> void:
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color(0.78, 0.6, 0.47)
 	var shirt := StandardMaterial3D.new()
-	shirt.albedo_color = Color(0.32, 0.47, 0.72)
+	shirt.albedo_color = shirt_color
 	var pants := StandardMaterial3D.new()
 	pants.albedo_color = Color(0.16, 0.14, 0.18)
 	var parts := [
@@ -64,12 +87,20 @@ func _build_body() -> void:
 		mi.material_override = p[1]
 		mi.position = p[2]
 		mi.scale = p[3]
-		add_child(mi)
+		target.add_child(mi)
 
 
 func _physics_process(dt: float) -> void:
 	pitch = clampf(pitch, -1.2, 0.5)
 	arm.global_rotation = Vector3(pitch, yaw, 0)
+	if net_driven:
+		if net_target != Vector3.INF:
+			var step := net_target - global_position
+			global_position = net_target if step.length() > 6.0 else global_position.lerp(net_target, minf(1.0, dt * 10.0))
+			if Vector2(step.x, step.z).length() > 0.03:
+				rotation.y = lerp_angle(rotation.y, atan2(step.x, step.z), minf(1.0, dt * 10.0))
+		arm.global_rotation = Vector3(pitch, yaw, 0)
+		return
 	# camera-relative: forward = where the camera looks (flattened), right = the camera's right
 	var fwd := -arm.global_basis.z
 	fwd.y = 0
