@@ -251,7 +251,7 @@
     "qty": 4,
     "cost": {
       "fiber": 2,
-      "meat": 1
+      "vegetables": 1
     },
     "meta": {
       "station": "none",
