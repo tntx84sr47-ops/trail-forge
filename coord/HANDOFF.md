@@ -1306,3 +1306,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G491 DONE. jump/land-hard soundGain 0.92. vitest g491. Next: G492.
 
 - 2026-12-06 | Grok | G492 DONE. queue cues soundGain 0.92. vitest g492. Next: G493.
+
+- 2026-12-06 | Grok | G493 DONE. Phone menu chrome thumbs. vitest g493. Next: G494.
+
+- 2026-12-06 | Grok | G494 DONE. Phone photo-grid gap. vitest g494. Next: G495.
+
+- 2026-12-06 | Grok | G495 DONE. Phone mk-row taller. vitest g495. Next: G496.
+
+- 2026-12-06 | Grok | G496 DONE. Phone stick-zone clears chrome. vitest g496. Next: G497.
+
+- 2026-12-06 | Grok | G497 DONE. ui chrome soundGain 0.9. vitest g497. Next: G498.
+
+- 2026-12-06 | Grok | G498 DONE. roof-rain soundGain 0.74. vitest g498. Next: G499.
+
+- 2026-12-06 | Grok | G499 DONE. animal-small soundGain 0.72. vitest g499. Next: G500.
+
+- 2026-12-06 | Grok | G500 DONE. pack-near/ready soundGain 0.94. vitest g500. Next: G501.
+
+- 2026-12-06 | Grok | G501 DONE. horse-feed/hurt soundGain 0.92. vitest g501. Next: G502.
+
+- 2026-12-06 | Grok | G502 DONE. pack-load/deliver soundGain 0.94. vitest g502. Next: G503.

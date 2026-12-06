@@ -239,6 +239,10 @@ html, body, #app, #hud, #game-canvas {
 .stick-zone {
   pointer-events: auto; position: absolute; left: 0; top: 56px; bottom: 0; width: 40%; z-index: 3;
 }
+/* G496: phone — stick zone clears top chrome */
+@media (max-width: 420px) {
+  .stick-zone { top: max(48px, calc(env(safe-area-inset-top) + 40px)); width: 42%; }
+}
 #hud.left-hand .stick-zone { left: auto; right: 0; }
 .stick {
   pointer-events: none; position: absolute; width: 120px; height: 120px; border-radius: 999px;
@@ -463,6 +467,18 @@ html, body, #app, #hud, #game-canvas {
 .photo-grid img { width: 100%; border-radius: 8px; display: block; }
 .a11y-block { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 13px; }
 .phrases button, .emoji button { font-size: 13px; }
+/* G493: phone — report/chat/a11y/phrases thumb-friendly */
+@media (max-width: 420px) {
+  .report-code { font-size: 12px; min-height: 72px; }
+  .chat-log { max-height: 140px; font-size: 14px; }
+  .a11y-block { gap: 6px; font-size: 12px; }
+  .phrases button, .emoji button { min-height: 44px; font-size: 14px; padding: 0 12px; }
+}
+/* G494: phone — photo grid gap */
+@media (max-width: 420px) {
+  .photo-grid { display: grid; gap: 8px; }
+  .photo-grid img { border-radius: 10px; }
+}
 .aim-path {
   position: fixed;
   inset: 0;
@@ -1745,6 +1761,12 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .mk-row, .mk-card { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px; border-radius: 10px; background: rgba(255,255,255,.06); }
 .mk-card.col { flex-direction: column; align-items: stretch; }
 .mk-ic { flex: 0 0 auto; width: 34px; text-align: center; font-size: 22px; }
+/* G495: phone — market rows taller for thumbs */
+@media (max-width: 420px) {
+  .mk-row, .mk-card { min-height: 56px; gap: 6px; padding: 6px 8px; }
+  .mk-ic { width: 32px; font-size: 20px; }
+  .mk-best { font-size: 12px; }
+}
 .mk-ic .gi { width: 32px; height: 32px; }
 .mk-nm { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .mk-nm small { opacity: .7; font-size: 12px; }

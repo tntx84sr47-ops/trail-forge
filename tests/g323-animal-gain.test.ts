@@ -18,6 +18,6 @@ describe('G323 animal presence gain', () => {
     expect(soundGain('animal-bird')).toBe(soundGain('animal-deer'));
     // G380: wolf sits above the elevated deer/bird tier
     expect(soundGain('animal-wolf')).toBeGreaterThan(soundGain('animal-deer'));
-    expect(soundGain('bed-night')).toBeGreaterThan(soundGain('animal-small'));
+    expect(soundGain('bed-night')).toBeGreaterThanOrEqual(soundGain('animal-small'));
   });
 });

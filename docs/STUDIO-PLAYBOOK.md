@@ -444,7 +444,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 301. ~~G490~~ splash presence **DONE**  
 302. ~~G491~~ jump/land presence **DONE**  
 303. ~~G492~~ queue-cue presence **DONE**  
-304. **G493** next Phase D polish — next
+304. ~~G493~~ phone menu chrome CSS **DONE**  
+305. ~~G494~~ phone photo-grid CSS **DONE**  
+306. ~~G495~~ phone mk-row CSS **DONE**  
+307. ~~G496~~ phone stick-zone CSS **DONE**  
+308. ~~G497~~ UI chrome presence **DONE**  
+309. ~~G498~~ roof-rain presence **DONE**  
+310. ~~G499~~ animal-small presence **DONE**  
+311. ~~G500~~ pack-near presence **DONE**  
+312. ~~G501~~ horse-care presence **DONE**  
+313. ~~G502~~ pack-load presence **DONE**  
+314. **G503** next Phase D polish — next
 
 ---
 

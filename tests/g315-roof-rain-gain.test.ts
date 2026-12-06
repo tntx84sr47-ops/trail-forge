@@ -11,7 +11,9 @@ describe('G315 roof-rain presence gain', () => {
 
   it('raises roof-rain above spot ambience floor', () => {
     expect(soundGain('roof-rain')).toBeGreaterThanOrEqual(0.7);
+    // G498: roof-rain matches village / sits above fire
     expect(soundGain('roof-rain')).toBeGreaterThan(soundGain('spot-fire'));
+    expect(soundGain('roof-rain')).toBe(soundGain('spot-village'));
     expect(soundGain('roof-rain')).toBeLessThan(soundGain('splash'));
   });
 });

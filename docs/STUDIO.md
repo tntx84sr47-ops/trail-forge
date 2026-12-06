@@ -335,7 +335,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 301. ~~G490~~ Splash presence **DONE**
 302. ~~G491~~ Jump/land presence **DONE**
 303. ~~G492~~ Queue-cue presence **DONE**
-304. **G493** Next Phase D polish — next
+304. ~~G493~~ Phone menu chrome CSS **DONE**
+305. ~~G494~~ Phone photo-grid CSS **DONE**
+306. ~~G495~~ Phone mk-row CSS **DONE**
+307. ~~G496~~ Phone stick-zone CSS **DONE**
+308. ~~G497~~ UI chrome presence **DONE**
+309. ~~G498~~ Roof-rain presence **DONE**
+310. ~~G499~~ Animal-small presence **DONE**
+311. ~~G500~~ Pack-near presence **DONE**
+312. ~~G501~~ Horse-care presence **DONE**
+313. ~~G502~~ Pack-load presence **DONE**
+314. **G503** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

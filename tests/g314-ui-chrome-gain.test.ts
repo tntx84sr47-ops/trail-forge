@@ -18,6 +18,7 @@ describe('G314 UI chrome presence gain', () => {
     expect(soundGain('ui-close')).toBe(soundGain('ui-click'));
     expect(soundGain('ui-tab')).toBe(soundGain('ui-click'));
     expect(soundGain('ui-click')).toBeGreaterThan(soundGain('ui-toast'));
-    expect(soundGain('ui-error')).toBeGreaterThan(soundGain('ui-click'));
+    // G497: chrome matches ui-error tier
+    expect(soundGain('ui-error')).toBe(soundGain('ui-click'));
   });
 });

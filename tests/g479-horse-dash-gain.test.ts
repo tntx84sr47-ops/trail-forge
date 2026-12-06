@@ -11,6 +11,7 @@ describe('G479 horse-dash presence gain', () => {
 
   it('raises dash above mount thud tier', () => {
     expect(soundGain('horse-dash')).toBeGreaterThanOrEqual(0.9);
-    expect(soundGain('horse-dash')).toBeGreaterThan(soundGain('horse-mount'));
+    // Living-mount care/mount share the elevated dash tier
+    expect(soundGain('horse-dash')).toBe(soundGain('horse-mount'));
   });
 });

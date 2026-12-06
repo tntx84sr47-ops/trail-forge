@@ -78,22 +78,22 @@ export function soundGain(n:SoundName):number {
   if(n==='horse-dash')return .92;
   // G299/G478: telegraph stings a notch louder for phone combat readability
   if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .86;
-  // G220: haul approach stings a notch above default SFX so near/ready reads on phone
-  if(n==='pack-near'||n==='pack-ready')return .9;
+  // G220/G500: haul approach stings a notch above default SFX so near/ready reads on phone
+  if(n==='pack-near'||n==='pack-ready')return .94;
   // G235/G489: villager wave hello a bit louder under the compressor (WORLD N3)
   if(n==='npc-greet')return .92;
   // G236/G488: seasonal liveops toast chime presence on phone
   if(n==='seasonal-chime')return .94;
-  // G238: pack load/deliver travel fantasy presence
-  if(n==='pack-load'||n==='pack-deliver')return .9;
+  // G238/G502: pack load/deliver travel fantasy presence
+  if(n==='pack-load'||n==='pack-deliver')return .94;
   // G239: abandon haul undo thud presence
   if(n==='pack-cancel')return .88;
-  // G241/G242: living-mount feed/hurt above generic horse-*
-  if(n==='horse-feed'||n==='horse-hurt')return .88;
+  // G241/G242/G501: living-mount feed/hurt above generic horse-*
+  if(n==='horse-feed'||n==='horse-hurt')return .92;
   // G244: mount/dismiss thud presence (edge mount + toast.horse_dismiss)
-  if(n==='horse-mount')return .88;
+  if(n==='horse-mount')return .92;
   // G245: summon / living-warn snort presence (toast.horse_summon + warn edge)
-  if(n==='horse-snort')return .88;
+  if(n==='horse-snort')return .92;
   // G273: quest goal / skill ding presence on phone
   if(n==='goal'||n==='skill-point')return .9;
   // G275: net/lasso capture sting presence
@@ -138,10 +138,10 @@ export function soundGain(n:SoundName):number {
   if(n==='hit-grass'||n==='hit-water')return .9;
   // G307/G472: station craft cues presence (pairs with craft haptic)
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .9;
-  // G314: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
-  if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .85;
-  // G315: roof rain ambience presence under compressor
-  if(n==='roof-rain')return .72;
+  // G314/G497: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
+  if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .9;
+  // G315/G498: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .74;
   // G351: village spot a notch above other diegetic spots
   if(n==='spot-village')return .74;
   // G394: shore spot a notch above generic diegetic spots
@@ -198,6 +198,8 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-bird')return .74;
   // G454: deer call a notch above fauna floor (forest travel)
   if(n==='animal-deer')return .74;
+  // G499: animal-small a notch above fauna floor
+  if(n==='animal-small')return .72;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)
