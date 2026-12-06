@@ -76,6 +76,8 @@ export function soundGain(n:SoundName):number {
   if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .7;
   // G220: haul approach stings a notch above default SFX so near/ready reads on phone
   if(n==='pack-near'||n==='pack-ready')return .9;
+  // G235: villager wave hello a bit louder under the compressor (WORLD N3)
+  if(n==='npc-greet')return .88;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

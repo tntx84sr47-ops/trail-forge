@@ -784,3 +784,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G233 DONE. Market shows any liveops chip incl. headline event; event CSS + signature. vitest g233. Next: G234.
 
 - 2026-12-06 | Grok | G234 DONE. Phone ≤420px .mk-liveops compact CSS. vitest g234. Next: G235.
+
+- 2026-12-06 | Grok | G235 DONE. npc-greet soundGain 0.88 presence bump. vitest g235. Next: G236.

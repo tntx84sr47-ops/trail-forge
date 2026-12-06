@@ -186,7 +186,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 43. ~~G232~~ pack-ui Deliver ready pulse **DONE**  
 44. ~~G233~~ market event liveops banner **DONE**  
 45. ~~G234~~ phone market liveops CSS **DONE**  
-46. **G235** next Phase D polish — next
+46. ~~G235~~ npc-greet presence gain **DONE**  
+47. **G236** next Phase D polish — next
 
 ---
 
