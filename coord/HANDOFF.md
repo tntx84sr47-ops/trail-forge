@@ -1446,3 +1446,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G561 DONE. horse-dash/mount/care/greet soundGain 0.94. vitest g561. Next: G562.
 
 - 2026-12-06 | Grok | G562 DONE. animal-* floor soundGain 0.72. vitest g562. Next: G563.
+
+- 2026-12-06 | Grok | G563 DONE. Phone v-stock denser. vitest g563. Next: G564.
+
+- 2026-12-06 | Grok | G564 DONE. Phone native-hp thicker. vitest g564. Next: G565.
+
+- 2026-12-06 | Grok | G565 DONE. Phone wp-hold caption. vitest g565. Next: G566.
+
+- 2026-12-06 | Grok | G566 DONE. Phone pwa-hint compact. vitest g566. Next: G567.
+
+- 2026-12-06 | Grok | G567 DONE. Phone fx-float/fly. vitest g567. Next: G568.
+
+- 2026-12-06 | Grok | G568 DONE. music-melody/percussion soundGain 0.7. vitest g568. Next: G569.
+
+- 2026-12-06 | Grok | G569 DONE. tele stings soundGain 0.9. vitest g569. Next: G570.
+
+- 2026-12-06 | Grok | G570 DONE. thunder 0.5 / heartbeat 0.42. vitest g570. Next: G571.
+
+- 2026-12-06 | Grok | G571 DONE. music-pad-* floor soundGain 0.56. vitest g571. Next: G572.
+
+- 2026-12-06 | Grok | G572 DONE. music-* floor soundGain 0.5. vitest g572. Next: G573.

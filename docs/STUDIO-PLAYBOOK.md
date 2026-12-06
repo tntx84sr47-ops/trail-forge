@@ -514,7 +514,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 371. ~~G560~~ pack-load presence **DONE**  
 372. ~~G561~~ horse-dash presence **DONE**  
 373. ~~G562~~ animal floor presence **DONE**  
-374. **G563** next Phase D polish — next
+374. ~~G563~~ phone v-stock CSS **DONE**  
+375. ~~G564~~ phone native-hp CSS **DONE**  
+376. ~~G565~~ phone wp-hold CSS **DONE**  
+377. ~~G566~~ phone pwa-hint CSS **DONE**  
+378. ~~G567~~ phone fx-float CSS **DONE**  
+379. ~~G568~~ music lead presence **DONE**  
+380. ~~G569~~ telegraph presence **DONE**  
+381. ~~G570~~ thunder/heartbeat presence **DONE**  
+382. ~~G571~~ music-pad floor presence **DONE**  
+383. ~~G572~~ music floor presence **DONE**  
+384. **G573** next Phase D polish — next
 
 ---
 

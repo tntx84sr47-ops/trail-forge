@@ -487,11 +487,21 @@ html, body, #app, #hud, #game-canvas {
   .wp-ico { font-size: 16px; }
   .wp-ring { width: 40px; height: 40px; }
 }
+/* G565: phone — world prompt hold caption readable */
+@media (max-width: 420px) {
+  .wp-hold { font-size: 10px; opacity: .9; }
+}
 #hud.layout-edit .orb { outline: 1px dashed rgba(196,161,90,.7); cursor: grab; }
 #hud.layout-edit .orb:active { cursor: grabbing; }
 .v-stocks { display: grid; gap: 4px; margin: 8px 0; }
 .v-stock { display: grid; grid-template-columns: 84px 1fr 36px; /* RU names ("инструменты") need ~80px at 12px */ gap: 6px; align-items: center; font-size: 12px; }
 .v-stock i { display: block; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #c4a15a, #7aa0c8); }
+/* G563: phone — village stock rows denser */
+@media (max-width: 420px) {
+  .v-stocks { gap: 3px; margin: 6px 0; }
+  .v-stock { grid-template-columns: 72px 1fr 32px; gap: 4px; font-size: 11px; }
+  .v-stock i { height: 7px; }
+}
 .v-proj { padding: 8px; border-radius: 10px; background: rgba(0,0,0,.28); margin-bottom: 8px; }
 .v-log { margin: 0; padding-left: 18px; font-size: 12px; max-height: 120px; overflow: auto; }
 .muted { opacity: .75; font-size: 12px; }
@@ -638,6 +648,10 @@ html, body, #app, #hud, #game-canvas {
   display: block; height: 100%; background: linear-gradient(90deg, #d4543a, #c4a15a); font-style: normal;
 }
 .native-card.hostile .native-hp i { background: linear-gradient(90deg, #8a1a10, #d4543a); }
+/* G564: phone — native HP bar thicker for glanceability */
+@media (max-width: 420px) {
+  .native-hp { height: 9px; margin-top: 5px; }
+}
 /* G387: phone — native card compact actions */
 @media (max-width: 420px) {
   .native-card {
@@ -1225,6 +1239,16 @@ html, body, #app, #hud, #game-canvas {
   border: 1px solid rgba(196,161,90,.55); font: 600 14px Outfit, sans-serif; animation: toast-in .2s ease-out;
 }
 .pwa-hint button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,.12); color: inherit; font-size: 16px; }
+/* G566: phone — PWA install hint clears home indicator */
+@media (max-width: 420px) {
+  .pwa-hint {
+    gap: 8px;
+    max-width: min(420px, 94vw);
+    padding: 8px 10px 8px 12px;
+    font-size: 13px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}
 
 .fx-layer { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
 .fx-float {
@@ -1232,6 +1256,11 @@ html, body, #app, #hud, #game-canvas {
   text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 8px rgba(0,0,0,.45);
 }
 .fx-fly { position: absolute; font-size: 26px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+/* G567: phone — floating FX text/icons stay readable without crowding HUD */
+@media (max-width: 420px) {
+  .fx-float { font-size: 17px; }
+  .fx-fly { font-size: 22px; }
+}
 button { transition: scale .08s ease-out; }
 button.squish { scale: .9; }
 @keyframes bag-bump { 0% { scale: 1; } 40% { scale: 1.25; } 100% { scale: 1; } }

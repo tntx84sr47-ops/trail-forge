@@ -70,14 +70,14 @@ export function soundPriority(n:SoundName):number {
 }
 export function soundGain(n:SoundName):number {
   // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
-  // G345/G480/G522: low-HP heartbeat presence under compressor (still soft)
-  if(n==='low-hp-heartbeat')return .38;
-  // G342/G481/G521: thunder sting presence under compressor
-  if(n==='thunder')return .46;
+  // G345/G480/G522/G570: low-HP heartbeat presence under compressor (still soft)
+  if(n==='low-hp-heartbeat')return .42;
+  // G342/G481/G521/G570: thunder sting presence under compressor
+  if(n==='thunder')return .5;
   // G479/G561: horse dash whoosh presence
   if(n==='horse-dash')return .94;
-  // G299/G478/G520: telegraph stings a notch louder for phone combat readability
-  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .88;
+  // G299/G478/G520/G569: telegraph stings a notch louder for phone combat readability
+  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .9;
   // G220/G500/G558: haul approach stings a notch above default SFX so near/ready reads on phone
   if(n==='pack-near'||n==='pack-ready')return .96;
   // G235/G489/G561: villager wave hello a bit louder under the compressor (WORLD N3)
@@ -164,8 +164,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-pad-night')return .6;
   // G453/G549: day pad a hair above generic pad floor (travel readability)
   if(n==='music-pad-day')return .58;
-  // G320/G482/G530: music melody / percussion above pad floor
-  if(n==='music-melody'||n==='music-percussion')return .68;
+  // G320/G482/G530/G568: music melody / percussion above pad floor
+  if(n==='music-melody'||n==='music-percussion')return .7;
   // G353/G542: fear call above fauna floor
   if(n==='animal-fear')return .8;
   // G380/G542: wolf howl above fauna floor (night travel fantasy)
@@ -204,14 +204,14 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('animal-'))return .72;
   // G324/G518: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .74;
-  // G337: music pads a notch louder under the compressor (leads stay above)
-  if(n.startsWith('music-pad-'))return .55;
+  // G337/G571: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .56;
   // G338/G528: hoof presence under compressor (still below step + living-mount specials)
   if(n.startsWith('hoof-'))return .72;
   // G341/G532: generic horse-* floor above hoof (specials stay louder via early returns)
   if(n.startsWith('horse-'))return .74;
-  // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
-  if(n.startsWith('music-'))return .48;
+  // G193/G572: presence pass 2 — pads/spots/beds a notch louder under the compressor
+  if(n.startsWith('music-'))return .5;
   return .82;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
