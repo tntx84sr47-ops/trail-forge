@@ -94,14 +94,14 @@ export function soundGain(n:SoundName):number {
   if(n==='horse-mount')return .94;
   // G245/G561: summon / living-warn snort presence (toast.horse_summon + warn edge)
   if(n==='horse-snort')return .94;
-  // G273/G578/G732: quest goal / skill ding presence on phone (match capture)
-  if(n==='goal'||n==='skill-point')return .96;
-  // G275/G578/G732: net/lasso capture sting presence (above throw tools)
-  if(n==='capture')return .96;
+  // G273/G578/G732/G762: quest goal / skill ding presence on phone (match capture)
+  if(n==='goal'||n==='skill-point')return .98;
+  // G275/G578/G732/G762: net/lasso capture sting presence (above throw tools)
+  if(n==='capture')return .98;
   // G276/G582: level-up fanfare presence on phone
   if(n==='level-up')return .98;
-  // G277/G278/G511/G599/G732: net / lasso / dart throw presence (pairs with capture)
-  if(n==='net'||n==='lasso'||n==='dart')return .94;
+  // G277/G278/G511/G599/G732/G762: net / lasso / dart throw presence (pairs with capture)
+  if(n==='net'||n==='lasso'||n==='dart')return .96;
   // G280/G579: craft complete presence (pairs with craft haptic)
   if(n==='craft')return .94;
   // G281/G579: tree-fall thud presence (pairs with tree haptic)
@@ -140,16 +140,16 @@ export function soundGain(n:SoundName):number {
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .94;
   // G314/G497/G581: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .94;
-  // G315/G498/G531/G608/G638/G668/G698/G728: roof rain ambience presence under compressor
-  if(n==='roof-rain')return .86;
-  // G351/G531/G608/G638/G668/G698/G728: village spot a notch above other diegetic spots
-  if(n==='spot-village')return .86;
-  // G394/G538/G609/G639/G669/G699/G729: shore spot a notch above generic diegetic spots
-  if(n==='spot-shore')return .84;
-  // G404/G538/G609/G639/G669/G699/G729: campfire spot a notch above generic diegetic spots
-  if(n==='spot-fire')return .84;
-  // G318/G550/G628/G661/G700/G730: diegetic spot ambience presence under compressor
-  if(n.startsWith('spot-'))return .78;
+  // G315/G498/G531/G608/G638/G668/G698/G728/G758: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .88;
+  // G351/G531/G608/G638/G668/G698/G728/G758: village spot a notch above other diegetic spots
+  if(n==='spot-village')return .88;
+  // G394/G538/G609/G639/G669/G699/G729/G759: shore spot a notch above generic diegetic spots
+  if(n==='spot-shore')return .86;
+  // G404/G538/G609/G639/G669/G699/G729/G759: campfire spot a notch above generic diegetic spots
+  if(n==='spot-fire')return .86;
+  // G318/G550/G628/G661/G700/G730/G760: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .8;
   // G460/G539/G551/G618/G640/G680/G710/G748: bed cicadas a notch above bed-night floor
   if(n==='bed-cicadas')return .88;
   // G319/G551/G618/G640/G680/G710/G748: night bed cicada/chirp presence under compressor
@@ -204,8 +204,8 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('animal-'))return .76;
   // G324/G518/G611/G658/G690/G720/G751: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .84;
-  // G337/G571/G629/G662/G701/G731: music pads a notch louder under the compressor (leads stay above)
-  if(n.startsWith('music-pad-'))return .64;
+  // G337/G571/G629/G662/G701/G731/G761: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .66;
   // G338/G528/G611/G659/G691/G721/G752: hoof presence under compressor (still below step + living-mount specials)
   if(n.startsWith('hoof-'))return .82;
   // G341/G532/G612/G660/G692/G722/G752: generic horse-* floor above hoof (specials stay louder via early returns)

@@ -704,7 +704,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 561. ~~G750~~ animal-small presence **DONE**  
 562. ~~G751~~ step floor presence **DONE**  
 563. ~~G752~~ hoof / horse floor presence **DONE**  
-564. **G753** next Phase D polish — next
+564. ~~G753~~ phone tf-trader-chip CSS **DONE**  
+565. ~~G754~~ phone tf-trader-head CSS **DONE**  
+566. ~~G755~~ phone tf-trader-note CSS **DONE**  
+567. ~~G756~~ phone tf-trader-row CSS **DONE**  
+568. ~~G757~~ phone tf-trader-rec CSS **DONE**  
+569. ~~G758~~ roof/village presence **DONE**  
+570. ~~G759~~ shore/fire spot presence **DONE**  
+571. ~~G760~~ spot floor presence **DONE**  
+572. ~~G761~~ music-pad floor presence **DONE**  
+573. ~~G762~~ net/lasso/dart presence **DONE**  
+574. **G763** next Phase D polish — next
 
 ---
 
