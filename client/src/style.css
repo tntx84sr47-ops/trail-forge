@@ -1354,6 +1354,13 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   border: 1px solid rgba(180, 150, 210, .55);
   color: #f0e4ff;
 }
+/* G234: phone — tighter market liveops banner */
+@media (max-width: 420px) {
+  .mk-liveops {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}
 .mk-row.harvest {
   background: rgba(120, 160, 60, .12);
   border: 1px solid rgba(160, 200, 90, .28);
