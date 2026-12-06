@@ -8,6 +8,7 @@ import type { GameState } from '../types.ts';
 import { emitSignal } from '../quests.ts';
 import { spawnProvider } from './spawn-provider.ts';
 import { MAX_MOBS, ensureCombat, isNight, spawnMob, type CombatEnv, type Pl } from './mobs.ts';
+import { wildSpawnId } from './grounded.ts';
 
 export const NEST_BURN_SEC = 3;
 export const NEST_TOUCH = 2.2;
@@ -51,6 +52,7 @@ export function tickNests(state: GameState, dt: number, env: CombatEnv, awake: r
     r.s = (r.s ?? 0) + dt;
     if (r.s < NEST_EVERY || c.mobs.length >= MAX_MOBS) continue;
     r.s = 0;
-    spawnMob(state, 'mist_wisp', n.x + 1.5, n.z + 1.5, env);
+    const id = wildSpawnId(state, 'mist_wisp'); // CQ2b: a grounded world's nest sends a raccoon
+    if (id) spawnMob(state, id, n.x + 1.5, n.z + 1.5, env);
   }
 }

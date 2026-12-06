@@ -11,6 +11,7 @@ import { createRng } from '../rng.ts';
 import { spawnProvider } from './spawn-provider.ts';
 import { MAX_MOBS, MOB_DEFS, ensureCombat, lightAt, spawnMob, type CombatEnv, type MobState, type Pl } from './mobs.ts';
 import { tagPack } from './ecology.ts';
+import { wildSpawnId } from './grounded.ts';
 import { TACTICS } from './tactics.ts';
 
 export const ZONE_EVERY = 10;
@@ -57,7 +58,8 @@ export function tickZones(state: GameState, dt: number, env: CombatEnv, players:
     if (!z || !table?.length) continue;
     const around = c.mobs.filter((m) => m.zone === z.id && Math.hypot(m.x - p.pos.x, m.z - p.pos.z) < 45).length;
     if (around >= ZONE_CAP || c.mobs.length >= MAX_MOBS) continue;
-    const id = pick(table, rng.next());
+    const id0 = pick(table, rng.next());
+    const id = id0 && wildSpawnId(state, id0); // CQ2b grounded swap (off by default)
     const def = id ? MOB_DEFS[id] : undefined;
     if (!def) continue;
     for (let tries = 0; tries < 5; tries++) {
