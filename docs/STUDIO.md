@@ -103,7 +103,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 69. ~~G258~~ Phone chat-dock CSS **DONE**
 70. ~~G259~~ Seasonal liveops toast haptic **DONE**
 71. ~~G260~~ Villager wave greet haptic **DONE**
-72. **G261** Next Phase D polish — next
+72. ~~G261~~ Phone gear wardrobe CSS **DONE**
+73. **G262** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -722,6 +722,21 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-gear-slot.on { border-color: #c4a15a; background: rgba(196, 161, 90, .18); }
 .tf-gear-slot.has { border-color: rgba(125, 186, 106, .65); }
 .tf-gear-slot.open { border-color: #e6c46e; background: rgba(230, 196, 110, .22); }
+/* G261: phone — wardrobe strip fits narrow Bag mode */
+@media (max-width: 420px) {
+  .tf-gear {
+    max-width: min(100vw - 12px, 420px);
+    gap: 3px;
+    padding: 3px 4px;
+    top: calc(max(4px, env(safe-area-inset-top)) + 4px);
+  }
+  .tf-gear-slot {
+    min-width: 40px;
+    min-height: 46px;
+    font-size: 8px;
+  }
+  .tf-gear-slot .gi, .tf-gear-slot img, .tf-gear-slot svg { width: 22px !important; height: 22px !important; }
+}
 .tf-gear-ph { font-size: 18px; line-height: 1; opacity: .55; }
 .tf-gear-badge {
   position: absolute;
