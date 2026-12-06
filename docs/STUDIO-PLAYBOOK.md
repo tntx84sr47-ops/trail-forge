@@ -149,7 +149,8 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 7. ~~G180~~ join resume (pending until ack + stale tf_room) **DONE**  
 8. ~~G179~~ Jac/Adam worn gear sockets **DONE**  
 9. ~~G181–G183~~ chat net map · phone contrast · horse hay **DONE**  
-10. **G184** remaining polish (icons / pack split / normals) — next
+10. ~~G184~~ knife + jump dedicated icons **DONE**  
+11. **G185** pack vs saddlebag · optional normals — next
 
 ---
 

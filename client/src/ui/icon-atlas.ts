@@ -89,7 +89,7 @@ export function orbIconHtml(kind: 'action' | 'aim' | 'fire' | 'jump' | 'crouch' 
     action: 'fist',
     aim: 'dart_rifle',
     fire: 'bolt',
-    jump: 'mount',
+    jump: 'jump', // G184 dedicated jump glyph
     crouch: 'hide',
     party: 'talk',
   };

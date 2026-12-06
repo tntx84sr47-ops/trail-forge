@@ -8,7 +8,7 @@ Updated 2026-12-05 after owner: UI junk vs top games + **sound/music at 1/100**.
 
 **Shipped G169:** hotbar/orbs via `icon-atlas.ts` (painted gi, no emoji); PanelIds → bag/map/social/system shells (`data-shell`).  
 **Shipped G172:** chat World/Party tabs.  
-**Still open:** more dedicated knife/jump PNGs (aliases for now).
+**Shipped G184:** dedicated `knife.svg` + `jump.svg` (orb jump uses jump).
 
 ## 2. Audio / music (was ~1/100)
 
@@ -78,5 +78,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G183~~ **DONE**  
-2. **G184** knife/jump icons · pack vs saddlebag · normals
+1. ~~Phase B + G173–G184~~ **DONE**  
+2. **G185** pack vs saddlebag · optional normals

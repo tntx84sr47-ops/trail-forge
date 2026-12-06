@@ -10,7 +10,7 @@ const PNG = new Set(
     // dart_rifle / net_gun: their painted PNGs show a rifle and a pistol (no firearms, CLAUDE.md) — the SVG blowpipe and
     // throwing net are used until the art lane repaints them
     'axe pick lasso hide_vest hide_pants bandage bone bread brick cabin campfire charcoal cloth cloth_hat crate door farm_plot feed fiber flour ' +
-    'furnace hammer hay hide ingot jerky leather leather_gloves meat plank ranger_bag rope scrap seed_fiber sickle sling ' +
+    'furnace hammer hide ingot jerky leather leather_gloves meat plank ranger_bag rope scrap seed_fiber sickle sling ' +
     'stone tent trade_pack trail_boots water_skin wood workbench workbench_2 ' +
     'air food heart labor skill_builder skill_craft skill_farmer skill_hunter skill_survival skill_trader stamina warmth water xp'
   ).split(' '),
@@ -18,14 +18,16 @@ const PNG = new Set(
 /** Ids that differ from the picture's file name. */
 const ALIAS: Record<string, string> = {
   door_lock: 'door',
-  // G169: tool aliases until dedicated painted icons land
-  knife: 'sickle',
+  // G183: hay uses feed art until a painted hay PNG lands
+  hay: 'feed',
+  // G169 leftovers
   spoon: 'wood',
   pestle: 'stone',
   scraper: 'scrap',
   needle: 'bandage',
 };
-const EXTRA = new Set(['fist', 'talk', 'horse', 'recipe', 'spark', 'heart', 'bolt', 'bag', 'star', 'tent', 'campfire', 'mount', 'pin', 'map']);
+/** G184: knife + jump have dedicated SVGs (no longer sickle/mount stand-ins). */
+const EXTRA = new Set(['fist', 'talk', 'horse', 'recipe', 'spark', 'heart', 'bolt', 'bag', 'star', 'tent', 'campfire', 'mount', 'pin', 'map', 'knife', 'jump']);
 
 const emojiToId = new Map<string, string>();
 for (const [id, def] of Object.entries(ITEMS as Record<string, { icon?: string }>)) {
