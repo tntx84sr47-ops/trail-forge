@@ -8,7 +8,11 @@
  *   stuck there for STUCK_SEC at their flight angle, then fade; nothing ever sticks in a creature (Family stays gentle:
  *   a calmed animal walks off clean);
  * - cosmetic only: never fed back into the rules.
+ * C-B2b: a shot is drawn on its exact arc (shared ballistics `flight`) from its last sample, so it flies smoothly between
+ * samples: local ticks come at 20 Hz against 60 fps, room frames at 4 Hz (a 20 m/s dart used to jump 5 m per frame on
+ * a guest's phone).
  */
+import { ballisticOf, flight } from '../../../shared/combat/ballistics.ts';
 export type ShotKind = 'dart' | 'arrow' | 'bolt' | 'stone' | 'net';
 
 export interface ShotLike {
@@ -70,13 +74,21 @@ export const SHAFT: Readonly<Record<ShotKind, number>> = { dart: 0.32, arrow: 0.
 
 interface Last {
   kind: ShotKind;
+  /** Drawn pose (extrapolated). */
   x: number;
   y: number;
   z: number;
   yaw: number;
   pitch: number;
   t: number;
+  /** Last sample as received and seconds since it changed. */
+  s: { x: number; y: number; z: number; vx: number; vy: number; vz: number };
+  age: number;
+  tool?: string;
 }
+
+/** Never draw a shot further than this past its last sample (a lost frame must not fly it off on its own). */
+export const EXTRAPOLATE_MAX = 0.35;
 
 /** A shaft that hit (x, y, z) flying along (yaw, pitch): its nose sinks SINK further in. */
 function sunk(kind: ShotKind, x: number, y: number, z: number, yaw: number, pitch: number, where: Stuck['where']): Stuck {
@@ -102,21 +114,34 @@ export class ShotModel {
 
   /**
    * Once per frame with the live projectiles. `creatureNear(x, z)`: a creature or animal within reach of that spot
-   * (the shot hit it: nothing sticks).
+   * (the shot hit it: nothing sticks). `wind`: state.wind (the arc between samples bends like the rules' one).
    */
-  update(shots: readonly ShotLike[], dt: number, heightAt: (x: number, z: number) => number, creatureNear: (x: number, z: number) => boolean): void {
+  update(shots: readonly ShotLike[], dt: number, heightAt: (x: number, z: number) => number, creatureNear: (x: number, z: number) => boolean, wind = 0): void {
     this.flying.length = 0;
     this.seen.clear();
     for (const p of shots) {
       const kind = shotKind(p);
-      const prev = this.last.get(p.id);
-      const t = (prev?.t ?? 0) + dt;
-      const yaw = Math.atan2(p.vx, p.vz);
-      const pitch = Math.atan2(p.vy, Math.hypot(p.vx, p.vz));
-      this.flying.push({ id: p.id, kind, x: p.x, y: p.y, z: p.z, yaw, pitch, t });
-      if (prev) Object.assign(prev, { kind, x: p.x, y: p.y, z: p.z, yaw, pitch, t });
-      else this.last.set(p.id, { kind, x: p.x, y: p.y, z: p.z, yaw, pitch, t });
-      if (!prev) shotStats.flown++;
+      let l = this.last.get(p.id);
+      if (!l) {
+        l = { kind, x: p.x, y: p.y, z: p.z, yaw: 0, pitch: 0, t: 0, s: { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy, vz: p.vz }, age: 0, tool: p.tool };
+        this.last.set(p.id, l);
+        shotStats.flown++;
+      } else {
+        l.t += dt;
+        const s = l.s;
+        if (s.x !== p.x || s.y !== p.y || s.z !== p.z) {
+          Object.assign(s, { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy, vz: p.vz });
+          l.age = 0;
+        } else l.age = Math.min(EXTRAPOLATE_MAX, l.age + dt);
+      }
+      const b = l.age > 0 ? flight(l.s, ballisticOf(l.tool), wind, l.age) : l.s;
+      const g = heightAt(b.x, b.z);
+      l.x = b.x;
+      l.y = Math.max(b.y, g);
+      l.z = b.z;
+      l.yaw = Math.atan2(b.vx, b.vz);
+      l.pitch = Math.atan2(b.vy, Math.hypot(b.vx, b.vz));
+      this.flying.push({ id: p.id, kind, x: l.x, y: l.y, z: l.z, yaw: l.yaw, pitch: l.pitch, t: l.t });
       this.seen.add(p.id);
     }
     shotStats.flying = this.flying.length;

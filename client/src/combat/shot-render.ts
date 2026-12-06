@@ -52,7 +52,7 @@ export class ShotRender {
       mobs.some((m) => Math.hypot(m.x - x, m.z - z) < 1.8) ||
       (state.combat?.bosses ?? []).some((b) => Math.hypot(b.x - x, b.z - z) < 4) ||
       state.animals.some((a) => !a.dead && Math.hypot(a.x - x, a.z - z) < 1.8);
-    this.model.update(state.projectiles ?? [], dt, this.heightAt, near);
+    this.model.update(state.projectiles ?? [], dt, this.heightAt, near, state.wind ?? 0);
     let ns = 0;
     let nst = 0;
     let nn = 0;
