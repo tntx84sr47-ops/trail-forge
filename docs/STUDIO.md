@@ -42,7 +42,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 8. ~~G197~~ Living-mount warn HUD (hunger/stamina low chips) **DONE**
 9. ~~G198~~ Pack destination bearing (compass + meters on haul chip) **DONE**
 10. ~~G199~~ Pack dest marker on world map **DONE**
-11. **G200** Next Phase D polish — next
+11. ~~G200~~ Phone pack-chip + mount bar compact CSS **DONE**
+12. **G201** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

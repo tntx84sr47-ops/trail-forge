@@ -713,3 +713,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G198 DONE. pack-dest-guide: 8-way compass + meters to locked haul village; mount pack chip «Pack → id NE 240m». vitest g198. Next: G199.
 
 - 2026-12-06 | Grok | G199 DONE. packDestMapPoint + map-v2 pulsing «Груз/Pack» ring on locked haul village; canvas.dataset.haul. vitest g199. Next: G200.
+
+- 2026-12-06 | Grok | G200 DONE. Phone mount chrome: packDestChipText phone omits village id; ≤420px vitals wrap CSS; packChipPhoneWidth. vitest g200. Next: G201.

@@ -884,6 +884,31 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   white-space: nowrap;
 }
 .tf-horse-aa-live[hidden] { display: none !important; }
+/* G200: phone — wrap vitals + smaller chips/buttons so haul+living chrome fits */
+@media (max-width: 420px) {
+  .tf-horse-aa {
+    max-width: calc(100vw - 12px);
+    gap: 4px;
+    padding: 4px 6px;
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 70px);
+  }
+  .tf-horse-aa-vitals {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    font-size: 11px;
+  }
+  .tf-horse-aa-pack,
+  .tf-horse-aa-live {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+  .tf-horse-aa button {
+    min-width: 60px;
+    min-height: 40px;
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+}
 .tf-horse-bag {
   pointer-events: auto;
   position: fixed;

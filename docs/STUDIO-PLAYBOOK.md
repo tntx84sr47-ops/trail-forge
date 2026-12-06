@@ -151,7 +151,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 8. ~~G197~~ living-mount warn HUD **DONE**  
 9. ~~G198~~ pack destination bearing **DONE**  
 10. ~~G199~~ pack dest map marker **DONE**  
-11. **G200** next Phase D polish — next
+11. ~~G200~~ phone pack-chip + mount CSS **DONE**  
+12. **G201** next Phase D polish — next
 
 ---
 

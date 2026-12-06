@@ -45,10 +45,23 @@ export function packDestGuide(
 }
 
 /** Short chip: «Груз → lakeside NE 240м» / «Pack → lakeside NE 240m». */
-export function packDestChipText(guide: PackDestGuide, locale: 'ru' | 'en'): string {
+export function packDestChipText(
+  guide: PackDestGuide,
+  locale: 'ru' | 'en',
+  opts?: { phone?: boolean },
+): string {
   const m = Math.round(guide.distM);
+  // G200: phone omits village id — compass + meters fit the narrow mount bar
+  if (opts?.phone) {
+    return locale === 'ru' ? `Груз ${guide.card} ${m}м` : `Pack ${guide.card} ${m}m`;
+  }
   if (locale === 'ru') return `Груз → ${guide.to} ${guide.card} ${m}м`;
   return `Pack → ${guide.to} ${guide.card} ${m}m`;
+}
+
+/** True when the mount chrome should use the compact phone chip. */
+export function packChipPhoneWidth(widthPx: number): boolean {
+  return widthPx > 0 && widthPx <= 420;
 }
 
 /** World point of the locked haul village (map marker), or null. */
