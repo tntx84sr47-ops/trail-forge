@@ -714,7 +714,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 571. ~~G760~~ spot floor presence **DONE**  
 572. ~~G761~~ music-pad floor presence **DONE**  
 573. ~~G762~~ net/lasso/dart presence **DONE**  
-574. **G763** next Phase D polish — next
+574. ~~G763~~ phone tf-exch-chip CSS **DONE**  
+575. ~~G764~~ phone tf-exch-head CSS **DONE**  
+576. ~~G765~~ phone tf-exch-note CSS **DONE**  
+577. ~~G766~~ phone tf-exch-row CSS **DONE**  
+578. ~~G767~~ phone tf-steal-chip CSS **DONE**  
+579. ~~G768~~ thunder/heartbeat presence **DONE**  
+580. ~~G769~~ music lead presence **DONE**  
+581. ~~G770~~ tension pad presence **DONE**  
+582. ~~G771~~ travel pads presence **DONE**  
+583. ~~G772~~ pickup presence **DONE**  
+584. **G773** next Phase D polish — next
 
 ---
 

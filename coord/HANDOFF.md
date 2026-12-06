@@ -1848,3 +1848,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G761 DONE. music-pad-* floor soundGain 0.66. vitest g761. Next: G762.
 
 - 2026-12-06 | Grok | G762 DONE. net/lasso/dart 0.96; capture/goal/skill-point 0.98. vitest g762. Next: G763.
+
+- 2026-12-06 | Grok | G763 DONE. Phone tf-exch-chip denser. vitest g763. Next: G764.
+
+- 2026-12-06 | Grok | G764 DONE. Phone tf-exch-head denser. vitest g764. Next: G765.
+
+- 2026-12-06 | Grok | G765 DONE. Phone tf-exch-note denser. vitest g765. Next: G766.
+
+- 2026-12-06 | Grok | G766 DONE. Phone tf-exch-row denser. vitest g766. Next: G767.
+
+- 2026-12-06 | Grok | G767 DONE. Phone tf-steal-chip denser. vitest g767. Next: G768.
+
+- 2026-12-06 | Grok | G768 DONE. thunder 0.68 / heartbeat 0.6. vitest g768. Next: G769.
+
+- 2026-12-06 | Grok | G769 DONE. music-melody/percussion soundGain 0.82. vitest g769. Next: G770.
+
+- 2026-12-06 | Grok | G770 DONE. music-pad-tension soundGain 0.76. vitest g770. Next: G771.
+
+- 2026-12-06 | Grok | G771 DONE. travel pads warm 0.72 / day 0.7. vitest g771. Next: G772.
+
+- 2026-12-06 | Grok | G772 DONE. pickup 0.96 / build 0.98. vitest g772. Next: G773.
