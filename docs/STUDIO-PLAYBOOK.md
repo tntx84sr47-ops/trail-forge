@@ -142,10 +142,10 @@ Phase A ≈ landed (G147–G163). **We are in Phase B.**
 4. ~~G167~~ wetness + time grade **DONE**  
 5. ~~G168~~ horse hunger/stamina + Hardcore mount damage **DONE**  
 6. ~~G169~~ icon atlas + HUD shells **DONE**  
-7. **G170** Mild ACES local-contrast post  
+7. ~~G170~~ mild local-contrast post **DONE**  
 8. **G171** Mix panel (Master / Music / World / SFX)
 
-First free AI without a claim → take **#7 G170**.
+First free AI without a claim → take **#8 G171**.
 
 ---
 

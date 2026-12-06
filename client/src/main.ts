@@ -75,6 +75,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { contrastStrength } from './render/contrast-model.ts'; // G170
+import { createContrastPass, setContrastStrength } from './render/contrast-pass.ts';
+import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 // ==== WORLD begin ====
 import { cullVegetation, cullStats } from './render/world2/sector-cull';
 import { createMapV2 } from './ui/panels/map-v2';
@@ -297,6 +300,7 @@ const isSoftware =
 let composer: EffectComposer | null = null;
 let ssaoPass: SSAOPass | null = null;
 let bloomPass: UnrealBloomPass | null = null;
+let contrastPass: ShaderPass | null = null;
 
 const drawGov = new DrawGovernor();
 const autoQ = new AutoQuality();
@@ -342,6 +346,8 @@ function applyQuality() {
   if (graphicsRequested(location.search)) composer?.setPixelRatio(pixelRatio);
   if (ssaoPass) ssaoPass.enabled = p.bloom && !!composer && !!bloomPass;
   if (bloomPass) bloomPass.enabled = p.bloom && !!composer && !!ssaoPass;
+  // G170: mild contrast on medium+ (independent of bloom spam)
+  setContrastStrength(contrastPass, contrastStrength(q, p.soft));
   ambience.setEnabled(!game.state.audio.muted);
   ambience.setMaster(game.state.audio.master);
 }
@@ -763,6 +769,8 @@ composer.addPass(ssaoPass);
 bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.4, 0.85);
 bloomPass.enabled = false;
 composer.addPass(bloomPass);
+contrastPass = createContrastPass();
+composer.addPass(contrastPass);
 composer.addPass(new OutputPass());
 applyQuality();
 
@@ -1485,17 +1493,24 @@ function frame(now: number) {
     }
   }
 
-  // SSAO/bloom can paint a black frame on many mobile GPUs — only use on desktop high
+  // SSAO/bloom can paint a black frame on many mobile GPUs — only use on desktop high.
+  // G170: mild contrast may run on desktop medium+ without bloom.
   questSiteMarkers.update(game);
-  const useComposer = !!(
-    !graphicsRequested(location.search) && // New lighting is direct-only until matched device QA.
-    composer &&
+  const mobileUa = /mobile|android|iphone|ipad/i.test(navigator.userAgent);
+  const wantBloomStack = !!(
     (game.state.quality === 'high' || game.state.quality === 'ultra') &&
-    !bench &&
     !isSoftware &&
     !game.state.batterySaver &&
     ssaoPass?.enabled &&
-    !/mobile|android|iphone|ipad/i.test(navigator.userAgent)
+    !mobileUa
+  );
+  const wantContrast =
+    contrastStrength(game.state.quality, gfx.p.soft) > 0 && !isSoftware && !game.state.batterySaver && !mobileUa;
+  const useComposer = !!(
+    !graphicsRequested(location.search) &&
+    composer &&
+    !bench &&
+    (wantBloomStack || wantContrast)
   );
   artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
   composerActive = useComposer;

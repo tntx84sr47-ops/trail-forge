@@ -34,8 +34,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 5. ~~G167 Wetness + time grade~~ **DONE**
 6. ~~Horse hunger/stamina + Hardcore mount damage~~ **DONE (G168)**
 7. ~~Icon atlas / HUD shells~~ **DONE (G169)**
-8. **G170** Mild ACES local-contrast post (no bloom spam)
-9. **G171** Mix panel (Master / Music / World / SFX)
+8. ~~G170 Mild local-contrast post~~ **DONE**
+9. **G171** Mix panel (Master / Music / World / SFX) — *next*
 10. Chat World/Party tabs
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
