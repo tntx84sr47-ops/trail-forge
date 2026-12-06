@@ -136,6 +136,7 @@ export function villagerClipIn(n: Pick<NpcState, 'id' | 'anim' | 'profession' | 
   if (sc.talkId && n.id === sc.talkId) return 'talk';
   const c = villagerClip(n);
   if (c === 'idle' && villagerAtMeal(n)) return 'sit'; // WQ2: meals and supper are eaten sitting round the hearth
+  if (c === 'idle' && villagerResting(n)) return 'sit'; // W-C2c: sat down for a while round the hearth / the middle
   if (c === 'idle' && !villagerWork(n) && sc.night) return sc.deep ? 'sleep' : 'sit';
   return c;
 }
@@ -235,6 +236,11 @@ export function villagerRankDist(n: Pick<NpcState, 'anim'>, d: number): number {
 }
 
 /** WQ2: seated at the hearth for a meal or supper (the sim's day errand, arrived). */
+/** W-C2c: a villager who sat down for a while (shared/villages/sim.ts REST) and reached the seat. */
+export function villagerResting(n: Pick<NpcState, 'anim'> & { taskTargetId?: string | null }): boolean {
+  return n.anim === 'idle' && String(n.taskTargetId ?? '').startsWith('rest:');
+}
+
 export function villagerAtMeal(n: Pick<NpcState, 'anim'> & { taskTargetId?: string | null }): boolean {
   if (n.anim !== 'idle') return false;
   const t = String(n.taskTargetId ?? '');

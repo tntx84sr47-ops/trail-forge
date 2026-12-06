@@ -1,14 +1,16 @@
 /**
  * WORLD W-C2b — villagers' job decisions run on a behaviour tree (mistreevous, through COMBAT's stateless adapter
- * shared/combat/bt.ts): VILLAGER_TREE in shared/villages/brain.ts. The port is bit-identical to the hand-written
- * decision chain it replaced: the digest below was recorded on main before the port (same seeds, same ticks), so
- * rooms, replays and saves are unchanged. New behaviour is added as branches of the tree.
+ * shared/combat/bt.ts): VILLAGER_TREE in shared/villages/brain.ts. The port (#247) was bit-identical to the
+ * hand-written chain it replaced: its digests were recorded on main before the port (v1 s42 132dbcfb95e3c4ba920129a5,
+ * v2 s7 fe67baecce9f4e356f4160b1). New behaviour is added as branches, and each branch that changes behaviour
+ * re-records the digests in its own PR: W-C2c 'Rest' (idle villagers sit down for a while).
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
 import { VILLAGER_TREE, jobBrain } from '../shared/villages/brain.ts';
-import { JOB_LEAVES } from '../shared/villages/sim.ts';
+import { JOB_LEAVES, REST, restCentre } from '../shared/villages/sim.ts';
+import { villageSolids } from '../shared/world/village-solids.ts';
 
 function digest(seed: number, V: 1 | 2): string {
   const g = createGame({ seed, mapId: 'moontrail', worldV: V } as never);
@@ -32,15 +34,15 @@ function digest(seed: number, V: 1 | 2): string {
 }
 
 const GOLDEN: Record<string, string> = {
-  'v1 s42': '132dbcfb95e3c4ba920129a5',
-  'v2 s7': 'fe67baecce9f4e356f4160b1',
+  'v1 s42': '9ef208871ec5f21b27dd8a1c', // W-C2c Rest
+  'v2 s7': 'f209ccad81e67bb0ff87dae0', // W-C2c Rest
 };
 
 describe('W-C2b villager decisions on a behaviour tree', () => {
   it.each([
     [42, 1],
     [7, 2],
-  ] as const)('seed %i v%i: bit-identical to the hand-written chain (digest recorded before the port)', (seed, V) => {
+  ] as const)('seed %i v%i: the villager digest is unchanged (recorded per behaviour change)', (seed, V) => {
     const d = digest(seed, V);
     console.log(`[W-C2b] v${V} s${seed} ${d}`);
     expect(d).toBe(GOLDEN[`v${V} s${seed}`]);
@@ -53,5 +55,40 @@ describe('W-C2b villager decisions on a behaviour tree', () => {
     digest(42, 1);
     expect(jobBrain().steps).toBeGreaterThan(100);
     expect(jobBrain().leaks).toBe(0);
+  }, 120_000);
+
+  it('W-C2c: idle villagers sit down for a while round the hearth / the middle: dry, outside houses, one per seat, facing in', () => {
+    let seatedFrames = 0;
+    let checked = 0;
+    for (const [seed, V] of [
+      [42, 1],
+      [7, 2],
+    ] as const) {
+      const g = createGame({ seed, mapId: 'moontrail', worldV: V } as never);
+      const st = g.state;
+      for (const v of st.villages) {
+        st.timeOfDay = 0.42;
+        st.player.position.x = v.center.x + 3;
+        st.player.position.z = v.center.z + 3;
+        for (let i = 0; i < 600; i++) {
+          g.tick(0.1);
+          if (i % 20) continue;
+          const seated = st.npcs.filter((n) => n.villageId === v.id && n.anim === 'idle' && String(n.taskTargetId ?? '').startsWith(REST) && Math.hypot(n.tx - n.x, n.tz - n.z) < 0.7);
+          const seats = new Set(seated.map((n) => n.taskTargetId));
+          expect(seats.size, 'one villager per seat').toBe(seated.length);
+          const c = restCentre(v);
+          for (const n of seated) {
+            checked++;
+            expect(villageSolids(v).at(n.x, n.z), 'not inside a house').toBeLessThan(0);
+            const face = Math.atan2(c.x - n.x, c.z - n.z);
+            expect(Math.abs(Math.atan2(Math.sin(n.yaw - face), Math.cos(n.yaw - face))), 'faces the middle').toBeLessThan(0.05);
+          }
+          seatedFrames += seated.length;
+        }
+      }
+    }
+    console.log(`[W-C2c] seated villager samples ${seatedFrames}`);
+    expect(seatedFrames, 'some villagers do sit by day').toBeGreaterThan(20);
+    expect(checked).toBe(seatedFrames);
   }, 120_000);
 });

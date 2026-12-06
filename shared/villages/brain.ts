@@ -23,6 +23,7 @@ export const VILLAGER_TREE = `root {
     action [Food]
     action [Gather]
     action [Trade]
+    action [Rest]
     action [Idle]
   }
 }`;
