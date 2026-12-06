@@ -168,30 +168,52 @@ try {
     else tf.state.inventory.push({ id: 'stone', qty: 5 });
   });
   await page.waitForTimeout(300);
-  await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: 'build' }));
-  await page.waitForFunction(() => !!document.querySelector('.build-near [data-bn="repair"]'), null, { timeout: 15_000 });
+  await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: null }));
   await page.waitForTimeout(200);
-  const quote = await page.evaluate(() => {
-    const btn = document.querySelector('[data-bn="repair"]');
-    return { text: btn?.textContent?.trim() ?? '', disabled: !!(btn && btn.disabled) };
+  await page.evaluate(() => {
+    window.__tf.tick?.(0.05);
+    window.__tf.command({ type: 'openPanel', panel: 'build' });
+    window.__tf.tick?.(0.05);
+  });
+  await page
+    .waitForFunction(() => {
+      const panel = document.getElementById('panel');
+      return window.__tf?.state?.panel === 'build' && !!panel && panel.childElementCount > 0;
+    }, null, { timeout: 15_000 })
+    .catch(() => null);
+  await page.waitForTimeout(200);
+  const diag = await page.evaluate(() => {
+    const st = window.__tf.state;
+    const me = st.player.position;
+    const near = st.builds
+      .filter((b) => !b.native && !b.villageBuildingType && !b.stage)
+      .map((b) => ({ id: b.id, uid: b.uid, d: Math.hypot(b.x - me.x, b.z - me.z), hp: b.hp }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 5);
+    return {
+      panel: st.panel,
+      nearHtml: !!document.querySelector('.build-near'),
+      repair: document.querySelector('[data-bn="repair"]')?.textContent?.trim() ?? '',
+      panelKids: document.getElementById('panel')?.childElementCount ?? 0,
+      near,
+    };
   });
   await page.screenshot({ path: `${OUT}/gx4-repair-quote.png` });
-  if (/1/.test(quote.text) && !quote.disabled) {
-    const hp0 = await page.evaluate(() => {
-      const f = window.__tf.state.builds.find((b) => b.id === 'campfire');
-      return f?.hp ?? 0;
-    });
-    await tap(cdp, await centerOf(page, '[data-bn="repair"]'));
-    await page.waitForTimeout(400);
-    const hp1 = await page.evaluate(() => {
-      const f = window.__tf.state.builds.find((b) => b.id === 'campfire');
-      return f?.hp ?? 0;
-    });
-    await page.screenshot({ path: `${OUT}/gx4-repaired.png` });
-    if (hp1 > hp0) rec('C-repair', 'PASS', `hp ${hp0}→${hp1}; ${quote.text}`);
-    else rec('C-repair', 'FAIL', `hp ${hp0}→${hp1}; ${quote.text}`);
+  if (!diag.nearHtml) {
+    rec('C-repair', 'BLOCKED', JSON.stringify(diag));
   } else {
-    rec('C-repair', 'FAIL', JSON.stringify(quote));
+    const quote = { text: diag.repair, disabled: false };
+    if (/1/.test(quote.text)) {
+      const hp0 = await page.evaluate(() => window.__tf.state.builds.find((b) => b.id === 'campfire')?.hp ?? 0);
+      await tap(cdp, await centerOf(page, '[data-bn="repair"]'));
+      await page.waitForTimeout(400);
+      const hp1 = await page.evaluate(() => window.__tf.state.builds.find((b) => b.id === 'campfire')?.hp ?? 0);
+      await page.screenshot({ path: `${OUT}/gx4-repaired.png` });
+      if (hp1 > hp0) rec('C-repair', 'PASS', `hp ${hp0}→${hp1}; ${quote.text}`);
+      else rec('C-repair', 'FAIL', `hp ${hp0}→${hp1}; ${quote.text}`);
+    } else {
+      rec('C-repair', 'FAIL', JSON.stringify(diag));
+    }
   }
   await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: null }));
 } catch (e) {

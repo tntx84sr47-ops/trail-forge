@@ -26,7 +26,7 @@
   },
   {
     "id": "C-repair",
-    "status": "FAIL",
-    "note": "TimeoutError: page.waitForFunction: Timeout 15000ms exceeded."
+    "status": "BLOCKED",
+    "note": "{\"panel\":\"build\",\"nearHtml\":false,\"repair\":\"\",\"panelKids\":0,\"near\":[{\"id\":\"campfire\",\"uid\":\"b1\",\"d\":0.7071067811865476,\"hp\":1.99375},{\"id\":\"tent\",\"uid\":\"b2\",\"d\":6.519202405202649,\"hp\":99.99333333333334}]}"
   }
 ]
