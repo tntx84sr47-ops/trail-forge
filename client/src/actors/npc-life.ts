@@ -64,7 +64,7 @@ export function npcLife(
   const j = m.userData.joints as Joints | undefined;
   const look = m.userData.look as Look | undefined;
   const poser = m.userData.poser as Poser | undefined;
-  if (!j || !look || !poser) return 0;
+  if (!j || !look || !poser) { m.userData.greetStarted = false; return 0; }
   const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0, greet: { armed: true, t: 0 } });
   dt = Math.min(dt, 0.1);
   s.t += dt;
