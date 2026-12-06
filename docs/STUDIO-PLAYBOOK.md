@@ -224,7 +224,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 81. ~~G270~~ phone pn-toast CSS **DONE**  
 82. ~~G271~~ phone kitbar-tip CSS **DONE**  
 83. ~~G272~~ horse dash toast haptic **DONE**  
-84. **G273** next Phase D polish — next
+84. ~~G273~~ goal/skill presence gain **DONE**  
+85. **G274** next Phase D polish — next
 
 ---
 

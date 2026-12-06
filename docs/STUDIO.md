@@ -115,7 +115,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 81. ~~G270~~ Phone pn-toast CSS **DONE**
 82. ~~G271~~ Phone kitbar-tip CSS **DONE**
 83. ~~G272~~ Horse dash toast haptic **DONE**
-84. **G273** Next Phase D polish — next
+84. ~~G273~~ Goal/skill presence gain **DONE**
+85. **G274** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
