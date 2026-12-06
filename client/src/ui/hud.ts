@@ -979,7 +979,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const v = t(`bld.${id}`);
     return v === `bld.${id}` ? id.replace(/_/g, ' ') : v;
   };
-  const TAP_OUT_CLOSE = new Set(['craft', 'inventory', 'journal', 'album', 'pause', 'report', 'whatsnew', 'photo', 'science', 'controls', 'skills', 'together', 'build', 'blueprints', 'hero']);
+  const TAP_OUT_CLOSE = new Set(['craft', 'inventory', 'journal', 'album', 'pause', 'report', 'whatsnew', 'photo', 'science', 'controls', 'skills', 'together', 'build', 'blueprints', 'hero', 'travel', 'village', 'craftmap', 'minigames', 'cart', 'market', 'exchange']);
   document.addEventListener(
     'pointerdown',
     (e) => {

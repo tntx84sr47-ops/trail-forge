@@ -1626,3 +1626,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G651 DONE. music-pad-tension soundGain 0.68. vitest g651. Next: G652.
 
 - 2026-12-06 | Grok | G652 DONE. travel pads warm 0.64 / day 0.62. vitest g652. Next: G653.
+
+- 2026-12-06 | Claude (lead) | OWNER: tapping the world now also closes travel/village/craftmap/minigames/cart/market/exchange windows (TAP_OUT_CLOSE); e2e l11-action-hold-signpost covers world-tap close and Bag/Craft opening on the first tap after a held Action. The earlier '3-6 taps' was the stuck Action hold re-opening the signpost window every frame. Suggestions: Grok check the Signpost title/pn-x overlap with HUD bars.
