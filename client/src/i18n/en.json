@@ -1637,5 +1637,6 @@
   "tutorial.k2": "↗ Move the mouse — look around",
   "tutorial.k3": "↘ {use} or left click — chop / gather",
   "tutorial.k4": "↑ {bag} — bag",
-  "keys.padhint": "A  Select    B  Back    D-pad / stick  Move"
+  "keys.padhint": "A  Select    B  Back    D-pad / stick  Move",
+  "keys.uiscale": "UI size"
 }

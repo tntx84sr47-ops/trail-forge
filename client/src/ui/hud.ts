@@ -39,6 +39,7 @@ import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
+import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
@@ -1069,7 +1070,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   // ==== GROK:ruNick end ====
   // ==== LEAD begin ====
   installTouchRescue(); // buttons tapped while another finger holds the stick
-  installKeyBadges(root); // PC: key-cap badges on the orbs (keyboard / gamepad only)
+  installKeyBadges(root);
+  applyUiScale(loadUiScale()); // ==== LEAD ==== // PC: key-cap badges on the orbs (keyboard / gamepad only)
   installQaTester(parent, game, { sha: typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev', version: typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0' }); // in-game QA button
   // ==== LEAD end ====
   // A double tap on a window's ✕ must not leak its second tap to the HUD button under the ✕.
@@ -2654,6 +2656,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <label class="row"><input id="cLeft" type="checkbox" ${c.leftHand ? 'checked' : ''}/> Left-hand layout</label>
         <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
         <label class="row"><input id="cEdit" type="checkbox" ${layoutEdit ? 'checked' : ''}/> Layout editor (drag buttons)</label>
+        <label class="row ui-scale-row">${t('keys.uiscale')} <input id="cUi" type="range" min="70" max="160" value="${Math.round(loadUiScale() * 100)}"/></label> <!-- ==== LEAD ==== -->
         <button type="button" id="cKeys">⌨ ${t('keys.open')}</button> <!-- ==== LEAD ==== -->
         <button type="button" id="cReset">Reset defaults</button>
         <button type="button" data-x="1">✕</button>`;
@@ -2680,6 +2683,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         game.command({ type: 'setControls', invertY: (e.target as HTMLInputElement).checked });
         persist();
       });
+      panelEl.querySelector('#cUi')?.addEventListener('input', (e) => applyUiScale(Number((e.target as HTMLInputElement).value) / 100, true)); // ==== LEAD ====
       panelEl.querySelector('#cScale')?.addEventListener('input', (e) => {
         game.command({ type: 'setControls', btnScale: Number((e.target as HTMLInputElement).value) / 100 });
         persist();

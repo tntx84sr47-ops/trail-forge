@@ -267,6 +267,15 @@ test('desktop: the HUD is scaled 1.5x at 1920x1080 (?desk=1) and the phone geome
   );
   expect(inside).toEqual([true, true, true]);
   await big.screenshot({ path: 'docs/shots/lead-pc-desktop-1920x1080.png' });
+  // the user's UI-size slider multiplies the automatic zoom and survives a reload
+  await big.evaluate(() => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: 'controls' }));
+  await big.waitForSelector('#cUi');
+  await big.locator('#cUi').evaluate((el: HTMLInputElement) => {
+    el.value = '80';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  expect(await big.evaluate(() => getComputedStyle(document.getElementById('hud')!).zoom)).toBe('1.2');
+  expect(await big.evaluate(() => localStorage.getItem('tf-ui-scale'))).toBe('0.8');
   const phone = await open('?desk=0', 1920, 1080);
   expect(await phone.evaluate(() => getComputedStyle(document.getElementById('hud')!).zoom)).toBe('1');
   const small = await open('?desk=1', 956, 440);

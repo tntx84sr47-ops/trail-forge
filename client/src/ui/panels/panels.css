@@ -2300,14 +2300,17 @@ html[data-input="pad"] .kbd-badge { display: block; }
 /* LEAD desktop: the HUD was drawn for a ~956 px phone; on a monitor everything is tiny. Scale the whole HUD layer.
    <html data-desk="1"> is set by key-badges.ts when the primary pointer is not a finger (phone, iPad keep their exact
    touch geometry). */
+html[data-desk="1"] #hud { zoom: var(--tf-ui, 1); }
+.ui-scale-row { display: none; }
+html[data-desk="1"] .ui-scale-row { display: flex; }
 @media (min-width: 1200px) and (min-height: 700px) {
-  html[data-desk="1"] #hud { zoom: 1.25; }
+  html[data-desk="1"] #hud { zoom: calc(1.25 * var(--tf-ui, 1)); }
 }
 @media (min-width: 1500px) and (min-height: 800px) {
-  html[data-desk="1"] #hud { zoom: 1.5; }
+  html[data-desk="1"] #hud { zoom: calc(1.5 * var(--tf-ui, 1)); }
 }
 @media (min-width: 2200px) and (min-height: 1200px) {
-  html[data-desk="1"] #hud { zoom: 2; }
+  html[data-desk="1"] #hud { zoom: calc(2 * var(--tf-ui, 1)); }
 }
 
 /* LEAD PC input: gamepad focus ring in windows */
