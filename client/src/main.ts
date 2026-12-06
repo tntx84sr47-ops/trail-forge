@@ -55,6 +55,7 @@ import { BODY_SCALE, decodeAppearance, defaultAppearance, encodeAppearance, body
 import { RemotePlayers } from './net/remote-players';
 import { applyGearLodRoot, gearLodLevel } from './actors/gear-lod.ts';
 import { seasonalBias, seasonalHeadlineText } from '@shared/liveops/seasonal-bias.ts';
+import { remoteGearOf } from '@shared/remote-gear.ts';
 import { phraseFromKey } from '@shared/index.ts';
 import { defaultHeroLook } from '@shared/hero-look.ts';
 import { setLocale, getLocale } from './i18n';
@@ -1381,7 +1382,8 @@ function frame(now: number) {
       handleRoomJacqueline();
     }
   }
-  remotePlayers.sync(net, dt, camRig.camera, (x, z) => game.heightAt(x, z));
+  // G194: remotes wear the same wardrobe as their state slice
+  remotePlayers.sync(net, dt, camRig.camera, (x, z) => game.heightAt(x, z), (id) => remoteGearOf(game.state, id));
 
   // Fade companions that occlude the hero (between camera and player)
   fadeIfOccluding(adam.root, camRig.camera.position, character.root.position);

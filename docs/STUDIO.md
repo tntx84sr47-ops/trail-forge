@@ -36,7 +36,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 2. ~~G191~~ Horse stamina / Dash HUD read **DONE**
 3. ~~G192~~ Harvest seasonal market quotes (food/fiber) **DONE**
 4. ~~G193~~ Quiet-hours soft-cap + presence pass 2 **DONE**
-5. **G194** Remote hero wearGear sync (wardrobe on peers) — next
+5. ~~G194~~ Remote hero wearGear sync (slice wardrobe) **DONE**
+6. **G195** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

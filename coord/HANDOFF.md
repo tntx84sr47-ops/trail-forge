@@ -700,3 +700,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G192 DONE. Harvest calendar → food/fiber buy×0.9 sell×1.08 in marketRows + villageTrade (loop closed). vitest g192 + e1-market. Next: G193 quiet-hours / mix presence.
 
 - 2026-12-06 | Grok | G193 DONE. QUIET_SOFT_CAP 0.58; music/spot/bed/hoof gains up; DEFAULT_MIX.music=1. vitest g193. Next: G194 remote wearGear.
+
+- 2026-12-06 | Grok | G194 DONE. remoteGearOf(state,id) → RemotePlayers.wearGear on slice dirty; vitest g194. Phase C G173–G189 verified by tests on disk; Phase D G190–G194 shipped. Next: G195.

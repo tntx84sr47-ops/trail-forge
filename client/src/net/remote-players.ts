@@ -3,6 +3,7 @@ import type { CharacterRig } from '../actors/character';
 import { applyGearLodRoot, gearLodLevel } from '../actors/gear-lod.ts';
 import type { TfClient } from './tf-client';
 import { BODY_SCALE, bodyKind, decodeAppearance, type Appearance } from '../../../shared/appearance.ts';
+import type { RemoteGear } from '../../../shared/remote-gear.ts';
 
 interface Slot {
   rig: CharacterRig;
@@ -10,6 +11,8 @@ interface Slot {
   char: string;
   /** Wire code of the look this rig was built from. */
   app: string;
+  /** G194: last applied wearGear signature */
+  gearSig: string;
 }
 
 export interface RemoteDeps {
@@ -46,7 +49,14 @@ export class RemotePlayers {
       }));
   }
 
-  sync(net: TfClient, dt: number, camera: THREE.Camera, ground: (x: number, z: number) => number): void {
+  sync(
+    net: TfClient,
+    dt: number,
+    camera: THREE.Camera,
+    ground: (x: number, z: number) => number,
+    /** G194: wardrobe for this member (from state slices). */
+    gearOf?: (playerId: string) => RemoteGear | null,
+  ): void {
     const wanted = new Set<string>();
     if (net.room) {
       for (const m of net.room.members) {
@@ -67,7 +77,7 @@ export class RemotePlayers {
           rig.root.rotation.order = 'YXZ';
           const blob = this.deps.makeBlob();
           this.deps.scene.add(rig.root, blob);
-          slot = { rig, blob, char: m.char, app: appCode };
+          slot = { rig, blob, char: m.char, app: appCode, gearSig: '' };
           this.slots.set(m.id, slot);
         }
         const { rig, blob } = slot;
@@ -84,6 +94,14 @@ export class RemotePlayers {
         rig.setAnim(sleeping ? 'idle' : pose.anim);
         rig.update(dt, camera);
         rig.setVisibleBody(true);
+        // G194: apply peer wardrobe when the slice changes
+        if (gearOf && rig.wearGear) {
+          const gear = gearOf(m.id);
+          if (gear && gear.sig !== slot.gearSig) {
+            slot.gearSig = gear.sig;
+            rig.wearGear(gear.equipment, gear.grades);
+          }
+        }
         // G188: peel fine gear beyond HERO_GEAR_FULL_DIST
         const cam = camera.position;
         applyGearLodRoot(rig.root, gearLodLevel(Math.hypot(pose.x - cam.x, pose.z - cam.z)));
