@@ -1,0 +1,181 @@
+/**
+ * WQ3 H1c — the stable panel. At a village stable's gate a chip appears; tapping it opens a sheet with one row per
+ * stall (name, breed, age, the four care bars, whose horse) and buttons to lead your horse in (fee to the village) or
+ * take yours out. Commands go through `{ type: 'stable' }` (shared/world/stables.ts stableCommand), so the host decides.
+ */
+import type { Game, HorseState } from '@shared/types.ts';
+import { ARCHETYPES, horseAgeYears, horseIdentity, horseName, horseStage, type HorseStage } from '@shared/world/horse-life.ts';
+import { leadCandidate, STABLE, stableAtGate, stabledHorses, stableInBlock } from '@shared/world/stables.ts';
+import { L, esc, loc, memberName } from './text.ts';
+
+export interface StableUi {
+  update(game: Game): void;
+}
+
+const STAGE: Record<HorseStage, [string, string]> = {
+  foal: ['жеребёнок', 'foal'],
+  young: ['молодая', 'young'],
+  adult: ['взрослая', 'adult'],
+  senior: ['старшая', 'senior'],
+};
+
+/** Care values 0..100 of a horse (food from its hunger). */
+export function horseCare(game: Game, h: HorseState): { food: number; water: number; groom: number; rest: number } {
+  const c = horseIdentity(game.state, h).care;
+  const food = Math.max(0, Math.min(100, ((h.hunger ?? 100) / Math.max(1, h.maxHunger ?? 100)) * 100));
+  return { food, water: c.water, groom: c.groom, rest: c.rest };
+}
+
+function bar(label: string, v: number): string {
+  const p = Math.round(Math.max(0, Math.min(100, v)));
+  const tone = p < 30 ? 'low' : p < 65 ? 'mid' : 'ok';
+  return `<span class="tf-stable-bar ${tone}" title="${esc(label)} ${p}%"><i style="width:${p}%"></i><b>${esc(label)}</b></span>`;
+}
+
+function horseLine(game: Game, h: HorseState): string {
+  const id = horseIdentity(game.state, h);
+  const lang = loc();
+  const yrs = horseAgeYears(game.state, id);
+  const st = STAGE[horseStage(yrs)];
+  const c = horseCare(game, h);
+  return `<b>${esc(horseName(id, lang))}</b> <small>${esc(ARCHETYPES[id.arch][lang])} · ${Math.floor(yrs)} ${L('г.', 'y')} · ${L(st[0], st[1])}</small>
+    <span class="tf-stable-bars">${bar(L('еда', 'food'), c.food)}${bar(L('вода', 'water'), c.water)}${bar(L('уход', 'groom'), c.groom)}${bar(L('отдых', 'rest'), c.rest)}</span>`;
+}
+
+export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi {
+  const style = document.createElement('style');
+  style.textContent = `
+    #tf-stable-chip { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); background: #6b4f2e; border-color: #e0b87a; }
+    .tf-stable-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 4px; font-size: 14px; }
+    .tf-stable-row.empty { opacity: .6; }
+    .tf-stable-row small { opacity: .8; }
+    .tf-stable-row em { margin-left: auto; font-style: normal; opacity: .75; }
+    .tf-stable-row button { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid #e0b87a; background: #6b4f2e; color: #fff4e2; font-weight: 700; }
+    .tf-stable-bars { display: flex; gap: 4px; flex: 1 1 100%; }
+    .tf-stable-bar { position: relative; flex: 1; height: 16px; border-radius: 8px; background: rgba(255,255,255,.1); overflow: hidden; font-size: 11px; }
+    .tf-stable-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #7fb35a; }
+    .tf-stable-bar.mid i { background: #d1b04f; }
+    .tf-stable-bar.low i { background: #c86a4a; }
+    .tf-stable-bar b { position: relative; padding-left: 6px; font-weight: 600; line-height: 16px; text-shadow: 0 1px 2px #000; }
+    @media (max-width: 420px) { #tf-stable-chip { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 216px); } }
+  `;
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.id = 'tf-stable-chip';
+  chip.className = 'tf-site-chip';
+  chip.hidden = true;
+  const sheet = document.createElement('div');
+  sheet.id = 'tf-stable';
+  sheet.className = 'tf-site';
+  sheet.hidden = true;
+  sheet.setAttribute('role', 'dialog');
+  root.append(style, chip, sheet);
+
+  let open = false;
+  let sig = '';
+  let chipSig = '';
+
+  const close = (): void => {
+    open = false;
+    sheet.hidden = true;
+    sig = '';
+  };
+
+  chip.addEventListener('click', () => {
+    open = true;
+    sheet.hidden = false;
+    sig = '';
+    render(getGame());
+  });
+
+  sheet.addEventListener('click', (ev) => {
+    const el = (ev.target as HTMLElement).closest('[data-st]') as HTMLElement | null;
+    if (!el) return;
+    const act = el.dataset.st!;
+    if (act === 'x') return close();
+    const g = getGame();
+    if (act === 'in' || act === 'out') g.command({ type: 'stable', op: act, horseId: el.dataset.id });
+    sig = '';
+    render(g);
+  });
+
+  function render(g: Game): void {
+    if (!open) return;
+    const p = g.state.player.position;
+    const s = stableAtGate(g.state, p.x, p.z);
+    if (!s) return close();
+    const me = g.state.activeId;
+    const inside = stabledHorses(g.state, s);
+    const cand = leadCandidate(g.state, s);
+    const block = cand ? stableInBlock(g.state, s, cand) : null;
+    const next = [
+      s.id,
+      loc(),
+      g.state.coins ?? 0,
+      cand?.id ?? '',
+      block ?? '',
+      inside.map((h) => {
+        const c = horseCare(g, h);
+        return `${h.id}:${Math.round(c.food / 5)}${Math.round(c.water / 5)}${Math.round(c.groom / 5)}${Math.round(c.rest / 5)}`;
+      }).join(','),
+    ].join('|');
+    if (next === sig) return;
+    sig = next;
+    const rows: string[] = [];
+    for (let i = 0; i < s.cap; i++) {
+      const h = inside[i];
+      if (!h) {
+        rows.push(`<div class="tf-stable-row empty" data-stall="${i}">${L('Стойло', 'Stall')} ${i + 1} · ${L('свободно', 'free')}</div>`);
+        continue;
+      }
+      const owner = horseIdentity(g.state, h).owner;
+      const mine = owner === me;
+      rows.push(`<div class="tf-stable-row" data-stall="${i}" data-horse="${esc(h.id)}">${horseLine(g, h)}
+        <em>${esc(owner ? memberName(g.state, owner) : '—')}</em>
+        ${mine ? `<button type="button" data-st="out" data-id="${esc(h.id)}">${L('Вывести', 'Take out')}</button>` : ''}</div>`);
+    }
+    const why =
+      block === 'dismount'
+        ? L('сначала спешься', 'get down first')
+        : block === 'full'
+          ? L('мест нет', 'no free stall')
+          : block === 'fee'
+            ? L(`нужно ${STABLE.fee} монет`, `need ${STABLE.fee} coins`)
+            : '';
+    const candLine = cand
+      ? `<div class="tf-stable-row" data-cand="${esc(cand.id)}">${horseLine(g, cand)}</div>`
+      : `<p class="tf-site-muted">${L('Приведи свою лошадь к воротам (до 14 м).', 'Bring your horse to the gate (within 14 m).')}</p>`;
+    sheet.innerHTML = `
+      <div class="tf-site-head">
+        <h3>🐴 ${L('Конюшня', 'Stable')}</h3>
+        <span>${inside.length}/${s.cap}</span>
+        <button type="button" class="tf-site-x" data-st="x" aria-label="close">✕</button>
+      </div>
+      <div class="tf-site-scroll">
+        <p class="tf-site-muted">${L('В стойле лошадь поят, кормят сеном и чистят. Плата деревне', 'In a stall the horse gets water, hay and a brush. Fee to the village')}: ${STABLE.fee} ${L('монет', 'coins')}.</p>
+        <h4>${L('Стойла', 'Stalls')}</h4>
+        ${rows.join('')}
+        <h4>${L('Твоя лошадь рядом', 'Your horse nearby')}</h4>
+        ${candLine}
+      </div>
+      <div class="tf-site-foot">
+        <button type="button" class="tf-site-go" data-st="in" ${cand && !block ? `data-id="${esc(cand.id)}"` : 'disabled'} title="${esc(why)}">${L('Завести', 'Lead in')} · ${STABLE.fee} ${L('монет', 'coins')}${why ? ` (${why})` : ''}</button>
+      </div>`;
+  }
+
+  return {
+    update(g) {
+      const p = g.state.player.position;
+      const s = g.state.horseLife?.stables?.length ? stableAtGate(g.state, p.x, p.z) : null;
+      const show = !!s && !g.state.dialog;
+      const label = show ? `🐴 ${L('Конюшня', 'Stable')} ${stabledHorses(g.state, s!).length}/${s!.cap}` : '';
+      const cs = `${show}|${label}`;
+      if (cs !== chipSig) {
+        chipSig = cs;
+        chip.hidden = !show;
+        chip.textContent = label;
+      }
+      if (open) render(g);
+    },
+  };
+}

@@ -139,6 +139,56 @@ function toStall(state: GameState, s: StableRec, h: HorseState, heightAt: SiteEn
   h.yaw = p.yaw;
 }
 
+/** Your own horse near you that could be led into a stable (nearest first), or null. */
+export function leadCandidate(state: GameState, _s: StableRec, horseId?: string): HorseState | null {
+  const p = state.player.position;
+  const me = state.activeId;
+  const ids = horseLife(state).ids;
+  return (
+    state.horses
+      .filter((h) => (horseId === undefined || h.id === horseId) && h.tamed && horseIdentity(state, h).owner === me && !ids[h.id]!.stable && h.summoned !== false)
+      .map((h) => ({ h, d: Math.hypot(h.x - p.x, h.z - p.z) }))
+      .filter((x) => x.d <= STABLE.leadR)
+      .sort((a, b) => a.d - b.d)[0]?.h ?? null
+  );
+}
+
+/** Why `h` cannot go into `s` right now (null = it can). */
+export function stableInBlock(state: GameState, s: StableRec, h: HorseState): 'dismount' | 'full' | 'fee' | null {
+  if (state.player.mounted || h.mounted) return 'dismount';
+  if (stabledHorses(state, s).length >= s.cap) return 'full';
+  if ((state.coins ?? 0) < STABLE.fee) return 'fee';
+  return null;
+}
+
+function stableIn(state: GameState, events: GameEvent[], s: StableRec, h: HorseState, heightAt: SiteEnv['heightAt']): boolean {
+  const block = stableInBlock(state, s, h);
+  if (block) {
+    events.push({ type: 'toast', key: `toast.stable_${block}`, ...(block === 'dismount' ? {} : { args: { n: block === 'full' ? s.cap : STABLE.fee } }) });
+    return false;
+  }
+  const v = state.villages.find((q) => q.id === s.villageId);
+  state.coins -= STABLE.fee;
+  if (v) v.stock.coins = (v.stock.coins ?? 0) + STABLE.fee;
+  horseLife(state).ids[h.id]!.stable = s.id;
+  h.follow = 'stay';
+  toStall(state, s, h, heightAt);
+  events.push({ type: 'toast', key: 'toast.stable_in', args: { n: STABLE.fee } });
+  return true;
+}
+
+function stableOut(state: GameState, events: GameEvent[], s: StableRec, h: HorseState, heightAt: SiteEnv['heightAt']): boolean {
+  horseLife(state).ids[h.id]!.stable = null;
+  h.follow = 'follow';
+  const g = stableGate(s);
+  h.x = g.x;
+  h.z = g.z;
+  h.y = heightAt(g.x, g.z);
+  h.yaw = s.yaw;
+  events.push({ type: 'toast', key: 'toast.stable_out' });
+  return true;
+}
+
 /**
  * 'action' at a stable gate: lead your horse in, or take it out. Returns true when the player stood at a gate (the
  * action was used, with a toast either way).
@@ -147,50 +197,45 @@ export function stableAction(state: GameState, events: GameEvent[], heightAt: Si
   const p = state.player.position;
   const s = stableAtGate(state, p.x, p.z);
   if (!s) return false;
-  const me = state.activeId;
+  const mine = leadCandidate(state, s);
+  if (mine) {
+    stableIn(state, events, s, mine, heightAt);
+    return true;
+  }
   const ids = horseLife(state).ids;
   const inside = stabledHorses(state, s);
-  const mine = state.horses
-    .filter((h) => h.tamed && horseIdentity(state, h).owner === me && !ids[h.id]!.stable && h.summoned !== false)
-    .map((h) => ({ h, d: Math.hypot(h.x - p.x, h.z - p.z) }))
-    .filter((x) => x.d <= STABLE.leadR)
-    .sort((a, b) => a.d - b.d)[0]?.h;
-  if (mine) {
-    if (state.player.mounted || mine.mounted) {
-      events.push({ type: 'toast', key: 'toast.stable_dismount' });
-      return true;
-    }
-    if (inside.length >= s.cap) {
-      events.push({ type: 'toast', key: 'toast.stable_full', args: { n: s.cap } });
-      return true;
-    }
-    if ((state.coins ?? 0) < STABLE.fee) {
-      events.push({ type: 'toast', key: 'toast.stable_fee', args: { n: STABLE.fee } });
-      return true;
-    }
-    const v = state.villages.find((q) => q.id === s.villageId);
-    state.coins -= STABLE.fee;
-    if (v) v.stock.coins = (v.stock.coins ?? 0) + STABLE.fee;
-    ids[mine.id]!.stable = s.id;
-    mine.follow = 'stay';
-    toStall(state, s, mine, heightAt);
-    events.push({ type: 'toast', key: 'toast.stable_in', args: { n: STABLE.fee } });
-    return true;
-  }
-  const out = inside.find((h) => ids[h.id]!.owner === me);
-  if (out) {
-    ids[out.id]!.stable = null;
-    out.follow = 'follow';
-    const g = stableGate(s);
-    out.x = g.x;
-    out.z = g.z;
-    out.y = heightAt(g.x, g.z);
-    out.yaw = s.yaw;
-    events.push({ type: 'toast', key: 'toast.stable_out' });
-    return true;
-  }
+  const out = inside.find((h) => ids[h.id]!.owner === state.activeId);
+  if (out) return stableOut(state, events, s, out, heightAt);
   events.push({ type: 'toast', key: inside.length ? 'toast.stable_others' : 'toast.stable_nohorse' });
   return true;
+}
+
+/** H1c: the stable panel's buttons (chosen horse in / out at the gate you stand at). */
+export type StableCommand = { type: 'stable'; op: 'in' | 'out'; horseId?: string };
+
+export function stableCommand(state: GameState, cmd: StableCommand, events: GameEvent[], heightAt: SiteEnv['heightAt']): boolean {
+  const p = state.player.position;
+  const s = stableAtGate(state, p.x, p.z);
+  if (!s) return false;
+  const hid = typeof cmd.horseId === 'string' ? cmd.horseId : undefined;
+  if (cmd.op === 'in') {
+    const h = leadCandidate(state, s, hid);
+    if (!h) {
+      events.push({ type: 'toast', key: 'toast.stable_nohorse' });
+      return false;
+    }
+    return stableIn(state, events, s, h, heightAt);
+  }
+  if (cmd.op === 'out') {
+    const ids = horseLife(state).ids;
+    const h = stabledHorses(state, s).find((q) => ids[q.id]!.owner === state.activeId && (hid === undefined || q.id === hid));
+    if (!h) {
+      events.push({ type: 'toast', key: 'toast.stable_others' });
+      return false;
+    }
+    return stableOut(state, events, s, h, heightAt);
+  }
+  return false;
 }
 
 /** Per tick (host): stabled horses stay in their stalls and are looked after; the village is paid in food. */
