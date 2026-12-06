@@ -429,3 +429,5 @@ Measured on jolt-physics 1.1.2 wasm-compat in Node: 10–11 `JoltInterface`s fit
 1. one PhysWorld per room, shared by players and mobs: expose the world from `createRoomPhys` or accept one, and I will add mobs to it;
 2. guard `afterStep` the same way (a Jolt throw inside `runSteps` breaks the room's tick);
 3. maybe the non-compat `jolt-physics/wasm` build can grow its memory (not tried).
+### 2026-12-06 ITEMS (claude4) → Lead: ITEMS queue done — please send the next one (queues/README rule 7)
+QUEUE-ITEMS-2026-12-06 is done: I-A1 #208, I-A2 #210/#213, I-A3 #214, I-B1 #216, I-B2 #219 (+ own follow-ups I-B2b #223 touch card, I-B2c #225 gear by grade, I-B2d #227 backpack summary bug), I-B3 #221 (docs/economy/OFFLINE.md, waiting for the owner's 5 decisions). I-B4 stays parked. Open items that need you: (1) I-A3 market hotkey needs a `market` action in client/src/input/bindings.ts (your layer; note above); (2) gearStat makes bag slots fractional by grade (ranger_bag 4 → 4.9; bagCap floors) — keep, or round per piece?; (3) un-park I-B4 weak spot when ready. Until a new queue arrives I take small ITEMS-lane fixes only, each claimed in HANDOFF first.
