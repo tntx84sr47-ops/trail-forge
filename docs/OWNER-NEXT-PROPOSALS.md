@@ -46,15 +46,15 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 ## 5. Graphics → ArcheAge / Rust
 
-**Shipped G157 budgets.** **Shipped G163 `ultra`:** menu + `?q=ultra`; grass fade 150 m; tree near 210 m; rain 2200; contactShadow flag; shadow span 96; auto governor still caps at `high`.
+**Shipped G157 budgets.** **Shipped G163 `ultra`.** **Shipped G165 PBR:** tools/gear use ChatGPT T-27 `graphics-direction.json` materials via `render/gfx/materials.ts` (iron vs cloth contrast).
 
 **Serious next:**
-1. **Material pass** — PBR roughness/metal maps on cloth, iron tools, hide, bark.
-2. **Village / camp LODs** — mid 40 m, impostors 80 m; hero/gear full to 25 m.
-3. **Wetness + time-of-day** — rain darkens ground; golden/blue hour fog.
-4. **Post** — mild ACES tonemap + local contrast (not bloom spam).
+1. **Village / camp LODs** — mid 40 m, impostors 80 m; hero/gear full to 25 m (T-30 leftover).
+2. **Wetness + time-of-day** — rain darkens ground; golden/blue hour fog.
+3. **Post** — mild ACES tonemap + local contrast (not bloom spam).
+4. **Normal maps** — optional when LOD budget allows (still ChatGPT table `normalScale`).
 
-Studio charter: `docs/STUDIO.md` (investor mode).
+Studio: `docs/STUDIO.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`.
 
 ## Free iPhone (no Apple $99)
 

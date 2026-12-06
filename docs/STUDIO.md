@@ -29,10 +29,10 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 
 1. ~~G163 ultra~~ **DONE**
 2. ~~G164 diegetic audio spots~~ **DONE**
-3. **G165** PBR materials — *next*
-4. G166 Village/camp LODs
+3. ~~G165 PBR (ChatGPT T-27 table)~~ **DONE**
+4. **G166** Village/camp LODs — *next*
 5. G167 Wetness + time grade
 6. Horse hunger/stamina + Hardcore mount damage
 
-Ops: `docs/STUDIO-PLAYBOOK.md` · [Studio playbook canvas](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)  
-Graphics: [AA/Rust](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/305e12fc-965e-4217-8245-4c8e69dabc95) · Investor: [brief](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/df78a024-a77e-4631-b8ee-d3dccff47528)
+Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
+Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

@@ -1,17 +1,23 @@
 import * as THREE from 'three';
 import type { GearSlot } from '@shared/types.ts';
+import { matFor } from '../render/gfx/materials.ts'; // G165 ChatGPT T-27 materials
 
 /**
  * G161: worn equipment as readable body meshes (not wardrobe-only / not invisible).
  * Chunkier silhouettes so hat / vest / bag / boots / axe read at play camera distance.
  * Sockets live on the adult hero; callers clear + attach clones per equip change.
  */
-const MAT = new Map<string, THREE.MeshStandardMaterial>();
-const mat = (c: string, metal = 0, rough = 0.78) => {
-  const k = `${c}:${metal}:${rough}`;
-  let m = MAT.get(k);
-  if (!m) MAT.set(k, (m = new THREE.MeshStandardMaterial({ color: c, metalness: metal, roughness: rough })));
-  return m;
+const cloth = (c: string) => matFor('cloth', c);
+const leather = (c: string) => matFor('leather', c);
+const iron = (c: string) => matFor('iron', c);
+const wood = (c: string) => matFor('wood', c);
+/** Map legacy mat(color, metal, rough) onto T-27 kinds. */
+const mat = (c: string, metal = 0, _rough = 0.78) => {
+  if (metal >= 0.3) return iron(c);
+  if (c === CLOTH || c === CLOTH_DK) return cloth(c);
+  if (c === LINING) return cloth(c);
+  if (c === SOLE || c === BOOT) return wood(c);
+  return leather(c);
 };
 
 const CLOTH = '#5f84a8';

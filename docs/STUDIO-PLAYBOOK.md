@@ -106,6 +106,9 @@ IF BLOCKED:
 - Horse living mount: `shared/horse-aa.ts` (HP, bag 8/40kg, Dash, jump)
 - Gear on body: `client/src/actors/gear-meshes.ts` + hero sockets
 - Investor docs: `docs/STUDIO.md`, this playbook, canvases linked from STUDIO
+- **Also read:** `coord/OWNERSHIP.md` (ChatGPT/lead zones + hot files) and `docs/STUDIO-CHATGPT-SYNC.md` (what ChatGPT already delivered vs open)
+- Materials source of truth: `data/graphics-direction.json` → `client/src/render/gfx/materials.ts`
+- ChatGPT patches: zone files only + declared HOOKS; never re-apply superseded zips
 
 ---
 
@@ -133,14 +136,14 @@ Phase A ≈ landed (G147–G163). **We are in Phase B.**
 
 ## 8. Current ordered backlog (studio lead)
 
-1. **G164** Diegetic audio spots — fire ≤12 m, village ≤40 m, shore ≤20 m  
-2. **G165** PBR material pass (tools/hide/bark roughness)  
-3. **G166** Village/camp LODs  
+1. ~~G164~~ audio spots **DONE**  
+2. ~~G165~~ PBR from ChatGPT T-27 table **DONE / shipping**  
+3. **G166** Village/camp LODs (T-30 leftover)  
 4. **G167** Wetness + time grade  
 5. Horse hunger/stamina + Hardcore mount damage  
 6. Icon atlas / HUD shells (from older UI teardown)
 
-First free AI without a claim → take **#1**.
+First free AI without a claim → take **#3 G166**.
 
 ---
 

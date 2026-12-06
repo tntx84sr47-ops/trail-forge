@@ -645,6 +645,8 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-05 | Grok | Investor mode + G163 ultra DONE. docs/STUDIO.md north star (Rust×AA, PWA, lanes, phase exits). Ultra tier in menu/?q=ultra: farther grass/trees, contactShadow, graphics-direction ultra row; auto still caps high. vitest g163 + quality-g1.
 
-- 2026-12-05 | Grok | Studio playbook + G164 audio spots DONE. docs/STUDIO-PLAYBOOK.md = idiot-proof lanes/DONE/task-card; canvas Studio playbook. spotPlan fire≤12/village≤40/shore≤20 + spot-* bank + ambience. vitest g164. Next free AI: G165 PBR (claim via HANDOFF).
+- 2026-12-05 | Grok | Studio playbook + G164 audio spots DONE. docs/STUDIO-PLAYBOOK.md = idiot-proof lanes/DONE/task-card; canvas Studio playbook. spotPlan fire≤12/village≤40/shore≤20 + spot-* bank + ambience. vitest g164.
+
+- 2026-12-06 | Grok | ChatGPT spectrum sync + G165 PBR DONE. Read OWNERSHIP/QUEUE v4/INTEGRATION-CONTROL/T-27 materials; wrote docs/STUDIO-CHATGPT-SYNC.md; folded rules into playbook. Wired iron/wood/leather/cloth from graphics-direction into tool+gear meshes (`render/gfx/materials.ts`). vitest g165. Keep Three. Next: G166 village LODs (T-30 leftover). Suggestions: ChatGPT finish T-30 veg normals in gfx zone; do not re-apply old T-32/T-30 zip duplicates.
 
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.
