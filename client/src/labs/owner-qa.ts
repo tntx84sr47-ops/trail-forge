@@ -149,8 +149,14 @@ export function mountOwnerQa():void {
     status.id='tfqa-notice';dialog.append(status);
   }
   function hide():void{overlay.hidden=true;toggle.focus();}
-  function show():void{enabled=true;toggle.hidden=false;storageSet(ENABLED,'1');render();overlay.hidden=false;dialog.scrollTop=0;}
-  toggle.addEventListener('click',()=>overlay.hidden?show():hide());
+  function show():void{enabled=true;toggle.hidden=false;storageSet(ENABLED,'1');
+    // Leave the legacy Report panel so closing QA resumes the playable world.
+    const host=(window as unknown as {__tf?:{state?:{panel?:string|null};command?:(cmd:unknown)=>void}}).__tf;
+    if(host?.state?.panel==='report')host.command?.({type:'openPanel',panel:null});
+    render();overlay.hidden=false;dialog.scrollTop=0;}
+  toggle.addEventListener('pointerdown',(e)=>e.stopPropagation());
+  toggle.addEventListener('pointerup',(e)=>e.stopPropagation());
+  toggle.addEventListener('click',(e)=>{e.stopPropagation();overlay.hidden?show():hide();});
   overlay.addEventListener('pointerdown',e=>e.stopPropagation());
   overlay.addEventListener('pointerup',e=>e.stopPropagation());
   overlay.addEventListener('click',e=>e.stopPropagation());
