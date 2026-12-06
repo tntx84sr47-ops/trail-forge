@@ -154,7 +154,10 @@ export class MobRender {
       this.views.delete(uid);
     }
     this.field.update(state, dt);
-    this.shots.update(state, dt);
+    this.shots.update(state, dt, (uid) => {
+      const g = this.views.get(uid)?.group;
+      return g ? { x: g.position.x, y: g.position.y, z: g.position.z, yaw: g.rotation.y } : null;
+    });
     for (const c of this.waitVoices.tick(mobs, dt, gentle(state))) {
       if (isA3(c.id)) a3Player.play(c.id, { position: { x: c.x, y: this.heightAt(c.x, c.z) + 0.6, z: c.z }, gain: WAIT_GAIN });
     }

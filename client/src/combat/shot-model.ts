@@ -5,8 +5,10 @@
  * - every projectile in `state.projectiles` is drawn along its flight (dart, arrow, bolt, stone, net), nose along the
  *   velocity;
  * - darts / arrows / bolts that end in a tree trunk (rules `fx stick`, ballistics.ts trunkHit) or in the ground stay
- *   stuck there for STUCK_SEC at their flight angle, then fade; nothing ever sticks in a creature (Family stays gentle:
- *   a calmed animal walks off clean);
+ *   stuck there for STUCK_SEC at their flight angle, then fade; nothing ever sticks in a creature in Family / Classic
+ *   (a calmed animal walks off clean);
+ * - C-B2c, Hardcore only (adults): a shaft that hits a creature, an animal or a boss sticks in its body for BODY_SEC,
+ *   moves with it (kept in the creature's own frame) and drops off when it is gone; never in a person;
  * - cosmetic only: never fed back into the rules.
  * C-B2b: a shot is drawn on its exact arc (shared ballistics `flight`) from its last sample, so it flies smoothly between
  * samples: local ticks come at 20 Hz against 60 fps, room frames at 4 Hz (a 20 m/s dart used to jump 5 m per frame on
@@ -51,8 +53,27 @@ export interface Stuck {
   pitch: number;
   /** Seconds since it stuck; it fades out over the last FADE_SEC. */
   age: number;
-  where: 'tree' | 'ground';
+  where: 'tree' | 'ground' | 'body';
+  /** C-B2c, where = 'body': the creature, and the nose tip / heading in its own frame (forward, right, up; yaw off). */
+  uid?: string;
+  lf?: number;
+  lr?: number;
+  ly?: number;
+  lyaw?: number;
 }
+
+/** C-B2c: the creature a shot hit (for a shaft to stick in, Hardcore only). `r` body radius, `h` body height (m). */
+export interface Creature {
+  uid: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  r: number;
+  h: number;
+}
+/** Seconds a shaft stays in a creature's body before it drops off (shorter than in wood). */
+export const BODY_SEC = 5;
 
 export const STUCK_SEC = 8;
 export const FADE_SEC = 1.5;
@@ -96,8 +117,35 @@ function sunk(kind: ShotKind, x: number, y: number, z: number, yaw: number, pitc
   return { kind, x: x + Math.sin(yaw) * c * SINK, y: y + Math.sin(pitch) * SINK, z: z + Math.cos(yaw) * c * SINK, yaw, pitch, age: 0, where };
 }
 
+/**
+ * C-B2c: a shaft last drawn at `l` hit creature `c`: its nose goes onto the body (radius r·0.85 from the centre, toward
+ * where the shot came in, height kept within the body), SINK deep, and is stored in the creature's frame.
+ */
+function inBody(kind: ShotKind, l: { x: number; y: number; z: number; yaw: number; pitch: number }, c: Creature): Stuck {
+  let dx = l.x - c.x;
+  let dz = l.z - c.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 1e-3) {
+    // came in dead centre: put it on the side facing the shooter (against the flight)
+    dx = -Math.sin(l.yaw);
+    dz = -Math.cos(l.yaw);
+  } else {
+    dx /= d;
+    dz /= d;
+  }
+  const rr = c.r * 0.85 - SINK;
+  const wx = dx * rr;
+  const wz = dz * rr;
+  const sn = Math.sin(c.yaw), cs = Math.cos(c.yaw);
+  const ly = Math.max(c.h * 0.3, Math.min(c.h * 0.85, l.y - c.y));
+  return {
+    kind, x: c.x + wx, y: c.y + ly, z: c.z + wz, yaw: l.yaw, pitch: l.pitch, age: 0, where: 'body', uid: c.uid,
+    lf: wx * sn + wz * cs, lr: wx * cs - wz * sn, ly, lyaw: l.yaw - c.yaw,
+  };
+}
+
 /** For tests / e2e (`__tfB1.shots`): shots seen in flight and shafts left stuck, by place. */
-export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
+export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, body: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
 
 export class ShotModel {
   readonly flying: ShotPose[] = [];
@@ -114,9 +162,19 @@ export class ShotModel {
 
   /**
    * Once per frame with the live projectiles. `creatureNear(x, z)`: a creature or animal within reach of that spot
-   * (the shot hit it: nothing sticks). `wind`: state.wind (the arc between samples bends like the rules' one).
+   * (the shot hit it), as true or as the Creature itself. `wind`: state.wind (the arc between samples bends like the
+   * rules' one). C-B2c: `bodies` (Hardcore) lets a shaft stick in the Creature it hit; `bodyAt(uid)` is where that
+   * creature is now (null = gone: the shaft drops).
    */
-  update(shots: readonly ShotLike[], dt: number, heightAt: (x: number, z: number) => number, creatureNear: (x: number, z: number) => boolean, wind = 0): void {
+  update(
+    shots: readonly ShotLike[],
+    dt: number,
+    heightAt: (x: number, z: number) => number,
+    creatureNear: (x: number, z: number) => boolean | Creature | null,
+    wind = 0,
+    bodies = false,
+    bodyAt: (uid: string) => Creature | null = () => null,
+  ): void {
     this.flying.length = 0;
     this.seen.clear();
     for (const p of shots) {
@@ -157,18 +215,39 @@ export class ShotModel {
         continue;
       }
       const g = heightAt(l.x, l.z);
-      if (l.y - g > 0.9 || creatureNear(l.x, l.z)) continue; // ran out of flight in the air, or hit a creature
+      const hit = creatureNear(l.x, l.z);
+      if (hit && bodies && typeof hit === 'object') {
+        this.add(inBody(l.kind, l, hit));
+        continue;
+      }
+      if (l.y - g > 0.9 || hit) continue; // ran out of flight in the air, or hit a creature
       const pitch = Math.min(l.pitch, -0.35); // shafts land nose-down
       this.add(sunk(l.kind, l.x, g, l.z, l.yaw, pitch, 'ground'));
     }
     for (const e of this.pending) e.ttl -= dt;
     this.pending = this.pending.filter((e) => e.ttl > 0);
     for (const s of this.stuck) s.age += dt;
+    // C-B2c: shafts in a body follow it; they drop off after BODY_SEC, when it is gone, or once Hardcore is off
+    for (let i = this.stuck.length - 1; i >= 0; i--) {
+      const s = this.stuck[i]!;
+      if (s.where !== 'body') continue;
+      const c = bodies && s.age < BODY_SEC ? bodyAt(s.uid!) : null;
+      if (!c) {
+        this.stuck.splice(i, 1);
+        continue;
+      }
+      const sn = Math.sin(c.yaw), cs = Math.cos(c.yaw);
+      s.x = c.x + s.lf! * sn + s.lr! * cs;
+      s.z = c.z + s.lf! * cs - s.lr! * sn;
+      s.y = c.y + s.ly!;
+      s.yaw = c.yaw + s.lyaw!;
+    }
     while (this.stuck.length && this.stuck[0]!.age > STUCK_SEC) this.stuck.shift();
   }
 
-  /** 1 → 0 over the last FADE_SEC of a stuck shaft. */
+  /** 1 → 0 over the last FADE_SEC of a stuck shaft (a body shaft: over the last 0.5 s of BODY_SEC). */
   static fade(s: Stuck): number {
+    if (s.where === 'body') return Math.max(0, Math.min(1, (BODY_SEC - s.age) / 0.5));
     return Math.max(0, Math.min(1, (STUCK_SEC - s.age) / FADE_SEC));
   }
 

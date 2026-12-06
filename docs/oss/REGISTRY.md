@@ -86,3 +86,5 @@
 | 2026-12-06 | ITEMS | stable supplies: which items a stable takes (I-H1) | — (a table of our own HORSE_FODDER and water skin values) | — | 0 new | REJECT (nothing to adopt) | a 2-row lookup over our own data; no library fits |
 | 2026-12-06 | WORLD | lake shoreline for croc beds | (none) own ray march along heightAt per direction, 720 cached directions | n/a | 0 | REJECT | navmesh/edge-extraction libraries (recast-navigation-js, marching squares) would be heavier than a 1D march over the existing heightAt; same result on server and client |
 | 2026-12-06 | ITEMS | phone polish of the Backpack window (I-C1a) | — (one CSS rule in our own panel stylesheet) | — | 0 new | REJECT (nothing to adopt) | layout fix, no library |
+
+| 2026-12-06 | COMBAT | projectiles stuck in moving bodies (C-B2c) | three.js Object3D.attach (already a dependency) | MIT | 0 | READ | re-parenting the shaft to the creature view would follow bones for free, but creature views are merged shader meshes and the model must stay pure for root tests; a local-frame offset does the same in 10 lines |
