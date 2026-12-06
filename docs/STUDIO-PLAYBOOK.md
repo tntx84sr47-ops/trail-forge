@@ -244,7 +244,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 101. ~~G290~~ build place presence gain **DONE**  
 102. ~~G291~~ phone fs-tip CSS **DONE**  
 103. ~~G292~~ travel presence gain **DONE**  
-104. **G293** next Phase D polish — next
+104. ~~G293~~ door/chest presence gain **DONE**  
+105. **G294** next Phase D polish — next
 
 ---
 

@@ -904,3 +904,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G291 DONE. Phone ≤420px .tf-fs-tip compact. vitest g291. Next: G292.
 
 - 2026-12-06 | Grok | G292 DONE. travel soundGain 0.9. vitest g292. Next: G293.
+
+- 2026-12-06 | Grok | G293 DONE. door/chest soundGain 0.88. vitest g293. Next: G294.
