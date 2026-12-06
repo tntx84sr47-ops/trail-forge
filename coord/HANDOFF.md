@@ -880,3 +880,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G279 DONE. Phone ≤420px .g6-explorer tiles. vitest g279. Next: G280.
 
 - 2026-12-06 | Grok | G280 DONE. craft soundGain 0.9. vitest g280. Next: G281.
+
+- 2026-12-06 | Grok | G281 DONE. tree-fall soundGain 0.9. vitest g281. Next: G282.
