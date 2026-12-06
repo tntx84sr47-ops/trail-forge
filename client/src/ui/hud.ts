@@ -1,5 +1,6 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
+import { installQaTester } from './qa-tester.ts';
 import { exchangeOf } from '@shared/market.ts';
 import {
   clampToMinimapEdge,
@@ -1061,6 +1062,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   // ==== GROK:ruNick end ====
   // ==== LEAD begin ====
   installTouchRescue(); // buttons tapped while another finger holds the stick
+  installQaTester(parent, game, { sha: typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev', version: typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0' }); // in-game QA button
   // ==== LEAD end ====
   // A double tap on a window's ✕ must not leak its second tap to the HUD button under the ✕.
   let panelClosedAt = -1e9;
