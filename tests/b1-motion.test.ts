@@ -307,4 +307,9 @@ describe('OD-2b body motion', () => {
       expect(eel.yawMax - eel.yawMin).toBeGreaterThan(0.2);
     });
   });
+
+  it('stage 6: every ground a boss can step on has an existing realistic hoof sound (no new sound files)', async () => {
+    const { SOUNDS } = await import('../client/src/audio/bank.ts');
+    for (const surf of ['grass', 'sand', 'stone', 'wood', 'water', 'mud']) expect(Object.prototype.hasOwnProperty.call(SOUNDS, `hoof-${surf}`), surf).toBe(true);
+  });
 });

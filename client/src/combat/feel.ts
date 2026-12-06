@@ -165,6 +165,8 @@ let shakeFn: ((amp: number, dur: number) => void) | null = null;
 export const feelStats = {
   /** OD-2b: boss dust puffs (footfalls, ground strikes). */
   dust: 0,
+  /** OD-2b: boss footfall sounds played. */
+  steps: 0,
   shakes: 0,
   reactions: 0,
   telegraphs: 0,
