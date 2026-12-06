@@ -1586,3 +1586,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G631 DONE. ui-toast / default SFX floor 0.84. vitest g631. Next: G632.
 
 - 2026-12-06 | Grok | G632 DONE. tele-* soundGain 0.92. vitest g632. Next: G633.
+
+- 2026-12-06 | Grok | G633 DONE. Phone tf-book-chip compact. vitest g633. Next: G634.
+
+- 2026-12-06 | Grok | G634 DONE. Phone hint-k contrast. vitest g634. Next: G635.
+
+- 2026-12-06 | Grok | G635 DONE. Phone skill-ico .gi compact. vitest g635. Next: G636.
+
+- 2026-12-06 | Grok | G636 DONE. Phone toast-item .gi larger. vitest g636. Next: G637.
+
+- 2026-12-06 | Grok | G637 DONE. Phone cs-tile .cs-ico denser. vitest g637. Next: G638.
+
+- 2026-12-06 | Grok | G638 DONE. roof-rain/spot-village soundGain 0.8. vitest g638. Next: G639.
+
+- 2026-12-06 | Grok | G639 DONE. spot-shore/fire soundGain 0.78. vitest g639. Next: G640.
+
+- 2026-12-06 | Grok | G640 DONE. bed floor 0.78 / cicadas 0.82. vitest g640. Next: G641.
+
+- 2026-12-06 | Grok | G641 DONE. music-melody/percussion soundGain 0.74. vitest g641. Next: G642.
+
+- 2026-12-06 | Grok | G642 DONE. thunder 0.6 / heartbeat 0.52. vitest g642. Next: G643.

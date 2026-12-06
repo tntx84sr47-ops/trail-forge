@@ -70,10 +70,10 @@ export function soundPriority(n:SoundName):number {
 }
 export function soundGain(n:SoundName):number {
   // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
-  // G345/G480/G522/G570/G600/G622: low-HP heartbeat presence under compressor (still soft)
-  if(n==='low-hp-heartbeat')return .5;
-  // G342/G481/G521/G570/G600/G622: thunder sting presence under compressor
-  if(n==='thunder')return .58;
+  // G345/G480/G522/G570/G600/G622/G642: low-HP heartbeat presence under compressor (still soft)
+  if(n==='low-hp-heartbeat')return .52;
+  // G342/G481/G521/G570/G600/G622/G642: thunder sting presence under compressor
+  if(n==='thunder')return .6;
   // G479/G561: horse dash whoosh presence
   if(n==='horse-dash')return .94;
   // G299/G478/G520/G569/G632: telegraph stings a notch louder for phone combat readability
@@ -140,20 +140,20 @@ export function soundGain(n:SoundName):number {
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .94;
   // G314/G497/G581: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .94;
-  // G315/G498/G531/G608: roof rain ambience presence under compressor
-  if(n==='roof-rain')return .78;
-  // G351/G531/G608: village spot a notch above other diegetic spots
-  if(n==='spot-village')return .78;
-  // G394/G538/G609: shore spot a notch above generic diegetic spots
-  if(n==='spot-shore')return .76;
-  // G404/G538/G609: campfire spot a notch above generic diegetic spots
-  if(n==='spot-fire')return .76;
+  // G315/G498/G531/G608/G638: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .8;
+  // G351/G531/G608/G638: village spot a notch above other diegetic spots
+  if(n==='spot-village')return .8;
+  // G394/G538/G609/G639: shore spot a notch above generic diegetic spots
+  if(n==='spot-shore')return .78;
+  // G404/G538/G609/G639: campfire spot a notch above generic diegetic spots
+  if(n==='spot-fire')return .78;
   // G318/G550/G628: diegetic spot ambience presence under compressor
   if(n.startsWith('spot-'))return .72;
-  // G460/G539/G551/G618: bed cicadas a notch above bed-night floor
-  if(n==='bed-cicadas')return .8;
-  // G319/G551/G618: night bed cicada/chirp presence under compressor
-  if(n.startsWith('bed-'))return .76;
+  // G460/G539/G551/G618/G640: bed cicadas a notch above bed-night floor
+  if(n==='bed-cicadas')return .82;
+  // G319/G551/G618/G640: night bed cicada/chirp presence under compressor
+  if(n.startsWith('bed-'))return .78;
   // G352/G541/G601: tension pad above day/night pads for combat readability
   if(n==='music-pad-tension')return .66;
   // G359/G548/G602: warm/sunset pads a notch above day floor
@@ -164,8 +164,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-pad-night')return .62;
   // G453/G549/G602: day pad a hair above generic pad floor (travel readability)
   if(n==='music-pad-day')return .6;
-  // G320/G482/G530/G568/G621: music melody / percussion above pad floor
-  if(n==='music-melody'||n==='music-percussion')return .72;
+  // G320/G482/G530/G568/G621/G641: music melody / percussion above pad floor
+  if(n==='music-melody'||n==='music-percussion')return .74;
   // G353/G542/G610: fear call above fauna floor
   if(n==='animal-fear')return .82;
   // G380/G542/G610: wolf howl above fauna floor (night travel fantasy)

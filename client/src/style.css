@@ -230,6 +230,10 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
   .hint-line + .hint-line { margin-top: 2px; }
 }
 .hint-k { opacity: .72; margin-right: 4px; font-weight: 700; }
+/* G634: phone — hint key label contrast in thought cloud */
+@media (max-width: 420px) {
+  .hint-k { opacity: .85; }
+}
 .hint-craft {
   pointer-events: auto; display: inline-flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; margin: 0 2px; padding: 0; border: 1px solid rgba(0,0,0,.15);
@@ -1691,6 +1695,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
   .craft-sheet .cs-make { min-height: 48px; font-size: 16px; }
   .craft-sheet .cs-tab { min-height: 40px; }
 }
+/* G637: phone — craft tile icon denser in cloud sheets */
+@media (max-width: 420px) {
+  .craft-sheet .cs-tile .cs-ico { font-size: 24px; }
+}
 
 /* craft-in-progress chip on the HUD 🔨 button when the menu is closed */
 .icon-btn[data-act="craft"] { position: relative; overflow: visible; }
@@ -1720,6 +1728,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .cell .gi { width: 30px; height: 30px; display: block; margin: 0 auto 2px; }
 .hb .gi { width: 28px; height: 28px; vertical-align: middle; }
 .toast-item .gi { width: 1.3em; height: 1.3em; }
+/* G636: phone — toast glyph a notch larger for glanceability */
+@media (max-width: 420px) {
+  .toast-item .gi { width: 1.45em; height: 1.45em; }
+}
 .icon-btn .gi { width: 28px; height: 28px; vertical-align: middle; }
 .cs-make .gi, .cs-goal .gi, .cs-map .gi { width: 22px; height: 22px; vertical-align: middle; }
 .craft-chip .gi { width: 16px; height: 16px; }
@@ -1752,6 +1764,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 }
 .craft-sheet .cs-make:not(:disabled):active { transform: translateY(2px) scale(.98); }
 .skill-ico .gi { width: 44px; height: 44px; }
+/* G635: phone — skill icon glyph compact */
+@media (max-width: 420px) {
+  .skill-ico .gi { width: 36px; height: 36px; }
+}
 
 .menu.title {
   background: linear-gradient(180deg, rgba(5,8,6,.15), rgba(5,8,6,.55)), var(--art-title) center / cover no-repeat, #0b1210;

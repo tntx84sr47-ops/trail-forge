@@ -584,7 +584,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 441. ~~G630~~ animal floor presence **DONE**  
 442. ~~G631~~ ui-toast floor presence **DONE**  
 443. ~~G632~~ telegraph presence **DONE**  
-444. **G633** next Phase D polish — next
+444. ~~G633~~ phone tf-book-chip CSS **DONE**  
+445. ~~G634~~ phone hint-k CSS **DONE**  
+446. ~~G635~~ phone skill-ico CSS **DONE**  
+447. ~~G636~~ phone toast-gi CSS **DONE**  
+448. ~~G637~~ phone cs-tile ico CSS **DONE**  
+449. ~~G638~~ roof/village presence **DONE**  
+450. ~~G639~~ shore/fire presence **DONE**  
+451. ~~G640~~ bed floor presence **DONE**  
+452. ~~G641~~ music lead presence **DONE**  
+453. ~~G642~~ thunder/heartbeat presence **DONE**  
+454. **G643** next Phase D polish — next
 
 ---
 
