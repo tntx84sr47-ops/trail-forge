@@ -175,20 +175,24 @@ test('T29-drops: a tree hit drops a pile, the bag only grows when the player wal
   expect(away.piles).toContain(first.drop.id);
   expect(away.wood).toBe(setup.wood);
 
-  // Walk onto it: the pile is gone and the bag grew by exactly its quantity.
-  await page.evaluate((d) => {
+  // Walk onto it: the pile is gone and the bag grew by exactly its quantity. ITEMS I-B1: piles are physical (tossed out of the
+  // tree, they settle ~2 m away; later piles of the same item that land next to it merge in), so walk to where the pile lies NOW
+  // and expect its current quantity.
+  const qty = await page.evaluate((id) => {
     const t = (window as unknown as { __tf: TF }).__tf;
+    const d = t.state.drops.find((x: { id: string }) => x.id === id) as { x: number; z: number; qty: number };
     t.state.player.position.x = d.x;
     t.state.player.position.z = d.z;
     t.state.player.position.y = t.game.heightAt(d.x, d.z) + 0.1;
-  }, first.drop);
+    return d.qty;
+  }, first.drop.id);
   await page.waitForFunction(
     (id) => !(window as unknown as { __tf: TF }).__tf.state.drops?.some((x: { id: string }) => x.id === id),
     first.drop.id,
     { timeout: 10_000 },
   );
   const woodEnd = await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.state.inventory.find((i: { id: string }) => i.id === 'wood')?.qty ?? 0);
-  expect(woodEnd).toBe(setup.wood + first.drop.qty);
+  expect(woodEnd).toBe(setup.wood + qty);
   await browser.close();
 });
 
