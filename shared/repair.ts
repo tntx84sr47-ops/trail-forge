@@ -24,6 +24,7 @@ import { unlockFromBuilds } from './craft.ts';
 import { craftCancel, craftEnqueue, craftMove } from './craft-queue.ts';
 import { horseBagPutItems, horseBagTakeItems, horseFeedItems, migrateSaddlebags } from './horse-feed.ts';
 import { upgradeTool } from './tool-upgrade.ts';
+import { tackOff, tackOn, tackTick } from './horse-tack.ts';
 import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
 import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
@@ -592,6 +593,10 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return horseBagPutItems(state, cmd.item, cmd.qty, env.events); // IQ1b saddlebag in the player's kg
     case 'horseBagTake':
       return horseBagTakeItems(state, cmd.item, cmd.qty, env.events);
+    case 'horseTackOn':
+      return tackOn(state, cmd.item, env.events); // IQ3 stage 1 horse tack
+    case 'horseTackOff':
+      return tackOff(state, cmd.slot, env.events);
     case 'upgradeTool':
       return upgradeTool(state, cmd.tool, env.events, benchInReach); // IQ2 stage 2: atomic, workbench from level 3
     case 'equip': {
@@ -690,6 +695,7 @@ export function itemsTick(state: GameState, dt: number, events: GameEvent[]): vo
     if (rank[ld] > rank[r.load ?? 'light']) events.push({ type: 'toast', key: ld === 'over' ? 'toast.load_over' : 'toast.load_heavy' });
     r.load = ld;
   }
+  tackTick(state, dt); // IQ3: horse blanket (slower hunger, faster stamina)
   const d = Math.hypot(p.position.x - r.x, p.position.z - r.z);
   r.x = p.position.x;
   r.z = p.position.z;

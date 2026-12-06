@@ -449,6 +449,16 @@
       "id": "iron_sheet",
       "icon": "🔲",
       "stack": 40
+    },
+    "pack_saddle": {
+      "id": "pack_saddle",
+      "icon": "🧺",
+      "stack": 1
+    },
+    "horse_blanket": {
+      "id": "horse_blanket",
+      "icon": "🧣",
+      "stack": 1
     }
   }
 }

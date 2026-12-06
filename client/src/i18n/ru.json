@@ -1577,5 +1577,22 @@
   "items.upgrade": "Улучшить до уровня {lv}",
   "items.upgrade_max": "Высший уровень",
   "toast.upgrade_bench": "Улучшать инструмент выше 2-го уровня можно только у верстака",
-  "toast.upgrade_bench.kid": "Нужен верстак рядом"
+  "toast.upgrade_bench.kid": "Нужен верстак рядом",
+  "item.pack_saddle": "Вьючное седло",
+  "item.horse_blanket": "Попона",
+  "craft.desc.pack_saddle": "Деревянная рама с парусиновыми сумами: лошадь несёт 12 ячеек и 70 кг вместо 8 и 40.",
+  "craft.desc.horse_blanket": "Шерстяная попона под седло: лошадь медленнее голодает и быстрее восстанавливает силы.",
+  "items.tack_on": "Надеть на лошадь",
+  "items.tack_off": "Снять",
+  "items.tack_title": "Снаряжение лошади",
+  "toast.tack_on": "{item} теперь на лошади",
+  "toast.tack_off": "{item} снова в рюкзаке",
+  "toast.tack_near": "Подойдите к своей лошади (спешившись)",
+  "toast.tack_has": "На лошади уже есть такое",
+  "toast.tack_unload": "Сначала разгрузите сумы: без вьючного седла в них 8 ячеек и 40 кг",
+  "toast.tack_on.kid": "{item} на лошадке!",
+  "toast.tack_off.kid": "{item} в рюкзаке",
+  "toast.tack_near.kid": "Подойди к лошадке",
+  "toast.tack_has.kid": "Это уже на лошадке",
+  "toast.tack_unload.kid": "Сначала вынь вещи из сумки лошадки"
 }

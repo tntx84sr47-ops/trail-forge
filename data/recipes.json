@@ -824,5 +824,41 @@
       "unlock": "furnace",
       "cat": "materials"
     }
+  },
+  {
+    "id": "craft_pack_saddle",
+    "output": "pack_saddle",
+    "qty": 1,
+    "cost": {
+      "plank": 4,
+      "strap": 4,
+      "canvas": 2,
+      "rivet": 6,
+      "iron_rod": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 10,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "tools"
+    }
+  },
+  {
+    "id": "craft_horse_blanket",
+    "output": "horse_blanket",
+    "qty": 1,
+    "cost": {
+      "cloth": 4,
+      "thread": 3,
+      "strap": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 8,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "tools"
+    }
   }
 ]

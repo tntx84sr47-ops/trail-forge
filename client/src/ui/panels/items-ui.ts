@@ -10,6 +10,8 @@ import { GEAR, ITEMS, RECIPES, type Recipe } from '@shared/data.ts';
 import { QUALITY_GEAR, GRADE_EFFECT, cumulative, sgOf, sgSpec, sidegradesOf, type Grade, type Sidegrade } from '@shared/quality.ts';
 import { benchInReach, craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
 import { upgradeQuote } from '@shared/tool-upgrade.ts';
+import { horseInReach, isTackItem, tackOf, TACK_SLOTS } from '@shared/horse-tack.ts';
+import { tamedHorse } from '@shared/horse-aa.ts';
 import { levelPower, requiredXp } from '@shared/progression.ts';
 import { carryCapacity } from '@shared/weight.ts';
 import { canResell, resaleQuote, traderNear } from '@shared/resale.ts';
@@ -71,7 +73,7 @@ const nm = (id: string) => t('item.' + id);
 
 /** Extra lines for the bag's selected-item card: grade frame + name, durability bar, maker, and the three action buttons. */
 export function itemsCard(sel: InvStack | undefined, st: GameState): string {
-  const general = `<div class="ix-btns" data-items-general><button type="button" data-items-repair="">🔧 ${esc(t('items.repair'))}</button><button type="button" data-items-odds>${esc(t('items.details'))}</button></div>`;
+  const general = `<div class="ix-btns" data-items-general><button type="button" data-items-repair="">🔧 ${esc(t('items.repair'))}</button><button type="button" data-items-odds>${esc(t('items.details'))}</button></div>${tackHtml(sel, st)}`;
   // I9: graded vegetables (crop grade + eat that grade), charcoal as fertilizer next to a growing plot
   if (sel?.id === CROP_ITEM) return cropCard(sel);
   if (sel?.id === FERTILIZER && fertTarget(st).plot)
@@ -94,6 +96,24 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
     <div class="ix-btns">${rep}${cmp}${refit}${sell}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
     ${upgradeHtml(sel, st)}
   </div>`;
+}
+
+/**
+ * IQ3 stage 1: horse tack. A selected pack saddle / blanket gets "Put on the horse"; what the horse wears is listed with
+ * "Take off". Both need your horse next to you, on foot (disabled with the reason otherwise).
+ */
+function tackHtml(sel: InvStack | undefined, st: GameState): string {
+  const h = tamedHorse(st);
+  if (!h) return '';
+  const near = !!horseInReach(st);
+  const off = near ? '' : 'disabled';
+  const worn = Object.entries(tackOf(h)).map(
+    ([slot, id]) => `<span class="ix-cost">${itemIcon({ id, qty: 1 } as InvStack, 24)} ${esc(nm(id!))}</span><button type="button" data-items-tackoff="${slot}" ${off}>${esc(t('items.tack_off'))}</button>`,
+  );
+  const on = sel && isTackItem(sel.id) && !tackOf(h)[TACK_SLOTS[sel.id]] ? `<button type="button" data-items-tackon="${esc(sel.id)}" ${off}>🐴 ${esc(t('items.tack_on'))}</button>` : '';
+  if (!worn.length && !on) return '';
+  const why = near ? '' : `<small>${esc(t('toast.tack_near'))}</small>`;
+  return `<div class="ix-up" data-items-tack><b>${esc(t('items.tack_title'))}</b>${on}${worn.join('')}${why}</div>`;
 }
 
 /** IQ2 stage 2: a gather tool's next level — cost (missing parts in red) and the Upgrade button; levels 3+ at a workbench. */
@@ -295,7 +315,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   };
 
   root.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok],[data-items-refit],[data-items-refit-ok],[data-items-eat],[data-items-fert],[data-items-upgrade]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('[data-items-repair],[data-items-compare],[data-items-odds],[data-items-close],[data-rp-target],[data-rp-confirm],[data-items-sell],[data-items-sell-ok],[data-items-refit],[data-items-refit-ok],[data-items-eat],[data-items-fert],[data-items-upgrade],[data-items-tackon],[data-items-tackoff]') as HTMLElement | null;
     if (!el) {
       if (e.target === ov) close();
       return;
@@ -309,6 +329,8 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     else if (el.dataset.itemsEat !== undefined) getGame().command({ type: 'eatCrop', g: Number(el.dataset.itemsEat) } as never);
     else if (el.dataset.itemsFert !== undefined) getGame().command({ type: 'farmFertilize' } as never);
     else if (el.dataset.itemsUpgrade) getGame().command({ type: 'upgradeTool', tool: el.dataset.itemsUpgrade } as never);
+    else if (el.dataset.itemsTackon) getGame().command({ type: 'horseTackOn', item: el.dataset.itemsTackon } as never);
+    else if (el.dataset.itemsTackoff) getGame().command({ type: 'horseTackOff', slot: el.dataset.itemsTackoff } as never);
     else if (el.dataset.itemsRefitOk) {
       const [uid, sg] = el.dataset.itemsRefitOk.split('|');
       getGame().command({ type: 'itemRefit', uid, sg: sg || null, txId: sellTx() } as never);

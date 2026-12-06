@@ -17,6 +17,7 @@ const W: Record<string, number> = {
   cloth_hat: 0.2, hide_vest: 1.5, hide_pants: 1, leather_gloves: 0.3, trail_boots: 1, ranger_bag: 1, saddle: 6, repair_kit: 0.8,
   thread: 0.02, strap: 0.15, resin: 0.4, waxed_leather: 0.65, canvas: 0.5, rivet: 0.02, // IQ2 I1 processed materials
   iron_rod: 0.5, iron_sheet: 2.2, // IQ2 stage 2 tool parts
+  pack_saddle: 9, horse_blanket: 2.5, // IQ3 stage 1 horse tack (carried in the bag; on the horse it weighs nothing for the player)
   waxed_boots: 1.1, canvas_coat: 1.2, field_hat: 0.25, work_gloves: 0.35, canvas_pack: 1.4, // IQ2 I1 tier-2 gear
 };
 /** Explicit weights (audit: every item id in data/items.json must be listed; tests/items-e1 checks it). */

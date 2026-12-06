@@ -60,6 +60,18 @@ level. Now the take is all-or-nothing, and levels 3+ need a working workbench in
 | 4 | 3 iron rod, 1 iron sheet, 8 rivet, 3 strap, 5 hide |
 | 5 | 4 iron rod, 2 iron sheet, 16 rivet, 2 waxed leather, 2 resin |
 
+## IQ3 stage 1 — horse tack (live)
+| id | from | at | on the horse |
+|---|---|---|---|
+| pack_saddle | 4 plank + 4 strap + 2 canvas + 6 rivet + 1 iron rod | workbench (after the furnace) | saddlebag 12 stacks / 70 kg instead of 8 / 40 |
+| horse_blanket | 4 cloth + 3 thread + 2 strap | workbench | hunger drains 35 % slower, stamina comes back 25 % faster |
+
+Code: `shared/horse-tack.ts`, through the ITEMS command hook (`horseTackOn {item}`, `horseTackOff {slot}`). Tack goes on and
+comes off only next to your own horse, on foot. The item moves between the bag and the horse, so nothing is created or
+lost. The pack saddle only comes off when the saddlebag fits the plain limits again. Tack is saved with the horse
+(`h.tack`) and restored on load. The bag card shows "Put on the horse" for a selected piece and lists what the horse wears,
+each with a "Take off" button. Not yet: tack wear and grades, and visible tack on the horse model (WORLD / ChatGPT).
+
 ## Candidate families — decisions
 | family (count) | decision |
 |---|---|
@@ -76,6 +88,6 @@ level. Now the take is all-or-nothing, and levels 3+ need a working workbench in
    repair costs that use rivets and straps.
 2. **With WORLD:** oak and pine trees and copper and tin ore nodes, so that wood species and bronze become real choices
    tied to regions.
-3. **Tack (IQ3):** bridle, harness and pack saddle from strap, rivet and canvas.
+3. **Tack (IQ3, rest):** bridle and harness (needed for carts with WORLD), tack wear and grades.
 4. **Art:** request painted icons for the 11 new ids from ChatGPT. The current SVGs are simple placeholders in the
    house style.
