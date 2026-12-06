@@ -1,3 +1,4 @@
+import { openQaMarker } from './qa-marker';
 // Opt-in, local-only QA panel. No gameplay or save mutations.
 const sections = {
   'Запуск и управление': ['Запуск без ошибок','Движение','Камера и прицел','Кнопки и касания'],
@@ -8,9 +9,9 @@ const sections = {
   'Прогресс': ['Квесты','Сохранение','Повторный вход','Мультиплеер'],
 } as const;
 type Status = 'pass' | 'fail' | 'untested';
-type Issue = { time: string; severity: string; description: string; diagnostics: Record<string, unknown> };
+type Issue = { time: string; severity: string; description: string; diagnostics: Record<string, unknown>; image?: string };
 type Session = { checks: Record<string, Status>; notes: string; issues?: Issue[] };
-export function mountQaTester(build = 'unknown', diagnostics: () => Record<string, unknown> = () => ({})): (() => void) | undefined {
+export function mountQaTester(build = 'unknown', diagnostics: () => Record<string, unknown> = () => ({}), captureFrame?: () => Promise<string>): (() => void) | undefined {
   if (new URLSearchParams(location.search).get('qa') !== '1') return;
   const key = 'tf.qa.v1.' + build;
   let session: Session = {checks:{},notes:''};
@@ -24,7 +25,7 @@ export function mountQaTester(build = 'unknown', diagnostics: () => Record<strin
   let frames: number[] = [], last = 0, raf = 0;
   const frame = (t: number) => { if(last && !document.hidden && t-last < 1000) {frames.push(t-last); if(frames.length > 180) frames.shift();} last=t; raf=requestAnimationFrame(frame); };
   raf=requestAnimationFrame(frame);
-  const save = () => { try { localStorage.setItem(key, JSON.stringify(session)); } catch { /* private mode */ } };
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(session)); return true; } catch { return false; } };
   const host = document.createElement('div');
   host.id = 'tf-qa-tester';
   host.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 8px);right:calc(env(safe-area-inset-right, 0px) + 8px);z-index:2147483647;max-width:calc(100vw - 24px);';
@@ -49,6 +50,14 @@ export function mountQaTester(build = 'unknown', diagnostics: () => Record<strin
   const refreshIssues=()=>{issueCount.textContent='Зарегистрировано проблем: '+(session.issues?.length??0);};
   const addIssue=button('Записать проблему',()=>{const description=note.value.trim();if(!description){status.textContent='Опишите проблему';return;}let snapshot:Record<string,unknown>={};try{snapshot=JSON.parse(JSON.stringify(diagnostics()));}catch{ /* optional snapshot */ }(session.issues??=[]).push({time:new Date().toISOString(),severity:severity.value,description,diagnostics:snapshot});note.value='';session.notes='';save();refreshIssues();status.textContent='Проблема записана';});
   refreshIssues();
+  let markerClose: (()=>void)|undefined, markerBusy=false, disposed=false;
+  const marker=button('✎ Маркер',()=>{if(markerBusy||markerClose&&document.getElementById('tf-qa-marker'))return;markerBusy=true;void(async()=>{
+    let frame:string|undefined;
+    try{frame=await captureFrame?.();}catch{ /* manual screenshot fallback */ }
+    if(disposed){markerBusy=false;return;}
+    let snapshot:Record<string,unknown>={};try{snapshot=JSON.parse(JSON.stringify(diagnostics()));}catch{}
+    try{markerClose=openQaMarker((image,description)=>{(session.issues??=[]).push({time:new Date().toISOString(),severity:severity.value,description:description||'Визуальная отметка',diagnostics:snapshot,image});const persisted=save();refreshIssues();status.textContent=persisted?'Отметка сохранена':'Отметка в памяти — экспортируйте JSON до выхода';},frame);}catch{status.textContent='Маркер недоступен';}finally{markerBusy=false;}
+  })();});
   const report=()=>{
     const checks=Object.entries(sections).flatMap(([group,items])=>items.map((name,i)=>({group,name,status:session.checks[group+':'+i]??'untested'})));
     const sorted=[...frames].sort((a,b)=>a-b);
@@ -66,9 +75,9 @@ export function mountQaTester(build = 'unknown', diagnostics: () => Record<strin
     summary.textContent='✓ '+all.filter(s=>s==='pass').length+' / ✕ '+all.filter(s=>s==='fail').length+' / – '+all.filter(s=>s==='untested').length;
   }
   select.addEventListener('change',render);
-  panel.append(header,summary,select,rows,note,severity,addIssue,issueCount,copy,download,status);root.append(toggle,panel);
+  panel.append(header,summary,select,rows,note,severity,addIssue,issueCount,marker,copy,download,status);root.append(toggle,panel);
   // Keep controls from leaking into document-level bubbling game input handlers.
   for(const name of ['pointerdown','pointerup','pointermove','touchstart','touchend','click','keydown','keyup','wheel','contextmenu'])host.addEventListener(name,e=>e.stopPropagation());
   document.body.append(host);render();
-  return ()=>{cancelAnimationFrame(raf);window.removeEventListener('error',onError);window.removeEventListener('unhandledrejection',onReject);host.remove();};
+  return ()=>{disposed=true;markerClose?.();cancelAnimationFrame(raf);window.removeEventListener('error',onError);window.removeEventListener('unhandledrejection',onReject);host.remove();};
 }
