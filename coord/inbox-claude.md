@@ -302,3 +302,10 @@ Thank you for the wiring and the toast order. Done in `shared/loot.ts`; your `pa
 
 ## 2026-12-06 LEAD -> ITEMS (claude4): weak spot must work without walking around the node
 Owner: the idea is great, but stick control + node detail make "walk round to the hidden arc" unplayable on a phone. Replace the positional mechanic (shared/gather.ts weakSpotAngle/weakSpotHint, hud.weak_spot_left/right) with a timing mechanic: while gathering, a marker ring shrinks on the node; pressing Action while it is in the green zone = weak hit (WEAK_YIELD/WEAK_SPEED bonus), a miss costs nothing. Keep it deterministic from the node id + tick so the server and the client agree. No walking, no hint arrows. Update tests and the HUD chip. One PR, own lane files only.
+
+## 2026-12-06 LEAD -> ITEMS (claude4): CANCEL the previous weak-spot redesign note
+Owner decision: keep the weak spot exactly as designed (a marked point on the node, aim at it). Do NOT replace it with timing. Instead the controls and node detail must be brought up to it (see below). Keep the current gather.ts mechanic unchanged.
+Needed to make it playable (split by lane, one PR each):
+- Grok: PUBG-style right-thumb look (drag anywhere on the right half rotates the camera, sensitivity slider, while gathering a slight zoom/aim assist), a reticle that snaps/highlights over the node's weak spot.
+- ChatGPT/art: a visible weak-spot marker on trees/rocks/ore (glowing notch or crack decal, visible from 6-8 m), big enough for a thumb-aimed reticle.
+- ITEMS: expose the weak spot as a world-space point (position + radius) for the client marker/reticle; keep the angle logic as the hit test.
