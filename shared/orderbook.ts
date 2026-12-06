@@ -24,6 +24,7 @@ import type { ItemId } from './data.ts';
 import { addItem, itemQty, takeItem } from './inventory.ts';
 import { acct, claimTx, ensureMarket, MARKET_PAD, midAt, txSeen, villageMarket } from './market.ts';
 import { regionAt } from './world/regions.ts';
+import { baseValueOf } from './economy.ts';
 
 export const BOOK_ITEMS = ['wood', 'stone', 'ingot'] as const;
 export type BookItem = (typeof BOOK_ITEMS)[number];
@@ -90,6 +91,20 @@ export interface Book {
   live?: boolean;
   /** E07: villages never trade on this book (world option; the E05/E06 unit tests use it to test a players-only book). */
   npcOff?: boolean;
+  /** I-A1: sim time of the last caravan refresh. */
+  carT?: number;
+  /** I-A1: the caravan at each hub (account `car:<hub>`): goods and coins it brought, and when the next one arrives. */
+  car?: Record<string, Caravan>;
+  /** I-A1: everything caravans brought into the world (an explicit source, subtracted in invariants.ts ledger). */
+  carMint?: { coins: number; goods: Record<string, number> };
+}
+
+/** I-A1: a hub's caravan pool. Its orders escrow from here; what it sells pays in here, what it buys lands here. */
+export interface Caravan {
+  goods: Record<string, number>;
+  coins: number;
+  /** Sim time the next caravan arrives. */
+  next: number;
 }
 
 export type BookCommand =
@@ -154,11 +169,20 @@ function nearHub(state: GameState, villageId: string): boolean {
 export const NPC_PREFIX = 'npc:';
 export const isNpc = (pid: string): boolean => pid.startsWith(NPC_PREFIX);
 const npcVillage = (state: GameState, pid: string) => state.villages.find((v) => v.id === pid.slice(NPC_PREFIX.length));
+/** I-A1: the hub caravan trades under `car:<villageId>` (its own pool, not the village stock). */
+export const CAR_PREFIX = 'car:';
+export const isCar = (pid: string): boolean => pid.startsWith(CAR_PREFIX);
+const carPool = (b: Book, pid: string): Caravan | undefined => b.car?.[pid.slice(CAR_PREFIX.length)];
 /** Village stock key for a book item (ingot has none: players only). */
 export const npcKey = (item: string): 'wood' | 'stone' | null => (item === 'wood' || item === 'stone' ? item : null);
 
 function boxAdd(state: GameState, b: Book, pid: string, v: string, item: string, n: number): void {
   if (n <= 0) return;
+  if (isCar(pid)) {
+    const c = carPool(b, pid);
+    if (c) c.goods[item] = (c.goods[item] ?? 0) + n;
+    return;
+  }
   if (isNpc(pid)) {
     const vil = npcVillage(state, pid);
     const k = npcKey(item);
@@ -171,6 +195,11 @@ function boxAdd(state: GameState, b: Book, pid: string, v: string, item: string,
 
 /** Coins to a member's wallet (active or slice), or to the village treasury for an NPC account. */
 function pay(state: GameState, pid: string, n: number): void {
+  if (isCar(pid)) {
+    const c = carPool(ensureBook(state), pid);
+    if (c) c.coins += n;
+    return;
+  }
   if (isNpc(pid)) {
     const vil = npcVillage(state, pid);
     if (vil) vil.stock.coins += n;
@@ -484,6 +513,8 @@ export function exchangeView(state: GameState, pid: string, v: string, item: Boo
     hub: { id: v, name: m?.name ?? null, hubs, isHub: hubs.includes(v), near: !!m && dist <= m.radius + MARKET_PAD, dist: Number.isFinite(dist) ? Math.round(dist) : null },
     depth,
     noLiquidity: { buy: !depth.asks.length, sell: !depth.bids.length },
+    /** I-A1: when the next caravan reaches this hub (seconds; null off-hub) — the UI explains an empty side with it. */
+    restock: { inSec: caravanIn(state, v) },
     last: fills.slice(-20).reverse().map((f) => ({ id: f.id, t: f.t, price: f.price, qty: f.qty, side: f.maker === 'sell' ? ('buy' as Side) : ('sell' as Side), mine: f.buyer === pid || f.seller === pid })),
     stats: {
       window: STATS_WINDOW, volume: vol, turnover, vwap: vol ? turnover / vol : 0, candles,
@@ -595,7 +626,13 @@ export function npcActivate(state: GameState): void {
 export function tickNpc(state: GameState): void {
   if (!state.villages?.length) return;
   const b = ensureBook(state);
-  if (!b.live || b.npcOff) return;
+  if (b.npcOff) return;
+  // I-A1: the caravans quote from the first minute (their own goods and coins, not the village's); the hub villages join on first use.
+  if (b.carT === undefined || state.simTime - b.carT >= NPC_PERIOD) {
+    b.carT = state.simTime;
+    tickCaravan(state, b);
+  }
+  if (!b.live) return;
   if (b.npcT !== undefined && state.simTime - b.npcT < NPC_PERIOD) return;
   b.npcT = state.simTime;
   for (const v of exchangeHubs(state)) {
@@ -626,4 +663,105 @@ export function npcMetrics(state: GameState) {
       return { ...pl, resting: mine.map((o) => ({ side: o.side, price: o.price, qty: o.qty })), lastPrice: last?.price ?? null };
     }),
   );
+}
+
+// ---------------------------------------------------------------------------------------------------------------- caravans
+
+/**
+ * I-A1 (owner: "the exchange must be usable from the first minute"). Before, a hub book had asks only from village surplus
+ * above its target stock, so an early world showed "No liquidity" to a buyer, and bids only while a village had coins and
+ * room. Now each hub also has a caravan:
+ *  - it arrives every CARAVAN.every sim seconds with a limited load (never infinite: the pool is capped) and some coins;
+ *  - it asks at a premium over the village price and bids at a discount under it, so the exchange always has a quote, but
+ *    the village counter and the villages' own orders stay the better deal (no loop between them);
+ *  - its orders are funded from its pool like any other; what it brought is an explicit source (`book.carMint`).
+ */
+export const CARAVAN = {
+  every: 300,
+  load: { wood: 30, stone: 30, ingot: 5 } as Record<BookItem, number>,
+  /** Arrivals fill a pool up to this; bought from players it may hold up to twice this (then it stops bidding). */
+  cap: { wood: 60, stone: 60, ingot: 10 } as Record<BookItem, number>,
+  coins: 300,
+  coinCap: 600,
+  askMul: 1.25,
+  bidMul: 0.8,
+  maxBid: 30,
+} as const;
+
+/**
+ * Reference price (coins) at a hub: the village's own book reference for wood / stone (npcPlan: stock including what it
+ * already escrowed, so both quote from the same number); ingot from the wood reference × the value ratio.
+ */
+export function caravanRef(state: GameState, v: string, item: BookItem): number | null {
+  if (item === 'ingot') {
+    const wood = npcPlan(state, v, 'wood');
+    return wood ? Math.max(1, Math.round(wood.ref * (baseValueOf('ingot') / baseValueOf('wood')))) : null;
+  }
+  return npcPlan(state, v, item)?.ref ?? null;
+}
+
+/** Arrivals (refill up to the cap, minted explicitly) and the caravan's asks / bids at every hub. */
+function tickCaravan(state: GameState, b: Book): void {
+  b.car ??= {};
+  b.carMint ??= { coins: 0, goods: {} };
+  for (const v of exchangeHubs(state)) {
+    const c = (b.car[v] ??= { goods: {}, coins: 0, next: state.simTime });
+    const resting = (item: string, side: Side) => b.orders.filter((o) => o.pid === CAR_PREFIX + v && o.item === item && o.side === side);
+    if (state.simTime >= c.next) {
+      for (const item of BOOK_ITEMS) {
+        const onBook = resting(item, 'sell').reduce((a, o) => a + o.qty, 0);
+        const add = Math.max(0, Math.min(CARAVAN.load[item], CARAVAN.cap[item] - (c.goods[item] ?? 0) - onBook));
+        c.goods[item] = (c.goods[item] ?? 0) + add;
+        b.carMint.goods[item] = (b.carMint.goods[item] ?? 0) + add;
+      }
+      const held = c.coins + b.orders.filter((o) => o.pid === CAR_PREFIX + v && o.side === 'buy').reduce((a, o) => a + o.esc, 0);
+      const coins = Math.max(0, Math.min(CARAVAN.coins, CARAVAN.coinCap - held));
+      c.coins += coins;
+      b.carMint.coins += coins;
+      c.next = c.next + CARAVAN.every > state.simTime ? c.next + CARAVAN.every : state.simTime + CARAVAN.every; // long gap: no backlog of caravans
+    }
+    // Coins for bids are shared evenly by the three goods (before, wood took them all and ingot had no bid).
+    const purse = c.coins + b.orders.filter((o) => o.pid === CAR_PREFIX + v && o.side === 'buy').reduce((a, o) => a + o.esc, 0);
+    const share = Math.floor(purse / BOOK_ITEMS.length);
+    for (const item of BOOK_ITEMS) {
+      const ref = caravanRef(state, v, item);
+      if (!ref) continue;
+      // Never better than the village's own quotes (bid at most its bid, ask at least its ask): no cross, no loop between them.
+      const pl = item === 'ingot' ? null : npcPlan(state, v, item);
+      const ask = Math.max(2, Math.ceil(ref * CARAVAN.askMul), pl ? pl.ask : 0);
+      const bid = Math.max(1, Math.min(ask - 1, Math.floor(ref * CARAVAN.bidMul), pl ? pl.bid : Infinity));
+      for (const side of ['sell', 'buy'] as const) {
+        const px = side === 'sell' ? ask : bid;
+        const cur = resting(item, side);
+        // What the caravan would post with everything it holds for this side (pool + its own order on the book).
+        const goods = Math.floor(c.goods[item] ?? 0) + cur.reduce((a, o) => a + o.qty, 0);
+        const coins = Math.min(share, c.coins + cur.reduce((a, o) => a + o.esc, 0));
+        let qty: number;
+        if (side === 'sell') qty = Math.min(NPC_MAX_ORDER, goods);
+        else {
+          // Arrivals fill only up to the cap; player sales may take it up to twice the cap, so a seller always finds this buyer.
+          qty = Math.min(CARAVAN.maxBid, Math.max(0, 2 * CARAVAN.cap[item] - Math.floor(c.goods[item] ?? 0) - resting(item, 'sell').reduce((a, o) => a + o.qty, 0)));
+          while (qty > 0 && buyReserve(qty, px) > coins) qty--;
+        }
+        // Same price and size, not about to expire: keep the order and its queue priority.
+        if (cur.length === 1 && cur[0]!.price === px && cur[0]!.qty === qty && cur[0]!.exp - state.simTime > NPC_PERIOD) continue;
+        for (const o of cur) close(state, b, o); // goods / coins back to the pool, then re-quote at today's price
+        if (qty <= 0) continue;
+        if (side === 'sell') c.goods[item] = (c.goods[item] ?? 0) - qty;
+        const esc = side === 'buy' ? buyReserve(qty, px) : 0;
+        c.coins -= esc;
+        b.seq += 1;
+        const o: Order = { id: `O${b.seq}`, seq: b.seq, pid: CAR_PREFIX + v, v, item, side, price: px, qty, q0: qty, esc, gross: 0, fee: 0, t: state.simTime, exp: state.simTime + NPC_TTL };
+        b.orders.push(o);
+        match(state, b, o);
+        if (o.qty <= 0) close(state, b, o);
+      }
+    }
+  }
+}
+
+/** Seconds until the next caravan reaches this hub (null: not a hub, or the book has no caravans yet). */
+export function caravanIn(state: GameState, v: string): number | null {
+  const c = (state.market as { book?: Book } | undefined)?.book?.car?.[v];
+  return c ? Math.max(0, Math.ceil(c.next - state.simTime)) : null;
 }
