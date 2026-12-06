@@ -30,6 +30,30 @@
   --bad: #d9544d;
   --text-scale: 1;
   font-family: Outfit, system-ui, sans-serif;
+  /* GX2 mobile UX tokens — prefer over one-off densify */
+  --tf-touch: 44px;
+  --tf-touch-phone: 40px;
+  --tf-sheet-pad: 8px;
+  --tf-sheet-gap: 8px;
+  --tf-safe-top: max(8px, env(safe-area-inset-top, 0px));
+  --tf-safe-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  --tf-safe-left: max(10px, env(safe-area-inset-left, 0px));
+  --tf-safe-right: max(10px, env(safe-area-inset-right, 0px));
+  --tf-chip-base: 92px;
+  --tf-chip-step: 56px;
+  /* Named right-chip rows (desktop defaults; phone overrides below) */
+  --tf-chip-r1: calc(var(--tf-safe-bottom) + 204px);
+  --tf-chip-r2: calc(var(--tf-safe-bottom) + 260px);
+  --tf-chip-r3: calc(var(--tf-safe-bottom) + 316px);
+  --tf-chip-r4: calc(var(--tf-safe-bottom) + 372px);
+}
+@media (max-width: 420px) {
+  :root {
+    --tf-chip-r1: calc(var(--tf-safe-bottom) + 168px);
+    --tf-chip-r2: calc(var(--tf-safe-bottom) + 216px);
+    --tf-chip-r3: calc(var(--tf-safe-bottom) + 256px);
+    --tf-chip-r4: calc(var(--tf-safe-bottom) + 296px);
+  }
 }
 html.a11y-contrast { --ink: #fff; --muted: #e8ffe8; --panel: rgba(0,0,0,.92); --btn: #102018; }
 html.a11y-colorblind { filter: grayscale(0.15) contrast(1.05); }
@@ -1218,28 +1242,28 @@ html, body, #app, #hud, #game-canvas {
 /* Dialog sheet: header ✕ and footer Back/Goodbye always on screen; only the middle scrolls (Claude fix) */
 #panel:has(> .dialog-sheet) { overflow: hidden; display: flex; flex-direction: column; }
 #panel > .dialog-sheet { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.dialog-sheet .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; }
+.dialog-sheet .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: var(--tf-sheet-gap); flex: 0 0 auto; }
 .dialog-sheet .dlg-head h3 { margin: 0; }
-.dialog-sheet .dlg-x { min-width: 44px; min-height: 44px; font-size: 20px; line-height: 1; }
+.dialog-sheet .dlg-x { min-width: var(--tf-touch); min-height: var(--tf-touch); font-size: 20px; line-height: 1; }
 .dialog-sheet .dlg-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
-.dialog-sheet .dlg-foot { flex: 0 0 auto; display: flex; gap: 8px; justify-content: flex-end; padding-top: 8px; margin-top: 6px; border-top: 1px solid rgba(255,255,255,.14); }
-.dialog-sheet .dlg-foot button { min-height: 44px; min-width: 104px; }
-/* G381/G382: phone / short — dialog sheet clears vitals; dlg-x stays tappable */
+.dialog-sheet .dlg-foot { flex: 0 0 auto; display: flex; gap: var(--tf-sheet-gap); justify-content: flex-end; padding-top: var(--tf-sheet-pad); margin-top: 6px; border-top: 1px solid rgba(255,255,255,.14); }
+.dialog-sheet .dlg-foot button { min-height: var(--tf-touch); min-width: 104px; }
+/* G381/G382/GX2: phone / short — dialog sheet clears vitals; dlg-x stays tappable */
 @media (max-width: 420px), (max-height: 500px) {
   #panel:has(> .dialog-sheet) {
     top: max(52px, calc(env(safe-area-inset-top) + 44px));
     max-height: calc(100dvh - 64px - env(safe-area-inset-bottom));
     width: min(520px, 96vw);
-    padding: 8px 10px;
+    padding: var(--tf-sheet-pad) 10px;
   }
   .dialog-sheet .dlg-head h3 { font-size: 16px; }
   .dialog-sheet .dlg-x {
-    min-width: 48px;
-    min-height: 48px;
+    min-width: calc(var(--tf-touch-phone) + 8px);
+    min-height: calc(var(--tf-touch-phone) + 8px);
     position: relative;
     z-index: 2;
   }
-  .dialog-sheet .dlg-foot button { min-height: 44px; min-width: 96px; font-size: 14px; }
+  .dialog-sheet .dlg-foot button { min-height: var(--tf-touch); min-width: 96px; font-size: 14px; }
 }
 
 /* B2: level-up window, centred over the world, never on a button */
@@ -1260,28 +1284,28 @@ html, body, #app, #hud, #game-canvas {
   }
 }
 
-/* H12: every window = fixed header with ✕, scrolling middle, pinned footer */
+/* H12/GX2: every window = fixed header with ✕, scrolling middle, pinned footer */
 .panel[data-gen="1"] {
   display: flex !important; flex-direction: column; top: 6px; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px);
-  overflow: hidden; padding: 8px 12px; align-items: stretch !important;
+  overflow: hidden; padding: var(--tf-sheet-pad) 12px; align-items: stretch !important;
 }
 .panel[data-gen="1"] > * { margin-bottom: 0; max-height: none; }
-.pn-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pn-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--tf-sheet-gap); }
 .pn-head h3, .pn-head h1 { margin: 0; }
-.pn-x { min-width: 44px; min-height: 44px; font-size: 20px; line-height: 1; }
-/* G654: phone — panel head gap so title and ✕ do not collide */
+.pn-x { min-width: var(--tf-touch); min-height: var(--tf-touch); font-size: 20px; line-height: 1; }
+/* G654/GX2: phone — panel head gap so title and ✕ do not collide */
 @media (max-width: 420px) {
   .pn-head { gap: 10px; }
 }
-.pn-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
-.pn-foot { flex: 0 0 auto; display: flex; gap: 8px; justify-content: flex-end; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.14); }
-.pn-foot button { min-height: 44px; min-width: 104px; }
+.pn-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--tf-sheet-gap); padding: 4px 0; }
+.pn-foot { flex: 0 0 auto; display: flex; gap: var(--tf-sheet-gap); justify-content: flex-end; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.14); }
+.pn-foot button { min-height: var(--tf-touch); min-width: 104px; }
 .pn-foot:empty { display: none; }
-/* G534: phone — panel foot / close stay thumb-safe */
+/* G534/GX2: phone — panel foot / close stay thumb-safe */
 @media (max-width: 420px) {
   .pn-foot { gap: 6px; padding-top: 4px; }
   .pn-foot button { min-width: 88px; font-size: 13px; }
-  .pn-x { min-width: 44px; min-height: 44px; }
+  .pn-x { min-width: var(--tf-touch); min-height: var(--tf-touch); }
   .pn-scroll { gap: 6px; padding: 2px 0; }
 }
 .menu-card.framed { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); overflow: hidden; padding: 10px 16px; gap: 6px; }

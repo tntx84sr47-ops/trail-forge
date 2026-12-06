@@ -676,8 +676,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 642. ~~G831~~ Travel pads presence **DONE**
 643. ~~G832~~ Hit materials presence **DONE**
 644. ~~G833+~~ **STOPPED** — owner GX program supersedes micro CSS/gain loop
-645. **GX1** Release recovery + QA tester panel (feature branch) — **IN PROGRESS**
-646. GX2 Mobile UX system
+645. **GX1** Release recovery + QA tester — package ready on `cursor/gx1-release-recovery-d20c` (await merge/Pages)
+646. **GX2** Mobile UX system — inventory + CSS tokens on `cursor/gx2-mobile-ux-d20c` — **IN PROGRESS**
 647. GX3 First hour playable
 648. GX4–GX8 per `coord/inbox-grok.md` OWNER DIRECTIVE
 
