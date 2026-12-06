@@ -11,7 +11,8 @@
 | Stop G833+ micro CSS/gain loop | PASS |
 | Root `tsc --noEmit` | PASS |
 | Client `tsc --noEmit -p client` | PASS |
-| Full Vitest | PASS — 2770/2770 |
+| Full Vitest (with `client/node_modules`) | PASS — 2770/2770 |
+| Clean Vitest (`client/node_modules` moved aside, CI-like) | PASS — 2768 pass / 2 skip |
 | Fix 13 micro-era reds | PASS |
 | ChatGPT `qa-tester` lab landed | PASS |
 | Lead `?qa=1` hook + build SHA + diagnostics | PASS |
