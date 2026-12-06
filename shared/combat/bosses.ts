@@ -125,6 +125,9 @@ function ctxOf(state: GameState, b: BossState, env: CombatEnv, live: MechCtx['li
   };
 }
 
+/** Seconds a calmed / defeated boss stays in the world (the client plays its finish sequence in this time). */
+export const BOSS_FINISH_SEC = 12;
+
 export const bossesOf = (state: GameState): BossState[] => (ensureCombat(state).bosses ??= []);
 
 const phaseOf = (frac: number, def: BossDef): 1 | 2 | 3 => (frac <= def.phases[1] ? 3 : frac <= def.phases[0] ? 2 : 1);
@@ -258,7 +261,7 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
     const def = BOSS_DEFS[b.id]!;
     b.t += dt;
     if (b.mode === 'calmed' || b.mode === 'defeated') {
-      if (b.t > 12) list.splice(i, 1);
+      if (b.t > BOSS_FINISH_SEC) list.splice(i, 1);
       continue;
     }
     // Nobody resting counts as present; resting players are ignored (Family).
