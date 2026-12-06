@@ -5,6 +5,8 @@ class_name TfWorld
 extends Node3D
 
 const CHUNK := 50 # cells per terrain chunk side
+## [sample step, visible from (m), visible to (m, 0 = no limit)] — distances from the camera to the chunk's AABB
+const LODS := [[1, 0.0, 160.0], [5, 160.0, 450.0], [25, 450.0, 0.0]]
 
 var meta: Dictionary = {}
 var n := 0
@@ -12,6 +14,8 @@ var cell := 2.0
 var half := 800.0
 var heights := PackedFloat32Array()
 var water_level := 0.0
+## W-B3: distance LOD for terrain chunks (main.gd --nolod turns it off for measurements)
+var lod := true
 
 
 func load_world(base: String) -> bool:
@@ -106,12 +110,22 @@ func _build_terrain() -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95
 	var chunks := int(ceil(float(n - 1) / CHUNK))
+	# W-B3: three detail levels per 100 m chunk (every 1st / 5th / 25th sample), swapped by camera distance
+	# (visibility_range): far chunks cost 1/25 and 1/625 of the triangles (numbers in README).
 	for cz in chunks:
 		for cx in chunks:
-			var mi := MeshInstance3D.new()
-			mi.mesh = _chunk_mesh(cx * CHUNK, cz * CHUNK, mini(CHUNK, n - 1 - cx * CHUNK), mini(CHUNK, n - 1 - cz * CHUNK))
-			mi.material_override = mat
-			add_child(mi)
+			var w := mini(CHUNK, n - 1 - cx * CHUNK)
+			var d := mini(CHUNK, n - 1 - cz * CHUNK)
+			var levels: Array = LODS if lod else [[1, 0.0, 0.0]]
+			for li in levels.size():
+				var lv: Array = levels[li]
+				var mi := MeshInstance3D.new()
+				mi.mesh = _chunk_mesh(cx * CHUNK, cz * CHUNK, w, d, int(lv[0]))
+				mi.material_override = mat
+				mi.visibility_range_begin = float(lv[1])
+				mi.visibility_range_end = float(lv[2])
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if li > 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				add_child(mi)
 	# collision: one Jolt heightfield over the whole map (cell-spaced samples, centred on the origin)
 	var hs := HeightMapShape3D.new()
 	hs.map_width = n
@@ -125,29 +139,31 @@ func _build_terrain() -> void:
 	add_child(body)
 
 
-func _chunk_mesh(x0: int, z0: int, w: int, d: int) -> ArrayMesh:
+func _chunk_mesh(x0: int, z0: int, w: int, d: int, step := 1) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	for j in d + 1:
-		for i in w + 1:
-			var ix := x0 + i
-			var iz := z0 + j
+	var wn := w / step
+	var dn := d / step
+	for j in dn + 1:
+		for i in wn + 1:
+			var ix := x0 + i * step
+			var iz := z0 + j * step
 			var h := heights[iz * n + ix]
 			var hl := heights[iz * n + maxi(ix - 1, 0)]
 			var hr := heights[iz * n + mini(ix + 1, n - 1)]
 			var hd := heights[maxi(iz - 1, 0) * n + ix]
 			var hu := heights[mini(iz + 1, n - 1) * n + ix]
-			var nrm := Vector3(hl - hr, 2.0 * cell, hd - hu).normalized()
+			var nrm := Vector3(hl - hr, 2.0 * cell, hd - hu).normalized() # (normals from the full-resolution neighbours)
 			verts.append(Vector3(-half + ix * cell, h, -half + iz * cell))
 			norms.append(nrm)
 			cols.append(_ground_color(h, 1.0 - nrm.y).srgb_to_linear()) # vertex colours are linear in the compatibility renderer
-	for j in d:
-		for i in w:
-			var a := j * (w + 1) + i
+	for j in dn:
+		for i in wn:
+			var a := j * (wn + 1) + i
 			var b := a + 1
-			var c := a + (w + 1)
+			var c := a + (wn + 1)
 			var e := c + 1
 			idx.append_array([a, b, c, b, e, c])
 	var arr := []

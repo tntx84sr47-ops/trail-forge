@@ -4,7 +4,8 @@
 ##   --at=x,z  --yaw=rad  --pitch=rad  start somewhere else
 ##   --walk=sec                        hold "forward" for sec seconds (screenshots, tests)
 ##   --shot=path.png  --frames=n       save a screenshot after n frames, then quit
-##   --bench=sec                       print mean / 1% low FPS over sec seconds as JSON, then quit
+##   --bench=sec                       print mean / 1% low FPS over sec seconds (real time) as JSON, then quit
+##   --nolod                           terrain at full detail everywhere (to measure the LOD gain)
 ##   --server=ws://host:3861/tf-ws     W-B2: play in a live room (docs/WIRE.md); with --join=CODE or --create
 ##   --name=Godot                      the player name shown to the others
 ##   --face=other                      (live room) turn the camera to the first other player once seen
@@ -20,6 +21,7 @@ var walk_left := 0.0
 var walk_end_ms := 0
 var bench_t := 0.0
 var bench_dts := PackedFloat32Array()
+var bench_last_us := 0
 var net: TfNet
 var avatars := {}
 var status := ""
@@ -67,6 +69,7 @@ func _on_room(room: Dictionary) -> void:
 
 func _build(base: String) -> void:
 	world = TfWorld.new()
+	world.lod = not args.has("nolod")
 	add_child(world)
 	if not world.load_world(base):
 		get_tree().quit(2)
@@ -116,9 +119,13 @@ func _process(dt: float) -> void:
 	if net != null:
 		hud.text += "\n%s · %d players · %d frames" % [status, 1 + avatars.size(), net.frames]
 	if args.has("bench"):
-		if frames > 30:
-			bench_t += dt
-			bench_dts.append(dt)
+		# real time per frame: Godot clamps the process delta to 8 physics steps (0.133 s) on slow frames
+		var now_us := Time.get_ticks_usec()
+		if frames > 30 and bench_last_us > 0:
+			var real := (now_us - bench_last_us) / 1000000.0
+			bench_t += real
+			bench_dts.append(real)
+		bench_last_us = now_us
 		if bench_t >= float(args.bench):
 			_bench_report()
 	if args.has("shot") and frames >= int(args.get("frames", 90)):
