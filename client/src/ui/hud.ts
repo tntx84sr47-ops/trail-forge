@@ -37,6 +37,7 @@ import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== 
 import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items-ui.ts'; // ==== ITEMS ==== B4 + Grok bag sg
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
+import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
@@ -2561,8 +2562,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       // Backpack (Claude): tap an item → a card with what you can do: wear, eat/drink/heal, put into slot 1–6, craft.
       const st = game.state;
       const nm = (id: string) => { const k = 'item.' + id; const v = t(k); return v && v !== k ? v : id; };
-      const gearSum = (key: 'armor' | 'warmth' | 'bagSlots') =>
-        Object.values(st.equipment ?? {}).reduce((a, id) => a + (id ? (GEAR[id]?.[key] ?? 0) : 0), 0);
+      const gearSum = (key: 'armor' | 'warmth' | 'bagSlots') => gearTotal(st, key); // ==== ITEMS ==== I-B2d graded totals = create-game gearStat / bagCap
       const cap = levelStats(st.vitals.level).bagSlots + skillEffects(st).bagSlots + gearSum('bagSlots');
       const slots: Array<'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag'> = ['head', 'chest', 'legs', 'hands', 'feet', 'bag'];
       const sel = invPick !== null ? st.inventory[invPick] : undefined;

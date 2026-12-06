@@ -16,6 +16,7 @@ import { GRADE_DURABILITY, statMult, type Grade } from './quality.ts';
 import { sgEffect } from './sidegrade.ts';
 import { unitWeight } from './weight.ts';
 import { weaponInfo, type WeaponInfo } from './combat/weapon-info.ts';
+import type { GameState } from './types.ts';
 
 export interface ToolSheet {
   id: string;
@@ -80,4 +81,18 @@ export function gearSheet(id: string, opts: { g?: number; dur?: number; sg?: str
     return { key, now: r1(base * statMult(grade, 1, dur) * sg), byGrade: GRADE_DURABILITY.map((_, gi) => r1(base * statMult(gi as Grade, 1, 1) * sg)) };
   });
   return { id, grade, broken: dur <= 0, stats };
+}
+
+/**
+ * I-B2d: total of what the worn gear gives — exactly create-game gearStat (base × statMult(grade, 1, dur) × variant; broken = 0),
+ * and bag slots floored like create-game bagCap. For the backpack summary, so it shows what the game applies.
+ */
+export function gearTotal(state: Pick<GameState, 'equipment' | 'equipQ'>, key: GearKey): number {
+  let n = 0;
+  for (const [slot, id] of Object.entries(state.equipment ?? {})) {
+    if (!id) continue;
+    const q = (state.equipQ as Record<string, { g: number; dur?: number; sg?: string } | undefined> | undefined)?.[slot];
+    n += ((GEAR[id] as Partial<Record<GearKey, number>> | undefined)?.[key] ?? 0) * (q ? statMult(q.g as Grade, 1, q.dur ?? 1) * sgEffect(id, q.sg) : 1);
+  }
+  return key === 'bagSlots' ? Math.floor(n + 1e-9) : r1(n);
 }
