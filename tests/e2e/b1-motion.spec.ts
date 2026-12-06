@@ -21,7 +21,7 @@ async function frames(page: Page, scene: string, n = 3, gap = 260) {
 }
 
 test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy gait', async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000); // SwiftShader: ~6 fps here, game time ~0.3× wall time (see the dust wait)
   mkdirSync(DIR, { recursive: true });
   const { browser, page } = await launch(VP);
   await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
@@ -127,7 +127,9 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
     tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.3 });
   });
   const dA = await page.evaluate(() => (window as any).__tfB1.feel.dust as number);
-  if (typeof dA === 'number') await page.waitForFunction((n) => ((window as any).__tfB1.feel.dust as number) >= n + 2, dA, { timeout: 15_000, polling: 16 });
+  // SwiftShader draws a few frames/s and the sim caps dt per frame, so game time runs ~0.3× wall time here: two footfalls
+  // of a walking Tinnik can take > 15 s of wall clock (measured: boss t +0.25 s per 0.7 s)
+  if (typeof dA === 'number') await page.waitForFunction((n) => ((window as any).__tfB1.feel.dust as number) >= n + 2, dA, { timeout: 60_000, polling: 16 });
   else await page.waitForTimeout(1500); // code without boss dust (before shots)
   await page.waitForTimeout(120);
   await page.screenshot({ path: `${DIR}/${TAG}-dust.png` });
@@ -144,11 +146,11 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
     const h = await page.waitForFunction(() => {
       const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
       return b && b.mode === 'telegraph' && b.t > 1.3 ? b.cur : null;
-    }, null, { timeout: 40_000, polling: 30 });
+    }, null, { timeout: 120_000, polling: 30 });
     const cur = String(await h.jsonValue());
     teleShapes.push(cur);
     await page.screenshot({ path: `${DIR}/${TAG}-tele-${k + 1}.png` });
-    await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode === 'attack', null, { timeout: 10_000, polling: 16 });
+    await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode === 'attack', null, { timeout: 30_000, polling: 16 });
     await page.waitForTimeout(90);
     await page.screenshot({ path: `${DIR}/${TAG}-strike-${k + 1}.png` });
     await sideOn();
@@ -165,13 +167,13 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
     const h = await page.waitForFunction(() => {
       const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
       return b && b.mode === 'attack' ? b.cur : null;
-    }, null, { timeout: 40_000, polling: 16 });
+    }, null, { timeout: 120_000, polling: 16 });
     const cur = String(await h.jsonValue());
     if (cur !== 'mud_slam') {
       slam = cur;
       await page.waitForTimeout(150);
       await page.screenshot({ path: `${DIR}/${TAG}-slam.png` });
-    } else await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode !== 'attack', null, { timeout: 5_000 });
+    } else await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode !== 'attack', null, { timeout: 15_000 });
     await sideOn();
   }
   console.log(`OD-2b ${TAG}: ground strike ${slam}`);

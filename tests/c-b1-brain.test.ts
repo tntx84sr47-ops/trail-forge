@@ -44,13 +44,13 @@ describe('C-B1 mob behaviour tree', () => {
     ['hardcore', false],
     ['hardcore', true],
   ] as const)('%s (night=%s): tree on every mob id = the switch, every second for 40 s (take-turns off)', async (mode, night) => {
-    const turns = MOB_DEFS.touched_wolf!.turns;
-    MOB_DEFS.touched_wolf!.turns = false; // the one tree-only branch; everything else must match the switch exactly
+    const turners = Object.values(MOB_DEFS).filter((d) => d.turns);
+    for (const d of turners) d.turns = false; // the one tree-only branch; everything else must match the switch exactly
     const a = await fight(mode, [], night);
     const s0 = mobBrain().steps;
     const b = await fight(mode, [...MOB_IDS], night);
     expect(mobBrain().steps - s0).toBeGreaterThan(16 * 400); // the tree really drove the mobs
-    MOB_DEFS.touched_wolf!.turns = turns;
+    for (const d of turners) d.turns = true;
     expect(b.hashes).toEqual(a.hashes);
     expect(b.events).toBe(a.events);
     // the fight really went through the main modes (not an idle-only run)
@@ -61,7 +61,8 @@ describe('C-B1 mob behaviour tree', () => {
   it('default: wolves on the tree, the rest on the switch; the flag is per mob id and lives in the saved combat state', () => {
     const g = createGame({ seed: 1 });
     expect(ensureCombat(g.state).bt).toBeUndefined();
-    expect(BT_DEFAULT).toEqual(['touched_wolf']);
+    expect(BT_DEFAULT).toEqual(['touched_wolf', 'touched_boar', 'artel_thug']);
+    for (const id of BT_DEFAULT) expect(MOB_DEFS[id]!.turns).toBe(true);
     ensureCombat(g.state).bt = ['touched_wolf'];
     expect(JSON.parse(JSON.stringify(g.state.combat)).bt).toEqual(['touched_wolf']);
   });
@@ -116,7 +117,7 @@ describe('C-B1 mob behaviour tree', () => {
   });
 
   /** A wolf pack around a player who stands still; counts wolves winding up / biting at once. */
-  async function pack(family: boolean, bt: string[], n = 5, secs = 30) {
+  async function pack(family: boolean, bt: string[], n = 5, secs = 30, ids: readonly string[] = ['touched_wolf']) {
     const g = createGame({ seed: 12 });
     g.command({ type: 'setFamily', on: family });
     if (!family) g.state.parental.hardcoreUnlocked = true;
@@ -128,7 +129,7 @@ describe('C-B1 mob behaviour tree', () => {
     const env = { events: [] as GameEvent[], heightAt: g.heightAt };
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
-      const m = spawnMob(g.state, 'touched_wolf', p.x + Math.sin(a) * 5, p.z + Math.cos(a) * 5, env);
+      const m = spawnMob(g.state, ids[i % ids.length]!, p.x + Math.sin(a) * 5, p.z + Math.cos(a) * 5, env);
       if (m) m.home = { x: p.x, z: p.z };
     }
     let maxAt = 0;
@@ -185,5 +186,17 @@ describe('C-B1 mob behaviour tree', () => {
     expect(Math.abs(Math.atan2(Math.sin(b.yaw - Math.atan2(p.x - b.x, p.z - b.z)), Math.cos(b.yaw - Math.atan2(p.x - b.x, p.z - b.z))))).toBeLessThan(0.01);
     a.mode = 'recover'; // the slot frees
     expect(MODE_STEPS.waitTurn(ctx())).toBe(false);
+  });
+
+  it('C-B1d: a mixed pack (wolves, boars, Rust Crew thugs) takes turns too — Family 1 at once, Hardcore 2', async () => {
+    const mix = ['touched_wolf', 'touched_boar', 'artel_thug'] as const;
+    const off = await pack(true, [], 6, 30, mix);
+    const fam = await pack(true, [...mix], 6, 30, mix);
+    const hc = await pack(false, [...mix], 6, 30, mix);
+    console.log('C-B1d mixed:', JSON.stringify({ off, fam, hc }));
+    expect(off.maxAt).toBeGreaterThanOrEqual(2);
+    expect(fam.maxAt).toBeLessThanOrEqual(1);
+    expect(hc.maxAt).toBeLessThanOrEqual(2);
+    expect(fam.tele).toBeGreaterThanOrEqual(5);
   });
 });
