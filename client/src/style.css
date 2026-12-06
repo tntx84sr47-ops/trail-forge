@@ -1649,6 +1649,11 @@ html, body { height: 100%; position: fixed; inset: 0; }
   padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
 }
 .craft-sheet .cs-dfoot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; padding: 6px 8px 8px; border-top: 1px solid rgba(196,161,90,.2); }
+/* G713/G714: phone — craft detail scroll/foot denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-dscroll { padding: 6px 8px; gap: 5px; }
+  .craft-sheet .cs-dfoot { gap: 4px; padding: 5px 6px 6px; }
+}
 .craft-sheet .cs-hero {
   align-self: center; flex: 0 0 auto; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 34px;
   background: radial-gradient(circle at 50% 40%, rgba(255,226,150,.22), rgba(0,0,0,0) 70%);
@@ -1689,8 +1694,16 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .craft-sheet .cs-costs li.ok .cs-cq { color: #9fe0a0; }
 .craft-sheet .cs-costs li.no .cs-cq { color: #ff8a7a; }
 .craft-sheet .cs-src { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
+/* G717: phone — craft cost source denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-src { font-size: 10px; }
+}
 .craft-sheet .cs-go { grid-column: 2 / -1; justify-self: start; min-height: 30px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; background: rgba(196,161,90,.2); color: #f1dfb2; border: 1px solid rgba(196,161,90,.45); }
 .craft-sheet .cs-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); }
+/* G716: phone — craft meta row denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-meta { font-size: 11px; gap: 4px; }
+}
 .craft-sheet .cs-qty { display: flex; align-items: center; gap: 6px; }
 .craft-sheet .cs-qty button { min-width: 40px; min-height: 34px; height: 34px; border-radius: 9px; font-size: 16px; }
 .craft-sheet .cs-qty button[data-q="max"] { flex: 1 1 auto; font-size: 12px; }
@@ -1702,6 +1715,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
   .craft-sheet .cs-qty b { font-size: 14px; min-width: 30px; }
 }
 .craft-sheet .cs-why { margin: 0; font-size: 12px; color: #ffb3a8; text-align: center; }
+/* G715: phone — craft blocked why denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-why { font-size: 11px; }
+}
 .craft-sheet .cs-actions { display: flex; gap: 6px; }
 .craft-sheet .cs-make {
   flex: 1 1 auto; min-height: 46px; border-radius: 12px; font: 700 15px Outfit, sans-serif; color: #fff;

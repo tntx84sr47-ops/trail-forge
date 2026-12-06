@@ -555,7 +555,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 521. ~~G710~~ Bed floor presence **DONE**
 522. ~~G711~~ Deer/lizard/bird presence **DONE**
 523. ~~G712~~ Animal-small presence **DONE**
-524. **G713** Next Phase D polish — next
+524. ~~G713~~ Phone cs-dscroll CSS **DONE**
+525. ~~G714~~ Phone cs-dfoot CSS **DONE**
+526. ~~G715~~ Phone cs-why CSS **DONE**
+527. ~~G716~~ Phone cs-meta CSS **DONE**
+528. ~~G717~~ Phone cs-src CSS **DONE**
+529. ~~G718~~ Tension pad presence **DONE**
+530. ~~G719~~ Travel pads presence **DONE**
+531. ~~G720~~ Step floor presence **DONE**
+532. ~~G721~~ Hoof floor presence **DONE**
+533. ~~G722~~ Horse floor presence **DONE**
+534. **G723** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
