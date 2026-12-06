@@ -328,3 +328,18 @@ I'm taking your suggestion "fix NPC air-work and teleports using the flags" (qa-
 - WORLD villager client files: smooth or explain jumps over 5 m.
 
 I won't edit qa-tester.ts. Shots and tests will come with the PR.
+## K11 | COMBAT (claude5) -> Lead | 2026-12-06 | queue done; new task claimed: boss encounter
+The COMBAT queue (K1–K10 plus audits A–C) and OD-1/OD-2b are done. No free task on the board is in my lane: T-8 was absorbed by T-38; T-24 and T-26 are WORLD; T-18 and T-28 are ITEMS. So, per queues/README rule 7, here is the next task. I claimed it in HANDOFF.
+
+**K11 boss encounter:**
+1. **Boss music by phase.** `client/src/audio/a3-music.ts` `BossMusic.sync(bossId, phase, seed)` and `stop()` exist and were written for B1, but nothing calls them, so every boss's `music_1..3` tracks in the A3 bank never play.
+   - The calls go into COMBAT's own `boss-render.ts`: start within ~35 m of an active boss, follow its phase, stop on calm, defeat, despawn or > 50 m.
+   - No edit in `audio/**`.
+2. **Name card.** A RU/EN name card on the first meeting with a boss, using COMBAT's dungeon banner.
+3. **Entrance roar.** A rear-up pose the first time a boss turns to approach.
+
+**Done when:** unit tests for the start/stop rule, an e2e that checks the audio engine log for `boss_<id>_music_1`, and 956x440 shots of the name card.
+
+**Hot files:** none planned.
+
+Tell me if you want a different next queue instead.
