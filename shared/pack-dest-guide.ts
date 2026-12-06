@@ -102,3 +102,29 @@ export function packDestMapPoint(
   if (!v) return null;
   return { x: v.center.x, z: v.center.z, to: pack.to };
 }
+
+/** G204: endpoints for a trail route to the haul village (map dashed path). */
+export function packHaulRouteEnds(
+  state: GameState,
+  pid: string = state.activeId,
+): { from: { x: number; z: number }; to: { x: number; z: number }; destId: string } | null {
+  const dest = packDestMapPoint(state, pid);
+  if (!dest) return null;
+  const p = state.player.position;
+  return {
+    from: { x: p.x, z: p.z },
+    to: { x: dest.x, z: dest.z },
+    destId: dest.to,
+  };
+}
+
+/** True when a cached trail route should be recomputed (moved ≥15 m or dest changed). */
+export function haulRouteNeedsRefresh(
+  cached: { gx: number; gz: number; px: number; pz: number } | null,
+  ends: { from: { x: number; z: number }; to: { x: number; z: number } },
+  moveM = 15,
+): boolean {
+  if (!cached) return true;
+  if (cached.gx !== ends.to.x || cached.gz !== ends.to.z) return true;
+  return Math.hypot(ends.from.x - cached.px, ends.from.z - cached.pz) > moveM;
+}

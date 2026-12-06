@@ -10,7 +10,11 @@ import { mainTarget } from './q1-data';
 import { regionList, type World2Model } from '@shared/world/index.ts';
 import { trailRoute, type P2 } from '@shared/world/path.ts';
 import { world2Spaces } from '@shared/world/spaces.ts';
-import { packDestMapPoint } from '@shared/pack-dest-guide.ts';
+import {
+  haulRouteNeedsRefresh,
+  packDestMapPoint,
+  packHaulRouteEnds,
+} from '@shared/pack-dest-guide.ts';
 import { getLocale } from '../../i18n';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -289,6 +293,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   }
 
   let route: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
+  let haulRoute: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
   function draw(): void {
     const t0 = performance.now();
     const g = getGame();
@@ -374,9 +379,39 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
     }
 
-    // G199: trade-pack haul destination (ArcheAge travel fantasy)
+    // G199/G204: trade-pack haul destination + trail path (ArcheAge travel fantasy)
     const haul = packDestMapPoint(st);
+    const haulEnds = packHaulRouteEnds(st);
     canvas.dataset.haul = haul ? `${haul.to}|${Math.round(haul.x)},${Math.round(haul.z)}` : '';
+    if (haulEnds && haulRouteNeedsRefresh(haulRoute, haulEnds)) {
+      const r0 = performance.now();
+      const pts = trailRoute(
+        createHeightContext(st.seed, st.mapId, 2),
+        haulEnds.from,
+        haulEnds.to,
+      );
+      haulRoute = pts
+        ? { pts, gx: haulEnds.to.x, gz: haulEnds.to.z, px: haulEnds.from.x, pz: haulEnds.from.z }
+        : null;
+      canvas.dataset.haulRouteMs = (performance.now() - r0).toFixed(1);
+    }
+    if (!haulEnds) haulRoute = null;
+    canvas.dataset.haulRoute = haulRoute ? String(haulRoute.pts.length) : '0';
+    if (haulRoute) {
+      ctx.save();
+      ctx.setLineDash([5, 6]);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(243, 210, 122, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      haulRoute.pts.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Z(q.z)) : ctx.moveTo(X(q.x), Z(q.z))));
+      ctx.stroke();
+      ctx.strokeStyle = '#a87830';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
     if (haul) {
       const x = X(haul.x);
       const z = Z(haul.z);
