@@ -1728,3 +1728,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G701 DONE. music-pad-* floor soundGain 0.62. vitest g701. Next: G702.
 
 - 2026-12-06 | Grok | G702 DONE. ui-toast / default SFX floor 0.88. vitest g702. Next: G703.
+
+- 2026-12-06 | Grok | G703 DONE. Phone cs-jtx denser. vitest g703. Next: G704.
+
+- 2026-12-06 | Grok | G704 DONE. Phone cs-jx denser. vitest g704. Next: G705.
+
+- 2026-12-06 | Grok | G705 DONE. Phone cs-jbar denser. vitest g705. Next: G706.
+
+- 2026-12-06 | Grok | G706 DONE. Phone tf-book-scroll h4 denser. vitest g706. Next: G707.
+
+- 2026-12-06 | Grok | G707 DONE. Phone tf-book-head status denser. vitest g707. Next: G708.
+
+- 2026-12-06 | Grok | G708 DONE. thunder 0.64 / heartbeat 0.56. vitest g708. Next: G709.
+
+- 2026-12-06 | Grok | G709 DONE. music-melody/percussion soundGain 0.78. vitest g709. Next: G710.
+
+- 2026-12-06 | Grok | G710 DONE. bed floor 0.82 / cicadas 0.86. vitest g710. Next: G711.
+
+- 2026-12-06 | Grok | G711 DONE. deer/lizard/bird 0.84; wetland 0.86 / threat 0.88. vitest g711. Next: G712.
+
+- 2026-12-06 | Grok | G712 DONE. animal-small soundGain 0.82. vitest g712. Next: G713.

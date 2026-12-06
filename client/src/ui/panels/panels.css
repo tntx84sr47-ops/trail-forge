@@ -1691,6 +1691,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-book-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #cfe0ff; }
 .tf-book-head .ok { color: #9ec27a; font-size: 13px; }
 .tf-book-head .bad { color: #ff9a92; font-size: 13px; }
+/* G707: phone — book head status denser */
+@media (max-width: 420px) {
+  .tf-book-head .ok, .tf-book-head .bad { font-size: 12px; }
+}
 .tf-book-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 /* G695: phone — book close stays thumb-safe */
 @media (max-width: 420px) {
@@ -1698,6 +1702,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-book-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .tf-book-scroll h4 { margin: 8px 0 4px; font-size: 15px; color: #a8c4f0; }
+/* G706: phone — book section headings denser */
+@media (max-width: 420px) {
+  .tf-book-scroll h4 { margin: 6px 0 3px; font-size: 14px; }
+}
 .tf-book-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
 .tf-book-row button { min-height: 40px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 13px; }
 .tf-book-row button.on { background: rgba(122,167,230,.35); border-color: #7aa7e6; }

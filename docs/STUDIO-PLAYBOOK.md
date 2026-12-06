@@ -654,7 +654,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 511. ~~G700~~ spot floor presence **DONE**  
 512. ~~G701~~ music-pad floor presence **DONE**  
 513. ~~G702~~ ui-toast floor presence **DONE**  
-514. **G703** next Phase D polish — next
+514. ~~G703~~ phone cs-jtx CSS **DONE**  
+515. ~~G704~~ phone cs-jx CSS **DONE**  
+516. ~~G705~~ phone cs-jbar CSS **DONE**  
+517. ~~G706~~ phone tf-book-scroll h4 CSS **DONE**  
+518. ~~G707~~ phone tf-book-head status CSS **DONE**  
+519. ~~G708~~ thunder/heartbeat presence **DONE**  
+520. ~~G709~~ music lead presence **DONE**  
+521. ~~G710~~ bed floor presence **DONE**  
+522. ~~G711~~ deer/lizard/bird presence **DONE**  
+523. ~~G712~~ animal-small presence **DONE**  
+524. **G713** next Phase D polish — next
 
 ---
 

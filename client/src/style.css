@@ -1744,6 +1744,12 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .craft-sheet .cs-jtx em { font-style: normal; color: #f1dfb2; }
 .craft-sheet .cs-jbar { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #c4a15a, #ffe38a); transition: width .1s linear; }
 .craft-sheet .cs-jx { margin-left: auto; min-width: 34px; min-height: 34px; border-radius: 8px; font-size: 14px; }
+/* G703/G704/G705: phone — craft job text / cancel / progress denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-jtx { font-size: 10px; }
+  .craft-sheet .cs-jx { min-width: 32px; min-height: 32px; font-size: 13px; }
+  .craft-sheet .cs-jbar { height: 4px; }
+}
 @media (max-width: 700px) {
   .panel[data-craft="1"] { width: min(600px, 70vw); }
   .craft-sheet .cs-body { grid-template-columns: minmax(0, 1fr) minmax(170px, 46%); }
