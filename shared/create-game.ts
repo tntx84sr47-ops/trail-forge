@@ -195,6 +195,7 @@ import { isAbed } from './world/village-day.ts'; // T-36 WQ2
 import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
 import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
 import { fellTree, stepLogs, logWalkers, pickLog, logPile } from './world/logs-game.ts'; // W-C1 tree felling
+import { tickHorseLife } from './world/horse-life.ts'; // WQ3 H1a horse identities
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -1589,6 +1590,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       // ==== GROK:horseAa begin ====
       if (isHost) tickHorseAa(state, dt, heightAt);
+      if (isHost) tickHorseLife(state, dt); // ==== WORLD ==== WQ3 H1a: identities, owners, herds, care
       // ==== GROK:horseAa end ====
 
       }
