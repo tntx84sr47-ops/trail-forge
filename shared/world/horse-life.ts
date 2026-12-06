@@ -61,6 +61,17 @@ export interface HorseLifeState {
   stables?: StableRec[];
   /** H2a trust of wild horses (shared/world/horse-trust.ts); won horses leave the map. */
   trust?: Record<string, TrustRec>;
+  /** H2b skills of owned horses (shared/world/horse-train.ts). */
+  train?: Record<string, TrainRec>;
+}
+
+export interface TrainRec {
+  /** 0..1 each, diminishing gains. */
+  speed: number;
+  stamina: number;
+  calm: number;
+  /** Distance ridden, km. */
+  km: number;
 }
 
 export interface TrustRec {
@@ -262,7 +273,7 @@ export function tickHorseLife(state: GameState, dt: number): void {
       id.herd = null;
     }
     if (!h.tamed || id.stable) continue;
-    const k = dt / DAY_SEC;
+    const k = (dt / DAY_SEC) * (1 - 0.3 * (state.horseLife?.train?.[h.id]?.calm ?? 0)); // H2b: calm horses keep their care longer (TRAIN.calmCare)
     const c = id.care;
     c.water = Math.max(0, c.water - HORSE_LIFE.decayPerDay.water * k);
     c.groom = Math.max(0, c.groom - HORSE_LIFE.decayPerDay.groom * k);
@@ -293,6 +304,8 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
   if (st.length) out.stables = st;
   const tr = sanitizeTrust((raw as { trust?: unknown }).trust);
   if (tr) out.trust = tr;
+  const tn = sanitizeTrain((raw as { train?: unknown }).train);
+  if (tn) out.train = tn;
   const num = (x: unknown, lo: number, hi: number, d: number) =>
     typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
   const str = (x: unknown) => (typeof x === 'string' && x.length < 80 ? x : null);
@@ -354,6 +367,18 @@ export function sanitizeTrust(raw: unknown): Record<string, TrustRec> | undefine
   for (const [k, v] of Object.entries(raw as Record<string, Partial<TrustRec>>)) {
     if (k.length > 80 || !v || typeof v.v !== 'number' || !Number.isFinite(v.v)) continue;
     out[k] = { v: Math.max(0, Math.min(99.9, v.v)), fed: typeof v.fed === 'number' && Number.isFinite(v.fed) ? Math.floor(v.fed) : -1 };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Saved skills (bad entries dropped, each clamped to 0..1). */
+export function sanitizeTrain(raw: unknown): Record<string, TrainRec> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const n = (x: unknown, hi: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(0, x)) : 0);
+  const out: Record<string, TrainRec> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, Partial<TrainRec>>)) {
+    if (k.length > 80 || !v || typeof v !== 'object') continue;
+    out[k] = { speed: n(v.speed, 1), stamina: n(v.stamina, 1), calm: n(v.calm, 1), km: n(v.km, 1e6) };
   }
   return Object.keys(out).length ? out : undefined;
 }
