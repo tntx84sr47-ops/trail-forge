@@ -27,7 +27,7 @@ import { applyBuildingDamage, makeVillageLandmark, LANDMARK_TYPES } from '../rig
 import { DETOUR_YAWS, shoreSpots, waterYaw } from '../world/npc-water.ts';
 import { yardKindOf, yardSpot } from '../world/village-yard.ts';
 import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-solids.ts';
-import { applyDayErrand, tickDayErrand } from '../world/village-day.ts'; // T-36 WQ2 the villagers' day
+import { applyDayErrand, dayErrand, tickDayErrand, type Weather } from '../world/village-day.ts'; // T-36 WQ2 the villagers' day, weather
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -435,7 +435,7 @@ function passiveProduce(v: VillageState, npcs: NpcState[], dt: number) {
   );
 }
 
-function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }, tod = 0.38) {
+function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }, tod = 0.38, weather: Weather = 'clear') {
   recomputeCaps(v);
   const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0);
   if (!members.length) return;
@@ -446,7 +446,7 @@ function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNod
 
   for (const n of members) {
     if ((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0) continue;
-    if (applyDayErrand(n, v, tod, ctx.wet)) continue; // T-36 WQ2: water at dawn, meals, supper, bed (guards keep watch)
+    if (applyDayErrand(n, v, tod, ctx.wet, weather)) continue; // T-36 WQ2: water at dawn, meals, supper, bed (guards keep watch)
     if (String(n.taskTargetId ?? '').startsWith('day:')) n.taskTargetId = null; // the errand's time is over
     if (n.profession === 'child') {
       n.taskKind = 'child_play';
@@ -715,7 +715,17 @@ function tickNpcNear(
     }
     n.anim = 'work';
     n.workT -= dt;
-    if (n.workT <= 0) n.workT = -2; // a short break to rebait, then the next decision
+    if (n.workT <= 0) {
+      n.workT = -2; // a short break to rebait, then the next decision
+      if (dayErrand(n, v, state.timeOfDay ?? 0.38, ctx.wet, state.weather ?? 'clear')) {
+        // WQ2: storm / supper / bed: reel in and go (instead of hoping the council lands in the break)
+        n.taskKind = 'idle';
+        n.taskTargetId = null;
+        n.workT = 0;
+        n.anim = 'idle';
+        v.councilT = Math.min(v.councilT, 0.4);
+      }
+    }
     return;
   }
 
@@ -735,7 +745,9 @@ function tickNpcNear(
     if (n.workT <= 0) {
       n.workT = -1.5;
       const want = String(n.taskTargetId ?? 'yard:tree').slice(5);
-      if (!YARD_PROFS.has(n.profession)) {
+      if (!YARD_PROFS.has(n.profession) || dayErrand(n, v, state.timeOfDay ?? 0.38, ctx.wet, state.weather ?? 'clear')) {
+        // WQ2: also when the day or the weather wants them elsewhere (storm, supper, bed): the council rarely lands in the pause
+        v.councilT = Math.min(v.councilT, 0.4);
         // T-36 WQ1: the village gave them another trade meanwhile (a forager became the fisher): free them at once,
         // instead of hoping the council lands in the 1.5 s pause (it often never did)
         n.taskKind = 'idle';
@@ -1163,7 +1175,7 @@ export function tickVillages(state: GameState, dt: number, ctx: VillageTickCtx, 
     if (near) {
       if (v.councilT <= 0) {
         v.councilT = COUNCIL_EVERY;
-        assignCouncil(v, state.npcs, state.resources, ctx, buildIdSeq, state.timeOfDay ?? 0.38);
+        assignCouncil(v, state.npcs, state.resources, ctx, buildIdSeq, state.timeOfDay ?? 0.38, state.weather ?? 'clear');
       }
       const members = state.npcs.filter((n) => n.villageId === v.id);
       for (const n of members) {
