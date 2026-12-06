@@ -5,6 +5,7 @@
  * Own DOM, own overlay; it does not use game.state.panel, so it never fights the window rules.
  */
 import { buildReportCode, captureCanvasShot, copyText, downloadBlob, getErrorLogText } from '../bug-report';
+import { openQaMarker } from '../labs/qa-marker';
 import { getLocale } from '../i18n';
 import type { Game } from '@shared/index.ts';
 
@@ -68,6 +69,31 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
   parent.append(btn, ov);
 
   const picked = new Set<string>();
+  const checkItems = [
+    ['start','Запуск и вход','Startup and login'],['move','Движение и камера','Movement and camera'],
+    ['aim','Прицел и атака','Aim and attack'],['bag','Инвентарь','Inventory'],
+    ['gather','Добыча и подбор','Gather and pickup'],['craft','Крафт и очередь','Craft and queue'],
+    ['build','Строительство','Building'],['horse','Лошадь и груз','Horse and cargo'],
+    ['npc','Поведение NPC','NPC behaviour'],['gfx','Графика и читаемость','Visual readability'],
+    ['audio','Звуки','Audio'],['quest','Квесты и диалоги','Quests and dialogue'],
+    ['save','Сохранение и вход заново','Save and rejoin'],['coop','Мультиплеер','Multiplayer'],
+  ] as const;
+  type Check = 'pass'|'fail'|'untested';
+  type Mark = { image:string; note:string; report:string; time:string };
+  const storageKey = 'tf.qa.unified.'+info.sha;
+  let checks:Record<string,Check>={};
+  let marks:Mark[]=[];
+  let draft='';
+  let markerClose:(()=>void)|undefined;
+  let disposed=false, capturing=false;
+  try {const v=JSON.parse(localStorage.getItem(storageKey)||'{}');
+    if(v.checks&&typeof v.checks==='object') for(const [id] of checkItems) if(['pass','fail','untested'].includes(v.checks[id])) checks[id]=v.checks[id];
+    if(Array.isArray(v.marks)) marks=v.marks.filter((m:Mark)=>typeof m?.image==='string'&&m.image.startsWith('data:image/jpeg;')&&typeof m.report==='string'&&typeof m.note==='string');
+    if(typeof v.draft==='string')draft=v.draft;
+  }catch{}
+  const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify({checks,marks,draft}));return true;}catch{return false;}};
+  const exportAll=(note:string)=>JSON.stringify({version:1,build:info.sha,checks:checkItems.map(([id])=>({id,status:checks[id]??'untested'})),marks,report:buildText(note)},null,2);
+
   const nearest = () => {
     const s = game.state;
     const p = s.player.position;
@@ -83,6 +109,8 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
     lines.push(`categories: ${cats}`);
     lines.push(`note: ${note.trim() || '-'}`);
     lines.push(`player: pos=${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)} yaw=${s.player.yaw.toFixed(2)} anim=${s.player.anim} grounded=${s.player.grounded} mounted=${s.player.mounted} gathering=${s.player.work ? 'yes' : 'no'}`);
+    lines.push('checklist: '+checkItems.map(([id])=>id+'='+ (checks[id]??'untested')).join('; '));
+    lines.push('annotated images: '+marks.length);
     lines.push('nearest NPCs:');
     for (const { n, d } of nearest()) lines.push(`  ${n.id} ${n.role} ${n.profession} ${d.toFixed(1)} m anim=${n.anim} task=${n.taskKind} target=${n.taskTargetId ?? '-'} workT=${n.workT ?? '-'} job=${n.job} y=${n.y.toFixed(2)}`);
     lines.push(`auto flags (last session, newest last): ${flags.length ? '' : 'none'}`);
@@ -111,17 +139,31 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
     ov.innerHTML = '';
   };
   const open = () => {
-    picked.clear();
+    if(disposed)return;
     const R = ru();
     ov.innerHTML = `<div style="width:min(560px,94vw);max-height:92vh;overflow:auto;background:#1b2428;border:1px solid #567;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
       <b>${R ? 'Что не так?' : 'What is wrong?'} · ${info.sha}</b>
       <div id="qaCats" style="display:flex;flex-wrap:wrap;gap:6px">${CATS.map((c) => `<button type="button" data-qc="${c.id}" style="min-height:40px;padding:0 10px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;touch-action:manipulation">${R ? c.ru : c.en}</button>`).join('')}</div>
+      <details><summary style="min-height:44px;cursor:pointer">${R?'Чек-лист проверки':'Test checklist'}</summary><div id="qaChecks"></div></details>
       <textarea id="qaNote" rows="3" placeholder="${R ? 'Что именно видно/слышно (необязательно)' : 'What exactly (optional)'}" style="width:100%;border-radius:8px;border:1px solid #567;background:#10171a;color:inherit;padding:6px;font:14px system-ui"></textarea>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" data-qa="copy" style="flex:1;min-height:44px;border-radius:10px;border:0;background:#3a7d44;color:#fff;font-weight:700;touch-action:manipulation">${R ? 'Скопировать отчёт' : 'Copy report'}</button>
         <button type="button" data-qa="shot" style="min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;touch-action:manipulation">${R ? 'Скриншот' : 'Screenshot'}</button>
+        <button type="button" data-qa="marker" style="min-height:44px">${R?'✎ Маркер':'✎ Mark'}</button>
+        <button type="button" data-qa="export" style="min-height:44px">${R?'Все отчёты JSON':'Export all JSON'}</button>
         <button type="button" data-qa="close" style="min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;touch-action:manipulation">✕</button>
       </div></div>`;
+    const checkRoot=ov.querySelector('#qaChecks')!;
+    for(const [id,rus,eng] of checkItems){
+      const row=document.createElement('div');row.style.cssText='display:flex;gap:4px;align-items:center;margin:4px 0';
+      const label=document.createElement('span');label.textContent=R?rus:eng;label.style.flex='1';row.append(label);
+      for(const [state,glyph,caption] of [['pass','✓',R?'Работает':'Pass'],['fail','✕',R?'Ошибка':'Fail'],['untested','–',R?'Не проверено':'Untested']] as const){
+        const b=document.createElement('button');b.type='button';b.textContent=glyph;b.dataset.check=id;b.dataset.value=state;b.setAttribute('aria-label',label.textContent+': '+caption);b.style.cssText='min-width:44px;min-height:44px;border-radius:8px';
+        b.setAttribute('aria-pressed',String((checks[id]??'untested')===state));if((checks[id]??'untested')===state)b.style.background='#59765b';row.append(b);
+      }checkRoot.append(row);
+    }
+    const note=ov.querySelector('#qaNote') as HTMLTextAreaElement;note.value=draft;note.addEventListener('input',()=>{draft=note.value;persist();});
+    for(const b of ov.querySelectorAll<HTMLElement>('[data-qc]'))if(picked.has(b.dataset.qc!))b.style.background='#6a5a1e';
     ov.hidden = false;
     ov.style.display = 'flex';
   };
@@ -129,6 +171,13 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
     const el = (e.target as HTMLElement).closest('button') as HTMLElement | null;
     if (!el) {
       if (e.target === ov) close();
+      return;
+    }
+    const id=el.dataset.check;const value=el.dataset.value as Check|undefined;
+    if(id&&value&&checkItems.some(x=>x[0]===id)&&['pass','fail','untested'].includes(value)){
+      checks[id]=value;
+      for(const b of ov.querySelectorAll<HTMLElement>('[data-check]'))if(b.dataset.check===id){const on=b.dataset.value===value;b.setAttribute('aria-pressed',String(on));b.style.background=on?'#59765b':'';}
+      if(!persist())toast(ru()?'Память заполнена — экспортируйте JSON':'Storage full — export JSON');
       return;
     }
     const c = el.dataset.qc;
@@ -140,6 +189,18 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
     }
     const a = el.dataset.qa;
     if (a === 'close') close();
+    else if(a==='export'){downloadBlob(new Blob([exportAll(draft)],{type:'application/json'}),'trail-frontier-qa-'+Date.now()+'.json');}
+    else if(a==='marker'){
+      if(capturing||document.getElementById('tf-qa-marker'))return;capturing=true;
+      const report=buildText(draft);close();
+      try{
+        const cv=document.querySelector('#game-canvas') as HTMLCanvasElement|null;
+        const shot=cv?await captureCanvasShot(cv,1280):null;
+        if(disposed)return;
+        markerClose=openQaMarker((image,note)=>{marks.push({image,note,report,time:new Date().toISOString()});const ok=persist();open();toast(ok?(ru()?'Отметка сохранена':'Annotation saved'):(ru()?'Память заполнена — экспортируйте JSON':'Storage full — export JSON'));},shot?.dataUrl);
+      }catch{if(!disposed){open();toast(ru()?'Маркер недоступен':'Marker unavailable');}}
+      finally{capturing=false;}
+    }
     else if (a === 'copy') {
       const note = (ov.querySelector('#qaNote') as HTMLTextAreaElement).value;
       const ok = await copyText(buildText(note));
@@ -152,6 +213,7 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
   });
   btn.addEventListener('click', () => (ov.hidden ? open() : close()));
   return () => {
+    disposed=true;markerClose?.();
     window.clearInterval(timer);
     btn.remove();
     ov.remove();
