@@ -43,6 +43,8 @@ describe('GX2 mobile UX tokens', () => {
       '--tf-touch:',
       '--tf-touch-phone:',
       '--tf-safe-bottom:',
+      '--tf-sheet-top:',
+      '--tf-sheet-bottom:',
       '--tf-chip-r1:',
       '--tf-chip-r2:',
       '--tf-chip-r3:',
@@ -52,6 +54,18 @@ describe('GX2 mobile UX tokens', () => {
     }
     expect(css).toMatch(/\.pn-x\s*\{[^}]*min-width:\s*var\(--tf-touch\)/);
     expect(css).toMatch(/\.dlg-x\s*\{[^}]*min-width:\s*var\(--tf-touch\)/);
+  });
+
+  it('wires full-bleed economy sheets to --tf-sheet-* insets', () => {
+    const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
+    for (const sel of ['.tf-site', '.tf-board', '.tf-book', '.tf-pack', '.w1-crate']) {
+      expect(css).toMatch(new RegExp(`${sel.replace('.', '\\.')}\\s*\\{[\\s\\S]*?top:\\s*var\\(--tf-sheet-top\\)`));
+      expect(css).toMatch(new RegExp(`${sel.replace('.', '\\.')}\\s*\\{[\\s\\S]*?bottom:\\s*var\\(--tf-sheet-bottom\\)`));
+    }
+    expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-family\s*\{[\s\S]*?top:\s*var\(--tf-sheet-top\)/);
+    expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-trader\s*\{[\s\S]*?top:\s*var\(--tf-sheet-top\)/);
+    expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-exch\s*\{[\s\S]*?top:\s*var\(--tf-sheet-top\)/);
+    expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-steal\s*\{[\s\S]*?top:\s*var\(--tf-sheet-top\)/);
   });
 
   it('wires edge chips to shared chip stack tokens', () => {

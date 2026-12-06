@@ -2000,3 +2000,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | GX2 tip `4512f371`→continues: docks/center tokens (crate/chat/near/horse/spawn/kit/toast/mount); fixed craft ✕ clip on 956×440 (slide transform restarted every craft re-render → opacity-only enter + max-width 100vw). Panel matrix 8/8 PASS (`scripts/gx2-panel-matrix.mjs`). Suggestions: next portrait + RU matrix; migrate remaining full-bleed sheets to `--tf-safe-*`; keep off main until Lead reviews.
 
 - 2026-12-06 | Grok | GX2 `b7e0520f`+: multi-viewport panel matrix PASS 24/24 (956×440, 844×390, 390×844 × 8 panels). Suggestions: RU locale matrix next; family/trader/exch full-bleed sheets onto `--tf-safe-*`.
+
+- 2026-12-06 | Grok | GX2 continues: `--tf-sheet-top/bottom` for site/board/book/pack/crate + phone family/trader/exch/steal/parcel/gear; RU panel matrix PASS 8/8 (`scripts/gx2-panel-matrix-ru.mjs`, titles like Управление/Чат). Suggestions: optional Q1 pin/scene token pass; freeze package for Lead review with GX1.

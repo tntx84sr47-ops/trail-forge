@@ -41,6 +41,9 @@
   --tf-safe-right: max(10px, env(safe-area-inset-right, 0px));
   --tf-chip-base: 92px;
   --tf-chip-step: 56px;
+  /* Full-bleed / phone sheet insets (GX2) */
+  --tf-sheet-top: var(--tf-safe-top);
+  --tf-sheet-bottom: var(--tf-safe-bottom);
   /* Named chip rows (desktop defaults; phone overrides below) */
   --tf-chip-r0: calc(var(--tf-safe-bottom) + 148px); /* book */
   --tf-chip-r1: calc(var(--tf-safe-bottom) + 204px); /* pack */
@@ -71,6 +74,8 @@
 }
 @media (max-width: 420px) {
   :root {
+    --tf-sheet-top: max(6px, env(safe-area-inset-top, 0px));
+    --tf-sheet-bottom: max(6px, env(safe-area-inset-bottom, 0px));
     --tf-chip-r0: calc(var(--tf-safe-bottom) + 148px);
     --tf-chip-r1: calc(var(--tf-safe-bottom) + 168px);
     --tf-chip-r2: calc(var(--tf-safe-bottom) + 216px);

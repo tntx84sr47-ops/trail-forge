@@ -83,7 +83,9 @@ Per window: open via real UI (not only `__tf.command`), scroll to footer, close,
 | Docks/center (crate, chat, near, horse AA/bag, spawn, kit, toast, mount) | DONE |
 | Craft ✕ viewport clip on short landscape (opacity-only enter) | DONE |
 | CDP panel matrix 956×440 / 844×390 / 390×844 (8 panels ×3) | PASS 24/24 — `scripts/gx2-panel-matrix.mjs` |
-| Remaining sheet safe-inset migration / RU locale pass | NEXT |
+| Full-bleed sheets on `--tf-sheet-top/bottom` (site/board/book/pack/crate + phone family/trader/exch/steal/parcel/gear) | DONE |
+| RU locale panel matrix 956×440 | PASS 8/8 — `scripts/gx2-panel-matrix-ru.mjs` |
+| Q1 pin/scene tip offsets still hard-coded | NEXT (optional) |
 | Lead HUD hooks if needed | PENDING |
 
 ## Suggestions

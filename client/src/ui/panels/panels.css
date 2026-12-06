@@ -254,7 +254,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 @media (max-height: 460px) {
   .q1-text { font-size: 15px; max-height: 3.9em; }
-  .w1-crate { height: auto; top: max(6px, env(safe-area-inset-top, 0px)); bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+  .w1-crate { height: auto; top: var(--tf-sheet-top); bottom: var(--tf-sheet-bottom); }
 }
 .q1-trophies { margin-top: 8px; }
 .q1-trophies > section { height: auto !important; overflow: visible !important; border-radius: 10px; }
@@ -323,8 +323,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  top: max(8px, env(safe-area-inset-top, 0px));
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  top: var(--tf-sheet-top);
+  bottom: var(--tf-sheet-bottom);
   transform: translateX(-50%);
   z-index: 55;
   width: min(560px, 96vw);
@@ -344,7 +344,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-site-head { flex: none; display: flex; align-items: center; gap: 10px; }
 .tf-site-head h3 { margin: 0; font: 600 20px 'Source Serif 4', Georgia, serif; color: #dff5c8; }
-.tf-site-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-site-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 .tf-site-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .tf-site-scroll h4 { margin: 8px 0 4px; font-size: 15px; color: #cfe8b8; }
 .tf-site-muted, .tf-site-note { margin: 4px 0; font-size: 14px; opacity: .85; }
@@ -393,8 +393,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  top: max(8px, env(safe-area-inset-top, 0px));
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  top: var(--tf-sheet-top);
+  bottom: var(--tf-sheet-bottom);
   transform: translateX(-50%);
   z-index: 55;
   width: min(600px, 96vw);
@@ -414,7 +414,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-board-head { flex: none; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 1; background: rgba(10,16,12,.97); padding-bottom: 4px; }
 .tf-board-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #fff1c9; }
-.tf-board-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-board-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 .tf-board-tabs { flex: none; display: flex; gap: 6px; }
 .tf-board-tabs button { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 600 14px Outfit, system-ui, sans-serif; }
 .tf-board-tabs button.on { background: rgba(196,161,90,.35); border-color: #c4a15a; color: #fff1c9; }
@@ -1020,8 +1020,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 @media (max-width: 420px) {
   .tf-gear-sheet {
     width: min(100vw - 8px, 420px);
-    top: max(6px, env(safe-area-inset-top));
-    bottom: max(6px, env(safe-area-inset-bottom));
+    top: var(--tf-sheet-top);
+    bottom: var(--tf-sheet-bottom);
     max-height: none;
     height: auto;
     transform: translateX(-50%);
@@ -1668,8 +1668,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  top: max(8px, env(safe-area-inset-top, 0px));
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  top: var(--tf-sheet-top);
+  bottom: var(--tf-sheet-bottom);
   transform: translateX(-50%);
   z-index: 55;
   width: min(640px, 96vw);
@@ -1699,7 +1699,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 @media (max-width: 420px) {
   .tf-book-head .ok, .tf-book-head .bad { font-size: 12px; }
 }
-.tf-book-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-book-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 /* G695/G807: phone — book close denser but thumb-safe */
 @media (max-width: 420px) {
   .tf-book-x { min-width: 40px; min-height: 40px; font-size: 17px; border-radius: 9px; }
@@ -1852,8 +1852,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: auto;
   position: fixed;
   left: 50%;
-  top: max(10px, env(safe-area-inset-top, 0px));
-  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  top: var(--tf-sheet-top);
+  bottom: var(--tf-sheet-bottom);
   transform: translateX(-50%);
   z-index: 55;
   width: min(560px, 96vw);
@@ -1874,7 +1874,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-pack-head { flex: none; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 1; background: rgba(12,10,6,.97); padding-bottom: 4px; }
 .tf-pack-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e6c46e; }
 .tf-pack-head span { font-size: 13px; opacity: .9; }
-.tf-pack-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-pack-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 .tf-pack-go.cancel { width: 100%; margin-top: 8px; background: #5a2e2e; border-color: #ff9a92; color: #ffe0dc; }
 .tf-pack-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .tf-pack-have { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(196,161,90,.18); border: 1px solid #c4a15a; margin-bottom: 8px; font-size: 15px; }
@@ -1932,8 +1932,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-parcel {
     width: min(100vw - 8px, 560px);
     height: min(calc(100vh - 12px), 420px);
-    top: max(6px, env(safe-area-inset-top));
-    bottom: max(6px, env(safe-area-inset-bottom));
+    top: var(--tf-sheet-top);
+    bottom: var(--tf-sheet-bottom);
     transform: translateX(-50%);
     padding: 6px 10px;
     gap: 4px;
@@ -1946,7 +1946,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-parcel-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #cfe0ff; }
 .tf-parcel-head .ok { color: #9ec27a; font-size: 13px; }
 .tf-parcel-head .bad { color: #ff9a92; font-size: 13px; }
-.tf-parcel-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-parcel-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 .tf-parcel-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .tf-parcel-scroll h4 { margin: 8px 0 4px; font-size: 15px; color: #a8c4f0; }
 .tf-parcel-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
@@ -1980,8 +1980,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-family {
     width: min(100vw - 8px, 560px);
     height: min(calc(100vh - 12px), 440px);
-    top: max(6px, env(safe-area-inset-top));
-    bottom: max(6px, env(safe-area-inset-bottom));
+    top: var(--tf-sheet-top);
+    bottom: var(--tf-sheet-bottom);
     transform: translateX(-50%);
     padding: 6px 10px;
     gap: 4px;
@@ -1998,7 +1998,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-family-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #c8e0a8; }
 .tf-family-head span { font-size: 13px; opacity: .9; }
-.tf-family-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-family-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 .tf-family-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .tf-family-scroll h4 { margin: 8px 0 4px; font-size: 15px; color: #9ec27a; }
 /* G787: phone — family scroll h4 denser */
@@ -2046,8 +2046,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-trader {
     width: min(100vw - 8px, 560px);
     height: min(calc(100vh - 12px), 460px);
-    top: max(6px, env(safe-area-inset-top));
-    bottom: max(6px, env(safe-area-inset-bottom));
+    top: var(--tf-sheet-top);
+    bottom: var(--tf-sheet-bottom);
     transform: translateX(-50%);
     padding: 6px 10px;
     gap: 4px;
@@ -2064,7 +2064,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-trader-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e6c46e; }
 .tf-trader-head span { font-size: 13px; opacity: .9; }
-.tf-trader-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-trader-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 /* G803: phone — trader close denser */
 @media (max-width: 420px) {
   .tf-trader-x { min-width: 44px; min-height: 44px; font-size: 18px; }
@@ -2120,8 +2120,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-exch {
     width: min(100vw - 8px, 620px);
     height: min(calc(100vh - 12px), 460px);
-    top: max(6px, env(safe-area-inset-top));
-    bottom: max(6px, env(safe-area-inset-bottom));
+    top: var(--tf-sheet-top);
+    bottom: var(--tf-sheet-bottom);
     transform: translateX(-50%);
     padding: 6px 10px;
     gap: 4px;
@@ -2138,7 +2138,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-exch-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #a8c4e8; }
 .tf-exch-head span { font-size: 13px; opacity: .9; }
-.tf-exch-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-exch-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 /* G804: phone — exch close denser */
 @media (max-width: 420px) {
   .tf-exch-x { min-width: 44px; min-height: 44px; font-size: 18px; }
@@ -2204,8 +2204,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   .tf-steal {
     width: min(100vw - 8px, 480px);
     height: min(calc(100vh - 12px), 320px);
-    top: max(6px, env(safe-area-inset-top));
-    bottom: max(6px, env(safe-area-inset-bottom));
+    top: var(--tf-sheet-top);
+    bottom: var(--tf-sheet-bottom);
     transform: translateX(-50%);
     padding: 6px 10px;
     gap: 4px;
@@ -2222,7 +2222,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-steal-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #e8a090; }
 .tf-steal-head span { font-size: 13px; opacity: .9; }
-.tf-steal-x { margin-left: auto; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
+.tf-steal-x { margin-left: auto; min-width: var(--tf-touch); min-height: var(--tf-touch); border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font-size: 20px; }
 /* G796: phone — steal close denser */
 @media (max-width: 420px) {
   .tf-steal-x { min-width: 44px; min-height: 44px; font-size: 18px; }
