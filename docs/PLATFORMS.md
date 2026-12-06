@@ -20,7 +20,8 @@ who plays 14 hours a day and the kid with only a phone are both first-class.
 - The three.js web client keeps running as the live game and the instant-join LITE door (a child opens a link). It gets fixes, not new big features, once the Godot client reaches parity; then it is frozen as the web entry point.
 - Unreal 5 rejected: binary assets and C++ fit AI lanes badly, heavy iOS builds, 5% royalty above $1M; its graphics edge does not matter while art is the bottleneck.
 - Staying three.js-only rejected: no native PC/Steam experience, browser memory and input limits on the phone.
-- Kill criterion (week 1 of the pilot): a Godot build must (a) join a live room and show the same world, (b) run offline single-player with our TS rules (embedded JS runtime or local server). If (b) cannot be solved: STOP all Godot work and ASK THE OWNER which way to go (owner order 2026-12-06); no automatic fallback. Result goes to the owner as screenshots, not text.
+- Pilot goal: a Godot build joins a live room and shows the same world (cross-play), with mouse/keyboard, gamepad and touch, on Windows and iPhone/iPad. Result goes to the owner as screenshots.
+- Offline single-player is POSTPONED (owner 2026-12-06): Godot is online-first. Offline is designed later as its own mode (see below); it is no longer a kill criterion.
 
 ## Client engine (analysis behind the decision)
 The current three.js web client is kept running (it is the live game) while we decide the long-term client. Recommendation:
@@ -50,3 +51,6 @@ Owner decides after the pilot: move the client to Godot, or stay on three.js wit
 Plan A (tested first in the pilot): GodotJS (github.com/godotjs/GodotJS) runs TypeScript inside Godot 4 with V8 / QuickJS / JavaScriptCore; our shared/ rules run in the client as they do in the browser today. Risks: project says "usable but still under testing"; JavaScriptCore needs iOS 18+; on iOS V8 must run without JIT (or use JavaScriptCore/QuickJS). Licence to verify.
 Plan B (if A is unstable): we embed QuickJS ourselves as a small GDExtension that only runs shared/ (no Godot API binding), talking to the Godot scene through a narrow message interface (same messages as the network protocol).
 If both fail -> stop Godot work and ask the owner. Options to present then: (1) Unity or Unreal + PuerTS (Tencent, TypeScript runtime for Unity/Unreal on iOS/Android/Windows/macOS; open licence, verify), (2) three.js client in native shells (desktop app + iOS app), (3) Godot online-only with offline mode left to the web client.
+
+## Offline mode (later, owner to confirm the design)
+Lead proposal: an offline world is a separate local world, like single-player Minecraft: NPC villages and caravans are the whole economy (no global market or orderbook), and offline characters/items do not move into online worlds (no duplication or cheating). The web client keeps today's single-player until then.
