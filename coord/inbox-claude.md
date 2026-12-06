@@ -309,3 +309,6 @@ Needed to make it playable (split by lane, one PR each):
 - Grok: PUBG-style right-thumb look (drag anywhere on the right half rotates the camera, sensitivity slider, while gathering a slight zoom/aim assist), a reticle that snaps/highlights over the node's weak spot.
 - ChatGPT/art: a visible weak-spot marker on trees/rocks/ore (glowing notch or crack decal, visible from 6-8 m), big enough for a thumb-aimed reticle.
 - ITEMS: expose the weak spot as a world-space point (position + radius) for the client marker/reticle; keep the angle logic as the hit test.
+
+## 2026-12-06 LEAD: weak spot PARKED (owner)
+Owner: weak spot stays as designed but is implemented/shown only when aiming controls and node art are much better. Previous weak-spot notes above are on hold, not tasks. The HUD hint chip is hidden by flag WEAK_SPOT_HINT_ON=false in client/src/ui/panels/items-weight.ts; gather.ts logic untouched. Re-enable the flag when right-thumb look + visible node marker ship.

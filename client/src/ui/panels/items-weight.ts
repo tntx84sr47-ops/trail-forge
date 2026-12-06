@@ -7,6 +7,8 @@ import type { Game } from '@shared/types.ts';
 import { TOOL_FOR } from '@shared/data.ts';
 import { playerLoad } from '@shared/weight.ts';
 import { weakSpotHint } from '@shared/gather.ts';
+
+const WEAK_SPOT_HINT_ON = false;
 import { getLocale, t } from '../../i18n';
 
 const CSS = `
@@ -86,6 +88,11 @@ export function mountItemsWeight(root: HTMLElement) {
         }
       }
       if (!node) {
+        if (!chip.hidden) chip.hidden = true;
+        return;
+      }
+      // Owner 2026-12-06: weak-spot hint is parked until aiming controls and node art are good enough; the mechanic in gather.ts stays.
+      if (!WEAK_SPOT_HINT_ON) {
         if (!chip.hidden) chip.hidden = true;
         return;
       }
