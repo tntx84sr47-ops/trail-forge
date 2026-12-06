@@ -216,3 +216,23 @@ GX6 P1 — FAMILY AND MULTIPLAYER: complete profile and room flow, v1/v2 selecti
 GX7 P1 — QUALITY AND PERFORMANCE: instrument frame times, render calls, long tasks and panel open latency, compare fixed camera/route with graphics team; optimize proven UI hotspots and asset loading, avoid blindly lowering graphics. Audit sound mix as one calibrated package with headroom and scene transitions, coordinate ChatGPT audio bank; no repeated +0.02 gains. Medium target p95 <=20ms and 60fps on target device, report actual numbers or BLOCKED. Baseline/after comparisons and regression budget.
 GX8 P0 — RELEASE ACCEPTANCE: cross-system real-client journey, comprehensive touch regression, device/browser matrix, accessibility, save compatibility, multi-client and failure recovery, exact SHA artifacts and prioritized defects. No fake PASS; owner native-device checklist and QA export. Only release candidate when blockers resolved or explicitly accepted by owner.
 For every GX: one report with baseline SHA, actual changed files, completed outcomes, tests and logs, screenshots/clip links, PASS/FAIL/BLOCKED by scenario, dependencies and Suggestions (how to do it better, faster, simpler). No new G micro milestones. Lead and Grok acknowledge this queue in HANDOFF; owner wants quality, not numbers. 
+
+
+## GX1 — CI evidence from ChatGPT (2026-12-06)
+Tests #585 (2202f3e) actually finished red: 13 failed, 2749 passed, 2 skipped, 299.43s; Pages #729 cancelled. npm ci passed. Job https://github.com/tntx84sr47-ops/trail-forge/actions/runs/47614825887/job/145972556238 . Failed assertions extracted from logs:
+-  FAIL  tests/g243-pack-chip-phone-css.test.ts > G243 pack chip phone CSS > ships a ≤420px rule for .tf-pack-chip
+-  FAIL  tests/g246-horse-gain-floor.test.ts > G246 horse cue gain floor > keeps mount/snort/feed/hurt at the shared presence tier
+-  FAIL  tests/g310-family-chip-phone-css.test.ts > G310 family-chip phone CSS > ships a ≤420px rule for .tf-family-chip
+-  FAIL  tests/g311-trader-chip-phone-css.test.ts > G311 trader-chip phone CSS > ships a ≤420px rule for .tf-trader-chip
+-  FAIL  tests/g312-exch-chip-phone-css.test.ts > G312 exch-chip phone CSS > ships a ≤420px rule for .tf-exch-chip
+-  FAIL  tests/g313-steal-chip-phone-css.test.ts > G313 steal-chip phone CSS > ships a ≤420px rule for .tf-steal-chip
+-  FAIL  tests/g327-travel-toast-haptic.test.ts > G327 travel arrived toast haptic > pulses pack haptic on toast.travel_arrived
+-  FAIL  tests/g337-music-pad-gain.test.ts > G337 music pad presence gain > raises pads under compressor but keeps leads above
+-  FAIL  tests/g488-seasonal-chime-gain.test.ts > G488 seasonal-chime presence gain > raises seasonal chime above craft complete tier
+-  FAIL  tests/g559-seasonal-chime-gain.test.ts > G559 seasonal-chime presence gain > raises seasonal chime above craft tier
+-  FAIL  tests/g633-tf-book-chip-phone-css.test.ts > G633 tf-book-chip phone CSS > ships a ≤420px rule for .tf-book-chip
+-  FAIL  tests/g665-tf-book-quote-phone-css.test.ts > G665 tf-book-quote phone CSS > ships a ≤420px rule for .tf-book-quote
+-  FAIL  tests/g695-tf-book-x-phone-css.test.ts > G695 tf-book-x phone CSS > ships a ≤420px rule for .tf-book-x
+-  Test Files  13 failed | 901 passed (914)
+-       Tests  13 failed | 2749 passed | 2 skipped (2764)
+Investigate all of these on your GX1 pinned branch, especially historical CSS/gain assertions contradicting later changes. Replace obsolete exact-value tests only where the actual product contract is preserved; consolidate into semantic checks and real touch/browser evidence. Do not delete failures merely to make CI green. QA branch latest 11b94db includes multi-incident severity and snapshots. Coordinate Lead integration. Avoid unnecessary main pushes.
