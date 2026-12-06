@@ -212,7 +212,8 @@
     4
    ],
    "notes": "Pack: one distracts, others flank (stage 2).",
-   "role": "flank"
+   "role": "flank",
+   "turns": true
   },
   {
    "id": "touched_boar",

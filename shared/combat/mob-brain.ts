@@ -4,8 +4,10 @@
  * Stage b: the main mode step of the B1 state machine as a tree, built from the same MODE_STEPS the switch in mobs.ts
  * calls, so a room gives bit-identical results either way (tests/c-b1-brain.test.ts). Flee / stagger / sleep / light
  * fear, tactic `pre` hooks and Family rules (calm bar, stamina only, rest) stay in tickMobs and rules.ts, so Family and
- * Classic stay non-violent whatever a tree says. Off by default: `ensureCombat(state).bt = ['touched_wolf']` turns it
- * on per mob id. New behaviour is added here as branches, not as more switch cases.
+ * Classic stay non-violent whatever a tree says. `ensureCombat(state).bt` lists the mob ids on the tree (unset =
+ * BT_DEFAULT). New behaviour is added here as branches, not as more switch cases:
+ * - C-B1c take turns (WaitTurn, mobs with `turns` in data/mobs.json): at most 1 mob (Family / Classic) or 2 (Hardcore)
+ *   winds up or strikes at one player at a time; the rest circle just outside reach.
  */
 import { makeBrain, type Brain } from "./bt.ts";
 import { MODE_STEPS as S, type ModeCtx } from "./mobs.ts";
@@ -32,6 +34,7 @@ export const MOB_TREE = `root {
         action [Leash]
         action [DropLost]
         action [TacticHold]
+        action [WaitTurn]
         action [WindUp]
         action [Chase]
       }
@@ -50,6 +53,9 @@ export const MOB_TREE = `root {
     }
   }
 }`;
+
+/** Mob ids on the tree when a world has no `combat.bt` (C-B1c: wolves take turns). `bt = []` = all on the switch. */
+export const BT_DEFAULT: readonly string[] = ['touched_wolf'];
 
 let brain: Brain<ModeCtx> | null = null;
 
@@ -71,6 +77,7 @@ export function mobBrain(): Brain<ModeCtx> {
         Leash: (x) => S.leash(x),
         DropLost: (x) => S.dropLost(x),
         TacticHold: (x) => S.tacticHold(x),
+        WaitTurn: (x) => S.waitTurn(x),
         WindUp: (x) => S.windUp(x),
         Chase: (x) => S.chase(x),
         Telegraph: (x) => S.telegraph(x),
