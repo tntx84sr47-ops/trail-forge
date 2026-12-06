@@ -55,3 +55,46 @@ Size (gzip) and phone cold start, WASM loading offline/PWA, determinism between 
 | Smooth remote players/mobs between server frames | @geckos.io/snapshot-interpolation (snapshot/entity interpolation, vault, optional typed-array compression) | not verified | READ / maybe adopt in client net layer (COMBAT/Grok) |
 | Data-oriented entity store for thousands of NPCs/mobs | bitECS (~5 kb, Node + browser, serialisation) | MPL-2.0 (latest) | LATER, dependency only, unmodified; not now (our state shape is fine) |
 | Dynamic physics | Rapier | Apache-2.0 | LATER (see above) |
+
+## Round 3 — dynamic physics is REQUIRED (owner: "I am for realism", 2026-12-06)
+### Decision: Jolt Physics (JoltPhysics.js, MIT) — fallback Rapier if the iPhone pilot fails
+Measured by Lead on this VM (2-core x86, Node 22; NOT an iPhone — phone numbers come from the pilot):
+| | Jolt 1.1.2 (MIT) | Rapier 0.21.0 deterministic (Apache-2.0) |
+|---|---|---|
+| Largest file we would ship | wasm-compat.js 3.24 MB (fits the 4.2 MB rule); or 2.03 MB .wasm + 0.97 MB glue | compat .mjs 4.37 MB (BREAKS the 4.2 MB rule); non-compat 3.1 MB .wasm + 0.34 MB glue |
+| wasm gzip | 0.75 MB | 1.18 MB |
+| Init | ~85 ms | ~65 ms |
+| 200 falling boxes, ms/step | 0.37 | 0.41 |
+| 1000 boxes, ms/step (settled) | 5.2 (3.0) | 0.9 (0.17) |
+| Process memory, 200 / 1000 / 3000 bodies | 87 / 92 / 96 MB | 265 / 333 / 507 MB |
+| Realism features exposed to JS | buoyancy (ApplyBuoyancyImpulse), soft bodies/cloth, wheeled + tracked vehicles + motorcycles, ragdolls driven by animation motors, CharacterVirtual, heightfield + mesh shapes, SaveState/RestoreState | rigid bodies, joints, character controller, ray-cast vehicle; no soft bodies, no buoyancy |
+| Cross-platform determinism | only with a custom build flag | out of the box |
+Why Jolt: our scale is tens to a few hundred active bodies per room (both engines are well under 1 ms there), the realism list
+(floating logs and boats, cloth, carts, motor-driven ragdolls) exists only in Jolt, memory stayed flat, and the shippable file fits our
+limit. We do not need bit-exact determinism: the server is authoritative and sends snapshots. Cost: Jolt's JS API needs manual
+`destroy()` of WASM objects, so everything goes through one adapter that owns lifetimes. Note: Cosserat rods (cheap vegetation
+bending) exist in Jolt C++ 5.4 but are not exposed in JoltPhysics.js 1.1.2.
+
+### Two tiers (keeps server CPU and phone battery sane)
+- Authoritative (shared/ + server room-sim, same adapter in Node): hero/NPC capsules vs terrain heightfield and buildings, felled
+  logs that block paths, carts/boats, boss and mob bodies. Budget: <= 150 active bodies per room, sleeping enforced.
+- Cosmetic (client only, never synced): fracture chunks, debris, leaves, cloth flags/sails, loot bounce, splash props, ragdoll visuals.
+  Budget: <= 100 active, auto-sleep and fade.
+
+### Physics program (WORLD owns shared/physics/** and client/src/physics/**; COMBAT plugs mobs/bosses in), one PR per stage, flag `?phys=1` until P1 is proven
+- P1 adapter + heightfield terrain + static colliders (houses, trees, rocks) + hero CharacterVirtual replacing hand collision -> fixes "hero stuck in textures". Server room-sim uses the same adapter.
+- P2 tree felling: the chopped tree becomes a dynamic log, falls away from the cut, rolls downhill, can be pushed, floats in the lake (buoyancy).
+- P3 drops and thrown things: loot piles bounce and settle, arrows/bolts get drag and stick in wood, stones roll.
+- P4 destruction with three-pinata (MIT, Voronoi + impact-based fracture, geometry only, built to pair with a physics engine): rocks split when mined, crates break, damaged buildings shed chunks (quest locations keep very high durability).
+- P5 carts (wheeled vehicle) and boats/rafts (buoyancy); horses keep their animation but get a physical body.
+- P6 ragdolls driven by animation motors for calm/defeat falls (Family/Classic: gentle sit-down/fall, Hardcore: full), cloth flags and sails.
+- Save/load: SaveState/RestoreState only for the authoritative tier; family worlds must load without physics state (rebuild from game state).
+
+### More realism blocks (commercial use OK)
+| Need | Source | Licence | Use |
+|---|---|---|---|
+| Realistic human motion for NPCs (walk, carry, chop, sit) | CMU Graphics Lab Motion Capture Database, 2,605 sequences, BVH | free for all uses | take the ORIGINAL CMU/cgspeed BVH; NOT AMASS (non-commercial) and NOT CC BY-NC re-packs; retarget with three.js SkeletonUtils (ART + WORLD) |
+| Photoreal rocks, trees, ground, props | Poly Haven models/textures/HDRIs | CC0, commercial OK, only "do not claim authorship / re-license"; they removed gun models (matches our rule) | decimate + compress for phones |
+| Model compression pipeline | glTF Transform (MIT, Node + web, meshopt/Draco/KTX2) and gltfpack | MIT | build step in tools/, budget per model |
+| Realistic sounds (axe on wood, footsteps on grass/gravel, water) | Sonniss GameAudioGDC bundles | royalty-free, commercial, no attribution; cannot be re-published unchanged as a sound library; 2024+ bundles forbid AI training | Grok audio, keep licence text, ship processed/compressed |
+| Lake water that reacts | skunami.js (MIT, GPU height-field water, ripples reflect off obstacles), jbouny/ocean shader (MIT) | MIT | read + reimplement in render/world2 water; buoyancy from Jolt |

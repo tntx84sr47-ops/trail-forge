@@ -8,7 +8,7 @@
 | 2026-12-06 | Lead | touch stick | nipplejs | verify | ? | EVALUATE (Grok) | only if clearly better than our stick |
 | 2026-12-06 | Lead | character controller kits | three-player-controller, BVHEcctrl | UNKNOWN | ? | READ-ONLY reference | licence not verified; no code copied until verified (BVHEcctrl is react-three-fiber) |
 | 2026-12-06 | Lead | NPC behaviour/steering | Yuka (github.com/mugen87/yuka) | MIT | ~1 MB unpacked, tree-shakable (measure) | PILOT (WORLD/COMBAT) | FSM, goals, steering, perception, navmesh; last push early 2025: keep behind adapter |
-| 2026-12-06 | Lead | dynamic physics | Rapier JS (dimforge/rapier.js) | Apache-2.0 (verify) | wasm, measure | LATER | deterministic build exists; only if dynamic bodies are needed |
+| 2026-12-06 | Lead | dynamic physics | Rapier JS 0.21.0 | Apache-2.0 (npm) | wasm 3.1 MB / 1.18 MB gzip; compat .mjs 4.37 MB breaks 4.2 MB rule | FALLBACK | deterministic out of the box; rigid only; high memory in Lead bench |
 | 2026-12-06 | Lead | multiplayer framework | Colyseus (colyseus.io) | MIT | n/a | REJECTED as replacement | own room server + Cloudflare already ships; borrow delta sync/prediction ideas |
 | 2026-12-06 | Lead | dialogue scripting | inkjs (github.com/inkle/inkjs) | MIT | measure | LATER | only if story volume outgrows JSON |
 | 2026-12-06 | Lead | tree variety | EZ-Tree (github.com/dgreenheck/ez-tree) | MIT | measure | OPTIONAL (ART) | seeded, LODs, GLB export |
@@ -17,3 +17,11 @@
 | 2026-12-06 | Lead | far trees | octahedral impostors, InstancedMesh2, 100kTrees | UNKNOWN | ? | READ | licence check before any copy |
 | 2026-12-06 | Lead | net smoothing | @geckos.io/snapshot-interpolation | UNKNOWN | ? | READ/EVALUATE | |
 | 2026-12-06 | Lead | ECS | bitECS | MPL-2.0 | ~5 kb | LATER | unmodified dependency only |
+| 2026-12-06 | Lead | dynamic physics (owner: realism) | Jolt Physics / JoltPhysics.js 1.1.2 (github.com/jrouwe/JoltPhysics.js) | MIT (npm) | wasm 2.03 MB / 0.75 MB gzip; wasm-compat 3.24 MB | ADOPT via pilot P1 (WORLD) | buoyancy, soft bodies, vehicles, ragdolls, CharacterVirtual, SaveState; manual destroy() |
+| 2026-12-06 | Lead | collision | three-mesh-bvh | MIT | | SUPERSEDED by Jolt for collision | keep only if client picking needs it |
+| 2026-12-06 | Lead | destruction | three-pinata 2.0.1 (github.com/dgreenheck/three-pinata) | MIT | measure | PILOT P4 | Voronoi + impact fracture, pairs with physics |
+| 2026-12-06 | Lead | mocap | CMU Graphics Lab MoCap (BVH) | free for all uses | n/a | PILOT (ART) | not AMASS, not CC BY-NC repacks |
+| 2026-12-06 | Lead | photoreal assets | Poly Haven | CC0 | per asset | PILOT (ART) | decimate + KTX2 |
+| 2026-12-06 | Lead | asset pipeline | glTF Transform, gltfpack | MIT | tool only | ADOPT (tools) | |
+| 2026-12-06 | Lead | sounds | Sonniss GameAudioGDC | royalty-free licence | per file | PILOT (Grok) | save licence text, no AI training (2024+) |
+| 2026-12-06 | Lead | water | skunami.js, jbouny/ocean | MIT | | READ + reimplement | |

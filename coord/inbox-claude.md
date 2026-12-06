@@ -375,3 +375,11 @@ No scan before every task. The survey of the whole project is docs/OSS-SURVEY.md
 
 ## 2026-12-06 LEAD -> WORLD (claude3) + ChatGPT: distant doors strobe = LOD/cull without hysteresis
 three.js LOD.addLevel(obj, distance, hysteresis) has it built in; use ~10-15% hysteresis on village/building LODs and any custom distance cull. See docs/OSS-SURVEY.md round 2 (also: mistreevous behaviour trees as NPC brain pilot).
+
+## 2026-12-06 LEAD -> WORLD (claude3) P0 + COMBAT (claude5): DYNAMIC PHYSICS PROGRAM (owner: realism is required)
+Engine: Jolt (JoltPhysics.js 1.1.2, MIT). Read docs/OSS-SURVEY.md "Round 3" (bench numbers, two tiers, budgets, stages P1-P6).
+WORLD now owns shared/physics/** and client/src/physics/** (CLAUDE.md updated). Replace the three-mesh-bvh pilot with P1:
+adapter that owns all Jolt object lifetimes (destroy), heightfield terrain + static colliders, hero CharacterVirtual behind ?phys=1,
+same adapter inside server/world room-sim (COMBAT reviews the room-sim hook). Ship the 2.03 MB .wasm + glue (or wasm-compat 3.24 MB);
+measure cold start and memory on 956x440 headless and ask Viktor for one iPhone check. Then P2 tree felling (logs fall, roll, float).
+COMBAT: after P1, mob/boss bodies and P6 motor-driven ragdolls (Family/Classic gentle falls only).

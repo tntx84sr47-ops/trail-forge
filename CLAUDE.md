@@ -34,7 +34,7 @@ cd client && npm run dev  # :4851, then: npx playwright test tests/e2e/<file>.sp
 ## Parallel lanes (one writer per file)
 | Lane | Branch | Owns |
 |---|---|---|
-| WORLD (claude3) | claude/world-v2 | shared/terrain.ts, lake-profile.ts, shared/world/**, world2-spawn.ts, quest-sites.ts, travel.ts, villages/seed.ts (positions), data/world-map.json, terrain-v2.json, client/src/render/terrain.ts, render/world2/**, actors/grounding.ts, ui/panels/map-*.ts |
+| WORLD (claude3) | claude/world-v2 | shared/terrain.ts, lake-profile.ts, shared/world/**, world2-spawn.ts, quest-sites.ts, travel.ts, villages/seed.ts (positions), data/world-map.json, terrain-v2.json, client/src/render/terrain.ts, render/world2/**, shared/physics/**, client/src/physics/**, actors/grounding.ts, ui/panels/map-*.ts |
 | ITEMS (claude4) | claude/items-progression | shared/quality.ts, inventory.ts, craft.ts, weight.ts, gather.ts, balance.ts, skills.ts, economy.ts, market.ts, container.ts, repair.ts, progression.ts, migrate/items-*, data/items, gear, recipes, balance, economy .json, client/src/ui/e1-ui.ts, ui/panels/items-*, repair-* |
 | COMBAT (claude5) | claude/combat-b1 | shared/combat/**, data/mobs, bosses, arenas .json, client/src/combat/**, server/world/room-sim.ts, server/world/wire.ts |
 | Grok/Cursor | direct | client/src/wire.ts, client/src/audio/**, client/src/start/**, existing ui/panels it created, e2e/perf tooling |
