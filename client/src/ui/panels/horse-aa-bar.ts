@@ -2,7 +2,8 @@
  * G150/G162: ArcheAge-style mount bar — Summon, Mount, Follow/Stay, Dash, Bag, HP.
  */
 import type { Game } from '@shared/types.ts';
-import { AA_HORSE, canHorseDash, ensureHorseAa, tamedHorse } from '@shared/horse-aa.ts';
+import { AA_HORSE, HORSE_FEED_IDS, canHorseDash, ensureHorseAa, tamedHorse } from '@shared/horse-aa.ts';
+import { itemQty } from '@shared/inventory.ts';
 import { getLocale, t } from '../../i18n';
 import { L, esc } from './text.ts';
 import { mountHorseBagSheet } from './horse-bag-sheet.ts';
@@ -21,12 +22,17 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
     <div class="tf-horse-aa-vitals" data-ha="vitals" hidden>
       <span data-ha="hp-label"></span>
       <div class="tf-horse-aa-hp"><i data-ha="hp-fill"></i></div>
+      <span data-ha="stam-label"></span>
+      <div class="tf-horse-aa-hp stam"><i data-ha="stam-fill"></i></div>
+      <span data-ha="hunger-label"></span>
+      <div class="tf-horse-aa-hp hunger"><i data-ha="hunger-fill"></i></div>
       <span data-ha="bag-label"></span>
     </div>
     <button type="button" data-ha="summon"></button>
     <button type="button" data-ha="ride"></button>
     <button type="button" data-ha="mode"></button>
     <button type="button" data-ha="dash"></button>
+    <button type="button" data-ha="feed"></button>
     <button type="button" data-ha="bag"></button>
     <button type="button" data-ha="dismiss" title="x">✕</button>`;
   root.appendChild(bar);
@@ -34,11 +40,17 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
   const bRide = bar.querySelector('[data-ha="ride"]') as HTMLButtonElement;
   const bMode = bar.querySelector('[data-ha="mode"]') as HTMLButtonElement;
   const bDash = bar.querySelector('[data-ha="dash"]') as HTMLButtonElement;
+  const bFeed = bar.querySelector('[data-ha="feed"]') as HTMLButtonElement;
   const bBag = bar.querySelector('[data-ha="bag"]') as HTMLButtonElement;
   const vitals = bar.querySelector('[data-ha="vitals"]') as HTMLElement;
   const hpFill = bar.querySelector('[data-ha="hp-fill"]') as HTMLElement;
   const hpLabel = bar.querySelector('[data-ha="hp-label"]') as HTMLElement;
+  const stamFill = bar.querySelector('[data-ha="stam-fill"]') as HTMLElement;
+  const stamLabel = bar.querySelector('[data-ha="stam-label"]') as HTMLElement;
+  const hungerFill = bar.querySelector('[data-ha="hunger-fill"]') as HTMLElement;
+  const hungerLabel = bar.querySelector('[data-ha="hunger-label"]') as HTMLElement;
   const bagLabel = bar.querySelector('[data-ha="bag-label"]') as HTMLElement;
+  const pickFeed = (g: Game) => HORSE_FEED_IDS.find((id) => itemQty(g.state.inventory, id) > 0);
 
   bar.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest('[data-ha]') as HTMLElement | null;
@@ -55,8 +67,11 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       if (!h) return;
       ensureHorseAa(h);
       g.command({ type: 'horseMode', mode: h.follow === 'stay' ? 'follow' : 'stay' });
-    } else if (act === 'dash') g.command({ type: 'horseDash' });
-    else if (act === 'bag') bagSheet.setOpen(!bagSheet.open);
+    }     else if (act === 'dash') g.command({ type: 'horseDash' });
+    else if (act === 'feed') {
+      const food = pickFeed(g);
+      if (food) g.command({ type: 'horseFeed', item: food });
+    } else if (act === 'bag') bagSheet.setOpen(!bagSheet.open);
     else if (act === 'dismiss') {
       bagSheet.setOpen(false);
       g.command({ type: 'horseDismiss' });
@@ -98,6 +113,9 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       const dash = canHorseDash(g.state);
       const hp = Math.max(0, h.hp ?? AA_HORSE.maxHp);
       const maxHp = h.maxHp ?? AA_HORSE.maxHp;
+      const stam = Math.max(0, h.stamina ?? AA_HORSE.maxStamina);
+      const hunger = Math.max(0, h.hunger ?? AA_HORSE.maxHunger);
+      const food = pickFeed(g);
       const bagW = Math.round((h.bagWeight ?? 0) * 10);
       const next = [
         getLocale(),
@@ -109,6 +127,9 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         dash.ok ? 1 : 0,
         d < AA_HORSE.mountRange ? 1 : 0,
         Math.round(hp),
+        Math.round(stam),
+        Math.round(hunger),
+        food ?? '',
         bagW,
         bagSheet.open ? 1 : 0,
       ].join('|');
@@ -119,6 +140,10 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       const pct = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
       hpFill.style.width = `${Math.round(pct * 100)}%`;
       hpLabel.textContent = L(`HP ${Math.round(hp)}`, `HP ${Math.round(hp)}`);
+      stamFill.style.width = `${Math.round((stam / AA_HORSE.maxStamina) * 100)}%`;
+      stamLabel.textContent = L('Вын', 'Sta');
+      hungerFill.style.width = `${Math.round((hunger / AA_HORSE.maxHunger) * 100)}%`;
+      hungerLabel.textContent = L('Голод', 'Food');
       bagLabel.textContent = L(
         `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} кг`,
         `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} kg`,
@@ -140,6 +165,8 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
             : L('Рывок', 'Dash');
       bDash.disabled = !dash.ok;
       bDash.classList.toggle('hot', (h.dashT ?? 0) > 0);
+      bFeed.textContent = L('Корм', 'Feed');
+      bFeed.disabled = !food;
       bBag.textContent = L('Сумка', 'Bag');
       bBag.classList.toggle('on', bagSheet.open);
       void esc;

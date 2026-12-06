@@ -653,4 +653,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G167 wetness+time grade DONE. wetness-model soak/dry/dew; grade-model gold+blue+fogMul; terrain wet darken 0.55 / rough 0.42; CSS grade blue hour. vitest g167 + quality-g1. Next: horse hunger/stamina + Hardcore mount damage. Suggestions: puddle decals later; keep CSS grade (no extra RT).
 
+- 2026-12-06 | Grok | G168 horse living DONE (studio goal). stamina+hunger drain/regen; Dash costs stamina; living mul slows; feed meat/fiber/hide/wood; Hardcore can down+dismount, Family floors HP=1; mounted hits go to horse. vitest g168. Next: icon atlas/HUD shells. Suggestions: hay item id later; show feed picker if several foods.
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

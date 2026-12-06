@@ -41,7 +41,7 @@ import {
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HORSE_CALL_MAX } from './travel.ts';
-import { aaRideMul, ensureHorseAa, horseBagPut, horseBagTake, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
+import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
@@ -802,6 +802,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     const armor = Math.min(60, gearStat('armor')) / 100;
     armorHit(state, pending); // ==== ITEMS ==== T-18 worn armour wears on damage taken
     let d = dmg * (1 - armor);
+    // G168: while mounted, the horse takes the hit (Hardcore can down it; Family floors at 1)
+    if (state.player.mounted) {
+      const hit = horseTakeDamage(state, d, isHardcore());
+      finishWork(false);
+      pending.push({ type: 'toast', key: hit.downed ? 'toast.horse_downed' : 'toast.horse_hurt' });
+      pending.push({ type: 'fx', name: 'hurt', x: state.player.position.x, y: state.player.position.y, z: state.player.position.z });
+      return;
+    }
     const v = state.vitals;
     if (state.familyMode) {
       d *= A.familyDamageMul;
@@ -2974,6 +2982,14 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           pending.push({ type: 'toast', key: r.ok ? 'toast.horse_bag_take' : 'toast.horse_bag_need' });
           break;
         }
+        case 'horseFeed': {
+          const r = feedHorse(state, cmd.item);
+          pending.push({
+            type: 'toast',
+            key: r.ok ? 'toast.horse_fed' : r.reason === 'full' ? 'toast.horse_fed_full' : r.reason === 'food' ? 'toast.horse_feed_bad' : 'toast.horse_bag_need',
+          });
+          break;
+        }
         case 'horseDismiss': {
           const h = state.horses.find((x) => x.tamed);
           if (!h) break;
@@ -3001,6 +3017,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const dd = Math.hypot(h.x - state.player.position.x, h.z - state.player.position.z);
           if (dd > 4) {
             pending.push({ type: 'toast', key: 'toast.horse_far' });
+            break;
+          }
+          if ((h.hp ?? 1) <= 0) {
+            pending.push({ type: 'toast', key: 'toast.horse_downed' });
             break;
           }
           if (state.horses[0] !== h) {

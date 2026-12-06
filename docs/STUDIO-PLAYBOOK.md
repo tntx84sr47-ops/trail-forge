@@ -140,10 +140,10 @@ Phase A ≈ landed (G147–G163). **We are in Phase B.**
 2. ~~G165~~ PBR from ChatGPT T-27 table **DONE / shipping**  
 3. ~~G166~~ village/camp LODs **DONE** (near 40 / mid 80 / far)  
 4. ~~G167~~ wetness + time grade **DONE**  
-5. **Horse hunger/stamina + Hardcore mount damage**  
-6. Icon atlas / HUD shells (from older UI teardown)
+5. ~~G168~~ horse hunger/stamina + Hardcore mount damage **DONE**  
+6. **Icon atlas / HUD shells** (from older UI teardown)
 
-First free AI without a claim → take **#5 horse living systems**.
+First free AI without a claim → take **#6 icon atlas**.
 
 ---
 

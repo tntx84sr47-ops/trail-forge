@@ -6,7 +6,7 @@
  * Refs (behaviour only, no IP): ArcheAge mount Dash +50%/5s CD30; Follow modes;
  * ride ~9 m/s, pack slows hard; whistle/summon then mount nearby.
  */
-import type { GameState, HorseState } from './types.ts';
+import type { GameState, HorseState, ItemId } from './types.ts';
 import { HORSE_CALL_MAX } from './travel.ts';
 import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';
@@ -30,7 +30,19 @@ export const AA_HORSE = {
   bagWeightMax: 40,
   /** G162: mounted vault impulse is applied in create-game; this is the documented height cue. */
   jumpVy: 8.6,
+  /** G168 living systems */
+  maxStamina: 100,
+  maxHunger: 100,
+  staminaDashCost: 28,
+  staminaRegen: 7,
+  hungerDrainRide: 0.42,
+  hungerDrainIdle: 0.06,
+  hungerFeed: 38,
+  feedHeal: 8,
 } as const;
+
+/** Items the mount will eat from the player bag. */
+export const HORSE_FEED_IDS = ['meat', 'fiber', 'hide', 'wood'] as const;
 
 export function ensureHorseAa(h: HorseState): void {
   if (h.follow !== 'follow' && h.follow !== 'stay') h.follow = 'follow';
@@ -40,6 +52,10 @@ export function ensureHorseAa(h: HorseState): void {
   if (!h.name) h.name = '';
   if (typeof h.maxHp !== 'number') h.maxHp = AA_HORSE.maxHp;
   if (typeof h.hp !== 'number') h.hp = h.maxHp;
+  if (typeof h.maxStamina !== 'number') h.maxStamina = AA_HORSE.maxStamina;
+  if (typeof h.stamina !== 'number') h.stamina = h.maxStamina;
+  if (typeof h.maxHunger !== 'number') h.maxHunger = AA_HORSE.maxHunger;
+  if (typeof h.hunger !== 'number') h.hunger = h.maxHunger;
   if (!Array.isArray(h.bag)) h.bag = [];
   if (typeof h.bagWeight !== 'number') h.bagWeight = 0;
 }
@@ -74,12 +90,13 @@ export function horseBagPut(state: GameState, item: string, qty: number): { ok: 
   if (!h) return { ok: false, reason: 'no_horse' };
   ensureHorseAa(h);
   const n = Math.floor(qty);
-  if (n <= 0 || itemQty(state.inventory, item) < n) return { ok: false, reason: 'need' };
+  const id = item as ItemId;
+  if (n <= 0 || itemQty(state.inventory, id) < n) return { ok: false, reason: 'need' };
   const addW = horseItemWeight(item, n);
   if ((h.bagWeight ?? 0) + addW > AA_HORSE.bagWeightMax + 0.01) return { ok: false, reason: 'heavy' };
   if ((h.bag?.length ?? 0) >= AA_HORSE.bagSlots && !h.bag!.some((r) => r.id === item)) return { ok: false, reason: 'full' };
-  if (!takeItem(state.inventory, item, n)) return { ok: false, reason: 'need' };
-  addItem(h.bag!, item, n);
+  if (!takeItem(state.inventory, id, n)) return { ok: false, reason: 'need' };
+  addItem(h.bag!, id, n);
   reweigh(h);
   return { ok: true };
 }
@@ -90,11 +107,62 @@ export function horseBagTake(state: GameState, item: string, qty: number): { ok:
   if (!h?.bag) return { ok: false, reason: 'no_horse' };
   ensureHorseAa(h);
   const n = Math.floor(qty);
-  if (n <= 0 || itemQty(h.bag, item) < n) return { ok: false, reason: 'need' };
-  if (!takeItem(h.bag, item, n)) return { ok: false, reason: 'need' };
-  addItem(state.inventory, item, n);
+  const id = item as ItemId;
+  if (n <= 0 || itemQty(h.bag, id) < n) return { ok: false, reason: 'need' };
+  if (!takeItem(h.bag, id, n)) return { ok: false, reason: 'need' };
+  addItem(state.inventory, id, n);
   reweigh(h);
   return { ok: true };
+}
+
+/** Low hunger / stamina slows the mount (0.55…1). */
+export function horseLivingMul(h: HorseState): number {
+  ensureHorseAa(h);
+  const hung = Math.min(1, Math.max(0, (h.hunger ?? 0) / Math.max(1, h.maxHunger ?? AA_HORSE.maxHunger)));
+  const stam = Math.min(1, Math.max(0, (h.stamina ?? 0) / Math.max(1, h.maxStamina ?? AA_HORSE.maxStamina)));
+  return 0.55 + 0.45 * (0.55 * hung + 0.45 * stam);
+}
+
+export function canFeedHorse(state: GameState, item: string): { ok: boolean; reason?: string } {
+  const h = tamedHorse(state);
+  if (!h) return { ok: false, reason: 'no_horse' };
+  ensureHorseAa(h);
+  if (!(HORSE_FEED_IDS as readonly string[]).includes(item)) return { ok: false, reason: 'food' };
+  if (itemQty(state.inventory, item as ItemId) < 1) return { ok: false, reason: 'need' };
+  if ((h.hunger ?? 0) >= (h.maxHunger ?? AA_HORSE.maxHunger) - 0.5) return { ok: false, reason: 'full' };
+  return { ok: true };
+}
+
+export function feedHorse(state: GameState, item: string): { ok: boolean; reason?: string } {
+  const gate = canFeedHorse(state, item);
+  if (!gate.ok) return gate;
+  const h = tamedHorse(state)!;
+  if (!takeItem(state.inventory, item as ItemId, 1)) return { ok: false, reason: 'need' };
+  h.hunger = Math.min(h.maxHunger!, (h.hunger ?? 0) + AA_HORSE.hungerFeed);
+  h.hp = Math.min(h.maxHp!, (h.hp ?? 0) + AA_HORSE.feedHeal);
+  h.stamina = Math.min(h.maxStamina!, (h.stamina ?? 0) + 12);
+  return { ok: true };
+}
+
+/**
+ * Damage the ridden/tamed mount. Family clamps to 1 HP; Hardcore can hit 0 (auto-dismount).
+ */
+export function horseTakeDamage(
+  state: GameState,
+  amount: number,
+  hardcore: boolean,
+): { hp: number; downed: boolean } {
+  const h = riddenHorse(state) ?? tamedHorse(state);
+  if (!h || amount <= 0) return { hp: h?.hp ?? 0, downed: false };
+  ensureHorseAa(h);
+  const floor = hardcore ? 0 : 1;
+  h.hp = Math.max(floor, (h.hp ?? AA_HORSE.maxHp) - amount);
+  const downed = hardcore && h.hp <= 0;
+  if (downed && state.player.mounted) {
+    state.player.mounted = false;
+    h.mounted = false;
+  }
+  return { hp: h.hp, downed };
 }
 
 export function tamedHorse(state: GameState): HorseState | undefined {
@@ -112,14 +180,18 @@ export function aaRideMul(state: GameState): number {
   if (!h) return AA_HORSE.rideMul;
   ensureHorseAa(h);
   const dash = (h.dashT ?? 0) > 0 ? AA_HORSE.dashMul : 1;
-  return AA_HORSE.rideMul * dash * horseBagSpeedMul(h);
+  return AA_HORSE.rideMul * dash * horseBagSpeedMul(h) * horseLivingMul(h);
 }
 
-export function canHorseDash(state: GameState): { ok: boolean; reason?: 'dismounted' | 'cd' | 'pack' | 'no_horse' } {
+export function canHorseDash(
+  state: GameState,
+): { ok: boolean; reason?: 'dismounted' | 'cd' | 'pack' | 'no_horse' | 'stamina' | 'downed' } {
   const h = riddenHorse(state);
   if (!state.player.mounted || !h) return { ok: false, reason: 'dismounted' };
   ensureHorseAa(h);
+  if ((h.hp ?? 0) <= 0) return { ok: false, reason: 'downed' };
   if ((h.dashCd ?? 0) > 0.05) return { ok: false, reason: 'cd' };
+  if ((h.stamina ?? 0) < AA_HORSE.staminaDashCost) return { ok: false, reason: 'stamina' };
   // ArcheAge: Dash blocked while carrying a trade pack
   if (packSpeedMul(state) < 0.99) return { ok: false, reason: 'pack' };
   return { ok: true };
@@ -130,6 +202,7 @@ export function startHorseDash(state: GameState): boolean {
   if (!gate.ok) return false;
   const h = riddenHorse(state)!;
   ensureHorseAa(h);
+  h.stamina = Math.max(0, (h.stamina ?? 0) - AA_HORSE.staminaDashCost);
   h.dashT = AA_HORSE.dashSec;
   h.dashCd = AA_HORSE.dashCd;
   return true;
@@ -150,6 +223,13 @@ export function tickHorseAa(
     ensureHorseAa(h);
     h.dashT = Math.max(0, (h.dashT ?? 0) - dt);
     h.dashCd = Math.max(0, (h.dashCd ?? 0) - dt);
+    // G168: hunger drain + stamina regen (Dash burns stamina up front)
+    const riding = !!(h.mounted || (state.player.mounted && riddenHorse(state)?.id === h.id));
+    const drain = riding ? AA_HORSE.hungerDrainRide : AA_HORSE.hungerDrainIdle;
+    h.hunger = Math.max(0, (h.hunger ?? 0) - drain * dt);
+    if ((h.dashT ?? 0) <= 0) {
+      h.stamina = Math.min(h.maxStamina!, (h.stamina ?? 0) + AA_HORSE.staminaRegen * dt);
+    }
     if (!h.summoned) continue;
     if (h.mounted || state.player.mounted) continue;
     if (h.follow !== 'follow') continue;

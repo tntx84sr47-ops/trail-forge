@@ -32,7 +32,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 3. ~~G165 PBR (ChatGPT T-27 table)~~ **DONE**
 4. ~~G166 Village/camp LODs~~ **DONE**
 5. ~~G167 Wetness + time grade~~ **DONE**
-6. **Horse hunger/stamina + Hardcore mount damage** — *next*
+6. ~~Horse hunger/stamina + Hardcore mount damage~~ **DONE (G168)**
+7. **Icon atlas / HUD shells** — *next*
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

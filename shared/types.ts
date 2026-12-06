@@ -100,6 +100,7 @@ export type GameCommand =
   | { type: 'storySkip' }
   | { type: 'horseBagPut'; item: string; qty: number }
   | { type: 'horseBagTake'; item: string; qty: number }
+  | { type: 'horseFeed'; item: string }
   | { type: 'storyChoice'; id: string }
   | { type: 'setControlProfile'; profile: import('./profiles.ts').ProfileId }
   | { type: 'storyMini'; id: string }
@@ -302,6 +303,11 @@ export interface HorseState {
   /** G157: living mount — hit points (Family never kills the mount). */
   hp?: number;
   maxHp?: number;
+  /** G168: stamina for Dash; hunger drains while riding. */
+  stamina?: number;
+  maxStamina?: number;
+  hunger?: number;
+  maxHunger?: number;
   /** G157: saddlebag (weight-capped personal stash on the horse). */
   bag?: { id: string; qty: number; g?: number }[];
   bagWeight?: number;

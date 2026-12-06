@@ -800,6 +800,12 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   width: 100%;
   background: linear-gradient(90deg, #6a3030, #c45a4a);
 }
+.tf-horse-aa-hp.stam > i {
+  background: linear-gradient(90deg, #2a4a6a, #5a9fd4);
+}
+.tf-horse-aa-hp.hunger > i {
+  background: linear-gradient(90deg, #5a4a28, #c4a050);
+}
 .tf-horse-bag {
   pointer-events: auto;
   position: fixed;
