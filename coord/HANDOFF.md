@@ -1092,3 +1092,21 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G384 DONE. Phone trade-bar wrap. vitest g384. Next: G385.
 
 - 2026-12-06 | Grok | G385 DONE. Phone level-banner compact. vitest g385. Next: G386.
+
+- 2026-12-06 | Grok | G386 DONE. Phone hero editor full-width. vitest g386. Next: G387.
+
+- 2026-12-06 | Grok | G387 DONE. Phone native-card compact actions. vitest g387. Next: G388.
+
+- 2026-12-06 | Grok | G388 DONE. Phone away-list compact. vitest g388. Next: G389.
+
+- 2026-12-06 | Grok | G389 DONE. Phone craft-sheet stack 1fr. vitest g389. Next: G390.
+
+- 2026-12-06 | Grok | G390 DONE. Resource wood/stone/fiber/scrap toast hit haptic. vitest g390. Next: G391.
+
+- 2026-12-06 | Grok | G391 DONE. Native hire-end/deny/need-wood hit haptic. vitest g391. Next: G392.
+
+- 2026-12-06 | Grok | G392 DONE. hire_brought capture haptic. vitest g392. Next: G393.
+
+- 2026-12-06 | Grok | G393 DONE. animal-crocodile soundGain 0.78. vitest g393. Next: G394.
+
+- 2026-12-06 | Grok | G394 DONE. spot-shore soundGain 0.72. vitest g394. Next: G395.

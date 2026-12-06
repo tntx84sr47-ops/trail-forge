@@ -152,6 +152,12 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.village_raid'||ev.key==='toast.village_raid_repel'||ev.key==='toast.village_war'))haptics.pulse('liveops');
     // G375: new_game toast → level haptic
     else if(ev.type==='toast'&&ev.key==='toast.new_game')haptics.pulse('level');
+    // G390: gather resource toasts → hit haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.wood'||ev.key==='toast.stone'||ev.key==='toast.fiber'||ev.key==='toast.scrap'||ev.key==='toast.wood_adam'||ev.key==='toast.stone_adam'||ev.key==='toast.fiber_adam'||ev.key==='toast.scrap_adam'))haptics.pulse('hit');
+    // G391: native hire-end / deny / need-wood → hit haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.native_hire_end'||ev.key==='toast.native_no_hire'||ev.key==='toast.native_need_wood'))haptics.pulse('hit');
+    // G392: hire brought loot toast → capture haptic
+    else if(ev.type==='toast'&&ev.key==='toast.hire_brought')haptics.pulse('capture');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}

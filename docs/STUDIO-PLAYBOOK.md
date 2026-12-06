@@ -337,7 +337,16 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 194. ~~G383~~ phone trade-cols CSS **DONE**  
 195. ~~G384~~ phone trade-bar CSS **DONE**  
 196. ~~G385~~ phone level-banner CSS **DONE**  
-197. **G386** next Phase D polish — next
+197. ~~G386~~ phone hero-sheet CSS **DONE**  
+198. ~~G387~~ phone native-card CSS **DONE**  
+199. ~~G388~~ phone away-list CSS **DONE**  
+200. ~~G389~~ phone craft-sheet CSS **DONE**  
+201. ~~G390~~ resource toast haptic **DONE**  
+202. ~~G391~~ native hire-deny haptic **DONE**  
+203. ~~G392~~ hire-brought haptic **DONE**  
+204. ~~G393~~ crocodile presence **DONE**  
+205. ~~G394~~ shore spot presence **DONE**  
+206. **G395** next Phase D polish — next
 
 ---
 

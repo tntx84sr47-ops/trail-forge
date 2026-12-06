@@ -143,6 +143,8 @@ export function soundGain(n:SoundName):number {
   if(n==='roof-rain')return .72;
   // G351: village spot a notch above other diegetic spots
   if(n==='spot-village')return .74;
+  // G394: shore spot a notch above generic diegetic spots
+  if(n==='spot-shore')return .72;
   // G318: diegetic spot ambience presence under compressor
   if(n.startsWith('spot-'))return .68;
   // G319: night bed cicada/chirp presence under compressor
@@ -159,6 +161,8 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-fear')return .78;
   // G380: wolf howl above fauna floor (night travel fantasy)
   if(n==='animal-wolf')return .78;
+  // G393: crocodile growl above fauna floor
+  if(n==='animal-crocodile')return .78;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
   // G324: footstep presence above hoof floor (mounted stays quieter)

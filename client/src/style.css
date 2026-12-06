@@ -394,6 +394,18 @@ html, body, #app, #hud, #game-canvas {
   display: block; height: 100%; background: linear-gradient(90deg, #d4543a, #c4a15a); font-style: normal;
 }
 .native-card.hostile .native-hp i { background: linear-gradient(90deg, #8a1a10, #d4543a); }
+/* G387: phone — native card compact actions */
+@media (max-width: 420px) {
+  .native-card {
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+  }
+  .native-card .row button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+}
 .gather-bar {
   /* Keep clear of thought-cloud (center) and combat orbs (bottom-right) */
   pointer-events: none; position: absolute;
@@ -683,6 +695,22 @@ html, body, #app, #hud, #game-canvas {
 }
 .panel[data-hero="1"] > .hero-sheet { display: flex; flex-direction: column; max-height: calc(100vh - 28px); margin: 0; overflow: visible; }
 .hero-sheet h3 { margin: 0 0 4px; font-size: 15px; }
+/* G386: phone — hero editor uses full width below vitals (not a skinny side rail) */
+@media (max-width: 420px) {
+  .panel[data-hero="1"] {
+    left: 50%;
+    right: auto;
+    top: max(48px, calc(env(safe-area-inset-top) + 40px));
+    transform: translateX(-50%);
+    width: min(100vw - 8px, 420px);
+    max-height: calc(100dvh - 56px - env(safe-area-inset-bottom));
+    padding: 6px 10px;
+    z-index: 10;
+  }
+  .panel[data-hero="1"] > .hero-sheet { max-height: calc(100dvh - 72px - env(safe-area-inset-bottom)); }
+  .hero-sheet h3 { font-size: 14px; }
+  .hp-chip { min-height: 40px; font-size: 12px; padding: 0 10px; }
+}
 .hp-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; padding-right: 2px; }
 .hp-row { margin-bottom: 8px; }
 .hp-row > label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
@@ -895,6 +923,12 @@ button.squish { scale: .9; }
 .away-list { display: flex; flex-direction: column; gap: 8px; }
 .away-row { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
 .away-ico { font-size: 28px; }
+/* G388: phone — away list compact */
+@media (max-width: 420px) {
+  .away-when { font-size: calc(14px * var(--text-scale)); margin: 2px 0 8px; }
+  .away-row { gap: 8px; padding: 8px 10px; }
+  .away-ico { font-size: 22px; }
+}
 .away-row b { font-size: calc(17px * var(--text-scale)); font-weight: 700; }
 .away-cap { opacity: .7; font-size: calc(13px * var(--text-scale)); }
 .away-ok { min-height: 52px; font-size: calc(20px * var(--text-scale)); font-weight: 800; }
@@ -1121,6 +1155,24 @@ html, body { height: 100%; position: fixed; inset: 0; }
   .craft-sheet .cs-body { grid-template-columns: minmax(0, 1fr) minmax(170px, 46%); }
   .craft-sheet .cs-list { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
   .craft-sheet .cs-near { display: none; }
+}
+/* G389: phone — craft sheet full-bleed stack */
+@media (max-width: 420px) {
+  .panel[data-craft="1"] {
+    width: min(100vw - 8px, 420px);
+    max-height: calc(100dvh - 56px - env(safe-area-inset-bottom));
+    padding: 6px 8px;
+  }
+  .craft-sheet .cs-body {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .craft-sheet .cs-list {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    max-height: 38vh;
+  }
+  .craft-sheet .cs-make { min-height: 48px; font-size: 16px; }
+  .craft-sheet .cs-tab { min-height: 40px; }
 }
 
 /* craft-in-progress chip on the HUD 🔨 button when the menu is closed */

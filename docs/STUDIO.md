@@ -228,7 +228,16 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 194. ~~G383~~ Phone trade-cols CSS **DONE**
 195. ~~G384~~ Phone trade-bar CSS **DONE**
 196. ~~G385~~ Phone level-banner CSS **DONE**
-197. **G386** Next Phase D polish — next
+197. ~~G386~~ Phone hero-sheet CSS **DONE**
+198. ~~G387~~ Phone native-card CSS **DONE**
+199. ~~G388~~ Phone away-list CSS **DONE**
+200. ~~G389~~ Phone craft-sheet CSS **DONE**
+201. ~~G390~~ Resource toast haptic **DONE**
+202. ~~G391~~ Native hire-deny haptic **DONE**
+203. ~~G392~~ Hire-brought haptic **DONE**
+204. ~~G393~~ Crocodile presence **DONE**
+205. ~~G394~~ Shore spot presence **DONE**
+206. **G395** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
