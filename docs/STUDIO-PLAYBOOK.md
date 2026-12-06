@@ -346,7 +346,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 203. ~~G392~~ hire-brought haptic **DONE**  
 204. ~~G393~~ crocodile presence **DONE**  
 205. ~~G394~~ shore spot presence **DONE**  
-206. **G395** next Phase D polish — next
+206. ~~G395~~ phone gather-card CSS **DONE**  
+207. ~~G396~~ phone craft-chip CSS **DONE**  
+208. ~~G397~~ phone thought-cloud CSS **DONE**  
+209. ~~G398~~ cart toast haptic **DONE**  
+210. ~~G399~~ market toast haptic **DONE**  
+211. ~~G400~~ parcel toast haptic **DONE**  
+212. ~~G401~~ pet/husbandry haptic **DONE**  
+213. ~~G402~~ job toast haptic **DONE**  
+214. ~~G403~~ night pad presence **DONE**  
+215. ~~G404~~ fire spot presence **DONE**  
+216. **G405** next Phase D polish — next
 
 ---
 

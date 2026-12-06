@@ -237,7 +237,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 203. ~~G392~~ Hire-brought haptic **DONE**
 204. ~~G393~~ Crocodile presence **DONE**
 205. ~~G394~~ Shore spot presence **DONE**
-206. **G395** Next Phase D polish — next
+206. ~~G395~~ Phone gather-card CSS **DONE**
+207. ~~G396~~ Phone craft-chip CSS **DONE**
+208. ~~G397~~ Phone thought-cloud CSS **DONE**
+209. ~~G398~~ Cart toast haptic **DONE**
+210. ~~G399~~ Market toast haptic **DONE**
+211. ~~G400~~ Parcel toast haptic **DONE**
+212. ~~G401~~ Pet/husbandry haptic **DONE**
+213. ~~G402~~ Job toast haptic **DONE**
+214. ~~G403~~ Night pad presence **DONE**
+215. ~~G404~~ Fire spot presence **DONE**
+216. **G405** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

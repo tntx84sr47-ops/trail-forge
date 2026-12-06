@@ -145,6 +145,8 @@ export function soundGain(n:SoundName):number {
   if(n==='spot-village')return .74;
   // G394: shore spot a notch above generic diegetic spots
   if(n==='spot-shore')return .72;
+  // G404: campfire spot a notch above generic diegetic spots
+  if(n==='spot-fire')return .72;
   // G318: diegetic spot ambience presence under compressor
   if(n.startsWith('spot-'))return .68;
   // G319: night bed cicada/chirp presence under compressor
@@ -155,6 +157,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-pad-warm'||n==='music-pad-sunset')return .58;
   // G372: focus/water/rain pads a notch above day floor
   if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .58;
+  // G403: night pad a notch above day floor (campfire travel)
+  if(n==='music-pad-night')return .58;
   // G320: music melody / percussion above pad floor
   if(n==='music-melody'||n==='music-percussion')return .62;
   // G353: fear call above fauna floor

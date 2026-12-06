@@ -1110,3 +1110,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G393 DONE. animal-crocodile soundGain 0.78. vitest g393. Next: G394.
 
 - 2026-12-06 | Grok | G394 DONE. spot-shore soundGain 0.72. vitest g394. Next: G395.
+
+- 2026-12-06 | Grok | G395 DONE. Phone gather-card clears orbs. vitest g395. Next: G396.
+
+- 2026-12-06 | Grok | G396 DONE. Phone craft-chip readable. vitest g396. Next: G397.
+
+- 2026-12-06 | Grok | G397 DONE. Phone thought-cloud compact. vitest g397. Next: G398.
+
+- 2026-12-06 | Grok | G398 DONE. Cart toast horse haptic. vitest g398. Next: G399.
+
+- 2026-12-06 | Grok | G399 DONE. Market toast pack haptic. vitest g399. Next: G400.
+
+- 2026-12-06 | Grok | G400 DONE. Parcel toast pack haptic. vitest g400. Next: G401.
+
+- 2026-12-06 | Grok | G401 DONE. Pet/husbandry capture haptic. vitest g401. Next: G402.
+
+- 2026-12-06 | Grok | G402 DONE. Job board pack/hit haptics. vitest g402. Next: G403.
+
+- 2026-12-06 | Grok | G403 DONE. music-pad-night soundGain 0.58. vitest g403. Next: G404.
+
+- 2026-12-06 | Grok | G404 DONE. spot-fire soundGain 0.72. vitest g404. Next: G405.

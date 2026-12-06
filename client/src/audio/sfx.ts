@@ -158,6 +158,17 @@ export class Sfx {
     else if(ev.type==='toast'&&(ev.key==='toast.native_hire_end'||ev.key==='toast.native_no_hire'||ev.key==='toast.native_need_wood'))haptics.pulse('hit');
     // G392: hire brought loot toast → capture haptic
     else if(ev.type==='toast'&&ev.key==='toast.hire_brought')haptics.pulse('capture');
+    // G398: cart hitch/move/deny toast → horse haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.cart_hitched'||ev.key==='toast.cart_moved'||ev.key==='toast.cart_far'||ev.key==='toast.cart_full'||ev.key==='toast.cart_need_horse'))haptics.pulse('horse');
+    // G399: market buy/sell/deny toast → pack haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.market_bought'||ev.key==='toast.market_sold'||ev.key==='toast.market_far'||ev.key==='toast.market_full'||ev.key==='toast.market_no_coins'||ev.key==='toast.market_stock'))haptics.pulse('pack');
+    // G400: parcel send/got/full/wait toast → pack haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.parcel_sent'||ev.key==='toast.parcel_got'||ev.key==='toast.parcel_full'||ev.key==='toast.parcel_waiting'))haptics.pulse('pack');
+    // G401: pet / husbandry toast → capture haptic
+    else if(ev.type==='toast'&&(ev.key==='toast.pet_feed'||ev.key==='toast.pet_find'||ev.key==='toast.pet_help'||ev.key==='toast.pet_walk'||ev.key==='toast.husbandry_feed'||ev.key==='toast.husbandry_tame'))haptics.pulse('capture');
+    // G402: job board toast → pack / hit
+    else if(ev.type==='toast'&&(ev.key==='toast.job_claimed'||ev.key==='toast.job_started'||ev.key==='toast.job_done'||ev.key==='toast.job_cancelled'))haptics.pulse('pack');
+    else if(ev.type==='toast'&&(ev.key==='toast.job_blocked'||ev.key==='toast.job_limit'||ev.key==='toast.job_stale'))haptics.pulse('hit');
   }
   // ActionFx remains untouched. Suppress its duplicate sounds after event integration.
   hit(material:SfxMaterial):void{if(!this.eventDriven)this.play(`hit-${material}`);}

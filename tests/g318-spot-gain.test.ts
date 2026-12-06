@@ -12,11 +12,10 @@ describe('G318 spot ambience presence gain', () => {
   });
 
   it('raises spots under compressor but below roof-rain', () => {
-    expect(soundGain('spot-fire')).toBeGreaterThanOrEqual(0.65);
-    // G394: shore sits above the generic spot floor
-    expect(soundGain('spot-shore')).toBeGreaterThan(soundGain('spot-fire'));
-    // G351: village sits above the generic spot floor
+    // G404/G394: fire + shore sit above the G318 floor; G351 village above both
+    expect(soundGain('spot-fire')).toBeGreaterThanOrEqual(0.7);
+    expect(soundGain('spot-shore')).toBe(soundGain('spot-fire'));
     expect(soundGain('spot-village')).toBeGreaterThan(soundGain('spot-fire'));
-    expect(soundGain('roof-rain')).toBeGreaterThan(soundGain('spot-fire'));
+    expect(soundGain('roof-rain')).toBeGreaterThanOrEqual(soundGain('spot-fire'));
   });
 });

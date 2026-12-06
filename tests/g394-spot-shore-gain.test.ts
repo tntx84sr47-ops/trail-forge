@@ -11,7 +11,8 @@ describe('G394 spot-shore presence gain', () => {
 
   it('raises shore spot above generic diegetic spots', () => {
     expect(soundGain('spot-shore')).toBeGreaterThanOrEqual(0.7);
-    expect(soundGain('spot-shore')).toBeGreaterThan(soundGain('spot-fire'));
+    // G404: fire shares the elevated campfire/shore tier
+    expect(soundGain('spot-shore')).toBe(soundGain('spot-fire'));
     expect(soundGain('spot-shore')).toBeLessThanOrEqual(soundGain('spot-village'));
   });
 });
