@@ -1,7 +1,7 @@
 // OD-2b (COMBAT, claude5): body motion for mobs and bosses (client/src/combat/motion.ts, no three.js import).
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { BOSS_STYLE, Motion, RUN_REF, WALK_REF, applyBody, type BossStyle, type Shape } from '../client/src/combat/motion.ts';
+import { BOSS_STYLE, MOB_STYLE, FLOATERS, Motion, RUN_REF, WALK_REF, applyBody, type BossStyle, type Shape } from '../client/src/combat/motion.ts';
 
 const DT = 1 / 60;
 /** Drive one creature along +z at `speed` m/s for `sec` seconds in `mode`; returns the last pose (copied). */
@@ -272,6 +272,39 @@ describe('OD-2b body motion', () => {
     it('calmed bosses drop their signature (they settle the same calm way)', () => {
       const a = walk('flyer', 'calmed', 0), b = walk('', 'calmed', 0);
       expect(a.syMax).toBeCloseTo(b.syMax, 6);
+    });
+  });
+
+  describe('stage 5: big and distinctive mobs reuse the styles', () => {
+    it('every styled mob exists in data/mobs.json; drifters keep their hover instead of a style', () => {
+      const data = JSON.parse(readFileSync('data/mobs.json', 'utf8'));
+      const list = (Array.isArray(data) ? data : data.mobs ?? Object.values(data)) as { id: string }[];
+      const ids = new Set(list.map((m) => m.id));
+      expect(Object.keys(MOB_STYLE).length).toBeGreaterThanOrEqual(10);
+      for (const id of Object.keys(MOB_STYLE)) {
+        expect(ids.has(id), id).toBe(true);
+        expect(FLOATERS.has(id), id).toBe(false);
+      }
+    });
+    it('a styled mob moves differently from a plain one: the beetle walks sideways, the boar stomps stiffly, the eel weaves', () => {
+      const run = (style: BossStyle) => {
+        const m = new Motion();
+        let z = 0, yawMin = 9, yawMax = -9, roll = 0;
+        for (let i = 0; i < 180; i++) {
+          z += 2 * DT;
+          m.tick(DT);
+          const p = m.step('m', 'mob', 'approach', 0, z, 0, DT, 1, 'cone', 0.8, false, style);
+          if (i < 60) continue;
+          yawMin = Math.min(yawMin, p.yawOff); yawMax = Math.max(yawMax, p.yawOff); roll = Math.max(roll, Math.abs(p.roll));
+          expect(p.clip).toBe('run'); // the legs still follow the real speed
+        }
+        return { yawMin, yawMax, roll };
+      };
+      const plain = run('');
+      expect(run(MOB_STYLE.ore_beetle!).yawMin).toBeGreaterThan(0.4);
+      expect(run(MOB_STYLE.touched_boar!).roll).toBeLessThan(plain.roll * 0.6 + 1e-6);
+      const eel = run(MOB_STYLE.touched_eel!);
+      expect(eel.yawMax - eel.yawMin).toBeGreaterThan(0.2);
     });
   });
 });

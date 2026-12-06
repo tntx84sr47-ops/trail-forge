@@ -90,3 +90,46 @@ test('OD-2b stage 4: bosses move in their own way', async () => {
   expect(seen.length).toBeGreaterThanOrEqual(2);
   await browser.close();
 });
+
+test('OD-2b stage 5: big mobs move in their own way (beetle sideways, boar stiff, gator weaving)', async () => {
+  test.setTimeout(180_000);
+  mkdirSync(DIR, { recursive: true });
+  const { browser, page } = await launch(VP);
+  await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    st.familyMode = true;
+    st.timeOfDay = 0.5;
+    Object.assign(st.companions.jacqueline, { controller: 'ai', mode: 'wait' });
+    st.pet.task = 'idle';
+    const p = st.player.position;
+    p.x = 255 - 48; // open sand west of Tinnik's arena
+    p.z = -195;
+    p.y = tf.heightAt(p.x, p.z) + 0.1;
+    tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.3 });
+  });
+  await page.waitForTimeout(1500);
+  // three mobs 6–8 m ahead and 9 m to the side approach the hero: they walk across the view, side-on to the camera
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    const p = st.player.position;
+    st.combat.mobs.length = 0;
+    st.combat.bosses.length = 0;
+    const ids = ['ore_beetle', 'touched_boar', 'touched_gator'];
+    ids.forEach((id, i) => {
+      const x = p.x + 5 + i * 3.5, z = p.z - 8 - i * 2;
+      st.combat.mobs.push({ uid: `od2b5_${id}`, id, x, y: tf.heightAt(x, z), z, yaw: 0, mode: 'approach', t: 0, bar: 60, barMax: 60, home: { x, z }, target: st.activeId, k: { pk: 'od2b5', pn: 3 } });
+    });
+  });
+  for (let i = 0; i < 3; i++) {
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${DIR}/${TAG}-mobs-${i + 1}.png` });
+  }
+  const modes = await page.evaluate(() => (window as any).__tf.state.combat.mobs.map((m: any) => `${m.id}:${m.mode}`).join(','));
+  console.log(`OD-2b styles ${TAG}: mobs ${modes}`);
+  expect(modes).toContain('ore_beetle');
+  await browser.close();
+});

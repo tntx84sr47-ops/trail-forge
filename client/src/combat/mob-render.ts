@@ -19,7 +19,7 @@ import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './fe
 import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
 import { gentle } from '../../../shared/combat/rules.ts';
-import { FLOATERS, Motion, applyBody, type Shape } from './motion';
+import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
   (artJson as { mobs: { id: string; soundIds: string[] }[] }).mobs.map((m) => [m.id, m.soundIds]),
@@ -123,7 +123,7 @@ export class MobRender {
       v.group.rotation.y = sp.yaw;
       applyFeel(m.uid, v.group);
       const def = MOB_DEFS[m.id];
-      const body = this.motion.step(m.uid, 'mob', m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id));
+      const body = this.motion.step(m.uid, 'mob', m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '');
       applyBody(v.group, sp.yaw, body);
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
