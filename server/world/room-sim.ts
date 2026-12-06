@@ -121,6 +121,10 @@ export class RoomSim {
   private readonly v2: boolean;
   /** C-A4: mob / boss bodies (null until loaded, or when the room has no mob physics). */
   mobPhys: PhysHook | null = null;
+  /** C-A4 stage 3: WORLD's player pass sweeps into the mob world (one Jolt world for the room). */
+  private sharedWorld = false;
+  /** Mob world still loading (Jolt not preloaded). */
+  private mobPhysPending = false;
   /** C-A4: resolves when the mob physics world is ready (at once without opts.mobPhys). */
   readonly mobPhysReady: Promise<void>;
   private disposed = false;
@@ -131,10 +135,13 @@ export class RoomSim {
 
   constructor(opts: RoomSimOpts = {}) {
     this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
-    this.mobPhys = opts.mobPhys ? MobPhysics.createSync() : null;
+    const mobPhys0 = opts.mobPhys ? MobPhysics.createSync() : null;
+    this.mobPhys = mobPhys0;
+    this.mobPhysPending = !!opts.mobPhys && !this.mobPhys;
     this.mobPhysReady =
       opts.mobPhys && !this.mobPhys
         ? MobPhysics.create().then((p) => {
+            this.mobPhysPending = false;
             if (this.disposed) p.dispose();
             else this.mobPhys = p;
           })
@@ -157,7 +164,9 @@ export class RoomSim {
       else delete cs.hc;
       setPvpRoom(this.game.state, !!opts.pvp); // C-A2 device tiers
     });
-    this.phys = opts.phys ? createRoomPhys(() => this.game) : null; // ==== WORLD W-A3d ====
+    // ==== WORLD W-A3d ==== C-A4 stage 3: with mob physics live, players sweep into the same Jolt world (one per room)
+    this.phys = opts.phys ? createRoomPhys(() => this.game, mobPhys0 ? { world: mobPhys0.physWorld } : {}) : null;
+    this.sharedWorld = !!(this.phys && mobPhys0);
     const members = Object.values(this.game.state.players);
     this.hostId = members.find((m) => m.host)?.id ?? null;
     this.seedFree = this.hostId === SEED_HOST && members.length === 1;
@@ -291,9 +300,16 @@ export class RoomSim {
   /** C-A4: free the physics worlds (WASM memory) when the room is unloaded. */
   dispose(): void {
     this.disposed = true;
+    this.phys?.dispose(); // WORLD W-A3d pass (first: it may sweep in the mob world, C-A4 stage 3)
     this.mobPhys?.dispose();
     this.mobPhys = null;
-    this.phys?.dispose(); // WORLD W-A3d pass
+  }
+
+  /** C-A4 stage 3: Jolt worlds this room holds (0–2; 1 when players and mobs share one). For server/world/phys-cap.ts. */
+  get physWorlds(): number {
+    if (this.disposed) return 0;
+    const mob = this.mobPhys || this.mobPhysPending ? 1 : 0;
+    return mob + (this.phys && !this.sharedWorld ? 1 : 0);
   }
 
   /** Put a member somewhere (test hook, logged so a replay does the same). */

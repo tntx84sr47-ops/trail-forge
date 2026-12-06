@@ -11,14 +11,19 @@
  * - sleep: a creature that has not moved for SLEEP_AFTER seconds leaves the world (no cost) and wakes when the rules
  *   move it again; a big jump (respawn, leash snap, spawn) is a teleport, never swept;
  * - the terrain heightfield and the statics live in a WINDOW-metre square around the players and slide with them.
- * Players are swept by WORLD's pass (RoomSimOpts.phys, shared/physics/room-phys.ts) in their own world; mobs live in
- * this one. Nothing is persisted: the world rebuilds from the state.
+ * Players are swept by WORLD's pass (RoomSimOpts.phys, shared/physics/room-phys.ts). C-A4 stage 3: with Jolt preloaded
+ * the room has ONE world — this one — and WORLD's pass sweeps players into it (`physWorld`); characters do not collide
+ * with each other (CharacterVirtual, no inner bodies), only with the statics. Mob character ids are `m:<uid>` so they
+ * never clash with player ids. Nothing is persisted: the world rebuilds from the state.
  */
 import type { GameState } from '../types.ts';
 import { createPhysWorld, createPhysWorldSync, joltLoaded, type PhysWorld } from '../physics/jolt-world.ts';
 import { villageSolids } from '../world/village-solids.ts';
 import { bossesOf } from './bosses.ts';
 import { ensureCombat, playersOf } from './mobs.ts';
+
+/** Character id of a creature in a world shared with players. */
+const cid = (uid: string) => `m:${uid}`;
 
 export const PHYS_BUDGET = 150;
 export const SLEEP_AFTER = 1;
@@ -88,6 +93,11 @@ export class MobPhysics implements PhysHook {
 
   private constructor(private readonly world: PhysWorld) {}
 
+  /** C-A4 stage 3: the Jolt world, to share with WORLD's player pass (createRoomPhys(game, { world })). This owns it. */
+  get physWorld(): PhysWorld {
+    return this.world;
+  }
+
   static async create(): Promise<MobPhysics> {
     return new MobPhysics(await createPhysWorld(2048));
   }
@@ -149,21 +159,21 @@ export class MobPhysics implements PhysHook {
       if (step / dt < STILL_V) {
         b.still += dt;
         if (b.inWorld && b.still >= SLEEP_AFTER) {
-          this.world.removeCharacter(m.uid);
+          this.world.removeCharacter(cid(m.uid));
           b.inWorld = false;
         }
         continue;
       }
       b.still = 0;
       if (step > TELEPORT) {
-        if (b.inWorld) this.world.setCharacterPosition(m.uid, m.x, heightAt(m.x, m.z), m.z);
+        if (b.inWorld) this.world.setCharacterPosition(cid(m.uid), m.x, heightAt(m.x, m.z), m.z);
         continue;
       }
       if (!b.inWorld) {
-        this.world.addCharacter(m.uid, p0.x, heightAt(p0.x, p0.z) + 0.05, p0.z, b.boss ? BOSS_R : MOB_R, b.boss ? BOSS_H : MOB_H);
+        this.world.addCharacter(cid(m.uid), p0.x, heightAt(p0.x, p0.z) + 0.05, p0.z, b.boss ? BOSS_R : MOB_R, b.boss ? BOSS_H : MOB_H);
         b.inWorld = true;
       }
-      const r = this.world.moveCharacter(m.uid, dx / dt, dz / dt, dt);
+      const r = this.world.moveCharacter(cid(m.uid), dx / dt, dz / dt, dt);
       awake++;
       const off = Math.hypot(r.x - m.x, r.z - m.z);
       if (off > 0.01) corrected++;
@@ -174,7 +184,7 @@ export class MobPhysics implements PhysHook {
         o.y = heightAt(r.x, r.z);
       }
       // keep the capsule on the rules' ground so it never drifts off a coarse heightfield cell
-      if (Math.abs(r.y - heightAt(r.x, r.z)) > 0.6) this.world.setCharacterPosition(m.uid, r.x, heightAt(r.x, r.z) + 0.05, r.z);
+      if (Math.abs(r.y - heightAt(r.x, r.z)) > 0.6) this.world.setCharacterPosition(cid(m.uid), r.x, heightAt(r.x, r.z) + 0.05, r.z);
     }
     let inWorld = 0;
     for (const b of this.bodies.values()) if (b.inWorld) inWorld++;
@@ -188,7 +198,7 @@ export class MobPhysics implements PhysHook {
   }
 
   private drop(uid: string, b: Body) {
-    if (b.inWorld) this.world.removeCharacter(uid);
+    if (b.inWorld) this.world.removeCharacter(cid(uid));
     this.bodies.delete(uid);
   }
 
