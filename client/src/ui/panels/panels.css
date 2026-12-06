@@ -523,6 +523,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   z-index: 9;
   pointer-events: auto;
 }
+/* LEAD fix (ITEMS report): the 81 px bar must not catch taps meant for the craft tabs under it; its buttons keep working */
+#hud.panel-open .topbar { pointer-events: none; }
 #hud.panel-open .toast-stack,
 #hud.panel-open .toast {
   z-index: 10;
