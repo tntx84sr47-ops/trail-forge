@@ -20,7 +20,7 @@ who plays 14 hours a day and the kid with only a phone are both first-class.
 - The three.js web client keeps running as the live game and the instant-join LITE door (a child opens a link). It gets fixes, not new big features, once the Godot client reaches parity; then it is frozen as the web entry point.
 - Unreal 5 rejected: binary assets and C++ fit AI lanes badly, heavy iOS builds, 5% royalty above $1M; its graphics edge does not matter while art is the bottleneck.
 - Staying three.js-only rejected: no native PC/Steam experience, browser memory and input limits on the phone.
-- Kill criterion (week 1 of the pilot): a Godot build must (a) join a live room and show the same world, (b) run offline single-player with our TS rules (embedded JS runtime or local server). If (b) cannot be solved, fallback = three.js client in native shells (desktop + iOS app) and Godot is dropped. Result goes to the owner as screenshots, not text.
+- Kill criterion (week 1 of the pilot): a Godot build must (a) join a live room and show the same world, (b) run offline single-player with our TS rules (embedded JS runtime or local server). If (b) cannot be solved: STOP all Godot work and ASK THE OWNER which way to go (owner order 2026-12-06); no automatic fallback. Result goes to the owner as screenshots, not text.
 
 ## Client engine (analysis behind the decision)
 The current three.js web client is kept running (it is the live game) while we decide the long-term client. Recommendation:
