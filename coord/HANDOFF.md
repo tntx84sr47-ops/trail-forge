@@ -808,3 +808,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G244 DONE. horse-mount soundGain 0.88 (mount/dismiss). vitest g244. Next: G245.
 
 - 2026-12-06 | Grok | G245 DONE. horse-snort soundGain 0.88 (summon/warn). vitest g245. Next: G246.
+
+- 2026-12-06 | Grok | G246 DONE. Align g241/g242 vs hoof floor after snort bump. vitest g246. Next: G247.

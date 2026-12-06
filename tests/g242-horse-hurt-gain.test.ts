@@ -11,6 +11,7 @@ describe('G242 horse-hurt gain', () => {
     expect(eventSound({ type: 'toast', key: 'toast.horse_hurt' })).toBe('horse-hurt');
     expect(eventSound({ type: 'toast', key: 'toast.horse_downed' })).toBe('horse-hurt');
     expect(soundGain('horse-hurt')).toBeGreaterThanOrEqual(0.85);
-    expect(soundGain('horse-hurt')).toBeGreaterThan(soundGain('horse-snort'));
+    // G246: horse-snort also at 0.88 — compare vs generic hoof floor
+    expect(soundGain('horse-hurt')).toBeGreaterThan(soundGain('hoof-grass'));
   });
 });
