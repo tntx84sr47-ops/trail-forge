@@ -515,6 +515,39 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   color: #4a3418;
 }
 #mapV2Season[hidden] { display: none !important; }
+/* G215: calendar liveops on world map (below Florida season when both show) */
+#mapV2Liveops {
+  position: absolute;
+  left: 14px;
+  top: 64px;
+  max-width: min(260px, 70%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #7a9a3a;
+  background: rgba(232, 242, 210, .94);
+  color: #2a3a14;
+  font: 600 12px system-ui, sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mapV2Liveops.lantern {
+  border-color: #a8843a;
+  background: rgba(246, 236, 210, .94);
+  color: #4a3418;
+}
+#mapV2Liveops.storm {
+  border-color: #5a8aaa;
+  background: rgba(214, 232, 242, .92);
+  color: #1e3a4a;
+}
+#mapV2Liveops.event {
+  border-color: #8a6aaa;
+  background: rgba(236, 224, 246, .94);
+  color: #3a244a;
+}
+#mapV2Liveops[hidden] { display: none !important; }
 
 /* G134 village-within-40m chip under the minimap (WORLD ask) */
 .tf-village-near {

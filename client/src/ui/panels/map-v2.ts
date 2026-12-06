@@ -15,6 +15,8 @@ import {
   packDestMapPoint,
   packHaulRouteEnds,
 } from '@shared/pack-dest-guide.ts';
+import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
+import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -167,7 +169,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const seasonChip = document.createElement('div');
   seasonChip.id = 'mapV2Season';
   seasonChip.hidden = true;
-  frame.append(canvas, title, seasonChip, close, toV1, card);
+  // G215: calendar liveops chip (harvest / lantern / storm)
+  const liveopsChip = document.createElement('div');
+  liveopsChip.id = 'mapV2Liveops';
+  liveopsChip.hidden = true;
+  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, card);
   layer.append(frame);
   root.append(layer);
 
@@ -335,6 +341,24 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     } else {
       seasonChip.hidden = true;
       seasonChip.removeAttribute('data-season');
+    }
+    // G215: calendar liveops on the open map (same copy as minimap tf-liveops)
+    {
+      const bias = seasonalBias(Date.now(), st.mapId);
+      const chip = seasonalLiveopsChip(bias);
+      const loc = getLocale() === 'ru' ? 'ru' : 'en';
+      canvas.dataset.liveops = chip?.sig ?? '';
+      if (chip) {
+        liveopsChip.hidden = false;
+        liveopsChip.dataset.kind = chip.kind;
+        liveopsChip.className = chip.kind;
+        liveopsChip.textContent = liveopsChipText(chip, loc);
+      } else {
+        liveopsChip.hidden = true;
+        liveopsChip.textContent = '';
+        liveopsChip.removeAttribute('data-kind');
+        liveopsChip.className = '';
+      }
     }
 
     // quest goal: the same target the quest bar points to (site, village to enter, or the chapter village)

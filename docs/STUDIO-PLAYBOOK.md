@@ -166,7 +166,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 23. ~~G212~~ three-free CI vitest modules **DONE**  
 24. ~~G213~~ horse dismiss/mode audio **DONE**  
 25. ~~G214~~ vitest three alias **DONE**  
-26. **G215** next Phase D polish — next
+26. ~~G215~~ map-v2 liveops chip **DONE**  
+27. **G216** next Phase D polish — next
 
 ---
 
