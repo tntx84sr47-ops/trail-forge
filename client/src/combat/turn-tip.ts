@@ -1,0 +1,64 @@
+/**
+ * C-B1h — a one-line Family tip the first time a pack takes turns on the player (C-B1c): while one creature winds up
+ * and another waits (`wt`), the banner says e.g. "Волки нападают по очереди — отойди, пока один замахивается".
+ * Family / Classic only (gentle rules), RU / EN, at most MAX_TIPS times a session and never twice within GAP_SEC.
+ * Pure (no DOM): boss-render passes the banner's `say` and whether a more important line holds the banner.
+ */
+const LINES: Record<string, [string, string]> = {
+  touched_wolf: ['Волки нападают по очереди — отойди, пока один замахивается', 'Wolves take turns — step back while one winds up'],
+  touched_boar: ['Кабаны нападают по очереди — отойди, пока один разгоняется', 'Boars take turns — step back while one winds up'],
+  artel_thug: ['Громилы бьют по очереди — отойди, пока один замахивается', 'Thugs take turns — step back while one winds up'],
+};
+export const MAX_TIPS = 2;
+export const GAP_SEC = 120;
+/** Seconds the take-turns scene must hold before the tip (so a passing overlap never triggers it). */
+export const HOLD_SEC = 1.5;
+export const TIP_SEC = 4.5;
+
+export const turnTipStats = { shown: 0, last: '' };
+
+export interface TipMob {
+  id: string;
+  mode: string;
+  target?: string | null;
+  wt?: 1;
+}
+
+/** The species line when the take-turns scene is on for `me` (one winding up / striking, one waiting), else null. */
+export function turnScene(mobs: readonly TipMob[], me: string): string | null {
+  let busy: string | null = null;
+  let waiting: string | null = null;
+  for (const m of mobs) {
+    if (m.target !== me || !LINES[m.id]) continue;
+    if (m.mode === 'telegraph' || m.mode === 'attack') busy ??= m.id;
+    if (m.wt) waiting ??= m.id;
+  }
+  return busy && waiting ? waiting : null;
+}
+
+export function turnTipText(id: string, ru: boolean): string | null {
+  const l = LINES[id];
+  return l ? (ru ? l[0] : l[1]) : null;
+}
+
+export class TurnTip {
+  private shown = 0;
+  private since = Infinity;
+  private hold = 0;
+
+  /** One frame. `say` shows a banner line; `blocked` = a more important line holds the banner now. */
+  tick(mobs: readonly TipMob[], me: string, gentle: boolean, ru: boolean, dt: number, say: (text: string, sec: number) => void, blocked: boolean): void {
+    this.since += dt;
+    const id = gentle && this.shown < MAX_TIPS && this.since >= GAP_SEC ? turnScene(mobs, me) : null;
+    this.hold = id ? this.hold + dt : 0;
+    if (!id || this.hold < HOLD_SEC || blocked) return;
+    const text = turnTipText(id, ru);
+    if (!text) return;
+    say(text, TIP_SEC);
+    this.shown++;
+    this.since = 0;
+    this.hold = 0;
+    turnTipStats.shown++;
+    turnTipStats.last = text;
+  }
+}

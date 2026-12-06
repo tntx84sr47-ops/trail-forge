@@ -45,6 +45,7 @@ test('C-B1c: a Family wolf pack takes turns (max 1 winding up at once)', async (
   let shot = false;
   let waitSamples = 0;
   let lookSamples = 0;
+  let tipShot = false;
   for (let i = 0; i < 100; i++) {
     const s = await page.evaluate(() => {
       const st = (window as any).__tf.state;
@@ -61,11 +62,18 @@ test('C-B1c: a Family wolf pack takes turns (max 1 winding up at once)', async (
       await page.screenshot({ path: 'docs/shots/cb1c-take-turns-956x440.png' });
       shot = true;
     }
+    if (!tipShot && (await page.evaluate(() => (window as any).__tfB1.turnTip?.shown ?? 0)) > 0) {
+      await page.screenshot({ path: 'docs/shots/cb1h-turn-tip-956x440.png' }); // C-B1h: the Family tip on the banner
+      tipShot = true;
+    }
     await page.waitForTimeout(100);
   }
   console.log('C-B1c e2e', { maxAt, teleSamples: tele, waitSamples, lookSamples, shot });
   expect(waitSamples).toBeGreaterThan(3); // C-B1e: waiting wolves are flagged (pacing stance)
   expect(maxAt).toBeLessThanOrEqual(1);
+  const tip = await page.evaluate(() => (window as any).__tfB1.turnTip as { shown: number; last: string });
+  console.log('C-B1h tip', tip);
+  expect(tip.shown).toBe(1); // C-B1h: shown once (then not again within GAP_SEC)
   expect(lookSamples).toBeGreaterThan(3); // C-B1g: a waiting wolf glances at the one biting
   const wv = await page.evaluate(() => (window as any).__tfB1.waitVoice as { played: number; waiting: number });
   console.log('C-B1f waiting sounds', wv);
