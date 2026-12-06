@@ -80,8 +80,8 @@ encounter winding up or striking in the same tick. "Waited" = time some creature
 |  | H | 1 | defeated | 140.8 s | coil 5 | 5 | 0 | — | 1 | — | 173 / 1 |
 | boss_hermit_crab | F | 1 | calmed | 3.1 s | claw_sweep 4 | 3 | 0 | — | 1 | — | 0 |
 |  | H | 1 | defeated | 168.3 s | claw_sweep 5 | 5 | 0 | — | 1 | — | 173 / 1 |
-| boss_captain_soot | F | 1 | calmed | 7.7 s | sabre_sweep 4 | 4 | 0 | — | 1 | — | 0 |
-|  | H | 1 | defeated | 146.9 s | sabre_sweep 6 | 5 | 0 | — | 1 | — | 173 / 1 |
+| boss_captain_soot | F | 1 | calmed | 7.7 s | sabre_sweep 3, net_cast 2 | 4 | 0 | — | 1 | — | 0 |
+|  | H | 1 | defeated | 130.6 s | sabre_sweep 3, net_cast 3 | 5 | 0 | — | 1 | — | 173 / 1 |
 | boss_soot_murk | F | 1 | calmed | 42 s | sabre_sweep 4 | 4 | 0 | — | 1 | — | 0 |
 |  | H | 1 | defeated | 65.1 s | sabre_sweep 5 | 5 | 0 | — | 1 | — | 84 / 0 |
 | boss_dark_deer | F | 1 | calmed | 34.2 s | antler_sweep 4 | 4 | 0 | — | 1 | — | 0 |
@@ -100,6 +100,5 @@ encounter winding up or striking in the same tick. "Waited" = time some creature
 Fingerprint = kind, role or driver, attacks seen, flee / stagger / sleep seen, pack size, takes turns.
 
 - murk_guardian, murk_swarm
-- boss_captain_soot, boss_soot_murk
 - boss_mirror_keeper, boss_lost_lights_turtle
 

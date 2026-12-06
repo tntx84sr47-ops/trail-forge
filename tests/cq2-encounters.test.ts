@@ -72,7 +72,7 @@ describe('CQ2 encounter matrix', () => {
     console.log('CQ2 look-alikes:', same);
     // a new pair means two creatures now play the same: give one its own move, or update this list on purpose
     expect(same).toEqual([
-      'boss_captain_soot,boss_soot_murk',
+      // boss_captain_soot,boss_soot_murk split in CQ2-e (tests/cq2e-captain-soot.test.ts)
       // boss_dark_deer,boss_white_elk split in CQ2-d (tests/cq2d-white-elk.test.ts)
       'boss_lost_lights_turtle,boss_mirror_keeper',
       'murk_guardian,murk_swarm',

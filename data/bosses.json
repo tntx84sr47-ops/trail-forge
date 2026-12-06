@@ -554,21 +554,21 @@
      "fromPhase": 2
     },
     {
-     "id": "command",
+     "id": "net_cast",
      "shape": "circle",
      "radius": 2.2,
      "length": 4.3,
      "angle": 1.4,
-     "range": 3.7,
-     "fatigue": 28,
-     "dmg": 24,
+     "range": 7.0,
+     "fatigue": 14,
+     "dmg": 6,
      "tele": 1.8,
      "teleHC": 0.9,
-     "recover": 1.5,
-     "fromPhase": 3
+     "recover": 2.0,
+     "fromPhase": 1
     }
    ],
-   "notes": "Chase on walls; 3 net catches finish it (stagger x3)."
+   "notes": "Chase on walls; 3 net catches finish it (stagger x3). CQ2-e grounded: sabre sweep, step lunge and a weighted net he throws up to 7 m (from phase 1; light, it tangles more than it hurts)."
   },
   {
    "id": "boss_soot_murk",
