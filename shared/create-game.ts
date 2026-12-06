@@ -181,6 +181,7 @@ import { WORLD2_SPACES } from './world/spaces.ts';
 import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 import { applyWater2 } from './world/water.ts';
 import { pushOutOfSolids } from './world/player-solids.ts'; // ==== LEAD ====
+import { stepCroc } from './croc-flee.ts'; // ==== LEAD ====
 import { walkPathTick } from './world/walk-v2.ts';
 import { jacFollowPre, jacFollowPost, keepHorsesOnLand } from './world/follow-v2.ts';
 import { nearResources } from './world/resource-index.ts';
@@ -1601,6 +1602,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (a.deadT > BALANCE.fauna.carcassDespawnSec && state.player.work?.nodeId !== `carcass_${a.id}`) clearCarcass(`carcass_${a.id}`);
           continue;
         }
+        // ==== LEAD begin ==== a bitten/scared crocodile goes into the water and swims off, never runs over land (shared/croc-flee.ts)
+        if (a.fear > 0 && isCrocKind(a.kind) && stepCroc(a, state.player.position.x, state.player.position.z, dt, { lake, lakeRadius: terrainCtx.lakeRadius, waterLevel, heightAt })) continue;
+        // ==== LEAD end ====
         {
           const AG = BALANCE.fauna.aggro;
           const cfg = (AG.kinds as Record<string, { range: number; bite: number; cooldown: number; leash: number; speed: number; allModes: boolean }>)[a.kind];
@@ -1633,6 +1637,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               } else if (a.biteCd <= 0) {
                 a.biteCd = cfg.cooldown;
                 a.retreatT = AG.retreatSec;
+                if (isCrocKind(a.kind)) a.fear = 1; // ==== LEAD ==== after the bite it heads for the water
                 a.anim = 'attack';
                 hurtPlayer(cfg.bite, 'toast.bitten');
                 const kx = (pp.x - a.x) / Math.max(0.1, dPl);
