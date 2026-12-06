@@ -15,6 +15,8 @@ const W: Record<string, number> = {
   feed: 0.5, hay: 0.35, plank: 0.65, rope: 0.4, leather: 0.6, charcoal: 0.3, ingot: 1.2, cloth: 0.2, flour: 0.5, bread: 0.3, vegetables: 0.5, jerky: 0.15, brick: 2, bone: 0.4,
   axe: 2, pick: 2.5, sickle: 0.6, dart_rifle: 3, net_gun: 3.5, lasso: 0.7, sling: 0.3, hammer: 1.5,
   cloth_hat: 0.2, hide_vest: 1.5, hide_pants: 1, leather_gloves: 0.3, trail_boots: 1, ranger_bag: 1, saddle: 6, repair_kit: 0.8,
+  thread: 0.02, strap: 0.15, resin: 0.4, waxed_leather: 0.65, canvas: 0.5, rivet: 0.02, // IQ2 I1 processed materials
+  waxed_boots: 1.1, canvas_coat: 1.2, field_hat: 0.25, work_gloves: 0.35, canvas_pack: 1.4, // IQ2 I1 tier-2 gear
 };
 /** Explicit weights (audit: every item id in data/items.json must be listed; tests/items-e1 checks it). */
 export const WEIGHT_TABLE: Readonly<Record<string, number>> = W;

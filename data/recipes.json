@@ -618,5 +618,181 @@
       "unlock": "start",
       "cat": "tools"
     }
+  },
+  {
+    "id": "craft_thread",
+    "output": "thread",
+    "qty": 3,
+    "cost": {
+      "fiber": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 2,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "materials"
+    }
+  },
+  {
+    "id": "craft_strap",
+    "output": "strap",
+    "qty": 3,
+    "cost": {
+      "leather": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 2,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "materials"
+    }
+  },
+  {
+    "id": "craft_resin",
+    "output": "resin",
+    "qty": 1,
+    "cost": {
+      "wood": 2
+    },
+    "meta": {
+      "station": "campfire",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "materials"
+    }
+  },
+  {
+    "id": "craft_waxed_leather",
+    "output": "waxed_leather",
+    "qty": 1,
+    "cost": {
+      "leather": 1,
+      "resin": 1
+    },
+    "meta": {
+      "station": "campfire",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "materials"
+    }
+  },
+  {
+    "id": "craft_canvas",
+    "output": "canvas",
+    "qty": 1,
+    "cost": {
+      "cloth": 2,
+      "resin": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "materials"
+    }
+  },
+  {
+    "id": "craft_rivet",
+    "output": "rivet",
+    "qty": 8,
+    "cost": {
+      "ingot": 1
+    },
+    "meta": {
+      "station": "furnace",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "materials"
+    }
+  },
+  {
+    "id": "craft_waxed_boots",
+    "output": "waxed_boots",
+    "qty": 1,
+    "cost": {
+      "waxed_leather": 2,
+      "strap": 1,
+      "thread": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 6,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "clothes"
+    }
+  },
+  {
+    "id": "craft_canvas_coat",
+    "output": "canvas_coat",
+    "qty": 1,
+    "cost": {
+      "canvas": 2,
+      "strap": 1,
+      "thread": 3
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 8,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "clothes"
+    }
+  },
+  {
+    "id": "craft_field_hat",
+    "output": "field_hat",
+    "qty": 1,
+    "cost": {
+      "canvas": 1,
+      "thread": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "clothes"
+    }
+  },
+  {
+    "id": "craft_work_gloves",
+    "output": "work_gloves",
+    "qty": 1,
+    "cost": {
+      "waxed_leather": 1,
+      "thread": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 4,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "clothes"
+    }
+  },
+  {
+    "id": "craft_canvas_pack",
+    "output": "canvas_pack",
+    "qty": 1,
+    "cost": {
+      "canvas": 3,
+      "strap": 3,
+      "rivet": 4,
+      "thread": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 10,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "clothes"
+    }
   }
 ]

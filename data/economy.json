@@ -19,7 +19,13 @@
     "flour": 0.7,
     "bread": 1.2,
     "jerky": 1.1,
-    "brick": 0.9
+    "brick": 0.9,
+    "thread": 0.65,
+    "strap": 0.42,
+    "resin": 2.3,
+    "waxed_leather": 3.8,
+    "canvas": 4.7,
+    "rivet": 0.22
   },
   "tiers": {
     "raw": ["wood", "stone", "fiber", "food", "hide", "scrap", "meat"],

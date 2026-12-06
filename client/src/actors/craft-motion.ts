@@ -32,6 +32,10 @@ const BY_ID: Record<string, CraftStyle> = {
   craft_feed: 'grind', craft_trade_pack: 'twist', craft_lasso: 'twist', craft_cloth_hat: 'sew', craft_hide_vest: 'sew',
   craft_trail_boots: 'sew', craft_ranger_bag: 'sew', craft_hide_pants: 'sew', craft_leather_gloves: 'sew',
   craft_axe: 'forge', craft_pick: 'forge', craft_saddle: 'sew', craft_repair_kit: 'forge',
+  // IQ2 I1 processed materials and tier-2 gear
+  craft_thread: 'twist', craft_strap: 'carve', craft_resin: 'cook', craft_waxed_leather: 'scrape', craft_canvas: 'scrape',
+  craft_rivet: 'forge', craft_waxed_boots: 'sew', craft_canvas_coat: 'sew', craft_field_hat: 'sew', craft_work_gloves: 'sew',
+  craft_canvas_pack: 'sew',
 };
 /** Style for a recipe id; unknown ids by name hints, then the standing builder's hammer. */
 export function craftStyle(recipeId: string | undefined | null): CraftStyle {

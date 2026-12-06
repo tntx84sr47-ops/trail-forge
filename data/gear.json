@@ -84,6 +84,76 @@
       "armor": 5,
       "ru": "Кожаные перчатки",
       "en": "Leather gloves"
+    },
+    {
+      "id": "waxed_boots",
+      "slot": "feet",
+      "tier": 2,
+      "cost": {
+        "waxed_leather": 2,
+        "strap": 1,
+        "thread": 2
+      },
+      "warmth": 2,
+      "mobility": 1,
+      "ru": "Вощёные сапоги",
+      "en": "Waxed boots",
+      "armor": 6
+    },
+    {
+      "id": "canvas_coat",
+      "slot": "chest",
+      "tier": 2,
+      "cost": {
+        "canvas": 2,
+        "strap": 1,
+        "thread": 3
+      },
+      "warmth": 7,
+      "ru": "Парусиновая куртка",
+      "en": "Canvas coat",
+      "armor": 12
+    },
+    {
+      "id": "field_hat",
+      "slot": "head",
+      "tier": 2,
+      "cost": {
+        "canvas": 1,
+        "thread": 1
+      },
+      "warmth": 3,
+      "ru": "Полевая шляпа",
+      "en": "Field hat",
+      "armor": 5
+    },
+    {
+      "id": "work_gloves",
+      "slot": "hands",
+      "tier": 2,
+      "cost": {
+        "waxed_leather": 1,
+        "thread": 2
+      },
+      "warmth": 2,
+      "ru": "Рабочие рукавицы",
+      "en": "Work gloves",
+      "armor": 6
+    },
+    {
+      "id": "canvas_pack",
+      "slot": "bag",
+      "tier": 3,
+      "cost": {
+        "canvas": 3,
+        "strap": 3,
+        "rivet": 4,
+        "thread": 2
+      },
+      "bagSlots": 6,
+      "ru": "Парусиновый рюкзак",
+      "en": "Canvas pack",
+      "armor": 0
     }
   ],
   "_doc": "Equipment (Claude): armor % adds up (cap 60%) and reduces all damage; warmth slows cooling; mobility +4% speed per point; bagSlots adds backpack slots."
