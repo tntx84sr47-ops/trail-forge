@@ -1,0 +1,701 @@
+[
+  {
+    "seed": 7,
+    "scenario": "solo",
+    "hours": 200,
+    "cpi": {
+      "start": 487.04999999999995,
+      "end": 311.05,
+      "min": 311.05,
+      "max": 487.85
+    },
+    "treasury": {
+      "start": 57,
+      "end": 69,
+      "min": 57
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.98,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0.236
+    },
+    "fill": {
+      "ok": 404,
+      "sent": 2201
+    },
+    "outcomes": {
+      "toast.market_no_coins": 610,
+      "toast.trader_paid": 400,
+      "toast.market_bought": 3,
+      "toast.market_full": 990,
+      "toast.market_stock": 197,
+      "toast.market_sold": 1
+    },
+    "sources": {
+      "trader": 32201,
+      "counter": 44,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0
+    },
+    "noviceIncome": 160.945,
+    "concentration": 0.997863644807728,
+    "net": {
+      "coins": 32201,
+      "units": {
+        "wood": 1236,
+        "stone": 545.33,
+        "fiber": 408.68,
+        "hide": 1379,
+        "meat": 1010.72
+      }
+    },
+    "violations": 0,
+    "ms": 42611
+  },
+  {
+    "seed": 1,
+    "scenario": "solo",
+    "hours": 200,
+    "cpi": {
+      "start": 490.35,
+      "end": 320.4,
+      "min": 315.85,
+      "max": 491.15
+    },
+    "treasury": {
+      "start": 60,
+      "end": 36,
+      "min": 36
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.98,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0
+    },
+    "fill": {
+      "ok": 406,
+      "sent": 2201
+    },
+    "outcomes": {
+      "toast.market_no_coins": 609,
+      "toast.trader_paid": 400,
+      "toast.market_bought": 4,
+      "toast.market_full": 990,
+      "toast.market_stock": 196,
+      "toast.market_sold": 2
+    },
+    "sources": {
+      "trader": 32193,
+      "counter": 94,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0
+    },
+    "noviceIncome": 161.085,
+    "concentration": 0.9988852073204719,
+    "net": {
+      "coins": 32193,
+      "units": {
+        "wood": 1244,
+        "stone": 232.58,
+        "fiber": 664.1,
+        "hide": 1379,
+        "meat": 1036.43
+      }
+    },
+    "violations": 0,
+    "ms": 42341
+  },
+  {
+    "seed": 4242,
+    "scenario": "solo",
+    "hours": 200,
+    "cpi": {
+      "start": 487.04999999999995,
+      "end": 317.85,
+      "min": 315.85,
+      "max": 487.85
+    },
+    "treasury": {
+      "start": 57,
+      "end": 50,
+      "min": 50
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.983,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0
+    },
+    "fill": {
+      "ok": 404,
+      "sent": 2201
+    },
+    "outcomes": {
+      "toast.market_no_coins": 610,
+      "toast.trader_paid": 400,
+      "toast.market_bought": 3,
+      "toast.market_full": 990,
+      "toast.market_stock": 197,
+      "toast.market_sold": 1
+    },
+    "sources": {
+      "trader": 32201,
+      "counter": 64,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0
+    },
+    "noviceIncome": 161.04,
+    "concentration": 0.9984519165273391,
+    "net": {
+      "coins": 32201,
+      "units": {
+        "wood": 1237,
+        "stone": 321.38,
+        "fiber": 427.18,
+        "hide": 1379,
+        "meat": 951.59
+      }
+    },
+    "violations": 0,
+    "ms": 43055
+  },
+  {
+    "seed": 7,
+    "scenario": "coop",
+    "hours": 200,
+    "cpi": {
+      "start": 487.04999999999995,
+      "end": 317.85,
+      "min": 316.85,
+      "max": 487.85
+    },
+    "treasury": {
+      "start": 57,
+      "end": 95,
+      "min": 57
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.981,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0
+    },
+    "fill": {
+      "ok": 1215,
+      "sent": 6601
+    },
+    "outcomes": {
+      "toast.market_no_coins": 1819,
+      "toast.trader_paid": 1200,
+      "toast.market_bought": 10,
+      "toast.market_sold": 5,
+      "toast.market_full": 2979,
+      "toast.market_stock": 588
+    },
+    "sources": {
+      "trader": 52802,
+      "counter": 117,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0
+    },
+    "noviceIncome": 159.815,
+    "concentration": 0.6040695369863531,
+    "net": {
+      "coins": 52802,
+      "units": {
+        "wood": 1188,
+        "stone": 449.23,
+        "fiber": 411.1,
+        "hide": 1273.55,
+        "meat": 1024.96
+      }
+    },
+    "violations": 0,
+    "ms": 43031
+  },
+  {
+    "seed": 1,
+    "scenario": "coop",
+    "hours": 200,
+    "cpi": {
+      "start": 490.35,
+      "end": 303.70000000000005,
+      "min": 301.45000000000005,
+      "max": 491.15
+    },
+    "treasury": {
+      "start": 60,
+      "end": 74,
+      "min": 60
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.981,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0.69
+    },
+    "fill": {
+      "ok": 1216,
+      "sent": 6601
+    },
+    "outcomes": {
+      "toast.market_no_coins": 1407,
+      "toast.trader_paid": 1200,
+      "toast.market_bought": 10,
+      "toast.market_sold": 6,
+      "toast.market_full": 3390,
+      "toast.market_stock": 588
+    },
+    "sources": {
+      "trader": 52803,
+      "counter": 155,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0
+    },
+    "noviceIncome": 159.78,
+    "concentration": 0.603891814355548,
+    "net": {
+      "coins": 52803,
+      "units": {
+        "wood": 7297.56,
+        "stone": 6455.24,
+        "fiber": 286.68,
+        "hide": 1379,
+        "meat": 1137.44
+      }
+    },
+    "violations": 0,
+    "ms": 40391
+  },
+  {
+    "seed": 4242,
+    "scenario": "coop",
+    "hours": 200,
+    "cpi": {
+      "start": 487.04999999999995,
+      "end": 315.85,
+      "min": 315.85,
+      "max": 487.85
+    },
+    "treasury": {
+      "start": 57,
+      "end": 100,
+      "min": 57
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.98,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0
+    },
+    "fill": {
+      "ok": 1216,
+      "sent": 6601
+    },
+    "outcomes": {
+      "toast.market_no_coins": 1821,
+      "toast.trader_paid": 1200,
+      "toast.market_bought": 11,
+      "toast.market_sold": 5,
+      "toast.market_full": 2977,
+      "toast.market_stock": 587
+    },
+    "sources": {
+      "trader": 52803,
+      "counter": 135,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0
+    },
+    "noviceIncome": 159.785,
+    "concentration": 0.6039448848622122,
+    "net": {
+      "coins": 52803,
+      "units": {
+        "wood": 1189,
+        "stone": 663.24,
+        "fiber": 413.18,
+        "hide": 1379,
+        "meat": 944.22
+      }
+    },
+    "violations": 0,
+    "ms": 40217
+  },
+  {
+    "seed": 7,
+    "scenario": "mature",
+    "hours": 200,
+    "cpi": {
+      "start": 487.04999999999995,
+      "end": 316.85,
+      "min": 315.85,
+      "max": 491.04999999999995
+    },
+    "treasury": {
+      "start": 57,
+      "end": 4765,
+      "min": 50
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.983,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0
+    },
+    "fill": {
+      "ok": 2790,
+      "sent": 7795
+    },
+    "outcomes": {
+      "toast.order_filled": 588,
+      "toast.order_closed": 13,
+      "toast.job_started": 600,
+      "toast.wo_posted": 200,
+      "toast.market_no_coins": 21,
+      "toast.trader_paid": 1200,
+      "toast.market_far": 200,
+      "toast.order_placed": 598,
+      "toast.need": 1,
+      "toast.job_claimed": 597,
+      "toast.order_claimed": 594,
+      "toast.wo_delivered": 199,
+      "toast.wo_done": 199,
+      "toast.wo_paid": 199,
+      "toast.wo_claimed": 198,
+      "toast.market_full": 2374
+    },
+    "sources": {
+      "trader": 52725,
+      "counter": 0,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0.017,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0.983
+    },
+    "noviceIncome": 12.875,
+    "concentration": 0.2276975996410678,
+    "net": {
+      "coins": 52725,
+      "units": {
+        "wood": 1780,
+        "stone": -11136.26,
+        "fiber": 327.18,
+        "hide": 1379,
+        "meat": 1014.15,
+        "plank": 48000
+      }
+    },
+    "violations": 0,
+    "ms": 41588
+  },
+  {
+    "seed": 1,
+    "scenario": "mature",
+    "hours": 200,
+    "cpi": {
+      "start": 490.35,
+      "end": 304.29999999999995,
+      "min": 303.04999999999995,
+      "max": 494.35
+    },
+    "treasury": {
+      "start": 60,
+      "end": 4453,
+      "min": 57
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.983,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0.47
+    },
+    "fill": {
+      "ok": 2616,
+      "sent": 7795
+    },
+    "outcomes": {
+      "toast.order_filled": 414,
+      "toast.order_closed": 133,
+      "toast.job_started": 600,
+      "toast.wo_posted": 200,
+      "toast.market_no_coins": 21,
+      "toast.trader_paid": 1200,
+      "toast.market_far": 200,
+      "toast.order_placed": 598,
+      "toast.need": 55,
+      "toast.job_claimed": 597,
+      "toast.wo_delivered": 199,
+      "toast.wo_done": 199,
+      "toast.wo_paid": 199,
+      "toast.wo_claimed": 198,
+      "toast.market_full": 2374,
+      "toast.order_claimed": 593
+    },
+    "sources": {
+      "trader": 52203,
+      "counter": 0,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0.017,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0.983
+    },
+    "noviceIncome": 24.075,
+    "concentration": 0.3695171767226947,
+    "net": {
+      "coins": 52203,
+      "units": {
+        "wood": 1786,
+        "stone": -7966.72,
+        "fiber": 509.1,
+        "hide": 1143.05,
+        "meat": 954.57,
+        "plank": 48000
+      }
+    },
+    "violations": 0,
+    "ms": 40017
+  },
+  {
+    "seed": 4242,
+    "scenario": "mature",
+    "hours": 200,
+    "cpi": {
+      "start": 487.04999999999995,
+      "end": 317.1,
+      "min": 317.1,
+      "max": 491.04999999999995
+    },
+    "treasury": {
+      "start": 57,
+      "end": 4539,
+      "min": 50
+    },
+    "stockout": {
+      "wood": 0,
+      "stone": 0,
+      "fiber": 0,
+      "food": 0.983,
+      "hide": 0,
+      "tools": 0,
+      "goods": 0
+    },
+    "fill": {
+      "ok": 2681,
+      "sent": 7795
+    },
+    "outcomes": {
+      "toast.order_filled": 479,
+      "toast.order_closed": 122,
+      "toast.job_started": 600,
+      "toast.wo_posted": 200,
+      "toast.market_no_coins": 21,
+      "toast.trader_paid": 1200,
+      "toast.market_far": 200,
+      "toast.order_placed": 598,
+      "toast.need": 1,
+      "toast.job_claimed": 597,
+      "toast.order_claimed": 594,
+      "toast.wo_delivered": 199,
+      "toast.wo_done": 199,
+      "toast.wo_paid": 199,
+      "toast.wo_claimed": 198,
+      "toast.market_full": 2374
+    },
+    "sources": {
+      "trader": 52398,
+      "counter": 0,
+      "resale": 0
+    },
+    "graded": {
+      "crafted": 0,
+      "sold": 0,
+      "byGrade": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "arbitrage": 0,
+    "sawmill": {
+      "running": 0.017,
+      "blocked": 0,
+      "idle": 0,
+      "empty": 0.983
+    },
+    "noviceIncome": 22.225,
+    "concentration": 0.290113916079913,
+    "net": {
+      "coins": 52398,
+      "units": {
+        "wood": 1779,
+        "stone": -9201.62,
+        "fiber": 462.18,
+        "hide": 1369.55,
+        "meat": 981.16,
+        "plank": 48000
+      }
+    },
+    "violations": 0,
+    "ms": 39478
+  }
+]

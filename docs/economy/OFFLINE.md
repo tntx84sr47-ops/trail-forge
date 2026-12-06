@@ -46,7 +46,7 @@ An offline world is a **separate local world on one device**, like a single-play
   - the trader price drops as you sell;
   - boss coins are soft-capped.
 
-  Proposed check before release: run the existing soak script in an offline-like scenario (`scripts/soak-economy.mjs --scenarios solo` already models one adult) for 200 h and compare coins / hour with online solo.
+  Proposed check before release: run the existing soak script in an offline-like scenario (`scripts/soak-economy.mjs --scenarios solo` already models one adult) for 200 h and compare coins / hour with online solo. **Done — section 8.**
 - **"I want my offline progress online."** Answer by design: separate worlds. Optional later, a purely cosmetic "explorer badge" for the online profile that grants no items. This is an owner call.
 - **Cheating offline** (editing the save): harmless by design, because nothing leaves the device.
 - **Kids alone offline:** Family-mode rules (non-violent, no PvP) by default (decision 2).
@@ -61,3 +61,19 @@ An offline world is a **separate local world on one device**, like a single-play
 - Should an offline world have family companion NPCs (so it still feels like a family game), or be pure solo?
 - One offline world per device, or several slots?
 - Hardcore offline: never, or later behind an adults-only switch?
+
+## 8. Measured: 200 h economy soak, one player vs three (I-B3b, 2026-12-06)
+Command: `node scripts/soak-economy.mjs --hours 200 --seeds 7,1,4242 --scenarios solo,coop,mature --json docs/economy/ib3b-soak-200h.json`. Economy only: scripted players act through real commands, and gathering is a model (240 wood + 120 stone per hour). `solo` is one adult, the closest existing model of an offline world. `coop` is 3 players (2 adults + 1 child) doing the same; `mature` is 3 players using the exchange, sawmill and work orders. Family mode in all of them.
+
+| Scenario (3 seeds) | Coins / hour, first player | Coins minted in 200 h (all players) | Price index end (start 1.0) | Village treasuries end | Invariant violations / free coin loops |
+|---|---|---|---|---|---|
+| solo (1 player) | 160.9 – 161.1 | ≈ 32 200 (all from traders) | 0.64 – 0.65 | 36 – 69 | 0 / 0 |
+| coop (3 players) | 159.8 | ≈ 52 800 | 0.62 – 0.65 | 74 – 100 | 0 / 0 |
+| mature (3 players, exchange + sawmill) | 12.9 – 24.1 | ≈ 52 200 – 52 700 | 0.62 – 0.65 | 4 453 – 4 765 | 0 / 0 |
+
+What this says for the offline proposal:
+- **A lone player earns at the same rate as an online newcomer** (≈ 161 vs ≈ 160 coins per hour). The trader rule (price drops as you sell, recovers over time) caps a solo player as it caps a crowd, so offline does not inflate faster per player. Same numbers offline is safe (decision 3).
+- **No duplication or free-coin loop** in any run (ledger and invariants checked every hour). The rules that guard online also guard offline.
+- **Thin village treasuries in a solo world** (36–69 coins after 200 h vs thousands in `mature`). Villages fill their treasuries from production wages and work orders, which a solo player uses less. So the counters can buy little from a solo player, and traders stay the main coin source. That is fine for a family game, but if offline should feel richer, the lever is the villages (production / NPC work orders, section 6 stage 3), not more coins from traders.
+- **Not offline-specific:** the "food stockout" (≈ 98 % of village-hours) and the price index falling to ≈ 0.65 happen in every scenario, online included. The stockout means villages have **no meat to sell above their own reserve** (`shared/economy.ts` `sellableAmount` keeps max(6, 3 × population) for the villagers), not that villagers go hungry. For a solo offline player that means food comes from hunting, farming and traders, not from village counters. If the owner wants villages to sell food, that is a village-production tuning (WORLD villages sim), not an offline rule.
+- **Limits of the model:** no boss loot, crafting resale or horse trade in these three scenarios (`crafter` / `master` cover crafting separately), and gathering is a fixed model. Before an offline build ships, run the same soak again on the offline flag (section 6 stage 2).
