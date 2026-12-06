@@ -1160,6 +1160,24 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-horse-bag-list button small { opacity: .75; font-weight: 500; }
 .tf-horse-bag-empty { margin: 8px 0; opacity: .55; font-weight: 500; }
+/* G247: phone — saddlebag sheet clears AA bar + looks less tall */
+@media (max-width: 420px) {
+  .tf-horse-bag {
+    width: min(100vw - 12px, 520px);
+    max-height: min(38vh, 280px);
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 118px);
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .tf-horse-bag-head strong { font-size: 13px; }
+  .tf-horse-bag-head span { font-size: 11px; }
+  .tf-horse-bag-cols { gap: 6px; }
+  .tf-horse-bag-list button {
+    min-height: 40px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}
 
 /* G153: sleeping-mat respawn tip */
 .tf-spawn-tip {
