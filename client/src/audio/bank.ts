@@ -140,16 +140,16 @@ export function soundGain(n:SoundName):number {
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .94;
   // G314/G497/G581: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .94;
-  // G315/G498/G531/G608/G638/G668: roof rain ambience presence under compressor
-  if(n==='roof-rain')return .82;
-  // G351/G531/G608/G638/G668: village spot a notch above other diegetic spots
-  if(n==='spot-village')return .82;
-  // G394/G538/G609/G639/G669: shore spot a notch above generic diegetic spots
-  if(n==='spot-shore')return .8;
-  // G404/G538/G609/G639/G669: campfire spot a notch above generic diegetic spots
-  if(n==='spot-fire')return .8;
-  // G318/G550/G628/G661: diegetic spot ambience presence under compressor
-  if(n.startsWith('spot-'))return .74;
+  // G315/G498/G531/G608/G638/G668/G698: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .84;
+  // G351/G531/G608/G638/G668/G698: village spot a notch above other diegetic spots
+  if(n==='spot-village')return .84;
+  // G394/G538/G609/G639/G669/G699: shore spot a notch above generic diegetic spots
+  if(n==='spot-shore')return .82;
+  // G404/G538/G609/G639/G669/G699: campfire spot a notch above generic diegetic spots
+  if(n==='spot-fire')return .82;
+  // G318/G550/G628/G661/G700: diegetic spot ambience presence under compressor
+  if(n.startsWith('spot-'))return .76;
   // G460/G539/G551/G618/G640/G680: bed cicadas a notch above bed-night floor
   if(n==='bed-cicadas')return .84;
   // G319/G551/G618/G640/G680: night bed cicada/chirp presence under compressor
@@ -204,16 +204,16 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('animal-'))return .76;
   // G324/G518/G611/G658/G690: footstep presence above hoof floor (mounted stays quieter)
   if(n.startsWith('step-'))return .8;
-  // G337/G571/G629/G662: music pads a notch louder under the compressor (leads stay above)
-  if(n.startsWith('music-pad-'))return .6;
+  // G337/G571/G629/G662/G701: music pads a notch louder under the compressor (leads stay above)
+  if(n.startsWith('music-pad-'))return .62;
   // G338/G528/G611/G659/G691: hoof presence under compressor (still below step + living-mount specials)
   if(n.startsWith('hoof-'))return .78;
   // G341/G532/G612/G660/G692: generic horse-* floor above hoof (specials stay louder via early returns)
   if(n.startsWith('horse-'))return .8;
   // G193/G572: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .5;
-  // G631/G672: default toast / untagged SFX floor under compressor
-  return .86;
+  // G631/G672/G702: default toast / untagged SFX floor under compressor
+  return .88;
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
   const [seconds,frequency,endFrequency,noise,notes]=SOUNDS[name] as Recipe;

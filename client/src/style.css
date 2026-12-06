@@ -1711,6 +1711,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .craft-sheet .cs-make:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #1d3b22; }
 .craft-sheet .cs-goal { flex: 0 0 46px; min-height: 46px; border-radius: 12px; font-size: 18px; }
 .craft-sheet .cs-goal.on { background: rgba(196,161,90,.3); border-color: #e0c27e; }
+/* G696: phone — craft goal pin denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-goal { flex-basis: 42px; min-height: 42px; font-size: 16px; border-radius: 10px; }
+}
 .craft-sheet .cs-queue {
   flex: 0 0 auto; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
   padding-top: 6px; border-top: 1px solid rgba(196,161,90,.25);
@@ -1726,6 +1730,13 @@ html, body { height: 100%; position: fixed; inset: 0; }
 }
 .craft-sheet .cs-job.active { border-color: rgba(224,194,126,.6); }
 .craft-sheet .cs-jico { font-size: 22px; }
+/* G697: phone — craft queue job chip denser */
+@media (max-width: 420px) {
+  .craft-sheet .cs-job {
+    min-width: 132px; max-width: 180px; gap: 4px; padding: 3px 3px 5px 6px;
+  }
+  .craft-sheet .cs-jico { font-size: 20px; }
+}
 .craft-sheet .cs-job.active .cs-jico { animation: cs-hammer .6s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes cs-hammer { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-14deg) translateY(-2px); } 55% { transform: rotate(6deg) scale(1.08); } }
 .craft-sheet .cs-jtx { display: flex; flex-direction: column; min-width: 0; font-size: 11px; line-height: 1.2; }

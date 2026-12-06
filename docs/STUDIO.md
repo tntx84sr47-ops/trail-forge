@@ -535,7 +535,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 501. ~~G690~~ Step floor presence **DONE**
 502. ~~G691~~ Hoof floor presence **DONE**
 503. ~~G692~~ Horse floor presence **DONE**
-504. **G693** Next Phase D polish — next
+504. ~~G693~~ Phone tf-book-row CSS **DONE**
+505. ~~G694~~ Phone tf-book-depth CSS **DONE**
+506. ~~G695~~ Phone tf-book-x CSS **DONE**
+507. ~~G696~~ Phone cs-goal CSS **DONE**
+508. ~~G697~~ Phone cs-job CSS **DONE**
+509. ~~G698~~ Roof/village presence **DONE**
+510. ~~G699~~ Shore/fire presence **DONE**
+511. ~~G700~~ Spot floor presence **DONE**
+512. ~~G701~~ Music-pad floor presence **DONE**
+513. ~~G702~~ UI-toast floor presence **DONE**
+514. **G703** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
