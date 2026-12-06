@@ -223,7 +223,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 80. ~~G269~~ phone kitbar CSS **DONE**  
 81. ~~G270~~ phone pn-toast CSS **DONE**  
 82. ~~G271~~ phone kitbar-tip CSS **DONE**  
-83. **G272** next Phase D polish — next
+83. ~~G272~~ horse dash toast haptic **DONE**  
+84. **G273** next Phase D polish — next
 
 ---
 
