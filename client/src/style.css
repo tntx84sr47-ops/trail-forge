@@ -1342,6 +1342,12 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   border: 1px solid rgba(220, 180, 90, .55);
   color: #fff1c9;
 }
+/* G231: storm watch presence in the market */
+.mk-liveops.storm {
+  background: rgba(60, 110, 160, .22);
+  border: 1px solid rgba(120, 180, 210, .55);
+  color: #dff4ff;
+}
 .mk-row.harvest {
   background: rgba(120, 160, 60, .12);
   border: 1px solid rgba(160, 200, 90, .28);

@@ -9,7 +9,7 @@ import { liveopsChipText, seasonalLiveopsChip } from '../shared/liveops/seasonal
 describe('G230 market lantern banner', () => {
   it('wires lantern liveops into e1 goods HTML', () => {
     const src = readFileSync('client/src/ui/e1-ui.ts', 'utf8');
-    expect(src).toMatch(/liveops\?\.kind === 'harvest' \|\| liveops\?\.kind === 'lantern'/);
+    expect(src).toMatch(/liveops\?\.kind === 'lantern'/);
     expect(src).toMatch(/biasSig\.lanternWeek/);
   });
 

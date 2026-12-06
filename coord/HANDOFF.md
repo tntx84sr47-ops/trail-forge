@@ -776,3 +776,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G229 DONE. Market Deliver button ready pulse from packDestGuide; e1Signature phase bit. vitest g229. Next: G230.
 
 - 2026-12-06 | Grok | G230 DONE. Market goods lantern-week liveops banner + CSS; e1Signature lantern bit. vitest g230. Next: G231.
+
+- 2026-12-06 | Grok | G231 DONE. Market goods storm-watch liveops banner + CSS; e1Signature storm bit. vitest g231. Next: G232.

@@ -115,10 +115,11 @@ export function e1Signature(game: GameApi): string {
   for (const k in s.players) h = hashInto(h, k);
   h = hashInto(h, exchangeCandidates(s));
   h = hashInto(h, s.player.mounted);
-  // G226/G230: liveops banner bits must refresh when the calendar flips
+  // G226/G230/G231: liveops banner bits must refresh when the calendar flips
   const biasSig = seasonalBias(Date.now(), s.mapId);
   h = hashInto(h, biasSig.harvest ? 1 : 0);
   h = hashInto(h, biasSig.lanternWeek ? 1 : 0);
+  h = hashInto(h, biasSig.stormBias > 0 ? 1 : 0);
   // G229: deliver-ready pulse on packs tab
   h = hashInto(h, packDestGuide(s)?.phase ?? '');
   return h.toString(36);
@@ -170,8 +171,9 @@ function goodsHtml(game: GameApi, villageId: string): string {
   const bias = seasonalBias(Date.now(), s.mapId);
   const liveops = seasonalLiveopsChip(bias);
   const locChip = getLocale() === 'ru' ? 'ru' : 'en';
+  // G231: storm watch joins harvest/lantern market banners
   const liveopsNote =
-    liveops?.kind === 'harvest' || liveops?.kind === 'lantern'
+    liveops?.kind === 'harvest' || liveops?.kind === 'lantern' || liveops?.kind === 'storm'
       ? `<p class="mk-liveops ${liveops.kind}" data-liveops="${liveops.kind}">${esc(liveopsChipText(liveops, locChip))}</p>`
       : '';
   const rows = marketRows(s, villageId)
