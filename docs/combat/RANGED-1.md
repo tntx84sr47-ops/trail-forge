@@ -1,0 +1,162 @@
+# RANGED-1 — sling and short bow (COMBAT R0, owner directive 2026-12-06)
+
+Status: **design sheet** (R0). Code lands in R1 (sling), R2 (bow) and R3 (touch aim assist), one PR each; the sling and bow
+skill tree (R4) belongs to ITEMS (`shared/skills.ts`) and goes as a request. Every number below goes into
+`data/ranged.json` (COMBAT) so it can be tuned without code. The hit chances are **design targets** from the spread
+model (2-D Gaussian, σ = half-cone / 2, a 0.9 m wide creature). R5 measures the real ones in the game at 956x440.
+
+Hard rules:
+- no gunpowder and no firearms: a leather-cup sling and a short wooden bow;
+- Family and Classic stay non-violent: a stone or blunt arrow scares, staggers, tires or helps a capture, and "defeat" =
+  calm. Damage, and arrows stuck in bodies (C-B2c), only in Hardcore;
+- offline characters stay invulnerable, and a shot never hurts a family member in any mode;
+- new sounds must be realistic recordings (CC0), and existing sounds stay.
+
+## 1. What the code has today (read from main, ee4d7be)
+
+| | sling | bow |
+|---|---|---|
+| item | `sling` (data/items.json, tool) + ammo `stone` (stack 50) | **no item yet** (ITEMS: `bow`, `arrow`, `blunt_arrow`) |
+| data/ranged.json | draw 0.35 s, reload 1.0 s, speed 26 m/s, hit 20, drag 0.03, wind 0.15 | draw 0.6 s, reload 0.9 s, speed 40, hit 32, drag 0.06, wind 0.35, life 3.2 s |
+| hit on a creature | `slingStone` → `hitMobAt(…,'sling')`; animals only get scared (`STONE_FEAR` 3) | `rangedHit` → `hitMobAt(…,'bow')`, ignored in gentle worlds (mobs.ts) |
+| Family | **cannot be aimed** (aim rule in create-game) | none |
+| mastery | none: every shot flies exactly onto the aim dot (C-B3 `aimVelocity`) | same |
+| visuals | stone projectile, client shot-model | arrow sticks in ground/trees (all modes), in bodies (Hardcore, C-B2c) |
+
+So today a level-1 child and a level-100 adult shoot exactly the same, and a moving player is as accurate as a still one.
+RANGED-1 adds the four things that make it feel like a skill: **charge, spread, mastery and the movement penalty**.
+
+## 2. Mastery (shared by both weapons)
+
+`m ∈ [0, 1]` per member and per weapon, kept in `state.combat` (COMBAT-owned, saved with the world, old saves = 0):
+
+```
+practice = p / (p + 40)      p = practice points: +1 per hit on a creature or target, +0.25 per released shot
+rank     = sling / bow branch rank 0..5 (R4, ITEMS skills.ts; 0 until it exists)
+m        = min(1, 0.75 · practice + 0.25 · rank / 5)
+```
+
+- 40 hits = practice 0.5. A child who plays a few evenings reaches m ≈ 0.5; full mastery needs the skill tree.
+- The family level adds damage only, through `levelStats()` (the same factor as melee, strike.ts `meleeLevelMul`), and
+  never accuracy: accuracy is earned by shooting.
+- Practice on the straw target (village range, later) counts the same as a hit on a creature, so Family players can
+  train without any fight.
+
+## 3. Sling — spin, release, stone
+
+Hold Fire (either Fire button, `controls.fireHeld`): the stone spins over the head. Release Fire = release the stone.
+
+| quantity | formula (p = spin charge, m = mastery) | m = 0 | m = 0.5 | m = 1 |
+|---|---|---|---|---|
+| spin time | charge p = clamp((t − 0.4) / 1.0, 0, 1): **0.4 s** min … **1.4 s** full | | | |
+| released before 0.4 s | the stone drops at the feet (no shot, no stone spent, a soft thud) | | | |
+| launch speed | 14 + 16 · p · (0.6 + 0.4 m) m/s | 23.6 | 26.8 | 30 |
+| reach of the dot | 12 + 23 · p · (0.5 + 0.5 m) m (aim dot capped at 35 m) | 23.5 | 29.3 | 35 |
+| spread (half-cone) | 4° − 3° · m | 4° | 2.5° | 1° |
+| hit chance at 10 / 15 / 20 m (still) | target | 56 / 31 / 19 % | 88 / 61 / 41 % | 100 / 100 / 96 % |
+| calm (gentle) or damage (Hardcore) per hit | 20 · (0.6 + 0.4 p) · (0.7 + 0.6 m) · levelMul | 14 | 20 | 26 |
+| reload after the release | 1.0 s (data) | | | |
+
+**Perfect release window.** The cord makes one loop every 0.35 s, and the stone is at the front of the loop for a short
+window in each loop. Release inside the window after at least 0.9 s of spin to get **speed +10 %, spread ×0.5 and a
+small ring flash on the dot**. Window width = 0.06 s + 0.06 s · m (0.06 s at m = 0, 0.12 s at m = 1). The client marks
+the window with the whoosh peak and a brighter cord highlight, so the window can be heard and seen.
+
+**Ammo.** One `stone` per shot in Classic and Hardcore. When the stack is empty the sling still spins, then plays a dry
+snap and shows the toast "no stones". Family: stones are not spent, so a toddler never gets stuck. A missed stone lies
+where it fell for 30 s and can be picked up (gather), so nothing is wasted.
+
+**Noise.** The spin whoosh is heard by creatures within 6 m and the release snap within 10 m. A sleeping or idle creature
+in that radius notices you (the same `notice` as a footstep). A sling is not a stealth weapon.
+
+**Sounds (new, realistic, CC0 only):** a looping cord whoosh whose pitch and volume rise with the spin speed (one
+recording, pitch-shifted ±30 %), a leather-pouch snap on the release, and the stone landing (wood, ground, water). Search
+order: freesound.org CC0, OpenGameArt CC0, Sonniss GDC bundles (licence check first). The existing `throw` sound stays
+for the net and the dart.
+
+**Visual.** A cord loop with a pouch around the hand whose radius and blur grow with p, then on the release the
+existing stone projectile.
+
+## 4. Short bow — draw, steady, release
+
+Hold Fire = nock and draw. Release = loose. Arrows stick (C-B2c, already in the game).
+
+| quantity | formula (d = draw fraction, s = steadiness, m = mastery) | m = 0 | m = 0.5 | m = 1 |
+|---|---|---|---|---|
+| full draw time | 0.9 s − 0.4 s · m | 0.9 s | 0.7 s | 0.5 s |
+| earliest loose | d ≥ 0.3 (earlier = the arrow is put back, nothing spent) | | | |
+| launch speed | 40 · (0.5 + 0.5 d) · (0.85 + 0.15 m) m/s | 34 | 37 | 40 |
+| spread at full draw | 3° − 2.4° · m | 3° | 1.8° | 0.6° |
+| **holding steadies** | after full draw the spread shrinks to ×0.5 over 0.8 s (s: 0 → 1) | | | |
+| arm shake | after 2.5 s + 1.5 s · m at full draw the spread grows again, +40 % per second, up to ×1.5 | 2.5 s | 3.25 s | 4 s |
+| hit chance at 15 / 25 / 35 m, full draw | target | 48 / 21 / 11 % | 84 / 48 / 28 % | 100 / 100 / 95 % |
+| same, held steady | target | 93 / 61 / 38 % | 100 / 93 / 74 % | 100 / 100 / 100 % |
+| Hardcore damage per hit | 32 · d · (0.7 + 0.6 m) · levelMul | 22 | 32 | 42 |
+| reload (nock the next arrow) | 0.9 s (data) | | | |
+
+**Ammo.** `arrow` (Hardcore, broadhead) and `blunt_arrow` (Family / Classic: a padded tip). An arrow stuck in the
+ground or a tree can be picked up again for 60 s (60 % come back whole). Arrows in bodies vanish with the creature.
+
+**Noise.** The bow is quiet: string twang heard within 5 m, arrow impact within 4 m.
+
+**Sounds (new, realistic, CC0):** the string creak while drawing (rising), the twang on the loose, and the impact on
+wood, ground or flesh-free (no gore sounds anywhere).
+
+## 5. Moving while shooting (R3c)
+
+Spread × (1 + pen · v / v_run), where v is the player's ground speed and v_run their run speed.
+
+| mode | pen (at full run) | effect at full run |
+|---|---|---|
+| Family | 0.35 | the cone grows by at most 35 % |
+| Classic | 0.35 | same as Family (same calm rules) |
+| Hardcore | 0.60 | up to +60 % |
+
+It never blocks the shot, standing still always gives the base spread, and walking (half speed) costs half the
+penalty. Mounted shooting (horse) uses the same formula with the horse's speed (R3 decides if a mounted bonus is
+needed).
+
+## 6. Who may use what
+
+| | Family (children) | Classic | Hardcore (adults) |
+|---|---|---|---|
+| sling at an animal | scares it away (fear 3), never captures, never harms | same | same (animals are never hurt by a stone) |
+| sling at a mob / boss | **stagger 0.6 s** + calm 0.5 × the table value: helps the net / dart capture | calm (tiredness) the table value | damage the table value |
+| bow at an animal | blunt arrow: scares, no harm | same | broadhead: hunting = owner decision (today animals are not killable by arrows) |
+| bow at a mob / boss | blunt arrow: stagger 0.4 s + calm 0.6 × | calm | damage, the arrow sticks in the body (C-B2c) |
+| at a family member / player | nothing (passes through), in every mode | | PvP only in the arena rules (unchanged) |
+| ammo | free | spent, recoverable | spent, recoverable |
+
+R1 needs a hook in create-game (hot file, ≤ 10 lines inside the COMBAT block): the aim rule lets the sling aim in
+Family, and the Family tool list gets `sling`. The Family hit path then routes the sling to a gentle `stagger + calm`
+in `slingStone`, never `hurt`.
+
+## 7. Touch aim assist (R3, server-authoritative)
+
+- (a) **friction**: look sensitivity × 0.6 while the aim dot is within 2.5° of a valid target (`aimFoeAt` or an animal).
+  It applies on touch by default and is off for the PC mouse (`data/ranged.json` `aimAssist.touch`).
+- (b) **run-and-shoot**: with Fire held, a weapon without charge (blowpipe, net) fires at its reload cadence while the dot
+  is on a target. A charge weapon (sling, bow) releases itself at the perfect window (sling) or at steady (bow) if the
+  dot is on a target. On PC the release is manual.
+- (c) movement spread: section 5.
+- (d) tap-to-mark (optional): a tap on a creature marks it for 5 s, and friction prefers the marked one.
+- No new look-smoothing layer: `look-smooth.ts` (tau 0.035 / 0.05 s) stays the only one.
+- The server re-checks spread and assist from the same `shared/` functions with a seeded random (mulberry32 over `state.seed` + shot id, as horse-life.ts),
+  so a client cannot fake a perfect shot and replays stay bit-identical.
+
+## 8. Acceptance (R5)
+
+- 956x440, touch: run + look + hold Fire with three fingers hits a target moving at 2 m/s at 12 m.
+- Logged per mastery 0 / 0.5 / 1: measured spread and hit rate over 20 shots. High mastery must hit at least **2×** as
+  often as m = 0 at 15 m (targets above: sling 31 % → 100 %, bow 48 % → 100 %).
+- Family: no hp lost, nothing killed or captured by a stone, `toast.family_safe` never shown for the sling.
+- Screenshots of the spinning cord, the drawn bow and a stuck arrow.
+
+## 9. Open-source scan (R0)
+
+| project | licence | verdict | note |
+|---|---|---|---|
+| existing C-B3 ballistics (in repo) | — | ADOPT | closed-form drag + wind + gravity, so spread just rotates the launch vector |
+| `seedrandom` (npm) | MIT | REJECT | the repo already uses FNV-1a + mulberry32 on `state.seed` (shared/world/horse-life.ts); no new dependency for one function |
+| freesound.org CC0 sling / bow recordings | CC0 | PILOT (R1/R2) | real cord whoosh, pouch snap, string twang; licence checked per file |
+| Unity/Unreal "aim assist" articles (friction + magnetism) | — | READ | the model in section 7 follows the common friction/slowdown pattern; no code taken |
