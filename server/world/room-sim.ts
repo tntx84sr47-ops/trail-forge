@@ -11,6 +11,7 @@ import { interestView } from '../../shared/world/interest.ts';
 import { ensureCombat } from '../../shared/combat/mobs.ts';
 import { snapshotWorldV } from '../../shared/migrate/world-version.ts'; // T-36 W7 restart guard
 import { snapshotProblems } from './snapshot-guard.ts'; // ITEMS I10 suggestion: refuse damaged room snapshots
+import { mayJoin, setPvpRoom, setTier, tierOf, type DeviceTier } from '../../shared/combat/tiers.ts';
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -49,6 +50,8 @@ export interface RoomSimOpts {
   record?: boolean;
   /** K2: wall-clock start of a recorded room; with it the game sees a virtual clock (start + tick × 50 ms). */
   clock0?: number;
+  /** C-A2: a PvP room (none yet): LITE (touch-only phone) players can never join it. */
+  pvp?: boolean;
 }
 
 export interface OutEvents {
@@ -63,7 +66,7 @@ const PRIVATE = new Set(['toast', 'craft', 'capture', 'interact']);
 // ── B1 K2: room log, replay and desync probe ─────────────────────────────────────────────────────
 /** Everything that can change a room's world, in call order. Frames/viewers only read, so they are not logged. */
 export type RoomLogEntry =
-  | { k: 'join'; id: string; profile: 'adult' | 'child'; char: CharId }
+  | { k: 'join'; id: string; profile: 'adult' | 'child'; char: CharId; tier?: DeviceTier }
   | { k: 'leave'; id: string }
   | { k: 'cmd'; id: string; cmd: GameCommand }
   | { k: 'place'; id: string; x: number; z: number; yaw?: number }
@@ -128,6 +131,7 @@ export class RoomSim {
       const cs = ensureCombat(this.game.state) as { hc?: 1 };
       if (opts.hardcore) cs.hc = 1;
       else delete cs.hc;
+      setPvpRoom(this.game.state, !!opts.pvp); // C-A2 device tiers
     });
     const members = Object.values(this.game.state.players);
     this.hostId = members.find((m) => m.host)?.id ?? null;
@@ -157,9 +161,13 @@ export class RoomSim {
   }
 
   /** Map a network player id to a game member id (we use the network id directly; the first member becomes host). */
-  join(id: string, o: { profile: 'adult' | 'child'; char: CharId }): boolean {
-    this.log?.entries.push({ k: 'join', id, profile: o.profile, char: o.char });
+  join(id: string, o: { profile: 'adult' | 'child'; char: CharId; tier?: DeviceTier }): boolean {
+    this.log?.entries.push({ k: 'join', id, profile: o.profile, char: o.char, ...(o.tier ? { tier: o.tier } : {}) });
+    // C-A2: the hello's tier (anything but 'full' = LITE); LITE never enters a PvP room and is never a PvP target
+    const tier = tierOf(o.tier);
+    if (!mayJoin(this.game.state, tier)) return false;
     const ok = this.timed(() => this.joinNow(id, o));
+    if (ok) setTier(this.game.state, id, tier);
     // A stored world that could not be loaded is kept verbatim (load); tell whoever joins instead of a silent fresh world.
     if (ok && this.unloaded !== null) (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.room_not_loaded' });
     else if (ok && this.restoredFrom !== null) (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.room_restored' });
@@ -273,7 +281,7 @@ export class RoomSim {
     let firstBad: number | null = null;
     let checked = 0;
     for (const e of log.entries) {
-      if (e.k === 'join') sim.join(e.id, { profile: e.profile, char: e.char });
+      if (e.k === 'join') sim.join(e.id, { profile: e.profile, char: e.char, tier: e.tier });
       else if (e.k === 'leave') sim.leave(e.id);
       else if (e.k === 'cmd') sim.command(e.id, e.cmd);
       else if (e.k === 'place') sim.place(e.id, e.x, e.z, e.yaw);

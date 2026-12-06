@@ -7,6 +7,7 @@ import { RoomSim } from './room-sim.ts';
 import { RoomBackups } from './room-backup.ts'; // COMBAT: backup ring + automatic restore
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
+import { tierOf, type DeviceTier } from '../../shared/combat/tiers.ts'; // ==== COMBAT ==== C-A2
 
 export const PROTOCOL = 2;
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -47,6 +48,7 @@ interface Player {
   app?: string;
   /** Guest profile: reads the All channel only. */
   guest?: boolean;
+  tier?: DeviceTier; // ==== COMBAT ==== C-A2 device tier from the hello (anything but 'full' = lite)
   room: string | null;
   lastSeen: number;
   created: number;
@@ -306,7 +308,7 @@ export class Hub {
       r.members.push(p.id);
     }
     const sim = await this.sim(code);
-    if (!sim.join(p.id, { profile: p.profile, char: p.char })) {
+    if (!sim.join(p.id, { profile: p.profile, char: p.char, tier: p.tier })) { // ==== COMBAT ==== C-A2 tier
       if (added) r.members = r.members.filter((id) => id !== p.id);
       return this.send(c, { t: 'error', k: 'join_failed' });
     }
@@ -350,6 +352,7 @@ export class Hub {
       p.profile = m.profile === 'child' ? 'child' : 'adult';
       p.char = m.char === 'jacqueline' ? 'jacqueline' : 'hero';
       p.guest = m.guest === true;
+      p.tier = tierOf(m.tier); // ==== COMBAT ==== C-A2
       const app = decodeAppearance(m.app);
       p.app = encodeAppearance(app ?? (p.app ? decodeAppearance(p.app) ?? defaultAppearance() : defaultAppearance(p.profile === 'child' ? 'child' : 'adult')));
       if (p.room && this.rooms[p.room]?.jacBy === p.id) {
