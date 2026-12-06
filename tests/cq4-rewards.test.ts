@@ -99,3 +99,48 @@ describe('CQ4 a member who drops mid-fight still gets the reward, once', () => {
     void invOf;
   });
 });
+
+describe('CQ4-2 dungeon run across a drop-out, a reconnect and a reload (Family)', () => {
+  it('the run keeps its room while one member drops and comes back; a reload resumes at that room', async () => {
+    const { RoomSim } = await import('../server/world/room-sim.ts');
+    const { spaceProvider } = await import('../shared/combat/space-provider.ts');
+    const { doorAt, dungeonRecords } = await import('../shared/combat/dungeons.ts');
+    const r = new RoomSim({ seed: 41 });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.join('max', { profile: 'adult', char: 'hero' });
+    const st = r.game.state;
+    const d = spaceProvider().dungeons(st)[0]!;
+    const door = doorAt(d);
+    r.place('ann', door.x, door.z, 0);
+    r.place('max', door.x + 1, door.z, 0);
+    r.advance(0.5);
+    const rec = dungeonRecords(st)[d.id]!;
+    expect(rec.run).toBe(true);
+    rec.room = 2; // the party has cleared two rooms
+    r.invalidate();
+    r.leave('max');
+    r.advance(3);
+    expect(rec.run).toBe(true); // ann carries on
+    expect(rec.room).toBe(2);
+    r.join('max', { profile: 'adult', char: 'hero' });
+    r.advance(1);
+    expect(rec.room).toBe(2); // max is back in the same run
+    // reload mid-run: Family resumes at the room reached
+    const g2 = createGame({ seed: 41 });
+    applySaveBlob(g2.state, deserializeSave(serializeState(st))!);
+    expect(dungeonRecords(g2.state)[d.id]!.room).toBe(2);
+  });
+});
+
+describe('CQ4 boss pile ids', () => {
+  it('two bosses finished on the same tick never share a pile id', async () => {
+    const { dropBossPile } = await import('../shared/combat/boss-pile.ts');
+    const g = createGame({ seed: 2 });
+    const r = { grade: 1, coins: 0, items: [{ id: 'wood', qty: 2 }, { id: 'stone', qty: 1 }], gear: undefined } as never;
+    dropBossPile(g.state, g.state.activeId, r, 0, 0, g.heightAt, [], 'tinnik');
+    dropBossPile(g.state, g.state.activeId, r, 30, 0, g.heightAt, [], 'squall');
+    const ids = (g.state.drops ?? []).map((d) => d.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.every((id) => id.startsWith('bp'))).toBe(true); // keepBossPiles still holds them
+  });
+});

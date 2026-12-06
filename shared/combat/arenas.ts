@@ -113,7 +113,7 @@ function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnTy
       grantBossReward(state, p.id, { ...reward, items: [], gear: undefined }, ev);
       for (const it of reward.items) ev.push({ type: 'toast', key: 'toast.rematch_reward', args: { item: it.id, qty: it.qty }, pid: p.id } as GameEvent);
       if (reward.gear) ev.push({ type: 'toast', key: `toast.boss_gear_${reward.gear.g}`, args: { item: reward.gear.id }, pid: p.id } as GameEvent);
-      dropBossPile(state, p.id, reward, at.x, at.z, env.heightAt, ev);
+      dropBossPile(state, p.id, reward, at.x, at.z, env.heightAt, ev, a.id.replace(/^boss_/, ''));
     } else grantBossReward(state, p.id, reward, ev);
     // The phone shows the last two toasts: materials first, then gear, then coins, so coins and gear stay readable.
     // The coin toast reads "for meeting the boss again": not on the first finish (no coins there).

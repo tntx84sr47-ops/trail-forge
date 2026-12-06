@@ -25,8 +25,13 @@ Tests: tests/cq4-rewards.test.ts, 3 tests, all red without the fixes:
 - the rematch after a reload pays coins and keeps the wait;
 - the room drop-out is paid once.
 
+## Stage 2
+- **Dungeon run across a drop-out, a reconnect and a reload (Family): checked, already correct, now guarded by a test.**
+  - The run keeps its room while one member drops (the other carries on).
+  - The returning member joins the same run.
+  - A reload resumes at the room reached.
+- **Boss pile ids (fixed).** A pile id now carries the boss (`bp<tick>_<boss>_<i>`), so two bosses finished on the same tick no longer share ids. The `bp` prefix stays, so `keepBossPiles` still holds them.
+
 ## Next stages (planned)
-- Dungeon run across a reconnect: checkpoints, owed rewards, the boss-room hold.
-- Pile ids: two bosses finishing on the same tick give the same `bp<tick>_<i>` ids.
 - Duplicate pickup races on the server: one drop, two members, the same tick (after the ITEMS fix above).
 - An e2e on two pages (a G45-style rig) once the headless tests are green.
