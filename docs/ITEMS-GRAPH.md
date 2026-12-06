@@ -7,7 +7,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 
 ## Audit
 
-- recipes craftable from the starter bag: 38 of 38
+- recipes craftable from the starter bag: 49 of 49
 - unreachable recipes: none
 - unobtainable ingredients: none
 - dead ends: none
@@ -38,37 +38,48 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | bone | start | raw | — |
 | bread | start | craft_bread (2 flour → 1; campfire) | own use |
 | brick | furnace | craft_brick (2 stone → 2; furnace) | craft_cabin |
+| canvas | workbench | craft_canvas (2 cloth + 1 resin → 1; workbench) | craft_canvas_coat, craft_field_hat, craft_canvas_pack |
+| canvas_coat | workbench | craft_canvas_coat (2 canvas + 1 strap + 3 thread → 1; workbench) | — |
+| canvas_pack | furnace | craft_canvas_pack (3 canvas + 3 strap + 4 rivet + 2 thread → 1; workbench) | — |
 | charcoal | start | craft_charcoal (2 wood → 2; campfire) | craft_ingot |
-| cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_sleeping_bag, craft_tent |
+| cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_sleeping_bag, craft_tent, craft_canvas |
 | cloth_hat | start | craft_cloth_hat (4 fiber → 1; none) | — |
 | feed | start | craft_feed (2 fiber + 1 vegetables → 4; none) | horses (feed) |
-| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_seed, craft_farm_plot, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit |
+| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_seed, craft_farm_plot, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit, craft_thread |
+| field_hat | workbench | craft_field_hat (1 canvas + 1 thread → 1; none) | — |
 | flour | start | craft_flour (2 fiber → 2; none) | craft_bread |
 | hammer | start | raw<br>craft_hammer (2 plank + 2 stone → 1; none) | own use |
 | hide | start | raw | craft_leather, craft_hide_vest, craft_trail_boots, craft_ranger_bag, craft_hide_pants, craft_saddle |
 | hide_pants | start | craft_hide_pants (2 hide + 2 fiber → 1; none) | — |
 | hide_vest | start | craft_hide_vest (3 hide + 2 fiber → 1; none) | — |
-| ingot | furnace | craft_ingot (2 scrap + 1 charcoal → 1; furnace) | craft_door_lock, craft_workbench_2 |
+| ingot | furnace | craft_ingot (2 scrap + 1 charcoal → 1; furnace) | craft_door_lock, craft_workbench_2, craft_rivet |
 | jerky | start | craft_jerky (2 meat → 2; campfire) | own use |
 | lasso | workbench | craft_lasso (2 rope + 1 leather → 1; workbench) | own use |
-| leather | start | craft_leather (2 hide → 1; none) | craft_sling, craft_water, craft_trade_pack, craft_cabin, craft_lasso, craft_leather_gloves |
+| leather | start | craft_leather (2 hide → 1; none) | craft_sling, craft_water, craft_trade_pack, craft_cabin, craft_lasso, craft_leather_gloves, craft_strap, craft_waxed_leather |
 | leather_gloves | start | craft_leather_gloves (1 leather + 1 fiber → 1; none) | — |
 | meat | start | raw | craft_jerky |
 | pick | workbench | craft_pick (3 wood + 5 scrap → 1; workbench) | own use |
 | plank | start | craft_plank (1 wood → 2; none) | craft_hammer, craft_farm_plot, craft_trade_pack, craft_tent, craft_workbench, craft_cabin, craft_door_lock, craft_crate, craft_workbench_2 |
 | ranger_bag | workbench | craft_ranger_bag (4 hide + 6 fiber → 1; workbench) | — |
 | repair_kit | start | craft_repair_kit (3 fiber + 1 scrap → 1; none) | repair |
+| resin | start | craft_resin (2 wood → 1; campfire) | craft_waxed_leather, craft_canvas |
+| rivet | furnace | craft_rivet (1 ingot → 8; furnace) | craft_canvas_pack |
 | rope | start | craft_rope (3 fiber → 1; none) | craft_sling, craft_trade_pack, craft_lasso |
 | saddle | workbench | craft_saddle (5 hide + 4 fiber + 1 scrap → 1; workbench) | — |
 | scrap | start | raw | craft_ingot, craft_workbench, craft_furnace, craft_trail_boots, craft_axe, craft_pick, craft_saddle, craft_repair_kit |
 | seed_fiber | start | craft_seed (2 fiber → 3; none) | farm plots (sow) |
 | sling | workbench | craft_sling (1 rope + 1 leather → 1; workbench) | own use |
 | stone | start | raw | craft_brick, craft_hammer, craft_campfire, craft_furnace, craft_workbench_2 |
+| strap | workbench | craft_strap (1 leather → 3; workbench) | craft_waxed_boots, craft_canvas_coat, craft_canvas_pack |
+| thread | start | craft_thread (2 fiber → 3; none) | craft_waxed_boots, craft_canvas_coat, craft_field_hat, craft_work_gloves, craft_canvas_pack |
 | trade_pack | workbench | craft_trade_pack (4 plank + 2 rope + 1 leather → 1; workbench) | trade runs (deliver for coins) |
 | trail_boots | start | craft_trail_boots (2 hide + 1 scrap → 1; none) | — |
 | vegetables | start | raw | craft_feed |
 | water_skin | start | craft_water (1 leather → 1; none) | own use |
-| wood | start | raw | craft_plank, craft_charcoal, craft_campfire, craft_axe, craft_pick |
+| waxed_boots | workbench | craft_waxed_boots (2 waxed_leather + 1 strap + 2 thread → 1; workbench) | — |
+| waxed_leather | start | craft_waxed_leather (1 leather + 1 resin → 1; campfire) | craft_waxed_boots, craft_work_gloves |
+| wood | start | raw | craft_plank, craft_charcoal, craft_campfire, craft_axe, craft_pick, craft_resin |
+| work_gloves | start | craft_work_gloves (1 waxed_leather + 2 thread → 1; none) | — |
 
 ## Builds
 

@@ -354,6 +354,91 @@
       "id": "hay",
       "icon": "🌾",
       "stack": 40
+    },
+    "thread": {
+      "id": "thread",
+      "icon": "🧶",
+      "stack": 50
+    },
+    "strap": {
+      "id": "strap",
+      "icon": "🎗️",
+      "stack": 30
+    },
+    "resin": {
+      "id": "resin",
+      "icon": "🍯",
+      "stack": 30
+    },
+    "waxed_leather": {
+      "id": "waxed_leather",
+      "icon": "🟤",
+      "stack": 20
+    },
+    "canvas": {
+      "id": "canvas",
+      "icon": "🏳️",
+      "stack": 20
+    },
+    "rivet": {
+      "id": "rivet",
+      "icon": "📌",
+      "stack": 100
+    },
+    "waxed_boots": {
+      "id": "waxed_boots",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 140
+      },
+      "icon": "👢",
+      "stack": 1,
+      "gear": "feet"
+    },
+    "canvas_coat": {
+      "id": "canvas_coat",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 120
+      },
+      "icon": "🧥",
+      "stack": 1,
+      "gear": "chest"
+    },
+    "field_hat": {
+      "id": "field_hat",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 110
+      },
+      "icon": "👒",
+      "stack": 1,
+      "gear": "head"
+    },
+    "work_gloves": {
+      "id": "work_gloves",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 130
+      },
+      "icon": "🖐️",
+      "stack": 1,
+      "gear": "hands"
+    },
+    "canvas_pack": {
+      "id": "canvas_pack",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 150
+      },
+      "icon": "🧳",
+      "stack": 1,
+      "gear": "bag"
     }
   }
 }
