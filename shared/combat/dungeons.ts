@@ -314,16 +314,44 @@ export function dungeonSignals(): string[] {
 
 /** Save: checkpoints, wins and earned signals only (a reload resumes at the checkpoint; nothing live is saved).
  * Undefined when no dungeon was ever entered, so older saves stay byte-identical. */
+type Extra = { practice?: Record<string, Record<string, number>>; grounded?: boolean; shots?: number };
+/** CQ2b: the small combat records outside dungeons that a reload must keep (old saves: none). */
+function saveCombatExtra(state: GameState): Extra | undefined {
+  const c = state.combat as Extra | undefined;
+  const out: Extra = {};
+  if (c?.practice && Object.keys(c.practice).length) out.practice = c.practice;
+  if (c?.grounded) out.grounded = true;
+  if (c?.shots) out.shots = c.shots;
+  return Object.keys(out).length ? out : undefined;
+}
+function loadCombatExtra(state: GameState, saved: unknown): void {
+  const s = saved as Extra | undefined;
+  if (!s || typeof s !== 'object') return;
+  const into = ensureCombat(state) as CombatState & Extra;
+  if (s.practice && typeof s.practice === 'object') {
+    const t: Record<string, Record<string, number>> = {};
+    for (const [pid, row] of Object.entries(s.practice).slice(0, 16)) {
+      if (!row || typeof row !== 'object') continue;
+      for (const [tool, v] of Object.entries(row).slice(0, 16)) if (Number(v) > 0) (t[pid] ??= {})[tool] = Math.min(1e6, Number(v));
+    }
+    into.practice = t;
+  }
+  if (s.grounded === true) into.grounded = true;
+  if (Number(s.shots) > 0) into.shots = Math.floor(Number(s.shots));
+}
+
 export function saveDungeons(state: GameState): GameState['combat'] {
   const c = state.combat as (DState & { pen?: { kind: string; n: number }[] }) | undefined;
   const recs = c?.dungeons;
   const pen = c?.pen?.length ? c.pen.map((p) => ({ kind: p.kind, n: p.n })) : undefined; // K6/K7: caught animals survive a reload
-  if ((!recs || !Object.keys(recs).length) && !pen) return undefined;
+  const extra = saveCombatExtra(state); // CQ2b: ranged practice (R1) and the grounded-spawns flag survive a reload
+  if ((!recs || !Object.keys(recs).length) && !pen && !extra) return undefined;
   const out: Record<string, Pick<DungeonRec, 'cp' | 'wins' | 'owed' | 'paid'>> = {};
   for (const [id, r] of Object.entries(recs ?? {})) out[id] = { cp: gentle(state) && r.run ? r.room : r.cp, wins: r.wins, owed: r.owed, paid: r.paid };
-  return { dungeons: out, ...(pen ? { pen } : {}) } as unknown as GameState['combat'];
+  return { dungeons: out, ...(pen ? { pen } : {}), ...(extra ?? {}) } as unknown as GameState['combat'];
 }
 export function loadDungeons(state: GameState, saved: unknown): void {
+  loadCombatExtra(state, saved);
   const pen = (saved as { pen?: unknown } | undefined)?.pen;
   if (Array.isArray(pen)) {
     const into = ensureCombat(state) as CombatState & { pen?: { kind: string; n: number }[] };

@@ -28,6 +28,7 @@ import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPac
 import { gentle } from './rules.ts';
 import rangedJson from '../../data/ranged.json';
 import { brainStep, BT_DEFAULT } from './mob-brain.ts';
+import { wildSpawnId } from './grounded.ts';
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
 export type TelegraphShape = 'circle' | 'cone' | 'strip';
@@ -406,12 +407,14 @@ function nightSpawn(state: GameState, c: CombatState, dt: number, env: CombatEnv
     const z = p.pos.z + Math.sin(a) * r;
     if (lightAt(state, x, z, sources) > 0.05) continue;
     const roll = rng.next();
-    const id = roll < 0.7 ? 'mist_wisp' : roll < 0.9 ? 'shadow_leaper' : 'murk_swarm';
-    const def = MOB_DEFS[id]!;
-    const n = id === 'mist_wisp' ? def.pack[0] + Math.floor(rng.next() * (def.pack[1] - def.pack[0] + 1)) : 1;
+    const id0 = roll < 0.7 ? 'mist_wisp' : roll < 0.9 ? 'shadow_leaper' : 'murk_swarm';
+    const id = wildSpawnId(state, id0); // CQ2b: grounded worlds swap the Murk creature (off by default)
+    const def = id ? MOB_DEFS[id] : undefined;
+    if (!def) break;
+    const n = id0 === 'mist_wisp' ? def.pack[0] + Math.floor(rng.next() * (def.pack[1] - def.pack[0] + 1)) : 1;
     const group: MobState[] = [];
     for (let i = 0; i < n && c.mobs.length < cap; i++) {
-      const m = spawnMob(state, id, x + (rng.next() - 0.5) * 3, z + (rng.next() - 0.5) * 3, env);
+      const m = spawnMob(state, def.id, x + (rng.next() - 0.5) * 3, z + (rng.next() - 0.5) * 3, env);
       if (m) group.push(m);
     }
     tagPack(group); // K8

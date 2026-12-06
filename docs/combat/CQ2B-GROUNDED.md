@@ -1,0 +1,128 @@
+# CQ2b — grounded wildlife and nonmagical threats (REAL-1), inventory + reversible migration
+
+Lane: COMBAT (claude5). Status: inventory done, the wild-spawn switch is merged **off by default**, and the rest is a proposal waiting on the Lead.
+Source of the task: the owner's REAL-1 directive in `coord/QA.md`: *"COMBAT: fix existing aim/encounter reliability, ground wildlife and nonmagical threats; postpone new fantasy content; inventory legacy fantasy content and propose reversible migration with Lead. Do not remove current boss content."*
+
+Rules this plan keeps:
+- nothing is deleted;
+- Family worlds are never broken by an update (CLAUDE.md);
+- no new fantasy content;
+- no firearms.
+
+## 1. Inventory: wild creatures (data/mobs.json, 22 defs)
+
+The class is in `shared/combat/grounded.ts` (`MOB_CLASS`). A test checks that every def is classified.
+
+| id | kind | class | what it does now | grounded reading / note |
+|---|---|---|---|---|
+| mist_wisp | murk | **fantasy** | circles you and drains stamina; dissolves in light; ~70 % of night spawns and every nest spawn | none (magic mist) |
+| shadow_leaper | murk | **fantasy** | leaps from the dark, flees light | none |
+| light_eater | murk | **fantasy** | goes for campfires and lanterns | none |
+| murk_slug | murk | **fantasy** | slow, slowing trail; lake zone at night | none |
+| murk_guardian | murk | **fantasy** | field mini-boss (two lights for 10 s) | none |
+| murk_swarm | murk | **fantasy** | blocks the view; smoke and light scatter it | close to a real midge or gnat cloud, but it is written as Murk |
+| touched_wolf | touched | grounded | pack: one distracts, the others flank | real wolf behaviour; only the "touched" lore is Murk |
+| touched_boar | touched | grounded | charges in a line; a tree stuns it | real |
+| touched_raven | touched | grounded | steals items | real (corvids steal) |
+| touched_raccoon | touched | grounded | opens chests at night; locks stop it | real |
+| touched_pike | touched | grounded | water only; lunge strip | real; **look-alike of the eel**, see §4 |
+| touched_gator | touched | grounded | shore; photo-first in Family | real (an invasive animal) |
+| touched_eel | touched | grounded | water only; shock strip | an electric eel is real but tropical; **look-alike of the pike** |
+| cave_bat | cave | grounded | wakes on running noise | real |
+| ore_beetle | cave | grounded | pinch | real (a large beetle) |
+| murk_mole | cave | grounded | digs under wooden foundations | a real mole; only the id carries the Murk name |
+| harvestman_spider | cave | grounded | webs slow you; fire burns them | real harvestmen spin no webs: a naming nit for the art/story lane |
+| artel_scout / thug / archer / arsonist / drover | crew | grounded | people: whistle, shield bash, bow volley (no gunpowder), resin barrels, lasso | grounded nonmagical threats; keep |
+
+**Where fantasy creatures come from today** (all in COMBAT files):
+1. `mobs.ts nightSpawn`: in every dark spot at night it rolls mist_wisp 70 %, shadow_leaper 20 %, murk_swarm 10 %.
+2. `nests.ts`: an unburnt Murk nest sends a mist_wisp every 20 s at night.
+3. `spawner.ts` zone tables (`data/mobs.json zones`): `lake_fauna` at night has murk_slug ×2. murk_mole also appears, but it is grounded.
+4. `dungeons.ts`: flooded_shrine, the_sink and moon_glade rooms. Quest content, not wild spawns.
+5. Bosses (§2), quests and the story.
+
+## 2. Inventory: bosses (data/bosses.json, 15)
+
+**Every boss stays.** This table only says which ones belong in a grounded REAL-1 slice.
+
+| boss | chapter | class | why |
+|---|---|---|---|
+| boss_il | ch2 | grounded | "Il, the old catfish" (act1 dialog); boat and net stations |
+| boss_breakwood | ch5 | grounded body, Murk cause | a boar "before his eyes turned violet"; the charge into a tree is real behaviour |
+| boss_python_king | ch12 | grounded | an invasive python: fast in water, slow on land |
+| boss_hermit_crab | ch13 | grounded (oversized) | offer a shell / fight |
+| boss_captain_soot | ch14 | grounded (a person) | a chase on the walls with nets |
+| boss_white_elk | ch10 | grounded body, "moon_call" flavour | calmed by stillness, never slain |
+| boss_tinnik | ch3 | fantasy | a mud giant |
+| boss_thorn_queen | ch6 | fantasy | spores and glow-mushrooms |
+| boss_murk_guardian | ch4 | fantasy | Murk |
+| boss_artel_golem | ch9 | fantasy | a rock golem with moonstone cores |
+| boss_soot_murk | ch15 | fantasy context | a person lost in the Murk |
+| boss_dark_deer | ch16 | fantasy | the moon finale |
+| boss_squall | ch11 | fantasy | a storm bird with a storm ring |
+| boss_mirror_keeper | ch6 | fantasy | a light puzzle |
+| boss_lost_lights_turtle | ch8 | fantasy | the lost lights puzzle |
+
+## 3. Reversible migration (proposal; step A is merged)
+
+**A. Grounded wild spawns behind a world flag (merged, off).**
+- `state.combat.grounded` makes the three wild sources (night spawner, nests, zone tables) swap each Murk creature for a grounded one. The swap table is `GROUNDED_SWAP`:
+  - mist_wisp → raccoon (the common night visitor, a nuisance);
+  - shadow_leaper → wolf (the real night predator);
+  - murk_swarm → bat;
+  - murk_slug and light_eater → raccoon (shore forager / goes for camp food);
+  - the murk_guardian mob → nothing in the wild.
+- Quests, dungeons, bosses and story spawns are untouched.
+- Burning a nest still counts for its quest; a burnt nest simply sends no more raccoons.
+- **Off** (the default; every existing world and save):
+  - same ids, same RNG draws, same world hash. A test checks this.
+- **On:**
+  - 240 s of night in a dark spot spawns no fantasy creature. A test checks this.
+- **Off again:**
+  - the old spawns are back at the next timer;
+  - the save keeps no trace of the flag.
+- The flag is saved with the world (`saveDungeons` extras). The same commit also fixes R1: ranged practice and the shot counter were not saved, though RANGED-1 §2 said they were.
+
+**B. Who turns it on (Lead decision; nothing is wired to the UI yet).** Options:
+1. the REAL-1 preview world only (Lead's integration build);
+2. a world option at creation ("Realistic wildlife"), default off for old worlds;
+3. on for new worlds after the owner sees the preview.
+
+COMBAT recommends option 1 now and option 2 after the owner's verdict. A family world is never switched silently.
+
+**C. Story and quest parity (later, with the Lead and the story lane).** Quests that count Murk calms (`calm:mist_wisp` and similar), nests and the moon dungeons need a grounded reading before a grounded world can finish them:
+- a nest becomes a "den";
+- quest counters accept the swapped creature.
+
+This touches quests.ts and data/story, which are outside COMBAT. Proposal only.
+
+**D. Fantasy bosses in a grounded world.** They stay in the data and in legacy worlds. A grounded world can gate them behind the late chapters, which are not in REAL-1, so no boss is removed. No COMBAT change is planned until C is agreed.
+
+## 4. Look-alikes to split (proposal)
+
+| pair | the problem | proposal (behaviour only, no new creature) |
+|---|---|---|
+| touched_pike / touched_eel | both water-only, both strip attacks, the same calm 45 | **pike** = ambush from weed beds: still until you wade close, one fast lunge, then it flees to deep water. **eel** = night only, follows the shoreline, a short shock zone, never lunges. In REAL-1 water the eel is optional (tropical) |
+| boss_murk_guardian / murk_swarm | the same "light scatters it" answer | in grounded worlds both are already absent (step A). In legacy worlds: the guardian needs *crossing* lights (two angles), while the swarm answers smoke |
+| boss_dark_deer / boss_white_elk | the same attacks (antler_sweep, hoof_wave, moon_call) | the elk becomes a grounded calm encounter (stillness and crouching, no moon); the deer keeps the moon pools. Rename the elk's attack ids `bugle` / `stamp` with art and audio |
+| boss_captain_soot / boss_soot_murk | the same attack list | captain = nets and walls (grounded); soot_murk = the light rescue (fantasy, legacy only) |
+| mirror_keeper / lost_lights_turtle | two "carry light" puzzles | legacy only; not in REAL-1 |
+
+## 5. Grounded threats in REAL-1 (no new content, existing defs)
+
+- Day:
+  - wolves keep their distance unless you are alone at dusk;
+  - a boar charges when surprised at close range (the tree stun stays);
+  - a raven steals from an open bag.
+- Night:
+  - a raccoon raids an unlocked chest;
+  - wolves wait at the edge of the fire light (`prowl.ts` already does this for the Murk kinds; extend `PROWL_KINDS` to touched_wolf in grounded worlds, a later stage).
+- People:
+  - the artel crew on the coast: scouts, archers and arsonists against walls. They are nonmagical, and Family uses the existing calm/"sleepy" path.
+- Family and Classic stay non-violent (calm / capture / defeat). Killing only in Hardcore.
+
+## 6. Open questions for the Lead (also in coord/inbox-claude.md)
+
+1. Which build or world gets `grounded` first, and who flips it (§3 B)?
+2. The release pause: `pages.yml` deploys on every push to main. My RANGED-1 merges (#271, #277, #279, #284, #287) each triggered a public Pages deploy after the pause was written. What is the pause mechanism, and what is the current public SHA?
+3. May COMBAT add a grounded reading of the Murk quest counters (§3 C), or does that wait for the story lane?
