@@ -70,6 +70,18 @@ export interface HorseLifeState {
   preg?: Pregnancy[];
   /** H3 game day of each mare's last foal. */
   bred?: Record<string, number>;
+  /** H4a horses for sale at stables (shared/world/horse-market.ts). */
+  market?: HorseListing[];
+}
+
+export interface HorseListing {
+  horse: string;
+  seller: string;
+  price: number;
+  /** Stable it was listed at (the listing ends when the horse leaves it). */
+  stable: string;
+  /** simTime when listed. */
+  at: number;
 }
 
 export interface Pregnancy {
@@ -331,6 +343,17 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
       if (f) preg.push({ mare: x.mare, sire: x.sire, due: x.due, foal: f });
     }
     if (preg.length) out.preg = preg;
+  }
+  if (Array.isArray((raw as { market?: unknown }).market)) {
+    const mk: HorseListing[] = [];
+    for (const q of (raw as { market: unknown[] }).market) {
+      const x = q as Partial<HorseListing>;
+      if (!x || typeof x.horse !== 'string' || typeof x.seller !== 'string' || typeof x.stable !== 'string') continue;
+      if (typeof x.price !== 'number' || !Number.isFinite(x.price) || x.price < 1) continue;
+      if (x.horse.length > 80 || x.seller.length > 80 || x.stable.length > 80 || mk.some((m) => m.horse === x.horse)) continue;
+      mk.push({ horse: x.horse, seller: x.seller, price: Math.round(x.price), stable: x.stable, at: typeof x.at === 'number' && Number.isFinite(x.at) ? x.at : 0 });
+    }
+    if (mk.length) out.market = mk;
   }
   const bred = (raw as { bred?: unknown }).bred;
   if (bred && typeof bred === 'object' && !Array.isArray(bred)) {

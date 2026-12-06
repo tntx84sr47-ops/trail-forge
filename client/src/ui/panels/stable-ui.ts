@@ -9,7 +9,8 @@ import { leadCandidate, STABLE, stableAtGate, stabledHorses, stableInBlock } fro
 import { horseTrain } from '@shared/world/horse-train.ts';
 import { BREED, breedBlock, pregnancyOf, type BreedBlock } from '@shared/world/horse-breed.ts';
 import { gameDay } from '@shared/world/horse-life.ts';
-import { L, esc, loc, memberName } from './text.ts';
+import { L, esc, loc, memberName, txId } from './text.ts';
+import { HMARKET, listingOf } from '@shared/world/horse-market.ts';
 
 export interface StableUi {
   update(game: Game): void;
@@ -62,6 +63,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     .tf-stable-skills { flex: 1 1 100%; font-size: 12px; }
     .tf-stable-row em { margin-left: auto; font-style: normal; opacity: .75; }
     .tf-stable-row button:disabled { opacity: .45; }
+    .tf-stable-sale { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .tf-stable-sale button { min-width: 40px; }
     .tf-stable-row button { min-height: 40px; padding: 4px 12px; border-radius: 8px; border: 1px solid #e0b87a; background: #6b4f2e; color: #fff4e2; font-weight: 700; }
     .tf-stable-bars { display: flex; gap: 4px; flex: 1 1 100%; }
     .tf-stable-bar { position: relative; flex: 1; height: 16px; border-radius: 8px; background: rgba(255,255,255,.1); overflow: hidden; font-size: 11px; }
@@ -85,6 +88,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
 
   let open = false;
   let sig = '';
+  /** H4a asking price being set per own horse (steppers), default 40. */
+  const ask = new Map<string, number>();
   let chipSig = '';
 
   const close = (): void => {
@@ -108,6 +113,14 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     const g = getGame();
     if (act === 'in' || act === 'out') g.command({ type: 'stable', op: act, horseId: el.dataset.id });
     if (act === 'breed' && el.dataset.mare && el.dataset.sire) g.command({ type: 'horseBreed', mare: el.dataset.mare, sire: el.dataset.sire });
+    const hid = el.dataset.id;
+    if (hid && (act === 'p-' || act === 'p+')) {
+      const v = (ask.get(hid) ?? listingOf(g.state, hid)?.price ?? 40) + (act === 'p+' ? 10 : -10);
+      ask.set(hid, Math.max(HMARKET.minPrice, Math.min(HMARKET.maxPrice, v)));
+    }
+    if (hid && act === 'list') g.command({ type: 'horseList', horse: hid, price: ask.get(hid) ?? listingOf(g.state, hid)?.price ?? 40, txId: txId(g.state.activeId) });
+    if (hid && act === 'unlist') g.command({ type: 'horseUnlist', horse: hid, txId: txId(g.state.activeId) });
+    if (hid && act === 'buy') g.command({ type: 'horseBuy', horse: hid, price: Number(el.dataset.price), txId: txId(g.state.activeId) });
     sig = '';
     render(g);
   });
@@ -128,6 +141,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       cand?.id ?? '',
       block ?? '',
       Math.floor(gameDay(g.state)),
+      JSON.stringify(g.state.horseLife?.market ?? []),
+      [...ask].join(','),
       JSON.stringify(g.state.horseLife?.preg?.map((p) => p.mare) ?? []),
       inside.map((h) => {
         const c = horseCare(g, h);
@@ -146,9 +161,26 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       }
       const owner = horseIdentity(g.state, h).owner;
       const mine = owner === me;
-      rows.push(`<div class="tf-stable-row" data-stall="${i}" data-horse="${esc(h.id)}">${horseLine(g, h)}
+      const lst = listingOf(g.state, h.id);
+      const hidE = esc(h.id);
+      const coin = L('монет', 'coins');
+      // H4a: your horse — price steppers + List / Withdraw; someone else's listed horse — Buy
+      const sale = mine
+        ? lst
+          ? `<span class="tf-stable-sale" data-sale="listed">${L('продаётся', 'for sale')} · ${lst.price} ${coin}</span>
+             <button type="button" data-st="unlist" data-id="${hidE}">${L('Снять', 'Withdraw')}</button>`
+          : `<span class="tf-stable-sale"><button type="button" data-st="p-" data-id="${hidE}" aria-label="-10">−</button>
+             <b data-ask="${hidE}">${ask.get(h.id) ?? 40}</b> ${coin}
+             <button type="button" data-st="p+" data-id="${hidE}" aria-label="+10">+</button></span>
+             <button type="button" data-st="list" data-id="${hidE}">${L('Продать', 'Sell')}</button>`
+        : lst
+          ? `<span class="tf-stable-sale" data-sale="offer">${L('продаётся', 'for sale')} · ${lst.price} ${coin}</span>
+             <button type="button" data-st="buy" data-id="${hidE}" data-price="${lst.price}" ${(g.state.coins ?? 0) < lst.price ? 'disabled' : ''}>${L('Купить', 'Buy')}</button>`
+          : '';
+      rows.push(`<div class="tf-stable-row" data-stall="${i}" data-horse="${hidE}">${horseLine(g, h)}
         <em>${esc(owner ? memberName(g.state, owner) : '—')}</em>
-        ${mine ? `<button type="button" data-st="out" data-id="${esc(h.id)}">${L('Вывести', 'Take out')}</button>` : ''}</div>`);
+        ${mine ? `<button type="button" data-st="out" data-id="${hidE}">${L('Вывести', 'Take out')}</button>` : ''}
+        ${sale}</div>`);
     }
     const why =
       block === 'dismount'
