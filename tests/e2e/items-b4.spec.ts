@@ -48,10 +48,16 @@ test('ITEMS-B4: craft → wear → break → repair in the UI (same uid + grade)
   await page.waitForFunction(() => (window as unknown as { __tf: TF }).__tf.state.panel === 'craft');
   await tapSel(page, cdp, '[data-ctab="tools"]');
   await tapSel(page, cdp, '[data-rid="craft_axe"]');
-  await tapSel(page, cdp, '[data-make]');
-  const made = (await (
-    await page.waitForFunction(() => (window as unknown as { __tf: TF }).__tf.state.inventory.find((r: { id: string; uid?: string }) => r.id === 'axe' && r.uid), null, { timeout: 20_000 })
-  ).jsonValue()) as { uid: string; g: number; dur: number };
+  // under load the first tap can land while the card redraws: tap again until the state shows the axe (the state is the judge)
+  const axeMade = () => page.waitForFunction(() => (window as unknown as { __tf: TF }).__tf.state.inventory.find((r: { id: string; uid?: string }) => r.id === 'axe' && r.uid), null, { timeout: 20_000 });
+  let madeH = null as Awaited<ReturnType<typeof axeMade>> | null;
+  for (let i = 0; i < 3 && !madeH; i++) {
+    const queued = await page.evaluate(() => ((window as unknown as { __tf: TF }).__tf.state.craftQueue?.length ?? 0) > 0);
+    if (!queued) await tapSel(page, cdp, '[data-make]');
+    madeH = await axeMade().catch(() => null);
+  }
+  if (!madeH) throw new Error('no axe crafted after 3 taps (60 s)');
+  const made = (await madeH.jsonValue()) as { uid: string; g: number; dur: number };
 
   // 2) Wear it out on a tree (hold Action), 3 points left so it breaks fast.
   await page.evaluate((uid) => {

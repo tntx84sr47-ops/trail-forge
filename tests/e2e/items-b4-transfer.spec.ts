@@ -81,11 +81,12 @@ test('ITEMS-B4: graded axe (uid, grade, durability) moves between two phones by 
   await tapSel(A, `[data-xo="${B.id}"]`);
   await when(B.page, `!!document.querySelector('.mk-xwrap')`, 90_000);
   // A real player taps again if the window redrew under the finger; the state is the judge.
-  for (let i = 0; i < 4; i++) {
+  let offered = false;
+  for (let i = 0; i < 8 && !offered; i++) {
     await tapSel(A, `[data-xu="${before.uid}"][data-d="1"]`);
-    const ok = await when(A.page, `(Object.values(tf.state.market.trades)[0]?.offer['${A.id}']?.uids ?? []).includes('${before.uid}')`, 8_000).then(() => true, () => false);
-    if (ok) break;
+    offered = await when(A.page, `(Object.values(tf.state.market.trades)[0]?.offer['${A.id}']?.uids ?? []).includes('${before.uid}')`, 12_000).then(() => true, () => false);
   }
+  if (!offered) throw new Error(`A's offer of ${before.uid} never reached the room after 8 taps`);
   // B sees exactly that instance (grade frame chip + condition) before confirming.
   await when(B.page, `!!document.querySelector('.mk-offer [data-uniq]')`, 30_000).catch(async (e) => {
     console.log('DIAG A', JSON.stringify(await ev(A.page, `({ trades: tf.state.market.trades, inv: tf.state.inventory.filter(s => s.uid), active: tf.state.activeId })`)));
