@@ -854,8 +854,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       lookId = e.pointerId;
       lastLX = e.clientX;
       lastLY = e.clientY;
-      lookSmoothX = lookSmoothY = 0;
-    }
+      }
   });
   const minimap = root.querySelector('#minimap') as HTMLCanvasElement;
   const minimapCtx = minimap.getContext('2d')!;
@@ -1202,8 +1201,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let lookTouchId: number | null = null;
   let lastLX = 0;
   let lastLY = 0;
-  let lookSmoothX = 0;
-  let lookSmoothY = 0;
   function inLookZone(clientX: number) {
     const leftHand = game.state.controls?.leftHand;
     const frac = clientX / Math.max(1, window.innerWidth);
@@ -1215,11 +1212,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const rawY = (clientY - lastLY) * 0.0075;
     lastLX = clientX;
     lastLY = clientY;
-    lookSmoothX = lookSmoothX * 0.25 + rawX * 0.75;
-    lookSmoothY = lookSmoothY * 0.25 + rawY * 0.75;
-    controls.lookDx += lookSmoothX;
-    controls.lookDy += lookSmoothY;
-    tutLookAcc += Math.abs(lookSmoothX) + Math.abs(lookSmoothY);
+    // ==== LEAD begin ==== raw finger movement only; main.ts eases it by time (input/look-smooth.ts), no per-event filter
+    controls.lookDx += rawX;
+    controls.lookDy += rawY;
+    tutLookAcc += Math.abs(rawX) + Math.abs(rawY);
+    // ==== LEAD end ====
   }
   lookPad.addEventListener('pointerdown', (e) => {
     // ==== GROK:panelLock begin ====
@@ -1232,7 +1229,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     lookPad.setPointerCapture(e.pointerId);
     lastLX = e.clientX;
     lastLY = e.clientY;
-    lookSmoothX = lookSmoothY = 0;
   });
   lookPad.addEventListener('pointermove', (e) => {
     if (e.pointerId !== lookId) return;
@@ -1282,8 +1278,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       tapStart = { x: t.clientX, y: t.clientY };
       lastLX = t.clientX;
       lastLY = t.clientY;
-      lookSmoothX = lookSmoothY = 0;
-    },
+      },
     { passive: false },
   );
   lookPad.addEventListener(

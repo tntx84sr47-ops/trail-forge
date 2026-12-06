@@ -1,4 +1,12 @@
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
+import { LookSmoother } from './input/look-smooth.ts'; // ==== LEAD ====
+const touchLook = new LookSmoother(); // ==== LEAD ====
+import { carryFit, type CarryFit } from './actors/carry-fit.ts'; // ==== LEAD ====
+let carryKey = ''; // ==== LEAD ====
+let carryFitCache: CarryFit | null = null; // ==== LEAD ====
+let carryNatural = 0; // ==== LEAD ==== Adam's own scale, to put back after the ride (rigs that do not reset it themselves)
+let carryLastScale = 0; // ==== LEAD ====
+let carryRetry = 0; // ==== LEAD ====
 import { MobRender } from './combat/mob-render';
 import { QuestSiteMarkers } from './render/gfx/quest-site-markers';
 import { BossRender } from './combat/boss-render';
@@ -1113,6 +1121,24 @@ const bench = benchRequested()
   : null;
 applyScreenArt();
 
+
+// ==== LEAD begin ==== bounding box of the visible meshes only (no sprites, helpers, hidden gear)
+function visibleBox(root: THREE.Object3D): THREE.Box3 | null {
+  const out = new THREE.Box3();
+  const b = new THREE.Box3();
+  let any = false;
+  root.updateMatrixWorld(true);
+  root.traverseVisible((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !m.geometry) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    b.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld);
+    out.union(b);
+    any = true;
+  });
+  return any ? out : null;
+}
+// ==== LEAD end ====
 function frame(now: number) {
   if (audioLabMode) return;
   if ((window as unknown as { __tfIdle?: boolean }).__tfIdle) {
@@ -1150,10 +1176,14 @@ function frame(now: number) {
   // Swipe right → look turns right
   const lookSense = (game.state.controls?.lookSense ?? 1) * (game.state.player.aiming ? ADS_SENS : 1);
   const lookInvertY = game.state.controls?.invertY ? -1 : 1;
-  yaw -= (hud.controls.lookDx + deskState.lookDx) * lookSense;
+  // ==== LEAD begin ==== touch look: buffered and eased by time so uneven touch events do not twitch the camera
+  touchLook.add(hud.controls.lookDx, hud.controls.lookDy);
+  const tl = touchLook.take(dt, game.state.player.aiming ? 0.05 : 0.035);
+  // ==== LEAD end ====
+  yaw -= (tl.dx + deskState.lookDx) * lookSense;
   pitch = Math.max(
     game.state.player.aiming ? -ADS_PITCH : -1.1,
-    Math.min(game.state.player.aiming ? ADS_PITCH : 1.1, pitch + (hud.controls.lookDy + deskState.lookDy) * lookSense * lookInvertY),
+    Math.min(game.state.player.aiming ? ADS_PITCH : 1.1, pitch + (tl.dy + deskState.lookDy) * lookSense * lookInvertY),
   );
   hud.controls.lookDx = deskState.lookDx = 0;
   hud.controls.lookDy = deskState.lookDy = 0;
@@ -1332,10 +1362,46 @@ function frame(now: number) {
   }
   if (c.carried) {
     adam.root.position.set(p.position.x, p.position.y + 0.35, p.position.z);
+    // ==== LEAD begin ==== Adam sits on the shoulders: half Dad's height, hips at his shoulders, a bit behind the neck
+    {
+      const key = `${character.root.uuid}|${adam.root.uuid}`;
+      if (carryKey !== key && carryRetry-- <= 0) {
+        carryRetry = 20; // models may still be loading: measure again in a few frames until the numbers make sense
+        adam.root.updateMatrixWorld(true);
+        const dad = visibleBox(character.root);
+        const kid = visibleBox(adam.root);
+        const dadH = dad ? dad.max.y - dad.min.y : 0;
+        const sc = adam.root.scale.x;
+        const perScale = kid ? (kid.max.y - kid.min.y) / Math.max(1e-3, sc) : 0;
+        const feet = kid ? (kid.min.y - adam.root.position.y) / Math.max(1e-3, sc) : 0;
+        const dadBase = dad ? dad.min.y - p.position.y : 0;
+        const fit = carryFit(dadH, perScale, feet, dadBase);
+        (window as unknown as { __tfCarry?: unknown }).__tfCarry = { dadH, perScale, feet, dadBase, sc, fit };
+        if (fit) {
+          carryKey = key;
+          carryFitCache = fit;
+          if (carryNatural <= 0) carryNatural = sc;
+        }
+      }
+      if (carryFitCache) {
+        adam.root.scale.setScalar(carryFitCache.scale);
+        carryLastScale = carryFitCache.scale;
+        adam.root.position.set(
+          p.position.x - Math.sin(p.yaw) * carryFitCache.back,
+          p.position.y + carryFitCache.lift,
+          p.position.z - Math.cos(p.yaw) * carryFitCache.back,
+        );
+      }
+    }
+    // ==== LEAD end ====
     adam.root.rotation.y = p.yaw + (adam.facingOffset ?? 0);
     adamBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
     adamBlob.visible = false;
   } else {
+    // ==== LEAD begin ==== after the ride put his own scale back (the GLB rig resets it itself, the others do not)
+    if (carryLastScale > 0 && Math.abs(adam.root.scale.x - carryLastScale) < 1e-6 && carryNatural > 0) adam.root.scale.setScalar(carryNatural);
+    else if (carryLastScale === 0) carryNatural = adam.root.scale.x;
+    // ==== LEAD end ====
     // Companion y is already ground height from sim
     adam.root.position.set(c.x, c.y, c.z);
     adam.root.rotation.y = c.yaw + (adam.facingOffset ?? 0);
