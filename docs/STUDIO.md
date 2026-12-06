@@ -153,7 +153,12 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 119. ~~G308~~ Phone exch sheet CSS **DONE**
 120. ~~G309~~ Phone steal sheet CSS **DONE**
 121. ~~G310~~ Phone family-chip CSS **DONE**
-122. **G311** Next Phase D polish — next
+122. ~~G311~~ Phone trader-chip CSS **DONE**
+123. ~~G312~~ Phone exch-chip CSS **DONE**
+124. ~~G313~~ Phone steal-chip CSS **DONE**
+125. ~~G314~~ UI chrome presence **DONE**
+126. ~~G315~~ Roof-rain presence **DONE**
+127. **G316** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

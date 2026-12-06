@@ -135,6 +135,10 @@ export function soundGain(n:SoundName):number {
   if(n==='hit-grass'||n==='hit-water')return .85;
   // G307: station craft cues presence (pairs with craft haptic)
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .88;
+  // G314: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
+  if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .85;
+  // G315: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .72;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;

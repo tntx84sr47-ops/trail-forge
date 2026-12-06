@@ -940,3 +940,13 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G309 DONE. Phone ≤420px steal sheet safe insets. vitest g309. Next: G310.
 
 - 2026-12-06 | Grok | G310 DONE. Phone ≤420px family chip compact. vitest g310. Next: G311.
+
+- 2026-12-06 | Grok | G311 DONE. Phone ≤420px trader chip compact. vitest g311. Next: G312.
+
+- 2026-12-06 | Grok | G312 DONE. Phone ≤420px exch chip compact. vitest g312. Next: G313.
+
+- 2026-12-06 | Grok | G313 DONE. Phone ≤420px steal chip compact. vitest g313. Next: G314.
+
+- 2026-12-06 | Grok | G314 DONE. ui-click/open/close/tab soundGain 0.85. vitest g314. Next: G315.
+
+- 2026-12-06 | Grok | G315 DONE. roof-rain soundGain 0.72. vitest g315. Next: G316.

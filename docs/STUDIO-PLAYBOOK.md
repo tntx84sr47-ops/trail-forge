@@ -262,7 +262,12 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 119. ~~G308~~ phone exch sheet CSS **DONE**  
 120. ~~G309~~ phone steal sheet CSS **DONE**  
 121. ~~G310~~ phone family-chip CSS **DONE**  
-122. **G311** next Phase D polish — next
+122. ~~G311~~ phone trader-chip CSS **DONE**  
+123. ~~G312~~ phone exch-chip CSS **DONE**  
+124. ~~G313~~ phone steal-chip CSS **DONE**  
+125. ~~G314~~ UI chrome presence **DONE**  
+126. ~~G315~~ roof-rain presence **DONE**  
+127. **G316** next Phase D polish — next
 
 ---
 
