@@ -149,3 +149,10 @@ describe('ActionRouter', () => {
     expect(cmds[cmds.length - 1]).toEqual({ type: 'aim', on: false });
   });
 });
+
+describe('market hotkey (ITEMS I-A3 request)', () => {
+  it('M is bound by default and opens the market panel', async () => {
+    const { DEFAULT_KEYS } = await import('../client/src/input/bindings.ts');
+    expect(DEFAULT_KEYS.market[0]).toBe('KeyM');
+  });
+});

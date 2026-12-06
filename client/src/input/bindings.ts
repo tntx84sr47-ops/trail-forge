@@ -31,6 +31,7 @@ export const ACTIONS = [
   'build',
   'journal',
   'skills',
+  'market',
 ] as const;
 export type ActionId = (typeof ACTIONS)[number];
 export type Slot = 0 | 1;
@@ -69,6 +70,7 @@ export const DEFAULT_KEYS: KeyTable = {
   build: ['KeyB', null],
   journal: ['KeyJ', null],
   skills: ['KeyK', null],
+  market: ['KeyM', null],
 };
 
 /** Default standard-mapping gamepad buttons (Xbox / PlayStation layout by index). The player can change them: loadPad(). */

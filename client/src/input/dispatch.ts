@@ -23,6 +23,7 @@ const PANEL_TOGGLE: Partial<Record<ActionId, PanelId>> = {
   craft: 'craft',
   journal: 'journal',
   skills: 'skills',
+  market: 'market',
   build: 'build',
 };
 

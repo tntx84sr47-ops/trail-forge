@@ -1640,5 +1640,6 @@
   "keys.padhint": "A  Select    B  Back    D-pad / stick  Move",
   "keys.uiscale": "UI size",
   "keys.padpress": "Press a pad button (Start cancels)",
-  "keys.padswap": "{action} moved to the button you replaced"
+  "keys.padswap": "{action} moved to the button you replaced",
+  "keys.act.market": "Market"
 }
