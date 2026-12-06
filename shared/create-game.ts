@@ -3,6 +3,7 @@ import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weig
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
 import { reattachNativeStores } from './npc-storage.ts'; // ==== ITEMS ==== I-C2
+import { economyHooks } from './economy-hooks.ts'; // ==== ITEMS ==== I-C8
 import { gainXpP2, levelPower, normalizeAllExperience } from './progression.ts'; // ==== ITEMS ====
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
@@ -949,7 +950,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
   let questScan = 0;
   const storyEnv = () => ({ events: pending, day: Math.floor(state.simTime / DAY_SEC) });
-  const marketEnv = () => ({
+  const econ = economyHooks({ tickMarket: (s, env) => tickMarket(s, env), ...opts.economy }); // ==== ITEMS ==== I-C8 injectable economy (offline: NPC-only traders); defaults = online
+  const marketEnv = () => econ.marketEnv({ // ==== ITEMS ==== I-C8
     events: pending,
     bagCap: (id: string) => {
       if (id === state.activeId) return bagCap();
@@ -1686,7 +1688,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // Living villages: economy, staged builds, trade, raids (seeded RNG only)
       state.simTime += dt;
       tickStoryWorld(state, dt, storyEnv());
-      tickMarket(state, marketEnv());
+      econ.tickMarket(state, marketEnv(), dt); // ==== ITEMS ==== I-C8
       tickMobs(state, dt, { events: pending, heightAt });
       tickArenas(state, dt, { events: pending, heightAt });
       tickDungeons(state, dt, { events: pending, heightAt }); // ==== COMBAT ==== K4 dungeon runs
@@ -1731,6 +1733,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         villageSeqs,
       );
       reattachNativeStores(state); // ==== ITEMS ==== I-C2 village crates keep their contents across the native rebuild
+      econ.afterVillages(state, dt); // ==== ITEMS ==== I-C8 offline worlds: NPC-only traders / caravans
       // Fill heights for synced native builds
       for (const b of state.builds) {
         if (b.native) b.y = heightAt(b.x, b.z);
