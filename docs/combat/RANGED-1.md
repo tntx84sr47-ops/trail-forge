@@ -196,3 +196,19 @@ in `slingStone`, never `hurt`.
 - **waiting on ITEMS:** the `bow` item (until then nobody can put a bow in the hotbar in a normal game; the e2e puts it in
   directly), `arrow`, `blunt_arrow`, icons. Requested in coord/inbox-claude.md. Sound: the existing throw sound plays on
   the loose; a real CC0 string twang is requested from Grok (fx `bow:loose`).
+
+**R3 touch aim assist — done** (shared/combat/aim-assist.ts; client hooks in client/src/combat/sling-charge.ts and one
+COMBAT line in main.ts):
+- (a) friction: the eased touch look (look-smooth.ts output, no new filter) is scaled ×0.6 while a ranged tool is held
+  and the camera ray passes within 2.5° of an animal or an active mob or boss within 40 m (data/ranged.json
+  `aimAssist.touch` cone 0.0436 rad, slow 0.6). The blowpipe and the net measure from the shoulder camera (aim.ts
+  RANGED_TOOLS), the sling and the bow while aiming. The PC mouse never goes through it;
+- (b) run-and-shoot: with Fire kept held and the dot on a target (`state.aimTargetId`), the blowpipe and the net refire
+  at their reload cadence. The sling lets go in its next perfect window and the bow once steady (at full draw, cone
+  ≤ ×0.55); both start the next spin or draw by themselves after the reload. Every shot is still a normal `fire`
+  command, checked by the server gate;
+- (c) movement spread: in R1/R2 for the sling and the bow. The blowpipe and the net have no cone yet (they fly onto the
+  dot), so there is nothing to widen;
+- (d) tap-to-mark: not done (optional in the directive). Proposed for later, after a playtest of (a) and (b);
+- setting: on by default for touch, through the data file. A per-player on/off switch would need a field in the
+  controls settings (shared/types.ts and the settings panel, other lanes): proposed, not added.

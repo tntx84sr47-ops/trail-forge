@@ -14,12 +14,13 @@ import type { GameState } from '../../../shared/types.ts';
 import { rangedHeld } from '../../../shared/combat/ranged.ts';
 import { SLING, inPerfect, masteryOf, spinCharge } from '../../../shared/combat/sling-spin.ts';
 import { drawFrac, isBow, steadiness } from '../../../shared/combat/bow-draw.ts';
+import { aimFriction, autoRefire, autoRelease, canRecharge, targetAngle } from '../../../shared/combat/aim-assist.ts';
 import { registerCombatLayer } from './layers';
 import { slingInput, type Cmd } from './sling-input';
 
 
 /** For tests / e2e (`__tfB1.sling`). */
-export const slingStats = { spinning: false, p: 0, perfect: false, throws: 0, spins: 0, frames: 0, drawing: false, d: 0, steady: 1, looses: 0 };
+export const slingStats = { spinning: false, p: 0, perfect: false, throws: 0, spins: 0, frames: 0, drawing: false, d: 0, steady: 1, looses: 0, auto: 0, friction: 1, frictionFrames: 0, held: false, angle: -1 };
 
 const SEG = 40;
 
@@ -27,6 +28,8 @@ export class SlingCharge {
   private command: ((c: Cmd) => void) | null = null;
   private held: () => boolean = () => false;
   private prev = false;
+  private prevRaw = false;
+  private autoCd = 0;
   private readonly group = new THREE.Group();
   private readonly cord: THREE.LineLoop;
   private readonly pouch: THREE.Mesh;
@@ -72,17 +75,41 @@ export class SlingCharge {
     this.held = held;
   }
 
-  update(state: GameState, cam?: THREE.Camera): void {
+  /** R3 (a): touch look multiplier this frame (main.ts scales the eased finger delta by it). */
+  friction(state: GameState): number {
+    const f = aimFriction(state, 'touch');
+    if (slingStats.held || f < 1) slingStats.angle = (targetAngle(state) * 180) / Math.PI; // degrees, for e2e
+    slingStats.friction = f;
+    if (f < 1) slingStats.frictionFrames++;
+    return f;
+  }
+
+  update(state: GameState, cam?: THREE.Camera, dt = 1 / 60): void {
     const tool = state.hotbar[state.hotbarIndex];
     const sling = tool === 'sling' || isBow(tool); // RANGED-1: both charge on hold
     const held = this.held();
+    slingStats.held = held;
     const cmds = slingInput(this.prev, held, sling, state.player.aiming, !!state.panel);
     for (const c of cmds) {
       if (c.type === 'aim' && c.on) slingStats.spins++;
       if (c.type === 'fire') { if (isBow(tool)) slingStats.looses++; else slingStats.throws++; }
       this.command?.(c);
     }
+    // R3 (b) run-and-shoot: Fire kept held — let a charge go at its best moment and start the next one, or refire a
+    // blowpipe / net at its cadence, while the dot is on a target (the server checks every shot as usual)
+    this.autoCd = Math.max(0, this.autoCd - dt);
+    if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !state.panel) {
+      const auto: Cmd[] = sling && state.player.aiming && autoRelease(state) ? [{ type: 'fire' }, { type: 'aim', on: false }]
+        : sling && canRecharge(state) ? [{ type: 'aim', on: true }]
+        : !sling && autoRefire(state) ? [{ type: 'fire' }] : [];
+      for (const c of auto) {
+        if (c.type === 'fire') { slingStats.auto++; if (isBow(tool)) slingStats.looses++; else if (tool === 'sling') slingStats.throws++; }
+        this.command?.(c);
+      }
+      if (auto.length) this.autoCd = 0.15;
+    }
     this.prev = held && sling;
+    this.prevRaw = held;
     const held2 = sling && state.player.aiming ? rangedHeld(state) : -1;
     this.updateBow(state, isBow(tool) ? held2 : -1, cam);
     const t = isBow(tool) ? -1 : held2;

@@ -268,7 +268,7 @@ export class BossRender {
     this.banner.update(dt);
     this.strike.update(state, dt);
     this.fireRing.update(state);
-    this.sling.update(state, cam);
+    this.sling.update(state, cam, dt);
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.dodge.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));

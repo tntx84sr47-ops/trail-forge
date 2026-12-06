@@ -1,5 +1,5 @@
 {
-  "_doc": "LEAD P0-4 (COMBAT): per-weapon use time for thrown / shot tools, enforced in shared/combat/ranged.ts. draw = seconds the Aim must be held before Fire (0 = instant), reload = seconds after a shot before the next one, speed = projectile launch speed (m/s), hit = calm (Family/Classic) or damage (Hardcore) per hit on a boss (shared/combat/bosses.ts HIT_AMOUNT). No gunpowder, no firearms: dart_rifle is the blowpipe, net_gun the throwing net. bow / crossbow are Hardcore-only, ready for the ITEMS weapons. C-B3: drag = linear air drag (1/s), wind = how hard wind pushes the projectile (m/s² per unit of wind), life = seconds in flight (shared/combat/ballistics.ts). aimAssist: gamepad on FULL devices only; mouse none; touch keeps the reticle snap.",
+  "_doc": "LEAD P0-4 (COMBAT): per-weapon use time for thrown / shot tools, enforced in shared/combat/ranged.ts. draw = seconds the Aim must be held before Fire (0 = instant), reload = seconds after a shot before the next one, speed = projectile launch speed (m/s), hit = calm (Family/Classic) or damage (Hardcore) per hit on a boss (shared/combat/bosses.ts HIT_AMOUNT). No gunpowder, no firearms: dart_rifle is the blowpipe, net_gun the throwing net. bow / crossbow are Hardcore-only, ready for the ITEMS weapons. C-B3: drag = linear air drag (1/s), wind = how hard wind pushes the projectile (m/s² per unit of wind), life = seconds in flight (shared/combat/ballistics.ts). aimAssist: gamepad on FULL devices only; mouse none; touch (RANGED-1 R3): look x0.6 within 2.5 deg (0.0436 rad) of a valid target, on top of the reticle snap.",
   "weapons": {
     "dart_rifle": { "draw": 0, "reload": 1.2, "speed": 26, "hit": 30, "drag": 0.12, "wind": 0.8, "life": 2.8 },
     "net_gun": { "draw": 0, "reload": 2.4, "speed": 18, "hit": 45, "drag": 0.3, "wind": 1.2, "life": 2.8 },
@@ -18,6 +18,6 @@
   "aimAssist": {
     "gamepad": { "cone": 0.06, "slow": 0.55 },
     "mouse": { "cone": 0, "slow": 1 },
-    "touch": { "cone": 0, "slow": 1 }
+    "touch": { "cone": 0.0436, "slow": 0.6 }
   }
 }

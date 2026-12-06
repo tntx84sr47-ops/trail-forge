@@ -1185,6 +1185,7 @@ function frame(now: number) {
   touchLook.add(hud.controls.lookDx, hud.controls.lookDy);
   const tl = touchLook.take(dt, game.state.player.aiming ? 0.05 : 0.035);
   // ==== LEAD end ====
+  { const fr = bossRender.sling.friction(game.state); tl.dx *= fr; tl.dy *= fr; } // ==== COMBAT ==== RANGED-1 R3 touch aim friction (x0.6 near a target)
   yaw -= (tl.dx + deskState.lookDx) * lookSense;
   pitch = Math.max(
     game.state.player.aiming ? -ADS_PITCH : -1.1,
