@@ -115,6 +115,8 @@ export interface HudControls {
   autoRun: boolean;
   action: boolean;
   actionHold: boolean;
+  /** LEAD: a Fire button (either side) is held; COMBAT's charge tools read it. */
+  fireHeld: boolean;
   toggleView: boolean;
   swapChar: boolean;
   aim: boolean;
@@ -284,6 +286,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <button type="button" class="orb jump" data-btn="jump" data-i18n="btn.jump"></button>
       <button type="button" class="orb skill hold" data-btn="aim" data-i18n="btn.aim" hidden></button>
       <button type="button" class="orb fire" data-btn="fire" hidden data-i18n="btn.fire">Fire</button>
+      <button type="button" class="orb fire fire2" data-btn="fire2" hidden data-i18n="btn.fire">Fire</button> <!-- ==== LEAD ==== second Fire on the left: the right thumb stays on the look pad while the left hand runs and fires -->
       <button type="button" class="orb attack" data-btn="action" data-i18n-aria="btn.action" aria-label="Action">
         <span class="orb-ico" id="actionIco">${orbIconHtml('action')}</span>
         <span class="orb-cap" id="actionCap" hidden></span>
@@ -312,6 +315,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     autoRun: false,
     action: false,
     actionHold: false,
+    fireHeld: false, // ==== LEAD ====
     toggleView: false,
     swapChar: false,
     aim: false,
@@ -1349,7 +1353,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         aimingHeld = true;
         controls.aim = true;
       }
-      if (kind === 'fire') game.command({ type: 'fire' });
+      if (kind === 'fire' || kind === 'fire2') {
+        controls.fireHeld = true; // ==== LEAD ====
+        game.command({ type: 'fire' });
+      }
     });
     const endBtn = () => {
       el.classList.remove('on');
@@ -1358,6 +1365,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         controls.aim = false;
       }
       if (kind === 'action') controls.actionHold = false;
+      if (kind === 'fire' || kind === 'fire2') controls.fireHeld = false; // ==== LEAD ====
     };
     el.addEventListener('pointerup', endBtn);
     el.addEventListener('pointercancel', endBtn);
@@ -3945,6 +3953,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       if (aimEl) aimEl.hidden = !ranged;
       if (fireEl) fireEl.hidden = !ranged;
       if (tool === 'sling' && !g.state.familyMode) { if (aimEl) aimEl.hidden = false; if (fireEl) fireEl.hidden = false; } // ==== COMBAT ==== the sling aims in Classic/Hardcore (shared aim rule), never in Family
+      const fire2El = root.querySelector('[data-btn="fire2"]') as HTMLElement | null; // ==== LEAD ====
+      if (fire2El && fireEl) fire2El.hidden = fireEl.hidden; // ==== LEAD ====
       const talkN = talkableNative(g);
       const ico = root.querySelector('#actionIco');
       const cap = root.querySelector('#actionCap') as HTMLElement | null;

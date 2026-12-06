@@ -449,6 +449,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 
 /* G26: while a panel is open, combat orbs + look/stick must not steal taps (behind-bag / behind-window). */
 #hud.panel-open .combat .orb[data-btn="fire"],
+#hud.panel-open .combat .orb[data-btn="fire2"],
 #hud.panel-open .combat .orb[data-btn="aim"] {
   visibility: hidden;
   pointer-events: none !important;
@@ -2332,3 +2333,7 @@ html[data-input="pad"] #padHint.on { display: block; }
   .tf-horse-aa button { min-width: 58px; padding: 4px 8px; font-size: 12px; }
   .tf-horse-aa-vitals { padding: 0 4px 2px; font-size: 11px; gap: 6px; }
 }
+
+/* LEAD: second Fire button on the left, so a thumb on the stick or look pad does not have to leave for the right-hand Fire */
+.orb.fire2 { left: 22px; right: auto; bottom: 150px; width: 56px; height: 56px; }
+#hud.left-hand .orb.fire2 { left: auto; right: 22px; }
