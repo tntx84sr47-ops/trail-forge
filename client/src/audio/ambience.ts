@@ -5,6 +5,7 @@ import type {Game} from '@shared/types.ts';
 import {environmentAt,clientSurface,environmentMix,type Environment,type SurfaceProbe} from './env';
 import {StrideClock,gaitFor,gaitGain,stepSound,type PoseSample} from './steps';
 import {MusicDirector,musicMood,type MusicContext} from './music';
+import {shouldDialogueDuck} from './dialogue-duck';
 const BED_NAMES:BedName[]=['wind','rain','water','birds','night','frogs','cicadas'];
 const SPARSE:readonly [BedName,SoundName,number][]=[['frogs','animal-frog',2]];
 /** G164: place spots → one-shot names + min gap (s) when gain > 0.05 */
@@ -60,6 +61,8 @@ export class Ambience {
   updateFrame(game:Game,pose:PoseSample|undefined,dt:number):void{
     const st=game.state,p=st.player,now=audioEngine.ctx?.currentTime??0;
     this.liveMusic=true;this.musicSeed=st.seed;this.musicDuck=st.panel!==null||st.dialog!==null;audioEngine.setMenuDuck(st.panel!==null);
+    // G175: duck SFX under story cards / NPC dialog / quest scenes
+    audioEngine.setStoryDuck(shouldDialogueDuck({dialog:st.dialog,panel:st.panel,sceneCount:st.quests?.scenes?.length??0}));
     const mc=this.musicContext;mc.timeOfDay=st.timeOfDay;mc.weather=st.weather;mc.hardcore=st.parental.profile==='adult'&&st.parental.hardcoreUnlocked&&!st.familyMode;
     mc.lowHp=st.vitals.hp<st.vitals.maxHp*.3;if(st.parental.profile==='adult'&&mc.lowHp&&!st.batterySaver&&now>0&&now>=this.lowHpAt){this.lowHpAt=now+2.1;audioEngine.play('low-hp-heartbeat',undefined,.45);}mc.focus=p.anim==='craft'||p.anim==='build'||p.anim==='hammer'||st.craftQueue.length>0;
     const speed=Math.hypot(p.velocity.x,p.velocity.z);

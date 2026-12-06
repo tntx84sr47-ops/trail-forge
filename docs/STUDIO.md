@@ -32,9 +32,9 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 
 ### Phase C (active)
 1. ~~G173~~ Telegraph audio language (circle/cone/strip stings) **DONE**
-2. **G174** Recorded stems scaffold + procedural fallback — shipping
-3. **G175** Dialogue duck under story cards
-4. **G176** Rooms / join path hardening (LIVEOPS)
+2. ~~G174~~ Recorded stems scaffold + procedural fallback **DONE**
+3. ~~G175~~ Dialogue duck under story cards **DONE**
+4. **G176** Rooms / join path hardening (LIVEOPS) — next
 5. Seasonal / light anti-cheat seeds as free capacity
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  

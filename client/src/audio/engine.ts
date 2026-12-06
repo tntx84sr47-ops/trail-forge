@@ -4,6 +4,7 @@ import {PEAK_LIMIT,SOUND_NAMES,SOUNDS,synthesize,soundGain,soundPriority,type So
 import {VoicePool} from './voices';
 import type {Environment} from './env';
 import {readMix,clampVolume,type AudioMix} from './mix';
+import {DIALOGUE_AMB_MUL,DIALOGUE_MUSIC_MUL,DIALOGUE_SFX_MUL} from './dialogue-duck';
 export interface Point {x:number;y:number;z:number}
 export class AudioEngine {
   ctx:AudioContext|null=null;
@@ -18,7 +19,7 @@ export class AudioEngine {
   private readonly buffers=new Map<SoundName,Array<AudioBuffer|undefined>>();
   private readonly variants=new Map<SoundName,number>();
   readonly voices=new VoicePool();readonly log:string[]=[];
-  private mix:AudioMix=readMix();private musicEnvelope=0;private duck=false;private menuDuck=false;private eventDuckUntil=0;private wasEventDuck=false;private adult=false;private env:Environment='field';
+  private mix:AudioMix=readMix();private musicEnvelope=0;private duck=false;private menuDuck=false;private storyDuck=false;private eventDuckUntil=0;private wasEventDuck=false;private adult=false;private env:Environment='field';
   private wildlife: {kind:BedLoop;gain:GainNode;level:number;stop:()=>void}|null=null;
   private wildlifeBuffers=new Map<BedLoop,AudioBuffer>();
   unlockOnGesture():void {
@@ -105,11 +106,18 @@ export class AudioEngine {
   }
   private refreshDuck():void{
     const c=this.ctx;if(!c)return;const event=c.currentTime<this.eventDuckUntil;
-    this.music?.gain.setTargetAtTime(this.mix.music*this.musicEnvelope*(this.duck||this.menuDuck?.501187:1)*(event?.50:1),c.currentTime,.12);
-    this.ambience?.gain.setTargetAtTime(this.mix.ambience*(this.menuDuck?.42:1),c.currentTime,.15);
+    // G175: storyDuck cuts SFX hard; menuDuck softens music/ambience for panels
+    const musicMul=(this.duck||this.menuDuck?.501187:1)*(this.storyDuck?DIALOGUE_MUSIC_MUL:1)*(event?.50:1);
+    const ambMul=(this.menuDuck?.42:1)*(this.storyDuck?DIALOGUE_AMB_MUL:1);
+    const sfxMul=this.storyDuck?DIALOGUE_SFX_MUL:1;
+    this.music?.gain.setTargetAtTime(this.mix.music*this.musicEnvelope*musicMul,c.currentTime,.12);
+    this.ambience?.gain.setTargetAtTime(this.mix.ambience*ambMul,c.currentTime,.15);
+    this.effects?.gain.setTargetAtTime(this.mix.effects*sfxMul,c.currentTime,.1);
   }
   updateClock():void{if(this.ctx){const active=this.ctx.currentTime<this.eventDuckUntil;if(active!==this.wasEventDuck){this.wasEventDuck=active;this.refreshDuck();}}}
   setMenuDuck(on:boolean):void{if(on===this.menuDuck)return;this.menuDuck=on;this.refreshDuck();}
+  /** G175: dialogue / story card — duck SFX so VO and text read. */
+  setStoryDuck(on:boolean):void{if(on===this.storyDuck)return;this.storyDuck=on;this.refreshDuck();}
   setWildlifeBed(kind:'birds'|'night'|'cicadas'|null,level:number):void{
     const c=this.ctx;if(!c||!this.ambience)return;
     if(this.battery||this.muted||!kind||level<.008){this.wildlife?.stop();return;}

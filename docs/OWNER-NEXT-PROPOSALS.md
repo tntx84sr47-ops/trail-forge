@@ -24,13 +24,16 @@ Updated 2026-12-05 after owner: UI junk vs top games + **sound/music at 1/100**.
 **Shipped G164 diegetic spots:** `spotPlan` fire≤12 / village≤40 / shore≤20; `spot-fire|village|shore` on ambience bus; shore lifts water bed.
 
 **Shipped G171:** Mix panel Master/Music/World/SFX + presets.  
-**Shipping G173:** telegraph language — `tele-circle|cone|strip` stings on wind-up (with A3 voice when present).
+**Shipped G173:** telegraph language — `tele-circle|cone|strip` stings on wind-up (with A3 voice when present).  
+**Shipped G174:** stems scaffold + soft-load; failed themes → procedural pads.  
+**Shipped G175:** dialogue duck — SFX ×0.22 under story/dialog/scenes.
 
 **Serious next (in order):**
 1. ~~Telegraph language~~ **G173**
 2. ~~Mix panel~~ **G171**
-3. **Recorded stems** — 2–3 real stems per biome; procedural = offline fallback (G174).
-4. **Dialogue duck** — duck SFX under story cards harder so VO/text reads (G175).
+3. ~~Recorded stems scaffold~~ **G174**
+4. ~~Dialogue duck~~ **G175**
+5. Rooms / join path hardening (G176).
 
 Target stack: Bed → Spot → Action → Score → UI (never invert).
 
@@ -70,8 +73,6 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Diegetic audio spots / PBR / LODs / horse living / mix / chat~~ Phase B **DONE**  
-2. **G173** telegraph language (shipping)  
-3. **G174** recorded music stems  
-4. **G175** dialogue duck  
-5. Rooms / join hardening · Off-hand lantern + Jac/Adam gear sockets
+1. ~~Phase B + G173–G175~~ **DONE**  
+2. **G176** rooms / join hardening  
+3. Off-hand lantern + Jac/Adam gear sockets · seasonal / light anti-cheat
