@@ -214,6 +214,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .w1-kitbar button[data-w1k="place"].lack { opacity: .5; }
 
 .pn-toast { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px); transform: translateX(-50%); z-index: 70; max-width: min(560px, 80vw); padding: 10px 16px; border-radius: 12px; background: rgba(8,14,11,.94); border: 1px solid rgba(255,255,255,.25); font: 600 16px Outfit, system-ui, sans-serif; color: var(--ink, #eef3ea); pointer-events: none; text-align: center; }
+/* G270: phone — panel toast clears look pad */
+@media (max-width: 420px) {
+  .pn-toast {
+    max-width: min(340px, calc(100vw - 24px));
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}
 
 @media (max-height: 460px) {
   .q1-text { font-size: 15px; max-height: 3.9em; }

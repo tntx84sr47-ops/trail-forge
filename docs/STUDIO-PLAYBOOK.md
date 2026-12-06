@@ -221,7 +221,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 78. ~~G267~~ phone crate-chip CSS **DONE**  
 79. ~~G268~~ phone site-chip CSS **DONE**  
 80. ~~G269~~ phone kitbar CSS **DONE**  
-81. **G270** next Phase D polish — next
+81. ~~G270~~ phone pn-toast CSS **DONE**  
+82. **G271** next Phase D polish — next
 
 ---
 
