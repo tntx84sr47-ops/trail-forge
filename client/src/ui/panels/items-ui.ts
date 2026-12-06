@@ -10,7 +10,7 @@ import { GEAR, ITEMS, RECIPES, type Recipe } from '@shared/data.ts';
 import { QUALITY_GEAR, GRADE_EFFECT, cumulative, sgOf, sgSpec, sidegradesOf, type Grade, type Sidegrade } from '@shared/quality.ts';
 import { benchInReach, craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
 import { upgradeQuote } from '@shared/tool-upgrade.ts';
-import { horseInReach, isTackItem, tackOf, TACK_SLOTS } from '@shared/horse-tack.ts';
+import { horseInReach, isTackItem, tackMax, tackOf, TACK_SLOTS } from '@shared/horse-tack.ts';
 import { tamedHorse } from '@shared/horse-aa.ts';
 import { levelPower, requiredXp } from '@shared/progression.ts';
 import { carryCapacity } from '@shared/weight.ts';
@@ -43,6 +43,8 @@ const CSS = `
 .ix-up { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; }
 .ix-up button { min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; }
 .ix-up button:disabled { opacity: .5; }
+.ix-piece { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ix-piece .it-dur { width: 96px !important; min-width: 0; margin: 0; }
 .ix-up .ix-cost { display: inline-flex; gap: 2px; align-items: center; font-size: 12px; }
 .ix-up .ix-cost.miss { color: #e88a7a; }
 .cmp { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 10px; align-items: center; }
@@ -95,7 +97,7 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
     ${bar}
     <div class="ix-btns">${rep}${cmp}${refit}${sell}<button type="button" data-items-odds>${esc(t('items.details'))}</button></div>
     ${upgradeHtml(sel, st)}
-  </div>`;
+  </div>${tackHtml(sel, st)}`;
 }
 
 /**
@@ -108,9 +110,10 @@ function tackHtml(sel: InvStack | undefined, st: GameState): string {
   const near = !!horseInReach(st);
   const off = near ? '' : 'disabled';
   const worn = Object.entries(tackOf(h)).map(
-    ([slot, id]) => `<span class="ix-cost">${itemIcon({ id, qty: 1 } as InvStack, 24)} ${esc(nm(id!))}</span><button type="button" data-items-tackoff="${slot}" ${off}>${esc(t('items.tack_off'))}</button>`,
+    ([slot, r]) =>
+      `<span class="ix-piece"><span class="ix-cost">${itemIcon(r!, 24)}${gradeChip(r!)}</span>${durBar(r!.dur ?? 0, tackMax(r!.id, (r!.g ?? 0) as Grade))}<button type="button" data-items-tackoff="${slot}" ${off}>${esc(t('items.tack_off'))}</button></span>`,
   );
-  const on = sel && isTackItem(sel.id) && !tackOf(h)[TACK_SLOTS[sel.id]] ? `<button type="button" data-items-tackon="${esc(sel.id)}" ${off}>🐴 ${esc(t('items.tack_on'))}</button>` : '';
+  const on = sel && isTackItem(sel.id) && !tackOf(h)[TACK_SLOTS[sel.id]] ? `<button type="button" data-items-tackon="${esc(sel.id)}|${esc(sel.uid ?? '')}" ${off}>🐴 ${esc(t('items.tack_on'))}</button>` : '';
   if (!worn.length && !on) return '';
   const why = near ? '' : `<small>${esc(t('toast.tack_near'))}</small>`;
   return `<div class="ix-up" data-items-tack><b>${esc(t('items.tack_title'))}</b>${on}${worn.join('')}${why}</div>`;
@@ -329,7 +332,10 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     else if (el.dataset.itemsEat !== undefined) getGame().command({ type: 'eatCrop', g: Number(el.dataset.itemsEat) } as never);
     else if (el.dataset.itemsFert !== undefined) getGame().command({ type: 'farmFertilize' } as never);
     else if (el.dataset.itemsUpgrade) getGame().command({ type: 'upgradeTool', tool: el.dataset.itemsUpgrade } as never);
-    else if (el.dataset.itemsTackon) getGame().command({ type: 'horseTackOn', item: el.dataset.itemsTackon } as never);
+    else if (el.dataset.itemsTackon) {
+      const [item, uid] = el.dataset.itemsTackon.split('|');
+      getGame().command({ type: 'horseTackOn', item, uid: uid || undefined } as never);
+    }
     else if (el.dataset.itemsTackoff) getGame().command({ type: 'horseTackOff', slot: el.dataset.itemsTackoff } as never);
     else if (el.dataset.itemsRefitOk) {
       const [uid, sg] = el.dataset.itemsRefitOk.split('|');

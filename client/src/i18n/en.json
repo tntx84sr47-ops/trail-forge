@@ -1580,7 +1580,7 @@
   "toast.upgrade_bench.kid": "Build a workbench to upgrade more",
   "item.pack_saddle": "Pack saddle",
   "item.horse_blanket": "Horse blanket",
-  "craft.desc.pack_saddle": "Wooden frame with canvas panniers: the horse carries 12 stacks and 70 kg instead of 8 and 40.",
+  "craft.desc.pack_saddle": "Wooden frame with canvas panniers: the horse carries 12 stacks and 70 kg instead of 8 and 40 (more at a higher grade). Wears as you ride.",
   "craft.desc.horse_blanket": "Wool blanket under the saddle: your horse gets hungry more slowly and gets its breath back faster.",
   "items.tack_on": "Put on the horse",
   "items.tack_off": "Take off",

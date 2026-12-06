@@ -24,7 +24,7 @@ import { unlockFromBuilds } from './craft.ts';
 import { craftCancel, craftEnqueue, craftMove } from './craft-queue.ts';
 import { horseBagPutItems, horseBagTakeItems, horseFeedItems, migrateSaddlebags } from './horse-feed.ts';
 import { upgradeTool } from './tool-upgrade.ts';
-import { tackOff, tackOn, tackTick } from './horse-tack.ts';
+import { normalizeTack, tackOff, tackOn, tackRows, tackTick, tackWear } from './horse-tack.ts';
 import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
 import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
@@ -103,6 +103,7 @@ export function allRows(state: GameState): InvStack[] {
   for (const d of state.drops ?? []) if (d.row) out.push(d.row);
   for (const q of Object.values(state.equipQ ?? {})) if (q) out.push({ id: 'x' as ItemId, qty: 1, uid: q.uid, g: q.g, dur: q.dur });
   for (const sl of Object.values(state.slices ?? {})) for (const q of Object.values(sl.equipQ ?? {})) if (q) out.push({ id: 'x' as ItemId, qty: 1, uid: q.uid, g: q.g, dur: q.dur });
+  out.push(...tackRows(state)); // IQ3: tack worn by horses
   return out;
 }
 
@@ -594,7 +595,7 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
     case 'horseBagTake':
       return horseBagTakeItems(state, cmd.item, cmd.qty, env.events);
     case 'horseTackOn':
-      return tackOn(state, cmd.item, env.events); // IQ3 stage 1 horse tack
+      return tackOn(state, cmd.item, cmd.uid, env.events); // IQ3 horse tack (stage 2: the selected graded row)
     case 'horseTackOff':
       return tackOff(state, cmd.slot, env.events);
     case 'upgradeTool':
@@ -673,6 +674,7 @@ export function itemsTick(state: GameState, dt: number, events: GameEvent[]): vo
   let r = riding.get(state);
   if (!r) {
     migrateItems(state); // first tick of this state: uid counter above every existing uid
+    normalizeTack(state); // IQ3 stage 2: stage-1 tack on a horse becomes a Standard instance
     riding.set(state, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0, load: playerLoad(state).load }));
     unlockFromBuilds(state); // I6: a loaded world re-derives its opened recipes silently
     migrateSaddlebags(state); // IQ1b: saddlebags weighed in the player's kg (old saves: once, nothing removed)
@@ -700,6 +702,7 @@ export function itemsTick(state: GameState, dt: number, events: GameEvent[]): vo
   r.x = p.position.x;
   r.z = p.position.z;
   if (!p.mounted || d > 20) return;
+  tackWear(state, d, events, wear); // IQ3 stage 2: tack wears by distance ridden
   const saddle = state.inventory.find((x) => x.id === ('saddle' as ItemId) && x.uid !== undefined && (x.dur ?? 0) > 0);
   if (!saddle) return;
   state.vitals.stamina = Math.min(state.vitals.maxStamina, state.vitals.stamina + dt * 1.5 * GRADE_EFFECT[(saddle.g ?? 0) as Grade]!);
