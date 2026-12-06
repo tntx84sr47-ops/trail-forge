@@ -125,6 +125,8 @@ export function wireWorld(ctx: WireCtx): WorldWire {
   let clock = 0;
   let cur = { theme: '', part: '', intensity: 0 };
   let nearWater = false;
+  /** G174: themes that failed to load recorded stems — keep procedural pads. */
+  const stemFailed = new Set<string>();
   const stopMusic = () => {
     music?.stop();
     musicOn = false;
@@ -178,6 +180,11 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       nearWater,
       nearCamp: (st.camp.x - p.x) ** 2 + (st.camp.z - p.z) ** 2 < 14 * 14,
     });
+    // G174: recorded stems failed for this theme → procedural MusicDirector stays on
+    if (stemFailed.has(want.theme)) {
+      if (musicOn) stopMusic();
+      return;
+    }
     if (musicBusy) return;
     const themeChanged = want.theme !== cur.theme;
     if (themeChanged && cur.theme && clock - musicChangedAt < 20) return;
@@ -193,6 +200,9 @@ export function wireWorld(ctx: WireCtx): WorldWire {
         }
       })
       .catch((e) => {
+        stemFailed.add(want.theme);
+        if (musicOn) stopMusic();
+        else ctx.ambience?.setWorldMusic(false);
         if (errors.length < 8) errors.push(`music: ${String(e)}`);
       })
       .finally(() => {

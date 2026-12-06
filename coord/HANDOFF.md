@@ -665,4 +665,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | Phase C locked (STUDIO + playbook): G173 telegraph stings → G174 stems → G175 dialogue duck → G176 rooms. G173 IN PROGRESS: tele-circle/cone/strip bank + playTelegraphSting in mob/boss-render.
 
+- 2026-12-06 | Grok | G173 DONE. tele-circle/cone/strip + playTelegraphSting in mob/boss-render; vitest g173. G174 IN PROGRESS: stems-scaffold + WorldMusic soft-load (≥2 stems) + wire stemFailed → procedural pads.
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.
