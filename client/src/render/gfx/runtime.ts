@@ -8,6 +8,7 @@ import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
 import {GROUND_COVER_MAX_INSTANCES,groundCoverCap,groundCoverSamples,groundCoverCells,groundCoverCacheKey} from './ground-cover-layout.mjs';
 import {groundCoverRegion,groundCoverStyle} from './ground-cover-style.mjs';
+import {nearCoverFadeBounds,injectNearCoverFade} from './ground-cover-fade-model.mjs';
 
 const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
@@ -54,18 +55,30 @@ function snap(sun:THREE.DirectionalLight){
  delta.copy(v1).multiplyScalar(Math.round(x/step)*step-x).addScaledVector(v2,Math.round(z/step)*step-z);
  sun.position.add(delta);p.add(delta);
 }
+/** Keep near-cover radial fade separate from the shared (farther) grass wind fade. */
+function installNearCoverFade(m:THREE.MeshStandardMaterial,range:{value:THREE.Vector2}):void{
+ const original=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=function(shader,renderer){
+  original.call(this,shader,renderer);
+  const fragment=injectNearCoverFade(shader.fragmentShader);
+  if(fragment===shader.fragmentShader)return;
+  shader.uniforms.uTfCoverEdge=range;
+  shader.fragmentShader=fragment;
+ };
+ m.customProgramCacheKey=()=>key+'|tf-near-cover-edge-v1';m.needsUpdate=true;
+}
 const roadNodes=new Map(world.trailGraph.nodes.map(n=>[n.id,n]));
 const roads=world.trailGraph.edges.map(e=>{const a=roadNodes.get(e.a)!,b=roadNodes.get(e.b)!;return [a.x,a.z,b.x,b.z] as const;});
 /** Cosmetic, deterministic clumps. Exact world-v2 road masks; conservative build and settlement clearance. */
 class GroundCover {
- readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();
+ readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();private readonly edge={value:new THREE.Vector2(15,27)};
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
   for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.035,z=Math.sin(a)*.035;
    pos.push(-x,0,-z,x,0,z,x*.42+.035,.24,z*.42+.025,-x,0,-z,x*.42+.035,.24,z*.42+.025,-x*.42+.035,.24,-z*.42+.025,-x*.42+.035,.24,-z*.42+.025,x*.42+.035,.24,z*.42+.025,.10,.40,.075);uv.push(0,0,1,0,.7,.6,0,0,.7,.6,.3,.6,.3,.6,.7,.6,.5,1);}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
   // Instance colours supply subtle regional variety using one existing PBR material.
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});installNearCoverFade(m,this.edge);
   this.mesh=new THREE.InstancedMesh(g,m,GROUND_COVER_MAX_INSTANCES);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
@@ -73,6 +86,7 @@ class GroundCover {
   const cx=Math.floor(p.x/12),cz=Math.floor(p.z/12),st=game.state;
   const tier=art.tiers[q]??art.tiers.high;
   const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
+  const [fadeStart,fadeEnd]=nearCoverFadeBounds(radius);this.edge.value.set(fadeStart,fadeEnd);
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
   const key=groundCoverCacheKey(st.seed,st.mapId,st.worldV,q,cx,cz,st.terrainDelta?.rev,nearbyBuilds);if(this.key===key)return;this.key=key;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
