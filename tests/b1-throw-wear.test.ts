@@ -23,12 +23,16 @@ describe('throwing-tool use-wear', () => {
     h.tamed = false;
     const p = g.state.player.position;
     Object.assign(h, { x: p.x + 3, z: p.z });
+    const reload = () => g.tick(1.6); // P0-4: the lasso reloads 1.5 s between throws
     g.command({ type: 'fire' });
     expect(inst().dur).toBe(1);
+    reload();
     g.command({ type: 'fire' });
     expect(inst().dur).toBe(0);
     expect(keys()).toContain('toast.item_broke');
     h.tamed = false;
+    reload();
+    Object.assign(h, { x: p.x + 3, z: p.z });
     g.command({ type: 'fire' });
     expect(keys()).toContain('toast.tool_broken');
     expect(h.tamed).toBe(false); // no throw happened
@@ -51,6 +55,7 @@ describe('throwing-tool use-wear', () => {
   it('sling (Hardcore-only aim) wears per shot; plain / starting tools without an instance never wear', () => {
     const { g, inst } = world(false, 'sling', 10);
     g.command({ type: 'aim', on: true });
+    g.tick(0.4); // P0-4: the sling is drawn (0.35 s) before it throws
     g.command({ type: 'fire' });
     expect(inst().dur).toBe(9);
     const ev: GameEvent[] = [];

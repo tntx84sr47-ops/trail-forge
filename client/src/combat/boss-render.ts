@@ -29,6 +29,7 @@ import { audioEngine } from '../audio/engine';
 import { Encounters, encounterStats, pickMusic, titleLine } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
+import { FireRing } from './fire-ring';
 
 /** Particle kinds the boss view emits (a subset of the shared particle plan). */
 type FxKind = 'dust' | 'stone' | 'star' | 'firefly' | 'smoke' | 'spark';
@@ -71,6 +72,8 @@ export class BossRender {
   private musicKey = '';
   /** LEAD P0-1: finish banner, bursts and the sink-away before the shared removal (never a pop). */
   private readonly fin = new Finishes();
+  /** LEAD P0-4: reload / draw ring on the Fire orb. */
+  private readonly fireRing = new FireRing();
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -245,6 +248,7 @@ export class BossRender {
     this.stations.update(state, dt);
     this.banner.update(dt);
     this.strike.update(state, dt);
+    this.fireRing.update(state);
     this.tele.update(dt);
   }
 
@@ -276,6 +280,7 @@ export class BossRender {
     this.stations.dispose();
     this.banner.dispose();
     this.strike.dispose();
+    this.fireRing.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
   }

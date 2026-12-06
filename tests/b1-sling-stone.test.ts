@@ -21,6 +21,7 @@ describe('sling stones', () => {
     g.state.inventory.push({ id: 'sling', qty: 1 } as never);
     g.command({ type: 'setHotbarItem', slot: 3, itemId: 'sling' });
     g.command({ type: 'aim', on: true });
+    g.tick(0.4); // P0-4: drawn before the throw
     g.command({ type: 'fire' });
     const pr = g.state.projectiles.at(-1)!;
     expect(pr.sling).toBe(1);
