@@ -455,6 +455,25 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   color: #f0e0ff;
 }
 .tf-liveops[hidden] { display: none !important; }
+/* G236: soft pulse on the minimap liveops chip so calendar reads at a glance */
+.tf-liveops.harvest,
+.tf-liveops.storm,
+.tf-liveops.lantern,
+.tf-liveops.event {
+  animation: tf-liveops-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tf-liveops-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-liveops.harvest,
+  .tf-liveops.storm,
+  .tf-liveops.lantern,
+  .tf-liveops.event {
+    animation: none;
+  }
+}
 /* G210: phone — tighter liveops chip so it clears the look pad */
 @media (max-width: 420px) {
   .tf-liveops {

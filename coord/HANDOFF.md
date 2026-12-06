@@ -786,3 +786,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G234 DONE. Phone ≤420px .mk-liveops compact CSS. vitest g234. Next: G235.
 
 - 2026-12-06 | Grok | G235 DONE. npc-greet soundGain 0.88 presence bump. vitest g235. Next: G236.
+
+- 2026-12-06 | Grok | G236 DONE. seasonal-chime gain 0.9 + minimap tf-liveops pulse CSS. vitest g236. Next: G237.
