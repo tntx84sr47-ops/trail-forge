@@ -91,6 +91,19 @@
 
 /* G47 follow-up / ITEMS: keep Open-crate chip off the toast strip (toasts sit centered above the hotbar). */
 .w1-crate-chip { pointer-events: auto; position: fixed; left: auto; right: max(10px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 92px); transform: none; z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #e6c46e; background: #c4a15a; color: #1b160a; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* G267: phone — crate open chip clears look pad / orbs */
+@media (max-width: 420px) {
+  .w1-crate-chip {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 13px;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 168px);
+    max-width: min(160px, 42vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 #hud .toast-stack { z-index: 28; }
 #hud .toast { z-index: 28; }
 /* G146: phone-safe crate sheet */
