@@ -53,7 +53,7 @@ export function createGradedTerrainGeometry(
   const bands = GRADED_BANDS[quality];
   const snap = snapOf(bands);
   const t0 = performance.now();
-  const sampler = { heightAt: game.heightAt, regionAt: (x: number, z: number) => w2.regionAt(x, z), waterLevel: game.waterLevel, lake: game.state.lake };
+  const sampler = { heightAt: game.heightAt, regionAt: (x: number, z: number) => w2.regionAt(x, z), waterLevel: game.waterLevel, lake: game.state.lake, riverAt: (x: number, z: number) => w2.riverAt(x, z) };
   const pp = game.state.player.position;
   let cx = snapCentre(pp.x, bands);
   let cz = snapCentre(pp.z, bands);

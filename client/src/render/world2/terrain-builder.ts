@@ -20,7 +20,7 @@ export interface GradedBuilder {
 export function createGradedBuilder(base: HeightContext, tier: Tier, half: number, last: GradedMesh | null = null, delta: TerrainDelta | null = null): GradedBuilder {
   const live = createLiveTerrain(base, delta);
   // heightAt goes through live.ctx on every call, so an applied delta is seen without rebuilding the sampler
-  const sampler: Sampler = { heightAt: (x, z) => live.ctx.heightAt(x, z), regionAt: (x, z) => base.world2!.regionAt(x, z), waterLevel: base.waterLevel, lake: base.lake };
+  const sampler: Sampler = { heightAt: (x, z) => live.ctx.heightAt(x, z), regionAt: (x, z) => base.world2!.regionAt(x, z), waterLevel: base.waterLevel, lake: base.lake, riverAt: (x, z) => base.world2!.riverAt(x, z) };
   const cache = new SampleCache(sampler);
   let prev = last;
   return {

@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import type { World2Model } from '@shared/world/index.ts';
 import { fx } from '../fx';
+import { riverRibbonHalf } from './terrain-graded';
+import { bridgeGeometry, bridgeLook } from './bridge-mesh';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * T-36 A2 — v2 rivers as flowing water ribbons (one draw call for all rivers) and plank bridges at road crossings
@@ -72,7 +75,7 @@ export function createRiverMeshes(w: World2Model, florida = false): THREE.Group 
   const edge: number[] = [];
   const index: number[] = [];
   for (const r of w.rivers) {
-    const half = r.width / 2 + 1.2;
+    const half = riverRibbonHalf(r.width); // wide enough to cover the grid vertices the terrain lowers under it
     const base = pos.length / 3;
     for (let i = 0; i < r.pts.length; i++) {
       const p = r.pts[i]!;
@@ -127,29 +130,21 @@ export function createRiverMeshes(w: World2Model, florida = false): THREE.Group 
   return group;
 }
 
-/** Plank decks with low side rails at every road x river crossing (story crossing excluded: the ch1 bridge is built in play). */
+/**
+ * Bridges at every road x river crossing (story crossing excluded: the ch1 bridge is built in play, story-world.ts):
+ * planks, stringers, rails on posts and piles, or stone slabs and parapets on piers (bridge-mesh.ts), one draw call.
+ */
 function createBridges(w: World2Model): THREE.Mesh {
   const parts: THREE.BufferGeometry[] = [];
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const up = new THREE.Vector3(0, 1, 0);
   for (const b of w.bridges) {
     if (b.surface === 'bridge_or_ferry') continue;
-    q.setFromAxisAngle(up, b.yaw);
-    const deck = new THREE.BoxGeometry(b.width, 0.22, b.length);
-    m.compose(new THREE.Vector3(b.x, b.y + 0.06, b.z), q, new THREE.Vector3(1, 1, 1));
-    deck.applyMatrix4(m);
-    parts.push(deck);
-    for (const side of [-1, 1]) {
-      const rail = new THREE.BoxGeometry(0.14, 0.7, b.length);
-      const off = new THREE.Vector3(side * (b.width / 2 - 0.07), 0.45, 0).applyQuaternion(q);
-      m.compose(new THREE.Vector3(b.x + off.x, b.y + 0.06 + off.y, b.z + off.z), q, new THREE.Vector3(1, 1, 1));
-      rail.applyMatrix4(m);
-      parts.push(rail);
-    }
+    const look = bridgeLook(b.surface, w.regionAt(b.x, b.z).id);
+    parts.push(bridgeGeometry({ x: b.x, z: b.z, y: b.y, yaw: b.yaw, length: b.length, width: b.width, ...look, groundAt: (x, z) => w.heightAt(x, z) }));
   }
-  const geo = parts.length ? mergeBoxes(parts) : new THREE.BufferGeometry();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.92, metalness: 0 });
+  const geo = parts.length ? mergeGeometries(parts, false)! : new THREE.BufferGeometry();
+  for (const p of parts) p.dispose();
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'world2-bridges';
   mesh.castShadow = true;
@@ -157,22 +152,3 @@ function createBridges(w: World2Model): THREE.Mesh {
   return mesh;
 }
 
-/** Minimal merge for indexed box geometries (avoids pulling BufferGeometryUtils for one call). */
-function mergeBoxes(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const nor: number[] = [];
-  const idx: number[] = [];
-  for (const g of list) {
-    const base = pos.length / 3;
-    pos.push(...(g.attributes.position!.array as Float32Array));
-    nor.push(...(g.attributes.normal!.array as Float32Array));
-    for (const i of g.index!.array as Uint16Array) idx.push(base + i);
-    g.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  out.setIndex(idx);
-  out.computeBoundingSphere();
-  return out;
-}

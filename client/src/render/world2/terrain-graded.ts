@@ -95,6 +95,21 @@ export interface Sampler {
   regionAt(x: number, z: number): { id: string };
   waterLevel: number;
   lake: { x: number; z: number };
+  /** Nearest river (v2): centre-line distance, water surface and the river's width. */
+  riverAt?(x: number, z: number): { d: number; surface: number; river: { width: number } } | null;
+}
+
+/** Fine grid steps only: on coarser rings a lowered vertex would pull a long dent out of the far banks. */
+export const RIVER_CUT_MAX_STEP = 8;
+
+/**
+ * Half-width of river water over a grid of `step` metres. It is never narrower than 0.75 steps, so every crossing of
+ * a narrow channel holds at least one grid vertex under the water (buildGraded lowers it). Without this a 4–8 m grid
+ * bridges a 5 m channel at bank height: a dry ditch, with the water hidden under it. The drawn ribbon uses the
+ * coarsest cut step (RIVER_CUT_MAX_STEP), so it covers every lowered vertex; its edges stay under the true banks.
+ */
+export function riverRibbonHalf(width: number, step: number = RIVER_CUT_MAX_STEP): number {
+  return Math.max(width / 2 + 1.2, step * 0.75);
 }
 
 const BLEND: readonly (readonly [number, number])[] = [
@@ -214,6 +229,23 @@ export function buildGraded(bands: readonly Band[], cx: number, cz: number, half
     }
   const d = cache.values();
   for (let v = 0; v < N; v++) ys[v] = d[at[v]!]!;
+  // Rivers: on the fine rings, vertices under the drawn ribbon go just below the water surface (see riverRibbonHalf).
+  if (s.riverAt) {
+    for (let j = 0; j < n; j++) {
+      const sz = Math.max(zs[Math.min(n - 1, j + 1)]! - zs[j]!, zs[j]! - zs[Math.max(0, j - 1)]!);
+      if (sz > RIVER_CUT_MAX_STEP) continue;
+      for (let i = 0; i < n; i++) {
+        const sx = Math.max(xs[Math.min(n - 1, i + 1)]! - xs[i]!, xs[i]! - xs[Math.max(0, i - 1)]!);
+        if (sx > RIVER_CUT_MAX_STEP) continue;
+        const rv = s.riverAt(xs[i]!, zs[j]!);
+        if (rv && rv.d <= riverRibbonHalf(rv.river.width, Math.max(sx, sz)) - 0.2) {
+          const v = j * n + i;
+          // deeper on coarser cells: a cell with one lowered corner must still dip under the water at the centre line
+          ys[v] = Math.min(ys[v]!, rv.surface - 0.12 - 0.3 * Math.max(sx, sz));
+        }
+      }
+    }
+  }
   const pos = new Float32Array(N * 3);
   const nor = new Int8Array(N * 3);
   const uv = new Float32Array(N * 2);
