@@ -82,6 +82,8 @@ export function soundGain(n:SoundName):number {
   if(n==='seasonal-chime')return .9;
   // G238: pack load/deliver travel fantasy presence
   if(n==='pack-load'||n==='pack-deliver')return .9;
+  // G239: abandon haul undo thud presence
+  if(n==='pack-cancel')return .88;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   if(n.startsWith('spot-'))return .58;
