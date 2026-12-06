@@ -25,3 +25,4 @@
 | 2026-12-06 | Lead | asset pipeline | glTF Transform, gltfpack | MIT | tool only | ADOPT (tools) | |
 | 2026-12-06 | Lead | sounds | Sonniss GameAudioGDC | royalty-free licence | per file | PILOT (Grok) | save licence text, no AI training (2024+) |
 | 2026-12-06 | Lead | water | skunami.js, jbouny/ocean | MIT | | READ + reimplement | |
+| 2026-12-06 | WORLD | NPC daily schedule + weather shelter (WQ2 st.1–2) | mistreevous (github.com/nikkorn/mistreevous), Yuka goals (github.com/mugen87/yuka) — already listed above | MIT | measure | READ (no dependency now) | WQ2's rules are ~150 lines of pure stateless functions (time of day, id hash, weather), which already makes host, guest and save agree; a BT or goal library adds nothing until W-C2, where these rules become BT leaves (water / meal / supper / sleep / eaves) |
