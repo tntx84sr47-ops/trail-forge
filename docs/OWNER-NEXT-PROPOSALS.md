@@ -46,13 +46,13 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 ## 5. Graphics → ArcheAge / Rust
 
-**Shipped G157 budgets.** **Shipped G163 `ultra`.** **Shipped G165 PBR:** tools/gear use ChatGPT T-27 `graphics-direction.json` materials via `render/gfx/materials.ts` (iron vs cloth contrast).
+**Shipped G157 budgets.** **Shipped G163 `ultra`.** **Shipped G165 PBR.** **Shipped G166 LODs:** buildings full ≤40 m, mid silhouette ≤80 m, far box ≤160 m; draw max 28; `HERO_GEAR_FULL_DIST=25`.
 
 **Serious next:**
-1. **Village / camp LODs** — mid 40 m, impostors 80 m; hero/gear full to 25 m (T-30 leftover).
-2. **Wetness + time-of-day** — rain darkens ground; golden/blue hour fog.
-3. **Post** — mild ACES tonemap + local contrast (not bloom spam).
-4. **Normal maps** — optional when LOD budget allows (still ChatGPT table `normalScale`).
+1. **Wetness + time-of-day** — rain darkens ground; golden/blue hour fog (G167).
+2. **Post** — mild ACES tonemap + local contrast (not bloom spam).
+3. **Normal maps** — optional when LOD budget allows (still ChatGPT table `normalScale`).
+4. Horse hunger/stamina + Hardcore mount damage.
 
 Studio: `docs/STUDIO.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`.
 

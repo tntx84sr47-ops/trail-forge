@@ -5,6 +5,7 @@ import { FARM_CFG } from '@shared/data.ts';
 import type { BuildId, BuildMat } from '../data/buildables';
 import { BUILDABLES } from '../data/buildables';
 import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
+import { buildLodLevel, createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts';
 import { createNativeBuildingMesh, setFallbackVillageNight } from './village-meshes.ts';
 import { loadModelKit, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, setVillageNight, VILLAGE_MODEL_META, type BuildingModel, type PaintedId } from '../render/models.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -134,11 +135,22 @@ export class BuildView {
     const liveIds=new Set(builds.map(b=>b.uid));for(const id of this.knownStages.keys())if(!liveIds.has(id))this.knownStages.delete(id);
     for(const {b,d} of near){
       const stage=b.stage??'done';const prev=this.knownStages.get(b.uid);const changed=this.seenWorld&&prev!==stage;
+      const lod=buildLodLevel(d) as BuildLod;
       let m=this.meshes.get(b.uid);
-      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||(m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
-      if(!m){const partial=stage==='plan'||stage==='foundation'||stage==='frame';m=b.native&&b.villageBuildingType?(partial?nativeScaffold(b):createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)):playerMesh(b);m.userData.stage=b.stage;m.userData.mat=b.mat;if(changed){m.userData.g3Born=now;this.puff(b);}m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});this.meshes.set(b.uid,m);this.group.add(m);}
-      const shadows=d<24;if(m.userData.g3NearShadow!==shadows){m.userData.g3NearShadow=shadows;m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.castShadow=shadows;});}
-      const def=BUILDABLES.find(x=>x.id===b.id)!;const lift=b.native&&b.villageBuildingType?0:def.size[1]/2;
+      // G166: rebuild when stage/mat/kit OR LOD band changes (full ↔ mid ↔ far)
+      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||m.userData.lod!==lod||(lod===0&&m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
+      if(!m){
+        const partial=stage==='plan'||stage==='foundation'||stage==='frame';
+        if(lod===2) m=createFarImpostor(b);
+        else if(lod===1) m=createMidBuilding(b);
+        else m=b.native&&b.villageBuildingType?(partial?nativeScaffold(b):createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)):playerMesh(b);
+        m.userData.stage=b.stage;m.userData.mat=b.mat;m.userData.lod=lod;
+        if(changed){m.userData.g3Born=now;this.puff(b);}
+        m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});
+        this.meshes.set(b.uid,m);this.group.add(m);
+      }
+      const shadows=lod===0&&d<24;if(m.userData.g3NearShadow!==shadows){m.userData.g3NearShadow=shadows;m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.castShadow=shadows;});}
+      const def=BUILDABLES.find(x=>x.id===b.id)!;const lift=(lod>0||(b.native&&b.villageBuildingType))?0:def.size[1]/2;
       const born=m.userData.g3Born as number|undefined;const q=born===undefined?1:Math.min(1,(now-born)/.28);const bounce=q<1?Math.sin(q*Math.PI)*.10:0;
       m.position.set(b.x,b.y+lift+bounce,b.z);m.rotation.y=b.rot+(b.id==='door'&&b.open?Math.PI/2:0);m.visible=true;
     }

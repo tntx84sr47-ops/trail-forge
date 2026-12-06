@@ -138,12 +138,12 @@ Phase A ≈ landed (G147–G163). **We are in Phase B.**
 
 1. ~~G164~~ audio spots **DONE**  
 2. ~~G165~~ PBR from ChatGPT T-27 table **DONE / shipping**  
-3. **G166** Village/camp LODs (T-30 leftover)  
+3. ~~G166~~ village/camp LODs **DONE** (near 40 / mid 80 / far)  
 4. **G167** Wetness + time grade  
 5. Horse hunger/stamina + Hardcore mount damage  
 6. Icon atlas / HUD shells (from older UI teardown)
 
-First free AI without a claim → take **#3 G166**.
+First free AI without a claim → take **#4 G167**.
 
 ---
 

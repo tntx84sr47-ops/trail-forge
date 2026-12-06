@@ -649,4 +649,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | ChatGPT spectrum sync + G165 PBR DONE. Read OWNERSHIP/QUEUE v4/INTEGRATION-CONTROL/T-27 materials; wrote docs/STUDIO-CHATGPT-SYNC.md; folded rules into playbook. Wired iron/wood/leather/cloth from graphics-direction into tool+gear meshes (`render/gfx/materials.ts`). vitest g165. Keep Three. Next: G166 village LODs (T-30 leftover). Suggestions: ChatGPT finish T-30 veg normals in gfx zone; do not re-apply old T-32/T-30 zip duplicates.
 
+- 2026-12-06 | Grok | G166 village/camp LODs DONE (studio goal). build-lod.ts: near≤40 full, mid≤80 block+roof, far box; BuildView swaps on band; BUILD_DRAW_DIST 160 / MAX 28. vitest g166. Next: G167 wetness+time. Suggestions: atlas impostors for far later; wire HERO_GEAR_FULL_DIST into remote hero cull.
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

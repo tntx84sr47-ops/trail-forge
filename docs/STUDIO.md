@@ -30,8 +30,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 1. ~~G163 ultra~~ **DONE**
 2. ~~G164 diegetic audio spots~~ **DONE**
 3. ~~G165 PBR (ChatGPT T-27 table)~~ **DONE**
-4. **G166** Village/camp LODs — *next*
-5. G167 Wetness + time grade
+4. ~~G166 Village/camp LODs~~ **DONE**
+5. **G167** Wetness + time grade — *next*
 6. Horse hunger/stamina + Hardcore mount damage
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
