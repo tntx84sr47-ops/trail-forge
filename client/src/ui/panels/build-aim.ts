@@ -80,16 +80,34 @@ export function mountBuildAim(root: HTMLElement, getG: () => Game): BuildAimUi {
       const id = b.selected!;
       const key = `bld.${id}`;
       nameEl.textContent = has(key) ? t(key) : id;
-      costEl.textContent = b.craftRefund
-        ? L('Уже оплачено крафтом', 'Paid by craft')
-        : b.pin
-          ? L(b.canPlace ? 'Можно ставить' : 'Сюда нельзя', b.canPlace ? 'Can place' : 'Cannot place here')
-          : L('Тяните палец по земле', 'Drag finger on the ground');
+      const why = b.placeReason;
+      const whyLine =
+        why === 'overlap'
+          ? L('Место занято', 'Spot occupied')
+          : why === 'water'
+            ? L('Слишком мокро', 'Too wet here')
+            : why === 'landmark'
+              ? L('Рядом ориентир', 'Landmark nearby')
+              : why === 'no_support'
+                ? L('Нужна опора', 'Needs support')
+                : why === 'cost'
+                  ? L('Не хватает материалов', 'Missing materials')
+                  : L('Сюда нельзя', 'Cannot place here');
+      // GX4: invalid pin reason wins over the "paid by craft" tip so players see why Place is grey.
+      costEl.textContent = b.pin && !b.canPlace
+        ? whyLine
+        : b.craftRefund
+          ? L('Уже оплачено крафтом', 'Paid by craft')
+          : b.pin
+            ? L('Можно ставить', 'Can place')
+            : L('Тяните палец по земле', 'Drag finger on the ground');
       bPlace.textContent = L('Поставить', 'Place');
       bPlace.classList.toggle('lack', !b.canPlace);
       bRot.textContent = `⟳ ${L('Повернуть', 'Rotate')}`;
       hint.textContent = b.pin
-        ? L('Контур на земле — «Поставить» или тяните снова', 'Ghost on the ground — Place or drag again')
+        ? b.canPlace
+          ? L('Контур на земле — «Поставить» или тяните снова', 'Ghost on the ground — Place or drag again')
+          : whyLine
         : L('Как в выживалках: тяните палец по земле, чтобы выбрать место', 'Like Rust: drag on the ground to choose the spot');
       hint.classList.toggle('ok', !!b.canPlace);
       hint.classList.toggle('bad', !b.canPlace);

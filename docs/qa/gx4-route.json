@@ -1,0 +1,27 @@
+[
+  {
+    "id": "C-campfire-arm",
+    "status": "PASS",
+    "note": "{\"selected\":\"campfire\",\"refund\":true,\"barVis\":true}"
+  },
+  {
+    "id": "C-ghost-pin",
+    "status": "PASS",
+    "note": "{\"pin\":true,\"can\":true,\"reason\":null}"
+  },
+  {
+    "id": "C-campfire-place",
+    "status": "PASS",
+    "note": "campfires 0→1"
+  },
+  {
+    "id": "C-tent-place",
+    "status": "PASS",
+    "note": "tents 0→1"
+  },
+  {
+    "id": "C-invalid-reason-ui",
+    "status": "PASS",
+    "note": "reason ok; {\"can\":false,\"reason\":\"overlap\",\"costText\":\"Paid by craft\"}"
+  }
+]

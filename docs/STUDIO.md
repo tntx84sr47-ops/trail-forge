@@ -678,8 +678,9 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 644. ~~G833+~~ **STOPPED** — owner GX program supersedes micro CSS/gain loop
 645. **GX1** Release recovery + QA tester — package ready on `cursor/gx1-release-recovery-d20c` (await merge/Pages)
 646. **GX2** Mobile UX system — frozen on `cursor/gx2-mobile-ux-d20c` @ `864e8c0b` (Lead review)
-647. **GX3** First hour playable — `cursor/gx3-first-hour-d20c` (pin fix + route harness)
-648. GX4–GX8 per `coord/inbox-grok.md` OWNER DIRECTIVE
+647. **GX3** First hour playable — ready on `cursor/gx3-first-hour-d20c` @ `9c33d736`
+648. **GX4** Construction/estate UX — `cursor/gx4-construction-estate-d20c` (placeReason + shelter route)
+649. GX5–GX8 per `coord/inbox-grok.md` OWNER DIRECTIVE
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

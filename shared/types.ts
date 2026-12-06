@@ -575,6 +575,8 @@ export interface GameState {
     ghostY: number;
     ghostZ: number;
     canPlace: boolean;
+    /** GX4: why canPlace is false — overlap | water | landmark | no_support | cost | unknown | far | null when ok/unpinned. */
+    placeReason: string | null;
     /** G148: when true, ghost stays where the finger aimed (not glued to look direction). */
     pin: boolean;
     /** G148: materials already taken by craft — Place is free; Cancel refunds this bag. */

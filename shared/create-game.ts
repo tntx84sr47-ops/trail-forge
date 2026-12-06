@@ -599,6 +599,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       ghostY: 0,
       ghostZ: 0,
       canPlace: false,
+      placeReason: null,
       pin: false,
       craftRefund: null,
     },
@@ -776,7 +777,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.build.ghostY = heightAt(px, pz);
       state.build.pin = false;
       state.build.craftRefund = refund;
-      state.build.canPlace = canPlace(placeId, px, state.build.ghostY, pz, state.build.rot).ok;
+      {
+        const chk = canPlace(placeId, px, state.build.ghostY, pz, state.build.rot);
+        state.build.canPlace = chk.ok;
+        state.build.placeReason = chk.ok ? null : (chk.reason ?? 'unknown');
+      }
       state.panel = null;
       pending.push({ type: 'toast', key: 'toast.build_drag' });
     } else if (craftOutput(state, r, qty, seed, pending)) { // ==== ITEMS ==== T-18 station wear + unique durable outputs
@@ -1394,13 +1399,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.build.ghostZ = Math.round(gz / snap) * snap;
         }
         state.build.ghostY = heightAt(state.build.ghostX, state.build.ghostZ);
-        state.build.canPlace = canPlace(
-          state.build.selected,
-          state.build.ghostX,
-          state.build.ghostY,
-          state.build.ghostZ,
-          state.build.rot,
-        ).ok;
+        {
+          const chk = canPlace(
+            state.build.selected,
+            state.build.ghostX,
+            state.build.ghostY,
+            state.build.ghostZ,
+            state.build.rot,
+          );
+          state.build.canPlace = chk.ok;
+          state.build.placeReason = chk.ok ? null : (chk.reason ?? 'unknown');
+        }
       }
 
       }
@@ -2696,14 +2705,32 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.build.ghostZ = gz;
           state.build.ghostY = heightAt(gx, gz);
           state.build.pin = true;
-          state.build.canPlace = canPlace(state.build.selected, gx, state.build.ghostY, gz, state.build.rot).ok;
+          {
+            const chk = canPlace(state.build.selected, gx, state.build.ghostY, gz, state.build.rot);
+            state.build.canPlace = chk.ok;
+            state.build.placeReason = chk.ok ? null : (chk.reason ?? 'unknown');
+          }
           break;
         }
         case 'buildPlace': {
           const b = state.build;
           if (!b.selected || !b.canPlace) {
-            const why = b.selected ? canPlace(b.selected, b.ghostX, b.ghostY, b.ghostZ, b.rot).reason : undefined;
-            pending.push({ type: 'toast', key: why === 'no_support' ? 'toast.no_support' : why === 'landmark' ? 'toast.landmark_near' : 'toast.cant_place' });
+            const why = b.selected
+              ? b.placeReason ?? canPlace(b.selected, b.ghostX, b.ghostY, b.ghostZ, b.rot).reason
+              : undefined;
+            const key =
+              why === 'no_support'
+                ? 'toast.no_support'
+                : why === 'landmark'
+                  ? 'toast.landmark_near'
+                  : why === 'water'
+                    ? 'toast.build_water'
+                    : why === 'overlap'
+                      ? 'toast.build_overlap'
+                      : why === 'cost'
+                        ? 'toast.need'
+                        : 'toast.cant_place';
+            pending.push({ type: 'toast', key });
             break;
           }
           const def = BUILDABLES.find((x) => x.id === b.selected)!;
@@ -2761,6 +2788,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           state.build.selected = null;
           state.build.pin = false;
+          state.build.placeReason = null;
+          state.build.canPlace = false;
           break;
         case 'buildRepair': {
           const b = nearBuild(cmd.uid);
