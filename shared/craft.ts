@@ -1,4 +1,5 @@
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
+import { hardcoreRules } from './combat/rules.ts';
 import { plainTotal } from './inventory.ts';
 import { QUALITY_GEAR } from './quality.ts';
 import type { GameState } from './types.ts';
@@ -39,7 +40,16 @@ export function recipeTime(r: Recipe): number {
   return Number(r.meta?.time) || 2;
 }
 
+/**
+ * ITEMS RANGED-1: is the recipe part of this world at all? `meta.mode: 'hardcore'` (broadhead arrows) exists only in
+ * Hardcore (same rule as COMBAT's `gentle`); Family and Classic never see or craft it.
+ */
+export function recipeShown(state: GameState, r: Recipe): boolean {
+  return r.meta?.mode !== 'hardcore' || hardcoreRules(state);
+}
+
 export function recipeLocked(state: GameState, r: Recipe): boolean {
+  if (!recipeShown(state, r)) return true;
   return !state.unlockedRecipes.includes(r.id) && (r.meta?.unlock ?? 'start') !== 'start';
 }
 

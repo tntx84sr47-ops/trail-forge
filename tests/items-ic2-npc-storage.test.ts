@@ -86,7 +86,7 @@ describe('I-C2 NPC storage = player storage', () => {
     const g = world();
     const s = g.state;
     const ids = Object.keys(ITEMS).filter((id) => !(ITEMS as Record<string, { stack?: number }>)[id]!.stack || (ITEMS as Record<string, { stack?: number }>)[id]!.stack! > 1).slice(0, CONTAINER_SLOTS + 1);
-    for (const id of ids) s.inventory.push({ id, qty: 3 } as never);
+    for (const id of ids) s.inventory.push({ id, qty: 5 } as never); // 1 per crate + the txId pair, whatever the starter bag holds
     const nat = villageCrate(s);
     const own = playerCrate(s);
     const before = ledger(s);

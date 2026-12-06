@@ -89,6 +89,8 @@ export const CODE_SINKS: Record<string, string> = {
   hay: 'horses (feed) and stable supplies (I-H1)',
   trade_pack: 'trade runs (deliver for coins)',
   repair_kit: 'repair',
+  arrow: 'the bow quiver in Hardcore (RANGED-1, shared/combat/bow-draw.ts)',
+  blunt_arrow: 'the bow quiver in Classic (RANGED-1, shared/combat/bow-draw.ts)',
 };
 
 /** Items spent on gather-tool levels (data/balance.json gather.toolUpgradeCost, shared/tool-upgrade.ts): id → levels. */

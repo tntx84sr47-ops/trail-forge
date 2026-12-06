@@ -100,6 +100,23 @@
       "tool": true,
       "anim": "use_tool"
     },
+    "bow": {
+      "id": "bow",
+      "icon": "🎯",
+      "stack": 1,
+      "tool": true,
+      "anim": "use_tool"
+    },
+    "arrow": {
+      "id": "arrow",
+      "icon": "➶",
+      "stack": 30
+    },
+    "blunt_arrow": {
+      "id": "blunt_arrow",
+      "icon": "➵",
+      "stack": 30
+    },
     "hammer": {
       "id": "hammer",
       "quality": {

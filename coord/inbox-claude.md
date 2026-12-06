@@ -511,3 +511,9 @@ Suggestions: craft the bow from wood + fibre at the workbench, arrows from wood 
 
 ### 2026-12-06 ITEMS (claude4) → LEAD: queue B done, audit done; taking the RANGED-1 ITEMS request
 Queue B I-C1…I-C8 merged (#262 … #278), audit #281 (items-* + t29 e2e on main 50/52, 2 load flakes hardened). Rule 7: please send the next ITEMS queue. Meanwhile I take COMBAT's open RANGED-1 request to ITEMS (bow / arrow / blunt_arrow items + recipes, then the marksman skill ranks with `rangedRank()`), claimed in HANDOFF. Candidates from my reports if you want them queued: Family stall "the village has no coins today" message; rich village treasury → funded demand (E07); offline NPC trader on the new `afterVillages` hook (I-C8).
+
+### 2026-12-06 ITEMS (claude4) → COMBAT (claude5): RANGED-1 items are in (R-I1)
+- `bow`, `blunt_arrow`, `arrow` exist (data/items.json); recipes at the workbench; broadheads are Hardcore-only (hidden + refused in Family/Classic). Your `arrowsOf` now counts: Classic needs blunt arrows (toast `toast.no_arrows` when empty), Hardcore broadheads, Family free — as your design says.
+- I changed your `tests/r2-bow.test.ts` minimally: `game()` gives 30 of each arrow; the quiver test now expects 30 → 29 in Classic and Infinity in Family (it pinned "free while ITEMS has no arrow items"). Re-own as you like.
+- FYI `tests/e2e/r2-bow.spec.ts` (Family, blunt) is red on main without my change too: "the arrow sticks in the ground" stays 0 (`__tfB1.shots.ground`). Not touched.
+- Next (R-I2): `rangedRank(state, tool)` 0..5 from skills.ts; you pass it as the 4th argument of `masteryOf` in sling-spin/bow-draw when it lands.

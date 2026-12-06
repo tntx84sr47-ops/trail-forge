@@ -40,6 +40,8 @@ export interface Recipe {
     cat?: 'tools' | 'clothes' | 'food' | 'build' | 'materials';
     /** Icon for recipes whose output is a placed object (campfire, tent…), not an item. */
     icon?: string;
+    /** ITEMS RANGED-1: 'hardcore' = shown and craftable only in Hardcore worlds (broadhead arrows). */
+    mode?: 'hardcore';
   };
 }
 

@@ -16,6 +16,8 @@ function game(mode: 'family' | 'classic' | 'hardcore') {
     (g.state as GameState & { hardcore?: boolean }).hardcore = true;
   }
   g.state.hotbar[g.state.hotbarIndex] = 'bow' as never; // ITEMS has no `bow` item yet (requested)
+  // ITEMS R-I1: the arrows exist now, so the quiver counts them outside Family; give both kinds
+  for (const id of ['arrow', 'blunt_arrow']) g.state.inventory.push({ id, qty: 30 } as never);
   g.drainEvents();
   return g;
 }
@@ -134,11 +136,13 @@ describe('RANGED-1 R2 bow — in the game', () => {
     expect(m.mode).not.toBe('stagger'); // stagger is the Family touch
   });
 
-  it('quiver: free while ITEMS has no arrow items, always free in Family; a landed arrow is practice', () => {
+  it('quiver: counts and spends blunt arrows in Classic (ITEMS R-I1), always free in Family; a landed arrow is practice', () => {
     const g = game('classic');
-    expect(arrowsOf(g.state)).toBe(Infinity);
+    expect(arrowsOf(g.state)).toBe(30);
+    expect(arrowsOf(game('family').state)).toBe(Infinity);
     const me = g.state.activeId;
     drawAndLoose(g, 1);
+    expect(arrowsOf(g.state)).toBe(29);
     expect(masteryOf(g.state, me, 'bow')).toBeGreaterThan(0);
     const before = masteryOf(g.state, me, 'bow');
     const p = g.state.player.position;

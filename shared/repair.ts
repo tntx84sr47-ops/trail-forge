@@ -20,7 +20,7 @@ import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
-import { unlockFromBuilds } from './craft.ts';
+import { recipeShown, unlockFromBuilds } from './craft.ts';
 import { craftCancel, craftEnqueue, craftMove } from './craft-queue.ts';
 import { horseBagPutItems, horseBagTakeItems, horseFeedItems, migrateSaddlebags } from './horse-feed.ts';
 import { upgradeTool } from './tool-upgrade.ts';
@@ -578,6 +578,10 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
     case 'craft':
     case 'craftQueue': {
       const r = RECIPES.find((x) => x.id === cmd.recipeId);
+      if (r && !recipeShown(state, r)) {
+        env.events.push({ type: 'toast', key: 'toast.craft_locked' }); // RANGED-1: broadheads exist only in Hardcore
+        return false;
+      }
       if (stationBroken(state, r)) {
         env.events.push({ type: 'toast', key: 'toast.station_broken' });
         return false;
