@@ -16,6 +16,7 @@ import {
   packRoutes,
   villageMarket,
 } from '@shared/market.ts';
+import { packDestGuide } from '@shared/pack-dest-guide.ts';
 import { gi } from '../gicon';
 import type { Projector } from './quest-ui.ts';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
@@ -96,23 +97,40 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
     if (!pack || g.state.panel || !sheet.hidden) {
       pin.hidden = true;
       ring.hidden = true;
+      pin.classList.remove('near', 'ready');
+      ring.classList.remove('near', 'ready');
       return;
     }
     const hint = packDestHint(g, pack);
     const dest = hint && villageMarket(g.state, hint.to);
+    const phase = packDestGuide(g.state)?.phase ?? 'travel';
     if (!hint || !dest) {
       pin.hidden = true;
       ring.hidden = true;
+      pin.classList.remove('near', 'ready');
+      ring.classList.remove('near', 'ready');
       return;
     }
     const item = STOCK_ITEM[pack.key as TradeKey];
-    pinText.textContent = `${L('Сдать пак', 'Deliver pack')} · ${nameOf(item)} → ${vName(g, hint.to)}${hint.funded ? '' : ` (${L('нет монет', 'unfunded')})`}`;
+    // G221: pin copy tracks approach phase (same phases as mount haul chip)
+    if (phase === 'ready') {
+      pinText.textContent = `${L('Сдать пак!', 'Deliver pack!')} · ${nameOf(item)}`;
+    } else if (phase === 'near') {
+      pinText.textContent = `${L('Близко', 'Near')} · ${nameOf(item)} → ${vName(g, hint.to)}`;
+    } else {
+      pinText.textContent = `${L('Сдать пак', 'Deliver pack')} · ${nameOf(item)} → ${vName(g, hint.to)}${hint.funded ? '' : ` (${L('нет монет', 'unfunded')})`}`;
+    }
     const p = g.state.player.position;
     const dist = Math.hypot(dest.center.x - p.x, dest.center.z - p.z);
-    pinDist.textContent = `${Math.round(dist)} ${L('м', 'm')}`;
+    pinDist.textContent = phase === 'ready' ? L('здесь', 'here') : `${Math.round(dist)} ${L('м', 'm')}`;
     pin.hidden = false;
     pin.dataset.to = hint.to;
     pin.dataset.funded = hint.funded ? '1' : '0';
+    pin.dataset.phase = phase;
+    pin.classList.toggle('near', phase === 'near');
+    pin.classList.toggle('ready', phase === 'ready');
+    ring.classList.toggle('near', phase === 'near');
+    ring.classList.toggle('ready', phase === 'ready');
     const pr = getProjector();
     if (!pr) {
       pinArrow.style.visibility = 'hidden';
@@ -297,23 +315,32 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
       const pack = g.state.market.packs[g.state.activeId];
       const near = marketNear(g.state);
       const show = !!(pack || near);
+      const phase = pack ? packDestGuide(g.state)?.phase ?? 'travel' : null;
       if (pack) {
         const hint = packDestHint(g, pack);
-        chip.textContent = hint ? `${L('Пак', 'Pack')} → ${vName(g, hint.to)}` : L('Пак', 'Pack');
+        // G221: chip label follows near/ready like the mount haul chip
+        if (phase === 'ready') chip.textContent = L('Сдать пак!', 'Deliver pack!');
+        else if (phase === 'near' && hint)
+          chip.textContent = `${L('Близко', 'Near')} → ${vName(g, hint.to)}`;
+        else chip.textContent = hint ? `${L('Пак', 'Pack')} → ${vName(g, hint.to)}` : L('Пак', 'Pack');
         chip.title = hint
           ? `${vName(g, hint.to)} · ${hint.dist} ${L('м', 'm')} · ${hint.payout}¢${hint.funded ? '' : ` · ${L('нет монет', 'unfunded')}`}`
           : '';
         chip.dataset.to = hint?.to ?? '';
         chip.dataset.dist = hint ? String(hint.dist) : '';
         chip.dataset.funded = hint ? (hint.funded ? '1' : '0') : '';
+        chip.dataset.phase = phase ?? '';
       } else {
         chip.textContent = L('Доставка', 'Haul');
         chip.title = '';
         chip.dataset.to = '';
         chip.dataset.dist = '';
         chip.dataset.funded = '';
+        chip.dataset.phase = '';
       }
       chip.classList.toggle('hauling', !!pack);
+      chip.classList.toggle('near', phase === 'near');
+      chip.classList.toggle('ready', phase === 'ready');
       chip.hidden = !(show && sheet.hidden);
       if (open) {
         if (!pack && !near) close();
