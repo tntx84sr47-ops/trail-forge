@@ -988,7 +988,7 @@ html, body, #app, #hud, #game-canvas {
 }
 .tutorial[data-place] { left: 50%; right: auto; bottom: auto; top: calc(8px + env(safe-area-inset-top)); transform: translateX(-50%); }
 .tutorial .tut-skip { pointer-events: auto; min-height: 32px; margin-left: auto; }
-.toast-stack { top: auto; bottom: 64px; }
+.toast-stack { top: auto; bottom: 92px; } /* LEAD: 64px sat on the quest bar (57-83px from the bottom) at 956x440 */
 .native-bar { top: 84px; }
 .minimap-wrap { top: calc(60px + env(safe-area-inset-top)); }
 .combat { width: 210px; height: 200px; }

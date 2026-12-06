@@ -2240,3 +2240,32 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 .tf-steal-row span { flex: 1; min-width: 120px; }
 .tf-steal-row button { min-height: 44px; padding: 4px 12px; border-radius: 8px; border: 1px solid #d08070; background: #5a2a22; color: #f5d0c8; font-size: 14px; font-weight: 700; }
+
+/* LEAD (owner P0, iPhone 17 Pro Max landscape 956x440): the action chips were 48 px tall / 16 px text and covered the
+   vitals, the minimap tag and each other because only the <=420px width query shrank them. Short viewports
+   (landscape phones) get one compact column: the near dock sits on the left between the coins strip and the woodcutter
+   chip, the haul chip sits under the minimap. */
+@media (max-height: 520px) {
+  .tf-near-dock {
+    top: calc(max(6px, env(safe-area-inset-top)) + 76px);
+    gap: 3px;
+    max-width: 150px;
+  }
+  .tf-near-dock-chip,
+  .tf-board-chip,
+  .tf-parcel-chip,
+  .tf-sawmill-chip,
+  .tf-exch-chip,
+  .tf-pack-chip {
+    min-height: 28px !important;
+    padding: 2px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+  }
+  .tf-pack-chip {
+    top: calc(max(6px, env(safe-area-inset-top)) + 188px) !important;
+    bottom: auto !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+  }
+}
