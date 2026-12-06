@@ -42,6 +42,10 @@ Other AIs: pick a lane from `docs/STUDIO.md` backlog + write a HANDOFF row **bef
 
 ---
 
+### Проверка готовых решений перед реализацией
+
+Сначала найти рабочий аналог в Trail Frontier и штатных инструментах используемого стека. Если остаётся отдельная задача, проверить подходящие библиотеки и примеры на GitHub. В карточке указать один из результатов: переиспользуем существующий модуль, проверяем внешний компонент или пишем свой код с конкретной причиной. Для найденного компонента фиксируем источник, совместимость и лицензию, затем сравниваем результат с текущей реализацией на одном сценарии. При равном или лучшем качестве выбираем решение, которое экономит время и остаётся поддерживаемым. Объём поиска соответствует задаче: мелкая правка проходит быструю сверку с текущим кодом, крупный компонент требует пробного прогона. [Каталог и первый эксперимент](TRAIL-FRONTIER-REUSE.md).
+
 ## 3. Definition of DONE (copy this checklist)
 
 A slice is DONE only when **all** are true:
@@ -67,6 +71,8 @@ G-ID: G164
 TITLE: one line, what the player notices
 
 NORTH STAR CHECK: how this serves Rust×AA / PWA / readable gear-horse-world
+
+REUSE CHECK: existing code / built-in tool / GitHub candidate; choice and evidence
 
 FILES YOU MAY TOUCH:
 - path/a.ts
