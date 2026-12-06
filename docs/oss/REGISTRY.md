@@ -88,3 +88,4 @@
 | 2026-12-06 | ITEMS | phone polish of the Backpack window (I-C1a) | — (one CSS rule in our own panel stylesheet) | — | 0 new | REJECT (nothing to adopt) | layout fix, no library |
 
 | 2026-12-06 | COMBAT | projectiles stuck in moving bodies (C-B2c) | three.js Object3D.attach (already a dependency) | MIT | 0 | READ | re-parenting the shaft to the creature view would follow bones for free, but creature views are merged shader meshes and the model must stay pure for root tests; a local-frame offset does the same in 10 lines |
+| 2026-12-06 | ITEMS | phone polish: craft sheet vs top actions, toasts vs horse bar (I-C1b) | — (CSS in our own panel stylesheet) | — | 0 new | REJECT (nothing to adopt) | layout fix, no library |

@@ -49,6 +49,11 @@ const CSS = `
 #hud:has(#tf-gear:not([hidden])) #panel:has(.inv-sum) {
   top: calc(max(6px, env(safe-area-inset-top)) + 80px) !important; bottom: auto !important; transform: translateX(-50%) !important;
   max-height: calc(100dvh - max(6px, env(safe-area-inset-top)) - 80px - max(8px, env(safe-area-inset-bottom))) !important; }
+/* I-C1b: the right-hand craft sheet (z 8) ran under the top action buttons (z 9): its ✕ sat under the language chip, a tap
+   on ✕ switched the language. The sheet now starts below the top actions (44 px tall at safe-top + 6). */
+#hud .panel[data-craft="1"] { top: calc(max(6px, env(safe-area-inset-top)) + 50px); height: auto; border-radius: 18px 0 0 0; }
+/* I-C1b: while the horse bar (horse-aa, bottom safe + 78 px, ~72 px tall) is up, item toasts sat behind it: lift them above it. */
+#hud:has(#tf-horse-aa:not([hidden])) .toast-stack { top: auto !important; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 160px) !important; z-index: 61 !important; }
 .ix-sheet { margin-top: 6px; font-size: 13px; line-height: 1.35; opacity: .92; }
 .ix-sheet .k { opacity: .75; }
 .ix-piece { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
