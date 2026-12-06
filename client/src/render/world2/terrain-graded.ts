@@ -17,14 +17,18 @@ export interface Band {
 }
 export type Tier = 'low' | 'medium' | 'high' | 'ultra';
 
+const HIGH_BANDS: readonly Band[] = [
+  { step: 4, count: 24 },
+  { step: 8, count: 24 },
+  { step: 16, count: 24 },
+  { step: 32, count: 48 },
+];
+
 /** Rows/columns on each side of the centre, per quality tier. Each must reach 2 x half (camera at the world edge). */
 export const GRADED_BANDS: Record<Tier, readonly Band[]> = {
-  high: [
-    { step: 4, count: 24 },
-    { step: 8, count: 24 },
-    { step: 16, count: 24 },
-    { step: 32, count: 48 },
-  ],
+  high: HIGH_BANDS,
+  // Ultra extends other graphics budgets while keeping the measured high terrain grid.
+  ultra: HIGH_BANDS,
   medium: [
     { step: 4, count: 16 },
     { step: 8, count: 16 },
