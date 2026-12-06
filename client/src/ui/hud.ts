@@ -1,4 +1,5 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
+import { installTouchRescue } from './touch-rescue.ts';
 import { exchangeOf } from '@shared/market.ts';
 import {
   clampToMinimapEdge,
@@ -1058,6 +1059,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (nick !== game.state.nickname) game.command({ type: 'setNickname', name: nick });
   }
   // ==== GROK:ruNick end ====
+  // ==== LEAD begin ====
+  installTouchRescue(); // buttons tapped while another finger holds the stick
+  // ==== LEAD end ====
   // A double tap on a window's ✕ must not leak its second tap to the HUD button under the ✕.
   let panelClosedAt = -1e9;
   document.addEventListener(
