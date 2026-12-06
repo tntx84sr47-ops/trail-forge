@@ -663,4 +663,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G172 chat World/Party tabs DONE. chatSend.ch; filterChatLog; panel tabs; dock W/P tags. vitest g172. Phase B STUDIO backlog cleared (G166–G172). Suggestions: map net sendChat all/family onto world/party; free-text later under parental.
 
+- 2026-12-06 | Grok | Phase C locked (STUDIO + playbook): G173 telegraph stings → G174 stems → G175 dialogue duck → G176 rooms. G173 IN PROGRESS: tele-circle/cone/strip bank + playTelegraphSting in mob/boss-render.
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

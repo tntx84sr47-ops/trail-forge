@@ -127,26 +127,24 @@ IF BLOCKED:
 | Phase | Exit means player can… |
 |-------|-------------------------|
 | **A** Playable slice | Camp↔village, horse, gear readable, PWA, audio not silent |
-| **B** Rust×AA weight | Ultra/PBR/LOD/wetness path started; mount logistics; stakes |
-| **C** Live product | Rooms, light anti-cheat, seasonal pipeline, recorded stems |
+| **B** Rust×AA weight | Cleared G163–G172 |
+| **C** Live product | Telegraph language, stems, dialogue duck, rooms, seasonal |
 
-Phase A ≈ landed (G147–G163). **We are in Phase B.**
+Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 
 ---
 
 ## 8. Current ordered backlog (studio lead)
 
-1. ~~G164~~ audio spots **DONE**  
-2. ~~G165~~ PBR from ChatGPT T-27 table **DONE / shipping**  
-3. ~~G166~~ village/camp LODs **DONE** (near 40 / mid 80 / far)  
-4. ~~G167~~ wetness + time grade **DONE**  
-5. ~~G168~~ horse hunger/stamina + Hardcore mount damage **DONE**  
-6. ~~G169~~ icon atlas + HUD shells **DONE**  
-7. ~~G170~~ mild local-contrast post **DONE**  
-8. ~~G171~~ mix panel **DONE**  
-9. ~~G172~~ chat World/Party tabs **DONE**
+### Phase B (cleared)
+1. ~~G164–G172~~ **DONE**
 
-Phase B ordered list cleared. First free AI: claim a Phase C seed or owner follow-up via HANDOFF.
+### Phase C
+1. **G173** telegraph shape stings (circle/cone/strip) — shipping  
+2. **G174** recorded stems scaffold + procedural fallback  
+3. **G175** dialogue duck under story cards  
+4. **G176** rooms / join path hardening  
+5. Seasonal / light anti-cheat as free capacity
 
 ---
 

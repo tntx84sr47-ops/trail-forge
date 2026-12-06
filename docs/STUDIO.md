@@ -22,23 +22,20 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 ## Phases
 
 - **A — Playable slice:** mostly landed (G147–G163)
-- **B — Rust×AA weight:** in progress (ultra shipped; spots → PBR → LOD → wetness; mount hunger)
-- **C — Live product:** rooms, seasonal, recorded stems
+- **B — Rust×AA weight:** cleared (G163–G172)
+- **C — Live product:** telegraph language → stems → dialogue duck → rooms / liveops
 
 ## Backlog (take top item)
 
-1. ~~G163 ultra~~ **DONE**
-2. ~~G164 diegetic audio spots~~ **DONE**
-3. ~~G165 PBR (ChatGPT T-27 table)~~ **DONE**
-4. ~~G166 Village/camp LODs~~ **DONE**
-5. ~~G167 Wetness + time grade~~ **DONE**
-6. ~~Horse hunger/stamina + Hardcore mount damage~~ **DONE (G168)**
-7. ~~Icon atlas / HUD shells~~ **DONE (G169)**
-8. ~~G170 Mild local-contrast post~~ **DONE**
-9. ~~G171 Mix panel~~ **DONE**
-10. ~~Chat World/Party tabs~~ **DONE (G172)**
+### Phase B (cleared)
+1. ~~G163–G172~~ **DONE**
 
-**Phase B listed backlog: cleared.** Next investor-mode queue → Phase C seeds (rooms / recorded stems) or new OWNER asks.
+### Phase C (active)
+1. **G173** Telegraph audio language (circle/cone/strip stings) — shipping
+2. **G174** Recorded stems scaffold + procedural fallback
+3. **G175** Dialogue duck under story cards
+4. **G176** Rooms / join path hardening (LIVEOPS)
+5. Seasonal / light anti-cheat seeds as free capacity
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

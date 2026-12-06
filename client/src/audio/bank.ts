@@ -40,6 +40,10 @@ export const SOUNDS = {
   'spot-fire':[1.2,90,160,.92],
   'spot-village':[.55,280,220,.35,[0,2,0]],
   'spot-shore':[1.4,380,140,.88],
+  // G173 telegraph language by shape (short SFX stings)
+  'tele-circle':[.42,180,90,.55],
+  'tele-cone':[.36,620,280,.28,[0,5]],
+  'tele-strip':[.55,140,420,.62],
 } as const satisfies Record<string,Recipe>;
 export type SoundName=keyof typeof SOUNDS;
 export const SOUND_NAMES=Object.keys(SOUNDS) as SoundName[];
@@ -54,6 +58,7 @@ export function soundGain(n:SoundName):number {
   if(n==='low-hp-heartbeat')return .22;
   if(n==='thunder')return .28;
   if(n==='horse-dash')return .88;
+  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .7;
   if(n.startsWith('music-'))return .42;
   if(n.startsWith('spot-'))return .5;
   if(n.startsWith('animal-')||n.startsWith('bed-'))return .55;

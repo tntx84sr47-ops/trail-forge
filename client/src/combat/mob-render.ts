@@ -9,6 +9,7 @@ import { createCreatureView, type CreatureView } from '../mobs/creature-view';
 import { Telegraphs } from '../mobs/telegraphs';
 import { a3Player } from '../audio/a3-player';
 import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
+import { playTelegraphSting } from '../audio/telegraph-stings';
 import type { Clip } from '../mobs/recipes';
 import artJson from '../../../data/art-manifest/mobs.json';
 import { decalFor } from './tele-shape';
@@ -85,6 +86,7 @@ export class MobRender {
         duration: ev.dur ?? 1.2,
         family: gentle(state),
       });
+      playTelegraphSting(ev.shape, pos); // G173 shape language (SFX)
       a3Player.play('attack_telegraph' as A3SoundId, { position: pos, duration: ev.dur });
     } else if (ev.name === 'notice' || ev.name === 'attack') {
       const id = ev.name === 'notice' ? snd[0] : snd[snd.length > 1 ? 1 : 0];

@@ -7,7 +7,8 @@ Updated 2026-12-05 after owner: UI junk vs top games + **sound/music at 1/100**.
 **Shipped G158–G159:** Bag-only gear strip; panel-open clears play chrome; chat dock 3 lines; FPS `?perf=1`; painted gear placeholders.
 
 **Shipped G169:** hotbar/orbs via `icon-atlas.ts` (painted gi, no emoji); PanelIds → bag/map/social/system shells (`data-shell`).  
-**Still open:** chat World/Party tabs; more dedicated knife/jump PNGs (aliases for now).
+**Shipped G172:** chat World/Party tabs.  
+**Still open:** more dedicated knife/jump PNGs (aliases for now).
 
 ## 2. Audio / music (was ~1/100)
 
@@ -22,11 +23,14 @@ Updated 2026-12-05 after owner: UI junk vs top games + **sound/music at 1/100**.
 
 **Shipped G164 diegetic spots:** `spotPlan` fire≤12 / village≤40 / shore≤20; `spot-fire|village|shore` on ambience bus; shore lifts water bed.
 
+**Shipped G171:** Mix panel Master/Music/World/SFX + presets.  
+**Shipping G173:** telegraph language — `tele-circle|cone|strip` stings on wind-up (with A3 voice when present).
+
 **Serious next (in order):**
-1. **Telegraph language** — one sting per boss wind-up shape + craft-style hits.
-2. **Mix panel** — Master / Music / World / SFX sliders + audiolab presets.
-3. **Recorded stems** — 2–3 real stems per biome; procedural = offline fallback.
-4. **Dialogue duck** — duck SFX under story cards harder so VO/text reads.
+1. ~~Telegraph language~~ **G173**
+2. ~~Mix panel~~ **G171**
+3. **Recorded stems** — 2–3 real stems per biome; procedural = offline fallback (G174).
+4. **Dialogue duck** — duck SFX under story cards harder so VO/text reads (G175).
 
 Target stack: Bed → Spot → Action → Score → UI (never invert).
 
@@ -43,7 +47,8 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 **Shipped G162:** mounted jump (vy 8.6); **Сумка** sheet (put/take + weight meter); HP bar on mount chrome.
 
-**Still:** hunger/stamina meters; Hardcore-only mount damage; pack vs saddlebag split; gallop animation blend polish.
+**Shipped G168:** hunger/stamina + Hardcore mount damage.  
+**Still:** pack vs saddlebag split; gallop animation blend polish.
 
 ## 5. Graphics → ArcheAge / Rust
 
@@ -51,9 +56,10 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 
 **Shipped G167:** stronger gold + blue hour grade, fogMul, rain soak/dry + fog dew, wet darken 0.55 / roughness 0.42.
 
+**Shipped G170:** mild local-contrast post (desktop medium+).  
 **Serious next:**
-1. Horse hunger/stamina + Hardcore mount damage.
-2. **Post** — mild ACES tonemap + local contrast (not bloom spam).
+1. ~~Horse hunger/stamina + Hardcore mount damage~~ **G168**
+2. ~~Post contrast~~ **G170**
 3. **Normal maps** — optional when LOD budget allows.
 
 Studio: `docs/STUDIO.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`.
@@ -64,8 +70,8 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. Diegetic audio spots (fire / village / shore)  
-2. PBR materials + village LODs  
-3. Horse hunger/stamina + Hardcore mount damage  
-4. Recorded music stems  
-5. Off-hand lantern + Jac/Adam gear sockets 
+1. ~~Diegetic audio spots / PBR / LODs / horse living / mix / chat~~ Phase B **DONE**  
+2. **G173** telegraph language (shipping)  
+3. **G174** recorded music stems  
+4. **G175** dialogue duck  
+5. Rooms / join hardening · Off-hand lantern + Jac/Adam gear sockets

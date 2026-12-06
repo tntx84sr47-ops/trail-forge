@@ -10,6 +10,7 @@ import { createBossView, type BossView, type BossClip } from '../mobs/boss-view'
 import { Telegraphs } from '../mobs/telegraphs';
 import { a3Player } from '../audio/a3-player';
 import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
+import { playTelegraphSting } from '../audio/telegraph-stings';
 import artJson from '../../../data/art-manifest/bosses.json';
 import { BossStations } from './boss-stations';
 import { StrikeButton } from './strike-button';
@@ -95,6 +96,7 @@ export class BossRender {
       feelStats.lastTele = { shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6, angle: ev.angle ?? 1.2, n: feelStats.telegraphs };
       const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6 });
       this.tele.spawn({ shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: gentle(state) });
+      playTelegraphSting(ev.shape, pos); // G173 shape language (SFX) — always, even without boss voice
       const id = find('_telegraph');
       if (id) a3Player.play(id, { position: pos, duration: ev.dur });
       return;
