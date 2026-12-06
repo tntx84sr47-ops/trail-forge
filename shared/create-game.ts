@@ -204,6 +204,7 @@ import { stableAction, stableCommand, tickStables } from './world/stables.ts'; /
 import { horseTreat, tickHorseTrust } from './world/horse-trust.ts'; // WQ3 H2a wild horses won by trust
 import { tickHorseTrain } from './world/horse-train.ts'; // WQ3 H2b horses learn by doing
 import { breedHorses, tickHorseBreed } from './world/horse-breed.ts'; // WQ3 H3 breeding, foals
+import { horseMarketCommand } from './world/horse-market.ts'; // WQ3 H4a horse market
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
 // ==== WORLD end ====
 
@@ -2193,6 +2194,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { const ir = itemsCommand(state, cmd as never, { events: pending, bagCap }); if (ir !== undefined) return ir; } // ==== ITEMS ====
       if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
       if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding
+      if (cmd.type === 'horseList' || cmd.type === 'horseUnlist' || cmd.type === 'horseBuy') return horseMarketCommand(state, pending, cmd); // ==== WORLD ==== WQ3 H4a
       switch (cmd.type) {
         case 'move':
           walkDriven = false;
