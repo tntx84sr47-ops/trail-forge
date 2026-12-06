@@ -86,6 +86,7 @@ import type { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js
 import { cullVegetation, cullStats } from './render/world2/sector-cull';
 import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
 import { createHeroPhys, physFlag } from './physics/hero-phys'; // ==== WORLD ==== W-A3
+import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felled trees
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
@@ -378,6 +379,7 @@ let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
 const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== WORLD ==== W-A3 (off without ?phys=1)
 (window as unknown as { __tfPhys?: unknown }).__tfPhys = heroPhys.stats; // ==== WORLD ==== W-A3
+const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
 let grass = createGrass(
   game,
   isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
@@ -1455,6 +1457,7 @@ function frame(now: number) {
   mobRender.update(game.state, dt, camRig.camera);
   bossRender.update(game.state, dt, camRig.camera);
   dropRender.update(game.state, now / 1000);
+  logRender.update(game.state); // ==== WORLD ==== W-C1
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
