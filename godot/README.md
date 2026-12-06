@@ -47,7 +47,12 @@ More options are listed at the top of `scripts/main.gd`: `--world`, `--at`, `--y
   - stopped 0.68 m from a trunk (web `?phys=1`: 0.69 m);
   - stopped 2.65 m from a house centre;
   - open ground: 3.79 m in 1 s.
-- Software GL (Mesa llvmpipe, CPU only), 1920×1080: 7.5 FPS mean, 6.7 FPS 1 % low. This is not a device number; the W-B3 FPS table comes from real exports.
+- Software GL (Mesa llvmpipe, CPU only), 1920×1080: 2.0 FPS mean with terrain LOD, 1.3 without. Headless (no render): 145 FPS. Full table, exports and the iOS status: docs/qa/WB3-GODOT-EXPORTS.md. (W-B1's "7.5 FPS" was a bench bug: Godot clamps the frame delta.)
 
-## Next
-- W-B3: Windows and iOS exports, plus the FPS table.
+## Exports (W-B3)
+`godot/export_presets.cfg` has three presets.
+- Windows: `--export-release "Windows Desktop" export/windows/TrailFrontier.exe`, about 100 MB with the pck embedded.
+- Linux: `"Linux"`.
+- iOS: export project only. It needs a Mac, Xcode and the Apple Team ID in the preset.
+
+Details: docs/qa/WB3-GODOT-EXPORTS.md.
