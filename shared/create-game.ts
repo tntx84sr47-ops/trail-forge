@@ -192,6 +192,7 @@ import { runEarthwork, syncLiveTerrain } from './world/earthworks-hook.ts'; // T
 import { isAbed } from './world/village-day.ts'; // T-36 WQ2
 import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
 import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
+import { fellTree, stepLogs, logWalkers, pickLog, logPile } from './world/logs-game.ts'; // W-C1 tree felling
 // ==== WORLD end ====
 
 const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
@@ -1264,6 +1265,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       }
       if (W) {
+      if (state.logs?.length) stepLogs(state.logs, dt, { ctx: terrainCtx, walkers: logWalkers(state) }, (l) => (state.drops ??= []).push(logPile(l, `d${uid++}`))); // ==== WORLD ==== W-C1
       // Ground drops: after a short toss the player picks them up by walking over them (bag space permitting).
       if (state.drops?.length) {
         stepDrops(state, dt, heightAt); // ==== ITEMS ==== I-B1 toss, bounce, settle, merge (server-authoritative, pickup unchanged)
@@ -2032,6 +2034,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
                   clearCarcass(node.id);
                   finishWork(true);
                 } else if (node.hp <= 0) {
+                  if (w.kind === 'tree') fellTree((state.logs ??= []), `lg${uid++}`, node, p.position.x, p.position.z); // ==== WORLD ==== W-C1
                   node.respawn = 28 + hash(node.id.length * 17) * 22;
                   pending.push({ type: 'fx', name: w.kind === 'tree' ? 'tree_fall' : 'node_depleted', x: node.x, y: node.y, z: node.z });
                   pending.push({ type: 'toast', key: 'toast.gather_cleared' });
@@ -2235,6 +2238,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.panel = 'travel';
             break;
           }
+          if (!state.dialog && pickLog(state, (q) => (state.inventory.some((r) => r.id === 'wood') || state.inventory.length < bagCap() ? (addItem(state.inventory, 'wood', q), true) : false), pending)) break; // ==== WORLD ==== W-C1
           const hiredNear = state.npcs.some(
             (n) => n.hiredT > 0 && Math.hypot(n.x - p.x, n.z - p.z) < 9,
           );
