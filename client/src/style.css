@@ -2066,6 +2066,11 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 }
 .story-card[hidden], .story-prompt[hidden] { display: none; }
 .sc-who { display: flex; align-items: center; gap: 8px; font: 650 13px/1 Outfit, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .9; }
+/* G823: phone — story who denser */
+@media (max-width: 420px) {
+  .sc-who { gap: 6px; font-size: 12px; }
+  .sc-who i { font-size: 11px; }
+}
 .sc-who b { font-weight: 650; color: #d9e6df; }
 .sc-who i { margin-left: auto; font-style: normal; opacity: .45; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .sc-ico { font-size: 18px; }
@@ -2078,15 +2083,28 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 .story-card.watch { pointer-events: none; }
 .sc-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; min-height: 28px; }
 .sc-next { margin-right: auto; font: 650 13px Outfit, sans-serif; color: #9ec9b8; letter-spacing: .02em; }
+/* G826: phone — story next cue denser */
+@media (max-width: 420px) {
+  .sc-next { font-size: 12px; }
+}
 .sc-skip {
   min-height: 40px; padding: 6px 14px; border-radius: 8px;
   border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06);
   color: #e8efe9; font: 600 13px Outfit, sans-serif; cursor: pointer;
 }
+/* G824: phone — story skip denser */
+@media (max-width: 420px) {
+  .sc-skip { min-height: 36px; padding: 5px 12px; font-size: 12px; }
+}
 .sc-choices { display: flex; gap: 8px; flex: 1 1 auto; flex-wrap: wrap; }
 .sc-choices button {
   flex: 1 1 140px; min-height: 44px; border-radius: 8px; border: 1px solid rgba(158, 201, 184, .55);
   background: rgba(158, 201, 184, .14); color: #f4f1ea; font: 650 14px Outfit, sans-serif;
+}
+/* G825: phone — story choices denser */
+@media (max-width: 420px) {
+  .sc-choices { gap: 6px; }
+  .sc-choices button { flex-basis: 120px; min-height: 40px; font-size: 13px; }
 }
 .story-prompt {
   pointer-events: auto; position: absolute; z-index: 8; left: 50%; transform: translateX(-50%);
@@ -2094,6 +2112,11 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 6px 14px;
   border-radius: 22px; border: 1px solid var(--accent); background: rgba(18, 22, 30, .86); color: var(--ink);
   font: 700 14px Outfit, sans-serif; text-align: left;
+}
+/* G827: phone — story prompt denser */
+@media (max-width: 420px) {
+  .story-prompt { min-height: 40px; max-width: min(420px, 72vw); padding: 5px 12px; font-size: 13px; gap: 2px 6px; }
+  .sp-phase { font-size: 12px; }
 }
 .sp-ico { font-size: 22px; grid-row: span 3; }
 .sp-phase { font-size: 13px; opacity: .9; }

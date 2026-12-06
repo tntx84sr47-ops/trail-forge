@@ -774,7 +774,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 631. ~~G820~~ spot floor presence **DONE**  
 632. ~~G821~~ music-pad floor presence **DONE**  
 633. ~~G822~~ motion SFX presence **DONE**  
-634. **G823** next Phase D polish — next
+634. ~~G823~~ phone sc-who CSS **DONE**  
+635. ~~G824~~ phone sc-skip CSS **DONE**  
+636. ~~G825~~ phone sc-choices CSS **DONE**  
+637. ~~G826~~ phone sc-next CSS **DONE**  
+638. ~~G827~~ phone story-prompt CSS **DONE**  
+639. ~~G828~~ thunder/heartbeat presence **DONE**  
+640. ~~G829~~ music lead presence **DONE**  
+641. ~~G830~~ tension pad presence **DONE**  
+642. ~~G831~~ travel pads presence **DONE**  
+643. ~~G832~~ hit materials presence **DONE**  
+644. **G833** next Phase D polish — next
 
 ---
 

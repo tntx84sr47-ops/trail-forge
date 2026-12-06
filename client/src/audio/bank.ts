@@ -70,10 +70,10 @@ export function soundPriority(n:SoundName):number {
 }
 export function soundGain(n:SoundName):number {
   // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
-  // G345/G480/G522/G570/G600/G622/G642/G678/G708/G738/G768/G798: low-HP heartbeat presence under compressor (still soft)
-  if(n==='low-hp-heartbeat')return .62;
-  // G342/G481/G521/G570/G600/G622/G642/G678/G708/G738/G768/G798: thunder sting presence under compressor
-  if(n==='thunder')return .7;
+  // G345/G480/G522/G570/G600/G622/G642/G678/G708/G738/G768/G798/G828: low-HP heartbeat presence under compressor (still soft)
+  if(n==='low-hp-heartbeat')return .64;
+  // G342/G481/G521/G570/G600/G622/G642/G678/G708/G738/G768/G798/G828: thunder sting presence under compressor
+  if(n==='thunder')return .72;
   // G479/G561: horse dash whoosh presence
   if(n==='horse-dash')return .94;
   // G299/G478/G520/G569/G632/G671: telegraph stings a notch louder for phone combat readability
@@ -132,10 +132,10 @@ export function soundGain(n:SoundName):number {
   if(n==='land-soft'||n==='swim')return .96;
   // G300/G581/G783: ui-error denial presence (locked/need/bag-full; match goal)
   if(n==='ui-error')return .98;
-  // G305/G519/G591: gather hit wood/stone/metal presence (pairs with hit haptic)
-  if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .92;
-  // G306/G461/G462/G519/G591: soft-surface / water hit presence (above hard materials)
-  if(n==='hit-grass'||n==='hit-water')return .94;
+  // G305/G519/G591/G832: gather hit wood/stone/metal presence (pairs with hit haptic)
+  if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .94;
+  // G306/G461/G462/G519/G591/G832: soft-surface / water hit presence (above hard materials)
+  if(n==='hit-grass'||n==='hit-water')return .96;
   // G307/G472/G579/G783: station craft cues presence (pairs with craft haptic; match craft)
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .98;
   // G314/G497/G581/G783: UI chrome click/open/close/tab presence (match ui-error/goal)
@@ -154,18 +154,18 @@ export function soundGain(n:SoundName):number {
   if(n==='bed-cicadas')return .92;
   // G319/G551/G618/G640/G680/G710/G748/G778/G808: night bed cicada/chirp presence under compressor
   if(n.startsWith('bed-'))return .88;
-  // G352/G541/G601/G651/G688/G718/G740/G770/G800: tension pad above day/night pads for combat readability
-  if(n==='music-pad-tension')return .78;
-  // G359/G548/G602/G652/G689/G719/G741/G771/G801: warm/sunset pads a notch above day floor
-  if(n==='music-pad-warm'||n==='music-pad-sunset')return .74;
-  // G372/G548/G602/G652/G689/G719/G741/G771/G801: focus/water/rain pads a notch above day floor
-  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .74;
-  // G403/G548/G602/G652/G689/G719/G741/G771/G801: night pad a notch above day floor (campfire travel)
-  if(n==='music-pad-night')return .74;
-  // G453/G549/G602/G652/G689/G719/G741/G771/G801: day pad a hair above generic pad floor (travel readability)
-  if(n==='music-pad-day')return .72;
-  // G320/G482/G530/G568/G621/G641/G679/G709/G739/G769/G799: music melody / percussion above pad floor
-  if(n==='music-melody'||n==='music-percussion')return .84;
+  // G352/G541/G601/G651/G688/G718/G740/G770/G800/G830: tension pad above day/night pads for combat readability
+  if(n==='music-pad-tension')return .8;
+  // G359/G548/G602/G652/G689/G719/G741/G771/G801/G831: warm/sunset pads a notch above day floor
+  if(n==='music-pad-warm'||n==='music-pad-sunset')return .76;
+  // G372/G548/G602/G652/G689/G719/G741/G771/G801/G831: focus/water/rain pads a notch above day floor
+  if(n==='music-pad-focus'||n==='music-pad-water'||n==='music-pad-rain')return .76;
+  // G403/G548/G602/G652/G689/G719/G741/G771/G801/G831: night pad a notch above day floor (campfire travel)
+  if(n==='music-pad-night')return .76;
+  // G453/G549/G602/G652/G689/G719/G741/G771/G801/G831: day pad a hair above generic pad floor (travel readability)
+  if(n==='music-pad-day')return .74;
+  // G320/G482/G530/G568/G621/G641/G679/G709/G739/G769/G799/G829: music melody / percussion above pad floor
+  if(n==='music-melody'||n==='music-percussion')return .86;
   // G353/G542/G610/G650/G681/G711/G749/G779/G809: fear call above fauna floor
   if(n==='animal-fear')return .94;
   // G380/G542/G610/G650/G681/G711/G749/G779/G809: wolf howl above fauna floor (night travel fantasy)

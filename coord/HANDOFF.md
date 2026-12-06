@@ -1968,3 +1968,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G821 DONE. music-pad-* floor soundGain 0.7. vitest g821. Next: G822.
 
 - 2026-12-06 | Grok | G822 DONE. splash/jump/land/swim/queue soundGain 0.96. vitest g822. Next: G823.
+
+- 2026-12-06 | Grok | G823 DONE. Phone sc-who denser. vitest g823. Next: G824.
+
+- 2026-12-06 | Grok | G824 DONE. Phone sc-skip denser. vitest g824. Next: G825.
+
+- 2026-12-06 | Grok | G825 DONE. Phone sc-choices denser. vitest g825. Next: G826.
+
+- 2026-12-06 | Grok | G826 DONE. Phone sc-next denser. vitest g826. Next: G827.
+
+- 2026-12-06 | Grok | G827 DONE. Phone story-prompt denser. vitest g827. Next: G828.
+
+- 2026-12-06 | Grok | G828 DONE. thunder 0.72 / heartbeat 0.64. vitest g828. Next: G829.
+
+- 2026-12-06 | Grok | G829 DONE. music-melody/percussion soundGain 0.86. vitest g829. Next: G830.
+
+- 2026-12-06 | Grok | G830 DONE. music-pad-tension soundGain 0.8. vitest g830. Next: G831.
+
+- 2026-12-06 | Grok | G831 DONE. travel pads warm 0.76 / day 0.74. vitest g831. Next: G832.
+
+- 2026-12-06 | Grok | G832 DONE. hit hard 0.94 / soft 0.96. vitest g832. Next: G833.

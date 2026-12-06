@@ -665,7 +665,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 631. ~~G820~~ Spot floor presence **DONE**
 632. ~~G821~~ Music-pad floor presence **DONE**
 633. ~~G822~~ Motion SFX presence **DONE**
-634. **G823** Next Phase D polish — next
+634. ~~G823~~ Phone sc-who CSS **DONE**
+635. ~~G824~~ Phone sc-skip CSS **DONE**
+636. ~~G825~~ Phone sc-choices CSS **DONE**
+637. ~~G826~~ Phone sc-next CSS **DONE**
+638. ~~G827~~ Phone story-prompt CSS **DONE**
+639. ~~G828~~ Thunder/heartbeat presence **DONE**
+640. ~~G829~~ Music lead presence **DONE**
+641. ~~G830~~ Tension pad presence **DONE**
+642. ~~G831~~ Travel pads presence **DONE**
+643. ~~G832~~ Hit materials presence **DONE**
+644. **G833** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
