@@ -248,7 +248,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 105. ~~G294~~ splash/water-exit presence gain **DONE**  
 106. ~~G295~~ jump/land-hard presence gain **DONE**  
 107. ~~G296~~ phone hero-plate CSS **DONE**  
-108. **G297** next Phase D polish — next
+108. ~~G297~~ queue cue presence gain **DONE**  
+109. **G298** next Phase D polish — next
 
 ---
 
