@@ -2,6 +2,10 @@ name = "trail-forge-server"
 main = "worker.ts"
 compatibility_date = "2025-09-01"
 
+# Room physics (Jolt WASM) never runs in the worker: alias it to a stub so the bundle stays small (COMBAT C-A4).
+[alias]
+"jolt-physics/wasm-compat" = "./jolt-stub.ts"
+
 [[durable_objects.bindings]]
 name = "HUB"
 class_name = "TFHub"

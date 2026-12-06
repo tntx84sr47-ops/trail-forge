@@ -13,6 +13,7 @@ import { snapshotWorldV } from '../../shared/migrate/world-version.ts'; // T-36 
 import { snapshotProblems } from './snapshot-guard.ts'; // ITEMS I10 suggestion: refuse damaged room snapshots
 import { mayJoin, setPvpRoom, setTier, tierOf, type DeviceTier } from '../../shared/combat/tiers.ts';
 import { createRoomPhys, type RoomPhys } from '../../shared/physics/room-phys.ts'; // ==== WORLD W-A3d (one line) ====
+import { MobPhysics, type PhysHook } from '../../shared/combat/mob-physics.ts'; // C-A4 (the worker aliases Jolt to a stub: server/cf/wrangler.toml)
 
 /** Animals, NPCs and caravans farther than this from a viewer are only refreshed every FAR_EVERY frames. */
 export const AOI_RADIUS = 50;
@@ -55,6 +56,11 @@ export interface RoomSimOpts {
   pvp?: boolean;
   /** ==== WORLD W-A3d: Jolt collision pass after every step (shared/physics/room-phys.ts); off by default. ==== */
   phys?: boolean;
+  /**
+   * C-A4: mob / boss capsules on Jolt (shared/combat/mob-physics.ts); off by default. Live from tick 0 after
+   * `await preloadRoomPhys()`, else from when Jolt has loaded (await `mobPhysReady`).
+   */
+  mobPhys?: boolean;
 }
 
 export interface OutEvents {
@@ -113,6 +119,11 @@ export class RoomSim {
   private readonly clock0: number | null;
   /** T-36 W9: the room was built as world v2 (the hub passes worldV); frames then use the interest policy. */
   private readonly v2: boolean;
+  /** C-A4: mob / boss bodies (null until loaded, or when the room has no mob physics). */
+  mobPhys: PhysHook | null = null;
+  /** C-A4: resolves when the mob physics world is ready (at once without opts.mobPhys). */
+  readonly mobPhysReady: Promise<void>;
+  private disposed = false;
   /** The snapshot passed in when it could not be loaded (corrupt / unknown version): kept verbatim, never overwritten. */
   private unloaded: string | null = null;
   /** ==== WORLD W-A3d: the Jolt collision pass (opts.phys), else null. ==== */
@@ -120,6 +131,14 @@ export class RoomSim {
 
   constructor(opts: RoomSimOpts = {}) {
     this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
+    this.mobPhys = opts.mobPhys ? MobPhysics.createSync() : null;
+    this.mobPhysReady =
+      opts.mobPhys && !this.mobPhys
+        ? MobPhysics.create().then((p) => {
+            if (this.disposed) p.dispose();
+            else this.mobPhys = p;
+          })
+        : Promise.resolve();
     // T-36 W7 restart guard: with a save, the world version always comes from the save (a v2 world loaded as v1 would
     // be replaced by a fresh v1 world and then autosaved over — family worlds must never be lost).
     const worldV: 1 | 2 = opts.save ? snapshotWorldV(opts.save) : (opts.worldV ?? 1);
@@ -255,8 +274,10 @@ export class RoomSim {
     const t0 = this.game.state.tickNo;
     this.timed(() => {
       for (let i = 0; i < n; i++) {
+        this.mobPhys?.mark(this.game.state); // C-A4
         this.game.step();
         this.phys?.afterStep(TICK_DT); // ==== WORLD W-A3d ====
+        this.mobPhys?.apply(this.game.state, TICK_DT, this.game.heightAt); // C-A4
       }
       this.flush(null);
     });
@@ -265,6 +286,14 @@ export class RoomSim {
       const t1 = this.game.state.tickNo;
       if (Math.floor(t1 / HASH_EVERY) > Math.floor(t0 / HASH_EVERY)) this.log.hashes[t1] = this.game.stateHash();
     }
+  }
+
+  /** C-A4: free the physics worlds (WASM memory) when the room is unloaded. */
+  dispose(): void {
+    this.disposed = true;
+    this.mobPhys?.dispose();
+    this.mobPhys = null;
+    this.phys?.dispose(); // WORLD W-A3d pass
   }
 
   /** Put a member somewhere (test hook, logged so a replay does the same). */
@@ -286,7 +315,7 @@ export class RoomSim {
    * `tamper` runs before each step batch (tests inject non-determinism with it).
    */
   static replay(log: RoomLog, tamper?: (sim: RoomSim) => void): ReplayResult {
-    const sim = new RoomSim({ ...log.opts, record: false });
+    const sim = new RoomSim({ ...log.opts, record: false }); // C-A4: a mob-physics room replays bit-identically when Jolt is preloaded (live from tick 0)
     let firstBad: number | null = null;
     let checked = 0;
     for (const e of log.entries) {
