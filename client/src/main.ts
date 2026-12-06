@@ -239,6 +239,8 @@ window.addEventListener('tf:s1', (e) => {
   else if (what === 'wardrobe') void openWardrobe();
 });
 registerServiceWorker(__TF_BUILD_SHA__);
+// ==== ChatGPT owner QA hook: lazy loaded, available from Pause > Report and ?qa=1 ====
+void import('./labs/owner-qa').then((m) => m.mountOwnerQa()).catch((e) => console.warn('QA panel unavailable', e));
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),
   busy: () => game.state.panel !== null || game.state.dialog !== null || !document.getElementById('tutorial')?.hidden,

@@ -2902,10 +2902,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <button data-r="copy">${t('report.copy')}</button>
           <button data-r="log">${t('report.copy_log')}</button>
           <button data-r="shot">${t('report.save_shot')}</button>
+          <button data-r="qa">QA · ✓ / ✕</button>
           <button data-x="1">✕</button>
         </div>
         <textarea class="report-code" readonly rows="4">${built.code}</textarea>
         <p class="meta">${built.bytes} B · ${typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev'}</p>`;
+      panelEl.querySelector('[data-r="qa"]')!.addEventListener('click', () => window.dispatchEvent(new Event('tf:qa-open')));
       panelEl.querySelector('[data-r="copy"]')!.addEventListener('click', async () => {
         const ok = await copyText(lastReportCode);
         toastEl.hidden = false;
