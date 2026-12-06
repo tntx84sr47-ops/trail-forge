@@ -5,7 +5,9 @@ import { FARM_CFG } from '@shared/data.ts';
 import type { BuildId, BuildMat } from '../data/buildables';
 import { BUILDABLES } from '../data/buildables';
 import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
-import { buildLodLevel, createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts';
+import { createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts'; // WORLD W-A1: buildLodLevel → bandLevel
+import { bandKeep, bandLevel } from './lod-band.ts'; // ==== WORLD ==== W-A1
+import { BUILD_LOD_MID, BUILD_LOD_NEAR } from './build-lod-budget.ts'; // ==== WORLD ==== W-A1
 import { createNativeBuildingMesh, setFallbackVillageNight } from './village-meshes.ts';
 import { loadModelKit, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, setVillageNight, VILLAGE_MODEL_META, type BuildingModel, type PaintedId } from '../render/models.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -131,11 +133,11 @@ export class BuildView {
   sync(builds:PlacedBuild[],wardOn:boolean,camp:{x:number;y:number;z:number},radius:number,focus?:{x:number;z:number},state?:GameState,heightAt?:(x:number,z:number)=>number,previousCalls=0){
     const now=performance.now()/1000,dt=this.lastTime?Math.min(.1,Math.max(0,now-this.lastTime)):0;this.lastTime=now;
     const fx=focus?.x??camp.x,fz=focus?.z??camp.z;
-    const near=builds.map(b=>({b,d:Math.hypot(b.x-fx,b.z-fz)})).filter(x=>x.d<BUILD_DRAW_DIST).sort((a,b)=>a.d-b.d).slice(0,BUILD_DRAW_MAX);const keep=new Set(near.map(x=>x.b.uid));
+    const near=bandKeep(builds.map(b=>({b,id:b.uid,d:Math.hypot(b.x-fx,b.z-fz)})),new Set(this.meshes.keys()),BUILD_DRAW_DIST,BUILD_DRAW_MAX);const keep=new Set(near.map(x=>x.b.uid)); // ==== WORLD ==== W-A1 sticky draw set (no strobe at 160 m / rank 28)
     const liveIds=new Set(builds.map(b=>b.uid));for(const id of this.knownStages.keys())if(!liveIds.has(id))this.knownStages.delete(id);
     for(const {b,d} of near){
       const stage=b.stage??'done';const prev=this.knownStages.get(b.uid);const changed=this.seenWorld&&prev!==stage;
-      const lod=buildLodLevel(d) as BuildLod;
+      const lod=bandLevel(this.meshes.get(b.uid)?.userData.lod as number|undefined,d,[BUILD_LOD_NEAR,BUILD_LOD_MID]) as BuildLod; // ==== WORLD ==== W-A1 LOD hysteresis ±12 % (was buildLodLevel(d))
       let m=this.meshes.get(b.uid);
       // G166: rebuild when stage/mat/kit OR LOD band changes (full ↔ mid ↔ far)
       if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||m.userData.lod!==lod||(lod===0&&m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
