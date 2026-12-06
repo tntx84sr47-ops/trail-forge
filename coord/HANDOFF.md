@@ -732,3 +732,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G207 DONE. npc-greet bank + takeGreetStarted; fauna drainGreetPings → sfx on wave start (WORLD N3 ask). vitest g207. Next: G208.
 
 - 2026-12-06 | Grok | G208 DONE. clampToMinimapEdge + haul chevron/dot on heading-up minimap. vitest g208. Next: G209.
+
+- 2026-12-06 | Grok | G209 DONE. pack-cancel bank; toast.pack_cancelled + horse_summon/ready → eventSound. vitest g209. Next: G210.

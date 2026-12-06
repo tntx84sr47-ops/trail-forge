@@ -22,6 +22,8 @@ export function eventSound(e:GameEvent,tool?:string|null):SoundName|null{
       case 'toast.seasonal':return 'seasonal-chime';
       case 'toast.pack_loaded':return 'pack-load';
       case 'toast.pack_delivered':case 'toast.pack_sold':return 'pack-deliver';
+      case 'toast.pack_cancelled':return 'pack-cancel';
+      case 'toast.horse_summon':case 'toast.horse_ready':return 'horse-snort';
       case 'toast.capture':case 'toast.gathered':case 'toast.gather_cleared':case 'toast.demolished':case 'toast.travel_arrived':case 'toast.level_up':return null;
       default:return 'ui-toast';
     }

@@ -80,5 +80,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 ## Suggested order (studio-driven)
 
 1. ~~Phase B + C (G173–G189)~~ **DONE**  
-2. ~~G190–G208~~ impostors · Dash · harvest · quiet · remote gear · pack · reds · living · bearing · map · phone · audio · near/ready · haul trail · liveops · greet · minimap haul **DONE**  
-3. **Phase D** G209 next polish — next
+2. ~~G190–G209~~ impostors · Dash · harvest · quiet · remote gear · pack · reds · living · travel HUD · audio · liveops · greet · minimap haul **DONE**  
+3. **Phase D** G210 next polish — next
