@@ -33,6 +33,8 @@ function finishTinnik(seed: number) {
     g.tick(0.1);
     for (const e of g.drainEvents()) if (e.type === 'toast') toasts.push((e as { key: string }).key);
   }
+  for (let i = 0; i < 20; i++) g.tick(0.1); // ITEMS I-B1: the piles are physical — let them fly out and land (~1 s)
+  for (const e of g.drainEvents()) if (e.type === 'toast') toasts.push((e as { key: string }).key);
   return { g, a, at, inv0, toasts, go };
 }
 

@@ -42,6 +42,8 @@ function pile(item: string): THREE.Group {
   return g;
 }
 
+const TMP = new THREE.Vector3(); // ITEMS I-B1
+
 export class DropRender {
   private readonly views = new Map<string, THREE.Group>();
   private readonly scene: THREE.Scene;
@@ -58,6 +60,16 @@ export class DropRender {
         v = pile(d.item);
         this.scene.add(v);
         this.views.set(d.id, v);
+      }
+      const pd = d as typeof d & { vx?: number; rest?: boolean };
+      if (pd.vx !== undefined) {
+        // ITEMS I-B1: physical drop — the shared sim (server-authoritative) owns the position; ease toward it between snapshots
+        const far = Math.hypot(v.position.x - d.x, v.position.y - d.y, v.position.z - d.z) > 3 || d.t < 0.05;
+        if (far) v.position.set(d.x, d.y, d.z);
+        else v.position.lerp(TMP.set(d.x, d.y + (pd.rest ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.z), 0.5);
+        v.rotation.y = pd.rest ? time * 0.6 + d.z : v.rotation.y + 0.25;
+        v.scale.setScalar(1);
+        continue;
       }
       const k = Math.min(1, d.t / 0.5);
       const arc = Math.sin(k * Math.PI) * 1.4;
