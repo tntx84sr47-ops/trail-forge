@@ -15,7 +15,7 @@ describe('G185 pack vs saddlebag split', () => {
     expect(canPutInSaddlebag('wood')).toBe(true);
     expect(canPutInSaddlebag('trade_pack')).toBe(false);
 
-    const g = createGame({ seed: 'g185', mapId: 'moontrail' });
+    const g = createGame({ seed: 185, mapId: 'moontrail' });
     const h = tamedHorse(g.state)!;
     ensureHorseAa(h);
     h.summoned = true;
@@ -26,7 +26,7 @@ describe('G185 pack vs saddlebag split', () => {
   });
 
   it('trade pack burden is separate from saddlebag weight', () => {
-    const g = createGame({ seed: 'g185b', mapId: 'moontrail' });
+    const g = createGame({ seed: 1852, mapId: 'moontrail' });
     expect(hasTradePackBurden(g.state)).toBe(false);
     const mk = ensureMarket(g.state);
     mk.packs[g.state.activeId] = {

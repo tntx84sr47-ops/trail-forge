@@ -26,7 +26,7 @@ describe('G192 harvest seasonal market hooks', () => {
   });
 
   it('moontrail harvest window adjusts board rows', () => {
-    const g = createGame({ seed: 'g192', mapId: 'moontrail' });
+    const g = createGame({ seed: 192, mapId: 'moontrail' });
     const v = g.state.villages[0]!;
     const off = marketRows(g.state, v.id, Date.UTC(2026, 0, 1));
     const on = marketRows(g.state, v.id, Date.UTC(2026, 8, 20)); // Sep 20 — moontrail_harvest
