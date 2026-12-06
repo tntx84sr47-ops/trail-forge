@@ -2,7 +2,10 @@
 import { describe, it, expect } from 'vitest';
 import { Hub, type Store } from '../server/world/hub.ts';
 import { preloadRoomPhys } from '../shared/physics/room-phys.ts';
-import { MAX_PHYS_ROOMS } from '../server/world/phys-cap.ts';
+import { MAX_PHYS_ROOMS, MAX_PHYS_WORLDS, worldsFor } from '../server/world/phys-cap.ts';
+import { RoomSim } from '../server/world/room-sim.ts';
+import { MobPhysics } from '../shared/combat/mob-physics.ts';
+import { ensureCombat } from '../shared/combat/mobs.ts';
 
 function memStore(): Store {
   const m = new Map<string, string>();
@@ -85,5 +88,32 @@ describe('C-A4 stage 2: hub physics rooms', () => {
     expect(hub.stats().physRooms).toBe(MAX_PHYS_ROOMS);
     expect(hub.peekSim(codes[codes.length - 1]!)!.mobPhys).toBeNull();
     for (const c of codes) expect(hub.peekSim(c)!.game.state.tickNo).toBeGreaterThan(0); // every room ticks
+  });
+
+  it('stage 3: one Jolt world per room — players sweep into the mob world; it is freed once; replay stays bit-identical', async () => {
+    await preloadRoomPhys();
+    expect(worldsFor({ phys: true, mobPhys: true })).toBe(1);
+    const sim = new RoomSim({ seed: 5, hardcore: true, phys: true, mobPhys: true, record: true, clock0: 1_000_000 });
+    expect(sim.physWorlds).toBe(1);
+    expect(sim.phys!.world).toBe((sim.mobPhys as MobPhysics).physWorld); // the same Jolt world
+    sim.join('dad', { profile: 'adult', char: 'hero' });
+    sim.command('dad', { type: 'move', x: 0.6, z: 1 });
+    for (let i = 0; i < 160; i++) sim.advance(0.05);
+    expect(sim.phys!.stats.ready).toBe(true);
+    expect(sim.phys!.stats.error).toBeNull();
+    expect((sim.mobPhys as MobPhysics).broken).toBe(false);
+    for (const m of ensureCombat(sim.game.state).mobs) expect(Number.isFinite(m.x) && Number.isFinite(m.z)).toBe(true);
+    const r = RoomSim.replay(sim.log!);
+    expect(r.ok).toBe(true);
+    sim.dispose();
+    expect(sim.physWorlds).toBe(0);
+    for (let i = 0; i < 5; i++) sim.advance(0.05); // rules keep running, nothing touches the freed world
+  });
+
+  it(`stage 3 cap counts worlds: ${MAX_PHYS_WORLDS} worlds = ${MAX_PHYS_ROOMS} shared-world rooms`, () => {
+    expect(MAX_PHYS_ROOMS).toBe(MAX_PHYS_WORLDS);
+    expect(worldsFor({ phys: true })).toBe(1);
+    expect(worldsFor({ mobPhys: true })).toBe(1);
+    expect(worldsFor({})).toBe(0);
   });
 });
