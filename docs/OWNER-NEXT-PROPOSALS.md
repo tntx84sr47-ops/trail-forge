@@ -43,7 +43,8 @@ Target stack: Bed → Spot → Action → Score → UI (never invert).
 **Shipped G157:** shaped hand tools (axe/pick/…).  
 **Shipped G161:** worn gear on adult hero body (`cloth_hat` / `hide_vest` / `hide_pants` / `leather_gloves` / `trail_boots` / `ranger_bag`) + more held props (wood/stone/rope/water_skin/…) + tool mesh clones for hero+Adam. Grade tint on buckles.
 
-**Still:** off-hand lantern; finer cloth LODs; Jacqueline/Adam wardrobe gear sockets.
+**Shipped G178:** off-hand night lantern on adult hero (left fist; skips while rifle/gun out).  
+**Still:** finer cloth LODs; Jacqueline/Adam wardrobe gear sockets (G179).
 
 ## 4. Horse as a living mount
 
@@ -74,5 +75,5 @@ Already a **PWA**: Safari → Share → **На экран «Домой»**. `man
 
 ## Suggested order (studio-driven)
 
-1. ~~Phase B + G173–G177~~ **DONE**  
-2. **G178** Off-hand lantern + Jac/Adam gear sockets
+1. ~~Phase B + G173–G178~~ **DONE**  
+2. **G179** Jac/Adam worn gear sockets

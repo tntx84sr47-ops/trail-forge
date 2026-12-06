@@ -673,4 +673,6 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-06 | Grok | G177 DONE. JOIN_MIN_GAP_MS join/create throttle (join_slow); shared/liveops/seasonal-events.ts calendar scaffold. vitest g177. Next: G178 off-hand lantern + Jac/Adam gear.
 
+- 2026-12-06 | Grok | G178 DONE. shaped lantern + hero holdOffhand at night (skip rifle/gun); offhand-lantern.ts. vitest g178. Jac/Adam gear sockets → G179.
+
 - 2026-12-05 | Grok | G155 eye QA PASS (computerUse). Front/side: Λ ridge + gable apex aligned, eaves to ground; inverted-V gone. Shots docs/shots/g155/manual-*-zoom.png.

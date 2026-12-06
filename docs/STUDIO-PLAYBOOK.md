@@ -145,7 +145,8 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 3. ~~G175~~ dialogue duck under story cards **DONE**  
 4. ~~G176~~ rooms / join path hardening **DONE**  
 5. ~~G177~~ seasonal calendar + join throttle **DONE**  
-6. **G178** Off-hand lantern + Jac/Adam gear sockets — next
+6. ~~G178~~ off-hand night lantern (hero) **DONE**  
+7. **G179** Jac/Adam worn gear sockets — next
 
 ---
 

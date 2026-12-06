@@ -284,6 +284,11 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
   tool.position.set(0, -0.04, 0.05);
   armR.elbow.add(tool);
   tool.position.y = -foreLen - 0.02;
+  // G178: off-hand (left) — lantern etc.
+  const offhand = new THREE.Group();
+  offhand.name = 'offhand';
+  armL.elbow.add(offhand);
+  offhand.position.set(0, -foreLen - 0.02, 0.04);
 
   // Legs
   const shorts = look.bottom === 'shorts';
@@ -415,6 +420,13 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
     tool.add(mesh);
   }
 
+  function makeOffhandMesh(kind: string | null) {
+    while (offhand.children.length) offhand.remove(offhand.children[0]!);
+    if (!kind) return;
+    const shaped = shapedToolMesh(kind);
+    if (shaped) offhand.add(shaped);
+  }
+
   function wearGear(
     equipment: Parameters<NonNullable<CharacterRig['wearGear']>>[0],
     grades?: Parameters<NonNullable<CharacterRig['wearGear']>>[1],
@@ -442,6 +454,7 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
     setSlots() {},
     setAnim: (name) => poser.setAnim(name),
     holdTool: makeToolMesh,
+    holdOffhand: makeOffhandMesh,
     wearGear,
     setCarried: (on) => poser.setCarried(on),
     setVisibleBody(v) {

@@ -28,6 +28,8 @@ export interface CharacterRig {
   update(dt: number, camera?: THREE.Camera): void;
   setVisibleBody(visible: boolean): void;
   holdTool(kind: string | null): void;
+  /** G178: off-hand prop (left fist), e.g. trail lantern at night. */
+  holdOffhand?(kind: string | null): void;
   /** G161: show worn equipment meshes on body (adult hero). */
   wearGear?(equipment: Partial<Record<'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag', string | undefined>>, grades?: Partial<Record<'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag', number | undefined>>): void;
   setCarried?(on: boolean): void;

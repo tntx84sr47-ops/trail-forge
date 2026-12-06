@@ -199,6 +199,20 @@ const BUILD: Record<string, () => THREE.Object3D> = {
     g.add(cyl(0.04, 0.04, 0.2, foliage('#a89858'), 0.03, -0.08, 0.05, 8));
     return g;
   },
+  // G178: off-hand trail lantern (left fist) — glass cage + warm ember
+  lantern: () => {
+    const g = new THREE.Group();
+    g.add(cyl(0.018, 0.022, 0.16, wood(DARK_WOOD), 0, -0.02, 0.03, 8)); // handle
+    g.add(box(0.1, 0.02, 0.1, iron(IRON), 0, -0.12, 0.03)); // base
+    g.add(box(0.09, 0.14, 0.09, iron('#6a7078'), 0, -0.2, 0.03)); // frame
+    const glass = box(0.075, 0.12, 0.075, cloth('#f0e0a8'), 0, -0.2, 0.03);
+    (glass.material as THREE.MeshStandardMaterial).emissive = new THREE.Color('#e8a030');
+    (glass.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.55;
+    g.add(glass);
+    g.add(box(0.1, 0.02, 0.1, iron(IRON), 0, -0.28, 0.03)); // roof
+    g.add(cyl(0.012, 0.012, 0.04, iron(STEEL), 0, -0.31, 0.03, 6)); // tip
+    return g;
+  },
 };
 
 const BUILT = new Map<string, THREE.Object3D>();

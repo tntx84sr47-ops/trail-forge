@@ -36,6 +36,7 @@ import {
   type AdamTextures,
 } from './actors/character';
 import { createHeroAdult, disposeRig } from './actors/hero-adult';
+import { OFFHAND_LANTERN, shouldHoldOffhandLantern } from './actors/offhand-lantern';
 import { FaunaView, npcClip } from './actors/fauna';
 import { BuildView } from './world/builds';
 import { ResourceView } from './world/resources';
@@ -941,6 +942,7 @@ function rebuildHero() {
   character.setSlots?.(game.state.player.slots);
   gearPulse = '';
   toolPulse = '';
+  offhandPulse = '';
   scene.add(character.root);
 }
 
@@ -1069,6 +1071,7 @@ let lastFps = 0;
 let last = performance.now();
 let toolPulse = '';
 let gearPulse = '';
+let offhandPulse = '';
 let lastAudioMuted = game.state.audio.muted;
 let lastAudioMaster = game.state.audio.master;
 let lastFrameAt = 0;
@@ -1261,6 +1264,15 @@ function frame(now: number) {
     toolPulse = tool || '';
     character.holdTool(tool);
     adam.holdTool(game.state.companion.helping ? tool : null);
+  }
+  // G178: off-hand lantern at night (adult hero)
+  if (character.holdOffhand) {
+    const wantLantern = shouldHoldOffhandLantern({ timeOfDay: game.state.timeOfDay, rightTool: tool });
+    const nextOff = wantLantern ? OFFHAND_LANTERN : '';
+    if (nextOff !== offhandPulse) {
+      offhandPulse = nextOff;
+      character.holdOffhand(wantLantern ? OFFHAND_LANTERN : null);
+    }
   }
   // G161: worn clothes / bag on the adult hero body
   if (character.wearGear) {
