@@ -39,6 +39,7 @@ import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
+import { recipeShown } from '@shared/craft.ts'; // ==== ITEMS ==== RANGED-1 Hardcore-only recipes
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
@@ -1884,6 +1885,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     panelEl.dataset.dlg = '';
 
     const nodes = RECIPES.filter((r) => {
+      if (!recipeShown(game.state, r)) return false; // ==== ITEMS ==== RANGED-1 broadheads only in Hardcore
       if (craftMapFilter.station !== 'all' && (r.meta?.station ?? 'none') !== craftMapFilter.station)
         return false;
       if (craftMapFilter.cat !== 'all' && recipeCat(r) !== craftMapFilter.cat) return false;
@@ -2241,7 +2243,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       focusRecipeId = null;
       focusScroll = true;
     }
-    const views = RECIPES.map(craftView);
+    const views = RECIPES.filter((r) => recipeShown(game.state, r)).map(craftView); // ==== ITEMS ==== RANGED-1
     const inTab = (v: CraftView) =>
       craftTab === 'all' ? true : craftTab === 'can' ? v.can : recipeCat(v.r) === craftTab;
     // ready first, then closest to ready, locked last

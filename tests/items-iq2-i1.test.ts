@@ -38,7 +38,7 @@ describe('IQ2 I1: catalog rules', () => {
   it('nothing old changed: the 40 original items and 38 original recipes are all still there', () => {
     const OLD_ITEMS = ['axe', 'pick', 'sickle', 'hammer', 'wood', 'stone', 'fiber', 'meat', 'hide', 'scrap', 'plank', 'rope', 'leather', 'ingot', 'cloth', 'saddle', 'ranger_bag', 'trail_boots', 'hide_vest', 'cloth_hat', 'leather_gloves', 'hay'];
     for (const id of OLD_ITEMS) expect(id in ITEMS, id).toBe(true);
-    expect(RECIPES.length).toBe(38 + MATERIALS.length + GEAR_T2.length + 2 + 2 + 1); // + iron rod and sheet (IQ2 stage 2), pack saddle and blanket (IQ3 stage 1), hay (I-H1)
+    expect(RECIPES.length).toBe(38 + MATERIALS.length + GEAR_T2.length + 2 + 2 + 1 + 3); // + iron rod and sheet (IQ2 stage 2), pack saddle and blanket (IQ3 stage 1), hay (I-H1), bow + blunt arrow + arrow (RANGED-1)
   });
 
   it('tier-2 gear is a trade-off, not a straight upgrade', () => {

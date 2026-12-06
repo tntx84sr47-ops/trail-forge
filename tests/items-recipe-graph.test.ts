@@ -50,7 +50,9 @@ describe('I6 recipe graph', () => {
     const bag: Record<string, number> = {};
     for (const r of g.state.inventory) bag[r.id] = (bag[r.id] ?? 0) + r.qty;
     expect(bag).toEqual(STARTER);
-    const src = readdirSync('shared').filter((f) => f.endsWith('.ts')).map((f) => readFileSync(`shared/${f}`, 'utf8')).join('\n');
+    const src = ['shared', 'shared/combat'] // arrows are spent in shared/combat/bow-draw.ts (RANGED-1)
+      .flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(`${d}/${f}`, 'utf8')))
+      .join('\n');
     for (const id of Object.keys(CODE_SINKS)) expect(src.includes(`'${id}'`), id).toBe(true);
   });
   it('docs/ITEMS-GRAPH.md is up to date (node scripts/items-graph.mjs)', () => {

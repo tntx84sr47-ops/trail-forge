@@ -182,6 +182,57 @@
     }
   },
   {
+    "id": "craft_bow",
+    "output": "bow",
+    "qty": 1,
+    "cost": {
+      "wood": 3,
+      "fiber": 4
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 4,
+      "tier": "goods",
+      "unlock": "start",
+      "cat": "tools"
+    }
+  },
+  {
+    "id": "craft_blunt_arrow",
+    "output": "blunt_arrow",
+    "qty": 6,
+    "cost": {
+      "wood": 1,
+      "fiber": 1,
+      "hide": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 2,
+      "tier": "goods",
+      "unlock": "start",
+      "cat": "tools"
+    }
+  },
+  {
+    "id": "craft_arrow",
+    "output": "arrow",
+    "qty": 6,
+    "cost": {
+      "wood": 1,
+      "stone": 1,
+      "fiber": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 2,
+      "tier": "goods",
+      "unlock": "start",
+      "cat": "tools",
+      "mode": "hardcore"
+    }
+  },
+  {
     "id": "craft_hammer",
     "output": "hammer",
     "qty": 1,
