@@ -30,6 +30,12 @@ export function arenaRecords(state: GameState): Record<string, ArenaRecord> {
   return (c.arenas ??= {});
 }
 
+/** CQ4: members who took part in the live fight of each arena (not saved: a fight does not survive a restart). */
+const parts = (state: GameState): Record<string, string[]> =>
+  ((ensureCombat(state) as ReturnType<typeof ensureCombat> & { part?: Record<string, string[]> }).part ??= {});
+const partOf = (state: GameState, id: string): readonly string[] => parts(state)[id] ?? [];
+const inArena = (pos: { x: number; z: number }, a: ArenaDef) => Math.hypot(pos.x - a.x, pos.z - a.z) <= a.radius + ARENA_TRIGGER_MARGIN;
+
 export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
   const c = ensureCombat(state) as ReturnType<typeof ensureCombat> & { clock?: number };
   c.clock = (c.clock ?? 0) + dt;
@@ -46,14 +52,23 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
       if ((present.mode === 'calmed' || present.mode === 'defeated') && r.doneAt === undefined) {
         r.doneAt = c.clock;
         r.wins++;
-        payBoss(state, a, r.wins - 1, players, env, present); // OD-1: loot every finish; coins on rematches (first: via its quest)
+        payBoss(state, a, r.wins - 1, players, env, present, partOf(state, a.id)); // OD-1: loot every finish; coins on rematches (first: via its quest)
+        delete parts(state)[a.id];
+      } else if (r.doneAt === undefined) {
+        // CQ4: who took part (inside the arena while the boss was up) — a member who drops offline mid-fight still gets
+        // the reward of this finish, into their sleeping slice
+        const set = (parts(state)[a.id] ??= []);
+        for (const p of players) if (inArena(p.pos, a) && !set.includes(p.id)) set.push(p.id);
       }
       continue;
     }
     if (r.doneAt !== undefined && c.clock - r.doneAt < REMATCH_SEC) continue;
     const inside = players.filter((p) => Math.hypot(p.pos.x - a.x, p.pos.z - a.z) <= a.radius + ARENA_TRIGGER_MARGIN).length;
     if (!inside) continue;
-    if (spawnBoss(state, a.id, a.x, a.z, env, r.wins, inside)) r.doneAt = undefined; // K5: bar scales with the party
+    if (spawnBoss(state, a.id, a.x, a.z, env, r.wins, inside)) {
+      r.doneAt = undefined; // K5: bar scales with the party
+      delete parts(state)[a.id];
+    }
   }
 }
 
@@ -71,7 +86,7 @@ export function bossTier(a: ArenaDef): number {
  * pays no coins here (its quest step pays them, 80–500); every roll is keyed by the saved finish number (no reroll on
  * reload). Family and Classic get it too: calming a boss is the non-violent way.
  */
-function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnType<typeof playersOf>, env: CombatEnv, at: { x: number; z: number }): void {
+function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnType<typeof playersOf>, env: CombatEnv, at: { x: number; z: number }, took: readonly string[] = []): void {
   const tier = bossTier(a);
   const seed = state.seed ?? 0;
   const reward = bossReward(seed, a.id, index, tier, tier);
@@ -82,8 +97,15 @@ function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnTy
       reward.gear = { id: gp[Math.floor(jobRoll(seed >>> 0, `firstgear:${a.id}`, 0) * gp.length) % gp.length]!, g: reward.grade };
     }
   }
+  // CQ4: a member who took part and is offline now (dropped mid-fight) gets the same reward straight into their sleeping
+  // slice (no pile: nobody walks it for them) — once, since the finish is paid once. Online members must still be inside.
+  for (const pid of took) {
+    if (players.some((p) => p.id === pid) || state.players?.[pid]?.online !== false) continue;
+    if (pid !== state.activeId && !state.slices?.[pid]) continue;
+    grantBossReward(state, pid, reward, []);
+  }
   for (const p of players) {
-    if (Math.hypot(p.pos.x - a.x, p.pos.z - a.z) > a.radius + ARENA_TRIGGER_MARGIN) continue;
+    if (!inArena(p.pos, a)) continue;
     const ev: GameEvent[] = [];
     if (p.id === state.activeId) {
       // LEAD P0-2: this phone's player sees the loot fall out of the boss — materials and gear lie at its spot (walk over to

@@ -115,3 +115,4 @@
 | 2026-12-06 | COMBAT | grounded night prowl (CQ2b-2) | (none; reuse prowl.ts) | — | 0 | READ | Yuka steering (MIT) seek/arrive looked at again: our stop-at-light-edge rule is 20 lines and deterministic |
 | 2026-12-06 | WORLD | horse training curves (skills with diminishing gains) | none needed (exponential approach x += (1-x)·k is the usual form); RPG skill-curve write-ups | n/a | 0 | READ | 60-line module, no dependency |
 | 2026-12-06 | COMBAT | solo balance without companion (CQ3) | (none; own K5 simulator) | — | 0 | READ | no OSS combat-balance simulator fits our deterministic shared rules; kept the 300-line harness |
+| 2026-12-06 | COMBAT | party rewards / reconnect (CQ4-1) | Colyseus (room state, reconnection) | MIT | n/a (server framework) | READ | patterns only (allowReconnection window); our RoomSim already does authority, replay and offline invulnerability |
