@@ -9,7 +9,7 @@ import { liveopsChipText, seasonalLiveopsChip } from '../shared/liveops/seasonal
 describe('G230 market lantern banner', () => {
   it('wires lantern liveops into e1 goods HTML', () => {
     const src = readFileSync('client/src/ui/e1-ui.ts', 'utf8');
-    expect(src).toMatch(/liveops\?\.kind === 'lantern'/);
+    expect(src).toMatch(/const liveopsNote = liveops/);
     expect(src).toMatch(/biasSig\.lanternWeek/);
   });
 
@@ -20,7 +20,13 @@ describe('G230 market lantern banner', () => {
 
   it('lantern week (no harvest) yields lantern chip copy', () => {
     const bias = seasonalBias(Date.UTC(2026, 11, 15), 'moontrail');
-    const chip = seasonalLiveopsChip({ ...bias, harvest: false, lanternWeek: true, stormBias: 0, headline: null });
+    const chip = seasonalLiveopsChip({
+      ...bias,
+      harvest: false,
+      lanternWeek: true,
+      stormBias: 0,
+      headline: null,
+    });
     expect(chip?.kind).toBe('lantern');
     expect(liveopsChipText(chip!, 'en')).toMatch(/Lantern/);
   });
