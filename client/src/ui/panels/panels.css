@@ -549,7 +549,14 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 }
 #mapV2Liveops[hidden] { display: none !important; }
 /* G217: phone — tighter map liveops; sit under season or at season slot when season hidden */
+/* G225: phone — tighter Florida season chip on the same map */
 @media (max-width: 420px) {
+  #mapV2Season {
+    top: 28px;
+    max-width: min(180px, 55%);
+    padding: 3px 8px;
+    font-size: 10px;
+  }
   #mapV2Liveops {
     top: 58px;
     max-width: min(180px, 55%);
