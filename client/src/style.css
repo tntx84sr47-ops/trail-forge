@@ -124,6 +124,11 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
   .bar { height: 13px; }
   .lvl-row { font-size: 11px; }
 }
+/* G515: phone — bar label / value stay legible on short vitals */
+@media (max-width: 420px) {
+  .bar-label { font-size: 8px; left: 6px; }
+  .bar em { font-size: 9px; right: 6px; }
+}
 .top-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 /* G451: phone — top actions stay tappable beside brand */
 @media (max-width: 420px) {
@@ -370,6 +375,15 @@ html, body, #app, #hud, #game-canvas {
   position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   z-index: 9; display: flex; flex-direction: column; gap: 6px; pointer-events: none; align-items: center;
 }
+/* G517: phone — toast stack clears brand / vitals notch */
+@media (max-width: 420px) {
+  .toast-stack {
+    top: max(8px, calc(env(safe-area-inset-top) + 4px));
+    gap: 4px;
+    width: min(360px, 92vw);
+  }
+  .toast-item { font-size: 12px; padding: 7px 12px; max-width: 100%; }
+}
 .toast-item {
   background: rgba(0,0,0,.74); color: var(--ink); padding: 8px 14px; border-radius: 12px;
   border: 1px solid rgba(196,161,90,.35); font: 600 13px Outfit, sans-serif; max-width: min(420px, 86vw);
@@ -440,6 +454,10 @@ html, body, #app, #hud, #game-canvas {
 }
 .panel .cell.picked { outline: 2px solid var(--accent); background: rgba(196,161,90,.18); }
 .inv-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+/* G516: phone — inventory hint compact under panel header */
+@media (max-width: 420px) {
+  .inv-hint { font-size: 11px; margin: 0 0 6px; line-height: 1.25; }
+}
 .inv-hot { margin-top: 10px; justify-content: center; }
 
 .toast {
@@ -601,6 +619,10 @@ html, body, #app, #hud, #game-canvas {
   font-size: 10px; letter-spacing: .06em; color: rgba(238,243,234,.7);
   text-shadow: 0 1px 2px #000; text-transform: uppercase;
 }
+/* G513: phone — minimap tag readable under round map */
+@media (max-width: 420px) {
+  .minimap-tag { font-size: 9px; letter-spacing: .04em; bottom: -4px; }
+}
 
 .tutorial {
   pointer-events: none; position: absolute; z-index: 5;
@@ -627,6 +649,15 @@ html, body, #app, #hud, #game-canvas {
 .tutorial {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   max-width: min(320px, 48vw); z-index: 12;
+}
+/* G514: phone — tutorial hint clears vitals without eating look pad */
+@media (max-width: 420px) {
+  .tutorial {
+    max-width: min(280px, 72vw);
+    font-size: 12px;
+    gap: 4px;
+  }
+  .tutorial .tut-arrow { font-size: 18px; }
 }
 @keyframes tut-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tut-pulse { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }

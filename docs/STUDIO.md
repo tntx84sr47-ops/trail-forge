@@ -355,7 +355,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 321. ~~G510~~ Door/chest presence **DONE**
 322. ~~G511~~ Net/lasso/dart presence **DONE**
 323. ~~G512~~ Build place/complete presence **DONE**
-324. **G513** Next Phase D polish — next
+324. ~~G513~~ Phone minimap-tag CSS **DONE**
+325. ~~G514~~ Phone tutorial CSS **DONE**
+326. ~~G515~~ Phone bar-label CSS **DONE**
+327. ~~G516~~ Phone inv-hint CSS **DONE**
+328. ~~G517~~ Phone toast-stack CSS **DONE**
+329. ~~G518~~ Step presence **DONE**
+330. ~~G519~~ Hit materials presence **DONE**
+331. ~~G520~~ Telegraph presence **DONE**
+332. ~~G521~~ Thunder presence **DONE**
+333. ~~G522~~ Heartbeat presence **DONE**
+334. **G523** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

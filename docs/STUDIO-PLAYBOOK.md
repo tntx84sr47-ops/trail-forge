@@ -464,7 +464,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 321. ~~G510~~ door/chest presence **DONE**  
 322. ~~G511~~ net/lasso/dart presence **DONE**  
 323. ~~G512~~ build place/complete presence **DONE**  
-324. **G513** next Phase D polish — next
+324. ~~G513~~ phone minimap-tag CSS **DONE**  
+325. ~~G514~~ phone tutorial CSS **DONE**  
+326. ~~G515~~ phone bar-label CSS **DONE**  
+327. ~~G516~~ phone inv-hint CSS **DONE**  
+328. ~~G517~~ phone toast-stack CSS **DONE**  
+329. ~~G518~~ step presence **DONE**  
+330. ~~G519~~ hit materials presence **DONE**  
+331. ~~G520~~ telegraph presence **DONE**  
+332. ~~G521~~ thunder presence **DONE**  
+333. ~~G522~~ heartbeat presence **DONE**  
+334. **G523** next Phase D polish — next
 
 ---
 

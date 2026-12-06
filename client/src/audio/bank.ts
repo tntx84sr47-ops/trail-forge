@@ -70,14 +70,14 @@ export function soundPriority(n:SoundName):number {
 }
 export function soundGain(n:SoundName):number {
   // G160: pad/bed/hoof were whisper-quiet under the compressor; raise presence without changing PCM peaks
-  // G345/G480: low-HP heartbeat presence under compressor (still soft)
-  if(n==='low-hp-heartbeat')return .34;
-  // G342/G481: thunder sting presence under compressor
-  if(n==='thunder')return .42;
+  // G345/G480/G522: low-HP heartbeat presence under compressor (still soft)
+  if(n==='low-hp-heartbeat')return .38;
+  // G342/G481/G521: thunder sting presence under compressor
+  if(n==='thunder')return .46;
   // G479: horse dash whoosh presence
   if(n==='horse-dash')return .92;
-  // G299/G478: telegraph stings a notch louder for phone combat readability
-  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .86;
+  // G299/G478/G520: telegraph stings a notch louder for phone combat readability
+  if(n==='tele-circle'||n==='tele-cone'||n==='tele-strip')return .88;
   // G220/G500: haul approach stings a notch above default SFX so near/ready reads on phone
   if(n==='pack-near'||n==='pack-ready')return .94;
   // G235/G489: villager wave hello a bit louder under the compressor (WORLD N3)
@@ -132,10 +132,10 @@ export function soundGain(n:SoundName):number {
   if(n==='land-soft'||n==='swim')return .92;
   // G300: ui-error denial presence (locked/need/bag-full)
   if(n==='ui-error')return .92;
-  // G305: gather hit wood/stone/metal presence (pairs with hit haptic)
-  if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .88;
-  // G306/G461/G462: soft-surface / water hit presence (raised for gather feel)
-  if(n==='hit-grass'||n==='hit-water')return .9;
+  // G305/G519: gather hit wood/stone/metal presence (pairs with hit haptic)
+  if(n==='hit-wood'||n==='hit-stone'||n==='hit-metal')return .9;
+  // G306/G461/G462/G519: soft-surface / water hit presence (above hard materials)
+  if(n==='hit-grass'||n==='hit-water')return .92;
   // G307/G472: station craft cues presence (pairs with craft haptic)
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .92;
   // G314/G497: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
@@ -202,8 +202,8 @@ export function soundGain(n:SoundName):number {
   if(n==='animal-small')return .72;
   // G323: fauna call presence under compressor
   if(n.startsWith('animal-'))return .7;
-  // G324: footstep presence above hoof floor (mounted stays quieter)
-  if(n.startsWith('step-'))return .72;
+  // G324/G518: footstep presence above hoof floor (mounted stays quieter)
+  if(n.startsWith('step-'))return .74;
   // G337: music pads a notch louder under the compressor (leads stay above)
   if(n.startsWith('music-pad-'))return .55;
   // G338: hoof presence under compressor (still below step + living-mount specials)

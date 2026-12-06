@@ -1346,3 +1346,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G511 DONE. net/lasso/dart soundGain 0.9. vitest g511. Next: G512.
 
 - 2026-12-06 | Grok | G512 DONE. build 0.9 / build-complete 0.94. vitest g512. Next: G513.
+
+- 2026-12-06 | Grok | G513 DONE. Phone minimap-tag readable. vitest g513. Next: G514.
+
+- 2026-12-06 | Grok | G514 DONE. Phone tutorial compact. vitest g514. Next: G515.
+
+- 2026-12-06 | Grok | G515 DONE. Phone bar-label/value legible. vitest g515. Next: G516.
+
+- 2026-12-06 | Grok | G516 DONE. Phone inv-hint compact. vitest g516. Next: G517.
+
+- 2026-12-06 | Grok | G517 DONE. Phone toast-stack clears notch. vitest g517. Next: G518.
+
+- 2026-12-06 | Grok | G518 DONE. step-* soundGain 0.74. vitest g518. Next: G519.
+
+- 2026-12-06 | Grok | G519 DONE. hit-wood 0.9 / hit-grass 0.92. vitest g519. Next: G520.
+
+- 2026-12-06 | Grok | G520 DONE. tele stings soundGain 0.88. vitest g520. Next: G521.
+
+- 2026-12-06 | Grok | G521 DONE. thunder soundGain 0.46. vitest g521. Next: G522.
+
+- 2026-12-06 | Grok | G522 DONE. low-hp-heartbeat soundGain 0.38. vitest g522. Next: G523.
