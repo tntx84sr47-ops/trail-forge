@@ -1102,6 +1102,15 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   touch-action: manipulation;
 }
 .tf-fs-tip[hidden] { display: none !important; }
+/* G291: phone — fullscreen tip clears top vitals / near-dock */
+@media (max-width: 420px) {
+  .tf-fs-tip {
+    top: calc(max(6px, env(safe-area-inset-top)) + 44px);
+    max-width: min(200px, 48vw);
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}
 /* G150/G153: ArcheAge mount bar — below toast stack (toasts z~28–70; bar only near horse) */
 .tf-horse-aa {
   pointer-events: auto;

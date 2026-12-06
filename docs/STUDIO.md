@@ -133,7 +133,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 99. ~~G288~~ Eat/drink presence gain **DONE**
 100. ~~G289~~ Demolish presence gain **DONE**
 101. ~~G290~~ Build place presence gain **DONE**
-102. **G291** Next Phase D polish — next
+102. ~~G291~~ Phone fs-tip CSS **DONE**
+103. **G292** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)
