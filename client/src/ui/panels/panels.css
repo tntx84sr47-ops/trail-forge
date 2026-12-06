@@ -2309,3 +2309,6 @@ html[data-input="pad"] .kbd-badge { display: block; }
 @media (min-width: 2200px) and (min-height: 1200px) {
   html[data-desk="1"] #hud { zoom: 2; }
 }
+
+/* LEAD PC input: gamepad focus ring in windows */
+.pad-focus { outline: 3px solid #ffd98a !important; outline-offset: 2px; box-shadow: 0 0 12px rgba(255, 217, 138, 0.7) !important; }

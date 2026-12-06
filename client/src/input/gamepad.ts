@@ -39,6 +39,10 @@ export interface PadFrame {
   pressed: ActionId[];
   released: ActionId[];
   pausePressed: boolean;
+  /** Raw button indices that went down this frame (for menu navigation: D-pad 12..15, A 0, B 1). */
+  edges: number[];
+  /** Left stick as a 4-way direction edge (menu navigation): set only on the frame the stick leaves the centre. */
+  stickDir: 'up' | 'down' | 'left' | 'right' | null;
   /** True when any stick or button is active (to switch the HUD to gamepad mode). */
   active: boolean;
 }
@@ -46,7 +50,7 @@ export interface PadFrame {
 const ACTION_BUTTONS = Object.entries(PAD_BUTTONS) as [ActionId, number][];
 
 /** prev = button states of the previous frame (mutated to the current ones). */
-export function readPad(snap: PadSnapshot, prev: boolean[], dt: number): PadFrame {
+export function readPad(snap: PadSnapshot, prev: boolean[], dt: number, prevStick: { dir: string | null } = { dir: null }): PadFrame {
   const down = (i: number): boolean => {
     const b = snap.buttons[i];
     return !!b && (b.pressed || b.value > 0.5);
@@ -55,6 +59,12 @@ export function readPad(snap: PadSnapshot, prev: boolean[], dt: number): PadFram
   const r = stick(snap.axes[2] ?? 0, snap.axes[3] ?? 0);
   const pressed: ActionId[] = [];
   const released: ActionId[] = [];
+  const edges: number[] = [];
+  for (let i = 0; i <= 15; i++) {
+    const d = down(i);
+    if (d && !prev[100 + i]) edges.push(i);
+    prev[100 + i] = d;
+  }
   for (const [action, idx] of ACTION_BUTTONS) {
     const now = down(idx);
     if (now && !prev[idx]) pressed.push(action);
@@ -64,6 +74,13 @@ export function readPad(snap: PadSnapshot, prev: boolean[], dt: number): PadFram
   const startNow = down(PAD_PAUSE_BUTTON);
   const pausePressed = startNow && !prev[PAD_PAUSE_BUTTON];
   prev[PAD_PAUSE_BUTTON] = startNow;
+  // 4-way direction of the left stick with hysteresis so one push is one step
+  const mag = Math.hypot(l.x, l.y);
+  let dirNow: 'up' | 'down' | 'left' | 'right' | null = null;
+  if (mag > 0.55) dirNow = Math.abs(l.x) > Math.abs(l.y) ? (l.x > 0 ? 'right' : 'left') : l.y > 0 ? 'down' : 'up';
+  const stickDir = dirNow && dirNow !== prevStick.dir ? dirNow : null;
+  if (mag < 0.3) prevStick.dir = null;
+  else if (dirNow) prevStick.dir = dirNow;
   const active = l.x !== 0 || l.y !== 0 || r.x !== 0 || r.y !== 0 || pressed.length > 0 || pausePressed;
   return {
     moveX: l.x,
@@ -73,6 +90,8 @@ export function readPad(snap: PadSnapshot, prev: boolean[], dt: number): PadFram
     pressed,
     released,
     pausePressed,
+    edges,
+    stickDir,
     active,
   };
 }

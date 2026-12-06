@@ -1,6 +1,7 @@
 import { buildLookup, loadBindings, type ActionId, type Bindings } from './bindings.ts';
 import { ActionRouter, type RouterDeps } from './dispatch.ts';
 import { pickPad, readPad } from './gamepad.ts';
+import { PadNav, type Dir } from './pad-nav.ts';
 
 export interface ControlState {
   moveX: number;
@@ -61,6 +62,9 @@ export class DesktopInput {
   private deps: RouterDeps;
   private mode: InputMode = 'touch';
   private padPrev: boolean[] = [];
+  private padStick: { dir: string | null } = { dir: null };
+  private nav = new PadNav();
+  private navPanel: string | null = null;
   private lastPoll = performance.now();
   private lastLockLoss = 0;
   private lastWheel = 0;
@@ -258,12 +262,34 @@ export class DesktopInput {
       this.router.setAnalogMove(0, 0);
       return;
     }
-    const f = readPad(pad, this.padPrev, dt);
+    const f = readPad(pad, this.padPrev, dt, this.padStick);
     if (f.active && this.mode !== 'pad') this.setMode('pad');
     if (this.mode !== 'pad') return;
+    if (f.pausePressed) this.deps.command({ type: 'openPanel', panel: this.deps.panel() ? null : 'pause' });
+    const panel = this.deps.panel();
+    if (panel) {
+      // a window is open: the pad drives its buttons instead of the hero
+      if (panel !== this.navPanel) {
+        this.navPanel = panel;
+        this.nav.reset();
+      }
+      const dirs: Record<number, Dir> = { 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+      for (const e of f.edges) {
+        if (dirs[e]) this.nav.move(dirs[e]!);
+        else if (e === 0) this.nav.activate();
+        else if (e === 1 && !this.nav.close()) this.deps.command({ type: 'openPanel', panel: null });
+        else if (e === 8) {
+          // Back / Share toggles the bag: close whatever is open
+          this.deps.command({ type: 'openPanel', panel: null });
+        }
+      }
+      if (f.stickDir) this.nav.move(f.stickDir);
+      this.router.setAnalogMove(0, 0);
+      return;
+    }
+    this.navPanel = null;
     for (const a of f.pressed) this.router.press(a);
     for (const a of f.released) this.router.release(a);
-    if (f.pausePressed) this.deps.command({ type: 'openPanel', panel: this.deps.panel() ? null : 'pause' });
     this.router.setAnalogMove(f.moveX, f.moveZ);
     this.state.lookDx += f.lookDx;
     this.state.lookDy += f.lookDy;

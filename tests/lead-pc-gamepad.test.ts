@@ -56,3 +56,17 @@ describe('gamepad', () => {
     expect(pickPad(undefined)).toBeNull();
   });
 });
+
+describe('gamepad menu edges', () => {
+  it('reports raw button edges once and a 4-way stick direction once per push', () => {
+    const prev: boolean[] = [];
+    const st = { dir: null as string | null };
+    expect(readPad(snap([0, 0, 0, 0], [13]), prev, 0.016, st).edges).toEqual([13]);
+    expect(readPad(snap([0, 0, 0, 0], [13]), prev, 0.016, st).edges).toEqual([]);
+    expect(readPad(snap([0, 0, 0, 0]), prev, 0.016, st).edges).toEqual([]);
+    expect(readPad(snap([0, 1, 0, 0]), prev, 0.016, st).stickDir).toBe('down');
+    expect(readPad(snap([0, 1, 0, 0]), prev, 0.016, st).stickDir).toBeNull(); // still held: no repeat
+    expect(readPad(snap([0, 0, 0, 0]), prev, 0.016, st).stickDir).toBeNull();
+    expect(readPad(snap([-1, 0, 0, 0]), prev, 0.016, st).stickDir).toBe('left');
+  });
+});

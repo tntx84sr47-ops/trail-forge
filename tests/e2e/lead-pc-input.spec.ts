@@ -273,3 +273,45 @@ test('desktop: the HUD is scaled 1.5x at 1920x1080 (?desk=1) and the phone geome
   expect(await small.evaluate(() => getComputedStyle(document.getElementById('hud')!).zoom)).toBe('1');
   await browser.close();
 });
+
+test('gamepad in a window: D-pad moves the focus ring, right on a slider changes it, B closes', async () => {
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    (window as unknown as { __pad: { axes: number[]; down: number[] } }).__pad = { axes: [0, 0, 0, 0], down: [] };
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => {
+        const p = (window as unknown as { __pad: { axes: number[]; down: number[] } }).__pad;
+        return [{ connected: true, mapping: 'standard', axes: p.axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: p.down.includes(i), value: p.down.includes(i) ? 1 : 0 })) }];
+      },
+    });
+    (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: null });
+  });
+  const press = async (btn: number) => {
+    await page.evaluate((b) => ((window as unknown as { __pad: { down: number[] } }).__pad.down = [b]), btn);
+    await page.waitForTimeout(120);
+    await page.evaluate(() => ((window as unknown as { __pad: { down: number[] } }).__pad.down = []));
+    await page.waitForTimeout(120);
+  };
+  // wake the pad (A in the world = jump) and open the settings window
+  await press(0);
+  await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: 'controls' }));
+  await page.waitForSelector('#cSense');
+  await press(13); // D-pad down: first focus
+  expect(await page.locator('.pad-focus').count()).toBe(1);
+  const before = await page.locator('#cSense').inputValue();
+  const trail: string[] = [];
+  for (let i = 0; i < 30; i++) {
+    if (await page.locator('#cSense.pad-focus').count()) break;
+    trail.push(await page.evaluate(() => { const e = document.querySelector('.pad-focus'); return e ? (e.id || e.textContent || e.tagName).slice(0, 18) : 'none'; }));
+    await press(13);
+  }
+  expect(await page.locator('#cSense.pad-focus').count(), 'slider reached with the D-pad').toBe(1);
+  await press(15); // right: slider up
+  expect(Number(await page.locator('#cSense').inputValue())).toBeGreaterThan(Number(before));
+  await page.screenshot({ path: 'docs/shots/lead-pc-padnav-956x440.png' });
+  await press(1); // B closes
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.state.panel)).toBeNull();
+  await browser.close();
+});
