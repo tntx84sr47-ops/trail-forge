@@ -43,7 +43,7 @@ function load(root:THREE.Group,kind:string,slot:Slot):void{
     if(!root.parent)return;
     const g=clone(gltf.scene);g.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(g);
     const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<.01){slot.failed=true;return;}
-    const holder=new THREE.Group();const scale=meta.height/size.y;g.scale.multiplyScalar(scale);
+    const holder=new THREE.Group();holder.userData.sharedGeo=true;const scale=meta.height/size.y;g.scale.multiplyScalar(scale);
     // Align the longest horizontal axis to the procedural +X direction. Forward sign
     // is an asset-dependent visual check; never infer it from clip names.
     if(size.z>size.x)g.rotation.y+=Math.PI/2;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ResourceNode } from '@shared/index.ts';
 import { loadTreeTemplate } from '../render/glb-forest.ts';
+import { disposeOwnedGeometry } from '../render/dispose.ts';
 import { loadModelKit, modelKitReady, rockGeometry, rockMaterial } from '../render/models.ts';
 import { RESOURCE_DRAW_DIST, RESOURCE_DRAW_MAX } from './lod.ts';
 
@@ -17,6 +18,7 @@ function makeTree(): THREE.Group {
   if (treeTemplates.length) {
     const t = treeTemplates[Math.floor(Math.random() * treeTemplates.length)]!;
     const mesh = new THREE.Mesh(t.geo, t.mat);
+    mesh.userData.sharedGeo = true;
     mesh.castShadow = true;
     mesh.scale.setScalar(1.0);
     g.add(mesh);
@@ -42,6 +44,7 @@ function makeStone(): THREE.Group {
     return g;
   }
   const mesh = new THREE.Mesh(geo, rockMaterial());
+  mesh.userData.sharedGeo = true;
   mesh.scale.setScalar(0.7);
   mesh.castShadow = true;
   g.add(mesh);
@@ -94,6 +97,7 @@ export class ResourceView {
       for (const [id, m] of this.meshes) {
         if (m.userData.fallback) {
           this.group.remove(m);
+        disposeOwnedGeometry(m);
           this.meshes.delete(id);
         }
       }
@@ -135,6 +139,7 @@ export class ResourceView {
     for (const [id, m] of this.meshes) {
       if (!keep.has(id)) {
         this.group.remove(m);
+        disposeOwnedGeometry(m);
         this.meshes.delete(id);
       }
     }

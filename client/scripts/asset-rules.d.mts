@@ -18,11 +18,13 @@ export interface AssetConfig {
   ktx2?: AssetRule[];
   web?: AssetRule[];
   png?: AssetRule[];
+  glb?: AssetRule[];
+  webInPlace?: boolean;
 }
 export type Classified =
   | { op: 'exclude' }
   | { op: 'copy' }
-  | { op: 'ktx2' | 'web' | 'png'; rule: AssetRule; keepOriginal: boolean };
+  | { op: 'ktx2' | 'web' | 'png' | 'glb'; rule: AssetRule; keepOriginal: boolean };
 export function classify(rel: string, config: AssetConfig): Classified;
 export function variant(rel: string, ext: string): string;
 export function targetSize(w: number, h: number, maxPx?: number, multipleOf4?: boolean): [number, number];

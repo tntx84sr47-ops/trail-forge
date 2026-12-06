@@ -773,6 +773,8 @@ html, body, #app, #hud, #game-canvas {
   background: rgba(14,24,18,.92); color: var(--ink); padding: 10px 12px 10px 16px; border-radius: 14px;
   border: 1px solid rgba(196,161,90,.55); font: 600 14px Outfit, sans-serif; animation: toast-in .2s ease-out;
 }
+.pwa-update { bottom: auto; top: calc(10px + env(safe-area-inset-top)); }
+.pwa-update .pwa-update-go { background: #c4a15a; color: #14201a; padding: 0 14px; font-weight: 700; }
 .pwa-hint button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,.12); color: inherit; font-size: 16px; }
 
 .fx-layer { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
