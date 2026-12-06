@@ -45,7 +45,7 @@ export function needsPinFor(state: ParentalState, action: 'hardcore' | 'settings
   return state.profile === 'child';
 }
 
-export function inQuietHours(state: ParentalState, now = new Date()): boolean {
+export function inQuietHours(state: ParentalState, now = new Date(Date.now())): boolean { // Date.now: the room clock (K2 replay stubs it)
   const h = now.getHours();
   const { quietStartHour: a, quietEndHour: b } = state;
   if (a === b) return false;
