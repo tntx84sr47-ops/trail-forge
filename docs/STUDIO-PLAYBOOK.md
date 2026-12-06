@@ -236,7 +236,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 93. ~~G282~~ phone coins CSS **DONE**  
 94. ~~G283~~ build-complete presence gain **DONE**  
 95. ~~G284~~ pickup presence gain **DONE**  
-96. **G285** next Phase D polish — next
+96. ~~G285~~ phone parcel-chip CSS **DONE**  
+97. **G286** next Phase D polish — next
 
 ---
 

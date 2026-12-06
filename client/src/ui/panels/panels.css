@@ -1664,6 +1664,19 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 /* G16 village post / parcels */
 .tf-parcel-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 204px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #8aa4c8; background: #2a3548; color: #e8f0ff; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
 .tf-parcel-chip.waiting { background: #3a4a68; border-color: #c4a15a; }
+/* G285: phone — parcel chip clears look pad / orbs */
+@media (max-width: 420px) {
+  .tf-parcel-chip {
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 13px;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 168px);
+    max-width: min(160px, 42vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 .tf-parcel { pointer-events: auto; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; width: min(560px, 96vw); height: min(420px, calc(100vh - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(8,12,18,.97); border: 1px solid #8aa4c8; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--ink, #eef3ea); font-family: Outfit, system-ui, sans-serif; }
 .tf-parcel-head { flex: none; display: flex; align-items: center; gap: 10px; }
 .tf-parcel-head h3 { margin: 0; font: 600 18px 'Source Serif 4', Georgia, serif; color: #cfe0ff; }
