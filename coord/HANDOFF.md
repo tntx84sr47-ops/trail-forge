@@ -746,3 +746,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G214 DONE. vitest alias three→client/node_modules/three; g179 mesh suites run when client three present. vitest g214. Next: G215.
 
 - 2026-12-06 | Grok | G215 DONE. mapV2Liveops chip on world map (seasonalLiveopsChip + canvas.dataset.liveops). vitest g215. Next: G216.
+
+- 2026-12-06 | Grok | G216 DONE. packApproachSound + pack-near/pack-ready bank; Sfx.sync plays on haul phase enter. vitest g216. Next: G217.

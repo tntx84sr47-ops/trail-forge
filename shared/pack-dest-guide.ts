@@ -130,6 +130,20 @@ export function haulRouteNeedsRefresh(
 }
 
 /**
+ * G216: one-shot approach sting when haul phase first enters near or ready.
+ * travel→near → pack-near; *→ready (first time) → pack-ready; leaving ready/near is silent.
+ */
+export function packApproachSound(
+  prev: PackDestPhase | null,
+  next: PackDestPhase | null,
+): 'pack-near' | 'pack-ready' | null {
+  if (!next || next === 'travel') return null;
+  if (next === 'ready' && prev !== 'ready') return 'pack-ready';
+  if (next === 'near' && prev !== 'near' && prev !== 'ready') return 'pack-near';
+  return null;
+}
+
+/**
  * G208: clamp a minimap point to the disc edge so far haul dests stay as a rim arrow.
  * (mx,my) is already in heading-up screen space; (cx,cy) is the disc center.
  */

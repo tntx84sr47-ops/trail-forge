@@ -56,6 +56,9 @@ export const SOUNDS = {
   'npc-greet':[.28,380,260,.12,[0,3]],
   // G209: abandon haul (soft undo thud)
   'pack-cancel':[.32,180,90,.45],
+  // G216: approach zone / deliver-ready travel fantasy
+  'pack-near':[.36,300,180,.18,[0,5]],
+  'pack-ready':[.48,392,523,.05,[0,4,7]],
 } as const satisfies Record<string,Recipe>;
 export type SoundName=keyof typeof SOUNDS;
 export const SOUND_NAMES=Object.keys(SOUNDS) as SoundName[];
