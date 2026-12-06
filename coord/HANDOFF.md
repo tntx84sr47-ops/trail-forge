@@ -628,6 +628,8 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 
 - 2026-12-05 | Grok | G156 creature silhouettes DONE (owner: рожки да ножки / unrecognizable). Rewrote fauna mammal builder (deer/elk/wolf/fox/boar/rabbit/raccoon…): chest-barrel-rump, neck, snout, ears, swept antlers, jointed thigh+shin+hoof; touched_* reuse same meshes. e2e g156. Suggestions: Murk organic art pass for leaper horns; Quaternius GLB more often; earthworks preview.
 
+- 2026-12-05 | Grok | G156 eye QA PASS ([Visual QA new creature meshes](bc-b38eb6ef-6c0e-5edd-83b4-a5e6f2cc7e3a)). Deer antlers+hooves; wolf/fox canid read; old stick silhouette gone. Tails still conical; body blocky low-poly. Lineup composite caveat. Shots docs/shots/g156/; matrix docs/qa/G156-EYE-QA.md.
+
 - 2026-12-05 | Grok | G157 tools+horse living+gfx ceiling DONE (owner queue: hands sticks, horse systems, AA/Rust gfx, UI/audio proposals). Shaped axe/pick/sickle/lasso/rifle/net/sling; horse HP+saddlebag 8/40kg slows when heavy; Dash→gallop gait; raised fauna/build LOD + high DPR/grass/trees. docs/OWNER-NEXT-PROPOSALS.md for UI/audio/ultra. e2e+vitest g157.
 
 - 2026-12-05 | Grok | G158 HUD declutter DONE (owner: icons/menus/chat/popups junk vs top games). Analysis canvas; gear strip Bag-only (+bag pulse on craft); panel-open hides horse/near/plate/FPS/minimap/hotbar/orbs; #tf-chat-dock 3 lines; FPS only ?perf=1. e2e g158 + g140.
