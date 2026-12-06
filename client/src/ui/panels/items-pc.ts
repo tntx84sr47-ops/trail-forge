@@ -8,6 +8,7 @@
  */
 import type { Game, InvStack } from '@shared/types.ts';
 import { itemTip, type ItemTip } from '@shared/item-tip.ts';
+import { toolSheet } from '@shared/tool-sheet.ts';
 import { contentsOf } from '@shared/container.ts';
 import { gradeName } from './items-art.ts';
 import { L, esc, localToast, nameOf } from './text.ts';
@@ -38,8 +39,11 @@ const KIND: Record<ItemTip['kind'], [string, string]> = {
   res: ['Ресурс', 'Resource'],
 };
 
+/** Tooltip context from the state: tool levels (upgrades) and whether this world fights (Hardcore). */
+export type TipCtx = { level?: number; hardcore?: boolean };
+
 /** Tooltip HTML for one row (exported for tests of the wording). */
-export function tipHtml(row: Pick<InvStack, 'id' | 'qty'> & { g?: number; dur?: number; sg?: string }): string {
+export function tipHtml(row: Pick<InvStack, 'id' | 'qty'> & { g?: number; dur?: number; sg?: string }, ctx: TipCtx = {}): string {
   const t = itemTip(row);
   const lines: string[] = [];
   lines.push(`<b class="n">${esc(nameOf(t.id))}${t.qty > 1 ? ` ×${t.qty}` : ''}</b>`);
@@ -57,6 +61,16 @@ export function tipHtml(row: Pick<InvStack, 'id' | 'qty'> & { g?: number; dur?: 
       .filter(Boolean)
       .join(' · ');
     if (parts) lines.push(parts);
+  }
+  // I-B2 stat sheet: gathering by tool level, condition at every grade, fight stats in this mode
+  if (t.kind === 'tool') {
+    const sh = toolSheet(t.id, { level: ctx.level, g: row.g, sg: row.sg, hardcore: ctx.hardcore });
+    if (sh.gather) lines.push(`${L('Уровень', 'Level')} ${sh.level}: ${L('скорость', 'speed')} ×${sh.gather.speed}${sh.gather.yieldBonus ? ` · ${L('добыча', 'yield')} +${Math.round(sh.gather.yieldBonus * 100)}%` : ''}`);
+    if (sh.durability) lines.push(`<span class="k">${L('Прочность по качеству', 'Condition by quality')}: ${sh.durability.byGrade.join(' / ')}</span>`);
+    if (sh.fight) {
+      const f = sh.fight;
+      lines.push(`${f.kind === 'ranged' ? '🏹' : '⚔'} ${ctx.hardcore ? L('урон', 'damage') : L('успокоение', 'calm')} ${f.hit} · ${L('дальность', 'reach')} ${f.reach} ${L('м', 'm')} · ${f.pace}${L(' с', ' s')}`);
+    }
   }
   if (t.use) {
     const u = t.use;
@@ -141,8 +155,10 @@ export function mountItemsPc(getGame: () => Game): void {
       if (el !== tipEl) {
         const row = rowOf(getGame(), el);
         if (!row) return hideTip();
+        const st = getGame().state;
+        const ctx: TipCtx = { level: (st.toolLevels as Record<string, number | undefined>)[row.id], hardcore: !!st.parental?.hardcoreUnlocked && !st.familyMode };
         tip.innerHTML =
-          tipHtml(row) +
+          tipHtml(row, ctx) +
           (el.matches(CRATE_TILE) ? `<div class="q">${L('Shift+клик или перетащить — вся стопка', 'Shift+click or drag — whole stack')}</div>` : '');
         tipEl = el;
         tip.hidden = false;
