@@ -83,3 +83,4 @@
 | 2026-12-06 | WORLD | horse coats / genetics (WQ3 H1a, for H3 breeding) | equine coat-colour genetics references (Extension / E, Agouti / A loci) | n/a (facts) | 0 | READ | H1a picks coats per archetype. For H3 breeding, E/A loci plus grey/roan/tobiano dominants give bay/black/chestnut/grey/roan/piebald from two parents with simple Mendelian rolls. No library needed; record the loci in the identity |
 
 | 2026-12-06 | COMBAT | dodge feedback (C-B1j) | (pattern) "perfect dodge" feedback as in action games; no library | n/a | 0 | READ | one rules event + one banner line through the existing DungeonBanner; nothing to adopt |
+| 2026-12-06 | ITEMS | stable supplies: which items a stable takes (I-H1) | — (a table of our own HORSE_FODDER and water skin values) | — | 0 new | REJECT (nothing to adopt) | a 2-row lookup over our own data; no library fits |

@@ -86,6 +86,7 @@ export function reach(): Reach {
 export const CODE_SINKS: Record<string, string> = {
   seed_fiber: 'farm plots (sow)',
   feed: 'horses (feed)',
+  hay: 'horses (feed) and stable supplies (I-H1)',
   trade_pack: 'trade runs (deliver for coins)',
   repair_kit: 'repair',
 };

@@ -7,7 +7,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 
 ## Audit
 
-- recipes craftable from the starter bag: 53 of 53
+- recipes craftable from the starter bag: 54 of 54
 - unreachable recipes: none
 - unobtainable ingredients: none
 - dead ends: none
@@ -45,10 +45,11 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_sleeping_bag, craft_tent, craft_canvas, craft_horse_blanket |
 | cloth_hat | start | craft_cloth_hat (4 fiber → 1; none) | — |
 | feed | start | craft_feed (2 fiber + 1 vegetables → 4; none) | horses (feed) |
-| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_seed, craft_farm_plot, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit, craft_thread |
+| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_seed, craft_farm_plot, craft_hay, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit, craft_thread |
 | field_hat | workbench | craft_field_hat (1 canvas + 1 thread → 1; none) | — |
 | flour | start | craft_flour (2 fiber → 2; none) | craft_bread |
 | hammer | start | raw<br>craft_hammer (2 plank + 2 stone → 1; none) | own use |
+| hay | start | craft_hay (4 fiber → 2; none) | horses (feed) and stable supplies (I-H1) |
 | hide | start | raw | craft_leather, craft_hide_vest, craft_trail_boots, craft_ranger_bag, craft_hide_pants, craft_saddle, tool level 4 |
 | hide_pants | start | craft_hide_pants (2 hide + 2 fiber → 1; none) | — |
 | hide_vest | start | craft_hide_vest (3 hide + 2 fiber → 1; none) | — |
