@@ -240,7 +240,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 97. ~~G286~~ phone parcel sheet CSS **DONE**  
 98. ~~G287~~ hurt presence gain **DONE**  
 99. ~~G288~~ eat/drink presence gain **DONE**  
-100. **G289** next Phase D polish — next
+100. ~~G289~~ demolish presence gain **DONE**  
+101. **G290** next Phase D polish — next
 
 ---
 

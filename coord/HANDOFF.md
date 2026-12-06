@@ -896,3 +896,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G287 DONE. hurt soundGain 0.9. vitest g287. Next: G288.
 
 - 2026-12-06 | Grok | G288 DONE. eat/drink soundGain 0.88. vitest g288. Next: G289.
+
+- 2026-12-06 | Grok | G289 DONE. demolish soundGain 0.9. vitest g289. Next: G290.
