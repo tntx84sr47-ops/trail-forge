@@ -104,7 +104,7 @@ This touches quests.ts and data/story, which are outside COMBAT. Proposal only.
 |---|---|---|
 | touched_pike / touched_eel (**done, CQ2-c**: `tactics.ts` roles `ambush` / `skirt`; tests/cq2c-pike-eel.test.ts; the matrix no longer lists them) | both water-only, both strip attacks, the same calm 45 | **pike** = ambush from weed beds: still until you wade close, one fast lunge, then it flees to deep water. **eel** = night only, follows the shoreline, a short shock zone, never lunges. In REAL-1 water the eel is optional (tropical) |
 | boss_murk_guardian / murk_swarm | the same "light scatters it" answer | in grounded worlds both are already absent (step A). In legacy worlds: the guardian needs *crossing* lights (two angles), while the swarm answers smoke |
-| boss_dark_deer / boss_white_elk | the same attacks (antler_sweep, hoof_wave, moon_call) | the elk becomes a grounded calm encounter (stillness and crouching, no moon); the deer keeps the moon pools. Rename the elk's attack ids `bugle` / `stamp` with art and audio |
+| boss_dark_deer / boss_white_elk (**done, CQ2-d**: tests/cq2d-white-elk.test.ts; the matrix no longer lists them) | the same attacks (antler_sweep, hoof_wave, moon_call) | the elk becomes a grounded calm encounter (stillness and crouching, no moon); the deer keeps the moon pools. Rename the elk's attack ids `bugle` / `stamp` with art and audio |
 | boss_captain_soot / boss_soot_murk | the same attack list | captain = nets and walls (grounded); soot_murk = the light rescue (fantasy, legacy only) |
 | mirror_keeper / lost_lights_turtle | two "carry light" puzzles | legacy only; not in REAL-1 |
 
@@ -115,6 +115,23 @@ This touches quests.ts and data/story, which are outside COMBAT. Proposal only.
 - Family and Classic: the same moves cost stamina only; Family loses no health (tested).
 - Dungeons that use them (flooded_shrine, mangrove_maze, sunken_galleon) keep their room lists. Only the behaviour changed.
 - e2e `tests/e2e/cq2c-pike-eel.spec.ts`. Shots `docs/shots/cq2c-pike-956x440.png` (the strip decal at the hero's feet) and `cq2c-eel-956x440.png` (the shock ring around the hero). In both shots the creature itself is hidden behind the hero, and the spot is a meadow, not water.
+
+### CQ2-d as built (White Elk)
+
+- **Attacks**: antler_sweep (cone, phase 1), **bugle** (the rut call, a circle where you stood, phase 1), **stamp** (hooves along a line, phase 2).
+  - The bugle is a light warning: 12 fatigue / 8 health, where moon_call was 28 / 24. A standing player now meets it in the first 20 s.
+  - No moon attack. The Dark Deer keeps antler_sweep / hoof_wave / moon_call and its moon pools.
+- **Stillness** (as before): every member crouching within 7 m calms it 8/s.
+- **New:**
+  - when every member in the arena is crouching, it hesitates and walks at 0.4 × its pace;
+  - a member sprinting within 10 m startles it (a `startle` boss event), and there is no stillness calm for 3 s.
+- It always ends calmed, in Hardcore too. Family loses no health (tested).
+- **Saves:** an old save caught mid-telegraph with `moon_call` / `hoof_wave` drops the unknown attack and walks on (`!cur → approach` in bosses.ts).
+- **Client / art (ChatGPT lane, `coord/inbox-chatgpt.md`):**
+  - `client/src/mobs/boss-recipes.ts` and `data/art-manifest/bosses.json` still list the old elk ids. The boss view falls back to attack style 0 for unknown ids.
+  - tests/b1-bosses.test.ts maps the renamed ids until the art carries them.
+- e2e `tests/e2e/cq2d-white-elk.spec.ts` (Family, real Crouch tap: +26 calm in 3 s).
+  - Shot `docs/shots/cq2d-white-elk-bugle-956x440.png`: the bugle ring around the hero. The elk itself is mostly behind a tree; only its pale legs show.
 
 ## 5. Grounded threats in REAL-1 (no new content, existing defs)
 

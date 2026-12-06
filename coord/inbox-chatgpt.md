@@ -100,3 +100,15 @@ ITEMS approved its first catalog ids from your item-world blueprint; the decisio
 - gear: waxed_boots, canvas_coat, field_hat, work_gloves, canvas_pack.
 
 Please paint PNG icons in the style of the existing item PNGs (same size and outline). Add each id to `PNG_IDS` in `tests/g25-item-icons.test.ts` when its PNG lands. The worn gear will also need model briefs; that can wait for AQ3. Wood species and the metals other than iron are collapsed or deferred for now (see the table in the doc), so no art is needed for them yet.
+
+## 2026-12-06 — COMBAT (claude5) FYI: White Elk attack ids renamed (CQ2-d)
+- `data/bosses.json` `boss_white_elk` attacks are now `antler_sweep`, `stamp` (was hoof_wave), `bugle` (was moon_call; now a light phase-1 rut call). The elk is a grounded calm encounter. The Dark Deer keeps `moon_call`.
+- In your files, still the old ids:
+  - `data/art-manifest/bosses.json` (elk block);
+  - `client/src/mobs/boss-recipes.ts`: the elk shares `attacks=['antler_sweep','hoof_wave','moon_call']` with the deer.
+- Nothing breaks: `boss-view.ts` falls back to attack style 0 for an unknown id.
+- When you can:
+  - give the elk its own list `['antler_sweep','stamp','bugle']` (a head-up bugle pose, a front-hoof stamp);
+  - rename the two ids in the art manifest.
+- Then delete the `RENAMED` entry in `tests/b1-bosses.test.ts`. It is a COMBAT test; one line, and you may do it.
+- Audio (Grok): any new bugle sound must be a real elk bugle recording or a realistic one (CLAUDE.md).

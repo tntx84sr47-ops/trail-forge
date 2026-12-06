@@ -88,8 +88,8 @@ encounter winding up or striking in the same tick. "Waited" = time some creature
 |  | H | 1 | calmed | 166.8 s | antler_sweep 6 | 5 | 0 | — | 1 | — | 173 / 1 |
 | boss_squall | F | 1 | calmed | 46.7 s | wing_gust 4 | 4 | 0 | — | 1 | — | 0 |
 |  | H | 1 | defeated | 166.6 s | wing_gust 6 | 5 | 0 | — | 1 | — | 173 / 1 |
-| boss_white_elk | F | 1 | calmed | 29.6 s | antler_sweep 4 | 4 | 0 | — | 1 | — | 0 |
-|  | H | 1 | calmed | 146.9 s | antler_sweep 6 | 5 | 0 | — | 1 | — | 173 / 1 |
+| boss_white_elk | F | 1 | calmed | 29.6 s | antler_sweep 3, bugle 2 | 4 | 0 | — | 1 | — | 0 |
+|  | H | 1 | calmed | 147.3 s | antler_sweep 3, bugle 3 | 6 | 0 | — | 1 | — | 173 / 1 |
 | boss_mirror_keeper | F | 1 | calmed | 15.8 s | — | 0 | 0 | — | 0 | — | 0 |
 |  | H | 1 | defeated | 15.8 s | — | 0 | 0 | — | 0 | — | 0 / 0 |
 | boss_lost_lights_turtle | F | 1 | calmed | 9.1 s | — | 0 | 0 | — | 0 | — | 0 |
@@ -101,6 +101,5 @@ Fingerprint = kind, role or driver, attacks seen, flee / stagger / sleep seen, p
 
 - murk_guardian, murk_swarm
 - boss_captain_soot, boss_soot_murk
-- boss_dark_deer, boss_white_elk
 - boss_mirror_keeper, boss_lost_lights_turtle
 

@@ -792,7 +792,7 @@
      "fromPhase": 1
     },
     {
-     "id": "hoof_wave",
+     "id": "stamp",
      "shape": "strip",
      "radius": 2.3,
      "length": 7.4,
@@ -806,21 +806,21 @@
      "fromPhase": 2
     },
     {
-     "id": "moon_call",
+     "id": "bugle",
      "shape": "circle",
      "radius": 3.7,
      "length": 7.4,
      "angle": 1.4,
      "range": 5.2,
-     "fatigue": 28,
-     "dmg": 24,
+     "fatigue": 12,
+     "dmg": 8,
      "tele": 1.8,
      "teleHC": 0.9,
      "recover": 1.5,
-     "fromPhase": 3
+     "fromPhase": 1
     }
    ],
-   "notes": "Mountain guardian; calm, never slain."
+   "notes": "Mountain guardian; calm, never slain. CQ2-d grounded: antler sweep, stamp, bugle (no moon); hesitates when all crouch, a sprinter startles it. The bugle is its first, light warning (phase 1)."
   },
   {
    "id": "boss_mirror_keeper",
