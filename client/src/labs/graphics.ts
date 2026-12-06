@@ -32,9 +32,9 @@ export async function mountGraphicsLab(){
  document.body.append(panel);const button=(t:string,f:()=>void)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;panel.append(b);return b;};
  let ms:number[]=[],last=0,labelAt=0,revision=0,tour=false,tourStart=0,tourElapsed=0;
  function reset(){ms=[];last=0;revision++;}
- const toggle=button('After',()=>{after=!after;toggle.textContent=after?'After':'Before';ctx.enabled=after;nextGraphics.value=after?1:0;if(after){gfx.dispose();gfx=new GraphicsArt(ctx);}reset();});
- button('Next view',()=>{idx=(idx+1)%spots.length;tourStart=0;reset();});
- const tourButton=button('Tour: off',()=>{tour=!tour;tourStart=0;tourElapsed=0;tourButton.textContent=tour?'Tour: on':'Tour: off';reset();});button('Day/night',()=>{night=!night;reset();});button('Rain/clear',()=>{weather=weather==='rain'?'clear':'rain';reset();});const status=document.createElement('span');panel.append(status);
+ const toggle=button('After',()=>{after=!after;toggle.textContent=after?'After':'Before';ctx.enabled=after;nextGraphics.value=after?1:0;if(after){gfx.dispose();gfx=new GraphicsArt(ctx);}tourStart=0;tourElapsed=0;reset();});
+ button('Next view',()=>{idx=(idx+1)%spots.length;tourStart=0;tourElapsed=0;reset();});
+ const tourButton=button('Tour: off',()=>{tour=!tour;tourStart=0;tourElapsed=0;tourButton.textContent=tour?'Tour: on':'Tour: off';reset();});button('Day/night',()=>{night=!night;tourStart=0;tourElapsed=0;reset();});button('Rain/clear',()=>{weather=weather==='rain'?'clear':'rain';tourStart=0;tourElapsed=0;reset();});const status=document.createElement('span');panel.append(status);
  function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,art.tiers.medium.dpr));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();}
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;setGrassFade(52,77);resize();addEventListener('resize',resize);
  function frame(now:number){if(last&&now>last){ms.push(now-last);if(ms.length>180)ms.shift();}last=now;const anchor=spots[idx]!;

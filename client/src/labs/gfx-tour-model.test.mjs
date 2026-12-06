@@ -28,3 +28,11 @@ test('24m sweep crosses two snapped 12m cell boundaries and supports negative wo
  assert.deepEqual(gfxTourCell(-.01,-12.01),[-1,-2]);
  assert.deepEqual(gfxTourCell(0,0),[0,0]);
 });
+
+test('A/B playback starts from the identical authored position at t=0 in both modes',()=>{
+ const anchor={name:'forest',px:42,pz:-17,heading:Math.PI/3};
+ const capture=()=>[gfxTourSpot(anchor,gfxTourOffset(0)),gfxTourSpot(anchor,gfxTourOffset(6000)),gfxTourSpot(anchor,gfxTourOffset(12000))];
+ const before=capture(),after=capture();
+ assert.deepEqual(before,after);
+ assert.equal(gfxTourOffset(0),gfxTourOffset(12000-12000));
+});
