@@ -147,7 +147,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 4. ~~G193~~ quiet-hours soft-cap + presence pass 2 **DONE**  
 5. ~~G194~~ remote hero wearGear sync (slice wardrobe) **DONE**  
 6. ~~G195~~ trade-pack burden chip on mount HUD **DONE**  
-7. **G196** next Phase D polish — next
+7. ~~G196~~ red-test cleanup **DONE**  
+8. **G197** living-mount warn HUD — next
 
 ---
 

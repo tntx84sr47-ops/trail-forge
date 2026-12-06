@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
-import { AA_HORSE, aaRideMul, canHorseDash, ensureHorseAa } from '../shared/horse-aa.ts';
+import { AA_HORSE, aaRideMul, canHorseDash, ensureHorseAa, horseLivingMul } from '../shared/horse-aa.ts';
 
 describe('G150 ArcheAge horse', () => {
   it('follow mode walks the horse toward the player; stay does not', () => {
@@ -31,6 +31,9 @@ describe('G150 ArcheAge horse', () => {
     const g = createGame({ seed: 22 });
     const h = g.state.horses.find((x) => x.tamed)!;
     ensureHorseAa(h);
+    // G168 living mul: fill vitals so the Dash mul assertion is not starved
+    h.hunger = h.maxHunger!;
+    h.stamina = h.maxStamina!;
     g.state.player.position.x = h.x;
     g.state.player.position.z = h.z;
     g.command({ type: 'mount' });
@@ -40,7 +43,11 @@ describe('G150 ArcheAge horse', () => {
     expect(canHorseDash(g.state).ok).toBe(true);
     g.command({ type: 'horseDash' });
     expect(h.dashT).toBeGreaterThan(4);
-    expect(aaRideMul(g.state)).toBeCloseTo(AA_HORSE.rideMul * AA_HORSE.dashMul, 5);
+    // Dash spends stamina up front → living mul dips; still get the Dash boost
+    expect(aaRideMul(g.state)).toBeCloseTo(
+      AA_HORSE.rideMul * AA_HORSE.dashMul * horseLivingMul(h),
+      5,
+    );
     expect(canHorseDash(g.state).ok).toBe(false);
   });
 

@@ -38,7 +38,8 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 4. ~~G193~~ Quiet-hours soft-cap + presence pass 2 **DONE**
 5. ~~G194~~ Remote hero wearGear sync (slice wardrobe) **DONE**
 6. ~~G195~~ Trade-pack burden chip on mount HUD **DONE**
-7. **G196** Next Phase D polish — next
+7. ~~G196~~ Red-test cleanup (kid toasts, Dash living mul, hub PIN gap, craft bed, raccoon budget, ITEMS-GRAPH) **DONE**
+8. **G197** Living-mount warn HUD (hunger/stamina low chips) — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

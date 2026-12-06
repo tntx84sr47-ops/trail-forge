@@ -9,7 +9,7 @@ import {
 
 describe('G195 trade-pack burden HUD', () => {
   it('returns null without a pack and a chip when loaded', () => {
-    const g = createGame({ seed: 'g195', mapId: 'moontrail' });
+    const g = createGame({ seed: 195, mapId: 'moontrail' });
     expect(packBurdenHud(g.state)).toBeNull();
     expect(hasTradePackBurden(g.state)).toBe(false);
 
@@ -31,7 +31,7 @@ describe('G195 trade-pack burden HUD', () => {
   });
 
   it('shows ellipsis when destination is open', () => {
-    const g = createGame({ seed: 'g195b', mapId: 'moontrail' });
+    const g = createGame({ seed: 1952, mapId: 'moontrail' });
     ensureMarket(g.state).packs[g.state.activeId] = {
       uid: 'K_open',
       key: 'wood',
