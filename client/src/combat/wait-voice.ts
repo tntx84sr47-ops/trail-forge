@@ -10,6 +10,15 @@ export const WAIT_VOICE: Record<string, { family: string; hardcore: string }> = 
   touched_wolf: { family: 'touched_wolf_breath', hardcore: 'touched_wolf_growl' },
   touched_boar: { family: 'touched_boar_snort', hardcore: 'touched_boar_snort' },
   artel_thug: { family: 'artel_thug_gear', hardcore: 'artel_thug_gear' },
+  // C-B1i: the melee pack mobs, each with its own existing sound
+  mist_wisp: { family: 'mist_wisp_breath', hardcore: 'mist_wisp_breath' },
+  murk_slug: { family: 'murk_slug_slurp', hardcore: 'murk_slug_slurp' },
+  touched_raven: { family: 'touched_raven_caw', hardcore: 'touched_raven_caw' },
+  touched_raccoon: { family: 'touched_raccoon_chitter', hardcore: 'touched_raccoon_chitter' },
+  cave_bat: { family: 'cave_bat_click', hardcore: 'cave_bat_click' },
+  ore_beetle: { family: 'ore_beetle_chirrup', hardcore: 'ore_beetle_chirrup' },
+  harvestman_spider: { family: 'harvestman_spider_feet', hardcore: 'harvestman_spider_feet' },
+  artel_scout: { family: 'artel_scout_gear', hardcore: 'artel_scout_gear' },
 };
 /** Volume of a waiting sound relative to the voice's own gain. */
 export const WAIT_GAIN = 0.55;
