@@ -1,4 +1,4 @@
-# CQ3 — solo balance without Jacqueline (owner clarification, 2026-12-06)
+# Solo balance without Jacqueline (owner clarification, 2026-12-06; was "CQ3", renamed: QA.md CQ3 is gear diversity with ITEMS)
 
 Owner (coord/QA.md): Jacqueline becomes optional, a player-created companion. *"ITEMS/COMBAT check solo balance and quest/reward parity."*
 
