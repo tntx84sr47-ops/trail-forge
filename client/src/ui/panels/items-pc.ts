@@ -1,0 +1,257 @@
+/**
+ * ITEMS I-A3 — PC / mouse layer over the item panels (touch unchanged: every handler checks pointerType === 'mouse').
+ * - Hover tooltip with full stats on bag cells (data-inv), gear slots (data-gear) and crate tiles (data-w1-*): kind, weight
+ *   each / total, grade and condition, gear armour / warmth / bag slots, food effect, and what a right click does.
+ * - Right click on a bag cell: quick use — eat / drink / heal, wear, or put a tool on the first free hotbar slot.
+ * - Crate (crate-ui.ts): Shift + click moves the whole stack; drag a tile to the other column to move the whole stack.
+ * Reads only the replicated state and sends the same commands the buttons send. Mounted from items-ui.ts (no hot-file lines).
+ */
+import type { Game, InvStack } from '@shared/types.ts';
+import { itemTip, type ItemTip } from '@shared/item-tip.ts';
+import { contentsOf } from '@shared/container.ts';
+import { gradeName } from './items-art.ts';
+import { L, esc, localToast, nameOf } from './text.ts';
+
+const CSS = `
+#tf-tip { position: fixed; z-index: 60; pointer-events: none; max-width: 260px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(10,14,20,.96); border: 1px solid rgba(255,255,255,.22); color: #eef3ea; font: 500 13px/1.35 Outfit, system-ui, sans-serif;
+  box-shadow: 0 6px 20px rgba(0,0,0,.55); }
+#tf-tip b.n { display: block; font-size: 14px; color: #ffe2a0; margin-bottom: 2px; }
+#tf-tip .k { color: #a8b4c4; }
+#tf-tip .warn { color: #ffb070; } #tf-tip .bad { color: #ff8a80; }
+#tf-tip .q { margin-top: 4px; color: #9ec2ff; font-size: 12px; }
+.tf-drag-ghost { position: fixed; z-index: 61; pointer-events: none; opacity: .85; transform: translate(-50%, -50%) scale(.9); }
+`;
+
+function ensureCss(): void {
+  if (document.getElementById('tf-pc-css')) return;
+  const st = document.createElement('style');
+  st.id = 'tf-pc-css';
+  st.textContent = CSS;
+  document.head.append(st);
+}
+
+const KIND: Record<ItemTip['kind'], [string, string]> = {
+  gear: ['Снаряжение', 'Gear'],
+  tool: ['Инструмент', 'Tool'],
+  food: ['Еда и лечение', 'Food & healing'],
+  res: ['Ресурс', 'Resource'],
+};
+
+/** Tooltip HTML for one row (exported for tests of the wording). */
+export function tipHtml(row: Pick<InvStack, 'id' | 'qty'> & { g?: number; dur?: number; sg?: string }): string {
+  const t = itemTip(row);
+  const lines: string[] = [];
+  lines.push(`<b class="n">${esc(nameOf(t.id))}${t.qty > 1 ? ` ×${t.qty}` : ''}</b>`);
+  lines.push(`<span class="k">${esc(L(...KIND[t.kind]))}</span>`);
+  lines.push(`${L('Вес', 'Weight')}: ${t.unitKg} ${L('кг', 'kg')}${t.qty > 1 ? ` · ${L('всего', 'total')} ${t.totalKg} ${L('кг', 'kg')}` : ''}`);
+  if (t.grade !== null) lines.push(`${L('Качество', 'Quality')}: ${esc(gradeName(t.grade))}`);
+  if (t.dur !== null && t.max) {
+    const cls = t.wear === 'broken' ? 'bad' : t.wear === 'ok' ? '' : 'warn';
+    const txt = t.wear === 'broken' ? L('сломано — можно починить', 'broken — can be repaired') : `${Math.round(t.dur)}/${t.max}`;
+    lines.push(`<span class="${cls}">${L('Прочность', 'Condition')}: ${txt}</span>`);
+  }
+  if (t.gear) {
+    const g = t.gear;
+    const parts = [g.armor ? `🛡 ${g.armor}%` : '', g.warmth ? `🔥 +${g.warmth}` : '', g.bagSlots ? `🎒 +${g.bagSlots}` : '', g.mobility ? `🏃 ${g.mobility > 0 ? '+' : ''}${g.mobility}` : '']
+      .filter(Boolean)
+      .join(' · ');
+    if (parts) lines.push(parts);
+  }
+  if (t.use) {
+    const u = t.use;
+    const parts = [u.hunger ? `🍖 +${u.hunger}` : '', u.thirst ? `💧 +${u.thirst}` : '', u.hp ? `❤ +${u.hp}` : ''].filter(Boolean).join(' · ');
+    if (parts) lines.push(parts);
+  }
+  const quick =
+    t.quick === 'use'
+      ? L('ПКМ — использовать', 'Right click — use')
+      : t.quick === 'equip'
+        ? L('ПКМ — надеть', 'Right click — wear')
+        : t.quick === 'hotbar'
+          ? L('ПКМ — на панель быстрого доступа', 'Right click — to the hotbar')
+          : '';
+  if (quick) lines.push(`<div class="q">${quick}</div>`);
+  return lines.join('<br>').replace(/<br><div/g, '<div');
+}
+
+type Row = Pick<InvStack, 'id' | 'qty'> & { g?: number; dur?: number; sg?: string; uid?: string };
+
+/** The row a hovered element stands for, from the replicated state. */
+function rowOf(g: Game, el: HTMLElement): Row | null {
+  const st = g.state;
+  if (el.dataset.inv !== undefined) return st.inventory[Number(el.dataset.inv)] ?? null;
+  if (el.dataset.gear !== undefined) {
+    const sl = el.dataset.gear as keyof NonNullable<typeof st.equipment>;
+    const id = st.equipment?.[sl];
+    if (!id) return null;
+    const q = (st as { equipQ?: Record<string, { g?: number; dur?: number; sg?: string }> }).equipQ?.[sl as string] ?? {};
+    return { id, qty: 1, ...q };
+  }
+  const putu = el.dataset.w1Putu;
+  if (putu) return st.inventory.find((r) => r.uid === putu) ?? null;
+  const takeu = el.dataset.w1Takeu;
+  if (takeu) {
+    for (const b of st.builds) {
+      const r = contentsOf(b).find((x) => x.uid === takeu);
+      if (r) return r;
+    }
+    return null;
+  }
+  const id = el.dataset.w1Put ?? el.dataset.w1Take;
+  if (id) return { id: id as Row['id'], qty: Number(el.querySelector('b')?.textContent) || 1 };
+  return null;
+}
+
+const TIP_SEL = '[data-inv],[data-gear],[data-w1-put],[data-w1-take],[data-w1-putu],[data-w1-takeu]';
+const CRATE_TILE = '[data-w1-put],[data-w1-take],[data-w1-putu],[data-w1-takeu]';
+
+/** One tile of the crate sheet moved as a whole stack: switch "per tap" to All, tap, switch back. */
+function moveAll(tile: HTMLElement): void {
+  const sheet = tile.closest('#w1-crate');
+  if (!sheet) return;
+  const prev = (sheet.querySelector('.w1-q.on') as HTMLElement | null)?.dataset.w1Qty ?? '1';
+  (sheet.querySelector('[data-w1-qty="all"]') as HTMLElement | null)?.click();
+  shiftPass = true;
+  tile.click();
+  shiftPass = false;
+  setTimeout(() => (document.querySelector(`#w1-crate [data-w1-qty="${prev}"]`) as HTMLElement | null)?.click(), 0);
+}
+let shiftPass = false;
+
+export function mountItemsPc(getGame: () => Game): void {
+  if (typeof document === 'undefined' || document.getElementById('tf-tip')) return;
+  ensureCss();
+  const tip = document.createElement('div');
+  tip.id = 'tf-tip';
+  tip.hidden = true;
+  document.body.append(tip);
+  let tipEl: HTMLElement | null = null;
+
+  const hideTip = () => {
+    tip.hidden = true;
+    tipEl = null;
+  };
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse' || drag) return void (drag ? null : hideTip());
+      const el = (e.target as HTMLElement | null)?.closest?.(TIP_SEL) as HTMLElement | null;
+      if (!el) return hideTip();
+      if (el !== tipEl) {
+        const row = rowOf(getGame(), el);
+        if (!row) return hideTip();
+        tip.innerHTML =
+          tipHtml(row) +
+          (el.matches(CRATE_TILE) ? `<div class="q">${L('Shift+клик или перетащить — вся стопка', 'Shift+click or drag — whole stack')}</div>` : '');
+        tipEl = el;
+        tip.hidden = false;
+      }
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const x = e.clientX + 16 + w > innerWidth ? e.clientX - 12 - w : e.clientX + 16;
+      const y = e.clientY + 16 + h > innerHeight ? e.clientY - 12 - h : e.clientY + 16;
+      tip.style.left = `${Math.max(4, x)}px`;
+      tip.style.top = `${Math.max(4, y)}px`;
+    },
+    true,
+  );
+  document.addEventListener('pointerdown', hideTip, true);
+  document.addEventListener('scroll', hideTip, true);
+
+  // right click: quick use from the bag
+  document.addEventListener(
+    'contextmenu',
+    (e) => {
+      const el = (e.target as HTMLElement | null)?.closest?.('[data-inv]') as HTMLElement | null;
+      if (!el) return;
+      e.preventDefault();
+      const g = getGame();
+      const row = g.state.inventory[Number(el.dataset.inv)];
+      if (!row) return;
+      const t = itemTip(row);
+      if (t.quick === 'use') g.command({ type: 'useItem', itemId: row.id } as never);
+      else if (t.quick === 'equip') g.command({ type: 'equip', itemId: row.id } as never);
+      else if (t.quick === 'hotbar') {
+        const hb = g.state.hotbar;
+        if (hb.includes(row.id as never)) return localToast(L('Уже на панели', 'Already on the hotbar'));
+        const free = hb.findIndex((x) => !x);
+        if (free < 0) return localToast(L('Панель занята: перетащите или выберите слот в карточке', 'Hotbar is full: pick a slot in the card'));
+        g.command({ type: 'setHotbarItem', slot: free, itemId: row.id } as never);
+      } else return;
+      hideTip();
+      window.dispatchEvent(new CustomEvent('tf:items-pc', { detail: { op: t.quick, id: row.id } }));
+    },
+    true,
+  );
+
+  // crate: Shift + click = whole stack
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (shiftPass || !e.shiftKey || suppressClick) return;
+      const tile = (e.target as HTMLElement | null)?.closest?.(CRATE_TILE) as HTMLElement | null;
+      if (!tile || !tile.closest('#w1-crate')) return;
+      e.stopPropagation();
+      e.preventDefault();
+      moveAll(tile);
+    },
+    true,
+  );
+
+  // crate: drag a tile to the other column = whole stack
+  let drag: { tile: HTMLElement; col: Element | null; x: number; y: number; ghost: HTMLElement | null; id: number } | null = null;
+  let suppressClick = false;
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const tile = (e.target as HTMLElement | null)?.closest?.(CRATE_TILE) as HTMLElement | null;
+      if (!tile || !tile.closest('#w1-crate')) return;
+      drag = { tile, col: tile.closest('.w1-col'), x: e.clientX, y: e.clientY, ghost: null, id: e.pointerId };
+    },
+    true,
+  );
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      if (!drag.ghost) {
+        drag.ghost = drag.tile.cloneNode(true) as HTMLElement;
+        drag.ghost.classList.add('tf-drag-ghost');
+        drag.ghost.style.width = `${drag.tile.offsetWidth}px`;
+        document.body.append(drag.ghost);
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+    },
+    true,
+  );
+  document.addEventListener(
+    'pointerup',
+    (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      if (!d.ghost) return;
+      d.ghost.remove();
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.w1-col');
+      if (over && d.col && over !== d.col && d.tile.isConnected) moveAll(d.tile);
+      suppressClick = true; // the click that ends the drag is not a tap
+      setTimeout(() => (suppressClick = false), 0);
+    },
+    true,
+  );
+  // the click that ends a drag is not a tap
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (suppressClick && !shiftPass && (e.target as HTMLElement | null)?.closest?.('#w1-crate')) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true,
+  );
+}

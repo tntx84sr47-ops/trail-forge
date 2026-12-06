@@ -21,6 +21,7 @@ import { CROP_HP, CROP_HUNGER, CROP_HUNGER_MULT, CROP_ITEM, FERTILIZER, fertTarg
 import { esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
+import { mountItemsPc } from './items-pc.ts';
 import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
 
 export { itemIcon } from './items-art.ts';
@@ -274,6 +275,7 @@ function oddsHtml(st: GameState): string {
 
 export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   ensureItemsCss();
+  mountItemsPc(getGame); // I-A3 PC layer: hover tooltips, right-click quick use, crate shift-click / drag (mouse only)
   ensureItemsCss('items-ui-css', CSS + REPAIR_CSS);
   const ov = document.createElement('div');
   ov.id = 'itemsOv';
