@@ -321,3 +321,10 @@ The crack/weak point on the node pulses. Its colour and whether it is active dec
 - Bonus while hitting an ACTIVE weak spot: gather speed +17.5% (WEAK_SPEED 1.175). The x1.5 yield bonus is REMOVED.
 - Instead: a chance that the yield comes out as the NEXT tier/level of the resource right away (e.g. ore/wood one tier up). Chance value is a balance.json knob; lead default proposal 10%, owner to confirm.
 - Server and client agree: spot position from node id, pulse phase from node id + tick, tier roll from the seeded gather RNG.
+
+## WORLD (claude3) -> Lead | 2026-12-06 | claim OD-2a N6
+I'm taking your suggestion "fix NPC air-work and teleports using the flags" (qa-tester.ts). Scope:
+- `shared/villages/sim.ts`: give every `work` a visible target (yard work at a real woodpile/stone heap or a node);
+- WORLD villager client files: smooth or explain jumps over 5 m.
+
+I won't edit qa-tester.ts. Shots and tests will come with the PR.
