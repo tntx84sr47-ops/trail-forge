@@ -365,7 +365,17 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 331. ~~G520~~ Telegraph presence **DONE**
 332. ~~G521~~ Thunder presence **DONE**
 333. ~~G522~~ Heartbeat presence **DONE**
-334. **G523** Next Phase D polish — next
+334. ~~G523~~ Phone chip.tiny CSS **DONE**
+335. ~~G524~~ Phone rotate-card CSS **DONE**
+336. ~~G525~~ Phone recipe-row CSS **DONE**
+337. ~~G526~~ Phone menu-row CSS **DONE**
+338. ~~G527~~ Phone hint-line CSS **DONE**
+339. ~~G528~~ Hoof presence **DONE**
+340. ~~G529~~ Pickup/build presence **DONE**
+341. ~~G530~~ Music lead presence **DONE**
+342. ~~G531~~ Roof/village presence **DONE**
+343. ~~G532~~ Horse floor presence **DONE**
+344. **G533** Next Phase D polish — next
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

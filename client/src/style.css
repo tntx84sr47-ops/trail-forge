@@ -151,6 +151,10 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 .icon-btn { width: 48px; font-size: 20px; }
 .chip.tiny { padding: 0 10px; min-width: 44px; }
 .chip.tiny[data-act="fs"].on { background: rgba(196,161,90,.45); border-color: rgba(230,196,110,.9); color: #fff7e0; }
+/* G523: phone — tiny chips stay thumb-tall beside brand */
+@media (max-width: 420px) {
+  .chip.tiny { min-height: 44px; padding: 0 8px; font-size: 12px; }
+}
 
 /* Portrait phones: force landscape play */
 .rotate-gate {
@@ -163,6 +167,12 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
   text-align: center; color: var(--ink); padding: 24px; max-width: 280px;
 }
 .rotate-card p { margin: 16px 0 0; font-size: 16px; line-height: 1.4; color: var(--muted); }
+/* G524: phone — rotate gate card fits short landscape */
+@media (max-width: 420px), (max-height: 500px) {
+  .rotate-card { padding: 16px; max-width: min(260px, 86vw); }
+  .rotate-card p { margin: 10px 0 0; font-size: 14px; }
+  .rotate-phone { width: 44px; height: 76px; }
+}
 .rotate-phone {
   width: 54px; height: 92px; margin: 0 auto; border: 3px solid var(--accent); border-radius: 10px;
   position: relative; animation: tip-phone 1.4s ease-in-out infinite;
@@ -206,6 +216,11 @@ button, a, input, select, textarea, .panel, .menu, .orb, .hb, .icon-btn, .chip {
 }
 .hint-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .hint-line + .hint-line { margin-top: 3px; }
+/* G527: phone — hint lines denser under thought cloud */
+@media (max-width: 420px) {
+  .hint-line { font-size: 12px; }
+  .hint-line + .hint-line { margin-top: 2px; }
+}
 .hint-k { opacity: .72; margin-right: 4px; font-weight: 700; }
 .hint-craft {
   pointer-events: auto; display: inline-flex; align-items: center; justify-content: center;
@@ -697,6 +712,12 @@ html, body, #app, #hud, #game-canvas {
     gap: 8px;
   }
   .menu-card h1 { font-size: 26px; }
+}
+/* G526: phone — menu rows / framed title stay compact */
+@media (max-width: 420px) {
+  .menu-card .row { gap: 6px; font-size: 13px; }
+  .menu-card.framed { padding: 8px 12px; gap: 4px; }
+  .menu-card.framed .pn-head h1 { font-size: 22px; }
 }
 .menu.family, #hud.family .orb { filter: saturate(0.85) brightness(1.05); }
 #hud:not(.playing) .stick, #hud:not(.playing) .combat, #hud:not(.playing) .hotbar, #hud:not(.playing) .look-pad, #hud:not(.playing) .minimap-wrap { opacity: .12; pointer-events: none; }
@@ -1304,6 +1325,13 @@ button.squish { scale: .9; }
 .recipe-row .rr-name { font-size: 14px; }
 .recipe-row .rr-cost { grid-column: 1; display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; }
 .recipe-row .recipe { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; min-width: 88px; }
+/* G525: phone — recipe rows denser for craft sheet */
+@media (max-width: 420px) {
+  .recipe-row { padding: 6px 4px; gap: 3px 6px; }
+  .recipe-row .rr-name { font-size: 13px; }
+  .recipe-row .rr-cost { font-size: 11px; gap: 3px; }
+  .recipe-row .recipe { min-width: 76px; font-size: 12px; }
+}
 .recipe-row.can .recipe { background: #3d6b4a; color: #fff; }
 .recipe-row .cost { padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,.08); }
 .recipe-row .cost.ok { color: #9fe0a0; }

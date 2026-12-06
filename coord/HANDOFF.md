@@ -1366,3 +1366,23 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G521 DONE. thunder soundGain 0.46. vitest g521. Next: G522.
 
 - 2026-12-06 | Grok | G522 DONE. low-hp-heartbeat soundGain 0.38. vitest g522. Next: G523.
+
+- 2026-12-06 | Grok | G523 DONE. Phone chip.tiny thumb-tall. vitest g523. Next: G524.
+
+- 2026-12-06 | Grok | G524 DONE. Phone rotate-card compact. vitest g524. Next: G525.
+
+- 2026-12-06 | Grok | G525 DONE. Phone recipe-row denser. vitest g525. Next: G526.
+
+- 2026-12-06 | Grok | G526 DONE. Phone menu-row/framed compact. vitest g526. Next: G527.
+
+- 2026-12-06 | Grok | G527 DONE. Phone hint-line denser. vitest g527. Next: G528.
+
+- 2026-12-06 | Grok | G528 DONE. hoof-* soundGain 0.72. vitest g528. Next: G529.
+
+- 2026-12-06 | Grok | G529 DONE. pickup 0.9 / build 0.92 / complete 0.96. vitest g529. Next: G530.
+
+- 2026-12-06 | Grok | G530 DONE. music-melody/percussion soundGain 0.68. vitest g530. Next: G531.
+
+- 2026-12-06 | Grok | G531 DONE. roof-rain/spot-village soundGain 0.76. vitest g531. Next: G532.
+
+- 2026-12-06 | Grok | G532 DONE. horse-* floor soundGain 0.74. vitest g532. Next: G533.

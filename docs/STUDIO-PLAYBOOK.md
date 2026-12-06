@@ -474,7 +474,17 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 331. ~~G520~~ telegraph presence **DONE**  
 332. ~~G521~~ thunder presence **DONE**  
 333. ~~G522~~ heartbeat presence **DONE**  
-334. **G523** next Phase D polish — next
+334. ~~G523~~ phone chip.tiny CSS **DONE**  
+335. ~~G524~~ phone rotate-card CSS **DONE**  
+336. ~~G525~~ phone recipe-row CSS **DONE**  
+337. ~~G526~~ phone menu-row CSS **DONE**  
+338. ~~G527~~ phone hint-line CSS **DONE**  
+339. ~~G528~~ hoof presence **DONE**  
+340. ~~G529~~ pickup/build presence **DONE**  
+341. ~~G530~~ music lead presence **DONE**  
+342. ~~G531~~ roof/village presence **DONE**  
+343. ~~G532~~ horse floor presence **DONE**  
+344. **G533** next Phase D polish — next
 
 ---
 

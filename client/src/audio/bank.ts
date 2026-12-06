@@ -106,18 +106,18 @@ export function soundGain(n:SoundName):number {
   if(n==='craft')return .92;
   // G281: tree-fall thud presence (pairs with tree haptic)
   if(n==='tree-fall')return .92;
-  // G283/G512: build-complete chime presence (above place thud)
-  if(n==='build-complete')return .94;
-  // G284: world pickup ping presence
-  if(n==='pickup')return .88;
+  // G283/G512/G529: build-complete chime presence (above place thud)
+  if(n==='build-complete')return .96;
+  // G284/G529: world pickup ping presence
+  if(n==='pickup')return .9;
   // G287: player hurt sting presence
   if(n==='hurt')return .92;
   // G288/G509: eat / drink toast presence
   if(n==='eat'||n==='drink')return .92;
   // G289: demolish crash presence
   if(n==='demolish')return .92;
-  // G290/G512: place-build thud presence
-  if(n==='build')return .9;
+  // G290/G512/G529: place-build thud presence
+  if(n==='build')return .92;
   // G292: travel sting presence (region arrive)
   if(n==='travel')return .92;
   // G293/G510: door / chest furniture presence
@@ -140,10 +140,10 @@ export function soundGain(n:SoundName):number {
   if(n==='craft-workbench'||n==='craft-furnace'||n==='craft-campfire')return .92;
   // G314/G497: UI chrome click/open/close/tab presence (ui-toast floor + ui-error stay untouched)
   if(n==='ui-click'||n==='ui-open'||n==='ui-close'||n==='ui-tab')return .92;
-  // G315/G498: roof rain ambience presence under compressor
-  if(n==='roof-rain')return .74;
-  // G351: village spot a notch above other diegetic spots
-  if(n==='spot-village')return .74;
+  // G315/G498/G531: roof rain ambience presence under compressor
+  if(n==='roof-rain')return .76;
+  // G351/G531: village spot a notch above other diegetic spots
+  if(n==='spot-village')return .76;
   // G394: shore spot a notch above generic diegetic spots
   if(n==='spot-shore')return .72;
   // G404: campfire spot a notch above generic diegetic spots
@@ -164,8 +164,8 @@ export function soundGain(n:SoundName):number {
   if(n==='music-pad-night')return .58;
   // G453: day pad a hair above generic pad floor (travel readability)
   if(n==='music-pad-day')return .56;
-  // G320/G482: music melody / percussion above pad floor
-  if(n==='music-melody'||n==='music-percussion')return .66;
+  // G320/G482/G530: music melody / percussion above pad floor
+  if(n==='music-melody'||n==='music-percussion')return .68;
   // G353: fear call above fauna floor
   if(n==='animal-fear')return .78;
   // G380: wolf howl above fauna floor (night travel fantasy)
@@ -206,10 +206,10 @@ export function soundGain(n:SoundName):number {
   if(n.startsWith('step-'))return .74;
   // G337: music pads a notch louder under the compressor (leads stay above)
   if(n.startsWith('music-pad-'))return .55;
-  // G338: hoof presence under compressor (still below step + living-mount specials)
-  if(n.startsWith('hoof-'))return .7;
-  // G341: generic horse-* floor above hoof (specials stay louder via early returns)
-  if(n.startsWith('horse-'))return .72;
+  // G338/G528: hoof presence under compressor (still below step + living-mount specials)
+  if(n.startsWith('hoof-'))return .72;
+  // G341/G532: generic horse-* floor above hoof (specials stay louder via early returns)
+  if(n.startsWith('horse-'))return .74;
   // G193: presence pass 2 — pads/spots/beds a notch louder under the compressor
   if(n.startsWith('music-'))return .48;
   return .82;
