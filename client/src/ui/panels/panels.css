@@ -1021,6 +1021,17 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   white-space: nowrap;
 }
 .tf-horse-aa-live[hidden] { display: none !important; }
+/* G227: living-mount Hungry/Slowed chip pulse (pairs with warn snort + Feed!) */
+.tf-horse-aa-live {
+  animation: tf-horse-live-pulse 1.25s ease-in-out infinite;
+}
+@keyframes tf-horse-live-pulse {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 0 rgba(224, 144, 64, 0); }
+  50% { filter: brightness(1.12); box-shadow: 0 0 0 2px rgba(224, 144, 64, 0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-horse-aa-live { animation: none; }
+}
 /* G200: phone — wrap vitals + smaller chips/buttons so haul+living chrome fits */
 @media (max-width: 420px) {
   .tf-horse-aa {
