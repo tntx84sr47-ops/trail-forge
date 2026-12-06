@@ -83,18 +83,25 @@
         "stone": 10
       },
       {
-        "stone": 30,
-        "scrap": 10
+        "plank": 6,
+        "stone": 10,
+        "iron_rod": 2,
+        "strap": 2,
+        "resin": 1
       },
       {
-        "scrap": 25,
-        "stone": 30,
+        "iron_rod": 3,
+        "iron_sheet": 1,
+        "rivet": 8,
+        "strap": 3,
         "hide": 5
       },
       {
-        "scrap": 40,
-        "stone": 40,
-        "hide": 10
+        "iron_rod": 4,
+        "iron_sheet": 2,
+        "rivet": 16,
+        "waxed_leather": 2,
+        "resin": 2
       }
     ]
   },

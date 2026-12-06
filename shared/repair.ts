@@ -23,6 +23,7 @@ import { claimTx, txSeen } from './market.ts';
 import { unlockFromBuilds } from './craft.ts';
 import { craftCancel, craftEnqueue, craftMove } from './craft-queue.ts';
 import { horseBagPutItems, horseBagTakeItems, horseFeedItems, migrateSaddlebags } from './horse-feed.ts';
+import { upgradeTool } from './tool-upgrade.ts';
 import { sellUid } from './resale.ts';
 import { itemRefit } from './sidegrade.ts';
 import { CROP_ITEM, eatCrop, farmFertilize } from './crops.ts';
@@ -288,6 +289,9 @@ export function nearStationBuild(state: GameState, station: string | undefined, 
   }
   return best;
 }
+
+/** A working workbench (any tier) in reach. */
+export const benchInReach = (state: GameState): boolean => !!nearStationBuild(state, 'workbench');
 
 /** Best working workbench in reach (highest tier), or undefined. */
 export function bestWorkbench(state: GameState): PlacedBuild | undefined {
@@ -588,6 +592,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return horseBagPutItems(state, cmd.item, cmd.qty, env.events); // IQ1b saddlebag in the player's kg
     case 'horseBagTake':
       return horseBagTakeItems(state, cmd.item, cmd.qty, env.events);
+    case 'upgradeTool':
+      return upgradeTool(state, cmd.tool, env.events, benchInReach); // IQ2 stage 2: atomic, workbench from level 3
     case 'equip': {
       const id = cmd.itemId as ItemId;
       const slot = (ITEMS[id] as { gear?: GearSlot } | undefined)?.gear;
