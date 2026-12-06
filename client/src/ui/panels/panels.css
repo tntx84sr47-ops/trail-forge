@@ -25,6 +25,17 @@
 .q1-banner { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 22px; border-radius: 16px; background: rgba(8,14,11,.86); border: 1px solid #c4a15a; text-align: center; }
 .q1-banner b { font: 600 22px 'Source Serif 4', Georgia, serif; color: #fff1c9; }
 .q1-banner span { font-size: 14px; color: #f3d27a; }
+/* G265: phone — chapter banner fits narrow top third */
+@media (max-width: 420px) {
+  .q1-banner {
+    top: 18%;
+    max-width: min(320px, calc(100vw - 24px));
+    padding: 6px 14px;
+    gap: 1px;
+  }
+  .q1-banner b { font-size: 18px; }
+  .q1-banner span { font-size: 12px; }
+}
 .q1-banner-in { animation: q1-banner 1.5s ease-out both; }
 @keyframes q1-banner { 0% { opacity: 0; transform: translate(-50%, -8px); } 15%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 

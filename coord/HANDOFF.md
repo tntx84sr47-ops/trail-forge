@@ -848,3 +848,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G263 DONE. Horse follow/stay toast haptic. vitest g263. Next: G264.
 
 - 2026-12-06 | Grok | G264 DONE. Phone ≤420px .q1-scene compact. vitest g264. Next: G265.
+
+- 2026-12-06 | Grok | G265 DONE. Phone ≤420px .q1-banner compact. vitest g265. Next: G266.
