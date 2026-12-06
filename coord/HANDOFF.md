@@ -820,3 +820,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G249 DONE. Dash-edge horse haptic with horse-dash. vitest g249. Next: G250.
 
 - 2026-12-06 | Grok | G250 DONE. Fix G207 npcLife NpcLifeResult + greet ping Point y. client tsc clean. vitest g250. Next: G251.
+
+- 2026-12-06 | Grok | G251 DONE. Pack load/deliver/sold toast haptic. vitest g251. Next: G252.

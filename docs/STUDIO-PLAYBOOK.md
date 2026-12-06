@@ -202,7 +202,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 59. ~~G248~~ mount-edge horse haptic **DONE**  
 60. ~~G249~~ dash-edge horse haptic **DONE**  
 61. ~~G250~~ G207 npcLife result + greet Point **DONE**  
-62. **G251** next Phase D polish — next
+62. ~~G251~~ pack load/deliver toast haptic **DONE**  
+63. **G252** next Phase D polish — next
 
 ---
 
