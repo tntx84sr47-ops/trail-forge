@@ -70,6 +70,6 @@ export function meleeStrike(
 }
 
 /** Bow / crossbow arrow or bolt reaching (x, y, z): Hardcore only. For the ITEMS lane's ranged weapons. */
-export function rangedHit(state: GameState, x: number, y: number, z: number, kind: 'bow' | 'crossbow', env: CombatEnv) {
-  return hitMobAt(state, x, y, z, kind, env);
+export function rangedHit(state: GameState, x: number, y: number, z: number, kind: 'bow' | 'crossbow', env: CombatEnv, amount?: number) {
+  return hitMobAt(state, x, y, z, kind, env, 1.6, amount);
 }

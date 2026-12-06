@@ -20,6 +20,8 @@ import { rangedHeld } from './ranged.ts';
 export const SLING = rangedJson.charge.sling;
 export const MOVE = rangedJson.charge.move;
 export const MASTERY = rangedJson.charge.mastery;
+/** Fear an arrow gives an animal it hits (same as a stone: it runs away). */
+export const STONE_FEAR_ARROW = 3;
 
 type Practice = Record<string, Record<string, number>>;
 const practiceTable = (state: GameState): Practice => {
@@ -188,7 +190,7 @@ export function slingThrow(state: GameState, events: GameEvent[]): SlingRelease 
 }
 
 /** After shotFrom: the cone (seeded) on the solved launch velocity. Mutates sf. */
-export function slingSpread(state: GameState, sf: { vx: number; vy: number; vz: number }, rel: SlingRelease): void {
+export function slingSpread(state: GameState, sf: { vx: number; vy: number; vz: number }, rel: { spread: number }): void {
   const v = spreadVelocity({ x: sf.vx, y: sf.vy, z: sf.vz }, rel.spread, mulberry32(shotSeed(state.seed ?? 0, nextShot(state))));
   sf.vx = v.x;
   sf.vy = v.y;
