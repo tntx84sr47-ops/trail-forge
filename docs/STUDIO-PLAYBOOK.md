@@ -149,7 +149,8 @@ Phase A ≈ landed. Phase B cleared. Phase C cleared. **We are in Phase D.**
 6. ~~G195~~ trade-pack burden chip on mount HUD **DONE**  
 7. ~~G196~~ red-test cleanup **DONE**  
 8. ~~G197~~ living-mount warn HUD **DONE**  
-9. **G198** next Phase D polish — next
+9. ~~G198~~ pack destination bearing **DONE**  
+10. **G199** next Phase D polish — next
 
 ---
 

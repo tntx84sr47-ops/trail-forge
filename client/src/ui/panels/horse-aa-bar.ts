@@ -11,6 +11,7 @@ import {
   livingWarnChipText,
 } from '@shared/horse-living-hud.ts';
 import { packBurdenChipText, packBurdenHud } from '@shared/horse-pack-split.ts';
+import { packDestChipText, packDestGuide } from '@shared/pack-dest-guide.ts';
 import { itemQty } from '@shared/inventory.ts';
 import { getLocale, t } from '../../i18n';
 import { L, esc } from './text.ts';
@@ -130,6 +131,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       const food = pickFeed(g);
       const bagW = Math.round((h.bagWeight ?? 0) * 10);
       const packHud = packBurdenHud(g.state);
+      const destGuide = packDestGuide(g.state);
       const hungLow = hungerWarn(hunger, h.maxHunger ?? AA_HORSE.maxHunger);
       const stamLow = livingStamWarn(stam, h.maxStamina ?? AA_HORSE.maxStamina);
       const slow = livingSlowWarn(h);
@@ -152,6 +154,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         bagW,
         bagSheet.open ? 1 : 0,
         packHud?.sig ?? '',
+        destGuide?.sig ?? '',
         hungLow ? 1 : 0,
         stamLow ? 1 : 0,
         liveTxt ?? '',
@@ -178,10 +181,12 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} кг`,
         `${(h.bagWeight ?? 0).toFixed(0)}/${AA_HORSE.bagWeightMax} kg`,
       );
-      // G195: trade-pack haul chip (≠ saddlebag kg) — shows destination, blocks Dash
+      // G195/G198: haul chip — destination + compass/distance when locked
       if (packHud) {
         packChip.hidden = false;
-        packChip.textContent = packBurdenChipText(packHud, loc);
+        packChip.textContent = destGuide
+          ? packDestChipText(destGuide, loc)
+          : packBurdenChipText(packHud, loc);
       } else {
         packChip.hidden = true;
         packChip.textContent = '';

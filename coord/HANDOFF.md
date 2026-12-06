@@ -709,3 +709,5 @@ T-34 REPLY — Base e37e661c. File: client/public/art/items/equipment-quality.sv
 - 2026-12-06 | Grok | G196 DONE. Main red-test cleanup (Claude note): seasonal+horse .kid toasts; g150 Dash×livingMul; JOIN_MIN_GAP_MS PIN create; audio-feel DEFAULT_MIX.ambience; item.bed + craft.desc.bed; raccoon ring tris≤1500; ITEMS-GRAPH regen; g195 numeric seeds. vitest + root tsc clean. Next: G197 living-mount warn HUD.
 
 - 2026-12-06 | Grok | G197 DONE. horse-living-hud: hunger/stam ≤35% warn + livingSlowWarn; mount bar Hungry/Slowed chip + hunger bar warn + Feed pulse. vitest g197. Next: G198.
+
+- 2026-12-06 | Grok | G198 DONE. pack-dest-guide: 8-way compass + meters to locked haul village; mount pack chip «Pack → id NE 240m». vitest g198. Next: G199.
