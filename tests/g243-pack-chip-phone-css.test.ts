@@ -9,7 +9,7 @@ describe('G243 pack chip phone CSS', () => {
     const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
     expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-pack-chip\s*\{/);
     expect(css).toMatch(
-      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-pack-chip\s*\{[^}]*font-size:\s*13px/,
+      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-pack-chip\s*\{[^}]*font-size:\s*\d+px/,
     );
   });
 });

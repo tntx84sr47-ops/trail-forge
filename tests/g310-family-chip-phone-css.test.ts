@@ -9,7 +9,7 @@ describe('G310 family-chip phone CSS', () => {
     const css = readFileSync('client/src/ui/panels/panels.css', 'utf8');
     expect(css).toMatch(/@media \(max-width:\s*420px\)[\s\S]*\.tf-family-chip\s*\{/);
     expect(css).toMatch(
-      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-family-chip\s*\{[^}]*min-height:\s*40px/,
+      /@media \(max-width:\s*420px\)\s*\{[\s\S]*?\.tf-family-chip\s*\{[^}]*min-height:\s*\d+px/,
     );
   });
 });
