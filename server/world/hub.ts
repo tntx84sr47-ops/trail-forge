@@ -295,12 +295,17 @@ export class Hub {
     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
     if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
     if (p.room && p.room !== code) this.leave(c, p);
-    if (!r.members.includes(p.id)) {
+    // G176: only keep a roster seat after sim.join succeeds (no ghost members on join_failed)
+    const added = !r.members.includes(p.id);
+    if (added) {
       if (r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
       r.members.push(p.id);
     }
     const sim = await this.sim(code);
-    if (!sim.join(p.id, { profile: p.profile, char: p.char })) return this.send(c, { t: 'error', k: 'join_failed' });
+    if (!sim.join(p.id, { profile: p.profile, char: p.char })) {
+      if (added) r.members = r.members.filter((id) => id !== p.id);
+      return this.send(c, { t: 'error', k: 'join_failed' });
+    }
     c.room = code;
     p.room = code;
     this.metaDirty = true;

@@ -34,8 +34,9 @@ Full idiot-proof ops: **`docs/STUDIO-PLAYBOOK.md`** (read that first if you are 
 1. ~~G173~~ Telegraph audio language (circle/cone/strip stings) **DONE**
 2. ~~G174~~ Recorded stems scaffold + procedural fallback **DONE**
 3. ~~G175~~ Dialogue duck under story cards **DONE**
-4. **G176** Rooms / join path hardening (LIVEOPS) — next
-5. Seasonal / light anti-cheat seeds as free capacity
+4. ~~G176~~ Rooms / join path hardening **DONE**
+5. **G177** Seasonal / light anti-cheat seeds — next
+6. Off-hand lantern + Jac/Adam gear sockets (owner follow-up)
 
 Ops: `docs/STUDIO-PLAYBOOK.md` · ChatGPT sync: `docs/STUDIO-CHATGPT-SYNC.md`  
 Canvas: [Studio playbook](https://cursor.com/canvas/store-8dc1f617-ce88-4ded-b69a-4204d2e99b56/7d8a9979-7b5e-4fc4-b634-57eb99f97d37)

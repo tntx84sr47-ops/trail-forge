@@ -120,6 +120,10 @@ const ERRORS: Record<string, () => string> = {
   room_full: () => tx('join.full'),
   kicked: () => L('Владелец убрал вас из этого мира', 'The owner removed you from this world'),
   hardcore_adults_only: () => L('Хардкор — только для взрослых профилей', 'Hardcore is for adult profiles only'),
+  join_failed: () => L('Не получилось войти в этот мир', 'Could not join this world'),
+  bad_code: () => L('Код мира — 6 букв и цифр', 'World code is 6 letters and digits'),
+  pin_needed: () => L('Нужен PIN владельца', 'Owner PIN required'),
+  pin_format: () => L('PIN — 4 цифры', 'PIN is 4 digits'),
   timeout: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
   unreachable: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
 };

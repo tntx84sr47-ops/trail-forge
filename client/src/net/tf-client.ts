@@ -288,8 +288,16 @@ export class TfClient {
 
   joinRoom(code: string): void {
     this.lastError = null;
+    const normalized = normalizeCode(code);
+    // G176: refuse junk codes before dialing (empty / short / illegible)
+    if (!ROOM_CODE_RE.test(normalized)) {
+      this.lastError = 'bad_code';
+      this.pending = null;
+      this.emit({ k: 'error', code: 'bad_code' });
+      return;
+    }
     this.rememberIdentity();
-    this.pending = { t: 'joinRoom', code: normalizeCode(code) };
+    this.pending = { t: 'joinRoom', code: normalized };
     this.wantOnline = true;
     this.ensure();
   }
@@ -656,7 +664,18 @@ export class TfClient {
           break;
         }
         this.lastError = String(m.k);
-        if (m.k === 'no_room' || m.k === 'room_full' || m.k === 'hardcore_adults_only' || m.k === 'kicked' || m.k === 'pin_needed' || m.k === 'pin_format') this.pending = null;
+        // G176: clear join/create pending on any terminal join error (incl. join_failed)
+        if (
+          m.k === 'no_room' ||
+          m.k === 'room_full' ||
+          m.k === 'hardcore_adults_only' ||
+          m.k === 'kicked' ||
+          m.k === 'pin_needed' ||
+          m.k === 'pin_format' ||
+          m.k === 'join_failed' ||
+          m.k === 'bad_code'
+        )
+          this.pending = null;
         if (m.k === 'no_room') {
           this.o.storage.removeItem('tf_room');
         }

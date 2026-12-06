@@ -143,8 +143,9 @@ Phase A ≈ landed. Phase B cleared. **We are in Phase C.**
 1. ~~G173~~ telegraph shape stings **DONE**  
 2. ~~G174~~ recorded stems scaffold + procedural fallback **DONE**  
 3. ~~G175~~ dialogue duck under story cards **DONE**  
-4. **G176** rooms / join path hardening — next  
-5. Seasonal / light anti-cheat as free capacity
+4. ~~G176~~ rooms / join path hardening **DONE**  
+5. **G177** seasonal / light anti-cheat — next  
+6. Off-hand lantern + Jac/Adam gear sockets (owner follow-up)
 
 ---
 
