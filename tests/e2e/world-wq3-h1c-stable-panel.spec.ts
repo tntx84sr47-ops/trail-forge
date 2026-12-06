@@ -34,6 +34,9 @@ test('stable panel: chip at the gate, lead in, take out', async () => {
     return { s, horse: h.id };
   });
   expect(r, 'a Meadow stable exists').toBeTruthy();
+  // closed sheet is really gone (was drawn empty over the game: .tf-site display:flex beat [hidden])
+  await expect(page.locator('#tf-stable')).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('tf-stable')!).display)).toBe('none');
   const chip = page.locator('#tf-stable-chip');
   await expect(chip).toBeVisible({ timeout: 10_000 });
   await chip.tap();
