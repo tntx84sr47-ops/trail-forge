@@ -57,7 +57,10 @@ const WS_CSS = `
 #tf-workshop .tf-site-tools button:disabled { opacity: .5; }
 `;
 
-export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update(g: Game): void } {
+export function mountWorkshops(
+  root: HTMLElement,
+  getGame: () => Game,
+): { update(g: Game): void; openSite(site: string): boolean; guide(v: string, label: () => string): void } {
   ensureItemsCss('items-workshops-css', WS_CSS);
   const chip = document.createElement('button');
   chip.type = 'button';
@@ -238,6 +241,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       <div class="tf-site-head">
         <h3>${KIND[kind]?.[0] ?? '🏭'} ${esc(kindName(kind))}</h3>
         <span>${L('Склад', 'Storage')} ${site.stored}/${site.outCap}</span>
+        <button type="button" class="tf-site-x" data-items-board="1" aria-label="${L('Производство', 'Production')}">📋</button>
         <button type="button" class="tf-site-x" data-items-storage="1" aria-label="${L('Мои склады', 'My storage')}">📦</button>
         <button type="button" class="tf-site-x" data-ws="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
@@ -264,6 +268,17 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
   }
 
   return {
+    /** I-F2: open this sheet on a workshop you stand at (the production board's «Open»); false when it is not near. */
+    openSite(site: string): boolean {
+      const g = getGame();
+      if (!shopsNear(g).includes(site)) return false;
+      open = site;
+      sheet.hidden = false;
+      sig = '';
+      render(g);
+      return true;
+    },
+    guide: (v: string, label: () => string) => guide.set(v, label), // I-F2: the board's «Route»
     update(g: Game) {
       guide.update(g); // I-D2
       const near = shopsNear(g);
