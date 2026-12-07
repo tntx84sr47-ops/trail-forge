@@ -5,6 +5,9 @@
  * - Light camera shake through the rig's own `shake` (the same one a falling tree uses): only in Hardcore, only for
  *   blows that land on *this* phone's player or right next to it, and for a boss's heavy blow (stomp/slam/phase).
  *   Family never shakes on blows; only a boss changing phase gives a tiny nudge so the moment reads.
+ * - K5 (Hardcore adults only): a melee blow carries its weapon class (strike.ts tags the hit). Each class has its own
+ *   weight — hit-stop 60–90 ms on the struck creature, how far it reels and flinches, how long — and this phone's own
+ *   blow gives a small camera kick toward the target (MELEE_FEEL). Family/Classic never strike (calm visuals, no gore).
  * Sounds stay in the existing banks (mob-render / boss-render); this module adds none.
  */
 import type { GameEvent } from '../../../shared/types.ts';
@@ -24,7 +27,7 @@ export interface Reaction {
   hop: number;
   /** OD-2b: flinch — the upper body tips away from the blow by this angle (radians) at the peak. */
   tilt?: number;
-  /** Hit-stop: seconds at the start during which the creature's animation holds still (<= 60 ms). */
+  /** Hit-stop: seconds at the start during which the creature's animation holds still (40–90 ms, K5 by weapon). */
   stop: number;
 }
 
@@ -40,7 +43,30 @@ export const SHAKE_HEAVY = { amp: 0.07, dur: 0.35 };
 export const SHAKE_FAMILY_PHASE = { amp: 0.02, dur: 0.3 };
 export const NEAR_SHAKE = 4;
 /** Hit-stop on the struck creature only (a whole-world pause is impossible with several phones). */
-export const HIT_STOP = { hardcore: 0.05, family: 0.04 };
+export const HIT_STOP = { hardcore: 0.06, family: 0.04 };
+
+/**
+ * K5 weight of a melee blow by weapon class (Hardcore): hit-stop (s, 60–90 ms), reel distance (m), flinch (rad),
+ * reaction length (s), and this phone's camera kick (m) when it was its own blow. The heavier the tool, the bigger
+ * every part. A boss reels and flinches at BOSS_WEIGHT of it (it is big), the hit-stop stays.
+ */
+export const MELEE_FEEL: Readonly<Record<string, { stop: number; push: number; tilt: number; dur: number; kick: number }>> = {
+  quick: { stop: 0.06, push: 0.16, tilt: 0.16, dur: 0.2, kick: 0.05 }, // sickle: light and fast
+  plain: { stop: 0.06, push: 0.24, tilt: 0.22, dur: 0.24, kick: 0.06 }, // bare hands, lasso, a broken tool
+  pierce: { stop: 0.07, push: 0.22, tilt: 0.2, dur: 0.26, kick: 0.07 }, // pick: a sharp jab
+  cleave: { stop: 0.075, push: 0.3, tilt: 0.26, dur: 0.28, kick: 0.08 }, // axe
+  stun: { stop: 0.09, push: 0.42, tilt: 0.34, dur: 0.34, kick: 0.11 }, // hammer: the heaviest
+};
+export const BOSS_WEIGHT = 0.4;
+/** K5 camera kick length (s): a short punch toward the target and back. */
+export const KICK_SEC = 0.12;
+
+export interface Kick {
+  t: number;
+  amp: number;
+  dx: number;
+  dz: number;
+}
 export const NEAR_HEAVY = 12;
 
 /** Body (offset + scale) of a creature while it reacts; identity when it does not. */
@@ -58,6 +84,8 @@ const IDLE: Body = { ox: 0, oy: 0, oz: 0, sy: 1, sxz: 1, tx: 0, tz: 0 };
 
 export class CombatFeel {
   private readonly reacts = new Map<string, Reaction>();
+  /** K5: this phone's camera kick (its own melee blow), or null. */
+  kick: Kick | null = null;
   /** OS "reduce motion": no shake, no push-back, half the squash, no hit-stop. */
   reduced = false;
 
@@ -79,6 +107,24 @@ export class CombatFeel {
       const dz = d > 0.01 ? (ev.z - me.z) / len : -Math.cos(ev.yaw ?? 0);
       const boss = ev.type === 'boss';
       const calm = this.reduced ? 0.5 : 1;
+      // K5: a Hardcore melee blow weighs by its weapon class
+      const w = !family ? MELEE_FEEL[String((ev as { role?: string }).role ?? '')] : undefined;
+      if (w) {
+        const big = boss ? BOSS_WEIGHT : 1;
+        this.reacts.set(uid, {
+          t: w.dur,
+          dur: w.dur,
+          squash: (boss ? 0.06 : 0.12) * calm,
+          push: this.reduced ? 0 : w.push * big,
+          dx,
+          dz,
+          hop: 0,
+          tilt: w.tilt * big * (this.reduced ? 0.4 : 1),
+          stop: this.reduced ? 0 : w.stop,
+        });
+        if ((ev as { pid?: string }).pid === me.id && !this.reduced) this.kick = { t: KICK_SEC, amp: w.kick, dx, dz };
+        return d <= NEAR_SHAKE && !this.reduced ? SHAKE_HIT : null;
+      }
       this.reacts.set(uid, {
         t: 0.26,
         dur: 0.26,
@@ -107,6 +153,27 @@ export class CombatFeel {
       return !family && !this.reduced && heavy && d <= NEAR_HEAVY ? SHAKE_HEAVY : null;
     }
     return null;
+  }
+
+  /**
+   * K5: the camera offset of this phone's kick right now (m, world x/y/z) — a punch toward the target that snaps in
+   * (peak at 25 %) and eases back, with a little dip. Zero when there is no kick. Advances the kick by dt.
+   */
+  kickOffset(dt: number, out: { x: number; y: number; z: number }): { x: number; y: number; z: number } {
+    const k = this.kick;
+    out.x = out.y = out.z = 0;
+    if (!k) return out;
+    k.t -= dt;
+    if (k.t <= 0) {
+      this.kick = null;
+      return out;
+    }
+    const u = 1 - k.t / KICK_SEC;
+    const f = k.amp * (u < 0.25 ? Math.sin((Math.PI / 2) * (u / 0.25)) : Math.cos((Math.PI / 2) * ((u - 0.25) / 0.75)));
+    out.x = k.dx * f;
+    out.z = k.dz * f;
+    out.y = -0.35 * f;
+    return out;
   }
 
   /** Advance timers; call once per frame. */
@@ -168,6 +235,8 @@ export const feelStats = {
   /** OD-2b: boss footfall sounds played. */
   steps: 0,
   shakes: 0,
+  /** K5: frames with a melee camera kick applied. */
+  kicks: 0,
   reactions: 0,
   telegraphs: 0,
   marks: 0,
@@ -228,4 +297,15 @@ export function applyFeel(uid: string, group: { position: { x: number; y: number
   group.userData.feelSy = b.sy; // the hit reaction alone (OD-2b body motion multiplies the scale afterwards)
   group.userData.feelTx = b.tx; // OD-2b flinch, turned into the creature's own lean/roll by applyBody
   group.userData.feelTz = b.tz;
+}
+
+const KICK: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
+/** K5 main.ts hook (through BossRender.kick): add this phone's melee camera kick after the rig placed the camera. */
+export function applyCombatKick(camera: { position: { x: number; y: number; z: number } }, dt: number): void {
+  const o = combatFeel.kickOffset(dt, KICK);
+  if (!o.x && !o.y && !o.z) return;
+  camera.position.x += o.x;
+  camera.position.y += o.y;
+  camera.position.z += o.z;
+  feelStats.kicks++;
 }

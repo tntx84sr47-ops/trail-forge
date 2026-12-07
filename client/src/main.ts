@@ -1545,6 +1545,7 @@ function frame(now: number) {
     setTrample(2, jacq.root.position.x, jacq.root.position.y, jacq.root.position.z, jacq.root.visible ? r : 0);
   }
   camRig.update(dt, game, character.root, colliders, false, cameraBodies());
+  bossRender.kick(camRig.camera, dt); // ==== COMBAT ==== K5 Hardcore melee camera kick (feel.ts MELEE_FEEL)
   wire.update(dt);
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
