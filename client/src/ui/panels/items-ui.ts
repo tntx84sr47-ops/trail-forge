@@ -256,6 +256,9 @@ function compareHtml(st: GameState, uid: string): string {
 /** Recipes whose output gets a quality roll (axe, pick, trail boots, ranger bag). */
 export const qualityRecipes = (): Recipe[] => RECIPES.filter((r) => QUALITY_GEAR.has(r.output));
 
+/** I-E4: recipe the odds screen was opened for (from the craft row) — outlined in the list. */
+let oddsFocus = '';
+
 function oddsHtml(st: GameState): string {
   const recs = qualityRecipes()
     .map((r) => {
@@ -268,7 +271,7 @@ function oddsHtml(st: GameState): string {
         )
         .join('');
       const atLeast = o.cap >= 2 /* cumulative(d)[g] = P(grade ≥ g) */ ? `${esc(t('items.odds_atleast'))} ${esc(gradeName(2))}: ${(cum[2] ?? 0).toFixed(1)}%` : '';
-      return `<div class="od-rec" data-odds="${esc(r.id)}"><div class="ix-row">${itemIcon({ id: r.output, g: 0 }, 24)}<b>${esc(nm(r.output))}</b>
+      return `<div class="od-rec" data-odds="${esc(r.id)}"${r.id === oddsFocus ? ' style="outline:2px solid #f3c969;border-radius:8px"' : ''}><div class="ix-row">${itemIcon({ id: r.output, g: 0 }, 24)}<b>${esc(nm(r.output))}</b>
         <small>${esc(t('items.odds_cap'))}: ${esc(gradeName(o.cap))}</small></div>${bars}<small class="od-in">${atLeast}</small></div>`;
     })
     .join('');
@@ -370,7 +373,11 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
       getGame().command({ type: 'sellUid', uid: el.dataset.itemsSellOk, txId: sellTx() } as never);
       close();
     }
-    else if (el.dataset.itemsOdds !== undefined) open({ kind: 'odds' });
+    else if (el.dataset.itemsOdds !== undefined) {
+      oddsFocus = el.dataset.itemsOdds; // I-E4: '' from the bag's Details button, a recipe id from the craft row
+      open({ kind: 'odds' });
+      if (oddsFocus) ov.querySelector<HTMLElement>(`[data-odds="${window.CSS.escape(oddsFocus)}"]`)?.scrollIntoView({ block: 'center' });
+    }
     else if (el.dataset.rpTarget && view?.kind === 'repair') {
       view.sel = el.dataset.rpTarget;
       render();
@@ -435,6 +442,12 @@ export function craftQualityRow(st: GameState, r: Recipe): string {
   o.dist.forEach((p, i) => (p > o.dist[gi]! ? (gi = i) : 0));
   const bench = benchInReach(st);
   const worn = bench && o.condition < BENCH_WORN;
+  const pct = Math.round(o.dist[gi]!);
+  // I-E4: the whole row opens the exact odds screen (data-items-odds, handled by mountItemsUi); kids see stars, no numbers
+  if (st.childMode) {
+    const stars = '⭐'.repeat(gi + 1);
+    return `<li class="${worn ? 'no' : 'ok'}" data-craft-quality="${gi}" data-items-odds="${esc(r.id)}" role="button"><span class="cs-ci">${stars}</span><span class="cs-cn"><b style="color:${GRADE_COLORS[gi]}">${esc(gradeName(gi))}</b></span><b class="cs-cq">${worn ? '🛠❗' : bench ? '🛠✓' : '🛠?'}</b></li>`;
+  }
   const benchTxt = bench ? `🛠 ${esc(t('items.cq_bench'))} ${Math.round(o.condition * 100)}%${worn ? ` · ${esc(t('items.cq_fix_bench'))}` : ''}` : `🛠 ${esc(t('items.cq_go_bench'))}`;
-  return `<li class="${worn ? 'no' : 'ok'}" data-craft-quality="${gi}"><span class="cs-ci">⭐</span><span class="cs-cn">${esc(t('items.cq_likely'))}: <b style="color:${GRADE_COLORS[gi]}">${esc(gradeName(gi))}</b></span><b class="cs-cq">${Math.round(o.dist[gi]!)}%</b><small class="cs-src">${benchTxt}</small></li>`;
+  return `<li class="${worn ? 'no' : 'ok'}" data-craft-quality="${gi}" data-items-odds="${esc(r.id)}" role="button"><span class="cs-ci">⭐</span><span class="cs-cn">${esc(t('items.cq_likely'))}: <b style="color:${GRADE_COLORS[gi]}">${esc(gradeName(gi))}</b> ›</span><b class="cs-cq">${pct}%</b><small class="cs-src">${benchTxt}</small></li>`;
 }

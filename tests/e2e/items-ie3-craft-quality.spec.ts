@@ -2,9 +2,10 @@ import { test, expect } from '@playwright/test';
 import { launch } from './helpers/touch';
 
 /**
- * ITEMS I-E3 at 956x440 touch: the craft window's needs list shows, for a graded output (axe), the most likely grade with
+ * ITEMS I-E3 / I-E4 at 956x440 touch: the craft window's needs list shows, for a graded output (axe), the most likely grade with
  * its chance and the bench condition; a worn bench turns the row red with «repair the bench», and a fresh bench raises the
- * odds. Plain recipes (plank) get no row. Shots: docs/shots/items-ie3-craft-quality-{en,ru}-956x440.png.
+ * odds. Plain recipes (plank) get no row. Tap on the row opens the exact odds screen; kid mode shows stars, no percentages (I-E4).
+ * Shots: docs/shots/items-ie3-craft-quality-{en,ru}-956x440.png, items-ie4-odds-from-craft / items-ie4-kid-stars-956x440.png.
  */
 type G = { state: any; command(c: unknown): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -39,7 +40,7 @@ test('I-E3: craft window shows likely grade + bench condition', async () => {
   const row = page.locator('.craft-sheet [data-craft-quality]');
   await expect(row).toHaveCount(1);
   await expect(row).toHaveClass(/no/);
-  await expect(row).toContainText(/Likely: \S+\d+%/);
+  await expect(row).toContainText(/Likely: \S+ ›\d+%/);
   await expect(row).toContainText(/repair it/);
   await expect(row).toContainText('🛠 bench 20%');
   const worn = await row.getAttribute('data-craft-quality');
@@ -51,9 +52,23 @@ test('I-E3: craft window shows likely grade + bench condition', async () => {
   await open(20, 'craft_axe');
   await row.scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/shots/items-ie3-craft-quality-en-956x440.png' });
+  // I-E4: the row opens the exact odds screen
+  await row.tap();
+  await expect(page.locator('#itemsOv')).toBeVisible();
+  await expect(page.locator('#itemsOv [data-odds="craft_axe"]')).toBeInViewport();
+  await page.screenshot({ path: 'docs/shots/items-ie4-odds-from-craft-956x440.png' });
+  await page.locator('#itemsOv [data-items-close]').first().click({ timeout: 5_000 }).catch(() => page.mouse.click(5, 435));
+  // I-E4: kid mode — stars, no percentages
+  await page.evaluate(() => ((window as unknown as { __tf: G }).__tf.state.childMode = true));
+  await open(20, 'craft_axe');
+  await expect(row).toContainText('⭐');
+  await expect(row).not.toContainText('%');
+  await row.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'docs/shots/items-ie4-kid-stars-956x440.png' });
+  await page.evaluate(() => ((window as unknown as { __tf: G }).__tf.state.childMode = false));
   await page.locator('[data-act="lang"]').click({ force: true }).catch(() => undefined);
   await open(20, 'craft_axe');
-  await expect(row).toContainText(/Вероятно: \S+\d+%/);
+  await expect(row).toContainText(/Вероятно: \S+ ›\d+%/);
   await row.scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/shots/items-ie3-craft-quality-ru-956x440.png' });
   await browser.close();
