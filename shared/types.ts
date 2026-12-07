@@ -163,6 +163,7 @@ export type GameCommand =
   | import('./world/horse-lead.ts').HorseLeadCommand // ==== WORLD ==== WQ3 H5a
   | import('./world/horse-care.ts').HorseCareCommand // ==== WORLD ==== WQ3 H6a
   | import('./world/horse-retire.ts').HorseRetireCommand // ==== WORLD ==== WQ3 H6b
+  | import('./world/horse-hitch.ts').HorseHitchCommand // ==== WORLD ==== WQ3 H7
   | import('./world/boats.ts').BoatCommand // ==== WORLD ==== WQ3 B1
   ;
 
