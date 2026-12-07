@@ -4,6 +4,7 @@
  * lake here (the client has no river model); the server decides and explains with a toast when there is no water.
  * WQ3 B2: on a pier "⛴ Ferry · 1 coin" while the ferry waits there, otherwise "⛴ Ferry in N s" (taps explain the wait).
  * W6a: riding up on your horse the chip reads "⛴ Ferry + horse · 2 coins" (the horse crosses with you).
+ * W6b: horses on your rope come too: "⛴ Ferry + 3 horses · 4 coins".
  */
 
 /** The pier you stand on (from the piers the ferry carries), with the seconds until the ferry waits there. */
@@ -17,9 +18,21 @@ function atPier(game: Game): { eta: number } | null {
 import type { Game } from '@shared/types.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { BOAT, boardable, boatOf } from '@shared/world/boats.ts';
-import { FERRY, FERRY_ID, ferryEta, ferryFare } from '@shared/world/docks.ts';
+import { FERRY, FERRY_ID, ferryEta, ferryFare, ferryHorses } from '@shared/world/docks.ts';
 import { L } from './text.ts';
 
+
+/** W6a/W6b: the ferry chip's name for you and the horses that come along. */
+function ferryLabel(horses: number): string {
+  if (horses <= 0) return L('Паром', 'Ferry');
+  if (horses === 1) return L('Паром с лошадью', 'Ferry + horse');
+  return L(`Паром с лошадьми (${horses})`, `Ferry + ${horses} horses`);
+}
+
+function coins(n: number): string {
+  const ru = n % 10 === 1 && n % 100 !== 11 ? 'монета' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'монеты' : 'монет';
+  return `${n} ${L(ru, n === 1 ? 'coin' : 'coins')}`;
+}
 
 function nearLake(game: Game): boolean {
   const p = game.state.player.position;
@@ -74,10 +87,10 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
       const st = game.state;
       const inBoat = boatOf(st);
       const pier = inBoat ? null : atPier(game);
-      const horse = !!st.player.mounted;
+      const horses = ferryHorses(st);
       const b = inBoat || pier ? null : boardable(st);
       const build = !inBoat && !b && !pier && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
-      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horse}`;
+      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horses}`;
       if (next === sig) return;
       sig = next;
       box.innerHTML = inBoat
@@ -85,7 +98,7 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
           ? '' // the ferryman rows; riders step off at the other pier
           : `<button type="button" data-boat="leave">${L('Выйти из лодки', 'Get out')}</button>`
         : pier
-          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${horse ? L('Паром с лошадью', 'Ferry + horse') : L('Паром', 'Ferry')} · ${ferryFare(horse)} ${horse ? L('монеты', 'coins') : L('монета', 'coin')}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
+          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${ferryLabel(horses)} · ${coins(ferryFare(horses))}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
           : b
           ? `<button type="button" data-boat="board" data-id="${b.id}">🚣 ${b.owner === st.activeId ? L('Сесть на вёсла', 'Row') : L('Сесть в лодку', 'Sit in')}</button>`
           : build

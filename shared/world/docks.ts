@@ -6,13 +6,16 @@
  * function of the game clock (the same on every client, no saved position). Any member at a pier while the ferry waits
  * there buys a ticket (FERRY.fare coin to the village) and rides; at the other pier riders step onto the pier. A rider
  * never swims (they sit in a boat, shared/world/boats.ts). Numbers are proposals.
- * W6a: you may ride onto the ferry on your horse — the horse crosses with you for FERRY.horseFare more (FERRY.horses
- * horses a crossing: they need the room of a seat each); at the other pier you ride off still in the saddle.
+ * W6a: you may ride onto the ferry on your horse — the horse crosses with you for FERRY.horseFare more; at the other pier
+ * you ride off still in the saddle. W6b: the horses on your rope (H5a) come aboard with you too, FERRY.horseFare each:
+ * they stand on the deck instead of wading after you into the lake (and slipping the rope), and at the other pier they
+ * step ashore still on your rope. At most FERRY.horses horses a crossing, ridden and led together.
  */
 import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
 import { waterAt } from './water.ts';
 import type { BoatState } from './boats.ts';
+import { leadOf } from './horse-lead.ts';
 
 export const FERRY = {
   fare: 1,
@@ -24,8 +27,8 @@ export const FERRY = {
   seats: 3,
   /** W6a: a horse ridden aboard costs this much more. */
   horseFare: 1,
-  /** W6a: horses a crossing (each also takes one rider seat). */
-  horses: 1,
+  /** W6a/W6b: horses a crossing, ridden and led together (they stand on the fore deck, apart from the rider seats). */
+  horses: 3,
   /** W6a: deck height over the water where a horse stands. */
   deckY: 0.35,
   /** Board from this far from the pier's water end. */
@@ -157,6 +160,7 @@ export function tickFerry(state: GameState, c: HeightContext, events: GameEvent[
     const h = state.horses.find((x) => x.mounted);
     if (h) h.y = c.waterLevel + FERRY.deckY;
   }
+  stowLed(state, f, c);
   if (pos.at && f.riders!.length) {
     const pier = pp.find((q) => q.id === pos.at)!;
     // riders who boarded at this pier stay for the trip; everyone else has arrived
@@ -171,15 +175,56 @@ export function tickFerry(state: GameState, c: HeightContext, events: GameEvent[
       }
       f.riders = f.riders!.filter((q) => q !== pid);
       if (f.horses) f.horses = f.horses.filter((q) => q !== pid);
+      // W6b: the led horses step ashore just inland of the rider, still on the rope
+      const dx = Math.sin(pier.yaw), dz = Math.cos(pier.yaw);
+      for (const [i, hid] of (f.led?.[pid] ?? []).entries()) {
+        const h = state.horses.find((q) => q.id === hid);
+        if (!h) continue;
+        h.x = pier.shore.x + dx * (2.5 + i * 2.5);
+        h.z = pier.shore.z + dz * (2.5 + i * 2.5);
+        h.y = c.heightAt(h.x, h.z);
+        h.yaw = pier.yaw;
+      }
+      if (f.led) delete f.led[pid];
       delete stay[pid];
       events.push({ type: 'toast', key: 'toast.ferry_arrived', pid });
     }
   }
 }
 
-/** W6a: the ticket, on foot or with the horse you ride. */
-export function ferryFare(horse: boolean): number {
-  return FERRY.fare + (horse ? FERRY.horseFare : 0);
+/** W6a/W6b: the ticket for you and `horses` horses (the one you ride and the ones on your rope). */
+export function ferryFare(horses: number): number {
+  return FERRY.fare + Math.max(0, horses) * FERRY.horseFare;
+}
+
+/** W6b: the horses that would come aboard with you: the one you ride and your rope. */
+export function ferryHorses(state: GameState): number {
+  return (state.player.mounted ? 1 : 0) + leadOf(state).length;
+}
+
+/** Deck places for led horses (along the ferry, across it): the ferry is 6.5 × 2.2 m, rider seats on the centre line behind. */
+const LED_SLOTS = [
+  { a: 1.3, s: -0.5 },
+  { a: 1.3, s: 0.5 },
+  { a: 0.1, s: 0 },
+] as const;
+
+/** W6b: led horses aboard stand on the fore deck, facing the way the ferry goes. */
+function stowLed(state: GameState, f: BoatState, c: HeightContext): void {
+  if (!f.led) return;
+  const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
+  let k = 0;
+  for (const pid of Object.keys(f.led)) {
+    for (const hid of f.led[pid]!) {
+      const h = state.horses.find((q) => q.id === hid);
+      const slot = LED_SLOTS[k++ % LED_SLOTS.length]!;
+      if (!h) continue;
+      h.x = f.x + fx * slot.a + fz * slot.s;
+      h.z = f.z + fz * slot.a - fx * slot.s;
+      h.y = c.waterLevel + FERRY.deckY;
+      h.yaw = f.yaw;
+    }
+  }
 }
 
 /** Buy a ticket and board the ferry waiting at the pier you stand at. */
@@ -197,12 +242,16 @@ export function ferryBoard(state: GameState, events: GameEvent[], c: HeightConte
   }
   const f = ferryBoat(state);
   const horse = !!state.player.mounted;
+  const led = leadOf(state).filter((hid) => state.horses.some((q) => q.id === hid && !q.mounted));
+  const need = (horse ? 1 : 0) + led.length;
   f.horses = (f.horses ?? []).filter((q) => f.riders!.includes(q));
-  if (f.riders!.length >= FERRY.seats || (horse && (f.horses.length >= FERRY.horses || f.riders!.length + 2 > FERRY.seats))) {
-    events.push({ type: 'toast', key: horse ? 'toast.ferry_full_horse' : 'toast.ferry_full' });
+  for (const pid of Object.keys(f.led ?? {})) if (!f.riders!.includes(pid)) delete f.led![pid];
+  const aboard = f.horses.length + Object.values(f.led ?? {}).reduce((n, l) => n + l.length, 0);
+  if (f.riders!.length >= FERRY.seats || (need > 0 && aboard + need > FERRY.horses)) {
+    events.push({ type: 'toast', key: need > 0 && f.riders!.length < FERRY.seats ? 'toast.ferry_full_horse' : 'toast.ferry_full' });
     return false;
   }
-  const fare = ferryFare(horse);
+  const fare = ferryFare(need);
   if ((state.coins ?? 0) < fare) {
     events.push({ type: 'toast', key: 'toast.ferry_coins', args: { n: fare } });
     return false;
@@ -212,7 +261,11 @@ export function ferryBoard(state: GameState, events: GameEvent[], c: HeightConte
   if (v) v.stock.coins = (v.stock.coins ?? 0) + fare;
   f.riders!.push(me);
   if (horse) f.horses.push(me);
+  if (led.length) {
+    (f.led ??= {})[me] = led;
+    stowLed(state, f, c); // aboard at once, so the rope never stretches over the water
+  }
   (f.boardedAt ??= {})[me] = pier.id;
-  events.push({ type: 'toast', key: horse ? 'toast.ferry_board_horse' : 'toast.ferry_board', args: { n: fare } });
+  events.push({ type: 'toast', key: need > 1 || led.length ? 'toast.ferry_board_horses' : horse ? 'toast.ferry_board_horse' : 'toast.ferry_board', args: { n: fare } });
   return true;
 }
