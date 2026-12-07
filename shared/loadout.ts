@@ -325,7 +325,7 @@ export function presetApply(state: GameState, p: PresetId, events: GameEvent[]):
     if (cell >= 0) { state.hotbarIndex = cell; state.activeSlot = cell; }
   }
   pr.preset = p;
-  if (did) toast(events, 'toast.loadout_preset', { preset: p });
+  if (did) toast(events, `toast.loadout_preset_${p}`);
   return did > 0;
 }
 

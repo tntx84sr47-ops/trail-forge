@@ -1865,6 +1865,14 @@
   "ld.save_tap": "Нажмите набор — запомню",
   "ld.low_ammo": "Мало камней",
   "ld.ammo_hint": "Праща берёт камни из сумки сама, сначала самые простые.",
-  "toast.loadout_preset": "Набор: {preset}",
-  "toast.loadout_broken": "Сломано — сначала почините"
+  "toast.loadout_broken": "Сломано — сначала почините",
+  "toast.loadout_broken.kid": "Сломано. Сначала почини",
+  "toast.loadout_preset_hunt": "Набор: Охота",
+  "toast.loadout_preset_hunt.kid": "Готово: Охота",
+  "toast.loadout_preset_build": "Набор: Стройка",
+  "toast.loadout_preset_build.kid": "Готово: Стройка",
+  "toast.loadout_preset_gather": "Набор: Сбор",
+  "toast.loadout_preset_gather.kid": "Готово: Сбор",
+  "toast.loadout_preset_travel": "Набор: Путь",
+  "toast.loadout_preset_travel.kid": "Готово: Путь"
 }
