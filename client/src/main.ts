@@ -32,6 +32,7 @@ import { createSky } from './render/sky';
 import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
+import { regionalFronts, sampleRegionalWeather } from '@shared/regional-weather.ts';
 import { PuddleView } from './render/puddles';
 import { wireWorld } from './wire';
 import {
@@ -162,6 +163,7 @@ let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? unde
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
 // ==== WORLD begin ====
 const worldQ = new URLSearchParams(location.search);
+const regionalWeatherPreview = worldQ.get('regionalweather') === '1';
 const worldV = bootWorldV({ net: netWorld, url: worldQ.get('world'), last: lastPlayedWorld(), hasV1Save: !!(await newestAutosaveCode(1).catch(() => null)), automated: navigator.webdriver || worldQ.has('bench') }); // T-36 A4: new worlds v2, family v1 saves stay v1
 if (!netWorld && (worldQ.has('world') || !navigator.webdriver)) setAutosaveWorld(worldV); // own save slot per version
 // ==== WORLD end ====
@@ -1503,10 +1505,14 @@ function frame(now: number) {
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
 
-  sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
+  // Opt-in visual preview only; server rules and legacy weather remain unchanged.
+  const localWeather = regionalWeatherPreview ? sampleRegionalWeather(regionalFronts(game.state.seed,game.state.simTime,game.state.season==='wet'),p.position.x,p.position.z) : undefined;
+  const visualWeather = localWeather?.kind ?? game.state.weather;
+  const localEnvelope = localWeather ? {rain:localWeather.rain,cloud:localWeather.cloud,fog:localWeather.rain*.52,wind:localWeather.rain} : undefined;
+  sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', visualWeather,localEnvelope?.cloud);
   fx.time.value = now / 1000;
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
-  weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks, sky.celestial);
+  weather.update(dt, visualWeather, character.root.position, game.state.wind, regionalWeatherPreview?0:game.state.rainbowT, gfx.p.rainStreaks, sky.celestial,localEnvelope);
   puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!game.state.batterySaver,(x,z)=>game.state.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3));
   sky.hemi.intensity += weather.flash * 1.8;
   {
