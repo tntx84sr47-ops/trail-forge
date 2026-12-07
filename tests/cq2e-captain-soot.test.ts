@@ -4,7 +4,7 @@ import { createGame } from '../shared/index.ts';
 import type { Game, GameEvent } from '../shared/types.ts';
 import { BOSS_DEFS, hurtBoss, spawnBoss, tickBosses } from '../shared/combat/bosses.ts';
 import { tickMobs } from '../shared/combat/mobs.ts';
-import { SOOT_NETS } from '../shared/combat/boss-captain-soot.ts';
+import { NET_TANGLE_SEC, SOOT_NETS } from '../shared/combat/boss-captain-soot.ts';
 
 type E = { events: GameEvent[]; heightAt: (x: number, z: number) => number };
 function setup(id: string, family: boolean) {
@@ -62,4 +62,37 @@ describe('CQ2-e Captain Soot: a person with a sabre and a net', () => {
     }
     expect(b.mode).toBe('calmed');
   });
+
+  for (const family of [true, false]) {
+    it(`${family ? 'Family' : 'Hardcore'}: the net tangles — a net patch where it lands for ${NET_TANGLE_SEC} s halves walking speed`, () => {
+      const { g, e, b } = setup('boss_captain_soot', family);
+      let landed = false;
+      for (let i = 0; i < 20 * 20 && !landed; i++) {
+        run(g, e, 0.05);
+        landed = e.events.some((x) => x.type === 'boss' && x.name === 'attack' && (x as { attack?: string }).attack === 'net_cast');
+      }
+      expect(landed).toBe(true);
+      const webs = (g.state.combat as unknown as { webs?: { x: number; z: number; kind: string; t: number }[] }).webs ?? [];
+      const net = webs.find((w) => w.kind === 'net')!;
+      expect(net).toBeTruthy();
+      expect(Math.hypot(net.x - b.aim!.x, net.z - b.aim!.z)).toBeLessThan(0.2);
+      // walk 1 m/s through it for 1 s: about half the distance is kept
+      const p = g.state.player.position;
+      Object.assign(p, { x: net.x - 0.5, z: net.z });
+      run(g, e, 0.05); // the patch rule compares with last tick's spot: settle after the teleport
+      Object.assign(p, { x: net.x - 0.5, z: net.z });
+      run(g, e, 0.05);
+      const x0 = p.x;
+      for (let i = 0; i < 20; i++) {
+        p.x += 0.05;
+        run(g, e, 0.05);
+      }
+      expect(p.x - x0).toBeGreaterThan(0.3);
+      expect(p.x - x0).toBeLessThan(0.7);
+      // and it is gone after NET_TANGLE_SEC
+      run(g, e, NET_TANGLE_SEC);
+      const left = ((g.state.combat as unknown as { webs?: { kind: string }[] }).webs ?? []).filter((w) => w.kind === 'net' && Math.hypot((w as unknown as { x: number }).x - net.x, (w as unknown as { z: number }).z - net.z) < 0.1);
+      expect(left).toHaveLength(0);
+    });
+  }
 });
