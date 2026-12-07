@@ -1,0 +1,46 @@
+/**
+ * CQ4-7 — what a rematch tells the player (RU / EN, text only, no new sound):
+ * - when a rematch boss with a twist (shared/combat/rematch-twist.ts) first comes near this phone: «Rematch: swift —
+ *   wind-ups come faster» (once per boss uid);
+ * - on the finish (`boss` event `time`): «2:14 — new best!» or «Time 2:31 · best 2:14». Family / Classic hear the same
+ *   lines with «calmed» wording: a time is not violence.
+ * Pure (no DOM): boss-render passes the banner's `say`.
+ */
+import { clockText, type TwistId } from '../../../shared/combat/rematch-twist.ts';
+
+export const TWIST_LINES: Record<TwistId, [string, string]> = {
+  swift: ['Повторная встреча: быстрый — замахи короче', 'Rematch: swift — wind-ups come faster'],
+  restless: ['Повторная встреча: неугомонный — ходит быстрее, отдыхает меньше', 'Rematch: restless — moves faster, rests less'],
+  stubborn: ['Повторная встреча: упрямый — оглушение короче', 'Rematch: stubborn — stuns wear off sooner'],
+};
+/** How near (m) a twisted boss must be before its line shows (the boss music radius). */
+export const TWIST_SHOW_R = 35;
+
+export function twistLine(tw: string | undefined, ru: boolean): string | null {
+  const l = tw ? TWIST_LINES[tw as TwistId] : undefined;
+  return l ? (ru ? l[0] : l[1]) : null;
+}
+
+export function timeLine(ev: { sec?: number; best?: number; record?: boolean }, ru: boolean, gentle: boolean): string | null {
+  if (typeof ev.sec !== 'number') return null;
+  const t = clockText(ev.sec);
+  if (ev.record) {
+    if (ev.best === undefined) return ru ? `${gentle ? 'Успокоен' : 'Готово'} за ${t} — это рекорд арены` : `${gentle ? 'Calmed' : 'Done'} in ${t} — the arena record`;
+    return ru ? `${t} — новый рекорд! (было ${clockText(ev.best)})` : `${t} — new best! (was ${clockText(ev.best)})`;
+  }
+  const b = ev.best === undefined ? '' : ru ? ` · рекорд ${clockText(ev.best)}` : ` · best ${clockText(ev.best)}`;
+  return ru ? `Время ${t}${b}` : `Time ${t}${b}`;
+}
+
+/** Remembers which twisted bosses this phone has announced. */
+export class RematchLines {
+  private readonly told = new Set<string>();
+
+  /** Once per boss uid, when it is near: the twist line, else null. */
+  near(b: { uid: string; tw?: string; x: number; z: number; mode: string }, me: { x: number; z: number }, ru: boolean): string | null {
+    if (!b.tw || this.told.has(b.uid) || b.mode === 'calmed' || b.mode === 'defeated') return null;
+    if (Math.hypot(b.x - me.x, b.z - me.z) > TWIST_SHOW_R) return null;
+    this.told.add(b.uid);
+    return twistLine(b.tw, ru);
+  }
+}

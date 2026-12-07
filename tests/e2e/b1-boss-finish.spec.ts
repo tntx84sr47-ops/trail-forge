@@ -101,10 +101,9 @@ test('P0-1: the last blow → "Defeated" banner, Tinnik tips over and sinks away
   expect(stats.bursts).toBeGreaterThanOrEqual(3);
 
   // Family, RU: the calmed finish (set by hand, the view only reads the mode) says "Успокоили", never "Победа"
-  await page.evaluate(async () => {
-    const { setLocale } = await import('/src/i18n/index.ts');
-    setLocale('ru');
-  });
+  // the player's own language button (a dynamic import of /src/i18n/index.ts can load a second module copy: no effect)
+  if (((await page.textContent('[data-act="lang"]')) ?? '').trim() === 'EN') await tap(cdp, await centerOf(page, '[data-act="lang"]'));
+  await page.waitForFunction(() => document.querySelector('[data-act="lang"]')?.textContent?.trim() === 'RU', null, { timeout: 5_000 });
   await spawnTinnik(page, true);
   await page.evaluate(() => {
     const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');

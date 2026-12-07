@@ -102,6 +102,7 @@ export function combatWire(c: Json | undefined): Json | undefined {
       if (b.home) o.home = b.home;
       if (b.tier !== undefined) o.tier = b.tier;
       if (b.nets !== undefined) o.nets = b.nets;
+      if (b.tw) o.tw = b.tw; // CQ4-7 rematch twist (the phone names it)
       const m = b.m as { [k: string]: Json } | undefined;
       if (m) {
         const mm: { [k: string]: Json } = {};

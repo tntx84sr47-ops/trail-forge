@@ -2379,3 +2379,6 @@ html[data-input="pad"] #padHint.on { display: block; }
 /* the pause menu is a modal screen: the HUD (bars, chips, top buttons) is hidden behind it so the card can use the whole landscape width */
 #hud.pause-open > *:not(#panel):not(#menu):not(#rotateGate):not(.look-pad):not(.stick-zone) { visibility: hidden !important; pointer-events: none !important; }
 #hud.pause-open .topbar, #hud.pause-open .top-actions, #hud.pause-open .top-actions * { visibility: hidden !important; pointer-events: none !important; }
+
+/* LEAD (owner 2026-12-07): a window that covers the stat bars / coin chip / top buttons hides them while it is open (hud-clear.ts decides) */
+#hud.hud-under .topbar, #hud.hud-under .top-actions, #hud.hud-under .top-actions * { visibility: hidden !important; pointer-events: none !important; }

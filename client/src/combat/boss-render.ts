@@ -16,6 +16,11 @@ import { BossStations } from './boss-stations';
 import { StrikeButton } from './strike-button';
 import { SlingCharge } from './sling-charge';
 import { decalFor } from './tele-shape';
+import { TeleAid } from './tele-aid'; // CQ4-6 a11y overlay
+import { RematchLines, timeLine } from './rematch-banner'; // CQ4-7
+import { teleMul } from '../../../shared/combat/rematch-twist.ts';
+import { teleAidOn, teleDanger } from './tele-aid-rules';
+import { haptics } from '../feel/haptics';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
 import { applyCombatKick, applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelStats } from './feel';
@@ -59,6 +64,9 @@ const CLIP: Record<BossMode, BossClip> = {
 export class BossRender {
   private readonly views = new Map<string, BossView>();
   private readonly tele: Telegraphs;
+  private readonly aid: TeleAid;
+  private readonly rematch = new RematchLines();
+  private timeQ: string | null = null;
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (heavy gait while approaching, rear-back, lunge, wobble, phase rear-up, settle / fall). */
@@ -99,6 +107,8 @@ export class BossRender {
     scene.add(this.root);
     registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
+    this.aid = new TeleAid(scene);
+    registerCombatLayer(this.aid.mesh);
     registerCombatLayer(this.tele.mesh);
     // B1 K3: calm marks (Family) follow the drawn creature; one shared DOM layer.
     bindCalmMarks((uid, text, boss) => calmMarks().add(uid, text, boss));
@@ -149,6 +159,11 @@ export class BossRender {
     if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j
     this.cues.on(cueOf(ev as never, state.activeId), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1));
     if (ev.type !== 'boss') return;
+    if (ev.name === 'time') { // CQ4-7: finish time vs the arena best, after the finish banner
+      const tl = timeLine(ev, getLocale() === 'ru', gentle(state));
+      if (tl) this.timeQ = tl;
+      return;
+    }
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
     const snd = SOUNDS[ev.boss] ?? [];
     const find = (part: string): A3SoundId | undefined => snd.find((s) => s.endsWith(part) && isA3(s)) as A3SoundId | undefined;
@@ -157,7 +172,10 @@ export class BossRender {
       feelStats.telegraphs++;
       feelStats.lastTele = { shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6, angle: ev.angle ?? 1.2, n: feelStats.telegraphs };
       const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6 });
-      this.tele.spawn({ shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: gentle(state) });
+      const spec = { shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: gentle(state) };
+      this.tele.spawn(spec);
+      this.aid.spawn(spec); // CQ4-6: drawn only while contrast / colorblind is on
+      if (teleDanger(ev as never, state.player.position, { radius: 3, length: 6, angle: 1.2 })) haptics.pulse('hit'); // a11y.vibrate
       playTelegraphSting(ev.shape, pos); // G173 shape language (SFX) — always, even without boss voice
       const id = find('_telegraph');
       if (id) a3Player.play(id, { position: pos, duration: ev.dur });
@@ -200,7 +218,7 @@ export class BossRender {
       applyFeel(b.uid, v.group);
       const bdef = BOSS_DEFS[b.id];
       const atk = b.cur ? bdef?.attacks.find((x) => x.id === b.cur) : undefined;
-      const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele) : Math.max(HARDCORE_MIN_TELE, atk.teleHC)) : 0;
+      const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele * teleMul(b)) : Math.max(HARDCORE_MIN_TELE, atk.teleHC * teleMul(b))) : 0; // CQ4-7 swift twist
       const size = (bdef?.height ?? (v.group.userData.motionSize as number) ?? 3) / 3;
       // B1 K11: first meeting → RU/EN name card; the first approach after it → an entrance roar (rear-up + phase sound)
       const me = state.player.position;
@@ -210,6 +228,8 @@ export class BossRender {
         encounterStats.cards++;
         encounterStats.lastCard = line;
       }
+      const twl = this.banner.blocks(1) ? null : this.rematch.near(b, me, getLocale() === 'ru'); // CQ4-7: «Rematch: swift — …» once per boss, after the name card
+      if (twl) this.banner.say(twl, 3, 1);
       const bodyMode = this.enc.motionMode(b, dt);
       if (this.enc.takeRoarStart(b.uid)) {
         encounterStats.roars++;
@@ -284,6 +304,7 @@ export class BossRender {
     }
     this.stations.update(state, dt);
     this.banner.update(dt);
+    if (this.timeQ && !this.banner.blocks(1)) { this.banner.say(this.timeQ, 3.2, 1); this.timeQ = null; } // CQ4-7
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.sling.update(state, cam, dt);
@@ -294,6 +315,7 @@ export class BossRender {
     this.cues.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.tele.update(dt);
+    this.aid.update(dt, teleAidOn(state.a11y));
   }
 
   /** LEAD P0-1: calmed → stars and fireflies; defeated → dust and smoke (the shared particle pool). */
@@ -329,6 +351,7 @@ export class BossRender {
     this.weaponChip.dispose();
     this.poise.dispose();
     this.tele.dispose();
+    this.aid.dispose();
     this.root.removeFromParent();
   }
 }

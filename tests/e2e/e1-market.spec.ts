@@ -56,6 +56,8 @@ async function tapSel(p: Phone, sel: string) {
 }
 
 async function openFromMenu(p: Phone, what: 'market' | 'exchange') {
+  // LEAD (2026-12-07): a wide window hides the top buttons under it (hud-clear.ts), so close it with its own ✕ first, like a player does
+  if (await ev(p.page, 'tf.state.panel !== null')) await closePanel(p);
   await tapSel(p, '[data-act="menu"]');
   await tapSel(p, `[data-m="${what}"]`);
   await p.page.waitForSelector('.mk-sheet', { timeout: 20_000 });
