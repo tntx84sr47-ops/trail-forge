@@ -25,3 +25,17 @@ Integrated playable feature, tests and build pass, compatible saves, actual phon
 - Shader compile smoke test across quality tiers; record P95 frame time and draw calls rather than FPS alone.
 - Material atlas and world-aligned texel density for architecture/terrain; avoid new draw calls per object.
 - Route climate overlay and regional economy should share authoritative server climate rather than diverging preview logic.
+
+## Owner-approved extensions — 2026-12-06
+All previous Suggestions accepted. VIS-02 materials: consistent physical texel density, wood/stone/leather/cloth normal detail, contact shadows. VIS-03 world aging: worn roads, moss, repaired gear, ecological succession and forest recovery. VIS-04 compositions: distinct old trees, deadwood, waterfalls, caves, natural arches, forest-floor layers and continuous biome edges. VIS-05 living horizons: birds, smoke, sails, pollen and canopy light. VIS-06 profession identity: recognizable tools, workwear, workshop silhouettes; individual village culture, character gait and gestures. VIS-07 repeatable golden-scene captures, photo mode, visual history and regression checks. VIS-08 measured subsystem budgets, adaptive quality and cross-review.
+Visual Bible must cover physical proportions, palette, materials, architecture, lighting and texel density; Lead integrates Definition of Done and performance evidence. All lanes must continue Suggestions and deliver 3–4 substantive commits per requested batch, not reports alone.
+## Current implementation ledger
+- 367521f: distance-faded terrain color microdetail, smooth daylight transition, retain exposure grade.
+- e193998: root occlusion and wet foliage roughness (not true contact shadows).
+- 8482fe7: interpolated vegetation patches and tapered density (not yet pop-free streaming).
+- All three are unverified by compilation or device QA. PR #376 previously reported merge conflicts. No completion claim.
+## Suggestions — next implementation
+- Extract deterministic patch interpolation and ring iteration into testable pure functions; check capacity and edge continuity.
+- Reuse existing blob-shadow system for furniture/props rather than adding a duplicate renderer.
+- Establish a fixed camera capture manifest and compare P95 frame time and draw calls for identical scenes.
+- Validate all shader hook anchors against current main before integration.
