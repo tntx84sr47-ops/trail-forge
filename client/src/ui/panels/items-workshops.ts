@@ -146,7 +146,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
     const worth = workshopWorth(g.state, open, units, q.wage, hubSel, rid);
     const hints = q.reason === 'need' ? chainHints(g.state, q.inputs, q.have) : [];
-    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, L('ru', 'en')]);
+    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, view.fed, L('ru', 'en')]);
     if (next === sig) return;
     sig = next;
     const kind = site.kind;
@@ -172,6 +172,10 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
         ? ` <button type="button" data-ws="fix" ${haveAll ? '' : 'disabled'}>🔧 ${L('Починить', 'Repair')}: ${fixCost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}</button>`
         : ''
     }</p>`;
+    // I-E8: the crew eats from the village stock; with no food left it works slower until someone sells the village food
+    const fedLine = view.fed.ok
+      ? `<p class="tf-site-tools" data-ws-fed="1">🍞 ${L('Бригада сыта', 'Crew fed')}</p>`
+      : `<p class="tf-site-tools worn" data-ws-fed="0">🍞 ${L('В деревне нет еды', 'The village is out of food')} · ${L('скорость', 'speed')} ×${view.fed.mul} · ${L('продай деревне еду на рынке', 'sell the village food at its market')}</p>`;
     const crew = view.crew.length
       ? `<ul class="tf-site-crew">${view.crew.map((c) => `<li>${esc(PROF[c.profession] ? L(PROF[c.profession]![0], PROF[c.profession]![1]) : c.profession)} <small>×${c.speed}</small></li>`).join('')}</ul>`
       : `<p class="tf-site-note">${L('Ждём работников деревни…', 'Waiting for village workers…')}</p>`;
@@ -243,6 +247,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
         <h4>${L('Бригада', 'Crew')}</h4>
         ${crew}
         ${toolsLine}
+        ${fedLine}
         <h4>${L('Очередь', 'Queue')}</h4>
         ${jobs}
         <h4>${L('Ваш ящик', 'Your box')}</h4>
