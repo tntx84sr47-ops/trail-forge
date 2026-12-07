@@ -48,5 +48,28 @@ Level factor (`meleeLevelMul`, read from PROGRESSION-2 `levelStats`): ×1.00 at 
 - legendary takes at least 75 % of the common time;
 - L60 legendary takes at least 20 s.
 
-## Stage 3 (planned)
-- With ITEMS: tool roles (axe = stagger, hammer = armour break, bow = range), and grade on the ITEMS tool sheet (`weaponInfo(id, hardcore, gradeMul)` is ready).
+## Stage 3 — melee tool roles (CQ3-3, Hardcore)
+
+Before, every tool swung the same: 0.6 s, 2.6 m, 120°. Only the damage number differed, so the axe or pick was always the answer. Now each tool has a job, set in `shared/combat/weapon-roles.ts` and read by `strike.ts`, `weapon-info.ts` and the HUD chip. Damage per tool stays in create-game `playerMeleeDamage`.
+
+| tool | role | pace | reach | arc | per hit | job | damage / s |
+|---|---|---|---|---|---|---|---|
+| axe | cleave | 0.6 s | 2.6 m | 120° | 18 | the next creature in the arc also takes half the hit (packs) | 30 |
+| pick | pierce | 0.6 s | 3.0 m | 60° | 18 | reaches farther in a narrow line; ×1.5 against stone and shell (cave creatures, rock golem, hermit crab) | 30 (45 on stone) |
+| hammer | stun | 0.7 s | 2.4 m | 120° | 16 (14 × 1.17) | a blow on a creature that is winding up knocks the wind-up out (0.8 s stagger, `interrupt` event); bosses shrug it off | 23 |
+| sickle | quick | 0.4 s | 2.4 m | 150° | 8 (10 × 0.8) | fast and wide, light | 20 |
+| others, bare hands, a broken tool | plain | 0.6 s | 2.6 m | 120° | as before | — | ≤ 13 |
+
+- **Rule:** no tool out-damages the axe per second (30), so a role is a choice, not an upgrade. A test checks this. The pick's ×1.5 applies only to stone and shell.
+- The axe chip is unchanged (`Axe · damage 18 · 2.6 m · pace 0.6 s`), so the K5 balance and the CQ3-2 numbers are unchanged.
+- **Family / Classic:** no melee at all, as before (`meleeStrike` → `family`).
+- **Grade (CQ3-1)** multiplies on top of the role factor.
+- **Tests:**
+  - `tests/cq3-tool-roles.test.ts` (7): damage-per-second cap, cleave, pierce reach / arc / stone, stun interrupt, quick pace and short reach, a broken tool swings plain, Family, chip numbers.
+  - e2e `tests/e2e/b1-weapon-chip.spec.ts` CQ3-3 case: the real chip reads `Pickaxe · damage 18 · 3 m · pace 0.6 s`, `Hammer · damage 16 · 2.4 m · pace 0.7 s`, `Sickle · damage 8 · 2.4 m · pace 0.4 s`.
+  - Shot `docs/shots/cq3-tool-roles-hammer-956x440.png`.
+
+### Later
+- **ITEMS:** show the role word on the tool sheet. `meleeRoleOf(id)` and `weaponInfo(id, hardcore, gradeMul)` are ready.
+- **Bow range:** already a role through `data/ranged.json` (RANGED-1).
+- **Boss armour break** (hammer against shelled bosses) waits for a boss poise / armour meter. None exists today.
