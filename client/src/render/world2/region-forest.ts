@@ -40,6 +40,11 @@ export const WORLD2_TREES_MAX = 1400;
 const CAMP_RING_M = 160;
 /** Tree draw distance where there are no impostors (v2 Low, battery saver): the far groves are left to the fog. */
 export const LOW_TREES_M = 260;
+/**
+ * QUEUE-WORLD-4 W12: on Low / battery saver, cells farther than this draw every second tree, and beyond 2.5x this every
+ * third (sector-cull THIN3_MUL). Nothing changes inside it (the queue asks for no pop-in inside 25 m).
+ */
+export const LOW_THIN_M = 40;
 /** Play area half extent for the rest (the v2 map's walkable square). */
 const SPREAD = 1060;
 
@@ -47,10 +52,14 @@ const SPREAD = 1060;
 export function world2ForestSpecs(game: Game): Spec[] | null {
   if (game.state.worldV !== 2 || game.state.mapId === 'florida') {
     treeCull.maxDist = null;
+    treeCull.thinDist = null;
     return null;
   }
   // no impostors on Low / battery saver (render/quality.ts): full-mesh trees stop at LOW_TREES_M (read live: quality can change)
-  treeCull.maxDist = () => (game.state.quality === 'low' || game.state.batterySaver ? LOW_TREES_M : Infinity);
+  const lowTier = () => game.state.quality === 'low' || game.state.batterySaver;
+  treeCull.maxDist = () => (lowTier() ? LOW_TREES_M : Infinity);
+  // W12: beyond LOW_THIN_M every second tree of a cell, beyond 2.5x every third (groves keep their outline)
+  treeCull.thinDist = () => (lowTier() ? LOW_THIN_M : Infinity);
   return Object.values(SPEC);
 }
 

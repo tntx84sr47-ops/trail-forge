@@ -105,3 +105,28 @@ The walk: camp → nearest village → the first story site the HUD points at, s
 Route (map moontrail): camp → meadow village → story lantern (v2 along the trail route). Draw calls hold (p95 ≤ 128 in every run; single samples touch 150–155 for a moment, before rigs that just came into view are batched). **Triangles on v2 Low more than doubled with T-33's region trees** (p50 156k → 358k, peak 893k): on Low the walk is now far over the 200k lite triangle budget — flagged to LEAD and the T-33 author. Fps p50 3–5 and long frames (> 100 ms: nearly every frame) are SwiftShader, recorded only as the trend baseline — the real phone number has to come from ?fps=1 on the iPhone.
 
 Arrival shots: `docs/shots/world-w11-v{1,2}-leg{1,2}-956x440.png`. Asserts: no page errors, both legs reached, draws p95 ≤ 150. Fps and long frames are kept for the trend only (SwiftShader ≈ 4 fps), never judged.
+
+# W12 — Low triangles after T-33 (QUEUE-WORLD-4, WORLD claude3, 2026-12-07)
+
+Target (LEAD): the W11 walk on Low ≤ 200k triangles at p50 and ≤ 250k at peak; `world-w10-draw-budget` stays green; same silhouettes at distance, no pop-in inside 25 m. The lite budget stays 200k.
+
+What the heavy frames were made of (instrumented W11 walk, v2 Low, the leg village → story lantern near x −190…−100): region trees 105–120k of 220–235k, terrain 30k, rigs ~40k, the rest small (cover ≤ 10k, finds / props ≤ 2k). So the fix is the region trees on Low; cover and terrain were not the problem.
+
+Three changes, all in `client/src/render/world2/` (`sector-cull.ts`, `region-forest.ts`), all only where there are no tree impostors (Low or battery saver, per `render/quality.ts` `treeNear`):
+
+1. **Culler bug (#510).** A mesh whose visible set became empty right after the impostor LOD rewrote it was never repacked and drew every tree (~0.82 M spikes). Fixed for every quality.
+2. **Draw distance (#510).** v2 region trees stop at 260 m (`LOW_TREES_M`).
+3. **Distance thinning (this stage).** Cells whose nearest edge is farther than 40 m draw every second tree, and farther than 100 m every third (`LOW_THIN_M`, sector-cull `THIN3_MUL` 2.5). Every-n-th, not the first half, so a grove keeps its outline. Cells nearer than 40 m are untouched (no pop-in inside 25 m).
+
+| world | run (W11, Low) | arrived (real s) | samples | draws p50 / p95 / max | tris p50 / p95 / max |
+|---|---|---|---|---|---|
+| v2 | main after T-33 (before) | 60, 136 | 225 | 61 / 112 / 130 | 358k / 557k / 893k |
+| v2 | + culler fix only (no cap) | — | — | — | 331k / 517k / 567k |
+| v2 | + 260 m cap (#510) | 62, 130 | 230 | 63 / 113 / 157 | 156k / 258k / 269k |
+| v2 | + thinning 60 m / 150 m | — | 213–230 | 62 / 108–114 / 135–148 | 129k / 238–241k / 247–251k |
+| v2 | **+ thinning 40 m / 100 m (this stage, baseline JSON refreshed)** | 58, 119 | 228 | 63 / 111 / 155 | **127k / 226k / 242k** |
+| v1 | this stage (unchanged: v1 has no region trees) | 5, 14 | 21 | 98 / 106 / 156 | 139k / 167k / 171k |
+
+Spread over runs: v2 peak 240–244k with the final settings (three runs). Draw-call max 155–162 on single samples is the known rig-batching moment (see W11 notes above), p95 stays ≤ 121.
+
+Not changed: Medium / High / Ultra (impostors already take far trees there); the camp tent / resources leftovers (draw calls, not triangles — W10 is green at ≤ 150 everywhere). Look on Low: far groves are thinner, near ones as before — `docs/shots/world-t33c-forest-956x440.png` (Low, SwiftShader) still reads as a pine forest. Regression spec: `tests/e2e/world-t33c-tree-cull.spec.ts` (12 headings on the meadow road, trees < 200k each).
