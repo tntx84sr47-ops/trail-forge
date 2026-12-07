@@ -47,6 +47,13 @@ function nearLake(game: Game): boolean {
 }
 
 /** The Lakeside exchange chip (.tf-book-chip, right +148) shares this edge: while it shows, sit just left of it. */
+/** W8: a window covers the right / left chip spots (any game panel, the craft sheet, storage, a workshop sheet). */
+export function windowOpen(game: Game): boolean {
+  if (game.state.panel != null) return true;
+  // these sheets stay in the DOM when closed: only a shown one counts
+  return Array.from(document.querySelectorAll<HTMLElement>('.craft-sheet, #tf-storage, .tf-ws-sheet')).some((el) => el.getClientRects().length > 0);
+}
+
 export function liftOverBook(box: HTMLElement): void {
   const book = document.querySelector('.tf-book-chip') as HTMLElement | null;
   const r = book && !book.hidden ? book.getBoundingClientRect() : null;
@@ -85,11 +92,12 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
       if (++tick % 6 !== 0 && sig) return; // ~10 Hz is plenty for chips
       liftOverBook(box);
       const st = game.state;
-      const inBoat = boatOf(st);
-      const pier = inBoat ? null : atPier(game);
+      const covered = windowOpen(game); // W8: never over an open window
+      const inBoat = covered ? undefined : boatOf(st);
+      const pier = inBoat || covered ? null : atPier(game);
       const horses = ferryHorses(st);
-      const b = inBoat || pier ? null : boardable(st);
-      const build = !inBoat && !b && !pier && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
+      const b = inBoat || pier || covered ? null : boardable(st);
+      const build = !covered && !inBoat && !b && !pier && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
       const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horses}`;
       if (next === sig) return;
       sig = next;

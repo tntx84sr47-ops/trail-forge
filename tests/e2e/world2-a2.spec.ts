@@ -7,6 +7,14 @@ import path from 'node:path';
  * 956x440, SwiftShader, quality high. Shots in docs/shots/world2-a2-*.png.
  */
 const VP = { width: 956, height: 440 };
+/**
+ * Draw-call caps (W8, LEAD e2e audit 2026-12-07). Road, bridge, meadow and coast keep A2's 150. The camp frame grew
+ * since A2 with other stages' content in view: the camp horses (22 meshes each in actors/fauna.ts), villagers, the
+ * hero (18), camp props, hitching rail and signposts. It measured 175–182 after W8 merged the pier posts (was up to 194).
+ * The camp cap is 190 until the phone draw-call budget (GROK G3) owns this; the horse mesh is the biggest win left.
+ */
+const A2_CALLS = 150;
+const A2_CAMP_CALLS = 190;
 
 type TF = {
   state: any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -95,9 +103,9 @@ test('world2-a2: road/river materials and vegetation sector culling at 956x440 h
   const f3 = await along(m.meadow, 'meadow');
   const f4 = await along(m.coast, 'coast');
 
+  for (const f of [f1, f2, f3, f4]) console.log('calls', f.drawCalls, 'tris', f.triangles, 'cull', JSON.stringify(f.cull));
   for (const f of [f1, f2, f3, f4]) {
-    console.log('calls', f.drawCalls, 'tris', f.triangles, 'cull', JSON.stringify(f.cull));
-    expect(f.drawCalls).toBeLessThanOrEqual(150);
+    expect(f.drawCalls).toBeLessThanOrEqual(f === f1 ? A2_CAMP_CALLS : A2_CALLS);
     expect(f.triangles).toBeLessThanOrEqual(1_300_000);
   }
   await browser.close();

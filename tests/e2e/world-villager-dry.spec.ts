@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { test, expect } from '@playwright/test';
 import { launch } from './helpers/touch';
+import { resolve } from 'node:path';
+
+// W8 (LEAD audit): Vite serves files outside client/ at /@fs/<absolute path>; take it from this checkout, not a fixed path
+const FS = (rel: string) => `/@fs${resolve(process.cwd(), rel)}`;
 
 /**
  * T-36 — villagers keep dry feet, in the real client. The automated client starts world v1 (as old family worlds):
@@ -20,14 +24,15 @@ test('Lakeside: villagers walk out of the lake and stay on land', async () => {
     tf.state.weather = 'clear';
     tf.goVillageCenter('lakeside');
   });
+  const mods = { water: FS('shared/world/water.ts'), terrain: FS('shared/terrain.ts') };
   const depths = () =>
-    page.evaluate(async () => {
+    page.evaluate(async (mods: { water: string; terrain: string }) => {
       const tf = (window as any).__tf;
-      const W: any = await import('/@fs/home/user/trail-forge/shared/world/water.ts');
-      const T: any = await import('/@fs/home/user/trail-forge/shared/terrain.ts');
+      const W: any = await import(/* @vite-ignore */ mods.water);
+      const T: any = await import(/* @vite-ignore */ mods.terrain);
       const c = T.createHeightContext(tf.state.seed, 'moontrail', tf.state.worldV);
       return tf.state.npcs.filter((n: any) => n.villageId === 'lakeside' && n.hiredT <= 0).map((n: any) => ({ id: n.id, x: n.x, z: n.z, d: +W.waterAt(c, n.x, n.z, 1.3).depth.toFixed(2) }));
-    });
+    }, mods);
   const d0 = await depths();
   await page.waitForTimeout(35_000);
   const d1 = await depths();

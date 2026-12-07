@@ -15,7 +15,7 @@ import { HITCH, hitchCandidates, railAt, railHorses } from '@shared/world/horse-
 import { HCARE, HORSESHOE } from '@shared/world/horse-care.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { CART_TOW } from '@shared/world/cart-tow.ts';
-import { liftOverBook } from './boat-ui.ts';
+import { liftOverBook, windowOpen } from './boat-ui.ts';
 import { L, esc, loc } from './text.ts';
 
 export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { update(game: Game): void } {
@@ -50,7 +50,8 @@ export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { upda
     update(game) {
       const st = game.state;
       liftOverBook(box);
-      const inBoat = !!boatOf(st) || document.getElementById('tf-boat-chips')?.hidden === false; // B1/B2: the boat / ferry chips take this spot
+      const covered = windowOpen(game); // W8: never over an open window (ITEMS request: the craft sheet's needs list)
+      const inBoat = covered || !!boatOf(st) || document.getElementById('tf-boat-chips')?.hidden === false; // B1/B2: the boat / ferry chips take this spot
       const p = st.player.position;
       const rail = inBoat ? null : railAt(st, p.x, p.z);
       const tieable = rail ? hitchCandidates(st, rail).slice(0, Math.max(0, HITCH.slots - railHorses(st, rail).length)) : [];
@@ -64,7 +65,7 @@ export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { upda
       const rope = inBoat || atRail || cartChip ? [] : leadOf(st);
       const pick = !inBoat && !atRail && !cartChip && rope.length < LEAD.max ? leadPick(st) : null;
       const shoes = plainTotal(st.inventory, HORSESHOE) >= HCARE.shoes;
-      const next = `${pick?.id ?? ''}|${rope.join(',')}|${tieable.map((h) => h.id).join(',')}|${tied.length}|${shoes}|${cartChip ? `${cart!.hitchedHorseId ?? ''}:${team?.id ?? ''}` : ''}|${loc()}`;
+      const next = `${covered}|${pick?.id ?? ''}|${rope.join(',')}|${tieable.map((h) => h.id).join(',')}|${tied.length}|${shoes}|${cartChip ? `${cart!.hitchedHorseId ?? ''}:${team?.id ?? ''}` : ''}|${loc()}`;
       if (next === sig) return;
       sig = next;
       box.hidden = !pick && !rope.length && !atRail && !cartChip;

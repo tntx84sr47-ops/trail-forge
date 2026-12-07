@@ -6,6 +6,7 @@
  * posts from the dry shore out to the mooring point, built once.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/index.ts';
 
 const L = 3.6;
@@ -49,14 +50,18 @@ export class BoatView {
       g.rotation.y = Math.atan2(dx, dz);
       const deck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, len), this.plank);
       g.add(deck);
-      const post = new THREE.CylinderGeometry(0.11, 0.13, 2.6, 6);
+      // W8: all posts of a pier in one mesh (was one draw call per post: 10 a pier)
+      const posts: THREE.BufferGeometry[] = [];
       for (let k = -len / 2 + 0.6; k <= len / 2; k += 2.5) {
         for (const side of [-1, 1]) {
-          const m = new THREE.Mesh(post, this.wood);
-          m.position.set(side * 1.0, -1.2, k);
-          g.add(m);
+          const post = new THREE.CylinderGeometry(0.11, 0.13, 2.6, 6);
+          post.translate(side * 1.0, -1.2, k);
+          posts.push(post);
         }
       }
+      const merged = mergeGeometries(posts, false);
+      for (const q2 of posts) q2.dispose();
+      if (merged) g.add(new THREE.Mesh(merged, this.wood));
       g.name = `pier-${q.id}`;
       this.group.add(g);
     }
