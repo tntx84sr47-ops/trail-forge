@@ -27,6 +27,7 @@ const HARD: Partial<Record<RoomKind, [string, string]>> = { wave: ['Враги �
 const DONE: [string, string] = ['Подземелье пройдено!', 'Dungeon cleared!'];
 const LIT: [string, string] = ['Знак горит', 'The sign glows'];
 const FREED: [string, string] = ['Пленник свободен', 'A captive is free'];
+const RESUME: [string, string] = ['Продолжаем с того места, где остановились', 'Picking up where you left off'];
 
 export const bannerStats = { shown: 0, last: '' };
 
@@ -51,6 +52,12 @@ export class DungeonBanner {
       const room = def.rooms[Number(idx)];
       if (!room) return dn;
       const line = (!family && HARD[room.kind]) || ROOM[room.kind];
+      // CQ4-6: a run that starts past its first room is a resume — say so (Family: no numbers, it never loses progress;
+      // Hardcore: which checkpoint room it fell back to)
+      if (what === 'start' && Number(idx) > 0) {
+        const back = family ? L(RESUME) : (ru ? `Снова с контрольной точки: зал ${Number(idx) + 1} из ${def.rooms.length}` : `Back at checkpoint: room ${Number(idx) + 1} of ${def.rooms.length}`);
+        return `${back} · ${L(line)}`;
+      }
       return `${dn}: ${L(line)}`;
     }
     return null;
