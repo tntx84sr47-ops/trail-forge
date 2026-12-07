@@ -62,7 +62,8 @@ import { nodeCycle } from './gather.ts'; // ==== ITEMS ==== B3
 import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
-import { seasonFor, stormBoost, photoTarget } from './seasons.ts';
+import { seasonFor, photoTarget } from './seasons.ts';
+import { advanceSkyClock, normalizeSkyClock, nextWorldWeather, WEATHER_INTERVAL_SECONDS } from './world-climate.ts';
 import { traderQuote, traderSold } from './economy.ts'; // ==== ITEMS ==== E12
 import { saveErrorKey } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import { sgEffect, sgStamina } from './sidegrade.ts'; // ==== ITEMS ==== I5b
@@ -220,6 +221,7 @@ const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 const HIRE_WORK_PERIOD = 6;
 
 export function createGame(opts: CreateGameOpts = {}): Game {
+  const skyClock = normalizeSkyClock(opts.skyClock);
   const seed = opts.seed ?? 42;
   let mapId: MapId = opts.mapId ?? 'moontrail';
   const worldV: 1 | 2 = opts.worldV === 2 ? 2 : 1;
@@ -1223,27 +1225,15 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
         }
       }
-      if (weatherT > 45) {
-        weatherT = 0;
-        // Florida: wet-season afternoon storms; Moontrail gentler rain
-        const tod = state.timeOfDay; // 0..1
-        const afternoon = tod > 0.45 && tod < 0.7;
-        if (state.mapId === 'florida') {
-          const wetBoost = stormBoost(state.season);
-          if (state.weather === 'clear' && afternoon && rng.next() > 0.35 - wetBoost)
-            state.weather = rng.next() > 0.5 ? 'storm' : 'rain';
-          else if (state.weather !== 'clear' && rng.next() > 0.4) {
-            if (state.weather === 'rain' || state.weather === 'storm') state.rainbowT = 18;
-            state.weather = 'clear';
-          } else if (state.weather === 'clear' && rng.next() > 0.85) state.weather = 'fog';
-        } else {
-          const prev = state.weather;
-          state.weather = state.weather === 'clear' ? (rng.next() > 0.5 ? 'rain' : 'storm') : 'clear';
-          if (prev !== 'clear' && state.weather === 'clear') state.rainbowT = 12;
-        }
+      if (weatherT >= WEATHER_INTERVAL_SECONDS) {
+        weatherT %= WEATHER_INTERVAL_SECONDS;
+        const prev = state.weather;
+        state.weather = nextWorldWeather(prev, rng.next(), state.mapId === 'florida', state.season === 'wet', state.timeOfDay);
+        if ((prev === 'rain' || prev === 'storm') && state.weather === 'clear')
+          state.rainbowT = state.mapId === 'florida' ? 18 : 12;
       }
       state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2 + (state.weather === 'storm' ? 0.35 : 0);
-      state.timeOfDay = (state.timeOfDay + dt * 0.0035) % 1;
+      state.timeOfDay = advanceSkyClock(state.timeOfDay, dt, skyClock);
       if (state.rainbowT > 0) state.rainbowT = Math.max(0, state.rainbowT - dt);
       }
 

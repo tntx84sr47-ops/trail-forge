@@ -5,8 +5,9 @@ import type { SkyRig } from '../sky';
 import type { Q } from '../quality';
 import {applyWind} from '../wind';
 import {setGrassArt} from './grass-shape';
-import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
+import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,PostGuard} from './model';
 
+const cPhase=(game:Game)=>game.state.timeOfDay;
 const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
 const LAND_MARK='vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;';
@@ -73,7 +74,7 @@ class GroundCover {
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
   const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
-  const cap=q==='ultra'?12000:q==='high'?8000:4800,d=this.dummy;let n=0;
+  const cap=q==='ultra'?8000:q==='high'?8000:4800,d=this.dummy;let n=0;
   for(let i=-span;i<=span&&n<cap;i++)for(let j=-span;j<=span&&n<cap;j++){
    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
    for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
@@ -101,16 +102,16 @@ export class GraphicsArt {
  }
  private readonly ctx:GraphicsContext;
  /** Call after legacy sky/weather/exposure/fog updates and before rendering. Does not own game state. */
- frame(terrain:THREE.Mesh,water:THREE.Group,p:THREE.Vector3,q:Q,soft:boolean,grass?:THREE.InstancedMesh){
+ frame(terrain:THREE.Mesh,water:THREE.Group,p:THREE.Vector3,q:Q,soft:boolean,grass?:THREE.InstancedMesh,visualPhase=cPhase(this.ctx.game)){
   const c=this.ctx;if(!c.enabled)return;if(grass)setGrassArt(grass,true);installTerrainArt(terrain);installWaterArt(water);
-  const day=Math.max(0,Math.sin((c.game.state.timeOfDay-.25)*Math.PI*2)),night=1-Math.min(1,day/.1),t=art.common;
+  const day=Math.max(0,Math.sin((visualPhase-.25)*Math.PI*2)),night=1-Math.min(1,day/.1),t=art.common;
   // Retain original weather/flash/palette; adjust existing intensities, not replace weather.
   c.sky.sun.intensity*=day>.1?t.daySun/2.55:t.nightSun/.7;
   c.sky.hemi.intensity*=.72;
   if(this.ambient)this.ambient.intensity=(1-night)*t.dayAmbient+night*.19;
   if(this.fill)this.fill.intensity=(1-night)*t.dayFill+night*.18;
   c.renderer.toneMappingExposure=t.dayExposure*(1+(t.nightExposureMultiplier-1)*night);
-  if(c.scene.fog instanceof THREE.FogExp2)c.scene.fog.density=fogTarget(c.game.state.weather,day>.05&&day<.35?1:0);
+  // Preserve the continuous weather fog already computed by the frame loop.
   const tier=q+':'+soft;
   if(this.lastTier!==tier){this.lastTier=tier;const v=shadowSettings(q,soft),s=c.sky.sun.shadow,cam=s.camera;
    if(s.mapSize.x!==v.size){s.map?.dispose();s.map=null;s.mapSize.set(v.size,v.size);}

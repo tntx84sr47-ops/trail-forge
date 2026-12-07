@@ -20,6 +20,7 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
+import { regionalFronts, regionalForecast, routeWeatherForecast } from '@shared/regional-weather.ts';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -77,6 +78,8 @@ export interface MapV2 {
 export interface MapV2Opts {
   /** T-36 A4: the host (adult, offline) may switch between the family v1 world and the v2 world (separate saves). */
   canSwitchWorld?: () => boolean;
+  /** Experimental regional climate overlay. */
+  regionalWeather?: boolean;
   /** Reload into a world version (default: `?world=<v>`; the autosave flushes on pagehide). */
   goWorld?: (v: 1 | 2) => void;
 }
@@ -175,7 +178,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, card);
+  const forecast=document.createElement('button');
+  forecast.type='button';forecast.id='mapV2Forecast';forecast.hidden=true;
+  Object.assign(forecast.style,{position:'absolute',right:'10px',bottom:'10px',minHeight:'44px',maxWidth:'70%',padding:'5px 8px',font:'600 11px system-ui',borderRadius:'8px',border:'1px solid #63798c',background:'#eef5fa',color:'#233b50',whiteSpace:'pre-line'} satisfies Partial<CSSStyleDeclaration>);
+  const offsets=[0,120,300,600];let forecastIndex=0;
+  forecast.addEventListener('click',()=>{forecastIndex=(forecastIndex+1)%offsets.length;draw();});
+  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, card,forecast);
   layer.append(frame);
   root.append(layer);
 
@@ -328,6 +336,24 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if(opts.regionalWeather){
+      const wet=st.season==='wet',offset=offsets[forecastIndex]!;
+      const fronts=regionalFronts(st.seed,st.simTime+offset,wet);
+      for(const f of fronts){
+        const x=X(f.x),z=Z(f.z),radius=f.radius*geo.k;
+        const gradient=ctx.createRadialGradient(x,z,0,x,z,radius*1.5);
+        const rgb=f.kind==='storm'?'86,55,125':'38,105,160';
+        gradient.addColorStop(0,`rgba(${rgb},${.42*f.strength})`);
+        gradient.addColorStop(.65,`rgba(${rgb},${.22*f.strength})`);
+        gradient.addColorStop(1,`rgba(${rgb},0)`);
+        ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(x,z,radius*1.5,0,Math.PI*2);ctx.fill();
+      }
+      const local=regionalForecast(st.seed,st.simTime,wet,st.player.position.x,st.player.position.z)[forecastIndex]!;
+      const label=local.kind==='storm'?L('Гроза','Storm'):local.kind==='rain'?L('Дождь','Rain'):L('Ясно','Clear');
+      forecast.textContent=(offset?L(`Через ${offset/60} мин`,`In ${offset/60} min`):L('Сейчас','Now'))+' · '+label+'\n'+L('Нажмите: прогноз','Tap: forecast');
+      forecast.dataset.offset=String(offset);
+      forecast.dataset.kind=local.kind;
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     title.textContent = L('Карта мира', 'World map');
@@ -426,6 +452,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     if (!haulEnds) haulRoute = null;
     canvas.dataset.haulRoute = haulRoute ? String(haulRoute.pts.length) : '0';
+    if(opts.regionalWeather&&haulRoute){
+      const routeClimate=routeWeatherForecast(st.seed,st.simTime+offsets[forecastIndex]!,st.season==='wet',haulRoute.pts);
+      if(routeClimate){
+        forecast.textContent+='\n'+L('Дождь на пути','Rain along route')+': '+Math.round(routeClimate.rainShare*100)+'%';
+        forecast.dataset.routeRain=String(Math.round(routeClimate.rainShare*100));
+      }
+    }else delete forecast.dataset.routeRain;
     if (haulRoute) {
       const nearish = haulPhase === 'near' || haulPhase === 'ready';
       ctx.save();
@@ -537,6 +570,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       layer.style.display = 'flex';
       const v2 = getGame().state.worldV === 2;
       canvas.style.display = v2 ? 'block' : 'none';
+      forecast.hidden=!(v2&&opts.regionalWeather);
       title.style.display = v2 ? '' : 'none';
       card.style.display = v2 ? 'none' : 'block';
       toV1.style.display = v2 && canSwitch() ? '' : 'none';

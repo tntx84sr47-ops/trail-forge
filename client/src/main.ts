@@ -32,6 +32,13 @@ import { createSky } from './render/sky';
 import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
+import { regionalFronts, sampleRegionalWeather, regionalLightning, regionalWetness } from '@shared/regional-weather.ts';
+import { morningMist } from '@shared/environment-response.ts';
+import { PuddleView } from './render/puddles';
+import { WetClothingView } from './render/wet-clothing';
+import { mountWeatherLab } from './render/weather-lab';
+import { environmentAt as weatherEnvironmentAt } from './audio/env';
+import { FrontClouds } from './render/front-clouds';
 import { wireWorld } from './wire';
 import {
   createHeroStylized,
@@ -161,6 +168,11 @@ let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? unde
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
 // ==== WORLD begin ====
 const worldQ = new URLSearchParams(location.search);
+const regionalWeatherPreview = worldQ.get('regionalweather') === '1';
+const weatherLab=worldQ.get('weatherlab')==='1'?mountWeatherLab():undefined;
+let regionalStrikeBucket = -1;
+let regionalPreviousRain = 0;
+let regionalRainbow = 0;
 const worldV = bootWorldV({ net: netWorld, url: worldQ.get('world'), last: lastPlayedWorld(), hasV1Save: !!(await newestAutosaveCode(1).catch(() => null)), automated: navigator.webdriver || worldQ.has('bench') }); // T-36 A4: new worlds v2, family v1 saves stay v1
 if (!netWorld && (worldQ.has('world') || !navigator.webdriver)) setAutosaveWorld(worldV); // own save slot per version
 // ==== WORLD end ====
@@ -183,7 +195,7 @@ if (!netWorld && !benchRequested()) {
 } else applyStartProfile();
 const hud = mountHud(uiRoot, game);
 // ==== WORLD begin ====
-createMapV2(uiRoot, () => game, { canSwitchWorld: () => !netWorld && (startProfile?.kind ?? 'adult') === 'adult' && (!navigator.webdriver || worldQ.has('world')) }); // T-36 A3/A4: world map; host switches v1/v2
+createMapV2(uiRoot, () => game, { regionalWeather: regionalWeatherPreview, canSwitchWorld: () => !netWorld && (startProfile?.kind ?? 'adult') === 'adult' && (!navigator.webdriver || worldQ.has('world')) }); // T-36 A3/A4: world map; host switches v1/v2
 // ==== WORLD end ====
 const net = new TfClient({
   url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
@@ -393,6 +405,11 @@ scene.add(questSiteMarkers.group);
 const sky = createSky(scene);
 const weather = new WeatherFx();
 scene.add(weather.group);
+const puddles = new PuddleView();
+const wetClothing = new WetClothingView();
+scene.add(puddles.mesh);
+const frontClouds = regionalWeatherPreview ? new FrontClouds() : null;
+if(frontClouds)scene.add(frontClouds.mesh);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1273,7 +1290,7 @@ function frame(now: number) {
     { const wt = wire.toastFor(ev); if (wt) hud.toast(wt.key, wt.args); }
     bossRender.handle(ev, game.state);
     strips.handle(ev, game.state.player.position);
-    if (ev.type === 'fx' && ev.name === 'lightning') {
+    if (!regionalWeatherPreview && ev.type === 'fx' && ev.name === 'lightning') {
       weather.strike();
       ambience.thunder(Math.hypot(ev.x - game.state.player.position.x, ev.z - game.state.player.position.z));
     }
@@ -1500,12 +1517,38 @@ function frame(now: number) {
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
 
-  sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
-  weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
+  // Opt-in visual preview only; server rules and legacy weather remain unchanged.
+  const fronts = regionalWeatherPreview ? regionalFronts(game.state.seed,game.state.simTime,game.state.season==='wet') : [];
+  const localWeather = regionalWeatherPreview ? sampleRegionalWeather(fronts,p.position.x,p.position.z) : undefined;
+  frontClouds?.update(fronts,character.root.position,atmosphereOn()&&!game.state.batterySaver);
+  if(localWeather){
+    const strike=regionalLightning(game.state.seed,game.state.simTime,game.state.season==='wet');
+    if(strike&&strike.bucket!==regionalStrikeBucket){
+      regionalStrikeBucket=strike.bucket;
+      const distance=Math.hypot(strike.x-p.position.x,strike.z-p.position.z);
+      if(distance<220){weather.strike();ambience.thunder(distance);}
+    }
+    if(regionalPreviousRain>.08&&localWeather.rain<=.08&&localWeather.cloud<.7)regionalRainbow=25;
+    regionalPreviousRain=localWeather.rain;
+    regionalRainbow=Math.max(0,regionalRainbow-dt);
+  }
+  const labPreset=weatherLab?.preset;
+  const visualPhase=labPreset?.phase??game.state.timeOfDay;
+  const visualWeather = labPreset?.weather??localWeather?.kind??game.state.weather;
+  const localEnvelope = localWeather&&!labPreset ? {rain:localWeather.rain,cloud:localWeather.cloud,fog:localWeather.rain*.52,wind:localWeather.rain} : undefined;
+  sky.update(visualPhase, character.root.position, atmosphereOn() ? game.state.quality : 'low', visualWeather,localEnvelope?.cloud);
   fx.time.value = now / 1000;
+  fx.day.value = Math.min(1, Math.max(0, Math.sin((visualPhase - 0.25) * Math.PI * 2) * 1.6 + 0.15));
+  weather.update(dt, visualWeather, character.root.position, game.state.wind, labPreset?(labPreset.rainbow??0):(regionalWeatherPreview?regionalRainbow:game.state.rainbowT), gfx.p.rainStreaks, sky.celestial,localEnvelope);
+  weatherLab?.report(fx.rain.value,fx.wet.value,weather.fogCover);
+  const climateState=game.state;
+  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!climateState.batterySaver,(x,z)=>climateState.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3),regionalWeatherPreview&&!labPreset?(x,z)=>regionalWetness(climateState.seed,climateState.simTime,climateState.season==='wet',x,z):undefined,sky.uniforms.midColor?.value as THREE.Color|undefined);
+  const sheltered=weatherEnvironmentAt(p.position,climateState.builds,[],false)==='inside';
+  const fireNear=climateState.builds.some(b=>b.id==='campfire'&&Math.hypot(b.x-p.position.x,b.z-p.position.z)<4);
+  wetClothing.update(character.root,{rain:fx.rain.value,immersed:p.inWater,sheltered,fireHeat:fireNear?1:0,daylight:fx.day.value,wind:weather.windCover},dt);
   sky.hemi.intensity += weather.flash * 1.8;
   {
-    const g = timeGrade(game.state.timeOfDay, game.state.weather);
+    const g = timeGrade(visualPhase, visualWeather, weather.cloudCover);
     renderer.toneMappingExposure = baseExposure * (atmosphereOn() ? g.exposure : 1);
     updateGrade(renderer.domElement, atmosphereOn(), g);
     let glow: { x: number; y: number } | null = null;
@@ -1520,16 +1563,20 @@ function frame(now: number) {
     }
     updateSunGlow(renderer.domElement, gfx.p.bloom && !composerActive, glow, glowK, g.night);
   }
-  fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   // Fog density by weather
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
     const f = scene.fog as THREE.FogExp2;
     // Lighter fog so mid/far forest isn't clipped to black mush on phone
-    f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0018 : game.state.weather === 'rain' ? 0.0013 : 0.00085;
+    f.density = 0.00085 + 0.00235 * weather.fogCover;
     // G167: dawn mist + blue hour + wet air via timeGrade.fogMul
-    if (atmosphereOn()) f.density *= timeGrade(game.state.timeOfDay, game.state.weather).fogMul;
+    if (atmosphereOn()) {
+      f.density *= timeGrade(visualPhase, visualWeather, weather.cloudCover).fogMul;
+      // Keep fog near the water band; no added full-screen pass.
+      const mist=morningMist(visualPhase,Math.max(0,game.heightAt(p.position.x,p.position.z)-game.waterLevel),fx.wet.value);
+      f.density+=.0012*mist;
+    }
   }
-  updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
+  updateWind(now / 1000, game.state.wind, visualWeather, gfx.p.windSway);
   {
     const r = gfx.p.trample ? 0.95 : 0;
     const hp = character.root.position;
@@ -1542,7 +1589,7 @@ function frame(now: number) {
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
-  ambience.updateFrame(game, character.poser, dt);
+  ambience.updateFrame(game, character.poser, dt, fx.rain.value);
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt, game, character.poser, renderer.info.render.calls);
@@ -1655,7 +1702,7 @@ function frame(now: number) {
     !bench &&
     (wantBloomStack || wantContrast)
   );
-  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
+  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass, visualPhase);
   composerActive = useComposer;
   // ==== WORLD begin ====
   cullVegetation(camRig.camera, [grass, trees, undergrowth, reeds]);
@@ -1694,6 +1741,7 @@ function frame(now: number) {
         nearWater: game.heightAt(sp.x, sp.z) < game.waterLevel + 4,
         stormBias: bias.stormBias,
         lanternWeek: bias.lanternWeek,
+        front: { rain: fx.rain.value, wind: weather.windCover, cloud: weather.cloudCover },
       });
       // G189: one-shot seasonal headline toast per browser session
       if (bias.headline && !sessionStorage.getItem('tf_seasonal_toast')) {

@@ -3,6 +3,7 @@ import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 import { lightningEnvelope } from './lightning-model.ts';
 import { rainWetTarget, wetApproach } from './wetness-model.ts';
+import { stepWeatherEnvelope, type WeatherEnvelope } from './gfx/weather-envelope';
 
 export { lightningEnvelope } from './lightning-model.ts';
 
@@ -14,13 +15,13 @@ const RAIN_VERT = /* glsl */ `
   uniform vec3 uCam;
   uniform vec3 uBox;
   uniform float uTime;
-  uniform float uSpeed;
+
   uniform float uRain;
   uniform float uLen;
   uniform vec2 uLean;
   varying float vAlpha;
   void main() {
-    float spd = uSpeed * (0.85 + 0.3 * aOff.w);
+    float spd = 0.85 + 0.3 * aOff.w;
     vec3 base = aOff.xyz * uBox;
     vec3 p;
     p.x = uCam.x + mod(base.x - uCam.x, uBox.x) - uBox.x * 0.5;
@@ -56,7 +57,7 @@ export class WeatherFx {
     uCam: { value: new THREE.Vector3() },
     uBox: { value: BOX },
     uTime: { value: 0 },
-    uSpeed: { value: 16 },
+
     uRain: { value: 0 },
     uLen: { value: 1.2 },
     uLean: { value: new THREE.Vector2() },
@@ -64,6 +65,11 @@ export class WeatherFx {
     uDay: fx.day,
   };
   private lightningT = 99;
+  private front: WeatherEnvelope = {rain:0,cloud:0,fog:0,wind:0};
+
+  get cloudCover() { return this.front.cloud; }
+  get fogCover() { return this.front.fog; }
+  get windCover() { return this.front.wind; }
 
   /** Start a lightning flash now (call from the game's `lightning` fx event, the same one the thunder sound uses). */
   strike() {
@@ -99,43 +105,50 @@ export class WeatherFx {
     this.rain.frustumCulled = false;
     this.rain.renderOrder = 8;
 
-    // Simple rainbow torus arc (post-storm)
-    const rainbowGeo = new THREE.TorusGeometry(28, 0.35, 8, 48, Math.PI);
-    const rainbowMat = new THREE.MeshBasicMaterial({
-      color: 0xffcc88,
-      transparent: true,
-      opacity: 0.35,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    this.rainbow = new THREE.Mesh(rainbowGeo, rainbowMat);
-    this.rainbow.rotation.x = Math.PI / 2.4;
+    // Seven colour bands, one mesh / draw call. Vertex colours avoid seven materials.
+    const rainbowGeo = new THREE.TorusGeometry(45, 1.1, 12, 80, Math.PI);
+    const pos=rainbowGeo.getAttribute('position');
+    const cols=new Float32Array(pos.count*3);
+    const bands=[0xe85c52,0xef9d51,0xf0d56a,0x82c97b,0x75b8e7,0x858cda,0xb783cb].map(c=>new THREE.Color(c));
+    for(let i=0;i<pos.count;i++){
+      const radial=Math.hypot(pos.getX(i),pos.getY(i));
+      const k=Math.min(6,Math.max(0,Math.floor((46.1-radial)/2.2*7)));
+      const c=bands[k]!;
+      cols.set([c.r,c.g,c.b],i*3);
+    }
+    rainbowGeo.setAttribute('color',new THREE.BufferAttribute(cols,3));
+    const rainbowMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+    this.rainbow=new THREE.Mesh(rainbowGeo,rainbowMat);
     this.rainbow.visible = false;
     this.group.add(this.rain, this.rainbow);
   }
 
-  update(dt: number, weather: string, cam: THREE.Vector3, wind: number, rainbowT = 0, streaks = 520) {
-    const rainTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.65 : 0;
-    fx.rain.value += (rainTarget - fx.rain.value) * Math.min(1, dt * 1.5);
+  update(dt: number, weather: string, cam: THREE.Vector3, wind: number, rainbowT = 0, streaks = 520, sunPosition?: THREE.Vector3, local?: Readonly<WeatherEnvelope>) {
+    stepWeatherEnvelope(this.front, weather, dt, local);
+    fx.rain.value = this.front.rain;
     // G167: soak fast, dry slow; fog leaves dew; see wetness-model.ts
-    fx.wet.value = wetApproach(fx.wet.value, rainWetTarget(weather), dt);
+    fx.wet.value = wetApproach(fx.wet.value, Math.max(this.front.rain, rainWetTarget(weather) * (weather === 'fog' ? this.front.fog : this.front.rain)), dt);
     this.lightningT += dt;
     fx.flash.value = this.flash;
     this.rain.visible = fx.rain.value > 0.02 && streaks > 0;
-    this.rainbow.visible = rainbowT > 0.5;
-    this.rainbow.position.set(cam.x + 20, cam.y + 8, cam.z - 30);
+    this.rainbow.visible = rainbowT > 0.5 && fx.day.value > .18 && this.front.cloud < .85;
     if (this.rainbow.visible) {
-      (this.rainbow.material as THREE.MeshBasicMaterial).opacity = Math.min(0.45, rainbowT / 20);
+      const dx=sunPosition?cam.x-sunPosition.x:20,dz=sunPosition?cam.z-sunPosition.z:-30;
+      const d=Math.max(.001,Math.hypot(dx,dz));
+      this.rainbow.position.set(cam.x+dx/d*85,cam.y-8,cam.z+dz/d*85);
+      this.rainbow.rotation.set(0,Math.atan2(dx,dz),0);
+      (this.rainbow.material as THREE.MeshBasicMaterial).opacity = Math.min(.5,rainbowT/30)*fx.day.value*(1-this.front.cloud);
     }
     if (this.rain.visible) {
       const u = this.rainU;
       u.uCam.value.copy(cam);
-      u.uTime.value = fx.time.value;
-      u.uSpeed.value = weather === 'storm' ? 30 : 20;
-      u.uRain.value = Math.min(1, fx.rain.value / 0.65) * (weather === 'storm' ? 1 : 0.85);
-      const lean = (0.12 + Math.max(0, wind) * 0.35 + (weather === 'storm' ? 0.25 : 0)) * windU.str.value * 1.6;
+      // Integrated fall distance, independent of changes in speed.
+      // 280m would not preserve arbitrary per-drop speed phases, so do not wrap it.
+      u.uTime.value += Math.max(0,dt) * (20 + 10 * this.front.wind);
+      u.uRain.value = this.front.rain;
+      const lean = (0.12 + Math.max(0, wind) * 0.35 + .25 * this.front.wind) * windU.str.value * 1.6;
       u.uLean.value.set(windU.dir.value.x * lean, windU.dir.value.y * lean);
-      u.uLen.value = weather === 'storm' ? 1.9 : 1.3;
+      u.uLen.value = 1.3 + .6 * this.front.wind;
       (this.rain.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.min(MAX_STREAKS, streaks);
     }
   }

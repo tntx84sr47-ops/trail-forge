@@ -22,7 +22,7 @@ const sm = (a: number, b: number, x: number) => {
 };
 
 /** Pure curve of the day: same sun elevation as sky.ts (day = max(0, sin((t-.25)·2π))). */
-export function timeGrade(timeOfDay: number, weather: string): TimeGrade {
+export function timeGrade(timeOfDay: number, weather: string, cloudCover?: number): TimeGrade {
   const day = Math.max(0, Math.sin((timeOfDay - 0.25) * Math.PI * 2));
   const night = 1 - sm(0.0, 0.18, day);
   // Wider, stronger golden band (owner: AA travel feel)
@@ -30,7 +30,7 @@ export function timeGrade(timeOfDay: number, weather: string): TimeGrade {
   const dawn = timeOfDay < 0.5 ? gold : 0;
   // Blue hour: sun barely up / just down — not noon, not deep night
   const blue = sm(0.01, 0.05, day) * (1 - sm(0.08, 0.22, day));
-  const gloom = weather === 'storm' ? 1 : weather === 'rain' ? 0.65 : weather === 'fog' ? 0.4 : 0;
+  const gloom = cloudCover === undefined ? (weather === 'storm' ? 1 : weather === 'rain' ? 0.65 : weather === 'fog' ? 0.4 : 0) : Math.max(0, Math.min(1, cloudCover));
   const fogMul = 1 + 0.95 * dawn + 0.35 * blue + 0.25 * gloom + 0.15 * gold * (1 - gloom);
   return {
     night,
