@@ -129,7 +129,26 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
   const dA = await page.evaluate(() => (window as any).__tfB1.feel.dust as number);
   // SwiftShader draws a few frames/s and the sim caps dt per frame, so game time runs ~0.3× wall time here: two footfalls
   // of a walking Tinnik can take > 15 s of wall clock (measured: boss t +0.25 s per 0.7 s)
-  if (typeof dA === 'number') await page.waitForFunction((n) => ((window as any).__tfB1.feel.dust as number) >= n + 2, dA, { timeout: 60_000, polling: 16 });
+  if (typeof dA === 'number') {
+    // K7 audit: Tinnik walked only ~8 m before stopping to strike, sometimes < 2 footfalls in the budget at 0.3× game
+    // time; whenever he is within 10 m the hero steps back to 16 m, so he keeps walking (and stepping) until the puffs come
+    const end = Date.now() + 90_000;
+    while (Date.now() < end && ((await page.evaluate(() => (window as any).__tfB1.feel.dust as number)) as number) < dA + 2) {
+      await page.evaluate(() => {
+        const tf = (window as any).__tf;
+        const st = tf.state;
+        const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+        const p = st.player.position;
+        if (!b || Math.hypot(b.x - p.x, b.z - p.z) > 10) return;
+        const d = Math.PI / 2 + 0.6;
+        p.x = b.x - Math.sin(d) * 16;
+        p.z = b.z - Math.cos(d) * 16;
+        p.y = tf.heightAt(p.x, p.z) + 0.1;
+      });
+      await page.waitForTimeout(250);
+    }
+    expect(await page.evaluate(() => (window as any).__tfB1.feel.dust as number)).toBeGreaterThanOrEqual(dA + 2);
+  }
   else await page.waitForTimeout(1500); // code without boss dust (before shots)
   await page.waitForTimeout(120);
   await page.screenshot({ path: `${DIR}/${TAG}-dust.png` });
