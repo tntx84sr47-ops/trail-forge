@@ -209,6 +209,7 @@ import { horseMarketCommand } from './world/horse-market.ts'; // WQ3 H4a horse m
 import { horseLead, tickHorseLead } from './world/horse-lead.ts'; // WQ3 H5a lead a string of horses
 import { horseCare, tickHorseCare } from './world/horse-care.ts'; // WQ3 H6a vet + farrier
 import { horseRetire, tickHorseRetire } from './world/horse-retire.ts'; // WQ3 H6b retirement
+import { boatCommand, boatRide } from './world/boats.ts'; // WQ3 B1 rowing boats
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
 // ==== WORLD end ====
 
@@ -1559,6 +1560,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       } else p.grounded = false;
       // ==== WORLD begin ==== T-36 W5: v2 rivers (swim/ford), bridge decks, Family bank rescue (shared/world/water.ts)
       if (worldV === 2 && applyWater2(p, v, terrainCtx, dt, SW, isHardcore()) === 'rescued') pending.push({ type: 'toast', key: 'toast.bank_rescue' });
+      boatRide(state, p, dt, terrainCtx); // WQ3 B1: seated in a boat — the rower steers it over water, nobody swims
       // ==== WORLD end ====
 
       // Air: only spent with the head under water; drowning hurts. Family/Classic never kill — auto-surface.
@@ -2199,6 +2201,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (cmd.type === 'horseLead') return horseLead(state, pending, cmd); // ==== WORLD ==== WQ3 H5a
       if (cmd.type === 'horseCare') return horseCare(state, pending, cmd); // ==== WORLD ==== WQ3 H6a
       if (cmd.type === 'horseRetire') return horseRetire(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H6b
+      if (cmd.type === 'boatBuild' || cmd.type === 'boatBoard' || cmd.type === 'boatLeave') return boatCommand(state, pending, cmd, terrainCtx); // ==== WORLD ==== WQ3 B1
       switch (cmd.type) {
         case 'move':
           walkDriven = false;

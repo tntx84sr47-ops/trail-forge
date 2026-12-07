@@ -163,6 +163,7 @@ export type GameCommand =
   | import('./world/horse-lead.ts').HorseLeadCommand // ==== WORLD ==== WQ3 H5a
   | import('./world/horse-care.ts').HorseCareCommand // ==== WORLD ==== WQ3 H6a
   | import('./world/horse-retire.ts').HorseRetireCommand // ==== WORLD ==== WQ3 H6b
+  | import('./world/boats.ts').BoatCommand // ==== WORLD ==== WQ3 B1
   ;
 
 export type PanelId =
@@ -517,6 +518,7 @@ export interface GameState {
   terrainDelta?: import('./world/terrain-delta.ts').TerrainDelta | null; // ==== WORLD ==== T-36 WE10b earthworks (absent = none)
   logs?: import('./world/logs.ts').FelledLog[]; // ==== WORLD ==== W-C1 felled trees until picked up (absent = none)
   horseLife?: import('./world/horse-life.ts').HorseLifeState; // ==== WORLD ==== WQ3 H1a unique horses (absent = rolled on first tick)
+  boats?: import('./world/boats.ts').BoatState[]; // ==== WORLD ==== WQ3 B1 rowing boats
   timeOfDay: number;
   weather: 'clear' | 'rain' | 'storm' | 'fog';
   wind: number;

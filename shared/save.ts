@@ -11,6 +11,7 @@ import { loadDungeons, saveDungeons } from './combat/dungeons.ts'; // ==== COMBA
 import { sanitizeDelta } from './world/terrain-delta.ts'; // ==== WORLD ==== T-36 WE10b
 import { sanitizeLogs } from './world/logs.ts'; // ==== WORLD ==== W-C1
 import { sanitizeHorseLife } from './world/horse-life.ts'; // ==== WORLD ==== WQ3 H1a
+import { sanitizeBoats } from './world/boats.ts'; // ==== WORLD ==== WQ3 B1
 
 export const SAVE_VERSION = 4;
 export const MIN_SAVE_VERSION = 1;
@@ -65,6 +66,7 @@ export function serializeState(state: GameState): string {
       ...(state.terrainDelta ? { terrainDelta: state.terrainDelta } : {}), // ==== WORLD ==== T-36 WE10b: saved only when present
       ...(state.logs?.length ? { logs: state.logs } : {}), // ==== WORLD ==== W-C1 felled logs stay until picked up
       ...(state.horseLife ? { horseLife: state.horseLife } : {}), // ==== WORLD ==== WQ3 H1a
+      ...(state.boats?.length ? { boats: state.boats } : {}), // ==== WORLD ==== WQ3 B1
       inventory: state.inventory,
       vitals: state.vitals,
       builds: state.builds,
@@ -179,6 +181,7 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.terrainDelta) state.terrainDelta = sanitizeDelta(partial.terrainDelta); else delete state.terrainDelta; // ==== WORLD ==== T-36 WE10b
   if (Array.isArray(partial.logs) && partial.logs.length) state.logs = sanitizeLogs(partial.logs); else delete state.logs; // ==== WORLD ==== W-C1
   const hl = sanitizeHorseLife(partial.horseLife); if (hl) state.horseLife = hl; else delete state.horseLife; // ==== WORLD ==== WQ3 H1a
+  const bt = sanitizeBoats((partial as { boats?: unknown }).boats); if (bt) state.boats = bt; else delete state.boats; // ==== WORLD ==== WQ3 B1
   if (partial.inventory) state.inventory = clone(partial.inventory);
   if (partial.vitals) Object.assign(state.vitals, partial.vitals);
   if (partial.builds) state.builds = clone(partial.builds);

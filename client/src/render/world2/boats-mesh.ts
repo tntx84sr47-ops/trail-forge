@@ -1,0 +1,87 @@
+/**
+ * WQ3 B1 — rowing boats drawn: a plank-brown hull with a pointed bow (an extruded outline), a lighter floor, a thwart
+ * and two oars that dip in turn while somebody rows (shared/world/boats.ts). One shared geometry set; a group per boat,
+ * added / removed as boats appear; the boat sits on the water surface it was given (BoatState.y).
+ */
+import * as THREE from 'three';
+import type { GameState } from '@shared/index.ts';
+
+const L = 3.6;
+const W = 1.25;
+
+function hullGeo(): THREE.BufferGeometry {
+  const s = new THREE.Shape();
+  s.moveTo(0, L / 2); // bow
+  s.quadraticCurveTo(W / 2, L * 0.2, W / 2, -L * 0.25);
+  s.lineTo(W * 0.38, -L / 2); // square stern
+  s.lineTo(-W * 0.38, -L / 2);
+  s.lineTo(-W / 2, -L * 0.25);
+  s.quadraticCurveTo(-W / 2, L * 0.2, 0, L / 2);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.45, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 1, curveSegments: 8 });
+  g.rotateX(-Math.PI / 2); // outline in XZ, depth up; bow toward +z
+  g.translate(0, -0.25, 0);
+  return g;
+}
+
+export class BoatView {
+  readonly group = new THREE.Group();
+  readonly stats = { boats: 0 };
+  private hull = hullGeo();
+  private floor = new THREE.BoxGeometry(W * 0.7, 0.04, L * 0.7);
+  private thwart = new THREE.BoxGeometry(W * 0.95, 0.06, 0.22);
+  private oar = new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6);
+  private wood = new THREE.MeshStandardMaterial({ color: 0x7a4e2c, roughness: 0.9 });
+  private plank = new THREE.MeshStandardMaterial({ color: 0xa8784a, roughness: 0.95 });
+  private items = new Map<string, { g: THREE.Group; oars: THREE.Mesh[] }>();
+  private t = 0;
+
+  private make(): { g: THREE.Group; oars: THREE.Mesh[] } {
+    const g = new THREE.Group();
+    const hull = new THREE.Mesh(this.hull, this.wood);
+    const floor = new THREE.Mesh(this.floor, this.plank);
+    floor.position.y = 0.08;
+    const th = new THREE.Mesh(this.thwart, this.plank);
+    th.position.set(0, 0.28, 0.2);
+    g.add(hull, floor, th);
+    const oars: THREE.Mesh[] = [];
+    for (const side of [-1, 1]) {
+      const o = new THREE.Mesh(this.oar, this.plank);
+      o.position.set(side * (W / 2 + 0.35), 0.25, 0.2);
+      o.rotation.z = side * 1.25;
+      g.add(o);
+      oars.push(o);
+    }
+    this.group.add(g);
+    return { g, oars };
+  }
+
+  update(state: GameState, waterY: number, dt: number): void {
+    this.t += dt;
+    const seen = new Set<string>();
+    for (const b of state.boats ?? []) {
+      seen.add(b.id);
+      let it = this.items.get(b.id);
+      if (!it) {
+        it = this.make();
+        this.items.set(b.id, it);
+      }
+      const bob = Math.sin(this.t * 1.7 + b.x) * 0.03;
+      it.g.position.set(b.x, (b.y ?? waterY) + 0.05 + bob, b.z);
+      it.g.rotation.y = b.yaw;
+      it.g.rotation.z = Math.sin(this.t * 1.3 + b.z) * 0.02;
+      const rowing = !!b.rower;
+      it.oars.forEach((o, i) => {
+        const side = i === 0 ? -1 : 1;
+        const sw = rowing ? Math.sin(this.t * 3.2) * 0.5 : 0;
+        o.rotation.x = sw;
+        o.rotation.z = side * (rowing ? 1.25 + Math.cos(this.t * 3.2) * 0.15 : 1.4);
+      });
+    }
+    for (const [id, it] of this.items) {
+      if (seen.has(id)) continue;
+      this.group.remove(it.g);
+      this.items.delete(id);
+    }
+    this.stats.boats = this.items.size;
+  }
+}

@@ -103,6 +103,8 @@ import { mountStableUi } from './ui/panels/stable-ui'; // ==== WORLD ==== WQ3 H1
 import { mountHorseTrustUi } from './ui/panels/horse-trust-ui'; // ==== WORLD ==== WQ3 H2a
 import { mountHorseLeadUi } from './ui/panels/horse-lead-ui'; // ==== WORLD ==== WQ3 H5a
 import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 H5a
+import { BoatView } from './render/world2/boats-mesh'; // ==== WORLD ==== WQ3 B1
+import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
@@ -404,6 +406,8 @@ const stableUi = mountStableUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H1c s
 const horseTrustUi = mountHorseTrustUi(uiRoot); // ==== WORLD ==== WQ3 H2a wild horse trust card
 const horseLeadUi = mountHorseLeadUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H5a rope chips
 const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unknown as { __tfRopes?: unknown }).__tfRopes = horseRopes.stats; // ==== WORLD ==== WQ3 H5a
+const boatView = new BoatView(); scene.add(boatView.group); (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
+const boatUi = mountBoatUi(uiRoot, () => game); // ==== WORLD ==== WQ3 B1 boat chips
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
 const wallChunks = new WallChunks(); scene.add(wallChunks.group); (window as unknown as { __tfWallChunks?: unknown }).__tfWallChunks = wallChunks.stats; // ==== WORLD ==== W-C3c
 let grass = createGrass(
@@ -1553,6 +1557,7 @@ function frame(now: number) {
   horseTrustUi.update(game); // ==== WORLD ==== WQ3 H2a
   horseLeadUi.update(game); // ==== WORLD ==== WQ3 H5a
   horseRopes.update(game.state); // ==== WORLD ==== WQ3 H5a lead ropes
+  boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);
