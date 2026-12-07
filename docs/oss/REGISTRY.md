@@ -196,3 +196,4 @@
 | 2026-12-07 | WORLD | W5a pasture fence mesh | three.js BufferGeometryUtils.mergeGeometries (already a dependency); no fence/paddock generator worth adopting | MIT | 0 | READ | procedural fence ring is ~40 lines; nothing to adopt |
 | 2026-12-07 | ITEMS | I-E3 quality odds + bench condition in the craft window | none: reads repair.ts craftOdds, one list row | — | 0 | READ | no dependency |
 | 2026-12-07 | WORLD | W5b travellers' pack horses | none: follow by path distance on our own deterministic traveller plans; Yuka path-following considered | MIT (Yuka) | 0 | REJECT | Yuka already rejected (last release 2022); a deterministic distance lag is 60 lines and needs no steering |
+| 2026-12-07 | WORLD | W7 interest policy for v1 rooms | none new: our T-36 W9 interest view; Colyseus schema / geckos considered earlier for netcode | MIT | 0 | READ | measured our own policy on v1; no library needed |
