@@ -21,12 +21,16 @@ export const HMARKET = {
   maxPrice: 5000,
   /** At most this many open listings per member. */
   perSeller: 4,
+  /** H4b highest stud fee. */
+  maxStud: 2000,
 } as const;
 
 export type HorseMarketCommand =
   | { type: 'horseList'; horse: string; price: number; txId?: string }
   | { type: 'horseUnlist'; horse: string; txId?: string }
-  | { type: 'horseBuy'; horse: string; price: number; txId?: string };
+  | { type: 'horseBuy'; horse: string; price: number; txId?: string }
+  /** H4b offer a stabled adult stallion at stud for `fee` (null withdraws). */
+  | { type: 'horseStud'; horse: string; fee: number | null; txId?: string };
 
 export type HorseMarketResult = 'ok' | 'dup' | 'bad' | 'far' | 'owner' | 'price' | 'coins' | 'young' | 'busy' | 'limit' | 'gone' | 'changed';
 
@@ -145,9 +149,41 @@ export function horseBuy(state: GameState, events: GameEvent[], cmd: Extract<Hor
   return 'ok';
 }
 
+/** H4b: offer your stallion at stud (another member's mare in the same stable may breed with it for the fee). */
+export function horseStud(state: GameState, events: GameEvent[], cmd: Extract<HorseMarketCommand, { type: 'horseStud' }>): HorseMarketResult {
+  if (txSeen(state, cmd.txId)) return 'dup';
+  const life = horseLife(state);
+  const studs = (life.studs ??= []);
+  for (let i = studs.length - 1; i >= 0; i--) if (life.ids[studs[i]!.horse]?.owner !== studs[i]!.owner) studs.splice(i, 1);
+  const h = state.horses.find((q) => q.id === cmd.horse);
+  if (!h) return 'bad';
+  const id = horseIdentity(state, h);
+  if (id.owner !== state.activeId) return 'owner';
+  const i = studs.findIndex((q) => q.horse === h.id);
+  if (cmd.fee === null) {
+    if (i < 0) return 'bad';
+    claimTx(state, cmd.txId);
+    studs.splice(i, 1);
+    toast(events, 'toast.hmarket_stud_off');
+    return 'ok';
+  }
+  if (id.sex !== 'stallion' || horseStage(horseAgeYears(state, id)) !== 'adult') {
+    toast(events, 'toast.horse_breed_age');
+    return 'young';
+  }
+  const fee = Math.round(Number(cmd.fee));
+  if (!Number.isFinite(fee) || fee < HMARKET.minPrice || fee > HMARKET.maxStud) return 'price';
+  claimTx(state, cmd.txId);
+  if (i >= 0) studs[i]!.fee = fee;
+  else studs.push({ horse: h.id, owner: state.activeId, fee });
+  toast(events, 'toast.hmarket_stud_on', { n: fee });
+  return 'ok';
+}
+
 export function horseMarketCommand(state: GameState, events: GameEvent[], cmd: HorseMarketCommand): boolean {
   if (cmd.type === 'horseList') return horseList(state, events, cmd) === 'ok';
   if (cmd.type === 'horseUnlist') return horseUnlist(state, events, cmd) === 'ok';
   if (cmd.type === 'horseBuy') return horseBuy(state, events, cmd) === 'ok';
+  if (cmd.type === 'horseStud') return horseStud(state, events, cmd) === 'ok';
   return false;
 }
