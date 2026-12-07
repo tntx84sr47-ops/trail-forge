@@ -867,7 +867,7 @@
           "provisional": true
         },
         {
-          "id": "command",
+          "id": "net_cast",
           "shape": "circle",
           "radius": 3.5,
           "length": 6,
@@ -1247,7 +1247,7 @@
           "provisional": true
         },
         {
-          "id": "hoof_wave",
+          "id": "stamp",
           "shape": "strip",
           "radius": 3.5,
           "length": 6,
@@ -1255,7 +1255,7 @@
           "provisional": true
         },
         {
-          "id": "moon_call",
+          "id": "bugle",
           "shape": "circle",
           "radius": 3.5,
           "length": 6,
