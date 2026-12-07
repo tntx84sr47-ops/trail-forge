@@ -160,15 +160,19 @@ describe('W10 rig batch', () => {
     root.traverse((o) => (n += o.name === 'rig-batch' ? 1 : 0));
     expect(n).toBe(0);
     expect(root.userData.rigBatch).toBeUndefined();
-    keepRigBatched(root, 1);
+    keepRigBatched(root, 1000, 1, 0);
     const first = root.userData.rigBatch;
     expect(first).toBeTruthy();
     const mat = new THREE.MeshStandardMaterial({ color: 0x225588, roughness: 0.8 });
     for (let i = 0; i < 4; i++) arm.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), mat));
-    keepRigBatched(root, 1);
+    keepRigBatched(root, 1000, 1, 500); // too soon: not looked at
+    expect(root.userData.rigBatch).toBe(first);
+    keepRigBatched(root, 1000, 1, 1001);
     expect(root.userData.rigBatch).not.toBe(first);
     expect((root.userData.rigBatch as { parts: unknown[] }).parts.length).toBe(9);
-    keepRigBatched(root, 1); // nothing new: kept
+    const again = root.userData.rigBatch;
+    keepRigBatched(root, 1000, 1, 5000); // nothing new: kept
+    expect(root.userData.rigBatch).toBe(again);
     expect(root.userData.rigBatch).toBeTruthy();
   });
 

@@ -15,6 +15,14 @@ type Q = 'low' | 'high';
 type Row = { world: 1 | 2; q: Q; scene: string; draws: number; tris: number; shadow: number; parts: Record<string, number> };
 
 const BUDGET = JSON.parse(fs.readFileSync(path.resolve('data/perf-budget.json'), 'utf8')).lite as { drawCalls: number; triangles: number };
+
+/** Close the prologue dialog the way a player does (its "Skip all" button), so shots show the world. */
+async function skipStory(page: Page) {
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /skip all|пропустить всё/i.test(x.textContent ?? '') && (x as HTMLElement).offsetParent);
+    (b as HTMLButtonElement | undefined)?.click();
+  });
+}
 const SCENES = ['camp', 'village', 'road', 'lake', 'evening', 'night'] as const;
 
 async function place(page: Page, scene: (typeof SCENES)[number]) {
@@ -29,6 +37,7 @@ async function place(page: Page, scene: (typeof SCENES)[number]) {
       s.player.position.y = tf.heightAt ? tf.heightAt(x, z) + 1 : s.player.position.y;
       s.player.yaw = yaw;
       s.player.pitch = -0.05;
+      tf.command({ type: 'look', yaw, pitch: -0.05 }); // the camera follows the look command, not the raw yaw
     };
     if (scene === 'camp') {
       tf.goCamp();
@@ -128,6 +137,7 @@ for (const world of [1, 2] as const) {
       const rows: Row[] = [];
       for (const scene of SCENES) {
         await place(page, scene);
+        await skipStory(page);
         await page.waitForTimeout(3500); // a few frames at SwiftShader speed: culling, LOD, rig picks settle
         let m = await measure(page);
         // the in-game governor gets the same few seconds it gets on a phone

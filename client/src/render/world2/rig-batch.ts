@@ -359,20 +359,18 @@ export function batchRig(root: THREE.Object3D): RigBatch | null {
 }
 
 /**
- * Keep a long-lived rig batched (heroes: gear and hair come and go). Call every frame; it looks at the rig only every
- * `every` calls and rebakes when the old batch went stale.
+ * Keep a long-lived rig batched (heroes: gear and hair come and go; fauna: parts can arrive after the first frame).
+ * Call every frame. A rig not batched yet is tried every `retryMs`; a batched one is checked for staleness every
+ * `everyMs` and rebaked when gear or parts changed. Time-based, so a slow device does not wait longer.
  */
-export function keepRigBatched(root: THREE.Object3D, every = 45): void {
-  const n = ((root.userData.rigBatchTick as number | undefined) ?? -1) + 1;
-  root.userData.rigBatchTick = n;
-  if (n % every !== 0) return;
+export function keepRigBatched(root: THREE.Object3D, everyMs = 750, retryMs = 250, now = performance.now()): void {
   const had = root.userData.rigBatch as RigBatch | undefined;
-  if (!had) {
-    batchRig(root);
-    return;
-  }
-  if (had.stale()) {
+  const next = (root.userData.rigBatchAt as number | undefined) ?? 0;
+  if (now < next) return;
+  let b = had ?? batchRig(root);
+  if (had && had.stale()) {
     had.dispose();
-    batchRig(root);
+    b = batchRig(root);
   }
+  root.userData.rigBatchAt = now + (b ? everyMs : retryMs);
 }

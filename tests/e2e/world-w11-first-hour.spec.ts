@@ -2,7 +2,8 @@
  * WORLD W11 — first-hour walk baseline (QUEUE-WORLD-3, LEAD 2026-12-07).
  * A scripted walk on the phone viewport (956x440 touch, lite tier): camp → the nearest village → the first story site
  * (the chapter-0 target the HUD points at), steering with the real move command (the same sticky stick a thumb
- * drives), up to 3 minutes of real time. Every ~0.5 s it records draw calls / triangles of the frame just drawn
+ * drives) along the trail route the v2 map draws, up to 3 minutes of real time. Under webdriver the page loop only
+ * draws, so the sim walks by ticks (1 game second per step) and every step's frames are drawn for real. Every ~0.5 s it records draw calls / triangles of the frame just drawn
  * (window.__tf.stats, what the ?fps=1 meter shows), the game's fps reading, and every frame over 100 ms from
  * requestAnimationFrame. Writes the summary to docs/world/first-hour-walk.json (+ the v2 run), the baseline the
  * next runs are compared with: draws p50 / p95 / max must stay within the lite budget, and the walk must arrive.
@@ -14,6 +15,14 @@ import path from 'node:path';
 import { launch } from './helpers/touch';
 
 const BUDGET = JSON.parse(fs.readFileSync(path.resolve('data/perf-budget.json'), 'utf8')).lite as { drawCalls: number; triangles: number };
+
+/** Close the prologue dialog the way a player does (its "Skip all" button), so shots show the world. */
+async function skipStory(page: Page) {
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /skip all|пропустить всё/i.test(x.textContent ?? '') && (x as HTMLElement).offsetParent);
+    (b as HTMLButtonElement | undefined)?.click();
+  });
+}
 const OUT = path.resolve('docs/world/first-hour-walk.json');
 const WALK_MS = Number(process.env.W11_WALK_MS ?? 180_000);
 const SHARED = '/@fs' + path.resolve('shared');
@@ -25,6 +34,14 @@ async function plan(page: Page) {
     const tf = (window as unknown as { __tf: any }).__tf;
     const s = tf.state;
     const story = await import(/* @vite-ignore */ shared + '/story.ts');
+    const terrain = await import(/* @vite-ignore */ shared + '/terrain.ts');
+    const nav = await import(/* @vite-ignore */ shared + '/world/path.ts');
+    const ctx = s.worldV === 2 ? terrain.createHeightContext(s.seed, s.mapId, 2) : null;
+    // v2: follow the trail graph like the map's route line (roads, bridges); v1: straight, with the stuck sidestep
+    const via = (a: { x: number; z: number }, b: { x: number; z: number }) => {
+      const pts = ctx ? (nav.trailRoute(ctx, a, b) as { x: number; z: number }[] | null) : null;
+      return (pts && pts.length > 1 ? pts.slice(1) : [b]).map((q) => ({ x: q.x, z: q.z }));
+    };
     tf.goCamp();
     const c = s.camp;
     const v = [...s.villages].sort((a: any, b: any) => Math.hypot(a.center.x - c.x, a.center.z - c.z) - Math.hypot(b.center.x - c.x, b.center.z - c.z))[0];
@@ -33,8 +50,8 @@ async function plan(page: Page) {
       mapId: s.mapId as string,
       worldV: (s.worldV ?? 1) as number,
       legs: [
-        { name: 'camp → ' + (v?.id ?? 'village'), x: v.center.x, z: v.center.z, r: 9 },
-        ...(t ? [{ name: 'village → story ' + (t.id ?? t.kind ?? 'site'), x: t.x, z: t.z, r: 6 }] : []),
+        { name: 'camp → ' + (v?.id ?? 'village'), x: v.center.x, z: v.center.z, r: 9, via: via(s.player.position, v.center) },
+        ...(t ? [{ name: 'village → story ' + (t.id ?? t.kind ?? 'site'), x: t.x, z: t.z, r: 6, via: via(v.center, t) }] : []),
       ],
     };
   }, SHARED);
@@ -69,26 +86,52 @@ for (const world of [1, 2] as const) {
     const t0 = Date.now();
     let leg = 0;
     const arrived: { leg: string; s: number }[] = [];
+    let wp = 0;
+    let best = Infinity;
+    let still = 0;
+    let side = 0;
     while (Date.now() - t0 < WALK_MS && leg < route.legs.length) {
       const L = route.legs[leg]!;
-      const r = await page.evaluate((L) => {
-        const tf = (window as unknown as { __tf: any }).__tf;
-        const p = tf.state.player.position;
-        const d = Math.hypot(L.x - p.x, L.z - p.z);
-        if (d > L.r) {
-          tf.command({ type: 'look', yaw: Math.atan2(L.x - p.x, L.z - p.z), pitch: -0.08 });
-          tf.command({ type: 'move', x: 0, z: 1, sprint: d > 25 });
-        } else tf.command({ type: 'move', x: 0, z: 0, sprint: false });
-        const st = tf.stats();
-        return { d, x: p.x, z: p.z, draws: st.drawCalls as number, tris: st.triangles as number, fps: st.fps as number };
-      }, L);
+      const W = L.via[Math.min(wp, L.via.length - 1)]!;
+      const last = wp >= L.via.length - 1;
+      // The sim walks by ticks (under webdriver the page loop only draws): 1 game second per step, at the real
+      // walk / jog speed through the real move command; the frames in between are drawn for real at that spot.
+      const r = await page.evaluate(
+        ({ W, L, last, side }) => {
+          const tf = (window as unknown as { __tf: any }).__tf;
+          const p = tf.state.player.position;
+          const d = Math.hypot(W.x - p.x, W.z - p.z);
+          const dl = Math.hypot(L.x - p.x, L.z - p.z);
+          if (!last || dl > L.r) {
+            tf.command({ type: 'look', yaw: Math.atan2(W.x - p.x, W.z - p.z), pitch: -0.08 });
+            tf.command({ type: 'move', x: side, z: side ? 0.3 : 1, sprint: dl > 25 });
+            for (let i = 0; i < 10; i++) tf.tick(0.1);
+          } else tf.command({ type: 'move', x: 0, z: 0, sprint: false });
+          const st = tf.stats();
+          return { d, dl, x: p.x, z: p.z, draws: st.drawCalls as number, tris: st.triangles as number, fps: st.fps as number };
+        },
+        { W, L, last, side },
+      );
       samples.push({ t: Math.round((Date.now() - t0) / 100) / 10, leg, x: Math.round(r.x), z: Math.round(r.z), draws: r.draws, tris: r.tris, fps: r.fps });
-      if (r.d <= L.r) {
+      if (side) side = Math.abs(side) > 2 ? 0 : side + Math.sign(side) * 0.5; // a short sidestep, then on again
+      if (r.dl < best - 1) {
+        best = r.dl;
+        still = 0;
+      } else if (++still >= 6) {
+        side = samples.length % 2 ? 1 : -1; // stuck on a rock / tree / fence: step aside
+        still = 0;
+      }
+      if (!last && r.d < 4) wp++;
+      if (last && r.dl <= L.r) {
         arrived.push({ leg: L.name, s: Math.round((Date.now() - t0) / 1000) });
+        await skipStory(page);
+        await page.waitForTimeout(1500);
         await page.screenshot({ path: path.resolve(`docs/shots/world-w11-v${world}-leg${leg + 1}-956x440.png`) });
         leg++;
+        wp = 0;
+        best = Infinity;
       }
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(400);
     }
     await page.evaluate(() => (window as unknown as { __tf: any }).__tf.command({ type: 'move', x: 0, z: 0, sprint: false }));
     const rec = await page.evaluate(() => (window as unknown as { __w11: { long: number[]; frames: number } }).__w11);
