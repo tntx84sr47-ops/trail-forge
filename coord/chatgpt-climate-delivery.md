@@ -39,5 +39,19 @@ These are proposed handoffs, not acknowledged assignments.
 - Add weather lab presets and screenshot comparisons on iPhone and Mac before enabling by default.
 - Verify shader hooks cooperate with global height-fog material hooks; profile transparent overdraw and use bounded quality tiers.
 
+## Latest delivery — weather QA and routes
+- baa0d3c — wet clothing owns cloned materials, restores and disposes them on equipment/rig changes; shared NPC materials untouched.
+- 6178ec2 / 535c4fa — distance-weighted route forecast and map rain-share label; walking-speed assumption (3.4 m/s), no gameplay effects.
+- 1e70648 / fcdfbed — `?weatherlab=1` visual preset selector for dawn, noon, sunset, night, mist, rain, storm, rainbow; live R/W/F indicators. Presentation only, no save/command overrides. Existing gfx exposure, audio and regional puddle history may still use actual state; full preset parity is not verified.
+- Added route forecast unit tests; not executed.
+- CI status: no PR workflow runs returned at start of pass. PR mergeability reported false at that time; Lead must reconcile current main before release.
+
+## New Suggestions / ownership proposals
+- QA: capture all weather presets at 956×440 and MacBook; compare baseline and regional preview; verify no saved-state changes.
+- WORLD: validate river/coast water masks; add wind-sensitive surface waves and riverbank mist.
+- ITEMS: estimate trade departures for cart/horse/boat; define fabric waterproofness and regional agriculture bonuses.
+- ChatGPT: cloud shadow mask and leaf droplets, route departure comparison, correct visual-phase consistency in optional gfx path, repair shared shader interactions.
+- Lead: run typechecks and targeted tests; resolve PR conflicts and connect server-owned configuration. These are requests, not accepted assignments.
+
 ## Release gate
 No successful build, test run, device capture or deployment has been verified for this branch. Keep regional preview opt-in until multiplayer authority and QA are proven.
