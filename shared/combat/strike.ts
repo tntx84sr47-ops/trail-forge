@@ -79,8 +79,14 @@ export function meleeStrike(
   const pierced = (t: MobState | BossState) =>
     role.role === 'pierce' && ('phase' in t ? PIERCE_BOSSES.includes(t.id) : PIERCE_MOB_KINDS.includes(MOB_DEFS[t.id]?.kind ?? '')) ? PIERCE_MUL : 1;
   const hit = (t: MobState | BossState, a: number) => {
+    const i0 = env.events.length;
     if ('phase' in t) hurtBoss(state, t, a, env, 'melee');
     else hurtMob(state, t, a, env, 'melee');
+    // K5: the hit carries the weapon class and the striker, so each phone can give the blow its own weight (feel.ts)
+    for (let i = i0; i < env.events.length; i++) {
+      const e = env.events[i] as { name?: string; role?: string; pid?: string };
+      if (e.name === 'hit') Object.assign(e, { role: role.role, pid });
+    }
   };
   const winding = !('phase' in best) && best.mode === 'telegraph';
   hit(best, amount * pierced(best));

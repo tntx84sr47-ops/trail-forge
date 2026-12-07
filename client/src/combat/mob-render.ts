@@ -141,7 +141,7 @@ export class MobRender {
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
-      v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3: hit-stop (<= 60 ms) on the struck creature
+      v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
     }
     this.motion.sweep();
     this.motion.tick(dt);

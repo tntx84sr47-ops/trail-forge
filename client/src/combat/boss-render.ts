@@ -18,7 +18,7 @@ import { SlingCharge } from './sling-charge';
 import { decalFor } from './tele-shape';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
-import { applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelStats } from './feel';
+import { applyCombatKick, applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelStats } from './feel';
 import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
@@ -129,6 +129,11 @@ export class BossRender {
   /** J1 audit #6: the phone's chosen player kind (null in a network room) → setSoloBody every frame (main.ts hook). */
   bindBody(fn: () => string | null | undefined): void {
     this.bodyOf = fn;
+  }
+
+  /** K5 main.ts hook: after the camera rig placed the camera, add this phone's melee camera kick (Hardcore). */
+  kick(camera: { position: { x: number; y: number; z: number } }, dt: number): void {
+    applyCombatKick(camera, dt);
   }
 
   /** B1 C4: light camera shake through the rig (main.ts hook). */
@@ -251,7 +256,7 @@ export class BossRender {
       v.setPhase(b.phase);
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
-      v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3: hit-stop (<= 60 ms) on the struck creature
+      v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
     }
     this.motion.sweep();
     this.motion.tick(dt);
