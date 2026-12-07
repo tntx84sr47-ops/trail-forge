@@ -15,6 +15,10 @@ const KIND: Record<string, [string, string, string]> = {
   ropewalk: ['🪢', 'Канатная', 'Ropewalk'],
   weaver: ['🧵', 'Ткацкая', 'Weaver'],
   kiln: ['🔥', 'Углежогная печь', 'Charcoal kiln'],
+  mill: ['🌾', 'Мельница', 'Mill'],
+  bakery: ['🍞', 'Пекарня', 'Bakery'],
+  smelter: ['⚒️', 'Плавильня', 'Smelter'],
+  brickworks: ['🧱', 'Кирпичный двор', 'Brickworks'],
 };
 const PROF: Record<string, [string, string]> = {
   hunter: ['охотник', 'hunter'],
@@ -25,6 +29,7 @@ const PROF: Record<string, [string, string]> = {
   lumberjack: ['лесоруб', 'lumberjack'],
   mason: ['каменщик', 'mason'],
   builder: ['строитель', 'builder'],
+  trader: ['торговец', 'trader'],
 };
 const kindName = (k: string): string => (KIND[k] ? L(KIND[k]![1], KIND[k]![2]) : k);
 
