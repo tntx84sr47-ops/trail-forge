@@ -4,6 +4,7 @@ import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
 import { reattachNativeStores } from './npc-storage.ts'; // ==== ITEMS ==== I-C2
 import { economyHooks } from './economy-hooks.ts'; // ==== ITEMS ==== I-C8
+import { pickupDrops } from './drop-pickup.ts'; // ==== ITEMS ==== room pickup for every online member
 import { gainXpP2, levelPower, normalizeAllExperience } from './progression.ts'; // ==== ITEMS ====
 import { tickQuestSites } from './quest-sites.ts';
 import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
@@ -1289,15 +1290,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.drops.splice(i, 1);
             continue;
           }
-          if (d.t < 0.7 || Math.hypot(d.x - state.player.position.x, d.z - state.player.position.z) > 1.3) continue;
-          if ((d.row || !state.inventory.some((r) => r.id === d.item)) && state.inventory.length >= bagCap()) { // ==== ITEMS ====
-            if (d.t < 0.8) pending.push({ type: 'toast', key: 'toast.bag_full' });
-            continue;
-          }
-          if (d.row) { if (!state.inventory.some((r) => r.uid === d.row!.uid)) state.inventory.push(d.row); } else addItem(state.inventory, d.item as never, d.qty); // ==== ITEMS ====
-          pending.push({ type: 'fx', name: 'gather', x: d.x, y: d.y + 0.3, z: d.z });
-          state.drops.splice(i, 1);
         }
+        pickupDrops(state, { events: pending, bagCap }); // ==== ITEMS ==== walk-over pickup: the active member…
+        for (const m of Object.values(state.players)) if (m.id !== state.activeId && m.online && state.slices[m.id]) withPlayer(m.id, () => pickupDrops(state, { events: pending, bagCap })); // ==== ITEMS ==== …and every other online member (was host only)
       }
       // Integrate projectiles — gravity, wind, animal hit
       for (let i = state.projectiles.length - 1; i >= 0; i--) {

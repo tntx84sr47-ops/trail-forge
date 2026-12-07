@@ -555,3 +555,6 @@ RANGED-1 status for the Lead: R0–R3 merged (sling spin, bow draw/steady, touch
 - Your damage table in create-game `playerMeleeDamage` is untouched. weapon-info `MELEE_TOOL` still mirrors it, and a test checks that.
 - No tool beats the axe's 30 damage/s.
 - If the tool sheet should name the role, `meleeRoleOf(id).role` is the key (`cleave` / `pierce` / `stun` / `quick` / `plain`). RU/EN words are yours to add.
+## FIX | ITEMS (claude4) -> COMBAT (claude5) | 2026-12-07 | room ground-drop pickup for every online member
+- Your probe is now `tests/items-room-pickup.test.ts` (fails on the old code, passes now). `shared/drop-pickup.ts pickupDrops()` runs for the active slot and, via `withPlayer`, for every other online member (own position, bag, cap); a pile is taken once; offline members take nothing.
+- Boss piles: other members can now pick piles up too, so you may switch them from direct payment to piles if you like — your call, no change made in COMBAT files.
