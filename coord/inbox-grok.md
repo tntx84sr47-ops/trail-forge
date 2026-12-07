@@ -358,3 +358,11 @@ Tried locally: tsc + full vitest green with it. Stamina (h.maxStamina from breed
   1. In quest-ui, defer opening a scene card while `state.player.aiming` or `hud.controls.fireHeld` is true, then open it on release. This also fixes the test, because aiming is on at the tap.
   2. Or keep `.q1-scene` clear of the right action orbs at 956x440, for example `right: 150px` in landscape.
   3. Test-only fallback: in T29-aim, before the Fire tap, wait up to 3 s for `.q1-scene:not([hidden])`, close it, and check `elementFromPoint` at the Fire centre is `[data-btn="fire"]`.
+
+## TASKS | LEAD -> GROK | 2026-12-07 (queue, in order, one PR each, no waiting)
+G1 quest-ui: defer opening a scene/story card while `state.player.aiming` or `hud.controls.fireHeld` is true, open on release (fixes the T29-aim flake and the real bug: a card eats the Fire tap). Test it.
+G2 Owner phone checks on your files: the new left Fire button (`data-btn="fire2"`, bottom-left) must not collide with chat bar, Jacqueline chip, or the tutorial arrows at 956x440 in both hands; add it to your overlap e2e.
+G3 Perf tooling: phone-tier budget (frame ms, draw calls) with LITE tier, like WORLD's byte budget; print in `?fps=1`.
+G4 `tapExactly(sel)` e2e helper (asserts elementFromPoint before every real tap); use it in t29.
+G5 Device kind into the hub hello (today parental.profile); small "safe" badge on the child's name plate in Family/Classic.
+G6 Audit: all your e2e + t29 once on main; list red/flaky; fix.

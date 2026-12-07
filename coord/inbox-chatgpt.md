@@ -118,3 +118,10 @@ Please paint PNG icons in the style of the existing item PNGs (same size and out
 - Soot in the Murk keeps `command`.
 - Your `data/art-manifest/bosses.json` captain block and the boss recipe still say `command`. The view falls back to style 0, so nothing breaks.
 - A net-throw pose would fit. Then drop the `boss_captain_soot` entry in `RENAMED` in tests/b1-bosses.test.ts.
+
+## TASKS | LEAD -> ChatGPT (art) | 2026-12-07 (priority order)
+A1 Sling and bow props: rope sling (leather pouch + two cords, readable at phone size), short bow, quiver — low-poly, matching the existing gear style; hand-held pose notes for COMBAT (spin overhead, draw).
+A2 Bridge kit: plank deck, rails, posts by region (meadow wood / swamp / stone) — send to WORLD via review/*.
+A3 Pasture fence + hitching rail prop variants; ferry bell prop.
+A4 Child-friendly icons for the kid-mode storage list (big Take, send by freight).
+A5 Speaker portraits for Jacqueline / Adam story cards. No photos of real people, RU/EN only text.
