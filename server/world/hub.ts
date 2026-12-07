@@ -315,7 +315,7 @@ export class Hub {
       r.members.push(p.id);
     }
     const sim = await this.sim(code);
-    if (!sim.join(p.id, { profile: p.profile, char: p.char, tier: p.tier })) { // ==== COMBAT ==== C-A2 tier
+    if (!sim.join(p.id, { profile: p.profile, char: p.char, tier: p.tier, kind: p.kind })) { // ==== COMBAT ==== C-A2 tier; K13 hello kind (toddler safety)
       if (added) r.members = r.members.filter((id) => id !== p.id);
       return this.send(c, { t: 'error', k: 'join_failed' });
     }

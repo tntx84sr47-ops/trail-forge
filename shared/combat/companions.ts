@@ -41,11 +41,37 @@ export const petLevel = (id: string): number => PET_SKILLS[id] ?? 0;
 export function isChildMember(state: GameState, pid: string): boolean {
   const meta = state.players?.[pid];
   if (meta && (meta.profile === 'child' || meta.char === 'jacqueline')) return true;
+  const k = kinds(state)[pid];
+  if (k === 'child' || k === 'toddler') return true; // K13: the hello kind (age at registration) protects too
   if (pid === state.activeId && (state.player.id === 'jacqueline' || (state.combat as SoloBody | undefined)?.kid === 1)) return true;
   return false;
 }
 
-type SoloBody = { kid?: 1 };
+type SoloBody = { kid?: 1; tod?: 1; kinds?: Record<string, 'child' | 'toddler'> };
+
+/** K13: member kinds from the hub hello (G5: the age asked at registration). Only child / toddler are kept. */
+function kinds(state: GameState): Record<string, 'child' | 'toddler'> {
+  return ((state.combat as SoloBody | undefined)?.kinds ?? {}) as Record<string, 'child' | 'toddler'>;
+}
+
+/**
+ * K13: a room member's hello kind (room-sim join). It can only ADD protection: the hub already turns a child / toddler
+ * label on an adult rule profile into 'adult' (G5), and 'adult' / 'guest' / unknown clears the stored kind.
+ */
+export function setMemberKind(state: GameState, pid: string, kind: string | null | undefined): void {
+  const cs = ensureCombat(state) as SoloBody;
+  if (kind === 'child' || kind === 'toddler') (cs.kinds ??= {})[pid] = kind;
+  else if (cs.kinds?.[pid]) {
+    delete cs.kinds[pid];
+    if (!Object.keys(cs.kinds).length) delete cs.kinds;
+  }
+}
+
+/** K13: is member `pid` a toddler (room hello kind, or the solo phone's chosen player)? Never a target, in any mode. */
+export function isToddler(state: GameState, pid: string): boolean {
+  if (kinds(state)[pid] === 'toddler') return true;
+  return pid === state.activeId && (state.combat as SoloBody | undefined)?.tod === 1;
+}
 /**
  * J1 audit #6 (child safety without Jacqueline): the phone's chosen player (S1 device profile kind) tells single player
  * whether a child plays — on any character. 'child' / 'toddler' → never targeted in Family / Classic; 'adult' / 'guest'
@@ -57,10 +83,13 @@ export function setSoloBody(state: GameState, kind: string | null | undefined): 
   const cs = ensureCombat(state) as SoloBody;
   if (kind === 'child' || kind === 'toddler') cs.kid = 1;
   else if (cs.kid !== undefined) delete cs.kid;
+  if (kind === 'toddler') cs.tod = 1; // K13
+  else if (cs.tod !== undefined) delete cs.tod;
 }
 
-/** May a mob or boss pick / hit member `pid`? Never a child in Family / Classic. */
+/** May a mob or boss pick / hit member `pid`? Never a child in Family / Classic; never a toddler at all (K13). */
 export function targetable(state: GameState, pid: string): boolean {
+  if (isToddler(state, pid)) return false;
   return !(gentle(state) && isChildMember(state, pid));
 }
 
