@@ -26,7 +26,8 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
    shader.uniforms.uTfCloudTime=fx.time;
    shader.uniforms.uTfCloudDay=fx.day;
    shader.uniforms.uTfCloudRain=fx.rain;
-   shader.fragmentShader='uniform float uTfArt;\nuniform float uTfCloudTime;\nuniform float uTfCloudDay;\nuniform float uTfCloudRain;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
+   shader.uniforms.uTfSurfaceWet=fx.wet;
+   shader.fragmentShader='uniform float uTfArt;\nuniform float uTfCloudTime;\nuniform float uTfCloudDay;\nuniform float uTfCloudRain;\nuniform float uTfSurfaceWet;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
      if(uTfArt > 0.5){
        float dryK=smoothstep(.34,.72,nLow*.65+nMid*.35+clamp((vTfPos.y-9.0)*.025,-.15,.2));
        vec3 dryC=tfAntiTile(map,wp+vec2(13.7,7.1),3.2,far)*vec3(1.02,.90,.65);
@@ -40,10 +41,17 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
        float grain=sin(wp.x*18.3+sin(wp.y*11.7))*sin(wp.y*17.1);
        float detail=(1.0-smoothstep(12.0,48.0,length(vTfPos-cameraPosition)));
        col*=1.0+grain*detail*(.025*b4.x+.065*b4.y+.045*b4.z+.035*b4.w);
+       // Stable moss islands in sheltered-looking terrain depressions; artistic, not ecological simulation.
+       float mossPatch=smoothstep(.46,.78,nLow*.65+nMid*.35);
+       float moss=mossPatch*b4.z*(.20+.55*uTfSurfaceWet);
+       col=mix(col,col*vec3(.73,1.09,.59),moss);
+       // Damp exposed soil retains dark micro-patches even when rain has ended.
+       float damp=smoothstep(.25,.72,uTfSurfaceWet+nMid*.16-.08)*b4.y;
+       col*=mix(1.0,.86,damp);
      }
    `).replace('roughnessFactor = mix(roughnessFactor, 0.3, tfWetK);','roughnessFactor = mix(roughnessFactor, mix(0.3,0.42,uTfArt), tfWetK);');
  };
- m.customProgramCacheKey=()=>key+'|tf-art-v4-grain';m.needsUpdate=true;
+ m.customProgramCacheKey=()=>key+'|tf-art-v5-living-ground';m.needsUpdate=true;
 }
 export function installWaterArt(water:THREE.Group):void {
  const mesh=water.getObjectByName('water-surface') as THREE.Mesh|undefined;
