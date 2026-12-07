@@ -110,7 +110,7 @@ const roads=world.trailGraph.edges.map(e=>{const a=roadNodes.get(e.a)!,b=roadNod
 /** Cosmetic, deterministic clumps. Exact world-v2 road masks; conservative build and settlement clearance. */
 class GroundCover {
  readonly mesh:THREE.InstancedMesh;readonly litter:THREE.InstancedMesh;private readonly groundNormal=new THREE.Vector3();private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();
- readonly stats={rebuilds:0,candidates:0,heightProbes:0,instances:0,rebuildMs:0};
+ readonly stats={rebuilds:0,candidates:0,heightProbes:0,instances:0,litterInstances:0,rebuildMs:0};
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
   for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.035,z=Math.sin(a)*.035;
@@ -149,10 +149,10 @@ class GroundCover {
    0,.018,.015, 0,.005,.13, .055,.025,-.025
   ],3));leaf.computeVertexNormals();
   this.litter=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.93,side:THREE.DoubleSide}),1000);
-  this.litter.name='gfx-ground-leaf-litter';this.litter.count=0;this.litter.frustumCulled=false;this.litter.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  this.litter.name='gfx-ground-leaf-litter';this.litter.receiveShadow=true;this.litter.count=0;this.litter.frustumCulled=false;this.litter.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
-  this.mesh.visible=enabled&&q!=='low';this.litter.visible=this.mesh.visible&&(q==='high'||q==='ultra');if(!this.mesh.visible){this.key='';this.stats.instances=0;return;}
+  this.mesh.visible=enabled&&q!=='low';this.litter.visible=this.mesh.visible&&(q==='high'||q==='ultra');if(!this.mesh.visible){this.key='';this.stats.instances=0;this.stats.litterInstances=0;return;}
   const cx=Math.floor(p.x/12),cz=Math.floor(p.z/12),st=game.state;
   const tier=art.tiers[q]??art.tiers.high;
   const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
@@ -206,7 +206,7 @@ class GroundCover {
   }
   this.litter.count=litterN;this.litter.instanceMatrix.needsUpdate=true;if(this.litter.instanceColor)this.litter.instanceColor.needsUpdate=true;
   this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;if(this.mesh.instanceColor)this.mesh.instanceColor.needsUpdate=true;
-  Object.assign(this.stats,{rebuilds:this.stats.rebuilds+1,candidates,heightProbes,instances:n,rebuildMs:performance.now()-started});
+  Object.assign(this.stats,{rebuilds:this.stats.rebuilds+1,candidates,heightProbes,instances:n,litterInstances:litterN,rebuildMs:performance.now()-started});
  }
  dispose(){this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();this.litter.geometry.dispose();(this.litter.material as THREE.Material).dispose();}
 }
@@ -259,6 +259,11 @@ export class GraphicsArt {
   }
   if(c.renderer.shadowMap.enabled)snap(c.sky.sun);
   this.cover?.update(c.game,p,q,!soft);
+  if(this.cover){const litterMat=this.cover.litter.material as THREE.MeshStandardMaterial;
+   const wetness=surfaceMoisture.value.y;
+   litterMat.roughness=THREE.MathUtils.lerp(.93,.55,wetness);
+   litterMat.color.setScalar(1-.23*wetness);
+  }
  }
  dispose(){if(this.cover){this.ctx.scene.remove(this.cover.mesh,this.cover.litter);this.cover.dispose();}nextGraphics.value=0;}
 }
