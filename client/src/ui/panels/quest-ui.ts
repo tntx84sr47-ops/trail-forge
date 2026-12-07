@@ -34,6 +34,8 @@ export interface QuestUi {
 }
 
 const SENT_HOLD_MS = 2500;
+/** LEAD (G1): after aiming / Fire is released a new scene card waits this long, so the release tap cannot land on it. */
+export const HOLD_GRACE_MS = 700;
 
 export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): QuestUi {
   const layer = document.createElement('div');
@@ -58,6 +60,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   let cur: { id: string; idx: number; virtual: boolean } | null = null;
   const seenVirtual = new Set<string>();
   const sent = new Map<string, number>();
+  let holdUntil = 0;
   const closed = new Set<string>();
   let drainAt = 0;
   let cardSig = '';
@@ -281,7 +284,11 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
         return;
       }
       reading.hidden = true;
-      if (blocked) {
+      // LEAD (G1): a card never OPENS under the thumb while aiming or holding Fire (it ate the Fire tap and skipped the
+      // story at once); it opens a moment after release. A card already on screen stays.
+      const holding = !!st.player.aiming || !!document.querySelector('[data-btn="fire"].on, [data-btn="fire2"].on');
+      if (holding) holdUntil = Date.now() + HOLD_GRACE_MS;
+      if (blocked || (card.hidden && Date.now() < holdUntil)) {
         card.hidden = true;
         return;
       }
