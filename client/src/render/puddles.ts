@@ -16,11 +16,11 @@ export class PuddleView {
     this.mesh=new THREE.InstancedMesh(geo,this.mat,LIMIT);
     this.mesh.count=0;this.mesh.visible=false;this.mesh.frustumCulled=false;
   }
-  update(dt:number,x:number,z:number,height:HeightProbe,waterLevel:number,enabled:boolean,blocked:(x:number,z:number)=>boolean){
+  update(dt:number,x:number,z:number,height:HeightProbe,waterLevel:number,enabled:boolean,blocked:(x:number,z:number)=>boolean,history?:(x:number,z:number)=>number){
     this.water=puddleWater(this.water,fx.rain.value,fx.day.value,dt);
-    this.mesh.visible=enabled&&this.water>.035;
+    this.mesh.visible=enabled&&(!!history||this.water>.035);
     if(!this.mesh.visible)return;
-    this.mat.opacity=Math.min(.58,this.water*.65);
+    this.mat.opacity=history?.58:Math.min(.58,this.water*.65);
     this.scan+=Math.max(0,dt);
     const cx=Math.floor(x/4),cz=Math.floor(z/4);
     if(this.scan<2&&cx===this.cx&&cz===this.cz)return;
@@ -33,8 +33,11 @@ export class PuddleView {
       if(blocked(px,pz))continue;
       const p=puddleSite(px,pz,height,waterLevel);
       if(!p)continue;
+      const water=history?history(px,pz):this.water;
+      if(water<.035)continue;
       d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);
-      d.scale.set(p.radius,1,p.radius);d.updateMatrix();
+      const radius=p.radius*(history?Math.sqrt(water):1);
+      d.scale.set(radius,1,radius);d.updateMatrix();
       this.mesh.setMatrixAt(n++,d.matrix);
     }
     this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;
