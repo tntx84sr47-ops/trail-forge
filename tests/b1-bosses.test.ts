@@ -16,11 +16,8 @@ describe('B1 stage 2: data', () => {
   it('15 bosses, same ids as the art manifest, attacks match the art, floors respected', () => {
     expect(BOSS_IDS).toHaveLength(15);
     expect(new Set(BOSS_IDS)).toEqual(new Set((art as { bosses: { id: string }[] }).bosses.map((b) => b.id)));
-    // CQ2-d: the elk's grounded attack ids, not yet renamed in the art manifest (ChatGPT lane, coord/inbox-chatgpt.md);
-    // drop an entry once the art carries the new id
-    const RENAMED: Record<string, Record<string, string>> = { boss_white_elk: { hoof_wave: 'stamp', moon_call: 'bugle' }, boss_captain_soot: { command: 'net_cast' } };
     for (const a of (art as { bosses: { id: string; attacks: { id: string }[] }[] }).bosses)
-      expect(BOSS_DEFS[a.id]!.attacks.map((x) => x.id)).toEqual(a.attacks.map((x) => RENAMED[a.id]?.[x.id] ?? x.id));
+      expect(BOSS_DEFS[a.id]!.attacks.map((x) => x.id)).toEqual(a.attacks.map((x) => x.id));
     for (const d of Object.values(BOSS_DEFS))
       for (const at of d.attacks) {
         expect(at.tele).toBeGreaterThanOrEqual(FAMILY_MIN_TELE);
