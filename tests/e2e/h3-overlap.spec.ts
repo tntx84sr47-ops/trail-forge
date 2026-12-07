@@ -105,7 +105,7 @@ for (const [tag, size] of [
     await page.evaluate(() => (document.getElementById("tutSkip") as HTMLButtonElement | null)?.click());
     await check('after skip, axe', ['thought-cloud', 'menu', 'minimapWrap', 'hotbar', 'action', 'jump', 'crouch', 'party']);
     await setHotbar(page, 'dart_rifle', false);
-    await check('dart rifle, not aiming', ['aim']);
+    await check('dart rifle, not aiming', ['aim', 'fire']); // a ranged tool always shows Aim + Fire (hud.ts: `ranged`)
     await setHotbar(page, 'dart_rifle', true);
     await check('dart rifle, aiming (Aim+Fire)', ['aim', 'fire']);
     await setHotbar(page, 'axe');

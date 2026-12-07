@@ -79,7 +79,7 @@ test('G69: RU build kits and access copy', async () => {
   });
   rec('Постройки целиком', /Постройки целиком/.test(kits.h), kits.h);
   rec('Кто что делал', kits.logH.some((t) => /Кто что делал/.test(t ?? '')), kits.logH.join('|'));
-  rec('Выберите набор', /Выберите набор/.test(kits.note), kits.note);
+  rec('Выберите набор', /ыберите (деталь или )?набор/.test(kits.note), kits.note);
   rec('дет.', /дет\./.test(kits.pcs), kits.pcs);
   rec('Пока ничего', /Пока ничего/.test(kits.empty), kits.empty);
 

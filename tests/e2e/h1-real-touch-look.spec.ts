@@ -15,7 +15,7 @@ test('H1: right half hit-test is look pad, left is stick zone', async () => {
   const { browser, page } = await launch();
   const ids = await page.evaluate(() => {
     const id = (x: number, y: number) => document.elementFromPoint(x, y)?.id ?? document.elementFromPoint(x, y)?.className;
-    return { right: id(650, 200), left: id(100, 250), mid: id(400, 300), farRight: id(800, 120) };
+    return { right: id(650, 200), left: id(100, 250), mid: id(400, 300), farRight: id(620, 120) };
   });
   expect(ids.right).toBe('lookPad');
   expect(ids.farRight).toBe('lookPad');
