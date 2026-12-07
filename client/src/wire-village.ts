@@ -3,6 +3,7 @@
  * these extras stand on collision-free slots inside the nearest village and play the G6 job motions.
  * No sim state is read beyond village layout and none is written, extras cannot be talked to or hit.
  */
+import { StableBudget, nearestKeep } from './actors/npc-budget'; // ==== LEAD ====
 import * as THREE from 'three';
 import type { NpcState } from '@shared/types.ts';
 import { createNpcMesh } from './actors/fauna';
@@ -161,9 +162,11 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
   };
 
   let evalT = 0;
+  const budget = new StableBudget(); // ==== LEAD ====
   const stop = () => {
     life?.stop();
     views.length = 0;
+    budget.reset(); // ==== LEAD ====
     current = null;
     points = [];
   };
@@ -196,15 +199,21 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       life.update(dt, s.timeOfDay, p, 0);
       const perActor = ctx.lite ? LITE_CALLS : REAL_CALLS;
       const allowed = Math.max(0, Math.min(ctx.lite ? LITE_MAX : MAX_EXTRAS, Math.floor((CALL_CEILING - Math.max(0, lastCalls - probeCalls)) / perActor)));
+      // ==== LEAD begin ==== stable budget: no villager flicker (see actors/npc-budget.ts)
+      const keepN = budget.step(allowed, dt);
+      const shownViews = views.filter((v) => v.shown);
+      const keep = nearestKeep(shownViews.map((v) => ({ x: v.g.position.x, z: v.g.position.z })), p.x, p.z, keepN);
       let n = 0;
-      for (const v of views) {
-        if (!v.shown) continue;
-        if (++n > allowed) {
+      shownViews.forEach((v, i) => {
+        if (keep.has(i)) {
+          n++;
+        } else {
           v.shown = false;
           v.g.visible = false;
         }
-      }
-      probeCalls = (n > allowed ? allowed : n) * perActor;
+      });
+      // ==== LEAD end ====
+      probeCalls = n * perActor;
     },
     probe() {
       return { sounds, village: current, shown: views.filter((v) => v.shown).length, total: views.length, calls: probeCalls, at: views.filter((v) => v.shown).map((v) => ({ x: v.g.position.x, z: v.g.position.z })), free: points.filter(Boolean).length, prev: lastCalls, sig: views.reduce((a, v) => a + (v.shown ? v.sig() : 0), 0), lite: !!ctx.lite };
