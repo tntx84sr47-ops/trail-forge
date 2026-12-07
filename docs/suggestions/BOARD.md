@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2299** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2060** distinct after merging repeats (`map.tsv`)
+- **2305** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2066** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 89
-- next (P0) 20 · open 2034 · claimed 0 · done 1 · rejected 4 · dup 1
+- next (P0) 20 · open 2040 · claimed 0 · done 1 · rejected 4 · dup 1
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -134,7 +134,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-115c2df | P1 | 6 | Grok | open | 1 | 2026-12-07 | GROK: move the chat dock out of the stick zone at 956x440 |
 | S-394f3e6 | P1 | 6 | Grok | open | 1 | 2026-12-07 | Grok/quality owner: impostors on Low at a far radius (e.g. 220 m) would bring the far hills back cheaply |
 
-## Waiting for the owner (Viktor) — top 40 of 103
+## Waiting for the owner (Viktor) — top 40 of 105
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -148,6 +148,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-509fd5d | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner decision J1 #10: should an ADULT guest who taps “Play as Jacqueline” really become a child profile? propose: ask “Who is playing? Child / Adult” before the claim |
 | S-64af810 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner's call on a real point light per lantern (nicer pools of light, costs draw time on the phone) |
 | S-8bc898a | ASK | 8 | COMBAT | open | 1 | 2026-12-07 | Family: dodging never matters vs bosses (no-dodge net spam never tires a child within the fight) — owner decision whether Family should cost a rest if you never step out  |
+| S-9b3fb75 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
 | S-b45f325 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner check on the phone: is the 11 cm hammer kick too much at 956x440? |
 | S-b515df6 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | run k12 on a real iPhone via ?fps=1 when the owner can |
 | S-eb1ad20 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | Hardcore rooms could refuse a toddler join outright (today: joins, never a target) — owner decision |
@@ -177,15 +178,14 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
-| S-60d215b | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | ITEMS: hide the crossbow row in the bag list itself in gentle worlds? (today: shown, not equippable — owner call) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 106 | 773 |
+| LEAD | 32 | 106 | 776 |
 | WORLD | 4 | 30 | 197 |
 | COMBAT | 6 | 24 | 173 |
-| ITEMS | 9 | 35 | 212 |
+| ITEMS | 9 | 35 | 213 |
 | ART | 2 | 13 | 91 |
 | AUDIO | 1 | 3 | 27 |
 | LIVEOPS | 2 | 7 | 36 |

@@ -22,6 +22,7 @@ S-509fd5d	ASK	8	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	LEAD	owner decision
 S-6131f17	P1	8	work	Grok	open		1	2026-12-07	2026-12-07	LEAD	GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu»)		player family ux recent		coord/HANDOFF.md:2283
 S-64af810	ASK	8	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	WORLD	owner's call on a real point light per lantern (nicer pools of light, costs draw time on the phone)		player phone owner recent		coord/HANDOFF.md:2317
 S-8bc898a	ASK	8	owner-ask	COMBAT	open		1	2026-12-07	2026-12-07	COMBAT	Family: dodging never matters vs bosses (no-dodge net spam never tires a child within the fight) — owner decision whether Family should cost a rest if you never step out of a wind-up		player family owner recent		coord/HANDOFF.md:2306
+S-9b3fb75	ASK	8	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	LEAD	mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone		player phone owner recent		coord/HANDOFF.md:2405
 S-b45f325	ASK	8	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	owner check on the phone: is the 11 cm hammer kick too much at 956x440?		player phone owner recent		coord/HANDOFF.md:2302
 S-b515df6	ASK	8	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	run k12 on a real iPhone via ?fps=1 when the owner can		player phone owner recent		coord/HANDOFF.md:2375
 S-cf11b80	P0	8	work	LEAD	next		1	2026-12-07	2026-12-07	WORLD	at 956x440 with the vitals panel open, the left near-dock chips (waymarker/Drink) overlap the vitals bars, which the owner of #tf-near-dock (Grok/ITEMS) could push below the panel		player phone owner recent	02 LEAD pick: chips over vitals at 956x440	coord/HANDOFF.md:2304
@@ -175,6 +176,7 @@ S-e58547d	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	have `lead-no-covere
 S-ec0cc6a	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Lead: turn the grounded spawns flag on for the REAL-1 preview so the owner sees the whole grounded set		player owner recent		coord/HANDOFF.md:2195
 S-ec6e057	ASK	6	owner-ask	WORLD	open		1	2026-12-07	2026-12-07	WORLD	fauna owner: merge horse meshes (camp draw calls, the a2 margin)		player owner recent		coord/HANDOFF.md:2354
 S-ee08439	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Lead: these cue lines could feed the K9 Jacqueline voice in Family		player family recent		coord/HANDOFF.md:2192
+S-f0d9d5c	ASK	6	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	LEAD	LEAD batch the 103 ASK questions to Viktor 5 at a time		player owner recent		coord/HANDOFF.md:2405
 S-f3936aa	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	LEAD: show the safe badge on the toddler's own HUD too		player family recent		coord/HANDOFF.md:2377
 S-f60be15	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	travellers' rumours could also point to unfinished quest sites (as a hint after a long stall)		player ux recent		coord/HANDOFF.md:2313
 S-f6d2579	P2	6	work	COMBAT	open		1	2026-12-07	2026-12-07	ITEMS	crossbow recipe (owner allows crossbows) as tier-2 ranged gear		player owner recent		coord/HANDOFF.md:2286
@@ -554,6 +556,7 @@ S-90e0c6c	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	run vq2/vq2b night
 S-9148e58	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	night fauna (wolves/foxes after dark) when animals get a day/night schedule		player recent		coord/HANDOFF.md:2394
 S-92c72f7	P3	4	work	COMBAT	open		1	2026-12-07	2026-12-07	ITEMS	crossbow in the exchange gear lots (IQ4b already supports graded lots)		player recent		coord/HANDOFF.md:2357
 S-9360528	P3	4	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK: in the left-hand layout a second Fire orb (fire2) stays on the right edge — intended?		player recent		coord/HANDOFF.md:2378
+S-93f5ba4	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	lanes mark the 89 maybe-done rows in their next stage		player recent		coord/HANDOFF.md:2405
 S-94442a0	P3	4	work	ART	open		1	2026-12-07	2026-12-07	LEAD	ChatGPT lane: a real silhouette SVG + slot icons instead of the placeholder figure		player recent		coord/HANDOFF.md:2288
 S-94d9181	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	a 📋 entry in the pause menu so the board opens away from villages		player recent		coord/HANDOFF.md:2393
 S-95cff9a	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	map-v2 shows springs as small icons		player recent		coord/HANDOFF.md:2270
@@ -614,6 +617,7 @@ S-c62c33c	P3	4	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Craft tab strip scr
 S-c62ca2d	P3	4	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	station-wear in long crafting sessions silently lowers odds — show bench condition next to the craft odds		player recent		coord/HANDOFF.md:2286
 S-c765327	P3	4	work	COMBAT	open		1	2026-12-07	2026-12-07	WORLD	deer separation hook still waits for COMBAT's ask		player recent		coord/HANDOFF.md:2336
 S-c85b6da	P3	4	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	a visible workshop building / prop per site (WORLD/ChatGPT art)		player recent		coord/HANDOFF.md:2204
+S-c88d1db	P3	4	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	map.mjs harvests every Suggestions item from HANDOFF/inbox/visual/QA → docs/suggestions/archive.tsv (append-only, 2299 rows; CI test fails if a row disappears), map.tsv (2060 distinct after merging repeats, priority P0–P3, lane, kind work/owner-ask, 'maybe done: <commit>' hint for 89), status.tsv (lanes append claimed/done/rejected), BOARD.md (P0 picks, P1 by lane, 103 owner questions). LEAD picked 20 P0 across lanes; rules in coord/README.md; notices in all inboxes		process owner ux recent		coord/HANDOFF.md:2405
 S-c8abbcd	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	iron rods on the exchange after the tool-upgrade loop is tuned		player recent		coord/HANDOFF.md:2235
 S-c8f52d0	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	the QA pill sits over the top-centre of every sheet — hide it while a sheet is open		player recent		coord/HANDOFF.md:2310
 S-c94158f	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	WORLD can then move her far camp spot / follow code behind the flag		player recent		coord/HANDOFF.md:2217
@@ -686,6 +690,7 @@ S-fa7c9ee	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	the fence as a col
 S-fb078f4	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a journal line "Heard from a traveller → found"		player recent		coord/HANDOFF.md:2313
 S-fb46a6e	P3	4	work	AUDIO	open		1	2026-12-07	2026-12-07	WORLD	a ferry bell sound (existing sounds) a few seconds before departure		player recent		coord/HANDOFF.md:2215
 S-fc84e06	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	scan every [data-btn] against every other element, not only fire2		player recent		coord/HANDOFF.md:2346
+S-fcd8325	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	weekly 'done %' line in the board		player recent		coord/HANDOFF.md:2405
 S-fd4e54e	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	?	foliage transmission, authored normal atlases, shallow-water caustic projection, natural material aging, fixed scene A/B captures. Keep ownership and dependencies explicit		player recent		coord/visual-01-production.md:55
 S-fed90d0	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	animals solid against people too (deer walking through the player)		player recent		coord/HANDOFF.md:2296
 S-ff69fe4	P3	4	work	COMBAT	open		1	2026-12-07	2026-12-07	COMBAT	gamepad assist for the crossbow (ASSIST_TOOLS already lists it)		player recent		coord/HANDOFF.md:2351
@@ -1606,6 +1611,7 @@ S-b61cc38	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	run W10 spec in eve
 S-b6551b3	P3	0	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	run the reach audit on every world-map.json change in CI (it already runs in vitest)		process recent		coord/HANDOFF.md:2231
 S-b6c1b16	P3	0	work	COMBAT	open		1	2026-12-07	2026-12-07	ITEMS	COMBAT: grade the sling with your wear test		process recent		coord/HANDOFF.md:2286
 S-c56070d	P3	0	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	1) GROK/ITEMS add their overlap specs to this script		process recent		coord/HANDOFF.md:2253
+S-d10db55	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	nightly job regenerates the board and posts the P0 list to HANDOFF		process recent		coord/HANDOFF.md:2405
 S-da67160	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	g59-exchange-distance-ru and lead-hud-chips still use `#tf-exch-chip`: move them to the helper when the chip goes		process recent		coord/HANDOFF.md:2361
 S-deb5805	P3	0	work	COMBAT	open		1	2026-12-07	2026-12-07	LEAD	run tapExactly over EVERY visible button of the HUD in each mode (build, aim, panel, dialogue) as one generic "no button is covered" spec — this audit found two overlaps the per-feature specs had missed		process recent		coord/HANDOFF.md:2364
 S-df3300d	P3	0	work	ART	open		1	2026-12-07	2026-12-07	LEAD	ChatGPT PRs should run full vitest before "ready" — the g7-c break was one grep away		process recent		coord/HANDOFF.md:2269
