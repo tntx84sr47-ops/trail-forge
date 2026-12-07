@@ -32,6 +32,7 @@ import { createSky } from './render/sky';
 import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
+import { PuddleView } from './render/puddles';
 import { wireWorld } from './wire';
 import {
   createHeroStylized,
@@ -393,6 +394,8 @@ scene.add(questSiteMarkers.group);
 const sky = createSky(scene);
 const weather = new WeatherFx();
 scene.add(weather.group);
+const puddles = new PuddleView();
+scene.add(puddles.mesh);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1504,6 +1507,7 @@ function frame(now: number) {
   fx.time.value = now / 1000;
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks, sky.celestial);
+  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!game.state.batterySaver,(x,z)=>game.state.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3));
   sky.hemi.intensity += weather.flash * 1.8;
   {
     const g = timeGrade(game.state.timeOfDay, game.state.weather, weather.cloudCover);
