@@ -37,7 +37,7 @@ date	id	status	by	target	note
 2026-12-07	S-25c37b8	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
 2026-12-07	S-7b1aba1	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
 2026-12-07	S-b6a5199	next		Grok	01 OWNER decision: v2 rooms + 5-world cap with overwrite-by-choice (start screen + ROOM_WORLD_V; WORLD/LIVEOPS for server constant)
-2026-12-07	S-20275a6	next		WORLD	01 OWNER: earthworks safety design doc for Viktor (zones, depth, protected roads/quests/villages/water, undo) — no code enabling it
+2026-12-07	S-20275a6	doing		WORLD	01 OWNER: earthworks safety design doc for Viktor (zones, depth, protected roads/quests/villages/water, undo) — no code enabling it
 2026-12-07	S-de476f7	decided	Viktor		no PINs for now; revisit before release
 2026-12-07	S-8ee12e9	decided	Viktor		no PINs for now (DECISIONS 2026-12-07 Q3)
 2026-12-07	S-7d40cc0	done	LEAD		companion switch off for players + Cloudflare rooms, data kept (this push)
@@ -53,3 +53,8 @@ date	id	status	by	target	note
 2026-12-07	S-6376c66	next		ART	03 OWNER Q10: lantern point lights only on High/Ultra, glow on phones
 2026-12-07	S-64af810	decided	Viktor		Q10
 2026-12-07	S-8e2da54	decided	Viktor		Q10
+2026-12-07	S-b65b19d	done	LEAD		daily copy + restore button (room-daily.ts, restore-world.yml)
+2026-12-07	S-54ce2ab	done	LEAD		3 hourly + 1 daily copy (owner Q9)
+2026-12-07	S-6d81b25	done	LEAD		already fixed by L12/G42 (canvas takes taps); verified topmost at 956x440
+2026-12-07	S-9dcbfb5	decided	Viktor		moot: Jacqueline off for now (Q4)
+2026-12-07	S-840430d	done	LEAD		mount bar folds to one chip on foot (horse-aa-bar.ts)

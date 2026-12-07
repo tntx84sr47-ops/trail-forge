@@ -44,7 +44,7 @@ export class FindsView {
     this.props.update(game, this.me.set(pp.x, pp.y, pp.z));
     const c = findsOn(st) ? roadsideCtx(game) : null;
     const known = st.discovered ?? [];
-    const sig = c ? `${st.seed}|${st.mapId}|${known.length}` : 'none';
+    const sig = c ? `${st.seed}|${st.mapId}|${known.length}|${st.terrainDelta?.rev ?? 0}` : 'none'; // W13: re-stake after an earthwork
     if (sig === this.sig) return;
     this.sig = sig;
     const spots = c ? regionFinds(c).filter((f) => !known.includes(findKey(f.id))).slice(0, MAX) : [];

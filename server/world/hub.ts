@@ -6,7 +6,8 @@ import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../sha
 import { RoomSim } from './room-sim.ts';
 import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
-import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts'; // COMBAT: backup ring + automatic restore; VQ2-b roster guard
+import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
+import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
 import { tierOf, type DeviceTier } from '../../shared/combat/tiers.ts'; // ==== COMBAT ==== C-A2
@@ -120,6 +121,7 @@ export class Hub {
   private lastJoin = new Map<string, number>();
   private readonly now: () => number;
   private readonly backups: RoomBackups;
+  private readonly daily: RoomDaily; // ==== LEAD ==== Q9
   private readonly roomOpts: Pick<RoomSimOpts, 'phys' | 'mobPhys'>; // ==== COMBAT ==== C-A4
   private readonly rnd: (n: number) => Uint8Array;
   private readonly phraseOk: (k: string) => boolean;
@@ -129,6 +131,7 @@ export class Hub {
     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
     this.backups = new RoomBackups(store, this.now);
+    this.daily = new RoomDaily(store, this.now); // ==== LEAD ==== Q9
     this.roomOpts = opts.room ?? {}; // ==== COMBAT ==== C-A4
   }
 
@@ -598,9 +601,22 @@ export class Hub {
       const sim = this.sims.get(code);
       if (sim) await this.store.put('sim:' + code, sim.save());
       if (sim) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts)
+      if (sim) await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
     }
   }
 
+  // ==== LEAD begin ==== owner Q9: list a room's copies / put it back to one (room-daily.ts); only while nobody is in it
+  async roomCopies(code: string) { return this.rooms[code] ? { ok: true, code, copies: await this.daily.list(code) } : { ok: false, err: 'no_room' }; }
+  async restoreRoom(code: string, from: string): Promise<RestoreResult> {
+    const r = this.rooms[code];
+    if (r && this.roomConns(code).length === 0) await this.save(); // the live world is stored first, so restore keeps it as simprev
+    return restoreRoom(this.store, this.now, code, from, {
+      exists: !!r, busy: this.roomConns(code).length > 0,
+      closeLive: () => { this.sims.get(code)?.dispose(); this.sims.delete(code); this.dirty.delete(code); },
+      loadsCleanly: (save) => { const t = new RoomSim({ seed: roomSeed(code), mapId: r?.map ?? 'moontrail', hardcore: r?.mode === 'hardcore', save, worldV: r?.worldV ?? 1 }); const ok = !t.loadFailed; t.dispose(); return ok; },
+    });
+  }
+  // ==== LEAD end ====
   stats() {
     return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length }; // ==== COMBAT ==== C-A4 physRooms
   }

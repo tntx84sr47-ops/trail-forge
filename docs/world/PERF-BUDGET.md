@@ -130,3 +130,20 @@ Three changes, all in `client/src/render/world2/` (`sector-cull.ts`, `region-for
 Spread over runs: v2 peak 240–244k with the final settings (three runs). Draw-call max 155–162 on single samples is the known rig-batching moment (see W11 notes above), p95 stays ≤ 121.
 
 Not changed: Medium / High / Ultra (impostors already take far trees there); the camp tent / resources leftovers (draw calls, not triangles — W10 is green at ≤ 150 everywhere). Look on Low: far groves are thinner, near ones as before — `docs/shots/world-t33c-forest-956x440.png` (Low, SwiftShader) still reads as a pine forest. Regression spec: `tests/e2e/world-t33c-tree-cull.spec.ts` (12 headings on the meadow road, trees < 200k each).
+
+# W14 — the first-hour walk on High and at night (QUEUE-WORLD-4, WORLD claude3, 2026-12-07)
+
+Spec: `tests/e2e/world-w14-walks.spec.ts` → `docs/world/first-hour-walk-w14.json` (same route, steering and sampling as W11; v2; 956x440 touch, lite tier, SwiftShader). Measured on main after W12 (#513) and W13 (#515).
+
+| run (v2) | quality · time | arrived (real s) | samples | draws p50 / p95 / max | tris p50 / p95 / max |
+|---|---|---|---|---|---|
+| W11 Low baseline (W12) | Low · midday | 58, 119 | 228 | 63 / 111 / 155 | 127k / 226k / 242k |
+| **W14 High day** | High · midday (0.42) | 62, 130 | 225 | 70 / 113 / 133 | **200k / 274k / 297k** |
+| **W14 Low night** | Low · night (0.90) | 53, 118 | 222 | 66 / 109 / 148 | **130k / 221k / 239k** |
+
+A first run of both (5 minutes earlier, the tree before #516) gave the same within 2 % (High 200k / 280k / 297k, night 127k / 224k / 240k).
+
+- **Night costs no triangles on Low** (lanterns and the night sky are lights and shader work, not geometry): 130k p50 vs 127k by day. Draw calls stay ≤ 150 (max 148 on one sample, the rig-batching moment).
+- **High** is ~1.6× Low on the walk: impostors take the far trees, but the near tree radius (130 m) is full mesh, cover is denser and shadows are on.
+- **Proposal for LEAD — a High triangle limit: 350k for the walk** (peak 297k + ~15 % headroom). The fixed W10 scene views are heavier than the walk at every quality (they look across the whole camp / evening scene; same tree, `W10_ENFORCE=0`): v2 High camp 562k, road 461k, evening 804k, night 706k; v2 Low 158–340k; v1 Low 134–343k. So if a High limit is judged on the W10 scenes instead, it has to be ~0.85 M, and Low is over 200k there too — the walk is the fairer phone gate.
+- Arrival shots (both runs): `docs/shots/world-w14-v2-high-day-leg{1,2}-956x440.png`, `docs/shots/world-w14-v2-low-night-leg{1,2}-956x440.png` — mostly covered by the prologue dialog that opens on arrival (the spec's "Skip all" closes one card, the next opens), as in the W11 shots; the night run also turned to rain on the way (weather is set clear at the start only).

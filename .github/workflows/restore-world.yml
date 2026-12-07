@@ -1,0 +1,63 @@
+name: Restore a family world (owner button)
+# LEAD (owner 2026-12-07, Q9). GitHub app → Actions → "Restore a family world" → Run workflow.
+# action = list shows the copies of a room; action = restore puts the room back to one copy.
+# Restore works only while nobody is in that room; the world that was there is kept as simprev:<code>:<time> (nothing is lost).
+# No secret to remember: each run sets a fresh one-time admin token on the server with the Cloudflare secrets the repo
+# already has (this briefly restarts the server, so other rooms reconnect once).
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'Room code (from the Together menu)'
+        required: true
+      action:
+        description: 'list = show the copies, restore = put the room back to a copy'
+        type: choice
+        options: [list, restore]
+        default: list
+      from:
+        description: 'Copy for restore: h0 newest hourly, h1 / h2 older hourly, day = daily copy'
+        type: choice
+        options: [h0, h1, h2, day]
+        default: h0
+permissions:
+  contents: read
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: List or restore
+        env:
+          CODE: ${{ inputs.code }}
+          ACTION: ${{ inputs.action }}
+          FROM: ${{ inputs.from }}
+        run: |
+          set -e
+          url=$(tr -d ' \n\r' < server/cf/server-url.txt)
+          code=$(printf '%s' "$CODE" | tr -cd 'A-Za-z0-9' | tr 'a-z' 'A-Z')
+          token=$(openssl rand -hex 24)
+          echo "::add-mask::$token"
+          printf '%s' "$token" | npx -y wrangler@4 secret put ADMIN_TOKEN --config server/cf/wrangler.toml
+          out=''
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            sleep 5
+            if [ "$ACTION" = restore ]; then
+              out=$(curl -sS -X POST -H "Authorization: Bearer $token" "$url/admin/restore?code=$code&from=$FROM" || true)
+            else
+              out=$(curl -sS -H "Authorization: Bearer $token" "$url/admin/copies?code=$code" || true)
+            fi
+            echo "$out" | grep -q 'bad_token' || break
+          done
+          echo "$out"
+          { echo "### $ACTION $code ${FROM}"; echo '```json'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "$out" | grep -q '"ok":true'

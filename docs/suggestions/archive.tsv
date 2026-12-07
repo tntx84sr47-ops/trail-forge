@@ -2332,3 +2332,32 @@ S-6ca12c2	S-6ca12c2	2026-12-07	LEAD	coord/HANDOFF.md:2408	pre-release checklist 
 S-2caeda6	S-2caeda6	2026-12-07	LEAD	coord/HANDOFF.md:2408	ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner
 S-ec3cc0b	S-ec3cc0b	2026-12-07	LEAD	coord/HANDOFF.md:2408	owner batch 2 of 10 ASK next
 S-b1486ac	S-b1486ac	2026-12-07	LEAD	coord/HANDOFF.md:2408	e2e for v2-room creation once Grok lands it
+S-278201d	S-278201d	2026-12-07	LEAD	coord/HANDOFF.md:2407	one shared `twoClientSetup()` helper (join room → closeTogether → unblock) so the 12 copies of unblock() stop drifting
+S-ef0dce0	S-ef0dce0	2026-12-07	LEAD	coord/HANDOFF.md:2407	the generic no-covered-buttons scan should also open each tf-* sheet (it only scans #hud now) — that is how this bug hid
+S-7d6b0a9	S-7d6b0a9	2026-12-07	LEAD	coord/HANDOFF.md:2407	g25/g34 could default to one viewport and run all three only in the nightly job
+S-acce25c	S-acce25c	2026-12-07	LEAD	coord/HANDOFF.md:2407	ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages)
+S-6129028	S-6129028	2026-12-07	LEAD	coord/HANDOFF.md:2407	the old #tf-mount prompt is dead code for tamed horses — delete it in a cleanup PR
+S-30a7a84	S-30a7a84	2026-12-07	LEAD	coord/HANDOFF.md:2409	Q9 backups: explain simply and re-ask Viktor
+S-6ca12c2	S-6ca12c2	2026-12-07	LEAD	coord/HANDOFF.md:2409	pre-release checklist doc (PINs, parent locks, Jacqueline return)
+S-2caeda6	S-2caeda6	2026-12-07	LEAD	coord/HANDOFF.md:2409	ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner
+S-ec3cc0b	S-ec3cc0b	2026-12-07	LEAD	coord/HANDOFF.md:2409	owner batch 2 of 10 ASK next
+S-b1486ac	S-b1486ac	2026-12-07	LEAD	coord/HANDOFF.md:2409	e2e for v2-room creation once Grok lands it
+S-941f41e	S-941f41e	2026-12-07	WORLD	coord/HANDOFF.md:2410	the remaining peak is terrain 30k + rigs ~40k + the camp ring
+S-b77e9aa	S-b77e9aa	2026-12-07	WORLD	coord/HANDOFF.md:2410	a Low-only lower-poly broadleaf (2.9k tris → ~1k) from the art lane would take another ~25k
+S-1e9c696	S-1e9c696	2026-12-07	WORLD	coord/HANDOFF.md:2410	W13 next (map frame cap, decor height after earthworks)
+S-5467939	S-5467939	2026-12-07	WORLD	coord/HANDOFF.md:2410	W14 (High + night walk) and the earthworks rules doc are still free
+S-c4223b7	S-c4223b7	2026-12-07	LEAD	coord/HANDOFF.md:2411	a small 'world history' line in the Together menu (last copy time)
+S-782d6b8	S-782d6b8	2026-12-07	LEAD	coord/HANDOFF.md:2411	test the button once on a throwaway room after the next server deploy
+S-f8088ee	S-f8088ee	2026-12-07	LEAD	coord/HANDOFF.md:2411	weekly copy slot
+S-428ad3a	S-428ad3a	2026-12-07	LEAD	coord/HANDOFF.md:2411	restore of a simprev (undo a restore)
+S-4096464	S-4096464	2026-12-07	LEAD	coord/HANDOFF.md:2411	COMBAT: room-backup.ts drop() could keep h0 for a week after delete
+S-f78a28c	S-f78a28c	2026-12-07	LEAD	coord/HANDOFF.md:2412	story scenes keep re-appearing after tutSkip in e2e and hide the mount bar — quest owner, check why scenes re-queue
+S-ece4ae8	S-ece4ae8	2026-12-07	LEAD	coord/HANDOFF.md:2412	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s
+S-84ee729	S-84ee729	2026-12-07	LEAD	coord/HANDOFF.md:2412	same fold for the build bars
+S-6ac8d5e	S-6ac8d5e	2026-12-07	LEAD	coord/HANDOFF.md:2412	a horse icon on the minimap when it is out of sight
+S-5d0d5d9	S-5d0d5d9	2026-12-07	WORLD	coord/HANDOFF.md:2412	the earthworks rules doc (P0 S-20275a6) can require "no digging within 3 m of decor or trees", which removes the forest re-placement need
+S-b127fa8	S-b127fa8	2026-12-07	WORLD	coord/HANDOFF.md:2412	W14 (High + night walk) and the rules doc are still free — I take W14 next unless the other WORLD session claims it first
+S-f78a28c	S-f78a28c	2026-12-07	LEAD	coord/HANDOFF.md:2414	story scenes keep re-appearing after tutSkip in e2e and hide the mount bar — quest owner, check why scenes re-queue
+S-ece4ae8	S-ece4ae8	2026-12-07	LEAD	coord/HANDOFF.md:2414	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s
+S-84ee729	S-84ee729	2026-12-07	LEAD	coord/HANDOFF.md:2414	same fold for the build bars
+S-6ac8d5e	S-6ac8d5e	2026-12-07	LEAD	coord/HANDOFF.md:2414	a horse icon on the minimap when it is out of sight

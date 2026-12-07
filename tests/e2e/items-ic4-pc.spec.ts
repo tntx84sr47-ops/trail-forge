@@ -66,6 +66,9 @@ test('I-C4: key hints, M market, saddlebag Shift+click / drag / weight cut', asy
     st.dialog = null;
     st.panel = null;
   });
+  // LEAD 2026-12-07: on foot the mount bar is folded to one chip — open it like a player does
+  await page.waitForSelector('#tf-horse-aa [data-ha="toggle"]', { state: 'visible', timeout: 15_000 });
+  await page.locator('#tf-horse-aa [data-ha="toggle"]').click();
   await page.waitForSelector('#tf-horse-aa [data-ha="bag"]', { state: 'visible', timeout: 15_000 });
   await page.locator('#tf-horse-aa [data-ha="bag"]').click();
   await page.waitForSelector('#tf-horse-bag [data-hb="put"][data-id="fiber"]', { state: 'visible', timeout: 15_000 });
