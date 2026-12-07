@@ -113,9 +113,6 @@ class GroundCover {
    for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
     if(Math.hypot(x-mx,z-mz)>radius||Math.hypot(x-st.camp.x,z-st.camp.z)<12||Math.hypot(x-st.lake.x,z-st.lake.z)<96||nearRoads.some(r=>pointSegmentDistance(x,z,...r)<3)||nearbyBuilds.some(b=>Math.hypot(x-b.x,z-b.z)<2.7)||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<14))continue;
-    const y=game.heightAt(x,z);
-    // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
-    if((st.worldV!==2&&y<game.waterLevel+.35)||Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
     // Interpolate across patch boundaries rather than painting square patches.
     const gx=x/8,gz=z/8,ax=Math.floor(gx),az=Math.floor(gz);
     const tx=THREE.MathUtils.smoothstep(gx-ax,0,1),tz=THREE.MathUtils.smoothstep(gz-az,0,1);
@@ -124,6 +121,10 @@ class GroundCover {
      THREE.MathUtils.lerp(cellRandom(ax,az+1,31,st.seed),cellRandom(ax+1,az+1,31,st.seed),tx),tz);
     const edge=1-THREE.MathUtils.smoothstep(Math.hypot(x-mx,z-mz),radius*.75,radius);
     if(cellRandom(ix,iz,k*7+5,st.seed)>edge*(.55+.45*patch))continue;
+    // Reject sparse cells before expensive terrain sampling; accepted positions are unchanged.
+    const y=game.heightAt(x,z);
+    // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
+    if((st.worldV!==2&&y<game.waterLevel+.35)||Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
     const scale=.48+.55*cellRandom(ix,iz,k*7+2,st.seed)+.35*patch;
     this.tint.setRGB(.76+.22*patch,.83+.17*patch,.67+.24*cellRandom(ix,iz,k*7+4,st.seed));
     this.mesh.setColorAt(n,this.tint);
