@@ -118,7 +118,8 @@ const goalsOf = (s: QuestStep): QuestGoal[] => s.goals ?? (s.goal ? [s.goal] : [
 function conditionMet(state: GameState, when: string | undefined): boolean {
   if (!when) return true;
   const q = ensureQuests(state);
-  return when.split('|').some((c) => (c === 'family' ? state.familyMode : c === 'hardcore' ? !state.familyMode : c.startsWith('flag:') ? !!q.flags[c.slice(5)] : false));
+  // `companion` (LEAD J1 #13): Jacqueline is in this world (missing flag = present, old saves unchanged).
+  return when.split('|').some((c) => (c === 'family' ? state.familyMode : c === 'hardcore' ? !state.familyMode : c === 'companion' ? state.companions?.jacqueline?.present !== false : c.startsWith('flag:') ? !!q.flags[c.slice(5)] : false));
 }
 
 function firstStepIndex(state: GameState, def: QuestDef, from = 0): number {

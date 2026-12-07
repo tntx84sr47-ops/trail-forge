@@ -331,6 +331,7 @@ function castTargets(state: GameState): StoryTarget[] {
   const st = state.story;
   const c = st.cast;
   if (c.off || st.chapter < 1) return [];
+  if (state.companions?.jacqueline?.present === false) return []; // LEAD J1 #13: the cast is hers; a solo world has no cast to sign
   const s = st.sites;
   const out: StoryTarget[] = [];
   if (castReady(st)) {

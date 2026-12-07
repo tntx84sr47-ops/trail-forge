@@ -160,3 +160,4 @@
 | 2026-12-07 | Lead | monthly sweep (L6) | Quaternius Nature MEGAKIT / Universal Animation Library, Poly Haven, CMU mocap | CC0 / free | 0 | PILOT stays (ART) | not used yet; ChatGPT art queue A1-A5 comes first; next sweep 2027-01-07 |
 | 2026-12-07 | Lead | monthly sweep (L6) | Kenney Input Prompts | CC0 | 4.2 MB zip | PILOT stays | download blocked from the sandbox; a handful of SVG glyphs can be attached by the owner or fetched by CI later |
 | 2026-12-07 | Lead | monthly sweep (L6) | fast-check 4.11 | MIT | dev | PILOT stays (COMBAT/LIVEOPS) | not imported yet; the soak uses its own seeded generator |
+| 2026-12-07 | Lead | quest gating by world condition (J1 #13 `when: companion`) | inkjs conditional knots / Yarn Spinner `<<if>>` (yarn-bound, MIT) | MIT | 0 | READ | our `when` grammar is 1 line (family/hardcore/companion/flag:x); a dialogue VM pays off only with branching per line (J1 #12 speaker fallback) — revisit with ChatGPT data/story |
