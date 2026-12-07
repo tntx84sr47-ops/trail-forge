@@ -49,3 +49,7 @@ Visual Bible must cover physical proportions, palette, materials, architecture, 
 - ed1cbf5: material contract Vitest cases authored, not yet executed.
 Implementation delivered for review. GFX-01 remains acceptance-pending until full build, shader compile, visual comparison, device performance and merge. Lead: run npm ci and npm --prefix client ci, npm run test:vitest, npm run build:client; test ?gfx=1 and baseline at identical camera/time/weather on iPhone and MacBook M2. Reconcile main.ts QA changes with concurrent work. No new feature scope before acceptance.
 Suggestions (next phase only): authored normal maps at consistent physical texel density, reuse contact shadow system, capture P95 frame time and rebuild latency on golden route.
+
+## Owner correction — parallel feature delivery
+GFX-01 acceptance is NOT a freeze on approved features. Develop GFX-02+ on stacked or independent branches while Lead resolves verification and integration. New feature work: 75d0e09 dawn dew; animated shallow-water caustic approximation in this branch. Both unverified in browser. Continue approved proposals, do not mark as shipped before evidence.
+Suggestions: foliage transmission, authored normal atlases, shallow-water caustic projection, natural material aging, fixed scene A/B captures. Keep ownership and dependencies explicit.
