@@ -13,6 +13,10 @@ const MODES: { name: string; setup: string }[] = [
   { name: 'bag open', setup: `tf.command({ type: 'openPanel', panel: 'inventory' });` },
   { name: 'craft open', setup: `tf.command({ type: 'openPanel', panel: 'craft' });` },
   { name: 'menu open', setup: `tf.command({ type: 'openPanel', panel: 'pause' });` },
+  // in a village the trader / board / stable / pack chips are up: the class of bug g41 found (trader chip over a window's close button)
+  { name: 'village walking', setup: `tf.goVillageCenter('lakeside');` },
+  { name: 'village craft open', setup: `tf.goVillageCenter('lakeside'); await new Promise(r => setTimeout(r, 1200)); tf.command({ type: 'openPanel', panel: 'craft' });` },
+  { name: 'village bag open', setup: `tf.goVillageCenter('lakeside'); await new Promise(r => setTimeout(r, 1200)); tf.command({ type: 'openPanel', panel: 'inventory' });` },
 ];
 
 const SCAN = () => {
@@ -34,16 +38,18 @@ const SCAN = () => {
           // a modal overlay (the menu, a dialogue) is meant to cover what lies behind it: judge only the controls inside it
           const modal = top?.closest('#menu, .menu, .dialog, .modal') as HTMLElement | null;
           if (modal && !modal.contains(e)) { const mb = modal.getBoundingClientRect(); if (mb.width * mb.height > innerWidth * innerHeight * 0.6) return; }
-          if (!top || !(top === e || e.contains(top) || top.contains(e) && cs.pointerEvents === 'none')) out.push(`${name(e)} "${(e.textContent ?? '').trim().slice(0, 14)}" covered by ${top ? name(top) : 'nothing'}`);
+          // a control clipped by a scrolling ancestor (the craft tab strip) is hit-tested as that ancestor: scrolled out, not covered
+          if (top && top !== e && top.contains(e)) return;
+          if (!top || !(top === e || e.contains(top))) out.push(`${name(e)} "${(e.textContent ?? '').trim().slice(0, 14)}" covered by ${top ? name(top) : 'nothing'}`);
         });
         return { n, out };
 };
 
-for (const layout of ['normal', 'left-hand']) {
+for (const vp of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) for (const layout of ['normal', 'left-hand']) {
   for (const mode of MODES) {
-    test(`no covered button — ${mode.name} — ${layout}`, async () => {
+    test(`no covered button — ${mode.name} — ${layout} — ${vp.width}x${vp.height}`, async () => {
       test.setTimeout(150_000);
-      const { browser, page } = await launch({ width: 956, height: 440 });
+      const { browser, page } = await launch(vp);
       await page.evaluate(async ([setup, layout]) => {
         const tf = (window as any).__tf;
         const st = tf.state;
@@ -58,7 +64,7 @@ for (const layout of ['normal', 'left-hand']) {
       }, [mode.setup, layout] as [string, string]);
       await page.waitForTimeout(1600);
       const r = await page.evaluate(SCAN);
-      console.log(`${mode.name}/${layout}: ${r.n} controls, covered: ${r.out.length ? r.out.join(' | ') : 'none'}`);
+      console.log(`${mode.name}/${layout}/${vp.width}: ${r.n} controls, covered: ${r.out.length ? r.out.join(' | ') : 'none'}`);
       expect(r.n, 'some controls are visible').toBeGreaterThan(3);
       expect(r.out, 'covered controls').toEqual([]);
       await browser.close();
