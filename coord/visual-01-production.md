@@ -53,3 +53,11 @@ Suggestions (next phase only): authored normal maps at consistent physical texel
 ## Owner correction — parallel feature delivery
 GFX-01 acceptance is NOT a freeze on approved features. Develop GFX-02+ on stacked or independent branches while Lead resolves verification and integration. New feature work: 75d0e09 dawn dew; animated shallow-water caustic approximation in this branch. Both unverified in browser. Continue approved proposals, do not mark as shipped before evidence.
 Suggestions: foliage transmission, authored normal atlases, shallow-water caustic projection, natural material aging, fixed scene A/B captures. Keep ownership and dependencies explicit.
+
+## GFX-01 owner acceptance — 2026-12-07
+Owner explicitly reports checking GFX-01 and confirms all is normal; functional acceptance granted. Owner did not specify devices, exact tested SHA, or automated test results. Do not infer CI passed. Development scope closed; PR #376 integration remains pending until GitHub accepts merge. At acceptance check #376 head 08865c1, mergeable=false, CI runs unavailable. Lead: reconcile any conflict, verify checks, merge without overwriting concurrent work. GFX-02 and approved feature lanes continue in parallel (#381); no feature freeze.
+Suggestions: preserve owner-approved baseline capture, attach exact tested build SHA and device metrics when available; carry forward material and environmental improvements in GFX-02.
+
+
+## GFX-02 delivery — 2026-12-07
+GFX-01 merged (96ec948); owner accepted, independent CI not confirmed. GFX-02 continues on #381. New code: 7948b0b sun-direction leaf-tip transmission; d49453c moisture-responsive moss tint and damp soil; e795ba3 shallow sediment variation and rain-muted leaf transmission. Existing 75d0e09 dew and 6806584 caustic approximation retained. These are cosmetic shader effects, not physical ecology, true refraction or full PBR texture assets. No extra render pass. Browser compilation, actual visual/device results and CI pending. Lead: reconcile #381 against current main, check shader anchors and run build, compare dry/rain/dawn/noon and shallow/deep captures. WORLD: supply biome/soil and shade inputs before claiming ecological realism. Suggestions: true normal maps and atlas-based sediment, canopy occlusion, material-specific drying, leaf litter geometry, and stable contact shadows.
