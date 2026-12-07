@@ -63,7 +63,9 @@ export type GameCommand =
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
   | { type: 'setFamily'; on: boolean }
   | { type: 'newGame'; mapId: MapId; character: CharId; companion?: boolean }
-  | { type: 'setCompanion'; present: boolean } // ==== LEAD ==== J1: bring Jacqueline in or send her home (record kept)
+  | { type: 'setCompanion'; present: boolean }
+  | { type: 'loadoutSet'; slot: number; itemId: string; uid?: string } // ==== LEAD ==== LOADOUT v1: put a tool/weapon in a hotbar slot (swap, never lose)
+  | { type: 'loadoutAuto'; skip?: number[] } // ==== LEAD ==== best instance of each equipped tool, locked slots skipped // ==== LEAD ==== J1: bring Jacqueline in or send her home (record kept)
   | { type: 'exportSave' }
   | { type: 'importSave'; code: string; silent?: boolean }
   | { type: 'toggleWard' }

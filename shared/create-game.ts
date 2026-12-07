@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { autoBest, setSlot } from './loadout.ts'; // ==== LEAD ==== LOADOUT v1
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
@@ -2513,6 +2514,24 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           break;
         }
+        // ==== LEAD begin ==== LOADOUT v1 (shared/loadout.ts)
+        case 'loadoutSet': {
+          if (state.player.aiming) break; // never mid-aim
+          const r = setSlot(state, cmd.slot, cmd.itemId, cmd.uid, bagCap());
+          if (r.ok) {
+            state.hotbarIndex = r.slot;
+            state.activeSlot = r.slot;
+            pending.push({ type: 'toast', key: 'toast.loadout_set', args: { item: r.id } });
+          } else pending.push({ type: 'toast', key: r.reason === 'bag_full' ? 'toast.bag_full' : 'toast.loadout_no' });
+          break;
+        }
+        case 'loadoutAuto': {
+          if (state.player.aiming) break;
+          const n = autoBest(state, Array.isArray(cmd.skip) ? cmd.skip : []);
+          pending.push({ type: 'toast', key: n > 0 ? 'toast.loadout_auto' : 'toast.loadout_none', args: { n } });
+          break;
+        }
+        // ==== LEAD end ====
         // ==== LEAD begin ==== J1 optional companion
         case 'setCompanion': {
           const jac = state.companions.jacqueline;
