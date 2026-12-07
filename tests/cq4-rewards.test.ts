@@ -99,6 +99,40 @@ describe('CQ4 a member who drops mid-fight still gets the reward, once', () => {
     expect(again).toBe(maxAfter);
     void invOf;
   });
+
+  it('CQ4-5 the member who was away is told on return: "your share is in your bag" + the trophy, once, only to them', async () => {
+    const { RoomSim } = await import('../server/world/room-sim.ts');
+    const r = new RoomSim({ seed: 32 });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.join('max', { profile: 'adult', char: 'hero' });
+    r.place('ann', A.x + 3, A.z, 0);
+    r.place('max', A.x - 3, A.z, 0);
+    const st = r.game.state;
+    const run = (sec: number) => { for (let k = 0; k < sec / 0.05; k++) r.advance(0.05); }; // advance() catches up 10 ticks at most
+    for (let i = 0; i < 40 && !bossesOf(st).some((b) => b.id === A.id); i++) r.advance(0.25);
+    const b = bossesOf(st).find((x) => x.id === A.id)!;
+    r.advance(0.5);
+    r.leave('max');
+    const e = { events: [] as never[], heightAt: r.game.heightAt };
+    for (let i = 0; i < 4000 && b.mode !== 'calmed' && b.mode !== 'defeated'; i++) {
+      if (i % 10 === 0) hurtBoss(st, b, 50, e, 'net');
+      r.advance(0.05);
+    }
+    run(5); // max is still away: nothing is said to anybody yet
+    const keysFor = (o: ReturnType<typeof r.takeEvents>, id: string) => [...(o.byPlayer[id] ?? []), ...o.world.filter((x) => x.pid === id)].map((x) => (x as { key?: string }).key);
+    expect(keysFor(r.takeEvents(), 'max')).not.toContain('toast.boss_away');
+    r.join('max', { profile: 'adult', char: 'hero' });
+    run(1); // not before the phone is ready (3 s)
+    expect(keysFor(r.takeEvents(), 'max')).not.toContain('toast.boss_away');
+    run(2.5);
+    const out = r.takeEvents();
+    const said = keysFor(out, 'max');
+    expect(said).toContain('toast.boss_away');
+    expect(said.some((k) => /^toast\.boss_gear_/.test(k ?? ''))).toBe(true); // the first-finish trophy
+    expect(keysFor(out, 'ann')).not.toContain('toast.boss_away');
+    run(5);
+    expect(keysFor(r.takeEvents(), 'max')).not.toContain('toast.boss_away'); // once
+  });
 });
 
 describe('CQ4-2 dungeon run across a drop-out, a reconnect and a reload (Family)', () => {

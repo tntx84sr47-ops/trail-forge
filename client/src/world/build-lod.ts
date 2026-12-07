@@ -3,6 +3,7 @@
  * near ≤40 m → full mesh · mid ≤80 m → block silhouette · far ≤ draw → impostor box
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { PlacedBuild } from '@shared/index.ts';
 import type { VillageBuildingType } from '@shared/villages/types.ts';
 import { BUILDABLES } from '../data/buildables';
@@ -76,21 +77,29 @@ function mat(hex: number, rough: number, metal = 0) {
   return m;
 }
 
+const MID_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
+
 /** Mid LOD: walls + roof slab, no facade / windows / props. */
 export function createMidBuilding(b: PlacedBuild): THREE.Object3D {
   const [w, h, d] = dims(b);
   const g = new THREE.Group();
   g.name = 'build-lod-mid';
-  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.72, d), mat(tint(b), 0.86));
-  body.position.y = h * 0.36;
+  // W10: walls and roof in one vertex-coloured mesh (was two meshes = two draw calls per mid-range building)
+  const paint = (geo: THREE.BufferGeometry, hex: number) => {
+    const c = new THREE.Color(hex);
+    const n = geo.attributes.position!.count;
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return geo;
+  };
+  const geos = [paint(new THREE.BoxGeometry(w, h * 0.72, d).translate(0, h * 0.36, 0), tint(b))];
+  if ((b.villageBuildingType ?? 'house') !== 'field') geos.push(paint(new THREE.BoxGeometry(w * 1.12, h * 0.22, d * 1.12).translate(0, h * 0.82, 0), 0x6a4a32));
+  const body = new THREE.Mesh(mergeGeometries(geos, false)!, MID_MAT);
+  for (const q of geos) q.dispose();
   g.add(body);
-  if ((b.villageBuildingType ?? 'house') !== 'field') {
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 1.12, h * 0.22, d * 1.12), mat(0x6a4a32, 0.9));
-    roof.position.y = h * 0.82;
-    g.add(roof);
-  }
   g.userData.lod = 1;
-  g.userData.sharedGeometry = true;
+  g.userData.sharedGeometry = false; // W10: own merged geometry, freed when the LOD drops
   return g;
 }
 

@@ -43,5 +43,22 @@ Tests: tests/cq4-rewards.test.ts, 3 tests, all red without the fixes:
 - Tests: `tests/cq4-rewards.test.ts` CQ4-4 (3). The guest test fails when the hook is removed.
 - e2e `tests/e2e/b1-boss-pile.spec.ts` (solo, the owner) still picks everything up; it now records toasts as they appear (they live 3 s and the screenshot step could outlast them — it failed on main too).
 
-## Next stages (planned)
-- An e2e on two pages (a G45-style rig) once the headless tests are green.
+## CQ4-5 — two phones, a drop-out and a return (real room server)
+- e2e `tests/e2e/cq4-coop-reconnect.spec.ts`, 956x440, real CDP taps on Strike, Hardcore room (adult profiles):
+  host and guest both hit Tinnik; the guest's app closes (pagehide → autosave, page closed) and the server marks the guest
+  offline; the host finishes the boss; the guest relaunches (same phone storage, the restored tab keeps its sessionStorage)
+  and resumes the room.
+- Checked through a new TF_TEST probe `/tf-test/boss?room&boss[&bar=N]` (`server/world/test-combat.ts`, one COMBAT line in
+  node-server.ts): one finish; the guest's trophy waits in the sleeping slice (1 gear row) and is still 1 after the return,
+  coins unchanged, no piles; the host's loot lies in piles that only the host owns. `bar=N` lowers the server bar so the
+  finish takes a few real taps (Tinnik has 2280–3420 hp for two).
+- **Fixed — the returning member was told nothing.** The trophy was in the bag, but no toast said so (a toast sent while
+  the member is away reaches no phone). Now the payment to an away member keeps a note: a few seconds (3 s) after they are
+  back online they see "While you were away your party dealt with the boss — your share is in your bag" plus the trophy
+  (or coin) toast, once, only on their phone (RU/EN, kid variant ≤ 48 chars). Not saved: a server restart drops the note,
+  never the reward. Test: `tests/cq4-rewards.test.ts` CQ4-5.
+- Found (test rig, reported to Grok): `net.resume()` says hello before the async save restore, so a relaunch without the
+  start screen's profile and without the tab's sessionStorage says `profile: child` — a Hardcore room then answers
+  `hardcore_adults_only` (twice). With the title flow (startProfile) this does not happen; the e2e models a restored tab.
+- Shots: `docs/shots/cq4-coop-finish-host-956x440.png` (host: trophy toast, piles at the boss),
+  `docs/shots/cq4-coop-return-guest-956x440.png` (guest back: the notice + "Boss trophy: Cloth hat (Common)").

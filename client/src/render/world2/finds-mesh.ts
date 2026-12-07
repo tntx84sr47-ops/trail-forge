@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { findKey, findsOn, regionFinds } from '@shared/world/region-packs.ts';
 import { roadsideCtx } from './roadside-mesh';
+import { RegionPropsView } from './region-props-mesh';
 
 const MAX = 48;
 
@@ -25,16 +26,22 @@ export class FindsView {
   private v = new THREE.Vector3();
   private one = new THREE.Vector3(1, 1, 1);
   private up = new THREE.Vector3(0, 1, 0);
+  /** T33d: the region props ride along (drawn and culled near the player; no extra hook in main.ts). */
+  readonly props = new RegionPropsView();
+  private me = new THREE.Vector3();
 
   constructor() {
     this.stake.name = 'finds-stakes';
     this.ribbon.name = 'finds-ribbons';
     this.stake.count = this.ribbon.count = 0;
-    this.group.add(this.stake, this.ribbon);
+    this.group.add(this.stake, this.ribbon, this.props.group);
+    if (typeof window !== 'undefined') (window as unknown as { __tfRegionProps?: unknown }).__tfRegionProps = this.props.stats;
   }
 
   update(game: Game): void {
     const st = game.state;
+    const pp = st.player.position;
+    this.props.update(game, this.me.set(pp.x, pp.y, pp.z));
     const c = findsOn(st) ? roadsideCtx(game) : null;
     const known = st.discovered ?? [];
     const sig = c ? `${st.seed}|${st.mapId}|${known.length}` : 'none';

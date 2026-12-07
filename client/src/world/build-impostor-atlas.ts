@@ -4,6 +4,7 @@
  * G212: key/layout helpers live in build-impostor-layout.ts (three-free).
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   IMPOSTOR_COLS as COLS,
   IMPOSTOR_KEYS as KEYS,
@@ -122,14 +123,15 @@ export function createAtlasFarImpostor(size: [number, number, number], type?: st
   const height = h * 0.95;
   const g = new THREE.Group();
   g.name = 'build-lod-far';
-  const a = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
-  a.position.y = height * 0.5;
-  const b = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
-  b.rotation.y = Math.PI / 2;
-  b.position.y = height * 0.5;
-  g.add(a, b);
+  // W10: both quads in one geometry (was two meshes = two draw calls per distant building)
+  const qa = new THREE.PlaneGeometry(width, height).translate(0, height * 0.5, 0);
+  const qb = new THREE.PlaneGeometry(width, height).rotateY(Math.PI / 2).translate(0, height * 0.5, 0);
+  const a = new THREE.Mesh(mergeGeometries([qa, qb], false)!, mat);
+  qa.dispose();
+  qb.dispose();
+  g.add(a);
   g.userData.lod = 2;
-  g.userData.sharedGeometry = true;
+  g.userData.sharedGeometry = false; // W10: own merged geometry, freed when the LOD drops
   g.userData.impostorKey = key;
   g.traverse((o) => {
     const mesh = o as THREE.Mesh;

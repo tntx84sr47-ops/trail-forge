@@ -3,6 +3,7 @@
  * spring basin with water or a plank bench. Built once per world (v2 only) from the same pure placement the rules use.
  */
 import * as THREE from 'three';
+import { mergeStaticProp } from './static-merge';
 import type { Game } from '@shared/types.ts';
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { roadsideSights } from '@shared/world/roadside.ts';
@@ -33,7 +34,10 @@ export class RoadsideView {
   update(game: Game): void {
     const c = roadsideCtx(game);
     const key = c ? ctxKey : 'none';
-    if (key === this.built) return;
+    if (key === this.built) {
+      this.cull(game.state.player.position);
+      return;
+    }
     this.built = key;
     this.group.clear();
     this.stats.sights = 0;
@@ -75,10 +79,25 @@ export class RoadsideView {
         }
       }
       g.add(side);
+      mergeStaticProp(g); // W10: post, board and bench / spring ring in one draw call (the water stays its own)
       g.name = s.id;
       this.group.add(g);
     }
     this.stats.sights = this.group.children.length;
     this.stats.spots = roadsideSights(c).map((q) => ({ id: q.id, x: q.x, z: q.z, yaw: q.yaw, kind: q.kind }));
+    this.cull(game.state.player.position);
+  }
+
+  /**
+   * W10: a waymarker is a 2 m post — past ROADSIDE_DRAW_M it is a few pixels, yet each one was a draw call wherever it
+   * stood on the map (frustum culling only). Hide the far ones, with a 15 % band so one at the edge does not blink.
+   */
+  private cull(p: { x: number; z: number }): void {
+    for (const g of this.group.children) {
+      const d = Math.hypot(g.position.x - p.x, g.position.z - p.z);
+      if (g.visible ? d > ROADSIDE_DRAW_M * 1.15 : d < ROADSIDE_DRAW_M) g.visible = !g.visible;
+    }
   }
 }
+
+export const ROADSIDE_DRAW_M = 140;
