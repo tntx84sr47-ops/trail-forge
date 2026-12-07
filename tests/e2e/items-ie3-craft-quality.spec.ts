@@ -4,7 +4,7 @@ import { launch } from './helpers/touch';
 /**
  * ITEMS I-E3 / I-E4 at 956x440 touch: the craft window's needs list shows, for a graded output (axe), the most likely grade with
  * its chance and the bench condition; a worn bench turns the row red with «repair the bench», and a fresh bench raises the
- * odds. Plain recipes (plank) get no row. Tap on the row opens the exact odds screen; kid mode shows stars, no percentages (I-E4).
+ * odds. Plain recipes (plank) get no row. Tap on the row opens the exact odds screen; kid mode shows stars, no percentages (I-E4); the odds screen's «Repair the bench» opens the repair view on that bench (I-E6).
  * Shots: docs/shots/items-ie3-craft-quality-{en,ru}-956x440.png, items-ie4-odds-from-craft / items-ie4-kid-stars-956x440.png.
  */
 type G = { state: any; command(c: unknown): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -57,6 +57,19 @@ test('I-E3: craft window shows likely grade + bench condition', async () => {
   await expect(page.locator('#itemsOv')).toBeVisible();
   await expect(page.locator('#itemsOv [data-odds="craft_axe"]')).toBeInViewport();
   await page.screenshot({ path: 'docs/shots/items-ie4-odds-from-craft-956x440.png' });
+  // I-E6: the odds screen offers to repair the worn bench → the repair view with the bench selected
+  const fix = page.locator('#itemsOv [data-items-repair="b:ie3_wb"]');
+  await expect(fix).toContainText(/Repair the bench · 🛠 20%/);
+  await fix.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: 'docs/shots/items-ie6-fix-bench-956x440.png' });
+  await fix.tap();
+  await expect(page.locator('#itemsOv .rp-row.on')).toBeVisible();
+  await page.screenshot({ path: 'docs/shots/items-ie6-repair-bench-956x440.png' });
+  await page.evaluate(() => (window as unknown as { __tf: G }).__tf.state.inventory.push({ id: 'scrap', qty: 4 }));
+  await page.locator('#itemsOv [data-rp-confirm]').click({ timeout: 10_000 });
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __tf: G }).__tf.state.builds.find((b: { uid: string }) => b.uid === 'ie3_wb')?.sdur))
+    .toBe(100);
   await page.locator('#itemsOv [data-items-close]').first().click({ timeout: 5_000 }).catch(() => page.mouse.click(5, 435));
   // I-E4: kid mode — stars, no percentages
   await page.evaluate(() => ((window as unknown as { __tf: G }).__tf.state.childMode = true));
