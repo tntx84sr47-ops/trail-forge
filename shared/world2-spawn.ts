@@ -59,12 +59,14 @@ const RESOURCE_MIX: Record<RegionId, Mix> = {
   wild: { tree: 2, stone: 2, fiber: 2, scrap: 0.8 },
 };
 
-/** Land animals by region (moontrail kinds; filtered by what the map really has). */
+/** Land animals by region (moontrail kinds; filtered by what the map really has). T-33 T33b: checked against the
+ *  region packs (data/regions/*.json faunaWeights.day): the Moontrail kinds a pack lists that this table lacked are
+ *  added; the rest of the table is kept (see docs/world/T33-REGION-MIX.md). */
 const LAND_MIX: Record<RegionId, Record<string, number>> = {
   lake: { deer: 2, rabbit: 2, fox: 1 },
-  forest: { deer: 3, boar: 3, wolf: 1.2, fox: 1.5, elk: 1 },
+  forest: { deer: 3, boar: 3, wolf: 1.2, fox: 1.5, elk: 1, rabbit: 1.5 }, // T-33 T33b: rabbit from the forest pack
   meadow: { deer: 3, rabbit: 4, elk: 2, fox: 1 },
-  ridge: { elk: 2, wolf: 1.4, fox: 1 },
+  ridge: { elk: 2, wolf: 1.4, fox: 1, deer: 1 }, // T-33 T33b: deer from the ridge pack
   lighthouse: { rabbit: 2, fox: 1, deer: 1 },
   wild: { deer: 2, boar: 1.5, rabbit: 2, fox: 1 },
 };
@@ -199,6 +201,9 @@ export function spawnWorld2Animals(ctx: World2Ctx): AnimalState[] {
   const predatorOk = (kind: string, x: number, z: number) =>
     !PREDATORS.has(kind) || !(model?.safeZones ?? []).some((s) => Math.hypot(x - s.x, z - s.z) < (s.radius ?? 0) + PREDATOR_SAFE_GAP);
   const n = Math.ceil((half * 2) / CELL_FAUNA);
+  // T-33 T33b: herds per region by quota (as resources since W2): a region with few herds (the forest has ~5) still
+  // shows its table's kinds instead of whatever a weighted roll happened to give
+  const herdQuota: Partial<Record<RegionId, Record<string, number>>> = {};
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
       const roll = rng.next();
@@ -209,9 +214,10 @@ export function spawnWorld2Animals(ctx: World2Ctx): AnimalState[] {
       const cx = -half + (i + jx) * CELL_FAUNA;
       const cz = -half + (j + jz) * CELL_FAUNA;
       if (roll > P_FAUNA || !okGround(ctx, cx, cz)) continue;
-      const mix = Object.fromEntries(Object.entries(LAND_MIX[regionAt(cx, cz)]).filter(([k]) => have.has(k)));
+      const region = regionAt(cx, cz);
+      const mix = Object.fromEntries(Object.entries(LAND_MIX[region]).filter(([k]) => have.has(k)));
       if (!Object.keys(mix).length) continue;
-      const kind = pickWeighted(mix, kindU);
+      const kind = pickQuota(mix, (herdQuota[region] ??= {}), kindU);
       // Wolves hunt in pairs at most; the rest graze alone or in small groups.
       const count = kind === 'wolf' ? 2 : kind === 'rabbit' ? 2 + Math.floor(countU * 2) : 1 + Math.floor(countU * 3);
       for (let k = 0; k < count; k++) {
