@@ -2381,3 +2381,5 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 /* LEAD: while a story / scene card is open, toasts move above it instead of covering its text (956x440: the 'Village
    market' hint sat on the second line of Jacqueline's card). */
 body:has(#storyCard:not([hidden])) .toast-stack, body:has(#q1-scene:not([hidden])) .toast-stack { top: calc(56px + env(safe-area-inset-top)); bottom: auto; }
+/* LEAD G5: the small green shield on a child's / toddler's name plate in a Family world */
+.cplate .cp-safe { width: 10px; height: 12px; margin-left: 4px; vertical-align: -1px; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
