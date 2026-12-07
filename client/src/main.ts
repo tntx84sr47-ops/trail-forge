@@ -1,3 +1,5 @@
+import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
+import { frameProbe } from './debug/frame-probe.ts'; // ==== LEAD ====
 import { setCompanionFeature } from '../../shared/companion-feature.ts'; // ==== LEAD ====
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 import { LookSmoother } from './input/look-smooth.ts'; // ==== LEAD ====
@@ -347,6 +349,7 @@ let contrastPass: ShaderPass | null = null;
 
 const drawGov = new DrawGovernor();
 const autoQ = new AutoQuality();
+let autoQChanging = false; // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
 /** Frame-time auto tiers: not on software GL (already minimal) and not under automation unless asked (?autoq=1). */
 const autoQActive = !isSoftware && (!navigator.webdriver || new URLSearchParams(location.search).has('autoq'));
 let lastGovQuality = '';
@@ -365,7 +368,7 @@ const sunScreen = new THREE.Vector3();
 function applyQuality() {
   const q = game.state.quality;
   if (q !== lastGovQuality) {
-    drawGov.resetShadows();
+    if (!autoQChanging) drawGov.resetShadows(); // ==== LEAD ==== an automatic step down must not switch shadows back on (recompile hitch)
     autoQ.reset(performance.now());
   }
   lastGovQuality = q;
@@ -1188,7 +1191,7 @@ function frame(now: number) {
     const next = autoQ.frame(now, rawMs, game.state.quality);
     if (next) {
       game.command({ type: 'setQuality', q: next });
-      applyQuality();
+      autoQChanging = true; applyQuality(); autoQChanging = false; // ==== LEAD ====
     }
   }
   if (game.state.audio.muted !== lastAudioMuted || game.state.audio.master !== lastAudioMaster) {
@@ -1320,6 +1323,7 @@ function frame(now: number) {
   character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
   character.root.rotation.y = p.yaw + (character.facingOffset ?? 0) + (flipHero || game.state.panel === 'hero' ? Math.PI : 0);
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
+  if (!p.mounted) { const gf = groundFix(terrain, game.heightAt, p.position.x, p.position.z); character.root.position.y += gf; heroBlob.position.y += gf; } // ==== LEAD ==== feet on the DRAWN ground (owner: hero sank into hills)
   character.setAnim(p.anim);
   character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
   { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); character.poser?.setGather(p.work?.kind); } // ==== ITEMS ==== OD-2c
@@ -1685,6 +1689,7 @@ function frame(now: number) {
   // ==== WORLD end ====
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
+  frameProbe(now, game.state.player.position, character.root.position, camRig.camera.position, game.heightAt(game.state.player.position.x, game.state.player.position.z), !!game.state.player.mounted); // ==== LEAD ==== ?probe=1 measurement only
   bench?.sample(now, renderer.info);
   {
     const g = drawGov.update(now, renderer.info.render.calls, {
