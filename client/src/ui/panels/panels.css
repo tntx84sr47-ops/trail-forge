@@ -552,6 +552,7 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 #hud.panel-open #tf-horse-aa,
 #hud.panel-open #tf-horse-bag,
 #hud.panel-open #tf-near-dock,
+#hud.panel-open [id^="tf-"][id$="-chip"]:not(#panel *), /* LEAD (g41 audit): trader / pack / steal / family / site / book / loadout / stable chips are fixed-position and sat over an open window's close button */
 #hud.panel-open #tf-hero-plate,
 #hud.panel-open #tf-chat-dock,
 #hud.panel-open .fps-chip,
