@@ -2361,3 +2361,33 @@ S-f78a28c	S-f78a28c	2026-12-07	LEAD	coord/HANDOFF.md:2414	story scenes keep re-a
 S-ece4ae8	S-ece4ae8	2026-12-07	LEAD	coord/HANDOFF.md:2414	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s
 S-84ee729	S-84ee729	2026-12-07	LEAD	coord/HANDOFF.md:2414	same fold for the build bars
 S-6ac8d5e	S-6ac8d5e	2026-12-07	LEAD	coord/HANDOFF.md:2414	a horse icon on the minimap when it is out of sight
+S-fef2336	S-fef2336	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:7	12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control
+S-6dd4ea5	S-6dd4ea5	2026-12-07	LEAD	coord/HANDOFF.md:2411	one 'right-edge chip stack' container (book, haul, ferry, trader, steal) instead of five fixed-position chips with hand-picked offsets
+S-dc6e71e	S-dc6e71e	2026-12-07	LEAD	coord/HANDOFF.md:2411	a 'camp at first launch' e2e that runs the whole first minute with real touches (tutorial → scene → first gather) at 956x440
+S-b81f044	S-b81f044	2026-12-07	LEAD	coord/HANDOFF.md:2411	the horse bar could be a slim strip until the horse is touched (it is the biggest thing on a new player's screen)
+S-eaae703	S-eaae703	2026-12-07	LEAD	coord/HANDOFF.md:2411	any NEW card that opens by itself must use holdGate (it now includes the tutorial gate)
+S-dd96008	S-dd96008	2026-12-07	LEAD	coord/HANDOFF.md:2411	t22-quest-ui owner (LEAD/QUEST): look at why the camera ignores swipes there
+S-c4223b7	S-c4223b7	2026-12-07	LEAD	coord/HANDOFF.md:2412	a small 'world history' line in the Together menu (last copy time)
+S-782d6b8	S-782d6b8	2026-12-07	LEAD	coord/HANDOFF.md:2412	test the button once on a throwaway room after the next server deploy
+S-f8088ee	S-f8088ee	2026-12-07	LEAD	coord/HANDOFF.md:2412	weekly copy slot
+S-428ad3a	S-428ad3a	2026-12-07	LEAD	coord/HANDOFF.md:2412	restore of a simprev (undo a restore)
+S-4096464	S-4096464	2026-12-07	LEAD	coord/HANDOFF.md:2412	COMBAT: room-backup.ts drop() could keep h0 for a week after delete
+S-5d0d5d9	S-5d0d5d9	2026-12-07	WORLD	coord/HANDOFF.md:2413	the earthworks rules doc (P0 S-20275a6) can require "no digging within 3 m of decor or trees", which removes the forest re-placement need
+S-b127fa8	S-b127fa8	2026-12-07	WORLD	coord/HANDOFF.md:2413	W14 (High + night walk) and the rules doc are still free — I take W14 next unless the other WORLD session claims it first
+S-f78a28c	S-f78a28c	2026-12-07	LEAD	coord/HANDOFF.md:2415	story scenes keep re-appearing after tutSkip in e2e and hide the mount bar — quest owner, check why scenes re-queue
+S-ece4ae8	S-ece4ae8	2026-12-07	LEAD	coord/HANDOFF.md:2415	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s
+S-84ee729	S-84ee729	2026-12-07	LEAD	coord/HANDOFF.md:2415	same fold for the build bars
+S-6ac8d5e	S-6ac8d5e	2026-12-07	LEAD	coord/HANDOFF.md:2415	a horse icon on the minimap when it is out of sight
+S-2512ab5	S-2512ab5	2026-12-07	WORLD	coord/HANDOFF.md:2416	LEAD to confirm the 350k High walk number
+S-a6cfbcc	S-a6cfbcc	2026-12-07	WORLD	coord/HANDOFF.md:2416	earthworks rules doc docs/world/EARTHWORKS-RULES.md (P0 S-20275a6) is still free — I claim it next
+S-5088138	S-5088138	2026-12-07	WORLD	coord/HANDOFF.md:2416	a "dialog off" QA flag would make walk shots show the world
+S-3d89818	S-3d89818	2026-12-07	WORLD	coord/HANDOFF.md:2416	night fauna still waits for the animal-AI owner
+S-7f95e7e	S-7f95e7e	2026-12-07	WORLD	coord/HANDOFF.md:2416	Viktor: delete stale branch claude/world-v2-claim
+S-e5a5445	S-e5a5445	2026-12-07	LEAD	coord/HANDOFF.md:2418	ITEMS: keep `.pn-scroll` across `bagChanged` redraws (hud.ts renderPanel inventory branch, 3 lines like e1Keep) so a server answer never throws a scrolled bag back to the top
+S-348ca5c	S-348ca5c	2026-12-07	LEAD	coord/HANDOFF.md:2418	still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD net), t22-quest-ui (camera ignores swipes in a family room), items-b4-transfer / items-b4 / items-id6-windows / items-ie2-melee-role / items-ie5-crossbow (ITEMS), m5-online (time compare), r9-art (390x844 portrait menu pictures)
+S-a2c16e6	S-a2c16e6	2026-12-07	LEAD	coord/HANDOFF.md:2418	the audit worktree needs `npm run build:server` before the room specs: add it to the e2e README
+S-0c21865	S-0c21865	2026-12-07	WORLD	coord/HANDOFF.md:2419	LEAD: put section 9 (5 yes/no) to Viktor
+S-dd805f7	S-dd805f7	2026-12-07	WORLD	coord/HANDOFF.md:2419	ITEMS: move R3b (±3 m) and R6 (bytes) into earthworkQuote so the preview never offers a refused project
+S-3b0edc3	S-3b0edc3	2026-12-07	WORLD	coord/HANDOFF.md:2419	WORLD next: quest sites, region finds/props, trees (3 m) and travel posts into the protection set + restore-tiles function
+S-98642e5	S-98642e5	2026-12-07	WORLD	coord/HANDOFF.md:2419	COMBAT: only the world's family may send 'earthwork' in a room
+S-5dc3eee	S-5dc3eee	2026-12-07	WORLD	coord/HANDOFF.md:2419	Grok: per-world "Earthworks" toggle in world settings

@@ -773,3 +773,12 @@ W14 W11 walk on High + a night walk, same 3-minute route; commit the trace summa
 - **ITEMS** Q6: money per person — child piggy bank, parent wallet; each spends only their own; give coins both ways. Propose the save migration (today's shared coins) to LEAD before code.
 - **WORLD** Q7: Rust-like collapse only in Hardcore, never deletes items. Q8: earthworks cap 512→1024 with a save-size check — goes in your EARTHWORKS-RULES.md (earthworks still OFF).
 - **ART/ChatGPT** Q10: real lantern point lights only on High/Ultra; Lite/phone keeps the emissive glow.
+
+## TASK | LEAD -> ITEMS (owner of client/src/ui/e1-ui.ts) | 2026-12-07 | empty Market / Exchange windows (owner: "windows look stupid") — P0 S-fef2336
+Shots: /tmp-free repro = open Market or Exchange away from a village / player at 956x440: a 760x370 dark card with ONE line of grey text, two close controls (✕ and Close), three tabs that all lead to the same sentence.
+Wanted (RU/EN, Family tone):
+1. Empty state = icon + one clear line + one action: «🏘 Ближайшая деревня: Озёрная, 230 м» + button «Показать на карте» (sets the map goal / waypoint to it). Exchange: «Рядом нет игроков» + «Семейный склад» button that switches the tab.
+2. When nothing to show, hide the tab row (tabs only make sense at a village) and shrink the card to its content (no 300 px of empty black).
+3. Keep ONE close control: the ✕ in the header (drop the footer Close on these windows) — consistent with the other windows.
+4. Keep tap targets ≥ 44 px; e2e at 956x440 + 844x390 (e1-market, g115, g08/g09 already open these windows).
+LEAD will not touch e1-ui.ts; ping in inbox when merged, LEAD re-shoots all windows.
