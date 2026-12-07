@@ -55,3 +55,32 @@ test('G1: a scene card waits while Fire is held / the player aims, then opens af
   await expect.poll(visible, { timeout: 4000 }).toBe(true);
   await browser.close();
 });
+
+test('G1: the O1 story card also waits while Fire is held', async () => {
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.waitForFunction(() => !!(window as unknown as W).__tf?.state?.quests, null, { timeout: 60_000 });
+  await page.waitForTimeout(1500);
+  const shown = () => page.evaluate(() => !(document.getElementById('storyCard') as HTMLElement).hidden);
+  await page.evaluate(() => {
+    const tf = (window as unknown as { __tf: { state: any; command: (c: unknown) => void } }).__tf;
+    const s = tf.state;
+    s.quests.scenes.length = 0;
+    s.story.chapter = Math.max(1, s.story.chapter);
+    s.story.card = null;
+    const m = s.story.sites.marta;
+    s.player.position.x = m.x + 1.2;
+    s.player.position.z = m.z + 1.2;
+    const f = document.querySelector('[data-btn="fire"]') ?? document.body.appendChild(Object.assign(document.createElement('button'), { hidden: true }));
+    f.setAttribute('data-btn', 'fire');
+    f.classList.add('on');
+  });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'action' }));
+  await expect.poll(() => page.evaluate(() => !!(window as unknown as { __tf: { state: any } }).__tf.state.story.card), { timeout: 4000 }).toBe(true);
+  await page.waitForTimeout(1000);
+  expect(await shown()).toBe(false);
+  await page.evaluate(() => document.querySelector('[data-btn="fire"]')!.classList.remove('on'));
+  await expect.poll(shown, { timeout: 4000 }).toBe(true);
+  await page.screenshot({ path: 'docs/shots/lead-g1-o1-card-after-release-956x440.png' });
+  await browser.close();
+});
