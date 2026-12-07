@@ -214,6 +214,7 @@ import { horseRetire, tickHorseRetire } from './world/horse-retire.ts'; // WQ3 H
 import { hitchRider, horseHitch, tickHorseHitch } from './world/horse-hitch.ts'; // WQ3 H7 hitching rails
 import { roadsideUse } from './world/roadside.ts'; // WQ4 A2 roadside sights
 import { rumourKept, travellerTalkCmd } from './world/travellers.ts'; // ==== WORLD ==== WQ4 A6 traveller talk, A8 rumour kept
+import { cartUnhitch, tickCartTow } from './world/cart-tow.ts'; // ==== WORLD ==== WQ3 H8 cart towing
 import { boatCommand, boatRide } from './world/boats.ts'; // WQ3 B1 rowing boats
 import { tickFerry } from './world/docks.ts'; // WQ3 B2 dock + ferry
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
@@ -1612,6 +1613,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (isHost) tickHorseRetire(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H6b retired horses graze, cared for, never ridden
       if (isHost) tickHorseHitch(state, dt, pending, terrainCtx); if (P) hitchRider(state, pending); // ==== WORLD ==== WQ3 H7 tied horses stand at the rail and drink
       if (isHost) rumourKept(state, pending); // ==== WORLD ==== WQ4 A8 a found rumoured place: '?' → heard, toast
+      if (isHost) tickCartTow(state, heightAt); // ==== WORLD ==== WQ3 H8 the hitched cart trails on its shaft; the drawn cart follows
       if (isHost) tickFerry(state, terrainCtx, pending); // ==== WORLD ==== WQ3 B2 the Lakeside ferry keeps its timetable
       // ==== GROK:horseAa end ====
 
@@ -2214,6 +2216,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (cmd.type === 'horseHitch') return horseHitch(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H7
       if (cmd.type === 'roadsideUse') return roadsideUse(state, pending, terrainCtx); // ==== WORLD ==== WQ4 A2
       if (cmd.type === 'travellerTalk') return travellerTalkCmd(state, pending, terrainCtx); // ==== WORLD ==== WQ4 A6
+      if (cmd.type === 'cartUnhitch') return cartUnhitch(state, pending); // ==== WORLD ==== WQ3 H8
       if (cmd.type === 'boatBuild' || cmd.type === 'boatBoard' || cmd.type === 'boatLeave' || cmd.type === 'ferryBoard') return boatCommand(state, pending, cmd, terrainCtx); // ==== WORLD ==== WQ3 B1
       switch (cmd.type) {
         case 'move':
