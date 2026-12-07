@@ -2554,6 +2554,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const p = game.state.panel;
     root.classList.toggle('panel-open', p !== null);
     root.classList.toggle('cmap-open', p === 'craftmap');
+    root.classList.toggle('pause-open', p === 'pause'); // ==== LEAD ==== e2e audit: the top bar covered the pause ✕ at 844x390
     root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
     panelEl.dataset.hero = p === 'hero' ? '1' : '';
     panelEl.dataset.craft = p === 'craft' || p === 'blueprints' ? '1' : '';

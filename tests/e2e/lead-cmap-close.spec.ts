@@ -30,3 +30,25 @@ for (const vp of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) {
     await browser.close();
   });
 }
+
+test('pause ✕ is topmost and closes by a real tap @844x390 (the Craft icon used to cover it)', async () => {
+  test.setTimeout(120_000);
+  const { browser, page, cdp } = await launch({ width: 844, height: 390 });
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    (window as any).__tf.state.quests.scenes.length = 0;
+    (window as any).__tf.command({ type: 'openPanel', panel: 'pause' });
+  });
+  await page.waitForSelector('.pn-x', { state: 'visible' });
+  await page.waitForTimeout(600);
+  const top = await page.evaluate(() => {
+    const e = document.querySelector('.pn-x') as HTMLElement;
+    const b = e.getBoundingClientRect();
+    const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) as HTMLElement | null;
+    return !!t && (t === e || e.contains(t));
+  });
+  expect(top, 'the ✕ is topmost').toBe(true);
+  await tap(cdp, await centerOf(page, '.pn-x'));
+  await page.waitForFunction(() => (window as any).__tf.state.panel === null, null, { timeout: 5000 });
+  await browser.close();
+});
