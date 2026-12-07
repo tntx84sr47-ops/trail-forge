@@ -184,3 +184,4 @@
 | 2026-12-07 | WORLD | WQ4 A6 rumour marks (fog-of-war '?' on the v2 canvas map) | none: reuses state.discovered (rumour:<id>) and the existing map-v2 static layer | — | 0 | READ | no dependency |
 | 2026-12-07 | ITEMS | I-D6 phone polish pass #2 | none: Playwright elementFromPoint hit-test audit (same as lead-hud-topmost) | — | 0 | READ | no dependency |
 | 2026-12-07 | WORLD | WQ4 A7 Show-on-map event (cross-panel map pin) | none: native DOM CustomEvent ('tf:map-show'); mitt (MIT, 200 B) considered and not needed | MIT | 0 | READ | no dependency |
+| 2026-12-07 | WORLD | WQ4 A8 rumour kept (rumour → heard on discovery) | none: a scan of state.discovered, no library | — | 0 | READ | no dependency |

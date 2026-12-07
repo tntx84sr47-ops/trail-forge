@@ -213,7 +213,7 @@ import { horseCare, tickHorseCare } from './world/horse-care.ts'; // WQ3 H6a vet
 import { horseRetire, tickHorseRetire } from './world/horse-retire.ts'; // WQ3 H6b retirement
 import { hitchRider, horseHitch, tickHorseHitch } from './world/horse-hitch.ts'; // WQ3 H7 hitching rails
 import { roadsideUse } from './world/roadside.ts'; // WQ4 A2 roadside sights
-import { travellerTalkCmd } from './world/travellers.ts'; // ==== WORLD ==== WQ4 A6 traveller talk
+import { rumourKept, travellerTalkCmd } from './world/travellers.ts'; // ==== WORLD ==== WQ4 A6 traveller talk, A8 rumour kept
 import { boatCommand, boatRide } from './world/boats.ts'; // WQ3 B1 rowing boats
 import { tickFerry } from './world/docks.ts'; // WQ3 B2 dock + ferry
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
@@ -1611,6 +1611,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (isHost) tickHorseCare(state, dt); // ==== WORLD ==== WQ3 H6a hooves wear on rides, stabled horses heal
       if (isHost) tickHorseRetire(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H6b retired horses graze, cared for, never ridden
       if (isHost) tickHorseHitch(state, dt, pending, terrainCtx); if (P) hitchRider(state, pending); // ==== WORLD ==== WQ3 H7 tied horses stand at the rail and drink
+      if (isHost) rumourKept(state, pending); // ==== WORLD ==== WQ4 A8 a found rumoured place: '?' → heard, toast
       if (isHost) tickFerry(state, terrainCtx, pending); // ==== WORLD ==== WQ3 B2 the Lakeside ferry keeps its timetable
       // ==== GROK:horseAa end ====
 

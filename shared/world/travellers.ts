@@ -314,3 +314,25 @@ export function travellerTalkCmd(state: GameState, events: GameEvent[], c: Heigh
 export function foundPois(state: Pick<GameState, 'discovered'>): Set<string> {
   return new Set((state.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
 }
+
+const keptTick = new WeakMap<object, number>();
+/**
+ * WQ4 A8 — the traveller was right: once the family finds a place a traveller told about (poi:<id> next to
+ * rumour:<id>), the rumour becomes heard:<id> (the map's '?' goes, the place's own dot shows) and everyone gets a toast.
+ * Cheap: looks every ~1 s of ticks. Host only (it edits the shared `discovered`).
+ */
+export function rumourKept(state: GameState, events: GameEvent[]): void {
+  const n = (keptTick.get(state) ?? 0) + 1;
+  keptTick.set(state, n % 30);
+  if (n % 30 !== 0) return;
+  const d = state.discovered;
+  if (!d?.length) return;
+  for (let i = 0; i < d.length; i++) {
+    const k = d[i]!;
+    if (!k.startsWith('rumour:')) continue;
+    const id = k.slice(7);
+    if (!d.includes(`poi:${id}`)) continue;
+    d[i] = `heard:${id}`;
+    events.push({ type: 'toast', key: 'toast.rumour_kept' });
+  }
+}
