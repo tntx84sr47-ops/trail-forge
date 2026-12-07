@@ -193,7 +193,7 @@ if (!netWorld && !benchRequested()) {
 } else applyStartProfile();
 const hud = mountHud(uiRoot, game);
 // ==== WORLD begin ====
-createMapV2(uiRoot, () => game, { canSwitchWorld: () => !netWorld && (startProfile?.kind ?? 'adult') === 'adult' && (!navigator.webdriver || worldQ.has('world')) }); // T-36 A3/A4: world map; host switches v1/v2
+createMapV2(uiRoot, () => game, { regionalWeather: regionalWeatherPreview, canSwitchWorld: () => !netWorld && (startProfile?.kind ?? 'adult') === 'adult' && (!navigator.webdriver || worldQ.has('world')) }); // T-36 A3/A4: world map; host switches v1/v2
 // ==== WORLD end ====
 const net = new TfClient({
   url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
