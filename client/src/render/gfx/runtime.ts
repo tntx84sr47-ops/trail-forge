@@ -13,6 +13,7 @@ const waterHooked=new WeakSet<THREE.Material>();
 const coverDew={value:0};
 const coverSun={value:new THREE.Vector3(0,1,0)};
 const coverRain={value:0};
+const surfaceMoisture={value:new THREE.Vector4()};
 const LAND_MARK='vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;';
 /** Preserve original shader hooks and uniforms; no monkey-patch to shared geometry. */
 export function installTerrainArt(terrain:THREE.Mesh):void {
@@ -28,7 +29,8 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
    shader.uniforms.uTfCloudDay=fx.day;
    shader.uniforms.uTfCloudRain=fx.rain;
    shader.uniforms.uTfSurfaceWet=fx.wet;
-   shader.fragmentShader='uniform float uTfArt;\nuniform float uTfCloudTime;\nuniform float uTfCloudDay;\nuniform float uTfCloudRain;\nuniform float uTfSurfaceWet;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
+   shader.uniforms.uTfMaterialWet=surfaceMoisture;
+   shader.fragmentShader='uniform float uTfArt;\nuniform float uTfCloudTime;\nuniform float uTfCloudDay;\nuniform float uTfCloudRain;\nuniform float uTfSurfaceWet;\nuniform vec4 uTfMaterialWet;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
      if(uTfArt > 0.5){
        float dryK=smoothstep(.34,.72,nLow*.65+nMid*.35+clamp((vTfPos.y-9.0)*.025,-.15,.2));
        vec3 dryC=tfAntiTile(map,wp+vec2(13.7,7.1),3.2,far)*vec3(1.02,.90,.65);
@@ -47,7 +49,7 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
        float moss=mossPatch*b4.z*(.20+.55*uTfSurfaceWet);
        col=mix(col,col*vec3(.73,1.09,.59),moss);
        // Damp exposed soil retains dark micro-patches even when rain has ended.
-       float damp=smoothstep(.25,.72,uTfSurfaceWet+nMid*.16-.08)*b4.y;
+       float damp=smoothstep(.25,.72,uTfMaterialWet.y+nMid*.16-.08)*b4.y;
        col*=mix(1.0,.86,damp);
      }
    `).replace('mapN.xy *= normalScale;',`mapN.xy *= normalScale;
@@ -59,9 +61,13 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
           float microStrength=dot(vec4(tfNwG,tfNwD,tfNwR,tfNwS),vec4(.025,.075,.11,.045));
           mapN.xy+=microN*microStrength*fadeMicro*(1.0-.55*uTfSurfaceWet);
         }`)
-        .replace('roughnessFactor = mix(roughnessFactor, 0.42, tfWetK);','roughnessFactor = mix(roughnessFactor, 0.42, tfWetK);');
+        .replace('roughnessFactor = mix(roughnessFactor, 0.42, tfWetK);',`roughnessFactor = mix(roughnessFactor, 0.42, tfWetK);
+        if(uTfArt>.5){
+          float localWet=clamp(dot(vec4(tfNwG,tfNwD,tfNwR,tfNwS),uTfMaterialWet),0.0,1.0);
+          roughnessFactor=mix(roughnessFactor,.36,localWet*.38);
+        }`);
  };
- m.customProgramCacheKey=()=>key+'|tf-art-v6-micro-normal';m.needsUpdate=true;
+ m.customProgramCacheKey=()=>key+'|tf-art-v7-material-drying';m.needsUpdate=true;
 }
 export function installWaterArt(water:THREE.Group):void {
  const mesh=water.getObjectByName('water-surface') as THREE.Mesh|undefined;
@@ -185,7 +191,7 @@ class GroundCover {
 }
 export interface GraphicsContext { scene:THREE.Scene;sky:SkyRig;renderer:THREE.WebGLRenderer;game:Game;software:boolean;enabled:boolean }
 export class GraphicsArt {
- private readonly cover?:GroundCover;private readonly ambient?:THREE.AmbientLight;private readonly fill?:THREE.DirectionalLight;private lastTier='';readonly post=new PostGuard();
+ private readonly cover?:GroundCover;private readonly ambient?:THREE.AmbientLight;private readonly fill?:THREE.DirectionalLight;private lastTier='';private wetAt=-1;readonly post=new PostGuard();
  constructor(privateCtx:GraphicsContext){this.ctx=privateCtx;nextGraphics.value=privateCtx.enabled?1:0;
   if(!privateCtx.enabled)return;
   this.ambient=privateCtx.scene.children.find(x=>x instanceof THREE.AmbientLight) as THREE.AmbientLight|undefined;
@@ -202,6 +208,19 @@ export class GraphicsArt {
   // Retain original weather/flash/palette; adjust existing intensities, not replace weather.
   coverSun.value.copy(c.sky.sun.position).sub(c.sky.sun.target.position).normalize();
   coverRain.value=THREE.MathUtils.clamp(fx.rain.value,0,1);
+  // Client-side visual wetness only; no persistent gameplay or per-object state.
+  const now=performance.now()/1000,wet=surfaceMoisture.value;
+  const dt=this.wetAt<0?0:Math.min(1,Math.max(0,now-this.wetAt));
+  if(this.wetAt<0)wet.setScalar(THREE.MathUtils.clamp(fx.wet.value,0,1));
+  this.wetAt=now;
+  const rain=coverRain.value,dayHeat=.55+.45*fx.day.value;
+  for(let i=0;i<4;i++){
+   // grass, soil, rock, sand: seconds of visual drying, intentionally distinct.
+   const rate=(i===0?.035:i===1?.009:i===2?.065:.025)*dayHeat;
+   const soak=rain*.22,lambda=soak+rate;
+   const equilibrium=soak/lambda;
+   wet.setComponent(i,THREE.MathUtils.clamp(equilibrium+(wet.getComponent(i)-equilibrium)*Math.exp(-lambda*dt),0,1));
+  }
   const phase=c.game.state.timeOfDay;
   coverDew.value=(1-THREE.MathUtils.smoothstep(Math.abs(phase-.25),.025,.13))*(.45+.55*fx.wet.value);
   const daylight=THREE.MathUtils.smoothstep(day,0,.18);
