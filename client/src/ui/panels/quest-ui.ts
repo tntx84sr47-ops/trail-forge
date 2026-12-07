@@ -7,6 +7,7 @@ import type { Game } from '@shared/types.ts';
 import { ensureQuests, mainQuest, QUESTS } from '@shared/quests.ts';
 import {
   CHOICE_SIGNAL,
+  isMandatoryChoice,
   skipAction,
   SPEAKER_ICON,
   mainTarget,
@@ -21,6 +22,7 @@ import {
 } from './q1-data.ts';
 import { L, esc, loc, nameOf } from './text.ts';
 import { holdGate } from '../input-hold.ts'; // LEAD (G1)
+import { currentStoryMode, recapPush, skipLoop } from '../story-skip.ts'; // LEAD QUEST-UX-1 Q-A
 
 export type Projector = (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean };
 
@@ -80,6 +82,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   function closeScene(game: Game, signal?: string): void {
     if (!cur) return;
     const id = cur.id;
+    recapScene(game, id);
     if (cur.virtual) seenVirtual.add(virtualKey(game.state, id));
     sent.set(id, Date.now());
     closed.add(id);
@@ -88,6 +91,31 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     cur = null;
     cardSig = '';
     card.hidden = true;
+  }
+
+  /** Record a scene in the Recap (once) so skipping never loses the story. */
+  function recapScene(game: Game, id: string): void {
+    const sc = sceneById(id);
+    if (!sc) return;
+    const l = loc();
+    const hero = game.state.nickname;
+    recapPush(`q1:${id}`, sc.lines.map((ln) => ({ who: speakerName(ln.who, l, hero), text: ln[l].replace(/\{hero\}/g, hero) })));
+  }
+
+  /** Skip all: close the scene on screen and every queued one, but stop at a scene that has choices. Returns how many closed. */
+  function skipAll(game: Game): number {
+    return skipLoop(() => {
+      const pend = pendingScene(game.state, seenVirtual);
+      if (!pend) return null;
+      const sc = sceneById(pend.id);
+      if (!sc || sc.choices?.length || isMandatoryChoice(pend.id)) return null; // the choice window is never skipped
+      recapScene(game, pend.id);
+      if (pend.virtual) seenVirtual.add(virtualKey(game.state, pend.id));
+      sent.set(pend.id, Date.now());
+      closed.add(pend.id);
+      game.command({ type: 'questScene', id: pend.id });
+      return `${pend.id}|${pend.virtual}`;
+    });
   }
 
   function advance(game: Game): void {
@@ -105,6 +133,13 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   card.addEventListener('click', (e) => {
     const game = getGame();
     const el = e.target as HTMLElement;
+    if (el.closest('[data-q1="skipall"]')) {
+      skipAll(game);
+      cur = null;
+      cardSig = '';
+      card.hidden = true;
+      return;
+    }
     const skip = el.closest('[data-q1="skip"]');
     if (skip) {
       const sc = cur ? sceneById(cur.id) : undefined;
@@ -175,6 +210,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
         ${choices.map((c) => `<button type="button" class="q1-choice" data-q1-choice="${esc(c.id)}">${esc(c[l])}</button>`).join('')}
         ${choices.length ? '' : `<span class="q1-next">${last ? '✓' : L('Дальше', 'Next')} ▸</span>`}
         ${skipAction(cur.id, sc.lines.length, cur.idx).kind === 'none' ? '' : `<button type="button" class="q1-skip" data-q1="skip">${L('Пропустить', 'Skip')}</button>`}
+        ${choices.length || (sc.choices?.length ?? 0) || isMandatoryChoice(cur.id) ? '' : `<button type="button" class="q1-skip q1-skipall" data-q1="skipall">${L('Пропустить всё ⏭', 'Skip all ⏭')}</button>`}
       </div>`;
   }
 
@@ -283,6 +319,16 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
         return;
       }
       reading.hidden = true;
+      // LEAD QUEST-UX-1: Story mode "skip" closes every non-choice scene by itself (and keeps it in the Recap)
+      if (currentStoryMode() === 'skip' && !blocked) {
+        const sc0 = sceneById(pend.id);
+        if (sc0 && !sc0.choices?.length && !isMandatoryChoice(pend.id) && skipAll(game) > 0) {
+          cur = null;
+          cardSig = '';
+          card.hidden = true;
+          return;
+        }
+      }
       // LEAD (G1): a card never OPENS under the thumb while aiming or holding Fire (it ate the Fire tap and skipped the
       // story at once); it opens a moment after release. A card already on screen stays.
       if (blocked || !hold.mayOpen(card.hidden, st)) {

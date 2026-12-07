@@ -1880,5 +1880,19 @@
   "toast.loadout_preset_gather": "Set: Gather",
   "toast.loadout_preset_gather.kid": "Ready: Gather",
   "toast.loadout_preset_travel": "Set: Travel",
-  "toast.loadout_preset_travel.kid": "Ready: Travel"
+  "toast.loadout_preset_travel.kid": "Ready: Travel",
+  "story.skip_all": "Skip all ⏭",
+  "story.mode": "Story windows",
+  "story.mode_full": "Show",
+  "story.mode_skip": "Skip (except choices)",
+  "ld.better_n": "{n} better",
+  "ld.all_best": "Best on",
+  "ld.vs.better": "Better than worn",
+  "ld.vs.worse": "Worse than worn",
+  "ld.vs.different": "A trade-off",
+  "ld.vs.empty": "fills an empty slot",
+  "ld.stat.armor": "armour",
+  "ld.stat.warmth": "warmth",
+  "ld.stat.bag": "bag slots",
+  "ld.stat.mobility": "speed"
 }
