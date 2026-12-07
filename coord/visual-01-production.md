@@ -1,0 +1,27 @@
+# VISUAL-01 — owner-approved production program
+
+Baseline main 602a516af6292f10791fe0579fc49eb4d15b88a5. Owner approved all prior Suggestions and the 20 visual/gameplay proposals. Deliver playable increments, not reports. Each work package normally 3–6 substantive commits, larger lanes 12–18 across batches. Every commit ends with Suggestions, including an actionable next improvement. No artificial commit splitting. Coordinate shared hot files with Lead. No direct main changes from this branch.
+
+## Golden Scene: camp → lakeside → forest edge
+A continuous walk at dawn/noon/dusk/night, with lake, pier, trail, vegetation, cabin/interior, working NPCs, wildlife, interaction and spatial sound. Compare fixed camera poses at 956×440 phone and MacBook M2. Target 30 FPS minimum phone, 60 where feasible; Mac 60 target. Existing 150 draw-call governor is authoritative until Lead approves a revised measured budget. No screenshot or performance claim without actual evidence.
+
+## Lanes and deliverables (requests to team; acknowledgement required)
+- ChatGPT GFX01–06: terrain/materials/PBR detail, near-ground vegetation and LOD, clouds/dew/wetness, water and contact shadows, unified grade, golden scene and photo mode. First three code commits: 610cbc1 buffer/near-first fill, abdd681 variation, 0c6cdc8 terrain cloud shade. Follow-up 3–6: terrain blend/normal map, plant variants, dither, tests. Reconcile #364 and #365, do not duplicate hooks.
+- Lead INT01–06: reconcile PR #364/365/366, run root/client typechecks and focused/full tests, retain save and protocol compatibility, integrate scene, publish device-test build; attach CI and comparison links. Own hot files main.ts, types.ts, create-game.ts. No merge solely on conflict-free status.
+- WORLD W01–06: lake/river/coast water mask; trails and natural terrain transitions; biome vegetation species with stable placement, growth/flowering/recovery; spatial streaming; footprints and physical foliage; architecture aging, interiors and actual modular structure support. Produce route captures and reachability/physics tests. Coordinate geometry with GFX.
+- ITEMS I01–06: regional production specializations and real trade routes; agriculture moisture/irrigation, pollinators and honey; weather-resistant fabrics; mill/water power; material aging/repair; professions with useful production chains and bounded climate bonuses. No forced punitive weather mechanics. Balance fixtures and economy exploit tests.
+- GROK UX01–06: phone-friendly HUD and map, contextual interaction and camera, photo mode controls, test feedback checklist, NPC gesture/attention UX, onboarding/interior navigation; verify touch targets and 956×440 screenshots. Coordinate with Lead and character lane.
+- CHAR/COMBAT C01–06: character silhouettes/wardrobe/material recipes, foot IK and contact with slopes, posture/animation blending, NPC gaze/gestures, animal weather reactions, interaction/impact response. Family mode remains appropriate. Rig lab + walking/contact tests.
+- AUDIO A01–06: spatial ambience by region and weather, occlusion behind walls, indoor/cave reverb, wet footstep/hoof/cart surfaces, water/wind/foliage layers, mix and performance; procedural or licensed assets only. Audio lab and device tests.
+
+## Accepted proposal register
+PBR, microrelief, contact shadows, plant variation, biological growth, foliage interaction, foot IK, NPC gaze/gestures, tracks, aging materials, living settlements, seamless interiors, spatial acoustics, cinematic camera, adaptive detail, water simulation, regional economy, discoveries, photo mode, automated visual regression. Previous climate proposals: moving regional fronts, localized rain/lightning/rainbows, day/night settings, cloud shadows, dew, mist, wet clothes, drying/fire, puddles/reflections/rings, forecast/map/route, river/wind/waves, weather-dependent wildlife/crops/fish, irrigation, rainwater, waterproof fabrics, migration, forestry, beekeeping, researcher profession. Construction proposal #367 stays accepted. These are backlog goals, not completed claims.
+
+## Definition of done
+Integrated playable feature, tests and build pass, compatible saves, actual phone/Mac capture where relevant, performance measurement, cross-review, documentation, Suggestions. Report commit hashes and blockers. Each lane acknowledges scope and identifies conflicting files before editing. Prioritize a single golden scene before expansion.
+
+## Suggestions
+- Central capture manifest with fixed camera/weather/seed and comparison hashes.
+- Shader compile smoke test across quality tiers; record P95 frame time and draw calls rather than FPS alone.
+- Material atlas and world-aligned texel density for architecture/terrain; avoid new draw calls per object.
+- Route climate overlay and regional economy should share authoritative server climate rather than diverging preview logic.
