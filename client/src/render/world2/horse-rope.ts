@@ -2,16 +2,48 @@
  * WQ3 H5a — the lead rope: a sagging line from the hero's hand to the first led horse's head and from each horse to the
  * next one in the string (shared/world/horse-lead.ts). One line per rope segment, 10 points each, reused every frame;
  * nothing is drawn when nobody leads a horse. Every member's rope is drawn (positions from the replicated state).
+ * WQ3 H7: the hitching rails (two posts, a bar, a water trough; built once as rails appear) and a short tie rope from
+ * the bar to each tied horse's halter (shared/world/horse-hitch.ts).
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/index.ts';
+import { HITCH, railHorses, rails, railSlot } from '@shared/world/horse-hitch.ts';
 
 const PTS = 10;
 const SAG = 0.45;
 
 export class HorseRopes {
   readonly group = new THREE.Group();
-  readonly stats = { segments: 0 };
+  readonly stats = { segments: 0, rails: 0 };
+  private railIds = new Set<string>();
+  private wood = new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: 0.95 });
+  private water = new THREE.MeshStandardMaterial({ color: 0x3f6f86, roughness: 0.2, metalness: 0.1 });
+
+  /** Two posts, a bar and a trough, the bar across the rail's facing. */
+  private buildRail(r: { id: string; x: number; z: number; yaw: number; y?: number }): void {
+    const g = new THREE.Group();
+    g.position.set(r.x, r.y ?? 0, r.z);
+    g.rotation.y = r.yaw;
+    const half = (HITCH.slots * HITCH.gapM) / 2 + 0.2;
+    const post = new THREE.CylinderGeometry(0.09, 0.11, 1.3, 6);
+    for (const sx of [-half, half]) {
+      const m = new THREE.Mesh(post, this.wood);
+      m.position.set(sx, 0.65, 0);
+      g.add(m);
+    }
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, half * 2 + 0.2, 6), this.wood);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.y = 1.15;
+    const trough = new THREE.Mesh(new THREE.BoxGeometry(half * 1.6, 0.4, 0.55), this.wood);
+    trough.position.set(0, 0.2, 0.45);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(half * 1.5, 0.04, 0.42), this.water);
+    top.position.set(0, 0.38, 0.45);
+    g.add(bar, trough, top);
+    g.name = r.id;
+    this.group.add(g);
+    this.railIds.add(r.id);
+    this.stats.rails = this.railIds.size;
+  }
   private lines: THREE.Line[] = [];
   private mat = new THREE.LineBasicMaterial({ color: 0xc8a46a });
 
@@ -54,6 +86,22 @@ export class HorseRopes {
           az = h.z - Math.cos(h.yaw) * 0.9;
         }
       }
+    }
+    for (const r of rails(state)) {
+      if (!this.railIds.has(r.id)) this.buildRail(r);
+      railHorses(state, r).forEach((h, i) => {
+        const slot = railSlot(r, i);
+        const f = { x: Math.sin(r.yaw), z: Math.cos(r.yaw) };
+        // the bar point right in front of this slot
+        const ax = slot.x - f.x * 1.3, ay = (r.y ?? h.y) + 1.15, az = slot.z - f.z * 1.3;
+        const bx = h.x + Math.sin(h.yaw) * 1.1, by = h.y + 1.45, bz = h.z + Math.cos(h.yaw) * 1.1;
+        const arr = (this.line(n++).geometry.getAttribute('position') as THREE.BufferAttribute);
+        for (let k = 0; k < PTS; k++) {
+          const t = k / (PTS - 1);
+          arr.setXYZ(k, ax + (bx - ax) * t, ay + (by - ay) * t - 0.15 * 4 * t * (1 - t), az + (bz - az) * t);
+        }
+        arr.needsUpdate = true;
+      });
     }
     for (let i = n; i < this.lines.length; i++) this.lines[i]!.visible = false;
     this.stats.segments = n;

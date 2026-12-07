@@ -12,6 +12,7 @@
  *
  * Ownership: the member nearest to a horse when it becomes tamed (lasso, pen, the free starter horse) owns it.
  */
+import { sanitizeHitch } from './horse-hitch-save.ts';
 import horsesJson from '../../data/horses.json';
 import type { GameState, HorseState } from '../types.ts';
 import { DAY_SEC } from '../building.ts';
@@ -80,6 +81,10 @@ export interface HorseLifeState {
   hoof?: Record<string, number>;
   /** H6b retired horses: horse id → the stable whose pasture it lives on (shared/world/horse-retire.ts). */
   retired?: Record<string, { stable: string; day: number }>;
+  /** H7 hitching rails (shared/world/horse-hitch.ts), placed once. */
+  rails?: import('./horse-hitch.ts').RailRec[];
+  /** H7 horse id → the rail it is tied at. */
+  hitched?: Record<string, string>;
 }
 
 export interface StudRec {
@@ -392,6 +397,7 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
     }
     if (Object.keys(hoof).length) out.hoof = hoof;
   }
+  Object.assign(out, sanitizeHitch(raw)); // H7 rails + ties
   const ld = (raw as { lead?: unknown }).lead;
   if (ld && typeof ld === 'object') {
     const seen = new Set<string>();

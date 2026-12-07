@@ -56,7 +56,7 @@ export function leadPick(state: GameState): HorseState | null {
 }
 
 function canTie(state: GameState, h: HorseState, me: string): boolean {
-  if (!h.tamed || h.mounted || horseIdentity(state, h).owner !== me || state.horseLife?.retired?.[h.id]) return false; // H6b: not a retired horse
+  if (!h.tamed || h.mounted || horseIdentity(state, h).owner !== me || state.horseLife?.retired?.[h.id] || state.horseLife?.hitched?.[h.id]) return false; // H6b: not a retired horse; H7: untie it first
   if (state.player.mounted && state.horses.find((q) => q.mounted)?.id === h.id) return false;
   return !leaderOf(state, h.id);
 }
