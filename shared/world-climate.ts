@@ -8,16 +8,23 @@ export const SKY_CYCLE_SECONDS = DAYLIGHT_SECONDS + NIGHT_SECONDS;
 export const WEATHER_INTERVAL_SECONDS = 600;
 export type WorldWeather = 'clear' | 'rain' | 'storm' | 'fog';
 
-export function advanceSkyClock(phase: number, dt: number): number {
+export interface SkyClockSettings { daylightSeconds:number; nightSeconds:number }
+/** Server-side configuration bounds; malformed or missing values use defaults. */
+export function normalizeSkyClock(input?:Partial<SkyClockSettings>):SkyClockSettings {
+  const valid=(v:number|undefined,fallback:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(300,Math.min(86400,v)):fallback;
+  return {daylightSeconds:valid(input?.daylightSeconds,DAYLIGHT_SECONDS),nightSeconds:valid(input?.nightSeconds,NIGHT_SECONDS)};
+}
+export function advanceSkyClock(phase: number, dt: number, settings?:SkyClockSettings): number {
+  const day=settings?.daylightSeconds??DAYLIGHT_SECONDS,night=settings?.nightSeconds??NIGHT_SECONDS,cycle=day+night;
   const p = ((phase % 1) + 1) % 1;
   const fromDawn = ((p - .25) % 1 + 1) % 1;
   const elapsed = fromDawn < .5
-    ? fromDawn * 2 * DAYLIGHT_SECONDS
-    : DAYLIGHT_SECONDS + (fromDawn - .5) * 2 * NIGHT_SECONDS;
-  const next = ((elapsed + Math.max(0, dt)) % SKY_CYCLE_SECONDS);
-  const nextPhase = next < DAYLIGHT_SECONDS
-    ? .25 + next / (2 * DAYLIGHT_SECONDS)
-    : .75 + (next - DAYLIGHT_SECONDS) / (2 * NIGHT_SECONDS);
+    ? fromDawn * 2 * day
+    : day + (fromDawn - .5) * 2 * night;
+  const next = ((elapsed + Math.max(0, dt)) % cycle);
+  const nextPhase = next < day
+    ? .25 + next / (2 * day)
+    : .75 + (next - day) / (2 * night);
   return nextPhase % 1;
 }
 
