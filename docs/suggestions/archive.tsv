@@ -2304,3 +2304,6 @@ S-d10db55	S-d10db55	2026-12-07	LEAD	coord/HANDOFF.md:2405	nightly job regenerate
 S-93f5ba4	S-93f5ba4	2026-12-07	LEAD	coord/HANDOFF.md:2405	lanes mark the 89 maybe-done rows in their next stage
 S-9b3fb75	S-9b3fb75	2026-12-07	LEAD	coord/HANDOFF.md:2405	mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone
 S-fcd8325	S-fcd8325	2026-12-07	LEAD	coord/HANDOFF.md:2405	weekly 'done %' line in the board
+S-79d10da	S-79d10da	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:4	the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons
+S-c69c53e	S-c69c53e	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:4	the main menu has far too many buttons — group them
+S-c7729e2	S-c7729e2	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:4	keep every Suggestion from every AI, archive them, work them by priority so none is lost

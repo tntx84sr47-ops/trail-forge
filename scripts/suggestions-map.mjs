@@ -49,7 +49,7 @@ function fromOf(line) {
 }
 
 function harvest() {
-  const files = ['coord/HANDOFF.md', 'coord/visual-01-production.md', 'coord/QA.md', ...fs.readdirSync(path.join(ROOT, 'coord')).filter((f) => /^inbox-.*\.md$/.test(f)).map((f) => 'coord/' + f)];
+  const files = ['docs/suggestions/owner-ideas.md', 'coord/HANDOFF.md', 'coord/visual-01-production.md', 'coord/QA.md', ...fs.readdirSync(path.join(ROOT, 'coord')).filter((f) => /^inbox-.*\.md$/.test(f)).map((f) => 'coord/' + f)];
   const rows = [];
   for (const rel of files) {
     const p = path.join(ROOT, rel); if (!fs.existsSync(p)) continue;
@@ -109,6 +109,7 @@ export const isOwnerAsk = (t) => /^(owner|viktor|lead\/owner)\b/i.test(t) || /ow
 export function scoreOf(g) {
   const t = g.text; let s = 0; const why = [];
   const add = (n, w) => { s += n; why.push(w); };
+  if (g.sources.some((x) => x.startsWith('docs/suggestions/owner-ideas.md'))) add(8, 'OWNER idea');
   if (!PROCESS.test(t)) add(3, 'player'); else add(-1, 'process');
   if (/\b(child|kid|kids|toddler|daughter|family|9-year|parent|parental|safe|safety)\b/i.test(t)) add(2, 'family');
   if (/\b(crash|lost|lose|save|saves|broken|red|regression|bug|stuck|blocks?|cannot|can't|freeze|leak|dupe)\b/i.test(t)) add(3, 'bug/save');
@@ -205,6 +206,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **${map.length}** distinct after merging repeats (\`map.tsv\`)
 - possibly already done (a later commit matches; check before taking): ${count((m) => m.hint && m.status === 'open')}
 - next (P0) ${count((m) => m.status === 'next')} · open ${count((m) => m.status === 'open')} · claimed ${count((m) => m.status === 'claimed')} · done ${count((m) => m.status === 'done')} · rejected ${count((m) => m.status === 'rejected')} · dup ${count((m) => m.status === 'dup')}
+
+## Work cycle (LEAD decided 2026-12-07)
+- **Intake:** lanes write ideas as \`Suggestions:\` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to \`owner-ideas.md\` (they rank first). Nothing else to do — the generator picks everything up.
+- **Owner questions:** LEAD brings the top \`ASK\` rows to Viktor 10 at a time, each with a recommended answer ("ок" = accept all). Answers go to \`docs/DECISIONS.md\` and a \`decided\` status line; the work they unlock becomes P0 for the right lane.
+- **Distribution:** LEAD re-picks P0 after each owner batch and at least daily — max 3 P0 per lane, in order. Lanes pull: queue first, then P0, then top P1.
+- **Done:** a row is \`done\` only with a merged PR / commit in the note. LEAD spot-checks done rows in the game and reopens with a note if it is not really there.
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with \`to\` = your lane (or LEAD rows you own files for). Read its \`sources\` in \`map.tsv\`.

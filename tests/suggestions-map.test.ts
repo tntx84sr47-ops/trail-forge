@@ -10,7 +10,7 @@ describe('suggestions map', () => {
   });
   it('status lines use known statuses', () => {
     const rows = readFileSync('docs/suggestions/status.tsv', 'utf8').split('\n').slice(1).filter(Boolean);
-    const ok = new Set(['next', 'claimed', 'done', 'rejected', 'dup', 'open']);
+    const ok = new Set(['next', 'claimed', 'done', 'rejected', 'dup', 'open', 'decided']);
     for (const r of rows) expect(ok.has(r.split('\t')[2]), r).toBe(true);
   });
 });
