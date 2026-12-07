@@ -39,3 +39,13 @@ Visual Bible must cover physical proportions, palette, materials, architecture, 
 - Reuse existing blob-shadow system for furniture/props rather than adding a duplicate renderer.
 - Establish a fixed camera capture manifest and compare P95 frame time and draw calls for identical scenes.
 - Validate all shader hook anchors against current main before integration.
+
+## GFX-01 acceptance handoff — 2026-12-07
+- 4fa174a: perimeter enumeration, arithmetic checked 6561 cells at radii 0–40.
+- 34b0e89: density rejection before terrain probes.
+- 038b245: cover rebuild counters and latency.
+- d1f1f07 + ce835cc: shared dry/wet scalar material resolver and runtime cache integration.
+- bae35cb: cover diagnostics in existing sceneInfo/stats QA API.
+- ed1cbf5: material contract Vitest cases authored, not yet executed.
+Implementation delivered for review. GFX-01 remains acceptance-pending until full build, shader compile, visual comparison, device performance and merge. Lead: run npm ci and npm --prefix client ci, npm run test:vitest, npm run build:client; test ?gfx=1 and baseline at identical camera/time/weather on iPhone and MacBook M2. Reconcile main.ts QA changes with concurrent work. No new feature scope before acceptance.
+Suggestions (next phase only): authored normal maps at consistent physical texel density, reuse contact shadow system, capture P95 frame time and rebuild latency on golden route.
