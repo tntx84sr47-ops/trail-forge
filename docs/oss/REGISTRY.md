@@ -190,3 +190,4 @@
 | 2026-12-07 | ITEMS | I-E1 horseshoes (forge recipe for WORLD H6c horse shoeing) | none: one data recipe + hand-drawn 64px SVG icon, no library | — | 0 | READ | no dependency |
 | 2026-12-07 | WORLD | WQ3 H8 cart towing (trailer kinematics) | none: single-axle trailer follow (axle pulled along the shaft toward the hitch), textbook kinematics in a few lines | n/a | 0 | READ | physics engine joints (Jolt via shared/physics) considered: overkill for a kinematic cart on the host |
 | 2026-12-07 | ITEMS | I-E2 melee role in the tool sheet | none: reads COMBAT weapon-roles.ts meleeRoleOf, two UI lines | — | 0 | READ | no dependency |
+| 2026-12-07 | WORLD | W6a horse on the ferry | none: own timetable ferry (shared/world/docks.ts), a fare and a deck height | n/a | 0 | READ | no library covers a scheduled NPC ferry in a three.js game; nothing to adopt |

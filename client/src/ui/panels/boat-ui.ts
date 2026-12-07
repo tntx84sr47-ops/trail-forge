@@ -3,6 +3,7 @@
  * in a boat "Get out". Rowing itself uses the normal move stick (shared/world/boats.ts). The build chip only checks the
  * lake here (the client has no river model); the server decides and explains with a toast when there is no water.
  * WQ3 B2: on a pier "⛴ Ferry · 1 coin" while the ferry waits there, otherwise "⛴ Ferry in N s" (taps explain the wait).
+ * W6a: riding up on your horse the chip reads "⛴ Ferry + horse · 2 coins" (the horse crosses with you).
  */
 
 /** The pier you stand on (from the piers the ferry carries), with the seconds until the ferry waits there. */
@@ -16,8 +17,9 @@ function atPier(game: Game): { eta: number } | null {
 import type { Game } from '@shared/types.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { BOAT, boardable, boatOf } from '@shared/world/boats.ts';
-import { FERRY, FERRY_ID, ferryEta } from '@shared/world/docks.ts';
+import { FERRY, FERRY_ID, ferryEta, ferryFare } from '@shared/world/docks.ts';
 import { L } from './text.ts';
+
 
 function nearLake(game: Game): boolean {
   const p = game.state.player.position;
@@ -71,10 +73,11 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
       liftOverBook(box);
       const st = game.state;
       const inBoat = boatOf(st);
-      const pier = inBoat || st.player.mounted ? null : atPier(game);
+      const pier = inBoat ? null : atPier(game);
+      const horse = !!st.player.mounted;
       const b = inBoat || pier ? null : boardable(st);
       const build = !inBoat && !b && !pier && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
-      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}`;
+      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horse}`;
       if (next === sig) return;
       sig = next;
       box.innerHTML = inBoat
@@ -82,7 +85,7 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
           ? '' // the ferryman rows; riders step off at the other pier
           : `<button type="button" data-boat="leave">${L('Выйти из лодки', 'Get out')}</button>`
         : pier
-          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${L('Паром', 'Ferry')} · ${FERRY.fare} ${L('монета', 'coin')}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
+          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${horse ? L('Паром с лошадью', 'Ferry + horse') : L('Паром', 'Ferry')} · ${ferryFare(horse)} ${horse ? L('монеты', 'coins') : L('монета', 'coin')}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
           : b
           ? `<button type="button" data-boat="board" data-id="${b.id}">🚣 ${b.owner === st.activeId ? L('Сесть на вёсла', 'Row') : L('Сесть в лодку', 'Sit in')}</button>`
           : build

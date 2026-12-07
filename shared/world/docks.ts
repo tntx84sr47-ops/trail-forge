@@ -6,6 +6,8 @@
  * function of the game clock (the same on every client, no saved position). Any member at a pier while the ferry waits
  * there buys a ticket (FERRY.fare coin to the village) and rides; at the other pier riders step onto the pier. A rider
  * never swims (they sit in a boat, shared/world/boats.ts). Numbers are proposals.
+ * W6a: you may ride onto the ferry on your horse — the horse crosses with you for FERRY.horseFare more (FERRY.horses
+ * horses a crossing: they need the room of a seat each); at the other pier you ride off still in the saddle.
  */
 import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
@@ -20,6 +22,12 @@ export const FERRY = {
   speed: 3.5,
   /** Riders at a time. */
   seats: 3,
+  /** W6a: a horse ridden aboard costs this much more. */
+  horseFare: 1,
+  /** W6a: horses a crossing (each also takes one rider seat). */
+  horses: 1,
+  /** W6a: deck height over the water where a horse stands. */
+  deckY: 0.35,
   /** Board from this far from the pier's water end. */
   boardM: 9,
   /** Moor where the water is at least this deep. */
@@ -144,6 +152,11 @@ export function tickFerry(state: GameState, c: HeightContext, events: GameEvent[
   f.yaw = pos.yaw;
   f.y = c.waterLevel;
   f.piers ??= pp;
+  // W6a: a horse ridden aboard stands on the deck (the mounted-horse step puts it on the ground = the lake bottom)
+  if (f.horses?.includes(state.activeId) && state.player.mounted) {
+    const h = state.horses.find((x) => x.mounted);
+    if (h) h.y = c.waterLevel + FERRY.deckY;
+  }
   if (pos.at && f.riders!.length) {
     const pier = pp.find((q) => q.id === pos.at)!;
     // riders who boarded at this pier stay for the trip; everyone else has arrived
@@ -157,10 +170,16 @@ export function tickFerry(state: GameState, c: HeightContext, events: GameEvent[
         b.position.y = c.heightAt(pier.shore.x, pier.shore.z) + 1;
       }
       f.riders = f.riders!.filter((q) => q !== pid);
+      if (f.horses) f.horses = f.horses.filter((q) => q !== pid);
       delete stay[pid];
       events.push({ type: 'toast', key: 'toast.ferry_arrived', pid });
     }
   }
+}
+
+/** W6a: the ticket, on foot or with the horse you ride. */
+export function ferryFare(horse: boolean): number {
+  return FERRY.fare + (horse ? FERRY.horseFare : 0);
 }
 
 /** Buy a ticket and board the ferry waiting at the pier you stand at. */
@@ -170,26 +189,30 @@ export function ferryBoard(state: GameState, events: GameEvent[], c: HeightConte
   const p = state.player.position;
   const me = state.activeId;
   const pier = pp.find((q) => Math.hypot(q.moor.x - p.x, q.moor.z - p.z) <= FERRY.boardM || Math.hypot(q.shore.x - p.x, q.shore.z - p.z) <= 4);
-  if (!pier || state.player.mounted || state.boats?.some((b) => b.rower === me || b.passenger === me || b.riders?.includes(me))) return false;
+  if (!pier || state.boats?.some((b) => b.rower === me || b.passenger === me || b.riders?.includes(me))) return false;
   const pos = ferryAt(pp, state.simTime);
   if (pos.at !== pier.id) {
     events.push({ type: 'toast', key: 'toast.ferry_wait', args: { n: Math.ceil(ferryEta(pp, state.simTime, pier.id)) } });
     return false;
   }
   const f = ferryBoat(state);
-  if (f.riders!.length >= FERRY.seats) {
-    events.push({ type: 'toast', key: 'toast.ferry_full' });
+  const horse = !!state.player.mounted;
+  f.horses = (f.horses ?? []).filter((q) => f.riders!.includes(q));
+  if (f.riders!.length >= FERRY.seats || (horse && (f.horses.length >= FERRY.horses || f.riders!.length + 2 > FERRY.seats))) {
+    events.push({ type: 'toast', key: horse ? 'toast.ferry_full_horse' : 'toast.ferry_full' });
     return false;
   }
-  if ((state.coins ?? 0) < FERRY.fare) {
-    events.push({ type: 'toast', key: 'toast.ferry_coins', args: { n: FERRY.fare } });
+  const fare = ferryFare(horse);
+  if ((state.coins ?? 0) < fare) {
+    events.push({ type: 'toast', key: 'toast.ferry_coins', args: { n: fare } });
     return false;
   }
-  state.coins -= FERRY.fare;
+  state.coins -= fare;
   const v = state.villages.find((q) => q.id === 'lakeside');
-  if (v) v.stock.coins = (v.stock.coins ?? 0) + FERRY.fare;
+  if (v) v.stock.coins = (v.stock.coins ?? 0) + fare;
   f.riders!.push(me);
+  if (horse) f.horses.push(me);
   (f.boardedAt ??= {})[me] = pier.id;
-  events.push({ type: 'toast', key: 'toast.ferry_board', args: { n: FERRY.fare } });
+  events.push({ type: 'toast', key: horse ? 'toast.ferry_board_horse' : 'toast.ferry_board', args: { n: fare } });
   return true;
 }
