@@ -17,6 +17,8 @@ import { StrikeButton } from './strike-button';
 import { SlingCharge } from './sling-charge';
 import { decalFor } from './tele-shape';
 import { TeleAid } from './tele-aid'; // CQ4-6 a11y overlay
+import { RematchLines, timeLine } from './rematch-banner'; // CQ4-7
+import { teleMul } from '../../../shared/combat/rematch-twist.ts';
 import { teleAidOn, teleDanger } from './tele-aid-rules';
 import { haptics } from '../feel/haptics';
 import { Smoother } from './smooth';
@@ -63,6 +65,8 @@ export class BossRender {
   private readonly views = new Map<string, BossView>();
   private readonly tele: Telegraphs;
   private readonly aid: TeleAid;
+  private readonly rematch = new RematchLines();
+  private timeQ: string | null = null;
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (heavy gait while approaching, rear-back, lunge, wobble, phase rear-up, settle / fall). */
@@ -155,6 +159,11 @@ export class BossRender {
     if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j
     this.cues.on(cueOf(ev as never, state.activeId), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1));
     if (ev.type !== 'boss') return;
+    if (ev.name === 'time') { // CQ4-7: finish time vs the arena best, after the finish banner
+      const tl = timeLine(ev, getLocale() === 'ru', gentle(state));
+      if (tl) this.timeQ = tl;
+      return;
+    }
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 1.5, z: ev.z };
     const snd = SOUNDS[ev.boss] ?? [];
     const find = (part: string): A3SoundId | undefined => snd.find((s) => s.endsWith(part) && isA3(s)) as A3SoundId | undefined;
@@ -209,7 +218,7 @@ export class BossRender {
       applyFeel(b.uid, v.group);
       const bdef = BOSS_DEFS[b.id];
       const atk = b.cur ? bdef?.attacks.find((x) => x.id === b.cur) : undefined;
-      const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele) : Math.max(HARDCORE_MIN_TELE, atk.teleHC)) : 0;
+      const teleDur = atk ? (gentle(state) ? Math.max(FAMILY_MIN_TELE, atk.tele * teleMul(b)) : Math.max(HARDCORE_MIN_TELE, atk.teleHC * teleMul(b))) : 0; // CQ4-7 swift twist
       const size = (bdef?.height ?? (v.group.userData.motionSize as number) ?? 3) / 3;
       // B1 K11: first meeting → RU/EN name card; the first approach after it → an entrance roar (rear-up + phase sound)
       const me = state.player.position;
@@ -219,6 +228,8 @@ export class BossRender {
         encounterStats.cards++;
         encounterStats.lastCard = line;
       }
+      const twl = this.banner.blocks(1) ? null : this.rematch.near(b, me, getLocale() === 'ru'); // CQ4-7: «Rematch: swift — …» once per boss, after the name card
+      if (twl) this.banner.say(twl, 3, 1);
       const bodyMode = this.enc.motionMode(b, dt);
       if (this.enc.takeRoarStart(b.uid)) {
         encounterStats.roars++;
@@ -293,6 +304,7 @@ export class BossRender {
     }
     this.stations.update(state, dt);
     this.banner.update(dt);
+    if (this.timeQ && !this.banner.blocks(1)) { this.banner.say(this.timeQ, 3.2, 1); this.timeQ = null; } // CQ4-7
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.sling.update(state, cam, dt);
