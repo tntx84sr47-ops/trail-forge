@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { assetUrl } from '../ui/art';
 import { texture, loadTexture } from '../assets/loader';
+import { weatherApproach, weatherTarget } from './gfx/weather-envelope';
 
 export interface SkyRig {
   group: THREE.Group;
@@ -164,7 +165,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       ${SKY_GLSL}
       varying vec3 vWorld;
       void main() {
-        vec3 col = tfSkyColor(normalize(vWorld));
+        vec3 col = tfSkyColor(normalize(vWorld-cameraPosition));
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -260,6 +261,10 @@ export function createSky(scene: THREE.Scene): SkyRig {
     uniforms: skyMat.uniforms,
     celestial,
     update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' | 'ultra' = 'high', weather = 'clear') {
+      const nowMs = performance.now();
+      const wdt = lastWeatherAt ? Math.min(1, Math.max(0,(nowMs-lastWeatherAt)/1000)) : 0;
+      lastWeatherAt=nowMs;
+      stormK=weatherApproach(stormK,weatherTarget(weather).cloud,wdt,12,22);
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;
       const sx = Math.cos(angle) * sunDist;
@@ -330,11 +335,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       (sunMesh.material as THREE.MeshBasicMaterial).color.copy(sunCol);
       skyMesh.position.copy(cameraPos);
 
-      const nowMs = performance.now();
-      const wdt = Math.min(1, (nowMs - lastWeatherAt) / 1000);
-      lastWeatherAt = nowMs;
-      const stormTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.8 : weather === 'fog' ? 0.3 : 0;
-      stormK += (stormTarget - stormK) * Math.min(1, wdt * 0.8);
+
       const panoWanted = fancy;
       if (panoWanted) loadPanoramas();
       const U = skyMat.uniforms as Record<string, { value: number }>;
@@ -367,10 +368,10 @@ export function createSky(scene: THREE.Scene): SkyRig {
         c.lookAt(cameraPos.x, c.position.y - 20, cameraPos.z);
         const cm = c.material as THREE.MeshBasicMaterial;
         cm.opacity = (sunset ? 0.5 : 0.62) * (1 - stormK * 0.6);
-        cm.color.set(sunset ? 0xffd0b0 : stormK > 0.4 ? 0x9aa4b8 : 0xf2f6fa);
+        cm.color.set(sunset ? 0xffd0b0 : 0xf2f6fa).lerp(OVERCAST_MID,stormK);
       }
 
-      const showRays = (quality === 'high' || quality === 'ultra') && day > 0.35 && day < 0.95;
+      const showRays = (quality === 'high' || quality === 'ultra') && day > 0.35 && day < 0.95 && stormK < .95;
       for (let i = 0; i < shafts.length; i++) {
         const shaft = shafts[i]!;
         shaft.visible = showRays;
@@ -379,7 +380,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
         shaft.lookAt(cameraPos);
         shaft.rotateX(Math.PI / 2);
         shaft.position.lerp(cameraPos, 0.15 + i * 0.02);
-        (shaft.material as THREE.MeshBasicMaterial).opacity = 0.03 + i * 0.012;
+        (shaft.material as THREE.MeshBasicMaterial).opacity = (0.03 + i * 0.012) * (1-stormK);
       }
     },
   };
