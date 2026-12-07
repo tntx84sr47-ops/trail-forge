@@ -10,6 +10,9 @@ import { earthCircles, earthworkQuote, edgeSurvey, EW } from '../shared/earthwor
 import { earthCtxForGame } from '../shared/world/earthworks-hook.ts';
 import { footprintProtection, type Footprint } from '../shared/world/terrain-delta.ts';
 import { createHeightContext } from '../shared/terrain.ts';
+import { setEarthworksFeature } from '../shared/world/earthworks-hook.ts';
+
+setEarthworksFeature(true); // W15: earthworks are OFF until Viktor approves EARTHWORKS-RULES.md; these tests drive the engine
 
 const SEED = 42;
 const base = createHeightContext(SEED, 'moontrail', 2);
