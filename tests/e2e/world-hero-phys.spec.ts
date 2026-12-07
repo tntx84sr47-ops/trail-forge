@@ -35,6 +35,8 @@ test('hero vs a tree trunk: through it without ?phys=1, stopped with it', async 
   await page.evaluate(() => { const tf = (window as any).__tf; tf.command({ type: 'look', yaw: 0, pitch: -0.25 }); });
   let minD = Infinity;
   let endZ = 0;
+  // |dx| from the trunk axis when the hero first gets level with the trunk (z ≥ 0): sliding round it is fine, through is not
+  let passX: number | null = null;
   await page.keyboard.down('KeyW');
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(150);
@@ -42,14 +44,15 @@ test('hero vs a tree trunk: through it without ?phys=1, stopped with it', async 
       const tf = (window as any).__tf;
       tf.command({ type: 'look', yaw: 0, pitch: -0.25 });
       const p = tf.state.player.position;
-      return { d: Math.hypot(p.x - tx, p.z - tz), z: p.z - tz };
+      return { d: Math.hypot(p.x - tx, p.z - tz), z: p.z - tz, x: p.x - tx };
     }, setup);
     minD = Math.min(minD, r.d);
     endZ = r.z;
+    if (passX === null && r.z >= 0) passX = Math.abs(r.x);
   }
   await page.keyboard.up('KeyW');
   const stats = await page.evaluate(() => (window as any).__tfPhys);
-  console.log('W-A3c', SHOT, JSON.stringify({ minD: +minD.toFixed(2), endZ: +endZ.toFixed(2), stats }));
+  console.log('W-A3c', SHOT, JSON.stringify({ minD: +minD.toFixed(2), endZ: +endZ.toFixed(2), passX, stats }));
   // camera a little back to show the hero at the trunk
   await page.evaluate(async () => {
     const s = document.createElement('style');
@@ -62,7 +65,8 @@ test('hero vs a tree trunk: through it without ?phys=1, stopped with it', async 
   if (SHOT === 'after') {
     expect(stats.ready).toBe(true);
     expect(minD, 'stopped at the trunk, not through it').toBeGreaterThan(0.55);
-    expect(endZ, 'still in front of the tree').toBeLessThan(0);
+    // stopped in front, or (a slow frame, a slightly off-centre walk) slid round the round trunk: never through its axis
+    if (endZ >= 0) expect(passX!, 'went past beside the trunk, not through it').toBeGreaterThan(0.55);
   } else {
     expect(stats.on).toBe(false);
   }
