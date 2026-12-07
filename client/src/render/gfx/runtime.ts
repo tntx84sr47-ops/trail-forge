@@ -4,6 +4,7 @@ import world from '../../../../data/world-map.json';
 import type { SkyRig } from '../sky';
 import type { Q } from '../quality';
 import {applyWind} from '../wind';
+import {fx} from '../fx';
 import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
 
@@ -20,15 +21,23 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
    prev.call(this,shader,renderer);
    if(!shader.fragmentShader.includes(LAND_MARK)){console.warn('gfx terrain hook: baseline changed');return;}
    shader.uniforms.uTfArt=nextGraphics;
-   shader.fragmentShader='uniform float uTfArt;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
+   shader.uniforms.uTfCloudTime=fx.time;
+   shader.uniforms.uTfCloudDay=fx.day;
+   shader.uniforms.uTfCloudRain=fx.rain;
+   shader.fragmentShader='uniform float uTfArt;\nuniform float uTfCloudTime;\nuniform float uTfCloudDay;\nuniform float uTfCloudRain;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
      if(uTfArt > 0.5){
        float dryK=smoothstep(.34,.72,nLow*.65+nMid*.35+clamp((vTfPos.y-9.0)*.025,-.15,.2));
        vec3 dryC=tfAntiTile(map,wp+vec2(13.7,7.1),3.2,far)*vec3(1.02,.90,.65);
        col=grassC*vec3(.84,.86,.87)*b4.x*(1.0-dryK)+dryC*b4.x*dryK+dirtC*b4.y+rockC*vec3(.92,.94,.95)*b4.z+sandC*b4.w;
+       // Broad moving cloud shade, a procedural approximation with no shadow pass.
+       vec2 cloudP=wp*.018+vec2(uTfCloudTime*.008,uTfCloudTime*.004);
+       float cloudField=sin(cloudP.x+sin(cloudP.y*.7))*.55+sin(cloudP.y*1.4+cloudP.x*.3)*.45;
+       float cloudShade=smoothstep(.15,.8,cloudField)*uTfCloudDay*(1.0-.65*uTfCloudRain);
+       col*=1.0-.18*cloudShade;
      }
    `).replace('roughnessFactor = mix(roughnessFactor, 0.3, tfWetK);','roughnessFactor = mix(roughnessFactor, mix(0.3,0.42,uTfArt), tfWetK);');
  };
- m.customProgramCacheKey=()=>key+'|tf-art-v2';m.needsUpdate=true;
+ m.customProgramCacheKey=()=>key+'|tf-art-v3-cloud';m.needsUpdate=true;
 }
 export function installWaterArt(water:THREE.Group):void {
  const mesh=water.getObjectByName('water-surface') as THREE.Mesh|undefined;
