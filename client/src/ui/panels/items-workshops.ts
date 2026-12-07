@@ -7,6 +7,8 @@
 import type { Game } from '@shared/types.ts';
 import { jobQuote, jobView, sitesOf } from '@shared/production.ts';
 import { RECIPES } from '@shared/data.ts';
+import { villageMarket } from '@shared/market.ts';
+import { chainHints, workshopWorth } from '@shared/workshop-worth.ts'; // IP4
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 
@@ -19,6 +21,7 @@ const KIND: Record<string, [string, string, string]> = {
   bakery: ['🍞', 'Пекарня', 'Bakery'],
   smelter: ['⚒️', 'Плавильня', 'Smelter'],
   brickworks: ['🧱', 'Кирпичный двор', 'Brickworks'],
+  forge: ['🔨', 'Кузница', 'Forge'],
 };
 const PROF: Record<string, [string, string]> = {
   hunter: ['охотник', 'hunter'],
@@ -108,7 +111,9 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     const rec = RECIPES.find((r) => r.id === site.recipe);
     const q = jobQuote(g.state, open, units);
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
-    const next = JSON.stringify([open, near, units, q, view.jobs, view.crew, view.box, site.stored, L('ru', 'en')]);
+    const worth = workshopWorth(g.state, open, units, q.wage);
+    const hints = q.reason === 'need' ? chainHints(g.state, q.inputs, q.have) : [];
+    const next = JSON.stringify([open, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, L('ru', 'en')]);
     if (next === sig) return;
     sig = next;
     const kind = site.kind;
@@ -150,6 +155,25 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     const quote = `${Object.entries(q.inputs)
       .map(([k, n]) => `${gi(k)} −${n} (${L('есть', 'have')} ${q.have[k] ?? 0})`)
       .join(' · ')} · ${L('монеты', 'coins')} −${q.wage} · ${gi(q.out.item)} +${q.out.n} · ~${q.eta} ${L('с', 's')}${q.crew === 0 ? ` · ${L('ждёт бригаду', 'waits for crew')}` : ''}${why ? ` · ${why}` : ''}`;
+    const vName = (v: string): string => {
+      const n = villageMarket(g.state, v)?.name as { ru: string; en: string } | undefined;
+      return n ? L(n.ru, n.en) : v;
+    };
+    const worthLine = worth
+      ? `<p class="tf-site-muted" data-ws-worth="1">${L('На бирже', 'At the exchange')} (${esc(vName(worth.hub))}): ${L('сырьё', 'inputs')} ≈${worth.inputs} + ${L('плата', 'wage')} ${worth.wage} → ${gi(q.out.item)} ≈${worth.output} · <b>${worth.net >= 0 ? '+' : ''}${worth.net}</b> ${L('монет', 'coins')}</p>`
+      : '';
+    const hintLine = hints.length
+      ? `<p class="tf-site-note" data-ws-hint="1">${hints
+          .map(
+            (h) =>
+              `${gi(h.item)} ${esc(nameOf(h.item))} — ${
+                h.from.length
+                  ? h.from.map((f) => `${KIND[f.kind]?.[0] ?? '🏭'} ${esc(kindName(f.kind))}: ${f.villages.map((v) => esc(vName(v))).join(', ')}`).join('; ')
+                  : L('добывается или покупается', 'gather or buy it')
+              }`,
+          )
+          .join(' · ')}</p>`
+      : '';
     sheet.innerHTML = `
       <div class="tf-site-head">
         <h3>${KIND[kind]?.[0] ?? '🏭'} ${esc(kindName(kind))}</h3>
@@ -170,6 +194,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       <div class="tf-site-foot">
         <div class="tf-site-units">${[1, 5, 10].map((n) => `<button type="button" class="${units === n ? 'on' : ''}" data-ws="u" data-n="${n}">×${n}</button>`).join('')}</div>
         <p class="tf-site-muted" data-ws-quote="1">${quote}</p>
+        ${worthLine}${hintLine}
         <button type="button" class="tf-site-go" data-ws="start" ${q.ok ? '' : 'disabled'}>${L('Начать', 'Start')} ×${units}</button>
         <button type="button" class="tf-site-go claim" data-ws="claim" ${boxN <= 0 ? 'disabled' : ''}>${L('Забрать', 'Claim')}</button>
       </div>`;
