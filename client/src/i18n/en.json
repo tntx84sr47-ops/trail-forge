@@ -710,6 +710,7 @@
   "inv.heal": "Heal",
   "inv.equip": "Wear",
   "inv.unequip": "Take off",
+  "inv.in_hand": "In hand",
   "inv.to_hotbar": "To slot:",
   "inv.craft_open": "🔨 Craft",
   "inv.worn": "Worn",

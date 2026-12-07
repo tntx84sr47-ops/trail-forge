@@ -710,6 +710,7 @@
   "inv.heal": "Перевязать",
   "inv.equip": "Надеть",
   "inv.unequip": "Снять",
+  "inv.in_hand": "В руки",
   "inv.to_hotbar": "В слот:",
   "inv.craft_open": "🔨 Крафт",
   "inv.worn": "Надето",
