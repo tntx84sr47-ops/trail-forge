@@ -72,4 +72,15 @@ Before, every tool swung the same: 0.6 s, 2.6 m, 120°. Only the damage number d
 ### Later
 - **ITEMS:** show the role word on the tool sheet. `meleeRoleOf(id)` and `weaponInfo(id, hardcore, gradeMul)` are ready.
 - **Bow range:** already a role through `data/ranged.json` (RANGED-1).
-- **Boss armour break** (hammer against shelled bosses) waits for a boss poise / armour meter. None exists today.
+- **Boss poise break**: done in CQ3-4, below.
+
+## Stage 4 — the hammer against bosses: poise break (CQ3-4, Hardcore)
+
+- Six hammer blows in a row on a fighting boss, each within 4 s of the last, knock it into its own stagger. Everyone then hits ×staggerMul (2) for its staggerSec (2.5 s). There is a `stagger` boss event with `how: 'break'`.
+- After a break, poise cannot build for 6 s.
+- Puzzle bosses (no attacks) cannot be broken. Axe, pick and sickle never break poise.
+- **Solo it is not an upgrade.** 30 s on boss_tinnik: axe 1210 damage, hammer with 3 breaks 943 (tests/cq3-poise.test.ts).
+- **Its value is the party:** while the boss staggers, the others' axes, bows and slings count double.
+- State: `BossState.poise {n, at, cd}` (plain JSON, saved with the boss). `breakBoss()` in bosses.ts, called from strike.ts.
+- **e2e** `tests/e2e/cq3-hammer-poise.spec.ts`: six real Strike taps with the hammer stagger Breakwood.
+  - Shot `docs/shots/cq3-hammer-poise-956x440.png`: Breakwood behind the hero, its name card, the hammer chip. The stagger itself is asserted from game state, not read off the picture.
