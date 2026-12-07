@@ -614,10 +614,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   /** Small name plates (name · level · health) over characters: only this close, never tappable. */
   const PLATE_MAX_DIST = 30;
   const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  function plateHtml(x: number, y: number, name: string, level?: number, hp?: number, hpMax?: number, cls = ''): string {
+  function plateHtml(x: number, y: number, name: string, level?: number, hp?: number, hpMax?: number, cls = '', safe = false): string {
     const lv = level ? `<i>${t('tag.lv') || 'Lv'} ${level}</i>` : '';
     const bar = hp !== undefined && hpMax ? `<span class="cp-hp"><s style="width:${Math.max(0, Math.min(100, (hp / hpMax) * 100)).toFixed(0)}%"></s></span>` : '';
-    return `<div class="cplate ${cls}" style="left:${x}px;top:${y}px"><span class="cp-t"><b>${esc(name)}</b>${lv}</span>${bar}</div>`;
+    return `<div class="cplate ${cls}" style="left:${x}px;top:${y}px"><span class="cp-t"><b>${esc(name)}</b>${lv}${safe ? `<svg class="cp-safe" viewBox="0 0 12 14" aria-label="${esc(t('tag.safe'))}"><path d="M6 1l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V3z" fill="#7fd6a0"/></svg>` : ''}</span>${bar}</div>`; // ==== LEAD ==== G5 safe badge
   }
 
   interface WorldTag {
@@ -633,7 +633,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     edgeAlways?: boolean;
     tip: string;
     /** Plate over a character: short name, level, health. */
-    plate?: { name: string; level?: number; hp?: number; hpMax?: number };
+    plate?: { name: string; level?: number; hp?: number; hpMax?: number; safe?: boolean };
   }
 
   function showIconTip(text: string) {
@@ -671,7 +671,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           tip: `${m.name} · ${t(m.online ? 'tip.player_on' : 'tip.player_off')}`,
           plate: (() => {
             const v = g.state.slices?.[m.id]?.vitals;
-            return { name: m.name, level: v?.level, hp: v?.hp, hpMax: v?.maxHp };
+            return { name: m.name, level: v?.level, hp: v?.hp, hpMax: v?.maxHp, safe: net.room!.mode === 'family' && (m.kind === 'child' || m.kind === 'toddler') }; // ==== LEAD ==== G5
           })(),
         });
       }
@@ -753,7 +753,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           if (tg.plate && tg.dist <= PLATE_MAX_DIST) onTags.push(plateHtml(sp.sx, sp.sy, tg.plate.name, tg.plate.level, tg.plate.hp, tg.plate.hpMax, 'ai'));
           continue;
         } else if (tg.cls.startsWith('real')) {
-          const pl = tg.plate && tg.dist <= PLATE_MAX_DIST ? plateHtml(sp.sx, sp.sy - 8, tg.plate.name, tg.plate.level, tg.plate.hp, tg.plate.hpMax, tg.cls.split(' ')[1]) : '';
+          const pl = tg.plate && tg.dist <= PLATE_MAX_DIST ? plateHtml(sp.sx, sp.sy - 8, tg.plate.name, tg.plate.level, tg.plate.hp, tg.plate.hpMax, tg.cls.split(' ')[1], tg.plate.safe) : '';
           onTags.push(
             `<div class="presence-tri ${tg.who === 'jacqueline' ? 'jac' : ''} ${tg.cls.split(' ')[1]}" data-who="${tg.who}" style="left:${sp.sx}px;top:${sp.sy}px"></div>${pl}`,
           );

@@ -15,6 +15,8 @@ export interface NetMember {
   id: string;
   name: string;
   profile: 'adult' | 'child';
+  /** G5: toddler / child / guest label for the safe badge (absent = adult). */
+  kind?: 'toddler' | 'child' | 'guest';
   char: 'hero' | 'jacqueline' | 'adam';
   /** Appearance wire code (shared/appearance.ts). */
   app?: string;
@@ -174,7 +176,7 @@ export interface SocketLike {
 
 export interface TfClientOpts {
   url: string;
-  identity: () => { name: string; profile: 'adult' | 'child'; char: 'hero' | 'jacqueline'; app?: string; guest?: boolean };
+  identity: () => { name: string; profile: 'adult' | 'child'; kind?: 'adult' | 'child' | 'toddler' | 'guest'; char: 'hero' | 'jacqueline'; app?: string; guest?: boolean };
   socketFactory?: (url: string) => SocketLike;
   now?: () => number;
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -479,6 +481,7 @@ export class TfClient {
         v: this.version,
         name: id.name,
         profile: id.profile,
+        kind: id.kind,
         char: id.char,
         app: id.app,
         guest: id.guest === true ? true : undefined,

@@ -47,6 +47,8 @@ interface Player {
   token: string;
   name: string;
   profile: 'adult' | 'child';
+  /** G5: the device profile kind from the start flow (age decides it). `profile` stays adult / child for the rules. */
+  kind?: 'adult' | 'child' | 'toddler' | 'guest';
   char: 'hero' | 'jacqueline';
   /** Appearance wire code (shared/appearance.ts). Missing in old saves: filled with the default look. */
   app?: string;
@@ -229,7 +231,7 @@ export class Hub {
         const p = this.players[id]!;
         const v = sim?.game.playerView(id);
         const pose = v ? { x: v.player.position.x, y: v.player.position.y, z: v.player.position.z, yaw: v.player.yaw, anim: v.player.anim, mounted: !!v.player.mounted } : null;
-        return { id, name: p.name, profile: p.profile, char: p.char, app: p.app ?? encodeAppearance(defaultAppearance()), guest: !!p.guest, online: this.isOnline(r.code, id), lastSeen: p.lastSeen, pose };
+        return { id, name: p.name, profile: p.profile, ...(p.kind && p.kind !== 'adult' ? { kind: p.kind } : {}), char: p.char, app: p.app ?? encodeAppearance(defaultAppearance()), guest: !!p.guest, online: this.isOnline(r.code, id), lastSeen: p.lastSeen, pose };
       }),
       map: r.map ?? 'moontrail',
       seed: roomSeed(r.code),
@@ -357,6 +359,8 @@ export class Hub {
       p.profile = m.profile === 'child' ? 'child' : 'adult';
       p.char = m.char === 'jacqueline' ? 'jacqueline' : 'hero';
       p.guest = m.guest === true;
+      p.kind = m.kind === 'child' || m.kind === 'toddler' || m.kind === 'guest' ? m.kind : 'adult'; // G5: never trusted for rules, only shown
+      if (p.profile === 'adult' && (p.kind === 'child' || p.kind === 'toddler')) p.kind = 'adult'; // the rule profile wins over a stale label
       p.tier = tierOf(m.tier); // ==== COMBAT ==== C-A2
       const app = decodeAppearance(m.app);
       p.app = encodeAppearance(app ?? (p.app ? decodeAppearance(p.app) ?? defaultAppearance() : defaultAppearance(p.profile === 'child' ? 'child' : 'adult')));

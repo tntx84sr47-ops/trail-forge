@@ -144,8 +144,8 @@ export function migrateToDad(book: ProfileBook, o: { name?: string; lang: 'ru' |
 }
 
 /** What a profile tells the server when it logs in. */
-export function identityOf(p: DeviceProfile): { name: string; profile: 'adult' | 'child'; char: 'hero' | 'jacqueline'; app: string; guest: boolean } {
-  return { name: p.name, profile: p.kind === 'adult' || p.kind === 'guest' ? 'adult' : 'child', char: 'hero', app: p.app, guest: p.kind === 'guest' };
+export function identityOf(p: DeviceProfile): { name: string; profile: 'adult' | 'child'; kind: ProfileKind; char: 'hero' | 'jacqueline'; app: string; guest: boolean } {
+  return { name: p.name, profile: p.kind === 'adult' || p.kind === 'guest' ? 'adult' : 'child', kind: p.kind, char: 'hero', app: p.app, guest: p.kind === 'guest' };
 }
 
 /** Each profile logs in to the server as its own player: token, room and identity live under its own keys.
