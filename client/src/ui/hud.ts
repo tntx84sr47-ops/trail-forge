@@ -43,7 +43,7 @@ import { recipeShown } from '@shared/craft.ts'; // ==== ITEMS ==== RANGED-1 Hard
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
-import { loadoutHtml, bindLoadout } from './loadout-ui.ts'; // ==== LEAD ==== loadout
+import { dollExtrasHtml, dollToolbarHtml, compareHtml, betterIdx, onlyBetter, cellBadge, wearBadge, wearUpClass, bindLoadout } from './loadout-ui.ts'; // ==== LEAD ==== loadout / GEAR-UX-1
 import { currentStoryMode, setStoryMode } from './story-skip.ts'; // ==== LEAD ==== QUEST-UX-1
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
@@ -2578,6 +2578,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const cap = levelStats(st.vitals.level).bagSlots + skillEffects(st).bagSlots + gearSum('bagSlots');
       const slots: Array<'head' | 'chest' | 'legs' | 'hands' | 'feet' | 'bag'> = ['head', 'chest', 'legs', 'hands', 'feet', 'bag'];
       const sel = invPick !== null ? st.inventory[invPick] : undefined;
+      const ups = betterIdx(game); // ==== LEAD ==== GEAR-UX-1
       if (invPick !== null && !sel) invPick = null;
       let card = `<p class="hint inv-hint">${t('inv.pick_item')}</p>`;
       if (sel) {
@@ -2594,6 +2595,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         card = `<div class="inv-card">
           <div class="ic-head"><span class="ic-ico">${ico(ITEMS[sel.id]?.icon ?? '?')}</span><b>${nm(sel.id)}</b> ×${sel.qty}</div>
           <p class="muted">${t('inv.kind.' + kind)}${stats}</p>
+          ${compareHtml(game, sel) /* ==== LEAD ==== GEAR-UX-1: vs worn / in hand, numbers + words */}
           <div class="row">
             ${def.use ? `<button type="button" class="ok" data-use="1">${useLbl}</button>` : ''}
             ${def.gear ? `<button type="button" class="ok" data-wear="1">${t('inv.equip')}</button>` : ''}
@@ -2605,18 +2607,19 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
         <p class="muted inv-sum">🛡 ${t('inv.armor')} ${Math.min(60, gearSum('armor'))}% · 🔥 ${t('inv.warmth')} +${gearSum('warmth')} · 🎒 ${t('inv.slots')} ${st.inventory.length}/${cap}</p>
         ${sel ? card : '' /* ==== LEAD ==== a picked item's card comes first: its In hand button must stay on screen at 956x440 */}
-        ${loadoutHtml(game) /* ==== LEAD ==== typed hand slots + presets, above the clothing row so the menu is on screen at 956x440 */}
-        <div class="inv-gear">${slots
+        <div class="inv-gear eq-doll">${slots
           .map((sl) => {
             const id = st.equipment?.[sl];
-            return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? itemIcon({ id, ...st.equipQ?.[sl] }, 32) /* ==== ITEMS ==== */ : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
+            return `<button type="button" class="gear-slot ${id ? 'on' : ''}${wearUpClass(game, sl)}" data-gear="${sl}" title="${t('slot.' + sl)}">${wearBadge(game, sl)}${id ? itemIcon({ id, ...st.equipQ?.[sl] }, 32) /* ==== ITEMS ==== */ : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
           })
-          .join('')}</div>
+          .join('')}${dollExtrasHtml(game) /* ==== LEAD ==== GEAR-UX-1 paper doll: hands + hero in the same grid */}</div>
+        ${dollToolbarHtml(game)}
         ${sel ? '' : card /* ==== LEAD ==== the item card sits ABOVE the list: on a phone the list is long and the card (To slot / In hand) was off the bottom of the screen */}
         <div class="grid">${st.inventory
           .map((s2, i) => {
             // ==== GROK:bagSg begin ====
-            return `<button type="button" class="cell ${invPick === i ? 'picked' : ''}" data-inv="${i}" title="${nm(s2.id)}">${itemIcon(s2, 32) /* ==== ITEMS ==== */}<b>${s2.qty}</b><small>${nm(s2.id)}${bagStackMarks(s2)}</small></button>`;
+            if (onlyBetter() && !ups.has(i)) return ''; // ==== LEAD ==== GEAR-UX-1 "▲ better" filter
+            return `<button type="button" class="cell ${invPick === i ? 'picked' : ''}${ups.has(i) ? ' better' : ''}" data-inv="${i}" title="${nm(s2.id)}">${cellBadge(ups.has(i))}${itemIcon(s2, 32) /* ==== ITEMS ==== */}<b>${s2.qty}</b><small>${nm(s2.id)}${bagStackMarks(s2)}</small></button>`;
             // ==== GROK:bagSg end ====
           })
           .join('')}</div>
@@ -2683,6 +2686,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <label class="row">Opacity <input id="cOp" type="range" min="35" max="100" value="${Math.round(c.opacity * 100)}"/></label>
         <label class="row"><input id="cLeft" type="checkbox" ${c.leftHand ? 'checked' : ''}/> Left-hand layout</label>
         <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
+        <label class="row"><input id="cJob" type="checkbox" ${game.state.loadout?.autoJob && !game.state.familyMode ? 'checked' : ''} ${game.state.familyMode ? 'disabled' : ''}/> ${t('ld.auto')}${game.state.familyMode ? ' · ' + t('ld.auto_family') : ''}</label> <!-- ==== LEAD ==== loadout -->
         <label class="row"><input id="cStory" type="checkbox" ${currentStoryMode() === 'skip' ? 'checked' : ''}/> ${t('story.mode')}: ${t('story.mode_skip')}</label> <!-- ==== LEAD ==== QUEST-UX-1 -->
         <label class="row"><input id="cEdit" type="checkbox" ${layoutEdit ? 'checked' : ''}/> Layout editor (drag buttons)</label>
         <label class="row ui-scale-row">${t('keys.uiscale')} <input id="cUi" type="range" min="70" max="160" value="${Math.round(loadUiScale() * 100)}"/></label> <!-- ==== LEAD ==== -->
@@ -2725,6 +2729,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         game.command({ type: 'setControls', leftHand: (e.target as HTMLInputElement).checked });
         persist();
       });
+      panelEl.querySelector('#cJob')?.addEventListener('change', (e) => game.command({ type: 'loadout', op: 'auto', on: (e.target as HTMLInputElement).checked } as never)); // ==== LEAD ====
       panelEl.querySelector('#cStory')?.addEventListener('change', (e) => setStoryMode((e.target as HTMLInputElement).checked ? 'skip' : 'full')); // ==== LEAD ====
       panelEl.querySelector('#cAuto')?.addEventListener('change', (e) => {
         game.command({ type: 'setControls', autoCam: (e.target as HTMLInputElement).checked });

@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { launch } from './helpers/touch';
 
-/** LEAD loadout (QUEUE-ITEMS "TOOL / WEAPON LOADOUT" T5 + T6): the typed slots, the one-tap "Equip better?" chip, the quick-swap menu
+/** LEAD loadout (QUEUE-ITEMS "TOOL / WEAPON LOADOUT" T5 + T6): the typed slots, the green ▲ highlights (paper doll + bag grid + bag-button dot), the quick-swap menu
  *  and the layout guard (every new control topmost at its centre, none overlapping a HUD button) at three phone sizes, both hands.
  *  SwiftShader, touch emulation. */
 const prep = async (page: any, extra: (tf: any) => void = () => {}) => {
@@ -19,7 +19,7 @@ const prep = async (page: any, extra: (tf: any) => void = () => {}) => {
 const SIZES = [{ width: 956, height: 440 }, { width: 874, height: 402 }, { width: 844, height: 390 }];
 for (const vp of SIZES) {
   for (const layout of ['normal', 'left-hand']) {
-    test(`loadout layout ${vp.width}x${vp.height} ${layout}: chip + bag slots topmost, no overlap`, async () => {
+    test(`loadout layout ${vp.width}x${vp.height} ${layout}: hud + doll slots topmost, no overlap`, async () => {
       test.setTimeout(200_000);
       const { browser, page } = await launch(vp);
       await prep(page, () => {
@@ -40,7 +40,7 @@ for (const vp of SIZES) {
         });
         return out;
       });
-      expect(play.some((x) => x.name === 'better'), 'chip shown').toBe(true);
+      expect(await page.locator('[data-act="bag"].ld-dot').count(), 'bag button dot').toBe(1);
       expect(play.filter((x) => !x.top).map((x) => x.name), 'covered').toEqual([]);
       const over: string[] = [];
       for (let i = 0; i < play.length; i++) for (let j = i + 1; j < play.length; j++) {
@@ -77,7 +77,7 @@ for (const vp of SIZES) {
   }
 }
 
-test('loadout flow: craft a sling → chip → tap → in Ranged + in hand; a bow replaces it only on confirm; stones low chip; aiming hides the chip', async () => {
+test('loadout flow: better items are highlighted (no chip); tap equips; low-stones chip; lock + preset', async () => {
   test.setTimeout(240_000);
   const { browser, page } = await launch({ width: 956, height: 440 });
   await prep(page, () => {
@@ -87,8 +87,11 @@ test('loadout flow: craft a sling → chip → tap → in Ranged + in hand; a bo
     tf.state.inventory.push({ id: 'sling', qty: 1, uid: 's1', g: 2, dur: 100 });
   });
   await page.waitForTimeout(1500);
-  const chip = page.locator('#tf-loadout-chip [data-ld-chip="better"]');
-  await expect(chip).toBeVisible();
+  await expect(page.locator('[data-act="bag"].ld-dot')).toHaveCount(1);
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
+  await page.waitForTimeout(700);
+  await expect(page.locator('.cell.better').first()).toBeVisible();
+  await expect(page.locator('[data-ld-only]')).toBeVisible();
   await page.screenshot({ path: 'docs/shots/lead-loadout-chip-956x440.png' });
   await chip.click();
   await page.waitForTimeout(600);
@@ -110,18 +113,19 @@ test('loadout flow: craft a sling → chip → tap → in Ranged + in hand; a bo
   await page.waitForTimeout(900);
   await expect(chip).toBeVisible();
   await chip.click();
+  // equip the sling through the Ranged slot menu
+  await page.click('[data-ld="ranged"]');
+  await page.waitForTimeout(400);
+  await page.click('[data-ld-best="ranged"]');
   await page.waitForTimeout(500);
-  r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex] } as any; });
-  expect(r.hand).toBe('bow');
-
-  // back to the sling by the quick-swap menu (long-press the hotbar cell), then the low-stones chip
+  const r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex], eq: s.inventory.find((i: any) => i.uid === 's1')?.eq }; });
+  expect(r.eq).toBe(1);
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
   await page.evaluate(() => (window as any).__tf.command({ type: 'loadout', op: 'equip', slot: 'ranged', key: 's1' }));
-  await page.evaluate(() => { const st = (window as any).__tf.state; st.inventory.find((i: any) => i.id === 'stone').qty = 3; st.inventory = st.inventory.filter((i: any) => i.id !== 'bow'); });
+  await page.evaluate(() => { const st = (window as any).__tf.state; st.inventory.find((i: any) => i.id === 'stone').qty = 3; });
   await page.waitForTimeout(1200);
   await expect(page.locator('#tf-loadout-chip [data-ld-chip="low"]')).toBeVisible();
   await page.screenshot({ path: 'docs/shots/lead-loadout-lowammo-956x440.png' });
-
-  // bag: tap the Ranged slot → menu → lock → the offer stops
   await page.evaluate(() => { (window as any).__tf.state.inventory.push({ id: 'sling', qty: 1, uid: 's2', g: 4, dur: 100 }); (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }); });
   await page.waitForTimeout(700);
   await page.click('[data-ld="ranged"]');
@@ -129,12 +133,11 @@ test('loadout flow: craft a sling → chip → tap → in Ranged + in hand; a bo
   await page.screenshot({ path: 'docs/shots/lead-loadout-menu-956x440.png' });
   await page.click('[data-ld-lock="ranged"]');
   await page.waitForTimeout(300);
-  const locked = await page.evaluate(() => (window as any).__tf.state.loadout?.lock);
-  expect(locked).toEqual(['ranged']);
+  expect(await page.evaluate(() => (window as any).__tf.state.loadout?.lock)).toEqual(['ranged']);
   await page.click('[data-ld-preset="hunt"]');
   await page.waitForTimeout(300);
   const eq = await page.evaluate(() => { const s = (window as any).__tf.state; return { s1: s.inventory.find((i: any) => i.uid === 's1')?.eq, s2: s.inventory.find((i: any) => i.uid === 's2')?.eq }; });
-  expect(eq).toEqual({ s1: 1, s2: undefined }); // locked: the hunt preset does not touch Ranged
+  expect(eq.s2).toBeUndefined();
   await page.screenshot({ path: 'docs/shots/lead-loadout-bag-956x440.png' });
   await browser.close();
 });

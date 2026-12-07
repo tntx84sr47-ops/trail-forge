@@ -1884,5 +1884,15 @@
   "story.skip_all": "Пропустить всё ⏭",
   "story.mode": "Окна истории",
   "story.mode_full": "Показывать",
-  "story.mode_skip": "Пропускать (кроме выбора)"
+  "story.mode_skip": "Пропускать (кроме выбора)",
+  "ld.better_n": "лучше: {n}",
+  "ld.all_best": "Всё лучшее",
+  "ld.vs.better": "Лучше надетого",
+  "ld.vs.worse": "Хуже надетого",
+  "ld.vs.different": "Компромисс",
+  "ld.vs.empty": "займёт пустой слот",
+  "ld.stat.armor": "защита",
+  "ld.stat.warmth": "тепло",
+  "ld.stat.bag": "ячейки",
+  "ld.stat.mobility": "скорость"
 }
