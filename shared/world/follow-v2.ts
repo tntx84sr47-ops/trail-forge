@@ -55,8 +55,8 @@ export function nearestPassable(c: HeightContext, x: number, z: number): P2 {
 
 /** Before Jacqueline's AI tick: where she stands (null when she is not an AI follower). */
 export function jacFollowPre(state: GameState): { x: number; z: number } | null {
-  const j = state.companions.jacqueline;
-  if (j.controller !== 'ai' || j.mode !== 'follow') return null;
+  const j = state.companions?.jacqueline; // J1: the predefined companion may be absent (owner 2026-12-06)
+  if (!j || j.controller !== 'ai' || j.mode !== 'follow') return null;
   PRE.x = j.x;
   PRE.z = j.z;
   return PRE;
@@ -70,9 +70,9 @@ export function jacFollowPost(
   c: HeightContext,
   heightAt: (x: number, z: number) => number,
 ): void {
-  const j = state.companions.jacqueline;
+  const j = state.companions?.jacqueline;
   const p = state.player;
-  if (j.controller !== 'ai' || j.mountedBehind || p.inWater || p.mounted) return;
+  if (!j || j.controller !== 'ai' || j.mountedBehind || p.inWater || p.mounted) return;
   let r = routes.get(j);
   if (!r) {
     r = { pts: null, i: 1, gx: 0, gz: 0, t: 0 };
