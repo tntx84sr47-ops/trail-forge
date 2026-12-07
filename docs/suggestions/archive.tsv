@@ -2320,3 +2320,10 @@ S-d10db55	S-d10db55	2026-12-07	LEAD	coord/HANDOFF.md:2406	nightly job regenerate
 S-93f5ba4	S-93f5ba4	2026-12-07	LEAD	coord/HANDOFF.md:2406	lanes mark the 89 maybe-done rows in their next stage
 S-9b3fb75	S-9b3fb75	2026-12-07	LEAD	coord/HANDOFF.md:2406	mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone
 S-fcd8325	S-fcd8325	2026-12-07	LEAD	coord/HANDOFF.md:2406	weekly 'done %' line in the board
+S-de476f7	S-de476f7	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	no PINs for now, revisit before release
+S-7d40cc0	S-7d40cc0	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	Jacqueline removed for now (data kept)
+S-e8a914e	S-e8a914e	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	per-person money: child piggy bank + parent wallet, each spends own, transfers both ways
+S-d2c2b7c	S-d2c2b7c	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	Rust-like collapse only in Hardcore, items never deleted
+S-328c038	S-328c038	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	build limit 1024 tiles with a save-size check
+S-6376c66	S-6376c66	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	lantern point lights only on High/Ultra
+S-3ec4b20	S-3ec4b20	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	earthworks tile cap 1024 per world with a save-size check (when earthworks are enabled)
