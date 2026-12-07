@@ -19,6 +19,7 @@ import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } 
 import { jobCancel, jobClaim, jobStart } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
 import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
+import { frPostBox } from './box-freight.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
 import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
 import { claimTx, txSeen } from './market.ts';
@@ -579,6 +580,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return woClaim(state, env, cmd as never) === 'ok';
     case 'frPost':
       return frPost(state, env, cmd as never) === 'ok';
+    case 'frPostBox': // I-D4a: courier offer for goods waiting in my box at a far village
+      return frPostBox(state, env, cmd as never) === 'ok';
     case 'frAccept':
       return frAccept(state, env, cmd as never) === 'ok';
     case 'frDeliver':
