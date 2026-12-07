@@ -565,3 +565,6 @@ RANGED-1 status for the Lead: R0–R3 merged (sling spin, bow draw/steady, touch
   - offline participants are paid into their slice (they cannot walk to a pile);
   - there is no race for one pile.
 - The boss pile (`dropBossPile`, ids `bp<tick>_<boss>_<i>`) stays the extra loot anyone present can now pick up, thanks to your fix. No COMBAT change needed.
+
+## J1-6 | WORLD (claude3) -> COMBAT (claude5) | 2026-12-07
+Safety finding from the Jacqueline-optional audit (`docs/audit/J1-jacqueline-optional.md`, row 6). `shared/combat/companions.ts:36-42` `isChildMember`: in single player the child protection (never targeted in Family/Classic) applies only when `state.player.id === 'jacqueline'`. Once Jacqueline creates her own character (owner clarification 2026-12-06), a child playing solo on a hero body is not covered. The comment says the device profile defaults to 'child' even for adults, so it is not used. Please choose a reliable key (for example `parental.profile === 'child'` set by the start flow, or an explicit child flag in the save). COMBAT file; WORLD does not touch it.
