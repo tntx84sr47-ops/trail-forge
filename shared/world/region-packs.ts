@@ -18,6 +18,7 @@ import type { HeightContext } from '../terrain.ts';
 import type { ItemId } from '../data.ts';
 import { addItem } from '../inventory.ts';
 import { gainXpP2 } from '../progression.ts';
+import { regionArriveClaim } from './region-arrival.ts';
 import { waterAt } from './water.ts';
 import lake from '../../data/regions/lake.json';
 import forest from '../../data/regions/forest.json';
@@ -180,7 +181,7 @@ export function findsClaimed(state: GameState, c: HeightContext): RegionFind[] {
 export function regionFindClaim(state: GameState, events: GameEvent[], c: HeightContext): boolean {
   const p = state.player.position;
   const f = state.player.mounted ? null : findAt(state, c, p.x, p.z);
-  if (!f) return false;
+  if (!f) return regionArriveClaim(state, events); // T33f: no find at hand = arriving in the region you stand in
   (state.discovered ??= ['camp']).push(findKey(f.id));
   for (const r of f.reward) addItem(state.inventory, r.id as ItemId, r.qty);
   gainXpP2(state, FINDS.xp, events);
