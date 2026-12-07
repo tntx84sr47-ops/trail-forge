@@ -2209,7 +2209,7 @@ S-2b38925	S-2b38925	2026-12-07	LEAD	coord/HANDOFF.md:2400	Market/Exchange empty 
 S-c62c33c	S-c62c33c	2026-12-07	LEAD	coord/HANDOFF.md:2400	Craft tab strip scrolls sideways, cut-off \"Buildings\" tab hints nothing — add fade/arrow
 S-d80cc8d	S-d80cc8d	2026-12-07	LEAD	coord/HANDOFF.md:2400	Backpack paper-doll slots: bigger tap targets on 844x390
 S-f03bb48	S-3d46adf	2026-12-07	LEAD	coord/HANDOFF.md:2400	same tile treatment for Settings
-S-b505883	S-b505883	2026-12-07	LEAD	coord/HANDOFF.md:2400	one shared window header (title + ✕) component
+S-b505883	S-69ed675	2026-12-07	LEAD	coord/HANDOFF.md:2400	one shared window header (title + ✕) component
 S-381b8e5	S-381b8e5	2026-12-07	WORLD	coord/HANDOFF.md:2401	audio owner: a short region sting / ambience bed from the pack `bed` + `music` fields when the card shows
 S-4b35df1	S-4b35df1	2026-12-07	WORLD	coord/HANDOFF.md:2401	weather owner: the pack `weather` weights per region
 S-55764ba	S-55764ba	2026-12-07	WORLD	coord/HANDOFF.md:2401	album owner: the first-arrival card could add a page "We reached the Old pinewood"
@@ -2391,3 +2391,7 @@ S-dd805f7	S-dd805f7	2026-12-07	WORLD	coord/HANDOFF.md:2419	ITEMS: move R3b (±3 
 S-3b0edc3	S-3b0edc3	2026-12-07	WORLD	coord/HANDOFF.md:2419	WORLD next: quest sites, region finds/props, trees (3 m) and travel posts into the protection set + restore-tiles function
 S-98642e5	S-98642e5	2026-12-07	WORLD	coord/HANDOFF.md:2419	COMBAT: only the world's family may send 'earthwork' in a room
 S-5dc3eee	S-5dc3eee	2026-12-07	WORLD	coord/HANDOFF.md:2419	Grok: per-world "Earthworks" toggle in world settings
+S-69ed675	S-69ed675	2026-12-07	LEAD	coord/HANDOFF.md:2421	one shared window header component (title + ✕)
+S-300c583	S-300c583	2026-12-07	LEAD	coord/HANDOFF.md:2421	bag window pass next
+S-9128f30	S-9128f30	2026-12-07	LEAD	coord/HANDOFF.md:2421	Settings as tiles
+S-7108d3f	S-7108d3f	2026-12-07	LEAD	coord/HANDOFF.md:2421	restore button: test on a throwaway room when the owner can run Actions (proxy blocks dispatch from sessions)
