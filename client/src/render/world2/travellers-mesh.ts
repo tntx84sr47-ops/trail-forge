@@ -5,10 +5,10 @@
  */
 import * as THREE from 'three';
 import type { Game, NpcState } from '@shared/types.ts';
-import { travellerPlans, travellerAt, travellerWhen, type TravellerClip, type TravellerPose } from '@shared/world/travellers.ts';
+import { travellerPartners, travellerPlans, travellerAt, travellerWhen, type TravellerClip, type TravellerPose } from '@shared/world/travellers.ts';
 import { createVillager } from '../../actors/npc-look';
 import { npcLife } from '../../actors/npc-life';
-import { turnToward } from '../../actors/npc-style';
+import { turnToward, villagerScene } from '../../actors/npc-style';
 import type { Poser } from '../../actors/pose';
 import { roadsideCtx } from './roadside-mesh';
 
@@ -23,6 +23,9 @@ export class TravellerView {
   readonly stats: {
     plans: number;
     shown: number;
+    /** WQ4 A9: lanterns lit (night) and travellers looking at a passing one, among the drawn figures. */
+    lit?: number;
+    passing?: number;
     poses: TravellerPose[];
     /** QA / e2e: a world time when traveller i is stopped with this clip at a sight ('rs:') or a village. */
     when?: (i: number, clip: TravellerClip, at?: string) => number | null;
@@ -32,6 +35,9 @@ export class TravellerView {
   private pack = new THREE.MeshStandardMaterial({ color: 0x6b5a3a, roughness: 1 });
   private roll = new THREE.MeshStandardMaterial({ color: 0x4f6b4a, roughness: 1 });
   private wood = new THREE.MeshStandardMaterial({ color: 0x7a5530, roughness: 0.95 });
+  // WQ4 A9: a lantern on the staff after dusk — emissive only (no extra light: no GPU cost on the phone)
+  private glow = new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb340, emissiveIntensity: 3, roughness: 0.4 });
+  private iron = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.7, metalness: 0.4 });
 
   update(game: Game, dt: number): void {
     const c = roadsideCtx(game);
@@ -44,6 +50,9 @@ export class TravellerView {
     const poses = plans.map((q) => travellerAt(q, t));
     this.stats.poses = poses;
     const keep = new Set<string>();
+    const partners = travellerPartners(poses);
+    const night = villagerScene().night;
+    let lit = 0, passing = 0;
     for (const [i, pose] of poses.entries()) {
       if (Math.hypot(pose.x - p.x, pose.z - p.z) > TRAVELLER_DRAW_M) continue;
       keep.add(pose.id);
@@ -65,10 +74,18 @@ export class TravellerView {
       if (poser) {
         poser.setAnim(pose.clip);
         poser.update(Math.min(dt, 0.1));
-        npcLife(m, { x: pose.x, z: pose.z, yaw: pose.yaw, role: plan.elder ? 'elder' : 'adult', profession: 'villager', anim: pose.clip } as never, pose.clip, dt, p);
+        // A9: a traveller passing another looks at them (and, standing or sitting, waves) instead of at you
+        const other = partners[i];
+        if (other) passing++;
+        npcLife(m, { x: pose.x, z: pose.z, yaw: pose.yaw, role: plan.elder ? 'elder' : 'adult', profession: 'villager', anim: pose.clip } as never, pose.clip, dt, other ? { x: other.x, z: other.z } : p);
       }
       const staff = m.getObjectByName('trav-staff');
       if (staff) staff.visible = pose.clip !== 'sit';
+      const lamp = m.getObjectByName('trav-lantern');
+      if (lamp) {
+        lamp.visible = night && pose.clip !== 'sit';
+        if (lamp.visible) lit++;
+      }
     }
     for (const [id, m] of this.figs) {
       if (keep.has(id)) continue;
@@ -76,6 +93,8 @@ export class TravellerView {
       this.figs.delete(id);
     }
     this.stats.shown = this.figs.size;
+    this.stats.lit = lit;
+    this.stats.passing = passing;
   }
 
   /** A bundle with a rolled blanket on the back and a staff in hand: reads as "on the road", not "lives here". */
@@ -90,6 +109,21 @@ export class TravellerView {
     back.add(bag, bed);
     const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 1.6, 6), this.wood);
     staff.name = 'trav-staff';
+    const lamp = new THREE.Group();
+    lamp.name = 'trav-lantern';
+    // an open lantern: iron cap and base, the flame between them, a hook up to the staff head
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.06, 6), this.iron);
+    cap.position.y = 0.1;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.025, 6), this.iron);
+    base.position.y = -0.08;
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), this.glow);
+    flame.scale.y = 1.3;
+    const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 4), this.iron);
+    hook.position.y = 0.17;
+    lamp.add(hook, cap, flame, base);
+    lamp.position.set(0.32, 1.5, 0.3);
+    lamp.visible = false;
+    m.add(lamp);
     staff.position.set(0.32, 0.8, 0.18);
     m.add(staff);
   }
