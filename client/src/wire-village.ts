@@ -52,6 +52,9 @@ const MAX_EXTRAS = 3;
 const LITE_CALLS = 1;
 const LITE_MAX = 8;
 const CALL_CEILING = 135;
+/** LEAD: villagers always shown regardless of the ceiling (nearest first): real rig / lite rig. */
+const REAL_MIN = 4;
+const LITE_MIN = 8;
 
 const roleFor = (job: Activity): NpcState['role'] => (job === 'trade' ? 'trader' : job === 'feed_horse' || job === 'feed_chickens' ? 'rancher' : job === 'chase' ? 'child' : job === 'sit_fire' ? 'elder' : 'migrant');
 
@@ -200,7 +203,9 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       const perActor = ctx.lite ? LITE_CALLS : REAL_CALLS;
       const allowed = Math.max(0, Math.min(ctx.lite ? LITE_MAX : MAX_EXTRAS, Math.floor((CALL_CEILING - Math.max(0, lastCalls - probeCalls)) / perActor)));
       // ==== LEAD begin ==== stable budget: no villager flicker (see actors/npc-budget.ts)
-      const keepN = budget.step(allowed, dt);
+      // The 135-call ceiling dates from when a whole frame was ~100 calls; today it is 270+ so `allowed` was 0 and villages stood empty,
+      // with villagers popping in only when the camera looked at the sky. The nearest few are ALWAYS shown (cost: ~12 calls each, 1 for the lite rig).
+      const keepN = budget.step(Math.max(allowed, ctx.lite ? LITE_MIN : REAL_MIN), dt);
       const shownViews = views.filter((v) => v.shown);
       const keep = nearestKeep(shownViews.map((v) => ({ x: v.g.position.x, z: v.g.position.z })), p.x, p.z, keepN);
       let n = 0;
