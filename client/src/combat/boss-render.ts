@@ -25,6 +25,7 @@ import { showCaptureHint, showJacHint } from './capture-hints';
 import { TurnTip } from './turn-tip';
 import { DodgePraise } from './dodge-praise';
 import { BehaviourCues, cueOf } from './behaviour-cues';
+import { PoiseChip } from './poise-chip';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
@@ -76,7 +77,8 @@ export class BossRender {
   private readonly turnTip = new TurnTip();
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
-  private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep)
+  private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
+  private readonly poise = new PoiseChip(); // CQ3-4 hammer poise count
   /** B1 K11: name card, entrance roar and boss music by phase (existing A3 tracks through a3-music BossMusic). */
   private readonly enc = new Encounters();
   private readonly music = new BossMusic();
@@ -273,6 +275,7 @@ export class BossRender {
     this.fireRing.update(state);
     this.sling.update(state, cam, dt);
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
+    this.poise.update(state, getLocale() === 'ru');
     this.dodge.tick(dt);
     this.cues.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
@@ -310,6 +313,7 @@ export class BossRender {
     this.fireRing.dispose();
     this.sling.dispose();
     this.weaponChip.dispose();
+    this.poise.dispose();
     this.tele.dispose();
     this.root.removeFromParent();
   }

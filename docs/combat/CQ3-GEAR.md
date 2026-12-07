@@ -82,5 +82,9 @@ Before, every tool swung the same: 0.6 s, 2.6 m, 120°. Only the damage number d
 - **Solo it is not an upgrade.** 30 s on boss_tinnik: axe 1210 damage, hammer with 3 breaks 943 (tests/cq3-poise.test.ts).
 - **Its value is the party:** while the boss staggers, the others' axes, bows and slings count double.
 - State: `BossState.poise {n, at, cd}` (plain JSON, saved with the boss). `breakBoss()` in bosses.ts, called from strike.ts.
-- **e2e** `tests/e2e/cq3-hammer-poise.spec.ts`: six real Strike taps with the hammer stagger Breakwood.
-  - Shot `docs/shots/cq3-hammer-poise-956x440.png`: Breakwood behind the hero, its name card, the hammer chip. The stagger itself is asserted from game state, not read off the picture.
+- **The player sees it** (client/src/combat/poise-chip.ts, behaviour-cues.ts):
+  - a chip centred above the chapter strip counts the blows: `Poise ●●●○○○` / `Стойка ●●●○○○`, then `Poise — steadying` during the rest;
+  - the banner calls `Poise broken — everyone hit it now!` / `Стойка пробита — бейте все вместе!`.
+- **e2e** `tests/e2e/cq3-hammer-poise.spec.ts`: six real Strike taps with the hammer break Tinnik's poise. The chip counts 1→5, then the banner line shows.
+  - Shot `docs/shots/cq3-hammer-poise-956x440.png`: the banner line, the `Poise — steadying` chip, Tinnik behind a tree.
+  - Breakwood was dropped from the e2e because it staggers itself on trees.
