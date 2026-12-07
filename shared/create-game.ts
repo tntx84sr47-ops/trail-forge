@@ -63,7 +63,7 @@ import { forwardOf, rightOf, wishFromInput } from './math.ts';
 import { createHeightContext, hash } from './terrain.ts';
 import { createRng } from './rng.ts';
 import { seasonFor, photoTarget } from './seasons.ts';
-import { advanceSkyClock, nextWorldWeather, WEATHER_INTERVAL_SECONDS } from './world-climate.ts';
+import { advanceSkyClock, normalizeSkyClock, nextWorldWeather, WEATHER_INTERVAL_SECONDS } from './world-climate.ts';
 import { traderQuote, traderSold } from './economy.ts'; // ==== ITEMS ==== E12
 import { saveErrorKey } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import { sgEffect, sgStamina } from './sidegrade.ts'; // ==== ITEMS ==== I5b
@@ -221,6 +221,7 @@ const FAMILY_CAPTURE_TOOLS: ItemId[] = ['dart_rifle', 'net_gun', 'lasso'];
 const HIRE_WORK_PERIOD = 6;
 
 export function createGame(opts: CreateGameOpts = {}): Game {
+  const skyClock = normalizeSkyClock(opts.skyClock);
   const seed = opts.seed ?? 42;
   let mapId: MapId = opts.mapId ?? 'moontrail';
   const worldV: 1 | 2 = opts.worldV === 2 ? 2 : 1;
@@ -1232,7 +1233,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.rainbowT = state.mapId === 'florida' ? 18 : 12;
       }
       state.wind = 0.25 + Math.sin(state.timeOfDay * 6) * 0.2 + (state.weather === 'storm' ? 0.35 : 0);
-      state.timeOfDay = advanceSkyClock(state.timeOfDay, dt);
+      state.timeOfDay = advanceSkyClock(state.timeOfDay, dt, skyClock);
       if (state.rainbowT > 0) state.rainbowT = Math.max(0, state.rainbowT - dt);
       }
 
