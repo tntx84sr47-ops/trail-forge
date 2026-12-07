@@ -29,6 +29,7 @@ import {
 } from './horse-life.ts';
 import { stableGate, stables, stabledHorses } from './stables.ts';
 import { acct } from '../market.ts';
+import { healthOf } from './horse-care.ts';
 import { woBoxPut } from '../contracts.ts';
 
 export type { Pregnancy };
@@ -71,7 +72,8 @@ export function pregnancyOf(state: GameState, mareId: string): Pregnancy | undef
 function careLow(state: GameState, h: HorseState): boolean {
   const c = horseIdentity(state, h).care;
   const food = ((h.hunger ?? 100) / Math.max(1, h.maxHunger ?? 100)) * 100;
-  return Math.min(food, c.water, c.groom, c.rest) < BREED.careMin;
+  // H6a: a hurt horse is not bred until it has healed
+  return Math.min(food, c.water, c.groom, c.rest, healthOf(h) * 100) < BREED.careMin;
 }
 
 /** Why `mare` × `sire` cannot breed now (null = they can). */

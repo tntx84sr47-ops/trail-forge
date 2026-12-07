@@ -11,6 +11,7 @@
 import type { GameEvent, GameState, HorseState } from '../types.ts';
 import { DAY_SEC } from '../building.ts';
 import { ARCHETYPES, horseAgeYears, horseIdentity, horseLife, horseStage, type HorseStage, type TrainRec } from './horse-life.ts';
+import { hoofStaminaK } from './horse-care.ts';
 
 export type { TrainRec };
 export type HorseSkill = 'speed' | 'stamina' | 'calm';
@@ -53,7 +54,8 @@ export function horseTrainSpeedMul(state: GameState): number {
 /** Stamina pool of a horse from its breed and stamina skill. */
 export function horseStaminaMax(state: GameState, h: HorseState): number {
   const id = horseIdentity(state, h);
-  return Math.round(TRAIN.baseStamina * ARCHETYPES[id.arch].stamina * (1 + TRAIN.staminaBonus * horseTrain(state, h).stamina));
+  // H6a: worn hooves shrink the pool until the farrier has been
+  return Math.round(TRAIN.baseStamina * ARCHETYPES[id.arch].stamina * (1 + TRAIN.staminaBonus * horseTrain(state, h).stamina) * hoofStaminaK(state, h.id));
 }
 
 /** Care decay factor of a horse (calm horses keep better). */

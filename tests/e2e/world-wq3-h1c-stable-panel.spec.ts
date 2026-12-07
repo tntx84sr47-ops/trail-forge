@@ -48,7 +48,7 @@ test('stable panel: chip at the gate, lead in, take out', async () => {
   await expect(sheet.locator(`[data-horse="${r!.horse}"]`)).toBeVisible({ timeout: 5000 });
   const stable = await page.evaluate((id: string) => (window as any).__tf.state.horseLife.ids[id].stable, r!.horse);
   expect(stable).toBe(r!.s.id);
-  await expect(sheet.locator(`[data-horse="${r!.horse}"] .tf-stable-bar`)).toHaveCount(4);
+  await expect(sheet.locator(`[data-horse="${r!.horse}"] .tf-stable-bar`)).toHaveCount(6); // 4 care bars + H6a health, hooves
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'docs/shots/world-wq3-h1c-stable-panel-956x440.png' });
   await sheet.locator(`[data-st="out"][data-id="${r!.horse}"]`).tap();

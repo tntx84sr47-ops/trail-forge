@@ -207,6 +207,7 @@ import { tickHorseTrain } from './world/horse-train.ts'; // WQ3 H2b horses learn
 import { breedHorses, tickHorseBreed } from './world/horse-breed.ts'; // WQ3 H3 breeding, foals
 import { horseMarketCommand } from './world/horse-market.ts'; // WQ3 H4a horse market
 import { horseLead, tickHorseLead } from './world/horse-lead.ts'; // WQ3 H5a lead a string of horses
+import { horseCare, tickHorseCare } from './world/horse-care.ts'; // WQ3 H6a vet + farrier
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
 // ==== WORLD end ====
 
@@ -1598,6 +1599,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (isHost) tickHorseAa(state, dt, heightAt);
       if (isHost) { tickHorseLife(state, dt); tickStables(state, dt, { heightAt, waterLevel }); tickHorseTrust(state, dt, pending); tickHorseTrain(state, dt, pending); tickHorseBreed(state, pending, heightAt); } // ==== WORLD ==== WQ3 H1a/H1b: identities, owners, herds, care, stables
       if (P) tickHorseLead(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H5a each member's string of horses follows them
+      if (isHost) tickHorseCare(state, dt); // ==== WORLD ==== WQ3 H6a hooves wear on rides, stabled horses heal
       // ==== GROK:horseAa end ====
 
       }
@@ -2193,6 +2195,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding
       if (cmd.type === 'horseList' || cmd.type === 'horseUnlist' || cmd.type === 'horseBuy' || cmd.type === 'horseStud') return horseMarketCommand(state, pending, cmd); // ==== WORLD ==== WQ3 H4a
       if (cmd.type === 'horseLead') return horseLead(state, pending, cmd); // ==== WORLD ==== WQ3 H5a
+      if (cmd.type === 'horseCare') return horseCare(state, pending, cmd); // ==== WORLD ==== WQ3 H6a
       switch (cmd.type) {
         case 'move':
           walkDriven = false;
