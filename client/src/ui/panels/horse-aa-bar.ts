@@ -29,6 +29,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
   bar.className = 'tf-horse-aa';
   bar.hidden = true;
   bar.innerHTML = `
+    <button type="button" data-ha="toggle" class="tf-horse-aa-toggle"></button>
     <div class="tf-horse-aa-vitals" data-ha="vitals" hidden>
       <span data-ha="hp-label"></span>
       <div class="tf-horse-aa-hp"><i data-ha="hp-fill"></i></div>
@@ -46,7 +47,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
     <button type="button" data-ha="dash"></button>
     <button type="button" data-ha="feed"></button>
     <button type="button" data-ha="bag"></button>
-    <button type="button" data-ha="dismiss" title="x">✕</button>`;
+    <button type="button" data-ha="dismiss" title="x">🏠</button>`;
   root.appendChild(bar);
   const bSum = bar.querySelector('[data-ha="summon"]') as HTMLButtonElement;
   const bRide = bar.querySelector('[data-ha="ride"]') as HTMLButtonElement;
@@ -72,6 +73,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
     e.stopPropagation();
     const g = getGame();
     const act = btn.dataset.ha;
+    if (act === 'toggle') { expanded = !expanded; sig = ''; return; } // LEAD (owner: cluttered screen): the bar folds to one chip
     if (act === 'summon') g.command({ type: 'callHorse' });
     else if (act === 'ride') {
       if (g.state.player.mounted) g.command({ type: 'dismount' });
@@ -93,6 +95,9 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
   });
 
   let sig = '';
+  let expanded = false; // LEAD: on foot the mount bar is one small chip until tapped; riding opens it
+  const bToggle = bar.querySelector('[data-ha="toggle"]') as HTMLButtonElement;
+  const bHome = bar.querySelector('[data-ha="dismiss"]') as HTMLButtonElement;
   return {
     update(g) {
       if (g.state.panel || g.state.dialog) {
@@ -130,6 +135,15 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         return;
       }
       bar.hidden = false;
+      { // ==== LEAD ==== fold on foot; label the "send home" button (the old ✕ read as "close the bar" and sent the horse away)
+        const folded = !mounted && !expanded;
+        bar.classList.toggle('folded', folded);
+        bToggle.textContent = folded ? L('🐴 Конь', '🐴 Horse') : '▾';
+        bToggle.setAttribute('aria-label', folded ? L('Показать управление конём', 'Show horse controls') : L('Свернуть', 'Fold'));
+        bHome.title = L('Отправить коня домой', 'Send the horse home');
+        bHome.setAttribute('aria-label', bHome.title);
+        if (folded) bagSheet.setOpen(false);
+      }
       bagSheet.update(g);
       const dash = canHorseDash(g.state);
       const hp = Math.max(0, h.hp ?? AA_HORSE.maxHp);

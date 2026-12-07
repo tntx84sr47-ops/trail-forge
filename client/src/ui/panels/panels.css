@@ -2385,3 +2385,9 @@ html[data-input="pad"] #padHint.on { display: block; }
 
 /* LEAD (owner 2026-12-07): a window that covers the stat bars / coin chip / top buttons hides them while it is open (hud-clear.ts decides) */
 #hud.hud-under .topbar, #hud.hud-under .top-actions, #hud.hud-under .top-actions * { visibility: hidden !important; pointer-events: none !important; }
+
+/* LEAD (owner 2026-12-07 "cluttered, unintuitive"): on foot the mount bar is one chip; tap it for the controls; riding opens it */
+.tf-horse-aa.folded { padding: 0; background: none; border: 0; box-shadow: none; }
+.tf-horse-aa.folded > :not(.tf-horse-aa-toggle) { display: none !important; }
+.tf-horse-aa .tf-horse-aa-toggle { min-width: 44px; }
+.tf-horse-aa.folded .tf-horse-aa-toggle { min-width: 96px; background: rgba(12, 16, 12, .72); border: 1px solid rgba(196, 161, 90, .45); }
