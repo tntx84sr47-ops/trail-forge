@@ -41,7 +41,7 @@ test('I-D3a: forge recipe picker — rivets with real taps (956x440, EN + RU)', 
   await tapSel(page, cdp, '#tf-shop-chip');
   await tapSel(page, cdp, '[data-ws="tab"][data-id^="forge:"]');
   await expect(page.locator('#tf-workshop h3')).toContainText('Forge');
-  await expect(page.locator('[data-ws="rec"]')).toHaveCount(3);
+  await expect(page.locator('[data-ws="rec"]')).toHaveCount(4); // + Horseshoes (I-E1)
   await tapSel(page, cdp, '[data-ws="rec"][data-id="craft_rivet"]');
   await expect(page.locator('[data-ws="rec"].on')).toHaveAttribute('data-id', 'craft_rivet');
   await expect(page.locator('[data-ws-recipe]')).toContainText('Rivets');

@@ -91,6 +91,7 @@ export const CODE_SINKS: Record<string, string> = {
   repair_kit: 'repair',
   arrow: 'the bow quiver in Hardcore (RANGED-1, shared/combat/bow-draw.ts)',
   blunt_arrow: 'the bow quiver in Classic (RANGED-1, shared/combat/bow-draw.ts)',
+  horseshoe: "shoeing your horse — horseCare {op:'shoe'} takes 4 (WORLD WQ3 H6c, shared/world/horse-care.ts)",
 };
 
 /** Items spent on gather-tool levels (data/balance.json gather.toolUpgradeCost, shared/tool-upgrade.ts): id → levels. */

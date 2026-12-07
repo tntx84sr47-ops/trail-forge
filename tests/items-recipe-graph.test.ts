@@ -50,7 +50,7 @@ describe('I6 recipe graph', () => {
     const bag: Record<string, number> = {};
     for (const r of g.state.inventory) bag[r.id] = (bag[r.id] ?? 0) + r.qty;
     expect(bag).toEqual(STARTER);
-    const src = ['shared', 'shared/combat'] // arrows are spent in shared/combat/bow-draw.ts (RANGED-1)
+    const src = ['shared', 'shared/combat', 'shared/world'] // arrows: shared/combat/bow-draw.ts (RANGED-1); horseshoes: shared/world/horse-care.ts (WORLD H6c)
       .flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(`${d}/${f}`, 'utf8')))
       .join('\n');
     for (const id of Object.keys(CODE_SINKS)) expect(src.includes(`'${id}'`), id).toBe(true);

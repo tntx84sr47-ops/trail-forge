@@ -778,6 +778,21 @@
     }
   },
   {
+    "id": "craft_horseshoe",
+    "output": "horseshoe",
+    "qty": 4,
+    "cost": {
+      "ingot": 1
+    },
+    "meta": {
+      "station": "furnace",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "materials"
+    }
+  },
+  {
     "id": "craft_waxed_boots",
     "output": "waxed_boots",
     "qty": 1,
