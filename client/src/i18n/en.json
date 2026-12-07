@@ -1880,5 +1880,9 @@
   "toast.loadout_preset_gather": "Set: Gather",
   "toast.loadout_preset_gather.kid": "Ready: Gather",
   "toast.loadout_preset_travel": "Set: Travel",
-  "toast.loadout_preset_travel.kid": "Ready: Travel"
+  "toast.loadout_preset_travel.kid": "Ready: Travel",
+  "story.skip_all": "Skip all ⏭",
+  "story.mode": "Story windows",
+  "story.mode_full": "Show",
+  "story.mode_skip": "Skip (except choices)"
 }

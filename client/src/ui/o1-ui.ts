@@ -5,6 +5,7 @@ import { PROFILE_IDS, type ProfileId } from '@shared/profiles.ts';
 import { t, getLocale } from '../i18n';
 import { canonWho, canonSpeakerName } from '../i18n/canon.ts';
 import { holdGate } from './input-hold.ts'; // LEAD (G1)
+import { currentStoryMode, recapPush, skipLoop } from './story-skip.ts'; // LEAD QUEST-UX-1 Q-A
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -49,7 +50,26 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
   const cmd = (c: Parameters<Game['command']>[0]): void => {
     getGame().command(c);
   };
+  /** Keep the card in the Recap (once) so skipping never loses the story. */
+  const recapCard = (c: { speaker: string; lines: string[]; idx: number }): void => {
+    const w = lineWho(c);
+    recapPush(`o1:${c.lines[0]}`, c.lines.map((k) => ({ who: w.name, text: t(k) })));
+  };
+  /** Skip all: skip this card and every one chained behind it; stops at a card with choices (never skipped). */
+  const skipAll = (game: Game): number =>
+    skipLoop(() => {
+      const c = game.state.story.card;
+      if (!c || !drives(game.state, c) || c.choices.length) return null;
+      recapCard(c);
+      const key = `${c.speaker}|${c.lines[0]}|${c.idx}`;
+      game.command({ type: 'storySkip' });
+      return key;
+    });
   card.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-story="skipall"]')) {
+      skipAll(getGame());
+      return;
+    }
     const skip = (e.target as HTMLElement).closest('[data-story="skip"]');
     if (skip) {
       cmd({ type: 'storySkip' });
@@ -72,6 +92,12 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
       if (!st) return;
       const me = game.state.player.position;
       const c = st.card && (drives(game.state, st.card) || Math.hypot(st.card.at.x - me.x, st.card.at.z - me.z) < CARD_WATCH_R) ? st.card : null;
+      if (c && drives(game.state, c) && !c.choices.length && currentStoryMode() === 'skip' && skipAll(game) > 0) { // LEAD QUEST-UX-1: Story mode "skip"
+        if (!card.hidden) card.hidden = true;
+        cardSig = '';
+        return;
+      }
+      if (c && drives(game.state, c)) recapCard(c); // shown cards are kept in the Recap too (deduplicated)
       if (!c || !hold.mayOpen(card.hidden, game.state)) { // LEAD (G1): never pops up under a held Fire / aim
         if (!card.hidden) card.hidden = true;
         cardSig = '';
@@ -89,7 +115,7 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
               ? ''
               : `<span class="sc-next">${last ? '✓' : t('story.continue')} ▸</span>`;
           const skipBtn = canSkip
-            ? `<button type="button" class="sc-skip" data-story="skip">${esc(t('story.skip'))}</button>`
+            ? `<button type="button" class="sc-skip" data-story="skip">${esc(t('story.skip'))}</button>${c.choices.length ? '' : `<button type="button" class="sc-skip sc-skipall" data-story="skipall">${esc(t('story.skip_all'))}</button>`}`
             : '';
           card.innerHTML = `<div class="sc-who"><span class="sc-ico">${lineWho(c).icon}</span><b>${esc(lineWho(c).name)}</b><i>${c.idx + 1}/${c.lines.length}</i></div><p class="sc-text">${esc(t(c.lines[c.idx]!))}</p><div class="sc-foot">${choices}${next}${skipBtn}</div>`;
           card.classList.toggle('watch', !mine);

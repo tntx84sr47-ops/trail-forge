@@ -44,6 +44,7 @@ import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i1
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
 import { loadoutHtml, bindLoadout } from './loadout-ui.ts'; // ==== LEAD ==== loadout
+import { currentStoryMode, setStoryMode } from './story-skip.ts'; // ==== LEAD ==== QUEST-UX-1
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
@@ -2682,6 +2683,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <label class="row">Opacity <input id="cOp" type="range" min="35" max="100" value="${Math.round(c.opacity * 100)}"/></label>
         <label class="row"><input id="cLeft" type="checkbox" ${c.leftHand ? 'checked' : ''}/> Left-hand layout</label>
         <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
+        <label class="row"><input id="cStory" type="checkbox" ${currentStoryMode() === 'skip' ? 'checked' : ''}/> ${t('story.mode')}: ${t('story.mode_skip')}</label> <!-- ==== LEAD ==== QUEST-UX-1 -->
         <label class="row"><input id="cEdit" type="checkbox" ${layoutEdit ? 'checked' : ''}/> Layout editor (drag buttons)</label>
         <label class="row ui-scale-row">${t('keys.uiscale')} <input id="cUi" type="range" min="70" max="160" value="${Math.round(loadUiScale() * 100)}"/></label> <!-- ==== LEAD ==== -->
         <button type="button" id="cKeys">⌨ ${t('keys.open')}</button> <!-- ==== LEAD ==== -->
@@ -2723,6 +2725,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         game.command({ type: 'setControls', leftHand: (e.target as HTMLInputElement).checked });
         persist();
       });
+      panelEl.querySelector('#cStory')?.addEventListener('change', (e) => setStoryMode((e.target as HTMLInputElement).checked ? 'skip' : 'full')); // ==== LEAD ====
       panelEl.querySelector('#cAuto')?.addEventListener('change', (e) => {
         game.command({ type: 'setControls', autoCam: (e.target as HTMLInputElement).checked });
         persist();
