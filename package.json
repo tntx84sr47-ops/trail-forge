@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Wild Trail — live-capture game (RU/EN) with Moontrail Preserve, Trailstead homestead and a multiplayer Shared World",
   "scripts": {
+    "suggestions": "node scripts/suggestions-map.mjs",
     "dev": "vite",
     "build": "npx tsc --noEmit && npx vitest run && vite build && node scripts/stage-client-game.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 3847",
