@@ -1,0 +1,27 @@
+date	id	status	by	target	note
+2026-12-07	S-6d81b25	next		LEAD	01 LEAD pick: minimap tap never runs — verify, fix
+2026-12-07	S-cf11b80	next		LEAD	02 LEAD pick: chips over vitals at 956x440
+2026-12-07	S-9dcbfb5	next		LEAD	03 LEAD pick: companion lost on re-open (save)
+2026-12-07	S-04265d0	next		LEAD	04 LEAD pick: fewer floating buttons
+2026-12-07	S-6b27e80	next		LEAD	05 LEAD pick: tips shown once, kept in save
+2026-12-07	S-0b39e72	next		ITEMS	06 LEAD pick: e1-market pack buy red on main
+2026-12-07	S-6df9835	next		ITEMS	07 LEAD pick: one non-violent weapon filter
+2026-12-07	S-fdae4b7	next		ITEMS	08 LEAD pick: broken gear visible
+2026-12-07	S-fe1c8bb	next		ITEMS	09 LEAD pick: parent cap on kid sales
+2026-12-07	S-7480564	next		ITEMS	10 LEAD pick: family goal bar
+2026-12-07	S-415d853	next		WORLD	11 LEAD pick: map tap -> walk, child mode
+2026-12-07	S-0bb4166	next		WORLD	12 LEAD pick: village under the lake (seed 7)
+2026-12-07	S-d4892d5	next		WORLD	13 LEAD pick: LOD hitches on phone
+2026-12-07	S-833d825	next		COMBAT	14 LEAD pick: amber ring = calming
+2026-12-07	S-e9a221b	next		COMBAT	15 LEAD pick: negative first dt hop
+2026-12-07	S-2007729	next		COMBAT	16 LEAD pick: well dodged line
+2026-12-07	S-455f725	next		Grok	17 LEAD pick: offline save slots
+2026-12-07	S-dec47ba	next		Grok	18 LEAD pick: Jacqueline at home hint
+2026-12-07	S-b7e4cd5	next		LIVEOPS	19 LEAD pick: family world invariants on server
+2026-12-07	S-af6846e	next		ART	20 LEAD pick: toddler icon-only plate
+2026-12-07	S-55997af	dup		WORLD	same as S-415d853
+2026-12-07	S-0d8a87a	rejected	LEAD		terse pointer, context lost (full line kept in archive.tsv)
+2026-12-07	S-54596db	rejected	LEAD		terse pointer, context lost (full line kept in archive.tsv)
+2026-12-07	S-4cb2722	rejected	LEAD		terse pointer, context lost (full line kept in archive.tsv)
+2026-12-07	S-509b2f0	rejected	LEAD		terse pointer, context lost (full line kept in archive.tsv)
+2026-12-07	S-2b28623	done	LEAD		8252d91d TF_TEST give with uid (G50)
