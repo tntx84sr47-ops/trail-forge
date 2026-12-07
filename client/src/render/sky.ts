@@ -13,7 +13,7 @@ export interface SkyRig {
   uniforms: Record<string, THREE.IUniform>;
   /** where the visible sun (or moon at night) is, 180 m from the camera */
   celestial: THREE.Vector3;
-  update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high' | 'ultra', weather?: 'clear' | 'rain' | 'storm' | 'fog'): void;
+  update(timeOfDay: number, cameraPos: THREE.Vector3, quality?: 'low' | 'medium' | 'high' | 'ultra', weather?: 'clear' | 'rain' | 'storm' | 'fog', localCloud?: number): void;
 }
 
 
@@ -274,11 +274,11 @@ export function createSky(scene: THREE.Scene): SkyRig {
     panoramaActive: () => (skyMat.uniforms.panoOn as { value: number }).value > 0.5,
     uniforms: skyMat.uniforms,
     celestial,
-    update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' | 'ultra' = 'high', weather = 'clear') {
+    update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' | 'ultra' = 'high', weather = 'clear', localCloud?: number) {
       const nowMs = performance.now();
       const wdt = lastWeatherAt ? Math.min(1, Math.max(0,(nowMs-lastWeatherAt)/1000)) : 0;
       lastWeatherAt=nowMs;
-      stormK=weatherApproach(stormK,weatherTarget(weather).cloud,wdt,12,22);
+      stormK=weatherApproach(stormK,localCloud??weatherTarget(weather).cloud,wdt,12,22);
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;
       const sx = Math.cos(angle) * sunDist;
