@@ -72,7 +72,11 @@ test('I-C1b: craft ✕ reachable, horse bar vs toasts, repair window (956x440)',
   await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'craftQueue', recipeId: 'craft_rope', qty: 1 }));
   await page.waitForSelector('.toast-stack > *', { timeout: 5_000 });
   const bar = await box(page, '#tf-horse-aa');
-  for (const t of await page.locator('.toast-stack > *').all()) expect(hit((await t.boundingBox())!, bar), 'toast vs horse bar').toBe(false);
+  // I-D7: read every toast box in ONE in-page pass — the stack re-renders, so separate Playwright calls could see a detached
+  // node (null box) and fail although nothing overlaps
+  const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast-stack > *')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }).filter((r) => r.width > 0 && r.height > 0));
+  expect(toasts.length, 'at least one toast on screen').toBeGreaterThan(0);
+  for (const tb of toasts) expect(hit(tb, bar), 'toast vs horse bar').toBe(false);
   await page.screenshot({ path: 'docs/shots/items-ic1b-horse-toast-956x440.png' });
 
   // 3) Repair window from the bag card.
