@@ -105,6 +105,7 @@ import { mountHorseLeadUi } from './ui/panels/horse-lead-ui'; // ==== WORLD ====
 import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 H5a
 import { BoatView } from './render/world2/boats-mesh'; // ==== WORLD ==== WQ3 B1
 import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
+import { RoadsideView } from './render/world2/roadside-mesh'; import { mountRoadsideUi } from './ui/panels/roadside-ui'; // ==== WORLD ==== WQ4 A2
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
@@ -408,6 +409,7 @@ const horseLeadUi = mountHorseLeadUi(uiRoot, () => game); // ==== WORLD ==== WQ3
 const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unknown as { __tfRopes?: unknown }).__tfRopes = horseRopes.stats; // ==== WORLD ==== WQ3 H5a
 const boatView = new BoatView(); scene.add(boatView.group); (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
 const boatUi = mountBoatUi(uiRoot, () => game); // ==== WORLD ==== WQ3 B1 boat chips
+const roadsideView = new RoadsideView(); scene.add(roadsideView.group); (window as unknown as { __tfRoadside?: unknown }).__tfRoadside = roadsideView.stats; const roadsideUi = mountRoadsideUi(uiRoot, () => game); // ==== WORLD ==== WQ4 A2
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
 const wallChunks = new WallChunks(); scene.add(wallChunks.group); (window as unknown as { __tfWallChunks?: unknown }).__tfWallChunks = wallChunks.stats; // ==== WORLD ==== W-C3c
 let grass = createGrass(
@@ -1561,6 +1563,7 @@ function frame(now: number) {
   horseLeadUi.update(game); // ==== WORLD ==== WQ3 H5a
   horseRopes.update(game.state); // ==== WORLD ==== WQ3 H5a lead ropes
   boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
+  roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);

@@ -50,3 +50,15 @@ Regenerate the table with `WQ4_REPORT=1 npx vitest run tests/world-wq4-reach.tes
 
 - A small sight on the Meadow road around its empty 150 m stretch: a waymarker, a spring or a lookout. This is a WORLD follow-up.
 - If two v2 maps are wanted, let mapId choose the biome palette and the POI set, not only the name.
+
+## Update after WQ4 A2 (roadside sights, 2026-12-07)
+
+`shared/world/roadside.ts` places 31–33 sights along the v2 roads: a waymarker, plus a spring or a bench. Re-measured the same way:
+
+| world | targets | sights / km | longest empty stretch |
+|---|---|---|---|
+| v2 moontrail s7 | 112 | 18.5 | 50 m (to Ridge) |
+| v2 moontrail s42 | 114 | 20.6 | 30 m (to Meadow) |
+| v2 florida s7 | 112 | 18.5 | 50 m (to Ridge) |
+
+The v2 guard is now: longest empty stretch ≤ 120 m (it was 150–160 m before A2).
