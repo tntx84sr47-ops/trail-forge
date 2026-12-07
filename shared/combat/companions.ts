@@ -33,13 +33,30 @@ const PET_SKILLS: Record<string, number> = Object.fromEntries(
 /** Training level of a pet (skills in data/pets.json until a Pets training exists). */
 export const petLevel = (id: string): number => PET_SKILLS[id] ?? 0;
 
-/** Is member `pid` a child (child profile or Jacqueline in a room; playing Jacqueline in single player)? */
+/**
+ * Is member `pid` a child? A child profile or Jacqueline in a room; in single player, playing Jacqueline OR a child /
+ * toddler device profile on its own character (J1 audit #6: `setSoloBody`). `parental.profile` is not used: it defaults
+ * to 'child' even for adults.
+ */
 export function isChildMember(state: GameState, pid: string): boolean {
   const meta = state.players?.[pid];
   if (meta && (meta.profile === 'child' || meta.char === 'jacqueline')) return true;
-  // Single player: the child plays Jacqueline (the device profile defaults to 'child' even for adults, so it is not used).
-  if (pid === state.activeId && state.player.id === 'jacqueline') return true;
+  if (pid === state.activeId && (state.player.id === 'jacqueline' || (state.combat as SoloBody | undefined)?.kid === 1)) return true;
   return false;
+}
+
+type SoloBody = { kid?: 1 };
+/**
+ * J1 audit #6 (child safety without Jacqueline): the phone's chosen player (S1 device profile kind) tells single player
+ * whether a child plays — on any character. 'child' / 'toddler' → never targeted in Family / Classic; 'adult' / 'guest'
+ * clears it. null / undefined (unknown, or a network room: the server decides from the hub profile) changes nothing.
+ * The client re-applies it every frame, so a loaded save can never carry another player's flag.
+ */
+export function setSoloBody(state: GameState, kind: string | null | undefined): void {
+  if (kind == null) return;
+  const cs = ensureCombat(state) as SoloBody;
+  if (kind === 'child' || kind === 'toddler') cs.kid = 1;
+  else if (cs.kid !== undefined) delete cs.kid;
 }
 
 /** May a mob or boss pick / hit member `pid`? Never a child in Family / Classic. */
