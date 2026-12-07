@@ -20,6 +20,8 @@ const ROLLOUT = ['hammer', 'cloth_hat', 'hide_vest', 'hide_pants', 'leather_glov
 const IQ2_GEAR: Record<string, number> = { waxed_boots: 140, canvas_coat: 120, field_hat: 110, work_gloves: 130, canvas_pack: 150 };
 /** IQ3 stage 2: horse tack became graded, repairable instances (a deliberate addition to the durable set). */
 const IQ3_TACK: Record<string, number> = { pack_saddle: 160, horse_blanket: 120 };
+/** I-D3b: the bow became a graded, repairable instance (COMBAT heldGradeMul already reads its grade). Sling stays plain. */
+const ID3_RANGED: Record<string, number> = { bow: 100 };
 
 describe('I5 quality catalog (data-driven)', () => {
   it('validator: every quality entry is sane, craftable, durable, single-stack and never a firearm', () => {
@@ -36,11 +38,11 @@ describe('I5 quality catalog (data-driven)', () => {
       expect(isDurable(id), `${id} durable`).toBe(true);
       expect(RECIPES.some((r) => r.output === id), `${id} has a recipe`).toBe(true);
     }
-    expect([...QUALITY_GEAR].sort()).toEqual([...FIRST_SLICE, ...ROLLOUT, ...Object.keys(IQ2_GEAR), ...Object.keys(IQ3_TACK)].sort());
+    expect([...QUALITY_GEAR].sort()).toEqual([...FIRST_SLICE, ...ROLLOUT, ...Object.keys(IQ2_GEAR), ...Object.keys(IQ3_TACK), ...Object.keys(ID3_RANGED)].sort());
   });
 
   it('the durable set did not grow by accident: quality only on items that were already durable', () => {
-    for (const id of QUALITY_GEAR) expect(DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle' || id in IQ3_TACK, id).toBe(true);
+    for (const id of QUALITY_GEAR) expect(DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle' || id in IQ3_TACK || id in ID3_RANGED, id).toBe(true);
   });
 
   it('old behaviour pinned: base durability and the tier cap of every recipe are unchanged', () => {

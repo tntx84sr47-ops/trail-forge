@@ -220,6 +220,9 @@ export function wear(h: WearHolder, max: number, amount: number, item: string, e
   if (key) events.push({ type: 'toast', key, args: { item } });
 }
 
+/** I-D3b: hand-held items that live as graded instances — the starter tools plus graded tools without a starter (bow). */
+export const isHoldable = (id: string): boolean => DURABLE_TOOLS.has(id) || (QUALITY_GEAR.has(id) && !!(ITEMS[id as ItemId] as { tool?: boolean } | undefined)?.tool);
+
 /** The active instance of a hotbar tool, if the player equipped a crafted one. */
 export const toolInstance = (state: GameState, tool: string): InvStack | undefined =>
   state.inventory.find((r) => r.id === tool && r.eq === 1 && r.uid !== undefined);
@@ -366,6 +369,11 @@ export function craftOutput(state: GameState, r: Recipe, qty: number, seed: numb
     const g = dist ? rollGrade(dist, jobRoll(seed, job, i)) : 0;
     state.inventory.push({ id: r.output, qty: 1, g, dur: itemMax(r.output, g), uid: mintUid(state), by: state.activeId });
     if (q) events.push({ type: 'toast', key: 'toast.crafted_grade', args: { item: r.output, grade: g } });
+  }
+  // I-D3b: a graded hand-held item with no starter (bow) — the first crafted one becomes the held instance, so its grade counts
+  if (!DURABLE_TOOLS.has(r.output) && isHoldable(r.output) && !toolInstance(state, r.output)) {
+    const row = state.inventory.find((x) => x.id === r.output && x.uid !== undefined);
+    if (row) row.eq = 1;
   }
   state.craftSeq = (state.craftSeq ?? 0) + 1;
   learn();
@@ -653,7 +661,7 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
     }
     case 'equipTool': {
       const row = findUid(state.inventory, String(cmd.uid));
-      if (!row || !DURABLE_TOOLS.has(row.id)) return false;
+      if (!row || !isHoldable(row.id)) return false; // I-D3b: graded bow too
       for (const r of state.inventory) if (r.id === row.id && r.eq) delete r.eq;
       if (!cmd.off) {
         row.eq = 1;

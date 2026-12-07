@@ -97,7 +97,7 @@ test('loadout flow: craft a sling → chip → tap → in Ranged + in hand; a bo
   await expect(chip).toBeHidden();
 
   // a better bow arrives: nothing swaps by itself, the chip offers it
-  await page.evaluate(() => (window as any).__tf.state.inventory.push({ id: 'bow', qty: 1, uid: 'b1', g: 3, dur: 100 }));
+  await page.evaluate(() => (window as any).__tf.state.inventory.push({ id: 'bow', qty: 1, uid: 'b1', g: 3, dur: 150 }));
   await page.waitForTimeout(1200);
   r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex] } as any; });
   expect(r.hand).toBe('sling');
