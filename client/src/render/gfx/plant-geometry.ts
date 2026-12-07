@@ -38,14 +38,15 @@ const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
 const GOLDEN=2.399963229728653;
 
 /** 88 triangles: irregular radial clusters, dark interior and brighter new growth. */
-export function shrubGeometry(): THREE.BufferGeometry {
+export function shrubGeometry(variant: 0 | 1 | 2 = 0): THREE.BufferGeometry {
   const m=new PlantMesh();
   for(let i=0;i<22;i++){
-    const a=i*GOLDEN,r=.16+.25*((i*7%23)/22);
-    const y=-.20+.39*((i*13%23)/22);
+    const a=i*GOLDEN+variant*.73,r=(.16+.25*((i*7%23)/22))*[1,1.18,.82][variant]!;
+    const y=-.20+.39*((i*13%23)/22)*[1,.76,1.35][variant]!;
     const b=V(Math.cos(a)*r*.27,y-.10,Math.sin(a)*r*.27);
     const tip=V(Math.cos(a)*r,y+.20+(.07*Math.sin(i)),Math.sin(a)*r);
-    m.leaf(b,tip,.095+.035*(i%3),[0x527442,0x64884c,0x8ca25b,0x405f37][i%4]!);
+    const palette = [[0x527442,0x64884c,0x8ca25b,0x405f37],[0x6b7844,0x88944b,0xa5a961,0x53643a],[0x375e42,0x487a53,0x699360,0x294936]][variant]!;
+    m.leaf(b,tip,.095+.035*(i%3),palette[i%4]!);
   }
   return m.geometry();
 }
