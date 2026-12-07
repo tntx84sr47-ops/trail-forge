@@ -56,7 +56,7 @@ const roadNodes=new Map(world.trailGraph.nodes.map(n=>[n.id,n]));
 const roads=world.trailGraph.edges.map(e=>{const a=roadNodes.get(e.a)!,b=roadNodes.get(e.b)!;return [a.x,a.z,b.x,b.z] as const;});
 /** Cosmetic, deterministic clumps. Exact world-v2 road masks; conservative build and settlement clearance. */
 class GroundCover {
- readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();
+ readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
   for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.035,z=Math.sin(a)*.035;
@@ -84,11 +84,14 @@ class GroundCover {
     const y=game.heightAt(x,z);
     // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
     if((st.worldV!==2&&y<game.waterLevel+.35)||Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
-    const scale=.65+.6*cellRandom(ix,iz,k*7+2,st.seed);
-    d.position.set(x,y,z);d.rotation.set(0,cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2,0);d.scale.setScalar(scale);d.updateMatrix();this.mesh.setMatrixAt(n++,d.matrix);
+    const patch=cellRandom(Math.floor(ix/4),Math.floor(iz/4),31,st.seed);
+    const scale=.48+.55*cellRandom(ix,iz,k*7+2,st.seed)+.35*patch;
+    this.tint.setRGB(.76+.22*patch,.83+.17*patch,.67+.24*cellRandom(ix,iz,k*7+4,st.seed));
+    this.mesh.setColorAt(n,this.tint);
+    d.position.set(x,y,z);d.rotation.set(0,cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2,0);d.scale.set(scale*(.8+.4*patch),scale,scale*(.8+.4*patch));d.updateMatrix();this.mesh.setMatrixAt(n++,d.matrix);
    }
   }
-  this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;
+  this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;if(this.mesh.instanceColor)this.mesh.instanceColor.needsUpdate=true;
  }
  dispose(){this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();}
 }
