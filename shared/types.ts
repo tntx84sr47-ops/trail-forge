@@ -777,6 +777,8 @@ export interface Game {
 }
 
 export interface CreateGameOpts {
+  /** Deployment-owned sky timing; never a client command. */
+  skyClock?: Partial<import('./world-climate.ts').SkyClockSettings>;
   seed?: number;
   /** 1 = the original small map, 2 = the 2×2 km world of data/world-map.json (T-26, opt-in until it is complete). */
   worldV?: 1 | 2;
