@@ -5,6 +5,7 @@ import { BOSS_DEFS, BOSS_IDS, bossesOf, spawnBoss, hurtBoss, hitBossAt, tickBoss
 import { FAMILY_MIN_TELE, HARDCORE_MIN_TELE, ensureCombat, hitMobAt } from '../shared/combat/mobs.ts';
 import { signalsOf, ensureQuests, emitSignal } from '../shared/quests.ts';
 import art from '../data/art-manifest/bosses.json';
+import { bossRecipe, type BossId } from '../client/src/mobs/boss-recipes';
 
 const env = (g: Game) => ({ events: [] as GameEvent[], heightAt: g.heightAt });
 const arena = (g: Game) => {
@@ -16,8 +17,13 @@ describe('B1 stage 2: data', () => {
   it('15 bosses, same ids as the art manifest, attacks match the art, floors respected', () => {
     expect(BOSS_IDS).toHaveLength(15);
     expect(new Set(BOSS_IDS)).toEqual(new Set((art as { bosses: { id: string }[] }).bosses.map((b) => b.id)));
-    for (const a of (art as { bosses: { id: string; attacks: { id: string }[] }[] }).bosses)
-      expect(BOSS_DEFS[a.id]!.attacks.map((x) => x.id)).toEqual(a.attacks.map((x) => x.id));
+    const geometry = (x: { id: string; shape: string; radius: number; length: number; angle: number }) =>
+      ({ id: x.id, shape: x.shape, radius: x.radius, length: x.length, angle: x.angle });
+    for (const a of art.bosses) {
+      const expected = BOSS_DEFS[a.id]!.attacks.map(geometry);
+      expect(a.attacks.map(geometry), a.id + ' manifest').toEqual(expected);
+      expect(bossRecipe(a.id as BossId).attacks.map(geometry), a.id + ' renderer').toEqual(expected);
+    }
     for (const d of Object.values(BOSS_DEFS))
       for (const at of d.attacks) {
         expect(at.tele).toBeGreaterThanOrEqual(FAMILY_MIN_TELE);
