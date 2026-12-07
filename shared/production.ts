@@ -14,7 +14,7 @@ import { RECIPES, type ItemId } from './data.ts';
 import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
 import productionJson from '../data/production.json';
-import { siteCond, siteRepairCost, siteSpeedMul, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7
+import { crewFed, fedMul, siteCond, siteRepairCost, siteSpeedMul, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8
 
 export interface SiteKind {
   /** Default recipe (and the only one unless `recipes` lists more). */
@@ -320,7 +320,7 @@ export function tickJobs(state: GameState, env: Env): void {
     if (!si) continue;
     const vil = state.villages.find((x) => x.id === si.v)!;
     const crew = crewOf.get(site) ?? [];
-    const toolMul = siteSpeedMul(siteCond(p, site)); // I-E7: worn tools slow the crew (never below the floor)
+    const toolMul = siteSpeedMul(siteCond(p, site)) * fedMul(vil); // I-E7 worn tools, I-E8 a village out of food: slower, never stopped
     for (const [i, j] of jobs.entries()) {
       if (i >= si.spec.slots) {
         j.state = 'queued';
@@ -376,11 +376,12 @@ export function tickJobs(state: GameState, env: Env): void {
 export function jobView(state: GameState, pid: string, site: string) {
   const p = (state.market as { prod?: Prod } | undefined)?.prod;
   const si = siteInfo(state, site);
+  const vil = si ? state.villages.find((x) => x.id === si.v) : undefined; // I-E8
   const jobs = (p?.jobs ?? []).filter((j) => j.site === site);
   let ahead = 0; // seconds of work before a queued job gets a slot (rough: slot-less FIFO)
   const rows = jobs.map((j, i) => {
     const T = unitTime(j.recipe); // I-D3a: each job its own recipe
-    const rest = ((j.units - j.done) * T - (j.state === 'running' ? j.prog : 0)) / siteSpeedMul(siteCond(p, site)); // I-E7
+    const rest = ((j.units - j.done) * T - (j.state === 'running' ? j.prog : 0)) / (siteSpeedMul(siteCond(p, site)) * fedMul(vil)); // I-E7 / I-E8
     const eta = si && i >= si.spec.slots ? ahead / si.spec.slots + rest : rest;
     ahead += rest;
     return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe };
@@ -393,6 +394,8 @@ export function jobView(state: GameState, pid: string, site: string) {
     box: { ...(p?.box[pid]?.[site] ?? {}) },
     /** I-E7: tool condition, its speed factor and what a repair costs now. */
     tools: { cond: Math.round(siteCond(p, site)), mul: siteSpeedMul(siteCond(p, site)), repair: siteRepairCost(p, site) },
+    /** I-E8: is the village fed (food in stock)? An unfed crew works at ×fedMul. */
+    fed: { ok: crewFed(vil), mul: fedMul(vil) },
   };
 }
 
