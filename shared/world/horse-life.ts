@@ -78,6 +78,8 @@ export interface HorseLifeState {
   lead?: Record<string, string[]>;
   /** H6a hoof condition 0..100 per horse (missing = 100; shared/world/horse-care.ts). */
   hoof?: Record<string, number>;
+  /** H6b retired horses: horse id → the stable whose pasture it lives on (shared/world/horse-retire.ts). */
+  retired?: Record<string, { stable: string; day: number }>;
 }
 
 export interface StudRec {
@@ -372,6 +374,15 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
       mk.push({ horse: x.horse, seller: x.seller, price: Math.round(x.price), stable: x.stable, at: typeof x.at === 'number' && Number.isFinite(x.at) ? x.at : 0 });
     }
     if (mk.length) out.market = mk;
+  }
+  const rt = (raw as { retired?: unknown }).retired;
+  if (rt && typeof rt === 'object') {
+    const retired: Record<string, { stable: string; day: number }> = {};
+    for (const [k, v] of Object.entries(rt as Record<string, unknown>)) {
+      const x = v as { stable?: unknown; day?: unknown };
+      if (k.length <= 80 && x && typeof x.stable === 'string' && x.stable.length <= 80) retired[k] = { stable: x.stable, day: typeof x.day === 'number' && Number.isFinite(x.day) ? x.day : 0 };
+    }
+    if (Object.keys(retired).length) out.retired = retired;
   }
   const hf = (raw as { hoof?: unknown }).hoof;
   if (hf && typeof hf === 'object') {
