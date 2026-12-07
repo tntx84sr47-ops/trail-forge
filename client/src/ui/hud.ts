@@ -37,6 +37,7 @@ import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf 
 import { levelStats } from '@shared/balance.ts';
 import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
 import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items-ui.ts'; // ==== ITEMS ==== B4 + Grok bag sg
+import { craftQualityRow } from './panels/items-ui.ts'; // ==== ITEMS ==== I-E3
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
@@ -2363,7 +2364,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="cs-hero ${sel.can ? 'can' : ''} ${recipePicId(sel.r.id) ? 'pic' : ''}"><span>${ico(sel.icon)}</span>${recipePic(sel.r.id, 'cs-hpic')}</div>
       <h4 class="cs-title">${sel.name}${sel.r.qty > 1 ? ` <small>×${sel.r.qty}</small>` : ''}</h4>
       ${desc !== 'craft.desc.' + sel.out ? `<p class="cs-desc">${desc}</p>` : ''}
-      <ul class="cs-costs">${costRows}${stationRow}${laborRow}</ul>
+      <ul class="cs-costs">${costRows}${stationRow}${laborRow}${craftQualityRow(st, sel.r) /* ==== ITEMS ==== I-E3 */}</ul>
       <div class="cs-meta"><span>${fmt('craft.time', { s: Math.round(recipeTime(sel.r) * craftQty * 10) / 10 })}</span>${
         sel.r.qty > 0 ? `<span>${fmt('craft.makes', { n: outN })}</span>` : ''
       }</div>
@@ -2555,6 +2556,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const p = game.state.panel;
     root.classList.toggle('panel-open', p !== null);
     root.classList.toggle('cmap-open', p === 'craftmap');
+    root.classList.toggle('pause-open', p === 'pause'); // ==== LEAD ==== e2e audit: the top bar covered the pause ✕ at 844x390
     root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
     panelEl.dataset.hero = p === 'hero' ? '1' : '';
     panelEl.dataset.craft = p === 'craft' || p === 'blueprints' ? '1' : '';

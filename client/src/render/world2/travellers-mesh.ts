@@ -2,6 +2,7 @@
  * WQ4 A3 — road travellers drawn (shared/world/travellers.ts). The same villager figure as the village folk, with a
  * travel bundle on the back and a walking staff. They walk, drink at a spring, sit on a bench and rest in the far
  * village. Only the ones near the player get a figure (at most TRAVEL.max per world anyway); the rest cost nothing.
+ * W5b: some of them lead a pack horse (shared/world/pack-horses.ts), tied at the village rail while they rest.
  */
 import * as THREE from 'three';
 import type { Game, NpcState } from '@shared/types.ts';
@@ -11,6 +12,11 @@ import { npcLife } from '../../actors/npc-life';
 import { turnToward, villagerScene } from '../../actors/npc-style';
 import type { Poser } from '../../actors/pose';
 import { roadsideCtx } from './roadside-mesh';
+import { createHorseMesh } from '../../actors/fauna';
+import { faunaMotion } from '../../actors/animal-rig';
+import { updateFaunaClip } from '../../actors/glb-fauna';
+import { hasPackHorse, packHorseAt, type TieSpot } from '@shared/world/pack-horses.ts';
+import { HITCH, rails, railSlot } from '@shared/world/horse-hitch.ts';
 
 /** WQ4 A4: the traveller you are talking to turns to you (only while standing) until this clock (performance.now ms). */
 export const travellerFace: { id: string | null; until: number } = { id: null, until: 0 };
@@ -26,12 +32,16 @@ export class TravellerView {
     /** WQ4 A9: lanterns lit (night) and travellers looking at a passing one, among the drawn figures. */
     lit?: number;
     passing?: number;
+    /** W5b: pack horses drawn, and how many of them stand tied at a rail. */
+    horses?: number;
+    tied?: number;
     poses: TravellerPose[];
     /** QA / e2e: a world time when traveller i is stopped with this clip at a sight ('rs:') or a village. */
     when?: (i: number, clip: TravellerClip, at?: string) => number | null;
   } = { plans: 0, shown: 0, poses: [] };
   private plans: ReturnType<typeof travellerPlans> = [];
   private figs = new Map<string, THREE.Group>();
+  private packs = new Map<string, THREE.Group>();
   private pack = new THREE.MeshStandardMaterial({ color: 0x6b5a3a, roughness: 1 });
   private roll = new THREE.MeshStandardMaterial({ color: 0x4f6b4a, roughness: 1 });
   private wood = new THREE.MeshStandardMaterial({ color: 0x7a5530, roughness: 0.95 });
@@ -93,8 +103,50 @@ export class TravellerView {
       this.figs.delete(id);
     }
     this.stats.shown = this.figs.size;
+    this.updatePacks(game, plans, t, dt);
     this.stats.lit = lit;
     this.stats.passing = passing;
+  }
+
+  /** W5b: the pack horses of the drawn travellers, on the same clock; tied at the village rail during the rest. */
+  private updatePacks(game: Game, plans: ReturnType<typeof travellerPlans>, t: number, dt: number): void {
+    const st = game.state;
+    const p = st.player.position;
+    const tieAt = (vid: string): TieSpot | null => {
+      const r = rails(st).find((q) => q.id === `rail:${vid}`);
+      return r ? railSlot(r, HITCH.slots - 1) : null; // the far end of the rail: family horses fill it from the other
+    };
+    const keep = new Set<string>();
+    let tied = 0;
+    for (const [i, plan] of plans.entries()) {
+      if (!hasPackHorse(plan, i)) continue;
+      const h = packHorseAt(plan, t, tieAt);
+      const d = Math.hypot(h.x - p.x, h.z - p.z);
+      if (d > TRAVELLER_DRAW_M) continue;
+      keep.add(h.id);
+      let m = this.packs.get(h.id);
+      const fresh = !m;
+      if (!m) {
+        m = createHorseMesh();
+        m.name = h.id;
+        this.packs.set(h.id, m);
+        this.group.add(m);
+      }
+      const prevYaw = (m.userData.packYaw as number | undefined) ?? h.yaw;
+      const yaw = fresh ? h.yaw : turnToward(prevYaw, h.yaw, dt);
+      m.userData.packYaw = yaw;
+      const motion = faunaMotion(m, 'horse');
+      motion.update({ x: h.x, y: game.heightAt(h.x, h.z), z: h.z, yaw }, Math.min(dt, 0.1), d);
+      updateFaunaClip(m, 'horse', motion.movementSpeed, Math.min(dt, 0.1), false);
+      if (h.tied) tied++;
+    }
+    for (const [id, m] of this.packs) {
+      if (keep.has(id)) continue;
+      this.group.remove(m);
+      this.packs.delete(id);
+    }
+    this.stats.horses = this.packs.size;
+    this.stats.tied = tied;
   }
 
   /** A bundle with a rolled blanket on the back and a staff in hand: reads as "on the road", not "lives here". */

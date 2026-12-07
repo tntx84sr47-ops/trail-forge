@@ -194,3 +194,5 @@
 | 2026-12-07 | WORLD | W6b led horses on the ferry | none: our own ferry deck slots + rope hand-off | n/a | 0 | READ | nothing to adopt for a scheduled NPC ferry |
 | 2026-12-07 | COMBAT | K7 audit OSS re-check (behaviour trees, steering) | mistreevous (we pin 4.3.1 = latest, 2025-07) / Yuka 0.7.8 (2022, no new release) | MIT / MIT | 0 | READ | nothing new to adopt; keep mistreevous pinned, Yuka stays a design reference |
 | 2026-12-07 | WORLD | W5a pasture fence mesh | three.js BufferGeometryUtils.mergeGeometries (already a dependency); no fence/paddock generator worth adopting | MIT | 0 | READ | procedural fence ring is ~40 lines; nothing to adopt |
+| 2026-12-07 | ITEMS | I-E3 quality odds + bench condition in the craft window | none: reads repair.ts craftOdds, one list row | — | 0 | READ | no dependency |
+| 2026-12-07 | WORLD | W5b travellers' pack horses | none: follow by path distance on our own deterministic traveller plans; Yuka path-following considered | MIT (Yuka) | 0 | REJECT | Yuka already rejected (last release 2022); a deterministic distance lag is 60 lines and needs no steering |

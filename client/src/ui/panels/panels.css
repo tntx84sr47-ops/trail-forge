@@ -540,6 +540,8 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 #hud.panel-open .topbar { pointer-events: none; }
 /* LEAD fix (e2e audit 2026-12-07, g01-first-route): the Craft map is a fullscreen screen, but .top-actions kept its own visibility:visible and sat over its ✕ at 956x440 — the tap hit the EN chip (toggled the language) and the map never closed */
 #hud.cmap-open .topbar, #hud.cmap-open .top-actions, #hud.cmap-open .top-actions * { visibility: hidden !important; pointer-events: none !important; }
+/* LEAD fix (h12-windows red at 844x390): the Craft icon of the top bar sat over the Pause window's ✕ — a tap on ✕ opened Craft */
+#hud.pause-open .top-actions, #hud.pause-open .top-actions * { pointer-events: none !important; }
 #hud.panel-open .toast-stack,
 #hud.panel-open .toast {
   z-index: 10;
