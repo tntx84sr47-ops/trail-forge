@@ -106,6 +106,7 @@ import {
   installConsoleCapture,
 } from '../bug-report';
 import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/photo-album';
+import { crossbowLive } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only)
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -4003,7 +4004,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const ranged = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso';
       if (aimEl) aimEl.hidden = !ranged;
       if (fireEl) fireEl.hidden = !ranged;
-      if (tool === 'sling' || (tool as string) === 'bow') { if (aimEl) aimEl.hidden = false; if (fireEl) fireEl.hidden = false; } // ==== COMBAT ==== RANGED-1: sling + bow in every mode (gentle: stagger + calm only)
+      if (tool === 'sling' || (tool as string) === 'bow' || crossbowLive(g.state, tool)) { if (aimEl) aimEl.hidden = false; if (fireEl) fireEl.hidden = false; } // ==== COMBAT ==== RANGED-1: sling + bow in every mode (gentle: stagger + calm only); K8c crossbow: Hardcore only
       const fire2El = root.querySelector('[data-btn="fire2"]') as HTMLElement | null; // ==== LEAD ====
       if (fire2El && fireEl) fire2El.hidden = fireEl.hidden; // ==== LEAD ====
       const talkN = talkableNative(g);
@@ -4093,7 +4094,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       labText.textContent = `${Math.round(g.state.labor.points)}/${Math.round(g.state.labor.max)}`; // ==== ITEMS ====
       xpText.textContent = `${Math.round(vv.xp)}/${vv.xpToNext}`;
       aimBtn.style.display = ranged ? 'grid' : 'none';
-      if (tool === 'sling' || (tool as string) === 'bow') aimBtn.style.display = 'grid'; // ==== COMBAT ==== RANGED-1 sling / bow Aim in every mode (the centre dot shows where it flies)
+      if (tool === 'sling' || (tool as string) === 'bow' || crossbowLive(g.state, tool)) aimBtn.style.display = 'grid'; // ==== COMBAT ==== RANGED-1 sling / bow Aim in every mode (the centre dot shows where it flies); K8c crossbow: Hardcore only
       // Crosshair at the predicted impact point whenever a ranged tool is in hand (owner: "see where you shoot")
       const path = g.state.aimPath;
       const shooter = tool === 'dart_rifle' || tool === 'net_gun';
