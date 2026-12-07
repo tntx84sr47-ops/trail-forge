@@ -12,6 +12,9 @@ import { turnToward } from '../../actors/npc-style';
 import type { Poser } from '../../actors/pose';
 import { roadsideCtx } from './roadside-mesh';
 
+/** WQ4 A4: the traveller you are talking to turns to you (only while standing) until this clock (performance.now ms). */
+export const travellerFace: { id: string | null; until: number } = { id: null, until: 0 };
+
 /** Figures are drawn within this distance of the player (m). */
 export const TRAVELLER_DRAW_M = 140;
 
@@ -55,7 +58,9 @@ export class TravellerView {
         this.group.add(m);
       }
       m.position.set(pose.x, game.heightAt(pose.x, pose.z) + pose.lift, pose.z);
-      m.rotation.y = fresh ? pose.yaw : turnToward(m.rotation.y, pose.yaw, dt);
+      const faceMe = travellerFace.id === pose.id && performance.now() < travellerFace.until && pose.clip === 'idle';
+      const yaw = faceMe ? Math.atan2(p.x - pose.x, p.z - pose.z) : pose.yaw;
+      m.rotation.y = fresh ? yaw : turnToward(m.rotation.y, yaw, dt);
       const poser = m.userData.poser as Poser | undefined;
       if (poser) {
         poser.setAnim(pose.clip);

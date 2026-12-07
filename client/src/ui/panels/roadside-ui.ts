@@ -4,6 +4,7 @@
  * "🪑 Sit down" on a bench).
  */
 import type { Game } from '@shared/types.ts';
+import { specFor } from '@shared/economy.ts';
 import { roadsideAt } from '@shared/world/roadside.ts';
 import { roadsideCtx } from '../../render/world2/roadside-mesh.ts';
 import { L, esc, loc } from './text.ts';
@@ -48,7 +49,7 @@ export function mountRoadsideUi(root: HTMLElement, getGame: () => Game): { updat
       sig = next;
       sign.hidden = act.hidden = !s;
       if (!s) return;
-      const name = (id: string) => esc(game.state.villages.find((v) => v.id === id)?.name[loc()] ?? id);
+      const name = (id: string) => esc(game.state.villages.find((v) => v.id === id)?.name[loc()] ?? specFor(id)?.name[loc()] ?? id);
       const ways = s.ways.filter((w): w is { village: string; m: number } => !!w);
       sign.textContent = '';
       sign.innerHTML = `🪧 ${ways.map((w) => `${name(w.village)} ${w.m} ${L('м', 'm')}`).join(' · ')}`;
