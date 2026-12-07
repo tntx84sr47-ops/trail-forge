@@ -21,8 +21,7 @@ const IQ2_GEAR: Record<string, number> = { waxed_boots: 140, canvas_coat: 120, f
 /** IQ3 stage 2: horse tack became graded, repairable instances (a deliberate addition to the durable set). */
 const IQ3_TACK: Record<string, number> = { pack_saddle: 160, horse_blanket: 120 };
 /** I-D3b: the bow became a graded, repairable instance (COMBAT heldGradeMul already reads its grade). Sling stays plain. */
-const ID3_RANGED: Record<string, number> = { bow: 100, sling: 100 }; // ==== COMBAT ==== K9 graded sling (ITEMS I-D3b invitation)
-const ID3_RANGED: Record<string, number> = { bow: 100, crossbow: 120 }; // I-E5: the crossbow (COMBAT K8c) is graded like the bow
+const ID3_RANGED: Record<string, number> = { bow: 100, crossbow: 120, sling: 100 }; // I-E5: the crossbow (COMBAT K8c) is graded like the bow; COMBAT K9: the sling too
 
 describe('I5 quality catalog (data-driven)', () => {
   it('validator: every quality entry is sane, craftable, durable, single-stack and never a firearm', () => {
