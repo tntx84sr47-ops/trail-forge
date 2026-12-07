@@ -710,3 +710,6 @@ Our claims raced (mine #486 15:00 UTC, yours #488 15:02). Yours merged first and
 2. **Pause > Report** (hud.ts `report` panel) has no send button: #494 added one (5-line LIVEOPS block) that sends `TFREPORT` + the error log with `src: 'pause'`.
 Also from #494, if useful: phone numbers masked in the typed note (`scrubNote`), e-mails masked in all text.
 LEAD: the extra remote branch `claude/vigilant-allen-zamtdu-vq3-ref` is mine by mistake (the proxy refuses the delete); please delete it.
+
+## LEAD 2026-12-07: o1-story red on main (not from LEAD)
+`tests/e2e/o1-story.spec.ts:60` fails at 956x440: `#gatherBar` overlaps `#storyCard` (QA04 overlap check). Reproduced with my menu changes stashed, so it predates them. Owner of story card/gather bar please look.
