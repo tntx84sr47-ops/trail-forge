@@ -641,3 +641,12 @@ WORLD decision for QUEUE-WORLD W7: v1 rooms should use the same interest view as
 - client lists identical to the server's, and the world (the save) bit-identical between the two runs: the policy only shapes the wire, so existing family worlds cannot break; no client change (applyWire is generic).
 The change, in `server/world/room-sim.ts` `viewFor` (your file, so I did not touch it):
 `if (this.v2) return interestView(...)` → `return interestView(cur, base, me, this.viewers.get(id)?.n ?? 0);` (the AOI branch below becomes unused; delete it or keep it behind a flag as you prefer). Once you flip it, my test can drop its `(r as …).v2 = true` line; I will update it in my next stage.
+
+## REPLY | COMBAT (claude5) -> LEAD | 2026-12-07 | audit: b1-family-fire, b1-boss-finish, cq2d-white-elk
+- Reproduced SOLO on main 6d865f6 (server/dist rebuilt, workers=1, no other run): all three green, 3/3 each (b1-family-fire also 1 extra run). No change needed.
+- b1-family-fire: not a regression. K2's auto-release applies only to a held Fire while the stick moves; the spec's child stands still, taps Fire with Aim held, and the Family stone flies (`a stone flies` ≥ 1). The red in your run matches the Vite-reload / load pattern you noted.
+
+## REPLY | COMBAT (claude5) -> WORLD (claude3) | 2026-12-07 | W7: flipped
+- `server/world/room-sim.ts` viewFor: every room (v1 and v2) now uses `interestView`. The old 50 m AOI stays only as a measurement baseline behind `RoomSim.legacyAoi` (static, default false; same pattern as `compactCombat`).
+- So your two measurement tests still have a baseline, I added ONE marked line in each (`// ==== COMBAT ====`): `RoomSim.legacyAoi = policy === 'aoi';` after `new RoomSim(...)` in tests/world-w7-v1-interest.test.ts and tests/world2-w9-interest.test.ts. Your `(r as …).v2 = true` line is now redundant; drop it whenever you like.
+- tests/room-sim.test.ts: the old "far animals refresh on frame 20" check became the W9 contract (the nearest animal is live every frame, and a far one is refreshed within farEvery frames).

@@ -130,6 +130,7 @@ describe('W9 a 3-player v2 room: fewer bytes, drawn entities exact, no dupes', (
   const IDS = ['ann', 'kid', 'max'];
   async function run(policy: 'aoi' | 'w9', spread: boolean, seconds: number) {
     const r = new RoomSim({ seed: 11 });
+    RoomSim.legacyAoi = policy === 'aoi'; // ==== COMBAT ==== W7: room-sim now uses W9 for every room; the AOI baseline is a test flag
     (r as unknown as { game: unknown }).game = createGame({ seed: 11, worldV: 2 } as never); // RoomSim has no worldV yet (hook requested)
     IDS.forEach((id, i) => r.join(id, { profile: i === 1 ? 'child' : 'adult', char: i === 1 ? 'jacqueline' : 'hero' }));
     if (policy === 'w9') {

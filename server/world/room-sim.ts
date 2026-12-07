@@ -392,6 +392,8 @@ export class RoomSim {
 
   /** B1 C3: send the compact combat section (tests flip it off to measure the saving). */
   static compactCombat = true;
+  /** W7: the old 50 m AOI view instead of the W9 interest policy — only for tests that measure the saving. */
+  static legacyAoi = false;
 
   /** Bumped by every state change (timed(), place); `invalidate()` for code that edits `game.state` directly (tests). */
   private epoch = 0;
@@ -431,8 +433,10 @@ export class RoomSim {
 
   private viewFor(id: string, cur: { [k: string]: Json }, base: { [k: string]: Json } | null, far: boolean): Json {
     const me = (this.game.playerView(id)?.player.position ?? { x: 0, z: 0 }) as { x: number; z: number };
-    // T-36 W9: v2 rooms (built with opts.worldV = 2) use WORLD's interest policy (drawn entities exact, 38–44 % fewer bytes); v1 keeps the 50 m AOI.
-    if (this.v2) return interestView(cur, base, me, this.viewers.get(id)?.n ?? 0);
+    // T-36 W9 + W7 (WORLD ask, tests/world-w7-v1-interest.test.ts): every room, v1 and v2, uses WORLD's interest policy —
+    // drawn entities exact, ~18 % fewer bytes than the 50 m AOI in v1 rooms; it only shapes the wire, never the save.
+    // The old AOI below stays only as the measurement baseline (RoomSim.legacyAoi, tests).
+    if (!RoomSim.legacyAoi) return interestView(cur, base, me, this.viewers.get(id)?.n ?? 0);
     const view: { [k: string]: Json } = { ...cur };
     const R2 = AOI_RADIUS * AOI_RADIUS;
     for (const key of ['animals', 'npcs', 'caravans']) {

@@ -9,6 +9,7 @@ import { specFor } from '@shared/economy.ts';
 import { TALK_R, foundPois, travellerAt, travellerPlans, travellerRumour, travellerTalk, type RumourKind } from '@shared/world/travellers.ts';
 import { roadsideCtx } from '../../render/world2/roadside-mesh.ts';
 import { travellerFace } from '../../render/world2/travellers-mesh.ts';
+import { windowOpen } from './boat-ui.ts';
 import { L, loc } from './text.ts';
 
 export { TALK_R };
@@ -102,7 +103,7 @@ export function mountTravellerUi(root: HTMLElement, getGame: () => Game): { upda
         if (d <= bd) [best, bd] = [q.id, d];
       }
       near = best;
-      chip.hidden = !best;
+      chip.hidden = !best || windowOpen(game); // W8: never over an open window
       if (best) chip.textContent = `💬 ${L('Поговорить с путником', 'Talk to the traveller')}`;
       else if (!say.hidden && performance.now() > until - SAY_MS + 1500) say.hidden = true;
     },

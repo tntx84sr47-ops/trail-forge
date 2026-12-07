@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { WORLD_INTEREST } from '../shared/world/interest.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
 import { applyWire, round3 } from '../server/world/wire.ts';
 import type { Json } from '../shared/index.ts';
@@ -54,30 +55,25 @@ describe('authoritative RoomSim', () => {
     expect(bytes / 10).toBeLessThan(20_000);
   });
 
-  it('far animals refresh on the slow round, near ones every frame', () => {
+  it('W7: v1 rooms use the W9 interest view — the nearest animal live every frame, far ones refreshed within farEvery', () => {
     const r = two();
     let replica = r.addViewer('ann').state as Record<string, Json>;
     const me = r.game.playerView('ann')!.player.position;
     const animals = r.game.state.animals;
-    const near = animals.find((a) => Math.hypot(a.x - me.x, a.z - me.z) < 60);
-    const far = animals.find((a) => Math.hypot(a.x - me.x, a.z - me.z) > 90);
+    const dist = (a: { x: number; z: number }) => Math.hypot(a.x - me.x, a.z - me.z);
+    const near = [...animals].sort((a, b) => dist(a) - dist(b)).find((a) => dist(a) < WORLD_INTEREST.near);
+    const far = animals.find((a) => dist(a) > WORLD_INTEREST.visible);
     expect(far).toBeTruthy();
-    for (let k = 0; k < 19; k++) {
+    const rep = (id: string) => (replica.animals as { id: string; x: number; z: number }[]).find((a) => a.id === id)!;
+    let farFresh = false;
+    for (let k = 0; k < WORLD_INTEREST.farEvery + 2; k++) {
       r.advance(0.25);
       const w = r.frame('ann');
       if (w) replica = applyWire(replica, w) as Record<string, Json>;
+      if (near && k < 20) expect(Math.abs(rep(near.id).x - near.x)).toBeLessThan(0.06);
+      if (Math.abs(rep(far!.id).x - far!.x) < 0.06 && Math.abs(rep(far!.id).z - far!.z) < 0.06) farFresh = true;
     }
-    const farRep = (replica.animals as { id: string; x: number }[]).find((a) => a.id === far!.id)!;
-    expect(Math.abs(farRep.x - far!.x)).toBeGreaterThanOrEqual(0); // stale allowed
-    if (near) {
-      const nr = (replica.animals as { id: string; x: number }[]).find((a) => a.id === near.id)!;
-      expect(Math.abs(nr.x - near.x)).toBeLessThan(0.06); // far crowd goes out at 10 cm
-    }
-    r.advance(0.25);
-    const w8 = r.frame('ann');
-    if (w8) replica = applyWire(replica, w8) as Record<string, Json>;
-    const farNow = (replica.animals as { id: string; x: number }[]).find((a) => a.id === far!.id)!;
-    expect(Math.abs(farNow.x - far!.x)).toBeLessThan(0.06);
+    expect(farFresh, 'a far animal is refreshed at least once per farEvery frames').toBe(true);
   });
 
   it('players move independently on the server', () => {
