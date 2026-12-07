@@ -41,7 +41,10 @@ export function families(): { family: string; recipe: Recipe }[] {
   for (const r of RECIPES) {
     if (!(r.qty > 0) || !QUALITY_GEAR.has(r.output)) continue;
     const f = craftProf(r);
-    if (f && !out.has(f)) out.set(f, r);
+    // I-D3b: a station-free recipe represents the family (pure mastery, no bench wear in the sample)
+    const cur = f ? out.get(f) : undefined;
+    const bench = (x: Recipe) => !!x.meta?.station && x.meta.station !== 'none';
+    if (f && (!cur || (bench(cur) && !bench(r)))) out.set(f, r);
   }
   return [...out].map(([family, recipe]) => ({ family, recipe }));
 }

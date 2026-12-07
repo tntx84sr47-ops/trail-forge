@@ -102,6 +102,11 @@
     },
     "bow": {
       "id": "bow",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🎯",
       "stack": 1,
       "tool": true,
