@@ -8,7 +8,7 @@
  *   (data/ranged.json weapons.crossbow, enforced by ranged.ts like every tool).
  * - Steady by nature: a small cone (0.8°) that only movement widens; mastery does not change it. A flat, fast bolt
  *   (55 m/s, drag 0.04: C-B3 ballistics) that hits for HIT_AMOUNT.crossbow × the held crossbow's grade (CQ3).
- * - Ammo: one `bolt` per shot once ITEMS has the item (until then the quiver is free); none left = toast, nothing spent.
+ * - Ammo: one `crossbow_bolt` per shot once ITEMS has the item (until then the quiver is free); none left = toast, nothing spent.
  * - Animals are only scared, as with every shot (hunting = owner decision).
  */
 import rangedJson from '../../data/ranged.json';
@@ -22,7 +22,7 @@ import { rangedHit } from './strike.ts';
 import { heldGradeMul } from './gear-grade.ts';
 
 export const CROSSBOW = rangedJson.charge.crossbow;
-export const BOLT = 'bolt';
+export const BOLT = 'crossbow_bolt'; // LEAD 2026-12-07: item id `bolt` is the lightning HUD icon
 
 /** Is this held tool the crossbow? (string test: not an ItemId until ITEMS adds the item) */
 export const isCrossbow = (tool: string | null | undefined): boolean => tool === 'crossbow';
