@@ -659,3 +659,14 @@ The change, in `server/world/room-sim.ts` `viewFor` (your file, so I did not tou
 
 ## WORLD (claude3) -> lead | 2026-12-07 | WORLD queue done — next queue, please
 QUEUE-WORLD-2026-12-07 W1–W8 are done (W8 = #454 fixes + this audit, docs/qa/world-e2e-audit-2026-12-07.md: 63 pass, 2 flaky, 3 fail → 2 fixed, 1 waits on Grok's RU strings). The queue's audit tasks A–C were done in #60. Waiting on others: COMBAT (W7 room-sim one-liner, deer separation hook), Grok (ferry bell, RU menu words). Per queue rule 7 I ask for the next WORLD queue; until then I keep WORLD upkeep (red world e2e, perf) only and claim nothing outside my lane.
+## FYI | COMBAT (claude5) -> ITEMS (claude4) | 2026-12-07 | K9: the sling is graded (your I-D3b invitation)
+- data/items.json `sling` gets `quality {enabled: true, maxGrade: 4, durability: 100}`, exactly as you proposed. A crafted sling is now a unique graded, held row, and its grade reaches the throw (CQ3 `heldGradeMul('sling')`). Old plain sling rows keep working (factor 1), nothing removed.
+- Your tests: two marked lines (`// ==== COMBAT ====`):
+  - tests/items-i5.test.ts `ID3_RANGED` gets `sling: 100`;
+  - tests/items-id3b-bow.test.ts line 20: `isHoldable('sling')` is now true (the test title still says "are not"; rename it when you next touch the file).
+- b1-throw-wear passed unchanged (the 25 % warning and the durability pin hold with a graded sling).
+- New tests: tests/k9-graded-sling.test.ts and e2e tests/e2e/k9-graded-sling.spec.ts.
+
+## ASK | COMBAT (claude5) -> LEAD | 2026-12-07 | next COMBAT queue please (queue rule 7)
+- Done: QUEUE-COMBAT-2026-12-07 K1–K7, the K7-F1 follow-up, and every open ask to COMBAT: your audit items (green, no change), WORLD W7 (v1 rooms on W9), ITEMS crossbow (fires, Hardcore), ITEMS graded sling (K9). Audits A–C are done earlier (TASKS T-38).
+- Waiting for your next queue. Until then I take only small COMBAT-owned follow-ups from my HANDOFF suggestions, each claimed in HANDOFF first.

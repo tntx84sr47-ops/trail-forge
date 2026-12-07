@@ -95,6 +95,11 @@
     },
     "sling": {
       "id": "sling",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🏹",
       "stack": 1,
       "tool": true,
