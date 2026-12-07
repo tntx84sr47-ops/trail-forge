@@ -1,6 +1,8 @@
 /* Trail Frontier — Cloudflare Workers + Durable Object adapter for the authoritative hub. Owner: Claude.
    One Durable Object ("main") hosts every family room — plenty for a family game, stays on the free plan. */
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from '../world/hub.ts';
+import { routeQa, type QaEnv } from './qa-inbox-do.ts'; // ==== LIVEOPS ==== QA-INBOX-1
+export { TFQaInbox } from './qa-inbox-do.ts'; // ==== LIVEOPS ==== QA-INBOX-1
 
 interface Env {
   HUB: DurableObjectNamespace;
@@ -112,6 +114,7 @@ export class TFHub implements DurableObject {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (url.pathname === '/qa' || url.pathname.startsWith('/qa/')) return routeQa(req, env as Env & QaEnv); // ==== LIVEOPS ==== QA-INBOX-1
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (url.pathname === '/health' && req.headers.get('Upgrade') !== 'websocket') {
       // LEAD: `commit` = the version of THIS Worker (what a deploy just shipped); `hubCommit` = the version the long-lived Durable Object runs.
