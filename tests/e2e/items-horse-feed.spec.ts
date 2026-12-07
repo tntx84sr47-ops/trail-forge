@@ -24,6 +24,9 @@ test('IQ1b: horse eats hay, not meat; saddlebag in the player kg', async () => {
   });
   await page.waitForTimeout(800);
   await page.evaluate(() => { const h = (window as unknown as { __tf: G }).__tf.state.horses.find((x: { tamed?: boolean }) => x.tamed); h.hunger = 20; });
+  // LEAD 2026-12-07: on foot the mount bar is folded to one chip — open it like a player does
+  await page.locator('#tf-horse-aa [data-ha="toggle"]').click({ timeout: 10_000 });
+  await page.evaluate(() => setInterval(() => { const q = (window as unknown as { __tf: G }).__tf.state.quests; if (q?.scenes) q.scenes.length = 0; }, 100)); // a story card hides the bar
   const feed = page.locator('[data-ha="feed"]');
   await expect(feed).toBeVisible({ timeout: 10_000 });
   await feed.click({ timeout: 10_000 });
