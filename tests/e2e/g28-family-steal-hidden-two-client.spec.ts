@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, tap, centerOf } from './helpers/touch';
+import { closeTogether } from './helpers/exchange';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PORT = 3889;
@@ -46,6 +47,7 @@ async function unblock(page: Page) {
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
   });
+  await closeTogether(page); // joining a room opens the Together panel, which hides the near-dock chips
 }
 async function forceAdult(page: Page) {
   await page.evaluate(() => {
@@ -101,6 +103,8 @@ test('G28: Family room hides steal chip while A hauls a pack', async () => {
   await when(B.page, `Math.hypot(tf.state.player.position.x - ${v0.x + 1.5}, tf.state.player.position.z - ${v0.z}) < 2.5`, 30_000);
   await api(`coins?room=${code}&id=${A.id}&n=400`);
   await api(`stock?room=${code}&village=${v0.id}&key=wood&n=80`);
+  // packBuy needs a destination village that can pay the payout (G141): fill every other village's coin stock
+  for (const v of vs.slice(1)) await api(`stock?room=${code}&village=${v.id}&key=coins&n=600`);
   await when(A.page, `tf.state.coins >= 300`, 30_000);
 
   await A.page.evaluate((vid) => {

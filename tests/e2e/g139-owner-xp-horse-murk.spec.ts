@@ -77,6 +77,9 @@ test('G139: craft XP + mount prompt + murk tip', async () => {
     }
     h.tamed = true;
     h.mounted = false;
+    if (st.quests?.scenes) st.quests.scenes.length = 0; // G153: the horse bar steps aside while a story scene is up
+    if (st.story) st.story.card = null;
+    h.summoned = true; // G150: the ArcheAge horse bar (not the old #tf-mount prompt) owns tamed-horse controls and shows next to a summoned horse
     h.x = p.x + 2;
     h.z = p.z + 1;
     h.y = tf.game.heightAt(h.x, h.z);
@@ -85,14 +88,15 @@ test('G139: craft XP + mount prompt + murk tip', async () => {
   });
   await page.waitForTimeout(400);
   const mountBtn = await page.evaluate(() => {
-    const b = document.getElementById('tf-mount') as HTMLButtonElement | null;
-    if (!b || b.hidden) return { show: false, text: '' };
+    const b = document.querySelector('#tf-horse-aa [data-ha="ride"]') as HTMLButtonElement | null;
+    const bar = document.getElementById('tf-horse-aa');
+    if (!b || !bar || bar.hidden) return { show: false, text: '' };
     b.click();
     return { show: true, text: b.textContent ?? '' };
   });
   await page.waitForTimeout(300);
   const mounted = await page.evaluate(() => !!(window as any).__tf.state.player.mounted);
-  rec('mount button visible', mountBtn.show, mountBtn.text);
+  rec('horse bar Ride button visible', mountBtn.show, mountBtn.text);
   rec('mount command rides', mounted, JSON.stringify(mount));
 
   const murk = await page.evaluate(() => {

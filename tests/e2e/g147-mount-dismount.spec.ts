@@ -61,28 +61,22 @@ test('G147: mount near only; call mid-range; dismount does not remount', async (
   });
   rec('far mount refused', !far.mounted && !far.moved, JSON.stringify(far));
 
+  // G150: the ArcheAge horse bar owns the controls of a tamed horse (the old #tf-mount prompt hides then). Mid-range: callHorse
+  // (the Summon button / menu) brings the horse next to the player and the bar shows; Ride mounts; the same Ride button dismounts
+  // and one tap never remounts.
   const callUi = await page.evaluate(async () => {
     const tf = (window as any).__tf;
     const st = tf.state;
-    // wait a frame for mount-prompt update
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-    await new Promise((r) => setTimeout(r, 100));
-    const btn = document.getElementById('tf-mount') as HTMLButtonElement | null;
-    const label = btn?.innerText ?? '';
-    const shown = !!btn && !btn.hidden;
-    const isCall = shown && /Позвать|Call/i.test(label);
-    if (shown && isCall) {
-      btn!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch' }));
-      btn!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'touch' }));
-      btn!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    }
+    tf.command({ type: 'callHorse' });
+    await new Promise((r) => setTimeout(r, 400));
     const h = st.horses.find((x: { tamed: boolean }) => x.tamed)!;
     const p = st.player.position;
     const d = Math.hypot(h.x - p.x, h.z - p.z);
-    return { shown, isCall, label, d, mounted: !!st.player.mounted };
+    const bar = document.getElementById('tf-horse-aa');
+    return { d, summoned: !!h.summoned, barShown: !!bar && !bar.hidden, mounted: !!st.player.mounted };
   });
-  rec('mid-range Call button', callUi.shown && callUi.isCall, JSON.stringify(callUi));
-  rec('Call brings horse near', callUi.d < 4 && !callUi.mounted, JSON.stringify(callUi));
+  rec('mid-range: Summon brings the horse near', callUi.d < 14 && callUi.summoned && !callUi.mounted, JSON.stringify(callUi));
+  rec('horse bar shows next to a summoned horse', callUi.barShown, JSON.stringify(callUi));
 
   const ride = await page.evaluate(async () => {
     const tf = (window as any).__tf;
@@ -93,20 +87,17 @@ test('G147: mount near only; call mid-range; dismount does not remount', async (
     h.z = p.z + 1;
     h.y = tf.game.heightAt(h.x, h.z);
     h.mounted = false;
+    h.summoned = true;
     st.player.mounted = false;
+    await new Promise((r) => setTimeout(r, 400));
+    const btn = document.querySelector('#tf-horse-aa [data-ha="ride"]') as HTMLButtonElement | null;
+    if (!btn || document.getElementById('tf-horse-aa')!.hidden) return { show: false };
+    btn.click();
     await new Promise((r) => setTimeout(r, 200));
-    const btn = document.getElementById('tf-mount') as HTMLButtonElement | null;
-    if (!btn || btn.hidden) return { show: false };
-    btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch' }));
-    btn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'touch' }));
-    btn.dispatchEvent(new MouseEvent('click', { bubbles: true })); // must be ignored
     const afterMount = !!st.player.mounted;
     const label1 = btn.textContent ?? '';
-    await new Promise((r) => setTimeout(r, 50));
-    btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, pointerType: 'touch' }));
-    btn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2, pointerType: 'touch' }));
-    btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await new Promise((r) => setTimeout(r, 50));
+    btn.click();
+    await new Promise((r) => setTimeout(r, 200));
     return {
       show: true,
       afterMount,

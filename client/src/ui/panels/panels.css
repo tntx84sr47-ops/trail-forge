@@ -548,6 +548,9 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
   pointer-events: none;
 }
 
+/* LEAD (audit g101/g104/g105): the horse bar (z 60, bottom centre) lay over the Claim / Take / Post buttons of the fixed-position sheets
+   (parcel, board, family store, exchange, storage, stable, pack, trader, workshop, sawmill): hide it while one of them is open */
+body:has(:is(#tf-board, #tf-parcel, #tf-family, #tf-exch, #tf-storage, #tf-stable, #tf-pack, #tf-trader, #tf-workshop, #tf-sawmill, #tf-steal, #tf-book):not([hidden])) :is(#tf-horse-aa, #tf-horse-bag) { display: none !important; }
 /* G158: one systems sheet — kill play chrome while any panel is open */
 #hud.panel-open #tf-horse-aa,
 #hud.panel-open #tf-horse-bag,
