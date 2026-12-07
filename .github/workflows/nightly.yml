@@ -1,0 +1,32 @@
+name: Nightly
+# LEAD L4: a slow, wider net than the push check. Full vitest in a RANDOM order (seed printed so a failure replays),
+# plus both type checks and the photo guard. Red here is fixed before new features (CLAUDE.md workflow rule 3).
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Vitest shuffle seed (empty = random)'
+        required: false
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: npx tsc --noEmit -p .
+      - run: npx tsc --noEmit -p client
+      - run: npm run check:photos
+      - name: vitest in random order
+        run: |
+          SEED="${{ github.event.inputs.seed }}"
+          if [ -z "$SEED" ]; then SEED=$RANDOM$RANDOM; fi
+          echo "::notice::vitest shuffle seed = $SEED (replay: npx vitest run --sequence.shuffle --sequence.seed=$SEED)"
+          npx vitest run --sequence.shuffle --sequence.seed="$SEED" || { echo "::error::FAILED with seed $SEED"; exit 1; }

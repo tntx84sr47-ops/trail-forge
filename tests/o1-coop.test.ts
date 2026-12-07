@@ -263,6 +263,24 @@ describe('O1 family co-op on the authoritative server', () => {
     expect(story(r).il.calmed).toBe(true);
   });
 
+  it('J1: a companion that is not in this world does not carry on a left station', () => {
+    const r = room();
+    toChapter2(r);
+    r.game.state.companions.jacqueline.controller = 'ai';
+    r.game.state.companions.jacqueline.present = false;
+    const S = story(r).sites;
+    stand(r, 'dad', S.boat);
+    stand(r, 'jac', S.net);
+    act(r, 'dad');
+    act(r, 'jac');
+    let guard = 0;
+    while (story(r).il.net.progress < 0.3 && guard++ < 4000) run(r, TICK_DT, { dad: S.boat, jac: S.net });
+    r.leave('jac');
+    run(r, 0.1, { dad: S.boat });
+    expect(story(r).il.net.owner).toBeNull();
+    expect(story(r).il.net.helper).toBe(false);
+  });
+
   it('a human taking over the station stops the companion', () => {
     const r = room();
     toChapter2(r);

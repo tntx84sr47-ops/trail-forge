@@ -298,6 +298,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div id="partyMenu" class="party-menu" hidden>
         <!-- ==== GROK:party begin ==== -->
         <button type="button" data-party="adam" data-i18n="btn.carry">Adam</button>
+        <button type="button" data-party="jac-toggle" data-i18n="btn.jac_toggle_on">Companion</button> <!-- ==== LEAD ==== J1 -->
         <button type="button" data-party="jac-order" data-i18n="btn.jac_come">Come</button>
         <button type="button" data-party="jac-guard" data-i18n="btn.jac_guard">Guard</button>
         <!-- ==== GROK:party end ==== -->
@@ -671,7 +672,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
     }
     const jac = g.state.companions.jacqueline;
-    if (g.state.player.id !== 'jacqueline' && jac.claimedBy !== 'server') {
+    if (g.state.player.id !== 'jacqueline' && jac.claimedBy !== 'server' && jac.present !== false) { // ==== LEAD ==== J1
       const kind = jacquelinePresenceKind(jac, g.state.player.id);
       const name = t('char.jacqueline');
       const dist = distTo(jac.x, jac.z);
@@ -1386,6 +1387,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     // ==== GROK:party begin ====
     if (act === 'jac-guard') game.command({ type: 'jacquelineOrder', mode: 'guard' });
+    if (act === 'jac-toggle') game.command({ type: 'setCompanion', present: game.state.companions.jacqueline.present === false }); // ==== LEAD ==== J1
     // ==== GROK:party end ====
     partyMenu.hidden = true;
   });
@@ -2593,6 +2595,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <div class="row">
             ${def.use ? `<button type="button" class="ok" data-use="1">${useLbl}</button>` : ''}
             ${def.gear ? `<button type="button" class="ok" data-wear="1">${t('inv.equip')}</button>` : ''}
+            ${def.tool ? `<button type="button" class="ok" data-hand="1">${t('inv.in_hand')}</button>` : ''} <!-- ==== LEAD ==== one tap: tool/weapon to a hotbar slot and in hand -->
             <button type="button" data-open-craft="1">${t('inv.craft_open')}</button>
           </div>${hot}</div>`;
       }
@@ -2605,6 +2608,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? itemIcon({ id, ...st.equipQ?.[sl] }, 32) /* ==== ITEMS ==== */ : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
           })
           .join('')}</div>
+        ${card /* ==== LEAD ==== the item card sits ABOVE the list: on a phone the list is long and the card (To slot / In hand) was off the bottom of the screen */}
         <div class="grid">${st.inventory
           .map((s2, i) => {
             // ==== GROK:bagSg begin ====
@@ -2612,7 +2616,6 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             // ==== GROK:bagSg end ====
           })
           .join('')}</div>
-        ${card}
         <button type="button" data-x="1">✕</button>`;
       panelEl.querySelectorAll('[data-inv]').forEach((el) =>
         el.addEventListener('click', () => {
@@ -2642,6 +2645,20 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         invPick = null;
         game.command({ type: 'openPanel', panel: 'craft' });
       });
+      // ==== LEAD begin ==== "In hand": the slot that already holds it, else the first empty slot, else the current one
+      panelEl.querySelector('[data-hand]')?.addEventListener('click', () => {
+        if (!sel) return;
+        const hb = game.state.hotbar;
+        let slot = hb.indexOf(sel.id as never);
+        if (slot < 0) slot = hb.findIndex((x) => !x);
+        if (slot < 0) slot = game.state.hotbarIndex;
+        game.command({ type: 'setHotbarItem', slot, itemId: sel.id });
+        lastHotbarSig = '';
+        invPick = null;
+        renderPanel();
+        renderHotbar(true);
+      });
+      // ==== LEAD end ====
       panelEl.querySelectorAll('[data-hb]').forEach((el) =>
         el.addEventListener('click', () => {
           if (sel) game.command({ type: 'setHotbarItem', slot: Number((el as HTMLElement).dataset.hb), itemId: sel.id });
@@ -3602,7 +3619,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     // Jacqueline companion / offline marker
     {
       const jac = g.state.companions.jacqueline;
-      if (!(jac.controller === 'player' && jac.online && g.state.player.id === 'jacqueline')) {
+      if (jac.present !== false && !(jac.controller === 'player' && jac.online && g.state.player.id === 'jacqueline')) { // ==== LEAD ==== J1
         const m = toMap(jac.x, jac.z);
         ctx.fillStyle = jac.controller === 'ai' ? '#e8b8d0' : jac.online ? '#3dcf7a' : '#8a9488';
         ctx.beginPath();
@@ -3934,6 +3951,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       applyControlChrome();
       {
         const jac = g.state.companions.jacqueline;
+        // ==== LEAD begin ==== J1: companion toggle label; orders hidden while she is not in this world
+        {
+          const tg = partyMenu.querySelector('[data-party="jac-toggle"]') as HTMLButtonElement | null;
+          const gone = jac.present === false;
+          if (tg) tg.textContent = gone ? t('btn.jac_toggle_on') : t('btn.jac_toggle_off');
+          partyMenu.querySelectorAll('[data-party="jac-order"],[data-party="jac-guard"]').forEach((b) => ((b as HTMLElement).hidden = gone));
+        }
+        // ==== LEAD end ====
         const orderBtn = partyMenu.querySelector('[data-party="jac-order"]') as HTMLButtonElement | null;
         if (orderBtn && jac.controller === 'ai') {
           orderBtn.textContent = jac.mode === 'follow' ? t('btn.jac_wait') : t('btn.jac_come');

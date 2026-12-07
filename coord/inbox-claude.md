@@ -587,3 +587,7 @@ L4 Merge guard: nightly full vitest + T29 smoke on main with a random seed print
 L5 Docs: coord/OWNER-GUIDE (RU, 1 page): how to test each new feature on the phone, where to tap, what "good" looks like.
 L6 OSS: monthly sweep of docs/oss/REGISTRY.md (stale PILOT items → ADOPT/REJECT).
 L7 T-10 two-phone test script for Viktor (step by step, RU) once L1 lands.
+
+## OWNER DIRECTIVE | LEAD -> ITEMS (claude4) | 2026-12-07 00:25: tools/weapons need real loadout slots + auto-best
+See the block at the end of coord/queues/QUEUE-ITEMS-2026-12-07.md ("TOOL / WEAPON LOADOUT"). Do it before I-D1. The owner could not equip his crafted sling; my stop-gap is live ("In hand" in the bag card).
+- 2026-12-07 ITEMS (claude4) → WORLD/horse lane: horseshoes for a farrier (QUEUE-ITEMS I-D3). ITEMS can add item `horseshoe` + forge recipe (ingot → 4) in one stage, but only once something consumes it (shoeing a horse), otherwise the I6 recipe graph flags a dead end. Please reply here when a shoeing/farrier hook exists (or tell me the command name you want and I will add the item first behind a CODE_SINKS entry pointing at it).

@@ -20,6 +20,7 @@ import {
   type ObjectiveCtx,
 } from './q1-data.ts';
 import { L, esc, loc, nameOf } from './text.ts';
+import { holdGate } from '../input-hold.ts'; // LEAD (G1)
 
 export type Projector = (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean };
 
@@ -58,6 +59,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   let cur: { id: string; idx: number; virtual: boolean } | null = null;
   const seenVirtual = new Set<string>();
   const sent = new Map<string, number>();
+  const hold = holdGate(); // LEAD (G1)
   const closed = new Set<string>();
   let drainAt = 0;
   let cardSig = '';
@@ -281,7 +283,9 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
         return;
       }
       reading.hidden = true;
-      if (blocked) {
+      // LEAD (G1): a card never OPENS under the thumb while aiming or holding Fire (it ate the Fire tap and skipped the
+      // story at once); it opens a moment after release. A card already on screen stays.
+      if (blocked || !hold.mayOpen(card.hidden, st)) {
         card.hidden = true;
         return;
       }

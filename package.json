@@ -24,6 +24,7 @@
     "build:legacy": "vite build",
     "build:client": "npm --prefix client run build",
     "test:e2e": "playwright test",
+    "test:e2e:hud": "playwright test tests/e2e/lead-hud-topmost.spec.ts tests/e2e/lead-fire2.spec.ts tests/e2e/lead-carry.spec.ts tests/e2e/lead-j1-solo.spec.ts tests/e2e/t29-smoke.spec.ts",
     "measure:load": "node scripts/measure-load.mjs",
     "test:server": "node --test server/tf/server.test.mjs",
     "server:tf": "node server/tf/standalone.mjs",
