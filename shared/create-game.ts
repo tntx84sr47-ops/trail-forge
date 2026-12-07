@@ -30,6 +30,7 @@ import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { slingHasStone, slingSpread, slingThrow } from './combat/sling-spin.ts'; // ==== COMBAT ==== RANGED-1 R1 sling spin
 import { bowArrow, bowLoose, isBow } from './combat/bow-draw.ts'; // ==== COMBAT ==== RANGED-1 R2 bow
 import { orderGuard, tickCompanions } from './combat/companions.ts';
+import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch lead on a moving target
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -2610,6 +2611,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           // Ballistic dart/net with gravity + wind (not hitscan)
           const speed = sling1 ? sling1.speed : bow1 ? bow1.speed : rangedSpeed(tool); // ==== COMBAT ==== P0-4 data/ranged.json; RANGED-1 sling speed from the spin
           const sf = shotFrom(speed);
+          if ((sling1 || bow1) && (cmd as { lead?: number }).lead === 1) applyLead(state, sf); // ==== COMBAT ==== K2 touch: ≤ 1.5° toward where a moving target will be
           if (sling1 || bow1) slingSpread(state, sf, (sling1 ?? bow1)!); // ==== COMBAT ==== RANGED-1 seeded cone (mastery, movement, steadiness)
           state.projectiles.push({
             id: `prj${uid++}`,

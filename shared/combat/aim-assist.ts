@@ -52,9 +52,21 @@ export function aimFriction(state: GameState, input: 'touch' | 'mouse' | 'gamepa
   return targetAngle(state) < a.cone ? a.slow : 1;
 }
 
-/** (b) Charge tools with Fire held: let go now? Sling: in a perfect window; bow: at full draw once steady. Needs the dot on a target. */
-export function autoRelease(state: GameState): boolean {
+/** K2: the hero moves (the stick) faster than this (m/s): Fire held lets go and re-nocks by itself only then. */
+export const MOVING_V = 0.2; // any deliberate walk: aiming caps it at ~2 m/s and the stick is quadratic (a light push ≈ 0.3 m/s)
+/** K2: the dot must have sat on the target this long (s) before an auto release (K1: a quick bow at rank 5 let go first). */
+export const SETTLE_S = 0.15;
+/** K2: is the hero running / walking (stick), not standing? */
+export const heroMoving = (state: GameState): boolean => Math.hypot(state.player.velocity?.x ?? 0, state.player.velocity?.z ?? 0) > MOVING_V;
+
+/**
+ * (b) Charge tools with Fire held: let go now? Sling: in a perfect window; bow: at full draw once steady. Needs the dot
+ * on a target for `onFor` ≥ SETTLE_S seconds, and (K2, owner "run after the target and shoot") the hero moving:
+ * standing still keeps the manual release (lift the finger).
+ */
+export function autoRelease(state: GameState, onFor = Infinity): boolean {
   if (!state.aimTargetId || !state.player.aiming) return false;
+  if (onFor < SETTLE_S || !heroMoving(state)) return false;
   const tool = state.hotbar[state.hotbarIndex];
   const t = rangedHeld(state);
   if (t < 0) return false;
@@ -74,8 +86,8 @@ export function autoRefire(state: GameState): boolean {
   return rangedGate(state, tool).reload >= 1;
 }
 
-/** Charge tools with Fire still held after a release: start the next spin / draw once the reload is done. */
+/** Charge tools with Fire still held after a release: start the next spin / draw once the reload is done (K2: while the hero moves). */
 export function canRecharge(state: GameState): boolean {
   const tool = state.hotbar[state.hotbarIndex];
-  return (tool === 'sling' || isBow(tool)) && !state.player.aiming && rangedGate(state, tool).reload >= 1;
+  return (tool === 'sling' || isBow(tool)) && !state.player.aiming && heroMoving(state) && rangedGate(state, tool).reload >= 1; // K2: only while moving
 }

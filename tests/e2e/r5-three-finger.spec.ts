@@ -62,7 +62,7 @@ const step = (page: Page) =>
   });
 
 async function pass(page: Page, cdp: any, fire2: { x: number; y: number }, seconds: number, shoot: boolean) {
-  const stick: Finger = { x: 150, y: 300, id: 1 };
+  const stick: Finger = { x: 230, y: 340, id: 1 }; // K1: a free spot of the stick zone (the chat dock and the chips sit higher)
   const look: Finger = { x: 600, y: 160, id: 2 };
   const fire: Finger = { ...fire2, id: 3 };
   await touch(cdp, 'touchStart', [stick, look, fire]);
@@ -87,7 +87,7 @@ async function pass(page: Page, cdp: any, fire2: { x: number; y: number }, secon
     ly += Math.max(-20, Math.min(20, (s.dpitch / k) * 0.6));
     if (lx < 470 || lx > 720) lx = 600; // keep the finger on the pad, away from the right-hand buttons
     if (ly < 70 || ly > 250) ly = 160;
-    await touch(cdp, 'touchMove', [{ x: stick.x + 26, y: stick.y, id: 1 }, { x: lx, y: ly, id: 2 }, fire]);
+    await touch(cdp, 'touchMove', [{ x: stick.x + 40, y: stick.y, id: 1 }, { x: lx, y: ly, id: 2 }, fire]);
     if (!shot && s.onTarget && s.aiming && Date.now() - t0 > 1500) {
       await page.screenshot({ path: 'docs/shots/r5-three-finger-956x440.png' });
       shot = true;

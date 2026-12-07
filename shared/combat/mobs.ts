@@ -24,6 +24,7 @@ import type { GameState, GameEvent, Vec3 } from '../types.ts';
 import { knockOut, shielded } from './hardcore.ts';
 import { isChildMember, targetable } from './companions.ts';
 import { CHILD_R, PERSON_R, separateMobs } from './separation.ts';
+import { trackMotion } from './aim-lead.ts';
 import { prowlStep } from './prowl.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
@@ -517,6 +518,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
   const jac = state.companions?.jacqueline;
   const people = players.map((p) => ({ x: p.pos.x, z: p.pos.z, r: isChildMember(state, p.id) ? CHILD_R : PERSON_R }));
   if (jac && jac.controller === 'ai') people.push({ x: jac.x, z: jac.z, r: CHILD_R });
+  trackMotion(state, dt); // K2: how fast every creature walks (aim-lead.ts)
   separateMobs(state, c.mobs, dt, env, people); // CQ2 locomotion: no creature inside another, a person or a trunk (separation.ts)
 }
 

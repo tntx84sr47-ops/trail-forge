@@ -61,6 +61,7 @@ describe('RANGED-1 R3 aim assist — friction (a)', () => {
   });
 });
 
+const run = (g: { state: { player: { velocity: { x: number; y: number; z: number } } } }) => (g.state.player.velocity = { x: 2, y: 0, z: 0 }); // K2: auto only while the hero moves
 describe('RANGED-1 R3 aim assist — run-and-shoot (b)', () => {
   it('sling held on a target lets go in the perfect window, not before; bow once steady', () => {
     const g = game('sling');
@@ -69,19 +70,27 @@ describe('RANGED-1 R3 aim assist — run-and-shoot (b)', () => {
     // tick to just before 0.9 s, then into the window
     for (let t = 0; t < 0.85; t += 0.05) g.tick(0.05);
     g.state.aimTargetId = 'mob:x';
+    run(g);
     expect(autoRelease(g.state)).toBe(false);
     g.tick(SLING.perfectFrom - 0.85 + 0.01 - 0.0000001);
     g.state.aimTargetId = 'mob:x';
+    run(g);
     expect(autoRelease(g.state)).toBe(true);
+    expect(autoRelease(g.state, 0.1)).toBe(false); // K2: the dot has not settled for SETTLE_S yet
+    g.state.player.velocity = { x: 0, y: 0, z: 0 };
+    expect(autoRelease(g.state)).toBe(false); // K2: standing still = manual release
+    run(g);
     g.state.aimTargetId = null;
     expect(autoRelease(g.state)).toBe(false); // the dot is not on a target: manual
     const b = game('bow');
     b.command({ type: 'aim', on: true });
     for (let t = 0; t < 1.0; t += 0.05) b.tick(0.05);
     b.state.aimTargetId = 'mob:x';
+    run(b);
     expect(autoRelease(b.state)).toBe(false); // full draw, not yet steady
     for (let t = 0; t < 0.9; t += 0.05) b.tick(0.05);
     b.state.aimTargetId = 'mob:x';
+    run(b);
     expect(autoRelease(b.state)).toBe(true);
   });
 
@@ -96,6 +105,8 @@ describe('RANGED-1 R3 aim assist — run-and-shoot (b)', () => {
     g.state.aimTargetId = 'mob:x';
     expect(autoRefire(g.state)).toBe(true);
     const s = game('sling');
+    expect(canRecharge(s.state)).toBe(false); // K2: standing still — the next spin waits for a new press
+    run(s);
     expect(canRecharge(s.state)).toBe(true);
     s.command({ type: 'aim', on: true });
     expect(canRecharge(s.state)).toBe(false); // already spinning

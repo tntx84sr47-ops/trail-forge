@@ -31,6 +31,7 @@ export class SlingCharge {
   private prev = false;
   private prevRaw = false;
   private autoCd = 0;
+  private onFor = 0;
   private readonly group = new THREE.Group();
   private readonly cord: THREE.LineLoop;
   private readonly pouch: THREE.Mesh;
@@ -90,7 +91,11 @@ export class SlingCharge {
     const sling = tool === 'sling' || isBow(tool); // RANGED-1: both charge on hold
     const held = this.held();
     slingStats.held = held;
-    const cmds = slingInput(this.prev, held, sling, state.player.aiming, !!state.panel);
+    // K2: how long the dot has sat on a target (auto release waits SETTLE_S), and touch releases ask for the lead
+    this.onFor = state.aimTargetId ? this.onFor + dt : 0;
+    const touchNow = typeof document !== 'undefined' && document.documentElement.dataset.input === 'touch';
+    const lead = (c: Cmd): Cmd => (c.type === 'fire' && touchNow ? { type: 'fire', lead: 1 } : c);
+    const cmds = slingInput(this.prev, held, sling, state.player.aiming, !!state.panel).map(lead);
     for (const c of cmds) {
       if (c.type === 'aim' && c.on) slingStats.spins++;
       if (c.type === 'fire') { if (isBow(tool)) slingStats.looses++; else slingStats.throws++; }
@@ -100,7 +105,7 @@ export class SlingCharge {
     // blowpipe / net at its cadence, while the dot is on a target (the server checks every shot as usual)
     this.autoCd = Math.max(0, this.autoCd - dt);
     if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !state.panel && !slingStats.assistOff) {
-      const auto: Cmd[] = sling && state.player.aiming && autoRelease(state) ? [{ type: 'fire' }, { type: 'aim', on: false }]
+      const auto: Cmd[] = sling && state.player.aiming && autoRelease(state, this.onFor) ? [lead({ type: 'fire' }), { type: 'aim', on: false }]
         : sling && canRecharge(state) ? [{ type: 'aim', on: true }]
         : !sling && autoRefire(state) ? [{ type: 'fire' }] : [];
       for (const c of auto) {
