@@ -71,6 +71,15 @@ export function gearSheetLines(row: { id: string; g?: number; dur?: number; sg?:
   return out;
 }
 
+/** I-E2: melee role names and what each does (COMBAT weapon-roles.ts), RU / EN. */
+const ROLE_LBL: Record<'plain' | 'cleave' | 'pierce' | 'stun' | 'quick', [string, string, string, string]> = {
+  plain: ['обычный', 'plain', 'Простой удар без особенностей', 'A plain swing, no special effect'],
+  cleave: ['рубящий', 'cleave', 'Задевает второе существо в дуге (половина урона)', 'Also hits a second creature in the arc (half damage)'],
+  pierce: ['колющий', 'pierce', 'Узкий дальний удар; ×1,5 по камню и панцирю', 'Narrow, long reach; ×1.5 against stone and shell'],
+  stun: ['оглушающий', 'stun', 'Сбивает замах врага; серия ударов валит босса', 'Knocks out a wind-up; a run of blows staggers a boss'],
+  quick: ['быстрый', 'quick', 'Быстрый широкий удар, но слабее', 'Fast and wide, but lighter hits'],
+};
+
 /**
  * I-B2 stat sheet lines (shared by the PC tooltip and the touch item card): gathering by tool level and what the next level
  * gives, condition at every grade, fight stats in this mode (gentle worlds: calm tools only, no damage).
@@ -87,6 +96,11 @@ export function toolSheetLines(row: { id: string; g?: number; sg?: string }, ctx
   if (sh.fight) {
     const f = sh.fight;
     out.push(`${f.kind === 'ranged' ? '🏹' : '⚔'} ${ctx.hardcore ? L('урон', 'damage') : L('успокоение', 'calm')} ${f.hit} · ${L('дальность', 'reach')} ${n(f.reach)} ${L('м', 'm')} · ${n(f.pace)}${L(' с', ' s')}`);
+  }
+  if (sh.role) {
+    const [ru, en, dru, den] = ROLE_LBL[sh.role.role];
+    out.push(`${L('Удар', 'Swing')}: <b>${L(ru, en)}</b> · ${L('дуга', 'arc')} ${sh.role.arc}°`);
+    out.push(`<span class="k">${L(dru, den)}</span>`);
   }
   return out;
 }

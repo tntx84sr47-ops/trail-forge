@@ -16,6 +16,7 @@ import { GRADE_DURABILITY, statMult, type Grade } from './quality.ts';
 import { sgEffect } from './sidegrade.ts';
 import { unitWeight } from './weight.ts';
 import { weaponInfo, type WeaponInfo } from './combat/weapon-info.ts';
+import { meleeRoleOf, type MeleeRole } from './combat/weapon-roles.ts';
 import type { GameState } from './types.ts';
 
 export interface ToolSheet {
@@ -31,6 +32,8 @@ export interface ToolSheet {
   weightKg: number;
   /** Fight stats in the current mode (null in gentle worlds for tools that do not fight there). */
   fight: WeaponInfo | null;
+  /** I-E2: the melee role (COMBAT weapon-roles.ts) when the tool fights in melee here (Hardcore); null otherwise. */
+  role: MeleeRole | null;
   /** Next level's materials (null at max level or for non-upgradable items). */
   upgrade: Record<string, number> | null;
 }
@@ -41,6 +44,7 @@ export function toolSheet(id: string, opts: { level?: number; g?: number; sg?: s
   const kinds = (Object.keys(TOOL_FOR) as ResourceKind[]).filter((k) => TOOL_FOR[k] === id);
   const tier = toolTier(level);
   const durable = isDurable(id);
+  const fight = weaponInfo(id, !!opts.hardcore);
   return {
     id,
     level,
@@ -49,7 +53,8 @@ export function toolSheet(id: string, opts: { level?: number; g?: number; sg?: s
     durability: durable ? { max: itemMax(id, grade, opts.sg), byGrade: GRADE_DURABILITY.map((_, gi) => itemMax(id, gi as Grade, opts.sg)) } : null,
     grade,
     weightKg: unitWeight(id),
-    fight: weaponInfo(id, !!opts.hardcore),
+    fight,
+    role: fight?.kind === 'melee' ? meleeRoleOf(id) : null,
     upgrade: kinds.length ? upgradeCost(level) : null,
   };
 }
