@@ -1,0 +1,210 @@
+/**
+ * WQ4 A3 — road travellers (follow-up of WQ4 A2 roadside sights). A few wayfarers walk the v2 roads between villages,
+ * keeping to the right-hand verge. On the way they stop at the roadside sights: a drink at a spring, a sit-down on a
+ * bench. At the far village they rest a while, then walk back. Their whole day is a pure function of the terrain model
+ * and the world clock (state.simTime). So every client works out the same picture, nothing is saved, and old saves are
+ * untouched. They are scenery: not attackable, not in any combat or quest list. v1 worlds have no roads: none.
+ */
+import type { HeightContext } from '../terrain.ts';
+import { hash01 } from './geom.ts';
+import { roadsideSights, type RoadsideSight } from './roadside.ts';
+
+export const TRAVEL = {
+  /** At most this many travellers per world. */
+  max: 6,
+  /** Shortest village-to-village road worth a traveller (m). */
+  minLen: 150,
+  /** Walking speed (m/s): an unhurried walker. */
+  speed: 1.2,
+  /** Keep this far right of the road centre line (m). */
+  side: 1.1,
+  /** A sight this close to the route is visited (m). */
+  stopR: 14,
+  /** Seconds spent drinking at a spring, sitting on a bench, resting in the far village. */
+  drinkS: 12,
+  sitS: 25,
+  townS: 40,
+} as const;
+
+export type TravellerClip = 'walk' | 'idle' | 'sit';
+
+interface Seg {
+  /** Start time within the cycle (s) and duration. */
+  t0: number;
+  dur: number;
+  /** Walk from (ax,az) to (bx,bz), or stay at a with clip and yaw. */
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+  clip: TravellerClip;
+  yaw?: number;
+  at?: string;
+}
+
+export interface TravellerPlan {
+  id: string;
+  /** Look of the figure (client): palette index, gender, elder. */
+  palette: number;
+  gender: 'm' | 'f';
+  elder: boolean;
+  from: string;
+  to: string;
+  /** Route length one way (m) and the full cycle (s). */
+  length: number;
+  cycle: number;
+  /** Clock offset so travellers are spread along their roads. */
+  phase: number;
+  segs: Seg[];
+}
+
+export interface TravellerPose {
+  id: string;
+  x: number;
+  z: number;
+  yaw: number;
+  clip: TravellerClip;
+  /** The sight or village they are stopped at (null = walking). */
+  at: string | null;
+  /** Extra height above the ground (0: the villager sit pose already sits at bench height). */
+  lift: number;
+}
+
+const cache = new WeakMap<object, TravellerPlan[]>();
+
+/** Local point (lx, lz) of a sight's frame, in world space. Same frame as the roadside mesh (rotation.y = yaw). */
+function local(s: RoadsideSight, lx: number, lz: number): { x: number; z: number } {
+  const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+  return { x: s.x + lx * c + lz * n, z: s.z - lx * n + lz * c };
+}
+
+/** Where a traveller stands or sits at a sight, and the way they face. */
+export function sightSpot(s: RoadsideSight): { x: number; z: number; yaw: number; clip: TravellerClip; lift: number } {
+  if (s.kind === 'bench') {
+    // on the seat (side group at local (1.3, -0.4)), facing the road
+    const p = local(s, 1.3, -0.4);
+    return { ...p, yaw: s.yaw, clip: 'sit', lift: 0 }; // the sit pose already drops the hips to seat height
+  }
+  // road side of the basin, facing it
+  const p = local(s, 1.3, 0.55);
+  return { ...p, yaw: s.yaw + Math.PI, clip: 'idle', lift: 0 };
+}
+
+/** The travellers of this world (v2 only), cached per terrain. */
+export function travellerPlans(c: HeightContext): TravellerPlan[] {
+  const hit = cache.get(c);
+  if (hit) return hit;
+  const out: TravellerPlan[] = [];
+  const w = c.world2;
+  if (w) {
+    const ids = w.villages.map((v) => (v as { id: string }).id).sort();
+    const sights = roadsideSights(c);
+    const pairs: { a: string; b: string; len: number }[] = [];
+    for (let i = 0; i < ids.length; i++) {
+      const a = ids[i]!, b = ids[(i + 1) % ids.length]!;
+      if (a === b || pairs.some((p) => (p.a === b && p.b === a))) continue;
+      const r = w.path(a, b, { openGates: true });
+      if (r && r.length >= TRAVEL.minLen) pairs.push({ a, b, len: r.length });
+    }
+    pairs.sort((p, q) => q.len - p.len);
+    for (const [k, pr] of pairs.slice(0, TRAVEL.max).entries()) {
+      const r = w.path(pr.a, pr.b, { openGates: true })!;
+      out.push(plan(`trav:${k}`, k, pr.a, pr.b, r.points, sights));
+    }
+  }
+  cache.set(c, out);
+  return out;
+}
+
+function plan(id: string, k: number, from: string, to: string, pts0: { x: number; z: number }[], sights: RoadsideSight[]): TravellerPlan {
+  // drop repeated points, then offset to the right of the way of travel
+  const pts = pts0.filter((p, i) => i === 0 || Math.hypot(p.x - pts0[i - 1]!.x, p.z - pts0[i - 1]!.z) > 0.05);
+  const right = (ps: { x: number; z: number }[]): { x: number; z: number }[] =>
+    ps.map((p, i) => {
+      const a = ps[Math.max(0, i - 1)]!, b = ps[Math.min(ps.length - 1, i + 1)]!;
+      const tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1;
+      // right-hand side of the heading (facing +z the right hand is -x): walkers going opposite ways pass apart
+      return { x: p.x - (tz / l) * TRAVEL.side, z: p.z + (tx / l) * TRAVEL.side };
+    });
+  const segs: Seg[] = [];
+  let t = 0;
+  const walk = (ax: number, az: number, bx: number, bz: number): void => {
+    const d = Math.hypot(bx - ax, bz - az);
+    if (d < 1e-3) return;
+    segs.push({ t0: t, dur: d / TRAVEL.speed, ax, az, bx, bz, clip: 'walk' });
+    t += d / TRAVEL.speed;
+  };
+  const stay = (x: number, z: number, dur: number, clip: TravellerClip, yaw: number, at: string): void => {
+    segs.push({ t0: t, dur, ax: x, az: z, bx: x, bz: z, clip, yaw, at });
+    t += dur;
+  };
+  let length = 0;
+  const leg = (ps: { x: number; z: number }[], end: string, visited: Set<string>): void => {
+    const rp = right(ps);
+    // cross over from where the last leg ended (the other verge) — and, for the wrap, the end of the cycle meets its start
+    const last = segs[segs.length - 1];
+    if (last) walk(last.bx, last.bz, rp[0]!.x, rp[0]!.z);
+    for (let i = 1; i < rp.length; i++) {
+      const a = rp[i - 1]!, b = rp[i]!;
+      if (end === to) length += Math.hypot(ps[i]!.x - ps[i - 1]!.x, ps[i]!.z - ps[i - 1]!.z);
+      // a sight beside this piece of road, not yet visited this way: walk to the road point beside it, step over, stop
+      const seen: { s: RoadsideSight; f: number }[] = [];
+      for (const s of sights) {
+        if (visited.has(s.id)) continue;
+        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+        const f = Math.max(0, Math.min(1, ((s.x - a.x) * dx + (s.z - a.z) * dz) / l2));
+        if (Math.hypot(a.x + dx * f - s.x, a.z + dz * f - s.z) <= TRAVEL.stopR) seen.push({ s, f });
+      }
+      seen.sort((p, q) => p.f - q.f);
+      let cx = a.x, cz = a.z;
+      for (const { s, f } of seen) {
+        visited.add(s.id);
+        const rx = a.x + (b.x - a.x) * f, rz = a.z + (b.z - a.z) * f;
+        walk(cx, cz, rx, rz);
+        const sp = sightSpot(s);
+        walk(rx, rz, sp.x, sp.z);
+        stay(sp.x, sp.z, s.kind === 'bench' ? TRAVEL.sitS : TRAVEL.drinkS, sp.clip, sp.yaw, s.id);
+        walk(sp.x, sp.z, rx, rz);
+        cx = rx;
+        cz = rz;
+      }
+      walk(cx, cz, b.x, b.z);
+    }
+    const e = rp[rp.length - 1]!, pe = rp[Math.max(0, rp.length - 2)]!;
+    stay(e.x, e.z, TRAVEL.townS, 'idle', Math.atan2(e.x - pe.x, e.z - pe.z), end);
+  };
+  leg(pts, to, new Set());
+  leg([...pts].reverse(), from, new Set());
+  const first = segs[0]!, end = segs[segs.length - 1]!;
+  walk(end.bx, end.bz, first.ax, first.az);
+  const h = hash01(k * 104729 + Math.round(length));
+  return { id, palette: Math.floor(hash01(k * 7 + 3) * 64), gender: hash01(k * 13 + 5) < 0.5 ? 'f' : 'm', elder: k % 4 === 3, from, to, length, cycle: t, phase: h * t, segs };
+}
+
+/** Where one traveller is at world time t (s). */
+export function travellerAt(p: TravellerPlan, t: number): TravellerPose {
+  const u = (((t + p.phase) % p.cycle) + p.cycle) % p.cycle;
+  // binary search the segment
+  let lo = 0, hi = p.segs.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (p.segs[mid]!.t0 <= u) lo = mid;
+    else hi = mid - 1;
+  }
+  const s = p.segs[lo]!;
+  const f = Math.max(0, Math.min(1, (u - s.t0) / (s.dur || 1)));
+  const x = s.ax + (s.bx - s.ax) * f, z = s.az + (s.bz - s.az) * f;
+  const yaw = s.yaw ?? Math.atan2(s.bx - s.ax, s.bz - s.az);
+  return { id: p.id, x, z, yaw, clip: s.clip, at: s.at ?? null, lift: 0 };
+}
+
+/** The first world time (from 0) at which a traveller is stopped with this clip, mid-stop (e2e / QA helper). */
+export function travellerWhen(p: TravellerPlan, clip: TravellerClip, at?: string): number | null {
+  for (const s of p.segs) if (s.clip === clip && s.at && (!at || s.at.startsWith(at))) return (((s.t0 + s.dur / 2 - p.phase) % p.cycle) + p.cycle) % p.cycle;
+  return null;
+}
+
+/** All travellers of this world at time t. */
+export function travellersAt(c: HeightContext, t: number): TravellerPose[] {
+  return travellerPlans(c).map((p) => travellerAt(p, t));
+}
