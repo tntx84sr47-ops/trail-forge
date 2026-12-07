@@ -1,0 +1,10 @@
+{
+  "_doc": "ITEMS IP1: village workshops on the shared/production.ts job engine. recipe = data/recipes.json id; slots = jobs at once; outCap = items kept for owners; wage = coins per unit of work to the village treasury; crew = village professions that work here (skill = speed); where = village ids that have this workshop (none of them in the world, or no list = every village).",
+  "sites": {
+    "sawmill": { "recipe": "craft_plank", "slots": 2, "outCap": 1000, "wage": 0.2, "crew": ["lumberjack", "builder", "porter"], "skill": { "lumberjack": 1.25 } },
+    "tannery": { "recipe": "craft_leather", "slots": 2, "outCap": 400, "wage": 0.3, "crew": ["hunter", "forager", "porter"], "skill": { "hunter": 1.25 }, "where": ["forest", "lakeside"] },
+    "ropewalk": { "recipe": "craft_rope", "slots": 2, "outCap": 400, "wage": 0.15, "crew": ["fisher", "farmer", "porter"], "skill": { "fisher": 1.25 }, "where": ["lakeside", "meadow"] },
+    "weaver": { "recipe": "craft_cloth", "slots": 2, "outCap": 400, "wage": 0.3, "crew": ["farmer", "forager", "porter"], "skill": { "farmer": 1.25 }, "where": ["meadow", "ridge"] },
+    "kiln": { "recipe": "craft_charcoal", "slots": 2, "outCap": 600, "wage": 0.4, "crew": ["lumberjack", "mason", "builder", "porter"], "skill": { "lumberjack": 1.25 }, "where": ["forest", "ridge"] }
+  }
+}

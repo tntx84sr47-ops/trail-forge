@@ -132,3 +132,4 @@
 | 2026-12-07 | ITEMS | per-member ground-drop pickup in rooms | (none) | — | — | READ | 30-line loop over the existing withPlayer slice swap; no dependency |
 | 2026-12-07 | COMBAT | wildlife temperament (CQ2-f) | none: ~40 lines on existing tactic goals; no behaviour library needed (mistreevous BT already in for C-B1 if this grows) | — | 0 new | READ | daylight/group/provoked rules are three pure predicates |
 | 2026-12-07 | COMBAT | boss poise break (CQ3-4) | none: a 3-field poise record on BossState; poise/stagger meters in open-source ARPGs are all engine-bound (READ for the idea only) | — | 0 new | READ | 15 lines in strike.ts + a 7-line breakBoss helper |
+| 2026-12-07 | ITEMS | village workshops (production sites catalog, IP1) | (none; colony-sim job systems e.g. RimWorld-like bills are engine-internal, not libraries) | — | — | READ | our E08/E09 engine already covers escrow, slots, crews; the catalog is a JSON file |
