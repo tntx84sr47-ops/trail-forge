@@ -1610,7 +1610,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (isHost) { tickHorseLife(state, dt); tickStables(state, dt, { heightAt, waterLevel }); tickHorseTrust(state, dt, pending); tickHorseTrain(state, dt, pending); tickHorseBreed(state, pending, heightAt); } // ==== WORLD ==== WQ3 H1a/H1b: identities, owners, herds, care, stables
       if (P) tickHorseLead(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H5a each member's string of horses follows them
       if (isHost) tickHorseCare(state, dt); // ==== WORLD ==== WQ3 H6a hooves wear on rides, stabled horses heal
-      if (isHost) tickHorseRetire(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H6b retired horses graze, cared for, never ridden
+      if (isHost) tickHorseRetire(state, dt, pending, terrainCtx); // ==== WORLD ==== WQ3 H6b retired horses graze, cared for, never ridden
       if (isHost) tickHorseHitch(state, dt, pending, terrainCtx); if (P) hitchRider(state, pending); // ==== WORLD ==== WQ3 H7 tied horses stand at the rail and drink
       if (isHost) rumourKept(state, pending); // ==== WORLD ==== WQ4 A8 a found rumoured place: '?' → heard, toast
       if (isHost) tickCartTow(state, heightAt); // ==== WORLD ==== WQ3 H8 the hitched cart trails on its shaft; the drawn cart follows
@@ -2212,7 +2212,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (cmd.type === 'horseList' || cmd.type === 'horseUnlist' || cmd.type === 'horseBuy' || cmd.type === 'horseStud') return horseMarketCommand(state, pending, cmd); // ==== WORLD ==== WQ3 H4a
       if (cmd.type === 'horseLead') return horseLead(state, pending, cmd); // ==== WORLD ==== WQ3 H5a
       if (cmd.type === 'horseCare') return horseCare(state, pending, cmd); // ==== WORLD ==== WQ3 H6a
-      if (cmd.type === 'horseRetire') return horseRetire(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H6b
+      if (cmd.type === 'horseRetire') return horseRetire(state, pending, cmd, terrainCtx); // ==== WORLD ==== WQ3 H6b
       if (cmd.type === 'horseHitch') return horseHitch(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H7
       if (cmd.type === 'roadsideUse') return roadsideUse(state, pending, terrainCtx); // ==== WORLD ==== WQ4 A2
       if (cmd.type === 'travellerTalk') return travellerTalkCmd(state, pending, terrainCtx); // ==== WORLD ==== WQ4 A6

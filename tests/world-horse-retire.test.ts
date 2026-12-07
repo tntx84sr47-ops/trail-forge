@@ -11,6 +11,9 @@ import { applySaveBlob, decodeSaveCode, serializeState } from '../shared/save.ts
 import { HORSE_LIFE, horseIdentity } from '../shared/world/horse-life.ts';
 import { RETIRE, pastureOf, retiredOf } from '../shared/world/horse-retire.ts';
 import { stableGate, stables, stabledHorses, stallPos } from '../shared/world/stables.ts';
+import { createHeightContext } from '../shared/terrain.ts';
+
+const ctxOf = (g: { state: { seed: number; mapId: string; worldV?: number } }) => createHeightContext(g.state.seed, g.state.mapId as never, g.state.worldV === 2 ? 2 : 1); // W5a: the pasture side comes from the terrain
 
 type G = ReturnType<typeof createGame>;
 const toasts = (g: G) => g.drainEvents().flatMap((e) => (e.type === 'toast' ? [e.key] : []));
@@ -49,7 +52,7 @@ describe('WQ3 H6b retirement', () => {
     id.care = { water: 10, groom: 10, rest: 10 };
     old.hunger = 5;
     for (let t = 0; t < DAY_SEC / 2; t += 0.5) g.tick(0.5);
-    const c = pastureOf(s);
+    const c = pastureOf(s, ctxOf(g));
     expect(Math.hypot(old.x - c.x, old.z - c.z)).toBeLessThanOrEqual(RETIRE.roamM + 0.5);
     expect(Math.min(id.care.water, id.care.groom, id.care.rest, old.hunger!)).toBeGreaterThan(90);
     expect(id.stable).toBeNull();
@@ -68,7 +71,7 @@ describe('WQ3 H6b retirement', () => {
     expect(g.command({ type: 'horseLead', horse: old.id, on: true })).toBe(false);
     old.x += 300; // whistled away
     g.tick(0.1);
-    const c = pastureOf(s);
+    const c = pastureOf(s, ctxOf(g));
     expect(Math.hypot(old.x - c.x, old.z - c.z)).toBeLessThanOrEqual(RETIRE.roamM + 0.5);
     // not yours: refused
     horseIdentity(g.state, old).owner = 'mom';
