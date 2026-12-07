@@ -4,7 +4,9 @@
  * and no tool out-damages today's axe per second (18 / 0.6 s = 30): a role is a choice, not an upgrade.
  * - axe    cleave: the swing also catches a second creature in the arc for half the hit (packs).
  * - pick   pierce: reaches 3 m in a narrow 60° line; ×1.5 against stone and shell — cave creatures and the rock golem.
- * - hammer stun:   a blow on a creature that is winding up knocks the wind-up out (0.8 s stagger). Bosses shrug it off.
+ * - hammer stun:   a blow on a creature that is winding up knocks the wind-up out (0.8 s stagger). Against a fighting
+ *                  boss (CQ3-4) blows build poise: POISE_HITS in a row (gaps < POISE_GAP s) knock it into its own stagger
+ *                  (everyone hits ×staggerMul for staggerSec), then POISE_CD s before poise builds again.
  * - sickle quick:  0.4 s, wide 150°, short 2.4 m, a lighter hit (×0.8).
  * Anything else (lasso, sling, bare hands, a broken tool): the plain swing.
  * Damage per tool stays in create-game playerMeleeDamage (mirrored in weapon-info MELEE_TOOL).
@@ -36,6 +38,10 @@ export const PIERCE_MUL = 1.5;
 /** Mob kinds and bosses a pick pierces (stone, shell). */
 export const PIERCE_MOB_KINDS: readonly string[] = ['cave'];
 export const PIERCE_BOSSES: readonly string[] = ['boss_artel_golem', 'boss_hermit_crab'];
+/** CQ3-4 poise break: hammer blows in a row on a boss, the longest gap between them (s), and the rest after a break (s). */
+export const POISE_HITS = 6;
+export const POISE_GAP = 4;
+export const POISE_CD = 6;
 /** Stun: a wind-up knocked out leaves the creature staggered this long (s). */
 export const STUN_SEC = 0.8;
 

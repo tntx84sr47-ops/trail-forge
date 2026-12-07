@@ -10,11 +10,11 @@
  */
 import type { GameState } from '../types.ts';
 import { levelStats } from '../balance.ts';
-import { BOSS_DEFS, hurtBoss, type BossState } from './bosses.ts';
+import { BOSS_DEFS, breakBoss, hurtBoss, type BossState } from './bosses.ts';
 import { MOB_DEFS, ensureCombat, hitMobAt, hurtMob, setMode, type CombatEnv, type MobState } from './mobs.ts';
 import { gentle } from './rules.ts';
 import { heldGradeMul } from './gear-grade.ts';
-import { CLEAVE_SHARE, PIERCE_BOSSES, PIERCE_MOB_KINDS, PIERCE_MUL, STUN_SEC, meleeRoleOf } from './weapon-roles.ts';
+import { CLEAVE_SHARE, PIERCE_BOSSES, PIERCE_MOB_KINDS, PIERCE_MUL, POISE_CD, POISE_GAP, POISE_HITS, STUN_SEC, meleeRoleOf } from './weapon-roles.ts';
 
 export const MELEE_REACH = 2.6;
 export const MELEE_COS = Math.cos(Math.PI / 3);
@@ -89,6 +89,18 @@ export function meleeStrike(
     setMode(best, 'stagger');
     best.t = 1.6 - STUN_SEC;
     env.events.push({ type: 'mob', name: 'interrupt', uid: best.uid, mob: best.id, x: best.x, z: best.z, yaw: best.yaw, pid } as never);
+  }
+  // CQ3-4 poise: hammer blows in a row knock a fighting boss into its stagger, then it steadies itself for POISE_CD
+  if (role.role === 'stun' && 'phase' in best && best.mode !== 'stagger') {
+    const p = (best.poise ??= { n: 0, at: -1e9, cd: -1e9 });
+    if (now >= p.cd) {
+      p.n = now - p.at <= POISE_GAP ? p.n + 1 : 1;
+      p.at = now;
+      if (p.n >= POISE_HITS && breakBoss(best, env)) {
+        p.n = 0;
+        p.cd = now + POISE_CD;
+      }
+    }
   }
   // cleave: the axe also catches the next creature in the arc for half the hit
   if (role.role === 'cleave' && hits[1]) hit(hits[1].t, amount * CLEAVE_SHARE);

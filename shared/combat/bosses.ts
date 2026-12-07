@@ -85,6 +85,8 @@ export interface BossState {
   nets?: number;
   /** Rematch tier (0 = first meeting). */
   tier?: number;
+  /** CQ3-4 hammer poise: blows in a row, the time of the last one, and when poise may build again (sim seconds). */
+  poise?: { n: number; at: number; cd: number };
   /** Per-boss mechanic memory (boss-<id>.ts), plain JSON. */
   m?: Record<string, number | number[]>;
 }
@@ -192,6 +194,15 @@ export function spawnBoss(state: GameState, id: string, x: number, z: number, en
 
 const attacksFor = (def: BossDef, phase: number): BossAttack[] => def.attacks.filter((a) => a.fromPhase <= phase);
 const teleFor = (state: GameState, a: BossAttack): number => (gentle(state) ? Math.max(FAMILY_MIN_TELE, a.tele) : Math.max(HARDCORE_MIN_TELE, a.teleHC));
+
+/** CQ3-4: knock a fighting boss into its stagger (hammer poise break, strike.ts). False if it cannot stagger now. */
+export function breakBoss(b: BossState, env: CombatEnv): boolean {
+  const def = BOSS_DEFS[b.id];
+  if (!def?.attacks.length || b.mode === 'stagger' || b.mode === 'phase' || b.mode === 'calmed' || b.mode === 'defeated') return false;
+  setMode(b, 'stagger');
+  env.events.push(ev(b, 'stagger', { how: 'break' }));
+  return true;
+}
 
 /** Calm (Family) or damage (Hardcore). Returns true when it finished the boss. */
 export function hurtBoss(state: GameState, b: BossState, amount: number, env: CombatEnv, how: HitHow): boolean {
