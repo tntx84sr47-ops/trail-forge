@@ -70,6 +70,7 @@ const roads=world.trailGraph.edges.map(e=>{const a=roadNodes.get(e.a)!,b=roadNod
 /** Cosmetic, deterministic clumps. Exact world-v2 road masks; conservative build and settlement clearance. */
 class GroundCover {
  readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();
+ readonly stats={rebuilds:0,candidates:0,heightProbes:0,instances:0,rebuildMs:0};
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
   for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.035,z=Math.sin(a)*.035;
@@ -94,12 +95,13 @@ class GroundCover {
   this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
-  this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';return;}
+  this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';this.stats.instances=0;return;}
   const cx=Math.floor(p.x/12),cz=Math.floor(p.z/12),st=game.state;
   const tier=art.tiers[q]??art.tiers.high;
   const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
   const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
+  const started=performance.now();let candidates=0,heightProbes=0;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
   const cap=Math.min(this.mesh.instanceMatrix.count,q==='ultra'?12000:q==='high'?8000:4800),d=this.dummy;let n=0;
   // Fill concentric rings first: the cap must not remove vegetation nearest the player.
@@ -111,6 +113,7 @@ class GroundCover {
    const j=side===0?-ring:side===1?-ring+offset:side===2?ring:ring-offset;
    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
    for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
+    candidates++;
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
     if(Math.hypot(x-mx,z-mz)>radius||Math.hypot(x-st.camp.x,z-st.camp.z)<12||Math.hypot(x-st.lake.x,z-st.lake.z)<96||nearRoads.some(r=>pointSegmentDistance(x,z,...r)<3)||nearbyBuilds.some(b=>Math.hypot(x-b.x,z-b.z)<2.7)||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<14))continue;
     // Interpolate across patch boundaries rather than painting square patches.
@@ -122,9 +125,12 @@ class GroundCover {
     const edge=1-THREE.MathUtils.smoothstep(Math.hypot(x-mx,z-mz),radius*.75,radius);
     if(cellRandom(ix,iz,k*7+5,st.seed)>edge*(.55+.45*patch))continue;
     // Reject sparse cells before expensive terrain sampling; accepted positions are unchanged.
+    heightProbes++;
     const y=game.heightAt(x,z);
     // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
-    if((st.worldV!==2&&y<game.waterLevel+.35)||Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
+    if(st.worldV!==2&&y<game.waterLevel+.35)continue;
+    heightProbes+=4;
+    if(Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
     const scale=.48+.55*cellRandom(ix,iz,k*7+2,st.seed)+.35*patch;
     this.tint.setRGB(.76+.22*patch,.83+.17*patch,.67+.24*cellRandom(ix,iz,k*7+4,st.seed));
     this.mesh.setColorAt(n,this.tint);
@@ -132,6 +138,7 @@ class GroundCover {
    }
   }
   this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;if(this.mesh.instanceColor)this.mesh.instanceColor.needsUpdate=true;
+  Object.assign(this.stats,{rebuilds:this.stats.rebuilds+1,candidates,heightProbes,instances:n,rebuildMs:performance.now()-started});
  }
  dispose(){this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();}
 }
@@ -144,6 +151,8 @@ export class GraphicsArt {
   this.fill=privateCtx.scene.children.find(x=>x instanceof THREE.DirectionalLight&&x!==privateCtx.sky.sun) as THREE.DirectionalLight|undefined;
   if(!privateCtx.software){this.cover=new GroundCover();privateCtx.scene.add(this.cover.mesh);}
  }
+ /** Read-only snapshot for QA/bench consumers, independent of game state. */
+ get coverStats(){return this.cover?{...this.cover.stats}:null;}
  private readonly ctx:GraphicsContext;
  /** Call after legacy sky/weather/exposure/fog updates and before rendering. Does not own game state. */
  frame(terrain:THREE.Mesh,water:THREE.Group,p:THREE.Vector3,q:Q,soft:boolean,grass?:THREE.InstancedMesh){
