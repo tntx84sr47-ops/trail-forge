@@ -109,7 +109,7 @@ const roadNodes=new Map(world.trailGraph.nodes.map(n=>[n.id,n]));
 const roads=world.trailGraph.edges.map(e=>{const a=roadNodes.get(e.a)!,b=roadNodes.get(e.b)!;return [a.x,a.z,b.x,b.z] as const;});
 /** Cosmetic, deterministic clumps. Exact world-v2 road masks; conservative build and settlement clearance. */
 class GroundCover {
- readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();
+ readonly mesh:THREE.InstancedMesh;readonly litter:THREE.InstancedMesh;private readonly groundNormal=new THREE.Vector3();private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();
  readonly stats={rebuilds:0,candidates:0,heightProbes:0,instances:0,rebuildMs:0};
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
@@ -140,9 +140,19 @@ class GroundCover {
   };
   m.customProgramCacheKey=()=>key+'|cover-root-ao-dew-transmission-v4';
   this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // One bounded batch of small curled leaves, sharing the cover rebuild.
+  const leaf=new THREE.BufferGeometry();
+  leaf.setAttribute('position',new THREE.Float32BufferAttribute([
+   0,.006,-.14, -.055,.025,-.025, 0,.018,.015,
+   0,.006,-.14, 0,.018,.015, .055,.025,-.025,
+   -.055,.025,-.025, 0,.005,.13, 0,.018,.015,
+   0,.018,.015, 0,.005,.13, .055,.025,-.025
+  ],3));leaf.computeVertexNormals();
+  this.litter=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.93,side:THREE.DoubleSide}),1000);
+  this.litter.name='gfx-ground-leaf-litter';this.litter.count=0;this.litter.frustumCulled=false;this.litter.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
-  this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';this.stats.instances=0;return;}
+  this.mesh.visible=enabled&&q!=='low';this.litter.visible=this.mesh.visible&&(q==='high'||q==='ultra');if(!this.mesh.visible){this.key='';this.stats.instances=0;return;}
   const cx=Math.floor(p.x/12),cz=Math.floor(p.z/12),st=game.state;
   const tier=art.tiers[q]??art.tiers.high;
   const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
@@ -150,7 +160,7 @@ class GroundCover {
   const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
   const started=performance.now();let candidates=0,heightProbes=0;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
-  const cap=Math.min(this.mesh.instanceMatrix.count,q==='ultra'?12000:q==='high'?8000:4800),d=this.dummy;let n=0;
+  const cap=Math.min(this.mesh.instanceMatrix.count,q==='ultra'?12000:q==='high'?8000:4800),d=this.dummy;let n=0,litterN=0;
   // Fill concentric rings first: the cap must not remove vegetation nearest the player.
   // Enumerate only each ring's perimeter: O(span²), not repeated square scans.
   for(let ring=0;ring<=span&&n<cap;ring++)for(let edgeIndex=0;edgeIndex<(ring===0?1:8*ring)&&n<cap;edgeIndex++){
@@ -177,17 +187,28 @@ class GroundCover {
     // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
     if(st.worldV!==2&&y<game.waterLevel+.35)continue;
     heightProbes+=4;
-    if(Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
+    const sx=game.heightAt(x+.5,z)-game.heightAt(x-.5,z),sz=game.heightAt(x,z+.5)-game.heightAt(x,z-.5);
+    if(Math.hypot(sx,sz)>.6)continue;
     const scale=.48+.55*cellRandom(ix,iz,k*7+2,st.seed)+.35*patch;
     this.tint.setRGB(.76+.22*patch,.83+.17*patch,.67+.24*cellRandom(ix,iz,k*7+4,st.seed));
     this.mesh.setColorAt(n,this.tint);
+    if(this.litter.visible&&litterN<this.litter.instanceMatrix.count&&patch<.53&&cellRandom(ix,iz,k*7+6,st.seed)<.17){
+     const size=.6+cellRandom(ix,iz,k*7+4,st.seed)*.8;
+     this.groundNormal.set(-sx,1,-sz).normalize();
+     d.position.set(x,y+.018,z);d.quaternion.setFromUnitVectors(up,this.groundNormal);
+     d.rotateY(cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2);d.scale.setScalar(size);d.updateMatrix();
+     this.litter.setMatrixAt(litterN,d.matrix);
+     this.tint.setRGB(.26+.16*patch,.13+.14*patch,.065+.07*patch);
+     this.litter.setColorAt(litterN++,this.tint);
+    }
     d.position.set(x,y,z);d.rotation.set(0,cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2,0);d.scale.set(scale*(.8+.4*patch),scale,scale*(.8+.4*patch));d.updateMatrix();this.mesh.setMatrixAt(n++,d.matrix);
    }
   }
+  this.litter.count=litterN;this.litter.instanceMatrix.needsUpdate=true;if(this.litter.instanceColor)this.litter.instanceColor.needsUpdate=true;
   this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;if(this.mesh.instanceColor)this.mesh.instanceColor.needsUpdate=true;
   Object.assign(this.stats,{rebuilds:this.stats.rebuilds+1,candidates,heightProbes,instances:n,rebuildMs:performance.now()-started});
  }
- dispose(){this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();}
+ dispose(){this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();this.litter.geometry.dispose();(this.litter.material as THREE.Material).dispose();}
 }
 export interface GraphicsContext { scene:THREE.Scene;sky:SkyRig;renderer:THREE.WebGLRenderer;game:Game;software:boolean;enabled:boolean }
 export class GraphicsArt {
@@ -196,7 +217,7 @@ export class GraphicsArt {
   if(!privateCtx.enabled)return;
   this.ambient=privateCtx.scene.children.find(x=>x instanceof THREE.AmbientLight) as THREE.AmbientLight|undefined;
   this.fill=privateCtx.scene.children.find(x=>x instanceof THREE.DirectionalLight&&x!==privateCtx.sky.sun) as THREE.DirectionalLight|undefined;
-  if(!privateCtx.software){this.cover=new GroundCover();privateCtx.scene.add(this.cover.mesh);}
+  if(!privateCtx.software){this.cover=new GroundCover();privateCtx.scene.add(this.cover.mesh,this.cover.litter);}
  }
  /** Read-only snapshot for QA/bench consumers, independent of game state. */
  get coverStats(){return this.cover?{...this.cover.stats}:null;}
@@ -239,5 +260,5 @@ export class GraphicsArt {
   if(c.renderer.shadowMap.enabled)snap(c.sky.sun);
   this.cover?.update(c.game,p,q,!soft);
  }
- dispose(){if(this.cover){this.ctx.scene.remove(this.cover.mesh);this.cover.dispose();}nextGraphics.value=0;}
+ dispose(){if(this.cover){this.ctx.scene.remove(this.cover.mesh,this.cover.litter);this.cover.dispose();}nextGraphics.value=0;}
 }
