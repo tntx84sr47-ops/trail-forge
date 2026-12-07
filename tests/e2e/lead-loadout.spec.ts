@@ -118,7 +118,7 @@ test('loadout flow: better items are highlighted (no chip); tap equips; low-ston
   await page.waitForTimeout(400);
   await page.click('[data-ld-best="ranged"]');
   await page.waitForTimeout(500);
-  const r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex], eq: s.inventory.find((i: any) => i.uid === 's1')?.eq }; });
+  r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex], eq: s.inventory.find((i: any) => i.uid === 's1')?.eq }; });
   expect(r.eq).toBe(1);
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
   await page.evaluate(() => (window as any).__tf.command({ type: 'loadout', op: 'equip', slot: 'ranged', key: 's1' }));
