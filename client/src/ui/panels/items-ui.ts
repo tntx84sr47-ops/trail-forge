@@ -8,7 +8,7 @@
 import type { Game, GameState, InvStack, GearSlot } from '@shared/types.ts';
 import { GEAR, ITEMS, RECIPES, type Recipe } from '@shared/data.ts';
 import { QUALITY_GEAR, GRADE_EFFECT, cumulative, sgOf, sgSpec, sidegradesOf, type Grade, type Sidegrade } from '@shared/quality.ts';
-import { benchInReach, craftOdds, isDurable, toolInstance } from '@shared/repair.ts';
+import { benchInReach, bestWorkbench, craftOdds, isDurable, stationDur, stationMax, toolInstance } from '@shared/repair.ts';
 import { upgradeQuote } from '@shared/tool-upgrade.ts';
 import { horseInReach, isTackItem, tackMax, tackOf, TACK_SLOTS } from '@shared/horse-tack.ts';
 import { tamedHorse } from '@shared/horse-aa.ts';
@@ -70,6 +70,8 @@ const CSS = `
 .od-bar { display: grid; grid-template-columns: 92px 1fr 52px; gap: 6px; align-items: center; font-size: 12px; }
 .od-bar i { display: block; height: 10px; border-radius: 999px; background: var(--gc); min-width: 1px; }
 .od-in { font-size: 11px; opacity: .8; }
+.od-fix { display: block; min-height: 40px; margin: 4px 0 8px; padding: 6px 12px; border-radius: 10px; border: 1px solid #e8bd68; background: rgba(232,189,104,.14); color: inherit; font-weight: 700; }
+.od-fix.worn { border-color: #ff8a7a; background: rgba(255,138,122,.16); }
 .lv-tab { display: grid; grid-template-columns: 1fr auto auto; gap: 3px 10px; font-size: 12px; }
 .lv-tab b { text-align: right; }
 .sl-box { display: grid; gap: 8px; justify-items: center; text-align: center; }
@@ -279,6 +281,12 @@ function oddsHtml(st: GameState): string {
   const inputs = o0
     ? `<p class="od-in">${esc(t('items.odds_inputs'))}: ${esc(t('items.odds_station'))} ${o0.tier ? o0.tier : '—'} · ${esc(t('items.odds_condition'))} ${Math.round(o0.condition * 100)}% · ${esc(t('hud.level'))} ${st.vitals.level}</p>`
     : '';
+  // I-E6: a worn bench lowers every chance above — repair it from here (opens the repair view with the bench selected)
+  const wb = bestWorkbench(st);
+  const wbPct = wb ? Math.round((stationDur(wb) / stationMax(wb)) * 100) : 100;
+  const fixBench = wb && wbPct < 100
+    ? `<button type="button" class="od-fix${wbPct < BENCH_WORN * 100 ? ' worn' : ''}" data-items-repair="b:${esc(wb.uid)}">🔧 ${esc(t('items.cq_repair_bench'))} · 🛠 ${wbPct}%</button>`
+    : '';
   const v = st.vitals;
   const a = levelPower(v.level);
   const b = levelPower(v.level + 1);
@@ -293,7 +301,7 @@ function oddsHtml(st: GameState): string {
     <span>🌲 ${esc(t('items.lv_yield'))}</span><b>×${a.gatherYield.toFixed(2)}</b><small>${d(a.gatherYield, b.gatherYield, 100)}%</small>
     <span>🎒 ${esc(t('hud.weight'))}</span><b>${carryCapacity(v.level).toFixed(1)} ${esc(t('hud.kg'))}</b><small>${d(carryCapacity(v.level), carryCapacity(v.level + 1))}</small>
   </div>`;
-  return `<div class="od-grid"><div><h4>${esc(t('items.odds_title'))}</h4>${inputs}${recs}</div><div><h4>${esc(t('items.lv_title'))}</h4>${lv}</div></div>`;
+  return `<div class="od-grid"><div><h4>${esc(t('items.odds_title'))}</h4>${inputs}${fixBench}${recs}</div><div><h4>${esc(t('items.lv_title'))}</h4>${lv}</div></div>`;
 }
 
 export function mountItemsUi(root: HTMLElement, getGame: () => Game) {

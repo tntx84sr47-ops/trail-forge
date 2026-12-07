@@ -1471,6 +1471,7 @@
   "items.cq_bench": "bench",
   "items.cq_fix_bench": "repair it for better odds",
   "items.cq_go_bench": "better odds at a workbench",
+  "items.cq_repair_bench": "Repair the bench",
   "items.lv_title": "Level and XP",
   "items.lv_next": "Next",
   "items.lv_gather": "Gather speed",
