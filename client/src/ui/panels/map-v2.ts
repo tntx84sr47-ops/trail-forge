@@ -20,7 +20,7 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
-import { regionalFronts, regionalForecast } from '@shared/regional-weather.ts';
+import { regionalFronts, regionalForecast, routeWeatherForecast } from '@shared/regional-weather.ts';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -452,6 +452,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     if (!haulEnds) haulRoute = null;
     canvas.dataset.haulRoute = haulRoute ? String(haulRoute.pts.length) : '0';
+    if(opts.regionalWeather&&haulRoute){
+      const routeClimate=routeWeatherForecast(st.seed,st.simTime+offsets[forecastIndex]!,st.season==='wet',haulRoute.pts);
+      if(routeClimate){
+        forecast.textContent+='\n'+L('Дождь на пути','Rain along route')+': '+Math.round(routeClimate.rainShare*100)+'%';
+        forecast.dataset.routeRain=String(Math.round(routeClimate.rainShare*100));
+      }
+    }else delete forecast.dataset.routeRain;
     if (haulRoute) {
       const nearish = haulPhase === 'near' || haulPhase === 'ready';
       ctx.save();
