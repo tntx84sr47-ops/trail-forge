@@ -19,6 +19,7 @@ export function mountFsTip(root: HTMLElement): FsTipUi {
     root.appendChild(tip);
   }
   let dismissed = false;
+  let shownAt = 0; // LEAD (owner: clutter): the tip leaves by itself after 8 s on screen; it stays tappable while visible
   try {
     dismissed = sessionStorage.getItem('tf.fsTip') === '1';
   } catch {
@@ -42,6 +43,9 @@ export function mountFsTip(root: HTMLElement): FsTipUi {
         return;
       }
       const iosHint = !canRequestFullscreen() || /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const now = performance.now();
+      if (!shownAt) shownAt = now;
+      if (now - shownAt > 8000) { tip!.hidden = true; return; }
       tip!.hidden = false;
       tip!.textContent = iosHint ? t('toast.fullscreen_ios') : t('ui.fullscreen');
     },

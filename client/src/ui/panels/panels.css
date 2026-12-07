@@ -2412,3 +2412,8 @@ html[data-input="pad"] #padHint.on { display: block; }
 .tf-horse-aa.folded > :not(.tf-horse-aa-toggle) { display: none !important; }
 .tf-horse-aa .tf-horse-aa-toggle { min-width: 44px; }
 .tf-horse-aa.folded .tf-horse-aa-toggle { min-width: 96px; background: rgba(12, 16, 12, .72); border: 1px solid rgba(196, 161, 90, .45); }
+
+/* LEAD (owner 2026-12-07): a sideways strip fades at the edge that hides more (scroll-fade.ts) */
+.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px); mask-image: linear-gradient(90deg, transparent, #000 44px); }
+.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
