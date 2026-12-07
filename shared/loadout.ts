@@ -50,7 +50,7 @@ export function slotOf(id: string | null | undefined): LoadoutSlot | null {
 }
 
 /** Ammo each ranged tool throws (sling: stones; bow: arrows — the bow does not spend them yet, COMBAT). */
-export const AMMO_OF: Readonly<Record<string, readonly string[]>> = { sling: ['stone'], bow: ['blunt_arrow', 'arrow'], crossbow: ['bolt'] };
+export const AMMO_OF: Readonly<Record<string, readonly string[]>> = { sling: ['stone'], bow: ['blunt_arrow', 'arrow'], crossbow: ['crossbow_bolt'] }; // LEAD: ITEMS I-E5 ask, 'bolt' is the lightning HUD icon id
 /** Stones / arrows left that raise the "low ammo" chip (Family: free stones, never low). */
 export const LOW_AMMO = 5;
 
