@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2405** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2139** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 93
-- next (P0) 22 · open 2075 · claimed 1 · done 12 · rejected 5 · dup 1
+- **2418** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2152** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 94
+- next (P0) 22 · open 2087 · claimed 1 · done 13 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,7 +16,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-07 17:54 | Owner batch 2 Q1 (child = squire) to COMBAT; board statuses; HANDOFF |
+| LEAD | 2026-12-07 18:22 | LEAD: audit batch 5 — RU audio test label, s1-start join rate limit (#524) |
 | WORLD | 2026-12-07 17:22 | WORLD W16: earthworks keep-out for quest sites / finds / props, restore ground (earthResto |
 | COMBAT | 2026-12-07 12:09 | COMBAT CQ4-7: boss rematch twists (timing only) and the arena best time; fix b1-boss-finis |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
@@ -62,7 +62,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (31)
+### LEAD (30)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
@@ -95,20 +95,19 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-22e4c93 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | Family: show only «new best!», never the slower time |
 | S-2a0eeba | P1 | 6 | LEAD | open | 1 | 2026-12-07 | a small 'safe' badge on the child's name plate in Family/Classic _(maybe done: 23e40fd2)_ |
 | S-2a2a21b | P1 | 6 | LEAD | open | 1 | 2026-12-07 | same audit at 844x390 for smaller phones |
-| S-2eccb89 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | delete the stray branch claude/vigilant-allen-zamtdu-vq3-ref (the proxy denies me; owner from GitHub) |
 
-### WORLD (5)
+### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5e32395 | P1 | 8 | WORLD | open | 1 | 2026-12-04 | preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange  |
 | S-f0a64b6 | P1 | 8 | WORLD | open | 1 | 2026-12-03 | review T-26 terrain integration, old save compatibility and phone performance before adoption |
 | S-9eecb66 | P1 | 7 | WORLD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
 | S-1e9c696 | P1 | 6 | WORLD | open | 1 | 2026-12-07 | W13 next (map frame cap, decor height after earthworks) _(maybe done: 121c5530)_ |
-| S-2d940df | P1 | 6 | WORLD | open | 1 | 2026-12-07 | a rope ferry (a raft pulled on a cable) if the owner ever wants a wide river in v2 |
 
-### COMBAT (7)
+### COMBAT (8)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-f599e7d | P1 | 12 | COMBAT | open | 1 | 2026-12-07 | tell where the sling is (workbench, rope + leather) |
 | S-348ca5c | P1 | 9 | COMBAT | open | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
 | S-eb13f78 | P1 | 7 | COMBAT | open | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
@@ -117,11 +116,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-128fffa | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | the vet visit as a short calm animation for the kid |
 | S-1828f52 | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | preserve owner-approved baseline capture, attach exact tested build SHA and device metrics when available |
 
-### ITEMS (10)
+### ITEMS (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
+| S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
 | S-da47df0 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | tap a hint to set a map waypoint to that workshop |
@@ -150,7 +150,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 | S-115c2df | P1 | 6 | Grok | open | 1 | 2026-12-07 | GROK: move the chat dock out of the stick zone at 956x440 |
 
-## Waiting for the owner (Viktor) — top 40 of 85
+## Waiting for the owner (Viktor) — top 40 of 86
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -184,6 +184,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-c765836 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | WORLD: the g-graphics 150-call budget needs a real owner |
 | S-de81049 | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | owner: sling lead cap 1.5° → 2.5° would bring the sling near 70 % on a walking animal (decision, not done) |
 | S-ec6e057 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | fauna owner: merge horse meshes (camp draw calls, the a2 margin) |
+| S-fede846 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | WORLD: decide Jolt hero default after the owner's ?phys=1 try |
 | S-ff87911 | ASK | 6 | Grok | open | 1 | 2026-12-07 | GROK G3 / fauna owner: merge the horse's static meshes (22 → a few draw calls each, the biggest camp win left) |
 | S-27e4968 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner: hitRadius 0.45 if mastery should show at short range too |
 | S-335106b | ASK | 6 | WORLD | open | 1 | 2026-12-06 | owner decision: saddlebag 40 kg → ~100 kg (pack horse) |
@@ -193,15 +194,14 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-f84c85e | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Viktor: open the live game on a PC and tell me if the auto 1.5x looks right |
 | S-020dc59 | ASK | 5 | ITEMS | open | 1 | 2026-12-05 | Viktor decides the trader faucet: (a) keep, (b) daily budget per trader e.g. 300/day, (c) diminishing pay per item per day |
 | S-1ba08e0 | ASK | 5 | COMBAT | open | 1 | 2026-12-05 | Viktor: should open-world bosses give a one-time journal page instead of coins? |
-| S-23786dc | ASK | 5 | LEAD | open | 1 | 2026-12-05 | Viktor: «стоянка / хутор / деревня / городок» for camp/hamlet/village/town — OK? |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 109 | 804 |
-| WORLD | 5 | 32 | 203 |
-| COMBAT | 7 | 24 | 176 |
-| ITEMS | 10 | 31 | 223 |
+| LEAD | 30 | 109 | 810 |
+| WORLD | 4 | 32 | 205 |
+| COMBAT | 8 | 24 | 177 |
+| ITEMS | 11 | 31 | 225 |
 | ART | 2 | 12 | 93 |
 | AUDIO | 0 | 4 | 27 |
 | LIVEOPS | 2 | 7 | 38 |

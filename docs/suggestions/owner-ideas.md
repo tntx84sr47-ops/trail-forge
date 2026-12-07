@@ -6,3 +6,4 @@ Suggestions: 4) new rooms on world v2; keep up to 5 worlds per family, the 6th a
 Suggestions: 6) no PINs for now, revisit before release 7) Jacqueline removed for now (data kept) 8) per-person money: child piggy bank + parent wallet, each spends own, transfers both ways 9) Rust-like collapse only in Hardcore, items never deleted 10) earthworks tile cap 1024 per world with a save-size check (when earthworks are enabled) 11) lantern point lights only on High/Ultra
 Suggestions: 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control
 Suggestions: 13) Family boss fight: the child is the parent's squire — stands behind, hands over ammo / tools / food, never punished for not dodging
+Suggestions: 14) craft filter weapons vs tools (done: Weapons tab) 15) tell where the sling is (workbench, rope + leather)

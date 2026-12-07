@@ -2404,3 +2404,16 @@ S-bb78724	S-bb78724	2026-12-07	WORLD	coord/HANDOFF.md:2422	LEAD: section 9 quest
 S-ef9d4b5	S-ef9d4b5	2026-12-07	LEAD	coord/HANDOFF.md:2423	ITEMS / COMBAT / Grok / ChatGPT made no commits in the last 4 h — their P0 rows wait; owner may need to start those sessions
 S-b5556ba	S-b5556ba	2026-12-07	LEAD	coord/HANDOFF.md:2423	a board line 'last commit per lane' so idle lanes are visible
 S-6a76672	S-6a76672	2026-12-07	LEAD	coord/HANDOFF.md:2423	bring earthworks Q1–Q5 answers to WORLD as soon as Viktor replies
+S-dc2c712	S-dc2c712	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:9	craft filter weapons vs tools (done: Weapons tab)
+S-f599e7d	S-f599e7d	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:9	tell where the sling is (workbench, rope + leather)
+S-0dc30fa	S-0dc30fa	2026-12-07	LEAD	coord/HANDOFF.md:2424	WORLD: draw v1 terrain at 5 m cells (seg 320, max error 0.27 m) and apply groundFix to horses / Adam / NPCs / remote players too
+S-fede846	S-fede846	2026-12-07	LEAD	coord/HANDOFF.md:2424	WORLD: decide Jolt hero default after the owner's ?phys=1 try
+S-645c352	S-645c352	2026-12-07	LEAD	coord/HANDOFF.md:2424	the 120 Hz ProMotion iPhone: measure real frame pacing with ?fps=1 on the device
+S-4bab3e1	S-4bab3e1	2026-12-07	LEAD	coord/HANDOFF.md:2424	DrawGovernor: shadows off for the whole session once governed
+S-6e56639	S-6e56639	2026-12-07	LEAD	coord/HANDOFF.md:2426	a shared lint that fails any RU-visible Latin word outside an allowlist at build time, not only in e2e
+S-e724baf	S-e724baf	2026-12-07	LEAD	coord/HANDOFF.md:2426	s1-start: expose JOIN_MIN_GAP_MS to specs instead of a magic 1800
+S-6035a9f	S-6035a9f	2026-12-07	LEAD	coord/HANDOFF.md:2426	audit runner: per-spec timeout from a table so long matrices are not false reds
+S-1228efe	S-1228efe	2026-12-07	LEAD	coord/HANDOFF.md:2426	still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room
+S-05b81ac	S-05b81ac	2026-12-07	LEAD	coord/HANDOFF.md:2427	ITEMS: a 'Horse' craft tab (saddle, pack saddle, blanket, horseshoe)
+S-ecffb67	S-ecffb67	2026-12-07	LEAD	coord/HANDOFF.md:2427	a first-hour quest step 'make a sling at the workbench'
+S-7c5fa33	S-7c5fa33	2026-12-07	LEAD	coord/HANDOFF.md:2427	craft tiles show the station badge text ('workbench') on phones, not only an icon
