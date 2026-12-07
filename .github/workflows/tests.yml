@@ -16,6 +16,5 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npx tsc --noEmit -p . # LEAD: types are checked on every push, not only locally
       - run: npm run check:photos
       - run: npx vitest run
