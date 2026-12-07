@@ -430,3 +430,63 @@ export function trailRoute(c: HeightContext, from: P2, to: P2): P2[] | null {
   const tail = leg({ x: nb.x, z: nb.z }, to);
   return [...head, ...mid.points.slice(1).map((p) => ({ x: p.x, z: p.z })), ...tail.slice(1)];
 }
+
+/**
+ * WQ4 A1 — on-foot reach: flood fill over the nav grid from the start points (8-neighbour, the same passable cells the
+ * walkers use; `links` join two points as one step, e.g. the ferry's two piers). Returns a test for "can a walker get
+ * to (x, z)" with the same 3-cell snap findPath allows at a goal. Costly on a full grid (tests and audits, not ticks).
+ */
+export function navReach(c: HeightContext, starts: P2[], links: [P2, P2][] = []): { reached(x: number, z: number): boolean; cells: number } {
+  const g = gridOf(c);
+  const seen = new Uint8Array(N * N);
+  const q = new Int32Array(N * N);
+  let head = 0;
+  let tail = 0;
+  const push = (i: number) => {
+    if (i < 0 || seen[i] || !Number.isFinite(costOf(g, i))) return;
+    seen[i] = 1;
+    q[tail++] = i;
+  };
+  const linkCells = links.map(([a, b]) => [snap(g, cellOf(a.x, a.z), 3), snap(g, cellOf(b.x, b.z), 3)] as const);
+  for (const s of starts) push(snap(g, cellOf(s.x, s.z), 3));
+  const drain = () => {
+    while (head < tail) {
+      const i = q[head++]!;
+      const ix = i % N;
+      const iz = Math.floor(i / N);
+      for (let d = 0; d < 8; d++) {
+        const x = ix + DX[d]!;
+        const z = iz + DZ[d]!;
+        if (x < 0 || z < 0 || x >= N || z >= N) continue;
+        if (d >= 4 && (!Number.isFinite(costOf(g, iz * N + x)) || !Number.isFinite(costOf(g, z * N + ix)))) continue; // no corner cutting
+        push(z * N + x);
+      }
+    }
+  };
+  drain();
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const [a, b] of linkCells) {
+      if (a >= 0 && b >= 0 && seen[a] !== seen[b]) {
+        push(seen[a] ? b : a);
+        changed = true;
+      }
+    }
+    drain();
+  }
+  return {
+    cells: tail,
+    reached(x: number, z: number) {
+      const i = snap(g, cellOf(x, z), 3);
+      if (i >= 0 && seen[i]) return true;
+      // the goal's own cell may be blocked (a steep spot): any reached cell within 3 rings counts, as for findPath
+      const ix = i >= 0 ? i % N : Math.floor((x - ORIGIN) / NAV_CELL);
+      const iz = i >= 0 ? Math.floor(i / N) : Math.floor((z - ORIGIN) / NAV_CELL);
+      for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
+        const xx = ix + dx, zz = iz + dz;
+        if (xx >= 0 && zz >= 0 && xx < N && zz < N && seen[zz * N + xx]) return true;
+      }
+      return false;
+    },
+  };
+}
