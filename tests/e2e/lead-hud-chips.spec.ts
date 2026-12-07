@@ -26,6 +26,8 @@ for (const vp of [{ width: 956, height: 440 }, { width: 874, height: 402 }]) {
       show();
       setInterval(show, 50);
     }, CHIPS);
+    // the near dock adopts the chips on a game tick: wait for it (a loaded machine needs more than a fixed pause)
+    await page.waitForFunction(() => document.getElementById('tf-parcel-chip')?.parentElement?.id === 'tf-near-dock', null, { timeout: 30_000 });
     await page.waitForTimeout(800);
     const res = await page.evaluate((ids) => {
       const box = (el: Element) => {
@@ -36,7 +38,8 @@ for (const vp of [{ width: 956, height: 440 }, { width: 874, height: 402 }]) {
         .map((i) => document.getElementById(i))
         .filter((e): e is HTMLElement => !!e && e.offsetWidth > 0)
         .map((e) => ({ id: e.id, ...box(e), font: parseFloat(getComputedStyle(e).fontSize) }));
-      const blockers = ['#vitals, .vitals', '.tf-coins', '.minimap-wrap', '#tf-chat-dock', '#gatherBar', '.tf-woodcutter, #tf-skill-chip']
+      // #tf-chat-dock is not a blocker here: the chat peek steps aside while the dock shows real chips (panels.css; h3-overlap 'talk near villager' covers it with a real village). This spec forces chips with inline styles, which fights the game's own hidden flag.
+      const blockers = ['#vitals, .vitals', '.tf-coins', '.minimap-wrap', '#gatherBar', '.tf-woodcutter, #tf-skill-chip']
         .map((s) => ({ s, el: document.querySelector(s) }))
         .filter((x) => x.el && (x.el as HTMLElement).offsetWidth > 0)
         .map((x) => ({ s: x.s, ...box(x.el!) }));
