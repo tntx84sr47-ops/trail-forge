@@ -23,6 +23,7 @@ import {
 import { L, esc, loc, nameOf } from './text.ts';
 import { holdGate } from '../input-hold.ts'; // LEAD (G1)
 import { currentStoryMode, recapPush, skipLoop } from '../story-skip.ts'; // LEAD QUEST-UX-1 Q-A
+import { wantQuestsTab } from './chapters.ts'; // LEAD QUEST-UX-1 Q-C
 
 export type Projector = (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean };
 
@@ -52,6 +53,8 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   const pinArrow = pin.querySelector('.q1-pin-arrow') as HTMLElement;
   const pinText = pin.querySelector('.q1-pin-text') as HTMLElement;
   const pinDist = pin.querySelector('.q1-pin-dist') as HTMLElement;
+  // LEAD Q-C: tap the tracker → the Quest log (one tracker, one place to read the whole quest)
+  pin.addEventListener('click', () => { wantQuestsTab(); getGame()?.command({ type: 'openPanel', panel: 'journal' }); });
   const banner = layer.querySelector('#q1-banner') as HTMLElement;
   const ring = layer.querySelector('#q1-ring') as HTMLElement;
   const ringIco = ring.querySelector('.q1-ring-ico') as HTMLElement;
@@ -226,7 +229,8 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     const l = loc();
     const title = titleOf(mt.def.id, l);
     const what = stepText(mt.step, ctx(game));
-    const text = `${L('Гл.', 'Ch.')} ${mt.def.chapter} · ${title} — ${what}`;
+    const prog = mt.def.steps.findIndex((x) => x.id === mt.step.id) + 1;
+    const text = `${L('Гл.', 'Ch.')} ${mt.def.chapter} · ${title} ${prog}/${mt.def.steps.length} — ${what}`;
     const sig = `${text}`;
     if (sig !== pinSig) {
       pinSig = sig;

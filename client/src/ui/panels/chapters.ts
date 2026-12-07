@@ -14,6 +14,10 @@ export interface ChaptersUi {
   update(game: Game): void;
 }
 
+let wantQuests = false;
+/** LEAD Q-C: the quest tracker pin opens the journal straight on the Quests tab. */
+export function wantQuestsTab(): void { wantQuests = true; }
+
 export function mountChapters(panelEl: HTMLElement): ChaptersUi {
   let tab: 'diary' | 'chapters' | 'trophies' = 'diary';
   let sig = '';
@@ -54,6 +58,7 @@ export function mountChapters(panelEl: HTMLElement): ChaptersUi {
       const scroll = panelEl.querySelector('.pn-scroll') as HTMLElement | null;
       if (!scroll) return;
       const bar = ensureTabs(scroll);
+      if (wantQuests) { wantQuests = false; tab = 'chapters'; sig = ''; }
       const list = scroll.querySelector('#q1-chapters') as HTMLElement;
       const l = loc();
       const rows = chapterRows(game.state);

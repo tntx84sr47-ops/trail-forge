@@ -34,3 +34,26 @@ test('quest log: now + checklist + reward + map button, done collapsed, ahead co
   }
   await browser.close();
 });
+
+test('quest tracker pin: shows step progress; a tap opens the journal on Quests', async () => {
+  test.setTimeout(200_000);
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    const st = (window as any).__tf.state;
+    if (st.quests?.scenes) st.quests.scenes.length = 0;
+    if (st.story) st.story.card = null;
+    document.getElementById('tutSkip')?.click();
+    st.quests.done = { ...(st.quests.done || {}), prologue: 1, ch1_bridge: 1, ch2_net: 1 };
+  });
+  await page.waitForTimeout(1800);
+  const pin = page.locator('#q1-pin');
+  await expect(pin).toBeVisible();
+  await expect(pin).toContainText(/\d\/\d/);
+  const hit = await pin.evaluate((e: any) => { const b = e.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!t && (t === e || e.contains(t)); });
+  expect(hit, 'pin topmost').toBe(true);
+  await pin.click();
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => (window as any).__tf.state.panel)).toBe('journal');
+  await expect(page.locator('#q1-chapters .ql-card').first()).toBeVisible();
+  await browser.close();
+});
