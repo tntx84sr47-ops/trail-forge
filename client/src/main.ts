@@ -32,7 +32,7 @@ import { createSky } from './render/sky';
 import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
-import { regionalFronts, sampleRegionalWeather } from '@shared/regional-weather.ts';
+import { regionalFronts, sampleRegionalWeather, regionalLightning } from '@shared/regional-weather.ts';
 import { PuddleView } from './render/puddles';
 import { FrontClouds } from './render/front-clouds';
 import { wireWorld } from './wire';
@@ -165,6 +165,9 @@ const netWorld = start.online && typeof localStorage !== 'undefined' && start.st
 // ==== WORLD begin ====
 const worldQ = new URLSearchParams(location.search);
 const regionalWeatherPreview = worldQ.get('regionalweather') === '1';
+let regionalStrikeBucket = -1;
+let regionalPreviousRain = 0;
+let regionalRainbow = 0;
 const worldV = bootWorldV({ net: netWorld, url: worldQ.get('world'), last: lastPlayedWorld(), hasV1Save: !!(await newestAutosaveCode(1).catch(() => null)), automated: navigator.webdriver || worldQ.has('bench') }); // T-36 A4: new worlds v2, family v1 saves stay v1
 if (!netWorld && (worldQ.has('world') || !navigator.webdriver)) setAutosaveWorld(worldV); // own save slot per version
 // ==== WORLD end ====
@@ -1281,7 +1284,7 @@ function frame(now: number) {
     { const wt = wire.toastFor(ev); if (wt) hud.toast(wt.key, wt.args); }
     bossRender.handle(ev, game.state);
     strips.handle(ev, game.state.player.position);
-    if (ev.type === 'fx' && ev.name === 'lightning') {
+    if (!regionalWeatherPreview && ev.type === 'fx' && ev.name === 'lightning') {
       weather.strike();
       ambience.thunder(Math.hypot(ev.x - game.state.player.position.x, ev.z - game.state.player.position.z));
     }
@@ -1512,12 +1515,23 @@ function frame(now: number) {
   const fronts = regionalWeatherPreview ? regionalFronts(game.state.seed,game.state.simTime,game.state.season==='wet') : [];
   const localWeather = regionalWeatherPreview ? sampleRegionalWeather(fronts,p.position.x,p.position.z) : undefined;
   frontClouds?.update(fronts,character.root.position,atmosphereOn()&&!game.state.batterySaver);
+  if(localWeather){
+    const strike=regionalLightning(game.state.seed,game.state.simTime,game.state.season==='wet');
+    if(strike&&strike.bucket!==regionalStrikeBucket){
+      regionalStrikeBucket=strike.bucket;
+      const distance=Math.hypot(strike.x-p.position.x,strike.z-p.position.z);
+      if(distance<220){weather.strike();ambience.thunder(distance);}
+    }
+    if(regionalPreviousRain>.08&&localWeather.rain<=.08&&localWeather.cloud<.7)regionalRainbow=25;
+    regionalPreviousRain=localWeather.rain;
+    regionalRainbow=Math.max(0,regionalRainbow-dt);
+  }
   const visualWeather = localWeather?.kind ?? game.state.weather;
   const localEnvelope = localWeather ? {rain:localWeather.rain,cloud:localWeather.cloud,fog:localWeather.rain*.52,wind:localWeather.rain} : undefined;
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', visualWeather,localEnvelope?.cloud);
   fx.time.value = now / 1000;
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
-  weather.update(dt, visualWeather, character.root.position, game.state.wind, regionalWeatherPreview?0:game.state.rainbowT, gfx.p.rainStreaks, sky.celestial,localEnvelope);
+  weather.update(dt, visualWeather, character.root.position, game.state.wind, regionalWeatherPreview?regionalRainbow:game.state.rainbowT, gfx.p.rainStreaks, sky.celestial,localEnvelope);
   puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!game.state.batterySaver,(x,z)=>game.state.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3));
   sky.hemi.intensity += weather.flash * 1.8;
   {
