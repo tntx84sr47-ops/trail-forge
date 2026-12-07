@@ -11,6 +11,8 @@
  * The creature walks side to side at 2 m/s (±4 m), 12 m away. Family (stones / blunt arrows / darts calm, nobody hurt).
  * Assist off: no friction; the player lifts Fire when the dot sits on the creature and the charge is ready (sling spin
  * ≥ 0.9, bow drawn and steady ≤ 0.6, blowpipe reloaded), and presses again 0.2 s later.
+ * K2: touch releases carry the lead mark (aim-lead.ts) and the auto release waits for the dot to settle (SETTLE_S); the
+ * hero strafes, so "only while moving" holds (`noLead` measures without the mark).
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
@@ -59,7 +61,7 @@ const ready = (st: GameState, tool: K1Tool) => {
 };
 
 /** One run: `seconds` of the three-finger loop. */
-export function k1Run(tool: K1Tool, rank: number, assist: boolean, seconds = 60, seed = 1, opt: { practice?: number; delay?: number; shake?: number; speed?: number } = {}): K1Row {
+export function k1Run(tool: K1Tool, rank: number, assist: boolean, seconds = 60, seed = 1, opt: { practice?: number; delay?: number; shake?: number; speed?: number; noLead?: boolean } = {}): K1Row {
   const g = createGame({ seed: 41 });
   const st = g.state;
   st.familyMode = true;
@@ -95,6 +97,8 @@ export function k1Run(tool: K1Tool, rank: number, assist: boolean, seconds = 60,
   let prev = false;
   let prevRaw = false;
   let autoCd = 0;
+  let onFor = 0;
+  const fire = { type: 'fire', ...(opt.noLead ? {} : { lead: 1 }) };
   let upAt = -1e9;
   let shots = 0;
   let hits = 0;
@@ -141,11 +145,12 @@ export function k1Run(tool: K1Tool, rank: number, assist: boolean, seconds = 60,
         if (!charge) send({ type: 'fire' }); // a new press = a blowpipe shot
       }
     }
+    onFor = st.aimTargetId ? onFor + dt : 0;
     const cmds = slingInput(prev, held, charge, st.player.aiming, !!st.panel);
-    for (const cmd of cmds) send(cmd);
+    for (const cmd of cmds) send(cmd.type === 'fire' ? fire : cmd);
     autoCd = Math.max(0, autoCd - dt);
     if (assist && held && prevRaw && !cmds.length && autoCd <= 0 && !st.panel) {
-      const auto = charge && st.player.aiming && autoRelease(st) ? [{ type: 'fire' }, { type: 'aim', on: false }]
+      const auto = charge && st.player.aiming && autoRelease(st, onFor) ? [fire, { type: 'aim', on: false }]
         : charge && canRecharge(st) ? [{ type: 'aim', on: true }]
         : !charge && autoRefire(st) ? [{ type: 'fire' }] : [];
       for (const cmd of auto) send(cmd);
@@ -172,8 +177,8 @@ export function k1Run(tool: K1Tool, rank: number, assist: boolean, seconds = 60,
 }
 
 /** Mean over 3 thumb seeds (the shake), rates in % of shots. */
-function k1Mean(tool: K1Tool, rank: number, assist: boolean, speed = 2): K1Row {
-  const rs = [1, 2, 3].map((seed) => k1Run(tool, rank, assist, 60, seed, { speed }));
+function k1Mean(tool: K1Tool, rank: number, assist: boolean, speed = 2, noLead = false): K1Row {
+  const rs = [1, 2, 3].map((seed) => k1Run(tool, rank, assist, 60, seed, { speed, noLead }));
   const shots = rs.reduce((a, r) => a + r.shots, 0);
   const hits = rs.reduce((a, r) => a + r.hits, 0);
   return { tool, rank, assist, shots, hits, rate: Math.round((hits / Math.max(1, shots)) * 100), onTarget: Math.round(rs.reduce((a, r) => a + r.onTarget, 0) / rs.length) };
@@ -216,4 +221,13 @@ describe('K1 touch hit rate of the ranged kit (thumb model, real game)', () => {
       A.slow = keep;
     }
   }, 300_000);
+
+describe('K2 lead on a walking creature (touch)', () => {
+  it('the lead (≤ 1.5°) adds hits for the sling and the bow; the bow at rank 5 reaches the K1 mark of 70 %', () => {
+    const rows = (['sling', 'bow'] as K1Tool[]).flatMap((tool) => [0, 5].map((rank) => ({ tool, rank, led: k1Mean(tool, rank, true), plain: k1Mean(tool, rank, true, 2, true) })));
+    for (const r of rows) console.log('K2 lead', r.tool, 'rank', r.rank, 'no lead', r.plain.rate, '% → lead', r.led.rate, '%');
+    for (const r of rows) expect(r.led.hits, `${r.tool} rank ${r.rank}`).toBeGreaterThan(r.plain.hits);
+    expect(rows.find((r) => r.tool === 'bow' && r.rank === 5)!.led.rate).toBeGreaterThanOrEqual(70);
+  }, 300_000);
+});
 });

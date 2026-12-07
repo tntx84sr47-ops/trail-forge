@@ -312,3 +312,43 @@ friction, and the player lifts Fire when the dot is on the creature and the char
   is not comparable across assist on and off.
 - **r5-three-finger e2e** threw 6 stones per run and hit 0 of them in four runs on main, both with friction ×0.6 and
   with ×0.8. Its "at least one hit" assertion failed regardless of K1. It now logs the hits instead, like the K1 e2e.
+
+## 12. K2 — run after the target and shoot (queue 2026-12-07)
+
+- **Fire held re-nocks only while the hero moves** (`heroMoving`: ground speed > 0.2 m/s, shared/combat/aim-assist.ts).
+  On the move, the sling lets go in its window and the bow once steady, then the next spin or draw starts by itself.
+  Standing still, the release is manual: lift the finger. The blowpipe's refire is unchanged.
+- **The dot settles first:** an auto release waits until the dot has stayed on the target for 0.15 s (`SETTLE_S`). This
+  is the K1 finding: a quick bow at rank 5 let go before the dot settled.
+- **Gentle lead, touch only** (shared/combat/aim-lead.ts). A touch release marks the fire command `lead: 1`
+  (client/src/combat/sling-charge.ts; the PC mouse never sends it). The rules then turn the stone or arrow sideways
+  toward where the target will be when it arrives, at most 1.5° and horizontally only.
+  - The target's speed comes from positions tick to tick, eased, kept in module memory (WeakMap), never saved or sent.
+  - A jump of more than 15 m/s (a spawn or a placement) does not count as motion.
+  - One hook line in create-game's fire (COMBAT block) and one call at the end of tickMobs.
+- **Measured** (tests/k1-touch-feel.test.ts, the same thumb model as K1; creature walking 2 m/s at 12 m; hero strafing):
+
+| | sling rank 0 | sling rank 5 | bow rank 0 | bow rank 5 |
+|---|---|---|---|---|
+| K1 (no lead) | 32 % | 34 % | 56 % | 36 % |
+| K2 (lead + settle) | **50 %** | **52 %** | **80 %** | **71 %** |
+
+  - The bow meets the K1 mark (rank 5 ≥ 70 %).
+  - The sling stays at ~52 %. The 1.5° cap covers ~0.3 m of the ~0.7 m a creature walks while a stone flies. A larger
+    cap or a slower walk would be needed: an owner decision, not raised here.
+- **Replay:** shots with the lead replay bit-identically on the room server, and they differ from unmarked shots
+  (tests/k2-aim-lead.test.ts).
+- **e2e correction (K1 numbers above):** in both K1 and R5 the stick finger sat at (210, 250) / (150, 300). There it
+  landed on the chat dock ("Chat · tap to open"), so the hero never strafed in those runs. Both specs now hold the
+  stick at (230, 340), and the K1 e2e asserts that the hero walks more than 1 m per pass. A K1 run with the fix at
+  20 s per pass:
+
+  | tool | rank 0 | rank 5 |
+  |---|---|---|
+  | sling | 4 / 0 | 3 / 1 |
+  | bow | 3 / 0 | 3 / 2 |
+  | blowpipe | 6 / 3 | 6 / 5 |
+
+  The hero walked 6–9 m per pass.
+- **Found (GROK, HUD):** the chat dock covers the upper part of the left stick zone at 956x440. A thumb landing there
+  opens nothing and moves nothing. Reported in HANDOFF.

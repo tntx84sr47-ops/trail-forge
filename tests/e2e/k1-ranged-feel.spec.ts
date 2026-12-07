@@ -106,10 +106,12 @@ const step = (page: Page, tool: Tool) =>
 
 async function pass(page: Page, cdp: any, fire2: { x: number; y: number }, tool: Tool, assist: boolean, shotPath?: string) {
   await page.evaluate((off) => ((window as any).__tfB1.sling.assistOff = off), !assist);
-  const stick: Finger = { x: 210, y: 250, id: 1 };
+  // (230, 340): a free spot of the stick zone — at (210, 250) the finger landed on the chat dock and the hero never moved
+  const stick: Finger = { x: 230, y: 340, id: 1 };
   const look: Finger = { x: 600, y: 160, id: 2 };
   const fire: Finger = { ...fire2, id: 3 };
   let fireDown = true;
+  const from = await page.evaluate(() => { const q = (window as any).__tf.state.player.position; return { x: q.x as number, z: q.z as number }; });
   const shots0 = (await step(page, tool)).shots; // before the press: the blowpipe fires on the press itself
   await touch(cdp, 'touchStart', [stick, look, fire]);
   let shots = 0;
@@ -141,7 +143,7 @@ async function pass(page: Page, cdp: any, fire2: { x: number; y: number }, tool:
     ly += Math.max(-20, Math.min(20, (s.dpitch / k) * 0.6));
     if (lx < 470 || lx > 720) lx = 600; // keep the finger on the pad, away from the right-hand buttons
     if (ly < 70 || ly > 250) ly = 160;
-    const fingers: Finger[] = [{ x: stick.x + 26, y: stick.y, id: 1 }, { x: lx, y: ly, id: 2 }];
+    const fingers: Finger[] = [{ x: stick.x + 40, y: stick.y, id: 1 }, { x: lx, y: ly, id: 2 }];
     // assist off: the player lets go when the dot sits on the creature and the charge is ready, presses again 0.2 s later;
     // the blowpipe is tapped once the dot is on and its 1.2 s reload is over
     if (!assist) {
@@ -168,7 +170,9 @@ async function pass(page: Page, cdp: any, fire2: { x: number; y: number }, tool:
   const s = await step(page, tool);
   if (s.bar < lastBar) hits++;
   shots = s.shots - shots0;
-  return { shots, hits, rate: shots ? Math.round((hits / shots) * 100) : 0, onTarget: Math.round((onFrames / Math.max(1, frames)) * 100) };
+  const to = await page.evaluate(() => { const q = (window as any).__tf.state.player.position; return { x: q.x as number, z: q.z as number }; });
+  const walked = Math.round(Math.hypot(to.x - from.x, to.z - from.z) * 10) / 10;
+  return { walked, shots, hits, rate: shots ? Math.round((hits / shots) * 100) : 0, onTarget: Math.round((onFrames / Math.max(1, frames)) * 100) };
 }
 
 for (const tool of ['sling', 'bow', 'dart_rifle'] as Tool[]) {
@@ -194,6 +198,8 @@ for (const tool of ['sling', 'bow', 'dart_rifle'] as Tool[]) {
         console.log('K1', JSON.stringify({ tool, lv, assist, ...r }));
       }
     }
+    // finger 1 really drives the hero (K2: Fire held lets go by itself only while the hero moves)
+    for (const r of rows as any[]) expect(r.walked, `${tool} ${r.lv}: the hero strafed`).toBeGreaterThan(1);
     const hp = await page.evaluate(() => (window as any).__tf.state.vitals.hp);
     const total = rows.reduce((a: number, r: any) => a + r.shots, 0);
     const hits = rows.reduce((a: number, r: any) => a + r.hits, 0);
