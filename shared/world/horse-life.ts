@@ -85,6 +85,8 @@ export interface HorseLifeState {
   rails?: import('./horse-hitch.ts').RailRec[];
   /** H7 horse id → the rail it is tied at. */
   hitched?: Record<string, string>;
+  /** H6c km of shoe life left per horse (shared/world/horse-care.ts). */
+  shod?: Record<string, number>;
 }
 
 export interface StudRec {
@@ -396,6 +398,12 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
       if (k.length <= 80 && typeof v === 'number' && Number.isFinite(v)) hoof[k] = Math.max(0, Math.min(100, v));
     }
     if (Object.keys(hoof).length) out.hoof = hoof;
+  }
+  const sd = (raw as { shod?: unknown }).shod;
+  if (sd && typeof sd === 'object') {
+    const shod: Record<string, number> = {};
+    for (const [k, v] of Object.entries(sd as Record<string, unknown>)) if (k.length <= 80 && typeof v === 'number' && Number.isFinite(v) && v > 0) shod[k] = Math.min(v, 1000);
+    if (Object.keys(shod).length) out.shod = shod;
   }
   Object.assign(out, sanitizeHitch(raw)); // H7 rails + ties
   const ld = (raw as { lead?: unknown }).lead;

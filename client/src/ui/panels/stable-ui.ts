@@ -12,7 +12,8 @@ import { gameDay } from '@shared/world/horse-life.ts';
 import { L, esc, loc, memberName, txId } from './text.ts';
 import { HMARKET, listingOf } from '@shared/world/horse-market.ts';
 import { leadOf } from '@shared/world/horse-lead.ts';
-import { HCARE, healthOf, hoofOf } from '@shared/world/horse-care.ts';
+import { HCARE, HORSESHOE, healthOf, hoofOf, shodKm } from '@shared/world/horse-care.ts';
+import { plainTotal } from '@shared/inventory.ts';
 import { pastureHorses } from '@shared/world/horse-retire.ts';
 
 export interface StableUi {
@@ -120,7 +121,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     // H6b retire a senior to the pasture / bring it home
     if ((act === 'retire' || act === 'home') && el.dataset.id) g.command({ type: 'horseRetire', horse: el.dataset.id, on: act === 'retire' });
     // H6a vet / farrier for your horse in this stable
-    if ((act === 'vet' || act === 'farrier') && el.dataset.id) g.command({ type: 'horseCare', horse: el.dataset.id, op: act });
+    if ((act === 'vet' || act === 'farrier' || act === 'shoe') && el.dataset.id) g.command({ type: 'horseCare', horse: el.dataset.id, op: act });
     if (act === 'in' || act === 'out') g.command({ type: 'stable', op: act, horseId: el.dataset.id });
     // H5b: the whole string on your rope into free stalls, one fee each
     if (act === 'inall') for (const id of (el.dataset.ids ?? '').split(',').filter(Boolean)) g.command({ type: 'stable', op: 'in', horseId: id });
@@ -221,6 +222,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
         ${mine && horseStage(horseAgeYears(g.state, hId)) === 'senior' ? `<button type="button" data-st="retire" data-id="${hidE}">🌾 ${L('На пенсию', 'Retire')}</button>` : ''}
         ${mine && healthOf(h) < HCARE.vetBelow && (h.hp ?? 1) > 0 ? `<button type="button" data-st="vet" data-id="${hidE}">🩺 ${L('Ветеринар', 'Vet')} · ${HCARE.vetFee}</button>` : ''}
         ${mine && hoofOf(g.state, h.id) < HCARE.farrierBelow ? `<button type="button" data-st="farrier" data-id="${hidE}">🔨 ${L('Кузнец', 'Farrier')} · ${HCARE.farrierFee}</button>` : ''}
+        ${mine && plainTotal(g.state.inventory, HORSESHOE) >= HCARE.shoes ? `<button type="button" data-st="shoe" data-id="${hidE}">🧲 ${L('Подковать', 'Shoe')} · ${HCARE.shoes} ${L('подковы', 'shoes')}</button>` : ''}
+        ${mine && shodKm(g.state, h.id) > 0 ? `<span class="tf-stable-sale" data-shod="${hidE}">${L('подкована', 'shod')} · ${Math.ceil(shodKm(g.state, h.id))} ${L('км', 'km')}</span>` : ''}
         ${sale}${stud}</div>`);
     }
     const why =

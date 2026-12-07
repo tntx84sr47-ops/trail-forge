@@ -10,6 +10,8 @@ import { horseIdentity, horseName } from '@shared/world/horse-life.ts';
 import { LEAD, leadOf, leadPick } from '@shared/world/horse-lead.ts';
 import { boatOf } from '@shared/world/boats.ts';
 import { HITCH, hitchCandidates, railAt, railHorses } from '@shared/world/horse-hitch.ts';
+import { HCARE, HORSESHOE } from '@shared/world/horse-care.ts';
+import { plainTotal } from '@shared/inventory.ts';
 import { liftOverBook } from './boat-ui.ts';
 import { L, esc, loc } from './text.ts';
 
@@ -31,7 +33,8 @@ export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { upda
     const el = (ev.target as HTMLElement).closest('[data-lead]') as HTMLElement | null;
     if (!el) return;
     const g = getGame();
-    if (el.dataset.lead === 'hitch') g.command({ type: 'horseHitch', on: true });
+    if (el.dataset.lead === 'shoe' && el.dataset.id) g.command({ type: 'horseCare', horse: el.dataset.id, op: 'shoe' });
+    else if (el.dataset.lead === 'hitch') g.command({ type: 'horseHitch', on: true });
     else if (el.dataset.lead === 'unhitch') g.command({ type: 'horseHitch', on: false });
     else if (el.dataset.lead === 'on') g.command({ type: 'horseLead', horse: el.dataset.id, on: true });
     else g.command({ type: 'horseLead', on: false });
@@ -50,7 +53,8 @@ export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { upda
       const atRail = tieable.length > 0 || tied.length > 0;
       const rope = inBoat || atRail ? [] : leadOf(st);
       const pick = !inBoat && !atRail && rope.length < LEAD.max ? leadPick(st) : null;
-      const next = `${pick?.id ?? ''}|${rope.join(',')}|${tieable.map((h) => h.id).join(',')}|${tied.length}|${loc()}`;
+      const shoes = plainTotal(st.inventory, HORSESHOE) >= HCARE.shoes;
+      const next = `${pick?.id ?? ''}|${rope.join(',')}|${tieable.map((h) => h.id).join(',')}|${tied.length}|${shoes}|${loc()}`;
       if (next === sig) return;
       sig = next;
       box.hidden = !pick && !rope.length && !atRail;
@@ -62,7 +66,8 @@ export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { upda
         const first = tieable[0] ? esc(horseName(horseIdentity(st, tieable[0]), loc())) : '';
         box.innerHTML =
           (tieable.length ? `<button type="button" data-lead="hitch">🐴 ${L('Привязать', 'Tie up')} ${first}${tieable.length > 1 ? ` +${tieable.length - 1}` : ''}</button>` : '') +
-          (tied.length ? `<button type="button" data-lead="unhitch">${L('Отвязать от коновязи', 'Untie from the rail')} (${tied.length})</button>` : '');
+          (tied.length ? `<button type="button" data-lead="unhitch">${L('Отвязать от коновязи', 'Untie from the rail')} (${tied.length})</button>` : '') +
+          (tied.length && shoes ? `<button type="button" data-lead="shoe" data-id="${esc(tied[0]!.id)}">🧲 ${L('Подковать', 'Shoe')} ${esc(horseName(horseIdentity(st, tied[0]!), loc()))}</button>` : ''); // H6c
         return;
       }
       const name = pick ? esc(horseName(horseIdentity(st, pick), loc())) : '';
