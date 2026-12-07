@@ -38,3 +38,6 @@ A queue of tasks = do them in order, one REPLY per task, do not wait for a new m
 
 
 
+
+## Quick HUD / phone-layout check (LEAD, 2026-12-07)
+`cd client && npm run dev` (port 4851), then `npm run test:e2e:hud` from the repo root: HUD buttons topmost + no overlap (3 phone sizes x both hands), left Fire, Adam carry fit, solo world without the companion, and the T29 smoke. Run it in every PR that touches `client/src/ui/**`, `style.css` or `panels.css`. Emulated (SwiftShader), not a real phone.
