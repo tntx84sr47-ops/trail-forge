@@ -1,0 +1,186 @@
+/**
+ * ITEMS IP1 — «Мастерские / Workshops»: the village workshops other than the sawmill (tannery, ropewalk, weaver, kiln —
+ * data/production.json) on the E08 job engine. Chip when you stand in a village that has one; a tab per workshop there;
+ * recipe line, crew, queue, your box, units ×1/×5/×10, a quote before Start (inputs, wage, output, ETA), Cancel, Claim.
+ * The sawmill keeps its own panel (sawmill-ui.ts). Rendering only: the server decides.
+ */
+import type { Game } from '@shared/types.ts';
+import { jobQuote, jobView, sitesOf } from '@shared/production.ts';
+import { RECIPES } from '@shared/data.ts';
+import { gi } from '../gicon';
+import { L, esc, localToast, nameOf, txId } from './text.ts';
+
+const KIND: Record<string, [string, string, string]> = {
+  tannery: ['🟫', 'Дубильня', 'Tannery'],
+  ropewalk: ['🪢', 'Канатная', 'Ropewalk'],
+  weaver: ['🧵', 'Ткацкая', 'Weaver'],
+  kiln: ['🔥', 'Углежогная печь', 'Charcoal kiln'],
+};
+const PROF: Record<string, [string, string]> = {
+  hunter: ['охотник', 'hunter'],
+  forager: ['собиратель', 'forager'],
+  porter: ['носильщик', 'porter'],
+  fisher: ['рыбак', 'fisher'],
+  farmer: ['фермер', 'farmer'],
+  lumberjack: ['лесоруб', 'lumberjack'],
+  mason: ['каменщик', 'mason'],
+  builder: ['строитель', 'builder'],
+};
+const kindName = (k: string): string => (KIND[k] ? L(KIND[k]![1], KIND[k]![2]) : k);
+
+/** Workshops (not the sawmill) in the village the player stands in. */
+export function shopsNear(g: Game): string[] {
+  const pid = g.state.activeId;
+  return sitesOf(g.state).filter((s) => !s.startsWith('sawmill:') && jobView(g.state, pid, s).site?.near);
+}
+
+export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update(g: Game): void } {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.id = 'tf-shop-chip';
+  chip.className = 'tf-site-chip';
+  chip.hidden = true;
+  const sheet = document.createElement('div');
+  sheet.id = 'tf-workshop';
+  sheet.className = 'tf-site';
+  sheet.hidden = true;
+  sheet.setAttribute('role', 'dialog');
+  root.append(chip, sheet);
+
+  let open: string | null = null;
+  let units = 5;
+  let sig = '';
+  const close = () => {
+    open = null;
+    sheet.hidden = true;
+    sig = '';
+  };
+
+  chip.addEventListener('click', () => {
+    const g = getGame();
+    const near = shopsNear(g);
+    if (!near.length) return;
+    open = near[0]!;
+    sheet.hidden = false;
+    sig = '';
+    render(g);
+  });
+
+  sheet.addEventListener('click', (ev) => {
+    const el = (ev.target as HTMLElement).closest('[data-ws]') as HTMLElement | null;
+    if (!el || !open) return;
+    const g = getGame();
+    const act = el.dataset.ws!;
+    const tx = txId(g.state.activeId);
+    if (act === 'x') return close();
+    if (act === 'tab') open = el.dataset.id || open;
+    else if (act === 'u') units = Math.max(1, Math.min(50, Number(el.dataset.n) || units));
+    else if (act === 'start') {
+      const q = jobQuote(g.state, open, units);
+      const ok = g.command({ type: 'jobStart', site: open, units, quote: { wage: q.wage, n: q.out.n }, txId: tx } as never);
+      if (!ok)
+        localToast(
+          q.reason === 'far'
+            ? L('Подойдите ближе к мастерской', 'Get closer to the workshop')
+            : q.reason === 'limit'
+              ? L('Слишком много ваших заказов здесь', 'Too many of your jobs here')
+              : q.reason === 'need'
+                ? L('Не хватает сырья или монет', 'Not enough materials or coins')
+                : L('Не удалось начать работу', 'Could not start the job'),
+        );
+    } else if (act === 'claim') g.command({ type: 'jobClaim', site: open, txId: tx } as never);
+    else if (act === 'cancel') g.command({ type: 'jobCancel', id: el.dataset.id, txId: tx } as never);
+    sig = '';
+    render(g);
+  });
+
+  function render(g: Game): void {
+    if (!open) return;
+    const near = shopsNear(g);
+    if (!near.includes(open)) return close();
+    const view = jobView(g.state, g.state.activeId, open);
+    const site = view.site!;
+    const rec = RECIPES.find((r) => r.id === site.recipe);
+    const q = jobQuote(g.state, open, units);
+    const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
+    const next = JSON.stringify([open, near, units, q, view.jobs, view.crew, view.box, site.stored, L('ru', 'en')]);
+    if (next === sig) return;
+    sig = next;
+    const kind = site.kind;
+    const recipe = rec
+      ? `${Object.entries(rec.cost)
+          .map(([k, n]) => `${gi(k)} ${n} ${esc(nameOf(k))}`)
+          .join(' + ')} → ${gi(rec.output)} ${rec.qty} ${esc(nameOf(rec.output))}`
+      : '';
+    const tabs = near
+      .map((s) => {
+        const k = s.split(':')[0]!;
+        return `<button type="button" class="${s === open ? 'on' : ''}" data-ws="tab" data-id="${esc(s)}">${KIND[k]?.[0] ?? ''} ${esc(kindName(k))}</button>`;
+      })
+      .join('');
+    const crew = view.crew.length
+      ? `<ul class="tf-site-crew">${view.crew.map((c) => `<li>${esc(PROF[c.profession] ? L(PROF[c.profession]![0], PROF[c.profession]![1]) : c.profession)} <small>×${c.speed}</small></li>`).join('')}</ul>`
+      : `<p class="tf-site-note">${L('Ждём работников деревни…', 'Waiting for village workers…')}</p>`;
+    const jobs = view.jobs.length
+      ? view.jobs
+          .map((j) => {
+            const st =
+              j.state === 'idle'
+                ? L('ждёт людей', 'waiting for crew')
+                : j.state === 'blocked'
+                  ? L('склад полон', 'storage full')
+                  : j.state === 'queued'
+                    ? L('в очереди', 'queued')
+                    : L('в работе', 'working');
+            return `<div class="tf-site-job" data-job="${esc(j.id)}"><b>${j.done}/${j.units}</b> <span>${st}${j.mine ? '' : ` · ${L('чужой', 'other')}`}</span>
+              <em>~${j.eta} ${L('с', 's')}</em>${j.mine ? `<button type="button" data-ws="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : ''}</div>`;
+          })
+          .join('')
+      : `<p class="tf-site-muted">${L('Очереди нет', 'No jobs in queue')}</p>`;
+    const box = Object.entries(view.box)
+      .map(([id, n]) => `${gi(id)} ${esc(nameOf(id))} ×${n}`)
+      .join(' · ');
+    const why =
+      q.reason === 'need' ? L('не хватает сырья или монет', 'not enough materials or coins') : q.reason === 'limit' ? L('лимит заказов', 'job limit') : q.reason === 'far' ? L('далеко', 'too far') : '';
+    const quote = `${Object.entries(q.inputs)
+      .map(([k, n]) => `${gi(k)} −${n} (${L('есть', 'have')} ${q.have[k] ?? 0})`)
+      .join(' · ')} · ${L('монеты', 'coins')} −${q.wage} · ${gi(q.out.item)} +${q.out.n} · ~${q.eta} ${L('с', 's')}${q.crew === 0 ? ` · ${L('ждёт бригаду', 'waits for crew')}` : ''}${why ? ` · ${why}` : ''}`;
+    sheet.innerHTML = `
+      <div class="tf-site-head">
+        <h3>${KIND[kind]?.[0] ?? '🏭'} ${esc(kindName(kind))}</h3>
+        <span>${L('Склад', 'Storage')} ${site.stored}/${site.outCap}</span>
+        <button type="button" class="tf-site-x" data-ws="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
+      </div>
+      <div class="tf-site-scroll">
+        ${near.length > 1 ? `<div class="tf-site-units" data-ws-tabs="1">${tabs}</div>` : ''}
+        <p class="tf-site-muted" data-ws-recipe="1">${recipe} · ${L('плата деревне', 'wage to the village')} ${site.wagePerUnit}/${L('шт', 'unit')}</p>
+        <h4>${L('Бригада', 'Crew')}</h4>
+        ${crew}
+        <h4>${L('Очередь', 'Queue')}</h4>
+        ${jobs}
+        <h4>${L('Ваш ящик', 'Your box')}</h4>
+        <p data-ws-box="1">${box || L('пусто', 'empty')}</p>
+      </div>
+      <div class="tf-site-foot">
+        <div class="tf-site-units">${[1, 5, 10].map((n) => `<button type="button" class="${units === n ? 'on' : ''}" data-ws="u" data-n="${n}">×${n}</button>`).join('')}</div>
+        <p class="tf-site-muted" data-ws-quote="1">${quote}</p>
+        <button type="button" class="tf-site-go" data-ws="start" ${q.ok ? '' : 'disabled'}>${L('Начать', 'Start')} ×${units}</button>
+        <button type="button" class="tf-site-go claim" data-ws="claim" ${boxN <= 0 ? 'disabled' : ''}>${L('Забрать', 'Claim')}</button>
+      </div>`;
+  }
+
+  return {
+    update(g: Game) {
+      const near = shopsNear(g);
+      chip.textContent = `🏭 ${L('Мастерские', 'Workshops')}`;
+      chip.hidden = !(near.length && sheet.hidden);
+      // sit in the near-action column with Post / Board / Sawmill / Exchange when it exists (G149)
+      const dock = document.getElementById('tf-near-dock');
+      if (dock && chip.parentElement !== dock) {
+        dock.appendChild(chip);
+        chip.classList.add('tf-near-dock-chip');
+      }
+      if (!sheet.hidden) render(g);
+    },
+  };
+}

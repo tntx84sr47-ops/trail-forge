@@ -13,6 +13,7 @@ import type { GameEvent, GameState, NpcState } from './types.ts';
 import { RECIPES, type ItemId } from './data.ts';
 import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
+import productionJson from '../data/production.json';
 
 export interface SiteKind {
   recipe: string;
@@ -26,10 +27,17 @@ export interface SiteKind {
   crew: string[];
   /** E09: work speed by profession (default 1). */
   skill?: Record<string, number>;
+  /** IP1: villages that have this workshop (absent = every village). */
+  where?: string[];
 }
-export const SITE_KINDS: Record<string, SiteKind> = {
-  sawmill: { recipe: 'craft_plank', slots: 2, outCap: 1000, wage: 0.2, crew: ['lumberjack', 'builder', 'porter'], skill: { lumberjack: 1.25 } },
-};
+/** IP1: the workshop catalog lives in data/production.json (sawmill, tannery, ropewalk, weaver, kiln). */
+export const SITE_KINDS: Record<string, SiteKind> = JSON.parse(JSON.stringify((productionJson as { sites: Record<string, SiteKind> }).sites));
+/** IP1: does this village have a workshop of this kind? A kind whose `where` names no village of this world is everywhere. */
+export function siteHere(state: GameState, kind: string, v: string): boolean {
+  const w = SITE_KINDS[kind]?.where;
+  if (!w?.length || !state.villages.some((x) => w.includes(x.id))) return true;
+  return w.includes(v);
+}
 export const MAX_UNITS = 500;
 export const MAX_JOBS = 3; // open jobs per member per site
 /** Longest stretch of sim time one tick catches up (a paused / restarted world never jumps further at once). */
@@ -90,14 +98,15 @@ export function ensureProd(state: GameState): Prod {
   return mk.prod;
 }
 
-/** `<kind>:<villageId>`; v1 every village has a sawmill. */
+/** `<kind>:<villageId>`; every village has a sawmill, the other workshops only where data/production.json puts them. */
 export function siteInfo(state: GameState, site: string): { kind: string; spec: SiteKind; v: string } | null {
   const [kind, v] = site.split(':');
   const spec = kind ? SITE_KINDS[kind] : undefined;
-  if (!spec || !v || !state.villages.some((x) => x.id === v)) return null;
+  if (!spec || !v || !state.villages.some((x) => x.id === v) || !siteHere(state, kind!, v)) return null;
   return { kind: kind!, spec, v };
 }
-export const sitesOf = (state: GameState): string[] => state.villages.flatMap((v) => Object.keys(SITE_KINDS).map((k) => `${k}:${v.id}`));
+export const sitesOf = (state: GameState): string[] =>
+  state.villages.flatMap((v) => Object.keys(SITE_KINDS).filter((k) => siteHere(state, k, v.id)).map((k) => `${k}:${v.id}`));
 
 function nearSite(state: GameState, v: string): boolean {
   const m = villageMarket(state, v);
