@@ -35,7 +35,7 @@ const start = (r: RoomSim, extra: Record<string, unknown>, tx: string) => r.comm
 
 describe('I-D3a multi-recipe forge', () => {
   it('recipes and quotes follow the choice', () => {
-    expect(siteRecipes(SITE_KINDS.forge!)).toEqual(['craft_iron_rod', 'craft_iron_sheet', 'craft_rivet']);
+    expect(siteRecipes(SITE_KINDS.forge!)).toEqual(['craft_iron_rod', 'craft_iron_sheet', 'craft_rivet', 'craft_horseshoe']);
     expect(siteRecipes(SITE_KINDS.kiln!)).toEqual(['craft_charcoal']);
     const s = room().game.state;
     expect(jobQuote(s, 'forge:ridge', 4).out).toEqual({ item: 'iron_rod', n: 8 });

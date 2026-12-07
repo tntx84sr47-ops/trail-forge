@@ -7,7 +7,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 
 ## Audit
 
-- recipes craftable from the starter bag: 57 of 57
+- recipes craftable from the starter bag: 58 of 58
 - unreachable recipes: none
 - unobtainable ingredients: none
 - dead ends: none
@@ -57,7 +57,8 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | hide_pants | start | craft_hide_pants (2 hide + 2 fiber → 1; none) | — |
 | hide_vest | start | craft_hide_vest (3 hide + 2 fiber → 1; none) | — |
 | horse_blanket | workbench | craft_horse_blanket (4 cloth + 3 thread + 2 strap → 1; workbench) | — |
-| ingot | furnace | craft_ingot (2 scrap + 1 charcoal → 1; furnace) | craft_door_lock, craft_workbench_2, craft_rivet, craft_iron_rod, craft_iron_sheet |
+| horseshoe | furnace | craft_horseshoe (1 ingot → 4; furnace) | shoeing your horse — horseCare {op:'shoe'} takes 4 (WORLD WQ3 H6c, shared/world/horse-care.ts) |
+| ingot | furnace | craft_ingot (2 scrap + 1 charcoal → 1; furnace) | craft_door_lock, craft_workbench_2, craft_rivet, craft_horseshoe, craft_iron_rod, craft_iron_sheet |
 | iron_rod | furnace | craft_iron_rod (1 ingot → 2; furnace) | craft_pack_saddle, tool level 3/4/5 |
 | iron_sheet | furnace | craft_iron_sheet (2 ingot → 1; furnace) | tool level 4/5 |
 | jerky | start | craft_jerky (2 meat → 2; campfire) | own use |

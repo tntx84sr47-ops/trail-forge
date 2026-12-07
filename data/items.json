@@ -407,6 +407,11 @@
       "icon": "📌",
       "stack": 100
     },
+    "horseshoe": {
+      "id": "horseshoe",
+      "icon": "🧲",
+      "stack": 40
+    },
     "waxed_boots": {
       "id": "waxed_boots",
       "quality": {

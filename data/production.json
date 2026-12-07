@@ -10,6 +10,6 @@
     "bakery": { "recipe": "craft_bread", "slots": 2, "outCap": 300, "wage": 0.3, "crew": ["farmer", "fisher", "trader", "porter"], "skill": { "farmer": 1.25 }, "where": ["meadow", "lakeside"] },
     "smelter": { "recipe": "craft_ingot", "slots": 2, "outCap": 300, "wage": 0.6, "crew": ["mason", "builder", "lumberjack", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "forest"] },
     "brickworks": { "recipe": "craft_brick", "slots": 2, "outCap": 600, "wage": 0.25, "crew": ["mason", "builder", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "meadow"] },
-    "forge": { "recipe": "craft_iron_rod", "recipes": ["craft_iron_sheet", "craft_rivet"], "slots": 2, "outCap": 300, "wage": 0.5, "crew": ["mason", "builder", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "forest"] }
+    "forge": { "recipe": "craft_iron_rod", "recipes": ["craft_iron_sheet", "craft_rivet", "craft_horseshoe"], "slots": 2, "outCap": 300, "wage": 0.5, "crew": ["mason", "builder", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "forest"] }
   }
 }
