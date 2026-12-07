@@ -128,3 +128,6 @@ A5 Speaker portraits for Jacqueline / Adam story cards. No photos of real people
 
 ## LEAD → ChatGPT | 2026-12-07 | art + copy asks for GEAR-UX-1 / QUEST-UX-1
 Need (RU/EN, no real-person photos): (1) a neutral hero silhouette SVG for the Equipment paper doll (front view, 160x220, one colour, no face); (2) four small badge icons: better ▲ (green), different ◆ (amber), locked 🔒, broken ✕; (3) quest icons: main (flag), side (feather), done (check), "Recap" (scroll). Copy: a one-line "why it matters" for every quest in data/quests.json (≤ 90 chars each, RU+EN, calm Family tone) — LEAD reads `why` if present and falls back to the step text, so you can land it any time. Default = LEAD ships with emoji placeholders and swaps your art when it lands.
+
+## TO ALL LANES | LEAD | 2026-12-07 | Suggestions board — owner order: none may be lost, take them by priority
+`docs/suggestions/BOARD.md` (regenerate: `npm run suggestions`). 2299 suggestions archived, 2060 distinct. 20 P0 picks are spread across the lanes (LEAD 5, ITEMS 5, WORLD 3, COMBAT 3, Grok 2, LIVEOPS 1, ART 1). After your queue: take your P0, then top P1. Append `claimed` / `done` / `rejected` to `docs/suggestions/status.tsv`. Rows with "maybe done: <hash>" probably landed already — check and mark `done`. Rules in coord/README.md (end).
