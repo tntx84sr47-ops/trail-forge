@@ -148,6 +148,7 @@ import type {
   PlayerSlice,
 } from './types.ts';
 import { SLICE_KEYS } from './types.ts';
+import { loadoutCommand } from './loadout.ts'; // ==== LEAD ====
 import {
   computeStorySites,
   ensureStory,
@@ -2200,6 +2201,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (playerId !== state.activeId) return withPlayer(playerId, () => api.command(cmd, playerId));
       }
       { const ir = itemsCommand(state, cmd as never, { events: pending, bagCap }); if (ir !== undefined) return ir; } // ==== ITEMS ====
+      { const lr = loadoutCommand(state, cmd as never, pending); if (lr !== undefined) return lr; } // ==== LEAD ==== loadout
       if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
       if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding
       if (cmd.type === 'horseList' || cmd.type === 'horseUnlist' || cmd.type === 'horseBuy' || cmd.type === 'horseStud') return horseMarketCommand(state, pending, cmd); // ==== WORLD ==== WQ3 H4a

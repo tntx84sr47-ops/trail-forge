@@ -12,6 +12,7 @@ import { sanitizeDelta } from './world/terrain-delta.ts'; // ==== WORLD ==== T-3
 import { sanitizeLogs } from './world/logs.ts'; // ==== WORLD ==== W-C1
 import { sanitizeHorseLife } from './world/horse-life.ts'; // ==== WORLD ==== WQ3 H1a
 import { sanitizeBoats } from './world/boats.ts'; // ==== WORLD ==== WQ3 B1
+import { sanitizeHotbar, sanitizePrefs } from './loadout.ts'; // ==== LEAD ====
 
 export const SAVE_VERSION = 4;
 export const MIN_SAVE_VERSION = 1;
@@ -80,6 +81,8 @@ export function serializeState(state: GameState): string {
       equipment: state.equipment,
       equipQ: state.equipQ, itemSeq: state.itemSeq, toolDurability: state.toolDurability, // ==== ITEMS ====
       bossPay: state.bossPay, // ==== ITEMS ==== OD-1b
+      hotbar: state.hotbar, hotbarIndex: state.hotbarIndex, // ==== LEAD ==== what is in hand survives a reload (it did not)
+      ...(state.loadout ? { loadout: state.loadout } : {}),
       ...(state.craftQueue?.length ? { craftQueue: state.craftQueue } : {}), // ==== ITEMS ==== IQ1 queued jobs keep their reserved materials
       toolLevels: state.toolLevels,
       tradePack: state.tradePack,
@@ -191,6 +194,8 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   if (partial.ward) state.ward = { ...state.ward, ...partial.ward };
   if (partial.spawnBed) state.spawnBed = clone(partial.spawnBed); else delete state.spawnBed; // ==== GROK:spawnBed ====
   if (partial.equipment) state.equipment = clone(partial.equipment);
+  { const hb = sanitizeHotbar(partial.hotbar); if (hb) { state.hotbar = hb; const i = Number(partial.hotbarIndex); state.hotbarIndex = Number.isInteger(i) && i >= 0 && i < 6 ? i : 0; state.activeSlot = state.hotbarIndex; } } // ==== LEAD ====
+  { const lp = sanitizePrefs(partial.loadout); if (lp) state.loadout = lp; else delete state.loadout; } // ==== LEAD ====
   if (partial.toolLevels) state.toolLevels = { ...state.toolLevels, ...partial.toolLevels };
   if (partial.labor) {
     const now = Date.now();
