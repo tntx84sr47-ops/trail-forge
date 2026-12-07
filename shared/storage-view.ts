@@ -7,7 +7,9 @@
  * Each village row carries the existing claim commands that empty its boxes; they only work AT that village (server checks).
  */
 import type { GameState, InvStack } from './types.ts';
-import { MARKET_PAD, villageMarket } from './market.ts';
+import { MARKET_PAD, marketNear, villageMarket } from './market.ts';
+import { boxStock } from './box-freight.ts';
+import { frQuote } from './freight.ts';
 import { jobView, type Prod } from './production.ts';
 import type { Book } from './orderbook.ts';
 import type { LotBook } from './orderbook-lots.ts';
@@ -40,6 +42,8 @@ export interface StoreVillage {
   /** Escrow resting here: goods on sale / coins held for buys and requests. */
   onSale: Array<{ kind: 'order' | 'lot'; item: string; qty: number; price: number; g?: number }>;
   buying: Array<{ kind: 'order' | 'req'; item: string; qty: number; price: number; minG?: number; coins: number }>;
+  /** I-D4a: plain goods in my boxes here that a courier could bring to the village I stand in (`frPostBox`). */
+  send?: Array<{ item: string; qty: number; pay: number; dest: string }>;
 }
 export interface StorageView {
   villages: StoreVillage[];
@@ -130,6 +134,16 @@ export function storageView(state: GameState, pid: string): StorageView {
     const taken = j.hauler !== undefined;
     freight.push({ id: j.id, role, from: j.from, dest: j.dest, item: j.item, qty: j.qty, pay: j.pay, taken, left: Math.max(0, Math.round((taken ? (j.due ?? 0) : j.exp) - state.simTime)) });
   }
+  // I-D4a: far boxes → "send here by freight" (only while I stand in a village; the courier walks the goods here)
+  const here = marketNear(state, pid);
+  if (here)
+    for (const r of rows.values()) {
+      if (r.near || r.v === here.id) continue;
+      for (const [item, qty] of Object.entries(boxStock(state, pid, r.v))) {
+        const q = frQuote(state, r.v, here.id, item, qty);
+        if (q) (r.send ??= []).push({ item, qty, pay: q.pay, dest: here.id });
+      }
+    }
   const villages = [...rows.values()].filter((r) => r.waiting.length || r.coins || r.jobs.length || r.onSale.length || r.buying.length);
   villages.sort((a, b) => (a.near === b.near ? (a.dist ?? 1e9) - (b.dist ?? 1e9) : a.near ? -1 : 1));
   return {

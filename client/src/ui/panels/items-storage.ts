@@ -2,7 +2,8 @@
  * ITEMS IP2 — «Мои склады / My storage»: where your things are across the villages (shared/storage-view.ts).
  * Chip in the near-action dock when something waits for you in the village you stand in; the sheet also opens from any
  * element with `data-items-storage` (Exchange / Workshop headers). «Забрать здесь» runs the existing claim commands only
- * for the village you stand in; other villages show distance. Rendering only: the server decides.
+ * for the village you stand in; other villages show distance. I-D4a: far boxes offer «Привезти обозом сюда / Send here by
+ * freight» (frPostBox: a courier offer, the goods travel in a real bag). Rendering only: the server decides.
  */
 import type { Game } from '@shared/types.ts';
 import { storageView, type StorageView, type StoreLine, type StoreVillage } from '@shared/storage-view.ts';
@@ -22,6 +23,8 @@ const CSS = `
 #tf-storage .st-vh button { margin-left: auto; min-height: 44px; padding: 4px 14px; border-radius: 10px; border: 1px solid #e6c46e; background: #c4a15a; color: #1b160a; font-weight: 700; }
 #tf-storage .st-l { margin: 3px 0; font-size: 14px; line-height: 1.35; }
 #tf-storage .st-l i { font-style: normal; opacity: .7; }
+#tf-storage .st-send { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+#tf-storage .st-send button { min-height: 44px; padding: 4px 12px; border-radius: 10px; border: 1px solid #8fb5d9; background: #2b4a66; color: #f1f6fb; font-weight: 600; font-size: 14px; }
 `;
 
 const SRC: Record<StoreLine['src'], [string, string, string]> = {
@@ -34,6 +37,14 @@ const SRC: Record<StoreLine['src'], [string, string, string]> = {
 const vName = (g: Game, v: string): string => {
   const n = villageMarket(g.state, v)?.name as { ru: string; en: string } | undefined;
   return n ? L(n.ru, n.en) : v;
+};
+/** Seconds of play time as «2 ч 5 мин» / «2 h 5 min» / «40 с» (freight offers live a day: 86398 s read as noise). */
+export const dur = (sec: number): string => {
+  const s = Math.max(0, Math.round(sec));
+  if (s < 60) return `${s} ${L('с', 's')}`;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h ? `${h} ${L('ч', 'h')}${m ? ` ${m} ${L('мин', 'min')}` : ''}` : `${m} ${L('мин', 'min')}`;
 };
 const line = (l: StoreLine): string => `${gi(l.item)} ${esc(nameOf(l.item))} ×${l.qty}${l.g ? ` <i>G${l.g}</i>` : ''}`;
 
@@ -49,11 +60,16 @@ function villageHtml(g: Game, r: StoreVillage): string {
     out.push(`<p class="st-l" data-st-src="${src}">${SRC[src][0]} <i>${L(SRC[src][1], SRC[src][2])}:</i> ${parts.join(' · ')}</p>`);
   }
   for (const j of r.jobs)
-    out.push(`<p class="st-l" data-st-job="1">⚙️ <i>${L('В работе', 'Working')}:</i> ${j.done}/${j.units} · ~${j.eta} ${L('с', 's')}</p>`);
+    out.push(`<p class="st-l" data-st-job="1">⚙️ <i>${L('В работе', 'Working')}:</i> ${j.done}/${j.units} · ~${dur(j.eta)}</p>`);
   if (r.onSale.length)
     out.push(`<p class="st-l" data-st-sale="1">🏷 <i>${L('На продаже', 'On sale')}:</i> ${r.onSale.map((o) => `${gi(o.item)} ×${o.qty} @${o.price}${o.g ? ` G${o.g}` : ''}`).join(' · ')}</p>`);
   if (r.buying.length)
     out.push(`<p class="st-l" data-st-buy="1">🛒 <i>${L('Покупаю', 'Buying')}:</i> ${r.buying.map((o) => `${gi(o.item)} ×${o.qty} @${o.price} (🪙 ${o.coins})`).join(' · ')}</p>`);
+  // I-D4a: a courier brings the goods from this far box to the village I stand in (they travel in a real bag)
+  if (r.send?.length)
+    out.push(`<div class="st-send" data-st-sendrow="1">🛒 <i>${L('Привезти обозом сюда', 'Send here by freight')}:</i> ${r.send
+      .map((x) => `<button type="button" data-st="send" data-v="${esc(r.v)}" data-i="${esc(x.item)}">${gi(x.item)} ×${x.qty} · 🪙 ${x.pay}</button>`)
+      .join('')}</div>`);
   return `<div class="st-v${r.near ? ' near' : ''}" data-st-v="${esc(r.v)}"><div class="st-vh"><b>${esc(vName(g, r.v))}</b><small>${where}</small>${take}</div>${out.join('')}</div>`;
 }
 
@@ -62,7 +78,7 @@ function freightHtml(g: Game, v: StorageView): string {
   const rows = v.freight
     .map((f) => {
       const role = f.role === 'carrying' ? L('везу', 'carrying') : f.taken ? L('в пути', 'on the road') : L('ждёт возчика', 'waiting for a hauler');
-      return `<p class="st-l" data-st-fr="${esc(f.id)}">🛒 ${gi(f.item)} ×${f.qty} · ${esc(vName(g, f.from))} → ${esc(vName(g, f.dest))} · <i>${role}</i> · ${f.left} ${L('с', 's')}</p>`;
+      return `<p class="st-l" data-st-fr="${esc(f.id)}">🛒 ${gi(f.item)} ×${f.qty} · ${esc(vName(g, f.from))} → ${esc(vName(g, f.dest))} · <i>${role}</i> · ${dur(f.left)}</p>`;
     })
     .join('');
   return `<h4>${L('Грузы', 'Freight')}</h4>${rows}`;
@@ -112,6 +128,11 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
     if (el.dataset.st === 'take') {
       const r = storageView(g.state, g.state.activeId).villages.find((x) => x.v === el.dataset.v && x.near);
       for (const c of r?.claims ?? []) g.command({ ...c.cmd, txId: txId(g.state.activeId) } as never);
+    }
+    if (el.dataset.st === 'send') {
+      const r = storageView(g.state, g.state.activeId).villages.find((x) => x.v === el.dataset.v);
+      const x = r?.send?.find((y) => y.item === el.dataset.i);
+      if (x) g.command({ type: 'frPostBox', from: r!.v, dest: x.dest, item: x.item, qty: x.qty, pay: x.pay, txId: txId(g.state.activeId) } as never);
     }
     sig = '';
     render(g);
