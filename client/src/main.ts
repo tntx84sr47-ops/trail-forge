@@ -32,9 +32,11 @@ import { createSky } from './render/sky';
 import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
-import { regionalFronts, sampleRegionalWeather, regionalLightning } from '@shared/regional-weather.ts';
+import { regionalFronts, sampleRegionalWeather, regionalLightning, regionalWetness } from '@shared/regional-weather.ts';
 import { morningMist } from '@shared/environment-response.ts';
 import { PuddleView } from './render/puddles';
+import { WetClothingView } from './render/wet-clothing';
+import { environmentAt as weatherEnvironmentAt } from './audio/env';
 import { FrontClouds } from './render/front-clouds';
 import { wireWorld } from './wire';
 import {
@@ -402,6 +404,7 @@ const sky = createSky(scene);
 const weather = new WeatherFx();
 scene.add(weather.group);
 const puddles = new PuddleView();
+const wetClothing = new WetClothingView();
 scene.add(puddles.mesh);
 const frontClouds = regionalWeatherPreview ? new FrontClouds() : null;
 if(frontClouds)scene.add(frontClouds.mesh);
@@ -1533,7 +1536,11 @@ function frame(now: number) {
   fx.time.value = now / 1000;
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   weather.update(dt, visualWeather, character.root.position, game.state.wind, regionalWeatherPreview?regionalRainbow:game.state.rainbowT, gfx.p.rainStreaks, sky.celestial,localEnvelope);
-  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!game.state.batterySaver,(x,z)=>game.state.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3));
+  const climateState=game.state;
+  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!climateState.batterySaver,(x,z)=>climateState.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3),regionalWeatherPreview?(x,z)=>regionalWetness(climateState.seed,climateState.simTime,climateState.season==='wet',x,z):undefined);
+  const sheltered=weatherEnvironmentAt(p.position,climateState.builds,[],false)==='inside';
+  const fireNear=climateState.builds.some(b=>b.id==='campfire'&&Math.hypot(b.x-p.position.x,b.z-p.position.z)<4);
+  wetClothing.update(character.root,{rain:fx.rain.value,immersed:p.inWater,sheltered,fireHeat:fireNear?1:0,daylight:fx.day.value,wind:weather.windCover},dt);
   sky.hemi.intensity += weather.flash * 1.8;
   {
     const g = timeGrade(game.state.timeOfDay, game.state.weather, weather.cloudCover);
