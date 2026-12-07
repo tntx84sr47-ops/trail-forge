@@ -13,8 +13,9 @@ import type { GameEvent, GameState, NpcState } from './types.ts';
 import { RECIPES, type ItemId } from './data.ts';
 import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
+import { itemPrice } from './economy.ts'; // I-E10 smith fee (value of the repair materials)
 import productionJson from '../data/production.json';
-import { crewFed, fedMul, siteCond, siteRepairCost, siteSpeedMul, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8
+import { crewFed, fedMul, siteCond, siteRepairCost, siteSpeedMul, smithRepairCoins, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8 / I-E10
 
 export interface SiteKind {
   /** Default recipe (and the only one unless `recipes` lists more). */
@@ -84,7 +85,7 @@ export type JobCommand =
   | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string } }
   | { type: 'jobCancel'; id: string; txId?: string }
   | { type: 'jobClaim'; site: string; txId?: string }
-  | { type: 'siteRepair'; site: string; txId?: string };
+  | { type: 'siteRepair'; site: string; by?: 'smith'; txId?: string };
 export type JobResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'full' | 'stale';
 
 interface Env {
@@ -393,7 +394,7 @@ export function jobView(state: GameState, pid: string, site: string) {
     jobs: rows,
     box: { ...(p?.box[pid]?.[site] ?? {}) },
     /** I-E7: tool condition, its speed factor and what a repair costs now. */
-    tools: { cond: Math.round(siteCond(p, site)), mul: siteSpeedMul(siteCond(p, site)), repair: siteRepairCost(p, site) },
+    tools: { cond: Math.round(siteCond(p, site)), mul: siteSpeedMul(siteCond(p, site)), repair: siteRepairCost(p, site), smith: smithRepairCoins(siteRepairCost(p, site), itemPrice) },
     /** I-E8: is the village fed (food in stock)? An unfed crew works at ×fedMul. */
     fed: { ok: crewFed(vil), mul: fedMul(vil) },
   };
@@ -411,6 +412,21 @@ export function siteRepair(state: GameState, env: Env, cmd: Extract<JobCommand, 
   if (!nearSite(state, si.v)) {
     toast(env, 'toast.market_far', undefined, pid);
     return 'far';
+  }
+  if (cmd.by === 'smith') {
+    // I-E10: the village smith does it for coins, paid into the village treasury
+    const fee = smithRepairCoins(cost, itemPrice);
+    const vil = state.villages.find((x) => x.id === si.v);
+    if (!vil || state.coins < fee) {
+      toast(env, 'toast.need', undefined, pid);
+      return 'need';
+    }
+    claimTx(state, cmd.txId);
+    state.coins -= fee;
+    vil.stock.coins += fee;
+    (p.wear ??= {})[cmd.site] = 100;
+    toast(env, 'toast.site_smith', { n: fee }, pid);
+    return 'ok';
   }
   if (Object.entries(cost).some(([k, n]) => plainTotal(state.inventory, k as ItemId) < n)) {
     toast(env, 'toast.need', undefined, pid);
