@@ -77,3 +77,43 @@ export class RoomBackups {
     await this.store.del?.(timeKey(code));
   }
 }
+
+/* LIVEOPS VQ2-b (COMBAT): the hub's roster `meta` (players, tokens, rooms) gets the same care as the worlds. Before,
+ * a `meta` that did not parse made the hub start empty and the next autosave wrote the empty roster over it: every family
+ * lost its room codes and tokens (worlds orphaned under `sim:`). Now every meta write also lands as `meta:bak`; a `meta`
+ * that does not parse is kept under `metabad:<time>` and the hub opens the copy instead. */
+export const META_KEY = 'meta';
+export const META_BAK = 'meta:bak';
+export const metaDamagedKey = (now: number): string => `metabad:${now}`;
+export interface MetaShape<P, R> {
+  players: Record<string, P>;
+  rooms: Record<string, R>;
+}
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+export function parseMeta<P, R>(raw: string | undefined): MetaShape<P, R> | null {
+  if (raw === undefined) return null;
+  try {
+    const j = JSON.parse(raw) as unknown;
+    if (!isRecord(j) || (j.players !== undefined && !isRecord(j.players)) || (j.rooms !== undefined && !isRecord(j.rooms))) return null;
+    return { players: (j.players ?? {}) as Record<string, P>, rooms: (j.rooms ?? {}) as Record<string, R> };
+  } catch {
+    return null;
+  }
+}
+/** The roster to start from: `meta`, else (damaged, kept under metabad:) its last copy; null = a brand-new hub. */
+export async function loadMeta<P, R>(store: Store, now: () => number): Promise<MetaShape<P, R> | null> {
+  const raw = await store.get(META_KEY);
+  if (raw === undefined) return null;
+  const ok = parseMeta<P, R>(raw);
+  if (ok) return ok;
+  const bad = metaDamagedKey(now());
+  await store.put(bad, raw);
+  const copy = parseMeta<P, R>(await store.get(META_BAK));
+  console.warn('[tf2] hub roster damaged, kept as', bad, copy ? '— opened its last copy' : '— no copy, starting empty');
+  return copy;
+}
+/** Write the roster and its copy (a write cut short leaves the other one whole). */
+export async function saveMeta(store: Store, json: string): Promise<void> {
+  await store.put(META_KEY, json);
+  await store.put(META_BAK, json);
+}
