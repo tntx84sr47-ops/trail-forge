@@ -23,6 +23,7 @@ import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
 import { gearSheetLines, mountItemsPc, toolSheetLines, tipCtx } from './items-pc.ts';
 import { mountWorkshops } from './items-workshops.ts'; // IP1
+import { mountStorage } from './items-storage.ts'; // IP2
 import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
 
 export { itemIcon } from './items-art.ts';
@@ -296,6 +297,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   ensureItemsCss();
   mountItemsPc(getGame); // I-A3 PC layer: hover tooltips, right-click quick use, crate shift-click / drag (mouse only)
   const shops = mountWorkshops(root, getGame); // IP1 village workshops (tannery, ropewalk, weaver, kiln)
+  const store = mountStorage(root, getGame); // IP2 «My storage»
   ensureItemsCss('items-ui-css', CSS + REPAIR_CSS);
   const ov = document.createElement('div');
   ov.id = 'itemsOv';
@@ -406,6 +408,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     /** Re-render when the relevant state changed (bag rows, worn gear, level). Cheap signature, no per-frame DOM churn. */
     update(g: Game) {
       shops.update(g); // IP1
+      store.update(g); // IP2
       if (!view) return;
       const s = g.state;
       let next = hashInto(hashRows(HASH0, s.inventory), s.equipQ);
