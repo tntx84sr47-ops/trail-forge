@@ -252,3 +252,46 @@ describe('LEAD loadout: members are separate', () => {
     expect(g.state.loadout?.lock).toEqual(['tool1']);
   });
 });
+
+describe('LEAD loadout: switch on interact (the action hook)', () => {
+  const nearTree = (g: ReturnType<typeof createGame>) => {
+    const n = g.state.resources.find((r) => r.kind === 'tree' && r.hp > 0)!;
+    g.state.player.position.x = n.x + 1.2; g.state.player.position.z = n.z;
+    g.state.player.work = null;
+  };
+  const heldAfterAction = (g: ReturnType<typeof createGame>) => { g.command({ type: 'action' }); return g.state.hotbar[g.state.hotbarIndex]; };
+
+  it('off by default: the wrong tool stays in hand', () => {
+    const g = game(); nearTree(g);
+    g.command({ type: 'hotbar', slot: 1 }); // pick
+    expect(heldAfterAction(g)).toBe('pick');
+  });
+  it('on: starting work at a tree takes the best axe (a crafted Superior one over the starter)', () => {
+    const g = game(); nearTree(g);
+    addTool(g, 'axe', 'a1', { g: 2, dur: 100 });
+    cmd(g, { op: 'auto', on: true });
+    g.command({ type: 'hotbar', slot: 1 });
+    expect(heldAfterAction(g)).toBe('axe');
+    expect(current(g.state, 'tool1')?.key).toBe('a1');
+  });
+  it('on, but Family / locked / aiming / mid-work: nothing switches', () => {
+    for (const mode of ['family', 'locked', 'aiming', 'working'] as const) {
+      const g = game(); nearTree(g);
+      cmd(g, { op: 'auto', on: true });
+      g.command({ type: 'hotbar', slot: 1 });
+      if (mode === 'family') g.state.familyMode = true;
+      if (mode === 'locked') cmd(g, { op: 'lock', slot: 'tool1' });
+      if (mode === 'aiming') g.state.player.aiming = true;
+      if (mode === 'working') g.state.player.work = { nodeId: 'x', kind: 'tree', t: 0, cycle: 1, sinceHold: 0, carryUnits: 0, carryItems: 0, total: 0, startX: 0, startZ: 0 } as never;
+      g.command({ type: 'action' });
+      expect(g.state.hotbar[g.state.hotbarIndex], mode).toBe('pick');
+    }
+  });
+  it('no resource in reach: nothing switches', () => {
+    const g = game();
+    g.state.player.position.x = 9999; g.state.player.position.z = 9999;
+    cmd(g, { op: 'auto', on: true });
+    g.command({ type: 'hotbar', slot: 1 });
+    expect(heldAfterAction(g)).toBe('pick');
+  });
+});

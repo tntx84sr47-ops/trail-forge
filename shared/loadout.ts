@@ -17,7 +17,8 @@
  *
  * Pure functions + one command handler (`loadoutCommand`); the client reads `loadoutView` and `betterOffer`.
  */
-import { ITEMS, HOTBAR_TOOLS, type ItemId } from './data.ts';
+import { ITEMS, HOTBAR_TOOLS, TOOL_FOR, type ItemId } from './data.ts';
+import { nearResources } from './world/resource-index.ts';
 import { GRADE_EFFECT, sgSpec, type Grade } from './quality.ts';
 import { isDurable, itemMax } from './repair.ts';
 import type { GameEvent, GameState, InvStack } from './types.ts';
@@ -215,6 +216,31 @@ export function bestForJob(state: GameState, job: string): Cand | null {
   if (!want) return null;
   return candidates(state, 'tool1').find((c) => c.id === want && !c.broken) ?? null;
 }
+
+/** Reach of the work action (create-game gather: 6.5 m). */
+const JOB_REACH = 6.5;
+/**
+ * Switch-on-interact (create-game `action` hook, before the tool is read): when the player starts working next to a tree, rock
+ * or plant and the held tool is not the one for it, take the best usable one. OFF by default, never in Family, never while
+ * aiming, never into a locked slot, never in the middle of a work cycle. Returns true if it switched.
+ */
+export function autoJobSwitch(state: GameState, events: GameEvent[]): boolean {
+  const pr = state.loadout;
+  if (!pr?.autoJob || state.familyMode || offerBlocked(state) || state.player.work || (pr.lock ?? []).includes('tool1')) return false;
+  const p = state.player.position;
+  let best: { kind: string; d: number } | null = null;
+  for (const n of nearResources(state.resources, p.x, p.z, JOB_REACH)) {
+    if (n.hp <= 0 || !(JOB_TOOLS as readonly string[]).includes(TOOL_FOR[n.kind])) continue;
+    const d = Math.hypot(n.x - p.x, n.z - p.z);
+    if (d <= JOB_REACH && (!best || d < best.d)) best = { kind: n.kind, d };
+  }
+  if (!best) return false;
+  const want = TOOL_FOR[best.kind as keyof typeof TOOL_FOR];
+  if (state.hotbar[state.hotbarIndex] === want) return false;
+  const c = candidates(state, 'tool1').find((x) => x.id === want && !x.broken);
+  return !!c && equipCand(state, c, events, { quiet: true });
+}
+const JOB_TOOLS = ['axe', 'pick', 'sickle'] as const;
 
 // --------------------------------------------------------------------------------------------------------- equip
 

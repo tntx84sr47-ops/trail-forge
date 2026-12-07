@@ -148,7 +148,7 @@ import type {
   PlayerSlice,
 } from './types.ts';
 import { SLICE_KEYS } from './types.ts';
-import { loadoutCommand } from './loadout.ts'; // ==== LEAD ====
+import { loadoutCommand, autoJobSwitch } from './loadout.ts'; // ==== LEAD ====
 import {
   computeStorySites,
   ensureStory,
@@ -2263,6 +2263,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'action': {
+          autoJobSwitch(state, pending); // ==== LEAD ==== loadout: best tool for the job (off by default, never in Family)
           const tool = equipped();
           const p = state.player.position;
           if (!state.dialog && storyAction(state, storyEnv())) break;
