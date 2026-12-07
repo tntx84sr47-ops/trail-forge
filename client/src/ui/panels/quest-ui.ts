@@ -65,6 +65,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   const seenVirtual = new Set<string>();
   const sent = new Map<string, number>();
   const hold = holdGate(); // LEAD (G1)
+  const tutorialUp = (): boolean => { const t = document.getElementById('tutorial'); return !!t && !t.hidden && getComputedStyle(t).display !== 'none'; };
   const closed = new Set<string>();
   let drainAt = 0;
   let cardSig = '';
@@ -335,7 +336,9 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       }
       // LEAD (G1): a card never OPENS under the thumb while aiming or holding Fire (it ate the Fire tap and skipped the
       // story at once); it opens a moment after release. A card already on screen stays.
-      if (blocked || !hold.mayOpen(card.hidden, st)) {
+      // LEAD (h1/h3 audit): nor while the first-play tutorial hint is on screen — a scene card centred over the right half ate the
+      // very swipe the tutorial asks for ("swipe to look") and two overlays competed for a new player's first seconds.
+      if (blocked || !hold.mayOpen(card.hidden, st) || (card.hidden && tutorialUp())) {
         card.hidden = true;
         return;
       }

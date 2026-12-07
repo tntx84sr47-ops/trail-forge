@@ -12,6 +12,7 @@ test('G1: a scene card waits while Fire is held / the player aims, then opens af
   const { browser, page } = await launch({ width: 956, height: 440 });
   await page.waitForFunction(() => !!(window as unknown as W).__tf?.state?.quests, null, { timeout: 60_000 });
   await page.waitForTimeout(1500);
+  await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click()); // a card also waits while the first-play tutorial hint is up (own test below)
   const visible = () => page.evaluate(() => !(document.getElementById('q1-scene') as HTMLElement).hidden);
   // any scene the client knows; the first queued one is shown as a card
   const queue = () =>
@@ -118,5 +119,20 @@ test('cards: a toast never covers an open story card (956x440)', async () => {
   expect(r.toastBottom).toBeLessThanOrEqual(r.textTop);
   expect(r.toastTop).toBeGreaterThan(40); // below the top bar / tutorial pill
   await page.screenshot({ path: 'docs/shots/lead-toast-above-card-956x440.png' });
+  await browser.close();
+});
+
+test('a scene card waits while the first-play tutorial hint is on screen, then opens', async () => {
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.waitForFunction(() => !!(window as unknown as W).__tf?.state?.quests, null, { timeout: 60_000 });
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => (window as unknown as W).__tf.state.quests.scenes.unshift('cast_sign_start'));
+  await page.waitForTimeout(1500);
+  const tut = await page.evaluate(() => { const t = document.getElementById('tutorial') as HTMLElement; return !t.hidden && getComputedStyle(t).display !== 'none'; });
+  const card = () => page.evaluate(() => !(document.getElementById('q1-scene') as HTMLElement).hidden);
+  expect(tut).toBe(true);
+  expect(await card()).toBe(false); // the swipe the tutorial asks for would have hit the card
+  await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
+  await expect.poll(card, { timeout: 8000 }).toBe(true);
   await browser.close();
 });
