@@ -142,7 +142,7 @@ This touches quests.ts and data/story, which are outside COMBAT. Proposal only.
 - A standing player now sees the sabre and the net within 20 s (Family and Hardcore).
 - Soot in the Murk is unchanged: the light rescue, and it keeps `command`.
 - Old saves caught mid-telegraph with `command` drop it and walk on.
-- **CQ2-e2:** the net tangles. Where it lands, a net patch lies 2.5 s and halves walking speed. This is the same patch rule as spider webs and slug slime (`tactics.ts addPatch/tickPatches`). It applies in every mode; in Family it only slows, never harms. The client draws it hemp-brown (`field-render.ts`). Tests: tests/cq2e-captain-soot.test.ts (Family and Hardcore). e2e: the patch appears after a real net throw.
+- **CQ2-e2:** the net tangles. Where it lands, a net patch lies 2.5 s and halves walking speed. This is the same patch rule as spider webs and slug slime (`tactics.ts addPatch/tickPatches`). It applies in every mode; in Family it only slows, never harms. The client draws it hemp-brown (`field-render.ts`). Tests: tests/cq2e-captain-soot.test.ts (Family and Hardcore). e2e: the patch appears after a real net throw. The Rust Crew drover's lasso loop leaves the same rope patch at your feet for 1.5 s. Standing in one, the banner says `Tangled in a net — wade out to the side` / `Запутался в сети — выбирайся в сторону` (client `behaviour-cues.ts frame`). Shot `docs/shots/cq2e2-tangle-cue-956x440.png`.
 - Art ids: FYI to ChatGPT in `coord/inbox-chatgpt.md`; tests/b1-bosses.test.ts maps `command → net_cast` for the captain.
 - e2e `tests/e2e/cq2e-captain-soot.spec.ts`. Shot `docs/shots/cq2e-captain-net-956x440.png`: the captain (red coat, hat) behind the hero and the net ring around the hero.
 

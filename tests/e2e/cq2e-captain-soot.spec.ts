@@ -58,5 +58,19 @@ test('CQ2-e: Captain Soot throws a net (and swings the sabre); no Murk attack', 
   const net = await page.evaluate(() => ((window as any).__tf.state.combat.webs ?? []).filter((w: any) => w.kind === 'net').map((w: any) => ({ x: w.x, z: w.z, t: w.t })));
   console.log('CQ2-e2 net patch', net);
   expect(net.length).toBeGreaterThan(0);
+  // standing in it: the banner says so (it waits while another banner line is up)
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    const w = (st.combat.webs ?? []).find((q: any) => q.kind === 'net');
+    if (w) w.t = 8; // keep it down while the banner frees up
+    const p = st.player.position;
+    p.x = w.x;
+    p.z = w.z;
+    p.y = tf.heightAt(p.x, p.z) + 0.1;
+  });
+  await page.waitForFunction(() => (document.getElementById('b1DungeonBanner')?.textContent ?? '').includes('Tangled in a net'), null, { timeout: 10_000 });
+  console.log('CQ2-e2 tangle cue', await page.evaluate(() => (window as any).__tfB1.cues.last));
+  await page.screenshot({ path: 'docs/shots/cq2e2-tangle-cue-956x440.png' });
   await browser.close();
 });

@@ -3,18 +3,22 @@
  * - `mob:interrupt` (CQ3-3, Hardcore): your hammer knocked a wind-up out;
  * - `boss:startle` (CQ2-d): the White Elk startled at someone running — stand still and crouch;
  * - `mob:deep` (CQ2-c): the pike darted off to deep water after its lunge (it will be back);
- * - `boss:stagger` with how = break (CQ3-4): the hammer broke a boss's poise — everyone hit it now.
+ * - `boss:stagger` with how = break (CQ3-4): the hammer broke a boss's poise — everyone hit it now;
+ * - standing in a net / lasso patch (CQ2-e2, checked every frame by `frame`): tangled — wade out to the side.
  * Each line at most every GAP_SEC, and it waits while the banner shows something else. No new sound (CLAUDE.md:
  * new sounds must be realistic; these are text only). Pure (no DOM): boss-render passes the banner's `say`.
  */
 export const CUE_GAP_SEC = 12;
 export const CUE_SEC = 2.2;
+/** tactics.ts PATCH_R (not imported: this file stays free of game modules). */
+export const TANGLE_R = 1.5;
 
 const LINES: Record<string, [string, string]> = {
   interrupt: ['Замах сбит! 🔨', 'Wind-up knocked out! 🔨'],
   startle: ['Лось испугался бега — замри и присядь', 'The elk startled at your running — stand still and crouch'],
   deep: ['Щука ушла на глубину — она вернётся', 'The pike darted into deep water — it will be back'],
   break: ['Стойка пробита — бейте все вместе!', 'Poise broken — everyone hit it now!'],
+  tangle: ['Запутался в сети — выбирайся в сторону', 'Tangled in a net — wade out to the side'],
 };
 
 export const cueStats = { events: 0, shown: 0, last: '' };
@@ -35,6 +39,15 @@ export class BehaviourCues {
 
   tick(dt: number): void {
     for (const k of Object.keys(this.since)) this.since[k]! += dt;
+  }
+
+  /** Every frame: the player standing in a net / lasso patch → the tangle line (same gap rule). */
+  frame(state: { player: { position: { x: number; z: number } }; combat?: unknown }, ru: boolean, say: (text: string, sec: number) => void, blocked: boolean): string | null {
+    const webs = (state.combat as { webs?: { x: number; z: number; kind: string }[] } | undefined)?.webs;
+    if (!webs?.length) return null;
+    const p = state.player.position;
+    if (!webs.some((w) => w.kind === 'net' && Math.hypot(w.x - p.x, w.z - p.z) < TANGLE_R)) return null;
+    return this.on('tangle', ru, say, blocked);
   }
 
   /** Returns the line shown, or null. */
