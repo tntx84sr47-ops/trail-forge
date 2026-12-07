@@ -4,11 +4,15 @@
  * (low health) cannot breed. At a stable where your horse stands, the farrier trims and shoes it (hooves back to 100) and
  * the vet treats it (health back to full), each for a small fee paid to the village; a stabled horse also heals slowly by
  * itself. Nothing here harms a horse: it is care only. Numbers are balancing proposals.
+ * H6c: with HCARE.shoes horseshoes (ITEMS item `horseshoe`, forged) you shoe your horse yourself — in your stable or
+ * at the hitching rail it is tied to (H7): hooves back to 100 and, for HCARE.shoeKm km, they wear at HCARE.shodWear.
  */
 import type { GameEvent, GameState, HorseState } from '../types.ts';
 import { DAY_SEC } from '../building.ts';
 import { horseIdentity, horseLife } from './horse-life.ts';
 import { stableAtGate, stables } from './stables.ts';
+import { plainTotal, takePlain } from '../inventory.ts';
+import { hitchedAt, railAt } from './horse-hitch.ts';
 
 export const HCARE = {
   vetFee: 6,
@@ -24,9 +28,21 @@ export const HCARE = {
   /** The vet / farrier is worth calling below these. */
   vetBelow: 0.95,
   farrierBelow: 90,
+  /** H6c: horseshoes one shoeing takes, the km a set lasts and the hoof wear factor while shod. */
+  shoes: 4,
+  shoeKm: 60,
+  shodWear: 0.4,
 } as const;
 
-export type HorseCareCommand = { type: 'horseCare'; horse: string; op: 'vet' | 'farrier' };
+/** The item a shoeing uses up (ITEMS adds it with a forge recipe; until then nobody carries any). */
+export const HORSESHOE = 'horseshoe';
+
+export type HorseCareCommand = { type: 'horseCare'; horse: string; op: 'vet' | 'farrier' | 'shoe' };
+
+/** Km of shoe life left (0 = unshod). */
+export function shodKm(state: GameState, horseId: string): number {
+  return state.horseLife?.shod?.[horseId] ?? 0;
+}
 
 /** Hoof condition 0..100 (100 = freshly shod). */
 export function hoofOf(state: GameState, horseId: string): number {
@@ -58,7 +74,13 @@ export function tickHorseCare(state: GameState, dt: number): void {
       const d = Math.hypot(h.x - prev.x, h.z - prev.z);
       if (d > 0.01 && d < 40 * dt + 1) {
         const hoof = (life.hoof ??= {});
-        hoof[h.id] = Math.max(0, (hoof[h.id] ?? 100) - HCARE.hoofPerKm * (d / 1000));
+        const km = d / 1000;
+        const shod = life.shod?.[h.id] ?? 0;
+        hoof[h.id] = Math.max(0, (hoof[h.id] ?? 100) - HCARE.hoofPerKm * km * (shod > 0 ? HCARE.shodWear : 1));
+        if (shod > 0) {
+          if (shod - km > 0) life.shod![h.id] = shod - km;
+          else delete life.shod![h.id];
+        }
       }
     }
     if (life.ids[h.id]!.stable && typeof h.hp === 'number' && h.hp > 0) {
@@ -73,6 +95,7 @@ export function horseCare(state: GameState, events: GameEvent[], cmd: HorseCareC
   if (!h) return false;
   const id = horseIdentity(state, h);
   const p = state.player.position;
+  if (cmd.op === 'shoe') return shoeHorse(state, events, h);
   const s = stableAtGate(state, p.x, p.z);
   if (id.owner !== state.activeId || !s || id.stable !== s.id) {
     events.push({ type: 'toast', key: 'toast.hcare_stable' });
@@ -94,5 +117,28 @@ export function horseCare(state: GameState, events: GameEvent[], cmd: HorseCareC
   if (vet) h.hp = h.maxHp ?? 100;
   else (horseLife(state).hoof ??= {})[h.id] = 100;
   events.push({ type: 'toast', key: vet ? 'toast.hcare_vet' : 'toast.hcare_farrier', args: { n: fee } });
+  return true;
+}
+
+/** H6c: shoe your own horse with HCARE.shoes horseshoes — in its stable or tied at the rail you stand at. */
+function shoeHorse(state: GameState, events: GameEvent[], h: HorseState): boolean {
+  const id = horseIdentity(state, h);
+  const p = state.player.position;
+  const s = stableAtGate(state, p.x, p.z);
+  const r = railAt(state, p.x, p.z);
+  const here = (s && id.stable === s.id) || (r && hitchedAt(state, h.id) === r.id);
+  if (id.owner !== state.activeId || !here) {
+    events.push({ type: 'toast', key: 'toast.hcare_shoe_where' });
+    return false;
+  }
+  if (plainTotal(state.inventory, HORSESHOE) < HCARE.shoes) {
+    events.push({ type: 'toast', key: 'toast.hcare_shoe_need', args: { n: HCARE.shoes } });
+    return false;
+  }
+  takePlain(state.inventory, HORSESHOE, HCARE.shoes);
+  const life = horseLife(state);
+  (life.hoof ??= {})[h.id] = 100;
+  (life.shod ??= {})[h.id] = HCARE.shoeKm;
+  events.push({ type: 'toast', key: 'toast.hcare_shod', args: { n: HCARE.shoeKm } });
   return true;
 }
