@@ -14,6 +14,15 @@ class_name = "TFHub"
 tag = "v1"
 new_sqlite_classes = ["TFHub"]
 
+# LIVEOPS QA-INBOX-1: the owner's QA reports (shared/qa-inbox.ts). Optional secret QA_READ_TOKEN opens /qa/list.
+[[durable_objects.bindings]]
+name = "QA"
+class_name = "TFQaInbox"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["TFQaInbox"]
+
 # TF_COMMIT is injected by the deploy workflow (--var TF_COMMIT:<sha>) and reported by /health.
 [vars]
 TF_COMMIT = "dev"

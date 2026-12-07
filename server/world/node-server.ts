@@ -9,6 +9,7 @@ import { checkInvariants, ledger } from '../../shared/invariants.ts'; // ==== IT
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 import { testGive } from './test-give.ts';
 import { preloadRoomPhys } from '../../shared/physics/room-phys.ts'; // ==== COMBAT ==== C-A4
+import { nodeQaInbox } from './qa-inbox-node.ts'; // ==== LIVEOPS ==== QA-INBOX-1
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
 fs.mkdirSync(dir, { recursive: true });
@@ -132,7 +133,9 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
   return true;
 }
 
+const qa = nodeQaInbox(dir); // ==== LIVEOPS ==== QA-INBOX-1: /qa/* report inbox (files in <TF_DATA>/qa)
 const server = http.createServer((req, res) => {
+  if (qa.route(req, res)) return; // ==== LIVEOPS ==== QA-INBOX-1
   if (process.env.TF_TEST === '1' && testHook(req, res)) return;
   if (req.url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });

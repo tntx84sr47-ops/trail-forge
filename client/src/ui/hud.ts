@@ -108,7 +108,7 @@ import {
   installConsoleCapture,
 } from '../bug-report';
 import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/photo-album';
-import { crossbowLive } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only)
+import { crossbowLive, offeredHere } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only); K15 lists
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -1400,6 +1400,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     partyMenu.hidden = true;
   });
 
+  // ==== LEAD ==== main-menu tiles (owner 2026-12-07)
+  type MenuTile = [string, string, string];
+  function menuSection(key: string, tiles: MenuTile[]): string {
+    return `<section class="mn-sec" data-sec="${key}"><h4>${t('menu.sec.' + key)}</h4><div class="mn-grid">${tiles
+      .map(([m, ico, label]) => `<button data-m="${m}"${m === 'together' ? ' class="menu-together"' : ''}${m === 'minigames' ? ' id="menuMini" style="display:none"' : ''}><span class="mn-ico">${ico}</span><span class="mn-lab">${label}</span></button>`)
+      .join('')}</div></section>`;
+  }
+
   function frameMenu(paused: boolean) {
     const card = menuEl.querySelector('.menu-card') as HTMLElement | null;
     if (!card) return;
@@ -1442,33 +1450,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <p class="ver-line" data-build-sha="${sha}">${t('menu.version')} ${ver} · <code id="buildSha">${sha}</code></p>
         ${
           paused
-            ? `<button data-m="resume">${t('menu.resume')}</button>
-               <button data-m="together" class="menu-together">${t('menu.together')}</button>
-               <button data-m="report">${t('menu.report')}</button>
-               <button data-m="whatsnew">${t('menu.whatsnew')}</button>
-               <button data-m="chat">${t('menu.chat')}</button>
-               <button data-m="parental">${t('menu.parental')}</button>
-               <button data-m="photo">${t('menu.photo')}</button>
-               <button data-m="cart">${t('menu.cart')}</button>
-               <button data-m="market">${t('menu.market')}</button>
-               <button data-m="exchange">${t('menu.exchange')}</button>
-               <button data-m="skills">${t('menu.skills')}</button>
-               <button data-m="science">${t('menu.science')}</button>
-               <button data-m="controls">${t('menu.controls') || 'Controls'}</button>
-               <button data-m="minigames" id="menuMini" style="display:none">${t('mini.title')}</button>
-               <button data-m="craft">${t('btn.craft')}</button>
-               <button data-m="craftmap">${t('menu.craftmap')}</button>
-               <button data-m="hero">${t('menu.hero')}</button>
-               <button data-m="wardrobe">${t('menu.wardrobe')}</button>
-               ${net?.room ? `<button data-m="s1chat">${t('menu.s1chat')}</button><button data-m="s1world">${t('menu.s1world')}</button>` : ''}
-               <button data-m="build">${t('btn.build')}</button>
-               <button data-m="view">${t('btn.view')}</button>
-               <button data-m="mount">${t('btn.mount')}</button>
-               <button data-m="crouch">${t('btn.crouch')}</button>
-               <button data-m="carry">${t('btn.carry')}</button>
-               <button data-m="pet-feed">🐾 ${t('toast.pet_feed')}</button>
-               <button data-m="legacy">${t('menu.legacy')}</button>
-               <button data-m="pets-legacy">${t('menu.pets_legacy')}</button>`
+            ? // ==== LEAD ==== owner 2026-12-07: "29 buttons in one list" → five labelled groups of compact icon tiles + a sticky jump bar (data-m kept, every tile stays in the DOM)
+              `<button data-m="resume">${t('menu.resume')}</button>
+               <div class="mn-jump" role="tablist">${['play', 'hero', 'trade', 'act', 'more'].map((k) => `<button type="button" class="mn-chip" data-mn-go="${k}">${t('menu.sec.' + k)}</button>`).join('')}</div>
+               ${menuSection('play', [['together', '👥', t('menu.together')], ['chat', '💬', t('menu.chat')], ['photo', '📷', t('menu.photo')], ...(net?.room ? [['s1chat', '🗨️', t('menu.s1chat')], ['s1world', '🌍', t('menu.s1world')]] : [])] as MenuTile[])}
+               ${menuSection('hero', [['hero', '🧑', t('menu.hero')], ['wardrobe', '👕', t('menu.wardrobe')], ['skills', '⭐', t('menu.skills')], ['craft', '🔨', t('btn.craft')], ['craftmap', '🗺️', t('menu.craftmap')], ['build', '🏠', t('btn.build')]] as MenuTile[])}
+               ${menuSection('trade', [['market', '🏪', t('menu.market')], ['cart', '🛒', t('menu.cart')], ['exchange', '🤝', t('menu.exchange')]] as MenuTile[])}
+               ${menuSection('act', [['view', '👁️', t('btn.view')], ['mount', '🐴', t('btn.mount')], ['crouch', '🧎', t('btn.crouch')], ['carry', '📦', t('btn.carry')], ['pet-feed', '🐾', t('menu.pet_feed')]] as MenuTile[])}
+               ${menuSection('more', [['controls', '🎮', t('menu.controls') || 'Controls'], ['parental', '🛡️', t('menu.parental')], ['science', '🔬', t('menu.science')], ['whatsnew', '✨', t('menu.whatsnew')], ['report', '🐞', t('menu.report')], ['legacy', '📜', t('menu.legacy')], ['pets-legacy', '🐕', t('menu.pets_legacy')], ['minigames', '🎲', t('mini.title')]] as MenuTile[])}`
             : `
           <button data-m="hero">${t('menu.hero')}</button>
           <button data-m="play-hero-moon">${t('menu.play')} — ${t('char.hero')} + ${t('char.adam')} / ${t('menu.map.moontrail')}</button>
@@ -1488,7 +1477,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         </label>
         <label class="row">${t('menu.sound') || 'Sound'}
           <input type="range" id="vol" min="0" max="100" value="${Math.round(game.state.audio.master * 100)}" />
-          <input type="checkbox" id="mute" ${game.state.audio.muted ? 'checked' : ''}/> mute
+          <input type="checkbox" id="mute" ${game.state.audio.muted ? 'checked' : ''}/> ${t('menu.mute')}
         </label>
         <p class="hint" style="margin:0 0 8px;opacity:.8">${getLocale() === 'ru' ? 'Микшер: Общая · Музыка · Мир · Эффекты' : 'Mix: Master · Music · World · SFX'}</p>
         <button data-m="journal">${t('menu.journal')}</button>
@@ -1535,6 +1524,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         master: game.state.audio.master,
         muted: (e.target as HTMLInputElement).checked,
       });
+    });
+    // ==== LEAD ==== jump chips of the grouped pause menu
+    menuEl.querySelectorAll('[data-mn-go]').forEach((c) => {
+      (c as HTMLElement).onclick = () => {
+        const sec = menuEl.querySelector(`.mn-sec[data-sec="${(c as HTMLElement).dataset.mnGo}"]`) as HTMLElement | null;
+        const sc = menuEl.querySelector('.pn-scroll') as HTMLElement | null;
+        if (sec && sc) sc.scrollTo({ top: Math.max(0, sec.offsetTop - sc.offsetTop - 40), behavior: 'smooth' });
+      };
     });
     menuEl.querySelectorAll('[data-m]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -2594,7 +2591,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const useLbl = def.use?.hp ? t('inv.heal') : def.use?.thirst ? t('inv.drink') : t('inv.eat');
         const g = def.gear ? (itemTip(sel).gear ?? GEAR[sel.id]) : undefined; // ==== ITEMS ==== I-C5 graded, bag slots floored (what works)
         const stats = g ? ` · 🛡 ${g.armor ?? 0}%${g.warmth ? ` · 🔥 +${g.warmth}` : ''}${g.bagSlots ? ` · 🎒 +${g.bagSlots}` : ''}` : '';
-        const hot = def.tool
+        const hot = def.tool && offeredHere(st, sel.id) // ==== COMBAT ==== K15 no "to hotbar" for a crossbow in a gentle world
           ? `<div class="inv-slots"><span>${t('inv.to_hotbar')}</span>${st.hotbar
               .map((id, i) => `<button type="button" data-hb="${i}">${i + 1}<small>${id ? ico(ITEMS[id]?.icon ?? '') : '·'}</small></button>`)
               .join('')}</div>`
@@ -3383,7 +3380,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let lastHotbarSig = '';
   let invPick: number | null = null;
   function renderHotbar(force = false) {
-    const sig = `${game.state.hotbar.join(',')}|${game.state.hotbarIndex}`;
+    const sig = `${game.state.hotbar.join(',')}|${game.state.hotbarIndex}|${offeredHere(game.state, 'crossbow')}`; // ==== COMBAT ==== K15 re-render on a mode change
     if (!force && sig === lastHotbarSig) return;
     lastHotbarSig = sig;
     // G169: atlas icons (itemIco / grade frame), never raw emoji in the hotbar
@@ -3391,7 +3388,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       .map((id, i) => {
         const on = i === game.state.hotbarIndex ? 'on' : '';
         const q = id ? game.state.inventory.find((s) => s.id === id) : null;
-        return `<button type="button" class="hb ${on}" data-h="${i}">${hotbarIconHtml(id, q)}<i>${i + 1}</i></button>`;
+        return `<button type="button" class="hb ${on}" data-h="${i}">${hotbarIconHtml(offeredHere(game.state, id) ? id : null, q)}<i>${i + 1}</i></button>`; // ==== COMBAT ==== K15 a crossbow is not shown in a gentle world
       })
       .join('');
     hotbarEl.querySelectorAll('[data-h]').forEach((b) => {

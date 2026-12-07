@@ -30,7 +30,7 @@ import { aimFoeAt } from './combat/aim-target.ts'; // ==== COMBAT ==== P0-5 reti
 import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { slingHasStone, slingSpread, slingThrow } from './combat/sling-spin.ts'; // ==== COMBAT ==== RANGED-1 R1 sling spin
 import { bowArrow, bowLoose, isBow } from './combat/bow-draw.ts'; // ==== COMBAT ==== RANGED-1 R2 bow
-import { crossbowBolt, crossbowLive, crossbowLoose, isCrossbow } from './combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow (Hardcore)
+import { crossbowBolt, crossbowLive, crossbowLoose, isCrossbow, offeredHere } from './combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow (Hardcore); K15 lists
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch lead on a moving target
 // ==== COMBAT end ====
@@ -216,6 +216,7 @@ import { horseRetire, tickHorseRetire } from './world/horse-retire.ts'; // WQ3 H
 import { hitchRider, horseHitch, tickHorseHitch } from './world/horse-hitch.ts'; // WQ3 H7 hitching rails
 import { roadsideUse } from './world/roadside.ts'; // WQ4 A2 roadside sights
 import { rumourKept, travellerTalkCmd } from './world/travellers.ts'; // ==== WORLD ==== WQ4 A6 traveller talk, A8 rumour kept
+import { regionFindClaim } from './world/region-packs.ts'; // ==== WORLD ==== T-33 T33a region finds
 import { cartUnhitch, tickCartTow } from './world/cart-tow.ts'; // ==== WORLD ==== WQ3 H8 cart towing
 import { boatCommand, boatRide } from './world/boats.ts'; // WQ3 B1 rowing boats
 import { tickFerry } from './world/docks.ts'; // WQ3 B2 dock + ferry
@@ -2220,6 +2221,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (cmd.type === 'roadsideUse') return roadsideUse(state, pending, terrainCtx); // ==== WORLD ==== WQ4 A2
       if (cmd.type === 'travellerTalk') return travellerTalkCmd(state, pending, terrainCtx); // ==== WORLD ==== WQ4 A6
       if (cmd.type === 'cartUnhitch') return cartUnhitch(state, pending); // ==== WORLD ==== WQ3 H8
+      if (cmd.type === 'regionFind') return regionFindClaim(state, pending, terrainCtx); // ==== WORLD ==== T-33 T33a region finds
       if (cmd.type === 'boatBuild' || cmd.type === 'boatBoard' || cmd.type === 'boatLeave' || cmd.type === 'ferryBoard') return boatCommand(state, pending, cmd, terrainCtx); // ==== WORLD ==== WQ3 B1
       switch (cmd.type) {
         case 'move':
@@ -2568,6 +2570,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'setHotbarItem': {
           const slot = ((cmd.slot % 6) + 6) % 6;
+          if (cmd.itemId && !offeredHere(state, cmd.itemId)) { pending.push({ type: 'toast', key: 'toast.family_safe' }); break; } // ==== COMBAT ==== K15 no crossbow in a gentle world's hotbar
           if (cmd.itemId === null || ITEMS[cmd.itemId]) {
             state.hotbar[slot] = cmd.itemId;
             state.hotbarIndex = slot;

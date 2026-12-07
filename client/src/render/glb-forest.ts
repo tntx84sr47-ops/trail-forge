@@ -5,6 +5,7 @@ import type { Game } from '@shared/index.ts';
 import { mapSeed, seededRng } from './rocks.ts';
 import { applyWind } from './wind.ts';
 import { ForestLOD, type Species } from './impostors.ts';
+import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -111,7 +112,8 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   const group = new THREE.Group();
   group.name = 'trees';
   const florida = game.state.mapId === 'florida';
-  const specs = florida ? floridaSpecs() : moontrailSpecs();
+  const v2Specs = world2ForestSpecs(game); // ==== WORLD ==== T-33 T33c: v2 Moontrail picks trees by region
+  const specs = v2Specs ?? (florida ? floridaSpecs() : moontrailSpecs());
   const camp = game.state.camp;
   const lake = game.state.lake;
 
@@ -133,6 +135,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   const dummy = new THREE.Object3D();
   let n = 0;
   const rnd = seededRng(mapSeed(game, 31));
+  if (v2Specs) n = Math.max(count, fillWorld2Forest(game, count, rnd, templates, buckets, dummy)); // ==== WORLD ==== T-33 T33c (the v1 placement below then adds nothing)
 
   const tryPlace = (x: number, z: number) => {
     if (n >= count) return false;

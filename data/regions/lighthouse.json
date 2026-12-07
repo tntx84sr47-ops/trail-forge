@@ -1,0 +1,376 @@
+{
+  "version": 2,
+  "id": "lighthouse",
+  "centre": [
+    540,
+    360
+  ],
+  "village": "florida-coast",
+  "identity": "Приливная кромка, мангровые протоки, песчаные дюны, лодочные дворы и свет маяка.",
+  "en": "Tidal margins, mangrove channels, dunes, boatyards and the lighthouse beam.",
+  "ru": "Приливная кромка, мангровые протоки, песчаные дюны, лодочные дворы и свет маяка.",
+  "cover": [
+    "sand",
+    "salt_grass",
+    "mangrove_root",
+    "wet_mud"
+  ],
+  "trees": [
+    "royal_palm",
+    "sabal",
+    "mangrove",
+    "live_oak"
+  ],
+  "props": [
+    "boardwalk",
+    "boat_cradle",
+    "buoy",
+    "drying_net",
+    "storm_shutter"
+  ],
+  "bed": [
+    "water",
+    "wind",
+    "rain",
+    "birds"
+  ],
+  "music": "music-pad-water",
+  "weather": {
+    "clear": 55,
+    "rain": 24,
+    "storm": 16,
+    "fog": 5
+  },
+  "fauna": {
+    "day": [
+      "ibis",
+      "heron",
+      "pelican",
+      "manatee",
+      "gopher_tortoise",
+      "snook"
+    ],
+    "night": [
+      "raccoon",
+      "opossum",
+      "alligator",
+      "tarpon"
+    ]
+  },
+  "resources": [
+    "fiber",
+    "tree",
+    "scrap"
+  ],
+  "views": [
+    "boardwalk bends to sea",
+    "dune crest reveals fort and lighthouse"
+  ],
+  "landmark": "lighthouse beam and galleon mast",
+  "safe": "storm shelter and harbor market",
+  "styles": [
+    "raised_house",
+    "coral_warehouse",
+    "stilt_hut"
+  ],
+  "assetStatus": "Building kit IDs checked against T-31 delivered manifest; ground cover/tree/prop labels remain art semantics until mapped to verified asset paths. No scene spawn is enabled by this file.",
+  "spawnPolicy": {
+    "safeZoneExclude": true,
+    "bossArenaExclude": true,
+    "waterAndSlopeValidation": true,
+    "nightHostileOnlyOutsideSafeZone": true,
+    "protectedPhotoOnly": [
+      "manatee",
+      "gopher_tortoise"
+    ]
+  },
+  "discoveries": [
+    {
+      "id": "rosa_bird_hide",
+      "x": 460,
+      "z": 304,
+      "radius": 8,
+      "ru": "Роза наблюдает за птицами, не приближаясь к гнёздам.",
+      "en": "Rosa watches the birds without disturbing their nests.",
+      "action": "vignette",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "salt_grass",
+      "x": 615,
+      "z": 305,
+      "radius": 8,
+      "ru": "Солёный ветер пригибает траву к дюнам.",
+      "en": "Salt wind bends the grass against the dunes.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "shell_beach",
+      "x": 645,
+      "z": 405,
+      "radius": 8,
+      "ru": "Рассмотри пустую раковину, оставив живых обитателей в покое.",
+      "en": "Examine an empty shell without disturbing living creatures.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "mangrove_window",
+      "x": 565,
+      "z": 510,
+      "radius": 8,
+      "ru": "Между корнями открывается тихое окно в протоку.",
+      "en": "A quiet channel appears through the mangrove roots.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "old_buoy",
+      "x": 700,
+      "z": 400,
+      "radius": 8,
+      "ru": "Старый буй хранит царапины и следы штормов.",
+      "en": "An old buoy carries scratches and storm marks.",
+      "action": "inspect",
+      "claimPolicy": "once_per_world",
+      "reward": [
+        {
+          "id": "scrap",
+          "qty": 1
+        }
+      ],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "karst_window",
+      "x": 565,
+      "z": 620,
+      "radius": 8,
+      "ru": "Свет проникает в известняковую полость сверху.",
+      "en": "Light filters down into the limestone opening.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    }
+  ],
+  "status": "review_candidate",
+  "market": {
+    "source": "data/villages.json + data/economy.json + shared/market.ts; advisory, never override live stock or quotes",
+    "stock": {
+      "wood": {
+        "baseValue": 1,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "stone": {
+        "baseValue": 1.2,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "fiber": {
+        "baseValue": 0.9,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "food": {
+        "baseValue": 1.5,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "hide": {
+        "baseValue": 2,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "tools": {
+        "baseValue": 6,
+        "stockMultiplier": 0.5,
+        "role": "deficit"
+      },
+      "goods": {
+        "baseValue": 4,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      }
+    },
+    "craftSpecialties": [
+      "rope"
+    ],
+    "craftInputs": [
+      "plank"
+    ],
+    "specialties": [
+      "food",
+      "goods"
+    ],
+    "deficits": [
+      "tools"
+    ]
+  },
+  "coverPalette": [
+    {
+      "id": "sand",
+      "color": "#cab58f",
+      "weight": 40
+    },
+    {
+      "id": "salt_grass",
+      "color": "#8c9e68",
+      "weight": 30
+    },
+    {
+      "id": "mangrove_root",
+      "color": "#635744",
+      "weight": 20
+    },
+    {
+      "id": "wet_mud",
+      "color": "#736658",
+      "weight": 10
+    }
+  ],
+  "faunaWeights": {
+    "day": [
+      {
+        "id": "ibis",
+        "weight": 6,
+        "habitat": "air_or_perch",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "heron",
+        "weight": 5,
+        "habitat": "air_or_perch",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "pelican",
+        "weight": 4,
+        "habitat": "air_or_perch",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "manatee",
+        "weight": 3,
+        "habitat": "water",
+        "protected": true,
+        "photoOnly": true
+      },
+      {
+        "id": "gopher_tortoise",
+        "weight": 2,
+        "habitat": "land",
+        "protected": true,
+        "photoOnly": true
+      },
+      {
+        "id": "snook",
+        "weight": 1,
+        "habitat": "water",
+        "protected": false,
+        "photoOnly": false
+      }
+    ],
+    "night": [
+      {
+        "id": "raccoon",
+        "weight": 4,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "opossum",
+        "weight": 3,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "alligator",
+        "weight": 2,
+        "habitat": "shore",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "tarpon",
+        "weight": 1,
+        "habitat": "water",
+        "protected": false,
+        "photoOnly": false
+      }
+    ]
+  },
+  "resourceWeights": [
+    {
+      "id": "fiber",
+      "weight": 45
+    },
+    {
+      "id": "tree",
+      "weight": 35
+    },
+    {
+      "id": "scrap",
+      "weight": 20
+    }
+  ],
+  "buildingKits": {
+    "dependency": "T-31 world-kits candidate (merge first)",
+    "ids": [
+      "lighthouse:raised_house:house",
+      "lighthouse:raised_house:barn",
+      "lighthouse:raised_house:mill",
+      "lighthouse:raised_house:forge",
+      "lighthouse:raised_house:dock",
+      "lighthouse:raised_house:watchtower",
+      "lighthouse:raised_house:shrine",
+      "lighthouse:coral_warehouse:house",
+      "lighthouse:coral_warehouse:barn",
+      "lighthouse:coral_warehouse:mill",
+      "lighthouse:coral_warehouse:forge",
+      "lighthouse:coral_warehouse:dock",
+      "lighthouse:coral_warehouse:watchtower",
+      "lighthouse:coral_warehouse:shrine",
+      "lighthouse:stilt_hut:house",
+      "lighthouse:stilt_hut:barn",
+      "lighthouse:stilt_hut:mill",
+      "lighthouse:stilt_hut:forge",
+      "lighthouse:stilt_hut:dock",
+      "lighthouse:stilt_hut:watchtower",
+      "lighthouse:stilt_hut:shrine"
+    ],
+    "styleIds": [
+      "raised_house",
+      "coral_warehouse",
+      "stilt_hut"
+    ]
+  },
+  "budgets": {
+    "maxNearStaticKitInstances": 18,
+    "maxNearKitTriangles": 30000,
+    "maxCosmeticPropsPer128mCell": 24,
+    "maxVisualFaunaPer128mCell": 12,
+    "notes": "proposed renderer budgets, not authoritative spawn cap; measure on phone, do not multiply every cell by these caps"
+  }
+}

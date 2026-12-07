@@ -57,7 +57,10 @@ const WS_CSS = `
 #tf-workshop .tf-site-tools button:disabled { opacity: .5; }
 `;
 
-export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update(g: Game): void } {
+export function mountWorkshops(
+  root: HTMLElement,
+  getGame: () => Game,
+): { update(g: Game): void; openSite(site: string): boolean; guide(v: string, label: () => string): void } {
   ensureItemsCss('items-workshops-css', WS_CSS);
   const chip = document.createElement('button');
   chip.type = 'button';
@@ -129,6 +132,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     } else if (act === 'claim') g.command({ type: 'jobClaim', site: open, txId: tx } as never);
     else if (act === 'cancel') g.command({ type: 'jobCancel', id: el.dataset.id, txId: tx } as never);
     else if (act === 'fix') g.command({ type: 'siteRepair', site: open, txId: tx } as never); // I-E7
+    else if (act === 'smith') g.command({ type: 'siteRepair', site: open, by: 'smith', txId: tx } as never); // I-E10
     sig = '';
     render(g);
   });
@@ -169,7 +173,8 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       tl.mul < 1 ? ` · ${L('скорость', 'speed')} ×${tl.mul.toFixed(2).replace(/0$/, '')}` : ` · ${L('полная скорость', 'full speed')}`
     }${
       fixCost.length
-        ? ` <button type="button" data-ws="fix" ${haveAll ? '' : 'disabled'}>🔧 ${L('Починить', 'Repair')}: ${fixCost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}</button>`
+        ? ` <button type="button" data-ws="fix" ${haveAll ? '' : 'disabled'}>🔧 ${L('Починить', 'Repair')}: ${fixCost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}</button>` +
+          (tl.smith > 0 ? ` <button type="button" data-ws="smith" data-ws-smith="${tl.smith}" ${g.state.coins >= tl.smith ? '' : 'disabled'}>⚒ ${L('Кузнец', 'Smith')}: 🪙 ${tl.smith}</button>` : '') // I-E10
         : ''
     }</p>`;
     // I-E8: the crew eats from the village stock; with no food left it works slower until someone sells the village food
@@ -236,6 +241,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       <div class="tf-site-head">
         <h3>${KIND[kind]?.[0] ?? '🏭'} ${esc(kindName(kind))}</h3>
         <span>${L('Склад', 'Storage')} ${site.stored}/${site.outCap}</span>
+        <button type="button" class="tf-site-x" data-items-board="1" aria-label="${L('Производство', 'Production')}">📋</button>
         <button type="button" class="tf-site-x" data-items-storage="1" aria-label="${L('Мои склады', 'My storage')}">📦</button>
         <button type="button" class="tf-site-x" data-ws="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
@@ -262,6 +268,17 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
   }
 
   return {
+    /** I-F2: open this sheet on a workshop you stand at (the production board's «Open»); false when it is not near. */
+    openSite(site: string): boolean {
+      const g = getGame();
+      if (!shopsNear(g).includes(site)) return false;
+      open = site;
+      sheet.hidden = false;
+      sig = '';
+      render(g);
+      return true;
+    },
+    guide: (v: string, label: () => string) => guide.set(v, label), // I-F2: the board's «Route»
     update(g: Game) {
       guide.update(g); // I-D2
       const near = shopsNear(g);

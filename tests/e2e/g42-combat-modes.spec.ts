@@ -24,6 +24,8 @@ test('G42: combat orbs across layout modes', async () => {
   for (const vp of process.env.G42_ONE ? VIEWPORTS.slice(0, 1) : VIEWPORTS) {
     const tag = `${vp.width}x${vp.height}`;
     const { browser, page, cdp } = await launch(vp);
+    // LEAD: a Q1 scene card that opens mid-run covers the orbs for the later modes (they failed only in the last two modes of the smaller sizes)
+    await page.evaluate(() => { setInterval(() => { const st = (window as any).__tf.state; if (st.quests?.scenes) st.quests.scenes.length = 0; document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()); }, 150); });
     await page.evaluate(() => {
       document.getElementById('tutSkip')?.click();
       setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
@@ -162,8 +164,8 @@ test('G42: combat orbs across layout modes', async () => {
       if (open === 'inventory' && fireEl) {
         const fireC = await centerOf(page, '[data-btn="fire"]');
         const sb = await page.evaluate(() => (window as any).__shots ?? 0);
-        await touch(cdp, 'touchStart', [{ ...aimC, id: 1 }]);
-        await page.waitForTimeout(200);
+        // LEAD: both fingers land in the same event. A tap on the world outside an open window closes it (T29 tap-outside), so a
+        // second finger arriving 200 ms later fired legitimately on a window that was already closed ("shots 1 -> 2" was a stale test)
         await touch(cdp, 'touchStart', [{ ...aimC, id: 1 }, { ...fireC, id: 2 }]);
         await page.waitForTimeout(200);
         await touch(cdp, 'touchEnd', []);
@@ -172,7 +174,9 @@ test('G42: combat orbs across layout modes', async () => {
         const aimB = await page.evaluate(() => (window as any).__tf.game.state.player.aiming === true);
         rec('no shot behind open bag', sa === sb, `shots ${sb} -> ${sa}`);
         rec('no aiming behind open bag', !aimB, `aiming=${aimB}`);
-        // stick swipe while bag open
+        // stick swipe while bag open (the touch above closed the window by tap-outside: open it again first)
+        await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
+        await page.waitForTimeout(500);
         const startX = mode.left ? vp.width * 0.82 : vp.width * 0.18;
         const p0 = await page.evaluate(() => { const p = (window as any).__tf.game.state.player.position; return { x: p.x, z: p.z }; });
         await swipe(cdp, { x: startX, y: vp.height * 0.7 }, { x: startX, y: vp.height * 0.7 - 80 }, 10);

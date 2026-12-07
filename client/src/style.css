@@ -2186,6 +2186,11 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   flex-direction: column;
   overflow: hidden;
 }
+/* LEAD (g27 audit): on a landscape phone the market / exchange window ran up to the top edge, so its ✕ sat under the HUD buttons
+   (☰ / fullscreen) and a tap on ✕ opened the menu instead of closing the window; start it below the HUD button row */
+@media (max-height: 520px) {
+  .panel:has(.mk-sheet) { top: calc(max(6px, env(safe-area-inset-top, 0px)) + 54px); }
+}
 /* G469: phone — market sheet full-bleed safe */
 @media (max-width: 420px) {
   .panel:has(.mk-sheet) {

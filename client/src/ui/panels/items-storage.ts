@@ -210,6 +210,7 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
         <h3>📦 ${L('Мои склады', 'My storage')}</h3>
         <span>${L('ждёт', 'waiting')} ${v.totals.waiting}${v.totals.coins ? ` · 🪙 ${v.totals.coins}` : ''}</span>
         ${g.state.childMode ? '' : `<button type="button" class="st-tab${showFam ? ' on' : ''}" data-st="fam">👪 ${L('Семья', 'Family')}</button>`}
+        <button type="button" class="tf-site-x" data-items-board="1" aria-label="${L('Производство', 'Production')}">📋</button>
         <button type="button" class="tf-site-x" data-st="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
       ${showFam ? familyHtml(g) : `<div class="tf-site-scroll">${body}</div>`}
