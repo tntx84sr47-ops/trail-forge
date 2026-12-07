@@ -4,7 +4,8 @@ import { centerOf, launch, tap } from './helpers/touch';
 /**
  * ITEMS I-E7 at 956x440 touch: Ridge → Workshops → Forge shows its tool condition. Fresh tools: «full speed», no repair.
  * Worn tools (30 %): red line «speed ×0.75» + «Repair: wood 3 scrap 2»; a real tap repairs to 100 and takes the materials.
- * Shots: docs/shots/items-ie7-tools-worn-{en,ru}-956x440.png.
+ * I-E8: a village out of food shows «speed ×0.75 · sell the village food» under it.
+ * Shots: docs/shots/items-ie7-tools-worn-{en,ru}-956x440.png, items-ie8-hungry-crew-en-956x440.png.
  */
 const VP = { width: 956, height: 440 };
 type TF = { state: any; game: { tick(dt: number): void; heightAt(x: number, z: number): number } }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -56,6 +57,30 @@ test('I-E7: workshop tools — condition, slow-down, repair with a real tap', as
   await expect(page.locator('[data-ws="fix"]')).toContainText(/Repair/);
   await tools.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await page.screenshot({ path: 'docs/shots/items-ie7-tools-worn-en-956x440.png' });
+  // I-E8: the village runs out of food → the crew line turns red with the fix; food back → «Crew fed»
+  await expect(page.locator('[data-ws-fed="1"]')).toContainText('Crew fed');
+  await page.evaluate(() => {
+    const s = (window as unknown as { __tf: TF }).__tf.state;
+    const v = s.villages.find((x: { id: string }) => x.id === 'ridge') ?? s.villages[0];
+    // the village's own farmers refill the stock every tick; hold it at 0 to show a famine
+    const vid = v.id;
+    (window as unknown as { __ie8: number }).__ie8 = window.setInterval(() => {
+      const t = (window as unknown as { __tf: TF }).__tf.state; // look it up each time: the state object can be replaced
+      const x = t.villages.find((y: { id: string }) => y.id === vid);
+      if (x) x.stock.food = 0;
+    }, 20) as unknown as number;
+  });
+  const hungry = page.locator('[data-ws-fed="0"]');
+  await expect(hungry).toContainText(/out of food · speed ×0\.75 · sell the village food/);
+  await hungry.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: 'docs/shots/items-ie8-hungry-crew-en-956x440.png' });
+  await page.evaluate(() => {
+    const s = (window as unknown as { __tf: TF }).__tf.state;
+    const v = s.villages.find((x: { id: string }) => x.id === 'ridge') ?? s.villages[0];
+    window.clearInterval((window as unknown as { __ie8: number }).__ie8);
+    v.stock.food = 30;
+  });
+  await expect(page.locator('[data-ws-fed="1"]')).toBeVisible();
   await page.locator('[data-act="lang"]').click({ force: true }).catch(() => undefined);
   await expect(tools).toContainText(/Инструмент 30%/);
   await tools.evaluate((e) => e.scrollIntoView({ block: 'center' }));

@@ -46,3 +46,14 @@ export function siteRepairCost(p: WearStore | undefined, site: string): Record<s
   for (const [k, n] of Object.entries(SITE_REPAIR_FULL)) out[k] = Math.max(1, Math.ceil((n * missing) / 100));
   return out;
 }
+
+// ==== I-E8: fed crews ====
+/**
+ * Crews are villagers: they already eat from the village food stock (villages/sim.ts, WORLD). A village with no food left
+ * works its workshops slower (×HUNGRY_MUL) — never stops. Players fix it by selling the village food at its market.
+ * Read-only on `stock.food`: nothing new is stored and no food is counted twice.
+ */
+export const HUNGRY_MUL = 0.75;
+/** Fed = at least one unit of food in stock (a fractional trickle from the fields is not a meal). */
+export const crewFed = (v: { stock?: { food?: number } } | undefined): boolean => !v || (v.stock?.food ?? 0) >= 1;
+export const fedMul = (v: { stock?: { food?: number } } | undefined): number => (crewFed(v) ? 1 : HUNGRY_MUL);
