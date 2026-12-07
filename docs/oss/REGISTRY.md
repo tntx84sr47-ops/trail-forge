@@ -193,3 +193,4 @@
 | 2026-12-07 | WORLD | W6a horse on the ferry | none: own timetable ferry (shared/world/docks.ts), a fare and a deck height | n/a | 0 | READ | no library covers a scheduled NPC ferry in a three.js game; nothing to adopt |
 | 2026-12-07 | WORLD | W6b led horses on the ferry | none: our own ferry deck slots + rope hand-off | n/a | 0 | READ | nothing to adopt for a scheduled NPC ferry |
 | 2026-12-07 | COMBAT | K7 audit OSS re-check (behaviour trees, steering) | mistreevous (we pin 4.3.1 = latest, 2025-07) / Yuka 0.7.8 (2022, no new release) | MIT / MIT | 0 | READ | nothing new to adopt; keep mistreevous pinned, Yuka stays a design reference |
+| 2026-12-07 | WORLD | W5a pasture fence mesh | three.js BufferGeometryUtils.mergeGeometries (already a dependency); no fence/paddock generator worth adopting | MIT | 0 | READ | procedural fence ring is ~40 lines; nothing to adopt |
