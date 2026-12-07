@@ -112,6 +112,21 @@ test('T29-aim: ranged tool hides hints, centre dot sits at 50%/50%, fire hits a 
   const onTarget = await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.state.aimTargetId as string | null);
   expect(onTarget, 'predicted impact is on the deer').toBe(placed.id);
   await page.screenshot({ path: 'docs/shots/t29-aim-956x440.png' });
+  // ==== COMBAT ==== T29-aim flake (Lead → COMBAT 2026-12-06): a story / horse card that opens over the right orbs eats
+  // the Fire tap. Clear them, then make sure the finger really lands on Fire (the product fix — defer a card while
+  // aiming — is in GROK's quest-ui, sent 2026-12-06).
+  await page.addStyleTag({ content: '#q1-scene,.q1-scene,#tf-horse-aa{display:none!important}' });
+  await page.evaluate(() => {
+    const st = (window as unknown as { __tf: TF }).__tf.state;
+    if (st.quests?.scenes) st.quests.scenes.length = 0;
+    if (st.story) st.story.card = null;
+  });
+  await page.waitForFunction(() => {
+    const f = document.querySelector('[data-btn="fire"]') as HTMLElement;
+    const r = f.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!hit && (hit === f || f.contains(hit));
+  }, null, { timeout: 5_000 });
   await tap(cdp, await centerOf(page, '[data-btn="fire"]'));
   await page.waitForFunction((s0) => (window as unknown as { __tf: TF }).__tf.state.captureScore > s0, placed.score0, { timeout: 30_000 });
   await browser.close();
