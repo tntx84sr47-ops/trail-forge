@@ -7,6 +7,7 @@
 import { buildReportCode, captureCanvasShot, copyText, downloadBlob, getErrorLogText } from '../bug-report';
 import { getLocale } from '../i18n';
 import type { Game } from '@shared/index.ts';
+import { openReportSend } from './report-send-sheet.ts'; // ==== LIVEOPS ==== VQ3
 
 type Snap = { t: number; id: string; x: number; y: number; z: number; anim: string; task: string; target: string | null; workT: number | null; role: string };
 type Flag = { t: number; kind: 'teleport' | 'air-work'; id: string; detail: string };
@@ -119,6 +120,7 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
       <textarea id="qaNote" rows="3" placeholder="${R ? 'Что именно видно/слышно (необязательно)' : 'What exactly (optional)'}" style="width:100%;border-radius:8px;border:1px solid #567;background:#10171a;color:inherit;padding:6px;font:14px system-ui"></textarea>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" data-qa="copy" style="flex:1;min-height:44px;border-radius:10px;border:0;background:#3a7d44;color:#fff;font-weight:700;touch-action:manipulation">${R ? 'Скопировать отчёт' : 'Copy report'}</button>
+        <button type="button" data-qa="send" style="flex:1;min-height:44px;border-radius:10px;border:0;background:#2f5d8a;color:#fff;font-weight:700;touch-action:manipulation">📨 ${R ? 'Отправить разработчикам' : 'Send to developers'}</button>
         <button type="button" data-qa="shot" style="min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;touch-action:manipulation">${R ? 'Скриншот' : 'Screenshot'}</button>
         <button type="button" data-qa="close" style="min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;touch-action:manipulation">✕</button>
       </div></div>`;
@@ -144,6 +146,11 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
       const note = (ov.querySelector('#qaNote') as HTMLTextAreaElement).value;
       const ok = await copyText(buildText(note));
       toast(ok ? (ru() ? 'Отчёт скопирован — вставь в чат' : 'Report copied — paste it in chat') : ru() ? 'Не удалось скопировать' : 'Copy failed');
+    } else if (a === 'send') { // ==== LIVEOPS ==== VQ3: consent sheet, then the server inbox
+      const note = (ov.querySelector('#qaNote') as HTMLTextAreaElement).value;
+      const cats = [...picked];
+      close();
+      void openReportSend(parent, { buildText, note, cats, src: 'qa', sha: info.sha, version: info.version, parental: game.state.parental });
     } else if (a === 'shot') {
       const cv = document.querySelector('#game-canvas') as HTMLCanvasElement | null;
       const shot = cv ? await captureCanvasShot(cv) : null;

@@ -1,6 +1,7 @@
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { installQaTester } from './qa-tester.ts';
+import { openReportSend } from './report-send-sheet.ts'; // ==== LIVEOPS ==== VQ3
 import { exchangeOf } from '@shared/market.ts';
 import { judgePerf } from '@shared/perf-budget.ts'; // ==== LEAD G3 ====
 import { deviceTier } from '../combat/device-tier.ts'; // ==== LEAD G3 ====
@@ -2972,6 +2973,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <button data-r="copy">${t('report.copy')}</button>
           <button data-r="log">${t('report.copy_log')}</button>
           <button data-r="shot">${t('report.save_shot')}</button>
+          <button data-r="send">📨 ${getLocale() === 'ru' ? 'Отправить разработчикам' : 'Send to developers'}</button><!-- ==== LIVEOPS ==== VQ3 -->
           <button data-x="1">✕</button>
         </div>
         <textarea class="report-code" readonly rows="4">${built.code}</textarea>
@@ -2992,6 +2994,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           toastEl.hidden = true;
         }, 1600);
       });
+      // ==== LIVEOPS begin ==== VQ3: send the report code + error log to the server inbox after the consent sheet
+      panelEl.querySelector('[data-r="send"]')!.addEventListener('click', () => {
+        const sha = typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev';
+        void openReportSend(parent, { buildText: () => `${lastReportCode}\nerrors:\n${getErrorLogText() || '(empty)'}`, src: 'pause', sha, version: typeof __TF_VERSION__ !== 'undefined' ? __TF_VERSION__ : '1.4.0', parental: game.state.parental });
+      });
+      // ==== LIVEOPS end ====
       panelEl.querySelector('[data-r="shot"]')!.addEventListener('click', async () => {
         if (!canvas) return;
         const shot = await captureCanvasShot(canvas);

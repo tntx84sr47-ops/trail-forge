@@ -9,6 +9,7 @@ import { checkInvariants, ledger } from '../../shared/invariants.ts'; // ==== IT
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 import { testGive } from './test-give.ts';
 import { preloadRoomPhys } from '../../shared/physics/room-phys.ts'; // ==== COMBAT ==== C-A4
+import { fileKV, reportRoute } from '../reports/node-reports.ts'; // ==== LIVEOPS ==== VQ3 report inbox
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
 fs.mkdirSync(dir, { recursive: true });
@@ -132,8 +133,10 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
   return true;
 }
 
+const reports = reportRoute(fileKV(path.join(dir, 'reports'))); // ==== LIVEOPS ==== VQ3: /report, /reports (REPORTS_TOKEN lists)
 const server = http.createServer((req, res) => {
   if (process.env.TF_TEST === '1' && testHook(req, res)) return;
+  if (reports(req, res)) return; // ==== LIVEOPS ==== VQ3
   if (req.url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
     return void res.end(JSON.stringify({ ok: true, game: 'trail-frontier', protocol: PROTOCOL, commit: process.env.TF_COMMIT || 'dev', maxPlayers: MAX_MEMBERS, emptyRoomTtlHours: EMPTY_ROOM_TTL_MS / 3600000, ...hub.stats() }));

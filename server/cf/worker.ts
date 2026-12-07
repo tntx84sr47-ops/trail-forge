@@ -1,9 +1,13 @@
 /* Trail Frontier — Cloudflare Workers + Durable Object adapter for the authoritative hub. Owner: Claude.
    One Durable Object ("main") hosts every family room — plenty for a family game, stays on the free plan. */
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from '../world/hub.ts';
+import { isReportPath } from '../reports/report-store.ts'; // ==== LIVEOPS ==== VQ3 report inbox
+export { TFReports } from './reports-do.ts'; // ==== LIVEOPS ==== VQ3
 
 interface Env {
   HUB: DurableObjectNamespace;
+  /** LIVEOPS VQ3: the report inbox (its own Durable Object). */
+  REPORTS: DurableObjectNamespace;
   /** Set at deploy time: wrangler deploy --var TF_COMMIT:<sha>. */
   TF_COMMIT?: string;
 }
@@ -112,6 +116,7 @@ export class TFHub implements DurableObject {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (isReportPath(url.pathname)) return env.REPORTS.get(env.REPORTS.idFromName('inbox')).fetch(req); // ==== LIVEOPS ==== VQ3
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (url.pathname === '/health' && req.headers.get('Upgrade') !== 'websocket') {
       // LEAD: `commit` = the version of THIS Worker (what a deploy just shipped); `hubCommit` = the version the long-lived Durable Object runs.

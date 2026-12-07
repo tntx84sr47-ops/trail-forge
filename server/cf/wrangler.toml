@@ -14,6 +14,15 @@ class_name = "TFHub"
 tag = "v1"
 new_sqlite_classes = ["TFHub"]
 
+# LIVEOPS VQ3: QA report inbox (server/cf/reports-do.ts); listing needs `wrangler secret put REPORTS_TOKEN`.
+[[durable_objects.bindings]]
+name = "REPORTS"
+class_name = "TFReports"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["TFReports"]
+
 # TF_COMMIT is injected by the deploy workflow (--var TF_COMMIT:<sha>) and reported by /health.
 [vars]
 TF_COMMIT = "dev"
