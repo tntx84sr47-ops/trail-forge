@@ -47,7 +47,7 @@ describe('WQ3 B1 rowing boats', () => {
     addItem(g.state.inventory, 'plank', 10);
     expect(g.command({ type: 'boatBuild' })).toBe(true);
     expect(g.state.inventory.find((q) => q.id === 'plank')?.qty ?? 0).toBe(2);
-    const b = g.state.boats![0]!;
+    const b = g.state.boats!.find((b) => !b.owner.startsWith('village:'))!;
     expect(g.waterLevel - g.heightAt(b.x, b.z)).toBeGreaterThanOrEqual(BOAT.buildDepth);
     expect(g.command({ type: 'boatBoard' })).toBe(true);
     expect(b.rower).toBe(g.state.activeId);
@@ -99,8 +99,8 @@ describe('WQ3 B1 rowing boats', () => {
     g.command({ type: 'boatBoard' });
     const g2 = createGame({ seed: 5 } as never);
     applySaveBlob(g2.state, JSON.parse(decodeSaveCode(serializeState(g.state))));
-    expect(g2.state.boats).toHaveLength(2);
-    expect(g2.state.boats!.every((b) => b.rower === null && b.passenger === null)).toBe(true);
+    expect(g2.state.boats!.filter((b) => !b.owner.startsWith('village:'))).toHaveLength(2);
+    expect(g2.state.boats!.filter((b) => !b.owner.startsWith('village:')).every((b) => b.rower === null && b.passenger === null)).toBe(true);
   });
 
   it('two members: the kid rides as a passenger and is carried; she cannot row dad\'s boat', () => {
@@ -116,7 +116,7 @@ describe('WQ3 B1 rowing boats', () => {
     addItem(acc('dad').inventory, 'plank', 8);
     const ok = (who: string, c: object) => (r.command(who, c as never) as unknown as { ok: boolean }).ok;
     expect(ok('dad', { type: 'boatBuild' })).toBe(true);
-    const b = st.boats![0]!;
+    const b = st.boats!.find((b) => !b.owner.startsWith('village:'))!;
     expect(ok('kid', { type: 'boatBoard' })).toBe(true);
     expect(b.passenger).toBe('kid');
     expect(b.rower).toBeNull(); // she sits; only dad rows

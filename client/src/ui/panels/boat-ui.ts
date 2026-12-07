@@ -2,10 +2,21 @@
  * WQ3 B1 — boat chips: at a lake shore with planks "Build a boat · 8 planks"; next to a boat "Row" (yours) or "Sit in";
  * in a boat "Get out". Rowing itself uses the normal move stick (shared/world/boats.ts). The build chip only checks the
  * lake here (the client has no river model); the server decides and explains with a toast when there is no water.
+ * WQ3 B2: on a pier "⛴ Ferry · 1 coin" while the ferry waits there, otherwise "⛴ Ferry in N s" (taps explain the wait).
  */
+
+/** The pier you stand on (from the piers the ferry carries), with the seconds until the ferry waits there. */
+function atPier(game: Game): { eta: number } | null {
+  const st = game.state;
+  const f = st.boats?.find((b) => b.id === FERRY_ID);
+  const p = st.player.position;
+  const q = f?.piers?.find((r) => Math.hypot(r.moor.x - p.x, r.moor.z - p.z) <= FERRY.boardM || Math.hypot(r.shore.x - p.x, r.shore.z - p.z) <= 4);
+  return q && f?.piers ? { eta: Math.ceil(ferryEta(f.piers, st.simTime, q.id)) } : null;
+}
 import type { Game } from '@shared/types.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { BOAT, boardable, boatOf } from '@shared/world/boats.ts';
+import { FERRY, FERRY_ID, ferryEta } from '@shared/world/docks.ts';
 import { L } from './text.ts';
 
 function nearLake(game: Game): boolean {
@@ -18,6 +29,14 @@ function nearLake(game: Game): boolean {
     }
   }
   return false;
+}
+
+/** The Lakeside exchange chip (.tf-book-chip, right +148) shares this edge: while it shows, sit just left of it. */
+export function liftOverBook(box: HTMLElement): void {
+  const book = document.querySelector('.tf-book-chip') as HTMLElement | null;
+  const r = book && !book.hidden ? book.getBoundingClientRect() : null;
+  const want = r && r.width > 0 ? `${Math.round(window.innerWidth - r.left + 8)}px` : '';
+  if (box.style.right !== want) box.style.right = want;
 }
 
 export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(game: Game): void } {
@@ -41,6 +60,7 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
     if (a === 'build') g.command({ type: 'boatBuild' });
     if (a === 'board') g.command({ type: 'boatBoard', boat: el.dataset.id });
     if (a === 'leave') g.command({ type: 'boatLeave' });
+    if (a === 'ferry') g.command({ type: 'ferryBoard' });
     sig = '';
   });
   let sig = '';
@@ -48,21 +68,27 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
   return {
     update(game) {
       if (++tick % 6 !== 0 && sig) return; // ~10 Hz is plenty for chips
+      liftOverBook(box);
       const st = game.state;
       const inBoat = boatOf(st);
-      const b = inBoat ? null : boardable(st);
-      const build = !inBoat && !b && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
-      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}`;
+      const pier = inBoat || st.player.mounted ? null : atPier(game);
+      const b = inBoat || pier ? null : boardable(st);
+      const build = !inBoat && !b && !pier && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
+      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}`;
       if (next === sig) return;
       sig = next;
-      box.hidden = !inBoat && !b && !build;
       box.innerHTML = inBoat
-        ? `<button type="button" data-boat="leave">${L('Выйти из лодки', 'Get out')}</button>`
-        : b
+        ? inBoat.id === FERRY_ID
+          ? '' // the ferryman rows; riders step off at the other pier
+          : `<button type="button" data-boat="leave">${L('Выйти из лодки', 'Get out')}</button>`
+        : pier
+          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${L('Паром', 'Ferry')} · ${FERRY.fare} ${L('монета', 'coin')}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
+          : b
           ? `<button type="button" data-boat="board" data-id="${b.id}">🚣 ${b.owner === st.activeId ? L('Сесть на вёсла', 'Row') : L('Сесть в лодку', 'Sit in')}</button>`
           : build
             ? `<button type="button" data-boat="build">🛶 ${L('Построить лодку', 'Build a boat')} · ${BOAT.planks} ${L('досок', 'planks')}</button>`
             : '';
+      box.hidden = !box.innerHTML;
     },
   };
 }
