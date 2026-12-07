@@ -14,7 +14,7 @@ const SPOTS:readonly [SpotName,SoundName,number][]=[
   ['village','spot-village',1.8],
   ['shore','spot-shore',1.1],
 ];
-type World={mapId:'moontrail'|'florida';weather:'clear'|'rain'|'storm'|'fog';timeOfDay:number;season:'wet'|'dry';nearWater:boolean;/** G189 liveops */stormBias?:number;lanternWeek?:boolean};
+type World={mapId:'moontrail'|'florida';weather:'clear'|'rain'|'storm'|'fog';timeOfDay:number;season:'wet'|'dry';nearWater:boolean;/** G189 liveops */stormBias?:number;lanternWeek?:boolean;front?:{rain:number;wind:number;cloud:number}};
 export class Ambience {
   private enabled=true;private unlocked=false;private musicWanted=false;private musicTrack=-1;
   private readonly beds=new Map<BedName,GainNode>();private targets:Record<BedName,number>={wind:0,rain:0,water:0,birds:0,night:0,frogs:0,cicadas:0};
@@ -50,6 +50,7 @@ export class Ambience {
     if(now>=this.thunderAt){this.thunderAt=Infinity;audioEngine.play('thunder',undefined,this.thunderGain);}
     if(now>=this.nextPlan){this.nextPlan=now+.25;const plan=ambiencePlan(args.mapId,args.weather,args.timeOfDay,args.season,args.nearWater);
       for(const k of BED_NAMES){const dawn=args.timeOfDay>.19&&args.timeOfDay<.36,dusk=args.timeOfDay>.70&&args.timeOfDay<.86;let v=k==='wind'?Math.min(.95,plan.beds[k]*this.windHeight):k==='birds'&&dawn?Math.min(.78,plan.beds[k]*1.35):k==='cicadas'&&dusk&&args.mapId==='florida'&&args.weather==='clear'?Math.max(.28,plan.beds[k]):plan.beds[k];
+        if(args.front){const f=args.front;if(k==='rain')v=.82*f.rain;else if(k==='wind')v=Math.min(.95,(.42+.30*f.wind)*this.windHeight);else if(k==='birds'||k==='night'||k==='frogs'||k==='cicadas'){const clear=ambiencePlan(args.mapId,'clear',args.timeOfDay,args.season,args.nearWater).beds[k];v=clear*(1-.85*f.rain)*(1-.25*f.cloud);}}
         // G189: storm_watch calendar soft-lifts rain/wind beds
         if(this.stormBias>0&&(k==='rain'||k==='wind'))v=Math.min(.95,v+this.stormBias*(k==='rain'?.35:.18));
         if(Math.abs(v-this.targets[k])>.002){this.targets[k]=v;this.beds.get(k)?.gain.setTargetAtTime(v*.92,now,1.2);}}
@@ -65,7 +66,7 @@ export class Ambience {
     this.filters.get('wind')?.frequency.setTargetAtTime(m.windCutoff,now,.16);this.filters.get('rain')?.frequency.setTargetAtTime(m.rainCutoff,now,.16);audioEngine.setSpace(env,battery);
   }
   /** Call once after the actual character pose and camera updates. */
-  updateFrame(game:Game,pose:PoseSample|undefined,dt:number):void{
+  updateFrame(game:Game,pose:PoseSample|undefined,dt:number,rainLevel?:number):void{
     const st=game.state,p=st.player,now=audioEngine.ctx?.currentTime??0;
     this.liveMusic=true;this.musicSeed=st.seed;this.musicDuck=st.panel!==null||st.dialog!==null;audioEngine.setMenuDuck(st.panel!==null);
     // G175: duck SFX under story cards / NPC dialog / quest scenes
@@ -106,7 +107,7 @@ export class Ambience {
       this.nextSpot[i]=now+gap*(.85+Math.random()*.35);
       audioEngine.play(name,undefined,Math.min(.9,.25+.55*g),'ambience');
     }
-    if(this.env==='inside'&&(st.weather==='rain'||st.weather==='storm')&&now>=this.roofRainAt&&now>0){this.roofRainAt=now+1.2;audioEngine.play('roof-rain',undefined,.45,'ambience');}
+    if(this.env==='inside'&&(rainLevel!==undefined?rainLevel>.08:st.weather==='rain'||st.weather==='storm')&&now>=this.roofRainAt&&now>0){this.roofRainAt=now+1.2;audioEngine.play('roof-rain',undefined,rainLevel===undefined?.45:.45*rainLevel,'ambience');}
     if(!this.phaseDriven||(!p.grounded&&gait!=='swim'&&gait!=='horse')){this.stride.reset();return;}
     if(!this.stride.tick(pose,gait,dt,speed))return;
     const q=this.surfaceProbe;q.x=p.position.x;q.z=p.position.z;q.inWater=p.inWater;q.height=game.heightAt(q.x,q.z);q.waterLevel=game.waterLevel;q.weather=st.weather;q.builds=st.builds;
