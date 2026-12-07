@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2328** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2083** distinct after merging repeats (`map.tsv`)
+- **2333** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2088** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 89
-- next (P0) 24 · open 2030 · claimed 1 · done 4 · rejected 4 · dup 1
+- next (P0) 24 · open 2035 · claimed 1 · done 4 · rejected 4 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -53,7 +53,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (33)
+### LEAD (32)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check |
@@ -88,7 +88,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-39a4853 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | a 'best hub to sell' hint in My storage |
 | S-3c37672 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | show a faint lead tick next to the dot while it applies (touch) |
 | S-3d0dbb7 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | the slow could end early if you crouch-walk out (a child-friendly trick) |
-| S-40d08fb | P1 | 6 | LEAD | open | 1 | 2026-12-07 | run the new phone-budget verdict on the real iPhone once and write the numbers back into data/perf-budget.json |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -108,9 +107,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-128fffa | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | the vet visit as a short calm animation for the kid |
 | S-1828f52 | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | preserve owner-approved baseline capture, attach exact tested build SHA and device metrics when available |
 
-### ITEMS (8)
+### ITEMS (9)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-2caeda6 | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
@@ -145,7 +145,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-115c2df | P1 | 6 | Grok | open | 1 | 2026-12-07 | GROK: move the chat dock out of the stick zone at 956x440 |
 | S-394f3e6 | P1 | 6 | Grok | open | 1 | 2026-12-07 | Grok/quality owner: impostors on Low at a far radius (e.g. 220 m) would bring the far hills back cheaply |
 
-## Waiting for the owner (Viktor) — top 40 of 90
+## Waiting for the owner (Viktor) — top 40 of 92
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -175,6 +175,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-bb8e30c | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: should Jacqueline help in Classic too, or only Family? |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-30a7a84 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Q9 backups: explain simply and re-ask Viktor |
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
@@ -183,20 +184,19 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-af1cfc1 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | ask owner what 'appears and disappears' (message was cut off) |
 | S-c765836 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | WORLD: the g-graphics 150-call budget needs a real owner |
 | S-de81049 | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | owner: sling lead cap 1.5° → 2.5° would bring the sling near 70 % on a walking animal (decision, not done) |
+| S-ec3cc0b | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner batch 2 of 10 ASK next |
 | S-ec6e057 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | fauna owner: merge horse meshes (camp draw calls, the a2 margin) |
 | S-ff87911 | ASK | 6 | Grok | open | 1 | 2026-12-07 | GROK G3 / fauna owner: merge the horse's static meshes (22 → a few draw calls each, the biggest camp win left) |
 | S-27e4968 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner: hitRadius 0.45 if mastery should show at short range too |
 | S-335106b | ASK | 6 | WORLD | open | 1 | 2026-12-06 | owner decision: saddlebag 40 kg → ~100 kg (pack horse) |
-| S-6633d87 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner check — is level 30 meant to be the last step to 75 %? (level weight 0.1) |
-| S-8ae6cbd | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Lead: should the lasso on a horse become +trust instead of an instant tame (owner's "humane, non-combat" rule)? |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 33 | 109 | 777 |
+| LEAD | 32 | 109 | 780 |
 | WORLD | 4 | 30 | 197 |
 | COMBAT | 6 | 24 | 173 |
-| ITEMS | 8 | 33 | 216 |
+| ITEMS | 9 | 33 | 216 |
 | ART | 2 | 13 | 91 |
 | AUDIO | 1 | 3 | 27 |
 | LIVEOPS | 2 | 7 | 36 |

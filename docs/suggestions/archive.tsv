@@ -2327,3 +2327,8 @@ S-d2c2b7c	S-d2c2b7c	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	Rust-like 
 S-328c038	S-328c038	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	build limit 1024 tiles with a save-size check
 S-6376c66	S-6376c66	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	lantern point lights only on High/Ultra
 S-3ec4b20	S-3ec4b20	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	earthworks tile cap 1024 per world with a save-size check (when earthworks are enabled)
+S-30a7a84	S-30a7a84	2026-12-07	LEAD	coord/HANDOFF.md:2408	Q9 backups: explain simply and re-ask Viktor
+S-6ca12c2	S-6ca12c2	2026-12-07	LEAD	coord/HANDOFF.md:2408	pre-release checklist doc (PINs, parent locks, Jacqueline return)
+S-2caeda6	S-2caeda6	2026-12-07	LEAD	coord/HANDOFF.md:2408	ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner
+S-ec3cc0b	S-ec3cc0b	2026-12-07	LEAD	coord/HANDOFF.md:2408	owner batch 2 of 10 ASK next
+S-b1486ac	S-b1486ac	2026-12-07	LEAD	coord/HANDOFF.md:2408	e2e for v2-room creation once Grok lands it
