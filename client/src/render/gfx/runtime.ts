@@ -54,6 +54,16 @@ export function installWaterArt(water:THREE.Group):void {
  m.fragmentShader='uniform float uTfArt;\n'+f
  .replace('fres = clamp(fres + 0.06, 0.0, 1.0);','fres = mix(clamp(fres + 0.06, 0.0, 1.0),0.0204+0.9796*pow(1.0-max(dot(n,v),0.0),5.0),uTfArt);')
  .replace('vec3 body = mix(uShallow, uDeep, dT);','vec3 body = mix(uShallow, uDeep, dT); if(uTfArt>0.5){vec3 tr=exp(-vec3(.22,.10,.055)*depth);body=uShallow*tr+uDeep*(vec3(1.0)-tr);}')
+ .replace('body *= 0.22 + 0.78 * uDay;',`if(uTfArt>0.5 && uQ>1.5){
+      // Approximate moving shallow-water caustics, not projected light geometry.
+      vec2 cp=vW.xz*2.1;
+      float a=abs(sin(cp.x+sin(cp.y*.7+t*.45)+t*.22));
+      float b=abs(sin(cp.y-cp.x*.32+sin(cp.x*.8-t*.38)));
+      float caustic=pow(1.0-min(a,b),6.0);
+      float visibility=smoothstep(.03,.20,depth)*(1.0-smoothstep(.5,2.8,depth))*(1.0-smoothstep(25.0,80.0,dist))*uDay*(1.0-uRain);
+      body+=vec3(.16,.20,.13)*caustic*visibility;
+    }
+    body *= 0.22 + 0.78 * uDay;`)
  .replace('calm * 1.4;','calm * mix(1.4,.65,uTfArt);')
  .replace('float band = 0.28 + 0.2 * lap;','float band = mix(0.28+0.2*lap,0.16+0.16*lap,uTfArt);');
  m.needsUpdate=true;
