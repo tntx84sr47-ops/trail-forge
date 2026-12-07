@@ -149,9 +149,10 @@ After CQ2-c/d/e the matrix lists only two look-alike pairs. Both are legacy fant
 
 ## 5. Grounded threats in REAL-1 (no new content, existing defs)
 
-- Day:
-  - wolves keep their distance unless you are alone at dusk;
-  - a boar charges when surprised at close range (the tree stun stays);
+- Day (**done, CQ2-f**: `shared/combat/temperament.ts`, tests/cq2f-temperament.test.ts, e2e cq2f-boar-watches):
+  - wolves shadow a group (two or more real players within 10 m) at 10 m in daylight: they circle and watch, and never close in. A lone player, dusk (0.70–0.78) or night: they hunt as before. Jacqueline does not make a group: she is at a lone player's side by default and fights alongside in Hardcore, so counting her would make daytime wolves harmless for everyone;
+  - an unhit boar in daylight stands its ground and watches until you come within 7 m. At night, or once it has been hit, it charges as before (the tree stun stays);
+  - any creature that has been hit (calm or damage) is provoked and drops the daylight restraint;
   - a raven steals from an open bag.
 - Night:
   - a raccoon raids an unlocked chest;
