@@ -1,6 +1,7 @@
 /* CQ2-e — Captain Soot in the real client (Family, 956x440): a grounded person with a sabre and a weighted net he
    throws from phase 1 (a circle where you stand, up to 7 m). Nothing from the Murk.
-   Shot: docs/shots/cq2e-captain-net-956x440.png (taken while the net telegraph is up). */
+   Shot: docs/shots/cq2e-captain-net-956x440.png (taken while the net telegraph is up).
+   CQ2-e2: the landed net leaves a net patch on the ground — docs/shots/cq2e-captain-net-tangle-956x440.png. */
 import { test, expect } from '@playwright/test';
 import { launch, tap } from './helpers/touch';
 
@@ -50,5 +51,12 @@ test('CQ2-e: Captain Soot throws a net (and swings the sabre); no Murk attack', 
   console.log('CQ2-e captain attacks seen', seen);
   expect(shot).toBe(true);
   expect(seen).not.toContain('command');
+  // CQ2-e2: when the net lands it leaves a net patch (2.5 s) that halves walking speed
+  await page.waitForFunction(() => ((window as any).__tf.state.combat.webs ?? []).some((w: any) => w.kind === 'net'), null, { timeout: 15_000 });
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: 'docs/shots/cq2e-captain-net-tangle-956x440.png' });
+  const net = await page.evaluate(() => ((window as any).__tf.state.combat.webs ?? []).filter((w: any) => w.kind === 'net').map((w: any) => ({ x: w.x, z: w.z, t: w.t })));
+  console.log('CQ2-e2 net patch', net);
+  expect(net.length).toBeGreaterThan(0);
   await browser.close();
 });

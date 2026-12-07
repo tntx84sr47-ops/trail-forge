@@ -50,7 +50,7 @@ export class FieldRender {
       this.tmp.rotation.set(0, 0, 0);
       this.tmp.updateMatrix();
       this.patches.setMatrixAt(i, this.tmp.matrix);
-      this.patches.setColorAt(i, this.col.setHex(w.kind === 'web' ? 0xe8eef2 : 0x7fa65a));
+      this.patches.setColorAt(i, this.col.setHex(w.kind === 'web' ? 0xe8eef2 : w.kind === 'net' ? 0x9a7b4f : 0x7fa65a)); // CQ2-e2 net: hemp rope brown
     }
     this.patches.count = nWebs;
     this.patches.visible = nWebs > 0;

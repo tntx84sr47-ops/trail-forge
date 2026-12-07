@@ -416,14 +416,14 @@ export const TACTICS: Record<string, Tactic> = {
   brawler: {},
 };
 
-// ── sticky patches (spider webs, slug slime) ────────────────────────────────────────────────
+// ── sticky patches (spider webs, slug slime, CQ2-e2 a thrown net) ───────────────────────────
 export const PATCH_R = 1.5;
 export const PATCH_MAX = 10;
 export interface Patch {
   x: number;
   z: number;
   t: number;
-  kind: 'web' | 'slime';
+  kind: 'web' | 'slime' | 'net';
 }
 type WithPatches = CombatState & { webs?: Patch[]; last?: Record<string, { x: number; z: number }> };
 
