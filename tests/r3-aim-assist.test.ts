@@ -30,12 +30,12 @@ function mobAt(g: ReturnType<typeof game>, deg: number, dist = 15) {
 }
 
 describe('RANGED-1 R3 aim assist — friction (a)', () => {
-  it('touch look slows to ×0.6 within 2.5° of a target, not at 4°', () => {
+  it('touch look slows to ×0.8 (K1; was ×0.6) within 2.5° of a target, not at 4°', () => {
     const g = game('sling');
     g.state.player.pitch = 0;
     mobAt(g, 1.5);
     expect(targetAngle(g.state)).toBeLessThan((2.5 * Math.PI) / 180);
-    expect(aimFriction(g.state, 'touch')).toBe(0.6);
+    expect(aimFriction(g.state, 'touch')).toBe(0.8);
     g.state.combat!.mobs = [];
     mobAt(g, 4);
     expect(aimFriction(g.state, 'touch')).toBe(1);
@@ -45,7 +45,7 @@ describe('RANGED-1 R3 aim assist — friction (a)', () => {
     const g = game('dart_rifle');
     g.state.player.pitch = 0;
     const m = mobAt(g, 1);
-    expect(aimFriction(g.state, 'touch')).toBe(0.6);
+    expect(aimFriction(g.state, 'touch')).toBe(0.8);
     expect(aimFriction(g.state, 'mouse')).toBe(1);
     g.state.hotbar[g.state.hotbarIndex] = 'axe' as never;
     expect(aimFriction(g.state, 'touch')).toBe(1);
