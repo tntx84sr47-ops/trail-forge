@@ -103,8 +103,12 @@ class GroundCover {
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
   const cap=Math.min(this.mesh.instanceMatrix.count,q==='ultra'?12000:q==='high'?8000:4800),d=this.dummy;let n=0;
   // Fill concentric rings first: the cap must not remove vegetation nearest the player.
-  for(let ring=0;ring<=span&&n<cap;ring++)for(let i=-ring;i<=ring&&n<cap;i++)for(let j=-ring;j<=ring&&n<cap;j++){
-   if(Math.max(Math.abs(i),Math.abs(j))!==ring)continue;
+  // Enumerate only each ring's perimeter: O(span²), not repeated square scans.
+  for(let ring=0;ring<=span&&n<cap;ring++)for(let edgeIndex=0;edgeIndex<(ring===0?1:8*ring)&&n<cap;edgeIndex++){
+   const side=ring===0?0:Math.floor(edgeIndex/(2*ring));
+   const offset=ring===0?0:edgeIndex%(2*ring);
+   const i=side===0?-ring+offset:side===1?ring:side===2?ring-offset:-ring;
+   const j=side===0?-ring:side===1?-ring+offset:side===2?ring:ring-offset;
    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
    for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
