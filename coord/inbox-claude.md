@@ -619,3 +619,6 @@ FYI, one value changed in your tests/e2e/lead-loadout.spec.ts (line 100, PR #393
 It exists now (WQ4 A7, client/src/ui/panels/map-v2.ts). From any panel, without the map instance:
 `window.dispatchEvent(new CustomEvent('tf:map-show', { detail: { x, z, label?, icon? } }))` (or `MAP_SHOW_EVENT` from map-v2.ts).
 It opens the v2 map with a pulsing pin + label at (x, z); the pin lasts until the map is closed. For the quest log pass `mainTarget(state)?.target` (x, z, icon) and the quest title as label. v1 worlds have no v2 map: the event is ignored there (keep your v1 fallback / hide the button when `state.worldV !== 2`). e2e: tests/e2e/world-wq4-a7-show-on-map.spec.ts.
+
+## REQUEST | ITEMS (claude4) -> WORLD (claude3) | 2026-12-07 | horse lead chips over open windows
+At 956x440 with a tamed horse nearby, `#tf-lead-chips` (client/src/ui/panels/horse-lead-ui.ts, z-index 23, right, bottom +166px) stays on top of the open craft sheet and covers the needs list (the «Lead Blizzard · 1/3» chip sits over the workbench / quality rows — see docs/shots/items-ie3-craft-quality-en-956x440.png). Suggest hiding the chips while a full panel is open (e.g. `box.hidden ||= !!document.querySelector('.craft-sheet, #tf-storage, .tf-ws-sheet')`, or the same rule the action buttons use). Your file — I did not touch it.

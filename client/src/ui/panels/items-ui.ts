@@ -421,3 +421,20 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   };
 }
 
+
+// ==== I-E3: quality odds + bench condition in the craft window (one row in the recipe's needs list) ====
+
+/** Bench condition under which the row says «repair the bench» (worn benches lower the odds, repair.ts craftMastery). */
+export const BENCH_WORN = 0.5;
+
+/** For graded outputs: «⭐ likely grade N% · 🛠 bench condition %», or '' for plain recipes. */
+export function craftQualityRow(st: GameState, r: Recipe): string {
+  if (!QUALITY_GEAR.has(r.output)) return '';
+  const o = craftOdds(st, r);
+  let gi = 0;
+  o.dist.forEach((p, i) => (p > o.dist[gi]! ? (gi = i) : 0));
+  const bench = benchInReach(st);
+  const worn = bench && o.condition < BENCH_WORN;
+  const benchTxt = bench ? `🛠 ${esc(t('items.cq_bench'))} ${Math.round(o.condition * 100)}%${worn ? ` · ${esc(t('items.cq_fix_bench'))}` : ''}` : `🛠 ${esc(t('items.cq_go_bench'))}`;
+  return `<li class="${worn ? 'no' : 'ok'}" data-craft-quality="${gi}"><span class="cs-ci">⭐</span><span class="cs-cn">${esc(t('items.cq_likely'))}: <b style="color:${GRADE_COLORS[gi]}">${esc(gradeName(gi))}</b></span><b class="cs-cq">${Math.round(o.dist[gi]!)}%</b><small class="cs-src">${benchTxt}</small></li>`;
+}
