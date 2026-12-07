@@ -13,6 +13,9 @@ import { playTelegraphSting } from '../audio/telegraph-stings';
 import type { Clip } from '../mobs/recipes';
 import artJson from '../../../data/art-manifest/mobs.json';
 import { decalFor } from './tele-shape';
+import { TeleAid } from './tele-aid'; // CQ4-6 a11y overlay
+import { teleAidOn, teleDanger } from './tele-aid-rules';
+import { haptics } from '../feel/haptics';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
 import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './feel';
@@ -46,6 +49,7 @@ const CLIP: Record<MobMode, Clip> = {
 export class MobRender {
   private readonly views = new Map<string, CreatureView>();
   private readonly tele: Telegraphs;
+  private readonly aid: TeleAid;
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (leg clip by real speed, lean, bank, hop, rear-back, lunge, wobble, settle). */
@@ -67,6 +71,8 @@ export class MobRender {
     scene.add(this.root);
     registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
+    this.aid = new TeleAid(scene);
+    registerCombatLayer(this.aid.mesh);
     registerCombatLayer(this.tele.mesh);
     // B1 K3: calm marks (Family) follow the drawn creature; one shared DOM layer.
     bindCalmMarks((uid, text, boss) => calmMarks().add(uid, text, boss));
@@ -85,7 +91,7 @@ export class MobRender {
     if (ev.name === 'telegraph' && ev.shape) {
       feelStats.telegraphs++;
       const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 1.5, length: ev.length ?? 2 });
-      this.tele.spawn({
+      const spec = {
         shape: ev.shape,
         x: d.x,
         y: this.heightAt(d.x, d.z),
@@ -96,7 +102,10 @@ export class MobRender {
         angle: ev.angle ?? 1,
         duration: ev.dur ?? 1.2,
         family: gentle(state),
-      });
+      };
+      this.tele.spawn(spec);
+      this.aid.spawn(spec); // CQ4-6: drawn only while contrast / colorblind is on
+      if (teleDanger(ev as never, state.player.position, { radius: 1.5, length: 2, angle: 1 })) haptics.pulse('hit'); // a11y.vibrate
       playTelegraphSting(ev.shape, pos); // G173 shape language (SFX)
       a3Player.play('attack_telegraph' as A3SoundId, { position: pos, duration: ev.dur });
     } else if (ev.name === 'notice' || ev.name === 'attack') {
@@ -162,6 +171,7 @@ export class MobRender {
       if (isA3(c.id)) a3Player.play(c.id, { position: { x: c.x, y: this.heightAt(c.x, c.z) + 0.6, z: c.z }, gain: WAIT_GAIN });
     }
     this.tele.update(dt);
+    this.aid.update(dt, teleAidOn(state.a11y));
   }
 
   get count(): number {
@@ -174,6 +184,7 @@ export class MobRender {
     this.field.dispose();
     this.shots.dispose();
     this.tele.dispose();
+    this.aid.dispose();
     this.root.removeFromParent();
   }
 }

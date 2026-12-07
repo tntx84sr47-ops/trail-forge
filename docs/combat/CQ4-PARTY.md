@@ -62,3 +62,23 @@ Tests: tests/cq4-rewards.test.ts, 3 tests, all red without the fixes:
   `hardcore_adults_only` (twice). With the title flow (startProfile) this does not happen; the e2e models a restored tab.
 - Shots: `docs/shots/cq4-coop-finish-host-956x440.png` (host: trophy toast, piles at the boss),
   `docs/shots/cq4-coop-return-guest-956x440.png` (guest back: the notice + "Boss trophy: Cloth hat (Common)").
+
+## CQ4-6 — fight accessibility (QA CQ4 «accessibility»)
+- **Colour-free telegraphs.** The base decal (client/src/mobs/telegraphs.ts, not a COMBAT file) tells Family from
+  Hardcore only by colour (amber / purple) and is translucent: on sand it is barely visible (shot `cq4-tele-aid-off`).
+  When the player turns on either existing switch, **contrast** or **colorblind** (Family & PIN panel), a COMBAT overlay
+  (`client/src/combat/tele-aid.ts`) is drawn on top with the same shape maths: a black outer and a white inner outline,
+  dark world-space hatching (denser where the strike has already filled) and a white front line that sweeps with the
+  time left. Shape, edge and time read without colour, on any ground. Off by default; one instanced mesh, 8 slots, at
+  most one extra draw call while a telegraph is shown with the aid on; no per-frame allocations. Turning the switch off
+  hides it at once.
+- **Danger buzz.** When the local player stands inside a telegraphed shape (the server's own hit test, `inShapeAt`), the
+  phone gives one short buzz through the existing haptics (`haptics.pulse('hit')`: only with a11y.vibrate on, not in
+  battery saver or reduced motion, 85 ms throttle). Phones without the Vibration API (iPhone Safari) do nothing; no sound
+  was added.
+- **Resume banner.** A dungeon run that starts past its first room now says so: Hardcore «Back at checkpoint: room 2 of
+  4 · <room line>» (RU «Снова с контрольной точки: зал 2 из 4»), Family «Picking up where you left off · <room line>»
+  (no numbers: Family never loses progress).
+- Tests: `tests/cq4-a11y.test.ts` (7); e2e `tests/e2e/cq4-tele-aid.spec.ts` (Tinnik's telegraph before / after a real tap
+  on «contrast»; the overlay layer is hidden before and drawn after). Shots `docs/shots/cq4-tele-aid-off-956x440.png`,
+  `docs/shots/cq4-tele-aid-on-956x440.png`.

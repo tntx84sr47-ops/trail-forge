@@ -16,6 +16,9 @@ import { BossStations } from './boss-stations';
 import { StrikeButton } from './strike-button';
 import { SlingCharge } from './sling-charge';
 import { decalFor } from './tele-shape';
+import { TeleAid } from './tele-aid'; // CQ4-6 a11y overlay
+import { teleAidOn, teleDanger } from './tele-aid-rules';
+import { haptics } from '../feel/haptics';
 import { Smoother } from './smooth';
 import { registerCombatLayer } from './layers';
 import { applyCombatKick, applyFeel, bindCalmMarks, bindCombatShake, combatFeel, feelEvent, feelStats } from './feel';
@@ -59,6 +62,7 @@ const CLIP: Record<BossMode, BossClip> = {
 export class BossRender {
   private readonly views = new Map<string, BossView>();
   private readonly tele: Telegraphs;
+  private readonly aid: TeleAid;
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (heavy gait while approaching, rear-back, lunge, wobble, phase rear-up, settle / fall). */
@@ -99,6 +103,8 @@ export class BossRender {
     scene.add(this.root);
     registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
+    this.aid = new TeleAid(scene);
+    registerCombatLayer(this.aid.mesh);
     registerCombatLayer(this.tele.mesh);
     // B1 K3: calm marks (Family) follow the drawn creature; one shared DOM layer.
     bindCalmMarks((uid, text, boss) => calmMarks().add(uid, text, boss));
@@ -157,7 +163,10 @@ export class BossRender {
       feelStats.telegraphs++;
       feelStats.lastTele = { shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6, angle: ev.angle ?? 1.2, n: feelStats.telegraphs };
       const d = decalFor({ shape: ev.shape, x: ev.x, z: ev.z, yaw: ev.yaw, radius: ev.radius ?? 3, length: ev.length ?? 6 });
-      this.tele.spawn({ shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: gentle(state) });
+      const spec = { shape: ev.shape, x: d.x, y: this.heightAt(d.x, d.z), z: d.z, yaw: ev.yaw, radius: d.radius, length: d.length, angle: ev.angle ?? 1.2, duration: ev.dur ?? 2, family: gentle(state) };
+      this.tele.spawn(spec);
+      this.aid.spawn(spec); // CQ4-6: drawn only while contrast / colorblind is on
+      if (teleDanger(ev as never, state.player.position, { radius: 3, length: 6, angle: 1.2 })) haptics.pulse('hit'); // a11y.vibrate
       playTelegraphSting(ev.shape, pos); // G173 shape language (SFX) — always, even without boss voice
       const id = find('_telegraph');
       if (id) a3Player.play(id, { position: pos, duration: ev.dur });
@@ -294,6 +303,7 @@ export class BossRender {
     this.cues.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.tele.update(dt);
+    this.aid.update(dt, teleAidOn(state.a11y));
   }
 
   /** LEAD P0-1: calmed → stars and fireflies; defeated → dust and smoke (the shared particle pool). */
@@ -329,6 +339,7 @@ export class BossRender {
     this.weaponChip.dispose();
     this.poise.dispose();
     this.tele.dispose();
+    this.aid.dispose();
     this.root.removeFromParent();
   }
 }
