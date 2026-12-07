@@ -2308,6 +2308,8 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
     right: max(8px, env(safe-area-inset-right)) !important;
   }
   body:has(#tf-pack-chip:not([hidden])) .tf-book-chip { display: none !important; }
+  /* a near-dock column of 4-5 chips reaches down to the chat peek (bottom-left): the peek (a one-line preview, chat has its own button) waits */
+  body:has(#tf-near-dock > :not([hidden])) .tf-chat-dock { display: none; }
   /* the ferry / boat chips (boat-ui.ts, right, bottom 166) own that corner while a pier is in reach: the haul and book chips wait */
   body:has(#tf-boat-chips:not([hidden])) :is(.tf-pack-chip, .tf-book-chip) { display: none !important; }
 }
