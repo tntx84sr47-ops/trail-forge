@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, tap, centerOf } from './helpers/touch';
+import { closeTogether, evRetry, settleExchange } from './helpers/exchange';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PORT = 3886;
@@ -26,7 +27,7 @@ const when = (page: Page, expr: string, timeout = 60_000) =>
   page.waitForFunction(`(() => { const tf = window.__tf; try { return !!(${expr}); } catch { return false; } })()`, null, { timeout }).catch((e) => {
     throw new Error(`waiting for: ${expr}\n${e}`);
   });
-const ev = (page: Page, expr: string) => page.evaluate(`(() => { const tf = window.__tf; return ${expr}; })()`);
+const ev = (page: Page, expr: string) => evRetry(page, expr);
 interface Phone {
   page: Page;
   cdp: any;
@@ -46,6 +47,7 @@ async function unblock(page: Page) {
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
   });
+  await closeTogether(page);
 }
 async function tapSel(p: Phone, sel: string) {
   await p.page.waitForSelector(sel, { timeout: 30_000 });
@@ -116,16 +118,14 @@ test('G21: A invites B, both confirm exchange', async () => {
   await A.page.screenshot({ path: 'docs/shots/g21/956x440-en-A-open.png' });
 
   await when(B.page, `!!Object.keys(tf.state.market?.trades||{}).length`, 30_000);
-  await when(B.page, `!!document.querySelector('#tf-exch-chip') && !document.querySelector('#tf-exch-chip').hidden`, 30_000);
-  const bOpen = await ev(B.page, `!document.getElementById('tf-exch')?.hidden`);
-  if (!bOpen) await tapSel(B, '#tf-exch-chip');
-  await when(B.page, `!document.getElementById('tf-exch')?.hidden`, 15_000);
+  await settleExchange(A.page);
+  await settleExchange(B.page);
 
   // A offers 5 wood
-  for (let i = 0; i < 5; i++) await tapSel(A, '[data-ex="add"][data-item="wood"]');
+  for (let i = 0; i < 5; i++) await tapSel(A, '[data-xi="wood"][data-d="1"]');
   await when(A.page, `(Object.values(tf.state.market.trades)[0].offer['${A.id}']?.items?.wood||0) >= 5`, 20_000);
   // B offers 10 coins
-  for (let i = 0; i < 2; i++) await tapSel(B, '[data-ex="coin"][data-d="5"]');
+  for (let i = 0; i < 2; i++) await tapSel(B, '[data-xc="5"]');
   await when(B.page, `(Object.values(tf.state.market.trades)[0].offer['${B.id}']?.coins||0) >= 10`, 20_000);
 
   const woodA0 = (await ev(A.page, `tf.state.inventory.filter(r=>r.id==='wood'&&!r.uid).reduce((a,r)=>a+r.qty,0)`)) as number;
@@ -133,9 +133,9 @@ test('G21: A invites B, both confirm exchange', async () => {
   const coinsA0 = (await ev(A.page, `tf.state.coins`)) as number;
   const woodB0 = (await ev(B.page, `tf.state.inventory.filter(r=>r.id==='wood'&&!r.uid).reduce((a,r)=>a+r.qty,0)`)) as number;
 
-  await tapSel(A, '[data-ex="ok"]');
+  await tapSel(A, '[data-xok]');
   await when(A.page, `!!Object.values(tf.state.market.trades)[0]?.ok?.['${A.id}']`, 15_000);
-  await tapSel(B, '[data-ex="ok"]');
+  await tapSel(B, '[data-xok]');
   await when(A.page, `!Object.keys(tf.state.market?.trades||{}).length`, 30_000);
   await when(B.page, `!Object.keys(tf.state.market?.trades||{}).length`, 30_000);
 
