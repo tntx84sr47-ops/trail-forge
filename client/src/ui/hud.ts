@@ -298,6 +298,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div id="partyMenu" class="party-menu" hidden>
         <!-- ==== GROK:party begin ==== -->
         <button type="button" data-party="adam" data-i18n="btn.carry">Adam</button>
+        <button type="button" data-party="jac-toggle" data-i18n="btn.jac_toggle_on">Companion</button> <!-- ==== LEAD ==== J1 -->
         <button type="button" data-party="jac-order" data-i18n="btn.jac_come">Come</button>
         <button type="button" data-party="jac-guard" data-i18n="btn.jac_guard">Guard</button>
         <!-- ==== GROK:party end ==== -->
@@ -671,7 +672,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
     }
     const jac = g.state.companions.jacqueline;
-    if (g.state.player.id !== 'jacqueline' && jac.claimedBy !== 'server') {
+    if (g.state.player.id !== 'jacqueline' && jac.claimedBy !== 'server' && jac.present !== false) { // ==== LEAD ==== J1
       const kind = jacquelinePresenceKind(jac, g.state.player.id);
       const name = t('char.jacqueline');
       const dist = distTo(jac.x, jac.z);
@@ -1386,6 +1387,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     // ==== GROK:party begin ====
     if (act === 'jac-guard') game.command({ type: 'jacquelineOrder', mode: 'guard' });
+    if (act === 'jac-toggle') game.command({ type: 'setCompanion', present: game.state.companions.jacqueline.present === false }); // ==== LEAD ==== J1
     // ==== GROK:party end ====
     partyMenu.hidden = true;
   });
@@ -3602,7 +3604,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     // Jacqueline companion / offline marker
     {
       const jac = g.state.companions.jacqueline;
-      if (!(jac.controller === 'player' && jac.online && g.state.player.id === 'jacqueline')) {
+      if (jac.present !== false && !(jac.controller === 'player' && jac.online && g.state.player.id === 'jacqueline')) { // ==== LEAD ==== J1
         const m = toMap(jac.x, jac.z);
         ctx.fillStyle = jac.controller === 'ai' ? '#e8b8d0' : jac.online ? '#3dcf7a' : '#8a9488';
         ctx.beginPath();
@@ -3934,6 +3936,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       applyControlChrome();
       {
         const jac = g.state.companions.jacqueline;
+        // ==== LEAD begin ==== J1: companion toggle label; orders hidden while she is not in this world
+        {
+          const tg = partyMenu.querySelector('[data-party="jac-toggle"]') as HTMLButtonElement | null;
+          const gone = jac.present === false;
+          if (tg) tg.textContent = gone ? t('btn.jac_toggle_on') : t('btn.jac_toggle_off');
+          partyMenu.querySelectorAll('[data-party="jac-order"],[data-party="jac-guard"]').forEach((b) => ((b as HTMLElement).hidden = gone));
+        }
+        // ==== LEAD end ====
         const orderBtn = partyMenu.querySelector('[data-party="jac-order"]') as HTMLButtonElement | null;
         if (orderBtn && jac.controller === 'ai') {
           orderBtn.textContent = jac.mode === 'follow' ? t('btn.jac_wait') : t('btn.jac_come');

@@ -2508,9 +2508,23 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           break;
         }
+        // ==== LEAD begin ==== J1 optional companion
+        case 'setCompanion': {
+          const jac = state.companions.jacqueline;
+          if (cmd.present === (jac.present !== false)) break;
+          jac.present = cmd.present;
+          if (cmd.present && jac.controller === 'ai') {
+            jac.x = state.player.position.x - 1.4;
+            jac.z = state.player.position.z + 2.8;
+            jac.y = heightAt(jac.x, jac.z);
+          }
+          pending.push({ type: 'toast', key: cmd.present ? 'toast.companion_on' : 'toast.companion_off' });
+          break;
+        }
+        // ==== LEAD end ====
         case 'jacquelineOrder': {
           const jac = state.companions.jacqueline;
-          if (jac.controller !== 'ai') break;
+          if (jac.controller !== 'ai' || jac.present === false) break; // ==== LEAD ==== J1
           if (cmd.mode === 'guard') { orderGuard(state, pending); break; } // ==== COMBAT ==== K9 guard order (RU/EN banner)
           jac.mode = cmd.mode;
           pending.push({
@@ -3206,6 +3220,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             });
             state.companions.jacqueline.x = state.player.position.x - 1.4;
             state.companions.jacqueline.z = state.player.position.z + 2.8;
+            if (cmd.companion === false) state.companions.jacqueline.present = false; // ==== LEAD ==== J1 solo world
             state.companions.jacqueline.y = heightAt(
               state.companions.jacqueline.x,
               state.companions.jacqueline.z,

@@ -70,6 +70,7 @@ const cmp = (state: GameState) => ((ensureCombat(state) as CmpState).cmp ??= { t
 /** Jacqueline guard order: remember the spot. Returns the fx event for the RU/EN banner. */
 export function orderGuard(state: GameState, events: GameEvent[]): void {
   const j = state.companions.jacqueline;
+  if (j.present === false) return; // LEAD J1: no companion, nothing to order
   j.mode = 'guard';
   cmp(state).guard = { x: j.x, z: j.z };
   events.push({ type: 'fx', name: 'jac:guard', x: j.x, y: j.y + 1.6, z: j.z });
@@ -82,7 +83,7 @@ export function tickCompanions(state: GameState, dt: number, env: CombatEnv): vo
   const c = state.combat as (ReturnType<typeof ensureCombat> & CmpState) | undefined;
   if (!c || (!c.mobs.length && !c.bosses?.length)) return;
   const j = state.companions.jacqueline;
-  const ai = j.controller === 'ai';
+  const ai = j.controller === 'ai' && j.present !== false; // LEAD J1
   // Guard: she holds the spot (jacqueline.ts treats 'guard' like 'wait'; soft-recall still applies there).
   const g = c.cmp?.guard;
   if (ai && j.mode === 'guard' && g && Math.hypot(j.x - g.x, j.z - g.z) > 0.5 && Math.hypot(j.x - g.x, j.z - g.z) < 30) {

@@ -366,3 +366,6 @@ G3 Perf tooling: phone-tier budget (frame ms, draw calls) with LITE tier, like W
 G4 `tapExactly(sel)` e2e helper (asserts elementFromPoint before every real tap); use it in t29.
 G5 Device kind into the hub hello (today parental.profile); small "safe" badge on the child's name plate in Family/Classic.
 G6 Audit: all your e2e + t29 once on main; list red/flaky; fix.
+
+## TASK | LEAD -> GROK | 2026-12-07 | J1 start screen: "Bring a companion?"
+Shared side is DONE and pushed (J1 stages 1-5): `newGame` takes `companion?: boolean` (false = solo world), command `setCompanion {present}`, `state.companions.jacqueline.present` (missing = true, old saves keep her). Please add to the new-world screen (client/src/start/, your files) a RU/EN toggle "Bring a companion?" / «Взять напарника?», DEFAULT OFF for new worlds, and send `setCompanion` (or `companion:false` on newGame) right after the world is created, also for the online create flow (hub: no claim needed when off). Keep the kid profile path: a child who picks Jacqueline's own character is NOT affected (claim sets present=true). Test it in your start e2e.

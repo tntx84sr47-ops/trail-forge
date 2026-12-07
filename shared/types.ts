@@ -61,7 +61,8 @@ export type GameCommand =
   | { type: 'setQuality'; q: Quality }
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
   | { type: 'setFamily'; on: boolean }
-  | { type: 'newGame'; mapId: MapId; character: CharId }
+  | { type: 'newGame'; mapId: MapId; character: CharId; companion?: boolean }
+  | { type: 'setCompanion'; present: boolean } // ==== LEAD ==== J1: bring Jacqueline in or send her home (record kept)
   | { type: 'exportSave' }
   | { type: 'importSave'; code: string; silent?: boolean }
   | { type: 'toggleWard' }
