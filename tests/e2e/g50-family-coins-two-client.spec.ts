@@ -5,7 +5,8 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, tap, centerOf } from './helpers/touch';
+import { launch, tap, centerOf, settled } from './helpers/touch';
+import { closeTogether } from './helpers/exchange';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PORT = 3891;
@@ -46,11 +47,12 @@ async function unblock(page: Page) {
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
   });
+  await closeTogether(page); // joining a room opens the Together panel, which hides the near-dock chips
 }
 async function tapSel(p: Phone, sel: string) {
   await p.page.waitForSelector(sel, { timeout: 30_000 });
   await p.page.evaluate((q) => (document.querySelector(q) as HTMLElement | null)?.scrollIntoView({ block: 'center' }), sel);
-  await p.page.waitForTimeout(120);
+  await settled(p.page, sel); // the sheet may still be sliding in / scrolling
   await tap(p.cdp, await centerOf(p.page, sel), 70);
   await p.page.waitForTimeout(200);
 }

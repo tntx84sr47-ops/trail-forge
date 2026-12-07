@@ -8,10 +8,17 @@ import type { Page } from '@playwright/test';
 /** After joining a room the Together panel opens by itself and hides the play chrome (near-dock chips); close it. */
 export async function closeTogether(page: Page): Promise<void> {
   await page.waitForTimeout(600);
-  for (let i = 0; i < 3; i++) {
-    if (await page.evaluate(() => (document.getElementById('panel') as HTMLElement).hidden)) return;
-    await page.evaluate(() => (document.querySelector('#panel .pn-x') as HTMLElement | null)?.click());
-    await page.waitForTimeout(400);
+  for (let i = 0; i < 12; i++) {
+    try {
+      if (await page.evaluate(() => { const p = document.getElementById('panel') as HTMLElement | null; return !p || p.hidden; })) return;
+      await page.evaluate(() => (document.querySelector('#panel .pn-x') as HTMLElement | null)?.click());
+      await page.waitForTimeout(400);
+    } catch (e) {
+      // the client reloads once into the server's world after joining: wait until the new page has its game
+      if (!/context was destroyed|navigation|Cannot read properties of undefined/i.test(String(e))) throw e;
+      await page.waitForFunction(() => !!(window as any).__tf?.net, null, { timeout: 60_000 }).catch(() => undefined);
+      await page.waitForTimeout(400);
+    }
   }
 }
 

@@ -1,0 +1,160 @@
+{
+  "emulation": "Playwright Chromium SwiftShader",
+  "physicalPhone": false,
+  "rows": [
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,24,858,416]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,45,845,81] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 6714/320 start=6394 left=0 moved=6394 swipes=23"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "en",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "card button topmost where a finger lands",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay opens by real tap",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "overlay inside viewport",
+      "status": "PASS",
+      "note": "[98,24,858,416]"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "no horizontal clipping",
+      "status": "PASS",
+      "note": "hz=0"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "close control on screen and topmost",
+      "status": "PASS",
+      "note": "[801,45,845,81] hit=true"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "tap on overlay title text keeps bag and overlay open",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "touch scroll works (reaches bottom, or moves by touch on a very long list)",
+      "status": "PASS",
+      "note": "list=DIV.rp-list 6714/320 start=6394 left=0 moved=6394 swipes=23"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "real tap on close closes the overlay",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "bag still open behind it (no accidental close)",
+      "status": "PASS",
+      "note": "panel=inventory"
+    },
+    {
+      "vp": "956x440",
+      "lang": "ru",
+      "view": "repair-general",
+      "check": "next item is tappable immediately after close",
+      "status": "PASS",
+      "note": "panel=inventory"
+    }
+  ]
+}
