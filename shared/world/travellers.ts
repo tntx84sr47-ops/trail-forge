@@ -208,3 +208,45 @@ export function travellerWhen(p: TravellerPlan, clip: TravellerClip, at?: string
 export function travellersAt(c: HeightContext, t: number): TravellerPose[] {
   return travellerPlans(c).map((p) => travellerAt(p, t));
 }
+
+/** WQ4 A4: what a traveller tells you — where they are going, how far that still is, and the last sight they passed. */
+export interface TravellerTalk {
+  /** Village they walk to (or rest in), and road metres still to go (0 = resting there). */
+  going: string;
+  m: number;
+  /** Village they came from. */
+  from: string;
+  /** The last roadside sight they stopped at on this leg (null = none yet), with its kind and metres from (x, z). */
+  passed: { id: string; kind: 'spring' | 'bench'; m: number } | null;
+}
+
+/** Talk with traveller p at world time t; (x, z) is the listener (for "the spring is N m back"). */
+export function travellerTalk(c: HeightContext, p: TravellerPlan, t: number, x: number, z: number): TravellerTalk {
+  const u = (((t + p.phase) % p.cycle) + p.cycle) % p.cycle;
+  let i = p.segs.findIndex((s) => u >= s.t0 && u < s.t0 + s.dur);
+  if (i < 0) i = p.segs.length - 1;
+  // the village stop ahead (this leg's end), the road metres still to walk, and the sights already stopped at
+  let going = p.to, m = 0;
+  for (let k = i; k < p.segs.length + i; k++) {
+    const s = p.segs[k % p.segs.length]!;
+    const part = k === i ? 1 - (u - s.t0) / (s.dur || 1) : 1;
+    if (s.at === p.to || s.at === p.from) {
+      going = s.at;
+      break;
+    }
+    if (s.clip === 'walk') m += Math.hypot(s.bx - s.ax, s.bz - s.az) * part;
+  }
+  const from = going === p.to ? p.from : p.to;
+  const sights = new Map(roadsideSights(c).map((s) => [s.id, s]));
+  let passed: TravellerTalk['passed'] = null;
+  for (let k = i; k > i - p.segs.length; k--) {
+    const s = p.segs[((k % p.segs.length) + p.segs.length) % p.segs.length]!;
+    if (s.at === from) break;
+    const sg = s.at ? sights.get(s.at) : undefined;
+    if (sg && (k < i || u >= s.t0)) {
+      passed = { id: sg.id, kind: sg.kind, m: Math.round(Math.hypot(sg.x - x, sg.z - z)) };
+      break;
+    }
+  }
+  return { going, m: Math.round(m), from, passed };
+}
