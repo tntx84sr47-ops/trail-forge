@@ -98,7 +98,9 @@ export interface AutoOpts {
   windowMs: number;
   upEveryMs: number;
 }
-export const AUTO_DEFAULTS: AutoOpts = { slowMs: 20, fastMs: 18, windowMs: 5000, upEveryMs: 60_000 };
+// LEAD (owner 2026-12-07 "the game jerks"): was slow 20 / fast 18 / up every 60 s — a 2 ms gap made a heavy scene flip
+// down and back up every minute, and every flip recompiles shaders (a visible hitch) and changes resolution (frame "noise").
+export const AUTO_DEFAULTS: AutoOpts = { slowMs: 20, fastMs: 12, windowMs: 5000, upEveryMs: 300_000 };
 
 /**
  * Frame-time governor. Feed it every frame; it answers with a new tier when one is due.
@@ -112,7 +114,6 @@ export class AutoQuality {
   private sum = 0;
   private n = 0;
   private lastChange = -1e9;
-  private lastUpAt = -1e9;
   ceiling: Q = 'high';
 
   constructor(o: Partial<AutoOpts> = {}) {
@@ -140,14 +141,13 @@ export class AutoQuality {
     this.reset(now);
     if (mean === 0) return null;
     if (mean > this.o.slowMs && q !== 'low') {
-      if (now - this.lastUpAt < 30_000) this.ceiling = stepDown(q === 'ultra' ? 'high' : q);
+      this.ceiling = stepDown(q); // LEAD: a tier that was too slow is not tried again this session (no down/up ping-pong)
       this.lastChange = now;
       return stepDown(q);
     }
     if (mean > 0 && mean < this.o.fastMs && q !== this.ceiling && ORDER.indexOf(q) < ORDER.indexOf(this.ceiling)) {
       if (now - this.lastChange >= this.o.upEveryMs) {
         this.lastChange = now;
-        this.lastUpAt = now;
         return stepUp(q);
       }
     }

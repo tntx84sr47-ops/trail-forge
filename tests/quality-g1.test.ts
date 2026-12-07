@@ -65,12 +65,13 @@ describe('G1 auto quality', () => {
     expect(r).toBeNull();
   });
 
-  it('goes up at most once a minute and only after smooth windows', () => {
+  // LEAD 2026-12-07 (owner: "the game jerks"): up only after clearly fast frames (< 12 ms), at most every 5 min
+  it('goes up at most once per 5 minutes and only after clearly fast windows', () => {
     const a = new AutoQuality();
     const ups: number[] = [];
     let q: Parameters<typeof a.frame>[2] = 'low';
-    for (let t = 0; t <= 130_000; t += 16) {
-      const r = a.frame(t, 16, q);
+    for (let t = 0; t <= 700_000; t += 10) {
+      const r = a.frame(t, 10, q);
       if (r) {
         ups.push(t);
         q = r;
@@ -78,36 +79,24 @@ describe('G1 auto quality', () => {
     }
     expect(q).toBe('high');
     expect(ups.length).toBe(2);
-    expect(ups[1]! - ups[0]!).toBeGreaterThanOrEqual(60_000);
+    expect(ups[1]! - ups[0]!).toBeGreaterThanOrEqual(300_000);
+    // 16 ms frames (60 fps, fine but not clearly fast) never trigger a step up
+    const b = new AutoQuality();
+    let q2: Parameters<typeof b.frame>[2] = 'low';
+    for (let t = 0; t <= 700_000; t += 16) { const r = b.frame(t, 16, q2); if (r) q2 = r; }
+    expect(q2).toBe('low');
   });
 
-  it('a step up that fails within 30 s sets a ceiling so it does not ping-pong', () => {
+  it('a tier that was too slow is not tried again this session (no down/up ping-pong)', () => {
     const a = new AutoQuality();
-    let q: Parameters<typeof a.frame>[2] = 'medium';
-    // smooth for 61 s → up to high
+    let q: Parameters<typeof a.frame>[2] = 'high';
     let t = 0;
-    for (; t <= 61_000; t += 16) {
-      const r = a.frame(t, 16, q);
-      if (r) q = r;
-    }
-    expect(q).toBe('high');
-    // heavy right after → down, ceiling = medium
-    for (; t <= 68_000; t += 25) {
-      const r = a.frame(t, 25, q);
-      if (r) q = r;
-    }
+    for (; t <= 6_000; t += 25) { const r = a.frame(t, 25, q); if (r) q = r; }
     expect(q).toBe('medium');
-    expect(a.ceiling).toBe('medium');
-    a.reset(t);
-    for (; t <= 300_000; t += 16) {
-      const r = a.frame(t, 16, q);
-      if (r) q = r;
-    }
+    for (; t <= 1_500_000; t += 10) { const r = a.frame(t, 10, q); if (r) q = r; }
     expect(q).toBe('medium');
   });
-});
 
-describe('G1 draw governor', () => {
   it('switches shadows off after 0.6 s over 146 calls, thins fauna over 150 without shadows and restores slowly', () => {
     const g = new DrawGovernor();
     expect(g.update(100, 160, { shadowsOn: true, composer: false, pressure: 0 }).shadowsOff).toBe(false);
