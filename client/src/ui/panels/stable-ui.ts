@@ -12,6 +12,7 @@ import { gameDay } from '@shared/world/horse-life.ts';
 import { L, esc, loc, memberName, txId } from './text.ts';
 import { HMARKET, listingOf } from '@shared/world/horse-market.ts';
 import { leadOf } from '@shared/world/horse-lead.ts';
+import { HCARE, healthOf, hoofOf } from '@shared/world/horse-care.ts';
 
 export interface StableUi {
   update(game: Game): void;
@@ -50,7 +51,8 @@ function horseLine(game: Game, h: HorseState): string {
   return `<b>${esc(horseName(id, lang))}</b> <small>${esc(ARCHETYPES[id.arch][lang])} · ${Math.floor(yrs)} ${L('г.', 'y')} · ${L(st[0], st[1])}</small>
     ${pg ? `<small class="tf-stable-skills" data-preg="1">🍼 ${L(`жеребёнок через ${foalIn} дн.`, `foal in ${foalIn} d`)}</small>` : ''}
     <small class="tf-stable-skills" data-skills="1">${L('скорость', 'speed')} ${pc(tr.speed)} · ${L('выносливость', 'stamina')} ${pc(tr.stamina)} · ${L('спокойствие', 'calm')} ${pc(tr.calm)}</small>
-    <span class="tf-stable-bars">${bar(L('еда', 'food'), c.food)}${bar(L('вода', 'water'), c.water)}${bar(L('уход', 'groom'), c.groom)}${bar(L('отдых', 'rest'), c.rest)}</span>`;
+    <span class="tf-stable-bars">${bar(L('еда', 'food'), c.food)}${bar(L('вода', 'water'), c.water)}${bar(L('уход', 'groom'), c.groom)}${bar(L('отдых', 'rest'), c.rest)}</span>
+    <span class="tf-stable-bars" data-health="1">${bar(L('здоровье', 'health'), healthOf(h) * 100)}${bar(L('копыта', 'hooves'), hoofOf(game.state, h.id))}</span>`;
 }
 
 export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi {
@@ -114,6 +116,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     const act = el.dataset.st!;
     if (act === 'x') return close();
     const g = getGame();
+    // H6a vet / farrier for your horse in this stable
+    if ((act === 'vet' || act === 'farrier') && el.dataset.id) g.command({ type: 'horseCare', horse: el.dataset.id, op: act });
     if (act === 'in' || act === 'out') g.command({ type: 'stable', op: act, horseId: el.dataset.id });
     // H5b: the whole string on your rope into free stalls, one fee each
     if (act === 'inall') for (const id of (el.dataset.ids ?? '').split(',').filter(Boolean)) g.command({ type: 'stable', op: 'in', horseId: id });
@@ -156,6 +160,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       [...ask].join(','),
       [...studAsk].join(','),
       leadOf(g.state).join(','),
+      inside.map((h) => `${Math.round(healthOf(h) * 20)}.${Math.round(hoofOf(g.state, h.id) / 5)}`).join(','),
       JSON.stringify(g.state.horseLife?.studs ?? []),
       JSON.stringify(g.state.horseLife?.preg?.map((p) => p.mare) ?? []),
       inside.map((h) => {
@@ -209,6 +214,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       rows.push(`<div class="tf-stable-row" data-stall="${i}" data-horse="${hidE}">${horseLine(g, h)}
         <em>${esc(owner ? memberName(g.state, owner) : '—')}</em>
         ${mine ? `<button type="button" data-st="out" data-id="${hidE}">${L('Вывести', 'Take out')}</button>` : ''}
+        ${mine && healthOf(h) < HCARE.vetBelow && (h.hp ?? 1) > 0 ? `<button type="button" data-st="vet" data-id="${hidE}">🩺 ${L('Ветеринар', 'Vet')} · ${HCARE.vetFee}</button>` : ''}
+        ${mine && hoofOf(g.state, h.id) < HCARE.farrierBelow ? `<button type="button" data-st="farrier" data-id="${hidE}">🔨 ${L('Кузнец', 'Farrier')} · ${HCARE.farrierFee}</button>` : ''}
         ${sale}${stud}</div>`);
     }
     const why =

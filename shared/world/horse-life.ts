@@ -76,6 +76,8 @@ export interface HorseLifeState {
   studs?: StudRec[];
   /** H5a horses each member leads on a rope, in order (shared/world/horse-lead.ts). */
   lead?: Record<string, string[]>;
+  /** H6a hoof condition 0..100 per horse (missing = 100; shared/world/horse-care.ts). */
+  hoof?: Record<string, number>;
 }
 
 export interface StudRec {
@@ -370,6 +372,14 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
       mk.push({ horse: x.horse, seller: x.seller, price: Math.round(x.price), stable: x.stable, at: typeof x.at === 'number' && Number.isFinite(x.at) ? x.at : 0 });
     }
     if (mk.length) out.market = mk;
+  }
+  const hf = (raw as { hoof?: unknown }).hoof;
+  if (hf && typeof hf === 'object') {
+    const hoof: Record<string, number> = {};
+    for (const [k, v] of Object.entries(hf as Record<string, unknown>)) {
+      if (k.length <= 80 && typeof v === 'number' && Number.isFinite(v)) hoof[k] = Math.max(0, Math.min(100, v));
+    }
+    if (Object.keys(hoof).length) out.hoof = hoof;
   }
   const ld = (raw as { lead?: unknown }).lead;
   if (ld && typeof ld === 'object') {
