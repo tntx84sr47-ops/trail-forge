@@ -7,6 +7,7 @@
 import type { Game } from '@shared/types.ts';
 import { jobQuote, jobView, sitesOf } from '@shared/production.ts';
 import { RECIPES } from '@shared/data.ts';
+import { plainTotal } from '@shared/inventory.ts'; // I-E7
 import { villageMarket } from '@shared/market.ts';
 import { chainHints, workshopWorth } from '@shared/workshop-worth.ts'; // IP4
 import { exchangeHubs } from '@shared/orderbook.ts';
@@ -50,6 +51,10 @@ const WS_CSS = `
 #tf-workshop .tf-ws-hubs button, #tf-workshop .tf-ws-go { min-height: 40px; padding: 2px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 600 13px Outfit, system-ui, sans-serif; }
 #tf-workshop .tf-ws-hubs button.on { background: rgba(158,194,122,.35); border-color: #9ec27a; }
 #tf-workshop .tf-ws-go { border-color: #f3d27a; color: #f3d27a; }
+#tf-workshop .tf-site-tools { margin: 6px 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#tf-workshop .tf-site-tools.worn { color: #ff9a8a; }
+#tf-workshop .tf-site-tools button { min-height: 40px; padding: 2px 12px; border-radius: 8px; border: 1px solid #e8bd68; background: rgba(232,189,104,.14); color: var(--ink, #eef3ea); font: 600 13px Outfit, system-ui, sans-serif; }
+#tf-workshop .tf-site-tools button:disabled { opacity: .5; }
 `;
 
 export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update(g: Game): void } {
@@ -123,6 +128,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
         );
     } else if (act === 'claim') g.command({ type: 'jobClaim', site: open, txId: tx } as never);
     else if (act === 'cancel') g.command({ type: 'jobCancel', id: el.dataset.id, txId: tx } as never);
+    else if (act === 'fix') g.command({ type: 'siteRepair', site: open, txId: tx } as never); // I-E7
     sig = '';
     render(g);
   });
@@ -140,7 +146,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
     const worth = workshopWorth(g.state, open, units, q.wage, hubSel, rid);
     const hints = q.reason === 'need' ? chainHints(g.state, q.inputs, q.have) : [];
-    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, L('ru', 'en')]);
+    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, L('ru', 'en')]);
     if (next === sig) return;
     sig = next;
     const kind = site.kind;
@@ -155,6 +161,17 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
         return `<button type="button" class="${s === open ? 'on' : ''}" data-ws="tab" data-id="${esc(s)}">${KIND[k]?.[0] ?? ''} ${esc(kindName(k))}</button>`;
       })
       .join('');
+    // I-E7: the workshop's tools — condition, what it does to speed, and a repair with your own wood + scrap
+    const tl = view.tools;
+    const fixCost = Object.entries(tl.repair);
+    const haveAll = fixCost.every(([k, n]) => plainTotal(g.state.inventory, k as never) >= n);
+    const toolsLine = `<p class="tf-site-tools${tl.cond < 60 ? ' worn' : ''}" data-ws-tools="${tl.cond}">🛠 ${L('Инструмент', 'Tools')} ${tl.cond}%${
+      tl.mul < 1 ? ` · ${L('скорость', 'speed')} ×${tl.mul.toFixed(2).replace(/0$/, '')}` : ` · ${L('полная скорость', 'full speed')}`
+    }${
+      fixCost.length
+        ? ` <button type="button" data-ws="fix" ${haveAll ? '' : 'disabled'}>🔧 ${L('Починить', 'Repair')}: ${fixCost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}</button>`
+        : ''
+    }</p>`;
     const crew = view.crew.length
       ? `<ul class="tf-site-crew">${view.crew.map((c) => `<li>${esc(PROF[c.profession] ? L(PROF[c.profession]![0], PROF[c.profession]![1]) : c.profession)} <small>×${c.speed}</small></li>`).join('')}</ul>`
       : `<p class="tf-site-note">${L('Ждём работников деревни…', 'Waiting for village workers…')}</p>`;
@@ -225,6 +242,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
         ${worthLine}${hintLine}
         <h4>${L('Бригада', 'Crew')}</h4>
         ${crew}
+        ${toolsLine}
         <h4>${L('Очередь', 'Queue')}</h4>
         ${jobs}
         <h4>${L('Ваш ящик', 'Your box')}</h4>
