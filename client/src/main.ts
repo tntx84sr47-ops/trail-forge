@@ -1542,7 +1542,7 @@ function frame(now: number) {
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
-  ambience.updateFrame(game, character.poser, dt);
+  ambience.updateFrame(game, character.poser, dt, fx.rain.value);
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt, game, character.poser, renderer.info.render.calls);
@@ -1694,6 +1694,7 @@ function frame(now: number) {
         nearWater: game.heightAt(sp.x, sp.z) < game.waterLevel + 4,
         stormBias: bias.stormBias,
         lanternWeek: bias.lanternWeek,
+        front: { rain: fx.rain.value, wind: weather.windCover, cloud: weather.cloudCover },
       });
       // G189: one-shot seasonal headline toast per browser session
       if (bias.headline && !sessionStorage.getItem('tf_seasonal_toast')) {
