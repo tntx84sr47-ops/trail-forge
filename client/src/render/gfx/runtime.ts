@@ -12,6 +12,7 @@ const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
 const coverDew={value:0};
 const coverSun={value:new THREE.Vector3(0,1,0)};
+const coverRain={value:0};
 const LAND_MARK='vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;';
 /** Preserve original shader hooks and uniforms; no monkey-patch to shared geometry. */
 export function installTerrainArt(terrain:THREE.Mesh):void {
@@ -71,6 +72,10 @@ export function installWaterArt(water:THREE.Group):void {
       float caustic=pow(1.0-min(a,b),6.0);
       float visibility=smoothstep(.03,.20,depth)*(1.0-smoothstep(.5,2.8,depth))*(1.0-smoothstep(25.0,80.0,dist))*uDay*(1.0-uRain);
       body+=vec3(.16,.20,.13)*caustic*visibility;
+      // Submerged sediment variation follows the world rather than the screen.
+      float sediment=wNoise(vW.xz*.65)*.65+wNoise(vW.xz*2.3)*.35;
+      float bottomVisible=(1.0-smoothstep(.3,2.6,depth))*(1.0-smoothstep(35.0,95.0,dist));
+      body=mix(body,body*mix(vec3(.82,.91,.85),vec3(1.04,1.02,.92),sediment),bottomVisible*.65);
     }
     body *= 0.22 + 0.78 * uDay;`)
  .replace('calm * 1.4;','calm * mix(1.4,.65,uTfArt);')
@@ -100,9 +105,9 @@ class GroundCover {
   const previous=m.onBeforeCompile,key=m.customProgramCacheKey();
   m.onBeforeCompile=function(shader,renderer){
    previous.call(this,shader,renderer);
-   shader.uniforms.tfCoverWet=fx.wet;shader.uniforms.tfCoverDay=fx.day;shader.uniforms.tfCoverDew=coverDew;shader.uniforms.tfCoverSun=coverSun;
+   shader.uniforms.tfCoverWet=fx.wet;shader.uniforms.tfCoverDay=fx.day;shader.uniforms.tfCoverDew=coverDew;shader.uniforms.tfCoverSun=coverSun;shader.uniforms.tfCoverRain=coverRain;
    shader.vertexShader='varying float tfCoverHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntfCoverHeight=position.y;');
-   shader.fragmentShader='varying float tfCoverHeight;\nuniform float tfCoverWet;\nuniform float tfCoverDay;\nuniform float tfCoverDew;\nuniform vec3 tfCoverSun;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   shader.fragmentShader='varying float tfCoverHeight;\nuniform float tfCoverWet;\nuniform float tfCoverDay;\nuniform float tfCoverDew;\nuniform vec3 tfCoverSun;\nuniform float tfCoverRain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
      float bladeTip=smoothstep(0.0,.38,tfCoverHeight);
      // Root occlusion gives clumps contact with the ground without another shadow pass.
      diffuseColor.rgb*=mix(.64,1.12,bladeTip);
@@ -115,10 +120,10 @@ class GroundCover {
      vec3 leafLight=normalize((viewMatrix*vec4(tfCoverSun,0.0)).xyz);
      float backlight=pow(max(0.0,-dot(normalize(vViewPosition),leafLight)),3.0);
      float thinLeaf=smoothstep(.10,.37,tfCoverHeight);
-     totalEmissiveRadiance+=diffuseColor.rgb*vec3(.85,1.0,.48)*(.14*backlight*thinLeaf*tfCoverDay);
+     totalEmissiveRadiance+=diffuseColor.rgb*vec3(.85,1.0,.48)*(.14*backlight*thinLeaf*tfCoverDay*(1.0-.45*tfCoverRain));
    `);
   };
-  m.customProgramCacheKey=()=>key+'|cover-root-ao-dew-transmission-v3';
+  m.customProgramCacheKey=()=>key+'|cover-root-ao-dew-transmission-v4';
   this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
@@ -187,6 +192,7 @@ export class GraphicsArt {
   const day=Math.max(0,Math.sin((c.game.state.timeOfDay-.25)*Math.PI*2)),night=1-Math.min(1,day/.1),t=art.common;
   // Retain original weather/flash/palette; adjust existing intensities, not replace weather.
   coverSun.value.copy(c.sky.sun.position).sub(c.sky.sun.target.position).normalize();
+  coverRain.value=THREE.MathUtils.clamp(fx.rain.value,0,1);
   const phase=c.game.state.timeOfDay;
   coverDew.value=(1-THREE.MathUtils.smoothstep(Math.abs(phase-.25),.025,.13))*(.45+.55*fx.wet.value);
   const daylight=THREE.MathUtils.smoothstep(day,0,.18);
