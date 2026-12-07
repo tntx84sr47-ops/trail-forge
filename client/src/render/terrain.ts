@@ -3,6 +3,7 @@ import type { Game } from '@shared/index.ts';
 import { attachGlbRocks } from './rocks.ts';
 import { fx } from './fx.ts';
 import { applyWind } from './wind.ts';
+import { applyCoverFade } from './gfx/cover-fade';
 import { SKY_GLSL, type SkyRig } from './sky.ts';
 import { texture } from '../assets/loader.ts';
 import { createHeightContext } from '@shared/terrain.ts';
@@ -916,6 +917,7 @@ export function createReeds(game: Game, count: number): THREE.Group {
   applyWind(stemMat, { height: 0.7, amp: 0.3 });
   applyWind(tipMat, { height: 1, amp: 0.3, flat: true });
   applyWind(leafMat, { height: 1.1, amp: 0.42 });
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') === '1') for (const mat of [stemMat, tipMat, leafMat]) applyCoverFade(mat, 'reeds');
   const stems = new THREE.InstancedMesh(stemGeo, stemMat, count);
   const tips = new THREE.InstancedMesh(tipGeo, tipMat, count);
   const leaves = new THREE.InstancedMesh(leafGeo, leafMat, count * 2);
@@ -1003,6 +1005,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const fernGeo = new THREE.ConeGeometry(0.35, 0.95, 5);
   const fernMat = new THREE.MeshStandardMaterial({ color: 0x3a7038, roughness: 1, flatShading: true });
   applyWind(fernMat, { height: 0.48, amp: 0.2 });
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') === '1') for (const mat of [bushMat, fernMat]) applyCoverFade(mat, 'undergrowth');
   const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernN);
   const dummy = new THREE.Object3D();
 
