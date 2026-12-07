@@ -11,6 +11,7 @@ import { spawnWorld2Animals, spawnWorld2Resources } from './world2-spawn.ts';
 import { tickQuests, onGameEvent as questOnEvent, emitSignal as questEmit, questCommand, ensureQuests } from './quests.ts';
 import { moveIn, moveOut, spillTo, migrateBuilds } from './container.ts';
 import { placeKit } from './blueprints.ts';
+import { upgradeBlock } from './block-upgrade.ts';
 import { aimCamera } from './aim.ts';
 import { can as rightsCan, logChange, isAccess, nearLandmark, tickLandmarks, markVillageLandmarks, LANDMARK_HP_MUL } from './rights.ts';
 import { tickMobs, hitMobAt } from './combat/mobs.ts';
@@ -2841,6 +2842,16 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.build.selected = null;
           state.build.pin = false;
           break;
+        case 'buildUpgrade': {
+          const result = upgradeBlock(state, cmd.uid, cmd.mat);
+          if (!result.ok) {
+            pending.push({ type: 'toast', key: result.reason === 'cost' ? 'toast.need' : result.reason === 'rights' ? 'toast.locked' : 'toast.cant_place' });
+            break;
+          }
+          const b = state.builds.find(x => x.uid === cmd.uid)!;
+          pending.push({ type: 'toast', key: 'toast.repaired' }, { type: 'fx', name: 'place', x: b.x, y: b.y, z: b.z });
+          break;
+        }
         case 'buildRepair': {
           const b = nearBuild(cmd.uid);
           if (!b || !rightsCan(state, state.activeId, 'repair', b)) {

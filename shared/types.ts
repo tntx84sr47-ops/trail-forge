@@ -36,6 +36,7 @@ export type GameCommand =
   /** G148: pin the ghost to a ground point (finger drag / tap) — Rust-like aim. */
   | { type: 'buildGhost'; x: number; z: number }
   | { type: 'buildRepair'; uid: string }
+  | { type: 'buildUpgrade'; uid: string; mat: BuildMat }
   | { type: 'buildDemolish'; uid: string }
   | { type: 'buildLock'; uid: string; on: boolean }
   | { type: 'buildToggle'; uid: string }
