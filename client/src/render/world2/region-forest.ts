@@ -10,6 +10,7 @@ import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { REGION_TREES, regionTreeAt, treeCtx, type TreeTemplate } from '@shared/world/region-trees.ts';
 import { regionAt } from '@shared/world2-spawn.ts';
+import { treeCull } from './sector-cull.ts';
 
 type Spec = { url: string; weight: number; scale: [number, number] };
 
@@ -37,12 +38,19 @@ export const WORLD2_TREES_MIN = 500;
 /** And at most this many (impostor update cost, memory). */
 export const WORLD2_TREES_MAX = 1400;
 const CAMP_RING_M = 160;
+/** Tree draw distance where there are no impostors (v2 Low, battery saver): the far groves are left to the fog. */
+export const LOW_TREES_M = 260;
 /** Play area half extent for the rest (the v2 map's walkable square). */
 const SPREAD = 1060;
 
 /** v2 Moontrail: the five templates for the decorative forest; null = not a v2 Moontrail world (old behaviour). */
 export function world2ForestSpecs(game: Game): Spec[] | null {
-  if (game.state.worldV !== 2 || game.state.mapId === 'florida') return null;
+  if (game.state.worldV !== 2 || game.state.mapId === 'florida') {
+    treeCull.maxDist = null;
+    return null;
+  }
+  // no impostors on Low / battery saver (render/quality.ts): full-mesh trees stop at LOW_TREES_M (read live: quality can change)
+  treeCull.maxDist = () => (game.state.quality === 'low' || game.state.batterySaver ? LOW_TREES_M : Infinity);
   return Object.values(SPEC);
 }
 
