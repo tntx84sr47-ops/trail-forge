@@ -55,7 +55,7 @@ export interface Tactic {
   /** Attack window length (s), default 0.35. */
   attackDur?: number;
   /** Every tick of the attack window. */
-  attackStep?(c: TacCtx): 'stagger' | void;
+  attackStep?(c: TacCtx): 'stagger' | 'rammed' | void;
   /** The telegraph just ended (the attack lands now). */
   onStrike?(c: TacCtx): void;
   /** The attack landed on this player. */
@@ -127,7 +127,12 @@ function seek(c: TacCtx, at: { x: number; z: number } | null, reach: number, wor
 const sees = (c: TacCtx) => c.awake.some((p) => hyp(p.pos.x, p.pos.z, c.m.x, c.m.z) < c.def.sight * 0.7);
 
 /** Dash along the aim line during the attack window; a tree at the end = stunned. */
-function rush(c: TacCtx, dist: number, trees: boolean): 'stagger' | void {
+/** K4: a boar that rams a person who stood their ground stops at the body and reels this long (s); a tree stuns 3 s. */
+export const RAM_STAGGER = 1;
+/** K4: the boar's body (m) plus a person's, plus a hand's breadth: closer than this ahead of it = it hit the person. */
+const RAM_REACH = 0.5 + 0.35 + 0.05;
+
+function rush(c: TacCtx, dist: number, trees: boolean): 'stagger' | 'rammed' | void {
   const aim = c.m.aim;
   if (!aim) return;
   const yaw = c.m.yaw;
@@ -143,6 +148,18 @@ function rush(c: TacCtx, dist: number, trees: boolean): 'stagger' | void {
     mk(c.m).dash = 0;
     ev(c, c.m, 'stunned');
     return 'stagger';
+  }
+  // K4: a charging boar (the tree-stunned rush) that meets a person still in its line hit something solid too
+  if (trees) {
+    for (const p of c.awake) {
+      const dx = p.pos.x - c.m.x;
+      const dz = p.pos.z - c.m.z;
+      if (Math.hypot(dx, dz) < RAM_REACH && dx * Math.sin(yaw) + dz * Math.cos(yaw) > 0) {
+        mk(c.m).dash = 0;
+        ev(c, c.m, 'rammed');
+        return 'rammed';
+      }
+    }
   }
 }
 
