@@ -74,3 +74,26 @@ export function regionalLightning(seed:number,seconds:number,wet:boolean){
   const a=random(seed,bucket,14)*Math.PI*2,r=Math.sqrt(random(seed,bucket,15))*f.radius*.65;
   return {bucket,x:f.x+Math.cos(a)*r,z:f.z+Math.sin(a)*r};
 }
+
+/** Distance-weighted forecast along a route at constant assumed speed.
+ * No route changes, costs or gameplay effects. Sample at most 128 intervals.
+ */
+export function routeWeatherForecast(seed:number,seconds:number,wet:boolean,points:readonly {x:number;z:number}[],speed=3.4){
+  if(points.length<2||!Number.isFinite(speed)||speed<=0||!Number.isFinite(seconds)||points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z)))return null;
+  const lengths:number[]=[];let distance=0;
+  for(let i=1;i<points.length;i++){distance+=Math.hypot(points[i]!.x-points[i-1]!.x,points[i]!.z-points[i-1]!.z);lengths.push(distance);}
+  if(distance<=0)return null;
+  const samples=Math.min(128,Math.max(1,Math.ceil(distance/25)));
+  let rainShare=0,stormShare=0,peakRain=0,segment=0;
+  for(let i=0;i<samples;i++){
+    const d=distance*(i+.5)/samples;
+    while(segment<lengths.length-1&&lengths[segment]!<d)segment++;
+    const a=points[segment]!,b=points[segment+1]!,start=segment?lengths[segment-1]!:0;
+    const fraction=(d-start)/Math.max(.000001,lengths[segment]!-start);
+    const sample=sampleRegionalWeather(regionalFronts(seed,seconds+d/speed,wet),a.x+(b.x-a.x)*fraction,a.z+(b.z-a.z)*fraction);
+    if(sample.rain>.12)rainShare+=1/samples;
+    if(sample.kind==='storm')stormShare+=1/samples;
+    peakRain=Math.max(peakRain,sample.rain);
+  }
+  return {distance,travelSeconds:distance/speed,rainShare:clamp(rainShare),stormShare:clamp(stormShare),peakRain};
+}
