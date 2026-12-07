@@ -43,6 +43,14 @@ test('P0-2: Tinnik\'s first finish drops his reward on the ground; walking over 
     tf.command({ type: 'look', yaw: Math.PI / 2, pitch: -0.15 });
   });
   await page.waitForFunction(() => !(document.getElementById('b1Strike') as HTMLButtonElement).hidden, null, { timeout: 10_000 });
+  // every toast as it appears (each lives 3 s; the step back + screenshot can outlast that on a slow machine)
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__toasts = [];
+    new MutationObserver((ms) => {
+      for (const m of ms) for (const n of m.addedNodes) w.__toasts.push((n as HTMLElement).textContent ?? '');
+    }).observe(document.getElementById('toastStack')!, { childList: true });
+  });
   const inv0 = await page.evaluate(() => (window as any).__tf.state.inventory.length as number);
   await tap(cdp, await centerOf(page, '#b1Strike'));
   await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.some((b: any) => b.id === 'boss_tinnik' && b.mode === 'defeated'), null, { timeout: 5_000 });
@@ -63,7 +71,7 @@ test('P0-2: Tinnik\'s first finish drops his reward on the ground; walking over 
     return;
   }
   const piles = await page.evaluate(() => ((window as any).__tf.state.drops ?? []).filter((d: any) => d.id.startsWith('bp')).map((d: any) => ({ x: d.x, z: d.z, item: d.item, uid: d.row?.uid ?? '' })));
-  const toasts = await page.evaluate(() => Array.from(document.querySelectorAll('.toast-item')).map((e) => e.textContent ?? ''));
+  const toasts = await page.evaluate(() => (window as any).__toasts as string[]);
   console.log('P0-2 piles', JSON.stringify(piles), 'toasts', JSON.stringify(toasts));
   expect(piles.length).toBeGreaterThanOrEqual(2);
   expect(piles.filter((p: any) => p.uid).length).toBe(1);
