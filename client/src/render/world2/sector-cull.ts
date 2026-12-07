@@ -17,6 +17,10 @@ export interface CullOpts {
   maxDist: number;
   /** Extra radius per instance (crown size). */
   pad: number;
+  /** W12: cells whose nearest edge is farther than this draw only every second instance (unset = never)... */
+  thinDist?: number;
+  /** ...and farther than this, every third. */
+  thin3Dist?: number;
 }
 
 /** Per group name; unknown groups are not culled. */
@@ -32,8 +36,10 @@ export const CULL_BY_GROUP: Record<string, CullOpts> = {
  * (render/quality.ts treeNear = Infinity) while the v2 region forest spans 2.2 km, so every tree in the frustum was a full
  * mesh to the horizon (W11: 358k tris p50 on Low). region-forest.ts sets this for v2 worlds.
  */
-export const treeCull: { maxDist: (() => number) | null } = { maxDist: null };
+export const treeCull: { maxDist: (() => number) | null; thinDist: (() => number) | null } = { maxDist: null, thinDist: null };
 const treeOpts: CullOpts = { ...CULL_BY_GROUP.trees! };
+/** The every-third band starts at this many times treeCull.thinDist. */
+const THIN3_MUL = 2.5;
 if (typeof window !== 'undefined') (window as unknown as { __tfTreeCull: typeof treeCull }).__tfTreeCull = treeCull; // debug / e2e
 
 /**
@@ -136,8 +142,10 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
       vis.push(c);
       continue;
     }
-    if (o.maxDist < Infinity && tmp.copy(s.center).sub(cam).setY(0).length() - s.radius > o.maxDist) continue;
-    if (frustum.intersectsSphere(s)) vis.push(c);
+    const edge = tmp.copy(s.center).sub(cam).setY(0).length() - s.radius;
+    if (edge > o.maxDist) continue;
+    // stored as c * 4 + stride (1 = every instance, 2 / 3 = thinned), so the key changes when a cell crosses a band
+    if (frustum.intersectsSphere(s)) vis.push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
   }
   cullStats.cells += st.cells.length;
   cullStats.visibleCells += vis.length;
@@ -147,9 +155,20 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
     const arr = mesh.instanceMatrix.array as Float32Array;
     const colors = mesh.instanceColor ? (mesh.instanceColor.array as Float32Array) : null;
     let w = 0;
-    for (const c of vis) {
-      const cell = st.cells[c]!;
+    for (const v of vis) {
+      const cell = st.cells[v >> 2]!;
+      const stride = v & 3;
       const take = density >= 1 ? cell.n : Math.ceil(cell.n * density);
+      if (stride > 1) {
+        // far and thinned: every second / third instance, so a grove keeps its outline (not its first half)
+        for (let i = 0; i < take; i += stride) {
+          const j = cell.start + i;
+          arr.set(st.src.subarray(j * 16, j * 16 + 16), w * 16);
+          if (colors && st.srcColor) colors.set(st.srcColor.subarray(j * 3, j * 3 + 3), w * 3);
+          w++;
+        }
+        continue;
+      }
       arr.set(st.src.subarray(cell.start * 16, (cell.start + take) * 16), w * 16);
       if (colors && st.srcColor) colors.set(st.srcColor.subarray(cell.start * 3, (cell.start + take) * 3), w * 3);
       w += take;
@@ -181,8 +200,11 @@ export function cullVegetation(camera: THREE.Camera, roots: readonly THREE.Objec
   for (const root of roots) {
     let o = CULL_BY_GROUP[root.name];
     if (!o) continue;
-    if (root.name === 'trees' && treeCull.maxDist) {
-      treeOpts.maxDist = treeCull.maxDist();
+    if (root.name === 'trees' && (treeCull.maxDist || treeCull.thinDist)) {
+      treeOpts.maxDist = treeCull.maxDist?.() ?? CULL_BY_GROUP.trees!.maxDist;
+      const thin = treeCull.thinDist?.() ?? Infinity;
+      treeOpts.thinDist = thin < Infinity ? thin : undefined;
+      treeOpts.thin3Dist = thin < Infinity ? thin * THIN3_MUL : undefined;
       o = treeOpts;
     }
     root.traverse((obj) => {

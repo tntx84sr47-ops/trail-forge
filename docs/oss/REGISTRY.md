@@ -227,3 +227,4 @@
 | 2026-12-07 | WORLD | v2 tree culling on Low | three.js BatchedMesh (per-instance frustum culling) | MIT | 0 (in three) | READ | could replace sector-cull for trees; needs three r166+ and a rig/impostor check first |
 | 2026-12-07 | LEAD | suggestions tracker | GitHub Issues + Projects (REST) | GitHub ToS | 0 KB | READ | readable on the owner's phone; but lanes are file-based, gh GraphQL is blocked in sessions and 2k issues is noise — keep TSV board, export the P0/ASK lists to issues later if Viktor wants |
 | 2026-12-07 | LEAD | suggestions dedupe | string-similarity / fuse.js (npm) | MIT / Apache-2.0 | 6–25 KB | REJECT | token Jaccard in 5 lines does the merge; no dependency for a dev script |
+| 2026-12-07 | WORLD | W12 Low tree thinning | three.js BatchedMesh + per-instance LOD (r159+) | MIT | 0 (in three) | READ | same effect as the cell stride; more code and a rig/impostor check; keep the stride |
