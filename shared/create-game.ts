@@ -2844,7 +2844,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'buildUpgrade': {
           const result = upgradeBlock(state, cmd.uid, cmd.mat);
-          if (!result.ok) {
+          if ('reason' in result) { // LEAD #366: `!result.ok` does not narrow here (root tsconfig is not strictNullChecks)
             pending.push({ type: 'toast', key: result.reason === 'cost' ? 'toast.need' : result.reason === 'rights' ? 'toast.locked' : 'toast.cant_place' });
             break;
           }
