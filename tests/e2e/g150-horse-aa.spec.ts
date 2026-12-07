@@ -27,6 +27,12 @@ test('G150: ArcheAge horse bar summon mount dash', async () => {
   await page.goto(APP + '?gpu=1', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
   await page.waitForTimeout(600);
+  // LEAD: a fresh game starts the tamed horse with ~0.3 game-seconds of dash cooldown; SwiftShader runs game time at 0.02-0.1x
+  // wall time, so wait for the cooldown instead of racing it (was a ~50 % flake: "mount + dash" saw dashing=false).
+  await page.waitForFunction(() => {
+    const h = (window as any).__tf.state.horses.find((x: { tamed: boolean }) => x.tamed);
+    return !!h && (h.dashCd ?? 0) <= 0;
+  }, null, { timeout: 60_000 });
 
   const ui = await page.evaluate(async () => {
     const gate = document.getElementById('rotateGate');
