@@ -66,6 +66,7 @@ function canSell(state: GameState, h: HorseState): HorseMarketResult | null {
   if (h.mounted) return 'busy';
   if (horseStage(horseAgeYears(state, id)) === 'foal') return 'young';
   if (pregnancyOf(state, h.id)) return 'busy';
+  if (state.horseLife?.retired?.[h.id]) return 'busy'; // H6b: a retired horse is never sold
   return null;
 }
 
@@ -167,7 +168,7 @@ export function horseStud(state: GameState, events: GameEvent[], cmd: Extract<Ho
     toast(events, 'toast.hmarket_stud_off');
     return 'ok';
   }
-  if (id.sex !== 'stallion' || horseStage(horseAgeYears(state, id)) !== 'adult') {
+  if (id.sex !== 'stallion' || horseStage(horseAgeYears(state, id)) !== 'adult' || life.retired?.[h.id]) {
     toast(events, 'toast.horse_breed_age');
     return 'young';
   }

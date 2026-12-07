@@ -162,6 +162,7 @@ export type GameCommand =
   | import('./world/horse-market.ts').HorseMarketCommand // ==== WORLD ==== WQ3 H4a horse market
   | import('./world/horse-lead.ts').HorseLeadCommand // ==== WORLD ==== WQ3 H5a
   | import('./world/horse-care.ts').HorseCareCommand // ==== WORLD ==== WQ3 H6a
+  | import('./world/horse-retire.ts').HorseRetireCommand // ==== WORLD ==== WQ3 H6b
   ;
 
 export type PanelId =

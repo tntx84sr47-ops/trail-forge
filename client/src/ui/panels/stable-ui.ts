@@ -13,6 +13,7 @@ import { L, esc, loc, memberName, txId } from './text.ts';
 import { HMARKET, listingOf } from '@shared/world/horse-market.ts';
 import { leadOf } from '@shared/world/horse-lead.ts';
 import { HCARE, healthOf, hoofOf } from '@shared/world/horse-care.ts';
+import { pastureHorses } from '@shared/world/horse-retire.ts';
 
 export interface StableUi {
   update(game: Game): void;
@@ -116,6 +117,8 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
     const act = el.dataset.st!;
     if (act === 'x') return close();
     const g = getGame();
+    // H6b retire a senior to the pasture / bring it home
+    if ((act === 'retire' || act === 'home') && el.dataset.id) g.command({ type: 'horseRetire', horse: el.dataset.id, on: act === 'retire' });
     // H6a vet / farrier for your horse in this stable
     if ((act === 'vet' || act === 'farrier') && el.dataset.id) g.command({ type: 'horseCare', horse: el.dataset.id, op: act });
     if (act === 'in' || act === 'out') g.command({ type: 'stable', op: act, horseId: el.dataset.id });
@@ -160,6 +163,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       [...ask].join(','),
       [...studAsk].join(','),
       leadOf(g.state).join(','),
+      JSON.stringify(g.state.horseLife?.retired ?? {}),
       inside.map((h) => `${Math.round(healthOf(h) * 20)}.${Math.round(hoofOf(g.state, h.id) / 5)}`).join(','),
       JSON.stringify(g.state.horseLife?.studs ?? []),
       JSON.stringify(g.state.horseLife?.preg?.map((p) => p.mare) ?? []),
@@ -214,6 +218,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       rows.push(`<div class="tf-stable-row" data-stall="${i}" data-horse="${hidE}">${horseLine(g, h)}
         <em>${esc(owner ? memberName(g.state, owner) : '—')}</em>
         ${mine ? `<button type="button" data-st="out" data-id="${hidE}">${L('Вывести', 'Take out')}</button>` : ''}
+        ${mine && horseStage(horseAgeYears(g.state, hId)) === 'senior' ? `<button type="button" data-st="retire" data-id="${hidE}">🌾 ${L('На пенсию', 'Retire')}</button>` : ''}
         ${mine && healthOf(h) < HCARE.vetBelow && (h.hp ?? 1) > 0 ? `<button type="button" data-st="vet" data-id="${hidE}">🩺 ${L('Ветеринар', 'Vet')} · ${HCARE.vetFee}</button>` : ''}
         ${mine && hoofOf(g.state, h.id) < HCARE.farrierBelow ? `<button type="button" data-st="farrier" data-id="${hidE}">🔨 ${L('Кузнец', 'Farrier')} · ${HCARE.farrierFee}</button>` : ''}
         ${sale}${stud}</div>`);
@@ -265,6 +270,19 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
       roped.length > 1
         ? `<button type="button" class="tf-site-go" data-st="inall" data-ids="${esc(roped.map((h) => h.id).join(','))}" ${allBlock ? 'disabled' : ''}>${L('Завести всех', 'Lead all in')} (${roped.length}) · ${STABLE.fee * roped.length} ${L('монет', 'coins')}${allBlock ? ` (${allBlock})` : ''}</button>`
         : '';
+    // H6b the pasture beside this stable: retired horses (anyone's), Bring home for yours
+    const pasture = pastureHorses(g.state, s);
+    const pastureHtml = pasture.length
+      ? `<h4>🌾 ${L('Пастбище (на пенсии)', 'Pasture (retired)')}</h4>` +
+        pasture
+          .map((h) => {
+            const o = horseIdentity(g.state, h).owner;
+            return `<div class="tf-stable-row" data-pasture="${esc(h.id)}">${horseLine(g, h)}<em>${esc(o ? memberName(g.state, o) : '—')}</em>${
+              o === me ? `<button type="button" data-st="home" data-id="${esc(h.id)}">${L('Забрать домой', 'Bring home')}</button>` : ''
+            }</div>`;
+          })
+          .join('')
+      : '';
     const candLine = cand
       ? `<div class="tf-stable-row" data-cand="${esc(cand.id)}">${horseLine(g, cand)}</div>`
       : `<p class="tf-site-muted">${L('Приведи свою лошадь к воротам (до 14 м).', 'Bring your horse to the gate (within 14 m).')}</p>`;
@@ -279,6 +297,7 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
         <h4>${L('Стойла', 'Stalls')}</h4>
         ${rows.join('')}
         ${breedHtml}
+        ${pastureHtml}
         <h4>${L('Твоя лошадь рядом', 'Your horse nearby')}</h4>
         ${candLine}
       </div>

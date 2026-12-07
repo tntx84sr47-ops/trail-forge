@@ -146,7 +146,7 @@ export function leadCandidate(state: GameState, _s: StableRec, horseId?: string)
   const ids = horseLife(state).ids;
   return (
     state.horses
-      .filter((h) => (horseId === undefined || h.id === horseId) && h.tamed && horseIdentity(state, h).owner === me && !ids[h.id]!.stable && h.summoned !== false)
+      .filter((h) => (horseId === undefined || h.id === horseId) && h.tamed && horseIdentity(state, h).owner === me && !ids[h.id]!.stable && h.summoned !== false && !state.horseLife?.retired?.[h.id])
       .map((h) => ({ h, d: Math.hypot(h.x - p.x, h.z - p.z) }))
       .filter((x) => x.d <= STABLE.leadR)
       .sort((a, b) => a.d - b.d)[0]?.h ?? null
