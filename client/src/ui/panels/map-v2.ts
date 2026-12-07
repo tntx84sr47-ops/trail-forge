@@ -274,6 +274,17 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fill();
       ctx.stroke();
     }
+    // WQ4 A6: places a traveller told you about, not found yet — a '?' (discovered = rumour:<id>)
+    const heard = new Set((st.discovered ?? []).filter((d) => d.startsWith('rumour:')).map((d) => d.slice(7)));
+    ctx.font = `800 ${Math.round(side / 24)}px system-ui`;
+    for (const p of w.poi) {
+      if (!heard.has(p.id) || found.has(p.id)) continue;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f6ecd2';
+      ctx.strokeText('?', X(p.x), Z(p.z) + side / 90);
+      ctx.fillStyle = '#8a3b12';
+      ctx.fillText('?', X(p.x), Z(p.z) + side / 90);
+    }
     ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
     for (const v of w.villages) {
       const x = X(v.x);
@@ -311,7 +322,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const { dpr, side, X, Z } = geo;
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}`;
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}`; // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -319,6 +330,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       canvas.dataset.staticMs = (performance.now() - s0).toFixed(2);
     }
     canvas.dataset.found = String(found.size);
+    canvas.dataset.heard = String((st.discovered ?? []).filter((d) => d.startsWith('rumour:') && !found.has(d.slice(7))).length); // WQ4 A6
     canvas.dataset.lang = getLocale();
     if (canvas.width !== base.width) {
       canvas.style.width = canvas.style.height = `${side}px`;
