@@ -209,3 +209,4 @@
 | 2026-12-07 | ITEMS | I-E8 fed crews | none: one food≥1 check on the WORLD village stock inside the existing job engine (no needs/utility-AI library needed) | — | 0 | READ | no dependency |
 | 2026-12-07 | COMBAT | K12 fight perf (instancing, effect caps) | three.js InstancedMesh / BatchedMesh (already in use: creature batches, boss stations) | MIT | 0 | READ | nothing to adopt: creatures are already instanced, combat layers add 3–8 draws; every fight scene is under the 150-draw phone budget |
 | 2026-12-07 | ITEMS | I-E10 smith repair for coins | none: the existing item price table (economy.ts itemPrice) × a fee on the I-E7 repair command | — | 0 | READ | no dependency |
+| 2026-12-07 | WORLD | T-33 T33a region finds | (none: 36 data points + pure survey; the pack data is ChatGPT's) | — | 0 | READ | no library fits better than 150 lines of own code |

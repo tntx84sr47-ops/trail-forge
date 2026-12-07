@@ -1,0 +1,367 @@
+{
+  "version": 2,
+  "id": "forest",
+  "centre": [
+    -320,
+    -255
+  ],
+  "village": "forest",
+  "identity": "Старые деревья, лесорубные дворы, мшистые валуны, тесные тропы и внезапные поляны.",
+  "en": "Ancient timber, work yards, mossed boulders, enclosed trails and sudden clearings.",
+  "ru": "Старые деревья, лесорубные дворы, мшистые валуны, тесные тропы и внезапные поляны.",
+  "cover": [
+    "fern",
+    "moss",
+    "needle_litter",
+    "roots"
+  ],
+  "trees": [
+    "pine",
+    "spruce",
+    "birch",
+    "fallen_oak"
+  ],
+  "props": [
+    "sawhorse",
+    "log_stack",
+    "resin_pot",
+    "wooden_waymarker",
+    "rain_shelter"
+  ],
+  "bed": [
+    "wind",
+    "birds",
+    "night"
+  ],
+  "music": "music-pad-focus",
+  "weather": {
+    "clear": 46,
+    "rain": 30,
+    "storm": 7,
+    "fog": 17
+  },
+  "fauna": {
+    "day": [
+      "deer",
+      "boar",
+      "rabbit",
+      "bird"
+    ],
+    "night": [
+      "wolf",
+      "fox",
+      "boar"
+    ]
+  },
+  "resources": [
+    "tree",
+    "fiber",
+    "stone"
+  ],
+  "views": [
+    "dark trunks frame sawmill",
+    "root ravine opens to fern pool"
+  ],
+  "landmark": "sawmill and giant old pine",
+  "safe": "work yard and artisan market",
+  "styles": [
+    "log_lodge",
+    "frame_workshop",
+    "root_stone"
+  ],
+  "assetStatus": "Building kit IDs checked against T-31 delivered manifest; ground cover/tree/prop labels remain art semantics until mapped to verified asset paths. No scene spawn is enabled by this file.",
+  "spawnPolicy": {
+    "safeZoneExclude": true,
+    "bossArenaExclude": true,
+    "waterAndSlopeValidation": true,
+    "nightHostileOnlyOutsideSafeZone": true,
+    "protectedPhotoOnly": []
+  },
+  "discoveries": [
+    {
+      "id": "pine_arch",
+      "x": -140,
+      "z": -130,
+      "radius": 8,
+      "ru": "Два ствола образуют естественные ворота в бор.",
+      "en": "Two trunks form a natural gateway into the wood.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "saveliy_bench",
+      "x": -330,
+      "z": -250,
+      "radius": 8,
+      "ru": "На верстаке осталась незаконченная деревянная птица.",
+      "en": "An unfinished wooden bird rests on the bench.",
+      "action": "vignette",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "resin_tree",
+      "x": -390,
+      "z": -315,
+      "radius": 8,
+      "ru": "Смоляные потёки подсказывают, как дерево залечивает раны.",
+      "en": "Resin trails show how a tree heals its wounds.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "woodpecker_log",
+      "x": -435,
+      "z": -285,
+      "radius": 8,
+      "ru": "У поваленного ствола прислушайся к дятлу.",
+      "en": "Listen for the woodpecker beside the fallen log.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "stormfallen_oak",
+      "x": -475,
+      "z": -75,
+      "radius": 8,
+      "ru": "Корни дуба сохранили следы давней бури.",
+      "en": "The oak roots preserve the marks of an old storm.",
+      "action": "inspect",
+      "claimPolicy": "once_per_world",
+      "reward": [
+        {
+          "id": "wood",
+          "qty": 1
+        }
+      ],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "fern_pool",
+      "x": -260,
+      "z": -360,
+      "radius": 8,
+      "ru": "В тёмной воде отражается просвет в кронах.",
+      "en": "A gap in the canopy reflects in the dark pool.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "old_carpenter_stones",
+      "x": -410,
+      "z": -190,
+      "radius": 8,
+      "ru": "На камнях видны метки прежней мастерской.",
+      "en": "Carpenters' marks remain on the old stones.",
+      "action": "inspect",
+      "claimPolicy": "once_per_world",
+      "reward": [
+        {
+          "id": "stone",
+          "qty": 1
+        }
+      ],
+      "placement": "survey_before_activation",
+      "chapter": null
+    }
+  ],
+  "status": "review_candidate",
+  "market": {
+    "source": "data/villages.json + data/economy.json + shared/market.ts; advisory, never override live stock or quotes",
+    "stock": {
+      "wood": {
+        "baseValue": 1,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "stone": {
+        "baseValue": 1.2,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "fiber": {
+        "baseValue": 0.9,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "food": {
+        "baseValue": 1.5,
+        "stockMultiplier": 0.5,
+        "role": "deficit"
+      },
+      "hide": {
+        "baseValue": 2,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "tools": {
+        "baseValue": 6,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "goods": {
+        "baseValue": 4,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      }
+    },
+    "craftSpecialties": [
+      "plank",
+      "rope"
+    ],
+    "craftInputs": [
+      "ingot"
+    ],
+    "specialties": [
+      "wood",
+      "goods"
+    ],
+    "deficits": [
+      "food"
+    ]
+  },
+  "coverPalette": [
+    {
+      "id": "fern",
+      "color": "#4d653d",
+      "weight": 40
+    },
+    {
+      "id": "moss",
+      "color": "#52643c",
+      "weight": 30
+    },
+    {
+      "id": "needle_litter",
+      "color": "#645442",
+      "weight": 20
+    },
+    {
+      "id": "roots",
+      "color": "#796c52",
+      "weight": 10
+    }
+  ],
+  "faunaWeights": {
+    "day": [
+      {
+        "id": "deer",
+        "weight": 4,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "boar",
+        "weight": 3,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "rabbit",
+        "weight": 2,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "bird",
+        "weight": 1,
+        "habitat": "air_or_perch",
+        "protected": false,
+        "photoOnly": false
+      }
+    ],
+    "night": [
+      {
+        "id": "wolf",
+        "weight": 3,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "fox",
+        "weight": 2,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "boar",
+        "weight": 1,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      }
+    ]
+  },
+  "resourceWeights": [
+    {
+      "id": "tree",
+      "weight": 45
+    },
+    {
+      "id": "fiber",
+      "weight": 35
+    },
+    {
+      "id": "stone",
+      "weight": 20
+    }
+  ],
+  "buildingKits": {
+    "dependency": "T-31 world-kits candidate (merge first)",
+    "ids": [
+      "forest:log_lodge:house",
+      "forest:log_lodge:barn",
+      "forest:log_lodge:mill",
+      "forest:log_lodge:forge",
+      "forest:log_lodge:dock",
+      "forest:log_lodge:watchtower",
+      "forest:log_lodge:shrine",
+      "forest:frame_workshop:house",
+      "forest:frame_workshop:barn",
+      "forest:frame_workshop:mill",
+      "forest:frame_workshop:forge",
+      "forest:frame_workshop:dock",
+      "forest:frame_workshop:watchtower",
+      "forest:frame_workshop:shrine",
+      "forest:root_stone:house",
+      "forest:root_stone:barn",
+      "forest:root_stone:mill",
+      "forest:root_stone:forge",
+      "forest:root_stone:dock",
+      "forest:root_stone:watchtower",
+      "forest:root_stone:shrine"
+    ],
+    "styleIds": [
+      "log_lodge",
+      "frame_workshop",
+      "root_stone"
+    ]
+  },
+  "budgets": {
+    "maxNearStaticKitInstances": 18,
+    "maxNearKitTriangles": 30000,
+    "maxCosmeticPropsPer128mCell": 24,
+    "maxVisualFaunaPer128mCell": 12,
+    "notes": "proposed renderer budgets, not authoritative spawn cap; measure on phone, do not multiply every cell by these caps"
+  }
+}
