@@ -47,11 +47,12 @@ test('G138: pack cancel button and sheet not clipped', async () => {
     st.coins = 500;
     st.labor.points = 50;
     from.stock.fiber = 40;
-    to.stock.coins = 8;
+    to.stock.coins = 500; // LEAD: packBuy now needs a destination that can pay (G141); drain it after the purchase
     st.player.position.x = from.center.x;
     st.player.position.z = from.center.z;
     st.player.position.y = tf.game.heightAt(from.center.x, from.center.z) + 1;
     tf.command({ type: 'packBuy', villageId: from.id, key: 'fiber', txId: 'e2e-pack' });
+    to.stock.coins = 8; // the haul is bought; the destination is now short of coins (the "no coins" note)
     st.player.position.x = to.center.x;
     st.player.position.z = to.center.z;
     st.player.position.y = tf.game.heightAt(to.center.x, to.center.z) + 1;
