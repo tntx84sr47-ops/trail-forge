@@ -34,3 +34,6 @@ Others: write the feature as a separate module with an exported `registerXxx()` 
 - World/terrain: `shared/terrain.ts`, `data/terrain-v2.json`, `data/world-map.json` (lead; ChatGPT proposes changes as docs).
 - Combat: mobs/bosses data in `data/mobs.json`, `data/bosses.json` — edits by patch to lead.
 - Graphics: ChatGPT's `render/gfx/**` is opt-in (`?gfx=1`) until the lead accepts it; nobody else edits shaders in `render/wind.ts`.
+
+## Loans (2026-12-07, LEAD)
+- WORLD (claude3) may edit `client/src/world/resources.ts` and `client/src/render/starter-shelter.ts` (and signpost drawing) during QUEUE-WORLD-4 (W10 leftovers). Back to unowned after the stage.

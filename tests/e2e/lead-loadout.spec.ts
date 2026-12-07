@@ -93,33 +93,25 @@ test('loadout flow: better items are highlighted (no chip); tap equips; low-ston
   await expect(page.locator('.cell.better').first()).toBeVisible();
   await expect(page.locator('[data-ld-only]')).toBeVisible();
   await page.screenshot({ path: 'docs/shots/lead-loadout-chip-956x440.png' });
-  await chip.click();
-  await page.waitForTimeout(600);
-  let r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex], eq: s.inventory.find((i: any) => i.uid === 's1')?.eq }; });
-  expect(r).toEqual({ hand: 'sling', eq: 1 });
-  await expect(chip).toBeHidden();
-
-  // a better bow arrives: nothing swaps by itself, the chip offers it
-  await page.evaluate(() => (window as any).__tf.state.inventory.push({ id: 'bow', qty: 1, uid: 'b1', g: 3, dur: 150 }));
-  await page.waitForTimeout(1200);
-  r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex] } as any; });
-  expect(r.hand).toBe('sling');
-  await expect(chip).toBeVisible();
-  // aiming hides it (a swap never happens under the thumb)
-  await page.evaluate(() => { (window as any).__tf.state.player.aiming = true; });
-  await page.waitForTimeout(600);
-  await expect(chip).toBeHidden();
-  await page.evaluate(() => { (window as any).__tf.state.player.aiming = false; });
-  await page.waitForTimeout(900);
-  await expect(chip).toBeVisible();
-  await chip.click();
-  // equip the sling through the Ranged slot menu
+  // tap the Ranged slot -> "best" equips the better sling (nothing swaps by itself)
   await page.click('[data-ld="ranged"]');
   await page.waitForTimeout(400);
   await page.click('[data-ld-best="ranged"]');
   await page.waitForTimeout(500);
-  r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex], eq: s.inventory.find((i: any) => i.uid === 's1')?.eq }; });
+  let r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex], eq: s.inventory.find((i: any) => i.uid === 's1')?.eq }; });
   expect(r.eq).toBe(1);
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
+
+  // a better bow arrives: nothing swaps by itself, the bag shows the green dot and the cell is highlighted
+  const handBefore = await page.evaluate(() => { const s = (window as any).__tf.state; return s.hotbar[s.hotbarIndex]; });
+  await page.evaluate(() => (window as any).__tf.state.inventory.push({ id: 'bow', qty: 1, uid: 'b1', g: 3, dur: 150 }));
+  await page.waitForTimeout(1200);
+  r = await page.evaluate(() => { const s = (window as any).__tf.state; return { hand: s.hotbar[s.hotbarIndex] } as any; });
+  expect(r.hand).toBe(handBefore);
+  await expect(page.locator('[data-act="bag"].ld-dot')).toHaveCount(1);
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
+  await page.waitForTimeout(700);
+  await expect(page.locator('.cell.better').first()).toBeVisible();
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
   await page.evaluate(() => (window as any).__tf.command({ type: 'loadout', op: 'equip', slot: 'ranged', key: 's1' }));
   await page.evaluate(() => { const st = (window as any).__tf.state; st.inventory.find((i: any) => i.id === 'stone').qty = 3; });
