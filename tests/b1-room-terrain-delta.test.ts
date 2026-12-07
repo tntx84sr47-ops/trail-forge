@@ -12,6 +12,9 @@ import { EW, earthCircles, earthworkQuote, edgeSurvey } from '../shared/earthwor
 import { earthCtxForGame } from '../shared/world/earthworks-hook.ts';
 import { footprintProtection, type Footprint } from '../shared/world/terrain-delta.ts';
 import { createHeightContext } from '../shared/terrain.ts';
+import { setEarthworksFeature } from '../shared/world/earthworks-hook.ts';
+
+setEarthworksFeature(true); // W15: earthworks are OFF until Viktor approves EARTHWORKS-RULES.md; these tests drive the engine
 
 const td = (j: Json): TerrainDelta | undefined => (j as unknown as { terrainDelta?: TerrainDelta }).terrainDelta;
 

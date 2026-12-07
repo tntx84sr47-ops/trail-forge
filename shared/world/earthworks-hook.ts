@@ -8,10 +8,10 @@
  * `earthCtxForGame(game)` gives a UI (Grok's preview) the same context for `earthworkQuote(state, ctx, p)`: base ground
  * from the seed, protection on the game's live heightAt. It has no `apply`: only the command changes the ground.
  */
-import { earthworkCommit, type EarthCommand, type EarthCtx } from '../earthworks-bill.ts';
+import { earthworkCommit, earthworkQuote, type EarthCommand, type EarthCtx } from '../earthworks-bill.ts';
 import { createHeightContext, type HeightContext } from '../terrain.ts';
 import type { Game, GameEvent, GameState } from '../types.ts';
-import { sanitizeDelta, type TerrainDelta } from './terrain-delta.ts';
+import { DELTA_MAX_BYTES, deltaBytes, deltaMaxAbs, sanitizeDelta, type TerrainDelta } from './terrain-delta.ts';
 import { regroundInTiles, type LiveTerrain } from './terrain-live.ts';
 
 function ctxOf(base: HeightContext, heightAt: (x: number, z: number) => number): EarthCtx {
@@ -21,9 +21,24 @@ function ctxOf(base: HeightContext, heightAt: (x: number, z: number) => number):
   };
 }
 
+/**
+ * Owner 2026-12-07 (DECISIONS, batch 1 Q2): earthworks are NOT enabled until Viktor approves the rules
+ * (docs/world/EARTHWORKS-RULES.md). One switch, OFF by default everywhere (client, room server, tools); tests turn it on.
+ * Off: the command changes nothing (a calm "not here" toast). Deltas already in a save or a room frame still load, so
+ * turning it off never breaks a world.
+ */
+let earthOn = false;
+export function setEarthworksFeature(v: boolean): void { earthOn = v; }
+export function earthworksFeatureOn(): boolean { return earthOn; }
+
+/** Rule R3 (EARTHWORKS-RULES.md): the ground may never end more than this far (m) below or above the authored ground. */
+export const EARTH_ABS_MAX = 3;
+
 /** The game's earthwork command: quote again, take the bill, write the delta, re-ground what stands in the changed tiles. */
 export function runEarthwork(state: GameState, base: HeightContext, live: LiveTerrain, cmd: EarthCommand, events: GameEvent[]): void {
   if (state.worldV !== 2 || !base.world2) return;
+  const say = (key: string): void => void events.push({ type: 'toast', key, pid: state.activeId } as GameEvent);
+  if (!earthOn) return say('toast.earth_blocked');
   const ctx: EarthCtx = {
     ...ctxOf(base, live.ctx.heightAt),
     apply: (next) => {
@@ -33,6 +48,9 @@ export function runEarthwork(state: GameState, base: HeightContext, live: LiveTe
       regroundInTiles(state.resources, live.ctx.heightAt, keys);
     },
   };
+  // R3 + R6: stacked projects must not dig a pit or raise a tower step by step, and the save must stay small
+  const q = earthworkQuote(state, ctx, cmd.p);
+  if (q.ok && q.next && (deltaMaxAbs(q.next, q.tiles ?? []) > EARTH_ABS_MAX + 1e-6 || deltaBytes(q.next) > DELTA_MAX_BYTES)) return say('toast.earth_blocked');
   earthworkCommit(state, ctx, cmd, events);
 }
 

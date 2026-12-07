@@ -313,8 +313,30 @@ export function footprintProtection(p: Footprint, w: ProtectWorld, blend = 2, ex
   return null;
 }
 
-/** Max tiles a world may hold (about 50 large projects; ~400 KB as base64). A longer list is refused, not cut. */
-export const DELTA_MAX_TILES = 512;
+/**
+ * Max tiles a world may hold. Owner 2026-12-07 (batch 1 Q8): 1024 (about 100 large projects), with a save-size check
+ * (DELTA_MAX_BYTES). A longer list is refused, not cut.
+ */
+export const DELTA_MAX_TILES = 1024;
+/** Save-size check (Q8): the stored tile text of one world stays under 900 KB (1024 full tiles are ~800 KB). */
+export const DELTA_MAX_BYTES = 900_000;
+
+/** Bytes the delta's tiles take in a save (keys + base64 text; ASCII, so length = bytes). */
+export function deltaBytes(d: TerrainDelta): number {
+  let n = 0;
+  for (const k in d.tiles) n += k.length + d.tiles[k]!.length + 6;
+  return n;
+}
+
+/** Largest |offset| in metres over the given tiles (all tiles when `keys` is empty); 0 for none. */
+export function deltaMaxAbs(d: TerrainDelta, keys: readonly string[] = []): number {
+  let m = 0;
+  for (const k of keys.length ? keys : Object.keys(d.tiles)) {
+    const t = d.tiles[k] ? decodeTile(d.tiles[k]) : null;
+    if (t) for (let i = 0; i < t.length; i++) m = Math.max(m, Math.abs(t[i]!));
+  }
+  return m / 100;
+}
 
 /**
  * WE10b: a delta from a save or a network frame (untrusted) as a clean TerrainDelta, or null. Keeps only well-formed
@@ -328,6 +350,9 @@ export function sanitizeDelta(raw: unknown): TerrainDelta | null {
   if (!r.tiles || typeof r.tiles !== 'object' || Array.isArray(r.tiles)) return null;
   const entries = Object.entries(r.tiles as Record<string, unknown>);
   if (entries.length > DELTA_MAX_TILES) return null;
+  let bytes = 0;
+  for (const [k, s] of entries) bytes += k.length + (typeof s === 'string' ? s.length : 0) + 6;
+  if (bytes > DELTA_MAX_BYTES) return null;
   const lim = Math.ceil(WORLD2_PLAY_HALF / DELTA_TILE);
   const tiles: Record<string, string> = {};
   for (const [k, s] of entries) {
