@@ -1,3 +1,4 @@
+import { updateScrollFade } from './scroll-fade.ts';
 /** LEAD (owner 2026-12-07 "windows look stupid"): a window must never sit on top of the HUD chrome.
  *  After a window is shown, measure it against the leaves of the top bar (stat bars, coin / score chip) and the top buttons.
  *  If it covers any of them, the root gets `hud-under` and CSS hides that chrome while the window is open
@@ -27,6 +28,7 @@ export function scheduleClearHud(root: HTMLElement, win: HTMLElement): void {
   if (watch || !root.classList.contains('panel-open')) return;
   watch = window.setInterval(() => {
     clearHudUnderWindow(root, win);
+    updateScrollFade(win); // windows re-render; keep the sideways-strip fades right
     if (!root.classList.contains('panel-open')) { window.clearInterval(watch); watch = 0; }
   }, 250);
 }

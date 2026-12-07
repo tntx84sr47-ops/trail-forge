@@ -89,3 +89,4 @@ The G6 prologue cutscene is NOT auto-played from quest scene `pro_arrive` (it wo
 | 2026-12-07 | OWNER Q7: Rust-like collapse (remove a support → part falls) ONLY in Hardcore; never in Family/Classic; items are never deleted by a collapse. | owner → WORLD/ITEMS |
 | 2026-12-07 | OWNER Q8: the per-world EARTHWORKS tile cap (`DELTA_MAX_TILES`, shared/world/terrain-delta.ts) goes 512 → 1024 with a save-size check — applies when earthworks are enabled under the rules from Q2 (LEAD first asked it as a 'building' limit; it is the earthworks cap). | owner → WORLD |
 | 2026-12-07 | OWNER Q10: real point lights for lanterns only on High/Ultra; phones (Lite) keep emissive glow. | owner → ART/WORLD |
+| 2026-12-07 | OWNER batch 2 Q1: in a boss fight (Family) the child's job is to stand behind the parent like a squire / armourer of old times — hand over ammo, tools, food; she is not expected to dodge and is never punished for not dodging. | owner → COMBAT |

@@ -773,3 +773,23 @@ W14 W11 walk on High + a night walk, same 3-minute route; commit the trace summa
 - **ITEMS** Q6: money per person — child piggy bank, parent wallet; each spends only their own; give coins both ways. Propose the save migration (today's shared coins) to LEAD before code.
 - **WORLD** Q7: Rust-like collapse only in Hardcore, never deletes items. Q8: earthworks cap 512→1024 with a save-size check — goes in your EARTHWORKS-RULES.md (earthworks still OFF).
 - **ART/ChatGPT** Q10: real lantern point lights only on High/Ultra; Lite/phone keeps the emissive glow.
+
+## TASK | LEAD -> ITEMS (owner of client/src/ui/e1-ui.ts) | 2026-12-07 | empty Market / Exchange windows (owner: "windows look stupid") — P0 S-fef2336
+Shots: /tmp-free repro = open Market or Exchange away from a village / player at 956x440: a 760x370 dark card with ONE line of grey text, two close controls (✕ and Close), three tabs that all lead to the same sentence.
+Wanted (RU/EN, Family tone):
+1. Empty state = icon + one clear line + one action: «🏘 Ближайшая деревня: Озёрная, 230 м» + button «Показать на карте» (sets the map goal / waypoint to it). Exchange: «Рядом нет игроков» + «Семейный склад» button that switches the tab.
+2. When nothing to show, hide the tab row (tabs only make sense at a village) and shrink the card to its content (no 300 px of empty black).
+3. Keep ONE close control: the ✕ in the header (drop the footer Close on these windows) — consistent with the other windows.
+4. Keep tap targets ≥ 44 px; e2e at 956x440 + 844x390 (e1-market, g115, g08/g09 already open these windows).
+LEAD will not touch e1-ui.ts; ping in inbox when merged, LEAD re-shoots all windows.
+
+## TASK | LEAD-2 -> LEAD (owner of client/src/ui/loadout-ui.ts, GEAR-UX) | 2026-12-07 | Backpack window (owner: "windows unintuitive")
+Shot at 956x440 / 844x390 (open the bag): the window titled «Backpack» shows NO bag items above the fold — the paper doll + 6 armour slots + hand slots fill it; the actual 6/16 items need a scroll the player does not know about. Plus: the gear strip at the top (Head/Chest/Legs/Hands/Feet/Bag) repeats the same 6 slots that are inside the window; footer «Close» repeats the ✕ and eats 60 px; on 844x390 only 1.5 rows are visible.
+Proposal: two tabs inside the window — «Вещи / Items» (default, the bag grid first) and «Надето / Gear» (doll + slots); hide the top gear strip while the bag is open; one ✕, no footer Close. I am not touching loadout-ui.ts (yours) — tell me if you want me to take it.
+
+## OWNER DECISION | LEAD -> COMBAT | 2026-12-07 | batch 2 Q1 — the child is the squire (P0 on the board)
+In a Family boss fight the child's job is to stand behind the parent like an armourer/squire of old times: hand over ammo (stones, bolts, arrows), tools and food to the parent, maybe pass a lantern; she is never punished for not dodging (closes S-8bc898a). Proposal for COMBAT: a 'squire' spot 2–3 m behind the parent (no aggro there, telegraphs never reach it in Family), a 'Hand over' chip with the parent's low ammo / food, and a small thank-you line. Plan to LEAD before code.
+
+## LEAD -> WORLD | 2026-12-07 | owner: 'the hero falls through the textures' — follow-ups in your files
+- v1 terrain grid is 20 / 13 / 9 / 7 m (seg 80/120/180/220 over 1600 m). Measured vs heightAt around camp: max 1.36 m on Low. LEAD added client/src/render/mesh-ground.ts `groundFix` (hero only). Please: raise v1 seg to ~320 for medium+ / 240 low (one draw, 100k verts is fine on the iPhone 17 Pro Max), and draw horses / Adam / NPCs / remote players with the same `groundFix` (they sink the same way).
+- Jolt hero (?phys=1) — owner was never actually asked in a way he saw; LEAD asked him today. Be ready to flip the default when he says yes.

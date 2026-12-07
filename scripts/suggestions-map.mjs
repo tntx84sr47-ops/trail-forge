@@ -193,6 +193,13 @@ function build() {
   return { raw: archive.length, groups: map.length, open: open.length };
 }
 
+function laneActivity() {
+  const lanes = [['LEAD', /^LEAD\b|^Owner|^Pause menu|^Windows|^Suggestions|^Mount bar|^Sideways|^Jacqueline/], ['WORLD', /^WORLD\b/], ['COMBAT', /^COMBAT\b/], ['ITEMS', /^ITEMS( [A-Z][\w+-]*:| [A-Z][\w+-]* |:)/], ['LIVEOPS', /^LIVEOPS\b/], ['Grok/Cursor', /^G\d{2,3}\b|^Grok|^J\d\b/], ['ChatGPT/art', /ChatGPT|^GFX|^art\b/i]];
+  let log = [];
+  try { log = execSync('git log -400 --format=%ad%x09%s --date=format:%Y-%m-%d_%H:%M origin/main', { cwd: ROOT }).toString().split('\n').filter(Boolean).map((l) => l.split('\t')); } catch { return '(git log unavailable)'; }
+  return '| lane | last commit | what |\n|---|---|---|\n' + lanes.map(([n, re]) => { const hit = log.find(([, subj]) => re.test(subj)); return `| ${n} | ${hit ? hit[0].replace('_', ' ') : 'none in last 400'} | ${hit ? hit[1].slice(0, 90).replace(/\|/g, '/') : ''} |`; }).join('\n');
+}
+
 function writeBoard(map, rawCount) {
   const count = (f) => map.filter(f).length;
   const lanes = ['LEAD', 'WORLD', 'COMBAT', 'ITEMS', 'ART', 'AUDIO', 'LIVEOPS', 'Grok'];
@@ -212,6 +219,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **Owner questions:** LEAD brings the top \`ASK\` rows to Viktor 10 at a time, each with a recommended answer ("ок" = accept all). Answers go to \`docs/DECISIONS.md\` and a \`decided\` status line; the work they unlock becomes P0 for the right lane.
 - **Distribution:** LEAD re-picks P0 after each owner batch and at least daily — max 3 P0 per lane, in order. Lanes pull: queue first, then P0, then top P1.
 - **Done:** a row is \`done\` only with a merged PR / commit in the note. LEAD spot-checks done rows in the game and reopens with a note if it is not really there.
+
+## Lanes — last commit on main (idle lanes leave their P0 waiting)
+${laneActivity()}
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with \`to\` = your lane (or LEAD rows you own files for). Read its \`sources\` in \`map.tsv\`.

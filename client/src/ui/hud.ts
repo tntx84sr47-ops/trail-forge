@@ -1,5 +1,6 @@
 import { scheduleClearHud } from './hud-clear.ts'; // ==== LEAD ====
 import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
+import { installScrollFade, updateScrollFade } from './scroll-fade.ts'; // ==== LEAD ====
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { installQaTester } from './qa-tester.ts';
@@ -2559,6 +2560,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     root.classList.toggle('panel-open', p !== null);
     root.classList.toggle('cmap-open', p === 'craftmap');
     root.classList.toggle('pause-open', p === 'pause'); // ==== LEAD ==== e2e audit: the top bar covered the pause ✕ at 844x390
+    installScrollFade(); requestAnimationFrame(() => updateScrollFade(panelEl)); // ==== LEAD ==== sideways strips show they scroll
     scheduleClearHud(root, panelEl); // ==== LEAD ==== window never sits on the HUD chrome
     root.classList.toggle('dlg-open', p === 'dialog' || p === 'hero');
     panelEl.dataset.hero = p === 'hero' ? '1' : '';
