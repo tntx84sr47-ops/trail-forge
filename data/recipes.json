@@ -178,7 +178,7 @@
       "time": 3,
       "tier": "goods",
       "unlock": "start",
-      "cat": "tools"
+      "cat": "weapons"
     }
   },
   {
@@ -194,7 +194,7 @@
       "time": 4,
       "tier": "goods",
       "unlock": "start",
-      "cat": "tools"
+      "cat": "weapons"
     }
   },
   {
@@ -211,7 +211,7 @@
       "time": 2,
       "tier": "goods",
       "unlock": "start",
-      "cat": "tools"
+      "cat": "weapons"
     }
   },
   {
@@ -228,7 +228,7 @@
       "time": 2,
       "tier": "goods",
       "unlock": "start",
-      "cat": "tools",
+      "cat": "weapons",
       "mode": "hardcore"
     }
   },
@@ -247,7 +247,7 @@
       "time": 8,
       "tier": "mid",
       "unlock": "furnace",
-      "cat": "tools",
+      "cat": "weapons",
       "mode": "hardcore"
     }
   },
@@ -541,7 +541,7 @@
       "time": 4,
       "tier": "goods",
       "unlock": "start",
-      "cat": "tools"
+      "cat": "weapons"
     }
   },
   {

@@ -37,7 +37,7 @@ export interface Recipe {
     tier?: 'raw' | 'mid' | 'goods' | 'build';
     unlock?: string;
     /** Craft menu tab. */
-    cat?: 'tools' | 'clothes' | 'food' | 'build' | 'materials';
+    cat?: 'tools' | 'weapons' | 'clothes' | 'food' | 'build' | 'materials'; // LEAD: weapons tab (owner 2026-12-07)
     /** Icon for recipes whose output is a placed object (campfire, tent…), not an item. */
     icon?: string;
     /** ITEMS RANGED-1: 'hardcore' = shown and craftable only in Hardcore worlds (broadhead arrows). */

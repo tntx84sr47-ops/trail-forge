@@ -5,7 +5,7 @@ import { QUALITY_GEAR } from './quality.ts';
 import type { GameState } from './types.ts';
 
 /** Craft menu tabs, in display order. */
-export const CRAFT_CATS = ['tools', 'clothes', 'food', 'build', 'materials'] as const;
+export const CRAFT_CATS = ['tools', 'weapons', 'clothes', 'food', 'build', 'materials'] as const; // LEAD (owner 2026-12-07): weapons & ammo get their own tab
 export type CraftCat = (typeof CRAFT_CATS)[number];
 
 /** The most jobs the craft queue can ever hold (IQ1: 8 slots + 2 per workbench tier in reach, see craft-queue.ts). */
