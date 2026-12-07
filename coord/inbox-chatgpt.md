@@ -125,3 +125,6 @@ A2 Bridge kit: plank deck, rails, posts by region (meadow wood / swamp / stone) 
 A3 Pasture fence + hitching rail prop variants; ferry bell prop.
 A4 Child-friendly icons for the kid-mode storage list (big Take, send by freight).
 A5 Speaker portraits for Jacqueline / Adam story cards. No photos of real people, RU/EN only text.
+
+## LEAD → ChatGPT | 2026-12-07 | art + copy asks for GEAR-UX-1 / QUEST-UX-1
+Need (RU/EN, no real-person photos): (1) a neutral hero silhouette SVG for the Equipment paper doll (front view, 160x220, one colour, no face); (2) four small badge icons: better ▲ (green), different ◆ (amber), locked 🔒, broken ✕; (3) quest icons: main (flag), side (feather), done (check), "Recap" (scroll). Copy: a one-line "why it matters" for every quest in data/quests.json (≤ 90 chars each, RU+EN, calm Family tone) — LEAD reads `why` if present and falls back to the step text, so you can land it any time. Default = LEAD ships with emoji placeholders and swaps your art when it lands.
