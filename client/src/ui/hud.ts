@@ -108,7 +108,7 @@ import {
   installConsoleCapture,
 } from '../bug-report';
 import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/photo-album';
-import { crossbowLive } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only)
+import { crossbowLive, offeredHere } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only); K15 lists
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -2594,7 +2594,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         const useLbl = def.use?.hp ? t('inv.heal') : def.use?.thirst ? t('inv.drink') : t('inv.eat');
         const g = def.gear ? (itemTip(sel).gear ?? GEAR[sel.id]) : undefined; // ==== ITEMS ==== I-C5 graded, bag slots floored (what works)
         const stats = g ? ` · 🛡 ${g.armor ?? 0}%${g.warmth ? ` · 🔥 +${g.warmth}` : ''}${g.bagSlots ? ` · 🎒 +${g.bagSlots}` : ''}` : '';
-        const hot = def.tool
+        const hot = def.tool && offeredHere(st, sel.id) // ==== COMBAT ==== K15 no "to hotbar" for a crossbow in a gentle world
           ? `<div class="inv-slots"><span>${t('inv.to_hotbar')}</span>${st.hotbar
               .map((id, i) => `<button type="button" data-hb="${i}">${i + 1}<small>${id ? ico(ITEMS[id]?.icon ?? '') : '·'}</small></button>`)
               .join('')}</div>`
@@ -3383,7 +3383,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let lastHotbarSig = '';
   let invPick: number | null = null;
   function renderHotbar(force = false) {
-    const sig = `${game.state.hotbar.join(',')}|${game.state.hotbarIndex}`;
+    const sig = `${game.state.hotbar.join(',')}|${game.state.hotbarIndex}|${offeredHere(game.state, 'crossbow')}`; // ==== COMBAT ==== K15 re-render on a mode change
     if (!force && sig === lastHotbarSig) return;
     lastHotbarSig = sig;
     // G169: atlas icons (itemIco / grade frame), never raw emoji in the hotbar
@@ -3391,7 +3391,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       .map((id, i) => {
         const on = i === game.state.hotbarIndex ? 'on' : '';
         const q = id ? game.state.inventory.find((s) => s.id === id) : null;
-        return `<button type="button" class="hb ${on}" data-h="${i}">${hotbarIconHtml(id, q)}<i>${i + 1}</i></button>`;
+        return `<button type="button" class="hb ${on}" data-h="${i}">${hotbarIconHtml(offeredHere(game.state, id) ? id : null, q)}<i>${i + 1}</i></button>`; // ==== COMBAT ==== K15 a crossbow is not shown in a gentle world
       })
       .join('');
     hotbarEl.querySelectorAll('[data-h]').forEach((b) => {
