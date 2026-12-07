@@ -179,3 +179,4 @@
 | 2026-12-07 | ITEMS | I-D4b saddlebag container + kid list | none: UI over existing saddlebag commands; reference Stardew / Animal Crossing big-icon storage for kids | — | 0 | READ | no dependency |
 | 2026-12-07 | COMBAT | K5 Hardcore melee feel (hit-stop, camera kick, reel by weapon) | game-feel technique references (hitlag/hit-stop, screen kick; Vlambeer 'The Art of Screenshake') | n/a | 0 | READ | techniques only, no library to adopt; tuned table in client/src/combat/feel.ts |
 | 2026-12-07 | WORLD | WQ4 A5 traveller rumours (nearest POI, compass way) | none: 8-octant compass from atan2 on existing world-map POIs; no library needed | — | 0 | READ | pure function travellerRumour() in shared/world/travellers.ts |
+| 2026-12-07 | COMBAT | K6 boss pass (still / spam / fair per boss) | none fit: game-specific sim; harness = our balance sim + esbuild script | — | 0 | READ | no dependency |

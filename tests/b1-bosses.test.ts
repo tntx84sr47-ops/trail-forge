@@ -91,7 +91,8 @@ describe('B1 stage 2: fight', () => {
       g.state.parental.hardcoreUnlocked = !g.state.familyMode; // K7: Hardcore = Family off + unlock
       const a = arena(g);
       const e = env(g);
-      const b = spawnBoss(g.state, 'boss_artel_golem', a.x, a.z, e)!;
+      // K6: a boss with no calm modifier of its own (the golem's Family rock hide now quarters nets outside the vent)
+      const b = spawnBoss(g.state, 'boss_breakwood', a.x, a.z, e)!;
       const start = b.bar;
       hurtBoss(g.state, b, 10, e, 'net');
       expect(b.mode).toBe('stagger');

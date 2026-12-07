@@ -39,6 +39,10 @@ export interface Cohort {
   jacqueline?: boolean;
   /** CQ3-2: the first member holds a crafted axe of this grade (0..4); default: the starter axe (= common). */
   axeGrade?: number;
+  /** K6: the members stand still at 2.4 m from the target and do nothing at all (no moving, no tool, no station). */
+  still?: boolean;
+  /** K6 single exploit: skip the boss's puzzle stations; only the main tool (net / axe). */
+  noStations?: boolean;
 }
 export interface FightResult {
   id: string;
@@ -169,7 +173,7 @@ function bossAct(g: Game, ids: string[], k: number, b: BossState, env: { events:
   // The boss's own puzzle first (lanterns, shells, mirrors, pools…): Family always, Hardcore for puzzle bosses
   // (no attacks: tools do nothing) and Soot in the Murk; then a net (Family) or the axe (Hardcore).
   const puzzleFirst = c.mode === 'family' || !BOSS_DEFS[b.id]!.attacks.length || b.id === 'boss_soot_murk';
-  const todo = puzzleFirst ? (MECHANICS[b.id]?.stations?.(b) ?? []).find((s) => !s.on && !DISPLAY_ONLY.has(s.kind)) : undefined;
+  const todo = puzzleFirst && !c.noStations ? (MECHANICS[b.id]?.stations?.(b) ?? []).find((s) => !s.on && !DISPLAY_ONLY.has(s.kind)) : undefined;
   if (todo && (k === 0 || ids.length === 1)) {
     p.position.x = todo.x;
     p.position.z = todo.z;
@@ -180,6 +184,8 @@ function bossAct(g: Game, ids: string[], k: number, b: BossState, env: { events:
     return;
   }
   if (b.id === 'boss_white_elk') p.crouching = true;
+  // K6: a fair child waits for the golem's core to vent (×2) instead of throwing at its rock hide (spam does not wait)
+  if (b.id === 'boss_artel_golem' && !c.noStations && !((b.m?.vent as number | undefined) ?? 0)) return undefined;
   const tKey = `net_${id}`;
   const timers = ((st as unknown as { __net?: Record<string, number> }).__net ??= {});
   if ((timers[tKey] ?? 0) <= st.simTime && b.mode !== 'phase') {
@@ -246,6 +252,11 @@ function run(
         p.position.x = st.camp.x;
         p.position.z = st.camp.z + 4 + k;
         if (ms[k]!.out <= 0) hp[k] = v.hp = Math.max(v.hp, v.maxHp * BACK_HP);
+        return;
+      }
+      if (c.still) {
+        // K6: placed once beside the target, then never moves or acts
+        if (t === 0) place(g, id, k, ids.length, tg, null, roll, ms[k]!, serial, 0);
         return;
       }
       const station = act(k, roll);
