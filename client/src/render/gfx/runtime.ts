@@ -5,6 +5,7 @@ import type { SkyRig } from '../sky';
 import type { Q } from '../quality';
 import {applyWind} from '../wind';
 import {fx} from '../fx';
+import {stepSurfaceWetness} from './surface-moisture';
 import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
 
@@ -234,14 +235,7 @@ export class GraphicsArt {
   const dt=this.wetAt<0?0:Math.min(1,Math.max(0,now-this.wetAt));
   if(this.wetAt<0)wet.setScalar(THREE.MathUtils.clamp(fx.wet.value,0,1));
   this.wetAt=now;
-  const rain=coverRain.value,dayHeat=.55+.45*fx.day.value;
-  for(let i=0;i<4;i++){
-   // grass, soil, rock, sand: seconds of visual drying, intentionally distinct.
-   const rate=(i===0?.035:i===1?.009:i===2?.065:.025)*dayHeat;
-   const soak=rain*.22,lambda=soak+rate;
-   const equilibrium=soak/lambda;
-   wet.setComponent(i,THREE.MathUtils.clamp(equilibrium+(wet.getComponent(i)-equilibrium)*Math.exp(-lambda*dt),0,1));
-  }
+  for(let i=0;i<4;i++)wet.setComponent(i,stepSurfaceWetness(wet.getComponent(i),i,coverRain.value,fx.day.value,dt));
   const phase=c.game.state.timeOfDay;
   coverDew.value=(1-THREE.MathUtils.smoothstep(Math.abs(phase-.25),.025,.13))*(.45+.55*fx.wet.value);
   const daylight=THREE.MathUtils.smoothstep(day,0,.18);
