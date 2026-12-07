@@ -55,3 +55,6 @@ date	id	status	by	target	note
 2026-12-07	S-8e2da54	decided	Viktor		Q10
 2026-12-07	S-b65b19d	done	LEAD		daily copy + restore button (room-daily.ts, restore-world.yml)
 2026-12-07	S-54ce2ab	done	LEAD		3 hourly + 1 daily copy (owner Q9)
+2026-12-07	S-6d81b25	done	LEAD		already fixed by L12/G42 (canvas takes taps); verified topmost at 956x440
+2026-12-07	S-9dcbfb5	decided	Viktor		moot: Jacqueline off for now (Q4)
+2026-12-07	S-840430d	done	LEAD		mount bar folds to one chip on foot (horse-aa-bar.ts)

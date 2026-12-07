@@ -2351,3 +2351,7 @@ S-782d6b8	S-782d6b8	2026-12-07	LEAD	coord/HANDOFF.md:2411	test the button once o
 S-f8088ee	S-f8088ee	2026-12-07	LEAD	coord/HANDOFF.md:2411	weekly copy slot
 S-428ad3a	S-428ad3a	2026-12-07	LEAD	coord/HANDOFF.md:2411	restore of a simprev (undo a restore)
 S-4096464	S-4096464	2026-12-07	LEAD	coord/HANDOFF.md:2411	COMBAT: room-backup.ts drop() could keep h0 for a week after delete
+S-f78a28c	S-f78a28c	2026-12-07	LEAD	coord/HANDOFF.md:2412	story scenes keep re-appearing after tutSkip in e2e and hide the mount bar — quest owner, check why scenes re-queue
+S-ece4ae8	S-ece4ae8	2026-12-07	LEAD	coord/HANDOFF.md:2412	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s
+S-84ee729	S-84ee729	2026-12-07	LEAD	coord/HANDOFF.md:2412	same fold for the build bars
+S-6ac8d5e	S-6ac8d5e	2026-12-07	LEAD	coord/HANDOFF.md:2412	a horse icon on the minimap when it is out of sight
