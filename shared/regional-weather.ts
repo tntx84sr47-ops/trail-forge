@@ -41,3 +41,36 @@ export function sampleRegionalWeather(fronts:readonly RegionalFront[],x:number,z
   }
   return {kind:storm>.65?'storm':rain>.12?'rain':'clear',rain,cloud};
 }
+
+/** Approximate recent precipitation at a fixed world coordinate, independent of
+ * player travel. Uses a bounded twelve-minute history with 30-second samples.
+ * The supplied wet-season flag is held constant over the lookback in this preview.
+ */
+export function regionalWetness(seed:number,seconds:number,wet:boolean,x:number,z:number):number{
+  let value=0;
+  for(let i=23;i>=0;i--){
+    const t=seconds-i*30;
+    if(t<0)continue;
+    const rain=sampleRegionalWeather(regionalFronts(seed,t,wet),x,z).rain;
+    const rate=.024*rain+.004,target=.024*rain/rate;
+    value=target+(value-target)*Math.exp(-30*rate);
+  }
+  return clamp(value);
+}
+/** Forecast for a stationary position, not a guarantee of weather on a route. */
+export function regionalForecast(seed:number,seconds:number,wet:boolean,x:number,z:number){
+  return [0,120,300,600].map(offset=>({offset,...sampleRegionalWeather(regionalFronts(seed,seconds+offset,wet),x,z)}));
+}
+/** Deterministic strike candidates, one per 12-second bucket at most.
+ * A renderer must deduplicate the bucket and suppress flashes at long distances.
+ */
+export function regionalLightning(seed:number,seconds:number,wet:boolean){
+  const bucket=Math.floor(seconds/12);
+  if(bucket<0||random(seed,bucket,12)>.65)return null;
+  const t=bucket*12+random(seed,bucket,13)*8;
+  if(seconds<t)return null;
+  const f=regionalFronts(seed,t,wet).find(v=>v.kind==='storm'&&v.strength>.65);
+  if(!f)return null;
+  const a=random(seed,bucket,14)*Math.PI*2,r=Math.sqrt(random(seed,bucket,15))*f.radius*.65;
+  return {bucket,x:f.x+Math.cos(a)*r,z:f.z+Math.sin(a)*r};
+}
