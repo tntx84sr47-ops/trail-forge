@@ -232,3 +232,4 @@
 | 2026-12-07 | WORLD | W13 map frame cap + decor height after earthworks | (none: median sampling + existing withTerrainDelta) | — | 0 | READ | no library needed |
 | 2026-12-07 | WORLD | W14 High + night walk traces | (none: Playwright + renderer.info counters) | — | 0 | READ | no library needed |
 | 2026-12-07 | WORLD | earthworks rules (claims, depth caps, protected zones) | land-claim plugins (GriefPrevention, GPL-3) / Valheim terrain-modification limits (proprietary game, design only) | — | 0 | READ | ideas only (claims per owner, depth caps, admin restore); GPL code not adoptable, our rules stay in terrain-delta + hook |
+| 2026-12-07 | WORLD | earthworks restore + keep-out places | (none: relaxDelta on our sparse tiles; polygon tests already in terrain-delta) | — | 0 | READ | no library needed |

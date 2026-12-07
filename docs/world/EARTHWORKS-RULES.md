@@ -8,7 +8,7 @@ P0 S-20275a6 (owner batch 1 Q2, 2026-12-07); it also folds in S-3ec4b20 (cap 102
 
 - **Копать можно только в мирах v2** и только на свободной земле.
   - Нельзя на дорогах, у рек и озера, у воды, в лагере, деревнях, у подземелий, мостов, фонарей, арен и мест квестов.
-  - Нельзя рядом с чужими постройками, грядками, деревьями и любым игроком (в том числе офлайн).
+  - Нельзя рядом с чужими постройками, грядками, деревьями для рубки, находками и любым игроком (в том числе офлайн).
 - **Ограничения одного проекта:**
   - максимум 24×16 м;
   - уклон не больше 12 %;
@@ -52,7 +52,10 @@ The engine is built and tested, but nothing in the UI sends a dig command.
 | **Feature switch, OFF everywhere** | `earthworks-hook.ts` `setEarthworksFeature` | **W15 (this stage)** |
 | **±3 m absolute cap and save-size check** | `earthworks-hook.ts`, `terrain-delta.ts` | **W15 (this stage)** |
 | Preview UI (drag a rectangle, see the bill) | — | not started (Grok) |
-| Per-world "earthworks allowed" setting, restore buttons | — | not started (proposal, section 7) |
+| Authored places in the protection set (quest sites, region finds, props) | `earthworks-hook.ts` `earthPlaces` | **W16** |
+| Restore ground: `relaxDelta` + `earthRestore` command (area or whole world; adults; behind the switch) | `terrain-delta.ts`, `earthworks-hook.ts` | **W16** (no button yet) |
+| On-load clean-up of earthworks under authored places | `earthworks-hook.ts` `guardLoadedGround` | **W16** |
+| Per-world "earthworks allowed" setting, restore buttons | — | not started (Grok, section 8) |
 
 Gap found while writing this page: the room server's command filter (`server/world/room-sim.ts` `DENIED`) did not block `earthwork`. A modified phone could therefore have dug in a v2 room. W15's switch closes that, with the command off at the game level, so the server needs no change.
 
@@ -82,11 +85,15 @@ The test covers the whole rectangle plus its 2 m blend band, not sample points:
 | any build or storage (anyone's) | 3 m | `state.builds` | 3 |
 | farms | 2 m | `state.farms` | 5 |
 | live resource nodes | 1.5 m | `state.resources` | 5 |
-| **to add before enabling:** quest sites | radius + 8 m | `shared/quest-sites.ts` `activeSites` | 1 |
-| **to add:** region finds and props (decor), trees | 3 m (S-5d0d5d9) | `region-packs.ts`, `region-props.ts`, `region-trees.ts` | 1, 3 |
-| **to add:** travel posts / ports | radius + 8 m | `shared/travel.ts` | 1 |
+| quest sites (W16) | radius + 8 m | `questSitesV2` | 1 |
+| region finds (W16) | claim reach 6 m + 3 m | `regionFinds` | 1 |
+| region props: village and find clusters (W16) | 3 m (S-5d0d5d9) | `regionProps` | 1 |
 
-The 3 m rule for trees and decor (S-5d0d5d9) means a project never has to re-place the forest or a find. Decor near a project's edge already follows the live ground (`decor-ground.ts`, W13).
+The 3 m rule for decor (S-5d0d5d9) means a project never has to re-place a find or a prop. Decor near a project's edge already follows the live ground (`decor-ground.ts`, W13).
+
+Two things are deliberately not in the table:
+- **Signposts** stand inside the camp and village zones already.
+- **Decorative trees** are drawn by each phone, and their number depends on the graphics quality, so no server can know where they stand. Choppable trees are resource nodes and are protected. A decorative tree inside a finished project must be hidden or re-grounded by the client when the layer changes. That is a WORLD render follow-up before enabling.
 
 **Modes:** these zones are the same in Family, Classic and Hardcore. They protect the world, not people, so Hardcore gets no exception.
 
@@ -119,8 +126,8 @@ The budget in practice: a 20×8 terrace touches 2–4 tiles. A full world (1024 
 ## 6. Undo and repair (no destruction, no minting)
 
 - **No refund undo.** A finished project is not "undone" for its materials. Otherwise "dig, undo, dig" would print stone (EARTHWORKS-1 rule, already in the bill).
-- **Proposed "restore ground here" (adult, free, no refund).** This deletes the layer tiles under a project and returns the authored ground exactly.
-  - It is just removing tiles from the layer (rev + 1), so it can never break the world.
+- **Proposed "restore ground here" (adult, free, no refund).** This returns the authored ground exactly inside a rectangle, with a 2 m ramp to the kept work around it, so no cliff is left. It is built (W16 `earthRestore`); there is no button yet.
+  - Every offset only shrinks toward 0, so a restore can never raise, dig, mint or break anything.
   - It uses the same protection: it refuses if a build or a player stands in the tile. Nothing is ever moved under someone.
 - **Proposed "restore the whole world's ground" (adult, world settings, confirm twice).** This empties the layer, and the world is exactly as authored.
 - **Builds are never deleted by a ground change.** Projects keep away from builds (3 m), and a restore that would move a build is refused. This matches "broken gear is always repairable" and Q7 (no collapse outside Hardcore).
@@ -130,15 +137,12 @@ The budget in practice: a 20×8 terrace touches 2–4 tiles. A full world (1024 
 - **Default OFF in every world.** An adult turns on "Earthworks" in that world's settings. A world that never turns it on keeps its authored ground forever.
   - Proposal for existing v2 family worlds: allowed, but only after this toggle, because the family chooses it.
 - **Updates never touch the layer.** It stores height *offsets* in its own save field (`terrainDelta`), separate from the authored terrain (`data/terrain-v2.json`), so a game update cannot overwrite a family's work.
-- **If an update moves a protected place** onto an old project (for example a new quest site), the tiles that overlap the new keep-out zone are removed when the world loads. The authored ground returns there, and the family sees one line: "the ground near X was restored for a new place". *(To add with the toggle; this follows "family worlds are never broken by updates".)*
+- **If an update moves a protected place** onto an old project (for example a new quest site), the tiles that overlap the new keep-out zone are removed when the world loads. The authored ground returns there, and the family sees one line: "the ground near X was restored for a new place". *(Built in W16: `guardLoadedGround`, once per loaded layer, with a 2 m ramp. The one-line message is a UI follow-up. This follows "family worlds are never broken by updates".)*
 - **Damaged layer:** `sanitizeDelta` refuses it whole and the world loads on its authored ground. It never throws, so the save still opens.
 
 ## 8. Order of work before Viktor can switch it on
 
-1. **WORLD:**
-   - add quest sites, region finds/props, trees (3 m) and travel posts to the protection set;
-   - add the restore-tiles function and the update clean-up (section 7);
-   - add tests.
+1. **WORLD:** protection set, restore and the update clean-up are done (W16). Still to do: hide or re-ground decorative trees inside a changed tile on the phone.
 2. **ITEMS:** move R3b and R6 into `earthworkQuote` itself, so the preview never offers a project the command will refuse. Today the hook refuses it.
 3. **Grok (UI):**
    - the per-world "Earthworks" toggle;

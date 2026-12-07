@@ -197,6 +197,75 @@ export function bakeProject(baseHeightAt: (x: number, z: number) => number, d: T
   return { delta: { v: 1, base: 2, rev: d.rev + 1, tiles }, cut: Math.round(cut * 1000) / 1000, fill: Math.round(fill * 1000) / 1000, tiles: [...work.keys()].sort() };
 }
 
+/**
+ * W16: return ground to the authored level where `zero(x, z)` says so (whole 1 m posts), with a smooth ramp over `blend`
+ * metres around it so no cliff is left where the kept earthworks meet the restored ground. Used by "restore ground here",
+ * "restore the whole world" and the on-load clean-up of tiles under newly protected places. Pure; returns a NEW delta
+ * (rev + 1) and the tiles it rewrote, or null when no post with an offset was chosen. Never adds ground: every offset
+ * only shrinks toward 0 (|new| <= |old|), so a restore can never raise, dig or mint anything.
+ */
+export function relaxDelta(d: TerrainDelta, zero: (x: number, z: number) => boolean, blend = 2): { delta: TerrainDelta; tiles: string[] } | null {
+  const posts = new Map<string, number>();
+  const hit = new Set<string>();
+  for (const key of Object.keys(d.tiles)) {
+    const t = tileOf(d, key);
+    if (!t) continue;
+    const [tx, tz] = key.split(',').map(Number) as [number, number];
+    for (let j = 0; j < DELTA_POSTS; j++)
+      for (let i = 0; i < DELTA_POSTS; i++) {
+        const cm = t[j * DELTA_POSTS + i]!;
+        if (!cm) continue;
+        const x = tx * DELTA_TILE + i;
+        const z = tz * DELTA_TILE + j;
+        const pk = `${x},${z}`;
+        if (posts.has(pk)) continue;
+        posts.set(pk, cm);
+        if (zero(x, z)) hit.add(pk);
+      }
+  }
+  if (!hit.size) return null;
+  const R = Math.ceil(blend);
+  const next = new Map<string, number>();
+  for (const [pk, cm] of posts) {
+    if (hit.has(pk)) {
+      next.set(pk, 0);
+      continue;
+    }
+    const [x, z] = pk.split(',').map(Number) as [number, number];
+    let best = Infinity;
+    for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) if (hit.has(`${x + dx},${z + dz}`)) best = Math.min(best, Math.hypot(dx, dz));
+    if (best >= blend) continue;
+    const u = best / blend;
+    next.set(pk, Math.trunc(cm * u * u * (3 - 2 * u)));
+  }
+  const work = new Map<string, Int16Array>();
+  for (const [pk, cm] of next) {
+    const [x, z] = pk.split(',').map(Number) as [number, number];
+    const txs = [Math.floor(x / DELTA_TILE)];
+    if (x % DELTA_TILE === 0) txs.push(x / DELTA_TILE - 1);
+    const tzs = [Math.floor(z / DELTA_TILE)];
+    if (z % DELTA_TILE === 0) tzs.push(z / DELTA_TILE - 1);
+    for (const tx of txs)
+      for (const tz of tzs) {
+        const key = `${tx},${tz}`;
+        let t = work.get(key);
+        if (!t) {
+          const src = tileOf(d, key);
+          if (!src) continue; // that neighbour holds no offsets here
+          t = new Int16Array(src);
+          work.set(key, t);
+        }
+        t[(z - tz * DELTA_TILE) * DELTA_POSTS + (x - tx * DELTA_TILE)] = cm;
+      }
+  }
+  const tiles: Record<string, string> = { ...d.tiles };
+  for (const [key, t] of work) {
+    if (t.every((v) => v === 0)) delete tiles[key];
+    else tiles[key] = encodeTile(t);
+  }
+  return { delta: { v: 1, base: 2, rev: d.rev + 1, tiles }, tiles: [...work.keys()].sort() };
+}
+
 export interface ProtectWorld {
   model: World2Model;
   heightAt: (x: number, z: number) => number;
@@ -204,6 +273,8 @@ export interface ProtectWorld {
   lake: { x: number; z: number };
   lakeRadius: number;
   camp: { x: number; z: number };
+  /** W16: authored places that are not in the model: quest sites, region finds and props (the hook fills it). */
+  places?: readonly ProtectCircle[];
 }
 /** Dynamic things the caller adds: builds, players (online and offline), resource nodes, quest sites. */
 export interface ProtectCircle {
@@ -264,7 +335,7 @@ function segBoxDist(a: [number, number], b: [number, number], s0: number, s1: nu
  * Why the footprint (with its blend band) may not be built, or null. Roads and rivers are tested as polylines against
  * the whole rectangle, anchors and `extra` as circles, the waterline on the 1 m posts the delta would write.
  */
-export function footprintProtection(p: Footprint, w: ProtectWorld, blend = 2, extra: readonly ProtectCircle[] = []): string | null {
+export function footprintProtection(p: Footprint, w: ProtectWorld, blend = 2, extra: readonly ProtectCircle[] = [], water = true): string | null {
   const hl = p.width / 2;
   const s0 = -blend;
   const s1 = p.length + blend;
@@ -303,7 +374,9 @@ export function footprintProtection(p: Footprint, w: ProtectWorld, blend = 2, ex
   for (const v of m.poi) if (circle(v.x, v.z, v.radius + 5)) return 'poi';
   for (const v of m.lanterns) if (circle(v.x, v.z, 8)) return 'lantern';
   for (const v of m.bossArenas) if (circle(v.x, v.z, v.radius + 5)) return 'arena';
+  for (const c of w.places ?? []) if (circle(c.x, c.z, c.r)) return c.why;
   for (const c of extra) if (circle(c.x, c.z, c.r)) return c.why;
+  if (!water) return null;
   // waterline on the posts the delta would write (the stored resolution)
   for (let s = Math.ceil(s0); s <= s1; s++)
     for (let t = Math.ceil(t0); t <= t1; t++) {

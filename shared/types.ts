@@ -160,6 +160,7 @@ export type GameCommand =
   | { type: 'strike' }
   // ==== COMBAT end ====
   | import('./earthworks-bill.ts').EarthCommand // ==== WORLD ==== T-36 WE10c (ITEMS bill, v2 only)
+  | import('./world/earthworks-hook.ts').EarthRestoreCommand // ==== WORLD ==== W16 restore ground (adults, free, no refund)
   | import('./world/stables.ts').StableCommand // ==== WORLD ==== WQ3 H1c stable panel
   | import('./world/horse-breed.ts').BreedCommand // ==== WORLD ==== WQ3 H3 breeding
   | import('./world/horse-market.ts').HorseMarketCommand // ==== WORLD ==== WQ3 H4a horse market
