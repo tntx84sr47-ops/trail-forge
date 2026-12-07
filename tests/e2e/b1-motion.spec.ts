@@ -164,16 +164,24 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
   await sideOn();
   let slam = '';
   for (let k = 0; k < 4 && !slam; k++) {
-    const h = await page.waitForFunction(() => {
-      const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
-      return b && b.mode === 'attack' ? b.cur : null;
-    }, null, { timeout: 120_000, polling: 16 });
+    // K7 audit: this frame is only for the picture sheet (nothing asserts it); in SwiftShader (~0.3× game time) a wait can
+    // outlast its budget and used to fail the whole 6-minute spec — log the boss and move on instead
+    const h = await page
+      .waitForFunction(() => {
+        const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+        return b && b.mode === 'attack' ? b.cur : null;
+      }, null, { timeout: 90_000, polling: 16 })
+      .catch(() => null);
+    if (!h) {
+      console.log(`OD-2b ${TAG}: no ground strike in time`, await page.evaluate(() => JSON.stringify((window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik') ?? {}).slice(0, 160)));
+      break;
+    }
     const cur = String(await h.jsonValue());
     if (cur !== 'mud_slam') {
       slam = cur;
       await page.waitForTimeout(150);
       await page.screenshot({ path: `${DIR}/${TAG}-slam.png` });
-    } else await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode !== 'attack', null, { timeout: 15_000 });
+    } else await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode !== 'attack', null, { timeout: 15_000 }).catch(() => undefined);
     await sideOn();
   }
   console.log(`OD-2b ${TAG}: ground strike ${slam}`);
