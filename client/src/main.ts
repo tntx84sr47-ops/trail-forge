@@ -1537,7 +1537,7 @@ function frame(now: number) {
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   weather.update(dt, visualWeather, character.root.position, game.state.wind, regionalWeatherPreview?regionalRainbow:game.state.rainbowT, gfx.p.rainStreaks, sky.celestial,localEnvelope);
   const climateState=game.state;
-  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!climateState.batterySaver,(x,z)=>climateState.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3),regionalWeatherPreview?(x,z)=>regionalWetness(climateState.seed,climateState.simTime,climateState.season==='wet',x,z):undefined);
+  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!climateState.batterySaver,(x,z)=>climateState.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3),regionalWeatherPreview?(x,z)=>regionalWetness(climateState.seed,climateState.simTime,climateState.season==='wet',x,z):undefined,sky.uniforms.midColor?.value as THREE.Color|undefined);
   const sheltered=weatherEnvironmentAt(p.position,climateState.builds,[],false)==='inside';
   const fireNear=climateState.builds.some(b=>b.id==='campfire'&&Math.hypot(b.x-p.position.x,b.z-p.position.z)<4);
   wetClothing.update(character.root,{rain:fx.rain.value,immersed:p.inWater,sheltered,fireHeat:fireNear?1:0,daylight:fx.day.value,wind:weather.windCover},dt);
