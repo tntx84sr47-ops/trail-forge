@@ -8,6 +8,7 @@ import { findAt, type FindAction } from '@shared/world/region-packs.ts';
 import { roadsideCtx } from '../../render/world2/roadside-mesh.ts';
 import { windowOpen } from './boat-ui.ts';
 import { loc } from './text.ts';
+import { mountRegionCard } from './region-card.ts';
 
 const ICON: Record<FindAction, string> = { photo: '📷', observe: '👀', inspect: '🔍', vignette: '✨', rest: '🌿' };
 
@@ -29,10 +30,12 @@ export function mountFindsUi(root: HTMLElement, getGame: () => Game): { update(g
   chip.addEventListener('click', () => {
     getGame().command({ type: 'regionFind' });
   });
+  const regionCard = mountRegionCard(root, getGame); // T33f
   let sig = '';
   let tick = 0;
   return {
     update(game) {
+      regionCard.update(game);
       if (++tick % 6 !== 0 && sig) return;
       const dock = document.getElementById('tf-near-dock');
       if (dock && chip.parentElement !== dock) {

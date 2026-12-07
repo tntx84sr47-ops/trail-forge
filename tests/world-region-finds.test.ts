@@ -54,6 +54,8 @@ describe('T-33 T33a region finds', () => {
     const qty = () => g.state.inventory.filter((s) => s.id === r.id).reduce((n, s) => n + s.qty, 0);
     const before = qty();
     const xp0 = g.state.vitals.xp + g.state.vitals.level * 1e6;
+    // T33f: with no find at hand the command marks the region you arrive in; every region is arrived here, so it is about finds only
+    g.state.discovered.push(...['lake', 'forest', 'meadow', 'ridge', 'lighthouse'].map((r) => `region:${r}`));
     p.x = f.x + 40;
     p.z = f.z;
     expect(g.command({ type: 'regionFind' })).toBe(false);
