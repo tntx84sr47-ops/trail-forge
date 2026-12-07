@@ -46,6 +46,7 @@ test('P0-5: the reticle turns red over a purple Murk slug', async () => {
         mm.z = p.z + 7;
         mm.y = tf.heightAt(mm.x, mm.z);
         mm.mode = 'idle';
+        mm.bar = mm.barMax; // K7 audit: by day the Murk melts (~36 bar/s); a full bar each frame keeps it from dissolving away
       }
       requestAnimationFrame(hold);
     };

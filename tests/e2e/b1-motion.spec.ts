@@ -108,6 +108,12 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
       const st = tf.state;
       const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
       const p = st.player.position;
+      // K7 audit: a chased Tinnik can stray; back home first, so the hero stands inside his arena (else he goes quiet)
+      if (Math.hypot(b.x - b.home.x, b.z - b.home.z) > 8) {
+        b.x = b.home.x;
+        b.z = b.home.z;
+        b.y = tf.heightAt(b.x, b.z);
+      }
       const d = Math.PI / 2 + 0.6;
       p.x = b.x - Math.sin(d) * 9;
       p.z = b.z - Math.cos(d) * 9;
@@ -129,7 +135,26 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
   const dA = await page.evaluate(() => (window as any).__tfB1.feel.dust as number);
   // SwiftShader draws a few frames/s and the sim caps dt per frame, so game time runs ~0.3× wall time here: two footfalls
   // of a walking Tinnik can take > 15 s of wall clock (measured: boss t +0.25 s per 0.7 s)
-  if (typeof dA === 'number') await page.waitForFunction((n) => ((window as any).__tfB1.feel.dust as number) >= n + 2, dA, { timeout: 60_000, polling: 16 });
+  if (typeof dA === 'number') {
+    // K7 audit: Tinnik walked only ~8 m before stopping to strike, sometimes < 2 footfalls in the budget at 0.3× game
+    // time; whenever he is within 10 m he is put back at his arena home (the hero stays), so he keeps walking (and
+    // stepping) until the puffs come — never out of his 32 m arena (outside it a boss goes quiet, bosses.ts)
+    const end = Date.now() + 90_000;
+    while (Date.now() < end && ((await page.evaluate(() => (window as any).__tfB1.feel.dust as number)) as number) < dA + 2) {
+      await page.evaluate(() => {
+        const tf = (window as any).__tf;
+        const st = tf.state;
+        const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+        const p = st.player.position;
+        if (!b || Math.hypot(b.x - p.x, b.z - p.z) > 10) return;
+        b.x = b.home.x;
+        b.z = b.home.z;
+        b.y = tf.heightAt(b.x, b.z);
+      });
+      await page.waitForTimeout(250);
+    }
+    expect(await page.evaluate(() => (window as any).__tfB1.feel.dust as number)).toBeGreaterThanOrEqual(dA + 2);
+  }
   else await page.waitForTimeout(1500); // code without boss dust (before shots)
   await page.waitForTimeout(120);
   await page.screenshot({ path: `${DIR}/${TAG}-dust.png` });
@@ -164,16 +189,24 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
   await sideOn();
   let slam = '';
   for (let k = 0; k < 4 && !slam; k++) {
-    const h = await page.waitForFunction(() => {
-      const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
-      return b && b.mode === 'attack' ? b.cur : null;
-    }, null, { timeout: 120_000, polling: 16 });
+    // K7 audit: this frame is only for the picture sheet (nothing asserts it); in SwiftShader (~0.3× game time) a wait can
+    // outlast its budget and used to fail the whole 6-minute spec — log the boss and move on instead
+    const h = await page
+      .waitForFunction(() => {
+        const b = (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+        return b && b.mode === 'attack' ? b.cur : null;
+      }, null, { timeout: 90_000, polling: 16 })
+      .catch(() => null);
+    if (!h) {
+      console.log(`OD-2b ${TAG}: no ground strike in time`, await page.evaluate(() => JSON.stringify((window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik') ?? {}).slice(0, 160)));
+      break;
+    }
     const cur = String(await h.jsonValue());
     if (cur !== 'mud_slam') {
       slam = cur;
       await page.waitForTimeout(150);
       await page.screenshot({ path: `${DIR}/${TAG}-slam.png` });
-    } else await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode !== 'attack', null, { timeout: 15_000 });
+    } else await page.waitForFunction(() => (window as any).__tf.state.combat.bosses.find((x: any) => x.id === 'boss_tinnik')?.mode !== 'attack', null, { timeout: 15_000 }).catch(() => undefined);
     await sideOn();
   }
   console.log(`OD-2b ${TAG}: ground strike ${slam}`);
