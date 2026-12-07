@@ -17,4 +17,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:photos
+      - run: npx playwright test --list > /dev/null # LEAD guard: one bad spec (duplicate declaration, 2026-12-07) disabled the whole e2e suite
       - run: npx vitest run
