@@ -23,6 +23,7 @@ import { tickNests } from './nests.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 import { knockOut, shielded } from './hardcore.ts';
 import { targetable } from './companions.ts';
+import { separateMobs } from './separation.ts';
 import { prowlStep } from './prowl.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
 import { gentle } from './rules.ts';
@@ -513,6 +514,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
     if ((c.bt ?? BT_DEFAULT).includes(m.id)) brainStep(x); // C-B1: behaviour tree (mob-brain.ts)
     else fsmStep(x);
   }
+  separateMobs(state, c.mobs, dt, env); // CQ2 locomotion: no creature inside another or inside a trunk (separation.ts)
 }
 
 /** One mob's context for its main mode step: shared by the switch below and the C-B1 behaviour tree (mob-brain.ts). */

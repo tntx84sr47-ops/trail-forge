@@ -167,3 +167,20 @@ After CQ2-c/d/e the matrix lists only two look-alike pairs. Both are legacy fant
 1. Which build or world gets `grounded` first, and who flips it (§3 B)?
 2. The release pause: `pages.yml` deploys on every push to main. My RANGED-1 merges (#271, #277, #279, #284, #287) each triggered a public Pages deploy after the pause was written. What is the pause mechanism, and what is the current public SHA?
 3. May COMBAT add a grounded reading of the Murk quest counters (§3 C), or does that wait for the story lane?
+
+## CQ2-g locomotion: bodies apart, out of trunks (as built, 2026-12-07)
+- Probe before: 4 wolves chased a walking player for 30 s. In Family, 6.5 % of wolf-pair samples were closer than 0.6 m,
+  down to 0.01 m (two wolves drawn inside each other); in Hardcore, 2.8 %. Wolves also stood inside tree trunks.
+- `shared/combat/separation.ts`: one pass at the end of `tickMobs`, the separation rule from steering libraries
+  (Yuka `SeparationBehavior`: read, not adopted, because our mobs are not Yuka vehicles):
+  - Two ground creatures closer than the sum of their body radii (wolf 0.45, boar 0.5, person 0.38 …) are pushed apart.
+  - A creature that is winding up, striking or asleep stays planted when the other can yield. Telegraphed areas are
+    anchored at `m.aim`, so they never move.
+  - Any creature inside a standing trunk is pushed out.
+  - Pushes are capped at 8 m/s (0.4 m per tick). That is at least the fastest ground run, so two runners converging on
+    one spot cannot out-walk the push, and nothing teleports.
+  - Flyers and swimmers are exempt (wisp, raven, bat, swarm, pike, eel).
+- After: 0 pairs closer than 0.6 m, minimum 0.77–0.82 m, 0 samples in trunks, in both modes. Deterministic.
+  The encounter matrix moved by two timings only, and every fingerprint holds.
+- Shots: `docs/shots/cq2g-separation-before-956x440.png` (main: two wolves merged left of the player) and
+  `…-after-…` (separate bodies). The two runs of the same e2e are not frame-identical.
