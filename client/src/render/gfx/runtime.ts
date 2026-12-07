@@ -50,9 +50,18 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
        float damp=smoothstep(.25,.72,uTfSurfaceWet+nMid*.16-.08)*b4.y;
        col*=mix(1.0,.86,damp);
      }
-   `).replace('roughnessFactor = mix(roughnessFactor, 0.3, tfWetK);','roughnessFactor = mix(roughnessFactor, mix(0.3,0.42,uTfArt), tfWetK);');
+   `).replace('mapN.xy *= normalScale;',`mapN.xy *= normalScale;
+        // Tangent-space microrelief complements the existing authored splat normals.
+        if(uTfArt>.5 && uDetail>1.5){
+          float fadeMicro=1.0-smoothstep(9.0,32.0,length(vTfPos-cameraPosition));
+          vec2 microP=vTfPos.xz*vec2(13.7,17.3);
+          vec2 microN=vec2(sin(microP.x+sin(microP.y*.57)),cos(microP.y+sin(microP.x*.61)));
+          float microStrength=dot(vec4(tfNwG,tfNwD,tfNwR,tfNwS),vec4(.025,.075,.11,.045));
+          mapN.xy+=microN*microStrength*fadeMicro*(1.0-.55*uTfSurfaceWet);
+        }`)
+        .replace('roughnessFactor = mix(roughnessFactor, 0.42, tfWetK);','roughnessFactor = mix(roughnessFactor, 0.42, tfWetK);');
  };
- m.customProgramCacheKey=()=>key+'|tf-art-v5-living-ground';m.needsUpdate=true;
+ m.customProgramCacheKey=()=>key+'|tf-art-v6-micro-normal';m.needsUpdate=true;
 }
 export function installWaterArt(water:THREE.Group):void {
  const mesh=water.getObjectByName('water-surface') as THREE.Mesh|undefined;
