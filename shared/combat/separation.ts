@@ -8,7 +8,10 @@
  *  - a creature that is winding up, striking or sleeping stays planted when the other one can yield (two planted ones
  *    share the push). Telegraphed areas are anchored at `m.aim`, not at the body, so they never move;
  *  - any creature inside a standing tree trunk is pushed out of it;
- *  - pushes are capped at PUSH_SPEED m/s (0.4 m per tick), so nothing teleports; flyers (wisp, raven, bat, swarm) and swimmers are exempt.
+ *  - people (online members and Jacqueline while the AI walks her) are solid bodies a creature yields to: it is
+ *    pushed out of them, they are never pushed (players move on their own phones);
+ *  - creature-vs-creature pushes are capped at PUSH_SPEED m/s (0.4 m per tick), so nothing teleports; out of a person
+ *    or a trunk is never capped (at most the two radii: a charge stops at the body, not inside it); flyers (wisp, raven, bat, swarm) and swimmers are exempt.
  * Deterministic: array order, no randomness.
  */
 import type { GameState } from '../types.ts';
@@ -33,12 +36,20 @@ export const DEFAULT_R = 0.38; // crew: a person
 /** Fly or swim: overlap is how they move (flocks, schools). */
 export const NO_BODY: ReadonlySet<string> = new Set(['mist_wisp', 'touched_raven', 'cave_bat', 'murk_swarm', 'touched_pike', 'touched_eel']);
 export const TRUNK_R = 0.35;
+/** Body radius of a person (adult hero; Jacqueline / a child are a bit smaller). */
+export const PERSON_R = 0.35;
+export const CHILD_R = 0.28;
+export interface SolidBody {
+  x: number;
+  z: number;
+  r: number;
+}
 export const PUSH_SPEED = 8; // ≥ the fastest ground run (boar, drover 7 m/s): two creatures running at one spot cannot out-walk the push
 const PLANTED: ReadonlySet<string> = new Set(['telegraph', 'attack', 'sleep']);
 
 const radius = (m: MobState) => BODY_R[m.id] ?? DEFAULT_R;
 
-export function separateMobs(state: GameState, mobs: MobState[], dt: number, env: CombatEnv): void {
+export function separateMobs(state: GameState, mobs: MobState[], dt: number, env: CombatEnv, people: readonly SolidBody[] = []): void {
   const max = PUSH_SPEED * dt;
   const live = mobs.filter((m) => m.mode !== 'dissolve' && !NO_BODY.has(m.id));
   if (!live.length) return;
@@ -63,6 +74,8 @@ export function separateMobs(state: GameState, mobs: MobState[], dt: number, env
       push(A, B, dx, dz, d, over, max, moved);
     }
   }
+  // out of people (they never move for a creature)
+  if (people.length) for (const m of live) if (outOfPeople(m, radius(m), people)) moved.add(m);
   // out of standing trunks
   const res = state.resources ?? [];
   for (const m of live) {
@@ -73,13 +86,80 @@ export function separateMobs(state: GameState, mobs: MobState[], dt: number, env
       const dz = m.z - t.z;
       const d = Math.hypot(dx, dz);
       if (d >= r) continue;
-      const k = Math.min(max, r - d) / (d || 1);
+      const k = (r - d) / (d || 1); // a trunk is as solid as a person
       m.x += (d ? dx : 1) * k;
       m.z += (d ? dz : 0) * k;
       moved.add(m);
     }
   }
   for (const m of moved) m.y = env.heightAt(m.x, m.z);
+}
+
+/** A body overlaps `b` when closer than the two radii. */
+const inside = (m: MobState, rm: number, b: SolidBody) => {
+  const r = rm + b.r;
+  const dx = m.x - b.x;
+  const dz = m.z - b.z;
+  return Math.abs(dx) < r && Math.abs(dz) < r && Math.hypot(dx, dz) < r - 1e-9;
+};
+
+/**
+ * Moves a creature out of every person it stands in. Up to 4 rounds of one-at-a-time push-outs (enough when there is
+ * room); a creature wedged in a gap narrower than its body (between Dad and Jacqueline) is then put outside the whole
+ * group, along the line from the group's centre through the creature. No cap: a charge stops at the body, not inside it.
+ */
+function outOfPeople(m: MobState, rm: number, people: readonly SolidBody[]): boolean {
+  let any = false;
+  for (let round = 0; round < 4; round++) {
+    let hit = false;
+    for (const b of people) {
+      if (!inside(m, rm, b)) continue;
+      const r = rm + b.r;
+      const dx = m.x - b.x;
+      const dz = m.z - b.z;
+      const d = Math.hypot(dx, dz);
+      const k = (r - d) / (d || 1);
+      m.x += (d ? dx : 1) * k;
+      m.z += (d ? dz : 0) * k;
+      hit = any = true;
+    }
+    if (!hit) return any;
+  }
+  const near = people.filter((b) => inside(m, rm, b));
+  if (!near.length) return any;
+  let cx = 0;
+  let cz = 0;
+  for (const b of near) {
+    cx += b.x / near.length;
+    cz += b.z / near.length;
+  }
+  let ux = m.x - cx;
+  let uz = m.z - cz;
+  const ul = Math.hypot(ux, uz);
+  if (ul < 1e-6) {
+    ux = 1;
+    uz = 0;
+  } else {
+    ux /= ul;
+    uz /= ul;
+  }
+  // walk out along u until clear of every person (each body solved exactly on the ray; twice covers a newly met one)
+  for (let pass = 0; pass < 2; pass++) {
+    let t = 0;
+    for (const b of people) {
+      const r = rm + b.r;
+      const ox = m.x - b.x;
+      const oz = m.z - b.z;
+      const dot = ox * ux + oz * uz;
+      const c = ox * ox + oz * oz - r * r;
+      if (c >= 0) continue;
+      t = Math.max(t, -dot + Math.sqrt(dot * dot - c) + 1e-6);
+    }
+    if (!t) break;
+    m.x += ux * t;
+    m.z += uz * t;
+  }
+  return true;
 }
 
 function push(A: MobState, B: MobState, dx: number, dz: number, d: number, over: number, max: number, moved: Set<MobState>): void {
