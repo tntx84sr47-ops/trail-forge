@@ -30,7 +30,7 @@ import { aimFoeAt } from './combat/aim-target.ts'; // ==== COMBAT ==== P0-5 reti
 import { slingStone } from './combat/sling.ts'; // ==== COMBAT ==== sling stones
 import { slingHasStone, slingSpread, slingThrow } from './combat/sling-spin.ts'; // ==== COMBAT ==== RANGED-1 R1 sling spin
 import { bowArrow, bowLoose, isBow } from './combat/bow-draw.ts'; // ==== COMBAT ==== RANGED-1 R2 bow
-import { crossbowBolt, crossbowLive, crossbowLoose, isCrossbow } from './combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow (Hardcore)
+import { crossbowBolt, crossbowLive, crossbowLoose, isCrossbow, offeredHere } from './combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow (Hardcore); K15 lists
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch lead on a moving target
 // ==== COMBAT end ====
@@ -2568,6 +2568,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         case 'setHotbarItem': {
           const slot = ((cmd.slot % 6) + 6) % 6;
+          if (cmd.itemId && !offeredHere(state, cmd.itemId)) { pending.push({ type: 'toast', key: 'toast.family_safe' }); break; } // ==== COMBAT ==== K15 no crossbow in a gentle world's hotbar
           if (cmd.itemId === null || ITEMS[cmd.itemId]) {
             state.hotbar[slot] = cmd.itemId;
             state.hotbarIndex = slot;

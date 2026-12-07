@@ -30,6 +30,12 @@ export const isCrossbow = (tool: string | null | undefined): boolean => tool ===
 /** Does a held crossbow shoot in this world? (Hardcore only.) The HUD shows Aim / Fire for it only then. */
 export const crossbowLive = (state: GameState, tool: string | null | undefined): boolean => isCrossbow(tool) && !gentle(state);
 
+/**
+ * K15: is this item offered in this world's weapon lists (hotbar, "to hotbar", loadout, set-hotbar)? A crossbow only
+ * harms, so a gentle world (Family / Classic) never offers it; it stays in the bag untouched (never deleted).
+ */
+export const offeredHere = (state: GameState, id: string | null | undefined): boolean => !(isCrossbow(id) && gentle(state));
+
 /** Bolts carried; Infinity while ITEMS has no `bolt` item yet. */
 export function boltsOf(state: GameState): number {
   if (!(BOLT in ITEMS)) return Infinity;
