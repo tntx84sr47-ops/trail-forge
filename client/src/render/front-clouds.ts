@@ -12,6 +12,7 @@ export class FrontClouds {
   private readonly mat=new THREE.MeshBasicMaterial({color:0x777e92,transparent:true,opacity:.65,depthWrite:false,side:THREE.DoubleSide});
   private readonly dummy=new THREE.Object3D();
   private ready=false;
+  private readonly tint=new THREE.Color();
   constructor(){
     this.mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),this.mat,MAX);
     this.mesh.count=0;this.mesh.visible=false;this.mesh.frustumCulled=false;
@@ -31,12 +32,13 @@ export class FrontClouds {
         const x=f.x+Math.cos(a)*r,z=f.z+Math.sin(a)*r;
         const dist=Math.hypot(x-cam.x,z-cam.z);
         if(dist<50||dist>1100)continue;
-        const h=cam.y+85+15*Math.sin(i*2.3);
+        // Fixed world altitude: climbing a ridge does not drag the front upward.
+        const h=310+15*Math.sin(i*2.3);
         d.position.set(x,h,z);d.lookAt(cam.x,h-12,cam.z);
         const scale=Math.sqrt(f.strength);
         d.scale.set(f.radius*.92*scale,f.radius*.32*scale,1);d.updateMatrix();
         this.mesh.setMatrixAt(n++,d.matrix);
-        this.mesh.setColorAt(n-1,new THREE.Color(f.kind==='storm'?0x596174:0xa3adbd).multiplyScalar(.7+.3*f.strength));
+        this.mesh.setColorAt(n-1,this.tint.set(f.kind==='storm'?0x596174:0xa3adbd).multiplyScalar(.7+.3*f.strength));
       }
     }
     this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;
