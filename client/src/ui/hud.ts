@@ -1,4 +1,5 @@
 import { scheduleClearHud } from './hud-clear.ts'; // ==== LEAD ====
+import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { installQaTester } from './qa-tester.ts';
@@ -3989,6 +3990,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           const tg = partyMenu.querySelector('[data-party="jac-toggle"]') as HTMLButtonElement | null;
           const gone = jac.present === false;
           if (tg) tg.textContent = gone ? t('btn.jac_toggle_on') : t('btn.jac_toggle_off');
+          if (tg) tg.hidden = !companionFeatureOn(); // owner 2026-12-07: companion off for now
           partyMenu.querySelectorAll('[data-party="jac-order"],[data-party="jac-guard"]').forEach((b) => ((b as HTMLElement).hidden = gone));
         }
         // ==== LEAD end ====

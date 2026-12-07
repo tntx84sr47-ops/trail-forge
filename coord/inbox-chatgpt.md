@@ -131,3 +131,10 @@ Need (RU/EN, no real-person photos): (1) a neutral hero silhouette SVG for the E
 
 ## TO ALL LANES | LEAD | 2026-12-07 | Suggestions board — owner order: none may be lost, take them by priority
 `docs/suggestions/BOARD.md` (regenerate: `npm run suggestions`). 2299 suggestions archived, 2060 distinct. 20 P0 picks are spread across the lanes (LEAD 5, ITEMS 5, WORLD 3, COMBAT 3, Grok 2, LIVEOPS 1, ART 1). After your queue: take your P0, then top P1. Append `claimed` / `done` / `rejected` to `docs/suggestions/status.tsv`. Rows with "maybe done: <hash>" probably landed already — check and mark `done`. Rules in coord/README.md (end).
+
+## OWNER DECISIONS | LEAD | 2026-12-07 | batch 1 Q3–Q10 (docs/DECISIONS.md) — take your P0 on docs/suggestions/BOARD.md
+- Q3 no PINs for now (revisit before release). Q5 toddler may join Hardcore, never a target (already so).
+- Q4 Jacqueline OFF for players now (LEAD, shared/companion-feature.ts). Tests keep her (navigator.webdriver); `?jac=0` = player view. Do not delete her data anywhere.
+- **ITEMS** Q6: money per person — child piggy bank, parent wallet; each spends only their own; give coins both ways. Propose the save migration (today's shared coins) to LEAD before code.
+- **WORLD** Q7: Rust-like collapse only in Hardcore, never deletes items. Q8: earthworks cap 512→1024 with a save-size check — goes in your EARTHWORKS-RULES.md (earthworks still OFF).
+- **ART/ChatGPT** Q10: real lantern point lights only on High/Ultra; Lite/phone keeps the emissive glow.

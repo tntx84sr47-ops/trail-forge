@@ -1,6 +1,7 @@
 /* S1 screens: title, "who is playing", character creator, new world, join. Plain DOM, no THREE until the creator opens.
    Every screen is a function that resolves with the player's choice; the order of screens lives in flow.ts. */
 import './start.css';
+import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // LEAD
 import texts from '../../../data/story/start.json';
 import {
   APPEARANCE_LIMITS,
@@ -442,7 +443,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
     sc.append(
       nf,
       group('', [['family', tx('world.mode_family'), true], ['hardcore', tx('world.mode_hardcore'), o.adult]] as [typeof mode, string, boolean][], (v) => (mode = v), 'mode'),
-      group(L('Взять напарника?', 'Bring a companion?'), [['0', L('Нет, я один', 'No, just me'), true], ['1', L('Да, Жаклин пойдёт со мной', 'Yes, Jacqueline comes along'), true]] as [string, string, boolean][], (v) => (companion = v === '1'), 'comp'),
+      ...(companionFeatureOn() ? [group(L('Взять напарника?', 'Bring a companion?'), [['0', L('Нет, я один', 'No, just me'), true], ['1', L('Да, Жаклин пойдёт со мной', 'Yes, Jacqueline comes along'), true]] as [string, string, boolean][], (v) => (companion = v === '1'), 'comp')] : []), // LEAD owner 2026-12-07: companion off for now
       group('', [['moontrail', tx('world.map_moontrail'), true], ['florida', tx('world.map_florida'), true]] as [typeof map, string, boolean][], (v) => (map = v), 'map'),
       ...(o.adult ? [group('', [['1', L('Мир v1 (как раньше)', 'World v1 (as before)'), true], ['2', L('Большой мир v2', 'Big world v2'), true]] as [string, string, boolean][], (v) => (worldV = v === '2' ? 2 : 1), 'wv')] : []),
       pinF,

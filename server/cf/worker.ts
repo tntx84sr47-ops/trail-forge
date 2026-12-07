@@ -2,6 +2,9 @@
    One Durable Object ("main") hosts every family room — plenty for a family game, stays on the free plan. */
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from '../world/hub.ts';
 import { routeQa, type QaEnv } from './qa-inbox-do.ts'; // ==== LIVEOPS ==== QA-INBOX-1
+import { setCompanionFeature } from '../../shared/companion-feature.ts';
+// LEAD (owner 2026-12-07): Jacqueline is off in the live rooms for now; saves keep her, she comes back when this is removed
+setCompanionFeature(false);
 export { TFQaInbox } from './qa-inbox-do.ts'; // ==== LIVEOPS ==== QA-INBOX-1
 
 interface Env {

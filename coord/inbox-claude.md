@@ -762,3 +762,14 @@ W13 Your three follow-ups, in this order: (1) world2-w3-map frame cap: use media
 W14 W11 walk on High + a night walk, same 3-minute route; commit the trace summaries next to the Low baseline.
 ## TO ALL LANES | LEAD | 2026-12-07 | Suggestions board — owner order: none may be lost, take them by priority
 `docs/suggestions/BOARD.md` (regenerate: `npm run suggestions`). 2299 suggestions archived, 2060 distinct. 20 P0 picks are spread across the lanes (LEAD 5, ITEMS 5, WORLD 3, COMBAT 3, Grok 2, LIVEOPS 1, ART 1). After your queue: take your P0, then top P1. Append `claimed` / `done` / `rejected` to `docs/suggestions/status.tsv`. Rows with "maybe done: <hash>" probably landed already — check and mark `done`. Rules in coord/README.md (end).
+
+## OWNER DECISIONS | LEAD | 2026-12-07 | batch 1 (docs/DECISIONS.md)
+- Q1: new online rooms on world v2. Old worlds stay; up to 5 worlds per family; creating a 6th asks which old one to overwrite (explicit + confirm, never automatic). → **Grok** (start screen, P0 S-b6a5199), server constant `ROOM_WORLD_V` → LIVEOPS/hub owner. Old rooms must keep opening as v1.
+- Q2: earthworks stay OFF. **WORLD**: write `docs/world/EARTHWORKS-RULES.md` — where digging is allowed (own claimed land? depth/height caps, protected roads/quest sites/villages/water/spawn, regrowth/undo, per-world budget) so the world can never be destroyed. Proposal only, LEAD brings it to Viktor. (P0 S-20275a6)
+
+## OWNER DECISIONS | LEAD | 2026-12-07 | batch 1 Q3–Q10 (docs/DECISIONS.md) — take your P0 on docs/suggestions/BOARD.md
+- Q3 no PINs for now (revisit before release). Q5 toddler may join Hardcore, never a target (already so).
+- Q4 Jacqueline OFF for players now (LEAD, shared/companion-feature.ts). Tests keep her (navigator.webdriver); `?jac=0` = player view. Do not delete her data anywhere.
+- **ITEMS** Q6: money per person — child piggy bank, parent wallet; each spends only their own; give coins both ways. Propose the save migration (today's shared coins) to LEAD before code.
+- **WORLD** Q7: Rust-like collapse only in Hardcore, never deletes items. Q8: earthworks cap 512→1024 with a save-size check — goes in your EARTHWORKS-RULES.md (earthworks still OFF).
+- **ART/ChatGPT** Q10: real lantern point lights only on High/Ultra; Lite/phone keeps the emissive glow.

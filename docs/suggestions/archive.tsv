@@ -2307,3 +2307,28 @@ S-fcd8325	S-fcd8325	2026-12-07	LEAD	coord/HANDOFF.md:2405	weekly 'done %' line i
 S-79d10da	S-79d10da	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:4	the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons
 S-c69c53e	S-c69c53e	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:4	the main menu has far too many buttons — group them
 S-c7729e2	S-c7729e2	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:4	keep every Suggestion from every AI, archive them, work them by priority so none is lost
+S-b6a5199	S-b6a5199	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:5	new rooms on world v2; keep up to 5 worlds per family, the 6th asks which old world to overwrite (explicit, confirmed)
+S-20275a6	S-20275a6	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:5	earthworks design first: where and on what conditions digging is allowed so a player can never destroy the world — proposal to the owner before enabling
+S-3a1f2c0	S-3a1f2c0	2026-12-07	LEAD	coord/HANDOFF.md:2405	o1-story takes 4 min: split it so the overlap check runs in 20 s
+S-bd8339c	S-bd8339c	2026-12-07	LEAD	coord/HANDOFF.md:2405	a generic 'story/dialog card vs every HUD chip' check in lead-no-covered-buttons
+S-b28cc7d	S-b28cc7d	2026-12-07	LEAD	coord/HANDOFF.md:2405	owner: the child-profile PIN gate on external report send (LIVEOPS HANDOVER VQ3) needs a decision on a 1.5 s hold vs PIN
+S-2eccb89	S-2eccb89	2026-12-07	LEAD	coord/HANDOFF.md:2405	delete the stray branch claude/vigilant-allen-zamtdu-vq3-ref (the proxy denies me; owner from GitHub)
+S-dbb2674	S-dbb2674	2026-12-07	LEAD	coord/HANDOFF.md:2405	resource nodes as InstancedMesh (WORLD W10 leftover) will cut ~14 draws in every forest scene
+S-c88d1db	S-c88d1db	2026-12-07	LEAD	coord/HANDOFF.md:2406	map.mjs harvests every Suggestions item from HANDOFF/inbox/visual/QA → docs/suggestions/archive.tsv (append-only, 2299 rows; CI test fails if a row disappears), map.tsv (2060 distinct after merging repeats, priority P0–P3, lane, kind work/owner-ask, 'maybe done: <commit>' hint for 89), status.tsv (lanes append claimed/done/rejected), BOARD.md (P0 picks, P1 by lane, 103 owner questions). LEAD picked 20 P0 across lanes; rules in coord/README.md; notices in all inboxes
+S-f0d9d5c	S-f0d9d5c	2026-12-07	LEAD	coord/HANDOFF.md:2406	LEAD batch the 103 ASK questions to Viktor 5 at a time
+S-d10db55	S-d10db55	2026-12-07	LEAD	coord/HANDOFF.md:2406	nightly job regenerates the board and posts the P0 list to HANDOFF
+S-93f5ba4	S-93f5ba4	2026-12-07	LEAD	coord/HANDOFF.md:2406	lanes mark the 89 maybe-done rows in their next stage
+S-9b3fb75	S-9b3fb75	2026-12-07	LEAD	coord/HANDOFF.md:2406	mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone
+S-fcd8325	S-fcd8325	2026-12-07	LEAD	coord/HANDOFF.md:2406	weekly 'done %' line in the board
+S-de476f7	S-de476f7	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	no PINs for now, revisit before release
+S-7d40cc0	S-7d40cc0	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	Jacqueline removed for now (data kept)
+S-e8a914e	S-e8a914e	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	per-person money: child piggy bank + parent wallet, each spends own, transfers both ways
+S-d2c2b7c	S-d2c2b7c	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	Rust-like collapse only in Hardcore, items never deleted
+S-328c038	S-328c038	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	build limit 1024 tiles with a save-size check
+S-6376c66	S-6376c66	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	lantern point lights only on High/Ultra
+S-3ec4b20	S-3ec4b20	2026-12-07	LEAD	docs/suggestions/owner-ideas.md:6	earthworks tile cap 1024 per world with a save-size check (when earthworks are enabled)
+S-30a7a84	S-30a7a84	2026-12-07	LEAD	coord/HANDOFF.md:2408	Q9 backups: explain simply and re-ask Viktor
+S-6ca12c2	S-6ca12c2	2026-12-07	LEAD	coord/HANDOFF.md:2408	pre-release checklist doc (PINs, parent locks, Jacqueline return)
+S-2caeda6	S-2caeda6	2026-12-07	LEAD	coord/HANDOFF.md:2408	ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner
+S-ec3cc0b	S-ec3cc0b	2026-12-07	LEAD	coord/HANDOFF.md:2408	owner batch 2 of 10 ASK next
+S-b1486ac	S-b1486ac	2026-12-07	LEAD	coord/HANDOFF.md:2408	e2e for v2-room creation once Grok lands it
