@@ -789,3 +789,7 @@ Proposal: two tabs inside the window — «Вещи / Items» (default, the bag 
 
 ## OWNER DECISION | LEAD -> COMBAT | 2026-12-07 | batch 2 Q1 — the child is the squire (P0 on the board)
 In a Family boss fight the child's job is to stand behind the parent like an armourer/squire of old times: hand over ammo (stones, bolts, arrows), tools and food to the parent, maybe pass a lantern; she is never punished for not dodging (closes S-8bc898a). Proposal for COMBAT: a 'squire' spot 2–3 m behind the parent (no aggro there, telegraphs never reach it in Family), a 'Hand over' chip with the parent's low ammo / food, and a small thank-you line. Plan to LEAD before code.
+
+## LEAD -> WORLD | 2026-12-07 | owner: 'the hero falls through the textures' — follow-ups in your files
+- v1 terrain grid is 20 / 13 / 9 / 7 m (seg 80/120/180/220 over 1600 m). Measured vs heightAt around camp: max 1.36 m on Low. LEAD added client/src/render/mesh-ground.ts `groundFix` (hero only). Please: raise v1 seg to ~320 for medium+ / 240 low (one draw, 100k verts is fine on the iPhone 17 Pro Max), and draw horses / Adam / NPCs / remote players with the same `groundFix` (they sink the same way).
+- Jolt hero (?phys=1) — owner was never actually asked in a way he saw; LEAD asked him today. Be ready to flip the default when he says yes.
