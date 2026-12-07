@@ -205,3 +205,4 @@
 | 2026-12-07 | WORLD | W8c hero physics test | Jolt CharacterVirtual (already adopted) | MIT | 0 | READ | slide along walls is Jolt's design; test fixed, no new lib |
 | 2026-12-07 | ITEMS | I-E5 crossbow item + recipe | none: data + hand-drawn SVG, COMBAT K8c fires it | — | 0 | READ | no dependency |
 | 2026-12-07 | ITEMS | I-E6 repair bench from the odds screen | none: existing repair view preselect (key b:<uid>) | — | 0 | READ | no dependency |
+| 2026-12-07 | ITEMS | I-E7 workshop tool upkeep | none: one condition number per site on the existing job engine (no maintenance/ECS library needed) | — | 0 | READ | no dependency |

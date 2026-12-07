@@ -16,7 +16,7 @@
 import { spendMarksman } from './skills.ts';
 import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } from './orderbook-lots.ts';
-import { jobCancel, jobClaim, jobStart } from './production.ts';
+import { jobCancel, jobClaim, jobStart, siteRepair } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
 import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
 import { frPostBox } from './box-freight.ts';
@@ -570,6 +570,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return jobCancel(state, env, cmd as never) === 'ok';
     case 'jobClaim':
       return jobClaim(state, env, cmd as never) === 'ok';
+    case 'siteRepair': // I-E7 workshop tool upkeep
+      return siteRepair(state, env, cmd as never) === 'ok';
     case 'woPost':
       return woPost(state, env, cmd as never) === 'ok';
     case 'woDeliver':
