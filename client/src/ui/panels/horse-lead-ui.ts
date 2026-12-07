@@ -7,6 +7,7 @@ import type { Game } from '@shared/types.ts';
 import { horseIdentity, horseName } from '@shared/world/horse-life.ts';
 import { LEAD, leadOf, leadPick } from '@shared/world/horse-lead.ts';
 import { boatOf } from '@shared/world/boats.ts';
+import { liftOverBook } from './boat-ui.ts';
 import { L, esc, loc } from './text.ts';
 
 export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { update(game: Game): void } {
@@ -35,7 +36,8 @@ export function mountHorseLeadUi(root: HTMLElement, getGame: () => Game): { upda
   return {
     update(game) {
       const st = game.state;
-      const inBoat = !!boatOf(st); // B1: the boat chips take this spot while you sit in a boat
+      liftOverBook(box);
+      const inBoat = !!boatOf(st) || document.getElementById('tf-boat-chips')?.hidden === false; // B1/B2: the boat / ferry chips take this spot
       const rope = inBoat ? [] : leadOf(st);
       const pick = !inBoat && rope.length < LEAD.max ? leadPick(st) : null;
       const next = `${pick?.id ?? ''}|${rope.join(',')}|${loc()}`;

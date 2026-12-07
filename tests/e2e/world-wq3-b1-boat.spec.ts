@@ -37,12 +37,12 @@ test('boat: build at the shore, row out on the lake, get out', async () => {
   const chips = page.locator('#tf-boat-chips');
   await chips.locator('[data-boat="build"]').tap();
   await expect(chips.locator('[data-boat="board"]')).toContainText(/Row|вёсла/);
-  expect(await page.evaluate(() => (window as any).__tfBoats.boats)).toBe(1);
+  expect(await page.evaluate(() => (window as any).__tf.state.boats.filter((b: any) => !b.owner.startsWith('village:')).length)).toBe(1);
   await chips.locator('[data-boat="board"]').tap();
   await expect(chips.locator('[data-boat="leave"]')).toBeVisible();
   const out = await page.evaluate(async () => {
     const tf = (window as any).__tf;
-    const b = tf.state.boats[0];
+    const b = tf.state.boats.find((q: any) => !q.owner.startsWith('village:'));
     const x0 = b.x;
     for (let k = 0; k < 40; k++) {
       tf.state.player.yaw = -Math.PI / 2;
@@ -82,7 +82,7 @@ test('boat: build at the shore, row out on the lake, get out', async () => {
     const tf = (window as any).__tf;
     tf.tick(0.1);
     const p = tf.state.player.position;
-    return { inBoat: tf.state.boats.some((b: any) => b.rower || b.passenger), dry: tf.heightAt(p.x, p.z) > (tf.waterLevel ?? Math.min(tf.heightAt(tf.state.lake.x + 70, tf.state.lake.z) - 1.5, tf.heightAt(0, 0) - 2.5)) };
+    return { inBoat: tf.state.boats.some((b: any) => (b.rower && b.rower !== 'npc') || b.passenger), dry: tf.heightAt(p.x, p.z) > (tf.waterLevel ?? Math.min(tf.heightAt(tf.state.lake.x + 70, tf.state.lake.z) - 1.5, tf.heightAt(0, 0) - 2.5)) };
   });
   expect(end).toEqual({ inBoat: false, dry: true });
   await browser.close();

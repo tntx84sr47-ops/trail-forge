@@ -11,6 +11,7 @@ import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
 import { plainTotal, takePlain } from '../inventory.ts';
 import { nearestBank, waterAt } from './water.ts';
+import { ferryBoard } from './docks.ts';
 
 export const BOAT = {
   planks: 8,
@@ -42,17 +43,25 @@ export interface BoatState {
   y?: number;
   rower: string | null;
   passenger: string | null;
+  /** B2 ferry: members riding it (the village ferryman rows: rower = 'npc'). */
+  riders?: string[];
+  /** B2 ferry: the pier each rider boarded at (they step off at the other one). */
+  boardedAt?: Record<string, string>;
+  /** WQ3 B2: the ferry carries its two piers (shore + moor points) so clients draw them and time the crossings. */
+  piers?: import('./docks.ts').Pier[];
 }
 
 export type BoatCommand =
   | { type: 'boatBuild' }
   | { type: 'boatBoard'; boat?: string }
-  | { type: 'boatLeave' };
+  | { type: 'boatLeave' }
+  /** B2 buy a ticket and board the ferry waiting at this pier. */
+  | { type: 'ferryBoard' };
 
 const SWIM_DEPTH = 1.3;
 
 export function boatOf(state: GameState, pid: string = state.activeId): BoatState | undefined {
-  return state.boats?.find((b) => b.rower === pid || b.passenger === pid);
+  return state.boats?.find((b) => b.rower === pid || b.passenger === pid || !!b.riders?.includes(pid));
 }
 
 const deep = (c: HeightContext, x: number, z: number, d: number) => waterAt(c, x, z, SWIM_DEPTH).depth >= d;
@@ -77,6 +86,7 @@ export function boardable(state: GameState): BoatState | null {
   let best: BoatState | null = null;
   let bd: number = BOAT.boardM;
   for (const b of state.boats ?? []) {
+    if (b.rower === 'npc') continue; // the ferry is boarded with a ticket (shared/world/docks.ts)
     const free = b.owner === me ? !b.rower : !b.passenger || !b.rower;
     if (!free) continue;
     const d = Math.hypot(b.x - p.x, b.z - p.z);
@@ -92,6 +102,7 @@ export function boatCommand(state: GameState, events: GameEvent[], cmd: BoatComm
   const me = state.activeId;
   const p = state.player.position;
   const toast = (key: string, n?: number) => events.push(n === undefined ? { type: 'toast', key } : { type: 'toast', key, args: { n } });
+  if (cmd.type === 'ferryBoard') return ferryBoard(state, events, c);
   if (cmd.type === 'boatBuild') {
     if (boatOf(state)) return false;
     if ((state.boats ?? []).filter((b) => b.owner === me).length >= BOAT.perMember) {
@@ -136,6 +147,8 @@ export function boatCommand(state: GameState, events: GameEvent[], cmd: BoatComm
   if (!b) return false;
   if (b.rower === me) b.rower = null;
   if (b.passenger === me) b.passenger = null;
+  if (b.riders) b.riders = b.riders.filter((q) => q !== me);
+  if (b.boardedAt) delete b.boardedAt[me];
   const bank = nearestBank(c, b.x, b.z, SWIM_DEPTH);
   if (Math.hypot(bank.x - b.x, bank.z - b.z) <= BOAT.bankM) {
     p.x = bank.x;
@@ -185,7 +198,8 @@ export function boatRide(state: GameState, p: Body, dt: number, c: HeightContext
   }
   const surface = waterAt(c, b.x, b.z, SWIM_DEPTH).surface;
   if (Number.isFinite(surface)) b.y = surface;
-  const back = b.passenger === me ? -0.9 : 0.35;
+  const ri = b.riders?.indexOf(me) ?? -1;
+  const back = ri >= 0 ? -1.4 + ri * 1.1 : b.passenger === me ? -0.9 : 0.35;
   p.position.x = b.x + Math.sin(b.yaw) * back;
   p.position.z = b.z + Math.cos(b.yaw) * back;
   p.position.y = (Number.isFinite(surface) ? surface : c.heightAt(b.x, b.z)) + BOAT.seatY;
@@ -193,7 +207,7 @@ export function boatRide(state: GameState, p: Body, dt: number, c: HeightContext
   p.swimming = false;
   p.inWater = false;
   p.grounded = true;
-  if (b.passenger === me) p.yaw = b.yaw;
+  if (b.passenger === me || ri >= 0) p.yaw = b.yaw;
 }
 
 export function sanitizeBoats(raw: unknown): BoatState[] | undefined {
@@ -203,6 +217,7 @@ export function sanitizeBoats(raw: unknown): BoatState[] | undefined {
     const b = q as Partial<BoatState>;
     if (!b || typeof b.id !== 'string' || typeof b.owner !== 'string' || b.id.length > 80 || b.owner.length > 80) continue;
     if (![b.x, b.z, b.yaw].every((v) => typeof v === 'number' && Number.isFinite(v)) || out.some((o) => o.id === b.id)) continue;
+    if (b.owner.startsWith('village:')) continue; // village boats (the ferry) are rebuilt from the timetable, never saved
     // seats are not kept over a reload: everybody wakes up ashore-safe (the boat stays moored)
     out.push({ id: b.id, owner: b.owner, x: b.x!, z: b.z!, yaw: b.yaw!, ...(typeof b.y === 'number' && Number.isFinite(b.y) ? { y: b.y } : {}), rower: null, passenger: null });
   }
