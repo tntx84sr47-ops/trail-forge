@@ -18,6 +18,7 @@
  */
 import type { GameEvent, GameState, Vec3 } from '../types.ts';
 import { ensureCombat } from './mobs.ts';
+import { isToddler } from './companions.ts'; // K13
 import { respawnAt } from '../spawn-bed.ts'; // ==== GROK:spawnBed ====
 
 export const KO_HP = 0.3;
@@ -89,7 +90,7 @@ export function knockOut(
   events: GameEvent[],
   toastKey = 'toast.knocked_out',
 ): boolean {
-  if (offline(state, pid)) {
+  if (offline(state, pid) || isToddler(state, pid)) { // K13: a toddler is never knocked out (defence in depth: never a target)
     vitals.hp = Math.max(vitals.hp, 1);
     return false;
   }
