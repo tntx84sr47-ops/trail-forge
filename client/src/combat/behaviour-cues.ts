@@ -3,6 +3,7 @@
  * - `mob:interrupt` (CQ3-3, Hardcore): your hammer knocked a wind-up out;
  * - `boss:startle` (CQ2-d): the White Elk startled at someone running — stand still and crouch;
  * - `mob:deep` (CQ2-c): the pike darted off to deep water after its lunge (it will be back);
+ * - `mob:rammed` / `mob:stunned` (K4): a charging boar hit a person standing their ground (reels 1 s) or a tree (3 s);
  * - `boss:stagger` with how = break (CQ3-4): the hammer broke a boss's poise — everyone hit it now;
  * - standing in a net / lasso patch (CQ2-e2, checked every frame by `frame`): tangled — wade out to the side.
  * Each line at most every GAP_SEC, and it waits while the banner shows something else. No new sound (CLAUDE.md:
@@ -19,6 +20,8 @@ const LINES: Record<string, [string, string]> = {
   deep: ['Щука ушла на глубину — она вернётся', 'The pike darted into deep water — it will be back'],
   break: ['Стойка пробита — бейте все вместе!', 'Poise broken — everyone hit it now!'],
   tangle: ['Запутался в сети — выбирайся в сторону', 'Tangled in a net — wade out to the side'],
+  rammed: ['Кабан врезался и опешил — отойди в сторону', 'The boar rammed into you and reels — step aside'],
+  stunned: ['Кабан влетел в дерево — оглушён', 'The boar ran into a tree — stunned'],
 };
 
 export const cueStats = { events: 0, shown: 0, last: '' };
@@ -30,6 +33,7 @@ export function cueOf(ev: { type: string; name?: string; mob?: string; boss?: st
   if (ev.type === 'mob' && ev.name === 'interrupt') return !ev.pid || ev.pid === me ? 'interrupt' : null;
   if (ev.type === 'boss' && ev.name === 'startle') return 'startle';
   if (ev.type === 'mob' && ev.name === 'deep' && ev.mob === 'touched_pike') return 'deep';
+  if (ev.type === 'mob' && (ev.name === 'rammed' || ev.name === 'stunned') && ev.mob === 'touched_boar') return ev.name;
   if (ev.type === 'boss' && ev.name === 'stagger' && ev.how === 'break') return 'break';
   return null;
 }

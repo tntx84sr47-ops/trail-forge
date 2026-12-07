@@ -29,10 +29,10 @@ encounter winding up or striking in the same tick. "Waited" = time some creature
 |  | H | 1 | dissolve | 8.3 s | circle 5 | 4 | 0 | — | 1 | — | 0 / 0 |
 | murk_swarm 🌙 | F | 1 | dissolve | 10.8 s | circle 6 | 5 | 0 | dissolve | 1 | — | 0 |
 |  | H | 1 | dissolve | 0.7 s | circle 10 | 10 | 0 | — | 1 | — | 0 / 0 |
-| touched_wolf | F | 4 | calmed×4 | 22.8 s | cone 6 | 6 | 0 | flee | 1 | 9.7 s | 0 |
-|  | H | 4 | calmed×4 | 9.5 s | cone 17 | 12 | 0 | flee | 2 | — | 48 / 0 |
-| touched_boar | F | 1 | calmed | 1.6 s | cone 4 | 4 | 0 | — | 1 | — | 0 |
-|  | H | 1 | calmed | 2.5 s | cone 5 | 5 | 0 | — | 1 | — | 0 / 0 |
+| touched_wolf | F | 4 | calmed×4 | 22.8 s | cone 6 | 6 | 0 | flee | 1 | 6.7 s | 0 |
+|  | H | 4 | calmed×4 | 9.5 s | cone 12 | 11 | 1 | flee | 2 | — | 48 / 0 |
+| touched_boar | F | 1 | calmed | 1.6 s | cone 4 | 4 | 0 | stagger | 1 | — | 0 |
+|  | H | 1 | calmed | 2.5 s | cone 4 | 4 | 0 | stagger | 1 | — | 0 / 0 |
 | touched_raven | F | 3 | calmed×3 | 10.8 s | cone 3 | 3 | 0 | flee | 1 | 1.3 s | 0 |
 |  | H | 3 | calmed×3 | 1.3 s | cone 3 | 3 | 0 | flee | 2 | — | 0 / 0 |
 | touched_raccoon 🌙 | F | 2 | calmed×2 | 1.6 s | cone 2 | 2 | 0 | flee | 1 | — | 0 |

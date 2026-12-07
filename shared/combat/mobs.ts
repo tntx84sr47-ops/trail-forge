@@ -17,13 +17,13 @@ import mobsJson from '../../data/mobs.json';
 import { createRng } from '../rng.ts';
 import { HIT_AMOUNT, hitBossAt, type BossState } from './bosses.ts';
 import type { HitHow } from './boss-kit.ts';
-import { TACTICS, tickPatches, type TacCtx } from './tactics.ts';
+import { RAM_STAGGER, TACTICS, tickPatches, type TacCtx } from './tactics.ts';
 import { tickZones } from './spawner.ts';
 import { tickNests } from './nests.ts';
 import type { GameState, GameEvent, Vec3 } from '../types.ts';
 import { knockOut, shielded } from './hardcore.ts';
 import { isChildMember, targetable } from './companions.ts';
-import { CHILD_R, PERSON_R, separateMobs } from './separation.ts';
+import { CHILD_R, PERSON_R, PET_R, separateMobs } from './separation.ts';
 import { trackMotion } from './aim-lead.ts';
 import { prowlStep } from './prowl.ts';
 import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
@@ -521,6 +521,7 @@ export function tickMobs(state: GameState, dt: number, env: CombatEnv): void {
   const jac = state.companions?.jacqueline;
   const people = players.map((p) => ({ x: p.pos.x, z: p.pos.z, r: isChildMember(state, p.id) ? CHILD_R : PERSON_R }));
   if (jac && jac.controller === 'ai') people.push({ x: jac.x, z: jac.z, r: CHILD_R });
+  if (state.pet) people.push({ x: state.pet.x, z: state.pet.z, r: PET_R }); // K4: Luna is solid too
   trackMotion(state, dt); // K2: how fast every creature walks (aim-lead.ts)
   separateMobs(state, c.mobs, dt, env, people); // CQ2 locomotion: no creature inside another, a person or a trunk (separation.ts)
 }
@@ -678,9 +679,10 @@ export const MODE_STEPS = {
   },
   attack(x: ModeCtx): void {
     const { m, tac, tc } = x;
-    if (tac?.attackStep && tc && tac.attackStep(tc) === 'stagger') {
+    const hit = tac?.attackStep && tc ? tac.attackStep(tc) : undefined;
+    if (hit === 'stagger' || hit === 'rammed') {
       setMode(m, 'stagger');
-      m.t = -1.4; // stunned 3 s (stagger ends at 1.6)
+      m.t = hit === 'stagger' ? -1.4 : 1.6 - RAM_STAGGER; // a tree stuns 3 s, a person 1 s (stagger ends at 1.6)
       return;
     }
     if (m.t > (tac?.attackDur ?? 0.35)) setMode(m, 'recover');
