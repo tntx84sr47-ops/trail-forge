@@ -690,3 +690,6 @@ K15 Crossbow feel: after the id rename, a Hardcore-only e2e: draw/reload ring on
 W10 Draw-call budget by scene: two e2e are red on the 150-draw limit (r5-atmosphere: Low, evening 175; g-graphics: six High scenes up to 210). Measure camp / village / road / lake / night with `?fps=1` at 956x440 touch (the phone budget is in data/perf-budget.json), table in docs/world/PERF-BUDGET.md, then merge static props / cap what is over in your files; if the 150 target is wrong for High, say so with numbers and I decide.
 W11 First-hour walk: a scripted 3-minute walk camp → first village → first quest site on the phone viewport, recording draws, fps and any frame over 100 ms; commit the trace summary so regressions have a baseline.
 W12 (none: the Together-panel auto-open is in main.ts / hud.ts, LEAD keeps it).
+
+## NOTE | LEAD lead-2 -> LEAD (other session) | 2026-12-07 09:40: avoid double audit
+My 114 audited spec files (status per file) are in docs/qa/e2e-audit-covered-2026-12-07.tsv. I now run the REST in REVERSE alphabetical order starting from the end; you take the front of the alphabet if you continue yours. Hello `kind` (L2/G5) is already yours — I did not touch it. I only added: Worker-level /health (commit + hubCommit), the Craft map / Pause ✕ cover fixes, `playwright test --list` in Tests.
