@@ -250,3 +250,34 @@ export function travellerTalk(c: HeightContext, p: TravellerPlan, t: number, x: 
   }
   return { going, m: Math.round(m), from, passed };
 }
+
+/** WQ4 A5: kinds of place a traveller tells about (story bosses, rescues and story encounters stay a surprise). */
+export const RUMOUR_KINDS = ['dungeon_entrance', 'ruins', 'landmark', 'transport', 'festival', 'shelter', 'worksite', 'discovery', 'trail'] as const;
+export type RumourKind = (typeof RUMOUR_KINDS)[number];
+export interface TravellerRumour {
+  id: string;
+  kind: RumourKind;
+  /** Straight-line metres from the listener, rounded to 10, and the compass way (n, ne, e, se, s, sw, w, nw; -z is north). */
+  m: number;
+  dir: 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw';
+}
+
+/** A place worth a walk near the listener (x, z): one of the 3 nearest within 600 m, which one depends on the traveller. */
+export function travellerRumour(c: HeightContext, p: TravellerPlan, x: number, z: number): TravellerRumour | null {
+  const w = c.world2;
+  if (!w) return null;
+  const near = w.poi
+    .filter((q) => (RUMOUR_KINDS as readonly string[]).includes(q.kind) && !q.dynamicAnchor)
+    .map((q) => ({ q, d: Math.hypot(q.x - x, q.z - z) }))
+    .filter((e) => e.d > 25 && e.d <= 600)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 3);
+  if (!near.length) return null;
+  const k = Number(p.id.split(':')[1] ?? 0);
+  const { q, d } = near[k % near.length]!;
+  // compass: north is -z (the map's top)
+  const a = Math.atan2(q.x - x, -(q.z - z));
+  const dirs = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const;
+  const dir = dirs[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]!;
+  return { id: (q as { id: string }).id, kind: q.kind as RumourKind, m: Math.max(10, Math.round(d / 10) * 10), dir };
+}

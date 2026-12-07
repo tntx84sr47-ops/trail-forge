@@ -6,12 +6,29 @@
  */
 import type { Game } from '@shared/types.ts';
 import { specFor } from '@shared/economy.ts';
-import { travellerAt, travellerPlans, travellerTalk } from '@shared/world/travellers.ts';
+import { travellerAt, travellerPlans, travellerRumour, travellerTalk, type RumourKind } from '@shared/world/travellers.ts';
 import { roadsideCtx } from '../../render/world2/roadside-mesh.ts';
 import { travellerFace } from '../../render/world2/travellers-mesh.ts';
 import { L, loc } from './text.ts';
 
 export const TALK_R = 4.5;
+
+/** WQ4 A5: how a traveller names a kind of place (RU, EN). */
+const PLACE: Record<RumourKind, [string, string]> = {
+  dungeon_entrance: ['вход в пещеру', 'a cave mouth'],
+  ruins: ['старые руины', 'old ruins'],
+  landmark: ['маяк', 'a lighthouse'],
+  transport: ['причал', 'a landing stage'],
+  festival: ['ярмарочный луг', 'a fair meadow'],
+  shelter: ['укрытие от непогоды', 'a weather shelter'],
+  worksite: ['лесопилка', 'a sawmill'],
+  discovery: ['кое-что любопытное', 'something worth a look'],
+  trail: ['старая тропа', 'an old trail'],
+};
+const DIR: Record<string, [string, string]> = {
+  n: ['на север', 'north'], ne: ['на северо-восток', 'north-east'], e: ['на восток', 'east'], se: ['на юго-восток', 'south-east'],
+  s: ['на юг', 'south'], sw: ['на юго-запад', 'south-west'], w: ['на запад', 'west'], nw: ['на северо-запад', 'north-west'],
+};
 const SAY_MS = 7000;
 
 export function mountTravellerUi(root: HTMLElement, getGame: () => Game): { update(game: Game): void } {
@@ -55,7 +72,11 @@ export function mountTravellerUi(root: HTMLElement, getGame: () => Game): { upda
         : tk.passed.kind === 'spring'
           ? L(` Родник позади, в ${tk.passed.m} м — вода чистая.`, ` There is a spring back there, ${tk.passed.m} m — clean water.`)
           : L(` Скамейка позади, в ${tk.passed.m} м, — хорошо отдохнуть.`, ` There is a bench back there, ${tk.passed.m} m — a good rest.`);
-    say.textContent = `💬 ${head}${tail}`;
+    const r = travellerRumour(c, plan, p.x, p.z);
+    const rumour = r
+      ? L(` Говорят, в ${r.m} м ${DIR[r.dir]![0]} есть ${PLACE[r.kind][0]}.`, ` They say there is ${PLACE[r.kind][1]} about ${r.m} m ${DIR[r.dir]![1]}.`)
+      : '';
+    say.textContent = `💬 ${head}${tail}${rumour}`;
     say.hidden = false;
     until = performance.now() + SAY_MS;
     travellerFace.id = plan.id;
