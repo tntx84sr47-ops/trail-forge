@@ -4,6 +4,7 @@ import { attachGlbRocks } from './rocks.ts';
 import { fx } from './fx.ts';
 import { applyWind } from './wind.ts';
 import { applyCoverFade } from './gfx/cover-fade';
+import { shrubGeometry, fernGeometry } from './gfx/plant-geometry';
 import { SKY_GLSL, type SkyRig } from './sky.ts';
 import { texture } from '../assets/loader.ts';
 import { createHeightContext } from '@shared/terrain.ts';
@@ -991,8 +992,9 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const logN = quality === 'ultra' ? 80 : quality === 'high' ? 58 : quality === 'medium' ? 26 : 10;
   const fernN = quality === 'ultra' ? 320 : quality === 'high' ? 220 : quality === 'medium' ? 90 : 0;
 
-  const bushGeo = new THREE.SphereGeometry(0.55, 7, 5);
-  const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d7a38, roughness: 0.95 });
+  const detailedPlants = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') === '1' && (quality === 'high' || quality === 'ultra');
+  const bushGeo = detailedPlants ? shrubGeometry() : new THREE.SphereGeometry(0.55, 7, 5);
+  const bushMat = new THREE.MeshStandardMaterial({ color: detailedPlants ? 0xffffff : 0x3d7a38, vertexColors: detailedPlants, side: detailedPlants ? THREE.DoubleSide : THREE.FrontSide, roughness: 0.95 });
   applyWind(bushMat, { height: 0.55, amp: 0.13 });
   const bushes = new THREE.InstancedMesh(bushGeo, bushMat, bushN);
   const flowerGeo = new THREE.SphereGeometry(0.08, 5, 4);
@@ -1002,8 +1004,8 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   logGeo.rotateZ(Math.PI / 2);
   const logMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.95 });
   const logs = new THREE.InstancedMesh(logGeo, logMat, logN);
-  const fernGeo = new THREE.ConeGeometry(0.35, 0.95, 5);
-  const fernMat = new THREE.MeshStandardMaterial({ color: 0x3a7038, roughness: 1, flatShading: true });
+  const fernGeo = detailedPlants ? fernGeometry() : new THREE.ConeGeometry(0.35, 0.95, 5);
+  const fernMat = new THREE.MeshStandardMaterial({ color: detailedPlants ? 0xffffff : 0x3a7038, vertexColors: detailedPlants, side: detailedPlants ? THREE.DoubleSide : THREE.FrontSide, roughness: 1, flatShading: true });
   applyWind(fernMat, { height: 0.48, amp: 0.2 });
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') === '1') for (const mat of [bushMat, fernMat]) applyCoverFade(mat, 'undergrowth');
   const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernN);
