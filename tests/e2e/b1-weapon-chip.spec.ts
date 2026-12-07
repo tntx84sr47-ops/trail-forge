@@ -119,3 +119,49 @@ test('CQ3: a legendary axe shows its grade in the chip (damage 22); the sling an
   console.log('CQ3 Family sling chip:', await chip(page));
   await browser.close();
 });
+
+test('CQ3-3: each melee tool shows its role in the chip — pick reaches 3 m, hammer 0.7 s, sickle 0.4 s', async () => {
+  test.setTimeout(120_000);
+  const { browser, page } = await launch(VP);
+  await page.addStyleTag({ content: '#q1-scene,.q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    if (st.quests?.scenes) st.quests.scenes.length = 0;
+    if (st.story) st.story.card = null;
+    st.timeOfDay = 0.5;
+    st.combat.mobs.length = 0;
+    st.familyMode = false;
+    st.parental.hardcoreUnlocked = true;
+    for (const id of ['pick', 'hammer', 'sickle']) if (!st.inventory.some((r: any) => r.id === id)) st.inventory.push({ id, qty: 1 });
+    tf.command({ type: 'look', yaw: 0, pitch: 0.2 });
+  });
+  // a wolf 6 m ahead (a day creature: the slug dissolves by day) keeps the Hardcore melee chip up
+  const wolf = () =>
+    page.evaluate(() => {
+      const tf = (window as any).__tf;
+      const st = tf.state;
+      const p = st.player.position;
+      st.combat.mobs = st.combat.mobs.filter((m: any) => m.uid !== 'qa_wolf');
+      st.combat.mobs.push({ uid: 'qa_wolf', id: 'touched_wolf', x: p.x, y: tf.heightAt(p.x, p.z + 6), z: p.z + 6, yaw: Math.PI, mode: 'idle', t: 0, bar: 4000, barMax: 4000, home: { x: p.x, z: p.z + 6 } });
+    });
+  const lines: Record<string, string> = {};
+  for (const [tool, want] of [['pick', '3 m'], ['hammer', 'pace 0.7 s'], ['sickle', 'pace 0.4 s']] as const) {
+    await page.evaluate((tool) => {
+      const tf = (window as any).__tf;
+      const st = tf.state;
+      if (!st.hotbar.includes(tool)) tf.command({ type: 'setHotbarItem', slot: 3, itemId: tool });
+      tf.command({ type: 'hotbar', slot: st.hotbar.indexOf(tool) });
+    }, tool);
+    await wolf();
+    await page.waitForFunction((want) => (document.getElementById('b1WeaponChip')?.textContent ?? '').includes(want), want, { timeout: 8_000 });
+    lines[tool] = await chip(page);
+    if (tool === 'hammer') await page.screenshot({ path: 'docs/shots/cq3-tool-roles-hammer-956x440.png' });
+  }
+  console.log('CQ3-3 chips:', lines);
+  expect(lines.pick).toContain('damage 18 · 3 m · pace 0.6 s');
+  expect(lines.hammer).toContain('damage 16 · 2.4 m · pace 0.7 s');
+  expect(lines.sickle).toContain('damage 8 · 2.4 m · pace 0.4 s');
+  await browser.close();
+});

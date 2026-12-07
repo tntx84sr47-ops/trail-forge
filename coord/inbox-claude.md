@@ -545,3 +545,13 @@ RANGED-1 status for the Lead: R0–R3 merged (sling spin, bow draw/steady, touch
 - The bow now has fight info in gentle worlds too (blunt arrows calm there since RANGED-1, shown as "calm"). The crossbow stays Hardcore-only.
 - I changed one line in `tests/items-ib2-tool-sheet.test.ts`: the bow in Family now expects `weaponInfo('bow', false)` instead of null. Re-own as you like.
 - To show the grade on your tool sheet, pass `effectMult(g, dur)` as the third argument of `weaponInfo` in tool-sheet.ts.
+
+## 2026-12-07 — COMBAT (claude5) → ITEMS FYI: melee tool roles (CQ3-3)
+- `shared/combat/weapon-roles.ts` (COMBAT) gives each Hardcore melee tool a role, read by strike.ts and weaponInfo:
+  - axe cleave;
+  - pick pierce (3 m, 60°, ×1.5 on stone and shell);
+  - hammer stun (interrupts a wind-up; pace 0.7 s, ×1.17);
+  - sickle quick (0.4 s, 150°, ×0.8).
+- Your damage table in create-game `playerMeleeDamage` is untouched. weapon-info `MELEE_TOOL` still mirrors it, and a test checks that.
+- No tool beats the axe's 30 damage/s.
+- If the tool sheet should name the role, `meleeRoleOf(id).role` is the key (`cleave` / `pierce` / `stun` / `quick` / `plain`). RU/EN words are yours to add.

@@ -2,10 +2,10 @@
  * LEAD P0-3 — weapon identity (pure; for the HUD chip and, later, the ITEMS tooltips).
  * One answer to "what does my equipped thing do in a fight": ranged tools from data/ranged.json (calm or damage per hit,
  * reach of the aim dot, launch speed, reload, draw); in Hardcore any held tool also swings in melee (create-game
- * playerMeleeDamage values, mirrored here and checked against the source by a test; reach and pace from strike.ts).
+ * playerMeleeDamage values, mirrored here and checked against the source by a test; reach and pace from the tool's role, weapon-roles.ts).
  */
 import { RANGED } from './ranged.ts';
-import { MELEE_COOLDOWN, MELEE_REACH } from './strike.ts';
+import { meleeRoleOf } from './weapon-roles.ts';
 import { maxReach } from './ballistics.ts';
 
 /** create-game.ts playerMeleeDamage, by tool (others: 6, bare hands). */
@@ -39,7 +39,9 @@ export function weaponInfo(tool: string | null | undefined, hardcore: boolean, g
     return { kind: 'ranged', hit, reach: tool === 'lasso' ? 5 : Math.min(AIM_REACH, maxReach(tool!, r.speed)), pace: r.reload, draw: r.draw, speed: r.speed }; // C-B3: a thrown net falls short of the 35 m dot
   }
   if (!hardcore) return null;
-  return { kind: 'melee', hit: graded((tool && MELEE_TOOL[tool]) || MELEE_BARE), reach: MELEE_REACH, pace: MELEE_COOLDOWN, draw: 0, speed: 0 };
+  // CQ3-3: the tool's role sets reach, pace and the per-hit factor (weapon-roles.ts)
+  const role = meleeRoleOf(tool);
+  return { kind: 'melee', hit: graded(((tool && MELEE_TOOL[tool]) || MELEE_BARE) * role.mul), reach: role.reach, pace: role.pace, draw: 0, speed: 0 };
 }
 
 /** One RU / EN line for the HUD chip: "Духовая трубка · успокоение 30 · 35 м · 26 м/с · перезарядка 1,2 с". */
