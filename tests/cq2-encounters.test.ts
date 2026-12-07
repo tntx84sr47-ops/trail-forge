@@ -1,6 +1,6 @@
 // CQ2: the real encounter matrix (tests/cq2-encounters.ts, docs/B1-ENCOUNTERS.md) — what every creature does, pinned.
 import { describe, it, expect } from 'vitest';
-import { encounterMatrix, fingerprint, type Encounter } from './cq2-encounters.ts';
+import { encounterMatrix, fingerprint, metAtNight, type Encounter } from './cq2-encounters.ts';
 import { MOB_DEFS } from '../shared/combat/mobs.ts';
 import { BOSS_DEFS } from '../shared/combat/bosses.ts';
 
@@ -12,7 +12,7 @@ const tele = (r: Encounter) => Object.values(r.telegraphs).reduce((s, n) => s + 
 
 /** By design they show no wind-up in 20 s of a player standing by. */
 const QUIET: Record<string, string> = {
-  murk_slug: 'flees the light and dissolves by day (a slow slime)',
+  // murk_slug left this list in K3: it is met at night on its lake shore (metAtNight) and really oozes there
   boss_mirror_keeper: 'puzzle boss: no attacks',
   boss_lost_lights_turtle: 'puzzle boss: no attacks',
 };
@@ -78,5 +78,26 @@ describe('CQ2 encounter matrix', () => {
       'murk_guardian,murk_swarm',
       // touched_eel,touched_pike split in CQ2-c (tests/cq2c-pike-eel.test.ts)
     ]);
+  });
+
+  it('K3 worst cells fixed: the slug is met at night and oozes; no Family creature is calmed by its first net; a net slips through the swarm', () => {
+    // 1) murk_slug: night-only in the spawn zones (lake shore) → met at night, winds up and leaves the player tired
+    expect(metAtNight('murk_slug')).toBe(true);
+    expect(metAtNight('touched_wolf')).toBe(false);
+    for (const m of ['family', 'hardcore'] as const) {
+      expect(pick('murk_slug', m).night).toBe(true);
+      expect(tele(pick('murk_slug', m)), m).toBeGreaterThan(0);
+    }
+    expect(pick('murk_slug', 'family').seconds).toBeGreaterThan(10);
+    // 2) pike / eel / mole had calm 45 = exactly one net (0.1 s): now two nets at least
+    for (const id of ['touched_pike', 'touched_eel', 'murk_mole']) {
+      expect(MOB_DEFS[id]!.calm, id).toBeGreaterThan(45);
+      expect(pick(id, 'family').seconds, id).toBeGreaterThanOrEqual(1.5);
+    }
+    // 3) a cloud of insects: a net holds a quarter (light and smoke are the answer) — no longer a 0.1 s catch
+    expect(MOB_DEFS.murk_swarm!.netHold).toBe(0.25);
+    expect(pick('murk_swarm', 'family').seconds).toBeGreaterThan(5);
+    // nothing in Family is over in the first tick any more
+    for (const r of fam) if (r.kind === 'mob') expect(r.seconds, r.id).toBeGreaterThan(0.5);
   });
 });

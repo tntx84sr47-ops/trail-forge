@@ -64,6 +64,8 @@ export interface MobDef {
   role?: string;
   /** C-B1c: takes turns at the target (behaviour-tree mobs only, mob-brain.ts). */
   turns?: boolean;
+  /** K3: share of a net's calm that holds (a cloud of insects slips through the mesh: 0.25). Default 1. */
+  netHold?: number;
 }
 export type MobMode =
   | 'idle'
@@ -340,6 +342,7 @@ export function moveToward(m: MobState, tx: number, tz: number, speed: number, d
 export function hurtMob(state: GameState, m: MobState, amount: number, env: CombatEnv, how: HitHow): boolean {
   if (m.mode === 'dissolve' || m.mode === 'calmed') return false;
   const def = MOB_DEFS[m.id]!;
+  if (how === 'net' && def.netHold !== undefined) amount *= def.netHold; // K3: a swarm slips through the mesh
   m.bar = Math.max(0, m.bar - amount);
   env.events.push({ type: 'mob', name: 'hit', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw, how });
   if (m.bar <= 0) {

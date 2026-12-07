@@ -10,6 +10,7 @@ import type { GameEvent, GameState } from '../shared/types.ts';
 import { createGame } from '../shared/index.ts';
 import { BOSS_DEFS, spawnBoss } from '../shared/combat/bosses.ts';
 import { MOB_DEFS, ensureCombat, spawnMob } from '../shared/combat/mobs.ts';
+import mobsData from '../data/mobs.json';
 import { simBoss, simMob, SIM_MOBS, SPAWNABLE_BOSSES, type Cohort, type Mode } from './b1-balance-sim.ts';
 
 export interface Encounter {
@@ -42,6 +43,18 @@ export interface Encounter {
   night: boolean;
 }
 
+/**
+ * K3: where the world really meets the creature. Night: the night spawner sends it (`spawn: 'night'`), or the spawn
+ * zones list it only at night (murk_slug lives on the lake shore at night: met by day it melted before doing anything).
+ */
+export function metAtNight(id: string): boolean {
+  if (MOB_DEFS[id]?.spawn === 'night') return true;
+  const zones = (mobsData as unknown as { zones?: { day?: [string, number][]; night?: [string, number][] }[] }).zones ?? [];
+  const day = zones.some((z) => z.day?.some(([m]) => m === id));
+  const nightOnly = zones.some((z) => z.night?.some(([m]) => m === id));
+  return nightOnly && !day;
+}
+
 /** Seconds of real-game play watched per encounter (the player stands still). */
 export const WATCH = 20;
 
@@ -63,7 +76,7 @@ export function encounter(id: string, kind: 'mob' | 'boss', mode: Mode): Encount
   let dodges = 0;
   let maxBusy = 0;
   let waitTicks = 0;
-  const night = kind === 'mob' ? MOB_DEFS[id]!.spawn === 'night' : false;
+  const night = kind === 'mob' ? metAtNight(id) : false;
   const g = createGame({ seed: 5 });
   const st = g.state;
   st.familyMode = mode === 'family';
