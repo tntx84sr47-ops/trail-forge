@@ -1,6 +1,7 @@
 /* CQ3-4 — Hardcore, real client (956x440): hammer in hand in front of a boss, six real taps on Strike break its
-   poise and it staggers (a `stagger` boss event with how = break).
-   Shot: docs/shots/cq3-hammer-poise-956x440.png (the boss staggered). */
+   poise and it staggers (a `stagger` boss event with how = break). The poise chip counts the blows ("Poise ●●●○○○")
+   and the banner calls "Poise broken — everyone hit it now!".
+   Shot: docs/shots/cq3-hammer-poise-956x440.png (the boss staggered, the banner line up). */
 import { test, expect } from '@playwright/test';
 import { launch, tap } from './helpers/touch';
 
@@ -31,7 +32,7 @@ test('CQ3-4: six hammer blows break a boss poise — it staggers', async () => {
     const x = p.x + Math.sin(0.6) * 3;
     const z = p.z + Math.cos(0.6) * 3;
     st.combat.seq = (st.combat.seq ?? 0) + 1;
-    st.combat.bosses.push({ uid: `b${st.combat.seq}`, id: 'boss_breakwood', x, y: tf.heightAt(x, z), z, yaw: Math.PI, mode: 'idle', t: 0, bar: 1e6, barMax: 1e6, phase: 1, next: 0, cur: null, home: { x, z }, hits: 0 });
+    st.combat.bosses.push({ uid: `b${st.combat.seq}`, id: 'boss_tinnik', x, y: tf.heightAt(x, z), z, yaw: Math.PI, mode: 'idle', t: 0, bar: 1e6, barMax: 1e6, phase: 1, next: 0, cur: null, home: { x, z }, hits: 0 });
     (window as any).__poise = { breaks: 0 };
   });
   // keep the hero facing the boss at 2.2 m, then six real Strike taps spaced past the 0.7 s hammer pace
@@ -39,7 +40,7 @@ test('CQ3-4: six hammer blows break a boss poise — it staggers', async () => {
     page.evaluate(() => {
       const tf = (window as any).__tf;
       const st = tf.state;
-      const b = st.combat.bosses.find((q: any) => q.id === 'boss_breakwood');
+      const b = st.combat.bosses.find((q: any) => q.id === 'boss_tinnik');
       const p = st.player.position;
       p.x = b.x - Math.sin(0.6) * 2.2;
       p.z = b.z - Math.cos(0.6) * 2.2;
@@ -52,16 +53,21 @@ test('CQ3-4: six hammer blows break a boss poise — it staggers', async () => {
   const box = (await page.locator('#b1Strike').boundingBox())!;
   let staggered = false;
   const log: unknown[] = [];
-  for (let i = 0; i < 9 && !staggered; i++) {
+  const chips: string[] = [];
+  for (let i = 0; i < 14 && !staggered; i++) {
     await face();
     await tap(cdp, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
     await page.waitForTimeout(820);
     const s = await face();
     log.push(s);
-    if (s.mode === 'stagger') staggered = true;
+    chips.push(await page.evaluate(() => { const el = document.getElementById('b1PoiseChip'); return el && !el.hidden ? el.textContent ?? '' : ''; }));
+    if (s.poise && s.poise.cd > 0) staggered = true; // a poise break (not the boss's own stagger)
   }
   console.log('CQ3-4 poise', JSON.stringify(log));
+  console.log('CQ3-4 chips', chips);
+  await page.waitForFunction(() => (document.getElementById('b1DungeonBanner')?.textContent ?? '').includes('Poise broken'), null, { timeout: 3_000 });
   await page.screenshot({ path: 'docs/shots/cq3-hammer-poise-956x440.png' });
   expect(staggered).toBe(true);
+  expect(chips).toContain('Poise ●●●○○○');
   await browser.close();
 });

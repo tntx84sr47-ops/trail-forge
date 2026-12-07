@@ -21,6 +21,7 @@ import { turnTipStats } from './turn-tip';
 import { dodgeStats } from './dodge-praise';
 import { slingStats } from './sling-charge';
 import { cueStats } from './behaviour-cues';
+import { poiseChipStats } from './poise-chip';
 
 export const combatLayers: THREE.Object3D[] = [];
 
@@ -37,5 +38,5 @@ function dungeonGeometry(id: string, state: GameState) {
 
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats };
 }
