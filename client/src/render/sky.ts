@@ -212,6 +212,20 @@ export function createSky(scene: THREE.Scene): SkyRig {
     new THREE.MeshBasicMaterial({ color: 0xffe8a0 }),
   );
   group.add(sunMesh);
+  // One deterministic point cloud, no extra textures or per-star draw calls.
+  const starPositions=new Float32Array(720*3);
+  let starSeed=81371;
+  const starRandom=()=>((starSeed=(Math.imul(starSeed,1664525)+1013904223)>>>0)/4294967296);
+  for(let i=0;i<720;i++){
+    const y=.06+.94*starRandom(),az=starRandom()*Math.PI*2,r=Math.sqrt(1-y*y)*420;
+    starPositions.set([Math.cos(az)*r,y*420,Math.sin(az)*r],i*3);
+  }
+  const starGeo=new THREE.BufferGeometry();
+  starGeo.setAttribute('position',new THREE.BufferAttribute(starPositions,3));
+  const starMat=new THREE.PointsMaterial({color:0xddeaff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false});
+  const stars=new THREE.Points(starGeo,starMat);
+  stars.frustumCulled=false;stars.renderOrder=1;group.add(stars);
+
 
   // Soft cloud billboards (cheap, readable silhouettes)
   const cloudMat = new THREE.MeshBasicMaterial({
@@ -289,15 +303,15 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const morning = timeOfDay < 0.5;
       sun.intensity = 0.4 + day * 2.15;
       hemi.intensity = 0.28 + day * 0.55 + 0.3 * nightK;
-      ambient.intensity = 0.28 + 0.16 * nightK;
+      ambient.intensity = 0.28 + 0.20 * nightK;
       fill.intensity = 0.32 + 0.14 * nightK;
 
       // Palette weights: smooth night → golden hour → noon when fancy, the old hard switch on Low.
       let dusk: number;
       let noonK: number;
       if (fancy) {
-        dusk = smooth(0.03, 0.2, day);
-        noonK = smooth(0.25, 0.55, day);
+        dusk = smooth(0.01, 0.16, day);
+        noonK = smooth(0.32, 0.65, day);
       } else {
         dusk = day > 0.15 ? 1 : 0;
         noonK = day > 0.15 && !sunset ? 1 : 0;
@@ -331,9 +345,12 @@ export function createSky(scene: THREE.Scene): SkyRig {
       if (day <= 0.15 && !fancy) sun.intensity = 0.18;
       else if (day <= 0.03) sun.intensity = 0.18;
       else if (fancy && day < 0.2) sun.intensity = Math.max(0.18, sun.intensity * smooth(0.03, 0.2, day));
-      if (quality !== 'low') sun.intensity = sun.intensity * (1 - nightK) + 0.7 * nightK;
+      sun.intensity = sun.intensity * (1 - nightK) + (quality==='low'?.55:.78) * nightK * (1-.45*stormK);
       (sunMesh.material as THREE.MeshBasicMaterial).color.copy(sunCol);
       skyMesh.position.copy(cameraPos);
+      stars.position.copy(cameraPos);
+      stars.visible=quality!=='low'&&nightK>.02&&stormK<.98;
+      starMat.opacity=.75*nightK*nightK*(1-stormK)*(1-stormK);
 
 
       const panoWanted = fancy;
