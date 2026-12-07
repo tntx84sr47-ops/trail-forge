@@ -229,3 +229,4 @@
 | 2026-12-07 | LEAD | suggestions dedupe | string-similarity / fuse.js (npm) | MIT / Apache-2.0 | 6–25 KB | REJECT | token Jaccard in 5 lines does the merge; no dependency for a dev script |
 | 2026-12-07 | WORLD | W12 Low tree thinning | three.js BatchedMesh + per-instance LOD (r159+) | MIT | 0 (in three) | READ | same effect as the cell stride; more code and a rig/impostor check; keep the stride |
 | 2026-12-07 | LEAD | world backups | Cloudflare Durable Objects SQLite point-in-time recovery (getBookmarkForTime / onNextSessionRestoreBookmark, 30 days) | platform | 0 | READ | restores the WHOLE hub object, not one room — good last-resort net; per-room copies stay in our own ring (room-daily.ts) |
+| 2026-12-07 | WORLD | W13 map frame cap + decor height after earthworks | (none: median sampling + existing withTerrainDelta) | — | 0 | READ | no library needed |

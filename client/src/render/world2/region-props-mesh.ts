@@ -8,7 +8,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Game } from '@shared/types.ts';
-import { propsClear, type PropKind, type RegionProp } from '@shared/world/region-props.ts';
+import { type PropKind, type RegionProp } from '@shared/world/region-props.ts';
+import { propsGrounded } from '@shared/world/decor-ground.ts';
 import { findsOn } from '@shared/world/region-packs.ts';
 import { roadsideCtx } from './roadside-mesh';
 
@@ -150,14 +151,14 @@ export class RegionPropsView {
     const st = game.state;
     const c = findsOn(st) ? roadsideCtx(game) : null;
     // rebuilt when the world or what the props keep clear of changes (stables, rails, builds)
-    const sig = c ? `${st.seed}|${st.mapId}|${(st.builds ?? []).length}|${st.villages.length}` : 'none';
+    const sig = c ? `${st.seed}|${st.mapId}|${(st.builds ?? []).length}|${st.villages.length}|${st.terrainDelta?.rev ?? 0}` : 'none'; // W13: rev = an earthwork moved the ground
     if (sig !== this.sig) {
       this.sig = sig;
       for (const ch of [...this.group.children]) {
         (ch as THREE.Mesh).geometry?.dispose();
         this.group.remove(ch);
       }
-      const props = c ? propsClear(st, c) : [];
+      const props = c ? propsGrounded(st, c) : []; // W13: standing on the live ground
       const byCluster = new Map<string, RegionProp[]>();
       for (const p of props) byCluster.set(p.at, [...(byCluster.get(p.at) ?? []), p]);
       for (const [at, list] of byCluster) {

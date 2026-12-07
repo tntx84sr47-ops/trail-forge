@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { launch, tap, centerOf } from './helpers/touch';
 
 /**
- * T-36 W3 — the v2 world map in RU and EN (real taps on the minimap), the map frame stays cheap (static layer cached,
- * `dataset.ms` < 1 ms per frame), and walking up to a place reveals it on the map (fog of war: found places only).
+ * T-36 W3 — the v2 world map in RU and EN (real taps on the minimap), the map frame stays cheap (static layer cached:
+ * median `dataset.ms` of 30 frames < 3 ms — W13, SwiftShader noise made the old "< 1 ms" of 9 frames flaky), and walking up to a place reveals it on the map (fog of war: found places only).
  * The two-device version (a partner's dot in green/grey) is BLOCKED until online v2 rooms exist (see HANDOFF).
  */
 const VP = { width: 956, height: 440 };
@@ -49,15 +49,17 @@ test('world2-w3: map RU/EN by real taps, cheap frames, walking reveals a place',
   const ru = await ds(page);
   expect(ru.lang).toBe('ru');
   await page.screenshot({ path: 'docs/shots/world2-w3-map-ru.png' });
+  // QUEUE-WORLD-4 W13: median of 30 frames, 3 ms cap (one frame's dataset.ms on SwiftShader swings 0.9–2.1 ms)
   const samples: number[] = [];
-  for (let i = 0; i < 9; i++) {
-    await page.waitForTimeout(150);
+  for (let i = 0; i < 30; i++) {
+    await page.waitForTimeout(100);
     samples.push(Number((await ds(page)).ms));
   }
   samples.sort((a, b) => a - b);
+  const median = (samples[14]! + samples[15]!) / 2;
   const foundBefore = Number(ru.found);
-  console.log(`map frame median ${samples[4]} ms (static layer ${ru.staticMs} ms), found places ${foundBefore}`);
-  expect(samples[4]!).toBeLessThan(1);
+  console.log(`map frame median ${median} ms of ${samples.length} (max ${samples[samples.length - 1]}, static layer ${ru.staticMs} ms), found places ${foundBefore}`);
+  expect(median).toBeLessThan(3);
   await closeMap(page, cdp);
 
   // walk up to the Breakwood ruins: the place becomes found, the map shows one more place
