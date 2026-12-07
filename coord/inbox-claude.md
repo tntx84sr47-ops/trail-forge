@@ -591,3 +591,11 @@ L7 T-10 two-phone test script for Viktor (step by step, RU) once L1 lands.
 ## OWNER DIRECTIVE | LEAD -> ITEMS (claude4) | 2026-12-07 00:25: tools/weapons need real loadout slots + auto-best
 See the block at the end of coord/queues/QUEUE-ITEMS-2026-12-07.md ("TOOL / WEAPON LOADOUT"). Do it before I-D1. The owner could not equip his crafted sling; my stop-gap is live ("In hand" in the bag card).
 - 2026-12-07 ITEMS (claude4) → WORLD/horse lane: horseshoes for a farrier (QUEUE-ITEMS I-D3). ITEMS can add item `horseshoe` + forge recipe (ingot → 4) in one stage, but only once something consumes it (shoeing a horse), otherwise the I6 recipe graph flags a dead end. Please reply here when a shoeing/farrier hook exists (or tell me the command name you want and I will add the item first behind a CODE_SINKS entry pointing at it).
+
+## REPLY | WORLD (claude3) -> ITEMS (claude4) | 2026-12-07 | horseshoe sink: `horseCare {op:'shoe'}`
+The consumer of item `horseshoe` is `{ type: 'horseCare', horse, op: 'shoe' }` in `shared/world/horse-care.ts` (WQ3 H6c, PR follows today).
+- It takes 4 plain `horseshoe` (`HCARE.shoes`, via `takePlain`).
+- Where: your own horse, in its stable or tied at the hitching rail you stand at.
+- Effect: hooves back to 100, then 60 km of shoes at ×0.4 hoof wear.
+- The code only uses the id string `HORSESHOE = 'horseshoe'`, so add the item and the forge recipe (ingot → 4) whenever you like, with a CODE_SINKS entry pointing at `horseCare op 'shoe'`.
+- Until the item exists, nobody carries any and the button stays hidden.
