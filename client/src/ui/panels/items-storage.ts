@@ -23,6 +23,11 @@ const CSS = `
 #tf-storage .st-vh button { margin-left: auto; min-height: 44px; padding: 4px 14px; border-radius: 10px; border: 1px solid #e6c46e; background: #c4a15a; color: #1b160a; font-weight: 700; }
 #tf-storage .st-l { margin: 3px 0; font-size: 14px; line-height: 1.35; }
 #tf-storage .st-l i { font-style: normal; opacity: .7; }
+#tf-storage .st-kid { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+#tf-storage .st-kid span { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; min-height: 64px; border-radius: 14px; background: rgba(255,255,255,.1); font-size: 15px; font-weight: 700; }
+#tf-storage .st-kid span .gi, #tf-storage .st-kid span img { width: 36px; height: 36px; font-size: 32px; }
+#tf-storage.kid .st-vh button { min-height: 64px; min-width: 140px; font-size: 20px; border-radius: 16px; }
+#tf-storage .st-v.horse { border: 1px solid #c9a46a; }
 #tf-storage .st-send { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
 #tf-storage .st-send button { min-height: 44px; padding: 4px 12px; border-radius: 10px; border: 1px solid #8fb5d9; background: #2b4a66; color: #f1f6fb; font-weight: 600; font-size: 14px; }
 `;
@@ -48,7 +53,32 @@ export const dur = (sec: number): string => {
 };
 const line = (l: StoreLine): string => `${gi(l.item)} ${esc(nameOf(l.item))} ×${l.qty}${l.g ? ` <i>G${l.g}</i>` : ''}`;
 
+/** I-D4b kid mode: big icon tiles of what waits, one big «Take everything» where you stand — no prices, sources or jobs. */
+const tiles = (ls: Array<{ item: string; qty: number }>): string => {
+  const sum = new Map<string, number>();
+  for (const l of ls) sum.set(l.item, (sum.get(l.item) ?? 0) + l.qty);
+  return `<div class="st-kid" data-st-kid="1">${[...sum].map(([item, qty]) => `<span title="${esc(nameOf(item))}">${gi(item)}<b>×${qty}</b></span>`).join('')}</div>`;
+};
+function kidVillageHtml(g: Game, r: StoreVillage): string {
+  if (!r.waiting.length && !r.coins) return '';
+  const where = r.near ? '🏠' : r.dist !== null ? `🚶 ${r.dist} ${L('м', 'm')}` : '';
+  const take = r.near && r.claims.length ? `<button type="button" data-st="take" data-v="${esc(r.v)}">✋ ${L('Забрать всё', 'Take all')}</button>` : '';
+  const ls = r.coins ? [...r.waiting, { item: 'coins', qty: r.coins }] : r.waiting;
+  return `<div class="st-v${r.near ? ' near' : ''}" data-st-v="${esc(r.v)}"><div class="st-vh"><b>${esc(vName(g, r.v))}</b><small>${where}</small>${take}</div>${tiles(ls)}</div>`;
+}
+/** I-D4b: the saddlebag as a small container — open (Take all) when the horse stands next to you, else just where it is. */
+function horseHtml(g: Game, v: StorageView): string {
+  const b = v.saddlebag;
+  if (!b) return '';
+  const kid = !!g.state.childMode;
+  const where = b.near ? L('рядом', 'next to you') : `${b.dist} ${L('м', 'm')}`;
+  const take = b.near ? `<button type="button" data-st="horse">${kid ? '✋ ' : ''}${L('Забрать всё', 'Take all')}</button>` : '';
+  const body = kid ? tiles(b.items) : `<p class="st-l" data-st-src="horse">${b.items.map((x) => `${gi(x.item)} ${esc(nameOf(x.item))} ×${x.qty}`).join(' · ')} <i>· ${b.kg}/${b.capKg} ${L('кг', 'kg')}</i></p>`;
+  return `<div class="st-v horse${b.near ? ' near' : ''}" data-st-v="horse"><div class="st-vh"><b>🐴 ${L('Переметная сума', 'Saddlebag')}</b><small>${where}</small>${take}</div>${body}</div>`;
+}
+
 function villageHtml(g: Game, r: StoreVillage): string {
+  if (g.state.childMode) return kidVillageHtml(g, r);
   const where = r.near ? L('вы здесь', 'you are here') : r.dist !== null ? `${r.dist} ${L('м', 'm')}` : '';
   const take = r.near && r.claims.length ? `<button type="button" data-st="take" data-v="${esc(r.v)}">${L('Забрать здесь', 'Take here')}</button>` : '';
   const out: string[] = [];
@@ -129,6 +159,10 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
       const r = storageView(g.state, g.state.activeId).villages.find((x) => x.v === el.dataset.v && x.near);
       for (const c of r?.claims ?? []) g.command({ ...c.cmd, txId: txId(g.state.activeId) } as never);
     }
+    if (el.dataset.st === 'horse') {
+      const b = storageView(g.state, g.state.activeId).saddlebag;
+      if (b?.near) for (const x of b.items) g.command({ type: 'horseBagTake', item: x.item, qty: x.qty } as never);
+    }
     if (el.dataset.st === 'send') {
       const r = storageView(g.state, g.state.activeId).villages.find((x) => x.v === el.dataset.v);
       const x = r?.send?.find((y) => y.item === el.dataset.i);
@@ -140,10 +174,12 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
 
   function render(g: Game): void {
     const v = storageView(g.state, g.state.activeId);
-    const next = JSON.stringify([v, L('ru', 'en')]);
+    const next = JSON.stringify([v, L('ru', 'en'), !!g.state.childMode]);
     if (next === sig) return;
     sig = next;
-    const body = v.villages.length || v.freight.length ? v.villages.map((r) => villageHtml(g, r)).join('') + freightHtml(g, v) : `<p class="tf-site-muted">${L('Пока нигде ничего не лежит.', 'Nothing is stored anywhere yet.')}</p>`;
+    sheet.classList.toggle('kid', !!g.state.childMode);
+    const kid = !!g.state.childMode;
+    const body = v.villages.length || v.freight.length || v.saddlebag ? horseHtml(g, v) + v.villages.map((r) => villageHtml(g, r)).join('') + (kid ? '' : freightHtml(g, v)) : `<p class="tf-site-muted">${L('Пока нигде ничего не лежит.', 'Nothing is stored anywhere yet.')}</p>`;
     sheet.innerHTML = `
       <div class="tf-site-head">
         <h3>📦 ${L('Мои склады', 'My storage')}</h3>

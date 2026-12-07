@@ -9,6 +9,9 @@
 import type { GameState, InvStack } from './types.ts';
 import { MARKET_PAD, marketNear, villageMarket } from './market.ts';
 import { boxStock } from './box-freight.ts';
+import { tamedHorse } from './horse-aa.ts';
+import { saddlebagKg } from './horse-feed.ts';
+import { saddlebagCaps } from './horse-tack.ts';
 import { frQuote } from './freight.ts';
 import { jobView, type Prod } from './production.ts';
 import type { Book } from './orderbook.ts';
@@ -50,7 +53,11 @@ export interface StorageView {
   /** Freight the member posted (goods escrowed / on the road) and freight the member carries (goods in the bag). */
   freight: Array<{ id: string; role: 'posted' | 'carrying'; from: string; dest: string; item: string; qty: number; pay: number; taken: boolean; left: number }>;
   totals: { waiting: number; coins: number; jobs: number; freight: number };
+  /** I-D4b: the tamed horse's saddlebag as a small container — `near` when the horse stands within SADDLEBAG_REACH. */
+  saddlebag?: { near: boolean; dist: number; items: Array<{ item: string; qty: number }>; kg: number; capKg: number };
 }
+/** I-D4b: how close the horse must stand for its saddlebag to open in «My storage» (metres). */
+export const SADDLEBAG_REACH = 8;
 
 interface FrJob { id: string; by: string; hauler?: string; from: string; dest: string; item: string; qty: number; pay: number; exp: number; due?: number }
 interface Wo { box: Record<string, Record<string, Record<string, number>>>; ubox: Record<string, Record<string, InvStack[]>> }
@@ -146,7 +153,15 @@ export function storageView(state: GameState, pid: string): StorageView {
     }
   const villages = [...rows.values()].filter((r) => r.waiting.length || r.coins || r.jobs.length || r.onSale.length || r.buying.length);
   villages.sort((a, b) => (a.near === b.near ? (a.dist ?? 1e9) - (b.dist ?? 1e9) : a.near ? -1 : 1));
+  // I-D4b: the saddlebag (active member only: the horse is the active player's)
+  let saddlebag: StorageView['saddlebag'];
+  const h = state.activeId === pid ? tamedHorse(state) : undefined;
+  if (h && p && (h.bag?.length ?? 0) > 0) {
+    const dist = Math.round(Math.hypot(h.x - p.x, h.z - p.z));
+    saddlebag = { near: dist <= SADDLEBAG_REACH, dist, items: (h.bag ?? []).filter((r) => r.qty > 0).map((r) => ({ item: r.id, qty: r.qty })), kg: saddlebagKg(h), capKg: saddlebagCaps(h).kg };
+  }
   return {
+    ...(saddlebag ? { saddlebag } : {}),
     villages,
     freight,
     totals: {
