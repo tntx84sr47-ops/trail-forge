@@ -1501,11 +1501,12 @@ function frame(now: number) {
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
-  weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
   fx.time.value = now / 1000;
+  fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
+  weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks, sky.celestial);
   sky.hemi.intensity += weather.flash * 1.8;
   {
-    const g = timeGrade(game.state.timeOfDay, game.state.weather);
+    const g = timeGrade(game.state.timeOfDay, game.state.weather, weather.cloudCover);
     renderer.toneMappingExposure = baseExposure * (atmosphereOn() ? g.exposure : 1);
     updateGrade(renderer.domElement, atmosphereOn(), g);
     let glow: { x: number; y: number } | null = null;
@@ -1520,14 +1521,13 @@ function frame(now: number) {
     }
     updateSunGlow(renderer.domElement, gfx.p.bloom && !composerActive, glow, glowK, g.night);
   }
-  fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   // Fog density by weather
   if (scene.fog && (scene.fog as THREE.FogExp2).isFogExp2) {
     const f = scene.fog as THREE.FogExp2;
     // Lighter fog so mid/far forest isn't clipped to black mush on phone
-    f.density = game.state.weather === 'fog' ? 0.0032 : game.state.weather === 'storm' ? 0.0018 : game.state.weather === 'rain' ? 0.0013 : 0.00085;
+    f.density = 0.00085 + 0.00235 * weather.fogCover;
     // G167: dawn mist + blue hour + wet air via timeGrade.fogMul
-    if (atmosphereOn()) f.density *= timeGrade(game.state.timeOfDay, game.state.weather).fogMul;
+    if (atmosphereOn()) f.density *= timeGrade(game.state.timeOfDay, game.state.weather, weather.cloudCover).fogMul;
   }
   updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
   {
