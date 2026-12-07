@@ -108,6 +108,12 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
       const st = tf.state;
       const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
       const p = st.player.position;
+      // K7 audit: a chased Tinnik can stray; back home first, so the hero stands inside his arena (else he goes quiet)
+      if (Math.hypot(b.x - b.home.x, b.z - b.home.z) > 8) {
+        b.x = b.home.x;
+        b.z = b.home.z;
+        b.y = tf.heightAt(b.x, b.z);
+      }
       const d = Math.PI / 2 + 0.6;
       p.x = b.x - Math.sin(d) * 9;
       p.z = b.z - Math.cos(d) * 9;
@@ -131,7 +137,8 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
   // of a walking Tinnik can take > 15 s of wall clock (measured: boss t +0.25 s per 0.7 s)
   if (typeof dA === 'number') {
     // K7 audit: Tinnik walked only ~8 m before stopping to strike, sometimes < 2 footfalls in the budget at 0.3× game
-    // time; whenever he is within 10 m the hero steps back to 16 m, so he keeps walking (and stepping) until the puffs come
+    // time; whenever he is within 10 m he is put back at his arena home (the hero stays), so he keeps walking (and
+    // stepping) until the puffs come — never out of his 32 m arena (outside it a boss goes quiet, bosses.ts)
     const end = Date.now() + 90_000;
     while (Date.now() < end && ((await page.evaluate(() => (window as any).__tfB1.feel.dust as number)) as number) < dA + 2) {
       await page.evaluate(() => {
@@ -140,10 +147,9 @@ test('OD-2b: mobs walk and charge with body motion; a boss walks with a heavy ga
         const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
         const p = st.player.position;
         if (!b || Math.hypot(b.x - p.x, b.z - p.z) > 10) return;
-        const d = Math.PI / 2 + 0.6;
-        p.x = b.x - Math.sin(d) * 16;
-        p.z = b.z - Math.cos(d) * 16;
-        p.y = tf.heightAt(p.x, p.z) + 0.1;
+        b.x = b.home.x;
+        b.z = b.home.z;
+        b.y = tf.heightAt(b.x, b.z);
       });
       await page.waitForTimeout(250);
     }
