@@ -49,3 +49,7 @@ Visual Bible must cover physical proportions, palette, materials, architecture, 
 - ed1cbf5: material contract Vitest cases authored, not yet executed.
 Implementation delivered for review. GFX-01 remains acceptance-pending until full build, shader compile, visual comparison, device performance and merge. Lead: run npm ci and npm --prefix client ci, npm run test:vitest, npm run build:client; test ?gfx=1 and baseline at identical camera/time/weather on iPhone and MacBook M2. Reconcile main.ts QA changes with concurrent work. No new feature scope before acceptance.
 Suggestions (next phase only): authored normal maps at consistent physical texel density, reuse contact shadow system, capture P95 frame time and rebuild latency on golden route.
+
+## GFX-01 owner acceptance — 2026-12-07
+Owner explicitly reports checking GFX-01 and confirms all is normal; functional acceptance granted. Owner did not specify devices, exact tested SHA, or automated test results. Do not infer CI passed. Development scope closed; PR #376 integration remains pending until GitHub accepts merge. At acceptance check #376 head 08865c1, mergeable=false, CI runs unavailable. Lead: reconcile any conflict, verify checks, merge without overwriting concurrent work. GFX-02 and approved feature lanes continue in parallel (#381); no feature freeze.
+Suggestions: preserve owner-approved baseline capture, attach exact tested build SHA and device metrics when available; carry forward material and environmental improvements in GFX-02.
