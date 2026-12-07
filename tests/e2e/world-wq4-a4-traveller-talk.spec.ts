@@ -6,6 +6,7 @@ import { launch } from './helpers/touch';
  * WORLD WQ4 A4 in the real game (world v2): talk with a road traveller. Next to traveller 0 resting on a roadside bench
  * the left column shows "💬 Talk to the traveller"; the tap shows their line: the village they walk to with the metres
  * still to go, and (resting on the bench) "Sit down, rest your legs". 956x440 emulated touch (not an iPhone).
+ * WQ4 A5: the line ends with a rumour ("They say there is a cave mouth about 300 m north-east.").
  * Shot: docs/shots/world-wq4-a4-traveller-talk-956x440.png.
  */
 const quiet = (page: any) =>
@@ -63,7 +64,13 @@ test('road traveller: talk chip and their line', async () => {
   await expect(say).toBeVisible();
   await expect(say).toContainText(/\d+ (m|м)/);
   await expect(say).toContainText(/Sit down|Присядь/);
-  await page.waitForTimeout(300);
+  // WQ4 A5: and a rumour about a place nearby, with metres and a compass way
+  await expect(say).toContainText(/They say there is .+ about \d+ m (north|south|east|west)|Говорят, в \d+ м на /);
+  for (let k = 0; k < 4; k++) {
+    await page.waitForTimeout(150);
+    await quiet(page);
+  }
+  await page.waitForTimeout(100);
   await page.screenshot({ path: 'docs/shots/world-wq4-a4-traveller-talk-956x440.png' });
   await browser.close();
 });

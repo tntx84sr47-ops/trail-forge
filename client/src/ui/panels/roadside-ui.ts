@@ -50,7 +50,11 @@ export function mountRoadsideUi(root: HTMLElement, getGame: () => Game): { updat
       sign.hidden = act.hidden = !s;
       if (!s) return;
       const name = (id: string) => esc(game.state.villages.find((v) => v.id === id)?.name[loc()] ?? specFor(id)?.name[loc()] ?? id);
-      const ways = s.ways.filter((w): w is { village: string; m: number } => !!w);
+      // the same village both ways (a road near it): name it once, the nearer way
+      const ways = s.ways
+        .filter((w): w is { village: string; m: number } => !!w)
+        .sort((a, b) => a.m - b.m)
+        .filter((w, i, all) => all.findIndex((o) => o.village === w.village) === i);
       sign.textContent = '';
       sign.innerHTML = `🪧 ${ways.map((w) => `${name(w.village)} ${w.m} ${L('м', 'm')}`).join(' · ')}`;
       act.textContent = s.kind === 'spring' ? `💧 ${L('Попить', 'Drink')}` : `🪑 ${L('Присесть', 'Sit down')}`;
