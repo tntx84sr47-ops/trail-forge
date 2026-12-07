@@ -7,7 +7,8 @@ import { createGame } from '../shared/index.ts';
 
 const MOB = { radius: 1.5, length: 2, angle: 1 };
 // the client i18n module reads localStorage when it loads: a stub, then a dynamic import
-const mem: Record<string, string> = {};
+const mem: Record<string, string> = { 'tf.locale': 'en' }; // a saved locale: i18n never reads navigator (absent on CI's Node)
+(globalThis as unknown as { navigator?: { language: string } }).navigator ??= { language: 'en' };
 (globalThis as unknown as { localStorage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> }).localStorage ??= {
   getItem: (k) => mem[k] ?? null,
   setItem: (k, v) => void (mem[k] = String(v)),
