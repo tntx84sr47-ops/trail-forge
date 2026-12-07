@@ -11,7 +11,7 @@ fail again = FAIL. Total 45 min. SwiftShader is not an iPhone: draw-call and tim
 | world2-we10c-earthwork | FAIL → fixed | `/@fs/home/user/trail-forge/...` hard-coded: fails from any other checkout or worktree (same bug as villager-dry in W8a) | path built from the checkout (`FS()`), modules passed into `evaluate`; passes |
 | world-wq3-h1a-horses | FAIL → fixed | stale test: since WQ3 H3a (#297) the paint key ends with the growth factor (`…\|1\|1`), the test still expected the H1a key | compares identity + tack (first 5 fields); passes |
 | world-ru-sweep (RU) | FAIL — other lanes | two English words in the RU pause menu: the checkbox label `mute` (client/src/ui/hud.ts menu, hot file, outside WORLD's block) and `Проверить SFX` (client/src/ui/audio-settings.ts, G171, Grok) | asked in coord/inbox-grok.md; the gate stays as it is (it does its job) |
-| world-hero-phys | FLAKY | "still in front of the tree" (endZ 1.59) under batch load; passes solo and on re-run — the walk-round is time-boxed and the dev server was slow at that point | watch; widen the time box if it repeats |
+| world-hero-phys | FLAKY → fixed (W8c) | endZ 1.59 with minD 0.69: the capsule never entered the trunk, the hero slid round the round trunk (correct Jolt behaviour); 2 of 3 solo runs do the same. The test wrongly required stopping in front | W8c: past the trunk is allowed only beside it (|dx| > 0.55 when level with it); 3/3 pass |
 | world2-a2 | FLAKY | camp frame 211 draw calls once in the batch (cap 190); 4 solo runs 175–183, re-run 176. Travellers/pack horses in view were the same in all runs (2 / 0), so not them; cause of the one outlier not found | watch; the real fix stays the horse/fauna mesh merge (suggested to the fauna owner) |
 
 All other specs passed first time:
