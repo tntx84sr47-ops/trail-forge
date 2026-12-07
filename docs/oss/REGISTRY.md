@@ -207,3 +207,4 @@
 | 2026-12-07 | ITEMS | I-E6 repair bench from the odds screen | none: existing repair view preselect (key b:<uid>) | — | 0 | READ | no dependency |
 | 2026-12-07 | ITEMS | I-E7 workshop tool upkeep | none: one condition number per site on the existing job engine (no maintenance/ECS library needed) | — | 0 | READ | no dependency |
 | 2026-12-07 | ITEMS | I-E8 fed crews | none: one food≥1 check on the WORLD village stock inside the existing job engine (no needs/utility-AI library needed) | — | 0 | READ | no dependency |
+| 2026-12-07 | COMBAT | K12 fight perf (instancing, effect caps) | three.js InstancedMesh / BatchedMesh (already in use: creature batches, boss stations) | MIT | 0 | READ | nothing to adopt: creatures are already instanced, combat layers add 3–8 draws; every fight scene is under the 150-draw phone budget |
