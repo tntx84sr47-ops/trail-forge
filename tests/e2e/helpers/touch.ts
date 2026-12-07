@@ -78,3 +78,23 @@ export async function tapExactly(page: Page, cdp: CDPSession, selector: string, 
   if (!r.ok) throw new Error(`tapExactly: ${selector} is covered by ${r.hit} at ${Math.round(r.pt.x)},${Math.round(r.pt.y)}`);
   await tap(cdp, r.pt, holdMs);
 }
+
+/** LEAD: wait until `selector` stops moving (same box on two reads 120 ms apart). A panel slides in with a CSS transition; a real tap
+ *  made while it is still sliding lands beside the button — and under SwiftShader the slide takes longer than a fixed 700 ms wait. */
+export async function settled(page: Page, selector: string, timeoutMs = 8000): Promise<void> {
+  const read = () =>
+    page.evaluate((s) => {
+      const e = document.querySelector(s) as HTMLElement | null;
+      if (!e) return '';
+      const b = e.getBoundingClientRect();
+      return [b.left, b.top, b.right, b.bottom].map(Math.round).join(',');
+    }, selector);
+  const t0 = Date.now();
+  let prev = await read();
+  while (Date.now() - t0 < timeoutMs) {
+    await page.waitForTimeout(120);
+    const cur = await read();
+    if (cur && cur === prev) return;
+    prev = cur;
+  }
+}

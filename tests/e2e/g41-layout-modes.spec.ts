@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { centerOf, launch, swipe, tap } from './helpers/touch';
+import { centerOf, launch, swipe, tap, settled } from './helpers/touch';
 
 /**
  * G41: the HUD in the four layout modes (normal, left-hand, child mode, both) at the three phone sizes, EN/RU, in a village.
@@ -20,7 +20,9 @@ const rows: Row[] = [];
 test('G41: layout modes', async () => {
   test.setTimeout(3_000_000);
   mkdirSync('docs/shots/g41', { recursive: true });
-  for (const vp of process.env.G41_ONE ? VIEWPORTS.slice(0, 1) : VIEWPORTS) {
+  // LEAD: G41_VP=2 runs only the third size (844x390) so one failing size can be reproduced in minutes, not 17
+  const sizes = process.env.G41_VP ? [VIEWPORTS[Number(process.env.G41_VP)]!] : process.env.G41_ONE ? VIEWPORTS.slice(0, 1) : VIEWPORTS;
+  for (const vp of sizes) {
     const tag = `${vp.width}x${vp.height}`;
     const { browser, page, cdp } = await launch(vp);
     await page.evaluate(() => { document.getElementById('tutSkip')?.click(); setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150); });
@@ -73,6 +75,7 @@ test('G41: layout modes', async () => {
           if (open === null) continue;
           const closeSel = await page.evaluate(() => { const c = document.querySelector('#panel .pn-x, #panel [data-x], #menu [data-x], #menu .pn-x, .cm-close, [data-hdone]') as HTMLElement | null; if (!c) return null; c.scrollIntoView({ block: 'nearest' }); return c.matches('.pn-x') ? '#panel .pn-x' : c.matches('[data-x]') ? '[data-x]' : c.matches('.cm-close') ? '.cm-close' : '[data-hdone]'; });
           if (!closeSel) { rec(`${act} has a close control`, false); await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null })); continue; }
+          await settled(page, closeSel);
           await tap(cdp, await centerOf(page, closeSel), 70);
           await page.waitForTimeout(600);
           const closed = await page.evaluate(() => (window as any).__tf.game.state.panel);
@@ -123,5 +126,5 @@ test('G41: layout modes', async () => {
     await browser.close();
   }
   mkdirSync('docs/qa', { recursive: true });
-  if (!process.env.G41_ONE) writeFileSync('docs/qa/g41-layout-modes.json', JSON.stringify({ rows }, null, 2));
+  if (!process.env.G41_ONE && !process.env.G41_VP && !process.env.G41_MODES) writeFileSync('docs/qa/g41-layout-modes.json', JSON.stringify({ rows }, null, 2));
 });
