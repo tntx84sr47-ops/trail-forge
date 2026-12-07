@@ -36,6 +36,7 @@ import { regionalFronts, sampleRegionalWeather, regionalLightning, regionalWetne
 import { morningMist } from '@shared/environment-response.ts';
 import { PuddleView } from './render/puddles';
 import { WetClothingView } from './render/wet-clothing';
+import { mountWeatherLab } from './render/weather-lab';
 import { environmentAt as weatherEnvironmentAt } from './audio/env';
 import { FrontClouds } from './render/front-clouds';
 import { wireWorld } from './wire';
@@ -168,6 +169,7 @@ const netWorld = start.online && typeof localStorage !== 'undefined' && start.st
 // ==== WORLD begin ====
 const worldQ = new URLSearchParams(location.search);
 const regionalWeatherPreview = worldQ.get('regionalweather') === '1';
+const weatherLab=worldQ.get('weatherlab')==='1'?mountWeatherLab():undefined;
 let regionalStrikeBucket = -1;
 let regionalPreviousRain = 0;
 let regionalRainbow = 0;
@@ -1530,12 +1532,15 @@ function frame(now: number) {
     regionalPreviousRain=localWeather.rain;
     regionalRainbow=Math.max(0,regionalRainbow-dt);
   }
-  const visualWeather = localWeather?.kind ?? game.state.weather;
-  const localEnvelope = localWeather ? {rain:localWeather.rain,cloud:localWeather.cloud,fog:localWeather.rain*.52,wind:localWeather.rain} : undefined;
-  sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', visualWeather,localEnvelope?.cloud);
+  const labPreset=weatherLab?.preset;
+  const visualPhase=labPreset?.phase??game.state.timeOfDay;
+  const visualWeather = labPreset?.weather??localWeather?.kind??game.state.weather;
+  const localEnvelope = localWeather&&!labPreset ? {rain:localWeather.rain,cloud:localWeather.cloud,fog:localWeather.rain*.52,wind:localWeather.rain} : undefined;
+  sky.update(visualPhase, character.root.position, atmosphereOn() ? game.state.quality : 'low', visualWeather,localEnvelope?.cloud);
   fx.time.value = now / 1000;
-  fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
-  weather.update(dt, visualWeather, character.root.position, game.state.wind, regionalWeatherPreview?regionalRainbow:game.state.rainbowT, gfx.p.rainStreaks, sky.celestial,localEnvelope);
+  fx.day.value = Math.min(1, Math.max(0, Math.sin((visualPhase - 0.25) * Math.PI * 2) * 1.6 + 0.15));
+  weather.update(dt, visualWeather, character.root.position, game.state.wind, labPreset?(labPreset.rainbow??0):(regionalWeatherPreview?regionalRainbow:game.state.rainbowT), gfx.p.rainStreaks, sky.celestial,localEnvelope);
+  weatherLab?.report(fx.rain.value,fx.wet.value,weather.fogCover);
   const climateState=game.state;
   puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!climateState.batterySaver,(x,z)=>climateState.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3),regionalWeatherPreview?(x,z)=>regionalWetness(climateState.seed,climateState.simTime,climateState.season==='wet',x,z):undefined,sky.uniforms.midColor?.value as THREE.Color|undefined);
   const sheltered=weatherEnvironmentAt(p.position,climateState.builds,[],false)==='inside';
@@ -1565,7 +1570,7 @@ function frame(now: number) {
     f.density = 0.00085 + 0.00235 * weather.fogCover;
     // G167: dawn mist + blue hour + wet air via timeGrade.fogMul
     if (atmosphereOn()) {
-      f.density *= timeGrade(game.state.timeOfDay, visualWeather, weather.cloudCover).fogMul;
+      f.density *= timeGrade(visualPhase, visualWeather, weather.cloudCover).fogMul;
       // Keep fog near the water band; no added full-screen pass.
       const mist=morningMist(game.state.timeOfDay,Math.max(0,game.heightAt(p.position.x,p.position.z)-game.waterLevel),fx.wet.value);
       f.density+=.0012*mist;
