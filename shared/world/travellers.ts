@@ -336,3 +336,16 @@ export function rumourKept(state: GameState, events: GameEvent[]): void {
     events.push({ type: 'toast', key: 'toast.rumour_kept' });
   }
 }
+
+/** WQ4 A9: for each traveller, the nearest other traveller within r m (they look at each other as they pass), else null. */
+export function travellerPartners(poses: readonly TravellerPose[], r = 4): (TravellerPose | null)[] {
+  return poses.map((a) => {
+    let best: TravellerPose | null = null, bd = r;
+    for (const b of poses) {
+      if (b === a) continue;
+      const d = Math.hypot(b.x - a.x, b.z - a.z);
+      if (d <= bd) [best, bd] = [b, d];
+    }
+    return best;
+  });
+}

@@ -186,3 +186,4 @@
 | 2026-12-07 | WORLD | WQ4 A7 Show-on-map event (cross-panel map pin) | none: native DOM CustomEvent ('tf:map-show'); mitt (MIT, 200 B) considered and not needed | MIT | 0 | READ | no dependency |
 | 2026-12-07 | WORLD | WQ4 A8 rumour kept (rumour → heard on discovery) | none: a scan of state.discovered, no library | — | 0 | READ | no dependency |
 | 2026-12-07 | ITEMS | I-D7 audit | none: Playwright single page.evaluate read for re-rendering lists (vs per-element locators) | — | 0 | READ | no dependency |
+| 2026-12-07 | WORLD | WQ4 A9 traveller lanterns (night props) | none: three.js MeshStandardMaterial emissive; no light, no library | MIT (three) | 0 | READ | considered a PointLight per lantern; rejected for phone cost |
