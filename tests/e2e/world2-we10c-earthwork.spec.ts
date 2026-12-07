@@ -15,6 +15,8 @@ test('v2 earthwork: command → drawn ground rises at the project', async () => 
   test.setTimeout(240_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, '?world=2');
   await page.evaluate(() => document.getElementById('tutSkip')?.click());
+  // W15: earthworks are OFF until Viktor approves docs/world/EARTHWORKS-RULES.md; this spec drives the engine
+  await page.evaluate(async (m) => (await import(m)).setEarthworksFeature(true), MODS.hook);
   await page.waitForTimeout(2500);
   const plan = await page.evaluate(async (m) => {
     const tf = (window as any).__tf;

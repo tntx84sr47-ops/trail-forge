@@ -37,7 +37,7 @@ date	id	status	by	target	note
 2026-12-07	S-25c37b8	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
 2026-12-07	S-7b1aba1	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
 2026-12-07	S-b6a5199	next		Grok	01 OWNER decision: v2 rooms + 5-world cap with overwrite-by-choice (start screen + ROOM_WORLD_V; WORLD/LIVEOPS for server constant)
-2026-12-07	S-20275a6	doing		WORLD	01 OWNER: earthworks safety design doc for Viktor (zones, depth, protected roads/quests/villages/water, undo) — no code enabling it
+2026-12-07	S-20275a6	done		WORLD	01 OWNER: earthworks safety design doc for Viktor (zones, depth, protected roads/quests/villages/water, undo) — no code enabling it
 2026-12-07	S-de476f7	decided	Viktor		no PINs for now; revisit before release
 2026-12-07	S-8ee12e9	decided	Viktor		no PINs for now (DECISIONS 2026-12-07 Q3)
 2026-12-07	S-7d40cc0	done	LEAD		companion switch off for players + Cloudflare rooms, data kept (this push)
