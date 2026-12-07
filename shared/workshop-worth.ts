@@ -6,6 +6,8 @@
  *  - chainHints: for an input the player lacks, which workshops make it and in which villages ('flour — Mill: Meadow').
  */
 import type { GameState } from './types.ts';
+import { MARKET_PAD, villageMarket } from './market.ts';
+import { compassCard, type CompassCard } from './pack-dest-guide.ts';
 import { BOOK_ITEMS, caravanRefRaw, exchangeHubs } from './orderbook.ts';
 import { RECIPES } from './data.ts';
 import { siteInfo, sitesOf, SITE_KINDS } from './production.ts';
@@ -36,11 +38,12 @@ export function hubFor(state: GameState, v: string): string | null {
   return best;
 }
 
-export function workshopWorth(state: GameState, site: string, units: number, wage: number): Worth | null {
+/** I-D1: `at` picks another exchange hub (sell where it is dearest); anything that is not a hub falls back to the nearest. */
+export function workshopWorth(state: GameState, site: string, units: number, wage: number, at?: string): Worth | null {
   const si = siteInfo(state, site);
   const rec = si ? RECIPES.find((r) => r.id === si.spec.recipe) : undefined;
   if (!si || !rec || !(units > 0)) return null;
-  const hub = hubFor(state, si.v);
+  const hub = at && exchangeHubs(state).includes(at) ? at : hubFor(state, si.v);
   if (!hub) return null;
   const price = (item: string): number | null => (BOOK_ITEMS.includes(item) ? caravanRefRaw(state, hub, item) : null);
   let inputs = 0;
@@ -76,4 +79,22 @@ export function chainHints(state: GameState, inputs: Record<string, number>, hav
     out.push({ item, from });
   }
   return out;
+}
+
+export interface Guide {
+  v: string;
+  dist: number;
+  card: CompassCard;
+  arrived: boolean;
+}
+
+/** I-D2: compass card + distance from the player to a village (the chain-hint guide chip); arrived inside the market pad. */
+export function guideTo(state: GameState, v: string): Guide | null {
+  const m = villageMarket(state, v);
+  const p = state.player?.position;
+  if (!m || !p) return null;
+  const dx = m.center.x - p.x;
+  const dz = m.center.z - p.z;
+  const dist = Math.hypot(dx, dz);
+  return { v, dist: Math.round(dist), card: compassCard(dx, dz), arrived: dist <= m.radius + MARKET_PAD };
 }
