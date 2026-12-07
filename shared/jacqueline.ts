@@ -10,6 +10,8 @@ export type JacMode = 'follow' | 'wait' | 'guard'; // B1 K9: guard = stay and ke
 export interface JacquelineState {
   /** LEAD J1: false = no companion in this world (solo). Missing = true, so every older save keeps her. The record is never deleted. */
   present?: boolean;
+  /** LEAD: hidden by the temporary companion switch (shared/companion-feature.ts), restored when it is on again */
+  hiddenByFeature?: boolean;
   /** Seconds into her current gathering pull (timed helper gathering). */
   gatherT?: number;
   /** Set only by a real first login of the child profile (local child login or server claim). */

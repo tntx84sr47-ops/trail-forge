@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
@@ -4055,6 +4056,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       return true;
     },
     tick(dt) {
+      applyCompanionFeature(state.companions?.jacqueline); // ==== LEAD ==== owner 2026-12-07: companion off for now
       tickScoped(dt, 'all');
       for (const m of Object.values(state.players)) {
         if (m.id !== state.activeId && m.online) withPlayer(m.id, () => tickScoped(dt, 'player'));

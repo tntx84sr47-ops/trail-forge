@@ -1,3 +1,4 @@
+import { setCompanionFeature } from '../../shared/companion-feature.ts'; // ==== LEAD ====
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 import { LookSmoother } from './input/look-smooth.ts'; // ==== LEAD ====
 const touchLook = new LookSmoother(); // ==== LEAD ====
@@ -169,6 +170,7 @@ const worldQ = new URLSearchParams(location.search);
 const worldV = bootWorldV({ net: netWorld, url: worldQ.get('world'), last: lastPlayedWorld(), hasV1Save: !!(await newestAutosaveCode(1).catch(() => null)), automated: navigator.webdriver || worldQ.has('bench') }); // T-36 A4: new worlds v2, family v1 saves stay v1
 if (!netWorld && (worldQ.has('world') || !navigator.webdriver)) setAutosaveWorld(worldV); // own save slot per version
 // ==== WORLD end ====
+{ const j = new URLSearchParams(location.search).get('jac'); setCompanionFeature(j === '1' || (j !== '0' && navigator.webdriver === true)); } // ==== LEAD ==== owner 2026-12-07: Jacqueline off for players (e2e keep her; ?jac=0 / ?jac=1)
 let game = createGame({ worldV, seed: netWorld?.seed ?? 42, mapId: netWorld?.mapId ?? 'moontrail', heroLook: startProfile ? lookOf(startProfile) : storedHeroLook() });
 /** The chosen player's name, look and controls win over whatever an old save says. */
 function applyStartProfile() {
