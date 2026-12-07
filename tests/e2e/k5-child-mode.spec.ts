@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { launch, tap, swipe } from './helpers/touch';
 
-test('K5: child mode — x1.25 buttons, only HP/stamina, tap on the ground walks there, stick cancels', async () => {
+test('K5: child mode — x1.1 buttons, only HP/stamina, tap on the ground walks there, stick cancels', async () => {
   test.setTimeout(240_000);
   const { browser, page, cdp } = await launch(undefined, '?gpu=1');
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
@@ -11,19 +11,22 @@ test('K5: child mode — x1.25 buttons, only HP/stamina, tap on the ground walks
   await page.evaluate(() => (window as any).__tf.command({ type: 'setChildMode', on: true }));
   await page.waitForFunction(() => document.getElementById('hud')!.classList.contains('child-mode'), null, { timeout: 15_000 });
   const scale1 = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('hud')!).getPropertyValue('--btn-scale')));
-  expect(scale1 / scale0).toBeCloseTo(1.25, 2);
+  expect(scale1 / scale0).toBeCloseTo(1.1, 2) // WORLD G41: 1.25 made neighbour orbs overlap;
   const after = await page.evaluate(() => document.querySelector('.orb.attack')!.getBoundingClientRect().width);
-  expect(after).toBeGreaterThanOrEqual(before * 1.1);
+  expect(after).toBeGreaterThanOrEqual(before * 1.05);
 
+  // G149: HP + stamina live on the hero plate over the child's head now (the top-left bars are slimmed away); everything else stays off
   const shown = await page.evaluate(() =>
-    ['.bar.hp', '.bar.sta', '.bar.thi', '.bar.xp', '.bar.labor', '#minimapWrap'].map((s) => {
+    ['.bar.thi', '.bar.xp', '.bar.labor', '#minimapWrap'].map((s) => {
       const e = document.querySelector(s) as HTMLElement;
       return e && getComputedStyle(e).display !== 'none';
     }),
   );
-  const hpH = await page.evaluate(() => document.querySelector('.bar.hp')!.getBoundingClientRect().height);
-  expect(hpH).toBeGreaterThan(14);
-  expect(shown).toEqual([true, true, false, false, false, false]);
+  expect(shown).toEqual([false, false, false, false]);
+  await page.waitForFunction(() => { const p = document.getElementById('tf-hero-plate'); return !!p && !p.hidden; }, null, { timeout: 15_000 });
+  const plate = await page.evaluate(() => { const p = document.getElementById('tf-hero-plate')!; const r = p.getBoundingClientRect(); return { w: r.width, h: r.height, hp: !!p.querySelector('[class*="hp"], .hp, i'), txt: p.textContent }; });
+  expect(plate.w).toBeGreaterThan(20);
+  expect(plate.h).toBeGreaterThan(8);
   const tut = await page.evaluate(() => document.querySelector('.tut-text')?.getAttribute('data-i18n'));
   expect(tut).toMatch(/^tutorial\.c/);
 

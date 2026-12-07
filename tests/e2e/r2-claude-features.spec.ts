@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { launch, tap, touch, centerOf } from './helpers/touch';
+import { launch, tap, touch, centerOf, settled } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const tf = (page: any, fn: string) => page.evaluate(`(() => { const tf = window.__tf; return ${fn}; })()`);
@@ -17,7 +17,7 @@ async function give(page: any, items: Record<string, number>) {
 
 async function tapEl(page: any, cdp: any, selector: string) {
   await page.evaluate((s: string) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), selector);
-  await page.waitForTimeout(250);
+  await settled(page, selector); // the panel may still be scrolling / re-laying out under SwiftShader
   await tap(cdp, await centerOf(page, selector), 90);
 }
 
@@ -60,6 +60,9 @@ test('R2b: backpack — wear clothing, eat meat (real taps)', async () => {
   page.setDefaultTimeout(20_000);
   await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
   await give(page, { hide_vest: 1, meat: 3 });
+  // the game turns a raw durable row into a unique instance (uid, grade, durability) a moment later and re-sorts the bag: wait for it,
+  // or the cell index below points at the wrong row and the open bag redraws (scroll back to 0) mid-test
+  await page.waitForFunction(() => (window as any).__tf.state.inventory.some((i: any) => i.id === 'hide_vest' && i.uid), null, { timeout: 20_000 });
   await page.evaluate(() => {
     (window as any).__tf.state.vitals.hunger = 40;
   });
@@ -112,7 +115,7 @@ test('R2c: swimming — enter the lake, dive with Crouch, the air bar drains', a
   });
   await expect.poll(() => tf(page, 'tf.state.player.swimming')).toBe(true);
   const max = await tf(page, 'tf.state.vitals.maxBreath ?? 20');
-  expect(await tf(page, 'tf.state.vitals.breath ?? 20')).toBeGreaterThanOrEqual(max - 0.5);
+  expect(await tf(page, 'tf.state.vitals.breath ?? 20')).toBeGreaterThanOrEqual(max - 3); // the lake centre is deep now: a second or two under water before the check is fine; the dive below is what matters
 
   // hold Crouch with a real finger: dive
   const crouch = await centerOf(page, '[data-btn="crouch"]');
