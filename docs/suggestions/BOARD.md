@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2308** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2069** distinct after merging repeats (`map.tsv`)
+- **2321** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2076** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 89
-- next (P0) 20 · open 2040 · claimed 1 · done 3 · rejected 4 · dup 1
+- next (P0) 22 · open 2037 · claimed 1 · done 3 · rejected 4 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -25,6 +25,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ## P0 — take now (LEAD picks + claimed), in this order
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-20275a6 | P0 | 14 | WORLD | next | 1 | 2026-12-07 | earthworks design first: where and on what conditions digging is allowed so a player can never destroy the world — proposal to the owner before enabling |
+| S-b6a5199 | P0 | 14 | Grok | next | 1 | 2026-12-07 | new rooms on world v2; keep up to 5 worlds per family, the 6th asks which old world to overwrite (explicit, confirmed) |
 | S-6d81b25 | P0 | 7 | LEAD | next | 1 | 2026-12-04 | the minimap is pointer-events:none in style.css, so hud.ts's minimap tap handler never runs (v1 too): owner of style.css/hud.ts may want the same opener for v1 |
 | S-cf11b80 | P0 | 8 | LEAD | next | 1 | 2026-12-07 | at 956x440 with the vitals panel open, the left near-dock chips (waymarker/Drink) overlap the vitals bars, which the owner of #tf-near-dock (Grok/ITEMS) could push below  |
 | S-9dcbfb5 | P0 | 7 | LEAD | next | 1 | 2026-12-07 | in a room that was never saved yet, a host who brings her back and then everybody leaves gets her removed again on re-open — save the room right after the first setCompan |
@@ -79,11 +81,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-22e4c93 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | Family: show only «new best!», never the slower time |
 | S-2a0eeba | P1 | 6 | LEAD | open | 1 | 2026-12-07 | a small 'safe' badge on the child's name plate in Family/Classic _(maybe done: 23e40fd2)_ |
 | S-2a2a21b | P1 | 6 | LEAD | open | 1 | 2026-12-07 | same audit at 844x390 for smaller phones |
+| S-2eccb89 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | delete the stray branch claude/vigilant-allen-zamtdu-vq3-ref (the proxy denies me; owner from GitHub) |
 | S-39a4853 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | a 'best hub to sell' hint in My storage |
 | S-3c37672 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | show a faint lead tick next to the dot while it applies (touch) |
 | S-3d0dbb7 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | the slow could end early if you crouch-walk out (a child-friendly trick) |
 | S-40d08fb | P1 | 6 | LEAD | open | 1 | 2026-12-07 | run the new phone-budget verdict on the real iPhone once and write the numbers back into data/perf-budget.json |
-| S-4890db8 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | add a phone-tier (LITE) member to the storm once PvP rooms exist. OSS: fast-check 4.11 MIT PILOT (own dependency PR when needed); no dependency added |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -141,7 +143,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-115c2df | P1 | 6 | Grok | open | 1 | 2026-12-07 | GROK: move the chat dock out of the stick zone at 956x440 |
 | S-394f3e6 | P1 | 6 | Grok | open | 1 | 2026-12-07 | Grok/quality owner: impostors on Low at a far radius (e.g. 220 m) would bring the far hills back cheaply |
 
-## Waiting for the owner (Viktor) — top 40 of 105
+## Waiting for the owner (Viktor) — top 40 of 98
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -150,12 +152,12 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-8ee12e9 | ASK | 10 | LEAD | open | 1 | 2026-12-07 | a kid can still delete her profile and create an adult one: ask the existing owner PIN (or a second parent tap) before an ADULT profile is created when child profiles exi |
 | S-a07fb34 | ASK | 10 | LEAD | open | 1 | 2026-12-06 | ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets |
 | S-3491474 | ASK | 10 | LEAD | open | 1 | 2026-12-05 | Viktor: is 512 tiles (~220 projects, ~390 KB in the save) a fair per-world limit, or should big family worlds get more (then raise it with a save-size check)? |
-| S-7b1aba1 | ASK | 9 | COMBAT | open | 1 | 2026-12-05 | WE10c needs Viktor's scope first (new worlds only? adults only in Family?) — then ITEMS E15 bill, COMBAT frame field → live.apply on clients, Grok preview UI |
+| S-9b3fb75 | ASK | 9 | LEAD | open | 2 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
 | S-b65b19d | ASK | 9 | LEAD | open | 1 | 2026-12-05 | Viktor: who restores a damaged family world today — a small admin command `restoreRoom <code> <prev>` on the hub would make it a one-tap fix |
 | S-509fd5d | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner decision J1 #10: should an ADULT guest who taps “Play as Jacqueline” really become a child profile? propose: ask “Who is playing? Child / Adult” before the claim |
 | S-64af810 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner's call on a real point light per lantern (nicer pools of light, costs draw time on the phone) |
 | S-8bc898a | ASK | 8 | COMBAT | open | 1 | 2026-12-07 | Family: dodging never matters vs bosses (no-dodge net spam never tires a child within the fight) — owner decision whether Family should cost a rest if you never step out  |
-| S-9b3fb75 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
+| S-b28cc7d | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner: the child-profile PIN gate on external report send (LIVEOPS HANDOVER VQ3) needs a decision on a 1.5 s hold vs PIN |
 | S-b45f325 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner check on the phone: is the 11 cm hammer kick too much at 956x440? |
 | S-b515df6 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | run k12 on a real iPhone via ?fps=1 when the owner can |
 | S-eb1ad20 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | Hardcore rooms could refuse a toddler join outright (today: joins, never a target) — owner decision |
@@ -165,35 +167,35 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-9c0607a | ASK | 8 | LEAD | open | 1 | 2026-12-06 | owner sends one Windows FPS number (HUD shows it) to fill the table |
 | S-c0c1212 | ASK | 8 | LEAD | open | 1 | 2026-12-06 | Family: ask the seller's parent profile to confirm a sale by a child (owner decision?) |
 | S-ce7660c | ASK | 8 | LEAD | open | 1 | 2026-12-06 | ask Viktor to confirm on the iPhone at Lakeside |
-| S-625662a | ASK | 8 | LEAD | open | 2 | 2026-12-05 | Viktor: earthworks only in new worlds? adults-only in Family? |
 | S-6591c58 | ASK | 8 | LEAD | open | 1 | 2026-12-05 | Lead/owner: L12 (minimap opener, copy-save button, build tabs) and L16 remain unclaimed |
 | S-f7c2d26 | ASK | 8 | COMBAT | open | 1 | 2026-12-05 | Viktor: COMBAT queue K1–K10 + audits done — next priorities? (Note: Grok G13 already added the Team Guard button for the K9 order; main-red after G47 was fixed in cb18bc3 |
 | S-2383702 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | equipment/equipQ are world-shared, not in SLICE_KEYS (pre-existing MP bug, hot-file owner should move them per player) |
 | S-5bca1b1 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | Viktor: on old rooms the shared worn set goes to whoever was on top at save — OK, or should it go to the host? (decision needed, nothing is lost either way) |
+| S-f0d9d5c | ASK | 7 | LEAD | open | 2 | 2026-12-07 | LEAD batch the 103 ASK questions to Viktor 5 at a time |
 | S-11b121a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | owner: is 300 xp for rank 5 the right pace for the family (≈ 300 logs or 300 crafted tools) |
 | S-1d7053f | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: anything in RU that reads odd to the 9-year-old — tell us the screen |
-| S-303f69b | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: earthworks in existing family worlds, or only new ones? (safe default: new only) |
 | S-31d144a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: if 1.1 feels too small for the toddler, the other fix is moving orb positions 8 px apart in style.css (Grok note) |
-| S-32446d2 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: earthworks are v2-only by our rule — say if you want them in Family worlds at all |
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-54ce2ab | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: is 1 hour × 3 copies right for family worlds, or keep one daily copy too (one more slot, cheap)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
-| S-84937ca | ASK | 7 | LEAD | open | 1 | 2026-12-05 | DECISIONS for Viktor (open since #72): earthworks only in new worlds? adults-only in Family? |
 | S-bb8e30c | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: should Jacqueline help in Classic too, or only Family? |
-| S-25c37b8 | ASK | 7 | LEAD | open | 1 | 2026-12-04 | DECISION for Viktor: earthworks only in worlds created after the feature, or also in existing family worlds? (safe default: new worlds only) |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
+| S-60d215b | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | ITEMS: hide the crossbow row in the bag list itself in gentle worlds? (today: shown, not equippable — owner call) |
+| S-89167ad | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | Hardcore bosses KO a level-5 solo adult in 11/15 — confirm with owner it is by design (K6 will look) |
+| S-8e2da54 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner's pick between a real point light (cost) and emissive only |
+| S-af1cfc1 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | ask owner what 'appears and disappears' (message was cut off) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 106 | 776 |
+| LEAD | 32 | 109 | 777 |
 | WORLD | 4 | 30 | 197 |
 | COMBAT | 6 | 24 | 173 |
-| ITEMS | 9 | 35 | 213 |
+| ITEMS | 9 | 33 | 215 |
 | ART | 2 | 13 | 91 |
 | AUDIO | 1 | 3 | 27 |
 | LIVEOPS | 2 | 7 | 36 |
-| Grok | 4 | 22 | 122 |
+| Grok | 4 | 21 | 123 |

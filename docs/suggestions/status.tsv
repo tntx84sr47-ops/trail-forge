@@ -28,3 +28,13 @@ date	id	status	by	target	note
 2026-12-07	S-c69c53e	done	LEAD		b468128c pause menu = 5 tile groups
 2026-12-07	S-c7729e2	done	LEAD		fdd4f6db suggestions board
 2026-12-07	S-79d10da	claimed	LEAD		00 windows pass: chrome fixed 8adfb997; next empty market/exchange, craft tabs hint, bag, settings
+2026-12-07	S-50c7561	decided	Viktor		v2 for new rooms; max 5 worlds, 6th overwrites an old one by choice (DECISIONS 2026-12-07)
+2026-12-07	S-ab94690	decided	Viktor		v2 for new rooms; max 5 worlds, 6th overwrites an old one by choice (DECISIONS 2026-12-07)
+2026-12-07	S-625662a	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
+2026-12-07	S-303f69b	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
+2026-12-07	S-32446d2	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
+2026-12-07	S-84937ca	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
+2026-12-07	S-25c37b8	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
+2026-12-07	S-7b1aba1	decided	Viktor		earthworks off until a design of where/conditions is approved; world must be indestructible (DECISIONS 2026-12-07)
+2026-12-07	S-b6a5199	next		Grok	01 OWNER decision: v2 rooms + 5-world cap with overwrite-by-choice (start screen + ROOM_WORLD_V; WORLD/LIVEOPS for server constant)
+2026-12-07	S-20275a6	next		WORLD	01 OWNER: earthworks safety design doc for Viktor (zones, depth, protected roads/quests/villages/water, undo) — no code enabling it
