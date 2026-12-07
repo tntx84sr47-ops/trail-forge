@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import type { GameState, HorseState } from '@shared/index.ts';
 import { horseAgeYears, rollIdentity, type HorseCoat, type HorseIdentity } from '@shared/world/horse-life.ts';
+import { batchRig } from './rig-batch';
 
 /** body, deep body / lower legs, mane + tail. */
 const COAT_RGB: Record<HorseCoat, [number, number, number]> = {
@@ -116,6 +117,7 @@ export function paintHorse(g: THREE.Group, h: HorseState): void {
   for (const t of p.tack) t.visible = !!h.tamed && grow >= 1;
   const s = p.baseScale * (id.height / 1.55) * grow;
   g.scale.set(s, s, s * (0.92 + id.build * 0.16));
+  batchRig(g); // W10: ~36 part meshes → 2 skinned draw calls; coat repaints and tack/blaze toggles still show
 }
 
 /**

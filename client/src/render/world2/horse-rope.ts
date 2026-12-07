@@ -6,6 +6,7 @@
  * the bar to each tied horse's halter (shared/world/horse-hitch.ts).
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/index.ts';
 import { HITCH, railHorses, rails, railSlot } from '@shared/world/horse-hitch.ts';
 
@@ -18,6 +19,11 @@ export class HorseRopes {
   private railIds = new Set<string>();
   private wood = new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: 0.95 });
   private water = new THREE.MeshStandardMaterial({ color: 0x3f6f86, roughness: 0.2, metalness: 0.1 });
+
+  /** W10: every rail's posts, bar, trough and water in ONE mesh (vertex colours): 1 draw call for all rails. */
+  private railParts: THREE.BufferGeometry[] = [];
+  private railMesh: THREE.Mesh | null = null;
+  private railMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
 
   /** Two posts, a bar and a trough, the bar across the rail's facing. */
   private buildRail(r: { id: string; x: number; z: number; yaw: number; y?: number }): void {
@@ -39,10 +45,32 @@ export class HorseRopes {
     const top = new THREE.Mesh(new THREE.BoxGeometry(half * 1.5, 0.04, 0.42), this.water);
     top.position.set(0, 0.38, 0.45);
     g.add(bar, trough, top);
+    g.updateMatrixWorld(true);
+    for (const m of g.children as THREE.Mesh[]) {
+      const geo = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld);
+      geo.deleteAttribute('uv');
+      const c = (m.material as THREE.MeshStandardMaterial).color;
+      const n = geo.attributes.position!.count;
+      const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      this.railParts.push(geo);
+    }
+    g.clear(); // the named group stays as the rail's marker; its parts live in the merged mesh
     g.name = r.id;
     this.group.add(g);
     this.railIds.add(r.id);
     this.stats.rails = this.railIds.size;
+    const merged = mergeGeometries(this.railParts, false);
+    if (!merged) return;
+    if (this.railMesh) {
+      this.railMesh.geometry.dispose();
+      this.railMesh.geometry = merged;
+    } else {
+      this.railMesh = new THREE.Mesh(merged, this.railMat);
+      this.railMesh.name = 'rails';
+      this.group.add(this.railMesh);
+    }
   }
   private lines: THREE.Line[] = [];
   private mat = new THREE.LineBasicMaterial({ color: 0xc8a46a });
