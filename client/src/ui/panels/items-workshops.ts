@@ -129,6 +129,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     } else if (act === 'claim') g.command({ type: 'jobClaim', site: open, txId: tx } as never);
     else if (act === 'cancel') g.command({ type: 'jobCancel', id: el.dataset.id, txId: tx } as never);
     else if (act === 'fix') g.command({ type: 'siteRepair', site: open, txId: tx } as never); // I-E7
+    else if (act === 'smith') g.command({ type: 'siteRepair', site: open, by: 'smith', txId: tx } as never); // I-E10
     sig = '';
     render(g);
   });
@@ -169,7 +170,8 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       tl.mul < 1 ? ` · ${L('скорость', 'speed')} ×${tl.mul.toFixed(2).replace(/0$/, '')}` : ` · ${L('полная скорость', 'full speed')}`
     }${
       fixCost.length
-        ? ` <button type="button" data-ws="fix" ${haveAll ? '' : 'disabled'}>🔧 ${L('Починить', 'Repair')}: ${fixCost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}</button>`
+        ? ` <button type="button" data-ws="fix" ${haveAll ? '' : 'disabled'}>🔧 ${L('Починить', 'Repair')}: ${fixCost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}</button>` +
+          (tl.smith > 0 ? ` <button type="button" data-ws="smith" data-ws-smith="${tl.smith}" ${g.state.coins >= tl.smith ? '' : 'disabled'}>⚒ ${L('Кузнец', 'Smith')}: 🪙 ${tl.smith}</button>` : '') // I-E10
         : ''
     }</p>`;
     // I-E8: the crew eats from the village stock; with no food left it works slower until someone sells the village food

@@ -5,7 +5,8 @@ import { centerOf, launch, tap } from './helpers/touch';
  * ITEMS I-E7 at 956x440 touch: Ridge → Workshops → Forge shows its tool condition. Fresh tools: «full speed», no repair.
  * Worn tools (30 %): red line «speed ×0.75» + «Repair: wood 3 scrap 2»; a real tap repairs to 100 and takes the materials.
  * I-E8: a village out of food shows «speed ×0.75 · sell the village food» under it.
- * Shots: docs/shots/items-ie7-tools-worn-{en,ru}-956x440.png, items-ie8-hungry-crew-en-956x440.png.
+ * I-E10: worn again with no materials — «⚒ Smith: 🪙 N» repairs for coins (village treasury).
+ * Shots: docs/shots/items-ie7-tools-worn-{en,ru}-956x440.png, items-ie8-hungry-crew-en-956x440.png, items-ie10-smith-ru-956x440.png.
  */
 const VP = { width: 956, height: 440 };
 type TF = { state: any; game: { tick(dt: number): void; heightAt(x: number, z: number): number } }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -94,6 +95,32 @@ test('I-E7: workshop tools — condition, slow-down, repair with a real tap', as
   expect(await qty(page, 'wood')).toBe(w0 - 3);
   expect(await qty(page, 'scrap')).toBe(s0 - 2);
   await expect(tools).toHaveAttribute('data-ws-tools', '100');
+  // I-E10: worn again, no wood/scrap — the village smith repairs for coins (paid into the village treasury)
+  const vc0 = await page.evaluate((id) => {
+    const s = (window as unknown as { __tf: TF }).__tf.state;
+    s.market.prod.wear[id] = 10;
+    s.inventory = s.inventory.filter((x: { id: string }) => x.id !== 'wood' && x.id !== 'scrap');
+    s.coins = Math.max(s.coins, 100);
+    return s.villages.find((x: { id: string }) => `forge:${x.id}` === id).stock.coins as number;
+  }, site);
+  const smith = page.locator('[data-ws="smith"]');
+  await expect(smith).toContainText(/Кузнец: 🪙 \d+/);
+  await expect(page.locator('[data-ws="fix"]')).toBeDisabled();
+  await smith.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: 'docs/shots/items-ie10-smith-ru-956x440.png' });
+  const fee = Number(await smith.getAttribute('data-ws-smith'));
+  const c0 = await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.state.coins as number);
+  await tapSel(page, cdp, '[data-ws="smith"]');
+  await expect
+    .poll(() => page.evaluate((id) => (window as unknown as { __tf: TF }).__tf.state.market.prod.wear[id], site))
+    .toBe(100);
+  const after = await page.evaluate((id) => {
+    const s = (window as unknown as { __tf: TF }).__tf.state;
+    return { c: s.coins as number, v: s.villages.find((x: { id: string }) => `forge:${x.id}` === id).stock.coins as number };
+  }, site);
+  expect(fee).toBeGreaterThan(0);
+  expect(after.c).toBe(c0 - fee);
+  expect(after.v).toBeGreaterThanOrEqual(vc0 + fee); // + any wages the village earned meanwhile
   expect(errs).toEqual([]);
   await browser.close();
 });

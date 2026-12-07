@@ -57,3 +57,16 @@ export const HUNGRY_MUL = 0.75;
 /** Fed = at least one unit of food in stock (a fractional trickle from the fields is not a meal). */
 export const crewFed = (v: { stock?: { food?: number } } | undefined): boolean => !v || (v.stock?.food ?? 0) >= 1;
 export const fedMul = (v: { stock?: { food?: number } } | undefined): number => (crewFed(v) ? 1 : HUNGRY_MUL);
+
+// ==== I-E10: the village smith repairs for coins ====
+/**
+ * A member without wood + scrap can pay the village smith instead: the same repair to 100, priced at the materials' value
+ * × SMITH_FEE (whole coins, at least 1), paid into the village treasury (`stock.coins`, like workshop wages). Materials
+ * stay the cheaper path; coins are the convenient one. Numbers are balancing proposals.
+ */
+export const SMITH_FEE = 1.5;
+export function smithRepairCoins(cost: Record<string, number>, priceOf: (id: string) => number): number {
+  let v = 0;
+  for (const [k, n] of Object.entries(cost)) v += Math.max(0, priceOf(k)) * n;
+  return v > 0 ? Math.max(1, Math.ceil(v * SMITH_FEE)) : 0;
+}
