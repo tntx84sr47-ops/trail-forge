@@ -60,7 +60,7 @@ test('IP4: worth line on the kiln, chain hint on the bakery (956x440, EN + RU)',
   await expect(page.locator('#tf-workshop h3')).toContainText('Bakery');
   await expect(page.locator('[data-ws-hint]')).toContainText('Mill');
   await expect(page.locator('[data-ws="start"]')).toBeDisabled();
-  await expect(page.locator('[data-ws-worth]')).toHaveCount(0); // bread is not an exchange good
+  await expect(page.locator('[data-ws-worth]')).toContainText('At the exchange'); // IP5: bread is an exchange good now
   await page.screenshot({ path: 'docs/shots/items-ip4-hint-en-956x440.png' });
   await tapSel(page, cdp, '[data-ws="x"]');
   await page.locator('[data-act="lang"]').click({ force: true }).catch(() => undefined);
