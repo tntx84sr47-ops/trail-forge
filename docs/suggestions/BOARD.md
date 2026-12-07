@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2396** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2130** distinct after merging repeats (`map.tsv`)
+- **2402** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2136** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 93
-- next (P0) 22 · open 2068 · claimed 1 · done 12 · rejected 4 · dup 1
+- next (P0) 22 · open 2072 · claimed 1 · done 12 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -26,12 +26,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-b6a5199 | P0 | 14 | Grok | next | 1 | 2026-12-07 | new rooms on world v2; keep up to 5 worlds per family, the 6th asks which old world to overwrite (explicit, confirmed) |
+| S-3fd4737 | P0 | 14 | COMBAT | next | 1 | 2026-12-07 | 13) Family boss fight: the child is the parent's squire — stands behind, hands over ammo / tools / food, never punished for not dodging |
 | S-e8a914e | P0 | 14 | ITEMS | next | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
 | S-d2c2b7c | P0 | 12 | WORLD | next | 1 | 2026-12-07 | Rust-like collapse only in Hardcore, items never deleted |
 | S-cf11b80 | P0 | 8 | LEAD | next | 1 | 2026-12-07 | at 956x440 with the vitals panel open, the left near-dock chips (waymarker/Drink) overlap the vitals bars, which the owner of #tf-near-dock (Grok/ITEMS) could push below  |
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
 | S-fef2336 | P0 | 12 | ITEMS | next | 1 | 2026-12-07 | 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control |
-| S-04265d0 | P0 | 6 | LEAD | next | 1 | 2026-12-07 | the QA button could fold into the Menu (one fewer floating button on a phone) — keep the one-tap report from there |
 | S-6b27e80 | P0 | 9 | LEAD | next | 3 | 2026-12-06 | remember shown tips in the save (needs a hot-file hook) |
 | S-0b39e72 | P0 | -2 | ITEMS | next | 11 | 2026-12-05 | ITEMS e1-market if still red |
 | S-6df9835 | P0 | 7 | ITEMS | next | 1 | 2026-12-07 | one shared "weapons visible in this mode" function that menus, hotbar and crafting all use, so a non-violent rule cannot be missed in one list |
@@ -139,14 +139,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 | S-115c2df | P1 | 6 | Grok | open | 1 | 2026-12-07 | GROK: move the chat dock out of the stick zone at 956x440 |
 
-## Waiting for the owner (Viktor) — top 40 of 86
+## Waiting for the owner (Viktor) — top 40 of 85
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-66360f3 | ASK | 11 | LEAD | open | 1 | 2026-12-06 | Viktor: tap QA → «Застрял» when it happens — the report carries the position, I add it as a regression |
 | S-a07fb34 | ASK | 10 | LEAD | open | 1 | 2026-12-06 | ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets |
 | S-9b3fb75 | ASK | 9 | LEAD | open | 2 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
-| S-8bc898a | ASK | 8 | COMBAT | open | 1 | 2026-12-07 | Family: dodging never matters vs bosses (no-dodge net spam never tires a child within the fight) — owner decision whether Family should cost a rest if you never step out  |
 | S-b45f325 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner check on the phone: is the 11 cm hammer kick too much at 956x440? |
 | S-b515df6 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | run k12 on a real iPhone via ?fps=1 when the owner can |
 | S-3235318 | ASK | 8 | LEAD | open | 1 | 2026-12-06 | Viktor: try ?phys=1 on the iPhone and say if it feels right; if yes, it becomes the default after W-A4 |
@@ -183,15 +182,16 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-f84c85e | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Viktor: open the live game on a PC and tell me if the auto 1.5x looks right |
 | S-020dc59 | ASK | 5 | ITEMS | open | 1 | 2026-12-05 | Viktor decides the trader faucet: (a) keep, (b) daily budget per trader e.g. 300/day, (c) diminishing pay per item per day |
 | S-1ba08e0 | ASK | 5 | COMBAT | open | 1 | 2026-12-05 | Viktor: should open-world bosses give a one-time journal page instead of coins? |
+| S-23786dc | ASK | 5 | LEAD | open | 1 | 2026-12-05 | Viktor: «стоянка / хутор / деревня / городок» for camp/hamlet/village/town — OK? |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 110 | 800 |
-| WORLD | 5 | 32 | 202 |
-| COMBAT | 7 | 24 | 175 |
-| ITEMS | 10 | 30 | 222 |
+| LEAD | 31 | 110 | 801 |
+| WORLD | 5 | 32 | 203 |
+| COMBAT | 7 | 24 | 176 |
+| ITEMS | 10 | 30 | 223 |
 | ART | 2 | 12 | 93 |
 | AUDIO | 0 | 4 | 27 |
 | LIVEOPS | 2 | 7 | 38 |
-| Grok | 3 | 21 | 125 |
+| Grok | 3 | 21 | 126 |

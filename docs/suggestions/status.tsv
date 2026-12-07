@@ -64,3 +64,7 @@ date	id	status	by	target	note
 2026-12-07	S-f0d9d5c	done	LEAD		owner batches of 10 (work cycle)
 2026-12-07	S-bb8e30c	decided	Viktor		Jacqueline off for now (Q4)
 2026-12-07	S-b28cc7d	decided	Viktor		no PINs for now (Q3)
+2026-12-07	S-3fd4737	next		COMBAT	02 OWNER: child = squire behind the parent in boss fights
+2026-12-07	S-8bc898a	decided	Viktor		child = squire, never punished for not dodging
+2026-12-07	S-20275a6	done	WORLD		W15 d490fcc0 EARTHWORKS-RULES.md (owner review pending)
+2026-12-07	S-04265d0	rejected	LEAD		owner uses the QA button for reports daily; keep it one tap away
