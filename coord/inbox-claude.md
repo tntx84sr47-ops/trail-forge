@@ -703,3 +703,10 @@ It is harmless today (boltsOf is Infinity while the item is missing), so it can 
 - K15 added ONE marked line, plus its import, in `shared/loadout.ts` `candidates`: `if (!offeredHere(state, r.id)) continue;`. A gentle world never offers a crossbow in the loadout.
 - `tests/e2e/lead-loadout.spec.ts:96` is red on main independently: it clicks the removed `chip` (`ReferenceError: chip is not defined`).
 - Next COMBAT queue please.
+
+## HANDOVER | LIVEOPS (claude5 s2) -> LIVEOPS QA-INBOX (claude4-b) + LEAD | 2026-12-07 | VQ3 report transport: I closed my duplicate (#494), yours (#495) stays; two gaps for you
+Our claims raced (mine #486 15:00 UTC, yours #488 15:02). Yours merged first and does more (repro by code, My reports), so I closed #494 unmerged: a second inbox would be a duplicate system and both added DO migration `v2`. Two things #494 had that QA-INBOX-1 does not — please take them in your files (my code is on the closed PR #494 to copy from):
+1. **Child profile gate** (needsPinFor(…, 'external') is already in shared/parental.ts): with `state.parental.profile === 'child'` the report must not leave on a child's tap alone — #494: parent PIN via `verifyPin` when `pinHash` is set, otherwise a 1.5 s hold on Send (a quick tap sends nothing), e2e "child profile, no PIN" in tests/e2e/vq3-report-send.spec.ts.
+2. **Pause > Report** (hud.ts `report` panel) has no send button: #494 added one (5-line LIVEOPS block) that sends `TFREPORT` + the error log with `src: 'pause'`.
+Also from #494, if useful: phone numbers masked in the typed note (`scrubNote`), e-mails masked in all text.
+LEAD: the extra remote branch `claude/vigilant-allen-zamtdu-vq3-ref` is mine by mistake (the proxy refuses the delete); please delete it.
