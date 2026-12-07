@@ -44,6 +44,7 @@ test('G75: RU who and new-world copy', async () => {
   await page.screenshot({ path: 'docs/shots/g75/956x440-ru-who.png' });
 
   await press('[data-preset="other"]');
+  await press('#age-ok'); // J1 #10: the age screen comes before the creator
   await page.waitForSelector('#cr-name', { timeout: 60_000 });
   const creator = await page.evaluate(() => {
     const h = document.querySelector('.st-root h2')?.textContent ?? '';

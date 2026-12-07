@@ -32,6 +32,7 @@ test('G35: new-world screen sends worldV and remembers the room version', async 
     const press = async (sel: string) => { await page.waitForSelector(sel, { state: 'visible', timeout: 90_000 }); await tap(cdp, await centerOf(page, sel)); await page.waitForTimeout(300); };
     await press('#st-new');
     await press('[data-preset="dad"]');
+    await press('#age-ok'); // J1 #10: the age screen comes before the creator
     await page.waitForSelector('#cr-save', { timeout: 90_000 });
     await press('#cr-save');
     await page.waitForSelector('#wd-name', { timeout: 90_000 });

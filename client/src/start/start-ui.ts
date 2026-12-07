@@ -16,7 +16,7 @@ import {
   type AppearanceKey,
 } from '../../../shared/appearance.ts';
 import { getLocale, setLocale, type Locale } from '../i18n';
-import { NAME_MAX, cleanName, type DeviceProfile, type ProfileKind } from './profiles';
+import { ADULT_AGE, AGE_MAX, AGE_MIN, NAME_MAX, cleanName, kindForAge, type DeviceProfile, type ProfileKind } from './profiles';
 import { normalizeCode } from '../net/tf-client';
 
 type Tx = Record<string, unknown>;
@@ -185,6 +185,56 @@ export function screenProfiles(sh: Shell, o: { list: DeviceProfile[]; active: st
     cards.appendChild(add);
     sc.append(cards, presets);
     s.appendChild(sc);
+    sh.show(s);
+  });
+}
+
+/* ---------- age (J1 #10): asked once, when a profile is created ---------- */
+
+/** "How old are you?" A stepper with big buttons (no keyboard needed). null: backed out. */
+export function screenAge(sh: Shell, o: { start: number }): Promise<number | null> {
+  return new Promise((res) => {
+    const s = screen();
+    s.appendChild(topBar(tx('age.title'), () => res(null)));
+    const sc = el('div', 'st-scroll');
+    sc.appendChild(el('p', 'st-note', tx('age.hint')));
+    let age = Math.min(AGE_MAX, Math.max(AGE_MIN, Math.round(o.start)));
+    const row = el('div', 'st-row');
+    row.style.cssText = 'align-items:center;justify-content:center;gap:16px;margin:12px 0';
+    const val = el('div', 'nm', '', { id: 'age-val' });
+    val.style.cssText = 'font-size:40px;min-width:120px;text-align:center';
+    const note = el('p', 'st-note', '', { id: 'age-note' });
+    const show = () => {
+      val.textContent = `${age} ${tx('age.years')}`;
+      note.textContent = tx(`age.${kindForAge(age)}`);
+    };
+    const step = (d: number, label: string, id: string) => {
+      const b = btn(label, 'sm', id);
+      b.style.minWidth = '72px';
+      b.style.minHeight = '72px';
+      b.style.fontSize = '34px';
+      b.onclick = () => {
+        age = Math.min(AGE_MAX, Math.max(AGE_MIN, age + d));
+        show();
+      };
+      return b;
+    };
+    row.append(step(-1, '\u2212', 'age-minus'), val, step(1, '+', 'age-plus'));
+    const quick = el('div', 'st-row');
+    for (const n of [3, 9, 14, ADULT_AGE + 2]) {
+      const q = btn(String(n), 'ghost sm');
+      q.dataset.age = String(n);
+      q.onclick = () => {
+        age = n;
+        show();
+      };
+      quick.appendChild(q);
+    }
+    const ok = btn(tx('age.ok'), 'primary', 'age-ok');
+    ok.onclick = () => res(age);
+    sc.append(row, quick, note, ok);
+    s.appendChild(sc);
+    show();
     sh.show(s);
   });
 }

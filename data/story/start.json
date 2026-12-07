@@ -344,5 +344,35 @@
    "ru": "Не так быстро",
    "en": "Not so fast"
   }
+ },
+ "age": {
+  "title": {
+   "ru": "Сколько тебе лет?",
+   "en": "How old are you?"
+  },
+  "hint": {
+   "ru": "Так мы подберём игру: для малышей и детей — без насилия, взрослым — ещё и Хардкор.",
+   "en": "This sets up the game: toddlers and kids play without violence, adults can also play Hardcore."
+  },
+  "ok": {
+   "ru": "Дальше",
+   "en": "Next"
+  },
+  "years": {
+   "ru": "лет",
+   "en": "years"
+  },
+  "toddler": {
+   "ru": "Малыш: самое простое управление",
+   "en": "Little one: the simplest controls"
+  },
+  "child": {
+   "ru": "Ребёнок: спокойная игра без насилия",
+   "en": "Kid: calm play without violence"
+  },
+  "adult": {
+   "ru": "Взрослый: можно и Хардкор",
+   "en": "Adult: Hardcore is available"
+  }
  }
 }

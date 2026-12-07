@@ -88,6 +88,7 @@ async function createWorld(p: Phone, pickWorldV: 1 | 2, name: string) {
   await press(p, '#st-new');
   await p.page.waitForSelector('[data-preset="dad"]');
   await press(p, '[data-preset="dad"]');
+  await press(p, '#age-ok'); // J1 #10: the age screen comes before the creator
   await p.page.waitForSelector('#cr-save', { timeout: 90_000 });
   await p.page.waitForTimeout(600);
   await p.page.fill('#cr-name', name);
@@ -110,6 +111,7 @@ async function joinByCode(p: Phone, code: string, nick: string) {
   await press(p, '#st-join');
   await p.page.waitForSelector('[data-preset="other"]');
   await press(p, '[data-preset="other"]');
+  await press(p, '#age-ok'); // J1 #10: the age screen comes before the creator
   await p.page.waitForSelector('#cr-save');
   await press(p, '[data-f="body"][data-v="1"]');
   await p.page.fill('#cr-name', nick);

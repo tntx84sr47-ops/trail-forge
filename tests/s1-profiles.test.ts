@@ -90,3 +90,28 @@ describe('S1 device profiles', () => {
     expect(cleanName('')).toBe('Player');
   });
 });
+
+describe('J1 #10: age at registration', () => {
+  it('the kind follows the age: toddler ≤ 4, child 5–15, adult 16+; out-of-range ages are dropped', async () => {
+    const { kindForAge, cleanAge, ADULT_AGE } = await import('../client/src/start/profiles.ts');
+    expect([1, 4].map(kindForAge)).toEqual(['toddler', 'toddler']);
+    expect([5, 9, 15].map(kindForAge)).toEqual(['child', 'child', 'child']);
+    expect([ADULT_AGE, 35, 99].map(kindForAge)).toEqual(['adult', 'adult', 'adult']);
+    expect([cleanAge(0), cleanAge(100), cleanAge('x'), cleanAge(null), cleanAge(9.4)]).toEqual([undefined, undefined, undefined, undefined, 9]);
+  });
+  it('the age is saved, exported and imported; old profiles without it still load', () => {
+    const st = mem();
+    let b = emptyBook();
+    const kid = makeProfile(b, { name: 'Kid', kind: 'child', age: 9 }, rng(3));
+    b = upsertProfile(b, kid);
+    const old = makeProfile(b, { name: 'Old', kind: 'adult' }, rng(4));
+    b = upsertProfile(b, old);
+    saveBook(st, b);
+    const back = loadBook(st);
+    expect(back.list.find((p) => p.name === 'Kid')!.age).toBe(9);
+    expect('age' in back.list.find((p) => p.name === 'Old')!).toBe(false);
+    const again = importProfile(exportProfile(kid), emptyBook(), rng(5))!;
+    expect(again).toMatchObject({ kind: 'child', age: 9 });
+    expect(identityOf(again).profile).toBe('child'); // a child never reaches the adult-only Hardcore
+  });
+});

@@ -67,6 +67,7 @@ test('S1 chat, wardrobe, owner menu: two phones', async () => {
   const A = await phone(browser);
   await press(A, '#st-new');
   await press(A, '[data-preset="dad"]');
+  await press(A, '#age-ok'); // J1 #10: the age screen comes before the creator
   await A.page.waitForSelector('#cr-save');
   await press(A, '#cr-save');
   await press(A, '#wd-start');
