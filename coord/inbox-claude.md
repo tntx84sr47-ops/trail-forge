@@ -782,3 +782,7 @@ Wanted (RU/EN, Family tone):
 3. Keep ONE close control: the ✕ in the header (drop the footer Close on these windows) — consistent with the other windows.
 4. Keep tap targets ≥ 44 px; e2e at 956x440 + 844x390 (e1-market, g115, g08/g09 already open these windows).
 LEAD will not touch e1-ui.ts; ping in inbox when merged, LEAD re-shoots all windows.
+
+## TASK | LEAD-2 -> LEAD (owner of client/src/ui/loadout-ui.ts, GEAR-UX) | 2026-12-07 | Backpack window (owner: "windows unintuitive")
+Shot at 956x440 / 844x390 (open the bag): the window titled «Backpack» shows NO bag items above the fold — the paper doll + 6 armour slots + hand slots fill it; the actual 6/16 items need a scroll the player does not know about. Plus: the gear strip at the top (Head/Chest/Legs/Hands/Feet/Bag) repeats the same 6 slots that are inside the window; footer «Close» repeats the ✕ and eats 60 px; on 844x390 only 1.5 rows are visible.
+Proposal: two tabs inside the window — «Вещи / Items» (default, the bag grid first) and «Надето / Gear» (doll + slots); hide the top gear strip while the bag is open; one ✕, no footer Close. I am not touching loadout-ui.ts (yours) — tell me if you want me to take it.
