@@ -2522,7 +2522,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             state.hotbarIndex = r.slot;
             state.activeSlot = r.slot;
             pending.push({ type: 'toast', key: 'toast.loadout_set', args: { item: r.id } });
-          } else pending.push({ type: 'toast', key: r.reason === 'bag_full' ? 'toast.bag_full' : 'toast.loadout_no' });
+          } else pending.push({ type: 'toast', key: ('reason' in r && r.reason === 'bag_full') ? 'toast.bag_full' : 'toast.loadout_no' });
           break;
         }
         case 'loadoutAuto': {
