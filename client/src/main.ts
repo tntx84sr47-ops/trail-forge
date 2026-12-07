@@ -1542,13 +1542,13 @@ function frame(now: number) {
   weather.update(dt, visualWeather, character.root.position, game.state.wind, labPreset?(labPreset.rainbow??0):(regionalWeatherPreview?regionalRainbow:game.state.rainbowT), gfx.p.rainStreaks, sky.celestial,localEnvelope);
   weatherLab?.report(fx.rain.value,fx.wet.value,weather.fogCover);
   const climateState=game.state;
-  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!climateState.batterySaver,(x,z)=>climateState.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3),regionalWeatherPreview?(x,z)=>regionalWetness(climateState.seed,climateState.simTime,climateState.season==='wet',x,z):undefined,sky.uniforms.midColor?.value as THREE.Color|undefined);
+  puddles.update(dt,p.position.x,p.position.z,(x,z)=>game.heightAt(x,z),game.waterLevel,atmosphereOn()&&!climateState.batterySaver,(x,z)=>climateState.builds.some(b=>Math.hypot(b.x-x,b.z-z)<3),regionalWeatherPreview&&!labPreset?(x,z)=>regionalWetness(climateState.seed,climateState.simTime,climateState.season==='wet',x,z):undefined,sky.uniforms.midColor?.value as THREE.Color|undefined);
   const sheltered=weatherEnvironmentAt(p.position,climateState.builds,[],false)==='inside';
   const fireNear=climateState.builds.some(b=>b.id==='campfire'&&Math.hypot(b.x-p.position.x,b.z-p.position.z)<4);
   wetClothing.update(character.root,{rain:fx.rain.value,immersed:p.inWater,sheltered,fireHeat:fireNear?1:0,daylight:fx.day.value,wind:weather.windCover},dt);
   sky.hemi.intensity += weather.flash * 1.8;
   {
-    const g = timeGrade(game.state.timeOfDay, game.state.weather, weather.cloudCover);
+    const g = timeGrade(visualPhase, visualWeather, weather.cloudCover);
     renderer.toneMappingExposure = baseExposure * (atmosphereOn() ? g.exposure : 1);
     updateGrade(renderer.domElement, atmosphereOn(), g);
     let glow: { x: number; y: number } | null = null;
@@ -1572,11 +1572,11 @@ function frame(now: number) {
     if (atmosphereOn()) {
       f.density *= timeGrade(visualPhase, visualWeather, weather.cloudCover).fogMul;
       // Keep fog near the water band; no added full-screen pass.
-      const mist=morningMist(game.state.timeOfDay,Math.max(0,game.heightAt(p.position.x,p.position.z)-game.waterLevel),fx.wet.value);
+      const mist=morningMist(visualPhase,Math.max(0,game.heightAt(p.position.x,p.position.z)-game.waterLevel),fx.wet.value);
       f.density+=.0012*mist;
     }
   }
-  updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
+  updateWind(now / 1000, game.state.wind, visualWeather, gfx.p.windSway);
   {
     const r = gfx.p.trample ? 0.95 : 0;
     const hp = character.root.position;
@@ -1702,7 +1702,7 @@ function frame(now: number) {
     !bench &&
     (wantBloomStack || wantContrast)
   );
-  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
+  artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass, visualPhase);
   composerActive = useComposer;
   // ==== WORLD begin ====
   cullVegetation(camRig.camera, [grass, trees, undergrowth, reeds]);
