@@ -1,0 +1,343 @@
+{
+  "version": 2,
+  "id": "ridge",
+  "centre": [
+    -650,
+    -490
+  ],
+  "village": "ridge",
+  "identity": "Вертикальные маршруты, уступы, каменные мосты, кузнечные огни и снежная линия на высоте.",
+  "en": "Vertical routes, terraces, stone bridges, forge fires and a high snowline.",
+  "ru": "Вертикальные маршруты, уступы, каменные мосты, кузнечные огни и снежная линия на высоте.",
+  "cover": [
+    "scree",
+    "rock",
+    "alpine_grass",
+    "snow"
+  ],
+  "trees": [
+    "spruce",
+    "pine",
+    "dead_snag"
+  ],
+  "props": [
+    "ore_cart",
+    "retaining_wall",
+    "rope_rail",
+    "forge",
+    "trail_cairn"
+  ],
+  "bed": [
+    "wind",
+    "rain"
+  ],
+  "music": "music-pad-focus",
+  "weather": {
+    "clear": 48,
+    "rain": 20,
+    "storm": 17,
+    "fog": 15
+  },
+  "fauna": {
+    "day": [
+      "elk",
+      "deer",
+      "bird"
+    ],
+    "night": [
+      "wolf",
+      "fox"
+    ]
+  },
+  "resources": [
+    "stone",
+    "scrap",
+    "tree"
+  ],
+  "views": [
+    "forest switchback frames quarry",
+    "summit reveals valley and coast"
+  ],
+  "landmark": "forge tower and mountain notch",
+  "safe": "terraced settlement",
+  "styles": [
+    "dry_stone",
+    "mine_shed",
+    "alpine_hall"
+  ],
+  "assetStatus": "Building kit IDs checked against T-31 delivered manifest; ground cover/tree/prop labels remain art semantics until mapped to verified asset paths. No scene spawn is enabled by this file.",
+  "spawnPolicy": {
+    "safeZoneExclude": true,
+    "bossArenaExclude": true,
+    "waterAndSlopeValidation": true,
+    "nightHostileOnlyOutsideSafeZone": true,
+    "protectedPhotoOnly": []
+  },
+  "discoveries": [
+    {
+      "id": "boris_measure",
+      "x": -560,
+      "z": -395,
+      "radius": 8,
+      "ru": "Борис оставил на камне мерные риски.",
+      "en": "Boris left measurement marks on the stone.",
+      "action": "vignette",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "quartz_outcrop",
+      "x": -700,
+      "z": -410,
+      "radius": 8,
+      "ru": "В породе блестят светлые прожилки кварца.",
+      "en": "Pale quartz seams glimmer in the rock.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [
+        {
+          "id": "stone",
+          "qty": 1
+        }
+      ],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "switchback_view",
+      "x": -665,
+      "z": -540,
+      "radius": 8,
+      "ru": "С поворота видны лес, озеро и дальняя береговая линия.",
+      "en": "The bend reveals forest, lake and the distant coast.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "old_bridge_end",
+      "x": -490,
+      "z": -490,
+      "radius": 8,
+      "ru": "Каменные опоры напоминают о старой переправе.",
+      "en": "Stone abutments recall an earlier crossing.",
+      "action": "inspect",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "alpine_bench",
+      "x": -745,
+      "z": -575,
+      "radius": 8,
+      "ru": "Здесь можно отдышаться перед последним подъёмом.",
+      "en": "Rest here before the final ascent.",
+      "action": "rest",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "rock_echo",
+      "x": -775,
+      "z": -355,
+      "radius": 8,
+      "ru": "Хлопни в ладоши и послушай, как отвечает ущелье.",
+      "en": "Clap and listen to the gorge answer.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "ridge_snowline",
+      "x": -800,
+      "z": -675,
+      "radius": 8,
+      "ru": "На границе снега и травы лежит первый иней.",
+      "en": "The first frost lies where grass meets snow.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    }
+  ],
+  "status": "review_candidate",
+  "market": {
+    "source": "data/villages.json + data/economy.json + shared/market.ts; advisory, never override live stock or quotes",
+    "stock": {
+      "wood": {
+        "baseValue": 1,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "stone": {
+        "baseValue": 1.2,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "fiber": {
+        "baseValue": 0.9,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "food": {
+        "baseValue": 1.5,
+        "stockMultiplier": 0.5,
+        "role": "deficit"
+      },
+      "hide": {
+        "baseValue": 2,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "tools": {
+        "baseValue": 6,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "goods": {
+        "baseValue": 4,
+        "stockMultiplier": 1,
+        "role": "normal"
+      }
+    },
+    "craftSpecialties": [
+      "ingot"
+    ],
+    "craftInputs": [
+      "cloth"
+    ],
+    "specialties": [
+      "stone",
+      "tools"
+    ],
+    "deficits": [
+      "food"
+    ]
+  },
+  "coverPalette": [
+    {
+      "id": "scree",
+      "color": "#827e76",
+      "weight": 40
+    },
+    {
+      "id": "rock",
+      "color": "#777d80",
+      "weight": 30
+    },
+    {
+      "id": "alpine_grass",
+      "color": "#838b64",
+      "weight": 20
+    },
+    {
+      "id": "snow",
+      "color": "#d8d9d2",
+      "weight": 10
+    }
+  ],
+  "faunaWeights": {
+    "day": [
+      {
+        "id": "elk",
+        "weight": 3,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "deer",
+        "weight": 2,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "bird",
+        "weight": 1,
+        "habitat": "air_or_perch",
+        "protected": false,
+        "photoOnly": false
+      }
+    ],
+    "night": [
+      {
+        "id": "wolf",
+        "weight": 2,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "fox",
+        "weight": 1,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      }
+    ]
+  },
+  "resourceWeights": [
+    {
+      "id": "stone",
+      "weight": 65
+    },
+    {
+      "id": "scrap",
+      "weight": 25
+    },
+    {
+      "id": "tree",
+      "weight": 10
+    }
+  ],
+  "buildingKits": {
+    "dependency": "T-31 world-kits candidate (merge first)",
+    "ids": [
+      "ridge:dry_stone:house",
+      "ridge:dry_stone:barn",
+      "ridge:dry_stone:mill",
+      "ridge:dry_stone:forge",
+      "ridge:dry_stone:dock",
+      "ridge:dry_stone:watchtower",
+      "ridge:dry_stone:shrine",
+      "ridge:mine_shed:house",
+      "ridge:mine_shed:barn",
+      "ridge:mine_shed:mill",
+      "ridge:mine_shed:forge",
+      "ridge:mine_shed:dock",
+      "ridge:mine_shed:watchtower",
+      "ridge:mine_shed:shrine",
+      "ridge:alpine_hall:house",
+      "ridge:alpine_hall:barn",
+      "ridge:alpine_hall:mill",
+      "ridge:alpine_hall:forge",
+      "ridge:alpine_hall:dock",
+      "ridge:alpine_hall:watchtower",
+      "ridge:alpine_hall:shrine"
+    ],
+    "styleIds": [
+      "dry_stone",
+      "mine_shed",
+      "alpine_hall"
+    ]
+  },
+  "budgets": {
+    "maxNearStaticKitInstances": 18,
+    "maxNearKitTriangles": 30000,
+    "maxCosmeticPropsPer128mCell": 24,
+    "maxVisualFaunaPer128mCell": 12,
+    "notes": "proposed renderer budgets, not authoritative spawn cap; measure on phone, do not multiply every cell by these caps"
+  }
+}

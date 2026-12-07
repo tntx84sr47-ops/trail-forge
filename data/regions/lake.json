@@ -1,0 +1,355 @@
+{
+  "version": 2,
+  "id": "lake",
+  "centre": [
+    180,
+    -120
+  ],
+  "village": "lakeside",
+  "identity": "Место, куда хочется вернуться: рыбацкие пристани, огороды, камыши и свет окон над водой.",
+  "en": "A homeward landscape of fishing jetties, gardens, reeds and lit windows.",
+  "ru": "Место, куда хочется вернуться: рыбацкие пристани, огороды, камыши и свет окон над водой.",
+  "cover": [
+    "reed",
+    "fern",
+    "wet_gravel",
+    "meadow_grass"
+  ],
+  "trees": [
+    "birch",
+    "pine",
+    "alder"
+  ],
+  "props": [
+    "fish_rack",
+    "small_jetty",
+    "woven_basket",
+    "waterside_bench",
+    "watermill"
+  ],
+  "bed": [
+    "water",
+    "birds",
+    "wind"
+  ],
+  "music": "music-pad-water",
+  "weather": {
+    "clear": 58,
+    "rain": 23,
+    "storm": 5,
+    "fog": 14
+  },
+  "fauna": {
+    "day": [
+      "deer",
+      "rabbit",
+      "bird",
+      "fish"
+    ],
+    "night": [
+      "fox",
+      "fish"
+    ]
+  },
+  "resources": [
+    "tree",
+    "fiber",
+    "stone"
+  ],
+  "views": [
+    "ferry landing -> roofline across water",
+    "shore path -> lake glint -> shrine entrance"
+  ],
+  "landmark": "watermill and warm village lantern",
+  "safe": "home and teaching trade",
+  "styles": [
+    "fisher_timber",
+    "stone_quay",
+    "reed_cottage"
+  ],
+  "assetStatus": "Building kit IDs checked against T-31 delivered manifest; ground cover/tree/prop labels remain art semantics until mapped to verified asset paths. No scene spawn is enabled by this file.",
+  "spawnPolicy": {
+    "safeZoneExclude": true,
+    "bossArenaExclude": true,
+    "waterAndSlopeValidation": true,
+    "nightHostileOnlyOutsideSafeZone": true,
+    "protectedPhotoOnly": []
+  },
+  "discoveries": [
+    {
+      "id": "camp_fern_circle",
+      "x": -75,
+      "z": -65,
+      "radius": 8,
+      "ru": "Первая семейная фотография среди папоротников.",
+      "en": "Take the first family photograph among the ferns.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "quiet_pebbles",
+      "x": 44,
+      "z": -108,
+      "radius": 8,
+      "ru": "Найди гладкий камень с полоской кварца.",
+      "en": "Find a smooth pebble striped with quartz.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [
+        {
+          "id": "stone",
+          "qty": 1
+        }
+      ],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "reed_hide",
+      "x": 305,
+      "z": 28,
+      "radius": 8,
+      "ru": "Замри в камышах и понаблюдай за птицами.",
+      "en": "Stay still in the reeds and watch the birds.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "marta_table",
+      "x": 355,
+      "z": -130,
+      "radius": 8,
+      "ru": "За столом всегда найдётся место ещё для одного.",
+      "en": "There is always room for one more at Marta's table.",
+      "action": "vignette",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "fisher_jetty",
+      "x": 288,
+      "z": -88,
+      "radius": 8,
+      "ru": "Послушай плеск и проверь рыбацкие узлы.",
+      "en": "Listen to the ripples and inspect the fisher's knots.",
+      "action": "inspect",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "lake_view",
+      "x": 340,
+      "z": -225,
+      "radius": 8,
+      "ru": "С этого берега видны крыши и лунная дорожка.",
+      "en": "From this bank, roofs and the moon's reflection share a view.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "old_mooring",
+      "x": 187,
+      "z": -245,
+      "radius": 8,
+      "ru": "Старые причальные кольца рассказывают о прежних лодках.",
+      "en": "Old mooring rings remember the boats that came before.",
+      "action": "inspect",
+      "claimPolicy": "once_per_world",
+      "reward": [
+        {
+          "id": "scrap",
+          "qty": 1
+        }
+      ],
+      "placement": "survey_before_activation",
+      "chapter": null
+    }
+  ],
+  "status": "review_candidate",
+  "market": {
+    "source": "data/villages.json + data/economy.json + shared/market.ts; advisory, never override live stock or quotes",
+    "stock": {
+      "wood": {
+        "baseValue": 1,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "stone": {
+        "baseValue": 1.2,
+        "stockMultiplier": 0.5,
+        "role": "deficit"
+      },
+      "fiber": {
+        "baseValue": 0.9,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "food": {
+        "baseValue": 1.5,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "hide": {
+        "baseValue": 2,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "tools": {
+        "baseValue": 6,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "goods": {
+        "baseValue": 4,
+        "stockMultiplier": 1,
+        "role": "normal"
+      }
+    },
+    "craftSpecialties": [
+      "bread"
+    ],
+    "craftInputs": [],
+    "specialties": [
+      "food",
+      "fiber"
+    ],
+    "deficits": [
+      "stone"
+    ]
+  },
+  "coverPalette": [
+    {
+      "id": "reed",
+      "color": "#607c48",
+      "weight": 40
+    },
+    {
+      "id": "fern",
+      "color": "#556a45",
+      "weight": 30
+    },
+    {
+      "id": "wet_gravel",
+      "color": "#8c8574",
+      "weight": 20
+    },
+    {
+      "id": "meadow_grass",
+      "color": "#85955b",
+      "weight": 10
+    }
+  ],
+  "faunaWeights": {
+    "day": [
+      {
+        "id": "deer",
+        "weight": 4,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "rabbit",
+        "weight": 3,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "bird",
+        "weight": 2,
+        "habitat": "air_or_perch",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "fish",
+        "weight": 1,
+        "habitat": "water",
+        "protected": false,
+        "photoOnly": false
+      }
+    ],
+    "night": [
+      {
+        "id": "fox",
+        "weight": 2,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "fish",
+        "weight": 1,
+        "habitat": "water",
+        "protected": false,
+        "photoOnly": false
+      }
+    ]
+  },
+  "resourceWeights": [
+    {
+      "id": "tree",
+      "weight": 45
+    },
+    {
+      "id": "fiber",
+      "weight": 35
+    },
+    {
+      "id": "stone",
+      "weight": 20
+    }
+  ],
+  "buildingKits": {
+    "dependency": "T-31 world-kits candidate (merge first)",
+    "ids": [
+      "lake:fisher_timber:house",
+      "lake:fisher_timber:barn",
+      "lake:fisher_timber:mill",
+      "lake:fisher_timber:forge",
+      "lake:fisher_timber:dock",
+      "lake:fisher_timber:watchtower",
+      "lake:fisher_timber:shrine",
+      "lake:stone_quay:house",
+      "lake:stone_quay:barn",
+      "lake:stone_quay:mill",
+      "lake:stone_quay:forge",
+      "lake:stone_quay:dock",
+      "lake:stone_quay:watchtower",
+      "lake:stone_quay:shrine",
+      "lake:reed_cottage:house",
+      "lake:reed_cottage:barn",
+      "lake:reed_cottage:mill",
+      "lake:reed_cottage:forge",
+      "lake:reed_cottage:dock",
+      "lake:reed_cottage:watchtower",
+      "lake:reed_cottage:shrine"
+    ],
+    "styleIds": [
+      "fisher_timber",
+      "stone_quay",
+      "reed_cottage"
+    ]
+  },
+  "budgets": {
+    "maxNearStaticKitInstances": 18,
+    "maxNearKitTriangles": 30000,
+    "maxCosmeticPropsPer128mCell": 24,
+    "maxVisualFaunaPer128mCell": 12,
+    "notes": "proposed renderer budgets, not authoritative spawn cap; measure on phone, do not multiply every cell by these caps"
+  }
+}
