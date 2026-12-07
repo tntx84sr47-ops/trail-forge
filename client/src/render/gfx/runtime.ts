@@ -34,10 +34,14 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
        float cloudField=sin(cloudP.x+sin(cloudP.y*.7))*.55+sin(cloudP.y*1.4+cloudP.x*.3)*.45;
        float cloudShade=smoothstep(.15,.8,cloudField)*uTfCloudDay*(1.0-.65*uTfCloudRain);
        col*=1.0-.18*cloudShade;
+       // Small-scale color relief is stronger near the camera and vanishes at distance.
+       float grain=sin(wp.x*18.3+sin(wp.y*11.7))*sin(wp.y*17.1);
+       float detail=(1.0-smoothstep(12.0,48.0,length(vTfPos-cameraPosition)));
+       col*=1.0+grain*detail*(.025*b4.x+.065*b4.y+.045*b4.z+.035*b4.w);
      }
    `).replace('roughnessFactor = mix(roughnessFactor, 0.3, tfWetK);','roughnessFactor = mix(roughnessFactor, mix(0.3,0.42,uTfArt), tfWetK);');
  };
- m.customProgramCacheKey=()=>key+'|tf-art-v3-cloud';m.needsUpdate=true;
+ m.customProgramCacheKey=()=>key+'|tf-art-v4-grain';m.needsUpdate=true;
 }
 export function installWaterArt(water:THREE.Group):void {
  const mesh=water.getObjectByName('water-surface') as THREE.Mesh|undefined;
@@ -119,11 +123,13 @@ export class GraphicsArt {
   const c=this.ctx;if(!c.enabled)return;if(grass)setGrassArt(grass,true);installTerrainArt(terrain);installWaterArt(water);
   const day=Math.max(0,Math.sin((c.game.state.timeOfDay-.25)*Math.PI*2)),night=1-Math.min(1,day/.1),t=art.common;
   // Retain original weather/flash/palette; adjust existing intensities, not replace weather.
-  c.sky.sun.intensity*=day>.1?t.daySun/2.55:t.nightSun/.7;
+  const daylight=THREE.MathUtils.smoothstep(day,0,.18);
+  c.sky.sun.intensity*=THREE.MathUtils.lerp(t.nightSun/.7,t.daySun/2.55,daylight);
   c.sky.hemi.intensity*=.72;
   if(this.ambient)this.ambient.intensity=(1-night)*t.dayAmbient+night*.19;
   if(this.fill)this.fill.intensity=(1-night)*t.dayFill+night*.18;
-  c.renderer.toneMappingExposure=t.dayExposure*(1+(t.nightExposureMultiplier-1)*night);
+  // Preserve the frame's weather grade instead of overwriting it.
+  c.renderer.toneMappingExposure*=t.dayExposure;
   if(c.scene.fog instanceof THREE.FogExp2)c.scene.fog.density=fogTarget(c.game.state.weather,day>.05&&day<.35?1:0);
   const tier=q+':'+soft;
   if(this.lastTier!==tier){this.lastTier=tier;const v=shadowSettings(q,soft),s=c.sky.sun.shadow,cam=s.camera;
