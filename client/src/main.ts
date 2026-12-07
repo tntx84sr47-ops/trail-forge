@@ -101,6 +101,8 @@ import { CrocRipples } from './render/world2/croc-ripple'; // ==== WORLD ==== cr
 import { StableView } from './render/world2/stables-mesh'; // ==== WORLD ==== WQ3 H1b
 import { mountStableUi } from './ui/panels/stable-ui'; // ==== WORLD ==== WQ3 H1c
 import { mountHorseTrustUi } from './ui/panels/horse-trust-ui'; // ==== WORLD ==== WQ3 H2a
+import { mountHorseLeadUi } from './ui/panels/horse-lead-ui'; // ==== WORLD ==== WQ3 H5a
+import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 H5a
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
 import { bootWorldV } from '@shared/migrate/world-version.ts';
@@ -400,6 +402,8 @@ const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as 
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
 const stableUi = mountStableUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H1c stable panel
 const horseTrustUi = mountHorseTrustUi(uiRoot); // ==== WORLD ==== WQ3 H2a wild horse trust card
+const horseLeadUi = mountHorseLeadUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H5a rope chips
+const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unknown as { __tfRopes?: unknown }).__tfRopes = horseRopes.stats; // ==== WORLD ==== WQ3 H5a
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
 const wallChunks = new WallChunks(); scene.add(wallChunks.group); (window as unknown as { __tfWallChunks?: unknown }).__tfWallChunks = wallChunks.stats; // ==== WORLD ==== W-C3c
 let grass = createGrass(
@@ -1547,6 +1551,8 @@ function frame(now: number) {
   stableView.update(game.state, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== WQ3 H1b village stables
   stableUi.update(game); // ==== WORLD ==== WQ3 H1c
   horseTrustUi.update(game); // ==== WORLD ==== WQ3 H2a
+  horseLeadUi.update(game); // ==== WORLD ==== WQ3 H5a
+  horseRopes.update(game.state); // ==== WORLD ==== WQ3 H5a lead ropes
   strips.update(dt);
   signpostLayer.update(game.state, (x, z) => game.heightAt(x, z));
   fadeNearBodies(camRig.camera.position);

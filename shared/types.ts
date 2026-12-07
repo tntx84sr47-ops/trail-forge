@@ -160,6 +160,7 @@ export type GameCommand =
   | import('./world/stables.ts').StableCommand // ==== WORLD ==== WQ3 H1c stable panel
   | import('./world/horse-breed.ts').BreedCommand // ==== WORLD ==== WQ3 H3 breeding
   | import('./world/horse-market.ts').HorseMarketCommand // ==== WORLD ==== WQ3 H4a horse market
+  | import('./world/horse-lead.ts').HorseLeadCommand // ==== WORLD ==== WQ3 H5a
   ;
 
 export type PanelId =

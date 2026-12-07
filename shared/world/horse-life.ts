@@ -74,6 +74,8 @@ export interface HorseLifeState {
   market?: HorseListing[];
   /** H4b stallions offered at stud (fee paid by the mare's owner to the stallion's owner). */
   studs?: StudRec[];
+  /** H5a horses each member leads on a rope, in order (shared/world/horse-lead.ts). */
+  lead?: Record<string, string[]>;
 }
 
 export interface StudRec {
@@ -368,6 +370,17 @@ export function sanitizeHorseLife(raw: unknown): HorseLifeState | undefined {
       mk.push({ horse: x.horse, seller: x.seller, price: Math.round(x.price), stable: x.stable, at: typeof x.at === 'number' && Number.isFinite(x.at) ? x.at : 0 });
     }
     if (mk.length) out.market = mk;
+  }
+  const ld = (raw as { lead?: unknown }).lead;
+  if (ld && typeof ld === 'object') {
+    const seen = new Set<string>();
+    const lead: Record<string, string[]> = {};
+    for (const [pid, arr] of Object.entries(ld as Record<string, unknown>)) {
+      if (pid.length > 80 || !Array.isArray(arr)) continue;
+      const r = arr.filter((x): x is string => typeof x === 'string' && x.length <= 80 && !seen.has(x) && !!seen.add(x)).slice(0, 3);
+      if (r.length) lead[pid] = r;
+    }
+    if (Object.keys(lead).length) out.lead = lead;
   }
   if (Array.isArray((raw as { studs?: unknown }).studs)) {
     const sd: StudRec[] = [];
