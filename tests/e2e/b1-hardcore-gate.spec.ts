@@ -27,13 +27,18 @@ test.afterAll(() => {
 });
 
 const ev = (page: Page, expr: string) => page.evaluate(`(() => { const tf = window.__tf; return ${expr}; })()`);
+/** K7 audit: the hub allows one create / join attempt per JOIN_MIN_GAP_MS (1.5 s, G177 throttle); a person retrying
+ *  after an error takes longer than that, the test waits it out before every attempt. */
+const gap = (page: Page) => page.waitForTimeout(1600);
 const errorAfter = async (page: Page, call: string): Promise<string | null> => {
+  await gap(page);
   await ev(page, call);
   await page.waitForFunction(() => !!(window as any).__tf.net.lastError || !!(window as any).__tf.net.room?.code, null, { timeout: 30_000 });
   return (await ev(page, 'tf.net.lastError')) as string | null;
 };
 /** A create / join that succeeds reloads the page into the online world: wait across the reload. */
 const enters = async (page: Page, call: string) => {
+  await gap(page);
   await ev(page, call).catch(() => undefined);
   await page.waitForFunction(() => !!(window as any).__tf?.net?.room?.code && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
 };
