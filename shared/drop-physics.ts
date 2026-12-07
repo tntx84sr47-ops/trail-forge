@@ -9,6 +9,7 @@
  * Pickup is unchanged (create-game: walk over a drop after its short toss).
  */
 import type { GameState, GroundDrop } from './types.ts';
+import { sameOwner } from './combat/boss-pile.ts'; // ==== COMBAT ==== CQ4-4 owned boss piles
 
 export type PhysDrop = GroundDrop & {
   /** Velocity, m/s. Present once the drop is physical. */
@@ -118,6 +119,7 @@ export function stepDrops(state: GameState, dt: number, heightAt: HeightAt): voi
     let bestD: number = P.mergeR;
     for (const o of drops) {
       if (o === d || !o.rest || !plain(o) || o.item !== d.item) continue;
+      if (!sameOwner(o, d)) continue; // ==== COMBAT ==== CQ4-4 never merge piles of different owners
       const dist = Math.hypot(o.x - d.x, o.z - d.z);
       if (dist < bestD) {
         bestD = dist;

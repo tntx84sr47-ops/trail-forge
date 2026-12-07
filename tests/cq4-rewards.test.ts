@@ -5,6 +5,7 @@ import type { Game } from '../shared/types.ts';
 import { ARENAS, arenaRecords, tickArenas } from '../shared/combat/arenas.ts';
 import { bossesOf, hurtBoss, tickBosses } from '../shared/combat/bosses.ts';
 import { applySaveBlob, deserializeSave, serializeState } from '../shared/save.ts';
+import { checkInvariants } from '../shared/invariants.ts';
 
 const A = ARENAS.find((a) => a.id === 'boss_breakwood')!;
 const env = (g: Game) => ({ events: [] as never[], heightAt: g.heightAt });
@@ -191,5 +192,89 @@ describe('CQ4-3 Hardcore party drops out', () => {
       r.advance(0.25);
     }
     expect((st.slices.max ?? { vitals: st.vitals }).vitals.hp).toBe(hp0);
+  });
+});
+
+describe('CQ4-4 a boss pile is its owner’s (room: guests no longer take the host’s trophy)', () => {
+  async function finished() {
+    const { RoomSim } = await import('../server/world/room-sim.ts');
+    const r = new RoomSim({ seed: 31 });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.join('max', { profile: 'adult', char: 'hero' });
+    r.place('ann', A.x + 3, A.z, 0);
+    r.place('max', A.x - 3, A.z, 0);
+    const st = r.game.state;
+    for (let i = 0; i < 40 && !bossesOf(st).some((b) => b.id === A.id); i++) r.advance(0.25);
+    const b = bossesOf(st).find((x) => x.id === A.id)!;
+    const e = { events: [] as never[], heightAt: r.game.heightAt };
+    for (let i = 0; i < 4000 && b.mode !== 'calmed' && b.mode !== 'defeated'; i++) {
+      if (i % 10 === 0) hurtBoss(st, b, 50, e, 'net');
+      r.advance(0.05);
+    }
+    r.advance(0.1);
+    // stand both well away from the ring while it settles
+    r.place('ann', A.x + 12, A.z, 0);
+    r.place('max', A.x - 12, A.z, 0);
+    r.advance(2);
+    const piles = (st.drops ?? []).filter((d) => d.id.startsWith('bp'));
+    return { r, st, piles };
+  }
+  const bag = (st: import('../shared/types.ts').GameState, id: string) => (id === st.activeId ? st.inventory : st.slices[id]!.inventory);
+  const count = (st: import('../shared/types.ts').GameState, id: string) => bag(st, id).reduce((a, x) => a + x.qty, 0);
+
+  it('the guest walks over every pile of the host’s ring: takes none; the host then takes all, trophy included', async () => {
+    const { r, st, piles } = await finished();
+    expect(st.activeId).toBe('ann'); // the seed host is the slot whose loot lies on the ground
+    expect(piles.length).toBeGreaterThan(0);
+    expect(piles.some((d) => d.row)).toBe(true); // the first-finish trophy lies there
+    const trophy = piles.find((d) => d.row)!.row!.uid;
+    const maxBefore = count(st, 'max');
+    for (const d of [...piles]) {
+      r.place('max', d.x, d.z, 0);
+      r.advance(0.25);
+    }
+    expect(count(st, 'max')).toBe(maxBefore);
+    expect((st.drops ?? []).filter((d) => d.id.startsWith('bp')).length).toBe(piles.length);
+    const annBefore = count(st, 'ann');
+    for (const d of [...piles]) {
+      r.place('ann', d.x, d.z, 0);
+      r.advance(0.25);
+    }
+    expect((st.drops ?? []).filter((d) => d.id.startsWith('bp'))).toEqual([]);
+    expect(count(st, 'ann')).toBe(annBefore + piles.reduce((a, d) => a + d.qty, 0));
+    expect(bag(st, 'ann').some((x) => x.uid === trophy)).toBe(true);
+    expect(bag(st, 'max').some((x) => x.uid === trophy)).toBe(false);
+    expect(checkInvariants(st)).toEqual([]);
+  });
+
+  it('both on the same pile in the same tick: the owner gets it, once; a save keeps the owner', async () => {
+    const { r, st, piles } = await finished();
+    const d = piles.find((x) => x.row) ?? piles[0]!;
+    // a reload keeps who owns it
+    const back = JSON.parse(r.save()) as unknown;
+    expect(JSON.stringify(back)).toContain('"own":"ann"');
+    const annBefore = count(st, 'ann');
+    const maxBefore = count(st, 'max');
+    r.place('max', d.x, d.z, 0);
+    r.place('ann', d.x, d.z, 0);
+    r.advance(0.25); // both stand on it from the first tick on
+    expect(st.drops!.some((x) => x.id === d.id)).toBe(false);
+    expect(count(st, 'ann')).toBe(annBefore + d.qty);
+    expect(count(st, 'max')).toBe(maxBefore);
+    expect(checkInvariants(st)).toEqual([]);
+  });
+
+  it('a plain pile landing on an owned boss pile never merges into it (or the owner would lose it)', async () => {
+    const { stepDrops } = await import('../shared/drop-physics.ts');
+    const { dropBossPile } = await import('../shared/combat/boss-pile.ts');
+    const g = createGame({ seed: 2 });
+    const st = g.state;
+    st.drops = [];
+    dropBossPile(st, 'ann', { grade: 1, coins: 0, items: [{ id: 'wood', qty: 2 }], gear: undefined } as never, 0, 0, g.heightAt, []);
+    for (let i = 0; i < 80; i++) stepDrops(st, 0.05, g.heightAt);
+    const bp = st.drops[0]!;
+    st.drops.push({ id: 'd1', item: 'wood', qty: 5, x: bp.x + 0.2, y: bp.y + 1, z: bp.z, fx: bp.x, fy: bp.y + 1, fz: bp.z, t: 0 });
+    for (let i = 0; i < 80; i++) stepDrops(st, 0.05, g.heightAt);
+    expect(st.drops.map((d) => [d.id, d.qty]).sort()).toEqual([['bp0_0', 2], ['d1', 5]].sort());
   });
 });
