@@ -112,7 +112,14 @@ class GroundCover {
     const y=game.heightAt(x,z);
     // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
     if((st.worldV!==2&&y<game.waterLevel+.35)||Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
-    const patch=cellRandom(Math.floor(ix/4),Math.floor(iz/4),31,st.seed);
+    // Interpolate across patch boundaries rather than painting square patches.
+    const gx=x/8,gz=z/8,ax=Math.floor(gx),az=Math.floor(gz);
+    const tx=THREE.MathUtils.smoothstep(gx-ax,0,1),tz=THREE.MathUtils.smoothstep(gz-az,0,1);
+    const patch=THREE.MathUtils.lerp(
+     THREE.MathUtils.lerp(cellRandom(ax,az,31,st.seed),cellRandom(ax+1,az,31,st.seed),tx),
+     THREE.MathUtils.lerp(cellRandom(ax,az+1,31,st.seed),cellRandom(ax+1,az+1,31,st.seed),tx),tz);
+    const edge=1-THREE.MathUtils.smoothstep(Math.hypot(x-mx,z-mz),radius*.75,radius);
+    if(cellRandom(ix,iz,k*7+5,st.seed)>edge*(.55+.45*patch))continue;
     const scale=.48+.55*cellRandom(ix,iz,k*7+2,st.seed)+.35*patch;
     this.tint.setRGB(.76+.22*patch,.83+.17*patch,.67+.24*cellRandom(ix,iz,k*7+4,st.seed));
     this.mesh.setColorAt(n,this.tint);
