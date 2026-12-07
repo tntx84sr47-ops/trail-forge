@@ -34,6 +34,20 @@ export function arenaRecords(state: GameState): Record<string, ArenaRecord> {
 const parts = (state: GameState): Record<string, string[]> =>
   ((ensureCombat(state) as ReturnType<typeof ensureCombat> & { part?: Record<string, string[]> }).part ??= {});
 const partOf = (state: GameState, id: string): readonly string[] => parts(state)[id] ?? [];
+/** CQ4-5: rewards paid to a member who was away, told on their return (not saved: a server restart drops the note, never the reward). */
+export const AWAY_NOTE_SEC = 3;
+const awayNotes = (state: GameState): Record<string, { wait: number; ev: GameEvent[] }> =>
+  ((ensureCombat(state) as ReturnType<typeof ensureCombat> & { away?: Record<string, { wait: number; ev: GameEvent[] }> }).away ??= {});
+/** Deliver the notes of members who are back online, a few seconds after their return (the phone is ready by then). */
+function tellReturned(state: GameState, dt: number, players: readonly { id: string }[], env: CombatEnv): void {
+  const notes = awayNotes(state);
+  for (const p of players) {
+    const n = notes[p.id];
+    if (!n || (n.wait -= dt) > 0) continue;
+    for (const e of n.ev) env.events.push(e);
+    delete notes[p.id];
+  }
+}
 const inArena = (pos: { x: number; z: number }, a: ArenaDef) => Math.hypot(pos.x - a.x, pos.z - a.z) <= a.radius + ARENA_TRIGGER_MARGIN;
 
 export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
@@ -43,6 +57,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
   keepBossPiles(state); // LEAD P0-2: boss loot on the ground waits for its player
   const live = bossesOf(state);
   const players = playersOf(state);
+  tellReturned(state, dt, players, env);
   for (const a of spawnProvider().arenas(state)) {
     if (a.driver === 'story' || !BOSS_DEFS[a.id] || BOSS_DEFS[a.id]!.driver === 'story') continue;
     if ((c as { holds?: Record<string, true> }).holds?.[a.id]) continue; // K4: a dungeon run holds its boss until the boss room
@@ -102,7 +117,11 @@ function payBoss(state: GameState, a: ArenaDef, index: number, players: ReturnTy
   for (const pid of took) {
     if (players.some((p) => p.id === pid) || state.players?.[pid]?.online !== false) continue;
     if (pid !== state.activeId && !state.slices?.[pid]) continue;
-    grantBossReward(state, pid, reward, []);
+    const got: GameEvent[] = [];
+    grantBossReward(state, pid, reward, got);
+    // CQ4-5: tell them on their return (a toast sent now would reach no phone): the header and the trophy (or coins)
+    const best = got.find((e) => e.type === 'toast' && /^toast\.boss_gear_/.test((e as { key: string }).key)) ?? got.find((e) => e.type === 'toast' && (e as { key: string }).key === 'toast.boss_reward');
+    awayNotes(state)[pid] = { wait: AWAY_NOTE_SEC, ev: [{ type: 'toast', key: 'toast.boss_away', pid } as GameEvent, ...(best ? [best] : [])] };
   }
   for (const p of players) {
     if (!inArena(p.pos, a)) continue;
