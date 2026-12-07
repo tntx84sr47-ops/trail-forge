@@ -27,6 +27,21 @@ export const CULL_BY_GROUP: Record<string, CullOpts> = {
   reeds: { cell: 24, maxDist: 190, pad: 2 },
 };
 
+/**
+ * T33c follow-up: a live cap on the tree draw distance, null = none. v2 Low (and battery saver) has no tree impostors
+ * (render/quality.ts treeNear = Infinity) while the v2 region forest spans 2.2 km, so every tree in the frustum was a full
+ * mesh to the horizon (W11: 358k tris p50 on Low). region-forest.ts sets this for v2 worlds.
+ */
+export const treeCull: { maxDist: (() => number) | null } = { maxDist: null };
+const treeOpts: CullOpts = { ...CULL_BY_GROUP.trees! };
+if (typeof window !== 'undefined') (window as unknown as { __tfTreeCull: typeof treeCull }).__tfTreeCull = treeCull; // debug / e2e
+
+/**
+ * "Must repack" key. Never equal to a visible-cell key: an empty visible set joins to '', and a fresh capture with the
+ * key '' left a mesh nobody could see at its full rewritten count (all trees drawn: W11 v2 Low peaks of ~0.9 M tris).
+ */
+const STALE = '#';
+
 interface Cell {
   start: number;
   n: number;
@@ -98,7 +113,7 @@ function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State
     const sphere = new THREE.Sphere(new THREE.Vector3(cx, (minY + maxY) / 2, cz), Math.hypot(r, (maxY - minY) / 2) + o.pad);
     cells.push({ start, n: idx.length, sphere });
   }
-  return { version: -1, colorVersion: -1, src, srcColor, cells, key: '', total: n, density, written: -1 };
+  return { version: -1, colorVersion: -1, src, srcColor, cells, key: STALE, total: n, density, written: -1 };
 }
 
 function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): void {
@@ -112,7 +127,7 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
   }
   if (st.density !== density || mesh.count !== st.written) {
     st.density = density;
-    st.key = '';
+    st.key = STALE;
   }
   const vis: number[] = [];
   for (let c = 0; c < st.cells.length; c++) {
@@ -164,8 +179,12 @@ export function cullVegetation(camera: THREE.Camera, roots: readonly THREE.Objec
   cullStats.meshes = cullStats.cells = cullStats.visibleCells = cullStats.instances = cullStats.drawn = 0;
   const cam = camera.getWorldPosition(new THREE.Vector3());
   for (const root of roots) {
-    const o = CULL_BY_GROUP[root.name];
+    let o = CULL_BY_GROUP[root.name];
     if (!o) continue;
+    if (root.name === 'trees' && treeCull.maxDist) {
+      treeOpts.maxDist = treeCull.maxDist();
+      o = treeOpts;
+    }
     root.traverse((obj) => {
       const m = obj as THREE.InstancedMesh;
       if (!m.isInstancedMesh || m.name === 'tree-colliders' || m.name === 'tree-impostors' || !m.visible) return;
