@@ -2355,3 +2355,9 @@ S-f78a28c	S-f78a28c	2026-12-07	LEAD	coord/HANDOFF.md:2412	story scenes keep re-a
 S-ece4ae8	S-ece4ae8	2026-12-07	LEAD	coord/HANDOFF.md:2412	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s
 S-84ee729	S-84ee729	2026-12-07	LEAD	coord/HANDOFF.md:2412	same fold for the build bars
 S-6ac8d5e	S-6ac8d5e	2026-12-07	LEAD	coord/HANDOFF.md:2412	a horse icon on the minimap when it is out of sight
+S-5d0d5d9	S-5d0d5d9	2026-12-07	WORLD	coord/HANDOFF.md:2412	the earthworks rules doc (P0 S-20275a6) can require "no digging within 3 m of decor or trees", which removes the forest re-placement need
+S-b127fa8	S-b127fa8	2026-12-07	WORLD	coord/HANDOFF.md:2412	W14 (High + night walk) and the rules doc are still free — I take W14 next unless the other WORLD session claims it first
+S-f78a28c	S-f78a28c	2026-12-07	LEAD	coord/HANDOFF.md:2414	story scenes keep re-appearing after tutSkip in e2e and hide the mount bar — quest owner, check why scenes re-queue
+S-ece4ae8	S-ece4ae8	2026-12-07	LEAD	coord/HANDOFF.md:2414	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s
+S-84ee729	S-84ee729	2026-12-07	LEAD	coord/HANDOFF.md:2414	same fold for the build bars
+S-6ac8d5e	S-6ac8d5e	2026-12-07	LEAD	coord/HANDOFF.md:2414	a horse icon on the minimap when it is out of sight

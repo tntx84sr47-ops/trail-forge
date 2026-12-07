@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2356** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2106** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 89
-- next (P0) 22 · open 2050 · claimed 1 · done 8 · rejected 4 · dup 1
+- **2362** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2108** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 90
+- next (P0) 22 · open 2052 · claimed 1 · done 8 · rejected 4 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -91,7 +91,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5e32395 | P1 | 8 | WORLD | open | 1 | 2026-12-04 | preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange  |
 | S-f0a64b6 | P1 | 8 | WORLD | open | 1 | 2026-12-03 | review T-26 terrain integration, old save compatibility and phone performance before adoption |
 | S-9eecb66 | P1 | 7 | WORLD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
-| S-1e9c696 | P1 | 6 | WORLD | open | 1 | 2026-12-07 | W13 next (map frame cap, decor height after earthworks) |
+| S-1e9c696 | P1 | 6 | WORLD | open | 1 | 2026-12-07 | W13 next (map frame cap, decor height after earthworks) _(maybe done: 121c5530)_ |
 | S-2d940df | P1 | 6 | WORLD | open | 1 | 2026-12-07 | a rope ferry (a raft pulled on a cable) if the owner ever wants a wide river in v2 |
 
 ### COMBAT (6)
@@ -191,10 +191,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 30 | 111 | 788 |
-| WORLD | 5 | 30 | 201 |
+| LEAD | 30 | 110 | 790 |
+| WORLD | 5 | 32 | 200 |
 | COMBAT | 6 | 24 | 174 |
-| ITEMS | 10 | 31 | 218 |
+| ITEMS | 10 | 30 | 219 |
 | ART | 2 | 13 | 92 |
 | AUDIO | 1 | 3 | 27 |
 | LIVEOPS | 2 | 7 | 37 |
