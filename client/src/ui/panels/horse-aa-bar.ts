@@ -3,6 +3,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { AA_HORSE, HORSE_FEED_IDS, canHorseDash, ensureHorseAa, tamedHorse } from '@shared/horse-aa.ts';
+import { armedKit } from './build-ext.ts'; // LEAD
 import { dashButtonLabel, stamWarnForDash } from '@shared/horse-dash-hud.ts';
 import {
   hungerWarn,
@@ -95,6 +96,13 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
   return {
     update(g) {
       if (g.state.panel || g.state.dialog) {
+        bar.hidden = true;
+        bagSheet.setOpen(false);
+        return;
+      }
+      // LEAD (g38 audit): while a piece or a kit is being placed, the build bars (z 30) sit under this bar (z 60) in the same spot and
+      // its Feed / Follow buttons took the taps meant for Place / Rotate — the horse bar steps aside until the placing ends
+      if (g.state.build.selected || armedKit()) {
         bar.hidden = true;
         bagSheet.setOpen(false);
         return;
