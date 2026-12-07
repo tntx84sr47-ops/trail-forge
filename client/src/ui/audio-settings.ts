@@ -161,7 +161,7 @@ export function mountAudioSettings(el: HTMLElement, game: Game): void {
     updateMaster(Number(master.value) / 100, !game.state.audio.muted);
     renderMute();
   };
-  const test = button(tr('Test SFX', 'Проверить SFX'));
+  const test = button(tr('Test SFX', 'Проверить эффект'));
   test.onclick = () => {
     void audioEngine.ensure().then(() => {
       updateMaster(Number(master.value) / 100, game.state.audio.muted);

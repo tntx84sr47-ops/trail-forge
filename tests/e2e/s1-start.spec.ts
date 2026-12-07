@@ -152,6 +152,7 @@ test('S1: new phone -> creator -> new world -> second phone joins by code -> bot
   await B.page.fill('#jn-code', 'ZZZZZZ');
   await press(B, '#jn-go');
   await B.page.waitForFunction(() => document.getElementById('jn-err')?.textContent, null, { timeout: 30_000 }); // unknown world: a clear message
+  await B.page.waitForTimeout(1800); // the server rate-limits join attempts (hub JOIN_MIN_GAP_MS = 1.5 s): a real player reads the message first
   await B.page.fill('#jn-code', code.toLowerCase());
   await press(B, '#jn-go');
   await waitGame(B.page);
