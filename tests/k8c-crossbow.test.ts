@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/index.ts';
 import { spawnMob } from '../shared/combat/mobs.ts';
 import { HIT_AMOUNT } from '../shared/combat/bosses.ts';
-import { CROSSBOW, boltsOf, crossbowLive, isCrossbow } from '../shared/combat/crossbow.ts';
+import { BOLT, CROSSBOW, boltsOf, crossbowLive, isCrossbow } from '../shared/combat/crossbow.ts';
 import { ITEMS } from '../shared/data.ts';
 import rangedJson from '../data/ranged.json';
 import type { GameEvent, GameState, Projectile } from '../shared/types.ts';
@@ -99,11 +99,11 @@ describe('K8c crossbow', () => {
 
   it('bolts: free until ITEMS adds the item; then one is spent per shot and none left = toast, no shot', () => {
     const g = game('hardcore');
-    if (!('bolt' in ITEMS)) {
+    if (!(BOLT in ITEMS)) {
       expect(boltsOf(g.state)).toBe(Infinity);
       return;
     }
-    g.state.inventory.push({ id: 'bolt', qty: 1 } as never);
+    g.state.inventory.push({ id: BOLT, qty: 1 } as never);
     expect(shoot(g).pr).toBeDefined();
     expect(boltsOf(g.state)).toBe(0);
     for (let s = 0; s < 2.7; s += 0.05) g.tick(0.05);
