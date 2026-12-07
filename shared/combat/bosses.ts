@@ -38,6 +38,7 @@ import { tinnik } from './boss-tinnik.ts';
 import { whiteElk } from './boss-white-elk.ts';
 import { gentle } from './rules.ts';
 import { targetable } from './companions.ts';
+import { phaseMul, recoverMul, staggerMul, teleMul, walkMul } from './rematch-twist.ts';
 
 export interface BossAttack extends MobAttack {
   fromPhase: number;
@@ -85,6 +86,8 @@ export interface BossState {
   nets?: number;
   /** Rematch tier (0 = first meeting). */
   tier?: number;
+  /** CQ4-7 rematch twist (rematch-twist.ts); none on the first meeting. */
+  tw?: 'swift' | 'restless' | 'stubborn';
   /** CQ3-4 hammer poise: blows in a row, the time of the last one, and when poise may build again (sim seconds). */
   poise?: { n: number; at: number; cd: number };
   /** Per-boss mechanic memory (boss-<id>.ts), plain JSON. */
@@ -193,7 +196,9 @@ export function spawnBoss(state: GameState, id: string, x: number, z: number, en
 }
 
 const attacksFor = (def: BossDef, phase: number): BossAttack[] => def.attacks.filter((a) => a.fromPhase <= phase);
-const teleFor = (state: GameState, a: BossAttack): number => (gentle(state) ? Math.max(FAMILY_MIN_TELE, a.tele) : Math.max(HARDCORE_MIN_TELE, a.teleHC));
+/** CQ4-7: a swift rematch shortens wind-ups, never below the floors (Family ≥ 1.2 s, Hardcore ≥ 0.6 s). */
+const teleFor = (state: GameState, a: BossAttack, b?: Pick<BossState, 'tw'>): number =>
+  gentle(state) ? Math.max(FAMILY_MIN_TELE, a.tele * (b ? teleMul(b) : 1)) : Math.max(HARDCORE_MIN_TELE, a.teleHC * (b ? teleMul(b) : 1));
 
 /** CQ3-4: knock a fighting boss into its stagger (hammer poise break, strike.ts). False if it cannot stagger now. */
 export function breakBoss(b: BossState, env: CombatEnv): boolean {
@@ -305,11 +310,11 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
       continue;
     }
     if (b.mode === 'phase') {
-      if (b.t >= def.phaseSec) setMode(b, 'approach');
+      if (b.t >= def.phaseSec * phaseMul(b)) setMode(b, 'approach');
       continue;
     }
     if (b.mode === 'stagger') {
-      if (b.t >= def.staggerSec) setMode(b, 'approach');
+      if (b.t >= def.staggerSec * staggerMul(b)) setMode(b, 'approach');
       continue;
     }
     if (!def.attacks.length) {
@@ -327,16 +332,16 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
       const near = tgt!;
       const nd = td;
       const a = list2[b.next % list2.length]!;
-      if (nd > a.range * 0.9) step(b, near.pos.x, near.pos.z, def.walk * (b.phase === 3 ? 1.25 : 1) * (mech?.speed && ctx ? mech.speed(ctx) : 1), dt, env);
+      if (nd > a.range * 0.9) step(b, near.pos.x, near.pos.z, def.walk * (b.phase === 3 ? 1.25 : 1) * walkMul(b) * (mech?.speed && ctx ? mech.speed(ctx) : 1), dt, env);
       else {
         b.cur = a.id;
         b.aim = a.shape === 'circle' ? { x: near.pos.x, z: near.pos.z, yaw: b.yaw } : { x: b.x, z: b.z, yaw: Math.atan2(near.pos.x - b.x, near.pos.z - b.z) };
         b.yaw = Math.atan2(near.pos.x - b.x, near.pos.z - b.z);
         setMode(b, 'telegraph');
-        env.events.push(ev(b, 'telegraph', { shape: a.shape, radius: a.radius, length: a.length, angle: a.angle, dur: teleFor(state, a), x: b.aim.x, z: b.aim.z, yaw: b.aim.yaw, attack: a.id }));
+        env.events.push(ev(b, 'telegraph', { shape: a.shape, radius: a.radius, length: a.length, angle: a.angle, dur: teleFor(state, a, b), x: b.aim.x, z: b.aim.z, yaw: b.aim.yaw, attack: a.id }));
       }
     } else if (b.mode === 'telegraph' && cur) {
-      if (b.t >= teleFor(state, cur)) {
+      if (b.t >= teleFor(state, cur, b)) {
         setMode(b, 'attack');
         env.events.push(ev(b, 'attack', { attack: cur.id }));
         const k = mech?.strike && ctx ? Math.max(0, mech.strike(ctx, cur)) : 1;
@@ -350,7 +355,7 @@ export function tickBosses(state: GameState, dt: number, env: CombatEnv): void {
         } else setMode(b, 'recover');
       }
     } else if (b.mode === 'recover' && cur) {
-      if (b.t >= cur.recover) {
+      if (b.t >= cur.recover * recoverMul(b)) {
         b.next++;
         b.cur = null;
         b.aim = undefined;

@@ -240,6 +240,7 @@ type GameEventBase =
       angle?: number;
       dur?: number;
       how?: string;
+      sec?: number; best?: number; record?: boolean; // ==== COMBAT ==== CQ4-7 finish time (rematch-twist.ts)
     }
   /** B1: mob beats for the client (spawn, notice, telegraph with its shape, attack, hit, tire, rest, dissolve, calmed, gone). */
   | {

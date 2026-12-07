@@ -12,6 +12,7 @@ import { BOSS_GEAR_POOLS, bossReward, grantBossReward } from '../loot.ts';
 import { jobRoll } from '../quality.ts';
 import { dropBossPile, keepBossPiles } from './boss-pile.ts';
 import type { GameEvent } from '../types.ts';
+import { noteFinish, twistFor } from './rematch-twist.ts';
 export type { ArenaDef };
 /** v1 arena table (tests / tools); the live game reads spawnProvider().arenas(state). */
 export const ARENAS: readonly ArenaDef[] = V1_PROVIDER.arenas({} as GameState);
@@ -23,6 +24,10 @@ export interface ArenaRecord {
   doneAt?: number;
   /** How many times it was finished. */
   wins: number;
+  /** CQ4-7: fastest finish (s, combat clock), saved. */
+  best?: number;
+  /** CQ4-7: combat clock when the live boss arrived (not saved: a fight does not survive a restart). */
+  t0?: number;
 }
 
 export function arenaRecords(state: GameState): Record<string, ArenaRecord> {
@@ -67,6 +72,9 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
       if ((present.mode === 'calmed' || present.mode === 'defeated') && r.doneAt === undefined) {
         r.doneAt = c.clock;
         r.wins++;
+        // CQ4-7: the finish time against the arena's best (a boss that arrived before a reload has no start: no time)
+        if (r.t0 !== undefined) env.events.push({ type: 'boss', name: 'time', uid: present.uid, boss: a.id, x: present.x, z: present.z, yaw: present.yaw, ...noteFinish(r, c.clock - r.t0) });
+        delete r.t0;
         payBoss(state, a, r.wins - 1, players, env, present, partOf(state, a.id)); // OD-1: loot every finish; coins on rematches (first: via its quest)
         delete parts(state)[a.id];
       } else if (r.doneAt === undefined) {
@@ -80,7 +88,11 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
     if (r.doneAt !== undefined && c.clock - r.doneAt < REMATCH_SEC) continue;
     const inside = players.filter((p) => Math.hypot(p.pos.x - a.x, p.pos.z - a.z) <= a.radius + ARENA_TRIGGER_MARGIN).length;
     if (!inside) continue;
-    if (spawnBoss(state, a.id, a.x, a.z, env, r.wins, inside)) {
+    const nb = spawnBoss(state, a.id, a.x, a.z, env, r.wins, inside);
+    if (nb) {
+      const tw = twistFor(a.id, r.wins); // CQ4-7: rematches rotate a twist (timing only)
+      if (tw) nb.tw = tw;
+      r.t0 = c.clock;
       r.doneAt = undefined; // K5: bar scales with the party
       delete parts(state)[a.id];
     }

@@ -82,3 +82,23 @@ Tests: tests/cq4-rewards.test.ts, 3 tests, all red without the fixes:
 - Tests: `tests/cq4-a11y.test.ts` (7); e2e `tests/e2e/cq4-tele-aid.spec.ts` (Tinnik's telegraph before / after a real tap
   on «contrast»; the overlay layer is hidden before and drawn after). Shots `docs/shots/cq4-tele-aid-off-956x440.png`,
   `docs/shots/cq4-tele-aid-on-956x440.png`.
+
+## CQ4-7 — replayability: rematch twists and the arena best time (QA CQ4 «replayability»)
+- **Twists** (`shared/combat/rematch-twist.ts`). Every rematch (not the first meeting) brings one of three twists,
+  picked by the boss and the finish number (FNV hash + finish − 1, mod 3): the same after a reload, all three over three
+  rematches, bosses start on different ones.
+  - swift — wind-ups ×0.85 and recovery ×0.8; the telegraph floors (Family ≥ 1.2 s, Hardcore ≥ 0.6 s) never move;
+  - restless — walks ×1.2, the quiet after a phase change ×0.5;
+  - stubborn — stagger (net, lasso, hammer poise break) ×0.6.
+  Timing only: no damage change, a Family hit still only tires, rewards stay ITEMS' table (no bonus added — the economy
+  is ITEMS' and the owner's; suggested to ITEMS instead). The twist rides the wire (`tw`) and the phone says it once,
+  when the boss comes within 35 m and the banner is free: «Rematch: swift — wind-ups come faster» (RU/EN).
+- **Best time.** Each arena keeps its fastest finish (spawn → calmed/defeated, combat clock), saved with the arena record
+  (`b` next to `w`/`cd`; old saves: none). The finish emits `boss` `time` {sec, best, record}; after the finish banner the
+  phone shows «Calmed in 2:14 — the arena record» / «2:00 — new best! (was 2:14)» / «Time 2:31 · best 2:14». A boss that
+  was already up before a reload has no start time, so that finish shows no time (never a wrong one).
+- Hot lines: `shared/types.ts` one line (boss event `sec`/`best`/`record`, marked COMBAT).
+- Tests: `tests/cq4-replay.test.ts` (8): cycle, floors, stagger/phase, arena twist + wire, record/slower/faster/reload,
+  lines. e2e `tests/e2e/cq4-rematch-twist.spec.ts`: Tinnik's rematch shows its twist line, a real Strike tap finishes it and
+  the banner reads «0:04 — new best! (was 3:05)» (SwiftShader game time). Shots `docs/shots/cq4-rematch-twist-956x440.png`,
+  `docs/shots/cq4-rematch-time-956x440.png`.
