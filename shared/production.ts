@@ -16,7 +16,10 @@ import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './mark
 import productionJson from '../data/production.json';
 
 export interface SiteKind {
+  /** Default recipe (and the only one unless `recipes` lists more). */
   recipe: string;
+  /** I-D3a: every recipe this workshop can run (the job carries the chosen one). */
+  recipes?: string[];
   /** Worker slots: jobs that run at the same time. */
   slots: number;
   /** Items the site keeps for owners (all boxes together); a unit that would overflow it waits. */
@@ -38,6 +41,8 @@ export function siteHere(state: GameState, kind: string, v: string): boolean {
   if (!w?.length || !state.villages.some((x) => w.includes(x.id))) return true;
   return w.includes(v);
 }
+/** I-D3a: recipes a workshop kind can run (the default first). */
+export const siteRecipes = (spec: SiteKind): string[] => (spec.recipes?.length ? [...new Set([spec.recipe, ...spec.recipes])] : [spec.recipe]);
 export const MAX_UNITS = 500;
 export const MAX_JOBS = 3; // open jobs per member per site
 /** Longest stretch of sim time one tick catches up (a paused / restarted world never jumps further at once). */
@@ -73,7 +78,7 @@ export interface Prod {
 }
 
 export type JobCommand =
-  | { type: 'jobStart'; site: string; units: number; txId?: string; quote?: { wage: number; n: number } }
+  | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string } }
   | { type: 'jobCancel'; id: string; txId?: string }
   | { type: 'jobClaim'; site: string; txId?: string };
 export type JobResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'full' | 'stale';
@@ -150,9 +155,10 @@ export interface JobQuote {
   queued: boolean;
   eta: number;
 }
-export function jobQuote(state: GameState, site: string, units: number): JobQuote {
+export function jobQuote(state: GameState, site: string, units: number, recipe?: string): JobQuote {
   const si = siteInfo(state, site);
-  const rec = si ? recipeOf(si.spec.recipe) : undefined;
+  const rid = si && recipe && siteRecipes(si.spec).includes(recipe) ? recipe : si?.spec.recipe;
+  const rec = si && rid && (!recipe || rid === recipe) ? recipeOf(rid) : undefined;
   const u = Number.isInteger(units) ? units : 0;
   const inputs: Record<string, number> = {};
   const have: Record<string, number> = {};
@@ -182,12 +188,13 @@ export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { 
   const si = siteInfo(state, cmd.site);
   const units = cmd.units;
   if (!si || typeof units !== 'number' || !Number.isInteger(units) || units < 1 || units > MAX_UNITS) return 'bad';
-  const rec = recipeOf(si.spec.recipe);
+  if (cmd.recipe !== undefined && (typeof cmd.recipe !== 'string' || !siteRecipes(si.spec).includes(cmd.recipe))) return 'bad';
+  const rec = recipeOf(cmd.recipe ?? si.spec.recipe);
   if (!rec || !(rec.qty > 0)) return 'bad';
   if (txSeen(state, cmd.txId)) return 'dup';
-  const q = jobQuote(state, cmd.site, units);
+  const q = jobQuote(state, cmd.site, units, rec.id);
   // a client that showed a quote sends it back: if the price or the output changed meanwhile, nothing moves
-  if (cmd.quote && (cmd.quote.wage !== q.wage || cmd.quote.n !== q.out.n)) {
+  if (cmd.quote && (cmd.quote.wage !== q.wage || cmd.quote.n !== q.out.n || (cmd.quote.item !== undefined && cmd.quote.item !== q.out.item))) {
     toast(env, 'toast.job_stale', undefined, pid);
     return 'stale';
   }
@@ -364,17 +371,17 @@ export function jobView(state: GameState, pid: string, site: string) {
   const si = siteInfo(state, site);
   const jobs = (p?.jobs ?? []).filter((j) => j.site === site);
   let ahead = 0; // seconds of work before a queued job gets a slot (rough: slot-less FIFO)
-  const T = si ? unitTime(si.spec.recipe) : 1;
   const rows = jobs.map((j, i) => {
+    const T = unitTime(j.recipe); // I-D3a: each job its own recipe
     const rest = (j.units - j.done) * T - (j.state === 'running' ? j.prog : 0);
     const eta = si && i >= si.spec.slots ? ahead / si.spec.slots + rest : rest;
     ahead += rest;
-    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)) };
+    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe };
   });
   const crew = si ? (crews(state, [site]).get(site) ?? []) : [];
   return {
     crew,
-    site: si ? { id: site, kind: si.kind, village: si.v, near: state.activeId === pid ? nearSite(state, si.v) : null, slots: si.spec.slots, outCap: si.spec.outCap, stored: p ? siteStored(p, site) : 0, recipe: si.spec.recipe, wagePerUnit: si.spec.wage } : null,
+    site: si ? { id: site, kind: si.kind, village: si.v, near: state.activeId === pid ? nearSite(state, si.v) : null, slots: si.spec.slots, outCap: si.spec.outCap, stored: p ? siteStored(p, site) : 0, recipe: si.spec.recipe, recipes: siteRecipes(si.spec), wagePerUnit: si.spec.wage } : null,
     jobs: rows,
     box: { ...(p?.box[pid]?.[site] ?? {}) },
   };

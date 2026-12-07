@@ -77,7 +77,9 @@ describe('B1 C2: tactics', () => {
     run(g, e, 6, () => {
       if (b.mode === 'telegraph') x0 = b.x;
       if (b.mode === 'attack') rushed = Math.max(rushed, Math.abs(b.x - x0));
-      Object.assign(p, { x: 150, z: 300.3 });
+      // the dodge: once the charge starts the player steps aside, so it runs past them into the tree (CQ2-g: people
+      // are solid, a charge at a player who stands still stops at their body)
+      Object.assign(p, { x: 150, z: b.mode === 'attack' ? 301.6 : 300.3 });
     }, () => evs(e, 'stunned').length > 0);
     expect(rushed).toBeGreaterThan(1.5);
     expect(evs(e, 'stunned')).toHaveLength(1);

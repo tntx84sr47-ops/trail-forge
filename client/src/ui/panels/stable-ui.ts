@@ -319,6 +319,12 @@ export function mountStableUi(root: HTMLElement, getGame: () => Game): StableUi 
         chip.hidden = !show;
         chip.textContent = label;
       }
+      // sit in the near-action column (Post / Board / Sawmill / Workshops, G149) when it exists: a fixed spot was covered by it
+      const dock = document.getElementById('tf-near-dock');
+      if (dock && chip.parentElement !== dock) {
+        dock.appendChild(chip);
+        chip.classList.add('tf-near-dock-chip');
+      }
       if (open) render(g);
     },
   };

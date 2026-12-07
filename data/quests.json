@@ -105,6 +105,7 @@
   {
    "id": "cast_signatures",
    "chapter": 0,
+   "when": "companion",
    "requires": [
     "prologue"
    ],

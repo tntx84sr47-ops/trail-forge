@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { centerOf, launch, tap } from './helpers/touch';
 
 /**
- * ITEMS IQ4a at 956x440 (SwiftShader: layout only, no phone claim): the exchange lists all 10 catalog goods in ONE
+ * ITEMS IQ4a at 956x440 (SwiftShader: layout only, no phone claim): the exchange lists all 14 catalog goods in ONE
  * swipeable row (full and LITE windows); swiping it and tapping charcoal (the last good) with a real CDP tap selects it,
  * and the book shows caravan asks and bids for it.
  */
@@ -25,7 +25,7 @@ const rowBox = (page: Page) =>
   });
 
 for (const tier of ['full', 'lite'] as const) {
-  test(`IQ4a: 10 exchange goods in one swipeable row (${tier}, 956x440)`, async () => {
+  test(`IQ4a: 14 exchange goods in one swipeable row (${tier}, 956x440)`, async () => {
     test.setTimeout(240_000);
     const { browser, page, cdp } = await launch(VP);
     await page.evaluate((t) => localStorage.setItem('tf.uiTier', t), tier);
@@ -48,7 +48,7 @@ for (const tier of ['full', 'lite'] as const) {
     await tapSel(page, cdp, '#tf-book-chip');
     await page.waitForSelector('.tf-book-goods button', { timeout: 15_000 });
     const box = (await rowBox(page))!;
-    expect(box.n).toBe(11); // 10 goods + IQ4b ⚔ Gear
+    expect(box.n).toBe(15); // 14 goods (IP5: + flour, bread, brick, scrap) + IQ4b ⚔ Gear
     expect(box.tops).toBe(1); // one line, not wrapped
     expect(box.sw).toBeGreaterThan(box.cw); // it scrolls sideways
     await tapSel(page, cdp, '[data-bk="item"][data-id="charcoal"]');

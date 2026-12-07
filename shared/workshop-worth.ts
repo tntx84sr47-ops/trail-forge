@@ -1,14 +1,16 @@
 /**
  * ITEMS IP4 — two read-only helpers for the Workshops quote (no money paths):
  *  - workshopWorth: what the inputs and the output are worth at the nearest exchange hub, from the same reference price the
- *    exchange's caravans trade at (orderbook caravanRef). Only when every input AND the output are exchange goods with a
+ *    exchange's caravans trade at (orderbook caravanRefRaw: unrounded, so 10 units do not carry 10 roundings). Only when every input AND the output are exchange goods with a
  *    price; otherwise null (the UI hides the line rather than guess).
  *  - chainHints: for an input the player lacks, which workshops make it and in which villages ('flour — Mill: Meadow').
  */
 import type { GameState } from './types.ts';
-import { BOOK_ITEMS, caravanRef, exchangeHubs } from './orderbook.ts';
+import { MARKET_PAD, villageMarket } from './market.ts';
+import { compassCard, type CompassCard } from './pack-dest-guide.ts';
+import { BOOK_ITEMS, caravanRefRaw, exchangeHubs } from './orderbook.ts';
 import { RECIPES } from './data.ts';
-import { siteInfo, sitesOf, SITE_KINDS } from './production.ts';
+import { siteInfo, siteRecipes, sitesOf, SITE_KINDS } from './production.ts';
 
 export interface Worth {
   hub: string;
@@ -36,13 +38,15 @@ export function hubFor(state: GameState, v: string): string | null {
   return best;
 }
 
-export function workshopWorth(state: GameState, site: string, units: number, wage: number): Worth | null {
+/** I-D1: `at` picks another exchange hub (sell where it is dearest); anything that is not a hub falls back to the nearest. */
+export function workshopWorth(state: GameState, site: string, units: number, wage: number, at?: string, recipe?: string): Worth | null {
   const si = siteInfo(state, site);
-  const rec = si ? RECIPES.find((r) => r.id === si.spec.recipe) : undefined;
+  const rid = si ? (recipe && siteRecipes(si.spec).includes(recipe) ? recipe : si.spec.recipe) : undefined;
+  const rec = rid ? RECIPES.find((r) => r.id === rid) : undefined;
   if (!si || !rec || !(units > 0)) return null;
-  const hub = hubFor(state, si.v);
+  const hub = at && exchangeHubs(state).includes(at) ? at : hubFor(state, si.v);
   if (!hub) return null;
-  const price = (item: string): number | null => (BOOK_ITEMS.includes(item) ? caravanRef(state, hub, item) : null);
+  const price = (item: string): number | null => (BOOK_ITEMS.includes(item) ? caravanRefRaw(state, hub, item) : null);
   let inputs = 0;
   for (const [k, n] of Object.entries(rec.cost)) {
     const p = price(k);
@@ -69,11 +73,29 @@ export function chainHints(state: GameState, inputs: Record<string, number>, hav
     if ((have[item] ?? 0) >= need) continue;
     const from: ChainHint['from'] = [];
     for (const [kind, spec] of Object.entries(SITE_KINDS)) {
-      if (RECIPES.find((r) => r.id === spec.recipe)?.output !== item) continue;
+      if (!siteRecipes(spec).some((id) => RECIPES.find((r) => r.id === id)?.output === item)) continue;
       const villages = sites.filter((s) => s.startsWith(`${kind}:`)).map((s) => s.split(':')[1]!);
       if (villages.length) from.push({ kind, villages });
     }
     out.push({ item, from });
   }
   return out;
+}
+
+export interface Guide {
+  v: string;
+  dist: number;
+  card: CompassCard;
+  arrived: boolean;
+}
+
+/** I-D2: compass card + distance from the player to a village (the chain-hint guide chip); arrived inside the market pad. */
+export function guideTo(state: GameState, v: string): Guide | null {
+  const m = villageMarket(state, v);
+  const p = state.player?.position;
+  if (!m || !p) return null;
+  const dx = m.center.x - p.x;
+  const dz = m.center.z - p.z;
+  const dist = Math.hypot(dx, dz);
+  return { v, dist: Math.round(dist), card: compassCard(dx, dz), arrived: dist <= m.radius + MARKET_PAD };
 }

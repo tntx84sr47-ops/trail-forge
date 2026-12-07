@@ -331,6 +331,7 @@ function castTargets(state: GameState): StoryTarget[] {
   const st = state.story;
   const c = st.cast;
   if (c.off || st.chapter < 1) return [];
+  if (state.companions?.jacqueline?.present === false) return []; // LEAD J1 #13: the cast is hers; a solo world has no cast to sign
   const s = st.sites;
   const out: StoryTarget[] = [];
   if (castReady(st)) {
@@ -761,7 +762,7 @@ export function tickStoryWorld(state: GameState, dt: number, env: StoryEnv): voi
     if (S.owner && !state.players[S.owner]?.online) {
       // The leaver's station is free; the progress stays. The companion keeps it going, whoever stays can take it over.
       S.owner = null;
-      if (!S.done && S.progress > 0 && jac?.controller === 'ai' && online.length) S.helper = true;
+      if (!S.done && S.progress > 0 && jac?.controller === 'ai' && jac.present !== false && online.length) S.helper = true; // LEAD J1: only a companion that is in this world carries on
       if (!S.done && online.length) for (const m of online) toast(env, which === 'boat' ? 'story.toast_free_boat' : 'story.toast_free_net', undefined, m.id);
     }
     if (S.helper && !S.done) {

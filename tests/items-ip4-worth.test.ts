@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { RoomSim } from '../server/world/room-sim.ts';
 import { addItem, itemQty } from '../shared/inventory.ts';
 import { checkInvariants, ledger, ledgerDiff } from '../shared/invariants.ts';
-import { caravanRef, exchangeHubs } from '../shared/orderbook.ts';
+import { caravanRefRaw, exchangeHubs } from '../shared/orderbook.ts';
 import { ensureProd, jobQuote, jobView, sitesOf, tickJobs } from '../shared/production.ts';
 import { chainHints, hubFor, workshopWorth } from '../shared/workshop-worth.ts';
 import type { GameState } from '../shared/types.ts';
@@ -35,12 +35,12 @@ describe('IP4 worth line, chain hints, forge', () => {
     expect(w).toBeTruthy();
     expect(exchangeHubs(s)).toContain(w.hub);
     expect(w.hub).toBe(hubFor(s, 'forest'));
-    expect(w.inputs).toBe(Math.round(caravanRef(s, w.hub, 'wood')! * 2 * 5));
-    expect(w.output).toBe(Math.round(caravanRef(s, w.hub, 'charcoal')! * 2 * 5));
-    expect(w.net).toBe(Math.round(w.output - w.inputs - q.wage));
-    // flour / bread / brick are not exchange goods: no line rather than a guess
-    expect(workshopWorth(s, 'mill:meadow', 5, 1)).toBeNull();
-    expect(workshopWorth(s, 'brickworks:ridge', 5, 1)).toBeNull();
+    expect(w.inputs).toBe(Math.round(caravanRefRaw(s, w.hub, 'wood')! * 2 * 5));
+    expect(w.output).toBe(Math.round(caravanRefRaw(s, w.hub, 'charcoal')! * 2 * 5));
+    expect(Math.abs(w.net - (w.output - w.inputs - q.wage))).toBeLessThanOrEqual(1);
+    // iron rods are not an exchange good: no line rather than a guess (IP5 put flour / bread / brick / scrap on the book)
+    expect(workshopWorth(s, 'forge:ridge', 5, 1)).toBeNull();
+    expect(workshopWorth(s, 'mill:meadow', 5, 1)).not.toBeNull();
     expect(workshopWorth(s, 'nowhere:forest', 5, 1)).toBeNull();
   });
 

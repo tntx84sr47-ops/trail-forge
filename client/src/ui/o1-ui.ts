@@ -4,6 +4,7 @@ import { storyTargetNear, ilClip, drives, CARD_WATCH_R, MUSEUM_SLOTS, MINI_GAMES
 import { PROFILE_IDS, type ProfileId } from '@shared/profiles.ts';
 import { t, getLocale } from '../i18n';
 import { canonWho, canonSpeakerName } from '../i18n/canon.ts';
+import { holdGate } from './input-hold.ts'; // LEAD (G1)
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -43,6 +44,7 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
 
   let cardSig = '';
   let promptSig = '';
+  const hold = holdGate(); // LEAD (G1)
 
   const cmd = (c: Parameters<Game['command']>[0]): void => {
     getGame().command(c);
@@ -70,7 +72,7 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
       if (!st) return;
       const me = game.state.player.position;
       const c = st.card && (drives(game.state, st.card) || Math.hypot(st.card.at.x - me.x, st.card.at.z - me.z) < CARD_WATCH_R) ? st.card : null;
-      if (!c) {
+      if (!c || !hold.mayOpen(card.hidden, game.state)) { // LEAD (G1): never pops up under a held Fire / aim
         if (!card.hidden) card.hidden = true;
         cardSig = '';
       } else {

@@ -2378,3 +2378,6 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
   .center-dot.aiming { width: 6px; height: 6px; margin: -3px 0 0 -3px; }
 }
 .reticle { top: 50% !important; }
+/* LEAD: while a story / scene card is open, toasts move above it instead of covering its text (956x440: the 'Village
+   market' hint sat on the second line of Jacqueline's card). */
+body:has(#storyCard:not([hidden])) .toast-stack, body:has(#q1-scene:not([hidden])) .toast-stack { top: calc(56px + env(safe-area-inset-top)); bottom: auto; }

@@ -61,7 +61,8 @@ export type GameCommand =
   | { type: 'setQuality'; q: Quality }
   | { type: 'setHeroLook'; look: Partial<import('./hero-look.ts').HeroLook> }
   | { type: 'setFamily'; on: boolean }
-  | { type: 'newGame'; mapId: MapId; character: CharId }
+  | { type: 'newGame'; mapId: MapId; character: CharId; companion?: boolean }
+  | { type: 'setCompanion'; present: boolean } // ==== LEAD ==== J1: bring Jacqueline in or send her home (record kept)
   | { type: 'exportSave' }
   | { type: 'importSave'; code: string; silent?: boolean }
   | { type: 'toggleWard' }
@@ -163,6 +164,7 @@ export type GameCommand =
   | import('./world/horse-lead.ts').HorseLeadCommand // ==== WORLD ==== WQ3 H5a
   | import('./world/horse-care.ts').HorseCareCommand // ==== WORLD ==== WQ3 H6a
   | import('./world/horse-retire.ts').HorseRetireCommand // ==== WORLD ==== WQ3 H6b
+  | import('./world/horse-hitch.ts').HorseHitchCommand // ==== WORLD ==== WQ3 H7
   | import('./world/boats.ts').BoatCommand // ==== WORLD ==== WQ3 B1
   ;
 

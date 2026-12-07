@@ -36,6 +36,12 @@ Tests: tests/cq4-rewards.test.ts, 3 tests, all red without the fixes:
 - **Hardcore, the whole party drops mid-run:** the run pauses and falls back to the last checkpoint room. Members who come back elsewhere do not resume it.
 - **Hardcore, a member offline next to an attacking boss:** no health lost (offline = invulnerable, CLAUDE.md).
 
+## CQ4-4 — a boss pile belongs to its owner (room)
+- Found: since every online room member picks up ground drops (ITEMS fix), a guest — already paid straight into the bag — could walk over the host's ring of boss piles and take the host's materials and first-finish trophy. The host got nothing.
+- Now every boss pile carries its owner (`own`, `shared/combat/boss-pile.ts`). Only the owner picks it up (`mayPick`, one COMBAT line in `shared/drop-pickup.ts`), and drop physics never merges piles of different owners (`sameOwner`, one COMBAT line in `shared/drop-physics.ts`). Piles from old saves have no owner: anyone, as before.
+- Race: both members on the same pile in the same tick → the owner gets it, once. The owner survives a save.
+- Tests: `tests/cq4-rewards.test.ts` CQ4-4 (3). The guest test fails when the hook is removed.
+- e2e `tests/e2e/b1-boss-pile.spec.ts` (solo, the owner) still picks everything up; it now records toasts as they appear (they live 3 s and the screenshot step could outlast them — it failed on main too).
+
 ## Next stages (planned)
-- Duplicate pickup races on the server: one drop, two members, the same tick (after the ITEMS fix above).
 - An e2e on two pages (a G45-style rig) once the headless tests are green.

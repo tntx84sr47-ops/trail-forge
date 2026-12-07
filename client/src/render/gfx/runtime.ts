@@ -4,6 +4,7 @@ import world from '../../../../data/world-map.json';
 import type { SkyRig } from '../sky';
 import type { Q } from '../quality';
 import {applyWind} from '../wind';
+import {fx} from '../fx';
 import {setGrassArt} from './grass-shape';
 import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
 
@@ -20,15 +21,27 @@ export function installTerrainArt(terrain:THREE.Mesh):void {
    prev.call(this,shader,renderer);
    if(!shader.fragmentShader.includes(LAND_MARK)){console.warn('gfx terrain hook: baseline changed');return;}
    shader.uniforms.uTfArt=nextGraphics;
-   shader.fragmentShader='uniform float uTfArt;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
+   shader.uniforms.uTfCloudTime=fx.time;
+   shader.uniforms.uTfCloudDay=fx.day;
+   shader.uniforms.uTfCloudRain=fx.rain;
+   shader.fragmentShader='uniform float uTfArt;\nuniform float uTfCloudTime;\nuniform float uTfCloudDay;\nuniform float uTfCloudRain;\n'+shader.fragmentShader.replace(LAND_MARK,LAND_MARK+`
      if(uTfArt > 0.5){
        float dryK=smoothstep(.34,.72,nLow*.65+nMid*.35+clamp((vTfPos.y-9.0)*.025,-.15,.2));
        vec3 dryC=tfAntiTile(map,wp+vec2(13.7,7.1),3.2,far)*vec3(1.02,.90,.65);
        col=grassC*vec3(.84,.86,.87)*b4.x*(1.0-dryK)+dryC*b4.x*dryK+dirtC*b4.y+rockC*vec3(.92,.94,.95)*b4.z+sandC*b4.w;
+       // Broad moving cloud shade, a procedural approximation with no shadow pass.
+       vec2 cloudP=wp*.018+vec2(uTfCloudTime*.008,uTfCloudTime*.004);
+       float cloudField=sin(cloudP.x+sin(cloudP.y*.7))*.55+sin(cloudP.y*1.4+cloudP.x*.3)*.45;
+       float cloudShade=smoothstep(.15,.8,cloudField)*uTfCloudDay*(1.0-.65*uTfCloudRain);
+       col*=1.0-.18*cloudShade;
+       // Small-scale color relief is stronger near the camera and vanishes at distance.
+       float grain=sin(wp.x*18.3+sin(wp.y*11.7))*sin(wp.y*17.1);
+       float detail=(1.0-smoothstep(12.0,48.0,length(vTfPos-cameraPosition)));
+       col*=1.0+grain*detail*(.025*b4.x+.065*b4.y+.045*b4.z+.035*b4.w);
      }
    `).replace('roughnessFactor = mix(roughnessFactor, 0.3, tfWetK);','roughnessFactor = mix(roughnessFactor, mix(0.3,0.42,uTfArt), tfWetK);');
  };
- m.customProgramCacheKey=()=>key+'|tf-art-v2';m.needsUpdate=true;
+ m.customProgramCacheKey=()=>key+'|tf-art-v4-grain';m.needsUpdate=true;
 }
 export function installWaterArt(water:THREE.Group):void {
  const mesh=water.getObjectByName('water-surface') as THREE.Mesh|undefined;
@@ -56,37 +69,76 @@ const roadNodes=new Map(world.trailGraph.nodes.map(n=>[n.id,n]));
 const roads=world.trailGraph.edges.map(e=>{const a=roadNodes.get(e.a)!,b=roadNodes.get(e.b)!;return [a.x,a.z,b.x,b.z] as const;});
 /** Cosmetic, deterministic clumps. Exact world-v2 road masks; conservative build and settlement clearance. */
 class GroundCover {
- readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();
+ readonly mesh:THREE.InstancedMesh;private key='';private readonly dummy=new THREE.Object3D();private readonly tint=new THREE.Color();
+ readonly stats={rebuilds:0,candidates:0,heightProbes:0,instances:0,rebuildMs:0};
  constructor(){
   const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
   for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*.035,z=Math.sin(a)*.035;
    pos.push(-x,0,-z,x,0,z,x*.42+.035,.24,z*.42+.025,-x,0,-z,x*.42+.035,.24,z*.42+.025,-x*.42+.035,.24,-z*.42+.025,-x*.42+.035,.24,-z*.42+.025,x*.42+.035,.24,z*.42+.025,.10,.40,.075);uv.push(0,0,1,0,.7,.6,0,0,.7,.6,.3,.6,.3,.6,.7,.6,.5,1);}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
   const m=new THREE.MeshStandardMaterial({color:0x74834f,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});
+  const previous=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.onBeforeCompile=function(shader,renderer){
+   previous.call(this,shader,renderer);
+   shader.uniforms.tfCoverWet=fx.wet;shader.uniforms.tfCoverDay=fx.day;
+   shader.vertexShader='varying float tfCoverHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntfCoverHeight=position.y;');
+   shader.fragmentShader='varying float tfCoverHeight;\nuniform float tfCoverWet;\nuniform float tfCoverDay;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     float bladeTip=smoothstep(0.0,.38,tfCoverHeight);
+     // Root occlusion gives clumps contact with the ground without another shadow pass.
+     diffuseColor.rgb*=mix(.64,1.12,bladeTip);
+     diffuseColor.rgb*=1.0-.13*tfCoverWet;
+   `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+     roughnessFactor=mix(roughnessFactor,.52,tfCoverWet*tfCoverDay*smoothstep(.08,.32,tfCoverHeight));
+   `);
+  };
+  m.customProgramCacheKey=()=>key+'|cover-root-ao-wet-v1';
   this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
-  this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';return;}
+  this.mesh.visible=enabled&&q!=='low';if(!this.mesh.visible){this.key='';this.stats.instances=0;return;}
   const cx=Math.floor(p.x/12),cz=Math.floor(p.z/12),st=game.state;
   const tier=art.tiers[q]??art.tiers.high;
   const radius=tier.grassNear,span=Math.ceil((radius+9)/2),mx=cx*12+6,mz=cz*12+6;
   const nearbyBuilds=st.builds.filter(b=>Math.hypot(b.x-mx,b.z-mz)<radius+15);
   const key=[st.seed,st.mapId,st.worldV,q,cx,cz,...nearbyBuilds.map(b=>b.uid+':'+b.x+':'+b.z)].join('|');if(this.key===key)return;this.key=key;
+  const started=performance.now();let candidates=0,heightProbes=0;
   const nearRoads=st.worldV===2?roads.filter(r=>pointSegmentDistance(mx,mz,...r)<radius+12):[];
-  const cap=q==='ultra'?12000:q==='high'?8000:4800,d=this.dummy;let n=0;
-  for(let i=-span;i<=span&&n<cap;i++)for(let j=-span;j<=span&&n<cap;j++){
+  const cap=Math.min(this.mesh.instanceMatrix.count,q==='ultra'?12000:q==='high'?8000:4800),d=this.dummy;let n=0;
+  // Fill concentric rings first: the cap must not remove vegetation nearest the player.
+  // Enumerate only each ring's perimeter: O(span²), not repeated square scans.
+  for(let ring=0;ring<=span&&n<cap;ring++)for(let edgeIndex=0;edgeIndex<(ring===0?1:8*ring)&&n<cap;edgeIndex++){
+   const side=ring===0?0:Math.floor(edgeIndex/(2*ring));
+   const offset=ring===0?0:edgeIndex%(2*ring);
+   const i=side===0?-ring+offset:side===1?ring:side===2?ring-offset:-ring;
+   const j=side===0?-ring:side===1?-ring+offset:side===2?ring:ring-offset;
    const ix=Math.floor(mx/2)+i,iz=Math.floor(mz/2)+j;
    for(let k=0;k<(q==='ultra'?16:q==='high'?12:8)&&n<cap;k++){
+    candidates++;
     const x=(ix+cellRandom(ix,iz,k*7,st.seed))*2,z=(iz+cellRandom(ix,iz,k*7+1,st.seed))*2;
     if(Math.hypot(x-mx,z-mz)>radius||Math.hypot(x-st.camp.x,z-st.camp.z)<12||Math.hypot(x-st.lake.x,z-st.lake.z)<96||nearRoads.some(r=>pointSegmentDistance(x,z,...r)<3)||nearbyBuilds.some(b=>Math.hypot(x-b.x,z-b.z)<2.7)||st.villages.some(v=>Math.hypot(x-v.center.x,z-v.center.z)<14))continue;
+    // Interpolate across patch boundaries rather than painting square patches.
+    const gx=x/8,gz=z/8,ax=Math.floor(gx),az=Math.floor(gz);
+    const tx=THREE.MathUtils.smoothstep(gx-ax,0,1),tz=THREE.MathUtils.smoothstep(gz-az,0,1);
+    const patch=THREE.MathUtils.lerp(
+     THREE.MathUtils.lerp(cellRandom(ax,az,31,st.seed),cellRandom(ax+1,az,31,st.seed),tx),
+     THREE.MathUtils.lerp(cellRandom(ax,az+1,31,st.seed),cellRandom(ax+1,az+1,31,st.seed),tx),tz);
+    const edge=1-THREE.MathUtils.smoothstep(Math.hypot(x-mx,z-mz),radius*.75,radius);
+    if(cellRandom(ix,iz,k*7+5,st.seed)>edge*(.55+.45*patch))continue;
+    // Reject sparse cells before expensive terrain sampling; accepted positions are unchanged.
+    heightProbes++;
     const y=game.heightAt(x,z);
     // Current v2 uses lake-only water. Do not assume a global water level in uplands or coast.
-    if((st.worldV!==2&&y<game.waterLevel+.35)||Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
-    const scale=.65+.6*cellRandom(ix,iz,k*7+2,st.seed);
-    d.position.set(x,y,z);d.rotation.set(0,cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2,0);d.scale.setScalar(scale);d.updateMatrix();this.mesh.setMatrixAt(n++,d.matrix);
+    if(st.worldV!==2&&y<game.waterLevel+.35)continue;
+    heightProbes+=4;
+    if(Math.hypot(game.heightAt(x+.5,z)-game.heightAt(x-.5,z),game.heightAt(x,z+.5)-game.heightAt(x,z-.5))>.6)continue;
+    const scale=.48+.55*cellRandom(ix,iz,k*7+2,st.seed)+.35*patch;
+    this.tint.setRGB(.76+.22*patch,.83+.17*patch,.67+.24*cellRandom(ix,iz,k*7+4,st.seed));
+    this.mesh.setColorAt(n,this.tint);
+    d.position.set(x,y,z);d.rotation.set(0,cellRandom(ix,iz,k*7+3,st.seed)*Math.PI*2,0);d.scale.set(scale*(.8+.4*patch),scale,scale*(.8+.4*patch));d.updateMatrix();this.mesh.setMatrixAt(n++,d.matrix);
    }
   }
-  this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;
+  this.mesh.count=n;this.mesh.instanceMatrix.needsUpdate=true;if(this.mesh.instanceColor)this.mesh.instanceColor.needsUpdate=true;
+  Object.assign(this.stats,{rebuilds:this.stats.rebuilds+1,candidates,heightProbes,instances:n,rebuildMs:performance.now()-started});
  }
  dispose(){this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();}
 }
@@ -99,17 +151,21 @@ export class GraphicsArt {
   this.fill=privateCtx.scene.children.find(x=>x instanceof THREE.DirectionalLight&&x!==privateCtx.sky.sun) as THREE.DirectionalLight|undefined;
   if(!privateCtx.software){this.cover=new GroundCover();privateCtx.scene.add(this.cover.mesh);}
  }
+ /** Read-only snapshot for QA/bench consumers, independent of game state. */
+ get coverStats(){return this.cover?{...this.cover.stats}:null;}
  private readonly ctx:GraphicsContext;
  /** Call after legacy sky/weather/exposure/fog updates and before rendering. Does not own game state. */
  frame(terrain:THREE.Mesh,water:THREE.Group,p:THREE.Vector3,q:Q,soft:boolean,grass?:THREE.InstancedMesh){
   const c=this.ctx;if(!c.enabled)return;if(grass)setGrassArt(grass,true);installTerrainArt(terrain);installWaterArt(water);
   const day=Math.max(0,Math.sin((c.game.state.timeOfDay-.25)*Math.PI*2)),night=1-Math.min(1,day/.1),t=art.common;
   // Retain original weather/flash/palette; adjust existing intensities, not replace weather.
-  c.sky.sun.intensity*=day>.1?t.daySun/2.55:t.nightSun/.7;
+  const daylight=THREE.MathUtils.smoothstep(day,0,.18);
+  c.sky.sun.intensity*=THREE.MathUtils.lerp(t.nightSun/.7,t.daySun/2.55,daylight);
   c.sky.hemi.intensity*=.72;
   if(this.ambient)this.ambient.intensity=(1-night)*t.dayAmbient+night*.19;
   if(this.fill)this.fill.intensity=(1-night)*t.dayFill+night*.18;
-  c.renderer.toneMappingExposure=t.dayExposure*(1+(t.nightExposureMultiplier-1)*night);
+  // Preserve the frame's weather grade instead of overwriting it.
+  c.renderer.toneMappingExposure*=t.dayExposure;
   if(c.scene.fog instanceof THREE.FogExp2)c.scene.fog.density=fogTarget(c.game.state.weather,day>.05&&day<.35?1:0);
   const tier=q+':'+soft;
   if(this.lastTier!==tier){this.lastTier=tier;const v=shadowSettings(q,soft),s=c.sky.sun.shadow,cam=s.camera;

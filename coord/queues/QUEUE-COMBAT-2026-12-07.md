@@ -1,0 +1,9 @@
+# COMBAT (claude5) queue from 2026-12-07 (lead) — in order, one PR per stage
+Rules: coord/queues/README.md + CLAUDE.md owner rules (Family non-violent, no firearms, offline players invulnerable). Doc/test first, hot-file hook lines only in your block. Do the whole list without asking; after each stage: HANDOFF line (OSS: + Suggestions:), next task.
+K1 Phone feel of the new ranged kit: a 956x440 touch e2e with three fingers (stick, look, left Fire `fire2`) against a moving deer/mob for sling, bow, dart rifle; print hit rate per mastery and per input (touch assist vs none) into docs/combat/RANGED-1.md; tune cone/slow/cadence if touch hit rate at rank 0 is < 25% or at rank 5 is < 70%.
+K2 Owner "run after the target and shoot": while Fire is held with the dot on a target, the sling/bow re-nocks automatically at its cadence only if the player is moving (stick) — stand-still keeps manual release; add a gentle lead-the-target (aim ahead of a moving animal, max 1.5° correction, touch only).
+K3 CQ2 rest (your claim): finish the encounter matrix fixes, then publish docs/B1-ENCOUNTERS.md summary in HANDOFF with the 3 worst creature/mode cells and fix them.
+K4 Suggestions already on your list: boar ram stagger, Luna/pets as solid bodies, deer herds separation (ask WORLD for the hook, do not edit their files), separation stats in perf tooling.
+K5 Hardcore adults only: melee feel pass (hit stop 60–90 ms, camera kick, stagger by weapon class) — Family/Classic keep calm/capture/defeat visuals with no gore.
+K6 Boss pass: re-run every boss in Family and Hardcore with the real sim, list any boss that can be beaten by standing still or by a single exploit; fix in lane.
+K7 Audit (rule 7): run all combat e2e + t29 once on main, list red/flaky, fix yours, report others. OSS: re-check Yuka/mistreevous releases, one REGISTRY row.

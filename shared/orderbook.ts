@@ -701,17 +701,48 @@ export const CARAVAN = {
 
 /**
  * Reference price (coins) at a hub: the village's own book reference for wood / stone (npcPlan: stock including what it
- * already escrowed, so both quote from the same number); ingot from the wood reference × the value ratio.
+ * already escrowed, so both quote from the same number); processed goods from their inputs (IP5, refRaw), whole coins.
  */
 export function caravanRef(state: GameState, v: string, item: BookItem): number | null {
+  const raw = refRaw(state, v, item, 0);
+  return raw === null ? null : Math.max(1, Math.round(raw));
+}
+
+/**
+ * IP5: unrounded reference. Raw goods as before (wood / stone from the village plan, fiber / hide from the village counter
+ * mid, others from the wood mid × value ratio); a processed good (a recipe makes it) is worth the cost of its inputs at
+ * the same hub — the cheapest recipe — so workshop goods follow their inputs' regional prices instead of a fixed ratio
+ * (before: leather from expensive local hide quoted at the wood ratio, and every tannery run was a big loss).
+ */
+export function caravanRefRaw(state: GameState, v: string, item: BookItem): number | null {
+  return refRaw(state, v, item, 0);
+}
+function refRaw(state: GameState, v: string, item: string, depth: number): number | null {
   if (item === 'wood' || item === 'stone') return npcPlan(state, v, item)?.ref ?? null;
   // IQ4a: goods the village counter trades (fiber, hide) quote from that village's own mid, so the caravan's ×1.25 / ×0.8
-  // stays outside the counter's spread (no loop between them); every other good from the wood mid × the value ratio.
+  // stays outside the counter's spread (no loop between them).
   const m = villageMarket(state, v);
   const vil = state.villages.find((x) => x.id === v);
-  if (m && vil && (TRADE_KEYS as readonly string[]).includes(item)) return Math.max(1, Math.round(midAt(m, item as TradeKey, vil.stock[item as TradeKey])));
+  if (m && vil && (TRADE_KEYS as readonly string[]).includes(item)) return Math.max(1, midAt(m, item as TradeKey, vil.stock[item as TradeKey]));
+  if (depth < 4) {
+    let best: number | null = null;
+    for (const r of RECIPES) {
+      if (r.output !== item || !(r.qty > 0)) continue;
+      let sum = 0;
+      for (const [k, n] of Object.entries(r.cost)) {
+        const p = refRaw(state, v, k, depth + 1);
+        if (p === null) {
+          sum = NaN;
+          break;
+        }
+        sum += p * (n ?? 0);
+      }
+      if (Number.isFinite(sum) && sum > 0 && (best === null || sum / r.qty < best)) best = sum / r.qty;
+    }
+    if (best !== null) return best;
+  }
   const wood = npcPlan(state, v, 'wood');
-  return wood ? Math.max(1, Math.round(wood.ref * (baseValueOf(item) / baseValueOf('wood')))) : null;
+  return wood ? wood.ref * (baseValueOf(item) / baseValueOf('wood')) : null;
 }
 
 /** The caravan's ask per good at a hub: ref × askMul, at least 2, never below the village's own ask (wood / stone). */

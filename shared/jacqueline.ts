@@ -8,6 +8,8 @@ export type JacController = 'ai' | 'player';
 export type JacMode = 'follow' | 'wait' | 'guard'; // B1 K9: guard = stay and keep the spot calm (shared/combat/companions.ts)
 
 export interface JacquelineState {
+  /** LEAD J1: false = no companion in this world (solo). Missing = true, so every older save keeps her. The record is never deleted. */
+  present?: boolean;
   /** Seconds into her current gathering pull (timed helper gathering). */
   gatherT?: number;
   /** Set only by a real first login of the child profile (local child login or server claim). */
@@ -87,6 +89,11 @@ export function assaultOfflineJacquelineBody(
   return { damaged: true, lootStolen, baseCaptured };
 }
 
+/** Is the optional companion in this world? Missing flag = yes (old saves). */
+export function jacPresent(state: { companions: { jacqueline: JacquelineState } }): boolean {
+  return state.companions.jacqueline.present !== false;
+}
+
 export function defaultJacqueline(camp: { x: number; y: number; z: number }): JacquelineState {
   return {
     controller: 'ai',
@@ -118,7 +125,7 @@ export function tickJacquelineAi(
   hardcore: boolean,
 ): void {
   const j = state.companions.jacqueline;
-  if (j.controller !== 'ai') return;
+  if (j.controller !== 'ai' || j.present === false) return;
   if (j.emotion && Date.now() > j.emotionUntil) {
     j.emotion = null;
   }
@@ -267,6 +274,7 @@ function softTeleportBehind(
 export function claimJacqueline(state: GameState, heightAt: (x: number, z: number) => number): boolean {
   const j = state.companions.jacqueline;
   if (j.firstLoginAt != null) return false;
+  j.present = true; // LEAD J1: an explicit claim brings her into the world
   j.controller = 'player';
   j.firstLoginAt = Date.now();
   j.claimedBy = 'child-login';
@@ -342,7 +350,7 @@ export function parkJacquelineOffline(state: GameState): void {
 
 export function reactCaptureJoy(state: GameState): void {
   const j = state.companions.jacqueline;
-  if (j.controller !== 'ai') return;
+  if (j.controller !== 'ai' || j.present === false) return;
   j.emotion = '🎉';
   j.emotionUntil = Date.now() + 3500;
   j.progress.joyCaptures += 1;
@@ -359,7 +367,7 @@ export function repairAccidentalJacquelineClaim(
   heightAt: (x: number, z: number) => number,
 ): boolean {
   const j = state.companions.jacqueline;
-  if (j.controller !== 'player' || j.claimedBy) return false;
+  if (j.controller !== 'player' || j.claimedBy || j.present === false) return false;
   const p = state.player;
   const fresh = defaultJacqueline({ x: p.position.x + 1.4, y: heightAt(p.position.x, p.position.z), z: p.position.z - 3.6 });
   fresh.progress = j.progress ?? fresh.progress;

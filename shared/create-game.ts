@@ -209,6 +209,7 @@ import { horseMarketCommand } from './world/horse-market.ts'; // WQ3 H4a horse m
 import { horseLead, tickHorseLead } from './world/horse-lead.ts'; // WQ3 H5a lead a string of horses
 import { horseCare, tickHorseCare } from './world/horse-care.ts'; // WQ3 H6a vet + farrier
 import { horseRetire, tickHorseRetire } from './world/horse-retire.ts'; // WQ3 H6b retirement
+import { hitchRider, horseHitch, tickHorseHitch } from './world/horse-hitch.ts'; // WQ3 H7 hitching rails
 import { boatCommand, boatRide } from './world/boats.ts'; // WQ3 B1 rowing boats
 import { tickFerry } from './world/docks.ts'; // WQ3 B2 dock + ferry
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
@@ -1605,6 +1606,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (P) tickHorseLead(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H5a each member's string of horses follows them
       if (isHost) tickHorseCare(state, dt); // ==== WORLD ==== WQ3 H6a hooves wear on rides, stabled horses heal
       if (isHost) tickHorseRetire(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H6b retired horses graze, cared for, never ridden
+      if (isHost) tickHorseHitch(state, dt, pending, terrainCtx); if (P) hitchRider(state, pending); // ==== WORLD ==== WQ3 H7 tied horses stand at the rail and drink
       if (isHost) tickFerry(state, terrainCtx, pending); // ==== WORLD ==== WQ3 B2 the Lakeside ferry keeps its timetable
       // ==== GROK:horseAa end ====
 
@@ -2203,6 +2205,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (cmd.type === 'horseLead') return horseLead(state, pending, cmd); // ==== WORLD ==== WQ3 H5a
       if (cmd.type === 'horseCare') return horseCare(state, pending, cmd); // ==== WORLD ==== WQ3 H6a
       if (cmd.type === 'horseRetire') return horseRetire(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H6b
+      if (cmd.type === 'horseHitch') return horseHitch(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H7
       if (cmd.type === 'boatBuild' || cmd.type === 'boatBoard' || cmd.type === 'boatLeave' || cmd.type === 'ferryBoard') return boatCommand(state, pending, cmd, terrainCtx); // ==== WORLD ==== WQ3 B1
       switch (cmd.type) {
         case 'move':
@@ -2505,9 +2508,23 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           break;
         }
+        // ==== LEAD begin ==== J1 optional companion
+        case 'setCompanion': {
+          const jac = state.companions.jacqueline;
+          if (cmd.present === (jac.present !== false)) break;
+          jac.present = cmd.present;
+          if (cmd.present && jac.controller === 'ai') {
+            jac.x = state.player.position.x - 1.4;
+            jac.z = state.player.position.z + 2.8;
+            jac.y = heightAt(jac.x, jac.z);
+          }
+          pending.push({ type: 'toast', key: cmd.present ? 'toast.companion_on' : 'toast.companion_off' });
+          break;
+        }
+        // ==== LEAD end ====
         case 'jacquelineOrder': {
           const jac = state.companions.jacqueline;
-          if (jac.controller !== 'ai') break;
+          if (jac.controller !== 'ai' || jac.present === false) break; // ==== LEAD ==== J1
           if (cmd.mode === 'guard') { orderGuard(state, pending); break; } // ==== COMBAT ==== K9 guard order (RU/EN banner)
           jac.mode = cmd.mode;
           pending.push({
@@ -3203,6 +3220,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             });
             state.companions.jacqueline.x = state.player.position.x - 1.4;
             state.companions.jacqueline.z = state.player.position.z + 2.8;
+            if (cmd.companion === false) state.companions.jacqueline.present = false; // ==== LEAD ==== J1 solo world
             state.companions.jacqueline.y = heightAt(
               state.companions.jacqueline.x,
               state.companions.jacqueline.z,

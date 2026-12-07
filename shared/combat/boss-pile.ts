@@ -8,11 +8,28 @@
  * - the gear piece is a whole row with its uid (`row`), which never expires (ITEMS rule) — a trophy is never lost;
  * - coins still go straight to the purse (no coin pile).
  * Other members (room slices, offline players) keep the direct payment: only the active member walks this state's piles.
+ *
+ * CQ4-4: every pile carries its owner (`own`). Since rooms let every online member pick up ground drops (ITEMS fix), a
+ * guest — already paid straight into the bag — could walk over the host's ring and take the host's trophy. Now only
+ * the owner picks up an owned pile (`mayPick`), and drop physics never merges piles of different owners. Old saves'
+ * piles have no owner: anyone, as before.
  */
 import type { GameEvent, GameState, GroundDrop } from '../types.ts';
 import type { ItemId } from '../data.ts';
 import type { BossReward } from '../loot.ts';
 import { itemMax, mintUid } from '../repair.ts';
+
+/** A ground drop that may belong to one member (boss loot). */
+export type OwnedDrop = GroundDrop & { own?: string };
+/** Owner of a pile, if it has one. */
+export const pileOwner = (d: GroundDrop): string | undefined => (d as OwnedDrop).own;
+/** May the active member pick this pile up? Owned piles: only their owner. */
+export const mayPick = (state: GameState, d: GroundDrop): boolean => {
+  const o = pileOwner(d);
+  return o === undefined || o === state.activeId;
+};
+/** May these two piles merge into one? Only when they belong to the same member (or both to nobody). */
+export const sameOwner = (a: GroundDrop, b: GroundDrop): boolean => pileOwner(a) === pileOwner(b);
 
 /** Ring radius of the piles around the boss spot (m): outside a big boss's body, each pile visible, all within a few steps. */
 export const PILE_RING = 2.4;
@@ -36,13 +53,15 @@ export function dropBossPile(state: GameState, pid: string, r: BossReward, x: nu
   let i = 0;
   for (const it of r.items) {
     const p = at(i);
-    drops.push({ id: `bp${tick}_${i}`, item: it.id, qty: it.qty, ...p, fx: x, fy, fz: z, t: 0 } satisfies GroundDrop);
+    const d: OwnedDrop = { id: `bp${tick}_${i}`, item: it.id, qty: it.qty, ...p, fx: x, fy, fz: z, t: 0, own: pid };
+    drops.push(d);
     i++;
   }
   if (r.gear) {
     const p = at(i);
     const row = { id: r.gear.id as ItemId, qty: 1, g: r.gear.g, dur: itemMax(r.gear.id, r.gear.g), uid: mintUid(state), by: pid };
-    drops.push({ id: `bp${tick}_${i}`, item: r.gear.id, qty: 1, ...p, fx: x, fy, fz: z, t: 0, row } satisfies GroundDrop);
+    const d: OwnedDrop = { id: `bp${tick}_${i}`, item: r.gear.id, qty: 1, ...p, fx: x, fy, fz: z, t: 0, row, own: pid };
+    drops.push(d);
   }
   events.push({ type: 'toast', key: 'toast.boss_pile', pid } as GameEvent);
   return n;

@@ -560,6 +560,7 @@ function refreshTfApi() {
         heightFog: atmosphere.heightFog.value,
         ...gradeState(),
         exposure: renderer.toneMappingExposure,
+        groundCover: artGfx.coverStats,
         rain: +fx.rain.value.toFixed(3),
         wet: +fx.wet.value.toFixed(3),
         rainVisible: weather.rain.visible,
@@ -590,6 +591,7 @@ function refreshTfApi() {
       const info = renderer.info;
       return {
         fps: lastFps,
+        groundCover: artGfx.coverStats,
         drawCalls: info.render.calls,
         triangles: info.render.triangles,
         geometries: info.memory.geometries,
@@ -1012,7 +1014,7 @@ function cameraBodies(): CameraBody[] {
   const c = st.companion;
   if (!c.carried) out.push({ x: c.x, y: c.y, z: c.z, h: 1.2 });
   const jac = st.companions.jacqueline;
-  if (jac.controller === 'ai' || (jac.controller === 'player' && !jac.online)) out.push({ x: jac.x, y: jac.y, z: jac.z, h: 1.8 });
+  if (jac.present !== false && (jac.controller === 'ai' || (jac.controller === 'player' && !jac.online))) out.push({ x: jac.x, y: jac.y, z: jac.z, h: 1.8 });
   return out;
 }
 
@@ -1440,7 +1442,7 @@ function frame(now: number) {
   const jac = game.state.companions.jacqueline;
   const jacIsAi = jac.controller === 'ai';
   const jacSleeping = jac.controller === 'player' && !jac.online;
-  jacq.root.visible = (jacIsAi || jacSleeping) && jac.claimedBy !== 'server';
+  jacq.root.visible = (jacIsAi || jacSleeping) && jac.claimedBy !== 'server' && jac.present !== false; // ==== LEAD ==== J1
   if (jacq.root.visible) {
     const js = jacq.root.scale;
     if (![js.x, js.y, js.z].every((v) => Number.isFinite(v) && v > 0)) jacq.root.scale.set(1, 1, 1);
