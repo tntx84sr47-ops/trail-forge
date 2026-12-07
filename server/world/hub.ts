@@ -80,6 +80,8 @@ interface Room {
   kicked?: string[];
   /** T-36 W7: world version of the room (absent = v1, every room made before). A saved snapshot still decides in RoomSim. */
   worldV?: 1 | 2;
+  /** J1: the room was created without the AI companion (applied once, when its world is first built). */
+  companion?: false;
 }
 interface Conn {
   sock: Sock;
@@ -210,6 +212,7 @@ export class Hub {
     const r = this.rooms[code]!;
     // COMBAT room-backup.ts: a damaged stored world opens from the newest good backup (the damaged bytes are kept)
     s = await this.backups.open(code, saved, (save) => new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save, worldV: r.worldV ?? 1, ...physOptsFor(this.sims.values(), this.roomOpts) })); // ==== COMBAT ==== C-A4 physics opts (capped)
+    if (!saved && r.companion === false) s.game.command({ type: 'setCompanion', present: false }); // J1: a new room without the AI companion (a saved world keeps its own flag)
     if (s.restoredFrom !== null) console.warn('[tf2] room', code, 'restored from backup', s.restoredFrom);
     if (s.loadFailed) console.warn('[tf2] room', code, 'snapshot not loaded, kept verbatim:', s.loadProblems.join(', ') || 'unreadable'); // COMBAT: snapshot guard (#108)
     this.sims.set(code, s);
@@ -392,6 +395,7 @@ export class Hub {
           ...(pin ? { pin: { salt, hash: await pinHash(salt, pin) } } : {}),
           ...(m.temp === true ? { temp: true } : {}),
           ...(roomWorldV(m.worldV) === 2 ? { worldV: 2 as const } : {}), // v1 room records stay as before
+          ...(m.companion === false ? { companion: false as const } : {}), // J1
         };
         this.metaDirty = true;
         return this.enter(c, code);

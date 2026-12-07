@@ -45,6 +45,8 @@ export interface StartResult {
   store: StorageLike;
   /** false: the player chose to play without a server. */
   online: boolean;
+  /** J1: a NEW solo world asked for no companion (main sends setCompanion once, only when no save was loaded). */
+  companion?: boolean;
 }
 
 export const NOTICE_KEY = 'tf_start_notice';
@@ -112,7 +114,7 @@ function connectWorld(profile: DeviceProfile, store: StorageLike, act: { create:
       if (e.k === 'room' && e.room) end({ room: e.room, code: '' });
       else if (e.k === 'error') end({ room: null, code: e.code });
     });
-    if ('create' in act) net.createRoom(act.create.mode, { name: act.create.name, map: act.create.map, pin: act.create.pin, worldV: act.create.worldV });
+    if ('create' in act) net.createRoom(act.create.mode, { name: act.create.name, map: act.create.map, pin: act.create.pin, worldV: act.create.worldV, companion: act.create.companion });
     else net.joinRoom(act.join);
   });
 }
@@ -169,9 +171,9 @@ export async function runStartFlow(): Promise<StartResult> {
     saveBook(plain, book);
   };
   const active = () => book.list.find((p) => p.id === book.active) ?? null;
-  const finish = (profile: DeviceProfile | null, online: boolean): StartResult => {
+  const finish = (profile: DeviceProfile | null, online: boolean, companion?: boolean): StartResult => {
     sh.close();
-    return { profile, store: scopedStorage(plain, profile?.id ?? null), online };
+    return { profile, store: scopedStorage(plain, profile?.id ?? null), online, ...(companion === false ? { companion } : {}) };
   };
   const pending = sessionStorage.getItem(NOTICE_KEY);
   sessionStorage.removeItem(NOTICE_KEY);
@@ -319,7 +321,7 @@ export async function runStartFlow(): Promise<StartResult> {
       const w = await screenNewWorld(sh, { adult: profile.kind === 'adult', error });
       error = undefined;
       if (w.k === 'back') break;
-      if (w.k === 'offline') return finish(profile, false);
+      if (w.k === 'offline') return finish(profile, false, w.companion);
       const r = await connectWorld(profile, store, { create: w.w });
       if (r.room) {
         enterWorld(store, worldOfRoom(r.room));
