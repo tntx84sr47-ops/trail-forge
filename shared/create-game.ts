@@ -200,7 +200,7 @@ setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SP
 // ==== WORLD begin ====
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
 import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
-import { runEarthwork, syncLiveTerrain } from './world/earthworks-hook.ts'; // T-36 WE10c, WE10d
+import { runEarthRestore, runEarthwork, syncLiveTerrain } from './world/earthworks-hook.ts'; // T-36 WE10c, WE10d, W16
 import { isAbed } from './world/village-day.ts'; // T-36 WQ2
 import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
 import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
@@ -3837,6 +3837,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           break;
         }
         case 'earthwork': runEarthwork(state, terrainBase, terrainLive, cmd, pending); break; // ==== WORLD ==== T-36 WE10c
+        case 'earthRestore': runEarthRestore(state, terrainLive, cmd, pending); break; // ==== WORLD ==== W16
         case 'dialogTradeConfirm': {
           if (!state.dialog) break;
           const v = state.villages.find((x) => x.id === state.dialog!.villageId);

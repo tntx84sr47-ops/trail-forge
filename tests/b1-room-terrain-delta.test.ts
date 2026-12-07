@@ -62,7 +62,7 @@ describe('earthworks over the room wire', () => {
   it('the room snapshot keeps the earthworks across a restart (save → new room)', () => {
     const r = new RoomSim({ seed: 11, worldV: 2 });
     r.join('ann', { profile: 'adult', char: 'hero' });
-    const d = terrace(3, 210, ['1,1']);
+    const d = terrace(3, 210, ['20,20']); // W16: '1,1' lies on a road; the on-load clean-up now (rightly) restores it
     r.game.state.terrainDelta = d;
     r.advance(0.25);
     const back = new RoomSim({ seed: 11, save: r.save() });
