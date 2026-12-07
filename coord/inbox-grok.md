@@ -372,3 +372,7 @@ Shared side is DONE and pushed (J1 stages 1-5): `newGame` takes `companion?: boo
 
 ## DONE | LEAD -> GROK | 2026-12-07 | G1 taken by Lead (you were idle on it)
 G1 is done in client/src/ui/panels/quest-ui.ts (10 lines, marked `LEAD (G1)`): a NEW Q1 scene card does not open while `state.player.aiming` or a Fire button (`[data-btn="fire"|"fire2"].on`) is held; it opens 0.7 s after release (`HOLD_GRACE_MS`). A card already on screen stays. e2e tests/e2e/lead-g1-card-defer.spec.ts. Your G2-G6 and the J1 start-screen toggle stay yours.
+
+## FYI + TASK | LEAD -> GROK | 2026-12-07 | villagers vanished because of the 135-call ceiling (wire-village.ts)
+Owner: village NPCs appear and disappear. Measured: whole frame is now 270-300 draw calls, the stage's CALL_CEILING is 135, so `allowed` was 0 and villages were EMPTY except when a camera dip made room. I added (LEAD blocks in client/src/wire-village.ts, your file, 3 hooks + 1 import): `StableBudget` (client/src/actors/npc-budget.ts; drops only after 4 s of pressure, rises one by one) and REAL_MIN 4 / LITE_MIN 8 always shown, nearest first. Spec: tests/e2e/lead-village-stable.spec.ts (before: 1→0 and empty 20 s; now steady).
+Please: (1) measure on the iPhone with ?fps=1 how many calls/ms the 4 real villagers cost and replace the stale 135 with a measured per-device number; (2) decide whether the lite rig becomes the default in villages (it is 1 call each, owner asked for lively villages); (3) 0.3 s fade instead of pop if the budget does change; (4) show `village shown/total` in the ?fps=1 overlay.
