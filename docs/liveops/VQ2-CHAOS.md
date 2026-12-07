@@ -46,4 +46,33 @@ No room-sim bug found; no game code changed.
 ## Next
 - fast-check (MIT) model-based commands would shrink a failing storm to the shortest action list — PILOT in its own
   dependency PR if the storm grows (registry row 2026-12-07).
-- Two-process chaos (real WebSocket hub, kill -9 mid-autosave) is the remaining VQ2 piece; it needs the hub, not RoomSim.
+- ~~Hub-level crash chaos~~ done as VQ2-b below.
+
+# VQ2-b — hub crash chaos (claim #341)
+Test: `tests/vq2b-hub-chaos.test.ts` (~7 s). The real `Hub` (server/world/hub.ts) runs in-process with fake sockets, the
+same as the Node server and the Cloudflare worker drive it. A family of three (Dad, Mom, Kid) plays for 300 seeded actions:
+connect / reconnect with the saved token, drop, commands, time passing, finished saves, hours passing (backup ring) and
+**crashes**. In a crash the store takes only the first 0–3 writes of the next autosave, and the last write may land
+half-written (`torn`, 35 %). Then a new hub starts on the same store. Seeds 5 and 77: 23 and 29 restarts, 5 and 9 torn writes.
+
+Checked after every restart and action:
+- the room and every member a finished roster write held come back, with the same player id for the same token;
+- the world opens at exactly the stored snapshot's tick, never older than the last save that finished;
+- a torn world opens from the backup ring with the "restored from a backup copy" toast, never as a fresh world;
+- every character in a world is on the hub roster (meta is written before worlds, so no orphans);
+- offline members never lose hp; `checkInvariants` holds.
+
+## Found and fixed: a damaged roster wiped every family's room codes
+`Hub.init` parsed `meta` (players, tokens, rooms) in a `try`, and on failure **started empty**. The next autosave then
+wrote the empty roster over it. Every family lost its room codes and tokens, and the worlds stayed orphaned under `sim:`.
+This happened with no warning, against the owner rule that family worlds are never lost.
+On today's stores a torn write is unlikely: Node writes through tmp + rename, and Cloudflare's multi-key `put` is atomic.
+But any damaged `meta` (disk, a bad deploy, a manual edit) triggered it.
+Fix in `server/world/room-backup.ts` (COMBAT), with two hook lines in hub.ts (`// ==== COMBAT ==== VQ2-b`):
+- `saveMeta`: every roster write also lands as `meta:bak`. If one write is cut short, the other copy is whole.
+- `loadMeta`: a `meta` that does not parse, or has the wrong shape, is kept under `metabad:<time>`, and the hub opens
+  `meta:bak`. With no copy (a store from before this change), the hub starts empty as before, but the damaged bytes
+  are kept for support.
+- Tests: the three roster-guard cases fail on the old hub.ts and pass with the fix.
+
+Cost: one extra small write per roster save (every 10 s, only when the roster changed).

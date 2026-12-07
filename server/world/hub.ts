@@ -6,7 +6,7 @@ import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../sha
 import { RoomSim } from './room-sim.ts';
 import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
-import { RoomBackups } from './room-backup.ts'; // COMBAT: backup ring + automatic restore
+import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts'; // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
 import { tierOf, type DeviceTier } from '../../shared/combat/tiers.ts'; // ==== COMBAT ==== C-A2
@@ -129,15 +129,10 @@ export class Hub {
   }
 
   async init() {
-    const meta = await this.store.get('meta');
+    const meta = await loadMeta<Player, Room>(this.store, this.now); // ==== COMBAT ==== VQ2-b a damaged roster opens its copy (room-backup.ts)
     if (meta) {
-      try {
-        const j = JSON.parse(meta) as { players: Record<string, Player>; rooms: Record<string, Room> };
-        this.players = j.players ?? {};
-        this.rooms = j.rooms ?? {};
-      } catch {
-        /* start empty */
-      }
+      this.players = meta.players;
+      this.rooms = meta.rooms;
     }
     await this.gc();
   }
@@ -588,7 +583,7 @@ export class Hub {
     this.lastSave = this.now();
     if (this.metaDirty) {
       this.metaDirty = false;
-      await this.store.put('meta', JSON.stringify({ players: this.players, rooms: this.rooms }));
+      await saveMeta(this.store, JSON.stringify({ players: this.players, rooms: this.rooms })); // ==== COMBAT ==== VQ2-b roster + copy
     }
     for (const code of [...this.dirty]) {
       this.dirty.delete(code);
