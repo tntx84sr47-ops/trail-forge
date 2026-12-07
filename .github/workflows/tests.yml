@@ -16,6 +16,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm --prefix client ci # root tsconfig includes client files that import three (red on 63f9411 without it)
       - run: npx tsc --noEmit -p . # LEAD: types are checked on every push, not only locally
       - run: npm run check:photos
       - run: npx vitest run
