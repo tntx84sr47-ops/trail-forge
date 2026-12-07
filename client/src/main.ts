@@ -560,6 +560,7 @@ function refreshTfApi() {
         heightFog: atmosphere.heightFog.value,
         ...gradeState(),
         exposure: renderer.toneMappingExposure,
+        groundCover: artGfx.coverStats,
         rain: +fx.rain.value.toFixed(3),
         wet: +fx.wet.value.toFixed(3),
         rainVisible: weather.rain.visible,
@@ -590,6 +591,7 @@ function refreshTfApi() {
       const info = renderer.info;
       return {
         fps: lastFps,
+        groundCover: artGfx.coverStats,
         drawCalls: info.render.calls,
         triangles: info.render.triangles,
         geometries: info.memory.geometries,

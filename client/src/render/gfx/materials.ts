@@ -3,7 +3,6 @@
  * Tools/clothes/hide/iron read as weight (Rust) without new textures yet.
  */
 import * as THREE from 'three';
-import { art } from './model.ts';
 import { MAT_KINDS, matSpec, type MatKind } from './mat-spec.ts';
 
 export type { MatKind };
@@ -13,9 +12,7 @@ const CACHE = new Map<string, THREE.MeshStandardMaterial>();
 
 /** Shared MeshStandardMaterial keyed by kind+color (+ optional wet). */
 export function matFor(kind: MatKind, color: string, wet = false): THREE.MeshStandardMaterial {
-  const s = art.materials[kind] as { roughness?: number; metalness?: number; wetRoughness?: number };
-  const rough = wet && typeof s.wetRoughness === 'number' ? s.wetRoughness : (s.roughness ?? 0.8);
-  const metal = s.metalness ?? 0;
+  const { roughness: rough, metalness: metal } = matSpec(kind, wet);
   const key = `${kind}:${color}:${rough}:${metal}`;
   let m = CACHE.get(key);
   if (!m) {
