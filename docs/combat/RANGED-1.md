@@ -352,3 +352,20 @@ friction, and the player lifts Fire when the dot is on the creature and the char
   The hero walked 6–9 m per pass.
 - **Found (GROK, HUD):** the chat dock covers the upper part of the left stick zone at 956x440. A thumb landing there
   opens nothing and moves nothing. Reported in HANDOFF.
+
+## K8c — the crossbow (2026-12-07)
+
+`shared/combat/crossbow.ts`; numbers in `data/ranged.json` (`weapons.crossbow`, `charge.crossbow`).
+
+- **Hardcore only.** The crossbow harms, so Family and Classic refuse it:
+  - the HUD shows no Aim / Fire for it;
+  - a forced Fire gets the family-safe toast;
+  - a stray bolt harms nobody.
+- **No draw.** The string is already spanned, so Aim + Fire shoots at once. The 2.6 s reload is spanning it again.
+- **The shot:** a flat, fast bolt (55 m/s, drag 0.04) in a small cone (0.8°) that only movement widens. Mastery does not change it, because a crossbow is easy to learn.
+- **Damage:** 44 (bow 32) × the held crossbow's grade (CQ3).
+- **Ammo:** one `bolt` per shot once ITEMS ships the item; until then the quiver is free. With no bolts left you get the toast "No crossbow bolts left." and nothing is spent.
+- **Animals:** only scared, as with every shot.
+- **Tests:**
+  - `tests/k8c-crossbow.test.ts`;
+  - e2e `tests/e2e/k8c-crossbow.spec.ts`: real Aim + Fire taps, one bolt, the reload holds the second shot, a boar loses 44; Family shows no buttons.

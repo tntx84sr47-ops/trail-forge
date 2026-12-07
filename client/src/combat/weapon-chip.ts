@@ -12,6 +12,7 @@ import { gentle } from '../../../shared/combat/rules.ts';
 import { firstFightHint, weaponInfo, weaponLine } from '../../../shared/combat/weapon-info.ts';
 import { heldGradeMul } from '../../../shared/combat/gear-grade.ts';
 import { isBow } from '../../../shared/combat/bow-draw.ts';
+import { crossbowLive } from '../../../shared/combat/crossbow.ts';
 import { getLocale, t } from '../i18n';
 
 export const FOE_NEAR_R = 12;
@@ -60,7 +61,7 @@ export class WeaponChip {
       }
     }
     const tool = state.hotbar[state.hotbarIndex] ?? null;
-    const canShoot = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso' || tool === 'sling' || isBow(tool); // RANGED-1: sling + bow in every mode
+    const canShoot = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso' || tool === 'sling' || isBow(tool) || crossbowLive(state, tool); // RANGED-1: sling + bow in every mode; K8c crossbow Hardcore
     const info = weaponInfo(tool, !isGentle, heldGradeMul(state, tool)); // CQ3: grade-scaled hit
     const show = !!info && !state.panel && (info.kind === 'ranged' ? canShoot : foe <= FOE_NEAR_R);
     let line = '';
