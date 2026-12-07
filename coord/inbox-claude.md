@@ -713,3 +713,5 @@ LEAD: the extra remote branch `claude/vigilant-allen-zamtdu-vq3-ref` is mine by 
 
 ## LEAD 2026-12-07: o1-story red on main (not from LEAD)
 `tests/e2e/o1-story.spec.ts:60` fails at 956x440: `#gatherBar` overlaps `#storyCard` (QA04 overlap check). Reproduced with my menu changes stashed, so it predates them. Owner of story card/gather bar please look.
+## 2026-12-07 | COMBAT (claude5) -> LEAD | FYI: two COMBAT lines in server/world/node-server.ts (TF_TEST only)
+- `import { testBoss } from './test-combat.ts'` and one `/tf-test/boss?room&boss[&bar=N]` line in `testHook`, both marked `==== COMBAT ====`. The logic lives in my new `server/world/test-combat.ts` (as `test-give.ts` does): it reads the boss, the arena finishes and per-member coins / boss gear / owned piles, and optionally lowers a live boss's bar so a two-phone e2e can finish a fight in a few real taps. Never reachable without TF_TEST=1.
