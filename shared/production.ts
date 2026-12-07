@@ -14,6 +14,7 @@ import { RECIPES, type ItemId } from './data.ts';
 import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
 import productionJson from '../data/production.json';
+import { siteCond, siteRepairCost, siteSpeedMul, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7
 
 export interface SiteKind {
   /** Default recipe (and the only one unless `recipes` lists more). */
@@ -75,12 +76,15 @@ export interface Prod {
   box: Record<string, Record<string, Record<string, number>>>;
   /** E09: wages earned per village worker (a statistic: the coins themselves are in the village treasury). */
   earn?: Record<string, number>;
+  /** I-E7: tool condition per site (absent = 100), shared/site-upkeep.ts. */
+  wear?: WearStore['wear'];
 }
 
 export type JobCommand =
   | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string } }
   | { type: 'jobCancel'; id: string; txId?: string }
-  | { type: 'jobClaim'; site: string; txId?: string };
+  | { type: 'jobClaim'; site: string; txId?: string }
+  | { type: 'siteRepair'; site: string; txId?: string };
 export type JobResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'full' | 'stale';
 
 interface Env {
@@ -99,6 +103,7 @@ export function ensureProd(state: GameState): Prod {
     t: Number.isFinite(p?.t) ? p!.t : state.simTime,
     jobs: Array.isArray(p?.jobs) ? p!.jobs : [],
     box: p?.box && typeof p.box === 'object' ? p.box : {},
+    ...(p?.wear && typeof p.wear === 'object' ? { wear: p.wear } : {}),
   };
   return mk.prod;
 }
@@ -315,6 +320,7 @@ export function tickJobs(state: GameState, env: Env): void {
     if (!si) continue;
     const vil = state.villages.find((x) => x.id === si.v)!;
     const crew = crewOf.get(site) ?? [];
+    const toolMul = siteSpeedMul(siteCond(p, site)); // I-E7: worn tools slow the crew (never below the floor)
     for (const [i, j] of jobs.entries()) {
       if (i >= si.spec.slots) {
         j.state = 'queued';
@@ -330,7 +336,7 @@ export function tickJobs(state: GameState, env: Env): void {
       const T = unitTime(j.recipe);
       const left = j.units - j.done;
       const room = Math.floor((si.spec.outCap - siteStored(p, site)) / rec.qty);
-      const work = dt * w.speed;
+      const work = dt * w.speed * toolMul;
       let k = Math.min(left, Math.floor((j.prog + work) / T));
       const blocked = k > room;
       k = Math.max(0, Math.min(k, room));
@@ -343,6 +349,7 @@ export function tickJobs(state: GameState, env: Env): void {
         vil.stock.coins += pay;
         if (pay > 0) (p.earn ??= {})[w.id] = (p.earn[w.id] ?? 0) + pay;
         j.done += k;
+        wearSite(p, site, k * T); // I-E7
       }
       if (j.done >= j.units) {
         finished.push(j);
@@ -373,7 +380,7 @@ export function jobView(state: GameState, pid: string, site: string) {
   let ahead = 0; // seconds of work before a queued job gets a slot (rough: slot-less FIFO)
   const rows = jobs.map((j, i) => {
     const T = unitTime(j.recipe); // I-D3a: each job its own recipe
-    const rest = (j.units - j.done) * T - (j.state === 'running' ? j.prog : 0);
+    const rest = ((j.units - j.done) * T - (j.state === 'running' ? j.prog : 0)) / siteSpeedMul(siteCond(p, site)); // I-E7
     const eta = si && i >= si.spec.slots ? ahead / si.spec.slots + rest : rest;
     ahead += rest;
     return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe };
@@ -384,5 +391,31 @@ export function jobView(state: GameState, pid: string, site: string) {
     site: si ? { id: site, kind: si.kind, village: si.v, near: state.activeId === pid ? nearSite(state, si.v) : null, slots: si.spec.slots, outCap: si.spec.outCap, stored: p ? siteStored(p, site) : 0, recipe: si.spec.recipe, recipes: siteRecipes(si.spec), wagePerUnit: si.spec.wage } : null,
     jobs: rows,
     box: { ...(p?.box[pid]?.[site] ?? {}) },
+    /** I-E7: tool condition, its speed factor and what a repair costs now. */
+    tools: { cond: Math.round(siteCond(p, site)), mul: siteSpeedMul(siteCond(p, site)), repair: siteRepairCost(p, site) },
   };
+}
+
+/** I-E7: repair this workshop's tools to 100 with the member's own wood + scrap (at the workshop, exactly once). */
+export function siteRepair(state: GameState, env: Env, cmd: Extract<JobCommand, { type: 'siteRepair' }>): JobResult {
+  const pid = state.activeId;
+  const si = siteInfo(state, cmd.site);
+  if (!si) return 'bad';
+  const p = ensureProd(state);
+  const cost = siteRepairCost(p, cmd.site);
+  if (!Object.keys(cost).length) return 'bad';
+  if (txSeen(state, cmd.txId)) return 'dup';
+  if (!nearSite(state, si.v)) {
+    toast(env, 'toast.market_far', undefined, pid);
+    return 'far';
+  }
+  if (Object.entries(cost).some(([k, n]) => plainTotal(state.inventory, k as ItemId) < n)) {
+    toast(env, 'toast.need', undefined, pid);
+    return 'need';
+  }
+  claimTx(state, cmd.txId);
+  for (const [k, n] of Object.entries(cost)) takePlain(state.inventory, k as ItemId, n);
+  (p.wear ??= {})[cmd.site] = 100;
+  toast(env, 'toast.site_repaired', undefined, pid);
+  return 'ok';
 }

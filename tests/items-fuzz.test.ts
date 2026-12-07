@@ -11,6 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { RoomSim } from '../server/world/room-sim.ts';
 import { checkInvariants, holdings, ledger, ledgerDiff } from '../shared/invariants.ts';
 import { exchangeOf, TRADE_KEYS } from '../shared/market.ts';
+import { ensureProd } from '../shared/production.ts';
 import type { GameCommand, GameState, InvStack } from '../shared/types.ts';
 
 const IDS = ['dad', 'kid'] as const;
@@ -98,7 +99,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 43);
+  const k = Math.floor(R() * 44);
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -278,6 +279,11 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       if (R() < 0.5) return any({ type: 'frPostBox', from, dest: v.id, item: ['plank', 'wood', 'stone', 'axe'][Math.floor(R() * 4)], qty: n, ...(R() < 0.5 ? { pay: 1 + Math.floor(R() * 5) } : {}), txId: tx() });
       return any({ type: 'jobStart', site: `forge:${v.id}`, units: 1 + Math.floor(R() * 4), recipe: ['craft_iron_rod', 'craft_iron_sheet', 'craft_rivet', 'craft_bow'][Math.floor(R() * 4)], txId: tx() });
     }
+    case 43: { // I-E7: repair a workshop's tools (some wear set up first: jobs in a short fuzz run barely wear them)
+      const site = `${['sawmill', 'forge', 'kiln'][Math.floor(R() * 3)]}:${v.id}`;
+      if (R() < 0.7) (ensureProd(s).wear ??= {})[site] = Math.floor(R() * 100);
+      return any({ type: 'siteRepair', site, txId: tx() });
+    }
     default:
       return null;
   }
@@ -359,7 +365,7 @@ function runSeed(seed: number, steps: number): string[] {
       r.command(who, c as GameCommand);
       const d = ledgerDiff(a, ledger(r.game.state));
       if (d.length) fail(step, `replay ${c.type} changed ledger: ${d.join(', ')}`);
-      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'frPostBox'].includes(c.type))
+      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'frPostBox', 'siteRepair'].includes(c.type))
         fail(step, `replay ${JSON.stringify(c)} changed state: ${jsonDiff(JSON.parse(before0), r.toJson()).slice(0, 4).join('; ')}`);
       continue;
     }
