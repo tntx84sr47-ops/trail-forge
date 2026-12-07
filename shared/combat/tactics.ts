@@ -382,6 +382,8 @@ export const TACTICS: Record<string, Tactic> = {
     },
   },
   drover: {
+    // CQ2-e2: the lasso loop tangles your feet — a short rope patch (the net kind) halves walking speed for 1.5 s
+    onHit: (c, p) => addPatch(c.state, p.pos.x, p.pos.z, 'net', DROVER_TANGLE_SEC),
     pre(c) {
       const k = mk(c.m);
       const hid = kStr(c.m, 'horse');
@@ -418,6 +420,8 @@ export const TACTICS: Record<string, Tactic> = {
 
 // ── sticky patches (spider webs, slug slime, CQ2-e2 a thrown net) ───────────────────────────
 export const PATCH_R = 1.5;
+/** CQ2-e2: the drover's lasso tangles for this long (s). */
+export const DROVER_TANGLE_SEC = 1.5;
 export const PATCH_MAX = 10;
 export interface Patch {
   x: number;
