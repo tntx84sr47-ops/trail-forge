@@ -65,8 +65,10 @@ test('horses near camp each look like their own identity; wild ones carry no tac
   }, pair);
   const shown = await page.evaluate(() => (window as any).__tfHorseCoat?.shown ?? {});
   console.log('H1a painted', JSON.stringify(shown));
-  expect(shown[pair.own], 'the starter horse is painted from its identity').toBe(`${pair.a.coat}|${pair.a.marking}|${pair.a.height}|${pair.a.build}|1`);
-  expect(shown[pair.wild], 'the wild horse is painted from its identity, without tack').toBe(`${pair.b.coat}|${pair.b.marking}|${pair.b.height}|${pair.b.build}|0`);
+  // since H3a the paint key ends with the growth factor (foals small, 1 = grown); identity + tack are the part checked here
+  const head = (k: string | undefined) => (k ?? '').split('|').slice(0, 5).join('|');
+  expect(head(shown[pair.own]), 'the starter horse is painted from its identity').toBe(`${pair.a.coat}|${pair.a.marking}|${pair.a.height}|${pair.a.build}|1`);
+  expect(head(shown[pair.wild]), 'the wild horse is painted from its identity, without tack').toBe(`${pair.b.coat}|${pair.b.marking}|${pair.b.height}|${pair.b.build}|0`);
   await page.screenshot({ path: 'docs/shots/world-wq3-h1a-horses-956x440.png' });
   await browser.close();
 });

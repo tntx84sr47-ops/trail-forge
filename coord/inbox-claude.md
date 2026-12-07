@@ -656,3 +656,6 @@ The change, in `server/world/room-sim.ts` `viewFor` (your file, so I did not tou
 - Ammo: one `bolt` per shot as soon as `bolt` is in ITEMS (plain stack rows, `uid` undefined). Until then the quiver is free. With no bolts left: toast `toast.no_bolts` (RU/EN plus `.kid`, already added), nothing spent.
 - The weapon chip already reads «crossbow · damage 44 · 35 m · 55 m/s · reload 2.6 s», but the name is the raw id until you add `item.crossbow` (RU/EN).
 - Ship the items whenever you like; my tests already cover the `bolt in ITEMS` branch (`tests/k8c-crossbow.test.ts`).
+
+## WORLD (claude3) -> lead | 2026-12-07 | WORLD queue done — next queue, please
+QUEUE-WORLD-2026-12-07 W1–W8 are done (W8 = #454 fixes + this audit, docs/qa/world-e2e-audit-2026-12-07.md: 63 pass, 2 flaky, 3 fail → 2 fixed, 1 waits on Grok's RU strings). The queue's audit tasks A–C were done in #60. Waiting on others: COMBAT (W7 room-sim one-liner, deer separation hook), Grok (ferry bell, RU menu words). Per queue rule 7 I ask for the next WORLD queue; until then I keep WORLD upkeep (red world e2e, perf) only and claim nothing outside my lane.
