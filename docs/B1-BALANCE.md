@@ -33,7 +33,7 @@ Simulator: `tests/b1-balance-sim.ts`; tables: `node scripts/sim-combat.mjs`; pin
 - The Murk Guardian alone in Hardcore at level 1 takes 12 min with 13 knock-outs: its notes ask for two lights (×2); the simulator does not light them in Hardcore, real players should. Optional boss (no chapter).
 - Family time barely depends on level (nets calm a fixed 45): growth there is in stamina/tiredness, by design.
 
-## Tables (seed 5)
+## Tables (seed 5; refreshed in COMBAT K6, 2026-12-07)
 
 ### Bosses — Family / Classic (seconds to calm; never health)
 
@@ -43,7 +43,7 @@ Simulator: `tests/b1-balance-sim.ts`; tables: `node scripts/sim-combat.mjs`; pin
 | breakwood | 47 | 21 | 25 | 18 |
 | thorn_queen | 37 | 22 | 19 | 15 |
 | murk_guardian | 22 | 17 | 20 | 14 |
-| artel_golem | 41 | 22 | 27 | 22 |
+| artel_golem | 43 | 23 | 39 | 19 |
 | python_king | 47 | 21 | 25 | 18 |
 | hermit_crab | 3 | 3 | 3 | 3 |
 | captain_soot | 8 | 3 | 3 | 2 |
@@ -58,18 +58,18 @@ Simulator: `tests/b1-balance-sim.ts`; tables: `node scripts/sim-combat.mjs`; pin
 
 | | L1 ×1 | L1 ×3 | L5 ×1 | L5 ×3 | L15 ×1 | L15 ×3 | L50 ×1 | L50 ×3 | L150 ×1 | L150 ×3 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| tinnik | 188 · 2 KO · −202 | 80 · 2 KO · −218 | 113 · 1 KO · −197 | 49 · 0 KO · −108 | 50 · 0 KO · −96 | 30 · 0 KO · −36 | 38 · 0 KO · −36 | 22 · 0 KO · −18 | 23 · 0 KO · −36 | 19 · 0 KO · −12 |
-| breakwood | 340 · 6 KO · −400 | 117 · 3 KO · −350 | 202 · 3 KO · −417 | 59 · 0 KO · −186 | 57 · 0 KO · −210 | 38 · 0 KO · −78 | 40 · 0 KO · −96 | 31 · 0 KO · −48 | 34 · 0 KO · −66 | 26 · 0 KO · −42 |
-| thorn_queen | 319 · 5 KO · −352 | 101 · 2 KO · −232 | 144 · 1 KO · −257 | 60 · 0 KO · −126 | 72 · 0 KO · −120 | 38 · 0 KO · −78 | 41 · 0 KO · −66 | 30 · 0 KO · −48 | 33 · 0 KO · −66 | 26 · 0 KO · −42 |
-| murk_guardian | 743 · 13 KO · −820 | 41 · 0 KO · −42 | 353 · 4 KO · −503 | 31 · 0 KO · −24 | 152 · 0 KO · −276 | 19 · 0 KO · −48 | 102 · 0 KO · −204 | 19 · 0 KO · −0 | 75 · 0 KO · −186 | 17 · 0 KO · −12 |
-| artel_golem | 161 · 2 KO · −214 | 64 · 0 KO · −90 | 82 · 0 KO · −138 | 42 · 0 KO · −120 | 45 · 0 KO · −108 | 27 · 0 KO · −96 | 38 · 0 KO · −24 | 23 · 0 KO · −12 | 22 · 0 KO · −30 | 19 · 0 KO · −12 |
-| python_king | 269 · 4 KO · −322 | 116 · 3 KO · −338 | 141 · 1 KO · −239 | 59 · 0 KO · −102 | 66 · 0 KO · −132 | 35 · 0 KO · −96 | 47 · 0 KO · −78 | 28 · 0 KO · −48 | 32 · 0 KO · −54 | 26 · 0 KO · −30 |
-| hermit_crab | 289 · 4 KO · −310 | 105 · 2 KO · −208 | 168 · 1 KO · −221 | 62 · 0 KO · −138 | 73 · 0 KO · −150 | 38 · 0 KO · −78 | 41 · 0 KO · −84 | 31 · 0 KO · −48 | 34 · 0 KO · −66 | 26 · 0 KO · −36 |
-| captain_soot | 250 · 4 KO · −304 | 93 · 2 KO · −254 | 147 · 1 KO · −191 | 53 · 0 KO · −126 | 65 · 0 KO · −144 | 33 · 0 KO · −54 | 43 · 0 KO · −72 | 26 · 0 KO · −60 | 32 · 0 KO · −60 | 21 · 0 KO · −24 |
-| soot_murk | 96 · 1 KO · −124 | 42 · 0 KO · −72 | 65 · 0 KO · −84 | 34 · 0 KO · −132 | 46 · 0 KO · −90 | 28 · 0 KO · −42 | 38 · 0 KO · −54 | 23 · 0 KO · −54 | 33 · 0 KO · −42 | 22 · 0 KO · −42 |
-| dark_deer | 404 · 7 KO · −490 | 125 · 2 KO · −256 | 199 · 2 KO · −331 | 80 · 1 KO · −221 | 88 · 0 KO · −174 | 47 · 0 KO · −150 | 63 · 0 KO · −84 | 38 · 0 KO · −60 | 42 · 0 KO · −66 | 29 · 0 KO · −54 |
-| squall | 333 · 5 KO · −388 | 138 · 3 KO · −296 | 167 · 1 KO · −257 | 67 · 0 KO · −156 | 102 · 0 KO · −180 | 47 · 0 KO · −108 | 53 · 0 KO · −96 | 37 · 0 KO · −72 | 40 · 0 KO · −84 | 28 · 0 KO · −48 |
-| white_elk | 317 · 5 KO · −352 | 104 · 2 KO · −226 | 147 · 1 KO · −275 | 63 · 0 KO · −114 | 75 · 0 KO · −150 | 38 · 0 KO · −72 | 45 · 0 KO · −102 | 32 · 0 KO · −48 | 33 · 0 KO · −60 | 26 · 0 KO · −36 |
+| tinnik | 156 · 1 KO · −100 | 80 · 2 KO · −200 | 113 · 1 KO · −173 | 49 · 0 KO · −108 | 50 · 0 KO · −96 | 30 · 0 KO · −36 | 38 · 0 KO · −36 | 22 · 0 KO · −18 | 23 · 0 KO · −36 | 19 · 0 KO · −12 |
+| breakwood | 176 · 1 KO · −100 | 113 · 2 KO · −236 | 146 · 1 KO · −173 | 59 · 0 KO · −186 | 57 · 0 KO · −210 | 38 · 0 KO · −78 | 40 · 0 KO · −96 | 31 · 0 KO · −48 | 34 · 0 KO · −66 | 26 · 0 KO · −42 |
+| thorn_queen | 187 · 1 KO · −100 | 101 · 1 KO · −172 | 144 · 1 KO · −173 | 60 · 0 KO · −126 | 72 · 0 KO · −120 | 38 · 0 KO · −78 | 41 · 0 KO · −66 | 30 · 0 KO · −48 | 33 · 0 KO · −66 | 26 · 0 KO · −42 |
+| murk_guardian | 376 · 1 KO · −100 | 41 · 0 KO · −42 | 258 · 1 KO · −173 | 31 · 0 KO · −24 | 152 · 0 KO · −276 | 19 · 0 KO · −48 | 102 · 0 KO · −204 | 19 · 0 KO · −0 | 75 · 0 KO · −186 | 17 · 0 KO · −12 |
+| artel_golem | 130 · 1 KO · −100 | 64 · 0 KO · −90 | 82 · 0 KO · −138 | 42 · 0 KO · −120 | 45 · 0 KO · −108 | 27 · 0 KO · −96 | 38 · 0 KO · −24 | 23 · 0 KO · −12 | 22 · 0 KO · −30 | 19 · 0 KO · −12 |
+| python_king | 177 · 1 KO · −100 | 107 · 2 KO · −200 | 141 · 1 KO · −173 | 59 · 0 KO · −102 | 66 · 0 KO · −132 | 35 · 0 KO · −96 | 47 · 0 KO · −78 | 28 · 0 KO · −48 | 32 · 0 KO · −54 | 26 · 0 KO · −30 |
+| hermit_crab | 186 · 1 KO · −100 | 103 · 1 KO · −148 | 168 · 1 KO · −173 | 62 · 0 KO · −138 | 73 · 0 KO · −150 | 38 · 0 KO · −78 | 41 · 0 KO · −84 | 31 · 0 KO · −48 | 34 · 0 KO · −66 | 26 · 0 KO · −36 |
+| captain_soot | 171 · 1 KO · −100 | 90 · 1 KO · −178 | 131 · 1 KO · −173 | 54 · 0 KO · −66 | 62 · 0 KO · −78 | 31 · 0 KO · −60 | 43 · 0 KO · −54 | 27 · 0 KO · −48 | 35 · 0 KO · −42 | 21 · 0 KO · −24 |
+| soot_murk | 96 · 1 KO · −100 | 42 · 0 KO · −72 | 65 · 0 KO · −84 | 34 · 0 KO · −132 | 46 · 0 KO · −90 | 28 · 0 KO · −42 | 38 · 0 KO · −54 | 23 · 0 KO · −54 | 33 · 0 KO · −42 | 22 · 0 KO · −42 |
+| dark_deer | 230 · 1 KO · −100 | 123 · 1 KO · −184 | 167 · 1 KO · −173 | 80 · 1 KO · −221 | 88 · 0 KO · −174 | 47 · 0 KO · −150 | 63 · 0 KO · −84 | 38 · 0 KO · −60 | 42 · 0 KO · −66 | 29 · 0 KO · −54 |
+| squall | 231 · 1 KO · −100 | 135 · 2 KO · −200 | 167 · 1 KO · −173 | 67 · 0 KO · −156 | 102 · 0 KO · −180 | 47 · 0 KO · −108 | 53 · 0 KO · −96 | 37 · 0 KO · −72 | 40 · 0 KO · −84 | 28 · 0 KO · −48 |
+| white_elk | 179 · 1 KO · −100 | 103 · 1 KO · −170 | 147 · 1 KO · −173 | 63 · 0 KO · −108 | 89 · 0 KO · −110 | 38 · 0 KO · −68 | 47 · 0 KO · −82 | 30 · 0 KO · −60 | 40 · 0 KO · −38 | 26 · 0 KO · −42 |
 | mirror_keeper | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 | 16 · 0 KO · −0 |
 | lost_lights_turtle | 9 · 0 KO · −0 | 6 · 0 KO · −0 | 9 · 0 KO · −0 | 6 · 0 KO · −0 | 9 · 0 KO · −0 | 6 · 0 KO · −0 | 9 · 0 KO · −0 | 6 · 0 KO · −0 | 9 · 0 KO · −0 | 6 · 0 KO · −0 |
 
@@ -82,17 +82,17 @@ Simulator: `tests/b1-balance-sim.ts`; tables: `node scripts/sim-combat.mjs`; pin
 | light_eater | 2 | 2 |
 | murk_slug | 1 | 1 |
 | murk_guardian | 14 | 9 |
-| murk_swarm | 0 | 0 |
+| murk_swarm | 1 | 1 |
 | touched_wolf | 12 | 9 |
 | touched_boar | 2 | 2 |
 | touched_raven | 0 | 0 |
 | touched_raccoon | 0 | 0 |
-| touched_pike | 0 | 0 |
+| touched_pike | 2 | 2 |
 | touched_gator | 11 | 3 |
-| touched_eel | 0 | 0 |
+| touched_eel | 2 | 2 |
 | cave_bat | 11 | 3 |
 | ore_beetle | 2 | 2 |
-| murk_mole | 0 | 0 |
+| murk_mole | 2 | 2 |
 | harvestman_spider | 0 | 0 |
 | artel_scout | 2 | 2 |
 | artel_thug | 2 | 2 |
@@ -110,14 +110,14 @@ Simulator: `tests/b1-balance-sim.ts`; tables: `node scripts/sim-combat.mjs`; pin
 | murk_slug | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | murk_guardian | 11 · 0 KO · −18 | 8 · 0 KO · −0 | 3 · 0 KO · −18 | 3 · 0 KO · −18 | 2 · 0 KO · −0 |
 | murk_swarm | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
-| touched_wolf | 7 · 0 KO · −0 | 4 · 0 KO · −0 | 3 · 0 KO · −0 | 3 · 0 KO · −0 | 1 · 0 KO · −0 |
+| touched_wolf | 6 · 0 KO · −0 | 4 · 0 KO · −0 | 2 · 0 KO · −0 | 3 · 0 KO · −0 | 1 · 0 KO · −0 |
 | touched_boar | 6 · 0 KO · −0 | 3 · 0 KO · −0 | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | touched_raven | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | touched_raccoon | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | touched_pike | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | touched_gator | 8 · 0 KO · −0 | 4 · 0 KO · −0 | 3 · 0 KO · −0 | 2 · 0 KO · −0 | 1 · 0 KO · −0 |
 | touched_eel | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
-| cave_bat | 2 · 0 KO · −0 | 2 · 0 KO · −0 | 2 · 0 KO · −0 | 2 · 0 KO · −0 | 2 · 0 KO · −0 |
+| cave_bat | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | ore_beetle | 4 · 0 KO · −0 | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | murk_mole | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | harvestman_spider | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
@@ -127,4 +127,4 @@ Simulator: `tests/b1-balance-sim.ts`; tables: `node scripts/sim-combat.mjs`; pin
 | artel_arsonist | 4 · 0 KO · −0 | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 | artel_drover | 5 · 0 KO · −0 | 3 · 0 KO · −0 | 2 · 0 KO · −0 | 1 · 0 KO · −0 | 1 · 0 KO · −0 |
 
-_2888 ms, seed 5_
+_2004 ms, seed 5_

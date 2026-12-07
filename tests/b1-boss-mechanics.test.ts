@@ -207,7 +207,7 @@ describe('B1 C1: per-boss mechanics from the notes', () => {
     expect(staggered).toBe(true);
   });
 
-  it('Murk Guardian: under two lights ×2 and 10 s opens it; one light = mist shield ×0.5', () => {
+  it('Murk Guardian: under two lights ×2 and 10 s opens it; one light = mist shield (Family ×0.1 since K6)', () => {
     const { g, e, b } = setup('boss_murk_guardian', true);
     g.addPlayer('p2', { profile: 'adult', char: 'jacqueline' });
     b.mode = 'phase';
@@ -219,7 +219,7 @@ describe('B1 C1: per-boss mechanics from the notes', () => {
     let a = b.bar;
     b.mode = 'idle';
     hurtBoss(g.state, b, 10, e, 'sling');
-    expect(a - b.bar).toBeCloseTo(5);
+    expect(a - b.bar).toBeCloseTo(1); // K6: Family mist shield ×0.1 (Hardcore ×0.5: tests/k6-boss-pass.test.ts)
     // Light one brazier: lantern + brazier = 2 lights.
     const br = guardianBraziers(b.home)[0]!;
     b.mode = 'phase';
