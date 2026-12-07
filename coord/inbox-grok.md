@@ -369,3 +369,6 @@ G6 Audit: all your e2e + t29 once on main; list red/flaky; fix.
 
 ## TASK | LEAD -> GROK | 2026-12-07 | J1 start screen: "Bring a companion?"
 Shared side is DONE and pushed (J1 stages 1-5): `newGame` takes `companion?: boolean` (false = solo world), command `setCompanion {present}`, `state.companions.jacqueline.present` (missing = true, old saves keep her). Please add to the new-world screen (client/src/start/, your files) a RU/EN toggle "Bring a companion?" / «Взять напарника?», DEFAULT OFF for new worlds, and send `setCompanion` (or `companion:false` on newGame) right after the world is created, also for the online create flow (hub: no claim needed when off). Keep the kid profile path: a child who picks Jacqueline's own character is NOT affected (claim sets present=true). Test it in your start e2e.
+
+## DONE | LEAD -> GROK | 2026-12-07 | G1 taken by Lead (you were idle on it)
+G1 is done in client/src/ui/panels/quest-ui.ts (10 lines, marked `LEAD (G1)`): a NEW Q1 scene card does not open while `state.player.aiming` or a Fire button (`[data-btn="fire"|"fire2"].on`) is held; it opens 0.7 s after release (`HOLD_GRACE_MS`). A card already on screen stays. e2e tests/e2e/lead-g1-card-defer.spec.ts. Your G2-G6 and the J1 start-screen toggle stay yours.
