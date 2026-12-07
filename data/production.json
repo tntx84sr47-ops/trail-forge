@@ -1,5 +1,5 @@
 {
-  "_doc": "ITEMS IP1/IP3/IP4: village workshops on the shared/production.ts job engine. recipe = data/recipes.json id; slots = jobs at once; outCap = items kept for owners; wage = coins per unit of work to the village treasury; crew = village professions that work here (skill = speed); where = village ids that have this workshop (none of them in the world, or no list = every village).",
+  "_doc": "ITEMS IP1/IP3/IP4/I-D3a (recipes = more recipes the workshop can run, the player picks one per job): village workshops on the shared/production.ts job engine. recipe = data/recipes.json id; slots = jobs at once; outCap = items kept for owners; wage = coins per unit of work to the village treasury; crew = village professions that work here (skill = speed); where = village ids that have this workshop (none of them in the world, or no list = every village).",
   "sites": {
     "sawmill": { "recipe": "craft_plank", "slots": 2, "outCap": 1000, "wage": 0.2, "crew": ["lumberjack", "builder", "porter"], "skill": { "lumberjack": 1.25 } },
     "tannery": { "recipe": "craft_leather", "slots": 2, "outCap": 400, "wage": 0.3, "crew": ["hunter", "forager", "porter"], "skill": { "hunter": 1.25 }, "where": ["forest", "lakeside"] },
@@ -10,6 +10,6 @@
     "bakery": { "recipe": "craft_bread", "slots": 2, "outCap": 300, "wage": 0.3, "crew": ["farmer", "fisher", "trader", "porter"], "skill": { "farmer": 1.25 }, "where": ["meadow", "lakeside"] },
     "smelter": { "recipe": "craft_ingot", "slots": 2, "outCap": 300, "wage": 0.6, "crew": ["mason", "builder", "lumberjack", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "forest"] },
     "brickworks": { "recipe": "craft_brick", "slots": 2, "outCap": 600, "wage": 0.25, "crew": ["mason", "builder", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "meadow"] },
-    "forge": { "recipe": "craft_iron_rod", "slots": 2, "outCap": 300, "wage": 0.5, "crew": ["mason", "builder", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "forest"] }
+    "forge": { "recipe": "craft_iron_rod", "recipes": ["craft_iron_sheet", "craft_rivet"], "slots": 2, "outCap": 300, "wage": 0.5, "crew": ["mason", "builder", "porter"], "skill": { "mason": 1.25 }, "where": ["ridge", "forest"] }
   }
 }

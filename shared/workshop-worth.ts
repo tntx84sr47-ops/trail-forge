@@ -10,7 +10,7 @@ import { MARKET_PAD, villageMarket } from './market.ts';
 import { compassCard, type CompassCard } from './pack-dest-guide.ts';
 import { BOOK_ITEMS, caravanRefRaw, exchangeHubs } from './orderbook.ts';
 import { RECIPES } from './data.ts';
-import { siteInfo, sitesOf, SITE_KINDS } from './production.ts';
+import { siteInfo, siteRecipes, sitesOf, SITE_KINDS } from './production.ts';
 
 export interface Worth {
   hub: string;
@@ -39,9 +39,10 @@ export function hubFor(state: GameState, v: string): string | null {
 }
 
 /** I-D1: `at` picks another exchange hub (sell where it is dearest); anything that is not a hub falls back to the nearest. */
-export function workshopWorth(state: GameState, site: string, units: number, wage: number, at?: string): Worth | null {
+export function workshopWorth(state: GameState, site: string, units: number, wage: number, at?: string, recipe?: string): Worth | null {
   const si = siteInfo(state, site);
-  const rec = si ? RECIPES.find((r) => r.id === si.spec.recipe) : undefined;
+  const rid = si ? (recipe && siteRecipes(si.spec).includes(recipe) ? recipe : si.spec.recipe) : undefined;
+  const rec = rid ? RECIPES.find((r) => r.id === rid) : undefined;
   if (!si || !rec || !(units > 0)) return null;
   const hub = at && exchangeHubs(state).includes(at) ? at : hubFor(state, si.v);
   if (!hub) return null;
@@ -72,7 +73,7 @@ export function chainHints(state: GameState, inputs: Record<string, number>, hav
     if ((have[item] ?? 0) >= need) continue;
     const from: ChainHint['from'] = [];
     for (const [kind, spec] of Object.entries(SITE_KINDS)) {
-      if (RECIPES.find((r) => r.id === spec.recipe)?.output !== item) continue;
+      if (!siteRecipes(spec).some((id) => RECIPES.find((r) => r.id === id)?.output === item)) continue;
       const villages = sites.filter((s) => s.startsWith(`${kind}:`)).map((s) => s.split(':')[1]!);
       if (villages.length) from.push({ kind, villages });
     }

@@ -69,6 +69,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
   let open: string | null = null;
   let units = 5;
   let hubSel: string | undefined; // I-D1: worth line at another hub
+  const recSel: Record<string, string> = {}; // I-D3a: chosen recipe per workshop
   const guide = mountGuide(root);
   let sig = '';
   const close = () => {
@@ -96,6 +97,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     if (act === 'x') return close();
     if (act === 'tab') open = el.dataset.id || open;
     else if (act === 'hub') hubSel = el.dataset.id || undefined;
+    else if (act === 'rec') recSel[open] = el.dataset.id || '';
     else if (act === 'guide') {
       const v = el.dataset.v!;
       const k = el.dataset.k!;
@@ -106,8 +108,9 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       return close();
     } else if (act === 'u') units = Math.max(1, Math.min(50, Number(el.dataset.n) || units));
     else if (act === 'start') {
-      const q = jobQuote(g.state, open, units);
-      const ok = g.command({ type: 'jobStart', site: open, units, quote: { wage: q.wage, n: q.out.n }, txId: tx } as never);
+      const rid = recSel[open] || undefined;
+      const q = jobQuote(g.state, open, units, rid);
+      const ok = g.command({ type: 'jobStart', site: open, units, ...(rid ? { recipe: rid } : {}), quote: { wage: q.wage, n: q.out.n, item: q.out.item }, txId: tx } as never);
       if (!ok)
         localToast(
           q.reason === 'far'
@@ -130,12 +133,14 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
     if (!near.includes(open)) return close();
     const view = jobView(g.state, g.state.activeId, open);
     const site = view.site!;
-    const rec = RECIPES.find((r) => r.id === site.recipe);
-    const q = jobQuote(g.state, open, units);
+    const recs = site.recipes ?? [site.recipe];
+    const rid = recSel[open] && recs.includes(recSel[open]!) ? recSel[open]! : site.recipe;
+    const rec = RECIPES.find((r) => r.id === rid);
+    const q = jobQuote(g.state, open, units, rid);
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
-    const worth = workshopWorth(g.state, open, units, q.wage, hubSel);
+    const worth = workshopWorth(g.state, open, units, q.wage, hubSel, rid);
     const hints = q.reason === 'need' ? chainHints(g.state, q.inputs, q.have) : [];
-    const next = JSON.stringify([open, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, L('ru', 'en')]);
+    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, L('ru', 'en')]);
     if (next === sig) return;
     sig = next;
     const kind = site.kind;
@@ -215,6 +220,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       </div>
       <div class="tf-site-scroll">
         ${near.length > 1 ? `<div class="tf-site-units" data-ws-tabs="1">${tabs}</div>` : ''}
+        ${recs.length > 1 ? `<div class="tf-site-units" data-ws-recipes="1">${recs.map((id) => { const r = RECIPES.find((x) => x.id === id); return r ? `<button type="button" class="${id === rid ? 'on' : ''}" data-ws="rec" data-id="${esc(id)}">${gi(r.output)} ${esc(nameOf(r.output))}</button>` : ''; }).join('')}</div>` : ''}
         <p class="tf-site-muted" data-ws-recipe="1">${recipe} · ${L('плата деревне', 'wage to the village')} ${site.wagePerUnit}/${L('шт', 'unit')}</p>
         <h4>${L('Бригада', 'Crew')}</h4>
         ${crew}
