@@ -3,6 +3,7 @@
 #q1-layer [hidden], #w1-landmarks [hidden], .w1-crate[hidden], .w1-crate-chip[hidden], .pn-toast[hidden] { display: none !important; }
 
 .q1-pin { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(6px, env(safe-area-inset-bottom)) + 50px); z-index: 8; width: min(440px, calc(100vw - 420px)); box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 10px; border-radius: 14px; background: rgba(8,14,11,.78); border: 1px solid rgba(196,161,90,.55); font: 600 13px/1.15 Outfit, system-ui, sans-serif; text-shadow: 0 1px 2px #000; }
+.q1-pin { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
 .q1-pin-arrow { flex: none; width: 18px; height: 18px; text-align: center; color: #f3d27a; font-size: 15px; line-height: 18px; transition: transform .12s linear; }
 .q1-pin-text { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .q1-pin-dist { flex: none; color: #f3d27a; font-weight: 700; }
@@ -93,6 +94,17 @@
 .q1-ch { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
 .q1-ch.active { border-color: #c4a15a; background: rgba(196,161,90,.16); }
 .q1-ch.locked { opacity: .5; }
+.ql-card { flex-wrap: nowrap; } .ql-body { flex: 1; min-width: 0; }
+.ql-body b em { font-style: normal; font-weight: 600; opacity: .7; margin-left: 6px; font-size: 13px; }
+.ql-now { font-size: 15px; font-weight: 700; color: #f1d98f; margin: 2px 0 4px; }
+.ql-why { font-size: 13px; opacity: .85; margin-bottom: 4px; }
+.ql-steps { list-style: none; margin: 0 0 4px; padding: 0; font-size: 13px; line-height: 1.35; }
+.ql-steps li.done { opacity: .55; text-decoration: line-through; } .ql-steps li.now { font-weight: 700; } .ql-steps li.later { opacity: .75; }
+.ql-rew { font-size: 13px; margin: 2px 0 4px; }
+.ql-map { min-height: 44px; border-radius: 10px; border: 1px solid #c4a15a; background: rgba(196,161,90,.25); color: inherit; font: 600 14px Outfit, system-ui, sans-serif; padding: 4px 14px; }
+.ql-ahead { font-size: 13px; opacity: .7; margin: 6px 2px; }
+.ql-done summary, .ql-recap summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.ql-recap p { margin: 2px 0; font-size: 13px; }
 .q1-ch-ico { flex: none; width: 24px; text-align: center; font-size: 16px; }
 .q1-ch b { display: block; font-size: 15px; }
 .q1-ch small { display: block; font-size: 13px; opacity: .85; line-height: 1.3; }

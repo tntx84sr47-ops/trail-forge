@@ -57,23 +57,23 @@ test('G68: RU journal Diary/Chapters/Trophies copy', async () => {
     return { diary, ch, tr };
   });
   rec('Дневник', /Дневник/.test(tabs.diary), tabs.diary);
-  rec('Главы', /Главы/.test(tabs.ch), tabs.ch);
+  rec('Квесты', /Квесты/.test(tabs.ch), tabs.ch);
   rec('Трофеи', /Трофеи/.test(tabs.tr), tabs.tr);
 
   await tap(cdp, await centerOf(page, '#q1-tabs [data-q1tab="chapters"]'), 80);
   await page.waitForTimeout(500);
   const chapters = await page.evaluate(() => {
     const list = document.getElementById('q1-chapters');
-    const texts = [...(list?.querySelectorAll('.q1-ch') ?? [])].slice(0, 8).map((e) => e.textContent ?? '');
+    const texts = [...(list?.querySelectorAll('.q1-ch') ?? [])].slice(0, 12).map((e) => e.textContent ?? '');
     const done = texts.some((t) => /пройдено/.test(t));
-    const locked = texts.some((t) => /закрыто/.test(t));
+    const locked = /Впереди ещё/.test(list?.textContent ?? '');
     const chapterWord = texts.some((t) => /Глава|Пролог/.test(t));
     return { n: list?.querySelectorAll('.q1-ch').length ?? 0, done, locked, chapterWord, sample: texts[0] ?? '' };
   });
-  rec('chapters listed', chapters.n >= 10, String(chapters.n));
+  rec('quests listed (open + done)', chapters.n >= 2, String(chapters.n));
   rec('Глава/Пролог', chapters.chapterWord, chapters.sample);
   rec('пройдено', chapters.done);
-  rec('закрыто', chapters.locked);
+  rec('Впереди ещё (locked only counted)', chapters.locked);
   await page.screenshot({ path: 'docs/shots/g68/956x440-ru-journal-chapters.png' });
 
   await tap(cdp, await centerOf(page, '#q1-tabs [data-q1tab="trophies"]'), 80);

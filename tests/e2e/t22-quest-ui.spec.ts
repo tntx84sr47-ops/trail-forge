@@ -144,7 +144,8 @@ test('T-22: chapter 3 by signals -> scene cards -> chapter 4 pin; Chapters tab i
   await page.waitForSelector('#q1-tabs', { timeout: 10_000 });
   const diaryRows = await page.locator('.pn-scroll > ul li').count();
   await tapSel(page, cdp, '[data-q1tab="chapters"]');
-  await expect(page.locator('#q1-chapters .q1-ch')).toHaveCount(19);
+  // Q-B: open quests as cards, finished ones folded, locked ones only counted (no spoilers)
+  await expect(page.locator('#q1-chapters .ql-ahead')).toBeVisible();
   await expect(page.locator('#q1-chapters .q1-ch[data-quest="ch3_shrine"]')).toHaveClass(/done/);
   await expect(page.locator('#q1-chapters .q1-ch[data-quest="ch4_thorn"]')).toHaveClass(/active/);
   await page.screenshot({ path: 'docs/shots/t22-journal-chapters-956x440.png' });
