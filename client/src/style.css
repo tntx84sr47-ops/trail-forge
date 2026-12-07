@@ -2035,6 +2035,9 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .fps-big small { display: block; font-size: 12px; color: #e8f4dc; }
 .fps-big[data-level="ok"] { color: #ffd76a; border-color: #d9a932; }
 .fps-big[data-level="bad"] { color: #ff9a8a; border-color: #d9503a; }
+.fps-big small.bud { color: #c8f0a8; } /* LEAD G3 */
+.fps-big[data-budget="warn"] small.bud { color: #ffd76a; }
+.fps-big[data-budget="over"] small.bud { color: #ff9a8a; }
 .net-banner.solo { pointer-events: auto; min-height: 44px; display: flex; align-items: center; font-size: 15px; background: rgba(120, 40, 20, .92); color: #fff; border-color: #ff9a6a; cursor: pointer; }
 /* G587: phone — solo net banner thumb-tall */
 @media (max-width: 420px) {

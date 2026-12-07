@@ -2,6 +2,8 @@ import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { installQaTester } from './qa-tester.ts';
 import { exchangeOf } from '@shared/market.ts';
+import { judgePerf } from '@shared/perf-budget.ts'; // ==== LEAD G3 ====
+import { deviceTier } from '../combat/device-tier.ts'; // ==== LEAD G3 ====
 import {
   clampToMinimapEdge,
   packDestGuide,
@@ -3779,6 +3781,14 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       fpsBig.innerHTML = `<b>${r.now}</b> FPS<small>10 s: avg ${r.avg10} · min ${r.min10}<br>total: avg ${r.avgAll} · min ${r.minAll}</small>`;
     },
     setPerf(stats) {
+      // ==== LEAD G3 begin ==== phone-tier budget line under the ?fps=1 meter (lite = touch-only phone)
+      if (fpsBigOn && stats) {
+        const v = judgePerf(deviceTier(), { fps: stats.fps, drawCalls: stats.drawCalls, triangles: stats.triangles });
+        fpsBig.dataset.budget = v.level;
+        fpsBig.insertAdjacentHTML('beforeend', `<small class="bud">${v.line}${v.over.length ? ' · OVER ' + v.over.join(', ') : ''}</small>`);
+        (window as unknown as { __tfPerfVerdict: unknown }).__tfPerfVerdict = v;
+      }
+      // ==== LEAD G3 end ====
       if (!perfEnabled || !stats) {
         perfHud.hidden = true;
         return;

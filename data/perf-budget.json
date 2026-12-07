@@ -1,0 +1,5 @@
+{
+  "_doc": "LEAD G3 phone-tier frame budget, the client counterpart of server/world/room-budgets.json. lite = touch-only phone (deviceTier() === 'lite'), full = mouse/gamepad device. drawCalls/triangles are renderer.info.render per frame, fps is the 10 s average from the ?fps=1 meter. Starting values: docs/perf.json measured 136 draws / 130k tris at camp ('drawCalls <= 150 at camp high'). warn = 85 % of the limit. Raise a number only on purpose, with the reason in the PR.",
+  "lite": { "drawCalls": 150, "triangles": 200000, "minFps": 30 },
+  "full": { "drawCalls": 300, "triangles": 600000, "minFps": 50 }
+}
