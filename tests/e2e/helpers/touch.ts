@@ -57,3 +57,24 @@ export async function centerOf(page: Page, selector: string): Promise<Pt> {
   if (!r) throw new Error('no element ' + selector);
   return r;
 }
+
+/** The element a real finger would hit at the centre of `selector` (topmost element there), or why it is not the selector. */
+export async function hitCheck(page: Page, selector: string): Promise<{ ok: boolean; pt: Pt; hit: string }> {
+  return page.evaluate((s) => {
+    const el = document.querySelector(s) as HTMLElement | null;
+    if (!el) return { ok: false, pt: { x: 0, y: 0 }, hit: 'no element ' + s };
+    const b = el.getBoundingClientRect();
+    const pt = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    const top = document.elementFromPoint(pt.x, pt.y) as HTMLElement | null;
+    const name = top ? `${top.tagName.toLowerCase()}${top.id ? '#' + top.id : ''}${top.className && typeof top.className === 'string' ? '.' + top.className.trim().split(/\s+/).join('.') : ''}` : 'nothing';
+    return { ok: !!top && (top === el || el.contains(top)), pt, hit: name };
+  }, selector);
+}
+
+/** LEAD G4: a real touch on `selector`, but only after checking that the element is what the finger lands on.
+ *  A covered button fails with the name of what covers it, instead of a silent miss (see the fire2 and q1-skip bugs). */
+export async function tapExactly(page: Page, cdp: CDPSession, selector: string, holdMs = 60): Promise<void> {
+  const r = await hitCheck(page, selector);
+  if (!r.ok) throw new Error(`tapExactly: ${selector} is covered by ${r.hit} at ${Math.round(r.pt.x)},${Math.round(r.pt.y)}`);
+  await tap(cdp, r.pt, holdMs);
+}

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { launch, tap, touch, centerOf } from './helpers/touch';
+import { launch, tap, touch, centerOf, tapExactly } from './helpers/touch';
 
 /**
  * T-29 smoke suite (956x440, real CDP touches). Each test guards one owner-reported regression:
@@ -127,7 +127,7 @@ test('T29-aim: ranged tool hides hints, centre dot sits at 50%/50%, fire hits a 
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return !!hit && (hit === f || f.contains(hit));
   }, null, { timeout: 5_000 });
-  await tap(cdp, await centerOf(page, '[data-btn="fire"]'));
+  await tapExactly(page, cdp, '[data-btn="fire"]');
   await page.waitForFunction((s0) => (window as unknown as { __tf: TF }).__tf.state.captureScore > s0, placed.score0, { timeout: 30_000 });
   await browser.close();
 });
@@ -221,7 +221,7 @@ test('T29-tap-outside: craft, bag and pause close by a real tap on the world', a
     ['bag', 'inventory'],
     ['menu', 'pause'],
   ] as const) {
-    await tap(cdp, await centerOf(page, `[data-act="${btn}"]`));
+    await tapExactly(page, cdp, `[data-act="${btn}"]`);
     await page.waitForFunction((p) => (window as unknown as { __tf: TF }).__tf.state.panel === p, panel, { timeout: 5000 });
     // a world point outside the window: left edge, clear of HUD buttons
     const pt = await page.evaluate(() => {
@@ -271,7 +271,7 @@ test('T29-build-names: the build panel shows translated names in RU and EN', asy
   check(first, isRu);
   await page.screenshot({ path: `docs/shots/t29-build-${isRu ? 'ru' : 'en'}-956x440.png` });
   await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: null }));
-  await tap(cdp, await centerOf(page, '[data-act="lang"]'));
+  await tapExactly(page, cdp, '[data-act="lang"]');
   await page.waitForTimeout(400);
   await open();
   const second = await names();
