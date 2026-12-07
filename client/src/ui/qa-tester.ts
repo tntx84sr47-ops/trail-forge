@@ -7,6 +7,7 @@
 import { buildReportCode, captureCanvasShot, copyText, downloadBlob, getErrorLogText } from '../bug-report';
 import { getLocale } from '../i18n';
 import type { Game } from '@shared/index.ts';
+import { installQaSend } from './qa-send.ts'; // ==== LIVEOPS ==== QA-INBOX-1
 
 type Snap = { t: number; id: string; x: number; y: number; z: number; anim: string; task: string; target: string | null; workT: number | null; role: string };
 type Flag = { t: number; kind: 'teleport' | 'air-work'; id: string; detail: string };
@@ -151,7 +152,9 @@ export function installQaTester(parent: HTMLElement, game: Game, info: { sha: st
     }
   });
   btn.addEventListener('click', () => (ov.hidden ? open() : close()));
+  const qaSendOff = installQaSend(btn, ov, { game, info, text: (n) => buildText(n), cats: () => [...picked], toast }); // ==== LIVEOPS ==== QA-INBOX-1: «Send to the studio»
   return () => {
+    qaSendOff(); // ==== LIVEOPS ==== QA-INBOX-1
     window.clearInterval(timer);
     btn.remove();
     ov.remove();

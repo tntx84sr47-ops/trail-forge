@@ -28,3 +28,7 @@ server/dist
 docs/load/shots/
 .cache/
 client/dist-maps/
+
+# QA-INBOX-1: owner QA reports pulled by `npm run qa:pull` stay local (family phones; quote what you need in a PR)
+docs/qa/inbox/*
+!docs/qa/inbox/README.md

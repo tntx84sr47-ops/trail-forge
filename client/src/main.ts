@@ -106,6 +106,7 @@ import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 
 import { BoatView } from './render/world2/boats-mesh'; // ==== WORLD ==== WQ3 B1
 import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
 import { RoadsideView } from './render/world2/roadside-mesh'; import { mountRoadsideUi } from './ui/panels/roadside-ui'; // ==== WORLD ==== WQ4 A2
+import { FindsView } from './render/world2/finds-mesh'; import { mountFindsUi } from './ui/panels/finds-ui'; // ==== WORLD ==== T-33 T33a region finds
 import { TravellerView } from './render/world2/travellers-mesh'; import { mountTravellerUi } from './ui/panels/traveller-ui'; // ==== WORLD ==== WQ4 A3, A4
 import { PastureView } from './render/world2/pasture-mesh'; // ==== WORLD ==== W5a pasture fences
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
@@ -413,6 +414,7 @@ const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unk
 const boatView = new BoatView(); scene.add(boatView.group); (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
 const boatUi = mountBoatUi(uiRoot, () => game); // ==== WORLD ==== WQ3 B1 boat chips
 const roadsideView = new RoadsideView(); scene.add(roadsideView.group); (window as unknown as { __tfRoadside?: unknown }).__tfRoadside = roadsideView.stats; const roadsideUi = mountRoadsideUi(uiRoot, () => game); // ==== WORLD ==== WQ4 A2
+const findsView = new FindsView(); scene.add(findsView.group); (window as unknown as { __tfFinds?: unknown }).__tfFinds = findsView.stats; const findsUi = mountFindsUi(uiRoot, () => game); // ==== WORLD ==== T-33 T33a
 const travellerView = new TravellerView(); scene.add(travellerView.group); (window as unknown as { __tfTravel?: unknown }).__tfTravel = travellerView.stats; const travellerUi = mountTravellerUi(uiRoot, () => game); // ==== WORLD ==== WQ4 A3, A4
 const pastureView = new PastureView(); scene.add(pastureView.group); (window as unknown as { __tfPasture?: unknown }).__tfPasture = pastureView.stats; // ==== WORLD ==== W5a
 const rockBurst = new RockBurst(); scene.add(rockBurst.group); (window as unknown as { __tfRockBurst?: unknown }).__tfRockBurst = rockBurst.stats; // ==== WORLD ==== W-C3b
@@ -1570,6 +1572,7 @@ function frame(now: number) {
   horseRopes.update(game.state); // ==== WORLD ==== WQ3 H5a lead ropes
   boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
   roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
+  findsView.update(game); findsUi.update(game); // ==== WORLD ==== T-33 T33a region finds
   travellerView.update(game, dt); travellerUi.update(game); // ==== WORLD ==== WQ4 A3 road travellers, A4 talk
   pastureView.update(game); // ==== WORLD ==== W5a pasture fences
   strips.update(dt);

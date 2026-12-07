@@ -22,6 +22,7 @@ import { nearResources } from './world/resource-index.ts';
 import { GRADE_EFFECT, sgSpec, type Grade } from './quality.ts';
 import { isDurable, itemMax } from './repair.ts';
 import type { GameEvent, GameState, InvStack } from './types.ts';
+import { offeredHere } from './combat/crossbow.ts'; // ==== COMBAT ==== K15
 
 export type LoadoutSlot = 'main' | 'ranged' | 'tool1' | 'tool2' | 'off' | 'ammo';
 /** Display order (also the order of the typed slots in the panel). */
@@ -110,6 +111,7 @@ export function candidates(state: GameState, slot: LoadoutSlot): Cand[] {
   for (const id of HOTBAR_TOOLS) if (slotOf(id) === slot) out.push(candOf(state, slot, null, id));
   for (const r of state.inventory) {
     if (slotOf(r.id) !== slot || !isHandTool(r.id) || r.qty <= 0) continue;
+    if (!offeredHere(state, r.id)) continue; // ==== COMBAT ==== K15 a gentle world never offers a crossbow (LEAD asked: every weapon list)
     if (r.uid === undefined) {
       if (seenPlain.has(r.id)) continue; // a plain row is one candidate however many units it holds
       seenPlain.add(r.id);

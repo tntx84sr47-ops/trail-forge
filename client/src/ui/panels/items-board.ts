@@ -1,0 +1,305 @@
+/**
+ * ITEMS I-F2 — «📋 Производство / Production»: every workshop of the world on one sheet (shared/production-board.ts).
+ * Opens from any element with `data-items-board` (the Workshops and My storage headers). Tabs Mine / Here / All; a «best
+ * job now» card (where to make it and where it sells best); per workshop: crew, tools, food, storage, my jobs with why
+ * they are slow, my box, its blockers with the fix the game already has, and what each recipe earns. Actions run the
+ * existing commands (claim, repair, smith, cancel) and only where you stand (the server checks); far workshops get a
+ * compass guide. Kid mode: my jobs and boxes as big tiles, no prices. Rendering only: the server decides.
+ */
+import type { Game } from '@shared/types.ts';
+import { productionBoard, type BoardSite, type ProductionBoard, type BoardRecipe, type BoardJob } from '@shared/production-board.ts';
+import { villageMarket } from '@shared/market.ts';
+import { plainTotal } from '@shared/inventory.ts';
+import { gi } from '../gicon';
+import { ensureItemsCss } from './items-art.ts';
+import { dur } from './items-storage.ts';
+import { L, esc, nameOf, txId } from './text.ts';
+
+export const KINDS: Record<string, [string, string, string]> = {
+  sawmill: ['🪚', 'Лесопилка', 'Sawmill'],
+  tannery: ['🟫', 'Дубильня', 'Tannery'],
+  ropewalk: ['🪢', 'Канатная', 'Ropewalk'],
+  weaver: ['🧵', 'Ткацкая', 'Weaver'],
+  kiln: ['🔥', 'Углежогная печь', 'Charcoal kiln'],
+  mill: ['🌾', 'Мельница', 'Mill'],
+  bakery: ['🍞', 'Пекарня', 'Bakery'],
+  smelter: ['⚒️', 'Плавильня', 'Smelter'],
+  brickworks: ['🧱', 'Кирпичный двор', 'Brickworks'],
+  forge: ['🔨', 'Кузница', 'Forge'],
+};
+const kindName = (k: string): string => (KINDS[k] ? L(KINDS[k]![1], KINDS[k]![2]) : k);
+
+const CSS = `
+#tf-prod[hidden] { display: none !important; }
+#tf-prod { z-index: 61; }
+#tf-prod .tf-site-head .bd-tab { min-height: 40px; padding: 2px 12px; border-radius: 10px; border: 1px solid #8fb5d9; background: #2b4a66; color: #f1f6fb; font: 600 13px Outfit, system-ui, sans-serif; }
+#tf-prod .tf-site-head .bd-tab.on { background: #c4a15a; border-color: #e6c46e; color: #1b160a; }
+#tf-prod .tf-site-head .bd-tabs { display: inline-flex; gap: 4px; margin-right: auto; }
+#tf-prod .bd-best { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; margin-bottom: 6px; border-radius: 10px; background: rgba(243,210,122,.12); border: 1px solid rgba(243,210,122,.45); font-size: 14px; }
+#tf-prod .bd-best b { color: #f3d27a; }
+#tf-prod .bd-s { padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 6px; font-size: 14px; line-height: 1.35; }
+#tf-prod .bd-s.near { border: 1px solid #9ec27a; }
+#tf-prod .bd-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#tf-prod .bd-h b { font-size: 15px; }
+#tf-prod .bd-h small { opacity: .75; }
+#tf-prod .bd-h .bd-go { margin-left: auto; }
+#tf-prod .bd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 3px 0; }
+#tf-prod .bd-chips span { padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 13px; }
+#tf-prod .bd-chips span.bad { background: rgba(255,120,100,.18); color: #ffb0a2; }
+#tf-prod .bd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 3px 0; }
+#tf-prod .bd-row.bad { color: #ffb0a2; }
+#tf-prod .bd-row i { font-style: normal; opacity: .75; }
+#tf-prod .bd-bar { display: inline-block; width: 72px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; vertical-align: middle; }
+#tf-prod .bd-bar > span { display: block; height: 100%; background: #9ec27a; }
+#tf-prod button.bd-b { min-height: 40px; padding: 2px 12px; border-radius: 8px; border: 1px solid #e8bd68; background: rgba(232,189,104,.14); color: var(--ink, #eef3ea); font: 600 13px Outfit, system-ui, sans-serif; }
+#tf-prod button.bd-b:disabled { opacity: .5; }
+#tf-prod button.bd-b.go { border-color: #8fb5d9; background: #2b4a66; }
+#tf-prod .bd-rec { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 3px 0; font-size: 13px; }
+#tf-prod .bd-rec span.up { color: #b9e08f; }
+#tf-prod .bd-rec span.down { color: #ffb0a2; opacity: .9; }
+#tf-prod .bd-kid { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+#tf-prod .bd-kid > span { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 76px; min-height: 76px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.1); font-size: 15px; font-weight: 700; }
+#tf-prod .bd-kid > span .gi, #tf-prod .bd-kid > span img { width: 36px; height: 36px; font-size: 32px; }
+#tf-prod.kid button.bd-b { min-height: 64px; min-width: 140px; font-size: 20px; border-radius: 16px; }
+`;
+
+export type BoardTab = 'mine' | 'here' | 'all';
+export interface BoardHooks {
+  /** Open the Workshops sheet on this site (only for a workshop you stand at; not the sawmill, it has its own panel). */
+  openSite?(site: string): boolean;
+  /** Compass guide chip to a village (items-guide.ts, shared with the Workshops sheet). */
+  guide?(v: string, label: () => string): void;
+}
+
+const vName = (g: Game, v: string): string => {
+  const n = villageMarket(g.state, v)?.name as { ru: string; en: string } | undefined;
+  return n ? L(n.ru, n.en) : v;
+};
+const signed = (n: number): string => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
+
+/** Which sites a tab shows: mine = my jobs / my box; here = workshops of the village I stand in; all = every workshop. */
+export function sitesFor(b: ProductionBoard, tab: BoardTab): BoardSite[] {
+  if (tab === 'mine') return b.sites.filter((s) => s.mine.length || Object.keys(s.box).length);
+  if (tab === 'here') return b.sites.filter((s) => s.near);
+  return b.sites;
+}
+/** The tab a fresh sheet opens on: mine when I have anything running or waiting, else here, else all. */
+export function defaultTab(b: ProductionBoard): BoardTab {
+  if (sitesFor(b, 'mine').length) return 'mine';
+  if (sitesFor(b, 'here').length) return 'here';
+  return 'all';
+}
+
+const WHY: Record<string, [string, string]> = {
+  queue: ['в очереди', 'queued'],
+  nocrew: ['ждёт свободных людей', 'waiting for a free worker'],
+  full: ['склад полон', 'storage full'],
+  tools: ['медленно: инструмент изношен', 'slow: tools worn'],
+  hungry: ['медленно: деревня голодает', 'slow: the village is hungry'],
+};
+
+function jobHtml(j: BoardJob, near: boolean): string {
+  const pct = j.units ? Math.round((100 * j.done) / j.units) : 0;
+  const why = j.why ? ` · <i>${L(WHY[j.why]![0], WHY[j.why]![1])}</i>` : ` · ${L('в работе', 'working')}`;
+  const cancel = near ? ` <button type="button" class="bd-b" data-bd="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : '';
+  return `<div class="bd-row${j.why === 'full' || j.why === 'nocrew' ? ' bad' : ''}" data-bd-job="${esc(j.id)}" data-why="${j.why ?? ''}">${gi(j.output)} <span class="bd-bar"><span style="width:${pct}%"></span></span> <b>${j.done}/${j.units}</b> ${esc(nameOf(j.output))} · ~${dur(j.eta)}${why}${cancel}</div>`;
+}
+
+function recHtml(g: Game, r: BoardRecipe): string {
+  if (r.net === null) return '';
+  const at = r.sellAt ? vName(g, r.sellAt) : '';
+  const dem = r.demand && r.demand.qty > 0 ? ` · ${L('спрос', 'bids')} ${r.demand.qty}×${r.demand.best}` : '';
+  return `<span class="${r.net > 0 ? 'up' : 'down'}" data-bd-rec="${esc(r.recipe)}" data-net="${r.net}">${gi(r.output)} ${esc(nameOf(r.output))} → ${esc(at)} ${r.est ? '≈' : ''}${r.price} · <b>${signed(r.net)}</b>/${L('шт', 'unit')}${dem}</span>`;
+}
+
+/** Priced recipes one by one; the unpriced ones (not exchange goods) folded into one quiet line. */
+function recsHtml(g: Game, rs: BoardRecipe[]): string {
+  const priced = rs.filter((r) => r.net !== null).map((r) => recHtml(g, r));
+  const flat = rs.filter((r) => r.net === null);
+  const rest = flat.length
+    ? `<span data-bd-unpriced="${flat.length}">${flat.map((r) => `${gi(r.output)} ${esc(nameOf(r.output))}`).join(', ')} <i>— ${L('не торгуется на бирже', 'not exchange goods')}</i></span>`
+    : '';
+  return priced.join('') + rest;
+}
+
+function blockersHtml(g: Game, s: BoardSite): string {
+  const out: string[] = [];
+  for (const b of s.blockers) {
+    if (b.blocker === 'tools') {
+      const cost = Object.entries(b.repair ?? {});
+      const have = cost.every(([k, n]) => plainTotal(g.state.inventory, k as never) >= n);
+      const btns = s.near
+        ? ` <button type="button" class="bd-b" data-bd="fix" data-site="${esc(s.site)}" ${have ? '' : 'disabled'}>🔧 ${cost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}</button>` +
+          (b.smith ? ` <button type="button" class="bd-b" data-bd="smith" data-site="${esc(s.site)}" ${g.state.coins >= b.smith ? '' : 'disabled'}>⚒ ${L('Кузнец', 'Smith')}: 🪙 ${b.smith}</button>` : '')
+        : ` <i>${L('почини на месте', 'repair it there')}</i>`;
+      out.push(`<div class="bd-row bad" data-bd-block="tools">🛠 ${L('Инструмент', 'Tools')} ${s.tools}% · ×${s.speed}${btns}</div>`);
+    } else if (b.blocker === 'hungry') {
+      out.push(`<div class="bd-row bad" data-bd-block="hungry">🍞 ${L('В деревне нет еды — продай ей еду на рынке', 'The village is out of food — sell it food at its market')}</div>`);
+    } else if (b.blocker === 'full') {
+      const mine = Object.keys(s.box).length > 0;
+      out.push(
+        `<div class="bd-row bad" data-bd-block="full">📦 ${L('Склад полон', 'Storage full')} ${s.stored}/${s.outCap}${mine ? ` · ${L('забери свой ящик', 'claim your box')}` : ` · ${L('ждёт, пока заберут', 'waits for owners to claim')}`}</div>`,
+      );
+    } else if (b.blocker === 'nocrew') {
+      out.push(`<div class="bd-row bad" data-bd-block="nocrew">👷 ${L('Все люди заняты — работа подождёт', 'Everyone is busy — the work waits')}</div>`);
+    } else if (b.blocker === 'queue' && s.mine.some((j) => j.why === 'queue')) {
+      out.push(`<div class="bd-row" data-bd-block="queue">⏳ ${L('Место освободится через', 'A slot frees in')} ~${dur(b.wait ?? 0)}</div>`);
+    }
+  }
+  return out.join('');
+}
+
+function siteHtml(g: Game, s: BoardSite): string {
+  const where = s.near ? `🏠 ${L('здесь', 'here')}` : s.dist !== null ? `🚶 ${s.dist} ${L('м', 'm')}` : '';
+  const go = s.near
+    ? !s.site.startsWith('sawmill:')
+      ? `<button type="button" class="bd-b go bd-go" data-bd="open" data-site="${esc(s.site)}">${L('Открыть', 'Open')}</button>`
+      : ''
+    : `<button type="button" class="bd-b go bd-go" data-bd="guide" data-site="${esc(s.site)}">➜ ${L('Путь', 'Route')}</button>`;
+  const bad = (k: string) => (s.blockers.some((b) => b.blocker === k) ? ' class="bad"' : '');
+  const chips = `<div class="bd-chips"><span${bad('nocrew')}>👷 ${s.crew ? `${s.busy}/${s.slots}` : L('нет людей', 'no crew')}</span><span${bad('tools')}>🛠 ${s.tools}%</span><span${bad('hungry')}>🍞 ${s.fed ? L('сыты', 'fed') : L('голод', 'hungry')}</span><span${bad('full')}>📦 ${s.stored}/${s.outCap}</span>${s.jobs > s.busy ? `<span>⏳ ${s.jobs - s.busy}</span>` : ''}</div>`;
+  const box = Object.entries(s.box);
+  const boxRow = box.length
+    ? `<div class="bd-row" data-bd-box="${esc(s.site)}">📦 ${box.map(([k, n]) => `${gi(k)} ${esc(nameOf(k))} ×${n}`).join(' · ')}${s.near ? ` <button type="button" class="bd-b" data-bd="claim" data-site="${esc(s.site)}">${L('Забрать', 'Claim')}</button>` : ''}</div>`
+    : '';
+  return `<div class="bd-s${s.near ? ' near' : ''}" data-bd-site="${esc(s.site)}">
+    <div class="bd-h">${KINDS[s.kind]?.[0] ?? '🏭'} <b>${esc(kindName(s.kind))}</b> <small>${esc(vName(g, s.v))} · ${where}</small>${go}</div>
+    ${chips}${blockersHtml(g, s)}${s.mine.map((j) => jobHtml(j, s.near)).join('')}${boxRow}
+    <div class="bd-rec">${recsHtml(g, s.recipes)}</div>
+  </div>`;
+}
+
+function kidHtml(g: Game, b: ProductionBoard): string {
+  const mine = sitesFor(b, 'mine');
+  if (!mine.length) return `<p class="tf-site-muted">${L('Мастерские пока ничего для тебя не делают.', 'No workshop is making anything for you yet.')}</p>`;
+  return mine
+    .map((s) => {
+      const tiles = [
+        ...s.mine.map((j) => `<span data-bd-job="${esc(j.id)}">${gi(j.output)}<b>${j.done}/${j.units}</b><small>⏳</small></span>`),
+        ...Object.entries(s.box).map(([k, n]) => `<span>${gi(k)}<b>×${n}</b><small>✅</small></span>`),
+      ].join('');
+      const take = s.near && Object.keys(s.box).length ? `<button type="button" class="bd-b" data-bd="claim" data-site="${esc(s.site)}">✋ ${L('Забрать', 'Take')}</button>` : '';
+      return `<div class="bd-s${s.near ? ' near' : ''}" data-bd-site="${esc(s.site)}"><div class="bd-h">${KINDS[s.kind]?.[0] ?? '🏭'} <b>${esc(kindName(s.kind))}</b> <small>${esc(vName(g, s.v))}${s.near ? ' 🏠' : ''}</small>${take}</div><div class="bd-kid">${tiles}</div></div>`;
+    })
+    .join('');
+}
+
+export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardHooks = {}): { update(g: Game): void; open(tab?: BoardTab): void } {
+  ensureItemsCss('items-board-css', CSS);
+  const sheet = document.createElement('div');
+  sheet.id = 'tf-prod';
+  sheet.className = 'tf-site';
+  sheet.hidden = true;
+  sheet.setAttribute('role', 'dialog');
+  root.append(sheet);
+  let tab: BoardTab | null = null;
+  let sig = '';
+  let tick = 0;
+  let shownTab: BoardTab | null = null;
+
+  const open = (t?: BoardTab) => {
+    tab = t ?? null;
+    sheet.hidden = false;
+    sig = '';
+    render(getGame());
+  };
+  // open from anywhere (Workshops / My storage headers carry data-items-board)
+  document.addEventListener('click', (ev) => {
+    const el = (ev.target as HTMLElement | null)?.closest?.('[data-items-board]') as HTMLElement | null;
+    if (!el) return;
+    const t = el.dataset.itemsBoard;
+    open(t === 'mine' || t === 'here' || t === 'all' ? t : undefined);
+  });
+  // a running job changes the sheet every second; a re-render between finger down and up would eat the tap
+  let holdUntil = 0;
+  const hold = () => (holdUntil = performance.now() + 700);
+  sheet.addEventListener('pointerdown', hold);
+  sheet.addEventListener('touchstart', hold, { passive: true });
+  sheet.addEventListener('click', (ev) => {
+    holdUntil = 0;
+    const el = (ev.target as HTMLElement).closest('[data-bd]') as HTMLElement | null;
+    if (!el) return;
+    const g = getGame();
+    const act = el.dataset.bd!;
+    const site = el.dataset.site ?? '';
+    const tx = txId(g.state.activeId);
+    if (act === 'x') {
+      sheet.hidden = true;
+      return;
+    }
+    if (act === 'tab') tab = (el.dataset.id as BoardTab) || 'all';
+    else if (act === 'claim') g.command({ type: 'jobClaim', site, txId: tx } as never);
+    else if (act === 'claimAll') {
+      const b = productionBoard(g.state, g.state.activeId);
+      for (const c of b.claims[el.dataset.v ?? ''] ?? []) g.command({ ...c, txId: txId(g.state.activeId) } as never);
+    } else if (act === 'fix') g.command({ type: 'siteRepair', site, txId: tx } as never);
+    else if (act === 'smith') g.command({ type: 'siteRepair', site, by: 'smith', txId: tx } as never);
+    else if (act === 'cancel') g.command({ type: 'jobCancel', id: el.dataset.id, txId: tx } as never);
+    else if (act === 'open') {
+      if (hooks.openSite?.(site)) sheet.hidden = true;
+      return;
+    } else if (act === 'guide') {
+      const [k, v] = site.split(':') as [string, string];
+      hooks.guide?.(v, () => `${KINDS[k]?.[0] ?? '🏭'} ${kindName(k)} · ${vName(getGame(), v)}`);
+      sheet.hidden = true;
+      return;
+    }
+    sig = '';
+    render(g);
+  });
+
+  function render(g: Game): void {
+    const b = productionBoard(g.state, g.state.activeId);
+    const kid = !!g.state.childMode;
+    const t = tab ?? defaultTab(b);
+    const next = JSON.stringify([b, t, kid, L('ru', 'en'), g.state.coins]);
+    if (next === sig) return;
+    sig = next;
+    sheet.classList.toggle('kid', kid);
+    const here = b.sites.find((s) => s.near)?.v;
+    const claimHere = here ? (b.claims[here] ?? []) : [];
+    const tabs = (['mine', 'here', 'all'] as const)
+      .map((id) => `<button type="button" class="bd-tab${id === t ? ' on' : ''}" data-bd="tab" data-id="${id}">${id === 'mine' ? L('Мои', 'Mine') : id === 'here' ? L('Здесь', 'Here') : L('Все', 'All')} ${sitesFor(b, id).length}</button>`)
+      .join('');
+    const best = b.bestHere ?? b.best;
+    const bestCard =
+      !kid && best
+        ? `<div class="bd-best" data-bd-best="${esc(best.site)}">💡 ${L('Выгоднее всего сейчас', 'Best job now')}: ${KINDS[best.site.split(':')[0]!]?.[0] ?? '🏭'} <b>${esc(kindName(best.site.split(':')[0]!))}</b> (${esc(vName(g, best.v))}) → ${gi(best.output)} ${esc(nameOf(best.output))} → ${L('продать', 'sell')}: ${esc(best.sellAt ? vName(g, best.sellAt) : '')} · <b>${signed(best.net)}</b> ${L('монет за шт', 'coins a unit')}${best.near ? '' : ` · ${L('везти самому или обозом', 'carry it yourself or by freight')}`} ${
+            best.near
+              ? best.site.startsWith('sawmill:')
+                ? ''
+                : `<button type="button" class="bd-b go" data-bd="open" data-site="${esc(best.site)}">${L('Открыть', 'Open')}</button>`
+              : `<button type="button" class="bd-b go" data-bd="guide" data-site="${esc(best.site)}">➜ ${L('Путь', 'Route')}</button>`
+          }</div>`
+        : '';
+    const list = sitesFor(b, t);
+    const body = kid
+      ? kidHtml(g, b)
+      : list.length
+        ? list.map((s) => siteHtml(g, s)).join('')
+        : `<p class="tf-site-muted">${t === 'mine' ? L('Пока ни одна мастерская ничего для тебя не делает. Открой «Все», чтобы выбрать.', 'No workshop is working for you yet. Open «All» to pick one.') : L('Ты не в деревне с мастерскими.', 'You are not in a village with workshops.')}</p>`;
+    const keep = (sheet.querySelector('.tf-site-scroll') as HTMLElement | null)?.scrollTop ?? 0; // a running job re-renders every second: keep the scroll
+    sheet.innerHTML = `
+      <div class="tf-site-head">
+        <h3>📋 ${L('Производство', 'Production')}</h3>
+        ${kid ? '' : `<span class="bd-tabs">${tabs}</span>`}
+        <span data-bd-totals="1">⚙️ ${b.totals.jobs}${b.totals.blocked ? ` · ⚠ ${b.totals.blocked}` : ''} · 📦 ${b.totals.waiting}</span>
+        <button type="button" class="tf-site-x" data-bd="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
+      </div>
+      <div class="tf-site-scroll">${bestCard}${body}</div>
+      ${claimHere.length ? `<div class="tf-site-foot"><button type="button" class="tf-site-go claim" data-bd="claimAll" data-v="${esc(here!)}">${L('Забрать всё здесь', 'Claim all here')} (${claimHere.length})</button></div>` : ''}`;
+    const sc = sheet.querySelector('.tf-site-scroll') as HTMLElement | null;
+    if (sc && keep && t === shownTab) sc.scrollTop = keep;
+    shownTab = t;
+  }
+
+  return {
+    open,
+    update(g: Game) {
+      if (sheet.hidden) return;
+      if (tick++ % 10) return; // a read over every workshop of the world: 6 times a second is plenty
+      if (performance.now() < holdUntil) return;
+      render(g);
+    },
+  };
+}

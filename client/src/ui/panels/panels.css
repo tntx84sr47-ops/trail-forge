@@ -2356,3 +2356,26 @@ html[data-input="pad"] #padHint.on { display: block; }
 #hud.left-hand > .orb.fire2 { left: auto; right: calc(env(safe-area-inset-right) + 24px); }
 #hud > .orb.fire2 { pointer-events: auto; } /* ==== COMBAT ==== K1: fire2 sits outside .combat, so it inherited #hud's pointer-events:none and a touch fell through to the stick zone */
 #hud.panel-open > .orb.fire2 { opacity: .35; pointer-events: none; }
+
+/* ==== LEAD ==== main/pause menu as grouped icon tiles (owner 2026-12-07: "how many buttons is that") */
+.menu.paused .menu-card.framed .pn-scroll { display: flex; flex-direction: column; position: relative; }
+.menu.paused .pn-scroll > p:not(.ver-line) { display: none; }
+.menu.paused .pn-scroll > .ver-line { order: 99; margin: 10px 0 2px; font-size: 11px; opacity: .6; text-align: center; }
+.mn-jump { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; padding: 4px 0 6px; background: #0b110d; }
+.mn-jump .mn-chip { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.mn-sec h4 { margin: 8px 2px 4px; font: 700 12px Outfit, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #d9bd7c; }
+.mn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.menu-card .mn-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 4px; text-align: center; line-height: 1.15; }
+.mn-ico { font-size: 22px; line-height: 1; }
+.mn-lab { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.menu-card .mn-grid button.menu-together { border-color: #7dba6a; }
+/* wide pause menu in landscape: 5 tiles per row, header compact, so the whole menu is about one and a half screens */
+@media (min-width: 700px) and (orientation: landscape) {
+  .menu.paused .menu-card.framed { width: min(760px, calc(100vw - 24px)); }
+  .menu.paused .mn-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .menu.paused .menu-card .mn-grid button { min-height: 54px; }
+  .menu.paused .menu-card.framed .pn-head h1 { font-size: 20px; }
+}
+/* the pause menu is a modal screen: the HUD (bars, chips, top buttons) is hidden behind it so the card can use the whole landscape width */
+#hud.pause-open > *:not(#panel):not(#menu):not(#rotateGate):not(.look-pad):not(.stick-zone) { visibility: hidden !important; pointer-events: none !important; }
+#hud.pause-open .topbar, #hud.pause-open .top-actions, #hud.pause-open .top-actions * { visibility: hidden !important; pointer-events: none !important; }

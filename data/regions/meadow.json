@@ -1,0 +1,377 @@
+{
+  "version": 2,
+  "id": "meadow",
+  "centre": [
+    -245,
+    190
+  ],
+  "village": "meadow",
+  "identity": "Ветер, широкое небо, поля, лошади, мельница и жизнь деревни от утра до праздника.",
+  "en": "Wind, wide sky, fields, horses, a mill and village life from morning to festival.",
+  "ru": "Ветер, широкое небо, поля, лошади, мельница и жизнь деревни от утра до праздника.",
+  "cover": [
+    "grass",
+    "dry_grass",
+    "wildflower",
+    "field_stubble"
+  ],
+  "trees": [
+    "oak",
+    "birch",
+    "windbreak"
+  ],
+  "props": [
+    "haystack",
+    "fence",
+    "water_trough",
+    "windmill",
+    "market_awning"
+  ],
+  "bed": [
+    "wind",
+    "birds",
+    "cicadas"
+  ],
+  "music": "music-pad-warm",
+  "weather": {
+    "clear": 67,
+    "rain": 19,
+    "storm": 8,
+    "fog": 6
+  },
+  "fauna": {
+    "day": [
+      "deer",
+      "rabbit",
+      "bird",
+      "elk"
+    ],
+    "night": [
+      "fox",
+      "rabbit"
+    ]
+  },
+  "resources": [
+    "fiber",
+    "tree",
+    "stone"
+  ],
+  "views": [
+    "hedgerow opens to windmill",
+    "hay hill reveals distant heart grove"
+  ],
+  "landmark": "windmill on hay hill",
+  "safe": "pasture and family fair",
+  "styles": [
+    "white_farm",
+    "red_barn",
+    "wattle_cottage"
+  ],
+  "assetStatus": "Building kit IDs checked against T-31 delivered manifest; ground cover/tree/prop labels remain art semantics until mapped to verified asset paths. No scene spawn is enabled by this file.",
+  "spawnPolicy": {
+    "safeZoneExclude": true,
+    "bossArenaExclude": true,
+    "waterAndSlopeValidation": true,
+    "nightHostileOnlyOutsideSafeZone": true,
+    "protectedPhotoOnly": []
+  },
+  "discoveries": [
+    {
+      "id": "greta_paddock",
+      "x": -312,
+      "z": 180,
+      "radius": 8,
+      "ru": "Понаблюдай, как Грета успокаивает табун.",
+      "en": "Watch Greta settle the herd.",
+      "action": "vignette",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "wildflower_strip",
+      "x": -160,
+      "z": 110,
+      "radius": 8,
+      "ru": "Заметь, как цветы меняются вдоль края поля.",
+      "en": "Notice the changing flowers along the field edge.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "windmill_view",
+      "x": -345,
+      "z": 250,
+      "radius": 8,
+      "ru": "На холме ветер первым приводит мельницу в движение.",
+      "en": "The hilltop wind reaches the mill first.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "hay_bales",
+      "x": -375,
+      "z": 150,
+      "radius": 8,
+      "ru": "Под стогом прячется зайчик; не спугни его.",
+      "en": "A rabbit hides beneath the hay; let it stay.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "butterfly_hollow",
+      "x": -100,
+      "z": 355,
+      "radius": 8,
+      "ru": "В солнечной ложбине кружатся бабочки.",
+      "en": "Butterflies circle in the sunny hollow.",
+      "action": "observe",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "sunset_rock",
+      "x": -500,
+      "z": 225,
+      "radius": 8,
+      "ru": "С тёплого камня лучше всего виден закат над полями.",
+      "en": "This warm rock overlooks the sunset across the fields.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "old_gatepost",
+      "x": -465,
+      "z": 345,
+      "radius": 8,
+      "ru": "Старая калитка всё ещё помнит дорогу к ярмарке.",
+      "en": "The old gate still remembers the road to the fair.",
+      "action": "inspect",
+      "claimPolicy": "once_per_world",
+      "reward": [
+        {
+          "id": "wood",
+          "qty": 1
+        }
+      ],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "moon_picnic",
+      "x": -145,
+      "z": 475,
+      "radius": 8,
+      "ru": "На этой поляне можно устроить маленький семейный пикник.",
+      "en": "This clearing is a place for a small family picnic.",
+      "action": "rest",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": null
+    },
+    {
+      "id": "glade_memory",
+      "x": -10,
+      "z": 500,
+      "radius": 8,
+      "ru": "Вспомни пройденный путь, глядя на свет между деревьями.",
+      "en": "Remember the journey while watching the light between the trees.",
+      "action": "photo",
+      "claimPolicy": "once_per_world",
+      "reward": [],
+      "placement": "survey_before_activation",
+      "chapter": 16
+    }
+  ],
+  "status": "review_candidate",
+  "market": {
+    "source": "data/villages.json + data/economy.json + shared/market.ts; advisory, never override live stock or quotes",
+    "stock": {
+      "wood": {
+        "baseValue": 1,
+        "stockMultiplier": 0.5,
+        "role": "deficit"
+      },
+      "stone": {
+        "baseValue": 1.2,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "fiber": {
+        "baseValue": 0.9,
+        "stockMultiplier": 1,
+        "role": "normal"
+      },
+      "food": {
+        "baseValue": 1.5,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "hide": {
+        "baseValue": 2,
+        "stockMultiplier": 2.5,
+        "role": "specialty"
+      },
+      "tools": {
+        "baseValue": 6,
+        "stockMultiplier": 0.5,
+        "role": "deficit"
+      },
+      "goods": {
+        "baseValue": 4,
+        "stockMultiplier": 1,
+        "role": "normal"
+      }
+    },
+    "craftSpecialties": [
+      "flour"
+    ],
+    "craftInputs": [],
+    "specialties": [
+      "food",
+      "hide"
+    ],
+    "deficits": [
+      "wood",
+      "tools"
+    ]
+  },
+  "coverPalette": [
+    {
+      "id": "grass",
+      "color": "#7f9857",
+      "weight": 40
+    },
+    {
+      "id": "dry_grass",
+      "color": "#b2a66b",
+      "weight": 30
+    },
+    {
+      "id": "wildflower",
+      "color": "#c4a078",
+      "weight": 20
+    },
+    {
+      "id": "field_stubble",
+      "color": "#b39c66",
+      "weight": 10
+    }
+  ],
+  "faunaWeights": {
+    "day": [
+      {
+        "id": "deer",
+        "weight": 4,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "rabbit",
+        "weight": 3,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "bird",
+        "weight": 2,
+        "habitat": "air_or_perch",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "elk",
+        "weight": 1,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      }
+    ],
+    "night": [
+      {
+        "id": "fox",
+        "weight": 2,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      },
+      {
+        "id": "rabbit",
+        "weight": 1,
+        "habitat": "land",
+        "protected": false,
+        "photoOnly": false
+      }
+    ]
+  },
+  "resourceWeights": [
+    {
+      "id": "fiber",
+      "weight": 35
+    },
+    {
+      "id": "tree",
+      "weight": 45
+    },
+    {
+      "id": "stone",
+      "weight": 20
+    }
+  ],
+  "buildingKits": {
+    "dependency": "T-31 world-kits candidate (merge first)",
+    "ids": [
+      "meadow:white_farm:house",
+      "meadow:white_farm:barn",
+      "meadow:white_farm:mill",
+      "meadow:white_farm:forge",
+      "meadow:white_farm:dock",
+      "meadow:white_farm:watchtower",
+      "meadow:white_farm:shrine",
+      "meadow:red_barn:house",
+      "meadow:red_barn:barn",
+      "meadow:red_barn:mill",
+      "meadow:red_barn:forge",
+      "meadow:red_barn:dock",
+      "meadow:red_barn:watchtower",
+      "meadow:red_barn:shrine",
+      "meadow:wattle_cottage:house",
+      "meadow:wattle_cottage:barn",
+      "meadow:wattle_cottage:mill",
+      "meadow:wattle_cottage:forge",
+      "meadow:wattle_cottage:dock",
+      "meadow:wattle_cottage:watchtower",
+      "meadow:wattle_cottage:shrine"
+    ],
+    "styleIds": [
+      "white_farm",
+      "red_barn",
+      "wattle_cottage"
+    ]
+  },
+  "budgets": {
+    "maxNearStaticKitInstances": 18,
+    "maxNearKitTriangles": 30000,
+    "maxCosmeticPropsPer128mCell": 24,
+    "maxVisualFaunaPer128mCell": 12,
+    "notes": "proposed renderer budgets, not authoritative spawn cap; measure on phone, do not multiply every cell by these caps"
+  }
+}
