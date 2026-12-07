@@ -3,6 +3,7 @@ import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 import { lightningEnvelope } from './lightning-model.ts';
 import { rainWetTarget, wetApproach } from './wetness-model.ts';
+import { stepWeatherEnvelope, type WeatherEnvelope } from './gfx/weather-envelope';
 
 export { lightningEnvelope } from './lightning-model.ts';
 
@@ -64,6 +65,7 @@ export class WeatherFx {
     uDay: fx.day,
   };
   private lightningT = 99;
+  private front: WeatherEnvelope = {rain:0,cloud:0,fog:0,wind:0};
 
   /** Start a lightning flash now (call from the game's `lightning` fx event, the same one the thunder sound uses). */
   strike() {
@@ -115,8 +117,8 @@ export class WeatherFx {
   }
 
   update(dt: number, weather: string, cam: THREE.Vector3, wind: number, rainbowT = 0, streaks = 520) {
-    const rainTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.65 : 0;
-    fx.rain.value += (rainTarget - fx.rain.value) * Math.min(1, dt * 1.5);
+    stepWeatherEnvelope(this.front, weather, dt);
+    fx.rain.value = this.front.rain;
     // G167: soak fast, dry slow; fog leaves dew; see wetness-model.ts
     fx.wet.value = wetApproach(fx.wet.value, rainWetTarget(weather), dt);
     this.lightningT += dt;
@@ -131,11 +133,11 @@ export class WeatherFx {
       const u = this.rainU;
       u.uCam.value.copy(cam);
       u.uTime.value = fx.time.value;
-      u.uSpeed.value = weather === 'storm' ? 30 : 20;
-      u.uRain.value = Math.min(1, fx.rain.value / 0.65) * (weather === 'storm' ? 1 : 0.85);
-      const lean = (0.12 + Math.max(0, wind) * 0.35 + (weather === 'storm' ? 0.25 : 0)) * windU.str.value * 1.6;
+      u.uSpeed.value = 20 + 10 * this.front.wind;
+      u.uRain.value = this.front.rain;
+      const lean = (0.12 + Math.max(0, wind) * 0.35 + .25 * this.front.wind) * windU.str.value * 1.6;
       u.uLean.value.set(windU.dir.value.x * lean, windU.dir.value.y * lean);
-      u.uLen.value = weather === 'storm' ? 1.9 : 1.3;
+      u.uLen.value = 1.3 + .6 * this.front.wind;
       (this.rain.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.min(MAX_STREAKS, streaks);
     }
   }
