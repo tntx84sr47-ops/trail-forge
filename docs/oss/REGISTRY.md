@@ -189,3 +189,4 @@
 | 2026-12-07 | WORLD | WQ4 A9 traveller lanterns (night props) | none: three.js MeshStandardMaterial emissive; no light, no library | MIT (three) | 0 | READ | considered a PointLight per lantern; rejected for phone cost |
 | 2026-12-07 | ITEMS | I-E1 horseshoes (forge recipe for WORLD H6c horse shoeing) | none: one data recipe + hand-drawn 64px SVG icon, no library | — | 0 | READ | no dependency |
 | 2026-12-07 | WORLD | WQ3 H8 cart towing (trailer kinematics) | none: single-axle trailer follow (axle pulled along the shaft toward the hitch), textbook kinematics in a few lines | n/a | 0 | READ | physics engine joints (Jolt via shared/physics) considered: overkill for a kinematic cart on the host |
+| 2026-12-07 | ITEMS | I-E2 melee role in the tool sheet | none: reads COMBAT weapon-roles.ts meleeRoleOf, two UI lines | — | 0 | READ | no dependency |
