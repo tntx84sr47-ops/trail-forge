@@ -63,7 +63,7 @@ test('G27: all windows on phone viewports', async () => {
           const vis = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
           const panel = (document.querySelector('#panel:not([hidden])') ?? document.querySelector('#menu:not([hidden])') ?? document.querySelector('.dlg:not([hidden])')) as HTMLElement | null;
           const pr = panel?.getBoundingClientRect();
-          const closers = [...document.querySelectorAll('.pn-x, .cm-close, [data-hdone], .dlg-x, #bResume')].filter(vis);
+          const closers = [...document.querySelectorAll('.pn-x, .cm-close, [data-hdone], .dlg-x, #panel [data-x], #menu [data-x], #bResume')].filter(vis);
           const c = closers[0]?.getBoundingClientRect();
           const feet = [...document.querySelectorAll('.pn-foot button, .dlg-foot button, .hp-foot button, #bResume')].filter(vis).map((e) => e.getBoundingClientRect());
           return {
@@ -86,7 +86,8 @@ test('G27: all windows on phone viewports', async () => {
           rec('window inside viewport', geo.panel.l >= -1 && geo.panel.t >= -1 && geo.panel.r <= geo.vw + 1 && geo.panel.b <= geo.vh + 1, JSON.stringify(geo.panel));
           rec('no horizontal clipping', geo.hz <= 1, `scrollW-clientW=${geo.hz}`);
         } else rec('window container found', false, 'no #panel/#menu/.dlg visible');
-        rec('close control on screen', !!geo.closer && geo.closer.t >= 0 && geo.closer.b <= geo.vh && geo.closer.r <= geo.vw && geo.closer.l >= 0, JSON.stringify(geo.closer));
+        // LEAD: 'menu' is the title menu (save export / load / Enter frontier): it has no close control by design, Enter frontier leaves it
+        if (id !== 'menu') rec('close control on screen', !!geo.closer && geo.closer.t >= 0 && geo.closer.b <= geo.vh && geo.closer.r <= geo.vw && geo.closer.l >= 0, JSON.stringify(geo.closer));
         if (geo.feetBottom != null) rec('footer inside viewport', geo.feetBottom <= geo.vh + 1, `bottom=${Math.round(geo.feetBottom)} vh=${geo.vh}`);
         const sc = await page.evaluate(() => {
           const panel = (document.querySelector('#panel:not([hidden])') ?? document.querySelector('#menu:not([hidden])') ?? document.querySelector('.dlg:not([hidden])')) as HTMLElement | null;
@@ -112,18 +113,19 @@ test('G27: all windows on phone viewports', async () => {
         }
         await page.screenshot({ path: `docs/shots/g27/${SUF}${tag}-${lg}-${id}.png` });
         const closeSel = await page.evaluate(() => {
-          const e = [...document.querySelectorAll('.pn-x, .cm-close, [data-hdone], .dlg-x, #bResume')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+          const e = [...document.querySelectorAll('.pn-x, .cm-close, [data-hdone], .dlg-x, #panel [data-x], #menu [data-x], #bResume')].find((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
           if (!e) return null;
           e.setAttribute('data-g27-close', '1');
           return '[data-g27-close]';
         });
-        if (!closeSel) { rec('has a close control', false); continue; }
+        if (!closeSel) { if (id !== 'menu') rec('has a close control', false); continue; }
         const hit = await page.evaluate((s) => {
           const el = document.querySelector(s) as HTMLElement; const r = el.getBoundingClientRect();
           const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          return !!t && (t === el || el.contains(t));
+          const nm = (e: Element | null) => (e ? `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).split(' ')[0]}"${(e.textContent ?? '').trim().slice(0, 10)}"` : 'nothing');
+          return { ok: !!t && (t === el || el.contains(t)), note: `close=${nm(el)} top=${nm(t)}` };
         }, closeSel);
-        rec('close topmost at centre', hit);
+        rec('close topmost at centre', hit.ok, hit.note);
         await tap(cdp, await centerOf(page, closeSel), 70);
         await page.waitForTimeout(400);
         const after = await page.evaluate(() => (window as any).__tf.state.panel);
