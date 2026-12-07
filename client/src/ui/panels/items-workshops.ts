@@ -47,7 +47,7 @@ export function shopsNear(g: Game): string[] {
 
 const WS_CSS = `
 #tf-workshop .tf-ws-hubs { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; }
-#tf-workshop .tf-ws-hubs button, #tf-workshop .tf-ws-go { min-height: 36px; padding: 2px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 600 13px Outfit, system-ui, sans-serif; }
+#tf-workshop .tf-ws-hubs button, #tf-workshop .tf-ws-go { min-height: 40px; padding: 2px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: var(--btn, #2b3a2e); color: var(--ink, #eef3ea); font: 600 13px Outfit, system-ui, sans-serif; }
 #tf-workshop .tf-ws-hubs button.on { background: rgba(158,194,122,.35); border-color: #9ec27a; }
 #tf-workshop .tf-ws-go { border-color: #f3d27a; color: #f3d27a; }
 `;
@@ -222,6 +222,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
         ${near.length > 1 ? `<div class="tf-site-units" data-ws-tabs="1">${tabs}</div>` : ''}
         ${recs.length > 1 ? `<div class="tf-site-units" data-ws-recipes="1">${recs.map((id) => { const r = RECIPES.find((x) => x.id === id); return r ? `<button type="button" class="${id === rid ? 'on' : ''}" data-ws="rec" data-id="${esc(id)}">${gi(r.output)} ${esc(nameOf(r.output))}</button>` : ''; }).join('')}</div>` : ''}
         <p class="tf-site-muted" data-ws-recipe="1">${recipe} · ${L('плата деревне', 'wage to the village')} ${site.wagePerUnit}/${L('шт', 'unit')}</p>
+        ${worthLine}${hintLine}
         <h4>${L('Бригада', 'Crew')}</h4>
         ${crew}
         <h4>${L('Очередь', 'Queue')}</h4>
@@ -232,7 +233,6 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       <div class="tf-site-foot">
         <div class="tf-site-units">${[1, 5, 10].map((n) => `<button type="button" class="${units === n ? 'on' : ''}" data-ws="u" data-n="${n}">×${n}</button>`).join('')}</div>
         <p class="tf-site-muted" data-ws-quote="1">${quote}</p>
-        ${worthLine}${hintLine}
         <button type="button" class="tf-site-go" data-ws="start" ${q.ok ? '' : 'disabled'}>${L('Начать', 'Start')} ×${units}</button>
         <button type="button" class="tf-site-go claim" data-ws="claim" ${boxN <= 0 ? 'disabled' : ''}>${L('Забрать', 'Claim')}</button>
       </div>`;
