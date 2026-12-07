@@ -61,6 +61,7 @@ test('G1: the O1 story card also waits while Fire is held', async () => {
   const { browser, page } = await launch({ width: 956, height: 440 });
   await page.waitForFunction(() => !!(window as unknown as W).__tf?.state?.quests, null, { timeout: 60_000 });
   await page.waitForTimeout(1500);
+  await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click()); // cards also wait for the first-play tutorial hint
   const shown = () => page.evaluate(() => !(document.getElementById('storyCard') as HTMLElement).hidden);
   await page.evaluate(() => {
     const tf = (window as unknown as { __tf: { state: any; command: (c: unknown) => void } }).__tf;
@@ -90,6 +91,7 @@ test('cards: a toast never covers an open story card (956x440)', async () => {
   const { browser, page } = await launch({ width: 956, height: 440 });
   await page.waitForFunction(() => !!(window as unknown as W).__tf?.state?.quests, null, { timeout: 60_000 });
   await page.waitForTimeout(1500);
+  await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click()); // cards also wait for the first-play tutorial hint
   await page.evaluate(() => {
     const s = (window as unknown as { __tf: { state: any } }).__tf.state;
     s.quests.scenes.length = 0;
