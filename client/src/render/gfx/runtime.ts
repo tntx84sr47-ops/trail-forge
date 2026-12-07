@@ -5,7 +5,7 @@ import type { SkyRig } from '../sky';
 import type { Q } from '../quality';
 import {applyWind} from '../wind';
 import {setGrassArt} from './grass-shape';
-import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarget,PostGuard} from './model';
+import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,PostGuard} from './model';
 
 const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
@@ -110,7 +110,7 @@ export class GraphicsArt {
   if(this.ambient)this.ambient.intensity=(1-night)*t.dayAmbient+night*.19;
   if(this.fill)this.fill.intensity=(1-night)*t.dayFill+night*.18;
   c.renderer.toneMappingExposure=t.dayExposure*(1+(t.nightExposureMultiplier-1)*night);
-  if(c.scene.fog instanceof THREE.FogExp2)c.scene.fog.density=fogTarget(c.game.state.weather,day>.05&&day<.35?1:0);
+  // Preserve the continuous weather fog already computed by the frame loop.
   const tier=q+':'+soft;
   if(this.lastTier!==tier){this.lastTier=tier;const v=shadowSettings(q,soft),s=c.sky.sun.shadow,cam=s.camera;
    if(s.mapSize.x!==v.size){s.map?.dispose();s.map=null;s.mapSize.set(v.size,v.size);}
