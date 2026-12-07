@@ -41,3 +41,7 @@ A queue of tasks = do them in order, one REPLY per task, do not wait for a new m
 
 ## Quick HUD / phone-layout check (LEAD, 2026-12-07)
 `cd client && npm run dev` (port 4851), then `npm run test:e2e:hud` from the repo root: HUD buttons topmost + no overlap (3 phone sizes x both hands), left Fire, Adam carry fit, solo world without the companion, and the T29 smoke. Run it in every PR that touches `client/src/ui/**`, `style.css` or `panels.css`. Emulated (SwiftShader), not a real phone.
+
+## Suggestions board (owner 2026-12-07) — nothing is lost, work by priority
+Every `Suggestions:` item from HANDOFF / inbox / visual docs is archived in `docs/suggestions/archive.tsv` (append-only, CI-guarded) and merged into `docs/suggestions/map.tsv` with priority, lane and status. Read `docs/suggestions/BOARD.md`.
+When you have no queued task: take your lane's **P0** row, then the top **P1** row. Claim / finish by appending a line to `docs/suggestions/status.tsv` (`claimed` → `done` with the PR, or `rejected` with a reason), run `npm run suggestions`, commit the board in your PR. Owner questions (`ASK`) go to LEAD, who brings them to Viktor in small batches.
