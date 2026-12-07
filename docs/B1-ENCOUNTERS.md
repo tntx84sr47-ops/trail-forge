@@ -19,35 +19,35 @@ encounter winding up or striking in the same tick. "Waited" = time some creature
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | mist_wisp 🌙 | F | 5 | dissolve×5 | 15.3 s | cone 7 | 6 | 0 | flee, dissolve | 1 | 7.5 s | 0 |
 |  | H | 5 | dissolve×5 | 5.7 s | cone 8 | 8 | 0 | flee, dissolve | 2 | — | 0 / 0 |
-| shadow_leaper 🌙 | F | 2 | dissolve×2 | 12.3 s | cone 5 | 4 | 0 | flee, dissolve | 2 | — | 0 |
-|  | H | 2 | dissolve×2 | 1.9 s | cone 6 | 5 | 0 | flee | 1 | — | 0 / 0 |
+| shadow_leaper 🌙 | F | 2 | dissolve×2 | 12.3 s | cone 7 | 6 | 0 | flee, dissolve | 2 | — | 0 |
+|  | H | 2 | dissolve×2 | 1.9 s | cone 10 | 10 | 0 | flee | 2 | — | 0 / 0 |
 | light_eater | F | 1 | dissolve | 1.6 s | cone 5 | 4 | 0 | — | 1 | — | 0 |
 |  | H | 1 | dissolve | 1.9 s | cone 6 | 6 | 0 | — | 1 | — | 0 / 0 |
-| murk_slug | F | 3 | dissolve×3 | 1.7 s | — | 0 | 0 | flee, dissolve | 0 | — | 0 |
-|  | H | 3 | dissolve×3 | 1.3 s | — | 0 | 0 | flee, dissolve | 0 | — | 0 / 0 |
+| murk_slug 🌙 | F | 3 | dissolve×3 | 21.3 s | circle 4 | 3 | 0 | flee, dissolve | 1 | 3.6 s | 0 |
+|  | H | 3 | dissolve×3 | 2.5 s | circle 4 | 4 | 0 | flee, dissolve | 1 | — | 6 / 0 |
 | murk_guardian | F | 1 | dissolve | 13.8 s | circle 4 | 3 | 0 | — | 1 | — | 0 |
 |  | H | 1 | dissolve | 8.3 s | circle 5 | 4 | 0 | — | 1 | — | 0 / 0 |
-| murk_swarm 🌙 | F | 1 | dissolve | 0.1 s | circle 6 | 5 | 0 | dissolve | 1 | — | 0 |
+| murk_swarm 🌙 | F | 1 | dissolve | 10.8 s | circle 6 | 5 | 0 | dissolve | 1 | — | 0 |
 |  | H | 1 | dissolve | 0.7 s | circle 10 | 10 | 0 | — | 1 | — | 0 / 0 |
-| touched_wolf | F | 4 | calmed×4 | 22.8 s | cone 6 | 6 | 0 | flee | 1 | 6.7 s | 0 |
-|  | H | 4 | calmed×4 | 8.3 s | cone 17 | 12 | 0 | flee | 2 | — | 36 / 0 |
-| touched_boar | F | 1 | calmed | 1.6 s | cone 3 | 3 | 0 | flee | 1 | — | 0 |
-|  | H | 1 | calmed | 2.5 s | cone 3 | 3 | 0 | flee | 1 | — | 0 / 0 |
+| touched_wolf | F | 4 | calmed×4 | 22.8 s | cone 6 | 6 | 0 | flee | 1 | 9.7 s | 0 |
+|  | H | 4 | calmed×4 | 9.5 s | cone 17 | 12 | 0 | flee | 2 | — | 48 / 0 |
+| touched_boar | F | 1 | calmed | 1.6 s | cone 4 | 4 | 0 | — | 1 | — | 0 |
+|  | H | 1 | calmed | 2.5 s | cone 5 | 5 | 0 | — | 1 | — | 0 / 0 |
 | touched_raven | F | 3 | calmed×3 | 10.8 s | cone 3 | 3 | 0 | flee | 1 | 1.3 s | 0 |
 |  | H | 3 | calmed×3 | 1.3 s | cone 3 | 3 | 0 | flee | 2 | — | 0 / 0 |
 | touched_raccoon 🌙 | F | 2 | calmed×2 | 1.6 s | cone 2 | 2 | 0 | flee | 1 | — | 0 |
 |  | H | 2 | calmed×2 | 1.9 s | cone 2 | 2 | 0 | flee | 1 | — | 0 / 0 |
-| touched_pike | F | 1 | calmed | 0.1 s | strip 1 | 1 | 0 | — | 1 | — | 0 |
+| touched_pike | F | 1 | calmed | 1.6 s | strip 1 | 1 | 0 | — | 1 | — | 0 |
 |  | H | 1 | calmed | 1.3 s | strip 1 | 1 | 0 | — | 1 | — | 0 / 0 |
 | touched_gator | F | 1 | calmed | 10.8 s | cone 4 | 4 | 0 | — | 1 | — | 0 |
 |  | H | 1 | calmed | 4.4 s | cone 5 | 5 | 1 | — | 1 | — | 0 / 0 |
-| touched_eel | F | 1 | calmed | 0.1 s | circle 3 | 3 | 0 | — | 1 | — | 0 |
+| touched_eel | F | 1 | calmed | 1.6 s | circle 3 | 3 | 0 | — | 1 | — | 0 |
 |  | H | 1 | calmed | 1.3 s | circle 3 | 3 | 0 | — | 1 | — | 0 / 0 |
-| cave_bat | F | 6 | calmed×6 | 18.3 s | cone 9 | 8 | 0 | flee, calmed | 1 | 10.8 s | 0 |
-|  | H | 6 | calmed×6 | 3.8 s | cone 22 | 20 | 0 | flee | 2 | 3.1 s | 3 / 0 |
+| cave_bat 🌙 | F | 6 | calmed×6 | 18.3 s | cone 9 | 8 | 0 | flee, calmed | 1 | 9.2 s | 0 |
+|  | H | 6 | calmed×6 | 3.8 s | cone 20 | 18 | 0 | flee | 2 | 2.8 s | 3 / 0 |
 | ore_beetle | F | 3 | calmed×3 | 21.3 s | cone 7 | 6 | 0 | flee | 1 | 8.0 s | 0 |
-|  | H | 3 | calmed×3 | 5.1 s | cone 14 | 14 | 0 | flee | 2 | 1.4 s | 14 / 0 |
-| murk_mole | F | 1 | calmed | 0.1 s | cone 4 | 4 | 0 | — | 1 | — | 0 |
+|  | H | 3 | calmed×3 | 5.1 s | cone 14 | 14 | 0 | flee | 2 | 1.3 s | 14 / 0 |
+| murk_mole 🌙 | F | 1 | calmed | 1.6 s | cone 4 | 4 | 0 | — | 1 | — | 0 |
 |  | H | 1 | calmed | 1.3 s | cone 5 | 5 | 0 | — | 1 | — | 0 / 0 |
 | harvestman_spider | F | 2 | calmed×2 | 1.6 s | cone 7 | 6 | 0 | flee, calmed | 1 | 4.5 s | 0 |
 |  | H | 2 | calmed×2 | 1.9 s | cone 11 | 11 | 0 | flee | 2 | — | 0 / 0 |

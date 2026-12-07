@@ -160,6 +160,7 @@
    "id": "murk_swarm",
    "kind": "murk",
    "calm": 30,
+   "netHold": 0.25,
    "hp": 20,
    "walk": 2.2,
    "run": 4.0,
@@ -314,7 +315,7 @@
   {
    "id": "touched_pike",
    "kind": "touched",
-   "calm": 45,
+   "calm": 70,
    "hp": 45,
    "walk": 1.5,
    "run": 6.5,
@@ -373,7 +374,7 @@
   {
    "id": "touched_eel",
    "kind": "touched",
-   "calm": 45,
+   "calm": 70,
    "hp": 40,
    "walk": 1.6,
    "run": 5.0,
@@ -463,7 +464,7 @@
   {
    "id": "murk_mole",
    "kind": "cave",
-   "calm": 45,
+   "calm": 70,
    "hp": 50,
    "walk": 0.8,
    "run": 2.0,
