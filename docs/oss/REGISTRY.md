@@ -203,3 +203,4 @@
 | 2026-12-07 | COMBAT | K8c crossbow fire path | none: our own C-B3 closed-form ballistics + ranged.ts gate | n/a | 0 | READ | no game-crossbow library worth a dependency; ballistics npm packages are firearm-oriented (REJECT under the no-gunpowder rule, as in C-B3) |
 | 2026-12-07 | WORLD | W8b e2e audit (physics/NPC libs) | — (no physics or NPC library touched by the fixes; cannon-es/rapier/yuka rows already in the registry) | — | 0 | READ | audit only: nothing new to adopt |
 | 2026-12-07 | WORLD | W8c hero physics test | Jolt CharacterVirtual (already adopted) | MIT | 0 | READ | slide along walls is Jolt's design; test fixed, no new lib |
+| 2026-12-07 | ITEMS | I-E5 crossbow item + recipe | none: data + hand-drawn SVG, COMBAT K8c fires it | — | 0 | READ | no dependency |

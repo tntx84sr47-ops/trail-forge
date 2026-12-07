@@ -7,7 +7,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 
 ## Audit
 
-- recipes craftable from the starter bag: 58 of 58
+- recipes craftable from the starter bag: 59 of 59
 - unreachable recipes: none
 - unobtainable ingredients: none
 - dead ends: none
@@ -47,6 +47,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | charcoal | start | craft_charcoal (2 wood → 2; campfire) | craft_ingot |
 | cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_sleeping_bag, craft_tent, craft_canvas, craft_horse_blanket |
 | cloth_hat | start | craft_cloth_hat (4 fiber → 1; none) | — |
+| crossbow | furnace | craft_crossbow (2 plank + 1 iron_rod + 1 strap + 2 thread → 1; workbench) | own use |
 | feed | start | craft_feed (2 fiber + 1 vegetables → 4; none) | horses (feed) |
 | fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_bow, craft_blunt_arrow, craft_arrow, craft_seed, craft_farm_plot, craft_hay, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit, craft_thread |
 | field_hat | workbench | craft_field_hat (1 canvas + 1 thread → 1; none) | — |
@@ -59,7 +60,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | horse_blanket | workbench | craft_horse_blanket (4 cloth + 3 thread + 2 strap → 1; workbench) | — |
 | horseshoe | furnace | craft_horseshoe (1 ingot → 4; furnace) | shoeing your horse — horseCare {op:'shoe'} takes 4 (WORLD WQ3 H6c, shared/world/horse-care.ts) |
 | ingot | furnace | craft_ingot (2 scrap + 1 charcoal → 1; furnace) | craft_door_lock, craft_workbench_2, craft_rivet, craft_horseshoe, craft_iron_rod, craft_iron_sheet |
-| iron_rod | furnace | craft_iron_rod (1 ingot → 2; furnace) | craft_pack_saddle, tool level 3/4/5 |
+| iron_rod | furnace | craft_iron_rod (1 ingot → 2; furnace) | craft_crossbow, craft_pack_saddle, tool level 3/4/5 |
 | iron_sheet | furnace | craft_iron_sheet (2 ingot → 1; furnace) | tool level 4/5 |
 | jerky | start | craft_jerky (2 meat → 2; campfire) | own use |
 | lasso | workbench | craft_lasso (2 rope + 1 leather → 1; workbench) | own use |
@@ -68,7 +69,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | meat | start | raw | craft_jerky |
 | pack_saddle | furnace | craft_pack_saddle (4 plank + 4 strap + 2 canvas + 6 rivet + 1 iron_rod → 1; workbench) | — |
 | pick | workbench | craft_pick (3 wood + 5 scrap → 1; workbench) | own use |
-| plank | start | craft_plank (1 wood → 2; none) | craft_hammer, craft_farm_plot, craft_trade_pack, craft_tent, craft_workbench, craft_cabin, craft_door_lock, craft_crate, craft_workbench_2, craft_pack_saddle, tool level 3 |
+| plank | start | craft_plank (1 wood → 2; none) | craft_crossbow, craft_hammer, craft_farm_plot, craft_trade_pack, craft_tent, craft_workbench, craft_cabin, craft_door_lock, craft_crate, craft_workbench_2, craft_pack_saddle, tool level 3 |
 | ranger_bag | workbench | craft_ranger_bag (4 hide + 6 fiber → 1; workbench) | — |
 | repair_kit | start | craft_repair_kit (3 fiber + 1 scrap → 1; none) | repair |
 | resin | start | craft_resin (2 wood → 1; campfire) | craft_waxed_leather, craft_canvas, tool level 3/5 |
@@ -79,8 +80,8 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | seed_fiber | start | craft_seed (2 fiber → 3; none) | farm plots (sow) |
 | sling | workbench | craft_sling (1 rope + 1 leather → 1; workbench) | own use |
 | stone | start | raw | craft_brick, craft_arrow, craft_hammer, craft_campfire, craft_furnace, craft_workbench_2, tool level 2/3 |
-| strap | workbench | craft_strap (1 leather → 3; workbench) | craft_waxed_boots, craft_canvas_coat, craft_canvas_pack, craft_pack_saddle, craft_horse_blanket, tool level 3/4 |
-| thread | start | craft_thread (2 fiber → 3; none) | craft_waxed_boots, craft_canvas_coat, craft_field_hat, craft_work_gloves, craft_canvas_pack, craft_horse_blanket |
+| strap | workbench | craft_strap (1 leather → 3; workbench) | craft_crossbow, craft_waxed_boots, craft_canvas_coat, craft_canvas_pack, craft_pack_saddle, craft_horse_blanket, tool level 3/4 |
+| thread | start | craft_thread (2 fiber → 3; none) | craft_crossbow, craft_waxed_boots, craft_canvas_coat, craft_field_hat, craft_work_gloves, craft_canvas_pack, craft_horse_blanket |
 | trade_pack | workbench | craft_trade_pack (4 plank + 2 rope + 1 leather → 1; workbench) | trade runs (deliver for coins) |
 | trail_boots | start | craft_trail_boots (2 hide + 1 scrap → 1; none) | — |
 | vegetables | start | raw | craft_feed |

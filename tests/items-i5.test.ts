@@ -22,6 +22,7 @@ const IQ2_GEAR: Record<string, number> = { waxed_boots: 140, canvas_coat: 120, f
 const IQ3_TACK: Record<string, number> = { pack_saddle: 160, horse_blanket: 120 };
 /** I-D3b: the bow became a graded, repairable instance (COMBAT heldGradeMul already reads its grade). Sling stays plain. */
 const ID3_RANGED: Record<string, number> = { bow: 100, sling: 100 }; // ==== COMBAT ==== K9 graded sling (ITEMS I-D3b invitation)
+const ID3_RANGED: Record<string, number> = { bow: 100, crossbow: 120 }; // I-E5: the crossbow (COMBAT K8c) is graded like the bow
 
 describe('I5 quality catalog (data-driven)', () => {
   it('validator: every quality entry is sane, craftable, durable, single-stack and never a firearm', () => {
@@ -47,7 +48,7 @@ describe('I5 quality catalog (data-driven)', () => {
 
   it('old behaviour pinned: base durability and the tier cap of every recipe are unchanged', () => {
     const old = (id: string) => (id === 'saddle' ? 150 : 100);
-    for (const id of Object.keys(ITEMS)) if (isDurable(id)) expect(baseDurability(id), id).toBe(IQ2_GEAR[id] ?? IQ3_TACK[id] ?? old(id));
+    for (const id of Object.keys(ITEMS)) if (isDurable(id)) expect(baseDurability(id), id).toBe(IQ2_GEAR[id] ?? IQ3_TACK[id] ?? ID3_RANGED[id] ?? old(id));
     const g = createGame({ seed: 3 });
     for (const r of RECIPES) {
       const tier = craftMastery(g.state, r).tier;
