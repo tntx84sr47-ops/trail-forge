@@ -3,6 +3,7 @@
  * spring basin with water or a plank bench. Built once per world (v2 only) from the same pure placement the rules use.
  */
 import * as THREE from 'three';
+import { mergeStaticProp } from './static-merge';
 import type { Game } from '@shared/types.ts';
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { roadsideSights } from '@shared/world/roadside.ts';
@@ -75,6 +76,7 @@ export class RoadsideView {
         }
       }
       g.add(side);
+      mergeStaticProp(g); // W10: post, board and bench / spring ring in one draw call (the water stays its own)
       g.name = s.id;
       this.group.add(g);
     }

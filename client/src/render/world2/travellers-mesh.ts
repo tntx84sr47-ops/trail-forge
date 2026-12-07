@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { Game, NpcState } from '@shared/types.ts';
 import { travellerPartners, travellerPlans, travellerAt, travellerWhen, type TravellerClip, type TravellerPose } from '@shared/world/travellers.ts';
 import { createVillager } from '../../actors/npc-look';
+import { batchRig, type RigBatch } from './rig-batch';
 import { npcLife } from '../../actors/npc-life';
 import { turnToward, villagerScene } from '../../actors/npc-style';
 import type { Poser } from '../../actors/pose';
@@ -72,6 +73,8 @@ export class TravellerView {
       if (!m) {
         m = createVillager({ id: pose.id, palette: plan.palette, gender: plan.gender, role: plan.elder ? 'elder' : 'adult', profession: 'villager', x: pose.x, y: 0, z: pose.z } as unknown as NpcState);
         this.dress(m);
+        (m.userData.rigBatch as RigBatch | undefined)?.dispose(); // W10: rebake with the bundle, staff and lantern
+        batchRig(m);
         m.name = pose.id;
         this.figs.set(pose.id, m);
         this.group.add(m);
@@ -128,6 +131,7 @@ export class TravellerView {
       const fresh = !m;
       if (!m) {
         m = createHorseMesh();
+        batchRig(m); // W10: one pack horse ~34 draw calls → 2
         m.name = h.id;
         this.packs.set(h.id, m);
         this.group.add(m);

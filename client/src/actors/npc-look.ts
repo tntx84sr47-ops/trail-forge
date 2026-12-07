@@ -4,6 +4,7 @@ import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
 import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
+import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
 
 /**
  * WORLD N1 — village people that read as people. Same joint skeleton and draw-call budget as the old capsule villager
@@ -47,7 +48,7 @@ function flattenProp(g: THREE.Object3D): THREE.Object3D {
   const geos: THREE.BufferGeometry[] = [];
   g.traverseVisible((o) => {
     const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
+    if (!m.isMesh || (m as THREE.SkinnedMesh).isSkinnedMesh) return; // W10: the rig batch is a copy of the parts
     const geo = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld);
     const mat = m.material as THREE.MeshStandardMaterial;
     const keep = mat.vertexColors && geo.attributes.color ? geo.attributes.color : null; // merged rig parts carry their colours
@@ -400,6 +401,7 @@ export function createVillager(n: NpcState): THREE.Group {
     g,
     { stride: child ? 3.6 : 2.8 },
   );
+  batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
   return g;
 }
 

@@ -98,6 +98,7 @@ import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felle
 import { RockBurst } from './physics/rock-burst'; // ==== WORLD ==== W-C3b mined-out rocks burst (three-pinata)
 import { setHorseCoatSource } from './render/world2/horse-coat'; // ==== WORLD ==== WQ3 H1a
 import { CrocRipples } from './render/world2/croc-ripple'; // ==== WORLD ==== croc dives
+import { keepRigBatched } from './render/world2/rig-batch'; // ==== WORLD ==== W10 one draw call per rig
 import { StableView } from './render/world2/stables-mesh'; // ==== WORLD ==== WQ3 H1b
 import { mountStableUi } from './ui/panels/stable-ui'; // ==== WORLD ==== WQ3 H1c
 import { mountHorseTrustUi } from './ui/panels/horse-trust-ui'; // ==== WORLD ==== WQ3 H2a
@@ -1672,6 +1673,8 @@ function frame(now: number) {
   composerActive = useComposer;
   // ==== WORLD begin ====
   cullVegetation(camRig.camera, [grass, trees, undergrowth, reeds]);
+  for (const o of scene.children) if (o.name.startsWith('char-')) keepRigBatched(o); // W10: heroes, Adam, Jacqueline, remote players
+  for (const o of fauna.group.children) if (o.userData.motionParts) keepRigBatched(o); // W10: deer, horses, birds… 1-2 calls each
   (window as unknown as { __tfCull?: typeof cullStats }).__tfCull = cullStats;
   ensureTerrainVisible(renderer, terrain); // W-A2: a terrain shader that failed to compile falls back to plain ground
   // ==== WORLD end ====
