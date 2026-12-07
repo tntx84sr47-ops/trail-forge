@@ -113,7 +113,19 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (url.pathname.startsWith('/tf-ws') || url.pathname === '/' || url.pathname === '/health') {
+    if (url.pathname === '/health' && req.headers.get('Upgrade') !== 'websocket') {
+      // LEAD: `commit` = the version of THIS Worker (what a deploy just shipped); `hubCommit` = the version the long-lived Durable Object runs.
+      // The object keeps the env it started with while players are connected, so after a deploy it can report the old commit for a while —
+      // the CI health check was red although the deploy had succeeded (2026-12-07, ff05113).
+      const res = await env.HUB.get(env.HUB.idFromName('main')).fetch(req);
+      try {
+        const body = (await res.json()) as Record<string, unknown>;
+        return new Response(JSON.stringify({ ...body, commit: env.TF_COMMIT || 'dev', hubCommit: body.commit }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } });
+      } catch {
+        return res;
+      }
+    }
+    if (url.pathname.startsWith('/tf-ws') || url.pathname === '/') {
       return env.HUB.get(env.HUB.idFromName('main')).fetch(req);
     }
     return new Response('not found', { status: 404 });
