@@ -76,6 +76,21 @@ class GroundCover {
    pos.push(-x,0,-z,x,0,z,x*.42+.035,.24,z*.42+.025,-x,0,-z,x*.42+.035,.24,z*.42+.025,-x*.42+.035,.24,-z*.42+.025,-x*.42+.035,.24,-z*.42+.025,x*.42+.035,.24,z*.42+.025,.10,.40,.075);uv.push(0,0,1,0,.7,.6,0,0,.7,.6,.3,.6,.3,.6,.7,.6,.5,1);}
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
   const m=new THREE.MeshStandardMaterial({color:0x74834f,roughness:.94,side:THREE.DoubleSide});applyWind(m,{height:.56,amp:.3,grass:true});
+  const previous=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.onBeforeCompile=function(shader,renderer){
+   previous.call(this,shader,renderer);
+   shader.uniforms.tfCoverWet=fx.wet;shader.uniforms.tfCoverDay=fx.day;
+   shader.vertexShader='varying float tfCoverHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntfCoverHeight=position.y;');
+   shader.fragmentShader='varying float tfCoverHeight;\nuniform float tfCoverWet;\nuniform float tfCoverDay;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     float bladeTip=smoothstep(0.0,.38,tfCoverHeight);
+     // Root occlusion gives clumps contact with the ground without another shadow pass.
+     diffuseColor.rgb*=mix(.64,1.12,bladeTip);
+     diffuseColor.rgb*=1.0-.13*tfCoverWet;
+   `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+     roughnessFactor=mix(roughnessFactor,.52,tfCoverWet*tfCoverDay*smoothstep(.08,.32,tfCoverHeight));
+   `);
+  };
+  m.customProgramCacheKey=()=>key+'|cover-root-ao-wet-v1';
   this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
