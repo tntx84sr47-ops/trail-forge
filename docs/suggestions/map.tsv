@@ -156,6 +156,7 @@ S-60d215b	ASK	6	owner-ask	ITEMS	open		1	2026-12-07	2026-12-07	COMBAT	ITEMS: hide
 S-65b0b0e	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	the kid can row a small boat near the shore with a parent aboard		player family recent		coord/HANDOFF.md:2214
 S-6934793	P2	6	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK: pushes/s line in the perf overlay from __tfB1.sep		player phone recent		coord/HANDOFF.md:2296
 S-6a08974	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a short haptic tick on own melee hit where the phone allows (a11y.vibrate already exists)		player phone recent		coord/HANDOFF.md:2302
+S-6a76672	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	bring earthworks Q1–Q5 answers to WORLD as soon as Viktor replies		player owner recent		coord/HANDOFF.md:2423
 S-6ac8d5e	P2	6	work	WORLD	open		3	2026-12-07	2026-12-07	LEAD	a horse icon on the minimap when it is out of sight		player x3 recent		coord/HANDOFF.md:2412 coord/HANDOFF.md:2414 coord/HANDOFF.md:2415
 S-7480bb9	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	separation stats in the perf HUD (pushes per second) to spot crowding		player phone recent		coord/HANDOFF.md:2229
 S-74e7505	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	per-member loot ownership for a few seconds (the one who chopped gets first pick, then anyone) — fair for kids		player family recent		coord/HANDOFF.md:2194
@@ -209,6 +210,7 @@ S-ec0cc6a	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Lead: turn the gro
 S-ec6e057	ASK	6	owner-ask	WORLD	open		1	2026-12-07	2026-12-07	WORLD	fauna owner: merge horse meshes (camp draw calls, the a2 margin)		player owner recent		coord/HANDOFF.md:2354
 S-ece4ae8	P2	6	work	WORLD	open		3	2026-12-07	2026-12-07	LEAD	the 'Full screen' tip sits on the minimap for long — auto-hide after 5 s	996dada1 Sideways strips fade where more items hide (craft tabs); Full screen tip leaves	player x3 recent		coord/HANDOFF.md:2412 coord/HANDOFF.md:2414 coord/HANDOFF.md:2415
 S-ee08439	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Lead: these cue lines could feed the K9 Jacqueline voice in Family		player family recent		coord/HANDOFF.md:2192
+S-ef9d4b5	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	ITEMS / COMBAT / Grok / ChatGPT made no commits in the last 4 h — their P0 rows wait; owner may need to start those sessions		player owner recent		coord/HANDOFF.md:2423
 S-f3936aa	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	LEAD: show the safe badge on the toddler's own HUD too		player family recent		coord/HANDOFF.md:2377
 S-f60be15	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	travellers' rumours could also point to unfinished quest sites (as a hint after a long stall)		player ux recent		coord/HANDOFF.md:2313
 S-f6d2579	P2	6	work	COMBAT	open		1	2026-12-07	2026-12-07	ITEMS	crossbow recipe (owner allows crossbows) as tier-2 ranged gear		player owner recent		coord/HANDOFF.md:2286
@@ -419,9 +421,9 @@ S-238c3ac	P2	5	work	LEAD	open		1	2026-12-03	2026-12-03	budget	use actual sustain
 S-2d3cf05	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor nudge Grok (T-12), ChatGPT (T-27 then T-20), Claude-B windows		player owner		coord/HANDOFF.md:32
 S-64dd48d	P2	5	work	WORLD	open		1	2026-12-03	2026-12-03	Grok	sector-cull the four ring groups (terrain.ts owner)		player owner		coord/HANDOFF.md:106
 S-72d93eb	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes QUEUE v4 pointer to ChatGPT		player owner		coord/HANDOFF.md:47
-S-9d4658b	P2	5	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	re-run bench on a real phone		player phone		coord/HANDOFF.md:106
+S-9d4658b	P3	5	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	re-run bench on a real phone		player phone		coord/HANDOFF.md:106
 S-bdd9e31	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor sends 2-3 reference screenshots of desired look		player owner		coord/HANDOFF.md:28
-S-c0a2422	P2	5	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	human headphone check of #15 on a phone		player phone		coord/HANDOFF.md:96
+S-c0a2422	P3	5	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	human headphone check of #15 on a phone		player phone		coord/HANDOFF.md:96
 S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap target is needed later, put it on the edge, never over the play area.\n		player phone		coord/HANDOFF.md:14
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
@@ -650,6 +652,7 @@ S-b27b778	P3	4	work	ITEMS	open		1	2026-12-07	2026-12-07	COMBAT	a per-player assi
 S-b3ab3fb	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a birth-year picker instead of age would not need a yearly edit — but needs the date; keep age, add an «I have a birthday» button to raise it (never lower it)		player recent		coord/HANDOFF.md:2280
 S-b3e00cd	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	COMBAT	WORLD: animals (deer herds) could use separation too. OSS: Yuka READ (took the rule; no dependency)		player recent		coord/HANDOFF.md:2227
 S-b539ac8	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	profit with transport cost (freight pay per km) in the same number		player recent		coord/HANDOFF.md:2393
+S-b5556ba	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a board line 'last commit per lane' so idle lanes are visible		player recent		coord/HANDOFF.md:2423
 S-b61aacd	ASK	4	owner-ask	WORLD	open		1	2026-12-07	2026-12-07	WORLD	after T33b, region music/weather weights could feed the existing audio/weather owners (ask only)		player recent		coord/HANDOFF.md:2369
 S-b77e9aa	P3	4	work	ART	open		1	2026-12-07	2026-12-07	WORLD	a Low-only lower-poly broadleaf (2.9k tris → ~1k) from the art lane would take another ~25k		player recent		coord/HANDOFF.md:2410
 S-b7bed3d	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	a waymarker / spring / lookout on the empty 150 m of the Meadow road	b6f1e2f3 WORLD WQ4 A2: roadside sights along v2 roads — waymarker with village distances	player recent		coord/HANDOFF.md:2231

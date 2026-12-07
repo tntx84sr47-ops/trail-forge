@@ -2,16 +2,27 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2402** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2136** distinct after merging repeats (`map.tsv`)
+- **2405** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2139** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 93
-- next (P0) 22 · open 2072 · claimed 1 · done 12 · rejected 5 · dup 1
+- next (P0) 22 · open 2075 · claimed 1 · done 12 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
 - **Owner questions:** LEAD brings the top `ASK` rows to Viktor 10 at a time, each with a recommended answer ("ок" = accept all). Answers go to `docs/DECISIONS.md` and a `decided` status line; the work they unlock becomes P0 for the right lane.
 - **Distribution:** LEAD re-picks P0 after each owner batch and at least daily — max 3 P0 per lane, in order. Lanes pull: queue first, then P0, then top P1.
 - **Done:** a row is `done` only with a merged PR / commit in the note. LEAD spot-checks done rows in the game and reopens with a note if it is not really there.
+
+## Lanes — last commit on main (idle lanes leave their P0 waiting)
+| lane | last commit | what |
+|---|---|---|
+| LEAD | 2026-12-07 17:54 | Owner batch 2 Q1 (child = squire) to COMBAT; board statuses; HANDOFF |
+| WORLD | 2026-12-07 17:22 | WORLD W16: earthworks keep-out for quest sites / finds / props, restore ground (earthResto |
+| COMBAT | 2026-12-07 12:09 | COMBAT CQ4-7: boss rematch twists (timing only) and the arena best time; fix b1-boss-finis |
+| ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
+| LIVEOPS | 2026-12-07 10:36 | LIVEOPS: close duplicate VQ3 report transport (#494) in favour of #495; hand over two gaps |
+| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
+| ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -187,10 +198,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 110 | 801 |
+| LEAD | 31 | 109 | 804 |
 | WORLD | 5 | 32 | 203 |
 | COMBAT | 7 | 24 | 176 |
-| ITEMS | 10 | 30 | 223 |
+| ITEMS | 10 | 31 | 223 |
 | ART | 2 | 12 | 93 |
 | AUDIO | 0 | 4 | 27 |
 | LIVEOPS | 2 | 7 | 38 |
